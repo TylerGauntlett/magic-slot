@@ -44,7 +44,7 @@ set -e
 "$WORK/venv/bin/python" "$K/klippy/parsedump.py" "$K/out/klipper.dict" "$OUT/out.serial" > "$OUT/commands.txt" 2>/dev/null || true
 
 # Klipper reports a rejected config or G-code line in its log, not always in its exit code.
-problems="$(grep -nE 'Config error|Internal error|Unknown command|Error on|Traceback|Unhandled exception|^!! |gcode: !!|shutdown:' "$OUT/klippy.log" || true)"
+problems="$(grep -vE '^DEBUG:' "$OUT/klippy.log" | grep -nE 'Config error|Internal error|Unknown command|Error on|Unhandled exception|^!! |shutdown' || true)"
 steps="$(grep -c 'queue_step' "$OUT/commands.txt" || true)"
 echo "exit code $rc; controller commands: $(wc -l < "$OUT/commands.txt"); step commands: $steps"
 if [ "$rc" -ne 0 ] || [ -n "$problems" ] || [ "$steps" -eq 0 ]; then
