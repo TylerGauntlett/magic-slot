@@ -8,10 +8,15 @@ API=http://localhost:7125
 DATA="$(mktemp -d)"   # becomes the container's printer_data; the container takes ownership of it
 MSG="$(mktemp)"
 
-state() { curl -s --max-time 5 "$API/printer/info" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; print(r["state"]); print(r.get("state_message",""), file=sys.stderr)' 2>"$MSG" || echo unreachable; }
-wait_for() {  # wait_for <state> <seconds>
-  for _ in $(seq "$2"); do s="$(state)"; [ "$s" = "$1" ] && return 0; sleep 1; done
-  echo "FAIL: wanted state '$1', got '$s'"; cat "$MSG" 2>/dev/null; return 1
+state() {
+  curl -s --max-time 5 "$API/printer/info" > "$MSG" || true
+  python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["result"]["state"])' "$MSG" 2>/dev/null || echo unreachable
+}
+wait_for() {  # wait_for <state> <tries, about 2 s each>
+  for _ in $(seq "$2"); do s="$(state)"; [ "$s" = "$1" ] && return 0; sleep 2; done
+  echo "FAIL: wanted state '$1', got '$s'"; cat "$MSG"; echo
+  docker exec printer sh -c 'tail -40 /home/printer/printer_data/logs/klippy.log' || true
+  return 1
 }
 gcode() {
   out="$(curl -s --max-time 120 -X POST "$API/printer/gcode/script" --data-urlencode "script=$1")"
@@ -23,7 +28,7 @@ docker pull -q "$IMAGE"
 echo "image: $(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")"
 docker run -d --name printer -p 7125:7125 -v "$DATA:/home/printer/printer_data" \
   --tmpfs /tmp:exec --tmpfs /home/printer/printer_data/comms "$IMAGE" > /dev/null
-trap 'docker logs --tail 25 printer 2>&1 || true; docker rm -f printer > /dev/null 2>&1 || true' EXIT
+trap 'docker rm -f printer > /dev/null 2>&1 || true' EXIT
 
 # First start copies the image's own example config; wait until Moonraker answers, then swap in ours.
 for _ in $(seq 60); do [ "$(state)" != unreachable ] && break; sleep 1; done
@@ -32,9 +37,8 @@ docker exec -u root printer sh -c 'rm -rf /home/printer/printer_data/config/addo
 for f in machine.cfg mcu-simulavr.cfg; do docker cp -q "$HERE/config/$f" printer:/home/printer/printer_data/config/$f; done
 docker cp -q "$HERE/config/printer-container.cfg" printer:/home/printer/printer_data/config/printer.cfg
 docker exec -u root printer chown -R printer: /home/printer/printer_data/config
-curl -s -X POST "$API/printer/firmware_restart" > /dev/null
-sleep 3
-wait_for ready 90
+docker restart printer > /dev/null   # a clean start of Klipper, Moonraker and the simulated controller
+wait_for ready 40
 echo "ok: sample config loaded; Klipper reports ready"
 
 # The simulated controller has nothing wired to its inputs, so homing cannot finish. Set the position by hand.
