@@ -71,7 +71,7 @@ Lift axis for stage 2 (item M-02, from `docs/decisions/ADR-0003-axes.md`). Liste
 | --- | --- | --- | --- |
 | T8 leadscrew, 8 mm lead (4-start), 400 mm | M-02a | bought, qty 1 | $11.99, ordered on demand [verified: https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-400mm-length, 2026-12-01, by T-0011] |
 | Anti-backlash nut for M-02a | M-02b | bought, qty 1 | Price not verified. Check whether the screw listing includes a plain nut |
-| T8 leadscrew, 2 mm lead, 400 mm, with its nut | M-02c | bought, qty 1 | Price not verified. The fallback if step 18 fails; ordering it with the rest saves a second delivery |
+| T8 leadscrew, 2 mm lead, 400 mm, with its nut | M-02c | bought, qty 1 | Price not verified. The fallback if step 19 or 20 fails; ordering it with the rest saves a second delivery |
 | 2020 V-slot profile, 500 mm (the column) | M-02d | bought, qty 1 | €3.27, in stock [verified: https://ratrig.com/v-slot-2020-standard.html, 2026-12-01, by T-0011] |
 | V-wheel carriage for 2020 profile: plate and wheel set | M-02e | bought, qty 1 | Plate £7.50 plus wheel set £17.94 [verified: https://ooznest.co.uk/product/v-slot-gantry-plate-small-kit, 2026-12-01, by T-0011 — the page does not say what the wheel set contains] |
 | Flexible coupler, 5 mm motor shaft to 8 mm screw | M-02f | bought, qty 1 | Price not verified |
