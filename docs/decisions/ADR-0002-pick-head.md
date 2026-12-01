@@ -2,6 +2,7 @@
 
 Status: Proposed
 Lanes affected: mech, elec, fw, cad, bom, vision, app, qa
+Reconciled by ADR-0012 (2026-12-01): sensor wiring, X travel naming, who sequences a pick. Edits are marked "ADR-0012".
 Tier: this ADR is the evidence behind headline decision 1 of `lanes/mech/RECORD.md` ("How a card is picked and
 released"). The headline itself needs Tyler's approval through the record; part choices, fittings and tuning
 values below are incremental.
@@ -99,7 +100,7 @@ half-turn at 40 mm bend radius (126 mm) [assumed].
 | Segment | Basis | Length |
 | --- | --- | --- |
 | Inside plinth: valve to umbilical anchor | allowance [assumed] | 300 mm |
-| Track (X) | 3 blocks × 216 mm = 648 mm travel + 126 mm | 774 mm |
+| Track (X) | 3 blocks × 216 mm = 648 mm, the whole wall width, + 126 mm. An upper bound for sizing: the pocket-to-pocket span is 576 mm (ADR-0003, ADR-0012) | 774 mm |
 | Lift (Z) | 2 levels × 90 mm = 180 mm travel + 126 mm | 306 mm |
 | Reach (Y) | 200 mm travel + 126 mm | 326 mm |
 | Head: plunger stroke and fitting | allowance [assumed] | 100 mm |
@@ -119,11 +120,15 @@ half-turn at 40 mm bend radius (126 mm) [assumed].
 
 - `cad` gets a head to draw: M5 cup mount on a sprung plunger, two peel posts, switch, tube and cable exit; and a
   pocket mouth with a replaceable lip so B-002 can try variants.
-- `elec` needs two switched 24 V outputs (pump, valve) and an I2C route for the sensor; pump and valve currents
+- `elec` needs two switched 24 V outputs (pump, valve) and an I2C route for the sensor to the **Pi's** I2C pins,
+  not the control board: Klipper cannot read it (finding T-0015, ADR-0012); pump and valve currents
   are unpublished and must be measured in B-002 before the supply is sized.
-- `fw` pick macro: pump on → plunge until the switch trips → record Z → wait for vacuum → lift → check vacuum.
-  Place macro: lower → switch valve to vent → wait → lift → check vacuum is gone.
+- `fw` / `app` pick sequence: pump on → plunge until the switch trips → record Z → wait for vacuum → lift → check vacuum.
+  Place sequence: lower → switch valve to vent → wait → lift → check vacuum is gone. Each step is a short firmware
+  command; the service on the Pi runs the sequence and makes the checks, because a Klipper macro cannot act on what
+  it has just measured (finding T-0015, ADR-0012).
 - `app` must model a pocket as "suspect" when a touch height disagrees with the catalog (D3), and re-verify it.
+  ICD-05 section 3.6 now carries that state (ADR-0012).
 - Simulation cannot stand in for any of this: suction, friction and card curl are contact physics.
 
 **We go to a roller feeder (ADR-0001 option D) instead if**, after two rounds of post, lip and vacuum-level

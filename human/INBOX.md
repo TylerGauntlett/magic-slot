@@ -33,6 +33,14 @@ Eight questions (Q-001 to Q-008). **Q-008 matters most: it decides whether the s
 
 For your information, no answer needed:
 
+- 2026-12-01 — **`docs/ARCHITECTURE.md` changed (T-0050, ADR-0012). Nothing you approved was reworded.**
+  Seven subsystem rows (track, lift, pick head, vacuum, control electronics, motion firmware, camera), three risk rows and
+  the MVP build-stage line each gained a note beginning "Proposal pending in lane record", linking the lane's proposal.
+  The approved text is still there beside each note. Each proposal comes to you in its lane record at G1.
+  The same change settled how the first lane decisions fit together (`docs/decisions/ADR-0012-f1-reconciliation.md`):
+  lights are a 5 V strip run from the machine's 24 V supply; the vacuum sensor is read by the Pi; the pump stays in the base;
+  everything is designed for a 63.5 × 88.9 mm card until you measure real ones; and part numbers in the two bench
+  requests now read `S-…` for bought parts and `P-…` for printed ones (`B-…` only ever means a bench request).
 - 2026-12-01 — **Three lane proposals depart from the approved baseline. Nothing is settled; each comes to you in its lane record at G1.** `docs/ARCHITECTURE.md` has not been edited for them.
   - Track: one bought aluminium rail with a belt across the whole wall, instead of a printed rack built into each block. Better proven, but adding a column later means a longer rail (a few euros) and re-calibrating (ADR-0003).
   - Lift: a leadscrew on a second rail, instead of a geared motor climbing a printed rack (ADR-0003).

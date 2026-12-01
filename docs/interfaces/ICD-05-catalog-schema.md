@@ -1,6 +1,6 @@
 # ICD-05 — Catalog schema
 
-Status: **Draft** (T-0018, 2026-12-01). Frozen at G2. Owner: `app`.
+Status: **Draft** (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -18,8 +18,10 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Card instance | `card` | One row per physical card, created at first intake |
 | Move log | `move_log` | **Append-only source of truth** for where cards are |
 | Identification log | `ident_log` | **Append-only source of truth** for what each card is |
+| Pocket check log | `pocket_check_log` | **Append-only source of truth** for whether a pocket's recorded stack can be trusted |
 | Ordered position | `placement` | Derived: replay of `move_log` |
 | Checkout | `checkout` (view) | Derived: cards whose last move was a checkout |
+| Pocket state | `pocket_state` (view) | Derived: `ok` or `suspect`, from the latest `pocket_check_log` row |
 
 Requirements covered: R2 (always know where each card is), R3 (planner reads `placement`), R4 (search,
 fix misidentified cards, Moxfield export), R5 (printing and count only), and the "checked out to a deck" want.
@@ -106,6 +108,21 @@ CREATE TRIGGER ident_log_no_update BEFORE UPDATE ON ident_log
 CREATE TRIGGER ident_log_no_delete BEFORE DELETE ON ident_log
   BEGIN SELECT RAISE(ABORT, 'ident_log is append-only'); END;
 
+-- Append-only. One row each time the machine stops, or resumes, trusting what it has recorded about a pocket.
+CREATE TABLE pocket_check_log (
+  seq        INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts         TEXT NOT NULL,
+  pocket_id  INTEGER NOT NULL REFERENCES pocket (pocket_id),
+  event      TEXT NOT NULL CHECK (event IN ('suspect','verified')),
+  cause      TEXT NOT NULL,                             -- see 3.6: 'height_mismatch','fault','user','reverify'
+  job_id     TEXT                                       -- the request during which it happened, if any
+);
+CREATE INDEX pocket_check_log_pocket ON pocket_check_log (pocket_id, seq);
+CREATE TRIGGER pocket_check_log_no_update BEFORE UPDATE ON pocket_check_log
+  BEGIN SELECT RAISE(ABORT, 'pocket_check_log is append-only'); END;
+CREATE TRIGGER pocket_check_log_no_delete BEFORE DELETE ON pocket_check_log
+  BEGIN SELECT RAISE(ABORT, 'pocket_check_log is append-only'); END;
+
 -- Derived state: where every card inside the machine is. position 0 is the bottom of the stack.
 CREATE TABLE placement (
   card_id    INTEGER PRIMARY KEY REFERENCES card (card_id),
@@ -134,6 +151,15 @@ FROM placement p
 JOIN pocket k ON k.pocket_id = p.pocket_id
 LEFT JOIN card_identity ci ON ci.card_id = p.card_id
 WHERE ci.scryfall_id IS NULL OR k.role = 'reject';
+
+-- Derived: whether each pocket's recorded stack can be trusted. A pocket with no check rows is 'ok'.
+CREATE VIEW pocket_state AS
+SELECT k.pocket_id,
+       CASE WHEN c.event = 'suspect' THEN 'suspect' ELSE 'ok' END AS state,
+       c.cause, c.ts AS since
+FROM pocket k
+LEFT JOIN pocket_check_log c
+  ON c.seq = (SELECT MAX(seq) FROM pocket_check_log WHERE pocket_id = k.pocket_id);
 ```
 
 ## 3. Rules
@@ -246,6 +272,28 @@ how the service recovers from a power cut at that moment. It depends on ICD-03 e
   that printing** by reusing its `card_id` for the `intake` row. If no checkout of that printing is open, it is a new card.
 - A deck's contents are the `checkout` view filtered by `deck_id`. No separate table is needed.
 
+### 3.6 Suspect pockets
+
+Added by ADR-0012 for two cases the pick head and firmware decisions create: a double pick found late by the
+stack-height check (ADR-0002, D3), and a fault that drops a card in mid-move (finding T-0015, gap 5).
+
+- A pocket is `suspect` when the service has evidence that its real stack may differ from `placement`.
+  The service appends a `suspect` row; nothing in `move_log` or `placement` is changed at that moment.
+- Which pockets, by `cause`:
+  - `height_mismatch`: the touch height at a pocket disagrees with the height `placement` predicts. Mark that
+    pocket **and** the pocket that received the last card taken from it, because a second card may have
+    travelled with that one.
+  - `fault`: the firmware faulted or power was lost with a card on the cup. Mark the pocket the card came
+    from and the pocket it was going to.
+  - `user`: a person says a pocket was disturbed by hand.
+- While a pocket is `suspect` the planner must not take a card from it, dig through it, or file a card onto
+  it. Cards in it still appear in search, shown as not retrievable until the pocket is checked.
+- Only two things clear the state, each by appending a `verified` row: a re-verify (`cause = 'reverify'`), in
+  which the machine or a person goes through the pocket and every difference found is written to `move_log` as a
+  `correction`; or a person confirming the pocket is right (`cause = 'user'`).
+- The size of a height difference that counts as a mismatch is a threshold owned by `qa` (T-0020) and measured
+  in B-002, not part of this schema. The re-verify procedure itself belongs to the service design, not this ICD.
+
 ## 4. Example queries
 
 All of these were executed against the DDL above with test data (see finding T-0018).
@@ -328,10 +376,12 @@ Stable for the rest of F1/F2 unless an ADR says otherwise:
 - Log-is-truth: `move_log` and `ident_log` are append-only; `placement` is their replay.
 - `pocket_id` and `card_id` are integers and never reused; `scryfall_id` is the printing key.
 - Position 0 is the bottom of a pocket; the top card is the highest position.
+- A pocket is `ok` or `suspect` (`pocket_state`); a suspect pocket is not picked from or filed onto.
 
 Open until G2:
 
-- In-flight moves and crash recovery (needs ICD-03).
+- In-flight moves and crash recovery (needs ICD-03). Section 3.6 records which pockets a fault makes suspect; what is written while a card is in the air is still open.
+- The re-verify procedure and the `cause` vocabulary of `pocket_check_log`, once the service's pick-and-place state machine is designed.
 - Whether `image_ref` captures are kept, and for how long (needs ICD-06 and a storage budget).
 - Full-text search (SQLite FTS5) instead of `LIKE`, if `LIKE` proves slow on the Pi; not measured yet.
 - Pocket address columns, once ICD-01 defines the coordinate system.
