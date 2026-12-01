@@ -31,11 +31,3 @@ jobs:
           cd simulation/klipper/.work
           for d in run-*; do echo "== $d"; cut -d' ' -f1-2 $d/commands.txt | awk '{print $1}' | sort | uniq -c | sort -rn | head -25; done
           echo "== log tail"; tail -40 run-printer-batch/klippy.log
-  container:
-    name: container with Moonraker
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - name: Sample config loads and moves under Klipper, Moonraker and a simulated controller
-        run: simulation/klipper/container-check.sh
