@@ -16,38 +16,68 @@ any agent's memory. Three roles; a session plays exactly one.
 
 ## Task lifecycle
 
-`todo → claimed → review → done`, with side states `blocked`, `rework`, `dropped`.
+`todo → claimed → review → done`, with side states `blocked`, `rework`, `dropped`. `claimed` and `review` exist only on the
+task's branch; `main` sees `todo` until the pull request merges, which is why picking uses `lock.py busy`.
 
 A task is **ready** (computed by `board.py`, never stored) when: status is `todo` or `rework`,
 every `depends_on` task is `done`, `needs` is `none`, and the gate before its phase is ticked.
 
+## The run lock
+
+Runs can outlast the gap between firings, and anyone can fire a run by hand, so every run takes a lock first
+(ADR-0009). The lock is an open pull request with a label: `in-progress` for workers, `synthesizer` for the
+synthesizer. One of each may be open at a time. `.github/workflows/run-lock.yml` enforces it by closing a
+newer claim, whatever a run's instructions say.
+
+- **Check**: `python3 meta/lock.py check worker` (or `synthesizer`). Held → stop. The one exception: if it prints
+  `STALE`, leave one comment on the holder saying it looks stuck and what it was waiting on, unless that comment
+  is already there. Then stop. Only the synthesizer clears a stale worker lock.
+- **Claim**: push the first commit at once and open a **draft** pull request with the lock label. Then check again
+  with `python3 meta/lock.py mine <number> worker`: if an older claim exists, close your draft with one line naming
+  the holder, and stop.
+- **Before every push**: `python3 meta/lock.py mine <number> <role>`. If it fails (your PR was closed, lost its
+  label, or an older one appeared), push nothing more and stop.
+- **Release**: workers swap the label `in-progress` → `review` and mark the PR ready. The synthesizer merges its own PR.
+- If GitHub cannot be reached, treat the lock as held.
+
+GitHub from a session: `gh api repos/TylerGauntlett/magic-slot/pulls -f title=… -f head=… -f base=main -f body=… -F draft=true`;
+labels with `gh api repos/…/issues/<n>/labels -f "labels[]=in-progress"` and `-X DELETE …/labels/in-progress`;
+ready with `gh api -X POST repos/…/pulls/<n>/ccr/ready_for_review`. The GitHub tools do the same.
+
 ## Worker session
 
 1. `git pull`. Read `sync/DIGEST.md`.
-2. `python3 meta/board.py next` → take the first task (or the lane you were told to work).
-3. **Claim**: set `status: claimed`, `claimed_by: <run-id>`; commit to `main` and push *before* working.
-   If the push is rejected, pull and pick again — someone else claimed first.
-   Run id format: `R-YYYYMMDD-HHMM-worker`.
-4. Read the task, its lane's `LANE.md` and `INBOX.md`, and every file linked in the task's Context.
-5. Do the work on branch `task/<id>`. Produce the files listed in `outputs`.
-6. Write a finding: `lanes/<lane>/findings/<id>.md` from `meta/templates/finding.md`. This is how
+2. **Lock check**: `python3 meta/lock.py check worker`. Held → write nothing, stop.
+3. **Pick**: `python3 meta/board.py next --skip "$(python3 meta/lock.py busy)"` → take the first task. `busy` lists
+   tasks already named in an open pull request (in progress or awaiting review), so nothing is built twice.
+   Nothing ready → stop.
+4. **Claim**: on branch `task/<id>`, set `status: claimed`, `claimed_by: <run-id>` (format `R-YYYYMMDD-HHMM-worker`),
+   commit, push, and open a draft PR titled `T-0012: <title>` labelled `in-progress`. Confirm with `lock.py mine`.
+   Never push to `main` directly.
+5. Read the task, its lane's `LANE.md` and `INBOX.md`, and every file linked in the task's Context.
+6. Do the work on the branch, pushing as you go so the commits show the run is alive (lock check before each push).
+   Produce the files listed in `outputs`.
+7. Write a finding: `lanes/<lane>/findings/<id>.md` from `meta/templates/finding.md`. This is how
    other lanes learn what you learned — fill in **Impacts** and **Proposed next tasks** honestly.
-7. Check your own work against every acceptance criterion. Run code; open generated files; check arithmetic.
-8. Set `status: review`. Write `sync/runs/<run-id>.md` (5–10 lines: what, result, anything surprising).
-9. Push the branch and open a PR. Title: `T-0012: <title>`.
-10. Stop. Do not start a second task.
+8. Check your own work against every acceptance criterion. Run code; open generated files; check arithmetic.
+9. Set `status: review`. Write `sync/runs/<run-id>.md` (5–10 lines: what, result, anything surprising). Push.
+10. **Release**: swap the label to `review`, mark the PR ready. Stop. Do not start a second task.
 
 If you get stuck: set `status: blocked`, set `needs:` to `human:Q-xxx` (add the question to
-`human/INBOX.md`) or `bench:B-xxx` (write the bench request), record why in the task, and still
-write the run log.
+`human/INBOX.md`) or `bench:B-xxx` (write the bench request), record why in the task, write the run log,
+and release the lock the same way — a blocked task still goes to review so the synthesizer can merge the record of it.
 
 ## Synthesizer session (also the reviewer)
 
 The synthesizer did not produce the work, so it reviews with fresh eyes.
 
-1. **Review each open PR** against the task's acceptance criteria and the hard rules in `CLAUDE.md`.
-   - Pass → merge, set task `done`. If it changed requirements or architecture, note it in `human/INBOX.md`.
-   - Fail → comment with the specific failed criteria, set task `rework`.
+0. **Lock**: `python3 meta/lock.py check synthesizer`; held → stop. Otherwise create branch `synth/<run-id>`, push an
+   empty-run log commit, open a draft PR labelled `synthesizer`, confirm with `lock.py mine`. All bookkeeping below
+   goes on this branch; merge it yourself as the last step (rebase on `main` first).
+1. **Review each open PR labelled `review`** against the task's acceptance criteria and the hard rules in `CLAUDE.md`.
+   Never touch a PR labelled `in-progress` except as step 9 says.
+   - Pass → merge (squash), set task `done`. If it changed requirements or architecture, note it in `human/INBOX.md`.
+   - Fail → comment with the specific failed criteria, set task `rework`, close the PR (the next worker starts a fresh branch from it).
    - Never merge a PR that ticks a gate or marks an order approved unless Tyler's approval is recorded in `human/`.
 2. **Route findings**: for each new finding, append one line per impacted lane to that lane's
    `INBOX.md` (`- from T-0012: <impact> → see <path>`).
@@ -59,11 +89,13 @@ The synthesizer did not produce the work, so it reviews with fresh eyes.
    ticked gates. Unblock tasks whose `needs` are now satisfied.
 6. **Rewrite `sync/DIGEST.md`** (replace, don't append — it must stay under ~150 lines) and run
    `python3 meta/board.py render`.
-7. **Lane records**: if a merged PR changes a headline decision in an approved record, reopen the record as above.
-   A lane with all tasks done but an unticked record is reported in the digest as "awaiting record approval", not done.
+7. **Lane records**: if a merged PR changes a headline decision in an approved record, reopen the record
+   (see "Two tiers of decision"). A lane with all tasks done but an unticked record is reported in the digest as
+   "awaiting record approval", not done.
 8. **Gate check**: if every exit criterion of the current phase in `meta/PHASES.md` is met, write the
    gate packet into `human/INBOX.md` and stop creating tasks for the next phase until the gate is ticked.
-9. Stale claims: a task `claimed` for more than 48 h with no PR goes back to `todo`.
+9. **Stale worker lock**: if `lock.py check worker` prints `STALE` (no commit for 6 h), comment what was found, remove
+   its `in-progress` label and close it; the task is still `todo` on `main`, so it returns to the queue by itself.
 
 ## Human-assist session
 
