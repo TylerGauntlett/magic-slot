@@ -37,14 +37,5 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: explore
-        run: |
-          git clone --quiet --depth 1 https://github.com/mainsail-crew/virtual-klipper-printer vkp
-          cd vkp && git log -1 --format='%H %cd' && ls -la && cat docker-compose.yml && ls -R config example-configs | head -60
-          echo ---; cat docker-compose.build.yml || true
-          echo ---; sed -n 1,200p Dockerfile || true
-          echo --- printer.cfg; find . -name printer.cfg | head; cat $(find . -name printer.cfg | head -1) | head -150
-          time docker compose up -d
-          sleep 45; docker compose ps; docker compose logs --tail 60
-          curl -s http://localhost:7125/printer/info || true
-          curl -s http://localhost:7125/server/info || true
+      - name: Sample config loads and moves under Klipper, Moonraker and a simulated controller
+        run: simulation/klipper/container-check.sh
