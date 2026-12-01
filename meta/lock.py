@@ -11,6 +11,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 
 REPO = "TylerGauntlett/magic-slot"
@@ -60,7 +61,12 @@ def main():
         return 0
     if cmd == "mine":
         number, label = int(sys.argv[2]), LABELS.get(sys.argv[3], sys.argv[3])
-        held = holders(label)
+        # GitHub's issue list can lag a few seconds behind a new label, so retry before giving up.
+        for attempt in range(4):
+            held = holders(label)
+            if any(p["number"] == number for p in held):
+                break
+            time.sleep(5)
         if held and held[0]["number"] == number:
             print(f"#{number} holds the '{label}' lock")
             return 0
