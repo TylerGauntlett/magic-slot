@@ -3,12 +3,12 @@ id: T-0057
 title: Fit a pocket-mouth lead-in
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: [T-0012]
 needs: none
 outputs: [cad/parts/pocket_study.py, lanes/cad/findings/T-0057.md]
-claimed_by:
+claimed_by: R-20261201-2125-worker
 ---
 
 ## Goal
