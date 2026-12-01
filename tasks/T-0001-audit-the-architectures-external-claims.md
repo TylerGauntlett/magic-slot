@@ -3,7 +3,7 @@ id: T-0001
 title: Audit the architecture's external claims
 lane: sys
 phase: F0
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
@@ -22,11 +22,11 @@ Check every externally sourced figure in docs/ARCHITECTURE.md and the source spe
 
 ## Acceptance criteria
 
-- [ ] Table of every claim with evidence tag and source link
-- [ ] Anything that could not be verified is listed as an open item for the owning lane
-- [ ] Corrections applied to ARCHITECTURE.md and noted in human/INBOX.md
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Table of every claim with evidence tag and source link
+- [x] Anything that could not be verified is listed as an open item for the owning lane
+- [x] Corrections applied to ARCHITECTURE.md and noted in human/INBOX.md
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
