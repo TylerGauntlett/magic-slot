@@ -3,7 +3,7 @@ id: T-0001
 title: Audit the architecture's external claims
 lane: sys
 phase: F0
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none
