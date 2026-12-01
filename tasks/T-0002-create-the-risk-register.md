@@ -3,12 +3,12 @@ id: T-0002
 title: Create the risk register
 lane: sys
 phase: F0
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [docs/risks.md]
-claimed_by:
+claimed_by: R-20261201-2105-worker
 ---
 
 ## Goal
