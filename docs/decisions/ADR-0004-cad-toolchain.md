@@ -1,6 +1,6 @@
 # ADR-0004: Code-CAD toolchain and build pipeline
 
-Status: Proposed
+Status: Accepted (synthesizer review, 2026-12-01; incremental)
 Lanes affected: cad, mech, sim, sys
 Tier: incremental (synthesizer accepts). It changes no headline decision in `lanes/cad/RECORD.md`.
 

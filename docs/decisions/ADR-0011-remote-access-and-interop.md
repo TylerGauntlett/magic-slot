@@ -71,7 +71,7 @@ Option B.
 - `docs`: the setup guide gains one optional section, "Reach your catalog away from home".
 - `sim`: the end-to-end suite covers export (byte-for-byte against a fixture) and deck import from a recorded fixture.
 - `docs/REQUIREMENTS.md` is **not** changed by this ADR. R4 already covers export. Remote view from outside the home is
-  new scope; it is put to Tyler as Q-002 in `human/INBOX.md` and becomes a Want only on his answer.
+  new scope; it is put to Tyler as Q-007 in `human/INBOX.md` and becomes a Want only on his answer.
 - R5 (no foil, condition or language) means every exported row is a non-foil, default-language card. Accepted.
 - Revisit if: Moxfield publishes an API (reconsider Option C); Tyler wants people outside his own devices to see the
   catalog (reconsider Option A or a read-only static export); the overlay network's free plan changes.

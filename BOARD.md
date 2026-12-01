@@ -22,29 +22,30 @@ Gates ticked: G0
 
 ## Ready
 
-- `T-0001` [sys] P1 — Audit the architecture's external claims
-- `T-0010` [mech] P1 — Choose the pick head and vacuum concept; design the pick-rig bench test
-- `T-0011` [mech] P1 — Choose the drive for each axis
-- `T-0012` [cad] P1 — Choose the code-CAD toolchain and build pipeline
-- `T-0014` [elec] P1 — Choose controller board, motors and power supply
-- `T-0015` [fw] P1 — Confirm Klipper can run this machine
-- `T-0016` [vision] P1 — Choose camera and lighting geometry; design the recognition bench
-- `T-0018` [app] P1 — Draft the catalog schema
 - `T-0019` [app] P1 — Simulate retrieval times
 - `T-0040` [sim] P1 — Run Klipper in simulation inside an agent session
+- `T-0041` [sim] P1 — Build the machine twin with fault injection
+- `T-0050` [sys] P1 — Resolve the F1 cross-lane contradictions
+- `T-0051` [mech] P1 — Write the measure-real-cards bench request
+- `T-0053` [elec] P1 — Decide where the camera and the Pi sit
 - `T-0002` [sys] P2 — Create the risk register
 - `T-0003` [qa] P2 — Add CI that validates the task board
+- `T-0013` [cad] P2 — Design an A1 tolerance coupon
 - `T-0017` [vision] P2 — Prototype recognition offline
 - `T-0020` [qa] P2 — Set pass thresholds for bench tests and gates
+- `T-0022` [bom] P2 — Build the bench-parts BOM and order proposal
+- `T-0034` [fw] P2 — Draft the fw lane architecture record
 - `T-0042` [sim] P2 — Build the synthetic camera
 - `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
+- `T-0054` [mech] P2 — Choose the head spring and switch and extend B-002
+- `T-0057` [cad] P2 — Fit a pocket-mouth lead-in
 - `T-0021` [docs] P3 — Set the guide format and create skeletons
 
 ## F0
 
 | Task | Lane | Status | Waiting on | Title |
 | --- | --- | --- | --- | --- |
-| [T-0001](tasks/T-0001-audit-the-architectures-external-claims.md) | sys | ready |  | Audit the architecture's external claims |
+| [T-0001](tasks/T-0001-audit-the-architectures-external-claims.md) | sys | done |  | Audit the architecture's external claims |
 | [T-0002](tasks/T-0002-create-the-risk-register.md) | sys | ready |  | Create the risk register |
 | [T-0003](tasks/T-0003-add-ci-that-validates-the-task.md) | qa | ready |  | Add CI that validates the task board |
 
@@ -52,35 +53,43 @@ Gates ticked: G0
 
 | Task | Lane | Status | Waiting on | Title |
 | --- | --- | --- | --- | --- |
-| [T-0010](tasks/T-0010-choose-the-pick-head-and-vacuum.md) | mech | ready |  | Choose the pick head and vacuum concept; design the pick-rig bench test |
-| [T-0011](tasks/T-0011-choose-the-drive-for-each-axis.md) | mech | ready |  | Choose the drive for each axis |
-| [T-0012](tasks/T-0012-choose-the-code-cad-toolchain-and-build.md) | cad | ready |  | Choose the code-CAD toolchain and build pipeline |
-| [T-0013](tasks/T-0013-design-an-a1-tolerance-coupon.md) | cad | todo | waits on T-0012 | Design an A1 tolerance coupon |
-| [T-0014](tasks/T-0014-choose-controller-board-motors-and-power.md) | elec | ready |  | Choose controller board, motors and power supply |
-| [T-0015](tasks/T-0015-confirm-klipper-can-run-this-machine.md) | fw | ready |  | Confirm Klipper can run this machine |
-| [T-0016](tasks/T-0016-choose-camera-and-lighting-geometry-design.md) | vision | ready |  | Choose camera and lighting geometry; design the recognition bench |
+| [T-0010](tasks/T-0010-choose-the-pick-head-and-vacuum.md) | mech | done |  | Choose the pick head and vacuum concept; design the pick-rig bench test |
+| [T-0011](tasks/T-0011-choose-the-drive-for-each-axis.md) | mech | done |  | Choose the drive for each axis |
+| [T-0012](tasks/T-0012-choose-the-code-cad-toolchain-and-build.md) | cad | done |  | Choose the code-CAD toolchain and build pipeline |
+| [T-0013](tasks/T-0013-design-an-a1-tolerance-coupon.md) | cad | ready |  | Design an A1 tolerance coupon |
+| [T-0014](tasks/T-0014-choose-controller-board-motors-and-power.md) | elec | done |  | Choose controller board, motors and power supply |
+| [T-0015](tasks/T-0015-confirm-klipper-can-run-this-machine.md) | fw | done |  | Confirm Klipper can run this machine |
+| [T-0016](tasks/T-0016-choose-camera-and-lighting-geometry-design.md) | vision | done |  | Choose camera and lighting geometry; design the recognition bench |
 | [T-0017](tasks/T-0017-prototype-recognition-offline.md) | vision | ready |  | Prototype recognition offline |
-| [T-0018](tasks/T-0018-draft-the-catalog-schema.md) | app | ready |  | Draft the catalog schema |
+| [T-0018](tasks/T-0018-draft-the-catalog-schema.md) | app | done |  | Draft the catalog schema |
 | [T-0019](tasks/T-0019-simulate-retrieval-times.md) | app | ready |  | Simulate retrieval times |
 | [T-0020](tasks/T-0020-set-pass-thresholds-for-bench-tests.md) | qa | ready |  | Set pass thresholds for bench tests and gates |
 | [T-0021](tasks/T-0021-set-the-guide-format-and-create.md) | docs | ready |  | Set the guide format and create skeletons |
-| [T-0022](tasks/T-0022-build-the-bench-parts-bom-and-order.md) | bom | todo | waits on T-0010, T-0014, T-0016 | Build the bench-parts BOM and order proposal |
-| [T-0023](tasks/T-0023-draft-all-icds-from-the-lane.md) | sys | todo | waits on T-0010, T-0011, T-0014, T-0015, T-0016, T-0018 | Draft all ICDs from the lane decisions |
+| [T-0022](tasks/T-0022-build-the-bench-parts-bom-and-order.md) | bom | ready |  | Build the bench-parts BOM and order proposal |
+| [T-0023](tasks/T-0023-draft-all-icds-from-the-lane.md) | sys | todo | waits on T-0050 | Draft all ICDs from the lane decisions |
 | [T-0030](tasks/T-0030-draft-the-sys-lane-architecture-record.md) | sys | todo | waits on T-0023 | Draft the sys lane architecture record |
-| [T-0031](tasks/T-0031-draft-the-mech-lane-architecture-record.md) | mech | todo | waits on T-0010, T-0011 | Draft the mech lane architecture record |
-| [T-0032](tasks/T-0032-draft-the-cad-lane-architecture-record.md) | cad | todo | waits on T-0012, T-0013 | Draft the cad lane architecture record |
-| [T-0033](tasks/T-0033-draft-the-elec-lane-architecture-record.md) | elec | todo | waits on T-0014 | Draft the elec lane architecture record |
-| [T-0034](tasks/T-0034-draft-the-fw-lane-architecture-record.md) | fw | todo | waits on T-0015 | Draft the fw lane architecture record |
-| [T-0035](tasks/T-0035-draft-the-vision-lane-architecture-record.md) | vision | todo | waits on T-0016, T-0017 | Draft the vision lane architecture record |
-| [T-0036](tasks/T-0036-draft-the-app-lane-architecture-record.md) | app | todo | waits on T-0018, T-0019 | Draft the app lane architecture record |
+| [T-0031](tasks/T-0031-draft-the-mech-lane-architecture-record.md) | mech | todo | waits on T-0053, T-0057 | Draft the mech lane architecture record |
+| [T-0032](tasks/T-0032-draft-the-cad-lane-architecture-record.md) | cad | todo | waits on T-0013 | Draft the cad lane architecture record |
+| [T-0033](tasks/T-0033-draft-the-elec-lane-architecture-record.md) | elec | todo | waits on T-0050 | Draft the elec lane architecture record |
+| [T-0034](tasks/T-0034-draft-the-fw-lane-architecture-record.md) | fw | ready |  | Draft the fw lane architecture record |
+| [T-0035](tasks/T-0035-draft-the-vision-lane-architecture-record.md) | vision | todo | waits on T-0017 | Draft the vision lane architecture record |
+| [T-0036](tasks/T-0036-draft-the-app-lane-architecture-record.md) | app | todo | waits on T-0019 | Draft the app lane architecture record |
 | [T-0037](tasks/T-0037-draft-the-bom-lane-architecture-record.md) | bom | todo | waits on T-0022 | Draft the bom lane architecture record |
 | [T-0038](tasks/T-0038-draft-the-docs-lane-architecture-record.md) | docs | todo | waits on T-0021 | Draft the docs lane architecture record |
 | [T-0039](tasks/T-0039-draft-the-qa-lane-architecture-record.md) | qa | todo | waits on T-0020 | Draft the qa lane architecture record |
 | [T-0040](tasks/T-0040-run-klipper-in-simulation-inside-an.md) | sim | ready |  | Run Klipper in simulation inside an agent session |
-| [T-0041](tasks/T-0041-build-the-machine-twin-with-fault.md) | sim | todo | waits on T-0018 | Build the machine twin with fault injection |
+| [T-0041](tasks/T-0041-build-the-machine-twin-with-fault.md) | sim | ready |  | Build the machine twin with fault injection |
 | [T-0042](tasks/T-0042-build-the-synthetic-camera.md) | sim | ready |  | Build the synthetic camera |
 | [T-0043](tasks/T-0043-define-hardware-adapters-and-the-pi.md) | sim | ready |  | Define hardware adapters and the Pi parity check |
 | [T-0046](tasks/T-0046-draft-the-sim-lane-architecture-record.md) | sim | todo | waits on T-0040, T-0041, T-0042, T-0043 | Draft the sim lane architecture record |
+| [T-0050](tasks/T-0050-resolve-the-f1-cross-lane-contradictions.md) | sys | ready |  | Resolve the F1 cross-lane contradictions |
+| [T-0051](tasks/T-0051-write-the-measure-real-cards-bench-request.md) | mech | ready |  | Write the measure-real-cards bench request |
+| [T-0052](tasks/T-0052-verify-the-control-boards-electrical-limits.md) | elec | todo | waits on T-0050 | Verify the control board's electrical limits |
+| [T-0053](tasks/T-0053-decide-where-the-camera-and-the-pi-sit.md) | elec | ready |  | Decide where the camera and the Pi sit |
+| [T-0054](tasks/T-0054-choose-the-head-spring-and-switch-and-extend-b-002.md) | mech | ready |  | Choose the head spring and switch and extend B-002 |
+| [T-0055](tasks/T-0055-choose-the-reach-arm-guide.md) | mech | todo | waits on T-0053 | Choose the reach-arm guide |
+| [T-0056](tasks/T-0056-run-solidcraft-headless-and-report.md) | cad | blocked |  | Run SolidCraft headless and report |
+| [T-0057](tasks/T-0057-fit-a-pocket-mouth-lead-in.md) | cad | ready |  | Fit a pocket-mouth lead-in |
 
 ## F2
 

@@ -5,7 +5,7 @@ lane: elec
 phase: F1
 status: todo
 priority: 2
-depends_on: [T-0014]
+depends_on: [T-0014, T-0050]
 needs: none
 outputs: [lanes/elec/RECORD.md]
 claimed_by:

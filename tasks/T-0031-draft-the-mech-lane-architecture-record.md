@@ -5,7 +5,7 @@ lane: mech
 phase: F1
 status: todo
 priority: 2
-depends_on: [T-0010, T-0011]
+depends_on: [T-0010, T-0011, T-0053, T-0057]
 needs: none
 outputs: [lanes/mech/RECORD.md]
 claimed_by:
