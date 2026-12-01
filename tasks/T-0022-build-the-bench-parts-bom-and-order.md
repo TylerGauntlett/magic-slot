@@ -23,7 +23,7 @@ Collect the parts chosen for B-001 and B-002 into the BOM format with part IDs, 
 ## Acceptance criteria
 
 - [ ] Every row has link, price and date verified
-- [ ] Total stated against the budget ceiling from G0
+- [ ] Total stated; cheapest adequate option chosen for each part, with the alternative considered
 - [ ] Order file is a proposal only
 - [ ] Every number that matters carries an evidence tag
 - [ ] Finding written with Impacts and Proposed next tasks

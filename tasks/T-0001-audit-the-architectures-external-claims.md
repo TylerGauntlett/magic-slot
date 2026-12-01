@@ -24,7 +24,7 @@ Check every externally sourced figure in docs/ARCHITECTURE.md and the source spe
 
 - [ ] Table of every claim with evidence tag and source link
 - [ ] Anything that could not be verified is listed as an open item for the owning lane
-- [ ] Proposed edits to ARCHITECTURE.md are in a [HUMAN] PR, not merged
+- [ ] Corrections applied to ARCHITECTURE.md and noted in human/INBOX.md
 - [ ] Every number that matters carries an evidence tag
 - [ ] Finding written with Impacts and Proposed next tasks
 

@@ -1,7 +1,7 @@
 # Fidelity ladder
 
 The project gains fidelity in six phases. Each ends at a human gate (`human/GATES.md`).
-Agents never tick gates.
+Agents tick a gate only on Tyler's explicit say-so.
 
 | Phase | Goal | Exit criteria (all required) | Gate |
 | --- | --- | --- | --- |
@@ -9,7 +9,7 @@ Agents never tick gates.
 | **F1 Discover** | Each lane picks its concept | One accepted-or-proposed ADR per major choice (pick head, axes, controller, camera, CAD toolchain, data model); risk register; bench plans B-001 (recognition) and B-002 (pick rig) written with a verified parts list | **G1** concepts approved + bench parts order approved |
 | **F2 Interfaces** | Lanes can work in parallel without colliding | Every ICD in `docs/interfaces/` at `Frozen`: mechanical envelope, electrical pin map, motion command set, service API, catalog schema | **G2** interfaces frozen |
 | **F3 Subsystems** | Each subsystem proven alone | Bench results recorded and passing thresholds in `lanes/qa/thresholds.md`; CAD v1 for every part passes CI (fits A1, exports clean); firmware config and app run against simulators | **G3** bench proof accepted |
-| **F4 Integrated MVP** | One complete buildable machine | `release/` complete at draft level; full BOM verified within 30 days; Tyler builds the MVP from the draft guide and logs every stumble in `human/bench/` | **G4** MVP works end to end |
+| **F4 Integrated MVP** | One complete buildable machine | `release/` complete at draft level; full BOM verified within 30 days; Tyler builds the MVP (3 × 2 wall) from the draft guide and logs every stumble in `human/bench/` | **G4** MVP works end to end |
 | **F5 Release** | Anyone can build it | Build issues fixed; cold-read review of guide by an agent with no project context finds no blocking gaps; no `[assumed]` tags left in `release/` | **G5** release |
 
 ## What "done" means — the release bundle

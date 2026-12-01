@@ -1,24 +1,28 @@
 # Digest
 
-Rewritten by the synthesizer every run. Last update: 2026-12-01 (scaffold).
+Rewritten by the synthesizer every run. Last update: 2026-12-01 (G0 recorded).
 
 ## Where we are
 
-Phase **F0 Frame**. Waiting on gate **G0** (architecture approval).
+Phase **F1 Discover**. G0 is ticked. Next gate: **G1** (lane concepts + bench parts order).
 
 ## What is settled
 
-- Requirements and architecture v0 are written from spec v0.3; both are Proposed, not approved.
-- Lanes, protocol, phases and the first task set exist. Nothing has been designed in detail, bought or printed.
+- Baseline concept: stacked-pocket wall, one suction picker (ADR-0001, accepted).
+- **MVP is the 3 × 2 wall**, not a single block: modularity must be proven by the first build.
+- Minutes-per-card retrieval is acceptable for the MVP.
+- No budget ceiling; prefer reasonably cheap parts.
+- The repo is agent-owned: the synthesizer merges passing PRs. Gates and purchases still need Tyler's say-so.
 
 ## What is in motion
 
-- F0 tasks T-0001 to T-0003 are workable now. All F1 tasks wait on G0.
+- 14 tasks are ready across all lanes (see `BOARD.md`). Nothing designed in detail, bought or printed yet.
 
 ## Waiting on Tyler
 
-- G0 packet in `human/GATES.md`.
+- Nothing.
 
 ## Cross-lane watch list
 
 - Every dimension, speed and cost in `docs/ARCHITECTURE.md` is `[assumed]` until verified (T-0001) or measured.
+- Multi-block alignment (joints, track continuity across blocks, column stacking) is now an MVP concern for `mech` and `cad`, not a later one.

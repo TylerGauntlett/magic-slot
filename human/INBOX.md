@@ -4,8 +4,8 @@ Newest first. The synthesizer adds items; answer inline and it will pick them up
 
 ## Open
 
-- **G0 packet ready** — five decisions in `human/GATES.md`, then tick G0.
+(nothing waiting)
 
 ## Answered
 
-(none yet)
+- 2026-12-01 — G0 packet: all five decisions recorded in `human/GATES.md`; G0 ticked.

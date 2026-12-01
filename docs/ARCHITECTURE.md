@@ -1,6 +1,6 @@
 # Architecture v0
 
-Status: **Proposed — awaiting G0.** Human-owned.
+Status: **Approved as baseline at G0, 2026-12-01.**
 This restates spec v0.3 ([source doc](https://claude.ai/artifact/EV9T9fZHuvgc2iLuEvPFSn)) as lanes and
 interfaces. Dimensions, speeds and costs below come from that spec and are **[assumed]** until a
 task verifies or a bench test measures them; nothing here has been built.
@@ -92,8 +92,10 @@ flowchart LR
 
 1. **Recognition bench** (F3, B-001): Pi, camera, lights, software, hand-fed cards. No mechanics.
 2. **Pick rig** (F3, B-002): lift axis, cup, pump, one pocket; 500 pick-and-place cycles, count failures.
-3. **MVP** (F4): picker on a one-level column in front of one storage block, doing intake, storage and retrieval.
-4. **Expansion** (after release): more blocks and column segments; 3 × 3 reaches the 4,000-card target.
+3. **MVP** (F4): the default 3 × 2 wall — six blocks, three track segments, a two-level column — doing
+   intake, storage and retrieval. Spec capacity: 31 storage pockets, about 2,600 cards in normal use **[assumed]**.
+   Built block by block, so the first block and picker can be exercised before the rest is printed.
+4. **Expansion** (after release): a third level (3 × 3) reaches the 4,000-card target.
 
 ## Top risks
 
@@ -107,6 +109,6 @@ flowchart LR
 | Lift drops when unpowered | Geared motor, park low before shutdown, soft stop | MVP |
 | Camera cannot focus at carriage distance | Check datasheet before choosing camera | F1 vision task |
 
-## Decisions needed at G0
+## G0 decisions
 
-See `human/GATES.md`.
+Recorded in `human/GATES.md`.

@@ -14,9 +14,11 @@ session starts cold and gets all context from files here.
 
 ## Hard rules
 
-- **Human-owned files** — never merge changes to these yourself; open a PR titled `[HUMAN] …`:
-  `docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`, `human/GATES.md`, any ADR moving to `Accepted`,
-  anything that spends money (`human/orders/`).
+- **The whole repo is agent-owned** (Tyler, G0). The synthesizer may merge any passing PR, including
+  changes to requirements, architecture and ADRs. Two things stay with Tyler because they are his
+  decisions, not files: **gates** (tick one only when he has said so) and **spending money**
+  (orders are proposals until he approves them). Changes to `docs/REQUIREMENTS.md` or
+  `docs/ARCHITECTURE.md` must be called out in `human/INBOX.md` so he sees them.
 - **No phase jumping.** A task in phase `Fn` is workable only when gate `G(n-1)` is ticked in `human/GATES.md`.
 - **Evidence tags on every number that matters**: `[verified: <url>, <date>]`, `[measured: B-xxx]`,
   or `[assumed]`. Never present an assumption as fact. Prices and part availability must be verified by lookup, not recalled.

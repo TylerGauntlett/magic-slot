@@ -34,7 +34,7 @@ every `depends_on` task is `done`, `needs` is `none`, and the gate before its ph
    other lanes learn what you learned — fill in **Impacts** and **Proposed next tasks** honestly.
 7. Check your own work against every acceptance criterion. Run code; open generated files; check arithmetic.
 8. Set `status: review`. Write `sync/runs/<run-id>.md` (5–10 lines: what, result, anything surprising).
-9. Push the branch and open a PR. Title: `T-0012: <title>`; prefix `[HUMAN]` if it touches a human-owned file.
+9. Push the branch and open a PR. Title: `T-0012: <title>`.
 10. Stop. Do not start a second task.
 
 If you get stuck: set `status: blocked`, set `needs:` to `human:Q-xxx` (add the question to
@@ -46,9 +46,9 @@ write the run log.
 The synthesizer did not produce the work, so it reviews with fresh eyes.
 
 1. **Review each open PR** against the task's acceptance criteria and the hard rules in `CLAUDE.md`.
-   - Pass and no human-owned file touched → merge, set task `done`.
+   - Pass → merge, set task `done`. If it changed requirements or architecture, note it in `human/INBOX.md`.
    - Fail → comment with the specific failed criteria, set task `rework`.
-   - `[HUMAN]` PRs → review, comment a recommendation, leave unmerged, list in `human/INBOX.md`.
+   - Never merge a PR that ticks a gate or marks an order approved unless Tyler's approval is recorded in `human/`.
 2. **Route findings**: for each new finding, append one line per impacted lane to that lane's
    `INBOX.md` (`- from T-0012: <impact> → see <path>`).
 3. **Decompose**: turn accepted "Proposed next tasks" into task files. Split anything larger than one session.

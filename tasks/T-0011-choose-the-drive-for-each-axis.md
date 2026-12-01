@@ -24,7 +24,7 @@ For track, lift and reach: rack-and-pinion versus belt on bought extrusion versu
 
 - [ ] Required positioning accuracy per axis derived from pocket and card dimensions, with working shown
 - [ ] Recommendation per axis with fallback
-- [ ] Impact on modular expansion stated
+- [ ] Works for the 3 × 2 MVP wall (three track segments, two-level column) and states how it extends beyond it
 - [ ] Every number that matters carries an evidence tag
 - [ ] Finding written with Impacts and Proposed next tasks
 

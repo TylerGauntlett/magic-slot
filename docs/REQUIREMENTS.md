@@ -1,6 +1,6 @@
 # Requirements
 
-Status: **Proposed — awaiting G0.** Human-owned. Source: Tyler's decisions in
+Status: **Approved at G0, 2026-12-01.** Source: Tyler's decisions in
 [Card Catalog — Machine Design Spec](https://claude.ai/artifact/EV9T9fZHuvgc2iLuEvPFSn) and the project brief of 1 Dec 2026.
 
 ## Purpose
@@ -24,11 +24,12 @@ hand-syncing decks with a digital collection.
 | R9 | Runs on a Raspberry Pi 4 |
 | R10 | Modular: identical add-on storage extends capacity sideways and upward; default 3 wide × 2 high |
 | R11 | Buildable by a reasonably technical person with no prior knowledge of belts, gears, motors or displays, from a step-by-step guide |
-| R12 | First build is a cheap proof of concept; MVP before polish |
+| R12 | The MVP is the default 3 wide × 2 high wall, so modular joints, track and column are proven by the first build; MVP before polish |
+| R13 | No fixed budget; prefer reasonably cheap parts |
 
 ## Want
 
-- Retrieval "reasonably fast" — not yet a number; to be set from bench data (see G0 question 2)
+- Faster retrieval: minutes per card is accepted for the MVP (G0); improve from bench data
 - Pulled cards tracked as checked out to a deck, and checked back in on return
 
 ## Out of scope

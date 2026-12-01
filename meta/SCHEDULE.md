@@ -1,7 +1,7 @@
 # Scheduled agents
 
 Two recurring scheduled tasks drive the project. Each firing is a fresh session, so the prompts
-below are complete on their own. Not enabled until G0 is ticked and this scaffold is on `main`.
+below are complete on their own. Enabled 2026-12-01 after G0.
 
 | Name | Cadence (suggested start) | Role |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ saying so and stop. Never merge your own PR. Never tick a gate.
 You are the SYNTHESIZER for the magic-slot project. Attach the GitHub repo
 TylerGauntlett/magic-slot with push access and clone it. Read CLAUDE.md, then follow the
 "Synthesizer session" section of meta/PROTOCOL.md exactly: review open PRs against their task's
-acceptance criteria, merge only passing PRs that touch no human-owned file, route findings to
+acceptance criteria, merge passing PRs, route findings to
 lane inboxes, create follow-up tasks, ingest anything new under human/, rewrite sync/DIGEST.md,
 run `python3 meta/board.py render`, and do the gate check. If a gate packet is ready or a
 question is waiting on Tyler, say so at the top of your final message. Never tick a gate.

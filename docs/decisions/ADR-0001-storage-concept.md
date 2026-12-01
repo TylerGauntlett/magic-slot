@@ -1,6 +1,6 @@
 # ADR-0001: Storage and retrieval concept
 
-Status: Proposed
+Status: Accepted (G0, 2026-12-01)
 Lanes affected: all
 Needs human approval: yes (G0)
 
