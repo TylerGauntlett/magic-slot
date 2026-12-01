@@ -3,7 +3,7 @@ id: T-0011
 title: Choose the drive for each axis
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none
