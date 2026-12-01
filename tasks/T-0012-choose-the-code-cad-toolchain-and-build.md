@@ -3,12 +3,12 @@ id: T-0012
 title: Choose the code-CAD toolchain and build pipeline
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0004-cad-toolchain.md, cad/README.md]
-claimed_by:
+claimed_by: R-20261201-2022-worker
 ---
 
 ## Goal
