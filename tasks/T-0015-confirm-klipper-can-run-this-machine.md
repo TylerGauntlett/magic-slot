@@ -3,7 +3,7 @@ id: T-0015
 title: Confirm Klipper can run this machine
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
@@ -22,11 +22,11 @@ From Klipper and Moonraker documentation, establish how to configure three non-p
 
 ## Acceptance criteria
 
-- [ ] Each capability cited to current official documentation
-- [ ] A skeleton config sketch for the proposed axes
-- [ ] Any gap that would force a different firmware is stated plainly
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Each capability cited to current official documentation
+- [x] A skeleton config sketch for the proposed axes
+- [x] Any gap that would force a different firmware is stated plainly
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
