@@ -3,12 +3,12 @@ id: T-0051
 title: Write the measure-real-cards bench request
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [human/bench/B-004-measure-cards.md]
-claimed_by:
+claimed_by: R-20261201-2101-worker
 ---
 
 ## Goal
