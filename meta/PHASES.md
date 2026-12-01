@@ -7,8 +7,8 @@ Agents tick a gate only on Tyler's explicit say-so.
 | --- | --- | --- | --- |
 | **F0 Frame** | Agree what is being built | `docs/REQUIREMENTS.md` and `docs/ARCHITECTURE.md` reviewed; MVP scope chosen; externally sourced claims evidence-tagged | **G0** architecture approved |
 | **F1 Discover** | Each lane picks its concept | Incremental ADRs for each major choice (pick head, axes, controller, camera, CAD toolchain, data model); every lane's `RECORD.md` at Proposed; risk register; bench plans B-001 (recognition) and B-002 (pick rig) written with a verified parts list | **G1** lane records approved + bench parts order approved |
-| **F2 Interfaces** | Lanes can work in parallel without colliding | Every ICD in `docs/interfaces/` at `Frozen`: mechanical envelope, electrical pin map, motion command set, service API, catalog schema | **G2** interfaces frozen |
-| **F3 Subsystems** | Each subsystem proven alone | Bench results recorded and passing thresholds in `lanes/qa/thresholds.md`; CAD v1 for every part passes CI (fits A1, exports clean); firmware config and app run against simulators | **G3** bench proof accepted |
+| **F2 Interfaces** | Lanes can work in parallel without colliding | End-to-end simulation suite passes against the draft ICDs; every ICD in `docs/interfaces/` at `Frozen`: mechanical envelope, electrical pin map, motion command set, service API, catalog schema | **G2** interfaces frozen |
+| **F3 Subsystems** | Each subsystem proven alone | Bench results recorded and passing thresholds in `lanes/qa/thresholds.md`; CAD v1 for every part passes CI (fits A1, exports clean); full-wall clearance sweep passes; firmware config and app pass the end-to-end suite, with twin parameters updated from bench results | **G3** bench proof accepted |
 | **F4 Integrated MVP** | One complete buildable machine | `release/` complete at draft level; full BOM verified within 30 days; Tyler builds the MVP (3 × 2 wall) from the draft guide and logs every stumble in `human/bench/` | **G4** MVP works end to end |
 | **F5 Release** | Anyone can build it | Build issues fixed; cold-read review of guide by an agent with no project context finds no blocking gaps; no `[assumed]` tags left in `release/`; every lane record ticked and matching what was built | **G5** release |
 
@@ -31,7 +31,9 @@ print plan and assembly steps together: an assembly step may only reference IDs 
 
 Agents design; only Tyler can print, buy, assemble and measure. So:
 
+0. Simulate first. A bench request states what simulation already showed and what it cannot show.
 1. A lane writes a bench request (`meta/templates/bench.md`): what to print/buy, how to run it, what to record.
 2. Purchases are batched and approved at gates, never piecemeal.
 3. Tyler reports results (edit the file, or tell a chat session to record them).
 4. The synthesizer feeds results back into tasks. A failed bench test produces a redesign task, not a waiver.
+5. Measured values replace `[assumed]` parameters in the twin (`sim` lane), so later simulation reflects the real machine.
