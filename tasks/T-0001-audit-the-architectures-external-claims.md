@@ -3,12 +3,12 @@ id: T-0001
 title: Audit the architecture's external claims
 lane: sys
 phase: F0
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/evidence-audit.md]
-claimed_by:
+claimed_by: R-20261201-2014-worker
 ---
 
 ## Goal
