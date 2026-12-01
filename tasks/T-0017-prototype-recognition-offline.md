@@ -3,7 +3,7 @@ id: T-0017
 title: Prototype recognition offline
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
@@ -22,11 +22,11 @@ Build the hash + OCR pipeline against Scryfall bulk data and measure accuracy on
 
 ## Acceptance criteria
 
-- [ ] Runs from a documented command
-- [ ] Reports name accuracy and exact-printing accuracy on a stated test set
-- [ ] Notes Pi 4 performance concerns
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Runs from a documented command
+- [ ] Reports name accuracy and exact-printing accuracy on a stated test set — **partly**: reported on a stated set of drawn stand-in cards, not on Scryfall images (agent sessions cannot reach Scryfall); see the finding
+- [x] Notes Pi 4 performance concerns
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
