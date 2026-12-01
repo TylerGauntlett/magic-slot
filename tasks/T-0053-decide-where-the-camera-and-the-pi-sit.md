@@ -7,7 +7,7 @@ status: todo
 priority: 1
 depends_on: []
 needs: none
-outputs: [docs/decisions/ADR-0012-camera-and-pi-placement.md]
+outputs: [docs/decisions/ADR-0013-camera-and-pi-placement.md]
 claimed_by:
 ---
 

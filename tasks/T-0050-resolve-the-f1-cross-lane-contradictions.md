@@ -7,7 +7,7 @@ status: todo
 priority: 1
 depends_on: []
 needs: none
-outputs: [docs/decisions/ADR-0011-f1-reconciliation.md]
+outputs: [docs/decisions/ADR-0012-f1-reconciliation.md]
 claimed_by:
 ---
 
