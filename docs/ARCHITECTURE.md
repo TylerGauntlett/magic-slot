@@ -76,6 +76,7 @@ flowchart LR
 | Guides | Assembly, setup, user manual | `docs` |
 | Verification | Thresholds, bench protocols, cold-read reviews | `qa` |
 | Integration | ICDs, ADRs, risk register, release manifest | `sys` |
+| Simulation | Digital twin and end-to-end tests across all subsystems (ADR-0007) | `sim` |
 
 ## Interfaces (ICDs, frozen at G2)
 

@@ -25,6 +25,8 @@ session starts cold and gets all context from files here.
 - **No phase jumping.** A task in phase `Fn` is workable only when gate `G(n-1)` is ticked in `human/GATES.md`.
 - **Evidence tags on every number that matters**: `[verified: <url>, <date>]`, `[measured: B-xxx]`,
   or `[assumed]`. Never present an assumption as fact. Prices and part availability must be verified by lookup, not recalled.
+- **Simulate before you ask for hardware.** `simulation/` holds a twin of the machine; code and CAD changes must pass
+  its checks. Simulation is not evidence for contact physics (suction, friction, card curl, print tolerances).
 - **You cannot touch hardware.** Anything that needs printing, buying, or measuring becomes a
   bench request in `human/bench/` and the dependent task is marked `blocked`.
 - **Constraints**: printed parts must fit a Bambu Lab A1 (256 × 256 × 256 mm build volume; design to ≤ 250 mm);
@@ -41,4 +43,5 @@ session starts cold and gets all context from files here.
 | `human/` | Gates, questions for Tyler, bench requests and results |
 | `sync/` | Rolling digest and per-run logs |
 | `release/` | The final deliverable: BOM, print set, firmware, software, guides |
+| `simulation/` | Digital twin, simulated controller and camera, end-to-end tests |
 | `meta/` | Protocol, phases, templates, scheduling prompts, `board.py` |

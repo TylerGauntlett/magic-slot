@@ -16,6 +16,7 @@ Gates ticked: G0
 | fw | Draft | no |
 | mech | Draft | no |
 | qa | Draft | no |
+| sim | Draft | no |
 | sys | Draft | no |
 | vision | Draft | no |
 
@@ -30,10 +31,13 @@ Gates ticked: G0
 - `T-0016` [vision] P1 — Choose camera and lighting geometry; design the recognition bench
 - `T-0018` [app] P1 — Draft the catalog schema
 - `T-0019` [app] P1 — Simulate retrieval times
+- `T-0040` [sim] P1 — Run Klipper in simulation inside an agent session
 - `T-0002` [sys] P2 — Create the risk register
 - `T-0003` [qa] P2 — Add CI that validates the task board
 - `T-0017` [vision] P2 — Prototype recognition offline
 - `T-0020` [qa] P2 — Set pass thresholds for bench tests and gates
+- `T-0042` [sim] P2 — Build the synthetic camera
+- `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
 - `T-0021` [docs] P3 — Set the guide format and create skeletons
 
 ## F0
@@ -72,3 +76,20 @@ Gates ticked: G0
 | [T-0037](tasks/T-0037-draft-the-bom-lane-architecture-record.md) | bom | todo | waits on T-0022 | Draft the bom lane architecture record |
 | [T-0038](tasks/T-0038-draft-the-docs-lane-architecture-record.md) | docs | todo | waits on T-0021 | Draft the docs lane architecture record |
 | [T-0039](tasks/T-0039-draft-the-qa-lane-architecture-record.md) | qa | todo | waits on T-0020 | Draft the qa lane architecture record |
+| [T-0040](tasks/T-0040-run-klipper-in-simulation-inside-an.md) | sim | ready |  | Run Klipper in simulation inside an agent session |
+| [T-0041](tasks/T-0041-build-the-machine-twin-with-fault.md) | sim | todo | waits on T-0018 | Build the machine twin with fault injection |
+| [T-0042](tasks/T-0042-build-the-synthetic-camera.md) | sim | ready |  | Build the synthetic camera |
+| [T-0043](tasks/T-0043-define-hardware-adapters-and-the-pi.md) | sim | ready |  | Define hardware adapters and the Pi parity check |
+| [T-0046](tasks/T-0046-draft-the-sim-lane-architecture-record.md) | sim | todo | waits on T-0040, T-0041, T-0042, T-0043 | Draft the sim lane architecture record |
+
+## F2
+
+| Task | Lane | Status | Waiting on | Title |
+| --- | --- | --- | --- | --- |
+| [T-0045](tasks/T-0045-build-the-end-to-end-integration-suite.md) | sim | todo | gate G1 | Build the end-to-end integration suite |
+
+## F3
+
+| Task | Lane | Status | Waiting on | Title |
+| --- | --- | --- | --- | --- |
+| [T-0044](tasks/T-0044-check-picker-clearance-across-the-whole.md) | sim | todo | gate G2 | Check picker clearance across the whole wall |

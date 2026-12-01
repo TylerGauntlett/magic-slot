@@ -18,6 +18,7 @@ A lane is not complete until its record is ticked here. Agents tick one only on 
 - [ ] **L-cad** — `lanes/cad/RECORD.md`
 - [ ] **L-elec** — `lanes/elec/RECORD.md`
 - [ ] **L-fw** — `lanes/fw/RECORD.md`
+- [ ] **L-sim** — `lanes/sim/RECORD.md`
 - [ ] **L-vision** — `lanes/vision/RECORD.md`
 - [ ] **L-app** — `lanes/app/RECORD.md`
 - [ ] **L-bom** — `lanes/bom/RECORD.md`
