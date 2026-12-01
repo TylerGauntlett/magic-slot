@@ -3,12 +3,12 @@ id: T-0018
 title: Draft the catalog schema
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-05-catalog-schema.md]
-claimed_by:
+claimed_by: R-20261201-2036-worker
 ---
 
 ## Goal
@@ -22,10 +22,10 @@ Define card instance, pocket, ordered position, move log, checkout, and Scryfall
 
 ## Acceptance criteria
 
-- [ ] Schema supports replaying the move log to rebuild state
-- [ ] Example queries for search and for Moxfield export
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Schema supports replaying the move log to rebuild state
+- [x] Example queries for search and for Moxfield export
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 

@@ -1,0 +1,136 @@
+# ADR-0005: Controller board, motors and power supply
+
+Status: Proposed
+Lanes affected: elec, mech, fw, bom, cad, vision, docs
+Tier: incremental (synthesizer accepts). The same choices are headline decision 1 of `lanes/elec/RECORD.md`,
+which T-0033 drafts for Tyler; this ADR is the evidence for it. One point differs from `docs/ARCHITECTURE.md`
+(how the Pi is powered) and is called out under Decision.
+
+All prices are single-unit list prices in USD, before shipping, tax and import tariff, read on 2026-12-01.
+A US delivery address is **[assumed]**; nothing in the repo states where Tyler is.
+
+## Context
+
+The machine needs to drive three stepper axes (track X, lift Z, reach Y), switch a vacuum pump, a vent valve and
+the camera lights, read three endstops and the cup contact switch, and take motion commands from Klipper on a
+Raspberry Pi 4 (`docs/ARCHITECTURE.md`). The builder has no electrical background (R11), parts must be off the
+shelf (R8) and reasonably cheap (R13). The pump and valve themselves are chosen by `mech` in T-0010 and the
+drive type per axis in T-0011; neither has landed, so this ADR budgets for them with stated allowances.
+
+## Options
+
+### Controller board
+
+| Option | For | Against | Cost |
+| --- | --- | --- | --- |
+| **A. BIGTREETECH SKR Mini E3 V3.0** | TMC2209 drivers on the board, nothing to plug in or set [verified: https://global.bttwiki.com/SKR%20MINI%20E3.html, 2026-12-01]. Four driver channels (X, Y, Z, E) and five switched outputs (heater, bed, three fans), all with pins in a stock Klipper config [verified: https://the-tk.com/cgit/kutter/plain/config/generic-bigtreetech-skr-mini-e3-v3.0.cfg, 2026-12-01]. 12/24 V input. Step-by-step wiring guide exists in the Voron docs [verified: https://docs.vorondesign.com/build/electrical/v0_miniE3_v30_wiring.html, 2026-12-01] | Micro-USB host connector. Current limit of each output not found in any page read (see Consequences) | $44.99, 25 in stock, US seller [verified: https://kb-3d.com/store/controllers-displays-drivers/420-bigtreetech-skr-mini-e3-v30-32-bit-control-board-1639888431041.html, 2026-12-01]; $46.85 from the maker's shop [verified: https://biqu.equipment/products/bigtreetech-skr-mini-e3-v2-0-32-bit-control-board-for-ender-3, 2026-12-01] |
+| B. BIGTREETECH SKR Pico V1.0 | Cheapest. Sold as a four-axis TMC2209 board for use with a Raspberry Pi | Its outputs, inputs and Pi-power claims were **not** read from a primary page in this session **[assumed]**; smaller base of worked examples outside the Voron V0 | $39.85, ships from China [verified: https://biqu.equipment/products/btt-skr-pico-v1-0, 2026-12-01] |
+| C. BIGTREETECH Manta E3EZ V1.0 | Five driver sockets | Drivers are not in the box and must be bought and fitted, an extra step and an extra way to go wrong for a beginner; dearest | $55.99 without drivers [verified: https://biqu.equipment/products/bigtreetech-manta-e3ez-v1-0-for-ender3-ender3pro-ender5, 2026-12-01] |
+
+### Motors
+
+| Option | For | Against | Cost |
+| --- | --- | --- | --- |
+| **A. StepperOnline 17HS19-2004S1** (NEMA 17, 48 mm, 59 N·cm holding, 2.0 A/phase, 1.6 Ω, 1.8°, 5 mm D shaft, 1 m lead, 390 g) | The commonest printer motor; one part number for all three axes; 4,736 in China stock, 47 in US stock | Direct drive does not hold the lift when unpowered | $9.62 each; US stock +$3.47 [verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-01] |
+| B. StepperOnline 17HS15-1684S-PG5 (NEMA 17 with 5.18:1 planetary gearbox, 1.68 A/phase, 8 mm D shaft, 460 g) for the lift only | About five times the torque at the shaft; the architecture names a geared lift motor | Backlash ≤ 3° at no load; a planetary box at this ratio is not self-locking **[assumed]**, so it does not by itself fix "lift drops when unpowered"; China stock is on backorder, 7 in Germany | $27.69 [verified: https://www.omc-stepperonline.com/nema-17-stepper-motor-bipolar-l-38mm-w-gear-ratio-5-1-planetary-gearbox-17hs15-1684s-pg5, 2026-12-01] |
+
+### 24 V supply
+
+| Option | For | Against | Cost |
+| --- | --- | --- | --- |
+| **A. Mean Well GST90A24-P1M** desktop adapter (24 V, 3.75 A, 90 W, IEC C14 inlet, 5.5 × 2.5 mm barrel plug on a 1.2 m lead) | Fully enclosed: the builder never touches mains wiring. 683 in stock | Listed as "discontinued, but still in stock"; mains cord not stated as included; needs a barrel-jack-to-screw-terminal adapter | $30.80 [verified: https://www.onlinecomponents.com/en/mean-well/gst90a24p1m-48203268.html, 2026-12-01] |
+| B. Mean Well LRS-100-24 enclosed-frame supply (24 V, 4.5 A, 108 W, 129 × 97 × 30 mm) | Cheapest, active part, stocked everywhere, more headroom | Mains goes onto screw terminals the builder wires by hand; needs a printed terminal cover, a fused inlet and strain relief to be safe for a beginner | $9.61 (China stock; US stock +$2.16) [verified: https://www.omc-stepperonline.com/lrs-100-24-mean-well-100w-24vdc-4-5a-115-230vac-enclosed-switching-power-supply-lrs-100-24, 2026-12-01]; $15.20 [verified: https://www.bravoelectro.com/lrs-100-24.html, 2026-12-01]; $16.60, in stock [verified: https://us.rs-online.com/product/mean-well/lrs-100-24/70696537/, 2026-12-01] |
+
+### Pi power
+
+The Pi 4 needs 5 V at 3 A minimum, by USB-C or the GPIO header; 2.5 A is acceptable if USB peripherals draw
+under 500 mA [verified: https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008344-DS-2-raspberry-pi-4-product-brief.pdf, 2026-12-01].
+
+| Option | For | Against | Cost |
+| --- | --- | --- | --- |
+| **A. Official Raspberry Pi USB-C supply** (5.1 V, 3 A), on its own wall socket | The supply the Pi is designed around; no wiring; also powers the recognition bench (B-001), which has no 24 V supply at all | Two wall plugs, so no single power switch | $16.00, in stock [verified: https://sparkfun.com/products/15448, 2026-12-01] |
+| B. Pololu D36V50F5 buck regulator from the 24 V rail (5.5–50 V in, 5 V ± 4 %, reverse-voltage, over-current and over-temperature protection) | One wall plug for the whole machine | Bare 25 mm board with solder holes: the builder must solder it and make a USB-C or GPIO power lead. Stock status "Rationed". Current at 24 V in is given only as a graph, not read here | $44.95 [verified: https://www.pololu.com/product/4091, 2026-12-01] |
+| C. DFRobot DFR0831 buck (7–24 V in, 5 V, 4 A, 5 A with heatsinking) | Cheap | Its maximum input is exactly our rail voltage, so there is no margin; no protections stated | $4.90 [verified: https://www.dfrobot.com/product-2240.html, 2026-12-01] |
+
+## Decision
+
+Use one **SKR Mini E3 V3.0**, three **17HS19-2004S1** motors, a **GST90A24-P1M** 24 V desktop adapter for the
+machine and the **official Raspberry Pi USB-C supply** for the Pi. The board wins on being the most documented
+option with drivers already fitted; the adapter and the separate Pi supply win because the builder never wires
+mains or solders a regulator, at a cost of about $21 over the open-frame supply and one extra wall plug.
+**This departs from the architecture's "5 V buck for the Pi".** The buck (Pi option B) stays the documented
+route to a single plug later; it is $29 dearer than the official supply and needs soldering. If T-0011 chooses a
+rack-climbing lift that needs more torque than a direct NEMA 17 gives, the lift motor becomes motor option B and
+nothing else here changes: both motors suit the same driver.
+
+Parts total: $44.99 + 3 × $9.62 + $30.80 + $16.00 = **$120.65**, or $131.06 with the motors from US stock.
+Not yet priced, for T-0022: IEC C13 mains cord, 5.5 × 2.5 mm barrel-jack-to-screw-terminal adapter, micro-USB
+cable, hook-up wire and connectors.
+
+### Channel allocation
+
+Connector names are from the board documentation and pins from the stock Klipper config cited above.
+
+| Function | Board connector | Klipper pin | Note |
+| --- | --- | --- | --- |
+| Track X motor | XM | step PB13 | |
+| Reach Y motor | YM | step PB10 | |
+| Lift Z motor | ZAM | step PB0 | ZBM is wired in parallel to the same driver per the board's five-connector, four-driver layout **[assumed]** |
+| Spare motor | EM | step PB3 | **Spare** for expansion |
+| Vacuum pump | E0 heater | PC8 | |
+| Vent valve | FAN0 | PC6 | |
+| Camera lights | FAN1 | PC7 | |
+| Spare switched output, high current | HB bed | PC9 | **Spare** |
+| Spare switched output | FAN2 | PB15 | **Spare** |
+| X, Y, Z endstops | X-STOP, Y-STOP, Z-STOP | PC0, PC1, PC2 | |
+| Cup contact switch | Z-probe header | PC14 | [verified: https://tickets.th3dstudio.com/help-guides/article/skr-e3-mini-v3-0v3-0-1-pinout, 2026-12-01] |
+| Spare inputs | TH0, THB (analog, PA0, PC4), servo pin PA1, Neopixel port, EXP1 header | | **Spare**; a vacuum sensor would land here, suitability **[assumed]** |
+
+So one of four driver channels, two of five switched outputs and two analog inputs are free after the baseline
+machine is wired.
+
+### Power budget (24 V rail; the Pi is on its own supply)
+
+| Load | Qty | Each (W) | Total (W) | Basis |
+| --- | --- | --- | --- | --- |
+| Stepper motor | 3 | 10 | 30 | Copper loss at 1.0 A RMS run current is 2 × 1.0² × 1.6 Ω = 3.2 W (resistance verified above; run current **[assumed]**, half the rated 2.0 A). Allowance of 10 W covers driver loss, mechanical work and acceleration **[assumed]** |
+| Vacuum pump | 1 | 12 | 12 | **[assumed]** until T-0010 names the part |
+| Vent valve | 1 | 5 | 5 | **[assumed]** until T-0010 names the part |
+| LED lighting | 1 | 5 | 5 | **[assumed]** until T-0016 names the part |
+| Board logic | 1 | 3 | 3 | **[assumed]** |
+| **Total** | | | **55 W (2.29 A)** | |
+
+| Case | Load | Margin on 90 W adapter | Margin on 108 W LRS-100-24 |
+| --- | --- | --- | --- |
+| Baseline | 55 W | 35 W, 39 % | 53 W, 49 % |
+| Baseline + fourth motor | 65 W | 25 W, 28 % | 43 W, 40 % |
+| Upper bound: all three motors at full rated current in both phases (3 × 12.8 W) | 63.4 W | 26.6 W, 30 % | 44.6 W, 41 % |
+| Pi moved onto the rail through a 90 % buck (15.3 W ÷ 0.9 = 17 W) | 72 W | 18 W, 20 % | 36 W, 33 % |
+
+Target is at least 25 % margin in normal use. The 90 W adapter meets it in every case except Pi-on-the-rail; a
+single-plug build should therefore use the LRS-100-24 or a larger adapter.
+
+Pi supply: 5.1 V × 3 A = 15.3 W available against a 3 A minimum requirement (both verified above). The margin over
+actual draw is unknown: the product brief gives no typical current. The camera and USB link to the board must stay
+inside the 500 mA USB allowance **[assumed]**.
+
+## Consequences
+
+- **`mech` (T-0010):** the board's outputs switch the supply voltage (documented for FAN2; **[assumed]** for the
+  others), so the pump and valve must be **24 V** parts, and the pump should stay near the 12 W allowance. A
+  5 V or 12 V pump would need its own regulator.
+- **`mech` (T-0011):** every axis is budgeted as one NEMA 17 at about 1 A. The spare driver allows a second lift
+  motor or one roller feeder, not one feeder per pocket.
+- **`fw` (T-0015):** board and pins above are the ones to configure. The Pi and the board power up independently,
+  so Klipper will see the MCU appear and disappear; whether the Pi back-powers the board's logic over USB is
+  **[assumed]** harmless and needs checking on the bench.
+- **`vision` (T-0016):** lights are switched from a 24 V output with 5 W allowed; a 5 V or 12 V strip needs a regulator.
+- **`cad`:** the board is 103.75 × 70.25 mm [verified: https://manuals.plus/grobotronics/btt-skr-mini-e3-3d-printer-controller-board-manual, 2026-12-01];
+  the adapter is 145 × 60 × 32 mm and sits outside the plinth; the plinth needs a barrel-jack entry, not a mains inlet.
+- **Not verified, and must be before G2 freezes ICD-02:** the current limit of each switched output, the driver
+  current limit, the 5 V rail capacity, and the mounting-hole pattern. None of the pages read states them; the
+  maker's pin-map and size PDFs on its GitHub are the source. Until then the pump on the heater output at about
+  0.5 A is **[assumed]** safe.
+- **Revisit if:** B-002 shows a motor stalling or the measured rail power passes 67 W (the 25 % margin line); T-0010 picks
+  a pump over 12 W; the GST90A24-P1M sells out, in which case the `bom` lane names its successor or falls back
+  to the LRS-100-24 with a printed mains cover; Tyler prefers a single wall plug.
