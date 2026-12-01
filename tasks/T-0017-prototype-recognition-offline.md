@@ -3,12 +3,12 @@ id: T-0017
 title: Prototype recognition offline
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [software/recognition/, lanes/vision/findings/T-0017.md]
-claimed_by:
+claimed_by: R-20261201-2123-worker
 ---
 
 ## Goal
