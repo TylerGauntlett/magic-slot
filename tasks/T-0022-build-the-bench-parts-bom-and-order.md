@@ -1,0 +1,33 @@
+---
+id: T-0022
+title: Build the bench-parts BOM and order proposal
+lane: bom
+phase: F1
+status: todo
+priority: 2
+depends_on: [T-0010, T-0014, T-0016]
+needs: none
+outputs: [release/bom/bom.csv, human/orders/order-01-bench.md]
+claimed_by:
+---
+
+## Goal
+
+Collect the parts chosen for B-001 and B-002 into the BOM format with part IDs, verified links and prices, and propose order 1 for approval at G1.
+
+## Context
+
+- `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`
+- `lanes/bom/LANE.md`, `lanes/bom/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] Every row has link, price and date verified
+- [ ] Total stated against the budget ceiling from G0
+- [ ] Order file is a proposal only
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts and Proposed next tasks
+
+## Out of scope
+
+- Detailed design beyond what the goal names; propose it as next tasks instead.
