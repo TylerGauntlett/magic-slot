@@ -19,6 +19,9 @@ session starts cold and gets all context from files here.
   decisions, not files: **gates** (tick one only when he has said so) and **spending money**
   (orders are proposals until he approves them). Changes to `docs/REQUIREMENTS.md` or
   `docs/ARCHITECTURE.md` must be called out in `human/INBOX.md` so he sees them.
+- **Two tiers of decision.** Each lane's headline design lives in `lanes/<lane>/RECORD.md` and needs Tyler's
+  approval before the lane counts as complete. Everything beneath that (how pieces connect, fits, internal
+  structure, tuning) is incremental: decide it, record it in an ADR or finding, and keep moving.
 - **No phase jumping.** A task in phase `Fn` is workable only when gate `G(n-1)` is ticked in `human/GATES.md`.
 - **Evidence tags on every number that matters**: `[verified: <url>, <date>]`, `[measured: B-xxx]`,
   or `[assumed]`. Never present an assumption as fact. Prices and part availability must be verified by lookup, not recalled.

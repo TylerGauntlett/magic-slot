@@ -3,11 +3,26 @@
 Tyler decides these. An agent ticks one only on his explicit say-so. Ticking a gate opens the next phase's tasks.
 
 - [x] **G0** — architecture approved 2026-12-01 (`docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`)
-- [ ] **G1** — lane concepts approved; bench parts order approved
+- [ ] **G1** — all lane architecture records approved; bench parts order approved
 - [ ] **G2** — interfaces frozen
 - [ ] **G3** — bench proof accepted
 - [ ] **G4** — MVP works end to end
 - [ ] **G5** — release
+
+## Lane architecture records
+
+A lane is not complete until its record is ticked here. Agents tick one only on Tyler's explicit say-so.
+
+- [ ] **L-sys** — `lanes/sys/RECORD.md`
+- [ ] **L-mech** — `lanes/mech/RECORD.md`
+- [ ] **L-cad** — `lanes/cad/RECORD.md`
+- [ ] **L-elec** — `lanes/elec/RECORD.md`
+- [ ] **L-fw** — `lanes/fw/RECORD.md`
+- [ ] **L-vision** — `lanes/vision/RECORD.md`
+- [ ] **L-app** — `lanes/app/RECORD.md`
+- [ ] **L-bom** — `lanes/bom/RECORD.md`
+- [ ] **L-docs** — `lanes/docs/RECORD.md`
+- [ ] **L-qa** — `lanes/qa/RECORD.md`
 
 ## G0 decisions (Tyler, 2026-12-01)
 

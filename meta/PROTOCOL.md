@@ -59,9 +59,11 @@ The synthesizer did not produce the work, so it reviews with fresh eyes.
    ticked gates. Unblock tasks whose `needs` are now satisfied.
 6. **Rewrite `sync/DIGEST.md`** (replace, don't append — it must stay under ~150 lines) and run
    `python3 meta/board.py render`.
-7. **Gate check**: if every exit criterion of the current phase in `meta/PHASES.md` is met, write the
+7. **Lane records**: if a merged PR changes a headline decision in an approved record, reopen the record as above.
+   A lane with all tasks done but an unticked record is reported in the digest as "awaiting record approval", not done.
+8. **Gate check**: if every exit criterion of the current phase in `meta/PHASES.md` is met, write the
    gate packet into `human/INBOX.md` and stop creating tasks for the next phase until the gate is ticked.
-8. Stale claims: a task `claimed` for more than 48 h with no PR goes back to `todo`.
+9. Stale claims: a task `claimed` for more than 48 h with no PR goes back to `todo`.
 
 ## Human-assist session
 
@@ -79,6 +81,21 @@ tick gates on his say-so, explain the digest. Same file conventions as above.
 | `sync/DIGEST.md` | The one page that tells a cold agent where everything stands |
 
 When two lanes disagree, the ICD wins; if there is no ICD yet, raise it to `sys`.
+
+## Two tiers of decision
+
+| Tier | Example | Where | Who approves |
+| --- | --- | --- | --- |
+| **Lane architecture record** — the headline design of a lane | The final printed housing: its form, footprint, how the wall grows | `lanes/<lane>/RECORD.md` | Tyler, ticked in `human/GATES.md` |
+| **Incremental decision** — detail inside an approved headline | How two housing pieces connect; clearances; screw sizes | ADR in `docs/decisions/` or a finding | The synthesizer, on review |
+
+- Work does not wait for record approval. Lanes keep making incremental decisions; the record is what must be
+  approved before the lane is **complete** (its `release/MANIFEST.md` rows cannot be marked done without it).
+- Records are first proposed at G1 and stay live. If later work changes a headline decision, set the record back
+  to `Proposed`, say what changed and why at the top, and add it to `human/INBOX.md`; the tick in `GATES.md` is removed.
+- Test for which tier: would Tyler notice the difference when looking at, paying for, building or using the
+  machine? If yes, it belongs in the record. If only another agent would notice, it is incremental.
+- Each record lists what is free to change and what would need re-approval, so the boundary is explicit per lane.
 
 ## Sizing and quality rules
 

@@ -2,7 +2,7 @@
 
 Status: Proposed | Accepted | Superseded by ADR-xxxx
 Lanes affected: …
-Needs human approval: yes | no (yes if it changes cost, scope, or anything in ARCHITECTURE.md)
+Tier: incremental (synthesizer accepts). If this changes a headline decision, update the lane's `RECORD.md` instead and reopen it for Tyler.
 
 ## Context
 
