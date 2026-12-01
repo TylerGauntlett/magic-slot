@@ -3,12 +3,12 @@ id: T-0011
 title: Choose the drive for each axis
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0003-axes.md]
-claimed_by:
+claimed_by: R-20261201-2028-worker
 ---
 
 ## Goal
