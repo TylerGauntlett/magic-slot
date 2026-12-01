@@ -3,7 +3,7 @@ id: T-0010
 title: Choose the pick head and vacuum concept; design the pick-rig bench test
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
@@ -22,12 +22,12 @@ Select cup size and type, pump, valve and double-pick separation method from doc
 
 ## Acceptance criteria
 
-- [ ] ADR compares at least two cup/pump options with verified part links
-- [ ] B-002 lists every printed and bought item and the measurements to record
-- [ ] States what result would send us to a roller feeder instead
-- [ ] Tubing and cable run sized for the 3 × 2 wall's full travel
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] ADR compares at least two cup/pump options with verified part links
+- [x] B-002 lists every printed and bought item and the measurements to record
+- [x] States what result would send us to a roller feeder instead
+- [x] Tubing and cable run sized for the 3 × 2 wall's full travel
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
