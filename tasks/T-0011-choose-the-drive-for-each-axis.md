@@ -3,7 +3,7 @@ id: T-0011
 title: Choose the drive for each axis
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
@@ -22,11 +22,11 @@ For track, lift and reach: rack-and-pinion versus belt on bought extrusion versu
 
 ## Acceptance criteria
 
-- [ ] Required positioning accuracy per axis derived from pocket and card dimensions, with working shown
-- [ ] Recommendation per axis with fallback
-- [ ] Works for the 3 × 2 MVP wall (three track segments, two-level column) and states how it extends beyond it
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Required positioning accuracy per axis derived from pocket and card dimensions, with working shown
+- [x] Recommendation per axis with fallback
+- [x] Works for the 3 × 2 MVP wall (three track segments, two-level column) and states how it extends beyond it
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
