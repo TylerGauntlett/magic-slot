@@ -3,12 +3,12 @@ id: T-0019
 title: Simulate retrieval times
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 1
 depends_on: []
 needs: none
 outputs: [software/planner_sim/, lanes/app/findings/T-0019.md]
-claimed_by:
+claimed_by: R-20261201-2040-worker
 ---
 
 ## Goal
@@ -22,11 +22,11 @@ A small simulator of pockets and moves that reports single-card and decklist ret
 
 ## Acceptance criteria
 
-- [ ] Simulator has tests
-- [ ] Table of results Tyler can use to answer the 'reasonably fast' question
-- [ ] Recommendation on pocket depth fed to mech and cad
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Simulator has tests
+- [x] Table of results Tyler can use to answer the 'reasonably fast' question
+- [x] Recommendation on pocket depth fed to mech and cad
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
