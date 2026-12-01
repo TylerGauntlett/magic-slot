@@ -4,7 +4,7 @@ title: Add CI that validates the task board
 lane: qa
 phase: F0
 status: claimed
-priority: 9
+priority: 2
 depends_on: []
 needs: none
 outputs: [.github/workflows/board.yml]
