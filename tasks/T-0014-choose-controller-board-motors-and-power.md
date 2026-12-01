@@ -3,12 +3,12 @@ id: T-0014
 title: Choose controller board, motors and power supply
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0005-controller-and-power.md]
-claimed_by:
+claimed_by: R-20261201-2023-worker
 ---
 
 ## Goal
