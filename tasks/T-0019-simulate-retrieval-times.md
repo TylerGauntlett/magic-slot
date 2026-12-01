@@ -3,12 +3,12 @@ id: T-0019
 title: Simulate retrieval times
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [software/planner_sim/, lanes/app/findings/T-0019.md]
-claimed_by:
+claimed_by: R-20261201-2040-worker
 ---
 
 ## Goal
