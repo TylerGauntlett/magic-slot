@@ -3,12 +3,12 @@ id: T-0054
 title: Choose the head spring and switch and extend B-002
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/mech/findings/T-0054.md]
-claimed_by:
+claimed_by: R-20261201-2105-worker
 ---
 
 ## Goal
