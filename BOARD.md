@@ -22,7 +22,6 @@ Gates ticked: G0
 
 ## Ready
 
-- `T-0019` [app] P1 — Simulate retrieval times
 - `T-0040` [sim] P1 — Run Klipper in simulation inside an agent session
 - `T-0041` [sim] P1 — Build the machine twin with fault injection
 - `T-0050` [sys] P1 — Resolve the F1 cross-lane contradictions
@@ -35,6 +34,7 @@ Gates ticked: G0
 - `T-0020` [qa] P2 — Set pass thresholds for bench tests and gates
 - `T-0022` [bom] P2 — Build the bench-parts BOM and order proposal
 - `T-0034` [fw] P2 — Draft the fw lane architecture record
+- `T-0036` [app] P2 — Draft the app lane architecture record
 - `T-0042` [sim] P2 — Build the synthetic camera
 - `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
 - `T-0054` [mech] P2 — Choose the head spring and switch and extend B-002
@@ -62,7 +62,7 @@ Gates ticked: G0
 | [T-0016](tasks/T-0016-choose-camera-and-lighting-geometry-design.md) | vision | done |  | Choose camera and lighting geometry; design the recognition bench |
 | [T-0017](tasks/T-0017-prototype-recognition-offline.md) | vision | ready |  | Prototype recognition offline |
 | [T-0018](tasks/T-0018-draft-the-catalog-schema.md) | app | done |  | Draft the catalog schema |
-| [T-0019](tasks/T-0019-simulate-retrieval-times.md) | app | ready |  | Simulate retrieval times |
+| [T-0019](tasks/T-0019-simulate-retrieval-times.md) | app | done |  | Simulate retrieval times |
 | [T-0020](tasks/T-0020-set-pass-thresholds-for-bench-tests.md) | qa | ready |  | Set pass thresholds for bench tests and gates |
 | [T-0021](tasks/T-0021-set-the-guide-format-and-create.md) | docs | ready |  | Set the guide format and create skeletons |
 | [T-0022](tasks/T-0022-build-the-bench-parts-bom-and-order.md) | bom | ready |  | Build the bench-parts BOM and order proposal |
@@ -73,7 +73,7 @@ Gates ticked: G0
 | [T-0033](tasks/T-0033-draft-the-elec-lane-architecture-record.md) | elec | todo | waits on T-0050 | Draft the elec lane architecture record |
 | [T-0034](tasks/T-0034-draft-the-fw-lane-architecture-record.md) | fw | ready |  | Draft the fw lane architecture record |
 | [T-0035](tasks/T-0035-draft-the-vision-lane-architecture-record.md) | vision | todo | waits on T-0017 | Draft the vision lane architecture record |
-| [T-0036](tasks/T-0036-draft-the-app-lane-architecture-record.md) | app | todo | waits on T-0019 | Draft the app lane architecture record |
+| [T-0036](tasks/T-0036-draft-the-app-lane-architecture-record.md) | app | ready |  | Draft the app lane architecture record |
 | [T-0037](tasks/T-0037-draft-the-bom-lane-architecture-record.md) | bom | todo | waits on T-0022 | Draft the bom lane architecture record |
 | [T-0038](tasks/T-0038-draft-the-docs-lane-architecture-record.md) | docs | todo | waits on T-0021 | Draft the docs lane architecture record |
 | [T-0039](tasks/T-0039-draft-the-qa-lane-architecture-record.md) | qa | todo | waits on T-0020 | Draft the qa lane architecture record |

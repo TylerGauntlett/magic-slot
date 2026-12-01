@@ -18,7 +18,7 @@ ADR-0005 allocates pump, valve and lights to SKR Mini E3 V3.0 outputs whose curr
 ## Context
 
 - `docs/decisions/ADR-0005-controller-and-power.md` (section "Not verified")
-- `docs/decisions/ADR-0011-f1-reconciliation.md` (light voltage, sensor wiring)
+- `docs/decisions/ADR-0012-f1-reconciliation.md` (light voltage, sensor wiring)
 - `lanes/elec/LANE.md`, `lanes/elec/INBOX.md`
 
 ## Acceptance criteria
