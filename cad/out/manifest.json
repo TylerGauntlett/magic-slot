@@ -1,0 +1,11 @@
+{
+  "sample_tray": {
+    "size_mm": [
+      70.0,
+      95.0,
+      30.0
+    ],
+    "stl_sha256": "9d942661933a098905f452bd70c2af83853a19a7adcddf986ad760f437a7ae7c",
+    "volume_mm3": 39844.65
+  }
+}

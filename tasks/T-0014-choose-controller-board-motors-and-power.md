@@ -3,12 +3,12 @@ id: T-0014
 title: Choose controller board, motors and power supply
 lane: elec
 phase: F1
-status: todo
+status: done
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0005-controller-and-power.md]
-claimed_by:
+claimed_by: R-20261201-2023-worker
 ---
 
 ## Goal
@@ -22,11 +22,11 @@ Select a currently available 3D-printer control board with enough stepper driver
 
 ## Acceptance criteria
 
-- [ ] Verified availability and price for each part
-- [ ] Power budget table with margins
-- [ ] Spare outputs noted for later expansion
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Verified availability and price for each part
+- [x] Power budget table with margins
+- [x] Spare outputs noted for later expansion
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 

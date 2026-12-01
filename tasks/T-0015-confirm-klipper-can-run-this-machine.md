@@ -3,7 +3,7 @@ id: T-0015
 title: Confirm Klipper can run this machine
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none
