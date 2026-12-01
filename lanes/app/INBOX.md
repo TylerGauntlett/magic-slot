@@ -1,3 +1,10 @@
 # Inbox — `app`
 
 The synthesizer routes other lanes' findings here. Newest first.
+
+- from T-0018: (own lane) proposed and not yet tasks: Moxfield exporter (waits on Q-006), Scryfall bulk loader, in-flight moves and crash recovery (after ICD-03), shared reference implementation of ICD-05 → see `lanes/app/findings/T-0018.md`
+- from T-0016: setup needs a one-time focus sweep per machine, stored as a calibration value → see `docs/decisions/ADR-0006-camera.md`
+- from T-0015: the service owns pick-and-place sequencing and every decision (a Klipper macro cannot branch on what it measured); call named macros only, never raw moves; stop uses `/printer/emergency_stop`; after a fault re-home and mark the pockets involved unverified → see `lanes/fw/findings/T-0015.md`
+- from T-0011: the calibration screen must capture per-column and per-level offsets, not one origin → see `docs/decisions/ADR-0003-axes.md`
+- from T-0010: stack-height detection finds a double pick one visit late, so the catalog needs a "suspect pocket" state and a re-verify operation. The ICD-05 draft has neither yet → see `docs/decisions/ADR-0002-pick-head.md`
+- from T-0001: T-0019 should sweep 12, 20 and 30 s per move; Moxfield import columns are unverified → see `docs/evidence-audit.md`

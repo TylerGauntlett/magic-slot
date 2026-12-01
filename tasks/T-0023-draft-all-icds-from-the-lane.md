@@ -5,7 +5,7 @@ lane: sys
 phase: F1
 status: todo
 priority: 2
-depends_on: [T-0010, T-0011, T-0014, T-0015, T-0016, T-0018]
+depends_on: [T-0010, T-0011, T-0014, T-0015, T-0016, T-0018, T-0050]
 needs: none
 outputs: [docs/interfaces/README.md]
 claimed_by:
@@ -18,6 +18,7 @@ Create draft ICD-01 to ICD-06 from the F1 ADRs and list every unresolved cross-l
 ## Context
 
 - `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`
+- `docs/decisions/ADR-0011-f1-reconciliation.md` (from T-0050)
 - `lanes/sys/LANE.md`, `lanes/sys/INBOX.md`
 
 ## Acceptance criteria
