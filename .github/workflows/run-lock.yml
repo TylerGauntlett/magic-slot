@@ -1,10 +1,15 @@
 name: run lock
 
-# One worker run and one synthesizer run at a time (ADR-0009). Agents check the lock
-# themselves (meta/lock.py), but a run on older instructions, or one that claimed in the
-# same minute as another, does not; this holds whatever the run's instructions say.
-# When a pull request gets a lock label while an older open one has the same label,
-# the newer one is closed with a comment naming the holder. The oldest claim wins.
+# Keeps runs from overlapping (ADR-0009, ADR-0010). Agents check the lock themselves
+# (meta/lock.py), but a run on older instructions, or one that claimed in the same minute
+# as another, does not; this holds whatever the run's instructions say.
+#
+# Workers (`in-progress`): one open pull request per lane, at most max_workers in total
+# (meta/limits.json on the default branch), and never a task that an older open pull
+# request already names. A pull request's task is the first T-nnnn in its title; its lane
+# is read from that task's file on the default branch.
+# Synthesizer (`synthesizer`): one open pull request.
+# The oldest claim wins; a newer one is closed with a comment naming the holder.
 #
 # `pull_request_target` so the token can close the pull request. It never checks out
 # the pull request's code: everything it reads comes from the event and the API.
@@ -22,39 +27,82 @@ concurrency:
 
 jobs:
   lock:
-    name: one run per lock label
+    name: no overlapping runs
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    strategy:
-      matrix:
-        label: [in-progress, synthesizer]
     steps:
-      - name: An older pull request holds the lock
+      - name: Check this claim against older ones
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           NUMBER: ${{ github.event.pull_request.number }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-          LABEL: ${{ matrix.label }}
         run: |
           set -euo pipefail
           if [ "$HEAD_REPO" != "$REPO" ]; then
             echo "a fork's pull request; the lock is for this repository's branches"
             exit 0
           fi
-          mine=$(gh api "repos/$REPO/issues/$NUMBER" --jq "[.labels[].name] | index(\"$LABEL\") // empty")
-          if [ -z "$mine" ]; then
-            echo "#$NUMBER is not labelled $LABEL"
+
+          refuse() {  # $1 = holder number, $2 = reason
+            echo "::error::closing #$NUMBER: $2"
+            printf 'Closed by the run lock: %s. To run this one instead, close #%s or take its label off, then reopen this one.\n' "$2" "$1" \
+              | gh pr comment "$NUMBER" --repo "$REPO" --body-file -
+            gh pr close "$NUMBER" --repo "$REPO"
+            exit 1
+          }
+          task_of() { grep -oE 'T-[0-9]{4}' <<<"$1" | head -1 || true; }
+          lane_of() {  # $1 = task id; prints the lane or nothing
+            [ -n "$1" ] || return 0
+            local file
+            file=$(grep -m1 "^$1" <<<"$TASK_FILES" || true)
+            [ -n "$file" ] || return 0
+            gh api "repos/$REPO/contents/tasks/$file" -H "Accept: application/vnd.github.raw" \
+              | sed -n 's/^lane: *//p' | head -1
+          }
+
+          me=$(gh api "repos/$REPO/issues/$NUMBER")
+          my_labels=$(jq -r '[.labels[].name] | join(" ")' <<<"$me")
+          my_title=$(jq -r .title <<<"$me")
+          open=$(gh api "repos/$REPO/issues?state=open&per_page=100" \
+            --jq "[.[] | select(.pull_request) | select(.number < $NUMBER) | {number, title, labels: [.labels[].name]}]")
+
+          if grep -qw synthesizer <<<"$my_labels"; then
+            holder=$(jq -r '[.[] | select(.labels | index("synthesizer")) | .number] | min // empty' <<<"$open")
+            [ -z "$holder" ] || refuse "$holder" "#$holder is an older open \`synthesizer\` pull request and holds the lock"
+            echo "#$NUMBER holds the synthesizer lock"
             exit 0
           fi
-          holder=$(gh api "repos/$REPO/issues?state=open&labels=$LABEL&per_page=100" \
-            --jq "[.[] | select(.pull_request) | .number | select(. < $NUMBER)] | min // empty")
-          if [ -z "$holder" ]; then
-            echo "#$NUMBER holds the $LABEL lock"
+
+          if ! grep -qw in-progress <<<"$my_labels"; then
+            echo "#$NUMBER carries no lock label"
             exit 0
           fi
-          echo "::error::#$holder holds the $LABEL lock; closing #$NUMBER"
-          printf 'Closed: #%s is an older open `%s` pull request and holds the lock. One is open at a time (ADR-0009). To run this one instead, close #%s or take its label off, then reopen this one.\n' "$holder" "$LABEL" "$holder" \
-            | gh pr comment "$NUMBER" --repo "$REPO" --body-file -
-          gh pr close "$NUMBER" --repo "$REPO"
-          exit 1
+
+          TASK_FILES=$(gh api "repos/$REPO/contents/tasks" --jq '.[].name')
+          max=$(gh api "repos/$REPO/contents/meta/limits.json" -H "Accept: application/vnd.github.raw" | jq -r .max_workers)
+          my_task=$(task_of "$my_title")
+          my_lane=$(lane_of "$my_task")
+          echo "#$NUMBER: task ${my_task:-none}, lane ${my_lane:-unknown}, cap $max"
+
+          if [ -n "$my_task" ]; then
+            dup=$(jq -r --arg t "$my_task" '[.[] | select(.title | contains($t)) | .number] | min // empty' <<<"$open")
+            [ -z "$dup" ] || refuse "$dup" "#$dup is an older open pull request for the same task $my_task"
+          fi
+
+          older=$(jq -c '[.[] | select(.labels | index("in-progress"))]' <<<"$open")
+          count=$(jq length <<<"$older")
+          while read -r row; do
+            [ -n "$row" ] || continue
+            n=$(jq -r .number <<<"$row")
+            lane=$(lane_of "$(task_of "$(jq -r .title <<<"$row")")")
+            if [ -n "$my_lane" ] && [ "$lane" = "$my_lane" ]; then
+              refuse "$n" "#$n is an older open \`in-progress\` pull request in lane \`$my_lane\`; one worker per lane"
+            fi
+          done < <(jq -c '.[]' <<<"$older")
+
+          if [ "$count" -ge "$max" ]; then
+            first=$(jq -r '.[0].number' <<<"$older")
+            refuse "$first" "$count workers are already running and the cap is $max (meta/limits.json)"
+          fi
+          echo "#$NUMBER holds the lock for lane ${my_lane:-unknown}"

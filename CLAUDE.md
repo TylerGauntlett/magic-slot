@@ -7,7 +7,7 @@ session starts cold and gets all context from files here.
 ## Every session, in order
 
 1. Read `meta/PROTOCOL.md` (how to work) and `sync/DIGEST.md` (current state of the project).
-2. Run `python3 meta/board.py validate`, check the run lock, then `python3 meta/board.py next` to see what is workable.
+2. Run `python3 meta/board.py validate`, then `python3 meta/lock.py capacity` to see what is running and what may start.
 3. Do exactly one role per session: **worker**, **synthesizer**, or **human-assist** (see PROTOCOL).
 4. Leave the repo in a state the next cold session can pick up: task status updated,
    finding written, run log written, PR opened.
@@ -19,8 +19,12 @@ session starts cold and gets all context from files here.
   decisions, not files: **gates** (tick one only when he has said so) and **spending money**
   (orders are proposals until he approves them). Changes to `docs/REQUIREMENTS.md` or
   `docs/ARCHITECTURE.md` must be called out in `human/INBOX.md` so he sees them.
-- **Take the run lock first.** One worker run and one synthesizer run at a time; the lock is an open labelled pull
-  request (`meta/PROTOCOL.md`, "The run lock"). If it is held, stop. Never push to `main` directly.
+- **Take the run lock first.** One worker per lane (capped in `meta/limits.json`), one synthesizer; the lock is an
+  open labelled pull request (`meta/PROTOCOL.md`, "The run lock"). `python3 meta/lock.py pick` tells a worker what it
+  may take; if it gives nothing, stop. Never push to `main` directly. When you finish, chain the next run as the protocol says.
+- **Unattended runs never wait on an approval prompt.** Reach web pages by searching first and fetching URLs the
+  search returned or that are already in this repo; do not fetch URLs you composed or recalled. If any action asks
+  for approval, skip it, use another route, and note what was skipped in the run log.
 - **Two tiers of decision.** Each lane's headline design lives in `lanes/<lane>/RECORD.md` and needs Tyler's
   approval before the lane counts as complete. Everything beneath that (how pieces connect, fits, internal
   structure, tuning) is incremental: decide it, record it in an ADR or finding, and keep moving.
