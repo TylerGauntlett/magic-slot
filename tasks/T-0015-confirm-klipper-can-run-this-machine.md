@@ -3,12 +3,12 @@ id: T-0015
 title: Confirm Klipper can run this machine
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [lanes/fw/findings/T-0015.md]
-claimed_by:
+claimed_by: R-20261201-2030-worker
 ---
 
 ## Goal
