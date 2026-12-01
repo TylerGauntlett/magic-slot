@@ -3,7 +3,7 @@ id: T-0053
 title: Decide where the camera and the Pi sit
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
@@ -24,11 +24,11 @@ ADR-0006 needs about 125 mm of clear height under the held card and the camera's
 
 ## Acceptance criteria
 
-- [ ] At least three options compared, each with a verified part link for whatever it needs to buy (cable, extender) and its effect on carriage height, moving mass, cable flexing and seconds per card move
-- [ ] Recommendation with a fallback, and the envelope numbers `mech` must reserve
-- [ ] States the effect on headline decisions in the mech and vision records (this is headline tier: status Proposed)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] At least three options compared, each with a verified part link for whatever it needs to buy (cable, extender) and its effect on carriage height, moving mass, cable flexing and seconds per card move
+- [x] Recommendation with a fallback, and the envelope numbers `mech` must reserve
+- [x] States the effect on headline decisions in the mech and vision records (this is headline tier: status Proposed)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
