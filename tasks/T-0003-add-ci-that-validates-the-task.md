@@ -3,12 +3,12 @@ id: T-0003
 title: Add CI that validates the task board
 lane: qa
 phase: F0
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [.github/workflows/board.yml]
-claimed_by:
+claimed_by: R-20261201-2112-worker
 ---
 
 ## Goal
