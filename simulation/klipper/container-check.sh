@@ -5,12 +5,13 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 IMAGE="${VKP_IMAGE:-ghcr.io/mainsail-crew/virtual-klipper-printer:latest}"
 API=http://localhost:7125
-DATA="$(mktemp -d)"
+DATA="$(mktemp -d)"   # becomes the container's printer_data; the container takes ownership of it
+MSG="$(mktemp)"
 
-state() { curl -s --max-time 5 "$API/printer/info" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; print(r["state"]); print(r.get("state_message",""), file=sys.stderr)' 2>"$DATA/msg" || echo unreachable; }
+state() { curl -s --max-time 5 "$API/printer/info" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; print(r["state"]); print(r.get("state_message",""), file=sys.stderr)' 2>"$MSG" || echo unreachable; }
 wait_for() {  # wait_for <state> <seconds>
   for _ in $(seq "$2"); do s="$(state)"; [ "$s" = "$1" ] && return 0; sleep 1; done
-  echo "FAIL: wanted state '$1', got '$s'"; cat "$DATA/msg" 2>/dev/null; return 1
+  echo "FAIL: wanted state '$1', got '$s'"; cat "$MSG" 2>/dev/null; return 1
 }
 gcode() {
   out="$(curl -s --max-time 120 -X POST "$API/printer/gcode/script" --data-urlencode "script=$1")"
