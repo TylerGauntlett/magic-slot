@@ -9,3 +9,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0011: model three ideal linear axes (X 576 mm, Z about 160 mm, Y about 200 mm) and inject ±0.75 mm placement error as a fault → see `docs/decisions/ADR-0003-axes.md`
 - from T-0010: the twin can model switch, valve and vacuum-sensor signals but not whether one card separates → see `docs/decisions/ADR-0002-pick-head.md`
 - from T-0001: twin parameters: 12–30 s per move and 0.305 mm per card, both [assumed] until B-002 → see `docs/evidence-audit.md`
+- from ADR-0011: the end-to-end suite should cover export (byte-for-byte against a fixture) and deck import from a recorded fixture → see `docs/decisions/ADR-0011-remote-access-and-interop.md`
+- from T-0019: `software/planner_sim/sim.py` is a pure ordering model (17 tests) the twin can reuse or check against → see `lanes/app/findings/T-0019.md`

@@ -18,7 +18,7 @@ ADR-0003 chose a belt for the reach axis but left its guide open: a 200 mm canti
 ## Context
 
 - `docs/decisions/ADR-0003-axes.md` (Reach Y)
-- `docs/decisions/ADR-0012-camera-and-pi-placement.md` (what the arm carries)
+- `docs/decisions/ADR-0013-camera-and-pi-placement.md` (what the arm carries)
 - `lanes/mech/LANE.md`, `lanes/mech/INBOX.md`
 
 ## Acceptance criteria

@@ -9,3 +9,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0011: `docs/ARCHITECTURE.md` Track and Lift rows and two risk rows change if the mech record (ADR-0003: belt on a bought rail, leadscrew lift) is approved → see `docs/decisions/ADR-0003-axes.md`
 - from T-0010: `docs/ARCHITECTURE.md` pick-head row lacks peel posts, stack-height detection and the pump in the plinth → see `docs/decisions/ADR-0002-pick-head.md`
 - from T-0001: fold into T-0002: retry the Magic Sorter FAQ and STL repository to close claims C-09, C-12 and C-20 → see `docs/evidence-audit.md`
+- from ADR-0011: remote view from outside the home is new scope, a Want only if Tyler says yes to Q-007; `docs/REQUIREMENTS.md` is unchanged until then → see `docs/decisions/ADR-0011-remote-access-and-interop.md`
+- from T-0019: add "first pull of a 100-card deck takes about 6 hours" to the risk register (T-0002) next to "Retrieval too slow", and say whether ADR-0001 option D (feeder per pocket) needs a paper study before G1; Q-008 asks Tyler whether overnight is acceptable → see `lanes/app/findings/T-0019.md`

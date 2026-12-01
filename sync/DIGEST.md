@@ -1,6 +1,6 @@
 # Digest
 
-Rewritten by the synthesizer every run. Last update: 2026-12-01, run R-20261201-2041-synth.
+Rewritten by the synthesizer every run. Last update: 2026-12-01, runs R-20261201-2041-synth and R-20261201-2051-synth.
 
 ## Where we are
 
@@ -10,11 +10,14 @@ no record is drafted yet, and the risk register, thresholds and order proposal d
 ## What is settled
 
 - Baseline concept: stacked-pocket wall, one suction picker (ADR-0001, accepted at G0). MVP is the 3 × 2 wall.
-- Minutes-per-card retrieval is acceptable for the MVP. No budget ceiling; prefer reasonably cheap parts.
+- Minutes-per-card retrieval is acceptable for the MVP. **Tyler, 2026-12-01: intake speed is the priority; returning cards may take minutes.**
+  Whole-deck pulls taking hours are *not* accepted (Q-008). No budget ceiling; prefer reasonably cheap parts.
 - **CAD toolchain: build123d 0.13.0** (ADR-0004, accepted). `cad/build.py` and the `cad` CI job reject any part over
   250 mm or whose geometry differs from `cad/manifest.lock.json`. Build output is not committed.
 - **Klipper can run the machine** (finding T-0015): no gap forces another firmware. The service, not a macro,
   sequences each pick; the vacuum sensor is read by the Pi; every move goes through a named macro.
+- **Retrieval simulated** (finding T-0019, `software/planner_sim/`): one card about 9 min; a first 100-card deck pull about
+  6 h at 12 s per move, whatever the pocket depth; a returned deck re-pulls in about 25 min. Keep 100-card pockets.
 - **Evidence audit done** (`docs/evidence-audit.md`): 40 external claims, 20 verified, 20 assumed, 7 corrected.
 
 ## Proposed, not settled (headline decisions; go to Tyler in the lane records at G1)
@@ -26,28 +29,35 @@ no record is drafted yet, and the risk register, thresholds and order proposal d
 | Electronics | SKR Mini E3 V3.0, three 17HS19-2004S1 motors, 24 V 90 W desktop adapter, Pi on its own official supply; $120.65 | ADR-0005 |
 | Camera | Camera Module 3 standard lens at 110 mm, fixed focus, two diffused 5 V high-CRI strips; fallback Wide at 60 mm | ADR-0006 |
 | Catalog | Two append-only logs (moves, identifications); placement is their replay; SQLite | ICD-05 (Draft) |
+| Remote view and interop | No web lane: the Pi-served app over a private overlay network (Tailscale), export as file and URL, manual Moxfield import | ADR-0011 |
 
 ## What is in motion
 
-- Running now: T-0019 (app, retrieval-time simulation, PR #19) and T-0040 (sim, Klipper in simulation, PR #18).
-- This run merged eight PRs: T-0001, T-0010, T-0011, T-0012, T-0014, T-0015, T-0016, T-0018. All passed review.
+- Running now: T-0040 (sim, Klipper in simulation, PR #18).
+- Merged today: nine task PRs (T-0001, T-0010, T-0011, T-0012, T-0014, T-0015, T-0016, T-0018, T-0019) and two
+  human-assist PRs (#21 ADR-0011, #22 Tyler's statement on speed). All task PRs passed review.
   T-0012 passed with one criterion partly met (SolidCraft not run); the remainder is T-0056, blocked on Q-004.
 - New tasks: T-0050 (sys, resolve contradictions), T-0051 (mech, measure-cards bench request), T-0053 (elec, camera
   and Pi placement), T-0054 (mech, head spring and switch, extend B-002), T-0057 (cad, pocket lead-in) are ready;
   T-0052 (elec, board limits) and T-0055 (mech, reach-arm guide) wait on them. T-0023 (ICDs) now waits on T-0050.
-- The ready queue is 16 besides the two running, above the 3–8 guideline, because the project was seeded with one opening task per
+- The ready queue is 17 besides the one running, above the 3–8 guideline, because the project was seeded with one opening task per
   lane. No further tasks should be added until it drains; proposals not yet made into tasks are listed in the lane inboxes.
 - Bench requests written, not runnable until parts are approved at G1: B-001 (recognition), B-002 (pick rig).
 
 ## Waiting on Tyler
 
-Six questions in `human/INBOX.md`. Only Q-004 blocks a task (T-0056).
+Eight questions in `human/INBOX.md`. **Q-008 is the important one**: is an overnight run for a brand-new 100-card deck
+acceptable, and what does "fairly quickly" mean for filing? A no sends the storage concept back to ADR-0001 option D.
+Only Q-004 blocks a task (T-0056).
 
 - Q-001 Pi RAM · Q-002 shipping country and mains · Q-003 comparison arm in the bench order (about $12 + £15)
 - Q-004 SolidCraft access · Q-005 two wall plugs or one · Q-006 a Moxfield CSV export sample
+- Q-007 remote view over Tailscale and manual Moxfield import (ADR-0011) · Q-008 speed
 
 ## Cross-lane watch list
 
+- **Deck pulls are the weak point of the concept** (T-0019): a first pull lifts about three quarters of the collection,
+  about 2,000 moves. Pick reliability thresholds (T-0020) must be set from that, and the risk register (T-0002) must carry it.
 - **Contradictions between the F1 decisions** (all in T-0050): light voltage (24 V output vs 5 V strip); the firmware
   skeleton's geared lift vs the leadscrew; vacuum sensor on the board vs on the Pi; pump in the plinth vs on the
   picker, and 648 vs 576 mm of X travel; 63 × 88 vs 63.5 × 88.9 mm cards; part and bench ID prefixes; no
@@ -66,10 +76,11 @@ Six questions in `human/INBOX.md`. Only Q-004 blocks a task (T-0056).
 - No price was verified before today; verified prices so far are in ADR-0002, ADR-0003, ADR-0005, ADR-0006. T-0022 owns the order.
 - Two tasks carry the same run id (`R-20261201-2023-worker`: T-0012 and T-0014); the second run log is
   `sync/runs/R-20261201-2023-worker-T-0014.md`. Run ids should include seconds or the lane to avoid this.
-- Worker-to-worker chaining is being denied by a permission check (run logs 2035, 2028); the schedule is the pace.
+- Worker-to-worker chaining is being denied by a permission check (run logs 2035, 2040); the schedule is the pace.
+- ADR numbers: 0011 is remote access; T-0050 writes ADR-0012 and T-0053 writes ADR-0013. Take the next free number at write time.
 - No Docker daemon in agent sessions. `__pycache__` is now ignored; it used to be committed and made every PR conflict.
 
 ## Lane records
 
-All eleven are at Draft. T-0034 (fw record) is ready. The mech record (T-0031) now waits on T-0053 and T-0057, and the
+All eleven are at Draft. T-0034 (fw record) and T-0036 (app record) are ready. The mech record (T-0031) now waits on T-0053 and T-0057, and the
 elec record (T-0033) on T-0050, so they are not drafted on numbers that are about to change. No lane is awaiting approval yet.

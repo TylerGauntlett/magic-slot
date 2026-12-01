@@ -8,3 +8,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0010: B-002 needs seven printed items (P-01 to P-07): pick head with swappable peel posts, test pocket with swappable lip inserts, handle, bracket. Proposed task, to be created once T-0054 fixes the spring, switch and post ranges → see `human/bench/B-002-pick-rig.md`
 - from synthesizer: `cad/out/` is build output and is no longer committed (the T-0012 branch had committed it and `cad/.gitignore` did not match); `cad/parts/sample_tray.py` still uses a 63 × 88 mm card → see `cad/README.md`
 - from T-0001: T-0013's tolerance coupon should include a card pocket at both card sizes (63 × 88 and 63.5 × 88.9 mm); the "PETG near motors" advice is unsourced → see `docs/evidence-audit.md`
+- from T-0019: no change to pocket depth (100 cards); the output pocket must take a whole deck (100 cards) or the user empties it part-way → see `lanes/app/findings/T-0019.md`

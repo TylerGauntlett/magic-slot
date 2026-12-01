@@ -18,7 +18,7 @@ Create draft ICD-01 to ICD-06 from the F1 ADRs and list every unresolved cross-l
 ## Context
 
 - `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`
-- `docs/decisions/ADR-0011-f1-reconciliation.md` (from T-0050)
+- `docs/decisions/ADR-0012-f1-reconciliation.md` (from T-0050)
 - `lanes/sys/LANE.md`, `lanes/sys/INBOX.md`
 
 ## Acceptance criteria

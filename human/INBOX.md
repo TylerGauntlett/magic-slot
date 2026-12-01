@@ -4,8 +4,14 @@ Newest first. The synthesizer adds items; answer inline and it will pick them up
 
 ## Open
 
-Seven questions (Q-001 to Q-007). Only Q-004 blocks a task; the rest sharpen work already running. One-line answers are enough.
+Eight questions (Q-001 to Q-008). **Q-008 matters most: it decides whether the storage concept is fast enough for you.** Only Q-004 blocks a task. One-line answers are enough.
 
+- 2026-12-01 — **Q-008 (from T-0019 and your statement on speed): is this fast enough?** You said decks should go in "fairly quickly" and cards "can take minutes to return". The retrieval simulation (`lanes/app/findings/T-0019.md`, all times [assumed] until the pick rig measures seconds per move) gives, for the 3 × 2 wall holding 2,600 cards at 12 s per move:
+  - Filing 100 cards: about 20 minutes (one move per card). At 20–30 s per move, 33–50 minutes.
+  - One card out: about 9 minutes on average, 16 minutes if unlucky.
+  - **A 100-card deck pulled for the first time: about 6 hours** (3 hours at 6 s per move). No pocket depth or software policy in the study gets it under 2 hours.
+  - The same deck pulled again after being returned together: about 25 minutes.
+  Three things to answer: (1) what "fairly quickly" means as a number for filing a 100-card deck; (2) whether an overnight run for a brand-new deck is acceptable, given that single cards and repeat decks take minutes; (3) roughly how many cards go in on day one, and how often you expect to pull a whole new deck. If (2) is no, the mechanism has to change (ADR-0001 option D, a feeder per pocket), not the software. Until you answer, hours-long deck pulls are not treated as accepted.
 - 2026-12-01 — **Q-002 (from T-0010, T-0014): which country do parts ship to, and what is your mains voltage and plug?**
   Verified listings so far are split between US and UK shops, and the electronics choice assumes the US. The bench order proposal (T-0022) will assume US until you say otherwise.
 - 2026-12-01 — **Q-003 (from T-0010): include the optional comparison arm in the pick-rig bench order?**
@@ -44,5 +50,9 @@ For your information, no answer needed:
 
 ## Answered
 
+- 2026-12-01 — **Tyler, on speed (in reply to the T-0019 retrieval-time finding, PR #19):** "Decks should be entered into the catalog fairly quickly but can take minutes to return cards."
+  Recorded as: intake speed is the priority; retrieval taking minutes is acceptable. Not yet settled, asked back to Tyler:
+  what "fairly quickly" means as a number for a 100-card deck (the simulation gives about 20 min at 12 s per card, and T-0001 marks 12 s as optimistic),
+  and whether "minutes" covers a first pull of a whole deck, which the simulation puts at hours. Until he answers, do not treat hours-long deck pulls as accepted.
 - 2026-12-01 — G0 packet: all five decisions recorded in `human/GATES.md`; G0 ticked.
 - 2026-12-01 — `docs/ARCHITECTURE.md` gained a Simulation row (new `sim` lane), at Tyler's request.
