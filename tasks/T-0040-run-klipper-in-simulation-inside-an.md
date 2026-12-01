@@ -3,12 +3,12 @@ id: T-0040
 title: Run Klipper in simulation inside an agent session
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [simulation/klipper/, lanes/sim/findings/T-0040.md]
-claimed_by:
+claimed_by: R-20261201-2040-worker
 ---
 
 ## Goal
