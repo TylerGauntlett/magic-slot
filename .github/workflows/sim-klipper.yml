@@ -1,0 +1,33 @@
+name: sim-klipper
+# Runs the real Klipper against the sample machine config with no hardware (T-0040, ADR-0007).
+on:
+  pull_request:
+    paths: ["simulation/klipper/**", ".github/workflows/sim-klipper.yml"]
+  push:
+    branches: [main]
+    paths: ["simulation/klipper/**", ".github/workflows/sim-klipper.yml"]
+permissions:
+  contents: read
+jobs:
+  batch:
+    name: batch mode, no Docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Sample config loads and the smoke G-code runs
+        run: simulation/klipper/run.sh
+      - name: A broken config is rejected
+        run: |
+          if simulation/klipper/run.sh simulation/klipper/config/bad-pin.cfg simulation/klipper/smoke.gcode; then
+            echo "the broken config was accepted"; exit 1
+          fi
+      - name: Show what Klipper sent to the controller
+        if: always()
+        run: |
+          cd simulation/klipper/.work
+          for d in run-*; do echo "== $d"; cut -d' ' -f1-2 $d/commands.txt | awk '{print $1}' | sort | uniq -c | sort -rn | head -25; done
+          echo "== log tail"; tail -40 run-printer-batch/klippy.log
