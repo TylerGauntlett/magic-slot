@@ -3,7 +3,7 @@ id: T-0057
 title: Fit a pocket-mouth lead-in
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: [T-0012]
 needs: none
@@ -25,12 +25,12 @@ ADR-0003 shows a card can only be placed reliably if each pocket mouth has a lea
 
 ## Acceptance criteria
 
-- [ ] A parametric part builds in CI with card size, clearance, lead-in and wall as named constants (card 63.5 × 88.9 mm)
-- [ ] Finding states whether the lead-in and the separator lip can coexist at the pocket mouth
-- [ ] If the pitch must grow: new pitch, new block size, check against the 250 mm limit, and the change in pockets per block and wall width
-- [ ] States that this touches headline decision 3 of the mech record if block size changes
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] A parametric part builds in CI with card size, clearance, lead-in and wall as named constants (card 63.5 × 88.9 mm)
+- [x] Finding states whether the lead-in and the separator lip can coexist at the pocket mouth
+- [x] If the pitch must grow: new pitch, new block size, check against the 250 mm limit, and the change in pockets per block and wall width
+- [x] States that this touches headline decision 3 of the mech record if block size changes
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 

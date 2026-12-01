@@ -13,7 +13,7 @@ so pitch = card + 2c + 2f + L. Below the lead-in the wall is L + 2f thick.
 """
 import math
 
-from build123d import Align, Box, Pos, Rectangle, extrude, loft
+from build123d import Align, Box, Plane, Polygon, Pos, Rectangle, extrude, loft
 
 # --- inputs -------------------------------------------------------------------------------------------------
 CARD_W, CARD_L = 63.5, 88.9   # mm card, X by Y: the larger of the two published sizes (docs/ARCHITECTURE.md)
@@ -29,7 +29,6 @@ FLOOR = 3.0                   # mm pocket floor [assumed] (ADR-0003)
 STACK_CARDS = 100             # cards per pocket (ADR-0001)
 STACK_MARGIN = 3.0            # mm between a full, pressed stack and the bottom of the lead-in [assumed]
 LIP_OVERHANG = 0.5            # mm the separator lip stands in from the rear wall [assumed]; B-002 range is 0 to 1.0
-LIP_T = 1.0                   # mm lip thickness [assumed]
 LIP_W = 20.0                  # mm lip width along the wall [assumed]
 
 # --- derived ------------------------------------------------------------------------------------------------
@@ -40,6 +39,7 @@ LEAD_H = LEAD_IN / math.tan(math.radians(LEAD_ANGLE_DEG))
 STACK_H = STACK_CARDS * CARD_T
 THROAT_Z = FLOOR + STACK_H + STACK_MARGIN   # bottom of the lead-in; the lip hangs just below it
 HEIGHT = THROAT_Z + LEAD_H                  # top of the pocket walls
+LIP_T = LIP_OVERHANG / math.tan(math.radians(LEAD_ANGLE_DEG))  # lip thickness: its top continues the lead-in slope
 HEADROOM = LEVEL_PITCH - HEIGHT             # clear height above the walls, below the next level's floor
 
 _CMIN = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -60,6 +60,8 @@ def report():
         "lead_in_height_mm": round(LEAD_H, 3),
         "wall_height_mm": round(HEIGHT, 3),
         "headroom_mm": round(HEADROOM, 3),
+        "lip_thickness_mm": round(LIP_T, 3),
+        "opening_at_lip_mm": round(POCKET_L - LIP_OVERHANG, 3),
         "fits_pitch": LAND_X / 2 >= MIN_OUTER_LAND and LAND_Y / 2 >= MIN_OUTER_LAND,
         "max_clearance_at_this_pitch_mm": (
             round((PITCH_X - CARD_W - 2 * LEAD_IN - 2 * MIN_OUTER_LAND) / 2, 3),
@@ -79,8 +81,14 @@ def _cavity():
 
 
 def _lip():
-    """Separator lip on the rear (+Y) wall of a pocket centred on the origin, flat underside, top at the throat."""
-    return Pos(0, POCKET_L / 2 - LIP_OVERHANG / 2, THROAT_Z - LIP_T) * Box(LIP_W, LIP_OVERHANG, LIP_T, align=_CMIN)
+    """Separator lip on the rear (+Y) wall of a pocket centred on the origin.
+
+    A wedge: its top carries the lead-in slope on down past the throat, so a card sliding down the lead-in cannot
+    come to rest on it; its underside is flat, which is the edge that scrapes a second card off.
+    """
+    wall = POCKET_L / 2
+    profile = Polygon((wall, THROAT_Z), (wall - LIP_OVERHANG, THROAT_Z - LIP_T), (wall, THROAT_Z - LIP_T), align=None)
+    return extrude(Plane.YZ * profile, LIP_W / 2, both=True)
 
 
 def build():
