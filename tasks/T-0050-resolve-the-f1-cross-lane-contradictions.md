@@ -3,12 +3,12 @@ id: T-0050
 title: Resolve the F1 cross-lane contradictions
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0012-f1-reconciliation.md]
-claimed_by:
+claimed_by: R-20261201-2054-worker
 ---
 
 ## Goal
