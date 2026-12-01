@@ -3,12 +3,12 @@ id: T-0016
 title: Choose camera and lighting geometry; design the recognition bench
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0006-camera.md, human/bench/B-001-recognition-bench.md]
-claimed_by:
+claimed_by: R-20261201-2035-worker
 ---
 
 ## Goal
