@@ -3,7 +3,7 @@ id: T-0016
 title: Choose camera and lighting geometry; design the recognition bench
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

@@ -1,0 +1,143 @@
+# ADR-0002: Pick head and vacuum concept
+
+Status: Proposed
+Lanes affected: mech, elec, fw, cad, bom, vision, app, qa
+Tier: this ADR is the evidence behind headline decision 1 of `lanes/mech/RECORD.md` ("How a card is picked and
+released"). The headline itself needs Tyler's approval through the record; part choices, fittings and tuning
+values below are incremental.
+
+All lookups in this ADR were made on 2026-12-01. Prices are list prices before tax and shipping.
+
+## Context
+
+The baseline (ADR-0001) lifts the top card of a stack with one suction cup. That only works if the head lifts
+**exactly one** unsleeved card every time: an undetected double pick silently corrupts the catalog, which is the
+top risk in `docs/ARCHITECTURE.md`. This ADR picks the cup, pump, valve and the defence against double picks, so
+that bench test B-002 can prove or kill the concept before the wall is designed around it.
+
+Forces:
+
+- A card is light: 1.814 g, 0.305 mm thick [verified: https://mtg.wiki/page/Card, 2026-12-01]. Its weight is
+  0.0178 N. Holding force is not the problem; separation is.
+- The machine has a 24 V supply and a printer control board with switched outputs [assumed, from `docs/ARCHITECTURE.md`; `elec` confirms in T-0014].
+- The builder is a novice (R11): fewer rails, fewer solder joints and pre-made harnesses are worth money.
+- No published hobby card machine gives a part number or a measured double-pick rate (see "Documented examples").
+  Every reliability number has to come from B-002.
+
+## Documented examples
+
+| Example | What it shows | Evidence |
+| --- | --- | --- |
+| US 10,562,723, vacuum robotic card sorter | Soft rubber/silicone cup on a vacuum end effector switched by a solenoid. Double picks are handled **passively**: posts beside the tip curve the picked card so only one is retrieved, "does not require additional sensors". Names stuck cards breaking the sort order as the failure mode. No cup size, no rates. | [verified: https://patents.justia.com/patent/10562723, 2026-12-01] |
+| Hobby TCG sorter on a Lynxmotion arm | Lowers "while pumping until a vacuum is detected in the pipe" (vacuum sensor as the contact and grip signal). Stuck second cards were hard to detect; the author shakes the card and reports 5–6 s before some detach. | [verified: https://community.robotshop.com/forum/t/my-own-project-tcg-sorter, 2026-12-01] |
+| LumenPnP pick-and-place machine | A working open-hardware machine with the same pneumatic chain we need: pump → 3-way solenoid valve → Y splitter → vacuum sensor and nozzle, 6 mm tube near the pump and 4 mm tube up the moving umbilical; pick confirmed by a threshold on the sensor reading. | [verified: https://docs.opulo.io/byop/wiring-and-pneumatics/connecting-pneumatics/, 2026-12-01], [verified: https://docs.opulo.io/openpnp/calibration/10-vacuum-sensor, 2026-12-01] |
+| Georgia Tech card sorter (2013) | Wanted a suction cup, could not source a vacuum device, used a fan instead and never reached sorting. A caution, not a design. | [verified: https://chunk.cc.gatech.edu/AY2013/cs3651_summer/projects/card-sorter/index.html, 2026-12-01] |
+| US 2,215,458, sheet separating (1940) | The classic sheet-feeder principle: the sucker bends a corner of the top sheet upward so stuck sheets peel apart (there with an added air blast). Same idea as the patent posts above. | [verified: https://patents.google.com/patent/US2215458, 2026-12-01] |
+
+## Options
+
+### Cup
+
+Holding force = cup area × vacuum. Computed for a card weighing 0.0178 N [verified mass, see Context]:
+
+| Cup | Area | Force at −20 kPa | Force at −55 kPa | Safety factor at −20 kPa |
+| --- | --- | --- | --- | --- |
+| 13 mm pad | 133 mm² | 2.7 N | 7.3 N | about 150× |
+| 16 mm pad | 201 mm² | 4.0 N | 11.1 N | about 225× |
+
+Areas use the nominal pad diameter; the real sealing diameter is smaller, so treat these as upper bounds [assumed].
+Either cup holds a card with two orders of magnitude to spare, so cup size is chosen for seal and peel behaviour.
+
+| Option | For | Against | Cost |
+| --- | --- | --- | --- |
+| **C1. Schmalz 10.01.06.00086** — 13 mm pad, 1.5 folds, silicone 55 Shore A, M5, 4 mm stroke, 2 g, max −0.6 bar | All the figures we need are published; 1.5-fold bellows tolerates curl and height error and lifts the card as it collapses (which is what drives the peel posts); small pad leaves room for posts inside the 63 mm card width | US distributor listing; stock not shown on the page | $15.19 each [verified: https://www.zoro.com/schmalz-bellow-suction-cup-15-10010600086/i/G911938482, 2026-12-01] |
+| C2. SMC ZPT16BS-B5 — 16 mm bellows pad, silicone, M5 female | In stock at RS; larger pad seals more easily on a curled card | Stroke, fold count and hardness not on the page; larger grip area gives no benefit for a 1.8 g card | £15.34 each [verified: https://uk.rs-online.com/web/p/pneumatic-suction-cups/7681662?gb=s, 2026-12-01] |
+| C3. Flat (non-bellows) cup | Cheapest | No compliance: needs accurate Z at every pocket and has no lift stroke for peeling. Rejected without a part lookup. | — |
+
+### Pump and valve
+
+| Option | For | Against | Cost |
+| --- | --- | --- | --- |
+| **P1. Opulo LumenPnP Vacuum Pump and Valve Set** (SKU-0004-00): 24 V pump and 24 V 3-way solenoid valve, both with pre-attached harness | Runs directly from the 24 V rail and two switched board outputs: no extra rail, no soldering; proven together in a shipping open-hardware machine with public plumbing docs | Vacuum level, flow, current, noise and port sizes are **not published** on the pages read; 2-week lead time; single source | $40.00 the set [verified: https://www.opulo.io/products/vacuum-pump-and-valve-set, 2026-12-01] |
+| P2. Hobby 5–6 V pair: Adafruit 4699 pump (ZR370-02PM; 4.5 V, about 500 mA, 2.5 L/min, stall −55 kPa) + DFRobot DFR0866 3-way valve (6 V, 100 mA) | Cheapest; published figures; −55 kPa and 2.5 L/min are already far more than a card needs | Needs a separate 5–6 V rail that can take a brushed-motor load (must not be the Pi's); pump "isn't rated for continuous use", about 50 % duty recommended; valve is rated to 40 kPa pressure with vacuum use not stated; bare leads | $7.95 + $4.00 = $11.95 [verified: https://www.adafruit.com/product/4699, 2026-12-01], [verified: https://www.dfrobot.com/product-2373.html, 2026-12-01] |
+| P3. SparkFun ROB-10398 12 V vacuum pump (12 W, 9–15 L/min, 65 dB, 1/4" barbs) + a 12 V valve | Strongest pump | Oversized by an order of magnitude, loud, needs a 12 V rail and large tubing; no verified 12 V valve found (the one candidate page was a 404) | $25.50 pump only [verified: https://sparkfun.com/products/10398, 2026-12-01] |
+
+### Double-pick defence
+
+| Option | For | Against | Cost |
+| --- | --- | --- | --- |
+| **D1. Passive peel posts on the head**: two printed posts flanking the cup; as the bellows collapses the card bows around them and a stuck second card springs off | The only method with a documented card-machine precedent (US 10,562,723); no sensor, no moving part; printed | Geometry must be tuned on the bench; bows every card slightly on every move (wear and curl must be checked) | printed |
+| **D2. Separator lip at the pocket mouth** (already in the architecture) | Free; acts on the card edge independently of D1 | Unproven; pocket geometry belongs to `cad`; too much lip strips the card off the cup | printed |
+| **D3. Detect by stack height**: the plunger's contact switch gives the Z at which the cup touched the stack. A double removes 0.61 mm instead of 0.305 mm, so the next touch on that pocket reads one card low. | Uses a switch the head needs anyway; turns a silent error into a known one | Detected one visit late, so the app must be able to mark a pocket "suspect" and re-verify it; needs touch repeatability well under 0.3 mm, which only B-002 can show | none |
+| D4. Shake or jog the card after pick | Documented (hobby arm sorter) | Slow (5–6 s reported) and unreliable by the author's own account | none |
+| D5. Air blast at the card edge | Standard in industrial sheet feeders | Second pump or valve, nozzle at every pocket; too much for the MVP | high |
+| D6. Vacuum sensor in the line | Confirms a card is on the cup and detects a drop in transit | Cannot tell one card from two (both seal the cup) | $29.95 Adafruit 3965 MPRLS, 0–25 psi absolute, I2C 0x18 [verified: https://www.adafruit.com/products/3965, 2026-12-01] |
+
+## Decision
+
+Pick with **one 13 mm, 1.5-fold silicone bellows cup (C1)** on a spring plunger with a contact switch, evacuated
+by the **24 V LumenPnP pump through its 24 V 3-way valve (P1)**, which vents the cup to release. Pump, valve and
+vacuum sensor sit **stationary in the plinth**; a single 4 mm OD tube runs to the cup through the same moving
+umbilical as the head's cable. Defend against double picks in three layers: **peel posts on the head (D1)**, the
+**pocket-mouth lip (D2)**, and **stack-height detection (D3)** so that any double that still gets through is
+caught rather than silent. A **vacuum sensor (D6)** confirms grip and release; it is fitted for B-002 and kept in
+the MVP only if B-002 shows it catches failures the contact switch does not.
+
+P2 (the 5–6 V hobby pair, $11.95) is carried into B-002 as a comparison arm, because it is the cheaper path and
+P1's vacuum level is unpublished: if P2 performs as well, `elec` and `bom` decide whether a second rail is worth
+the $28 saving. C2 is the named substitute cup.
+
+Why the pump stays in the plinth: the line is short enough that it does not matter pneumatically (below), and one
+tube in the umbilical replaces six conductors (pump, valve, I2C sensor) that would otherwise flex with every move.
+
+### Tube and cable run for the 3 × 2 wall
+
+Sized from the architecture's block dimensions (216 mm wide, 90 mm tall, 200 mm reach), all [assumed] until
+ICD-01 fixes them. Each moving segment is sized for the worst case of an end-anchored loop: full travel plus a
+half-turn at 40 mm bend radius (126 mm) [assumed].
+
+| Segment | Basis | Length |
+| --- | --- | --- |
+| Inside plinth: valve to umbilical anchor | allowance [assumed] | 300 mm |
+| Track (X) | 3 blocks × 216 mm = 648 mm travel + 126 mm | 774 mm |
+| Lift (Z) | 2 levels × 90 mm = 180 mm travel + 126 mm | 306 mm |
+| Reach (Y) | 200 mm travel + 126 mm | 326 mm |
+| Head: plunger stroke and fitting | allowance [assumed] | 100 mm |
+| **Total, 3 × 2 wall** | | **1,806 mm** |
+| Total with a third level (3 × 3) | + 90 mm | 1,896 mm |
+
+- **Specify 2.0 m of tube, valve to cup, in one piece** (covers the 3 × 3 expansion; no joints in the moving run).
+  Tube: 4 mm OD × 2.5 mm ID polyurethane, the size the LumenPnP runs up its umbilical.
+- Line volume at 2.0 m: 9.8 mL. Even the small P2 pump (2.5 L/min free flow) moves that in about 0.24 s, against
+  a 12 s planning figure per card move [assumed, architecture], so line length costs nothing that matters. Real
+  pull-down and vent times are measured in B-002.
+- **Head cable: 2.0 m**, same route, two conductors for the contact switch. The camera cable shares the X and Z
+  segments (`vision`, `elec`).
+- B-002 runs with the full 2.0 m line coiled on the bench, so its timings are those of the finished wall.
+
+## Consequences
+
+- `cad` gets a head to draw: M5 cup mount on a sprung plunger, two peel posts, switch, tube and cable exit; and a
+  pocket mouth with a replaceable lip so B-002 can try variants.
+- `elec` needs two switched 24 V outputs (pump, valve) and an I2C route for the sensor; pump and valve currents
+  are unpublished and must be measured in B-002 before the supply is sized.
+- `fw` pick macro: pump on → plunge until the switch trips → record Z → wait for vacuum → lift → check vacuum.
+  Place macro: lower → switch valve to vent → wait → lift → check vacuum is gone.
+- `app` must model a pocket as "suspect" when a touch height disagrees with the catalog (D3), and re-verify it.
+- Simulation cannot stand in for any of this: suction, friction and card curl are contact physics.
+
+**We go to a roller feeder (ADR-0001 option D) instead if**, after two rounds of post, lip and vacuum-level
+changes in B-002, any of these still holds over a 500-cycle run [thresholds assumed; `qa` confirms in T-0020]:
+
+1. any **undetected** double pick (one that neither the vacuum sensor nor the stack-height check flags);
+2. raw double picks above 2 % (more than 10 in 500), even if all are detected, because recovery time then dominates retrieval;
+3. picks that fail after one retry above 1 % (more than 5 in 500);
+4. any card creased, edge-damaged or left with a visible mark by the cup, posts or lip;
+5. touch-height repeatability worse than ±0.10 mm, which would make D3 unable to see a 0.305 mm card.
+
+A clean 500-cycle run only bounds the true failure rate below about 0.6 % at 95 % confidence (rule of three,
+3/500), so passing B-002 permits the MVP build; it does not prove catalog-grade reliability. The MVP's own
+intake runs supply that.
+
+Revisit this ADR if ICD-01 changes the pocket pitch or reach by more than the 2.0 m tube allows, or if `elec`
+chooses a supply other than 24 V.
