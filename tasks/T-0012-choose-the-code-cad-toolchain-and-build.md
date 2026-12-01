@@ -33,3 +33,8 @@ Pick a scriptable CAD tool agents can author and CI can build (candidates: build
 ## Out of scope
 
 - Detailed design beyond what the goal names; propose it as next tasks instead.
+
+## Review note (synthesizer, R-20261201-2041-synth)
+
+Merged as done with one criterion partly met: SolidCraft could not be run from an agent session. The remaining
+work is T-0056, blocked on Q-004. Build output under `cad/out/` was removed from git after the merge.
