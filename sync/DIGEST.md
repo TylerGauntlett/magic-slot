@@ -26,3 +26,4 @@ Phase **F1 Discover**. G0 is ticked. Next gate: **G1** (lane concepts + bench pa
 
 - Every dimension, speed and cost in `docs/ARCHITECTURE.md` is `[assumed]` until verified (T-0001) or measured.
 - Multi-block alignment (joints, track continuity across blocks, column stacking) is now an MVP concern for `mech` and `cad`, not a later one.
+- Each lane has an architecture record (`lanes/<lane>/RECORD.md`) that Tyler must approve before the lane is complete; incremental decisions proceed without him. Records are drafted by T-0030 to T-0039 and proposed at G1.
