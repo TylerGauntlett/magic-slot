@@ -3,12 +3,12 @@ id: T-0018
 title: Draft the catalog schema
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-05-catalog-schema.md]
-claimed_by:
+claimed_by: R-20261201-2036-worker
 ---
 
 ## Goal
