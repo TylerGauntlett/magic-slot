@@ -4,14 +4,8 @@ Newest first. The synthesizer adds items; answer inline and it will pick them up
 
 ## Open
 
-Eight questions (Q-001 to Q-008). **Q-008 matters most: it decides whether the storage concept is fast enough for you.** Only Q-004 blocks a task. One-line answers are enough.
+Six questions (Q-001 to Q-006). Only Q-004 blocks a task; the rest sharpen work already running. One-line answers are enough.
 
-- 2026-12-01 — **Q-008 (from T-0019 and your statement on speed): is this fast enough?** You said decks should go in "fairly quickly" and cards "can take minutes to return". The retrieval simulation (`lanes/app/findings/T-0019.md`, all times [assumed] until the pick rig measures seconds per move) gives, for the 3 × 2 wall holding 2,600 cards at 12 s per move:
-  - Filing 100 cards: about 20 minutes (one move per card). At 20–30 s per move, 33–50 minutes.
-  - One card out: about 9 minutes on average, 16 minutes if unlucky.
-  - **A 100-card deck pulled for the first time: about 6 hours** (3 hours at 6 s per move). No pocket depth or software policy in the study gets it under 2 hours.
-  - The same deck pulled again after being returned together: about 25 minutes.
-  Three things to answer: (1) what "fairly quickly" means as a number for filing a 100-card deck; (2) whether an overnight run for a brand-new deck is acceptable, given that single cards and repeat decks take minutes; (3) roughly how many cards go in on day one, and how often you expect to pull a whole new deck. If (2) is no, the mechanism has to change (ADR-0001 option D, a feeder per pocket), not the software. Until you answer, hours-long deck pulls are not treated as accepted.
 - 2026-12-01 — **Q-002 (from T-0010, T-0014): which country do parts ship to, and what is your mains voltage and plug?**
   Verified listings so far are split between US and UK shops, and the electronics choice assumes the US. The bench order proposal (T-0022) will assume US until you say otherwise.
 - 2026-12-01 — **Q-003 (from T-0010): include the optional comparison arm in the pick-rig bench order?**
@@ -22,15 +16,6 @@ Eight questions (Q-001 to Q-008). **Q-008 matters most: it decides whether the s
 - 2026-12-01 — **Q-006 (from T-0018): please export your Moxfield collection as CSV and drop the file, or just its first two lines, into `human/`.**
   No official description of the import columns exists and third parties disagree. Nothing is blocked yet.
 - 2026-12-01 — **Q-001 (from T-0001):** how much RAM does your Raspberry Pi 4 have (2, 4 or 8 GB)? The spec assumes 4 GB or more; the vision lane will size recognition to what you have.
-- 2026-12-01 — **Q-007 (from ADR-0011, your question about a web lane; nothing is blocked on it):** the proposal is
-  *no new lane*. The `app` lane already owns the web app and the Moxfield export. `docs/decisions/ADR-0011-remote-access-and-interop.md`
-  proposes: the same Pi-served app reached from outside your home over a private network (Tailscale, free for personal use),
-  export as a file or a URL other tools can pull, and Moxfield updated by a manual CSV import (Moxfield documents no way
-  for a program to write to a collection). Two things only you can answer:
-  1. Do you want to reach the catalog from outside your home network in the MVP? It means installing the Tailscale app on each phone or laptop you view it from.
-  2. Is a manual "export here, import in Moxfield" step acceptable for the MVP?
-  Requirements are unchanged until you answer; a yes to 1 adds "remote view" as a Want.
-
 For your information, no answer needed:
 
 - 2026-12-01 — **Three lane proposals depart from the approved baseline. Nothing is settled; each comes to you in its lane record at G1.** `docs/ARCHITECTURE.md` has not been edited for them.
@@ -50,6 +35,16 @@ For your information, no answer needed:
 
 ## Answered
 
+- 2026-12-01 — **Q-008 answered (Tyler, chat, R-20261201-2113-human-assist).** His words, by part:
+  1. Filing speed: "30 min per 100 cards is fine." Recorded as the intake target: 100 cards filed in 30 minutes or less, unattended (18 s per card).
+  2. First pull of a whole new deck taking hours: "slow is fine here." Overnight first pulls are **accepted for the MVP**. ADR-0001 option D (a feeder per pocket) is not needed on speed grounds.
+  3. Asked whether "a brand-new 100-card deck takes an overnight run, a repeat deck about half an hour" is fast enough: "yes."
+  4. Day-one card count: "Instead of trying to decide a number up front, calculate what is reasonably possible and use that. The MVP does not need to be practical, just usable."
+     Recorded as: no fixed day-one load. The lanes work out what the 3 × 2 wall can reasonably hold and do, and that becomes the MVP figure. Usable, not practical, is the MVP bar.
+     How often he pulls a whole new deck was not answered; do not block on it.
+- 2026-12-01 — **Q-007 answered (Tyler, chat, R-20261201-2113-human-assist):** on ADR-0011, "Ignore for MVP but keep on roadmap."
+  Recorded as: remote access and the ADR's new interop work (export URL, deck fetch by URL, setup-guide section) are **out of the MVP and kept as roadmap items**. No Tailscale work, no new tasks from ADR-0011 before the MVP.
+  R4 ("export for Moxfield") predates the ADR and is left as it stands; `docs/REQUIREMENTS.md` is unchanged. For the synthesizer: set ADR-0011 to deferred, keep its proposed tasks out of the ready queue, and give the roadmap a home if it has none.
 - 2026-12-01 — **Tyler, on speed (in reply to the T-0019 retrieval-time finding, PR #19):** "Decks should be entered into the catalog fairly quickly but can take minutes to return cards."
   Recorded as: intake speed is the priority; retrieval taking minutes is acceptable. Not yet settled, asked back to Tyler:
   what "fairly quickly" means as a number for a 100-card deck (the simulation gives about 20 min at 12 s per card, and T-0001 marks 12 s as optimistic),
