@@ -1,6 +1,6 @@
 # B-002: Pick rig — 500 pick-and-place cycles on one pocket
 
-Requested by: T-0010 · Status: requested
+Requested by: T-0010, extended by T-0054 · Status: requested
 
 Nothing here is ordered. The bought items are a proposal for the G1 bench parts order and need Tyler's approval.
 Design background: `docs/decisions/ADR-0002-pick-head.md`. All lookups were made on 2026-12-01.
@@ -44,24 +44,74 @@ Printed parts (to be designed by `cad`; none exist yet):
 
 | Item | ID | Printed or bought | Notes |
 | --- | --- | --- | --- |
-| Pick head: M5 cup mount on a sprung plunger, contact-switch seat, tube and cable exit | P-01 | printed | Plunger travel about 5 mm [assumed] |
-| Peel-post inserts, 3 variants: posts 0, 1 and 2 mm below the relaxed cup lip; spacing 30 mm | P-02 | printed | Variants [assumed]; swap without tools |
+| Pick head: M5 cup mount on a sprung plunger, contact-switch seat, tube and cable exit | P-01 | printed | Plunger travel 5 mm (4 to 6) [assumed]; the switch trips in the first 0.5 to 1.5 mm. Full ranges for `cad`: "Head geometry" below |
+| Peel-post inserts, 3 variants: post tips set back 1, 2 and 3 mm behind the relaxed cup lip; spacing 30 mm | P-02 | printed | Variants [assumed]; swap without tools. Reworded by T-0054: the posts ride on the plunger and sit *behind* the lip, so the cup touches the card first ("Head geometry" below) |
 | Test pocket for one stack of 100 cards (63 × 88 mm), open top | P-03 | printed | Pocket size from ICD-01 when it exists |
 | Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-04 | printed | Variants [assumed] |
 | Second pocket or tray to place cards into | P-05 | printed | Same part as P-03 |
 | Hand handle that holds P-01 | P-06 | printed | Stage 1 only |
 | Bracket from P-01 to the lift carriage | P-07 | printed | Stage 2 only |
+| Shuttle: a tray holding P-03 and P-05 side by side that slides by hand between two end stops, so either pocket can sit under the head; with snap-in spacers that shift P-05 sideways by 1.0, 1.5, 2.0 and 2.5 mm | P-08 | printed | Stage 2, steps 21–22. P-05 must carry the pocket-mouth lead-in from T-0057 |
+
+Head parts (proposed order, chosen in T-0054; reasoning in `lanes/mech/findings/T-0054.md`):
+
+| Item | ID | Printed or bought | Notes |
+| --- | --- | --- | --- |
+| Contact switch, low-force hinge lever, gold contacts, solder terminals — Omron (now sold as Aratas) D2F-01FL-D, RS 682-1484 | M-01a | bought, 1 pack of 5 | £15.35 per pack of 5; 290 ready to ship [verified: https://uk.rs-online.com/web/p/micro-switches/6821484, 2026-12-01]. Operating force 0.25 N at most, 0.1 A at 30 V DC, works down to 1 mA at 5 V [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]. One for the head, one for the lift's home switch (M-02h), three spare. Same switch with board pins, single pieces: $1.51, 7,474 in stock [verified: https://www.tme.eu/sa/en/details/d2f-01fl/microswitches-snap-action/omron-electronic-components/, 2026-12-01] |
+| Plunger spring, 3.45 mm OD × 34.1 mm long, 0.06 N/mm, stainless — RS PRO 821-251 | M-01b | bought, 1 pack of 10 | £9.05 per pack; 910 ready to ship [verified: https://uk.rs-online.com/web/p/compression-springs/0821251, 2026-12-01]. Fitted length about 29 mm |
+| Short alternative spring, 2.75 mm OD × 15.7 mm long, 0.18 N/mm, stainless — RS PRO 821-245 | M-01c | bought, 1 pack of 10 | £7.22 per pack; 298 ready to ship [verified: https://uk.rs-online.com/web/p/compression-springs/0821245, 2026-12-01]. For a head too short to take M-01b; fitted length about 14 mm |
+
+Proposed head order: £31.62 before VAT and shipping (M-01a, M-01b, M-01c), from the same UK supplier as V-02, V-07
+and V-08. With it the UK part of this page comes to £97.70, or £82.36 without the optional comparison arm.
+
+Lift axis for stage 2 (item M-02, from `docs/decisions/ADR-0003-axes.md`). Listed so `bom` (T-0022) can price it;
+**do not order from this table**. Where no price is shown, none has been verified.
+
+| Item | ID | Printed or bought | Notes |
+| --- | --- | --- | --- |
+| T8 leadscrew, 8 mm lead (4-start), 400 mm | M-02a | bought, qty 1 | $11.99, ordered on demand [verified: https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-400mm-length, 2026-12-01, by T-0011] |
+| Anti-backlash nut for M-02a | M-02b | bought, qty 1 | Price not verified. Check whether the screw listing includes a plain nut |
+| T8 leadscrew, 2 mm lead, 400 mm, with its nut | M-02c | bought, qty 1 | Price not verified. The fallback if step 18 fails; ordering it with the rest saves a second delivery |
+| 2020 V-slot profile, 500 mm (the column) | M-02d | bought, qty 1 | €3.27, in stock [verified: https://ratrig.com/v-slot-2020-standard.html, 2026-12-01, by T-0011] |
+| V-wheel carriage for 2020 profile: plate and wheel set | M-02e | bought, qty 1 | Plate £7.50 plus wheel set £17.94 [verified: https://ooznest.co.uk/product/v-slot-gantry-plate-small-kit, 2026-12-01, by T-0011 — the page does not say what the wheel set contains] |
+| Flexible coupler, 5 mm motor shaft to 8 mm screw | M-02f | bought, qty 1 | Price not verified |
+| Motor: StepperOnline 17HS19-2004S1 | M-02g | bought, qty 1 | $9.62 [verified by T-0014; link in `docs/decisions/ADR-0005-controller-and-power.md`]. One of the three in E-01, not an extra |
+| Home switch at the bottom of the lift | M-02h | bought | The second switch from the M-01a pack |
+| T-nuts and M5 and M3 screws for 2020 profile | M-02i | bought | Sizes and count come with the `cad` design; price not verified |
+| Motor mount, nut mount, top bearing or bush for the screw, base that stands the column on the bench | M-02j | printed | To be designed by `cad`; a bought bearing may be added then |
 
 From other tasks (not chosen yet, do not order from this page):
 
 | Item | ID | Printed or bought | Notes |
 | --- | --- | --- | --- |
-| Plunger spring and contact switch | M-01 | bought | Chosen with the head design (proposed `mech` task) |
-| Lift axis: motor, rack or rail, carriage | M-02 | both | T-0011 |
 | Controller board, 24 V supply, two switched 24 V outputs, 5–6 V source for V-04/V-05 | E-01 | bought | T-0014 |
 | Raspberry Pi 4 running Klipper, with I2C to V-06 | E-02 | bought | T-0015 |
-| Multimeter (current), ruler or calipers, phone camera | — | owned | |
+| Multimeter (current), calipers, ruler, phone camera, kitchen scale reading to 1 g, and about 1.5 kg of anything that can be strapped to the lift carriage | — | owned | |
 | 120 unsleeved bulk cards you do not care about, including at least 20 visibly curled, 20 brand new from a pack and 20 well played | — | owned | Non-foil; note it if any are foil |
+
+## Head geometry (numbers for `cad`, set in T-0054)
+
+All [assumed] unless tagged; each is a starting range for the printed head, to be narrowed by stage 1.
+
+| Quantity | Value | Range `cad` may use | Why |
+| --- | --- | --- | --- |
+| Plunger travel, total | 5 mm | 4 to 6 mm | Room for the head to overrun a stack that is higher than the catalog says |
+| Plunger travel before the switch trips | 1 mm | 0.5 to 1.5 mm | Early enough to stop the lift with travel in hand |
+| Spring preload with the plunger fully down | 0.3 N | 0.2 to 0.4 N | M-01b pressed 5 mm (0.06 N/mm × 5), or M-01c pressed 1.7 mm. Two springs side by side share it |
+| Push on the stack when the switch trips | about 0.65 N (66 g) | 0.3 to 0.8 N | plunger weight 0.1 N (10 g) + preload 0.3 N + switch up to 0.25 N [verified: switch force, Omron datasheet] |
+| Push at full travel | 0.95 N with M-01b; 1.55 N with M-01c | at most 1.5 N | adds rate × 5 mm. M-01c is at the limit: use M-01b if the head has the height |
+| Spring bore | 3.9 mm for M-01b, 3.2 mm for M-01c | — | Both springs are slender and buckle unless they run in a bore or on a pin |
+| Peel-post tip set-back behind the relaxed cup lip | 2 mm | 1 to 3 mm (the three P-02 variants) | The cup's 4 mm stroke [verified: ADR-0002, cup C1] pulls the card up onto the posts: bow = stroke used − set-back |
+| Peel-post spacing, centre to centre, either side of the cup | 30 mm | 24 to 40 mm | A 2 mm bow across 30 mm is a 56 mm bend radius; 3 mm is 38 mm; 1 mm is 113 mm |
+| Peel-post tip | 3 mm radius dome, smooth | 2 to 4 mm | Must not mark the card (ADR-0002 condition 4) |
+
+Three things the drawing must respect:
+
+- **Posts ride on the plunger**, not on the fixed part of the head, so their position against the cup does not change as the plunger moves.
+- **The plunger must not push the switch lever end-on.** The lever tolerates little travel past its trip point (0.55 mm is
+  all the datasheet guarantees [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]), far less than the
+  plunger's 5 mm. Work the lever from a ramp on the side of the plunger so that it rides onto a flat after it trips.
+- **Wire the switch normally closed**, so that a broken wire reads as "touching" and stops the lift rather than letting it drive on.
 
 ## Steps
 
@@ -88,6 +138,27 @@ Stage 2, lift rig (after M-02, E-01 and P-07 exist):
 16. If V-02, V-04 and V-05 were bought: repeat 100 cycles with the 16 mm cup, then 100 with the 5 V pump and 6 V valve.
 17. Photograph cards as in step 9.
 
+Added by T-0054. Step 18 belongs with stage 1; steps 19 to 22 need the lift rig.
+
+18. **Head contact force.** Put the kitchen scale under the cup. Press the head down slowly until the switch clicks
+    and read the scale at the click. Then press to the end of the plunger travel and read it again. Three times each.
+19. **Lift holds unpowered.** Strap weight to the lift carriage until carriage plus load weighs 0.8 kg on the scale.
+    Raise it to mid travel. Measure from the base to the carriage with the calipers' depth rod. Turn the motors off
+    (`M84`), wait 1 minute, measure; wait until 10 minutes have passed, measure. Then rap the column with a knuckle
+    five times and measure again. Repeat the whole step at 1.2 kg.
+20. **Lift stops when power is cut mid-move.** At 0.8 kg, start a full-speed downward move from the top and press
+    emergency stop (`M112`) at about mid travel. Record how far the carriage travels after the stop and whether it
+    then stays put. Three times. If step 19 or 20 fails, fit the 2 mm-lead screw (M-02c), change the lift to 1600
+    steps/mm, and repeat both.
+21. **Where a released card lands.** Tape a sheet of paper to a flat plate on the shuttle. Push one card into the
+    corner of P-03 so it starts from the same place each time. Pick it, slide the shuttle to its other stop, lower to
+    2 mm above the paper, vent, lift. Trace two corners of the card with a sharp pencil. Thirty times with the same
+    card, then measure the spread of the pencil marks across and along the card with the calipers.
+22. **What the lead-in will swallow.** Fit the 1.0 mm spacer so P-05 is off-centre by that much. Push the card in
+    P-03 hard against the wall on the side P-05 was moved away from, the worst case. Pick, slide, place, 20 times;
+    count the cards that land flat in P-05 without help. Repeat with the 1.5, 2.0 and 2.5 mm spacers, then all four
+    again with P-05 shifted along the card's long side instead.
+
 ## Record
 
 Pass thresholds are provisional [assumed]; `qa` fixes them in T-0020.
@@ -111,6 +182,17 @@ Pass thresholds are provisional [assumed]; `qa` fixes them in T-0020.
 | Card condition after test: creases, edge damage, cup or post marks | none visible | |
 | Pump noise and heat after the 500-cycle run | record only | |
 | Comparison arm (16 mm cup; 5 V pump and 6 V valve): same counts, out of 100 each | record only | |
+| Step 18: scale reading at the switch click, and at full plunger travel (g, three each) | 30 to 80 g at the click; at most 150 g at full travel | |
+| Step 19: lift carriage sink with motors off, at 0.8 kg and at 1.2 kg: after 1 min, after 10 min, after rapping (mm) | at most 0.5 mm in every case at 0.8 kg; 1.2 kg is record only | |
+| Step 20: travel after emergency stop (mm), and whether the carriage then holds | holds every time; travel is record only | |
+| Step 21: spread of 30 releases, across and along the card (max − min, mm) | at most 0.5 mm each way | |
+| Step 22: cards landing flat out of 20, at 1.0 / 1.5 / 2.0 / 2.5 mm offset, each direction | 20 of 20 at 2.0 mm and below, both directions; 2.5 mm is record only | |
+
+The thresholds on steps 18 to 22 are provisional [assumed], like the rest. What they stand for: the head force is
+the spring and switch doing what "Head geometry" predicts; ADR-0003 chose the fast 8 mm-lead screw on the condition
+that the lift holds with the motors off (Klipper cuts motor power on any fault, finding T-0015); and ADR-0003 needs
+every card placed within ±0.75 mm, which is what a 2.5 mm lead-in can absorb. Steps 21 and 22 test the card and
+lead-in share of that budget only. The drive's own error cannot be measured until the track and reach axes exist.
 
 What the result decides: all thresholds met → build the MVP on the suction head. Any of the five conditions in
 ADR-0002 ("We go to a roller feeder") still true after two rounds of post, lip and vacuum changes → ADR-0001
