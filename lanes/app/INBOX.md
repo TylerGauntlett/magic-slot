@@ -8,3 +8,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0011: the calibration screen must capture per-column and per-level offsets, not one origin → see `docs/decisions/ADR-0003-axes.md`
 - from T-0010: stack-height detection finds a double pick one visit late, so the catalog needs a "suspect pocket" state and a re-verify operation. The ICD-05 draft has neither yet → see `docs/decisions/ADR-0002-pick-head.md`
 - from T-0001: T-0019 should sweep 12, 20 and 30 s per move; Moxfield import columns are unverified → see `docs/evidence-audit.md`
+- from ADR-0011 (human-assist, 2026-12-01): remote view, export and Moxfield interop stay in this lane; ICD-04 needs export and deck-import endpoints; T-0036 must carry decisions 2 and 4 into headline 1 → see `docs/decisions/ADR-0011-remote-access-and-interop.md`

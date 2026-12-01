@@ -4,7 +4,7 @@ Newest first. The synthesizer adds items; answer inline and it will pick them up
 
 ## Open
 
-Six questions (Q-001 to Q-006). Only Q-004 blocks a task; the rest sharpen work already running. One-line answers are enough.
+Seven questions (Q-001 to Q-007). Only Q-004 blocks a task; the rest sharpen work already running. One-line answers are enough.
 
 - 2026-12-01 — **Q-002 (from T-0010, T-0014): which country do parts ship to, and what is your mains voltage and plug?**
   Verified listings so far are split between US and UK shops, and the electronics choice assumes the US. The bench order proposal (T-0022) will assume US until you say otherwise.
@@ -16,6 +16,14 @@ Six questions (Q-001 to Q-006). Only Q-004 blocks a task; the rest sharpen work 
 - 2026-12-01 — **Q-006 (from T-0018): please export your Moxfield collection as CSV and drop the file, or just its first two lines, into `human/`.**
   No official description of the import columns exists and third parties disagree. Nothing is blocked yet.
 - 2026-12-01 — **Q-001 (from T-0001):** how much RAM does your Raspberry Pi 4 have (2, 4 or 8 GB)? The spec assumes 4 GB or more; the vision lane will size recognition to what you have.
+- 2026-12-01 — **Q-007 (from ADR-0011, your question about a web lane; nothing is blocked on it):** the proposal is
+  *no new lane*. The `app` lane already owns the web app and the Moxfield export. `docs/decisions/ADR-0011-remote-access-and-interop.md`
+  proposes: the same Pi-served app reached from outside your home over a private network (Tailscale, free for personal use),
+  export as a file or a URL other tools can pull, and Moxfield updated by a manual CSV import (Moxfield documents no way
+  for a program to write to a collection). Two things only you can answer:
+  1. Do you want to reach the catalog from outside your home network in the MVP? It means installing the Tailscale app on each phone or laptop you view it from.
+  2. Is a manual "export here, import in Moxfield" step acceptable for the MVP?
+  Requirements are unchanged until you answer; a yes to 1 adds "remote view" as a Want.
 
 For your information, no answer needed:
 
