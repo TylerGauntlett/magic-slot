@@ -3,7 +3,7 @@ id: T-0018
 title: Draft the catalog schema
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

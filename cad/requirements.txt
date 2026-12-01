@@ -1,0 +1,4 @@
+# Pinned so the same source gives the same geometry everywhere (ADR-0004).
+# Bump deliberately, in a PR of its own: a new kernel version changes mesh hashes in cad/manifest.lock.json.
+build123d==0.13.0
+cadquery-ocp-novtk==8.0.1.1.0

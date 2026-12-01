@@ -1,0 +1,61 @@
+# `cad/` — printed parts as code
+
+Every printed part of Card Catalog is a small Python program here. Nothing is drawn by hand: the print files are
+built from these sources, and CI rejects any part that would not fit the printer. Tool choice and reasons:
+`docs/decisions/ADR-0004-cad-toolchain.md`.
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `parts/*.py` | One file per printed part. Files starting with `_` are shared helpers, not parts |
+| `build.py` | Builds every part, checks it, writes print files |
+| `manifest.lock.json` | Recorded size, volume and mesh fingerprint of every part. Committed |
+| `out/` | Build output: `<part>.step`, `<part>.stl`, `<part>.3mf`, `manifest.json`. Not committed |
+| `tests/` | Tests of the pipeline itself, including a deliberately oversize part |
+| `requirements.txt` | Pinned tool versions |
+
+## Build
+
+```sh
+pip install -r cad/requirements.txt pytest   # about 2 minutes, about 900 MB
+python3 cad/build.py                          # builds cad/parts into cad/out
+python3 -m pytest cad/tests -q                # checks the pipeline
+```
+
+No display, GPU or Docker is needed. In an agent session, install into a virtual environment
+(`python3 -m venv .venv && .venv/bin/pip install …`).
+
+## Writing a part
+
+```python
+# cad/parts/my_part.py
+from build123d import Align, Box
+
+LENGTH = 120.0  # mm; say where each number comes from, with an evidence tag
+
+def build():
+    return Box(LENGTH, 20, 10, align=(Align.CENTER, Align.CENTER, Align.MIN))
+```
+
+Rules, all enforced by `build.py`:
+
+1. The file defines `build()` and it returns **one valid solid**.
+2. The part is modelled **the way it prints**: Z up, lowest face on Z = 0.
+3. The part is **at most 250 mm on each of X, Y and Z** as modelled. Split larger parts into pieces.
+4. Its geometry matches `manifest.lock.json`. After an intended change run
+   `python3 cad/build.py --update-lock` and commit the lock file with the part, so the review shows what moved.
+
+Keep units in millimetres, dimensions as named constants at the top of the file, and no randomness or
+dates in geometry: the same source must always give the same part.
+
+## What CI does
+
+`.github/workflows/cad.yml` runs on every pull request that touches `cad/`: installs the pinned tools, runs
+`build.py`, runs the tests, proves once more that the oversize fixture is rejected, and attaches the print
+files to the run as the `print-files` artifact.
+
+## What this does not check yet
+
+Overhangs, supports, print time, filament use and fit tolerances. Those need a slicer step and real test
+prints; see the proposed next tasks in `lanes/cad/findings/T-0012.md`.

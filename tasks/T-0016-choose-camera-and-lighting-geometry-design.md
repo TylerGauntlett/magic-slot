@@ -3,12 +3,12 @@ id: T-0016
 title: Choose camera and lighting geometry; design the recognition bench
 lane: vision
 phase: F1
-status: todo
+status: done
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0006-camera.md, human/bench/B-001-recognition-bench.md]
-claimed_by:
+claimed_by: R-20261201-2035-worker
 ---
 
 ## Goal
@@ -22,10 +22,10 @@ Pick a Pi camera that focuses on a full card at the distance the carriage allows
 
 ## Acceptance criteria
 
-- [ ] Minimum focus distance and field of view verified from the datasheet, with the geometry worked
-- [ ] B-001 lists parts and the accuracy measurements to record
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Minimum focus distance and field of view verified from the datasheet, with the geometry worked
+- [x] B-001 lists parts and the accuracy measurements to record
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
