@@ -3,12 +3,12 @@ id: T-0053
 title: Decide where the camera and the Pi sit
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0013-camera-and-pi-placement.md]
-claimed_by:
+claimed_by: R-20261201-2101-worker
 ---
 
 ## Goal
