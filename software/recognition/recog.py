@@ -1,0 +1,274 @@
+"""Card recognition prototype (T-0017): photo -> card outline -> perceptual hash -> OCR cross-check.
+
+Pure functions plus an Index class. Needs numpy, OpenCV and the `tesseract` program.
+Nothing here has seen a real photograph; see README.md for what the numbers do and do not show.
+"""
+import json
+import re
+import subprocess
+from dataclasses import dataclass, field
+
+import cv2
+import numpy as np
+
+# Canonical card image: the size of Scryfall's "normal" JPG (488 x 680), so a reference image needs no resampling.
+CANON_W, CANON_H = 488, 680
+HASH_SIDE = 16                      # 16 x 16 low-frequency DCT terms -> 256-bit hash
+HASH_BITS = HASH_SIDE * HASH_SIDE
+_POPCOUNT = np.array([bin(i).count("1") for i in range(256)], dtype=np.uint16)
+
+# Tuning values. All [assumed]: set on synthetic cards, to be re-set on real photographs (B-001).
+MAX_NAME_DISTANCE = 70              # best match further than this (of 256 bits) -> no identification
+AMBIGUOUS_MARGIN = 24               # other names within this of the best -> name not trusted
+BORDER_FRACTION = 0.045             # black border as a share of card width, for the "found the inner frame" guess
+# Where the collector line sits on a canonical card, as fractions (x0, y0, x1, y1). [assumed] modern frame.
+COLLECTOR_BOX = (0.035, 0.925, 0.50, 0.985)
+
+
+def phash(gray):
+    """256-bit perceptual hash of a greyscale image, as 32 bytes."""
+    small = cv2.resize(gray, (64, 64), interpolation=cv2.INTER_AREA).astype(np.float32)
+    low = cv2.dct(small)[:HASH_SIDE, :HASH_SIDE].flatten()
+    bits = low > np.median(low[1:])          # skip the DC term when taking the median
+    return np.packbits(bits)
+
+
+def hash_card(canon_bgr):
+    """Hash of a canonical card image. The border is cropped off so border colour and glare at the edge matter less."""
+    g = cv2.cvtColor(canon_bgr, cv2.COLOR_BGR2GRAY)
+    m = int(CANON_W * 0.06)
+    return phash(g[m:-m, m:-m])
+
+
+def hamming(h, table):
+    """Hamming distance from one hash (32 bytes) to every row of a table (N x 32 bytes)."""
+    return _POPCOUNT[np.bitwise_xor(table, h)].sum(axis=1)
+
+
+def locate(photo_bgr):
+    """Find the card in a photo. Returns a list of candidate quads (4 x 2 float32, portrait, clockwise from top-left).
+
+    The card is assumed to be the largest region that differs from the background, where the background is
+    whatever colour the image corners have. Two candidates come back: the region itself, and the region grown
+    by the border width, for the case where a black border vanished into a black background.
+    """
+    g = cv2.cvtColor(photo_bgr, cv2.COLOR_BGR2GRAY)
+    g = cv2.GaussianBlur(g, (0, 0), 3)
+    h, w = g.shape
+    k = max(8, min(h, w) // 40)
+    corners = np.concatenate([g[:k, :k].ravel(), g[:k, -k:].ravel(), g[-k:, :k].ravel(), g[-k:, -k:].ravel()])
+    bg = float(np.median(corners))
+    mask = (np.abs(g.astype(np.float32) - bg) > 18).astype(np.uint8) * 255
+    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (k, k))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return []
+    c = max(contours, key=cv2.contourArea)
+    if cv2.contourArea(c) < 0.05 * h * w:
+        return []
+    (cx, cy), (rw, rh), ang = cv2.minAreaRect(c)
+    out = []
+    for grow in (0.0, BORDER_FRACTION):
+        short = min(rw, rh)
+        add = 2 * grow * short / (1 - 2 * grow)
+        box = cv2.boxPoints(((cx, cy), (rw + add, rh + add), ang))
+        out.append(_portrait(box))
+    return out
+
+
+def _portrait(box):
+    """Order 4 corner points clockwise starting top-left, with the long side vertical."""
+    box = np.array(box, dtype=np.float32)
+    s = box.sum(axis=1)
+    d = box[:, 0] - box[:, 1]
+    tl, br = box[np.argmin(s)], box[np.argmax(s)]
+    tr, bl = box[np.argmax(d)], box[np.argmin(d)]
+    q = np.array([tl, tr, br, bl], dtype=np.float32)
+    if np.linalg.norm(q[1] - q[0]) > np.linalg.norm(q[3] - q[0]):      # landscape: rotate the labelling
+        q = np.roll(q, -1, axis=0)
+    return q
+
+
+def warp(photo_bgr, quad, flip=False, scale=1):
+    """Cut the card out of the photo as a canonical image (scale > 1 keeps more detail, for OCR)."""
+    w, h = CANON_W * scale, CANON_H * scale
+    dst = np.array([[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]], dtype=np.float32)
+    if flip:
+        quad = np.roll(quad, 2, axis=0)
+    m = cv2.getPerspectiveTransform(quad, dst)
+    return cv2.warpPerspective(photo_bgr, m, (w, h), flags=cv2.INTER_AREA if scale == 1 else cv2.INTER_LINEAR)
+
+
+def ocr_collector_line(card_bgr):
+    """Read the collector line of an upright card image. Returns upper-case text, or '' if tesseract fails."""
+    h, w = card_bgr.shape[:2]
+    x0, y0, x1, y1 = COLLECTOR_BOX
+    crop = cv2.cvtColor(card_bgr[int(y0 * h):int(y1 * h), int(x0 * w):int(x1 * w)], cv2.COLOR_BGR2GRAY)
+    target_h = 150                                   # two text lines of about 30 px each
+    f = target_h / crop.shape[0]
+    crop = cv2.resize(crop, None, fx=f, fy=f, interpolation=cv2.INTER_CUBIC)
+    crop = cv2.normalize(crop, None, 0, 255, cv2.NORM_MINMAX)
+    _, bw = cv2.threshold(crop, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)   # white text on black -> black on white
+    bw = cv2.copyMakeBorder(bw, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=255)
+    ok, png = cv2.imencode(".png", bw)
+    try:
+        r = subprocess.run(
+            ["tesseract", "stdin", "stdout", "--psm", "6", "-l", "eng",
+             "-c", "tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/ "],
+            input=png.tobytes(), capture_output=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return r.stdout.decode("utf-8", "ignore").upper()
+
+
+# Characters tesseract swaps in small print. Both the OCR text and the set code are folded through this table
+# before comparing, so "SBO" still matches set "sb0". Two set codes that differ only by such a swap become
+# indistinguishable here; identify() then finds two winners and sends the card to review.
+_FOLD = str.maketrans("OQDILSBZG", "000115826")
+
+
+def collector_score(text, set_code, number):
+    """How well OCR text supports one printing.
+
+    2 = collector number and set code both read, 1 = number only, 0 = number not read (the set code alone is
+    never enough: three characters turn up by chance in misread text far more often than a whole number does).
+    """
+    tokens = re.findall(r"[A-Z0-9]+", text)
+    num = number.upper().lstrip("0") or "0"
+    if not any((t.lstrip("0") or "0") == num for t in tokens):
+        return 0
+    code = set_code.upper().translate(_FOLD)
+    has_set = any(code in t.translate(_FOLD) for t in tokens)
+    return 1 + int(has_set)
+
+
+@dataclass
+class Result:
+    card_id: str = None          # Scryfall card id of the printing, or None
+    name: str = None
+    confident: bool = False      # False -> send to the review queue (ICD-06: id or none, plus a confidence)
+    confidence: float = 0.0      # 0..1; only a ranking aid, not a probability
+    reason: str = ""             # why it was or was not trusted
+    distance: int = None         # hash distance of the chosen printing
+    ocr_text: str = ""
+    timings: dict = field(default_factory=dict)
+
+
+class Index:
+    """Reference hashes for every printing, with the fields needed to tell printings apart."""
+
+    def __init__(self, records, hashes):
+        self.records = records                       # list of dicts: id, name, set, collector_number
+        self.hashes = np.asarray(hashes, dtype=np.uint8).reshape(-1, HASH_BITS // 8)
+        self.by_name = {}
+        for i, r in enumerate(records):
+            self.by_name.setdefault(r["name"], []).append(i)
+
+    def save(self, path):
+        np.savez_compressed(path, hashes=self.hashes, records=json.dumps(self.records))
+
+    @classmethod
+    def load(cls, path):
+        z = np.load(path, allow_pickle=False)
+        return cls(json.loads(str(z["records"])), z["hashes"])
+
+    def identify(self, photo_bgr, use_ocr=True):
+        import time
+        t0 = time.perf_counter()
+        res = Result()
+        quads = locate(photo_bgr)
+        t1 = time.perf_counter()
+        res.timings["locate"] = t1 - t0
+        if not quads:
+            res.reason = "no card found"
+            return res
+        best = None                                   # (distance, row, quad, flip, all distances)
+        for q in quads:
+            for flip in (False, True):
+                d = hamming(hash_card(warp(photo_bgr, q, flip)), self.hashes)
+                i = int(np.argmin(d))
+                if best is None or d[i] < best[0]:
+                    best = (int(d[i]), i, q, flip, d)
+        dist, row, quad, flip, d = best
+        t2 = time.perf_counter()
+        res.timings["hash"] = t2 - t1
+        name = self.records[row]["name"]
+        res.name, res.distance = name, dist
+        if dist > MAX_NAME_DISTANCE:
+            res.card_id = self.records[row]["id"]
+            res.reason = f"nearest hash is {dist} bits away"
+            return res
+        others = [j for j in np.flatnonzero(d <= dist + AMBIGUOUS_MARGIN) if self.records[j]["name"] != name]
+        printings = self.by_name[name]
+        pick, why, sure = row, "", not others
+        if others:
+            why = "another card is almost as close"
+        if use_ocr:
+            big = warp(photo_bgr, quad, flip, scale=3)
+            res.ocr_text = ocr_collector_line(big)
+            scores = [collector_score(res.ocr_text, self.records[j]["set"], self.records[j]["collector_number"])
+                      for j in printings]
+            top = max(scores)
+            winners = [j for j, s in zip(printings, scores) if s == top]
+            if top >= 1 and len(winners) == 1:
+                pick = winners[0]
+                why = why or ("collector line read" if top == 2 else "collector number read, set code not")
+            elif len(printings) == 1 and top >= 1:
+                why = why or "only printing; collector line partly read"
+            elif len(printings) == 1:
+                why = why or "only printing; collector line not read"
+            else:
+                sure = False
+                pick = min(winners, key=lambda j: d[j]) if top > 0 else row
+                why = "several printings and the collector line did not settle it"
+        elif len(printings) > 1:
+            close = [j for j in printings if d[j] <= dist + AMBIGUOUS_MARGIN]
+            if len(close) > 1:
+                sure, why = False, "several printings look alike (no OCR)"
+            else:
+                why = "printing chosen by hash alone"
+        res.timings["ocr"] = time.perf_counter() - t2
+        res.card_id = self.records[pick]["id"]
+        res.distance = int(d[pick])
+        res.confident = sure
+        res.confidence = round(max(0.0, 1 - dist / MAX_NAME_DISTANCE) * (1.0 if sure else 0.5), 3)
+        res.reason = why
+        return res
+
+
+def read_bulk(path):
+    """Yield card objects one at a time from a Scryfall bulk file (one JSON array) without loading it whole."""
+    dec = json.JSONDecoder()
+    buf = ""
+    with open(path, "r", encoding="utf-8") as f:
+        started = False
+        while True:
+            chunk = f.read(1 << 20)
+            buf += chunk
+            while True:
+                buf = buf.lstrip(" \r\n\t,")
+                if not started:
+                    if not buf:
+                        break
+                    if buf[0] != "[":
+                        raise ValueError("bulk file is not a JSON array")
+                    buf, started = buf[1:], True
+                    continue
+                if buf.startswith("]"):
+                    return
+                try:
+                    obj, end = dec.raw_decode(buf)
+                except json.JSONDecodeError:
+                    break                              # object not complete yet: read more
+                yield obj
+                buf = buf[end:]
+            if not chunk:
+                return
+
+
+def record_from_scryfall(card):
+    """The fields the index keeps from one Scryfall card object."""
+    return {"id": card["id"], "name": card["name"], "set": card["set"],
+            "collector_number": card["collector_number"]}
