@@ -1,11 +1,20 @@
 #!/usr/bin/env python3
-"""Run lock for magic-slot. One open pull request per lock label at a time.
+"""Run lock for magic-slot (ADR-0009, ADR-0010).
 
-  lock.py check worker|synthesizer   exit 0 if free, 1 if held (prints the holder)
-  lock.py busy                       task ids named in any open pull request, comma-separated
-  lock.py mine <pr-number> <label>   exit 0 if that PR is open, labelled, and the oldest holder
+Workers: one open `in-progress` pull request per lane, at most `max_workers` in total, and never a
+task already named in an open pull request. Synthesizer: one open `synthesizer` pull request.
+A pull request's task is the first T-nnnn in its title; its lane comes from that task's file.
+
+  lock.py pick [--lane X]        the task this run should take (exit 1 if none); prefers lane X if free
+  lock.py mine <pr> worker       exit 0 if that PR still holds its lane's lock (run before every push)
+  lock.py capacity               what could start now, and what a finishing run should fire next
+  lock.py check synthesizer      exit 0 if free, 1 if held
+  lock.py mine <pr> synthesizer  exit 0 if that PR holds the synthesizer lock
+  lock.py check worker           summary of worker locks (exit 1 if at the cap)
+  lock.py busy                   task ids named in any open pull request, comma-separated
 
 Uses the GitHub REST API through `gh api` (GraphQL is not available in agent sessions).
+If GitHub cannot be reached, treat every lock as held.
 """
 import json
 import re
@@ -13,9 +22,13 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import board  # noqa: E402
 
 REPO = "TylerGauntlett/magic-slot"
-LABELS = {"worker": "in-progress", "synthesizer": "synthesizer"}
+LIMITS = json.loads((board.ROOT / "meta" / "limits.json").read_text())
 STALE_HOURS = {"in-progress": 6, "synthesizer": 3}
 
 
@@ -27,51 +40,143 @@ def api(path):
 
 
 def open_prs():
-    return [i for i in api("issues?state=open&per_page=100") if "pull_request" in i]
-
-
-def holders(label):
-    prs = [p for p in open_prs() if label in [l["name"] for l in p["labels"]]]
+    prs = [i for i in api("issues?state=open&per_page=100") if "pull_request" in i]
     return sorted(prs, key=lambda p: p["number"])
 
 
-def hours_since_last_commit(number):
+def labels(pr):
+    return [l["name"] for l in pr["labels"]]
+
+
+def task_of(pr):
+    m = re.search(r"T-\d{4}", pr["title"])
+    return m.group(0) if m else None
+
+
+def state():
+    tasks, errors = board.load()
+    if errors:
+        sys.exit("lock: task board is invalid; run `python3 meta/board.py validate`")
+    prs = open_prs()
+    workers = [p for p in prs if "in-progress" in labels(p)]
+    for p in workers:
+        p["_task"] = task_of(p)
+        p["_lane"] = tasks.get(p["_task"], {}).get("lane")
+    busy_tasks = {t for p in prs for t in re.findall(r"T-\d{4}", p["title"])}
+    return tasks, prs, workers, busy_tasks
+
+
+def candidates(tasks, workers, busy_tasks):
+    """Ready tasks that may start now: not already in a PR, lane not held. One per lane, best first."""
+    held = {p["_lane"] for p in workers}
+    out, seen = [], set()
+    for t in board.ready(tasks):
+        if t["id"] in busy_tasks or t["lane"] in held or t["lane"] in seen:
+            continue
+        seen.add(t["lane"])
+        out.append(t)
+    return out
+
+
+def idle_hours(number):
     commits = api(f"pulls/{number}/commits?per_page=100")
     stamp = commits[-1]["commit"]["committer"]["date"] if commits else api(f"pulls/{number}")["created_at"]
     then = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
     return (datetime.now(timezone.utc) - then).total_seconds() / 3600
 
 
+def describe(p, label):
+    idle = idle_hours(p["number"])
+    stale = " STALE" if idle > STALE_HOURS[label] else ""
+    lane = f" [{p.get('_lane') or '?'}]" if label == "in-progress" else ""
+    return f"#{p['number']}{lane} \"{p['title']}\" (last commit {idle:.1f} h ago){stale}"
+
+
 def main():
-    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "check":
-        label = LABELS[sys.argv[2]]
-        held = holders(label)
-        if not held:
-            print(f"free: no open '{label}' pull request")
-            return 0
-        h = held[0]
-        idle = hours_since_last_commit(h["number"])
-        stale = " STALE" if idle > STALE_HOURS[label] else ""
-        print(f"held by #{h['number']} \"{h['title']}\" (last commit {idle:.1f} h ago){stale}")
-        return 1
+    args = sys.argv[1:]
+    cmd = args[0] if args else ""
+    cap = LIMITS["max_workers"]
+
     if cmd == "busy":
-        ids = sorted({m for p in open_prs() for m in re.findall(r"T-\d{4}", p["title"])})
-        print(",".join(ids))
+        print(",".join(sorted(state()[3])))
         return 0
-    if cmd == "mine":
-        number, label = int(sys.argv[2]), LABELS.get(sys.argv[3], sys.argv[3])
+
+    if cmd == "pick":
+        tasks, prs, workers, busy_tasks = state()
+        if len(workers) >= cap:
+            print(f"no capacity: {len(workers)} of {cap} workers running")
+            return 1
+        cands = candidates(tasks, workers, busy_tasks)
+        if not cands:
+            print("nothing to pick: no ready task in a free lane")
+            return 1
+        want = args[args.index("--lane") + 1] if "--lane" in args else None
+        t = next((c for c in cands if c["lane"] == want), cands[0])
+        print(f"{t['id']} {t['lane']} {t['_path']}")
+        return 0
+
+    if cmd == "capacity":
+        tasks, prs, workers, busy_tasks = state()
+        cands = candidates(tasks, workers, busy_tasks)[: max(0, cap - len(workers))]
+        review = [p for p in prs if "review" in labels(p)]
+        synth = [p for p in prs if "synthesizer" in labels(p)]
+        print(f"workers running: {len(workers)} of {cap}" + "".join(f"\n  {describe(p, 'in-progress')}" for p in workers))
+        print(f"awaiting review: {len(review)} (cap {LIMITS['review_cap']}); synthesizer lock: {'held' if synth else 'free'}")
+        if not LIMITS["chain"]:
+            print("NEXT: nothing (chaining is off in meta/limits.json)")
+        elif len(review) >= LIMITS["review_cap"] or (review and not cands and not workers):
+            print("NEXT: nothing (synthesizer already running)" if synth else "NEXT: fire synthesizer")
+        elif cands:
+            print("NEXT: fire worker for lanes: " + ", ".join(c["lane"] for c in cands))
+        else:
+            print("NEXT: nothing")
+        return 0
+
+    if cmd == "check" and args[1:] == ["worker"]:
+        _, _, workers, _ = state()
+        for p in workers:
+            print("held: " + describe(p, "in-progress"))
+        print(f"{len(workers)} of {cap} workers running")
+        return 1 if len(workers) >= cap else 0
+
+    if cmd == "check" and args[1:] == ["synthesizer"]:
+        held = [p for p in open_prs() if "synthesizer" in labels(p)]
+        if not held:
+            print("free: no open 'synthesizer' pull request")
+            return 0
+        print("held by " + describe(held[0], "synthesizer"))
+        return 1
+
+    if cmd == "mine" and len(args) == 3:
+        number, role = int(args[1]), args[2]
+        label = "in-progress" if role == "worker" else "synthesizer"
         # GitHub's issue list can lag a few seconds behind a new label, so retry before giving up.
-        for attempt in range(4):
-            held = holders(label)
-            if any(p["number"] == number for p in held):
+        for _ in range(4):
+            tasks, prs, workers, _ = state()
+            pool = workers if role == "worker" else [p for p in prs if label in labels(p)]
+            me = next((p for p in pool if p["number"] == number), None)
+            if me:
                 break
             time.sleep(5)
-        if held and held[0]["number"] == number:
-            print(f"#{number} holds the '{label}' lock")
-            return 0
-        print(f"#{number} does not hold the '{label}' lock" + (f"; #{held[0]['number']} does" if held else "; it is closed or unlabelled"))
-        return 1
+        if not me:
+            print(f"#{number} does not hold a lock: it is closed or not labelled '{label}'")
+            return 1
+        older = [p for p in pool if p["number"] < number]
+        if role == "synthesizer":
+            rival = older[0] if older else None
+        else:
+            rival = next((p for p in older if p["_lane"] == me["_lane"] or p["_task"] == me["_task"]), None)
+            if not rival and len(older) >= cap:
+                print(f"#{number} is over the cap of {cap} workers")
+                return 1
+            dup = next((p for p in prs if p["number"] < number and me["_task"] and me["_task"] in p["title"]), None)
+            rival = rival or dup
+        if rival:
+            print(f"#{number} does not hold the lock; #{rival['number']} is older and has the same lane or task")
+            return 1
+        print(f"#{number} holds the lock" + (f" for lane {me['_lane']}" if role == "worker" else ""))
+        return 0
+
     print(__doc__)
     return 2
 

@@ -8,8 +8,8 @@ below are complete on their own. Enabled 2026-12-01 after G0.
 | magic-slot worker | twice a day | Take one ready task to `review` |
 | magic-slot synthesizer | once a day, after the workers | Review PRs, route findings, decompose, digest, gate check |
 
-Start slow. Raise worker cadence only when the ready queue is consistently deeper than the workers drain
-and Tyler is keeping up with `human/INBOX.md`. The human queue, not agent time, is the real bottleneck.
+The schedule is a floor: finishing runs fire the next valid run themselves (PROTOCOL, "Chaining"), up to the limits in
+`meta/limits.json` (`max_workers`, `review_cap`; `"chain": false` returns to schedule-only).
 
 Any run may also be fired by hand at any time. The run lock (ADR-0009) makes that safe: a run that finds the
 lock held stops without doing anything.

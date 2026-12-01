@@ -1,0 +1,5 @@
+{
+  "max_workers": 3,
+  "review_cap": 6,
+  "chain": true
+}
