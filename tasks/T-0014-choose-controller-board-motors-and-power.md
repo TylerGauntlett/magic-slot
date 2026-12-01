@@ -3,7 +3,7 @@ id: T-0014
 title: Choose controller board, motors and power supply
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none
