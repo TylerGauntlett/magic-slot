@@ -3,7 +3,7 @@ id: T-0010
 title: Choose the pick head and vacuum concept; design the pick-rig bench test
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none
