@@ -36,9 +36,5 @@ For your information, no answer needed:
 
 ## Answered
 
-- 2026-12-01 — **Tyler, on speed (in reply to the T-0019 retrieval-time finding, PR #19):** "Decks should be entered into the catalog fairly quickly but can take minutes to return cards."
-  Recorded as: intake speed is the priority; retrieval taking minutes is acceptable. Not yet settled, asked back to Tyler:
-  what "fairly quickly" means as a number for a 100-card deck (the simulation gives about 20 min at 12 s per card, and T-0001 marks 12 s as optimistic),
-  and whether "minutes" covers a first pull of a whole deck, which the simulation puts at hours. Until he answers, do not treat hours-long deck pulls as accepted.
 - 2026-12-01 — G0 packet: all five decisions recorded in `human/GATES.md`; G0 ticked.
 - 2026-12-01 — `docs/ARCHITECTURE.md` gained a Simulation row (new `sim` lane), at Tyler's request.
