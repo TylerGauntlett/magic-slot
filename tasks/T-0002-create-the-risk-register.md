@@ -8,7 +8,7 @@ priority: 2
 depends_on: []
 needs: none
 outputs: [docs/risks.md]
-claimed_by: R-20261201-2105-worker
+claimed_by: R-20261201-2111-worker
 ---
 
 ## Goal
