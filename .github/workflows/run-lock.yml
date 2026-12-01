@@ -1,0 +1,60 @@
+name: run lock
+
+# One worker run and one synthesizer run at a time (ADR-0009). Agents check the lock
+# themselves (meta/lock.py), but a run on older instructions, or one that claimed in the
+# same minute as another, does not; this holds whatever the run's instructions say.
+# When a pull request gets a lock label while an older open one has the same label,
+# the newer one is closed with a comment naming the holder. The oldest claim wins.
+#
+# `pull_request_target` so the token can close the pull request. It never checks out
+# the pull request's code: everything it reads comes from the event and the API.
+on:
+  pull_request_target:
+    types: [opened, reopened, labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: run-lock
+  cancel-in-progress: false
+
+jobs:
+  lock:
+    name: one run per lock label
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        label: [in-progress, synthesizer]
+    steps:
+      - name: An older pull request holds the lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          LABEL: ${{ matrix.label }}
+        run: |
+          set -euo pipefail
+          if [ "$HEAD_REPO" != "$REPO" ]; then
+            echo "a fork's pull request; the lock is for this repository's branches"
+            exit 0
+          fi
+          mine=$(gh api "repos/$REPO/issues/$NUMBER" --jq "[.labels[].name] | index(\"$LABEL\") // empty")
+          if [ -z "$mine" ]; then
+            echo "#$NUMBER is not labelled $LABEL"
+            exit 0
+          fi
+          holder=$(gh api "repos/$REPO/issues?state=open&labels=$LABEL&per_page=100" \
+            --jq "[.[] | select(.pull_request) | .number | select(. < $NUMBER)] | min // empty")
+          if [ -z "$holder" ]; then
+            echo "#$NUMBER holds the $LABEL lock"
+            exit 0
+          fi
+          echo "::error::#$holder holds the $LABEL lock; closing #$NUMBER"
+          printf 'Closed: #%s is an older open `%s` pull request and holds the lock. One is open at a time (ADR-0009). To run this one instead, close #%s or take its label off, then reopen this one.\n' "$holder" "$LABEL" "$holder" \
+            | gh pr comment "$NUMBER" --repo "$REPO" --body-file -
+          gh pr close "$NUMBER" --repo "$REPO"
+          exit 1

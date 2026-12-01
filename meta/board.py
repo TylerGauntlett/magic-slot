@@ -2,7 +2,7 @@
 """Task board for magic-slot. Stdlib only.
 
   board.py validate   check every task file; exit 1 on problems
-  board.py next       list ready tasks, best first
+  board.py next [--skip T-0001,T-0002]   list ready tasks, best first
   board.py render     rewrite BOARD.md
 """
 import re
@@ -166,7 +166,8 @@ def main():
     if cmd == "validate":
         print(f"ok: {len(tasks)} tasks")
     elif cmd == "next":
-        rd = ready(tasks)
+        skip = set(sys.argv[sys.argv.index("--skip") + 1].split(",")) if "--skip" in sys.argv else set()
+        rd = [t for t in ready(tasks) if t["id"] not in skip]
         for t in rd:
             print(f"{t['id']}  [{t['lane']}] P{t['priority']}  {t['title']}  ({t['_path']})")
         if not rd:
