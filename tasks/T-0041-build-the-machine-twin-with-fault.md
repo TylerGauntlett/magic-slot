@@ -3,7 +3,7 @@ id: T-0041
 title: Build the machine twin with fault injection
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: [T-0018]
 needs: none
@@ -22,11 +22,11 @@ A Python model of the 3 x 2 wall: pockets as ordered stacks, picker position, cu
 
 ## Acceptance criteria
 
-- [ ] Unit tests cover pick, place, dig and each fault
-- [ ] Fault rates are parameters tagged [assumed] until B-002
-- [ ] Interface matches the draft catalog schema's notion of pocket and position
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Unit tests cover pick, place, dig and each fault
+- [x] Fault rates are parameters tagged [assumed] until B-002
+- [x] Interface matches the draft catalog schema's notion of pocket and position
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
