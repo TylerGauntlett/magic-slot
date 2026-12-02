@@ -3,12 +3,12 @@ id: T-0041
 title: Build the machine twin with fault injection
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: [T-0018]
 needs: none
 outputs: [simulation/twin/, lanes/sim/findings/T-0041.md]
-claimed_by:
+claimed_by: R-20261202-0224-worker-sim
 ---
 
 ## Goal
