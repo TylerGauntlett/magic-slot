@@ -8,34 +8,93 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 ## Summary
 
-_Three to five sentences: what this lane delivers, how far it has got, and the one thing Tyler should look at first._
+This lane delivers the blueprint: the 3D page at the top of the README that shows what the whole machine is, what it
+does step by step, how every piece meets every other, and how settled each piece is. After T-0103 it shows the full
+build of the 3 × 2 wall: the printed enclosure and the working replay as before, plus 57 bought and electrical parts
+and 22 belt, wire, tube and cord runs, each in place, moving with its axis, and identifiable by a click. 63 of those
+79 placements are this lane's placeholders, drawn see-through and dashed so they cannot be mistaken for a design.
+**Look first at the "Conflicts reported" list on the page**: placing the parts turned up seven places where the
+documents do not fit together yet.
 
 ## Headline decisions
 
-### 1. <decision>
+### 1. Bought parts are coloured envelopes, not models
 
-Chosen: … Why: … Evidence: … Judgment call? yes/no.
+Chosen: every bought part is a box or cylinder at its datasheet size, coloured by category, outlined, and see-through
+with a dashed outline while its position is only a guess. Why: the lane's rule is "never a plausible fake"; a
+realistic motor on an undesigned mount would read as finished. Evidence: `demo/components.json`, `demo/template.html`.
+Judgment call? yes (a detailed look is possible later from vendor CAD files; a redraw, no data change).
+
+### 2. One file states where every bought part is, until cad's manifest takes over
+
+Chosen: `demo/components.json`, in ADR-0016's section frame, with the retriever parked. Why: positions must be stated
+once (lane agreement); cad's assembly manifest does not exist until T-0079. Evidence: `build.py --check` fails when
+the twin values the positions were worked out from change. Judgment call? no.
+
+### 3. The demo lane places what nobody has placed, and says so
+
+Chosen: where no lane has decided a position, this lane picks one, marks it `concept`, names the task that will
+replace it, and reports what does not fit. Why: ADR-0014 and the lane charter ("show, don't decide"). Evidence:
+finding T-0103, "Judgment calls" and "Conflicts". Judgment call? yes, each placement (listed in the finding).
+
+### 4. No screen on the machine
+
+Chosen: the blueprint draws a phone on the table labelled as the web app, and no display anywhere on the machine.
+Why: ADR-0022 decision 5; the architecture has no screen. A test fails if a part named as a screen is added.
+Judgment call? no (Tyler's to change: it would be a requirements change).
+
+## What the blueprint shows now
+
+- The twin's replay of filing and retrieval, unchanged, with the enclosure Closed, X-ray or off.
+- Motion: the three steppers, track rail and top guide rail, the track belt with its drive pulley and idler, the cart
+  plate and its four wheels, the mast column, lift motor, coupler, leadscrew and nut, the lift carriage plate and its
+  four wheels, the beam, the reach motor, pulley, idler and belt, the head's two springs and the trays' six.
+- Electronics, power, pneumatics, camera: control board, Pi and its card, camera, two light strips with their leads,
+  the lights regulator (a placeholder: not chosen), pump, valve, tee, vacuum sensor, cup and fitting, the 24 V adapter
+  outside with its mains cord, the DC jack, the Pi's wall plug.
+- Switches: X, Y and Z home, cup contact, three tray-seated switches.
+- Runs: 24 V, USB, camera cable, I2C, lights, pump, valve, track motor, home switch, the trays-seated loop, four
+  tube segments, and the three moving loops (track, mast, beam).
+- Views: seven categories on and off; exploded; click to identify (BOM id, lane, source, fidelity, evidence, conflicts).
+
+## What it does not show yet
+
+- Real part outlines and the real shell: the enclosure is still drawn from twin parameters (244 mm deep; the CAD is
+  247) until T-0080, after cad's T-0079.
+- Mounts, brackets, fasteners, connectors, wire gauges: not designed (cad, T-0087).
+- Whether any move collides: only envelope overlaps at the ends of each axis are checked. T-0081 checks every move.
+- Belts and the screw turning; cable loops as rolling loops (they are drawn as lines that stretch).
+- Real move times (sim's T-0082). What a pull request changes in the blueprint (T-0083).
 
 ## Free to change without re-approval
 
-_List the incremental detail agents may keep refining (fits, fasteners, internal structure, naming, tuning values)._
+Any position, size or routing in `components.json`; colours, offsets of the exploded view, page layout; which checks
+`build.py --check` makes, as long as the BOM coverage check stays.
 
 ## Would need re-approval
 
-_List what counts as changing a headline decision above._
+Drawing bought parts realistically while they are still placeholders; adding a screen to the machine; dropping the
+BOM coverage check or the conflicts list; moving the positions out of the repo's single stated place.
 
 ## Supporting ADRs and findings
 
-- none yet
+- [ADR-0017](../../docs/decisions/ADR-0017-demo-is-the-blueprint.md), [ADR-0022](../../docs/decisions/ADR-0022-demo-lane.md)
+- [Finding T-0103](findings/T-0103.md): the inventory, the conflicts, the judgment calls
+- [`demo/README.md`](../../demo/README.md), [`demo/components.json`](../../demo/components.json)
 
 ## What is proven, and how
 
-_Each claim the lane relies on, with how it was shown: test, CI job, simulation run, verified source, or bench result._
+- Every row of `release/bom/bom.csv` is drawn or excluded with a reason: `build.py --check` in the `demo` workflow.
+- Each check bites: `demo/tests/test_components.py`, 11 tests, each breaking a copy of the inventory.
+- The page loads and draws without errors, and a click identifies a part: checked in headless Chromium in run
+  R-20261204-1819-worker (not yet a CI step).
+- 34 of 79 envelopes rest on a looked-up figure; 45 are `[assumed]`. No position is proven: nothing has been built.
 
 ## Judgment calls
 
-_Choices made on Tyler's behalf that he may want to override: what was chosen, the alternative, the cost to switch._
+See finding T-0103: the envelope style and every placement nobody had decided (17 calls in its table).
 
 ## Waiting on the physical world
 
-_Bench requests and orders this lane needs, and the `[assumed]` values it is using until then._
+Nothing blocks this lane. B-002 will give the pump's and valve's real sizes (the seller publishes none); every
+placement of a bought part turns from `designed` to `proven` only when the bench or the built machine confirms it.
