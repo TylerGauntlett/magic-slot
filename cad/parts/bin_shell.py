@@ -103,6 +103,7 @@ SADDLE_L, SADDLE_W = 20.0, 24.0   # mm saddle pedestal
 
 WINDOW_W, WINDOW_HT, WINDOW_Z = W - 44, 30.0, 26.0  # mm stadium window, as demo/template.html draws it
 PANE_T = 1.5                  # mm clear pane, set in a rebate from outside
+SLOT_EDGE = 1.5               # mm ledge of the rebate left all round behind the pane
 SLOT_W, SLOT_Z = 40.0, (14.0, 36.0)   # mm one view slot per front pocket behind the pane; top stays under the lead-in
 
 TRAY_GAP = 0.2                # mm under the tray
@@ -307,8 +308,10 @@ def build_shell(io=False):
             body -= _bay(cx)
     else:
         body -= extrude(Plane.XZ.offset(SHELL) * Pos(W / 2, WINDOW_Z) * SlotOverall(WINDOW_W, WINDOW_HT), -(PANE_T + 0.1))
-        for cx in POCKET_X:
-            body -= box(cx - SLOT_W / 2, cx + SLOT_W / 2, -SHELL, POCKET_Y[0] - POCKET_L / 2, *SLOT_Z)
+        behind = extrude(Plane.XZ.offset(SHELL) * Pos(W / 2, WINDOW_Z) * SlotOverall(WINDOW_W - 2 * SLOT_EDGE, WINDOW_HT - 2 * SLOT_EDGE),
+                         -(SHELL + POCKET_Y[0]))                         # the pane's outline, less the ledge it is glued to
+        for cx in POCKET_X:                                              # T-0065 cut the outer slots 6 mm past the pane's round ends
+            body -= box(cx - SLOT_W / 2, cx + SLOT_W / 2, -SHELL, POCKET_Y[0] - POCKET_L / 2, *SLOT_Z) & behind
     for t in _tongues(BIN_FRONT_RUNS, H):
         body += t
     for g in _grooves(BIN_FRONT_RUNS, 0):
@@ -517,12 +520,16 @@ def shelf_sag(bin_solid, cards=NX * NY * P.POCKET_CAPACITY, modulus=E_PLA):
     return angle * D, moment, moment / (LINTEL_Y + SHELL / 2)
 
 
-def see_through(lo, hi, axis, pieces, step=0.25, thin=0.05, probe=1.0):
+WALL_DEPTHS = (0.05, 0.75, 1.5, 2.25, SHELL - 0.1)     # where a 3 mm wall is sampled, measured in from its outer face
+
+
+def see_through(lo, hi, axis, pieces, depths=WALL_DEPTHS, thin=0.05, probe=1.0):
     """Area (mm2) through which one can look straight through a wall of the machine, ignoring slits under `probe` mm.
 
     `lo`, `hi`: opposite corners of the wall slab; `axis`: 0, 1 or 2, the direction one looks along. The slab is
-    cut into thin layers; a line of sight exists only where every layer is empty. Sliding fits (0.2 to 0.3 mm around
-    a tray face) are slits and do not count; a hole about 2.5 mm across or more does.
+    sampled in thin layers at `depths`; a line of sight exists only where every layer is empty. Sliding fits (0.2
+    to 0.3 mm around a tray face) are slits and do not count; a hole about 2.5 mm across or more does. A skin
+    that lies between two sampled depths is missed, which errs toward reporting an opening.
     """
     slab = box(lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
     sb, left = _bb(slab), slab
@@ -531,16 +538,17 @@ def see_through(lo, hi, axis, pieces, step=0.25, thin=0.05, probe=1.0):
             left = left - p
             if _vol(left) < 1e-6:
                 return 0.0
-    shift = lambda k: Pos(*[(-k if i == axis else 0) for i in range(3)])
-    sight, k = None, 0.0
-    while k + thin <= hi[axis] - lo[axis] + 1e-9:
+    sight = None
+    for k in depths:
         a, b = list(lo), list(hi)
         a[axis], b[axis] = lo[axis] + k, lo[axis] + k + thin
-        layer = shift(k) * (left & box(a[0], b[0], a[1], b[1], a[2], b[2]))
+        layer = left & box(a[0], b[0], a[1], b[1], a[2], b[2])
+        if _vol(layer) < 1e-9:                      # this layer is solid right across
+            return 0.0
+        layer = Pos(*[(-k if i == axis else 0) for i in range(3)]) * layer
         sight = layer if sight is None else sight & layer
         if _vol(sight) < 1e-9:
             return 0.0
-        k += step
     for i in range(3):
         if i != axis:
             sight = sight & (Pos(*[(probe if j == i else 0) for j in range(3)]) * sight)
@@ -588,13 +596,17 @@ def verify():
     assert max(size[1], W, TOWER, CAP, H + TONGUE_H, BASE_H + TONGUE_H) <= 250.0, "a module is too big for the printer"
     out["outside_mm"] = size
     solids = list(at.values())
-    faces = {"front": (1, lo[1], lo[1] + SHELL + MOUTH_Y + CLIP_Y1), "back": (1, hi[1] - SHELL, hi[1]),
-             "left": (0, lo[0], lo[0] + SHELL), "right": (0, hi[0] - SHELL, hi[0]),
-             "bottom": (2, lo[2], lo[2] + SHELL), "top": (2, hi[2] - SHELL, hi[2])}
-    for name, (axis, a, b) in faces.items():
-        p0, p1 = list(lo), list(hi)
-        p0[axis], p1[axis] = a, b
-        area = see_through(p0, p1, axis, solids)
+    front_depths = (0.05, 0.5, 1.3, 2.5, 3.4, 4.5, SHELL + CLIP_Y1 + 0.4)   # wall, pane, clip, neck, and behind the clip slots
+    cols = [lo[0]] + [c * W for c in range(nx + 1)] + [hi[0]]                # checked one module column at a time
+    faces = {"front": (1, lo[1], lo[1] + SHELL + CLIP_Y1 + 0.5, front_depths), "back": (1, hi[1] - SHELL, hi[1], WALL_DEPTHS),
+             "left": (0, lo[0], lo[0] + SHELL, WALL_DEPTHS), "right": (0, hi[0] - SHELL, hi[0], WALL_DEPTHS),
+             "bottom": (2, lo[2], lo[2] + SHELL, WALL_DEPTHS), "top": (2, hi[2] - SHELL, hi[2], WALL_DEPTHS)}
+    for name, (axis, a, b, depths) in faces.items():
+        area = 0.0
+        for xa, xb in (zip(cols, cols[1:]) if axis else [(a, b)]):
+            p0, p1 = [xa, lo[1], lo[2]], [xb, hi[1], hi[2]]
+            p0[axis], p1[axis] = a, b
+            area += see_through(p0, p1, axis, solids, depths)
         assert area < 2.0, f"the {name} of the machine has an opening ({area:.1f} mm2 of clear sight)"
         out[f"see_through_{name}_mm2"] = round(area, 2)
 
@@ -602,15 +614,16 @@ def verify():
     span = (-TOWER + SHELL + 2, nx * W + CAP - SHELL - 2)
     for lv in range(nz):
         z0 = lv * H
-        sweeps = {"beam, head and held card behind the lintel": box(*span, BEAM_TIP_Y, Y_BACK, z0 + WALL_H + 1, z0 + H),
+        sweeps = {"beam, head and held card behind the lintel": box(*span, BEAM_TIP_Y, D, z0 + WALL_H + 1, z0 + H),
                   "held card under the lintel": box(0, nx * W, CARD_Y_MIN, BEAM_TIP_Y, z0 + WALL_H + 1, z0 + NECK_TOP - 0.5)}
         for what, room in sweeps.items():
             rb = _bb(room)
             for t, s in at.items():
                 if _touch(rb, boxes[t]):
                     assert _common(s, room) < eps, f"{t} stands in the way of the {what} on level {lv}"
-    shaft = box(span[0], nx * W + CAP - SHELL - 2, D, Y_BACK, 0, nz * H)
-    well = box(span[0], 0, CARD_Y_MIN, Y_BACK, 0, nz * H)
+    shaft = box(span[0], span[1], D, Y_BACK, 0, nz * H)                                        # mast, carriage, motors: all of it,
+    shaft -= box(span[0], span[1], GUIDE_Y - RAIL / 2, GUIDE_Y + RAIL / 2, nz * H - RAIL, nz * H)   # less the top guide rail itself
+    well = box(span[0], 0, CARD_Y_MIN, D, 0, nz * H)
     under = box(span[0], span[1], TROUGH_Y0 + 1, Y_BACK, -BASE_H + SHELL, 0)                   # the trough, less what holds the rail
     under -= box(span[0], span[1], TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
     top_rail = rail_body(span[0], span[1], GUIDE_Y, nz * H, up=-1)
@@ -719,8 +732,25 @@ PIECES = {
 }
 
 
+def _checked_once():
+    """Run `verify()` unless these exact sources have already passed it on this machine.
+
+    The checks take about a minute and a half and `cad/tests` builds the parts folder five times; a marker named
+    after the hash of every file the geometry reads lets the later builds skip them. Any edit changes the hash.
+    """
+    import hashlib
+    import tempfile
+    digest = hashlib.sha256()
+    for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__)):
+        digest.update(path.read_bytes())
+    marker = Path(tempfile.gettempdir()) / f"magic-slot-bin-shell-{digest.hexdigest()[:20]}.verified"
+    if not marker.exists():
+        verify()
+        marker.write_text("verify() passed\n")
+
+
 def build():
-    verify()      # CI builds this file, so CI runs the assembly checks
+    _checked_once()      # CI builds this file, so CI runs the assembly checks
     return PIECES["bin_shell"]()
 
 
