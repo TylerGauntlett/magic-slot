@@ -3,12 +3,12 @@ id: T-0075
 title: Amend ICD-05 for the pick-and-place state machine
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0075.md]
-claimed_by:
+claimed_by: R-20261204-0831-worker-app
 ---
 
 ## Goal
