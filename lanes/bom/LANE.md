@@ -2,7 +2,7 @@
 
 ## Scope
 
-Every bought part with a part ID, verified vendor link, price, date checked and substitutes. Part IDs: `B-xxx` bought, `P-xxx` printed, `F-xxx` fasteners.
+Every bought part with a part ID, verified vendor link, price, date checked and substitutes. Part IDs (ADR-0012): `S-nnn` bought, `P-nnn` printed, `F-nnn` fasteners; `B-nnn` is a bench request only. The register is `lanes/bom/build_bom.py`, which writes `release/bom/bom.csv`; next free ID is S-036.
 
 ## Key questions for F1
 

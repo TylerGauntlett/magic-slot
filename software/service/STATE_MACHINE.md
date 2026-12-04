@@ -61,7 +61,8 @@ Beside the ICD-05 tables, in the same SQLite file and written with full synchron
 | `service_pocket_height` | Last height per pocket | The height check compares touch with touch (T-0041 rule a); after a restart there would be nothing to compare with |
 | `service_inflight` | At most one row: the card cycle in progress. Phase (`picking`, `carrying`, `jammed`, `loose`), kind, source, destination, catalog card if any, the printing once photographed, and the source height before the pick | Recovery reads it to know what was in the air (ICD-05 section 3.3 left this open) |
 
-The DDL is `SERVICE_DDL` in `pickplace.py`. Both tables are proposed for ICD-05 in the finding.
+Both tables are defined in ICD-05 (section 2; rules in 3.8 and 3.9, added by T-0075). `SERVICE_DDL` in
+`pickplace.py` is a copy that `test_icd05.py` holds equal to the ICD.
 
 Whether a pocket is trusted is not kept here: it is ICD-05's `pocket_check_log`, read through `pocket_state`.
 
@@ -263,8 +264,8 @@ firmware forgets its position. What the service knows is the journal row.
 
 A destination that was not yet chosen (intake, before the photo) is not touched.
 
-This is narrower than ICD-05 section 3.6, which marks both pockets suspect after any fault. Two touches settle
-most cases, and a suspect pocket costs a re-verify. The pockets are marked only when a height is unexplained.
+ICD-05 section 3.6 carries the same table (T-0075; its first draft marked both pockets suspect after any fault).
+Two touches settle most cases, and a suspect pocket costs a re-verify. The pockets are marked only when a height is unexplained.
 `test_power_loss_at_any_point_ends_consistent_after_the_prompts` cuts the power at six points of a transfer, with
 the card falling where the head is or into the corridor, and checks that the catalog matches the machine after
 the person has answered whatever prompt appeared.

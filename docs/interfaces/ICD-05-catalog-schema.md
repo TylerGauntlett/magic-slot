@@ -1,6 +1,7 @@
 # ICD-05 — Catalog schema
 
-Status: **Draft** (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012). Frozen at G2. Owner: `app`.
+Status: **Draft** (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
+state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -22,14 +23,18 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Ordered position | `placement` | Derived: replay of `move_log` |
 | Checkout | `checkout` (view) | Derived: cards whose last move was a checkout |
 | Pocket state | `pocket_state` (view) | Derived: `ok` or `suspect`, from the latest `pocket_check_log` row |
+| Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
+| Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
+| Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
 
 Requirements covered: R2 (always know where each card is), R3 (planner reads `placement`), R4 (search,
 fix misidentified cards, Moxfield export), R5 (printing and count only), and the "checked out to a deck" want.
 
 ## 2. Schema
 
-SQLite, `PRAGMA foreign_keys = ON`, journal mode WAL. Timestamps are UTC ISO-8601 text. This block is
-the normative DDL; it was executed as written when this draft was checked (see finding T-0018).
+SQLite, `PRAGMA foreign_keys = ON`, journal mode WAL, `PRAGMA synchronous = FULL` (3.9 says why). Timestamps are
+UTC ISO-8601 text. This block is the normative DDL; it is executed as written by the twin's and the service
+model's tests on every change (`simulation/twin/catalog.py` reads it out of this file).
 
 ```sql
 -- Reference data: one row per Scryfall card object ("printing").
@@ -80,8 +85,8 @@ CREATE TABLE move_log (
   reason       TEXT,                                    -- 'file','dig','deliver','reject','restore',... (statistics only)
   job_id       TEXT,                                    -- groups the moves of one request
   deck_id      INTEGER REFERENCES deck (deck_id),       -- checkouts only
-  CHECK (from_pocket IS NOT NULL OR to_pocket IS NOT NULL),
-  CHECK ((kind = 'intake')   = (from_pocket IS NULL)  OR kind = 'correction'),
+  CHECK (from_pocket IS NOT NULL OR to_pocket IS NOT NULL OR kind = 'remove'),   -- both NULL: a write-off, see 3.7
+  CHECK ((kind = 'intake')   = (from_pocket IS NULL)  OR kind IN ('correction','remove')),
   CHECK ((kind IN ('checkout','remove')) = (to_pocket IS NULL) OR kind = 'correction'),
   CHECK (to_position IS NULL OR kind = 'correction'),
   CHECK (deck_id IS NULL OR kind = 'checkout')
@@ -114,8 +119,10 @@ CREATE TABLE pocket_check_log (
   ts         TEXT NOT NULL,
   pocket_id  INTEGER NOT NULL REFERENCES pocket (pocket_id),
   event      TEXT NOT NULL CHECK (event IN ('suspect','verified')),
-  cause      TEXT NOT NULL,                             -- see 3.6: 'height_mismatch','fault','user','reverify'
-  job_id     TEXT                                       -- the request during which it happened, if any
+  cause      TEXT NOT NULL,                             -- see 3.6 for what each means
+  job_id     TEXT,                                      -- the request during which it happened, if any
+  CHECK ((event = 'suspect'  AND cause IN ('height_mismatch','jam','obstructed','pick_failed','spread','fault','user'))
+      OR (event = 'verified' AND cause IN ('reverify','resolved','double_confirmed','height_ok','user')))
 );
 CREATE INDEX pocket_check_log_pocket ON pocket_check_log (pocket_id, seq);
 CREATE TRIGGER pocket_check_log_no_update BEFORE UPDATE ON pocket_check_log
@@ -160,6 +167,36 @@ SELECT k.pocket_id,
 FROM pocket k
 LEFT JOIN pocket_check_log c
   ON c.seq = (SELECT MAX(seq) FROM pocket_check_log WHERE pocket_id = k.pocket_id);
+
+-- Derived: cards the machine lost track of (3.7). Still in the catalog, in no pocket, not checked out.
+CREATE VIEW missing AS
+SELECT m.card_id, m.from_pocket AS last_pocket, m.reason, m.seq AS lost_seq, m.ts AS lost_ts
+FROM move_log m
+WHERE m.kind = 'correction' AND m.to_pocket IS NULL
+  AND m.seq = (SELECT MAX(seq) FROM move_log WHERE card_id = m.card_id);
+
+-- Service working state (3.8, 3.9). Not logs and not derived: the service updates these rows in place.
+CREATE TABLE service_pocket_height (
+  pocket_id  INTEGER PRIMARY KEY REFERENCES pocket (pocket_id),
+  height_mm  REAL NOT NULL,                 -- last touch, adjusted for the service's own moves since
+  ts         TEXT NOT NULL
+);
+CREATE TABLE service_inflight (             -- at most one row: the card cycle in progress
+  one         INTEGER PRIMARY KEY CHECK (one = 1),
+  phase       TEXT NOT NULL CHECK (phase IN ('picking','carrying','jammed','loose')),
+  kind        TEXT NOT NULL CHECK (kind IN ('intake','transfer','reverify','resolve')),
+  card_id     INTEGER,                      -- NULL = the card on the cup has no catalog row yet
+  src         INTEGER NOT NULL,             -- pocket it was picked from
+  dst         INTEGER,                      -- NULL until decided (intake decides after the photo)
+  origin      INTEGER,                      -- re-verify: the pocket being verified
+  reason      TEXT,
+  job_id      TEXT,
+  scryfall_id TEXT,                         -- set once photographed
+  confidence  REAL,
+  src_h0      REAL,                         -- source height at the touch before the pick
+  at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
+  ts          TEXT NOT NULL
+);
 ```
 
 ## 3. Rules
@@ -200,7 +237,8 @@ LEFT JOIN pocket_check_log c
 ### 3.3 Move log and replay
 
 A `move_log` row is written only after the motion layer confirms the card was placed, in the same
-database transaction that updates `placement`. Replay rule, applied to rows in `seq` order starting
+database transaction that updates `placement`, stores the destination's new height (3.8) and deletes the
+in-flight row (3.9). Nothing is written to `move_log` at the pick. Replay rule, applied to rows in `seq` order starting
 from an empty `placement`:
 
 1. If `from_pocket` is not NULL: delete the card's `placement` row and close the gap (cards above it move down one).
@@ -214,8 +252,27 @@ picker can only take the top card. A replay that finds otherwise reports a corru
 | `intake` | outside → pocket | First filing, or return of a checked-out card (same `card_id`, see 3.5) |
 | `transfer` | pocket → pocket | Any machine move: dig, restore, deliver to output |
 | `checkout` | pocket → outside | User took the card from the output pocket; `deck_id` optional |
-| `remove` | pocket → outside | Card left the collection for good |
-| `correction` | any → any | A person fixed the catalog to match reality (jam, double pick, hand-moved card). May take a card from the middle of a stack and may insert at `to_position` |
+| `remove` | pocket → outside, or outside → outside | Card left the collection for good. With both pockets NULL it writes off a card that is missing (3.7) or checked out |
+| `correction` | any → any | The catalog is changed to match reality without a normal top-of-stack move. May take a card from the middle of a stack and may insert at `to_position` |
+
+**Who writes a `correction`.** A person, through the app, or **the service itself** when the machine's own
+measurements show the catalog is wrong (`software/service/STATE_MACHINE.md`, sections 5 to 7). The service
+writes exactly these, each identified by `reason`:
+
+| `reason` | from → to | When the service writes it |
+| --- | --- | --- |
+| `double` | pocket → pocket, with `to_position` | A transfer landed one card high and one touch of the source confirmed that the next card came too. The second card is inserted just under the moved one |
+| `dropped` | pocket → outside | The vacuum was lost away from any pocket the service can check, or recovery found the card at neither end |
+| `removed_by_hand` | pocket → outside | A person cleared a jam by taking the card out |
+| `missing` | pocket → outside | A re-verify reached the floor and the catalog still listed this card in the pocket |
+| `reverify` | pocket → pocket | A re-verify photographed a card the catalog has in this pocket, but not on top |
+| `found` | outside → pocket, or pocket → pocket | A re-verify photographed a card that the catalog has as missing, or in another suspect pocket |
+
+A correction by the service is always evidence the machine measured (two touches that agree, or the camera).
+The service never writes one to make a height check pass. `reason` stays descriptive: no rule in this ICD reads
+it, and the `missing` view depends only on `kind` and `to_pocket`. Other `reason` values the service uses on
+ordinary rows: `file`, `reject`, `return`, `found` (intake); `dig`, `deliver`, `restore`, `transfer`,
+`reverify`, `resolve` (transfer).
 
 Reference replay (Python, standard library only). `placement` after this runs must equal `placement`
 before it; the service runs this comparison at startup and the simulation twin runs it after every test.
@@ -253,8 +310,7 @@ def rebuild_placement(db: sqlite3.Connection) -> None:
         )
 ```
 
-Not covered by this draft: what is recorded while a card is in the air (picked but not yet placed) and
-how the service recovers from a power cut at that moment. It depends on ICD-03 error codes; proposed as a next task.
+What is recorded while a card is in the air (picked but not yet placed) is section 3.9.
 
 ### 3.4 Identification
 
@@ -268,48 +324,154 @@ how the service recovers from a power cut at that moment. It depends on ICD-03 e
 - Delivering a card to the output pocket is a `transfer`. When the user confirms they took the cards,
   each becomes a `checkout` row (optionally with a deck). Until then the card is still "in the machine".
 - R5 tracks printing and count only, so two copies of the same printing are interchangeable. When a
-  card comes back through intake and is identified, the service closes the **oldest open checkout of
-  that printing** by reusing its `card_id` for the `intake` row. If no checkout of that printing is open, it is a new card.
+  card comes in through intake and is identified, the service reuses an existing `card_id` for the `intake`
+  row instead of creating a card. First match wins: the **oldest missing card of that printing** (3.7, reason
+  `found`), then the **oldest open checkout of that printing** (reason `return`). If neither exists, it is a new card.
+  Missing comes first because a card the machine lost is the likeliest thing to turn up in the feed tray next.
 - A deck's contents are the `checkout` view filtered by `deck_id`. No separate table is needed.
 
 ### 3.6 Suspect pockets
 
-Added by ADR-0012 for two cases the pick head and firmware decisions create: a double pick found late by the
-stack-height check (ADR-0002, D3), and a fault that drops a card in mid-move (finding T-0015, gap 5).
+Added by ADR-0012 for a double pick found late by the stack-height check (ADR-0002, D3) and a fault that drops a
+card in mid-move (finding T-0015, gap 5). Rewritten by T-0075 to match what the service does
+(`software/service/STATE_MACHINE.md`, sections 5 to 7), which is the authority for the procedure; this section is
+the authority for what gets recorded.
 
 - A pocket is `suspect` when the service has evidence that its real stack may differ from `placement`.
   The service appends a `suspect` row; nothing in `move_log` or `placement` is changed at that moment.
-- Which pockets, by `cause`:
-  - `height_mismatch`: the touch height at a pocket disagrees with the height `placement` predicts. Mark that
-    pocket **and** the pocket that received the last card taken from it, because a second card may have
-    travelled with that one.
-  - `fault`: the firmware faulted or power was lost with a card on the cup. Mark the pocket the card came
-    from and the pocket it was going to.
-  - `user`: a person says a pocket was disturbed by hand.
+- A pocket that is already `suspect` is not marked again, so `pocket_state.cause` is the first reason it was doubted.
 - While a pocket is `suspect` the planner must not take a card from it, dig through it, or file a card onto
-  it. Cards in it still appear in search, shown as not retrievable until the pocket is checked.
-- Only two things clear the state, each by appending a `verified` row: a re-verify (`cause = 'reverify'`), in
-  which the machine or a person goes through the pocket and every difference found is written to `move_log` as a
-  `correction`; or a person confirming the pocket is right (`cause = 'user'`).
-- The size of a height difference that counts as a mismatch is a threshold owned by `qa` (T-0020) and measured
-  in B-002, not part of this schema. The re-verify procedure itself belongs to the service design, not this ICD.
+  it. Cards in it still appear in search, shown as not retrievable until the pocket is checked. Three kinds of
+  cycle are exempt: a re-verify of the pocket, the sorting-out of a double pick (both pass the camera), and a move
+  a person explicitly forces.
+
+`suspect` rows, by `cause`. "Height" is a touch compared with the stored height of 3.8; a disagreement counts only
+if a second touch repeats it. One card is 0.305 mm [verified: https://mtg.wiki/page/Card, 2026-12-01, via
+`simulation/twin/params.py`]; the mismatch threshold is half a card, 0.1525 mm [assumed], owned by `qa` (T-0020)
+and measured in B-002, not part of this schema.
+
+| `cause` | Evidence | Pockets marked |
+| --- | --- | --- |
+| `height_mismatch` | The touch before a pick disagrees with the expected height | That pocket **and** the pocket that received the last card taken from it (a second card may have travelled with that one). For the feed tray, which has no catalog, only the receiver of the last intake |
+| `height_mismatch` | The touch when a card is set down disagrees | The destination; if it read high, the source too (not the feed tray) |
+| `height_mismatch` | A person cleared a jam and the touch afterwards does not match their answer | The source of the jammed move, unless it is the feed tray (the jammed pocket is already suspect, cause `jam`) |
+| `jam` | A touch reads in the pocket mouth: before a pick, after the mouth stripped the card off the cup, or during recovery | That pocket |
+| `obstructed` | The pocket mouth refused a card twice and the card is still on the cup (it is diverted to the reject tray) | The destination |
+| `pick_failed` | No vacuum after the third pick attempt [assumed count] | The source (not the feed tray) |
+| `spread` | A person forced a move out of a suspect pocket without the camera | The destination |
+| `fault` | After a firmware fault or power loss, a recovery touch reads a height the in-flight record cannot explain | Only the pocket whose height is unexplained (table below) |
+| `user` | A person says a pocket was disturbed by hand | That pocket |
+
+**After a fault.** A firmware fault or power loss with a card on the cup does **not** by itself make any pocket
+suspect. (The first draft of this section marked both pockets after every fault; a suspect pocket costs a re-verify of about
+19 to 31 minutes for 60 cards [assumed speeds, STATE_MACHINE.md section 6], and two touches settle most cases.) The service homes and
+touches the two pockets named in `service_inflight` with an empty cup:
+
+| Touch | Reading | Conclusion | Written |
+| --- | --- | --- | --- |
+| Source | in the mouth | The card fell back and lodged | `suspect` (`jam`) for the source; in-flight phase `jammed` |
+| Source | `src_h0`, the height before the pick | It never left, or fell back flat | Nothing; in-flight row deleted |
+| Source | one card lower | It left | Nothing; go on to the destination |
+| Source | anything else | Unexplained | `suspect` (`fault`) for the source; go on |
+| Destination | in the mouth | Lodged there | `suspect` (`jam`) for the destination; in-flight phase `jammed`, the move pending |
+| Destination | one card higher, identity known | It was set down before the cut | The cycle's normal transaction (3.3) |
+| Destination | unchanged | Not there | The card is missing (3.7); in-flight phase `loose` |
+| Destination | anything else | Unexplained | `suspect` (`fault`) for the destination; the card is missing; phase `loose` |
+
+A destination not yet chosen (intake before the photo) is not touched. If only the service stopped (the firmware
+is still homed and the vacuum is present) the card is still on the cup and the cycle simply continues.
+
+`verified` rows, by `cause`. Nothing else clears a suspect pocket.
+
+| `cause` | What happened | Pockets cleared |
+| --- | --- | --- |
+| `reverify` | The pocket was emptied through the camera and every difference written to `move_log` | The pocket |
+| `resolved` | A double pick at intake or during a re-verify was sorted out on the spot: the unseen top card was picked again, photographed and set on a different pocket, and that place read right | Both pockets |
+| `double_confirmed` | A transfer landed one card high, the source read one card lower than a single pick explains, and the `double` correction (3.3) was written | Source and destination |
+| `height_ok` | Same check, but the source read exactly one card lower: the source lost one card as planned | The source only; the destination stays suspect |
+| `user` | A person confirms the pocket is right; or a person cleared a jam, said what they did, and the touch agrees | The pocket |
+
+The vocabulary is enforced by the `CHECK` on `pocket_check_log`. Adding a cause is a schema change and goes through this ICD.
+
+### 3.7 Missing cards
+
+A card is **missing** when its last `move_log` row is a `correction` to outside (`to_pocket` NULL): the machine
+knows the card left its pocket and does not know where it is. It is still in the catalog, in no pocket and not
+checked out. The `missing` view lists these cards with the pocket they were last in.
+
+- Written by the service with reason `dropped`, `removed_by_hand` or `missing` (3.3), or by a person correcting the catalog.
+- A missing card stops being missing in one of three ways:
+  1. Its printing comes through the feed tray: intake reuses the oldest missing `card_id` of that printing (3.5).
+  2. Its printing turns up in a re-verify: a `correction` from outside to the holding pocket, reason `found`.
+  3. A person writes it off: a `remove` row with both pockets NULL.
+- Copies of a printing are interchangeable (R5), so "the same card" means "a card of the same printing".
+- A missing card is not `placement`, so the planner never plans around it. Search shows it as missing (section 4).
+  It is left out of the Moxfield export until it is found.
+- `card_id`s are never reused, but a missing card's row is **continued**, not replaced, so counts do not double
+  when a dropped card is fed in again.
+
+### 3.8 Pocket heights (`service_pocket_height`)
+
+The stack-height check compares one touch with an earlier touch of the same pocket, never with count × card
+thickness (finding T-0041, rule a): pile height depends on curl and pressure, and only differences are reliable.
+The earlier touch has to survive a restart, so it is stored here.
+
+- `height_mm` is the height above **that pocket's own floor** at which an empty cup's contact switch would close
+  now: the last touch, lowered by one card when the service picks from the pocket and raised by one when it places.
+- No row means there is nothing to compare with. For a catalogued pocket the service then falls back, once, to
+  count × 0.305 mm; for the feed tray it accepts whatever the first touch reads.
+- The row is written after every touch; set to the measured value for the destination inside the cycle's transaction
+  (3.3); and **deleted** when a tray is opened (the pile may have changed) or when a touch reads in the pocket mouth.
+- It is working state, not a log: it cannot be rebuilt by replay, and losing it costs only the fallback above.
+- A pile on a tray sits 1.8 mm higher than in a storage pocket [assumed: CAD figure, `lanes/cad/findings/T-0065.md`,
+  not measured]. That offset is a per-pocket calibration value for ICD-01/ICD-03; this table is already
+  relative to each pocket's floor and does not carry it.
+
+### 3.9 The card in flight (`service_inflight`)
+
+Closes what section 3.3 left open in the first draft. `move_log` says nothing between a pick and a place, so
+the service keeps one row describing the cycle in progress. It is what recovery reads after a power cut.
+
+| When | Written |
+| --- | --- |
+| After the touch at the source, **before** the cup grips | Row inserted: `phase = 'picking'`, kind, `src`, `dst` if known, `card_id` if catalogued, `src_h0` = the height just measured |
+| Vacuum present after the lift | `phase = 'carrying'` |
+| After the photo (intake, re-verify) | `scryfall_id`, `confidence`, and the `dst` the planner chose |
+| A card lodges in a pocket mouth | `phase = 'jammed'`, `at_pocket`; nothing in `move_log` until a person answers |
+| The card is lost away from a pocket | `phase = 'loose'`; a catalogued card becomes missing in the same transaction |
+| The card is placed | Row deleted, in the same transaction as the `move_log` row |
+| A pick is abandoned, recovery finds the card never left, or a person has answered a jam or loose-card prompt | Row deleted |
+
+- At most one row (`one = 1`): the machine carries one card.
+- At startup, an empty table means nothing was in the air. A row means recovery runs first (3.6, "After a fault");
+  phases `jammed` and `loose` survive a restart and show their prompt again.
+- Until the row is deleted the catalog still shows the card in its source pocket. Readers that need the exact
+  truth during a job (the planner, the app's status line) read this table as well as `placement`.
+- These writes must be on disk before the motion they describe, which is why the database runs with
+  `synchronous = FULL`: SQLite's documentation says a transaction committed in WAL mode with `synchronous = NORMAL`
+  might roll back after a power loss, and that FULL adds a sync of the WAL after each commit
+  [verified: https://www.sqlite.org/pragma.html, 2026-12-04, as summarised by the fetch tool; wording not checked verbatim].
+  The cost on the Pi's SD card (a few syncs per card cycle) is not measured [assumed acceptable against a 12 s move].
+- `kind` here is the service's cycle kind (`intake`, `transfer`, `reverify`, `resolve`), not `move_log.kind`.
 
 ## 4. Example queries
 
-All of these were executed against the DDL above with test data (see finding T-0018).
+All of these were executed against the DDL above with test data (findings T-0018 and T-0075).
 
-**Search by name** — what the search screen needs: each printing owned, how many are in the machine, how many are out.
+**Search by name** — what the search screen needs: each printing owned, how many are in the machine, how many are out, how many are missing (3.7).
 
 ```sql
 SELECT pr.name, pr.set_code, pr.collector_number, pr.scryfall_id,
        COUNT(pl.card_id)  AS in_machine,
-       COUNT(co.card_id)  AS checked_out
+       COUNT(co.card_id)  AS checked_out,
+       COUNT(ms.card_id)  AS missing
 FROM card_identity ci
 JOIN printing pr       ON pr.scryfall_id = ci.scryfall_id
 LEFT JOIN placement pl ON pl.card_id = ci.card_id
 LEFT JOIN checkout co  ON co.card_id = ci.card_id
+LEFT JOIN missing ms   ON ms.card_id = ci.card_id
 WHERE pr.name LIKE '%' || :q || '%'
-  AND (pl.card_id IS NOT NULL OR co.card_id IS NOT NULL)
+  AND (pl.card_id IS NOT NULL OR co.card_id IS NOT NULL OR ms.card_id IS NOT NULL)
 GROUP BY pr.scryfall_id
 ORDER BY pr.name, pr.released_at;
 ```
@@ -368,6 +530,7 @@ targets a different header through Moxfield's deckstats import option
 [verified: https://gist.github.com/Mikulas/e25265acd261662e7e0ec1b308e8c85f, 2026-12-01]). The exporter
 task must copy the header from a real Moxfield export file. That is a formatting step on top of this
 query and does not change the schema. Cards with no identity are left out of the export and stay in the review queue.
+Missing cards (3.7) are left out too, until they are found.
 
 ## 5. What other lanes can rely on, and what may still change
 
@@ -376,12 +539,18 @@ Stable for the rest of F1/F2 unless an ADR says otherwise:
 - Log-is-truth: `move_log` and `ident_log` are append-only; `placement` is their replay.
 - `pocket_id` and `card_id` are integers and never reused; `scryfall_id` is the printing key.
 - Position 0 is the bottom of a pocket; the top card is the highest position.
-- A pocket is `ok` or `suspect` (`pocket_state`); a suspect pocket is not picked from or filed onto.
+- A pocket is `ok` or `suspect` (`pocket_state`); a suspect pocket is not picked from or filed onto, except by a
+  re-verify, the sorting-out of a double pick, or a move a person forces (3.6).
+- Exactly one catalog transaction per card cycle, after the place; nothing in `move_log` at the pick (3.3, 3.9).
+- A card is in a pocket (`placement`), checked out (`checkout`), missing (`missing`), or gone (`remove`).
 
 Open until G2:
 
-- In-flight moves and crash recovery (needs ICD-03). Section 3.6 records which pockets a fault makes suspect; what is written while a card is in the air is still open.
-- The re-verify procedure and the `cause` vocabulary of `pocket_check_log`, once the service's pick-and-place state machine is designed.
+- The columns of `service_inflight` and `service_pocket_height`: they are the service's working state and may
+  follow the service design (ICD-03 command names and error codes, a per-tray seated switch) without an ADR.
+  The `cause` vocabulary may grow by amendment of 3.6.
+- How a recognition result of "name certain, printing among these" (finding T-0058) is recorded. `ident_log` can
+  hold one printing or none today; the result shape is being settled by T-0073 and ICD-06.
 - Whether `image_ref` captures are kept, and for how long (needs ICD-06 and a storage budget).
 - Full-text search (SQLite FTS5) instead of `LIKE`, if `LIKE` proves slow on the Pi; not measured yet.
 - Pocket address columns, once ICD-01 defines the coordinate system.

@@ -3,12 +3,12 @@ id: T-0020
 title: Set pass thresholds for bench tests and gates
 lane: qa
 phase: F1
-status: todo
+status: review
 priority: 2
 depends_on: []
 needs: none
 outputs: [lanes/qa/thresholds.md]
-claimed_by:
+claimed_by: R-20261204-0805-worker-qa
 ---
 
 ## Goal
@@ -22,10 +22,10 @@ Propose numeric pass/fail thresholds for pick failures, double picks, recognitio
 
 ## Acceptance criteria
 
-- [ ] Each threshold tied to its effect on catalog integrity or user time
-- [ ] Marked as proposals for approval at G1
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Each threshold tied to its effect on catalog integrity or user time
+- [x] Marked as proposals for approval at G1
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 

@@ -7,7 +7,8 @@ session starts cold and gets all context from files here.
 ## Every session, in order
 
 1. Read `meta/PROTOCOL.md` (how to work) and `sync/DIGEST.md` (current state of the project).
-   The render at the top of `README.md` (`demo/`, ADR-0015) is the common target: what you design must fit it, or change it on purpose.
+   The demo at the top of `README.md` (`demo/`, ADR-0017) is the **blueprint**: the direction and outcome for every lane.
+   What you design must fit it, or change it on purpose; a headline decision is not done until the blueprint shows it.
 2. Run `python3 meta/board.py validate`, then `python3 meta/lock.py capacity` to see what is running and what may start.
 3. Do exactly one role per session: **worker**, **synthesizer**, or **human-assist** (see PROTOCOL).
 4. Leave the repo in a state the next cold session can pick up: task status updated,
@@ -34,7 +35,8 @@ session starts cold and gets all context from files here.
 - **Lane reports.** Each lane's headline design and its final report live in `lanes/<lane>/RECORD.md`. Tyler reviews
   them whenever he likes; his tick makes the lane complete, but no task waits on it. Everything beneath the headline
   (how pieces connect, fits, internal structure, tuning) is incremental: decide it, record it, keep moving.
-- **Keep the demo truthful.** `demo/` turns the twin into a 3D walk-through of the whole process (ADR-0014). If your
+- **Keep the blueprint truthful.** `demo/` turns the twin and the CAD parts into a 3D walk-through of the whole process
+  (ADR-0014, ADR-0017). Its fidelity is geometric and kinematic truth checked by CI; no physics engine, no Blender. If your
   change alters what the machine looks like or does, update the twin parameters or `demo/` so the demo still shows it,
   and re-run `python3 demo/preview.py` so the pictures in `README.md` match.
 - **No phase jumping.** A task in phase `Fn` is workable only when gate `G(n-1)` is ticked in `human/GATES.md`.

@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Boards, supply, pump and cable loops need a placeholder or a part in the CAD assembly so the blueprint shows them (T-0079) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0059: three tray seated switches need inputs; they are not in ADR-0005's pin count (T-0071) → see `lanes/app/findings/T-0059.md`
 - from T-0064: one "trays seated" input (three switches in series) is ADR-0016's proposal, which cannot tell the service *which* tray is open; track motor sits in the tower's base; three cable loops (T-0071) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
 - from T-0065: the base has side ports (40 × 40 mm corridor, 74 × 20 mm cables) but no barrel-jack hole and no board mounts; say where they go → see `lanes/cad/findings/T-0065.md`

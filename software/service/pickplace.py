@@ -27,7 +27,8 @@ IN_MOUTH_MM = (P.POCKET_CAPACITY * T + P.POCKET_MOUTH_MM) / 2   # as simulation/
 PICK_ATTEMPTS = 3              # [assumed] one pick plus two retries, as the reference controller
 RESOLVE_DEPTH = 3              # [assumed] how many times a double pick is chased before the pockets stay suspect
 
-# State the service keeps across restarts, beside the ICD-05 tables. Proposed for ICD-05 in finding T-0059.
+# State the service keeps across restarts. Defined in ICD-05 since T-0075, so these statements find the tables
+# already there; test_icd05.py fails if this copy differs from the ICD.
 SERVICE_DDL = """
 CREATE TABLE IF NOT EXISTS service_pocket_height (
   pocket_id  INTEGER PRIMARY KEY REFERENCES pocket (pocket_id),
