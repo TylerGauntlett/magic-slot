@@ -6,6 +6,9 @@ Newest first. The synthesizer adds items; answer inline and it will pick them up
 
 Eight questions (Q-001 to Q-008). **Q-008 matters most: it decides whether the storage concept is fast enough for you.** Only Q-004 blocks a task. One-line answers are enough.
 
+- 2026-12-01 — **B-004 (from T-0051): a ten-minute job you can do now, with nothing to buy.** Measure a dozen cards and a
+  100-card stack with calipers (or a ruler): `human/bench/B-004-measure-cards.md`. It settles whether a card is 63 × 88 or
+  63.5 × 88.9 mm, which fixes the pocket size before any pocket is drawn. Not a question; write the numbers into that file.
 - 2026-12-01 — **Q-008 (from T-0019 and your statement on speed): is this fast enough?** You said decks should go in "fairly quickly" and cards "can take minutes to return". The retrieval simulation (`lanes/app/findings/T-0019.md`, all times [assumed] until the pick rig measures seconds per move) gives, for the 3 × 2 wall holding 2,600 cards at 12 s per move:
   - Filing 100 cards: about 20 minutes (one move per card). At 20–30 s per move, 33–50 minutes.
   - One card out: about 9 minutes on average, 16 minutes if unlucky.
