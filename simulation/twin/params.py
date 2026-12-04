@@ -60,8 +60,9 @@ LID_CLEARANCE_MM = 1.9         # [derived] what is left of the headroom: PITCH_Z
 ENCLOSURE_TOWER_MM = 120.0     # [assumed] width of the lift tower at the left end: the well where levels are changed, park and home
 ENCLOSURE_ENDCAP_MM = 50.0     # [assumed] width of the cap at the right end: room for the lift carriage's overhang past the last column
 WELL_X_MM = -73.0              # [derived] well centre in twin X (column 0 is 0): half a pitch (36) plus 37 left of the first bin's edge
-TRACK_SPEED_MM_S = 200.0       # [assumed] finding T-0015 placeholder (ICD-03 section 5 max_velocity); times the level-change detour
-LIFT_SPEED_MM_S = 50.0         # [assumed] finding T-0015 via ICD-03 section 5 (max_z_velocity); times the lift part of a level change
+TRACK_SPEED_MM_S = 200.0       # [assumed] finding T-0015 placeholder (ICD-03 section 5 max_velocity). The twin no longer times with it
+LIFT_SPEED_MM_S = 50.0         # [assumed] finding T-0015 via ICD-03 section 5 (max_z_velocity). (movetime.py reads machine.cfg); kept for
+                               # lanes/mech/section_check.py, and test_movetime.py holds both equal to the config
 
 # --- axis travel (ICD-01 section 4; ADR-0016). Motion frame --------------------------------------------------------
 TRAVEL_X_MM = 649.0            # [derived] well centre to last column centre: 576 + 73 (was 576, pocket to pocket, ADR-0003)
@@ -83,7 +84,13 @@ TRAY_DROOP_MM = 1.0            # [derived] front edge of a fully extended tray w
 TRAY_LOADED_KG = 0.24          # [derived] 100 cards at 1.814 g [verified, ADR-0003] plus a 60 g tray [assumed]
 TRAY_UNSEATED_MM = 2.0         # [assumed] where a tray pushed "nearly shut" stops when its latch does not catch (the `unseated` fault).
                                # Above TRAY_SEAT_TOLERANCE_MM, so the seated switch reads open; proposed bench step 23 measures the real figure
-TRAY_PRESS_S = 1.0             # [assumed] time for the head to press a latch release and back off, on top of the travel there
+
+# --- dwell times (T-0082). Travel times are not here: simulation/twin/movetime.py works them out from distance and
+# the firmware limits in simulation/klipper/config/machine.cfg. These are the waits no limit explains ---------------------
+GRIP_DWELL_S = 0.3             # [assumed] pump on to "vacuum has built, lift now". B-001 measures the pump; the service will wait on the sensor
+PHOTO_SETTLE_S = 0.5           # [assumed] card stops swinging on the cup after arriving over the station. B-002 informs it
+PHOTO_CAPTURE_S = 0.5          # [assumed] lights on, exposure settles, one frame, lights off (ADR-0006 camera). B-001 measures it
+IDENTIFY_S = 3.0               # [assumed] ICD-06: identification on the Pi 4, "3 s mean or less" (149 ms measured on x86, finding T-0017)
 
 
 # --- layouts -----------------------------------------------------------------------------------------------------------
@@ -124,7 +131,6 @@ ASSUMED_RATES = FaultRates(missed=0.02, double=0.01, jam=0.005)
 class Params:
     faults: FaultRates
     seed: int = 0
-    seconds_per_move: float = 12.0     # [assumed] docs/ARCHITECTURE.md; plan across 12-30 s until B-002
     place_error_mm: float = 0.75       # [assumed] ADR-0003: +/- placement error budget, drawn uniformly per travel
     lead_in_mm: float = 2.5            # [assumed] finding T-0012: mouth lead-in per side; beyond it a place jams
     touch_noise_mm: float = 0.05       # [assumed] ADR-0002 D3 needs "well under 0.3 mm"; B-002 measures it
