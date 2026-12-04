@@ -3,7 +3,7 @@ id: T-0090
 title: Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
