@@ -3,12 +3,12 @@ id: T-0072
 title: Update the motion command set and homing for the enclosed machine
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [simulation/klipper/, lanes/fw/findings/T-0072.md]
-claimed_by:
+claimed_by: R-20261204-1533-worker-fw
 ---
 
 ## Goal
