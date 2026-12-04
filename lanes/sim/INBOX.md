@@ -2,6 +2,9 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0020: `params.ASSUMED_RATES` could move to the threshold rates (missed 5 %, double 2 %, jam 0.05 %); a local-recovery reference controller would show what TH-P2 really costs → see `lanes/qa/findings/T-0020.md`
+- from T-0023 (T-0063): rename `FRONT_POCKET_Y_MM` (it is the rear row), replace `TRAVEL_X_MM`, `TRAVEL_Y_MM`, `TRAVEL_Z_MM` and `POCKET_MOUTH_MM` with the ADR-0016 values (conflicts 1, 3); a test that the twin equals ICD-01 section 2 and ICD-03's names would stop drift → see `docs/interfaces/README.md`
+- from T-0075: the twin's catalog now has `service_pocket_height`, `service_inflight` and the view `missing`; `pocket_check_log.cause` is checked, so a controller writing an unlisted cause fails → see `lanes/app/findings/T-0075.md`
 - from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. You own it: T-0084 (blueprint panel), T-0080 (draw from CAD meshes), T-0081 (collision check in CI), T-0063 (no drawn-only steps), T-0082 (real move times), T-0083 (changes shown on PRs). No physics engine, no Blender → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0059: the twin needs a station move, tray switches, a `power_loss()` and a card that can stay on the cup at a blocked mouth; eight transitions cannot be exercised until then; `controller.py` could be replaced by `software/service/pickplace.py` or kept as the naive baseline (added to T-0063) → see `lanes/app/findings/T-0059.md`
 - from T-0064: time the level change as a trip to the well (`WELL_X_MM`), add a tray-release command (pop to `TRAY_POP_MM`), move `TRAVEL_X/Y` to the enclosed values; `POCKET_MOUTH_MM` (56.5) is stale against finding T-0057 (added to T-0063) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`

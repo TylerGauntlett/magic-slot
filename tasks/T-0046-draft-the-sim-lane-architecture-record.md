@@ -5,7 +5,7 @@ lane: sim
 phase: F1
 status: todo
 priority: 2
-depends_on: [T-0040, T-0041, T-0042, T-0043]
+depends_on: [T-0040, T-0041]
 needs: none
 outputs: [lanes/sim/RECORD.md]
 claimed_by:
@@ -35,3 +35,7 @@ Fill in `lanes/sim/RECORD.md` so Tyler can approve what is simulated, what simul
 ## Since ADR-0014
 
 The record is now the lane report: fill every section of `meta/templates/report.md` (summary, headline decisions, what is proven and how, judgment calls, what waits on the physical world). Make each headline decision on best judgement; Tyler reviews afterwards and nothing waits on his tick. Mark the report `Status: Proposed` when done.
+
+## Added by R-20261204-1503-synth
+
+The dependency on T-0042 (synthetic camera) and T-0043 (hardware adapters) was removed so the report can reach Proposed before G1: write the headline decisions that are made (the twin, Klipper in CI, the demo as blueprint under ADR-0017, what simulation is and is not evidence for) and list the camera and adapters as open work, as the mech and elec reports did with theirs. Refresh the report when they land.

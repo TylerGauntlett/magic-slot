@@ -2,6 +2,11 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0020: the manual can say "a new deck usually needs one visit; filing 100 cards usually needs none" `[assumed targets]` → see `lanes/qa/thresholds.md`
+- from T-0022: Tyler needs accounts or guest checkout at nine sellers; a one-seller kit is not possible today → see `human/orders/order-01-bench.md`
+- from T-0023: "never reach inside" needs the qualifier "in normal use; lid off to clear a fault" (conflict 11, T-0070) → see `docs/interfaces/README.md`
+- from T-0033: the electronics chapter can state "two plugs, no mains wiring, no soldering" only once the three doubts in the elec report's decision 3 are closed (T-0087) → see `lanes/elec/RECORD.md`
+- from T-0075: the user guide gains one concept, a **missing** card (the machine knows it left a pocket and not where it is; found when fed in again, or written off) → see `docs/interfaces/ICD-05-catalog-schema.md` section 3.7
 - from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Guide illustrations can come from the blueprint's pictures once T-0080 lands → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0058: describe the data source as the Scryfall bulk-data listing's JSON Lines file, not the JSON array → see `lanes/vision/findings/T-0058.md`
 - from T-0059: the user guide needs two prompts explained: "a card is stuck in pocket N: pushed in / taken out" and "a card is loose inside" → see `software/service/STATE_MACHINE.md`

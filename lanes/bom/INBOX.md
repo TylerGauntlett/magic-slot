@@ -2,6 +2,9 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0023: a 2020 rail of about 750 mm is unverified (conflict 2, T-0077); three tray switches would use the spares of the S-015 switches, and O-001 buys only two → see `docs/interfaces/README.md`
+- from T-0033: unpriced lines the elec report names: barrel-plug adapter (S-033 is in O-001), USB cable, cable chain, light regulator, labels; the Pi supply has a cheaper verified listing ($8.74, finding T-0053) → see `lanes/elec/findings/T-0033.md`
+- from T-0022 (your own): `build_bom.py --check` is not wired into a workflow; nine parcels for $320 of parts wants a consolidation pass before the MVP order → see `lanes/bom/findings/T-0022.md`
 - from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Bought parts appear in the blueprint from the assembly manifest; keep part IDs identical to the BOM → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0064: rails (2020 at 750 mm), a 240 mm column, a T8 screw near 182 mm, a 10 mm cable chain and three more D2F switches need prices and stock by lookup; the PU tube's rated bend radius needs its datasheet (T-0077) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
 - from T-0065: one new item, the window pane (clear PETG print or 1.5 mm clear sheet), five per MVP wall; first print list: 5 storage bins, 1 input/output bin, 3 trays, 6 back panels, 3 lids, 3 bases, 4 keys → see `lanes/cad/findings/T-0065.md`

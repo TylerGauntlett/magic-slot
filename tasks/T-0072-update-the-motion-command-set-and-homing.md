@@ -37,3 +37,7 @@ The service's state machine and ADR-0016 changed what the firmware must do: new 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058, T-0059, T-0064, T-0065, T-0032, T-0036).
+
+## Added by R-20261204-1503-synth
+
+ICD-03 now exists (`docs/interfaces/ICD-03-motion.md`, Draft, drafted by `sys`); **`fw` owns it**: accept or change its nine command names and six error strings in this task and edit the file (add it to your outputs). `docs/interfaces/README.md` conflict 6 is yours: no document says how the lift finds a safe height with no position when the cup is down in a pocket inside a closed bin (1.9 mm above the beam at travel height). Choose the means (an upward-facing switch on the lift carriage is the obvious candidate), write `[homing_override]`, and run it in `sim-klipper`; if it needs a part or a mechanical change, say so to `mech` and `bom` in Impacts. If it needs an ADR, use ADR-0020 (reserved). Also from `lanes/qa/thresholds.md`: re-home the lift before any height check after its motor has been off (TH-P11); run current 1.0 A (conflict 13).

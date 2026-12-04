@@ -2,6 +2,11 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0020: RK-24 is answered as far as paper can; RK-12 has a pass number; the G4 packet can take TH-S1 to TH-S5 → see `lanes/qa/thresholds.md` section 8
+- from T-0022: RK-26: supplier split, adapter lifecycle and the splitter are resolved; lead time (Opulo, about 2 weeks) and the unpriced lift-axis parts remain. **ADR-0012 has S-015 = spring, S-016 = switch; B-002 and the register have them the other way**: swap ADR-0012's two rows (T-0066) → see `lanes/bom/findings/T-0022.md`
+- from T-0023: 14 cross-lane conflicts are listed with owners; `docs/ARCHITECTURE.md` no longer describes the machine (conflict 14, T-0066); T-0030 (your report) is now ready → see `docs/interfaces/README.md`
+- from T-0033: ICD-02 must carry the trays-shut input and the sensor-to-Pi connection; the guide and firmware both read the wiring table from it → see `lanes/elec/findings/T-0033.md`
+- from T-0075: put the per-pocket floor offset (trays 1.8 mm) in ICD-01 or ICD-03 → see `lanes/app/findings/T-0075.md`
 - from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Shared numbers shown in the blueprint must each have one owning lane (T-0084 fails the build otherwise) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0058: **RK-14 is confirmed, not retired** (wrong printing reported confident for 9.2 % of real images); RK-17 can be closed; ICD-06 needs a result shape "name certain, printing one of these ids" (T-0066, and T-0023 for the ICD) → see `lanes/vision/findings/T-0058.md`
 - from T-0059: ICD-03 needs `LIFT`, `GOTO_STATION` and fixed error strings that say whether the firmware shut down or only refused a command; the double-pick risk's mitigation is now repair at the place → see `lanes/app/findings/T-0059.md`

@@ -6,10 +6,15 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
-> **Read this first.** Decisions 2 and 3 describe the machine as ADR-0016 proposes it. ADR-0016 was in review
-> (pull request #43) when this report was written. If it is not merged, the parts of this report marked
-> "ADR-0016" fall back to ADR-0003 and ADR-0015 as written, and ADR-0015's retracting arm still has no design that
-> fits (see decision 3).
+> **Status note (R-20261204-1503-synth, 2026-12-04).** ADR-0016 is merged, so decisions 2 and 3 describe the
+> machine as decided. Three things have moved since this report was written; the next mech report refresh folds
+> them in:
+> - Touch repeatability is now asked as a standard deviation of **0.030 mm or better** (`lanes/qa/thresholds.md`
+>   TH-H2), not "±0.10 mm". Tray re-seating is ±0.7 mm in ADR-0016 and ±0.25 mm in the thresholds; T-0090 settles it.
+> - The order re-sourced the head's parts in the US (`human/orders/order-01-bench.md`): the spring is a Lee Spring
+>   part, not RS 821-251, and the "13 mm" cup has a 10.4 mm lip. Parts ship from US sellers only (C-02).
+> - The bin is 244 mm deep here and 250 mm as drawn; T-0067 settles which. Nobody has yet shown the base's contents
+>   fit in 70 mm (T-0089).
 
 ## Summary
 

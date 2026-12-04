@@ -37,3 +37,7 @@ The enclosed machine added inputs and moved a motor. Update the pin count and wi
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058, T-0059, T-0064, T-0065, T-0032, T-0036).
+
+## Added by R-20261204-1503-synth
+
+ICD-02 now exists (`docs/interfaces/ICD-02-electrical.md`, Draft); **`elec` owns it**. It puts one series tray loop on Pi GPIO 17 `[assumed]` (conflict 5): confirm it or move it to a board input, and edit the ICD. O-001 buys two S-015 switches; say in Impacts how many more the trays need.

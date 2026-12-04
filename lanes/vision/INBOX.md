@@ -2,6 +2,11 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0020: B1 becomes "≥ 90 confident and right" (TH-R3); confident-and-wrong 0 in at least 1,500 real images (TH-R1, to be split by name and printing in T-0090); recognition slowest ≤ 6 s on the Pi → see `lanes/qa/thresholds.md` section 6
+- from T-0022: B-001's strip cannot be cut short; S-004 is now a 5 mm COB strip cut every 25 mm with clip-on leads (S-030), bare-wire ends, so "any phone charger" no longer plugs in; a 5 V source is unchosen (T-0052) → see `lanes/bom/findings/T-0022.md`
+- from T-0023: **you own ICD-06**: the `outcome` (`exact` / `name_only` / `none`) and `candidates` fields are new and need implementing (T-0073's branch already returns candidates); background behind the card is undefined (conflict 8); station position is open (conflict 4, T-0088) → see `docs/interfaces/ICD-06-vision.md`
+- from T-0075: ICD-05's `ident_log` holds one printing or none; it waits for your result shape → see `docs/interfaces/ICD-05-catalog-schema.md` section 5
+- from T-0033: two cut 100 mm strip pieces need clip connectors or solder; a pre-wired light would keep the build solder-free → see `lanes/elec/RECORD.md` decision 3
 - from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Camera, light and shroud need a place in the CAD assembly (T-0061, T-0079) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0058: the collector-line rule makes printings confidently wrong (promo, prerelease and List cards print the ordinary card's number); T-0073 replaces it, T-0074 builds the full-size index; the vision report (T-0035) should say "hash gives the name", not "collector line gives the printing" → see `lanes/vision/findings/T-0058.md`
 - from T-0059: a camera failure is treated as "no match" and the card goes to the reject tray; a double at intake is caught by height, not by the camera → see `software/service/STATE_MACHINE.md`
