@@ -2,6 +2,15 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0014 (2026-12-04): judgment call C-06 — Moxfield CSV import/export **tolerant of column variants** (accept the known third-party header sets, report unknown columns), verified the first time Tyler imports → see `human/REVIEW.md`
+- from T-0002: RK-13 (deck pulls) has no retiring activity. → see `lanes/sys/findings/T-0002.md`
+- from T-0017: the review queue is a normal path, not an exception. → see `lanes/vision/findings/T-0017.md`
+- from T-0040: nothing here exercises Moonraker. → see `lanes/sim/findings/T-0040.md`
+- from T-0041: the pick-and-place state machine needs, per pocket, (a) a suspect flag, (b) the last measured height, kept across restarts, and (c) the rule that a card moved out of a… → see `lanes/sim/findings/T-0041.md`
+- from T-0041: please ship the ICD-05 schema and `replay()` as importable code. → see `lanes/sim/findings/T-0041.md`
+- from T-0050: ICD-05 has a new append-only `pocket_check_log` and `pocket_state` view (section 3.6). → see `lanes/sys/findings/T-0050.md`
+- from T-0051: if foil and plain thickness differ by more than 0.05 mm, counting cards from stack height needs a thickness per card type, and the catalog needs to know which cards ar… → see `lanes/mech/findings/T-0051.md`
+- from T-0053: intake is pick → draw back to the station → stop → photograph → file. → see `lanes/elec/findings/T-0053.md`
 - from T-0018: (own lane) proposed and not yet tasks: Moxfield exporter (waits on Q-006), Scryfall bulk loader, in-flight moves and crash recovery (after ICD-03), shared reference implementation of ICD-05 → see `lanes/app/findings/T-0018.md`
 - from T-0016: setup needs a one-time focus sweep per machine, stored as a calibration value → see `docs/decisions/ADR-0006-camera.md`
 - from T-0015: the service owns pick-and-place sequencing and every decision (a Klipper macro cannot branch on what it measured); call named macros only, never raw moves; stop uses `/printer/emergency_stop`; after a fault re-home and mark the pockets involved unverified → see `lanes/fw/findings/T-0015.md`

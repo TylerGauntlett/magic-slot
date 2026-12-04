@@ -3,7 +3,7 @@ id: T-0051
 title: Write the measure-real-cards bench request
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

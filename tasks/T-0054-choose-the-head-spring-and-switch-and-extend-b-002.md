@@ -3,7 +3,7 @@ id: T-0054
 title: Choose the head spring and switch and extend B-002
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

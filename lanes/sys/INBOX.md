@@ -2,6 +2,16 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0014 (2026-12-04): questions no longer exist; contradictions are settled by a `sys` decision, recorded as a judgment call where it is a matter of preference → see `docs/decisions/ADR-0014-autonomous-lanes.md`
+- from T-0002: no document keeps a pocket and capacity budget while three open changes each remove pockets (RK-25); → see `lanes/sys/findings/T-0002.md`
+- from T-0003: the synthesizer's review step should say "do not merge unless the `validate task board` check is green". → see `lanes/qa/findings/T-0003.md`
+- from T-0013: this PR edits two files outside the task's outputs: `.github/workflows/cad.yml` (one step, so CI builds the coupons and puts them in the `print-files` artifact — the o… → see `lanes/cad/findings/T-0013.md`
+- from T-0017: for ICD-06, the confidence number is a ranking aid, not a probability; → see `lanes/vision/findings/T-0017.md`
+- from T-0040: agent sessions cannot fetch third-party GitHub repositories (same limit as Q-004 for SolidCraft). → see `lanes/sim/findings/T-0040.md`
+- from T-0041: the risk "double picks corrupt the catalog" should say that the damage spreads through later moves, and that the mitigation is three rules plus a re-verify operation,… → see `lanes/sim/findings/T-0041.md`
+- from T-0051: T-0050 lists the 63 × 88 versus 63.5 × 88.9 contradiction. → see `lanes/mech/findings/T-0051.md`
+- from T-0053: `docs/ARCHITECTURE.md` camera row and the "identify every card in transit" mitigation change if this is approved; → see `lanes/elec/findings/T-0053.md`
+- from T-0054: nothing new, but note ADR-0003's ±0.75 mm budget adds up to 0.6 mm with no line for the card shifting on the cup or scattering on release. → see `lanes/mech/findings/T-0054.md`
 - from T-0018: `docs/interfaces/` has its first ICD (ICD-05, Draft); T-0023 drafts the others around it → see `docs/interfaces/ICD-05-catalog-schema.md`
 - from T-0015: ICD-03 should define fixed error strings and state that raw G-code is not part of the interface; axis naming X = track, Y = reach, Z = lift belongs in ICD-01; the architecture's "pick and place as macros" becomes "sequenced by the service" → see `lanes/fw/findings/T-0015.md`
 - from T-0014: `docs/ARCHITECTURE.md` says "5 V buck for the Pi"; ADR-0005 proposes the official USB-C supply on its own plug (Q-005 asks Tyler) → see `docs/decisions/ADR-0005-controller-and-power.md`

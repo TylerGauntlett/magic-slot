@@ -31,3 +31,7 @@ Fill in `lanes/vision/RECORD.md` from this lane's F1 decisions so Tyler can appr
 ## Out of scope
 
 - Making new design decisions; if one is missing, propose the task that makes it.
+
+## Since ADR-0014
+
+The record is now the lane report: fill every section of `meta/templates/report.md` (summary, headline decisions, what is proven and how, judgment calls, what waits on the physical world). Make each headline decision on best judgement; Tyler reviews afterwards and nothing waits on his tick. Mark the report `Status: Proposed` when done.

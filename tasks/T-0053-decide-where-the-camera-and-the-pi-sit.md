@@ -3,7 +3,7 @@ id: T-0053
 title: Decide where the camera and the Pi sit
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

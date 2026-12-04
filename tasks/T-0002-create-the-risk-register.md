@@ -3,7 +3,7 @@ id: T-0002
 title: Create the risk register
 lane: sys
 phase: F0
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

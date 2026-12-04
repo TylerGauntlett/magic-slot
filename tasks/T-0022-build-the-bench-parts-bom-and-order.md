@@ -31,3 +31,9 @@ Collect the parts chosen for B-001 and B-002 into the BOM format with part IDs, 
 ## Out of scope
 
 - Detailed design beyond what the goal names; propose it as next tasks instead.
+
+## Since ADR-0014
+
+Call the order proposal **O-001** and add one line for it to `human/REVIEW.md` → "Orders awaiting your approval"
+(total, link, what it unblocks). Use the judgment calls C-02, C-03, C-05 and C-08 in `human/REVIEW.md` instead of
+waiting for answers. Tyler approves the order there; nothing else waits for it.

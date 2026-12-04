@@ -3,7 +3,7 @@ id: T-0013
 title: Design an A1 tolerance coupon
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: [T-0012]
 needs: none

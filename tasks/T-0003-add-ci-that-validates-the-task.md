@@ -3,7 +3,7 @@ id: T-0003
 title: Add CI that validates the task board
 lane: qa
 phase: F0
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

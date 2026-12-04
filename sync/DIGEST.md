@@ -1,86 +1,78 @@
 # Digest
 
-Rewritten by the synthesizer every run. Last update: 2026-12-01, runs R-20261201-2041-synth and R-20261201-2051-synth.
+Rewritten by the synthesizer every run. Last update: 2026-12-04, run R-20261204-0545-synth (human-requested,
+interactive with Tyler).
 
 ## Where we are
 
-Phase **F1 Discover**. G0 is ticked. Next gate: **G1** (all lane records at Proposed + bench parts order). Not ready:
-no record is drafted yet, and the risk register, thresholds and order proposal do not exist.
+Phase **F1 Discover**. G0 ticked. **The project now runs under ADR-0014: agents decide, record judgment calls and
+keep going; nobody waits on Tyler** except to spend money (orders) and do bench work. G1–G3 are agent gates.
+Tyler reviews three things in `human/REVIEW.md`: the 3D demo, the lane reports, the orders. Scheduled workers are
+back on (every 3 h) with the synthesizer every 8 h.
+
+Next gate: **G1 (agent)**. Not met: lane reports are all Draft, ICDs not drafted (T-0023), thresholds (T-0020) and
+order proposal O-001 (T-0022) not written.
 
 ## What is settled
 
-- Baseline concept: stacked-pocket wall, one suction picker (ADR-0001, accepted at G0). MVP is the 3 × 2 wall.
-- Minutes-per-card retrieval is acceptable for the MVP. **Tyler, 2026-12-01: intake speed is the priority; returning cards may take minutes.**
-  Whole-deck pulls taking hours are *not* accepted (Q-008). No budget ceiling; prefer reasonably cheap parts.
-- **CAD toolchain: build123d 0.13.0** (ADR-0004, accepted). `cad/build.py` and the `cad` CI job reject any part over
-  250 mm or whose geometry differs from `cad/manifest.lock.json`. Build output is not committed.
-- **Klipper can run the machine** (finding T-0015): no gap forces another firmware. The service, not a macro,
-  sequences each pick; the vacuum sensor is read by the Pi; every move goes through a named macro.
-- **Retrieval simulated** (finding T-0019, `software/planner_sim/`): one card about 9 min; a first 100-card deck pull about
-  6 h at 12 s per move, whatever the pocket depth; a returned deck re-pulls in about 25 min. Keep 100-card pockets.
-- **Evidence audit done** (`docs/evidence-audit.md`): 40 external claims, 20 verified, 20 assumed, 7 corrected.
+- Baseline concept: stacked-pocket wall, one suction picker (ADR-0001). MVP is the 3 × 2 wall.
+- Speed (Tyler, Q-008): filing 100 cards in about 30 min is fine; an overnight first pull of a new deck is fine; no fixed
+  day-one count. Remote access off the MVP, kept on the roadmap (Q-007, ADR-0011).
+- **CAD toolchain: build123d 0.13.0** (ADR-0004). CI rejects any part over 250 mm or whose geometry drifts from the lock.
+- **F1 reconciliation** (ADR-0012): lights 5 V strip from the 24 V rail; vacuum sensor on the Pi's I2C; pump in the
+  plinth; design card 63.5 × 88.9 mm until B-004; IDs `S-` bought, `P-` printed, `F-` fasteners, `B-` bench only;
+  ICD-05 gained a pocket check log and `pocket_state` view.
+- **Judgment calls C-01 to C-09** (`human/REVIEW.md`) replace the old questions: 2 GB Pi, US/120 V, comparison arm
+  optional, SolidCraft via CI, two wall plugs, tolerant Moxfield CSV, identify at intake only, calipers optional, PLA.
 
-## Proposed, not settled (headline decisions; go to Tyler in the lane records at G1)
+## Proposed headline decisions (go into lane reports; Tyler reviews after the fact)
 
 | Decision | Proposal | Where |
 | --- | --- | --- |
-| Pick head | 13 mm 1.5-fold silicone bellows cup, 24 V pump and vent valve in the plinth, 2.0 m tube; peel posts + pocket lip + stack-height detection against double picks | ADR-0002 |
-| Axes | X: GT2 belt on one bought 2020 V-slot rail (not a rack per block). Z: T8 leadscrew, 8 mm lead. Y: belt-driven arm | ADR-0003 |
-| Electronics | SKR Mini E3 V3.0, three 17HS19-2004S1 motors, 24 V 90 W desktop adapter, Pi on its own official supply; $120.65 | ADR-0005 |
-| Camera | Camera Module 3 standard lens at 110 mm, fixed focus, two diffused 5 V high-CRI strips; fallback Wide at 60 mm | ADR-0006 |
-| Catalog | Two append-only logs (moves, identifications); placement is their replay; SQLite | ICD-05 (Draft) |
-| Remote view and interop | No web lane: the Pi-served app over a private overlay network (Tailscale), export as file and URL, manual Moxfield import | ADR-0011 |
+| Pick head | 13 mm bellows cup, 24 V pump and valve in the plinth; Omron D2F-01FL switch, RS 821-251 spring; peel posts behind the lip | ADR-0002, finding T-0054 |
+| Axes | X: GT2 belt on one 2020 rail; Z: T8 leadscrew 8 mm lead (2 mm fallback); Y: belt arm | ADR-0003 |
+| Electronics | SKR Mini E3 V3.0, three 17HS19-2004S1, 24 V 90 W adapter, Pi on its own supply | ADR-0005 |
+| Camera and Pi | Fixed photo station in the plinth in front of the input pocket; Pi beside it; 29 storage pockets | ADR-0013 |
+| Pocket mouth | 2.5 mm lead-in fits today's 72 × 97 mm pitch if clearance ≤ 0.7 mm per side; headroom 49.2 mm | finding T-0057 |
+| Catalog | Append-only logs, placement is their replay, SQLite | ICD-05 |
+
+## Built and checked
+
+- **Machine twin** (`simulation/twin`, T-0041): 36 pockets, faults injected; 42 tests. A double pick is contained only
+  with three rules together and touch repeatability near 0.03 mm (1σ) [assumed].
+- **Klipper in CI** (`simulation/klipper`, T-0040): batch mode, no hardware; a broken config is rejected.
+- **Recognition prototype** (`software/recognition`, T-0017): 99.3 % exact printing on drawn stand-ins; real-image run
+  is T-0058 (in CI, which can reach Scryfall).
+- **3D demo** (`demo/`, ADR-0014): built from the twin by CI and published to GitHub Pages.
+- Risk register `docs/risks.md` (T-0002, 27 risks); board validation in CI (T-0003); A1 tolerance coupons and B-003 (T-0013).
 
 ## What is in motion
 
-- Running now: T-0040 (sim, Klipper in simulation, PR #18).
-- Merged today: nine task PRs (T-0001, T-0010, T-0011, T-0012, T-0014, T-0015, T-0016, T-0018, T-0019) and two
-  human-assist PRs (#21 ADR-0011, #22 Tyler's statement on speed). All task PRs passed review.
-  T-0012 passed with one criterion partly met (SolidCraft not run); the remainder is T-0056, blocked on Q-004.
-- New tasks: T-0050 (sys, resolve contradictions), T-0051 (mech, measure-cards bench request), T-0053 (elec, camera
-  and Pi placement), T-0054 (mech, head spring and switch, extend B-002), T-0057 (cad, pocket lead-in) are ready;
-  T-0052 (elec, board limits) and T-0055 (mech, reach-arm guide) wait on them. T-0023 (ICDs) now waits on T-0050.
-- The ready queue is 17 besides the one running, above the 3–8 guideline, because the project was seeded with one opening task per
-  lane. No further tasks should be added until it drains; proposals not yet made into tasks are listed in the lane inboxes.
-- Bench requests written, not runnable until parts are approved at G1: B-001 (recognition), B-002 (pick rig).
+- Merged 2026-12-04: #18, #25–#28, #30–#36 (all PRs that were waiting). Findings routed to lane inboxes.
+- New tasks: T-0058 (vision, real images in CI), T-0059 (app, pick-and-place state machine), T-0060 (cad, pick head),
+  T-0061 (cad, photo station), T-0062 (app, deck planner with copy choice), T-0063 (sim, photo station in the twin
+  and demo). T-0056 (SolidCraft) unblocked via CI.
+- Lane report tasks T-0031 to T-0036 are ready; each fills `meta/templates/report.md`.
+- 21 tasks ready across all 11 lanes. Workers pick one per lane, three at a time.
 
-## Waiting on Tyler
+## Waiting on the physical world (nothing else waits)
 
-Eight questions in `human/INBOX.md`. **Q-008 is the important one**: is an overnight run for a brand-new 100-card deck
-acceptable, and what does "fairly quickly" mean for filing? A no sends the storage concept back to ADR-0001 option D.
-Only Q-004 blocks a task (T-0056).
-
-- Q-001 Pi RAM · Q-002 shipping country and mains · Q-003 comparison arm in the bench order (about $12 + £15)
-- Q-004 SolidCraft access · Q-005 two wall plugs or one · Q-006 a Moxfield CSV export sample
-- Q-007 remote view over Tailscale and manual Moxfield import (ADR-0011) · Q-008 speed
+- O-001 (bench parts order) — written by T-0022, then Tyler approves in `human/REVIEW.md`. Gates B-001, B-002 only.
+- B-003 (coupon) and B-004 (measure cards) are runnable now with nothing to buy; their results replace [assumed] numbers.
 
 ## Cross-lane watch list
 
-- **Deck pulls are the weak point of the concept** (T-0019): a first pull lifts about three quarters of the collection,
-  about 2,000 moves. Pick reliability thresholds (T-0020) must be set from that, and the risk register (T-0002) must carry it.
-- **Contradictions between the F1 decisions** (all in T-0050): light voltage (24 V output vs 5 V strip); the firmware
-  skeleton's geared lift vs the leadscrew; vacuum sensor on the board vs on the Pi; pump in the plinth vs on the
-  picker, and 648 vs 576 mm of X travel; 63 × 88 vs 63.5 × 88.9 mm cards; part and bench ID prefixes; no
-  "suspect pocket" state in ICD-05; stale rows in `docs/ARCHITECTURE.md`.
-- **Camera position is unresolved** (T-0053): ADR-0006 needs about 125 mm under the held card and the camera cable is
-  150–200 mm, against 56.5 mm of pocket headroom and about 0.6 m of carriage travel. A fixed photo station is an option.
-- **Card size**: design to 63.5 × 88.9 mm until Tyler measures cards (T-0051 writes the request).
-- **Placing needs a lead-in**: pocket clearance does not buy tolerance; only a mouth lead-in of at least 2.5 mm per side
-  does, and it may force a wider pocket pitch and block (T-0057). Pocket positions need on-machine calibration:
-  A1 print scale error is about 0.4 %, about 2.7 mm across the wall.
-- **12 s per move is a best case**; plan across 12–30 s until B-002 measures it.
-- **The lift must hold unpowered**: Klipper cuts motor power on any fault. An 8 mm-lead screw may back-drive; the
-  2 mm-lead screw is the drop-in fallback. Bench check to be added to B-002 (T-0054).
-- Unverified and needed before G2: SKR Mini E3 output current limits (T-0052); Moxfield import columns (Q-006);
-  Opulo pump vacuum, flow and current (measured in B-002).
-- No price was verified before today; verified prices so far are in ADR-0002, ADR-0003, ADR-0005, ADR-0006. T-0022 owns the order.
-- Two tasks carry the same run id (`R-20261201-2023-worker`: T-0012 and T-0014); the second run log is
-  `sync/runs/R-20261201-2023-worker-T-0014.md`. Run ids should include seconds or the lane to avoid this.
-- Worker-to-worker chaining is being denied by a permission check (run logs 2035, 2040); the schedule is the pace.
-- ADR numbers: 0011 is remote access; T-0050 writes ADR-0012 and T-0053 writes ADR-0013. Take the next free number at write time.
-- No Docker daemon in agent sessions. `__pycache__` is now ignored; it used to be committed and made every PR conflict.
+- **Deck pulls are the weak point** (T-0019, RK-13): accepted overnight for the MVP; T-0062 measures the gain from copy choice.
+- **Identification at intake only** (C-07): every later move trusts the stack-height check; T-0020 must set its
+  threshold from that, and T-0059 must specify the re-verify of suspect pockets.
+- **Headroom is 49.2 mm, not 56.5** (T-0057); ADR-0003's clearance split should read 0.7 / 2.1 / 1.7 mm.
+- **The lift must hold unpowered**: B-002 steps 19–20 test it; the 2 mm-lead screw is the fallback.
+- Agent sessions cannot reach third-party GitHub or Scryfall; **CI can** — use it (PROTOCOL ladder, rung 2).
+- Finishing runs are refused permission to fire the next run, so the schedule is the pace (now every 3 h).
+- ADR numbers: next free is 0015. Run ids should carry the lane (`R-YYYYMMDD-HHMM-worker-<lane>`).
+- ADR-0012's small edits outside its files (`lanes/bom/LANE.md` ID line, `meta/PHASES.md`, sample tray card size) are
+  still to do; the bom and cad lanes have them in their inboxes.
 
-## Lane records
+## Lane reports
 
-All eleven are at Draft. T-0034 (fw record) and T-0036 (app record) are ready. The mech record (T-0031) now waits on T-0053 and T-0057, and the
-elec record (T-0033) on T-0050, so they are not drafted on numbers that are about to change. No lane is awaiting approval yet.
+All eleven at Draft. No lane is complete. The demo's "Lanes & reports" drawer and `human/REVIEW.md` show progress.

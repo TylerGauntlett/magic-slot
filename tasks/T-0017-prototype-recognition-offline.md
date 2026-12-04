@@ -3,7 +3,7 @@ id: T-0017
 title: Prototype recognition offline
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

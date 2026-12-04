@@ -2,6 +2,11 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0002: RK-27 is retired only at G4; → see `lanes/sys/findings/T-0002.md`
+- from T-0013: B-003 is runnable today and is the first thing Tyler can do on the bench. → see `lanes/cad/findings/T-0013.md`
+- from T-0017: nothing changes. → see `lanes/vision/findings/T-0017.md`
+- from T-0050: assembly steps cite `S-`, `P-` and `F-` IDs only. → see `lanes/sys/findings/T-0050.md`
+- from T-0057: the CI `print-files` artifact now contains `pocket_study`. → see `lanes/cad/findings/T-0057.md`
 - from T-0014: if ADR-0005 stands, the electronics chapter has no mains wiring and no soldering → see `docs/decisions/ADR-0005-controller-and-power.md`
 - from T-0012: print files are one `.3mf` per part from CI; a plate-level 3MF with print settings does not exist yet → see `lanes/cad/findings/T-0012.md`
 - from T-0011: the builder assembles V-slot rail, V-wheels, GT2 belts and a leadscrew; the guide can lean on common 3D-printer practice → see `docs/decisions/ADR-0003-axes.md`

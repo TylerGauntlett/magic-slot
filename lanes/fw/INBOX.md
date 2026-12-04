@@ -2,6 +2,14 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0002: ICD-03 must state that every travel move retracts the reach first (RK-22); → see `lanes/sys/findings/T-0002.md`
+- from T-0017: nothing changes. → see `lanes/vision/findings/T-0017.md`
+- from T-0040: write the real config as `machine.cfg` + a pin file for the chosen board; → see `lanes/sim/findings/T-0040.md`
+- from T-0041: ICD-03 needs a "raise to safe height" command, and fixed error strings for travelling with the head down and for commands issued away from a pocket. → see `lanes/sim/findings/T-0041.md`
+- from T-0050: `[stepper_z]` is `rotation_distance: 8` with no `gear_ratio` (fallback 2); → see `lanes/sys/findings/T-0050.md`
+- from T-0051: if foil and plain thickness differ by more than 0.05 mm, counting cards from stack height needs a thickness per card type, and the catalog needs to know which cards ar… → see `lanes/mech/findings/T-0051.md`
+- from T-0053: one photo position in ICD-03 (reach Y = 48.5 mm over the station, fixed lift height) and a lights on/off command. → see `lanes/elec/findings/T-0053.md`
+- from T-0054: probe pin polarity follows normally-closed wiring. → see `lanes/mech/findings/T-0054.md`
 - from T-0018: ICD-03 needs an unambiguous "place confirmed" result per move and error codes that say whether the card is still in the source pocket, on the cup or dropped → see `docs/interfaces/ICD-05-catalog-schema.md`
 - from T-0016: ICD-03 needs a named photo position and a lights on/off command → see `docs/decisions/ADR-0006-camera.md`
 - from T-0014: target board is the SKR Mini E3 V3.0, pin allocation in ADR-0005; the Pi and the board have separate supplies, so the MCU can disappear while Klipper is up → see `docs/decisions/ADR-0005-controller-and-power.md`

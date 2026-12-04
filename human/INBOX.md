@@ -1,8 +1,9 @@
-# Inbox for Tyler
+# Inbox for Tyler — archived 2026-12-04
 
-Newest first. The synthesizer adds items; answer inline and it will pick them up.
+**Retired by ADR-0014. Tyler's page is now `human/REVIEW.md`.** Agents no longer ask questions; the open ones
+below were closed by judgment calls listed in `human/REVIEW.md` → "Calls you can override". Kept for history.
 
-## Open
+## Closed by judgment call on 2026-12-04 (were open)
 
 Six questions (Q-001 to Q-006). Only Q-004 blocks a task; the rest sharpen work already running. One-line answers are enough.
 

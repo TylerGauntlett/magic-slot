@@ -3,7 +3,7 @@ id: T-0040
 title: Run Klipper in simulation inside an agent session
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

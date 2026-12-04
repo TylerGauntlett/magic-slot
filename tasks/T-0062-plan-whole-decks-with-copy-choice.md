@@ -1,0 +1,35 @@
+---
+id: T-0062
+title: Plan whole decks with copy choice on a realistic collection
+lane: app
+phase: F1
+status: todo
+priority: 2
+depends_on: []
+needs: none
+outputs: [software/planner_sim/, lanes/app/findings/T-0062.md]
+claimed_by:
+---
+
+## Goal
+
+T-0019 assumed every card unique. Real collections hold several copies of common cards, so a deck pull can choose which copy to take. Extend the retrieval simulation with copy choice and station visits (ADR-0013), on a realistic collection and real decklists, and report the first-pull time. This is the cheap half of retiring RK-13.
+
+## Context
+
+- `lanes/app/findings/T-0019.md`, `software/planner_sim/`, `docs/risks.md` RK-13
+- `lanes/elec/findings/T-0053.md` (verify-at-station move about 7 s)
+- `lanes/app/LANE.md`, `lanes/app/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] Copy choice and station visits implemented and tested
+- [ ] First-pull and repeat-pull times reported for at least three real decklists, across 12, 20 and 30 s per move
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261204-0545-synth from the findings merged on 2026-12-04.

@@ -2,6 +2,14 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0014 (2026-12-04): this lane owns the 3D demo (`demo/`); keep it truthful as the twin changes. T-0063 adds the photo station → see `demo/README.md`
+- from T-0002: T-0045 should add a mid-move-fault scenario beside the injected double pick (RK-21). → see `lanes/sys/findings/T-0002.md`
+- from T-0017: T-0042's synthetic camera can reuse `synth.photograph` and `synth.render`; → see `lanes/vision/findings/T-0017.md`
+- from T-0040: batch mode gives exact step counts and Klipper's own move timing per command sequence, which the machine twin (T-0041) can use for durations instead of the 12 s planni… → see `lanes/sim/findings/T-0040.md`
+- from T-0041: T-0045 (end to end) can use `catalog.diff(twin, db)` as its final assertion. → see `lanes/sim/findings/T-0041.md`
+- from T-0050: if T-0040 copied the T-0015 skeleton, its lift moves correctly by coincidence (a 5:1 gear on 40 mm and an 8 mm screw both give 400 steps/mm [derived]) but describes th… → see `lanes/sys/findings/T-0050.md`
+- from T-0053: stationary synthetic camera; → see `lanes/elec/findings/T-0053.md`
+- from T-0057: a pocket captures a card up to 3.2 mm off centre (3.0 mm after card thickness) and holds it within ±0.7 mm. → see `lanes/cad/findings/T-0057.md`
 - from T-0018: use the ICD's `replay()` as the twin's consistency check after every test → see `docs/interfaces/ICD-05-catalog-schema.md`
 - from T-0016: synthetic camera parameters: 4608 × 2592 px, 66° × 41°, 110 mm lens-to-card, card offset up to ±5 mm → see `docs/decisions/ADR-0006-camera.md`
 - from T-0015: T-0040 can settle four items the documentation left open (PROBE with `z_offset: 0`, Moonraker trust of 127.0.0.1, warnings without printer sections, script timeout) and can start from the skeleton config, with Z corrected per ADR-0003 → see `lanes/fw/findings/T-0015.md`
