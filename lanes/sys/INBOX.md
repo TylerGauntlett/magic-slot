@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Shared numbers shown in the blueprint must each have one owning lane (T-0084 fails the build otherwise) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0058: **RK-14 is confirmed, not retired** (wrong printing reported confident for 9.2 % of real images); RK-17 can be closed; ICD-06 needs a result shape "name certain, printing one of these ids" (T-0066, and T-0023 for the ICD) → see `lanes/vision/findings/T-0058.md`
 - from T-0059: ICD-03 needs `LIFT`, `GOTO_STATION` and fixed error strings that say whether the firmware shut down or only refused a command; the double-pick risk's mitigation is now repair at the place → see `lanes/app/findings/T-0059.md`
 - from T-0064: ADR-0003 and ADR-0015 need pointers to ADR-0016; `docs/ARCHITECTURE.md` describes neither the lift tower nor the fixed beam (T-0066) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`

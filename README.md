@@ -5,7 +5,8 @@ retrieves specific cards on request from a companion app.
 
 ## What we are building
 
-**This render is the common target every lane builds toward.** It is generated from the machine twin
+**This is the project's blueprint: the direction and outcome every lane builds toward**
+([ADR-0017](docs/decisions/ADR-0017-demo-is-the-blueprint.md)). It is generated from the machine twin
 (`simulation/twin`), so it shows what the lanes have actually decided, and it is rebuilt on every change to `main`.
 
 [![The machine closed, with the retrieved tray out](demo/preview-closed.png)](https://tylergauntlett.github.io/magic-slot/)

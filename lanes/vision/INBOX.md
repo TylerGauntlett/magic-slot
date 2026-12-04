@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Camera, light and shroud need a place in the CAD assembly (T-0061, T-0079) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0058: the collector-line rule makes printings confidently wrong (promo, prerelease and List cards print the ordinary card's number); T-0073 replaces it, T-0074 builds the full-size index; the vision report (T-0035) should say "hash gives the name", not "collector line gives the printing" → see `lanes/vision/findings/T-0058.md`
 - from T-0059: a camera failure is treated as "no match" and the card goes to the reject tray; a double at intake is caught by height, not by the camera → see `software/service/STATE_MACHINE.md`
 - from T-0064: a camera at the foot of the lift well would give back the two station pockets (19 and 1); lights must fit 114 mm of width. Open; propose it from T-0035 or T-0061 if it looks worth a task → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
