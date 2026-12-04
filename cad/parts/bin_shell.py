@@ -10,7 +10,7 @@ Frame used by every function (the pieces are modelled where they sit on one bin,
     x  across the bin front, 0 at its left edge, W = 216
     y  front to back: -SHELL is the front face, 0 the front of the pocket block, D = 194 its back,
        D .. D + CORRIDOR the service corridor, then the back panel
-    z  up, 0 at the bin's underside, H = 90 the next level
+    z  up, 0 at the bin's underside, H = 100 the next level (ADR-0016; was 90)
 
 What the geometry says that ADR-0015 did not (see lanes/cad/findings/T-0065.md):
 
@@ -36,7 +36,7 @@ import twin as T            # noqa: E402  simulation/twin/twin.py: pocket ids an
 
 # --- taken from the twin and the pocket study (change them there, not here) ----------------------------------
 NX, NY = P.POCKET_COLS_PER_BLOCK, P.POCKET_ROWS_PER_BLOCK   # 3 x 2 pockets per bin [assumed] ADR-0003
-PX, PY, H = P.PITCH_X_MM, P.PITCH_Y_MM, P.PITCH_Z_MM       # 72 x 97 x 90 mm pitch [assumed] ADR-0003
+PX, PY, H = P.PITCH_X_MM, P.PITCH_Y_MM, P.PITCH_Z_MM       # 72 x 97 x 100 mm pitch [assumed] ADR-0003, level pitch ADR-0016
 W, D = NX * PX, NY * PY                                    # 216 x 194 mm pocket block [derived]
 CORRIDOR = P.ENCLOSURE_CORRIDOR_MM                         # 50 mm [assumed] ADR-0015; T-0064 may change it
 SHELL = P.ENCLOSURE_SHELL_MM                               # 3 mm front wall, back panel, lid, base walls [assumed]
