@@ -6,13 +6,9 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 0. For you now
 
-0. **Recorded (2026-12-04): you approved the O-001 parts list and will not order until everything is integration
-   tested and the plans are final** (section 3). Item 1 below is therefore settled; the two-week pump lead time no
-   longer matters yet. The next synthesizer run turns this into tasks.
-1. ~~Order O-001 is still waiting for your approval~~ (section 3): bench parts for the two bench tests, **$320.67**
-   needed, at most **$398.74** with the Pi lines struck, about $90 shipping `[assumed]`, before tax. Strike any line
-   you do not want, then write "approved" beside it. The pump and valve set has about two weeks' lead time, so this
-   is the longest wait in the project. The bench instructions now match exactly what this order buys (item 4).
+1. **Nothing to approve.** You approved the O-001 parts list on 2026-12-04 and said you will order only once
+   everything is integration tested and the plans are final. Orders are no longer shown as "awaiting approval"
+   (your instruction, 2026-12-04); section 3 shows the parts lists and what changed in them instead.
 2. **All twelve lane reports are readable** (section 2). New this run: [qa](../lanes/qa/RECORD.md),
    [sim](../lanes/sim/RECORD.md), [docs](../lanes/docs/RECORD.md) and [demo](../lanes/demo/RECORD.md). None is
    "ready for final review" yet (no lane has finished its tasks), so there is nothing to tick; read any you like.
@@ -79,9 +75,12 @@ No lane has all its tasks done, so none is at "report ready for final review". N
 **Gate G1** (the agents' own, "every lane has decided") is one step short: the second-stage pick-rig test names
 four parts that are not yet in the priced parts list (T-0077, then T-0086, now at the front of the bom queue).
 
-## 3. Orders awaiting your approval
+## 3. Parts lists (you order once, at the end)
 
-The only thing in the project that spends money. Approve by writing "approved" beside it (or telling a chat session).
+You said (2026-12-04): "I approve the parts list at this time. I will not order until all parts have been fully
+integration tested and plans finalized." and "stop showing awaiting approval". So nothing here asks for approval.
+Each run this section says what changed in the lists (lines added, dropped or swapped, new totals), and it will say
+when the design has reached the point you named. **Changes this run: none.**
 
 - **O-001 — bench parts for B-001 (recognition) and B-002 stage 1 (hand pick rig)**: **$320.67** needed, up to
   **$502.19** with a Pi 4, card and supply (only if you do not own them, $109.31) and the optional lines ($72.21:

@@ -147,6 +147,10 @@ The synthesizer did not produce the work, so it reviews with fresh eyes.
 5. **Ingest human input**: new bench results in `human/bench/`, order approvals and overrides in `human/REVIEW.md`,
    ticked lane reports and G4/G5. Turn each override into a `rework` or new task. Unblock tasks whose `needs` are met.
    Copy every new judgment call from merged findings into `human/REVIEW.md` → "Calls you can override".
+   **Orders are never shown as "awaiting approval"** (Tyler, 2026-12-04): he orders once, after the whole design is
+   integration tested and the plans are final. `human/REVIEW.md` section 3 lists the parts lists and what changed in
+   them since the last run, and says when that point is reached. An order is still never marked as placed or
+   approved without his words under `human/`.
 6. **Rewrite `sync/DIGEST.md`** (replace, don't append — it must stay under ~150 lines), **rewrite `human/REVIEW.md`**
    (same rule: one page, current state only), and run `python3 meta/board.py render`.
 7. **Lane reports**: refresh each touched lane's report summary in `lanes/<lane>/RECORD.md`. If a merged PR changes a
