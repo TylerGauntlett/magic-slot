@@ -1,0 +1,684 @@
+"""Executable model of the pick-and-place state machine in STATE_MACHINE.md (task T-0059).
+
+This is not the service. It is the specification written a second time as code, small enough to read
+next to the document, so that the document can be run against the machine twin (`simulation/twin`).
+`test_pickplace.py` checks that every transition this model takes is a row of the document's table.
+
+It uses only the signals the real service will have: touch height, vacuum, the camera's reading, motion
+errors, whether the firmware is homed, and the tray switches. Twin ground truth is never read here.
+
+Numbers tagged [assumed] are placeholders owned by other tasks (T-0020 thresholds, B-002 bench).
+"""
+from __future__ import annotations
+
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "simulation" / "twin"))
+
+import catalog  # noqa: E402  (ICD-05 schema and replay, executed from the ICD's own text)
+import params as P  # noqa: E402
+from twin import MotionError  # noqa: E402
+
+T = P.CARD_THICKNESS_MM
+MISMATCH_MM = T / 2            # [assumed] a height difference beyond this is a mismatch; T-0020 owns the threshold
+IN_MOUTH_MM = (P.POCKET_CAPACITY * T + P.POCKET_MOUTH_MM) / 2   # as simulation/twin/controller.py: above this is not a stack
+PICK_ATTEMPTS = 3              # [assumed] one pick plus two retries, as the reference controller
+RESOLVE_DEPTH = 3              # [assumed] how many times a double pick is chased before the pockets stay suspect
+
+# State the service keeps across restarts, beside the ICD-05 tables. Proposed for ICD-05 in finding T-0059.
+SERVICE_DDL = """
+CREATE TABLE IF NOT EXISTS service_pocket_height (
+  pocket_id  INTEGER PRIMARY KEY REFERENCES pocket (pocket_id),
+  height_mm  REAL NOT NULL,                 -- last touch, adjusted for the service's own moves since
+  ts         TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS service_inflight (  -- at most one row: the card cycle in progress
+  one         INTEGER PRIMARY KEY CHECK (one = 1),
+  phase       TEXT NOT NULL CHECK (phase IN ('picking','carrying','jammed','loose')),
+  kind        TEXT NOT NULL CHECK (kind IN ('intake','transfer','reverify','resolve')),
+  card_id     INTEGER,                      -- NULL = the card on the cup has no catalog row yet
+  src         INTEGER NOT NULL,             -- pocket it was picked from
+  dst         INTEGER,                      -- NULL until decided (intake decides after the photo)
+  origin      INTEGER,                      -- re-verify: the pocket being verified
+  reason      TEXT,
+  job_id      TEXT,
+  scryfall_id TEXT,                         -- set once photographed
+  confidence  REAL,
+  src_h0      REAL,                         -- source height at the touch before the pick
+  at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
+  ts          TEXT NOT NULL
+);
+"""
+
+SEEN: set[tuple[str, str, str]] = set()     # every transition any Machine has taken in this process
+
+
+class Stop(Exception):
+    """A card cycle ended without the planned move. `kind`: input_empty, floor, empty, suspect, tray_open,
+    jam_at_source, missed, jam, loose, fault, busy."""
+
+    def __init__(self, kind: str, pocket: int | None = None):
+        super().__init__(f"{kind}" + (f" at pocket {pocket}" if pocket is not None else ""))
+        self.kind, self.pocket = kind, pocket
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class Machine:
+    def __init__(self, twin, db=None):
+        self.twin = twin
+        self.db = db or catalog.new_db(twin.pockets.values())
+        self.db.executescript(SERVICE_DDL)
+        role = lambda r: [p.pocket_id for p in twin.pockets.values() if p.role == r]
+        self.input, self.output, self.reject = role("input")[0], role("output")[0], role("reject")[0]
+        self.scratch = role("scratch")
+        self.trays = {self.input, self.output, self.reject}      # ADR-0015 addendum 2: three front trays
+        self.trays_open: set[int] = set()                        # the seated switches; no signal in the twin yet
+        self.hook = lambda name: None                            # tests interrupt a cycle here (power cut, drop)
+        self.state, self.trace = "BOOT", []
+        self.retries = 0
+        self._startup()
+
+    # ---- bookkeeping -----------------------------------------------------------------------------
+
+    def _go(self, state: str, signal: str) -> None:
+        step = (self.state, signal, state)
+        self.trace.append(step)
+        SEEN.add(step)
+        self.state = state
+
+    @property
+    def suspect(self) -> set[int]:
+        return {r[0] for r in self.db.execute("SELECT pocket_id FROM pocket_state WHERE state = 'suspect'")}
+
+    def _mark(self, pocket: int | None, cause: str, job_id=None) -> None:
+        if pocket is None or pocket in self.suspect:
+            return
+        with self.db:
+            self.db.execute("INSERT INTO pocket_check_log (ts, pocket_id, event, cause, job_id) VALUES (?, ?, 'suspect', ?, ?)",
+                            (now(), pocket, cause, job_id))
+
+    def _verify(self, pocket: int, cause: str) -> None:
+        if pocket in self.suspect:
+            with self.db:
+                self.db.execute("INSERT INTO pocket_check_log (ts, pocket_id, event, cause) VALUES (?, ?, 'verified', ?)",
+                                (now(), pocket, cause))
+
+    def _count(self, pocket: int) -> int:
+        return self.db.execute("SELECT COUNT(*) FROM placement WHERE pocket_id = ?", (pocket,)).fetchone()[0]
+
+    def _top(self, pocket: int) -> int | None:
+        row = self.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position DESC LIMIT 1", (pocket,)).fetchone()
+        return row and row[0]
+
+    def expected(self, pocket: int) -> float | None:
+        """Height the next empty-cup touch should read: the last touch adjusted for our own moves; for a
+        pocket never touched, the catalog's count; for a tray pocket just closed, nothing."""
+        row = self.db.execute("SELECT height_mm FROM service_pocket_height WHERE pocket_id = ?", (pocket,)).fetchone()
+        if row:
+            return row[0]
+        return None if pocket == self.input else self._count(pocket) * T
+
+    def _set_height(self, pocket: int, height: float | None) -> None:
+        if height is None:
+            self.db.execute("DELETE FROM service_pocket_height WHERE pocket_id = ?", (pocket,))
+        else:
+            self.db.execute("INSERT OR REPLACE INTO service_pocket_height VALUES (?, ?, ?)", (pocket, height, now()))
+        self.db.commit()
+
+    def _journal(self, **fields) -> None:
+        with self.db:
+            if self.db.execute("SELECT 1 FROM service_inflight").fetchone():
+                sets = ", ".join(f"{k} = ?" for k in fields)
+                self.db.execute(f"UPDATE service_inflight SET {sets}", tuple(fields.values()))
+            else:
+                fields = {"one": 1, "ts": now(), **fields}
+                self.db.execute(f"INSERT INTO service_inflight ({', '.join(fields)}) VALUES ({', '.join('?' * len(fields))})",
+                                tuple(fields.values()))
+
+    def _inflight(self) -> dict | None:
+        cur = self.db.execute("SELECT * FROM service_inflight")
+        row = cur.fetchone()
+        return row and dict(zip([d[0] for d in cur.description], row))
+
+    def _last_receiver(self, pocket: int) -> int | None:
+        """The pocket that received the last card taken from `pocket` (ICD-05 3.6, height_mismatch)."""
+        if pocket == self.input:
+            row = self.db.execute("SELECT to_pocket FROM move_log WHERE kind = 'intake' ORDER BY seq DESC LIMIT 1").fetchone()
+        else:
+            row = self.db.execute("SELECT to_pocket FROM move_log WHERE from_pocket = ? AND to_pocket IS NOT NULL "
+                                  "ORDER BY seq DESC LIMIT 1", (pocket,)).fetchone()
+        return row and row[0]
+
+    # ---- touch -----------------------------------------------------------------------------------
+
+    def _touch(self, pocket: int, carrying: int) -> tuple[str, float, int]:
+        """Lower onto a pocket and classify what the switch found: mouth, floor, match, mismatch, unknown.
+        Returns (class, measured, difference in whole cards). A mismatch must repeat on a second touch before it
+        stands. An empty-cup touch re-baselines the stored height."""
+        known = self.expected(pocket)
+        for sample in (1, 2):
+            measured = self.twin.touch()
+            if measured > IN_MOUTH_MM:
+                return "mouth", measured, 0
+            want = None if known is None else known + carrying * T
+            if want is None or abs(measured - want) <= MISMATCH_MM or sample == 2:
+                break
+            self.twin.lift()                                      # disagreement: raise and touch once more
+        if carrying == 0:                                         # a place is stored with its move row, in one transaction
+            self._set_height(pocket, measured)
+        if carrying == 0 and measured < T / 2:
+            return "floor", measured, 0 if known is None else round((measured - known) / T)
+        if want is None:
+            return "unknown", measured, 0
+        if abs(measured - want) > MISMATCH_MM:
+            return "mismatch", measured, round((measured - want) / T)
+        return "match", measured, 0
+
+    def _probe(self, pocket: int) -> float:
+        """Recovery: an empty-cup touch that only measures."""
+        self.twin.goto_pocket(pocket)
+        measured = self.twin.touch()
+        self.twin.lift()
+        return measured
+
+    # ---- startup, trays ----------------------------------------------------------------------------
+
+    def _startup(self) -> None:
+        catalog.rebuild_placement(self.db)                       # ICD-05 3.3: the log wins
+        for pocket in self.trays:                                # a tray may have been opened while we were off
+            self._set_height(pocket, None)
+        if self._inflight():
+            self._go("RECOVER", "journal_found")
+            self._recover()
+        else:
+            self.twin.home()
+            self._go("IDLE", "journal_empty")
+
+    def tray_opened(self, pocket: int) -> None:
+        self.trays_open.add(pocket)
+        self._set_height(pocket, None)
+        if self.state == "IDLE":
+            self._go("TRAY_OPEN", "tray_open")
+
+    def tray_closed(self, pocket: int) -> None:
+        self.trays_open.discard(pocket)
+        if self.state == "TRAY_OPEN" and not self.trays_open:
+            self._go("IDLE", "trays_seated")
+
+    # ---- one card cycle ----------------------------------------------------------------------------
+
+    def _cycle(self, kind: str, src: int, dst: int | None, *, card_id=None, reason=None, origin=None,
+               choose_dst=None, job_id=None, force=False) -> dict:
+        """Pick the top card of `src` and place it. Returns what was logged; raises Stop otherwise."""
+        if self.trays_open and self.state == "IDLE":
+            self._go("TRAY_OPEN", "tray_open")
+        if self.state != "IDLE":
+            raise Stop("tray_open" if self.state == "TRAY_OPEN" else "busy")
+        trusted = force or kind in ("reverify", "resolve")       # reverify and resolve pass the camera, so doubt does not block them
+        doubtful = [p for p in (src, dst) if p in self.suspect and p != self.input]
+        if doubtful and not trusted:
+            self._go("IDLE", "refused_suspect")
+            raise Stop("suspect", doubtful[0])
+        ctx = dict(kind=kind, card_id=card_id, src=src, dst=dst, origin=origin, reason=reason, job_id=job_id,
+                   scryfall_id=None, confidence=None, choose_dst=choose_dst, force=force)
+        try:
+            self._pick(ctx)
+            return self._deliver(ctx)
+        except MotionError:
+            self._go("RECOVER", "motion_error")
+            resumed = self._recover(choose_dst)
+            if resumed is None:
+                raise Stop("fault", src)
+            return resumed
+
+    def _pick(self, ctx: dict) -> None:
+        t, src, kind = self.twin, ctx["src"], ctx["kind"]
+        self._go("TO_SRC", "start")
+        t.goto_pocket(src)
+        for attempt in range(PICK_ATTEMPTS):
+            found, h0, _ = self._touch(src, carrying=0)
+            if found == "mouth":
+                t.lift()
+                self._mark(src, "jam", ctx["job_id"])
+                self._clear_journal()
+                self._go("IDLE", "touch_mouth")
+                raise Stop("jam_at_source", src)
+            if found == "floor" and src == self.input:
+                t.lift()
+                self._clear_journal()
+                self._go("IDLE", "touch_floor_input")
+                raise Stop("input_empty", src)
+            if found == "floor" and kind == "reverify":
+                t.lift()
+                self._go("IDLE", "touch_floor_reverify")
+                raise Stop("floor", src)
+            if found == "floor" and self._count(src) == 0:
+                t.lift()
+                self._go("IDLE", "touch_floor_empty")
+                raise Stop("empty", src)
+            if found in ("mismatch", "floor"):
+                if src == self.input:                             # the feed pile is not catalogued: doubt falls on where its last card went
+                    self._mark(self._last_receiver(src), "height_mismatch", ctx["job_id"])
+                elif kind not in ("reverify", "resolve") and not ctx.get("force"):
+                    t.lift()
+                    self._mark(src, "height_mismatch", ctx["job_id"])
+                    self._mark(self._last_receiver(src), "height_mismatch", ctx["job_id"])
+                    self._clear_journal()
+                    self._go("IDLE", "touch_mismatch")
+                    raise Stop("suspect", src)
+                if found == "floor":                              # re-verify or resolve reached the floor unexpectedly
+                    t.lift()
+                    self._clear_journal()
+                    self._go("IDLE", "touch_floor_empty")
+                    raise Stop("empty", src)
+            self._journal(phase="picking", kind=kind, card_id=ctx["card_id"], src=src, dst=ctx["dst"], origin=ctx["origin"],
+                          reason=ctx["reason"], job_id=ctx["job_id"], src_h0=h0)
+            self._go("GRIP", "touch_ok")
+            t.grip()
+            self.hook("gripped")
+            t.lift()
+            self.hook("lifted")
+            if t.vacuum_ok():
+                break
+            t.release()
+            if attempt < PICK_ATTEMPTS - 1:
+                self.retries += 1
+                self._go("TO_SRC", "no_vacuum_retry")
+        else:
+            self._clear_journal()
+            if src != self.input:
+                self._mark(src, "pick_failed", ctx["job_id"])
+            self._go("IDLE", "no_vacuum_final")
+            raise Stop("missed", src)
+        self._set_height(src, h0 - T)
+        self._journal(phase="carrying")
+        self._go("CARRY", "vacuum_ok")
+        self.hook("carrying")
+
+    def _deliver(self, ctx: dict) -> dict:
+        """From CARRY to the logged place. Also the re-entry point when a restart finds the card still on the cup."""
+        t, src, kind = self.twin, ctx["src"], ctx["kind"]
+        if kind != "transfer" and ctx["scryfall_id"] is None:
+            self._go("STATION", "at_station")                    # GOTO_STATION; the twin has no station yet (T-0063)
+            if not t.vacuum_ok():
+                return self._loose(ctx, "vacuum_lost")
+            printing = t.visible_printing()                       # ICD-06 stands here
+            ctx["scryfall_id"], ctx["confidence"] = printing, 1.0 if printing else None
+            if printing is None:
+                ctx["dst"] = self.reject
+            elif ctx.get("choose_dst"):
+                ctx["dst"] = ctx["choose_dst"](printing)
+            self._journal(scryfall_id=printing, confidence=ctx["confidence"], dst=ctx["dst"])
+            self._go("TO_DST", "identified" if printing else "unidentified")
+            self.hook("photographed")
+        else:
+            self._go("TO_DST", "travel")
+        blocked = 0
+        while True:
+            dst = ctx["dst"]
+            t.goto_pocket(dst)
+            if not t.vacuum_ok():
+                return self._loose(ctx, "vacuum_lost")
+            found, measured, delta = self._touch(dst, carrying=1)
+            self.hook("at_dst_down")
+            if found != "mouth":
+                break
+            if not t.vacuum_ok():                                 # the mouth stripped the card off the cup
+                t.release()
+                t.lift()
+                self._mark(dst, "jam", ctx["job_id"])
+                self._journal(phase="jammed", at_pocket=dst)
+                self._go("JAMMED", "touch_mouth_card_lost")
+                raise Stop("jam", dst)
+            t.lift()                                              # card still held: something else is in the way
+            blocked += 1
+            if blocked == 1:
+                self._go("TO_DST", "touch_mouth_card_held")
+                continue
+            self._mark(dst, "obstructed", ctx["job_id"])
+            if dst == self.reject:                                # nowhere left: set it down where it is and ask for help
+                t.touch()
+                t.release()
+                t.lift()
+                self._journal(phase="jammed", at_pocket=dst)
+                self._go("JAMMED", "reject_blocked")
+                raise Stop("jam", dst)
+            ctx["dst"], ctx["reason"] = self.reject, "reject"
+            self._journal(dst=self.reject)
+            self._go("TO_DST", "divert_to_reject")
+        t.release()
+        self.hook("released")
+        t.lift()
+        was_suspect = src in self.suspect
+        if found == "mismatch":
+            self._mark(dst, "height_mismatch", ctx["job_id"])
+            if delta >= 1:                                        # extra cards arrived: they came off the source with this one
+                if src != self.input:
+                    self._mark(src, "height_mismatch", ctx["job_id"])
+                if self.expected(src) is not None:
+                    self._set_height(src, self.expected(src) - delta * T)
+        if kind == "transfer" and was_suspect:                    # T-0041 rule (c); only reachable by a forced move
+            self._mark(dst, "spread", ctx["job_id"])
+        card_id = self._log(ctx, delta if found == "mismatch" else 0, measured)
+        self._go("IDLE", "placed" if found != "mismatch" else "placed_mismatch")
+        return dict(card_id=card_id, dst=dst, printing=ctx["scryfall_id"], delta=delta if found == "mismatch" else 0)
+
+    def _loose(self, ctx: dict, signal: str) -> dict:
+        """The card left the cup somewhere that is not a pocket the machine can name."""
+        with self.db:
+            if ctx["card_id"] is not None:
+                self._move(ctx["card_id"], "correction", ctx["src"], None, "dropped", ctx["job_id"])
+            self.db.execute("UPDATE service_inflight SET phase = 'loose'")
+        catalog.rebuild_placement(self.db)
+        self.twin.release()
+        self._go("LOOSE", signal)
+        raise Stop("loose", ctx["src"])
+
+    # ---- catalog writes ----------------------------------------------------------------------------
+
+    def _move(self, card_id, kind, src, dst, reason, job_id=None) -> None:
+        self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, reason, job_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        (now(), card_id, kind, src, dst, reason, job_id))
+
+    def _new_card(self, printing, confidence) -> int:
+        card_id = self.db.execute("INSERT INTO card (created_at) VALUES (?)", (now(),)).lastrowid
+        self._ident(card_id, printing, confidence)
+        return card_id
+
+    def _ident(self, card_id, printing, confidence) -> None:
+        if printing is not None:                                  # the twin has no Scryfall data: make the printing row on demand
+            self.db.execute("INSERT OR IGNORE INTO printing VALUES (?, ?, ?, 'twin', 'Twin', '0', 'en', 'normal', '2026-01-01')",
+                            (printing, printing, printing))
+        self.db.execute("INSERT INTO ident_log (ts, card_id, scryfall_id, source, confidence) VALUES (?, ?, ?, 'vision', ?)",
+                        (now(), card_id, printing, confidence))
+
+    def _missing(self, printing) -> int | None:
+        """A catalogued card of this printing that the machine lost track of (last move: a correction to outside)."""
+        row = self.db.execute(
+            "SELECT m.card_id FROM move_log m JOIN card_identity ci ON ci.card_id = m.card_id "
+            "WHERE ci.scryfall_id = ? AND m.kind = 'correction' AND m.to_pocket IS NULL "
+            "AND m.seq = (SELECT MAX(seq) FROM move_log WHERE card_id = m.card_id) ORDER BY m.seq LIMIT 1", (printing,)).fetchone()
+        return row and row[0]
+
+    def _log(self, ctx: dict, delta: int, measured: float | None = None) -> int:
+        """One transaction: the move row, the identification, the destination's new height, the cleared journal.
+        Then placement is the replay."""
+        kind, src, dst, printing, job = ctx["kind"], ctx["src"], ctx["dst"], ctx["scryfall_id"], ctx["job_id"]
+        with self.db:
+            if kind == "transfer":
+                card_id = ctx["card_id"]
+                self._move(card_id, "transfer", src, dst, ctx["reason"], job)
+            elif kind == "resolve" and delta >= 1:
+                # The pair came up together again. The camera saw the lower card a second time: move its catalog row, add nothing.
+                card_id = self._top(src)
+                self._move(card_id, "transfer", src, dst, "resolve", job)
+            elif kind == "intake" or (kind == "resolve" and ctx["origin"] is None) or printing is None:
+                card_id = how = None
+                if printing:                                      # a card the machine lost, then (ICD-05 3.5) the oldest open checkout
+                    card_id, how = self._missing(printing), "found"
+                    if card_id is None:
+                        row = self.db.execute("SELECT c.card_id FROM checkout c JOIN card_identity ci ON ci.card_id = c.card_id "
+                                              "WHERE ci.scryfall_id = ? ORDER BY c.out_seq LIMIT 1", (printing,)).fetchone()
+                        card_id, how = row and row[0], "return"
+                if card_id is None:
+                    card_id = self._new_card(printing, ctx["confidence"])
+                    how = ctx["reason"] or ("file" if printing else "reject")
+                else:
+                    self._ident(card_id, printing, ctx["confidence"])
+                self._move(card_id, "intake", None, dst, how, job)
+            else:
+                card_id = self._log_found(ctx["origin"], printing, dst, ctx["confidence"], job)
+            if measured is not None:
+                self.db.execute("INSERT OR REPLACE INTO service_pocket_height VALUES (?, ?, ?)", (dst, measured, now()))
+            self.db.execute("DELETE FROM service_inflight")
+        catalog.rebuild_placement(self.db)
+        return card_id
+
+    def _log_found(self, origin: int, printing: str, dst: int, confidence, job) -> int:
+        """Re-verify: the camera saw `printing` come out of `origin`. Decide which catalog card it is (R5: copies are interchangeable)."""
+        believed = self.db.execute(
+            "SELECT p.card_id, p.position FROM placement p JOIN card_identity ci ON ci.card_id = p.card_id "
+            "WHERE p.pocket_id = ? AND ci.scryfall_id = ? ORDER BY p.position DESC LIMIT 1", (origin, printing)).fetchone()
+        if believed:                                              # 1. the catalog already had it in this pocket
+            on_top = believed[0] == self._top(origin)
+            self._move(believed[0], "transfer" if on_top else "correction", origin, dst, "reverify", job)
+            return believed[0]
+        card_id = self._missing(printing)                         # 2. a card the machine had lost
+        if card_id is not None:
+            self._move(card_id, "correction", None, dst, "found", job)
+            return card_id
+        suspects = [p for p in self.suspect if p not in (origin, dst, *self.scratch)]
+        if suspects:                                              # 3. believed to be in another doubtful pocket
+            marks = ",".join("?" * len(suspects))
+            row = self.db.execute(
+                f"SELECT p.card_id, p.pocket_id FROM placement p JOIN card_identity ci ON ci.card_id = p.card_id "
+                f"WHERE ci.scryfall_id = ? AND p.pocket_id IN ({marks}) LIMIT 1", (printing, *suspects)).fetchone()
+            if row:
+                self._move(row[0], "correction", row[1], dst, "found", job)
+                return row[0]
+        card_id = self._new_card(printing, confidence)            # 4. never catalogued
+        self._move(card_id, "intake", None, dst, "found", job)
+        return card_id
+
+    def _clear_journal(self) -> None:
+        with self.db:
+            self.db.execute("DELETE FROM service_inflight")
+
+    # ---- jobs ----------------------------------------------------------------------------------------
+
+    def intake(self, dst: int, alt: int | None = None, job_id=None) -> dict:
+        """File the top card of the feed pile into `dst`. `alt` is a second pocket the planner offers, used only
+        to sort out a double pick on the spot."""
+        dst_ok = dst not in self.suspect
+        result = self._cycle("intake", self.input, dst, job_id=job_id)
+        if result["delta"] == 1 and result["dst"] == dst and dst_ok and alt is not None and alt not in self.suspect:
+            self._resolve_top(dst, alt, origin=None, depth=1, clear={dst, alt}, job_id=job_id)
+        return result
+
+    def transfer(self, src: int, dst: int, reason: str = "transfer", job_id=None, force: bool = False) -> dict:
+        """Move the catalog's top card of `src` to `dst`. `force`: a person ordered a move out of (or onto) a doubtful
+        pocket without the camera, for example "empty this pocket to the tray"; doubt then travels with the card."""
+        card_id = self._top(src)
+        if card_id is None:
+            raise Stop("empty", src)
+        trusted = not force and not ({src, dst} & self.suspect)
+        result = self._cycle("transfer", src, dst, card_id=card_id, reason=reason, job_id=job_id, force=force)
+        if result["delta"] == 1 and result["dst"] == dst and trusted:
+            self._confirm_double(src, dst, card_id, job_id)
+        return result
+
+    def _confirm_double(self, src: int, dst: int, card_id: int, job_id=None) -> None:
+        """A transfer between two trusted pockets landed one card high. If the source now reads one card lower
+        than a single pick explains, two independent touches agree that the next card came too: write that into
+        the catalog and trust both pockets again. Otherwise leave the doubt where the touches put it."""
+        self._go("CONFIRM", "one_high_after_transfer")
+        want = self.expected(src)                                 # already lowered for the suspected second card
+        at_src = self._probe(src)
+        self._set_height(src, at_src if at_src <= IN_MOUTH_MM else None)
+        second = self._top(src)
+        if abs(at_src - want) <= MISMATCH_MM and second is not None:
+            with self.db:                                         # the second card lies under the one that was moved
+                position = self.db.execute("SELECT position FROM placement WHERE card_id = ?", (card_id,)).fetchone()[0]
+                self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, to_position, reason, job_id) "
+                                "VALUES (?, ?, 'correction', ?, ?, ?, 'double', ?)", (now(), second, src, dst, position, job_id))
+            catalog.rebuild_placement(self.db)
+            self._verify(src, "double_confirmed")
+            self._verify(dst, "double_confirmed")
+            self._go("IDLE", "source_confirms_double")
+        elif abs(at_src - (want + T)) <= MISMATCH_MM:             # the source lost exactly the one card: the surprise is the destination's
+            self._verify(src, "height_ok")
+            self._go("IDLE", "source_denies_double")
+        else:
+            self._go("IDLE", "source_unclear")
+
+    def retrieve(self, card_id: int, job_id=None) -> int:
+        """Reference job: dig to a scratch pocket, deliver to the retrieved tray, restore. The planner owns the real one."""
+        row = self.db.execute("SELECT pocket_id, position FROM placement WHERE card_id = ?", (card_id,)).fetchone()
+        if row is None:
+            raise Stop("empty")
+        src, position = row
+        above = self._count(src) - position - 1
+        scratch = self.scratch[0]
+        for pocket in (src, scratch, self.output):
+            if pocket in self.suspect:
+                raise Stop("suspect", pocket)
+        for _ in range(above):
+            self.transfer(src, scratch, "dig", job_id)
+        self.transfer(src, self.output, "deliver", job_id)
+        for _ in range(above):
+            self.transfer(scratch, src, "restore", job_id)
+        return 2 * above + 1
+
+    def _resolve_top(self, pocket: int, other: int, origin, depth: int, clear: set[int], job_id=None) -> bool:
+        """A place read one card high: two cards arrived and the top one was never seen by the camera.
+        Take it to the station and put it on a different pocket. True when the doubt is gone."""
+        result = self._cycle("resolve", pocket, other, origin=origin, job_id=job_id)
+        if result["delta"] == 0 and result["dst"] == other:
+            for p in clear:
+                self._verify(p, "resolved")
+            return True
+        if result["delta"] == 1 and depth < RESOLVE_DEPTH:
+            return self._resolve_top(other, pocket, origin, depth + 1, clear, job_id)
+        return False
+
+    def reverify(self, pocket: int, hold: int | None = None, spare: int | None = None, restore: bool = True, job_id=None) -> int:
+        """Empty `pocket` through the photo station onto `hold`, correcting the catalog card by card; then put the
+        cards back (`restore`) or leave them where they are. Returns the number of cards found."""
+        hold = self.scratch[0] if hold is None else hold
+        spare = self.scratch[1] if spare is None else spare
+        for p in (hold, spare):
+            if p in self.suspect or self._count(p):
+                raise Stop("suspect" if p in self.suspect else "busy", p)
+        found = 0
+        while True:
+            try:
+                result = self._cycle("reverify", pocket, hold, origin=pocket, reason="reverify", job_id=job_id)
+            except Stop as stop:
+                if stop.kind == "floor":
+                    break
+                raise
+            found += 1
+            if result["delta"] == 1 and result["dst"] == hold:
+                found += 1
+                if not self._resolve_top(hold, spare, origin=pocket, depth=1, clear={hold, spare}, job_id=job_id):
+                    raise Stop("suspect", hold)
+        with self.db:                                             # the floor was touched: whatever the catalog still lists here is not here
+            for (card_id,) in self.db.execute("SELECT card_id FROM placement WHERE pocket_id = ?", (pocket,)).fetchall():
+                self._move(card_id, "correction", pocket, None, "missing", job_id)
+        catalog.rebuild_placement(self.db)
+        self._verify(pocket, "reverify")
+        if restore:
+            for back in (spare, hold):
+                while self._count(back):
+                    self.transfer(back, pocket, "restore", job_id)
+        return found
+
+    # ---- a person helps ------------------------------------------------------------------------------
+
+    def jam_cleared(self, how: str) -> None:
+        """A person dealt with the card in a pocket mouth: pushed it onto the stack ("top") or took it away ("out")."""
+        j = self._inflight()
+        if self.state != "JAMMED" or not j:
+            raise Stop("busy")
+        pocket, at_dst = j["at_pocket"], j["at_pocket"] == j["dst"]
+        ctx = dict(j, choose_dst=None)
+        base = self.expected(pocket)
+        if how == "top":
+            if at_dst:
+                self._log(ctx, 0)                                 # the move that was pending when it jammed
+            expect = base + T if at_dst else j["src_h0"]
+        else:
+            with self.db:
+                if j["card_id"] is not None:                      # a catalogued card left the machine in someone's hand
+                    self._move(j["card_id"], "correction", j["src"], None, "removed_by_hand", j["job_id"])
+            catalog.rebuild_placement(self.db)
+            expect = base if at_dst else j["src_h0"] - T
+        self._clear_journal()
+        measured = self._probe(pocket)
+        self._set_height(pocket, measured if measured <= IN_MOUTH_MM else None)
+        cause = self.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (pocket,)).fetchone()[0]
+        if abs(measured - expect) <= MISMATCH_MM and cause == "jam":
+            self._verify(pocket, "user")
+            self._go("IDLE", "person_cleared")
+        else:                                                     # not what the person said: more than one card was in the mouth, or
+            if j["src"] != self.input:                            # the wrong button. The source may have lost a second card too.
+                self._mark(j["src"], "height_mismatch", j["job_id"])
+            self._go("IDLE", "person_cleared_unverified")
+
+    def loose_resolved(self) -> None:
+        """A person looked for the loose card. Found or not, the catalog already says it left its pocket."""
+        if self.state != "LOOSE":
+            raise Stop("busy")
+        self._clear_journal()
+        self.twin.home()
+        self._go("IDLE", "person_confirmed")
+
+    # ---- recovery --------------------------------------------------------------------------------------
+
+    def _recover(self, choose_dst=None) -> dict | None:
+        """Entered at startup when the journal holds a cycle, and after any motion error. Returns the cycle's
+        result if it could be finished, else None."""
+        t, j = self.twin, self._inflight()
+        if j is None:                                             # the error came before anything was gripped
+            t.home()
+            self._go("IDLE", "nothing_in_flight")
+            return None
+        ctx = dict(j, choose_dst=choose_dst)
+        if j["phase"] in ("jammed", "loose"):                     # still waiting for a person
+            t.home()
+            self._go("JAMMED" if j["phase"] == "jammed" else "LOOSE", "still_waiting")
+            return None
+        src, dst, h0 = j["src"], j["dst"], j["src_h0"]
+        if t.homed and t.vacuum_ok():                             # only the service stopped: the card is still on the cup
+            t.lift()
+            if j["phase"] == "picking":
+                self._set_height(src, h0 - T)
+                self._journal(phase="carrying")
+            self._go("CARRY", "card_still_held")
+            return self._deliver(ctx)
+        t.release()                                               # pump and valve are off anyway; make the outputs agree
+        t.home()
+        near = lambda a, b: b is not None and abs(a - b) <= MISMATCH_MM
+        at_src = self._probe(src)
+        if at_src > IN_MOUTH_MM:                                  # it fell back onto its own pocket and lodged
+            self._mark(src, "jam", j["job_id"])
+            self._journal(phase="jammed", at_pocket=src)
+            self._go("JAMMED", "card_in_source_mouth")
+            return None
+        if near(at_src, h0):                                      # never left, or dropped back flat
+            self._set_height(src, at_src)
+            self._clear_journal()
+            self._go("IDLE", "card_at_source")
+            return None
+        if near(at_src, h0 - T):
+            self._set_height(src, at_src)
+        else:
+            self._set_height(src, at_src)
+            self._mark(src, "fault", j["job_id"])
+        if dst is not None:
+            before = self.expected(dst)
+            at_dst = self._probe(dst)
+            if at_dst > IN_MOUTH_MM:
+                self._mark(dst, "jam", j["job_id"])
+                self._journal(phase="jammed", at_pocket=dst)
+                self._go("JAMMED", "card_in_destination_mouth")
+                return None
+            if near(at_dst, before + T) and (j["kind"] == "transfer" or j["scryfall_id"] is not None):
+                card_id = self._log(ctx, 0, at_dst)               # it was set down before the lights went out
+                self._go("IDLE", "card_at_destination")
+                return dict(card_id=card_id, dst=dst, printing=j["scryfall_id"], delta=0)
+            self._set_height(dst, at_dst)
+            if not near(at_dst, before):
+                self._mark(dst, "fault", j["job_id"])
+        with self.db:
+            if j["card_id"] is not None:
+                self._move(j["card_id"], "correction", src, None, "dropped", j["job_id"])
+            self.db.execute("UPDATE service_inflight SET phase = 'loose'")
+        catalog.rebuild_placement(self.db)
+        self._go("LOOSE", "card_not_found")
+        return None

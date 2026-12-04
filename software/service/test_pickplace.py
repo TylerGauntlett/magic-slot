@@ -1,0 +1,524 @@
+"""The state machine of STATE_MACHINE.md, run against the machine twin.
+
+Each test name is cited in the document's tables. Ground truth (`twin.printings()`, `catalog.diff`) is read
+only here, to judge the result; the model under test never sees it.
+"""
+import re
+from pathlib import Path
+
+import pytest
+
+import catalog
+import params as P
+import pickplace
+from pickplace import Machine, Stop, T
+from twin import MotionError, Twin
+
+A, B, C = 6, 7, 8                # storage pockets
+INPUT, OUTPUT, REJECT, S1, S2 = 1, 2, 3, 4, 5
+
+
+class PowerCut(Exception):
+    pass
+
+
+def setup(cards, noise=0.0):
+    twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=noise))
+    twin.load(INPUT, cards)
+    return twin, Machine(twin)
+
+
+def filed(cards, pocket=A):
+    """A machine with `cards` filed into one pocket, last card on top."""
+    twin, m = setup(list(reversed(cards)))
+    for _ in cards:
+        m.intake(pocket)
+    return twin, m
+
+
+def cut_power(twin, where="here"):
+    """What losing power does to the machine: pump and valve off, position lost. The card falls where the head is
+    ("here": onto the stack if the head is down, into the mouth if it is up) or in the corridor ("corridor")."""
+    if where == "corridor":
+        twin.at = None
+    twin.release()
+    twin.homed, twin.down = False, False
+
+
+def cut_at(m, twin, point, where="here"):
+    def hook(name):
+        if name == point:
+            cut_power(twin, where)
+            raise PowerCut
+    m.hook = hook
+
+
+def consistent(twin, m):
+    return catalog.diff(twin, m.db) == {} and twin.count() == sum(len(s) for s in twin.stacks().values()) + len(twin.lost)
+
+
+# ---- normal cycles ---------------------------------------------------------------------------------
+
+def test_intake_ends_when_the_feed_pile_is_empty():
+    twin, m = setup(["a", "b", "c"])
+    with pytest.raises(Stop) as stop:
+        while True:
+            m.intake(A)
+    assert stop.value.kind == "input_empty" and m.state == "IDLE"
+    assert twin.printings() == {A: ["c", "b", "a"]} and catalog.diff(twin, m.db) == {}
+    assert m.db.execute("SELECT COUNT(*) FROM service_inflight").fetchone()[0] == 0
+
+
+def test_retrieve_digs_delivers_and_restores():
+    twin, m = filed(["a", "b", "c", "d"])
+    target = m.db.execute("SELECT card_id FROM card_identity WHERE scryfall_id = 'b'").fetchone()[0]
+    assert m.retrieve(target) == 5
+    assert twin.printings() == {A: ["a", "c", "d"], OUTPUT: ["b"]} and catalog.diff(twin, m.db) == {}
+    assert m.suspect == set()
+
+
+def test_missed_pick_is_retried_then_stops_and_marks_the_pocket():
+    twin, m = filed(["a", "b"])
+    twin.force_next("missed")
+    m.transfer(A, B)
+    assert m.retries == 1 and catalog.diff(twin, m.db) == {} and m.suspect == set()
+    for _ in range(3):
+        twin.force_next("missed")
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    assert stop.value.kind == "missed" and m.suspect == {A}       # cause pick_failed: nothing moved, but do not plan on it
+    assert catalog.diff(twin, m.db) == {} and m._inflight() is None
+
+
+def test_a_tray_open_stops_cycles_and_forgets_that_piles_height():
+    twin, m = setup(["a", "b"])
+    m.intake(A)
+    m.tray_opened(INPUT)
+    with pytest.raises(Stop) as stop:
+        m.intake(A)
+    assert stop.value.kind == "tray_open"
+    twin.load(INPUT, ["x", "y", "z"])                             # the pile changed while the tray was out
+    m.tray_closed(INPUT)
+    m.intake(A)
+    assert m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+# ---- suspect-pocket rules ----------------------------------------------------------------------------
+
+def test_rule1_heights_are_compared_touch_to_touch():
+    """T-0041 rule (a). A pocket whose real cards are thicker than nominal raises no alarm, because each touch
+    is compared with the previous touch, not with count x 0.305 mm."""
+    twin, m = filed(["a", "b", "c"])
+    real = twin.touch
+    twin.touch = lambda: real() * 1.2 if twin.at == A else real()   # this pocket's cards are 20 % thick
+    m._set_height(A, 3 * T * 1.2)                                   # as if its first touch had already happened
+    m.transfer(A, B); m.transfer(A, B)
+    assert m.suspect == set()
+    assert m.db.execute("SELECT COUNT(*) FROM service_pocket_height").fetchone()[0] >= 2   # kept across restarts
+
+
+def test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired():
+    twin, m = filed(["a", "b", "c"])
+    twin.force_next("double")
+    result = m.transfer(A, B)                                     # c and b go together
+    assert result["delta"] == 1
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()  # two touches agreed; the catalog was corrected
+    causes = [r[0] for r in m.db.execute("SELECT cause FROM pocket_check_log ORDER BY seq")]
+    assert causes == ["height_mismatch", "height_mismatch", "double_confirmed", "double_confirmed"]
+    assert m.db.execute("SELECT kind, reason FROM move_log ORDER BY seq DESC LIMIT 1").fetchone() == ("correction", "double")
+
+
+def test_rule2_one_high_but_the_source_disagrees_leaves_the_destination_suspect():
+    twin, m = filed(["a", "b", "c"])
+    twin.load(B, ["z"])                                           # a card the catalog does not know is already in B
+    m.transfer(A, B)
+    assert m.suspect == {B}                                       # A lost exactly one card, so A is trusted again
+    twin2, m2 = filed(["a", "b", "c", "d"])
+    twin2.load(B, ["z"])
+    def also_lose_two(name):
+        if name == "released":
+            del twin2.pockets[A].stack[-2:]
+    m2.hook = also_lose_two
+    m2.transfer(A, B)
+    assert m2.suspect == {A, B}                                   # neither story fits: both stay suspect
+
+
+def test_rule2_without_the_place_check_spreading_the_reference_controller_agrees():
+    """The same fault through simulation/twin/controller.py: it marks the destination; this machine repairs it."""
+    from controller import Controller
+    twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0))
+    twin.load(INPUT, ["c", "b", "a"])
+    ref = Controller(twin)
+    for _ in range(3):
+        ref.intake(A)
+    twin.force_next("double")
+    ref.transfer(A, B)
+    assert ref.suspect == {B} and set(catalog.diff(twin, ref.db)) == {A, B}
+
+
+def test_rule3_source_low_marks_the_source_and_the_last_receiver():
+    """ICD-05 3.6. A double the place check did not catch is found at the source's next touch."""
+    twin, m = filed(["a", "b", "c", "d"])
+    m.transfer(A, B)
+    twin.pockets[B].stack.append(twin.pockets[A].stack.pop())     # one more card went across unseen
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, C)
+    assert stop.value.kind == "suspect" and m.suspect == {A, B}
+    assert twin.printings()[A] == ["a", "b"]                      # nothing was picked from the doubtful pocket
+
+
+def test_rule3_feed_pile_low_marks_where_its_last_card_went():
+    twin, m = setup(["a", "b", "c", "d"])
+    m.intake(A)
+    twin.pockets[A].stack.append(twin.pockets[INPUT].stack.pop())
+    m.intake(B)                                                   # the feed pile reads one low; intake carries on
+    assert m.suspect == {A}
+
+
+def test_rule4_a_suspect_pocket_is_not_picked_from_or_filed_onto():
+    twin, m = filed(["a", "b"])
+    m._mark(A, "user")
+    for job in (lambda: m.transfer(A, B), lambda: m.transfer(B, A), lambda: m.intake(A), lambda: m.retrieve(1)):
+        with pytest.raises(Stop) as stop:
+            job()
+        assert stop.value.kind in ("suspect", "empty")
+    assert twin.printings() == {A: ["a", "b"]}
+
+
+def test_rule5_a_forced_move_out_of_a_suspect_pocket_spreads_the_doubt():
+    """T-0041 rule (c): the reference controller's test_a_card_from_a_suspect_pocket_makes_its_destination_suspect."""
+    twin, m = filed(["a", "b"])
+    m._mark(A, "user")
+    m.transfer(A, B, force=True)
+    assert m.suspect == {A, B}
+
+
+def test_rule6_double_at_intake_is_sorted_out_on_the_spot():
+    twin, m = setup(["a", "b", "c", "d"])
+    m.intake(A)                                                   # d
+    twin.force_next("double")
+    m.intake(A, alt=B)                                            # c and b come up together; the camera sees b
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+    assert twin.printings() == {INPUT: ["a"], A: ["d", "b"], B: ["c"]}
+    m.intake(A, alt=B)                                            # and the feed pile's next touch raises no alarm
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_rule6_double_again_while_sorting_out_is_followed():
+    twin, m = setup(["a", "b", "c", "d"])
+    m.intake(A)
+    twin.force_next("double")
+    twin._forced.append("double")                                 # the pair sticks together a second time
+    m.intake(A, alt=B)
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_rule6_without_a_second_pocket_the_destination_stays_suspect():
+    twin, m = setup(["a", "b", "c"])
+    twin.force_next("double")
+    m.intake(A)
+    assert m.suspect == {A} and set(catalog.diff(twin, m.db)) == {A}
+
+
+# ---- re-verify ---------------------------------------------------------------------------------------
+
+def test_reverify_corrects_a_pocket_and_clears_it():
+    twin, m = filed(["a", "b", "c"])
+    m.transfer(A, B)
+    twin.pockets[B].stack.append(twin.pockets[A].stack.pop())     # b followed c across, unseen
+    with pytest.raises(Stop):
+        m.transfer(A, C)
+    assert m.suspect == {A, B} and set(catalog.diff(twin, m.db)) == {A, B}
+    assert m.reverify(B) == 2 and m.reverify(A) == 1
+    assert m.suspect == set() and catalog.diff(twin, m.db) == {}
+    assert twin.printings() == {A: ["a"], B: ["c", "b"]}          # restored through the scratch pocket, same order
+    kinds = [r[0] for r in m.db.execute("SELECT kind FROM move_log WHERE reason IN ('reverify', 'found', 'missing')")]
+    assert "correction" in kinds
+    assert catalog.replay(m.db)                                   # the log still replays
+
+
+def test_reverify_finds_strays_and_reports_missing_cards():
+    twin, m = filed(["a", "b", "c"])
+    stray = twin.pockets[A].stack.pop(1)                          # "b" vanished from the middle (taken by hand)
+    twin.load(A, ["z"])                                           # and a card nobody catalogued is on top
+    m._mark(A, "user")
+    m.reverify(A)
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+    gone = m.db.execute("SELECT card_id FROM move_log WHERE reason = 'missing'").fetchall()
+    assert len(gone) == 1 and m._missing("b") == gone[0][0]
+    twin.load(INPUT, ["b"])                                       # the person finds it and feeds it back in
+    m.tray_opened(INPUT); m.tray_closed(INPUT)
+    assert m.intake(B)["card_id"] == gone[0][0]                   # same card, not a new one
+
+
+def test_reverify_by_relocation_leaves_the_cards_in_the_new_pocket():
+    twin, m = filed(["a", "b", "c"])
+    m._mark(A, "user")
+    m.reverify(A, hold=B, restore=False)
+    assert twin.printings() == {B: ["c", "b", "a"]} and catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_reverify_survives_a_double_pick_of_its_own():
+    twin, m = filed(["a", "b", "c", "d"])
+    m._mark(A, "user")
+    twin.force_next("double")
+    assert m.reverify(A) == 4
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+# ---- jams --------------------------------------------------------------------------------------------
+
+def test_jam_waits_for_a_person_then_logs_the_move():
+    twin, m = filed(["a", "b"])
+    twin.force_next("jam")
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    assert stop.value.kind == "jam" and m.state == "JAMMED" and m.suspect == {B}
+    assert catalog.believed_printings(m.db) == {A: ["a", "b"]}    # not logged yet
+    with pytest.raises(Stop):
+        m.transfer(A, C)                                          # nothing else runs meanwhile
+    m2 = Machine(twin, m.db)                                      # the wait survives a restart
+    assert m2.state == "JAMMED"
+    twin.clear_jam(B, "top")
+    m2.jam_cleared("top")
+    assert m2.state == "IDLE" and m2.suspect == set() and catalog.diff(twin, m2.db) == {}
+
+
+def test_jam_cleared_by_taking_the_card_out():
+    twin, m = filed(["a", "b"])
+    twin.force_next("jam")
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    twin.clear_jam(B, "out")
+    m.jam_cleared("out")
+    assert m.suspect == set() and catalog.diff(twin, m.db) == {}
+    assert m.db.execute("SELECT reason FROM move_log ORDER BY seq DESC LIMIT 1").fetchone()[0] == "removed_by_hand"
+
+
+def test_jam_cleared_wrongly_leaves_the_pocket_suspect():
+    twin, m = filed(["a", "b"])
+    twin.force_next("jam")
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    twin.clear_jam(B, "out")
+    m.jam_cleared("top")                                          # the person said "pushed in" but took it away
+    assert m.state == "IDLE" and B in m.suspect
+
+
+def test_double_pick_that_then_jams_marks_the_source_as_well():
+    """Found by the soak: two cards lodge together, the person pushes both in, and the source is one card short."""
+    twin, m = filed(["a", "b", "c"])
+    twin.force_next("double"); twin.force_next("jam")
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    twin.clear_jam(B, "top")
+    m.jam_cleared("top")
+    assert m.suspect == {A, B} and set(catalog.diff(twin, m.db)) == {A, B}
+    m.reverify(B); m.reverify(A)
+    assert m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+def test_jam_found_at_a_source_marks_it_and_moves_nothing():
+    twin, m = filed(["a", "b"])
+    twin.pockets[A].lodged.append(twin.pockets[A].stack.pop())
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    assert stop.value.kind == "jam_at_source" and m.suspect == {A} and m.state == "IDLE"
+
+
+# ---- power loss, faults, restarts ----------------------------------------------------------------------
+
+@pytest.mark.parametrize("point", ["gripped", "lifted", "carrying", "at_dst_down", "released"])
+@pytest.mark.parametrize("where", ["here", "corridor"])
+def test_power_loss_at_any_point_ends_consistent_after_the_prompts(point, where):
+    twin, m = filed(["a", "b", "c"])
+    cut_at(m, twin, point, where)
+    with pytest.raises(PowerCut):
+        m.transfer(A, B)
+    m2 = Machine(twin, m.db)                                      # power returns: the service starts and finds the journal
+    assert m2.state in ("IDLE", "JAMMED", "LOOSE")
+    if m2.state == "JAMMED":
+        pocket = m2._inflight()["at_pocket"]
+        twin.clear_jam(pocket, "top")
+        m2.jam_cleared("top")
+    elif m2.state == "LOOSE":
+        assert len(twin.lost) == 1
+        m2.loose_resolved()
+    assert m2.state == "IDLE" and m2._inflight() is None
+    assert catalog.diff(twin, m2.db) == {} and m2.suspect == set()
+    assert twin.count() == 3
+    m2.transfer(A, C)                                             # and the machine works again
+    assert catalog.diff(twin, m2.db) == {} and m2.suspect == set()
+
+
+def test_power_loss_during_intake_before_the_photo_logs_nothing():
+    twin, m = setup(["a", "b"])
+    cut_at(m, twin, "carrying", "corridor")
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    m2 = Machine(twin, m.db)
+    assert m2.state == "LOOSE" and m2.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0] == 0
+    m2.loose_resolved()
+    m2.intake(A)
+    assert catalog.diff(twin, m2.db) == {}
+
+
+def test_power_loss_after_the_photo_with_the_card_set_down_keeps_the_identification():
+    twin, m = setup(["a", "b"])
+    cut_at(m, twin, "released")
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    m2 = Machine(twin, m.db)
+    assert m2.state == "IDLE" and catalog.believed_printings(m2.db) == {A: ["b"]}
+    assert catalog.diff(twin, m2.db) == {}
+
+
+def test_a_card_dropped_in_transit_is_noticed_before_the_place():
+    twin, m = filed(["a", "b"])
+    def drop(name):
+        if name == "carrying":
+            twin.lost.extend(twin.held); twin.held = []
+    m.hook = drop
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    assert stop.value.kind == "loose" and m.state == "LOOSE"
+    assert catalog.diff(twin, m.db) == {}                         # the catalog already says the card left A
+    assert m.db.execute("SELECT reason FROM move_log ORDER BY seq DESC LIMIT 1").fetchone()[0] == "dropped"
+    m.hook = lambda name: None
+    m.loose_resolved()
+    assert m.suspect == set()
+
+
+def test_service_restart_with_the_card_still_on_the_cup_finishes_the_move():
+    twin, m = filed(["a", "b"])
+    def crash(name):
+        if name == "carrying":
+            raise PowerCut                                        # only the service dies; pump and firmware carry on
+    m.hook = crash
+    with pytest.raises(PowerCut):
+        m.transfer(A, B)
+    m2 = Machine(twin, m.db)
+    assert m2.state == "IDLE" and twin.printings() == {A: ["a"], B: ["b"]} and catalog.diff(twin, m2.db) == {}
+
+
+def test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers():
+    twin, m = filed(["a", "b", "c"])
+    real, calls = twin.goto_pocket, []
+    def flaky(pocket):
+        calls.append(pocket)
+        if len(calls) == 2:
+            raise MotionError("E_TIMEOUT")
+        real(pocket)
+    twin.goto_pocket = flaky
+    m.transfer(A, B)                                              # refused once while carrying; the card never left the cup
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+    def shutdown(pocket):
+        twin.goto_pocket = real
+        cut_power(twin, "corridor")
+        raise MotionError("shutdown")
+    m.hook = lambda name: setattr(twin, "goto_pocket", shutdown) if name == "carrying" else None
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    assert stop.value.kind == "fault" and m.state == "LOOSE"
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_motion_error_before_anything_is_gripped_just_rehomes():
+    twin, m = filed(["a"])
+    real = twin.goto_pocket
+    def refuse(pocket):
+        twin.goto_pocket = real
+        raise MotionError("E_TIMEOUT")
+    twin.goto_pocket = refuse
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    assert m.state == "IDLE"
+    m.transfer(A, B)
+    assert catalog.diff(twin, m.db) == {}
+
+
+# ---- everything at once ----------------------------------------------------------------------------------
+
+def soak(seed, cards=300, retrievals=15, noise=0.0):
+    """As simulation/twin/soak.py, driven by this state machine: a person clears every jam and the planner
+    stand-in files only onto pockets that are not suspect. Then every suspect pocket is re-verified."""
+    twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise))
+    m = Machine(twin)
+    storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
+
+    def person():
+        if m.state == "JAMMED":
+            twin.clear_jam(m._inflight()["at_pocket"], "top")
+            m.jam_cleared("top")
+
+    def attempt(job):
+        try:
+            job()
+        except Stop:
+            person()
+
+    reserve = storage[-3:]                                        # the planner keeps a few pockets empty for re-verifying
+
+    def pick_pockets():
+        ok = [p for p in storage[:-3] if p not in m.suspect and m._count(p) < 60]
+        return twin.rng.sample(ok, 2)
+
+    for batch in range(0, cards, 50):
+        m.tray_opened(INPUT)
+        twin.load(INPUT, [f"p{i % 97}" for i in range(batch, batch + 50)])     # some printings repeat
+        m.tray_closed(INPUT)
+        guard = 0
+        while twin.pockets[INPUT].stack and guard < 400:
+            guard += 1
+            attempt(lambda: m.intake(*pick_pockets()))
+    for card_id in range(5, 5 + retrievals * 7, 7):
+        attempt(lambda: m.retrieve(card_id))
+    wrong_unmarked = set(catalog.diff(twin, m.db)) - m.suspect
+    marked = len(m.suspect)
+    for _ in range(6):                                            # a re-verify can itself fault; go round again
+        for pocket in sorted(m.suspect - {INPUT}):
+            for _ in range(3):                                    # a jam interrupts it; the person clears it and it carries on
+                free = [p for p in (S1, S2, *reserve) if p != pocket and p not in m.suspect and m._count(p) == 0]
+                if len(free) < 2 or pocket not in m.suspect:
+                    break
+                try:
+                    m.reverify(pocket, hold=free[0], spare=free[1])
+                    break
+                except Stop:
+                    person()
+    return twin, m, wrong_unmarked, marked
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_soak_nothing_wrong_goes_unmarked_and_reverify_clears_everything(seed):
+    twin, m, wrong_unmarked, marked = soak(seed)
+    kinds = [e[0] for e in twin.events]
+    assert kinds.count("double") > 0 and kinds.count("missed") > 0
+    assert wrong_unmarked == set()                                # before re-verify: every wrong pocket was marked
+    assert twin.count() == 300 and not twin.lost
+    assert m.suspect == set()                                     # after: no doubt left
+    assert catalog.diff(twin, m.db) == {}                         # and the catalog matches the machine, card for card
+    assert m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0] == 300 - len(twin.pockets[INPUT].stack)
+
+
+# ---- the document and the model say the same thing ----------------------------------------------------------
+
+def spec_rows():
+    text = (Path(__file__).parent / "STATE_MACHINE.md").read_text()
+    rows = re.findall(r"^\| *`([A-Z_]+)` *\| *`([a-z_0-9]+)` *\| *`([A-Z_]+)` *\|.*\| *([^|]*?) *\|$", text, re.M)
+    return {(a, s, b): how for a, s, b, how in rows}
+
+
+def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():
+    rows = spec_rows()
+    assert len(rows) > 30
+    seen = set(pickplace.SEEN)
+    assert seen, "run the whole file: this test reads what the others did"
+    assert seen - set(rows) == set(), "the model took a transition the document does not list"
+    unexercised = {step for step, how in rows.items() if "not exercised" in how}
+    if len(seen) > 30:                                            # only meaningful when the whole file ran
+        assert set(rows) - seen == unexercised, "a documented transition was never taken, or is wrongly marked"
+    here = Path(__file__).read_text()
+    for step, how in rows.items():
+        for name in re.findall(r"`(test_\w+)`", how):
+            assert f"def {name}" in here or (Path(__file__).resolve().parents[2] / "simulation/twin/test_controller.py").read_text().count(f"def {name}"), name
