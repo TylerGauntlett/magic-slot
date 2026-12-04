@@ -167,11 +167,6 @@ def prism_x(points_yz, x0, x1):
     return extrude(Plane(origin=(x0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * Polygon(*_ccw(list(points_yz)), align=None), x1 - x0)
 
 
-def both_sides(make):
-    """`make(x)` builds a feature from x measured off the left side face; return it for the left and the right."""
-    return [make(lambda x: x), make(lambda x: W - x)]
-
-
 def xbox(fx, xa, xb, y0, y1, z0, z1):
     a, b = sorted((fx(xa), fx(xb)))
     return box(a, b, y0, y1, z0, z1)
