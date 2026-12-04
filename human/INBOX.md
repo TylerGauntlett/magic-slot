@@ -6,6 +6,9 @@ Newest first. The synthesizer adds items; answer inline and it will pick them up
 
 Eight questions (Q-001 to Q-008). **Q-008 matters most: it decides whether the storage concept is fast enough for you.** Only Q-004 blocks a task. One-line answers are enough.
 
+- 2026-12-01 — **B-004 (from T-0051): a ten-minute job you can do now, with nothing to buy.** Measure a dozen cards and a
+  100-card stack with calipers (or a ruler): `human/bench/B-004-measure-cards.md`. It settles whether a card is 63 × 88 or
+  63.5 × 88.9 mm, which fixes the pocket size before any pocket is drawn. Not a question; write the numbers into that file.
 - 2026-12-01 — **Q-008 (from T-0019 and your statement on speed): is this fast enough?** You said decks should go in "fairly quickly" and cards "can take minutes to return". The retrieval simulation (`lanes/app/findings/T-0019.md`, all times [assumed] until the pick rig measures seconds per move) gives, for the 3 × 2 wall holding 2,600 cards at 12 s per move:
   - Filing 100 cards: about 20 minutes (one move per card). At 20–30 s per move, 33–50 minutes.
   - One card out: about 9 minutes on average, 16 minutes if unlucky.
@@ -33,6 +36,14 @@ Eight questions (Q-001 to Q-008). **Q-008 matters most: it decides whether the s
 
 For your information, no answer needed:
 
+- 2026-12-01 — **`docs/ARCHITECTURE.md` changed (T-0050, ADR-0012). Nothing you approved was reworded.**
+  Seven subsystem rows (track, lift, pick head, vacuum, control electronics, motion firmware, camera), three risk rows and
+  the MVP build-stage line each gained a note beginning "Proposal pending in lane record", linking the lane's proposal.
+  The approved text is still there beside each note. Each proposal comes to you in its lane record at G1.
+  The same change settled how the first lane decisions fit together (`docs/decisions/ADR-0012-f1-reconciliation.md`):
+  lights are a 5 V strip run from the machine's 24 V supply; the vacuum sensor is read by the Pi; the pump stays in the base;
+  everything is designed for a 63.5 × 88.9 mm card until you measure real ones; and part numbers in the two bench
+  requests now read `S-…` for bought parts and `P-…` for printed ones (`B-…` only ever means a bench request).
 - 2026-12-01 — **Three lane proposals depart from the approved baseline. Nothing is settled; each comes to you in its lane record at G1.** `docs/ARCHITECTURE.md` has not been edited for them.
   - Track: one bought aluminium rail with a belt across the whole wall, instead of a printed rack built into each block. Better proven, but adding a column later means a longer rail (a few euros) and re-calibrating (ADR-0003).
   - Lift: a leadscrew on a second rail, instead of a geared motor climbing a printed rack (ADR-0003).

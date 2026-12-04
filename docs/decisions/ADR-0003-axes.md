@@ -8,6 +8,7 @@ mech record (drafted by T-0031). It changes the baseline in `docs/ARCHITECTURE.m
 that file is not edited here.
 
 Run: R-20261201-2028-worker (T-0011). All lookups made 2026-12-01.
+Reconciled by ADR-0012 (2026-12-01): pump location, card size, camera position. Edits are marked "ADR-0012".
 
 ## Decision in one paragraph
 
@@ -40,7 +41,7 @@ unchanged and Z needs re-deriving.
 
 | Quantity | Value | Tag |
 | --- | --- | --- |
-| Card width × height | 63 × 88 mm (one source says 63.5 × 88.9 mm; design to the larger) | [verified: https://mtg.wiki/page/Card and https://draftsim.com/mtg-card-size/, 2026-12-01] |
+| Card width × height | 63 × 88 mm (one source says 63.5 × 88.9 mm; the design card is 63.5 × 88.9 mm until B-004 measures real cards, ADR-0012) | [verified: https://mtg.wiki/page/Card and https://draftsim.com/mtg-card-size/, 2026-12-01] |
 | Card thickness (non-foil) | 0.3048 mm | [verified: https://mtg.wiki/page/Card, 2026-12-01] |
 | Card mass | 1.814 g | [verified: https://mtg.wiki/page/Card, 2026-12-01] |
 | Block size, pockets per block, 100 cards per pocket | 216 × 194 × 90 mm, 3 × 2, 100 | [assumed] from `docs/ARCHITECTURE.md` |
@@ -48,7 +49,7 @@ unchanged and Z needs re-deriving.
 | Pocket pitch Y | 194 / 2 = 97 mm | derived from [assumed] |
 | Level pitch Z | 90 mm | [assumed] |
 | Full stack height | 100 × 0.3048 = 30.5 mm | derived |
-| Headroom above a full stack | 90 − 3 (floor `[assumed]`) − 30.5 = 56.5 mm | derived from [assumed] |
+| Headroom above a full stack | 90 − 3 (floor `[assumed]`) − 30.5 = 56.5 mm. This is pocket headroom only: the camera of ADR-0006 needs about 125 mm under the held card and does not fit in it. Where the camera sits is decided by T-0053 (ADR-0012) | derived from [assumed] |
 
 ## Required positioning accuracy (working shown)
 
@@ -99,8 +100,8 @@ carriage play and arm droop 0.2, calibration residual 0.2 — total 0.6 mm worst
 
 | Axis | Travel (MVP) | Working | Moving mass | Tag |
 | --- | --- | --- | --- | --- |
-| X | 576 mm | first to last pocket centre: 648 − 72 | about 2.5 kg (column, both other axes, pump) | mass [assumed] |
-| Z | about 160 mm | one level change 90 + plunge to an empty pocket floor 56.5 + margin | about 0.8 kg (reach axis, its motor at 285 g, camera) | mass [assumed]; motor mass [verified: https://www.pololu.com/product/2267/specs, 2026-12-01] |
+| X | 576 mm | first to last pocket centre: 648 − 72 | at most about 2.5 kg (column, both other axes). The pump is not on the picker: it stays in the plinth (ADR-0002, ADR-0012), so this figure is an upper bound | mass [assumed] |
+| Z | about 160 mm | one level change 90 + plunge to an empty pocket floor 56.5 + margin | about 0.8 kg (reach axis, its motor at 285 g, camera — provisional until T-0053 decides whether the camera rides here) | mass [assumed]; motor mass [verified: https://www.pololu.com/product/2267/specs, 2026-12-01] |
 | Y | about 200 mm | rear pocket centre at 145.5 + half a card 44.5 to withdraw clear = 190, plus margin | about 0.15 kg (arm, cup, hose) | mass [assumed] |
 
 The loads are small next to the motor. A typical 42 × 38 mm NEMA 17 holds 3.7 kg·cm = 0.36 N·m

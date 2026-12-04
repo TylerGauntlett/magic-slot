@@ -6,6 +6,8 @@ Tier: incremental (synthesizer accepts). The same choices are headline decision 
 which T-0033 drafts for Tyler; this ADR is the evidence for it. One point differs from `docs/ARCHITECTURE.md`
 (how the Pi is powered) and is called out under Decision.
 
+Reconciled by ADR-0012 (2026-12-01): lift motor, vacuum sensor wiring, light voltage. Edits are marked "ADR-0012".
+
 All prices are single-unit list prices in USD, before shipping, tax and import tariff, read on 2026-12-01.
 A US delivery address is **[assumed]**; nothing in the repo states where Tyler is.
 
@@ -32,7 +34,7 @@ drive type per axis in T-0011; neither has landed, so this ADR budgets for them 
 | Option | For | Against | Cost |
 | --- | --- | --- | --- |
 | **A. StepperOnline 17HS19-2004S1** (NEMA 17, 48 mm, 59 N·cm holding, 2.0 A/phase, 1.6 Ω, 1.8°, 5 mm D shaft, 1 m lead, 390 g) | The commonest printer motor; one part number for all three axes; 4,736 in China stock, 47 in US stock | Direct drive does not hold the lift when unpowered | $9.62 each; US stock +$3.47 [verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-01] |
-| B. StepperOnline 17HS15-1684S-PG5 (NEMA 17 with 5.18:1 planetary gearbox, 1.68 A/phase, 8 mm D shaft, 460 g) for the lift only | About five times the torque at the shaft; the architecture names a geared lift motor | Backlash ≤ 3° at no load; a planetary box at this ratio is not self-locking **[assumed]**, so it does not by itself fix "lift drops when unpowered"; China stock is on backorder, 7 in Germany | $27.69 [verified: https://www.omc-stepperonline.com/nema-17-stepper-motor-bipolar-l-38mm-w-gear-ratio-5-1-planetary-gearbox-17hs15-1684s-pg5, 2026-12-01] |
+| B. StepperOnline 17HS15-1684S-PG5 (NEMA 17 with 5.18:1 planetary gearbox, 1.68 A/phase, 8 mm D shaft, 460 g) for the lift only. **Not needed**: ADR-0003 chose a leadscrew lift driven directly (ADR-0012) | About five times the torque at the shaft; the architecture names a geared lift motor | Backlash ≤ 3° at no load; a planetary box at this ratio is not self-locking **[assumed]**, so it does not by itself fix "lift drops when unpowered"; China stock is on backorder, 7 in Germany | $27.69 [verified: https://www.omc-stepperonline.com/nema-17-stepper-motor-bipolar-l-38mm-w-gear-ratio-5-1-planetary-gearbox-17hs15-1684s-pg5, 2026-12-01] |
 
 ### 24 V supply
 
@@ -59,9 +61,9 @@ machine and the **official Raspberry Pi USB-C supply** for the Pi. The board win
 option with drivers already fitted; the adapter and the separate Pi supply win because the builder never wires
 mains or solders a regulator, at a cost of about $21 over the open-frame supply and one extra wall plug.
 **This departs from the architecture's "5 V buck for the Pi".** The buck (Pi option B) stays the documented
-route to a single plug later; it is $29 dearer than the official supply and needs soldering. If T-0011 chooses a
-rack-climbing lift that needs more torque than a direct NEMA 17 gives, the lift motor becomes motor option B and
-nothing else here changes: both motors suit the same driver.
+route to a single plug later; it is $29 dearer than the official supply and needs soldering. T-0011 has since landed (ADR-0003) and chose a
+leadscrew lift driven directly by an ordinary NEMA 17, so motor option B is not used and all three axes take the
+same motor (ADR-0012).
 
 Parts total: $44.99 + 3 × $9.62 + $30.80 + $16.00 = **$120.65**, or $131.06 with the motors from US stock.
 Not yet priced, for T-0022: IEC C13 mains cord, 5.5 × 2.5 mm barrel-jack-to-screw-terminal adapter, micro-USB
@@ -79,12 +81,12 @@ Connector names are from the board documentation and pins from the stock Klipper
 | Spare motor | EM | step PB3 | **Spare** for expansion |
 | Vacuum pump | E0 heater | PC8 | |
 | Vent valve | FAN0 | PC6 | |
-| Camera lights | FAN1 | PC7 | |
+| Camera lights | FAN1 | PC7 | The strip is 5 V (ADR-0006): it is fed from the 24 V rail through a step-down regulator and switched by this output. Regulator and wiring: T-0052 (ADR-0012) |
 | Spare switched output, high current | HB bed | PC9 | **Spare** |
 | Spare switched output | FAN2 | PB15 | **Spare** |
 | X, Y, Z endstops | X-STOP, Y-STOP, Z-STOP | PC0, PC1, PC2 | |
 | Cup contact switch | Z-probe header | PC14 | [verified: https://tickets.th3dstudio.com/help-guides/article/skr-e3-mini-v3-0v3-0-1-pinout, 2026-12-01] |
-| Spare inputs | TH0, THB (analog, PA0, PC4), servo pin PA1, Neopixel port, EXP1 header | | **Spare**; a vacuum sensor would land here, suitability **[assumed]** |
+| Spare inputs | TH0, THB (analog, PA0, PC4), servo pin PA1, Neopixel port, EXP1 header | | **Spare**. The vacuum sensor does **not** land here: Klipper cannot read it, so it connects to the Pi's I2C pins (finding T-0015, ADR-0012) |
 
 So one of four driver channels, two of five switched outputs and two analog inputs are free after the baseline
 machine is wired.
@@ -96,7 +98,7 @@ machine is wired.
 | Stepper motor | 3 | 10 | 30 | Copper loss at 1.0 A RMS run current is 2 × 1.0² × 1.6 Ω = 3.2 W (resistance verified above; run current **[assumed]**, half the rated 2.0 A). Allowance of 10 W covers driver loss, mechanical work and acceleration **[assumed]** |
 | Vacuum pump | 1 | 12 | 12 | **[assumed]** until T-0010 names the part |
 | Vent valve | 1 | 5 | 5 | **[assumed]** until T-0010 names the part |
-| LED lighting | 1 | 5 | 5 | **[assumed]** until T-0016 names the part |
+| LED lighting | 1 | 5 | 5 | **[assumed]** allowance. T-0016 named a 5 V strip drawing about 1.6 W; through a regulator at 85 % **[assumed]** that is about 1.9 W on this rail, inside the allowance (ADR-0012) |
 | Board logic | 1 | 3 | 3 | **[assumed]** |
 | **Total** | | | **55 W (2.29 A)** | |
 
@@ -125,6 +127,7 @@ inside the 500 mA USB allowance **[assumed]**.
   so Klipper will see the MCU appear and disappear; whether the Pi back-powers the board's logic over USB is
   **[assumed]** harmless and needs checking on the bench.
 - **`vision` (T-0016):** lights are switched from a 24 V output with 5 W allowed; a 5 V or 12 V strip needs a regulator.
+  T-0016 chose a 5 V strip, so a 24 V → 5 V regulator is added; the strip is never powered from the Pi (ADR-0012).
 - **`cad`:** the board is 103.75 × 70.25 mm [verified: https://manuals.plus/grobotronics/btt-skr-mini-e3-3d-printer-controller-board-manual, 2026-12-01];
   the adapter is 145 × 60 × 32 mm and sits outside the plinth; the plinth needs a barrel-jack entry, not a mains inlet.
 - **Not verified, and must be before G2 freezes ICD-02:** the current limit of each switched output, the driver

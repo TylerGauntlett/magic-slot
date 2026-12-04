@@ -3,12 +3,12 @@ id: T-0050
 title: Resolve the F1 cross-lane contradictions
 lane: sys
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0012-f1-reconciliation.md]
-claimed_by:
+claimed_by: R-20261201-2054-worker
 ---
 
 ## Goal
@@ -34,12 +34,12 @@ The first eight F1 tasks ran in parallel and assumed different things. Decide ea
 
 ## Acceptance criteria
 
-- [ ] Each of the nine conflicts has a decision with its reason, or names the open task that decides it
-- [ ] Every ADR, ICD, bench request or skeleton that the decision makes wrong is listed with the exact edit needed, and edits inside `docs/` and `human/bench/` are made
-- [ ] Any change to `docs/ARCHITECTURE.md` is called out in `human/INBOX.md`
-- [ ] One ID scheme for bench requests and parts is stated and applied to B-001 and B-002
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Each of the nine conflicts has a decision with its reason, or names the open task that decides it
+- [x] Every ADR, ICD, bench request or skeleton that the decision makes wrong is listed with the exact edit needed, and edits inside `docs/` and `human/bench/` are made
+- [x] Any change to `docs/ARCHITECTURE.md` is called out in `human/INBOX.md`
+- [x] One ID scheme for bench requests and parts is stated and applied to B-001 and B-002
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 

@@ -1,0 +1,179 @@
+"""Synthetic stand-ins for card scans and camera photos (T-0017).
+
+Real Scryfall images could not be downloaded in an agent session, so the test set is drawn here. The cards
+copy the *layout* of a modern Magic card (border, title bar, art box, text box, two-line collector line at the
+bottom left) but the art is random shapes. That makes different cards easier to tell apart than real ones,
+so name accuracy on this set is an upper bound. The hard case is kept honest: reprints share their art exactly.
+"""
+import random
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+from recog import CANON_W, CANON_H
+
+MASTER_SCALE = 2                         # masters are 976 x 1360 px, about 15.4 px per mm on a 63.5 mm card
+MW, MH = CANON_W * MASTER_SCALE, CANON_H * MASTER_SCALE
+PX_PER_MM = MW / 63.5
+FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+_SYL = ["ka", "ri", "mo", "ven", "tal", "or", "ush", "el", "dra", "gon", "ith", "var", "sol", "nyx", "bru", "ana"]
+
+
+def _font(path, size):
+    try:
+        return ImageFont.truetype(path, size)
+    except OSError:
+        return ImageFont.load_default(size=size)
+
+
+def _word(rng):
+    return "".join(rng.choice(_SYL) for _ in range(rng.randint(2, 3))).capitalize()
+
+
+def _art(seed, w, h):
+    rng = np.random.default_rng(seed)
+    base = rng.integers(0, 255, (6, 8, 3), dtype=np.uint8)
+    img = cv2.resize(base, (w, h), interpolation=cv2.INTER_CUBIC)
+    for _ in range(int(rng.integers(4, 9))):
+        col = tuple(int(c) for c in rng.integers(0, 255, 3))
+        p = (int(rng.integers(0, w)), int(rng.integers(0, h)))
+        if rng.random() < 0.5:
+            cv2.ellipse(img, p, (int(rng.integers(20, w // 3)), int(rng.integers(20, h // 3))),
+                        float(rng.integers(0, 180)), 0, 360, col, -1, cv2.LINE_AA)
+        else:
+            pts = (np.array(p) + rng.integers(-w // 4, w // 4, (4, 2))).astype(np.int32)
+            cv2.fillPoly(img, [pts], col, cv2.LINE_AA)
+    return cv2.GaussianBlur(img, (0, 0), 2)
+
+
+def render(name, art_seed, set_code, number, total, rarity, frame_rgb, collector_line=True):
+    """Draw one card at master size. Returns a BGR image."""
+    im = Image.new("RGB", (MW, MH), (18, 18, 18))                       # black border
+    d = ImageDraw.Draw(im)
+    b = int(MW * 0.045)
+    d.rounded_rectangle([b, b, MW - b, int(MH * 0.92)], radius=18, fill=frame_rgb)
+    d.rounded_rectangle([b + 14, b + 12, MW - b - 14, b + 92], radius=10, fill=(235, 230, 215), outline=(40, 40, 40), width=3)
+    d.text((b + 30, b + 26), name, font=_font(FONT_BOLD, 44), fill=(15, 15, 15))
+    ax0, ay0, ax1, ay1 = b + 22, b + 106, MW - b - 22, int(MH * 0.555)
+    im.paste(Image.fromarray(cv2.cvtColor(_art(art_seed, ax1 - ax0, ay1 - ay0), cv2.COLOR_BGR2RGB)), (ax0, ay0))
+    d.rectangle([ax0, ay0, ax1, ay1], outline=(30, 30, 30), width=4)
+    ty = int(MH * 0.565)
+    d.rounded_rectangle([b + 14, ty, MW - b - 14, ty + 72], radius=10, fill=(235, 230, 215), outline=(40, 40, 40), width=3)
+    rng = random.Random(art_seed)
+    d.text((b + 30, ty + 16), "Creature — " + _word(rng), font=_font(FONT_BOLD, 34), fill=(15, 15, 15))
+    # set symbol: a small shape that differs per set, right end of the type line
+    sx = MW - b - 70
+    srng = random.Random(set_code)
+    d.regular_polygon((sx, ty + 36, 24), srng.randint(3, 7), rotation=srng.randint(0, 90),
+                      fill={"C": (20, 20, 20), "U": (150, 160, 170), "R": (200, 170, 60), "M": (220, 110, 40)}[rarity])
+    by = ty + 86
+    d.rounded_rectangle([b + 22, by, MW - b - 22, int(MH * 0.905)], radius=6, fill=(240, 236, 224), outline=(40, 40, 40), width=3)
+    f = _font(FONT, 30)
+    for i in range(rng.randint(3, 7)):
+        d.text((b + 40, by + 18 + i * 42), " ".join(_word(rng).lower() for _ in range(rng.randint(3, 5))), font=f, fill=(20, 20, 20))
+    if collector_line:
+        cf = _font(FONT, 21)                                           # about 1.4 mm tall [assumed]
+        y = int(MH * 0.932)
+        d.text((int(MW * 0.055), y), f"{number}/{total} {rarity}", font=cf, fill=(235, 235, 235))
+        d.text((int(MW * 0.055), y + 27), f"{set_code.upper()} EN  {_word(rng)} {_word(rng)}", font=cf, fill=(235, 235, 235))
+    return cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR)
+
+
+def make_collection(n_printings, seed=1, reprint_share=0.4, no_line_share=0.0):
+    """Invent a card pool. Returns (records in Scryfall bulk shape, {id: render kwargs}).
+
+    reprint_share of the printings belong to cards with 2-4 printings sharing one art. Half of those reprints
+    also share the frame colour, so they differ from each other only in set symbol and collector line.
+    no_line_share of printings have no collector line at all (as on old cards [assumed]).
+    """
+    rng = random.Random(seed)
+    sets = ["".join(rng.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(3)) for _ in range(40)]
+    sets = sorted(set(sets))
+    frames = [(190, 185, 160), (70, 110, 170), (60, 60, 70), (170, 70, 60), (70, 140, 90), (200, 175, 90), (150, 155, 160)]
+    records, specs, used, names = [], {}, set(), set()
+    while len(records) < n_printings:
+        name = _word(rng) + " " + _word(rng)
+        if name in names:
+            continue
+        names.add(name)
+        art_seed = rng.randrange(1 << 30)
+        # a reprinted card has 3 printings on average, so this share of *cards* gives reprint_share of *printings*
+        multi = rng.random() < reprint_share / (reprint_share + (1 - reprint_share) * 3)
+        k = rng.randint(2, 4) if multi else 1
+        frame = rng.choice(frames)
+        for p in range(k):
+            if len(records) >= n_printings:
+                break
+            while True:
+                s, num = rng.choice(sets), rng.randint(1, 380)
+                if (s, num) not in used:
+                    used.add((s, num))
+                    break
+            fr = frame if (p == 0 or rng.random() < 0.5) else rng.choice(frames)
+            cid = "%08x-0000-4000-8000-%012x" % (rng.randrange(1 << 32), rng.randrange(1 << 48))
+            number = "%03d" % num if rng.random() < 0.7 else str(num)
+            records.append({"object": "card", "id": cid, "name": name, "set": s, "collector_number": number,
+                            "lang": "en", "image_status": "highres_scan"})
+            specs[cid] = dict(name=name, art_seed=art_seed, set_code=s, number=number, total=rng.randint(num, 400),
+                              rarity=rng.choice("CURM"), frame_rgb=fr, collector_line=rng.random() >= no_line_share)
+    return records, specs
+
+
+def reference_image(master_bgr):
+    """What the reference library holds: the card at Scryfall "normal" size, JPEG-compressed."""
+    small = cv2.resize(master_bgr, (CANON_W, CANON_H), interpolation=cv2.INTER_AREA)
+    ok, buf = cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+
+
+LEVELS = {
+    #            rotate°, shift mm, blur σ px, noise σ, gain ±, tint ±, glare, jpeg q
+    "clean":    dict(rot=1.0, shift=1.0, blur=0.0, noise=1.0, gain=0.03, tint=0.01, glare=0.0, jpeg=95),
+    "expected": dict(rot=4.0, shift=5.0, blur=1.0, noise=4.0, gain=0.15, tint=0.05, glare=0.3, jpeg=85),
+    "harsh":    dict(rot=8.0, shift=5.0, blur=2.2, noise=9.0, gain=0.30, tint=0.10, glare=0.8, jpeg=70),
+}
+
+
+def photograph(master_bgr, level, rng, background=110, upside_down=None):
+    """Turn a master into a camera photo: card on a plain background, rotated, shifted, blurred, lit unevenly.
+
+    `rng` is a numpy Generator. background is a grey level: 110 = mid grey, 20 = matte black (the card's black
+    border then has nothing to stand out against). Blur and noise are in master pixels (15.4 px per mm).
+    """
+    p = LEVELS[level]
+    H, W = int(MH * 1.25), int(MW * 1.30)
+    canvas = np.full((H, W, 3), background, np.uint8)
+    card = master_bgr
+    # rounded corners: 2.5 mm radius
+    r = int(2.5 * PX_PER_MM)
+    alpha = np.zeros((MH, MW), np.uint8)
+    cv2.rectangle(alpha, (r, 0), (MW - r, MH), 255, -1)
+    cv2.rectangle(alpha, (0, r), (MW, MH - r), 255, -1)
+    for c in ((r, r), (MW - r, r), (r, MH - r), (MW - r, MH - r)):
+        cv2.circle(alpha, c, r, 255, -1)
+    if upside_down is None:
+        upside_down = rng.random() < 0.5
+    ang = rng.uniform(-p["rot"], p["rot"]) + (180 if upside_down else 0)
+    sc = rng.uniform(0.97, 1.03)
+    shift = p["shift"] * PX_PER_MM
+    m = cv2.getRotationMatrix2D((MW / 2, MH / 2), ang, sc)
+    m[0, 2] += (W - MW) / 2 + rng.uniform(-shift, shift)
+    m[1, 2] += (H - MH) / 2 + rng.uniform(-shift, shift)
+    wc = cv2.warpAffine(card, m, (W, H), flags=cv2.INTER_LINEAR)
+    wa = cv2.warpAffine(alpha, m, (W, H), flags=cv2.INTER_LINEAR)[..., None].astype(np.float32) / 255
+    img = canvas * (1 - wa) + wc * wa
+    if p["glare"] > 0 and rng.random() < 0.7:                           # a soft bright patch somewhere on the card
+        gx, gy = rng.uniform(0.25, 0.75) * W, rng.uniform(0.2, 0.8) * H
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        g = np.exp(-(((xx - gx) / (W * 0.18)) ** 2 + ((yy - gy) / (H * 0.10)) ** 2))
+        img = img + (255 - img) * (g[..., None] * p["glare"] * rng.uniform(0.5, 1.0))
+    img = img * rng.uniform(1 - p["gain"], 1 + p["gain"])
+    img = img * (1 + rng.uniform(-p["tint"], p["tint"], 3))
+    if p["blur"] > 0:
+        img = cv2.GaussianBlur(img, (0, 0), rng.uniform(0.3, 1.0) * p["blur"] + 0.01)
+    img = img + rng.normal(0, p["noise"], img.shape)
+    img = np.clip(img, 0, 255).astype(np.uint8)
+    ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, p["jpeg"]])
+    return cv2.imdecode(buf, cv2.IMREAD_COLOR)

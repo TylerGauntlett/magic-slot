@@ -1,4 +1,13 @@
 {
+  "pocket_study": {
+    "size_mm": [
+      144.0,
+      194.0,
+      40.8101
+    ],
+    "stl_sha256": "5e96c1bb32e6f2b76298c92360dabc6b88f29aed84fc7dbb71d37ce428cdf836",
+    "volume_mm3": 246883.87
+  },
   "sample_tray": {
     "size_mm": [
       70.0,
