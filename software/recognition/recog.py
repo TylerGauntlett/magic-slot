@@ -241,11 +241,33 @@ class Index:
         return res
 
 
+def _open_text(path):
+    import gzip
+    with open(path, "rb") as f:
+        gz = f.read(2) == b"\x1f\x8b"
+    return gzip.open(path, "rt", encoding="utf-8") if gz else open(path, "r", encoding="utf-8")
+
+
 def read_bulk(path):
-    """Yield card objects one at a time from a Scryfall bulk file (one JSON array) without loading it whole."""
+    """Yield card objects one at a time from a Scryfall bulk file without loading it whole.
+
+    Reads both shapes Scryfall has served: one JSON array (documented, and what T-0017 assumed) and one object
+    per line, gzip-compressed (`jsonl_download_uri`, what the live API listed on 2026-12-04, T-0058).
+    """
     dec = json.JSONDecoder()
     buf = ""
-    with open(path, "r", encoding="utf-8") as f:
+    with _open_text(path) as f:
+        first = f.read(1)
+        while first and first.isspace():
+            first = f.read(1)
+        if first == "{":                               # JSON Lines
+            line = first + f.readline()
+            while line:
+                if line.strip():
+                    yield json.loads(line)
+                line = f.readline()
+            return
+        buf = first
         started = False
         while True:
             chunk = f.read(1 << 20)

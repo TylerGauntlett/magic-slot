@@ -97,7 +97,10 @@ def cmd_sample(a):
     with s.get(uri, stream=True, timeout=300) as resp:
         resp.raise_for_status()
         with open(bulk, "wb") as f:
-            for chunk in resp.iter_content(1 << 20):
+            while True:                                    # raw bytes: the file may be gzip, read_bulk handles it
+                chunk = resp.raw.read(1 << 20)
+                if not chunk:
+                    break
                 f.write(chunk)
     t_dl = time.perf_counter() - t
 
@@ -149,7 +152,8 @@ def cmd_sample(a):
         c["printings_of_name"] = n_print[c["name"]]
 
     stats = {
-        "bulk_updated_at": entry.get("updated_at"), "bulk_bytes": bulk.stat().st_size,
+        "bulk_updated_at": entry.get("updated_at"), "bulk_bytes": bulk.stat().st_size, "bulk_uri_field": next(k for k, v in entry.items() if v == uri),
+        "bulk_file": uri.rsplit("/", 1)[-1],
         "bulk_download_seconds": round(t_dl, 1), "bulk_read_seconds": round(t_read, 1),
         "bulk_read_peak_mb": round(maxrss_mb()), "objects": total, "image_location": dict(where),
         "eligible_printings": len(cards), "eligible_names": len(by_name),
@@ -327,7 +331,8 @@ def cmd_eval(a):
         "reading the collector line. Results on drawn stand-in cards (T-0017) are in `RESULTS-synthetic.md`.\n")
 
     out("## What Scryfall's Default Cards file holds\n")
-    out(f"File of {stats['bulk_updated_at']}: {stats['bulk_bytes'] / 1e6:.0f} MB, {stats['objects']:,} card objects. "
+    out(f"File `{stats['bulk_file']}` (listed under `{stats['bulk_uri_field']}`, updated {stats['bulk_updated_at']}): "
+        f"{stats['bulk_bytes'] / 1e6:.0f} MB as downloaded, {stats['objects']:,} card objects. "
         f"Images sit in: {', '.join(f'{k}: {v:,}' for k, v in sorted(stats['image_location'].items()))}.")
     out(f"Test population (English, printed on paper, has a real image, not a token, emblem, art card or oversized card): "
         f"**{stats['eligible_printings']:,} printings of {stats['eligible_names']:,} card names**. "
