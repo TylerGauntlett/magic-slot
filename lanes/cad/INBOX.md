@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. T-0079 exports your parts as meshes plus an assembly manifest; the demo will draw only what you export, and mark the rest as placeholders → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0058: the surface behind the card at the photo station should be mid-grey; a matte black surround drops name accuracy from 99.8 % to 93.5 % on real images (T-0061) → see `lanes/vision/findings/T-0058.md`
 - from T-0059: two states need a hand inside the machine (card lodged in a pocket mouth, card dropped in the corridor); mech decides the access in T-0070, cad then draws it → see `lanes/app/findings/T-0059.md`
 - from T-0064: **ADR-0016 changes the bins**: level pitch 100 mm (done in `pocket_study.py` on merge of T-0065), bin sides open above the pocket walls, no rail features in bins, a tower segment and a cap segment per level, rail saddles and a trough in the base, top guide under the lid (T-0067); head at most 40 mm from cup lip to beam plus a release finger 34 mm off centre (T-0060) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`

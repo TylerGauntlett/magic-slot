@@ -22,11 +22,14 @@ Gates ticked: G0
 
 ## Ready
 
+- `T-0063` [sim] P1 — Add the demo build and the photo station to the twin
 - `T-0067` [cad] P1 — Bring the bins to ADR-0016: open sides, tower and cap segments, track trough in the base
 - `T-0068` [cad] P1 — Draw the retriever as an assembly and assert its clearances
 - `T-0073` [vision] P1 — Make the printing decision honest: never confident between printings that print the same collector line
 - `T-0075` [app] P1 — Amend ICD-05 for the pick-and-place state machine
 - `T-0078` [qa] P1 — Find why the run-lock workflow fails at startup and restore it
+- `T-0079` [cad] P1 — Export part meshes and an assembly manifest for the blueprint
+- `T-0084` [sim] P1 — Add the blueprint panel: each lane's outcome, shared numbers and how settled they are
 - `T-0020` [qa] P2 — Set pass thresholds for bench tests and gates
 - `T-0022` [bom] P2 — Build the bench-parts BOM and order proposal
 - `T-0023` [sys] P2 — Draft all ICDs from the lane decisions
@@ -42,7 +45,6 @@ Gates ticked: G0
 - `T-0060` [cad] P2 — Draw the pick head and peel-post inserts
 - `T-0061` [cad] P2 — Draw the photo station and the B-001 card stand
 - `T-0062` [app] P2 — Plan whole decks with copy choice on a realistic collection
-- `T-0063` [sim] P2 — Add the demo build and the photo station to the twin
 - `T-0066` [sys] P2 — Bring the ADRs, architecture and risk register in line with ADR-0016 and the real-image results
 - `T-0069` [mech] P2 — Place the tray latch, release paddle and seated switch; add the tray steps to B-002
 - `T-0070` [mech] P2 — Decide how a jammed pocket and a dropped card are reached in the enclosed machine
@@ -50,6 +52,7 @@ Gates ticked: G0
 - `T-0072` [fw] P2 — Update the motion command set and homing for the enclosed machine
 - `T-0074` [vision] P2 — Build the full-size hash index in CI and report name collisions
 - `T-0077` [bom] P2 — Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius
+- `T-0082` [sim] P2 — Take move times from distance and the firmware limits
 - `T-0021` [docs] P3 — Set the guide format and create skeletons
 - `T-0076` [app] P3 — Sketch the app's eight screens and the two prompts
 
@@ -123,6 +126,12 @@ Gates ticked: G0
 | [T-0076](tasks/T-0076-sketch-the-apps-eight-screens-and-the-two-prompts.md) | app | ready |  | Sketch the app's eight screens and the two prompts |
 | [T-0077](tasks/T-0077-verify-the-adr-0016-parts-by-lookup.md) | bom | ready |  | Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius |
 | [T-0078](tasks/T-0078-find-why-the-run-lock-workflow-fails-at-startup.md) | qa | ready |  | Find why the run-lock workflow fails at startup and restore it |
+| [T-0079](tasks/T-0079-export-part-meshes-and-an-assembly-manifest.md) | cad | ready |  | Export part meshes and an assembly manifest for the blueprint |
+| [T-0080](tasks/T-0080-draw-the-demo-from-the-cad-meshes.md) | sim | todo | waits on T-0079 | Draw the demo from the CAD meshes instead of by hand |
+| [T-0081](tasks/T-0081-check-collisions-along-the-replayed-motion.md) | sim | todo | waits on T-0079, T-0068 | Check collisions along the replayed motion in CI |
+| [T-0082](tasks/T-0082-take-move-times-from-distance-and-the-firmware-limits.md) | sim | ready |  | Take move times from distance and the firmware limits |
+| [T-0083](tasks/T-0083-show-blueprint-changes-on-every-pull-request.md) | sim | todo | waits on T-0080 | Show blueprint changes on every pull request |
+| [T-0084](tasks/T-0084-add-the-blueprint-panel-to-the-demo.md) | sim | ready |  | Add the blueprint panel: each lane's outcome, shared numbers and how settled they are |
 
 ## F2
 

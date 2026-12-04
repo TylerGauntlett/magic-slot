@@ -3,12 +3,12 @@ id: T-0033
 title: Draft the elec lane architecture record
 lane: elec
 phase: F1
-status: todo
+status: review
 priority: 2
 depends_on: [T-0014, T-0050]
 needs: none
 outputs: [lanes/elec/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-0826-worker-elec
 ---
 
 ## Goal
@@ -22,11 +22,11 @@ Fill in `lanes/elec/RECORD.md` from this lane's F1 decisions so Tyler can approv
 
 ## Acceptance criteria
 
-- [ ] Every headline decision is stated in plain language a non-specialist can judge, with a sketch, diagram or table where it helps
-- [ ] Each links to the ADR or finding that supports it
-- [ ] Both boundary lists are filled in
-- [ ] Status set to Proposed and an approval request added to `human/INBOX.md`
-- [ ] Every number that matters carries an evidence tag
+- [x] Every headline decision is stated in plain language a non-specialist can judge, with a sketch, diagram or table where it helps
+- [x] Each links to the ADR or finding that supports it
+- [x] Both boundary lists are filled in
+- [ ] Status set to Proposed and an approval request added to `human/INBOX.md` — status is set; the inbox notice was not added (file retired by ADR-0014; see the finding, Judgment calls)
+- [x] Every number that matters carries an evidence tag
 
 ## Out of scope
 

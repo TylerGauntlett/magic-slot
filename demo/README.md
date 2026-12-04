@@ -29,3 +29,11 @@ A "Lanes & reports" drawer shows each lane's task progress and report status, re
   the enclosed layout as the twin's default and the level change through the lift tower as a timed move (T-0063); real shell geometry (T-0065).
 - **README pictures.** `python3 demo/preview.py` renders `preview-closed.png` and `preview-xray.png`, shown in the main
   `README.md`. Re-run it in the same PR whenever the machine's form changes.
+
+## Where this is going (ADR-0017)
+
+The demo is the project's blueprint. Its fidelity is geometric and kinematic truth proven in CI, not physics or
+photorealism: real parts from `cad/` (T-0079, T-0080), a collision check along every move (T-0081), real move times
+(T-0082), no drawn-only steps (T-0063), contract changes shown on pull requests (T-0083), and a panel giving each
+lane's outcome and how settled each part and number is (T-0084).
+

@@ -4,7 +4,7 @@ title: Add the demo build and the photo station to the twin
 lane: sim
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: []
 needs: none
 outputs: [simulation/twin/, demo/, lanes/sim/findings/T-0063.md]
@@ -51,3 +51,5 @@ If all of this is more than one session, do the first group and propose child ta
 - [ ] A tray-release command (pop to `TRAY_POP_MM`) and a seated switch per tray; tray pockets have a floor 1.8 mm higher (finding T-0065)
 - [ ] `power_loss()` and a card that can stay on the cup at a blocked mouth, so the eight unexercised transitions of `software/service/STATE_MACHINE.md` can be tested
 - [ ] The demo's shell matches the drawn parts (197 mm bin body, back panels, tray face and runner tails; sizes from `cad/manifest.lock.json`)
+
+Raised to priority 1 by ADR-0017 (decision 2.4): no step in the blueprint may be drawn without being a twin command.

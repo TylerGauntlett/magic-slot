@@ -3,12 +3,12 @@ id: T-0031
 title: Draft the mech lane architecture record
 lane: mech
 phase: F1
-status: todo
+status: review
 priority: 2
 depends_on: [T-0010, T-0011, T-0053, T-0057]
 needs: none
 outputs: [lanes/mech/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-0815-worker-mech
 ---
 
 ## Goal
@@ -22,11 +22,11 @@ Fill in `lanes/mech/RECORD.md` from this lane's F1 decisions so Tyler can approv
 
 ## Acceptance criteria
 
-- [ ] Every headline decision is stated in plain language a non-specialist can judge, with a sketch, diagram or table where it helps
-- [ ] Each links to the ADR or finding that supports it
-- [ ] Both boundary lists are filled in
-- [ ] Status set to Proposed and an approval request added to `human/INBOX.md`
-- [ ] Every number that matters carries an evidence tag
+- [x] Every headline decision is stated in plain language a non-specialist can judge, with a sketch, diagram or table where it helps
+- [x] Each links to the ADR or finding that supports it
+- [x] Both boundary lists are filled in
+- [x] Status set to Proposed (the `human/INBOX.md` request is superseded by ADR-0014; see the finding)
+- [x] Every number that matters carries an evidence tag
 
 ## Out of scope
 

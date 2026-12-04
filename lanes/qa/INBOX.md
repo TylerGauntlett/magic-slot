@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. The collision check and the blueprint's `--check` become gate evidence for G2 → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0058: set the name threshold and the printing threshold **separately**: "0 confident and wrong" is met for names and not for printings; B-001 part B needs pairs that differ only by a stamp (prerelease or promo with its ordinary printing, a List card with its original) → see `lanes/vision/findings/T-0058.md`
 - from T-0059: thresholds the state machine exposes: mismatch height (half a card), mouth height, pick attempts, command timeout; at 0.05 mm touch noise 0.35 wrong pockets per 300 cards get through, so 0.03 mm (1σ) stands; B-002 must measure touch repeatability **with a card on the cup** → see `software/service/STATE_MACHINE.md`
 - from T-0064: four proposed B-002 steps (23–26: tray seat, release force, pop, droop) will need thresholds once T-0069 adds them → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
