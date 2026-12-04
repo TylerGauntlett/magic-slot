@@ -10,7 +10,8 @@ built from these sources, and CI rejects any part that would not fit the printer
 | --- | --- |
 | `parts/*.py` | One file per printed part. Files starting with `_` are shared helpers, not parts |
 | `coupons/*.py` | Test prints that measure the printer, not machine parts. Same rules as parts; own lock file `coupons/manifest.lock.json`. Built into `out/coupons/` |
-| `build.py` | Builds every part, checks it, writes print files |
+| `build.py` | Builds every part, checks it, writes print files, then the blueprint files below |
+| `assembly.py` | Where every instance of every part sits in the MVP wall, stated once. Writes `out/blueprint/assembly.json` and one web mesh per drawn part (`out/blueprint/meshes/*.glb`) for the 3D demo (ADR-0017). `--check` fails on two static parts sharing volume or a pocket that is not where the twin says |
 | `manifest.lock.json` | Recorded size, volume and mesh fingerprint of every part. Committed |
 | `out/` | Build output: `<part>.step`, `<part>.stl`, `<part>.3mf`, `manifest.json`. Not committed |
 | `tests/` | Tests of the pipeline itself, including a deliberately oversize part |
@@ -21,7 +22,9 @@ built from these sources, and CI rejects any part that would not fit the printer
 ```sh
 pip install -r cad/requirements.txt pytest   # about 2 minutes, about 900 MB
 python3 cad/build.py                          # builds cad/parts into cad/out
-python3 -m pytest cad/tests -q                # checks the pipelinepython3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json   # test coupons
+python3 -m pytest cad/tests -q                # checks the pipeline and the assembly
+python3 cad/assembly.py --check               # blueprint files only, with the interference and pocket checks
+python3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json   # test coupons
 ```
 
 No display, GPU or Docker is needed. In an agent session, install into a virtual environment
@@ -57,7 +60,16 @@ dates in geometry: the same source must always give the same part.
 
 `.github/workflows/cad.yml` runs on every pull request that touches `cad/`: installs the pinned tools, runs
 `build.py`, runs the tests, proves once more that the oversize fixture is rejected, and attaches the print
-files to the run as the `print-files` artifact.
+files to the run as the `print-files` artifact and the demo's meshes and manifest as the `blueprint` artifact.
+
+## The assembly manifest
+
+`assembly.json` lists parts (printed or bought; `designed` with a mesh, or `placeholder` with only a box), instances
+(part, module, position, rotation, which axes carry it), the four axes, the 36 grid positions, and totals. A part
+that ADR-0016 names but nobody has drawn is a placeholder; one with no drawn seat has `"position_mm": null` and is
+listed without being placed. When you draw a part, add it to `assembly.py` in the same pull request and delete its
+placeholder row: the demo draws only what the manifest holds. Frame and mesh convention are at the top of
+`assembly.py` and repeated in the manifest.
 
 ## What this does not check yet
 
