@@ -19,11 +19,11 @@ share their art with at least one other printing. Photos: one per test card, dra
 
 | Scenario | Photos | Name right | Exact printing right | …cards with one printing | …cards with reprints | Reported confident | Confident and wrong | Sent to review |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| clean, grey background, hash + OCR | 300 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 300 | 0 | 0 |
-| expected, grey background, hash + OCR | 300 | 99.3 % | 99.3 % | 98.9 % | 100.0 % | 298 | 0 | 2 |
-| harsh, grey background, hash + OCR | 300 | 93.3 % | 87.7 % | 93.9 % | 78.2 % | 227 | 0 | 73 |
+| clean, grey background, hash + OCR | 300 | 100.0 % | 100.0 % | 100.0 % | 100.0 % | 296 | 0 | 4 |
+| expected, grey background, hash + OCR | 300 | 99.3 % | 99.3 % | 98.9 % | 100.0 % | 290 | 0 | 10 |
+| harsh, grey background, hash + OCR | 300 | 93.3 % | 87.0 % | 93.9 % | 76.5 % | 211 | 0 | 89 |
 | expected, hash only (no OCR) | 200 | 100.0 % | 89.0 % | 100.0 % | 67.2 % | 131 | 0 | 69 |
-| expected, matte black background | 200 | 92.0 % | 90.5 % | 92.7 % | 86.8 % | 171 | 0 | 29 |
+| expected, matte black background | 200 | 92.0 % | 90.5 % | 92.7 % | 86.8 % | 167 | 0 | 33 |
 | expected, 15 % of printings have no collector line | 200 | 100.0 % | 98.5 % | 100.0 % | 95.8 % | 189 | 0 | 11 |
 
 "Name right" and "exact printing right" count the best guess whether or not it was reported as confident.
@@ -35,12 +35,12 @@ Machine: x86_64, x86_64, Python 3.13.18, one process. **Not a Raspberry Pi.**
 
 | Step | Mean | Slowest |
 | --- | --- | --- |
-| Find the card outline | 16 ms | 29 ms |
-| Cut out, hash and search (4 hypotheses) | 11 ms | 20 ms |
-| OCR of the collector line (tesseract started per card) | 123 ms | 194 ms |
-| **Whole identification, per card** | **149 ms** | **225 ms** |
-| Hashing one reference image when building the index (includes drawing the stand-in card) | 14 ms | |
-| One hash search against 100,000 reference hashes (random data) | 5.0 ms | |
+| Find the card outline | 18 ms | 32 ms |
+| Cut out, hash and search (4 hypotheses) | 12 ms | 70 ms |
+| OCR of the collector line (tesseract started per card) | 127 ms | 224 ms |
+| **Whole identification, per card** | **157 ms** | **257 ms** |
+| Hashing one reference image when building the index (includes drawing the stand-in card) | 15 ms | |
+| One hash search against 100,000 reference hashes (random data) | 4.6 ms | |
 
 Index size for 100,000 printings: 3.2 MB of hashes, plus the record list.
 Peak memory of this whole run: 317 MB (includes OpenCV, the card drawing code and the 100,000-row table).

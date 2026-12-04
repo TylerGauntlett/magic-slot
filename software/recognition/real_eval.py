@@ -3,6 +3,9 @@
 
   real_eval.py sample --out DIR      download Default Cards, choose the sample, write DIR/sample.json + DIR/stats.json
   real_eval.py fetch  --data DIR     download the sample's images into DIR/normal and DIR/large (skips files present)
+  real_eval.py annotate --data DIR --out DIR2   download Default Cards again and write DIR2/extra.json: the fields
+                                     the printing rule needs (promo, promo_types, variation, set_type) for the sample,
+                                     and how the rule groups every eligible printing (T-0073)
   real_eval.py eval   --data DIR     build the index, score degraded copies, print the results as markdown
 
 Agent sessions cannot reach Scryfall; a CI runner can (`.github/workflows/vision-real.yml`).
@@ -73,26 +76,31 @@ def slim(card):
         return None
     return {"id": card["id"], "name": card["name"], "set": card["set"], "collector_number": card["collector_number"],
             "frame": card.get("frame"), "layout": card.get("layout"), "released_at": card.get("released_at"),
-            "image_status": card.get("image_status"), "faces": faces}
+            "image_status": card.get("image_status"), "faces": faces, **line_fields(card)}
 
 
-def cmd_sample(a):
+def line_fields(card):
+    """The fields recog.printed_line reads beyond set, collector_number and frame (T-0073)."""
+    return {"promo": bool(card.get("promo")), "promo_types": card.get("promo_types") or [],
+            "variation": bool(card.get("variation")), "set_type": card.get("set_type")}
+
+
+def download_bulk(tmp):
+    """One request to api.scryfall.com for the listing, then the Default Cards file from *.scryfall.io."""
     import requests
-    out = pathlib.Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
     s = requests.Session()
     s.headers.update({"User-Agent": UA, "Accept": "application/json"})
     r = s.get(BULK_LIST, timeout=60)                       # the only request to api.scryfall.com
     r.raise_for_status()
     listing = r.json()
     entry = next(e for e in listing.get("data", listing) if e.get("type") == "default_cards")
-    print("bulk-data entry:", json.dumps(entry))
+    print("bulk-data entry:", json.dumps(entry), file=sys.stderr)
     # The documented field is download_uri; fall back to any file address on the *.scryfall.io origin.
     uri = entry.get("download_uri") or next(
         (v for v in entry.values() if isinstance(v, str) and ".scryfall.io/" in v), None)
     if not uri:
         sys.exit("no download address in the default_cards entry (printed above)")
-    bulk = pathlib.Path(a.tmp) / "default-cards.json"
+    bulk = pathlib.Path(tmp) / "default-cards.json"
     t = time.perf_counter()
     with s.get(uri, stream=True, timeout=300) as resp:
         resp.raise_for_status()
@@ -102,7 +110,13 @@ def cmd_sample(a):
                 if not chunk:
                     break
                 f.write(chunk)
-    t_dl = time.perf_counter() - t
+    return entry, uri, bulk, time.perf_counter() - t
+
+
+def cmd_sample(a):
+    out = pathlib.Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    entry, uri, bulk, t_dl = download_bulk(a.tmp)
 
     t = time.perf_counter()
     total, cards, where = 0, [], collections.Counter()
@@ -171,6 +185,67 @@ def cmd_sample(a):
     print(json.dumps(stats, indent=1))
 
 
+# ---------------------------------------------------------------- annotate (T-0073)
+
+def line_census(cards):
+    """Apply the printed-line rule to every eligible printing: who has a rival that could print the same line?"""
+    by_name = collections.defaultdict(list)
+    for c in cards:
+        by_name[c["name"]].append(c)
+    n = collections.Counter()
+    rival_promo, rival_set, rival_set_type = collections.Counter(), collections.Counter(), collections.Counter()
+    for group in by_name.values():
+        lines = [recog.printed_line(c) for c in group]
+        for i, (c, li) in enumerate(zip(group, lines)):
+            n["printings"] += 1
+            n["plain"] += li.plain
+            n["line unknown (renumbered set or no digits)"] += li.number is None
+            if len(group) == 1:
+                n["only printing of its name"] += 1
+                continue
+            rivals = sum(1 for k, lk in enumerate(lines) if k != i and not recog.lines_differ(li, lk))
+            if not li.sets:
+                n["reprinted name, frame prints no set code"] += 1
+                n["...of which a rival could print the same number"] += rivals > 0
+                continue
+            if rivals:
+                n["reprinted name, modern frame, a rival could print the same line"] += 1
+                for t in c["promo_types"] or ["(none)"]:
+                    rival_promo[t] += 1
+                rival_set[c["set"]] += 1
+                rival_set_type[str(c["set_type"])] += 1
+            else:
+                n["reprinted name, modern frame, line is its own"] += 1
+    return {"counts": dict(n), "rival_by_promo_type": rival_promo.most_common(15),
+            "rival_by_set": rival_set.most_common(15), "rival_by_set_type": rival_set_type.most_common(10)}
+
+
+def cmd_annotate(a):
+    data, out = pathlib.Path(a.data), pathlib.Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    want = {c["id"] for c in json.loads((data / "sample.json").read_text())}
+    entry, uri, bulk, t_dl = download_bulk(a.tmp)
+    extra, cards, promo_types, set_types = {}, [], collections.Counter(), collections.Counter()
+    for card in recog.read_bulk(str(bulk)):
+        if card["id"] in want:
+            extra[card["id"]] = line_fields(card)
+        c = slim(card)
+        if c:
+            c.pop("faces")
+            cards.append(c)
+            set_types[str(c["set_type"])] += 1
+            for t in c["promo_types"]:
+                promo_types[t] += 1
+    bulk.unlink()
+    census = line_census(cards)
+    info = {"bulk_file": uri.rsplit("/", 1)[-1], "bulk_updated_at": entry.get("updated_at"),
+            "sample_ids": len(want), "sample_ids_found": len(extra), "eligible_printings": len(cards),
+            "promo_types": promo_types.most_common(40), "set_types": set_types.most_common(30), "census": census}
+    (out / "extra.json").write_text(json.dumps({"info": info, "cards": extra}))
+    (out / "census.json").write_text(json.dumps(info, indent=1))
+    print(json.dumps(info, indent=1))
+
+
 # ---------------------------------------------------------------- fetch
 
 def face_file(c, i):
@@ -226,6 +301,8 @@ def pct(a, b):
 class Tally:
     def __init__(self):
         self.n = self.name = self.exact = self.conf = self.conf_wrong = self.conf_wrong_name = self.none = 0
+        self.named = self.named_wrong = self.named_review = self.in_cands = 0
+        self.sizes = collections.Counter()
 
     def add(self, res, truth):
         right = res.card_id == truth["id"]
@@ -236,11 +313,23 @@ class Tally:
         self.conf_wrong += res.confident and not right
         self.conf_wrong_name += res.confident and res.name != truth["name"]
         self.none += res.card_id is None
+        self.named += res.name_confident
+        self.named_wrong += res.name_confident and res.name != truth["name"]
+        if res.name_confident and not res.confident:          # "name certain, printing one of these ids"
+            self.named_review += 1
+            self.in_cands += truth["id"] in res.candidates
+            k = len(res.candidates)
+            self.sizes["2" if k == 2 else "3–5" if k <= 5 else "6–12" if k <= 12 else "more than 12"] += 1
 
     def row(self, label):
         return (f"| {label} | {self.n} | {pct(self.name, self.n)} | {pct(self.exact, self.n)} | {self.conf} | "
                 f"{self.conf_wrong} | {self.conf_wrong_name} | {self.n - self.conf} |")
 
+
+RULES = ("honest", "number", "legacy")       # the first is the pipeline's default and fills the main tables
+RULE_LABEL = {"honest": "T-0073: whole line read, and no look-alike printing prints it",
+              "number": "T-0073, but a collector number without its set code is enough",
+              "legacy": "before (T-0017 rule, as measured in T-0058)"}
 
 HEAD = ("| {} | Photos | Name right | Exact printing right | Reported confident | Confident and wrong printing | "
         "…of which wrong card name | Sent to review |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
@@ -254,6 +343,13 @@ def cmd_eval(a):
     data = pathlib.Path(a.data)
     sample = json.loads((data / "sample.json").read_text())
     stats = json.loads((data / "stats.json").read_text())
+    extra = json.loads(pathlib.Path(a.extra, "extra.json").read_text()) if a.extra else {"cards": {}, "info": None}
+    n_extra = 0
+    for c in sample:                                       # samples cached before T-0073 lack these fields
+        if c["id"] in extra["cards"]:
+            c.update(extra["cards"][c["id"]])
+            n_extra += 1
+    have_fields = sum(1 for c in sample if "promo_types" in c)
     fetch = json.loads((data / "fetch.json").read_text()) if (data / "fetch.json").exists() else {}
     out = print
 
@@ -282,33 +378,42 @@ def cmd_eval(a):
         nearest_other.append(int(d.min()))
     nearest_other = np.array(nearest_other)
 
+    by_id = {}
+    for x in rows:
+        by_id.setdefault(x["id"], x)
+
     def run(level, n, seed, use_ocr=True, background=110):
+        """Photograph n sample cards, measure each once, and decide under every rule in RULES."""
         rng = np.random.default_rng(seed)
         order = rng.permutation(len(rows))[:n]
-        tall = collections.defaultdict(Tally)
-        times, stages, reasons, wrong = [], collections.defaultdict(list), collections.Counter(), []
+        tall = {rule: collections.defaultdict(Tally) for rule in RULES}
+        reasons = {rule: collections.Counter() for rule in RULES}
+        wrong = {rule: [] for rule in RULES}
+        times, stages = [], collections.defaultdict(list)
         for i in order:
             r = rows[i]
             large = cv2.imread(str(data / "large" / face_file(r, r["face"])))
             master = cv2.resize(large, (synth.MW, synth.MH), interpolation=cv2.INTER_CUBIC)
             photo = synth.photograph(master, level, rng, background=background)
             t = time.perf_counter()
-            res = index.identify(photo, use_ocr=use_ocr)
+            ev = index.measure(photo, use_ocr=use_ocr)
+            first = index.decide(ev, RULES[0])
             times.append(time.perf_counter() - t)
-            for k, v in res.timings.items():
+            for k, v in ev.timings.items():
                 stages[k].append(v)
             keys = ["all", "stratum: " + r["stratum"], "frame: " + str(r["frame"]),
                     "reprints: " + reprint_bucket(r["printings_of_name"]),
                     "face: " + ("back" if r["face"] else "front") if r["stratum"] == "double-faced" else None,
                     "scan: " + str(r["image_status"])]
-            for k in keys:
-                if k:
-                    tall[k].add(res, r)
-            reasons[(res.confident, res.reason)] += 1
-            if res.confident and res.card_id != r["id"]:
-                g = next((x for x in rows if x["id"] == res.card_id), {})
-                wrong.append((r, g, res))
-        return dict(tall=tall, times=times, stages=stages, reasons=reasons, wrong=wrong)
+            for rule in RULES:
+                res = first if rule == RULES[0] else index.decide(ev, rule)
+                for k in keys:
+                    if k:
+                        tall[rule][k].add(res, r)
+                reasons[rule][(res.confident, res.reason)] += 1
+                if res.confident and res.card_id != r["id"]:
+                    wrong[rule].append((r, by_id.get(res.card_id, {}), res))
+        return dict(tall=tall, times=times, stages=stages, reasons=reasons, wrong=wrong, n=len(order))
 
     n_main = min(a.n, len(rows))
     n_side = min(max(50, a.n // 3), len(rows))
@@ -320,7 +425,7 @@ def cmd_eval(a):
     tag = f"[verified: {run_url or 'local run'}, {time.strftime('%Y-%m-%d', time.gmtime())}]"
 
     out("# Recognition prototype — results on real Scryfall card images\n")
-    out("Generated by `software/recognition/real_eval.py eval` in the `vision-real` workflow (T-0058). Do not edit by hand.")
+    out("Generated by `software/recognition/real_eval.py eval` in the `vision-real` workflow (T-0058; printing rule of T-0073). Do not edit by hand.")
     out(f"Run: {run_url or 'local run, not CI'} · commit `{os.environ.get('GITHUB_SHA', 'unknown')[:10]}`. "
         f"Every figure below is from that run: {tag}.\n")
     out("**What this is:** reference images are Scryfall's 488 × 680 \"normal\" JPGs; each test \"photo\" is the *same "
@@ -353,51 +458,115 @@ def cmd_eval(a):
     c = collections.Counter(r["stratum"] for r in rows)
     out("Index rows by group: " + ", ".join(f"{k}: {v:,}" for k, v in sorted(c.items())) + ".\n")
 
+    info = extra.get("info")
+    out("## The printing rule (T-0073)\n")
+    out("Scryfall's `collector_number` and `set` are labels, not always what the card prints: a prerelease card is "
+        "`pxln 243s` and prints `243/279 XLN`; a card from The List is `plst MM3-75` and prints `075/249 MM3`. "
+        "`recog.printed_line` derives the printed line from `collector_number`, `set`, `frame`, `promo`, `promo_types`, "
+        "`variation` and `set_type` (the rule is its docstring). The printing is reported as certain only when the whole "
+        "line was read, it belongs to a printing that also looks like the photo, and no other printing that looks like "
+        "the photo could print the same line. Otherwise the result is \"name certain, printing one of these ids\".\n")
+    out(f"Of the sample's {len(sample):,} printings, {have_fields:,} carry the promo fields ({n_extra:,} added by the "
+        "`annotate` step from a fresh copy of Default Cards). A printing without them is treated as ordinary.")
+    if info:
+        c = info["census"]["counts"]
+        tot = c["printings"]
+        out(f"\nThe rule applied to **every** eligible printing in `{info['bulk_file']}` ({tot:,}), before any photo is taken — "
+            "what reading the line perfectly could settle:\n")
+        out("| Printings | Count | Share |\n| --- | --- | --- |")
+        for k in ("only printing of its name", "reprinted name, modern frame, line is its own",
+                  "reprinted name, modern frame, a rival could print the same line",
+                  "reprinted name, frame prints no set code", "...of which a rival could print the same number",
+                  "line unknown (renumbered set or no digits)", "plain"):
+            out(f"| {k} | {c.get(k, 0):,} | {pct(c.get(k, 0), tot)} |")
+        out("\n\"Rival\" here ignores the picture; in the pipeline a rival counts only if it also looks like the photo. "
+            "\"Plain\" = no promo flag, no promo type, digits-only number, not a promo or memorabilia set.")
+        out("Printings with a rival, by `promo_types` (a printing can have several): "
+            + ", ".join(f"{k}: {v:,}" for k, v in info["census"]["rival_by_promo_type"]) + ".")
+        out("By set: " + ", ".join(f"{k}: {v:,}" for k, v in info["census"]["rival_by_set"]) + ".")
+        out("By set type: " + ", ".join(f"{k}: {v:,}" for k, v in info["census"]["rival_by_set_type"]) + ".\n")
+
     out("## Accuracy\n")
+    out(f"Decision rule: {RULE_LABEL[RULES[0]]}.\n")
     out(HEAD.format("Scenario"))
-    out(exp["tall"]["all"].row("expected, grey background, hash + OCR"))
+    out(exp["tall"][RULES[0]]["all"].row("expected, grey background, hash + OCR"))
     sys.stdout.flush()
-    side = {}
+    runs = {"expected, grey background, hash + OCR": exp}
     for label, kw in (("clean, grey background, hash + OCR", dict(level="clean", seed=11)),
                       ("harsh, grey background, hash + OCR", dict(level="harsh", seed=12)),
                       ("expected, hash only (no OCR)", dict(level="expected", seed=13, use_ocr=False)),
                       ("expected, matte black background", dict(level="expected", seed=14, background=20))):
-        side[label] = run(n=n_side, **kw)
-        out(side[label]["tall"]["all"].row(label))
+        runs[label] = run(n=n_side, **kw)
+        out(runs[label]["tall"][RULES[0]]["all"].row(label))
         sys.stdout.flush()
     out("\n\"Name right\" and \"exact printing right\" count the best guess whether or not it was reported confident. "
         "\"Confident and wrong printing\" is what would corrupt the catalog. Degradation levels are those of "
         "`RESULTS-synthetic.md` (expected: ±4°, ±5 mm, mild blur, glare, noise).\n")
 
-    out("### Expected conditions, by kind of card\n")
+    out("### Before and after, on the same photos\n")
+    out("Each photo was measured once (outline, hash, OCR) and then decided under each rule, so the rows of a "
+        "scenario differ only in the decision.\n")
+    out("| Scenario | Rule | Photos | Reported confident | Confident and wrong printing | …of which wrong card name | "
+        "Sent to review | Review rate |\n| --- | --- | --- | --- | --- | --- | --- | --- |")
+    for label, r in runs.items():
+        for rule in ("legacy", "honest", "number"):
+            t = r["tall"][rule]["all"]
+            out(f"| {label} | {RULE_LABEL[rule]} | {t.n} | {t.conf} | {t.conf_wrong} | {t.conf_wrong_name} | "
+                f"{t.n - t.conf} | {pct(t.n - t.conf, t.n)} |")
+
+    out("\n### What a review item says (rule: " + RULES[0] + ")\n")
+    out("A result that is not confident about the printing can still be certain of the name and list the printings "
+        "it may be (`Result.name_confident`, `Result.candidates`).\n")
+    out("| Scenario | Photos | Name reported certain | …of which wrong name | Name certain, printing open | "
+        "…true printing is in the list | List of 2 | 3–5 | 6–12 | more than 12 | Name not certain |\n"
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for label, r in runs.items():
+        t = r["tall"][RULES[0]]["all"]
+        out(f"| {label} | {t.n} | {t.named} | {t.named_wrong} | {t.named_review} | {t.in_cands} | {t.sizes['2']} | "
+            f"{t.sizes['3–5']} | {t.sizes['6–12']} | {t.sizes['more than 12']} | {t.n - t.named} |")
+
+    out("\n### Expected conditions, by kind of card\n")
     out(HEAD.format("Group"))
-    for k in sorted(k for k in exp["tall"] if k != "all"):
-        out(exp["tall"][k].row(k))
+    for k in sorted(k for k in exp["tall"][RULES[0]] if k != "all"):
+        out(exp["tall"][RULES[0]][k].row(k))
 
     out("\n### Why cards were or were not trusted (expected conditions)\n")
     out("| Reported | Reason | Photos |\n| --- | --- | --- |")
-    for (conf, reason), n in exp["reasons"].most_common():
+    for (conf, reason), n in exp["reasons"][RULES[0]].most_common():
         out(f"| {'confident' if conf else 'review'} | {reason or '(none)'} | {n} |")
 
-    allwrong = exp["wrong"] + [w for s in side.values() for w in s["wrong"]]
-    out(f"\n### Confident and wrong, all scenarios: {len(allwrong)} (first 25)\n")
-    if allwrong:
-        import re
+    def describe(c):
+        if not c:
+            return "?"
+        tags = ", ".join(c.get("promo_types") or []) or ("promo" if c.get("promo") else "")
+        return (f"{c.get('name')} ({c.get('set')} {c.get('collector_number')}, frame {c.get('frame')}, "
+                f"{c.get('set_type')}{', ' + tags if tags else ''})")
+
+    for rule in RULES:
+        allwrong = [w for r in runs.values() for w in r["wrong"][rule]]
+        total = sum(r["n"] for r in runs.values())
+        limit = 25 if rule == "legacy" else 60
+        out(f"\n### Confident and wrong, all scenarios, rule \"{rule}\": {len(allwrong)} of {total:,}"
+            + (f" (first {limit})" if len(allwrong) > limit else "") + "\n")
+        if not allwrong:
+            out("None.")
+            continue
         kinds = collections.Counter()
         for r, g, res in allwrong:
-            mine = {x.lstrip("0") or "0" for x in re.findall(r"\d+", r["collector_number"])}
-            theirs = (re.sub(r"\D", "", g.get("collector_number", "")).lstrip("0") or "0")
-            twin = theirs in mine
-            kinds[("same number as the true printing" if twin else "a different number, read from noise")
-                  + ("; set code also matched" if res.reason == "collector line read" else "; set code not read")] += 1
-        out("Sorted by how the reported printing's collector number relates to the true printing's (Scryfall's "
-            "number with letters removed, e.g. `77s` → 77, `CMR-3` → 3): "
-            + "; ".join(f"**{v}** {k}" for k, v in kinds.most_common()) + ".\n")
+            if res.name != r["name"]:
+                kinds["wrong card name"] += 1
+            elif not recog.lines_differ(recog.printed_line(r), recog.printed_line(g)):
+                kinds["the two printings print the same line by the rule (should not happen under T-0073 rules)"
+                      if rule != "legacy" else "the two printings print the same line by the rule"] += 1
+            elif recog.printed_line(r).number == recog.printed_line(g).number:
+                kinds["same printed number, set codes taken as different"] += 1
+            else:
+                kinds["a different number: read from noise, or the rule derives the true printing's line wrongly"] += 1
+        out("By cause: " + "; ".join(f"**{v}** {k}" for k, v in kinds.most_common()) + ".\n")
         out("| True printing | Reported as | Hash distance | Reason | OCR text |\n| --- | --- | --- | --- | --- |")
-        for r, g, res in allwrong[:25]:
+        for r, g, res in allwrong[:limit]:
             txt = " ".join(res.ocr_text.split())[:40].replace("|", "/")
-            out(f"| {r['name']} ({r['set']} {r['collector_number']}, frame {r['frame']}) | "
-                f"{g.get('name')} ({g.get('set')} {g.get('collector_number')}) | {res.distance} | {res.reason} | `{txt}` |")
+            out(f"| {describe(r)} | {describe(g)} | {res.distance} | {res.reason} | `{txt}` |")
 
     out("\n## How far apart different cards are\n")
     q = np.percentile(nearest_other, [0, 1, 5, 50])
@@ -414,7 +583,7 @@ def cmd_eval(a):
     labels = {"locate": "Find the card outline", "hash": "Cut out, hash and search (4 hypotheses)",
               "ocr": "OCR of the collector line (tesseract started per card)"}
     for k in ("locate", "hash", "ocr"):
-        v = exp["stages"].get(k, [0])
+        v = exp["stages"].get(k) or [0]
         out(f"| {labels[k]} | {1000 * statistics.mean(v):.0f} ms | {1000 * max(v):.0f} ms |")
     out(f"| **Whole identification, per card** | **{1000 * statistics.mean(exp['times']):.0f} ms** | **{1000 * max(exp['times']):.0f} ms** |")
     out(f"| Hashing one reference image when building the index (includes reading the JPG) | {1000 * per_ref:.1f} ms | |")
@@ -436,9 +605,10 @@ def cmd_eval(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    n = sub.add_parser("annotate"); n.add_argument("--data", required=True); n.add_argument("--out", required=True); n.add_argument("--tmp", default="/tmp"); n.set_defaults(fn=cmd_annotate)
     s = sub.add_parser("sample"); s.add_argument("--out", required=True); s.add_argument("--tmp", default="/tmp"); s.set_defaults(fn=cmd_sample)
     f = sub.add_parser("fetch"); f.add_argument("--data", required=True); f.set_defaults(fn=cmd_fetch)
-    e = sub.add_parser("eval"); e.add_argument("--data", required=True); e.add_argument("--n", type=int, default=1200); e.set_defaults(fn=cmd_eval)
+    e = sub.add_parser("eval"); e.add_argument("--data", required=True); e.add_argument("--extra", default=None); e.add_argument("--n", type=int, default=1200); e.set_defaults(fn=cmd_eval)
     a = ap.parse_args()
     a.fn(a)
 
