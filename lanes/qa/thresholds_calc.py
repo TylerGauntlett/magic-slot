@@ -104,6 +104,49 @@ def stats() -> None:
               f"{rate * COLLECTION * secs / 60:.0f} min for the collection")
 
 
+def second_touch(sigma: float, shift: float = 0.0, offset: float = 0.0) -> float:
+    """Chance that a height check is acted on under the state machine's rule (STATE_MACHINE.md, "Second touch"):
+    the new touch disagrees with the stored one, the head touches again, and the second touch disagrees too.
+    Both new touches are compared with the same stored touch, so they are not independent: integrate over it.
+    shift = a real change in the stack (one card = CARD_MM); offset = a move of the lift's zero since the stored touch."""
+    t, n, total = CARD_MM / 2, 4000, 0.0
+    for i in range(n):
+        b = (-6 + 12 * (i + 0.5) / n) * sigma                # stored touch error
+        w = math.exp(-0.5 * (b / sigma) ** 2) / (sigma * math.sqrt(2 * math.pi)) * (12 * sigma / n)
+        m = shift + offset - b                               # mean of (new touch - stored touch)
+        q = phi((-t - m) / sigma) + phi((m - t) / sigma)     # one new touch disagrees
+        total += w * q * q
+    return total
+
+
+def stats_t0090() -> None:
+    checks = DECK_MOVES * CHECKS_PER_MOVE
+    print("\n== 9. Second touch (T-0090): acted-on false alarms and missed one-card errors, per first deck pull ==")
+    for sigma in (0.02, 0.03, 0.035, 0.04, 0.045, 0.05, 0.08):
+        false = second_touch(sigma)
+        miss = 1 - second_touch(sigma, shift=CARD_MM)
+        print(f"  touch sd {sigma:.3f}: false suspects per deck pull {false * checks:8.4f}; "
+              f"a real one-card error not acted on at one check {miss * 100:.5f} %, at both ends {miss * miss:.1e}")
+    print("  lift zero moved between two homes (touch sd 0.030): false suspects per deck pull")
+    for off in (0.0, 0.02, 0.03, 0.05, 0.075, 0.10):
+        print(f"    zero moved {off:.3f} mm: {second_touch(0.03, offset=off) * checks:8.4f}; "
+              f"one-card error missed at one check {(1 - second_touch(0.03, shift=CARD_MM, offset=-off)) * 100:.4f} %")
+    print("  spread (max - min) of 10 homes is about 3.08 sd: 0.05 mm spread ~ sd %.3f mm" % (0.05 / 3.08))
+
+    print("\n== 10. Recognition restated (T-0090) ==")
+    for k, n in [(0, 1200), (1, 1200), (0, 2800), (110, 1200), (0, 40), (0, 60), (0, 10)]:
+        print(f"  {k:>3} in {n:>5}: below {upper95(k, n) * 100:.3f} %")
+    for rate, secs, what in ((0.515, 15, "name_only + none today (T-0073)"), (0.504, 15, "name_only today, 605 of 1,200"),
+                             (0.25, 15, "name_only target"), (0.011, 15, "none today, 13 of 1,200"), (0.02, 15, "none target")):
+        print(f"  {what}: {rate * 100:.1f} % at {secs} s each: {rate * 100 * secs / 60:.1f} min per 100 filed, "
+              f"{rate * COLLECTION * secs / 3600:.1f} h for the collection ({COLLECTION})")
+    print("  filing 100 cards: all on the top level 18.0 s -> %.1f min; all on the bottom 23.46 s -> %.1f min; "
+          "evenly over 12 top and 17 bottom pockets %.1f s -> %.1f min"
+          % (18.0 * 100 / 60, 23.46 * 100 / 60, (12 * 18.0 + 17 * 23.46) / 29, (12 * 18.0 + 17 * 23.46) / 29 * 100 / 60))
+    print("  tray: placing budget 0.75 + tray seat 0.70 = %.2f mm against the 2.0 mm the lead-in is tested to (TH-P14)" % (0.75 + 0.70))
+    print("  light strip: 2 x 100 mm at 8 W/m = %.1f W, %.2f A at 5 V" % (0.2 * 8, 0.2 * 8 / 5))
+
+
 def twin_sweep(seeds: int = 20) -> None:
     """Run the twin's soak (300 cards in, 15 pulled) at the rates the thresholds allow."""
     root = Path(__file__).resolve().parents[2] / "simulation" / "twin"
@@ -147,5 +190,6 @@ def twin_sweep(seeds: int = 20) -> None:
 
 if __name__ == "__main__":
     stats()
+    stats_t0090()
     if "--twin" in sys.argv:
         twin_sweep()
