@@ -1,0 +1,40 @@
+---
+id: T-0089
+title: Lay out the base module: show that everything in it fits
+lane: mech
+phase: F1
+status: todo
+priority: 2
+depends_on: []
+needs: none
+outputs: [lanes/mech/base_layout.py, lanes/mech/findings/T-0089.md]
+claimed_by:
+---
+
+## Goal
+
+The base is 70 mm high and must hold the track rail and cart, the lift-motor trough, pump, valve, vacuum sensor, control board, Pi, the light regulator and two power entries. No drawing or budget shows they fit. Produce a checked layout (a script in the style of `section_check.py`) with an envelope and position for each part, for `cad` to add mounts and `elec` to route wiring.
+
+## Context
+
+- `docs/interfaces/README.md` ("Not covered by any ICD yet"); `lanes/sys/findings/T-0023.md`, `lanes/elec/findings/T-0033.md` (both proposed this)
+- `lanes/mech/section_check.py`, `docs/decisions/ADR-0016-bin-module-mechanics.md`, `lanes/cad/findings/T-0065.md` (base as drawn, side ports)
+- `lanes/elec/RECORD.md` decision 2 (board 103.75 × 70.25 mm; adapter stays outside)
+- `docs/risks.md` RK-11 (PLA near warm parts)
+- `lanes/mech/LANE.md`, `lanes/mech/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] Every part in the base has an envelope with a tagged size and a position; the script asserts no two overlap and none crosses the cart's swept path, and fails if one does
+- [ ] Clearance to PLA from the motor, pump and board is stated against RK-11
+- [ ] Where the 24 V plug, the Pi's USB-C lead and the camera cable enter or leave is stated
+- [ ] If it does not fit in 70 mm, the finding says what grows and by how much, and lists the twin parameter and demo change needed (blueprint rule)
+- [ ] Mount positions are listed for `cad` in Impacts
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020, T-0022, T-0023, T-0031, T-0033, T-0075).

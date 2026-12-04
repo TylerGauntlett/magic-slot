@@ -38,3 +38,7 @@ T-0065 drew the bins before ADR-0016 existed. They are already at the 100 mm lev
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058, T-0059, T-0064, T-0065, T-0032, T-0036).
+
+## Added by R-20261204-1503-synth
+
+A previous worker claimed this task and went stale without writing anything (PR #53, closed). `docs/interfaces/ICD-01-mechanical.md` now carries the frames, pocket grid and envelopes the parts must match; the mech report gives the bin as 244 mm deep where the drawn bin is 250: settle it here with `mech`'s figure or say why 250 stays.

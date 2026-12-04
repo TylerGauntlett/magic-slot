@@ -33,3 +33,7 @@ T-0019 assumed every card unique. Real collections hold several copies of common
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0545-synth from the findings merged on 2026-12-04.
+
+## Added by R-20261204-1503-synth
+
+From T-0023 (conflict 9): the twin reserves two scratch pockets on the top level; ADR-0016 asks for one per level so a dig never crosses levels. Measure the cost of cross-level digs and recommend the roles. From T-0075: read `service_inflight` with `placement` for the truth during a job.

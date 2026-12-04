@@ -36,3 +36,7 @@ On real images the pipeline reported the wrong printing as confident for 110 of 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058, T-0059, T-0064, T-0065, T-0032, T-0036).
+
+## Added by R-20261204-1503-synth
+
+A worker (R-20261204-0831-worker, PR #54) went stale after one work commit and was closed. Its code is on branch `task/T-0073` at `ddc7fb7`: the printed-line rule, candidates in the result, tests, and a `vision-real` run that passed. **Start from that commit** (branch from `main`, then `git cherry-pick ddc7fb7` or merge it), check it against the criteria, and write what is missing: `RESULTS.md`, the finding, the linked run's numbers. The result shape should match ICD-06's `outcome` (`exact` / `name_only` / `none`) and `candidates` (`docs/interfaces/ICD-06-vision.md`), or the finding says what ICD-06 must change to.

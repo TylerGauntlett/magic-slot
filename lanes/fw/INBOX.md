@@ -2,6 +2,9 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0020: re-home the lift before any height check after its motor has been off (TH-P11); calibrate pocket positions per bin, not from CAD (TH-C1); mean move 15 s and filing cycle 13 s are the speed targets → see `lanes/qa/thresholds.md`
+- from T-0023: **you own ICD-03**: nine command names and six error strings to accept or change; safe homing with the cup down inside a closed bin is open (conflict 6; T-0072 now carries it); run current 1.0 A (conflict 13) → see `docs/interfaces/ICD-03-motion.md`
+- from T-0033: ADR-0016's "all trays shut" input has no board pin (ICD-02 puts the loop on Pi GPIO 17 `[assumed]`); `simulation/klipper/config/machine.cfg` has no lights output and CI does not check the SKR Mini E3 pin names → see `lanes/elec/findings/T-0033.md`
 - from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Speed and acceleration limits in the Klipper configuration will set the blueprint's move times (T-0082) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0059: the service needs `LIFT` and `GOTO_STATION` as named commands; after a power cut the head may be down inside a pocket, so `HOME` must raise it before the reach moves (the T-0015 skeleton homes Y first); a double touch could be one `PROBE` with samples and tolerance (T-0072) → see `lanes/app/findings/T-0059.md`
 - from T-0064: X travel 649 mm with home in the well, Y travel 117 mm along a fixed beam, Z travel 141.3 mm for two levels (T-0072) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`

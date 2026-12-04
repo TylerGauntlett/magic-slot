@@ -2,6 +2,11 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0020: B-002's Record thresholds are replaced by TH-P1 to TH-P14, TH-H2, TH-T4; new steps for TH-H3 (one card against two on the cup) and 10 cards picked 200 times; touch repeatability as a standard deviation ≤ 0.030 mm (your report still says ±0.10 mm); ADR-0002 triggers 3 and 5 reworded. T-0090 (qa) makes the edits → see `lanes/qa/thresholds.md` section 9
+- from T-0022: B-002's vacuum parts are now US parts (S-011, S-012, S-014 + S-031, S-016 Lee spring); S-019 has no source; the lift-axis screw listing has no nut; the cup's lip is 10.4 mm, nominal size 11, 13 mm is its largest diameter → see `lanes/bom/findings/T-0022.md`
+- from T-0023: **you own ICD-01**. Mark ADR-0003's geometry table superseded by ADR-0016 (conflicts 1–3, T-0066 does the text); lift homing inside the bin (conflict 6, T-0072) and jam access (conflict 11, T-0070) need a mechanical answer; nobody has shown the base's contents fit in 70 mm (T-0089) → see `docs/interfaces/README.md`
+- from T-0033: there is no stop button, so the lift's unpowered hold (B-002 steps 19–20) is the safety case when the 24 V plug is pulled → see `lanes/elec/RECORD.md`
+- from T-0075: the 1.8 mm tray floor offset belongs to the pocket calibration of ICD-01/ICD-03, not the catalog → see `lanes/app/findings/T-0075.md`
 - from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Your mechanisms will be collision-checked along every move in CI (T-0081); clearances you assert by arithmetic should also be in the CAD assembly → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0059: ADR-0015 says the user never reaches inside, but a jammed pocket mouth and a card dropped in the corridor need a hand; each tray needs a seated switch the service can read (T-0069, T-0070); `HOME` must raise the head before the reach moves → see `lanes/app/findings/T-0059.md`
 - from T-0065: the rear wall is a separate back panel, so only base, lid and end caps can hold the corridor's back; the tray's rear tab stands 6 mm above the pocket walls; the wall behind a tray is 4.4 mm thick and has no pocket yet for a latch or switch; an open tray droops 1.2 mm from play alone → see `lanes/cad/findings/T-0065.md`

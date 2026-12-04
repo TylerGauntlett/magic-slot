@@ -12,9 +12,9 @@ Gates ticked: G0
 | bom | Draft | no |
 | cad | Proposed | no |
 | docs | Draft | no |
-| elec | Draft | no |
+| elec | Proposed | no |
 | fw | Draft | no |
-| mech | Draft | no |
+| mech | Proposed | no |
 | qa | Draft | no |
 | sim | Draft | no |
 | sys | Draft | no |
@@ -22,23 +22,22 @@ Gates ticked: G0
 
 ## Ready
 
+- `T-0030` [sys] P1 — Draft the sys lane architecture record
+- `T-0034` [fw] P1 — Draft the fw lane architecture record
+- `T-0037` [bom] P1 — Draft the bom lane architecture record
 - `T-0063` [sim] P1 — Add the demo build and the photo station to the twin
 - `T-0067` [cad] P1 — Bring the bins to ADR-0016: open sides, tower and cap segments, track trough in the base
 - `T-0068` [cad] P1 — Draw the retriever as an assembly and assert its clearances
 - `T-0073` [vision] P1 — Make the printing decision honest: never confident between printings that print the same collector line
-- `T-0075` [app] P1 — Amend ICD-05 for the pick-and-place state machine
 - `T-0078` [qa] P1 — Find why the run-lock workflow fails at startup and restore it
 - `T-0079` [cad] P1 — Export part meshes and an assembly manifest for the blueprint
 - `T-0084` [sim] P1 — Add the blueprint panel: each lane's outcome, shared numbers and how settled they are
-- `T-0020` [qa] P2 — Set pass thresholds for bench tests and gates
-- `T-0022` [bom] P2 — Build the bench-parts BOM and order proposal
-- `T-0023` [sys] P2 — Draft all ICDs from the lane decisions
-- `T-0031` [mech] P2 — Draft the mech lane architecture record
-- `T-0033` [elec] P2 — Draft the elec lane architecture record
-- `T-0034` [fw] P2 — Draft the fw lane architecture record
+- `T-0090` [qa] P1 — Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys
 - `T-0035` [vision] P2 — Draft the vision lane architecture record
+- `T-0039` [qa] P2 — Draft the qa lane architecture record
 - `T-0042` [sim] P2 — Build the synthetic camera
 - `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
+- `T-0046` [sim] P2 — Draft the sim lane architecture record
 - `T-0052` [elec] P2 — Verify the control board's electrical limits
 - `T-0055` [mech] P2 — Choose the reach-arm guide
 - `T-0056` [cad] P2 — Run SolidCraft headless and report
@@ -53,6 +52,9 @@ Gates ticked: G0
 - `T-0074` [vision] P2 — Build the full-size hash index in CI and report name collisions
 - `T-0077` [bom] P2 — Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius
 - `T-0082` [sim] P2 — Take move times from distance and the firmware limits
+- `T-0087` [elec] P2 — Design the wiring and protection, and settle the three no-solder doubts
+- `T-0088` [elec] P2 — Decide where the photo station sits in the enclosed machine
+- `T-0089` [mech] P2 — Lay out the base module: show that everything in it fits
 - `T-0021` [docs] P3 — Set the guide format and create skeletons
 - `T-0076` [app] P3 — Sketch the app's eight screens and the two prompts
 
@@ -78,25 +80,25 @@ Gates ticked: G0
 | [T-0017](tasks/T-0017-prototype-recognition-offline.md) | vision | done |  | Prototype recognition offline |
 | [T-0018](tasks/T-0018-draft-the-catalog-schema.md) | app | done |  | Draft the catalog schema |
 | [T-0019](tasks/T-0019-simulate-retrieval-times.md) | app | done |  | Simulate retrieval times |
-| [T-0020](tasks/T-0020-set-pass-thresholds-for-bench-tests.md) | qa | ready |  | Set pass thresholds for bench tests and gates |
+| [T-0020](tasks/T-0020-set-pass-thresholds-for-bench-tests.md) | qa | done |  | Set pass thresholds for bench tests and gates |
 | [T-0021](tasks/T-0021-set-the-guide-format-and-create.md) | docs | ready |  | Set the guide format and create skeletons |
-| [T-0022](tasks/T-0022-build-the-bench-parts-bom-and-order.md) | bom | ready |  | Build the bench-parts BOM and order proposal |
-| [T-0023](tasks/T-0023-draft-all-icds-from-the-lane.md) | sys | ready |  | Draft all ICDs from the lane decisions |
-| [T-0030](tasks/T-0030-draft-the-sys-lane-architecture-record.md) | sys | todo | waits on T-0023 | Draft the sys lane architecture record |
-| [T-0031](tasks/T-0031-draft-the-mech-lane-architecture-record.md) | mech | ready |  | Draft the mech lane architecture record |
+| [T-0022](tasks/T-0022-build-the-bench-parts-bom-and-order.md) | bom | done |  | Build the bench-parts BOM and order proposal |
+| [T-0023](tasks/T-0023-draft-all-icds-from-the-lane.md) | sys | done |  | Draft all ICDs from the lane decisions |
+| [T-0030](tasks/T-0030-draft-the-sys-lane-architecture-record.md) | sys | ready |  | Draft the sys lane architecture record |
+| [T-0031](tasks/T-0031-draft-the-mech-lane-architecture-record.md) | mech | done |  | Draft the mech lane architecture record |
 | [T-0032](tasks/T-0032-draft-the-cad-lane-architecture-record.md) | cad | done |  | Draft the cad lane architecture record |
-| [T-0033](tasks/T-0033-draft-the-elec-lane-architecture-record.md) | elec | ready |  | Draft the elec lane architecture record |
+| [T-0033](tasks/T-0033-draft-the-elec-lane-architecture-record.md) | elec | done |  | Draft the elec lane architecture record |
 | [T-0034](tasks/T-0034-draft-the-fw-lane-architecture-record.md) | fw | ready |  | Draft the fw lane architecture record |
 | [T-0035](tasks/T-0035-draft-the-vision-lane-architecture-record.md) | vision | ready |  | Draft the vision lane architecture record |
 | [T-0036](tasks/T-0036-draft-the-app-lane-architecture-record.md) | app | done |  | Draft the app lane architecture record |
-| [T-0037](tasks/T-0037-draft-the-bom-lane-architecture-record.md) | bom | todo | waits on T-0022 | Draft the bom lane architecture record |
+| [T-0037](tasks/T-0037-draft-the-bom-lane-architecture-record.md) | bom | ready |  | Draft the bom lane architecture record |
 | [T-0038](tasks/T-0038-draft-the-docs-lane-architecture-record.md) | docs | todo | waits on T-0021 | Draft the docs lane architecture record |
-| [T-0039](tasks/T-0039-draft-the-qa-lane-architecture-record.md) | qa | todo | waits on T-0020 | Draft the qa lane architecture record |
+| [T-0039](tasks/T-0039-draft-the-qa-lane-architecture-record.md) | qa | ready |  | Draft the qa lane architecture record |
 | [T-0040](tasks/T-0040-run-klipper-in-simulation-inside-an.md) | sim | done |  | Run Klipper in simulation inside an agent session |
 | [T-0041](tasks/T-0041-build-the-machine-twin-with-fault.md) | sim | done |  | Build the machine twin with fault injection |
 | [T-0042](tasks/T-0042-build-the-synthetic-camera.md) | sim | ready |  | Build the synthetic camera |
 | [T-0043](tasks/T-0043-define-hardware-adapters-and-the-pi.md) | sim | ready |  | Define hardware adapters and the Pi parity check |
-| [T-0046](tasks/T-0046-draft-the-sim-lane-architecture-record.md) | sim | todo | waits on T-0042, T-0043 | Draft the sim lane architecture record |
+| [T-0046](tasks/T-0046-draft-the-sim-lane-architecture-record.md) | sim | ready |  | Draft the sim lane architecture record |
 | [T-0050](tasks/T-0050-resolve-the-f1-cross-lane-contradictions.md) | sys | done |  | Resolve the F1 cross-lane contradictions |
 | [T-0051](tasks/T-0051-write-the-measure-real-cards-bench-request.md) | mech | done |  | Write the measure-real-cards bench request |
 | [T-0052](tasks/T-0052-verify-the-control-boards-electrical-limits.md) | elec | ready |  | Verify the control board's electrical limits |
@@ -122,7 +124,7 @@ Gates ticked: G0
 | [T-0072](tasks/T-0072-update-the-motion-command-set-and-homing.md) | fw | ready |  | Update the motion command set and homing for the enclosed machine |
 | [T-0073](tasks/T-0073-make-the-printing-decision-honest.md) | vision | ready |  | Make the printing decision honest: never confident between printings that print the same collector line |
 | [T-0074](tasks/T-0074-build-the-full-size-hash-index-in-ci.md) | vision | ready |  | Build the full-size hash index in CI and report name collisions |
-| [T-0075](tasks/T-0075-amend-icd-05-for-the-pick-and-place-state-machine.md) | app | ready |  | Amend ICD-05 for the pick-and-place state machine |
+| [T-0075](tasks/T-0075-amend-icd-05-for-the-pick-and-place-state-machine.md) | app | done |  | Amend ICD-05 for the pick-and-place state machine |
 | [T-0076](tasks/T-0076-sketch-the-apps-eight-screens-and-the-two-prompts.md) | app | ready |  | Sketch the app's eight screens and the two prompts |
 | [T-0077](tasks/T-0077-verify-the-adr-0016-parts-by-lookup.md) | bom | ready |  | Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius |
 | [T-0078](tasks/T-0078-find-why-the-run-lock-workflow-fails-at-startup.md) | qa | ready |  | Find why the run-lock workflow fails at startup and restore it |
@@ -132,6 +134,12 @@ Gates ticked: G0
 | [T-0082](tasks/T-0082-take-move-times-from-distance-and-the-firmware-limits.md) | sim | ready |  | Take move times from distance and the firmware limits |
 | [T-0083](tasks/T-0083-show-blueprint-changes-on-every-pull-request.md) | sim | todo | waits on T-0080 | Show blueprint changes on every pull request |
 | [T-0084](tasks/T-0084-add-the-blueprint-panel-to-the-demo.md) | sim | ready |  | Add the blueprint panel: each lane's outcome, shared numbers and how settled they are |
+| [T-0085](tasks/T-0085-file-name-only-cards-for-review.md) | app | todo | waits on T-0073 | File a card whose name is sure and printing is not, and queue it for review |
+| [T-0086](tasks/T-0086-price-the-lift-axis-and-write-order-o-002.md) | bom | todo | waits on T-0077 | Price the lift axis and motors and write order proposal O-002 |
+| [T-0087](tasks/T-0087-design-the-wiring-and-protection.md) | elec | ready |  | Design the wiring and protection, and settle the three no-solder doubts |
+| [T-0088](tasks/T-0088-decide-the-photo-station-position.md) | elec | ready |  | Decide where the photo station sits in the enclosed machine |
+| [T-0089](tasks/T-0089-lay-out-the-base-module.md) | mech | ready |  | Lay out the base module: show that everything in it fits |
+| [T-0090](tasks/T-0090-align-thresholds-and-bench-requests.md) | qa | ready |  | Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys |
 
 ## F2
 

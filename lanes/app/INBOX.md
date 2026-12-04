@@ -2,6 +2,9 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0020: three rules the thresholds depend on: undo a double on the spot (done in T-0059; keep it), a stop at one pocket must not end the job, confirm before marking suspect when touch noise is above 0.03 mm; new height baseline whenever a tray reports seated; mismatch threshold 0.15 mm touch to touch (TH-H1) → see `lanes/qa/thresholds.md`
+- from T-0023: **you own ICD-04, a first guess throughout** (REST plus server-sent events, one job at a time); `name_only` cards should be filed and queued for review, not rejected (conflict 7, T-0085); forget all three tray heights when the tray loop opens (conflict 5); scratch pockets per level or two on top (conflict 9, T-0062) → see `docs/interfaces/README.md`
+- from T-0075: ICD-05 amended; `ident_log` still cannot record "name certain, printing among these" (T-0085 after T-0073); the UI needs a missing-cards list, "found it" and write-off (T-0076); the planner reads `service_inflight` with `placement` → see `lanes/app/findings/T-0075.md`
 - from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Deck-pull and intake times will be re-reported from real move times (T-0082) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0058: the review queue is large (34 % of cards with OCR, 48 % without) and its common item is "name known, pick the printing"; retrieval by name is unaffected, exports with prices are; T-0062 should treat an unreviewed card's printing as uncertain → see `lanes/vision/findings/T-0058.md`
 - from T-0064: a dig that crosses levels costs about 2.5 s each way (trip to the well); keep a scratch pocket per level and plan by level → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
