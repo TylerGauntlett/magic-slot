@@ -60,6 +60,24 @@
   .bar i { display: block; height: 100%; background: var(--accent); }
   .pill { font-size: 11px; padding: 1px 8px; border-radius: 9px; border: 1px solid var(--line); color: var(--dim); white-space: nowrap; }
   .pill.ok { border-color: var(--accent); color: var(--accent); }
+  .lv { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: baseline; }
+  .lv.concept { background: #e0a84f; } .lv.designed { background: #5b9bd5; } .lv.proven { background: #6cc070; }
+  #lanes a { color: var(--accent); text-decoration: none; } #lanes a:hover { text-decoration: underline; }
+  .bp-top { display: flex; flex-wrap: wrap; gap: 8px 28px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 12.5px; align-items: baseline; }
+  .bp-top .share b { font-variant-numeric: tabular-nums; }
+  .bp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; padding: 12px 16px; }
+  .bp-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; min-width: 0; }
+  .bp-card h3 { margin: 0 0 4px; font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .bp-card p { margin: 0 0 8px; line-height: 1.4; }
+  .bp-card details { margin-top: 5px; } .bp-card summary { cursor: pointer; color: var(--dim); }
+  .bp-card summary b { color: inherit; font-weight: 600; }
+  .bp-num { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 1px 0; margin: 5px 0 2px; }
+  .bp-num div { padding: 2px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .bp-num .tag { display: block; color: var(--dim); font-size: 11px; }
+  .bp-num .v { font-variant-numeric: tabular-nums; }
+  #partinfo { position: absolute; left: 14px; top: 12px; max-width: 340px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 12.5px; line-height: 1.45; display: none; }
+  #partinfo a { color: var(--accent); } #partinfo b { font-size: 13.5px; }
+  #fidkey { position: absolute; right: 14px; top: 12px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.7; display: none; }
   #hud { position: absolute; left: 14px; bottom: 12px; color: var(--dim); font-size: 12px; pointer-events: none; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .25s; }
   @media (max-width: 1000px) { #app { grid-template-columns: 1fr; grid-template-rows: auto 55vh auto auto auto; } aside.left, aside.right { border: 0; } }
@@ -70,7 +88,7 @@
   <header>
     <h1>Card Catalog — the whole process in 3D</h1>
     <span class="meta" id="meta"></span>
-    <div class="tabs"><button data-shell="closed">Closed</button><button data-shell="xray">X-ray</button><button data-shell="open">Shell off</button><button id="lanesBtn" style="margin-left:10px">Lanes &amp; reports</button></div>
+    <div class="tabs"><button data-shell="closed">Closed</button><button data-shell="xray">X-ray</button><button data-shell="open">Shell off</button><button id="fidBtn" style="margin-left:10px" title="Colour every part by how settled it is">Fidelity</button><button id="lanesBtn">Blueprint</button></div>
   </header>
 
   <aside class="left">
@@ -90,7 +108,7 @@
     <div class="kv" id="stats"></div>
   </aside>
 
-  <div id="stage"><div id="flash"></div><div id="hud">Closed / X-ray / Shell off (top right) · drag to orbit · scroll to zoom · right-drag to pan</div></div>
+  <div id="stage"><div id="flash"></div><div id="partinfo"></div><div id="fidkey"></div><div id="hud">Closed / X-ray / Shell off (top right) · drag to orbit · scroll to zoom · right-drag to pan · click a part to see who owns it</div></div>
 
   <aside class="right">
     <h2>Catalog (what the machine believes)</h2>
@@ -136,14 +154,30 @@ document.getElementById("stats").innerHTML = [
 document.getElementById("legend").innerHTML = Object.entries({ input: "Feed tray (slides out the front)", output: "Retrieved tray (slides out the front)", reject: "Reject tray", scratch: "Scratch (digging)", storage: "Storage" })
   .map(([k, v]) => `<div class="sw" style="background:#${ROLE_COLORS[k].toString(16).padStart(6, "0")}"></div><div>${v}</div>`).join("") + `<div class="sw" style="background:#0b0d10;border:1px solid #9fe3d4"></div><div>Photo station (camera in the bin below)</div>`;
 
-// ---------- lanes drawer ----------
+// ---------- blueprint panel (ADR-0017 decision 3): each lane's outcome, shared numbers, how settled they are ----------
+const BP = DATA.blueprint, SRC = Object.fromEntries(BP.sources.map(s => [s.id, s])), PART = Object.fromEntries(BP.parts.map(p => [p.id, p]));
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const lv = l => `<span class="lv ${l}" title="${l}: ${esc(BP.levels[l])}"></span>`;
+const shareText = (c, what) => { const n = c.concept + c.designed + c.proven, pc = v => n ? Math.round(100 * v / n) : 0;
+  return `<span class="share">${what}: ` + ["concept", "designed", "proven"].map(l => `${lv(l)}<b>${c[l]}</b> ${l} (${pc(c[l])} %)`).join(" · ") + `</span>`; };
+const numRows = s => `<div class="bp-num">` + s.numbers.map(n => `<div>${lv(n.level)}</div><div>${esc(n.name)}: <span class="v">${esc(n.value)}</span><span class="tag">${n.tagged ? esc(n.tag) : "no evidence tag" + (n.tag ? " (" + esc(n.tag) + ")" : "")}</span></div>`).join("") + `</div>`;
+const srcBlock = (id, own) => { const s = SRC[id], c = { concept: 0, designed: 0, proven: 0 }; s.numbers.forEach(n => c[n.level]++);
+  return `<details><summary><b>${esc(id)}</b> ${esc(s.title)}${own ? "" : ` <span class="note">(owner: ${s.owner})</span>`} · ${s.numbers.length ? ["concept", "designed", "proven"].filter(l => c[l]).map(l => `${lv(l)}${c[l]}`).join(" ") : "names and shapes, no tagged numbers"}</summary>
+    <a href="${s.url}" target="_blank" rel="noopener">${esc(s.path)}</a>${s.numbers.length ? numRows(s) : ""}</details>`; };
 const lanes = document.getElementById("lanes");
-lanes.innerHTML = `<table><thead><tr><th>Lane</th><th>Tasks done</th><th>Report</th><th>Reviewed by Tyler</th><th>Summary</th></tr></thead><tbody>` +
-  DATA.lanes.map(l => `<tr><td><b>${l.lane}</b><br><span class="note">${l.lane_title.replace(/^Lane `\w+` — /, "")}</span></td>
-    <td><div class="bar"><i style="width:${l.total ? 100 * l.done / l.total : 0}%"></i></div><span class="note">${l.done} of ${l.total}${l.blocked ? ` · ${l.blocked} waiting on bench` : ""}</span></td>
-    <td><span class="pill ${l.report === "Proposed" ? "ok" : ""}">${l.report}</span></td>
-    <td><span class="pill ${l.reviewed ? "ok" : ""}">${l.reviewed ? "yes" : "not yet"}</span></td>
-    <td class="note">${l.summary || "Report not written yet."}</td></tr>`).join("") + `</tbody></table>`;
+lanes.innerHTML = `<div class="bp-top"><span><b>Blueprint</b> · how settled each part and shared number is</span>${shareText(BP.share.parts, "Parts")}${shareText(BP.share.numbers, "Shared numbers")}
+    <span class="note">${BP.share.untagged} numbers carry no evidence tag and count as concept${BP.undrawn_cad_parts.length ? " · in cad/ but not on this page yet: " + BP.undrawn_cad_parts.map(esc).join(", ") : ""}</span>
+    <span class="note" style="flex-basis:100%">${["concept", "designed", "proven"].map(l => `${lv(l)}<b>${l}</b>: ${esc(BP.levels[l])}`).join(" &nbsp; ")}</span></div>
+  <div class="bp-grid">` + BP.lanes.map(l => `<div class="bp-card"><h3>${l.lane}
+      <a class="pill ${l.report === "Proposed" ? "ok" : ""}" href="${l.report_url}" target="_blank" rel="noopener">report: ${esc(l.report)}</a>
+      <span class="pill ${l.reviewed ? "ok" : ""}">${l.reviewed ? "reviewed by Tyler" : "not reviewed yet"}</span></h3>
+    <p>${esc(l.deliverable)}. <span class="note">(${esc(l.deliverable_from)})</span></p>
+    <div class="bar"><i style="width:${l.total ? 100 * l.done / l.total : 0}%"></i></div><span class="note">${l.done} of ${l.total} tasks done</span>
+    <details><summary><b>Open tasks</b> · ${l.open.length}</summary>${l.open.map(t => `<div><a href="${t.url}" target="_blank" rel="noopener">${t.id}</a> ${esc(t.title)} <span class="note">(${t.status})</span></div>`).join("") || `<span class="note">none</span>`}</details>
+    <details><summary><b>Parts it owns</b> · ${l.parts.length ? ["concept", "designed", "proven"].map(k => [k, l.parts.filter(id => PART[id].level === k).length]).filter(x => x[1]).map(([k, n]) => `${lv(k)}${n}`).join(" ") : "none"}</summary>${l.parts.map(id => `<div>${lv(PART[id].level)}<a href="${PART[id].url}" target="_blank" rel="noopener">${esc(PART[id].label)}</a>${PART[id].size ? ` <span class="note">${PART[id].size}</span>` : ""}${PART[id].drawn ? "" : ` <span class="note">(not drawn here)</span>`}</div>`).join("")}</details>
+    <div style="margin-top:8px"><b>Owns</b>${l.owns.length ? "" : ` <span class="note">no shared numbers</span>`}</div>${l.owns.map(id => srcBlock(id, true)).join("")}
+    <div style="margin-top:8px"><b>Consumes</b>${l.consumes.length ? "" : ` <span class="note">nothing listed</span>`}</div>${l.consumes.map(id => srcBlock(id, false)).join("")}
+  </div>`).join("") + `</div>`;
 const lanesBtn = document.getElementById("lanesBtn");
 lanesBtn.onclick = () => { lanes.classList.toggle("open"); lanesBtn.classList.toggle("on"); setTimeout(resize, 260); };
 
@@ -454,6 +488,63 @@ function loop(now) {
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
+// ---------- parts: who owns what is drawn, and how settled it is (table in demo/blueprint.json until T-0080) ----------
+// The scene above is still drawn by hand, so each object is matched to its part here, after the fact.
+const tag = (o, id) => { if (o) o.userData.part = id; };
+for (const o of shell.children) {
+  if (!o.isMesh) continue;
+  const g = o.geometry.parameters || {}, x = o.position.x, inWall = x > -W / 2 && x < W / 2;
+  tag(o, o.material === baseMat ? "bin_base" : o.material === glassMat ? "bin_window" : o.position.y > H ? "bin_lid"
+    : !inWall ? (x < 0 ? "lift_tower" : "end_cap") : o.geometry.type === "ExtrudeGeometry" ? "bin_shell_io" : o.position.z < 0 ? "bin_back" : "bin_shell");
+}
+for (const id in trays) tag(trays[id].g, "bin_tray");
+tag(railLo, "track_rail"); tag(railHi, "top_guide"); tag(mast, "mast"); tag(cart, "cart"); tag(carBody, "lift_carriage"); tag(arm, "beam"); tag(head, "pick_head");
+tag(camBody, "camera"); tag(lens, "camera");
+for (const o of scene.children) {               // what is left at the top level: pocket floors and walls, and the boxes in the base
+  if (!o.isMesh || o === ground || o.userData.part || o.geometry.type !== "BoxGeometry") continue;
+  tag(o, o.position.y < -1 ? "base_electronics" : "bin_shell");
+}
+const partOf = o => { for (; o; o = o.parent) if (o.userData.part) return o.userData.part; return null; };
+const FID = { concept: 0xe0a84f, designed: 0x5b9bd5, proven: 0x6cc070 };
+const fidMat = {}, fidGlass = {};
+for (const l in FID) { fidMat[l] = mat(FID[l], { roughness: 0.6 }); fidGlass[l] = mat(FID[l], { roughness: 0.6, transparent: true, opacity: 0.28, depthWrite: false }); }
+let fidelity = false;
+function setFidelity(on) {
+  fidelity = on;
+  scene.traverse(o => {
+    if (!o.isMesh || o.geometry.type === "PlaneGeometry") return;
+    const id = partOf(o); if (!id || stacksGroup === o.parent || heldGroup === o.parent) return;
+    if (on) { if (!o.userData.orig) o.userData.orig = o.material; let inShell = false; for (let q = o; q; q = q.parent) if (q === shell) inShell = true;
+      o.material = (inShell ? fidGlass : fidMat)[PART[id].level]; }
+    else if (o.userData.orig) { o.material = o.userData.orig; o.userData.orig = null; }
+  });
+  document.getElementById("fidBtn").classList.toggle("on", on);
+  const key = document.getElementById("fidkey"), c = BP.share.parts, n = c.concept + c.designed + c.proven;
+  key.style.display = on ? "block" : "none";
+  key.innerHTML = `<b>Parts by fidelity</b><br>` + ["concept", "designed", "proven"].map(l => `${lv(l)}${l}: ${c[l]} of ${n} (${Math.round(100 * c[l] / n)} %)`).join("<br>") + `<br><span class="note">Click a part for its owner and source</span>`;
+}
+document.getElementById("fidBtn").onclick = () => setFidelity(!fidelity);
+const ray = new THREE.Raycaster(), partinfo = document.getElementById("partinfo");
+function pickPart(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera({ x: (cx - r.left) / r.width * 2 - 1, y: -(cy - r.top) / r.height * 2 + 1 }, camera);
+  const hits = ray.intersectObjects(scene.children, true).filter(h => h.object.visible && partOf(h.object) && (shell.visible || !shellHas(h.object)));
+  const inside = hits.find(h => !shellHas(h.object));          // in X-ray the shell is see-through: prefer what is behind it
+  const hit = shellMode === "xray" ? (inside || hits[0]) : hits[0];
+  return hit ? partOf(hit.object) : null;
+}
+const shellHas = o => { for (; o; o = o.parent) if (o === shell) return true; return false; };
+function showPart(id) {
+  partinfo.style.display = id ? "block" : "none";
+  if (!id) return;
+  const p = PART[id];
+  partinfo.innerHTML = `<b>${esc(p.label)}</b><br>${lv(p.level)}${p.level}${p.size ? " · " + p.size + " in cad/" : ""}<br>Owner lane: <b>${p.owner}</b><br>Source: <a href="${p.url}" target="_blank" rel="noopener">${esc(p.source)}</a>` +
+    `<br><span class="note">${p.level === "concept" ? "Drawn here by hand from the twin's parameters; not in cad/ yet. " : ""}Proven when ${p.bench} passes (now: ${esc(p.bench_status || "not requested")})</span>`;
+}
+let downAt = null;
+renderer.domElement.addEventListener("pointerdown", e => downAt = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener("pointerup", e => { if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 4) showPart(pickPart(e.clientX, e.clientY)); downAt = null; });
+
 document.querySelectorAll("[data-shell]").forEach(b => b.onclick = () => setShell(b.dataset.shell));
 setShell("xray"); resize(); go(0, true); requestAnimationFrame(loop);
 </script>

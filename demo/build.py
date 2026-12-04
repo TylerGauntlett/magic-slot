@@ -4,7 +4,9 @@
 Drives the machine twin (`simulation/twin`) through a scripted session — intake with a photo per card, a search,
 retrieval of a buried card (dig, deliver, restore), and one injected missed pick that the controller recovers
 from — and records every motion command as a frame. The frames, the wall geometry (taken from the twin's own
-parameters, nothing typed here) and each lane's progress are inlined into `demo/template.html`, giving one
+parameters, nothing typed here) and the blueprint panel (each lane's deliverable, the shared numbers it owns and
+consumes, and how settled every part and number is: read from the lanes' reports, the interface documents and the
+CAD lock, see `blueprint()`) are inlined into `demo/template.html`, giving one
 self-contained page: `demo/dist/index.html`.
 
     python3 demo/build.py            # writes demo/dist/index.html and demo/dist/trace.json
@@ -193,25 +195,196 @@ def geometry() -> dict:
     }
 
 
-def lanes() -> list[dict]:
+# ---- the blueprint panel (T-0084, ADR-0017 decision 3) -------------------------------------------------------------
+# Each lane's deliverable, the shared numbers it owns and consumes, and how settled every part and number is.
+# Values are read at build time from the files that own them; demo/blueprint.json only says where to look.
+
+REPO_URL = "https://github.com/TylerGauntlett/magic-slot/blob/main/"
+LEVELS = ("concept", "designed", "proven")
+
+
+def level_of(tag: str) -> tuple[str, bool]:
+    """(fidelity level, has an evidence tag) for one evidence tag as written in the source."""
+    t = tag.lower()
+    tagged = any(w in t for w in ("assumed", "measured", "verified", "derived", "tyler"))    # Tyler's own statement is its own source
+    if re.search(r"measured: b-\d+", t):
+        return "proven", True
+    if "assumed" in t or not tagged:
+        return "concept", tagged
+    if "measured" in t or "verified" in t:
+        return "designed", True
+    return "concept", True                      # derived, with nothing measured or verified behind it
+
+
+def _cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def _plain(text: str) -> str:
+    return re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text).replace("**", "").replace("`", "").strip()
+
+
+def numbers_from_markdown(text: str) -> list[dict]:
+    """Every row of every table that has a `Tag` column: the first cell names the number, the tag cell is its evidence."""
+    out, header, section = [], None, ""
+    for line in text.splitlines():
+        if line.startswith("#"):
+            section, header = line.lstrip("# ").strip(), None
+        elif not line.startswith("|"):
+            header = None
+        elif header is None:
+            cells = _cells(line)
+            header = cells if "Tag" in cells else []
+        elif header and not set(line) <= set("|-: "):
+            cells = _cells(line)
+            if len(cells) == len(header):
+                tag = cells[header.index("Tag")]
+                if tag.lower().startswith("same") and out and out[-1]["section"] == section:
+                    tag = out[-1]["tag"]                       # "same": the row above's tag
+                value = " · ".join(_plain(c) for h, c in zip(header[1:], cells[1:]) if h != "Tag" and c not in ("", "—"))
+                out.append({"name": _plain(cells[0]), "value": value, "tag": _plain(tag), "section": section})
+    return out
+
+
+def numbers_from_thresholds(text: str) -> list[dict]:
+    """lanes/qa/thresholds.md: its tagged input table, plus every `TH-` row. The page states that every threshold is
+    [assumed] until a bench result exists; that sentence must still be there for the tag to be given."""
+    out = numbers_from_markdown(text)
+    blanket = "every\nthreshold here is `[assumed]`" in text or "every threshold here is `[assumed]`" in text
+    for line in text.splitlines():
+        cells = _cells(line) if line.startswith("| TH-") else []
+        if len(cells) >= 3:
+            out.append({"name": f"{cells[0]}: {_plain(cells[1])}", "value": _plain(cells[2]),
+                        "tag": "[assumed] until a bench result (stated at the top of the page)" if blanket else "", "section": "thresholds"})
+    return out
+
+
+def numbers_from_python(text: str, after: str) -> list[dict]:
+    out = []
+    for line in text[text.index(after):].splitlines():
+        m = re.match(r"\s*(\w+)\s*(?::\s*[\w.]+)?\s*=\s*([^#]+?)\s*#\s*(\[[^\]]+\].*)$", line)
+        if m:
+            out.append({"name": m.group(1), "value": m.group(2), "tag": m.group(3).strip(), "section": after})
+    return out
+
+
+def numbers_from_manifest(text: str) -> list[dict]:
+    return [{"name": f"{part} size", "value": " × ".join(f"{v:g}" for v in rec["size_mm"]) + " mm",
+             "tag": "[measured: on the built CAD solid; cad/manifest.lock.json, checked by the cad CI job]", "section": "parts"}
+            for part, rec in sorted(json.loads(text).items())]
+
+
+def numbers_from_bom(text: str) -> list[dict]:
+    import csv
+    rows = list(csv.DictReader(text.splitlines()))
+    dates = sorted({r["date_verified"] for r in rows if r.get("date_verified")})
+    tag = f"[verified: each row's vendor page (url column), {dates[-1] if dates else 'no date'}]" if rows and all(r.get("url") and r.get("date_verified") for r in rows) else ""
+    out = [{"name": "Rows priced", "value": str(len(rows)), "tag": tag, "section": "bom"}]
+    for order in sorted({r["order"] for r in rows if r.get("order")}):
+        mine = [r for r in rows if r["order"] == order]
+        out.append({"name": f"{order}: sum of all its lines", "value": f"${sum(float(r['line_total_usd'] or 0) for r in mine):.2f} over {len(mine)} rows", "tag": tag, "section": "bom"})
+    return out
+
+
+def blueprint() -> tuple[dict, list[str]]:
+    """The panel's data and the problems `--check` fails on."""
+    cfg = json.loads((ROOT / "demo" / "blueprint.json").read_text())
+    all_lanes, problems = sorted(board.lanes()), []
     tasks, _ = board.load()
-    rows = []
-    for lane in sorted(board.lanes()):
+
+    # sources of shared numbers: every ICD (owner and consumers from the interfaces index), then the listed files
+    sources = []
+    index = (ROOT / "docs" / "interfaces" / "README.md").read_text()
+    for path in sorted((ROOT / "docs" / "interfaces").glob("ICD-*.md")):
+        text, icd = path.read_text(), path.name[:6]
+        row = next((_cells(l) for l in index.splitlines() if l.startswith(f"| [{icd}]")), None)
+        if row is None:
+            problems.append(f"{path.name} is not in docs/interfaces/README.md, so its shared numbers have no owner")
+            continue
+        owner, consumers = re.findall(r"`(\w+)`", row[2]), re.findall(r"`(\w+)`", row[3])
+        stated = re.search(r"Owner(?: lane)?: `(\w+)`", text)
+        if stated and owner and stated.group(1) != owner[0]:
+            problems.append(f"{path.name} says its owner is {stated.group(1)}; the interfaces index says {owner[0]}")
+        sources.append({"id": icd, "title": _plain(row[1]), "path": f"docs/interfaces/{path.name}", "owner": owner[0] if owner else None,
+                        "consumers": consumers, "numbers": numbers_from_markdown(text)})
+    readers = {"thresholds": numbers_from_thresholds, "cad-manifest": numbers_from_manifest, "bom": numbers_from_bom}
+    for src in cfg["number_sources"]:
+        path = ROOT / src["path"]
+        if not path.exists():
+            problems.append(f"blueprint.json names {src['path']}, which does not exist")
+            continue
+        text = path.read_text()
+        numbers = numbers_from_python(text, src["after"]) if src["kind"] == "python" else readers[src["kind"]](text)
+        sources.append({"id": path.name, "title": src["title"], "path": src["path"], "owner": src.get("owner"), "consumers": src.get("consumers", []), "numbers": numbers})
+    for src in sources:
+        if src["owner"] not in all_lanes:
+            problems.append(f"shared numbers in {src['path']} have no owner lane (got {src['owner']!r})")
+        for lane in src["consumers"]:
+            if lane not in all_lanes:
+                problems.append(f"{src['path']} lists consumer {lane!r}, which is not a lane")
+        for n in src["numbers"]:
+            n["level"], n["tagged"] = level_of(n["tag"])
+        src["url"] = REPO_URL + src["path"]
+
+    # parts: designed when the named CAD part is in the geometry lock, proven when its bench request says it passed
+    lock = json.loads((ROOT / "cad" / "manifest.lock.json").read_text())
+    bench = {}
+    for path in (ROOT / "human" / "bench").glob("B-*.md"):
+        status = re.search(r"Status: ([^\n·]+)", path.read_text())
+        bench[path.name[:5]] = status.group(1).strip() if status else "?"
+    parts = []
+    for part in cfg["parts"]:
+        p = dict(part)
+        if p["owner"] not in all_lanes:
+            problems.append(f"part {p['id']} has no owner lane (got {p['owner']!r})")
+        if p["cad"] and p["cad"] not in lock:
+            problems.append(f"part {p['id']} names CAD part {p['cad']!r}, which is not in cad/manifest.lock.json")
+        if not (ROOT / p["source"]).exists():
+            problems.append(f"part {p['id']} names source {p['source']}, which does not exist")
+        if p.get("bench") and p["bench"] not in bench:
+            problems.append(f"part {p['id']} names bench request {p['bench']}, which does not exist")
+        p["bench_status"] = bench.get(p.get("bench"), "")
+        p["level"] = "proven" if "pass" in p["bench_status"].lower() else "designed" if p["cad"] in lock else "concept"
+        p["size"] = " × ".join(f"{v:g}" for v in lock[p["cad"]]["size_mm"]) + " mm" if p["cad"] in lock else ""
+        p["url"], p["drawn"] = REPO_URL + p["source"], p.get("drawn", True)
+        parts.append(p)
+    named = {p["cad"] for p in parts if p["cad"]} | set(cfg["not_machine_parts"])
+    undrawn = sorted(set(lock) - named)          # drawn in cad/ since this table was written: shown on the page, not a failure
+
+    task_url = {path.name[:6]: REPO_URL + f"tasks/{path.name}" for path in (ROOT / "tasks").glob("T-*.md")}
+    lanes_out = []
+    for lane in all_lanes:
         rec = (ROOT / "lanes" / lane / "RECORD.md").read_text()
-        status = re.search(r"^Status: (.+)$", rec, re.M)
-        mine = [t for t in tasks.values() if t["lane"] == lane]
         summary = re.search(r"## Summary\n\n(.+?)\n\n", rec, re.S)
-        rows.append({
-            "lane": lane,
-            "report": status.group(1) if status else "?",
+        text, origin = (summary.group(1) if summary else ""), f"lanes/{lane}/RECORD.md"
+        if not text or text.startswith("_"):     # report not written yet: the lane's charter says what it is for
+            scope = re.search(r"## Scope\n\n(.+?)\n\n", (ROOT / "lanes" / lane / "LANE.md").read_text(), re.S)
+            text, origin = (scope.group(1) if scope else ""), f"lanes/{lane}/LANE.md"
+        text = " ".join(text.split())
+        deliverable = re.split(r"(?<=[a-z0-9)])\. (?=[A-Z*])", text)[0].rstrip(".")
+        if not deliverable:
+            problems.append(f"lane {lane} has no deliverable: neither its report summary nor its charter scope could be read")
+        status = re.search(r"^Status: (.+)$", rec, re.M)
+        mine = [t for t in tasks.values() if t["lane"] == lane and t["status"] != "dropped"]
+        lanes_out.append({
+            "lane": lane, "deliverable": deliverable, "deliverable_from": origin,
+            "report": status.group(1) if status else "?", "report_url": REPO_URL + f"lanes/{lane}/RECORD.md",
             "reviewed": board.records().get(lane, False),
-            "done": sum(t["status"] == "done" for t in mine),
-            "total": sum(t["status"] != "dropped" for t in mine),
-            "blocked": sum(t["status"] == "blocked" for t in mine),
-            "summary": "" if not summary or summary.group(1).startswith("_") else summary.group(1).strip(),
-            "lane_title": (re.search(r"^# .+", (ROOT / "lanes" / lane / "LANE.md").read_text(), re.M) or [""])[0].lstrip("# "),
+            "done": sum(t["status"] == "done" for t in mine), "total": len(mine),
+            "open": [{"id": t["id"], "title": t["title"], "status": t["status"], "url": task_url.get(t["id"], REPO_URL + "tasks/")} for t in sorted(mine, key=lambda t: t["id"]) if t["status"] != "done"],
+            "owns": [s["id"] for s in sources if s["owner"] == lane],
+            "consumes": [s["id"] for s in sources if lane in s["consumers"] or (lane == cfg["reconciles_all"] and s["owner"] != lane)],
+            "parts": [p["id"] for p in parts if p["owner"] == lane],
         })
-    return rows
+    for lane in set(all_lanes) - {l["lane"] for l in lanes_out}:
+        problems.append(f"lane {lane} has no entry")
+
+    count = lambda items: {lv: sum(i["level"] == lv for i in items) for lv in LEVELS}
+    numbers = [n for s in sources for n in s["numbers"]]
+    data = {"levels": cfg["levels"], "lanes": lanes_out, "sources": sources, "parts": parts, "undrawn_cad_parts": undrawn,
+            "share": {"parts": count(parts), "numbers": count(numbers), "untagged": sum(not n["tagged"] for n in numbers)},
+            }
+    return data, problems
 
 
 def commit() -> str:
@@ -229,10 +402,13 @@ def main() -> int:
         "geometry": geometry(),
         "frames": frames,
         "stats": stats,
-        "lanes": lanes(),
         "names": NAMES,
         "gates": sorted(board.gates()),
     }
+    data["blueprint"], blueprint_problems = blueprint()
+    share = data["blueprint"]["share"]
+    print("blueprint: " + "; ".join(f"{k} " + ", ".join(f"{v} {lv}" for lv, v in share[k].items()) for k in ("parts", "numbers"))
+          + f"; {share['untagged']} numbers without an evidence tag")
     out = ROOT / "demo" / "dist"
     out.mkdir(parents=True, exist_ok=True)
     (out / "trace.json").write_text(json.dumps(data, indent=1))
@@ -243,7 +419,9 @@ def main() -> int:
     print(f"wrote {out / 'index.html'}")
 
     if "--check" in sys.argv:
-        problems = []
+        problems = list(blueprint_problems)
+        if len(data["blueprint"]["lanes"]) != len(board.lanes()):
+            problems.append("the blueprint does not list every lane")
         if not stats["catalog_matches_machine"]:
             problems.append("catalog and twin disagree at the end of the session")
         if stats["cards"] != len(DECK):

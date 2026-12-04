@@ -1,0 +1,37 @@
+{
+  "about": "What the blueprint panel cannot read from anywhere else (T-0084, ADR-0017 decision 3). No value of a number is typed here: this file only says WHERE shared numbers live and who owns them, and which drawn part is which. Interface documents (docs/interfaces/ICD-*.md) are found by themselves; their owner and consumer lanes are read from docs/interfaces/README.md.",
+  "levels": {
+    "concept": "Assumed, or derived from an assumption. Nothing drawn in cad/ and nothing measured",
+    "designed": "A part: drawn in cad/, within 250 mm and matching the geometry lock in CI. A number: measured on the CAD model or in code, or checked against a published source",
+    "proven": "Measured on the bench (a bench request under human/bench/ whose status says it passed)"
+  },
+  "reconciles_all": "sys",
+  "number_sources": [
+    {"path": "lanes/qa/thresholds.md", "kind": "thresholds", "title": "Pass thresholds for bench tests and gates", "owner": "qa", "consumers": ["mech", "fw", "app", "vision", "sim", "elec"]},
+    {"path": "simulation/twin/params.py", "kind": "python", "after": "class FaultRates", "title": "Twin fault rates and timing", "owner": "sim", "consumers": ["app", "qa"]},
+    {"path": "cad/manifest.lock.json", "kind": "cad-manifest", "title": "Printed part sizes (geometry lock)", "owner": "cad", "consumers": ["sim", "mech", "docs", "bom"]},
+    {"path": "release/bom/bom.csv", "kind": "bom", "title": "Bill of materials", "owner": "bom", "consumers": ["docs", "elec", "mech"]}
+  ],
+  "parts": [
+    {"id": "bin_shell", "label": "Storage bin: body, pocket floors and walls", "owner": "cad", "cad": "bin_shell", "source": "cad/parts/bin_shell.py", "bench": "B-003"},
+    {"id": "bin_shell_io", "label": "Input/output bin front with the three tray openings", "owner": "cad", "cad": "bin_shell_io", "source": "cad/parts/bin_shell_io.py", "bench": "B-003"},
+    {"id": "bin_back", "label": "Bin back panel", "owner": "cad", "cad": "bin_back", "source": "cad/parts/bin_back.py", "bench": "B-003"},
+    {"id": "bin_lid", "label": "Lid", "owner": "cad", "cad": "bin_lid", "source": "cad/parts/bin_lid.py", "bench": "B-003"},
+    {"id": "bin_window", "label": "Bin window", "owner": "cad", "cad": "bin_window", "source": "cad/parts/bin_window.py", "bench": "B-003"},
+    {"id": "bin_tray", "label": "Pull-out tray (feed, retrieved, reject)", "owner": "cad", "cad": "bin_tray", "source": "cad/parts/bin_tray.py", "bench": "B-003"},
+    {"id": "bin_base", "label": "Base module", "owner": "cad", "cad": "bin_base", "source": "cad/parts/bin_base.py", "bench": "B-003"},
+    {"id": "bin_key", "label": "Key that joins stacked bins", "owner": "cad", "cad": "bin_key", "source": "cad/parts/bin_key.py", "bench": "B-003", "drawn": false},
+    {"id": "lift_tower", "label": "Lift tower segment (left end)", "owner": "cad", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-003"},
+    {"id": "end_cap", "label": "End cap segment (right end)", "owner": "cad", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-003"},
+    {"id": "track_rail", "label": "Track rail in the base (bought)", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
+    {"id": "top_guide", "label": "Top guide rail under the lid (bought)", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
+    {"id": "cart", "label": "Track cart", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
+    {"id": "mast", "label": "Mast (lift axis)", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
+    {"id": "lift_carriage", "label": "Lift carriage", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
+    {"id": "beam", "label": "Fixed beam (reach axis)", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
+    {"id": "pick_head", "label": "Pick head: sprung suction cup and contact switch", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0002-pick-head.md", "bench": "B-002"},
+    {"id": "camera", "label": "Photo station camera", "owner": "vision", "cad": null, "source": "docs/decisions/ADR-0013-camera-and-pi-placement.md", "bench": "B-001"},
+    {"id": "base_electronics", "label": "Controller board, Pi, pump and valve in the base (boxes only)", "owner": "elec", "cad": null, "source": "docs/interfaces/ICD-02-electrical.md", "bench": "B-002"}
+  ],
+  "not_machine_parts": ["pocket_study", "sample_tray"]
+}
