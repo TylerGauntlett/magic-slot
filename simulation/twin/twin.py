@@ -109,7 +109,7 @@ def default_pockets(roles: dict[int, str] | None = None, capacity: int = P.POCKE
 FAULTS = ("missed", "double", "jam", "blocked", "unseated")
 _NEW_FAULTS = ("blocked", "unseated")     # drawn only when their rate is not zero, so older seeded runs keep their random stream
 COMMANDS = ("home", "park", "goto_pocket", "goto_station", "touch", "grip", "release", "lift", "lights", "tray_release")
-ERRORS = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKET", "E_NO_TOUCH", "E_HOME_FAILED")
+PROPOSED_COMMANDS = ("tray_release",)   # not in ICD-03 yet; `fw` owns the name (T-0072). test_icd.py holds the two lists together
 
 
 class Twin:

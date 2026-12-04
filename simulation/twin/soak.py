@@ -13,13 +13,13 @@ import params as P
 from controller import Controller, Fault
 from twin import Twin
 
-INPUT = 1
 
 
-def run_soak(seed, cards=300, retrievals=15, noise=0.0):
+def run_soak(seed, cards=300, retrievals=15, noise=0.0, layout=P.ENCLOSED_LAYOUT):
     """Intake a collection and pull some cards at the assumed fault rates; a person clears every jam."""
-    twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise))
+    twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=layout)
     c = Controller(twin)
+    INPUT = c.input
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
     stopped = {"jam": 0, "missed": 0, "empty": 0}
 
