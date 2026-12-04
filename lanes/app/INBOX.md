@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Deck-pull and intake times will be re-reported from real move times (T-0082) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0058: the review queue is large (34 % of cards with OCR, 48 % without) and its common item is "name known, pick the printing"; retrieval by name is unaffected, exports with prices are; T-0062 should treat an unreviewed card's printing as uncertain → see `lanes/vision/findings/T-0058.md`
 - from T-0064: a dig that crosses levels costs about 2.5 s each way (trip to the well); keep a scratch pocket per level and plan by level → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
 - from T-0065: a pile on a tray sits 1.8 mm higher than in a storage pocket; without a floor offset per pocket, counts on trays are off by six cards → see `lanes/cad/findings/T-0065.md`

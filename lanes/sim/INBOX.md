@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. You own it: T-0084 (blueprint panel), T-0080 (draw from CAD meshes), T-0081 (collision check in CI), T-0063 (no drawn-only steps), T-0082 (real move times), T-0083 (changes shown on PRs). No physics engine, no Blender → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0059: the twin needs a station move, tray switches, a `power_loss()` and a card that can stay on the cup at a blocked mouth; eight transitions cannot be exercised until then; `controller.py` could be replaced by `software/service/pickplace.py` or kept as the naive baseline (added to T-0063) → see `lanes/app/findings/T-0059.md`
 - from T-0064: time the level change as a trip to the well (`WELL_X_MM`), add a tray-release command (pop to `TRAY_POP_MM`), move `TRAVEL_X/Y` to the enclosed values; `POCKET_MOUTH_MM` (56.5) is stale against finding T-0057 (added to T-0063) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
 - from T-0065: the demo draws the shell 3 mm outside the wall and a 244 mm bin with its own rear wall; real geometry is a 197 mm bin body, separate back panels, a 69.7 × 44.3 mm tray face and runner tails; tray pockets need a floor 1.8 mm higher (sizes in `cad/manifest.lock.json`) → see `lanes/cad/findings/T-0065.md`

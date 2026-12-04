@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Your mechanisms will be collision-checked along every move in CI (T-0081); clearances you assert by arithmetic should also be in the CAD assembly → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0059: ADR-0015 says the user never reaches inside, but a jammed pocket mouth and a card dropped in the corridor need a hand; each tray needs a seated switch the service can read (T-0069, T-0070); `HOME` must raise the head before the reach moves → see `lanes/app/findings/T-0059.md`
 - from T-0065: the rear wall is a separate back panel, so only base, lid and end caps can hold the corridor's back; the tray's rear tab stands 6 mm above the pocket walls; the wall behind a tray is 4.4 mm thick and has no pocket yet for a latch or switch; an open tray droops 1.2 mm from play alone → see `lanes/cad/findings/T-0065.md`
 - from T-0058: the photo-station background should be mid-grey, not black → see `lanes/vision/findings/T-0058.md`
