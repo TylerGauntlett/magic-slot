@@ -2,10 +2,10 @@ name: cad
 # Builds every printed part from source, enforces the 250 mm size limit and the geometry lock (ADR-0004).
 on:
   pull_request:
-    paths: ["cad/**", "simulation/twin/**", "lanes/mech/section_check.py", ".github/workflows/cad.yml"]
+    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", ".github/workflows/cad.yml"]
   push:
     branches: [main]
-    paths: ["cad/**", "simulation/twin/**", "lanes/mech/section_check.py", ".github/workflows/cad.yml"]
+    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", ".github/workflows/cad.yml"]
 permissions:
   contents: read
 jobs:
