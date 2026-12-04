@@ -8,7 +8,7 @@ priority: 1
 depends_on: []
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/parts/bin_tower.py, cad/parts/bin_cap.py, cad/manifest.lock.json, lanes/cad/RECORD.md, lanes/cad/findings/T-0067.md]
-claimed_by: R-20261204-0828-worker-cad
+claimed_by: R-20261204-1506-worker-cad
 ---
 
 ## Goal
