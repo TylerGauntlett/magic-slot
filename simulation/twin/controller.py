@@ -8,7 +8,11 @@ Checks it makes, each of which can be switched off to see what the fault does un
 - vacuum after every pick (ADR-0002 D6): an empty cup is retried, then reported;
 - stack height at every touch (ADR-0002 D3): a pocket whose height is not what the last touch plus the
   catalogued moves predict is marked **suspect**;
-- an optional camera check of every card in transit against the catalog.
+- an optional camera check of every card in transit against the catalog;
+- the tray switches before every job: a tray that is not seated stops the job (`tray_open`).
+
+In a layout with a photo station every look at a card is a trip there: GOTO_STATION, LIGHTS on, picture, LIGHTS off.
+It stays the naive baseline: `software/service/pickplace.py` (lane `app`) is the real state machine.
 """
 from __future__ import annotations
 
@@ -18,12 +22,13 @@ import catalog
 import params as P
 
 
-# A touch above this is not a stack: halfway between a full pocket (100 x 0.305 = 30.5 mm) and the mouth (56.5 mm).
-IN_MOUTH_MM = (P.POCKET_CAPACITY * P.CARD_THICKNESS_MM + P.POCKET_MOUTH_MM) / 2      # 43.5 mm, derived from [assumed]
+# A touch above this is not a stack: halfway between a full pocket (100 x 0.305 = 30.5 mm) and the mouth of a storage
+# pocket (37.8 mm). A tray's mouth is 1.8 mm lower (36.0 mm) and still above it.
+IN_MOUTH_MM = (P.POCKET_CAPACITY * P.CARD_THICKNESS_MM + P.POCKET_MOUTH_MM) / 2      # 34.15 mm, derived from [assumed]
 
 
 class Fault(Exception):
-    """The controller stopped a job. `kind` is one of: missed, jam, empty, mismatch."""
+    """The controller stopped a job. `kind` is one of: missed, jam, empty, mismatch, tray_open."""
 
     def __init__(self, kind: str, pocket_id: int, detail: str = ""):
         super().__init__(f"{kind} at pocket {pocket_id}" + (f": {detail}" if detail else ""))
@@ -51,8 +56,9 @@ class Controller:
 
     def intake(self, dst: int) -> int:
         """File the top card of the input pocket into `dst`. Returns the new card_id."""
+        self._trays_seated()
         self._pick(self.input)
-        printing = self.twin.visible_printing()          # ICD-06 stands here; the twin's camera never misreads
+        printing = self._look()                          # ICD-06 stands here; the twin's camera never misreads
         self._place(dst, kind="intake", src=None, card_id=None, printing=printing, reason="file")
         return self.db.execute("SELECT MAX(card_id) FROM card").fetchone()[0]
 
@@ -62,6 +68,7 @@ class Controller:
             "SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position DESC LIMIT 1", (src,)).fetchone()
         if row is None:
             raise Fault("empty", src, "catalog has no card here")
+        self._trays_seated()
         self._pick(src, expect_card=row[0])
         self._place(dst, kind="transfer", src=src, card_id=row[0], reason=reason)
         return row[0]
@@ -83,6 +90,10 @@ class Controller:
             self.transfer(scratch, src, reason="restore")
         return 2 * above + 1
 
+    def present(self) -> None:
+        """Offer the retrieved pile: press the output tray's latch release so it pops out for a hand to pull."""
+        self.twin.tray_release(self.output)
+
     def sweep(self) -> None:
         """Touch every pocket once so the height check sees each of them (a re-verify pass)."""
         for pocket_id in self.twin.pockets:
@@ -97,6 +108,22 @@ class Controller:
         self.height.pop(move["dst"], None)               # unknown until the next touch
 
     # ---- steps ---------------------------------------------------------------------------------
+
+    def _trays_seated(self) -> None:
+        for pocket_id in self.twin.trays:
+            if not self.twin.tray_seated(pocket_id):
+                raise Fault("tray_open", pocket_id, "push the tray shut until it latches")
+
+    def _look(self) -> str | None:
+        """Take the card on the cup to the camera and read it. Without a station the camera sees it where it is."""
+        t = self.twin
+        if not t.layout.station:
+            return t.visible_printing()
+        t.goto_station()
+        t.lights(True)
+        seen = t.visible_printing()
+        t.lights(False)
+        return seen
 
     def _touch(self, pocket_id: int, carrying: int) -> float:
         measured = self.twin.touch()
@@ -137,7 +164,7 @@ class Controller:
         self.height[src] -= P.CARD_THICKNESS_MM
         if self.verify_in_transit and expect_card is not None:
             expected = self.db.execute("SELECT scryfall_id FROM card_identity WHERE card_id = ?", (expect_card,)).fetchone()[0]
-            if t.visible_printing() != expected:
+            if self._look() != expected:
                 self.suspect.add(src)
 
     def _place(self, dst: int, **move) -> None:

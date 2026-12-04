@@ -6,132 +6,165 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
-Written by R-20261204-0805-worker-cad (T-0032). Decisions 1 and 2 rest on T-0065, merged as pull request #45.
-
-> **Changed since this report was written (R-20261204-0814-synth, 2026-12-04).** ADR-0016 (mechanics, T-0064)
-> merged the same day and changes what is described below:
-> - **A level is 100 mm, not 90.** The bins on `main` are already 101.6 mm tall as printed; the MVP wall is about
->   273 mm high, not 253.
-> - **The wall gains a 120 mm lift tower at its left end and a 50 mm cap at its right**: about 818 mm wide, not 648.
->   These close the corridor's open ends. They are not drawn yet.
-> - Bin sides are to be open above the pocket walls, and the track moves into the base.
->
-> Task T-0067 draws these and rewrites decisions 1 and 2. Until it merges, read the sizes below as the earlier design.
+Written by R-20261204-0805-worker-cad (T-0032). Decisions 1 to 3 rewritten by R-20261204-1506-worker-cad (T-0067)
+for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open above the pockets, track in the base.
 
 ## Summary
 
 This lane turns the machine into printable parts, written as code and built by CI into print files that are rejected
-if they would not fit the A1. The toolchain is chosen and running, a tolerance test print is waiting on the bench
-(B-003), the card pocket's mouth is fitted, and the enclosed bin of ADR-0015 is drawn as eight pieces. **Nothing has
-been printed**: every fit in every part is `[assumed]`. Look first at decision 1: the bin you asked for could not
-keep its own rear wall, so the back of the machine is a row of separate panels.
+if they would not fit the A1. The whole printed shell of the 3 × 2 machine is now drawn as fifteen pieces, and CI
+assembles all 51 of them and checks that nothing overlaps, that the outside is 818 × 247 × 273 mm, that no side has
+an opening, and that nothing printed stands where the retriever travels. **Nothing has been printed**: every fit is
+`[assumed]`. Look first at decision 2: because the retriever's beam now crosses from bin to bin, **an upper bin can
+only be held along its front edge**, like a shelf. That is drawn and it closes, but it is the weakest thing in this
+lane and it needs either a test print or a change in how the retriever moves.
 
 ## Headline decisions
 
 ### 1. Overall form of the finished machine
 
-Chosen: closed, stackable bins on a base, under an unbroken lid, with the track and retriever in a corridor behind the
-pockets (your direction, ADR-0015). Side view of one column, front on the left:
+Chosen: closed, stackable bins on a base, under an unbroken lid (your direction, ADR-0015), with a slim lift tower
+at the left end and a cap at the right (ADR-0016). Front view, then a side view of one column with the front on
+the left:
 
 ```
-        ┌───────────────────────────────┐  lid: one flat plate, 216 × 250 mm
-        ├──────────────────────┐        │
- trays ◀┤  input/output bin    │corridor│◀ back panel (separate piece)
-        ├──────────────────────┤ 50 mm  │
- window ┤  storage bin         │        │◀ back panel
-        ├──────────────────────┴────────┤
-        │  base: pump, valve, boards    │  70 mm
-        └───────────────────────────────┘
-          197 mm bin body       250 mm overall
+ ┌───────┬──────────────┬──────────────┬──────────────┬───┐  lid (5 pieces)
+ │ lift  │ ▭ ▭ ▭ trays  │   window     │   window     │   │
+ │ tower ├──────────────┼──────────────┼──────────────┤cap│  two levels of 100 mm
+ │       │   window     │   window     │   window     │   │
+ ├───────┼──────────────┼──────────────┼──────────────┼───┤
+ │              base: track, pump, valve, boards          │  70 mm
+ └───────┴──────────────┴──────────────┴──────────────┴───┘
+   120        216             216            216        50   = 818 mm
+
+        ┌─────────────────────────────────┐  lid; the top guide rail hangs under it at the back
+        │▛▀▘ lintel                 ░░░░░░│
+ trays ◀┤▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁   ░mast░│◀ back panel (separate piece)
+        │▛▀▘        beam travels    ░░░░░░│
+ window ┤▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  corridor│◀ back panel
+        ├────────────────────┬────────────┤
+        │ pump, valve, boards│ track rail │  base, open along the back from end to end
+        └────────────────────┴────────────┘
+         3 + 194 mm of pockets + 47 + 3   = 247 mm
 ```
 
 | | Value | Tag |
 | --- | --- | --- |
-| Footprint of the MVP wall (3 bins wide) | 648 × 250 mm | [derived] 3 × 216; depth is 3 + 194 + 50 + 3 |
-| Height of the MVP wall (2 bins high) | 253 mm: base 70, two bins of 90, lid 3 | [derived] from `simulation/twin/params.py`, all [assumed] |
-| Largest printed piece | 216 × 250 × 71.6 mm (base) | [measured: `cad/build.py`, PR #45] |
+| Outside of the MVP machine (3 bins wide, 2 high) | 818 × 247 × 273 mm | [measured on the assembled solids: `verify()` in `cad/parts/bin_shell.py`]; inputs [assumed], `simulation/twin/params.py` |
+| Width | 120 tower + 3 × 216 + 50 cap | [assumed] ADR-0016 |
+| Depth | 3 front wall + 194 pockets + 50 corridor, of which the last 3 is the back panel | [assumed]; ADR-0016 says 244 and T-0065 drew 250, see finding T-0067 |
+| Height | 70 base + 2 × 100 + 3 lid | [assumed] ADR-0016 |
+| Largest printed piece | 216 × 247 × 71.6 mm (base) | [measured: `cad/manifest.lock.json`] |
 
-Two things differ from the concept sketched in ADR-0015, both forced by geometry:
+What differs from the concept sketched in ADR-0015, each forced by geometry:
 
-- **The rear wall is separate back panels, one per bin.** The mast travels the full width and stands the full height,
-  so it sweeps the whole corridor; nothing can join a bin to a wall behind it. Base and lid hold the panels.
-- **The corridor's two ends are still open.** An end cap is a proposed task; until it is drawn the machine is not
-  closed at its left and right ends.
+- **The rear wall is separate back panels, one per bin** (T-0065). The mast sweeps the whole corridor, so nothing can
+  join a bin to a wall behind it. The tower and cap are the exception: they are one U-shaped piece per level.
+- **A bin is no longer a closed box by itself** (ADR-0016, T-0067). Above its pockets it has only a front wall and a
+  16 mm deep hollow beam behind it (the lintel). The machine is closed; a single bin is open at both sides and on top.
+- **The ends are closed** by the tower and the cap. CI looks through every side of the assembled machine and fails
+  on any opening wider than about 2.5 mm.
 
-Why: it is what you asked for; the changes are the smallest that make it buildable. Evidence: finding T-0065,
-assembly checks in `cad/parts/bin_shell.py`. Judgment call? The form is yours; the back panel is a judgment call.
+Why: it is what you asked for; the changes are the smallest that make it buildable. Evidence: findings T-0065 and
+T-0067. Judgment call? The form is yours; the back panel, the lintel and the 247 mm depth are judgment calls.
 
 ### 2. Bin shape and how the wall grows
 
-Chosen: one bin is a 3 × 2 block of card pockets, 216 mm wide, 197 mm deep, 90 mm per level, each pocket holding
+Chosen: one bin is a 3 × 2 block of card pockets, 216 mm wide, 197 mm deep, 100 mm per level, each pocket holding
 100 cards. Two variants: the storage bin (front window) and one input/output bin (three pull-out trays for feed,
-retrieved and reject piles).
+retrieved and reject piles), which must sit on the top level.
+
+**How a bin above is held.** The retriever's beam runs just under each level's ceiling and travels the whole wall,
+so nothing may stand above the pocket walls anywhere behind the first 18 mm. The side walls that used to carry the
+bin above are gone. The bin above therefore stands on the lintel of the bin below: a strip 19 mm deep along the
+front. Its weight would tip it backward, so three printed wedge clips per bin, pushed in from the front, hold its
+front edge down. No screws, no tools.
 
 | How it grows | Joint | Tag |
 | --- | --- | --- |
-| Upward | Tongues on a bin's top edge enter grooves under the next bin or the lid; a small bead snaps in as the latch. No screws | [assumed] fits; not printed |
-| Sideways | Bins touch; neighbouring bases are tied by two printed bow-tie keys per seam. Pocket spacing stays 72 mm across bins | [assumed] |
-| Corridor | Add a back panel behind each new bin; the lid goes on last and holds them | [assumed] |
+| Upward | The bin above sits on the lintel, located by two tongues, held down by three wedge clips (about 75 N of pull between them with every pocket full) | [derived from assumed]; not printed |
+| Sideways | Bins touch; neighbouring bases are tied by two printed bow-tie keys per seam. Pocket spacing stays 72 mm across bins. Take off the cap, add base, bins, panels and lid, put the cap back | [assumed] |
+| Corridor | A back panel behind each new bin; the lid goes on last and holds them | [assumed] |
+| The two bought rails | The track rail drops onto two saddles in each base and lines the bases up; the top guide rail snaps into seats under each lid piece and lines the lids up | slot sizes of the rail [assumed], not looked up |
 
-The pocket inside is 64.9 × 90.3 mm for a 63.5 × 88.9 mm card, with a 2.5 mm funnel at its mouth; that fits the
-72 × 97 mm spacing only while the gap around the card stays at or under 0.7 mm per side `[measured on the built
-solid: finding T-0057]`. A tray slides 97 mm out of the front so the whole pile is outside the machine; it hangs on
-two runners that reach into the pocket behind.
+**The weak point, stated plainly.** A full upper bin (600 cards) hangs about 0.4 mm at its back edge, 0.7 mm if PLA
+creeps to half its stiffness, and moves about 0.2 mm between empty and full `[derived: `shelf_sag()`; PLA stiffness
+assumed]`. The room under it is 1.9 mm, so it clears, but 0.2 mm is two thirds of a card, and the machine counts
+cards by height. This is arithmetic, not a measurement. Two ways out are proposed in finding T-0067: a test print of
+one joint, and a rule that the retriever only travels along the wall with its head over the back row, which would
+allow posts between the pockets and cut the sag to under 0.1 mm.
 
-Why: one bin shape, no fasteners, and every piece fits the printer without splitting. Evidence: findings T-0057 and
-T-0065. Judgment call? Yes: see the table below.
+The pocket inside is 64.9 × 90.3 mm for a 63.5 × 88.9 mm card, with a 2.5 mm funnel at its mouth `[measured on the
+built solid: finding T-0057]`. A tray slides 97 mm out of the front so the whole pile is outside the machine; it
+hangs on two runners that reach into the pocket behind. The tray no longer has a tab for the retriever to push:
+ADR-0016 releases a latch instead, and the tab stood where a carried card passes.
+
+Why: one bin shape, no fasteners, every piece fits the printer without splitting, and the retriever has a clear
+path that CI checks. Evidence: findings T-0057, T-0065, T-0067. Judgment call? Yes: see the table below.
 
 ### 3. Materials, number of distinct printed parts, print time and filament
 
 Chosen: **PLA** throughout, PETG only where heat matters (near motors and the camera, RK-11); that list is not yet
-drawn up. Eight distinct printed pieces so far; the pick head (T-0060) and photo station (T-0061) will add more.
+drawn up. Fifteen distinct printed pieces for the shell; the pick head (T-0060) and photo station (T-0061) add more.
 
-| Piece | Per MVP wall | Solid volume each |
+| Piece | Per MVP machine | Solid volume each |
 | --- | --- | --- |
-| Storage bin | 5 | 430 cm³ |
-| Input/output bin | 1 | 366 cm³ |
-| Tray | 3 | 35 cm³ |
-| Back panel | 6 | 58 cm³ |
-| Lid | 3 | 161 cm³ |
-| Base | 3 | 349 cm³ |
-| Base key | 4 | 0.4 cm³ |
+| Storage bin | 5 | 454 cm³ |
+| Input/output bin | 1 | 392 cm³ |
+| Tray | 3 | 34 cm³ |
+| Back panel | 6 | 65 cm³ |
+| Lid | 3 | 160 cm³ |
+| Base | 3 | 346 cm³ |
+| Base key | 8 | 0.4 cm³ |
 | Window pane (clear) | 5 | 7 cm³ |
+| Wedge clip | 9 | 0.1 cm³ |
+| Tower segment | 2 | 144 cm³ |
+| Tower lid | 1 | 88 cm³ |
+| Tower base | 1 | 236 cm³ |
+| Cap segment | 2 | 102 cm³ |
+| Cap lid | 1 | 37 cm³ |
+| Cap base | 1 | 156 cm³ |
 
-Volumes `[measured: cad/manifest.lock.json, PR #45]`. Total about 4.5 litres if printed solid, which would be 5.6 kg
-of PLA at 1.24 g/cm³ `[derived]`; real prints use infill and will be well under that. **Print time and real filament
-use are not known**: no slicer runs in CI yet. Six bins and three bases are fifteen-odd large prints, so expect days
-of printing, not hours `[assumed]`.
+Volumes `[measured: cad/manifest.lock.json]`. 51 pieces, about 5.7 litres if printed solid, which would be 7.1 kg of
+PLA at 1.24 g/cm³ `[derived; density assumed]`; real prints use infill and will be well under that. **Print time and
+real filament use are not known**: no slicer runs in CI yet. About twenty of the pieces are large, so expect days of
+printing, not hours `[assumed]`.
 
-Why: PLA is the A1's default and the easiest to print accurately. Evidence: `human/REVIEW.md` C-09; finding T-0065.
-Judgment call? Yes (C-09).
+Why: PLA is the A1's default and the easiest to print accurately. Evidence: `human/REVIEW.md` C-09; findings T-0065,
+T-0067. Judgment call? Yes (C-09).
 
 ## Free to change without re-approval
 
-- Every clearance and fit: card-to-pocket gap, tongue and groove, snap bead, runner play, key fit.
-- Wall thicknesses, rims, ribs, chamfers, where tongues and keys sit.
-- Whether the stack latch is a snap bead, screws or gravity.
+- Every clearance and fit: card-to-pocket gap, tongue and groove, clip taper, runner play, key fit, rail seats.
+- Wall thicknesses, the lintel's section, webs, chamfers, where tongues, clips and keys sit.
+- How the bin above is held down (wedge clips, screws, a hook), as long as stacking needs no more than a push.
 - The window's size and position, and whether its pane is printed or cut from sheet.
-- Tray internals: runner section, tail length, tab height, how it latches.
-- Ports and mounts inside the base; how pieces are split into files; print orientation and settings.
-- Corridor depth, while lid and base stay printable in one piece (50 mm is the most that fits 250 mm).
+- Tray internals: runner section, tail length, how it latches.
+- Ports, saddles and mounts inside the base; how pieces are split into files; print orientation and settings.
+- Whether the back panel sits inside the 50 mm corridor (247 mm deep, as drawn) or behind it (250 mm).
 
 ## Would need re-approval
 
 - The machine no longer being closed bins that stack, or anything left exposed.
 - The feed, retrieved or reject pile no longer coming out to you at the front.
-- A change in bin footprint or level height that Tyler would see: pockets per bin, cards per pocket, 216 × 250 × 90 mm.
+- A change in bin footprint or level height that Tyler would see: pockets per bin, cards per pocket, 216 × 247 × 100 mm.
+- The tower or the cap getting wider, or a second tower.
 - A lid that is no longer unbroken, or bins that need tools or fasteners to stack.
+- Posts, rails or brackets that show from outside, if the shelf joint turns out too soft.
 - A printed piece that needs a printer larger than the A1, or a main material other than PLA.
-- More than about a dozen distinct printed pieces for the whole machine.
+- More than about twenty distinct printed pieces for the whole machine (the shell is fifteen; the earlier limit of
+  a dozen was written before the tower and cap existed).
 
 ## Supporting ADRs and findings
 
 - `docs/decisions/ADR-0004-cad-toolchain.md` — build123d 0.13.0, one file per part, size and geometry lock in CI.
 - `docs/decisions/ADR-0015-enclosed-modular-bins.md` — the enclosed form, trays, unbroken lid.
+- `docs/decisions/ADR-0016-bin-module-mechanics.md` — fixed beam, lift tower, end cap, track in the base, 100 mm levels.
 - `lanes/cad/findings/T-0012.md` — toolchain trial.
 - `lanes/cad/findings/T-0013.md` and `human/bench/B-003-tolerance-coupon.md` — tolerance test print.
 - `lanes/cad/findings/T-0057.md` — pocket mouth.
-- `lanes/cad/findings/T-0065.md` — bin, tray, back panel, lid, base (merged, PR #45).
+- `lanes/cad/findings/T-0065.md` — bin, tray, back panel, lid, base.
+- `lanes/cad/findings/T-0067.md` — open sides, lintel and clips, tower, cap, trough, rail seats, the assembled wall.
 
 ## What is proven, and how
 
@@ -140,10 +173,14 @@ Judgment call? Yes (C-09).
 | Parts build from source into STEP, STL and 3MF with no screen, identically in a session and on GitHub | CI job `cad`; STL hashes match the lock (finding T-0012) |
 | A part over 250 mm, or one whose shape changed without the lock, is rejected | `cad/tests/test_build.py`, run by CI |
 | A 2.5 mm lead-in fits the 72 × 97 mm pitch at 0.7 mm clearance; a card 3.0 mm off centre still enters | Measured on the built solid (finding T-0057) |
-| Every bin piece is at most 250 mm and one valid solid | CI job `cad` on PR #45 |
-| Bins stacked and side by side do not overlap and leave the corridor open; trays line up with the twin's feed, retrieved and reject pockets; an open tray clears the bin below | Checks inside `cad/parts/bin_shell.py`, run on every build (PR #45) |
+| All fifteen pieces are at most 250 mm and one valid solid each | CI job `cad` |
+| The 51 pieces of the MVP machine fit together with no overlap; the outside is 818 × 247 × 273 mm | `verify()` in `cad/parts/bin_shell.py`, on every build: 66 touching pairs intersected |
+| The machine is closed on all six sides | Same: straight lines of sight through each wall, ignoring slits under 1 mm. Removing one pane, tray or lid makes it fail (finding T-0067) |
+| Nothing printed stands in the beam's sweep, the corridor, the tower well or the track trough; the rail seats fit a 2020 rail as assumed | Same; the push tab T-0065 drew on the tray would fail this check |
+| Trays line up with the twin's feed, retrieved and reject pockets; an open tray clears the bin below | Same (T-0065) |
 
-Not proven by any of this: that printed parts fit, slide, snap or stay stiff. Only a print can show that.
+Not proven by any of this: that printed parts fit, slide, wedge or stay stiff. The shelf joint in particular is a
+calculation on assumed plastic. Only a print can show that.
 
 ## Judgment calls
 
@@ -151,25 +188,32 @@ Not proven by any of this: that printed parts fit, slide, snap or stay stiff. On
 | --- | --- | --- | --- |
 | Filament (C-09) | PLA; PETG only where heat matters | All PETG | Reprint; no design change |
 | Rear wall | Separate back panel per bin | One tall panel per column | One part; bins unchanged |
-| Bin side walls | Solid and thin (1.05 mm); the arm backs out to change bin | Open between bins, with end panels | One cut and one new part; faster moves, a single bin no longer closed |
+| Bin sides | Open above the pockets, as ADR-0016 needs | None with a fixed beam | — |
+| What carries an upper bin | Front lintel and three wedge clips: a shelf | Posts between pockets with a travel rule for the retriever; or a bought rail under each upper level | One function in `bin_shell.py`; the travel rule touches firmware and the twin |
+| Outside depth | 247 mm: back panel inside the 50 mm corridor | 250 mm (panel behind the corridor, 3 mm more room for the mast) | One constant |
+| Tray push tab | Removed | Keep it and carry cards higher | One line; costs level height |
+| End modules | One U-shaped piece per level, rear wall included | Front, side and rear as flat panels | Three part functions |
 | Joining bins sideways | Keys between bases only | Wider bins with their own joints | Changes pocket positions; twin and demo follow |
-| Stack latch | Snap bead, no hardware | Screws, or gravity alone | Small; decide after a test print |
 | Tray pile height | 1.8 mm higher than a storage pocket | Thin the floor under trays to match | One constant |
 | Window | One pane over three slots onto the front row | No window | One block of code |
 | Card clearance | 0.7 mm per side | 1.0 mm, with a 2 mm deeper bin | One constant; see finding T-0057 |
 
-The six bin calls are detailed in finding T-0065.
+Detail in findings T-0065 and T-0067.
 
 ## Waiting on the physical world
 
 - **B-003, tolerance coupon** — can be printed now with nothing to buy. Until it reports, every clearance is `[assumed]`
   (0.2 to 0.7 mm depending on the fit) and no scale correction is applied.
 - **B-004, measure cards** — until it reports, parts use a 63.5 × 88.9 mm card `[assumed]`.
-- No order is needed by this lane. Filament for the full wall will be an order line once a slicer gives real figures.
+- **The shelf joint** — no bench request exists yet; finding T-0067 proposes one (two bins, three clips, a kilogram
+  of cards, a ruler at the back edge).
+- No order is needed by this lane. Filament for the full machine will be an order line once a slicer gives real figures.
 
 ## Missing decisions (each is a proposed task, not a question)
 
+- Whether the shelf joint is stiff enough, or the retriever gets a travel rule so posts can carry the back of each
+  bin (proposed in finding T-0067, for `mech`).
 - Print time, filament and supports per piece: add a slicer step to CI (proposed in finding T-0012).
-- Corridor end caps and base port plugs (proposed in finding T-0065).
-- A test print of the bin joints: tongue and bead, runner in tunnel, key, thin side wall (proposed in finding T-0065).
+- A test print of the joints: lintel and clips, runner in tunnel, key, rail seats (proposed in findings T-0065, T-0067).
+- Mounts in the base for pump, valve, boards, the track motor and the belt idler; the barrel-jack hole.
 - Which pieces are PETG (RK-11): decide once the pick head and photo station are drawn.

@@ -75,10 +75,10 @@
   .bp-num div { padding: 2px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
   .bp-num .tag { display: block; color: var(--dim); font-size: 11px; }
   .bp-num .v { font-variant-numeric: tabular-nums; }
-  #partinfo { position: absolute; left: 14px; top: 12px; max-width: 340px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 12.5px; line-height: 1.45; display: none; }
+  #partinfo { position: absolute; z-index: 2; left: 14px; top: 12px; max-width: 340px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 12.5px; line-height: 1.45; display: none; }
   #partinfo a { color: var(--accent); } #partinfo b { font-size: 13.5px; }
-  #fidkey { position: absolute; right: 14px; top: 12px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.7; display: none; }
-  #hud { position: absolute; left: 14px; bottom: 12px; color: var(--dim); font-size: 12px; pointer-events: none; }
+  #fidkey { position: absolute; z-index: 2; right: 14px; top: 12px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.7; display: none; }
+  #hud { position: absolute; z-index: 2; left: 14px; bottom: 12px; color: var(--dim); font-size: 12px; pointer-events: none; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .25s; }
   @media (max-width: 1000px) { #app { grid-template-columns: 1fr; grid-template-rows: auto 55vh auto auto auto; } aside.left, aside.right { border: 0; } }
 </style>
@@ -143,7 +143,7 @@ document.getElementById("meta").textContent =
 document.getElementById("about").innerHTML =
   `Every motion here is a command sent to the machine twin (<code>simulation/twin</code>), recorded and replayed. ` +
   `Each bin is a closed box with its own lid or the bin above as its roof; the retriever's mast runs in a ${G.enclosure.corridor} mm corridor inside the back of the bins on a track in the base, its beam reaches over the pockets, and it changes level in the lift tower at the left end, and the feed, retrieved and reject piles sit on trays that slide ${G.eject} mm out through the front face, so the pile comes to you; the lid is unbroken, so more bins can stack on top (ADR-0015, concept — the lanes are detailing it; mechanics in ADR-0016; the retriever releasing a tray's latch is unproven, and in the MVP you press the tray face to pop it open). Each pile holds up to ${G.capacity} cards [assumed]. Dimensions come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
-  `(${G.pockets.length} pockets). Machine time uses ${G.seconds_per_move} s per move [assumed]. Card stacks are drawn ${VIS}× thicker. ` +
+  `(${G.pockets.length - G.station.length} pockets and the photo station, which takes ${G.station.length} positions). Machine time uses ${G.seconds_per_move} s per move, plus the trip to the well at ${G.speeds[0]} mm/s and the lift at ${G.speeds[1]} mm/s for each change of level [assumed]. Card stacks are drawn ${VIS}× thicker. ` +
   `Rebuilt by CI on every change to <code>main</code>; it shows what the lanes have decided so far, not a finished design.`;
 const S = DATA.stats;
 document.getElementById("stats").innerHTML = [
@@ -388,12 +388,14 @@ function drawStacks(fr) {
 // ---------- pose per frame ----------
 const WX = X0 + E.well, ZREAR = ZP + PY / 2;     // the well in the lift tower; the head parks there over the rear row line
 const PARK = { x: WX, y: SAFE, z: ZREAR };
+function prevTarget(fr) { for (let i = fr.i - 1; i >= 0; i--) if (!["load", "close", "pull", "search", "photo", "lights"].includes(F[i].op)) return target(F[i]); return PARK; }
 function target(fr) {
-  if (fr.op === "photo") return { x: st.x, y: st.y + SAFE, z: st.z };
-  if (["hook", "eject", "pull"].includes(fr.op)) {        // over the tray; "hook" dips to press the latch release
+  if (fr.station) return { x: st.x, y: st.y + SAFE, z: st.z };   // the twin says the head is over the photo station
+  if (fr.op === "tray_release") {                         // over the tray, dipped to press the latch release
     const w = pocketWorld(byId[fr.pocket]);
-    return { x: w.x, y: w.y + SAFE - (fr.op === "hook" ? 2.5 : 0), z: w.z };
+    return { x: w.x, y: w.y + SAFE - 2.5, z: w.z };
   }
+  if (["load", "close", "pull"].includes(fr.op)) return prevTarget(fr);   // a person's action: the head stays where it was
   if (fr.pocket == null) return PARK;
   const p = byId[fr.pocket], w = pocketWorld(p);
   const n = (fr.stacks[fr.pocket] || []).length;
@@ -423,7 +425,7 @@ const phasesEl = document.getElementById("phases");
 phasesEl.innerHTML = PHASES.map(p => `<div class="phase" data-k="${p.key}"><span class="dot"></span><div>${p.title}<small>${p.sub}</small></div></div>`).join("");
 phasesEl.onclick = e => { const el = e.target.closest(".phase"); if (!el) return; const i = F.findIndex(f => f.phase === el.dataset.k); if (i >= 0) go(i, true); };
 const OPS = { goto_pocket: "travel to pocket", touch: "lower until the switch trips", grip: "pump on", lift: "raise to safe height", release: "vent the cup",
-  home: "home all axes", park: "park", photo: "photograph at the station", load: "stack set on the open feed tray", close: "tray pushed shut", hook: "press the tray's latch release", eject: "springs pop the tray open", pull: "you pull the tray out", search: "catalog query" };
+  home: "home all axes", park: "park", goto_station: "travel to the photo station", lights: "station lights", photo: "photograph at the station", load: "stack set on the open feed tray", close: "you push the tray shut", tray_release: "press the tray's latch release; springs pop it open", pull: "you pull the tray out", search: "catalog query" };
 
 function render(i) {
   const fr = F[i];
@@ -445,8 +447,8 @@ function render(i) {
     return `<div class="p"><b>Pocket ${pid}</b><span class="tag" style="background:#${ROLE_COLORS[role].toString(16).padStart(6, "0")}">${role}</span>
       <ol reversed>${cards.slice().reverse().map((c, k) => `<li class="${k ? "" : "top"}">${NAMES[c] || c}</li>`).join("")}</ol></div>`;
   }).join("") : `<p class="note">Empty.</p>`;
-  if (fr.op === "photo") { const f = document.getElementById("flash"); f.style.opacity = 0.35; setTimeout(() => f.style.opacity = 0, 140); camLight.intensity = 2.5; cone.material.opacity = 0.18; }
-  else { camLight.intensity = 0; cone.material.opacity = 0; }
+  if (fr.op === "photo") { const f = document.getElementById("flash"); f.style.opacity = 0.35; setTimeout(() => f.style.opacity = 0, 140); }
+  camLight.intensity = fr.lit ? 2.5 : 0; cone.material.opacity = fr.lit ? 0.18 : 0;     // the twin's LIGHTS state
 }
 function go(i, jump = false) {
   idx = Math.max(0, Math.min(F.length - 1, i));
@@ -462,7 +464,7 @@ document.getElementById("back").onclick = () => go(idx - 1, true);
 document.getElementById("fwd").onclick = () => go(idx + 1);
 scrub.oninput = () => go(+scrub.value, true);
 const speed = () => +document.getElementById("speed").value;
-const stepMs = () => (["goto_pocket", "park"].includes(F[idx].op) ? (Math.floor(from.y / PZ) === Math.floor(to.y / PZ) ? 900 : 2200) : ["photo", "eject", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
+const stepMs = () => (["goto_pocket", "goto_station", "park"].includes(F[idx].op) ? (Math.floor(from.y / PZ) === Math.floor(to.y / PZ) ? 900 : 2200) : ["photo", "tray_release", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
 
 function resize() {
   const r = stage.getBoundingClientRect();

@@ -3,12 +3,12 @@ id: T-0034
 title: Draft the fw lane architecture record
 lane: fw
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: [T-0015]
 needs: none
 outputs: [lanes/fw/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-1528-worker-fw
 ---
 
 ## Goal

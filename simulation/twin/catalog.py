@@ -61,3 +61,20 @@ def diff(twin, db: sqlite3.Connection) -> dict[int, tuple[list, list]]:
         if b != t:
             out[pocket_id] = (b, t)
     return out
+
+
+def missing_printings(db: sqlite3.Connection) -> list[str | None]:
+    """Printings of the cards in ICD-05's `missing` view (section 3.7): in the catalog, in no pocket, not checked out."""
+    identity = dict(db.execute("SELECT card_id, scryfall_id FROM card_identity"))
+    return sorted((identity.get(card) for (card,) in db.execute("SELECT card_id FROM missing")), key=str)
+
+
+def lost_diff(twin, db: sqlite3.Connection) -> tuple[list, list] | None:
+    """The other half of the consistency check: cards the machine dropped away from any pocket (`twin.lost`) against
+    the catalog's `missing` view. Returns (catalog, truth) as sorted printings when they differ, None when they agree.
+
+    `diff()` cannot see these cards: they are in no pocket on either side. A controller that never writes a
+    `correction` to outside (the reference controller here) disagrees as soon as a card is lost; the service does write it.
+    """
+    believed, truth = missing_printings(db), sorted((c.printing for c in twin.lost), key=str)
+    return None if believed == truth else (believed, truth)

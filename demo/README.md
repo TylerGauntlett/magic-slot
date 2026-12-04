@@ -8,27 +8,50 @@ corridor inside the bins' backs with a fixed beam reaching over the pockets; a l
 retriever changes level, and an end cap at the right, a base module, an unbroken lid, and feed / retrieved / reject trays in the front of one bin. Buttons switch the shell
 between Closed, X-ray and off.
 
-The feed, retrieved and reject piles sit on trays that slide out through the front of one bin. Three things in the
-replay are drawn, not simulated (T-0063 adds them to the twin): the feed tray being pushed shut at the start, and the
-retriever pressing the retrieved tray's latch release at the end so that it pops open (also mechanically unproven),
-followed by a hand pulling it out.
+The feed, retrieved and reject piles sit on trays that slide out through the front of one bin. **Nothing in the replay
+is drawn without the twin doing it** (ADR-0017 decision 2.4, T-0063): a frame is a twin command (`goto_station`,
+`lights`, `tray_release` and the rest), the camera's reading, a person's action that the twin models (stack loaded,
+tray pushed shut, tray pulled out), or the catalog search. `build.py --check` fails on any other frame. The retriever
+popping the retrieved tray is a twin command but mechanically unproven until the bench measures it.
 
 The session: ten cards on the feed tray are picked, photographed over the photo station and filed
 (one pick is forced to miss, and the controller recovers); the catalog is searched; two cards are retrieved, one of
-them from under three others (dig onto scratch, deliver to output, restore). Every frame is a real twin command.
-A "Lanes & reports" drawer shows each lane's task progress and report status, read from the repo at build time.
+them from under three others (dig onto scratch, deliver to output, restore). Moves between the two levels go through
+the well in the lift tower and are charged the detour.
+The **Blueprint** button opens a panel with one card per lane: what it delivers, its report and open tasks, the parts
+it owns, and the shared numbers it owns and consumes, each with its evidence tag. The **Fidelity** button colours
+every part by how settled it is (concept, designed, proven), and clicking a part shows its owner lane and source file.
 
-- **Source of truth.** Geometry comes from `simulation/twin/params.py` and `twin.default_pockets()` only (the enclosure values and
-  `ENCLOSED_ROLES` live there too). To change what the
+- **Source of truth.** Geometry comes from `simulation/twin/params.py` and `twin.default_pockets(layout=P.ENCLOSED_LAYOUT)` only;
+  where the head is, whether the station lights are on and how far each tray is out come from the twin's state in each frame. To change what the
   demo shows, change the twin; do not type dimensions into the template. Card stacks are drawn 4× thicker.
 - **CI.** `.github/workflows/demo.yml` runs `build.py --check` on every pull request (the session must end with the
-  catalog matching the machine, the fault recovered and both cards delivered) and publishes the page to
+  catalog matching the machine, the fault recovered, both cards delivered, a stop over the station before every
+  photo, one `tray_release`, and no frame that is not the twin's) and publishes the page to
   GitHub Pages from `main`: https://tylergauntlett.github.io/magic-slot/
 - **Owner.** `sim` lane (ADR-0014). Any lane whose change alters what the machine looks like or does keeps the demo truthful.
-- **Not shown yet** (each is a task or proposal): the real part outlines from `cad/`, distance-based move times,
-  the enclosed layout as the twin's default and the level change through the lift tower as a timed move (T-0063); real shell geometry (T-0065).
+- **Not shown yet** (each is a task): the real part outlines and shell geometry from `cad/` (T-0079, T-0080; the shell is
+  still drawn 3 mm outside the wall with 244 mm bins, finding T-0065), distance-based move times (T-0082), the tray pile
+  drawn 1.8 mm higher.
 - **README pictures.** `python3 demo/preview.py` renders `preview-closed.png` and `preview-xray.png`, shown in the main
   `README.md`. Re-run it in the same PR whenever the machine's form changes.
+
+## The blueprint panel (T-0084)
+
+Nothing in the panel is typed into the page. `build.py` reads, at build time:
+
+| Shown | Read from |
+| --- | --- |
+| A lane's deliverable | First sentence of the summary in `lanes/<lane>/RECORD.md`; while that is unwritten, the scope in `LANE.md` |
+| Report status, tasks | `RECORD.md`, `human/GATES.md`, `tasks/` |
+| Shared numbers, with tags | Every table with a `Tag` column in `docs/interfaces/ICD-*.md` (owner and consumers from `docs/interfaces/README.md`), plus the files listed under `number_sources` in `demo/blueprint.json`: thresholds, twin fault rates and timing, CAD part sizes, the BOM |
+| A part's fidelity | **designed** when the CAD part named for it in `demo/blueprint.json` is in `cad/manifest.lock.json`; **proven** when its bench request's status says it passed; otherwise **concept** |
+| A number's fidelity | Its tag: `[measured: B-…]` proven; measured on the CAD model or in code, or verified against a source, designed; assumed, derived or untagged, concept |
+
+`demo/blueprint.json` holds only what cannot be read elsewhere: which drawn part is which CAD part, who owns it, and
+where the non-ICD numbers live. It goes away for parts when T-0080 loads the CAD meshes. `--check` fails if a lane has
+no deliverable, a source of shared numbers or a part has no owner lane, or the table names a CAD part, source file or
+bench request that does not exist. A new part in `cad/` that the table does not know is listed on the page, not failed.
 
 ## Where this is going (ADR-0017)
 

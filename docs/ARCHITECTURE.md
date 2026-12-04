@@ -1,125 +1,201 @@
-# Architecture v0
+# Architecture v1
 
-Status: **Approved as baseline at G0, 2026-12-01.**
-This restates spec v0.3 ([source doc](https://claude.ai/artifact/EV9T9fZHuvgc2iLuEvPFSn)) as lanes and
-interfaces. Dimensions, speeds and costs below come from that spec and are **[assumed]** unless they
-carry a `[verified: …]` tag; nothing here has been built. The external claims were audited on 2026-12-01
-(T-0001): `docs/evidence-audit.md` lists every claim, its tag, its source and the lane that owns each open item.
+Status: **Rewritten 2026-12-04 by T-0066** to describe the machine as the lanes have decided it since G0.
+The G0 baseline (v0, approved by Tyler on 2026-12-01) is the previous version of this file in git history
+(last commit 8b7995f); section 8 lists every difference. Since ADR-0014 the repo is agent-owned and changes to this
+file are listed for Tyler in `human/REVIEW.md` rather than approved first.
 
-Since G0 some lanes have proposed designs that differ from this baseline. The approved wording below is kept;
-each affected row carries a note beginning "*Proposal pending in lane record*" that links the proposal
-(ADR-0012). Nothing marked that way is settled until Tyler approves the lane record at G1.
+How settled each part is: the **form** (closed, stackable bins with trays) is Tyler's direction (ADR-0015). The
+concept (stacked pockets, one suction picker) was approved at G0 (ADR-0001). Everything else here comes from ADRs
+at *Proposed*, decided by the owning lane and open to Tyler's override in its lane report. **Nothing has been built**:
+dimensions, speeds and capacities are `[assumed]` or `[derived from assumed]` unless they carry a `[verified: …]`
+or `[measured: …]` tag. `docs/evidence-audit.md` lists the outside claims and which are checked.
 
-## Concept
+This file is an overview. When it disagrees with an interface document in `docs/interfaces/`, the interface
+document is right and this file is out of date.
 
-A wall of identical printed storage blocks, served from the front by one picker carrying a suction
-cup and a camera. The same mechanism does intake, storage and retrieval.
+## 1. Concept
 
-- **Card**: nominally 63 × 88 mm [verified: https://mtg.wiki/page/Card, 2026-12-01], but defined as 2.5 × 3.5 in = 63.5 × 88.9 mm [verified: https://draftsim.com/mtg-card-size/, 2026-12-01]; design pockets for the larger size until cards are measured. 0.305 mm thick, 1.81 g [verified: https://mtg.wiki/page/Card, 2026-12-01].
-- **Storage block**: one printed tray, about 216 × 194 × 90 mm [assumed], with 3 × 2 pockets of up to 100 cards each [assumed]. It fits the A1's 256 × 256 × 256 mm build volume [verified: https://cdn.shopify.com/s/files/1/0635/8247/0318/files/A1_Spec_EN_1.pdf, 2026-12-01]. Blocks bolt together sideways and upward with one joint design.
-- **Pockets are ordered stacks.** Cards are not physically sorted; the catalog knows each card's pocket and depth.
-- **Intake**: face-down stack in the input pocket → picker lifts the top card → camera on the carriage photographs the face → card is filed.
-- **Retrieval**: picker moves the cards above the target to another pocket ("digging"), then delivers the target to the output pocket.
-- **Reserved pockets**: input, output, reject, two scratch.
+A closed box of identical printed **bins**, each holding six **pockets** of up to 100 cards, with one **retriever**
+inside that carries a suction cup. The same mechanism files cards, stores them and brings them back. The 3D demo at
+the top of `README.md` shows the whole process and is the project's blueprint (ADR-0017).
 
-Known trade-off: dense and cheap, but retrieval is sequential. Spec planning figure is 12 s per card
-move [assumed], i.e. several minutes for an average dig. That figure is the *best-case* rate one commercial
-vacuum sorter claims ("up to 300 cards/hour" [verified: https://www.magic-sorter.com/the-machine, 2026-12-01])
-for simpler one-way moves, so treat it as optimistic and plan across 12–30 s until B-002 measures it.
-Pocket depth and placement policy are the tuning knobs.
+- **Card**: nominally 63 × 88 mm [verified: https://mtg.wiki/page/Card, 2026-12-01], but defined as 2.5 × 3.5 in = 63.5 × 88.9 mm [verified: https://draftsim.com/mtg-card-size/, 2026-12-01]. Anything a card goes into is designed for the larger size until bench request B-004 measures real cards (ADR-0012). 0.305 mm thick, 1.81 g [verified: https://mtg.wiki/page/Card, 2026-12-01].
+- **Bin**: a closed box like a large tissue box, 216 × 244 × 100 mm [assumed, ADR-0016], with 3 × 2 pockets in front and a 50 mm **corridor** along the back. It fits the A1's 256 × 256 × 256 mm build volume [verified: https://cdn.shopify.com/s/files/1/0635/8247/0318/files/A1_Spec_EN_1.pdf, 2026-12-01]. Bins stack and sit side by side; the corridors of a wall join into one enclosed shaft. The rear wall is a separate back panel per bin (finding `lanes/cad/findings/T-0065.md`).
+- **Base module** under the bins, 70 mm high [assumed]: the track rail, the pump and valve, the control board and the Pi. Whether it all fits is not yet shown (T-0089).
+- **Lift tower and end cap**: a floorless module 120 mm wide at the left end, where the retriever changes level, parks and homes, and a 50 mm cap at the right end [assumed, ADR-0016].
+- **Lid**: unbroken. The user never reaches inside in normal use (ADR-0015, requirement 5).
+- **Trays**: the feed, retrieved and reject piles sit on three trays that slide out of the front of one bin (the input/output bin), so a pile is loaded and taken outside the machine.
+- **Pockets are ordered stacks.** Cards are not physically sorted; the catalog knows each card's pocket and its depth in the stack.
 
-## System diagram
+### The retriever
+
+Three ordinary motor-driven axes and one small suction cup (ADR-0002, ADR-0003, ADR-0016):
+
+| Axis | What moves | Drive | Travel, first build | Tag |
+| --- | --- | --- | --- | --- |
+| Track (X) | A cart carrying the mast, on one bought aluminium rail in the base | Toothed belt | 649 mm | [derived from assumed] ADR-0016 |
+| Lift (Z) | A carriage on the mast, which stands in the corridor | Leadscrew, 8 mm per turn; 2 mm per turn is the drop-in fallback | 141.3 mm | [derived] ADR-0016 |
+| Reach (Y) | The pick head, along a **fixed beam** that runs from the lift carriage over the pockets | Toothed belt | 117 mm | [derived] ADR-0016 |
+
+The beam does not retract: a rigid arm long enough to reach the front row needs about 185 mm behind the pockets and
+the corridor has 47 mm [derived, ADR-0016]. So the retriever can change level only in the lift tower, which costs
+about 2.5 s of extra travel on an average move between levels [derived; track speed 200 mm/s assumed].
+
+The pick head is a small silicone bellows cup (13 mm nominal) on a sprung plunger with a contact switch. A 24 V pump and a vent
+valve sit still in the base; one tube runs to the cup. Picking two cards at once is the main risk; the defences are
+peel posts on the head, a lip at the pocket mouth, and a check of the stack's height at every touch (one card is
+0.305 mm). None of this is proven until bench request B-002.
+
+### What it does
+
+- **Filing (intake)**: put a face-down stack on the feed tray and push it in. For each card: pick it, hold it over
+  the **photo station** (a fixed camera looking up, ADR-0013), identify it, put it in a pocket. A card that cannot
+  be named goes to the reject tray; a card whose name is certain but whose printing is not is filed and listed in
+  the app for review (C-45). Each card is identified once, at intake (C-07).
+- **Retrieval**: the retriever moves the cards above the wanted one to another pocket ("digging") and leaves them
+  there, then puts the wanted card on the retrieved tray. When the job is done the tray's latch is released and it
+  pops about 18 mm; a hand pulls it out (C-12).
+- **When something goes wrong**: the service on the Pi runs every pick and place as a small state machine
+  (`software/service/STATE_MACHINE.md`, 12 states). It retries a missed pick, repairs a double pick on the spot from
+  two height readings, marks a pocket *suspect* when it cannot be sure, and stops and asks for a person when a card
+  is jammed or dropped.
+
+### Size, capacity and speed
+
+| | First build (3 bins wide × 2 high) | With a third level | Tag |
+| --- | --- | --- | --- |
+| Outside, W × D × H | 818 × 244 × 273 mm | 818 × 244 × 373 mm | [derived from assumed] ADR-0016. The drawn lid and base are 250 mm deep; T-0067 settles which |
+| Pocket positions | 36 | 54 | [derived] 18 per level |
+| Kept back: 3 trays, 2 scratch, 2 for the photo station | 7 | 7 | [assumed] ICD-01 section 3 |
+| Storage pockets | 29 | 47 | [derived] |
+| Cards, every pocket full / at 85 % fill | 2,900 / about 2,465 | 4,700 / about 3,995 | [derived] at 100 cards per pocket [assumed] |
+
+Known trade-off: dense and cheap, but retrieval is sequential. Targets, all `[assumed]` until B-002 measures a
+cycle (`lanes/qa/thresholds.md`): 18 s per filed card, so 100 cards in about 30 minutes; 15 s per pocket-to-pocket
+move; one card back in minutes; the first pull of a new 100-card deck is about 1,930 moves [simulated,
+`lanes/app/findings/T-0019.md`] and runs overnight. Tyler accepted those speeds for the MVP (Q-008). The G0 planning
+figure of 12 s per move was one vendor's best case ("up to 300 cards/hour" [verified:
+https://www.magic-sorter.com/the-machine, 2026-12-01]); plan across 12–30 s until B-002.
+
+## 2. System diagram
 
 ```mermaid
 flowchart LR
-  subgraph Phone/Laptop
-    UI[React web app]
+  subgraph Phone["Phone or laptop"]
+    UI[Web app]
   end
-  subgraph Pi[Raspberry Pi 4]
-    API[FastAPI service]
-    DB[(SQLite catalog + move log)]
-    PLAN[Retrieval / placement planner]
-    REC[Recognition: outline → hash → OCR]
-    MR[Klipper + Moonraker]
-    SCRY[(Scryfall bulk data)]
+  subgraph Pi["Raspberry Pi 4, in the base"]
+    SVC[Service: catalog, planner,<br/>pick-and-place sequencing]
+    REC[Recognition]
+    KL[Klipper + Moonraker]
   end
-  subgraph Machine
-    CAM[Camera + LED lighting]
-    MCU[Printer control board, TMC2209]
-    AX[3 steppers: track X, lift Z, reach Y]
-    VAC[Pump + vent valve + cup]
-    SW[Endstops + cup contact switch]
-    WALL[Printed blocks, track, column]
+  subgraph Base["Base module"]
+    BRD[Control board]
+    VAC[Pump + vent valve]
+    SEN[Vacuum sensor]
   end
-  UI <-->|ICD-04 HTTP| API
-  API --- DB
-  API --- PLAN
-  API --- REC
-  REC --- SCRY
-  CAM -->|CSI| REC
-  API -->|ICD-03 motion commands| MR
-  MR -->|USB| MCU
-  MCU -->|ICD-02 wiring| AX
-  MCU --> VAC
-  SW --> MCU
-  AX ---|ICD-01 mechanical| WALL
+  subgraph Bins["Bins, tower and cap"]
+    RET[Retriever: track, lift, reach,<br/>cup and contact switch]
+    CAM[Photo station: camera + lights]
+    TRAY[Three trays + seated switches]
+    POCK[Printed pockets]
+  end
+  UI <-->|ICD-04| SVC
+  SVC --- REC
+  CAM -->|ICD-06| REC
+  SVC -->|ICD-03, nine commands| KL
+  KL -->|USB| BRD
+  BRD -->|ICD-02| RET
+  BRD --> VAC
+  VAC -.->|one tube| RET
+  SEN -->|ICD-02, to the Pi| SVC
+  TRAY -->|ICD-02, to the Pi| SVC
+  RET ---|ICD-01| POCK
+  SVC ---|ICD-05| DB[(Catalog and move log)]
 ```
 
-## Subsystems and owning lanes
+## 3. Subsystems and owning lanes
 
-| Subsystem | Proposed design (from spec) | Lane |
-| --- | --- | --- |
-| Storage blocks, joints, housing | Printed trays with locating pins and bolts; plinth for electronics | `cad` (geometry from `mech`) |
-| Track (X) | Rack segment on each bottom block, pinion on picker base; fallback: bought aluminium extrusion. *Proposal pending in lane record:* a belt on one bought 2020 V-slot rail across the wall, printed rack as the fallback ([ADR-0003](decisions/ADR-0003-axes.md), `lanes/mech/RECORD.md`) | `mech` |
-| Lift (Z) | Geared stepper climbing a stackable rack column; also does the pick plunge. *Proposal pending in lane record:* a T8 leadscrew on a V-slot column, driven directly with no gearbox ([ADR-0003](decisions/ADR-0003-axes.md), `lanes/mech/RECORD.md`) | `mech` |
-| Reach (Y) | Belt-driven slide, about 200 mm travel [assumed] | `mech` |
-| Pick head | Silicone bellows cup, spring plunger, contact switch; separator lip at pocket mouth against double picks (our own choice: no outside evidence for it was found, so it is unproven until B-002). *Proposal pending in lane record:* adds peel posts on the head and stack-height detection to the lip ([ADR-0002](decisions/ADR-0002-pick-head.md), `lanes/mech/RECORD.md`) | `mech` |
-| Vacuum | Micro diaphragm pump, 3-way valve to vent. *Proposal pending in lane record:* 24 V pump and valve stationary in the plinth, one tube to the cup, vacuum sensor read by the Pi ([ADR-0002](decisions/ADR-0002-pick-head.md), [ADR-0012](decisions/ADR-0012-f1-reconciliation.md), `lanes/mech/RECORD.md`) | `mech` + `elec` |
-| Control electronics | 32-bit 3D-printer board with TMC2209 drivers; 24 V supply; 5 V buck for the Pi. *Proposal pending in lane record:* the Pi on its own official USB-C supply instead of a buck, which means two wall plugs (Q-005) ([ADR-0005](decisions/ADR-0005-controller-and-power.md), `lanes/elec/RECORD.md`) | `elec` |
-| Motion firmware | Klipper on the board, Moonraker API on the Pi; pick and place as macros. *Proposal pending in lane record:* the service on the Pi sequences each pick and place from short named macros, because a macro cannot act on what it has just measured ([finding T-0015](../lanes/fw/findings/T-0015.md), `lanes/fw/RECORD.md`) | `fw` |
-| Camera and lighting | Pi camera on the lift carriage looking up; diffused LED strips. Camera Module 3 Wide focuses from 5 cm, the standard lens from 10 cm [verified: https://cdn.sparkfun.com/assets/c/b/3/a/1/Camera_Module_3_Product_Brief.pdf, 2026-12-01]; a whole card fills the Wide frame only from about 60 mm, so the carriage must reserve that distance. *Proposal pending in lane record:* the standard lens at 110 mm, which needs about 125 mm under the held card; whether the camera stays on the lift carriage is being decided in T-0053 ([ADR-0006](decisions/ADR-0006-camera.md), `lanes/vision/RECORD.md`) | `vision` |
-| Recognition | Card outline → deskew → perceptual hash against Scryfall images → OCR of collector line; low confidence → reject pocket + review queue | `vision` |
-| Catalog and planner | Ordered list per pocket, append-only move log; planner minimises moves for single cards and decklists | `app` |
-| Companion app | Web app served by the Pi; search, retrieve, review queue, calibration screen, Moxfield CSV export | `app` |
-| Parts sourcing | Verified BOM with part IDs and substitutes | `bom` |
-| Guides | Assembly, setup, user manual | `docs` |
-| Verification | Thresholds, bench protocols, cold-read reviews | `qa` |
-| Integration | ICDs, ADRs, risk register, release manifest | `sys` |
-| Simulation | Digital twin and end-to-end tests across all subsystems (ADR-0007) | `sim` |
+| Subsystem | Design | Lane | Decided in |
+| --- | --- | --- | --- |
+| Bins, back panels, lid, base, tower, cap, trays | Printed in pieces of at most 250 mm; bins snap together and bases are keyed; no screws between bins | `cad` (geometry from `mech`) | ADR-0015, ADR-0016, finding `lanes/cad/findings/T-0065.md` |
+| Track (X) | Belt; cart on wheels on one bought 2020 rail in the base, about 750 mm (length availability [assumed], T-0077). A second rail under the lid guides the mast top | `mech` | ADR-0003, ADR-0016 |
+| Lift (Z) | Leadscrew on a one-piece mast in the corridor; the lift must hold with power off (B-002 steps 19–20) | `mech` | ADR-0003, ADR-0016 |
+| Reach (Y) | Belt moving the head along a fixed beam inside a 15 mm band above the pocket walls | `mech` | ADR-0016 |
+| Pick head | Bellows cup, sprung plunger, contact switch, peel posts; lip at the pocket mouth; stack-height check | `mech` | ADR-0002 |
+| Vacuum | 24 V pump and vent valve in the base, one tube to the cup; vacuum sensor read by the Pi | `mech` + `elec` | ADR-0002, ADR-0012 |
+| Control electronics | 3D-printer control board (BIGTREETECH SKR Mini E3 V3.0) with three motors; a 24 V desktop adapter for the machine and the Pi's own USB-C supply: two wall plugs, no mains wiring (C-05) | `elec` | ADR-0005 |
+| Motion firmware | Klipper on the board, Moonraker on the Pi. Nine named commands; the firmware decides nothing from a measurement, because a macro cannot act on what it has just measured [verified, finding `lanes/fw/findings/T-0015.md`] | `fw` | ICD-03 |
+| Camera and lighting | Camera Module 3, standard lens, fixed 110 mm below the held card, two diffused LED strips. The standard lens focuses from 10 cm, the Wide from 5 cm [verified: https://cdn.sparkfun.com/assets/c/b/3/a/1/Camera_Module_3_Product_Brief.pdf, 2026-12-01]. Where the station sits is not settled (T-0088) | `vision` (position with `elec`) | ADR-0006, ADR-0013 |
+| Recognition | Card outline → deskew → perceptual hash against Scryfall images → reading the collector line. On 1,200 degraded real card images the name was right 99.8 % of the time and never confidently wrong, but the printing was confidently wrong for 9.2 % [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47286504729, 2026-12-04, finding `lanes/vision/findings/T-0058.md`]; T-0073 replaces the printing rule | `vision` | ICD-06 |
+| Service, catalog and planner | Sequences every pick and place; ordered list per pocket, append-only move log; plans digs and deck pulls | `app` | ICD-05, `lanes/app/RECORD.md` |
+| Companion app | Web app served by the Pi on the home network: add cards, search, retrieve, decks, review, export for Moxfield | `app` | `lanes/app/RECORD.md`, ICD-04 |
+| Machine twin and the demo | A software copy of the machine with faults injected; the 3D demo is built from it and from the CAD parts | `sim` | ADR-0007, ADR-0017 |
+| Parts sourcing | Verified BOM with part IDs and substitutes | `bom` | `release/bom/bom.csv` |
+| Guides | Assembly, setup, user manual | `docs` | — |
+| Verification | Pass thresholds, bench protocols, cold-read reviews | `qa` | `lanes/qa/thresholds.md` |
+| Integration | ICDs, cross-lane ADRs, risk register, release manifest | `sys` | this file |
 
-## Interfaces (ICDs, frozen at G2)
+## 4. Interfaces (ICDs, frozen at G2)
+
+All six exist at Draft in [`docs/interfaces/`](interfaces/README.md), which also lists the open disagreements
+between lanes and who settles each.
 
 | ICD | Boundary | Owner |
 | --- | --- | --- |
-| ICD-01 | Mechanical: coordinate system, pocket pitch, block joint, mounting patterns, envelope each part must stay inside | `mech` |
-| ICD-02 | Electrical: connectors, pin map, voltages, currents, cable lengths | `elec` |
-| ICD-03 | Motion: named commands (home, pick, place, photo position), units, error codes | `fw` |
-| ICD-04 | Service API: endpoints and schemas between app UI and service | `app` |
-| ICD-05 | Catalog schema: card instance, pocket, move log, Scryfall IDs | `app` |
-| ICD-06 | Vision: image in, identification + confidence out; capture geometry and lighting | `vision` |
+| [ICD-01](interfaces/ICD-01-mechanical.md) | Mechanical: frames, pocket grid and numbering, axis travel, the space each part must stay inside | `mech` |
+| [ICD-02](interfaces/ICD-02-electrical.md) | Electrical: supplies, board channels, Pi signals, moving cables | `elec` |
+| [ICD-03](interfaces/ICD-03-motion.md) | Motion: named commands, what the service reads, error strings | `fw` |
+| [ICD-04](interfaces/ICD-04-service-api.md) | Service API: between the web app and the service | `app` |
+| [ICD-05](interfaces/ICD-05-catalog-schema.md) | Catalog schema: cards, pockets, move log, suspect pockets | `app` |
+| [ICD-06](interfaces/ICD-06-vision.md) | Vision: capture geometry and lighting; picture in, identification out | `vision` |
 
-## Build stages (map to phases)
+## 5. Build stages (map to phases)
 
-1. **Recognition bench** (F3, B-001): Pi, camera, lights, software, hand-fed cards. No mechanics.
-2. **Pick rig** (F3, B-002): lift axis, cup, pump, one pocket; 500 pick-and-place cycles, count failures.
-3. **MVP** (F4): the default 3 × 2 wall — six blocks, three track segments, a two-level column — doing
-   intake, storage and retrieval. (*Proposal pending in lane record:* one 700 mm rail in place of three track segments, [ADR-0003](decisions/ADR-0003-axes.md).) Spec capacity: 31 storage pockets, about 2,600 cards in normal use **[assumed]**.
-   Built block by block, so the first block and picker can be exercised before the rest is printed.
-4. **Expansion** (after release): a third level (3 × 3) reaches the 4,000-card target (49 pockets, 4,165 cards at 85 % fill) **[assumed]**.
+0. **Nothing to buy** (now): measure real cards (B-004); print a tolerance coupon (B-003).
+1. **Recognition bench** (F3, B-001): Pi, camera, lights, software, hand-held cards. No mechanics. Order O-001.
+2. **Pick rig** (F3, B-002). Stage 1: the cup on a hand-held handle, 100 picks (O-001). Stage 2: the head on the
+   real lift over one pocket, 500 cycles (order O-002, not yet written). If a cup cannot lift exactly one card, the
+   fallback is a roller feeder per pocket (ADR-0001, option D), which changes the pockets.
+3. **MVP** (F4): the first build above. Six bins, three bases, the tower and cap, one track rail, one two-level
+   mast. 29 storage pockets, about 2,900 cards when full **[assumed]**.
+4. **Expansion** (after release): a third level (a row of bins, a tower and cap segment, a longer mast and screw)
+   brings 47 storage pockets, about 3,995 cards at 85 % fill **[derived from assumed]**: the 4,000-card target (R6)
+   with nothing to spare.
 
-## Top risks
+Virtual work does not wait for any stage: the twin, the demo, the CAD and the software run on `[assumed]` values
+until a bench result replaces them.
 
-| Risk | Mitigation | Proven by |
+## 6. Risks
+
+The working list is [`docs/risks.md`](risks.md): 28 risks, each with one owning lane and the bench test or task
+that would retire it. The ones that could send the concept back to ADR-0001: an undetected double pick (RK-01),
+picks failing too often (RK-02), the stack-height check being too coarse (RK-04), a placed card missing its pocket
+(RK-05). All four wait on B-002.
+
+## 7. G0 decisions
+
+Recorded in `human/GATES.md`. Still in force: the 3 × 2 wall as the MVP, minutes per card accepted, stacked pockets
+with one suction picker, no budget ceiling.
+
+## 8. What changed since the G0 baseline
+
+| G0 baseline (v0) | Now | Source |
 | --- | --- | --- |
-| Double picks or missed picks corrupt the catalog | Separator lip, stack-height check, identify every card in transit. *Proposal pending in lane record:* peel posts on the head as well, and a "suspect pocket" state in the catalog ([ADR-0002](decisions/ADR-0002-pick-head.md), ICD-05 section 3.6) | B-002 |
-| Curled cards break the cup seal | Bellows cup, optional vacuum sensor, retry then reject | B-002 |
-| Retrieval too slow | Shallower pockets, placement policy, batch planning; roller feeder per pocket as fallback | planner simulation, then MVP |
-| Printed racks too imprecise | Contact-switch confirmation at each pocket; extrusion fallback. *Proposal pending in lane record:* no printed racks on the track or lift; pocket positions calibrated on the built machine ([ADR-0003](decisions/ADR-0003-axes.md)) | B-002, MVP |
-| Misidentified printings | OCR cross-check, confidence threshold, review queue | B-001 |
-| Lift drops when unpowered | Geared motor, park low before shutdown, soft stop. *Proposal pending in lane record:* a leadscrew instead of a geared motor; the 8 mm-lead screw may back-drive, so a bench check decides between it and a self-locking 2 mm-lead screw ([ADR-0003](decisions/ADR-0003-axes.md)) | MVP |
-| Camera cannot focus at carriage distance | Datasheet checked (T-0001): Wide lens needs ≥ 60 mm lens-to-card, standard lens ≥ 100 mm; reserve it in ICD-01 | T-0016, then B-001 |
-| Recognition too slow or inaccurate on the Pi alone | No outside example of on-Pi recognition was verified (the cited Pi scanner used a cloud service); measure early | T-0017, then B-001 |
-
-## G0 decisions
-
-Recorded in `human/GATES.md`.
+| A wall of open blocks, served from the front by a picker | Closed, stackable bins with the retriever inside, behind and above the pockets; unbroken lid | ADR-0015 (Tyler, 2026-12-04) |
+| Input, output and reject pockets | Three trays that slide out of the front of one bin | ADR-0015 addendum 2 |
+| Block 216 × 194 × 90 mm | Bin 216 × 244 × 100 mm, with a separate back panel | ADR-0016, finding T-0065 |
+| — | Lift tower (120 mm) and end cap (50 mm); outside 818 × 244 × 273 mm | ADR-0016 |
+| Track: a printed rack on each bottom block | Belt on one bought rail in the base | ADR-0003, ADR-0016 |
+| Lift: a geared motor climbing a printed rack column | Leadscrew on a one-piece mast | ADR-0003, ADR-0016 |
+| Reach: a belt-driven slide, about 200 mm | A head on a fixed beam, 117 mm; levels change only in the tower | ADR-0016 |
+| Separator lip against double picks | Lip, peel posts on the head and a stack-height check; a *suspect pocket* state in the catalog | ADR-0002, ICD-05 |
+| Pump on or near the picker; sensor optional | Pump and valve in the base; vacuum sensor read by the Pi | ADR-0002, ADR-0012 |
+| 5 V buck for the Pi | The Pi's own USB-C supply; two wall plugs | ADR-0005 |
+| Pick and place as firmware macros | Sequenced step by step by the service on the Pi | finding T-0015, ICD-03 |
+| Camera on the lift carriage, photographing every card moved | Fixed photo station; each card identified once, at intake | ADR-0006, ADR-0013 |
+| Low confidence → reject pocket | Three outcomes: exact, name only (filed and listed for review), none (reject tray) | ICD-06, finding T-0058 |
+| 31 storage pockets, about 2,600 cards; 49 and 4,165 with a third level | 29 and about 2,900 full; 47 and about 3,995 at 85 % fill | ICD-01 section 3 |
+| 12 s per move as the planning figure | Targets of 18 s per filed card and 15 s per move | `lanes/qa/thresholds.md`, Q-008 |
+| Top risks: eight rows here | `docs/risks.md` | finding `lanes/sys/findings/T-0002.md` |

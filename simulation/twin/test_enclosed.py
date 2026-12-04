@@ -1,0 +1,294 @@
+"""The enclosed machine of ADR-0015 and ADR-0016 in the twin (T-0063): photo station, level change in the well,
+front trays, power loss and a card that stays on the cup at a blocked mouth."""
+import pytest
+
+import catalog
+import params as P
+from controller import Controller, Fault
+from twin import MotionError, Twin, default_pockets
+
+L = P.ENCLOSED_LAYOUT
+FEED, OUT, REJECT = 28, 29, 30
+STATION, BAY = L.station
+LOW, LOW2, HIGH = 6, 7, 26             # storage: two on the bottom level, one on the top level
+MOVE = P.Params(faults=P.FaultRates()).seconds_per_move
+
+
+def machine(cards=("a", "b", "c"), **faults):
+    t = Twin(params=P.Params(faults=P.FaultRates(**faults), touch_noise_mm=0.0), layout=L)
+    t.load(FEED, list(cards))
+    t.home()
+    return t
+
+
+def pick(t, pocket):
+    t.goto_pocket(pocket); t.touch(); t.grip(); t.lift()
+
+
+def place(t, pocket):
+    t.goto_pocket(pocket); h = t.touch(); t.release(); t.lift()
+    return h
+
+
+# ---- layout ---------------------------------------------------------------------------------------------
+
+def test_enclosed_layout_has_29_storage_pockets_and_no_station_pockets():
+    pockets = default_pockets(layout=L)
+    assert len(pockets) == 34 and sum(p.role == "storage" for p in pockets) == 29
+    assert {p.pocket_id for p in pockets if p.tray} == {FEED, OUT, REJECT}
+    assert {p.role for p in default_pockets(layout=L, with_station=True) if p.pocket_id in L.station} == {"station"}
+
+
+@pytest.mark.parametrize("position", [STATION, BAY])
+def test_a_station_position_cannot_be_addressed_or_catalogued(position):
+    t = machine()
+    with pytest.raises(MotionError) as e:
+        t.goto_pocket(position)
+    assert e.value.code == "E_UNKNOWN_POCKET"
+    with pytest.raises(KeyError):
+        t.load(position, ["x"])
+    db = catalog.new_db(t.pockets.values())
+    assert db.execute("SELECT COUNT(*) FROM pocket WHERE pocket_id = ?", (position,)).fetchone()[0] == 0
+
+
+def test_bare_roles_still_build_all_36_positions_for_cad():
+    pockets = default_pockets(P.ENCLOSED_ROLES)                  # cad/parts/bin_shell.py calls it this way
+    assert len(pockets) == 36 and not any(p.tray for p in pockets)
+
+
+def test_a_tray_floor_is_higher_so_its_mouth_reads_lower():
+    t = machine()
+    assert t.pockets[FEED].floor_mm - t.pockets[LOW].floor_mm == pytest.approx(P.TRAY_FLOOR_RISE_MM)
+    assert t.pockets[LOW].mouth_mm == P.POCKET_MOUTH_MM == 37.8
+    assert t.pockets[FEED].mouth_mm == 36.0
+    assert t.pockets[FEED].mouth_mm > P.POCKET_CAPACITY * P.CARD_THICKNESS_MM      # a full tray is still below its mouth
+
+
+# ---- photo station --------------------------------------------------------------------------------------
+
+def test_the_camera_sees_a_card_only_at_the_station_with_the_lights_on():
+    t = machine()
+    pick(t, FEED)
+    assert t.visible_printing() is None                          # over the feed tray
+    t.goto_station()
+    assert t.at_station and t.at is None
+    assert t.visible_printing() is None                          # dark
+    t.lights(True)
+    assert t.visible_printing() == "c"
+    t.goto_pocket(HIGH)
+    assert not t.at_station and t.visible_printing() is None
+
+
+def test_station_refusals():
+    t = machine()
+    pick(t, FEED)
+    t.goto_station()
+    with pytest.raises(MotionError) as e:
+        t.touch()                                                # no floor under the card
+    assert e.value.code == "E_NO_TOUCH" and not t.down and [c.printing for c in t.held] == ["c"]
+    t.goto_pocket(HIGH); t.touch()
+    with pytest.raises(MotionError) as e:
+        t.goto_station()
+    assert e.value.code == "E_HEAD_DOWN"
+    open_wall = Twin()
+    open_wall.home()
+    with pytest.raises(MotionError):
+        open_wall.goto_station()
+
+
+def test_a_card_released_over_the_station_is_lost_not_filed():
+    t = machine()
+    pick(t, FEED); t.goto_station(); t.release()
+    assert [c.printing for c in t.lost] == ["c"] and t.count() == 3
+    assert t.events[-1][0] == "dropped"
+
+
+def test_intake_stops_over_the_station_and_files_what_the_camera_read():
+    t = machine()
+    seen = []
+    go = t.goto_station
+    t.goto_station = lambda: (seen.append(t.held[0].printing), go())[1]
+    c = Controller(t)
+    for _ in range(3):
+        c.intake(HIGH)
+    assert seen == ["c", "b", "a"]
+    assert t.printings() == {HIGH: ["c", "b", "a"]} and catalog.diff(t, c.db) == {}
+    assert not t.lit                                             # the controller switches the lights off again
+
+
+# ---- level change in the well ---------------------------------------------------------------------------
+
+def test_a_same_level_travel_costs_half_a_move_and_no_well_trip():
+    t = machine()
+    t.goto_pocket(LOW); t.goto_pocket(LOW2)
+    assert t.clock_s == MOVE and t.well_trips == 0
+
+
+def test_a_level_change_is_a_trip_to_the_well_with_its_time():
+    t = machine()
+    t.goto_pocket(LOW)                                           # column 5, bottom level: 73 + 5 x 72 = 433 mm from the well
+    before = t.clock_s
+    t.goto_pocket(HIGH)                                          # column 7, top level: 577 mm from the well
+    detour = 433 + 577 - (577 - 433)                             # back to the well and out again, less the direct run
+    assert t.clock_s - before == pytest.approx(MOVE / 2 + detour / P.TRACK_SPEED_MM_S + P.PITCH_Z_MM / P.LIFT_SPEED_MM_S)
+    assert t.well_trips == 1 and t.events[-1] == ("level_change", HIGH, ())
+
+
+def test_leaving_the_well_for_the_top_level_costs_the_lift_but_no_detour():
+    t = machine()
+    t.goto_pocket(HIGH)
+    assert t.clock_s == pytest.approx(MOVE / 2 + P.PITCH_Z_MM / P.LIFT_SPEED_MM_S)
+    t.park(); t.goto_pocket(FEED)                                # still on the top level
+    assert t.well_trips == 1
+
+
+def test_home_ends_in_the_well_on_the_bottom_level():
+    t = machine()
+    t.goto_pocket(HIGH); t.touch()
+    t.home()                                                     # safe with the cup down (ICD-03)
+    assert (t.at, t.down, t.level, t.x_mm) == (None, False, 0, 0.0)
+
+
+# ---- trays ----------------------------------------------------------------------------------------------
+
+def test_tray_release_pops_a_seated_tray_and_opens_its_switch():
+    t = machine()
+    assert t.tray_seated(OUT)
+    before = t.clock_s
+    t.tray_release(OUT)
+    assert t.trays[OUT] == P.TRAY_POP_MM and not t.tray_seated(OUT) and t.at == OUT
+    assert t.clock_s - before == pytest.approx(MOVE / 2 + P.PITCH_Z_MM / P.LIFT_SPEED_MM_S + P.TRAY_PRESS_S)
+    t.tray_release(OUT)                                          # already out: nothing more happens
+    assert t.trays[OUT] == P.TRAY_POP_MM
+    t.pull_tray(OUT)
+    assert t.trays[OUT] == P.TRAY_EJECT_MM
+    assert t.push_tray(OUT) and t.tray_seated(OUT)
+
+
+def test_tray_release_refusals():
+    t = machine()
+    with pytest.raises(MotionError) as e:
+        t.tray_release(LOW)                                      # not a tray
+    assert e.value.code == "E_UNKNOWN_POCKET"
+    t.goto_pocket(HIGH); t.touch()
+    with pytest.raises(MotionError) as e:
+        t.tray_release(OUT)
+    assert e.value.code == "E_HEAD_DOWN"
+    with pytest.raises(ValueError):
+        t.tray_seated(LOW)
+
+
+def test_a_pulled_out_tray_gives_no_touch_and_no_pick():
+    t = machine()
+    t.pull_tray(FEED)
+    t.goto_pocket(FEED)
+    with pytest.raises(MotionError) as e:
+        t.touch()
+    assert e.value.code == "E_NO_TOUCH"
+    t.grip(); t.lift()
+    assert not t.held and len(t.pockets[FEED].stack) == 3
+
+
+def test_an_unseated_tray_reads_open_and_its_cards_ride_off_centre():
+    t = machine()
+    t.pull_tray(FEED)
+    t.force_next("unseated")
+    assert not t.push_tray(FEED)
+    assert t.trays[FEED] == P.TRAY_UNSEATED_MM and not t.tray_seated(FEED)
+    assert t.events[-1][0] == "tray_unseated"
+    pick(t, FEED)                                                # a controller that ignores the switch
+    assert t.carry_offset_mm == P.TRAY_UNSEATED_MM
+    t.goto_pocket(HIGH)
+    t.xy_error_mm = (0.6, 0.0)                                   # 2.0 + 0.6 is beyond the 2.5 mm lead-in
+    assert t.touch() == t.pockets[HIGH].mouth_mm
+    assert [c.printing for c in t.pockets[HIGH].lodged] == ["c"]
+
+
+def test_the_controller_refuses_to_work_with_a_tray_open():
+    t = machine()
+    c = Controller(t)
+    t.pull_tray(OUT)
+    with pytest.raises(Fault) as f:
+        c.intake(HIGH)
+    assert f.value.kind == "tray_open" and f.value.pocket_id == OUT
+    t.push_tray(OUT)
+    c.intake(HIGH)
+    c.present()
+    assert t.trays[OUT] == P.TRAY_POP_MM
+
+
+# ---- blocked mouth, power loss --------------------------------------------------------------------------
+
+def test_a_blocked_mouth_can_leave_the_card_on_the_cup():
+    t = machine()
+    pick(t, FEED)
+    t.goto_pocket(HIGH)
+    t.force_next("blocked")
+    assert t.touch() == t.pockets[HIGH].mouth_mm
+    assert [c.printing for c in t.held] == ["c"] and t.vacuum_ok() and not t.pockets[HIGH].lodged
+    t.lift()
+    assert place(t, HIGH) == pytest.approx(P.CARD_THICKNESS_MM)  # a fresh approach goes in
+    assert t.printings()[HIGH] == ["c"]
+
+
+def test_letting_go_on_a_blocked_mouth_leaves_the_card_in_the_mouth():
+    t = machine()
+    pick(t, FEED)
+    t.goto_pocket(HIGH)
+    t.force_next("blocked")
+    t.touch(); t.release(); t.lift()
+    assert [c.printing for c in t.pockets[HIGH].lodged] == ["c"] and HIGH not in t.printings()
+
+
+def test_zero_rate_new_faults_do_not_disturb_older_seeded_runs():
+    def run(**faults):
+        t = Twin(params=P.Params(faults=P.FaultRates(missed=0.02, double=0.01, jam=0.005, **faults), seed=3))
+        t.load(1, [str(i) for i in range(40)])
+        t.home()
+        for _ in range(30):
+            pick(t, 1)
+            if t.held:
+                place(t, 6)
+        return t.events
+    assert run() == run(blocked=0.0, unseated=0.0)
+
+
+@pytest.mark.parametrize("where, lands", [("down", "stack"), ("up", "mouth"), ("station", "lost"), ("well", "lost")])
+def test_power_loss_drops_the_card_where_the_head_is(where, lands):
+    t = machine()
+    pick(t, FEED)
+    if where == "station":
+        t.goto_station(); t.lights(True)
+    elif where == "well":
+        t.park()
+    else:
+        t.goto_pocket(HIGH)
+        if where == "down":
+            t.touch()
+    t.power_loss()
+    assert not t.held and not t.pump and not t.lit and not t.homed and t.count() == 3
+    assert {"stack": t.printings().get(HIGH) == ["c"], "mouth": len(t.pockets[HIGH].lodged) == 1, "lost": len(t.lost) == 1}[lands]
+    assert t.down == (where == "down")                           # the lift holds; the cup is still where it was
+    for command in (t.park, lambda: t.goto_pocket(LOW), t.goto_station, t.touch, lambda: t.tray_release(OUT)):
+        with pytest.raises(MotionError) as e:
+            command()
+        assert e.value.code == "E_NOT_HOMED"
+    t.home()
+    assert not t.down and t.at is None
+    t.goto_pocket(LOW)
+
+
+# ---- consistency ----------------------------------------------------------------------------------------
+
+def test_lost_diff_compares_dropped_cards_with_the_missing_view():
+    t = machine()
+    c = Controller(t)
+    first = c.intake(HIGH)
+    assert catalog.lost_diff(t, c.db) is None
+    pick(t, HIGH); t.park(); t.release()                         # the card falls in the well
+    assert catalog.diff(t, c.db) == {HIGH: (["c"], [])}
+    assert catalog.lost_diff(t, c.db) == ([], ["c"])             # the catalog does not know yet
+    with c.db:                                                   # what the service writes (ICD-05 section 3.7)
+        c.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, reason) VALUES ('t', ?, 'correction', ?, NULL, 'dropped')", (first, HIGH))
+    catalog.rebuild_placement(c.db)
+    assert catalog.diff(t, c.db) == {} and catalog.lost_diff(t, c.db) is None
