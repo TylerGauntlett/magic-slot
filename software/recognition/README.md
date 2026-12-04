@@ -1,7 +1,8 @@
 # recognition — offline prototype of card identification
 
-Task T-0017. Takes a photo of one card and names the exact printing (a Scryfall card `id`) with a
-confident / not-confident flag, or says it found no card. It is the first working shape of the pipeline in
+Tasks T-0017, T-0058, T-0073. Takes a photo of one card and names the card, then the exact printing (a Scryfall
+card `id`) when it can be certain of it; otherwise it says "name certain, printing one of these ids", or that it
+found no card. It is the first working shape of the pipeline in
 `docs/ARCHITECTURE.md`: card outline → straighten → perceptual hash against a reference library → OCR of the
 collector line to tell reprints apart → low confidence goes to review.
 
@@ -12,14 +13,14 @@ of them: that is `RESULTS.md`. Photographs from the machine's own camera are ben
 
 | File | What |
 | --- | --- |
-| `recog.py` | The pipeline: `locate`, `warp`, `hash_card`, `ocr_collector_line`, `Index.identify`, and `read_bulk` (streams a Scryfall bulk file) |
+| `recog.py` | The pipeline: `locate`, `warp`, `hash_card`, `ocr_collector_line`, `printed_line` (what a printing prints), `Index.measure` + `Index.decide` (= `Index.identify`), and `read_bulk` (streams a Scryfall bulk file) |
 | `synth.py` | Draws stand-in cards and turns them into "camera photos" at three difficulty levels |
 | `cli.py` | `demo-data`, `build-index`, `identify` |
 | `evaluate.py` | Runs the accuracy and speed scenarios on stand-in cards and prints `RESULTS-synthetic.md` |
 | `real_eval.py` | Chooses a sample from Scryfall's Default Cards, downloads its images, scores degraded copies, prints `RESULTS.md`. Run by `.github/workflows/vision-real.yml` |
 | `RESULTS.md` | Results on real card images, copied from the linked CI run |
 | `RESULTS-synthetic.md` | Results on stand-in cards (T-0017) |
-| `test_recog.py` | 11 tests |
+| `test_recog.py` | 17 tests |
 
 Needs Python 3 with `numpy`, `opencv-python` and `Pillow`, and the `tesseract` program with English data
 (on Raspberry Pi OS: `sudo apt install tesseract-ocr python3-opencv python3-pil` `[assumed]`, not run on a Pi).
@@ -39,8 +40,8 @@ python3 software/recognition/cli.py build-index --bulk /tmp/demo/bulk.json --ima
 python3 software/recognition/cli.py identify --index /tmp/demo/index.npz /tmp/demo/photos/*.jpg
 ```
 
-`identify` prints one JSON line per photo: `id`, `name`, `set`, `collector_number`, `confident`, `confidence`,
-`reason`, `hash_distance`, `seconds`.
+`identify` prints one JSON line per photo: `id`, `name`, `set`, `collector_number`, `confident`,
+`name_confident`, `candidates`, `confidence`, `reason`, `hash_distance`, `seconds`.
 
 ### Running it on real Scryfall data
 
@@ -51,7 +52,8 @@ copy `results-real.md` from the run's `vision-real-results` artifact (or its job
 ```
 python3 software/recognition/real_eval.py sample --out DATA      # 1 API request + the bulk file; writes sample.json
 python3 software/recognition/real_eval.py fetch  --data DATA      # images of the sample; skips files already there
-python3 software/recognition/real_eval.py eval   --data DATA      # prints RESULTS.md
+python3 software/recognition/real_eval.py annotate --data DATA --out LINES   # promo fields for the sample + a census of every printing
+python3 software/recognition/real_eval.py eval   --data DATA --extra LINES   # prints RESULTS.md
 ```
 
 The rules of Scryfall that these commands follow are quoted at the top of `real_eval.py`. In short: image
@@ -72,12 +74,31 @@ Things the first real run settled (details in `lanes/vision/findings/T-0058.md`)
    border vanished into a black background.
 2. **Hash**: each guess is straightened to 488 × 680, both ways up, and reduced to a 256-bit perceptual hash of
    the card inside its border. The nearest reference hash gives the card **name**.
-3. **Printing**: the collector line (bottom left) is read with tesseract and compared with every printing of
-   that name. A printing wins only if its collector number was read and no other printing matches as well.
-   Characters OCR commonly swaps (O/0, I/1, S/5, B/8, Z/2, G/6) are treated as equal in set codes.
-4. **Confidence**: confident only if the hash is close, no other card name is nearly as close, and either the
-   card has one printing or the collector line settled it. Everything else is "not confident" with a best
-   guess and a reason, for the review queue.
+3. **What each printing prints** (`recog.printed_line`, T-0073). Scryfall's `collector_number` and `set` are its
+   labels, not always what is on the card: a prerelease card is `pxln 243s` and prints `243/279 XLN`; a card
+   from The List is `plst MM3-75` and prints `075/249 MM3`. The rule:
+   - *number*: the text after the last `-`, then its first run of digits, leading zeros dropped. No digits, or a
+     set whose cards Scryfall numbers afresh (Mystery Booster: `mb1`, `fmb1`, `mb2`, `cmb1`, `cmb2` `[assumed]`),
+     means the printed number is unknown;
+   - *set codes it may print*: Scryfall's `set`; the same without a leading `p` when it has four or more
+     characters; the text before the `-` in the number. Frames other than 2015 and "future" print no set code
+     in the collector line `[assumed]`;
+   - *plain*: `promo` false, `promo_types` empty, `variation` false, `set_type` not promo or memorabilia, number
+     digits only. Only a plain printing is taken at its word.
+   Two printings **provably print different lines** only if their known numbers differ, or the numbers match and
+   both are plain with different set codes. Anything unknown is not a difference.
+4. **Printing**: the collector line (bottom left) is read with tesseract. Only printings of that name that also
+   look like the photo (hash within 24 bits of the best) can be chosen. Characters OCR commonly swaps (O/0, I/1,
+   S/5, B/8, Z/2, G/6) are treated as equal in set codes.
+5. **Confidence**. The *name* is certain if the hash is close and no other card name is nearly as close. The
+   *printing* is certain only if the name is, and either the card has one printing, or the whole line (number
+   **and** set code) was read, exactly one look-alike printing prints it, and no other look-alike printing could
+   print the same line. Everything else is "not confident": `name_confident` says whether the name stands and
+   `candidates` lists the printings it may be, best first. A prerelease card and its ordinary twin therefore
+   always come back as two candidates; telling them apart needs the stamp, which nothing here looks at yet.
+
+`Index.decide(evidence, rule=...)` also keeps the old rule (`"legacy"`) and a looser one (`"number"`: a number
+without its set code is enough), so `real_eval.py` can score all three on the same photos.
 
 All thresholds are at the top of `recog.py` and are `[assumed]`: they were set on stand-in cards.
 

@@ -70,6 +70,7 @@ def identify(a):
         rec = next((x for x in index.records if x["id"] == r.card_id), {})
         print(json.dumps({"photo": p, "id": r.card_id, "name": r.name, "set": rec.get("set"),
                           "collector_number": rec.get("collector_number"), "confident": r.confident,
+                          "name_confident": r.name_confident, "candidates": r.candidates,
                           "confidence": r.confidence, "reason": r.reason, "hash_distance": r.distance,
                           "seconds": round(sum(r.timings.values()), 3)}))
 

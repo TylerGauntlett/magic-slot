@@ -8,7 +8,7 @@ priority: 1
 depends_on: []
 needs: none
 outputs: [software/recognition/recog.py, software/recognition/RESULTS.md, lanes/vision/findings/T-0073.md]
-claimed_by: R-20261204-0831-worker
+claimed_by: R-20261204-1507-worker-vision
 ---
 
 ## Goal
