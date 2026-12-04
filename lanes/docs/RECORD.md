@@ -6,6 +6,11 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261204-1903-synth, 2026-12-04).** Since this was written: the assembly guide is a Draft with
+> five chapters and 17 steps (T-0106), and the format bent in eight places (T-0115). The cold read is now defined in
+> the qa report (a reader who sees only `release/`). "Not asked to compile firmware" is the fw report's rule, not yet
+> in `STYLE.md` (T-0115); the install route is T-0117. How the guides are delivered is T-0116.
+
 Written by R-20261204-1842-worker (T-0038). It gathers decisions already made in `release/guide/STYLE.md` and
 finding T-0021 (calls C-97 and C-102 in `human/REVIEW.md`); it makes no new design decision. Where a decision is
 missing, it says so and names the task that would make it.

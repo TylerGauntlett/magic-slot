@@ -6,6 +6,16 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261204-1903-synth, 2026-12-04).** Written before T-0090 merged the same hour; T-0113 brings
+> the report up to date. Until then `lanes/qa/thresholds.md` and the bench requests win over this page:
+> - The key marks changed: TH-R1 and TH-R2 are split (a/b), about 50 % of cards asking for a printing is accepted
+>   for the MVP, the tray re-seats within ±0.7 mm (not ±0.25), and TH-H4, TH-E1 and TH-Y7 are new. The "three rows
+>   out of step" are reconciled, and B-001 and B-002 **can** now be read as written (stage 1 still waits on five
+>   printed parts, T-0060).
+> - The `run lock` check works again (T-0078 merged). The twin suite on `main` is 80 passed, 2 failed, 1 expected
+>   failure, not 82 passing (T-0104).
+> - Two of the new marks are being corrected: TH-H4 and TH-R2b's 40-card mark (T-0113).
+
 Written by R-20261204-1827-worker (T-0039). Decisions 1 and 2 gather what `lanes/qa/thresholds.md` (finding T-0020)
 and the four bench requests already say. Decision 3 had never been written down as one thing: it is assembled here
 from `meta/PHASES.md`, `release/MANIFEST.md` and ADR-0017, and the three choices this report adds to them are

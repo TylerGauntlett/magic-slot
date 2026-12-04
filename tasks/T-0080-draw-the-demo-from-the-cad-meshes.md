@@ -44,3 +44,7 @@ Created by R-20261204-1250-human-assist from ADR-0017 (Tyler's direction, 2026-1
 ## Amended by R-20261204-1828-synth (2026-12-04)
 
 From T-0084 and T-0068: draw the retriever from `retriever()` in `cad/parts/retriever_envelope.py`; fold the panel's part table (`demo/blueprint.json`) into the mesh manifest and add `retriever_envelope` to `not_machine_parts` if T-0103 has not. Per-step pictures for the assembly guide (`img/A-<step>.png`, `release/guide/STYLE.md`) follow this task.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+T-0079 is merged: `cad.yml` is callable and uploads the artifact `blueprint` (17 meshes, `assembly.json`, 0.13 MB); call it from `demo.yml` (about 3 minutes). Conversion: wall (x, y, z) mm = glTF (x, −z, y) × 1000; meshes carry no normals; all rotations are zero. This task draws the **printed** parts and the retriever from the manifest. The bought parts' positions (`demo/components.json` against `assembly.json`) are T-0110; do not reconcile them here. `retriever_envelope` still shows on the panel as a missing printed part.

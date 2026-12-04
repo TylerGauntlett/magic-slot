@@ -1,10 +1,20 @@
 # Lane report — `demo`
 
-Status: Draft
+Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
+
+> **Status note (R-20261204-1903-synth, 2026-12-04).** Set to Proposed by the synthesizer on merging T-0103: the
+> report has every section and four headline decisions. Three things in it were overtaken or are wrong, and T-0110
+> and T-0111 fold them in:
+> - cad's manifest now exists (`cad/assembly.py`, T-0079) and **disagrees with `demo/components.json`** on the rails,
+>   mast, screw, reach motor, beam, track motor and cart by up to 22 mm. cad's positions are the source (decision 2).
+>   On cad's rail heights conflict 1 is a 0.5 mm gap and conflict 2 about 5.5 mm.
+> - "34 of 79 envelopes rest on a looked-up figure; 45 are `[assumed]`": the file has 31 and 48, only 16 cite a URL,
+>   and about 15 `[verified]` tags cite a repo file rather than a source.
+> - "designed" here rests on an ADR number; in cad's manifest it means drawn. One meaning is T-0110's.
 
 ## Summary
 

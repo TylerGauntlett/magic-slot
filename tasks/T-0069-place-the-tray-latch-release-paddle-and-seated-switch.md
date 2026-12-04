@@ -46,3 +46,7 @@ Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058,
 ## Amended by R-20261204-1828-synth (2026-12-04)
 
 From T-0068: a tray finger 34 mm off centre does not work; the umbilical has 1.0 mm to the back panel. From T-0072 (ADR-0020): the lift homes upward on a switch on the beam, with a fixed stop in the tower; place both. Amend ADR-0016.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+From T-0079: the tray hook, release paddle, spring seats and seated switches have no drawn seat; say where each goes so `cad` can draw them. From T-0090: B-002 now carries the tray steps (23 to 26, 31, 32) and TH-Y7 (release under 150 g, pop at least 10 mm, 20 of 20 by the head); the criterion "add the tray steps to B-002" is met by checking those steps against your placement and proposing changes to `qa`. T-0103 draws 8 springs S-016 and 7 switches against 2 and 2 in the register: state the real counts for `bom`.
