@@ -86,9 +86,15 @@ def cmd_sample(a):
     r.raise_for_status()
     listing = r.json()
     entry = next(e for e in listing.get("data", listing) if e.get("type") == "default_cards")
+    print("bulk-data entry:", json.dumps(entry))
+    # The documented field is download_uri; fall back to any file address on the *.scryfall.io origin.
+    uri = entry.get("download_uri") or next(
+        (v for v in entry.values() if isinstance(v, str) and ".scryfall.io/" in v), None)
+    if not uri:
+        sys.exit("no download address in the default_cards entry (printed above)")
     bulk = pathlib.Path(a.tmp) / "default-cards.json"
     t = time.perf_counter()
-    with s.get(entry["download_uri"], stream=True, timeout=300) as resp:
+    with s.get(uri, stream=True, timeout=300) as resp:
         resp.raise_for_status()
         with open(bulk, "wb") as f:
             for chunk in resp.iter_content(1 << 20):
