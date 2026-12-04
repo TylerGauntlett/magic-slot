@@ -1,19 +1,22 @@
 # ICD-03: Motion — named commands between the service and the firmware
 
-Status: Draft (T-0023, 2026-12-04; frozen at G2) · Owner lane: `fw` · Consumer lanes: `app`, `sim`, `qa`
+Status: Draft (frozen at G2) · Owner lane: `fw` · Consumer lanes: `app`, `sim`, `qa`
 
-Drafted by `sys` from finding T-0015 (Klipper), the twin's command set (finding T-0041) and the service state machine
-(`software/service/STATE_MACHINE.md`, finding T-0059). No firmware config exists yet. `fw` owns this file from here on.
+First drafted by `sys` (T-0023) from finding T-0015, the twin's command set (finding T-0041) and the service state
+machine (`software/service/STATE_MACHINE.md`, finding T-0059). Revised by `fw` in T-0072, which wrote the commands
+as Klipper macros in `simulation/klipper/config/machine.cfg` and ran them in the real Klipper in CI. **Where this
+file and that config disagree, the config is wrong: fix it.** What changed in T-0072 is in the change log.
 
 ## What crosses this boundary
 
-The service on the Pi tells the firmware what to do through **nine named commands**, and learns what happened from
-the command's result, three status values and fixed error strings. Raw G-code is **not** part of the interface: the
-service never sends `G0`, `G1` or `G28`, and never sends coordinates.
+The service on the Pi tells the firmware what to do through **eleven named commands**: nine for normal running, one
+for calibration and one for the tray-release upgrade. It learns what happened from the command's result, three
+status values and fixed error names. Raw G-code is **not** part of the interface: the service never sends `G0`,
+`G1` or `G28`, and never sends coordinates.
 
 Transport: Klipper macros, called through Moonraker's `printer.gcode.script`, which returns when the command has
 finished or failed `[verified: https://moonraker.readthedocs.io/en/latest/external_api/printer/, 2026-12-01, by T-0015]`.
-The service uses Moonraker's Unix socket on the same Pi.
+The service uses Moonraker's Unix socket on the same Pi. Nothing has yet been run through Moonraker.
 
 The firmware does **not** decide anything from a measurement. A macro cannot act on what it has just measured
 (finding T-0015), so sequencing, retries, the vacuum check and every height comparison belong to the service.
@@ -24,20 +27,22 @@ The firmware does **not** decide anything from a measurement. A macro cannot act
 
 Units: millimetres, seconds. `POCKET` is the `pocket_id` of ICD-01 section 2.
 
-| Command | Parameters | Does | Leaves the head | Errors |
+| Command | Parameters | Does | Leaves the head | Refuses with |
 | --- | --- | --- | --- | --- |
-| `HOME` | — | Finds all three axes and ends parked in the well. **Must be safe from any position**, including the cup down inside a pocket and the lift sunk after a power cut: the lift rises before the track or reach moves (section 4) | In the well, at travel height | `E_HOME_FAILED` |
-| `PARK` | — | Goes to the well | In the well | `E_NOT_HOMED` |
+| `HOME` | — | Finds all three axes and ends parked in the well. **Safe from any position**, including the cup down inside a pocket and the lift sunk after a power cut (section 4, ADR-0020) | In the well, at the top level's travel height | Klipper's own homing errors (section 3) |
+| `PARK` | — | Goes to the well | In the well, at the top level's travel height | `E_NOT_HOMED`, `E_HEAD_DOWN` |
 | `GOTO_POCKET` | `POCKET=<id>` | Moves the cup over the pocket's calibrated centre at that level's travel height. Routes through the well when the level changes | Over the pocket, up | `E_NOT_HOMED`, `E_HEAD_DOWN`, `E_UNKNOWN_POCKET` |
 | `GOTO_STATION` | — | Holds the cup over the photo station at the picture height | Over the station | `E_NOT_HOMED`, `E_HEAD_DOWN` |
-| `TOUCH` | optional `SAMPLES=<n>` (default 1) | Lowers until the cup's contact switch trips and stops there. The trip height is then readable (section 2) | Down, resting on the stack, card or floor | `E_NOT_HOMED`, `E_NOT_AT_POCKET`, `E_NO_TOUCH` (reached the bottom of the stroke without tripping) |
-| `GRIP` | — | Valve to vacuum, pump on | Unchanged | — |
-| `RELEASE` | — | Valve to vent, pump off | Unchanged | — |
+| `TOUCH` | optional `SAMPLES=<1..5>` (default 1) | Lowers until the cup's contact switch trips and stops there. The trip height is then readable (section 2). **If the head is already down** it first rises 3 mm (never above travel height), so a second touch needs no `LIFT`. With `SAMPLES` above 1 the firmware touches that many times and refuses if they differ by more than 0.05 mm after one retry | Down, resting on the stack, card or floor | `E_NOT_HOMED`, `E_NOT_AT_POCKET` (in the well, at the station, or after a tray release), `E_BAD_PARAMETER`; Klipper's own probe errors (section 3) |
+| `GRIP` | — | Pump on, valve to vacuum | Unchanged | — |
+| `RELEASE` | — | Valve to vent, pump off, waits 300 ms `[assumed]` | Unchanged | — |
 | `LIFT` | — | Raises to the travel height of the current level | Up | `E_NOT_HOMED` |
 | `LIGHTS` | `ON=<0\|1>` | Switches the station lights | Unchanged | — |
+| `SET_POCKET_OFFSET` | `POCKET=<id> DX=<mm> DY=<mm>` | Calibration: stores how far the pocket's real centre is from its drawn one. Kept across restarts. At most ±3.0 mm `[assumed]` | Unchanged | `E_UNKNOWN_POCKET`, `E_BAD_PARAMETER` |
+| `TRAY_RELEASE` | `POCKET=<tray pocket id>` | ADR-0016 upgrade, not used in the MVP (a hand presses the tray face): goes to the tray and presses its latch release by lowering 1.5 mm `[assumed]`, then rises | Up; a `GOTO_POCKET` is needed before the next `TOUCH` | `E_NOT_HOMED`, `E_HEAD_DOWN`, `E_UNKNOWN_POCKET` (not a tray), `E_CARD_HELD` (called after `GRIP` without `RELEASE`) |
 
-`LIFT`, `GOTO_STATION` and `LIGHTS` are new in this draft: the state machine needs the first two and nothing yet
-switched the lights. `LIGHTS` may fold into `GOTO_STATION` if `fw` prefers.
+`GOTO_POCKET` and `PARK` may be sent straight after `GOTO_STATION`: the head is hovering there, not resting, and the
+firmware raises it first. `TOUCH` at the station is refused: that pocket has no floor.
 
 One pick-and-place cycle, as the service issues it:
 
@@ -45,35 +50,63 @@ One pick-and-place cycle, as the service issues it:
 GOTO_POCKET src · TOUCH · GRIP · LIFT · [GOTO_STATION · picture] · GOTO_POCKET dst · TOUCH · RELEASE · LIFT
 ```
 
+**The second touch** (`STATE_MACHINE.md` section 1: a first disagreement with the expected height is not believed).
+Send `TOUCH` again; the firmware backs off 3 mm and touches once more. `TOUCH SAMPLES=3` is a different check: it
+tells the service the touches agree **with each other**, which the firmware can judge, not that they agree with the
+catalog, which only the service can. Use it where repeatability itself is in doubt (calibration, B-002).
+
 ### 2. What the service reads
 
 | Value | Where | Meaning |
 | --- | --- | --- |
-| Touch height | `probe.last_probe_position` after `TOUCH` (not the deprecated `last_z_result`) | Z_motion at which the switch tripped. The service converts it to a height above the pocket floor with its calibration table |
-| Homed axes | `toolhead.homed_axes` | `xyz` when positions can be trusted. Anything less after a restart means the firmware lost position: `HOME` first |
+| Touch height | `probe.last_probe_position` after `TOUCH` (not the deprecated `last_z_result`) | Z_motion at which the switch tripped: 0 is the lift's home at the top of the tower, so heights are **negative** (section 5). The service converts it to a height above the pocket floor with its own per-pocket table |
+| Homed axes | `toolhead.homed_axes` | `xyz` when positions can be trusted. Anything less means `HOME` first: after a restart, after a failed `HOME`, and after the firmware has released the motors on idle |
 | Firmware state | Moonraker `/printer/info`: `ready`, `startup`, `error`, `shutdown` | See section 3 |
 | Cup switch now | `QUERY_PROBE` | "triggered" or "open"; lets the service check the cup is free before a move |
 
-Vacuum is **not** read through the firmware: the sensor is on the Pi's I2C bus (ICD-02 section 3). Tray switches likewise.
+Vacuum is **not** read through the firmware: the sensor is on the Pi's I2C bus (ICD-02 section 3). Tray switches
+likewise. Do not read `output_pin pump` to learn whether the pump runs: the value lags the command
+`[measured: CI job 145165286244, a macro read 0 straight after GRIP]`.
 
 ### 3. Errors
 
-Every error is raised with `action_raise_error` and its message **starts with** one of these strings, so the
-service matches a prefix and nothing else.
+Three kinds. **Tell a shutdown from the rest by the firmware state, not by text.**
 
-| String | Meaning | Card on the cup afterwards |
+**(a) Refused by a command.** The firmware is still `ready`, nothing has moved, the pump is as it was, a held card
+is still held. Klipper wraps the name: the message reads
+
+```
+Error evaluating 'gcode_macro TOUCH:gcode': gcode.CommandError: E_NOT_AT_POCKET
+```
+
+`[measured: CI job 145165286244; the wording is in Klipper v0.14.0 klippy/extras/gcode_macro.py]`. So the service
+**searches the message for one of the names below**; the name is not at the start, and the macro named may be an
+internal one (`_GOTO`). A name may be followed by a few words of detail.
+
+| Name | Meaning |
+| --- | --- |
+| `E_NOT_HOMED` | A move was asked for before `HOME` |
+| `E_HEAD_DOWN` | Sideways travel asked for with the head down |
+| `E_NOT_AT_POCKET` | `TOUCH` asked for when the cup is not over a pocket |
+| `E_UNKNOWN_POCKET` | `POCKET` is not in the wall, or is not a tray where a tray is needed |
+| `E_CARD_HELD` | `TRAY_RELEASE` asked for with the pump running |
+| `E_BAD_PARAMETER` | A parameter is out of its range |
+
+**(b) Klipper's own command errors.** No `E_` name. The firmware is still `ready` and the pump is as it was, but
+the head **has moved**. These are the ones a named command can produce `[measured: each string found in the pinned
+Klipper source by simulation/klipper/facts.sh on every CI run]`:
+
+| Message contains | When | Afterwards |
 | --- | --- | --- |
-| `E_NOT_HOMED` | A move was asked for before `HOME` | still held (nothing moved) |
-| `E_HEAD_DOWN` | Sideways travel asked for with the head down | still held |
-| `E_NOT_AT_POCKET` | `TOUCH` asked for away from a pocket, the station or a tray | still held |
-| `E_UNKNOWN_POCKET` | `POCKET` is not in the table | still held |
-| `E_NO_TOUCH` | The switch never tripped | still held |
-| `E_HOME_FAILED` | A home switch was not found | unknown |
+| `No trigger on … after full movement`, in reply to `TOUCH` | `TOUCH` reached the bottom of the lift's travel and the switch never tripped (the first draft's `E_NO_TOUCH`) | Head at the bottom of its travel; treat the switch as failed, stop |
+| `Probe triggered prior to movement` | `TOUCH` with the switch already pressed, or its wire broken (it is wired normally closed) | Nothing moved |
+| `Probe samples exceed samples_tolerance` | `TOUCH SAMPLES=n`: the touches disagreed twice | Head down on the stack |
+| `No trigger on … after full movement` or `Endstop … still triggered after retract`, in reply to `HOME` | `HOME` could not find a switch (the first draft's `E_HOME_FAILED`) | **Klipper switches the motors off** `[measured: klippy/extras/homing.py, printed by CI job 145172076331]`; position unknown; a person must look |
+| `Move out of range`, `Must home axis first` | Should not happen through the named commands: a calibration offset pushed a pocket outside the travel, or a bug | Nothing moved |
 
-A **refused** command (any row above) leaves the firmware `ready` and the pump as it was. A **shutdown** (state
-`shutdown` or `error`: lost communication, a driver fault, emergency stop) turns pump and valve off, so the card
-is dropped, and loses position. The service tells the two apart from the firmware state, not from the message.
-Recovery from a shutdown is `POST /printer/firmware_restart`, then `HOME`.
+**(c) Shutdown.** State `shutdown` or `error`: lost communication (`Lost communication with MCU`), a driver
+fault, emergency stop (`Shutdown due to webhooks request`). Pump, valve and lights go off, so the card is dropped,
+and position is lost. Recovery is `POST /printer/firmware_restart`, then `HOME`.
 
 Emergency stop is Moonraker's `POST /printer/emergency_stop`, never `M112` through the script endpoint, which
 "will not immediately stop the printer" `[verified: same Moonraker page, 2026-12-01, by T-0015]`.
@@ -82,31 +115,53 @@ Emergency stop is Moonraker's `POST /printer/emergency_stop`, never `M112` throu
 
 | Rule | Why |
 | --- | --- |
-| The pocket table (nominal centres from ICD-01 plus calibration offsets) lives in the firmware's saved variables; the service writes it during calibration and otherwise refers to pockets by id | Keeps coordinates out of the interface. **Chosen in this draft**; the alternative is the service sending coordinates |
+| The service refers to pockets by id. Nominal centres (ICD-01 section 2) are computed in the firmware; calibration offsets live in its saved variables, written with `SET_POCKET_OFFSET` | Keeps coordinates out of the interface (call C-60); the alternative is the service sending coordinates |
 | No sideways move with the head below travel height | The beam and a held card clear the pocket walls by 2 mm only at travel height (ICD-01 section 5) |
 | A level change happens only in the well | ADR-0016: nothing else is tall enough |
-| `HOME` raises the lift first, without knowing where it is, then homes reach, then track, then finds the lift's zero in the well | Finding T-0059: after a power cut the cup may be inside a pocket. How the lift rises safely with no position is **open** (README, conflict 6) |
-| The lift is re-homed before any `TOUCH` is trusted after its motor has been off | A lift that sinks 0.5 mm unpowered (B-002 step 19 allows it) reads as 1.6 cards (`lanes/qa/thresholds.md`, in review) |
-| Idle timeout does not switch the motors off while a job is running | Klipper de-energises an idle machine (finding T-0015) |
+| `HOME` raises the lift until its **upward-facing home switch** trips on whatever is above it, steps down 1.0 mm, homes the head along the beam, homes the track into the well, and there raises the lift to the top of the tower, which is its zero | ADR-0020. After a power cut the cup may be inside a pocket (finding T-0059); the first raise is safe because the ceiling it could hit is what the switch feels |
+| After `HOME` fails, after idle and after any restart, nothing moves until `HOME` succeeds | So the lift is always re-homed before a `TOUCH` is trusted after its motor has been off: a lift that sinks 0.5 mm unpowered reads as 1.6 cards (`lanes/qa/thresholds.md` TH-P11) |
+| After 600 s with no command the head parks (if it is up) and the motors and lights switch off. **Never while the pump runs**: after `GRIP` the motors stay on until `RELEASE` | Klipper de-energises an idle machine (finding T-0015); a card held over an open tray waits for a person with no time limit (finding T-0059) |
 
 ### 5. Starting values
+
+Z is measured from the lift's home at the top: travel height of level *L* in a wall of *N* levels is
+−1.0 − 100 × (*N* − 1 − *L*).
 
 | Setting | Value | Tag |
 | --- | --- | --- |
 | X, Y `rotation_distance`; steps per mm at 16 microsteps | 40; 80 | [derived] ADR-0003, ADR-0012 |
 | Z `rotation_distance`; steps per mm | 8 (fallback screw: 2); 400 (1600) | [derived] ADR-0012 |
-| `position_max` X, Y, Z | 649, 117, 141.3 plus overtravel | [derived] ICD-01 section 4 |
+| X `position_max` | 652 = 649 + 3 overtravel | [derived] ICD-01 section 4; overtravel [assumed] |
+| Y `position_max` | 120 = 117 + 3 overtravel | same |
+| Z `position_max`, `position_min` | 0, −144.3 = −(1.0 trip + 141.3 + 2.0 overtravel) | [derived] ADR-0016, ADR-0020; trip and overtravel [assumed] |
+| Travel heights, MVP | −1.0 (top level), −101.0 (bottom level) | [derived] ADR-0020 |
+| Lowest touch (empty pocket, bottom level) | −142.3 | [derived] |
 | `max_velocity`, `max_accel` | 200 mm/s, 1000 mm/s² | [assumed] finding T-0015 |
 | `max_z_velocity`, `max_z_accel` | 50 mm/s, 300 mm/s² | [assumed] finding T-0015 |
 | Touch speed | 5 mm/s | [assumed] finding T-0015 |
+| Homing speed X, Y; Z first and second approach | 40 mm/s; 10 and 2 mm/s | [assumed] |
+| Motor run current | 1.0 A (ICD-02 section 2) | [assumed]; in the real board's pin file, which CI does not load |
 
 ## Verification
 
-- `simulation/klipper` (T-0040): the config and macros load and run in Klipper's batch mode in CI; a broken config is rejected.
-- `simulation/twin`: implements these command names and error strings; `software/service` runs 53 tests against it.
-- To add at F2: the twin driven by the macro stream from the simulated Klipper, so the real config moves the twin (proposed by finding T-0041).
-- Bench: B-002 stage 2 runs `TOUCH`, `GRIP`, `RELEASE`, `LIFT` on the lift rig; `PROBE_ACCURACY` gives touch repeatability.
+- `simulation/klipper/run.sh`, CI job `sim-klipper`: the real Klipper (v0.14.0, batch mode) loads the config, runs
+  every command once (`smoke.gcode`) and reports exactly the refusals listed in `refuse.gcode`. Batch mode has no
+  switches: it proves the commands are accepted, not where the head goes.
+- `simulation/klipper/test_macros.py`, same job: the macros on a model of the machine that checks section 4 on every
+  move: `HOME` from 2,000 random power cuts, 36,000 random commands, every pocket's position, the limits against
+  `simulation/twin/params.py`.
+- `simulation/klipper/facts.sh`, same job: fails if a message in section 3 (b) or (c) disappears from Klipper's source.
+- `simulation/twin`: implements seven of the commands (not `GOTO_STATION`, `LIGHTS`, or the two new ones) and four
+  of the error names; `software/service` runs 60 tests against it.
+- Not done: anything through Moonraker; the real board's pins; the twin driven by the macro stream.
+- Bench: B-002 stage 2 runs `HOME`, `TOUCH`, `GRIP`, `RELEASE`, `LIFT` on the lift rig; `PROBE_ACCURACY` gives touch repeatability.
 
 ## Change log
 
+- 2026-12-04, T-0072 (`fw`): commands written as macros and run in Klipper. **Errors**: the name is inside
+  Klipper's message, not at its start; `E_NO_TOUCH` and `E_HOME_FAILED` replaced by Klipper's own messages
+  (a macro cannot catch them); `E_CARD_HELD` and `E_BAD_PARAMETER` added; `PARK` can refuse with `E_HEAD_DOWN`.
+  **Commands**: `SET_POCKET_OFFSET` and `TRAY_RELEASE` added; `TOUCH` backs off by itself when already down and is
+  refused at the station; `SAMPLES` limited to 5. **Homing**: the means chosen (ADR-0020), Z zero at the top.
+  **Idle** rule made exact. Starting values given as config limits.
 - 2026-12-04, T-0023: first draft.

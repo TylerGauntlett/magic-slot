@@ -3,12 +3,12 @@ id: T-0072
 title: Update the motion command set and homing for the enclosed machine
 lane: fw
 phase: F1
-status: todo
+status: review
 priority: 2
 depends_on: []
 needs: none
-outputs: [simulation/klipper/, lanes/fw/findings/T-0072.md]
-claimed_by:
+outputs: [simulation/klipper/, docs/interfaces/ICD-03-motion.md, docs/decisions/ADR-0020-lift-homes-upward-on-a-ceiling-switch.md, lanes/fw/findings/T-0072.md]
+claimed_by: R-20261204-1533-worker-fw
 ---
 
 ## Goal
