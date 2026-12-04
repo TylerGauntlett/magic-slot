@@ -53,10 +53,6 @@ def cut_at(m, twin, point, where="here"):
     m.hook = hook
 
 
-def consistent(twin, m):
-    return catalog.diff(twin, m.db) == {} and twin.count() == sum(len(s) for s in twin.stacks().values()) + len(twin.lost)
-
-
 # ---- normal cycles ---------------------------------------------------------------------------------
 
 def test_intake_ends_when_the_feed_pile_is_empty():
@@ -328,7 +324,7 @@ def test_jam_found_at_a_source_marks_it_and_moves_nothing():
 
 # ---- power loss, faults, restarts ----------------------------------------------------------------------
 
-@pytest.mark.parametrize("point", ["gripped", "lifted", "carrying", "at_dst_down", "released"])
+@pytest.mark.parametrize("point", ["gripped", "lifted", "carrying", "over_dst", "at_dst_down", "released"])
 @pytest.mark.parametrize("where", ["here", "corridor"])
 def test_power_loss_at_any_point_ends_consistent_after_the_prompts(point, where):
     twin, m = filed(["a", "b", "c"])
@@ -384,9 +380,30 @@ def test_a_card_dropped_in_transit_is_noticed_before_the_place():
     assert stop.value.kind == "loose" and m.state == "LOOSE"
     assert catalog.diff(twin, m.db) == {}                         # the catalog already says the card left A
     assert m.db.execute("SELECT reason FROM move_log ORDER BY seq DESC LIMIT 1").fetchone()[0] == "dropped"
-    m.hook = lambda name: None
-    m.loose_resolved()
-    assert m.suspect == set()
+    m2 = Machine(twin, m.db)                                      # the prompt survives a restart
+    assert m2.state == "LOOSE"
+    m2.loose_resolved()
+    assert m2.state == "IDLE" and m2.suspect == set()
+
+
+def test_a_card_dropped_on_the_way_to_the_photo_is_noticed_at_the_station():
+    twin, m = setup(["a", "b"])
+    def drop(name):
+        if name == "carrying":
+            twin.lost.extend(twin.held); twin.held = []
+    m.hook = drop
+    with pytest.raises(Stop) as stop:
+        m.intake(A)
+    assert stop.value.kind == "loose" and m.db.execute("SELECT COUNT(*) FROM move_log").fetchone()[0] == 0
+
+
+def test_a_card_the_camera_cannot_identify_goes_to_the_reject_tray():
+    twin, m = setup(["a", "b"])
+    twin.visible_printing = lambda: None                          # ICD-06 returns no match
+    result = m.intake(A)
+    assert result["dst"] == REJECT and twin.printings()[REJECT] == ["b"]
+    assert m.db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0] == 1
+    assert m.db.execute("SELECT reason FROM move_log").fetchone()[0] == "reject"
 
 
 def test_service_restart_with_the_card_still_on_the_cup_finishes_the_move():
@@ -518,7 +535,8 @@ def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():
     unexercised = {step for step, how in rows.items() if "not exercised" in how}
     if len(seen) > 30:                                            # only meaningful when the whole file ran
         assert set(rows) - seen == unexercised, "a documented transition was never taken, or is wrongly marked"
-    here = Path(__file__).read_text()
-    for step, how in rows.items():
-        for name in re.findall(r"`(test_\w+)`", how):
-            assert f"def {name}" in here or (Path(__file__).resolve().parents[2] / "simulation/twin/test_controller.py").read_text().count(f"def {name}"), name
+    known = Path(__file__).read_text() + (Path(__file__).resolve().parents[2] / "simulation/twin/test_controller.py").read_text()
+    cited = set(re.findall(r"`(test_\w+)`", (Path(__file__).parent / "STATE_MACHINE.md").read_text()))
+    assert len(cited) > 25
+    for name in cited:                                            # every test the document cites exists
+        assert f"def {name}(" in known, name

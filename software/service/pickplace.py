@@ -322,6 +322,7 @@ class Machine:
         while True:
             dst = ctx["dst"]
             t.goto_pocket(dst)
+            self.hook("over_dst")
             if not t.vacuum_ok():
                 return self._loose(ctx, "vacuum_lost")
             found, measured, delta = self._touch(dst, carrying=1)
@@ -498,7 +499,12 @@ class Machine:
         the catalog and trust both pockets again. Otherwise leave the doubt where the touches put it."""
         self._go("CONFIRM", "one_high_after_transfer")
         want = self.expected(src)                                 # already lowered for the suspected second card
-        at_src = self._probe(src)
+        try:
+            at_src = self._probe(src)
+        except MotionError:                                       # nothing is in flight: re-home; both pockets stay suspect
+            self._go("RECOVER", "motion_error")
+            self._recover()
+            return
         self._set_height(src, at_src if at_src <= IN_MOUTH_MM else None)
         second = self._top(src)
         if abs(at_src - want) <= MISMATCH_MM and second is not None:
@@ -599,7 +605,12 @@ class Machine:
             catalog.rebuild_placement(self.db)
             expect = base if at_dst else j["src_h0"] - T
         self._clear_journal()
-        measured = self._probe(pocket)
+        try:
+            measured = self._probe(pocket)
+        except MotionError:                                       # the catalog is already written; the pocket stays suspect
+            self._go("RECOVER", "motion_error")
+            self._recover()
+            return
         self._set_height(pocket, measured if measured <= IN_MOUTH_MM else None)
         cause = self.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (pocket,)).fetchone()[0]
         if abs(measured - expect) <= MISMATCH_MM and cause == "jam":

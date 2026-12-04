@@ -1,0 +1,22 @@
+name: service
+# The pick-and-place state machine (T-0059): its executable model against the machine twin, and the check that
+# software/service/STATE_MACHINE.md and the model list the same transitions. Standard library plus pytest.
+on:
+  pull_request:
+    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/service.yml"]
+  push:
+    branches: [main]
+    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/service.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest
+      - run: python3 -m pytest software/service -q
