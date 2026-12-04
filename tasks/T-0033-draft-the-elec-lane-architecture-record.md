@@ -3,12 +3,12 @@ id: T-0033
 title: Draft the elec lane architecture record
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: [T-0014, T-0050]
 needs: none
 outputs: [lanes/elec/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-0826-worker-elec
 ---
 
 ## Goal
