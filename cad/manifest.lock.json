@@ -1,4 +1,76 @@
 {
+  "bin_back": {
+    "size_mm": [
+      216.0,
+      91.6,
+      3.0
+    ],
+    "stl_sha256": "1128245175bf26baa3bd1e1ecd051f644cdb4cb99e6b9d950e497657d6b84b13",
+    "volume_mm3": 58166.28
+  },
+  "bin_base": {
+    "size_mm": [
+      216.0,
+      250.0,
+      71.6
+    ],
+    "stl_sha256": "e6c9c0c26d38351720fc8ae827bc634e5249a253779ca8fa8dc2c6190a37d4e1",
+    "volume_mm3": 349019.94
+  },
+  "bin_key": {
+    "size_mm": [
+      14.0,
+      10.0,
+      4.0
+    ],
+    "stl_sha256": "d942496b4a54bb97c705f2b553861eae69cba3e355707dd6101e4351f569a0df",
+    "volume_mm3": 448.0
+  },
+  "bin_lid": {
+    "size_mm": [
+      216.0,
+      250.0,
+      3.0
+    ],
+    "stl_sha256": "fd666bccd6663cdbaebf5300030c3a02814b315e760c492f9b83fe9ce7d408d5",
+    "volume_mm3": 160827.56
+  },
+  "bin_shell": {
+    "size_mm": [
+      216.0,
+      197.0,
+      91.6
+    ],
+    "stl_sha256": "d3f719e0c752a4b024de5be379bf82fd440b3cdb9055b2aac02c796c1606d987",
+    "volume_mm3": 430000.17
+  },
+  "bin_shell_io": {
+    "size_mm": [
+      216.0,
+      197.0,
+      91.6
+    ],
+    "stl_sha256": "71c054f6b26b502691072ced3e4224e9394c71f809c5518aa60bc72c0d9ba05c",
+    "volume_mm3": 366137.38
+  },
+  "bin_tray": {
+    "size_mm": [
+      69.7,
+      158.65,
+      44.3
+    ],
+    "stl_sha256": "88014f116285d631b95e63d6234e654b45c392a5fc42703ba25e1f5d93fa6cfb",
+    "volume_mm3": 35130.58
+  },
+  "bin_window": {
+    "size_mm": [
+      171.6,
+      29.6,
+      1.5
+    ],
+    "stl_sha256": "bfd7362782373afad437e07e181d31bdddfe58abb0f76a90399cf9347b808671",
+    "volume_mm3": 7337.0
+  },
   "pocket_study": {
     "size_mm": [
       144.0,
