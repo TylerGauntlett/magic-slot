@@ -3,12 +3,12 @@ id: T-0063
 title: Add the demo build and the photo station to the twin
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [simulation/twin/, demo/, lanes/sim/findings/T-0063.md]
-claimed_by:
+claimed_by: R-20261204-1533-worker
 ---
 
 ## Goal
