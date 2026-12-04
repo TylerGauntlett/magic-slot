@@ -382,6 +382,17 @@ def cmd_eval(a):
     allwrong = exp["wrong"] + [w for s in side.values() for w in s["wrong"]]
     out(f"\n### Confident and wrong, all scenarios: {len(allwrong)} (first 25)\n")
     if allwrong:
+        import re
+        kinds = collections.Counter()
+        for r, g, res in allwrong:
+            mine = {x.lstrip("0") or "0" for x in re.findall(r"\d+", r["collector_number"])}
+            theirs = (re.sub(r"\D", "", g.get("collector_number", "")).lstrip("0") or "0")
+            twin = theirs in mine
+            kinds[("same number as the true printing" if twin else "a different number, read from noise")
+                  + ("; set code also matched" if res.reason == "collector line read" else "; set code not read")] += 1
+        out("Sorted by how the reported printing's collector number relates to the true printing's (Scryfall's "
+            "number with letters removed, e.g. `77s` → 77, `CMR-3` → 3): "
+            + "; ".join(f"**{v}** {k}" for k, v in kinds.most_common()) + ".\n")
         out("| True printing | Reported as | Hash distance | Reason | OCR text |\n| --- | --- | --- | --- | --- |")
         for r, g, res in allwrong[:25]:
             txt = " ".join(res.ocr_text.split())[:40].replace("|", "/")

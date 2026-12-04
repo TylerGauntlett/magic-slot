@@ -5,17 +5,20 @@ confident / not-confident flag, or says it found no card. It is the first workin
 `docs/ARCHITECTURE.md`: card outline → straighten → perceptual hash against a reference library → OCR of the
 collector line to tell reprints apart → low confidence goes to review.
 
-**It has never seen a Magic card.** Agent sessions cannot download from Scryfall, so the reference library and
-the test photos are stand-in cards drawn by `synth.py`. The code paths for real data exist and are tested on
-stand-in files in the real layout; the accuracy figures are for stand-ins only.
+**It has seen real card images, but never a photograph of a physical card.** Agent sessions cannot download
+from Scryfall, so the unit tests and `RESULTS-synthetic.md` use stand-in cards drawn by `synth.py`. A GitHub
+Actions job (`vision-real`, T-0058) downloads a cached sample of real Scryfall images and scores degraded copies
+of them: that is `RESULTS.md`. Photographs from the machine's own camera are bench request B-001.
 
 | File | What |
 | --- | --- |
 | `recog.py` | The pipeline: `locate`, `warp`, `hash_card`, `ocr_collector_line`, `Index.identify`, and `read_bulk` (streams a Scryfall bulk file) |
 | `synth.py` | Draws stand-in cards and turns them into "camera photos" at three difficulty levels |
 | `cli.py` | `demo-data`, `build-index`, `identify` |
-| `evaluate.py` | Runs the accuracy and speed scenarios and prints `RESULTS.md` |
-| `RESULTS.md` | Generated output of the last full run |
+| `evaluate.py` | Runs the accuracy and speed scenarios on stand-in cards and prints `RESULTS-synthetic.md` |
+| `real_eval.py` | Chooses a sample from Scryfall's Default Cards, downloads its images, scores degraded copies, prints `RESULTS.md`. Run by `.github/workflows/vision-real.yml` |
+| `RESULTS.md` | Results on real card images, copied from the linked CI run |
+| `RESULTS-synthetic.md` | Results on stand-in cards (T-0017) |
 | `test_recog.py` | 11 tests |
 
 Needs Python 3 with `numpy`, `opencv-python` and `Pillow`, and the `tesseract` program with English data
@@ -39,20 +42,28 @@ python3 software/recognition/cli.py identify --index /tmp/demo/index.npz /tmp/de
 `identify` prints one JSON line per photo: `id`, `name`, `set`, `collector_number`, `confident`, `confidence`,
 `reason`, `hash_distance`, `seconds`.
 
-### Running it on real Scryfall data (not done yet)
+### Running it on real Scryfall data
 
-On a machine that can reach Scryfall:
+This needs a machine that can reach Scryfall. In this project that is the `vision-real` workflow: it runs on any
+pull request that touches `software/recognition/`, and by hand from the Actions tab. To refresh `RESULTS.md`,
+copy `results-real.md` from the run's `vision-real-results` artifact (or its job summary).
 
-1. Download the **Default Cards** bulk file. Its address changes daily and is listed by Scryfall's bulk-data
-   endpoint `[verified: https://www.scryfall.com/docs/api/bulk-data, 2026-12-01]`.
-2. Put each card's "normal" image (488 × 680 JPG `[verified: https://scryfall.com/docs/api/images, 2026-12-01]`)
-   in one folder as `<id>.jpg`. No download script is included: Scryfall's rules for fetching images in bulk
-   were not on the pages read, and must be checked first.
-3. `cli.py build-index --bulk default-cards.json --images <folder> --out index.npz`
-4. `cli.py identify --index index.npz <photos>`
+```
+python3 software/recognition/real_eval.py sample --out DATA      # 1 API request + the bulk file; writes sample.json
+python3 software/recognition/real_eval.py fetch  --data DATA      # images of the sample; skips files already there
+python3 software/recognition/real_eval.py eval   --data DATA      # prints RESULTS.md
+```
 
-Cards without an image file, or marked `missing` or `placeholder` by Scryfall, are skipped and counted.
-Double-faced cards are not handled: where their images sit in the card object was not verified.
+The rules of Scryfall that these commands follow are quoted at the top of `real_eval.py`. In short: image
+addresses come from the bulk file, not from the card API; files come from `*.scryfall.io`; everything is cached;
+an HTTP 429 stops the download; no image, original or degraded, is stored outside the cache or published.
+
+Things the first real run settled (details in `lanes/vision/findings/T-0058.md`):
+
+- The bulk-data listing no longer carried `download_uri` on 2026-12-04; it listed `jsonl_download_uri`, a
+  gzip-compressed file with one card per line. `recog.read_bulk` reads both shapes.
+- A double-faced card has no top-level `image_uris`; each entry of `card_faces` has its own. The index holds
+  one row per face, both with the card's `id`.
 
 ## How it decides
 
@@ -72,7 +83,9 @@ All thresholds are at the top of `recog.py` and are `[assumed]`: they were set o
 
 ## Results in short
 
-Full tables: `RESULTS.md`. 2,000 stand-in printings, 40 % of them reprints sharing art; 1,500 test photos in all.
+REAL_PLACEHOLDER
+
+Stand-in cards (T-0017); full tables: `RESULTS-synthetic.md`. 2,000 stand-in printings, 40 % of them reprints sharing art; 1,500 test photos in all.
 
 | Scenario | Name right | Exact printing right | Confident and wrong | Sent to review |
 | --- | --- | --- | --- | --- |
