@@ -3,7 +3,7 @@ id: T-0030
 title: Draft the sys lane architecture record
 lane: sys
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: [T-0023]
 needs: none
