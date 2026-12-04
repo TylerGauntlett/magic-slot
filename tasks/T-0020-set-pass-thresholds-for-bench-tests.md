@@ -3,12 +3,12 @@ id: T-0020
 title: Set pass thresholds for bench tests and gates
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [lanes/qa/thresholds.md]
-claimed_by:
+claimed_by: R-20261204-0805-worker-qa
 ---
 
 ## Goal
