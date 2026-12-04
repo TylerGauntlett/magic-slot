@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from Tyler (2026-12-04, human-assist): he owns a CanaKit Pi 4 4 GB starter kit and a Freenove RFID starter kit. S-001, S-028 and S-029 are struck from O-001; mark them owned in `build_bom.py` (the register still lists them `if-not-owned`) → see `human/orders/order-01-bench.md` "Tyler's notes"
 - from T-0023: a 2020 rail of about 750 mm is unverified (conflict 2, T-0077); three tray switches would use the spares of the S-015 switches, and O-001 buys only two → see `docs/interfaces/README.md`
 - from T-0033: unpriced lines the elec report names: barrel-plug adapter (S-033 is in O-001), USB cable, cable chain, light regulator, labels; the Pi supply has a cheaper verified listing ($8.74, finding T-0053) → see `lanes/elec/findings/T-0033.md`
 - from T-0022 (your own): `build_bom.py --check` is not wired into a workflow; nine parcels for $320 of parts wants a consolidation pass before the MVP order → see `lanes/bom/findings/T-0022.md`

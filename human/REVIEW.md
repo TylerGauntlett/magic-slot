@@ -60,6 +60,9 @@ The only thing in the project that spends money. Approve by writing "approved" b
   on the seller's page on 2026-12-04. Nine to twelve sellers, one cart each; four things to check in the cart are listed in
   the proposal: [`human/orders/order-01-bench.md`](orders/order-01-bench.md). Unblocks B-001 and B-002 stage 1
   only; every lane keeps designing on `[assumed]` values meanwhile. Approval: _not yet_
+  **You said (2026-12-04) you own a Pi 4 (CanaKit 4 GB starter kit) and a Freenove RFID starter kit**: the Pi, microSD
+  and Pi supply lines are struck, so the most the order can come to is **$398.74**, and PiShop.us drops out. The
+  Freenove kit probably also covers the optional wire set and a 5 V source for the light strip; not verified yet.
 - Coming: **O-002**, the lift axis and motors for B-002 stage 2 (roughly $110 `[assumed]`), once its parts are
   priced (T-0077, T-0086). Not ready; nothing to do yet.
 

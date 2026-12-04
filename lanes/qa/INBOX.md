@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from Tyler (2026-12-04, human-assist): he owns a CanaKit Pi 4 4 GB kit (32 GB card with NOOBS, card reader, 3.5 A supply, case, fan) and a Freenove RFID starter kit (contents unverified: look up Freenove's own parts list). T-0090: write B-001 and B-002 for these, including re-imaging the card, and use the Freenove breadboard, jumpers and 5 V power module where its parts list confirms them → see `human/orders/order-01-bench.md` "Tyler's notes"
 - from T-0023: `thresholds.md` was written before T-0058, T-0059 and ADR-0016 merged: split TH-R1 into wrong name and wrong printing; TH-Y1 (±0.25 mm) and TH-Y5 (1.0 mm droop) are tighter than ADR-0016's design estimate; the three-touch confirm differs from the state machine's second touch (conflicts 7, 12; T-0090) → see `docs/interfaces/README.md`
 - from T-0075: `PRAGMA synchronous = FULL` is now a requirement of ICD-05 and testable in the power-loss tests; commit time on a Pi 4 SD card is `[assumed]` acceptable and could ride along with B-003/B-004 → see `lanes/app/findings/T-0075.md`
 - from T-0033: RK-20 (two supplies switched on in either order) still has no bench step; add it to B-002 stage 2 (T-0090) → see `lanes/elec/findings/T-0033.md`
