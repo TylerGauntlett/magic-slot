@@ -3,12 +3,12 @@ id: T-0022
 title: Build the bench-parts BOM and order proposal
 lane: bom
 phase: F1
-status: todo
+status: review
 priority: 2
 depends_on: [T-0010, T-0014, T-0016]
 needs: none
 outputs: [release/bom/bom.csv, human/orders/order-01-bench.md]
-claimed_by:
+claimed_by: R-20261204-0808-worker-bom
 ---
 
 ## Goal
