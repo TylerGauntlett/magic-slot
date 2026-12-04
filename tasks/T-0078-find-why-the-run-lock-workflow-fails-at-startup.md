@@ -3,12 +3,12 @@ id: T-0078
 title: Find why the run-lock workflow fails at startup and restore it
 lane: qa
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: []
 needs: none
 outputs: [.github/workflows/run-lock.yml, lanes/qa/findings/T-0078.md, meta/lock.py, meta/PROTOCOL.md]
-claimed_by:
+claimed_by: R-20261204-1810-worker-qa
 ---
 
 ## Goal

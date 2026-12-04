@@ -64,6 +64,8 @@ Judgment call? no (Tyler's to change: it would be a requirements change).
 - Mounts, brackets, fasteners, connectors, wire gauges: not designed (cad, T-0087).
 - Whether any move collides: only envelope overlaps at the ends of each axis are checked. T-0081 checks every move.
 - Belts and the screw turning; cable loops as rolling loops (they are drawn as lines that stretch).
+- The retriever's bought parts at cad's positions: T-0068 drew its envelopes in `cad/` while T-0103 was open; the two
+  are not reconciled, nor is the part table of T-0084 (`demo/blueprint.json`), whose Fidelity key counts 24 parts.
 - Real move times (sim's T-0082). What a pull request changes in the blueprint (T-0083).
 
 ## Free to change without re-approval

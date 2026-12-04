@@ -143,6 +143,15 @@
     "stl_sha256": "5e96c1bb32e6f2b76298c92360dabc6b88f29aed84fc7dbb71d37ce428cdf836",
     "volume_mm3": 246883.87
   },
+  "retriever_envelope": {
+    "size_mm": [
+      143.45,
+      220.5,
+      73.0
+    ],
+    "stl_sha256": "f1e7ab992f27c56a6012091ca5fd0cdfc5976c5bbe98f10fee9a414fb14bb1e5",
+    "volume_mm3": 354995.62
+  },
   "sample_tray": {
     "size_mm": [
       70.0,

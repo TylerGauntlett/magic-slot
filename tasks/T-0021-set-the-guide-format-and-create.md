@@ -3,12 +3,12 @@ id: T-0021
 title: Set the guide format and create skeletons
 lane: docs
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: []
 needs: none
 outputs: [release/guide/STYLE.md, release/guide/ASSEMBLY.md, release/guide/SETUP.md, release/guide/USER_MANUAL.md]
-claimed_by:
+claimed_by: R-20261204-1812-worker
 ---
 
 ## Goal

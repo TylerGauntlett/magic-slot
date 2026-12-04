@@ -8,10 +8,17 @@ A pull request's task is the first T-nnnn in its title; its lane comes from that
   lock.py pick [--lane X]        the task this run should take (exit 1 if none); prefers lane X if free
   lock.py mine <pr> worker       exit 0 if that PR still holds its lane's lock (run before every push)
   lock.py capacity               what could start now, and what a finishing run should fire next
-  lock.py check synthesizer      exit 0 if free, 1 if held
+  lock.py check synthesizer      exit 0 if free, 1 if held; a STALE lock counts as free, and names the
+                                 pull request the new run must close before it opens its own
   lock.py mine <pr> synthesizer  exit 0 if that PR holds the synthesizer lock
   lock.py check worker           summary of worker locks (exit 1 if at the cap)
   lock.py busy                   task ids named in any open pull request, comma-separated
+
+A lock is STALE after 6 h (worker) or 3 h (synthesizer) without a commit; a synthesizer lock that never
+got past its lock commit is STALE after 1 h. The synthesizer clears stale locks of both kinds (PROTOCOL).
+
+`.github/workflows/run-lock.yml` is the backstop and applies the same rules on GitHub. If its runs are
+not green, this script is the only lock: run `mine` before every push.
 
 Uses the GitHub REST API through `gh api` (GraphQL is not available in agent sessions).
 If GitHub cannot be reached, treat every lock as held.
@@ -30,6 +37,9 @@ import board  # noqa: E402
 REPO = "TylerGauntlett/magic-slot"
 LIMITS = json.loads((board.ROOT / "meta" / "limits.json").read_text())
 STALE_HOURS = {"in-progress": 6, "synthesizer": 3}
+# A synthesizer run that died straight after taking the lock (one commit on its pull request) is cleared
+# sooner: healthy runs have merged within 15 min of opening [measured: PRs #20-#74, 2026-12-04].
+CLAIM_ONLY_STALE_HOURS = {"synthesizer": 1}
 
 
 def api(path):
@@ -78,16 +88,29 @@ def candidates(tasks, workers, busy_tasks):
     return out
 
 
-def idle_hours(number):
+def last_commit(number):
+    """(hours since the last commit, number of commits) of a pull request."""
     commits = api(f"pulls/{number}/commits?per_page=100")
     stamp = commits[-1]["commit"]["committer"]["date"] if commits else api(f"pulls/{number}")["created_at"]
     then = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-    return (datetime.now(timezone.utc) - then).total_seconds() / 3600
+    return (datetime.now(timezone.utc) - then).total_seconds() / 3600, len(commits)
+
+
+def stale_after(label, commits):
+    """Hours without a commit after which a lock is stale."""
+    if commits <= 1 and label in CLAIM_ONLY_STALE_HOURS:
+        return CLAIM_ONLY_STALE_HOURS[label]
+    return STALE_HOURS[label]
+
+
+def is_stale(p, label):
+    idle, commits = last_commit(p["number"])
+    return idle > stale_after(label, commits)
 
 
 def describe(p, label):
-    idle = idle_hours(p["number"])
-    stale = " STALE" if idle > STALE_HOURS[label] else ""
+    idle, commits = last_commit(p["number"])
+    stale = " STALE" if idle > stale_after(label, commits) else ""
     lane = f" [{p.get('_lane') or '?'}]" if label == "in-progress" else ""
     return f"#{p['number']}{lane} \"{p['title']}\" (last commit {idle:.1f} h ago){stale}"
 
@@ -121,11 +144,14 @@ def main():
         review = [p for p in prs if "review" in labels(p)]
         synth = [p for p in prs if "synthesizer" in labels(p)]
         print(f"workers running: {len(workers)} of {cap}" + "".join(f"\n  {describe(p, 'in-progress')}" for p in workers))
-        print(f"awaiting review: {len(review)} (cap {LIMITS['review_cap']}); synthesizer lock: {'held' if synth else 'free'}")
+        live = [p for p in synth if not is_stale(p, "synthesizer")]
+        synth_state = "held" if live else ("STALE" if synth else "free")
+        print(f"awaiting review: {len(review)} (cap {LIMITS['review_cap']}); synthesizer lock: {synth_state}"
+              + "".join(f"\n  {describe(p, 'synthesizer')}" for p in synth))
         if not LIMITS["chain"]:
             print("NEXT: nothing (chaining is off in meta/limits.json)")
         elif len(review) >= LIMITS["review_cap"] or (review and not cands and not workers):
-            print("NEXT: nothing (synthesizer already running)" if synth else "NEXT: fire synthesizer")
+            print("NEXT: nothing (synthesizer already running)" if live else "NEXT: fire synthesizer")
         elif cands:
             print("NEXT: fire worker for lanes: " + ", ".join(c["lane"] for c in cands))
         else:
@@ -144,8 +170,14 @@ def main():
         if not held:
             print("free: no open 'synthesizer' pull request")
             return 0
-        print("held by " + describe(held[0], "synthesizer"))
-        return 1
+        live = [p for p in held if not is_stale(p, "synthesizer")]
+        if live:
+            print("held by " + describe(live[0], "synthesizer"))
+            return 1
+        for p in held:
+            print("free: stale lock " + describe(p, "synthesizer"))
+        print("close first, with a comment, then take the lock: " + " ".join(f"#{p['number']}" for p in held))
+        return 0
 
     if cmd == "mine" and len(args) == 3:
         number, role = int(args[1]), args[2]
@@ -163,7 +195,8 @@ def main():
             return 1
         older = [p for p in pool if p["number"] < number]
         if role == "synthesizer":
-            rival = older[0] if older else None
+            # A stale older lock no longer holds (the new run should already have closed it).
+            rival = next((p for p in older if not is_stale(p, "synthesizer")), None)
         else:
             rival = next((p for p in older if p["_lane"] == me["_lane"] or p["_task"] == me["_task"]), None)
             if not rival and len(older) >= cap:

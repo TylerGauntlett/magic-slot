@@ -1,0 +1,30 @@
+; Commands the firmware must refuse. Each `; expect:` line is a string and how often Klipper must report it.
+; expect: 4 E_NOT_HOMED
+; expect: 1 E_NOT_AT_POCKET
+; expect: 2 E_UNKNOWN_POCKET
+; expect: 3 E_HEAD_DOWN
+; expect: 2 E_BAD_PARAMETER
+; expect: 1 E_CARD_HELD
+; expect: 1 Move out of range
+GOTO_POCKET POCKET=5
+TOUCH
+LIFT
+PARK
+HOME
+TOUCH
+GOTO_POCKET POCKET=99
+GOTO_POCKET POCKET=5
+TOUCH
+GOTO_POCKET POCKET=6
+PARK
+GOTO_STATION
+LIFT
+TOUCH SAMPLES=9
+TRAY_RELEASE POCKET=5
+GRIP
+TRAY_RELEASE POCKET=28
+RELEASE
+SET_POCKET_OFFSET POCKET=5 DX=9
+G1 X700
+PARK
+M400

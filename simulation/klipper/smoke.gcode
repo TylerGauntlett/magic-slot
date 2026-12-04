@@ -1,13 +1,24 @@
-; One pick-like sequence: home, travel, pump on, touch down, valve, lift, everything off.
-G28
-G90
-G1 X330 Y100 Z50 F6000
-SET_PIN PIN=pump VALUE=1
-PROBE
-G1 Z50 F1200
-G1 X10 Y10 F6000
-SET_PIN PIN=valve VALUE=1
-G4 P200
-SET_PIN PIN=valve VALUE=0
-SET_PIN PIN=pump VALUE=0
+; One of everything the service may send (ICD-03), in an order the firmware accepts.
+; File a card from pocket 14 (bottom level) to pocket 33 (top level) by way of the photo station,
+; then calibration, a repeated touch, a tray release and park.
+HOME
+GOTO_POCKET POCKET=14
+TOUCH
+GRIP
+LIFT
+GOTO_STATION
+LIGHTS ON=1
+LIGHTS ON=0
+GOTO_POCKET POCKET=33
+TOUCH
+RELEASE
+LIFT
+SET_POCKET_OFFSET POCKET=36 DX=0.4 DY=-0.25
+GOTO_POCKET POCKET=36
+TOUCH SAMPLES=3
+TOUCH
+LIFT
+TRAY_RELEASE POCKET=28
+GOTO_POCKET POCKET=1
+PARK
 M400
