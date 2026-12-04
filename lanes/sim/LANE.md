@@ -18,3 +18,9 @@ simulated machine state with injected faults, synthetic camera, and the real ser
 - The twin implements the ICDs, nothing else. If a lane needs behaviour the ICD does not describe, the ICD changes first.
 - Simulation never substitutes for a bench test on contact physics (suction, friction, card curl, print tolerances).
   It narrows what the bench must test and replays what the bench measured.
+
+## Handover (ADR-0022, 2026-12-04)
+
+The 3D demo (`demo/`) and its CI checks moved to lane `demo`. This lane keeps the twin (`simulation/twin/`), the
+simulated controller and camera, and the end-to-end suite; the demo replays the twin, so twin changes still keep the
+demo's `build.py --check` passing. T-0063, T-0082 and T-0084 stay here (T-0063 and T-0084 were already in flight).
