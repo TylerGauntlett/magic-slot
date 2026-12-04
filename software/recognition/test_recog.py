@@ -190,6 +190,7 @@ def test_twins_are_never_confident_and_come_back_as_candidates(twins):
             assert res.name == "Vental Oruk" and res.name_confident
             assert not res.confident, "two printings print 243 XLN: neither may be reported as certain"
             assert set(res.candidates) == {"ordinary", "stamped"}
+            assert res.outcome == "name_only"
             assert res.card_id == res.candidates[0]
     # the old rule read "243 XLN", matched only Scryfall's `xln 243`, and called the stamped card ordinary
     ev = index.measure(synth.photograph(masters["stamped"], "clean", np.random.default_rng(0)))

@@ -259,6 +259,11 @@ class Result:
     ocr_text: str = ""
     timings: dict = field(default_factory=dict)
 
+    @property
+    def outcome(self):
+        """ICD-06's word for the result: "exact", "name_only" or "none"."""
+        return "exact" if self.confident else "name_only" if self.name_confident else "none"
+
 
 class Index:
     """Reference hashes for every printing, with the fields needed to tell printings apart."""

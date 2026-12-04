@@ -3,7 +3,7 @@ id: T-0073
 title: Make the printing decision honest: never confident between printings that print the same collector line
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none

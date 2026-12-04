@@ -40,7 +40,7 @@ python3 software/recognition/cli.py build-index --bulk /tmp/demo/bulk.json --ima
 python3 software/recognition/cli.py identify --index /tmp/demo/index.npz /tmp/demo/photos/*.jpg
 ```
 
-`identify` prints one JSON line per photo: `id`, `name`, `set`, `collector_number`, `confident`,
+`identify` prints one JSON line per photo: `outcome` (ICD-06: `exact`, `name_only`, `none`), `id`, `name`, `set`, `collector_number`, `confident`,
 `name_confident`, `candidates`, `confidence`, `reason`, `hash_distance`, `seconds`.
 
 ### Running it on real Scryfall data
@@ -104,33 +104,37 @@ All thresholds are at the top of `recog.py` and are `[assumed]`: they were set o
 
 ## Results in short
 
-**Real card images** (T-0058; full tables and the run link: `RESULTS.md`). 3,478 reference images of 1,018 card
-names from Scryfall; test photos are degraded copies of the same scans, not camera photographs.
+**Real card images** (T-0058, decision rule of T-0073; full tables and the run link: `RESULTS.md`). 3,478
+reference images of 1,018 card names from Scryfall; test photos are degraded copies of the same scans, not camera
+photographs. All figures `[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47361482695, 2026-12-04]`.
 
-| Scenario | Name right | Exact printing right | Confident, wrong name | Confident, wrong printing | Sent to review |
+| Scenario | Name right | Confident, wrong name | Confident, wrong printing | Sent to review | …before T-0073: confident and wrong / review |
 | --- | --- | --- | --- | --- | --- |
-| Expected conditions, 1,200 photos | 99.8 % | 88.2 % | 0 | **110** | 412 |
-| Harsh conditions, 400 photos | 94.5 % | 80.8 % | 0 | 23 | 212 |
-| Expected, hash only, no OCR, 400 photos | 99.5 % | 90.0 % | 0 | 0 | 192 |
-| Expected, matte black background, 400 photos | 93.5 % | 80.0 % | 0 | 35 | 180 |
+| Expected conditions, 1,200 photos | 99.8 % | 0 | **0** | 618 (51.5 %) | 110 / 412 (34.3 %) |
+| Clean, 400 photos | 100.0 % | 0 | 0 | 217 (54.2 %) | 43 / 141 |
+| Harsh conditions, 400 photos | 94.5 % | 0 | 0 | 265 (66.2 %) | 23 / 212 |
+| Expected, hash only, no OCR, 400 photos | 99.5 % | 0 | 0 | 192 (48.0 %) | 0 / 192 |
+| Expected, matte black background, 400 photos | 93.5 % | 0 | 0 | 254 (63.5 %) | 35 / 180 |
 
-**The confident flag cannot be trusted for the printing yet.** 201 of the 211 confident-and-wrong results name a
-printing with the same printed collector number as the true one: promo, prerelease and "The List" versions print
-the ordinary card's number and set code. The card *name* was never confidently wrong. 94 ms per card and 102 MB
-with the index loaded, on an x86-64 CI runner, not a Pi.
+**The confident flag no longer named a wrong printing in this sample, and the price is the review queue: half of
+all cards.** Of the 618 reviews at expected conditions, 605 are "name certain, printing one of these"; the true
+printing was in the list every time (605 of 605), and the list has 2 entries for 232 and 3 to 5 for 347. The
+rule's known weak point is a set that Scryfall renumbers and that is missing from `RENUMBERED_SETS`: the first
+run found one (`ulst`). 165 ms per card in this run (94 ms in T-0058's; OCR start-up time on a shared runner),
+103 MB with the index loaded, x86-64, not a Pi.
 
 
 Stand-in cards (T-0017); full tables: `RESULTS-synthetic.md`. 2,000 stand-in printings, 40 % of them reprints sharing art; 1,500 test photos in all.
 
 | Scenario | Name right | Exact printing right | Confident and wrong | Sent to review |
 | --- | --- | --- | --- | --- |
-| Expected conditions (±4°, ±5 mm, mild blur, glare, noise), 300 photos | 99.3 % | 99.3 % | 0 | 2 |
-| Harsh conditions, 300 photos | 93.3 % | 87.7 % | 0 | 73 |
+| Expected conditions (±4°, ±5 mm, mild blur, glare, noise), 300 photos | 99.3 % | 99.3 % | 0 | 10 |
+| Harsh conditions, 300 photos | 93.3 % | 87.0 % | 0 | 89 |
 | Expected, hash only, no OCR, 200 photos | 100.0 % | 89.0 % (reprints: 67.2 %) | 0 | 69 |
-| Expected, matte black background, 200 photos | 92.0 % | 90.5 % | 0 | 29 |
+| Expected, matte black background, 200 photos | 92.0 % | 90.5 % | 0 | 33 |
 
-Speed on an x86-64 cloud machine, **not a Pi**: 149 ms per card on average, of which 123 ms is starting
-tesseract. A search of 100,000 reference hashes takes 5 ms and the hashes occupy 3.2 MB. Streaming a 410 MB
+Speed on an x86-64 cloud machine, **not a Pi**: 157 ms per card on average, of which 127 ms is starting
+tesseract (re-run for T-0073). A search of 100,000 reference hashes takes 5 ms and the hashes occupy 3.2 MB. Streaming a 410 MB
 bulk-style file took 3.7 s and 63 MB of memory.
 
 ## What this does not show
