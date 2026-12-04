@@ -3,7 +3,7 @@ id: T-0034
 title: Draft the fw lane architecture record
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: [T-0015]
 needs: none

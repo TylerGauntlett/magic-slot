@@ -40,3 +40,9 @@ Tyler will run B-001 and B-002 from the bench requests as soon as O-001 arrives,
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020, T-0022, T-0023, T-0031, T-0033, T-0075).
+
+## Added by R-20261204-1757-synth
+
+- Say whether TH's 18 s per filed card is per card or a mean: on assumed speeds the twin files in 18.0 s on the top level and 23.5 s on the bottom, about 35 min per 100 cards spread evenly (`lanes/sim/findings/T-0063.md`).
+- Printing threshold: T-0073 reached 0 of 2,800 confident-and-wrong in CI. B-001 part B should include stamped-twin pairs and a Mystery Booster or List card.
+- The shelf joint carrying an upper bin has no threshold; B-005 (T-0095) will propose one. Leave a slot for it.

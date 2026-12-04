@@ -38,3 +38,8 @@ O-001 covers B-001 and B-002 stage 1 only. B-002 stage 2 (the lift rig) needs th
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020, T-0022, T-0023, T-0031, T-0033, T-0075).
+
+## Added by R-20261204-1757-synth
+
+- Mark S-001, S-028 and S-029 as owned in `lanes/bom/build_bom.py` (Tyler owns a Pi 4 kit; recorded in `human/REVIEW.md` on 2026-12-04) so the register and O-001 agree.
+- Add a CI step that runs `python3 lanes/bom/build_bom.py --check`; nothing runs it today.

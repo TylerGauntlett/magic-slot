@@ -27,3 +27,9 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0011: thresholds to adopt: place error within ±0.75 mm in X and Y; no lift sink when unpowered → see `docs/decisions/ADR-0003-axes.md`
 - from T-0010: B-002 carries provisional pass thresholds and ADR-0002 five roller-feeder triggers for T-0020 to confirm; 500 clean cycles only bound the failure rate below about 0.6 % → see `docs/decisions/ADR-0002-pick-head.md`
 - from T-0019: set the acceptable pick-failure rate in T-0020 from a 2,000-move deck pull, not from single retrievals → see `lanes/app/findings/T-0019.md`
+- from T-0063: on assumed speeds a card filed on the bottom level takes 23.5 s against 18.0 s on the top, and 100 cards spread evenly take about 35 min, not 30. Say whether 18 s is per card or a mean (added to T-0090) → see `lanes/sim/findings/T-0063.md`
+- from T-0073: the printing threshold can be "0 `exact` results with the wrong printing" (0 of 2,800 in CI). B-001 part B should add stamped-twin pairs and a Mystery Booster or List card (added to T-0090) → see `lanes/vision/findings/T-0073.md`
+- from T-0067: the shelf joint that carries an upper bin has no pass threshold; B-005 (T-0095) proposes one → see `lanes/cad/findings/T-0067.md`
+- from T-0030: after the G2 freeze a bench result would change an ICD number by a change-log line, not an ADR; object before G2 if each should be reviewed → see `lanes/sys/findings/T-0030.md`
+- from T-0066: RK-24 now retires at G4 audited running (TH-S1 to TH-S5); RK-20 is still a gap (T-0090) → see `lanes/sys/findings/T-0066.md`
+- from T-0034: the fw report lists what CI can prove next and what only B-002 stage 2 can → see `lanes/fw/RECORD.md`

@@ -8,6 +8,13 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 Written 2026-12-04 by T-0030 (run R-20261204-1512-worker-sys) against `main` at 45035a0.
 
+> **Status note (R-20261204-1757-synth, 2026-12-04).** Merged alongside T-0066, which overtook three lines; T-0096 corrects them:
+> - `docs/ARCHITECTURE.md` is now v1 and does describe the enclosed machine (its section 8 lists every change
+>   since G0). The risk register has 28 rows, not 27.
+> - Outside depth is 247 mm as drawn (T-0067), not 244.
+> - "About 2,900 cards" for the first build is the full figure. Like for like with G0's 2,600 (at 85 % fill) it is
+>   about 2,465. The table in decision 3 is right.
+
 ## Summary
 
 The sys lane does not design a part of the machine. It decides **who owns what, what each lane must tell the others,

@@ -4,7 +4,7 @@ title: Set the guide format and create skeletons
 lane: docs
 phase: F1
 status: todo
-priority: 3
+priority: 1
 depends_on: []
 needs: none
 outputs: [release/guide/STYLE.md, release/guide/ASSEMBLY.md, release/guide/SETUP.md, release/guide/USER_MANUAL.md]

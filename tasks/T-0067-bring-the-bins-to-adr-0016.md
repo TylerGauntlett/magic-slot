@@ -3,7 +3,7 @@ id: T-0067
 title: Bring the bins to ADR-0016: open sides, tower and cap segments, track trough in the base
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

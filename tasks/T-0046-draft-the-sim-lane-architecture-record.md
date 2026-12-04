@@ -4,7 +4,7 @@ title: Draft the sim lane architecture record
 lane: sim
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: [T-0040, T-0041]
 needs: none
 outputs: [lanes/sim/RECORD.md]
@@ -39,3 +39,7 @@ The record is now the lane report: fill every section of `meta/templates/report.
 ## Added by R-20261204-1503-synth
 
 The dependency on T-0042 (synthetic camera) and T-0043 (hardware adapters) was removed so the report can reach Proposed before G1: write the headline decisions that are made (the twin, Klipper in CI, the demo as blueprint under ADR-0017, what simulation is and is not evidence for) and list the camera and adapters as open work, as the mech and elec reports did with theirs. Refresh the report when they land.
+
+## Added by R-20261204-1757-synth
+
+- Write it against the twin as T-0063 left it: enclosed layout exists but is not the default (T-0091, T-0092); ICD-01 and ICD-03 are read from their text by tests; the demo fails on a drawn-only frame.

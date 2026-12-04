@@ -4,7 +4,7 @@ title: Draft the qa lane architecture record
 lane: qa
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: [T-0020]
 needs: none
 outputs: [lanes/qa/RECORD.md]

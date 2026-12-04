@@ -9,42 +9,41 @@ Gates ticked: G0
 | Lane | Report status | Reviewed by Tyler |
 | --- | --- | --- |
 | app | Proposed | no |
-| bom | Draft | no |
+| bom | Proposed | no |
 | cad | Proposed | no |
 | docs | Draft | no |
 | elec | Proposed | no |
-| fw | Draft | no |
+| fw | Proposed | no |
 | mech | Proposed | no |
 | qa | Draft | no |
 | sim | Draft | no |
-| sys | Draft | no |
+| sys | Proposed | no |
 | vision | Draft | no |
 
 ## Ready
 
-- `T-0030` [sys] P1 — Draft the sys lane architecture record
-- `T-0034` [fw] P1 — Draft the fw lane architecture record
-- `T-0037` [bom] P1 — Draft the bom lane architecture record
-- `T-0063` [sim] P1 — Add the demo build and the photo station to the twin
-- `T-0067` [cad] P1 — Bring the bins to ADR-0016: open sides, tower and cap segments, track trough in the base
+- `T-0021` [docs] P1 — Set the guide format and create skeletons
+- `T-0035` [vision] P1 — Draft the vision lane architecture record
+- `T-0039` [qa] P1 — Draft the qa lane architecture record
+- `T-0046` [sim] P1 — Draft the sim lane architecture record
 - `T-0068` [cad] P1 — Draw the retriever as an assembly and assert its clearances
-- `T-0073` [vision] P1 — Make the printing decision honest: never confident between printings that print the same collector line
 - `T-0078` [qa] P1 — Find why the run-lock workflow fails at startup and restore it
 - `T-0079` [cad] P1 — Export part meshes and an assembly manifest for the blueprint
 - `T-0084` [sim] P1 — Add the blueprint panel: each lane's outcome, shared numbers and how settled they are
 - `T-0090` [qa] P1 — Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys
-- `T-0035` [vision] P2 — Draft the vision lane architecture record
-- `T-0039` [qa] P2 — Draft the qa lane architecture record
+- `T-0091` [sim] P1 — Move the twin's own older tests to the enclosed layout
+- `T-0093` [mech] P1 — Decide what carries an upper level, and bring ADR-0016 to the drawn shell
+- `T-0095` [cad] P1 — Write bench request B-005: does the front shelf joint carry a full upper bin
+- `T-0096` [sys] P1 — Write down which document wins and what the G2 freeze covers (ADR-0021), and bring the interfaces index up to date
+- `T-0098` [fw] P1 — Decide how calibration works: what is measured, how, and where it is kept
 - `T-0042` [sim] P2 — Build the synthetic camera
 - `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
-- `T-0046` [sim] P2 — Draft the sim lane architecture record
 - `T-0052` [elec] P2 — Verify the control board's electrical limits
 - `T-0055` [mech] P2 — Choose the reach-arm guide
 - `T-0056` [cad] P2 — Run SolidCraft headless and report
 - `T-0060` [cad] P2 — Draw the pick head and peel-post inserts
 - `T-0061` [cad] P2 — Draw the photo station and the B-001 card stand
 - `T-0062` [app] P2 — Plan whole decks with copy choice on a realistic collection
-- `T-0066` [sys] P2 — Bring the ADRs, architecture and risk register in line with ADR-0016 and the real-image results
 - `T-0069` [mech] P2 — Place the tray latch, release paddle and seated switch; add the tray steps to B-002
 - `T-0070` [mech] P2 — Decide how a jammed pocket and a dropped card are reached in the enclosed machine
 - `T-0071` [elec] P2 — Add tray switches, the tower's track motor and the cable loops to the electrical design
@@ -52,10 +51,13 @@ Gates ticked: G0
 - `T-0074` [vision] P2 — Build the full-size hash index in CI and report name collisions
 - `T-0077` [bom] P2 — Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius
 - `T-0082` [sim] P2 — Take move times from distance and the firmware limits
+- `T-0085` [app] P2 — File a card whose name is sure and printing is not, and queue it for review
 - `T-0087` [elec] P2 — Design the wiring and protection, and settle the three no-solder doubts
 - `T-0088` [elec] P2 — Decide where the photo station sits in the enclosed machine
 - `T-0089` [mech] P2 — Lay out the base module: show that everything in it fits
-- `T-0021` [docs] P3 — Set the guide format and create skeletons
+- `T-0094` [mech] P2 — Bring ICD-01 in line with the drawn shell: depth, tray floor, lift tolerance and the pocket budget
+- `T-0097` [sys] P2 — Add the missing risks, apply the evidence-audit corrections, and state the machine's cost and depth in the architecture
+- `T-0101` [vision] P2 — Audit renumbered sets in CI and fill the list from data
 - `T-0076` [app] P3 — Sketch the app's eight screens and the two prompts
 
 ## F0
@@ -84,14 +86,14 @@ Gates ticked: G0
 | [T-0021](tasks/T-0021-set-the-guide-format-and-create.md) | docs | ready |  | Set the guide format and create skeletons |
 | [T-0022](tasks/T-0022-build-the-bench-parts-bom-and-order.md) | bom | done |  | Build the bench-parts BOM and order proposal |
 | [T-0023](tasks/T-0023-draft-all-icds-from-the-lane.md) | sys | done |  | Draft all ICDs from the lane decisions |
-| [T-0030](tasks/T-0030-draft-the-sys-lane-architecture-record.md) | sys | ready |  | Draft the sys lane architecture record |
+| [T-0030](tasks/T-0030-draft-the-sys-lane-architecture-record.md) | sys | done |  | Draft the sys lane architecture record |
 | [T-0031](tasks/T-0031-draft-the-mech-lane-architecture-record.md) | mech | done |  | Draft the mech lane architecture record |
 | [T-0032](tasks/T-0032-draft-the-cad-lane-architecture-record.md) | cad | done |  | Draft the cad lane architecture record |
 | [T-0033](tasks/T-0033-draft-the-elec-lane-architecture-record.md) | elec | done |  | Draft the elec lane architecture record |
-| [T-0034](tasks/T-0034-draft-the-fw-lane-architecture-record.md) | fw | ready |  | Draft the fw lane architecture record |
+| [T-0034](tasks/T-0034-draft-the-fw-lane-architecture-record.md) | fw | done |  | Draft the fw lane architecture record |
 | [T-0035](tasks/T-0035-draft-the-vision-lane-architecture-record.md) | vision | ready |  | Draft the vision lane architecture record |
 | [T-0036](tasks/T-0036-draft-the-app-lane-architecture-record.md) | app | done |  | Draft the app lane architecture record |
-| [T-0037](tasks/T-0037-draft-the-bom-lane-architecture-record.md) | bom | ready |  | Draft the bom lane architecture record |
+| [T-0037](tasks/T-0037-draft-the-bom-lane-architecture-record.md) | bom | done |  | Draft the bom lane architecture record |
 | [T-0038](tasks/T-0038-draft-the-docs-lane-architecture-record.md) | docs | todo | waits on T-0021 | Draft the docs lane architecture record |
 | [T-0039](tasks/T-0039-draft-the-qa-lane-architecture-record.md) | qa | ready |  | Draft the qa lane architecture record |
 | [T-0040](tasks/T-0040-run-klipper-in-simulation-inside-an.md) | sim | done |  | Run Klipper in simulation inside an agent session |
@@ -112,17 +114,17 @@ Gates ticked: G0
 | [T-0060](tasks/T-0060-draw-the-pick-head-and-peel-post.md) | cad | ready |  | Draw the pick head and peel-post inserts |
 | [T-0061](tasks/T-0061-draw-the-photo-station-and-the.md) | cad | ready |  | Draw the photo station and the B-001 card stand |
 | [T-0062](tasks/T-0062-plan-whole-decks-with-copy-choice.md) | app | ready |  | Plan whole decks with copy choice on a realistic collection |
-| [T-0063](tasks/T-0063-add-the-demo-build-and-the.md) | sim | ready |  | Add the demo build and the photo station to the twin |
+| [T-0063](tasks/T-0063-add-the-demo-build-and-the.md) | sim | done |  | Add the demo build and the photo station to the twin |
 | [T-0064](tasks/T-0064-design-the-enclosed-bin-module.md) | mech | done |  | Design the enclosed bin module: corridor, rail per bin, mast |
 | [T-0065](tasks/T-0065-draw-the-bin-shell-lid-and-base.md) | cad | done |  | Draw the bin shell, lid and base module |
-| [T-0066](tasks/T-0066-bring-the-adrs-architecture-and-risk-register-in-line.md) | sys | ready |  | Bring the ADRs, architecture and risk register in line with ADR-0016 and the real-image results |
-| [T-0067](tasks/T-0067-bring-the-bins-to-adr-0016.md) | cad | ready |  | Bring the bins to ADR-0016: open sides, tower and cap segments, track trough in the base |
+| [T-0066](tasks/T-0066-bring-the-adrs-architecture-and-risk-register-in-line.md) | sys | done |  | Bring the ADRs, architecture and risk register in line with ADR-0016 and the real-image results |
+| [T-0067](tasks/T-0067-bring-the-bins-to-adr-0016.md) | cad | done |  | Bring the bins to ADR-0016: open sides, tower and cap segments, track trough in the base |
 | [T-0068](tasks/T-0068-draw-the-retriever-as-an-assembly.md) | cad | ready |  | Draw the retriever as an assembly and assert its clearances |
 | [T-0069](tasks/T-0069-place-the-tray-latch-release-paddle-and-seated-switch.md) | mech | ready |  | Place the tray latch, release paddle and seated switch; add the tray steps to B-002 |
 | [T-0070](tasks/T-0070-decide-how-a-jammed-pocket-and-a-dropped-card-are-reached.md) | mech | ready |  | Decide how a jammed pocket and a dropped card are reached in the enclosed machine |
 | [T-0071](tasks/T-0071-add-tray-switches-the-tower-track-motor-and-cable-loops.md) | elec | ready |  | Add tray switches, the tower's track motor and the cable loops to the electrical design |
 | [T-0072](tasks/T-0072-update-the-motion-command-set-and-homing.md) | fw | ready |  | Update the motion command set and homing for the enclosed machine |
-| [T-0073](tasks/T-0073-make-the-printing-decision-honest.md) | vision | ready |  | Make the printing decision honest: never confident between printings that print the same collector line |
+| [T-0073](tasks/T-0073-make-the-printing-decision-honest.md) | vision | done |  | Make the printing decision honest: never confident between printings that print the same collector line |
 | [T-0074](tasks/T-0074-build-the-full-size-hash-index-in-ci.md) | vision | ready |  | Build the full-size hash index in CI and report name collisions |
 | [T-0075](tasks/T-0075-amend-icd-05-for-the-pick-and-place-state-machine.md) | app | done |  | Amend ICD-05 for the pick-and-place state machine |
 | [T-0076](tasks/T-0076-sketch-the-apps-eight-screens-and-the-two-prompts.md) | app | ready |  | Sketch the app's eight screens and the two prompts |
@@ -134,12 +136,24 @@ Gates ticked: G0
 | [T-0082](tasks/T-0082-take-move-times-from-distance-and-the-firmware-limits.md) | sim | ready |  | Take move times from distance and the firmware limits |
 | [T-0083](tasks/T-0083-show-blueprint-changes-on-every-pull-request.md) | sim | todo | waits on T-0080 | Show blueprint changes on every pull request |
 | [T-0084](tasks/T-0084-add-the-blueprint-panel-to-the-demo.md) | sim | ready |  | Add the blueprint panel: each lane's outcome, shared numbers and how settled they are |
-| [T-0085](tasks/T-0085-file-name-only-cards-for-review.md) | app | todo | waits on T-0073 | File a card whose name is sure and printing is not, and queue it for review |
+| [T-0085](tasks/T-0085-file-name-only-cards-for-review.md) | app | ready |  | File a card whose name is sure and printing is not, and queue it for review |
 | [T-0086](tasks/T-0086-price-the-lift-axis-and-write-order-o-002.md) | bom | todo | waits on T-0077 | Price the lift axis and motors and write order proposal O-002 |
 | [T-0087](tasks/T-0087-design-the-wiring-and-protection.md) | elec | ready |  | Design the wiring and protection, and settle the three no-solder doubts |
 | [T-0088](tasks/T-0088-decide-the-photo-station-position.md) | elec | ready |  | Decide where the photo station sits in the enclosed machine |
 | [T-0089](tasks/T-0089-lay-out-the-base-module.md) | mech | ready |  | Lay out the base module: show that everything in it fits |
 | [T-0090](tasks/T-0090-align-thresholds-and-bench-requests.md) | qa | ready |  | Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys |
+| [T-0091](tasks/T-0091-move-the-twins-older-tests-to-the-enclosed-layout.md) | sim | ready |  | Move the twin's own older tests to the enclosed layout |
+| [T-0092](tasks/T-0092-move-the-service-to-the-enclosed-layout.md) | app | todo | waits on T-0091 | Move the service to the enclosed layout, drive the photo station, then make it the twin's default |
+| [T-0093](tasks/T-0093-decide-what-carries-an-upper-level.md) | mech | ready |  | Decide what carries an upper level, and bring ADR-0016 to the drawn shell |
+| [T-0094](tasks/T-0094-bring-icd-01-in-line-with-the-drawn-shell.md) | mech | ready |  | Bring ICD-01 in line with the drawn shell: depth, tray floor, lift tolerance and the pocket budget |
+| [T-0095](tasks/T-0095-write-the-shelf-joint-bench-request.md) | cad | ready |  | Write bench request B-005: does the front shelf joint carry a full upper bin |
+| [T-0096](tasks/T-0096-write-down-which-document-wins.md) | sys | ready |  | Write down which document wins and what the G2 freeze covers (ADR-0021), and bring the interfaces index up to date |
+| [T-0097](tasks/T-0097-add-the-missing-risks-and-reconcile-icd-06.md) | sys | ready |  | Add the missing risks, apply the evidence-audit corrections, and state the machine's cost and depth in the architecture |
+| [T-0098](tasks/T-0098-decide-how-calibration-works.md) | fw | ready |  | Decide how calibration works: what is measured, how, and where it is kept |
+| [T-0099](tasks/T-0099-write-the-board-pin-file.md) | fw | todo | waits on T-0071, T-0072 | Write the control board's pin file with the lights output, checked in CI |
+| [T-0100](tasks/T-0100-let-the-twin-fail-on-demand.md) | sim | todo | waits on T-0072 | Let the twin fail a command on demand and enter a firmware shutdown |
+| [T-0101](tasks/T-0101-audit-renumbered-sets-in-ci.md) | vision | ready |  | Audit renumbered sets in CI and fill the list from data |
+| [T-0102](tasks/T-0102-roll-up-the-machines-parts.md) | bom | todo | waits on T-0086 | Roll up every part of the finished machine into one total |
 
 ## F2
 

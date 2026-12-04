@@ -33,3 +33,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from synthesizer: `cad/out/` is build output and is no longer committed (the T-0012 branch had committed it and `cad/.gitignore` did not match); `cad/parts/sample_tray.py` still uses a 63 × 88 mm card → see `cad/README.md`
 - from T-0001: T-0013's tolerance coupon should include a card pocket at both card sizes (63 × 88 and 63.5 × 88.9 mm); the "PETG near motors" advice is unsourced → see `docs/evidence-audit.md`
 - from T-0019: no change to pocket depth (100 cards); the output pocket must take a whole deck (100 cards) or the user empties it part-way → see `lanes/app/findings/T-0019.md`
+- from T-0066: the tray floor height (4.8 mm drawn, 9.0 mm in ICD-01) is being settled by mech in T-0094; RK-11 still has no list of the parts that must be PETG → see `lanes/sys/findings/T-0066.md`
+- from T-0037: filament is the largest unpriced line of the machine (under 5.6 kg `[assumed]`); it needs a slicer step in CI. Window panes need a printed-or-bought decision → see `lanes/bom/findings/T-0037.md`
+- from T-0063: nothing breaks; `FRONT_POCKET_Y_MM` is now a deprecated alias in the twin, use the new name → see `lanes/sim/findings/T-0063.md`
+- from T-0067: (own lane) the shelf joint needs a print to be believed: bench request B-005 is T-0095. Base mounts (pump, valve, boards, track motor, idler, barrel jack) wait for envelopes from elec and T-0089 → see `lanes/cad/findings/T-0067.md`

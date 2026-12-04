@@ -1,0 +1,40 @@
+---
+id: T-0094
+title: Bring ICD-01 in line with the drawn shell: depth, tray floor, lift tolerance and the pocket budget
+lane: mech
+phase: F1
+status: todo
+priority: 2
+depends_on: []
+needs: none
+outputs: [docs/interfaces/ICD-01-mechanical.md, docs/interfaces/README.md, lanes/mech/findings/T-0094.md]
+claimed_by:
+---
+
+## Goal
+
+ICD-01 is the document that wins when lanes disagree, and four of its numbers no longer match what is drawn or what fits. Settle each so cad, sim, fw and app stop carrying private corrections.
+
+## Context
+
+- `lanes/cad/findings/T-0067.md` (front face at −3 mm, body 216 × 197 × 100, module 216 × 247 × 100, MVP 818 × 247 × 273)
+- `lanes/sim/findings/T-0063.md` (tray floor 9.0 against 4.8 mm; the strict expected-failure test in `simulation/twin/test_icd.py`; a tray-mouth jam reads 31.8 mm at 9.0)
+- `lanes/sys/findings/T-0066.md` (lift ±2 mm at ICD-01 line 94 against 1.9 mm beam and 2.0 mm card clearance)
+- `lanes/sys/findings/T-0030.md` (29 storage pockets; capacity full and at 85 %; RK-25)
+- `lanes/mech/LANE.md`, `lanes/mech/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] Depth, front-face datum and module sizes in ICD-01 match the cad lock, with a change-log line
+- [ ] Tray floor height is one number in ICD-01 section 2 that the drawn tray and the twin both use; the finding asks sim to remove the expected-failure mark (or does it, if that is the only line touched) and says what the jam threshold must be at a tray mouth
+- [ ] The lift positioning tolerance is re-derived for the ADR-0016 retriever and is smaller than the clearances it must pass, or the finding says which clearance grows
+- [ ] Section 3 carries the pocket and capacity budget for the 3 × 2 and 3 × 3 walls, full and at 85 %, and says what happens to R6 (4,000 cards) with one scratch pocket per level
+- [ ] `docs/interfaces/README.md`: the conflicts this settles are marked settled, in the list's own format
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0030, T-0063, T-0066, T-0067).

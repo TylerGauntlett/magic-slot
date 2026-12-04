@@ -3,7 +3,7 @@ id: T-0037
 title: Draft the bom lane architecture record
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: [T-0022]
 needs: none

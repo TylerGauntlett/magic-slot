@@ -36,3 +36,7 @@ ADR-0016 names bought parts whose sizes, prices and stock were not looked up, be
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058, T-0059, T-0064, T-0065, T-0032, T-0036).
+
+## Added by R-20261204-1757-synth
+
+- Verify the 2020 extrusion's slot width (6.2 mm assumed) and lip (1.8 mm assumed) that the rail seats in `cad/parts/bin_shell.py` rely on (`lanes/cad/findings/T-0067.md`).

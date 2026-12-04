@@ -10,6 +10,13 @@ Written by R-20261204-1528-worker-fw (T-0034). It gathers decisions already made
 ADR-0012, ADR-0016 and the motion interface ICD-03; it makes no new design decision. Documentation lookups were made
 on 2026-12-01 by T-0015 and were not repeated today.
 
+> **Status note (R-20261204-1757-synth, 2026-12-04).** Two statements below were overtaken the day this was merged; the next fw
+> report refresh folds them in:
+> - "Waiting on the physical world" says order O-001 carries the control board and one motor. It carries the board
+>   only; the motors are in O-002, which is not written yet (`human/orders/order-01-bench.md`).
+> - The twin now has all nine commands and a proposed `TRAY_RELEASE`, and five of the six error names (T-0063);
+>   only `E_HOME_FAILED` and a shutdown state are missing (T-0100). The service has 60 tests and the twin 82.
+
 ## Summary
 
 This lane delivers the firmware: the software on the control board that turns "go to pocket 14" into motor steps,
