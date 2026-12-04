@@ -1,17 +1,19 @@
 # Gates
 
-Tyler decides these. An agent ticks one only on his explicit say-so. Ticking a gate opens the next phase's tasks.
+Since ADR-0014 (2026-12-04): **G1–G3 are agent gates** — the synthesizer ticks one when every exit criterion in
+`meta/PHASES.md` is met and writes the evidence under it. **G4 and G5 are Tyler's.** Lane reports (`L-…`) are
+ticked only by Tyler; a tick completes the lane, and G5 needs all of them, but no task waits on one.
 
-- [x] **G0** — architecture approved 2026-12-01 (`docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`)
-- [ ] **G1** — all lane architecture records approved; bench parts order approved
-- [ ] **G2** — interfaces frozen
-- [ ] **G3** — bench proof accepted
-- [ ] **G4** — MVP works end to end
-- [ ] **G5** — release
+- [x] **G0** — architecture approved 2026-12-01 (`docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`) — Tyler
+- [ ] **G1** — (agent) every lane's headline decisions made and recorded; risk register; bench plans and order proposal written
+- [ ] **G2** — (agent) interfaces frozen; end-to-end simulation passes
+- [ ] **G3** — (agent, on measured results) bench proof accepted
+- [ ] **G4** — (Tyler) MVP works end to end
+- [ ] **G5** — (Tyler) release
 
-## Lane architecture records
+## Lane reports
 
-A lane is not complete until its record is ticked here. Agents tick one only on Tyler's explicit say-so.
+Tyler ticks these after reading `lanes/<lane>/RECORD.md`. Agents tick one only on his explicit say-so.
 
 - [ ] **L-sys** — `lanes/sys/RECORD.md`
 - [ ] **L-mech** — `lanes/mech/RECORD.md`
@@ -33,3 +35,8 @@ A lane is not complete until its record is ticked here. Agents tick one only on 
 3. **Concept:** stacked-pocket wall with one suction picker (spec v0.3) approved as the baseline.
 4. **Budget:** no ceiling; choose reasonably cheap parts where possible.
 5. **Autonomy:** the entire repo is agent-owned.
+
+## Autonomy (Tyler, 2026-12-04)
+
+6. Lanes work as far as they can on best judgement and unblock themselves; Tyler reviews a 3D demo of the whole
+   process and a final report per lane instead of answering questions (ADR-0014).

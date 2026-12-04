@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Catalog — 3D walk-through</title>
+<style>
+  :root {
+    --bg: #101317; --panel: #171b21; --panel2: #1d222a; --line: #2a313b; --text: #e6e9ee; --dim: #9aa3ae;
+    --accent: #5fb3a1; --warn: #e0a84f; --bad: #e06c6c; --input: #5fb3a1; --output: #e0c15f; --reject: #e06c6c; --scratch: #9b87d6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #app { display: grid; grid-template-columns: 300px 1fr 300px; grid-template-rows: auto minmax(0, 1fr) auto; height: 100vh; }
+  aside { min-height: 0; }
+  header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 16px; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  header .meta { color: var(--dim); font-size: 12px; }
+  header .tabs { margin-left: auto; display: flex; gap: 4px; }
+  header .tabs button { background: none; border: 1px solid var(--line); color: var(--dim); padding: 4px 10px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 12px; }
+  header .tabs button.on { color: var(--text); border-color: var(--accent); }
+  aside { background: var(--panel); overflow: auto; padding: 14px 16px; }
+  aside.left { border-right: 1px solid var(--line); }
+  aside.right { border-left: 1px solid var(--line); }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--dim); margin: 18px 0 8px; font-weight: 600; }
+  h2:first-child { margin-top: 0; }
+  #stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  #stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .phases { display: flex; flex-direction: column; gap: 4px; }
+  .phase { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 7px; cursor: pointer; border: 1px solid transparent; }
+  .phase:hover { background: var(--panel2); }
+  .phase.on { border-color: var(--accent); background: var(--panel2); }
+  .phase .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none; }
+  .phase.on .dot, .phase.past .dot { background: var(--accent); }
+  .phase small { color: var(--dim); display: block; font-size: 12px; }
+  .controls { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  .controls button, .controls select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin-top: 10px; }
+  .narration { background: var(--panel2); border-radius: 8px; padding: 10px 12px; min-height: 92px; }
+  .narration .op { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--accent); }
+  .narration .ev { color: var(--warn); font-size: 12px; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; font-size: 13px; }
+  .kv span:nth-child(odd) { color: var(--dim); }
+  .catalog { font-size: 12.5px; }
+  .catalog .p { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .catalog .p b { font-weight: 600; }
+  .catalog .tag { font-size: 10.5px; padding: 1px 6px; border-radius: 9px; margin-left: 6px; color: #101317; }
+  .catalog ol { margin: 3px 0 0; padding-left: 18px; color: var(--dim); }
+  .catalog li.top { color: var(--text); }
+  .legend { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; font-size: 12px; color: var(--dim); align-items: center; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; }
+  .note { color: var(--dim); font-size: 12px; }
+  footer { grid-column: 1 / -1; border-top: 1px solid var(--line); background: var(--panel); max-height: 0; overflow: hidden; transition: max-height .25s; }
+  footer.open { max-height: 46vh; overflow: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; width: 120px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .pill { font-size: 11px; padding: 1px 8px; border-radius: 9px; border: 1px solid var(--line); color: var(--dim); white-space: nowrap; }
+  .pill.ok { border-color: var(--accent); color: var(--accent); }
+  #hud { position: absolute; left: 14px; bottom: 12px; color: var(--dim); font-size: 12px; pointer-events: none; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  @media (max-width: 1000px) { #app { grid-template-columns: 1fr; grid-template-rows: auto 55vh auto auto auto; } aside.left, aside.right { border: 0; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Card Catalog — the whole process in 3D</h1>
+    <span class="meta" id="meta"></span>
+    <div class="tabs"><button id="lanesBtn">Lanes &amp; reports</button></div>
+  </header>
+
+  <aside class="left">
+    <h2>Process</h2>
+    <div class="phases" id="phases"></div>
+    <h2>Playback</h2>
+    <div class="controls">
+      <button id="back" title="Step back">◀</button>
+      <button id="play">▶ Play</button>
+      <button id="fwd" title="Step forward">▶</button>
+      <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select>
+    </div>
+    <input type="range" id="scrub" min="0" value="0">
+    <h2>What is happening</h2>
+    <div class="narration" id="narration"></div>
+    <h2>Session</h2>
+    <div class="kv" id="stats"></div>
+  </aside>
+
+  <div id="stage"><div id="flash"></div><div id="hud">Drag to orbit · scroll to zoom · right-drag to pan</div></div>
+
+  <aside class="right">
+    <h2>Catalog (what the machine believes)</h2>
+    <div class="catalog" id="catalog"></div>
+    <h2>Legend</h2>
+    <div class="legend" id="legend"></div>
+    <h2>About this demo</h2>
+    <p class="note" id="about"></p>
+  </aside>
+
+  <footer id="lanes"></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const DATA = /*__DATA__*/null;
+const G = DATA.geometry, F = DATA.frames, NAMES = DATA.names;
+const VIS = 4;                       // card stacks drawn 4x thicker so a handful of cards is visible
+const ROLE_COLORS = { input: 0x5fb3a1, output: 0xe0c15f, reject: 0xe06c6c, scratch: 0x9b87d6, storage: 0x3a4350 };
+const PHASES = [
+  { key: "intake",   title: "Intake",   sub: "Pick, photograph, file each card" },
+  { key: "fault",    title: "Fault & recovery", sub: "Missed pick caught by vacuum, retried" },
+  { key: "search",   title: "Search",   sub: "Catalog says where each card is" },
+  { key: "retrieve", title: "Retrieve", sub: "Dig, deliver to output, restore" },
+  { key: "done",     title: "Done",     sub: "Catalog and machine agree" },
+];
+
+// ---------- page text ----------
+document.getElementById("meta").textContent =
+  `built ${DATA.built}${DATA.commit ? " from " + DATA.commit : ""} · gates ticked: ${DATA.gates.join(", ") || "none"}`;
+document.getElementById("about").innerHTML =
+  `Every motion here is a command sent to the machine twin (<code>simulation/twin</code>), recorded and replayed. ` +
+  `Dimensions come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
+  `(${G.pockets.length} pockets). Machine time uses ${G.seconds_per_move} s per move [assumed]. Card stacks are drawn ${VIS}× thicker. ` +
+  `Rebuilt by CI on every change to <code>main</code>; it shows what the lanes have decided so far, not a finished design.`;
+const S = DATA.stats;
+document.getElementById("stats").innerHTML = [
+  ["Machine time", `${Math.floor(S.machine_seconds / 60)} min ${S.machine_seconds % 60} s`],
+  ["Commands", S.frames], ["Pick attempts", S.picks], ["Retried picks", S.retries],
+  ["Cards in machine", S.cards], ["Catalog = machine", S.catalog_matches_machine ? "yes" : "NO"],
+].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("");
+document.getElementById("legend").innerHTML = Object.entries({ input: "Input pocket (photo station below)", output: "Output pocket", reject: "Reject", scratch: "Scratch (digging)", storage: "Storage" })
+  .map(([k, v]) => `<div class="sw" style="background:#${ROLE_COLORS[k].toString(16).padStart(6, "0")}"></div><div>${v}</div>`).join("");
+
+// ---------- lanes drawer ----------
+const lanes = document.getElementById("lanes");
+lanes.innerHTML = `<table><thead><tr><th>Lane</th><th>Tasks done</th><th>Report</th><th>Reviewed by Tyler</th><th>Summary</th></tr></thead><tbody>` +
+  DATA.lanes.map(l => `<tr><td><b>${l.lane}</b><br><span class="note">${l.lane_title.replace(/^Lane `\w+` — /, "")}</span></td>
+    <td><div class="bar"><i style="width:${l.total ? 100 * l.done / l.total : 0}%"></i></div><span class="note">${l.done} of ${l.total}${l.blocked ? ` · ${l.blocked} waiting on bench` : ""}</span></td>
+    <td><span class="pill ${l.report === "Proposed" ? "ok" : ""}">${l.report}</span></td>
+    <td><span class="pill ${l.reviewed ? "ok" : ""}">${l.reviewed ? "yes" : "not yet"}</span></td>
+    <td class="note">${l.summary || "Report not written yet."}</td></tr>`).join("") + `</tbody></table>`;
+const lanesBtn = document.getElementById("lanesBtn");
+lanesBtn.onclick = () => { lanes.classList.toggle("open"); lanesBtn.classList.toggle("on"); setTimeout(resize, 260); };
+
+// ---------- scene ----------
+const stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101317);
+const camera = new THREE.PerspectiveCamera(38, 1, 5, 20000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xdde6f0, 0x1a1d22, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+sun.position.set(-500, 900, 700); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -700, right: 700, top: 700, bottom: -700, far: 3000 });
+scene.add(sun);
+
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75, metalness: 0.05 }, o));
+const box = (w, h, d, m) => { const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); g.castShadow = g.receiveShadow = true; return g; };
+
+const [PX, PY, PZ] = G.pitch;
+const cols = G.blocks[0] * G.blocks[2], rows = G.blocks[3], levels = G.blocks[1];
+const W = cols * PX, D = rows * PY;
+const X0 = -W / 2 + PX / 2;               // world x of column 0
+const Z0 = -D / 2 + PY / 2;               // world z of row 0 (front row nearest the picker)
+const FLOOR = 3, WALL_H = 37.8;           // pocket wall height: T-0057 (plunge from wall top to empty floor)
+const pocketWorld = p => ({ x: X0 + p.col * PX, z: -(Z0 + p.row * PY), y: p.level * PZ });
+const byId = Object.fromEntries(G.pockets.map(p => [p.id, p]));
+
+// plinth
+const PLINTH = 70;
+const plinth = box(W + 80, PLINTH, D + 60, mat(0x232932));
+plinth.position.set(0, -PLINTH / 2, -0); scene.add(plinth);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), mat(0x14181d));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -PLINTH; ground.receiveShadow = true; scene.add(ground);
+
+// blocks: floor slab per level, pocket walls, block outlines
+const wallMat = mat(0xb9c2cc, { roughness: 0.6, transparent: true, opacity: 0.28, depthWrite: false });
+for (let lv = 0; lv < levels; lv++) {
+  const y = lv * PZ;
+  for (let b = 0; b < G.blocks[0]; b++) {
+    const bw = G.blocks[2] * PX;
+    const bx = -W / 2 + b * bw + bw / 2;
+    const slab = box(bw - 2, FLOOR, D, lv ? mat(0x8c96a1, { transparent: true, opacity: 0.45, depthWrite: false }) : mat(0x8c96a1)); slab.position.set(bx, y - FLOOR / 2, 0); scene.add(slab);
+    if (lv > 0) {                       // corner posts carrying the upper level
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        const post = box(6, PZ - FLOOR, 6, mat(0x6d7782)); post.position.set(bx + sx * (bw / 2 - 4), y - PZ / 2 - FLOOR / 2, sz * (D / 2 - 4)); scene.add(post);
+      }
+    }
+  }
+  for (let c = 0; c <= cols; c++) {
+    const w = box(2, WALL_H, D, wallMat); w.position.set(-W / 2 + c * PX, y + WALL_H / 2, 0); scene.add(w);
+  }
+  for (let r = 0; r <= rows; r++) {
+    const w = box(W, WALL_H, 2, wallMat); w.position.set(0, y + WALL_H / 2, -D / 2 + r * PY); scene.add(w);
+  }
+}
+// role tint on each pocket floor
+for (const p of G.pockets) {
+  const w = pocketWorld(p);
+  const tint = new THREE.Mesh(new THREE.PlaneGeometry(PX - 6, PY - 6), mat(ROLE_COLORS[p.role] || ROLE_COLORS.storage, { roughness: 0.9, transparent: !!p.level, opacity: p.level ? 0.6 : 1 }));
+  tint.rotation.x = -Math.PI / 2; tint.position.set(w.x, w.y + 0.4, w.z); tint.receiveShadow = true; scene.add(tint);
+}
+
+// pocket numbers, painted on the back wall of each pocket
+function label(text) {
+  const c = document.createElement("canvas"); c.width = 128; c.height = 64;
+  const g = c.getContext("2d"); g.fillStyle = "rgba(16,19,23,.75)"; g.fillRect(0, 0, 128, 64);
+  g.fillStyle = "#e6e9ee"; g.font = "600 38px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 64, 34);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(22, 11), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+  return m;
+}
+for (const p of G.pockets) {
+  const w = pocketWorld(p), l = label(String(p.id));
+  l.position.set(w.x, w.y + WALL_H - 8, w.z - PY / 2 + 1.5); scene.add(l);
+}
+
+// photo station under the input pocket (ADR-0013): camera looking up, two light strips
+const st = pocketWorld(byId[G.station_under]);
+const camBody = box(26, 10, 26, mat(0x2b2f36)); camBody.position.set(st.x, -PLINTH + 30, st.z); scene.add(camBody);
+const lens = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 6, 24), mat(0x0d0f12, { metalness: 0.5 })); lens.position.set(st.x, -PLINTH + 38, st.z); scene.add(lens);
+const camLight = new THREE.PointLight(0xffffff, 0, 300); camLight.position.set(st.x, -PLINTH + 45, st.z); scene.add(camLight);
+const cone = new THREE.Mesh(new THREE.ConeGeometry(48, PLINTH - 10, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fe3d4, transparent: true, opacity: 0.0, side: THREE.DoubleSide }));
+cone.rotation.x = Math.PI; cone.position.set(st.x, -PLINTH / 2 + 4, st.z); scene.add(cone);
+
+// picker: X rail in front, Z column, carriage, Y arm reaching back, sprung head with cup
+const FRONT = D / 2 + 45;                        // rail line in front of the wall
+const TOP = levels * PZ + 40;
+const rail = box(W + 140, 20, 20, mat(0x8a939d, { metalness: 0.4, roughness: 0.4 })); rail.position.set(0, -PLINTH + 10, FRONT); scene.add(rail);
+const picker = new THREE.Group(); scene.add(picker);
+const column = box(20, TOP + PLINTH, 20, mat(0x8a939d, { metalness: 0.4, roughness: 0.4 })); column.position.set(0, (TOP - PLINTH) / 2, FRONT); picker.add(column);
+const carriage = new THREE.Group(); picker.add(carriage);
+const carBody = box(46, 34, 30, mat(0x5fb3a1)); carBody.position.set(0, 0, FRONT - 22); carriage.add(carBody);
+const arm = box(16, 10, 1, mat(0xf2f4f7, { emissive: 0x333333 })); carriage.add(arm);
+const head = new THREE.Group(); carriage.add(head);
+const headBody = box(26, 28, 26, mat(0xf0a35e, { emissive: 0x3a2008 })); headBody.position.y = 18; head.add(headBody);
+const cup = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 5, 6, 20), mat(0x2c2f35)); cup.position.y = 2; head.add(cup);
+const heldGroup = new THREE.Group(); head.add(heldGroup);
+
+// card stacks
+const cardColor = id => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return new THREE.Color().setHSL((h % 360) / 360, 0.55, 0.55); };
+const [CW, CD, CT] = G.card;
+const stacksGroup = new THREE.Group(); scene.add(stacksGroup);
+function cardMesh(id) {
+  const m = box(CW, CT * VIS, CD, [mat(0x22262c), mat(0x22262c), mat(cardColor(id)), mat(0x1a1d22), mat(0x22262c), mat(0x22262c)]);
+  return m;
+}
+function drawStacks(fr) {
+  stacksGroup.clear();
+  for (const [pid, cards] of Object.entries(fr.stacks)) {
+    const w = pocketWorld(byId[pid]);
+    cards.forEach((id, k) => { const c = cardMesh(id); c.position.set(w.x, w.y + CT * VIS * (k + 0.5) + 0.5, w.z); stacksGroup.add(c); });
+  }
+  for (const [pid, n] of Object.entries(fr.lodged || {})) {
+    const w = pocketWorld(byId[pid]);
+    const c = cardMesh("jam"); c.rotation.z = 0.35; c.position.set(w.x, w.y + WALL_H, w.z); stacksGroup.add(c);
+  }
+  heldGroup.clear();
+  fr.held.forEach((id, k) => { const c = cardMesh(id); c.position.y = -CT * VIS * (k + 0.5); heldGroup.add(c); });
+}
+
+// ---------- pose per frame ----------
+const SAFE = G.mouth + 6;      // head height above a pocket floor when travelling
+const PARK = { x: -W / 2 - 60, y: SAFE, z: FRONT - 40 };
+function target(fr) {
+  if (fr.pocket == null) return PARK;
+  const p = byId[fr.pocket], w = pocketWorld(p);
+  const n = (fr.stacks[fr.pocket] || []).length;
+  const y = fr.down ? w.y + n * CT * VIS + fr.held.length * CT * VIS + 3 : w.y + SAFE;
+  return { x: w.x, y, z: w.z };
+}
+let pose = Object.assign({}, PARK);
+function applyPose(p) {
+  picker.position.x = p.x;
+  carriage.position.y = p.y + 30;
+  const reach = FRONT - 37 - p.z;               // arm from carriage front back to the pocket
+  arm.scale.z = Math.max(reach, 1); arm.position.set(0, 0, FRONT - 37 - reach / 2);
+  head.position.set(0, -30, p.z);
+}
+
+// ---------- playback ----------
+let idx = 0, playing = false, t0 = 0, from = Object.assign({}, PARK), to = Object.assign({}, PARK);
+const scrub = document.getElementById("scrub"); scrub.max = F.length - 1;
+const phasesEl = document.getElementById("phases");
+phasesEl.innerHTML = PHASES.map(p => `<div class="phase" data-k="${p.key}"><span class="dot"></span><div>${p.title}<small>${p.sub}</small></div></div>`).join("");
+phasesEl.onclick = e => { const el = e.target.closest(".phase"); if (!el) return; const i = F.findIndex(f => f.phase === el.dataset.k); if (i >= 0) go(i, true); };
+const OPS = { goto_pocket: "travel to pocket", touch: "lower until the switch trips", grip: "pump on", lift: "raise to safe height", release: "vent the cup",
+  home: "home all axes", park: "park", photo: "photograph at the station", load: "cards dropped in by hand", search: "catalog query" };
+
+function render(i) {
+  const fr = F[i];
+  drawStacks(fr);
+  scrub.value = i;
+  const order = PHASES.map(p => p.key);
+  phasesEl.querySelectorAll(".phase").forEach(el => {
+    el.classList.toggle("on", el.dataset.k === fr.phase);
+    el.classList.toggle("past", order.indexOf(el.dataset.k) < order.indexOf(fr.phase));
+  });
+  const where = fr.pocket != null ? ` · pocket ${fr.pocket} (${byId[fr.pocket].role})` : "";
+  document.getElementById("narration").innerHTML =
+    `<div>${fr.note || ""}</div><div class="op">${fr.i + 1}/${F.length} · ${OPS[fr.op] || fr.op}${where} · t = ${Math.floor(fr.clock / 60)}:${String(Math.round(fr.clock % 60)).padStart(2, "0")}</div>` +
+    (fr.events ? `<div class="ev">${fr.events.replace(/;/g, "<br>")}</div>` : "") +
+    (fr.held.length ? `<div class="note">On the cup: ${fr.held.map(h => NAMES[h] || h).join(", ")}</div>` : "");
+  const entries = Object.entries(fr.stacks).sort((a, b) => a[0] - b[0]);
+  document.getElementById("catalog").innerHTML = entries.length ? entries.map(([pid, cards]) => {
+    const role = byId[pid].role;
+    return `<div class="p"><b>Pocket ${pid}</b><span class="tag" style="background:#${ROLE_COLORS[role].toString(16).padStart(6, "0")}">${role}</span>
+      <ol reversed>${cards.slice().reverse().map((c, k) => `<li class="${k ? "" : "top"}">${NAMES[c] || c}</li>`).join("")}</ol></div>`;
+  }).join("") : `<p class="note">Empty.</p>`;
+  if (fr.op === "photo") { const f = document.getElementById("flash"); f.style.opacity = 0.35; setTimeout(() => f.style.opacity = 0, 140); camLight.intensity = 2.5; cone.material.opacity = 0.18; }
+  else { camLight.intensity = 0; cone.material.opacity = 0; }
+}
+function go(i, jump = false) {
+  idx = Math.max(0, Math.min(F.length - 1, i));
+  from = Object.assign({}, jump ? target(F[idx]) : pose);
+  to = target(F[idx]);
+  t0 = performance.now();
+  render(idx);
+}
+const playBtn = document.getElementById("play");
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "❚❚ Pause" : "▶ Play"; if (playing && idx >= F.length - 1) go(0, true); };
+document.getElementById("back").onclick = () => go(idx - 1, true);
+document.getElementById("fwd").onclick = () => go(idx + 1);
+scrub.oninput = () => go(+scrub.value, true);
+const speed = () => +document.getElementById("speed").value;
+const stepMs = () => (["goto_pocket", "park"].includes(F[idx].op) ? 900 : F[idx].op === "photo" ? 700 : 420) / speed();
+
+function resize() {
+  const r = stage.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+addEventListener("resize", resize);
+camera.position.set(-160, 560, 1020);
+controls.target.set(0, 20, -10);
+
+function loop(now) {
+  const k = Math.min(1, (now - t0) / stepMs());
+  const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  pose = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, z: from.z + (to.z - from.z) * e };
+  applyPose(pose);
+  if (playing && k >= 1) { if (idx < F.length - 1) go(idx + 1); else { playing = false; playBtn.textContent = "▶ Replay"; } }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+resize(); go(0, true); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

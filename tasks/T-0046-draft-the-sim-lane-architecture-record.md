@@ -31,3 +31,7 @@ Fill in `lanes/sim/RECORD.md` so Tyler can approve what is simulated, what simul
 ## Out of scope
 
 - Simulating suction, friction or card curl from first principles.
+
+## Since ADR-0014
+
+The record is now the lane report: fill every section of `meta/templates/report.md` (summary, headline decisions, what is proven and how, judgment calls, what waits on the physical world). Make each headline decision on best judgement; Tyler reviews afterwards and nothing waits on his tick. Mark the report `Status: Proposed` when done.

@@ -3,7 +3,7 @@ id: T-0041
 title: Build the machine twin with fault injection
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: [T-0018]
 needs: none

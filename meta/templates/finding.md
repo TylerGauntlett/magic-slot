@@ -25,6 +25,17 @@ The answer or recommendation in three sentences or fewer.
 
 - [lane] Title — one line on goal and why now
 
-## Questions for Tyler
+## Judgment calls
 
-- Only what an agent cannot decide: preferences, money, physical facts. Or "none".
+Choices you made that Tyler might have made differently. You do not ask; you decide and list them here. The
+synthesizer copies them to `human/REVIEW.md`, where he can override any of them.
+
+| Call | Chose | Alternative | Cost to switch later |
+| --- | --- | --- | --- |
+| e.g. which country parts ship to | US, 120 V | UK | Re-source 6 parts; no design change |
+
+Or "none".
+
+## Waiting on the physical world
+
+- Bench request or order this task's result depends on, and the `[assumed]` value used meanwhile. Or "none".

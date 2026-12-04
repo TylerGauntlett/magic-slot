@@ -3,7 +3,7 @@ id: T-0057
 title: Fit a pocket-mouth lead-in
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: [T-0012]
 needs: none

@@ -3,7 +3,7 @@ id: T-0050
 title: Resolve the F1 cross-lane contradictions
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

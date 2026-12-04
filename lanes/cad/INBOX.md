@@ -2,6 +2,16 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0014 (2026-12-04): judgment calls C-04 — run SolidCraft **in GitHub Actions** (T-0056 unblocked); C-09 — print in **PLA** (A1 default), PETG only where RK-11 says heat matters → see `human/REVIEW.md`
+- from T-0002: decide which printed parts are PETG, at least motor-adjacent and camera parts, and say so in the record and print plan (RK-11). → see `lanes/sys/findings/T-0002.md`
+- from T-0003: no change; → see `lanes/qa/findings/T-0003.md`
+- from T-0013: T-0057 (pocket lead-in) and the B-002 printed parts should keep their clearances `[assumed]` and as named constants until B-003 results arrive, then take them from the… → see `lanes/cad/findings/T-0013.md`
+- from T-0017: what the camera sees around the card should not be black. → see `lanes/vision/findings/T-0017.md`
+- from T-0050: design card is 63.5 × 88.9 mm for anything a card goes into, 63 × 88 mm for anything that must stay inside the card. → see `lanes/sys/findings/T-0050.md`
+- from T-0051: T-0057 (pocket lead-in) should take the card size as a named parameter, not a literal, and not treat a pocket size as final before B-004 results are in. → see `lanes/mech/findings/T-0051.md`
+- from T-0053: a station block with two front positions open, and a camera, light and shroud mount in the plinth; → see `lanes/elec/findings/T-0053.md`
+- from T-0054: the head-geometry table in B-002 is the brief for the head (P-01, P-02). → see `lanes/mech/findings/T-0054.md`
+- from T-0057: B-003 (T-0013, in review) tests pockets with 0.25 and 0.3–0.5 mm clearance. → see `lanes/cad/findings/T-0057.md`
 - from T-0016: design the camera and light shroud; the B-001 card stand (item P-06) is needed before that bench can run repeatably (proposed, not yet a task) → see `docs/decisions/ADR-0006-camera.md`
 - from T-0014: control board is 103.75 × 70.25 mm (hole pattern unverified, T-0052); the 24 V adapter stays outside, so the plinth needs a barrel-jack entry and no mains inlet → see `docs/decisions/ADR-0005-controller-and-power.md`
 - from T-0011: pockets need a lead-in of at least 2.5 mm per side in X and Y, which uses nearly all the spare pitch (T-0057); bottom blocks carry a clip for a 2020 rail, not a rack; confirm the assumed layout of 3 pockets across × 2 deep per block → see `docs/decisions/ADR-0003-axes.md`

@@ -2,6 +2,18 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0002: owns 10 of the 27 risks, 8 of them retired only by B-002, which makes B-002 the single most important activity in the project. → see `lanes/sys/findings/T-0002.md`
+- from T-0013: pocket 3 of the gauge is the spec pocket. → see `lanes/cad/findings/T-0013.md`
+- from T-0013: the rack parts give a first look only. → see `lanes/cad/findings/T-0013.md`
+- from T-0017: what the camera sees around the card should not be black. → see `lanes/vision/findings/T-0017.md`
+- from T-0040: move timing from batch mode reflects only the speeds and accelerations typed into the config, which are placeholders. → see `lanes/sim/findings/T-0040.md`
+- from T-0041: B-002 should measure touch repeatability as a standard deviation over repeated touches of the same stack, with and without a card on the cup. → see `lanes/sim/findings/T-0041.md`
+- from T-0050: the pump is off the picker, so the X moving mass is below the 2.5 kg assumed. → see `lanes/sys/findings/T-0050.md`
+- from T-0051: B-002's printed test pocket P-03 is listed as "63 × 88 mm"; → see `lanes/mech/findings/T-0051.md`
+- from T-0053: reserve the station envelope (ADR-0013 table): two front positions on the bottom level, 144 × 97 mm, 125 mm below the card face, the input pocket directly behind. → see `lanes/elec/findings/T-0053.md`
+- from T-0057: headroom above the pocket walls is 49.2 mm, not 56.5 mm (ADR-0003). → see `lanes/cad/findings/T-0057.md`
+- from T-0057: ADR-0003's split of the 8.5 and 8.1 mm (1.0 clearance, 1.5 and 1.1 land) should read 0.7 clearance, 2.1 and 1.7 land. → see `lanes/cad/findings/T-0057.md`
+- from T-0057: the lead-in acts on a card still held by the cup. → see `lanes/cad/findings/T-0057.md`
 - from T-0018: every pocket needs one stable identity in ICD-01 that maps one-to-one to the catalog `pocket_id`; the input pocket is uncatalogued → see `docs/interfaces/ICD-05-catalog-schema.md`
 - from T-0016: the camera needs about 125 mm of clear, dark height under the held card (75 mm with the wide lens) and 130 mm of width for lights, card flat within ±2.5 mm. ADR-0003 assumed 56.5 mm headroom and no photo station; where the camera sits is decided in T-0053 → see `docs/decisions/ADR-0006-camera.md`
 - from T-0015: Klipper cuts motor power on any fault, so the lift must hold unpowered by itself (ADR-0003 bench check is now a requirement); each axis needs a home switch and the reach homes toward retracted → see `lanes/fw/findings/T-0015.md`

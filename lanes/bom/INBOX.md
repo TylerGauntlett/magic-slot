@@ -2,6 +2,14 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0014 (2026-12-04): judgment calls C-02 ship to the **US, 120 V, Type A plug**; C-03 **include** the comparison arm as an optional line; C-05 **two wall plugs**; C-08 add **digital calipers** (optional line) to the order. T-0022 names its order proposal **O-001** and lists it in `human/REVIEW.md` → see `human/REVIEW.md`
+- from T-0002: RK-26 collects the supply problems T-0022 has to solve; → see `lanes/sys/findings/T-0002.md`
+- from T-0013: calipers are needed for B-003 and B-004. → see `lanes/cad/findings/T-0013.md`
+- from T-0017: nothing changes. → see `lanes/vision/findings/T-0017.md`
+- from T-0050: bought parts are `S-nnn`, not `B-nnn`; → see `lanes/sys/findings/T-0050.md`
+- from T-0051: nothing to order. → see `lanes/mech/findings/T-0051.md`
+- from T-0053: nothing to add for the recommended option. → see `lanes/elec/findings/T-0053.md`
+- from T-0054: add M-01a, M-01b, M-01c (£31.62, UK supplier already used for three vacuum items). → see `lanes/mech/findings/T-0054.md`
 - from synthesizer: ID clash to fix in T-0050: B-001 labels bought items P-01 to P-09 although `P-xxx` means printed, B-002 uses V-xx/M-xx/E-xx, and `B-xxx` is both the bench-request prefix and this lane's bought-part prefix → see `lanes/bom/LANE.md`
 - from T-0016: bench order proposal needs both camera modules, a 5 V high-CRI LED strip (check its cut interval first) and a USB supply; one shop was sold out of the standard module → see `human/bench/B-001-recognition-bench.md`
 - from T-0014: four verified lines (board, 3 motors, 24 V adapter, Pi supply; $120.65) plus four unpriced accessories; the GST90A24-P1M adapter is discontinued-but-stocked and needs a named substitute → see `docs/decisions/ADR-0005-controller-and-power.md`

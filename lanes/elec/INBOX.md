@@ -2,6 +2,12 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0014 (2026-12-04): judgment call C-05 — **two wall plugs** (24 V adapter for the machine, official supply for the Pi); no mains wiring or soldered regulator for the Pi → see `human/REVIEW.md`
+- from T-0002: RK-18 is retired by T-0053 only once ADR-0013 is approved in the record; → see `lanes/sys/findings/T-0002.md`
+- from T-0017: nothing changes. → see `lanes/vision/findings/T-0017.md`
+- from T-0050: the lights are a 5 V load fed from the 24 V rail through a step-down regulator and switched by FAN1; → see `lanes/sys/findings/T-0050.md`
+- from T-0054: the switch's stated minimum load is 1 mA at 5 V. → see `lanes/mech/findings/T-0054.md`
+- from T-0057: the camera and arm now have 49.2 mm of pocket headroom, 7.3 mm less than assumed. → see `lanes/cad/findings/T-0057.md`
 - from T-0016: lights are proposed as a 5 V high-CRI strip (about 0.32 A), but ADR-0005 budgets lights on a switched 24 V output: contradiction, settled in T-0050. The camera flat cable is 150–200 mm against about 0.6 m of carriage travel: T-0053 → see `docs/decisions/ADR-0006-camera.md`
 - from T-0015: Klipper has no vacuum-sensor support, so the sensor wires to the Pi's I2C pins, not to the board's spare inputs as ADR-0005 suggests; needs three endstop inputs, one probe input, two switched outputs → see `lanes/fw/findings/T-0015.md`
 - from T-0011: three ordinary NEMA 17 motors, no geared lift motor or brake unless the lift-hold bench check fails; plan a moving cable for about 576 mm of X travel → see `docs/decisions/ADR-0003-axes.md`

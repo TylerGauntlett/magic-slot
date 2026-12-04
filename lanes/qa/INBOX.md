@@ -2,6 +2,13 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0002: T-0020 must give seconds per move a pass number (B-002 has it as "record only") and set failure-rate thresholds from a 1,930-move deck pull; → see `lanes/sys/findings/T-0002.md`
+- from T-0013: B-003's thresholds are provisional. → see `lanes/cad/findings/T-0013.md`
+- from T-0017: T-0020 can take "confident and wrong" and "sent to review" as the two recognition measures; → see `lanes/vision/findings/T-0017.md`
+- from T-0041: candidate threshold for touch repeatability: 0.03 mm (1 sigma) for a false-alarm rate near 1 in 3,000 checks. → see `lanes/sim/findings/T-0041.md`
+- from T-0050: T-0020 owns the height difference that counts as a mismatch (ICD-05 section 3.6). → see `lanes/sys/findings/T-0050.md`
+- from T-0053: with identification at intake only, the undetected-double threshold in T-0020 rests on stack-height detection alone for every later move. → see `lanes/elec/findings/T-0053.md`
+- from T-0054: five new provisional thresholds in B-002's Record table need confirming. → see `lanes/mech/findings/T-0054.md`
 - from T-0018: `ident_log` keeps vision results and user corrections side by side, so recognition accuracy can be measured from the database → see `docs/interfaces/ICD-05-catalog-schema.md`
 - from T-0016: B-001 carries provisional thresholds (A1–A7, B1–B5) for T-0020 to confirm or replace → see `human/bench/B-001-recognition-bench.md`
 - from T-0015: Klipper's `PROBE_ACCURACY` gives the touch-repeatability statistic B-002 asks for → see `lanes/fw/findings/T-0015.md`

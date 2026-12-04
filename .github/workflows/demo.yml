@@ -1,0 +1,43 @@
+name: demo
+# Builds the 3D walk-through of the whole process from the machine twin (ADR-0014) and checks the session it
+# replays. On main it publishes the page to GitHub Pages: https://tylergauntlett.github.io/magic-slot/
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: demo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build and check the demo
+        run: python3 demo/build.py --check
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo/dist
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    # Until Pages is switched on (Settings → Pages → Source: GitHub Actions) this step cannot deploy; it must not
+    # turn main red meanwhile. The built page is also kept as this run's `github-pages` artifact.
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

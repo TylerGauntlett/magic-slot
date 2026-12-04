@@ -7,12 +7,17 @@ any agent's memory. Three roles; a session plays exactly one.
             ┌────────────┐  findings, PRs   ┌──────────────┐  digest, new tasks
  tasks ───▶ │   WORKER   │ ───────────────▶ │ SYNTHESIZER  │ ───────────────▶ tasks
             └────────────┘                  └──────────────┘
-                  ▲   bench requests / questions     │ gate packets
-                  │                                  ▼
+                  ▲   bench results, overrides       │ human/REVIEW.md: demo, lane reports,
+                  │                                  ▼ orders, calls he can override
             ┌──────────────────────────────────────────────┐
-            │  HUMAN (Tyler): gates, purchases, bench work │
+            │  HUMAN (Tyler): money, bench work, G4, G5,   │
+            │  reviewing lane reports and the 3D demo      │
             └──────────────────────────────────────────────┘
 ```
+
+**Nobody waits on Tyler (ADR-0014).** Agents make every design call themselves, record it, and keep going. Tyler
+reviews results — the 3D demo, the lane reports, the calls he may want to override — on his own schedule, and is
+needed only to spend money and do physical work. Neither of those stops virtual work in any lane.
 
 ## Task lifecycle
 
@@ -80,15 +85,32 @@ stops all chaining and leaves only the schedule. If the tools are unavailable, s
 6. Do the work on the branch, pushing as you go so the commits show the run is alive (lock check before each push).
    Produce the files listed in `outputs`.
 7. Write a finding: `lanes/<lane>/findings/<id>.md` from `meta/templates/finding.md`. This is how
-   other lanes learn what you learned — fill in **Impacts** and **Proposed next tasks** honestly.
+   other lanes learn what you learned — fill in **Impacts**, **Proposed next tasks** and **Judgment calls** honestly.
+   A judgment call is any choice you made that Tyler might have made differently (a preference, a default, a
+   trade-off). State what you chose, the alternative, and what it would cost to switch later.
 8. Check your own work against every acceptance criterion. Run code; open generated files; check arithmetic.
 9. Set `status: review`. Write `sync/runs/<run-id>.md` (5–10 lines: what, result, anything surprising). Push.
 10. **Release**: swap the label to `review`, mark the PR ready.
 11. **Chain**: `python3 meta/lock.py capacity` and act on its `NEXT:` line (see "Chaining"). Then stop. Do not start a second task yourself.
 
-If you get stuck: set `status: blocked`, set `needs:` to `human:Q-xxx` (add the question to
-`human/INBOX.md`) or `bench:B-xxx` (write the bench request), record why in the task, write the run log,
-and release the lock the same way — a blocked task still goes to review so the synthesizer can merge the record of it.
+### If you get stuck: the self-unblock ladder
+
+Never stop to ask. Work down this list and use the first rung that gets the task moving:
+
+1. **Decide.** If the blocker is a choice (a preference, a default, which of two parts), choose the option that is
+   cheapest to reverse, write it under "Judgment calls" in your finding, and continue.
+2. **Route around access limits.** Agent sessions cannot reach some sites (third-party GitHub repositories,
+   Scryfall, some vendors). GitHub Actions runners can. Write a small workflow job that fetches or runs the thing and
+   uploads or prints its result; push it on your branch and read the run's output (`gh api
+   repos/TylerGauntlett/magic-slot/actions/runs`). T-0040 ran Klipper this way.
+3. **Simulate across the unknown.** If a physical value is unmeasured, sweep a plausible range in the twin
+   (`simulation/twin`) or a script, choose what works across the range, and name the value that would break it.
+4. **Split.** Do the part that does not need the missing thing; propose a child task for the rest.
+5. **Only then block**, with `needs: bench:B-xxx` (something must be printed, bought or measured; write the bench
+   request) or `needs: order:O-xxx` (money). In the same run, propose the sibling task that keeps the lane moving on
+   `[assumed]` values. A blocked task still goes to review so the synthesizer can merge the record of it.
+
+`needs: human:…` is not allowed; `board.py validate` rejects it.
 
 ## Synthesizer session (also the reviewer)
 
@@ -98,10 +120,13 @@ The synthesizer did not produce the work, so it reviews with fresh eyes.
    empty-run log commit, open a draft PR labelled `synthesizer`, confirm with `lock.py mine`. All bookkeeping below
    goes on this branch; merge it yourself as the last step (rebase on `main` first).
 1. **Review each open PR labelled `review`** against the task's acceptance criteria and the hard rules in `CLAUDE.md`.
+   Do not merge while a required check (`board`, `cad`, `sim-*`, `demo`) is red.
    Merge in task-id order and rebase as needed; workers in different lanes may both have touched shared files
    (`human/INBOX.md`, `sync/runs/`). Never touch a PR labelled `in-progress` except as step 9 says.
    - Pass → merge (squash), set task `done`. If it changed requirements or architecture, note it in `human/INBOX.md`.
    - Fail → comment with the specific failed criteria, set task `rework`, close the PR (the next worker starts a fresh branch from it).
+   - Partly met because something could not be reached or measured → merge if the ladder was worked honestly, set the
+     task `done`, and create the follow-up task for the missing part. Do not hold a PR open for it.
    - Never merge a PR that ticks a gate or marks an order approved unless Tyler's approval is recorded in `human/`.
 2. **Route findings**: for each new finding, append one line per impacted lane to that lane's
    `INBOX.md` (`- from T-0012: <impact> → see <path>`).
@@ -109,23 +134,29 @@ The synthesizer did not produce the work, so it reviews with fresh eyes.
    Reject or merge duplicates. Keep the ready queue at 3–8 tasks; do not flood it.
 4. **Reconcile**: look for contradictions between lanes (two lanes assuming different dimensions,
    voltages, API shapes). Open a `sys` task or draft an ADR for each.
-5. **Ingest human input**: new bench results in `human/bench/`, answers in `human/INBOX.md`,
-   ticked gates. Unblock tasks whose `needs` are now satisfied.
-6. **Rewrite `sync/DIGEST.md`** (replace, don't append — it must stay under ~150 lines) and run
-   `python3 meta/board.py render`.
-7. **Lane records**: if a merged PR changes a headline decision in an approved record, reopen the record
-   (see "Two tiers of decision"). A lane with all tasks done but an unticked record is reported in the digest as
-   "awaiting record approval", not done.
-8. **Gate check**: if every exit criterion of the current phase in `meta/PHASES.md` is met, write the
-   gate packet into `human/INBOX.md` and stop creating tasks for the next phase until the gate is ticked.
+5. **Ingest human input**: new bench results in `human/bench/`, order approvals and overrides in `human/REVIEW.md`,
+   ticked lane reports and G4/G5. Turn each override into a `rework` or new task. Unblock tasks whose `needs` are met.
+   Copy every new judgment call from merged findings into `human/REVIEW.md` → "Calls you can override".
+6. **Rewrite `sync/DIGEST.md`** (replace, don't append — it must stay under ~150 lines), **rewrite `human/REVIEW.md`**
+   (same rule: one page, current state only), and run `python3 meta/board.py render`.
+7. **Lane reports**: refresh each touched lane's report summary in `lanes/<lane>/RECORD.md`. If a merged PR changes a
+   headline decision in a report Tyler already ticked, set it back to `Proposed`, untick it, and say why in
+   `human/REVIEW.md`. A lane with all its tasks done is listed in `human/REVIEW.md` as "report ready for review".
+8. **Gate check**: G1, G2 and G3 are agent gates. If every exit criterion of the current phase in `meta/PHASES.md`
+   is met, tick the gate in `human/GATES.md` and write the evidence (one line per criterion, with links) under it.
+   Then create the next phase's tasks. G4 and G5 are Tyler's: write their packet into `human/REVIEW.md` and wait.
+   Keep the ready queue at 2–4 tasks per lane.
 9. **Stale worker locks**: for each worker `lock.py capacity` marks `STALE`, comment what was found, remove its
    `in-progress` label and close it; the task is still `todo` on `main`, so it returns to the queue by itself.
-10. **Merge your own PR, then chain**: `python3 meta/lock.py capacity` and act on its `NEXT:` line (see "Chaining").
+10. **Demo**: check that the `demo` workflow on `main` is green and the page it published shows the current machine.
+    If a merged change made the demo wrong (new geometry, a new step in the process), create a `sim` task to fix it.
+11. **Merge your own PR, then chain**: `python3 meta/lock.py capacity` and act on its `NEXT:` line (see "Chaining").
 
 ## Human-assist session
 
-An interactive chat with Tyler. Typical jobs: record bench results he reports, record decisions,
-tick gates on his say-so, explain the digest. Same file conventions as above.
+An interactive chat with Tyler. Typical jobs: record bench results he reports, record overrides and order
+approvals in `human/REVIEW.md`, tick G4, G5 or a lane report on his say-so, walk him through the demo or a report.
+Same file conventions as above.
 
 ## Sharing knowledge between lanes
 
@@ -136,23 +167,22 @@ tick gates on his say-so, explain the digest. Same file conventions as above.
 | ADR (`docs/decisions/`) | A choice that constrains more than one lane |
 | ICD (`docs/interfaces/`) | The contract at a boundary between two lanes; frozen at G2 |
 | `sync/DIGEST.md` | The one page that tells a cold agent where everything stands |
+| `human/REVIEW.md` | The one page that tells Tyler what to look at: demo, lane reports, orders, overrides |
 
 When two lanes disagree, the ICD wins; if there is no ICD yet, raise it to `sys`.
 
 ## Two tiers of decision
 
-| Tier | Example | Where | Who approves |
-| --- | --- | --- | --- |
-| **Lane architecture record** — the headline design of a lane | The final printed housing: its form, footprint, how the wall grows | `lanes/<lane>/RECORD.md` | Tyler, ticked in `human/GATES.md` |
-| **Incremental decision** — detail inside an approved headline | How two housing pieces connect; clearances; screw sizes | ADR in `docs/decisions/` or a finding | The synthesizer, on review |
+| Tier | Example | Where | Who decides | Who reviews |
+| --- | --- | --- | --- | --- |
+| **Headline** — what Tyler would notice looking at, paying for, building or using the machine | The final printed housing: its form, footprint, how the wall grows | `lanes/<lane>/RECORD.md` (the lane report) | The lane's agents, on best judgement | Tyler, after the fact; his tick completes the lane |
+| **Incremental** — detail inside a headline | How two housing pieces connect; clearances; screw sizes | ADR in `docs/decisions/` or a finding | The lane's agents | The synthesizer, on review |
 
-- Work does not wait for record approval. Lanes keep making incremental decisions; the record is what must be
-  approved before the lane is **complete** (its `release/MANIFEST.md` rows cannot be marked done without it).
-- Records are first proposed at G1 and stay live. If later work changes a headline decision, set the record back
-  to `Proposed`, say what changed and why at the top, and add it to `human/INBOX.md`; the tick in `GATES.md` is removed.
-- Test for which tier: would Tyler notice the difference when looking at, paying for, building or using the
-  machine? If yes, it belongs in the record. If only another agent would notice, it is incremental.
-- Each record lists what is free to change and what would need re-approval, so the boundary is explicit per lane.
+- Work never waits for a review. A headline decision is made, recorded as a judgment call where it is a matter of
+  preference, and built on. If Tyler later rejects it, that becomes rework.
+- If later work changes a headline decision Tyler already ticked, set the report back to `Proposed`, say what changed
+  and why at the top, and list it in `human/REVIEW.md`; the tick in `GATES.md` is removed.
+- Each report lists what is free to change and what would need re-review, so the boundary is explicit per lane.
 
 ## Sizing and quality rules
 
