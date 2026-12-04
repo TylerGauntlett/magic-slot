@@ -5,7 +5,8 @@ Workers: one open `in-progress` pull request per lane, at most `max_workers` in 
 task already named in an open pull request. Synthesizer: one open `synthesizer` pull request.
 A pull request's task is the first T-nnnn in its title; its lane comes from that task's file.
 
-  lock.py pick [--lane X]        the task this run should take (exit 1 if none); prefers lane X if free
+  lock.py pick [--lane X] [--model M]  the task this run should take (exit 1 if none); prefers lane X if
+                                 free; with --model, only tasks of that tier (opus or fable, ADR-0024)
   lock.py mine <pr> worker       exit 0 if that PR still holds its lane's lock (run before every push)
   lock.py capacity               what could start now, and what a finishing run should fire next
   lock.py check synthesizer      exit 0 if free, 1 if held; a STALE lock counts as free, and names the
@@ -76,11 +77,14 @@ def state():
     return tasks, prs, workers, busy_tasks
 
 
-def candidates(tasks, workers, busy_tasks):
-    """Ready tasks that may start now: not already in a PR, lane not held. One per lane, best first."""
+def candidates(tasks, workers, busy_tasks, model=None):
+    """Ready tasks that may start now: not already in a PR, lane not held. One per lane, best first.
+    With model, only tasks of that worker tier (ADR-0024)."""
     held = {p["_lane"] for p in workers}
     out, seen = [], set()
     for t in board.ready(tasks):
+        if model and board.model_of(t) != model:
+            continue
         if t["id"] in busy_tasks or t["lane"] in held or t["lane"] in seen:
             continue
         seen.add(t["lane"])
@@ -129,13 +133,14 @@ def main():
         if len(workers) >= cap:
             print(f"no capacity: {len(workers)} of {cap} workers running")
             return 1
-        cands = candidates(tasks, workers, busy_tasks)
+        model = args[args.index("--model") + 1] if "--model" in args else None
+        cands = candidates(tasks, workers, busy_tasks, model)
         if not cands:
-            print("nothing to pick: no ready task in a free lane")
+            print("nothing to pick: no ready task in a free lane" + (f" for model {model}" if model else ""))
             return 1
         want = args[args.index("--lane") + 1] if "--lane" in args else None
         t = next((c for c in cands if c["lane"] == want), cands[0])
-        print(f"{t['id']} {t['lane']} {t['_path']}")
+        print(f"{t['id']} {t['lane']} {t['_path']} model={board.model_of(t)}")
         return 0
 
     if cmd == "capacity":
@@ -153,7 +158,7 @@ def main():
         elif len(review) >= LIMITS["review_cap"] or (review and not cands and not workers):
             print("NEXT: nothing (synthesizer already running)" if live else "NEXT: fire synthesizer")
         elif cands:
-            print("NEXT: fire worker for lanes: " + ", ".join(c["lane"] for c in cands))
+            print("NEXT: fire worker for lanes: " + ", ".join(f"{c['lane']} ({board.model_of(c)})" for c in cands))
         else:
             print("NEXT: nothing")
         return 0

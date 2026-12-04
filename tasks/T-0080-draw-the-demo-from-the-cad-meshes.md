@@ -5,6 +5,7 @@ lane: demo
 phase: F1
 status: todo
 priority: 0
+model: fable
 depends_on: [T-0079]
 needs: none
 outputs: [demo/build.py, demo/template.html, .github/workflows/demo.yml, lanes/sim/findings/T-0080.md]
