@@ -11,11 +11,16 @@ name: run lock
 # Synthesizer (`synthesizer`): one open pull request.
 # The oldest claim wins; a newer one is closed with a comment naming the holder.
 #
-# `pull_request_target` so the token can close the pull request. It never checks out
-# the pull request's code: everything it reads comes from the event and the API.
+# `pull_request`, not `pull_request_target`: since 2026-12-04 every `pull_request_target` run of this file
+# ended `startup_failure` with no job, while the same header under `pull_request` starts (T-0078). Runs come
+# from this repository's own branches, so the `pull_request` token can still comment and close; a fork's
+# pull request is skipped below. It never checks out the pull request's code: everything it reads comes
+# from the event and the API. `synchronize` re-checks on every push, which also covers a pull request that
+# was opened with a merge conflict: GitHub starts no `pull_request` workflow until the conflict is gone.
+# `meta/lock.py` stays the first line; this is the backstop.
 on:
-  pull_request_target:
-    types: [opened, reopened, labeled]
+  pull_request:
+    types: [opened, reopened, labeled, synchronize]
 
 permissions:
   contents: read
