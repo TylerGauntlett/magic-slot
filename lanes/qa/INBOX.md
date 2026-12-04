@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. T-0020 needs a caddy re-seating repeatability threshold → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from T-0002: T-0020 must give seconds per move a pass number (B-002 has it as "record only") and set failure-rate thresholds from a 1,930-move deck pull; → see `lanes/sys/findings/T-0002.md`
 - from T-0013: B-003's thresholds are provisional. → see `lanes/cad/findings/T-0013.md`
 - from T-0017: T-0020 can take "confident and wrong" and "sent to review" as the two recognition measures; → see `lanes/vision/findings/T-0017.md`

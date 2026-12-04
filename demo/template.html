@@ -116,7 +116,7 @@ const PHASES = [
   { key: "fault",    title: "Fault & recovery", sub: "Missed pick caught by vacuum, retried" },
   { key: "search",   title: "Search",   sub: "Catalog says where each card is" },
   { key: "retrieve", title: "Retrieve", sub: "Dig, deliver to output, restore" },
-  { key: "done",     title: "Done",     sub: "Catalog and machine agree" },
+  { key: "done",     title: "Done",     sub: "Retrieved caddy presented" },
 ];
 
 // ---------- page text ----------
@@ -124,7 +124,7 @@ document.getElementById("meta").textContent =
   `built ${DATA.built}${DATA.commit ? " from " + DATA.commit : ""} · gates ticked: ${DATA.gates.join(", ") || "none"}`;
 document.getElementById("about").innerHTML =
   `Every motion here is a command sent to the machine twin (<code>simulation/twin</code>), recorded and replayed. ` +
-  `Each bin is a closed box with its own lid or the bin above as its roof; the track and retriever run in a ${G.enclosure.corridor} mm corridor inside the back of the bins, and the feed and retrieved piles sit under openings in the top (ADR-0015, concept — the lanes are detailing it). Each pile holds up to ${G.capacity} cards [assumed]. Dimensions come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
+  `Each bin is a closed box with its own lid or the bin above as its roof; the track and retriever run in a ${G.enclosure.corridor} mm corridor inside the back of the bins, and the feed and retrieved piles sit in lift-out caddies whose handles reach the lid, so you never reach inside; at the end the retriever raises the retrieved caddy ${G.present_raise} mm to present it (ADR-0015, concept — the raise is unproven and the lanes are detailing it). Each pile holds up to ${G.capacity} cards [assumed]. Dimensions come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
   `(${G.pockets.length} pockets). Machine time uses ${G.seconds_per_move} s per move [assumed]. Card stacks are drawn ${VIS}× thicker. ` +
   `Rebuilt by CI on every change to <code>main</code>; it shows what the lanes have decided so far, not a finished design.`;
 const S = DATA.stats;
@@ -133,7 +133,7 @@ document.getElementById("stats").innerHTML = [
   ["Commands", S.frames], ["Pick attempts", S.picks], ["Retried picks", S.retries],
   ["Cards in machine", S.cards], ["Catalog = machine", S.catalog_matches_machine ? "yes" : "NO"],
 ].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("");
-document.getElementById("legend").innerHTML = Object.entries({ input: "Feed pile (opening in the lid)", output: "Retrieved pile (opening in the lid)", reject: "Reject (opening in the lid)", scratch: "Scratch (digging)", storage: "Storage" })
+document.getElementById("legend").innerHTML = Object.entries({ input: "Feed caddy (lifts out through the lid)", output: "Retrieved caddy (lifts out through the lid)", reject: "Reject caddy", scratch: "Scratch (digging)", storage: "Storage" })
   .map(([k, v]) => `<div class="sw" style="background:#${ROLE_COLORS[k].toString(16).padStart(6, "0")}"></div><div>${v}</div>`).join("") + `<div class="sw" style="background:#0b0d10;border:1px solid #9fe3d4"></div><div>Photo station (camera in the bin below)</div>`;
 
 // ---------- lanes drawer ----------
@@ -265,6 +265,21 @@ for (const p of G.pockets) {
   l.position.set(w.x, w.y + WALL_H - 8, w.z - PY / 2 + 1.5); scene.add(l);
 }
 
+// ---- caddies: the feed, retrieved and reject piles sit in lift-out trays whose handle reaches the lid ----
+const caddies = {};
+for (const p of G.pockets.filter(p => G.caddies.includes(p.id))) {
+  const w = pocketWorld(p), g = new THREE.Group(), cm = mat(0xf4f1ea, { roughness: 0.5 }), gm = mat(ROLE_COLORS[p.role], { emissive: 0x111111 });
+  const add = (bw, bh, bd, x, y, z, m = cm) => { const b = box(bw, bh, bd, m); b.position.set(x, y, z); g.add(b); };
+  const cw = PX - 10, cd = PY - 10, ch = H - w.y + T_ + 4;            // posts end in a grip just proud of the lid
+  add(cw, 0.8, cd, 0, 0, 0);                                           // floor
+  add(1.5, 30, cd, -cw / 2, 15, 0); add(1.5, 30, cd, cw / 2, 15, 0);   // side rails
+  add(3, ch, 3, -cw / 2 + 1.5, ch / 2, cd / 2 - 1.5); add(3, ch, 3, cw / 2 - 1.5, ch / 2, cd / 2 - 1.5);   // front posts
+  add(cw, 5, 7, 0, ch - 2.5, cd / 2 - 3.5, gm);                        // grip
+  add(22, 3, 5, 0, 1.5, -cd / 2 - 2.5);                                // rear lip the retriever hooks under
+  g.position.set(w.x, w.y, w.z); scene.add(g);
+  caddies[p.id] = { g, base: w.y, lift: 0, target: 0 };
+}
+
 // ---- photo station (ADR-0013 in this layout): open floor behind the feed, camera in the bin below ----
 const stTop = byId[G.station[0]], st = pocketWorld(stTop);
 const camBody = box(26, 10, 26, mat(0x2b2f36)); camBody.position.set(st.x, 6, st.z); scene.add(camBody);
@@ -301,12 +316,15 @@ function cardMesh(id) {
   const m = box(CW, CT * VIS, CD, [mat(0x22262c), mat(0x22262c), mat(cardColor(id)), mat(0x1a1d22), mat(0x22262c), mat(0x22262c)]);
   return m;
 }
+let stackGroups = {};
 function drawStacks(fr) {
-  stacksGroup.clear();
+  stacksGroup.clear(); stackGroups = {};
   for (const [pid, cards] of Object.entries(fr.stacks)) {
-    const w = pocketWorld(byId[pid]);
-    cards.forEach((id, k) => { const c = cardMesh(id); c.position.set(w.x, w.y + CT * VIS * (k + 0.5) + 0.5, w.z); stacksGroup.add(c); });
+    const w = pocketWorld(byId[pid]), sg = new THREE.Group();
+    stackGroups[pid] = sg; stacksGroup.add(sg);
+    cards.forEach((id, k) => { const c = cardMesh(id); c.position.set(w.x, w.y + CT * VIS * (k + 0.5) + 0.5, w.z); sg.add(c); });
   }
+  for (const id in caddies) caddies[id].target = (fr.lift || {})[id] || 0;
   for (const [pid, n] of Object.entries(fr.lodged || {})) {
     const w = pocketWorld(byId[pid]);
     const c = cardMesh("jam"); c.rotation.z = 0.35; c.position.set(w.x, w.y + WALL_H, w.z); stacksGroup.add(c);
@@ -319,6 +337,10 @@ function drawStacks(fr) {
 const PARK = { x: X0 + (cols - 1) * PX, y: SAFE, z: ZR };
 function target(fr) {
   if (fr.op === "photo") return { x: st.x, y: st.y + SAFE, z: st.z };
+  if (fr.op === "hook" || fr.op === "present") {
+    const w = pocketWorld(byId[fr.pocket]);
+    return { x: w.x, y: w.y + (fr.op === "present" ? SAFE : SAFE - G.present_raise), z: w.z - PY / 2 + 4 };
+  }
   if (fr.pocket == null) return PARK;
   const p = byId[fr.pocket], w = pocketWorld(p);
   const n = (fr.stacks[fr.pocket] || []).length;
@@ -349,7 +371,7 @@ const phasesEl = document.getElementById("phases");
 phasesEl.innerHTML = PHASES.map(p => `<div class="phase" data-k="${p.key}"><span class="dot"></span><div>${p.title}<small>${p.sub}</small></div></div>`).join("");
 phasesEl.onclick = e => { const el = e.target.closest(".phase"); if (!el) return; const i = F.findIndex(f => f.phase === el.dataset.k); if (i >= 0) go(i, true); };
 const OPS = { goto_pocket: "travel to pocket", touch: "lower until the switch trips", grip: "pump on", lift: "raise to safe height", release: "vent the cup",
-  home: "home all axes", park: "park", photo: "photograph at the station", load: "stack placed in the feed opening", search: "catalog query" };
+  home: "home all axes", park: "park", photo: "photograph at the station", load: "caddy lowered into the feed well", hook: "hook under the caddy lip", present: "raise the caddy to present the pile", search: "catalog query" };
 
 function render(i) {
   const fr = F[i];
@@ -380,6 +402,7 @@ function go(i, jump = false) {
   to = target(F[idx]);
   t0 = performance.now();
   render(idx);
+  if (jump) for (const id in caddies) caddies[id].lift = caddies[id].target;
 }
 const playBtn = document.getElementById("play");
 playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "❚❚ Pause" : "▶ Play"; if (playing && idx >= F.length - 1) go(0, true); };
@@ -387,7 +410,7 @@ document.getElementById("back").onclick = () => go(idx - 1, true);
 document.getElementById("fwd").onclick = () => go(idx + 1);
 scrub.oninput = () => go(+scrub.value, true);
 const speed = () => +document.getElementById("speed").value;
-const stepMs = () => (["goto_pocket", "park"].includes(F[idx].op) ? (Math.floor(from.y / PZ) === Math.floor(to.y / PZ) ? 900 : 1500) : F[idx].op === "photo" ? 800 : 420) / speed();
+const stepMs = () => (["goto_pocket", "park"].includes(F[idx].op) ? (Math.floor(from.y / PZ) === Math.floor(to.y / PZ) ? 900 : 1500) : ["photo", "present", "load"].includes(F[idx].op) ? 1100 : 420) / speed();
 
 function resize() {
   const r = stage.getBoundingClientRect();
@@ -403,6 +426,7 @@ function loop(now) {
   const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
   pose = along(from, to, e);
   applyPose(pose);
+  for (const id in caddies) { const c = caddies[id]; c.lift += (c.target - c.lift) * Math.min(1, 0.07 * speed()); c.g.position.y = c.base + c.lift; if (stackGroups[id]) stackGroups[id].position.y = c.lift; }
   if (playing && k >= 1) { if (idx < F.length - 1) go(idx + 1); else { playing = false; playBtn.textContent = "▶ Replay"; } }
   controls.update();
   renderer.render(scene, camera);
