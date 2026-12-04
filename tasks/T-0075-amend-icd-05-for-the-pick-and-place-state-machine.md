@@ -3,7 +3,7 @@ id: T-0075
 title: Amend ICD-05 for the pick-and-place state machine
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
@@ -24,11 +24,11 @@ claimed_by: R-20261204-0831-worker-app
 
 ## Acceptance criteria
 
-- [ ] `service_pocket_height` and `service_inflight` are defined; the `cause` list is extended; the service may write a `correction`; a missing card is defined and intake reuses it; section 3.6's "a fault marks both pockets" is replaced by the touch table
-- [ ] `python3 -m pytest software/service simulation/twin` passes, and the `service` and `sim-twin` jobs are green
-- [ ] The change is listed in the finding for `human/REVIEW.md` (interface change)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `service_pocket_height` and `service_inflight` are defined; the `cause` list is extended; the service may write a `correction`; a missing card is defined and intake reuses it; section 3.6's "a fault marks both pockets" is replaced by the touch table
+- [x] `python3 -m pytest software/service simulation/twin` passes, and the `service` and `sim-twin` jobs are green
+- [x] The change is listed in the finding for `human/REVIEW.md` (interface change)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
