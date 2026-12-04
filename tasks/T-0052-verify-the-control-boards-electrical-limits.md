@@ -32,3 +32,9 @@ ADR-0005 allocates pump, valve and lights to SKR Mini E3 V3.0 outputs whose curr
 ## Out of scope
 
 - The ICD-02 pin map itself (T-0023)
+
+## Added by R-20261204-1757-synth
+
+- Add a one-line dated note to ADR-0005: the 24 V adapter is active, not discontinued (`lanes/sys/findings/T-0066.md`, RK-26).
+- `lanes/elec/RECORD.md` line 223 says O-001 carries one motor. It does not: motors are in O-002 (`human/orders/order-01-bench.md`). Correct it.
+- The 24 V to 5 V regulator and the USB cable have no register row (`lanes/bom/findings/T-0037.md`): name the parts so bom can price them.

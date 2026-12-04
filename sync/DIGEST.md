@@ -1,6 +1,7 @@
 # Digest
 
-Rewritten by the synthesizer every run. Last update: 2026-12-04, run R-20261204-1503-synth (scheduled, unattended).
+Rewritten by the synthesizer every run. Last update: 2026-12-04, run R-20261204-1757-synth (scheduled; finished
+live after Tyler cleared a dead synthesizer lock).
 
 ## Where we are
 
@@ -12,9 +13,9 @@ Next gate: **G1 (agent)**. Not met:
 | Exit criterion | State |
 | --- | --- |
 | Incremental ADRs for each major choice | Met (ADR-0001 to 0006, ICD-05 for the data model; ADR-0016 Proposed) |
-| Every lane's `RECORD.md` at Proposed | **4 of 11** (app, cad, elec, mech). Open: T-0030 sys, 0034 fw, 0035 vision, 0037 bom, 0038 docs (after 0021), 0039 qa, 0046 sim |
-| Risk register | Met (`docs/risks.md`); T-0066 updates it |
-| B-001 and B-002 written with a verified parts list | **Partly**: stage 1 parts verified in `release/bom/bom.csv` (T-0022); B-002 stage 2 (lift axis) has five unpriced parts → T-0077, T-0086. The bench requests still name the old parts → T-0090 |
+| Every lane's `RECORD.md` at Proposed | **7 of 11** (app, bom, cad, elec, fw, mech, sys). Open, all P1: T-0035 vision, T-0039 qa, T-0046 sim, T-0021 then T-0038 docs |
+| Risk register | Met (`docs/risks.md`, 28 risks, five gaps named) |
+| B-001 and B-002 written with a verified parts list | **Partly**: stage 1 parts verified in `release/bom/bom.csv`; B-002 stage 2 (lift axis) has five unpriced parts → T-0077, T-0086. The bench requests still name the old parts → T-0090 |
 | Order proposal O-001 | **Met**: `human/orders/order-01-bench.md`, awaiting Tyler |
 
 ## What is settled
@@ -24,110 +25,125 @@ Next gate: **G1 (agent)**. Not met:
   Remote access off the MVP (Q-007, ADR-0011).
 - CAD toolchain: build123d 0.13.0 (ADR-0004). CI rejects any part over 250 mm or whose geometry drifts from the lock.
 - F1 reconciliation (ADR-0012): lights 5 V from the 24 V rail; vacuum sensor on the Pi's I2C; pump in the base;
-  design card 63.5 × 88.9 mm until B-004; IDs `S-` bought, `P-` printed, `F-` fasteners, `B-` bench only.
+  design card 63.5 × 88.9 mm until B-004; IDs `S-` bought (S-015 switch, S-016 spring; next free S-036), `P-` printed.
 - **Form (Tyler, ADR-0015):** enclosed, stackable bins; feed, retrieved and reject piles on trays that slide out the
   front of one input/output bin; unbroken lid; the user does not reach inside in normal use.
 - **Mechanics (ADR-0016, Proposed):** fixed beam over the pockets with the head running along it; lift tower
   (120 mm) at the left end where the retriever changes level, parks and homes; 50 mm end cap; track rail in the
-  base; one-piece mast; level pitch 100 mm. The retriever releases a tray's latch (it pops 18 mm); a hand pulls it
-  out. MVP outside size about 818 × 250 × 273 mm. `lanes/mech/section_check.py` re-derives every figure.
-- **The demo is the blueprint (Tyler, ADR-0017):** `demo/` is the direction and outcome for every lane; its fidelity
-  is geometric and kinematic truth checked in CI, no physics engine, no Blender. A change to form or process updates
-  the twin or `demo/` in the same PR. T-0079 to T-0084 make it draw the CAD meshes and check collisions.
-- **Interfaces:** six ICDs at Draft in `docs/interfaces/` (frozen at G2), each with an owner lane. When two lanes
-  disagree the ICD wins. Pocket numbering, two named frames (bin, motion), nine motion commands, a three-way
-  recognition outcome (`exact` / `name_only` / `none`).
+  base; one-piece mast; level pitch 100 mm. The retriever releases a tray's latch (it pops 18 mm); a hand pulls it out.
+- **The demo is the blueprint (Tyler, ADR-0017):** geometric and kinematic truth checked in CI, no physics engine,
+  no Blender. A change to form or process updates the twin or `demo/` in the same PR.
+- **Architecture** (`docs/ARCHITECTURE.md` v1, T-0066): describes the enclosed machine; section 8 lists the 16
+  changes since G0. ADR-0003 and ADR-0015 carry dated notes; ADR-0003's geometry tables are superseded by ICD-01.
+- **Capacity:** 36 positions, 29 storage pockets: 2,900 cards full, about 2,465 at 85 %. A 3 × 3 wall: 47 pockets,
+  about 3,995 at 85 %, nothing to spare against R6's 4,000.
+- **Interfaces:** six ICDs at Draft in `docs/interfaces/` (frozen at G2), each with an owner lane; the ICD wins.
+  Proposed in the sys report, not yet an ADR (T-0096, ADR-0021): Tyler > bench measurement > ICD > owning lane's
+  newest ADR > the rest; the freeze covers names, shapes, frames and pin tables, not assumed values.
+- **Firmware** (fw report): stock Klipper and Moonraker on the Pi; nine named commands; the firmware never judges a
+  pick; any fault switches everything off, drops the held card and needs `HOME`.
 - **Pass thresholds** (`lanes/qa/thresholds.md`, Proposed): silent catalog errors 1 in 10,000 moves, stops needing a
-  person 1 in 2,000, self-recovery 20 % of move time; 18 s per filed card, 15 s per move; touch repeatability
-  ≤ 0.030 mm (sd); height mismatch 0.15 mm. All `[assumed]` until B-002.
-- Judgment calls C-01 to C-67 are in `human/REVIEW.md`.
+  person 1 in 2,000; 18 s per filed card, 15 s per move; touch repeatability ≤ 0.030 mm (sd). All `[assumed]`.
+- Judgment calls C-01 to C-93 are in `human/REVIEW.md`.
 
 ## Built and checked
 
-- **Machine twin** (`simulation/twin`): 36 pockets, faults injected; 42 tests. Carries ADR-0016's enclosure and tray
-  values; its own travel constants and timing have not followed yet (T-0063, P1).
-- **Pick-and-place state machine** (`software/service`, T-0059): 12 states, document and executable model checked
-  against each other. **ICD-05 now matches it** (T-0075): service tables in the schema, enforced fault causes,
-  a **missing** card, the recovery touch table; `test_icd05.py` fails if model and ICD drift. 102 tests.
-- **Recognition on real images** (T-0058, `vision-real` CI): name right 99.8 %, never confidently wrong; printing
-  confidently wrong 9.2 %. The fix (T-0073) is half done: code on branch `task/T-0073` at ddc7fb7, no write-up.
-- **Printed bin** (T-0065): eight pieces in the lock, all ≤ 250 mm, at the 100 mm level; sides still solid (T-0067).
-- **BOM register** (`lanes/bom/build_bom.py` → `release/bom/bom.csv`): 30 rows, each price read on the vendor page
-  on 2026-12-04. O-001 = $320.67 needed, $502.19 with everything, about $90 shipping `[assumed]`.
-- Klipper in CI (T-0040); demo built from the twin by CI and **published** (Pages is on); risk register (27 risks).
+- **Printed shell** (T-0067, `cad/parts/bin_shell.py`): 15 distinct pieces, 51 in the MVP, **818 × 247 × 273 mm**,
+  largest piece 247 mm. CI assembles the wall and checks overlap, closure on six sides and the retriever's sweep.
+  An upper bin rests on a **front shelf**: a 16 mm lintel and three wedge clips; sag 0.36 mm full, 0.71 mm with
+  creep, calculated on `[assumed]` PLA, in 1.9 mm of room. The input/output bin must be on top; no tray push tab.
+- **Machine twin** (`simulation/twin`, T-0063): the enclosed machine exists as `ENCLOSED_LAYOUT` (29 storage
+  pockets, a station that is not a pocket, three trays with seated switches, `goto_station`, `lights`,
+  `tray_release`, power loss, blocked mouth). Tests read ICD-01 and ICD-03 from their text. 82 tests.
+  **`Twin()` still defaults to the open wall** (T-0091, T-0092). No `E_HOME_FAILED` or shutdown yet (T-0100).
+- **Demo**: replays only twin commands; `--check` fails on a drawn-only frame; ten photos at the station.
+  **It lags the drawn shell** (244 mm, solid sides, tray tab) until T-0080.
+- **Pick-and-place state machine** (`software/service`): 12 states, model and ICD-05 checked against each other;
+  60 tests. Tested on the open wall only; `IN_MOUTH_MM` moved to 34.15 mm through a twin constant (T-0092).
+- **Recognition** (T-0073, `vision real` CI): name right 99.8 %; **confidently wrong printings 0 of 2,800** (was
+  9.2 %); 51.5 % of cards come back `name_only`, the true printing in the list 605 of 605 times. Scans on a
+  3,478-image sample index, x86. Causes: 388 collector line not read, 188 twins share the line.
+- **BOM register** (`release/bom/bom.csv`): 30 rows priced on 2026-12-04. O-001 = $320.67 needed, $398.74 at most
+  (Tyler owns the Pi kit), about $90 shipping `[assumed]`. **No total for the machine**: floor about $380, with
+  rails, beam guide, belts, chain, switches, regulator, fasteners, panes and filament unpriced (T-0102).
+- Klipper in CI (T-0040; its `machine.cfg` has old limits and no commands); demo published by CI (Pages).
 
 ## What happened this run
 
-- Merged #46 (T-0020 thresholds), #48 (T-0022 BOM and O-001), #51 (T-0023 ICDs), #50 (T-0031 mech report),
-  #52 (T-0033 elec report), #55 (T-0075 ICD-05). Nothing sent to rework. #48 had a conflict in `human/REVIEW.md`
-  and so no CI; the reviewer merged `main` into it, waited for green, then merged.
-- **Closed three stale worker locks**: #53 (T-0067) and #57 (T-0034) held only a claim commit; #54 (T-0073) had
-  unfinished work, kept on its branch and pointed to from the task. All three tasks are `todo` again.
-- New tasks T-0085 to T-0090. Amended T-0030, 0034, 0037, 0039, 0046, 0060, 0062, 0063, 0066, 0067, 0070, 0071,
-  0072, 0073. Raised the sys, fw and bom report tasks to P1; removed T-0046's wait on the camera and adapter tasks.
-- Ingested the human-assist run of 12:50 (Pages on, ADR-0017, T-0079 to T-0084). No override, approval, bench
-  result or tick from Tyler is recorded under `human/`.
+- The 15:58 synthesizer run (#72) died at its session limit holding the lock; seven PRs waited two hours. Tyler
+  said to remove it; closed with a comment. **`lock.py` never frees a stale synthesizer lock** → added to T-0078.
+- Merged #62 (T-0030), #60 (T-0067), #66 (T-0034), #67 (T-0037), #70 (T-0063), #64 (T-0066), #61 (T-0073). T-0073
+  passed; the other six were partly met with the gap stated, and each gap has a task. Nothing sent to rework.
+- New tasks T-0091 to T-0102. Amended T-0035, 0046, 0052, 0062, 0068, 0069, 0074, 0076, 0077, 0078, 0080, 0085,
+  0086, 0089, 0090. Raised T-0021, 0035, 0039, 0046 to P1 (G1 waits on four reports).
+- Status notes added to the cad, fw and sys reports. Calls C-68 to C-93 copied to `human/REVIEW.md`.
+- No override, approval, bench result or tick from Tyler is recorded under `human/` since the Pi kit note.
 
-## Ready queue (34 tasks)
+## Ready queue (37 tasks)
 
 | Lane | Ready |
 | --- | --- |
-| app | T-0062 (deck planner), T-0076 (screen sketches). Waiting: T-0085 (file name-only cards) on T-0073 |
-| bom | T-0037 (report, P1), T-0077 (verify ADR-0016 parts). Waiting: T-0086 (O-002) on T-0077 |
-| cad | T-0067, T-0068 (retriever assembly), T-0079 (meshes for the blueprint), all P1; T-0056, T-0060, T-0061 |
-| docs | T-0021 (then T-0038, the report) |
-| elec | T-0052 (board limits), T-0071 (tray switches, tower motor), T-0087 (wiring and protection), T-0088 (photo station position) |
-| fw | T-0034 (report, P1), T-0072 (commands and safe homing; now owns ICD-03) |
-| mech | T-0055 (beam guide), T-0069 (tray latch), T-0070 (jam access, **ADR-0018**), T-0089 (base layout) |
-| qa | T-0078 (restore the run-lock workflow, P1), T-0090 (align thresholds, B-001, B-002 with O-001, P1), T-0039 (report) |
-| sim | T-0063, T-0084 (blueprint panel), both P1; T-0042, T-0043, T-0046 (report), T-0082. Waiting: T-0080, 0081, 0083 on T-0079 |
-| sys | T-0030 (report, P1), T-0066 (ADRs, architecture, risks) |
-| vision | T-0073 (P1, start from the branch), T-0035 (report), T-0074 (full-size index) |
+| app | T-0062 (deck planner), T-0085 (file name-only cards), T-0076 (screens). Waiting: T-0092 (enclosed layout, P1) on T-0091 |
+| bom | T-0077 (verify ADR-0016 parts). Waiting: T-0086 (O-002) on T-0077; T-0102 (machine roll-up) on T-0086 |
+| cad | T-0068 (retriever), T-0079 (meshes), T-0095 (bench request B-005), all P1; T-0056, T-0060, T-0061 |
+| docs | T-0021 (P1; then T-0038, the report) |
+| elec | T-0052 (board limits), T-0071 (tray switches), T-0087 (wiring), T-0088 (photo station position) |
+| fw | T-0072 (**running**, #68), T-0098 (calibration, P1). Waiting: T-0099 (pin file) on T-0071, T-0072 |
+| mech | T-0093 (what carries an upper level, P1), T-0055, T-0069, T-0070 (**ADR-0018**), T-0089, T-0094 (ICD-01) |
+| qa | T-0078 (run-lock workflow and stale synthesizer rule), T-0090, T-0039 (report), all P1 |
+| sim | T-0084 (**running**, #73), T-0091 (twin tests to enclosed layout), T-0046 (report), all P1; T-0042, T-0043, T-0082. Waiting: T-0080, 0081, 0083 on T-0079; T-0100 on T-0072 |
+| sys | T-0096 (ADR-0021, interfaces index, P1), T-0097 (risks, audit, architecture figures) |
+| vision | T-0035 (report, P1), T-0074 (full-size index), T-0101 (renumbered sets) |
 
-Proposed but not yet tasks (create when a lane's queue drops): local double-pick recovery and a soak at the
-threshold rates in the twin's reference controller (sim); joint fit coupon and slicer step in CI (cad); ICD-05 as an
-importable module, missing-cards UI inside T-0076, sign-in decision, Scryfall loader speed on a Pi (app); commit time
-with `synchronous = FULL` on a Pi SD card (qa bench, nothing to buy); BOM consolidation before the MVP order (bom);
-lights output and SKR pin map in the Klipper CI check (fw, after ICD-02 settles); refresh the mech report after bench
-results; tell stamped twins apart by image, camera at the foot of the well (vision).
+Proposed but not yet tasks: mounts in the bases (cad, after T-0089 gives envelopes); slicer step in CI for filament
+and print time, and a longer `cad` job limit (cad); consolidation before the machine order (bom); stamped twins by
+image, collector line at camera resolution, old frames (vision); bulk-confirm review screen after T-0076, ICD-05
+as a module, sign-in, Scryfall loader speed on a Pi (app); the nine commands through Moonraker in CI, a soak at the
+threshold rates (sim); firmware install path with pinned versions, B-002 stage 2 cycle script (fw); two
+`release/MANIFEST.md` rows at F3 (sys); commit time with `synchronous = FULL` on an SD card (qa bench).
 
 ## Waiting on the physical world (nothing else waits)
 
 - **O-001 awaits Tyler's approval** in `human/REVIEW.md` section 3. Gates B-001 and B-002 stage 1 only. The pump
   and valve set has about two weeks' lead time.
-- B-003 (coupon) and B-004 (measure cards) are runnable now with nothing to buy.
+- B-003 (coupon) and B-004 (measure cards) are runnable now with nothing to buy. B-005 (shelf joint) is T-0095.
 - O-002 (lift axis, B-002 stage 2) is not written: T-0077 then T-0086.
 
 ## Cross-lane watch list
 
-- **`docs/interfaces/README.md` lists 14 conflicts, each with an owner.** The live ones:
-  - Lift homing with the cup down inside a closed bin: no means chosen (6) → T-0072 (fw, with mech).
-  - Photo station in three places in three documents (4) → T-0088 (elec), before T-0061 draws the bin floor.
-  - `name_only` cards are rejected by the state machine (7) → T-0073 then T-0085.
-  - Tray tolerances: thresholds ±0.25 mm and 1.0 mm droop, ADR-0016 ±0.7 mm and 1.5 mm (12) → T-0090.
-  - Tray switches: one loop on Pi GPIO 17 `[assumed]` in ICD-02; no board pin (5) → T-0071.
-  - Twin constants stale (`TRAVEL_*`, `POCKET_MOUTH_MM`, `FRONT_POCKET_Y_MM` names the rear row) (1, 3) → T-0063.
-  - Rail of about 750 mm unverified (2) → T-0077. Scratch pockets per level or two on top (9) → T-0062.
-  - Jam and dropped-card access (11) → T-0070. Architecture document out of date (14) → T-0066.
-- Bin sides solid vs open (T-0067); tray rear tab vs travelling card (T-0068); wall depth 244 vs 250 mm (T-0067).
-- **Bench requests lag the order**: B-001 and B-002 name parts O-001 replaced (strip, spring, US vacuum parts) and
-  the old thresholds; ADR-0012 and B-002 swap S-015 and S-016 (register follows B-002: S-015 switch) → T-0090, T-0066.
-- **Reports already behind**: mech (touch ±0.10 mm, UK parts) and elec (board price, "discontinued" adapter) carry a
-  status note at the top; cad still describes 90 mm bins (T-0067).
-- No bench test planned can prove the rate budgets (500 clean cycles show only below 0.6 %); the MVP's audited
-  running is the evidence (TH-S1 to TH-S5, proposed for Tyler's G4 packet).
-- Nobody has shown the base's contents fit in 70 mm → T-0089. The 5 V bench source for the strip is unchosen → T-0052.
-- **Printing is not trustworthy yet** (RK-14): rely on names. Identification at intake only (C-07).
+- **`docs/interfaces/README.md` lists 14 conflicts; it is one run behind** (T-0096 updates it). Closed in fact:
+  14 (architecture), 10 (ICD-05), 1 and 3 on the twin side. Live:
+  - Lift homing with the cup down inside a closed bin (6) → T-0072 (running). The twin expects
+    `TRAY_RELEASE POCKET=<id>`; `sim twin` goes red if ICD-03 names it differently (in fw's inbox).
+  - Photo station in three places (4) → T-0088, before T-0061. Tray switches: one loop or one per tray (5) → T-0071.
+  - Tray tolerances ±0.25 against ±0.7 mm (12) → T-0090. Rail of about 750 mm unverified (2) → T-0077.
+  - Scratch pockets (9): twin data favours one per level (84 s against 125 s) → T-0062. Jam access (11) → T-0070.
+- **New, not yet in the list:**
+  - **Depth 247 (CAD) against 244** in ADR-0016, ICD-01, the mech report, the architecture, the twin comment and
+    `section_check.py` → T-0093, T-0094, T-0097, T-0080.
+  - **Tray floor 4.8 mm (CAD, twin) against 9.0 mm (ICD-01, ADR-0016)**; a strict expected-failure test holds it
+    open. At 9.0 a tray-mouth jam reads as a stack → T-0094.
+  - **Lift tolerance ±2 mm (ICD-01) against 1.9 and 2.0 mm clearances** → T-0094 (masses from T-0068).
+  - **ICD-06 `candidates`**: objects in the ICD, bare ids best-first in the code → T-0097, T-0085.
+  - **18 s per filed card** is met only on the top level in the twin (23.5 s bottom, about 35 min per 100) → T-0090.
+  - **The top guide rail's loads go through the shelf and the 3 mm back panels**; nobody has checked it → T-0093.
+  - **Calibration has no owner** though three ICDs lean on it → T-0098.
+- The blueprint lags the CAD until T-0079 and T-0080; nothing else may be built on the demo's shell dimensions.
+- Reports with a status note at the top: mech, elec, cad, fw, sys. The elec and fw reports say O-001 has a motor;
+  it has none (T-0052 fixes elec). The app report's 2,600 cards is about 2,465.
+- The 2020 rail's slot (6.2 mm) and lip (1.8 mm) are assumed in the CAD → T-0077.
+- A full recognition index built without `LINE_FIELDS` would fail open and bring wrong printings back → T-0074.
+- No bench test planned can prove the rate budgets; the MVP's audited running is the evidence (G4 packet).
 - The lift must hold unpowered (B-002 steps 19–20); with no stop button (C-46) that is the safety case.
 - Agent sessions cannot reach third-party GitHub or Scryfall and some vendors; **CI can** (PROTOCOL ladder, rung 2).
-- **ADR numbers**: 0017 is the blueprint. Reserved: **0018 → T-0070** (jam access), **0019 → T-0087** (wiring),
-  **0020 → T-0072** (homing, if it needs one). Next free: 0021. Run ids carry the lane.
-- **Workers die silently**: three of the 08:30 runs stopped within 15 minutes of claiming and held their lanes for
-  six hours. Push early; a synthesizer run clears locks older than 6 h.
-- **The `run lock` workflow is still not enforcing anything** (`startup_failure` on every run, last seen on #48
-  today). `meta/lock.py` is the only lock until T-0078 (qa, P1): run it before every push.
+- **ADR numbers**: reserved **0018 → T-0070**, **0019 → T-0087**, **0020 → T-0072**, **0021 → T-0096**. Next free:
+  0022. Next bench request: B-006.
+- **Runs die silently**: a session that hits its limit leaves its lock. Push early. Worker locks clear after 6 h;
+  **a synthesizer lock never clears by itself** until T-0078 lands: close it by hand if `capacity` shows it idle.
+- **The `run lock` workflow still fails at startup** on every push; `meta/lock.py` is the only lock (T-0078).
+- `build_bom.py --check` is run by no workflow (T-0086).
 
 ## Lane reports
 
-app, cad, elec and mech at Proposed (cad partly out of date; elec and mech carry a status note); seven at Draft.
+app, bom, cad, elec, fw, mech and sys at Proposed (five carry a status note); docs, qa, sim, vision at Draft.
 No lane is complete.

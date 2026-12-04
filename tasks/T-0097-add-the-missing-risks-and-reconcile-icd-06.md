@@ -1,0 +1,39 @@
+---
+id: T-0097
+title: Add the missing risks, apply the evidence-audit corrections, and state the machine's cost and depth in the architecture
+lane: sys
+phase: F1
+status: todo
+priority: 2
+depends_on: []
+needs: none
+outputs: [docs/risks.md, docs/ARCHITECTURE.md, docs/evidence-audit.md, docs/interfaces/ICD-06-vision.md, lanes/sys/findings/T-0097.md]
+claimed_by:
+---
+
+## Goal
+
+Four small debts from this run's merges, all in documents sys keeps.
+
+## Context
+
+- `lanes/sys/findings/T-0066.md` (three risks proposed; T-0002's corrections C-09, C-12, C-20 still open)
+- `lanes/bom/findings/T-0037.md` (cost wording: at least about $380, incomplete)
+- `lanes/vision/findings/T-0073.md` (`candidates`; ICD-06 section 3 figures; RK-14)
+- `lanes/cad/findings/T-0067.md` (247 mm)
+- `lanes/sys/LANE.md`, `lanes/sys/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] `docs/risks.md` gains: the lift waking with the cup down in a closed bin, the base contents not fitting in 70 mm, the no-soldering promise resting on three unchecked parts; RK-14 reflects 0 of 2,800 in CI and what is still open (unlisted renumbered sets, real photographs)
+- [ ] The three evidence-audit corrections are applied or each is declined with a reason
+- [ ] `docs/ARCHITECTURE.md` quotes the machine's cost as a floor with what is unpriced, gives the depth as drawn, and its capacity row compares like with like (2,600 at 85 % then, about 2,465 at 85 % now); the changes are listed in the finding under "For `human/REVIEW.md`"
+- [ ] ICD-06 and the code agree on what `candidates` holds (vision owns the file: make the edit if vision's inbox agrees it is a correction of fact, otherwise propose the wording)
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0037, T-0066, T-0067, T-0073).

@@ -25,3 +25,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0011: the builder assembles V-slot rail, V-wheels, GT2 belts and a leadscrew; the guide can lean on common 3D-printer practice → see `docs/decisions/ADR-0003-axes.md`
 - from ADR-0011: the setup guide gains one optional section, "Reach your catalog away from home", if Tyler says yes to Q-007 → see `docs/decisions/ADR-0011-remote-access-and-interop.md`
 - from T-0019: the user manual should say that pulling a new deck is a long job and that returning a deck together makes the next pull fast → see `lanes/app/findings/T-0019.md`
+- from T-0073: the user guide should say the machine knows the card but will often ask which version (about half of cards on today's figures) → see `lanes/vision/findings/T-0073.md`
+- from T-0067: the shell's assembly order is in the finding; the input/output bin goes on the top level → see `lanes/cad/findings/T-0067.md`
+- from T-0034: the build guide needs a way to flash the board without compiling → see `lanes/fw/findings/T-0034.md`
+- from T-0066 and T-0030: the architecture's "What it does" outline and the sys report's plain-words scope list can seed the user manual → see `docs/ARCHITECTURE.md`

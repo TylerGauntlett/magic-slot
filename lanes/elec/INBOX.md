@@ -21,3 +21,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0011: three ordinary NEMA 17 motors, no geared lift motor or brake unless the lift-hold bench check fails; plan a moving cable for about 576 mm of X travel → see `docs/decisions/ADR-0003-axes.md`
 - from T-0010: two switched 24 V outputs (pump, valve); pump and valve currents are unpublished and measured in B-002 step 3, so keep margin; the optional comparison arm needs a 5–6 V source that is not the Pi's rail → see `docs/decisions/ADR-0002-pick-head.md`
 - from T-0001: open items O-07 (board output ratings, power budget) and O-08 (camera cable from a moving carriage) → see `docs/evidence-audit.md`
+- from T-0066: ADR-0005 still calls the 24 V adapter discontinued; it is active. Add a one-line dated note (added to T-0052). RK-18 now points at T-0088 → see `lanes/sys/findings/T-0066.md`
+- from T-0037: the 24 V to 5 V regulator, the USB cable and the cable chain have no register row (T-0052, T-0087) → see `lanes/bom/findings/T-0037.md`
+- from T-0067: no mounts are drawn yet for boards, track motor or barrel jack; cad needs their envelopes. The cable port is 60 × 20 mm, in front of the trough → see `lanes/cad/findings/T-0067.md`
+- from T-0063: the twin gives one seated signal per tray; ICD-02's single loop cannot say which tray is out (conflict 5, T-0071) → see `lanes/sim/findings/T-0063.md`
+- from T-0034: 1.0 A per motor is taken from ICD-02; a shorter idle timeout (600 s `[assumed]`) is the cheap lever if T-0089 finds the base runs warm. Your report line 223 says O-001 carries one motor: it does not (added to T-0052) → see `lanes/fw/findings/T-0034.md`

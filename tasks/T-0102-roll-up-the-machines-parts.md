@@ -1,0 +1,37 @@
+---
+id: T-0102
+title: Roll up every part of the finished machine into one total
+lane: bom
+phase: F1
+status: todo
+priority: 2
+depends_on: [T-0086]
+needs: none
+outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/RECORD.md, lanes/bom/findings/T-0102.md]
+claimed_by:
+---
+
+## Goal
+
+Nobody can say what the finished machine costs: the register prices bench orders, not the machine. Give every machine part a row and a column that says machine, bench only, or owned.
+
+## Context
+
+- `lanes/bom/RECORD.md` decision 3 (the floor of about $380), `lanes/bom/findings/T-0037.md` (the unpriced lines)
+- `lanes/cad/findings/T-0067.md` (15 distinct printed pieces, 51 in the MVP, nine clips)
+- Findings of T-0077 and T-0086 once merged
+- `lanes/bom/LANE.md`, `lanes/bom/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] Each row has a use column (machine / bench only / owned); the script prints one machine total with the unpriced lines named
+- [ ] Every price is read on the seller's page by lookup and dated, never recalled; a page a session cannot reach goes through CI (ladder rung 2)
+- [ ] The report's cost decision is updated; if the total passes the report's own re-approval line (about $600) it says so at the top
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0037).

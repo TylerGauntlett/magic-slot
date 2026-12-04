@@ -37,3 +37,8 @@ ADR-0016 chose a spring-loaded hook released by a press, but the drawn bin has n
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058, T-0059, T-0064, T-0065, T-0032, T-0036).
+
+## Added by R-20261204-1757-synth
+
+- T-0067 removed the tray's push tab and lowered the tray face 6.4 mm: the latch release is now entirely this task's.
+- Tray floor height is being settled in ICD-01 by T-0094 (4.8 mm drawn, 9.0 mm in ICD-01); design to the drawn 4.8 mm and say so.

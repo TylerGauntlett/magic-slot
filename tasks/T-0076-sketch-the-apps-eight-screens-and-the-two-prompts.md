@@ -35,3 +35,7 @@ The app report's first headline decision is eight screens that nobody can look a
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058, T-0059, T-0064, T-0065, T-0032, T-0036).
+
+## Added by R-20261204-1757-synth
+
+- The Review screen will see about half of all cards (`lanes/vision/findings/T-0073.md`): sketch candidates side by side with a bulk confirm for two-entry lists.

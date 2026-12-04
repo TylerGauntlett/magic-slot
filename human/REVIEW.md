@@ -1,23 +1,31 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-04, R-20261204-1503-synth.
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-04, R-20261204-1757-synth.
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
 ## 0. For you now
 
-1. **Order O-001 is ready for your approval** (section 3): bench parts for the two bench tests, **$320.67** needed,
-   up to **$502.19** with a Pi 4 and the optional lines, about $90 shipping `[assumed]`, before tax. Strike any line
-   you do not want, then write "approved" beside it. One set (pump and valve) has about two weeks' lead time, so this
-   is the longest wait in the project.
-2. **Four lane reports are now readable**: [app](../lanes/app/RECORD.md), [cad](../lanes/cad/RECORD.md),
-   [elec](../lanes/elec/RECORD.md) and [mech](../lanes/mech/RECORD.md) (section 2). elec and mech are new today.
-3. **Two bench jobs need nothing bought** (section 4): measure real cards (10 minutes), print the tolerance coupon.
-4. Thank you for switching GitHub Pages on: the demo link in section 1 is live and rebuilt on every merge.
+1. **Order O-001 is still waiting for your approval** (section 3): bench parts for the two bench tests, **$320.67**
+   needed, at most **$398.74** now that the Pi lines are struck, about $90 shipping `[assumed]`, before tax. Strike
+   any line you do not want, then write "approved" beside it. The pump and valve set has about two weeks' lead time,
+   so this is the longest wait in the project.
+2. **Three more lane reports are readable, seven of eleven in all**: [sys](../lanes/sys/RECORD.md),
+   [fw](../lanes/fw/RECORD.md) and [bom](../lanes/bom/RECORD.md) are new; [cad](../lanes/cad/RECORD.md) was rewritten
+   for the drawn shell (section 2).
+3. **`docs/ARCHITECTURE.md` was rewritten** to describe the enclosed machine (section 6). No decision in it is new.
+4. **The machine will cost several times the first guess**: at least about $380 in bought parts, with rails, belts,
+   fasteners and filament still unpriced, against $110–160 in the spec (C-68, bom report decision 3).
+5. **About half of all cards will ask you which printing they are** (C-72). The camera now never names a printing it
+   cannot prove, which took confidently wrong printings from 9.2 % to none in the test, at that price.
+6. **Bench jobs that need nothing bought** (section 4): measure real cards (10 minutes), print the tolerance coupon.
+   A third is being written: load-testing the printed joint that carries the upper level (B-005).
+7. A synthesizer run stalled at 15:58 UTC when its session hit its limit and held the lock for two hours with seven
+   pull requests waiting; you cleared it. Nothing was lost. A rule so that the next one clears itself is in T-0078.
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017)
 
-**https://tylergauntlett.github.io/magic-slot/** — live; last published from `main` at 5f087de on 2026-12-04.
+**https://tylergauntlett.github.io/magic-slot/** — live; last published from `main` at 9d059b1 on 2026-12-04.
 It is also at the top of the main `README.md`.
 
 The machine is closed, stackable bins (ADR-0015) with the mechanics of ADR-0016: the track runs in the base, the mast
@@ -26,8 +34,11 @@ tower at the left end. A stack on the feed tray goes in card by card, each picke
 forced to miss and the machine recovers; the catalog is searched; two cards come out to the retrieved tray, one dug
 from under three others. At the end the head presses the tray's latch, the tray pops 18 mm, and a hand pulls it out.
 
-Today the demo is drawn by hand from the twin's numbers. Six tasks (T-0079 to T-0084) make it draw the real CAD
-parts, check collisions along the motion in CI, and show what each pull request changes.
+Today the demo is drawn by hand from the twin's numbers, and since this run **it lags the drawn parts**: the printed
+shell (T-0067) is 247 mm deep, not 244, has a 16 mm lintel across the front of each bin, open bin sides and no push
+tab on the tray. Every card is now photographed at the station with the lights on, and the page refuses to show a
+movement the twin did not make (T-0063). T-0079 and T-0080 make it draw the real CAD parts; T-0081 to T-0084 check
+collisions along the motion and show what each pull request changes.
 
 ## 2. Lane reports
 
@@ -36,19 +47,20 @@ work waits on it. "Proposed" means written and readable now.
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
-| [app](../lanes/app/RECORD.md) | 5 of 8 | **Proposed**. Look first at the time table: one card in minutes, a first 100-card deck overnight | not yet |
-| [bom](../lanes/bom/RECORD.md) | 1 of 4 | Draft (T-0037 next) | not yet |
-| [cad](../lanes/cad/RECORD.md) | 5 of 11 | **Proposed, partly out of date**: written before the tower and the 100 mm level; a note at its top says what changed (T-0067 rewrites it) | not yet |
+| [app](../lanes/app/RECORD.md) | 5 of 9 | **Proposed**. Look first at the time table: one card in minutes, a first 100-card deck overnight. Its 2,600-card figure is now about 2,465 | not yet |
+| [bom](../lanes/bom/RECORD.md) | 2 of 5 | **Proposed (new)**. Look first at decision 3: the cost is a floor of about $380 with a list of what is unpriced, and $600 proposed as the line past which you are asked again | not yet |
+| [cad](../lanes/cad/RECORD.md) | 6 of 12 | **Proposed, rewritten today**. Look first at decision 2: the upper level rests on a shelf along its front 19 mm, held by printed clips, and nothing printed has tested it | not yet |
 | [docs](../lanes/docs/RECORD.md) | 0 of 2 | Draft | not yet |
-| [elec](../lanes/elec/RECORD.md) | 3 of 7 | **Proposed (new)**. Look first at decision 2: two wall plugs, no mains inside, and no stop button; you stop it by pulling the 24 V plug. A note at its top corrects three figures from the order | not yet |
-| [fw](../lanes/fw/RECORD.md) | 1 of 3 | Draft (T-0034 next) | not yet |
-| [mech](../lanes/mech/RECORD.md) | 6 of 10 | **Proposed (new)**. Look first at decision 3, why the lift tower exists. Nothing in it is proven on hardware until B-002 | not yet |
+| [elec](../lanes/elec/RECORD.md) | 3 of 7 | **Proposed**. Look first at decision 2: two wall plugs, no mains inside, no stop button. A note at its top corrects three figures; one more is wrong (it says O-001 includes a motor; it does not) | not yet |
+| [fw](../lanes/fw/RECORD.md) | 2 of 5 | **Proposed (new)**. Look first at decision 3: after any firmware fault the machine drops the card it holds and finds its position again. Almost none of the firmware is written yet | not yet |
+| [mech](../lanes/mech/RECORD.md) | 6 of 12 | **Proposed**. Look first at decision 3, why the lift tower exists. It still says 244 mm deep (247 as drawn). Nothing in it is proven on hardware until B-002 | not yet |
 | [qa](../lanes/qa/RECORD.md) | 2 of 5 | Draft; its main content, the pass thresholds, is written (`lanes/qa/thresholds.md`) | not yet |
-| [sim](../lanes/sim/RECORD.md) | 2 of 13 | Draft | not yet |
-| [sys](../lanes/sys/RECORD.md) | 4 of 6 | Draft (T-0030 next) | not yet |
-| [vision](../lanes/vision/RECORD.md) | 3 of 6 | Draft (T-0035) | not yet |
+| [sim](../lanes/sim/RECORD.md) | 3 of 15 | Draft | not yet |
+| [sys](../lanes/sys/RECORD.md) | 6 of 8 | **Proposed (new)**. Look first at decision 2: which document wins when two disagree, and what "frozen" will mean at G2. Then the capacity table in decision 3 | not yet |
+| [vision](../lanes/vision/RECORD.md) | 4 of 7 | Draft (T-0035) | not yet |
 
-No lane has all its tasks done, so none is at "report ready for final review".
+No lane has all its tasks done, so none is at "report ready for final review". No report you have ticked was changed
+(none is ticked).
 
 ## 3. Orders awaiting your approval
 
@@ -65,6 +77,8 @@ The only thing in the project that spends money. Approve by writing "approved" b
   Freenove kit probably also covers the optional wire set and a 5 V source for the light strip; not verified yet.
 - Coming: **O-002**, the lift axis and motors for B-002 stage 2 (roughly $110 `[assumed]`), once its parts are
   priced (T-0077, T-0086). Not ready; nothing to do yet.
+- The parts register still shows the three Pi lines as "only if you do not own one"; the order file is right and
+  T-0086 brings the register into line.
 
 ## 4. Bench work you can do any time (nothing to buy)
 
@@ -73,16 +87,30 @@ The only thing in the project that spends money. Approve by writing "approved" b
 - **B-003 — A1 tolerance coupon** (print about 1.3–2 h, then measure): `human/bench/B-003-tolerance-coupon.md`.
   Gives the real clearances for every printed fit. Print files are in the `cad` CI run's `print-files` artifact.
 
+Coming: **B-005 — load the shelf joint** (two cut-down bin fronts and three clips, household weights, read the drop
+now and after a week). The request is being written (T-0095).
+
 When O-001 arrives: B-001 and B-002 are being brought into line with the parts actually ordered and with the new
 pass marks (T-0090); use the versions on `main` at that time.
 
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. C-41 to C-49 are new this run and are the ones you would notice; C-01 to C-17 are unchanged.
+rework. C-68 to C-78 are new this run and are the ones you would notice; C-01 to C-17 and C-41 to C-49 are unchanged.
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-68** | How the machine's cost is stated (T-0037) | **A floor: "at least about $380"**, with the unpriced lines named (rails, belts, fasteners, window panes, filament); passing about **$600** would be put to you again | A guessed total or range; another line or none | One paragraph once prices are read |
+| **C-69** | What carries the upper level (T-0067) | **A shelf**: a 16 mm lintel across the front of each bin and three printed wedge clips, because the retriever sweeps everything behind. Calculated sag 0.36 mm full, 0.71 mm with creep `[assumed]`, in 1.9 mm of room. `mech` confirms or changes it in T-0093; B-005 tests it | Posts on the pocket walls plus a rule that the track moves only with the head over the back row; or solid sides and a different retriever | Posts are one function in the CAD; the rule touches firmware, twin and ADR-0016 |
+| **C-70** | Outside depth (T-0067) | **247 mm** (back panel inside the corridor) | 250 mm, or ADR-0016's 244 | One constant |
+| **C-71** | Trays (T-0067) | The **input/output bin must be on the top level**; the tray's push tab is removed and its face sits 6.4 mm lower | Keep the tab and raise the level pitch | One line; pitch is a reprint |
+| **C-72** | How sure the camera must be of a printing (T-0073) | **Whole collector line read (number and set code), and no other printing could print the same line**; otherwise it asks. 0 wrong in 2,800 test images; **51.5 % of cards ask** | Number alone: about 2 points fewer asks, 1 wrong printing per 1,200 | One constant |
+| **C-73** | Which document wins (T-0030) | **Your decisions, then a bench measurement, then the interface document, then the owning lane's newest ADR, then everything else.** The twin and demo are not in the list: a twin number that differs from its interface document is a defect. T-0096 squares this with "the demo is the blueprint" | The twin or demo as the authority for numbers | A paragraph |
+| **C-74** | What "frozen at G2" covers (T-0030) | **Names, shapes, frames and pin tables.** A measured value replaces an assumed one with a change-log line; tuning is outside | Every number frozen, each change by ADR | None on paper; the strict version costs an ADR per bench result |
+| **C-75** | A firmware fault (T-0034) | **Everything off, the held card is dropped, the machine re-homes** | Keep the pump on through a fault | The pump's fault default; risks a pump stuck on |
+| **C-76** | Firmware (T-0034) | **Stock Klipper**, never compared with another; any patch or add-on would be put to you | Marlin or grblHAL on the same board | Rewrite the config and the motion adapter |
+| **C-77** | The architecture document (T-0066) | **Rewritten as v1** for the enclosed machine; your approved text stays in git history and section 8 lists every difference | Keep the approved wording with notes | Revert one file |
+| **C-78** | How capacity is stated (T-0030, T-0066) | **Full and at 85 %**: first build 2,900 full, about 2,465 at 85 %; a 3 × 3 wall about 3,995, nothing to spare against 4,000 | Full figure only | Wording |
 | **C-41** | What the first order covers (T-0022) | B-001 and B-002 **stage 1** only, plus the board and 24 V adapter that power the pump | Also the lift axis and three motors now, roughly $110 more | None: it becomes O-002 |
 | **C-42** | What "overnight" means (T-0020) | **10 hours** for the first pull of a new deck, which sets 15 s per move | 8 h or 12 h | One number: 12 h relaxes the move to 18 s, 8 h tightens it to 12 s |
 | **C-43** | How often the machine may need you (T-0020) | **1 stop in 2,000 moves**: filing 100 cards runs through 19 times in 20; a new deck usually needs one visit | 1 in 18,000 (a new deck untouched 9 times in 10) | None on paper; tighter makes a roller feeder more likely |
@@ -110,10 +138,25 @@ rework. C-41 to C-49 are new this run and are the ones you would notice; C-01 to
 | C-16 | App sign-in (T-0036) | **None** on the home network | A password or PIN | One login step |
 | C-17 | App layout (T-0036) | **Eight screens**: Home, Add cards, Search, Retrieve, Decks, Review, Needs attention, Export and setup | Fewer, busier screens; a wizard per job | Screen work only |
 
-Smaller calls, each cheap to reverse; the finding named has the alternative and cost. C-50 to C-67 are new this run.
+Smaller calls, each cheap to reverse; the finding named has the alternative and cost. C-79 to C-93 are new this run.
 
 | # | Finding | Chose |
 | --- | --- | --- |
+| C-79 | T-0067 | The shelf is held down by printed wedge clips pushed in from the front (screws would break "no tools to stack"); unused clip slots are left open |
+| C-80 | T-0067 | Tower and end cap are one U-shaped piece per level with their own rear wall; rails seat on a rib with a printed snap, no screws; rail underside 36 mm above the base floor |
+| C-81 | T-0067 | "More than about twenty distinct printed pieces" would need your re-approval (was "about a dozen", C-39; the shell is 15) |
+| C-82 | T-0067 | The slow geometry checks run once per source version in CI, not on every build |
+| C-83 | T-0073 | A set whose printed numbers differ from the database (`ulst`) was added to the rule after the first test run showed 1 wrong in 1,200; said so in the results rather than hidden |
+| C-84 | T-0073 | The list offered for review holds only printings not ruled out, best guess first; the reader may only choose among printings that look alike |
+| C-85 | T-0063 | The twin still builds the old open wall unless asked; the enclosed machine becomes the default once the software's tests move (T-0091, T-0092) |
+| C-86 | T-0063 | A pile on a tray sits 1.8 mm higher than in a pocket, as drawn; the interface document says 6 mm (T-0094 settles it) |
+| C-87 | T-0063 | The photo station is not a pocket; the camera reads nothing without the lights; the latch command travels to the tray itself and does not refuse with a card held |
+| C-88 | T-0063 | In the twin a tray not pushed home sits 2 mm out and cards may jam; at a power cut a held card falls into the pocket mouth and the lift holds; a card released on a blocked mouth stays there |
+| C-89 | T-0034 | Motors park and switch off after 10 idle minutes, never during a job; what would need your re-review in firmware is listed in the report |
+| C-90 | T-0037 | O-002's roughly $110 is counted in the cost floor though unpriced; the report keeps three headline decisions with staging folded into the first |
+| C-91 | T-0066 | New risk RK-28 (a card where no hand can reach) rated Medium, owned by mech; RK-17 retired; the register was refreshed beyond the rows asked for; ADR-0012's two swapped part numbers corrected |
+| C-92 | T-0030 | The first build would be put to you again if storage fell under 27 pockets, or a 3 × 3 wall fell short of about 4,000 cards (it is at 3,995: T-0096 makes this a number) |
+| C-93 | synthesizer | Merged all seven pull requests though five were partly met (each said so and proposed the rest); treated "ask for approval in the retired inbox" as met by listing the reports here; gave `mech` the shelf decision; let one app task change one line of the twin; moved the last four report tasks up |
 | C-50 | T-0020 | Double picks: the 2 % bench limit stays, on condition the software undoes a double on the spot and B-002 shows the head can tell one card from two |
 | C-51 | T-0020 | Three pick attempts before the machine stops (B-002 said one retry) |
 | C-52 | T-0020 | Review queue: up to 10 % of an awkward test deck, aiming at 5 % of ordinary filing (about 1 min of your time per 100 cards) |
@@ -163,23 +206,30 @@ front trays (ADR-0015). The demo is the blueprint: geometry-true and checked in 
 
 ## 6. Changes to requirements or architecture
 
-No change to `docs/REQUIREMENTS.md` or `docs/ARCHITECTURE.md` this run. Changes around them:
+`docs/REQUIREMENTS.md`: no change. **`docs/ARCHITECTURE.md` was rewritten (v0 to v1, T-0066)**:
 
-- **ADR-0017 (you, 2026-12-04): the demo is the project's blueprint.** Every lane designs to fit it or changes it on
-  purpose; a headline decision is not done until the demo shows it.
-- **Interface documents now exist for every boundary** (`docs/interfaces/`, all Draft, frozen at G2): mechanical,
-  electrical, motion, service API, catalog, vision. Writing them turned up **14 places where lanes disagree**, each
-  now with an owner (`docs/interfaces/README.md`). The three that matter: how the lift homes safely with the head
-  down inside a closed bin (T-0072), what happens to a card whose printing is unsure (C-45, T-0085), and where the
-  photo station sits (T-0088).
-- **The catalog interface (ICD-05) gained a "missing" card** and records what the software does after a fault (T-0075).
-- **Pass marks exist for every bench test** (`lanes/qa/thresholds.md`), built on C-42 to C-44. Honest limit: no
-  bench test planned can prove the two rate targets; the MVP's own audited running is the real evidence.
-- **`docs/ARCHITECTURE.md` no longer describes the machine** (it predates the enclosed bins and the tower). T-0066
-  rewrites it and the change will be listed here.
-- Still open from last run: ADR-0016's changes to the form you chose (lift tower, fixed beam, trays pop rather than
-  eject); "never reaches inside" has no answer for a jam or a dropped card (T-0070); printings are not trustworthy
-  yet (T-0073, half done).
+- It now describes the machine as decided since G0: closed bins 100 mm high, lift tower 120 mm and end cap 50 mm,
+  fixed beam, photo station, trays, picks sequenced by the software on the Pi, two wall plugs. Its section 8 is a
+  16-row table of every difference from what you approved, each with its source. **No decision in it is new**; all
+  come from ADRs 0002 to 0016 and the interface documents. It says an interface document wins over it.
+- Three figures in it are already behind and T-0097 corrects them: depth 244 mm (247 as drawn); the capacity row
+  sets your approved "about 2,600" (at 85 % fill) beside "about 2,900 full" (like for like: about 2,465); no cost.
+- The risk table moved to `docs/risks.md` (28 risks; new: a card lying where no hand can reach, T-0070).
+
+Changes around them this run:
+
+- **ADR-0003 and ADR-0015 are annotated, not rewritten**: every replaced statement has a dated note pointing at
+  ADR-0016. Your ADR-0015 text is intact.
+- **The printed shell is fully drawn** (T-0067): 15 distinct pieces, 51 in the first build, 818 × 247 × 273 mm, largest
+  piece 247 mm. It differs from ADR-0016 in three ways: 3 mm deeper, a lintel across the front of each bin, and the
+  upper level resting on a front shelf (C-69 to C-71).
+- **Recognition** (T-0073): the result now says `exact`, `name_only` or `none`, as the interface asked.
+- **The twin is the enclosed machine** (T-0063), tested against the text of two interface documents.
+- **New disagreements found, each with an owner**: tray floor height 9.0 mm in the interface document against 4.8 mm
+  drawn; lift tolerance ±2 mm against 1.9 mm of clearance; depth 244 against 247 mm (all T-0094); the 18 s per
+  filed card pass mark against 23.5 s on the bottom level in the twin (T-0090).
+- Still open from earlier: how the lift homes safely with the head down in a closed bin (T-0072, running); where the
+  photo station sits (T-0088); a jam or dropped card inside (T-0070).
 
 ## How to respond
 

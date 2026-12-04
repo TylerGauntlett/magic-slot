@@ -38,3 +38,7 @@ The base is 70 mm high and must hold the track rail and cart, the lift-motor tro
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020, T-0022, T-0023, T-0031, T-0033, T-0075).
+
+## Added by R-20261204-1757-synth
+
+- The base as drawn (T-0067): track rail underside 36 mm above the base floor, cable port 60 × 20 mm in front of the trough, no mounts yet. Give cad an envelope for each item (pump, valve, boards, track motor, belt idler, barrel jack).
