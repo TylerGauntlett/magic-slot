@@ -3,12 +3,12 @@ id: T-0003
 title: Add CI that validates the task board
 lane: qa
 phase: F0
-status: todo
+status: review
 priority: 2
 depends_on: []
 needs: none
 outputs: [.github/workflows/board.yml]
-claimed_by:
+claimed_by: R-20261201-2112-worker
 ---
 
 ## Goal
@@ -22,10 +22,10 @@ A GitHub Action that runs `python3 meta/board.py validate` on every PR so malfor
 
 ## Acceptance criteria
 
-- [ ] Workflow runs on pull_request and push to main
-- [ ] A deliberately broken task file fails the check (show the run, then revert)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Workflow runs on pull_request and push to main
+- [x] A deliberately broken task file fails the check (show the run, then revert)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
