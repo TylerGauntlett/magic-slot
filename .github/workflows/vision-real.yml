@@ -1,0 +1,66 @@
+name: vision real
+# Scores the recognition prototype on real Scryfall card images (T-0058). Agent sessions cannot reach Scryfall;
+# this runner can. Scryfall's rules, quoted in software/recognition/real_eval.py, shape the job:
+#   - one request to api.scryfall.com (the bulk-data listing); image addresses come from the bulk file
+#   - files come from *.scryfall.io, which Scryfall says has no rate limit; a pause is kept between files anyway
+#   - everything downloaded is cached, so later runs download nothing; bump CACHE_KEY only to change the sample
+#   - no card image leaves the runner: the artifact holds numbers only
+on:
+  pull_request:
+    paths: ["software/recognition/**", ".github/workflows/vision-real.yml"]
+  push:
+    branches: [main]
+    paths: ["software/recognition/**", ".github/workflows/vision-real.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vision-real-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  CACHE_KEY: scryfall-sample-v1
+  DATA: ${{ github.workspace }}/.scryfall
+jobs:
+  real-images:
+    name: recognition on real card images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install tesseract and Python packages
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+          pip install -q numpy opencv-python-headless Pillow requests pytest
+      - name: Unit tests (stand-in cards)
+        run: python3 -m pytest software/recognition -q
+      - name: Restore cached Scryfall sample
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.DATA }}
+          key: ${{ env.CACHE_KEY }}
+      - name: Choose the sample from Default Cards (first run only)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: python3 software/recognition/real_eval.py sample --out "$DATA" --tmp "$RUNNER_TEMP"
+      - name: Download the sample's images (skips files already cached)
+        run: python3 software/recognition/real_eval.py fetch --data "$DATA"
+      - name: Save the sample to the cache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.DATA }}
+          key: ${{ env.CACHE_KEY }}
+      - name: Score degraded copies of real cards
+        run: |
+          python3 software/recognition/real_eval.py eval --data "$DATA" | tee results-real.md
+          cat results-real.md >> "$GITHUB_STEP_SUMMARY"
+          cp "$DATA/stats.json" stats.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vision-real-results
+          path: |
+            results-real.md
+            stats.json

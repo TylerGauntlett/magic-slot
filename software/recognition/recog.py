@@ -202,6 +202,7 @@ class Index:
             return res
         others = [j for j in np.flatnonzero(d <= dist + AMBIGUOUS_MARGIN) if self.records[j]["name"] != name]
         printings = self.by_name[name]
+        n_printings = len({self.records[j]["id"] for j in printings})
         pick, why, sure = row, "", not others
         if others:
             why = "another card is almost as close"
@@ -212,19 +213,21 @@ class Index:
                       for j in printings]
             top = max(scores)
             winners = [j for j, s in zip(printings, scores) if s == top]
-            if top >= 1 and len(winners) == 1:
-                pick = winners[0]
+            # Rows, not printings, are counted by card id: a double-faced card has one row per face (T-0058).
+            winner_ids = {self.records[j]["id"] for j in winners}
+            if top >= 1 and len(winner_ids) == 1:
+                pick = min(winners, key=lambda j: d[j])
                 why = why or ("collector line read" if top == 2 else "collector number read, set code not")
-            elif len(printings) == 1 and top >= 1:
+            elif n_printings == 1 and top >= 1:
                 why = why or "only printing; collector line partly read"
-            elif len(printings) == 1:
+            elif n_printings == 1:
                 why = why or "only printing; collector line not read"
             else:
                 sure = False
                 pick = min(winners, key=lambda j: d[j]) if top > 0 else row
                 why = "several printings and the collector line did not settle it"
-        elif len(printings) > 1:
-            close = [j for j in printings if d[j] <= dist + AMBIGUOUS_MARGIN]
+        elif n_printings > 1:
+            close = {self.records[j]["id"] for j in printings if d[j] <= dist + AMBIGUOUS_MARGIN}
             if len(close) > 1:
                 sure, why = False, "several printings look alike (no OCR)"
             else:

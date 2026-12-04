@@ -28,7 +28,7 @@ Run from the repository root.
 ```
 python3 -m pytest software/recognition                                            # tests, about 10 s
 python3 software/recognition/evaluate.py --quick                                  # small run, about 2 min
-python3 software/recognition/evaluate.py > software/recognition/RESULTS.md        # full run, about 10 min
+python3 software/recognition/evaluate.py > software/recognition/RESULTS-synthetic.md        # full run, about 10 min
 
 # the same steps on files, as they would run on real data
 python3 software/recognition/cli.py demo-data /tmp/demo --n 200
