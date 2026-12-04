@@ -3,12 +3,12 @@ id: T-0059
 title: Specify the service's pick-and-place state machine
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: [T-0041]
 needs: none
 outputs: [software/service/STATE_MACHINE.md, lanes/app/findings/T-0059.md]
-claimed_by:
+claimed_by: R-20261204-0718-worker-app
 ---
 
 ## Goal
