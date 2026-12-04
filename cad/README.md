@@ -9,6 +9,7 @@ built from these sources, and CI rejects any part that would not fit the printer
 | Path | What |
 | --- | --- |
 | `parts/*.py` | One file per printed part. Files starting with `_` are shared helpers, not parts |
+| `coupons/*.py` | Test prints that measure the printer, not machine parts. Same rules as parts; own lock file `coupons/manifest.lock.json`. Built into `out/coupons/` |
 | `build.py` | Builds every part, checks it, writes print files |
 | `manifest.lock.json` | Recorded size, volume and mesh fingerprint of every part. Committed |
 | `out/` | Build output: `<part>.step`, `<part>.stl`, `<part>.3mf`, `manifest.json`. Not committed |
@@ -20,7 +21,7 @@ built from these sources, and CI rejects any part that would not fit the printer
 ```sh
 pip install -r cad/requirements.txt pytest   # about 2 minutes, about 900 MB
 python3 cad/build.py                          # builds cad/parts into cad/out
-python3 -m pytest cad/tests -q                # checks the pipeline
+python3 -m pytest cad/tests -q                # checks the pipelinepython3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json   # test coupons
 ```
 
 No display, GPU or Docker is needed. In an agent session, install into a virtual environment

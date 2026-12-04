@@ -22,6 +22,8 @@ jobs:
       - run: pip install -r cad/requirements.txt pytest
       - name: Build parts (fails on oversize, invalid or unlocked geometry)
         run: python3 cad/build.py
+      - name: Build test coupons (cad/coupons has its own lock file)
+        run: python3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json
       - name: Pipeline tests (includes the oversize part that must be rejected)
         run: python3 -m pytest cad/tests -q
       - name: Show that the size check fails on an oversize part
