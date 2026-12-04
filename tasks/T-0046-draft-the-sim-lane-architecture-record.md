@@ -3,7 +3,7 @@ id: T-0046
 title: Draft the sim lane architecture record
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: [T-0040, T-0041]
 needs: none

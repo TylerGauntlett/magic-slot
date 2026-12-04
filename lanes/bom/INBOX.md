@@ -32,3 +32,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0066: RK-26 now retires through T-0077 then T-0086 → see `lanes/sys/findings/T-0066.md`
 - from T-0030: the MVP (stage 3) order is not started and must not be placed before B-002 passes → see `lanes/sys/findings/T-0030.md`
 - from T-0037: (own lane) the register still lists S-001, S-028 and S-029 as if-not-owned though Tyler owns them (added to T-0086); the machine roll-up is T-0102 → see `lanes/bom/findings/T-0037.md`
+- from T-0103: the blueprint draws 8 springs S-016, 2 gantry kits S-024 and 7 switches against 2, 1 and 2 in the register, and there are no rows for motors, mast, screw, rails, belts, pulleys, idlers, chain, regulator, USB cable or beam. **A new register row now needs an entry or exclusion in `demo/components.json` or the `demo` check goes red** (T-0086) → see `lanes/demo/findings/T-0103.md`
+- from T-0090: B-002 stage 2 names S-020, S-023, S-026 and F-001 with no register row; S-019 retired; no 5 V lead in O-001; S-035 probably not needed (T-0077, T-0086) → see `lanes/qa/findings/T-0090.md`
+- from T-0079 and T-0106: rails are drawn 808 mm, not about 750; the top guide rail and track rail need `S-` IDs and a verified slot (T-0077) → see `lanes/cad/findings/T-0079.md`

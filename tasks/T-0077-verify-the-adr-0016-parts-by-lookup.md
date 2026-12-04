@@ -4,7 +4,7 @@ title: Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches
 lane: bom
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: []
 needs: none
 outputs: [lanes/bom/findings/T-0077.md]
@@ -44,3 +44,7 @@ Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058,
 ## Amended by R-20261204-1828-synth (2026-12-04)
 
 From T-0068: also verify the sizes the retriever envelope assumes (T8 nut, coupler, V-wheel, pulley, reach shaft); the pulley and shaft decide a clearance.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+Raised to priority 1: **G1 waits on this and T-0086** (the last open exit criterion is B-002 stage 2's parts list). From T-0079: the rails are drawn 808 mm long (ADR-0016 says about 750); price what is drawn. From T-0090: B-002 stage 2 names S-020, S-023, S-026 and F-001, which have no register row; S-019 is retired; give the top guide rail and the track rail `S-` IDs. From T-0103: the 45 or so `[assumed]` envelopes in `demo/components.json` (switch, wheel, nut, tee, fitting, board height) can be read off the same seller pages while you are there; list what you find in the finding for lane `demo`.

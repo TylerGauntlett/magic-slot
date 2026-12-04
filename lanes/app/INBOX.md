@@ -40,3 +40,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0034: the firmware never judges a pick or retries, and the service never sends raw moves; calibration is the one place the service writes positions → see `lanes/fw/findings/T-0034.md`
 - from T-0066: RK-13 now retires through T-0062; RK-21 records repair on the spot with T-0045 still unbuilt; RK-23 has no exporter task → see `lanes/sys/findings/T-0066.md`
 - from T-0067: a rear-row stack on an upper level reads up to 0.17 mm lower when the bin is full `[assumed]`; if mech adopts the travel rule (T-0093) the track moves only with the head over the back row → see `lanes/cad/findings/T-0067.md`
+- from T-0090: `name_only` at about 50 % of cards is accepted for the MVP (TH-R2b, target 25 %); the confirm rule is the state machine's single second touch, good to about 0.035 mm of touch noise; 30 min per 100 cards is met on assumed speeds only when the top level fills first (added to T-0062, T-0085) → see `lanes/qa/findings/T-0090.md`
+- from T-0046: do not match `E_NO_TOUCH`; the end-to-end suite (T-0045) waits on T-0092 and T-0105 → see `lanes/sim/RECORD.md`

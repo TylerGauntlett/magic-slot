@@ -3,7 +3,7 @@ id: T-0103
 title: Show every part of the full build in the blueprint: motors, drives, electronics, power and plumbing
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 0
 depends_on: []
 needs: none
