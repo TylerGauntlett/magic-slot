@@ -3,12 +3,12 @@ id: T-0030
 title: Draft the sys lane architecture record
 lane: sys
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: [T-0023]
 needs: none
 outputs: [lanes/sys/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-1512-worker-sys
 ---
 
 ## Goal
