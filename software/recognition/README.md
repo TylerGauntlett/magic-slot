@@ -78,7 +78,7 @@ Things the first real run settled (details in `lanes/vision/findings/T-0058.md`)
    labels, not always what is on the card: a prerelease card is `pxln 243s` and prints `243/279 XLN`; a card
    from The List is `plst MM3-75` and prints `075/249 MM3`. The rule:
    - *number*: the text after the last `-`, then its first run of digits, leading zeros dropped. No digits, or a
-     set whose cards Scryfall numbers afresh (Mystery Booster: `mb1`, `fmb1`, `mb2`, `cmb1`, `cmb2` `[assumed]`),
+     set whose cards Scryfall numbers afresh (`mb1`, `fmb1`, `mb2`, `cmb1`, `cmb2` `[assumed]`; `ulst`, seen in CI),
      means the printed number is unknown;
    - *set codes it may print*: Scryfall's `set`; the same without a leading `p` when it has four or more
      characters; the text before the `-` in the number. Frames other than 2015 and "future" print no set code

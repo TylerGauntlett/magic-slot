@@ -135,6 +135,7 @@ def test_printed_line_rule():
     the_list = recog.printed_line(_rec("plst", "MM3-75", set_type="masters"))
     assert the_list.number == "75" and "mm3" in the_list.sets and not the_list.plain
     assert recog.printed_line(_rec("mb1", "1234")).number is None            # renumbered: printed line unknown
+    assert recog.printed_line(_rec("ulst", "42")).number is None             # prints 072/096 UND (vision-real run)
     assert recog.printed_line(_rec("lea", "232", frame="1993")).sets == ()   # old frame: no set code printed
     assert recog.printed_line(_rec("m21", "007")).number == "7"
 

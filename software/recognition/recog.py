@@ -29,8 +29,11 @@ REQUIRE_SET_CODE = True             # a printing is confirmed only by its whole 
 # Frames that print "number, set code" at the bottom left. Older frames print no set code there. [assumed]
 SET_CODE_FRAMES = ("2015", "future")
 # Sets whose cards are reprints numbered afresh by Scryfall while the card itself prints some other set's line
-# (Mystery Booster). Their printed line cannot be derived from the data, so they rival every printing. [assumed]
-RENUMBERED_SETS = ("mb1", "fmb1", "mb2", "cmb1", "cmb2")
+# (Mystery Booster). Their printed line cannot be derived from the data, so they rival every printing. [assumed],
+# except `ulst`: the first vision-real run of T-0073 showed `ulst 42` printing `072/096 UND`
+# [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47299589503, 2026-12-04]. A set that belongs
+# here and is missing is the way this rule can still report a wrong printing as certain.
+RENUMBERED_SETS = ("mb1", "fmb1", "mb2", "cmb1", "cmb2", "ulst")
 # Set types whose cards are not taken at their word even when the number looks ordinary. [assumed]
 PROMO_SET_TYPES = ("promo", "memorabilia")
 
