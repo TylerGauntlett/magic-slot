@@ -40,3 +40,7 @@ Created by R-20261204-1250-human-assist from ADR-0017 (Tyler's direction, 2026-1
 
 - The shell is now drawn (T-0067) and the demo no longer matches it: outside depth 247 mm (not 244), a 16 mm front lintel, open bin sides, no tray push tab, the 197 mm body, back panels, tray face and runner tails. Draw them from `wall_assembly()`; this is the criterion T-0063 left unmet.
 - Fix the `params.py` comment that still derives 244 mm, and use the tray floor ICD-01 holds after T-0094 (4.8 mm drawn today).
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+From T-0084 and T-0068: draw the retriever from `retriever()` in `cad/parts/retriever_envelope.py`; fold the panel's part table (`demo/blueprint.json`) into the mesh manifest and add `retriever_envelope` to `not_machine_parts` if T-0103 has not. Per-step pictures for the assembly guide (`img/A-<step>.png`, `release/guide/STYLE.md`) follow this task.

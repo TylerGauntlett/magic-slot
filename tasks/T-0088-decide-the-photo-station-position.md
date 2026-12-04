@@ -37,3 +37,7 @@ Three documents put the photo station in three places: ADR-0013 in the plinth in
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020, T-0022, T-0023, T-0031, T-0033, T-0075).
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+From T-0035 (`lanes/vision/RECORD.md`): the station needs 125 mm depth, a 143 × 82 mm view and about 130 mm width.

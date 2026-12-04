@@ -2,6 +2,9 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0068: the head's backing plate is at most 64.9 × 90.3 mm → see `lanes/cad/findings/T-0068.md`
+- from T-0084: five rows of ICD-06 carry no evidence tag → see `lanes/sim/findings/T-0084.md`
+- from T-0035 (own lane): T-0108 decides how the index reaches the machine and the station background. Still proposed, not tasks: stamped twins by image, the collector line at camera resolution, old frames, a capture script and focus sweep → see `lanes/vision/findings/T-0035.md`
 - from T-0020: B1 becomes "≥ 90 confident and right" (TH-R3); confident-and-wrong 0 in at least 1,500 real images (TH-R1, to be split by name and printing in T-0090); recognition slowest ≤ 6 s on the Pi → see `lanes/qa/thresholds.md` section 6
 - from T-0022: B-001's strip cannot be cut short; S-004 is now a 5 mm COB strip cut every 25 mm with clip-on leads (S-030), bare-wire ends, so "any phone charger" no longer plugs in; a 5 V source is unchosen (T-0052) → see `lanes/bom/findings/T-0022.md`
 - from T-0023: **you own ICD-06**: the `outcome` (`exact` / `name_only` / `none`) and `candidates` fields are new and need implementing (T-0073's branch already returns candidates); background behind the card is undefined (conflict 8); station position is open (conflict 4, T-0088) → see `docs/interfaces/ICD-06-vision.md`

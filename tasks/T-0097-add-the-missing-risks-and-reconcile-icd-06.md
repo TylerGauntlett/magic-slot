@@ -37,3 +37,7 @@ Four small debts from this run's merges, all in documents sys keeps.
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0037, T-0066, T-0067, T-0073).
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+Added on review: tag the 15 untagged ICD rows (ICD-02 eight, ICD-06 five, ICD-01 two; `lanes/sim/findings/T-0084.md`); add a `STYLE.md` row to `release/MANIFEST.md` and mark the guides as skeletons; one line in ADR-0009 for the `pull_request` trigger and its self-edit weakness; ICD-06 section 3 is stale; reword the first sentence of the sys report so it reads as a deliverable.

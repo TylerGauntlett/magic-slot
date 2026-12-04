@@ -35,3 +35,7 @@ The service's recovery paths cannot be tested because the twin never fails a com
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0034, T-0063).
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+Rescoped on review: `E_HOME_FAILED` no longer exists. A failed `HOME` returns Klipper's own message and switches the motors off (ICD-03 section 3). The twin must be able to produce that message and state, and the refusals T-0104 adds.

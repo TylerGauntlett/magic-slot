@@ -38,3 +38,7 @@ ICD-01, ICD-03 and ICD-04 all lean on calibration (pocket positions, the tray pi
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0030).
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+Input from T-0072: offsets are held per pocket, X and Y, within ±3.0 mm, set by `SET_POCKET_OFFSET` (ICD-01 words it per column and level). Confirm or change.

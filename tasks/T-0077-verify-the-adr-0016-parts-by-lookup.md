@@ -40,3 +40,7 @@ Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058,
 ## Added by R-20261204-1757-synth
 
 - Verify the 2020 extrusion's slot width (6.2 mm assumed) and lip (1.8 mm assumed) that the rail seats in `cad/parts/bin_shell.py` rely on (`lanes/cad/findings/T-0067.md`).
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+From T-0068: also verify the sizes the retriever envelope assumes (T8 nut, coupler, V-wheel, pulley, reach shaft); the pulley and shaft decide a clearance.

@@ -38,3 +38,7 @@ ICD-01 is the document that wins when lanes disagree, and four of its numbers no
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0030, T-0063, T-0066, T-0067).
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+From T-0072: `Z_home` is the top of the lift (ADR-0020).

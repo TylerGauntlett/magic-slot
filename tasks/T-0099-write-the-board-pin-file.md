@@ -36,3 +36,7 @@ The Klipper configuration that CI checks still has the limits from before ADR-00
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0034).
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+Narrowed on review: T-0072 already wrote the travel limits, the lights output and a pin file. What is left: load the real pin file in CI against the SKR Mini E3 V3.0's data dictionary so an unknown pin fails, and reconcile every pin with ICD-02 once T-0071 has settled it.
