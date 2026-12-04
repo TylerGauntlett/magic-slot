@@ -41,3 +41,13 @@ not usable for storage), adds the retract-into-corridor move for level changes w
 demo's special handling of the photo pose.
 Also (front trays, ADR-0015 addendum 2): the demo's "close", "hook" and "eject" frames are drawn, not simulated. Add
 an eject-tray command to the twin with its time cost, and a fault for an unseated tray.
+
+## Added 2026-12-04 from T-0059, T-0064 and T-0065 (R-20261204-0814-synth)
+
+The demo already shows the tower, fixed beam and tray pop (T-0064 redrew it). The twin itself has not followed.
+If all of this is more than one session, do the first group and propose child tasks for the rest.
+
+- [ ] Twin travel and timing follow ADR-0016: level change is a trip to the well (`WELL_X_MM`), `TRAVEL_X/Y` take the enclosed values, `POCKET_MOUTH_MM` agrees with finding T-0057
+- [ ] A tray-release command (pop to `TRAY_POP_MM`) and a seated switch per tray; tray pockets have a floor 1.8 mm higher (finding T-0065)
+- [ ] `power_loss()` and a card that can stay on the cup at a blocked mouth, so the eight unexercised transitions of `software/service/STATE_MACHINE.md` can be tested
+- [ ] The demo's shell matches the drawn parts (197 mm bin body, back panels, tray face and runner tails; sizes from `cad/manifest.lock.json`)

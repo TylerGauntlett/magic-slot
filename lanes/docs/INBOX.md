@@ -2,6 +2,10 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0058: describe the data source as the Scryfall bulk-data listing's JSON Lines file, not the JSON array → see `lanes/vision/findings/T-0058.md`
+- from T-0059: the user guide needs two prompts explained: "a card is stuck in pocket N: pushed in / taken out" and "a card is loose inside" → see `software/service/STATE_MACHINE.md`
+- from T-0036: the eight screens in the app report are the outline for the user manual's chapters → see `lanes/app/RECORD.md`
+- from T-0064 and T-0065: the build guide gains "adding a bin" and "adding a level" (steps in ADR-0016); assembly order is base, keys, bin, back panel, next bin, lid → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
 - from ADR-0015 addendum 2 (Tyler, 2026-12-04): **front eject trays replace the lid caddies.** Feed, retrieved and reject piles slide out through the front of one input/output bin; the lid is unbroken. The user manual's steps are 'set the stack on the feed tray and push it shut' and 'take the pile from the retrieved tray' → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. The user manual's intake and retrieve steps are 'load a caddy' and 'lift the caddy out' → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Guides describe bins that stack and latch, a lid and a base module → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`

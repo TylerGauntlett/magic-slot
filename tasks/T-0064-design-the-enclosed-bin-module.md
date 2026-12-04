@@ -3,7 +3,7 @@ id: T-0064
 title: Design the enclosed bin module: corridor, rail per bin, mast
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

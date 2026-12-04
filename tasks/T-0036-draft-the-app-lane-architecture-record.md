@@ -3,7 +3,7 @@ id: T-0036
 title: Draft the app lane architecture record
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: [T-0018, T-0019]
 needs: none

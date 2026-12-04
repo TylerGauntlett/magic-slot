@@ -3,7 +3,7 @@ id: T-0058
 title: Run recognition on real Scryfall images in CI
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

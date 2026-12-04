@@ -1,0 +1,39 @@
+---
+id: T-0069
+title: Place the tray latch, release paddle and seated switch; add the tray steps to B-002
+lane: mech
+phase: F1
+status: todo
+priority: 2
+depends_on: []
+needs: none
+outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, human/bench/B-002-pick-rig.md, lanes/mech/findings/T-0069.md]
+claimed_by:
+---
+
+## Goal
+
+ADR-0016 chose a spring-loaded hook released by a press, but the drawn bin has no pocket for it: the wall behind a tray is 4.4 mm thick. Give `cad` an envelope it can cut, and put the four tray bench steps into B-002 now that the tray is drawn.
+
+## Context
+
+- `docs/decisions/ADR-0016-bin-module-mechanics.md` (Trays; bench steps 23–26)
+- `lanes/cad/findings/T-0065.md`, `cad/parts/bin_shell.py`
+- `lanes/app/findings/T-0059.md` (the service must read each tray's switch)
+- `lanes/mech/findings/T-0054.md` (D2F switch, spring)
+- `lanes/mech/LANE.md`, `lanes/mech/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] Hook, spring, release paddle and switch each have a position and envelope in the input/output bin's coordinates, checked against the drawn wall thicknesses
+- [ ] One switch per tray or three in series is decided together with what the service needs (which tray is open), with the cost to switch
+- [ ] Steps 23 to 26 are in `human/bench/B-002-pick-rig.md` with the printed parts they need and what to record; nothing already in B-002 is renumbered
+- [ ] Parts are named by search-verified links or tagged [assumed] with a `bom` task proposed
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058, T-0059, T-0064, T-0065, T-0032, T-0036).

@@ -2,6 +2,10 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0058: the review queue is large (34 % of cards with OCR, 48 % without) and its common item is "name known, pick the printing"; retrieval by name is unaffected, exports with prices are; T-0062 should treat an unreviewed card's printing as uncertain → see `lanes/vision/findings/T-0058.md`
+- from T-0064: a dig that crosses levels costs about 2.5 s each way (trip to the well); keep a scratch pocket per level and plan by level → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
+- from T-0065: a pile on a tray sits 1.8 mm higher than in a storage pocket; without a floor offset per pocket, counts on trays are off by six cards → see `lanes/cad/findings/T-0065.md`
+- from T-0059: ICD-05 and `STATE_MACHINE.md` disagree on five points (T-0075 amends the ICD); planner obligations from section 8 belong in T-0062 → see `lanes/app/findings/T-0059.md`
 - from ADR-0015 addendum 2 (Tyler, 2026-12-04): **front eject trays replace the lid caddies.** Feed, retrieved and reject piles slide out through the front of one input/output bin; the lid is unbroken. The app ejects the retrieved tray when a job is done and refuses to run with a tray open → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. The app says when the retrieved caddy is ready and refuses to run with a caddy missing → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Intake reads from a top feed pile of up to 100 cards; retrieved cards collect in a top pile the user empties → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`

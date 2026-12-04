@@ -3,7 +3,7 @@ id: T-0032
 title: Draft the cad lane architecture record
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: [T-0012, T-0013]
 needs: none

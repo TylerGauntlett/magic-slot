@@ -35,3 +35,10 @@ Fill in `lanes/mech/RECORD.md` from this lane's F1 decisions so Tyler can approv
 ## Since ADR-0014
 
 The record is now the lane report: fill every section of `meta/templates/report.md` (summary, headline decisions, what is proven and how, judgment calls, what waits on the physical world). Make each headline decision on best judgement; Tyler reviews afterwards and nothing waits on his tick. Mark the report `Status: Proposed` when done.
+
+## Added 2026-12-04 (R-20261204-0814-synth)
+
+ADR-0016 is now the lane's main headline: fixed beam, lift tower at the left end, track in the base, one-piece mast,
+100 mm level pitch, MVP about 818 mm wide and 273 mm tall, trays released by the retriever and pulled out by hand.
+The report must describe that machine, and say that ADR-0003's X rail and sliding Y arm are replaced.
+Context: `docs/decisions/ADR-0016-bin-module-mechanics.md`, `lanes/mech/findings/T-0064.md`, `lanes/cad/findings/T-0065.md`.

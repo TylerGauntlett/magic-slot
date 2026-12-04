@@ -2,6 +2,10 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0058: the collector-line rule makes printings confidently wrong (promo, prerelease and List cards print the ordinary card's number); T-0073 replaces it, T-0074 builds the full-size index; the vision report (T-0035) should say "hash gives the name", not "collector line gives the printing" → see `lanes/vision/findings/T-0058.md`
+- from T-0059: a camera failure is treated as "no match" and the card goes to the reject tray; a double at intake is caught by height, not by the camera → see `software/service/STATE_MACHINE.md`
+- from T-0064: a camera at the foot of the lift well would give back the two station pockets (19 and 1); lights must fit 114 mm of width. Open; propose it from T-0035 or T-0061 if it looks worth a task → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
+- from T-0065: pocket 19 (photo station) is behind the feed tray; the tray's runner tails pass through tunnels in that pocket's side walls 3.0–10.8 mm above the floor line, so cutting the floor out for the camera must leave those walls → see `lanes/cad/findings/T-0065.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Photo station is the open-floor position behind the feed pocket, camera in the bin below (ADR-0013 unchanged in principle) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0014 (2026-12-04): judgment call C-01 — size recognition to a **2 GB** Pi 4 (runs on any Pi 4); C-07 — photograph each card **once, at intake**, re-check only suspect pockets (ADR-0013 option D) → see `human/REVIEW.md`
 - from T-0002: T-0017 should report memory use; → see `lanes/sys/findings/T-0002.md`
