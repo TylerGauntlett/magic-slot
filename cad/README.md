@@ -47,6 +47,9 @@ Rules, all enforced by `build.py`:
 4. Its geometry matches `manifest.lock.json`. After an intended change run
    `python3 cad/build.py --update-lock` and commit the lock file with the part, so the review shows what moved.
 
+A design of several pieces that must fit each other keeps its geometry and its fit checks in one file and adds a
+one-line part file per extra piece (see `parts/bin_shell.py` and `parts/bin_*.py`); `build()` may raise if a check fails.
+
 Keep units in millimetres, dimensions as named constants at the top of the file, and no randomness or
 dates in geometry: the same source must always give the same part.
 
