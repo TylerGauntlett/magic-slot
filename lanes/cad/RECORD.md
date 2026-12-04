@@ -9,6 +9,12 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0805-worker-cad (T-0032). Decisions 1 to 3 rewritten by R-20261204-1506-worker-cad (T-0067)
 for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open above the pockets, track in the base.
 
+> **Added by R-20261204-1828-synth (2026-12-04).** The retriever now exists as an envelope assembly (T-0068,
+> `cad/parts/retriever_envelope.py`): 584 part pairs checked at every pocket and the well, with and without a card,
+> no overlap; smallest clearance 0.2 mm (a held card past the separator lip, guided), 1.0 mm otherwise. The tower
+> (120 mm) and cap (50 mm) widths hold with 1.2 and 4.2 mm spare. It found four things ADR-0016 must change (mech,
+> T-0055 and T-0069) and a reach limit of 108.2 mm with a card held (fw, T-0109). Bought-part sizes in it are `[assumed]`.
+
 > **Status note (R-20261204-1757-synth, 2026-12-04).** Decisions 1 to 3 are as drawn and checked in CI. Three things are still open
 > around them:
 > - The 3D demo and the twin still show the earlier shell (244 mm deep, solid sides, a push tab on the tray) until

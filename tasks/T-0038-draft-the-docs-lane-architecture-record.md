@@ -4,7 +4,7 @@ title: Draft the docs lane architecture record
 lane: docs
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: [T-0021]
 needs: none
 outputs: [lanes/docs/RECORD.md]

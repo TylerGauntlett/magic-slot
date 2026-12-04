@@ -24,6 +24,7 @@ Gates ticked: G0
 ## Ready
 
 - `T-0103` [demo] P0 — Show every part of the full build in the blueprint: motors, drives, electronics, power and plumbing
+- `T-0038` [docs] P1 — Draft the docs lane architecture record
 - `T-0039` [qa] P1 — Draft the qa lane architecture record
 - `T-0046` [sim] P1 — Draft the sim lane architecture record
 - `T-0079` [cad] P1 — Export part meshes and an assembly manifest for the blueprint
@@ -34,7 +35,7 @@ Gates ticked: G0
 - `T-0095` [cad] P1 — Write bench request B-005: does the front shelf joint carry a full upper bin
 - `T-0096` [sys] P1 — Write down which document wins and what the G2 freeze covers (ADR-0021), and bring the interfaces index up to date
 - `T-0098` [fw] P1 — Decide how calibration works: what is measured, how, and where it is kept
-- `T-0038` [docs] P2 — Draft the docs lane architecture record
+- `T-0104` [sim] P1 — Bring the twin to the motion interface as amended: new commands, error names and heights
 - `T-0042` [sim] P2 — Build the synthetic camera
 - `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
 - `T-0052` [elec] P2 — Verify the control board's electrical limits
@@ -56,6 +57,10 @@ Gates ticked: G0
 - `T-0097` [sys] P2 — Add the missing risks, apply the evidence-audit corrections, and state the machine's cost and depth in the architecture
 - `T-0100` [sim] P2 — Let the twin fail a command on demand and enter a firmware shutdown
 - `T-0101` [vision] P2 — Audit renumbered sets in CI and fill the list from data
+- `T-0106` [docs] P2 — Draft the assembly guide's printed-shell chapters
+- `T-0107` [qa] P2 — Harden the restored run lock: tests in CI, a live synthesizer is never called stale, leftovers cleared
+- `T-0108` [vision] P2 — Decide how a new recognition index reaches the machine, and define the station background
+- `T-0109` [fw] P2 — Add the held-card reach limit and a bounded touch to the motion commands
 - `T-0076` [app] P3 — Sketch the app's eight screens and the two prompts
 
 ## F0
@@ -153,6 +158,12 @@ Gates ticked: G0
 | [T-0101](tasks/T-0101-audit-renumbered-sets-in-ci.md) | vision | ready |  | Audit renumbered sets in CI and fill the list from data |
 | [T-0102](tasks/T-0102-roll-up-the-machines-parts.md) | bom | todo | waits on T-0086 | Roll up every part of the finished machine into one total |
 | [T-0103](tasks/T-0103-show-every-part-of-the-full-build-in-the-blueprint.md) | demo | ready |  | Show every part of the full build in the blueprint: motors, drives, electronics, power and plumbing |
+| [T-0104](tasks/T-0104-bring-the-twin-to-the-amended-motion-interface.md) | sim | ready |  | Bring the twin to the motion interface as amended: new commands, error names and heights |
+| [T-0105](tasks/T-0105-adopt-the-amended-motion-interface-in-the-service.md) | app | todo | waits on T-0104 | Adopt the amended motion interface in the service's motion adapter |
+| [T-0106](tasks/T-0106-draft-the-assembly-guides-printed-shell-chapters.md) | docs | ready |  | Draft the assembly guide's printed-shell chapters |
+| [T-0107](tasks/T-0107-harden-the-restored-run-lock.md) | qa | ready |  | Harden the restored run lock: tests in CI, a live synthesizer is never called stale, leftovers cleared |
+| [T-0108](tasks/T-0108-decide-how-the-index-reaches-the-machine.md) | vision | ready |  | Decide how a new recognition index reaches the machine, and define the station background |
+| [T-0109](tasks/T-0109-add-the-held-card-reach-limit-and-a-bounded-touch.md) | fw | ready |  | Add the held-card reach limit and a bounded touch to the motion commands |
 
 ## F2
 
