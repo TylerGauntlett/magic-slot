@@ -3,12 +3,12 @@ id: T-0058
 title: Run recognition on real Scryfall images in CI
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [.github/workflows/vision-real.yml, software/recognition/RESULTS.md, lanes/vision/findings/T-0058.md]
-claimed_by:
+claimed_by: R-20261204-0624-worker-vision
 ---
 
 ## Goal
