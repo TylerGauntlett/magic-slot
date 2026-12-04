@@ -27,7 +27,7 @@ A "Lanes & reports" drawer shows each lane's task progress and report status, re
   catalog matching the machine, the fault recovered, both cards delivered, a stop over the station before every
   photo, one `tray_release`, and no frame that is not the twin's) and publishes the page to
   GitHub Pages from `main`: https://tylergauntlett.github.io/magic-slot/
-- **Owner.** `sim` lane (ADR-0014). Any lane whose change alters what the machine looks like or does keeps the demo truthful.
+- **Owner.** `demo` lane (ADR-0022; was `sim` under ADR-0014). `sim` still owns the twin the demo replays. Any lane whose change alters what the machine looks like or does keeps the demo truthful.
 - **Not shown yet** (each is a task): the real part outlines and shell geometry from `cad/` (T-0079, T-0080; the shell is
   still drawn 3 mm outside the wall with 244 mm bins, finding T-0065), distance-based move times (T-0082), the tray pile
   drawn 1.8 mm higher.

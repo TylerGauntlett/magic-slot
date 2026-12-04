@@ -136,8 +136,8 @@ threshold rates (sim); firmware install path with pinned versions, B-002 stage 2
 - No bench test planned can prove the rate budgets; the MVP's audited running is the evidence (G4 packet).
 - The lift must hold unpowered (B-002 steps 19–20); with no stop button (C-46) that is the safety case.
 - Agent sessions cannot reach third-party GitHub or Scryfall and some vendors; **CI can** (PROTOCOL ladder, rung 2).
-- **ADR numbers**: reserved **0018 → T-0070**, **0019 → T-0087**, **0020 → T-0072**, **0021 → T-0096**. Next free:
-  0022. Next bench request: B-006.
+- **ADR numbers**: reserved **0018 → T-0070**, **0019 → T-0087**, **0020 → T-0072**, **0021 → T-0096**, **0022 → demo lane (taken)**. Next free:
+  0023. Next bench request: B-006.
 - **Runs die silently**: a session that hits its limit leaves its lock. Push early. Worker locks clear after 6 h;
   **a synthesizer lock never clears by itself** until T-0078 lands: close it by hand if `capacity` shows it idle.
 - **The `run lock` workflow still fails at startup** on every push; `meta/lock.py` is the only lock (T-0078).

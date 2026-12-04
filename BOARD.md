@@ -11,6 +11,7 @@ Gates ticked: G0
 | app | Proposed | no |
 | bom | Proposed | no |
 | cad | Proposed | no |
+| demo | Draft | no |
 | docs | Draft | no |
 | elec | Proposed | no |
 | fw | Proposed | no |
@@ -22,6 +23,7 @@ Gates ticked: G0
 
 ## Ready
 
+- `T-0103` [demo] P0 — Show every part of the full build in the blueprint: motors, drives, electronics, power and plumbing
 - `T-0021` [docs] P1 — Set the guide format and create skeletons
 - `T-0035` [vision] P1 — Draft the vision lane architecture record
 - `T-0039` [qa] P1 — Draft the qa lane architecture record
@@ -29,6 +31,7 @@ Gates ticked: G0
 - `T-0068` [cad] P1 — Draw the retriever as an assembly and assert its clearances
 - `T-0078` [qa] P1 — Find why the run-lock workflow fails at startup and restore it
 - `T-0079` [cad] P1 — Export part meshes and an assembly manifest for the blueprint
+- `T-0082` [sim] P1 — Take move times from distance and the firmware limits
 - `T-0084` [sim] P1 — Add the blueprint panel: each lane's outcome, shared numbers and how settled they are
 - `T-0090` [qa] P1 — Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys
 - `T-0091` [sim] P1 — Move the twin's own older tests to the enclosed layout
@@ -50,7 +53,6 @@ Gates ticked: G0
 - `T-0072` [fw] P2 — Update the motion command set and homing for the enclosed machine
 - `T-0074` [vision] P2 — Build the full-size hash index in CI and report name collisions
 - `T-0077` [bom] P2 — Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius
-- `T-0082` [sim] P2 — Take move times from distance and the firmware limits
 - `T-0085` [app] P2 — File a card whose name is sure and printing is not, and queue it for review
 - `T-0087` [elec] P2 — Design the wiring and protection, and settle the three no-solder doubts
 - `T-0088` [elec] P2 — Decide where the photo station sits in the enclosed machine
@@ -131,10 +133,10 @@ Gates ticked: G0
 | [T-0077](tasks/T-0077-verify-the-adr-0016-parts-by-lookup.md) | bom | ready |  | Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius |
 | [T-0078](tasks/T-0078-find-why-the-run-lock-workflow-fails-at-startup.md) | qa | ready |  | Find why the run-lock workflow fails at startup and restore it |
 | [T-0079](tasks/T-0079-export-part-meshes-and-an-assembly-manifest.md) | cad | ready |  | Export part meshes and an assembly manifest for the blueprint |
-| [T-0080](tasks/T-0080-draw-the-demo-from-the-cad-meshes.md) | sim | todo | waits on T-0079 | Draw the demo from the CAD meshes instead of by hand |
-| [T-0081](tasks/T-0081-check-collisions-along-the-replayed-motion.md) | sim | todo | waits on T-0079, T-0068 | Check collisions along the replayed motion in CI |
+| [T-0080](tasks/T-0080-draw-the-demo-from-the-cad-meshes.md) | demo | todo | waits on T-0079 | Draw the demo from the CAD meshes instead of by hand |
+| [T-0081](tasks/T-0081-check-collisions-along-the-replayed-motion.md) | demo | todo | waits on T-0079, T-0068 | Check collisions along the replayed motion in CI |
 | [T-0082](tasks/T-0082-take-move-times-from-distance-and-the-firmware-limits.md) | sim | ready |  | Take move times from distance and the firmware limits |
-| [T-0083](tasks/T-0083-show-blueprint-changes-on-every-pull-request.md) | sim | todo | waits on T-0080 | Show blueprint changes on every pull request |
+| [T-0083](tasks/T-0083-show-blueprint-changes-on-every-pull-request.md) | demo | todo | waits on T-0080 | Show blueprint changes on every pull request |
 | [T-0084](tasks/T-0084-add-the-blueprint-panel-to-the-demo.md) | sim | ready |  | Add the blueprint panel: each lane's outcome, shared numbers and how settled they are |
 | [T-0085](tasks/T-0085-file-name-only-cards-for-review.md) | app | ready |  | File a card whose name is sure and printing is not, and queue it for review |
 | [T-0086](tasks/T-0086-price-the-lift-axis-and-write-order-o-002.md) | bom | todo | waits on T-0077 | Price the lift axis and motors and write order proposal O-002 |
@@ -154,6 +156,7 @@ Gates ticked: G0
 | [T-0100](tasks/T-0100-let-the-twin-fail-on-demand.md) | sim | todo | waits on T-0072 | Let the twin fail a command on demand and enter a firmware shutdown |
 | [T-0101](tasks/T-0101-audit-renumbered-sets-in-ci.md) | vision | ready |  | Audit renumbered sets in CI and fill the list from data |
 | [T-0102](tasks/T-0102-roll-up-the-machines-parts.md) | bom | todo | waits on T-0086 | Roll up every part of the finished machine into one total |
+| [T-0103](tasks/T-0103-show-every-part-of-the-full-build-in-the-blueprint.md) | demo | ready |  | Show every part of the full build in the blueprint: motors, drives, electronics, power and plumbing |
 
 ## F2
 

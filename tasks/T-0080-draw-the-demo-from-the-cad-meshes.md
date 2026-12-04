@@ -1,10 +1,10 @@
 ---
 id: T-0080
 title: Draw the demo from the CAD meshes instead of by hand
-lane: sim
+lane: demo
 phase: F1
 status: todo
-priority: 1
+priority: 0
 depends_on: [T-0079]
 needs: none
 outputs: [demo/build.py, demo/template.html, .github/workflows/demo.yml, lanes/sim/findings/T-0080.md]
