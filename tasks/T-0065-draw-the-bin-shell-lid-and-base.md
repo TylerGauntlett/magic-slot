@@ -3,12 +3,12 @@ id: T-0065
 title: Draw the bin shell, lid and base module
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/manifest.lock.json, lanes/cad/findings/T-0065.md]
-claimed_by:
+claimed_by: R-20261204-0746-worker-cad
 ---
 
 ## Goal
