@@ -1,0 +1,446 @@
+"""The retriever as simple solids, and proof that it clears the printed shell wherever it travels (T-0068).
+
+Not a printed part and not a design: every solid here is an *envelope*, a box that the real cart, mast, lift
+carriage, beam, head and held card must stay inside. ADR-0016 showed by arithmetic that the retriever fits the
+enclosed bins; this file draws that arithmetic, moves it through every position the machine uses, and intersects
+it with the shell drawn in `bin_shell.py`. `build()` returns the part that travels through the bins (lift carriage,
+beam and head) so the envelope is built, size-checked and locked by CI like a part; CI therefore re-runs `verify()`
+whenever the shell, the twin's numbers or this file change. `python3 cad/parts/retriever_envelope.py` prints the
+clearances the finding quotes.
+
+Sizes are not typed here. They come from `simulation/twin/params.py` (through `bin_shell.py`), from the constants
+of `lanes/mech/section_check.py`, and from `bin_shell.py` where `cad` set them. The few that those files hold only
+as bare numbers inside a formula are repeated below with the place they come from.
+
+Frame: the bin frame of `bin_shell.py` and ICD-01 (x along the wall, 0 at the first bin's left edge; y front to
+back, 0 at the front of the pocket block; z up, 0 at the underside of the bottom bins).
+
+The lift position is named `b`: the height of the underside of the beam band. The relaxed cup lip is
+`HEAD_DROP` below it. On level n the retriever travels at b = n * 100 + 83.1 and reaches down to b = n * 100 + 41.8.
+
+What the geometry says that ADR-0016 did not (lanes/cad/findings/T-0068.md):
+
+  * A pulley on the reach motor's shaft cannot be in the beam band: on the top level the band is at the height of
+    the top guide rail, and the motor fills the corridor from front to back, so its shaft is under that rail.
+  * Nothing that is rigid on the head and wider than a pocket may hang below the beam: the beam comes down to
+    1 mm above the pocket walls on every pick. The tray "release finger" 34 mm off centre is such a thing.
+  * A held card cannot go to the front end of the reach travel: it would pass through the front wall.
+
+Each of those is asserted below as a collision that must be found, so the file fails if someone "fixes" one
+without noticing.
+"""
+import contextlib
+import importlib.util
+import io
+import sys
+from pathlib import Path
+
+from build123d import Cylinder, Pos
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+import bin_shell as B   # noqa: E402  the printed shell: frame, pieces, wall_assembly()
+
+P, PS = B.P, B.PS       # simulation/twin/params.py and cad/parts/pocket_study.py, as bin_shell imports them
+_SECTION = _HERE.parents[1] / "lanes" / "mech" / "section_check.py"
+
+
+def _load_section():
+    """Import lanes/mech/section_check.py for its constants. It prints and checks on import: keep it quiet, keep its verdict."""
+    spec = importlib.util.spec_from_file_location("mech_section_check", _SECTION)
+    mod = importlib.util.module_from_spec(spec)
+    with contextlib.redirect_stdout(io.StringIO()):
+        try:
+            spec.loader.exec_module(mod)
+        except SystemExit as exc:
+            raise AssertionError(f"lanes/mech/section_check.py does not pass: {exc}") from None
+    return mod
+
+
+S = _load_section()
+
+# --- taken from the twin, the section check and the shell (change them there, not here) -----------------------
+NX_BINS, NZ = P.BLOCKS_WIDE, P.BLOCKS_HIGH                   # 3 x 2 bins [assumed] params.py
+H, WALL_H, FLOOR = B.H, B.WALL_H, B.FLOOR                    # 100 level pitch, 40.81 wall top, 3.0 floor (bin_shell.py)
+D, Y_BACK, SHELL = B.D, B.Y_BACK, B.SHELL                    # 194 back of the pockets, 241 inner face of the back panel, 3
+CARD_W, CARD_L, CARD_T = S.CARD_W, S.CARD_L, B.CARD_T        # 63.5 x 88.9 design card [assumed, ADR-0012]; 0.305 [verified, params.py]
+CARD_GAP = P.CARD_CLEARANCE_MM                               # 2.0 under a travelling card [assumed]
+HEAD_DROP, BAND = P.HEAD_DROP_MM, P.BEAM_BAND_MM             # 40 cup lip below the beam, 15 beam band [assumed] ADR-0016
+HEAD_HALF = B.HEAD_HALF                                      # 20: half the head, across and along the beam [assumed] finding T-0067
+BEAM_TIP_Y = B.BEAM_TIP_Y                                    # 18.5: nothing of beam or head comes further forward [derived] T-0067
+PLACE_ERR = B.PLACE_ERR                                      # 0.75 placing budget [assumed] ADR-0003
+ROW_FRONT, ROW_REAR = P.FRONT_ROW_Y_BIN_MM, P.REAR_ROW_Y_BIN_MM   # 48.5 and 145.5: row centres [derived] ICD-01
+OVER = (P.TRAVEL_Y_MM - P.PITCH_Y_MM) / 2                    # 10: reach travel beyond each row centre [derived] ICD-01
+RAIL, PLATE, GAP = S.RAIL, S.PLATE, S.GAP                    # 20 rail [verified by name]; 65 plate, 2.0 passing gap [assumed] section_check.py
+MOTOR_SQ, MOTOR_LEN = S.MOTOR_SQ, S.MOTOR_LEN                # 42.3 flange [assumed]; 48 long [verified: ADR-0005]
+WHEEL_REACH = S.WHEEL_OFF + S.WHEEL_OD / 2                   # 21.55: rail face to the outside of a V-wheel [assumed] section_check.py
+OVERHANG = S.half                                            # 76.8: mast centre to the outside of a motor [derived from assumed]
+X_WELL = -S.well_from_edge                                   # -37: mast centre with the head in the well [derived] ADR-0016
+X_LAST = S.last_col                                          # 612: mast centre at the last column [derived]
+MAST_Z0 = -S.trough + 3.0                                    # -64: foot of the mast and of the lift motor (section_check.py part 6)
+MAST_Z1 = MAST_Z0 + S.lift[NZ]["mast"]                       # 176: top of the one-piece mast, 240 mm for two levels [derived]
+SCREW_Z1 = MAST_Z1                                           # the screw ends level with the mast
+SCREW_Z0 = SCREW_Z1 - S.lift[NZ]["screw"]                    # -6: 182 mm screw [derived]
+MAST_Y = B.GUIDE_Y                                           # 229: mast centre, under the top guide rail (ADR-0016: 219 to 239)
+TRACK_Y, TRACK_TOP = B.TRACK_Y, -B.BASE_H + B.TRACK_Z0 + RAIL    # 165 rail centre; -11 rail top (bin_shell.py, T-0067)
+BASE_FLOOR = -B.BASE_H + SHELL                               # -67: inside floor of the base
+
+# --- bare numbers inside section_check.py and ADR-0016, repeated here; and what this file adds. All [assumed] --
+TRIP = 1.5            # mm plunger travel when the switch has tripped and the lift has stopped (section_check.py part 3)
+SPACER, PLATE_T = 3.0, 6.0     # mm wheel spacers and gantry plate (section_check.py part 4: "RAIL + 3 + 6")
+ROOT_Y0 = D           # beam root clamp and reach belt: from the back of the pockets to the lift plate (ADR-0016 section table)
+NUT_BELOW = 30.0      # mm lift nut seat below the beam band (section_check.py part 6)
+COUPLER_L = 25.0      # mm coupler above the lift motor (section_check.py part 6)
+CHAIN_Y = (230.0, 240.0)       # mm mast umbilical loop behind the screw (ADR-0016 section table)
+SCREW_D = 8.0         # mm T8 [verified by name, ADR-0003]
+NUT_FLANGE = 22.0     # mm flange of a T8 nut [assumed, not looked up]; T-0077 verifies ADR-0016's parts
+NUT_ARM_T = 12.0      # mm height of the arm that carries the nut [assumed]
+COUPLER_D = 20.0      # mm [assumed] 5 to 8 mm flexible coupler
+WHEEL_T = 10.2        # mm V-wheel thickness [assumed, not looked up]
+FOLLOWER = (16.0, B.RAIL_SLOT - 1.0, 9.0)   # mm top follower on the mast cap: along the wall, across the slot (0.5 play a side), tall
+CHAIN_W = 40.0        # mm room for the umbilical loop along the wall: two 20 mm radii (section_check.py BEND_R["z"])
+PULLEY_D, SHAFT_D = 16.0, 5.0  # mm flange of a 20-tooth GT2 pulley [assumed, not looked up]; NEMA 17 shaft [assumed]
+FINGER = (34.0, 4.0)  # mm tray release finger: off the cup centre along the wall (ADR-0016), and its width [assumed]
+TAB_T0065 = 6.0       # mm the tray's rear push tab of T-0065 stood this far above the pocket walls (finding T-0065)
+
+# --- derived ----------------------------------------------------------------------------------------------------
+COL_X = [B.PX / 2 + i * B.PX for i in range(NX_BINS * B.NX)]          # nine pocket columns
+CORR_Y = ((D + Y_BACK) / 2 - MOTOR_SQ / 2, (D + Y_BACK) / 2 + MOTOR_SQ / 2)   # a motor centred in the clear corridor: 196.35 to 238.65
+SCREW_X = -(OVERHANG - MOTOR_SQ / 2)                                 # -55.65: lift motor and screw, left of the mast
+PLATE_Y = (MAST_Y - RAIL / 2 - SPACER - PLATE_T, MAST_Y - RAIL / 2 - SPACER)   # 210 to 216: lift plate in front of the mast
+B_MIN = FLOOR + CARD_T + HEAD_DROP - TRIP                            # 41.8: lowest lift position, cup on the last card of a bottom pocket
+CART_Z = (TRACK_TOP + SPACER, TRACK_TOP + SPACER + PLATE_T)          # -8 to -2: cart plate over the track rail
+
+
+def b_travel(level):
+    """Lift position (underside of the beam band) for travelling on a level with a card held."""
+    return level * H + WALL_H + CARD_GAP + CARD_T + HEAD_DROP
+
+
+def b_down(surface_z):
+    """Lift position with the cup on a card lying at surface_z and the switch tripped."""
+    return surface_z + CARD_T + HEAD_DROP - TRIP
+
+
+B_MAX = b_travel(NZ - 1)                                             # 183.1
+
+# Envelopes. x is measured from the mast centre, which is also the cup's x. Left is toward the tower.
+# Fixed to the cart (z is absolute):
+CART = {
+    "cart plate":           (-PLATE / 2, PLATE / 2, TRACK_Y - RAIL / 2 - WHEEL_REACH, MAST_Y + RAIL / 2, *CART_Z),
+    "track wheels, front":  (-PLATE / 2, PLATE / 2, TRACK_Y - RAIL / 2 - WHEEL_REACH, TRACK_Y - RAIL / 2, TRACK_TOP - RAIL / 2 - WHEEL_T / 2, CART_Z[0]),
+    "track wheels, rear":   (-PLATE / 2, PLATE / 2, TRACK_Y + RAIL / 2, TRACK_Y + RAIL / 2 + WHEEL_REACH, TRACK_TOP - RAIL / 2 - WHEEL_T / 2, CART_Z[0]),
+    "drop bracket":         (-OVERHANG, PLATE / 2, CORR_Y[0], MAST_Y + RAIL / 2, MAST_Z0, CART_Z[0]),   # carries mast foot and lift motor in the trough
+    "lift motor":           (-OVERHANG, -OVERHANG + MOTOR_SQ, *CORR_Y, MAST_Z0, MAST_Z0 + MOTOR_LEN),
+    "coupler":              (SCREW_X - COUPLER_D / 2, SCREW_X + COUPLER_D / 2, sum(CORR_Y) / 2 - COUPLER_D / 2, sum(CORR_Y) / 2 + COUPLER_D / 2,
+                             MAST_Z0 + MOTOR_LEN, MAST_Z0 + MOTOR_LEN + COUPLER_L),
+    "lift screw":           (SCREW_X - SCREW_D / 2, SCREW_X + SCREW_D / 2, sum(CORR_Y) / 2 - SCREW_D / 2, sum(CORR_Y) / 2 + SCREW_D / 2, SCREW_Z0, SCREW_Z1),
+    "mast":                 (-RAIL / 2, RAIL / 2, MAST_Y - RAIL / 2, MAST_Y + RAIL / 2, MAST_Z0, MAST_Z1),
+    "mast umbilical":       (SCREW_X - CHAIN_W / 2, SCREW_X + CHAIN_W / 2, *CHAIN_Y, MAST_Z0 + MOTOR_LEN + COUPLER_L, MAST_Z1),
+}
+FOLLOWER_BOX = (-FOLLOWER[0] / 2, FOLLOWER[0] / 2, MAST_Y - FOLLOWER[1] / 2, MAST_Y + FOLLOWER[1] / 2, MAST_Z1, MAST_Z1 + FOLLOWER[2])
+# Riding the lift, in the corridor (z is measured from b):
+LIFT = {
+    "lift plate":           (-PLATE / 2, PLATE / 2, *PLATE_Y, -MOTOR_LEN - 10.0, BAND),
+    "lift wheels, left":    (-RAIL / 2 - WHEEL_REACH, -RAIL / 2, PLATE_Y[1], MAST_Y + RAIL / 2, -MOTOR_LEN - 10.0, -10.0),
+    "lift wheels, right":   (RAIL / 2, RAIL / 2 + WHEEL_REACH, PLATE_Y[1], MAST_Y + RAIL / 2, -MOTOR_LEN - 10.0, -10.0),
+    "reach motor":          (OVERHANG - MOTOR_SQ, OVERHANG, *CORR_Y, -MOTOR_LEN - 10.0, -10.0),          # top 10 below the band (section_check.py part 6)
+    "reach motor mount":    (PLATE / 2, OVERHANG - MOTOR_SQ, *PLATE_Y, -MOTOR_LEN - 10.0, -10.0),
+    "lift nut arm":         (SCREW_X - NUT_FLANGE / 2, -PLATE / 2, PLATE_Y[0], sum(CORR_Y) / 2 + NUT_FLANGE / 2, -NUT_BELOW, -NUT_BELOW + NUT_ARM_T),
+}
+# The beam over the pockets and its root (z from b). Both stay inside a level's headroom except in the well: the root
+# clamp starts at the plane of the bins' backs, so it passes 1 mm over the pocket block like the beam does.
+BEAM = (-HEAD_HALF, HEAD_HALF, BEAM_TIP_Y, D, 0.0, BAND)
+ROOT = (-PLATE / 2, PLATE / 2, ROOT_Y0, PLATE_Y[0], 0.0, BAND)
+BAND_PARTS = {"beam band": BEAM, "beam root clamp": ROOT}
+HEAD_Y = (ROW_FRONT - OVER, ROW_REAR + OVER)                         # 38.5 to 155.5: where the cup centre can be
+CARD_Y = (ROW_FRONT - PLACE_ERR, ROW_REAR + OVER)                    # with a card held: not in front of the front row (see what-if 4)
+
+
+def _shift(bx, dx=0.0, dz=0.0):
+    return (bx[0] + dx, bx[1] + dx, bx[2], bx[3], bx[4] + dz, bx[5] + dz)
+
+
+def _span(bx, x0, x1, z0=0.0, z1=0.0):
+    """A box swept from mast position x0 to x1 and, if it rides the lift, from lift position z0 to z1."""
+    return (bx[0] + x0, bx[1] + x1, bx[2], bx[3], bx[4] + z0, bx[5] + z1)
+
+
+def head_box(cup_y0, cup_y1, z0, z1):
+    """The head between two cup positions along the beam, from z0 up to z1 (absolute)."""
+    return (-HEAD_HALF, HEAD_HALF, cup_y0 - HEAD_HALF, cup_y1 + HEAD_HALF, z0, z1)
+
+
+def card_box(cup_y0, cup_y1, z0, z1, err=0.0):
+    """A held card between two cup positions, its underside at z0 and its top at z1 (absolute), `err` wider all round."""
+    return (-CARD_W / 2 - err, CARD_W / 2 + err, cup_y0 - CARD_L / 2 - err, cup_y1 + CARD_L / 2 + err, z0, z1)
+
+
+def solid(bx):
+    return B.box(*bx)
+
+
+# --- the retriever at one position (for build() and for anyone who wants to draw it) ------------------------------
+def retriever(x, b, cup_y, card=True):
+    """Every envelope with the mast at x, the lift at b and the cup at cup_y: a list of (name, group, box)."""
+    out = [(n, "cart", _shift(bx, x)) for n, bx in CART.items()]
+    out.append(("top follower", "cart", _shift(FOLLOWER_BOX, x)))
+    out += [(n, "lift", _shift(bx, x, b)) for n, bx in LIFT.items()]
+    out += [(n, "lift", _shift(bx, x, b)) for n, bx in BAND_PARTS.items()]
+    out.append(("head", "head", _shift(head_box(cup_y, cup_y, b - HEAD_DROP, b), x)))
+    if card:
+        out.append(("held card", "card", _shift(card_box(cup_y, cup_y, b - HEAD_DROP - CARD_T, b - HEAD_DROP), x)))
+    return out
+
+
+# --- everywhere it goes ---------------------------------------------------------------------------------------------
+def sweeps(card):
+    """The volumes the retriever passes through, with or without a held card: a list of (name, where, box).
+
+    Supersets on purpose, so that one box stands for many positions:
+      * cart parts: from the well to the last column;
+      * lift parts in the corridor: every column and the well, over the whole lift travel at once;
+      * beam and its root: along the whole wall, from 1 mm over a level's pocket walls to its travel height;
+      * head and card over the pockets: along the whole wall at each level's travel height;
+      * down to the floor and back at every pocket and tray, and over the whole lift travel in the well.
+    """
+    out = []
+    for n, bx in CART.items():
+        out.append((n, "track travel", _span(bx, X_WELL, X_LAST)))
+    for n, bx in LIFT.items():
+        out.append((n, "track travel, any lift height", _span(bx, X_WELL, X_LAST, B_MIN, B_MAX)))
+    cy0, cy1 = CARD_Y if card else HEAD_Y
+    for lv in range(NZ):
+        bt = b_travel(lv)
+        where = f"track travel, level {lv}"
+        for n, bx in BAND_PARTS.items():      # the band comes down to 1 mm over the walls at any pocket of the level
+            out.append((n, where, _span(bx, X_WELL, X_LAST, lv * H + B_MIN, bt)))
+        out.append(("head", where, _span(head_box(*HEAD_Y, bt - HEAD_DROP, bt), X_WELL, X_LAST)))
+        if card:
+            out.append(("held card", where, _span(card_box(cy0, cy1, bt - HEAD_DROP - CARD_T, bt - HEAD_DROP), X_WELL - PLACE_ERR, X_LAST + PLACE_ERR)))
+    for pocket in pockets():
+        lv, bt = pocket["level"], b_travel(pocket["level"])
+        x, y, surface = pocket["x"], pocket["y"], pocket["surface"]
+        where = f"down and up at {pocket['name']}"
+        out.append(("beam band", where, _span(BEAM, x, x, b_down(surface), bt)))
+        out.append(("head", where, _shift(head_box(y, y, surface, bt), x)))
+        if card:
+            out.append(("held card", where, _shift(card_box(y, y, surface, bt - HEAD_DROP), x)))
+    where = "lift travel in the well"
+    for n, bx in BAND_PARTS.items():
+        out.append((n, where, _span(bx, X_WELL, X_WELL, B_MIN, B_MAX)))
+    out.append(("head", where, _shift(head_box(*HEAD_Y, B_MIN - HEAD_DROP, B_MAX), X_WELL)))
+    if card:
+        out.append(("held card", where, _shift(card_box(cy0, cy1, B_MIN - HEAD_DROP - CARD_T, B_MAX - HEAD_DROP, PLACE_ERR), X_WELL)))
+    return out
+
+
+def pockets():
+    """Every place the cup goes down: 36 grid positions, three of them trays. `surface` is where the bottom card lies."""
+    trays = {(c * B.NX + i, lv) for _, c, lv, i, _ in B.tray_pockets()}
+    out = []
+    for lv in range(NZ):
+        for col, x in enumerate(COL_X):
+            for row, y in (("front", ROW_FRONT), ("rear", ROW_REAR)):
+                tray = row == "front" and (col, lv) in trays
+                out.append({"name": f"{'tray' if tray else 'pocket'} column {col}, {row} row, level {lv}", "level": lv, "x": x, "y": y,
+                            "tray": tray, "surface": lv * H + (B.TRAY_DATUM if tray else FLOOR)})
+    return out
+
+
+def rail(yc, z_slot, up):
+    """A bought 2020 rail the whole length of the machine, slots drawn on the seat side and the opposite side."""
+    x0, x1 = -B.TOWER + SHELL, NX_BINS * B.W + B.CAP - SHELL
+    r = B.rail_body(x0, x1, yc, z_slot, up)
+    far = z_slot + up * RAIL
+    r -= B.box(x0, x1, yc - B.RAIL_SLOT / 2, yc + B.RAIL_SLOT / 2, *sorted((far, far - up * B.RAIL_LIP)))
+    r -= B.box(x0, x1, yc - 5.5, yc + 5.5, *sorted((far - up * B.RAIL_LIP, far - up * 6.1)))
+    return r
+
+
+# --- checks ---------------------------------------------------------------------------------------------------------
+NEAR = 8.0            # mm: clearances are measured to every piece whose bounding box comes this close
+REST = 1.0            # mm: going down into a pocket, the clearance of head and card (not the overlap check) is measured from
+                      # this far above the floor they come to rest on, to what stands beside them: resting there is the purpose
+ROUND = 0.02          # mm: the twin rounds the wall top to 40.8; the drawn wall is 40.81
+FLOORS = {            # the least clearance each envelope may have to anything printed or bought, by design
+    "held card": 0.15,        # inside a pocket: 0.7 a side, 0.2 past the separator lip (finding T-0057). Guided, so contact is the lead-in's job
+    "beam band": 1.0,         # over the pocket walls with the cup on the last card (ADR-0016 headroom table)
+    "beam root clamp": 1.0,   # the same, over the back edge of the pocket block
+    "mast umbilical": 1.0,    # ADR-0016 puts it at y 230 to 240, 1 mm from the back panel
+}
+FLOORS["lift plate"] = P.LID_CLEARANCE_MM   # 1.9: its top edge is the top of the beam band, under the lid on the top level
+FLOOR_DEFAULT = S.GAP     # 2.0: everything else that passes something
+
+
+def _near(a, b, grow=0.0):
+    return all(a[i] < b[i + 3] + grow and b[i] < a[i + 3] + grow for i in range(3))
+
+
+def _bbt(bx):
+    return (bx[0], bx[2], bx[4], bx[1], bx[3], bx[5])
+
+
+def verify():
+    """Raise AssertionError if the retriever touches the shell anywhere it travels. Returns the numbers for the finding."""
+    eps = 1e-3
+    out = {}
+
+    # 0. This file, the section check and the twin describe the same retriever.
+    assert abs(B_MIN - S.low) < 0.02 and abs((B_MAX - B_MIN) - S.lift[NZ]["travel"]) < 0.02, "lift range differs from section_check.py"
+    assert abs((B_MAX - B_MIN) - P.TRAVEL_Z_MM) < 0.02, "lift travel differs from the twin"
+    assert abs((X_LAST - X_WELL) - P.TRAVEL_X_MM) < 1e-6 and abs(X_WELL - (P.WELL_X_MM + COL_X[0])) < 1e-6, "track travel differs from the twin"
+    assert abs((HEAD_Y[1] - HEAD_Y[0]) - P.TRAVEL_Y_MM) < 1e-6, "reach travel differs from the twin"
+    assert abs(PLATE_Y[0] - (D + 16.0)) < 1e-6 and abs(S.L - (PLATE_Y[0] + 2.0 - ROW_FRONT)) < 1e-6, "lift plate is not where ADR-0016's section puts it"
+    assert abs(b_travel(0) + BAND + P.LID_CLEARANCE_MM - H) < 0.02, "headroom stack differs from the twin"
+    out["lift_positions_mm"] = {"lowest": round(B_MIN, 2), "travel_level_0": round(b_travel(0), 2), "highest": round(B_MAX, 2)}
+
+    wall = B.wall_assembly()
+    obstacles = [(tag, piece, s, B._bb(s)) for tag, piece, s in wall]
+    top_rail, track_rail = rail(MAST_Y, NZ * H, -1), rail(TRACK_Y, TRACK_TOP - RAIL, 1)
+    obstacles += [("top guide rail", "rail", top_rail, B._bb(top_rail)), ("track rail", "rail", track_rail, B._bb(track_rail))]
+    runs_on = {"track wheels, front": "track rail", "track wheels, rear": "track rail"}   # wheels touch their rail by design
+
+    # 1. Zero overlap, with and without a held card, everywhere; and the smallest clearance of each envelope.
+    closest = {}                                  # envelope name -> (clearance, where, piece)
+    seen = set()
+    checked = 0
+    for card in (False, True):
+        for name, where, bx in sweeps(card):
+            if (name, where, bx) in seen:         # the cart and the corridor parts do not change with a card
+                continue
+            seen.add((name, where, bx))
+            body, bb = solid(bx), _bbt(bx)
+            for tag, piece, s, sb in obstacles:
+                if runs_on.get(name) == tag or not _near(bb, sb, NEAR):
+                    continue
+                checked += 1
+                if _near(bb, sb):
+                    assert B._common(body, s) < eps, f"{name} hits {tag} ({where}{', card held' if card else ''})"
+                if where.startswith("down and up") and name != "beam band":
+                    above = s & B.box(bx[0] - NEAR, bx[1] + NEAR, bx[2] - NEAR, bx[3] + NEAR, bx[4] + REST, bx[5] + NEAR)
+                    if B._vol(above) < eps:
+                        continue
+                    gap = solid(bx[:4] + (bx[4] + REST, bx[5])).distance_to(above)
+                else:
+                    gap = body.distance_to(s)
+                if gap < closest.get(name, (1e9,))[0]:
+                    closest[name] = (gap, where, tag)
+    follower = solid(_span(FOLLOWER_BOX, X_WELL, X_LAST))
+    for tag, piece, s, sb in obstacles:
+        if _near(_bbt(_span(FOLLOWER_BOX, X_WELL, X_LAST)), sb):
+            assert B._common(follower, s) < eps, f"top follower hits {tag}"
+    out["pairs_checked"] = checked
+    tight = [f"{name} comes within {gap:.2f} mm of {tag} ({where}); at least {FLOORS.get(name, FLOOR_DEFAULT)} mm is wanted"
+             for name, (gap, where, tag) in closest.items() if gap < FLOORS.get(name, FLOOR_DEFAULT) - ROUND]
+    assert not tight, "; ".join(tight)
+    out["closest_mm"] = {n: (round(g, 2), tag, where) for n, (g, where, tag) in sorted(closest.items(), key=lambda kv: kv[1][0])}
+    smallest = min(closest.items(), key=lambda kv: kv[1][0])
+    out["smallest_clearance"] = (smallest[0], round(smallest[1][0], 2), smallest[1][2], smallest[1][1])
+
+    # 1b. The room over the beam on a lower level, less how far the bin above hangs as a shelf (finding T-0067).
+    over_beam = H - (b_travel(0) + BAND)
+    shell = B.build_shell()
+    sag, sag_slow = B.shelf_sag(shell)[0], B.shelf_sag(shell, modulus=B.E_PLA / 2)[0]
+    assert over_beam - sag_slow >= 1.0, "a full upper bin hangs to within 1 mm of the beam band below it"
+    out["beam_band_to_bin_above_mm"] = {"as drawn": round(over_beam, 2), "bin above full": round(over_beam - sag, 2),
+                                        "bin above full, PLA at half stiffness": round(over_beam - sag_slow, 2)}
+
+    # 2. The tray, explicitly. As drawn it stays under a travelling card; T-0065's rear tab would not.
+    tp = B.tray_pockets()
+    lv = tp[0][2]
+    trays = [s for tag, piece, s, _ in obstacles if piece == "tray"]
+    card_z0 = b_travel(lv) - HEAD_DROP - CARD_T
+    tray_top = max(B._bb(s)[5] for s in trays)
+    out["tray_top_under_travelling_card_mm"] = round(card_z0 - tray_top, 2)
+    assert card_z0 - tray_top >= CARD_GAP - (B.FACE_TOP - WALL_H) - 1e-6, "a shut tray stands closer to a travelling card than its face allows"
+    rear_wall_y = B.POCKET_Y[0] + B.POCKET_L / 2
+    card_path = solid(_span(card_box(*CARD_Y, card_z0, card_z0 + CARD_T), X_WELL, X_LAST))
+    for _, c, _, i, _ in tp:
+        cx = c * B.W + B.POCKET_X[i]
+        tab = B.box(cx - 10.0, cx + 10.0, rear_wall_y, rear_wall_y + B.TRAY_WALL, lv * H + WALL_H, lv * H + WALL_H + TAB_T0065)
+        assert B._common(tab, card_path) > eps, "what-if 1: T-0065's rear tab no longer collides with a travelling card; re-read finding T-0068"
+    out["tab_of_T0065_would_enter_the_card_path_by_mm"] = round(WALL_H + TAB_T0065 - (card_z0 - lv * H), 2)
+
+    # 3. The ends: the overhang that sets the tower and cap widths.
+    left = min(bx[0] for bx in list(CART.values()) + list(LIFT.values()))
+    right = max(bx[1] for bx in list(CART.values()) + list(LIFT.values()))
+    left_above_base = min(min(bx[0] for bx in LIFT.values()), min(bx[0] for n, bx in CART.items() if bx[5] > 0))
+    assert abs(-left - OVERHANG) < 1e-6 and abs(right - OVERHANG) < 1e-6, "the drawn retriever is not 2 x 76.8 mm wide"
+    tower_need = -(X_WELL + left) + GAP + SHELL
+    cap_need = X_LAST + right - NX_BINS * B.W + GAP + SHELL
+    assert tower_need <= B.TOWER + 1e-6 and cap_need <= B.CAP + 1e-6, "an end module is too narrow for the retriever"
+    out["overhang_mm"] = {"left, in the base (lift motor)": round(-left, 2), "left, above the base (umbilical, nut arm)": round(-left_above_base, 2),
+                          "right (reach motor)": round(right, 2)}
+    out["tower_width_mm"] = {"drawn": B.TOWER, "needed": round(tower_need, 1), "spare": round(B.TOWER - tower_need, 1)}
+    out["cap_width_mm"] = {"drawn": B.CAP, "needed": round(cap_need, 1), "spare": round(B.CAP - cap_need, 1)}
+    card_to_bin = -(X_WELL + CARD_W / 2 + PLACE_ERR)
+    assert card_to_bin >= GAP, "a held card in the well is too close to the first bin"
+    out["card_in_well_to_first_bin_mm"] = round(card_to_bin, 2)
+
+    # 4. What-ifs: collisions this file must keep finding (see the module docstring and the finding).
+    bins = [(tag, s) for tag, piece, s, _ in obstacles if piece in ("bin", "io")]
+    # 4a. A pulley, or even the bare shaft, on top of the reach motor inside the beam band, on the top level.
+    mx, my = X_LAST + OVERHANG - MOTOR_SQ / 2, sum(CORR_Y) / 2
+    for what, dia in (("pulley", PULLEY_D), ("shaft", SHAFT_D)):
+        stub = Pos(mx, my, B_MAX + BAND / 2) * Cylinder(dia / 2, BAND)
+        assert B._common(stub, top_rail) > eps, f"what-if 2: a {what} on the reach motor in the beam band now clears the top guide rail; re-read finding T-0068"
+    out["band_parts_must_stay_in_front_of_y_mm"] = round(MAST_Y - RAIL / 2 - GAP, 1)
+    out["reach_motor_shaft_y_mm"] = round(my, 2)
+    # 4b. A release finger rigid on the head, 34 mm off centre, reaching down to the cup lip: with the cup on the floor of a pocket.
+    fx = COL_X[0] + FINGER[0]
+    finger = B.box(fx - FINGER[1] / 2, fx + FINGER[1] / 2, ROW_REAR - FINGER[1] / 2, ROW_REAR + FINGER[1] / 2, FLOOR + CARD_T, B_MIN)
+    assert any(B._common(finger, s) > eps for _, s in bins), "what-if 3: a release finger at lip height now clears the pocket walls; re-read finding T-0068"
+    out["rigid_head_parts_wider_than_a_pocket_may_hang_below_the_beam_mm"] = max(0.0, round(B_MIN - WALL_H - FLOORS["beam band"], 1))
+    out["pocket_half_width_mm"] = round(B.POCKET_W / 2, 2)
+    # 4c. A held card at the front end of the reach travel.
+    bt = b_travel(0)
+    front = solid(_shift(card_box(HEAD_Y[0], HEAD_Y[0], bt - HEAD_DROP - CARD_T, bt - HEAD_DROP), COL_X[0]))
+    assert any(B._common(front, s) > eps for _, s in bins), "what-if 4: a held card at the front end of the reach travel now clears the front wall; re-read finding T-0068"
+    out["cup_y_limit_with_a_card_held_mm"] = round(B.MOUTH_Y + GAP + CARD_L / 2, 2)
+
+    # 5. The envelope CI locks is one solid and fits the printer's limit like any part.
+    part = build_envelope()
+    size = part.bounding_box().size
+    assert len(part.solids()) == 1 and max(size.X, size.Y, size.Z) <= 250.0, "the travelling envelope is not one solid under 250 mm"
+    out["travelling_envelope_mm"] = tuple(round(v, 2) for v in (size.X, size.Y, size.Z))
+    return out
+
+
+def build_envelope():
+    """Lift carriage, beam and head as one solid, cup over the front row, modelled standing on z = 0."""
+    b = MOTOR_LEN + 10.0                              # puts the underside of the reach motor on z = 0
+    parts = [bx for n, g, bx in retriever(0.0, b, ROW_FRONT, card=False) if g in ("lift", "head")]
+    shape = solid(parts[0])
+    for bx in parts[1:]:
+        shape += solid(bx)
+    return shape
+
+
+def _checked_once():
+    """Run `verify()` unless these exact sources have already passed it on this machine (as bin_shell.py does)."""
+    import hashlib
+    import tempfile
+    digest = hashlib.sha256()
+    for path in (Path(__file__), Path(B.__file__), Path(PS.__file__), Path(P.__file__), Path(B.T.__file__), _SECTION):
+        digest.update(path.read_bytes())
+    marker = Path(tempfile.gettempdir()) / f"magic-slot-retriever-{digest.hexdigest()[:20]}.verified"
+    if not marker.exists():
+        verify()
+        marker.write_text("verify() passed\n")
+
+
+def build():
+    _checked_once()      # CI builds this file, so CI runs the clearance checks
+    return build_envelope()
+
+
+if __name__ == "__main__":
+    for key, value in verify().items():
+        if isinstance(value, dict):
+            print(f"{key}:")
+            for k, v in value.items():
+                print(f"    {k}: {v}")
+        else:
+            print(f"{key}: {value}")
