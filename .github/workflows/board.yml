@@ -1,0 +1,33 @@
+name: board
+# Validates the task board (T-0003): every file in tasks/ must parse and pass
+# `python3 meta/board.py validate`, so a malformed task cannot merge. No path filter:
+# the check also reads lanes/ and human/GATES.md, and it finishes in seconds.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    name: validate task board
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Validate every task file
+        run: python3 meta/board.py validate
+      - name: Show that the check fails on a broken task
+        # Guards against the validator going soft: break one task in a scratch copy
+        # of the repo and require a non-zero exit.
+        run: |
+          copy="$(mktemp -d)"
+          cp -r meta lanes human tasks "$copy"/
+          first="$(ls "$copy"/tasks/T-*.md | head -n 1)"
+          sed -i 's/^status: .*/status: not-a-status/' "$first"
+          if python3 "$copy/meta/board.py" validate; then
+            echo "board.py accepted a task with a bad status"; exit 1
+          fi

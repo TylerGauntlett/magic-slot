@@ -3,12 +3,12 @@ id: T-0054
 title: Choose the head spring and switch and extend B-002
 lane: mech
 phase: F1
-status: todo
+status: review
 priority: 2
 depends_on: []
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/mech/findings/T-0054.md]
-claimed_by:
+claimed_by: R-20261201-2105-worker
 ---
 
 ## Goal
@@ -24,12 +24,12 @@ Finish the pick head's parts list so the G1 bench order is complete: choose the 
 
 ## Acceptance criteria
 
-- [ ] Spring and switch chosen with verified part links, price and stock; switch repeatability figure cited or tagged assumed
-- [ ] Stroke, preload and post geometry ranges stated for `cad`
-- [ ] B-002 gains a lift-hold step and a place-accuracy step, each with what to record and a provisional threshold
-- [ ] B-002 lists the lift-axis parts stage 2 needs (from ADR-0003) so T-0022 can price them
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Spring and switch chosen with verified part links, price and stock; switch repeatability figure cited or tagged assumed
+- [x] Stroke, preload and post geometry ranges stated for `cad`
+- [x] B-002 gains a lift-hold step and a place-accuracy step, each with what to record and a provisional threshold
+- [x] B-002 lists the lift-axis parts stage 2 needs (from ADR-0003) so T-0022 can price them
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 

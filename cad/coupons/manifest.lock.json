@@ -1,0 +1,65 @@
+{
+  "fit_pins": {
+    "size_mm": [
+      56.0,
+      10.0,
+      17.0
+    ],
+    "stl_sha256": "549d22dc832dfc7dc04055a6cd917ced0db48df6414b02a86a852797bf5fa953",
+    "volume_mm3": 2979.0
+  },
+  "fit_plate": {
+    "size_mm": [
+      66.0,
+      39.0,
+      13.0
+    ],
+    "stl_sha256": "97ba400d33ae4bde4229377bb14f8894e51fe0670f84c613f461b2d65a65c5a8",
+    "volume_mm3": 8473.21
+  },
+  "mesh_jig": {
+    "size_mm": [
+      104.0,
+      42.0,
+      8.2
+    ],
+    "stl_sha256": "3a1ec518ae845aaa26ad882b54fa1538f9ceffa0b532922523e889db38c71ade",
+    "volume_mm3": 8133.73
+  },
+  "mesh_pinion": {
+    "size_mm": [
+      29.9826,
+      29.7046,
+      6.0
+    ],
+    "stl_sha256": "10921e973b7a9aa2a0df3ef94fa16344e0c5269c92f32666bfeeaaf7542cb1da",
+    "volume_mm3": 3201.97
+  },
+  "mesh_rack": {
+    "size_mm": [
+      94.2478,
+      9.375,
+      6.0
+    ],
+    "stl_sha256": "6add0990353a884f76c95a6e105109ec2b6118ec52400ed80462e047ca67ab3c",
+    "volume_mm3": 4402.46
+  },
+  "pocket_gauge": {
+    "size_mm": [
+      200.0,
+      93.5,
+      5.0
+    ],
+    "stl_sha256": "bffb50ee10fd0dd4f8bc582b910a44ae7dfe422660a3b4c9d5a341bbe5687e8a",
+    "volume_mm3": 7933.38
+  },
+  "scale_l": {
+    "size_mm": [
+      100.0,
+      100.0,
+      20.0
+    ],
+    "stl_sha256": "d04d96744bf2641ace6f26a175470a825365c21960e196c194c998e3b6bf163e",
+    "volume_mm3": 5689.25
+  }
+}

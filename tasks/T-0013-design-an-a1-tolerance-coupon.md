@@ -3,12 +3,12 @@ id: T-0013
 title: Design an A1 tolerance coupon
 lane: cad
 phase: F1
-status: todo
+status: review
 priority: 2
 depends_on: [T-0012]
 needs: none
 outputs: [cad/coupons/, human/bench/B-003-tolerance-coupon.md]
-claimed_by:
+claimed_by: R-20261201-2115-worker
 ---
 
 ## Goal
@@ -23,9 +23,9 @@ A small test print that measures the clearances this printer actually holds (car
 ## Acceptance criteria
 
 - [ ] Coupon prints in under two hours [assumed until sliced]
-- [ ] Bench request tells Tyler exactly what to measure and record
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Bench request tells Tyler exactly what to measure and record
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
