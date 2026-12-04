@@ -3,12 +3,12 @@ id: T-0067
 title: Bring the bins to ADR-0016: open sides, tower and cap segments, track trough in the base
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/parts/bin_tower.py, cad/parts/bin_cap.py, cad/manifest.lock.json, lanes/cad/RECORD.md, lanes/cad/findings/T-0067.md]
-claimed_by:
+claimed_by: R-20261204-0828-worker-cad
 ---
 
 ## Goal
