@@ -6,7 +6,10 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 1. See it — the 3D demo
 
-**https://tylergauntlett.github.io/magic-slot/** (rebuilt by CI on every change to `main`; source in `demo/`).
+**https://tylergauntlett.github.io/magic-slot/** — rebuilt by CI on every change to `main` (source in `demo/`).
+**One-time switch needed:** agents cannot change repository settings, so the page goes live once you set
+*Settings → Pages → Source* to **GitHub Actions**. Until then, each `demo` workflow run keeps the page as its
+`github-pages` artifact, and the 2026-12-04 build was also published as a Claude artifact.
 
 Ten cards go in, each is picked, photographed over the photo station and filed; one pick is forced to miss and the
 machine recovers; the catalog is searched; two cards come out, one dug from under three others and the pocket
