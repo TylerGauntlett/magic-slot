@@ -23,7 +23,7 @@ concurrency:
 env:
   CACHE_KEY: scryfall-sample-v1
   DATA: ${{ github.workspace }}/.scryfall
-  LINES_KEY: scryfall-sample-v1-lines-v1
+  LINES_KEY: scryfall-sample-v1-lines-v2   # bump when recog.printed_line changes: the census is cached with the fields
   LINES: ${{ github.workspace }}/.scryfall-lines
 jobs:
   real-images:
