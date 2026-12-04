@@ -3,7 +3,7 @@ id: T-0059
 title: Specify the service's pick-and-place state machine
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: [T-0041]
 needs: none
@@ -23,10 +23,10 @@ The service, not the firmware, sequences every pick (T-0015). Write the state ma
 
 ## Acceptance criteria
 
-- [ ] Every state and transition listed, with the signal that causes it (touch height, vacuum, camera, motion error)
-- [ ] Suspect-pocket rules from T-0041 and the re-verify procedure are included; each traces to a twin test or a new one
-- [ ] Recovery after power loss and after a jam is specified, including what the catalog logs and when
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] Every state and transition listed, with the signal that causes it (touch height, vacuum, camera, motion error)
+- [x] Suspect-pocket rules from T-0041 and the re-verify procedure are included; each traces to a twin test or a new one
+- [x] Recovery after power loss and after a jam is specified, including what the catalog logs and when
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
