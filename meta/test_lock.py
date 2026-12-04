@@ -79,5 +79,27 @@ class StaleSynthesizer(unittest.TestCase):
             self.assertIn("NEXT: fire synthesizer", out)
 
 
+class ModelTiers(unittest.TestCase):
+    """ADR-0024: a worker of one tier never takes the other tier's task."""
+    TASKS = {
+        "T-0901": {"id": "T-0901", "lane": "cad", "model": "fable"},
+        "T-0902": {"id": "T-0902", "lane": "cad"},
+        "T-0903": {"id": "T-0903", "lane": "bom", "model": "opus"},
+    }
+
+    def cands(self, model):
+        with mock.patch.object(lock.board, "ready", lambda tasks: list(tasks.values())):
+            return [t["id"] for t in lock.candidates(self.TASKS, [], set(), model)]
+
+    def test_no_model_keeps_one_per_lane(self):
+        self.assertEqual(self.cands(None), ["T-0901", "T-0903"])
+
+    def test_opus_skips_fable_and_finds_the_lanes_opus_task(self):
+        self.assertEqual(self.cands("opus"), ["T-0902", "T-0903"])
+
+    def test_fable_takes_only_fable(self):
+        self.assertEqual(self.cands("fable"), ["T-0901"])
+
+
 if __name__ == "__main__":
     unittest.main()
