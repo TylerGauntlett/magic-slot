@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 addendum 2 (Tyler, 2026-12-04): **front eject trays replace the lid caddies.** Feed, retrieved and reject piles slide out through the front of one input/output bin; the lid is unbroken. The app ejects the retrieved tray when a job is done and refuses to run with a tray open → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. The app says when the retrieved caddy is ready and refuses to run with a caddy missing → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Intake reads from a top feed pile of up to 100 cards; retrieved cards collect in a top pile the user empties → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0014 (2026-12-04): judgment call C-06 — Moxfield CSV import/export **tolerant of column variants** (accept the known third-party header sets, report unknown columns), verified the first time Tyler imports → see `human/REVIEW.md`

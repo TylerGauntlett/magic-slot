@@ -36,11 +36,11 @@ ADR-0015 makes the machine closed, stackable bins with the track and retriever i
 
 Created by R-20261204-0625-human-assist from ADR-0015 (Tyler's direction, 2026-12-04).
 
-## Added 2026-12-04: caddies (ADR-0015 addendum)
+## Added 2026-12-04: front eject trays (ADR-0015 addendum 2; replaces the caddy items)
 
-Tyler chose lift-out caddies for the feed, retrieved and reject piles, with the retriever-raised version as an
-upgrade the caddy is shaped for. Also decide and record:
+Tyler chose pull-out front trays for the feed, retrieved and reject piles: manual push-latch for the MVP,
+retriever-pushed eject as the upgrade. Also decide and record:
 
-- [ ] How a caddy seats within ±0.7 mm every time (features, and how the machine detects a missing or unseated caddy)
-- [ ] The hook lip and detent, the usable raise (≤ about 45 mm inside the headroom) and the arm load for a full caddy; a step proposed for B-002 that measures arm deflection and lift force with 250 g at full reach
-- [ ] `CADDY_*` values in `simulation/twin/params.py` updated
+- [ ] Rails, detent, push-latch and seated switch; how a tray re-seats within ±0.7 mm and how far it droops fully extended with 100 cards
+- [ ] Whether the arm can eject a tray: reach to the front face against the real Y travel, and the push force; a step proposed for B-002 that measures both
+- [ ] `TRAY_*` values in `simulation/twin/params.py` updated

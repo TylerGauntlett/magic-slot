@@ -39,5 +39,5 @@ The demo now shows the enclosed bins using `params.ENCLOSED_ROLES` and `params.S
 defaults are unchanged. This task also: makes that layout the twin's default (29 storage pockets, station positions
 not usable for storage), adds the retract-into-corridor move for level changes with its time cost, and removes the
 demo's special handling of the photo pose.
-Also (caddies, ADR-0015 addendum): the demo's "hook" and "present" frames are drawn, not simulated. Add a
-present-caddy command to the twin with its time cost, and a fault for an unseated caddy.
+Also (front trays, ADR-0015 addendum 2): the demo's "close", "hook" and "eject" frames are drawn, not simulated. Add
+an eject-tray command to the twin with its time cost, and a fault for an unseated tray.

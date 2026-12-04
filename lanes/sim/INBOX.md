@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 addendum 2 (Tyler, 2026-12-04): **front eject trays replace the lid caddies.** Feed, retrieved and reject piles slide out through the front of one input/output bin; the lid is unbroken. T-0063 adds an eject-tray command and an unseated-tray fault → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. T-0063 adds a present-caddy command and an unseated-caddy fault → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. T-0063 now also moves the twin's default roles to `ENCLOSED_ROLES` and adds the level-change retract move; the demo already shows the concept → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0014 (2026-12-04): this lane owns the 3D demo (`demo/`); keep it truthful as the twin changes. T-0063 adds the photo station → see `demo/README.md`

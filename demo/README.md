@@ -4,14 +4,14 @@
 single self-contained page, `demo/dist/index.html` (open it in a browser; it loads three.js from a CDN).
 
 The machine is drawn as ADR-0015 describes it: closed, stackable bins with the track and retriever in a corridor inside
-their backs, a base module, and feed / retrieved / reject piles under openings in the lid. Buttons switch the shell
+their backs, a base module, an unbroken lid, and feed / retrieved / reject trays in the front of one bin. Buttons switch the shell
 between Closed, X-ray and off.
 
-The feed, retrieved and reject piles sit in lift-out caddies. Two things in the replay are drawn, not simulated
-(T-0063 adds them to the twin): the caddy being lowered in at the start, and the retriever hooking and raising the
-retrieved caddy 45 mm at the end, which is also mechanically unproven.
+The feed, retrieved and reject piles sit on trays that slide out through the front of one bin. Three things in the
+replay are drawn, not simulated (T-0063 adds them to the twin): the feed tray being pushed shut at the start, and the
+retriever getting behind the retrieved tray and pushing it out at the end, which is also mechanically unproven.
 
-The session: ten cards in the feed caddy are picked, photographed over the photo station and filed
+The session: ten cards on the feed tray are picked, photographed over the photo station and filed
 (one pick is forced to miss, and the controller recovers); the catalog is searched; two cards are retrieved, one of
 them from under three others (dig onto scratch, deliver to output, restore). Every frame is a real twin command.
 A "Lanes & reports" drawer shows each lane's task progress and report status, read from the repo at build time.
@@ -25,3 +25,5 @@ A "Lanes & reports" drawer shows each lane's task progress and report status, re
 - **Owner.** `sim` lane (ADR-0014). Any lane whose change alters what the machine looks like or does keeps the demo truthful.
 - **Not shown yet** (each is a task or proposal): the real part outlines from `cad/`, distance-based move times,
   the enclosed layout as the twin's default and the level-change retract as a timed move (T-0063); real shell geometry (T-0065).
+- **README pictures.** `python3 demo/preview.py` renders `preview-closed.png` and `preview-xray.png`, shown in the main
+  `README.md`. Re-run it in the same PR whenever the machine's form changes.

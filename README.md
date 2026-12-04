@@ -3,11 +3,33 @@
 Card Catalog: a 3D-printed machine that takes in Magic cards, stores them, catalogs them, and
 retrieves specific cards on request from a companion app.
 
-This repo is both the project and the system that builds it. Work is split into lanes and done by
-short agent sessions that coordinate through files here; Tyler approves gates, buys parts and runs bench tests.
+## What we are building
+
+**This render is the common target every lane builds toward.** It is generated from the machine twin
+(`simulation/twin`), so it shows what the lanes have actually decided, and it is rebuilt on every change to `main`.
+
+[![The machine closed, with the retrieved tray out](demo/preview-closed.png)](https://tylergauntlett.github.io/magic-slot/)
+
+[![X-ray view during intake: the retriever holds a card over the photo station](demo/preview-xray.png)](https://tylergauntlett.github.io/magic-slot/)
+
+- **Interactive 3D walk-through:** https://tylergauntlett.github.io/magic-slot/ (or `python3 demo/build.py`, then
+  open `demo/dist/index.html`). It replays intake, a recovered fault, search and retrieval, with Closed / X-ray /
+  Shell-off views.
+- **The form** ([ADR-0015](docs/decisions/ADR-0015-enclosed-modular-bins.md)): closed, stackable bins shaped like
+  large tissue boxes; the track and retriever run inside a corridor at the back of the bins; the feed, retrieved and
+  reject piles sit on trays that slide out of the front, so nobody reaches inside.
+- It is a concept at the current level of fidelity, not a finished design. Dimensions are `[assumed]` until bench
+  tests replace them. If your change alters what the machine looks like or does, update the twin or
+  [`demo/`](demo/README.md) and the pictures in the same pull request.
+
+## How the project runs
+
+This repo is both the project and the system that builds it. Work is split into lanes and done by short agent
+sessions that coordinate through files here. Agents decide on best judgement and keep going; Tyler reviews the demo
+and the lane reports, approves orders and does the bench work.
 
 - **Where things stand:** [`sync/DIGEST.md`](sync/DIGEST.md) and [`BOARD.md`](BOARD.md)
-- **Waiting on a human:** [`human/INBOX.md`](human/INBOX.md), [`human/GATES.md`](human/GATES.md)
+- **Tyler's page:** [`human/REVIEW.md`](human/REVIEW.md), [`human/GATES.md`](human/GATES.md)
 - **What is being built:** [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - **How the system works:** [`meta/PROTOCOL.md`](meta/PROTOCOL.md), [`meta/PHASES.md`](meta/PHASES.md), [`meta/SCHEDULE.md`](meta/SCHEDULE.md)
 - **The end product:** [`release/MANIFEST.md`](release/MANIFEST.md)
