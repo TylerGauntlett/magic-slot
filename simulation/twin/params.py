@@ -18,23 +18,30 @@ POCKET_ROWS_PER_BLOCK = 2      # [assumed] same
 PITCH_X_MM = 72.0              # [assumed] ADR-0003: 216 / 3
 PITCH_Y_MM = 97.0              # [assumed] ADR-0003: 194 / 2
 PITCH_Z_MM = 100.0             # [assumed] ADR-0016: level pitch (was 90, ADR-0003). 40.8 wall + 59.2 headroom, see ENCLOSURE_* below
-FRONT_POCKET_Y_MM = 48.5       # [assumed] ADR-0003: rear pocket centre 145.5 minus one Y pitch
-POCKET_MOUTH_MM = 56.5         # [assumed] ADR-0003: plunge from the mouth to an empty pocket floor
+FRONT_ROW_Y_BIN_MM = 48.5      # [derived] ICD-01 section 2, bin frame: front-row pocket centre from the bins' front face (97 / 2)
+REAR_ROW_Y_BIN_MM = 145.5      # [derived] ICD-01 section 2, bin frame: rear-row centre (row 0, next to the corridor): 48.5 + 97
+FRONT_POCKET_Y_MM = FRONT_ROW_Y_BIN_MM   # deprecated name, kept for cad/ and lanes/mech (both mean the front row). The twin no
+                                         # longer applies it to row 0, which is the REAR row (docs/interfaces/README.md, conflict 3)
+POCKET_FLOOR_MM = 3.0          # [assumed] ADR-0003 via ICD-01 section 2: pocket floor above the bin's underside
+POCKET_WALL_TOP_MM = 40.8      # [measured: finding T-0057, on the built solid] wall top above a bin's underside
+POCKET_MOUTH_MM = round(POCKET_WALL_TOP_MM - POCKET_FLOOR_MM, 1)   # 37.8 [derived] finding T-0057: wall top above an empty storage-pocket
+                                                         # floor; where the switch trips on a card lodged in the mouth (was 56.5, ADR-0003)
+TRAY_FLOOR_RISE_MM = 1.8       # [assumed] finding T-0065 (the drawn tray): a tray's pile sits this much above a storage pocket's
+                               # floor. ICD-01 section 2 says 6.0 (3 + 4 runner + 2 tray = 9.0 above the underside): open, see finding T-0063
 POCKET_CAPACITY = 100          # [assumed] ICD-05 section 3.2 planning value
 
-# --- axis travel ----------------------------------------------------------------------------------
-TRAVEL_X_MM = 576.0            # [assumed] ADR-0003 (the digest lists 648 vs 576 as open in T-0050)
-TRAVEL_Y_MM = 200.0            # [assumed] ADR-0003 "about 200"
-TRAVEL_Z_MM = 160.0            # [assumed] ADR-0003 "about 160"
+# --- motion frame (ICD-01 section 1): X track from the well centre, Y reach from the corridor end, Z lift ----------
+WELL_TO_FIRST_COLUMN_MM = 73.0 # [derived] ICD-01: X_motion of column 0 = 36 (half a pitch) + 37 (well centre left of the first bin)
+REACH_HOME_TO_REAR_ROW_MM = 10.0   # [derived] ICD-01: Y_motion of row 0; the head homes 10 mm behind the rear-row centre
 
 # --- reserved pockets (ICD-05 section 3.2: one input, one output, one reject, two scratch) ---------
+# The open wall of ADR-0003, before ADR-0015. Still what `Twin()` builds: see DEFAULT_LAYOUT further down.
 DEFAULT_ROLES = {1: "input", 2: "output", 3: "reject", 4: "scratch", 5: "scratch"}  # [assumed] which ids; counts from ICD-05
 
 
 # --- enclosed bin modules (ADR-0015, Tyler 2026-12-04) ---------------------------------------------
 # Each block is a closed "tissue box" bin; track and retriever run inside a service corridor at the back of the
-# bins. Feed, retrieved and reject piles sit on front trays (addendum 2). Used by demo/; the twin's own defaults above
-# move to this layout in T-0063.
+# bins. Feed, retrieved and reject piles sit on front trays (addendum 2). This is ENCLOSED_LAYOUT below (T-0063).
 ENCLOSURE_CORRIDOR_MM = 50.0   # [assumed] ADR-0015, kept by ADR-0016: corridor depth behind the pockets; 194 + 50 = 244 <= 250 (A1)
 ENCLOSURE_SHELL_MM = 3.0       # [assumed] ADR-0015: shell wall
 ENCLOSURE_BASE_MM = 70.0       # [assumed] ADR-0015: base module for pump, valve, controller, supply; ADR-0016 puts the track (X rail, cart) in it
@@ -46,7 +53,6 @@ TRAY_POCKETS = (28, 29, 30)    # [assumed] ADR-0015 addendum 2: feed, retrieved 
 # The reach axis is a fixed beam from the lift carriage to the front row; the head runs along it. Nothing retracts
 # into the corridor: a rigid arm cannot (it would need about 190 mm behind the pockets) and a held card cannot pass
 # (63.5 mm wide, 47 mm clear). Levels are changed in a floorless lift tower at the left end of the wall.
-POCKET_WALL_TOP_MM = 40.8      # [measured: finding T-0057, on the built solid] wall top above a bin's underside
 HEAD_DROP_MM = 40.0            # [assumed] relaxed cup lip below the underside of the beam: reaches an empty pocket's floor with the beam 1 mm over the walls
 BEAM_BAND_MM = 15.0            # [assumed] height kept for the beam, its guide and the reach belt above the walls
 CARD_CLEARANCE_MM = 2.0        # [assumed] held card above the wall tops when travelling (curl, sag); B-002 informs it
@@ -54,9 +60,17 @@ LID_CLEARANCE_MM = 1.9         # [derived] what is left of the headroom: PITCH_Z
 ENCLOSURE_TOWER_MM = 120.0     # [assumed] width of the lift tower at the left end: the well where levels are changed, park and home
 ENCLOSURE_ENDCAP_MM = 50.0     # [assumed] width of the cap at the right end: room for the lift carriage's overhang past the last column
 WELL_X_MM = -73.0              # [derived] well centre in twin X (column 0 is 0): half a pitch (36) plus 37 left of the first bin's edge
-TRAVEL_X_ENCLOSED_MM = 649.0   # [derived] well centre to last column centre: 576 + 73. TRAVEL_X_MM above stays pocket-to-pocket until T-0063
-TRAVEL_Y_BEAM_MM = 117.0       # [derived] head travel along the beam: one row pitch (97) plus 10 at each end. TRAVEL_Y_MM above is the old sliding arm
-TRACK_SPEED_MM_S = 200.0       # [assumed] finding T-0015 placeholder; used only for the level-change detour estimate
+TRACK_SPEED_MM_S = 200.0       # [assumed] finding T-0015 placeholder (ICD-03 section 5 max_velocity); times the level-change detour
+LIFT_SPEED_MM_S = 50.0         # [assumed] finding T-0015 via ICD-03 section 5 (max_z_velocity); times the lift part of a level change
+
+# --- axis travel (ICD-01 section 4; ADR-0016). Motion frame --------------------------------------------------------
+TRAVEL_X_MM = 649.0            # [derived] well centre to last column centre: 576 + 73 (was 576, pocket to pocket, ADR-0003)
+TRAVEL_Y_MM = 117.0            # [derived] head travel along the fixed beam: one row pitch (97) plus 10 at each end (was "about 200")
+LIFT_REACH_ABOVE_LEVEL_MM = round(CARD_CLEARANCE_MM + 0.3 + HEAD_DROP_MM - 1.0, 1)   # 41.3 [derived] lanes/mech/section_check.py
+                               # part 6: lift travel from "cup on a level's empty floor" to that level's travel height
+TRAVEL_Z_MM = round((BLOCKS_HIGH - 1) * PITCH_Z_MM + LIFT_REACH_ABOVE_LEVEL_MM, 1)   # 141.3 for two levels [derived] (was "about 160")
+TRAVEL_X_ENCLOSED_MM = TRAVEL_X_MM   # deprecated names from before T-0063, kept for lanes/mech/section_check.py
+TRAVEL_Y_BEAM_MM = TRAVEL_Y_MM
 
 # --- front trays (ADR-0015 addendum 2, mechanics in ADR-0016) --------------------------------------------------------
 TRAY_EJECT_MM = PITCH_Y_MM     # [assumed] full travel on two-stage runners, by hand: the whole pile is outside the front face
@@ -67,6 +81,29 @@ TRAY_RUNNER_OVERLAP_MM = 45.0  # [assumed] engagement left in each of the two ru
 TRAY_RUNNER_PLAY_MM = 0.25     # [assumed] vertical play in each runner joint until B-003 reports
 TRAY_DROOP_MM = 1.0            # [derived] front edge of a fully extended tray with 100 cards, from the two values above (section_check.py)
 TRAY_LOADED_KG = 0.24          # [derived] 100 cards at 1.814 g [verified, ADR-0003] plus a 60 g tray [assumed]
+TRAY_UNSEATED_MM = 2.0         # [assumed] where a tray pushed "nearly shut" stops when its latch does not catch (the `unseated` fault).
+                               # Above TRAY_SEAT_TOLERANCE_MM, so the seated switch reads open; proposed bench step 23 measures the real figure
+TRAY_PRESS_S = 1.0             # [assumed] time for the head to press a latch release and back off, on top of the travel there
+
+
+# --- layouts -----------------------------------------------------------------------------------------------------------
+@dataclass(frozen=True)
+class Layout:
+    """Which grid positions are what. Positions are numbered as ICD-01 section 2 numbers pockets."""
+
+    name: str
+    roles: dict                 # pocket_id -> role, for the pockets that are not storage
+    station: tuple = ()         # (position with no floor where the card is held for its picture, camera bay below it). Not pockets
+    trays: tuple = ()           # pockets whose pile sits on a pull-out front tray
+
+
+OPEN_WALL_LAYOUT = Layout("open-wall", DEFAULT_ROLES)                                    # ADR-0003: 31 storage pockets, no station, no trays
+ENCLOSED_LAYOUT = Layout("enclosed", ENCLOSED_ROLES, STATION_POCKETS, TRAY_POCKETS)      # ADR-0015/0016, ICD-01 section 3: 29 storage pockets
+
+# What `Twin()` and `default_pockets()` build when told nothing. Everything in this folder and demo/ asks for
+# ENCLOSED_LAYOUT by name. This stays on the open wall for one reason: software/service/test_pickplace.py (lane `app`)
+# addresses pockets 1 to 5 by number. Switch this line when that file has moved (finding T-0063, proposed task).
+DEFAULT_LAYOUT = OPEN_WALL_LAYOUT
 
 @dataclass
 class FaultRates:
@@ -75,6 +112,8 @@ class FaultRates:
     missed: float = 0.0        # [assumed] per pick attempt: the cup comes up empty
     double: float = 0.0        # [assumed] per pick attempt from a stack of two or more: two cards come up
     jam: float = 0.0           # [assumed] per place: the card lodges in the pocket mouth
+    blocked: float = 0.0       # [assumed] per place: the card stops on the mouth but stays on the cup (software/service/STATE_MACHINE.md, TO_DST)
+    unseated: float = 0.0      # [assumed] per tray pushed shut by hand: the latch does not catch and the tray stops TRAY_UNSEATED_MM out
 
 
 # A non-zero set to exercise the fault paths. Invented round numbers, not estimates. [assumed] until B-002.

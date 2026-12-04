@@ -1,8 +1,14 @@
 """Machine twin: the physical truth of the card wall, driven by motion commands (T-0041, ADR-0007).
 
 What it is: pockets as ordered stacks, one picker with a suction cup, a contact switch and a vacuum
-sensor. It accepts the named motion commands proposed in finding T-0015 (HOME, PARK, GOTO_POCKET,
-TOUCH, GRIP, RELEASE) plus LIFT, and it can inject three faults: a missed pick, a double pick and a jam.
+sensor, a photo station, three pull-out trays with a seated switch each, and a lift that changes level
+only in the well. It accepts the nine named commands of ICD-03 (HOME, PARK, GOTO_POCKET, GOTO_STATION,
+TOUCH, GRIP, RELEASE, LIFT, LIGHTS) plus TRAY_RELEASE, and it can inject five faults: a missed pick, a
+double pick, a jam, a card that stops on a blocked mouth but stays on the cup, and a tray that does not latch.
+It can also lose power.
+
+Geometry is ICD-01's: `Pocket.xyz` is the motion frame, `Pocket.bin_xyz` the bin frame. Which positions
+are pockets, trays or the station comes from a `params.Layout`.
 
 What it is not: physics. Whether a card separates, seals or lodges is drawn from a configured rate
 (`params.FaultRates`, all [assumed] until B-002). The twin tells you what the software does *given*
@@ -50,35 +56,81 @@ class Pocket:
     level: int
     stack: list[Card] = field(default_factory=list)     # bottom first
     lodged: list[Card] = field(default_factory=list)    # jammed in the mouth, not on the stack
+    tray: bool = False     # the pile sits on a pull-out front tray (ADR-0015 addendum 2)
 
     @property
     def xyz(self) -> tuple[float, float, float]:
-        """Pocket centre and floor height, in mm from the first pocket. Stand-in until ICD-01 exists."""
-        return (self.col * P.PITCH_X_MM, P.FRONT_POCKET_Y_MM + self.row * P.PITCH_Y_MM, self.level * P.PITCH_Z_MM)
+        """Motion frame (ICD-01 sections 1 and 2): X along the track from the well centre, Y along the beam from its
+        corridor end (row 0 is the rear row), Z the lift travel that puts the cup on this level's empty storage floor."""
+        return (P.WELL_TO_FIRST_COLUMN_MM + self.col * P.PITCH_X_MM,
+                P.REACH_HOME_TO_REAR_ROW_MM + self.row * P.PITCH_Y_MM,
+                self.level * P.PITCH_Z_MM)
+
+    @property
+    def bin_xyz(self) -> tuple[float, float, float]:
+        """Bin frame (ICD-01): X from the left edge of the first storage bin, Y from the front face, Z of the surface
+        the pile sits on above the underside of the bottom bins."""
+        return (P.PITCH_X_MM / 2 + self.col * P.PITCH_X_MM,
+                P.REAR_ROW_Y_BIN_MM - self.row * P.PITCH_Y_MM,
+                self.level * P.PITCH_Z_MM + self.floor_mm)
+
+    @property
+    def floor_mm(self) -> float:
+        """Surface the pile sits on, above the bin's underside. A tray's is higher (finding T-0065)."""
+        return P.POCKET_FLOOR_MM + (P.TRAY_FLOOR_RISE_MM if self.tray else 0.0)
+
+    @property
+    def mouth_mm(self) -> float:
+        """Wall top above this pocket's own floor: the height `touch()` reports when something is lodged in the mouth."""
+        return round(P.POCKET_WALL_TOP_MM - self.floor_mm, 3)
 
 
-def default_pockets(roles: dict[int, str] | None = None, capacity: int = P.POCKET_CAPACITY) -> list[Pocket]:
-    """The MVP wall: 9 columns x 2 rows x 2 levels = 36 pockets, numbered from 1, 31 of them storage."""
-    roles = P.DEFAULT_ROLES if roles is None else roles
+def default_pockets(roles: dict[int, str] | None = None, capacity: int = P.POCKET_CAPACITY,
+                    layout: P.Layout | None = None, with_station: bool = False) -> list[Pocket]:
+    """The MVP wall: 9 columns x 2 rows x 2 levels = 36 grid positions, numbered from 1 as ICD-01 section 2 does.
+
+    With a `layout`: its roles, its trays, and its two station positions left out, because they are not pockets
+    (nothing can be stored or addressed there). `with_station=True` keeps them, with role "station", for drawing.
+    With bare `roles` (the call from before T-0063, still used by cad/): all 36 positions, no trays, no station.
+    """
+    if layout is None:
+        layout = P.Layout("custom", roles) if roles is not None else P.DEFAULT_LAYOUT
     pockets, pid = [], 1
     for level in range(P.BLOCKS_HIGH):
         for row in range(P.POCKET_ROWS_PER_BLOCK):
             for col in range(P.BLOCKS_WIDE * P.POCKET_COLS_PER_BLOCK):
-                pockets.append(Pocket(pid, f"L{level}-R{row}-C{col}", roles.get(pid, "storage"), capacity, col, row, level))
+                role = "station" if pid in layout.station else layout.roles.get(pid, "storage")
+                if role != "station" or with_station:
+                    pockets.append(Pocket(pid, f"L{level}-R{row}-C{col}", role, capacity, col, row, level, tray=pid in layout.trays))
                 pid += 1
     return pockets
 
 
-FAULTS = ("missed", "double", "jam")
+FAULTS = ("missed", "double", "jam", "blocked", "unseated")
+_NEW_FAULTS = ("blocked", "unseated")     # drawn only when their rate is not zero, so older seeded runs keep their random stream
+COMMANDS = ("home", "park", "goto_pocket", "goto_station", "touch", "grip", "release", "lift", "lights", "tray_release")
+PROPOSED_COMMANDS = ("tray_release",)   # not in ICD-03 yet; `fw` owns the name (T-0072). test_icd.py holds the two lists together
 
 
 class Twin:
-    def __init__(self, pockets: list[Pocket] | None = None, params: P.Params | None = None):
+    def __init__(self, pockets: list[Pocket] | None = None, params: P.Params | None = None, layout: P.Layout | None = None):
         self.params = params or P.Params(faults=P.FaultRates())
-        self.pockets: dict[int, Pocket] = {p.pocket_id: p for p in (pockets or default_pockets())}
+        if layout is None:                # bare pockets (the call from before T-0063): whatever they are, no station
+            layout = P.DEFAULT_LAYOUT if pockets is None else P.Layout("custom", {p.pocket_id: p.role for p in pockets},
+                                                                       trays=tuple(p.pocket_id for p in pockets if p.tray))
+        self.layout = layout
+        self.pockets: dict[int, Pocket] = {p.pocket_id: p for p in (pockets or default_pockets(layout=layout))}
         self.rng = random.Random(self.params.seed)
         self.homed = False
-        self.at: int | None = None        # pocket the head is over; None = parked
+        self.at: int | None = None        # pocket the head is over; None = in the well, or over the station
+        self.at_station = False           # head holding the cup over the photo station
+        self.lit = False                  # station lights on
+        self.level = 0                    # level the lift is at; it changes only in the well (ADR-0016)
+        self.x_mm = 0.0                   # track position, motion frame: 0 is the well
+        self.well_trips = 0               # level changes made, each a detour through the well
+        self.trays: dict[int, float] = {p.pocket_id: 0.0 for p in self.pockets.values() if p.tray}   # mm out of the front face
+        self.carry_offset_mm = 0.0        # ground truth: how far off centre the held card sits (picked from an unseated tray)
+        self._on_mouth = False            # the held card is resting on a blocked mouth, not on the stack
         self.down = False                 # head lowered until the switch triggered
         self.pump = False                 # pump on and cup connected to it (GRIP); False = vented (RELEASE)
         self.held: list[Card] = []        # on the cup, bottom first: the last item is the one the cup touches
@@ -129,34 +181,96 @@ class Twin:
         self.events.append(("jam_cleared", pocket_id, tuple(c.uid for c in cards)))
         return cards
 
+    def pull_tray(self, pocket_id: int) -> None:
+        """A person pulls a tray all the way out on its runners (from shut, popped or part-way)."""
+        self._need_tray(pocket_id)
+        self.trays[pocket_id] = P.TRAY_EJECT_MM
+        self.events.append(("tray_pulled", pocket_id, ()))
+
+    def push_tray(self, pocket_id: int) -> bool:
+        """A person pushes a tray shut. Returns whether it latched; the `unseated` fault leaves it TRAY_UNSEATED_MM out."""
+        self._need_tray(pocket_id)
+        missed = self._draw("unseated")
+        self.trays[pocket_id] = P.TRAY_UNSEATED_MM if missed else 0.0
+        self.events.append(("tray_unseated" if missed else "tray_seated", pocket_id, ()))
+        return not missed
+
+    def power_loss(self) -> None:
+        """Mains goes. Pump and valve drop out, so a held card falls where the head is: onto the stack if the cup was
+        resting on it, into the mouth if the head was up over a pocket, and away from any pocket (lost) in the well
+        or over the station. The lights go out and the firmware forgets its position. The head stays where it was:
+        the lift holds unpowered [assumed, B-002 steps 19-20], so a lowered cup is still down until HOME raises it."""
+        self.events.append(("power_loss", self.at, tuple(c.uid for c in self.held)))
+        self.release()
+        self.lit, self.homed = False, False
+
     # ---- motion commands -----------------------------------------------------------------------
 
     def home(self) -> None:
-        self.down, self.at, self.homed = False, None, True
+        """Safe from any position (ICD-03): the lift rises first, so a cup left down in a pocket comes out. Ends in
+        the well. A card still on the cup stays there. How the lift rises with no position is open (conflict 6)."""
+        self.down, self.at, self.at_station, self.homed, self._on_mouth = False, None, False, True, False
+        self.x_mm, self.level = 0.0, 0
 
     def park(self) -> None:
         self._need_ready_to_travel()
-        self.at = None
+        self.at, self.at_station, self.x_mm = None, False, 0.0
 
     def goto_pocket(self, pocket_id: int) -> None:
-        """Travel to the safe height above a pocket. Half a move's time is charged per travel."""
+        """Travel to the safe height above a pocket. Half a move's time is charged per travel, plus the detour
+        through the well when the pocket is on another level."""
         self._need_ready_to_travel()
         pocket = self.pockets.get(pocket_id)
         if pocket is None:
             raise MotionError("E_UNKNOWN_POCKET", str(pocket_id))
-        self.at = pocket_id
+        self._travel(pocket.xyz[0], pocket.level, pocket_id)
+        self.at, self.at_station = pocket_id, False
         e = self.params.place_error_mm
         self.xy_error_mm = (self.rng.uniform(-e, e), self.rng.uniform(-e, e))
-        self.clock_s += self.params.seconds_per_move / 2
+
+    def goto_station(self) -> None:
+        """Hold the cup over the photo station at the picture height (ADR-0013). The station is the grid position
+        `layout.station[0]`, which has no floor; the camera looks up from the bay below it."""
+        self._need_ready_to_travel()
+        if not self.layout.station:
+            raise MotionError("E_UNKNOWN_POCKET", "this layout has no photo station")
+        col, row, level = self.station_position
+        self._travel(P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM, level, None)
+        self.at, self.at_station = None, True
+
+    def tray_release(self, pocket_id: int) -> None:
+        """Go to a tray and press its latch release with the head; the eject springs pop a seated tray TRAY_POP_MM out
+        of the front face (ADR-0016). A hand pulls it the rest of the way (`pull_tray`). Pressing a tray that is
+        already out does nothing. Mechanically unproven until the bench measures the release force and the pop."""
+        self._need_ready_to_travel()
+        pocket = self.pockets.get(pocket_id)
+        if pocket is None or not pocket.tray:
+            raise MotionError("E_UNKNOWN_POCKET", f"{pocket_id} is not a tray")
+        self._travel(pocket.xyz[0], pocket.level, pocket_id)
+        self.at, self.at_station = pocket_id, False
+        self.clock_s += P.TRAY_PRESS_S
+        if self.trays[pocket_id] == 0.0:
+            self.trays[pocket_id] = P.TRAY_POP_MM
+            self.events.append(("tray_popped", pocket_id, ()))
 
     def touch(self) -> float:
         """Lower the head until the contact switch triggers. Returns the trigger height in mm above the
         pocket floor: the top of whatever stopped the head, plus the cards the cup is carrying."""
+        if self.homed and self.at_station:
+            raise MotionError("E_NO_TOUCH", "the station has no floor")
         pocket = self._need_pocket()
         if self.down:
             raise MotionError("E_HEAD_DOWN", "already lowered; LIFT first")
         self.down = True
-        if self.held and (self._draw("jam") or max(map(abs, self.xy_error_mm)) > self.params.lead_in_mm):
+        out = self.trays.get(pocket.pocket_id, 0.0)
+        if out >= P.TRAY_EJECT_MM / 2:                  # the tray and its pile are outside the machine
+            raise MotionError("E_NO_TOUCH", f"tray {pocket.pocket_id} is out")
+        if self.held and not pocket.lodged and self._draw("blocked"):
+            self._on_mouth = True                       # the card stops on the mouth and stays on the cup
+            self.events.append(("blocked", pocket.pocket_id, tuple(c.uid for c in self.held)))
+            return pocket.mouth_mm
+        off = max(map(abs, self.xy_error_mm)) + self.carry_offset_mm + out
+        if self.held and (self._draw("jam") or off > self.params.lead_in_mm):
             pocket.lodged.extend(self.held)             # stripped off the cup by the pocket mouth
             self.events.append(("jam", pocket.pocket_id, tuple(c.uid for c in self.held)))
             self.held = []
@@ -165,7 +279,8 @@ class Twin:
             self.events.append(("jam", pocket.pocket_id, tuple(c.uid for c in self.held)))
             self.held = []
         if pocket.lodged:
-            height = P.POCKET_MOUTH_MM
+            height = pocket.mouth_mm
+            self._on_mouth = bool(self.held)            # a held card is resting on what is lodged, not on the stack
         else:
             height = (len(pocket.stack) + len(self.held)) * P.CARD_THICKNESS_MM
         return height + self.rng.gauss(0, self.params.touch_noise_mm) if self.params.touch_noise_mm else height
@@ -173,13 +288,21 @@ class Twin:
     def grip(self) -> None:
         self.pump = True
 
+    def lights(self, on: bool) -> None:
+        """LIGHTS ON=<0|1>: the station lights. Without them the camera reads nothing."""
+        self.lit = bool(on)
+
     def lift(self) -> None:
         """Raise the head to the safe height. If the pump is on and the cup was resting on a stack,
         this is where a pick succeeds, misses or takes two."""
+        if self.homed and self.at is None:               # in the well or over the station: already at travel height
+            return
         pocket = self._need_pocket()
         if not self.down:
             return
-        self.down = False
+        self.down, self._on_mouth = False, False
+        if self.trays.get(pocket.pocket_id, 0.0) >= P.TRAY_EJECT_MM / 2:    # the pile is outside the machine
+            return
         if not self.pump or self.held or pocket.lodged or not pocket.stack:
             return
         if self._draw("missed"):
@@ -188,6 +311,7 @@ class Twin:
         take = 2 if len(pocket.stack) >= 2 and self._draw("double") else 1
         self.held = pocket.stack[-take:]
         del pocket.stack[-take:]
+        self.carry_offset_mm = self.trays.get(pocket.pocket_id, 0.0)    # an unseated tray's pile is off centre under the cup
         self.events.append(("double" if take == 2 else "pick", pocket.pocket_id, tuple(c.uid for c in self.held)))
 
     def release(self) -> None:
@@ -197,9 +321,13 @@ class Twin:
             return
         cards, self.held = self.held, []
         uids = tuple(c.uid for c in cards)
-        if self.at is None:
+        on_mouth, self._on_mouth, self.carry_offset_mm = self._on_mouth, False, 0.0
+        if self.at is None:                              # in the well or over the station (no floor): not in any pocket
             self.lost.extend(cards)
             self.events.append(("dropped", None, uids))
+        elif self.down and on_mouth:                     # let go while resting on a blocked mouth: it stays in the mouth
+            self.pockets[self.at].lodged.extend(cards)
+            self.events.append(("jam", self.at, uids))
         elif self.down:
             self.pockets[self.at].stack.extend(cards)
             self.events.append(("place", self.at, uids))
@@ -218,9 +346,25 @@ class Twin:
         return self.vacuum_kpa() < self.params.vacuum_ok_below_kpa
 
     def visible_printing(self) -> str | None:
-        """What a camera looking up at the held card reports. Cards travel face down, so with two on
-        the cup it sees the lower one, not the one the cup is touching."""
+        """What the camera looking up at the held card reports. Cards travel face down, so with two on
+        the cup it sees the lower one, not the one the cup is touching. In a layout with a photo station the
+        camera sees a card only there, with the lights on; a layout without one keeps the older stand-in
+        (a camera that sees the card wherever it is)."""
+        if self.layout.station and not (self.at_station and self.lit):
+            return None
         return self.held[0].printing if self.held else None
+
+    def tray_seated(self, pocket_id: int) -> bool:
+        """The tray's seated switch (ICD-02: read by the Pi, not the firmware). Closed only within the seat tolerance."""
+        self._need_tray(pocket_id)
+        return self.trays[pocket_id] <= P.TRAY_SEAT_TOLERANCE_MM
+
+    @property
+    def station_position(self) -> tuple[int, int, int]:
+        """(col, row, level) of the grid position the card is held over for its picture."""
+        n = self.layout.station[0] - 1
+        cols = P.BLOCKS_WIDE * P.POCKET_COLS_PER_BLOCK
+        return (n % cols, n // cols % P.POCKET_ROWS_PER_BLOCK, n // (cols * P.POCKET_ROWS_PER_BLOCK))
 
     # ---- internals -----------------------------------------------------------------------------
 
@@ -228,7 +372,25 @@ class Twin:
         if fault in self._forced:
             self._forced.remove(fault)
             return True
+        if fault in _NEW_FAULTS and not getattr(self.params.faults, fault):
+            return False
         return self.rng.random() < getattr(self.params.faults, fault)
+
+    def _travel(self, x_mm: float, level: int, pocket_id: int | None) -> None:
+        """Charge one travel. A level change happens only in the well (ADR-0016, ICD-03 section 4): the cart runs to
+        the well, the lift moves, the cart runs out again. The flat half move already covers a same-level travel, so
+        only the extra track distance and the lift's own time are added."""
+        self.clock_s += self.params.seconds_per_move / 2
+        if level != self.level:
+            detour = self.x_mm + x_mm - abs(x_mm - self.x_mm)
+            self.clock_s += detour / P.TRACK_SPEED_MM_S + abs(level - self.level) * P.PITCH_Z_MM / P.LIFT_SPEED_MM_S
+            self.well_trips += 1
+            self.events.append(("level_change", pocket_id, ()))
+        self.x_mm, self.level = x_mm, level
+
+    def _need_tray(self, pocket_id: int) -> None:
+        if pocket_id not in self.trays:
+            raise ValueError(f"pocket {pocket_id} is not a tray in layout {self.layout.name!r}")
 
     def _need_ready_to_travel(self) -> None:
         if not self.homed:
@@ -246,5 +408,5 @@ class Twin:
     def _check_reach(self) -> None:
         for p in self.pockets.values():
             x, y, z = p.xyz
-            if not (0 <= x <= P.TRAVEL_X_MM and 0 <= y <= P.TRAVEL_Y_MM and 0 <= z + P.POCKET_MOUTH_MM <= P.TRAVEL_Z_MM):
+            if not (0 <= x <= P.TRAVEL_X_MM and 0 <= y <= P.TRAVEL_Y_MM and 0 <= z + P.LIFT_REACH_ABOVE_LEVEL_MM <= P.TRAVEL_Z_MM):
                 raise ValueError(f"pocket {p.pocket_id} ({p.label}) at {p.xyz} is outside axis travel")
