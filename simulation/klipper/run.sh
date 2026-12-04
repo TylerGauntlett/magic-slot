@@ -34,6 +34,8 @@ if [ ! -f "$K/out/klipper.dict" ]; then
   make -C "$K" -j"$(nproc)" >> "$WORK/make.log" 2>&1 || { tail -30 "$WORK/make.log"; exit 1; }
 fi
 
+if [ "$#" -eq 0 ]; then "$HERE/facts.sh" "$K" || true; fi
+
 OUT="$WORK/run-$(basename "$CFG" .cfg)"
 rm -rf "$OUT"; mkdir -p "$OUT"
 set +e
