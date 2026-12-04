@@ -8,25 +8,29 @@ corridor inside the bins' backs with a fixed beam reaching over the pockets; a l
 retriever changes level, and an end cap at the right, a base module, an unbroken lid, and feed / retrieved / reject trays in the front of one bin. Buttons switch the shell
 between Closed, X-ray and off.
 
-The feed, retrieved and reject piles sit on trays that slide out through the front of one bin. Three things in the
-replay are drawn, not simulated (T-0063 adds them to the twin): the feed tray being pushed shut at the start, and the
-retriever pressing the retrieved tray's latch release at the end so that it pops open (also mechanically unproven),
-followed by a hand pulling it out.
+The feed, retrieved and reject piles sit on trays that slide out through the front of one bin. **Nothing in the replay
+is drawn without the twin doing it** (ADR-0017 decision 2.4, T-0063): a frame is a twin command (`goto_station`,
+`lights`, `tray_release` and the rest), the camera's reading, a person's action that the twin models (stack loaded,
+tray pushed shut, tray pulled out), or the catalog search. `build.py --check` fails on any other frame. The retriever
+popping the retrieved tray is a twin command but mechanically unproven until the bench measures it.
 
 The session: ten cards on the feed tray are picked, photographed over the photo station and filed
 (one pick is forced to miss, and the controller recovers); the catalog is searched; two cards are retrieved, one of
-them from under three others (dig onto scratch, deliver to output, restore). Every frame is a real twin command.
+them from under three others (dig onto scratch, deliver to output, restore). Moves between the two levels go through
+the well in the lift tower and are charged the detour.
 A "Lanes & reports" drawer shows each lane's task progress and report status, read from the repo at build time.
 
-- **Source of truth.** Geometry comes from `simulation/twin/params.py` and `twin.default_pockets()` only (the enclosure values and
-  `ENCLOSED_ROLES` live there too). To change what the
+- **Source of truth.** Geometry comes from `simulation/twin/params.py` and `twin.default_pockets(layout=P.ENCLOSED_LAYOUT)` only;
+  where the head is, whether the station lights are on and how far each tray is out come from the twin's state in each frame. To change what the
   demo shows, change the twin; do not type dimensions into the template. Card stacks are drawn 4× thicker.
 - **CI.** `.github/workflows/demo.yml` runs `build.py --check` on every pull request (the session must end with the
-  catalog matching the machine, the fault recovered and both cards delivered) and publishes the page to
+  catalog matching the machine, the fault recovered, both cards delivered, a stop over the station before every
+  photo, one `tray_release`, and no frame that is not the twin's) and publishes the page to
   GitHub Pages from `main`: https://tylergauntlett.github.io/magic-slot/
 - **Owner.** `sim` lane (ADR-0014). Any lane whose change alters what the machine looks like or does keeps the demo truthful.
-- **Not shown yet** (each is a task or proposal): the real part outlines from `cad/`, distance-based move times,
-  the enclosed layout as the twin's default and the level change through the lift tower as a timed move (T-0063); real shell geometry (T-0065).
+- **Not shown yet** (each is a task): the real part outlines and shell geometry from `cad/` (T-0079, T-0080; the shell is
+  still drawn 3 mm outside the wall with 244 mm bins, finding T-0065), distance-based move times (T-0082), the tray pile
+  drawn 1.8 mm higher.
 - **README pictures.** `python3 demo/preview.py` renders `preview-closed.png` and `preview-xray.png`, shown in the main
   `README.md`. Re-run it in the same PR whenever the machine's form changes.
 

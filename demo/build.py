@@ -2,8 +2,10 @@
 """Build the 3D walk-through of the whole Card Catalog process (ADR-0014).
 
 Drives the machine twin (`simulation/twin`) through a scripted session — intake with a photo per card, a search,
-retrieval of a buried card (dig, deliver, restore), and one injected missed pick that the controller recovers
-from — and records every motion command as a frame. The frames, the wall geometry (taken from the twin's own
+retrieval of a buried card (dig, deliver, restore), one injected missed pick that the controller recovers
+from, and the retrieved tray popped open — and records every twin command as a frame. Nothing is drawn that the
+twin did not do (ADR-0017 decision 2.4): `--check` fails on a frame that is not a twin command, a twin signal, a
+person's action on the twin, or the catalog search. The frames, the wall geometry (taken from the twin's own
 parameters, nothing typed here) and each lane's progress are inlined into `demo/template.html`, giving one
 self-contained page: `demo/dist/index.html`.
 
@@ -50,35 +52,47 @@ FILE_TO = [26, 26, 26, 17, 17, 22, 33, 35, 26, 6]
 RETRIEVE = ["llanowar-elves-m19", "cultivate-m21"]       # the first sits under three cards
 
 
+# Every frame's `op` is one of these. COMMANDS are the firmware commands the twin implements (ICD-03 plus the
+# proposed tray release); SIGNALS are readings a real controller also has; PERSON are things a hand does to the
+# machine, which the twin models as ground-truth actions; CATALOG is the one step that is not motion at all.
+COMMANDS = T.COMMANDS
+SIGNALS = {"visible_printing": "photo"}
+PERSON = {"load": "load", "push_tray": "close", "pull_tray": "pull"}
+CATALOG = {"search"}
+OPS = set(COMMANDS) | set(SIGNALS.values()) | set(PERSON.values()) | CATALOG
+
+
 class Recorder:
-    """Wraps a twin's motion commands and records the machine state after each one."""
+    """Wraps a twin's commands, its camera signal and the person's actions, and records the machine state after each."""
 
     def __init__(self, twin: T.Twin):
         self.t = twin
         self.frames: list[dict] = []
         self.phase = "setup"
         self.note = ""
-        self.slide: dict[str, float] = {}     # tray id -> mm out of the front face (demo concept, not a twin command)
-        for name in ("goto_pocket", "touch", "grip", "lift", "release", "home", "park"):
-            self._wrap(name)
-        original_photo = twin.visible_printing
+        for name in COMMANDS:
+            self._wrap(name, name)
+        for name, op in PERSON.items():
+            self._wrap(name, op)
+        look = twin.visible_printing
 
         def visible_printing():
-            seen = original_photo()
-            if seen and self.phase == "intake":
-                self.frame("photo", self.t.at, f"Camera reads {NAMES.get(seen, seen)}")
+            seen = look()
+            if seen:                                   # the camera read a card: by the twin's rules, at the station with the lights on
+                self.frame("photo", None, f"Camera reads {NAMES.get(seen, seen)}")
             return seen
 
         twin.visible_printing = visible_printing
 
-    def _wrap(self, name):
+    def _wrap(self, name, op):
         fn = getattr(self.t, name)
 
         def wrapped(*args, **kwargs):
             before = len(self.t.events)
             out = fn(*args, **kwargs)
             events = [e[0] for e in self.t.events[before:]]
-            self.frame(name, self.t.at, ", ".join(events))
+            tray = args[0] if name in PERSON else self.t.at
+            self.frame(op, tray, ", ".join(events))
             return out
 
         setattr(self.t, name, wrapped)
@@ -91,30 +105,30 @@ class Recorder:
             "note": self.note,
             "op": op,
             "pocket": pocket,
+            "station": self.t.at_station,
+            "lit": self.t.lit,
             "down": self.t.down,
             "pump": self.t.pump,
             "held": [c.printing for c in self.t.held],
             "events": events,
             "stacks": {str(p.pocket_id): [c.printing for c in p.stack] for p in self.t.pockets.values() if p.stack},
-            "slide": dict(self.slide),
+            "slide": {str(k): v for k, v in self.t.trays.items() if v},      # tray id -> mm out of the front face, from the twin
             "lodged": {str(p.pocket_id): len(p.lodged) for p in self.t.pockets.values() if p.lodged},
         })
 
 
 def run_session() -> tuple[list[dict], dict, C.Controller]:
-    twin = T.Twin(pockets=T.default_pockets(P.ENCLOSED_ROLES), params=P.Params(faults=P.FaultRates(), seed=7, touch_noise_mm=0.0))
+    twin = T.Twin(params=P.Params(faults=P.FaultRates(), seed=7, touch_noise_mm=0.0), layout=P.ENCLOSED_LAYOUT)
+    feed = next(k for k, v in twin.layout.roles.items() if v == "input")
+    twin.pull_tray(feed)                               # before the replay starts: the feed tray is open, hanging off the front edge
     rec = Recorder(twin)
-    feed = next(k for k, v in P.ENCLOSED_ROLES.items() if v == "input")
-    rec.slide = {str(feed): P.TRAY_EJECT_MM}       # the feed tray starts open, hanging off the front edge
     ctl = C.Controller(twin)
     stats = {"missed_recovered": 0}
 
     rec.phase, rec.note = "intake", "The feed tray is out, hanging off the front edge. You set a stack of cards on it; nothing to reach into"
     twin.load(ctl.input, [pid for pid, _ in reversed(DECK)])     # bottom first, so DECK[0] is on top
-    rec.frame("load", ctl.input, "stack placed on the open tray")
-    rec.note = "You push the tray shut; it latches and the machine starts filing"
-    rec.slide = {}
-    rec.frame("close", ctl.input, "tray seated")
+    rec.note = "You push the tray shut; it latches, its switch closes and the machine starts filing"
+    twin.push_tray(ctl.input)
     ids = {}
     for n, (printing, dst) in enumerate(zip([pid for pid, _ in DECK], FILE_TO)):
         rec.note = f"Intake {n + 1}/10: pick from the feed tray, photograph over the station, file in pocket {dst}"
@@ -143,35 +157,34 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
                     if w["above"] else f"Retrieve {NAMES[printing]}: on top of pocket {w['pocket']}, deliver to the retrieved tray")
         ctl.retrieve(ids[printing])
     rec.note = ("Present the retrieved pile: the head presses the tray's latch release and the eject springs pop the tray "
-                f"{P.TRAY_POP_MM:.0f} mm out of the front face (ADR-0016). Concept only: not yet a twin command, and unproven until "
+                f"{P.TRAY_POP_MM:.0f} mm out of the front face (ADR-0016). A twin command now, but mechanically unproven until "
                 "the bench measures the release force and the pop. In the MVP you press the tray face yourself")
-    rec.frame("hook", ctl.output, "press the latch release")
-    rec.slide = {str(ctl.output): P.TRAY_POP_MM}
-    rec.frame("eject", ctl.output, f"tray pops out {P.TRAY_POP_MM:.0f} mm")
+    ctl.present()
     rec.note = f"You pull the tray out the rest of its {P.TRAY_EJECT_MM:.0f} mm on its runners: the whole pile is outside the machine"
-    rec.slide = {str(ctl.output): P.TRAY_EJECT_MM}
-    rec.frame("pull", ctl.output, "tray pulled out by hand")
+    twin.pull_tray(ctl.output)
     rec.phase, rec.note = "done", "Session over: catalog and machine agree; the retrieved pile is waiting on its tray, outside the machine"
     twin.park()
 
-    diff = __import__("catalog").diff(twin, ctl.db)
+    cat = __import__("catalog")
     stats.update({
         "frames": len(rec.frames),
         "machine_seconds": round(twin.clock_s),
         "picks": ctl.picks,
         "retries": ctl.retries,
         "cards": twin.count(),
-        "catalog_matches_machine": not diff,
+        "catalog_matches_machine": not cat.diff(twin, ctl.db) and cat.lost_diff(twin, ctl.db) is None,
         "where": where,
         "output": ctl.output,
+        "level_changes": twin.well_trips,
     })
     return rec.frames, stats, ctl
 
 
 def geometry() -> dict:
     pockets = []
-    for p in T.default_pockets(P.ENCLOSED_ROLES):
-        x, y, z = p.xyz
+    layout = P.ENCLOSED_LAYOUT
+    for p in T.default_pockets(layout=layout, with_station=True):     # the two station positions are drawn, though they are not pockets
+        x, y, z = p.bin_xyz
         pockets.append({"id": p.pocket_id, "label": p.label, "role": p.role, "x": x, "y": y, "z": z,
                         "col": p.col, "row": p.row, "level": p.level})
     return {
@@ -181,13 +194,14 @@ def geometry() -> dict:
         "card": [63.5, 88.9, P.CARD_THICKNESS_MM],       # design card, ADR-0012 [assumed until B-004]
         "travel": [P.TRAVEL_X_MM, P.TRAVEL_Y_MM, P.TRAVEL_Z_MM],
         "blocks": [P.BLOCKS_WIDE, P.BLOCKS_HIGH, P.POCKET_COLS_PER_BLOCK, P.POCKET_ROWS_PER_BLOCK],
-        "seconds_per_move": 12.0,
-        "station": list(P.STATION_POCKETS),                # ADR-0013 in the enclosed layout (ADR-0015)
+        "seconds_per_move": P.Params(faults=P.FaultRates()).seconds_per_move,
+        "speeds": [P.TRACK_SPEED_MM_S, P.LIFT_SPEED_MM_S],
+        "station": list(layout.station),                   # ADR-0013 in the enclosed layout (ADR-0015)
         "enclosure": {"corridor": P.ENCLOSURE_CORRIDOR_MM, "shell": P.ENCLOSURE_SHELL_MM, "base": P.ENCLOSURE_BASE_MM,
                       "tower": P.ENCLOSURE_TOWER_MM, "endcap": P.ENCLOSURE_ENDCAP_MM, "well": P.WELL_X_MM,   # ADR-0016
                       "wall_top": P.POCKET_WALL_TOP_MM, "head_drop": P.HEAD_DROP_MM, "card_gap": P.CARD_CLEARANCE_MM},
         "capacity": P.POCKET_CAPACITY,
-        "trays": list(P.TRAY_POCKETS),
+        "trays": list(layout.trays),
         "eject": P.TRAY_EJECT_MM,
         "source": "simulation/twin/params.py (all [assumed] until bench results)",
     }
@@ -254,12 +268,25 @@ def main() -> int:
         if sorted(delivered) != sorted(RETRIEVE):
             problems.append(f"output pocket holds {delivered}, expected {RETRIEVE}")
         used = {int(k) for f in frames for k in f["stacks"]}
-        if used & set(P.STATION_POCKETS):
+        if used & set(P.ENCLOSED_LAYOUT.station):
             problems.append("a card was filed in a photo-station position")
         if frames[-1]["slide"].get(str(stats["output"])) != P.TRAY_EJECT_MM:
             problems.append("the retrieved tray is not ejected at the end")
-        if not any(f["op"] == "photo" for f in frames):
-            problems.append("no photo frame")
+        drawn_only = sorted({f["op"] for f in frames} - OPS)
+        if drawn_only:
+            problems.append(f"frames that are not twin commands, signals or a person's action: {drawn_only}")
+        photos = [f for f in frames if f["op"] == "photo"]
+        if len(photos) != len(DECK):
+            problems.append(f"{len(photos)} photo frames for {len(DECK)} cards")
+        if not all(f["station"] and f["lit"] and frames[f["i"] - 2]["op"] == "goto_station" for f in photos):
+            problems.append("a photo was taken away from the station, in the dark, or without stopping over the station first")
+        pops = [f for f in frames if f["op"] == "tray_release"]
+        if len(pops) != 1 or pops[0]["slide"] != {str(stats["output"]): P.TRAY_POP_MM}:
+            problems.append("the retrieved tray was not popped by exactly one tray_release command")
+        if any(f["slide"] for f in frames if f["op"] in ("touch", "grip", "lift", "release")):
+            problems.append("the head worked in a pocket while a tray was open")
+        if stats["level_changes"] < 1:
+            problems.append("no level change through the well in the session")
         if problems:
             print("demo check FAILED:\n- " + "\n- ".join(problems))
             return 1
