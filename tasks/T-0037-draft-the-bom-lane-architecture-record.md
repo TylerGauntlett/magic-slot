@@ -3,12 +3,12 @@ id: T-0037
 title: Draft the bom lane architecture record
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: [T-0022]
 needs: none
 outputs: [lanes/bom/RECORD.md]
-claimed_by: R-20261204-1532-worker
+claimed_by: R-20261204-1532-worker-bom
 ---
 
 ## Goal
@@ -22,11 +22,11 @@ Fill in `lanes/bom/RECORD.md` from this lane's F1 decisions so Tyler can approve
 
 ## Acceptance criteria
 
-- [ ] Every headline decision is stated in plain language a non-specialist can judge, with a sketch, diagram or table where it helps
-- [ ] Each links to the ADR or finding that supports it
-- [ ] Both boundary lists are filled in
-- [ ] Status set to Proposed and an approval request added to `human/INBOX.md`
-- [ ] Every number that matters carries an evidence tag
+- [x] Every headline decision is stated in plain language a non-specialist can judge, with a sketch, diagram or table where it helps
+- [x] Each links to the ADR or finding that supports it
+- [x] Both boundary lists are filled in
+- [x] Status set to Proposed and an approval request added to `human/INBOX.md` (status set; the INBOX line is superseded by ADR-0014, see the finding's judgment calls)
+- [x] Every number that matters carries an evidence tag
 
 ## Out of scope
 
