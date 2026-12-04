@@ -3,12 +3,12 @@ id: T-0068
 title: Draw the retriever as an assembly and assert its clearances
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [cad/parts/retriever_envelope.py, lanes/cad/findings/T-0068.md]
-claimed_by:
+claimed_by: R-20261204-1805-worker-cad
 ---
 
 ## Goal
