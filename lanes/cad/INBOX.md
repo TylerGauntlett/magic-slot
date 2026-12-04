@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 addendum 2 (Tyler, 2026-12-04): **front eject trays replace the lid caddies.** Feed, retrieved and reject piles slide out through the front of one input/output bin; the lid is unbroken. T-0065 draws the tray and the input/output bin front → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. T-0065 now draws the caddy → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. T-0065 draws the bin shell, lid and base; every piece ≤ 250 mm → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0014 (2026-12-04): judgment calls C-04 — run SolidCraft **in GitHub Actions** (T-0056 unblocked); C-09 — print in **PLA** (A1 default), PETG only where RK-11 says heat matters → see `human/REVIEW.md`

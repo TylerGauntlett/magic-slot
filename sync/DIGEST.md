@@ -25,9 +25,12 @@ order proposal O-001 (T-0022) not written.
 - **Judgment calls C-01 to C-09** (`human/REVIEW.md`) replace the old questions: 2 GB Pi, US/120 V, comparison arm
   optional, SolidCraft via CI, two wall plugs, tolerant Moxfield CSV, identify at intake only, calipers optional, PLA.
 
-- **Form (Tyler, ADR-0015):** enclosed, stackable tissue-box bins; track and retriever inside a back corridor; feed and
-  retrieved piles under lid openings on top. **The user never reaches inside:** the piles sit in lift-out caddies
-  (MVP); retriever-raised presentation (≤ 45 mm, arm load unproven) is an upgrade. Mechanics in T-0064 (reopens ADR-0003's X rail), shell in T-0065, twin in T-0063.
+- **Form (Tyler, ADR-0015 with addendum 2):** enclosed, stackable tissue-box bins; track and retriever inside a back
+  corridor; **feed, retrieved and reject piles on trays that slide out the front of one input/output bin** (manual
+  push-latch for the MVP, retriever-pushed eject as an unproven upgrade); unbroken lid; the user never reaches inside.
+  Mechanics in T-0064 (reopens ADR-0003's X rail), shell and trays in T-0065, twin in T-0063.
+- **The 3D demo is the common target** all lanes build toward (README, `demo/`). A change that alters the machine's
+  form or process updates the demo in the same PR.
 
 ## Proposed headline decisions (go into lane reports; Tyler reviews after the fact)
 

@@ -116,7 +116,7 @@ const PHASES = [
   { key: "fault",    title: "Fault & recovery", sub: "Missed pick caught by vacuum, retried" },
   { key: "search",   title: "Search",   sub: "Catalog says where each card is" },
   { key: "retrieve", title: "Retrieve", sub: "Dig, deliver to output, restore" },
-  { key: "done",     title: "Done",     sub: "Retrieved caddy presented" },
+  { key: "done",     title: "Done",     sub: "Retrieved tray ejected" },
 ];
 
 // ---------- page text ----------
@@ -124,7 +124,7 @@ document.getElementById("meta").textContent =
   `built ${DATA.built}${DATA.commit ? " from " + DATA.commit : ""} · gates ticked: ${DATA.gates.join(", ") || "none"}`;
 document.getElementById("about").innerHTML =
   `Every motion here is a command sent to the machine twin (<code>simulation/twin</code>), recorded and replayed. ` +
-  `Each bin is a closed box with its own lid or the bin above as its roof; the track and retriever run in a ${G.enclosure.corridor} mm corridor inside the back of the bins, and the feed and retrieved piles sit in lift-out caddies whose handles reach the lid, so you never reach inside; at the end the retriever raises the retrieved caddy ${G.present_raise} mm to present it (ADR-0015, concept — the raise is unproven and the lanes are detailing it). Each pile holds up to ${G.capacity} cards [assumed]. Dimensions come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
+  `Each bin is a closed box with its own lid or the bin above as its roof; the track and retriever run in a ${G.enclosure.corridor} mm corridor inside the back of the bins, and the feed, retrieved and reject piles sit on trays that slide ${G.eject} mm out through the front face, so the pile comes to you; the lid is unbroken, so more bins can stack on top (ADR-0015, concept — the lanes are detailing it; the retriever pushing a tray out is unproven, and in the MVP you press the tray face to pop it open). Each pile holds up to ${G.capacity} cards [assumed]. Dimensions come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
   `(${G.pockets.length} pockets). Machine time uses ${G.seconds_per_move} s per move [assumed]. Card stacks are drawn ${VIS}× thicker. ` +
   `Rebuilt by CI on every change to <code>main</code>; it shows what the lanes have decided so far, not a finished design.`;
 const S = DATA.stats;
@@ -133,7 +133,7 @@ document.getElementById("stats").innerHTML = [
   ["Commands", S.frames], ["Pick attempts", S.picks], ["Retried picks", S.retries],
   ["Cards in machine", S.cards], ["Catalog = machine", S.catalog_matches_machine ? "yes" : "NO"],
 ].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("");
-document.getElementById("legend").innerHTML = Object.entries({ input: "Feed caddy (lifts out through the lid)", output: "Retrieved caddy (lifts out through the lid)", reject: "Reject caddy", scratch: "Scratch (digging)", storage: "Storage" })
+document.getElementById("legend").innerHTML = Object.entries({ input: "Feed tray (slides out the front)", output: "Retrieved tray (slides out the front)", reject: "Reject tray", scratch: "Scratch (digging)", storage: "Storage" })
   .map(([k, v]) => `<div class="sw" style="background:#${ROLE_COLORS[k].toString(16).padStart(6, "0")}"></div><div>${v}</div>`).join("") + `<div class="sw" style="background:#0b0d10;border:1px solid #9fe3d4"></div><div>Photo station (camera in the bin below)</div>`;
 
 // ---------- lanes drawer ----------
@@ -202,37 +202,37 @@ function rrect(w, h, r, path = new THREE.Shape()) {
 function label(text, w = 22, h = 11) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 128;
   const g = c.getContext("2d"); g.fillStyle = "rgba(16,19,23,.78)"; g.fillRect(0, 0, 256, 128);
-  g.fillStyle = "#e6e9ee"; g.font = `600 ${text.length > 3 ? 54 : 76}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 68);
+  g.fillStyle = "#e6e9ee"; g.font = `600 ${text.length > 6 ? 40 : text.length > 3 ? 54 : 76}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 68);
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
 }
 panel(W + 2 * T_, BASE, MD + 2 * T_, 0, -BASE / 2, 0, baseMat);
-const LID_OPEN = { input: "FEED", output: "RETRIEVED", reject: "REJECT" };
+const TRAY_LABEL = { input: "FEED", output: "RETRIEVED", reject: "REJECT" };
+const TRAYS = G.pockets.filter(p => G.trays.includes(p.id));
+const TRAY_H = 46;                               // opening height in the front face: clears the 37.8 mm pocket wall and a full pile
 for (let b = 0; b < G.blocks[0]; b++) {
   const bx = -W / 2 + b * BW + BW / 2;
   for (let lv = 0; lv < levels; lv++) {
     const y = lv * PZ + PZ / 2;
-    panel(BW - 0.6, PZ - 0.6, T_, bx, y, ZF + T_ / 2);
+    const mine = TRAYS.filter(p => p.level === lv && Math.floor(p.col / G.blocks[2]) === b);
+    if (mine.length) {                           // the input/output bin: tray fronts instead of a window
+      const face = rrect(BW - 0.6, PZ - 0.6, 2);
+      for (const p of mine) {
+        const cx = pocketWorld(p).x - bx, hw = (PX - 6) / 2, y0 = -PZ / 2 + 1, hole = new THREE.Path();
+        hole.moveTo(cx - hw, y0); hole.lineTo(cx + hw, y0); hole.lineTo(cx + hw, y0 + TRAY_H); hole.lineTo(cx - hw, y0 + TRAY_H); hole.lineTo(cx - hw, y0);
+        face.holes.push(hole);
+      }
+      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(face, { depth: T_, bevelEnabled: false }), shellMat);
+      m.position.set(bx, y, ZF); m.castShadow = true; shell.add(m);
+    } else {
+      panel(BW - 0.6, PZ - 0.6, T_, bx, y, ZF + T_ / 2);
+      const win = new THREE.Mesh(new THREE.ShapeGeometry(rrect(BW - 44, 30, 15)), glassMat);   // the tissue-box window
+      win.position.set(bx, lv * PZ + 26, ZF + T_ + 0.4); shell.add(win);
+    }
     panel(BW - 0.6, PZ - 0.6, T_, bx, y, ZB - T_ / 2);
     const seam = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BW, PZ, MD + 2 * T_ + 0.4)), seamMat);
     seam.position.set(bx, y, 0); shell.add(seam);
-    // the tissue-box window on the front of every bin
-    const win = new THREE.Mesh(new THREE.ShapeGeometry(rrect(BW - 44, 30, 15)), glassMat);
-    win.position.set(bx, lv * PZ + 26, ZF + T_ + 0.4); shell.add(win);
   }
-  // lid: one per bin on the top level, with openings over the feed, retrieved and reject pockets
-  const lid = rrect(BW - 0.6, MD + 2 * T_, 6);
-  const open = G.pockets.filter(p => p.level === levels - 1 && LID_OPEN[p.role] && Math.floor(p.col / G.blocks[2]) === b);
-  for (const p of open) {
-    const w = pocketWorld(p), hole = rrect(PX - 6, PY - 6, 9, new THREE.Path());
-    hole.curves.forEach(c => { for (const k of ["v1", "v2"]) if (c[k]) { c[k].x += w.x - bx; c[k].y += -w.z; } if (c.aX !== undefined) { c.aX += w.x - bx; c.aY += -w.z; } });
-    lid.holes.push(hole);
-    const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(rrect(PX - 2, PY - 2, 11).getPoints(8).map(v => new THREE.Vector3(v.x, 0, -v.y))),
-      new THREE.LineBasicMaterial({ color: ROLE_COLORS[p.role] }));
-    ring.position.set(w.x, H + T_ + 0.6, w.z); scene.add(ring);
-    const l = label(LID_OPEN[p.role], 60, 15); l.rotation.x = -Math.PI / 2; l.position.set(w.x, H + T_ + 0.7, w.z - PY / 2 - 12); scene.add(l);
-  }
-  const lidMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(lid, { depth: T_, bevelEnabled: false }), shellMat);
-  lidMesh.rotation.x = -Math.PI / 2; lidMesh.position.set(bx, H, 0); lidMesh.castShadow = true; shell.add(lidMesh);
+  panel(BW - 0.6, T_, MD + 2 * T_, bx, H + T_ / 2, 0);                  // unbroken lid
 }
 for (const sx of [-1, 1]) panel(T_, H, MD + 2 * T_, sx * (W / 2 + T_ / 2), H / 2, 0);
 let shellMode = "xray";
@@ -265,19 +265,20 @@ for (const p of G.pockets) {
   l.position.set(w.x, w.y + WALL_H - 8, w.z - PY / 2 + 1.5); scene.add(l);
 }
 
-// ---- caddies: the feed, retrieved and reject piles sit in lift-out trays whose handle reaches the lid ----
-const caddies = {};
-for (const p of G.pockets.filter(p => G.caddies.includes(p.id))) {
+// ---- pull-out trays: the feed, retrieved and reject piles slide out through the front face ----
+const trays = {};
+for (const p of TRAYS) {
   const w = pocketWorld(p), g = new THREE.Group(), cm = mat(0xf4f1ea, { roughness: 0.5 }), gm = mat(ROLE_COLORS[p.role], { emissive: 0x111111 });
   const add = (bw, bh, bd, x, y, z, m = cm) => { const b = box(bw, bh, bd, m); b.position.set(x, y, z); g.add(b); };
-  const cw = PX - 10, cd = PY - 10, ch = H - w.y + T_ + 4;            // posts end in a grip just proud of the lid
+  const cw = PX - 10, cd = PY - 6;
   add(cw, 0.8, cd, 0, 0, 0);                                           // floor
   add(1.5, 30, cd, -cw / 2, 15, 0); add(1.5, 30, cd, cw / 2, 15, 0);   // side rails
-  add(3, ch, 3, -cw / 2 + 1.5, ch / 2, cd / 2 - 1.5); add(3, ch, 3, cw / 2 - 1.5, ch / 2, cd / 2 - 1.5);   // front posts
-  add(cw, 5, 7, 0, ch - 2.5, cd / 2 - 3.5, gm);                        // grip
-  add(22, 3, 5, 0, 1.5, -cd / 2 - 2.5);                                // rear lip the retriever hooks under
+  add(22, 44, 2.5, 0, 22, -cd / 2);                                    // rear tab, taller than the pocket wall: the retriever pushes here
+  add(PX - 7, TRAY_H - 1, T_ + 0.6, 0, TRAY_H / 2 + 0.5, PY / 2 + T_ / 2);   // face, flush with the bin front when shut
+  add(PX - 7, 4, 1, 0, 5, PY / 2 + T_ + 0.6, gm);                      // colour strip
+  const l = label(TRAY_LABEL[p.role], 44, 11); l.position.set(0, 26, PY / 2 + T_ + 0.9); g.add(l);
   g.position.set(w.x, w.y, w.z); scene.add(g);
-  caddies[p.id] = { g, base: w.y, lift: 0, target: 0 };
+  trays[p.id] = { g, base: w.z, slide: 0, target: 0 };
 }
 
 // ---- photo station (ADR-0013 in this layout): open floor behind the feed, camera in the bin below ----
@@ -324,7 +325,7 @@ function drawStacks(fr) {
     stackGroups[pid] = sg; stacksGroup.add(sg);
     cards.forEach((id, k) => { const c = cardMesh(id); c.position.set(w.x, w.y + CT * VIS * (k + 0.5) + 0.5, w.z); sg.add(c); });
   }
-  for (const id in caddies) caddies[id].target = (fr.lift || {})[id] || 0;
+  for (const id in trays) trays[id].target = (fr.slide || {})[id] || 0;
   for (const [pid, n] of Object.entries(fr.lodged || {})) {
     const w = pocketWorld(byId[pid]);
     const c = cardMesh("jam"); c.rotation.z = 0.35; c.position.set(w.x, w.y + WALL_H, w.z); stacksGroup.add(c);
@@ -337,9 +338,9 @@ function drawStacks(fr) {
 const PARK = { x: X0 + (cols - 1) * PX, y: SAFE, z: ZR };
 function target(fr) {
   if (fr.op === "photo") return { x: st.x, y: st.y + SAFE, z: st.z };
-  if (fr.op === "hook" || fr.op === "present") {
+  if (fr.op === "hook" || fr.op === "eject") {            // behind the tray's rear tab, above the pocket wall
     const w = pocketWorld(byId[fr.pocket]);
-    return { x: w.x, y: w.y + (fr.op === "present" ? SAFE : SAFE - G.present_raise), z: w.z - PY / 2 + 4 };
+    return { x: w.x, y: w.y + 39, z: w.z - PY / 2 - 9 + (fr.op === "eject" ? G.eject : 0) };
   }
   if (fr.pocket == null) return PARK;
   const p = byId[fr.pocket], w = pocketWorld(p);
@@ -371,7 +372,7 @@ const phasesEl = document.getElementById("phases");
 phasesEl.innerHTML = PHASES.map(p => `<div class="phase" data-k="${p.key}"><span class="dot"></span><div>${p.title}<small>${p.sub}</small></div></div>`).join("");
 phasesEl.onclick = e => { const el = e.target.closest(".phase"); if (!el) return; const i = F.findIndex(f => f.phase === el.dataset.k); if (i >= 0) go(i, true); };
 const OPS = { goto_pocket: "travel to pocket", touch: "lower until the switch trips", grip: "pump on", lift: "raise to safe height", release: "vent the cup",
-  home: "home all axes", park: "park", photo: "photograph at the station", load: "caddy lowered into the feed well", hook: "hook under the caddy lip", present: "raise the caddy to present the pile", search: "catalog query" };
+  home: "home all axes", park: "park", photo: "photograph at the station", load: "stack set on the open feed tray", close: "tray pushed shut", hook: "get behind the tray", eject: "push the tray out through the front", search: "catalog query" };
 
 function render(i) {
   const fr = F[i];
@@ -402,7 +403,7 @@ function go(i, jump = false) {
   to = target(F[idx]);
   t0 = performance.now();
   render(idx);
-  if (jump) for (const id in caddies) caddies[id].lift = caddies[id].target;
+  if (jump) for (const id in trays) trays[id].slide = trays[id].target;
 }
 const playBtn = document.getElementById("play");
 playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "❚❚ Pause" : "▶ Play"; if (playing && idx >= F.length - 1) go(0, true); };
@@ -410,7 +411,7 @@ document.getElementById("back").onclick = () => go(idx - 1, true);
 document.getElementById("fwd").onclick = () => go(idx + 1);
 scrub.oninput = () => go(+scrub.value, true);
 const speed = () => +document.getElementById("speed").value;
-const stepMs = () => (["goto_pocket", "park"].includes(F[idx].op) ? (Math.floor(from.y / PZ) === Math.floor(to.y / PZ) ? 900 : 1500) : ["photo", "present", "load"].includes(F[idx].op) ? 1100 : 420) / speed();
+const stepMs = () => (["goto_pocket", "park"].includes(F[idx].op) ? (Math.floor(from.y / PZ) === Math.floor(to.y / PZ) ? 900 : 1500) : ["photo", "eject", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
 
 function resize() {
   const r = stage.getBoundingClientRect();
@@ -426,7 +427,12 @@ function loop(now) {
   const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
   pose = along(from, to, e);
   applyPose(pose);
-  for (const id in caddies) { const c = caddies[id]; c.lift += (c.target - c.lift) * Math.min(1, 0.07 * speed()); c.g.position.y = c.base + c.lift; if (stackGroups[id]) stackGroups[id].position.y = c.lift; }
+  for (const id in trays) {
+    const t = trays[id], w = pocketWorld(byId[id]);
+    if (F[idx].op === "eject" && +id === F[idx].pocket) t.slide = Math.max(0, Math.min(G.eject, pose.z - (w.z - PY / 2 - 9)));   // the head pushes it
+    else t.slide += (t.target - t.slide) * Math.min(1, 0.07 * speed());
+    t.g.position.z = t.base + t.slide; if (stackGroups[id]) stackGroups[id].position.z = t.slide;
+  }
   if (playing && k >= 1) { if (idx < F.length - 1) go(idx + 1); else { playing = false; playBtn.textContent = "▶ Replay"; } }
   controls.update();
   renderer.render(scene, camera);

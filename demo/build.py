@@ -58,7 +58,7 @@ class Recorder:
         self.frames: list[dict] = []
         self.phase = "setup"
         self.note = ""
-        self.lift: dict[str, float] = {}      # caddy id -> mm above its seat (demo concept, not a twin command)
+        self.slide: dict[str, float] = {}     # tray id -> mm out of the front face (demo concept, not a twin command)
         for name in ("goto_pocket", "touch", "grip", "lift", "release", "home", "park"):
             self._wrap(name)
         original_photo = twin.visible_printing
@@ -96,7 +96,7 @@ class Recorder:
             "held": [c.printing for c in self.t.held],
             "events": events,
             "stacks": {str(p.pocket_id): [c.printing for c in p.stack] for p in self.t.pockets.values() if p.stack},
-            "lift": dict(self.lift),
+            "slide": dict(self.slide),
             "lodged": {str(p.pocket_id): len(p.lodged) for p in self.t.pockets.values() if p.lodged},
         })
 
@@ -105,17 +105,19 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
     twin = T.Twin(pockets=T.default_pockets(P.ENCLOSED_ROLES), params=P.Params(faults=P.FaultRates(), seed=7, touch_noise_mm=0.0))
     rec = Recorder(twin)
     feed = next(k for k, v in P.ENCLOSED_ROLES.items() if v == "input")
-    rec.lift = {str(feed): 130.0}                 # the feed caddy starts in your hand, above the lid
+    rec.slide = {str(feed): P.TRAY_EJECT_MM}       # the feed tray starts open, hanging off the front edge
     ctl = C.Controller(twin)
     stats = {"missed_recovered": 0}
 
-    rec.phase, rec.note = "intake", "You load a caddy with a stack of cards and lower it into the feed well by its handle; no reaching inside"
+    rec.phase, rec.note = "intake", "The feed tray is out, hanging off the front edge. You set a stack of cards on it; nothing to reach into"
     twin.load(ctl.input, [pid for pid, _ in reversed(DECK)])     # bottom first, so DECK[0] is on top
-    rec.lift = {}
-    rec.frame("load", ctl.input, "caddy seated")
+    rec.frame("load", ctl.input, "stack placed on the open tray")
+    rec.note = "You push the tray shut; it latches and the machine starts filing"
+    rec.slide = {}
+    rec.frame("close", ctl.input, "tray seated")
     ids = {}
     for n, (printing, dst) in enumerate(zip([pid for pid, _ in DECK], FILE_TO)):
-        rec.note = f"Intake {n + 1}/10: pick from the feed pile, photograph over the station, file in pocket {dst}"
+        rec.note = f"Intake {n + 1}/10: pick from the feed tray, photograph over the station, file in pocket {dst}"
         if n == 4:
             rec.phase, rec.note = "fault", "Injected fault: the cup comes up empty. Vacuum says so; the controller retries"
             twin.force_next("missed")
@@ -137,16 +139,16 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
     for printing in RETRIEVE:
         w = where[printing]
         rec.phase = "retrieve"
-        rec.note = (f"Retrieve {NAMES[printing]} from pocket {w['pocket']}: dig {w['above']} onto scratch, deliver to the retrieved pile on top, restore"
-                    if w["above"] else f"Retrieve {NAMES[printing]}: on top of pocket {w['pocket']}, deliver to the retrieved pile on top")
+        rec.note = (f"Retrieve {NAMES[printing]} from pocket {w['pocket']}: dig {w['above']} onto scratch, deliver to the retrieved tray, restore"
+                    if w["above"] else f"Retrieve {NAMES[printing]}: on top of pocket {w['pocket']}, deliver to the retrieved tray")
         ctl.retrieve(ids[printing])
-    rec.note = ("Present the retrieved pile: the retriever hooks the caddy and raises it so the handle stands above the lid. "
-                "Concept only: not yet a twin command, and whether the arm can lift a full caddy is unproven until the pick-rig bench test. "
-                "By hand, the caddy lifts out by the same handle")
-    rec.frame("hook", ctl.output, "hook under the caddy's rear lip")
-    rec.lift = {str(ctl.output): P.CADDY_PRESENT_RAISE_MM}
-    rec.frame("present", ctl.output, f"caddy raised {P.CADDY_PRESENT_RAISE_MM:.0f} mm")
-    rec.phase, rec.note = "done", "Session over: catalog and machine agree; lift the retrieved caddy out by its handle"
+    rec.note = ("Eject the retrieved pile: the retriever gets behind the tray and pushes it out through the front face. "
+                "Concept only: not yet a twin command, and the arm's reach margin and push force are unproven until the "
+                "pick-rig bench test. In the MVP you press the tray face and a push-latch pops it open")
+    rec.frame("hook", ctl.output, "get behind the tray's rear tab")
+    rec.slide = {str(ctl.output): P.TRAY_EJECT_MM}
+    rec.frame("eject", ctl.output, f"tray pushed out {P.TRAY_EJECT_MM:.0f} mm")
+    rec.phase, rec.note = "done", "Session over: catalog and machine agree; the retrieved pile is waiting on its tray, outside the machine"
     twin.park()
 
     diff = __import__("catalog").diff(twin, ctl.db)
@@ -180,8 +182,8 @@ def geometry() -> dict:
         "station": list(P.STATION_POCKETS),                # ADR-0013 in the enclosed layout (ADR-0015)
         "enclosure": {"corridor": P.ENCLOSURE_CORRIDOR_MM, "shell": P.ENCLOSURE_SHELL_MM, "base": P.ENCLOSURE_BASE_MM},
         "capacity": P.POCKET_CAPACITY,
-        "caddies": list(P.CADDY_POCKETS),
-        "present_raise": P.CADDY_PRESENT_RAISE_MM,
+        "trays": list(P.TRAY_POCKETS),
+        "eject": P.TRAY_EJECT_MM,
         "source": "simulation/twin/params.py (all [assumed] until bench results)",
     }
 
@@ -249,8 +251,8 @@ def main() -> int:
         used = {int(k) for f in frames for k in f["stacks"]}
         if used & set(P.STATION_POCKETS):
             problems.append("a card was filed in a photo-station position")
-        if frames[-1]["lift"].get(str(stats["output"])) != P.CADDY_PRESENT_RAISE_MM:
-            problems.append("the retrieved caddy is not presented at the end")
+        if frames[-1]["slide"].get(str(stats["output"])) != P.TRAY_EJECT_MM:
+            problems.append("the retrieved tray is not ejected at the end")
         if not any(f["op"] == "photo" for f in frames):
             problems.append("no photo frame")
         if problems:

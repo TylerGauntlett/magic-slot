@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 addendum 2 (Tyler, 2026-12-04): **front eject trays replace the lid caddies.** Feed, retrieved and reject piles slide out through the front of one input/output bin; the lid is unbroken. T-0064 covers rails, latch, droop and the reach/push bench step → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. T-0064 now covers seating, hook lip, detent and the arm-load bench step → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Your report's form, envelope and axis layout must follow it; T-0064 settles corridor, rail-per-bin and mast (reopens ADR-0003's X rail) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from T-0002: owns 10 of the 27 risks, 8 of them retired only by B-002, which makes B-002 the single most important activity in the project. → see `lanes/sys/findings/T-0002.md`

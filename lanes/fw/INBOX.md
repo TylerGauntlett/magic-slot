@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 addendum 2 (Tyler, 2026-12-04): **front eject trays replace the lid caddies.** Feed, retrieved and reject piles slide out through the front of one input/output bin; the lid is unbroken. Add an eject-tray macro and a tray-seated input to ICD-03 (instead of present-caddy) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. Add a present-caddy macro and a caddy-seated input to ICD-03 → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Level changes need a retract-into-corridor move; add it to the motion command set (ICD-03) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from T-0002: ICD-03 must state that every travel move retracts the reach first (RK-22); → see `lanes/sys/findings/T-0002.md`

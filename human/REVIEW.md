@@ -6,14 +6,16 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 1. See it — the 3D demo
 
+This render is the common target every lane builds toward; it is also at the top of the main `README.md`.
+
 **https://tylergauntlett.github.io/magic-slot/** — rebuilt by CI on every change to `main` (source in `demo/`).
 **One-time switch needed:** agents cannot change repository settings, so the page goes live once you set
 *Settings → Pages → Source* to **GitHub Actions**. Until then, each `demo` workflow run keeps the page as its
 `github-pages` artifact, and the 2026-12-04 build was also published as a Claude artifact.
 
-The machine is closed, stackable bins (ADR-0015). A stack placed in the feed opening on top goes in card by card, each
+The machine is closed, stackable bins (ADR-0015). A stack set on the feed tray, which slides out of the front, goes in card by card, each
 picked, photographed over the photo station and filed; one pick is forced to miss and the
-machine recovers; the catalog is searched; two cards come out to the retrieved pile on top, one dug from under three others and the pocket
+machine recovers; the catalog is searched; two cards come out to the retrieved tray, which is pushed out the front, one dug from under three others and the pocket
 restored. Every motion is a real command to the machine twin, on the wall geometry the lanes have chosen so far.
 The "Lanes & reports" button shows each lane's progress.
 
@@ -78,13 +80,10 @@ no fixed day-one card count (Q-008, 2026-12-01). Remote access stays off the MVP
 - **ADR-0015 (your direction, 2026-12-04):** enclosed, stackable tissue-box bins; track and retriever inside a back
   corridor; feed and retrieved piles under openings on top. The demo shows it (Closed / X-ray / Shell off). The
   mechanics (T-0064) and the printed shell (T-0065) are being designed; `docs/ARCHITECTURE.md` follows when they land.
-- **Caddies (your choice, 2026-12-04):** you never reach inside. Feed, retrieved and reject piles sit in lift-out
-  caddies with handles at the lid. The retriever raising the retrieved caddy about 45 mm is an upgrade, shown in the
-  demo but unproven until a bench step measures whether the arm can lift a full caddy.
-
-- `docs/ARCHITECTURE.md` (T-0050, ADR-0012): seven subsystem rows, three risks and the build-stage line gained
-  "proposal pending in lane report" notes. Nothing you approved was reworded.
-- How the project runs changed (ADR-0014): questions retired, G1–G3 ticked by agents on evidence, G4 and G5 yours.
+- **Front eject trays (your choice, 2026-12-04; replaces the lid caddies):** the feed, retrieved and reject piles
+  slide out through the front of one bin, so the pile comes to you and the lid stays unbroken. MVP is a manual
+  push-latch; the retriever pushing the tray out is an upgrade, shown in the demo but unproven until a bench step
+  measures the arm's reach and push force.
 
 ## How to respond
 

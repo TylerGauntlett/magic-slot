@@ -13,7 +13,7 @@ claimed_by:
 
 ## Goal
 
-Draw the closed tissue-box bin of ADR-0015: shell around the 3 × 2 pocket block and its corridor, front window, how bins register and latch when stacked and placed side by side, the lid with feed / retrieved / reject openings, and the base module. Use the corridor depth in `simulation/twin/params.py`; keep it a named parameter so T-0064 can change it.
+Draw the closed tissue-box bin of ADR-0015: shell around the 3 × 2 pocket block and its corridor, front window, how bins register and latch when stacked and placed side by side, the lid, and the base module. Use the corridor depth in `simulation/twin/params.py`; keep it a named parameter so T-0064 can change it.
 
 ## Context
 
@@ -24,7 +24,7 @@ Draw the closed tissue-box bin of ADR-0015: shell around the 3 × 2 pocket block
 
 - [ ] Parts build in CI and are in the lock file; every printed piece ≤ 250 mm (split and say how pieces join if not)
 - [ ] Two bins stacked and two side by side leave the corridor open between them (asserted in the part file)
-- [ ] Lid openings sit over the feed, retrieved and reject pockets of `ENCLOSED_ROLES`
+- [ ] Tray openings line up with the feed, retrieved and reject pockets of `ENCLOSED_ROLES`
 - [ ] Every number that matters carries an evidence tag
 - [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
 
@@ -34,6 +34,7 @@ Draw the closed tissue-box bin of ADR-0015: shell around the 3 × 2 pocket block
 
 Created by R-20261204-0625-human-assist from ADR-0015 (Tyler's direction, 2026-12-04).
 
-## Added 2026-12-04: caddies (ADR-0015 addendum)
+## Added 2026-12-04: front eject trays (ADR-0015 addendum 2; replaces the caddy item and the lid openings)
 
-- [ ] The caddy is drawn: tray for 100 cards, handle ending at the lid, rear hook lip, seating features; it passes through the lid opening and the pick head reaches every card in it (asserted in the part file)
+- [ ] The lid is unbroken. The input/output bin variant has three tray openings in its front face in place of the window
+- [ ] The tray is drawn: holds 100 cards, face flush when shut, rear tab above the pocket wall, rails; fully extended it clears the bin below and the pick head reaches every card when shut (asserted in the part file)
