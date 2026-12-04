@@ -41,6 +41,10 @@ Lanes run in parallel; **dependent tasks do not**. A task is ready only when eve
 merged to `main`, so work never starts on top of something still in progress or in review. A pull request's task
 is the first `T-nnnn` in its title — keep titles in the form `T-0012: <title>`.
 `.github/workflows/run-lock.yml` enforces all of this by closing a newer claim, whatever a run's instructions say.
+It runs on `pull_request` (opened, reopened, labelled, and every push), from the pull request's merge with `main`.
+Two limits: GitHub starts it only once the pull request has no merge conflict, and a branch cut before T-0078 merged
+is not covered until it merges `main`. So `meta/lock.py` is the first lock and the workflow the backstop; whenever the
+`run lock` check is missing or not green on your pull request, the script is the only lock.
 
 - **Pick**: `python3 meta/lock.py pick` (add `--lane X` if you were told a lane). It prints the one task you may take,
   or exits non-zero: then stop.
@@ -50,8 +54,9 @@ is the first `T-nnnn` in its title — keep titles in the form `T-0012: <title>`
 - **Before every push**: `python3 meta/lock.py mine <number> <role>`. If it fails (your PR was closed, lost its
   label, or an older one appeared), push nothing more and stop.
 - **Release**: workers swap the label `in-progress` → `review` and mark the PR ready. The synthesizer merges its own PR.
-- **Stale**: `lock.py capacity` marks a lock `STALE` after 6 h (worker) or 3 h (synthesizer) without a commit.
-  Only the synthesizer clears a stale worker lock.
+- **Stale**: `lock.py capacity` marks a lock `STALE` after 6 h (worker) or 3 h (synthesizer) without a commit, and
+  a synthesizer lock that never got past its lock commit after 1 h. Only the synthesizer clears a stale lock, of
+  either kind. A stale synthesizer lock no longer holds: `lock.py check synthesizer` reports free and names it.
 - If GitHub cannot be reached, treat the lock as held.
 
 GitHub from a session: `gh api repos/TylerGauntlett/magic-slot/pulls -f title=… -f head=… -f base=main -f body=… -F draft=true`;
@@ -116,9 +121,12 @@ Never stop to ask. Work down this list and use the first rung that gets the task
 
 The synthesizer did not produce the work, so it reviews with fresh eyes.
 
-0. **Lock**: `python3 meta/lock.py check synthesizer`; held → stop. Otherwise create branch `synth/<run-id>`, push an
-   empty-run log commit, open a draft PR labelled `synthesizer`, confirm with `lock.py mine`. All bookkeeping below
-   goes on this branch; merge it yourself as the last step (rebase on `main` first).
+0. **Lock**: `python3 meta/lock.py check synthesizer`; held → stop. If it reports free past a **stale** lock, first
+   comment on that pull request (what the dead run left: commits, anything worth keeping on its branch), remove its
+   `synthesizer` label and close it; the workflow would otherwise close yours as the newer claim. Then create branch
+   `synth/<run-id>`, push an empty-run log commit, open a draft PR labelled `synthesizer`, confirm with
+   `lock.py mine`. All bookkeeping below goes on this branch; merge it yourself as the last step (rebase on `main`
+   first).
 1. **Review each open PR labelled `review`** against the task's acceptance criteria and the hard rules in `CLAUDE.md`.
    Do not merge while a required check (`board`, `cad`, `sim-*`, `demo`) is red.
    Merge in task-id order and rebase as needed; workers in different lanes may both have touched shared files
