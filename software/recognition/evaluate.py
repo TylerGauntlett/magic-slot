@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure the prototype on synthetic cards and print RESULTS.md (T-0017).
 
-    python3 software/recognition/evaluate.py > software/recognition/RESULTS.md      # about 10 minutes
+    python3 software/recognition/evaluate.py > software/recognition/RESULTS-synthetic.md      # about 10 minutes
     python3 software/recognition/evaluate.py --quick                                # about 1 minute, smaller sets
 """
 import argparse

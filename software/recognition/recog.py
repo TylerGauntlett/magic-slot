@@ -202,6 +202,7 @@ class Index:
             return res
         others = [j for j in np.flatnonzero(d <= dist + AMBIGUOUS_MARGIN) if self.records[j]["name"] != name]
         printings = self.by_name[name]
+        n_printings = len({self.records[j]["id"] for j in printings})
         pick, why, sure = row, "", not others
         if others:
             why = "another card is almost as close"
@@ -212,19 +213,21 @@ class Index:
                       for j in printings]
             top = max(scores)
             winners = [j for j, s in zip(printings, scores) if s == top]
-            if top >= 1 and len(winners) == 1:
-                pick = winners[0]
+            # Rows, not printings, are counted by card id: a double-faced card has one row per face (T-0058).
+            winner_ids = {self.records[j]["id"] for j in winners}
+            if top >= 1 and len(winner_ids) == 1:
+                pick = min(winners, key=lambda j: d[j])
                 why = why or ("collector line read" if top == 2 else "collector number read, set code not")
-            elif len(printings) == 1 and top >= 1:
+            elif n_printings == 1 and top >= 1:
                 why = why or "only printing; collector line partly read"
-            elif len(printings) == 1:
+            elif n_printings == 1:
                 why = why or "only printing; collector line not read"
             else:
                 sure = False
                 pick = min(winners, key=lambda j: d[j]) if top > 0 else row
                 why = "several printings and the collector line did not settle it"
-        elif len(printings) > 1:
-            close = [j for j in printings if d[j] <= dist + AMBIGUOUS_MARGIN]
+        elif n_printings > 1:
+            close = {self.records[j]["id"] for j in printings if d[j] <= dist + AMBIGUOUS_MARGIN}
             if len(close) > 1:
                 sure, why = False, "several printings look alike (no OCR)"
             else:
@@ -238,11 +241,33 @@ class Index:
         return res
 
 
+def _open_text(path):
+    import gzip
+    with open(path, "rb") as f:
+        gz = f.read(2) == b"\x1f\x8b"
+    return gzip.open(path, "rt", encoding="utf-8") if gz else open(path, "r", encoding="utf-8")
+
+
 def read_bulk(path):
-    """Yield card objects one at a time from a Scryfall bulk file (one JSON array) without loading it whole."""
+    """Yield card objects one at a time from a Scryfall bulk file without loading it whole.
+
+    Reads both shapes Scryfall has served: one JSON array (documented, and what T-0017 assumed) and one object
+    per line, gzip-compressed (`jsonl_download_uri`, what the live API listed on 2026-12-04, T-0058).
+    """
     dec = json.JSONDecoder()
     buf = ""
-    with open(path, "r", encoding="utf-8") as f:
+    with _open_text(path) as f:
+        first = f.read(1)
+        while first and first.isspace():
+            first = f.read(1)
+        if first == "{":                               # JSON Lines
+            line = first + f.readline()
+            while line:
+                if line.strip():
+                    yield json.loads(line)
+                line = f.readline()
+            return
+        buf = first
         started = False
         while True:
             chunk = f.read(1 << 20)
