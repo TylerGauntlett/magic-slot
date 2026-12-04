@@ -48,7 +48,7 @@ run_klippy() {
   set -e
   "$WORK/venv/bin/python" "$K/klippy/parsedump.py" "$K/out/klipper.dict" "$OUT/out.serial" > "$OUT/commands.txt" 2>/dev/null || true
   # Klipper reports a rejected config or G-code line in its log, not always in its exit code.
-  problems="$(grep -vE '^DEBUG:' "$OUT/klippy.log" | grep -v 'action_raise_error' | grep -nE 'Config error|Internal error|Unknown command|Error on|Unhandled exception|^!! |shutdown|E_[A-Z]+_[A-Z_]+|out of range' || true)"
+  problems="$(grep -vE '^DEBUG:' "$OUT/klippy.log" | grep -nE 'Config error|Internal error|Unknown command|Error on|Error evaluating|Unhandled exception|^!! |shutdown|^WARNING:root:Move out of range' || true)"
   steps="$(grep -c 'queue_step' "$OUT/commands.txt" || true)"
   echo "exit code $rc; controller commands: $(wc -l < "$OUT/commands.txt"); step commands: $steps"
 }
@@ -65,19 +65,24 @@ echo "ok: $CFG loaded and $(grep -cvE '^\s*(;|$)' "$GCODE") G-code lines ran. Ou
 [ "$#" -eq 0 ] || exit 0
 
 # 2. Commands the firmware must refuse: each "; expect: N TEXT" line of refuse.gcode must be reported N times.
+# Klipper logs a macro's own error once as "ERROR:root:Error evaluating '<macro>': gcode.CommandError: <text>"
+# and its own move errors as "WARNING:root:<text>". Batch mode carries on after a refused line and exits non-zero.
 run_klippy "$CFG" "$HERE/refuse.gcode"
-echo "$problems" | head -40
 bad=0
 while read -r _ _ n text; do
-  got="$(grep -vE '^DEBUG:' "$OUT/klippy.log" | grep -v 'action_raise_error' | grep -c -- "$text" || true)"
-  if [ "$got" -ne "$n" ]; then echo "FAIL: expected $n x '$text', Klipper reported $got"; bad=1; fi
+  got="$(grep -cE "^(ERROR:root:Error evaluating .*CommandError: |WARNING:root:)$text" "$OUT/klippy.log" || true)"
+  echo "refused $got x $text"
+  if [ "$got" -ne "$n" ]; then echo "FAIL: expected $n x '$text'"; bad=1; fi
 done < <(grep '^; expect:' "$HERE/refuse.gcode")
+want="$(grep '^; expect:' "$HERE/refuse.gcode" | awk '{s+=$3} END {print s}')"
+all="$(grep -cE "^(ERROR:root:Error evaluating|WARNING:root:Move out of range)" "$OUT/klippy.log" || true)"
+if [ "$all" -ne "$want" ]; then echo "FAIL: $all refusals logged, $want expected"; bad=1; fi
 if echo "$problems" | grep -qE 'Config error|Internal error|Unhandled exception|shutdown'; then echo "FAIL: more than refusals"; bad=1; fi
-[ "$bad" -eq 0 ] || { grep -vE "^DEBUG:" "$OUT/klippy.log" | tail -80; "$HERE/facts.sh" "$K" || true; exit 1; }
+[ "$bad" -eq 0 ] || { grep -vE "^DEBUG:" "$OUT/klippy.log" | grep -E "^(ERROR|WARNING)" | tail -60; "$HERE/facts.sh" "$K" || true; exit 1; }
 echo "ok: every refusal in refuse.gcode was reported, and nothing else went wrong"
 
 # 3. The macros rendered with Jinja2 against a model of the machine (no Klipper needed for this part).
-[ ! -f "$HERE/test_macros.py" ] || "$WORK/venv/bin/python" "$HERE/test_macros.py"
+"$WORK/venv/bin/python" "$HERE/test_macros.py"
 
 # 4. The Klipper documentation and source lines this config relies on.
 "$HERE/facts.sh" "$K" || true

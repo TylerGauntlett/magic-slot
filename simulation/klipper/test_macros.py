@@ -1,0 +1,453 @@
+#!/usr/bin/env python3
+"""Check the ICD-03 commands in config/machine.cfg against a model of the machine.
+
+Klipper's batch mode (run.sh) proves the real program accepts the config and the commands. It cannot show
+where the head physically is: it has no switches and no walls. This file renders the same macros with Jinja2,
+the way Klipper does (whole macro first, then its commands), and runs them on a small model that knows two
+things Klipper does not: where the lift really is when the firmware has lost its position, and what the head
+would hit. It then checks the rules of ICD-03 section 4 on every single move.
+
+    python3 simulation/klipper/test_macros.py        needs jinja2; exits non-zero on the first failure
+
+The model is ours, not Klipper: G1, G28, PROBE, SET_PIN, M84 and the variable commands are re-implemented in
+about a hundred lines below. It is evidence about the macros' logic and geometry, not about Klipper or hardware.
+"""
+import ast
+import random
+import re
+import sys
+from pathlib import Path
+
+import jinja2
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+EPS = 0.011
+
+
+class Refused(Exception):
+    """A command the firmware refused: nothing moved."""
+
+
+class Crash(AssertionError):
+    """The model's head would have hit something, or broke a rule of ICD-03 section 4."""
+
+
+def parse_cfg(path):
+    """Klipper config -> {section: {option: value}}; multi-line values keep their lines."""
+    out, sec, opt = {}, None, None
+    for raw in path.read_text().splitlines():
+        line = raw.split("#")[0].rstrip()
+        if not line.strip():
+            continue
+        if line.startswith("["):
+            sec, opt = line.strip()[1:-1], None
+            out[sec] = {}
+        elif line[0] in " \t":
+            out[sec][opt] += line.strip() + "\n"
+        else:
+            opt, _, val = line.partition(":")
+            out[sec][opt.strip()] = val.strip() + ("\n" if not val.strip() else "")
+    return out
+
+
+def raise_error(msg):
+    raise Refused(msg)
+
+
+class Machine:
+    """The firmware's belief (pos, homed) and the physical truth (pos + err), for a wall of `levels` levels."""
+
+    def __init__(self, cfg=None):
+        self.cfg = cfg or parse_cfg(HERE / "config" / "machine.cfg")
+        self.env = jinja2.Environment("{%", "%}", "{", "}")      # the delimiters Klipper uses
+        self.macros, self.vars = {}, {}
+        for sec, opts in self.cfg.items():
+            if sec.startswith("gcode_macro "):
+                name = sec.split()[1]
+                self.macros[name.upper()] = self.env.from_string(opts["gcode"])
+                self.vars[name] = {k[9:]: ast.literal_eval(v) for k, v in opts.items() if k.startswith("variable_")}
+        self.homing = self.env.from_string(self.cfg["homing_override"]["gcode"])
+        self.idle = self.env.from_string(self.cfg["idle_timeout"]["gcode"])
+        self.lim = {a: (float(self.cfg["stepper_" + a].get("position_min", 0)),
+                        float(self.cfg["stepper_" + a]["position_max"])) for a in "xyz"}
+        self.c = self.vars["_CC"]
+        self.saved = {}
+        self.pins = {"pump": 0.0, "valve": 0.0, "lights": 0.0}
+        self.pos = {"x": 0.0, "y": 0.0, "z": 0.0}      # what the firmware believes
+        self.err = {"x": 0.0, "y": 0.0, "z": 0.0}      # physical = believed + err
+        self.homed = set()
+        self.absolute = True
+        self.in_homing = False
+        self.surface = {}                               # pocket id -> height of the stack top above the floor
+        self.last_probe_z = None
+        self.trace = []                                 # primitive commands, in the order executed
+
+    # --- geometry of the real thing (ADR-0016, ICD-01), in the motion frame ---
+    def ceiling(self, level):
+        """Physical Z at which the lift's upward switch trips on a level (the top one trips at 0)."""
+        return -self.c["pitch_z"] * (self.c["levels"] - 1 - level)
+
+    def travel(self, level):
+        return self.ceiling(level) - self.c["trip"]
+
+    def phys(self, a):
+        return self.pos[a] + self.err[a]
+
+    def phys_level(self):
+        """Which level's headroom the beam is physically in."""
+        for level in range(self.c["levels"]):
+            if self.ceiling(level) - self.c["pitch_z"] < self.phys("z") <= self.ceiling(level) + EPS:
+                return level
+        raise Crash("lift outside the mast: z=%.2f" % self.phys("z"))
+
+    def in_well(self):
+        return abs(self.phys("x")) < EPS
+
+    # --- the firmware as a macro sees it ---
+    def printer(self):
+        return {
+            "toolhead": {"position": dict(self.pos), "homed_axes": "".join(a for a in "xyz" if a in self.homed)},
+            "gcode_macro _CC": dict(self.c),
+            "save_variables": {"variables": dict(self.saved)},
+            "probe": {"last_probe_position": {"z": self.last_probe_z}},
+        }
+
+    def render(self, template, params=None):
+        text = template.render(printer=self.printer(), params=params or {}, action_raise_error=raise_error)
+        return [ln.strip() for ln in text.splitlines() if ln.strip()]
+
+    def send(self, line):
+        """One command from the service. Returns None, or raises Refused with the error text."""
+        self.run(line)
+
+    def run(self, line):
+        words = line.split(";")[0].split()
+        if not words:
+            return
+        cmd, args = words[0].upper(), words[1:]
+        if cmd in self.macros:
+            params = {k.upper(): v for k, v in (a.split("=", 1) for a in args)}
+            for sub in self.render(self.macros[cmd], params):      # whole macro first, then its commands
+                self.run(sub)
+            return
+        self.trace.append(line)
+        if cmd == "G28":
+            if not self.in_homing:
+                self.in_homing = True
+                try:
+                    for sub in self.render(self.homing):
+                        self.run(sub)
+                finally:
+                    self.in_homing = False
+            else:
+                self.home_axis(args[0].lower())
+        elif cmd == "G1":
+            self.move({a[0].lower(): float(a[1:]) for a in args if a[0] in "XYZ"})
+        elif cmd == "G90":
+            self.absolute = True
+        elif cmd == "G91":
+            self.absolute = False
+        elif cmd in ("M400", "G4"):
+            pass
+        elif cmd == "M84":
+            self.homed = set()
+        elif cmd == "SET_PIN":
+            kv = dict(a.split("=") for a in args)
+            self.pins[kv["PIN"]] = float(kv["VALUE"])
+        elif cmd == "SET_GCODE_VARIABLE":
+            kv = dict(a.split("=") for a in args)
+            self.vars[kv["MACRO"]][kv["VARIABLE"]] = ast.literal_eval(kv["VALUE"])
+        elif cmd == "SAVE_VARIABLE":
+            kv = dict(a.split("=") for a in args)
+            assert kv["VARIABLE"] == kv["VARIABLE"].lower(), "Klipper: the VARIABLE must be lowercase"
+            self.saved[kv["VARIABLE"]] = ast.literal_eval(kv["VALUE"])
+        elif cmd == "PROBE":
+            self.probe()
+        else:
+            raise AssertionError("the model does not know %r" % line)
+
+    # --- primitives, each checking the physical rules ---
+    def home_axis(self, a):
+        if a == "z":
+            # Rises until the upward switch trips on whatever is above: the tower top in the well, else this level's ceiling.
+            top = self.ceiling(self.c["levels"] - 1) if self.in_well() else self.ceiling(self.phys_level())
+            self.err["z"], self.pos["z"] = top, 0.0
+        else:
+            self.check_sideways("homing " + a)
+            self.err[a], self.pos[a] = 0.0, 0.0
+        self.homed.add(a)
+
+    def check_sideways(self, what):
+        """ICD-03 section 4: no sideways move with the head below travel height (or above it, into the ceiling)."""
+        z, level = self.phys("z"), self.phys_level()
+        if not (self.travel(level) - EPS <= z <= self.ceiling(level) + EPS):
+            raise Crash("%s with the head at z=%.2f, travel height of level %d is %.2f" % (what, z, level, self.travel(level)))
+
+    def move(self, target):
+        new = dict(self.pos)
+        for a, v in target.items():
+            new[a] = v if self.absolute else self.pos[a] + v
+        moving = [a for a in "xyz" if abs(new[a] - self.pos[a]) > 1e-9]
+        for a in moving:
+            if a not in self.homed:
+                raise Refused("Must home axis first")
+            if not (self.lim[a][0] - 1e-9 <= new[a] <= self.lim[a][1] + 1e-9):
+                raise Refused("Move out of range")
+        if "x" in moving or "y" in moving:
+            assert "z" not in moving, "a diagonal move in Z: not used, not modelled"
+            self.check_sideways("G1 " + str(target))
+        if "z" in moving:
+            level, znew = self.phys_level(), new["z"] + self.err["z"]
+            if self.in_well():
+                if znew > self.ceiling(self.c["levels"] - 1) + EPS:
+                    raise Crash("lift driven into the top of the tower")
+            else:
+                if znew > self.ceiling(level) + EPS:
+                    raise Crash("lift driven into the ceiling of level %d away from the well" % level)
+                if znew < self.travel(level) - self.c["plunge"] - 2.0 - EPS:
+                    raise Crash("head driven through the floor of level %d" % level)
+        self.pos = new
+
+    def probe(self):
+        if "z" not in self.homed:
+            raise Refused("Must home before probe")
+        pocket, level = self.c["pocket"], self.phys_level()
+        floor = self.travel(level) - self.c["plunge"]
+        top = floor + self.surface.get(pocket, 0.0)
+        if self.phys("z") <= top + EPS:
+            raise Refused("Probe triggered prior to movement")
+        self.pos["z"] = top - self.err["z"]
+        self.last_probe_z = self.pos["z"]
+
+    def power_cut(self):
+        """Motors off, position forgotten, variables back to their config values; the lift may sink a little."""
+        self.homed = set()
+        self.pins = dict.fromkeys(self.pins, 0.0)
+        for k in ("at", "pocket", "grip"):
+            self.c[k] = 0
+        self.c["level"] = -1
+        true = {a: self.phys(a) for a in "xyz"}
+        self.pos = {"x": 0.0, "y": 0.0, "z": 0.0}       # Klipper starts at zero, unhomed
+        self.err = true
+
+
+def expect_refusal(m, line, text):
+    before = (dict(m.pos), dict(m.err), len(m.trace))
+    try:
+        m.send(line)
+    except Refused as e:
+        assert str(e).startswith(text), "%s: expected %s, got %s" % (line, text, e)
+        assert (m.pos, m.err) == before[:2], "%s was refused but something moved" % line
+        return
+    raise AssertionError("%s was accepted, expected %s" % (line, text))
+
+
+# ----------------------------------------------------------------------------------------------------------
+
+def test_limits_match_the_twin_and_the_geometry():
+    params = {}
+    exec((ROOT / "simulation" / "twin" / "params.py").read_text(), params)
+    m, c = Machine(), Machine().c
+    over = 3.0
+    assert m.lim["x"] == (0.0, params["TRAVEL_X_ENCLOSED_MM"] + over)
+    assert m.lim["y"] == (0.0, params["TRAVEL_Y_BEAM_MM"] + over)
+    # ADR-0016: lift travel = one level pitch per extra level + the plunge to an empty pocket's floor
+    plunge = (params["POCKET_WALL_TOP_MM"] - 3.0) + params["CARD_CLEARANCE_MM"] + 1.5
+    assert abs(plunge - c["plunge"]) < 1e-9 and abs(plunge - 41.3) < 1e-9
+    travel = params["PITCH_Z_MM"] * (c["levels"] - 1) + plunge
+    assert abs(travel - 141.3) < 1e-9
+    assert m.lim["z"][1] == 0.0 and abs(m.lim["z"][0] + (c["trip"] + travel + 2.0)) < 1e-9
+    assert c["trip"] < params["LID_CLEARANCE_MM"], "the switch must trip before the beam reaches the bin above"
+    assert (c["pitch_x"], c["pitch_y"], c["pitch_z"]) == (params["PITCH_X_MM"], params["PITCH_Y_MM"], params["PITCH_Z_MM"])
+    assert c["x0"] == -params["WELL_X_MM"] and c["station_pocket"] == params["STATION_POCKETS"][0]
+    assert (c["tray_first"], c["tray_last"]) == (params["TRAY_POCKETS"][0], params["TRAY_POCKETS"][-1])
+    assert c["cols"] * c["pitch_x"] - c["pitch_x"] + c["x0"] == params["TRAVEL_X_ENCLOSED_MM"]
+    cfg = m.cfg
+    assert (cfg["stepper_x"]["rotation_distance"], cfg["stepper_y"]["rotation_distance"],
+            cfg["stepper_z"]["rotation_distance"]) == ("40", "40", "8"), "ADR-0012: belts and an 8 mm-lead screw"
+
+
+def test_every_pocket_is_reached_at_its_icd01_centre():
+    m = Machine()
+    m.send("HOME")
+    cols = m.c["cols"]
+    for pid in range(1, 2 * cols * m.c["levels"] + 1):
+        level, row, col = (pid - 1) // (2 * cols), ((pid - 1) // cols) % 2, (pid - 1) % cols
+        m.send("GOTO_POCKET POCKET=%d" % pid)
+        assert (m.pos["x"], m.pos["y"]) == (73 + 72 * col, 10 + 97 * row), pid       # ICD-01 section 2
+        assert abs(m.pos["z"] - (-1.0 - 100 * (m.c["levels"] - 1 - level))) < 1e-9
+        assert (m.c["at"], m.c["pocket"], m.c["level"]) == (2, pid, level)
+
+
+def test_one_filing_cycle_as_icd03_writes_it():
+    m = Machine()
+    m.surface = {14: 12.2, 33: 3.05}
+    for line in ("HOME", "GOTO_POCKET POCKET=14", "TOUCH"):
+        m.send(line)
+    assert abs(m.last_probe_z - (-101.0 - 41.3 + 12.2)) < 1e-9
+    for line in ("GRIP", "LIFT", "GOTO_STATION", "LIGHTS ON=1", "LIGHTS ON=0", "GOTO_POCKET POCKET=33", "TOUCH", "RELEASE", "LIFT", "PARK"):
+        m.send(line)
+    assert m.pins == {"pump": 0.0, "valve": 0.0, "lights": 0.0}
+    assert (m.pos["x"], m.pos["z"], m.c["at"]) == (0.0, -1.0, 1)
+
+
+def test_home_raises_the_lift_before_anything_moves_sideways():
+    m = Machine()
+    m.send("HOME")
+    motion = [t for t in m.trace if t.split()[0] in ("G28", "G1")]
+    assert motion[:6] == ["G28", "G28 Z", "G1 Z-1.0 F3000", "G28 Y", "G28 X", "G28 Z"], motion
+
+
+def test_home_is_safe_from_any_position_after_a_power_cut():
+    rng = random.Random(72)
+    for _ in range(2000):
+        m = Machine()
+        m.send("HOME")
+        pid = rng.randint(1, 36)
+        m.surface[pid] = rng.uniform(0, 30.5)
+        steps = ["GOTO_POCKET POCKET=%d" % pid, "TOUCH", "GRIP", "LIFT", "GOTO_STATION", "GOTO_POCKET POCKET=%d" % rng.randint(1, 36), "TOUCH"]
+        for line in steps[:rng.randint(0, len(steps))]:
+            m.send(line)
+        down = m.phys("z") < m.travel(m.phys_level()) - EPS
+        m.power_cut()
+        if down:
+            m.err["z"] -= rng.uniform(0, 0.5)          # the lift may sink up to 0.5 mm unpowered (TH-P11)
+        m.send("HOME")                                  # raises Crash if any move breaks a rule
+        assert max(abs(v) for v in m.err.values()) < 1e-9, "after HOME the firmware knows where it is"
+        assert (m.phys("x"), m.phys("y"), m.phys("z")) == (0.0, 0.0, -1.0) and m.c["at"] == 1
+
+
+def test_the_old_order_would_have_crashed():
+    """Finding T-0015's sketch homed the reach first. The model must catch that, or it proves nothing."""
+    m = Machine()
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=5"); m.send("TOUCH")
+    m.power_cut()
+    m.homing = m.env.from_string("G28 Y\nG28 Z\nG28 X\n")
+    try:
+        m.send("HOME")
+    except Crash:
+        return
+    raise AssertionError("homing the reach with the cup down in a pocket went unnoticed")
+
+
+def test_refusals_move_nothing():
+    m = Machine()
+    for line in ("GOTO_POCKET POCKET=5", "GOTO_STATION", "TOUCH", "LIFT", "PARK", "TRAY_RELEASE POCKET=28"):
+        expect_refusal(m, line, "E_NOT_HOMED")
+    m.send("HOME")
+    expect_refusal(m, "TOUCH", "E_NOT_AT_POCKET")
+    for bad in ("0", "37", "99", "-3"):
+        expect_refusal(m, "GOTO_POCKET POCKET=" + bad, "E_UNKNOWN_POCKET")
+    expect_refusal(m, "GOTO_POCKET", "E_UNKNOWN_POCKET")
+    m.send("GOTO_POCKET POCKET=5"); m.send("TOUCH")
+    for line in ("GOTO_POCKET POCKET=6", "GOTO_STATION", "PARK", "TRAY_RELEASE POCKET=28"):
+        expect_refusal(m, line, "E_HEAD_DOWN")
+    m.send("LIFT")
+    expect_refusal(m, "TOUCH SAMPLES=9", "E_BAD_PARAMETER")
+    expect_refusal(m, "TRAY_RELEASE POCKET=5", "E_UNKNOWN_POCKET")
+    m.send("GRIP")
+    expect_refusal(m, "TRAY_RELEASE POCKET=28", "E_CARD_HELD")
+    m.send("RELEASE")
+    expect_refusal(m, "SET_POCKET_OFFSET POCKET=5 DX=3.1", "E_BAD_PARAMETER")
+    expect_refusal(m, "SET_POCKET_OFFSET POCKET=40 DX=0.1", "E_UNKNOWN_POCKET")
+    m.send("GOTO_STATION")
+    expect_refusal(m, "TOUCH", "E_NOT_AT_POCKET")       # the station has no floor to touch
+
+
+def test_a_second_touch_needs_no_lift():
+    m = Machine()
+    m.surface[7] = 10.0
+    for line in ("HOME", "GOTO_POCKET POCKET=7", "TOUCH"):
+        m.send(line)
+    first = m.last_probe_z
+    m.send("TOUCH")
+    assert m.last_probe_z == first and m.trace[-2] == "G1 Z%s F3000" % (first + 3.0)
+    m.surface[7] = 30.5 + 9.0                           # a card lodged in the mouth, less than 3 mm under the head
+    m.send("LIFT"); m.send("TOUCH"); m.send("TOUCH")    # the retract stops at travel height
+
+
+def test_calibration_offsets_are_kept_and_applied():
+    m = Machine()
+    m.send("HOME")
+    m.send("SET_POCKET_OFFSET POCKET=36 DX=0.4 DY=-0.25")
+    m.send("SET_POCKET_OFFSET POCKET=9 DX=3.0 DY=3.0")
+    assert m.saved == {"p36_dx": 0.4, "p36_dy": -0.25, "p9_dx": 3.0, "p9_dy": 3.0}
+    m.send("GOTO_POCKET POCKET=36")
+    assert (m.pos["x"], m.pos["y"]) == (73 + 72 * 8 + 0.4, 107 - 0.25)
+    m.send("GOTO_POCKET POCKET=9")                      # the far corner with the largest offset is inside the travel
+    m.send("SET_POCKET_OFFSET POCKET=1 DX=-3.0 DY=-3.0")
+    m.send("GOTO_POCKET POCKET=1")
+    m.power_cut(); m.send("HOME"); m.send("GOTO_POCKET POCKET=36")
+    assert m.pos["x"] == 73 + 72 * 8 + 0.4, "offsets survive a restart"
+
+
+def test_tray_release_presses_and_comes_back_up():
+    m = Machine()
+    m.send("HOME"); m.send("TRAY_RELEASE POCKET=29")
+    zs = [t for t in m.trace if t.startswith("G1 Z")][-2:]
+    assert zs == ["G1 Z-1.5 F300", "G1 Z1.5 F3000"] and m.pos["z"] == -1.0 and m.c["at"] == 0
+    expect_refusal(m, "TOUCH", "E_NOT_AT_POCKET")
+
+
+def test_idle_parks_and_releases_but_never_with_a_card_held():
+    m = Machine()
+    for line in ("HOME", "GOTO_POCKET POCKET=20", "TOUCH", "GRIP", "LIFT"):
+        m.send(line)
+    for sub in m.render(m.idle):
+        m.run(sub)
+    assert m.homed == {"x", "y", "z"}, "pump running: motors stay on"
+    for line in ("GOTO_POCKET POCKET=3", "TOUCH", "RELEASE", "LIFT"):
+        m.send(line)
+    for sub in m.render(m.idle):
+        m.run(sub)
+    assert m.homed == set() and m.in_well() and m.phys("z") == -1.0
+    expect_refusal(m, "GOTO_POCKET POCKET=3", "E_NOT_HOMED")     # nothing moves until HOME (TH-P11)
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=3"); m.send("TOUCH")
+    for sub in m.render(m.idle):                        # head down in a pocket: release in place, do not travel
+        m.run(sub)
+    assert m.homed == set() and not m.in_well()
+    m.send("HOME")
+
+
+def test_no_sequence_of_commands_breaks_a_rule():
+    """Whatever the service sends, in any order, the head never travels low and never changes level outside the well."""
+    known = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKET", "E_CARD_HELD", "E_BAD_PARAMETER",
+             "Probe triggered prior to movement")
+    rng = random.Random(3)
+    sent = refused = 0
+    for _ in range(300):
+        m = Machine()
+        m.surface = {p: rng.uniform(0, 30.5) for p in range(1, 37)}
+        for _ in range(120):
+            line = rng.choice([
+                "HOME", "PARK", "LIFT", "TOUCH", "TOUCH SAMPLES=%d" % rng.randint(0, 6), "GRIP", "RELEASE", "GOTO_STATION",
+                "LIGHTS ON=%d" % rng.randint(0, 1), "GOTO_POCKET POCKET=%d" % rng.randint(-1, 38),
+                "GOTO_POCKET POCKET=%d" % rng.randint(1, 36), "TRAY_RELEASE POCKET=%d" % rng.randint(26, 31),
+                "SET_POCKET_OFFSET POCKET=%d DX=%.2f DY=%.2f" % (rng.randint(1, 36), rng.uniform(-3.5, 3.5), rng.uniform(-3.5, 3.5)),
+                "IDLE", "POWER"])
+            sent += 1
+            try:
+                if line == "POWER":
+                    m.power_cut()
+                elif line == "IDLE":
+                    for sub in m.render(m.idle):
+                        m.run(sub)
+                else:
+                    m.send(line)
+            except Refused as e:
+                refused += 1
+                assert str(e).startswith(known), "%s -> %s" % (line, e)
+            for a in "xy":
+                assert abs(m.err[a]) < 1e-9 or a not in m.homed
+            if m.homed == {"x", "y", "z"}:
+                assert abs(m.err["z"]) < 1e-9, "homed, yet the firmware's lift height is wrong"
+    return sent, refused
+
+
+if __name__ == "__main__":
+    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+    for name, fn in tests:
+        out = fn()
+        print("ok  %s%s" % (name, "  (%d commands sent, %d refused)" % out if out else ""))
+    print("%d checks passed against the model" % len(tests))

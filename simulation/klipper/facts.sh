@@ -5,7 +5,7 @@ set -uo pipefail
 K="$1"
 sec() {  # sec FILE 'heading regex'  -> that section up to the next heading of the same or higher level
   awk -v pat="$2" '
-    /^#+ / { if (on && length($1) <= lvl) on=0; if (!on && index($0, pat) == 1) { on=1; lvl=length($1) } }
+    /^##+ / { if (on && length($1) <= lvl) on=0; if (!on && index($0, pat) == 1) { on=1; lvl=length($1) } }
     on' "$K/docs/$1" | head -"${3:-80}"
   echo "-----"
 }
@@ -42,3 +42,7 @@ grep -n -A8 'def _respond_error' "$K/klippy/gcode.py"
 grep -n -B3 -A25 'def _process_data' "$K/klippy/gcode.py" | head -60
 echo "=== FACTS: stock config for the SKR Mini E3 V3.0"
 cat "$K/config/generic-bigtreetech-skr-mini-e3-v3.0.cfg"
+echo "=== FACTS: what a macro error looks like to the caller"
+sed -n 60,100p "$K/klippy/extras/gcode_macro.py"
+grep -n -B4 -A30 'def get_status' "$K/klippy/extras/output_pin.py" | head -60
+grep -n -A12 'is_fileinput' "$K/klippy/gcode.py" | head -60
