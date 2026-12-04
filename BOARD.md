@@ -11,31 +11,31 @@ Gates ticked: G0
 | app | Proposed | no |
 | bom | Proposed | no |
 | cad | Proposed | no |
-| demo | Draft | no |
-| docs | Draft | no |
+| demo | Proposed | no |
+| docs | Proposed | no |
 | elec | Proposed | no |
 | fw | Proposed | no |
 | mech | Proposed | no |
-| qa | Draft | no |
-| sim | Draft | no |
+| qa | Proposed | no |
+| sim | Proposed | no |
 | sys | Proposed | no |
 | vision | Proposed | no |
 
 ## Ready
 
-- `T-0103` [demo] P0 — Show every part of the full build in the blueprint: motors, drives, electronics, power and plumbing
-- `T-0038` [docs] P1 — Draft the docs lane architecture record
-- `T-0039` [qa] P1 — Draft the qa lane architecture record
-- `T-0046` [sim] P1 — Draft the sim lane architecture record
-- `T-0079` [cad] P1 — Export part meshes and an assembly manifest for the blueprint
+- `T-0080` [demo] P0 — Draw the demo from the CAD meshes instead of by hand
+- `T-0081` [demo] P0 — Check collisions along the replayed motion in CI
+- `T-0110` [demo] P0 — State each bought part's position once: bring the blueprint's inventory in line with cad's manifest
+- `T-0077` [bom] P1 — Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius
 - `T-0082` [sim] P1 — Take move times from distance and the firmware limits
-- `T-0090` [qa] P1 — Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys
 - `T-0091` [sim] P1 — Move the twin's own older tests to the enclosed layout
 - `T-0093` [mech] P1 — Decide what carries an upper level, and bring ADR-0016 to the drawn shell
 - `T-0095` [cad] P1 — Write bench request B-005: does the front shelf joint carry a full upper bin
 - `T-0096` [sys] P1 — Write down which document wins and what the G2 freeze covers (ADR-0021), and bring the interfaces index up to date
 - `T-0098` [fw] P1 — Decide how calibration works: what is measured, how, and where it is kept
 - `T-0104` [sim] P1 — Bring the twin to the motion interface as amended: new commands, error names and heights
+- `T-0111` [demo] P1 — Test the blueprint page in CI and correct the inventory's evidence tags
+- `T-0113` [qa] P1 — Correct three pass marks that cannot work as written, and bring the qa report up to date
 - `T-0042` [sim] P2 — Build the synthetic camera
 - `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
 - `T-0052` [elec] P2 — Verify the control board's electrical limits
@@ -48,7 +48,6 @@ Gates ticked: G0
 - `T-0070` [mech] P2 — Decide how a jammed pocket and a dropped card are reached in the enclosed machine
 - `T-0071` [elec] P2 — Add tray switches, the tower's track motor and the cable loops to the electrical design
 - `T-0074` [vision] P2 — Build the full-size hash index in CI and report name collisions
-- `T-0077` [bom] P2 — Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius
 - `T-0085` [app] P2 — File a card whose name is sure and printing is not, and queue it for review
 - `T-0087` [elec] P2 — Design the wiring and protection, and settle the three no-solder doubts
 - `T-0088` [elec] P2 — Decide where the photo station sits in the enclosed machine
@@ -57,10 +56,14 @@ Gates ticked: G0
 - `T-0097` [sys] P2 — Add the missing risks, apply the evidence-audit corrections, and state the machine's cost and depth in the architecture
 - `T-0100` [sim] P2 — Let the twin fail a command on demand and enter a firmware shutdown
 - `T-0101` [vision] P2 — Audit renumbered sets in CI and fill the list from data
-- `T-0106` [docs] P2 — Draft the assembly guide's printed-shell chapters
 - `T-0107` [qa] P2 — Harden the restored run lock: tests in CI, a live synthesizer is never called stale, leftovers cleared
 - `T-0108` [vision] P2 — Decide how a new recognition index reaches the machine, and define the station background
 - `T-0109` [fw] P2 — Add the held-card reach limit and a bounded touch to the motion commands
+- `T-0112` [cad] P2 — Register the retriever in the assembly manifest and make the manifest complete by rule
+- `T-0114` [qa] P2 — Run the first release checks in CI: assumed values, unknown part IDs, the register and the guides
+- `T-0115` [docs] P2 — Apply the eight format changes the first real chapters showed, and fix the guide checker
+- `T-0116` [docs] P2 — Decide how the guides reach the reader
+- `T-0117` [fw] P2 — Choose a firmware install route that needs no compiling, with pinned versions
 - `T-0076` [app] P3 — Sketch the app's eight screens and the two prompts
 
 ## F0
@@ -97,13 +100,13 @@ Gates ticked: G0
 | [T-0035](tasks/T-0035-draft-the-vision-lane-architecture-record.md) | vision | done |  | Draft the vision lane architecture record |
 | [T-0036](tasks/T-0036-draft-the-app-lane-architecture-record.md) | app | done |  | Draft the app lane architecture record |
 | [T-0037](tasks/T-0037-draft-the-bom-lane-architecture-record.md) | bom | done |  | Draft the bom lane architecture record |
-| [T-0038](tasks/T-0038-draft-the-docs-lane-architecture-record.md) | docs | ready |  | Draft the docs lane architecture record |
-| [T-0039](tasks/T-0039-draft-the-qa-lane-architecture-record.md) | qa | ready |  | Draft the qa lane architecture record |
+| [T-0038](tasks/T-0038-draft-the-docs-lane-architecture-record.md) | docs | done |  | Draft the docs lane architecture record |
+| [T-0039](tasks/T-0039-draft-the-qa-lane-architecture-record.md) | qa | done |  | Draft the qa lane architecture record |
 | [T-0040](tasks/T-0040-run-klipper-in-simulation-inside-an.md) | sim | done |  | Run Klipper in simulation inside an agent session |
 | [T-0041](tasks/T-0041-build-the-machine-twin-with-fault.md) | sim | done |  | Build the machine twin with fault injection |
 | [T-0042](tasks/T-0042-build-the-synthetic-camera.md) | sim | ready |  | Build the synthetic camera |
 | [T-0043](tasks/T-0043-define-hardware-adapters-and-the-pi.md) | sim | ready |  | Define hardware adapters and the Pi parity check |
-| [T-0046](tasks/T-0046-draft-the-sim-lane-architecture-record.md) | sim | ready |  | Draft the sim lane architecture record |
+| [T-0046](tasks/T-0046-draft-the-sim-lane-architecture-record.md) | sim | done |  | Draft the sim lane architecture record |
 | [T-0050](tasks/T-0050-resolve-the-f1-cross-lane-contradictions.md) | sys | done |  | Resolve the F1 cross-lane contradictions |
 | [T-0051](tasks/T-0051-write-the-measure-real-cards-bench-request.md) | mech | done |  | Write the measure-real-cards bench request |
 | [T-0052](tasks/T-0052-verify-the-control-boards-electrical-limits.md) | elec | ready |  | Verify the control board's electrical limits |
@@ -133,9 +136,9 @@ Gates ticked: G0
 | [T-0076](tasks/T-0076-sketch-the-apps-eight-screens-and-the-two-prompts.md) | app | ready |  | Sketch the app's eight screens and the two prompts |
 | [T-0077](tasks/T-0077-verify-the-adr-0016-parts-by-lookup.md) | bom | ready |  | Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius |
 | [T-0078](tasks/T-0078-find-why-the-run-lock-workflow-fails-at-startup.md) | qa | done |  | Find why the run-lock workflow fails at startup and restore it |
-| [T-0079](tasks/T-0079-export-part-meshes-and-an-assembly-manifest.md) | cad | ready |  | Export part meshes and an assembly manifest for the blueprint |
-| [T-0080](tasks/T-0080-draw-the-demo-from-the-cad-meshes.md) | demo | todo | waits on T-0079 | Draw the demo from the CAD meshes instead of by hand |
-| [T-0081](tasks/T-0081-check-collisions-along-the-replayed-motion.md) | demo | todo | waits on T-0079 | Check collisions along the replayed motion in CI |
+| [T-0079](tasks/T-0079-export-part-meshes-and-an-assembly-manifest.md) | cad | done |  | Export part meshes and an assembly manifest for the blueprint |
+| [T-0080](tasks/T-0080-draw-the-demo-from-the-cad-meshes.md) | demo | ready |  | Draw the demo from the CAD meshes instead of by hand |
+| [T-0081](tasks/T-0081-check-collisions-along-the-replayed-motion.md) | demo | ready |  | Check collisions along the replayed motion in CI |
 | [T-0082](tasks/T-0082-take-move-times-from-distance-and-the-firmware-limits.md) | sim | ready |  | Take move times from distance and the firmware limits |
 | [T-0083](tasks/T-0083-show-blueprint-changes-on-every-pull-request.md) | demo | todo | waits on T-0080 | Show blueprint changes on every pull request |
 | [T-0084](tasks/T-0084-add-the-blueprint-panel-to-the-demo.md) | sim | done |  | Add the blueprint panel: each lane's outcome, shared numbers and how settled they are |
@@ -144,7 +147,7 @@ Gates ticked: G0
 | [T-0087](tasks/T-0087-design-the-wiring-and-protection.md) | elec | ready |  | Design the wiring and protection, and settle the three no-solder doubts |
 | [T-0088](tasks/T-0088-decide-the-photo-station-position.md) | elec | ready |  | Decide where the photo station sits in the enclosed machine |
 | [T-0089](tasks/T-0089-lay-out-the-base-module.md) | mech | ready |  | Lay out the base module: show that everything in it fits |
-| [T-0090](tasks/T-0090-align-thresholds-and-bench-requests.md) | qa | ready |  | Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys |
+| [T-0090](tasks/T-0090-align-thresholds-and-bench-requests.md) | qa | done |  | Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys |
 | [T-0091](tasks/T-0091-move-the-twins-older-tests-to-the-enclosed-layout.md) | sim | ready |  | Move the twin's own older tests to the enclosed layout |
 | [T-0092](tasks/T-0092-move-the-service-to-the-enclosed-layout.md) | app | todo | waits on T-0091 | Move the service to the enclosed layout, drive the photo station, then make it the twin's default |
 | [T-0093](tasks/T-0093-decide-what-carries-an-upper-level.md) | mech | ready |  | Decide what carries an upper level, and bring ADR-0016 to the drawn shell |
@@ -157,13 +160,21 @@ Gates ticked: G0
 | [T-0100](tasks/T-0100-let-the-twin-fail-on-demand.md) | sim | ready |  | Let the twin fail a command on demand and enter a firmware shutdown |
 | [T-0101](tasks/T-0101-audit-renumbered-sets-in-ci.md) | vision | ready |  | Audit renumbered sets in CI and fill the list from data |
 | [T-0102](tasks/T-0102-roll-up-the-machines-parts.md) | bom | todo | waits on T-0086 | Roll up every part of the finished machine into one total |
-| [T-0103](tasks/T-0103-show-every-part-of-the-full-build-in-the-blueprint.md) | demo | ready |  | Show every part of the full build in the blueprint: motors, drives, electronics, power and plumbing |
+| [T-0103](tasks/T-0103-show-every-part-of-the-full-build-in-the-blueprint.md) | demo | done |  | Show every part of the full build in the blueprint: motors, drives, electronics, power and plumbing |
 | [T-0104](tasks/T-0104-bring-the-twin-to-the-amended-motion-interface.md) | sim | ready |  | Bring the twin to the motion interface as amended: new commands, error names and heights |
 | [T-0105](tasks/T-0105-adopt-the-amended-motion-interface-in-the-service.md) | app | todo | waits on T-0104 | Adopt the amended motion interface in the service's motion adapter |
-| [T-0106](tasks/T-0106-draft-the-assembly-guides-printed-shell-chapters.md) | docs | ready |  | Draft the assembly guide's printed-shell chapters |
+| [T-0106](tasks/T-0106-draft-the-assembly-guides-printed-shell-chapters.md) | docs | done |  | Draft the assembly guide's printed-shell chapters |
 | [T-0107](tasks/T-0107-harden-the-restored-run-lock.md) | qa | ready |  | Harden the restored run lock: tests in CI, a live synthesizer is never called stale, leftovers cleared |
 | [T-0108](tasks/T-0108-decide-how-the-index-reaches-the-machine.md) | vision | ready |  | Decide how a new recognition index reaches the machine, and define the station background |
 | [T-0109](tasks/T-0109-add-the-held-card-reach-limit-and-a-bounded-touch.md) | fw | ready |  | Add the held-card reach limit and a bounded touch to the motion commands |
+| [T-0110](tasks/T-0110-state-each-bought-parts-position-once.md) | demo | ready |  | State each bought part's position once: bring the blueprint's inventory in line with cad's manifest |
+| [T-0111](tasks/T-0111-test-the-blueprint-page-in-ci.md) | demo | ready |  | Test the blueprint page in CI and correct the inventory's evidence tags |
+| [T-0112](tasks/T-0112-register-the-retriever-in-the-assembly-manifest.md) | cad | ready |  | Register the retriever in the assembly manifest and make the manifest complete by rule |
+| [T-0113](tasks/T-0113-correct-three-pass-marks-and-refresh-the-qa-report.md) | qa | ready |  | Correct three pass marks that cannot work as written, and bring the qa report up to date |
+| [T-0114](tasks/T-0114-run-the-first-release-checks-in-ci.md) | qa | ready |  | Run the first release checks in CI: assumed values, unknown part IDs, the register and the guides |
+| [T-0115](tasks/T-0115-apply-the-eight-format-changes-to-the-guide-style.md) | docs | ready |  | Apply the eight format changes the first real chapters showed, and fix the guide checker |
+| [T-0116](tasks/T-0116-decide-how-the-guides-reach-the-reader.md) | docs | ready |  | Decide how the guides reach the reader |
+| [T-0117](tasks/T-0117-choose-the-firmware-install-route.md) | fw | ready |  | Choose a firmware install route that needs no compiling, with pinned versions |
 
 ## F2
 
@@ -175,4 +186,4 @@ Gates ticked: G0
 
 | Task | Lane | Status | Waiting on | Title |
 | --- | --- | --- | --- | --- |
-| [T-0044](tasks/T-0044-check-picker-clearance-across-the-whole.md) | sim | todo | gate G2 | Check picker clearance across the whole wall |
+| [T-0044](tasks/T-0044-check-picker-clearance-across-the-whole.md) | sim | dropped |  | Check picker clearance across the whole wall |
