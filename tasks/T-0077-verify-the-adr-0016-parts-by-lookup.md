@@ -3,12 +3,12 @@ id: T-0077
 title: Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [lanes/bom/findings/T-0077.md]
-claimed_by:
+claimed_by: R-20261204-1537-worker-bom
 ---
 
 ## Goal
