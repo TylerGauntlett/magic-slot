@@ -16,7 +16,8 @@ retrieves specific cards on request from a companion app.
   open `demo/dist/index.html`). It replays intake, a recovered fault, search and retrieval, with Closed / X-ray /
   Shell-off views.
 - **The form** ([ADR-0015](docs/decisions/ADR-0015-enclosed-modular-bins.md)): closed, stackable bins shaped like
-  large tissue boxes; the track and retriever run inside a corridor at the back of the bins; the feed, retrieved and
+  large tissue boxes; the retriever's mast runs inside a corridor at the back of the bins and changes level in a slim
+  lift tower at the left end ([ADR-0016](docs/decisions/ADR-0016-bin-module-mechanics.md)); the feed, retrieved and
   reject piles sit on trays that slide out of the front, so nobody reaches inside.
 - It is a concept at the current level of fidelity, not a finished design. Dimensions are `[assumed]` until bench
   tests replace them. If your change alters what the machine looks like or does, update the twin or

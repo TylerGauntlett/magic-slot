@@ -142,12 +142,15 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
         rec.note = (f"Retrieve {NAMES[printing]} from pocket {w['pocket']}: dig {w['above']} onto scratch, deliver to the retrieved tray, restore"
                     if w["above"] else f"Retrieve {NAMES[printing]}: on top of pocket {w['pocket']}, deliver to the retrieved tray")
         ctl.retrieve(ids[printing])
-    rec.note = ("Eject the retrieved pile: the retriever gets behind the tray and pushes it out through the front face. "
-                "Concept only: not yet a twin command, and the arm's reach margin and push force are unproven until the "
-                "pick-rig bench test. In the MVP you press the tray face and a push-latch pops it open")
-    rec.frame("hook", ctl.output, "get behind the tray's rear tab")
+    rec.note = ("Present the retrieved pile: the head presses the tray's latch release and the eject springs pop the tray "
+                f"{P.TRAY_POP_MM:.0f} mm out of the front face (ADR-0016). Concept only: not yet a twin command, and unproven until "
+                "the bench measures the release force and the pop. In the MVP you press the tray face yourself")
+    rec.frame("hook", ctl.output, "press the latch release")
+    rec.slide = {str(ctl.output): P.TRAY_POP_MM}
+    rec.frame("eject", ctl.output, f"tray pops out {P.TRAY_POP_MM:.0f} mm")
+    rec.note = f"You pull the tray out the rest of its {P.TRAY_EJECT_MM:.0f} mm on its runners: the whole pile is outside the machine"
     rec.slide = {str(ctl.output): P.TRAY_EJECT_MM}
-    rec.frame("eject", ctl.output, f"tray pushed out {P.TRAY_EJECT_MM:.0f} mm")
+    rec.frame("pull", ctl.output, "tray pulled out by hand")
     rec.phase, rec.note = "done", "Session over: catalog and machine agree; the retrieved pile is waiting on its tray, outside the machine"
     twin.park()
 
@@ -180,7 +183,9 @@ def geometry() -> dict:
         "blocks": [P.BLOCKS_WIDE, P.BLOCKS_HIGH, P.POCKET_COLS_PER_BLOCK, P.POCKET_ROWS_PER_BLOCK],
         "seconds_per_move": 12.0,
         "station": list(P.STATION_POCKETS),                # ADR-0013 in the enclosed layout (ADR-0015)
-        "enclosure": {"corridor": P.ENCLOSURE_CORRIDOR_MM, "shell": P.ENCLOSURE_SHELL_MM, "base": P.ENCLOSURE_BASE_MM},
+        "enclosure": {"corridor": P.ENCLOSURE_CORRIDOR_MM, "shell": P.ENCLOSURE_SHELL_MM, "base": P.ENCLOSURE_BASE_MM,
+                      "tower": P.ENCLOSURE_TOWER_MM, "endcap": P.ENCLOSURE_ENDCAP_MM, "well": P.WELL_X_MM,   # ADR-0016
+                      "wall_top": P.POCKET_WALL_TOP_MM, "head_drop": P.HEAD_DROP_MM, "card_gap": P.CARD_CLEARANCE_MM},
         "capacity": P.POCKET_CAPACITY,
         "trays": list(P.TRAY_POCKETS),
         "eject": P.TRAY_EJECT_MM,
