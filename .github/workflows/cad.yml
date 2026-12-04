@@ -1,6 +1,11 @@
 name: cad
 # Builds every printed part from source, enforces the 250 mm size limit and the geometry lock (ADR-0004).
+# Also builds what the 3D demo draws from (ADR-0017, T-0079): the `blueprint` artifact holds assembly.json and
+# meshes/*.glb. Another workflow gets it by calling this one (`uses: ./.github/workflows/cad.yml`) and then
+# downloading the artifact `blueprint` in a job that `needs` it.
 on:
+  workflow_call:
+  workflow_dispatch:
   pull_request:
     paths: ["cad/**", "simulation/twin/params.py", ".github/workflows/cad.yml"]
   push:
@@ -20,11 +25,20 @@ jobs:
           cache: pip
           cache-dependency-path: cad/requirements.txt
       - run: pip install -r cad/requirements.txt pytest
-      - name: Build parts (fails on oversize, invalid or unlocked geometry)
+      - name: Build parts, web meshes and assembly.json (fails on oversize, invalid or unlocked geometry)
         run: python3 cad/build.py
       - name: Build test coupons (cad/coupons has its own lock file)
         run: python3 cad/build.py --parts cad/coupons --out cad/out/coupons --lock cad/coupons/manifest.lock.json
-      - name: Pipeline tests (includes the oversize part that must be rejected)
+      - name: Blueprint size
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          t = json.load(open("cad/out/blueprint/assembly.json"))["totals"]
+          print(f"Blueprint: {t['instances']} instances of {t['parts']} parts ({t['instances_designed']} designed, "
+                f"{t['instances_placeholder']} placeholder), {t['mesh_files']} meshes, "
+                f"{t['mesh_bytes'] / 1e6:.2f} MB of 10 MB allowed, {t['triangles']} triangles")
+          PY
+      - name: Pipeline tests (oversize part rejected; static parts do not interfere; pockets match the twin)
         run: python3 -m pytest cad/tests -q
       - name: Show that the size check fails on an oversize part
         run: |
@@ -34,4 +48,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: print-files
-          path: cad/out/
+          path: |
+            cad/out/
+            !cad/out/blueprint/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blueprint
+          path: cad/out/blueprint/
+          if-no-files-found: error

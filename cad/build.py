@@ -4,6 +4,11 @@
   python3 cad/build.py                      build cad/parts into cad/out, compare with cad/manifest.lock.json
   python3 cad/build.py --update-lock        accept the current geometry as the new reference
   python3 cad/build.py --parts DIR --out DIR --no-lock     build some other folder (used by the tests)
+  python3 cad/build.py --no-blueprint       print files only
+
+Building cad/parts also writes what the 3D demo draws from (ADR-0017, T-0079) into <out>/blueprint/: one web mesh
+per drawn part (meshes/*.glb) and assembly.json, which places every instance of every part in the MVP wall. See
+cad/assembly.py; `python3 cad/assembly.py --check` adds the interference and pocket checks.
 
 Exit code 0 only if every part builds, is a valid solid, fits the size limit and matches the lock file.
 Each part is a Python file defining `build()` that returns one build123d solid in print orientation.
@@ -58,6 +63,23 @@ def build_one(path, out):
     }, errors
 
 
+def blueprint(out):
+    """Web meshes and the assembly manifest for the demo. Returns True if it failed."""
+    sys.path.insert(0, str(HERE))
+    try:
+        import assembly
+        manifest, problems = assembly.export(out)
+    except Exception as exc:
+        print(f"FAIL blueprint: {type(exc).__name__}: {exc}")
+        return True
+    t = manifest["totals"]
+    print(f"{'FAIL' if problems else 'ok  '} blueprint  {t['instances']} instances of {t['parts']} parts, "
+          f"{t['mesh_files']} meshes, {t['mesh_bytes'] / 1e6:.2f} MB")
+    for p in problems:
+        print(f"     {p}")
+    return bool(problems)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--parts", type=Path, default=HERE / "parts")
@@ -65,6 +87,7 @@ def main():
     ap.add_argument("--lock", type=Path, default=HERE / "manifest.lock.json")
     ap.add_argument("--no-lock", action="store_true")
     ap.add_argument("--update-lock", action="store_true")
+    ap.add_argument("--no-blueprint", action="store_true", help="skip the web meshes and assembly.json")
     args = ap.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -95,6 +118,8 @@ def main():
             changed = sorted(k for k in set(locked) | set(manifest) if locked.get(k) != manifest.get(k))
             print(f"FAIL geometry differs from {args.lock.name} for: {', '.join(changed)}")
             print("     if the change is intended, run: python3 cad/build.py --update-lock")
+    if not failed and not args.no_blueprint and args.parts.resolve() == (HERE / "parts").resolve():
+        failed = blueprint(args.out / "blueprint")
     sys.exit(1 if failed else 0)
 
 
