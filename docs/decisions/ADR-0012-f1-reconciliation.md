@@ -147,6 +147,9 @@ owner's assumption cannot work.**
 - First allocation, applied to B-001 and B-002 in this change. T-0022 starts the BOM register from this table
   and may split a row into several IDs, but must keep the IDs below.
 
+*[2026-12-04, T-0066: the S-015 and S-016 rows were the other way round here. They are swapped to match B-002 and
+`release/bom/bom.csv`, which every later document follows: S-015 is the switch, S-016 the spring.]*
+
 | ID | Part | Was |
 | --- | --- | --- |
 | S-001 | Raspberry Pi 4 (with its power supply and microSD card) | B-001 P-01, B-002 E-02 |
@@ -163,8 +166,8 @@ owner's assumption cannot work.**
 | S-012 | Fitting, M5 male to 4 mm push-in | B-002 V-08 |
 | S-013 | Silicone tube, 3 mm ID × 5 mm OD | B-002 V-09 |
 | S-014 | Y or T splitter (not yet sourced) | B-002 V-10 |
-| S-015 | Plunger spring (chosen by T-0054) | B-002 M-01 |
-| S-016 | Cup contact switch (chosen by T-0054) | B-002 M-01 |
+| S-015 | Cup contact switch (chosen by T-0054) | B-002 M-01 |
+| S-016 | Plunger spring (chosen by T-0054) | B-002 M-01 |
 | S-017 | Control board, BIGTREETECH SKR Mini E3 V3.0 | B-002 E-01 |
 | S-018 | 24 V supply, Mean Well GST90A24-P1M | B-002 E-01 |
 | P-001 | Card stand for the recognition bench | B-001 P-06 |
