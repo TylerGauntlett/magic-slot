@@ -22,7 +22,8 @@ session starts cold and gets all context from files here.
   split). `needs: human:…` does not exist any more.
 - **The whole repo is agent-owned** (Tyler, G0). The synthesizer may merge any passing PR, including changes to
   requirements, architecture and ADRs, and ticks the agent gates G1–G3 when their exit criteria are met. Three things
-  stay with Tyler: **spending money** (orders are proposals until he approves them in `human/REVIEW.md`),
+  stay with Tyler: **spending money** (orders are proposals until he approves them in `human/REVIEW.md`; he places none until the design is
+  integration tested and the plans are final, and does not want them shown as "awaiting approval"),
   **physical work** (print, buy, assemble, measure), and the human gates **G4, G5** and the lane-report ticks
   `L-<lane>`. None of these stops virtual work in any lane. Changes to `docs/REQUIREMENTS.md` or
   `docs/ARCHITECTURE.md` are listed in `human/REVIEW.md` so he sees them.
