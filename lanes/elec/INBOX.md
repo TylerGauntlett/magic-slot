@@ -2,6 +2,10 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Boards, supply, pump and cable loops need a placeholder or a part in the CAD assembly so the blueprint shows them (T-0079) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
+- from T-0059: three tray seated switches need inputs; they are not in ADR-0005's pin count (T-0071) → see `lanes/app/findings/T-0059.md`
+- from T-0064: one "trays seated" input (three switches in series) is ADR-0016's proposal, which cannot tell the service *which* tray is open; track motor sits in the tower's base; three cable loops (T-0071) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
+- from T-0065: the base has side ports (40 × 40 mm corridor, 74 × 20 mm cables) but no barrel-jack hole and no board mounts; say where they go → see `lanes/cad/findings/T-0065.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Electronics live in a base module of the same footprint; cables and tube run inside the corridor (T-0052, T-0033) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0014 (2026-12-04): judgment call C-05 — **two wall plugs** (24 V adapter for the machine, official supply for the Pi); no mains wiring or soldered regulator for the Pi → see `human/REVIEW.md`
 - from T-0002: RK-18 is retired by T-0053 only once ADR-0013 is approved in the record; → see `lanes/sys/findings/T-0002.md`

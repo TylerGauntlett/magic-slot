@@ -2,6 +2,12 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Shared numbers shown in the blueprint must each have one owning lane (T-0084 fails the build otherwise) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
+- from T-0058: **RK-14 is confirmed, not retired** (wrong printing reported confident for 9.2 % of real images); RK-17 can be closed; ICD-06 needs a result shape "name certain, printing one of these ids" (T-0066, and T-0023 for the ICD) → see `lanes/vision/findings/T-0058.md`
+- from T-0059: ICD-03 needs `LIFT`, `GOTO_STATION` and fixed error strings that say whether the firmware shut down or only refused a command; the double-pick risk's mitigation is now repair at the place → see `lanes/app/findings/T-0059.md`
+- from T-0064: ADR-0003 and ADR-0015 need pointers to ADR-0016; `docs/ARCHITECTURE.md` describes neither the lift tower nor the fixed beam (T-0066) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
+- from T-0065: ADR-0015's concept section should record the separate back panel and the tray runners (T-0066) → see `lanes/cad/findings/T-0065.md`
+- from synthesizer: ADR-0016 gives the wall depth as 244 mm; the drawn lid and base are 250 mm (3 + 194 + 50 + 3). T-0067 settles it; use its number in the ICD for the envelope → see `lanes/cad/findings/T-0065.md`
 - from ADR-0014 (2026-12-04): questions no longer exist; contradictions are settled by a `sys` decision, recorded as a judgment call where it is a matter of preference → see `docs/decisions/ADR-0014-autonomous-lanes.md`
 - from T-0002: no document keeps a pocket and capacity budget while three open changes each remove pockets (RK-25); → see `lanes/sys/findings/T-0002.md`
 - from T-0003: the synthesizer's review step should say "do not merge unless the `validate task board` check is green". → see `lanes/qa/findings/T-0003.md`

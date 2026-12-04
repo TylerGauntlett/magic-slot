@@ -5,17 +5,20 @@ confident / not-confident flag, or says it found no card. It is the first workin
 `docs/ARCHITECTURE.md`: card outline → straighten → perceptual hash against a reference library → OCR of the
 collector line to tell reprints apart → low confidence goes to review.
 
-**It has never seen a Magic card.** Agent sessions cannot download from Scryfall, so the reference library and
-the test photos are stand-in cards drawn by `synth.py`. The code paths for real data exist and are tested on
-stand-in files in the real layout; the accuracy figures are for stand-ins only.
+**It has seen real card images, but never a photograph of a physical card.** Agent sessions cannot download
+from Scryfall, so the unit tests and `RESULTS-synthetic.md` use stand-in cards drawn by `synth.py`. A GitHub
+Actions job (`vision-real`, T-0058) downloads a cached sample of real Scryfall images and scores degraded copies
+of them: that is `RESULTS.md`. Photographs from the machine's own camera are bench request B-001.
 
 | File | What |
 | --- | --- |
 | `recog.py` | The pipeline: `locate`, `warp`, `hash_card`, `ocr_collector_line`, `Index.identify`, and `read_bulk` (streams a Scryfall bulk file) |
 | `synth.py` | Draws stand-in cards and turns them into "camera photos" at three difficulty levels |
 | `cli.py` | `demo-data`, `build-index`, `identify` |
-| `evaluate.py` | Runs the accuracy and speed scenarios and prints `RESULTS.md` |
-| `RESULTS.md` | Generated output of the last full run |
+| `evaluate.py` | Runs the accuracy and speed scenarios on stand-in cards and prints `RESULTS-synthetic.md` |
+| `real_eval.py` | Chooses a sample from Scryfall's Default Cards, downloads its images, scores degraded copies, prints `RESULTS.md`. Run by `.github/workflows/vision-real.yml` |
+| `RESULTS.md` | Results on real card images, copied from the linked CI run |
+| `RESULTS-synthetic.md` | Results on stand-in cards (T-0017) |
 | `test_recog.py` | 11 tests |
 
 Needs Python 3 with `numpy`, `opencv-python` and `Pillow`, and the `tesseract` program with English data
@@ -28,7 +31,7 @@ Run from the repository root.
 ```
 python3 -m pytest software/recognition                                            # tests, about 10 s
 python3 software/recognition/evaluate.py --quick                                  # small run, about 2 min
-python3 software/recognition/evaluate.py > software/recognition/RESULTS.md        # full run, about 10 min
+python3 software/recognition/evaluate.py > software/recognition/RESULTS-synthetic.md        # full run, about 10 min
 
 # the same steps on files, as they would run on real data
 python3 software/recognition/cli.py demo-data /tmp/demo --n 200
@@ -39,20 +42,28 @@ python3 software/recognition/cli.py identify --index /tmp/demo/index.npz /tmp/de
 `identify` prints one JSON line per photo: `id`, `name`, `set`, `collector_number`, `confident`, `confidence`,
 `reason`, `hash_distance`, `seconds`.
 
-### Running it on real Scryfall data (not done yet)
+### Running it on real Scryfall data
 
-On a machine that can reach Scryfall:
+This needs a machine that can reach Scryfall. In this project that is the `vision-real` workflow: it runs on any
+pull request that touches `software/recognition/`, and by hand from the Actions tab. To refresh `RESULTS.md`,
+copy `results-real.md` from the run's `vision-real-results` artifact (or its job summary).
 
-1. Download the **Default Cards** bulk file. Its address changes daily and is listed by Scryfall's bulk-data
-   endpoint `[verified: https://www.scryfall.com/docs/api/bulk-data, 2026-12-01]`.
-2. Put each card's "normal" image (488 × 680 JPG `[verified: https://scryfall.com/docs/api/images, 2026-12-01]`)
-   in one folder as `<id>.jpg`. No download script is included: Scryfall's rules for fetching images in bulk
-   were not on the pages read, and must be checked first.
-3. `cli.py build-index --bulk default-cards.json --images <folder> --out index.npz`
-4. `cli.py identify --index index.npz <photos>`
+```
+python3 software/recognition/real_eval.py sample --out DATA      # 1 API request + the bulk file; writes sample.json
+python3 software/recognition/real_eval.py fetch  --data DATA      # images of the sample; skips files already there
+python3 software/recognition/real_eval.py eval   --data DATA      # prints RESULTS.md
+```
 
-Cards without an image file, or marked `missing` or `placeholder` by Scryfall, are skipped and counted.
-Double-faced cards are not handled: where their images sit in the card object was not verified.
+The rules of Scryfall that these commands follow are quoted at the top of `real_eval.py`. In short: image
+addresses come from the bulk file, not from the card API; files come from `*.scryfall.io`; everything is cached;
+an HTTP 429 stops the download; no image, original or degraded, is stored outside the cache or published.
+
+Things the first real run settled (details in `lanes/vision/findings/T-0058.md`):
+
+- The bulk-data listing no longer carried `download_uri` on 2026-12-04; it listed `jsonl_download_uri`, a
+  gzip-compressed file with one card per line. `recog.read_bulk` reads both shapes.
+- A double-faced card has no top-level `image_uris`; each entry of `card_faces` has its own. The index holds
+  one row per face, both with the card's `id`.
 
 ## How it decides
 
@@ -72,7 +83,23 @@ All thresholds are at the top of `recog.py` and are `[assumed]`: they were set o
 
 ## Results in short
 
-Full tables: `RESULTS.md`. 2,000 stand-in printings, 40 % of them reprints sharing art; 1,500 test photos in all.
+**Real card images** (T-0058; full tables and the run link: `RESULTS.md`). 3,478 reference images of 1,018 card
+names from Scryfall; test photos are degraded copies of the same scans, not camera photographs.
+
+| Scenario | Name right | Exact printing right | Confident, wrong name | Confident, wrong printing | Sent to review |
+| --- | --- | --- | --- | --- | --- |
+| Expected conditions, 1,200 photos | 99.8 % | 88.2 % | 0 | **110** | 412 |
+| Harsh conditions, 400 photos | 94.5 % | 80.8 % | 0 | 23 | 212 |
+| Expected, hash only, no OCR, 400 photos | 99.5 % | 90.0 % | 0 | 0 | 192 |
+| Expected, matte black background, 400 photos | 93.5 % | 80.0 % | 0 | 35 | 180 |
+
+**The confident flag cannot be trusted for the printing yet.** 201 of the 211 confident-and-wrong results name a
+printing with the same printed collector number as the true one: promo, prerelease and "The List" versions print
+the ordinary card's number and set code. The card *name* was never confidently wrong. 94 ms per card and 102 MB
+with the index loaded, on an x86-64 CI runner, not a Pi.
+
+
+Stand-in cards (T-0017); full tables: `RESULTS-synthetic.md`. 2,000 stand-in printings, 40 % of them reprints sharing art; 1,500 test photos in all.
 
 | Scenario | Name right | Exact printing right | Confident and wrong | Sent to review |
 | --- | --- | --- | --- | --- |
@@ -87,13 +114,12 @@ bulk-style file took 3.7 s and 63 MB of memory.
 
 ## What this does not show
 
-- **Accuracy on real cards.** Stand-in art is random shapes, so two different cards never look alike; real
-  sets have near-identical art (basic lands, alternate frames, showcase versions). Name accuracy here is an
-  upper bound.
-- **OCR on real print.** The stand-in collector line is clean DejaVu Sans at about 1.4 mm; real cards use a
-  different typeface, have set codes and numbers in formats not modelled here (letters, stars, promo marks),
-  and old cards have no collector line at all `[assumed]`.
+The stand-in results do not show accuracy on real cards or OCR on real print; `RESULTS.md` now does, for scans.
+Still not shown by either:
+
+- **Photographs.** The real-image test degrades Scryfall's own scans; a camera photo differs in colour, focus,
+  glare, foil and wear (B-001).
+- **A full index.** 3,478 images were indexed, of about 101,510 printings; collisions at full size are unmeasured.
 - **Camera effects**: lens softness in the corners, real glare on foil, curl, colour cast. The "photos" are
   drawn at half the planned camera resolution, which is the one pessimistic choice.
 - **Speed and memory on a Raspberry Pi 4.**
-- **Anything about a real index**: how many of the roughly 100,000 `[assumed]` printings collide at 256 bits.

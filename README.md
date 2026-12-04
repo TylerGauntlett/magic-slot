@@ -5,7 +5,8 @@ retrieves specific cards on request from a companion app.
 
 ## What we are building
 
-**This render is the common target every lane builds toward.** It is generated from the machine twin
+**This is the project's blueprint: the direction and outcome every lane builds toward**
+([ADR-0017](docs/decisions/ADR-0017-demo-is-the-blueprint.md)). It is generated from the machine twin
 (`simulation/twin`), so it shows what the lanes have actually decided, and it is rebuilt on every change to `main`.
 
 [![The machine closed, with the retrieved tray out](demo/preview-closed.png)](https://tylergauntlett.github.io/magic-slot/)
@@ -16,7 +17,8 @@ retrieves specific cards on request from a companion app.
   open `demo/dist/index.html`). It replays intake, a recovered fault, search and retrieval, with Closed / X-ray /
   Shell-off views.
 - **The form** ([ADR-0015](docs/decisions/ADR-0015-enclosed-modular-bins.md)): closed, stackable bins shaped like
-  large tissue boxes; the track and retriever run inside a corridor at the back of the bins; the feed, retrieved and
+  large tissue boxes; the retriever's mast runs inside a corridor at the back of the bins and changes level in a slim
+  lift tower at the left end ([ADR-0016](docs/decisions/ADR-0016-bin-module-mechanics.md)); the feed, retrieved and
   reject piles sit on trays that slide out of the front, so nobody reaches inside.
 - It is a concept at the current level of fidelity, not a finished design. Dimensions are `[assumed]` until bench
   tests replace them. If your change alters what the machine looks like or does, update the twin or

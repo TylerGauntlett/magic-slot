@@ -124,7 +124,7 @@ document.getElementById("meta").textContent =
   `built ${DATA.built}${DATA.commit ? " from " + DATA.commit : ""} · gates ticked: ${DATA.gates.join(", ") || "none"}`;
 document.getElementById("about").innerHTML =
   `Every motion here is a command sent to the machine twin (<code>simulation/twin</code>), recorded and replayed. ` +
-  `Each bin is a closed box with its own lid or the bin above as its roof; the track and retriever run in a ${G.enclosure.corridor} mm corridor inside the back of the bins, and the feed, retrieved and reject piles sit on trays that slide ${G.eject} mm out through the front face, so the pile comes to you; the lid is unbroken, so more bins can stack on top (ADR-0015, concept — the lanes are detailing it; the retriever pushing a tray out is unproven, and in the MVP you press the tray face to pop it open). Each pile holds up to ${G.capacity} cards [assumed]. Dimensions come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
+  `Each bin is a closed box with its own lid or the bin above as its roof; the retriever's mast runs in a ${G.enclosure.corridor} mm corridor inside the back of the bins on a track in the base, its beam reaches over the pockets, and it changes level in the lift tower at the left end, and the feed, retrieved and reject piles sit on trays that slide ${G.eject} mm out through the front face, so the pile comes to you; the lid is unbroken, so more bins can stack on top (ADR-0015, concept — the lanes are detailing it; mechanics in ADR-0016; the retriever releasing a tray's latch is unproven, and in the MVP you press the tray face to pop it open). Each pile holds up to ${G.capacity} cards [assumed]. Dimensions come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
   `(${G.pockets.length} pockets). Machine time uses ${G.seconds_per_move} s per move [assumed]. Card stacks are drawn ${VIS}× thicker. ` +
   `Rebuilt by CI on every change to <code>main</code>; it shows what the lanes have decided so far, not a finished design.`;
 const S = DATA.stats;
@@ -174,9 +174,11 @@ const cols = G.blocks[0] * G.blocks[2], rows = G.blocks[3], levels = G.blocks[1]
 const W = cols * PX, D = rows * PY, MD = D + E.corridor, BW = G.blocks[2] * PX, H = levels * PZ;
 const X0 = -W / 2 + PX / 2;
 const ZB = -MD / 2, ZF = MD / 2;                 // back (service corridor) and front (facing you)
-const ZM = ZB + 10, ZR = ZB + E.corridor - 16;   // mast line; head position when retracted into the corridor
+const ZM = ZB + 15;                              // mast line, inside the corridor
+const TW = E.tower, CAPW = E.endcap;               // lift tower (left end) and end cap (right end), ADR-0016
+const XL = -W / 2 - TW, XR = W / 2 + CAPW, XC = (XL + XR) / 2, WT = XR - XL;
 const ZP = ZB + E.corridor;                      // where the pockets start
-const FLOOR = 3, WALL_H = 37.8;                  // pocket wall height: T-0057
+const FLOOR = 3, WALL_H = E.wall_top - FLOOR;    // pocket wall height: T-0057
 const pocketWorld = p => ({ x: X0 + p.col * PX, z: ZP + PY / 2 + p.row * PY, y: p.level * PZ });
 const byId = Object.fromEntries(G.pockets.map(p => [p.id, p]));
 const STATION = new Set(G.station);
@@ -205,7 +207,7 @@ function label(text, w = 22, h = 11) {
   g.fillStyle = "#e6e9ee"; g.font = `600 ${text.length > 6 ? 40 : text.length > 3 ? 54 : 76}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 68);
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
 }
-panel(W + 2 * T_, BASE, MD + 2 * T_, 0, -BASE / 2, 0, baseMat);
+panel(WT + 2 * T_, BASE, MD + 2 * T_, XC, -BASE / 2, 0, baseMat);
 const TRAY_LABEL = { input: "FEED", output: "RETRIEVED", reject: "REJECT" };
 const TRAYS = G.pockets.filter(p => G.trays.includes(p.id));
 const TRAY_H = 46;                               // opening height in the front face: clears the 37.8 mm pocket wall and a full pile
@@ -234,7 +236,18 @@ for (let b = 0; b < G.blocks[0]; b++) {
   }
   panel(BW - 0.6, T_, MD + 2 * T_, bx, H + T_ / 2, 0);                  // unbroken lid
 }
-for (const sx of [-1, 1]) panel(T_, H, MD + 2 * T_, sx * (W / 2 + T_ / 2), H / 2, 0);
+// lift tower and end cap: one segment per level, same depth and height as a bin (ADR-0016)
+for (const [x0, w] of [[XL, TW], [W / 2, CAPW]]) {
+  const cx = x0 + w / 2;
+  for (let lv = 0; lv < levels; lv++) {
+    const y = lv * PZ + PZ / 2;
+    panel(w - 0.6, PZ - 0.6, T_, cx, y, ZF + T_ / 2); panel(w - 0.6, PZ - 0.6, T_, cx, y, ZB - T_ / 2);
+    const seam = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, PZ, MD + 2 * T_ + 0.4)), seamMat);
+    seam.position.set(cx, y, 0); shell.add(seam);
+  }
+  panel(w - 0.6, T_, MD + 2 * T_, cx, H + T_ / 2, 0);
+}
+panel(T_, H, MD + 2 * T_, XL - T_ / 2, H / 2, 0); panel(T_, H, MD + 2 * T_, XR + T_ / 2, H / 2, 0);
 let shellMode = "xray";
 function setShell(mode) {
   shellMode = mode;
@@ -273,7 +286,7 @@ for (const p of TRAYS) {
   const cw = PX - 10, cd = PY - 6;
   add(cw, 0.8, cd, 0, 0, 0);                                           // floor
   add(1.5, 30, cd, -cw / 2, 15, 0); add(1.5, 30, cd, cw / 2, 15, 0);   // side rails
-  add(22, 44, 2.5, 0, 22, -cd / 2);                                    // rear tab, taller than the pocket wall: the retriever pushes here
+  add(3, 3, 8, cw / 2, 31.5, -cd / 2 + 6, gm);                         // latch release at the rear corner, below the travelling card: the head presses it
   add(PX - 7, TRAY_H - 1, T_ + 0.6, 0, TRAY_H / 2 + 0.5, PY / 2 + T_ / 2);   // face, flush with the bin front when shut
   add(PX - 7, 4, 1, 0, 5, PY / 2 + T_ + 0.6, gm);                      // colour strip
   const l = label(TRAY_LABEL[p.role], 44, 11); l.position.set(0, 26, PY / 2 + T_ + 0.9); g.add(l);
@@ -286,7 +299,7 @@ const stTop = byId[G.station[0]], st = pocketWorld(stTop);
 const camBody = box(26, 10, 26, mat(0x2b2f36)); camBody.position.set(st.x, 6, st.z); scene.add(camBody);
 const lens = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 6, 24), mat(0x0d0f12, { metalness: 0.5 })); lens.position.set(st.x, 14, st.z); scene.add(lens);
 const camLight = new THREE.PointLight(0xffffff, 0, 300); camLight.position.set(st.x, 30, st.z); scene.add(camLight);
-const SAFE = WALL_H + 8;                         // cup height above a pocket floor when travelling (inside the 49 mm headroom)
+const SAFE = WALL_H + E.card_gap + 0.3;          // cup height above a pocket floor when travelling (ADR-0016 headroom budget)
 const coneH = st.y + SAFE - 18;
 const cone = new THREE.Mesh(new THREE.ConeGeometry(40, coneH, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fe3d4, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false }));
 cone.rotation.x = Math.PI; cone.position.set(st.x, 18 + coneH / 2, st.z); scene.add(cone);
@@ -295,17 +308,21 @@ cone.rotation.x = Math.PI; cone.position.set(st.x, 18 + coneH / 2, st.z); scene.
   const e = box(w, h, d, mat(c)); e.position.set(x, -BASE + 8 + h / 2, 10); scene.add(e);
 });
 
-// ---- track and retriever, inside the corridor at the back of the bins ----
+// ---- track in the base, mast in the corridor, fixed beam over the pockets, lift tower at the left end (ADR-0016) ----
 const metal = mat(0x8a939d, { metalness: 0.5, roughness: 0.35 });
-const railLo = box(W, 6, 10, metal); railLo.position.set(0, 3, ZM); scene.add(railLo);
-const railHi = box(W, 4, 10, metal); railHi.position.set(0, H - 4, ZM); scene.add(railHi);
+const ZT = ZP + 30;                              // track rail: in the base, under the rear pockets
+const railLo = box(WT - 20, 10, 10, metal); railLo.position.set(XC, -38, ZT); scene.add(railLo);
+const railHi = box(WT - 20, 10, 10, metal); railHi.position.set(XC, H - 12, ZM); scene.add(railHi);   // top guide under the lid
 const picker = new THREE.Group(); scene.add(picker);
-const mast = box(12, H - 10, 12, metal); mast.position.set(0, H / 2, ZM); picker.add(mast);
+const mast = box(12, H + 16, 12, metal); mast.position.set(0, (H - 24 - 40) / 2, ZM); picker.add(mast);
+const cart = box(40, 6, ZT - ZM + 30, metal); cart.position.set(0, -30, (ZT + ZM) / 2); picker.add(cart);
 const carriage = new THREE.Group(); picker.add(carriage);
-const carBody = box(26, 22, 16, mat(0x5fb3a1)); carBody.position.set(0, 24, ZM + 2); carriage.add(carBody);
-const arm = box(10, 6, 1, mat(0xf2f4f7, { emissive: 0x333333 })); carriage.add(arm);
+const BEAM_Y = E.head_drop + 3;                  // beam band above the relaxed cup lip
+const carBody = box(40, 30, 14, mat(0x5fb3a1)); carBody.position.set(0, BEAM_Y - 12, ZM + 13); carriage.add(carBody);
+const BEAM_L = ZP + D - 12 - (ZM + 6);           // fixed beam: lift carriage to the front row; it never retracts
+const arm = box(34, 5, BEAM_L, mat(0xf2f4f7, { emissive: 0x333333 })); arm.position.set(0, BEAM_Y, ZM + 6 + BEAM_L / 2); carriage.add(arm);
 const head = new THREE.Group(); carriage.add(head);
-const headBody = box(24, 20, 24, mat(0xf0a35e, { emissive: 0x3a2008 })); headBody.position.y = 14; head.add(headBody);
+const headBody = box(24, E.head_drop - 8, 24, mat(0xf0a35e, { emissive: 0x3a2008 })); headBody.position.y = 5 + (E.head_drop - 8) / 2; head.add(headBody);
 const cup = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 5, 6, 20), mat(0x2c2f35)); cup.position.y = 2; head.add(cup);
 const heldGroup = new THREE.Group(); head.add(heldGroup);
 
@@ -335,12 +352,13 @@ function drawStacks(fr) {
 }
 
 // ---------- pose per frame ----------
-const PARK = { x: X0 + (cols - 1) * PX, y: SAFE, z: ZR };
+const WX = X0 + E.well, ZREAR = ZP + PY / 2;     // the well in the lift tower; the head parks there over the rear row line
+const PARK = { x: WX, y: SAFE, z: ZREAR };
 function target(fr) {
   if (fr.op === "photo") return { x: st.x, y: st.y + SAFE, z: st.z };
-  if (fr.op === "hook" || fr.op === "eject") {            // behind the tray's rear tab, above the pocket wall
+  if (["hook", "eject", "pull"].includes(fr.op)) {        // over the tray; "hook" dips to press the latch release
     const w = pocketWorld(byId[fr.pocket]);
-    return { x: w.x, y: w.y + 39, z: w.z - PY / 2 - 9 + (fr.op === "eject" ? G.eject : 0) };
+    return { x: w.x, y: w.y + SAFE - (fr.op === "hook" ? 2.5 : 0), z: w.z };
   }
   if (fr.pocket == null) return PARK;
   const p = byId[fr.pocket], w = pocketWorld(p);
@@ -352,17 +370,16 @@ let pose = Object.assign({}, PARK);
 function applyPose(p) {
   picker.position.x = p.x;
   carriage.position.y = p.y;
-  const reach = Math.max(p.z - (ZM + 8), 1);
-  arm.scale.z = reach; arm.position.set(0, 27, ZM + 8 + reach / 2);
   head.position.set(0, 0, p.z);
 }
-// Between levels the arm cannot pass through a bin floor: retract into the corridor, ride the mast, reach back in.
+// Between levels the beam cannot pass through a bin floor and cannot retract (ADR-0016): run to the lift tower, ride the mast, run back.
 const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
 function along(a, b, e) {
   if (Math.floor(a.y / PZ) === Math.floor(b.y / PZ)) return { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), z: lerp(a.z, b.z, e) };
-  if (e < 0.3) return { x: a.x, y: a.y, z: lerp(a.z, ZR, e / 0.3) };
-  if (e < 0.7) return { x: lerp(a.x, b.x, (e - 0.3) / 0.4), y: lerp(a.y, b.y, (e - 0.3) / 0.4), z: ZR };
-  return { x: b.x, y: b.y, z: lerp(ZR, b.z, (e - 0.7) / 0.3) };
+  const safe = y => Math.floor(y / PZ) * PZ + SAFE;
+  if (e < 0.35) return { x: lerp(a.x, WX, e / 0.35), y: lerp(a.y, safe(a.y), e / 0.1), z: a.z };
+  if (e < 0.65) return { x: WX, y: lerp(safe(a.y), safe(b.y), (e - 0.35) / 0.3), z: lerp(a.z, b.z, (e - 0.35) / 0.3) };
+  return { x: lerp(WX, b.x, (e - 0.65) / 0.35), y: lerp(safe(b.y), b.y, (e - 0.9) / 0.1), z: b.z };
 }
 
 // ---------- playback ----------
@@ -372,7 +389,7 @@ const phasesEl = document.getElementById("phases");
 phasesEl.innerHTML = PHASES.map(p => `<div class="phase" data-k="${p.key}"><span class="dot"></span><div>${p.title}<small>${p.sub}</small></div></div>`).join("");
 phasesEl.onclick = e => { const el = e.target.closest(".phase"); if (!el) return; const i = F.findIndex(f => f.phase === el.dataset.k); if (i >= 0) go(i, true); };
 const OPS = { goto_pocket: "travel to pocket", touch: "lower until the switch trips", grip: "pump on", lift: "raise to safe height", release: "vent the cup",
-  home: "home all axes", park: "park", photo: "photograph at the station", load: "stack set on the open feed tray", close: "tray pushed shut", hook: "get behind the tray", eject: "push the tray out through the front", search: "catalog query" };
+  home: "home all axes", park: "park", photo: "photograph at the station", load: "stack set on the open feed tray", close: "tray pushed shut", hook: "press the tray's latch release", eject: "springs pop the tray open", pull: "you pull the tray out", search: "catalog query" };
 
 function render(i) {
   const fr = F[i];
@@ -411,7 +428,7 @@ document.getElementById("back").onclick = () => go(idx - 1, true);
 document.getElementById("fwd").onclick = () => go(idx + 1);
 scrub.oninput = () => go(+scrub.value, true);
 const speed = () => +document.getElementById("speed").value;
-const stepMs = () => (["goto_pocket", "park"].includes(F[idx].op) ? (Math.floor(from.y / PZ) === Math.floor(to.y / PZ) ? 900 : 1500) : ["photo", "eject", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
+const stepMs = () => (["goto_pocket", "park"].includes(F[idx].op) ? (Math.floor(from.y / PZ) === Math.floor(to.y / PZ) ? 900 : 2200) : ["photo", "eject", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
 
 function resize() {
   const r = stage.getBoundingClientRect();
@@ -419,8 +436,8 @@ function resize() {
   camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
 }
 addEventListener("resize", resize);
-camera.position.set(-330, 470, 900);
-controls.target.set(0, 50, 0);
+camera.position.set(-330 + 2 * XC, 490, 960);
+controls.target.set(XC, 50, 0);
 
 function loop(now) {
   const k = Math.min(1, (now - t0) / stepMs());
@@ -429,8 +446,7 @@ function loop(now) {
   applyPose(pose);
   for (const id in trays) {
     const t = trays[id], w = pocketWorld(byId[id]);
-    if (F[idx].op === "eject" && +id === F[idx].pocket) t.slide = Math.max(0, Math.min(G.eject, pose.z - (w.z - PY / 2 - 9)));   // the head pushes it
-    else t.slide += (t.target - t.slide) * Math.min(1, 0.07 * speed());
+    t.slide += (t.target - t.slide) * Math.min(1, 0.07 * speed());
     t.g.position.z = t.base + t.slide; if (stackGroups[id]) stackGroups[id].position.z = t.slide;
   }
   if (playing && k >= 1) { if (idx < F.length - 1) go(idx + 1); else { playing = false; playBtn.textContent = "▶ Replay"; } }

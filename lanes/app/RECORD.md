@@ -1,49 +1,191 @@
 # Lane report — `app`
 
-Status: Draft
+Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
+Drafted: 2026-12-04 (T-0036)
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
 ## Summary
 
-_Three to five sentences: what this lane delivers, how far it has got, and the one thing Tyler should look at first._
+This lane delivers the software you touch: the catalog that knows where every card is, the planner that decides
+where cards go and how to dig them out, and the web app on your phone or laptop. So far the catalog's shape is
+drafted and tested (ICD-05), retrieval times are simulated, and the logic that moves one card safely is specified
+and run against the simulated machine (53 tests in CI). No app screen exists yet. **Look first at decision 3:** one card
+comes out in minutes, but the first pull of a brand-new 100-card deck is an overnight job, and no software choice
+studied so far changes that.
 
 ## Headline decisions
 
 ### 1. What the app lets the user do, screen by screen
 
-_Not yet decided._
+Chosen: one web app, served by the Pi, opened in a browser on your phone or laptop on the home network. Nothing to
+install and no account. Eight screens:
+
+| Screen | What you do there | What the machine does |
+| --- | --- | --- |
+| **Home** | See what the machine is doing, how full it is, and anything that needs you | Shows the running job, cards stored, and a banner when it is waiting for you |
+| **Add cards** | Put a stack on the feed tray, push it in, press Start | Files each card: pick, photograph, identify, store. Cards it cannot identify go to the reject tray and the review list. Stops by itself when the tray is empty |
+| **Search** | Type a card name; see each printing you own, how many are in the machine and how many are out in decks | Nothing moves |
+| **Retrieve** | Pick cards from search, or paste a decklist; see the time estimate before you confirm; optionally name the deck they are for | Digs the cards out to the retrieved tray, shows progress, and tells you when the tray is ready to pull |
+| **Decks** | See which cards are out and in which deck; return a deck by feeding it back in | A returned card is matched to the copy that was checked out, not counted twice |
+| **Review** | Fix cards the camera got wrong or could not read, by picking the right printing | Updates the catalog; nothing is erased, so the correction can be traced |
+| **Needs attention** | Answer the machine when it is stuck: a card jammed in a pocket ("pushed in" or "taken out"), a card dropped inside, a pocket it no longer trusts | Waits, then checks your answer with one touch before carrying on. Cards in a pocket it does not trust still show in search, marked "not retrievable until checked" |
+| **Export and setup** | Download the collection as a Moxfield CSV or a plain decklist; run first-time calibration | Export moves nothing. Calibration records an offset for each column and level and one focus setting for the camera |
+
+Three things you would notice, each decided earlier:
+
+- **Away from home: not in the first build.** Remote viewing stays on the roadmap as the same app reached over a
+  private network, never opened to the public internet (your answer to Q-007; ADR-0011, decision 2).
+- **Moxfield: you export a file and import it there by hand.** The machine never logs in to Moxfield (ADR-0011,
+  decision 4). The file accepts every known column layout until your first real import settles it (call C-06).
+- **The trays are the only place you put cards in or take them out.** The app will not start with a tray open
+  (ADR-0015, addendum 2).
+
+Why: these are the jobs in requirement R4 (search, retrieve, fix, export) plus the ones the machine's own design
+forces: someone has to clear a jam, and a tray has to be shut.
+Evidence: `docs/REQUIREMENTS.md` R3–R5; `docs/ARCHITECTURE.md` (companion app row);
+[ADR-0011](../../docs/decisions/ADR-0011-remote-access-and-interop.md);
+[ADR-0015](../../docs/decisions/ADR-0015-enclosed-modular-bins.md); `lanes/app/INBOX.md` (calibration, review queue).
+No screen has been drawn or built, and the service API (ICD-04) is not drafted.
+Judgment call? Yes: the split into these eight screens, and "no account on the home network".
 
 ### 2. Catalog data model in outline
 
-_Not yet decided._
+Chosen: the catalog is a **logbook plus a picture of now**. Every time a card moves, is identified, or a pocket
+stops being trusted, one line is added to a log, and no line is ever changed or deleted. "Where is every card right
+now" is worked out by replaying the log. If the two ever disagree, the log wins.
+
+```
+   what happened (never edited)                 what is true now (rebuilt from the left)
+   ───────────────────────────                  ─────────────────────────────────────────
+   move log:      card 812 → pocket 14     ──▶  pocket 14, bottom to top: 377, 205, 812
+   identity log:  card 812 is <printing>   ──▶  card 812 = Lightning Bolt, set and number
+   pocket log:    pocket 9 not trusted     ──▶  pocket 9: do not use until re-checked
+```
+
+- A card is recorded as its **exact printing**, using Scryfall's ID for it, and nothing else: no foil, condition or
+  language (requirement R5). Two copies of the same printing are interchangeable.
+- A pocket is an **ordered stack**: the catalog knows which card is on top and what lies under it.
+- A card you have taken out is **checked out**, optionally to a named deck, not deleted. When it comes back through
+  the feed tray it is matched to the oldest checked-out copy of that printing.
+- A pocket can be **suspect**: the machine has reason to think its contents differ from the record. The planner
+  leaves it alone until it is re-checked.
+- It is one SQLite file on the Pi.
+
+Why: the machine never sorts, so the order inside each pocket is the whole truth about where a card is. A log that
+is only ever added to cannot be half-updated by a power cut, and it keeps the history needed to undo a mistake or
+to measure how often the camera is wrong.
+Evidence: [ICD-05](../../docs/interfaces/ICD-05-catalog-schema.md) (Draft; frozen at G2);
+[finding T-0018](findings/T-0018.md); suspect pockets added by
+[ADR-0012](../../docs/decisions/ADR-0012-f1-reconciliation.md).
+Judgment call? No. It follows from requirements R2 and R5 and ADR-0001.
 
 ### 3. Placement and retrieval strategy and expected retrieval times
 
-_Not yet decided._
+Chosen:
+
+- **Filing:** spread new cards evenly across pockets, so no pocket is deeper than it needs to be. Two pockets are
+  kept for returned decks, so a deck that comes back together stays together.
+- **Digging:** to reach a card under others, move the cards above it to another pocket and **leave them there**.
+  Putting them back doubles the work.
+- **Pockets stay 100 cards deep.** Halving them would roughly double the pockets to print for a gain you would
+  barely feel.
+- **Each card is identified once, on the way in.** After that the machine trusts its record and checks every move
+  by stack height (call C-07, ADR-0013).
+
+What that means in time, for the first build's wall holding 2,600 cards. All times are simulated and [assumed]:
+they scale with seconds per card move, which only bench test B-002 can measure. The planning figure is 12 s; real
+moves may take up to 30 s.
+
+| You ask for | Card moves | At 12 s per move | At 20 s per move |
+| --- | --- | --- | --- |
+| Filing 100 new cards | 100 | about 23 min, with 2 s per photo | about 37 min |
+| One card, on average | 45 | 9 min | 15 min |
+| One card, unlucky (9 in 10 are faster) | 81 | 16 min | 27 min |
+| One card while the wall holds only 1,000 cards | 18 | 4 min | 6 min |
+| A 100-card deck, first time | 1,930 | **6.4 hours** | 10.7 hours |
+| A 60-card deck, first time | 1,552 | 5.2 hours | 8.6 hours |
+| A 100-card deck you pulled before and returned together | 123 | 25 min | 41 min |
+
+Move counts are from finding T-0019 [simulated there on 31 storage pockets]; the filing row adds ADR-0013's 2 s per
+photo [assumed] to its 100 moves. Two things have changed since that simulation and are not in the table: the wall
+now has 29 storage pockets, not 31 (ADR-0013 gives two positions to the photo station), and the simulation assumed
+every card in a deck is unique.
+
+Why a first deck pull is slow whatever the software does: 100 wanted cards spread over about 30 pockets means about
+three in every pocket, so most of every stack has to be lifted once. You accepted this on 2026-12-01 (Q-008): filing
+100 cards in about half an hour is fine and an overnight first pull of a new deck is fine.
+
+Capacity: 29 storage pockets × 100 cards = 2,900 cards on the first build [assumed: pocket depth and count]. The
+4,000-card target (R6) needs the 3 × 3 wall.
+
+Evidence: [finding T-0019](findings/T-0019.md) and `software/planner_sim/RESULTS.md` (17 tests; every combination
+of placement, digging and depth); [ADR-0013](../../docs/decisions/ADR-0013-camera-and-pi-placement.md);
+`docs/risks.md` RK-13.
+Judgment call? Yes: leaving dug cards where they land and keeping two pockets for returns are software defaults
+chosen here from T-0019's recommendation.
 
 ## Free to change without re-approval
 
-_List the incremental detail agents may keep refining (fits, fasteners, internal structure, naming, tuning values)._
+- The names, layout and look of screens, and how many taps a job takes, as long as the eight jobs above remain.
+- Web framework and service framework (the baseline names React and FastAPI; neither is verified as a choice yet).
+- Table and column names in the catalog, indexes, and how search is implemented.
+- Planner tuning: how many pockets are kept for returns or kept empty, which copy of a card is taken, the order of a deck pull.
+- The exact wording of prompts and the thresholds behind them (those belong to `qa`).
+- CSV column handling for Moxfield, once a real export file is seen.
+- How the service sequences one card move and recovers from faults (specified in `software/service/STATE_MACHINE.md`).
 
 ## Would need re-approval
 
-_List what counts as changing a headline decision above._
+- Exposing the app to the public internet, or storing a Moxfield login on the Pi (ADR-0011).
+- Needing an app-store app or a cloud account to use the machine.
+- Tracking more or less than printing and count (R5), or no longer keeping the full history.
+- Any change that makes a first deck pull no longer finish overnight, or a single card no longer come out in
+  minutes, at the measured seconds per move.
+- Identifying cards at any time other than intake (that is also ADR-0013's decision).
+- Asking the user to put cards in or take them out anywhere but the trays.
 
 ## Supporting ADRs and findings
 
-- none yet
+- [ICD-05 — Catalog schema](../../docs/interfaces/ICD-05-catalog-schema.md) (Draft)
+- [Finding T-0018 — Draft the catalog schema](findings/T-0018.md)
+- [Finding T-0019 — Simulate retrieval times](findings/T-0019.md), `software/planner_sim/`
+- [ADR-0011 — Remote access and collection interop](../../docs/decisions/ADR-0011-remote-access-and-interop.md)
+- [ADR-0012 — F1 reconciliation](../../docs/decisions/ADR-0012-f1-reconciliation.md) (suspect pockets)
+- [ADR-0013 — Where the camera and the Pi sit](../../docs/decisions/ADR-0013-camera-and-pi-placement.md) (identify at intake)
+- [ADR-0015 — Enclosed bins and front trays](../../docs/decisions/ADR-0015-enclosed-modular-bins.md)
+- Finding T-0059 and `software/service/STATE_MACHINE.md` — the pick-and-place state machine (merged, pull request #42)
 
 ## What is proven, and how
 
-_Each claim the lane relies on, with how it was shown: test, CI job, simulation run, verified source, or bench result._
+| Claim | How it was shown |
+| --- | --- |
+| The catalog schema, its replay and its four example queries (search, find copies, list a pocket, Moxfield export) run as written | Executed in SQLite in T-0018 and again in T-0050; the machine twin's 42 tests build their catalog from the ICD's own text on every change (CI job `sim twin`) |
+| A log line cannot be edited or deleted | Database triggers; tested in T-0018 |
+| Move counts for single cards and decks | `software/planner_sim`, 17 tests including two closed-form checks; fixed seeds, reproducible (T-0019). Not run in CI |
+| A Scryfall ID identifies one exact printing | [verified: https://scryfall.com/docs/api/cards, 2026-12-01] |
+| Moxfield takes a CSV import | [verified: third-party copy of Moxfield's help text, see ADR-0011, 2026-12-01]. The exact header is **not** verified |
+
+Not proven: anything about a real machine (seconds per move, how often a pick fails); performance of the catalog on
+a Pi 4 at 4,000 cards; loading the real Scryfall data file; any screen.
 
 ## Judgment calls
 
-_Choices made on Tyler's behalf that he may want to override: what was chosen, the alternative, the cost to switch._
+| Call | Chose | Alternative | Cost to switch later |
+| --- | --- | --- | --- |
+| How the app is split up | Eight screens, as in decision 1 | Fewer, busier screens; or a wizard per job | Screen work only; nothing underneath changes |
+| Sign-in on the home network | None | A password or PIN | Small: one login step added in front of the app |
+| What happens to cards dug out of the way | Left where they land ("relocate") | Put back in their original pocket | A planner setting; single cards take about twice as long |
+| Where returned decks go | Two pockets kept for returns | Mixed back in with everything else | A planner setting; a repeat deck pull goes from about 25 min to between 44 min and 1.6 h (T-0019) |
+| Pocket depth | 100 cards | 50 cards, twice as many pockets | Large once pockets are printed: every pocket is redrawn and reprinted |
+| Moxfield column layout (C-06, already on your page) | Accept every known variant | Wait for your sample file | None |
 
 ## Waiting on the physical world
 
-_Bench requests and orders this lane needs, and the `[assumed]` values it is using until then._
+- **B-002 (pick rig), which needs order O-001:** seconds per move and failures per move. Until then every time in
+  decision 3 is [assumed] at 12 s per move, and shown at 20 s as well.
+- **Your first real Moxfield import or export file:** settles the CSV header. Nothing is blocked on it.
+- Nothing else in this lane needs hardware. The next virtual steps are the service API (ICD-04), the deck planner
+  with copy choice (T-0062), and the first screens.

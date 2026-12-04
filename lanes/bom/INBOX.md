@@ -2,6 +2,9 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Bought parts appear in the blueprint from the assembly manifest; keep part IDs identical to the BOM → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
+- from T-0064: rails (2020 at 750 mm), a 240 mm column, a T8 screw near 182 mm, a 10 mm cable chain and three more D2F switches need prices and stock by lookup; the PU tube's rated bend radius needs its datasheet (T-0077) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
+- from T-0065: one new item, the window pane (clear PETG print or 1.5 mm clear sheet), five per MVP wall; first print list: 5 storage bins, 1 input/output bin, 3 trays, 6 back panels, 3 lids, 3 bases, 4 keys → see `lanes/cad/findings/T-0065.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Rail and mast parts may change with T-0064; keep O-001 to bench parts only → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0014 (2026-12-04): judgment calls C-02 ship to the **US, 120 V, Type A plug**; C-03 **include** the comparison arm as an optional line; C-05 **two wall plugs**; C-08 add **digital calipers** (optional line) to the order. T-0022 names its order proposal **O-001** and lists it in `human/REVIEW.md` → see `human/REVIEW.md`
 - from T-0002: RK-26 collects the supply problems T-0022 has to solve; → see `lanes/sys/findings/T-0002.md`

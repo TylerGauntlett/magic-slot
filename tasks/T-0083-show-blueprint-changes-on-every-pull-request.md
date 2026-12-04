@@ -1,0 +1,36 @@
+---
+id: T-0083
+title: Show blueprint changes on every pull request
+lane: sim
+phase: F1
+status: todo
+priority: 2
+depends_on: [T-0080]
+needs: none
+outputs: [.github/workflows/demo.yml, demo/preview.py, lanes/sim/findings/T-0083.md]
+claimed_by:
+---
+
+## Goal
+
+Make contract changes visible. On a pull request, CI renders the demo pictures before and after and diffs the shared numbers (`simulation/twin/params.py`, the assembly manifest); if anything changed it posts one comment with the pictures and the table. On `main`, CI regenerates the README pictures itself, so nobody runs `demo/preview.py` by hand.
+
+## Context
+
+- `docs/decisions/ADR-0017-demo-is-the-blueprint.md` (why, and the order of work)
+- `demo/preview.py`, `.github/workflows/demo.yml`, `CLAUDE.md` ("Keep the demo truthful")
+- `lanes/sim/LANE.md`, `lanes/sim/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] A pull request that changes a shared number gets exactly one comment, updated in place; one that does not gets none
+- [ ] README pictures on `main` always match the built demo; the manual step is removed from `CLAUDE.md`
+- [ ] `python3 demo/build.py --check` and the `demo` CI job pass; README pictures regenerated if the picture changed
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- A physics engine or a Blender render (ADR-0017, decisions 4 and 5).
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261204-1250-human-assist from ADR-0017 (Tyler's direction, 2026-12-04).
