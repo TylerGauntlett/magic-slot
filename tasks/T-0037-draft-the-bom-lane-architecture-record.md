@@ -3,12 +3,12 @@ id: T-0037
 title: Draft the bom lane architecture record
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: [T-0022]
 needs: none
 outputs: [lanes/bom/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-1532-worker
 ---
 
 ## Goal
