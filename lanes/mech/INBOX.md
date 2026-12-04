@@ -2,6 +2,10 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0059: ADR-0015 says the user never reaches inside, but a jammed pocket mouth and a card dropped in the corridor need a hand; each tray needs a seated switch the service can read (T-0069, T-0070); `HOME` must raise the head before the reach moves → see `lanes/app/findings/T-0059.md`
+- from T-0065: the rear wall is a separate back panel, so only base, lid and end caps can hold the corridor's back; the tray's rear tab stands 6 mm above the pocket walls; the wall behind a tray is 4.4 mm thick and has no pocket yet for a latch or switch; an open tray droops 1.2 mm from play alone → see `lanes/cad/findings/T-0065.md`
+- from T-0058: the photo-station background should be mid-grey, not black → see `lanes/vision/findings/T-0058.md`
+- from synthesizer: T-0055 is re-scoped by ADR-0016 to a fixed beam in a 15 mm band; the mech report (T-0031) must describe the tower, the fixed beam and the 100 mm level pitch → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
 - from ADR-0015 addendum 2 (Tyler, 2026-12-04): **front eject trays replace the lid caddies.** Feed, retrieved and reject piles slide out through the front of one input/output bin; the lid is unbroken. T-0064 covers rails, latch, droop and the reach/push bench step → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. T-0064 now covers seating, hook lip, detent and the arm-load bench step → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Your report's form, envelope and axis layout must follow it; T-0064 settles corridor, rail-per-bin and mast (reopens ADR-0003's X rail) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`

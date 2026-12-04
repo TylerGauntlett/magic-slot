@@ -2,6 +2,9 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0059: the service needs `LIFT` and `GOTO_STATION` as named commands; after a power cut the head may be down inside a pocket, so `HOME` must raise it before the reach moves (the T-0015 skeleton homes Y first); a double touch could be one `PROBE` with samples and tolerance (T-0072) → see `lanes/app/findings/T-0059.md`
+- from T-0064: X travel 649 mm with home in the well, Y travel 117 mm along a fixed beam, Z travel 141.3 mm for two levels (T-0072) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
+- from T-0065: stack height on a tray reads 1.8 mm high; the calibration table needs a floor offset per pocket → see `lanes/cad/findings/T-0065.md`
 - from ADR-0015 addendum 2 (Tyler, 2026-12-04): **front eject trays replace the lid caddies.** Feed, retrieved and reject piles slide out through the front of one input/output bin; the lid is unbroken. Add an eject-tray macro and a tray-seated input to ICD-03 (instead of present-caddy) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. Add a present-caddy macro and a caddy-seated input to ICD-03 → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Level changes need a retract-into-corridor move; add it to the motion command set (ICD-03) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`

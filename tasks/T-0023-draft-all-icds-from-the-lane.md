@@ -31,3 +31,10 @@ Create draft ICD-01 to ICD-06 from the F1 ADRs and list every unresolved cross-l
 ## Out of scope
 
 - Detailed design beyond what the goal names; propose it as next tasks instead.
+
+## Added 2026-12-04 (R-20261204-0814-synth)
+
+- ICD-03 (motion): `LIFT`, `GOTO_STATION`, tray release, and error strings that say whether the firmware shut down or only refused a command (finding T-0059; T-0072 implements them)
+- ICD-06 (recognition): a result may be "name certain, printing one of these ids" (finding T-0058)
+- Mechanical envelope: take it from ADR-0016 and finding T-0065; the depth (244 or 250 mm) is being settled by T-0067
+- ICD-05 itself is amended by T-0075; do not edit it here

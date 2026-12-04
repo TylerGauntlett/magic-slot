@@ -3,7 +3,7 @@ id: T-0059
 title: Specify the service's pick-and-place state machine
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: [T-0041]
 needs: none

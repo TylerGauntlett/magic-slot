@@ -3,7 +3,7 @@ id: T-0065
 title: Draw the bin shell, lid and base module
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

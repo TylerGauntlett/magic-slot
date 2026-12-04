@@ -12,7 +12,7 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 This lane delivers the software you touch: the catalog that knows where every card is, the planner that decides
 where cards go and how to dig them out, and the web app on your phone or laptop. So far the catalog's shape is
 drafted and tested (ICD-05), retrieval times are simulated, and the logic that moves one card safely is specified
-and run against the simulated machine (in review). No app screen exists yet. **Look first at decision 3:** one card
+and run against the simulated machine (53 tests in CI). No app screen exists yet. **Look first at decision 3:** one card
 comes out in minutes, but the first pull of a brand-new 100-card deck is an overnight job, and no software choice
 studied so far changes that.
 
@@ -135,7 +135,7 @@ chosen here from T-0019's recommendation.
 - Planner tuning: how many pockets are kept for returns or kept empty, which copy of a card is taken, the order of a deck pull.
 - The exact wording of prompts and the thresholds behind them (those belong to `qa`).
 - CSV column handling for Moxfield, once a real export file is seen.
-- How the service sequences one card move and recovers from faults (specified in `software/service/STATE_MACHINE.md`, in review).
+- How the service sequences one card move and recovers from faults (specified in `software/service/STATE_MACHINE.md`).
 
 ## Would need re-approval
 
@@ -156,7 +156,7 @@ chosen here from T-0019's recommendation.
 - [ADR-0012 — F1 reconciliation](../../docs/decisions/ADR-0012-f1-reconciliation.md) (suspect pockets)
 - [ADR-0013 — Where the camera and the Pi sit](../../docs/decisions/ADR-0013-camera-and-pi-placement.md) (identify at intake)
 - [ADR-0015 — Enclosed bins and front trays](../../docs/decisions/ADR-0015-enclosed-modular-bins.md)
-- Finding T-0059 and `software/service/STATE_MACHINE.md` — the pick-and-place state machine (pull request #42, in review when this was written)
+- Finding T-0059 and `software/service/STATE_MACHINE.md` — the pick-and-place state machine (merged, pull request #42)
 
 ## What is proven, and how
 

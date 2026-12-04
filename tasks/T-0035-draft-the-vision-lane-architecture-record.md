@@ -35,3 +35,9 @@ Fill in `lanes/vision/RECORD.md` from this lane's F1 decisions so Tyler can appr
 ## Since ADR-0014
 
 The record is now the lane report: fill every section of `meta/templates/report.md` (summary, headline decisions, what is proven and how, judgment calls, what waits on the physical world). Make each headline decision on best judgement; Tyler reviews afterwards and nothing waits on his tick. Mark the report `Status: Proposed` when done.
+
+## Added 2026-12-04 (R-20261204-0814-synth)
+
+State the recognition method as the evidence supports it (finding T-0058): the hash gives the card **name** (99.8 %,
+never confidently wrong on 2,800 real images); the collector-line rule as built does **not** give the printing
+(9.2 % confidently wrong). T-0073 replaces that rule; the report should say what the MVP can rely on today.

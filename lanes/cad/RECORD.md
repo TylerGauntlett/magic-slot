@@ -6,8 +6,17 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
-Written by R-20261204-0805-worker-cad (T-0032). Decisions 1 and 2 rest on T-0065, which is **in review as pull
-request #45 and not yet merged**; links to `findings/T-0065.md` and `cad/parts/bin_*.py` work once it is.
+Written by R-20261204-0805-worker-cad (T-0032). Decisions 1 and 2 rest on T-0065, merged as pull request #45.
+
+> **Changed since this report was written (R-20261204-0814-synth, 2026-12-04).** ADR-0016 (mechanics, T-0064)
+> merged the same day and changes what is described below:
+> - **A level is 100 mm, not 90.** The bins on `main` are already 101.6 mm tall as printed; the MVP wall is about
+>   273 mm high, not 253.
+> - **The wall gains a 120 mm lift tower at its left end and a 50 mm cap at its right**: about 818 mm wide, not 648.
+>   These close the corridor's open ends. They are not drawn yet.
+> - Bin sides are to be open above the pocket walls, and the track moves into the base.
+>
+> Task T-0067 draws these and rewrites decisions 1 and 2. Until it merges, read the sizes below as the earlier design.
 
 ## Summary
 
@@ -122,7 +131,7 @@ Judgment call? Yes (C-09).
 - `lanes/cad/findings/T-0012.md` — toolchain trial.
 - `lanes/cad/findings/T-0013.md` and `human/bench/B-003-tolerance-coupon.md` — tolerance test print.
 - `lanes/cad/findings/T-0057.md` — pocket mouth.
-- `lanes/cad/findings/T-0065.md` — bin, tray, back panel, lid, base (PR #45, in review).
+- `lanes/cad/findings/T-0065.md` — bin, tray, back panel, lid, base (merged, PR #45).
 
 ## What is proven, and how
 
