@@ -3,12 +3,12 @@ id: T-0064
 title: Design the enclosed bin module: corridor, rail per bin, mast
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, simulation/twin/params.py, lanes/mech/findings/T-0064.md]
-claimed_by:
+claimed_by: R-20261204-0743-worker-mech
 ---
 
 ## Goal
