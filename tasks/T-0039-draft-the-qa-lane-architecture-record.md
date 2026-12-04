@@ -3,7 +3,7 @@ id: T-0039
 title: Draft the qa lane architecture record
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: [T-0020]
 needs: none
