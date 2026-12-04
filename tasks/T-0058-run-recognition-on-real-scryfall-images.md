@@ -3,7 +3,7 @@ id: T-0058
 title: Run recognition on real Scryfall images in CI
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
@@ -24,11 +24,11 @@ T-0017 met its goal only on drawn stand-in cards, because agent sessions cannot 
 
 ## Acceptance criteria
 
-- [ ] A workflow job downloads the sample within Scryfall's published rules (rules quoted with a verified link) and caches it
-- [ ] RESULTS.md reports exact-printing accuracy, name accuracy and wrong-but-confident count on real images, from a linked run
-- [ ] Memory use and time per card are reported (RK-15)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] A workflow job downloads the sample within Scryfall's published rules (rules quoted with a verified link) and caches it
+- [x] RESULTS.md reports exact-printing accuracy, name accuracy and wrong-but-confident count on real images, from a linked run
+- [x] Memory use and time per card are reported (RK-15)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

@@ -83,7 +83,21 @@ All thresholds are at the top of `recog.py` and are `[assumed]`: they were set o
 
 ## Results in short
 
-REAL_PLACEHOLDER
+**Real card images** (T-0058; full tables and the run link: `RESULTS.md`). 3,478 reference images of 1,018 card
+names from Scryfall; test photos are degraded copies of the same scans, not camera photographs.
+
+| Scenario | Name right | Exact printing right | Confident, wrong name | Confident, wrong printing | Sent to review |
+| --- | --- | --- | --- | --- | --- |
+| Expected conditions, 1,200 photos | 99.8 % | 88.2 % | 0 | **110** | 412 |
+| Harsh conditions, 400 photos | 94.5 % | 80.8 % | 0 | 23 | 212 |
+| Expected, hash only, no OCR, 400 photos | 99.5 % | 90.0 % | 0 | 0 | 192 |
+| Expected, matte black background, 400 photos | 93.5 % | 80.0 % | 0 | 35 | 180 |
+
+**The confident flag cannot be trusted for the printing yet.** 201 of the 211 confident-and-wrong results name a
+printing with the same printed collector number as the true one: promo, prerelease and "The List" versions print
+the ordinary card's number and set code. The card *name* was never confidently wrong. 94 ms per card and 102 MB
+with the index loaded, on an x86-64 CI runner, not a Pi.
+
 
 Stand-in cards (T-0017); full tables: `RESULTS-synthetic.md`. 2,000 stand-in printings, 40 % of them reprints sharing art; 1,500 test photos in all.
 
@@ -100,13 +114,12 @@ bulk-style file took 3.7 s and 63 MB of memory.
 
 ## What this does not show
 
-- **Accuracy on real cards.** Stand-in art is random shapes, so two different cards never look alike; real
-  sets have near-identical art (basic lands, alternate frames, showcase versions). Name accuracy here is an
-  upper bound.
-- **OCR on real print.** The stand-in collector line is clean DejaVu Sans at about 1.4 mm; real cards use a
-  different typeface, have set codes and numbers in formats not modelled here (letters, stars, promo marks),
-  and old cards have no collector line at all `[assumed]`.
+The stand-in results do not show accuracy on real cards or OCR on real print; `RESULTS.md` now does, for scans.
+Still not shown by either:
+
+- **Photographs.** The real-image test degrades Scryfall's own scans; a camera photo differs in colour, focus,
+  glare, foil and wear (B-001).
+- **A full index.** 3,478 images were indexed, of about 101,510 printings; collisions at full size are unmeasured.
 - **Camera effects**: lens softness in the corners, real glare on foil, curl, colour cast. The "photos" are
   drawn at half the planned camera resolution, which is the one pessimistic choice.
 - **Speed and memory on a Raspberry Pi 4.**
-- **Anything about a real index**: how many of the roughly 100,000 `[assumed]` printings collide at 256 bits.
