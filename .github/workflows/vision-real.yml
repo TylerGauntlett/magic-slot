@@ -5,6 +5,9 @@ name: vision real
 #   - files come from *.scryfall.io, which Scryfall says has no rate limit; a pause is kept between files anyway
 #   - everything downloaded is cached, so later runs download nothing; bump CACHE_KEY only to change the sample
 #   - no card image leaves the runner: the artifact holds numbers only
+#   - T-0073: the printing rule needs promo, promo_types, variation and set_type, which the v1 sample did not keep.
+#     The "annotate" step reads them from one more copy of Default Cards (the listing request plus the 81 MB file)
+#     and is cached under its own key, so the image cache is not rebuilt
 on:
   pull_request:
     paths: ["software/recognition/**", ".github/workflows/vision-real.yml"]
@@ -20,6 +23,8 @@ concurrency:
 env:
   CACHE_KEY: scryfall-sample-v1
   DATA: ${{ github.workspace }}/.scryfall
+  LINES_KEY: scryfall-sample-v1-lines-v1
+  LINES: ${{ github.workspace }}/.scryfall-lines
 jobs:
   real-images:
     name: recognition on real card images
@@ -53,14 +58,31 @@ jobs:
         with:
           path: ${{ env.DATA }}
           key: ${{ env.CACHE_KEY }}
+      - name: Restore cached printed-line fields
+        id: lines
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.LINES }}
+          key: ${{ env.LINES_KEY }}
+      - name: Read the fields the printing rule needs from Default Cards (first run only)
+        if: steps.lines.outputs.cache-hit != 'true'
+        run: python3 software/recognition/real_eval.py annotate --data "$DATA" --out "$LINES" --tmp "$RUNNER_TEMP"
+      - name: Save the printed-line fields to the cache
+        if: steps.lines.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.LINES }}
+          key: ${{ env.LINES_KEY }}
       - name: Score degraded copies of real cards
         run: |
-          python3 software/recognition/real_eval.py eval --data "$DATA" | tee results-real.md
+          python3 software/recognition/real_eval.py eval --data "$DATA" --extra "$LINES" | tee results-real.md
           cat results-real.md >> "$GITHUB_STEP_SUMMARY"
           cp "$DATA/stats.json" stats.json
+          cp "$LINES/census.json" census.json
       - uses: actions/upload-artifact@v4
         with:
           name: vision-real-results
           path: |
             results-real.md
             stats.json
+            census.json

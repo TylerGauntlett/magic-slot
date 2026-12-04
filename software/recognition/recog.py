@@ -24,6 +24,16 @@ BORDER_FRACTION = 0.045             # black border as a share of card width, for
 # Where the collector line sits on a canonical card, as fractions (x0, y0, x1, y1). [assumed] modern frame.
 COLLECTOR_BOX = (0.035, 0.925, 0.50, 0.985)
 
+# The printing decision (T-0073). None of these was set by looking at test photos.
+REQUIRE_SET_CODE = True             # a printing is confirmed only by its whole line: collector number AND set code
+# Frames that print "number, set code" at the bottom left. Older frames print no set code there. [assumed]
+SET_CODE_FRAMES = ("2015", "future")
+# Sets whose cards are reprints numbered afresh by Scryfall while the card itself prints some other set's line
+# (Mystery Booster). Their printed line cannot be derived from the data, so they rival every printing. [assumed]
+RENUMBERED_SETS = ("mb1", "fmb1", "mb2", "cmb1", "cmb2")
+# Set types whose cards are not taken at their word even when the number looks ordinary. [assumed]
+PROMO_SET_TYPES = ("promo", "memorabilia")
+
 
 def phash(gray):
     """256-bit perceptual hash of a greyscale image, as 32 bytes."""
@@ -144,11 +154,102 @@ def collector_score(text, set_code, number):
     return 1 + int(has_set)
 
 
+@dataclass(frozen=True)
+class PrintedLine:
+    """What a printing prints in its collector line, as far as Scryfall's data can tell.
+
+    number  the printed collector number without leading zeros, or None when it cannot be derived
+    sets    set codes the card may print (lower case); empty when this frame prints no set code
+    plain   True when the data gives no reason to doubt that the card prints exactly its own number and set
+    """
+    number: str = None
+    sets: tuple = ()
+    plain: bool = False
+
+
+def printed_line(rec):
+    """Derive the printed collector line of one printing from Scryfall's fields. The rule (T-0073):
+
+    1. Number. Scryfall's `collector_number` is its own label, not always what is printed: a prerelease card is
+       `243s` and prints 243; a card from The List is `MM3-75` and prints 075 with set code MM3. So: take the text
+       after the last "-", then its first run of digits, without leading zeros. No digits, or a set in
+       RENUMBERED_SETS, means the printed number is unknown.
+    2. Set codes that may be printed: Scryfall's `set`; the same without a leading "p" when the code has four or
+       more characters (promo sets are named after their parent: `pxln` prints XLN); and the text before the "-"
+       in the number (`MM3-75`). Frames outside SET_CODE_FRAMES print no set code at the bottom left: none.
+    3. Plain. A printing is taken at its word only if `promo` is false, `promo_types` is empty, `variation` is
+       false, `set_type` is not promo or memorabilia, and the number is digits only.
+
+    A record without these fields (stand-in cards) is treated as an ordinary modern printing.
+    """
+    cn = str(rec.get("collector_number", ""))
+    code = str(rec.get("set", "")).lower()
+    m = re.search(r"\d+", cn.rsplit("-", 1)[-1])
+    number = (m.group().lstrip("0") or "0") if m and code not in RENUMBERED_SETS else None
+    sets = [code]
+    if len(code) >= 4 and code.startswith("p"):
+        sets.append(code[1:])
+    if "-" in cn:
+        prefix = cn.rsplit("-", 1)[0].lower()
+        if prefix.isalnum() and len(prefix) >= 3:
+            sets.append(prefix)
+    if str(rec.get("frame") or "2015") not in SET_CODE_FRAMES:
+        sets = []
+    plain = (not rec.get("promo") and not rec.get("promo_types") and not rec.get("variation")
+             and rec.get("set_type") not in PROMO_SET_TYPES and cn.isdigit() and code not in RENUMBERED_SETS)
+    return PrintedLine(number, tuple(dict.fromkeys(sets)), plain)
+
+
+def lines_differ(a, b, set_read=True):
+    """True only when two printings provably print different collector lines.
+
+    Different known numbers differ. The same number differs only between two plain printings: when their set
+    codes differ (after folding the characters OCR swaps), or when one prints a set code and the other's frame
+    prints none. `set_read=False` (only a number was read) leaves numbers as the only difference. Anything
+    unknown is not a difference.
+    """
+    if a.number is None or b.number is None:
+        return False
+    if a.number != b.number:
+        return True
+    if not (set_read and a.plain and b.plain):
+        return False
+    if not a.sets or not b.sets:
+        return bool(a.sets) != bool(b.sets)
+    return a.sets[0].upper().translate(_FOLD) != b.sets[0].upper().translate(_FOLD)
+
+
+def line_score(text, line):
+    """How well OCR text supports a printed line: 2 = number and a set code, 1 = number only, 0 = number not read."""
+    if line.number is None:
+        return 0
+    best = 0
+    for code in line.sets or ("",):
+        if code:
+            best = max(best, collector_score(text, code, line.number))
+        else:
+            best = max(best, min(1, collector_score(text, "\x00", line.number)))
+    return best
+
+
+@dataclass
+class Evidence:
+    """What was measured from one photo, before any decision. `Index.decide` turns it into a Result."""
+    found: bool = False
+    distance: int = None         # hash distance of the nearest reference image
+    row: int = None              # its row in the index
+    distances: object = None     # hash distance to every row
+    ocr_text: str = None         # None: OCR was not run
+    timings: dict = field(default_factory=dict)
+
+
 @dataclass
 class Result:
-    card_id: str = None          # Scryfall card id of the printing, or None
+    card_id: str = None          # Scryfall card id of the printing (best guess), or None
     name: str = None
-    confident: bool = False      # False -> send to the review queue (ICD-06: id or none, plus a confidence)
+    confident: bool = False      # the printing is certain. False -> send to the review queue
+    name_confident: bool = False  # the card name is certain, whether or not the printing is
+    candidates: list = field(default_factory=list)   # ids the printing may be, best first; [card_id] when confident
     confidence: float = 0.0      # 0..1; only a ranking aid, not a probability
     reason: str = ""             # why it was or was not trusted
     distance: int = None         # hash distance of the chosen printing
@@ -160,9 +261,10 @@ class Index:
     """Reference hashes for every printing, with the fields needed to tell printings apart."""
 
     def __init__(self, records, hashes):
-        self.records = records                       # list of dicts: id, name, set, collector_number
+        self.records = records                       # list of dicts: id, name, set, collector_number (+ LINE_FIELDS)
         self.hashes = np.asarray(hashes, dtype=np.uint8).reshape(-1, HASH_BITS // 8)
         self.by_name = {}
+        self._lines = None                           # row -> PrintedLine, filled on demand
         for i, r in enumerate(records):
             self.by_name.setdefault(r["name"], []).append(i)
 
@@ -174,16 +276,16 @@ class Index:
         z = np.load(path, allow_pickle=False)
         return cls(json.loads(str(z["records"])), z["hashes"])
 
-    def identify(self, photo_bgr, use_ocr=True):
+    def measure(self, photo_bgr, use_ocr=True):
+        """Find the card, hash it, search the index and (optionally) read the collector line. No decision."""
         import time
         t0 = time.perf_counter()
-        res = Result()
+        ev = Evidence()
         quads = locate(photo_bgr)
         t1 = time.perf_counter()
-        res.timings["locate"] = t1 - t0
+        ev.timings["locate"] = t1 - t0
         if not quads:
-            res.reason = "no card found"
-            return res
+            return ev
         best = None                                   # (distance, row, quad, flip, all distances)
         for q in quads:
             for flip in (False, True):
@@ -191,9 +293,103 @@ class Index:
                 i = int(np.argmin(d))
                 if best is None or d[i] < best[0]:
                     best = (int(d[i]), i, q, flip, d)
-        dist, row, quad, flip, d = best
+        ev.distance, ev.row, quad, flip, ev.distances = best
+        ev.found = True
         t2 = time.perf_counter()
-        res.timings["hash"] = t2 - t1
+        ev.timings["hash"] = t2 - t1
+        if use_ocr and ev.distance <= MAX_NAME_DISTANCE:
+            ev.ocr_text = ocr_collector_line(warp(photo_bgr, quad, flip, scale=3))
+        ev.timings["ocr"] = time.perf_counter() - t2
+        return ev
+
+    def identify(self, photo_bgr, use_ocr=True, rule="honest"):
+        return self.decide(self.measure(photo_bgr, use_ocr), rule)
+
+    def _line(self, j):
+        if self._lines is None:
+            self._lines = {}
+        if j not in self._lines:
+            self._lines[j] = printed_line(self.records[j])
+        return self._lines[j]
+
+    def decide(self, ev, rule="honest"):
+        """Turn evidence into a Result.
+
+        rule "honest" (T-0073, the default): the hash gives the name; the printing is certain only when the whole
+        collector line was read, it belongs to a printing that also looks like the photo, and no other printing
+        that looks like the photo could print the same line. Otherwise the result says which printings remain.
+        rule "number": the same, but a collector number without its set code is enough.
+        rule "legacy": the T-0017 rule measured in T-0058, kept so both can be scored on the same photos.
+        """
+        if rule == "legacy":
+            return self._decide_legacy(ev)
+        res = Result(timings=dict(ev.timings), ocr_text=ev.ocr_text or "")
+        if not ev.found:
+            res.reason = "no card found"
+            return res
+        d, dist, row = ev.distances, ev.distance, ev.row
+        name = self.records[row]["name"]
+        res.name, res.distance, res.card_id = name, dist, self.records[row]["id"]
+        if dist > MAX_NAME_DISTANCE:
+            res.reason = f"nearest hash is {dist} bits away"
+            return res
+        if any(self.records[j]["name"] != name for j in np.flatnonzero(d <= dist + AMBIGUOUS_MARGIN)):
+            res.confidence = round(max(0.0, 1 - dist / MAX_NAME_DISTANCE) * 0.5, 3)
+            res.reason = "another card is almost as close"
+            return res
+        res.name_confident = True
+        # One entry per printing (a double-faced card has a row per face): its nearest row.
+        rows = {}
+        for j in self.by_name[name]:
+            cid = self.records[j]["id"]
+            if cid not in rows or d[j] < d[rows[cid]]:
+                rows[cid] = j
+        close = sorted((j for j in rows.values() if d[j] <= dist + AMBIGUOUS_MARGIN), key=lambda j: (d[j], j))
+        pick, cand, sure = close[0], close, False
+        if len(rows) == 1:
+            sure, why = True, "only printing"
+        elif ev.ocr_text is None:
+            sure = len(close) == 1
+            why = "printing chosen by hash alone" if sure else f"{len(close)} printings look alike (no OCR)"
+        else:
+            need = 2 if rule == "honest" and REQUIRE_SET_CODE else 1
+            score = {j: line_score(ev.ocr_text, self._line(j)) for j in close}
+            top = max(score.values())
+            read = [j for j in close if score[j] == top] if top >= 1 else []
+            if not read:
+                elsewhere = any(line_score(ev.ocr_text, self._line(j)) for j in rows.values() if j not in score)
+                why = ("the collector line read matches only a printing that looks different" if elsewhere
+                       else "several printings and the collector line was not read")
+            else:
+                same = set(read)
+                for w in read:
+                    same.update(j for j in close if not lines_differ(self._line(w), self._line(j), top == 2))
+                same = sorted(same, key=lambda j: (d[j], j))
+                pick = min(read, key=lambda j: (d[j], j))
+                if len(same) > 1:
+                    cand = [pick] + [j for j in same if j != pick]
+                    why = f"{len(same)} printings print this collector line"
+                elif top < need:
+                    cand = [pick] + [j for j in close if j != pick]
+                    why = "collector number read, set code not"
+                else:
+                    sure, cand = True, [pick]
+                    why = "collector line read" if top == 2 else "collector number read, set code not"
+        res.card_id = self.records[pick]["id"]
+        res.distance = int(d[pick])
+        res.confident = sure
+        res.candidates = [self.records[j]["id"] for j in ([pick] if sure else cand)]
+        res.confidence = round(max(0.0, 1 - dist / MAX_NAME_DISTANCE) * (1.0 if sure else 0.5), 3)
+        res.reason = why
+        return res
+
+    def _decide_legacy(self, ev):
+        res = Result(timings=dict(ev.timings))
+        if not ev.found:
+            res.reason = "no card found"
+            return res
+        dist, row, d = ev.distance, ev.row, ev.distances
+        use_ocr = ev.ocr_text is not None
         name = self.records[row]["name"]
         res.name, res.distance = name, dist
         if dist > MAX_NAME_DISTANCE:
@@ -207,13 +403,11 @@ class Index:
         if others:
             why = "another card is almost as close"
         if use_ocr:
-            big = warp(photo_bgr, quad, flip, scale=3)
-            res.ocr_text = ocr_collector_line(big)
+            res.ocr_text = ev.ocr_text
             scores = [collector_score(res.ocr_text, self.records[j]["set"], self.records[j]["collector_number"])
                       for j in printings]
             top = max(scores)
             winners = [j for j, s in zip(printings, scores) if s == top]
-            # Rows, not printings, are counted by card id: a double-faced card has one row per face (T-0058).
             winner_ids = {self.records[j]["id"] for j in winners}
             if top >= 1 and len(winner_ids) == 1:
                 pick = min(winners, key=lambda j: d[j])
@@ -232,10 +426,11 @@ class Index:
                 sure, why = False, "several printings look alike (no OCR)"
             else:
                 why = "printing chosen by hash alone"
-        res.timings["ocr"] = time.perf_counter() - t2
         res.card_id = self.records[pick]["id"]
         res.distance = int(d[pick])
         res.confident = sure
+        res.name_confident = not others
+        res.candidates = [res.card_id]
         res.confidence = round(max(0.0, 1 - dist / MAX_NAME_DISTANCE) * (1.0 if sure else 0.5), 3)
         res.reason = why
         return res
@@ -295,5 +490,12 @@ def read_bulk(path):
 
 def record_from_scryfall(card):
     """The fields the index keeps from one Scryfall card object."""
-    return {"id": card["id"], "name": card["name"], "set": card["set"],
-            "collector_number": card["collector_number"]}
+    rec = {"id": card["id"], "name": card["name"], "set": card["set"],
+           "collector_number": card["collector_number"]}
+    for k in LINE_FIELDS:                              # what printed_line() reads; absent on stand-in cards
+        if card.get(k) not in (None, [], False):
+            rec[k] = card[k]
+    return rec
+
+
+LINE_FIELDS = ("frame", "promo", "promo_types", "variation", "set_type")

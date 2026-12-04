@@ -119,3 +119,98 @@ def test_cli_end_to_end(tmp_path, capsys):
         stem = l["photo"].rsplit("/", 1)[1][:-4]
         if l["confident"]:
             assert l["id"] == stem
+
+
+# ---------------------------------------------------------------- T-0073: the printing decision
+
+def _rec(set_code, number, **kw):
+    return dict({"id": set_code + number, "name": "N", "set": set_code, "collector_number": number, "frame": "2015"}, **kw)
+
+
+def test_printed_line_rule():
+    ordinary = recog.printed_line(_rec("xln", "243"))
+    assert (ordinary.number, ordinary.sets, ordinary.plain) == ("243", ("xln",), True)
+    prerelease = recog.printed_line(_rec("pxln", "243s", promo=True, promo_types=["prerelease", "datestamped"], set_type="promo"))
+    assert (prerelease.number, prerelease.sets, prerelease.plain) == ("243", ("pxln", "xln"), False)
+    the_list = recog.printed_line(_rec("plst", "MM3-75", set_type="masters"))
+    assert the_list.number == "75" and "mm3" in the_list.sets and not the_list.plain
+    assert recog.printed_line(_rec("mb1", "1234")).number is None            # renumbered: printed line unknown
+    assert recog.printed_line(_rec("lea", "232", frame="1993")).sets == ()   # old frame: no set code printed
+    assert recog.printed_line(_rec("m21", "007")).number == "7"
+
+
+def test_lines_differ_only_when_provable():
+    L = recog.printed_line
+    xln = L(_rec("xln", "243"))
+    assert not recog.lines_differ(xln, L(_rec("pxln", "243s", promo=True)))          # prerelease twin
+    assert not recog.lines_differ(L(_rec("mm3", "75")), L(_rec("plst", "MM3-75")))   # The List twin
+    assert not recog.lines_differ(xln, L(_rec("mb1", "99")))                         # unknown line rivals everything
+    assert recog.lines_differ(xln, L(_rec("xln", "244")))
+    assert recog.lines_differ(xln, L(_rec("m19", "243")))                            # two ordinary sets, same number
+    assert not recog.lines_differ(xln, L(_rec("prm", "243", promo=True)))            # a promo is not taken at its word
+    assert not recog.lines_differ(L(_rec("sb0", "5")), L(_rec("sbo", "5")))          # codes OCR cannot tell apart
+
+
+def test_line_score_uses_the_printed_line():
+    text = "243/279 R\nXLN EN JOHN AVON"
+    assert recog.line_score(text, recog.printed_line(_rec("pxln", "243s", promo=True))) == 2
+    assert recog.line_score(text, recog.printed_line(_rec("xln", "243"))) == 2
+    assert recog.line_score(text, recog.printed_line(_rec("mb1", "243"))) == 0
+    assert recog.line_score("243 XLN", recog.printed_line(_rec("lea", "243", frame="1993"))) == 1
+
+
+@pytest.fixture(scope="module")
+def twins():
+    """A card with an ordinary printing, a prerelease twin that prints the same line (it differs by a small
+    stamp), an unrelated-set reprint, and a card with one printing."""
+    spec = dict(name="Vental Oruk", art_seed=77, set_code="xln", number="243", total=279, rarity="R", frame_rgb=(70, 110, 170))
+    ordinary = synth.render(**spec)
+    stamped = ordinary.copy()
+    import cv2
+    cv2.putText(stamped, "29 SEP 17", (560, 1040), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (40, 200, 230), 2, cv2.LINE_AA)
+    reprint = synth.render(**dict(spec, set_code="m19", number="101", total=280))
+    single = synth.render("Solnyx Drael", 78, "dom", "012", 269, "U", (170, 70, 60))
+    recs = [_rec("xln", "243", id="ordinary", name="Vental Oruk"),
+            _rec("pxln", "243s", id="stamped", name="Vental Oruk", promo=True, promo_types=["prerelease", "datestamped"], set_type="promo"),
+            _rec("m19", "101", id="reprint", name="Vental Oruk"),
+            _rec("dom", "12", id="single", name="Solnyx Drael")]
+    masters = dict(ordinary=ordinary, stamped=stamped, reprint=reprint, single=single)
+    index = recog.Index([recog.record_from_scryfall(r) for r in recs],
+                        [recog.hash_card(synth.reference_image(masters[r["id"]])) for r in recs])
+    return masters, index
+
+
+def test_twins_are_never_confident_and_come_back_as_candidates(twins):
+    masters, index = twins
+    for truth in ("ordinary", "stamped"):
+        for seed in range(3):
+            ev = index.measure(synth.photograph(masters[truth], "clean", np.random.default_rng(seed)))
+            res = index.decide(ev)
+            assert res.name == "Vental Oruk" and res.name_confident
+            assert not res.confident, "two printings print 243 XLN: neither may be reported as certain"
+            assert set(res.candidates) == {"ordinary", "stamped"}
+            assert res.card_id == res.candidates[0]
+    # the old rule read "243 XLN", matched only Scryfall's `xln 243`, and called the stamped card ordinary
+    ev = index.measure(synth.photograph(masters["stamped"], "clean", np.random.default_rng(0)))
+    old = index.decide(ev, rule="legacy")
+    assert old.confident and old.card_id == "ordinary"
+
+
+def test_distinct_line_and_single_printing_stay_confident(twins):
+    masters, index = twins
+    res = index.identify(synth.photograph(masters["reprint"], "clean", np.random.default_rng(1)))
+    assert res.confident and res.card_id == "reprint" and res.candidates == ["reprint"]
+    res = index.identify(synth.photograph(masters["single"], "clean", np.random.default_rng(2)))
+    assert res.confident and res.card_id == "single" and res.reason == "only printing"
+
+
+def test_number_without_set_code_is_not_enough(twins):
+    masters, index = twins
+    ev = index.measure(synth.photograph(masters["reprint"], "clean", np.random.default_rng(1)))
+    ev.ocr_text = "101/280 R"
+    res = index.decide(ev)
+    assert not res.confident and res.name_confident and res.candidates[0] == "reprint" and len(res.candidates) == 3
+    assert index.decide(ev, rule="number").confident
+    ev.ocr_text = ""
+    res = index.decide(ev)
+    assert not res.confident and len(res.candidates) == 3
