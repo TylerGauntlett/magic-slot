@@ -95,7 +95,7 @@ whichever of track and reach moves further). `well_trips` counts the level chang
 card move without a twin, for a planner; a test holds it equal to the twin's clock. `python3 simulation/twin/movetime.py`
 prints every limit with its evidence tag. **Every limit is [assumed]** until B-002 stage 2; what is checked is that
 `move_s` computes what Klipper computes from them: in CI, `check_klipper_clock.py` compares it with the real Klipper's
-clock for `simulation/klipper/timing.gcode` (single moves agree to 0.1 ms [measured: CI job 145286998070]).
+clock for `simulation/klipper/timing.gcode` (single moves agree to 0.1 ms [measured: CI job 145297628555]).
 
 `python3 simulation/twin/times.py > simulation/twin/TIMES.md` re-reports the two jobs Tyler set a speed for: filing 100
 cards and pulling a 100-card deck (about six minutes to run).
@@ -146,7 +146,7 @@ print(c.suspect)                   # pockets the controller no longer trusts
 
 ## Limits
 
-- Time is what the configured limits and assumed waits add up to. A command of several moves is timed stop to stop, 12 ms a
+- Time is what the configured limits and assumed waits add up to. A command of several moves is timed stop to stop, about 12 ms a
   corner slower than Klipper. No retries of a slipped belt, no "wait for the vacuum sensor": waits are fixed numbers in `params.py`.
 - `home()` is timed as the firmware's sequence (which ends at the top level) but still leaves the twin on level 0 (T-0104), so
   the first travel after a home can be charged one lift move (2.2 s) too many or too few.

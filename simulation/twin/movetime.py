@@ -13,8 +13,8 @@ and any planner price a move with the numbers the machine would run at.
 `move_s` reproduces Klipper's own trapezoid planner for a single move (klippy/toolhead.py): accelerate, cruise,
 decelerate, with the cruise speed capped so that a short move is not all acceleration (`minimum_cruise_ratio`).
 `check_klipper_clock.py` compares it in CI with the clock of the real Klipper running `simulation/klipper/timing.gcode`:
-31 single moves agree to 0.1 ms; a command of several moves is 12 ms a corner slower here than in Klipper
-[measured: CI job 145286998070].
+26 single moves agree to 0.1 ms; a command of several moves is 10 to 12 ms a corner slower here than in Klipper
+[measured: CI job 145297628555].
 
 What this is not: evidence that the machine can run at these limits. Every limit is a placeholder typed into the
 config until B-002 stage 2 (see LIMIT_TAGS). Dwell times (vacuum building, the picture, identification) are in
@@ -86,7 +86,7 @@ LIMIT_TAGS = {
     "max_accel": "[assumed] finding T-0015 via ICD-03 section 5; machine.cfg [printer]",
     "max_z_velocity": "[assumed] finding T-0015 via ICD-03 section 5; machine.cfg [printer]",
     "max_z_accel": "[assumed] finding T-0015 via ICD-03 section 5; machine.cfg [printer]",
-    "minimum_cruise_ratio": "[measured: CI job 145286998070, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default 0.5",
+    "minimum_cruise_ratio": "[measured: CI job 145297628555, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default 0.5",
     "feed_xy": "[assumed] finding T-0072; machine.cfg _CC f_xy (12000 mm/min)",
     "feed_z": "[assumed] finding T-0072; machine.cfg _CC f_z (3000 mm/min)",
     "touch_speed": "[assumed] finding T-0015 via ICD-03 section 5; machine.cfg [probe] speed. B-002 sets it against touch repeatability (TH-H2)",
@@ -95,8 +95,8 @@ LIMIT_TAGS = {
     "homing_speed_z": "[assumed] ICD-03 section 5; machine.cfg [stepper_z]",
     "second_homing_speed_z": "[assumed] ICD-03 section 5; machine.cfg [stepper_z]",
     "homing_retract_z": "[assumed] finding T-0072; machine.cfg [stepper_z]",
-    "homing_retract_xy": "[measured: CI job 145286998070, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default 5 mm",
-    "second_homing_speed_ratio_xy": "[measured: CI job 145286998070, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default homing_speed / 2",
+    "homing_retract_xy": "[measured: CI job 145297628555, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default 5 mm",
+    "second_homing_speed_ratio_xy": "[measured: CI job 145297628555, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default homing_speed / 2",
     "release_dwell": "[assumed] ICD-03 section 2 (300 ms); machine.cfg RELEASE. B-002 measures how long a card takes to drop",
     "press_depth": "[assumed] machine.cfg _CC tray_press; waits for the latch drawing (T-0069) and bench step 26",
     "press_speed": "[assumed] machine.cfg TRAY_RELEASE",

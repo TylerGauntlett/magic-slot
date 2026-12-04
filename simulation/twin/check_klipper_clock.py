@@ -7,8 +7,8 @@
 straight segments just made. This script prices the same segments with `move_s` and fails if the two disagree.
 It also reads, from Klipper's source, the three defaults `movetime.py` relies on because machine.cfg does not set them.
 
-One straight move must agree to 1 ms (the first run agreed to 0.1 ms on all 31 [measured: CI job 145286998070]). A command of several moves (Z, track, Z, diagonal) is priced as stop-to-stop
-segments; Klipper carries a little speed through each corner, so it may be faster, by at most CORNER_S a corner (12 ms a corner on that run).
+One straight move must agree to 1 ms (they agree to 0.1 ms on all 26 [measured: CI job 145297628555]). A command of several moves (Z, track, Z, diagonal) is priced as stop-to-stop
+segments; Klipper carries a little speed through each corner, so it may be faster, by at most CORNER_S a corner (10 to 12 ms a corner on that run).
 """
 from __future__ import annotations
 

@@ -41,7 +41,7 @@ Mean of the three with today's scratch pockets: 3567 moves in 20.8 h, 21.0 s a m
 | `max_accel` | 1000 | [assumed] finding T-0015 via ICD-03 section 5; machine.cfg [printer] |
 | `max_z_velocity` | 50 | [assumed] finding T-0015 via ICD-03 section 5; machine.cfg [printer] |
 | `max_z_accel` | 300 | [assumed] finding T-0015 via ICD-03 section 5; machine.cfg [printer] |
-| `minimum_cruise_ratio` | 0.5 | [measured: CI job 145286998070, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default 0.5 |
+| `minimum_cruise_ratio` | 0.5 | [measured: CI job 145297628555, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default 0.5 |
 | `feed_xy` | 200 | [assumed] finding T-0072; machine.cfg _CC f_xy (12000 mm/min) |
 | `feed_z` | 50 | [assumed] finding T-0072; machine.cfg _CC f_z (3000 mm/min) |
 | `touch_speed` | 5 | [assumed] finding T-0015 via ICD-03 section 5; machine.cfg [probe] speed. B-002 sets it against touch repeatability (TH-H2) |
@@ -50,8 +50,8 @@ Mean of the three with today's scratch pockets: 3567 moves in 20.8 h, 21.0 s a m
 | `homing_speed_z` | 10 | [assumed] ICD-03 section 5; machine.cfg [stepper_z] |
 | `second_homing_speed_z` | 2 | [assumed] ICD-03 section 5; machine.cfg [stepper_z] |
 | `homing_retract_z` | 2 | [assumed] finding T-0072; machine.cfg [stepper_z] |
-| `homing_retract_xy` | 5 | [measured: CI job 145286998070, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default 5 mm |
-| `second_homing_speed_ratio_xy` | 0.5 | [measured: CI job 145286998070, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default homing_speed / 2 |
+| `homing_retract_xy` | 5 | [measured: CI job 145297628555, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default 5 mm |
+| `second_homing_speed_ratio_xy` | 0.5 | [measured: CI job 145297628555, read from Klipper v0.14.0's source by check_klipper_clock.py on every run] Klipper default homing_speed / 2 |
 | `release_dwell` | 0.3 | [assumed] ICD-03 section 2 (300 ms); machine.cfg RELEASE. B-002 measures how long a card takes to drop |
 | `press_depth` | 1.5 | [assumed] machine.cfg _CC tray_press; waits for the latch drawing (T-0069) and bench step 26 |
 | `press_speed` | 5 | [assumed] machine.cfg TRAY_RELEASE |
