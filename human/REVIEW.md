@@ -6,7 +6,10 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 0. For you now
 
-1. **Order O-001 is still waiting for your approval** (section 3): bench parts for the two bench tests, **$320.67**
+0. **Recorded (2026-12-04): you approved the O-001 parts list and will not order until everything is integration
+   tested and the plans are final** (section 3). Item 1 below is therefore settled; the two-week pump lead time no
+   longer matters yet. The next synthesizer run turns this into tasks.
+1. ~~Order O-001 is still waiting for your approval~~ (section 3): bench parts for the two bench tests, **$320.67**
    needed, at most **$398.74** with the Pi lines struck, about $90 shipping `[assumed]`, before tax. Strike any line
    you do not want, then write "approved" beside it. The pump and valve set has about two weeks' lead time, so this
    is the longest wait in the project. The bench instructions now match exactly what this order buys (item 4).
@@ -85,7 +88,12 @@ The only thing in the project that spends money. Approve by writing "approved" b
   comparison arm, calipers, hook-up wire); shipping about $90 `[assumed]`, tax not included. Every price was read
   on the seller's page on 2026-12-04. Nine to twelve sellers, one cart each; four things to check in the cart are listed in
   the proposal: [`human/orders/order-01-bench.md`](orders/order-01-bench.md). Unblocks B-001 and B-002 stage 1
-  only; every lane keeps designing on `[assumed]` values meanwhile. Approval: _not yet_
+  only; every lane keeps designing on `[assumed]` values meanwhile.
+  Approval: **parts list approved by Tyler, 2026-12-04; nothing ordered, by his choice.** His words: "I approve the
+  parts list at this time. I will not order until all parts have been fully integration tested and plans finalized.
+  This allows the system to seal parts if it's determined to need different physical requirements" ("seal" is read
+  as "swap"). So: agents may still change any line; he buys once, after the whole design passes its integration
+  tests and the plans are final. B-001 and B-002 wait for that; nothing virtual waits.
   **You said (2026-12-04) you own a Pi 4 (CanaKit 4 GB starter kit) and a Freenove RFID starter kit**: the Pi, microSD
   and Pi supply lines are struck, so the most the order can come to is **$398.74**, and PiShop.us drops out. The
   Freenove kit probably also covers the optional wire set and a 5 V source for the light strip; not verified yet.

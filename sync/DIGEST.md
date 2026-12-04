@@ -129,7 +129,12 @@ module, sign-in, loader speed on a Pi (app); commit time with `synchronous = FUL
 
 ## Waiting on the physical world (nothing else waits)
 
-- **O-001 awaits Tyler's approval** in `human/REVIEW.md` section 3. Gates B-001 and B-002 stage 1 only. The pump
+- **Tyler approved the O-001 parts list (2026-12-04, human-assist) and will not order until all parts are fully
+  integration tested and the plans are final**, so parts can still be swapped. **No bench test with bought parts
+  (B-001, B-002) will run before then.** The next synthesizer turns this into tasks: say what "integration tested
+  and plans final" is checked by (the sim report's hardware gate and G2 are the nearest thing), fold O-001 and O-002
+  into one order to place then, and re-plan what G3 and the `[assumed]` thresholds rest on meanwhile.
+- Superseded: ~~O-001 awaits Tyler's approval~~ in `human/REVIEW.md` section 3. Gates B-001 and B-002 stage 1 only. The pump
   and valve set has about two weeks' lead time. Stage 1 assumes he owns a soldering iron, multimeter, phone charger
   and a spare USB cable (C-109).
 - B-003 (coupon) and B-004 (measure cards) are runnable now with nothing to buy. B-005 (shelf joint) is T-0095.
