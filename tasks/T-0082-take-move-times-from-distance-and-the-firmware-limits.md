@@ -3,12 +3,12 @@ id: T-0082
 title: Take move times from distance and the firmware limits
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [simulation/twin/, demo/build.py, lanes/sim/findings/T-0082.md]
-claimed_by:
+claimed_by: R-20261204-1852-worker
 ---
 
 ## Goal
