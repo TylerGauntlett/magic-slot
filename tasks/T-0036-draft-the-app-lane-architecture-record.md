@@ -3,12 +3,12 @@ id: T-0036
 title: Draft the app lane architecture record
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: [T-0018, T-0019]
 needs: none
 outputs: [lanes/app/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-0743-worker-app
 ---
 
 ## Goal
