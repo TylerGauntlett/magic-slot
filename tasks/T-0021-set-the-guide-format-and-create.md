@@ -3,7 +3,7 @@ id: T-0021
 title: Set the guide format and create skeletons
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none
