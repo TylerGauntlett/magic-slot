@@ -3,7 +3,7 @@ id: T-0023
 title: Draft all ICDs from the lane decisions
 lane: sys
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: [T-0010, T-0011, T-0014, T-0015, T-0016, T-0018, T-0050]
 needs: none
@@ -23,10 +23,10 @@ Create draft ICD-01 to ICD-06 from the F1 ADRs and list every unresolved cross-l
 
 ## Acceptance criteria
 
-- [ ] Each ICD exists at Draft with owner and consumers
-- [ ] Conflicts listed with a proposed resolution or an ADR stub
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Each ICD exists at Draft with owner and consumers
+- [x] Conflicts listed with a proposed resolution or an ADR stub
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
