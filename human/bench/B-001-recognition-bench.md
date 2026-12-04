@@ -19,19 +19,20 @@ No mechanics are involved. Cards are placed by hand.
 
 ## You need
 
-Prices are list prices seen 2026-12-01, for orientation only.
+Prices are list prices seen 2026-12-01, for orientation only. IDs follow ADR-0012: `S-` is a bought part, `P-` a
+printed part; things you already own that are not part of the machine have no ID.
 
 | Item | ID | Printed or bought | Notes |
 | --- | --- | --- | --- |
-| Raspberry Pi 4 with power supply and microSD card | P-01 | Bought (or already owned) | The project computer (R9). Model and memory size not specified by this test. |
-| Raspberry Pi Camera Module 3, standard lens | P-02 | Bought | $32.95 in stock `[verified: https://www.sparkfun.com/raspberry-pi-camera-module-3.html, 2026-12-01]`; £24.00, sold out `[verified: https://thepihut.com/products/raspberry-pi-camera-module-3, 2026-12-01]`. Comes with a 15-pin cable that fits the Pi 4. |
-| Raspberry Pi Camera Module 3 Wide | P-03 | Bought | $45.05 in stock `[verified: https://www.sparkfun.com/raspberry-pi-camera-module-3-wide-angle.html, 2026-12-01]`; £33.60 `[verified: https://thepihut.com/products/raspberry-pi-camera-module-3, 2026-12-01]`. The fallback; tested side by side. |
-| 5 V USB white LED strip, 4000 K, CRI 90 or higher, at least 0.5 m | P-04 | Bought | Example $3.98 per metre `[verified: https://superlightingled.com/90cri-dc5v-usb-320-chipsm-high-density-flexible-fcob-led-light-strip-p-3969.html, 2026-12-01]`. Check where it may be cut before ordering. |
-| USB power source for the strip | P-05 | Owned | Any phone charger. Do not power the strip from the Pi. |
-| Card stand | P-06 | Printed (design not yet made) or improvised | Holds a card flat, face down, over a 95 × 70 mm window, with the camera below looking up. Two camera heights: lens 110 mm and 60 mm below the card face. Two strip positions: 60 mm either side of centre and 40 mm below the card; 65 mm either side and 30 mm below. Matte black inside. A cardboard box cut to these sizes is acceptable for a first run. |
-| Diffuser | P-07 | Printed or improvised | Thin white print, baking paper or frosted tape over each strip. |
-| Ruler with millimetre marks | P-08 | Owned | Photographed to measure field and detail. |
-| Test cards | P-09 | Owned | 100 cards chosen as in step 9. |
+| Raspberry Pi 4 with power supply and microSD card | S-001 | Bought (or already owned) | The project computer (R9). Model and memory size not specified by this test. |
+| Raspberry Pi Camera Module 3, standard lens | S-002 | Bought | $32.95 in stock `[verified: https://www.sparkfun.com/raspberry-pi-camera-module-3.html, 2026-12-01]`; £24.00, sold out `[verified: https://thepihut.com/products/raspberry-pi-camera-module-3, 2026-12-01]`. Comes with a 15-pin cable that fits the Pi 4. |
+| Raspberry Pi Camera Module 3 Wide | S-003 | Bought | $45.05 in stock `[verified: https://www.sparkfun.com/raspberry-pi-camera-module-3-wide-angle.html, 2026-12-01]`; £33.60 `[verified: https://thepihut.com/products/raspberry-pi-camera-module-3, 2026-12-01]`. The fallback; tested side by side. |
+| 5 V USB white LED strip, 4000 K, CRI 90 or higher, at least 0.5 m | S-004 | Bought | Example $3.98 per metre `[verified: https://superlightingled.com/90cri-dc5v-usb-320-chipsm-high-density-flexible-fcob-led-light-strip-p-3969.html, 2026-12-01]`. Check where it may be cut before ordering. |
+| USB power source for the strip | — | Owned | Any phone charger. Do not power the strip from the Pi. |
+| Card stand | P-001 | Printed (design not yet made) or improvised | Holds a card flat, face down, over a 95 × 70 mm window, with the camera below looking up. Two camera heights: lens 110 mm and 60 mm below the card face. Two strip positions: 60 mm either side of centre and 40 mm below the card; 65 mm either side and 30 mm below. Matte black inside. A cardboard box cut to these sizes is acceptable for a first run. |
+| Diffuser | P-002 | Printed or improvised | Thin white print, baking paper or frosted tape over each strip. |
+| Ruler with millimetre marks | — | Owned | Photographed to measure field and detail. |
+| Test cards | — | Owned | 100 cards chosen as in step 9. |
 
 ## Steps
 

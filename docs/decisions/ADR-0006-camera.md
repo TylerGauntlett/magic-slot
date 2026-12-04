@@ -7,6 +7,7 @@ merge it as the lane's proposal; it is settled only when Tyler approves the visi
 test B-001 confirms it.
 
 Run: R-20261201-2035-worker (T-0016). All lookups made 2026-12-01.
+Reconciled by ADR-0012 (2026-12-01): how the lights are powered. Where the camera sits is decided by T-0053 (ADR-0013).
 
 ## Decision in one paragraph
 
@@ -125,7 +126,9 @@ it:
   and a 200 mm replacement is £1.30 `[verified: https://thepihut.com/collections/raspberry-pi-store/products/flex-cable-for-raspberry-pi-camera-or-display-200mm-8, 2026-12-01]`.
   A camera riding a carriage that travels about 0.6 m from a stationary Pi needs a much longer, repeatedly
   flexed cable; whether that works was **not verified**. Alternatives: the Pi rides on the picker, or the camera
-  stays fixed at one photo station that the picker visits. Lights need a switched 5 V output of about 0.5 A.
+  stays fixed at one photo station that the picker visits. Lights need 5 V at about 0.5 A. The control board's outputs switch 24 V, so the 5 V comes from the
+  24 V rail through a step-down regulator and is switched by board output FAN1; it is never taken from the Pi
+  (ADR-0005, ADR-0012; regulator chosen by T-0052).
 - **`fw`**: a "photo position" (ICD-03) where the card is held still over the camera; lights on only for the shot.
 - **`vision`** (T-0017): expect about 31 pixels per mm, i.e. a card about 2800 × 2000 pixels. Capture at full
   resolution with fixed focus, fixed exposure and fixed white balance so every picture is comparable.
