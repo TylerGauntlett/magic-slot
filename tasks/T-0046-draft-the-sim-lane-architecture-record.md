@@ -3,12 +3,12 @@ id: T-0046
 title: Draft the sim lane architecture record
 lane: sim
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: [T-0040, T-0041]
 needs: none
 outputs: [lanes/sim/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-1844-worker
 ---
 
 ## Goal
