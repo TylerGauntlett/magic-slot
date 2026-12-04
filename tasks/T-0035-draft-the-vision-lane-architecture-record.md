@@ -4,7 +4,7 @@ title: Draft the vision lane architecture record
 lane: vision
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: [T-0016, T-0017]
 needs: none
 outputs: [lanes/vision/RECORD.md]
@@ -41,3 +41,7 @@ The record is now the lane report: fill every section of `meta/templates/report.
 State the recognition method as the evidence supports it (finding T-0058): the hash gives the card **name** (99.8 %,
 never confidently wrong on 2,800 real images); the collector-line rule as built does **not** give the printing
 (9.2 % confidently wrong). T-0073 replaces that rule; the report should say what the MVP can rely on today.
+
+## Added by R-20261204-1757-synth
+
+- Headline 2 should say what T-0073 measured: 0 of 2,800 confident-and-wrong printings, at the price of 51.5 % of cards asking which printing; the finding proposes wording.

@@ -9,6 +9,14 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0805-worker-cad (T-0032). Decisions 1 to 3 rewritten by R-20261204-1506-worker-cad (T-0067)
 for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open above the pockets, track in the base.
 
+> **Status note (R-20261204-1757-synth, 2026-12-04).** Decisions 1 to 3 are as drawn and checked in CI. Three things are still open
+> around them:
+> - The 3D demo and the twin still show the earlier shell (244 mm deep, solid sides, a push tab on the tray) until
+>   T-0080 draws the demo from these parts.
+> - Whether an upper bin stays on the front shelf (lintel and clips) is `mech`'s to confirm in T-0093; the sag
+>   figures are calculations on assumed PLA until bench request B-005 (T-0095) is printed and loaded.
+> - ADR-0016, ICD-01 and the mech report still say 244 mm (T-0093, T-0094).
+
 ## Summary
 
 This lane turns the machine into printable parts, written as code and built by CI into print files that are rejected

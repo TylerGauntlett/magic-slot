@@ -3,7 +3,7 @@ id: T-0066
 title: Bring the ADRs, architecture and risk register in line with ADR-0016 and the real-image results
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

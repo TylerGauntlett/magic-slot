@@ -29,3 +29,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0001: twin parameters: 12–30 s per move and 0.305 mm per card, both [assumed] until B-002 → see `docs/evidence-audit.md`
 - from ADR-0011: the end-to-end suite should cover export (byte-for-byte against a fixture) and deck import from a recorded fixture → see `docs/decisions/ADR-0011-remote-access-and-interop.md`
 - from T-0019: `software/planner_sim/sim.py` is a pure ordering model (17 tests) the twin can reuse or check against → see `lanes/app/findings/T-0019.md`
+- from T-0067: the demo and twin still show 244 mm depth, the tray push tab and solid bin sides; the drawn shell is 247 mm deep with a 16 mm front lintel, open sides and no tab. `wall_assembly()` is ready for T-0079 and T-0080; fix the `params.py` comment (194 + 50 = 244) there → see `lanes/cad/findings/T-0067.md`
+- from T-0034: the twin still lacks `E_HOME_FAILED`, a shutdown state and a command that fails on demand (T-0100, after T-0072) → see `lanes/fw/findings/T-0034.md`
+- from T-0030: a twin number that differs from its ICD is a defect (proposed authority order, ADR-0021 in T-0096) → see `lanes/sys/findings/T-0030.md`
+- from T-0066: the four values `params.py` cites from the architecture should cite ICD-01 now that the architecture is v1 → see `lanes/sys/findings/T-0066.md`
+- from T-0063: (own lane) `Twin()` still builds the open wall; 19 of the twin's own older tests and 53 service tests use the old numbering (T-0091, then app's T-0092) → see `lanes/sim/findings/T-0063.md`

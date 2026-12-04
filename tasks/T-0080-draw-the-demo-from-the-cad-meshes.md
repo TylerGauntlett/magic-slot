@@ -35,3 +35,8 @@ Make the picture the design. The demo loads the meshes and `assembly.json` from 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1250-human-assist from ADR-0017 (Tyler's direction, 2026-12-04).
+
+## Added by R-20261204-1757-synth
+
+- The shell is now drawn (T-0067) and the demo no longer matches it: outside depth 247 mm (not 244), a 16 mm front lintel, open bin sides, no tray push tab, the 197 mm body, back panels, tray face and runner tails. Draw them from `wall_assembly()`; this is the criterion T-0063 left unmet.
+- Fix the `params.py` comment that still derives 244 mm, and use the tray floor ICD-01 holds after T-0094 (4.8 mm drawn today).

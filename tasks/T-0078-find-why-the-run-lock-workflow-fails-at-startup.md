@@ -7,7 +7,7 @@ status: claimed
 priority: 1
 depends_on: []
 needs: none
-outputs: [.github/workflows/run-lock.yml, lanes/qa/findings/T-0078.md]
+outputs: [.github/workflows/run-lock.yml, lanes/qa/findings/T-0078.md, meta/lock.py, meta/PROTOCOL.md]
 claimed_by: R-20261204-1810-worker-qa
 ---
 
@@ -38,3 +38,8 @@ not changed since #8), so only `meta/lock.py` is holding the lock. Find the caus
 - Changing the lock rules themselves.
 
 Created by R-20261204-0814-synth: seen by T-0058's worker and confirmed in this run.
+
+## Added by R-20261204-1757-synth
+
+- **A dead synthesizer run holds the lock for ever.** Run R-20261204-1558-synth (#72) hit its session limit after its lock commit; `lock.py check synthesizer` reports "held" for any open labelled pull request, stale or not, and no protocol step clears it. Seven pull requests waited two hours until Tyler said to close it. Add the rule: a synthesizer lock marked `STALE` (3 h without a commit) may be closed by the next synthesizer run with a comment, and `check synthesizer` returns free past it. Update `meta/PROTOCOL.md` ("The run lock", step 0) to match, and test it.
+- Consider the same for a run that pushed only its lock commit: 3 h is long when review is at its cap. Decide and record it as a judgment call.

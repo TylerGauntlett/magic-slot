@@ -36,3 +36,8 @@ ADR-0016's fit is arithmetic on assumed sizes. Draw the cart, mast, lift carriag
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058, T-0059, T-0064, T-0065, T-0032, T-0036).
+
+## Added by R-20261204-1757-synth
+
+- Re-derive the moving masses for the ADR-0016 retriever and hand the lift tolerance to T-0094 (`lanes/sys/findings/T-0066.md`).
+- The shell is drawn (T-0067): the head and beam must stay behind y = 18.5 mm (the lintel), head half-length 20 mm `[assumed]`, track rail underside 36 mm above the base floor; the tray has no push tab.

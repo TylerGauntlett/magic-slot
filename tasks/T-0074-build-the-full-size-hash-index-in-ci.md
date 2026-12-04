@@ -35,3 +35,9 @@ T-0058 scored a 3,478-image sample; the machine needs about 101,510 printings. H
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058, T-0059, T-0064, T-0065, T-0032, T-0036).
+
+## Added by R-20261204-1757-synth
+
+- The full index must carry the `LINE_FIELDS` (promo and frame fields) T-0073 uses; without them the rule fails open and the wrong printings return. Add a check that fails the build if any record lacks them.
+- Re-measure the review rate without the sample index's cap of 12 printings per name (`lanes/vision/findings/T-0073.md` reports 51.5 % with the cap).
+- 388 of 618 reviews are "collector line not read" at 10.6 px per mm: report the rate at the camera's roughly 31 px per mm if the data allows, or propose the task.

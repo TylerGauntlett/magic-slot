@@ -3,7 +3,7 @@ id: T-0063
 title: Add the demo build and the photo station to the twin
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

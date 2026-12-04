@@ -24,3 +24,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0011: add 700 mm and 500 mm 2020 V-slot, V-wheel carriages, GT2 belt and pulleys, 400 mm T8 screws in 8 mm and 2 mm lead, anti-backlash nut; belt, idler, nut and 2 mm screw prices were not verified → see `docs/decisions/ADR-0003-axes.md`
 - from T-0010: B-002 vacuum parts V-01 to V-10 with verified prices; the V-10 splitter is unsourced until pump ports are measured; suppliers are split US/UK and should be re-sourced for Tyler's country once Q-002 is answered (assume US and tag it until then) → see `human/bench/B-002-pick-rig.md`
 - from T-0001: no price in the project was verified before today; the spec's US$110–160 estimate was for one block, not the 3 × 2 MVP → see `docs/evidence-audit.md`
+- from T-0067: verify the 2020 slot width (6.2 mm) and lip (1.8 mm) the rail seats assume (added to T-0077). Nine printed clips, no fasteners in the shell. About 7.1 kg of PLA if printed solid `[assumed]`; real mass needs the slicer → see `lanes/cad/findings/T-0067.md`
+- from T-0066: RK-26 now retires through T-0077 then T-0086 → see `lanes/sys/findings/T-0066.md`
+- from T-0030: the MVP (stage 3) order is not started and must not be placed before B-002 passes → see `lanes/sys/findings/T-0030.md`
+- from T-0037: (own lane) the register still lists S-001, S-028 and S-029 as if-not-owned though Tyler owns them (added to T-0086); the machine roll-up is T-0102 → see `lanes/bom/findings/T-0037.md`

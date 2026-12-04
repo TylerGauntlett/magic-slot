@@ -37,3 +37,8 @@ Created by R-20261204-0545-synth from the findings merged on 2026-12-04.
 ## Added by R-20261204-1503-synth
 
 From T-0023 (conflict 9): the twin reserves two scratch pockets on the top level; ADR-0016 asks for one per level so a dig never crosses levels. Measure the cost of cross-level digs and recommend the roles. From T-0075: read `service_inflight` with `placement` for the truth during a job.
+
+## Added by R-20261204-1757-synth
+
+- Treat the printing of a `name_only` card as unknown when choosing copies (`lanes/vision/findings/T-0073.md`).
+- Prefer the feed tray's level when choosing where to file: the bottom level costs about 5.5 s more per card on assumed speeds. The twin's data favours one scratch pocket per level (a three-card dig in 84 s against 125 s); see `lanes/sim/findings/T-0063.md`.

@@ -37,3 +37,8 @@ Today the state machine sends every non-confident card to the reject tray, which
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020, T-0022, T-0023, T-0031, T-0033, T-0075).
+
+## Added by R-20261204-1757-synth
+
+- `Result.candidates` is a list of printing ids with the best guess first, holding only printings not ruled out (`lanes/vision/findings/T-0073.md`); ICD-06 describes objects. Build on the code and name the difference for T-0097.
+- Plan for volume: 51.5 % of cards came back `name_only` in CI on scans; 232 of 605 lists have two entries.
