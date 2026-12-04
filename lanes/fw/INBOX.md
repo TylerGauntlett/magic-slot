@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Level changes need a retract-into-corridor move; add it to the motion command set (ICD-03) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from T-0002: ICD-03 must state that every travel move retracts the reach first (RK-22); → see `lanes/sys/findings/T-0002.md`
 - from T-0017: nothing changes. → see `lanes/vision/findings/T-0017.md`
 - from T-0040: write the real config as `machine.cfg` + a pin file for the chosen board; → see `lanes/sim/findings/T-0040.md`

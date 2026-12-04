@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Electronics live in a base module of the same footprint; cables and tube run inside the corridor (T-0052, T-0033) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0014 (2026-12-04): judgment call C-05 — **two wall plugs** (24 V adapter for the machine, official supply for the Pi); no mains wiring or soldered regulator for the Pi → see `human/REVIEW.md`
 - from T-0002: RK-18 is retired by T-0053 only once ADR-0013 is approved in the record; → see `lanes/sys/findings/T-0002.md`
 - from T-0017: nothing changes. → see `lanes/vision/findings/T-0017.md`

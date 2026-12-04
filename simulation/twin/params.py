@@ -31,6 +31,17 @@ TRAVEL_Z_MM = 160.0            # [assumed] ADR-0003 "about 160"
 DEFAULT_ROLES = {1: "input", 2: "output", 3: "reject", 4: "scratch", 5: "scratch"}  # [assumed] which ids; counts from ICD-05
 
 
+# --- enclosed bin modules (ADR-0015, Tyler 2026-12-04) ---------------------------------------------
+# Each block is a closed "tissue box" bin; track and retriever run inside a service corridor at the back of the
+# bins. Feed and retrieved piles sit under openings in the top lid. Used by demo/; the twin's own defaults above
+# move to this layout in T-0063.
+ENCLOSURE_CORRIDOR_MM = 50.0   # [assumed] ADR-0015: corridor depth behind the pockets; 194 + 50 = 244 <= 250 (A1)
+ENCLOSURE_SHELL_MM = 3.0       # [assumed] ADR-0015: shell wall
+ENCLOSURE_BASE_MM = 70.0       # [assumed] ADR-0015: base module for pump, valve, controller, supply
+ENCLOSED_ROLES = {28: "input", 29: "output", 30: "reject", 20: "scratch", 21: "scratch"}  # [assumed] top level, under the lid
+STATION_POCKETS = (19, 1)      # [assumed] ADR-0013 in this layout: open floor behind the feed (19), camera bay below (1)
+
+
 @dataclass
 class FaultRates:
     """Probability of each fault per opportunity. All [assumed] until B-002 measures them."""

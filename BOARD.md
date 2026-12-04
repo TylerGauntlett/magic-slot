@@ -24,6 +24,8 @@ Gates ticked: G0
 
 - `T-0058` [vision] P1 — Run recognition on real Scryfall images in CI
 - `T-0059` [app] P1 — Specify the service's pick-and-place state machine
+- `T-0064` [mech] P1 — Design the enclosed bin module: corridor, rail per bin, mast
+- `T-0065` [cad] P1 — Draw the bin shell, lid and base module
 - `T-0020` [qa] P2 — Set pass thresholds for bench tests and gates
 - `T-0022` [bom] P2 — Build the bench-parts BOM and order proposal
 - `T-0023` [sys] P2 — Draft all ICDs from the lane decisions
@@ -99,6 +101,8 @@ Gates ticked: G0
 | [T-0061](tasks/T-0061-draw-the-photo-station-and-the.md) | cad | ready |  | Draw the photo station and the B-001 card stand |
 | [T-0062](tasks/T-0062-plan-whole-decks-with-copy-choice.md) | app | ready |  | Plan whole decks with copy choice on a realistic collection |
 | [T-0063](tasks/T-0063-add-the-demo-build-and-the.md) | sim | ready |  | Add the demo build and the photo station to the twin |
+| [T-0064](tasks/T-0064-design-the-enclosed-bin-module.md) | mech | ready |  | Design the enclosed bin module: corridor, rail per bin, mast |
+| [T-0065](tasks/T-0065-draw-the-bin-shell-lid-and-base.md) | cad | ready |  | Draw the bin shell, lid and base module |
 
 ## F2
 

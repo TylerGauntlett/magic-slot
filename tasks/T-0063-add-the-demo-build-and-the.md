@@ -32,3 +32,10 @@ The 3D demo (`demo/`, ADR-0014) is the review artifact. Give the twin the photo 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0545-synth from the findings merged on 2026-12-04.
+
+## Since ADR-0015 (2026-12-04)
+
+The demo now shows the enclosed bins using `params.ENCLOSED_ROLES` and `params.STATION_POCKETS` while the twin's
+defaults are unchanged. This task also: makes that layout the twin's default (29 storage pockets, station positions
+not usable for storage), adds the retract-into-corridor move for level changes with its time cost, and removes the
+demo's special handling of the photo pose.

@@ -46,7 +46,7 @@ DECK = [
 NAMES = dict(DECK)
 
 # Where each intake card is filed: some pockets get several so retrieval has to dig.
-FILE_TO = [8, 8, 8, 14, 14, 22, 27, 33, 8, 19]
+FILE_TO = [26, 26, 26, 17, 17, 22, 33, 35, 26, 6]
 RETRIEVE = ["llanowar-elves-m19", "cultivate-m21"]       # the first sits under three cards
 
 
@@ -100,17 +100,17 @@ class Recorder:
 
 
 def run_session() -> tuple[list[dict], dict, C.Controller]:
-    twin = T.Twin(params=P.Params(faults=P.FaultRates(), seed=7, touch_noise_mm=0.0))
+    twin = T.Twin(pockets=T.default_pockets(P.ENCLOSED_ROLES), params=P.Params(faults=P.FaultRates(), seed=7, touch_noise_mm=0.0))
     rec = Recorder(twin)
     ctl = C.Controller(twin)
     stats = {"missed_recovered": 0}
 
-    rec.phase, rec.note = "intake", "A stack of 10 new cards is dropped into the input pocket"
+    rec.phase, rec.note = "intake", "A stack of new cards is placed in the feed opening on top of the machine"
     twin.load(ctl.input, [pid for pid, _ in reversed(DECK)])     # bottom first, so DECK[0] is on top
-    rec.frame("load", ctl.input, "cards dropped in")
+    rec.frame("load", ctl.input, "stack placed on top")
     ids = {}
     for n, (printing, dst) in enumerate(zip([pid for pid, _ in DECK], FILE_TO)):
-        rec.note = f"Intake {n + 1}/10: pick from input, photograph over the station, file in pocket {dst}"
+        rec.note = f"Intake {n + 1}/10: pick from the feed pile, photograph over the station, file in pocket {dst}"
         if n == 4:
             rec.phase, rec.note = "fault", "Injected fault: the cup comes up empty. Vacuum says so; the controller retries"
             twin.force_next("missed")
@@ -132,8 +132,8 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
     for printing in RETRIEVE:
         w = where[printing]
         rec.phase = "retrieve"
-        rec.note = (f"Retrieve {NAMES[printing]} from pocket {w['pocket']}: dig {w['above']} onto scratch, deliver to output, restore"
-                    if w["above"] else f"Retrieve {NAMES[printing]}: on top of pocket {w['pocket']}, deliver to output")
+        rec.note = (f"Retrieve {NAMES[printing]} from pocket {w['pocket']}: dig {w['above']} onto scratch, deliver to the retrieved pile on top, restore"
+                    if w["above"] else f"Retrieve {NAMES[printing]}: on top of pocket {w['pocket']}, deliver to the retrieved pile on top")
         ctl.retrieve(ids[printing])
     rec.phase, rec.note = "done", "Session over: catalog and machine agree"
     twin.park()
@@ -147,13 +147,14 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
         "cards": twin.count(),
         "catalog_matches_machine": not diff,
         "where": where,
+        "output": ctl.output,
     })
     return rec.frames, stats, ctl
 
 
 def geometry() -> dict:
     pockets = []
-    for p in T.default_pockets():
+    for p in T.default_pockets(P.ENCLOSED_ROLES):
         x, y, z = p.xyz
         pockets.append({"id": p.pocket_id, "label": p.label, "role": p.role, "x": x, "y": y, "z": z,
                         "col": p.col, "row": p.row, "level": p.level})
@@ -165,7 +166,9 @@ def geometry() -> dict:
         "travel": [P.TRAVEL_X_MM, P.TRAVEL_Y_MM, P.TRAVEL_Z_MM],
         "blocks": [P.BLOCKS_WIDE, P.BLOCKS_HIGH, P.POCKET_COLS_PER_BLOCK, P.POCKET_ROWS_PER_BLOCK],
         "seconds_per_move": 12.0,
-        "station_under": 1,                                # ADR-0013: photo station in front of the input pocket
+        "station": list(P.STATION_POCKETS),                # ADR-0013 in the enclosed layout (ADR-0015)
+        "enclosure": {"corridor": P.ENCLOSURE_CORRIDOR_MM, "shell": P.ENCLOSURE_SHELL_MM, "base": P.ENCLOSURE_BASE_MM},
+        "capacity": P.POCKET_CAPACITY,
         "source": "simulation/twin/params.py (all [assumed] until bench results)",
     }
 
@@ -227,9 +230,12 @@ def main() -> int:
             problems.append(f"card count {stats['cards']} != {len(DECK)}")
         if stats["missed_recovered"] < 1:
             problems.append("the injected missed pick was not retried")
-        delivered = frames[-1]["stacks"].get(str(2), [])
+        delivered = frames[-1]["stacks"].get(str(stats["output"]), [])
         if sorted(delivered) != sorted(RETRIEVE):
             problems.append(f"output pocket holds {delivered}, expected {RETRIEVE}")
+        used = {int(k) for f in frames for k in f["stacks"]}
+        if used & set(P.STATION_POCKETS):
+            problems.append("a card was filed in a photo-station position")
         if not any(f["op"] == "photo" for f in frames):
             problems.append("no photo frame")
         if problems:

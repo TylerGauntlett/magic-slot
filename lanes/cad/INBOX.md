@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. T-0065 draws the bin shell, lid and base; every piece ≤ 250 mm → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0014 (2026-12-04): judgment calls C-04 — run SolidCraft **in GitHub Actions** (T-0056 unblocked); C-09 — print in **PLA** (A1 default), PETG only where RK-11 says heat matters → see `human/REVIEW.md`
 - from T-0002: decide which printed parts are PETG, at least motor-adjacent and camera parts, and say so in the record and print plan (RK-11). → see `lanes/sys/findings/T-0002.md`
 - from T-0003: no change; → see `lanes/qa/findings/T-0003.md`

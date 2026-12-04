@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Guides describe bins that stack and latch, a lid and a base module → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from T-0002: RK-27 is retired only at G4; → see `lanes/sys/findings/T-0002.md`
 - from T-0013: B-003 is runnable today and is the first thing Tyler can do on the bench. → see `lanes/cad/findings/T-0013.md`
 - from T-0017: nothing changes. → see `lanes/vision/findings/T-0017.md`
