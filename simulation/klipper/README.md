@@ -1,8 +1,11 @@
 # `simulation/klipper/` — the real Klipper, with no machine attached
 
 Klipper is the motion firmware the machine will use (finding T-0015). This folder runs the real Klipper host
-software against a sample config of our machine, on any Linux computer, with no controller board, no motors and
-no Docker. It answers one question: **does Klipper accept this config and these commands?**
+software against the machine's config, on any Linux computer, with no controller board, no motors and
+no Docker. Since T-0072 the config holds the named commands of `docs/interfaces/ICD-03-motion.md`, so the folder
+answers two questions: **does Klipper accept this config and these commands?** and **do the commands keep the
+head out of the walls, whatever they are sent?** The first is answered by Klipper itself, the second by a small
+model of the machine (`test_macros.py`).
 
 ## One command
 
@@ -19,27 +22,53 @@ It needs `git`, `make`, `gcc` and `python3` (3.11 is what CI uses), and network 
    (`out/klipper.dict`): the list of commands and pin names that controller understands,
 4. runs Klipper in **batch mode**: it reads `config/printer-batch.cfg`, executes `smoke.gcode`, and writes the
    commands it would have sent to the controller into a file instead of a serial port,
-5. fails if Klipper rejected the config or any G-code line, or produced no motor steps.
+5. fails if Klipper rejected the config or any line, or produced no motor steps,
+6. runs `refuse.gcode` the same way and fails unless Klipper reports exactly the refusals that file lists,
+7. runs `test_macros.py` (below) with the Python that Klipper itself uses,
+8. runs `facts.sh`, which prints the Klipper documentation and source lines the config relies on and fails if
+   an error message that ICD-03 tells the service to recognise is no longer in Klipper's source.
 
 Everything it downloads or builds goes in `simulation/klipper/.work/` (not committed). The first run took 23 s
 on a GitHub runner [measured: CI job 142998143760]; later runs reuse `.work/`.
 
 To check another config or G-code file: `simulation/klipper/run.sh path/to/printer.cfg path/to/file.gcode`.
-After a run, `.work/run-<config name>/commands.txt` lists every controller command and `klippy.log` is Klipper's log.
+After a run, `.work/run-<config name>/commands.txt` lists every controller command and `klippy.log` is Klipper's log
+(`.work/run-refuse/` for the refusals). With two arguments only steps 1 to 5 run.
+
+## The model: `test_macros.py`
+
+```sh
+python3 simulation/klipper/test_macros.py      # needs only Python and jinja2; runs in an agent session
+```
+
+Batch mode has no switches and no walls, so it cannot say where the head would physically be. This script reads
+the same `config/machine.cfg`, renders each command with Jinja2 the way Klipper does, and runs the result on a
+model that keeps two positions: where the firmware believes the head is, and where it really is. They differ after
+a power cut. On every move it checks the rules of ICD-03 section 4: no sideways move below travel height, no level
+change outside the well, nothing driven into a ceiling or through a floor. Twelve checks, among them: `HOME` from
+2,000 random power cuts (cup down in a pocket, lift sunk up to 0.5 mm, either level), 36,000 random commands in
+any order, every pocket reached at its ICD-01 centre, and the travel limits against `simulation/twin/params.py`.
+One check feeds the model the old homing order (reach first) and requires it to report a crash.
+
+It is our model of G-code, not Klipper, and geometry, not physics.
 
 ## Files
 
 | File | What |
 | --- | --- |
 | `run.sh` | The one command above |
-| `config/machine.cfg` | The machine: three axes (X track, Y reach, Z lift), `pump` and `valve` outputs, cup contact switch as a probe. Pins are named by role. All numbers are placeholders |
+| `config/machine.cfg` | The machine: three axes (X track, Y reach, Z lift), `pump`, `valve` and `lights` outputs, cup contact switch as a probe, the homing order, and the ICD-03 commands as macros. Pins are named by role. Geometry sits in `[gcode_macro _CC]` |
 | `config/mcu-linux.cfg` | Maps the role names to pins of the "Linux process" controller |
-| `config/printer-batch.cfg` | The two files above joined; this is what `run.sh` loads |
+| `config/printer-batch.cfg` | The two files above joined, plus where calibration offsets are saved; this is what `run.sh` loads |
+| `config/mcu-skr-mini-e3-v3.cfg`, `config/printer.cfg` | The same for the real board (ADR-0005). **Not checked by CI** and never on hardware |
 | `config/bad-pin.cfg` | A deliberately broken config; CI checks it is rejected |
-| `smoke.gcode` | Home, travel, pump on, probe down, lift, travel, valve pulse, everything off |
+| `smoke.gcode` | One of every command the service may send: file a card across two levels by way of the photo station, calibrate, touch twice, release a tray, park |
+| `refuse.gcode` | Commands that must be refused, with the refusals expected |
+| `test_macros.py` | The model described above |
+| `facts.sh` | Prints what we rely on from Klipper's own documentation and source |
 
-When `fw` writes the real config, keep the split: one file for the machine, one small file per controller for
-pins. The machine file can then be checked here unchanged, and only the pin file differs on the real board.
+The split is kept: one file for the machine, one small file per controller for pins. The machine file is
+checked here unchanged, and only the pin file differs on the real board.
 
 ## What this does and does not prove
 
@@ -48,10 +77,10 @@ Batch mode has no controller at all: Klipper computes every command and nobody a
 | Proven by a passing run | Not modelled — do not conclude anything about these |
 | --- | --- |
 | The config parses: every section, option and pin name is valid for the Klipper version pinned | **Switches.** Homing "succeeds" with no switch; nothing checks that a switch exists, is wired, or has the right polarity |
-| Every G-code line and macro is accepted, and moves stay inside the travel limits in the config | **The probe.** `PROBE` always "touches" at the lowest allowed height (`position_min`, −2 mm in the sample), not at a stack of cards [measured: CI job 142998143760, log line "bed will contact at z=-2.000000"] |
-| Klipper can plan the moves at the configured speed and acceleration, and how long they take by its own clock (86.85 s for `smoke.gcode`) [measured: same job] | **Missed steps, stalls, skipped belts, backlash.** Every step commanded is assumed taken |
-| The order and count of controller commands (1,829 step commands, 10 output changes, 14 homing commands for `smoke.gcode`) [measured: same job] | **Real time.** Nothing runs at machine speed; "timer too close" and communication errors cannot appear |
-| | **The board.** Pin names here are the Linux-process controller's, not the real board's; driver chips (TMC2209 over UART), currents and voltages are absent from the sample config |
+| Every command and macro is accepted, and moves stay inside the travel limits in the config. A refused command is reported with its error name and nothing else breaks | **The probe.** `PROBE` always "touches" at the lowest allowed height (`position_min`), not at a stack of cards [measured: CI job 142998143760, log line "bed will contact at z=-2.000000" with the first sample config]. `test_macros.py` models touches at a stack height instead |
+| Klipper can plan the moves at the configured speed and acceleration, and how long they take by its own clock | **Missed steps, stalls, skipped belts, backlash.** Every step commanded is assumed taken |
+| The count of controller commands (4,188 for today's `smoke.gcode`, of which 4,048 step commands) [measured: CI job 145169161018] | **Real time.** Nothing runs at machine speed; "timer too close" and communication errors cannot appear |
+| | **The board.** Pin names here are the Linux-process controller's. The real board's pin file exists but is not loaded: driver chips (TMC2209 over UART), currents and voltages are unchecked |
 | | **Moonraker.** Batch mode reads a file; the HTTP API the Pi service will use is not involved |
 | | **Vacuum, cards, friction.** Out of scope for any simulation (ADR-0007) |
 
@@ -60,8 +89,8 @@ sending to a real micro-controller" [verified: https://www.klipper3d.org/Debuggi
 
 ## CI
 
-`.github/workflows/sim-klipper.yml` runs `run.sh` on every pull request that touches this folder, then checks
-that `config/bad-pin.cfg` is rejected.
+`.github/workflows/sim-klipper.yml` runs `run.sh` (all eight steps) on every pull request that touches this
+folder, then checks that `config/bad-pin.cfg` is rejected.
 
 ## Not done yet
 

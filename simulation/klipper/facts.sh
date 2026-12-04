@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Print, from the pinned Klipper checkout, the documentation sections and source strings our config relies on.
-# Agent sessions cannot read klipper3d.org or the Klipper repository; CI can (PROTOCOL ladder, rung 2).
+# Print, from the pinned Klipper checkout, the documentation sections and source lines our config and ICD-03 rely
+# on, then fail if one of the error messages the service is told to recognise is no longer in the source.
+# Agent sessions cannot read klipper3d.org or the Klipper repository; CI can (PROTOCOL ladder, rung 2), so the
+# job log of `sim-klipper` is where these facts are read. Usage: facts.sh <klipper checkout>
 set -uo pipefail
 K="$1"
 sec() {  # sec FILE 'heading regex'  -> that section up to the next heading of the same or higher level
@@ -46,3 +48,22 @@ echo "=== FACTS: what a macro error looks like to the caller"
 sed -n 60,100p "$K/klippy/extras/gcode_macro.py"
 grep -n -B4 -A30 'def get_status' "$K/klippy/extras/output_pin.py" | head -60
 grep -n -A12 'is_fileinput' "$K/klippy/gcode.py" | head -60
+echo "=== FACTS: what a failed home does to the motors"
+grep -n -B6 -A6 'motor_off' "$K/klippy/extras/homing.py"
+echo "=== FACTS: messages ICD-03 section 3 tells the service to recognise"
+missing=0
+while IFS= read -r msg; do
+  if grep -rqF -- "$msg" "$K/klippy" --include=*.py; then echo "present: $msg"; else echo "MISSING: $msg"; missing=1; fi
+done <<'MSGS'
+Error evaluating '%s': %s
+No trigger on %s after full movement
+Endstop %s still triggered after retract
+Probe triggered prior to movement
+Probe samples exceed samples_tolerance
+Must home before probe
+Must home axis first
+Move out of range
+Lost communication with MCU '%s'
+Shutdown due to webhooks request
+MSGS
+exit $missing

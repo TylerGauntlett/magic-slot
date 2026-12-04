@@ -36,9 +36,9 @@ if [ ! -f "$K/out/klipper.dict" ]; then
 fi
 
 
-# run_klippy CFG GCODE -> sets OUT, rc, problems, steps
+# run_klippy CFG GCODE [NAME] -> sets OUT (.work/run-NAME), rc, problems, steps
 run_klippy() {
-  OUT="$WORK/run-$(basename "$1" .cfg)-$(basename "$2" .gcode)"
+  OUT="$WORK/run-${3:-$(basename "$1" .cfg)}"
   rm -rf "$OUT"; mkdir -p "$OUT"
   rm -f /tmp/card-catalog-variables.cfg
   set +e
@@ -67,7 +67,7 @@ echo "ok: $CFG loaded and $(grep -cvE '^\s*(;|$)' "$GCODE") G-code lines ran. Ou
 # 2. Commands the firmware must refuse: each "; expect: N TEXT" line of refuse.gcode must be reported N times.
 # Klipper logs a macro's own error once as "ERROR:root:Error evaluating '<macro>': gcode.CommandError: <text>"
 # and its own move errors as "WARNING:root:<text>". Batch mode carries on after a refused line and exits non-zero.
-run_klippy "$CFG" "$HERE/refuse.gcode"
+run_klippy "$CFG" "$HERE/refuse.gcode" refuse
 bad=0
 while read -r _ _ n text; do
   got="$(grep -cE "^(ERROR:root:Error evaluating .*CommandError: |WARNING:root:)$text" "$OUT/klippy.log" || true)"
@@ -84,5 +84,5 @@ echo "ok: every refusal in refuse.gcode was reported, and nothing else went wron
 # 3. The macros rendered with Jinja2 against a model of the machine (no Klipper needed for this part).
 "$WORK/venv/bin/python" "$HERE/test_macros.py"
 
-# 4. The Klipper documentation and source lines this config relies on.
-"$HERE/facts.sh" "$K" || true
+# 4. The Klipper documentation and source lines this config relies on; fails if a relied-on message has changed.
+"$HERE/facts.sh" "$K"
