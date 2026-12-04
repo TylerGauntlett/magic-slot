@@ -3,7 +3,7 @@ id: T-0035
 title: Draft the vision lane architecture record
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: [T-0016, T-0017]
 needs: none

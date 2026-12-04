@@ -2,6 +2,10 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0084 (merged): the blueprint panel is live. With T-0068 merged it lists `retriever_envelope` as "in cad/ but not on this page" and counts it as a printed part: add it to `not_machine_parts` in `demo/blueprint.json` (one line; T-0103 or T-0080). T-0103's `demo/components.json` overlaps the `parts` table in `blueprint.json`: keep one → see `lanes/sim/findings/T-0084.md`
+- from T-0068: `retriever()` in `cad/parts/retriever_envelope.py` returns named boxes for the whole retriever, ready to draw; T-0081 (collisions) is no longer waiting on T-0068. Reach is limited to 108.2 mm with a card held → see `lanes/cad/findings/T-0068.md`
+- from T-0072: the lift's home switch is on the beam at the top and there is a fixed stop in the tower; show both when the retriever is drawn. `HOME` raises the lift first → see ADR-0020
+- from T-0021: the assembly guide wants one generated picture per step that can go wrong, `img/A-<step>.png`, after T-0080 → see `release/guide/STYLE.md` ("Pictures")
 - from ADR-0022 (Tyler, 2026-12-04): **this lane is new and is the top of the worker queue.** It owns the blueprint
   (`demo/`). First task T-0103: every part of the full build in the blueprint — motors, belts, leadscrew, rails,
   electronics, power adapter, pneumatics, wiring. Then T-0080 (draw from CAD meshes, after cad's T-0079) and T-0081

@@ -2,6 +2,9 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0072: motion errors changed. Find the `E_` name inside the message; `E_NO_TOUCH` and `E_HOME_FAILED` no longer exist (Klipper's own messages replace them); heights are negative from a zero at the top; the machine parks and frees its motors after 10 idle minutes, so `HOME` first: T-0105 → see `docs/interfaces/ICD-03-motion.md` section 3, `lanes/fw/findings/T-0072.md`
+- from T-0035: the vision report's decision 3 (a `name_only` card is filed and queued) is true only once T-0085 lands; expect about 52 review items per 100 cards → see `lanes/vision/RECORD.md`
+- from T-0021: the user manual's chapters follow the eight screens → see `release/guide/USER_MANUAL.md`
 - from T-0020: three rules the thresholds depend on: undo a double on the spot (done in T-0059; keep it), a stop at one pocket must not end the job, confirm before marking suspect when touch noise is above 0.03 mm; new height baseline whenever a tray reports seated; mismatch threshold 0.15 mm touch to touch (TH-H1) → see `lanes/qa/thresholds.md`
 - from T-0023: **you own ICD-04, a first guess throughout** (REST plus server-sent events, one job at a time); `name_only` cards should be filed and queued for review, not rejected (conflict 7, T-0085); forget all three tray heights when the tray loop opens (conflict 5); scratch pockets per level or two on top (conflict 9, T-0062) → see `docs/interfaces/README.md`
 - from T-0075: ICD-05 amended; `ident_log` still cannot record "name certain, printing among these" (T-0085 after T-0073); the UI needs a missing-cards list, "found it" and write-off (T-0076); the planner reads `service_inflight` with `placement` → see `lanes/app/findings/T-0075.md`

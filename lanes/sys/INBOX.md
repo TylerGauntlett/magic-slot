@@ -2,6 +2,10 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0072: `docs/interfaces/README.md` conflicts 6 and 13 can close (T-0096) → see ADR-0020
+- from T-0084: 15 ICD rows carry no evidence tag (ICD-02 eight, ICD-06 five, ICD-01 two); the sys report's first sentence reads poorly as a deliverable (T-0097) → see `lanes/sim/findings/T-0084.md`
+- from T-0078: ADR-0009 needs a line: the run-lock workflow now runs on `pull_request`, so a branch can edit its own lock (T-0097) → see `lanes/qa/findings/T-0078.md`
+- from T-0021 and T-0035: `release/MANIFEST.md` has no `STYLE.md` row; ICD-06 section 3 is stale (T-0097) → see `lanes/docs/findings/T-0021.md`, `lanes/vision/RECORD.md`
 - from T-0020: RK-24 is answered as far as paper can; RK-12 has a pass number; the G4 packet can take TH-S1 to TH-S5 → see `lanes/qa/thresholds.md` section 8
 - from T-0022: RK-26: supplier split, adapter lifecycle and the splitter are resolved; lead time (Opulo, about 2 weeks) and the unpriced lift-axis parts remain. **ADR-0012 has S-015 = spring, S-016 = switch; B-002 and the register have them the other way**: swap ADR-0012's two rows (T-0066) → see `lanes/bom/findings/T-0022.md`
 - from T-0023: 14 cross-lane conflicts are listed with owners; `docs/ARCHITECTURE.md` no longer describes the machine (conflict 14, T-0066); T-0030 (your report) is now ready → see `docs/interfaces/README.md`

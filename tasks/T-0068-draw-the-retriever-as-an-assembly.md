@@ -3,7 +3,7 @@ id: T-0068
 title: Draw the retriever as an assembly and assert its clearances
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

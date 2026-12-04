@@ -42,3 +42,7 @@ Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058,
 
 - T-0067 removed the tray's push tab and lowered the tray face 6.4 mm: the latch release is now entirely this task's.
 - Tray floor height is being settled in ICD-01 by T-0094 (4.8 mm drawn, 9.0 mm in ICD-01); design to the drawn 4.8 mm and say so.
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+From T-0068: a tray finger 34 mm off centre does not work; the umbilical has 1.0 mm to the back panel. From T-0072 (ADR-0020): the lift homes upward on a switch on the beam, with a fixed stop in the tower; place both. Amend ADR-0016.

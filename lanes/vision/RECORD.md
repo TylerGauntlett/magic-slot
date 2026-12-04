@@ -11,6 +11,10 @@ interface ICD-06 and findings T-0016, T-0017, T-0058 and T-0073; it makes no new
 lookups `bom` made on 2026-12-04 (`release/bom/bom.csv`); datasheet lookups were made on 2026-12-01 by T-0016 and
 were not repeated today.
 
+> **Status note (R-20261204-1828-synth, 2026-12-04).** Merged as written. Two pointers to correct at the next refresh:
+> the light wiring is elec's T-0087 (T-0052 covers only the regulator), and how the index reaches the machine and the
+> background behind the card are now T-0108.
+
 ## Summary
 
 This lane delivers the machine's eyes: a camera and lights that photograph each card once as it is filed, and the

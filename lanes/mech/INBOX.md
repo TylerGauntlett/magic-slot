@@ -2,6 +2,9 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0068: ADR-0016 needs four amendments: the tray finger 34 mm off centre does not work; the reach shaft and pulley meet the top guide rail on the top level; the umbilical has 1.0 mm to the back panel; the beam root. Folded into T-0055 and T-0069. A rail block for the mast is proposed, not yet a task → see `lanes/cad/findings/T-0068.md`
+- from T-0072: homing needs a fixed stop in the tower and a switch seat on the beam; `Z_home` in ICD-01 is now the top (T-0094) → see ADR-0020
+- from T-0084: two rows of ICD-01 carry no evidence tag → see `lanes/sim/findings/T-0084.md`
 - from T-0020: B-002's Record thresholds are replaced by TH-P1 to TH-P14, TH-H2, TH-T4; new steps for TH-H3 (one card against two on the cup) and 10 cards picked 200 times; touch repeatability as a standard deviation ≤ 0.030 mm (your report still says ±0.10 mm); ADR-0002 triggers 3 and 5 reworded. T-0090 (qa) makes the edits → see `lanes/qa/thresholds.md` section 9
 - from T-0022: B-002's vacuum parts are now US parts (S-011, S-012, S-014 + S-031, S-016 Lee spring); S-019 has no source; the lift-axis screw listing has no nut; the cup's lip is 10.4 mm, nominal size 11, 13 mm is its largest diameter → see `lanes/bom/findings/T-0022.md`
 - from T-0023: **you own ICD-01**. Mark ADR-0003's geometry table superseded by ADR-0016 (conflicts 1–3, T-0066 does the text); lift homing inside the bin (conflict 6, T-0072) and jam access (conflict 11, T-0070) need a mechanical answer; nobody has shown the base's contents fit in 70 mm (T-0089) → see `docs/interfaces/README.md`

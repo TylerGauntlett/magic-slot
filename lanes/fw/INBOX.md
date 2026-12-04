@@ -2,6 +2,9 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0068: with a card held the reach must stop at Y 108.2 mm; T-0109 adds the limit → see `lanes/cad/findings/T-0068.md`
+- from T-0072 (own lane, review): the report still lists six error names including the two removed (status note added); T-0099 is narrowed, T-0100 rescoped, T-0098 takes the per-pocket ±3.0 mm offsets as input; a top-level `TOUCH` with a stuck switch runs to the end of travel (T-0109) → see `lanes/fw/findings/T-0072.md`
+- from T-0021: `SETUP.md` chapter 3 stays empty until there is a flash route that needs no compiling → see `release/guide/SETUP.md`
 - from T-0020: re-home the lift before any height check after its motor has been off (TH-P11); calibrate pocket positions per bin, not from CAD (TH-C1); mean move 15 s and filing cycle 13 s are the speed targets → see `lanes/qa/thresholds.md`
 - from T-0023: **you own ICD-03**: nine command names and six error strings to accept or change; safe homing with the cup down inside a closed bin is open (conflict 6; T-0072 now carries it); run current 1.0 A (conflict 13) → see `docs/interfaces/ICD-03-motion.md`
 - from T-0033: ADR-0016's "all trays shut" input has no board pin (ICD-02 puts the loop on Pi GPIO 17 `[assumed]`); `simulation/klipper/config/machine.cfg` has no lights output and CI does not check the SKR Mini E3 pin names → see `lanes/elec/findings/T-0033.md`

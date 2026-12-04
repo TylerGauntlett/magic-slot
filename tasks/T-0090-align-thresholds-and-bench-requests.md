@@ -46,3 +46,7 @@ Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020,
 - Say whether TH's 18 s per filed card is per card or a mean: on assumed speeds the twin files in 18.0 s on the top level and 23.5 s on the bottom, about 35 min per 100 cards spread evenly (`lanes/sim/findings/T-0063.md`).
 - Printing threshold: T-0073 reached 0 of 2,800 confident-and-wrong in CI. B-001 part B should include stamped-twin pairs and a Mystery Booster or List card.
 - The shelf joint carrying an upper bin has no threshold; B-005 (T-0095) will propose one. Leave a slot for it.
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+Added on review: (1) restate TH-R2 against the honest printing rule, split by `none` and `name_only` (51.5 % ask today against a 5 to 10 % target); (2) B-002 line 80 says the lift switch is at the bottom, ADR-0020 puts it on the beam; add a home-repeatability stage; (3) define the bench `Status:` word that counts as passed, which the blueprint panel reads as "proven".

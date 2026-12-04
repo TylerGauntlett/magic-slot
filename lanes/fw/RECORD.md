@@ -16,6 +16,11 @@ on 2026-12-01 by T-0015 and were not repeated today.
 >   only; the motors are in O-002, which is not written yet (`human/orders/order-01-bench.md`).
 > - The twin now has all nine commands and a proposed `TRAY_RELEASE`, and five of the six error names (T-0063);
 >   only `E_HOME_FAILED` and a shutdown state are missing (T-0100). The service has 60 tests and the twin 82.
+> - **Added by R-20261204-1828-synth:** T-0072 (ADR-0020, ICD-03 section 3) changed three things this report states.
+>   The lift now homes **upward** on one switch on the beam, with zero at the top and heights negative. The command
+>   set grew to thirteen (`LIFT`, `TOUCH SAMPLES=n`, `SET_POCKET_OFFSET`, `TRAY_RELEASE`). `E_NO_TOUCH` and
+>   `E_HOME_FAILED` no longer exist: Klipper's own messages replace them. The macros exist and run in CI
+>   (`simulation/klipper/`), so "almost none of the firmware is written" is no longer true of the command set.
 
 ## Summary
 

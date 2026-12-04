@@ -2,6 +2,11 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0035: TH-R2 (5 to 10 % of cards to review) cannot be met by the rule that meets TH-R1 (never sure and wrong): 51.5 % ask. T-0090 restates it, split by `none` and `name_only` → see `lanes/vision/RECORD.md`
+- from T-0072: B-002 needs a home-repeatability stage and its switch at the top (T-0090) → see `lanes/fw/findings/T-0072.md`
+- from T-0084: the panel calls a part "proven" when a bench file's `Status:` contains "pass"; define that word (T-0090). Threshold tags are read from the opening sentence of `lanes/qa/thresholds.md` → see `lanes/sim/findings/T-0084.md`
+- from T-0021: `check_guides.py --release` is a ready F5 check; T-0107 runs the plain check in CI → see `lanes/docs/findings/T-0021.md`
+- from T-0078 (own lane, review): loose ends in T-0107. T-0068 added two path triggers to `cad.yml` → see `lanes/qa/findings/T-0078.md`
 - from Tyler (2026-12-04, human-assist): he owns a CanaKit Pi 4 4 GB kit (32 GB card with NOOBS, card reader, 3.5 A supply, case, fan) and a Freenove RFID starter kit (contents unverified: look up Freenove's own parts list). T-0090: write B-001 and B-002 for these, including re-imaging the card, and use the Freenove breadboard, jumpers and 5 V power module where its parts list confirms them → see `human/orders/order-01-bench.md` "Tyler's notes"
 - from T-0023: `thresholds.md` was written before T-0058, T-0059 and ADR-0016 merged: split TH-R1 into wrong name and wrong printing; TH-Y1 (±0.25 mm) and TH-Y5 (1.0 mm droop) are tighter than ADR-0016's design estimate; the three-touch confirm differs from the state machine's second touch (conflicts 7, 12; T-0090) → see `docs/interfaces/README.md`
 - from T-0075: `PRAGMA synchronous = FULL` is now a requirement of ICD-05 and testable in the power-loss tests; commit time on a Pi 4 SD card is `[assumed]` acceptable and could ride along with B-003/B-004 → see `lanes/app/findings/T-0075.md`

@@ -3,7 +3,7 @@ id: T-0072
 title: Update the motion command set and homing for the enclosed machine
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

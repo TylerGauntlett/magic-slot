@@ -37,3 +37,7 @@ The sys report proposes an order of authority (Tyler's decisions, then a bench m
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0030, T-0066).
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+From T-0072: conflicts 6 (homing in a closed bin) and 13 in `docs/interfaces/README.md` are closed by ADR-0020.

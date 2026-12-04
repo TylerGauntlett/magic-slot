@@ -43,3 +43,7 @@ The dependency on T-0042 (synthetic camera) and T-0043 (hardware adapters) was r
 ## Added by R-20261204-1757-synth
 
 - Write it against the twin as T-0063 left it: enclosed layout exists but is not the default (T-0091, T-0092); ICD-01 and ICD-03 are read from their text by tests; the demo fails on a drawn-only frame.
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+The first sentence of `lanes/sim/RECORD.md` is shown on the blueprint panel as the lane's deliverable (T-0084). `demo/` and `simulation/blueprint/` now belong to lane `demo` (ADR-0022): the sim report covers the twin, the simulated controller and camera, and the end-to-end tests.

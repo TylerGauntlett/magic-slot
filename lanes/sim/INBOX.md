@@ -2,6 +2,8 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0072: the twin lacks four commands and still raises `E_NO_TOUCH`, which ICD-03 no longer has; `TRAVEL_Z_MM` 160 is stale: T-0104 (P1). T-0100 is rescoped to Klipper's homing messages → see `docs/interfaces/ICD-03-motion.md`, `lanes/fw/findings/T-0072.md`
+- from T-0084 (own lane): the first sentence of each `RECORD.md` is shown on the blueprint as the lane's deliverable; write T-0046's with that in mind. Follow-ups that touch `demo/` now belong to lane `demo` → see `lanes/sim/findings/T-0084.md`
 - from T-0020: `params.ASSUMED_RATES` could move to the threshold rates (missed 5 %, double 2 %, jam 0.05 %); a local-recovery reference controller would show what TH-P2 really costs → see `lanes/qa/findings/T-0020.md`
 - from T-0023 (T-0063): rename `FRONT_POCKET_Y_MM` (it is the rear row), replace `TRAVEL_X_MM`, `TRAVEL_Y_MM`, `TRAVEL_Z_MM` and `POCKET_MOUTH_MM` with the ADR-0016 values (conflicts 1, 3); a test that the twin equals ICD-01 section 2 and ICD-03's names would stop drift → see `docs/interfaces/README.md`
 - from T-0075: the twin's catalog now has `service_pocket_height`, `service_inflight` and the view `missing`; `pocket_check_log.cause` is checked, so a controller writing an unlisted cause fails → see `lanes/app/findings/T-0075.md`

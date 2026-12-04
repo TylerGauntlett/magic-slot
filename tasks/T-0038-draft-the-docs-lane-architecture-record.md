@@ -4,7 +4,7 @@ title: Draft the docs lane architecture record
 lane: docs
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: [T-0021]
 needs: none
 outputs: [lanes/docs/RECORD.md]
@@ -35,3 +35,7 @@ Fill in `lanes/docs/RECORD.md` from this lane's F1 decisions so Tyler can approv
 ## Since ADR-0014
 
 The record is now the lane report: fill every section of `meta/templates/report.md` (summary, headline decisions, what is proven and how, judgment calls, what waits on the physical world). Make each headline decision on best judgement; Tyler reviews afterwards and nothing waits on his tick. Mark the report `Status: Proposed` when done.
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+T-0021 is merged: the format is `release/guide/STYLE.md`, with three guide skeletons and `lanes/docs/check_guides.py`. Its eleven judgment calls are C-97 and C-102 in `human/REVIEW.md`. The first sentence of the report is shown on the blueprint panel as the lane's deliverable.

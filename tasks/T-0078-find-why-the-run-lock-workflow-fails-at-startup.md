@@ -3,7 +3,7 @@ id: T-0078
 title: Find why the run-lock workflow fails at startup and restore it
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

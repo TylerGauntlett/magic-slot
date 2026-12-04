@@ -2,6 +2,10 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0072: ICD-02's lift switch is now "on the beam" (homes upward, one switch, one input) → see ADR-0020
+- from T-0035: T-0088 gets the station's constraints (125 mm depth, 143 × 82 mm view, about 130 mm width); the light wiring belongs to T-0087, not T-0052 → see `lanes/vision/RECORD.md`
+- from T-0084: eight rows of ICD-02 carry no evidence tag and show as "concept" on the blueprint panel → see `lanes/sim/findings/T-0084.md`
+- from T-0021: the guide's "no soldering" sentence waits on T-0087 → see `release/guide/STYLE.md`
 - from Tyler (2026-12-04, human-assist): he owns a Freenove RFID starter kit; if its parts list confirms a breadboard power module, that is a candidate 5 V bench source for the light strip and comparison pump (T-0052). The Pi is a 4 GB board in a CanaKit case with a fan → see `human/orders/order-01-bench.md` "Tyler's notes"
 - from T-0022 (T-0052): confirm the board's USB connector, Mini-B or Micro-B, before a cable is bought; choose the 5 V bench source for the light strip and the comparison pump and valve; GST90A24-P1M is active stock (1,351 at Mouser), so the "discontinued" worry in ADR-0005 and your report can go; the board is $35.95 at ZYLtech, not $44.99 → see `lanes/bom/findings/T-0022.md`
 - from T-0023: **you own ICD-02**. Confirm or move the tray loop (Pi GPIO 17 `[assumed]`, conflict 5; T-0071); T-0052 fills the lights regulator; decide the photo-station position with `vision` (conflict 4, T-0088) → see `docs/interfaces/ICD-02-electrical.md`

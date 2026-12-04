@@ -41,3 +41,7 @@ head running along it. Read `docs/decisions/ADR-0016-bin-module-mechanics.md` fi
 - [ ] Two or more guides and a belt or cord drive compared **for a head on a fixed beam inside a 15 mm band** (164 mm cantilever, 117 mm travel), with verified part links and prices
 - [ ] Droop estimated at the front row (not "at 200 mm"), against `LID_CLEARANCE_MM` in `simulation/twin/params.py`
 - [ ] Finding includes Judgment calls
+
+## Amended by R-20261204-1828-synth (2026-12-04)
+
+From T-0068 (`lanes/cad/findings/T-0068.md`): the reach shaft and pulley collide with the top guide rail on the top level, and the beam root needs deciding. Settle both here and amend ADR-0016.

@@ -2,6 +2,8 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0035: wording for the three recognition outcomes is in the vision report's decision 3 table; whether "load the card data" is a user step is undecided until T-0108 → see `lanes/vision/RECORD.md`
+- from T-0021 (own lane): `release/MANIFEST.md` still shows the guides as not started; the checker's "starts with a verb" test only checks for a capital letter; T-0106 drafts the shell chapters → see `lanes/docs/findings/T-0021.md`
 - from T-0020: the manual can say "a new deck usually needs one visit; filing 100 cards usually needs none" `[assumed targets]` → see `lanes/qa/thresholds.md`
 - from T-0022: Tyler needs accounts or guest checkout at nine sellers; a one-seller kit is not possible today → see `human/orders/order-01-bench.md`
 - from T-0023: "never reach inside" needs the qualifier "in normal use; lid off to clear a fault" (conflict 11, T-0070) → see `docs/interfaces/README.md`

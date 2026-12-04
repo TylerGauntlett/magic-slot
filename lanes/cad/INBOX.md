@@ -2,6 +2,11 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0021: the shell's pieces need `P-` IDs and a print plan (`release/print/print-plan.md`) before the assembly guide can name them → see `lanes/docs/findings/T-0021.md`
+- from T-0072: the lift homes upward on one switch on the beam, with a fixed stop in the tower; it needs a switch seat on the beam and flat bin undersides → see ADR-0020, `lanes/fw/findings/T-0072.md`
+- from T-0068 (own lane): T-0060's head must fit a 40 × 40 mm column and its backing plate 64.9 × 90.3 mm at most; swap the head and beam envelopes for drawn parts after T-0060 and T-0055 → see `lanes/cad/findings/T-0068.md`
+- from T-0084: every new part needs a row in `demo/blueprint.json` (owner lane) or the panel lists it as not on the page → see `lanes/sim/findings/T-0084.md`
+- from T-0035: T-0060 and T-0061 need the background behind the card; T-0108 defines it → see `lanes/vision/RECORD.md`
 - from T-0020: the tray must re-seat within the tolerance qa and mech agree in T-0090 (qa asks ±0.25 mm, ADR-0016 designs to ±0.7), droop ≤ 1.0–1.5 mm with 100 cards, and its switch must not read seated 0.5 mm or more out → see `lanes/qa/thresholds.md` TH-Y1 to TH-Y5
 - from T-0022 (T-0060, pick head): the spring is now **Lee CI 010D 13 S316**: 3.05 mm OD, 38.1 mm free, 0.07 N/mm; bore about 3.5 mm (was 3.9), fitted length about 33.8 mm (was 29); the cup's lip is 10.4 mm, not 13 → see `lanes/bom/findings/T-0022.md`
 - from T-0023: ICD-01 carries the 100 mm level pitch and two named frames (bin, motion); the pick head may need a light matte backing plate larger than the card (conflict 8, T-0060); jam and dropped-card access (conflict 11) → see `docs/interfaces/ICD-01-mechanical.md`
