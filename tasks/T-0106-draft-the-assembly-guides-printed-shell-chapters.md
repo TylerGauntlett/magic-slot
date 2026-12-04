@@ -3,7 +3,7 @@ id: T-0106
 title: Draft the assembly guide's printed-shell chapters
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
