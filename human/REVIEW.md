@@ -43,8 +43,10 @@ worked now and arrive as pull requests.
 
 The only thing in the project that spends money. Approve by writing "approved" beside it (or telling a chat session).
 
-- none yet. **O-001** — bench parts for B-001 (recognition) and B-002 (pick rig) — arrives with T-0022. Until you
-  approve it, only the two bench tests wait; every lane keeps designing on `[assumed]` values.
+- **O-001 — bench parts for B-001 (recognition) and B-002 stage 1 (hand pick rig)**: **$320.67** needed, up to
+  **$502.19** with a Pi 4 and the optional lines; shipping about $90 `[assumed]`, tax not included. Prices read
+  2026-12-04. Proposal: [`human/orders/order-01-bench.md`](orders/order-01-bench.md). Unblocks B-001 and B-002
+  stage 1 only; every lane keeps designing on `[assumed]` values meanwhile. Approval: _not yet_
 
 ## 4. Bench work you can do any time (nothing to buy)
 

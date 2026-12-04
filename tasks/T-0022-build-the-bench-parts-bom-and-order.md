@@ -3,7 +3,7 @@ id: T-0022
 title: Build the bench-parts BOM and order proposal
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: [T-0010, T-0014, T-0016]
 needs: none
