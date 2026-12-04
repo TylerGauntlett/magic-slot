@@ -3,12 +3,12 @@ id: T-0066
 title: Bring the ADRs, architecture and risk register in line with ADR-0016 and the real-image results
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0003-axes.md, docs/decisions/ADR-0015-enclosed-modular-bins.md, docs/ARCHITECTURE.md, docs/risks.md, lanes/sys/findings/T-0066.md]
-claimed_by:
+claimed_by: R-20261204-1519-worker-sys
 ---
 
 ## Goal
