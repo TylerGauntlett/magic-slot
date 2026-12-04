@@ -26,6 +26,8 @@ task's branch; `main` sees `todo` until the pull request merges, which is why pi
 
 A task is **ready** (computed by `board.py`, never stored) when: status is `todo` or `rework`,
 every `depends_on` task is `done`, `needs` is `none`, and the gate before its phase is ticked.
+Ready tasks are picked rework first, then by priority, then by id. Priority `0` is the top of the queue: Tyler's
+"pick this up next" (ADR-0022). Priorities 1–3 are set by agents as before.
 
 ## The run lock
 

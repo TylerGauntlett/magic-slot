@@ -62,4 +62,4 @@ session starts cold and gets all context from files here.
 | `release/` | The final deliverable: BOM, print set, firmware, software, guides |
 | `simulation/` | Digital twin, simulated controller and camera, end-to-end tests |
 | `meta/` | Protocol, phases, templates, scheduling prompts, `board.py` |
-| `demo/` | The 3D walk-through of the whole process, built from the twin |
+| `demo/` | The 3D walk-through of the whole process, built from the twin and `cad/` — the blueprint, owned by lane `demo` (ADR-0022) |

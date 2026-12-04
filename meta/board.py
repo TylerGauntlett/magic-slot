@@ -83,8 +83,8 @@ def validate(tasks, errors):
             errors.append(f"{name}: bad phase '{t.get('phase')}'")
         if t.get("lane") not in known:
             errors.append(f"{name}: unknown lane '{t.get('lane')}'")
-        if t.get("priority") not in {"1", "2", "3"}:
-            errors.append(f"{name}: priority must be 1, 2 or 3")
+        if t.get("priority") not in {"0", "1", "2", "3"}:
+            errors.append(f"{name}: priority must be 0, 1, 2 or 3 (0 = top of the queue, ADR-0022)")
         for dep in t.get("depends_on") or []:
             if dep not in tasks:
                 errors.append(f"{name}: depends on unknown task {dep}")

@@ -2,7 +2,7 @@
 
 Status: Accepted (Tyler, 2026-12-04: "the demo should be a clear blueprint to all sub lanes on the direction and
 outcome of the project")
-Lanes affected: all; `sim` owns the demo, `cad` supplies its geometry.
+Lanes affected: all; `demo` owns the demo (ADR-0022; `sim` until 2026-12-04), `cad` supplies its geometry.
 
 ## Context
 

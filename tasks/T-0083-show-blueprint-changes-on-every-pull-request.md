@@ -1,10 +1,10 @@
 ---
 id: T-0083
 title: Show blueprint changes on every pull request
-lane: sim
+lane: demo
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: [T-0080]
 needs: none
 outputs: [.github/workflows/demo.yml, demo/preview.py, lanes/sim/findings/T-0083.md]

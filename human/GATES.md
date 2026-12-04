@@ -21,6 +21,7 @@ Tyler ticks these after reading `lanes/<lane>/RECORD.md`. Agents tick one only o
 - [ ] **L-elec** — `lanes/elec/RECORD.md`
 - [ ] **L-fw** — `lanes/fw/RECORD.md`
 - [ ] **L-sim** — `lanes/sim/RECORD.md`
+- [ ] **L-demo** — `lanes/demo/RECORD.md`
 - [ ] **L-vision** — `lanes/vision/RECORD.md`
 - [ ] **L-app** — `lanes/app/RECORD.md`
 - [ ] **L-bom** — `lanes/bom/RECORD.md`
