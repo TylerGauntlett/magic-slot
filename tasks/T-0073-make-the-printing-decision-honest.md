@@ -3,12 +3,12 @@ id: T-0073
 title: Make the printing decision honest: never confident between printings that print the same collector line
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [software/recognition/recog.py, software/recognition/RESULTS.md, lanes/vision/findings/T-0073.md]
-claimed_by:
+claimed_by: R-20261204-0831-worker
 ---
 
 ## Goal
