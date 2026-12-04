@@ -1,0 +1,161 @@
+name: vision index
+# Builds the full-size recognition index: one hash for every face of every English paper printing in Scryfall's
+# Default Cards, about 100,000 images (T-0074). Agent sessions cannot reach Scryfall; this runner can.
+# Scryfall's rules, quoted in software/recognition/full_index.py and lanes/vision/findings/T-0074.md, shape the job:
+#   - one request to api.scryfall.com per run (the bulk-data listing); image addresses come from the bulk file
+#   - images come from *.scryfall.io, which Scryfall says is not rate limited; 50 ms is kept between files anyway,
+#     on each of SHARDS connections
+#   - every image is hashed in memory and dropped: none is written to disk, uploaded, cached or committed
+#   - the finished index (hashes and card fields, no images) is cached under INDEX_KEY, so the 100,000-image pass
+#     happens once: a later run restores the index and only measures it. Bump INDEX_KEY to rebuild (new sets, or a
+#     change to recog.hash_card)
+#   - a pull request never starts the full pass by itself: without a cached index it builds a SMOKE_FACES sample.
+#     The full pass is `workflow_dispatch` with full = true (or FULL_ON_PR below, used once by T-0074)
+on:
+  pull_request:
+    paths: ["software/recognition/full_index.py", "software/recognition/recog.py", ".github/workflows/vision-index.yml"]
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Hash every printing (about 100,000 images, about an hour) if no index is cached"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: vision-index-${{ github.ref }}
+  cancel-in-progress: false         # never cut a pass over Scryfall's files short only to start it again
+env:
+  INDEX_KEY: scryfall-full-index-v1
+  SHARDS: 4
+  SMOKE_FACES: 3000
+  FULL_ON_PR: "false"
+  DATA: ${{ github.workspace }}/index-data
+jobs:
+  plan:
+    name: list every printing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      hit: ${{ steps.full.outputs.cache-hit == 'true' || steps.cache.outputs.cache-hit == 'true' }}
+      key: ${{ steps.full.outputs.cache-hit == 'true' && env.INDEX_KEY || steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        name: Full pass or smoke sample
+        run: |
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.full || github.event_name == 'pull_request' && env.FULL_ON_PR == 'true' }}" = "true" ]; then
+            echo "limit=0" >> "$GITHUB_OUTPUT"; echo "key=$INDEX_KEY" >> "$GITHUB_OUTPUT"
+          else
+            echo "limit=$SMOKE_FACES" >> "$GITHUB_OUTPUT"; echo "key=$INDEX_KEY-smoke-$SMOKE_FACES" >> "$GITHUB_OUTPUT"
+          fi
+      - id: full
+        name: Is the full index already built? (it is used whenever it exists)
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.DATA }}
+          key: ${{ env.INDEX_KEY }}
+          lookup-only: true
+      - id: cache
+        name: Otherwise, is this run's index already built?
+        if: steps.full.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.DATA }}
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - uses: actions/setup-python@v5
+        if: steps.full.outputs.cache-hit != 'true' && steps.cache.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.13"
+      - name: Read Default Cards and list every eligible face
+        if: steps.full.outputs.cache-hit != 'true' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          pip install -q numpy opencv-python-headless Pillow requests
+          python3 software/recognition/full_index.py plan --out "$DATA" --tmp "$RUNNER_TEMP" --limit "${{ steps.key.outputs.limit }}"
+      - name: Hand the list to the build jobs (card fields and image addresses, no images)
+        if: steps.full.outputs.cache-hit != 'true' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: ${{ env.DATA }}
+          retention-days: 1
+  build:
+    name: hash shard ${{ matrix.shard }}
+    needs: plan
+    if: needs.plan.outputs.hit != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: true                 # an HTTP 429 in one shard stops the others
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: ${{ env.DATA }}
+      - name: Stream, hash and discard
+        run: |
+          pip install -q numpy opencv-python-headless Pillow requests
+          python3 software/recognition/full_index.py build --data "$DATA" --shard ${{ matrix.shard }} --of "$SHARDS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: ${{ env.DATA }}/shards
+          retention-days: 1
+  report:
+    name: measure the index
+    needs: [plan, build]
+    if: always() && needs.plan.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install tesseract and Python packages
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+          pip install -q numpy opencv-python-headless Pillow requests
+      - name: Restore the cached index
+        if: needs.plan.outputs.hit == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.DATA }}
+          key: ${{ needs.plan.outputs.key }}
+          fail-on-cache-miss: true
+      - name: Fetch the list and the shards
+        if: needs.plan.outputs.hit != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/parts
+      - name: Join the shards (fails if a record lacks the printing-rule fields)
+        if: needs.plan.outputs.hit != 'true'
+        run: |
+          mkdir -p "$DATA" && cp "$RUNNER_TEMP"/parts/plan/* "$DATA"/
+          python3 software/recognition/full_index.py merge --data "$DATA" --shards "$RUNNER_TEMP/parts"
+      - name: Cache the index (hashes and card fields; no images)
+        if: needs.plan.outputs.hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.DATA }}
+          key: ${{ needs.plan.outputs.key }}
+      - name: Measure
+        run: |
+          python3 software/recognition/full_index.py report --data "$DATA" --photos 1200 | tee results-index.md
+          cat results-index.md >> "$GITHUB_STEP_SUMMARY"
+          cp "$DATA/index.npz" "$DATA/build.json" "$DATA/plan-stats.json" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vision-index
+          path: |
+            results-index.md
+            index.npz
+            build.json
+            plan-stats.json
