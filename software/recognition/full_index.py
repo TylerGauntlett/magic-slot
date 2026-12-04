@@ -43,7 +43,7 @@ import real_eval
 import recog
 
 UA = "magic-slot-recognition-index/0.1 (https://github.com/TylerGauntlett/magic-slot; task T-0074)"
-PAUSE = 0.05                    # seconds between image files on one connection
+PAUSE = 0.1                     # seconds between image files on one connection (the smoke run at 0.05 reached 16 files a second per connection)
 SEED = 74
 KEEP = ("id", "name", "set", "collector_number") + tuple(recog.LINE_FIELDS)     # what an index record carries
 
@@ -325,7 +325,8 @@ def cmd_report(a):
               "same set" if a_["set"] == b_["set"] else
               "both from promo or memorabilia sets" if a_["set_type"] in recog.PROMO_SET_TYPES and b_["set_type"] in recog.PROMO_SET_TYPES
               else "different sets"] += 1
-    out("The close pairs, by a rough kind (first rule that fits): " + "; ".join(f"{v:,} {k}" for k, v in kinds.most_common()) + ".\n")
+    if kinds:
+        out("The close pairs, by a rough kind (first rule that fits): " + "; ".join(f"{v:,} {k}" for k, v in kinds.most_common()) + ".\n")
     out("The 40 closest pairs of different names:\n")
     out("| Distance | Face | Nearest face of another name |\n| --- | --- | --- |")
     seen, shown = set(), 0
@@ -366,7 +367,8 @@ def cmd_report(a):
             times.append(time.perf_counter() - t)
             for k in ("all", "reprints: " + real_eval.reprint_bucket(f["printings_of_name"]), "frame: " + str(f["frame"])):
                 tall[k].add(res, f)
-            reasons[(res.confident, res.reason)] += 1
+            why = "nearest hash is further than the no-match limit" if (res.reason or "").startswith("nearest hash is") else res.reason
+            reasons[(res.confident, why)] += 1
             if res.confident and res.card_id != f["id"]:
                 wrong.append((f, res))
         out(real_eval.HEAD.format("Group"))

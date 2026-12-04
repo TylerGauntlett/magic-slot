@@ -3,7 +3,7 @@ name: vision index
 # Default Cards, about 100,000 images (T-0074). Agent sessions cannot reach Scryfall; this runner can.
 # Scryfall's rules, quoted in software/recognition/full_index.py and lanes/vision/findings/T-0074.md, shape the job:
 #   - one request to api.scryfall.com per run (the bulk-data listing); image addresses come from the bulk file
-#   - images come from *.scryfall.io, which Scryfall says is not rate limited; 50 ms is kept between files anyway,
+#   - images come from *.scryfall.io, which Scryfall says is not rate limited; 100 ms is kept between files anyway,
 #     on each of SHARDS connections
 #   - every image is hashed in memory and dropped: none is written to disk, uploaded, cached or committed
 #   - the finished index (hashes and card fields, no images) is cached under INDEX_KEY, so the 100,000-image pass
@@ -29,7 +29,7 @@ env:
   INDEX_KEY: scryfall-full-index-v1
   SHARDS: 4
   SMOKE_FACES: 3000
-  FULL_ON_PR: "false"
+  FULL_ON_PR: "true"
   DATA: ${{ github.workspace }}/index-data
 jobs:
   plan:
