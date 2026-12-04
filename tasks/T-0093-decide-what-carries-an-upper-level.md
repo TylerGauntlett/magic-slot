@@ -3,12 +3,12 @@ id: T-0093
 title: Decide what carries an upper level, and bring ADR-0016 to the drawn shell
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/section_check.py, lanes/mech/RECORD.md, lanes/mech/findings/T-0093.md]
-claimed_by:
+claimed_by: R-20261204-1925-worker
 ---
 
 ## Goal
