@@ -18,7 +18,9 @@ The session: ten cards on the feed tray are picked, photographed over the photo 
 (one pick is forced to miss, and the controller recovers); the catalog is searched; two cards are retrieved, one of
 them from under three others (dig onto scratch, deliver to output, restore). Moves between the two levels go through
 the well in the lift tower and are charged the detour.
-A "Lanes & reports" drawer shows each lane's task progress and report status, read from the repo at build time.
+The **Blueprint** button opens a panel with one card per lane: what it delivers, its report and open tasks, the parts
+it owns, and the shared numbers it owns and consumes, each with its evidence tag. The **Fidelity** button colours
+every part by how settled it is (concept, designed, proven), and clicking a part shows its owner lane and source file.
 
 - **Source of truth.** Geometry comes from `simulation/twin/params.py` and `twin.default_pockets(layout=P.ENCLOSED_LAYOUT)` only;
   where the head is, whether the station lights are on and how far each tray is out come from the twin's state in each frame. To change what the
@@ -33,6 +35,23 @@ A "Lanes & reports" drawer shows each lane's task progress and report status, re
   drawn 1.8 mm higher.
 - **README pictures.** `python3 demo/preview.py` renders `preview-closed.png` and `preview-xray.png`, shown in the main
   `README.md`. Re-run it in the same PR whenever the machine's form changes.
+
+## The blueprint panel (T-0084)
+
+Nothing in the panel is typed into the page. `build.py` reads, at build time:
+
+| Shown | Read from |
+| --- | --- |
+| A lane's deliverable | First sentence of the summary in `lanes/<lane>/RECORD.md`; while that is unwritten, the scope in `LANE.md` |
+| Report status, tasks | `RECORD.md`, `human/GATES.md`, `tasks/` |
+| Shared numbers, with tags | Every table with a `Tag` column in `docs/interfaces/ICD-*.md` (owner and consumers from `docs/interfaces/README.md`), plus the files listed under `number_sources` in `demo/blueprint.json`: thresholds, twin fault rates and timing, CAD part sizes, the BOM |
+| A part's fidelity | **designed** when the CAD part named for it in `demo/blueprint.json` is in `cad/manifest.lock.json`; **proven** when its bench request's status says it passed; otherwise **concept** |
+| A number's fidelity | Its tag: `[measured: B-…]` proven; measured on the CAD model or in code, or verified against a source, designed; assumed, derived or untagged, concept |
+
+`demo/blueprint.json` holds only what cannot be read elsewhere: which drawn part is which CAD part, who owns it, and
+where the non-ICD numbers live. It goes away for parts when T-0080 loads the CAD meshes. `--check` fails if a lane has
+no deliverable, a source of shared numbers or a part has no owner lane, or the table names a CAD part, source file or
+bench request that does not exist. A new part in `cad/` that the table does not know is listed on the page, not failed.
 
 ## Where this is going (ADR-0017)
 

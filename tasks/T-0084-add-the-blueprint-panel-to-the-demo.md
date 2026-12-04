@@ -3,12 +3,12 @@ id: T-0084
 title: Add the blueprint panel: each lane's outcome, shared numbers and how settled they are
 lane: sim
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: []
 needs: none
 outputs: [demo/build.py, demo/template.html, demo/blueprint.json, lanes/sim/findings/T-0084.md]
-claimed_by:
+claimed_by: R-20261204-1558-worker-sim
 ---
 
 ## Goal
