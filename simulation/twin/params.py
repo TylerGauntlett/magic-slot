@@ -40,6 +40,8 @@ ENCLOSURE_SHELL_MM = 3.0       # [assumed] ADR-0015: shell wall
 ENCLOSURE_BASE_MM = 70.0       # [assumed] ADR-0015: base module for pump, valve, controller, supply
 ENCLOSED_ROLES = {28: "input", 29: "output", 30: "reject", 20: "scratch", 21: "scratch"}  # [assumed] top level, under the lid
 STATION_POCKETS = (19, 1)      # [assumed] ADR-0013 in this layout: open floor behind the feed (19), camera bay below (1)
+CADDY_POCKETS = (28, 29, 30)   # [assumed] ADR-0015 addendum: feed, retrieved and reject piles sit in lift-out caddies
+CADDY_PRESENT_RAISE_MM = 45.0  # [assumed] the most the retriever can raise a caddy: its own stroke inside the 49.2 mm headroom
 
 
 @dataclass

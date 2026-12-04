@@ -35,3 +35,12 @@ ADR-0015 makes the machine closed, stackable bins with the track and retriever i
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0625-human-assist from ADR-0015 (Tyler's direction, 2026-12-04).
+
+## Added 2026-12-04: caddies (ADR-0015 addendum)
+
+Tyler chose lift-out caddies for the feed, retrieved and reject piles, with the retriever-raised version as an
+upgrade the caddy is shaped for. Also decide and record:
+
+- [ ] How a caddy seats within ±0.7 mm every time (features, and how the machine detects a missing or unseated caddy)
+- [ ] The hook lip and detent, the usable raise (≤ about 45 mm inside the headroom) and the arm load for a full caddy; a step proposed for B-002 that measures arm deflection and lift force with 250 g at full reach
+- [ ] `CADDY_*` values in `simulation/twin/params.py` updated

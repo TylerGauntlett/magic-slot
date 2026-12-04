@@ -7,7 +7,11 @@ The machine is drawn as ADR-0015 describes it: closed, stackable bins with the t
 their backs, a base module, and feed / retrieved / reject piles under openings in the lid. Buttons switch the shell
 between Closed, X-ray and off.
 
-The session: ten cards placed in the feed opening are picked, photographed over the photo station and filed
+The feed, retrieved and reject piles sit in lift-out caddies. Two things in the replay are drawn, not simulated
+(T-0063 adds them to the twin): the caddy being lowered in at the start, and the retriever hooking and raising the
+retrieved caddy 45 mm at the end, which is also mechanically unproven.
+
+The session: ten cards in the feed caddy are picked, photographed over the photo station and filed
 (one pick is forced to miss, and the controller recovers); the catalog is searched; two cards are retrieved, one of
 them from under three others (dig onto scratch, deliver to output, restore). Every frame is a real twin command.
 A "Lanes & reports" drawer shows each lane's task progress and report status, read from the repo at build time.

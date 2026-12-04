@@ -78,6 +78,9 @@ no fixed day-one card count (Q-008, 2026-12-01). Remote access stays off the MVP
 - **ADR-0015 (your direction, 2026-12-04):** enclosed, stackable tissue-box bins; track and retriever inside a back
   corridor; feed and retrieved piles under openings on top. The demo shows it (Closed / X-ray / Shell off). The
   mechanics (T-0064) and the printed shell (T-0065) are being designed; `docs/ARCHITECTURE.md` follows when they land.
+- **Caddies (your choice, 2026-12-04):** you never reach inside. Feed, retrieved and reject piles sit in lift-out
+  caddies with handles at the lid. The retriever raising the retrieved caddy about 45 mm is an upgrade, shown in the
+  demo but unproven until a bench step measures whether the arm can lift a full caddy.
 
 - `docs/ARCHITECTURE.md` (T-0050, ADR-0012): seven subsystem rows, three risks and the build-stage line gained
   "proposal pending in lane report" notes. Nothing you approved was reworded.

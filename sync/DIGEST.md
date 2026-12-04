@@ -26,7 +26,8 @@ order proposal O-001 (T-0022) not written.
   optional, SolidCraft via CI, two wall plugs, tolerant Moxfield CSV, identify at intake only, calipers optional, PLA.
 
 - **Form (Tyler, ADR-0015):** enclosed, stackable tissue-box bins; track and retriever inside a back corridor; feed and
-  retrieved piles under lid openings on top. Mechanics in T-0064 (reopens ADR-0003's X rail), shell in T-0065, twin in T-0063.
+  retrieved piles under lid openings on top. **The user never reaches inside:** the piles sit in lift-out caddies
+  (MVP); retriever-raised presentation (≤ 45 mm, arm load unproven) is an upgrade. Mechanics in T-0064 (reopens ADR-0003's X rail), shell in T-0065, twin in T-0063.
 
 ## Proposed headline decisions (go into lane reports; Tyler reviews after the fact)
 

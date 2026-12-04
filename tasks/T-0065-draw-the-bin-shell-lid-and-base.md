@@ -33,3 +33,7 @@ Draw the closed tissue-box bin of ADR-0015: shell around the 3 × 2 pocket block
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0625-human-assist from ADR-0015 (Tyler's direction, 2026-12-04).
+
+## Added 2026-12-04: caddies (ADR-0015 addendum)
+
+- [ ] The caddy is drawn: tray for 100 cards, handle ending at the lid, rear hook lip, seating features; it passes through the lid opening and the pick head reaches every card in it (asserted in the part file)
