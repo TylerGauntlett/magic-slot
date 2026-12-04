@@ -8,7 +8,7 @@ priority: 1
 depends_on: []
 needs: none
 outputs: [cad/build.py, cad/assembly.py, .github/workflows/cad.yml, lanes/cad/findings/T-0079.md]
-claimed_by: R-20261204-1827-worker-cad
+claimed_by: R-20261204-1832-worker
 ---
 
 ## Goal
