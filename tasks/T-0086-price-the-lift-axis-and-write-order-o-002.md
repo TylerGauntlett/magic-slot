@@ -1,0 +1,40 @@
+---
+id: T-0086
+title: Price the lift axis and motors and write order proposal O-002
+lane: bom
+phase: F1
+status: todo
+priority: 2
+depends_on: [T-0077]
+needs: none
+outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, human/orders/order-02-lift-axis.md, lanes/bom/findings/T-0086.md]
+claimed_by:
+---
+
+## Goal
+
+O-001 covers B-001 and B-002 stage 1 only. B-002 stage 2 (the lift rig) needs the screw, rail, motor, fasteners and gantry parts, five of which have no register row because their pages could not be read from a session. Price them, through a GitHub Actions job where a session is refused (PROTOCOL ladder, rung 2), and write O-002 as a proposal.
+
+## Context
+
+- `lanes/bom/findings/T-0022.md` ("Not read today"; proposed next task 1)
+- `lanes/bom/findings/T-0077.md` (ADR-0016's rail, column and screw sizes, once merged)
+- `human/orders/order-01-bench.md` (format), `human/bench/B-002-pick-rig.md` stage 2
+- `docs/decisions/ADR-0016-bin-module-mechanics.md`
+- `lanes/bom/LANE.md`, `lanes/bom/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] S-020, S-023, S-026 and F-001 have register rows with link, price, stock and `date_verified`, or the finding names the stocked substitute chosen and what it changes
+- [ ] S-024's stock is re-checked (the page said Unavailable on 2026-12-04)
+- [ ] `human/orders/order-02-lift-axis.md` states the total, is marked PROPOSAL, and says what it unblocks; one line for it is proposed for `human/REVIEW.md` section 3 in the finding
+- [ ] `python3 lanes/bom/build_bom.py --check` runs in a workflow on changes to the register
+- [ ] Nothing is marked approved
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020, T-0022, T-0023, T-0031, T-0033, T-0075).

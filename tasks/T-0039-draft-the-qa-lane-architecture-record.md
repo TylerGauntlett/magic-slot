@@ -35,3 +35,7 @@ Fill in `lanes/qa/RECORD.md` from this lane's F1 decisions so Tyler can approve 
 ## Since ADR-0014
 
 The record is now the lane report: fill every section of `meta/templates/report.md` (summary, headline decisions, what is proven and how, judgment calls, what waits on the physical world). Make each headline decision on best judgement; Tyler reviews afterwards and nothing waits on his tick. Mark the report `Status: Proposed` when done.
+
+## Added by R-20261204-1503-synth
+
+`lanes/qa/thresholds.md` (T-0020) is merged and is headline decision 1: the three budgets (silent errors 1 in 10,000 moves, stops 1 in 2,000, self-recovery 20 % of move time), 18 s per filed card and 15 s per move, and the bench / MVP / target split. T-0090 is reconciling three rows with ADR-0016 and the real-image results; describe them as they stand and say so.

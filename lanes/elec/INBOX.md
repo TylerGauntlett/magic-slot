@@ -2,6 +2,9 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from Tyler (2026-12-04, human-assist): he owns a Freenove RFID starter kit; if its parts list confirms a breadboard power module, that is a candidate 5 V bench source for the light strip and comparison pump (T-0052). The Pi is a 4 GB board in a CanaKit case with a fan → see `human/orders/order-01-bench.md` "Tyler's notes"
+- from T-0022 (T-0052): confirm the board's USB connector, Mini-B or Micro-B, before a cable is bought; choose the 5 V bench source for the light strip and the comparison pump and valve; GST90A24-P1M is active stock (1,351 at Mouser), so the "discontinued" worry in ADR-0005 and your report can go; the board is $35.95 at ZYLtech, not $44.99 → see `lanes/bom/findings/T-0022.md`
+- from T-0023: **you own ICD-02**. Confirm or move the tray loop (Pi GPIO 17 `[assumed]`, conflict 5; T-0071); T-0052 fills the lights regulator; decide the photo-station position with `vision` (conflict 4, T-0088) → see `docs/interfaces/ICD-02-electrical.md`
 - from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Boards, supply, pump and cable loops need a placeholder or a part in the CAD assembly so the blueprint shows them (T-0079) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0059: three tray seated switches need inputs; they are not in ADR-0005's pin count (T-0071) → see `lanes/app/findings/T-0059.md`
 - from T-0064: one "trays seated" input (three switches in series) is ADR-0016's proposal, which cannot tell the service *which* tray is open; track motor sits in the tower's base; three cable loops (T-0071) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`

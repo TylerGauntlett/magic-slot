@@ -8,6 +8,25 @@ substitute for each line are in `release/bom/bom.csv` (built by `lanes/bom/build
 `[verified: <url in bom.csv>, 2026-12-04]`. Prices are single-unit list prices in USD before shipping and sales tax.
 Ships to the US, 120 V (C-02).
 
+## Tyler's notes (recorded 2026-12-04, R-20261204-1525-human-assist)
+
+Tyler: "Pi 4 is already owned" — a **CanaKit Raspberry Pi 4 4GB Starter Kit**, and a **Freenove RFID Starter Kit for
+Raspberry Pi**. The order is **still not approved**; these notes only change which lines are needed.
+
+- **S-001 (Pi 4), S-028 (microSD) and S-029 (Pi supply) are not needed: struck.** The CanaKit kit lists a Pi 4
+  Model B, a SanDisk 32 GB Class 10 microSD with NOOBS, a USB card reader and a 3.5 A USB-C supply
+  `[verified: https://www.canakit.com/raspberry-pi-4-4gb-starter-kit.html, 2026-12-04]`. The card must be re-imaged
+  with Raspberry Pi OS (the reader in the kit does it). 4 GB is more than the 2 GB the design assumes (C-01).
+- Group B falls from $109.31 to **$5.86** (the mains cord S-032, only if no desktop-PC cord is to hand).
+  Everything with all optional lines: **$398.74** `[derived: 320.67 + 5.86 + 72.21]`, was $502.19. PiShop.us drops
+  out as a seller.
+- **Freenove kit: contents not verified** (the Amazon page cannot be read from a session and no other page lists
+  the parts). If it has what such kits usually have `[assumed]`: its breadboard, jumper wires and GPIO breakout
+  cover bench signal wiring (sensor and switch to the Pi), so the optional wire set S-035 ($25.95) is probably not
+  needed for stage 1; its breadboard power module (5 V) could be the still-unchosen 5 V source for the light strip
+  and the comparison pump. Nothing in it replaces a needed line of group A. T-0090 and T-0052 confirm against the
+  kit's own parts list before the bench requests rely on it.
+
 ## What it costs
 
 | Group | Parts total | What it is |

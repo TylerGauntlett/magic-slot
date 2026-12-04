@@ -3,7 +3,7 @@ id: T-0033
 title: Draft the elec lane architecture record
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: [T-0014, T-0050]
 needs: none

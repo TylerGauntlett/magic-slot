@@ -3,7 +3,7 @@ id: T-0020
 title: Set pass thresholds for bench tests and gates
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

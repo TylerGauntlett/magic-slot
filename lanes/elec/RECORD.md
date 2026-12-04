@@ -9,6 +9,13 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0826-worker-elec (T-0033). It gathers decisions already made in ADR-0002, 0005, 0012, 0013,
 0015 and 0016; decision 3 is new here and is a judgment call. Prices were read on 2026-12-01 and not re-read today.
 
+> **Status note (R-20261204-1503-synth, 2026-12-04).** The bench order written the same day
+> (`human/orders/order-01-bench.md`, prices read 2026-12-04) changes three figures below: the control board is
+> **$35.95** from a US warehouse (not $44.99), which brings this lane's subtotal to $111.61 and the total with vacuum
+> parts to $181.56 `[derived]`; the 24 V adapter is **active stock** (1,351 at Mouser), not discontinued; and one
+> seller's box list calls the board's USB socket Mini-B where ADR-0005 says Micro-B (T-0052 settles it). The wiring
+> design is T-0087, the base layout T-0089, the photo-station position T-0088, the tray input T-0071.
+
 ## Summary
 
 This lane chooses everything electrical: the control board, motors, power supplies, switches and sensors, where they sit, and how a first-time builder wires them. The parts are chosen and priced, and the plan is that you plug in two sealed power adapters and never wire mains or pick up a soldering iron. **Nothing has been bought or powered up**: the power budget rests on allowances, and the control board's output limits have not been read from the maker's documents (T-0052). The wiring itself (fuse, connectors, cable lengths, where each part mounts in the base) is not designed yet. Look first at decision 2: the machine has two wall plugs and no power switch or stop button of its own.

@@ -2,6 +2,11 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from T-0020: the tray must re-seat within the tolerance qa and mech agree in T-0090 (qa asks ±0.25 mm, ADR-0016 designs to ±0.7), droop ≤ 1.0–1.5 mm with 100 cards, and its switch must not read seated 0.5 mm or more out → see `lanes/qa/thresholds.md` TH-Y1 to TH-Y5
+- from T-0022 (T-0060, pick head): the spring is now **Lee CI 010D 13 S316**: 3.05 mm OD, 38.1 mm free, 0.07 N/mm; bore about 3.5 mm (was 3.9), fitted length about 33.8 mm (was 29); the cup's lip is 10.4 mm, not 13 → see `lanes/bom/findings/T-0022.md`
+- from T-0023: ICD-01 carries the 100 mm level pitch and two named frames (bin, motion); the pick head may need a light matte backing plate larger than the card (conflict 8, T-0060); jam and dropped-card access (conflict 11) → see `docs/interfaces/ICD-01-mechanical.md`
+- from T-0033: the base needs mounts for the board (103.75 × 70.25 mm), Pi, pump, valve and a regulator, a hole for the round 24 V plug and an entry for the Pi's USB-C lead; positions come from T-0089 → see `lanes/elec/findings/T-0033.md`
+- from T-0031: the mech report gives the bin as 216 × 244 × 100 mm; the drawn bin is 250 deep (T-0067 reconciles) → see `lanes/mech/RECORD.md`
 - from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. T-0079 exports your parts as meshes plus an assembly manifest; the demo will draw only what you export, and mark the rest as placeholders → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
 - from T-0058: the surface behind the card at the photo station should be mid-grey; a matte black surround drops name accuracy from 99.8 % to 93.5 % on real images (T-0061) → see `lanes/vision/findings/T-0058.md`
 - from T-0059: two states need a hand inside the machine (card lodged in a pocket mouth, card dropped in the corridor); mech decides the access in T-0070, cad then draws it → see `lanes/app/findings/T-0059.md`

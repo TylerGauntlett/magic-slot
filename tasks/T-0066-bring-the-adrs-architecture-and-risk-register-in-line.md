@@ -39,3 +39,7 @@ Four merged tasks changed things that older documents still state the old way. M
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058, T-0059, T-0064, T-0065, T-0032, T-0036).
+
+## Added by R-20261204-1503-synth
+
+More for the same pass, from T-0022 and T-0023: (1) `docs/interfaces/README.md` conflict 14 confirms `docs/ARCHITECTURE.md` needs its Concept, subsystem table and build stages rewritten from ADR-0015/0016 and the ICDs, not just a mention of the tower; (2) mark ADR-0003's geometry table superseded (conflicts 1 to 3) and note the settled text edits listed under the conflict table (clearance 0.7 mm, sensor on the Pi, service sequences picks); (3) ADR-0012's table has S-015 = spring and S-016 = switch, while B-002 and `release/bom/bom.csv` have S-015 = switch and S-016 = spring: swap ADR-0012's two rows; (4) RK-26, RK-24 and RK-12 updates from `lanes/bom/findings/T-0022.md` and `lanes/qa/findings/T-0020.md`; (5) ADR-0005's "discontinued" note on the 24 V adapter is out of date (active, 1,351 in stock at Mouser, 2026-12-04).

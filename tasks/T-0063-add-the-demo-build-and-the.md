@@ -53,3 +53,7 @@ If all of this is more than one session, do the first group and propose child ta
 - [ ] The demo's shell matches the drawn parts (197 mm bin body, back panels, tray face and runner tails; sizes from `cad/manifest.lock.json`)
 
 Raised to priority 1 by ADR-0017 (decision 2.4): no step in the blueprint may be drawn without being a twin command.
+
+## Added by R-20261204-1503-synth
+
+From T-0023 (`docs/interfaces/README.md` conflicts 1 and 3): rename `FRONT_POCKET_Y_MM` (it now names the rear row); replace `TRAVEL_X_MM`, `TRAVEL_Y_MM`, `TRAVEL_Z_MM` and `POCKET_MOUTH_MM` with the ADR-0016 values; add a test that the twin's geometry equals ICD-01 section 2 and that its command and error names equal ICD-03's. From T-0075: the catalog now has the view `missing`; use it in the consistency check.

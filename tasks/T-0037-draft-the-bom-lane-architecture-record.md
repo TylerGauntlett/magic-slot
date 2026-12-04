@@ -4,7 +4,7 @@ title: Draft the bom lane architecture record
 lane: bom
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: [T-0022]
 needs: none
 outputs: [lanes/bom/RECORD.md]
@@ -35,3 +35,9 @@ Fill in `lanes/bom/RECORD.md` from this lane's F1 decisions so Tyler can approve
 ## Since ADR-0014
 
 The record is now the lane report: fill every section of `meta/templates/report.md` (summary, headline decisions, what is proven and how, judgment calls, what waits on the physical world). Make each headline decision on best judgement; Tyler reviews afterwards and nothing waits on his tick. Mark the report `Status: Proposed` when done.
+
+## Added by R-20261204-1503-synth
+
+T-0022 is merged: the register (`lanes/bom/build_bom.py` → `release/bom/bom.csv`), O-001, the US re-sourcing (C-02) and the open O-002 (T-0086) are the lane's headline material.
+
+Priority raised to 1 by R-20261204-1503-synth: G1 waits only on the lane reports and O-002's parts list; nothing else in this lane is nearer the gate.

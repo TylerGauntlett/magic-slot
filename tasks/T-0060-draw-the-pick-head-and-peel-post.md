@@ -32,3 +32,7 @@ Draw the pick head (P-003) and the three peel-post inserts (P-004) from the head
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-0545-synth from the findings merged on 2026-12-04.
+
+## Added by R-20261204-1503-synth
+
+From T-0022: the spring is now Lee Spring CI 010D 13 S316 (3.05 mm OD, 38.1 mm free, 0.07 N/mm, solid at 6.9 mm): bore about 3.5 mm, fitted length about 33.8 mm for a 0.3 N preload; the cup's lip is 10.4 mm (13.0 mm is its largest diameter); the switch is the solder-lug D2F-01FL-D. From T-0023 (conflict 8): recognition loses 6 to 7 points of name accuracy on a dark background, so give the head a light, matte backing plate larger than the card, or say in the finding why not.
