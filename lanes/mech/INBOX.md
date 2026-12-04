@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Your report's form, envelope and axis layout must follow it; T-0064 settles corridor, rail-per-bin and mast (reopens ADR-0003's X rail) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from T-0002: owns 10 of the 27 risks, 8 of them retired only by B-002, which makes B-002 the single most important activity in the project. → see `lanes/sys/findings/T-0002.md`
 - from T-0013: pocket 3 of the gauge is the spec pocket. → see `lanes/cad/findings/T-0013.md`
 - from T-0013: the rack parts give a first look only. → see `lanes/cad/findings/T-0013.md`

@@ -25,6 +25,9 @@ order proposal O-001 (T-0022) not written.
 - **Judgment calls C-01 to C-09** (`human/REVIEW.md`) replace the old questions: 2 GB Pi, US/120 V, comparison arm
   optional, SolidCraft via CI, two wall plugs, tolerant Moxfield CSV, identify at intake only, calipers optional, PLA.
 
+- **Form (Tyler, ADR-0015):** enclosed, stackable tissue-box bins; track and retriever inside a back corridor; feed and
+  retrieved piles under lid openings on top. Mechanics in T-0064 (reopens ADR-0003's X rail), shell in T-0065, twin in T-0063.
+
 ## Proposed headline decisions (go into lane reports; Tyler reviews after the fact)
 
 | Decision | Proposal | Where |
@@ -69,7 +72,7 @@ order proposal O-001 (T-0022) not written.
 - **The lift must hold unpowered**: B-002 steps 19–20 test it; the 2 mm-lead screw is the fallback.
 - Agent sessions cannot reach third-party GitHub or Scryfall; **CI can** — use it (PROTOCOL ladder, rung 2).
 - Finishing runs are refused permission to fire the next run, so the schedule is the pace (now every 3 h).
-- ADR numbers: next free is 0015. Run ids should carry the lane (`R-YYYYMMDD-HHMM-worker-<lane>`).
+- ADR numbers: next free is 0016. Run ids should carry the lane (`R-YYYYMMDD-HHMM-worker-<lane>`).
 - ADR-0012's small edits outside its files (`lanes/bom/LANE.md` ID line, `meta/PHASES.md`, sample tray card size) are
   still to do; the bom and cad lanes have them in their inboxes.
 

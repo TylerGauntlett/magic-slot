@@ -2,6 +2,7 @@
 
 The synthesizer routes other lanes' findings here. Newest first.
 
+- from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Intake reads from a top feed pile of up to 100 cards; retrieved cards collect in a top pile the user empties → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0014 (2026-12-04): judgment call C-06 — Moxfield CSV import/export **tolerant of column variants** (accept the known third-party header sets, report unknown columns), verified the first time Tyler imports → see `human/REVIEW.md`
 - from T-0002: RK-13 (deck pulls) has no retiring activity. → see `lanes/sys/findings/T-0002.md`
 - from T-0017: the review queue is a normal path, not an exception. → see `lanes/vision/findings/T-0017.md`

@@ -11,8 +11,9 @@ Everything else is for you to look at when you like and override if you disagree
 *Settings → Pages → Source* to **GitHub Actions**. Until then, each `demo` workflow run keeps the page as its
 `github-pages` artifact, and the 2026-12-04 build was also published as a Claude artifact.
 
-Ten cards go in, each is picked, photographed over the photo station and filed; one pick is forced to miss and the
-machine recovers; the catalog is searched; two cards come out, one dug from under three others and the pocket
+The machine is closed, stackable bins (ADR-0015). A stack placed in the feed opening on top goes in card by card, each
+picked, photographed over the photo station and filed; one pick is forced to miss and the
+machine recovers; the catalog is searched; two cards come out to the retrieved pile on top, one dug from under three others and the pocket
 restored. Every motion is a real command to the machine twin, on the wall geometry the lanes have chosen so far.
 The "Lanes & reports" button shows each lane's progress.
 
@@ -73,6 +74,10 @@ Already decided by you: filing 100 cards in about 30 minutes is fine; an overnig
 no fixed day-one card count (Q-008, 2026-12-01). Remote access stays off the MVP, kept on the roadmap (Q-007, ADR-0011).
 
 ## 6. Changes to requirements or architecture
+
+- **ADR-0015 (your direction, 2026-12-04):** enclosed, stackable tissue-box bins; track and retriever inside a back
+  corridor; feed and retrieved piles under openings on top. The demo shows it (Closed / X-ray / Shell off). The
+  mechanics (T-0064) and the printed shell (T-0065) are being designed; `docs/ARCHITECTURE.md` follows when they land.
 
 - `docs/ARCHITECTURE.md` (T-0050, ADR-0012): seven subsystem rows, three risks and the build-stage line gained
   "proposal pending in lane report" notes. Nothing you approved was reworded.
