@@ -1,49 +1,163 @@
 # Lane report — `mech`
 
-Status: Draft
+Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Read this first.** Decisions 2 and 3 describe the machine as ADR-0016 proposes it. ADR-0016 was in review
+> (pull request #43) when this report was written. If it is not merged, the parts of this report marked
+> "ADR-0016" fall back to ADR-0003 and ADR-0015 as written, and ADR-0015's retracting arm still has no design that
+> fits (see decision 3).
+
 ## Summary
 
-_Three to five sentences: what this lane delivers, how far it has got, and the one thing Tyler should look at first._
+The mech lane decides how a card is picked, moved and stored. All three headline decisions are made on paper:
+a small suction cup on a sprung head, three ordinary motor-driven axes, and 100-card pockets in closed, stackable
+bins with a slim lift tower at one end. **Nothing is proven on hardware yet.** Whether a suction cup lifts exactly
+one unsleeved card every time is the question the whole concept rests on, and only bench request B-002 answers it.
+The one thing to look at first: the 3D demo's X-ray view, which shows the tower and the retriever inside the bins,
+and decision 3 below, which explains why the tower exists.
 
 ## Headline decisions
 
 ### 1. How a card is picked and released (cup, vacuum, double-pick defence)
 
-_Not yet decided._
+**Chosen:** one 13 mm silicone bellows suction cup on a spring-loaded head with a contact switch. A 24 V pump and
+valve sit still in the base; one 4 mm tube runs to the cup. To release, the valve lets air into the cup.
+
+Picking two cards at once is the main risk. Three defences, in order:
+
+| Defence | What it does | Status |
+| --- | --- | --- |
+| Peel posts on the head | The cup pulls the top card up against two posts, bowing it so a second card peels off | [assumed] to work; B-002 tries three post settings |
+| Lip at the pocket mouth | Holds back a card that follows the first | [assumed]; B-002 tries variants |
+| Stack-height check | The head records the height at which it touches each stack. One card is 0.305 mm [verified, ADR-0003]; a height that disagrees with the catalog marks the pocket suspect | Needs touch repeatability of ±0.10 mm [assumed achievable]; B-002 step 11 measures it |
+
+A vacuum sensor confirms that a card is on the cup and that it has let go.
+
+**Why:** a cup has no part that wears against the card, one head serves every pocket, and the same pneumatic chain
+runs in an open-hardware pick-and-place machine (ADR-0002). **Fallback:** a roller feeder per pocket (ADR-0001,
+option D) if B-002 fails any of the five conditions listed in ADR-0002.
+
+**Evidence:** [ADR-0002](../../docs/decisions/ADR-0002-pick-head.md), findings [T-0010](findings/T-0010.md) and
+[T-0054](findings/T-0054.md) (switch Omron D2F-01FL, spring RS 821-251, about 0.65 N on the stack at the moment
+of touch [derived from verified part data]). **Judgment call?** Yes: parts ordered from UK and US suppliers; a
+second, cheaper pump is carried as an optional comparison.
 
 ### 2. Drive type for each of the three axes
 
-_Not yet decided._
+| Axis | What moves | Drive | Travel, 3 × 2 wall | Tag |
+| --- | --- | --- | --- | --- |
+| Track (along the wall) | A cart carrying the mast | Toothed belt; cart on wheels on one bought aluminium rail in the base | 649 mm | drive ADR-0003; rail position and travel ADR-0016 [derived from assumed] |
+| Lift (up and down) | A carriage on the mast | Leadscrew, 8 mm per turn; a 2 mm per turn screw is the drop-in fallback | 141 mm | ADR-0003; travel ADR-0016 [derived] |
+| Reach (front to back) | The head, along a fixed beam | Toothed belt | 117 mm | ADR-0016 [derived]; ADR-0003 had a sliding arm with 200 mm |
+
+All three use the same common stepper motor. A card must land within **±0.75 mm** of a pocket's centre in both
+directions; the 2.5 mm funnel at each pocket mouth swallows the rest [derived in ADR-0003; funnel fit shown in
+finding T-0057]. Pocket positions are **calibrated on the built machine**, not taken from the drawings, because
+printed parts are not accurate enough across 650 mm.
+
+**Why:** belts on bought rail are what most hobby 3D printers use, so guides are everywhere and straightness comes
+from the rail, not from prints. A screw carries the lift so that it does not fall when power is cut; whether the
+fast screw really holds is B-002 steps 19 and 20.
+
+**Evidence:** [ADR-0003](../../docs/decisions/ADR-0003-axes.md), finding [T-0011](findings/T-0011.md),
+[ADR-0016](../../docs/decisions/ADR-0016-bin-module-mechanics.md). **Judgment call?** Yes: a bought rail that is
+swapped for a longer one when the wall grows, instead of a printed track that grows with each bin.
 
 ### 3. Pocket size, depth and layout; overall machine envelope
 
-_Not yet decided._
+**Pockets.** 100 cards each (30.5 mm of cards [verified thickness, ADR-0003]), six to a bin, three across and two
+deep, on a 72 × 97 mm grid [assumed]. They are sized for a 63.5 × 88.9 mm card [assumed] until B-004 measures
+real ones.
+
+**Form** (Tyler's direction, ADR-0015): closed bins shaped like large tissue boxes that stack and sit side by
+side, a base module underneath, an unbroken lid, and feed, retrieved and reject piles on trays that slide out of
+the front of one bin.
+
+**What ADR-0016 adds, and why.** ADR-0015 pictured the arm drawing back into a 50 mm space behind the pockets to
+move between levels. It cannot: a rigid arm long enough to reach the front row needs about 185 mm there, and a
+card is 63.5 mm wide where the space is 47 mm [derived]. So:
+
+- The reach is a **fixed beam** over the pockets; the head slides along it.
+- The retriever changes level in a **lift tower**, a floorless module 120 mm wide at the left end. A 50 mm cap
+  closes the right end. The moving parts are wider than a column of pockets, so both ends need a module in any case.
+- Bins are **100 mm tall** (they were 90), which leaves 15 mm above the pocket walls for the beam and its belt.
+- The retriever can **release** a tray so it pops about 18 mm out; it cannot push the whole pile out. In the MVP
+  you press the tray face.
+
+| | 3 wide × 2 high (MVP) | Tag |
+| --- | --- | --- |
+| Outside size | 818 × 244 × 273 mm | [derived from assumed], ADR-0016 |
+| One bin | 216 × 244 × 100 mm (fits the A1's 250 mm) | [assumed] |
+| Pocket positions | 36; 29 for storage after trays, scratch and the photo station | ADR-0013, ADR-0015 |
+| Extra time to change level | about 2.5 s on average; 0.7 s when filing from the feed tray | [derived]; track speed 200 mm/s [assumed] |
+
+**Evidence:** [ADR-0015](../../docs/decisions/ADR-0015-enclosed-modular-bins.md),
+[ADR-0016](../../docs/decisions/ADR-0016-bin-module-mechanics.md) with `lanes/mech/section_check.py`, findings
+[T-0064](findings/T-0064.md), [T-0051](findings/T-0051.md) and `lanes/cad/findings/T-0057.md`.
+**Judgment call?** Yes, several: see the table below.
 
 ## Free to change without re-approval
 
-_List the incremental detail agents may keep refining (fits, fasteners, internal structure, naming, tuning values)._
+- Cup model and size within "one small bellows cup"; post, lip, spring and switch settings; vacuum thresholds.
+- Clearances, the pocket funnel's angle, wall thicknesses, fasteners.
+- Where motors, cables and the tube sit inside the corridor and base; the guide used on the beam and on the mast.
+- Tower and cap widths, if the drawn retriever turns out narrower or wider.
+- Speeds, accelerations, calibration method, steps per millimetre.
+- Tray runners, hook and spring details, as long as a shut tray sits within ±0.7 mm.
 
 ## Would need re-approval
 
-_List what counts as changing a headline decision above._
+- Picking by anything other than one suction cup (for example the roller-feeder fallback).
+- Changing a drive type: track or reach away from a belt, lift away from a screw.
+- Changing how many cards a pocket holds, or the bin's outside shape or size by more than a few millimetres.
+- Removing the lift tower, or moving it (for example to a column inside the bins, which costs four pockets).
+- Any change to how the user loads or takes cards: the trays, or what the retriever does with them.
+- Exposing any moving part outside the shell.
 
 ## Supporting ADRs and findings
 
-- none yet
+- [ADR-0001](../../docs/decisions/ADR-0001-storage-concept.md) stacked pockets, one suction picker
+- [ADR-0002](../../docs/decisions/ADR-0002-pick-head.md) pick head and vacuum; findings [T-0010](findings/T-0010.md), [T-0054](findings/T-0054.md)
+- [ADR-0003](../../docs/decisions/ADR-0003-axes.md) drives and accuracy; finding [T-0011](findings/T-0011.md)
+- [ADR-0012](../../docs/decisions/ADR-0012-f1-reconciliation.md) design card size, pump in the base
+- [ADR-0013](../../docs/decisions/ADR-0013-camera-and-pi-placement.md) nothing electronic rides the picker but motors and switches
+- [ADR-0015](../../docs/decisions/ADR-0015-enclosed-modular-bins.md) the enclosed form
+- [ADR-0016](../../docs/decisions/ADR-0016-bin-module-mechanics.md) fixed beam, lift tower, trays; finding [T-0064](findings/T-0064.md) (in review, PR #43)
+- Finding [T-0051](findings/T-0051.md) and `human/bench/B-004-measure-cards.md`; `lanes/cad/findings/T-0057.md` (pocket funnel, headroom)
 
 ## What is proven, and how
 
-_Each claim the lane relies on, with how it was shown: test, CI job, simulation run, verified source, or bench result._
+| Claim | How it was shown |
+| --- | --- |
+| The retriever's parts fit the corridor, base and headroom as laid out | Arithmetic only: `python3 lanes/mech/section_check.py` (ADR-0016). Not drawn in CAD, not built |
+| A 2.5 mm funnel fits the 72 × 97 mm grid at 0.7 mm clearance | Built as a CAD solid and measured in finding T-0057 |
+| The control software recovers from missed and double picks at assumed fault rates | Machine twin, 42 tests (`simulation/twin`). The rates themselves are invented |
+| Card thickness and mass; part data for cup, switch, spring, motor | Verified sources cited in ADR-0002, ADR-0003, ADR-0005, finding T-0054 |
+| A suction cup lifts exactly one card; touch height repeats to ±0.10 mm; the lift holds unpowered; a card lands within ±0.75 mm | **Not shown.** B-002 |
+| A tray re-seats within ±0.7 mm, pops when released, and does not droop | **Not shown.** Bench steps 23 to 26 proposed in ADR-0016 |
 
 ## Judgment calls
 
-_Choices made on Tyler's behalf that he may want to override: what was chosen, the alternative, the cost to switch._
+| Call | Chose | Alternative | Cost to switch |
+| --- | --- | --- | --- |
+| Track | Bought rail, one piece, swapped when a bin is added | Printed track in each bin | A bench test first, then reprints |
+| Lift screw | Fast (8 mm per turn) | Slow, self-locking (2 mm per turn): about 6 s more per move | A screw and nut, one firmware number |
+| Level change | Lift tower at the left end; wall 818 mm wide | A floorless pocket column in the bins: narrower wall, four pockets fewer | Twin settings and one bin print |
+| Bin height | 100 mm | 90 mm with a thinner, unusual reach drive | One number; reprint bins if already printed |
+| Mast | One piece; a new column and screw when a level is added | Segmented mast with a belt lift (does not hold unpowered) | Reopens ADR-0003 |
+| Trays | Full 97 mm travel on two-stage runners; spring-loaded hook; retriever only releases | 70 mm travel on one stage; bought push latch; powered full eject | Reprint trays and the bin front |
+| Pump and valve | 24 V pair | 5 to 6 V hobby pair, about $28 cheaper, needs a second supply rail | Two parts and a regulator |
+| Design card | 63.5 × 88.9 mm until measured | 63 × 88 mm | Pocket constants; no reprint if changed before printing |
 
 ## Waiting on the physical world
 
-_Bench requests and orders this lane needs, and the `[assumed]` values it is using until then._
+| Bench request | Needs | What it settles | Value used meanwhile |
+| --- | --- | --- | --- |
+| B-002 pick rig | Order O-001 approved and delivered | Single-card picking, double-pick rate, touch repeatability, lift holding, placement spread | Fault rates invented; ±0.10 mm touch; ±0.75 mm placement; all [assumed] |
+| B-003 tolerance coupon | Nothing to buy; one print | Real clearances on this printer | 0.7 mm card clearance, 0.25 mm runner play [assumed] |
+| B-004 measure real cards | Nothing to buy; ten minutes | Card size, loose stack height, curl | 63.5 × 88.9 mm, 30.5 mm per 100 cards [assumed for loose stacks] |
+| Tray steps 23 to 26 (proposed, not yet in B-002) | Printed tray and bay from `cad` | Tray seat, release force, pop, droop | ±0.3 mm, 1 N, 18 mm, 0.93 mm [assumed or derived] |
