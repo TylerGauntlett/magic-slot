@@ -3,12 +3,12 @@ id: T-0031
 title: Draft the mech lane architecture record
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: [T-0010, T-0011, T-0053, T-0057]
 needs: none
 outputs: [lanes/mech/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-0815-worker-mech
 ---
 
 ## Goal
