@@ -1,12 +1,23 @@
 # O-001: bench parts for B-001 (recognition) and B-002 stage 1 (hand pick rig)
 
-**Status: PROPOSAL — not approved, nothing ordered.** Written by T-0022 (run R-20261204-0808-worker-bom).
+**Status: PARTS LIST APPROVED by Tyler 2026-12-04 — nothing ordered; ordering deferred by Tyler (see his notes below).** Written by T-0022 (run R-20261204-0808-worker-bom).
 Tyler approves by writing "approved" beside O-001 in `human/REVIEW.md`, section 3. Strike any line first.
 
 Every price below was read on the vendor's page on **2026-12-04**; the link, part number, stock note and a
 substitute for each line are in `release/bom/bom.csv` (built by `lanes/bom/build_bom.py`), tagged
 `[verified: <url in bom.csv>, 2026-12-04]`. Prices are single-unit list prices in USD before shipping and sales tax.
 Ships to the US, 120 V (C-02).
+
+## Tyler's approval (recorded 2026-12-04, R-20261204-2310-human-assist)
+
+Tyler: "I approve the parts list at this time. I will not order until all parts have been fully integration tested
+and plans finalized. This allows the system to seal parts if it's determined to need different physical requirements"
+
+- The **list** is approved as it stands today. **Nothing is ordered**, and Tyler places no order until the design
+  has passed its integration tests and the plans are final.
+- "seal" is read as "swap": agents may change, add or drop lines while the design moves. A changed list is shown to
+  him in `human/REVIEW.md`; he sees the final one when he orders.
+- The sentence further down, "The order is still not approved", is superseded by this section.
 
 ## Tyler's notes (recorded 2026-12-04, R-20261204-1525-human-assist)
 
