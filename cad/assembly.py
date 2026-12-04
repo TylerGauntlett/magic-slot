@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+"""The assembly manifest and web meshes the blueprint draws from (ADR-0017 decision 2.1, T-0079).
+
+  python3 cad/assembly.py                    write cad/out/blueprint/assembly.json and cad/out/blueprint/meshes/*.glb
+  python3 cad/assembly.py --out DIR          somewhere else
+  python3 cad/assembly.py --check            also fail if two static instances interfere or a pocket is not where the twin says
+
+`cad/build.py` calls `export()` after the print files, so CI publishes both from one build.
+
+Where every instance of every part sits in the MVP wall is stated here and nowhere else. Printed pieces come from
+`parts/bin_shell.wall_assembly()`, which the print files are also cut from; nothing is typed twice.
+
+Frame (the bin frame of ICD-01, as `bin_shell.py` uses it), millimetres:
+  x  along the wall, 0 at the left edge of the first storage bin (the lift tower is at negative x)
+  y  front to back, 0 at the front of the pocket block (the front face is at y = -3)
+  z  up, 0 at the underside of the bottom bins (the base module is below)
+
+Fidelity (ADR-0017 decision 3):
+  designed     drawn in cad/ and passing its checks; has a mesh
+  placeholder  not drawn yet: a box from the numbers in ADR-0016, no mesh. Never dress one up as a part.
+An instance with "position_mm": null is a part ADR-0016 names that has no drawn seat yet: it is listed, not placed.
+"""
+import argparse
+import json
+import struct
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "parts"))
+
+SCHEMA = 1
+LINEAR_TOL_MM = 0.1         # mesh chord error; the print files are exported separately at build123d's default
+ANGULAR_TOL = 0.3           # rad
+MAX_TOTAL_BYTES = 10_000_000   # T-0079: the page must stay light enough to load from GitHub Pages
+EPS_MM3 = 0.5               # shared volume above this is an interference (bin_shell.verify() uses 0.01 on the printed wall)
+
+NEMA17 = 42.3               # mm flange [assumed] ADR-0016
+MOTOR_L = 48.0              # mm body [verified, ADR-0005] via ADR-0016
+PLATE_W = 65.0              # mm lift carriage plate [assumed] ADR-0016 ("half a 65 mm plate")
+
+
+def _shell():
+    import bin_shell
+    return bin_shell
+
+
+# Printed pieces: name inside wall_assembly() -> (part name, the print file's stem in cad/parts, module)
+PRINTED = {
+    "bin": ("bin_shell", "bin_shell"), "io": ("bin_shell_io", "bin_shell_io"), "back": ("bin_back", "bin_back"),
+    "lid": ("bin_lid", "bin_lid"), "base": ("bin_base", "bin_base"), "pane": ("bin_window", "bin_window"),
+    "clip": ("bin_clip", "bin_clip"), "key": ("bin_key", "bin_key"), "tray": ("bin_tray", "bin_tray"),
+    "tower": ("bin_tower", "bin_tower"), "tower_lid": ("bin_tower_lid", "bin_tower_lid"),
+    "tower_base": ("bin_tower_base", "bin_tower_base"), "cap": ("bin_cap", "bin_cap"),
+    "cap_lid": ("bin_cap_lid", "bin_cap_lid"), "cap_base": ("bin_cap_base", "bin_cap_base"),
+}
+
+
+def _module(tag, piece):
+    """Which module of the machine an instance belongs to: what comes off together when the wall is taken apart."""
+    if piece in ("tower", "tower_lid", "tower_base"):
+        return "tower"
+    if piece in ("cap", "cap_lid", "cap_base"):
+        return "cap"
+    if piece in ("base", "key"):
+        return "base"
+    if piece == "lid":
+        return "lid"
+    if piece == "tray":
+        return "trays"
+    digits = "".join(ch for ch in tag if ch.isdigit())
+    return f"bin-c{digits[0]}-l{digits[1]}"       # bin, back, pane and clip of the bin in column c, level l
+
+
+def _r(v):
+    return round(float(v) + 0.0, 3)
+
+
+def _bbox(solid):
+    b = solid.bounding_box()
+    return [[_r(b.min.X), _r(b.min.Y), _r(b.min.Z)], [_r(b.max.X), _r(b.max.Y), _r(b.max.Z)]]
+
+
+def axes():
+    """The four ways anything in the machine moves, in the frame above. Travel from the twin (ICD-01 section 4)."""
+    from simulation.twin import params as P
+    return {
+        "X": {"what": "track: the whole retriever along the wall", "direction": [1, 0, 0], "travel_mm": P.TRAVEL_X_MM,
+              "zero": "cup over the well centre"},
+        "Z": {"what": "lift: carriage, beam and head up the mast", "direction": [0, 0, 1], "travel_mm": P.TRAVEL_Z_MM,
+              "zero": "cup lip on the empty floor of a level-0 storage pocket"},
+        "Y": {"what": "reach: the head along the fixed beam, toward the front", "direction": [0, -1, 0],
+              "travel_mm": P.TRAVEL_Y_MM, "zero": "cup 10 mm behind the rear-row centre"},
+        "TRAY": {"what": "a tray pulled out through the front, by hand", "direction": [0, -1, 0],
+                 "travel_mm": P.TRAY_EJECT_MM, "zero": "shut, on its hook"},
+    }
+
+
+def _placeholders(B, P):
+    """Everything ADR-0016 names that is not drawn in cad/parts on this branch.
+
+    Returns (parts, instances). A box is [x0, y0, z0, x1, y1, z1] in the wall frame; a moving part is given at the
+    reference pose (parked in the well, level 0, head at its home end of the beam, lift at travel height).
+    All sizes and places are [assumed] or [derived from assumed] in ADR-0016 "The section, as numbers".
+    """
+    nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
+    well = -(P.WELL_TO_FIRST_COLUMN_MM - P.PITCH_X_MM / 2)                  # -37: well centre, wall frame
+    cup_y = P.REAR_ROW_Y_BIN_MM + P.REACH_HOME_TO_REAR_ROW_MM               # 155.5: head at Y = 0
+    lip = P.POCKET_WALL_TOP_MM + P.CARD_CLEARANCE_MM + 0.3                  # 43.1: cup lip (top of a held card) when travelling
+    beam0 = lip + P.HEAD_DROP_MM                                            # 83.1: underside of the beam
+    beam1 = beam0 + P.BEAM_BAND_MM                                          # 98.1: 1.9 under the bin above
+    span = (-B.TOWER + B.SHELL + 2, nx * B.W + B.CAP - B.SHELL - 2)         # the clear length bin_shell.verify() keeps
+    arm = PLATE_W / 2 + 2                                                   # 34.5: mast centre to a riding motor's near face
+    rail_top = -B.BASE_H + B.TRACK_Z0 + B.RAIL                              # -11: top of the track rail
+    mast_top = nz * B.H - B.RAIL                                            # 180: underside of the top guide rail
+    X, XZ, XZY = ["X"], ["X", "Z"], ["X", "Z", "Y"]
+    src = "docs/decisions/ADR-0016-bin-module-mechanics.md"
+    rows = [
+        # name, kind, module, moves, box, note
+        ("track_cart", "bought", "retriever", X, (well - arm + 2, B.TRACK_Y - 31.5, rail_top + 1, well + arm - 2, B.TRACK_Y + 31.5, -1.0),
+         "V-wheel cart on the track rail, 63 mm across the rail; wheels not shown"),
+        ("mast", "bought", "retriever", X, (well - 10, 219, mast_top - 240, well + 10, 239, mast_top),
+         "2020 column, 240 mm for two levels; stands on the cart"),
+        ("lift_motor", "bought", "retriever", X, (well - arm - NEMA17, 196.5, -60, well - arm, 196.5 + NEMA17, -60 + MOTOR_L),
+         "NEMA 17 in the base trough, beside the mast along the wall"),
+        ("lift_screw", "bought", "retriever", X, (well - arm - NEMA17 / 2 - 4, 214.5, -60 + MOTOR_L, well - arm - NEMA17 / 2 + 4, 222.5, -60 + MOTOR_L + 182),
+         "T8 leadscrew, 182 mm, above the lift motor"),
+        ("mast_umbilical", "bought", "retriever", X, (well - arm - NEMA17 / 2 - 10, 230, -60 + MOTOR_L, well - arm - NEMA17 / 2 + 10, 240, mast_top),
+         "10 mm cable chain loop behind the screw: tube and cables up the mast"),
+        ("lift_carriage", "printed", "retriever", XZ, (well - PLATE_W / 2, 210, lip, well + PLATE_W / 2, 219, beam1),
+         "plate on V-wheels on the mast's front face; height not decided"),
+        ("reach_motor", "bought", "retriever", XZ, (well + arm, 196.5, beam1 - MOTOR_L, well + arm + NEMA17, 196.5 + NEMA17, beam1),
+         "NEMA 17 riding the lift carriage, on the other side of the mast"),
+        ("beam_root", "printed", "retriever", XZ, (well - 20, 194, beam0, well + 20, 210, beam1),
+         "clamp joining the beam to the carriage; the reach belt turns here"),
+        ("beam", "bought", "retriever", XZ, (well - 20, P.FRONT_ROW_Y_BIN_MM - B.HEAD_HALF, beam0, well + 20, 194, beam1),
+         "fixed beam with its guide and the reach belt, inside the 15 mm band; a 40 x 5 steel flat or two 8 mm rods"),
+        ("pick_head", "printed", "retriever", XZY, (well - 20, cup_y - B.HEAD_HALF, lip, well + 20, cup_y + B.HEAD_HALF, beam0),
+         "head carriage, plunger and suction cup: 40 mm from cup lip to the beam"),
+        ("release_finger", "printed", "retriever", XZY, (well + 31, cup_y - 3, lip - 1.5, well + 37, cup_y + 3, beam0),
+         "finger 34 mm off the cup centre that presses a tray's latch release (upgrade)"),
+        ("track_motor", "bought", "tower", None, (-113.0, 110.0, -62.0, -113.0 + NEMA17, 110.0 + NEMA17, -62.0 + MOTOR_L),
+         "NEMA 17 in the tower's base; place not decided, shown clear of everything drawn"),
+        ("track_idler", "bought", "cap", None, (nx * B.W + 7.0, 180.0, -40.0, nx * B.W + 42.0, 200.0, -11.0),
+         "belt idler in the end cap's base; place not decided"),
+        ("track_belt", "bought", "base", None, (-113.0 + NEMA17, 178.0, -30.0, nx * B.W + 7.0, 184.0, -15.0),
+         "6 mm GT2 loop beside the track rail, from the motor's side of the tower to the idler"),
+        ("base_umbilical", "bought", "base", None, (span[0], 200.0, -66.0, span[1], 215.0, -50.0),
+         "rolling loop of tube and cables along the track, flat in the trough"),
+    ]
+    parts, instances = {}, []
+    for name, kind, module, moves, b, note in rows:
+        lo, hi = [_r(v) for v in b[:3]], [_r(v) for v in b[3:]]
+        parts[name] = {"kind": kind, "fidelity": "placeholder", "mesh": None, "print_file": None, "source": src,
+                       "bbox_mm": [[0.0, 0.0, 0.0], [_r(h - l) for l, h in zip(lo, hi)]], "note": note}
+        instances.append({"id": name, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": moves})
+    # Named by ADR-0016 "Trays", with no drawn seat in the input/output bin yet: listed, not placed.
+    unplaced = [
+        ("tray_hook", "printed", 1, (10.0, 6.0, 8.0), "hook and release paddle at a tray's rear: the seat datum"),
+        ("tray_eject_spring", "bought", 2, (3.1, 38.1, 3.1), "eject spring, two per tray (the head's spring, S-016)"),
+        ("tray_seated_switch", "bought", 1, (20.0, 6.4, 10.0), "seated switch at the hook, one per tray (S-015 size [assumed])"),
+    ]
+    for name, kind, per_tray, size, note in unplaced:
+        parts[name] = {"kind": kind, "fidelity": "placeholder", "mesh": None, "print_file": None, "source": src,
+                       "bbox_mm": [[0.0, 0.0, 0.0], [_r(v) for v in size]], "note": note + "; no drawn seat yet"}
+        for t in range(len(P.TRAY_POCKETS)):
+            for k in range(per_tray):
+                instances.append({"id": f"{name}{t}{k if per_tray > 1 else ''}", "part": name, "module": "trays",
+                                  "position_mm": None, "rotation_deg": [0, 0, 0], "moves_with": None})
+    pose = {"X": 0.0, "Y": 0.0, "Z": P.LIFT_REACH_ABOVE_LEVEL_MM,
+            "what": "parked in the well on level 0, head at the home end of the beam, lift at travel height"}
+    return parts, instances, pose
+
+
+def pockets(B, P):
+    """Where each grid position's pile sits, from the drawn bins: numbered as ICD-01 section 2 (level, row, column;
+    row 0 is the rear row). Roles from the enclosed layout. A test holds this against `twin.default_pockets()`."""
+    cols = P.BLOCKS_WIDE * B.NX
+    tray_ids = {pid: i for i, pid in enumerate(P.TRAY_POCKETS)}
+    out, pid = [], 1
+    for level in range(P.BLOCKS_HIGH):
+        for row in range(B.NY):
+            for col in range(cols):
+                on_tray = pid in tray_ids
+                role = "station" if pid in P.STATION_POCKETS else P.ENCLOSED_ROLES.get(pid, "storage")
+                out.append({
+                    "id": pid, "label": f"L{level}-R{row}-C{col}", "role": role, "col": col, "row": row, "level": level,
+                    "centre_mm": [_r((col // B.NX) * B.W + B.POCKET_X[col % B.NX]), _r(B.POCKET_Y[B.NY - 1 - row])],
+                    "floor_z_mm": _r(level * B.H + (B.TRAY_DATUM if on_tray else B.FLOOR)),
+                    "bin": f"bin{col // B.NX}{level}", "tray": f"tray{tray_ids[pid]}" if on_tray else None,
+                })
+                pid += 1
+    return out
+
+
+def build():
+    """Returns (manifest, solids): `solids` maps a designed part's name to its solid in the part's own frame, and
+    "@id" to each designed instance's solid in place (for the interference check)."""
+    sys.path.insert(0, str(HERE.parent))
+    from build123d import Pos
+    from simulation.twin import params as P
+    B = _shell()
+    nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
+    parts, instances, solids = {}, [], {}
+    for tag, piece, placed in B.wall_assembly():
+        name, stem = PRINTED[piece]
+        x, y, z = (_r(v) for v in placed.location.position)
+        if name not in parts:
+            local = Pos(-x, -y, -z) * placed
+            solids[name] = local
+            parts[name] = {"kind": "printed", "fidelity": "designed", "mesh": f"meshes/{name}.glb",
+                           "print_file": f"{stem}.stl", "source": "cad/parts/bin_shell.py", "bbox_mm": _bbox(local),
+                           "note": "clear pane: print in clear PETG or cut from 1.5 mm sheet" if piece == "pane" else ""}
+        solids["@" + tag] = placed
+        instances.append({"id": tag, "part": name, "module": _module(tag, piece), "position_mm": [x, y, z],
+                          "rotation_deg": [0, 0, 0], "moves_with": ["TRAY"] if piece == "tray" else None})
+    # The two bought 2020 rails, drawn as the seats assume them (one slot each): designed, because the fit is checked.
+    span = (-B.TOWER + B.SHELL + 2, nx * B.W + B.CAP - B.SHELL - 2)
+    for name, yc, z_slot, up, module, note in (
+            ("track_rail", B.TRACK_Y, -B.BASE_H + B.TRACK_Z0, 1, "base", "2020 rail in the base saddles; the cart runs on it"),
+            ("top_guide_rail", B.GUIDE_Y, nz * B.H, -1, "lid", "2020 rail clipped under the lid; guides the top of the mast")):
+        placed = B.rail_body(span[0], span[1], yc, z_slot, up=up)
+        lo = _bbox(placed)[0]
+        local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+        solids[name], solids["@" + name] = local, placed
+        parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                       "source": "cad/parts/bin_shell.py rail_body()", "bbox_mm": _bbox(local),
+                       "note": note + f"; {span[1] - span[0]:g} mm drawn, section simplified to the one slot that seats it"}
+        instances.append({"id": name, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": None})
+    ph_parts, ph_instances, pose = _placeholders(B, P)
+    parts.update(ph_parts)
+    instances.extend(ph_instances)
+    manifest = {
+        "schema": SCHEMA,
+        "units": "mm",
+        "frame": "bin frame of ICD-01 as drawn: x along the wall from the left edge of the first storage bin, "
+                 "y from the front of the pocket block toward the back (front face at y = -3), z up from the "
+                 "underside of the bottom bins",
+        "mesh_frame": "glTF 2.0 binary, metres, Y up: gltf (x, y, z) = wall (x, z, -y) / 1000, part's own frame. "
+                      "Put a mesh at its instance's position_mm after converting back; rotation_deg is XYZ Euler in the wall frame",
+        "wall": {"blocks_wide": nx, "blocks_high": nz, "outside_mm": [_r(v) for v in B.OUTSIDE],
+                 "origin_to_outside_min_mm": [_r(-B.TOWER), _r(-B.SHELL), _r(-B.BASE_H)]},
+        "axes": axes(),
+        "reference_pose": pose,
+        "parts": dict(sorted(parts.items())),
+        "instances": instances,
+        "pockets": pockets(B, P),
+    }
+    return manifest, solids
+
+
+# --- checks -------------------------------------------------------------------------------------------------------
+def _instance_box(manifest, inst):
+    lo, hi = manifest["parts"][inst["part"]]["bbox_mm"]
+    p = inst["position_mm"]
+    return [p[i] + lo[i] for i in range(3)] + [p[i] + hi[i] for i in range(3)]
+
+
+def static_instances(manifest):
+    """Instances that are placed and never move. Trays move, but shut is where they are checked, so they count."""
+    return [i for i in manifest["instances"]
+            if i["position_mm"] is not None and (i["moves_with"] is None or i["moves_with"] == ["TRAY"])]
+
+
+def interferences(manifest, solids):
+    """Pairs of static instances that share volume: [(id, id, mm3)]. Designed parts are compared as solids,
+    placeholders as their boxes. Moving parts are T-0081's (a sweep along every recorded move)."""
+    B = _shell()
+    items = []
+    for inst in static_instances(manifest):
+        bb = _instance_box(manifest, inst)
+        solid = solids.get("@" + inst["id"])
+        items.append((inst["id"], bb, solid if solid is not None else B.box(bb[0], bb[3], bb[1], bb[4], bb[2], bb[5])))
+    found = []
+    for n, (a, ba, sa) in enumerate(items):
+        for b, bb, sb in items[n + 1:]:
+            if all(ba[i] < bb[i + 3] - 1e-6 and bb[i] < ba[i + 3] - 1e-6 for i in range(3)):
+                shared = B._common(sa, sb)
+                if shared > EPS_MM3:
+                    found.append((a, b, round(shared, 2)))
+    return found
+
+
+def pocket_errors(manifest, tol=1e-6):
+    """Differences between the manifest's pockets (from the drawn bins) and the twin's enclosed layout."""
+    sys.path.insert(0, str(HERE.parent))
+    from simulation.twin import params as P
+    from simulation.twin import twin as T
+    theirs = {p.pocket_id: p for p in T.default_pockets(layout=P.ENCLOSED_LAYOUT, with_station=True)}
+    mine = {p["id"]: p for p in manifest["pockets"]}
+    errors = [f"pocket {i} is in only one of manifest and twin" for i in sorted(set(theirs) ^ set(mine))]
+    for i in sorted(set(theirs) & set(mine)):
+        t, m = theirs[i], mine[i]
+        if (t.col, t.row, t.level, t.role, t.tray) != (m["col"], m["row"], m["level"], m["role"], m["tray"] is not None):
+            errors.append(f"pocket {i}: twin says {(t.col, t.row, t.level, t.role, t.tray)}, manifest "
+                          f"{(m['col'], m['row'], m['level'], m['role'], m['tray'] is not None)}")
+        want = t.bin_xyz if t.role != "station" else t.bin_xyz[:2]      # a station position has no floor to compare
+        got = (m["centre_mm"] + [m["floor_z_mm"]])[:len(want)]
+        if any(abs(a - b) > tol for a, b in zip(want, got)):
+            errors.append(f"pocket {i}: twin puts it at {tuple(round(v, 3) for v in want)}, the drawn bins at {tuple(got)}")
+    return errors
+
+
+# --- export -------------------------------------------------------------------------------------------------------
+COLOURS = {"printed": (0.82, 0.82, 0.80, 1.0), "bought": (0.55, 0.58, 0.62, 1.0), "clear": (0.75, 0.88, 0.95, 0.35)}
+
+
+def glb_bytes(solid, name, colour):
+    """One solid as a binary glTF 2.0 file: positions and triangle indices, one material. Same bytes every build."""
+    verts, tris = solid.tessellate(LINEAR_TOL_MM, ANGULAR_TOL)
+    pos = [(v.X / 1000.0, v.Z / 1000.0, -v.Y / 1000.0) for v in verts]
+    vbuf = b"".join(struct.pack("<3f", *p) for p in pos)
+    ibuf = b"".join(struct.pack("<3I", *t) for t in tris)
+    packed = [struct.unpack("<3f", struct.pack("<3f", *p)) for p in (
+        tuple(min(p[i] for p in pos) for i in range(3)), tuple(max(p[i] for p in pos) for i in range(3)))]
+    material = {"name": name, "pbrMetallicRoughness": {"baseColorFactor": list(colour), "metallicFactor": 0.0,
+                                                       "roughnessFactor": 0.8}, "doubleSided": True}
+    if colour[3] < 1.0:
+        material["alphaMode"] = "BLEND"
+    doc = {
+        "asset": {"version": "2.0", "generator": "magic-slot cad/assembly.py"},
+        "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": name}],
+        "meshes": [{"name": name, "primitives": [{"attributes": {"POSITION": 0}, "indices": 1, "material": 0}]}],
+        "materials": [material],
+        "buffers": [{"byteLength": len(vbuf) + len(ibuf)}],
+        "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": len(vbuf), "target": 34962},
+                        {"buffer": 0, "byteOffset": len(vbuf), "byteLength": len(ibuf), "target": 34963}],
+        "accessors": [{"bufferView": 0, "componentType": 5126, "count": len(pos), "type": "VEC3",
+                       "min": list(packed[0]), "max": list(packed[1])},
+                      {"bufferView": 1, "componentType": 5125, "count": len(tris) * 3, "type": "SCALAR"}],
+    }
+    js = json.dumps(doc, separators=(",", ":"), sort_keys=True).encode()
+    js += b" " * (-len(js) % 4)
+    binary = vbuf + ibuf                                   # both are multiples of 4 bytes
+    total = 12 + 8 + len(js) + 8 + len(binary)
+    return (struct.pack("<4sII", b"glTF", 2, total) + struct.pack("<I4s", len(js), b"JSON") + js
+            + struct.pack("<I4s", len(binary), b"BIN\0") + binary), len(tris)
+
+
+def export(out, check=False):
+    """Write the manifest and meshes into `out`. Returns (manifest, problems); problems is empty unless `check`."""
+    out = Path(out)
+    (out / "meshes").mkdir(parents=True, exist_ok=True)
+    manifest, solids = build()
+    total = triangles = 0
+    for name, part in manifest["parts"].items():
+        if part["mesh"] is None:
+            continue
+        colour = COLOURS["clear" if name == "bin_window" else part["kind"]]
+        data, n = glb_bytes(solids[name], name, colour)
+        (out / part["mesh"]).write_bytes(data)
+        part["mesh_bytes"], part["triangles"] = len(data), n
+        total += len(data)
+        triangles += n
+    placed = [i for i in manifest["instances"] if i["position_mm"] is not None]
+    fidelity = [manifest["parts"][i["part"]]["fidelity"] for i in manifest["instances"]]
+    manifest["totals"] = {"parts": len(manifest["parts"]), "instances": len(manifest["instances"]),
+                          "instances_designed": fidelity.count("designed"),
+                          "instances_placeholder": fidelity.count("placeholder"),
+                          "instances_not_placed": len(manifest["instances"]) - len(placed),
+                          "mesh_files": sum(1 for p in manifest["parts"].values() if p["mesh"]),
+                          "mesh_bytes": total, "triangles": triangles}
+    (out / "assembly.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    problems = []
+    if total > MAX_TOTAL_BYTES:
+        problems.append(f"meshes total {total} bytes, over the {MAX_TOTAL_BYTES} limit")
+    if check:
+        problems += [f"{a} and {b} share {v} mm3" for a, b, v in interferences(manifest, solids)]
+        problems += pocket_errors(manifest)
+    return manifest, problems
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", type=Path, default=HERE / "out" / "blueprint")
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+    manifest, problems = export(args.out, check=args.check)
+    t = manifest["totals"]
+    print(f"blueprint: {t['parts']} parts, {t['instances']} instances ({t['instances_designed']} designed, "
+          f"{t['instances_placeholder']} placeholder, {t['instances_not_placed']} of those not placed), "
+          f"{t['mesh_files']} meshes, {t['mesh_bytes'] / 1e6:.2f} MB, {t['triangles']} triangles -> {args.out}")
+    for p in problems:
+        print(f"FAIL {p}")
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

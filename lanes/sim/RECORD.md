@@ -1,49 +1,217 @@
 # Lane report — `sim`
 
-Status: Draft
+Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+Written by R-20261204-1844-worker (T-0046) against `main` at commit 20a15be. It gathers what tasks T-0040, T-0041 and
+T-0063 built and decides three things that were still open in ADR-0007: which of its eight proposed layers the
+project keeps, what a passing simulation may be quoted as evidence for, and which checks stand between the design
+and hardware. The 3D demo moved to lane `demo` on 2026-12-04 (ADR-0022) and is not covered here.
+
 ## Summary
 
-_Three to five sentences: what this lane delivers, how far it has got, and the one thing Tyler should look at first._
+This lane delivers a simulated machine that every other lane's work is run against before anything is printed or
+bought. Two of its pieces exist and run on every change: a model of the machine that knows where every card really is and can
+make five things go wrong on purpose (the "twin"), and the real motion firmware, Klipper, run with no machine
+attached. Three pieces are not built: a simulated camera, the stand-ins that let the Pi software run unchanged on a
+laptop, and the end-to-end suite that drives all of it together. **Look first at decision 2**: it is the list of
+what a passing simulation proves and what only your bench can prove, and every other lane leans on it. One thing is
+wrong today and has a task: the twin is one step behind the motion interface, so 2 of its 83 tests fail on `main`,
+and the automatic check did not notice (decision 3).
 
 ## Headline decisions
 
 ### 1. What is simulated, and with which tools
 
-_Not yet decided. Starting proposal in `docs/decisions/ADR-0007-simulation-stack.md`._
+Chosen: **a simulated machine built from plain, separate pieces, each standing in for one thing an agent cannot
+touch, and no physics engine.** Each piece is driven through the same interface document the real part will obey, so
+software written against the simulation is written against the contract, not against the simulation's quirks.
+
+```
+   the real Pi software (lane app)
+        │  named motion commands (ICD-03)          │ "take a picture" (ICD-06)
+        ▼                                          ▼
+   ┌─────────────────────────────┐          ┌───────────────────────┐
+   │ TWIN: where every card is,  │          │ SIMULATED CAMERA      │
+   │ switches, vacuum, trays,    │          │ not built (T-0042)    │
+   │ faults on purpose           │          │ today: never misreads │
+   └─────────────────────────────┘          └───────────────────────┘
+        ▲ same commands, same travel limits
+   ┌─────────────────────────────┐          ┌───────────────────────┐
+   │ REAL KLIPPER, no machine:   │          │ CAD CHECKS (lane cad):│
+   │ does the firmware accept    │          │ do the drawn parts    │
+   │ them and stay in bounds?    │          │ fit and clear?        │
+   └─────────────────────────────┘          └───────────────────────┘
+```
+
+| Piece | The question it answers | Tool | State today |
+| --- | --- | --- | --- |
+| Machine twin | Given these commands and this fault, where is every card, and what would the sensors read? | Our own Python model, standard library only (`simulation/twin/`) | **Built.** The enclosed machine: 29 storage pockets, photo station, three trays, lift well, power loss [measured: this session, `python3 -m pytest simulation/twin`: 83 tests, 80 pass, 2 fail, 1 expected failure] |
+| Motion firmware | Does the real firmware accept the machine file and every command, and do the commands keep the head out of the walls? | The real Klipper v0.14.0 in its file-to-file "batch" mode, plus our small geometry model of the commands (`simulation/klipper/`) | **Built.** Thirteen commands; 4,188 controller commands for one of each [measured: CI job 145172076331, finding T-0072]; 12 model checks pass [measured: this session, `python3 simulation/klipper/test_macros.py`] |
+| Geometry | Do the printed parts fit the printer, fit each other, and clear the moving retriever? | build123d in the `cad` check. Owned by lane `cad`; this lane only supplies the pocket positions it reads | **Built by cad** (T-0067, T-0068): 584 pairs of retriever part and wall checked at every pocket. This lane's own sweep task (T-0044) is now mostly a duplicate; see judgment calls |
+| Camera | What picture does the software get, including bad ones? | Rendered card images with tilt, blur, glare and exposure errors, behind the same call the real camera uses | **Not built** (T-0042). Until then the twin's camera reads every card correctly. Lane `vision` separately scores recognition on 2,800 real card scans in CI |
+| Pi stand-ins | Does the service run unchanged on a laptop, in CI and on the Pi? | "Adapters": one for motion, one for the camera, with a simulated and a real version of each; a build for the Pi's processor type in CI | **Not built** (T-0043). No full Raspberry Pi emulation: the camera and pins would be faked anyway |
+| End to end | File 200 cards, pull one card, pull a deck, survive a double pick: does the catalog still match the machine? | pytest driving the real service against all of the above | **Not built** (T-0045). Today the service's pick-and-place logic runs against the twin (60 tests pass [measured: this session, `python3 -m pytest software/service`]), on the old open-wall layout only |
+
+Where each runs: the twin, the service tests and the geometry model run inside an agent session and in CI. Klipper
+itself runs only in CI, because agent sessions cannot download it (finding T-0040).
+
+Three layers ADR-0007 proposed are **left out** (judgment calls below):
+
+| Left out | Why | What covers the question instead |
+| --- | --- | --- |
+| A rigid-body physics engine (MuJoCo) for timing, loads and the lift dropping on power loss | What is uncertain in this machine is suction, friction and print fit, which such engines do not model; you ruled the same way for the demo (ADR-0017 point 4) | Move times from Klipper's own motion planner (T-0082); loads by hand calculation in lanes `mech` and `cad`; the lift holding unpowered by bench test B-002 steps 19 and 20 |
+| Klipper in real time behind Moonraker (the door the Pi software will actually knock on) | Three attempts in CI did not get our machine file loaded (finding T-0040) | The service's motion adapter is tested against the twin; the first real exchange with Moonraker happens on your Pi. A fourth attempt is a proposed task, not a blocker |
+| SolidCraft for assemblies and motion studies | Agent sessions cannot download it (T-0056); build123d already does the fit and clearance checks | `cad` check |
+
+Why: every piece is boring on purpose. The twin is about 800 lines with no dependencies, so any agent can read
+and change it in one session; Klipper is the real program, not our imitation of it. Evidence: findings T-0040,
+T-0041, T-0063, T-0072. Judgment call? Yes: the three exclusions.
 
 ### 2. What simulation is trusted to prove, and what still needs a bench test
 
-_Not yet decided._
+Chosen: **simulation is evidence for logic and for geometry, and for nothing that depends on two surfaces
+touching.** It can show that *if* a fault happens the software notices and the catalog stays right. It cannot show
+how often the fault will happen. Put as a rule every lane can apply:
+
+- A number that came out of the simulation is written "computed from `[assumed]` values". It is never tagged
+  `[measured]`.
+- A bench result enters the project by replacing an `[assumed]` line in `simulation/twin/params.py` with
+  `[measured: B-xxx]`. From then on every simulated run uses the real value.
+- A passing simulation is a condition for asking you to build something. It is never a reason to skip the build.
+
+| Question | Simulation can answer it | Only the bench can answer it |
+| --- | --- | --- |
+| **Catalog** | If the machine picks two cards, misses a pick, jams, or loses power mid-move, does the software notice and does the catalog still match what is in the pockets? Yes: that is what the twin is for | — |
+| **Double picks** | Which checks catch one: the stack height before and after, the destination height, and distrust spreading from a doubtful pocket. With all three, no wrong pocket went unmarked in 20 long runs at any touch noise tried [measured: this session, `python3 simulation/twin/soak.py`; fault rates and noise `[assumed]`] | How often the cup lifts two cards (B-002). Whether two cards on the cup really read 0.3 mm higher when set down, or the cup's bellows hides it (B-002, threshold TH-H3) |
+| **Touch accuracy** | How good it must be: about 0.030 mm spread, or false alarms swamp the user [computed, finding T-0041] | Whether the real head achieves it (B-002, TH-H2) |
+| **Motion commands** | The firmware accepts the machine file and every command; a wrong command is refused by name; no command sequence, in any order or after any power cut, moves the head sideways while it is down or changes level outside the well [measured: 36,000 random commands and 2,000 random power cuts on our geometry model, finding T-0072] | That switches are wired and the right way round, motors do not skip, belts do not slip, the real board's pins are right. First power-up, not simulation |
+| **Fit and clearance** | The parts as drawn fit the printer and each other, and the retriever as boxed clears the wall everywhere (lane `cad`) | Printed sizes and fits (B-003 coupon), whether the shelf joint is stiff enough (B-005), real card size (B-004) |
+| **Speed** | Which choices are faster than others: the bottom level costs 5.5 s more per filed card than the top; digging across levels costs 125 s against 84 s [computed from `[assumed]` speeds, finding T-0063] | The real seconds. No simulated time is a promise until B-002 times the lift and the MVP times a whole job |
+| **Recognition** | That the software handles "sure", "name only" and "no idea" answers correctly (once T-0042 exists) | What the real camera, lens and lights see on real card stock (B-001) |
+| **Lift on power loss** | That the software recovers *if* the lift holds where it stopped | That it holds (B-002 steps 19 and 20). With no stop button this is the safety case |
+| **Trays** | That a job refuses to start with a tray open and what happens if a tray sits 2 mm out | That the latch seats within tolerance and the head can pop it (proposed B-002 step 23) |
+| **Suction, friction, static, curled cards** | Nothing. Out of scope for good | Everything (B-002) |
+
+Why: the costly failure for a card catalog is silent error, and that is a logic property the twin can exercise
+thousands of times a minute. The costly failure for a simulation is being believed about contact physics, where a
+plausible invented number looks exactly like a result. Evidence: ADR-0007 "What simulation will not be trusted
+for", findings T-0041 and T-0063, `simulation/klipper/README.md` "What this does and does not prove". Judgment
+call? No: this restates a hard rule of the project and makes it checkable.
 
 ### 3. The integration test suite that must pass before hardware is ordered or built
 
-_Not yet decided._
+Chosen: **the gate is a named set of automatic checks, all green on `main` at one commit, and it gates the machine,
+not the bench rigs.**
+
+| Stage | What must be true first |
+| --- | --- |
+| A bench request or its order (O-001, O-002) | The request states what simulation already showed and what it cannot show. The suite does **not** hold these: the rigs exist to measure exactly what simulation cannot |
+| Interfaces frozen (gate G2) | The end-to-end suite below passes against the interface documents as written |
+| The order for the machine itself, and your build (G3 → G4) | The same suite passes again with the bench results in place of the assumed values, at the pass thresholds in `lanes/qa/thresholds.md` |
+
+The suite, and how much of it exists:
+
+| Check (CI name) | What it holds | Today |
+| --- | --- | --- |
+| `sim twin` | The twin behaves as specified and its geometry, command names and error names equal ICD-01 and ICD-03, read from those documents' own text | Exists. **Would fail on `main` today** (below) |
+| `sim-klipper` | Real Klipper accepts the machine file and all commands; the commands obey the motion rules; travel limits equal the twin's | Exists, green [measured: run 47399313871, 2026-12-04] |
+| `service` | The Pi software's pick-and-place logic against the twin; its model and ICD-05 agree | Exists, green on the open-wall layout; moves to the enclosed machine in T-0092 |
+| `cad` | Parts build, fit the printer, assemble without overlap, clear the retriever | Exists, green (lane `cad`) |
+| `demo` | The walk-through replays only what the twin did | Exists, green (lane `demo`) |
+| `vision real` | Recognition scores on real card scans | Exists, green (lane `vision`) |
+| end to end (T-0045) | The real service, the twin, the simulated camera and the command stream Klipper accepted, together: file 200 cards, pull one card, pull a deck list, recover from an injected double pick and from a fault mid-move; the catalog equals the twin at the end of each | **Not built.** Needs T-0104, T-0091, T-0042, T-0043 first |
+
+**What is wrong today.** ICD-03 was amended on 2026-12-04 (T-0072) and the twin has not followed: it lacks
+`SET_POCKET_OFFSET` and still raises `E_NO_TOUCH`, a name the interface no longer has. Two of the twin's 83 tests
+fail on `main` for exactly that reason [measured: this session]. That is the test doing its job. But the `sim twin`
+check still shows green, because it only runs when the twin's own files or ICD-05 change, and this change was to
+ICD-03 [verified: `.github/workflows/sim-twin.yml`; last run on commit 4654a17, before the amendment]. T-0104 brings
+the twin up to date; the trigger needs ICD-01 and ICD-03 added so an interface change re-runs it (proposed in
+finding T-0046). Until both land, do not build on the twin's error names.
+
+Why: the checks already exist as separate jobs; naming them as one gate costs nothing and tells every lane what
+"simulation passes" means. Holding the bench orders behind an unfinished suite would delay the only work that
+removes `[assumed]` from the twin. Evidence: `meta/PHASES.md` (G2 and G3 exit criteria), the workflows in
+`.github/workflows/`. Judgment call? Yes: that the gate does not hold O-001 and O-002, and the five scenarios.
 
 ## Free to change without re-approval
 
-_List the incremental detail agents may keep refining._
+- Everything inside the twin: how a fault is modelled, state names, the reference controller, the time model
+  (T-0082), new faults, new signals, as long as its commands and errors stay those of ICD-03.
+- Every value in `simulation/twin/params.py`, provided it keeps an evidence tag and equals its ICD where one exists.
+- Which Klipper version is pinned; how the geometry model in `simulation/klipper/` is written.
+- How the simulated camera degrades a picture; which card images it uses.
+- How the adapters are shaped in code, and how the Pi-processor build runs in CI.
+- Adding scenarios or checks to the suite; making a check stricter; moving a check between workflows.
+- Trying again to run Klipper behind Moonraker in CI, or adding a slicer step: additions, not changes of direction.
 
 ## Would need re-approval
 
-_List what counts as changing a headline decision above._
+- Quoting a simulated result as evidence for suction, friction, card curl, print fit, or how often any fault
+  happens; or tagging a simulated number `[measured]`.
+- Ordering or building the machine with a check in the suite red, removed, or loosened to make it pass.
+- Letting the twin do something the interface documents do not describe, so that software passes in simulation
+  and fails on the machine.
+- Adding a physics engine, or any tool that cannot run headless in CI from a clean checkout.
+- Dropping one of the five end-to-end scenarios, or the rule that each ends with the catalog equal to the twin.
+- Replacing real Klipper in the check with an imitation of it.
 
 ## Supporting ADRs and findings
 
-- `docs/decisions/ADR-0007-simulation-stack.md`
+- `docs/decisions/ADR-0007-simulation-stack.md` (the starting proposal; decision 1 says which rows stand)
+- `docs/decisions/ADR-0017-demo-is-the-blueprint.md` (no physics engine), `docs/decisions/ADR-0022-demo-lane.md`
+- `docs/decisions/ADR-0020-lift-homes-upward-on-a-ceiling-switch.md`, `docs/interfaces/ICD-03-motion.md`
+- `lanes/sim/findings/T-0040.md` (Klipper with no machine), `T-0041.md` (the twin, double picks), `T-0063.md` (the
+  enclosed machine), `T-0084.md` (blueprint panel), `T-0046.md` (this report)
+- `lanes/fw/findings/T-0072.md` (the command set under Klipper), `lanes/cad/findings/T-0068.md` (retriever envelope)
+- `simulation/twin/README.md`, `simulation/klipper/README.md` (what each piece does and does not model)
 
 ## What is proven, and how
 
-_Each claim the lane relies on, with how it was shown: test, CI job, simulation run, verified source, or bench result._
+| Claim | How it was shown |
+| --- | --- |
+| The twin keeps every card accounted for through picks, places, digs, five kinds of fault and a power loss | 80 of 83 tests pass; 1 is an expected failure held open on purpose (tray floor 4.8 mm drawn against 9.0 mm in ICD-01, T-0094); 2 fail on the ICD-03 amendment (T-0104) [measured: this session] |
+| The twin's pocket positions, pitches, numbering and travel equal ICD-01 sections 2 to 4 | Tests that parse the document's tables; all of those pass [measured: this session] |
+| The twin's catalog is ICD-05's: the schema and its replay rule are executed from the document's own text | `simulation/twin/catalog.py` [measured: this session] |
+| With height checked at source and destination and doubt spreading, no wrong pocket is left unmarked | 20 runs of 300 cards in and 15 out, at touch noise 0 to 0.08 mm [measured: this session, `soak.py`]; rates missed 2 %, double 1 %, jam 0.5 % are invented round numbers `[assumed]` |
+| Real Klipper loads the machine file and runs all thirteen commands; 14 wrong commands are each refused by name | [measured: CI job 145172076331, finding T-0072] |
+| No order of commands and no power cut breaks the motion rules, on our geometry model | 12 checks [measured: this session]; it is our model of the commands, not Klipper, and geometry, not physics |
+| The Pi software's state machine keeps the catalog right against the twin | 60 tests [measured: this session], open-wall layout only |
+| The demo shows nothing the twin did not do | `python3 demo/build.py --check`: 195 frames, catalog matches machine [measured: this session] |
+| The firmware check takes 23 s from a clean runner | [measured: CI job 142998143760, finding T-0040] |
+
+Not proven by anything in this lane: every rate, every time in seconds, and that the full process works end to end
+with the real service (T-0045).
 
 ## Judgment calls
 
-_Choices made on Tyler's behalf that he may want to override: what was chosen, the alternative, the cost to switch._
+| Call | Chose | Alternative | Cost to switch later |
+| --- | --- | --- | --- |
+| A physics engine for timing, loads and lift drop (ADR-0007 row "Rigid-body dynamics") | Left out for the MVP | Build a MuJoCo model from the CAD | A new task; it installs with one command. Nothing built so far would change |
+| Klipper in real time behind Moonraker in CI | Parked after three failed attempts; first real Moonraker exchange is on the Pi | Keep trying before any hardware | A task of unknown size; the proposed first step is in finding T-0040 |
+| Whether the suite holds the bench orders O-001 and O-002 | No: it gates freezing the interfaces and ordering the machine | Hold every purchase until the end-to-end suite exists | None; it is a rule, not code. Holding O-001 would cost weeks, given the pump's two-week lead time |
+| The end-to-end scenarios | Five: file 200, pull one, pull a deck list, injected double pick, fault mid-move | The four in T-0045 as first written (no mid-move fault; proposed by T-0002) | One scenario more or less |
+| This lane's own clearance sweep (T-0044) | Treat lane `cad`'s retriever-envelope check as the clearance check and propose T-0044 be dropped or narrowed | Build a second sweep in this lane | None until someone builds it |
+| The camera in the twin until T-0042 | Reads every card correctly, only over the station with the lights on | A made-up misread rate now | One function |
+| Fault rates used to exercise the software | Invented round numbers, clearly labelled, not estimates | The threshold rates in `lanes/qa/thresholds.md` (missed 5 %, double 2 %, jam 0.05 %) | One line; proposed for the soak in T-0045 |
+| The approval notice | Not appended to `human/INBOX.md`, which ADR-0014 retired; the synthesizer lists this report in `human/REVIEW.md`, as for the fw and vision reports | Append to the archived inbox as the task's criterion says | One line |
+
+Earlier calls inside the twin (what a power loss does to a held card, an unseated tray stopping 2 mm out, the lights
+being their own command, and others) are in finding T-0063 and already in `human/REVIEW.md`.
 
 ## Waiting on the physical world
 
-_Bench requests and orders this lane needs, and the `[assumed]` values it is using until then._
+Nothing in this lane is blocked. Each bench result below replaces assumed lines in `simulation/twin/params.py`.
+
+| Bench test | State | What the twin uses until then |
+| --- | --- | --- |
+| B-002 pick rig, stage 1 (needs order O-001, awaiting your approval) | Written | Missed, double and jam rates of 0 by default, or 2 %, 1 %, 0.5 % for exercise `[assumed]`; vacuum "card held" below −10 kPa `[assumed]` |
+| B-002 stage 2, lift axis (needs O-002, not yet written) | Written | Touch noise 0.05 mm `[assumed]`; waits of 0.3 s for vacuum and release and 5 s per picture `[assumed]`; lift 50 mm/s, track 200 mm/s and the other firmware limits `[assumed]` (move times are worked out from them, T-0082); the lift holds when unpowered `[assumed]` |
+| B-002 step 23, tray seat (proposed, not yet in the request) | Proposed | An unlatched tray stops 2.0 mm out; a released tray pops 18 mm `[assumed]` |
+| B-003 tolerance coupon (runnable now, nothing to buy) | Written | Placement error ±0.75 mm, mouth lead-in 2.5 mm per side `[assumed]` |
+| B-004 measure cards (runnable now, nothing to buy) | Written | Card thickness 0.305 mm [verified: https://mtg.wiki/page/Card, 2026-12-01, via `docs/ARCHITECTURE.md`]; 100 cards per pocket `[assumed]` |
+| B-001 recognition bench (needs O-001) | Written | No simulated camera yet; real photos from it become the camera's test set (T-0042) |

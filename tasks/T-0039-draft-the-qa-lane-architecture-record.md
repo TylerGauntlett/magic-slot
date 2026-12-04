@@ -3,12 +3,12 @@ id: T-0039
 title: Draft the qa lane architecture record
 lane: qa
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: [T-0020]
 needs: none
 outputs: [lanes/qa/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-1827-worker
 ---
 
 ## Goal

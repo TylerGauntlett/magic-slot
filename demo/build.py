@@ -18,7 +18,9 @@ Stdlib only, plus the twin's own imports.
 """
 from __future__ import annotations
 
+import csv
 import json
+import math
 import re
 import subprocess
 import sys
@@ -406,6 +408,160 @@ def blueprint() -> tuple[dict, list[str]]:
     return data, problems
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# The full build (T-0103, ADR-0022): every bought and electrical part, from demo/components.json.
+
+COMPONENTS = ROOT / "demo" / "components.json"
+BOM = ROOT / "release" / "bom" / "bom.csv"
+TAG = re.compile(r"\[(verified: [^\]]+|measured: B-\d+|assumed)\]")
+RIDES = (None, "track", "lift", "reach")
+FIDELITY = ("concept", "designed", "proven")
+PART_KEYS = {"id", "bom_id", "name", "lane", "category", "shape", "size_mm", "size_tag", "position_mm", "rotation_deg",
+             "rides", "connects_to", "fidelity", "source", "replaced_by", "note", "outside"}
+PATH_KEYS = {"id", "bom_id", "name", "lane", "category", "kind", "diameter_mm", "size_tag", "points_mm", "closed", "rides",
+             "tail", "connects_to", "carries", "fidelity", "source", "replaced_by", "note"}
+
+
+def bom_rows(path: Path = BOM) -> dict:
+    with path.open(newline="") as f:
+        return {r["id"]: r for r in csv.DictReader(f)}
+
+
+def twin_frame() -> dict:
+    """The twin values the positions in components.json were worked out from. If one moves, the file is stale."""
+    return {"pitch_x": P.PITCH_X_MM, "pitch_y": P.PITCH_Y_MM, "pitch_z": P.PITCH_Z_MM, "corridor": P.ENCLOSURE_CORRIDOR_MM,
+            "base": P.ENCLOSURE_BASE_MM, "tower": P.ENCLOSURE_TOWER_MM, "endcap": P.ENCLOSURE_ENDCAP_MM, "well_x": P.WELL_X_MM,
+            "blocks_wide": P.BLOCKS_WIDE, "blocks_high": P.BLOCKS_HIGH, "head_drop": P.HEAD_DROP_MM,
+            "pocket_wall_top": P.POCKET_WALL_TOP_MM, "card_clearance": P.CARD_CLEARANCE_MM}
+
+
+def enclosure_box() -> tuple:
+    """Outside of the machine in the components frame: (min, max) per axis."""
+    width = P.BLOCKS_WIDE * P.POCKET_COLS_PER_BLOCK * P.PITCH_X_MM
+    depth = P.POCKET_ROWS_PER_BLOCK * P.PITCH_Y_MM + P.ENCLOSURE_CORRIDOR_MM
+    return ((-P.ENCLOSURE_TOWER_MM, width + P.ENCLOSURE_ENDCAP_MM), (0.0, depth),
+            (-P.ENCLOSURE_BASE_MM, P.BLOCKS_HIGH * P.PITCH_Z_MM + P.ENCLOSURE_SHELL_MM))
+
+
+def extents(part: dict) -> list:
+    """Half-extents of a part's axis-aligned box in the machine frame, after its (single-axis, 90-degree) rotation."""
+    sx, sy, sz = part["size_mm"]
+    rx, ry, rz = part["rotation_deg"]
+    if abs(rx) % 180 == 90:
+        sy, sz = sz, sy
+    if abs(ry) % 180 == 90:
+        sx, sz = sz, sx
+    if abs(rz) % 180 == 90:
+        sx, sy = sy, sx
+    return [sx / 2, sy / 2, sz / 2]
+
+
+def check_components(doc: dict, bom: dict) -> list:
+    """Problems that fail the build: a malformed entry, a number without an evidence tag, a BOM row nobody accounts for."""
+    problems = []
+    cats, lane_names = set(doc["categories"]), set(board.lanes())
+    ids = [e["id"] for e in doc["components"] + doc["paths"]]
+    problems += [f"duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
+    box = enclosure_box()
+    for e in doc["components"] + doc["paths"]:
+        is_path = "points_mm" in e
+        missing = (PATH_KEYS if is_path else PART_KEYS) - set(e)
+        if missing:
+            problems.append(f"{e.get('id')}: missing {sorted(missing)}")
+            continue
+        if e["category"] not in cats:
+            problems.append(f"{e['id']}: unknown category {e['category']}")
+        if e["lane"] not in lane_names:
+            problems.append(f"{e['id']}: unknown lane {e['lane']}")
+        if e["fidelity"] not in FIDELITY:
+            problems.append(f"{e['id']}: fidelity {e['fidelity']}")
+        if e["rides"] not in RIDES:
+            problems.append(f"{e['id']}: rides {e['rides']}")
+        if not TAG.search(e["size_tag"]):
+            problems.append(f"{e['id']}: envelope has no evidence tag")
+        if not (ROOT / e["source"].split(" ")[0]).exists():
+            problems.append(f"{e['id']}: source file {e['source']} does not exist")
+        for other in e["connects_to"]:
+            if other not in ids:
+                problems.append(f"{e['id']}: connects to unknown {other}")
+        if is_path:
+            if len(e["points_mm"]) < 2 or any(len(p) != 3 for p in e["points_mm"]):
+                problems.append(f"{e['id']}: a path needs two or more X, Y, Z points")
+            if e["tail"] and (e["tail"]["rides"] not in RIDES[1:] or not 0 < e["tail"]["from"] < len(e["points_mm"])):
+                problems.append(f"{e['id']}: bad tail")
+            continue
+        if e["shape"] not in ("box", "cyl") or len(e["size_mm"]) != 3 or len(e["position_mm"]) != 3:
+            problems.append(f"{e['id']}: shape or size")
+        if sum(1 for r in e["rotation_deg"] if r) > 1 or any(r % 90 for r in e["rotation_deg"]):
+            problems.append(f"{e['id']}: rotate about one axis, in steps of 90 degrees")
+        if e["rides"] is None and not e["outside"]:
+            half = extents(e)
+            for axis, (lo, hi) in enumerate(box):
+                if e["position_mm"][axis] - half[axis] < lo - 0.01 or e["position_mm"][axis] + half[axis] > hi + 0.01:
+                    problems.append(f"{e['id']}: outside the enclosure along {'XYZ'[axis]}")
+    drawn = {e["bom_id"] for e in doc["components"] + doc["paths"] if e.get("bom_id")}
+    excluded = {x["bom_id"] for x in doc["excluded"]}
+    for x in doc["excluded"]:
+        if not x.get("reason"):
+            problems.append(f"excluded {x['bom_id']}: no reason")
+        if x["bom_id"] not in bom:
+            problems.append(f"excluded {x['bom_id']}: not a row of bom.csv")
+    problems += [f"{i}: both drawn and excluded" for i in sorted(drawn & excluded)]
+    for row_id, row in bom.items():                    # every BOM row is physical: tools and spares are excluded by name
+        if row_id not in drawn and row_id not in excluded:
+            problems.append(f"BOM row {row_id} ({row['part'][:50]}) is neither in demo/components.json nor in its excluded list")
+    stale = {k: (v, twin_frame().get(k)) for k, v in doc["frame"]["assumes"].items() if twin_frame().get(k) != v}
+    if stale:
+        problems.append(f"components.json was placed against twin values that have changed (file, twin): {stale}")
+    return problems
+
+
+def interferences(doc: dict) -> list:
+    """Pairs of part envelopes that overlap at some pose of the three axes. Reported on the page and in the finding,
+    never hidden (T-0103). Boxes only, at the ends of each axis; T-0081 replaces this with a check along every move."""
+    travel_z = (P.BLOCKS_HIGH - 1) * P.PITCH_Z_MM
+    low = -(P.POCKET_MOUTH_MM + P.CARD_CLEARANCE_MM + 0.3)             # cup lip from travel height down to an empty floor
+    poses = [(dx, dz, dy) for dx in (0.0, P.TRAVEL_X_MM) for dz in (low, 0.0, travel_z + low, travel_z) for dy in (0.0, -P.PITCH_Y_MM)]
+    parts = doc["components"]
+    linked = {frozenset((e["id"], o)) for e in parts for o in e["connects_to"]}
+    worst = {}
+    for dx, dz, dy in poses:
+        placed = []
+        for e in parts:
+            x, y, z = e["position_mm"]
+            if e["rides"]:
+                x += dx
+            if e["rides"] in ("lift", "reach"):
+                z += dz
+            if e["rides"] == "reach":
+                y += dy
+            placed.append((e, (x, y, z), extents(e)))
+        for i, (a, pa, ha) in enumerate(placed):
+            for b, pb, hb in placed[i + 1:]:
+                if a["rides"] == b["rides"] and a["rides"] is None and (dx, dz, dy) != poses[0]:
+                    continue                                           # two fixed parts: once is enough
+                if frozenset((a["id"], b["id"])) in linked:
+                    continue
+                depth = min(ha[k] + hb[k] - abs(pa[k] - pb[k]) for k in range(3))
+                if depth > 0.5 and depth > worst.get((a["id"], b["id"]), (0,))[0]:
+                    worst[(a["id"], b["id"])] = (round(depth, 1), {"track_mm": dx, "lift_mm": round(dz, 1), "reach_mm": dy})
+    return [{"a": a, "b": b, "overlap_mm": d, "pose": pose} for (a, b), (d, pose) in sorted(worst.items())]
+
+
+def components() -> tuple[dict, list]:
+    doc = json.loads(COMPONENTS.read_text())
+    bom = bom_rows()
+    problems = check_components(doc, bom)
+    for e in doc["components"] + doc["paths"]:
+        e["bom"] = "none" if not e.get("bom_id") else "listed" if e["bom_id"] in bom else "allocated"
+    for e in doc["paths"]:
+        pts = e["points_mm"] + (e["points_mm"][:1] if e["closed"] else [])
+        e["length_mm"] = round(sum(math.dist(a, b) for a, b in zip(pts, pts[1:])))
+    doc["interferences"] = interferences(doc) if not problems else []
+    doc["enclosure"] = enclosure_box()
+    return doc, problems
+
+
 def commit() -> str:
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -415,12 +571,14 @@ def commit() -> str:
 
 def main() -> int:
     frames, stats, _ = run_session()
+    parts, part_problems = components()
     data = {
         "built": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "commit": commit(),
         "geometry": geometry(),
         "frames": frames,
         "stats": stats,
+        "components": parts,
         "names": NAMES,
         "gates": sorted(board.gates()),
     }
@@ -435,10 +593,12 @@ def main() -> int:
     (out / "index.html").write_text(html)
     print(f"demo: {stats['frames']} frames, {stats['machine_seconds']} s of machine time, "
           f"{stats['picks']} picks ({stats['retries']} retried), catalog matches machine: {stats['catalog_matches_machine']}")
+    print(f"full build: {len(parts['components'])} parts and {len(parts['paths'])} runs drawn, {len(parts['excluded'])} BOM rows excluded, "
+          f"{len(parts['interferences'])} envelope overlaps and {len(parts['known_conflicts'])} noted conflicts reported")
     print(f"wrote {out / 'index.html'}")
 
     if "--check" in sys.argv:
-        problems = list(blueprint_problems)
+        problems = list(part_problems) + list(blueprint_problems)
         if len(data["blueprint"]["lanes"]) != len(board.lanes()):
             problems.append("the blueprint does not list every lane")
         if not stats["catalog_matches_machine"]:
