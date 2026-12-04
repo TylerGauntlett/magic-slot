@@ -87,9 +87,11 @@ TRAY_UNSEATED_MM = 2.0         # [assumed] where a tray pushed "nearly shut" sto
 
 # --- dwell times (T-0082). Travel times are not here: simulation/twin/movetime.py works them out from distance and
 # the firmware limits in simulation/klipper/config/machine.cfg. These are the waits no limit explains ---------------------
-GRIP_DWELL_S = 0.3             # [assumed] pump on to "vacuum has built, lift now". B-001 measures the pump; the service will wait on the sensor
+GRIP_DWELL_S = 0.3             # [assumed] pump on to "vacuum has built, lift now", taken equal to RELEASE's 300 ms. TH-P7 passes anything up to
+                               # 1.0 s. B-001 measures the pump; the service will wait on the sensor
 PHOTO_SETTLE_S = 0.5           # [assumed] card stops swinging on the cup after arriving over the station. B-002 informs it
-PHOTO_CAPTURE_S = 0.5          # [assumed] lights on, exposure settles, one frame, lights off (ADR-0006 camera). B-001 measures it
+PHOTO_CAPTURE_S = 1.5          # [assumed] lights on, exposure settles, one frame, lights off. With the settle: 2 s, the mean lanes/qa/thresholds.md
+                               # TH-R4 allows a picture. B-001 measures it
 IDENTIFY_S = 3.0               # [assumed] ICD-06: identification on the Pi 4, "3 s mean or less" (149 ms measured on x86, finding T-0017)
 
 

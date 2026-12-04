@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "simulation" / "twin"))
 sys.path.insert(0, str(ROOT / "meta"))
 
+import movetime as M  # noqa: E402
 import params as P  # noqa: E402
 import twin as T  # noqa: E402
 import controller as C  # noqa: E402
@@ -171,6 +172,7 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
     stats.update({
         "frames": len(rec.frames),
         "machine_seconds": round(twin.clock_s),
+        "time_by": {kind: round(s, 1) for kind, s in sorted(twin.time_by.items(), key=lambda kv: -kv[1])},
         "picks": ctl.picks,
         "retries": ctl.retries,
         "cards": twin.count(),
@@ -196,8 +198,11 @@ def geometry() -> dict:
         "card": [63.5, 88.9, P.CARD_THICKNESS_MM],       # design card, ADR-0012 [assumed until B-004]
         "travel": [P.TRAVEL_X_MM, P.TRAVEL_Y_MM, P.TRAVEL_Z_MM],
         "blocks": [P.BLOCKS_WIDE, P.BLOCKS_HIGH, P.POCKET_COLS_PER_BLOCK, P.POCKET_ROWS_PER_BLOCK],
-        "seconds_per_move": P.Params(faults=P.FaultRates()).seconds_per_move,
-        "speeds": [P.TRACK_SPEED_MM_S, P.LIFT_SPEED_MM_S],
+        # Machine time (T-0082): every command is timed by simulation/twin/movetime.py from its distance and these limits,
+        # read from simulation/klipper/config/machine.cfg; all [assumed] until B-002 stage 2 (movetime.LIMIT_TAGS)
+        "timing": {"accel": M.LIMITS.max_accel, "lift_accel": M.LIMITS.max_z_accel, "touch": M.LIMITS.touch_speed,
+                   "photo": M.photo_s(), "grip": M.grip_s(), "release": M.release_s()},
+        "speeds": [M.LIMITS.max_velocity, M.LIMITS.max_z_velocity],
         "station": list(layout.station),                   # ADR-0013 in the enclosed layout (ADR-0015)
         "enclosure": {"corridor": P.ENCLOSURE_CORRIDOR_MM, "shell": P.ENCLOSURE_SHELL_MM, "base": P.ENCLOSURE_BASE_MM,
                       "tower": P.ENCLOSURE_TOWER_MM, "endcap": P.ENCLOSURE_ENDCAP_MM, "well": P.WELL_X_MM,   # ADR-0016

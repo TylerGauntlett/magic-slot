@@ -7,8 +7,8 @@
 straight segments just made. This script prices the same segments with `move_s` and fails if the two disagree.
 It also reads, from Klipper's source, the three defaults `movetime.py` relies on because machine.cfg does not set them.
 
-One straight move must agree to 1 ms. A command of several moves (Z, track, Z, diagonal) is priced as stop-to-stop
-segments; Klipper carries a little speed through each corner, so it may be faster, by at most CORNER_S a corner.
+One straight move must agree to 1 ms (the first run agreed to 0.1 ms on all 31 [measured: CI job 145286998070]). A command of several moves (Z, track, Z, diagonal) is priced as stop-to-stop
+segments; Klipper carries a little speed through each corner, so it may be faster, by at most CORNER_S a corner (12 ms a corner on that run).
 """
 from __future__ import annotations
 
@@ -42,7 +42,10 @@ def main(log: str, klipper: str) -> int:
         print(f"  {'ok' if ok else 'FAIL'}: expected {want:g}, source says {m.group(1) if m else 'nothing this script can read'}")
         bad += not ok
 
-    reports = re.findall(r"CommandError: T (\S+) ([\d.]+)", Path(log).read_text())
+    reports = []                         # Klipper logs each macro error more than once: keep one of each run of repeats
+    for report in re.findall(r"CommandError: T (\S+) ([\d.]+)", Path(log).read_text()):
+        if not reports or report != reports[-1]:
+            reports.append(report)
     if len(reports) < 10:
         print(f"FAIL: only {len(reports)} clock reports in {log}")
         return 1

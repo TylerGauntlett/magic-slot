@@ -1,6 +1,7 @@
 """The twin by itself: commands, signals, and each fault. Run: python3 -m pytest simulation/twin"""
 import pytest
 
+import movetime as M
 import params as P
 from twin import MotionError, Twin, default_pockets
 
@@ -87,10 +88,16 @@ def test_stacks_have_the_shape_of_icd05_replay():
     assert t.stacks() == {A: [1, 2]}                         # pocket_id -> ids, bottom first, empty pockets omitted
 
 
-def test_time_is_one_move_per_pick_and_place():
+def test_time_is_what_the_commands_take_and_time_by_adds_up_to_the_clock():
     t = loaded(3)
+    home = t.clock_s
+    assert home == pytest.approx(M.home_s(levels_below_top=1))                # the lift climbs the tower to find its zero
     pick(t, A); place(t, B)
-    assert t.clock_s == P.Params(faults=P.FaultRates()).seconds_per_move
+    a, b = t.pockets[A], t.pockets[B]
+    card = M.card_move_s((*a.xyz[:2], a.level), (*b.xyz[:2], b.level), 3 * T, 0.0, start=(0.0, 0.0, 0))
+    assert t.clock_s - home == pytest.approx(card)
+    assert sum(t.time_by.values()) == pytest.approx(t.clock_s)
+    assert set(t.time_by) == {"home", "track", "touch", "grip", "lift", "release"}
 
 
 def test_cards_are_conserved_whatever_happens():

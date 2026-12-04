@@ -21,6 +21,10 @@ python3 -m pytest simulation/twin
 | `catalog.py` | Builds an ICD-05 catalog from the ICD's own text and compares it with the twin (`diff`) |
 | `controller.py` | A reference controller: sequences picks, writes the catalog, applies the checks |
 | `soak.py` | A long run with faults on; prints the table used in the finding |
+| `movetime.py` | How long a move takes: `move_s` and the commands built from it, from the limits in `simulation/klipper/config/machine.cfg` |
+| `times.py`, `TIMES.md` | Filing 100 cards and pulling a 100-card deck on the twin's clock; the generated report |
+| `check_klipper_clock.py` | CI only: `move_s` against the real Klipper's clock |
+| `test_movetime.py` | 14 tests of the above |
 | `test_twin.py`, `test_controller.py` | 42 tests of the core, on the open wall |
 | `test_enclosed.py` | 26 tests of the enclosed machine: station, level change, trays, blocked mouth, power loss |
 | `test_icd.py` | 15 tests that read ICD-01 and ICD-03 and fail if the twin's geometry or names differ from them |
@@ -73,10 +77,28 @@ station), position forgotten; every move is `E_NOT_HOMED` until `home()`.
 
 ## Time
 
-A flat 12 s per pick-and-place [assumed], half charged per travel. A change of level adds the trip to the well and back
-out at 200 mm/s and the lift's 100 mm per level at 50 mm/s [both assumed, finding T-0015]: 2.0 s for the lift plus
-0.7 to 6.5 s of track, by column. `tray_release` adds 1 s [assumed]. `well_trips` counts the level changes. Distances
-within a level, acceleration and Klipper's own timing are T-0082.
+Every command advances `clock_s` by what it would take on the machine (T-0082). One function, `movetime.move_s(dx, dy, dz)`,
+gives the time of one straight move from its distance and the firmware's speed and acceleration limits, which are read
+from `simulation/klipper/config/machine.cfg`, the file the real Klipper loads. Everything else is a sum of it:
+
+| Command | Time charged | With today's limits |
+| --- | --- | --- |
+| `goto_pocket`, `goto_station`, `park`, `tray_release` | The straight moves the firmware's `_GOTO` makes: one diagonal on the level, or track to the well, lift, track out | One column 0.57 s; end to end 3.1 s; a level 2.2 s plus the track both ways |
+| `touch` | The drop from travel height to whatever stops the cup, at the touch speed | 8.3 s onto an empty floor, 2.2 s onto a full pocket |
+| `lift` | The same distance back up as one lift move | 1.0 s from an empty floor |
+| `grip`, `release` | A wait: vacuum building, the cup letting go | 0.3 s each |
+| `goto_station` (on arrival) | Settle, picture, identification: the card waits for the answer | 5.0 s |
+| `home` | The homing sequence from where the head really is | 3.6 s in the well at the top level; 37 s from the far corner with the cup down on the bottom level |
+
+`time_by` splits the clock by cause (track, reach, lift, touch, grip, release, photo, press, home; a diagonal counts as
+whichever of track and reach moves further). `well_trips` counts the level changes. `movetime.card_move_s(...)` prices one
+card move without a twin, for a planner; a test holds it equal to the twin's clock. `python3 simulation/twin/movetime.py`
+prints every limit with its evidence tag. **Every limit is [assumed]** until B-002 stage 2; what is checked is that
+`move_s` computes what Klipper computes from them: in CI, `check_klipper_clock.py` compares it with the real Klipper's
+clock for `simulation/klipper/timing.gcode` (single moves agree to 0.1 ms [measured: CI job 145286998070]).
+
+`python3 simulation/twin/times.py > simulation/twin/TIMES.md` re-reports the two jobs Tyler set a speed for: filing 100
+cards and pulling a 100-card deck (about six minutes to run).
 
 ## Signals and ground truth
 
@@ -124,7 +146,10 @@ print(c.suspect)                   # pockets the controller no longer trusts
 
 ## Limits
 
-- Time is a flat 12 s per pick-and-place [assumed] plus the level-change detour. No distances within a level, no acceleration (T-0082).
+- Time is what the configured limits and assumed waits add up to. A command of several moves is timed stop to stop, 12 ms a
+  corner slower than Klipper. No retries of a slipped belt, no "wait for the vacuum sensor": waits are fixed numbers in `params.py`.
+- `home()` is timed as the firmware's sequence (which ends at the top level) but still leaves the twin on level 0 (T-0104), so
+  the first travel after a home can be charged one lift move (2.2 s) too many or too few.
 - A tray is shut, 2 mm out, popped 18 mm or fully out; nothing in between. A pile on a popped tray can still be touched.
 - A command cannot be made to fail on demand, and `home()` always succeeds: `E_HOME_FAILED` is never raised.
 - The camera never misreads. Recognition errors belong to the synthetic camera (T-0042).
