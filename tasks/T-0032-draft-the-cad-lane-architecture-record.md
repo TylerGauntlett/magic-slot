@@ -3,12 +3,12 @@ id: T-0032
 title: Draft the cad lane architecture record
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: [T-0012, T-0013]
 needs: none
 outputs: [lanes/cad/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-0805-worker-cad
 ---
 
 ## Goal
