@@ -3,12 +3,12 @@ id: T-0035
 title: Draft the vision lane architecture record
 lane: vision
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: [T-0016, T-0017]
 needs: none
 outputs: [lanes/vision/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-1824-worker
 ---
 
 ## Goal
