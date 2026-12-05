@@ -3,13 +3,13 @@ id: T-0154
 title: List what stands between each interface document and Frozen
 lane: sys
 phase: F2
-status: todo
+status: review
 priority: 2
 model: fable
 depends_on: []
 needs: none
 outputs: [docs/interfaces/README.md, lanes/sys/findings/T-0154.md]
-claimed_by:
+claimed_by: R-20261205-1845-worker
 ---
 
 ## Goal
