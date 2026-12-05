@@ -4,6 +4,7 @@ camera instead of `synth.photograph` (T-0042).
 
     python3 simulation/camera/accuracy.py                  # 60 printings, 40 pictures a level, half-size frames
     python3 simulation/camera/accuracy.py --n 300 --pics 200 --scale 1.0
+    python3 simulation/camera/accuracy.py --sweep tilt_deg=0,2,4,6,8   # one parameter across a range
 
 Same stand-in cards and same index as `software/recognition/evaluate.py`; only the photograph differs. The output
 is a Markdown table. Numbers it prints are computed from [assumed] camera parameters (`camera.Degradation`), never
@@ -69,6 +70,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--levels", default="clean,expected,harsh")
     ap.add_argument("--no-ocr", action="store_true")
+    ap.add_argument("--sweep", help="one Degradation field over values on the 'expected' level, e.g. tilt_deg=0,2,4,6")
     a = ap.parse_args()
     recs, specs, index = build(a.n, a.seed)
     print(f"Stand-in cards: {a.n} printings, {a.pics} pictures per level, frames {round(4608 * a.scale)} x "
@@ -76,8 +78,14 @@ def main():
           "camera parameters.\n")
     print("| Level | Name right | Printing right | Confident | Confident and wrong | No card | Capture s | Identify s |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- |")
-    for lvl in a.levels.split(","):
-        s = score(index, recs, specs, C.LEVELS[lvl], a.pics, a.seed, a.scale, use_ocr=not a.no_ocr)
+    if a.sweep:
+        key, vals = a.sweep.split("=")
+        runs = [(f"expected, {key} = {v}", C.LEVELS["expected"].replace(**{key: type(getattr(C.LEVELS["expected"], key))(float(v))}))
+                for v in vals.split(",")]
+    else:
+        runs = [(lvl, C.LEVELS[lvl]) for lvl in a.levels.split(",")]
+    for lvl, deg in runs:
+        s = score(index, recs, specs, deg, a.pics, a.seed, a.scale, use_ocr=not a.no_ocr)
         print(f"| {lvl} | {pct(s['name'], s['n'])} | {pct(s['exact'], s['n'])} | {pct(s['conf'], s['n'])} | "
               f"{s['conf_wrong']} | {s['none']} | {statistics.mean(s['t_cap']):.2f} | {statistics.mean(s['t_id']):.2f} |")
 
