@@ -31,7 +31,7 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — live; last published from `main` on 2026-12-05 after T-0082
+**https://tylergauntlett.github.io/magic-slot/** — live; last published from `main` on 2026-12-05 after T-0082 and T-0093
 merged (the session it replays now takes 518 s of machine time, was 305 s; the pictures are unchanged). It is also at the top of the main `README.md`.
 
 The machine is closed, stackable bins (ADR-0015) with the mechanics of ADR-0016: the track runs in the base, the mast
