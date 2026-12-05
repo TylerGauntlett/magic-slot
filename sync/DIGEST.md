@@ -11,7 +11,7 @@ G1–G3 are agent gates.
 
 **Next gate: G2 (agent):** the end-to-end suite passing against the ICDs (with the collision sweep, at one commit)
 and all six ICDs at Frozen. **T-0045** (sim, F2, P1) builds the suite and is **ready** (T-0043 merged; read its
-amendment). **T-0154** (sys, claimed, #163) lists what stands between each ICD and Frozen. **ADR-0027 (T-0155,
+amendment). **T-0154** (sys; **in review as #163 since late in this run, not read by it**) lists what stands between each ICD and Frozen; it was written before ADR-0027 merged. **ADR-0027 (T-0155,
 merged) decides how the wall grows by columns; ICD-01, ICD-02, ICD-03, ICD-04 and ICD-05 are all behind it and none
 can freeze before its lane tasks land (T-0166 mech first, then T-0167 cad, T-0071 elec, T-0169 fw, T-0170 app,
 T-0163 sim).** F1 tasks stay workable; most of the queue is still F1 work.
@@ -150,6 +150,7 @@ work sits in F1 tasks today; do not re-phase or re-create it.
   for over ten minutes); every other check was green (C-328).
 - New tasks T-0163 to T-0173; eight amended (T-0045, T-0071, T-0089, T-0094, T-0102, T-0151, T-0153, T-0160); inbox
   lines in all twelve lanes; calls C-275 to C-330; notes on the app, cad, fw, mech, sim and sys reports.
+- **Demo workflow on `main` green at 4e32aa2** (build, sweep, pictures, deploy); the page shows the mast cap and roller, not yet ADR-0027 (T-0167, T-0171 exist; no extra sim task needed).
 - **Parts lists unchanged** (no line added, dropped or swapped; totals $357.77 and $242.17).
 
 ## Ready queue
@@ -166,7 +167,7 @@ work sits in F1 tasks today; do not re-phase or re-create it.
 | mech | **T-0166 (growing wall in the checks, the motor's place; P1, fable), T-0164 (correct Amendments 2 and 3; P1)**, T-0094, T-0153. Waiting: **T-0165 (re-place switch and seats, P1) on T-0164; T-0089 on T-0166** |
 | qa | T-0107, T-0114, T-0146, T-0161. Waiting: T-0138 on T-0114 |
 | sim | **T-0045 (the G2 suite), P1; T-0163 (twin at 2 to 4 columns), P1**; T-0100, T-0130. Waiting: T-0131 |
-| sys | T-0154 (claimed, #163), T-0097, T-0139, T-0173 |
+| sys | **T-0154 in review (#163), not read by this run**; T-0097, T-0139, T-0173 |
 | vision | T-0074 (start from branch `task/T-0074`), T-0101, T-0108, T-0160 |
 
 At 4 ready in app, demo, elec, mech, qa, sim, sys and vision: **create no task there until they drain.**

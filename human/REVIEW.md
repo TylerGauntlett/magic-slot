@@ -87,7 +87,9 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. DEMOLINE
+**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
+2026-12-05 at about 22:50 UTC, after all eight of this run's merges (build, collision check, pictures and deploy
+green; this run checked the workflow, it did not open the page).
 
 **New since the last run: the top rail works (T-0147).** A printed cap on the mast carries a roller made of two
 small bearings on a pin, and it rides in the top rail as the cart moves along the wall. Both rails are 800 mm and
