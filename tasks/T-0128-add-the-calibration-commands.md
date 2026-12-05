@@ -37,3 +37,7 @@ ICD-03 section 6 (T-0098) describes calibration by touch and proposes two comman
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0156-synth from finding T-0098.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- T-0109 is merged; this task now waits only on T-0122. Build on T-0109's frame-shift probe and `_CC.touch_z`.

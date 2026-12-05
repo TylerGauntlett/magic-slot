@@ -54,3 +54,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0104: TH-H2's "median of three (a firmware default)" is not what the config does; the 0.030 to 0.050 mm band has no working cure until T-0137 → see `lanes/sim/findings/T-0104.md`
 - from T-0092: the service uses TH-H1's 0.15 mm, now stated in ICD-05 3.6 → see `lanes/app/findings/T-0092.md`
 - from T-0118: bench pass moved from G3 to F4; your gate table, `thresholds.md` line 8 and the cold read (a narrower one before the order, OP-11) need rewording (T-0113, T-0138) → see `lanes/sys/findings/T-0118.md`
+- from T-0109: TH-H2 also sets the touch's fast margin; B-002 stage 2 is where the margins are measured → see `lanes/fw/findings/T-0109.md`

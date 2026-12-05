@@ -50,3 +50,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0127: lifelike switches and the vacuum sensor need twin state in the replay's frames (which switches are closed, the vacuum reading); proposed, not yet a task (queue full) → see `lanes/demo/findings/T-0127.md`
 - from T-0118: decision 3 of your report now disagrees with ADR-0023: the hardware gate holds the one order (OP-2) on `[assumed]` values and passes again on measured ones in F4; T-0045 is on the critical path → see `lanes/sys/findings/T-0118.md`
 - from the review of T-0104 (own lane): re-touch after "No trigger" returns a stale height; idle un-homed leaves lights on (T-0100 amended) → see `sync/runs/R-20261205-0802-synth.md`
+- from T-0109: the twin is behind ICD-03 again (no `expect`, no bounded no-trigger, `E_NOT_HOMED` after a probe error, single-speed `touch_s`); fw added a `FIRMWARE_ONLY_ERRORS` tuple to `twin.py` (T-0140) → see `lanes/fw/findings/T-0109.md`

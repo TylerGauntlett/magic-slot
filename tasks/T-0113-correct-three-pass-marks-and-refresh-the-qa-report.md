@@ -64,3 +64,4 @@ From T-0095 (`human/bench/B-005-shelf-joint.md`, merged during this run): adopt 
 - ADR-0023: bench pass is the first exit of F4, not G3. Fix `thresholds.md` line 8, `lanes/qa/RECORD.md` lines 70 and 162, and the decision 3 gate table; the report still says the twin defaults to the open wall.
 - B-002 stage 2 now lists the machine's own parts (200 mm screw, 240 mm column; C-142): check each stage 2 step against about 150 mm of travel and say what the 400 mm fallback screw (S-022) needs.
 - The service uses TH-H1's 0.15 mm (ICD-05 3.6); `lanes/mech/section_check.py:183` still uses 0.1525.
+- From T-0109: TH-H2 now also sets `TOUCH`'s fast margin (3.0 mm `[assumed]`; about 0.2 s per touch per mm).
