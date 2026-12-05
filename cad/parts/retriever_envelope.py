@@ -156,6 +156,8 @@ ROOT = (-PLATE / 2, PLATE / 2, ROOT_Y0, PLATE_Y[0], 0.0, BAND)
 BAND_PARTS = {"beam band": BEAM, "beam root clamp": ROOT}
 HEAD_Y = (ROW_FRONT - OVER, ROW_REAR + OVER)                         # 38.5 to 155.5: where the cup centre can be
 CARD_Y = (ROW_FRONT - PLACE_ERR, ROW_REAR + OVER)                    # with a card held: not in front of the front row (see what-if 4)
+CARD_Y_ALONG = (ROW_REAR - PLACE_ERR, ROW_REAR + OVER)               # travel rule (ADR-0016 Amendment 1): with a card held, the
+                                                                     # track moves only with the head over the rear row
 
 
 def _shift(bx, dx=0.0, dz=0.0):
@@ -202,7 +204,8 @@ def sweeps(card):
       * cart parts: from the well to the last column;
       * lift parts in the corridor: every column and the well, over the whole lift travel at once;
       * beam and its root: along the whole wall, from 1 mm over a level's pocket walls to its travel height;
-      * head and card over the pockets: along the whole wall at each level's travel height;
+      * head over the pockets: along the whole wall at each level's travel height;
+      * a held card: along the whole wall only over the rear row (the travel rule), and along the beam at each column;
       * down to the floor and back at every pocket and tray, and over the whole lift travel in the well.
     """
     out = []
@@ -218,7 +221,11 @@ def sweeps(card):
             out.append((n, where, _span(bx, X_WELL, X_LAST, lv * H + B_MIN, bt)))
         out.append(("head", where, _span(head_box(*HEAD_Y, bt - HEAD_DROP, bt), X_WELL, X_LAST)))
         if card:
-            out.append(("held card", where, _span(card_box(cy0, cy1, bt - HEAD_DROP - CARD_T, bt - HEAD_DROP), X_WELL - PLACE_ERR, X_LAST + PLACE_ERR)))
+            out.append(("held card", where + ", over the rear row",
+                        _span(card_box(*CARD_Y_ALONG, bt - HEAD_DROP - CARD_T, bt - HEAD_DROP), X_WELL - PLACE_ERR, X_LAST + PLACE_ERR)))
+            for col, x in enumerate(COL_X):
+                out.append(("held card", f"along the beam at column {col}, level {lv}",
+                            _shift(card_box(cy0, cy1, bt - HEAD_DROP - CARD_T, bt - HEAD_DROP, PLACE_ERR), x)))
     for pocket in pockets():
         lv, bt = pocket["level"], b_travel(pocket["level"])
         x, y, surface = pocket["x"], pocket["y"], pocket["surface"]
@@ -251,8 +258,8 @@ def pockets():
 
 def rail(yc, z_slot, up):
     """A bought 2020 rail the whole length of the machine, slots drawn on the seat side and the opposite side."""
-    x0, x1 = -B.TOWER + SHELL, NX_BINS * B.W + B.CAP - SHELL
-    r = B.rail_body(x0, x1, yc, z_slot, up)
+    x0, x1 = B.top_rail_span()
+    r = B.rail_body(x0, x1, yc, z_slot, up, back_slot=up < 0)
     far = z_slot + up * RAIL
     r -= B.box(x0, x1, yc - B.RAIL_SLOT / 2, yc + B.RAIL_SLOT / 2, *sorted((far, far - up * B.RAIL_LIP)))
     r -= B.box(x0, x1, yc - 5.5, yc + 5.5, *sorted((far - up * B.RAIL_LIP, far - up * 6.1)))
@@ -356,9 +363,9 @@ def verify():
     out["tray_top_under_travelling_card_mm"] = round(card_z0 - tray_top, 2)
     assert card_z0 - tray_top >= CARD_GAP - (B.FACE_TOP - WALL_H) - 1e-6, "a shut tray stands closer to a travelling card than its face allows"
     rear_wall_y = B.POCKET_Y[0] + B.POCKET_L / 2
-    card_path = solid(_span(card_box(*CARD_Y, card_z0, card_z0 + CARD_T), X_WELL, X_LAST))
     for _, c, _, i, _ in tp:
         cx = c * B.W + B.POCKET_X[i]
+        card_path = solid(_shift(card_box(*CARD_Y, card_z0, card_z0 + CARD_T), cx))      # along the beam at the tray's column
         tab = B.box(cx - 10.0, cx + 10.0, rear_wall_y, rear_wall_y + B.TRAY_WALL, lv * H + WALL_H, lv * H + WALL_H + TAB_T0065)
         assert B._common(tab, card_path) > eps, "what-if 1: T-0065's rear tab no longer collides with a travelling card; re-read finding T-0068"
     out["tab_of_T0065_would_enter_the_card_path_by_mm"] = round(WALL_H + TAB_T0065 - (card_z0 - lv * H), 2)
@@ -399,6 +406,10 @@ def verify():
     front = solid(_shift(card_box(HEAD_Y[0], HEAD_Y[0], bt - HEAD_DROP - CARD_T, bt - HEAD_DROP), COL_X[0]))
     assert any(B._common(front, s) > eps for _, s in bins), "what-if 4: a held card at the front end of the reach travel now clears the front wall; re-read finding T-0068"
     out["cup_y_limit_with_a_card_held_mm"] = round(B.MOUTH_Y + GAP + CARD_L / 2, 2)
+    # 4d. A held card carried along the wall over the front row: the move the travel rule forbids meets the land webs.
+    forbidden = solid(_span(card_box(*CARD_Y, bt - HEAD_DROP - CARD_T, bt - HEAD_DROP), X_WELL, X_LAST))
+    assert any(B._common(forbidden, s) > eps for _, s in bins), "what-if 5: a card carried along the front row now clears the land webs; is the travel rule still needed?"
+    out["held_card_along_the_wall_only_with_cup_y_from_mm"] = CARD_Y_ALONG[0]
 
     # 5. The envelope CI locks is one solid and fits the printer's limit like any part.
     part = build_envelope()
