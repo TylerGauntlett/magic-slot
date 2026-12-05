@@ -28,16 +28,21 @@ got="$(git -C "$K" rev-parse HEAD)"
 
 gcc_v="$(arm-none-eabi-gcc --version | head -1)"
 case "$gcc_v" in *"$ARM_GCC_VERSION"*) ;; *) echo "WARNING: toolchain '$gcc_v' is not $ARM_GCC_VERSION: the hash will differ";; esac
+# Klipper's build compresses its data dictionary into the firmware with the build Python's zlib, so that library is
+# part of the pin too (a zlib-ng Python gave a file 8 bytes longer). The canonical build is Ubuntu 24.04's own Python.
+BPY="${BUILD_PYTHON:-/usr/bin/python3}"
+zlib_v="$("$BPY" -c 'import zlib; print(zlib.ZLIB_RUNTIME_VERSION)')"
+[ "$zlib_v" = "$BUILD_ZLIB_VERSION" ] || echo "WARNING: $BPY uses zlib $zlib_v, not $BUILD_ZLIB_VERSION: the hash will differ"
 
 cp "$HERE/skr-mini-e3-v3.config" "$K/.config"
-make -C "$K" olddefconfig > "$WORK/make.log" 2>&1
+make -C "$K" PYTHON="$BPY" olddefconfig > "$WORK/make.log" 2>&1
 make -C "$K" clean >> "$WORK/make.log" 2>&1
-make -C "$K" -j"$(nproc)" >> "$WORK/make.log" 2>&1 || { tail -30 "$WORK/make.log"; exit 1; }
+make -C "$K" PYTHON="$BPY" -j"$(nproc)" >> "$WORK/make.log" 2>&1 || { tail -30 "$WORK/make.log"; exit 1; }
 cp "$K/out/klipper.bin" "$WORK/firmware.bin"
 cp "$K/out/klipper.dict" "$WORK/klipper-skr-mini-e3-v3.dict"
 sum="$(sha256sum "$WORK/firmware.bin" | cut -d' ' -f1)"
 ver="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$WORK/klipper-skr-mini-e3-v3.dict")"
-echo "firmware.bin: $(stat -c %s "$WORK/firmware.bin") bytes, sha256 $sum, Klipper $ver, built with $gcc_v"
+echo "firmware.bin: $(stat -c %s "$WORK/firmware.bin") bytes, sha256 $sum, Klipper $ver, built with $gcc_v and zlib $zlib_v"
 [ "${1:-}" != "--print" ] || echo "FIRMWARE_SHA256=$sum"
 bad=0
 [ "$sum" = "$FIRMWARE_SHA256" ] || { echo "FAIL: sha256 differs from versions.env FIRMWARE_SHA256 ($FIRMWARE_SHA256)"; bad=1; }
