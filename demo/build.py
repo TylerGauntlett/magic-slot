@@ -485,6 +485,8 @@ def place_from_cad(doc: dict, cad: dict) -> tuple[list, list]:
         ref = (e.get("cad") or {}).get("ref")
         if not ref:
             continue
+        if not TAG.search(e["cad"].get("tag", "")):
+            problems.append(f"{e['id']}: its placement in cad's box has no evidence tag")
         found = cad_box(ref, cad)
         if found is None:
             problems.append(f"{e['id']}: cad does not place {ref} (demo/cad_positions.json)")

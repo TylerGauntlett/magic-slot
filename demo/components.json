@@ -62,7 +62,8 @@
    "note": "Y 164 and the base module are ADR-0016's. X is this task's: moved 16 mm right of centre so the track motor fits at the left end.",
    "outside": false,
    "cad": {
-    "ref": "instance:track_rail"
+    "ref": "instance:track_rail",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
@@ -90,7 +91,8 @@
    "note": "",
    "outside": false,
    "cad": {
-    "ref": "instance:top_guide_rail"
+    "ref": "instance:top_guide_rail",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
@@ -121,7 +123,8 @@
    "note": "ICD-02: fixed in the tower's base. Upright on the rail line, shaft up. The 24 mm shaft ends 5 mm above the base's top face; the tower has no floor, so it clears.",
    "outside": false,
    "cad": {
-    "ref": "instance:track_motor"
+    "ref": "instance:track_motor",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
@@ -163,7 +166,8 @@
      0,
      8
     ],
-    "inside": false
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -193,7 +197,8 @@
    "note": "ADR-0016: the idler sits at the cap end. It overhangs the rail's end from above; 2 mm from the cap's inside wall.",
    "outside": false,
    "cad": {
-    "ref": "instance:track_idler"
+    "ref": "instance:track_idler",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
@@ -235,7 +240,8 @@
      0,
      31.55,
      0
-    ]
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -277,7 +283,8 @@
      -9.6,
      0
     ],
-    "inside": false
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
    }
   },
   {
@@ -319,7 +326,8 @@
      -9.6,
      0
     ],
-    "inside": false
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
    }
   },
   {
@@ -361,7 +369,8 @@
      9.6,
      0
     ],
-    "inside": false
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
    }
   },
   {
@@ -403,7 +412,8 @@
      9.6,
      0
     ],
-    "inside": false
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
    }
   },
   {
@@ -467,7 +477,8 @@
    "note": "Y 219 to 239 is ADR-0016's. Z is this task's: foot at -64 in the base trough, top at 176, 2 mm under the top guide rail.",
    "outside": false,
    "cad": {
-    "ref": "envelope:mast"
+    "ref": "envelope:mast",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
@@ -498,7 +509,8 @@
    "note": "ADR-0016: in the base trough beside the mast, upright, riding the cart. 55.65 mm left of the mast centre.",
    "outside": false,
    "cad": {
-    "ref": "envelope:lift motor"
+    "ref": "envelope:lift motor",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
@@ -529,7 +541,8 @@
    "note": "",
    "outside": false,
    "cad": {
-    "ref": "envelope:coupler"
+    "ref": "envelope:coupler",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
@@ -560,7 +573,8 @@
    "note": "Y 214.5 to 222.5 is ADR-0016's. Stacked on the motor and coupler from a 64 mm trough it tops out at Z 179.5: see the conflicts list.",
    "outside": false,
    "cad": {
-    "ref": "envelope:lift screw"
+    "ref": "envelope:lift screw",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
@@ -601,7 +615,8 @@
      0,
      0,
      -3.25
-    ]
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -644,7 +659,8 @@
      0,
      0,
      -32.5
-    ]
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -686,7 +702,8 @@
      0,
      11.95
     ],
-    "inside": false
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
    }
   },
   {
@@ -728,7 +745,8 @@
      0,
      11.95
     ],
-    "inside": false
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
    }
   },
   {
@@ -770,7 +788,8 @@
      0,
      -11.95
     ],
-    "inside": false
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
    }
   },
   {
@@ -812,7 +831,8 @@
      0,
      -11.95
     ],
-    "inside": false
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
    }
   },
   {
@@ -854,7 +874,8 @@
      7.5,
      12.5
     ],
-    "inside": false
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -886,7 +907,8 @@
    "note": "ADR-0016: rides the lift carriage, upright, beside the mast. 55.65 mm right of the beam's centreline: see the conflicts list.",
    "outside": false,
    "cad": {
-    "ref": "envelope:reach motor"
+    "ref": "envelope:reach motor",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
@@ -928,7 +950,8 @@
      0,
      8
     ],
-    "inside": false
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -969,7 +992,8 @@
      0,
      9,
      0
-    ]
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -1010,7 +1034,8 @@
      0,
      0,
      2.5
-    ]
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -1045,7 +1070,8 @@
      0.15,
      0.5,
      0.5
-    ]
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -1085,7 +1111,8 @@
      0,
      0,
      13
-    ]
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -1126,7 +1153,8 @@
      0,
      0,
      32
-    ]
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -1166,7 +1194,8 @@
      13,
      11.5,
      31.9
-    ]
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -1206,7 +1235,8 @@
      -9,
      -11.5,
      21.9
-    ]
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -1246,7 +1276,8 @@
      9,
      -11.5,
      21.9
-    ]
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
    }
   },
   {
@@ -2131,7 +2162,8 @@
    "replaced_by": "T-0077",
    "note": "Runs flat above the rail, under the bins' floor. The cart clamps one strand; the strands do not move sideways, so the loop is drawn still while the cart moves. Laid inside cad's track_belt placeholder (T-0110).",
    "cad": {
-    "ref": "instance:track_belt"
+    "ref": "instance:track_belt",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
