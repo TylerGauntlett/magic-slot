@@ -11,13 +11,17 @@ Two questions are kept apart (ADR-0026 decision 3):
   where it sits and on what  answered by the manifest's `fidelity`, as before: `designed` when cad has drawn and
                              checked its seat, `placeholder` while the place is only ADR-0016's box
 A model never moves a part: `dress()` keeps the box the manifest states and fails if the model does not fit it.
+
+A bought part that no lane has placed yet is not in the manifest: `demo/components.json` places it at a concept place
+and names its model (ADR-0026 decision 4, T-0133). Those models are listed in LOOSE; `loose()` gives cad/assembly.py
+their bodies, which it writes beside the manifest's meshes and lists under the manifest's `models` key.
 """
 import re
 from pathlib import Path
 
 from build123d import Pos, Rot
 
-from . import nema17, vslot2020
+from . import d2f, nema17, s016, vslot2020
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = ROOT / "simulation" / "klipper" / "config" / "machine.cfg"
@@ -129,3 +133,31 @@ def dress(parts, instances, solids):
                 "turns": {"with": axis, "mm_per_turn": turn[stepper], "about": [0, 0, 1],
                           "through_mm": None if p is None else [_r(p[0] + lo[0] + nema17.FLANGE / 2), _r(p[1] + lo[1] + nema17.FLANGE / 2), 0.0],
                           "source": f"simulation/klipper/config/machine.cfg [{stepper}] rotation_distance"}})
+
+
+# Models of bought parts that only demo/components.json places (ADR-0026 decision 4, T-0133). Name -> (module, register
+# row, what the page may do with each moving body). Each body is in the model's own frame: the case or coil centred on
+# the origin; a lever with its hinge on the origin. The page reads `moves` and the twin's frame, nothing else.
+LOOSE = {
+    "d2f_01fl": (d2f, "S-015", "Omron D2F-01FL micro switch, hinge lever"),
+    "s016_spring": (s016, "S-016", "Lee Spring CI 010D 13 S316 compression spring"),
+}
+
+
+def loose():
+    """{name: (model block, {body name: (shape, colour)}, moves)} for every model in LOOSE. `moves` says how its bodies move:
+    a lever turns about its hinge between two angles; a spring is scaled along its axis between its solid and free lengths."""
+    out = {}
+    for name, (module, bom_id, title) in LOOSE.items():
+        if module is d2f:
+            bodies = {"body": (d2f.body(), d2f.COLOUR), "lever": (d2f.lever(), d2f.LEVER_COLOUR)}
+            moves = {"lever": {"hinge_mm": [_r(v) for v in d2f.HINGE], "about": [0, -1, 0],
+                               "free_deg": d2f.FREE_DEG, "pressed_deg": d2f.PRESSED_DEG,
+                               "why": f"tip {d2f.FREE_TIP:g} mm above the datum at rest [assumed], {d2f.PRESSED_TIP:g} mm pressed: "
+                                      f"OP {d2f.OP:g} less OT {d2f.OT_MIN:g} [derived from verified]"}}
+        else:
+            bodies = {"body": (s016.body(), s016.COLOUR)}
+            moves = {"body": {"axis": [0, 0, 1], "free_mm": s016.FREE, "solid_mm": s016.SOLID,
+                              "why": "scaled along its axis to the length the twin's state gives, between solid and free [verified lengths]"}}
+        out[name] = (_model(title, module.__name__.rsplit(".", 1)[1], bom_id, module.EVIDENCE, module.ENVELOPE, module.COLOUR), bodies, moves)
+    return out
