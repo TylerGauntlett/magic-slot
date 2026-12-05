@@ -3,13 +3,13 @@ id: T-0147
 title: Draw ADR-0016 Amendment 2: the roller on the mast cap, the drop-in rail sockets, 800 mm rails and the 236 mm column
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/parts/, cad/bought/, cad/assembly.py, cad/tests/, demo/cad_positions.json, demo/components.json, lanes/cad/RECORD.md, lanes/cad/findings/T-0147.md]
-claimed_by:
+claimed_by: R-20261205-1745-worker
 ---
 
 ## Goal
