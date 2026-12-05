@@ -6,18 +6,31 @@ name: demo
 # pictures onto the `blueprint-pictures` branch, which README.md shows (T-0083: nobody runs demo/preview.py by hand).
 # On a pull request it builds the base too and, if the blueprint changed (shared numbers, assembly manifest, replay,
 # clearances, pictures), posts one comment with before/after pictures and the diff, updated in place (demo/diff.py).
+# Write tokens (T-0132): no job that runs pull-request code or installs packages holds one. The pull request's pictures
+# and comment are rendered under a read-only token and handed as an artifact to `blueprint-publish`, which runs only
+# the base branch's two stdlib scripts. On main, the token is given to the one publishing step. Weekly, `prune-pictures`
+# removes closed pull requests' folders from `blueprint-pictures` and squashes that branch to one commit.
 on:
   pull_request:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"     # Mondays 04:17 UTC: prune-pictures only; every other job is skipped on a schedule
 permissions:
   contents: read
+env:
+  # Pinned (T-0132): the versions CI resolved in the last green renders, 2026-12-05 [verified: https://pypi.org/project/playwright/1.65.3/, 2026-12-05]
+  # [verified: https://pypi.org/project/pillow/13.0.0/, 2026-12-05]. Bump deliberately; a new Chromium can shift pixels.
+  PLAYWRIGHT_PIN: playwright==1.65.3
+  PILLOW_PIN: pillow==13.0.0
 concurrency:
-  group: demo-${{ github.ref }}
+  # The event is in the group so a scheduled prune never cancels a push to main's run (or the other way round).
+  group: demo-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   cad:
+    if: github.event_name != 'schedule'
     uses: ./.github/workflows/cad.yml
   build:
     needs: [cad, collide]
@@ -27,6 +40,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -73,10 +88,13 @@ jobs:
   # every move of the demo session and every move between the two levels, against cad's printed shell and rails.
   # Fails on any interference and names the two parts and the move; clearances per move class go to the summary.
   collide:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -94,6 +112,7 @@ jobs:
           path: collide.json
   # README pictures (T-0083): rendered from the page just built and published to the `blueprint-pictures` branch,
   # never committed to main. README.md links to raw.githubusercontent.com/<repo>/blueprint-pictures/main/*.png.
+  # Runs main's own code only; the write token is given to the publishing step alone (T-0132).
   pictures:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
@@ -103,10 +122,12 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install playwright && python3 -m playwright install --with-deps chromium
+      - run: pip install "$PLAYWRIGHT_PIN" && python3 -m playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
         with:
           name: demo-dist
@@ -123,23 +144,23 @@ jobs:
         run: |
           echo "README pictures rendered from ${GITHUB_SHA::7}:" >> "$GITHUB_STEP_SUMMARY"
           echo "![closed](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/blueprint-pictures/main/preview-closed.png)" >> "$GITHUB_STEP_SUMMARY"
-  # Visible contract changes (ADR-0017 decision 2.5, T-0083): build the base as well, compare, and post one comment.
+  # Visible contract changes (ADR-0017 decision 2.5, T-0083): build the base as well, compare, and hand the pictures
+  # and the comment to `blueprint-publish`. This job runs the pull request's code and pip installs, so its token is
+  # read-only and is not saved in the checkout (T-0132).
   blueprint-diff:
     if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.build.result == 'success' }}
     needs: [build, collide]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
-      contents: write          # the pictures go to the blueprint-pictures branch, never to main
-      pull-requests: write     # the one comment
+      contents: read
     env:
       PR: ${{ github.event.pull_request.number }}
-      SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2                 # the pull request merged into its base, and the base (HEAD^1)
+          persist-credentials: false
       - id: scope
         name: Does the pull request touch anything the blueprint is built from?
         run: |
@@ -160,7 +181,7 @@ jobs:
           cache: pip
           cache-dependency-path: cad/requirements.txt
       - if: steps.scope.outputs.inputs == 'true'
-        run: pip install -r cad/requirements.txt playwright pillow && python3 -m playwright install --with-deps chromium
+        run: pip install -r cad/requirements.txt "$PLAYWRIGHT_PIN" "$PILLOW_PIN" && python3 -m playwright install --with-deps chromium
       - if: steps.scope.outputs.inputs == 'true'
         uses: actions/download-artifact@v4
         with:
@@ -195,20 +216,104 @@ jobs:
             --before-sha "$(git rev-parse --short HEAD^1)" --after-sha "${{ steps.scope.outputs.sha }}" \
             --pictures shots --pictures-url "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/blueprint-pictures/pr/${PR}/${{ steps.scope.outputs.sha }}" \
             --md diff.md --json diff.json
-      - name: Publish the pictures (only when the blueprint changed)
-        if: steps.scope.outputs.inputs == 'true' && env.SAME_REPO == 'true'
-        run: |
-          if python3 -c "import json,sys; sys.exit(0 if json.load(open('diff.json'))['changed'] else 1)"; then
-            bash demo/publish_pictures.sh "pr/${PR}/${{ steps.scope.outputs.sha }}" shots/before shots/after
-          fi
-      - name: Post or update the one comment (none when nothing changed and nothing was posted before)
-        if: env.SAME_REPO == 'true'
-        run: python3 demo/diff.py --comment "$PR" --md diff.md --json diff.json
       - name: Summary
         if: always()
         run: '[ -f diff.md ] && cat diff.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - name: Hand the comment and the pictures to blueprint-publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: blueprint-diff
+          path: |
+            diff.md
+            diff.json
+            shots/before/*.png
+            shots/after/*.png
+          if-no-files-found: error
+          retention-days: 3
+  # The only job of a pull request's run that can write (T-0132). It runs no pull-request code: the two scripts come
+  # from the base commit, and what blueprint-diff handed over is read as data (two JSON keys, a Markdown body, PNGs).
+  # Skipped for forks and Dependabot, whose tokens are read-only: they get the step summary only.
+  blueprint-publish:
+    if: >-
+      ${{ github.event_name == 'pull_request' && !cancelled() && needs.blueprint-diff.result == 'success'
+          && github.event.pull_request.head.repo.full_name == github.repository
+          && github.event.pull_request.user.login != 'dependabot[bot]' && github.actor != 'dependabot[bot]' }}
+    needs: blueprint-diff
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write          # the pictures go to the blueprint-pictures branch, never to main
+      pull-requests: write     # the one comment
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: The base commit's publishing scripts only (not the pull request's)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            demo/diff.py
+            demo/publish_pictures.sh
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: blueprint-diff
+          path: ${{ runner.temp }}/handover
+      - id: handover
+        name: Read the handover as data (PNG files only; `changed` must be true or false)
+        run: |
+          h="$RUNNER_TEMP/handover"
+          changed=$(python3 -I -c "import json,sys; v=json.load(open(sys.argv[1]))['changed']; assert isinstance(v, bool); print(str(v).lower())" "$h/diff.json")
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "sha=${HEAD_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "handed over:"; (cd "$h" && find . -type f | sort)
+          for side in before after; do
+            mkdir -p "$RUNNER_TEMP/pictures/$side"
+            find "$h" -type f -name '*.png' -path "*/$side/*" -exec cp {} "$RUNNER_TEMP/pictures/$side/" \;
+          done
+          echo "to publish:"; (cd "$RUNNER_TEMP/pictures" && find . -type f | sort)
+      - name: Publish the pictures (only when the blueprint changed)
+        if: steps.handover.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash demo/publish_pictures.sh "pr/${PR}/${{ steps.handover.outputs.sha }}" "$RUNNER_TEMP/pictures/before" "$RUNNER_TEMP/pictures/after"
+      - name: Post or update the one comment (none when nothing changed and nothing was posted before)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 -I demo/diff.py --comment "$PR" --md "$RUNNER_TEMP/handover/diff.md" --json "$RUNNER_TEMP/handover/diff.json"
+  # Weekly (T-0132): delete the pr/<n>/ folders of pull requests that are no longer open from `blueprint-pictures` and
+  # squash the branch to one commit, so it does not grow by about 1.4 MB per changed run for ever. main/ is kept.
+  prune-pictures:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: demo/publish_pictures.sh
+          sparse-checkout-cone-mode: false
+      - name: Prune closed pull requests' pictures and squash the branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          open=() page=1
+          while :; do
+            batch=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100&page=${page}" --jq '.[].number')
+            [ -z "$batch" ] && break
+            open+=($batch); page=$((page + 1))
+          done
+          echo "open pull requests: ${open[*]:-none}"
+          bash demo/publish_pictures.sh --prune "${open[@]}"
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-24.04
     # Until Pages is switched on (Settings → Pages → Source: GitHub Actions) this step cannot deploy; it must not
@@ -226,10 +331,13 @@ jobs:
   # Positions are stated once (T-0110): demo/cad_positions.json is generated from cad/ by demo/cad_sync.py, and the
   # page takes every position cad states from it. Fails if cad moved something and the file was not regenerated.
   cad-positions:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
