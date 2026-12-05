@@ -3,12 +3,12 @@ id: T-0096
 title: Write down which document wins and what the G2 freeze covers (ADR-0021), and bring the interfaces index up to date
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0021-authority-order-and-freeze.md, docs/interfaces/README.md, docs/interfaces/ICD-03-motion.md, lanes/sys/RECORD.md, lanes/sys/findings/T-0096.md]
-claimed_by:
+claimed_by: R-20261205-0133-worker
 ---
 
 ## Goal
