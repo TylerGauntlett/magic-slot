@@ -20,6 +20,7 @@ self-contained page: `demo/dist/index.html`.
     python3 demo/build.py            # writes demo/dist/index.html and demo/dist/trace.json
     python3 demo/build.py --check    # build, then fail if the trace or the parts break an invariant (used by CI)
     python3 demo/build.py --blueprint DIR    # read assembly.json and meshes/ from DIR (default cad/out/blueprint)
+    python3 demo/build.py --collide FILE     # mark the replay's tightest move from the collision sweep's JSON (T-0083)
     python3 demo/build.py --out DIR          # write the page somewhere other than demo/dist (used by the tests)
 
 Stdlib only, plus the twin's own imports. If the blueprint folder is missing it is built with `cad/assembly.py`,
@@ -768,6 +769,21 @@ def template_problems(text: str) -> list:
     return problems
 
 
+def clearance(path: Path) -> dict | None:
+    """The collision sweep's result (simulation/blueprint/collide.py --json), for the page: the smallest clearance per
+    move class and the replay's tightest move with its frame, which the page marks (T-0083). None if there is no file."""
+    if not path.exists():
+        print(f"demo: no {path}; the page will not mark the tightest move")
+        return None
+    c = json.loads(path.read_text())
+    trace = [r for r in c.get("closest_by_class_and_envelope", []) if r.get("source") == "trace"]
+    tight = min(trace, key=lambda r: r["mm"]) if trace else None
+    if tight:
+        m = re.match(r"frame (\d+)", tight["move"])
+        tight = dict(tight, frame=int(m.group(1))) if m else None
+    return {"by_class": c.get("closest_by_class", {}), "interferences": len(c.get("interferences", [])), "tightest": tight}
+
+
 def commit() -> str:
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -793,6 +809,8 @@ def main() -> int:
         "names": NAMES,
         "gates": sorted(board.gates()),
     }
+    if "--collide" in sys.argv:
+        data["clearance"] = clearance(Path(sys.argv[sys.argv.index("--collide") + 1]))
     data["blueprint"], blueprint_problems = blueprint(asm)
     share = data["blueprint"]["share"]
     print("blueprint: " + "; ".join(f"{k} " + ", ".join(f"{v} {lv}" for lv, v in share[k].items()) for k in ("parts", "numbers"))
