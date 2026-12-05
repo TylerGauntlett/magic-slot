@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Arithmetic behind ADR-0016 (T-0064): does the retriever fit inside the enclosed bins?
+"""Arithmetic behind ADR-0016 (T-0064, amended by T-0093): does the retriever fit inside the enclosed bins, what
+carries an upper level, and where do the top guide rail's loads go?
 
     python3 lanes/mech/section_check.py        prints every stack-up and fails on any that does not fit
 
 Reads `simulation/twin/params.py`; the other inputs are the constants below, each with its evidence tag.
 This is arithmetic on a layout, not a drawing and not evidence for contact physics: nothing here is measured.
-Coordinates: X along the wall from the first bin's left edge; Y from the bin's front face (0) to its back (244);
+Coordinates: X along the wall from the first bin's left edge; Y from the front of the pocket block (0): the outside
+front face is at -3, pockets end at 194, the back panel's inner face is at 241 and the outside back face at 244;
 Z up from the underside of the bottom bins (the top of the base module).
 """
 import math
@@ -13,6 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "simulation" / "twin"))
+import movetime as M  # noqa: E402
 import params as P  # noqa: E402
 
 # --- inputs not in params.py --------------------------------------------------------------------------------------
@@ -44,8 +47,8 @@ def check(name, value, limit, ok, note=""):
 
 depth = P.PITCH_Y_MM * P.POCKET_ROWS_PER_BLOCK                 # 194
 bin_w = P.PITCH_X_MM * P.POCKET_COLS_PER_BLOCK                 # 216
-bin_d = depth + P.ENCLOSURE_CORRIDOR_MM                        # 244
-clear = P.ENCLOSURE_CORRIDOR_MM - P.ENCLOSURE_SHELL_MM         # 47
+clear = P.ENCLOSURE_CORRIDOR_MM - P.ENCLOSURE_SHELL_MM         # 47: the corridor, clear, in front of the back panel
+bin_d = P.ENCLOSURE_SHELL_MM + depth + clear + P.ENCLOSURE_SHELL_MM   # 247 = 3 front wall + 194 pockets + 47 + 3 back panel (finding T-0067)
 H = P.PITCH_Z_MM * P.BLOCKS_HIGH
 wall_w = bin_w * P.BLOCKS_WIDE
 
@@ -165,6 +168,141 @@ print(f"tray: holds shut with {hold:.1f} N, pops {pop:.1f} mm full; droop {tray_
 print(f"level change: mean extra track travel {detour:.0f} mm = {detour / P.TRACK_SPEED_MM_S:.1f} s at {P.TRACK_SPEED_MM_S:.0f} mm/s; "
       f"intake from the feed tray {intake:.0f} mm = {intake / P.TRACK_SPEED_MM_S:.1f} s")
 print(f"tube: {tube(3, 2):.0f} mm (3 x 2), {tube(4, 3):.0f} mm (4 x 3) of the 2000 mm piece")
+
+# ---- T-0093: what carries an upper level, the top guide rail's load path, the travel rule ------------------------
+# Inputs. Geometry is the drawn shell's (cad/parts/bin_shell.py, finding T-0067), copied here because this script
+# does not build CAD; nothing below is measured.
+BIN_CM3 = 454.0                 # [measured: cad build, finding T-0067] storage bin, plastic volume
+BIN_CENTROID_Y = 78.5           # [derived] finding T-0067: its weight acts 80 mm behind the middle of the front wall
+PLA_G_CM3 = 1.24                # [assumed] textbook PLA density
+NECK_T, NECK_H = 3.85, 4.29     # [derived] finding T-0067: neck under the lintel, 3 front wall + 0.85; 45.1 - 40.81 tall
+LINTEL_Y = 16.0                 # [assumed] cad: depth of the lintel behind the front wall
+BEAM_TIP_Y = 18.5               # [derived from assumed] finding T-0067: nothing of the head or beam comes further forward
+WEB_T, WEB_N = 3.0, 2           # [assumed] finding T-0067: a 3 mm web on each land between front pockets; only the two inner lands counted
+CREEP = 2.0                     # [assumed] sustained load halves PLA's modulus over months (finding T-0067); swept below
+HEIGHT_CHECK = P.CARD_THICKNESS_MM / 2    # the service calls a pocket suspect beyond half a card (simulation/twin/controller.py)
+RAIL_I = 6900.0                 # mm4 [assumed] second moment of a 2020 V-slot section, not looked up; swept below
+E_ALU = 70_000                  # MPa [assumed] textbook
+BEAM_KG = 0.26                  # [derived] 40 x 5 x 164 mm steel flat at 7.85 g/cm3
+MAST_GROUP_KG = 1.1             # [assumed] mast column, screw, lift motor, reach motor, plate and wheels (two motors [verified, ADR-0005] are 0.78)
+MAST_Y, TRACK_Y = 229.0, 165.0  # [assumed] ADR-0016: mast and top guide centre; track rail centre
+GUIDE_H = 240.0                 # [derived] mast length: cart to top guide, two levels
+TOUCH_N = 1.5                   # [assumed] cup spring force when the contact switch trips; B-002 measures it
+MOTOR_NM, SCREW_EFF = 0.59, 0.3 # 0.59 [verified: ADR-0005, 59 N cm holding]; screw efficiency [assumed]
+TOUCH_SD = 0.030                # mm, lanes/qa/thresholds.md TH-H2 [assumed there]
+
+g = 9.81
+cards_n = P.POCKET_ROWS_PER_BLOCK * P.POCKET_COLS_PER_BLOCK * P.POCKET_CAPACITY * CARD_G / 1000 * g
+bin_n = BIN_CM3 * PLA_G_CM3 / 1000 * g
+m_empty = bin_n * (BIN_CENTROID_Y + 1.5)                           # N mm about the middle of the front wall
+m_full = m_empty + cards_n * (depth / 2 + 1.5)                     # the cards at their rows, not at the bin's centroid
+neck_i = bin_w * NECK_T ** 3 / 12
+
+
+def webbed_i():
+    """Second moment of the neck with a web on each inner land, WEB_T wide, from the pocket mouths to the lintel's back."""
+    web_d = LINTEL_Y - 0.85
+    a1, y1, a2, y2 = bin_w * NECK_T, -NECK_T / 2 + 0.85, WEB_N * WEB_T * web_d, 0.85 + web_d / 2
+    yc = (a1 * y1 + a2 * y2) / (a1 + a2)
+    return neck_i + a1 * (y1 - yc) ** 2 + WEB_N * WEB_T * web_d ** 3 / 12 + a2 * (y2 - yc) ** 2
+
+
+def neck_rad_per_nmm(modulus, inertia):
+    return NECK_H / (modulus * inertia)
+
+
+stiffer = webbed_i() / neck_i
+stiffer_used = 5.5              # cad's own rough figure (finding T-0067); the section above gives more, so 5.5 is the careful one
+shelf = {}
+for label, factor in (("shelf as drawn", 1.0), ("with land webs", stiffer_used)):
+    k = neck_rad_per_nmm(E_PLA, neck_i) / factor
+    full, fill = k * m_full * depth, k * (m_full - m_empty) * (P.REAR_ROW_Y_BIN_MM + 1.5)
+    shelf[label] = {"full": full, "creep": full * CREEP, "fill_rear": fill,
+                    "break_clear": E_PLA * full / P.LID_CLEARANCE_MM, "break_check": E_PLA * fill / HEIGHT_CHECK}
+plain, webs = shelf["shelf as drawn"], shelf["with land webs"]
+check("shelf as drawn: back edge sag, full, after creep", plain["creep"], P.LID_CLEARANCE_MM, plain["creep"] < P.LID_CLEARANCE_MM, "clears the level below")
+check("shelf as drawn: rear-row height change, empty to full", plain["fill_rear"], HEIGHT_CHECK, plain["fill_rear"] > HEIGHT_CHECK,
+      "MORE than half a card: the height check would see the bin filling. Reason for the webs")
+check("with land webs: rear-row height change, empty to full", webs["fill_rear"], HEIGHT_CHECK, webs["fill_rear"] * CREEP < HEIGHT_CHECK,
+      "under half a card even at half the modulus")
+check("with land webs: back edge sag, full, after creep", webs["creep"], P.LID_CLEARANCE_MM, webs["creep"] < P.LID_CLEARANCE_MM)
+card_side = P.PITCH_X_MM / 2 - CARD_W / 2 - WEB_T / 2 - P.Params(faults=P.FaultRates()).place_error_mm
+check("held card going down between two land webs, per side", card_side, GAP, card_side >= GAP - 1e-9, "at its own pocket; it never crosses a web")
+check("land web behind the beam tip", LINTEL_Y, BEAM_TIP_Y, LINTEL_Y + GAP <= BEAM_TIP_Y + 1e-9, "head and beam pass behind every web")
+neck_mpa = m_full / (bin_w * NECK_T ** 2 / 6)
+prop = P.PITCH_Z_MM - P.POCKET_WALL_TOP_MM - 0.2
+check("two full bins on a base that supports them forward of y = 128", m_full / (bin_n + cards_n), 128, m_full / (bin_n + cards_n) < 128,
+      "their weight acts this far back, inside the support: a bottom bin does not tip on its base")
+
+# top guide rail: force on it, and where the force goes
+head_n, beam_n, mast_n = HEAD_KG * g, BEAM_KG * g, MAST_GROUP_KG * g
+beam_y = (P.FRONT_ROW_Y_BIN_MM + depth + 18) / 2
+guide = {}
+for label, head_y, touch in (("head at the rear row", P.REAR_ROW_Y_BIN_MM, 0.0), ("head at the front row", P.FRONT_ROW_Y_BIN_MM, 0.0),
+                             ("touching at the front row", P.FRONT_ROW_Y_BIN_MM, TOUCH_N), ("touching at the rear row", P.REAR_ROW_Y_BIN_MM, TOUCH_N)):
+    # moments about the track rail; positive tips the mast top backward. A touch pushes the cup up, in front of the rail
+    moment = mast_n * (MAST_Y - TRACK_Y) - head_n * (TRACK_Y - head_y) - beam_n * (TRACK_Y - beam_y) + touch * (TRACK_Y - head_y)
+    guide[label] = moment / GUIDE_H
+g_lo, g_hi = min(guide.values()), max(guide.values())
+check("top guide force, working: smallest (N, backward)", g_lo, 0.0, g_lo > 0.5, "never reverses, so joint play is taken up one way")
+reverse_at = mast_n * (MAST_Y - TRACK_Y) / ((TRACK_Y - P.FRONT_ROW_Y_BIN_MM) * g + BEAM_KG / HEAD_KG * (TRACK_Y - beam_y) * g)
+stall_n = 2 * math.pi * MOTOR_NM * SCREW_EFF / 0.008
+guide_stall = stall_n * (TRACK_Y - P.FRONT_ROW_Y_BIN_MM) / GUIDE_H
+span = wall_w + 2 * 26                                              # between a seat near each end module's rear corner
+rail_mm_per_n = span ** 3 / (48 * E_ALU * RAIL_I)                   # mid-span, the rail as a beam on the two end modules
+z_up, z_low = P.PITCH_Z_MM - P.POCKET_WALL_TOP_MM - NECK_H / 2, 2 * P.PITCH_Z_MM - P.POCKET_WALL_TOP_MM - NECK_H / 2
+shelf_mm_per_n = neck_rad_per_nmm(E_PLA, neck_i) * (z_up ** 2 + z_low ** 2)     # lid on the bins' fronts only: both necks bend
+vary = g_hi - g_lo                                                  # what changes between rows and at a touch
+arm = (MAST_Y - P.FRONT_ROW_Y_BIN_MM) / GUIDE_H                     # cup height change per mm the mast top moves
+check("cup height change from guide give, rail on the end modules", vary * rail_mm_per_n * arm, TOUCH_SD, vary * rail_mm_per_n * arm < TOUCH_SD / 3)
+check("the same if the lids on the bin fronts carried the rail", vary * shelf_mm_per_n * CREEP * arm, TOUCH_SD, True,
+      "informative: the path NOT relied on; back panels carry nothing front to back")
+rail_i_break = RAIL_I * (vary * rail_mm_per_n * arm) / TOUCH_SD
+crash_m = stall_n * (P.REAR_ROW_Y_BIN_MM + 1.5)                     # lift stalled with the cup on a rear-row stack of an upper bin
+
+# travel rule: with a card on the cup the track moves only with the head over the rear row
+def pos(pid):
+    n = pid - 1
+    cols_ = P.BLOCKS_WIDE * P.POCKET_COLS_PER_BLOCK
+    return (P.WELL_TO_FIRST_COLUMN_MM + (n % cols_) * P.PITCH_X_MM,
+            P.REACH_HOME_TO_REAR_ROW_MM + (n // cols_ % P.POCKET_ROWS_PER_BLOCK) * P.PITCH_Y_MM, n // (cols_ * P.POCKET_ROWS_PER_BLOCK))
+
+
+def ruled_s(a, b):
+    """A carried travel under the rule: back to the rear row, track (and well, lift), then forward."""
+    (x0, y0, l0), (x1, y1, l1) = a, b
+    if x0 == x1 and l0 == l1:
+        return M.move_s(dy=y1 - y0)
+    rear = P.REACH_HOME_TO_REAR_ROW_MM
+    return M.move_s(dy=y0 - rear) + M.travel_s((x0, rear, l0), (x1, rear, l1)) + M.move_s(dy=y1 - rear)
+
+
+L = P.ENCLOSED_LAYOUT
+storage = [pid for pid in range(1, 37) if pid not in L.roles and pid not in L.station]
+feed = next(pid for pid, role in L.roles.items() if role == "input")
+station = pos(L.station[0])
+extra_move = [ruled_s(pos(a), pos(b)) - M.travel_s(pos(a), pos(b)) for a in storage for b in storage if a != b]
+extra_file = [ruled_s(pos(feed), station) - M.travel_s(pos(feed), station) + ruled_s(station, pos(b)) - M.travel_s(station, pos(b)) for b in storage]
+rule_move, rule_file = sum(extra_move) / len(extra_move), sum(extra_file) / len(extra_file)
+check("travel rule: worst extra time on one carried travel (s)", max(extra_move), 2 * M.move_s(dy=P.PITCH_Y_MM), max(extra_move) <= 2 * M.move_s(dy=P.PITCH_Y_MM) + 1e-9)
+
+print()
+print(f"depth: {P.ENCLOSURE_SHELL_MM:.0f} front wall + {depth:.0f} pockets + {clear:.0f} corridor + {P.ENCLOSURE_SHELL_MM:.0f} back panel = {bin_d:.0f} mm outside")
+print(f"upper bin: {bin_n / g:.2f} kg empty, {(bin_n + cards_n) / g:.2f} kg with 600 cards; moment on the shelf {m_empty / 1000:.2f} N m empty, {m_full / 1000:.2f} N m full")
+for label, v in shelf.items():
+    print(f"{label}: back edge {v['full']:.2f} mm full, {v['creep']:.2f} mm after creep (x{CREEP:g}); rear-row height changes {v['fill_rear']:.3f} mm empty to full; "
+          f"touches the level below under {v['break_clear']:.0f} MPa; passes the half-card check above {v['break_check']:.0f} MPa")
+print(f"land webs: section stiffer by {stiffer:.1f} [derived here]; {stiffer_used} used (cad's figure). Neck stress {neck_mpa:.1f} MPa as drawn, across the layers")
+print(f"assembly prop: {prop:.1f} mm tall, on the rear pocket walls of the bin below")
+print("top guide force, backward: " + "; ".join(f"{k} {v:.2f} N" for k, v in guide.items())
+      + f". Reverses only if head and beam weighed {reverse_at / HEAD_KG:.1f} times what is assumed")
+print(f"top guide give: rail spanning {span:.0f} mm between the end modules {rail_mm_per_n * 1000:.1f} um/N; lids on the bin fronts {shelf_mm_per_n * 1000:.1f} um/N "
+      f"({shelf_mm_per_n * CREEP * 1000:.1f} after creep). Cup height moves {arm:.2f} mm per mm at the mast top; "
+      f"working change {vary:.2f} N gives {vary * rail_mm_per_n * arm * 1000:.1f} um against {TOUCH_SD * 1000:.0f} um; breaks below a rail I of {rail_i_break:.0f} mm4")
+print(f"lift stalled on a stack (switch failed): {stall_n:.0f} N at the cup; {guide_stall:.0f} N on the top guide; {crash_m / 1000:.1f} N m on an upper bin's shelf, "
+      f"{crash_m / m_full:.0f} times its working load")
+print(f"travel rule: a carried travel takes {rule_move:.2f} s longer on average between storage pockets (worst {max(extra_move):.2f} s); "
+      f"filing a card {rule_file:.2f} s longer, {rule_file * 100 / 60:.1f} min per 100")
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))
 print("section check passed")
