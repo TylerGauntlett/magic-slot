@@ -147,8 +147,8 @@ Chosen: **the builder copies two ready-made things and runs one script; nobody c
 | Board firmware | Copies `firmware.bin` to a microSD card, puts it in the board, powers it once | this project's release, built by CI (`fw-board`) | Klipper v0.14.0 `[verified: https://www.klipper3d.org/Releases.html, 2026-12-05]`, SHA256 checked on every build |
 | Klipper, Moonraker, the machine config on the Pi | Runs one install script | the script fetches the pinned commits; updates switched off | Klipper v0.14.0, Moonraker v0.11.0 `[verified: https://moonraker.readthedocs.io/en/latest/changelog/, 2026-12-05]` |
 
-Every version is in `release/firmware/versions.env`, so changing one is one reviewed line. Two clean builds of the
-board firmware gave the same SHA256, and CI rebuilds it and fails on any difference. The same job loads the real
+Every version is in `release/firmware/versions.env`, so changing one is one reviewed line. CI rebuilds the board
+firmware on every change and fails unless it is byte-identical to the pinned SHA256; two CI runs agreed. The same job loads the real
 board's pin file against the real board's processor description, which no check did before: every pin name exists,
 and a wrong one is rejected [measured: this session, `release/firmware/build.sh`]. The Pi install script is not
 written yet (proposed task). The order point's OP-10 asks that it run on a clean Pi OS image.
@@ -197,7 +197,7 @@ unpinned by default). Judgment call? Yes; see the table below.
 | The real Klipper (v0.14.0) accepts the config and all eleven commands, and refuses exactly the 17 bad commands of `refuse.gcode` | CI `sim-klipper` on every change. Batch mode: no switches, no motors |
 | The macros keep the head out of the walls whatever the service sends | `test_macros.py`, a model of the machine: 36,000 random commands, 2,000 power cuts, a dead switch, the held-card limit against the CAD. Our model, not physics |
 | The real board's pins exist on its processor, and the config runs against the real board's command set | `fw-board` (T-0117), batch mode against the board's data dictionary |
-| The board firmware is reproducible from the pinned source | Two clean builds, same SHA256; CI rebuilds and compares |
+| The board firmware is reproducible from the pinned source | Two CI runs (Python 3.11 and 3.12, same compiler and zlib), same SHA256; CI rebuilds and compares every time |
 | The twin's move times match Klipper's own planner | `check_klipper_clock.py`: 31 moves, 0 problems |
 | The commands are enough to file, fetch and recover | The service's 93 tests against the twin, which has all eleven commands (`service`, `sim twin` in CI) |
 

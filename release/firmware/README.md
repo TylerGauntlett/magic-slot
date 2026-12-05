@@ -32,5 +32,9 @@ machine by copying a file someone else built.
 | `skr-mini-e3-v3.config` | Klipper's build options for the board (six lines; `make olddefconfig` fills in the rest) |
 | `build.sh` | Builds `firmware.bin`, fails unless its SHA256 is `FIRMWARE_SHA256`, then loads the real board's pin file and `machine.cfg` against the board's own data dictionary and runs `smoke.gcode` in batch mode; a wrong pin name must be rejected |
 
-`firmware.bin` itself is not committed: CI uploads it as the artifact `card-catalog-board-firmware`. Two clean
-builds gave the same SHA256 [measured: this session, 2026-12-05], so anyone can rebuild it and compare.
+`firmware.bin` itself is not committed: CI uploads it as the artifact `card-catalog-board-firmware`. The file
+depends on the Arm compiler and on the zlib of the Python that builds it (Klipper compresses its command list into
+the firmware), so `versions.env` pins both and the canonical build is GitHub's ubuntu-24.04 runner. Two CI runs, one
+with Python 3.11 and one with the system Python 3.12, both on zlib 1.3, gave the same SHA256; a session whose Python
+uses zlib-ng gave a file 8 bytes longer, which `build.sh` warns about [measured: fw-board runs and this session,
+2026-12-05].
