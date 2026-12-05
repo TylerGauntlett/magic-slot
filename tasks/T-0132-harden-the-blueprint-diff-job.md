@@ -3,7 +3,7 @@ id: T-0132
 title: Keep the write token away from pull-request code in the blueprint-diff job, and prove both picture paths
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: []
