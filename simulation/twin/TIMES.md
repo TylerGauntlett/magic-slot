@@ -9,29 +9,29 @@ what the configuration adds up to, not what the machine does. No faults, no retr
 
 From the feed tray, by way of the photo station, each card onto the shortest storage pocket.
 
-| Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | With `TOUCH EXPECT=` |
+| Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | All touches at 5 mm/s (before T-0137) |
 | --- | --- | --- | --- | --- | --- | --- |
-| empty | both levels | 48 min | 28.9 s | **over** | touch 45%, photo 17%, track 16%, lift 15%, reach 4%, grip 1%, release 1% | 31 min |
-| empty | top level only | 42 min | 25.4 s | **over** | touch 50%, photo 20%, track 17%, lift 6%, reach 4%, grip 1%, release 1% | 25 min |
-| 85% full (85 a pocket) | both levels | 39 min | 23.2 s | **over** | touch 33%, photo 22%, track 20%, lift 17%, reach 6%, grip 1%, release 1% | 29 min |
-| 85% full (85 a pocket) | top level only | 33 min | 19.7 s | **over** | touch 39%, photo 25%, track 22%, lift 6%, reach 5%, grip 2%, release 2% | 24 min |
-| 85% full (85 a pocket) | bottom level only | 42 min | 25.1 s | **over** | touch 31%, photo 20%, track 20%, lift 22%, reach 6%, grip 1%, release 1% | 33 min |
+| empty | both levels | 34 min | 20.4 s | **over** | touch 22%, photo 24%, track 23%, lift 21%, reach 6%, grip 1%, release 1% | 48 min |
+| empty | top level only | 28 min | 17.0 s | within | touch 26%, photo 29%, track 26%, lift 10%, reach 6%, grip 2%, release 2% | 42 min |
+| 85% full (85 a pocket) | both levels | 31 min | 18.6 s | **over** | touch 17%, photo 27%, track 25%, lift 21%, reach 7%, grip 2%, release 2% | 39 min |
+| 85% full (85 a pocket) | top level only | 25 min | 15.2 s | within | touch 20%, photo 33%, track 29%, lift 7%, reach 7%, grip 2%, release 2% | 33 min |
+| 85% full (85 a pocket) | bottom level only | 34 min | 20.5 s | **over** | touch 15%, photo 24%, track 24%, lift 26%, reach 7%, grip 1%, release 1% | 42 min |
 
 ## Pulling a 100-card deck for the first time (Tyler: overnight is fine; call C-42 reads that as 10 hours)
 
 100 cards chosen at random from a wall 85% full (85 cards in each of 29 pockets, 2465 in all), restore order.
 The card-move count equals `software/planner_sim`'s for the same stacks (asserted on every run).
 
-| Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | With `TOUCH EXPECT=` |
+| Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | All touches at 5 mm/s (before T-0137) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| both on the top level (today) | 0 | 3818 | 22.4 h | 21.1 s | **over** | 4104 | touch 54%, track 23%, lift 18%, reach 2%, grip 1%, release 1% | 13.0 h (**over**) |
-| both on the top level (today) | 1 | 3578 | 21.3 h | 21.4 s | **over** | 4259 | touch 53%, track 23%, lift 19%, reach 2%, grip 1%, release 1% | 12.5 h (**over**) |
-| both on the top level (today) | 2 | 3304 | 19.7 h | 21.4 s | **over** | 3659 | touch 53%, track 24%, lift 18%, reach 2%, grip 1%, release 1% | 11.6 h (**over**) |
-| what-if: one on each level | 0 | 3818 | 18.3 h | 17.3 s | **over** | 130 | touch 66%, track 19%, lift 9%, reach 2%, grip 2%, release 2% | 8.9 h |
+| both on the top level (today) | 0 | 3818 | 14.6 h | 13.7 s | **over** | 4104 | touch 29%, track 36%, lift 28%, reach 3%, grip 2%, release 2% | 22.4 h (**over**) |
+| both on the top level (today) | 1 | 3578 | 14.0 h | 14.1 s | **over** | 4259 | touch 29%, track 35%, lift 29%, reach 3%, grip 2%, release 2% | 21.3 h (**over**) |
+| both on the top level (today) | 2 | 3304 | 12.9 h | 14.1 s | **over** | 3659 | touch 29%, track 37%, lift 28%, reach 3%, grip 2%, release 2% | 19.7 h (**over**) |
+| what-if: one on each level | 0 | 3818 | 10.5 h | 9.9 s | **over** | 130 | touch 41%, track 34%, lift 16%, reach 4%, grip 3%, release 3% | 18.3 h (**over**) |
 
-Mean of the three with today's scratch pockets: 3567 moves in 21.1 h, 21.3 s a move. The flat figure this replaces was 12 s a move: 11.9 h.
+Mean of the three with today's scratch pockets: 3567 moves in 13.8 h, 14.0 s a move. The flat figure this replaces was 12 s a move: 11.9 h.
 
-"With `TOUCH EXPECT=`" is what the firmware can do since T-0109 and the service does not send yet (T-0105): the lift comes down at its normal speed to 3 mm above the height the service expects, and only then at 5 mm/s. The column takes every expectation as right (the catalog's stored touch); the main columns are `TOUCH` without it, from travel height at the touch speed all the way, which is what the twin's controller sends. All `[derived from assumed]`.
+Every `TOUCH` from travel height finds the surface at 20 mm/s with the switch live, rises 2 mm and measures at 5 mm/s (finding T-0137); `EXPECT` changes nothing in these times. The last column is the same job with every touch at 5 mm/s all the way, as the firmware did before T-0137. All `[derived from assumed]`.
 
 ## The limits and waits behind these figures
 
@@ -60,7 +60,8 @@ Mean of the three with today's scratch pockets: 3567 moves in 21.1 h, 21.3 s a m
 | `plunge` | 41.3 | [derived] lanes/mech/section_check.py part 6 via params.LIFT_REACH_ABOVE_LEVEL_MM; machine.cfg _CC |
 | `pitch_z` | 100 | [assumed] ADR-0016; machine.cfg _CC |
 | `touch_over` | 2 | [assumed] finding T-0109 via ICD-03 section 5: the overtravel of position_min; machine.cfg _CC |
-| `touch_margin` | 3 | [assumed] finding T-0109 via ICD-03 section 5; machine.cfg _CC. B-002 stage 2 sets it from the spread of trip heights (TH-H2) |
+| `touch_fast` | 20 | [assumed] finding T-0137 via ICD-03 section 5: the fastest touch speed B-002 step 11 tries; machine.cfg _CC |
+| `touch_back` | 2 | [assumed] finding T-0137 via ICD-03 section 5: equal to [probe] sample_retract_dist; machine.cfg _CC |
 | `touch_below` | 5 | [assumed] finding T-0109 via ICD-03 section 5 (16 cards); machine.cfg _CC |
 | `params.GRIP_DWELL_S` | 0.3 | [assumed] until B-001 measures the pump |
 | `params.PHOTO_SETTLE_S` | 0.5 | [assumed] until B-002 |

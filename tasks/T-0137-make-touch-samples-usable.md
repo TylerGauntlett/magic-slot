@@ -3,7 +3,7 @@ id: T-0137
 title: Guard the fast approach of TOUCH EXPECT against a lodged card, and make TOUCH SAMPLES=n usable
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: [T-0109]
