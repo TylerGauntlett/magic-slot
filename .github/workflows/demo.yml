@@ -25,6 +25,29 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: demo/dist
+  # Prove the replay is possible (ADR-0017 decision 2.2, T-0081): the retriever's envelopes from cad/ swept through
+  # every move of the demo session and every move between the two levels, against cad's printed shell and rails.
+  # Fails on any interference and names the two parts and the move; clearances per move class go to the summary.
+  collide:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: cad/requirements.txt
+      - run: pip install -r cad/requirements.txt pytest
+      - name: Sweep the retriever through every move (fails on interference)
+        run: python3 simulation/blueprint/collide.py --json collide.json --summary "$GITHUB_STEP_SUMMARY"
+      - name: The sweep still finds the moves ADR-0016 struck out
+        run: python3 -m pytest simulation/blueprint -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: collide
+          path: collide.json
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build

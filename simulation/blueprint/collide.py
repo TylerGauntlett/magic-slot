@@ -56,7 +56,9 @@ EPS_VOL = 1e-3        # mm³: overlap above this is interference
 MIN_STEP = 1.0        # mm: a diagonal segment is cut no finer than this before an overlap is reported
 NEAR = R.NEAR         # mm: clearance is measured to every part whose bounding box comes this close
 REST = R.REST         # mm: resting on a surface, clearance is measured from this far above it
-RUNS_ON = {"track wheels, front": "track rail", "track wheels, rear": "track rail"}
+RUNS_ON = {"track wheels, front": "track rail", "track wheels, rear": "track rail"}   # not checked at all: they roll on it (as T-0068)
+GUIDED = {"top follower": "top guide rail"}   # checked for overlap, but runs in the slot by design: no clearance reported
+TOP = 4               # envelopes listed per move class in the report
 RESTS = ("head", "held card")    # envelopes that come to rest on a card or a floor at the bottom of a plunge
 
 
@@ -118,11 +120,11 @@ def plunge(label: str, x: float, y: float, lv: int, b_low: float, surface: float
             Seg("plunge", f"{label}: up", low, top, card, surface, source=source)]
 
 
-def home(label: str, x: float, y: float, lv: int, b: float, card: bool, source: str) -> list[Seg]:
+def home(label: str, x: float, y: float, lv: int, b: float, card: bool, source: str, rest: float | None = None) -> list[Seg]:
     """HOME (machine.cfg [homing_override]): lift up to the switch, back down `trip`, head home, track home, then up the tower."""
     ceil, tr = ceiling_b(lv, x), R.b_travel(lv) if abs(x - R.X_WELL) > 1e-6 else R.b_travel(R.NZ - 1)
     top = R.b_travel(R.NZ - 1)
-    segs = [Seg("home", f"{label}: lift up to its switch", Pose(x, y, b), Pose(x, y, ceil), card, source=source),
+    segs = [Seg("home", f"{label}: lift up to its switch", Pose(x, y, b), Pose(x, y, ceil), card, rest, source=source),
             Seg("home", f"{label}: back down to travel height", Pose(x, y, ceil), Pose(x, y, tr), card, source=source),
             Seg("home", f"{label}: head home", Pose(x, y, tr), Pose(x, Y_HOME, tr), card, source=source),
             Seg("home", f"{label}: track home", Pose(x, Y_HOME, tr), Pose(R.X_WELL, Y_HOME, tr), card, source=source),
@@ -154,7 +156,7 @@ def exhaustive() -> list[Seg]:
             if t["role"] != "station":   # the station has no floor: the cup never goes down there
                 b_low = R.b_down(t["surface"])
                 segs += plunge(f"floor of {t['name']}", t["x"], t["y"], t["level"], b_low, t["surface"], card, "exhaustive")
-                segs += home(f"HOME from the floor of {t['name']}", t["x"], t["y"], t["level"], b_low, card, "exhaustive")
+                segs += home(f"HOME from the floor of {t['name']}", t["x"], t["y"], t["level"], b_low, card, "exhaustive", t["surface"])
             segs += home(f"HOME from over {t['name']}", t["x"], t["y"], t["level"], R.b_travel(t["level"]), card, "exhaustive")
     for t in pos:
         if t["tray"]:
@@ -175,13 +177,13 @@ def from_trace(frames: list[dict]) -> list[Seg]:
     segs = []
     pos = {p["id"]: p for p in grid()}
     x, y, lv, b = R.X_WELL, Y_HOME, R.NZ - 1, R.b_travel(R.NZ - 1)    # assumed start: parked (ICD-03), not yet homed
-    held, stacks = False, {}
+    held, stacks, rest = False, {}, None
     for f in frames:
         op, pose, now_held = f["op"], f["pose"], bool(f["held"])
         label = f"frame {f['i']} {op}{'' if f['pocket'] is None else ' ' + str(f['pocket'])}"
         tx, ty = x_bin(pose["x"]), y_bin(pose["y"])
         if op == "home":
-            segs += home(label, x, y, lv, b, held, "trace")
+            segs += home(label, x, y, lv, b, held, "trace", rest if b < R.b_travel(lv) else None)
             x, y, lv, b = R.X_WELL, Y_HOME, R.NZ - 1, R.b_travel(R.NZ - 1)
         elif op == "park":
             segs += goto("travel", label, x, y, lv, R.X_WELL, y, lv, held, "trace")
@@ -314,7 +316,8 @@ def probe(job: tuple) -> tuple:
                 if B._vol(above) < EPS_VOL:
                     continue
                 gap = raised.distance_to(above)
-        best = min(best, (gap, tag))
+        if GUIDED.get(name) != tag:
+            best = min(best, (gap, tag))
     return hits, (None if best[0] == math.inf else best[0]), best[1]
 
 
@@ -323,7 +326,7 @@ def probe(job: tuple) -> tuple:
 class Result:
     interferences: list = field(default_factory=list)     # (seg, envelope, part, mm³)
     closest: dict = field(default_factory=dict)            # class -> (clearance, envelope, part, seg label, source)
-    per_envelope: dict = field(default_factory=dict)       # (class, envelope) -> clearance
+    per_envelope: dict = field(default_factory=dict)       # (class, envelope) -> (clearance, part, seg label, source)
     segments: int = 0
     probes: int = 0
     seconds: float = 0.0
@@ -339,9 +342,9 @@ def check(segs: list[Seg], processes: int | None = None) -> Result:
     start = time.time()
     res = Result(segments=len(segs))
     cache: dict = {}
-    obstacles()                                   # build the shell once, before the workers fork
-    ctx = mp.get_context("fork")
-    with ctx.Pool(processes or os.cpu_count()) as pool:
+    # spawn, not fork: OpenCascade's threads do not survive a fork. Each worker builds the shell once (about 6 s).
+    ctx = mp.get_context("spawn")
+    with ctx.Pool(processes or os.cpu_count(), initializer=obstacles) as pool:
         def run(jobs):
             todo = list({j for j in jobs if j not in cache})
             for j, r in zip(todo, pool.map(probe, todo, chunksize=max(1, len(todo) // (8 * (processes or os.cpu_count() or 1))))):
@@ -364,8 +367,8 @@ def check(segs: list[Seg], processes: int | None = None) -> Result:
                     if gap is None:
                         continue
                     key = (s.cls, j[0])
-                    if gap < res.per_envelope.get(key, math.inf):
-                        res.per_envelope[key] = gap
+                    if gap < res.per_envelope.get(key, (math.inf,))[0]:
+                        res.per_envelope[key] = (gap, tag, s.label, s.source)
                     if gap < res.closest.get(s.cls, (math.inf,))[0]:
                         res.closest[s.cls] = (gap, j[0], tag, s.label, s.source)
             pieces = nxt
@@ -380,9 +383,13 @@ def report(res: Result) -> list[str]:
         for s, name, tag, vol in res.interferences[:20]:
             lines.append(f"- {name} hits {tag} by {vol} mm³ during {s.cls} move [{s.source}] {s.label}")
         lines.append("")
-    lines += ["| Move class | Smallest clearance (mm) | Envelope | To | Move |", "| --- | --- | --- | --- | --- |"]
+    lines += ["Smallest clearance per move class, smallest first; under each, the next envelopes in that class.", "",
+              "| Move class | Clearance (mm) | Envelope | To | Move |", "| --- | --- | --- | --- | --- |"]
     for cls, (gap, name, tag, label, source) in sorted(res.closest.items(), key=lambda kv: kv[1][0]):
-        lines.append(f"| {cls} | {gap:.2f} | {name} | {tag} | [{source}] {label} |")
+        lines.append(f"| **{cls}** | **{gap:.2f}** | {name} | {tag} | [{source}] {label} |")
+        rest = sorted(((v, n) for (c, n), v in res.per_envelope.items() if c == cls and n != name), key=lambda kv: kv[0][0])
+        for (g, t, l, src), n in rest[:TOP - 1]:
+            lines.append(f"| | {g:.2f} | {n} | {t} | [{src}] {l} |")
     return lines
 
 
@@ -408,7 +415,8 @@ def main(argv=None) -> int:
             "interferences": [{"envelope": n, "part": t, "mm3": v, "class": s.cls, "move": s.label, "source": s.source} for s, n, t, v in res.interferences],
             "closest_by_class": {c: {"mm": round(g, 3), "envelope": n, "to": t, "move": l, "source": src}
                                  for c, (g, n, t, l, src) in sorted(res.closest.items(), key=lambda kv: kv[1][0])},
-            "closest_by_class_and_envelope": {f"{c} / {n}": round(g, 3) for (c, n), g in sorted(res.per_envelope.items(), key=lambda kv: kv[1])},
+            "closest_by_class_and_envelope": [{"class": c, "envelope": n, "mm": round(g, 3), "to": t, "move": l, "source": src}
+                                              for (c, n), (g, t, l, src) in sorted(res.per_envelope.items(), key=lambda kv: (kv[0][0], kv[1][0]))],
         }, indent=1))
     return 1 if res.interferences else 0
 
