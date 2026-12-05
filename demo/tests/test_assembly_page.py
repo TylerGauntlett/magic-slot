@@ -1,0 +1,150 @@
+"""The page draws cad's parts, not its own (T-0080, ADR-0017 decision 2.1).
+
+    python3 cad/assembly.py                      # once: writes cad/out/blueprint (CI downloads the `blueprint` artifact)
+    python3 -m pytest demo/tests -q
+
+The first group needs only the built blueprint folder and is skipped without it. The last test opens the built page
+in a browser and needs Playwright with Chromium and a local three.js: THREE_DIR=<folder of `npm i three@0.128.0`>.
+"""
+import copy
+import json
+import os
+import shutil
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import build  # noqa: E402
+
+pytestmark = pytest.mark.skipif(not (build.ASSEMBLY_DIR / "assembly.json").exists(),
+                                reason="cad/out/blueprint is not built: run python3 cad/assembly.py")
+TEMPLATE = (build.ROOT / "demo" / "template.html").read_text()
+
+
+def without(tmp_path, part):
+    """A copy of the blueprint folder whose manifest no longer lists `part`."""
+    folder = tmp_path / "blueprint"
+    shutil.copytree(build.ASSEMBLY_DIR, folder)
+    doc = json.loads((folder / "assembly.json").read_text())
+    del doc["parts"][part]
+    doc["instances"] = [i for i in doc["instances"] if i["part"] != part]
+    (folder / "assembly.json").write_text(json.dumps(doc))
+    return folder
+
+
+def test_the_manifest_loads_clean_and_every_mesh_fills_its_stated_box():
+    doc, problems = build.assembly(comps=build.components()[0])
+    assert problems == []
+    meshed = [p for p in doc["parts"].values() if p["mesh_data"]]
+    assert len(meshed) == doc["totals"]["mesh_files"] and all(p["fidelity"] == "designed" for p in meshed)
+    assert all(p["mesh_data"] is None for p in doc["parts"].values() if p["fidelity"] == "placeholder")
+
+
+def test_a_mesh_read_in_the_wrong_frame_is_caught(tmp_path):
+    """The frame conversion is checked against the manifest's own boxes: swap two axes in one mesh and the build fails."""
+    folder = tmp_path / "blueprint"
+    shutil.copytree(build.ASSEMBLY_DIR, folder)
+    path = folder / "meshes" / "bin_tray.glb"
+    data = bytearray(path.read_bytes())
+    mesh = build.read_glb(bytes(data))
+    start = bytes(data).index(mesh["positions"])
+    for k in range(mesh["vertices"]):
+        x, y, z = struct.unpack_from("<3f", data, start + 12 * k)
+        struct.pack_into("<3f", data, start + 12 * k, y, x, z)
+    path.write_bytes(bytes(data))
+    assert any("bin_tray" in p and "mesh spans" in p for p in build.assembly(folder)[1])
+
+
+def test_a_part_taken_out_of_the_manifest_is_not_in_the_page_data(tmp_path):
+    doc, problems = build.assembly(without(tmp_path, "mast"))
+    assert "mast" not in doc["parts"] and not [i for i in doc["instances"] if i["part"] == "mast"]
+    assert problems == []                       # cad may drop or rename a part without turning this lane's check red
+    assert "mast" not in {t["instance"] for t in doc["stated_twice"]}      # components.json then draws its own mast again
+
+
+def test_the_template_holds_no_part_geometry():
+    assert build.template_problems(TEMPLATE) == []
+    assert build.template_problems("x = new THREE.BoxGeometry(40, 5, 30);") != []
+    assert build.template_problems('const lid = A.parts["bin_lid"];') != []
+    for name in json.loads((build.ASSEMBLY_DIR / "assembly.json").read_text())["parts"]:
+        assert f'"{name}"' not in TEMPLATE and f"'{name}'" not in TEMPLATE, f"the template names the part {name}"
+
+
+def test_a_rotated_or_unknown_instance_fails_rather_than_being_drawn_wrong(tmp_path):
+    folder = without(tmp_path, "bin_key")
+    doc = json.loads((folder / "assembly.json").read_text())
+    doc["instances"][0]["rotation_deg"] = [0, 0, 90]
+    doc["instances"][1]["part"] = "nothing"
+    (folder / "assembly.json").write_text(json.dumps(doc))
+    found = build.assembly(folder)[1]
+    assert any("rotated" in p for p in found) and any("does not list" in p for p in found)
+
+
+def test_the_panel_lists_the_manifests_parts_and_nothing_typed():
+    doc, _ = build.assembly()
+    panel, problems = build.blueprint(doc)
+    assert problems == []
+    assert {p["id"] for p in panel["parts"]} == set(doc["parts"])
+    levels = {p["id"]: p["level"] for p in panel["parts"]}
+    assert levels["bin_shell"] == "designed" and levels["mast"] == "concept"
+    assert not [p["id"] for p in panel["parts"] if p["kind"] == "bought" and p["bench"]]     # no bench request tests a bought part (T-0090)
+    assert panel["undrawn_cad_parts"] == []
+
+
+def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path):
+    """In a browser: one mesh per placed instance, hatched boxes for the parts not designed, the three views, and
+    the picture loses a part when the manifest does."""
+    playwright = pytest.importorskip("playwright.sync_api")
+    three = os.environ.get("THREE_DIR")
+    if not three:
+        pytest.skip("set THREE_DIR to a local three@0.128.0")
+
+    def page_for(folder, out):
+        subprocess.run([sys.executable, str(build.ROOT / "demo" / "build.py"), "--blueprint", str(folder), "--out", str(out)], check=True, capture_output=True)
+        html = (out / "index.html").read_text()
+        html = html.replace("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", f"file://{three}/build/three.min.js")
+        html = html.replace("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js", f"file://{three}/examples/js/controls/OrbitControls.js")
+        (out / "local.html").write_text(html)
+        return f"file://{out / 'local.html'}"
+
+    doc = json.loads((build.ASSEMBLY_DIR / "assembly.json").read_text())
+    placed = [i for i in doc["instances"] if i["position_mm"] is not None]
+    with playwright.sync_playwright() as p:
+        browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
+        page = browser.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(page_for(build.ASSEMBLY_DIR, tmp_path / "full"))
+        page.wait_for_timeout(800)
+        assert errors == []
+        assert page.evaluate("insts.map(m => m.userData.inst.id).sort()") == sorted(i["id"] for i in placed)
+        hatched = page.evaluate("insts.filter(m => m.material === phMat).map(m => m.userData.inst.id).sort()")
+        assert hatched == sorted(i["id"] for i in placed if doc["parts"][i["part"]]["fidelity"] == "placeholder")
+        # the views: closed shows every piece solid, X-ray makes the fixed printed pieces see-through, Shell off hides the covers
+        assert page.evaluate("setShell('closed'); insts.every(m => m.visible) && insts.filter(m => m.material.opacity < 0.2).length") == 0
+        assert page.evaluate("setShell('xray'); insts.filter(m => m.userData.shell && m.material.opacity > 0.2).length") == 0
+        hidden = page.evaluate("setShell('open'); insts.filter(m => !m.visible).map(m => m.userData.inst.part)")
+        assert hidden and set(hidden) == set(doc_covers())
+        # the retriever follows the twin: over the photo station, the manifest's head box is centred on the station pocket
+        at = page.evaluate("""(() => { go(F.findIndex(f => f.op == 'photo'), true); applyPose(to);
+            const m = insts.find(m => m.userData.rides.length == 3), b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3());
+            return [c.x - M.position.x, -(c.z - M.position.z), b.min.y, stTop.centre_mm[0], stTop.centre_mm[1], travelZ(stTop.level)]; })()""")
+        assert at[:3] == pytest.approx(at[3:], abs=0.01)
+        # the tray the twin ejected is out by the twin's distance, along the manifest's tray axis
+        out = page.evaluate("""(() => { go(F.length - 1, true); applyPose(to); const t = trays[DATA.stats.output]; return t.mesh.position.z - t.mesh.userData.home.z; })()""")
+        assert out == pytest.approx(build.P.TRAY_EJECT_MM)
+        page.goto(page_for(without(tmp_path, "bin_lid"), tmp_path / "less"))
+        page.wait_for_timeout(800)
+        assert errors == []
+        assert page.evaluate("insts.length") == len(placed) - sum(i["part"] == "bin_lid" for i in placed)
+        assert page.evaluate("insts.some(m => m.userData.inst.part == 'bin_lid')") is False
+        browser.close()
+
+
+def doc_covers():
+    return json.loads((build.ROOT / "demo" / "blueprint.json").read_text())["shell_off_hides"]

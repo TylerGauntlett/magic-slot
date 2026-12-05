@@ -20,6 +20,7 @@ self-contained page: `demo/dist/index.html`.
     python3 demo/build.py            # writes demo/dist/index.html and demo/dist/trace.json
     python3 demo/build.py --check    # build, then fail if the trace or the parts break an invariant (used by CI)
     python3 demo/build.py --blueprint DIR    # read assembly.json and meshes/ from DIR (default cad/out/blueprint)
+    python3 demo/build.py --out DIR          # write the page somewhere other than demo/dist (used by the tests)
 
 Stdlib only, plus the twin's own imports. If the blueprint folder is missing it is built with `cad/assembly.py`,
 which needs `pip install -r cad/requirements.txt`.
@@ -794,7 +795,7 @@ def main() -> int:
     share = data["blueprint"]["share"]
     print("blueprint: " + "; ".join(f"{k} " + ", ".join(f"{v} {lv}" for lv, v in share[k].items()) for k in ("parts", "numbers"))
           + f"; {share['untagged']} numbers without an evidence tag")
-    out = ROOT / "demo" / "dist"
+    out = Path(sys.argv[sys.argv.index("--out") + 1]).resolve() if "--out" in sys.argv else ROOT / "demo" / "dist"
     out.mkdir(parents=True, exist_ok=True)
     lean = dict(data, assembly={k: v for k, v in asm.items() if k != "parts"} | {
         "parts": {n: {k: v for k, v in part.items() if k != "mesh_data"} for n, part in asm["parts"].items()}})
