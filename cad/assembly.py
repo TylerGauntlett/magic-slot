@@ -18,6 +18,9 @@ Frame (the bin frame of ICD-01, as `bin_shell.py` uses it), millimetres:
 Fidelity (ADR-0017 decision 3):
   designed     drawn in cad/ and passing its checks; has a mesh
   placeholder  its place and seat are not drawn yet: a box from the numbers in ADR-0016. Never dress one up as a part.
+The retriever's parts are `designed` envelopes (T-0112): their places are drawn and checked everywhere the machine goes
+(parts/retriever_envelope.py), their shapes are the boxes the real parts must stay inside; "envelope" names the box.
+Every file in parts/ must give the manifest a part or be named in NOT_IN_THE_WALL; export() fails otherwise.
 A bought part with a "model" block (cad/bought, ADR-0026) has its real shape from the maker's datasheet whichever
 of the two it is: what a part looks like and how settled its place is are separate questions. Its mesh fills the box.
 An instance with "position_mm": null is a part ADR-0016 names that has no drawn seat yet: it is listed, not placed.
@@ -381,7 +384,8 @@ def missing_parts(manifest, parts_dir=HERE / "parts"):
 
 
 # --- export -------------------------------------------------------------------------------------------------------
-COLOURS = {"printed": (0.82, 0.82, 0.80, 1.0), "bought": (0.55, 0.58, 0.62, 1.0), "clear": (0.75, 0.88, 0.95, 0.35)}
+COLOURS = {"printed": (0.82, 0.82, 0.80, 1.0), "bought": (0.55, 0.58, 0.62, 1.0), "clear": (0.75, 0.88, 0.95, 0.35),
+           "envelope": (0.93, 0.72, 0.40, 0.30)}   # a retriever envelope: see-through, so what is drawn inside it shows (T-0112)
 
 
 def glb_bytes(solid, name, colour):
@@ -425,7 +429,8 @@ def export(out, check=False):
     for name, part in manifest["parts"].items():
         if part["mesh"] is None:
             continue
-        colour = (part.get("model") or {}).get("colour") or COLOURS["clear" if name == "bin_window" else part["kind"]]
+        colour = ((part.get("model") or {}).get("colour")
+                  or COLOURS["clear" if name == "bin_window" else "envelope" if part.get("envelope") else part["kind"]])
         data, n = glb_bytes(solids[name], name, colour)
         (out / part["mesh"]).write_bytes(data)
         part["mesh_bytes"], part["triangles"] = len(data), n
