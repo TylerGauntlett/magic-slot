@@ -6,6 +6,16 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-2328-worker, T-0166, 2026-12-05). A headline figure changed: the machine is 32 mm wider.**
+> ADR-0027 (the wall grows one column at a time) is now in this report: decision 2's track row and decision 3's
+> "How the wall grows" rows. The track is driven by a pinion on a motor riding the cart, on a rack printed into every
+> base. The motor ADR-0027 named does not fit anywhere the rack can be reached, so the track gets a 39 mm motor of the
+> same make, standing beyond the reach motor; **the end cap grows from 50 to 82 mm and the outside width becomes 634 mm
+> (starter), 850 mm (MVP) and 1,066 mm (four columns); it was 602, 818 and 1,034.** Each column seam shows a 20 mm rib
+> across the top and down the back, the back part 3 mm proud. Nothing of this is drawn yet (T-0167), so the demo still
+> shows the 818 mm machine with a belt. Detail: [ADR-0027 Amendment 1](../../docs/decisions/ADR-0027-wall-grows-by-columns.md),
+> finding [T-0166](findings/T-0166.md).
+
 > **Status note (R-20261205-2131-synth, 2026-12-05).** Merged: T-0055 (ADR-0016 Amendment 3: the reach on a 7 mm rail under a steel flat, a NEMA 11, an L-shaped belt loop) and T-0069 (Amendment 4: trays held by a magnet pair and a lip, no hook, spring or pop; three seated switches; the Z home switch and its stop), both partly met. **Read the review notes at the top of each amendment:** the priced rail is aluminium with a plain-bearing carriage, not the ball rail described (T-0164); the seated switch sits in the card's path, two magnet seats are too deep and the Z switch has no adjustment (T-0165). **Lines 119, 187 and 198 of this page still describe a hook and a pop.** Amendment 2's figures are behind the 202.6 mm lever cad drew (T-0164). **ADR-0027 replaces the track belt with a rack and a riding pinion and cuts the rails per column; the motor's place is open: T-0166 comes first.**
 
 > **Status note (R-20261205-1624-synth, 2026-12-05).** ADR-0018 is behind the covers as drawn by T-0124 (lid 5 mm, 332 g, gap 2.1 mm, keepers); T-0153 amends it and restates the lid load. Tray spring fitted length is open (T-0069 amended).
@@ -83,11 +93,11 @@ second, cheaper pump is carried as an optional comparison.
 
 | Axis | What moves | Drive | Travel, 3 × 2 wall | Tag |
 | --- | --- | --- | --- | --- |
-| Track (along the wall) | A cart carrying the mast | Toothed belt; cart on wheels on one bought aluminium rail in the base | 649 mm | drive ADR-0003; rail position and travel ADR-0016 [derived from assumed] |
+| Track (along the wall) | A cart carrying the mast | **A steel pinion on a motor riding the cart, on a rack printed into every base** (no belt); cart on wheels on bought aluminium rail in the base, one piece per column | 649 mm; 216 mm more or less per column | ADR-0027 and its Amendment 1 [derived from assumed]; backlash, wear and the step at a seam unmeasured: B-006 (proposed) |
 | Lift (up and down) | A carriage on the mast | Leadscrew, 8 mm per turn; a 2 mm per turn screw is the drop-in fallback | 141 mm | ADR-0003; travel ADR-0016 [derived] |
 | Reach (front to back) | The head, along a fixed beam | Toothed belt | 117 mm | ADR-0016 [derived]; ADR-0003 had a sliding arm with 200 mm |
 
-All three use the same common stepper motor. A card must land within **±0.75 mm** of a pocket's centre in both
+The lift uses a common 48 mm stepper motor, the track its 39 mm sibling (the 48 mm one is 9 mm too tall to stand under the bins, [derived] ADR-0027 Amendment 1) and the reach a smaller one (ADR-0016 Amendment 3). The track always arrives at a pocket from the same side, which takes the gear's play (0.2 to 0.7 mm [derived from assumed]) out of the position. A card must land within **±0.75 mm** of a pocket's centre in both
 directions; the 2.5 mm funnel at each pocket mouth swallows the rest [derived in ADR-0003; funnel fit shown in
 finding T-0057]. Pocket positions are **calibrated on the built machine**, not taken from the drawings, because
 printed parts are not accurate enough across 650 mm.
@@ -98,7 +108,7 @@ fast screw really holds is B-002 steps 19 and 20.
 
 **Evidence:** [ADR-0003](../../docs/decisions/ADR-0003-axes.md), finding [T-0011](findings/T-0011.md),
 [ADR-0016](../../docs/decisions/ADR-0016-bin-module-mechanics.md). **Judgment call?** Yes: a bought rail that is
-swapped for a longer one when the wall grows, instead of a printed track that grows with each bin.
+swapped for a longer one when the wall grows, instead of a printed track that grows with each bin. **Reversed by Tyler's O-5 and ADR-0027: the rail is in column lengths and the rack is printed, so the track grows with each column.** New call (T-0166): a wider cap instead of redesigning the reach motor's place.
 
 ### 3. Pocket size, depth and layout; overall machine envelope
 
@@ -115,21 +125,23 @@ move between levels. It cannot: a rigid arm long enough to reach the front row n
 card is 63.5 mm wide where the space is 47 mm [derived]. So:
 
 - The reach is a **fixed beam** over the pockets; the head slides along it.
-- The retriever changes level in a **lift tower**, a floorless module 120 mm wide at the left end. A 50 mm cap
-  closes the right end. The moving parts are wider than a column of pockets, so both ends need a module in any case.
+- The retriever changes level in a **lift tower**, a floorless module 120 mm wide at the left end. An **82 mm cap**
+  (50 before ADR-0027 Amendment 1) closes the right end and moves outward when a column is added. The moving parts are wider than a column of pockets, so both ends need a module in any case.
 - Bins are **100 mm tall** (they were 90), which leaves 15 mm above the pocket walls for the beam and its belt.
 - The retriever can **release** a tray so it pops about 18 mm out; it cannot push the whole pile out. In the MVP
   you press the tray face.
 
 | | 3 wide × 2 high (MVP) | Tag |
 | --- | --- | --- |
-| Outside size | 818 × 247 × 273 mm | [derived from assumed], ADR-0016 Amendment 1; as drawn, finding T-0067 |
+| Outside size | **850** × 247 × 273 mm (drawn today: 818 × 247 × 275, before ADR-0027); 250 mm deep at each column seam's post | [derived from assumed], ADR-0027 Amendment 1, `section_check.py`; depth as drawn, finding T-0067 |
+| How the wall grows (ADR-0027) | A starter (tower, two columns, cap) of 634 mm; each added column is 216 mm and 12 pockets, up to four columns (1,066 mm, 41 storage pockets). A new base is pushed on from the right: its rack and its track rail piece meet the ones before; then bins, a joint frame carrying the column's top rail piece (placed by hand), lid, back cover, and the cap moves to the new end. The machine drives to the cap and counts its columns from the travel | [derived from assumed]; nothing drawn (T-0167) or measured (B-006 proposed) |
+| What holds the top rail in a growing wall | A printed L at every column's right edge: a strut in the lids' thickness to the bin fronts and a 20 × 6 mm post down the back. Cup height changes 0.013 mm with it against a limit of 0.015: a thin margin that rests on the bin fronts' stiffness | [derived from assumed]; B-005 measures the bin fronts |
 | One bin | 216 × 247 × 100 mm with its back panel; the printed body is 216 × 197 (fits the A1's 250 mm) | [measured in CAD, finding T-0067] |
 | Pocket positions | 36; 29 for storage after trays, scratch and the photo station | ADR-0013, ADR-0015 |
 | Extra time to change level | about 2.5 s on average; 0.7 s when filing from the feed tray | [derived]; track speed 200 mm/s [assumed] |
 | What carries an upper bin | The front 19 mm of the bin below: a shelf, stiffened by a web on each land between front pockets. A full bin's rear row sits 0.04 mm lower than an empty one's | [derived from assumed PLA]; B-005 measures it |
 | What holds the mast upright | A roller on the mast's cap (two 5 mm ball bearings on a pin) runs in the top rail's slot. It carries 1.7 to 2.65 N, always backward; without it the cup's height would change 0.065 mm between rows, with it 0.012 mm | [derived from assumed masses and wheel stiffness], ADR-0016 Amendment 2; bearing and pin sizes [verified there] |
-| How the rails are joined | Both rails are 800 mm and drop into a printed socket at the tower and at the cap, with a snap and an end stop; the track rail also lies on the base saddles. No rail load passes through a cover | [derived], ADR-0016 Amendment 2; fits `[assumed]` until B-003 |
+| How the rails are joined | **ADR-0027:** both rails are in pieces, 543 mm in the starter and 216 mm per added column, each flush with its column; ends meet on a wedge rib, sprung toward the tower's stop. (Drawn today, before ADR-0027: two 800 mm rails in sockets at the tower and the cap.) No rail load passes through a cover | [derived], ADR-0016 Amendment 2; fits `[assumed]` until B-003 |
 | Something heavy on top | 5 kg on a lid's rear edge at mid-wall sags the top rail 1.13 mm of the 1.9 mm the beam has; the room is gone at 8.4 kg. The follower lets the rail come down the whole 1.9 mm | [derived], `cover_check.py`, span read from the drawing |
 | Covers (ADR-0018) | The top (five plates) and the back (three covers, one per column) lift off by hand, two magnet pairs each. Fronts, tower, cap, bases and rails stay: they carry load. The lids' rear edge rests on the top guide rail | magnet [verified, ADR-0018]; hold through plastic [assumed] |
 | Reaching a stuck or dropped card | Top level: lift a lid. Bottom level, corridor and base: take a back cover off, so the machine is turned round. Not unplugged: a loop of switches stops every move while a cover is off | [derived], ADR-0018; reach not tried by hand |
