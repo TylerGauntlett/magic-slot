@@ -136,14 +136,19 @@ def main() -> int:
     )
     check("motion.export (samples)", lambda: d.cmd.motion.export(study="Lift study", path=str(out / "lift_study.json"), samples=11))
 
+    for sub in ("urdf", "mjcf", "urdf2", "mjcf2", "a", "b", "c"):
+        (out / sub).mkdir(exist_ok=True)
     check("export URDF", lambda: d.cmd.file.export_urdf(path=str(out / "urdf" / "tray_card.urdf")))
     check("URDF contents", lambda: describe_robot_xml(out / "urdf" / "tray_card.urdf"), lambda v: "prismatic" in v["joint_types"])
     check("export MJCF", lambda: d.cmd.file.export_mjcf(path=str(out / "mjcf" / "tray_card.xml")))
     check("MJCF contents", lambda: describe_robot_xml(out / "mjcf" / "tray_card.xml"), lambda v: "slide" in v["joint_types"])
+    check("export URDF and MJCF again: same bytes?", lambda: export_twice(d, out))
+    check("MuJoCo loads the MJCF and drives the slide", lambda: mujoco_check(out / "mjcf" / "tray_card.xml"), lambda v: v.get("ok"))
+    check("MuJoCo loads the URDF", lambda: mujoco_check(out / "urdf" / "tray_card.urdf"), lambda v: v.get("ok"))
     check("export STL (whole design) twice", lambda: stl_twice(d, out))
 
-    check("save design as JSON", lambda: d.cmd.file.save(path=str(out / "design_a.json"), format="json"))
-    check("save design as container", lambda: d.cmd.file.save(path=str(out / "design_a.sc"), format="container"))
+    check("save design as JSON", lambda: d.cmd.file.save(path=str(out / "a" / "design.json"), format="json"))
+    check("save design as container", lambda: d.cmd.file.save(path=str(out / "a" / "design.sc"), format="container"))
     d.close()
 
     # --- Session 2: the same script again; does the saved design come out byte-identical? -------------
@@ -160,19 +165,22 @@ def main() -> int:
                 limits=[[0, TRAVEL_MM]],
             ),
         )
+        check("rebuild: same drives as session 1 (25 mm and back)", lambda: [d2.cmd.joint.drive(joint="Lift", value=25), d2.cmd.joint.drive(joint="Lift", value=0)])
         check("rebuild study", lambda: d2.cmd.motion.study(name="Lift study", steps=100, keys=[{"joint": "Lift", "points": [[0, 0], [100, TRAVEL_MM]]}]))
-        check("save rebuild as JSON", lambda: d2.cmd.file.save(path=str(out / "design_b.json"), format="json"))
+        check("save rebuild as JSON", lambda: d2.cmd.file.save(path=str(out / "b" / "design.json"), format="json"))
+        check("save rebuild as container", lambda: d2.cmd.file.save(path=str(out / "b" / "design.sc"), format="container"))
         d2.close()
-    check("JSON design: identical across two builds?", lambda: compare_text(out / "design_a.json", out / "design_b.json"))
-    check("JSON design: is it line-oriented text?", lambda: text_shape(out / "design_a.json"))
+    check("JSON design: identical across two builds?", lambda: compare_text(out / "a" / "design.json", out / "b" / "design.json"))
+    check("container design: identical across two builds?", lambda: {"same_bytes": sha(out / "a" / "design.sc") == sha(out / "b" / "design.sc"), "magic": (out / "a" / "design.sc").read_bytes()[:16].hex()})
+    check("JSON design: is it line-oriented text?", lambda: text_shape(out / "a" / "design.json"))
 
     # Session 3: open the saved JSON and save it again (round trip).
-    d3 = check("start third engine on the saved JSON", lambda: sc.headless(design=str(out / "design_a.json")))
+    d3 = check("start third engine on the saved JSON", lambda: sc.headless(design=str(out / "a" / "design.json")))
     if d3 is not None:
         check("joints after reopen", lambda: d3.cmd.joint.list())
-        check("save reopened design as JSON", lambda: d3.cmd.file.save(path=str(out / "design_c.json"), format="json"))
+        check("save reopened design as JSON", lambda: d3.cmd.file.save(path=str(out / "c" / "design.json"), format="json"))
         d3.close()
-    check("JSON design: identical after open and save?", lambda: compare_text(out / "design_a.json", out / "design_c.json"))
+    check("JSON design: identical after open and save?", lambda: compare_text(out / "a" / "design.json", out / "c" / "design.json"))
 
     # --- Session 4: static interference, the 66 mm card in the 64 mm pocket -----------------------------
     d4 = check("start fourth engine", lambda: sc.headless())
@@ -218,11 +226,52 @@ def describe_robot_xml(path: Path) -> dict:
     }
 
 
+def export_twice(d, out: Path) -> dict:
+    d.cmd.file.export_urdf(path=str(out / "urdf2" / "tray_card.urdf"))
+    d.cmd.file.export_mjcf(path=str(out / "mjcf2" / "tray_card.xml"))
+    res = {}
+    for a_dir, b_dir in (("urdf", "urdf2"), ("mjcf", "mjcf2")):
+        for f in sorted((out / a_dir).iterdir()):
+            g = out / b_dir / f.name
+            res[f"{a_dir}/{f.name}"] = g.exists() and sha(f) == sha(g)
+    return res
+
+
+def mujoco_check(path: Path) -> dict:
+    import mujoco  # pinned in requirements.txt
+
+    m = mujoco.MjModel.from_xml_path(str(path))
+    data = mujoco.MjData(m)
+    joints = []
+    for j in range(m.njnt):
+        joints.append({"name": mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, j), "type": int(m.jnt_type[j]), "range": [float(x) for x in m.jnt_range[j]], "limited": bool(m.jnt_limited[j])})
+    res = {"nbody": m.nbody, "njnt": m.njnt, "ngeom": m.ngeom, "nmesh": m.nmesh, "nu": m.nu, "joints": joints, "timestep": m.opt.timestep}
+    slide = [j for j in range(m.njnt) if m.jnt_type[j] == mujoco.mjtJoint.mjJNT_SLIDE]
+    if slide:
+        j = slide[0]
+        adr = m.jnt_qposadr[j]
+        data.qpos[adr] = 0.025  # 25 mm, if the model is in metres
+        mujoco.mj_forward(m, data)
+        body = m.jnt_bodyid[j]
+        res["body_pos_at_q_0.025"] = [round(float(x), 6) for x in data.xpos[body]]
+        data.qpos[adr] = 0.0
+        mujoco.mj_forward(m, data)
+        res["body_pos_at_q_0"] = [round(float(x), 6) for x in data.xpos[body]]
+        for _ in range(500):
+            mujoco.mj_step(m, data)
+        res["qpos_after_1s_free_fall"] = round(float(data.qpos[adr]), 6)
+        res["contacts_after_1s"] = int(data.ncon)
+    res["ok"] = m.njnt >= 1 and bool(slide)
+    return res
+
+
 def stl_twice(d, out: Path) -> dict:
     a, b = out / "stl_a.stl", out / "stl_b.stl"
     d.cmd.file.export_stl(path=str(a))
     d.cmd.file.export_stl(path=str(b))
-    return {"a": sha(a), "b": sha(b), "same": sha(a) == sha(b), "bytes": a.stat().st_size}
+    ra, rb = a.read_bytes(), b.read_bytes()
+    first = next((i for i in range(min(len(ra), len(rb))) if ra[i] != rb[i]), None)
+    return {"same": ra == rb, "bytes": len(ra), "header_a": ra[:80].decode("latin-1").rstrip("\x00 "), "header_b": rb[:80].decode("latin-1").rstrip("\x00 "), "same_after_header": ra[80:] == rb[80:], "first_differing_byte": first}
 
 
 def compare_text(a: Path, b: Path) -> dict:

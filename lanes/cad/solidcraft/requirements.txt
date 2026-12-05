@@ -1,1 +1,2 @@
 solidcraft==0.55.0
+mujoco==4.1.0
