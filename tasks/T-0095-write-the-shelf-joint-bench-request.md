@@ -3,12 +3,12 @@ id: T-0095
 title: Write bench request B-005: does the front shelf joint carry a full upper bin
 lane: cad
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: []
 needs: none
 outputs: [human/bench/B-005-shelf-joint.md, lanes/cad/findings/T-0095.md]
-claimed_by:
+claimed_by: R-20261205-0132-worker
 ---
 
 ## Goal
