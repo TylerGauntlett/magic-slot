@@ -67,7 +67,14 @@ every part by how settled it is (concept, designed, proven), and clicking a part
 - **Not shown yet** (each is a task): the retriever as designed parts (it is hatched boxes until cad registers its
   parts in the manifest, T-0112), one position per bought part (T-0110), mounts and brackets for the bought parts
   (cad), fasteners, connectors and wire gauges (T-0087), cable loops as rolling loops rather than lines, belts and
-  screw turning, a collision check along every move (T-0081).
+  screw turning.
+- **Collisions (T-0081).** The `collide` job in `demo.yml` runs `simulation/blueprint/collide.py`: the retriever's
+  envelopes from `cad/parts/retriever_envelope.py` are swept through every motion command of this session (each frame
+  carries the twin's `pose`) and through every move between the two levels, every plunge to a floor, every tray press
+  and `HOME` from everywhere, against cad's 51 printed pieces and the two rails. Any interference fails CI and names
+  the envelope, the part and the move; the step summary lists the smallest clearance per move class.
+  `simulation/blueprint/test_collide.py` proves it catches ADR-0015's retract-into-the-corridor move. The bought parts
+  in `components.json` are not obstacles yet (their positions are concept, T-0110).
 - **README pictures.** `python3 demo/preview.py` renders `preview-closed.png` and `preview-xray.png`, shown in the main
   `README.md`. Re-run it in the same PR whenever the machine's form changes (in a session: `npm i three@0.128.0`
   somewhere and pass `--three-dir`).

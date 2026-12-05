@@ -73,7 +73,9 @@ Judgment call? no (Tyler's to change: it would be a requirements change).
   is the real one (247 mm deep), and every part without a mesh is a hatched box marked "not designed yet". The
   retriever is eleven such boxes until cad registers its parts (T-0112).
 - Mounts, brackets, fasteners, connectors, wire gauges: not designed (cad, T-0087).
-- Whether any move collides: only envelope overlaps at the ends of each axis are checked. T-0081 checks every move.
+- Collisions with the bought parts: T-0081 sweeps every move against cad's printed shell and rails (no interference,
+  smallest clearance 0.2 mm, a held card past the separator lip), but `components.json`'s placeholders are not obstacles
+  until their positions live in cad's manifest (T-0110).
 - Belts and the screw turning; cable loops as rolling loops (they are drawn as lines that stretch).
 - One position per bought part: eleven are placed by both `demo/components.json` and cad's manifest. The page draws
   them once, at the manifest's place, and lists the differences (up to 33 mm) under Conflicts until T-0110. The part
