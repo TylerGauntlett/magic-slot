@@ -3,13 +3,13 @@ id: T-0118
 title: Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: fable
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0023-one-order-at-the-order-point.md, meta/PHASES.md, lanes/sys/RECORD.md, lanes/sys/findings/T-0118.md]
-claimed_by:
+claimed_by: R-20261205-0754-worker
 ---
 
 ## Goal
