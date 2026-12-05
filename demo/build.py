@@ -735,9 +735,58 @@ def extents(part: dict) -> list:
     return [sx / 2, sy / 2, sz / 2]
 
 
+VERIFIED_ANY = re.compile(r"\[verified\b[^\]]*\]")
+VERIFIED_FORM = re.compile(r"\[verified: https?://[^\s,\]]+, (\d{4}-\d{2}-\d{2})\]")
+LEADING_TAG = re.compile(r"\[(verified: https?://[^\s,\]]+, \d{4}-\d{2}-\d{2}|measured: B-\d+|assumed)\]")
+
+
+def strings(node, where=""):
+    """Every string in a JSON tree, with where it is."""
+    if isinstance(node, str):
+        yield where, node
+    elif isinstance(node, dict):
+        for k, v in node.items():
+            yield from strings(v, f"{where}.{k}" if where else k)
+    elif isinstance(node, list):
+        for k, v in enumerate(node):
+            yield from strings(v, f"{where}[{k}]")
+
+
+def tag_problems(doc: dict, today: str | None = None) -> list:
+    """Evidence tags mean what CLAUDE.md says (T-0111). Every `[verified …]` anywhere in the inventory cites a web page and
+    the date it was read, `[verified: <url>, <YYYY-MM-DD>]`, never a repo file, an ADR or 'by name'; a figure resting on
+    anything else is `[assumed]`. Every envelope's size_tag opens with its tag, so the page and the counts can read it.
+    Whether the URL is for that exact part is the author's honesty and the reviewer's check: a size borrowed from a
+    similar part is `[assumed]` with the part named in prose."""
+    import datetime
+    today = today or datetime.date.today().isoformat()
+    problems = []
+    for where, text in strings(doc):
+        for m in VERIFIED_ANY.finditer(text):
+            form = VERIFIED_FORM.fullmatch(m.group(0))
+            if not form:
+                problems.append(f"{where}: {m.group(0)[:70]!r} is not [verified: <url>, <YYYY-MM-DD>]; cite the page or call it [assumed]")
+            elif form.group(1) > today:
+                problems.append(f"{where}: verified on {form.group(1)}, a date still to come")
+    for e in doc["components"] + doc["paths"]:
+        if not LEADING_TAG.match(e.get("size_tag", "")):
+            problems.append(f"{e['id']}: size_tag must open with its evidence tag ([verified: <url>, <date>], [measured: B-xxx] or [assumed])")
+    return problems
+
+
+def tag_counts(doc: dict) -> dict:
+    """How many envelopes rest on a looked-up page, a bench measurement, or an assumption (by each size_tag's opening tag)."""
+    out = {"verified": 0, "measured": 0, "assumed": 0}
+    for e in doc["components"] + doc["paths"]:
+        m = LEADING_TAG.match(e.get("size_tag", ""))
+        if m:
+            out[m.group(1).split(":")[0]] += 1
+    return out
+
+
 def check_components(doc: dict, bom: dict) -> list:
     """Problems that fail the build: a malformed entry, a number without an evidence tag, a BOM row nobody accounts for."""
-    problems = []
+    problems = tag_problems(doc)
     cats, lane_names = set(doc["categories"]), set(board.lanes())
     ids = [e["id"] for e in doc["components"] + doc["paths"]]
     problems += [f"duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
@@ -925,7 +974,8 @@ def main() -> int:
           f"{stats['picks']} picks ({stats['retries']} retried), catalog matches machine: {stats['catalog_matches_machine']}")
     print(f"full build: {len(parts['components'])} parts and {len(parts['paths'])} runs drawn, {len(parts['excluded'])} BOM rows excluded, "
           f"{len(parts['interferences'])} envelope overlaps, {len(parts['misfits'])} misfits, {len(parts['cad_conflicts'])} conflicts in cad "
-          f"and {len(parts['known_conflicts'])} noted conflicts reported; {sum(1 for e in parts['components'] if e.get('cad'))} positions taken from cad")
+          f"and {len(parts['known_conflicts'])} noted conflicts reported; {sum(1 for e in parts['components'] if e.get('cad'))} positions taken from cad; "
+          f"envelopes {', '.join(f'{v} {k}' for k, v in tag_counts(parts).items())} (T-0111)")
     t = asm.get("totals", {})
     print(f"parts: {t.get('instances')} instances of {t.get('parts')} parts from {asm.get('folder')} ({t.get('instances_designed')} designed, "
           f"{t.get('instances_placeholder')} not designed yet, {t.get('instances_not_placed')} of those not placed), {t.get('mesh_files')} meshes; "
