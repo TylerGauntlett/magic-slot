@@ -4,13 +4,18 @@ The project gains fidelity in six phases. Each ends at a gate (`human/GATES.md`)
 agent gates**: the synthesizer ticks one when every exit criterion is met and records the evidence. **G4 and G5 are
 Tyler's**, because only he can build and use the machine. Orders and lane-report ticks are his too, but no phase waits on them.
 
+**One order, at the order point (ADR-0023).** Tyler places a single order for every bought part, after the design is
+integration tested and the plans are final (his decision, 2026-12-04). That point is **gate G3**. So no agent gate
+needs a result that only bought parts can give: bench tests with bought parts (B-001, B-002) come after G3, in F4.
+Bench tests that need nothing bought (B-003, B-004, B-005) run at any time.
+
 | Phase | Goal | Exit criteria (all required) | Gate |
 | --- | --- | --- | --- |
 | **F0 Frame** | Agree what is being built | `docs/REQUIREMENTS.md` and `docs/ARCHITECTURE.md` reviewed; MVP scope chosen; externally sourced claims evidence-tagged | **G0** architecture approved |
 | **F1 Discover** | Each lane picks its concept | Incremental ADRs for each major choice (pick head, axes, controller, camera, CAD toolchain, data model); every lane's `RECORD.md` at Proposed; risk register; bench plans B-001 (recognition) and B-002 (pick rig) written with a verified parts list; order proposal O-001 written | **G1** (agent) lane decisions made |
-| **F2 Interfaces** | Lanes can work in parallel without colliding | End-to-end simulation suite passes against the draft ICDs; every ICD in `docs/interfaces/` at `Frozen`: mechanical envelope, electrical pin map, motion command set, service API, catalog schema | **G2** (agent) interfaces frozen |
-| **F3 Subsystems** | Each subsystem proven alone | Bench results recorded and passing thresholds in `lanes/qa/thresholds.md` (needs O-001 approved and Tyler's bench work; virtual F3 work proceeds meanwhile); CAD v1 for every part passes CI (fits A1, exports clean); full-wall clearance sweep passes; firmware config and app pass the end-to-end suite, with twin parameters updated from bench results | **G3** (agent, on measured results) bench proof accepted |
-| **F4 Integrated MVP** | One complete buildable machine | `release/` complete at draft level; full BOM verified within 30 days; Tyler builds the MVP (3 × 2 wall) from the draft guide and logs every stumble in `human/bench/` | **G4** (Tyler) MVP works end to end |
+| **F2 Interfaces** | Lanes can work in parallel without colliding | End-to-end simulation suite passes against the draft ICDs (the sim report's named checks and the motion collision sweep, green at one commit: ADR-0021 decision 6); every ICD in `docs/interfaces/` at `Frozen`: mechanical envelope, electrical pin map, motion command set, service API, catalog schema | **G2** (agent) interfaces frozen |
+| **F3 Integrated without hardware** | One complete machine, designed in every part, integration tested as far as it can be with no part bought, plans final | Every line OP-1 to OP-14 of ADR-0023's checklist met at one commit of `main`. In short: G2 ticked; the hardware gate (`board`, `cad`, `sim twin`, `sim-klipper`, `service`, `vision real`, `demo` with its collision sweep, the end-to-end suite) green at that commit; CAD v1 of every printed part passes CI (fits A1, exports clean) and no part is a placeholder; every bought part drawn at its real size in the blueprint and an obstacle in the full-wall clearance sweep; everything Tyler has asked for is shown; one parts list for the machine and the bench tests, every price verified within 30 days; print set, firmware config and software at draft in `release/`; the three guides cover every part and pass a cold read for missing parts and tools; B-001 and B-002 ready to run on the order; any bench result already in hand is used; what stays unproven is written for Tyler. **No pass threshold in `lanes/qa/thresholds.md` is needed here: all stay `[assumed]`** | **G3** (agent) the order point: design integration tested, plans final |
+| **F4 Order, bench, build** | The machine exists and works | Tyler places the one order (only he does; the synthesizer says in `human/REVIEW.md` whether the order point still holds). On delivery, **bench first**: B-001 and B-002 recorded in `human/bench/` and passing the thresholds in `lanes/qa/thresholds.md`, or each failure closed by a redesign that passed the hardware gate again and, where it changes bought parts, a supplementary parts list from `bom`; measured values replace `[assumed]` ones in the twin and the hardware gate passes on them; then Tyler prints and builds the MVP (3 × 2 wall) from the draft guide and logs every stumble in `human/bench/` | **G4** (Tyler) MVP works end to end |
 | **F5 Release** | Anyone can build it | Build issues fixed; cold-read review of guide by an agent with no project context finds no blocking gaps; no `[assumed]` tags left in `release/`; every lane report ticked by Tyler and matching what was built; the 3D demo matches the release | **G5** (Tyler) release |
 
 ## What "done" means — the release bundle
@@ -34,8 +39,13 @@ Agents design; only Tyler can print, buy, assemble and measure. So:
 
 0. Simulate first. A bench request states what simulation already showed and what it cannot show.
 1. A lane writes a bench request (`meta/templates/bench.md`): what to print/buy, how to run it, what to record.
-2. Purchases are batched into order proposals (`O-001`, …) listed in `human/REVIEW.md` and approved by Tyler there.
-   Only the bench tasks that need an order wait for it.
+2. Purchases are kept as parts lists generated from `release/bom/bom.csv` and folded into **one order**, which
+   Tyler places himself at the order point (G3, ADR-0023). `human/REVIEW.md` section 3 shows what changed in the
+   lists each run and whether the order point is reached; an order is never shown as awaiting approval and never
+   marked placed without his words under `human/`. A bench test that needs bought parts waits for that order; the
+   lane carries on with `[assumed]` values. Tyler may order the bench tests' lines sooner by saying so.
 3. Tyler reports results (edit the file, or tell a chat session to record them).
-4. The synthesizer feeds results back into tasks. A failed bench test produces a redesign task, not a waiver.
+4. The synthesizer feeds results back into tasks. A failed bench test produces a redesign task, not a waiver. If the
+   redesign changes bought parts, `bom` writes a supplementary parts list (only the lines to add, and which bought
+   lines become spare), shown in `human/REVIEW.md` like any other change; Tyler places it (ADR-0023 decision 7).
 5. Measured values replace `[assumed]` parameters in the twin (`sim` lane), so later simulation reflects the real machine.
