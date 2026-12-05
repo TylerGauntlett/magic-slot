@@ -49,8 +49,8 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The `demo` workflow
-was green on `main` at 15:42 UTC, before this run's last three merges; the run on the final commit had not finished when this page was written.
+**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
+2026-12-05 at about 16:05 UTC, after all eight of this run's merges (build, collision check, pictures and deploy green).
 
 **New since the last run:**
 
