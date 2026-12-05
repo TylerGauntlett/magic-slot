@@ -3,7 +3,7 @@ id: T-0082
 title: Take move times from distance and the firmware limits
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

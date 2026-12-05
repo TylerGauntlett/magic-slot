@@ -3,7 +3,7 @@ id: T-0093
 title: Decide what carries an upper level, and bring ADR-0016 to the drawn shell
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

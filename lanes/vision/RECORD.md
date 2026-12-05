@@ -267,7 +267,8 @@ Each is in `human/REVIEW.md` under the same number, except the last two, which a
 
 ## Waiting on the physical world
 
-- **Order O-001** (awaiting your approval in `human/REVIEW.md`) carries both cameras, the LED strip and its clip
+- **Order O-001** (parts list approved by Tyler on 2026-12-04; he orders once, when the design is integration tested
+  and the plans are final) carries both cameras, the LED strip and its clip
   leads. Nothing in this lane can be tested on hardware until it arrives.
 - **Bench test B-001** (`human/bench/B-001-recognition-bench.md`), after O-001. Part A: is the picture sharp,
   even and free of glare, and which lens. Part B: accuracy on 100 real cards and seconds per card on the Pi. Its

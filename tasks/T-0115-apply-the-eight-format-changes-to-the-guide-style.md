@@ -36,3 +36,7 @@ T-0106 wrote 17 real steps and the format bent in eight places. Decide each, cha
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1903-synth from the findings merged on 2026-12-04.
+
+## Amended by R-20261205-0041-synth (2026-12-05)
+
+From T-0093: close chapter 12's `OPEN` in `release/guide/ASSEMBLY.md`: the top guide rail goes into its end seats on the tower and cap with the mast's follower in the slot, then the lids press on from above. Upper-bin steps use the printed prop (59 mm, stands on the rear pocket walls of the bin below); back panels go on after the bins. The parts are not drawn yet (T-0121): name them as in ADR-0016 Amendment 1.

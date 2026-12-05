@@ -247,7 +247,8 @@ first three can be shown in CI. The rest needs the bench.
 
 ## Waiting on the physical world
 
-- **O-001, the bench order** (awaiting Tyler's approval) carries the control board and one motor. Until it arrives
+- **O-001, the bench parts list** (approved by Tyler on 2026-12-04; he orders once, when the design is integration
+  tested and the plans are final) carries the control board and no motor (motors are O-002). Until it arrives
   no configuration can be flashed or run on real hardware.
 - **B-002, pick rig, stage 2** (lift axis; its parts are not yet priced, T-0077 then O-002) is where the firmware
   first matters: `TOUCH`, `GRIP`, `RELEASE`, `LIFT` on a real lift; touch repeatability from Klipper's own

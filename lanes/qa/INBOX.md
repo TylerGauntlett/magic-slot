@@ -42,3 +42,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0046: simulated numbers are "computed from `[assumed]`", never `[measured]`; the end-to-end suite re-passes at G3 at your thresholds; the sim report cites B-002 step 23 → see `lanes/sim/RECORD.md`
 - from T-0038 and T-0106: `check_guides.py` runs in no workflow (T-0114) → see `lanes/docs/findings/T-0106.md`
 - from T-0079 run log: `lock.py pick` offered a task with review over its cap (added to T-0107) → see `sync/runs/R-20261204-1832-worker.md`
+- from T-0082: TH-T1 (100 cards in 30 min) and TH-T3 (15 s a move, mean) are not met by the configuration as written: 32 to 41 min and 21.0 s at 85 % full, all `[assumed]`; B-002 stage 2 should bring back touch speed against TH-H2, real speed and acceleration of track and lift, and vacuum build time (T-0113) → see `lanes/sim/findings/T-0082.md`
+- from T-0093: B-005 needs a pass line; proposed: back edge drops under 0.3 mm with the bin's load on, and the rear row changes under 0.1 mm between loaded and unloaded (T-0095) → see `lanes/mech/findings/T-0093.md`

@@ -6,6 +6,14 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+**Status note (R-20261205-0041-synth, 2026-12-05).** T-0082 merged after this report was written: the twin no longer
+charges a flat 12 s per move. Every command is timed from its distance and the firmware's limits
+(`simulation/twin/movetime.py`, checked against Klipper's own planner in CI), and on those `[assumed]` limits filing
+100 cards takes 32 to 41 minutes and a first 100-card deck pull about 21 hours (`simulation/twin/TIMES.md`). The twin
+suite on `main` is 94 passed with 3 expected failures; two of those wait for T-0104. Tyler has since said he orders
+once, when the design is integration tested and the plans are final, so the line "the hardware gate gates G2 and the
+machine order, not O-001 or O-002" is under review in T-0118.
+
 Written by R-20261204-1844-worker (T-0046) against `main` at commit 20a15be. It gathers what tasks T-0040, T-0041 and
 T-0063 built and decides three things that were still open in ADR-0007: which of its eight proposed layers the
 project keeps, what a passing simulation may be quoted as evidence for, and which checks stand between the design
@@ -209,7 +217,7 @@ Nothing in this lane is blocked. Each bench result below replaces assumed lines 
 
 | Bench test | State | What the twin uses until then |
 | --- | --- | --- |
-| B-002 pick rig, stage 1 (needs order O-001, awaiting your approval) | Written | Missed, double and jam rates of 0 by default, or 2 %, 1 %, 0.5 % for exercise `[assumed]`; vacuum "card held" below −10 kPa `[assumed]` |
+| B-002 pick rig, stage 1 (needs the O-001 parts; Tyler approved the list on 2026-12-04 and orders once, when the design is integration tested and the plans are final) | Written | Missed, double and jam rates of 0 by default, or 2 %, 1 %, 0.5 % for exercise `[assumed]`; vacuum "card held" below −10 kPa `[assumed]` |
 | B-002 stage 2, lift axis (needs O-002, not yet written) | Written | Touch noise 0.05 mm `[assumed]`; waits of 0.3 s for vacuum and release and 5 s per picture `[assumed]`; lift 50 mm/s, track 200 mm/s and the other firmware limits `[assumed]` (move times are worked out from them, T-0082); the lift holds when unpowered `[assumed]` |
 | B-002 step 23, tray seat (proposed, not yet in the request) | Proposed | An unlatched tray stops 2.0 mm out; a released tray pops 18 mm `[assumed]` |
 | B-003 tolerance coupon (runnable now, nothing to buy) | Written | Placement error ±0.75 mm, mouth lead-in 2.5 mm per side `[assumed]` |

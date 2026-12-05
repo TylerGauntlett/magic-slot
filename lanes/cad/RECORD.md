@@ -27,7 +27,10 @@ for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open abo
 >   T-0080 draws the demo from these parts.
 > - Whether an upper bin stays on the front shelf (lintel and clips) is `mech`'s to confirm in T-0093; the sag
 >   figures are calculations on assumed PLA until bench request B-005 (T-0095) is printed and loaded.
-> - ADR-0016, ICD-01 and the mech report still say 244 mm (T-0093, T-0094).
+> - ICD-01 still says 244 mm (T-0094); ADR-0016 and the mech report say 247 since T-0093.
+> - **2026-12-05 (T-0093 merged):** `mech` kept the front shelf and added a 3 mm web on each land between front
+>   pockets, end seats for the top guide rail on the tower and cap, a 59 mm assembly prop, and a rule that a carried
+>   card crosses the wall only over the rear row. None is drawn yet: T-0121. B-005 must test the webbed joint.
 
 ## Summary
 

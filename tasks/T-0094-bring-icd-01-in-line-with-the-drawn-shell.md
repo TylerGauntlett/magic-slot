@@ -46,3 +46,9 @@ From T-0072: `Z_home` is the top of the lift (ADR-0020).
 ## Amended by R-20261204-1903-synth (2026-12-04)
 
 From T-0079: the twin's lift reach is 41.3 mm against the headroom table's cup lip at 43.1 / 40.1 mm, a 1.2 mm difference; settle it here. From T-0090: ADR-0016 step 23's 0.6 mm tray re-seat is the design target; the bench pass is now ±0.7 mm (TH-Y1) and droop under 1.5 mm (TH-Y5), conditional on the lead-in test TH-P14. Reword step 23 and drop ICD-01 section 5's note "qa proposes ±0.25 and 1.0".
+
+## Amended by R-20261205-0041-synth (2026-12-05)
+
+From T-0082: reserve one scratch pocket on each level in ICD-01 section 3 (today 20 and 21, both on the top level), or say why not; the twin's figures are 97 % fewer level changes and 4 h off a 22 h first pull (`lanes/sim/findings/T-0082.md`). This closes conflict 9; the twin's layout follows in lane `sim`.
+
+From T-0093 (merged): ADR-0016 Amendment 1 is now the mech source. ICD-01 takes 247 mm (3 + 194 + 47 + 3), the head and beam behind y = 18.5 mm, the land webs, the top guide rail carried by tower and cap, and the carried-card travel rule as a constraint on ICD-03.

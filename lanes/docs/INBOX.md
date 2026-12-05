@@ -35,3 +35,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0106: (own lane) eight format changes proposed, checker gaps (T-0115); chapter 10's tray steps can be written once T-0069 places the latch; chapter 12 waits on how the lids go on (T-0093) and what holds a pane → see `lanes/docs/findings/T-0106.md`
 - from T-0090: "Set up the Pi" is written twice, in B-001 and B-002; the setup guide should be the one place → see `lanes/qa/findings/T-0090.md`
 - from T-0103: the builder's guide can take part names and ids from `demo/components.json` → see `lanes/demo/findings/T-0103.md`
+- from T-0093: chapter 12's `OPEN` is answered: rail into its end seats with the follower in the slot, then lids pressed on; upper-bin steps use a printed prop and back panels go on after the bins (T-0115) → see `lanes/mech/findings/T-0093.md`
