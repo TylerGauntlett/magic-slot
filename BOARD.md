@@ -27,6 +27,7 @@ Gates ticked: G0, G1
 - `T-0142` [elec] P1 — Put the machine's screen in the electrical interface: socket, pins, power and cable
 - `T-0147` [cad] P1 — Draw ADR-0016 Amendment 2: the roller on the mast cap, the drop-in rail sockets, 800 mm rails and the 236 mm column
 - `T-0149` [app] P1 — Make a timeout or a dropped connection end in FAULT, and bound the pump while a fault holds a card
+- `T-0155` [sys] P1 — Decide how the wall grows one 1 × 2 column at a time (R10, R12, R15, R16)
 - `T-0042` [sim] P2 — Build the synthetic camera
 - `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
 - `T-0052` [elec] P2 — Verify the control board's electrical limits
@@ -220,6 +221,7 @@ Gates ticked: G0, G1
 | --- | --- | --- | --- | --- |
 | [T-0045](tasks/T-0045-build-the-end-to-end-integration-suite.md) | sim | todo | waits on T-0042, T-0043 | Build the end-to-end integration suite |
 | [T-0154](tasks/T-0154-list-what-stands-between-each-icd-and-frozen.md) | sys | ready |  | List what stands between each interface document and Frozen |
+| [T-0155](tasks/T-0155-decide-how-the-wall-grows-by-columns.md) | sys | ready |  | Decide how the wall grows one 1 × 2 column at a time (R10, R12, R15, R16) |
 
 ## F3
 

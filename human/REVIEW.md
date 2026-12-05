@@ -49,6 +49,23 @@ Everything else is for you to look at when you like and override if you disagree
 
    I read "no rendering software, no physics engine" (ADR-0017) as still standing, and "considering" and
    "potentially" as decided, since you answered "All 3" (C-140). Say so if either is wrong.
+8. **Your change of 2026-12-05, later (O-5): the wall grows one 1 × 2 column at a time.** Recorded by human-assist
+   R-20261205-1900. Your words:
+
+   > "add a new requirement to the machine to ensure the boxes are modular and new ones can be added to the end. i
+   > envision the 2x2 being the smallest configuration (meaning all the components must fit in the base of only the
+   > first 2), then the additional 1x2 boxes can be added (meaning the right most boxes today when looking at it could
+   > be added). These should connect together such that the rail is automatically extended and contained within the
+   > box. this would allow the machine to "grow" in 1x2 sets as needed (this increases capacity with each box). the
+   > system should be able to detect how many boxes are connected and utalize the additional storage"
+
+   **Requirements changed** (`docs/REQUIREMENTS.md`): R10 (grows by 1 × 2 columns at the right end; smallest is 2 × 2)
+   and R12 (the MVP 3 × 2 is now built as the starter plus one add-on) amended; R15 (all components in the starter's
+   base; each column carries its own rail, extended by joining) and R16 (the machine detects the columns and uses
+   them) added. How the design meets it: T-0155 (sys, priority 1), which then hands work to the other lanes.
+   My readings: growth is now sideways only (upward moved to Out of scope); "the rail" covers both the track rail and
+   the top rail; the lift tower stays part of the starter if the design keeps it. Biggest consequence: today's single
+   toothed belt along the wall cannot extend by itself, so the track drive changes. Say so if a reading is wrong.
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
