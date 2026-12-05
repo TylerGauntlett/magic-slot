@@ -9,7 +9,7 @@ model: fable
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0018-access-for-jams.md, lanes/mech/findings/T-0070.md]
-claimed_by: R-20261205-0251-worker
+claimed_by: R-20261205-0901-worker
 ---
 
 ## Goal
