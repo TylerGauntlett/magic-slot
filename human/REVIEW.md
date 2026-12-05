@@ -16,7 +16,7 @@ Everything else is for you to look at when you like and override if you disagree
 3. **One decision this run changes the plan you were shown, so look at it first: C-148.** Ordering once, at the
    end, means the suction pick is no longer proven on a small bench order before the machine's parts are bought.
    The bench parts stay a marked subset of the one list, so you can say "order the bench parts now" on any day.
-4. **Your four changes of 2026-12-05: one is partly built, three are in the queue.** Your words, recorded by the
+4. **Your four changes of 2026-12-05: two are partly built, two are in the queue.** Your words, recorded by the
    human-assist session R-20261205-0135 after you looked at the demo:
 
    > "I'm considering things like magnetic covers around the body so the external walls can be quickly removed to get to
@@ -42,7 +42,8 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. @@PUBLISHED@@
+**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from
+`main` on 2026-12-05 at 09:07 UTC, after this run's nine merges (build, collision check, pictures and deploy all green).
 
 **New since the last run:**
 
