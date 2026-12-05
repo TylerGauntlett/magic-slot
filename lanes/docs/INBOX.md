@@ -40,3 +40,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0080: guide pictures can now be rendered from the real pieces (`show(instById[id])`); the retriever is hatched boxes until T-0112 → see `lanes/demo/findings/T-0080.md`
 - from T-0098: the setup guide needs a calibration chapter: pockets empty, lid on, about 25 minutes unattended `[derived from assumed]`, repeated when a bin is moved or a verify fails → see `docs/interfaces/ICD-03-motion.md` section 6
 - from Tyler's overrides O-1 and O-2 (2026-12-05): covers held by magnets and a screen on the machine change assembly, access and the user manual once T-0070 and T-0125 decide them → see `human/REVIEW.md` section 0
+- from T-0118: open the assembly guide with "bench first, then print the wall" and the tools the builder must own (T-0115 amended) → see `lanes/sys/findings/T-0118.md`
+- from T-0121: top tower and cap segments differ from the lower ones; rail laid in from the front; lids have ribs, not snaps; the prop is P-011 → see `lanes/cad/findings/T-0121.md`
+- from T-0086: the listed route needs two hand cuts in aluminium and a screw trim; a hacksaw and mitre box are not in the register (T-0115 decides) → see `lanes/bom/findings/T-0086.md`
+- from T-0083: guide pictures can be rendered and published by CI instead of committed → see `lanes/demo/findings/T-0083.md`
+- from T-0070: covers, magnet polarity and which side to open belong in both guides (T-0115 amended) → see `lanes/mech/findings/T-0070.md`

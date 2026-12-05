@@ -41,3 +41,7 @@ Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058,
 ## Added by R-20261204-1503-synth
 
 ICD-02 now exists (`docs/interfaces/ICD-02-electrical.md`, Draft); **`elec` owns it**. It puts one series tray loop on Pi GPIO 17 `[assumed]` (conflict 5): confirm it or move it to a board input, and edit the ICD. O-001 buys two S-015 switches; say in Impacts how many more the trays need.
+
+## Amended by R-20261205-0916-synth (2026-12-05)
+
+- ADR-0018 (T-0070) adds a cover loop: eight reed sensors in series on one input, wired up the tower's rear corner and along the top rail's rear slot. Choose the normally open part `[verified: url, date]` (S-042, about $42 for eight `[assumed]`), the input, the wire path, and ICD-02. **Show that a sensor opens when its cover leaves**: as drawn it sits beside a magnet pair whose fixed half stays, so it may never see the cover go (give the cover its own magnet away from the keepers, or another arrangement).

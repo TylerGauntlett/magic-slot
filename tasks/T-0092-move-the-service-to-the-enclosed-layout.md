@@ -3,7 +3,7 @@ id: T-0092
 title: Move the service to the enclosed layout, drive the photo station, then make it the twin's default
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: [T-0091]
 needs: none

@@ -10,6 +10,7 @@ errors, whether the firmware is homed, and the tray switches. Twin ground truth 
 It runs on the enclosed machine of ADR-0015 and ADR-0016 (T-0092): feed, retrieved and reject piles on front trays
 28, 29 and 30, scratch pockets 20 and 21, and a photo station (position 19, camera below) where the camera reads a
 card only with the lights on. Firmware commands are the names of ICD-03 section 1; `test_icd03.py` holds them to it.
+What the firmware says back (error text, the touch height in its negative Z) is read through `motion.py` (T-0105).
 
 Numbers tagged [assumed] are placeholders owned by other tasks (lanes/qa/thresholds.md, B-002 bench).
 """
@@ -22,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "simulation" / "twin"))
 
 import catalog  # noqa: E402  (ICD-05 schema and replay, executed from the ICD's own text)
+import motion  # noqa: E402  (ICD-03 sections 2 and 3: error names, Klipper's messages, the floor table)
 import params as P  # noqa: E402
 from twin import MotionError  # noqa: E402
 
@@ -74,7 +76,8 @@ SEEN: set[tuple[str, str, str]] = set()     # every transition any Machine has t
 
 class Stop(Exception):
     """A card cycle ended without the planned move. `kind`: input_empty, floor, empty, suspect, tray_open,
-    jam_at_source, missed, jam, loose, fault, busy."""
+    jam_at_source, missed, jam, loose, fault, busy. After `fault` the state says what next: `IDLE` re-plan, `FAULT`
+    a person must look at the machine (`fault_cleared`), `JAMMED` or `LOOSE` as for a jam or a loose card."""
 
     def __init__(self, kind: str, pocket: int | None = None):
         super().__init__(f"{kind}" + (f" at pocket {pocket}" if pocket is not None else ""))
@@ -96,6 +99,9 @@ class Machine:
         self.trays = {self.input, self.output, self.reject}      # ADR-0015 addendum 2: three front trays
         self.trays_open: set[int] = set()                        # trays whose seated switch reads open (ICD-02, read by the Pi)
         self.hook = lambda name: None                            # tests interrupt a cycle here (power cut, drop)
+        self.floors = motion.FloorTable(twin.pockets.values(), self.trays)   # ICD-03 section 2: Z to height above the floor
+        self.must_home = False                                   # a probe error or a not-homed refusal: HOME before anything moves
+        self.fault: str | None = None                            # in FAULT: why (switch_failed, home_failed)
         self.state, self.trace = "BOOT", []
         self.retries = 0
         self._startup()
@@ -179,13 +185,12 @@ class Machine:
         stands. An empty-cup touch re-baselines the stored height."""
         known = self.expected(pocket)
         for sample in (1, 2):
-            measured = self.twin.touch()
+            measured = self._read_touch(pocket)                   # a second TOUCH with the head down backs off 3 mm itself
             if measured > self._mouth(pocket):
                 return "mouth", measured, 0
             want = None if known is None else known + carrying * T
             if want is None or abs(measured - want) <= MISMATCH_MM or sample == 2:
                 break
-            self.twin.lift()                                      # disagreement: raise and touch once more
         if carrying == 0:                                         # a place is stored with its move row, in one transaction
             self._set_height(pocket, measured)
         if carrying == 0 and measured < T / 2:
@@ -199,12 +204,36 @@ class Machine:
     def _mouth(self, pocket: int) -> float:
         return in_mouth_mm(pocket in self.trays)
 
+    def _read_touch(self, pocket: int) -> float:
+        """`TOUCH` (never with `EXPECT` yet: the twin does not model it, T-0140, and its fast approach is unguarded
+        against a lodged card, T-0137), then the trip height from `_CC.touch_z` (the twin's `last_probe_z`), in
+        ICD-03's Z with zero at the top, turned into mm above this pocket's floor by the service's floor table."""
+        self.twin.touch()
+        return self.floors.height(pocket, self.twin.last_probe_z)
+
     def _probe(self, pocket: int) -> float:
         """Recovery: an empty-cup touch that only measures."""
+        self._ready()
         self.twin.goto_pocket(pocket)
-        measured = self.twin.touch()
+        measured = self._read_touch(pocket)
         self.twin.lift()
         return measured
+
+    # ---- homing -----------------------------------------------------------------------------------
+
+    def _home(self) -> None:
+        """`HOME`. A failure is raised as `motion.HomeFailed`, so recovery knows the command, not only the text."""
+        try:
+            self.twin.home()
+        except MotionError as err:
+            raise motion.HomeFailed(err) from err
+        self.must_home = False
+
+    def _ready(self) -> None:
+        """`HOME` first when the firmware is not homed (`toolhead.homed_axes`: it released the motors after 600 s
+        idle, ICD-03 section 4) or the service knows it must (a probe error or a not-homed refusal, T-0109)."""
+        if self.must_home or not self.twin.homed:
+            self._home()
 
     # ---- startup, trays ----------------------------------------------------------------------------
 
@@ -216,7 +245,7 @@ class Machine:
             self._go("RECOVER", "journal_found")
             self._recover()
         else:
-            self.twin.home()
+            self._home()
             self._go("IDLE", "journal_empty")
 
     def tray_opened(self, pocket: int) -> None:
@@ -261,9 +290,9 @@ class Machine:
         try:
             self._pick(ctx)
             return self._deliver(ctx)
-        except MotionError:
+        except MotionError as err:
             self._go("RECOVER", "motion_error")
-            resumed = self._recover(choose_dst)
+            resumed = self._recover(choose_dst, err)
             if resumed is None:
                 raise Stop("fault", src)
             return resumed
@@ -271,6 +300,7 @@ class Machine:
     def _pick(self, ctx: dict) -> None:
         t, src, kind = self.twin, ctx["src"], ctx["kind"]
         self._go("TO_SRC", "start")
+        self._ready()                                             # a job after an idle park starts with HOME
         t.goto_pocket(src)
         for attempt in range(PICK_ATTEMPTS):
             found, h0, _ = self._touch(src, carrying=0)
@@ -539,9 +569,9 @@ class Machine:
         want = self.expected(src)                                 # already lowered for the suspected second card
         try:
             at_src = self._probe(src)
-        except MotionError:                                       # nothing is in flight: re-home; both pockets stay suspect
+        except MotionError as err:                                # nothing is in flight: re-home; both pockets stay suspect
             self._go("RECOVER", "motion_error")
-            self._recover()
+            self._recover(err=err)
             return
         self._set_height(src, at_src if at_src <= self._mouth(src) else None)
         second = self._top(src)
@@ -645,9 +675,9 @@ class Machine:
         self._clear_journal()
         try:
             measured = self._probe(pocket)
-        except MotionError:                                       # the catalog is already written; the pocket stays suspect
+        except MotionError as err:                                # the catalog is already written; the pocket stays suspect
             self._go("RECOVER", "motion_error")
-            self._recover()
+            self._recover(err=err)
             return
         self._set_height(pocket, measured if measured <= self._mouth(pocket) else None)
         cause = self.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (pocket,)).fetchone()[0]
@@ -664,26 +694,54 @@ class Machine:
         if self.state != "LOOSE":
             raise Stop("busy")
         self._clear_journal()
-        self.twin.home()
+        self._home()
         self._go("IDLE", "person_confirmed")
+
+    def fault_cleared(self) -> dict | None:
+        """A person has looked at the machine after a `FAULT` (a cup switch that never tripped or was already
+        pressed, or a failed `HOME`) and says it is fixed. Recovery runs again from the journal, `HOME` first; a card
+        still on the cup is carried on to its destination. Returns the cycle's result if it was finished."""
+        if self.state != "FAULT":
+            raise Stop("busy")
+        self.fault, self.must_home = None, True
+        self._go("RECOVER", "person_repaired")
+        return self._recover()
 
     # ---- recovery --------------------------------------------------------------------------------------
 
-    def _recover(self, choose_dst=None) -> dict | None:
-        """Entered at startup when the journal holds a cycle, and after any motion error. Returns the cycle's
-        result if it could be finished, else None."""
+    def _recover(self, choose_dst=None, err: BaseException | None = None) -> dict | None:
+        """Entered at startup when the journal holds a cycle, after any motion error (`err`), and when a person has
+        cleared a fault. Returns the cycle's result if it could be finished, else None."""
+        kind = motion.classify(err)
+        self.must_home = self.must_home or motion.needs_home(kind)
+        try:
+            return self._recover_steps(choose_dst, kind)
+        except motion.HomeFailed:                                 # Klipper switched the motors off: a person must look
+            self.fault = "home_failed"
+            self._go("FAULT", "home_failed")
+            return None
+
+    def _recover_steps(self, choose_dst, kind: str | None) -> dict | None:
         t, j = self.twin, self._inflight()
+        if kind == "home_failed":
+            raise motion.HomeFailed(MotionError(None, "HOME"))
+        if kind in motion.SWITCH_FAILED:                          # no EXPECT was sent, so the switch has failed (ICD-03 3 b)
+            self._home()                                          # out of the pocket; a card on the cup stays there, pump on
+            self.fault = "switch_failed"
+            self._go("FAULT", "switch_failed")
+            return None
         if j is None:                                             # the error came before anything was gripped
-            t.home()
+            self._home()
             self._go("IDLE", "nothing_in_flight")
             return None
         ctx = dict(j, choose_dst=choose_dst)
         if j["phase"] in ("jammed", "loose"):                     # still waiting for a person
-            t.home()
+            self._home()
             self._go("JAMMED" if j["phase"] == "jammed" else "LOOSE", "still_waiting")
             return None
         src, dst, h0 = j["src"], j["dst"], j["src_h0"]
-        if t.homed and t.vacuum_ok():                             # only the service stopped: the card is still on the cup
+        if (t.homed or self.must_home) and t.vacuum_ok():         # the firmware is up and the card is still on the cup
+            self._ready()                                         # HOME after a probe error; the card stays on the cup
             t.lift()
             if j["phase"] == "picking":
                 self._set_height(src, h0 - T)
@@ -691,7 +749,7 @@ class Machine:
             self._go("CARRY", "card_still_held")
             return self._deliver(ctx)
         t.release()                                               # pump and valve are off anyway; make the outputs agree
-        t.home()
+        self._home()
         near = lambda a, b: b is not None and abs(a - b) <= MISMATCH_MM
         at_src = self._probe(src)
         if at_src > self._mouth(src):                                  # it fell back onto its own pocket and lodged

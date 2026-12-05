@@ -3,7 +3,7 @@ id: T-0110
 title: State each bought part's position once: bring the blueprint's inventory in line with cad's manifest
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 0
 depends_on: []
 needs: none

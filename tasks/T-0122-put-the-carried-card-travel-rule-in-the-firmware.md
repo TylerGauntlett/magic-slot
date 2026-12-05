@@ -40,3 +40,11 @@ ADR-0016 Amendment 1 (T-0093) adds one rule the printed shell depends on: while 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0041-synth from finding T-0093 merged on 2026-12-05.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- Use the same line as the CAD checks and the sweep (T-0121): cup at or behind the rear-row centre minus the 0.75 mm placing error while the track moves with a card.
+
+## Amended by R-20261205-0916-synth (2026-12-05)
+
+- ADR-0018 (T-0070): no move starts with the cover loop open and a running move finishes, then everything holds. If the input exists by then (T-0071), add it here and to ICD-03; otherwise say so in the finding.

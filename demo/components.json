@@ -49,7 +49,7 @@
     null,
     null
    ],
-   "size_tag": "[assumed] 808 mm: the clear length inside the shell as cad draws it (finding T-0079), against 'about 750 mm' in ADR-0016 (T-0077 prices it); 20 mm section [verified by name, ADR-0003]",
+   "size_tag": "[assumed] 808 mm: the clear length inside the shell as cad draws it (finding T-0079), against 'about 750 mm' in ADR-0016 (T-0077 prices it); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -78,7 +78,7 @@
     null,
     null
    ],
-   "size_tag": "[assumed] 808 mm: the clear length inside the shell as cad draws it (finding T-0079), against 'about 750 mm' in ADR-0016 (T-0077 prices it); 20 mm section [verified by name, ADR-0003]",
+   "size_tag": "[assumed] 808 mm: the clear length inside the shell as cad draws it (finding T-0079), against 'about 750 mm' in ADR-0016 (T-0077 prices it); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -139,7 +139,7 @@
     16,
     16
    ],
-   "size_tag": "[verified: https://www.adafruit.com/products/1251, 2026-12-04] 16 mm long, 16 mm outer diameter (same class of part; the machine's pulley is not bought yet)",
+   "size_tag": "[assumed] 16 mm long, 16 mm outer diameter: the size of a GT2 20-tooth, 5 mm bore pulley (Adafruit 1251, read by T-0077 at https://www.adafruit.com/product/1251 on 2026-12-05); the machine's pulley has no register row yet, so this is not that part",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -254,9 +254,9 @@
    "size_mm": [
     23.9,
     23.9,
-    10.2
+    10.23
    ],
-   "size_tag": "[assumed] 23.9 mm diameter, 10.2 mm wide (cad/, lanes/mech/section_check.py); the kit page does not state it",
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -297,9 +297,9 @@
    "size_mm": [
     23.9,
     23.9,
-    10.2
+    10.23
    ],
-   "size_tag": "[assumed] 23.9 mm diameter, 10.2 mm wide (cad/, lanes/mech/section_check.py); the kit page does not state it",
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -340,9 +340,9 @@
    "size_mm": [
     23.9,
     23.9,
-    10.2
+    10.23
    ],
-   "size_tag": "[assumed] 23.9 mm diameter, 10.2 mm wide (cad/, lanes/mech/section_check.py); the kit page does not state it",
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -383,9 +383,9 @@
    "size_mm": [
     23.9,
     23.9,
-    10.2
+    10.23
    ],
-   "size_tag": "[assumed] 23.9 mm diameter, 10.2 mm wide (cad/, lanes/mech/section_check.py); the kit page does not state it",
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -418,7 +418,7 @@
   },
   {
    "id": "x-home-switch",
-   "bom_id": null,
+   "bom_id": "S-015",
    "name": "X home switch, at the well",
    "lane": "elec",
    "category": "switches",
@@ -428,7 +428,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[assumed] Omron D2F body 12.8 x 5.8 x 6.5 (the maker's page redirected and was not read)",
+   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
    "position_mm": [
     -77.5,
     186,
@@ -461,7 +461,7 @@
     null,
     null
    ],
-   "size_tag": "[assumed] 240 mm (ADR-0016, derived); 20 mm section verified by name",
+   "size_tag": "[assumed] 240 mm (ADR-0016, derived); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -557,7 +557,7 @@
     8,
     null
    ],
-   "size_tag": "[assumed] 182 mm (ADR-0016, derived); 8 mm verified by name (ADR-0003)",
+   "size_tag": "[assumed] 182 mm (ADR-0016, derived); 8 mm diameter, 200 mm as bought, register S-020 [verified: https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length, 2026-12-05]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -589,7 +589,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[assumed] Omron D2F body, as the X home switch",
+   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -673,9 +673,9 @@
    "size_mm": [
     23.9,
     23.9,
-    10.2
+    10.23
    ],
-   "size_tag": "[assumed] 23.9 mm diameter, 10.2 mm wide (cad/, lanes/mech/section_check.py); the kit page does not state it",
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
    "position_mm": null,
    "rotation_deg": [
     90,
@@ -716,9 +716,9 @@
    "size_mm": [
     23.9,
     23.9,
-    10.2
+    10.23
    ],
-   "size_tag": "[assumed] 23.9 mm diameter, 10.2 mm wide (cad/, lanes/mech/section_check.py); the kit page does not state it",
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
    "position_mm": null,
    "rotation_deg": [
     90,
@@ -759,9 +759,9 @@
    "size_mm": [
     23.9,
     23.9,
-    10.2
+    10.23
    ],
-   "size_tag": "[assumed] 23.9 mm diameter, 10.2 mm wide (cad/, lanes/mech/section_check.py); the kit page does not state it",
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
    "position_mm": null,
    "rotation_deg": [
     90,
@@ -802,9 +802,9 @@
    "size_mm": [
     23.9,
     23.9,
-    10.2
+    10.23
    ],
-   "size_tag": "[assumed] 23.9 mm diameter, 10.2 mm wide (cad/, lanes/mech/section_check.py); the kit page does not state it",
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
    "position_mm": null,
    "rotation_deg": [
     90,
@@ -923,7 +923,7 @@
     16,
     16
    ],
-   "size_tag": "[verified: https://www.adafruit.com/products/1251, 2026-12-04] 16 mm long, 16 mm outer diameter (same class of part; the machine's pulley is not bought yet)",
+   "size_tag": "[assumed] 16 mm long, 16 mm outer diameter: the size of a GT2 20-tooth, 5 mm bore pulley (Adafruit 1251, read by T-0077 at https://www.adafruit.com/product/1251 on 2026-12-05); the machine's pulley has no register row yet, so this is not that part",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1040,7 +1040,7 @@
   },
   {
    "id": "y-home-switch",
-   "bom_id": null,
+   "bom_id": "S-015",
    "name": "Y home switch, at the corridor end of the beam",
    "lane": "elec",
    "category": "switches",
@@ -1050,7 +1050,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[assumed] Omron D2F body",
+   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1123,11 +1123,11 @@
    "category": "pneumatics",
    "shape": "cyl",
    "size_mm": [
-    10,
-    10,
-    12
+    8,
+    8,
+    14.7
    ],
-   "size_tag": "[assumed] 10 mm across, 12 mm above the cup",
+   "size_tag": "[verified: https://www.smcpneumatics.com/newKQ2Hmetric-m-r.html, 2026-12-05] KQ2H04-M5A row of SMC's table: 8 across flats (H), 17.7 overall with the M5 thread (L), 14.7 above the thread (A); the table states no unit and SMC's tables are in mm; drawn 8 x 8 x 14.7 (was 10 x 10 x 12)",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1169,7 +1169,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[assumed] Omron D2F body",
+   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1210,7 +1210,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: release/bom/bom.csv S-016 row, 2026-12-04] 3.05 mm outside diameter, 38.1 mm free; drawn 33 mm fitted [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm outside diameter, 38.1 mm free; drawn 33 mm fitted [assumed]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1251,7 +1251,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: release/bom/bom.csv S-016 row, 2026-12-04] 3.05 mm outside diameter, 38.1 mm free; drawn 33 mm fitted [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm outside diameter, 38.1 mm free; drawn 33 mm fitted [assumed]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1282,7 +1282,7 @@
   },
   {
    "id": "tray-switch-28",
-   "bom_id": null,
+   "bom_id": "S-015",
    "name": "Tray seated switch, tray 28",
    "lane": "elec",
    "category": "switches",
@@ -1292,7 +1292,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[assumed] Omron D2F body",
+   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
    "position_mm": [
     66,
     93.5,
@@ -1325,7 +1325,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: release/bom/bom.csv S-016 row, 2026-12-04] 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
    "position_mm": [
     16,
     82,
@@ -1356,7 +1356,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: release/bom/bom.csv S-016 row, 2026-12-04] 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
    "position_mm": [
     56,
     82,
@@ -1377,7 +1377,7 @@
   },
   {
    "id": "tray-switch-29",
-   "bom_id": null,
+   "bom_id": "S-015",
    "name": "Tray seated switch, tray 29",
    "lane": "elec",
    "category": "switches",
@@ -1387,7 +1387,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[assumed] Omron D2F body",
+   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
    "position_mm": [
     138,
     93.5,
@@ -1420,7 +1420,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: release/bom/bom.csv S-016 row, 2026-12-04] 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
    "position_mm": [
     88,
     82,
@@ -1451,7 +1451,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: release/bom/bom.csv S-016 row, 2026-12-04] 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
    "position_mm": [
     128,
     82,
@@ -1472,7 +1472,7 @@
   },
   {
    "id": "tray-switch-30",
-   "bom_id": null,
+   "bom_id": "S-015",
    "name": "Tray seated switch, tray 30",
    "lane": "elec",
    "category": "switches",
@@ -1482,7 +1482,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[assumed] Omron D2F body",
+   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
    "position_mm": [
     210,
     93.5,
@@ -1515,7 +1515,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: release/bom/bom.csv S-016 row, 2026-12-04] 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
    "position_mm": [
     160,
     82,
@@ -1546,7 +1546,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: release/bom/bom.csv S-016 row, 2026-12-04] 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
    "position_mm": [
     200,
     82,
@@ -1610,7 +1610,7 @@
     75,
     2
    ],
-   "size_tag": "[verified: release/bom/bom.csv S-004 row, 2026-12-04] 5 mm wide, cut every 25 mm; 2 mm thick [assumed]",
+   "size_tag": "[verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04] (register S-004's source) 5 mm wide, cut every 25 mm; 2 mm thick [assumed]",
    "position_mm": [
     5,
     145.5,
@@ -1677,7 +1677,7 @@
     75,
     2
    ],
-   "size_tag": "[verified: release/bom/bom.csv S-004 row, 2026-12-04] 5 mm wide, cut every 25 mm; 2 mm thick [assumed]",
+   "size_tag": "[verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04] (register S-004's source) 5 mm wide, cut every 25 mm; 2 mm thick [assumed]",
    "position_mm": [
     67,
     145.5,
@@ -1782,7 +1782,7 @@
     15,
     1
    ],
-   "size_tag": "[assumed] microSD 11 x 15 x 1 mm",
+   "size_tag": "[verified: https://wikiwand.com/simple/MicroSD, 2026-12-05] every microSD card is 15 x 11 x 1 mm (the standard; register S-028 is one)",
    "position_mm": [
     36,
     106,
@@ -1815,7 +1815,7 @@
     70.25,
     20
    ],
-   "size_tag": "[verified: https://manuals.plus/grobotronics/btt-skr-mini-e3-3d-printer-controller-board-manual, 2026-12-01, via ADR-0005] 103.75 x 70.25 mm; 20 mm tall [assumed]",
+   "size_tag": "[verified: https://manuals.plus/grobotronics/btt-skr-mini-e3-3d-printer-controller-board-manual, 2026-12-01] (read for ADR-0005) 103.75 x 70.25 mm; 20 mm tall [assumed]",
    "position_mm": [
     190,
     72,
@@ -2218,7 +2218,7 @@
    "category": "power",
    "kind": "cord",
    "diameter_mm": 7,
-   "size_tag": "[assumed] 7 mm jacket; 6 ft long [verified: release/bom/bom.csv S-032 row, 2026-12-04]",
+   "size_tag": "[assumed] 7 mm jacket; 6 ft long [verified: https://www.mouser.com/c/wire-cable/cable-assemblies/ac-power-cords/?plug=NEMA+5-15P&receptacle=IEC-320-C13&wire+gauge+-+awg=18+AWG, 2026-12-04] (register S-032's source)",
    "points_mm": [
     [
      487.5,
@@ -2261,7 +2261,7 @@
    "category": "power",
    "kind": "cord",
    "diameter_mm": 5,
-   "size_tag": "[verified: docs/decisions/ADR-0005-controller-and-power.md, 2026-12-01] 1.2 m lead, part of S-018; 5 mm jacket [assumed]",
+   "size_tag": "[verified: https://www.onlinecomponents.com/en/mean-well/gst90a24p1m-48203268.html, 2026-12-01] (read for ADR-0005) 1.2 m lead, part of S-018; 5 mm jacket [assumed]",
    "points_mm": [
     [
      632.5,
@@ -2828,7 +2828,7 @@
    "category": "pneumatics",
    "kind": "tube",
    "diameter_mm": 5,
-   "size_tag": "[verified: release/bom/bom.csv S-013 row, 2026-12-04] 5 mm outside diameter",
+   "size_tag": "[verified: https://www.adafruit.com/products/4661, 2026-12-04] (register S-013's source) 5 mm outside diameter",
    "points_mm": [
     [
      455,
@@ -2867,7 +2867,7 @@
    "category": "pneumatics",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: release/bom/bom.csv S-011 row, 2026-12-04] 4 mm outside diameter",
+   "size_tag": "[verified: https://www.smcpneumatics.com/TU0425G4-153.html, 2026-12-05] (SMC TU0425, register S-011 since T-0086; read by T-0077) 4 mm outside diameter",
    "points_mm": [
     [
      500,
@@ -2906,7 +2906,7 @@
    "category": "pneumatics",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: release/bom/bom.csv S-011 row, 2026-12-04] 4 mm outside diameter",
+   "size_tag": "[verified: https://www.smcpneumatics.com/TU0425G4-153.html, 2026-12-05] (SMC TU0425, register S-011 since T-0086; read by T-0077) 4 mm outside diameter",
    "points_mm": [
     [
      481.5,
@@ -2945,7 +2945,7 @@
    "category": "pneumatics",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: release/bom/bom.csv S-011 row, 2026-12-04] 4 mm outside diameter; 2.0 m pump to cup (ADR-0002)",
+   "size_tag": "[verified: https://www.smcpneumatics.com/TU0425G4-153.html, 2026-12-05] (SMC TU0425, register S-011 since T-0086; read by T-0077) 4 mm outside diameter; 2.0 m pump to cup (ADR-0002)",
    "points_mm": [
     [
      518.5,

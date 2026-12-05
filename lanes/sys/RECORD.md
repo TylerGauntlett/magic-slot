@@ -15,6 +15,8 @@ Written 2026-12-04 by T-0030 (run R-20261204-1512-worker-sys) against `main` at 
 > which also says where the blueprint stands. The interfaces index lists 18 disagreements (four new). Headline
 > decisions are unchanged.
 
+> **Status note (R-20261205-0802-synth, 2026-12-05).** Merged: T-0118 (ADR-0023, the order point as OP-1 to OP-14 and gate G3; `meta/PHASES.md` re-planned). `docs/ARCHITECTURE.md` section 5 and ADR-0014 decision 5 still describe bench proof at G3 (T-0139).
+
 > **Status note (R-20261205-0156-synth, 2026-12-05).** Decision 2 is now ADR-0021 (T-0096), accepted by the
 > synthesizer; the interfaces index has 18 rows. Tyler's override O-2 (a screen on the machine, 2026-12-05) is a
 > requirements and architecture change: T-0125, ADR-0025. His words that the demo is "a integration env" bear on the

@@ -3,7 +3,7 @@ id: T-0118
 title: Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 1
 model: fable
 depends_on: []

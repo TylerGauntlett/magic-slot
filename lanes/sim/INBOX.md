@@ -45,3 +45,10 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0081: the twin's `home` ends at level 0 and `park` keeps the level, while `machine.cfg` ends both at the top level (T-0104) → see `lanes/demo/findings/T-0081.md`
 - from T-0096: add the collision sweep (T-0081) to the report's G2 gate list (ADR-0021 decision 6, in T-0104); remove the tray-floor expected-failure mark once T-0094 settles it; drop the `FRONT_POCKET_Y_MM` alias when its last readers do → see `lanes/sys/findings/T-0096.md`
 - from T-0098: the twin needs lead-in slopes, bin placement errors, `cal_touch` and `set_level_offset` to test calibration (T-0131, after T-0128 and T-0104) → see `lanes/fw/findings/T-0098.md`
+- from T-0092: the twin's default is the enclosed wall; T-0130 (delete the open wall) is ready; T-0045 is unblocked from the service's side → see `lanes/app/findings/T-0092.md`
+- from T-0121: the CAD checks and the sweep assume "cup at or behind the rear-row centre − 0.75 mm while the track moves with a card"; the twin should use the same line (T-0123 amended) → see `lanes/cad/findings/T-0121.md`
+- from T-0127: lifelike switches and the vacuum sensor need twin state in the replay's frames (which switches are closed, the vacuum reading); proposed, not yet a task (queue full) → see `lanes/demo/findings/T-0127.md`
+- from T-0118: decision 3 of your report now disagrees with ADR-0023: the hardware gate holds the one order (OP-2) on `[assumed]` values and passes again on measured ones in F4; T-0045 is on the critical path → see `lanes/sys/findings/T-0118.md`
+- from the review of T-0104 (own lane): re-touch after "No trigger" returns a stale height; idle un-homed leaves lights on (T-0100 amended) → see `sync/runs/R-20261205-0802-synth.md`
+- from T-0109: the twin is behind ICD-03 again (no `expect`, no bounded no-trigger, `E_NOT_HOMED` after a probe error, single-speed `touch_s`); fw added a `FIRMWARE_ONLY_ERRORS` tuple to `twin.py` (T-0140) → see `lanes/fw/findings/T-0109.md`
+- from T-0070: a cover-loop input in the twin (proposed, not yet a task; queue full) → see `lanes/mech/findings/T-0070.md`

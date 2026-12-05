@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-0802-synth, 2026-12-05).** **ADR-0023 moved bench pass from G3 to F4** (after Tyler's one order): this report's gate table, `thresholds.md` line 8 and the cold read (a narrower one is now needed before the order, OP-11) are behind; T-0113 and T-0138 bring them up. TH-H2's three-sample cure does not work on the configured firmware (T-0137).
+
 > **Status note (R-20261204-1903-synth, 2026-12-04).** Written before T-0090 merged the same hour; T-0113 brings
 > the report up to date. Until then `lanes/qa/thresholds.md` and the bench requests win over this page:
 > - The key marks changed: TH-R1 and TH-R2 are split (a/b), about 50 % of cards asking for a printing is accepted

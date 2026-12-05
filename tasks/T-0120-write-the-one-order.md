@@ -39,3 +39,7 @@ Tyler places one order, after the design is integration tested and the plans are
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0041-synth from Tyler's decision recorded on 2026-12-04.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- ADR-0023 is merged. Per line: `machine`, `bench only` or `alternate`; "at risk if B-xxx fails"; the bench subset marked so it can be ordered alone; filament and every tool a guide step uses on the list or under "you need to own". A supplementary list has a fixed shape (decision 7). The generated order replaces `order-01-bench.md` and `order-02-lift-axis.md`. Consolidation by seller comes before this one order.

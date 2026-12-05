@@ -1,0 +1,41 @@
+---
+id: T-0134
+title: State the cable loops once, give drawn parts their register IDs, and correct the demo report's counts
+lane: demo
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: []
+needs: none
+outputs: [demo/components.json, demo/blueprint.json, demo/cad_positions.json, cad/bought/, demo/tests/, lanes/demo/RECORD.md, lanes/demo/findings/T-0134.md]
+claimed_by:
+---
+
+## Goal
+
+The review of T-0110 found the cable chains still stated twice: `w-loop-track` and `w-loop-mast` in `demo/components.json` sit up to 80 mm from cad's `base_umbilical` and `mast_umbilical`, unlinked and unlisted. ADR-0023 line OP-5 needs `stated_twice` empty and OP-4 needs every drawn bought part tied to a register row. The demo report also disagrees with itself after three merges.
+
+## Context
+
+- `sync/runs/R-20261205-0802-synth.md` (reviews of #110 and #114)
+- `lanes/demo/findings/T-0110.md`, `lanes/bom/findings/T-0086.md` (Impacts → demo), `lanes/demo/findings/T-0127.md`
+- `docs/decisions/ADR-0023-one-order-at-the-order-point.md` (OP-4, OP-5)
+
+## Acceptance criteria
+
+- [ ] `w-loop-track`, `w-loop-mast` and `w-loop-beam` take their place from cad's boxes, or each difference is listed under Conflicts; `stated_twice` says what is left and why
+- [ ] `bom_id`s: both rails and the mast name the bar they are cut from (S-023; `cad/bought/__init__.py` agrees with the register), the chain loops S-039 (and its exclusion is dropped), the tray and home switches S-015; drawn counts against bought counts (switches, springs, motors) are listed in the finding for `bom`
+- [ ] The rail model's tags say what they are: a generic 2020 V-slot section from two makers' drawings, not the bar in the register; "Nothing is recalled" in ADR-0026 is corrected or made true
+- [ ] The shaft-turn page test asserts non-zero travel for Y and Z, and each shaft has a stated direction of rotation
+- [ ] `lanes/demo/RECORD.md` agrees with itself and the page: 28 designed against 31 placed from cad, 18 conflicts, three placeholders in the path; "adding a screen" is no longer under "would need re-approval" (O-2)
+- [ ] Whether a part placed by an `[assumed]` envelope may be called `designed` while cad's manifest calls it `placeholder`: decided as a judgment call and applied
+- [ ] `demo/build.py --check` and the `demo` workflow pass
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261205-0802-synth from the reviews of T-0110 (#110) and T-0127 (#114), finding T-0086.
