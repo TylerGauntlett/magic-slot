@@ -436,6 +436,139 @@ print(f"cup height change between rows and at a touch: without the follower {wit
       f"with it {with_f * 1000:.1f} um. Free, the mast top would lean {lean:.2f} mm back, and 0.05 mm of play at a wheel would move the cup {0.05 * wheel_play_gain:.2f} mm")
 print(f"stock: a 250 mm column would top out at {col_250_top:.0f}, {col_250_top - RAIL_Z0:.0f} mm into the rail; an untrimmed 200 mm screw tops out at {screw_200_top:.0f} "
       f"and needs its axis at y <= {screw_y_max:.0f} (drawn at {screw_y:.1f})")
+# ---- T-0055 (Amendment 3): the reach guide and drive inside the 15 mm band ------------------------------------------
+# Frame as above; x is measured from the mast centre (= the cup's x). b is the underside of the beam band (the head's
+# top): on the top level it travels at TOP - LID_CLEARANCE - BAND = 183.1 and comes down to 41.8 + 100 per level.
+RG_H = 7.87                     # mm MGN7-class rail and carriage, assembled height, 0.31 in [verified: https://pbclinear.com/products/mr07-0150-1, 2026-12-05]
+RG_RAIL_W, RG_RAIL_H = 7.0, 4.8 # mm rail section: width [verified, same page]; height [assumed] HIWIN MGN7 catalogue, not read
+RG_BLOCK_W, RG_BLOCK_L = 17.0, 30.8   # mm MGN7H carriage [assumed] HIWIN catalogue, not read; the seller's page states neither
+RG_RAIL_L = 150.0               # mm rail as sold [verified, same page]
+RG_RAIL_G_MM = 0.22             # g per mm of MGN7 rail [assumed]
+RG_BLOCK_KG = 0.015             # [assumed]
+FLAT_T, FLAT_W = 3.175, 31.75   # mm 1/8 x 1-1/4 in 1018 steel flat [verified: https://www.zoro.com/zoro-select-carbon-steel-flat-bar-0125-12-l-cf10181251250-12/i/G914811126/, 2026-12-05]
+FLAT_Y0, FLAT_Y1 = BEAM_TIP_Y, 210.0   # the flat from the beam tip to the lift plate's front face
+ROOT_Y0 = 180.0                 # mm [assumed design value] the root block holds the flat from here back to the plate (30 mm)
+TUBE_OD = 4.0                   # mm S-011 [verified, bom.csv row S-011]: the beam loop lies on the flat
+BELT_W = 6.0                    # mm GT2 belt width [verified by name: S-026's class of printers; ADR-0003]
+PULLEY_PD = 16 * 2.0 / math.pi  # 10.19 mm pitch diameter of a 16-tooth GT2 pulley [derived]
+PULLEY_FLANGE_R = 6.5           # mm [assumed] flange radius of a 16T GT2 pulley; the seller (Solarbotics 16T, 5 mm bore, $5.95) gives 15 x 11 x 11 mm overall
+R11_SQ, R11_LEN, R11_SHAFT = 28.2, 51.0, 20.0   # mm NEMA 11 11HS20-0674S: 28 x 28 x 51, shaft 5 x 20 [verified: https://omc-stepperonline.com/nema-11-bipolar-1-8deg-12ncm-17oz-in-0-67a-6-2v-28x28x51mm-4-wires.html, 2026-12-05]; 28.2 flange [assumed]
+R11_KG, R11_NM = 0.19, 0.12     # kg, N m holding [verified: same page]
+R11_FACE = -12.0                # mm motor face below b [assumed design value]: shaft top at b + 8, pulley teeth b + 1 to b + 7
+WEB_CAP_X0 = 670.0              # mm [assumed design value] the cap socket's front web now starts here (was 655, Amendment 2)
+K_ROOT = 500.0                  # N m / rad [assumed] the printed root block bolted to the plate; swept below
+RAIL_DRAG_N = 0.5               # N [assumed] a preloaded miniature carriage plus belt; no page states it
+SPEED_TORQUE = 0.3              # [assumed] share of holding torque left at the reach's working speed
+
+_rows_from = len(rows)
+band = P.BEAM_BAND_MM
+stack = RG_H + FLAT_T + TUBE_OD
+check("reach: carriage + rail, steel flat, beam loop tube stacked in the band (mm)", stack, band, stack <= band + 0.1,
+      f"{RG_H} + {FLAT_T} + {TUBE_OD}: {stack - band:+.2f} mm against the band; {P.LID_CLEARANCE_MM - max(0.0, stack - band):.2f} left under the bin above")
+check("reach: rail and carriage alone in the band (mm)", RG_H + FLAT_T, band - TUBE_OD, RG_H + FLAT_T <= band - TUBE_OD + 0.1)
+cup_y0 = P.FRONT_ROW_Y_BIN_MM - (P.TRAVEL_Y_MM - P.PITCH_Y_MM) / 2              # 38.5
+cup_y1 = P.REAR_ROW_Y_BIN_MM + (P.TRAVEL_Y_MM - P.PITCH_Y_MM) / 2               # 155.5
+rail_need = cup_y1 - cup_y0 + RG_BLOCK_L
+check("reach: 150 mm rail covers the carriage over the whole travel (mm)", RG_RAIL_L, rail_need, RG_RAIL_L >= rail_need,
+      f"{RG_RAIL_L - rail_need:.1f} spare; a longer carriage needs a longer rail")
+rail_y0 = cup_y0 - RG_BLOCK_L / 2 - (RG_RAIL_L - rail_need) / 2
+check("reach: rail's front end behind the beam-tip line", rail_y0, BEAM_TIP_Y, rail_y0 >= BEAM_TIP_Y - 1e-9)
+check("reach: rail's rear end in front of the root block's front", rail_y0 + RG_RAIL_L, ROOT_Y0, rail_y0 + RG_RAIL_L <= ROOT_Y0)
+
+# droop: flat and rail as one cantilever from the root block's front (y 180) to the tip (18.5), the head at the front row
+i_flat = FLAT_W * FLAT_T ** 3 / 12
+i_rail = 0.8 * RG_RAIL_W * RG_RAIL_H ** 3 / 12                 # 20 % off for the grooves [assumed]
+EI_LO = E_STEEL * (i_flat + i_rail)                             # not acting together (screws slip): the lower bound, used
+a_rail, a_flat = 0.8 * RG_RAIL_W * RG_RAIL_H, FLAT_W * FLAT_T
+zc = (a_flat * FLAT_T / 2 - a_rail * RG_RAIL_H / 2) / (a_flat + a_rail)
+EI_HI = E_STEEL * (i_flat + a_flat * (FLAT_T / 2 - zc) ** 2 + i_rail + a_rail * (RG_RAIL_H / 2 + zc) ** 2)
+L_FREE = ROOT_Y0 - BEAM_TIP_Y                                    # 161.5
+flat_kg = FLAT_W * FLAT_T * (FLAT_Y1 - FLAT_Y0) * 7.85e-6
+q = (FLAT_W * FLAT_T * 7.85e-3 + RG_RAIL_G_MM * RG_RAIL_L / L_FREE) * g / 1000       # N/mm along the free length
+w_head = (HEAD_KG + RG_BLOCK_KG) * g
+
+
+def beam_drop(y_load, y_at, ei, k_root, load=w_head):
+    """Downward deflection (mm) at y_at with the head's weight at y_load: point load, own weight, root rotation."""
+    a, x = ROOT_Y0 - y_load, ROOT_Y0 - y_at
+    pt = load * (x ** 2 * (3 * a - x) if x <= a else a ** 2 * (3 * x - a)) / (6 * ei)
+    sw = q * x ** 2 * (6 * L_FREE ** 2 - 4 * L_FREE * x + x ** 2) / (24 * ei)
+    m_root = load * a + q * L_FREE ** 2 / 2
+    return pt + sw + m_root / (k_root * 1000) * x
+
+
+front = P.FRONT_ROW_Y_BIN_MM
+droop_cup = beam_drop(front, front, EI_LO, K_ROOT)
+droop_tip = beam_drop(front, BEAM_TIP_Y, EI_LO, K_ROOT)
+droop_rear = beam_drop(P.REAR_ROW_Y_BIN_MM, P.REAR_ROW_Y_BIN_MM, EI_LO, K_ROOT)
+check("reach: droop at the front-row cup (mm)", droop_cup, P.LID_CLEARANCE_MM, droop_cup <= P.LID_CLEARANCE_MM / 4,
+      f"under a quarter of LID_CLEARANCE_MM ({P.LID_CLEARANCE_MM}); it is downward, away from the bin above")
+check("reach: beam tip over the pocket walls at a pick, after droop (mm)", 1.0 - droop_tip, 0.5, 1.0 - droop_tip >= 0.5,
+      "the band's underside is 1.0 mm over the walls by design (ADR-0016)")
+a_front = ROOT_Y0 - front
+up_touch = TOUCH_N * (a_front ** 3 / (3 * EI_LO) + a_front ** 2 / (K_ROOT * 1000))   # a touch pushes the cup up
+check("reach: beam rise at a front-row touch, against the room above (mm)", up_touch, P.LID_CLEARANCE_MM, up_touch <= P.LID_CLEARANCE_MM / 4)
+TRIP_SCATTER_N = 0.1            # N [assumed] spread of the cup spring's force at the moment the switch trips; B-002 measures it
+scatter_um = up_touch / TOUCH_N * TRIP_SCATTER_N * 1000
+check("reach: touch height scatter from the beam's give (um)", scatter_um, TOUCH_SD * 1000 / 2, scatter_um <= TOUCH_SD * 1000 / 2,
+      f"{up_touch / TOUCH_N * 1000:.0f} um/N x {TRIP_SCATTER_N} N; the fixed part is calibrated out. Half of TH-H2, as Amendment 2 asks of the mast")
+k_min = next(k for k in range(10, 5000, 10) if 1.0 - beam_drop(front, BEAM_TIP_Y, EI_LO, k) >= 0.5)
+check("reach: root block stiffness that keeps 0.5 mm over the walls (N m/rad)", k_min, K_ROOT, k_min <= K_ROOT / 2, "half the assumed figure still passes")
+
+# the drive: a NEMA 11 beside the lift plate (cap side), shaft up, a 16T pulley in the band, an L-shaped belt loop
+mot_x0 = PLATE / 2 + GAP                                         # 34.5
+mot_xc = mot_x0 + R11_SQ / 2                                     # 48.6
+mot_yc = depth + GAP + R11_SQ / 2                                # 210.1: body 2 mm behind the bins' backs
+pul_y1 = mot_yc + PULLEY_FLANGE_R                                # 216.6
+check("reach drive: motor body behind the bins (mm)", mot_yc - R11_SQ / 2 - depth, GAP, mot_yc - R11_SQ / 2 - depth >= GAP - 1e-9)
+check("reach drive: motor body clear of the lift plate (mm)", mot_x0 - PLATE / 2, GAP, mot_x0 - PLATE / 2 >= GAP - 1e-9)
+check("reach drive: pulley in front of the top guide rail, top level (conflict 2) (mm)", MAST_Y - RAIL / 2 - pul_y1, GAP,
+      MAST_Y - RAIL / 2 - pul_y1 >= GAP, "was 6.5 mm INTO the rail with a NEMA 17 pulley at y 217.5")
+b_top = TOP - P.LID_CLEARANCE_MM - band                          # 183.1
+face_top = b_top + R11_FACE
+check("reach drive: motor face under the sockets' ledge, top level (mm)", (RAIL_Z0 - 2.0) - face_top, GAP, (RAIL_Z0 - 2.0) - face_top >= GAP)
+check("reach drive: shaft top above the belt's top edge (mm)", R11_SHAFT + R11_FACE, 1.0 + BELT_W, R11_SHAFT + R11_FACE >= 1.0 + BELT_W,
+      "belt runs at b + 1 to b + 7")
+b_low = POCKET_FLOOR + P.CARD_THICKNESS_MM + P.HEAD_DROP_MM - 1.5   # 41.8: lowest pick on the bottom level
+mot_bottom = b_low + R11_FACE - R11_LEN
+check("reach drive: motor bottom in the base trough at the lowest pick", mot_bottom, -trough, mot_bottom >= -trough + GAP,
+      "the trough is open from y 128 back (bin_shell.py TROUGH_Y0), over the cart plate's x only to -8")
+x_last = last_col + mot_xc + PULLEY_FLANGE_R
+check("reach drive: pulley clear of the cap socket's shortened front web at the last column (mm)", WEB_CAP_X0 - x_last, GAP,
+      WEB_CAP_X0 - x_last >= GAP, f"web from x {WEB_CAP_X0:.0f} (was 655): needs Amendment 3")
+wrap_teeth = 16 * 175 / 360
+check("reach drive: teeth in mesh on the 16T pulley (about 175 degrees of wrap)", wrap_teeth, 6, wrap_teeth >= 6)
+need_nm = (RAIL_DRAG_N + (HEAD_KG + RG_BLOCK_KG) * REACH_ACCEL / 1000.0) * PULLEY_PD / 2 / 1000
+check("reach drive: torque margin at speed", R11_NM * SPEED_TORQUE / need_nm, 3.0, R11_NM * SPEED_TORQUE / need_nm >= 3.0,
+      f"needs {need_nm * 1000:.1f} N mm")
+rot_dist = 16 * 2.0
+step = rot_dist / (200 * 16)
+check("reach drive: step size against the placing budget (mm)", step, 0.75, step <= 0.75 / 20)
+
+# what the new parts do to the top guide force (Amendment 2) and the head-plus-beam budget
+beam_kg_new = flat_kg + RG_RAIL_G_MM * RG_RAIL_L / 1000 + 0.03            # + belt, idlers, clamp [assumed]
+check("reach: head plus beam under 1.1 kg (Amendment 2)", HEAD_KG + RG_BLOCK_KG + beam_kg_new, 1.1, HEAD_KG + RG_BLOCK_KG + beam_kg_new < 1.1)
+mast_new = (MAST_GROUP_KG - MOTOR_KG + R11_KG) * g                       # the reach motor drops from 0.39 to 0.19 kg
+guide_new = {}
+for label, head_y, touch in (("rear", P.REAR_ROW_Y_BIN_MM, 0.0), ("front", P.FRONT_ROW_Y_BIN_MM, 0.0),
+                             ("front touch", P.FRONT_ROW_Y_BIN_MM, TOUCH_N), ("rear touch", P.REAR_ROW_Y_BIN_MM, TOUCH_N)):
+    moment = mast_new * (MAST_Y - TRACK_Y) - w_head * (TRACK_Y - head_y) - beam_kg_new * g * (TRACK_Y - beam_y) + touch * (TRACK_Y - head_y)
+    guide_new[label] = moment / GUIDE_H
+g_lo_new = min(guide_new.values()) - accel_n
+check("top guide force with the NEMA 11 and the new beam, smallest with acceleration (N, backward)", g_lo_new, 0.5, g_lo_new > 0.5,
+      "the roller stays on the rear lip (Amendment 2, B2)")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_from:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+print(f"reach guide: MGN7-class rail {RG_RAIL_L:.0f} mm (y {rail_y0:.1f} to {rail_y0 + RG_RAIL_L:.1f}) under a {FLAT_T} x {FLAT_W} mm steel flat "
+      f"(y {FLAT_Y0} to {FLAT_Y1:.0f}, {flat_kg * 1000:.0f} g), root block from y {ROOT_Y0:.0f}; band {RG_H} + {FLAT_T} + tube {TUBE_OD} = {stack:.2f} mm")
+print(f"droop, head at the front row: cup {droop_cup:.3f} mm, beam tip {droop_tip:.3f} mm; head at the rear row: cup {droop_rear:.3f} mm "
+      f"(EI {EI_LO / 1e6:.0f} to {EI_HI / 1e6:.0f} N m2 x1e-3, lower used; root {K_ROOT:.0f} N m/rad [assumed], breaks below {k_min}); "
+      f"front-row touch of {TOUCH_N} N lifts the cup {up_touch * 1000:.0f} um; rows differ by {(droop_cup - droop_rear) * 1000:.0f} um (taken out by touch calibration)")
+print(f"reach drive: NEMA 11 at x +{mot_xc:.1f}, y {mot_yc:.1f}, face b{R11_FACE:+.0f}; 16T pulley to y {pul_y1:.1f} ({MAST_Y - RAIL / 2 - pul_y1:.1f} mm from the top rail); "
+      f"rotation_distance {rot_dist:.0f}; torque need {need_nm * 1000:.1f} N mm of {R11_NM * 1000:.0f}; motor bottom at z {mot_bottom:.1f} at the lowest pick")
+print(f"top guide force with it: {min(guide_new.values()):.2f} to {max(guide_new.values()):.2f} N (was {g_lo:.2f} to {g_hi:.2f}); head plus beam {HEAD_KG + RG_BLOCK_KG + beam_kg_new:.2f} kg")
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))
 print("section check passed")
