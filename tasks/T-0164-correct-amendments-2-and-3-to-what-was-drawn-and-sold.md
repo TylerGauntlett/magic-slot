@@ -3,13 +3,13 @@ id: T-0164
 title: Correct ADR-0016 Amendments 2 and 3 to what was drawn and what is sold: the 202.6 mm lever and the reach rail
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/section_check.py, lanes/mech/RECORD.md, lanes/mech/findings/T-0164.md]
-claimed_by:
+claimed_by: R-20261205-2308-worker
 ---
 
 ## Goal
