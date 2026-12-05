@@ -3,7 +3,7 @@ id: T-0141
 title: Make every motion error during recovery, start-up and restart end in FAULT, never a raw exception
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: []
@@ -24,14 +24,14 @@ The review of T-0105 (#128) reproduced three ways for a motion error to escape t
 
 ## Acceptance criteria
 
-- [ ] `_recover` handles any motion error, not only `HomeFailed`: `fault_cleared()` with the switch still broken and a card held ends in `FAULT` with the state consistent (test against the twin)
-- [ ] `Machine(twin, db)` constructed in that condition does not raise: it comes up in `FAULT` (test)
-- [ ] `HOME` failing at `BOOT` and in `loose_resolved` ends in `FAULT`, not an exception to the caller (tests)
-- [ ] A restart while in `FAULT` with a card held and a working switch: either the move finishes only after a person confirms, or the finding states as a judgment call why finishing unprompted is right; the call 'FAULT is not kept across a restart' (T-0105) is confirmed or replaced by a journal phase
-- [ ] `STATE_MACHINE.md` line 323 no longer says 'median of three touches' (TH-H2 was restated by T-0113: a three-sample touch, valid only after T-0137)
-- [ ] `python3 -m pytest -q software/service` passes
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `_recover` handles any motion error, not only `HomeFailed`: `fault_cleared()` with the switch still broken and a card held ends in `FAULT` with the state consistent (test against the twin)
+- [x] `Machine(twin, db)` constructed in that condition does not raise: it comes up in `FAULT` (test)
+- [x] `HOME` failing at `BOOT` and in `loose_resolved` ends in `FAULT`, not an exception to the caller (tests)
+- [x] A restart while in `FAULT` with a card held and a working switch: either the move finishes only after a person confirms, or the finding states as a judgment call why finishing unprompted is right; the call 'FAULT is not kept across a restart' (T-0105) is confirmed or replaced by a journal phase
+- [x] `STATE_MACHINE.md` line 323 no longer says 'median of three touches' (TH-H2 was restated by T-0113: a three-sample touch, valid only after T-0137)
+- [x] `python3 -m pytest -q software/service` passes
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
