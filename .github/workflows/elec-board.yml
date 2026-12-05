@@ -25,33 +25,43 @@ jobs:
           git rev-parse HEAD > ../sha.txt
           find . -path ./.git -prune -o -type f -print | sort > ../files.txt
           wc -l ../files.txt
-      - name: English user manual (V3.0)
+      - name: Chinese user manual (V3.0) and schematic context
         run: |
           note() { body=$(head -c 60000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::notice title=$1::$body"; }
           note "repo commit" sha.txt
           cd "src/hardware/BTT SKR MINI E3 V3.0/Hardware"
-          pdftotext -layout "BTT SKR MINI E3 V3.0 user manual.pdf" man.txt
-          wc -l man.txt
-          # the specification and power sections in full, in pieces of 110 lines
-          awk 'NR<=330' man.txt | sed 's/  */ /g' > head.txt
-          split -l 110 -d head.txt part.
-          for f in part.*; do note "manual $f" "$f"; done
-          grep -n -i -E 'current|[0-9.]+ ?A\b|fuse|5V|power|jumper|hole|mount|size|driver|TMC|USB' man.txt | sed 's/  */ /g' | head -150 > hits.txt
-          note "manual hits" hits.txt
-      - name: Schematic and size drawing (V3.0)
-        run: |
-          note() { body=$(head -c 60000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::notice title=$1::$body"; }
-          cd "src/hardware/BTT SKR MINI E3 V3.0/Hardware"
+          pdftotext -layout "BTT SKR MINI E3 V3.0使用手册.pdf" zh.txt
+          grep -n -E '电流|[0-9.]+ ?A|尺寸|电压|5V|USB|保险|驱动' zh.txt | sed 's/  */ /g' | head -80 > zh2.txt
+          note "zh manual V3.0" zh2.txt
           pdftotext -raw "BTT E3 SKR MINI V3.0_SCH.pdf" sch.txt
-          # part values: fuses, MOSFETs, regulators, sense resistors, diodes
-          grep -o -i -E '[A-Za-z0-9_./-]*(fuse|F[0-9]+|SMD[0-9]+|[0-9.]+ ?A\b|A[OQ][0-9]{3,4}[A-Z]*|NCE[0-9A-Z]+|SI[0-9]{4}|MP[0-9]{4}[A-Z]*|TPS[0-9A-Z]+|XL[0-9]+|AMS1117[-0-9.]*|LM[0-9]+|R(sense|S)|0R[0-9]+|0\.[0-9]+R|[0-9.]+ ?mR|[0-9.]+ ?mohm|SS[0-9]+|SMBJ[0-9A-Z]*|TMC[0-9]+|5V|3V3|VIN|24V)[A-Za-z0-9_./-]*' sch.txt \
-            | sort | uniq -c | sort -rn | head -150 > parts.txt
-          note "schematic tokens" parts.txt
-          grep -n -i -E 'fuse|mos|regul|buck|ldo|sense|0\.1|0\.11|R[0-9]+ *0R|5V|VIN' sch.txt | head -120 > schl.txt
-          note "schematic lines" schl.txt
-          pdftotext -raw "BTT E3 SKR MINI V3.0_SIZE_20220301.pdf" size.txt
-          tr -s ' \n' ' ' < size.txt | fold -w 200 | head -80 > size2.txt
-          note "size drawing" size2.txt
-          pdftotext -raw "BTT E3 SKR MINI V3.0_PIN.pdf" pin.txt
-          grep -n -i -E 'FAN|HB|HE|BED|VIN|5V|fuse|USB|PC[0-9]|PB1[05]' pin.txt | head -100 > pinl.txt
-          note "pin diagram" pinl.txt
+          for k in 'Fuse' '20A' '1.1A' 'WSF3085' 'MP1584' 'SS12' 'B340A' 'DCDC 5V' 'USB 5V' 'MOS'; do
+            grep -n -F -B8 -A8 -- "$k" sch.txt | head -60 > ctx.txt
+            echo "---- $k" >> all.txt; cat ctx.txt >> all.txt
+          done
+          head -c 58000 all.txt > all2.txt
+          note "schematic context" all2.txt
+          grep -n -E '^(Q[0-9]+|F[0-9]+|U[0-9]+)$' -A3 sch.txt | head -120 > des.txt
+          note "schematic designators" des.txt
+      - name: Mounting holes from the maker's STEP model (V3.0)
+        run: |
+          pip install -q build123d==0.13.0 || pip install -q build123d
+          python3 - "src/hardware/BTT SKR MINI E3 V3.0/3D/BTT E3 SKR MINI V3.0.step" > holes.txt <<'EOF'
+          import sys
+          from build123d import import_step, GeomType
+          s = import_step(sys.argv[1])
+          bb = s.bounding_box()
+          print("bbox min", [round(v, 2) for v in bb.min.to_tuple()], "max", [round(v, 2) for v in bb.max.to_tuple()])
+          seen = {}
+          for f in s.faces():
+              if f.geom_type != GeomType.CYLINDER:
+                  continue
+              r = round(f.radius, 2)
+              if not (1.0 <= r <= 2.5):
+                  continue
+              c = f.center()
+              key = (r, round(c.X, 1), round(c.Y, 1))
+              seen.setdefault(key, []).append(round(c.Z, 2))
+          for (r, x, y), zs in sorted(seen.items()):
+              print(f"r {r} at X {x} Y {y} (z {min(zs)}..{max(zs)}, {len(zs)} faces)")
+          EOF
+          body=$(head -c 60000 holes.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::notice title=step holes::$body"
