@@ -455,6 +455,17 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 
 ## Amendment 3 (2026-12-05, T-0055): the reach guide and drive inside the 15 mm band
 
+> **Review note (synthesizer, R-20261205-2131-synth).** The rail that was priced, PBC Linear MR07, is not the part the text
+> below describes. The seller's own pages give a 24 mm carriage, not 30.8 [verified: https://pbclinear.com/products/mr07c, 2026-12-05],
+> and a rail 6.1 mm tall weighing 50 g per 500 mm, so aluminium, not steel
+> [verified: https://www.zoro.com/pbc-linear-profile-guide-500mm-l-7-mm-w-61-mm-h-mr07r-0500/i/G2598714/, 2026-12-05]; the maker calls the line
+> self-lubricating, so it reads as a plain-bearing slide with running clearance `[assumed]`, not a preloaded ball carriage.
+> "No play" and the HIWIN MGN7 sizes are therefore unsupported. What the reviewer recomputed: with those sizes the cup droop is
+> 0.166 mm (0.199 mm if the rail adds no stiffness) against 1.9 mm, so the choice stands; but the band check passes only because
+> "0.31 in" is read as 7.87 mm: at 8.0 mm the stack is 15.175 mm and both band checks fail, so read "0.04 mm over" as
+> "0.04 to 0.18 mm over, unmeasured". An upside-down carriage with clearance can lift at a touch (touch force 1.5 N, head weight
+> 1.47 N), which bears on TH-H2. **T-0164** corrects the constants and text and re-decides the rail if it must.
+
 Run: R-20261205-1714-worker. Tier: incremental. Nothing Tyler sees changes except that the reach motor beside the mast
 is smaller. Arithmetic: `lanes/mech/section_check.py` part 13, which fails if a figure here stops holding. Nothing is
 measured. Full comparison, prices and judgment calls: `lanes/mech/findings/T-0055.md`. Where this amendment and the
