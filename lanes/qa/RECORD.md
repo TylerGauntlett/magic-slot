@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0113. Three pass marks that could not work are restated (TH-H4 as a ten-touch mean, 0.06 mm; TH-R2b at 25 of 40; TH-H2's band as a three-sample touch, valid after T-0137); TH-H5, TH-J1 and TH-V1 are new; the gate table follows ADR-0023. Two slips in this report were corrected by the synthesizer (a stray table row; the shelf figure now B-005's 0.07 mm).
+
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
@@ -173,8 +175,6 @@ it is.
 | G4 | The MVP works end to end | TH-S1 to TH-S5: three 100-card filing runs, a hand audit of every pocket after 3,000 moves, one deck pull left overnight | you | Proposed for your packet |
 | G5 | Anyone can build it | The five release checks below | CI, a cold reader, you | None exists yet; `release/` holds the parts list and draft guides |
 
-The five release checks below | CI, a cold reader, you | None exists yet; nothing is in `release/` but the parts list |
-
 The five release checks (the first two and the last are `meta/PHASES.md` and `release/MANIFEST.md` restated; what
 this report adds is in bold):
 
@@ -277,7 +277,7 @@ New in this report (decision 3):
 | --- | --- | --- |
 | B-004 (runnable now, 10 minutes) | Card thickness, which re-sets TH-H1 | 0.3048 mm, so 0.15 mm |
 | B-003 (runnable now) | TH-C1, TH-C2; the clearances every part uses | ±0.20 mm on 100 mm |
-| B-005 (runnable now; a week of loading) | TH-J1a to TH-J1c: whether the shelf carries a full upper bin | the CAD's estimate, 0.36 mm full on `[assumed]` PLA |
+| B-005 (runnable now; a week of loading) | TH-J1a to TH-J1c: whether the shelf carries a full upper bin | the CAD's estimate with the webs, 0.07 mm full (0.09 mm on the coupon) on `[assumed]` PLA; 0.40 mm without them |
 | The one order (G3), then B-001 and B-002 stage 1 | TH-R1a to TH-R5 on real photographs; TH-P8 to TH-P10 | every recognition and pick mark |
 | The same order, then B-002 stage 2 | TH-P1 to TH-P14, TH-H2 to TH-H5, TH-T4, TH-E1, TH-Y1 to TH-Y7; the touch speed, lift speed and vacuum time that decide TH-T1 | touch repeatability 0.030 mm; doubles 2 %; lift-rig cycle 8 s; the configuration's limits |
 | The first build (F4) | TH-V1 (b, c); the track's speed and acceleration | lid lifts at 7.0 N; the configuration's limits |

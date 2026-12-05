@@ -53,3 +53,8 @@ From this run's merges: `release/MANIFEST.md` still says the guides are "not sta
 ## Amended by R-20261205-0916-synth (2026-12-05)
 
 - ADR-0018 (T-0070) proposes risk RK-28 (covers and the loop).
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0125 names two new risks for the register (memory and time on the Pi with a browser open; the Pi reaching both the camera's and the display's cables). T-0126 narrows the 'things on top: allowed' claim to the real figures (5 kg on the rear edge sags the rail 1.13 mm; room is gone at 8.4 kg `[derived from assumed]`).
+- From T-0111: consider making the evidence-tag form a repo-wide CI check using `demo/build.py`'s `tag_problems`; `docs/` and `release/bom` hold forms that would fail today (for example ARCHITECTURE's `[verified, ADR-0025]` and ADR-0025's `[verified: brief above]`, which this task should also correct).

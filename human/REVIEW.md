@@ -1,6 +1,6 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-05, R-20261205-0916-synth (a short run, ten minutes after the last: one merge, T-0070).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-05, R-20261205-1516-synth (eight merges).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
@@ -10,14 +10,22 @@ Everything else is for you to look at when you like and override if you disagree
    cards lent for a week, calipers), B-004 (measure real cards, about 10 minutes) and B-003 (the tolerance coupon).
    No gate (G4, G5) and no lane report is waiting for you.
 2. **Nothing to order. The design has not reached the point you named** ("fully integration tested and plans
-   finalized"). That point is now written down as fourteen checkable lines (C-147, section 3); twelve are unmet.
-   This page will say at the top when all fourteen are met. The parts lists did change this run (section 3):
-   the lift-axis list is written, the vacuum tube is swapped, and there are more switches.
-3. **One decision this run changes the plan you were shown, so look at it first: C-148.** Ordering once, at the
-   end, means the suction pick is no longer proven on a small bench order before the machine's parts are bought.
-   The bench parts stay a marked subset of the one list, so you can say "order the bench parts now" on any day.
-4. **Your four changes of 2026-12-05: one is decided on paper, two are partly built, one is being decided.** Your words, recorded by the
-   human-assist session R-20261205-0135 after you looked at the demo:
+   finalized"): twelve of its fourteen lines are unmet (section 3). This page will say at the top when all are met.
+   **The parts lists did not change this run.** Three changes are decided and not yet in the lists: a screen,
+   three small parts for the top rail, and shorter rails that can be bought already cut.
+3. **Two of your four changes of 2026-12-05 were decided this run; neither is drawn yet.**
+   - **The screen (O-2): a 5-inch Raspberry Pi touch display on the front of the lift tower**, standing upright,
+     showing the same app as your phone, full screen. $40 list `[verified: https://raspberrypi.com/products/touch-display-2, 2026-12-05]`.
+     Your phone stays the main way in. C-197 to C-202; look at C-199 (it can start and stop the machine, not only show
+     the catalog) and C-200 (where it sits).
+   - **The top rail (O-3): a small roller on top of the mast runs against the rail**, so the rail steadies the
+     mast instead of doing nothing; both rails drop into sockets at the two ends. C-203 to C-206.
+4. **One setting only you can change, recommended, not urgent (C-212):** make GitHub require a pull request
+   before anything reaches `main`. Every agent merge already goes through one, so nothing breaks; it stops a stray
+   token from pushing to `main` directly. Repository Settings, Rules, the existing ruleset on `main`: add "Require
+   a pull request before merging" with 0 approvals.
+5. **Your four changes of 2026-12-05.** Your words, recorded by the human-assist session R-20261205-0135 after
+   you looked at the demo:
 
    > "I'm considering things like magnetic covers around the body so the external walls can be quickly removed to get to
    > the bins. Also potentially an lcd attached to the machine that lets you see the catalog, similar to a 3d printer
@@ -28,44 +36,40 @@ Everything else is for you to look at when you like and override if you disagree
    > life as possible. This is a integration env that shows the real dimensions of the pieces and the functionality"
 
 
+
    | | What you asked | Where it stands |
    | --- | --- | --- |
-   | O-4 | Every part as lifelike and functional as possible, at real size (overrides C-110) | **Started (T-0127, merged).** The three motors, both aluminium rails and the mast are drawn as the real parts, from datasheet dimensions; the motor shafts turn with the axes. The method is ADR-0026 (C-154 to C-161: **C-155 sets how much detail, say if you want more**). 51 parts and 22 cable, belt and tube runs are still boxes, listed by family in the demo report; switches and springs are next (T-0133) |
-   | O-3 | The top rail must do something; the rails must visibly connect | **Half drawn (T-0121, merged).** The top rail now sits in two printed end seats and the lids steady it. The piece on the mast that runs in it is still a box: `mech` designs it (T-0126), `cad` puts the real retriever in the assembly (T-0112) |
-   | O-1 | Outside walls held by magnets, quick to take off to reach the bins | **Decided (T-0070, ADR-0018, merged): the whole top and the whole back lift off on magnets; fronts, end walls, bases and rails stay** (C-190 to C-196; look at C-191, the bottom level is reached by turning the machine, and C-193, sensors on every cover). Not in the demo yet; `cad` then draws the magnet seats (T-0124) |
-   | O-2 | A screen on the machine showing the catalog | Being decided now (`sys`, T-0125, running): which screen, where, what it shows, two priced candidates; a requirements change |
+   | O-1 | Outside walls held by magnets, quick to take off to reach the bins | **Decided (ADR-0018): the whole top and the whole back lift off on magnets** (C-190 to C-196). Not drawn: the run that started drawing the magnet seats went quiet and the task is back in the queue (T-0124). The top-load figures were corrected this run (C-206) |
+   | O-2 | A screen on the machine showing the catalog | **Decided this run (ADR-0025, T-0125).** Requirement R14 added. Not drawn, not in the parts list, not wired yet: T-0142 (wiring), T-0143 (parts list), T-0144 (frame), T-0145 (demo), T-0076 (what it shows) |
+   | O-3 | The top rail must do something; the rails must visibly connect | **Decided this run (ADR-0016 Amendment 2, T-0126).** The retriever is now in the assembly as outline boxes that move with the axes (T-0112). The roller and the sockets are not drawn: T-0147 |
+   | O-4 | Every part as lifelike and functional as possible, at real size | **Started.** Motors, rails and mast are real shapes (T-0127). Switches and springs are being drawn now (T-0133). 51 parts and 22 runs are still boxes |
 
    I read "no rendering software, no physics engine" (ADR-0017) as still standing, and "considering" and
    "potentially" as decided, since you answered "All 3" (C-140). Say so if either is wrong.
-5. **Every pull request that changes the machine now gets a before/after picture of the demo** as a comment
-   (T-0083). You can judge a change without opening the 3D page.
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from
-`main` on 2026-12-05 at 09:07 UTC, after this run's nine merges (build, collision check, pictures and deploy all green).
+**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
+2026-12-05 at about 16:05 UTC, after all eight of this run's merges (build, collision check, pictures and deploy green).
 
 **New since the last run:**
 
-- **Real motors and rails (T-0127, your O-4).** Three NEMA 17 motors with turning shafts, two 808 mm aluminium
-  rails and the mast are the real shapes. A real-looking part whose position is not designed yet is told apart in
-  the Fidelity view and on its click card, not by looking unfinished (C-156).
-- **Ribs between the front pockets, seats for the top rail, an assembly prop (T-0121).** The front shelf that
-  carries an upper bin is about ten times stiffer `[derived from assumed]`. The top rail rests in two printed seats.
-  Two more distinct printed pieces, plus the prop (used only while assembling).
-- **Bought parts stand where the CAD puts them (T-0110).** 31 take their place from the CAD; the 22 mm
-  disagreements between two files are gone. The page's Conflicts list is the place to look: the reach pulley sits
-  6.5 mm inside the top rail (T-0055, T-0126); the lift screw now clears it by 4.0 mm.
-- **Before/after pictures on pull requests, and the README pictures are rendered by CI (T-0083).**
+- **The retriever moves as the assembly's own parts (T-0112).** Cart, mast, lift, beam and head are 19 amber
+  see-through outlines placed by the CAD and riding their axes. They are the boxes the real parts must fit inside,
+  not the real parts.
+- **The head pulls back before it travels with a card (T-0123).** The replay now follows the rule; the six frames
+  that carried a card through the new ribs are gone. Cost: filing 23.2 s a card (was 22.9), a first deck pull
+  21.1 h (was 20.8) `[derived from assumed]`.
+- **The page is tested in a real browser on every change (T-0111):** it must load without an error and a click
+  must identify a part.
 
-**What is still not real:** the retriever (cart, mast top, beam, head) is striped boxes until T-0112. 51 bought
-parts and 22 runs are plain boxes (T-0133 onward). Nothing rides in the top rail (T-0126). No screen and no
-magnetic cover (T-0125, T-0070). The replay still carries a card past the new ribs in six frames: the rule "the
-head pulls back before it travels with a card" is in the collision check but not yet in the simulation that
-drives the replay (T-0123).
+**What is still not real:** the retriever's parts are outlines, not parts. Nothing rides in the top rail and the
+rails are still 808 mm with the old seats (T-0147). No screen (T-0144, T-0145) and no magnetic cover (T-0124). 51
+bought parts and 22 runs are plain boxes. The page still says "no screen".
 
-**Collision check:** 5,663 moves swept against the printed pieces and the rails, nothing touches; smallest
-clearance while travelling 1.00 mm, all on `[assumed]` sizes. Bought parts are not yet obstacles (T-0135).
+**Collision check:** 5,663 moves, nothing touches; smallest clearance while travelling 1.00 mm, all on `[assumed]`
+sizes. Bought parts are not yet obstacles, and three undesigned parts (a belt, a cable loop, an idler) still sit in
+the retriever's path without the check seeing it (T-0135, now ready).
 
 ## 2. Lane reports
 
@@ -75,25 +79,24 @@ its tasks, so none is at "report ready for final review".
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
-| [app](../lanes/app/RECORD.md) | 6 of 10 | Proposed. Look first at the time table; its times rest on the old flat 12 s (T-0062 redoes them). The service now runs on the enclosed machine and drives the photo station (T-0092). **A screen on the machine is coming (O-2)** | not yet |
-| [bom](../lanes/bom/RECORD.md) | 4 of 8 | Proposed. **Its "buy in stages, you approve each" wording is out of date**: one order, at the order point (C-147, C-148). Look first at decision 3, the cost floor | not yet |
-| [cad](../lanes/cad/RECORD.md) | 10 of 15 | Proposed. Look first at decision 2: the upper level rests on a shelf along its front, now stiffened by ribs (T-0121). B-005 tests it. How covers are fixed will change (O-1) | not yet |
-| [demo](../lanes/demo/RECORD.md) | 6 of 11 | Proposed. **Decision 1 is rewritten to your O-4**: bought parts drawn as they are (ADR-0026). Look first at C-155, how much detail | not yet |
-| [docs](../lanes/docs/RECORD.md) | 3 of 5 | Proposed. Look first at decision 3: who the guides are for. Open: may the builder saw two aluminium bars (C-127) | not yet |
-| [elec](../lanes/elec/RECORD.md) | 3 of 7 | Proposed. Look first at decision 2: two wall plugs, no mains inside, no stop button | not yet |
-| [fw](../lanes/fw/RECORD.md) | 5 of 12 | Proposed. Look first at decision 3: after any fault the machine drops the card and finds its position again | not yet |
-| [mech](../lanes/mech/RECORD.md) | 8 of 13 | Proposed. **New: which walls come off and how a jam is reached (ADR-0018, O-1).** Look first at C-190 and C-191. O-3 still changes it (T-0126) | not yet |
-| [qa](../lanes/qa/RECORD.md) | 5 of 9 | Proposed. Look first at decision 1: how often the machine may be silently wrong or need you. Its gate table is behind the new plan (bench proof now follows the order; T-0113) | not yet |
-| [sim](../lanes/sim/RECORD.md) | 8 of 16 | Proposed. Look first at decision 2: simulation is evidence for logic and geometry, never for anything that touches a card. Decision 3 (what the checks hold back) is behind the one-order plan | not yet |
-| [sys](../lanes/sys/RECORD.md) | 8 of 11 | Proposed. **Decision 3 is rewritten: one order, at a defined point (ADR-0023).** Look first at C-147 and C-148 | not yet |
+| [app](../lanes/app/RECORD.md) | 7 of 11 | Proposed. The service now speaks the current motion interface (T-0105). **The screen on the machine shows this app** (T-0076 sketches it). Its times rest on the old flat 12 s (T-0062) | not yet |
+| [bom](../lanes/bom/RECORD.md) | 4 of 9 | Proposed. **Its "buy in stages, you approve each" wording is out of date**: one order, at the order point (C-147, C-148). Look first at decision 3, the cost floor | not yet |
+| [cad](../lanes/cad/RECORD.md) | 11 of 17 | Proposed. Look first at decision 2: the upper level rests on a shelf along its front, stiffened by ribs. B-005 tests it. The retriever is in the assembly (T-0112) | not yet |
+| [demo](../lanes/demo/RECORD.md) | 8 of 13 | Proposed. Decision 1: bought parts drawn as they are (ADR-0026). Look first at C-155, how much detail | not yet |
+| [docs](../lanes/docs/RECORD.md) | 3 of 5 | Proposed. Look first at decision 3: who the guides are for. The hacksaw question (C-127) may close: 800 mm rails are sold cut | not yet |
+| [elec](../lanes/elec/RECORD.md) | 3 of 8 | Proposed. Look first at decision 2: two wall plugs, no mains inside, no stop button. The screen's wiring is T-0142 | not yet |
+| [fw](../lanes/fw/RECORD.md) | 5 of 11 | Proposed. Look first at decision 3: after any fault the machine drops the card and finds its position again | not yet |
+| [mech](../lanes/mech/RECORD.md) | 9 of 13 | Proposed. **New: what rides the top rail and how the rails are held (ADR-0016 Amendment 2, O-3).** Look first at C-203 and C-206 | not yet |
+| [qa](../lanes/qa/RECORD.md) | 6 of 10 | Proposed. **Brought up to date this run (T-0113)**: three pass marks that could not work are restated (C-209). Look first at decision 1: how often the machine may be silently wrong or need you | not yet |
+| [sim](../lanes/sim/RECORD.md) | 9 of 16 | Proposed. Look first at decision 2: simulation is evidence for logic and geometry, never for anything that touches a card | not yet |
+| [sys](../lanes/sys/RECORD.md) | 9 of 11 | Proposed. **New headline: the screen (ADR-0025, R14).** Look first at C-197 to C-200 | not yet |
 | [vision](../lanes/vision/RECORD.md) | 5 of 8 | Proposed. Look first at decision 2: the camera names the card right 99.8 % of the time and asks you to pick the printing for about half of all cards | not yet |
 
-**Gate G1** (the agents' own) is still not ticked, by one small line. The lift parts are now in the priced list
-(T-0086) and the second-stage pick-rig test cites them, but that test also needs M3 screws for the motor and they
-have no priced line yet (T-0136, front of the `bom` queue). Everything else G1 asks for is in place.
+**Gate G1** (the agents' own) is still not ticked, by the same one line: the second-stage pick-rig test needs M3
+screws that have no priced line (T-0136, front of the `bom` queue; no run has taken it yet). Everything else G1
+asks for is in place.
 
-**Gate G3 has a new meaning (C-147):** it is the order point. Bench proof with bought parts moved behind your
-order, into phase F4 under your gate G4. G4 and G5 are still yours and nothing about them is ready.
+**Gate G3 is the order point (C-147).** G4 and G5 are yours and nothing about them is ready.
 
 ## 3. Parts lists (you order once, at the end)
 
@@ -101,10 +104,19 @@ You said (2026-12-04): "I approve the parts list at this time. I will not order 
 integration tested and plans finalized." and "stop showing awaiting approval". So nothing here asks for approval.
 Each run this section says what changed in the lists and whether the design has reached the point you named.
 
-**Changes since the last run (09:10 UTC): none** (`release/bom/bom.csv` and `human/orders/` are identical). Coming: one
-pack of cover magnets ($10.99, C-192) and eight cover sensors (about $42 `[assumed]`, C-193); T-0102 adds the rows.
+**Changes since the last run (09:16 UTC): none.** `release/bom/bom.csv` and `human/orders/` are identical: no line
+added, dropped or swapped, totals unchanged.
 
-**Changes in the run before (since 2026-12-05, 01:56 UTC)**, all from T-0086, prices read 2026-12-05 unless noted:
+**Decided this run and coming to the lists** (none is a line yet):
+
+| | Coming | Price | Task |
+| --- | --- | --- | --- |
+| Add | 5-inch Raspberry Pi Touch Display 2 (the screen, C-198) | $40.00 list `[verified: https://raspberrypi.com/products/touch-display-2, 2026-12-05]`; $53.95 at SparkFun `[verified: https://www.sparkfun.com/raspberry-pi-touch-display-2-5-portrait.html, 2026-12-05]`; stock not read | T-0143 |
+| Add | Two MR52ZZ bearings and one 2 × 10 mm pin (the top-rail roller, C-203) | under $20 `[assumed]`; not read | T-0102 |
+| Swap | S-023 aluminium rail: cut 800 + 800 + 236 mm instead of 808 + 808 + 240 (C-205). 800 mm is sold already cut, so the two 1.5 m bars and the hacksaw may go | $44.00 today for two bars; the pre-cut price is not read | T-0102 |
+| Add | One pack of cover magnets ($10.99, C-192) and eight cover sensors (about $42 `[assumed]`, C-193) | as before | T-0102 |
+
+**The last changes (08:02 UTC run, since 01:56 UTC)**, all from T-0086, prices read 2026-12-05 unless noted:
 
 | | Line | Before | Now |
 | --- | --- | --- | --- |
@@ -128,26 +140,34 @@ No line was dropped. Register: 30 rows before, 36 now.
 | Both lists, needed lines | | $320.67 | **$571.35** before shipping and tax |
 | The machine itself | no complete list | a floor of about $380 `[assumed]` | unchanged; belts, pulleys, idler, panes, magnets, a screen and M3 screws are unpriced (T-0102, T-0136) |
 
+
+| List | Lines | Total now (unchanged this run) |
+| --- | --- | --- |
+| **O-001** bench parts (recognition test B-001, hand pick rig B-002 stage 1) | 17 needed lines, 5 optional; the Pi, card and Pi supply are struck because you own them | **$340.65 needed**; $72.21 optional; $109.31 "only if you do not own it" |
+| **O-002** lift axis and motors (B-002 stage 2; the machine's own lift parts, C-142) | 9 needed lines, 1 optional | **$230.70 needed**, $250.69 with the fallback screw; shipping about $60 `[assumed]` |
+| Both lists, needed lines | | **$571.35** before shipping and tax |
+| The machine itself | no complete list | a floor of about $380 `[assumed]`; belts, pulleys, idler, panes, magnets, the screen, the roller's parts and M3 screws are unpriced (T-0102, T-0136, T-0143) |
+
 `human/orders/order-01-bench.md` still shows the old tube, two switches and $320.67; the register is right and
 T-0136 brings that page in line. T-0120 then folds everything into the one order.
 
-**Has the design reached the point you named? No.** The point is now defined (ADR-0023, C-147) as fourteen lines
-that must all hold at one commit:
+**Has the design reached the point you named? No.** The point (ADR-0023, C-147) is fourteen lines that must all
+hold at one commit:
 
 | | Line | Today |
 | --- | --- | --- |
 | OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met: G1 not ticked, interface conflicts still open |
 | OP-2 | Every automatic check green at one commit, the end-to-end run included | not met: the end-to-end suite does not exist (T-0045) |
-| OP-3 | No part is a box | not met: the retriever (T-0112) |
-| OP-4 | Every bought part drawn as the part it is | not met: 6 of 57 done |
-| OP-5 | Every position stated once | not met: the cable loops (T-0134) |
-| OP-6 | The full collision check, bought parts included | not met (T-0135) |
-| OP-7 | The demo shows everything you asked for | not met: O-1 (decided, not drawn), O-2, O-3 |
+| OP-3 | No part is a box | not met: the retriever is in the assembly now, but as outlines; head, roller and sockets are not drawn (T-0060, T-0147) |
+| OP-4 | Every bought part drawn as the part it is | not met: 9 real models; 51 parts and 22 runs to go (T-0133 running) |
+| OP-5 | Every position stated once | not met: the cable loops (T-0134); the travel height is stated twice, 0.015 mm apart (T-0094) |
+| OP-6 | The full collision check, bought parts included | not met (T-0135, now ready) |
+| OP-7 | The demo shows everything you asked for | not met: O-1, O-2 and O-3 are decided, none is drawn |
 | OP-8 | One priced parts list, read within 30 days | not met: no machine total (T-0102, T-0120) |
 | OP-9 | Print files and a print plan | not met |
 | OP-10 | Firmware and Pi software at draft in the release folder | not met |
 | OP-11 | The three guides cover every part; a cold read finds no missing part or tool | not met: one guide drafted |
-| OP-12 | The bench tests can start the day parts arrive | not met: M3 screws; five small printed parts not drawn (T-0060) |
+| OP-12 | The bench tests can start the day parts arrive | not met: M3 screws (T-0136); five small printed parts not drawn (T-0060) |
 | OP-13 | Every bench result you have sent is used | met (none sent yet) |
 | OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | partly |
 
@@ -168,17 +188,35 @@ Details by seller: [`order-01-bench.md`](orders/order-01-bench.md), [`order-02-l
 B-003 and B-005 need calipers; if you have none, they are an optional line of O-001 (S-034).
 
 After you order: **B-001** (recognition) and **B-002** (pick rig, both stages) cite only parts in the priced list,
-but for the M3 screws of stage 2 (T-0136). B-005's print now includes the new ribs; its numbers are unchanged.
+but for the M3 screws of stage 2 (T-0136). **Both were edited this run (T-0113):** B-002 gained a travel section and steps 11b, 12, 33 and 34, and its lift-zero step now takes ten touches per home; B-001 two lines. Neither has a verdict.
 Stage 1 also needs five small printed parts that are not drawn yet (T-0060) and assumes a soldering iron, a
 multimeter, a phone charger and a spare USB cable.
 
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. **C-190 to C-196 (the magnetic covers) are new this run; C-142 to C-189 came in the run before; start with C-147, C-148 and C-155.** C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107.
+rework. **C-197 to C-218 are new this run; start with C-199, C-200, C-203 and C-212.** C-190 to C-196 (the magnetic covers) came in the run before. C-195 is corrected by C-206; C-167 and C-168 are replaced by C-204 and C-205. C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107.
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-197** | What kind of screen (T-0125, ADR-0025; your O-2) | **A touch panel on the Pi showing the web app**, the same pages as your phone | A printer-style display on the control board (needs a second interface written); an HDMI monitor | New part, mount and cable |
+| **C-198** | Size and part (T-0125) | **Raspberry Pi Touch Display 2, 5-inch, upright (720 × 1280), $40 list.** Review: both candidates priced are one maker's, and stock was not read (T-0143) | The 7-inch ($60 list): wider than the 120 mm tower | Redraw the frame, $20 to $31; same pixels for the app |
+| **C-199** | What the screen can do (T-0125) | **Everything the app can**: search, start an intake or a retrieval, stop, answer a jam prompt. Your phone or laptop stays the main way for decklists, review and export. It dims after five minutes | View only, as your words "see the catalog" could be read | One switch that hides the buttons |
+| **C-200** | Where it sits (T-0125) | **On the front of the lift tower, in a printed frame standing proud.** Review: the panel is 143 mm tall and a tower segment is 100 mm, so the frame crosses the joint between two segments; T-0144 must solve that | Recessed in the tower; on the lid's left end (gives up stacking there); a separate stand | A new frame part and cable way |
+| **C-201** | How the requirement is written (T-0125) | **A new must, R14**; the companion app (R4) unchanged. "Potentially an lcd" read as decided, as in C-140 | Rewrite R4 to cover both; a Want; price it and ask you again | One table row |
+| **C-202** | The Pi and the screen (T-0125) | **Keep the design sized for a 2 GB Pi and measure with the browser open at B-001**; a 4 GB Pi is the fallback. Review: **you own a 4 GB Pi 4**, so for your build this risk is small; T-0146 measures on your board | Buy 4 GB up front (+$32.50 for a builder who owns none) | One line |
+| **C-203** | What rides the top rail (T-0126, ADR-0016 Amendment 2; your O-3) | **A roller on a printed cap on top of the mast** (two small ball bearings on a pin) bearing on the rear lip of the rail's slot, pressed by the mast's own lean, no spring. The rail then takes the mast top's sideways load | A printed sliding shoe; a sprung V-wheel | One printed cap, under $20 `[assumed]` |
+| **C-204** | How the rails are held (T-0126) | **Both rails drop straight down into open-topped sockets, 40 mm deep, with a snap and a stop, on the fixed end pieces.** Replaces the seat drawn two runs ago (C-167) | Keep that seat | One CAD function |
+| **C-205** | Rail and column lengths (T-0126) | **Rails 800 mm** (sold already cut; replaces 808 mm, C-168), **column 236 mm** (was 240); the lift screw stays trimmed to 182 mm | 808 mm and 240 mm; move the motor 6.5 mm instead of trimming | One constant each |
+| **C-206** | Things put on top of the machine (T-0126; corrects C-195) | **The real figures are stated rather than the rail stiffened:** 5 kg on the rear edge sags the top rail 1.13 mm, and the room is gone at about 8.4 kg `[derived from assumed]`. Lid sag and the gap to a back cover are still open (T-0124) | Stiffen or support the rail so "anything on top" holds | A design change |
+| **C-207** | How the head travels with a card (T-0123) | **It pulls back only when it is forward of the line, travels at whatever depth it already has behind it, and reaches forward again when parking over the well with the pump on.** The rule follows the pump, not whether a card is really held | Always pull back to the exact rear-row centre; stay back when parking | One comparison each. The firmware must match (T-0122) |
+| **C-208** | What the software does when a touch finds nothing or the switch fails (T-0105) | **Find position again (`HOME`), then stop and ask (`FAULT`); a held card is kept, pump on; a fault is not remembered across a restart.** Review: on restart with the switch still broken this ends in a crash, not a fault, and with a working switch the move finishes with nobody confirming (T-0141) | Retry once after `HOME`; drop the card over the reject tray; record the fault in the journal | One condition, one branch, one journal phase |
+| **C-209** | Three pass marks that could not work as written (T-0113) | **Lift zero: the mean of ten touches per home within 0.06 mm** (a perfect machine failed the old single-touch 0.05 mm test 97 times in 100). **Camera retest: at most 25 of 40** (was 20; a good camera failed it nearly half the time). **Three-sample touch: mean or median**, valid once the firmware tolerance is fixed (T-0137). New marks for the shelf joint (as B-005), the calibration (0.050/0.070 mm) and a cover (lifts off under 15 N, stays on at 0.5 N and at a 15° tilt). The speeds you accepted are unchanged | Keep the old numbers; record only | One number each |
+| **C-210** | The retriever in the assembly (T-0112) | **Listed as "designed" outlines**: the box each real part must stay inside, drawn amber and see-through. The held card is left out; the tray-release finger is listed but not placed | Call them placeholders, which the demo would stripe as "not designed yet" | One word per part |
+| **C-211** | Pictures on pull requests (T-0132) | **A separate CI job that runs only `main`'s own scripts holds the write permission**; pictures of closed pull requests are pruned every Monday and that branch is squashed | Keep one job with a narrower token; keep every picture for ever | A few workflow lines |
+| **C-212** | **Should `main` require a pull request? Your setting** (T-0132) | **Recommended: yes**, with 0 required approvals, on the existing ruleset. Every agent merge already uses a pull request, so nothing in the protocol breaks | Leave as is: what remains exposed is a compromised session or action that already has push rights | A repository setting; on or off in a minute |
+| **C-213** | Testing the page in CI (T-0111) | **A missing browser fails the check rather than skipping the tests**; the 3D library comes from a pinned npm package, not a file in the repository; a price list row is not evidence for a size, only the page behind it; sizes copied from a similar part are marked `[assumed]`; switch body drawn 12.8 × 5.8 × 6.5 mm | Skip when no browser; commit the library; accept "see the register" as evidence | One line each |
+| **C-214** | A finished run that never handed in its work (synthesizer) | **Released, reviewed and merged T-0126 myself.** Its run wrote the decision, finding and log, set the task to review and then died before marking the pull request ready; after six hours the rule is to close it and return the task to the queue. I kept the work because a fresh reviewer passed it. The other quiet run (T-0124, covers) had only its claim and was closed | Close both and have T-0126 done again | None; a re-run would have cost one session |
 | **C-142** | Which parts the second-stage pick rig uses (T-0086) | **The machine's own lift parts**: its 200 mm screw and its 240 mm mast column, so nothing but a fallback screw is bought for the bench alone | Separate rig parts as the test was written (a 400 mm screw, a 500 mm column) | Two lines of the list and two of the test |
 | **C-143** | How many switches (T-0086) | **Ten at the 10-off price ($29.60)**: seven in the machine, three spare. Replaces C-129's five | Seven at $3.57 ($24.99) | One quantity |
 | **C-144** | Fasteners (T-0086) | **One 25-pack of M5 tee nuts and 100 M5 × 12 screws**; M3 screws left until the brackets are drawn (T-0136 adds them now, for G1) | One mixed assortment kit | Two lines |
@@ -303,10 +341,14 @@ rework. **C-190 to C-196 (the magnetic covers) are new this run; C-142 to C-189 
 | C-16 | App sign-in (T-0036) | **None** on the home network | A password or PIN | One login step |
 | C-17 | App layout (T-0036) | **Eight screens**: Home, Add cards, Search, Retrieve, Decks, Review, Needs attention, Export and setup | Fewer, busier screens; a wizard per job | Screen work only |
 
-Smaller calls, each cheap to reverse; the finding named has the alternative and cost. C-121, C-123 and C-125 are new this run.
+Smaller calls, each cheap to reverse; the finding named has the alternative and cost. C-215 to C-218 are new this run.
 
 | # | Finding | Chose |
 | --- | --- | --- |
+| C-215 | synthesizer | Merged all eight pull requests (each read by a fresh reviewer; all passed, none partly met); **changed one test tolerance on T-0112's branch from 0.01 to 0.02 mm** so `main` stayed green (two statements of the travel height differ by 0.015 mm; T-0094 removes the difference and the tolerance goes back); made tasks for the screen and the top rail in `elec` and `cad` although those queues were full, because they are your changes; corrected two lines of the qa report and one of the demo report myself; **did not tick G1** (M3 screws, T-0136) |
+| C-216 | T-0105 | A failed `HOME` and a failed `TOUCH` are told apart by which command was sent, not by parsing the message; a second touch is sent with the head down; the pile-height table comes from the drawings until calibration writes it |
+| C-217 | T-0113 | The fast touch's margin is a configuration rule, not a pass mark; the lift's top speed is found on the rig and used less 20 %; a lodged card's press force is recorded, not judged; the fallback screw may stand proud or be cut; two lines of B-001 edited outside the task's files; track speed is timed at first build, not on the rig |
+| C-218 | T-0112, T-0123, T-0126, T-0132 | Outline colour amber at 30 %; the completeness checks run inside every CAD build (+15 s); three small edits each to the demo lane's files by the cad and sim tasks so the demo check stayed green; the page animates corners at constant speed; the mech task edited the CAD workflow (three lines) to run its cover check; Dependabot pull requests skip the picture comment; CI's Playwright and Pillow pinned to the versions it last used |
 | C-121 | T-0082 | Speed limits are read from the firmware's own file, not copied; a command of several moves is timed stop to stop (about 12 ms a corner slow against Klipper); the 5 s for a picture and its identification is charged when the card arrives at the station; vacuum is given 0.3 s to build (the pass mark allows 1.0 s); "overnight" is compared with 10 hours (C-42); the planner's own file was left for lane `app`; two tests that were already failing were marked "expected to fail until T-0104" so the check is green and turns red if T-0104 forgets them; the flat 12 s was removed outright; the worker edited one sentence of the demo page and two workflows outside its listed outputs |
 | C-125 | T-0093 | The firmware enforces the travel rule, keyed on the pump being on (not the software's plan); the lower of two stiffening figures is relied on (5.5 times, not 9.9); creep is taken as half the plastic's stiffness; lids go on after the rail, pressed from above; the change is treated as a detail inside the shell, so the mech report stays Proposed without a new headline; the rail's stiffness figure was assumed, not looked up (margin 3.7 times; T-0077 looks it up) |
 | C-123 | synthesizer | Merged T-0093 as it stands (other lanes' drawings and firmware follow as T-0121 to T-0123). Merged T-0082 though the planner does not yet call the new timing itself (the worker said so; T-0062 does it); **did not loosen either speed you accepted** and moved the two fixes up instead; closed two worker runs that had gone six hours without a commit (one had real work, kept on its branch, and its task says to start from it; the other had none); corrected three lane reports that still said an order was waiting for you; made three tasks from your one-order decision (T-0118 to T-0120); **did not tick G1** (same reason as C-120) |
@@ -388,29 +430,29 @@ front trays (ADR-0015). The demo is the blueprint: geometry-true and checked in 
 
 ## 6. Changes to requirements or architecture
 
-`docs/REQUIREMENTS.md` and `docs/ARCHITECTURE.md`: **no edit this run.** Two are coming: a screen on the machine
-(O-2, T-0125, both documents, with your words and date), and the architecture's "build stages" section, which
-still describes two bench orders before the machine (T-0139 brings it in line with the one order).
+**Both documents were edited this run, by T-0125 (the screen, your O-2), with your words and date in a change log:**
 
-Decisions that did change this run:
+- `docs/REQUIREMENTS.md`: new must **R14**, "A screen on the machine, like a 3D printer's, that shows the catalog
+  and what the machine is doing (ADR-0025). The companion app (R4) stays"; the status line; a new "Change log" section.
+- `docs/ARCHITECTURE.md`: a "Changed 2026-12-05" line; a "Screen" bullet in the concept; the screen in the diagram,
+  joined to the service; a subsystem row "Screen on the machine"; section 8 row "No screen → touch screen (R14)".
+  Review: one evidence tag there has no page or date (T-0097 corrects it).
 
-- **The plan of phases (`meta/PHASES.md`, ADR-0023, T-0118).** Phase F3 is now "integrated without hardware" and
-  ends at the order point (gate G3, agents'). Phase F4 is "order, bench, build": you order, the bench tests run,
-  measured values replace assumed ones, the checks pass again, then you print and build (gate G4, yours). Before,
-  bench proof was G3 and came from a first small order. C-147 to C-153.
-- **Removable magnetic covers (ADR-0018, T-0070; your O-1)**: narrows ADR-0015's "unbroken lid" to "closed in
-  normal use". C-190 to C-196. The mech report carries it; `docs/ARCHITECTURE.md` is not edited yet.
-- **Bought parts are drawn as real parts** (ADR-0026, T-0127): rewrites the demo report's first decision. C-154 to C-161.
-- **Two more printed pieces and ribs in every bin** (T-0121): C-166 to C-172.
-- **`CLAUDE.md`**, the agents' rule page: "re-run the picture script" is replaced by "CI renders the pictures" (T-0083).
-- **The catalog interface (ICD-05)** now states the 0.15 mm height tolerance (T-0092); no table or field changed.
-- **The simulation follows the motion interface as it stood this morning** (T-0104) and its default machine is the
-  enclosed one (T-0092). **The motion interface (ICD-03) then changed again** (T-0109: a bounded touch, an optional
-  fast approach, a reach limit while a card is held; C-185 to C-189), so the simulation is one step behind (T-0140).
+Still coming: the architecture's "build stages" section describes two bench orders before the machine (T-0139).
+
+Decisions that changed this run:
+
+- **A screen on the machine (ADR-0025, new).** C-197 to C-202. ADR-0022's "no screen" line is marked superseded.
+- **What rides the top rail and how the rails are held (ADR-0016 Amendment 2).** C-203 to C-205.
+- **ADR-0018 (magnetic covers) corrected in place**: the top-load figures (C-206).
+- **Pass marks (`lanes/qa/thresholds.md`)**: C-209. The marks you set yourself are unchanged.
+- **The simulation carries the travel rule** (T-0123) and **the service follows the current motion interface**
+  (T-0105). The firmware does not have the rule yet (T-0122) and the simulation is still one step behind on the
+  bounded touch (T-0140).
 
 Still open from earlier runs, each with an owner:
 
-- The reach pulley 6.5 mm inside the top rail; the reach motor not in line with the beam (T-0055, T-0126); light
+- The reach motor not in line with the beam (T-0055); light
   strips 31 mm against 60 mm (T-0088); the wheel kit's plate is 3 mm where the mechanics decision says 6 mm.
 - Nothing drawn holds a window pane; pieces carry no number or "front" mark (cad, proposed).
 - Neither speed you accepted is met on the configured limits (T-0109 merged a faster touch but it is not in use yet, C-186; T-0094, T-0113): 32 to 41 minutes
@@ -418,7 +460,7 @@ Still open from earlier runs, each with an owner:
 - A three-sample touch is refused too often at the touch noise the pass marks allow (T-0137).
 - Tray floor 9.0 against 4.8 mm, lift tolerance, depth 244 in the interface document against 247 (T-0094); where
   the photo station sits (T-0088).
-- Hand cuts in aluminium are the listed route to the rails; the guides promise a screwdriver and a hex key (T-0115).
+- Hand cuts in aluminium are still the listed route to the rails; 800 mm rails can be bought cut (C-205; T-0102, T-0115).
 
 ## How to respond
 

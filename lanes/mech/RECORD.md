@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-1516-synth, 2026-12-05).** T-0126 merged (the note below is its own). Its run finished but never released the pull request; the synthesizer released, reviewed and merged it. Not drawn yet: T-0147 (cad). Lid sag and the gap between a back cover and the lid stay with T-0124. Review: a gusset allowed under the tower socket would hit the lift screw (T-0147).
+
 > **Status note (R-20261205-0927-worker, T-0126, 2026-12-05).** Tyler's O-3 is designed in
 > [ADR-0016 Amendment 2](../../docs/decisions/ADR-0016-bin-module-mechanics.md): a small roller on a cap on the mast
 > runs in the top rail's slot, and both rails stand in drop-in sockets at the tower and the cap. Rails 800 mm, mast

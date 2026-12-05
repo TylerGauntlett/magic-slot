@@ -3,7 +3,7 @@ id: T-0105
 title: Adopt the amended motion interface in the service's motion adapter
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: [T-0104]
 needs: none

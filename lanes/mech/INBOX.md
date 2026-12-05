@@ -63,3 +63,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0086: S-024's plate is 3 mm, ADR-0016 says 6 mm → see `lanes/bom/findings/T-0086.md`
 - from T-0109: with a dead switch the lift stops 5 mm under the expected top or 2 mm under an empty floor; a held card cannot reach past Y 108.2 (from the CAD); the fast approach can strike a lodged card until T-0137 → see `lanes/fw/findings/T-0109.md`
 - from T-0070: (own lane, review) `cover_check.py` uses a 700 mm span against about 792 mm drawn; top-load figures are optimistic (T-0126 amended) → see `lanes/mech/findings/T-0070.md`
+- from T-0112: reference pose Z 41.3 against 40.1 (the 1.2 mm offset remains); manifest head 43.115 against the twin's 43.1; reach motor shaft down, kept (T-0094 amended) → see `lanes/cad/findings/T-0112.md`
+- from T-0113: `section_check.py:183` uses 0.1525, not 0.15 (T-0094 amended) → see `lanes/qa/findings/T-0113.md`
+- from T-0123: the travel rule costs about 18 min on a first deck pull, not 38 (T-0094 amended) → see `lanes/sim/findings/T-0123.md`
+- from T-0125: the Pi must reach both the camera's and the display's cables (T-0089 amended) → see `lanes/sys/findings/T-0125.md`

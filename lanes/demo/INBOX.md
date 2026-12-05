@@ -29,3 +29,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from the review of T-0083: the `blueprint-diff` job holds a write token while pull-request code runs (T-0132); `pictures` on `main` was not proven at merge → see `sync/runs/R-20261205-0802-synth.md`
 - from the reviews of T-0110 and T-0127 (own lane): cable loops still stated twice; report counts disagree; rail tags are for other makers' bars; shaft test weak on Y and Z (T-0134) → see `sync/runs/R-20261205-0802-synth.md`
 - from T-0070: the blueprint does not show the covers yet: three tall back covers and lift-off steps for a jam and a loose card, after T-0124 (proposed, not yet a task; OP-7) → see `lanes/mech/findings/T-0070.md`
+- from T-0112: the page draws 19 amber see-through retriever envelopes with no rotation; five `stated_twice` rows added; the sweep still reads `retriever()`; the manifest's placeholders still lie in the retriever's path (T-0135 amended, now ready) → see `lanes/cad/findings/T-0112.md`
+- from T-0123: travel frames carry `path` and the page animates along the corners; the demo session never shows a draw-back (T-0145) → see `lanes/sim/findings/T-0123.md`
+- from T-0125: draw the screen and retire the 'no screen' note and test (T-0145, after T-0144) → see `lanes/sys/findings/T-0125.md`
+- from T-0132: script changes to `diff.py` and `publish_pictures.sh` take effect on pull requests only after merge; closed pull requests lose their comment pictures on Mondays; follow-up T-0148 → see `lanes/demo/findings/T-0132.md`
+- from T-0126: roller, sockets and `components.json` entries come with T-0147 → see `lanes/mech/findings/T-0126.md`

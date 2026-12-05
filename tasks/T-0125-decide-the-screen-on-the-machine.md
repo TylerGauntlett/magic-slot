@@ -3,7 +3,7 @@ id: T-0125
 title: Decide the screen on the machine and record the requirement change (ADR-0025)
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 1
 model: fable
 depends_on: []

@@ -8,6 +8,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 Written 2026-12-04 by T-0030 (run R-20261204-1512-worker-sys) against `main` at 45035a0.
 
+> **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0125. **New headline: a screen on the machine (ADR-0025, requirement R14, Tyler's O-2)**: a 5-inch Raspberry Pi touch display on the front of the lift tower showing the app; the phone stays the main way in. `docs/REQUIREMENTS.md` and `docs/ARCHITECTURE.md` changed. Lane tasks: T-0142 (elec), T-0143 (bom), T-0144 (cad), T-0145 (demo), T-0146 (qa), T-0076 (app). Review: Tyler's Pi is 4 GB, so the 2 GB memory risk is small for his build; the panel is taller than one tower segment.
+
 > **Corrected 2026-12-05 by T-0096 (R-20261205-0133-worker).** The lines T-0066 and T-0067 overtook are fixed in
 > place: the architecture is v1 and describes the enclosed machine; the risk register has 28 risks; the outside depth
 > is 247 mm as drawn; "about 2,900 cards" is the full figure (about 2,465 at 85 % fill, like for like with G0's

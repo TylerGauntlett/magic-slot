@@ -41,3 +41,8 @@ T-0109 changed `TOUCH` in ICD-03 and the firmware on the same day T-0104 brought
 - The service's use of `EXPECT` (T-0105, app). Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0802-synth from the review of T-0109 (#117).
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0105 (merged) no longer uses `touch()`'s return value and tests the lock after a probe error only against a stand-in (`probe_errors_lock`) with an injected `SAMPLES` error: when the twin does this itself, delete the stand-in and re-run the service's tests against the twin. `triggered_prior` needs a behaviour test.
+- Regenerate `TIMES.md` with the two-speed touch as configured and add the slowest move; it still calls the fast approach 'not something the firmware does today' (T-0113's review). T-0123 already moved filing to 23.2 s a card and the first deck pull to 21.1 h.

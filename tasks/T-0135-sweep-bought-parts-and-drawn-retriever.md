@@ -35,3 +35,9 @@ The collision sweep (T-0081) moves the retriever's envelopes against printed pie
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0802-synth from findings T-0110, T-0127 (N9) and T-0118.
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0112's review: the manifest's own placeholders still lie in the retriever's path and no check sees it (`interferences()` is static, the sweep takes no bought parts): `track_belt` against the rear track wheels (6.0 mm), `base_umbilical` against the drop bracket and the lift motor (14.0 mm each), `track_idler` against the reach motor (3.65 mm). This task's sweep must report them; whether they are moved here or by T-0089 (mech lays out the base) is for the finding, but the sweep may not go green by leaving them out.
+- The sweep still reads `retriever_envelope.retriever()`, not the manifest: read the manifest's 19 retriever instances, so the swept shapes are the drawn ones. `test_the_retriever_is_its_drawn_envelopes` compares X and Y only; add Z.
+- `demo/blueprint.json` `not_machine_parts` still names `retriever_envelope`, which the manifest now contradicts.

@@ -3,7 +3,7 @@ id: T-0113
 title: Correct three pass marks that cannot work as written, and bring the qa report up to date
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

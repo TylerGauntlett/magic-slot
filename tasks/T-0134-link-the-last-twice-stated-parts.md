@@ -39,3 +39,8 @@ The review of T-0110 found the cable chains still stated twice: `w-loop-track` a
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0802-synth from the reviews of T-0110 (#110) and T-0127 (#114), finding T-0086.
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- From T-0111's review: `lanes/demo/findings/T-0111.md` says the four tubes cite 'the register row's own page'; three cite smcpneumatics TU0425G4-153 while S-011's row is Motion TU0425G4-20 (same series, different SKU): make the inventory cite what the register buys. Bring `[derived from assumed]` and `[measured: this session]` into the report's count, or rename the second: CLAUDE.md keeps `measured` for bench results (also raised on T-0123 and T-0112). The switch envelopes lead with `[verified]` from a page giving 6 mm but are drawn 6.5 mm: one or the other.
+- No register row exists for the GT2 pulleys, idlers and belts the inventory now marks `[assumed]` (bom: T-0102).

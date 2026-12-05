@@ -32,3 +32,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0103: the blueprint draws the light strips 31 mm either side of the lens against ADR-0006's 60 mm, and the lens at Z 30 under position 19 (T-0088 decides) → see `lanes/demo/findings/T-0103.md`
 - from T-0096: ICD-06 "Thresholds" and the vision report still cite TH-R1 and TH-R2 by their old names (now TH-R1a/b, TH-R2a/b); conflict 18 (`candidates` shape) is T-0097's with your agreement; the station background closes conflict 8 (T-0108) → see `docs/interfaces/README.md`
 - from T-0080: the camera is a bought part in `components.json` and no longer a row of the panel's part table → see `lanes/demo/findings/T-0080.md`
+- from T-0125: recognition shares the Pi with a full-screen browser; B-001 measures it (T-0146) → see `lanes/sys/findings/T-0125.md`
