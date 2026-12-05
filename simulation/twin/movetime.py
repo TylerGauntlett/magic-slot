@@ -8,7 +8,7 @@ and any planner price a move with the numbers the machine would run at.
     move_s(dx, dy, dz)        one straight move, stop to stop: THE function. Everything below is sums of it
     travel_path(a, b, carrying)   the corners of a GOTO: level change in the well, the carried-card rule (T-0123)
     travel_s(a, b, carrying)  GOTO_POCKET / GOTO_STATION / PARK from position a to b
-    touch_s(drop), lift_s(rise), grip_s(), release_s(), photo_s(), press_s(), home_s(...)
+    touch_s(drop, fast_mm), touch_expect_s(drop), lift_s(rise), grip_s(), release_s(), photo_s(), press_s(), home_s(...)
     card_move_s(...)          one card picked and placed, for a planner that has no twin
 
 `move_s` reproduces Klipper's own trapezoid planner for a single move (klippy/toolhead.py): accelerate, cruise,
@@ -77,6 +77,9 @@ class Limits:
     trip: float                  # _CC trip: travel height below the ceiling switch
     plunge: float                # _CC plunge: travel height down to an empty storage floor
     pitch_z: float               # _CC pitch_z: one level
+    touch_over: float            # _CC touch_over: TOUCH never goes further than this below the level's empty storage floor
+    touch_margin: float          # _CC touch_margin: TOUCH EXPECT= comes down fast to this far above EXPECT
+    touch_below: float           # _CC touch_below: TOUCH EXPECT= probes at most this far below EXPECT
 
 
 # Where each limit comes from. "config" = read from machine.cfg at import; "default" = Klipper's own default,
@@ -105,6 +108,9 @@ LIMIT_TAGS = {
     "trip": "[assumed] finding T-0072; machine.cfg _CC",
     "plunge": "[derived] lanes/mech/section_check.py part 6 via params.LIFT_REACH_ABOVE_LEVEL_MM; machine.cfg _CC",
     "pitch_z": "[assumed] ADR-0016; machine.cfg _CC",
+    "touch_over": "[assumed] finding T-0109 via ICD-03 section 5: the overtravel of position_min; machine.cfg _CC",
+    "touch_margin": "[assumed] finding T-0109 via ICD-03 section 5; machine.cfg _CC. B-002 stage 2 sets it from the spread of trip heights (TH-H2)",
+    "touch_below": "[assumed] finding T-0109 via ICD-03 section 5 (16 cards); machine.cfg _CC",
 }
 
 KLIPPER_DEFAULT_CRUISE_RATIO = 0.5      # see LIMIT_TAGS["minimum_cruise_ratio"]
@@ -134,7 +140,8 @@ def limits(path: Path = MACHINE_CFG) -> Limits:
         homing_retract_xy=float(c["stepper_x"].get("homing_retract_dist", KLIPPER_DEFAULT_RETRACT_MM)),
         second_homing_speed_ratio_xy=KLIPPER_DEFAULT_SECOND_HOMING,
         release_dwell=g4("RELEASE"), press_depth=float(cc["tray_press"]), press_speed=float(press.group(1)) / 60,
-        press_dwell=g4("TRAY_RELEASE"), trip=float(cc["trip"]), plunge=float(cc["plunge"]), pitch_z=float(cc["pitch_z"]))
+        press_dwell=g4("TRAY_RELEASE"), trip=float(cc["trip"]), plunge=float(cc["plunge"]), pitch_z=float(cc["pitch_z"]),
+        touch_over=float(cc["touch_over"]), touch_margin=float(cc["touch_margin"]), touch_below=float(cc["touch_below"]))
 
 
 LIMITS = limits()
@@ -225,10 +232,26 @@ def travel_s(a: Position, b: Position, lim: Limits = LIMITS, carrying: bool = Fa
     return sum(s for _, s in travel_segments(a, b, lim, carrying))
 
 
-def touch_s(drop_mm: float, lim: Limits = LIMITS) -> float:
-    """TOUCH: the cup goes down `drop_mm` at the touch speed until its switch trips. The speed is constant from
-    travel height, because the firmware does not know where the stack is (ICD-03: it never judges a pick)."""
-    return max(drop_mm, 0.0) / lim.touch_speed
+def touch_s(drop_mm: float, lim: Limits = LIMITS, fast_mm: float = 0.0) -> float:
+    """TOUCH: the cup goes down `drop_mm` from where it starts until its switch trips. Without `EXPECT` all of it is at
+    the touch speed, because the firmware does not know where the stack is (ICD-03: it never judges a pick). With
+    `EXPECT` (finding T-0109) the first `fast_mm` of it is a plain lift move at the lift's full speed, and only the
+    rest is probed slowly: see `expect_fast_mm`."""
+    drop = max(drop_mm, 0.0)
+    fast = min(max(fast_mm, 0.0), drop)
+    return move_s(dz=fast, lim=lim) + (drop - fast) / lim.touch_speed
+
+
+def expect_fast_mm(drop_to_expect_mm: float, lim: Limits = LIMITS) -> float:
+    """How far `TOUCH EXPECT=` comes down fast: to `touch_margin` above the expected trip height (machine.cfg `TOUCH`),
+    given how far below the start that expectation is. Nothing fast when the expectation is within the margin."""
+    return max(drop_to_expect_mm - lim.touch_margin, 0.0)
+
+
+def touch_expect_s(drop_mm: float, lim: Limits = LIMITS) -> float:
+    """A `TOUCH EXPECT=` whose expectation is exactly where the switch trips: what the service gets when its stored
+    touch is right. 8.26 s onto an empty floor becomes 1.53 s (finding T-0109)."""
+    return touch_s(drop_mm, lim, fast_mm=expect_fast_mm(drop_mm, lim))
 
 
 def lift_s(rise_mm: float, lim: Limits = LIMITS) -> float:

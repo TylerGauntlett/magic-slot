@@ -147,7 +147,7 @@ class FaultRates:
     jam: float = 0.0           # [assumed] per place: the card lodges in the pocket mouth
     blocked: float = 0.0       # [assumed] per place: the card stops on the mouth but stays on the cup (software/service/STATE_MACHINE.md, TO_DST)
     unseated: float = 0.0      # [assumed] per tray pushed shut by hand: the latch does not catch and the tray stops TRAY_UNSEATED_MM out
-    no_trigger: float = 0.0    # [assumed] per TOUCH: the cup switch never trips and the lift runs to the bottom of its travel (Klipper's
+    no_trigger: float = 0.0    # [assumed] per TOUCH: the cup switch never trips and the probe runs to its bound, 2.0 mm under the level's floor (T-0109; Klipper's
                                # "No trigger on probe after full movement", ICD-03 section 3 b). A failed or unplugged switch
 
 
