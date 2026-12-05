@@ -3,13 +3,13 @@ id: T-0141
 title: Make every motion error during recovery, start-up and restart end in FAULT, never a raw exception
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, lanes/app/findings/T-0141.md]
-claimed_by:
+claimed_by: R-20261205-1620-worker
 ---
 
 ## Goal
