@@ -1,0 +1,39 @@
+name: sim e2e
+# The end-to-end suite (T-0045): the real service (software/service) on the machine twin, with the synthetic station
+# camera and the recognition prototype in one scenario. Judges the catalog against the twin's ground truth after each
+# scenario. Fails if any test is skipped, so a missing tesseract cannot pass silently. Prints the retrieval times
+# beside T-0019's and T-0062's predictions in the job summary (simulation/e2e/report.py; computed from [assumed]).
+on:
+  pull_request:
+    paths: ["simulation/e2e/**", "simulation/twin/**", "simulation/camera/**", "simulation/klipper/config/machine.cfg",
+            "software/service/**", "software/recognition/**", "software/planner_sim/**",
+            "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/sim-e2e.yml"]
+  push:
+    branches: [main]
+    paths: ["simulation/e2e/**", "simulation/twin/**", "simulation/camera/**", "simulation/klipper/config/machine.cfg",
+            "software/service/**", "software/recognition/**", "software/planner_sim/**",
+            "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/sim-e2e.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: tesseract and Python packages
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr fonts-dejavu-core
+          pip install -q numpy opencv-python-headless Pillow pytest
+      - name: End-to-end scenarios (no skips allowed)
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -m pytest simulation/e2e -q -rsx -p no:cacheprovider | tee pytest.out
+          if grep -q "skipped" pytest.out; then echo "FAIL: a scenario was skipped"; exit 1; fi
+      - name: Retrieval times beside the predictions
+        run: python3 simulation/e2e/report.py | tee -a "$GITHUB_STEP_SUMMARY"

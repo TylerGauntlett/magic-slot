@@ -1,16 +1,16 @@
 name: sim pi parity
-# The Pi parity check (T-0043, ADR-0008): the Pi-side Python (service, twin, recognition, synthetic camera) run on
+# The Pi parity check (T-0043, ADR-0008): the Pi-side Python (service, twin, recognition, synthetic camera, end-to-end suite) run on
 # arm64 Debian 13 "trixie", the base of the pinned Raspberry Pi OS, with the distribution's own packages from apt.
 # A native arm64 runner (free for public repositories), not QEMU: about the same minutes as the x86 jobs.
 # What it cannot show (camera driver, GPIO, USB serial to the board, speed on a Pi 4) is listed in ADR-0008 section 5.
 on:
   pull_request:
     paths: ["software/service/**", "software/recognition/**", "simulation/twin/**", "simulation/camera/**",
-            "simulation/pi/**", ".github/workflows/sim-pi-parity.yml"]
+            "simulation/pi/**", "simulation/e2e/**", "software/planner_sim/**", ".github/workflows/sim-pi-parity.yml"]
   push:
     branches: [main]
     paths: ["software/service/**", "software/recognition/**", "simulation/twin/**", "simulation/camera/**",
-            "simulation/pi/**", ".github/workflows/sim-pi-parity.yml"]
+            "simulation/pi/**", "simulation/e2e/**", "software/planner_sim/**", ".github/workflows/sim-pi-parity.yml"]
   workflow_dispatch:
 permissions:
   contents: read
