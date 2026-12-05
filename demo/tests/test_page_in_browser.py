@@ -71,3 +71,13 @@ def test_one_click_identifies_a_part(built, open_page, pool):
     else:
         assert target["name"] in shown and "Source" in shown
     assert o.errors == []
+
+
+def test_the_panel_shows_where_the_machine_time_goes(built, open_page):
+    """T-0082 put the twin's time per command kind in the page data; the Session panel shows it, largest first."""
+    o = open_page(built)
+    time_by = o.page.evaluate("DATA.stats.time_by")
+    shown = o.page.inner_text("#timeBy").splitlines()
+    assert time_by and [line.split()[0] for line in shown] == list(time_by)
+    assert sum(time_by.values()) == pytest.approx(o.page.evaluate("DATA.stats.machine_seconds"), abs=1)
+    assert o.errors == []

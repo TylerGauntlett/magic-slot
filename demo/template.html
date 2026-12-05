@@ -171,6 +171,9 @@ const S = DATA.stats;
 const TIGHT = DATA.clearance && DATA.clearance.tightest;
 document.getElementById("stats").innerHTML = [
   ["Machine time", `${Math.floor(S.machine_seconds / 60)} min ${S.machine_seconds % 60} s`],
+  // where that time goes, by command kind, from the twin's own clock (T-0082, shown by T-0111); largest first
+  ["Where it goes", `<span id="timeBy" title="Seconds of machine time per kind of command, from the twin (simulation/twin, time_by); assumed axis limits">` +
+    Object.entries(S.time_by || {}).map(([k, v]) => `${k} ${Math.round(v)} s (${Math.round(100 * v / S.machine_seconds)} %)`).join("<br>") + `</span>`],
   ["Commands", S.frames], ["Pick attempts", S.picks], ["Retried picks", S.retries],
   ["Cards in machine", S.cards], ["Catalog = machine", S.catalog_matches_machine ? "yes" : "NO"],
 ].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("") +
