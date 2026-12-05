@@ -112,23 +112,28 @@ def test_touch_samples_that_disagree_twice_give_klippers_message_with_the_head_d
     assert not t.down
 
 
-def test_how_often_touch_samples_3_is_refused_at_the_assumed_noise():
-    """Klipper refuses SAMPLES=3 when three touches span more than 0.05 mm twice running. At the twin's default touch
-    noise (0.05 mm sd) more than half the time; at the 0.030 mm sd TH-H2 passes, about one in five (0.21 over 4,000).
-    So SAMPLES=n works only on a machine well inside TH-H2 (finding T-0104 proposes a wider tolerance to fw)."""
-    rates = {}
-    for noise in (0.03, 0.05):
+def test_how_often_touch_samples_3_is_refused_at_the_assumed_noise(monkeypatch):
+    """Klipper refuses SAMPLES=3 when three touches span more than samples_tolerance twice running. Since T-0137 the
+    tolerance is TH-H1's 0.15 mm: at the twin's default touch noise (0.05 mm sd) the range of three normal samples
+    exceeds it 8.6 % of the time, so 0.73 % of touches are refused after the retry, and at 0.030 mm about 1 in 10^6
+    [derived from assumed: finding T-0137]. The old 0.05 mm refused more than half (finding T-0104): kept as the check
+    that this test can tell the two apart."""
+    def rate(noise, n=1500):
         t = machine(noise=noise)
         refusals = 0
-        for _ in range(400):
+        for _ in range(n):
             t.goto_pocket(LOW)
             try:
                 t.touch(samples=3)
             except KlipperError:
                 refusals += 1
             t.lift()
-        rates[noise] = refusals / 400
-    assert 0.12 < rates[0.03] < 0.32 and rates[0.05] > 0.4
+        return refusals / n
+    assert P.SAMPLES_TOLERANCE_MM == 0.15 and P.SAMPLES_RETRIES == 1
+    assert rate(0.03) == 0.0
+    assert rate(0.05) < 0.02                                     # expected 0.0073; 0.02 is 3.9 standard errors above
+    monkeypatch.setattr(P, "SAMPLES_TOLERANCE_MM", 0.05)
+    assert rate(0.05, 400) > 0.4
 
 
 def test_a_switch_that_never_trips_runs_the_lift_to_the_bottom_of_its_travel():

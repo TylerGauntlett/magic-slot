@@ -334,7 +334,7 @@ class Twin:
         floor (the top of whatever stopped the head, plus the cards on the cup); `last_probe_z` holds the same trip as
         ICD-03's negative Z. With the head already down it first rises 3 mm (never above travel height) and touches
         the same surface again: the second touch of STATE_MACHINE.md, with no LIFT. With `samples` above 1 it touches
-        that many times, 2 mm apart, and returns their mean; touches more than 0.05 mm apart are retried once, then
+        that many times, 2 mm apart, and returns their mean; touches spanning more than samples_tolerance (0.15 mm) are retried once, then
         refused with Klipper's message, the head left down. A re-touch does not pick (the service grips after it)."""
         self._command()
         if not self.homed:
