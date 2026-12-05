@@ -3,13 +3,13 @@ id: T-0140
 title: Bring the twin to the bounded two-speed touch and make the interface test read parameters
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/twin/twin.py, simulation/twin/movetime.py, simulation/twin/params.py, simulation/twin/test_icd.py, simulation/twin/test_icd03_commands.py, simulation/twin/TIMES.md, simulation/twin/README.md, lanes/sim/findings/T-0140.md]
-claimed_by:
+claimed_by: R-20261205-1545-worker
 ---
 
 ## Goal
