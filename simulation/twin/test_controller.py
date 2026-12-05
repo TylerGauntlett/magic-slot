@@ -213,3 +213,15 @@ def test_open_wall_intake_reads_the_card_without_a_station():
     c.intake(6); c.intake(6)
     assert twin.printings() == {6: ["b", "a"]} and catalog.diff(twin, c.db) == {}
     assert [e[0] for e in twin.events].count("level_change") == 1     # only the first move down from HOME's top level
+
+
+def test_the_second_touch_rule_cuts_false_alarms_and_needs_no_lift():
+    """STATE_MACHINE.md section 1 in the reference controller (T-0104, from T-0090): a first disagreement is touched
+    again with ICD-03's back-off TOUCH, compared with the same stored height. No faults, so every alarm is false."""
+    from soak import run_soak
+    one = sum(run_soak(s, cards=100, noise=0.05, faults=P.FaultRates())[1].alarms for s in range(3))
+    two = [run_soak(s, cards=100, noise=0.05, faults=P.FaultRates(), second_touch=True)[1] for s in range(3)]
+    assert sum(c.retouches for c in two) > 0
+    assert sum(c.alarms for c in two) < one / 3
+    for c in two:
+        assert catalog.diff(c.twin, c.db) == {}

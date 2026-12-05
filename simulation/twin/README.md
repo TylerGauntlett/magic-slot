@@ -20,12 +20,12 @@ python3 -m pytest simulation/twin
 | `twin.py` | The model: pockets, picker, motion commands, signals, fault injection |
 | `catalog.py` | Builds an ICD-05 catalog from the ICD's own text and compares it with the twin (`diff`) |
 | `controller.py` | A reference controller: sequences picks, writes the catalog, applies the checks |
-| `soak.py` | A long run with faults on; prints the table used in the finding |
+| `soak.py` | A long run with faults on; prints the table used in the finding, and the second-touch rule's false alarms against `lanes/qa/thresholds_calc.py` (T-0104) |
 | `movetime.py` | How long a move takes: `move_s` and the commands built from it, from the limits in `simulation/klipper/config/machine.cfg` |
 | `times.py`, `TIMES.md` | Filing 100 cards and pulling a 100-card deck on the twin's clock; the generated report |
 | `check_klipper_clock.py` | CI only: `move_s` against the real Klipper's clock |
 | `test_movetime.py` | 14 tests of the above |
-| `test_twin.py`, `test_controller.py` | 46 tests of the core, on the enclosed machine; three of them are pinned to the open wall by name |
+| `test_twin.py`, `test_controller.py` | 47 tests of the core, on the enclosed machine; three of them are pinned to the open wall by name |
 | `test_icd03_commands.py` | 17 tests of what ICD-03 added in T-0072 (T-0104): Z from the top, the second touch, `SAMPLES`, Klipper's own errors, `SET_POCKET_OFFSET`, `E_CARD_HELD`, idle |
 | `conftest.py` | Runs every test twice, once under each value of `P.DEFAULT_LAYOUT`, so no test depends on the default |
 | `test_enclosed.py` | 26 tests of the enclosed machine: station, level change, trays, blocked mouth, power loss |
