@@ -1,4 +1,7 @@
-"""The twin by itself: commands, signals, and each fault. Run: python3 -m pytest simulation/twin"""
+"""The twin by itself: commands, signals, and each fault. Run: python3 -m pytest simulation/twin
+
+Every test names its layout (T-0091): the enclosed machine, except the two at the end of the layout section, which
+are pinned to the open wall on purpose and go when `P.OPEN_WALL_LAYOUT` goes."""
 import pytest
 
 import movetime as M
@@ -6,12 +9,14 @@ import params as P
 from twin import MotionError, Twin, default_pockets
 
 T = P.CARD_THICKNESS_MM
-A, B = 6, 7                      # two storage pockets
+L = P.ENCLOSED_LAYOUT
+OPEN = P.OPEN_WALL_LAYOUT
+A, B = 6, 7                      # two storage pockets on the bottom level, in both layouts
 
 
 def quiet(**faults):
     """A twin with exact touch heights, so tests can compare heights with ==."""
-    return Twin(params=P.Params(faults=P.FaultRates(**faults), touch_noise_mm=0.0, place_error_mm=0.0))
+    return Twin(params=P.Params(faults=P.FaultRates(**faults), touch_noise_mm=0.0, place_error_mm=0.0), layout=L)
 
 
 def loaded(n=3, **faults):
@@ -30,22 +35,51 @@ def place(t, pocket):
     return h
 
 
+def look(t):
+    """What the camera reads: the enclosed machine sees a card only over the station with the lights on."""
+    t.goto_station(); t.lights(True)
+    seen = t.visible_printing()
+    t.lights(False)
+    return seen
+
+
 # ---- layout ------------------------------------------------------------------------------------
 
-def test_default_wall_matches_the_architecture():
-    pockets = default_pockets()
-    assert len(pockets) == 36
-    roles = [p.role for p in pockets]
-    assert roles.count("storage") == 31                      # ARCHITECTURE: 31 storage pockets for the MVP
-    assert sorted(r for r in roles if r != "storage") == ["input", "output", "reject", "scratch", "scratch"]
-    assert max(p.xyz[0] for p in pockets) == P.TRAVEL_X_MM   # 8 pitches of 72 mm = 576 mm
+def test_no_layout_means_the_default_layout():
+    """Holds whichever layout `DEFAULT_LAYOUT` names; conftest.py runs every test under both."""
+    assert Twin().layout is P.DEFAULT_LAYOUT
+    assert [p.pocket_id for p in default_pockets()] == [p.pocket_id for p in default_pockets(layout=P.DEFAULT_LAYOUT)]
+    assert set(Twin().pockets) == {p.pocket_id for p in default_pockets()}
 
 
 def test_pocket_outside_travel_is_rejected():
-    pockets = default_pockets()
-    pockets[0].col = 9                                       # a tenth column: 648 mm, beyond 576 mm of travel
+    pockets = default_pockets(layout=L)
+    pockets[0].col = 9                                       # a tenth column: 73 + 9 x 72 = 721 mm, beyond 649 mm of track
     with pytest.raises(ValueError, match="outside axis travel"):
-        Twin(pockets)
+        Twin(pockets, layout=L)
+
+
+# Pinned to the open wall (ADR-0003) on purpose. `software/service` (lane `app`) still runs on it until T-0092, so its
+# two behaviours the enclosed machine does not have stay under test here. Delete these two with `OPEN_WALL_LAYOUT`.
+
+def test_open_wall_layout_is_the_wall_of_adr_0003():
+    pockets = default_pockets(layout=OPEN)
+    assert len(pockets) == 36
+    roles = [p.role for p in pockets]
+    assert roles.count("storage") == 31                      # 36 less the five reserved pockets 1 to 5
+    assert sorted(r for r in roles if r != "storage") == ["input", "output", "reject", "scratch", "scratch"]
+    assert not OPEN.station and not OPEN.trays and Twin(layout=OPEN).trays == {}
+    assert max(p.xyz[0] for p in pockets) == P.TRAVEL_X_MM   # same grid as the enclosed machine: 73 + 8 x 72 = 649 mm
+
+
+def test_open_wall_camera_sees_a_held_card_wherever_it_is():
+    t = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=OPEN)
+    t.load(A, ["p0", "p1"]); t.home()
+    pick(t, A)
+    assert t.visible_printing() == "p1"                      # no station, no lights: the stand-in from before T-0063
+    with pytest.raises(MotionError) as e:
+        t.goto_station()
+    assert e.value.code == "E_UNKNOWN_POCKET"
 
 
 # ---- pick and place ----------------------------------------------------------------------------
@@ -56,7 +90,8 @@ def test_pick_takes_the_top_card_and_seals():
     pick(t, A)
     assert [c.printing for c in t.held] == ["p2"]
     assert t.printings()[A] == ["p0", "p1"]
-    assert t.vacuum_ok() and t.visible_printing() == "p2"
+    assert t.vacuum_ok() and t.visible_printing() is None    # over the pocket the camera sees nothing
+    assert look(t) == "p2"
 
 
 def test_place_puts_the_card_on_top_and_vents():
@@ -101,7 +136,7 @@ def test_time_is_what_the_commands_take_and_time_by_adds_up_to_the_clock():
 
 
 def test_cards_are_conserved_whatever_happens():
-    t = Twin(params=P.Params(faults=P.FaultRates(missed=0.2, double=0.2, jam=0.2), seed=3))
+    t = Twin(params=P.Params(faults=P.FaultRates(missed=0.2, double=0.2, jam=0.2), seed=3), layout=L)
     t.load(A, [f"p{i}" for i in range(60)])
     t.home()
     for i in range(200):
@@ -157,8 +192,8 @@ def test_double_pick_takes_two_and_looks_like_one():
     pick(t, A)
     assert [c.printing for c in t.held] == ["p1", "p2"]
     assert t.vacuum_ok()                                     # sealed: the sensor cannot tell (ADR-0002 D6)
-    assert t.visible_printing() == "p1"                      # the camera sees the lower card, not the top one
-    t.lift(); t.goto_pocket(A)
+    assert look(t) == "p1"                                   # the camera sees the lower card, not the top one
+    t.goto_pocket(A)
     assert t.touch() == pytest.approx(3 * T)                 # back on the same stack: still 3 high
     t.release(); t.lift()
     assert t.printings()[A] == ["p0", "p1", "p2"]            # and the pair keeps its order when placed
@@ -202,7 +237,7 @@ def test_clearing_a_jam_by_hand():
 
 
 def test_placing_into_a_full_pocket_jams():
-    t = Twin(default_pockets(capacity=2), P.Params(faults=P.FaultRates(), touch_noise_mm=0.0))
+    t = Twin(default_pockets(capacity=2, layout=L), P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=L)
     t.load(A, ["a", "b"]); t.load(B, ["x", "y"]); t.home()
     pick(t, A)
     assert place(t, B) == P.POCKET_MOUTH_MM
@@ -210,7 +245,7 @@ def test_placing_into_a_full_pocket_jams():
 
 
 def test_position_error_beyond_the_lead_in_jams():
-    t = Twin(params=P.Params(faults=P.FaultRates(), place_error_mm=10.0, lead_in_mm=0.01, touch_noise_mm=0.0))
+    t = Twin(params=P.Params(faults=P.FaultRates(), place_error_mm=10.0, lead_in_mm=0.01, touch_noise_mm=0.0), layout=L)
     t.load(A, ["a"]); t.home()
     pick(t, A); place(t, B)
     assert t.events[-1][0] == "jam"
@@ -228,7 +263,7 @@ def test_release_in_the_air_drops_the_card():
 
 def test_fault_rates_are_parameters_and_seeded():
     def run(seed):
-        t = Twin(params=P.Params(faults=P.FaultRates(missed=0.25), seed=seed))
+        t = Twin(params=P.Params(faults=P.FaultRates(missed=0.25), seed=seed), layout=L)
         t.load(A, ["x"] * 80); t.home()
         for _ in range(400):
             pick(t, A); place(t, A)
