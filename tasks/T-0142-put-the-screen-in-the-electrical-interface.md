@@ -3,13 +3,13 @@ id: T-0142
 title: Put the machine's screen in the electrical interface: socket, pins, power and cable
 lane: elec
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, lanes/elec/RECORD.md, lanes/elec/findings/T-0142.md]
-claimed_by:
+claimed_by: R-20261205-1622-worker
 ---
 
 ## Goal
