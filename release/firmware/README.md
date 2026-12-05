@@ -1,0 +1,36 @@
+# `release/firmware/` — how the firmware reaches the machine
+
+The builder never compiles anything (T-0117; promise C-113). There are two pieces of firmware, and each gets onto the
+machine by copying a file someone else built.
+
+| Piece | Runs on | The builder gets it as | Built by |
+| --- | --- | --- | --- |
+| Klipper's controller half (`firmware.bin`) | the SKR Mini E3 V3.0 board | one file, copied to a microSD card | CI, `fw-board` workflow, from `versions.env` and `skr-mini-e3-v3.config` |
+| Klipper's host half, Moonraker, the machine config | the Raspberry Pi 4 | Raspberry Pi OS Lite, then one install script that fetches the pinned versions | the Pi itself, by the script (Klipper's host compiles a small helper library on first start; nobody types a build command) |
+
+## The route, in outline (the setup guide turns this into steps)
+
+1. **Pi card.** Write the Raspberry Pi OS Lite (64-bit) image named in `versions.env` to a microSD card with
+   Raspberry Pi Imager, setting the user name, Wi-Fi and SSH in the Imager's settings. Check the download against
+   `PIOS_SHA256` if fetched by hand.
+2. **Board card.** Copy `firmware.bin` (from this release) onto an empty FAT32 microSD card, named exactly
+   `firmware.bin`. Put it in the board's slot, power the board, wait, power off, take the card out. Klipper's own
+   instructions for this board flash it this way [verified: Klipper v0.14.0 config/generic-bigtreetech-skr-mini-e3-v3.0.cfg,
+   2026-12-05]. The board keeps the firmware; it is never flashed again unless `KLIPPER_REF` changes.
+3. **Install.** On the Pi: one command runs the install script (not written yet: proposed task). It installs Klipper at
+   `KLIPPER_COMMIT` and Moonraker at `MOONRAKER_COMMIT`, copies `simulation/klipper/config/` as the machine config,
+   writes the board's `/dev/serial/by-id/usb-Klipper_stm32g0b1xx_…` name into `mcu-skr-mini-e3-v3.cfg`, and enables
+   both services. Updates are switched off: a version changes only when this file changes.
+4. **Check.** `HOME` from the app. The host and the board must report the same Klipper version
+   (`v0.14.0-0-gc9559fa`); a mismatch means step 2 was skipped.
+
+## Files
+
+| File | What |
+| --- | --- |
+| `versions.env` | Every pinned version, each with its evidence: Klipper, Moonraker, the Pi OS image and its SHA256, the Arm toolchain, and the firmware's SHA256 |
+| `skr-mini-e3-v3.config` | Klipper's build options for the board (six lines; `make olddefconfig` fills in the rest) |
+| `build.sh` | Builds `firmware.bin`, fails unless its SHA256 is `FIRMWARE_SHA256`, then loads the real board's pin file and `machine.cfg` against the board's own data dictionary and runs `smoke.gcode` in batch mode; a wrong pin name must be rejected |
+
+`firmware.bin` itself is not committed: CI uploads it as the artifact `card-catalog-board-firmware`. Two clean
+builds gave the same SHA256 [measured: this session, 2026-12-05], so anyone can rebuild it and compare.
