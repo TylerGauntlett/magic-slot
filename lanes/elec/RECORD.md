@@ -224,8 +224,9 @@ anything stays cool inside a closed PLA base, or that a beginner can follow the 
 
 ## Waiting on the physical world
 
-- **O-001, the bench parts order** (T-0022, in progress) — carries the board, one motor, the 24 V adapter, the pump
-  and valve set and the sensor for B-002. Until Tyler approves it nothing electrical can be measured.
+- **The bench parts** (`human/orders/order-01-bench.md`): O-001 carries the board, the 24 V adapter, the pump and
+  valve set and the sensor for B-002; **the motors are in O-002**, not O-001 (corrected by T-0052). Tyler orders once,
+  at the order point (ADR-0023); until then nothing electrical can be measured.
 - **B-002, pick rig** — step 3 measures pump and valve current (replaces the [assumed] 12 W and 5 W); steps 19–20
   test that the lift holds with motor power cut. No step yet checks the two supplies switched on in either order
   (RK-20); `docs/risks.md` proposes adding one.
