@@ -32,7 +32,7 @@ What ADR-0016 changes, and what it costs (see lanes/cad/findings/T-0067.md):
     has a hollow front lintel there, and the bin above stands on it as a shelf, held down by three wedge clips
     pushed in from the front. `shelf_sag()` estimates how far its back edge hangs. Unproven until printed.
   * Tower and cap segments are U-shaped shells that close the ends; the base is open along the back for the
-    track; saddles in the base and seats under the lid take the two bought 2020 rails.
+    track; saddles in the base and drop-in sockets in the top end segments take the two bought 2020 rails (ADR-0016 Amendment 2).
 """
 import math
 import sys
@@ -139,7 +139,7 @@ KEEPER = (12.0, 10.6, 3.5)    # mm printed keeper that holds a magnet inside a r
                               # slot under its 1.8 mm lips is 11 wide for 1.6 mm, then narrows at 45 degrees to a floor 5.5 mm
                               # from the face (cad/bought/vslot2020.py, lip and cavity [assumed]); the keeper follows it 0.1 inside
 KEEPER_CLEAR = 0.1            # mm between a keeper's magnet face and the slot lips it bears on when the pair pulls
-END_MAG = (SHELL + 4.5, (200.0, 211.0))   # mm (x from the outer wall, y) of a tower or cap lid's two magnets: in the end seat's
+END_MAG = (SHELL + 4.5, (200.0, 211.0))   # mm (x from the outer wall, y) of a tower or cap lid's two magnets: in front of the socket's
                               # corner, the only place above the retriever in an end module (z >= 178, y 194 to 219)
 END_BOSS = (9.0, (195.0, 216.0), 0.8)     # mm boss on the outer wall under them: width, y span, how far below the wall top
                               # (0.1 + 0.8 + 0.1 = a 1.0 mm gap: closer, a tower lid would need over 15 N to lift, lanes/cad/magnet_pull.py)
@@ -571,7 +571,7 @@ def build_lid(width=W, end=False):
     for g in _grooves(_end_runs(width) if end else BIN_FRONT_RUNS, 0):
         lid -= g
     for xa in ([width / 2 - 10] if end else [x - 10 for x in SADDLE_X]):
-        for part in _rail_seat(xa, xa + 20, GUIDE_Y, 0, up=-1, snap=False):   # steadies the rail; the end seats carry it
+        for part in _rail_seat(xa, xa + 20, GUIDE_Y, 0, up=-1, snap=False):   # steadies the rail; the sockets carry it
             lid += part
     if end:
         for y in END_MAG[1]:
