@@ -3,7 +3,7 @@ id: T-0142
 title: Put the machine's screen in the electrical interface: socket, pins, power and cable
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: []
