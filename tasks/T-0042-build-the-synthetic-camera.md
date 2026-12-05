@@ -3,12 +3,12 @@ id: T-0042
 title: Build the synthetic camera
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 2
 depends_on: []
 needs: none
 outputs: [simulation/camera/, lanes/sim/findings/T-0042.md]
-claimed_by:
+claimed_by: R-20261205-1748-worker
 ---
 
 ## Goal

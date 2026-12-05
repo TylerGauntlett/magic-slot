@@ -67,3 +67,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0124 (review): the lid boss at the tower and cap (y 195 to 216) ends 1 mm from Amendment 2's socket web; socket order changes how keepers go in; the 2.7 kg lid limit ignores rail sag (nearer 2.2 kg) (T-0147 amended) → see `lanes/cad/findings/T-0124.md`
 - from T-0133: `cad/assembly.py` now exports `models`; `totals.mesh_files` omits the three model meshes; use the d2f and s016 models when placing tray switches and springs (T-0069, T-0060) → see `lanes/demo/findings/T-0133.md`
 - from T-0136: 6 mm motor flanges for M3 × 10; M3 × 16 into a captive thin nut, 5.6 mm hex pocket 2 mm deep `[assumed]` → see `lanes/bom/findings/T-0136.md`
+- from T-0042: same glare-against-tilt point as mech; no change asked yet → see `lanes/sim/findings/T-0042.md`
+- from T-0052, T-0142: control board envelope and slotted standoffs; the screen's frame needs a slot for a 16 mm flat cable plus a power lead, socket at Z 50 to 120 `[assumed]` (T-0144 amended) → see `lanes/elec/findings/T-0142.md`

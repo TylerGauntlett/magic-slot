@@ -1,7 +1,7 @@
 # Digest
 
-Rewritten by the synthesizer every run. Last update: 2026-12-05, run R-20261205-1624-synth (six merges: T-0076,
-T-0124, T-0133, T-0136, T-0140, T-0141; **G1 ticked**).
+Rewritten by the synthesizer every run. Last update: 2026-12-05, run R-20261205-1809-synth (five merges: T-0042,
+T-0052, T-0117, T-0142, T-0149; **T-0137 sent back as rework**; Tyler's O-5 folded in).
 
 ## Where we are
 
@@ -10,26 +10,28 @@ agents decide, record judgment calls and keep going; nobody waits on Tyler excep
 G1–G3 are agent gates.
 
 **Next gate: G2 (agent):** the end-to-end suite passing against the ICDs (with the collision sweep, at one commit)
-and all six ICDs at Frozen. **T-0045** (sim, F2, P1) builds the suite; it waits on T-0042 and T-0043, both ready.
-**T-0154** (sys, F2) lists what stands between each ICD and Frozen. F1 tasks stay workable; most of the queue is
-still F1 work.
+and all six ICDs at Frozen. **T-0045** (sim, F2, P1) builds the suite; T-0042 (the camera) is merged, so it waits
+only on **T-0043** (ready). **T-0154** (sys, F2) lists what stands between each ICD and Frozen. **T-0155 (sys, F2,
+P1) comes first for anything that touches the wall, the rails or the track drive: Tyler's O-5 changes them, and
+ICD-01 and ICD-03 cannot freeze before it decides.** F1 tasks stay workable; most of the queue is still F1 work.
 
 **Phases (ADR-0023, `meta/PHASES.md`).** F3 is "integrated without hardware" and ends at **G3 = the order point**:
 fourteen lines OP-1 to OP-14 met at one commit of `main`. F4 is "order, bench, build" (Tyler's G4). Order-point
 work sits in F1 tasks today; do not re-phase or re-create it.
 
-## Tyler's overrides of 2026-12-05 (verbatim in `human/REVIEW.md` section 0)
+## Tyler's overrides of 2026-12-05 (verbatim in `human/REVIEW.md` section 0, items 7 and 8)
 
 | | Override | State |
 | --- | --- | --- |
 | O-1 | Outside walls held by magnets, quickly removed | **Drawn (T-0124, merged):** five lids and three back covers on 32 magnets (16 pairs), partner magnets in printed keepers inside the rails, lids 5 mm, machine 275 mm tall; in the blueprint as instances. Not done: cover sensors (elec T-0071 chooses them, then cad draws seats), the page showing covers come off (**T-0152**), ADR-0018 brought in line and the lid load restated (**T-0153**) |
-| O-2 | A screen on the machine showing the catalog | ADR-0025: 5-inch Raspberry Pi Touch Display 2 on the tower front; R14. **What it shows is sketched (T-0076, merged).** **T-0142** (elec, ICD-02) in review (#144); T-0143 (bom row), T-0144 (cad frame; waits on T-0089, T-0142), T-0145 (demo; waits on T-0144), T-0146 (qa, B-001), **T-0150** (ICD-04) |
-| O-3 | The top rail must do something; rails joined | ADR-0016 Amendment 2: a roller on a printed mast cap; rails 800 mm in 40 mm drop-in sockets; column 236 mm. **T-0147** (cad, P1, ready) draws it; it must now also clear T-0124's lid boss |
+| O-2 | A screen on the machine showing the catalog | ADR-0025: 5-inch Raspberry Pi Touch Display 2 on the tower front; R14. Screens sketched (T-0076). **In ICD-02 (T-0142, merged):** DSI socket, 457 mm cable (Adafruit 1730), power on header pins 2, 4, 6, sensor ground to pin 14 `[assumed]`, Pi 5 V budget about 1.9 A of 3.0 A. Left: T-0143 (bom rows), T-0144 (cad frame; waits on T-0089), T-0145 (demo), T-0146 (qa, B-001), T-0150 (ICD-04) |
+| O-3 | The top rail must do something; rails joined | ADR-0016 Amendment 2: a roller on a printed mast cap; rails 800 mm in 40 mm drop-in sockets; column 236 mm. **T-0147** (cad, P1) is in review (#149). **O-5 will change how rails join again** |
 | O-4 | Every component lifelike and functional, real dimensions | ADR-0026. **Switches and springs are models (T-0133, merged): 21 of 57 bought parts are models; 36 parts and 22 runs left.** Next family: belt drives (**T-0151**) |
+| **O-5** | **The wall grows one 1 × 2 column at a time from a 2 × 2 starter; all components in the starter's base; each column carries its own rail, joined inside the box; the machine detects columns and uses them** (human-assist R-20261205-1900) | **Requirements changed: R10, R12 amended, R15, R16 added; growing upward is out of scope.** MVP is still 3 × 2 = starter plus one add-on. Nothing designed yet: **T-0155** (sys, P1) writes ADR-0027 and proposes the other lanes' tasks. Known consequence: one toothed belt along the wall cannot extend, so the track drive changes. `docs/ARCHITECTURE.md`, ADR-0016, the demo and C-18, C-19 are behind it |
 
 ## What is settled
 
-- Baseline: stacked-pocket wall, one suction picker (ADR-0001). MVP is the 3 × 2 wall. Speeds (Q-008): 100 cards
+- Baseline: stacked-pocket wall, one suction picker (ADR-0001). MVP is the 3 × 2 wall (**since O-5: a 2 × 2 starter plus one 1 × 2 column**). Speeds (Q-008): 100 cards
   filed in about 30 min; an overnight first pull of a new deck. Remote access off the MVP (ADR-0011).
 - CAD: build123d 0.13.0 (ADR-0004); CI rejects a part over 250 mm, geometry that drifts from the lock, and (T-0112)
   a part file that is not in the manifest.
@@ -53,15 +55,24 @@ work sits in F1 tasks today; do not re-phase or re-create it.
   bought part, price older than 30 days): G3 stays ticked, the page says so.
   **Today: OP-13 met (emptily), OP-14 partly, OP-1 to OP-12 unmet.** OP-12's M3 screws are closed (T-0136).
 - **Capacity:** 36 positions, 29 storage pockets: 2,900 cards full, about 2,465 at 85 %.
-- **Interfaces:** six ICDs at Draft; index `docs/interfaces/README.md` (T-0139 edits it). ICD-02 does not know the
-  screen (T-0142, in review). ICD-04 lacks what the sketched screens show (T-0150).
+- **Interfaces:** six ICDs at Draft; index `docs/interfaces/README.md` (T-0139 edits it). **ICD-02 has the screen (T-0142)**;
+  its supply row now reads 1.9 A with the burst allowance (synth correction). ICD-04 lacks what the sketched screens
+  show and the new fault cause `link_lost` (T-0150).
 - **Firmware:** stock Klipper and Moonraker; any fault switches everything off and needs `HOME`; the lift homes
   upward on one switch (ADR-0020). Touch is bounded (T-0109). `TOUCH EXPECT=` gives a fast approach **that ignores
-  the switch: the service does not send it (checked in review of T-0105) and must not until T-0137.**
-- **Service (T-0105, T-0141):** speaks ICD-03's seven error names, reads `last_probe_z`, homes after an idle park.
-  Every `MotionError` in recovery, at boot and on restart ends in FAULT (causes `switch_failed`, `home_failed`,
-  `recovery_failed`; gives up after 3 `[assumed]`); a fault is not kept across a restart (C-243). **A timeout or a
-  dropped connection still escapes raw and wedges the state (T-0149, P1).**
+  the switch: the service does not send it and must not until T-0137's rework merges.** **Install route (T-0117,
+  fw report decision 4):** Pi OS Lite, our own pinned script (not written: T-0158), board firmware prebuilt by CI;
+  Klipper v0.14.0 (c9559fa), Moonraker v0.11.0 (985c1d0), Pi image 2026-12-05 in `release/firmware/versions.env`;
+  the `fw-board` check rebuilds `firmware.bin` to a pinned SHA256 and loads the real pins. Its Arm compiler is
+  unversioned: a runner update will turn it red until re-pinned.
+- **Service (T-0105, T-0141, T-0149):** speaks ICD-03's seven error names, reads `last_probe_z`, homes after an
+  idle park. Every `MotionError` ends in FAULT; **so does any other exception from a motion command (cause
+  `link_lost`), on every path** (a reviewer's 392 injected failures all ended in FAULT and recovered). While a fault
+  holds a card the pump runs with no time limit (C-248). **Still escaping raw and wedging the state: the status
+  reads `homed`, `last_probe_z`, `tray_seated`, `visible_printing`, and `asyncio.CancelledError` (T-0156, P1).**
+- **Control board (T-0052):** limits read from maker documents through CI: 10 A, 8 A, 1 A outputs (from the V3.0.1
+  manual, used for V3.0), budget 45.9 W with 49 % spare, pump and valve `[assumed]`; a separate 24 V to 5 V
+  regulator (C-256); lift `run_current` about 0.31 A proposed (T-0122). Holes unread (T-0159).
 - **App screens (T-0076):** `software/app/wireframes.html`, eight screens and four prompts, each with a 720 × 1280
   machine frame; one layout at browser scale 2; two stops (C-225).
 - **Pass thresholds** (`lanes/qa/thresholds.md`, all `[assumed]`, 50 marks): TH-H4 and TH-R2b restated (T-0113);
@@ -82,16 +93,20 @@ work sits in F1 tasks today; do not re-phase or re-create it.
 - **Collision sweep:** 5,663 moves, no interference with the covers in (smallest to a lid 1.88 mm), 0.20 mm at home
   and plunge `[derived from assumed]`. It still reads `retriever_envelope`, not the manifest, and three manifest
   placeholders lie in the retriever's path unseen (T-0135, ready).
+- **Synthetic camera** (`simulation/camera`, T-0042): 17 tests, ICD-06 frame (4608 × 2592 BGR), seeded, three
+  degradation levels, `TwinCamera` on the real twin. **No workflow runs its tests, and its light and glare maps are
+  mirrored across the card's long axis (T-0157, P1).** Only stand-in cards so far (T-0160).
 - **Twin** (`simulation/twin`): 328 pass, 2 expected failures. **Has ICD-03's bounded two-speed touch (T-0140)**:
   bounds read from `machine.cfg`; after a probe error six motion commands refuse until `HOME` (C-240); a fast
   approach onto a lodged card overdrives up to 34.8 mm and is recorded as `crash_mm`, `fast_crash`.
   `test_icd.py` reads ICD-03 itself: **a change to `TOUCH`'s parameters, the `_CC touch_*` values or ICD-03's bound
-  sentences turns `sim twin` red until the twin follows** (T-0137, in review as #142, will meet this). Filing 23.2 s a
+  sentences turns `sim twin` red until the twin follows** (**T-0137's branch did not: merged onto `main` it fails with `KeyError: 'touch_margin'`; that is its rework**). Filing 23.2 s a
   card, first deck pull 21.1 h; with `EXPECT` 29 min per 100 and about 12.4 h, not in use.
-- **Service:** 100 tests. **Firmware macros** under real Klipper in CI: 18 checks.
+- **Service:** 110 tests. **Firmware macros** under real Klipper in CI: 18 checks.
 - **Recognition** (T-0073): name right 99.8 %; full index T-0074.
 - **Bench requests:** B-001 to B-005, all `Status: requested`. B-002 now cites only register rows (T-0136); its
-  step 11 parameter name is doubted (T-0137); line 143 on tube vacuum rating is stale (T-0102).
+  step 11 parameter name is doubted (T-0137's branch corrects it to `PROBE_SPEED`); it lacks a pump continuous-run
+  step and four other checks (T-0161); line 143 on tube vacuum rating is stale (T-0102).
 - **BOM register: 39 rows** (was 36): F-003, F-004, F-005 (M3 screws and thin nuts) added; S-011 swapped to Zoro
   PU04MAR $28.59 (the Motion tube was quote-only). **O-001 needed $357.77; O-002 needed $242.17.** F-005 was
   corrected in review from $3.19 to the $4.19 its page shows. `order-01-bench.md` matches the register. No machine
@@ -102,37 +117,44 @@ work sits in F1 tasks today; do not re-phase or re-create it.
 
 ## What happened this run
 
-- **Merged six worker PRs**, each read by a fresh reviewer in its own worktree: #140 T-0076, #139 T-0124 (partly
-  met: sensor seats split off honestly), #138 T-0140, #143 T-0141, #137 T-0133, #141 T-0136.
-- **Before merging, all six were merged into one local worktree and everything was run there** (CAD build and
-  tests, both mech checks, `cad_sync --check`, sweep, demo check, 57 browser tests, twin 328, service 100, macros
-  18): all green. #137 conflicted with `main` in the demo report (two status notes; both kept, pushed to the branch).
-- **#141: one wrong price fixed on the worker's branch before merging** (F-005 $3.19 → $4.19, read by the reviewer
-  three times; totals in the register, both order pages and the finding followed) (C-246).
-- **G1 ticked** with one evidence line per criterion and two caveats (C-247).
-- New tasks T-0149 to T-0154; seven amended (T-0069, T-0071, T-0094, T-0102, T-0122, T-0145, T-0147); inbox lines
-  in eleven lanes; calls C-219 to C-247; notes on seven lane reports.
-- Parts lists changed (above). Nothing new from Tyler under `human/`.
+- **Merged five worker PRs**, each read by a fresh reviewer in its own worktree: #151 T-0042, #147 T-0052 (partly
+  met), #148 T-0117, #144 T-0142 (partly met), #150 T-0149 (partly met). The partly met ones worked the ladder
+  honestly; the missing parts are T-0156, T-0157, T-0159.
+- **#142 T-0137 closed, rework.** Passed review on its branch; merged with `main` the twin fails to import. Too
+  large to fix on the branch in review (the twin's touch model, its clock, two test files, one service test) (C-271).
+- **Before merging, the five were merged into one worktree on `main` and every test suite run** (twin 328 + 2
+  xfail, service 110, camera 17, recognition 17, macros 18, both elec scripts): green. Not run: the CAD build and
+  the sweep, since no file under `cad/`, `demo/` or `simulation/blueprint/` changed (C-274).
+- Three one-line corrections by the synthesizer (ICD-02 supply row, the cable's product number in the T-0142
+  finding, `release/MANIFEST.md`'s firmware row) (C-272).
+- New tasks T-0156 to T-0162; ten amended (T-0045, T-0087, T-0088, T-0089, T-0122, T-0137, T-0143, T-0144, T-0146,
+  T-0150); inbox lines in eleven lanes; calls C-248 to C-274; notes on the app, elec, fw and sim reports.
+- **Tyler's O-5 (human-assist, merged before this run) folded in.** Parts lists unchanged.
+- **Three PRs entered review during the run (#149 T-0147, #152 T-0055, #155 T-0069): not read by this run.**
 
 ## Ready queue
 
 | Lane | Ready |
 | --- | --- |
-| demo | T-0134, T-0135, **T-0151 (belt drives; switch datum; lever click)**, T-0148. Waiting: T-0152 on T-0151; T-0145 on T-0144 |
-| app | **T-0149 (timeouts end in FAULT), P1**; T-0150 (ICD-04), T-0062, T-0085 |
+| demo | T-0134, T-0135, T-0151, T-0148. Waiting: T-0152 on T-0151; T-0145 on T-0144 |
+| app | **T-0156 (status reads end in FAULT), P1**; T-0150 (ICD-04), T-0062 (claimed, #158), T-0085 |
 | bom | T-0102, T-0119, T-0143. Waiting: T-0120 on T-0102 |
-| cad | **T-0147 (top-rail roller, sockets; lid boss), P1**; T-0056, T-0060, T-0061. Waiting: T-0144 |
-| docs | T-0115, T-0116 |
-| elec | T-0071, T-0087, T-0088. **In review, not yet read: T-0142 (#144), T-0052 (#147)** |
-| fw | T-0122, T-0129. **In review, not yet read: T-0137 (#142), T-0117 (#148)**. Waiting: T-0128 on T-0122; T-0099 on T-0071 |
-| mech | T-0055, T-0069, T-0089, T-0094, T-0153 (ADR-0018 as drawn) |
-| qa | T-0107, T-0114, T-0146. Waiting: T-0138 on T-0114 |
-| sim | T-0042, T-0043 (**T-0045, the G2 suite, waits on both**), T-0100, T-0130. Waiting: T-0131 |
-| sys | T-0097, T-0139, **T-0154 (F2: what stands between each ICD and Frozen)** |
-| vision | T-0074 (start from branch `task/T-0074`), T-0101, T-0108 |
+| cad | **T-0147 in review (#149), not read by this run**; T-0056, T-0060, T-0061. Waiting: T-0144 |
+| docs | T-0115, T-0116. Waiting: T-0162 on T-0158 |
+| elec | T-0071, T-0087, T-0088, T-0159 |
+| fw | **T-0137 (rework, P1) claimed at 18:24 UTC as #156 on the old branch; its scope is the amendment in the task file**; T-0122, T-0129, T-0158. Waiting: T-0128 on T-0122; T-0099 on T-0071 |
+| mech | **T-0055 (#152) and T-0069 (#155) in review, not read by this run**; T-0089, T-0094, T-0153 |
+| qa | T-0107, T-0114, T-0146, T-0161. Waiting: T-0138 on T-0114 |
+| sim | **T-0157 (camera in CI, mirror fix), P1**; T-0043 (**T-0045, the G2 suite, waits on it**), T-0100, T-0130. Waiting: T-0131 |
+| sys | **T-0155 (how the wall grows by columns), P1, claimed (#157)**; T-0097, T-0139, T-0154 |
+| vision | T-0074 (start from branch `task/T-0074`), T-0101, T-0108. Waiting: T-0160 on T-0157 |
 
-**Four pull requests entered review while this run was merging (#142, #144, #147, #148); the next synthesizer
-reads them.** At or over 4 ready in app, cad, demo, mech and sim: **create no task there until they drain.** Proposed,
+At or over 4 ready in app, demo, elec, fw, mech, qa, sim and sys: **create no task there until they drain.**
+**Expect T-0155 to propose tasks in mech, cad, elec, fw, sim, demo and bom; make room for them first.** Also proposed
+this run, not yet tasks: a `link_down` fault in the twin (sim); evening out the station light in the camera model
+and amending ADR-0006/ICD-06 (elec, after T-0157); publishing `firmware.bin` as a release asset (sys, F4); a
+firmware-side limit on the pump when the Pi or link is dead (fw); adding `fw-board` and the camera check to the
+protocol's required checks (sys). Proposed,
 not yet tasks: the app shell against a fake ICD-04 server (app, after T-0150); "cover opened" and "retrieved tray
 not empty" rows in the state machine, and gating recovery moves on the cover loop (app, after T-0071); cover sensor
 seats and the wire path past the keepers (cad, after T-0071); a magnet-pair coupon for B-003 (cad); switch states
@@ -155,6 +177,14 @@ evidence-tag check (sys, noted in T-0097).
 - **One setting only Tyler can change, recommended (C-212):** require a pull request on `main` (ruleset 28723677).
 
 ## Cross-lane watch list
+
+- **O-5 against everything drawn:** one belt along the wall, 800 mm one-piece rails (Amendment 2, being drawn in
+  T-0147), the base layout (T-0089), pocket numbering and capacity in the twin, service and catalog, C-18 and
+  C-19. **Work in flight on rails and base is not wasted but will be revisited; T-0155 says how.**
+- **T-0137's rework and T-0122 both edit `machine.cfg`, ICD-03 and the twin**; fw runs them one at a time: take
+  T-0137 first.
+- **The Pi must move:** both cables reach only with its centre in X 30 to 80, Y 95 to 190 (T-0089), on `[assumed]`
+  socket positions (T-0159).
 
 - **The travel rule in three places:** twin (done), firmware and ICD-03 (T-0122: match `travel_path`, pump-on
   `PARK` included). T-0122, T-0128, T-0137 and T-0140 touch the same twin, ICD-03 and `machine.cfg`: build on what
@@ -192,8 +222,8 @@ evidence-tag check (sys, noted in T-0097).
 - A full recognition index built without `LINE_FIELDS` would fail open → T-0074.
 - Agent sessions cannot reach third-party GitHub, Scryfall, the Pages API, the Actions logs or some vendors; **CI
   can** (ladder rung 2). build123d 0.13.0 installs in a session; `cad/build.py` takes about 4 minutes.
-- **Numbers**: ADR-0019 reserved → T-0087; next free ADR-0027. Next bench request B-006. Next task T-0155. Next
-  call C-248 (**workers: do not number calls yourselves; T-0136 did and it happened to fit**). S-041 and S-042 are
+- **Numbers**: ADR-0019 reserved → T-0087; ADR-0027 is T-0155's; next free ADR-0028. Next bench request B-006. Next task T-0163. Next
+  call C-275 (**workers: do not number calls yourselves; T-0136 did and it happened to fit**). S-041 and S-042 are
   named by ADR-0018 with no row; next `S-` ID S-043 (T-0143 takes it). Next `F-`
   ID F-006. Next `P-` ID P-012.
 - **Runs die silently, sometimes after finishing**: push early; release as the last push.
@@ -205,5 +235,6 @@ evidence-tag check (sys, noted in T-0097).
 
 ## Lane reports
 
-All twelve at Proposed; Tyler has ticked none, so none was unticked. Notes added this run on app, bom, cad, demo,
-mech, sim and sys. No lane is complete.
+All twelve at Proposed; Tyler has ticked none, so none was unticked. Notes added this run on app, elec, fw and sim.
+The fw report (refreshed by T-0117) describes T-0137's touch as if merged; its top note says what is true on
+`main`. No lane is complete.

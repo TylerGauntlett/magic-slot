@@ -8,6 +8,11 @@ which T-0033 drafts for Tyler; this ADR is the evidence for it. One point differ
 
 Reconciled by ADR-0012 (2026-12-01): lift motor, vacuum sensor wiring, light voltage. Edits are marked "ADR-0012".
 
+> **Note, 2026-12-05 (T-0052).** The GST90A24-P1M is **active stock**, not discontinued: 1,351 could ship at Mouser
+> on 2026-12-04 (register row S-018; `lanes/sys/findings/T-0066.md`, RK-26). The board's output, fuse, 5 V and driver
+> limits that this ADR lists as "Not verified" were read from the maker's own files in T-0052
+> (`lanes/elec/findings/T-0052.md`); the channel allocation below stands.
+
 All prices are single-unit list prices in USD, before shipping, tax and import tariff, read on 2026-12-01.
 A US delivery address is **[assumed]**; nothing in the repo states where Tyler is.
 

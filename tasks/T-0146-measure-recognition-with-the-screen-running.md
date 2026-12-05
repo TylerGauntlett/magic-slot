@@ -34,3 +34,7 @@ ADR-0025 runs a full-screen browser on the same Pi that identifies cards. B-001 
 ## Out of scope
 
 - Changing recognition itself
+
+## Amendment (R-20261205-1809-synth, 2026-12-05)
+
+From T-0142 (merged), three checks to add to B-001 with the screen running: the display cable with the motors running, the sensor's ground on pin 14, and the Pi's 5 V current against the 1.9 A budget `[assumed]`.
