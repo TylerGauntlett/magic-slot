@@ -3,7 +3,7 @@ id: T-0126
 title: Design what rides the top guide rail and how both rails are joined to the machine (ADR-0016 Amendment 2)
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: fable
 depends_on: []
@@ -26,12 +26,12 @@ Tyler, looking at the demo: "connection points between the rails doesn't seem to
 
 ## Acceptance criteria
 
-- [ ] The follower: what it is (wheels, a printed shoe, a bearing), which slot face it runs on, its preload or play, the load it takes at the worst head position, and why the mast needs it (deflection at the cup with and without, computed in `section_check.py`)
-- [ ] Each rail end: how it seats in the tower and the cap (and the track rail in the base), what fixes it along its length, and the assembly order, consistent with covers that come off (O-1, T-0070): no rail load through a removable piece
-- [ ] From T-0077: the second moment constant corrected; the tube rule (rated bend radius ≤ loop radius, with SMC TU0425 at 10 mm); whether an 800 mm rail, a 250 mm column and an untrimmed 200 mm screw fit; ADR-0016's "Not verified" section replaced by a pointer
-- [ ] An envelope and a datum for every new piece, written so T-0112 or its follow-up can draw it and the collision sweep can check it; the mech report updated
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] The follower: what it is (wheels, a printed shoe, a bearing), which slot face it runs on, its preload or play, the load it takes at the worst head position, and why the mast needs it (deflection at the cup with and without, computed in `section_check.py`)
+- [x] Each rail end: how it seats in the tower and the cap (and the track rail in the base), what fixes it along its length, and the assembly order, consistent with covers that come off (O-1, T-0070): no rail load through a removable piece
+- [x] From T-0077: the second moment constant corrected; the tube rule (rated bend radius ≤ loop radius, with SMC TU0425 at 10 mm); whether an 800 mm rail, a 250 mm column and an untrimmed 200 mm screw fit; ADR-0016's "Not verified" section replaced by a pointer
+- [x] An envelope and a datum for every new piece, written so T-0112 or its follow-up can draw it and the collision sweep can check it; the mech report updated
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
