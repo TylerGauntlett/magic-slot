@@ -210,10 +210,10 @@
   "top follower": {
    "box": [
     -45.0,
-    226.4,
+    226.5,
     176.0,
     -29.0,
-    231.6,
+    231.5,
     185.0
    ],
    "rides": "track"
@@ -547,7 +547,7 @@
    "kind": "printed",
    "moves_with": null,
    "note": "",
-   "part": "bin_cap"
+   "part": "bin_cap_top"
   },
   "cap_base": {
    "box": [
@@ -568,7 +568,7 @@
    "box": [
     648.0,
     -3.0,
-    195.0,
+    198.5,
     698.0,
     244.0,
     203.0
@@ -838,7 +838,7 @@
    "box": [
     0.0,
     -3.0,
-    195.0,
+    198.5,
     216.0,
     244.0,
     203.0
@@ -853,7 +853,7 @@
    "box": [
     216.0,
     -3.0,
-    195.0,
+    198.5,
     432.0,
     244.0,
     203.0
@@ -868,7 +868,7 @@
    "box": [
     432.0,
     -3.0,
-    195.0,
+    198.5,
     648.0,
     244.0,
     203.0
@@ -904,15 +904,32 @@
     -60.0,
     -71.5,
     238.8,
-    -12.0
+    -10.0
    ],
    "fidelity": "placeholder",
    "kind": "bought",
    "moves_with": [
     "X"
    ],
-   "note": "NEMA 17 in the base trough, beside the mast along the wall",
+   "note": "NEMA 17 in the base trough, beside the mast along the wall; shaft up [assumed]: the leadscrew stands on it (ADR-0016)",
    "part": "lift_motor"
+  },
+  "lift_motor_shaft": {
+   "box": [
+    -95.15,
+    215.15,
+    -10.0,
+    -90.15,
+    220.15,
+    12.0
+   ],
+   "fidelity": "placeholder",
+   "kind": "bought",
+   "moves_with": [
+    "X"
+   ],
+   "note": "the shaft of lift_motor: 5 mm, 24 mm out of the mounting face, pointing up; one turn moves the Z axis 8 mm (rotation_distance of [stepper_z])",
+   "part": "lift_motor_shaft"
   },
   "lift_screw": {
    "box": [
@@ -945,7 +962,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "2020 column, 240 mm for two levels; stands on the cart",
+   "note": "2020 column, 240 mm for two levels; 240 mm, the real four-slot section",
    "part": "mast"
   },
   "mast_umbilical": {
@@ -1059,11 +1076,19 @@
    "note": "head carriage, plunger and suction cup: 40 mm from cup lip to the beam",
    "part": "pick_head"
   },
+  "prop": {
+   "box": null,
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "P-011, assembly prop: stands on the rear pocket walls of a bin and holds the bin above level while its clips go in, then comes out through the corridor; a tool, not in the finished wall",
+   "part": "bin_prop"
+  },
   "reach_motor": {
    "box": [
     -2.5,
     196.5,
-    50.1,
+    48.1,
     39.8,
     238.8,
     98.1
@@ -1074,8 +1099,26 @@
     "X",
     "Z"
    ],
-   "note": "NEMA 17 riding the lift carriage, on the other side of the mast",
+   "note": "NEMA 17 riding the lift carriage, on the other side of the mast; shaft down [assumed]: its top is flush with the beam band's top, 1.9 mm under the bin above: the shaft can only point down (finding T-0068 4a says the same of the top level)",
    "part": "reach_motor"
+  },
+  "reach_motor_shaft": {
+   "box": [
+    16.15,
+    215.15,
+    26.1,
+    21.15,
+    220.15,
+    48.1
+   ],
+   "fidelity": "placeholder",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z"
+   ],
+   "note": "the shaft of reach_motor: 5 mm, 24 mm out of the mounting face, pointing down; one turn moves the Y axis 40 mm (rotation_distance of [stepper_y])",
+   "part": "reach_motor_shaft"
   },
   "release_finger": {
    "box": [
@@ -1108,7 +1151,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "2020 rail clipped under the lid; guides the top of the mast; 808 mm drawn, section simplified to the one slot that seats it",
+   "note": "2020 rail on end seats in the top tower and cap segments, steadied by ribs under the lids; 808 mm, the real four-slot section",
    "part": "top_guide_rail"
   },
   "tower0": {
@@ -1139,7 +1182,7 @@
    "kind": "printed",
    "moves_with": null,
    "note": "",
-   "part": "bin_tower"
+   "part": "bin_tower_top"
   },
   "tower_base": {
    "box": [
@@ -1160,7 +1203,7 @@
    "box": [
     -120.0,
     -3.0,
-    195.0,
+    198.5,
     0.0,
     244.0,
     203.0
@@ -1225,13 +1268,28 @@
     -62.0,
     -70.7,
     152.3,
-    -14.0
+    -12.0
    ],
    "fidelity": "placeholder",
    "kind": "bought",
    "moves_with": null,
-   "note": "NEMA 17 in the tower's base; place not decided, shown clear of everything drawn",
+   "note": "NEMA 17 in the tower's base; place not decided, shown clear of everything drawn; shaft up [assumed]: no lane has placed it; shaft up, toward the track belt's height",
    "part": "track_motor"
+  },
+  "track_motor_shaft": {
+   "box": [
+    -94.35,
+    128.65,
+    -12.0,
+    -89.35,
+    133.65,
+    10.0
+   ],
+   "fidelity": "placeholder",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "the shaft of track_motor: 5 mm, 24 mm out of the mounting face, pointing up; one turn moves the X axis 40 mm (rotation_distance of [stepper_x])",
+   "part": "track_motor_shaft"
   },
   "track_rail": {
    "box": [
@@ -1245,7 +1303,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "2020 rail in the base saddles; the cart runs on it; 808 mm drawn, section simplified to the one slot that seats it",
+   "note": "2020 rail in the base saddles; 808 mm, the real four-slot section",
    "part": "track_rail"
   },
   "tray0": {

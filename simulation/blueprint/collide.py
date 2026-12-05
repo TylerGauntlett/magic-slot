@@ -102,8 +102,27 @@ def ceiling_b(level: int, x: float) -> float:
 
 
 def goto(cls: str, label: str, x0: float, y0: float, lv0: int, x1: float, y1: float, lv1: int, card: bool, source: str) -> list[Seg]:
-    """GOTO at travel height (machine.cfg `_GOTO`, movetime.travel_segments): another level goes by way of the well."""
+    """GOTO at travel height (machine.cfg `_GOTO`, movetime.travel_segments): another level goes by way of the well.
+
+    The travel rule (ADR-0016 Amendment 1, A2): while the pump is on, the track moves only with the head over the rear
+    row. So with a card held, a move that changes column or level first draws the head back to the rear-row centre
+    (if it is in front of it), moves the track, and only then reaches forward. The firmware enforces it in `_GOTO`
+    (T-0122) whatever the twin asked for, so this is the path the machine takes; the twin's clock follows in T-0123.
+    """
     out = []
+    if card and (x1 != x0 or lv1 != lv0) and y0 < R.ROW_REAR:
+        out.append(Seg("travel", f"{label}: head back to the rear row (travel rule)", Pose(x0, y0, R.b_travel(lv0)),
+                       Pose(x0, R.ROW_REAR, R.b_travel(lv0)), card, source=source))
+        y0 = R.ROW_REAR
+        if x1 != x0 or lv1 != lv0:
+            out += goto(cls, label, x0, y0, lv0, x1, R.ROW_REAR, lv1, card, source)
+            if y1 != R.ROW_REAR:
+                out.append(Seg(cls, f"{label}: head forward", Pose(x1, R.ROW_REAR, R.b_travel(lv1)), Pose(x1, y1, R.b_travel(lv1)), card, source=source))
+            return out
+    if card and (x1 != x0 or lv1 != lv0) and y1 < R.ROW_REAR:
+        out += goto(cls, label, x0, y0, lv0, x1, max(y0, R.ROW_REAR), lv1, card, source)
+        out.append(Seg(cls, f"{label}: head forward", Pose(x1, max(y0, R.ROW_REAR), R.b_travel(lv1)), Pose(x1, y1, R.b_travel(lv1)), card, source=source))
+        return out
     if lv1 != lv0:
         out.append(Seg("travel", f"{label}: to the well", Pose(x0, y0, R.b_travel(lv0)), Pose(R.X_WELL, y0, R.b_travel(lv0)), card, source=source))
         out.append(Seg("level change", f"{label}: level {lv0} to {lv1} in the well", Pose(R.X_WELL, y0, R.b_travel(lv0)),
