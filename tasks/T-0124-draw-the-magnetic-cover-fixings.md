@@ -3,13 +3,13 @@ id: T-0124
 title: Draw the magnetic cover fixings: seats for magnets on every cover that comes off
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0070]
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/assembly.py, cad/tests/, lanes/cad/RECORD.md, lanes/cad/findings/T-0124.md]
-claimed_by:
+claimed_by: R-20261205-1546-worker
 ---
 
 ## Goal
