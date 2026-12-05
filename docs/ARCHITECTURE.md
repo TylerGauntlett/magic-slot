@@ -4,6 +4,8 @@ Status: **Rewritten 2026-12-04 by T-0066** to describe the machine as the lanes 
 The G0 baseline (v0, approved by Tyler on 2026-12-01) is the previous version of this file in git history
 (last commit 8b7995f); section 8 lists every difference. Since ADR-0014 the repo is agent-owned and changes to this
 file are listed for Tyler in `human/REVIEW.md` rather than approved first.
+**Changed 2026-12-05 by T-0125:** a touch screen on the machine (requirement R14, ADR-0025), on Tyler's words of
+2026-12-05: "an lcd attached to the machine that lets you see the catalog, similar to a 3d printer screen".
 
 How settled each part is: the **form** (closed, stackable bins with trays) is Tyler's direction (ADR-0015). The
 concept (stacked pockets, one suction picker) was approved at G0 (ADR-0001). Everything else here comes from ADRs
@@ -24,6 +26,7 @@ the top of `README.md` shows the whole process and is the project's blueprint (A
 - **Bin**: a closed box like a large tissue box, 216 × 244 × 100 mm [assumed, ADR-0016], with 3 × 2 pockets in front and a 50 mm **corridor** along the back. It fits the A1's 256 × 256 × 256 mm build volume [verified: https://cdn.shopify.com/s/files/1/0635/8247/0318/files/A1_Spec_EN_1.pdf, 2026-12-01]. Bins stack and sit side by side; the corridors of a wall join into one enclosed shaft. The rear wall is a separate back panel per bin (finding `lanes/cad/findings/T-0065.md`).
 - **Base module** under the bins, 70 mm high [assumed]: the track rail, the pump and valve, the control board and the Pi. Whether it all fits is not yet shown (T-0089).
 - **Lift tower and end cap**: a floorless module 120 mm wide at the left end, where the retriever changes level, parks and homes, and a 50 mm cap at the right end [assumed, ADR-0016].
+- **Screen**: a 5-inch touch panel on the front of the lift tower, upright, 91.5 × 143.4 mm [verified, ADR-0025], showing the same app the phone shows. Not drawn or mounted yet.
 - **Lid**: unbroken. The user never reaches inside in normal use (ADR-0015, requirement 5).
 - **Trays**: the feed, retrieved and reject piles sit on three trays that slide out of the front of one bin (the input/output bin), so a pile is loaded and taken outside the machine.
 - **Pockets are ordered stacks.** Cards are not physically sorted; the catalog knows each card's pocket and its depth in the stack.
@@ -85,6 +88,9 @@ flowchart LR
   subgraph Phone["Phone or laptop"]
     UI[Web app]
   end
+  subgraph Tower["Front of the lift tower"]
+    SCR[Touch screen:<br/>the same web app, full screen]
+  end
   subgraph Pi["Raspberry Pi 4, in the base"]
     SVC[Service: catalog, planner,<br/>pick-and-place sequencing]
     REC[Recognition]
@@ -102,6 +108,7 @@ flowchart LR
     POCK[Printed pockets]
   end
   UI <-->|ICD-04| SVC
+  SCR <-->|display cable; a browser on the Pi, ICD-04| SVC
   SVC --- REC
   CAM -->|ICD-06| REC
   SVC -->|ICD-03, nine commands| KL
@@ -131,6 +138,7 @@ flowchart LR
 | Recognition | Card outline → deskew → perceptual hash against Scryfall images → reading the collector line. On 1,200 degraded real card images the name was right 99.8 % of the time and never confidently wrong, but the printing was confidently wrong for 9.2 % [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47286504729, 2026-12-04, finding `lanes/vision/findings/T-0058.md`]; T-0073 replaces the printing rule | `vision` | ICD-06 |
 | Service, catalog and planner | Sequences every pick and place; ordered list per pocket, append-only move log; plans digs and deck pulls | `app` | ICD-05, `lanes/app/RECORD.md` |
 | Companion app | Web app served by the Pi on the home network: add cards, search, retrieve, decks, review, export for Moxfield | `app` | `lanes/app/RECORD.md`, ICD-04 |
+| Screen on the machine | Raspberry Pi Touch Display 2, 5-inch, on the Pi's display socket, powered from the Pi; a full-screen browser on the Pi shows the companion app: status, search, start and stop a job, answer a prompt. The phone stays the way in for decklists, review and export | `app` (what it shows), `elec` (connection), `cad` (frame) | ADR-0025 |
 | Machine twin and the demo | A software copy of the machine with faults injected; the 3D demo is built from it and from the CAD parts | `sim` | ADR-0007, ADR-0017 |
 | Parts sourcing | Verified BOM with part IDs and substitutes | `bom` | `release/bom/bom.csv` |
 | Guides | Assembly, setup, user manual | `docs` | — |
@@ -199,3 +207,4 @@ with one suction picker, no budget ceiling.
 | 31 storage pockets, about 2,600 cards; 49 and 4,165 with a third level | 29 and about 2,900 full; 47 and about 3,995 at 85 % fill | ICD-01 section 3 |
 | 12 s per move as the planning figure | Targets of 18 s per filed card and 15 s per move | `lanes/qa/thresholds.md`, Q-008 |
 | Top risks: eight rows here | `docs/risks.md` | finding `lanes/sys/findings/T-0002.md` |
+| No screen: the app on a phone or laptop only | A touch screen on the tower front showing the same app; the phone app stays (R14) | ADR-0025 (Tyler, 2026-12-05) |
