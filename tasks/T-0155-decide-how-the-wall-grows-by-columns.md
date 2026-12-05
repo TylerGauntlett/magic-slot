@@ -3,7 +3,7 @@ id: T-0155
 title: Decide how the wall grows one 1 × 2 column at a time (R10, R12, R15, R16)
 lane: sys
 phase: F2
-status: review
+status: done
 priority: 1
 model: fable
 depends_on: []

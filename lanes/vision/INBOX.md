@@ -35,3 +35,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0125: recognition shares the Pi with a full-screen browser; B-001 measures it (T-0146) → see `lanes/sys/findings/T-0125.md`
 - from T-0042: a synthetic camera exists (`simulation/camera`); `synth_compatible_photograph` drops into `real_eval.py` (T-0160, after T-0157 fixes a mirrored light map) → see `lanes/sim/findings/T-0042.md`
 - from T-0142: the camera's 150 mm cable sets where the Pi can sit; re-run `pi_reach.py` if the station moves (T-0088 amended) → see `lanes/elec/findings/T-0142.md`
+- from T-0157: the harsh row is now name 99 %, printing 93 %, confident 77 %; T-0160 is unblocked → see `lanes/sim/findings/T-0157.md`
+- from T-0043: `vision` owns `Camera`, `Picamera2Camera` (not written) and an `identify` wrapper that never raises; re-measure accuracy on trixie's libraries (18 against 19 of 20) → see `docs/decisions/ADR-0008-hardware-adapters-and-pi-parity.md`

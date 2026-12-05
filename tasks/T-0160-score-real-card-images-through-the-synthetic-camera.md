@@ -31,3 +31,7 @@ The synthetic camera (T-0042) has only ever photographed stand-in cards, because
 ## Out of scope
 
 - Fitting the degradation to B-001 (needs the bench)
+
+## Amendment (R-20261205-2131-synth, 2026-12-05)
+
+T-0157 is merged: the light and glare maps are no longer mirrored, `sim camera` runs the camera's tests in CI (19), and the `PiCamera` stub is gone. T-0042's harsh row now reads name 99 %, printing 93 %, confident 77 %, none confident and wrong. `accuracy.py` already takes `--levels`.

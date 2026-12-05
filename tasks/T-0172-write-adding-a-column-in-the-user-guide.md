@@ -1,0 +1,32 @@
+---
+id: T-0172
+title: Write "Adding a column" in the user guide
+lane: docs
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0167]
+needs: none
+outputs: [release/guide/USER_MANUAL.md, lanes/docs/findings/T-0172.md]
+claimed_by:
+---
+
+## Goal
+
+A reader who owns a starter adds a 1 × 2 column: what is in the kit, the steps, what the machine does next, and how to take one off.
+
+## Context
+
+- `docs/decisions/ADR-0027-*.md` ("Adding a column", section 6); `lanes/cad/findings/T-0167.md`; the guide style (T-0115)
+
+## Acceptance criteria
+
+- [ ] The chapter follows the guide style and the checker passes; every part it names has a register or print-set id
+- [ ] It says plainly which pieces are placed by hand (the review of #157 counts six loose parts) and whether power may be on
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+
+## Out of scope
+
+- Pictures (demo)

@@ -9,6 +9,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0805-worker-cad (T-0032). Decisions 1 to 3 rewritten by R-20261204-1506-worker-cad (T-0067)
 for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open above the pockets, track in the base.
 
+> **Status note (R-20261205-2131-synth, 2026-12-05).** Merged: T-0147. Drawn and in the blueprint: the mast cap with a two-bearing roller, drop-in sockets and end saddles, 800 mm rails, the 236 mm column (137 instances of 56 parts, 49 meshes; sweep 0 interferences). **ADR-0027 (merged the same run) cuts the rails into per-column pieces and moves sockets, stops and saddles into each column: T-0167, after mech's T-0166.** The cap, roller and column should survive. To draw next: the reach guide (T-0168, after T-0164); Amendment 4's tray hold after T-0165.
+
 > **Status note (R-20261205-1745-worker-cad, T-0147, 2026-12-05).** Tyler's override O-3 is drawn (ADR-0016 Amendment 2):
 > **a printed mast cap (new part `mast_cap`, P-012 proposed) carries a roller of two MR52ZZ bearings on a 2 × 10 mm pin
 > that runs in the top guide rail's bottom slot**, and the blueprint shows it riding along the rail with the track. Both

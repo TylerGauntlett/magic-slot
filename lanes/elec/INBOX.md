@@ -47,3 +47,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0042: the camera model puts the card's short ends at 0.37 of edge light with the strips as placed `[assumed]`; B-001's evenness check may fail (T-0088 amended; evening the light is proposed, not yet a task) → see `lanes/sim/findings/T-0042.md`
 - from T-0142, T-0052 (review): `pi_reach.py` has no 457 mm row and an unstated X limit; `lift_current.py` searches codes Klipper never picks; the cable is Adafruit 1730; RECORD lines still say limits unread; ICD-02's supply row was corrected by the synthesizer (T-0159) → see `sync/runs/R-20261205-1809-synth.md`
 - from T-0149: the pump's continuous duty is `[assumed]`; the measurement goes on B-002 (T-0161) → see `lanes/app/findings/T-0149.md`
+- from T-0155: track motor rides the cart (lead in the track loop), a wall-end switch input, the cover loop through two contacts per joint, the jack in base 2 (T-0071 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0069: three tray seated switches, one input each (T-0071 amended) → see `lanes/mech/findings/T-0069.md`
+- from T-0055: the reach motor becomes a NEMA 11, 0.67 A; ADR-0005 says one NEMA 17 per axis → see `lanes/mech/findings/T-0055.md`
+- from T-0043: ADR-0008's `Inputs` port reads the tray line as one bit and the vacuum on the Pi; ICD-02's tray semantics will follow → see `lanes/sim/findings/T-0043.md`

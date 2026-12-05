@@ -52,3 +52,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0124: keepers go into the rail before it is seated; covers go on last; a lid carries about 2 kg at most → see `lanes/cad/findings/T-0124.md`
 - from T-0076: manual chapters follow the eight screens; prompt wording is a first draft; a kiosk setup step (scale 2, local start page) → see `lanes/app/findings/T-0076.md`
 - from T-0052, T-0142, T-0117: the light strip never goes on a fan output; pins 2, 4, 6 are the screen's; setup chapter 3 can be outlined now and written after the install script (T-0162, waits on T-0158) → see `lanes/fw/findings/T-0117.md`
+- from T-0155: an "Adding a column" chapter (T-0172, after cad's T-0167) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0147: the assembly order for keepers, rails and sockets is in the finding, steps 4 to 6 (T-0115) → see `lanes/cad/findings/T-0147.md`

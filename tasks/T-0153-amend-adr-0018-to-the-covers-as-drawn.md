@@ -36,3 +36,7 @@ The covers are drawn (T-0124) and differ from ADR-0018: lids 5 mm and 332 g (not
 
 - Sensor choice (T-0071)
 - Redrawing covers (cad)
+
+## Amendment (R-20261205-2131-synth, 2026-12-05)
+
+ADR-0027 (merged) narrows the lids to 196 mm, one per column, and carries the top rail on a joint frame and post at every joint: the lid load figure must be stated for that span, not the 772 mm one. T-0147 (merged) gives 2.3 kg at the centre and 3.5 kg at the rear edge for the lid as drawn today (`lid_load_kg()`); use one figure and say which. If T-0166 has not merged, state the figure for today's drawing and name what will change.

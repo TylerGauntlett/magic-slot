@@ -69,3 +69,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0136: 6 mm motor flanges for M3 × 10; M3 × 16 into a captive thin nut, 5.6 mm hex pocket 2 mm deep `[assumed]` → see `lanes/bom/findings/T-0136.md`
 - from T-0042: same glare-against-tilt point as mech; no change asked yet → see `lanes/sim/findings/T-0042.md`
 - from T-0052, T-0142: control board envelope and slotted standoffs; the screen's frame needs a slot for a 16 mm flat cable plus a power lead, socket at Z 50 to 120 `[assumed]` (T-0144 amended) → see `lanes/elec/findings/T-0142.md`
+- from T-0155: draw the starter and the add-on column after mech's T-0166 (T-0167); sockets, stops and saddles from T-0147 move into each column → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0055: the reach guide and drive to draw (T-0168, after T-0164 corrects the rail) → see `lanes/mech/findings/T-0055.md`
+- from T-0069: tray hold is a magnet pair and a lip, three seated switches, the Z home switch and stop; four placements are being redone (T-0165) before drawing → see `lanes/mech/findings/T-0069.md`
