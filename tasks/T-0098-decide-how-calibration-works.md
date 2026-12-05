@@ -3,12 +3,12 @@ id: T-0098
 title: Decide how calibration works: what is measured, how, and where it is kept
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0098.md]
-claimed_by:
+claimed_by: R-20261205-0144-worker
 ---
 
 ## Goal
