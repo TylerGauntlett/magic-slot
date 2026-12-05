@@ -27,15 +27,16 @@ Gates ticked: G0
 - `T-0081` [demo] P0 — Check collisions along the replayed motion in CI
 - `T-0110` [demo] P0 — State each bought part's position once: bring the blueprint's inventory in line with cad's manifest
 - `T-0077` [bom] P1 — Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius
-- `T-0082` [sim] P1 — Take move times from distance and the firmware limits
 - `T-0091` [sim] P1 — Move the twin's own older tests to the enclosed layout
 - `T-0093` [mech] P1 — Decide what carries an upper level, and bring ADR-0016 to the drawn shell
 - `T-0095` [cad] P1 — Write bench request B-005: does the front shelf joint carry a full upper bin
 - `T-0096` [sys] P1 — Write down which document wins and what the G2 freeze covers (ADR-0021), and bring the interfaces index up to date
 - `T-0098` [fw] P1 — Decide how calibration works: what is measured, how, and where it is kept
 - `T-0104` [sim] P1 — Bring the twin to the motion interface as amended: new commands, error names and heights
+- `T-0109` [fw] P1 — Add the held-card reach limit and a bounded touch to the motion commands
 - `T-0111` [demo] P1 — Test the blueprint page in CI and correct the inventory's evidence tags
 - `T-0113` [qa] P1 — Correct three pass marks that cannot work as written, and bring the qa report up to date
+- `T-0118` [sys] P1 — Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order
 - `T-0042` [sim] P2 — Build the synthetic camera
 - `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
 - `T-0052` [elec] P2 — Verify the control board's electrical limits
@@ -58,12 +59,12 @@ Gates ticked: G0
 - `T-0101` [vision] P2 — Audit renumbered sets in CI and fill the list from data
 - `T-0107` [qa] P2 — Harden the restored run lock: tests in CI, a live synthesizer is never called stale, leftovers cleared
 - `T-0108` [vision] P2 — Decide how a new recognition index reaches the machine, and define the station background
-- `T-0109` [fw] P2 — Add the held-card reach limit and a bounded touch to the motion commands
 - `T-0112` [cad] P2 — Register the retriever in the assembly manifest and make the manifest complete by rule
 - `T-0114` [qa] P2 — Run the first release checks in CI: assumed values, unknown part IDs, the register and the guides
 - `T-0115` [docs] P2 — Apply the eight format changes the first real chapters showed, and fix the guide checker
 - `T-0116` [docs] P2 — Decide how the guides reach the reader
 - `T-0117` [fw] P2 — Choose a firmware install route that needs no compiling, with pinned versions
+- `T-0119` [bom] P2 — Print what changed in the parts lists between two commits, and mark the lines Tyler owns
 - `T-0076` [app] P3 — Sketch the app's eight screens and the two prompts
 
 ## F0
@@ -139,7 +140,7 @@ Gates ticked: G0
 | [T-0079](tasks/T-0079-export-part-meshes-and-an-assembly-manifest.md) | cad | done |  | Export part meshes and an assembly manifest for the blueprint |
 | [T-0080](tasks/T-0080-draw-the-demo-from-the-cad-meshes.md) | demo | ready |  | Draw the demo from the CAD meshes instead of by hand |
 | [T-0081](tasks/T-0081-check-collisions-along-the-replayed-motion.md) | demo | ready |  | Check collisions along the replayed motion in CI |
-| [T-0082](tasks/T-0082-take-move-times-from-distance-and-the-firmware-limits.md) | sim | ready |  | Take move times from distance and the firmware limits |
+| [T-0082](tasks/T-0082-take-move-times-from-distance-and-the-firmware-limits.md) | sim | done |  | Take move times from distance and the firmware limits |
 | [T-0083](tasks/T-0083-show-blueprint-changes-on-every-pull-request.md) | demo | todo | waits on T-0080 | Show blueprint changes on every pull request |
 | [T-0084](tasks/T-0084-add-the-blueprint-panel-to-the-demo.md) | sim | done |  | Add the blueprint panel: each lane's outcome, shared numbers and how settled they are |
 | [T-0085](tasks/T-0085-file-name-only-cards-for-review.md) | app | ready |  | File a card whose name is sure and printing is not, and queue it for review |
@@ -175,6 +176,9 @@ Gates ticked: G0
 | [T-0115](tasks/T-0115-apply-the-eight-format-changes-to-the-guide-style.md) | docs | ready |  | Apply the eight format changes the first real chapters showed, and fix the guide checker |
 | [T-0116](tasks/T-0116-decide-how-the-guides-reach-the-reader.md) | docs | ready |  | Decide how the guides reach the reader |
 | [T-0117](tasks/T-0117-choose-the-firmware-install-route.md) | fw | ready |  | Choose a firmware install route that needs no compiling, with pinned versions |
+| [T-0118](tasks/T-0118-define-the-order-point.md) | sys | ready |  | Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order |
+| [T-0119](tasks/T-0119-report-what-changed-in-the-parts-lists.md) | bom | ready |  | Print what changed in the parts lists between two commits, and mark the lines Tyler owns |
+| [T-0120](tasks/T-0120-write-the-one-order.md) | bom | todo | waits on T-0102, T-0118 | Fold every parts list into the one order Tyler places at the order point |
 
 ## F2
 
