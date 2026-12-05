@@ -5,23 +5,33 @@ Drives the machine twin (`simulation/twin`) through a scripted session — intak
 retrieval of a buried card (dig, deliver, restore), one injected missed pick that the controller recovers
 from, and the retrieved tray popped open — and records every twin command as a frame. Nothing is drawn that the
 twin did not do (ADR-0017 decision 2.4): `--check` fails on a frame that is not a twin command, a twin signal, a
-person's action on the twin, or the catalog search. The frames, the wall geometry (taken from the twin's own
-parameters, nothing typed here) and the blueprint panel (each lane's deliverable, the shared numbers it owns and
+person's action on the twin, or the catalog search.
+
+The parts are not drawn by hand (ADR-0017 decision 2.1, T-0080): the page draws `assembly.json` and the meshes that
+`cad/build.py` writes into `cad/out/blueprint/` (CI: the `blueprint` artifact of the `cad` workflow). Every placed
+instance in that manifest is drawn where the manifest puts it, a part without a mesh as a hatched box marked "not
+designed yet", and the moving instances follow the axes the manifest names. See `assembly()`.
+
+The frames, the twin's numbers for the motion and the blueprint panel (each lane's deliverable, the shared numbers it owns and
 consumes, and how settled every part and number is: read from the lanes' reports, the interface documents and the
 CAD lock, see `blueprint()`) are inlined into `demo/template.html`, giving one
 self-contained page: `demo/dist/index.html`.
 
     python3 demo/build.py            # writes demo/dist/index.html and demo/dist/trace.json
-    python3 demo/build.py --check    # build, then fail if the trace breaks an invariant (used by CI)
+    python3 demo/build.py --check    # build, then fail if the trace or the parts break an invariant (used by CI)
+    python3 demo/build.py --blueprint DIR    # read assembly.json and meshes/ from DIR (default cad/out/blueprint)
 
-Stdlib only, plus the twin's own imports.
+Stdlib only, plus the twin's own imports. If the blueprint folder is missing it is built with `cad/assembly.py`,
+which needs `pip install -r cad/requirements.txt`.
 """
 from __future__ import annotations
 
+import base64
 import csv
 import json
 import math
 import re
+import struct
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -186,7 +196,22 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
     return rec.frames, stats, ctl
 
 
+def kinematics() -> dict:
+    """Where the cup is in the manifest's frame, from the twin's numbers (the same expressions as cad/assembly.py).
+    The page moves every instance by the cup's displacement from `park_mm` along the axes the manifest names."""
+    well = -(P.WELL_TO_FIRST_COLUMN_MM - P.PITCH_X_MM / 2)                 # well centre
+    lip = P.POCKET_WALL_TOP_MM + P.CARD_CLEARANCE_MM + 0.3                 # cup lip (top of a held card) when travelling, level 0
+    return {
+        "park_mm": [round(v, 3) for v in (well, P.REAR_ROW_Y_BIN_MM + P.REACH_HOME_TO_REAR_ROW_MM, lip)],     # the manifest's reference pose
+        "travel_lip_mm": round(lip, 3),
+        # demo/components.json placed its riding parts against this older park pose (its "frame" says so): head over
+        # the rear row, lip height counted from a pocket floor. Kept until T-0110 moves those positions to the manifest.
+        "components_park_mm": [round(v, 3) for v in (well, P.REAR_ROW_Y_BIN_MM, P.POCKET_MOUTH_MM + P.CARD_CLEARANCE_MM + 0.3)],
+    }
+
+
 def geometry() -> dict:
+    """The twin's numbers the page needs for the motion and the text. Part geometry is not here: see assembly()."""
     pockets = []
     layout = P.ENCLOSED_LAYOUT
     for p in T.default_pockets(layout=layout, with_station=True):     # the two station positions are drawn, though they are not pockets
@@ -214,6 +239,160 @@ def geometry() -> dict:
         "eject": P.TRAY_EJECT_MM,
         "source": "simulation/twin/params.py (all [assumed] until bench results)",
     }
+
+
+# ---- the parts: cad's assembly manifest and meshes (T-0079, T-0080, ADR-0017 decision 2.1) ------------------------------
+# Nothing about a part's shape or place is typed in this lane. The page gets the manifest as it is, each mesh as its
+# raw vertex and index buffers, and three things only this lane knows (demo/blueprint.json): which pieces count as
+# covers for the Shell-off view, who owns a part, and which bought parts demo/components.json also places.
+
+ASSEMBLY_DIR = ROOT / "cad" / "out" / "blueprint"
+ASSEMBLY_SCHEMA = 1
+MESH_TOL_MM = 0.15          # a mesh must fill its part's stated box to this (the meshes are cut at 0.1 mm chord error)
+
+
+def read_glb(data: bytes) -> dict:
+    """One mesh from a binary glTF 2.0 file as cad/assembly.py writes them: positions, triangle indices, base colour."""
+    magic, version, total = struct.unpack_from("<4sII", data, 0)
+    if magic != b"glTF" or version != 2 or total != len(data):
+        raise ValueError("not a binary glTF 2.0 file")
+    n, kind = struct.unpack_from("<I4s", data, 12)
+    if kind != b"JSON":
+        raise ValueError("first chunk is not JSON")
+    doc = json.loads(data[20:20 + n])
+    m, kind = struct.unpack_from("<I4s", data, 20 + n)
+    if kind != b"BIN\0":
+        raise ValueError("second chunk is not BIN")
+    blob = data[28 + n:28 + n + m]
+    prim = doc["meshes"][0]["primitives"][0]
+
+    def view(index, component, kind_):
+        acc = doc["accessors"][index]
+        if acc["componentType"] != component or acc["type"] != kind_:
+            raise ValueError(f"accessor {index} is not {kind_} of type {component}")
+        bv = doc["bufferViews"][acc["bufferView"]]
+        width = 12 if kind_ == "VEC3" else 4
+        start = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+        return blob[start:start + acc["count"] * width], acc["count"]
+
+    pos, n_pos = view(prim["attributes"]["POSITION"], 5126, "VEC3")
+    idx, n_idx = view(prim["indices"], 5125, "SCALAR")
+    material = doc["materials"][prim["material"]]
+    return {"positions": pos, "indices": idx, "vertices": n_pos, "triangles": n_idx // 3,
+            "colour": material["pbrMetallicRoughness"]["baseColorFactor"]}
+
+
+def mesh_bbox_mm(positions: bytes) -> list:
+    """Bounding box of a mesh in the manifest's frame: wall (x, y, z) mm = glTF (x, -z, y) * 1000."""
+    v = struct.unpack(f"<{len(positions) // 4}f", positions)
+    xs, ys, zs = v[0::3], v[1::3], v[2::3]
+    return [[min(xs) * 1000, -max(zs) * 1000, min(ys) * 1000], [max(xs) * 1000, -min(zs) * 1000, max(ys) * 1000]]
+
+
+def ensure_assembly(folder: Path) -> None:
+    """Build the manifest and meshes if they are not there (a session or a laptop; CI downloads the artifact)."""
+    if (folder / "assembly.json").exists():
+        return
+    try:
+        import build123d  # noqa: F401
+    except ImportError:
+        sys.exit(f"demo: no {folder / 'assembly.json'}. The page draws cad's parts, so it needs them built first:\n"
+                 "  pip install -r cad/requirements.txt && python3 cad/assembly.py\n"
+                 "or download the `blueprint` artifact of the cad workflow and pass --blueprint DIR.")
+    sys.path.insert(0, str(ROOT / "cad"))
+    import assembly as cad_assembly
+    print(f"demo: building {folder} with cad/assembly.py (about half a minute)")
+    cad_assembly.export(folder)
+
+
+def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[dict, list]:
+    """The manifest as the page draws it, and the problems `--check` fails on."""
+    cfg = json.loads((ROOT / "demo" / "blueprint.json").read_text())
+    doc = json.loads((folder / "assembly.json").read_text())
+    problems = []
+    if doc.get("schema") != ASSEMBLY_SCHEMA or doc.get("units") != "mm":
+        return doc, [f"assembly.json is schema {doc.get('schema')} in {doc.get('units')}; this page reads schema {ASSEMBLY_SCHEMA} in mm"]
+    parts, placed_by_part = doc["parts"], {}
+    ids = [i["id"] for i in doc["instances"]]
+    problems += [f"assembly.json: duplicate instance id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
+    for inst in doc["instances"]:
+        if inst["part"] not in parts:
+            problems.append(f"instance {inst['id']} names part {inst['part']!r}, which the manifest does not list")
+            continue
+        if inst["position_mm"] is not None:
+            placed_by_part[inst["part"]] = placed_by_part.get(inst["part"], 0) + 1
+        if any(inst["rotation_deg"]):
+            problems.append(f"instance {inst['id']} is rotated; the page draws translations only (all were zero at T-0079)")
+        for axis in inst["moves_with"] or []:
+            if axis not in doc["axes"]:
+                problems.append(f"instance {inst['id']} moves with {axis!r}, which is not one of the manifest's axes")
+    for name, part in parts.items():
+        part["instances"] = sum(i["part"] == name for i in doc["instances"])
+        part["placed"] = placed_by_part.get(name, 0)
+        part["mesh_data"] = None
+        if part["fidelity"] not in ("designed", "placeholder"):
+            problems.append(f"part {name}: fidelity {part['fidelity']!r} is neither designed nor placeholder")
+        if part["mesh"] is None:
+            if part["fidelity"] == "designed":
+                problems.append(f"part {name} is marked designed but has no mesh")
+            continue
+        path = folder / part["mesh"]
+        if not path.exists():
+            problems.append(f"part {name}: mesh {part['mesh']} is not in {folder}")
+            continue
+        try:
+            mesh = read_glb(path.read_bytes())
+        except (ValueError, KeyError, IndexError, struct.error) as exc:
+            problems.append(f"part {name}: {part['mesh']} cannot be read ({exc})")
+            continue
+        got, want = mesh_bbox_mm(mesh["positions"]), part["bbox_mm"]
+        off = max(abs(g - w) for gs, ws in zip(got, want) for g, w in zip(gs, ws))
+        if off > MESH_TOL_MM:
+            problems.append(f"part {name}: its mesh spans {[[round(v, 2) for v in c] for c in got]}, the manifest says {want}")
+        part["mesh_data"] = {"positions": base64.b64encode(mesh["positions"]).decode(), "indices": base64.b64encode(mesh["indices"]).decode(),
+                             "triangles": mesh["triangles"]}
+        part["colour"] = mesh["colour"]
+    # the pockets the replay files cards in must be the twin's, or the cards would be drawn in the wrong place
+    twin_pockets = {p.pocket_id: p for p in T.default_pockets(layout=P.ENCLOSED_LAYOUT, with_station=True)}
+    mine = {p["id"]: p for p in doc["pockets"]}
+    if set(mine) != set(twin_pockets):
+        problems.append(f"manifest and twin disagree on which pockets exist: {sorted(set(mine) ^ set(twin_pockets))}")
+    for pid in sorted(set(mine) & set(twin_pockets)):
+        t, m = twin_pockets[pid], mine[pid]
+        if (t.role, t.level, bool(t.tray)) != (m["role"], m["level"], m["tray"] is not None):
+            problems.append(f"pocket {pid}: twin says {(t.role, t.level, bool(t.tray))}, manifest {(m['role'], m['level'], m['tray'] is not None)}")
+        if m["tray"] is not None and m["tray"] not in ids:
+            problems.append(f"pocket {pid} sits on tray {m['tray']!r}, which is not an instance")
+    # what only this lane knows
+    doc["covers"] = [n for n in cfg["shell_off_hides"] if n in parts]
+    for name in cfg["shell_off_hides"]:
+        if name not in parts:
+            problems.append(f"blueprint.json shell_off_hides names {name!r}, which is not a part in the manifest")
+    # bought parts that demo/components.json also places: drawn once, at the manifest's place; the difference is reported
+    comp_by_id = {e["id"]: e for e in (comps or {}).get("components", [])}
+    kin, twice = kinematics(), []
+    shift = [a - b for a, b in zip(kin["park_mm"], kin["components_park_mm"])]
+    by_id = {i["id"]: i for i in doc["instances"]}
+    for inst_id, comp_ids in cfg["stated_twice"].items():
+        for cid in comp_ids:
+            if comps is not None and cid not in comp_by_id:
+                problems.append(f"blueprint.json stated_twice names {cid!r}, which is not a part in demo/components.json")
+        inst = by_id.get(inst_id)
+        if inst is None or inst["position_mm"] is None:
+            continue                                    # the manifest does not place it (any more): components.json draws it
+        lo, hi = parts[inst["part"]]["bbox_mm"]
+        centre = [inst["position_mm"][k] + (lo[k] + hi[k]) / 2 for k in range(3)]
+        for cid in comp_ids:
+            e = comp_by_id.get(cid)
+            if e is None:
+                continue
+            rides = {"track": (1, 0, 0), "lift": (1, 0, 1), "reach": (1, 1, 1)}.get(e["rides"], (0, 0, 0))
+            theirs = [e["position_mm"][k] + shift[k] * rides[k] for k in range(3)]
+            twice.append({"instance": inst_id, "component": cid, "offset_mm": [round(t - c, 1) for t, c in zip(theirs, centre)],
+                          "manifest_size_mm": [round(h - l, 1) for l, h in zip(lo, hi)], "component_size_mm": e["size_mm"]})
+    doc["stated_twice"] = twice
+    doc["folder"] = str(folder.relative_to(ROOT)) if folder.is_relative_to(ROOT) else str(folder)
+    return doc, problems
 
 
 # ---- the blueprint panel (T-0084, ADR-0017 decision 3) -------------------------------------------------------------
@@ -307,8 +486,8 @@ def numbers_from_bom(text: str) -> list[dict]:
     return out
 
 
-def blueprint() -> tuple[dict, list[str]]:
-    """The panel's data and the problems `--check` fails on."""
+def blueprint(asm: dict | None = None) -> tuple[dict, list[str]]:
+    """The panel's data and the problems `--check` fails on. `asm` is cad's assembly manifest: the part table."""
     cfg = json.loads((ROOT / "demo" / "blueprint.json").read_text())
     all_lanes, problems = sorted(board.lanes()), []
     tasks, _ = board.load()
@@ -347,30 +526,41 @@ def blueprint() -> tuple[dict, list[str]]:
             n["level"], n["tagged"] = level_of(n["tag"])
         src["url"] = REPO_URL + src["path"]
 
-    # parts: designed when the named CAD part is in the geometry lock, proven when its bench request says it passed
+    # parts: every part in cad's assembly manifest (T-0080). Designed when the manifest says so (drawn in cad/ and
+    # passing its checks), proven when the bench request named for its kind says it passed, otherwise concept.
     lock = json.loads((ROOT / "cad" / "manifest.lock.json").read_text())
     bench = {}
     for path in (ROOT / "human" / "bench").glob("B-*.md"):
         status = re.search(r"Status: ([^\n·]+)", path.read_text())
         bench[path.name[:5]] = status.group(1).strip() if status else "?"
-    parts = []
-    for part in cfg["parts"]:
-        p = dict(part)
+    owners, parts = cfg["part_owner"], []
+    for name in set(owners["overrides"]) | set(cfg["part_labels"]):
+        if asm is not None and name not in asm["parts"]:
+            problems.append(f"blueprint.json names part {name!r}, which is not in the assembly manifest")
+    for b in cfg["part_bench"].values():
+        if b not in bench:
+            problems.append(f"blueprint.json names bench request {b}, which does not exist")
+    for name, part in sorted((asm or {"parts": {}})["parts"].items()):
+        source = part["source"].split(" ")[0]
+        p = {"id": name, "label": cfg["part_labels"].get(name) or (part["note"].split(";")[0] if part["note"] else name.replace("_", " ")),
+             "kind": part["kind"], "owner": owners["overrides"].get(name, owners[part["fidelity"]]), "source": source,
+             "cad": Path(part["print_file"]).stem if part.get("print_file") else None,
+             "bench": cfg["part_bench"].get(f"{part['kind']} {part['fidelity']}"),
+             "instances": part["instances"], "drawn": part["placed"] > 0}
         if p["owner"] not in all_lanes:
-            problems.append(f"part {p['id']} has no owner lane (got {p['owner']!r})")
+            problems.append(f"part {name} has no owner lane (got {p['owner']!r})")
+        if not (ROOT / source).exists():
+            problems.append(f"part {name} names source {source}, which does not exist")
         if p["cad"] and p["cad"] not in lock:
-            problems.append(f"part {p['id']} names CAD part {p['cad']!r}, which is not in cad/manifest.lock.json")
-        if not (ROOT / p["source"]).exists():
-            problems.append(f"part {p['id']} names source {p['source']}, which does not exist")
-        if p.get("bench") and p["bench"] not in bench:
-            problems.append(f"part {p['id']} names bench request {p['bench']}, which does not exist")
-        p["bench_status"] = bench.get(p.get("bench"), "")
-        p["level"] = "proven" if "pass" in p["bench_status"].lower() else "designed" if p["cad"] in lock else "concept"
-        p["size"] = " × ".join(f"{v:g}" for v in lock[p["cad"]]["size_mm"]) + " mm" if p["cad"] in lock else ""
-        p["url"], p["drawn"] = REPO_URL + p["source"], p.get("drawn", True)
+            problems.append(f"part {name} names print file {p['cad']!r}, which is not in cad/manifest.lock.json")
+        p["bench_status"] = bench.get(p["bench"], "")
+        p["level"] = "proven" if "pass" in p["bench_status"].lower() else "designed" if part["fidelity"] == "designed" else "concept"
+        lo, hi = part["bbox_mm"]
+        p["size"] = " × ".join(f"{h - l:g}" for l, h in zip(lo, hi)) + " mm"
+        p["url"] = REPO_URL + source
         parts.append(p)
     named = {p["cad"] for p in parts if p["cad"]} | set(cfg["not_machine_parts"])
-    undrawn = sorted(set(lock) - named)          # drawn in cad/ since this table was written: shown on the page, not a failure
+    undrawn = sorted(set(lock) - named) if asm is not None else []   # in cad/parts but not in the manifest: shown on the page, not a failure
 
     task_url = {path.name[:6]: REPO_URL + f"tasks/{path.name}" for path in (ROOT / "tasks").glob("T-*.md")}
     lanes_out = []
@@ -562,6 +752,19 @@ def components() -> tuple[dict, list]:
     return doc, problems
 
 
+def template_problems(text: str) -> list:
+    """The page must not carry part geometry of its own (T-0080): every solid it builds takes its size from the data.
+    Fails on a box, cylinder, extrusion or shape built from typed numbers, and on a look-up of a part by its name."""
+    problems = []
+    for m in re.finditer(r"new THREE\.(Box|Cylinder|Cone|Extrude|Shape|Sphere)Geometry\(([^;]*?)\)[,;) ]", text):
+        typed = [n for n in re.findall(r"(?<![\w.])\d+(?:\.\d+)?", m.group(2)) if float(n) > 2 and n not in ("20", "32")]   # halves and facet counts
+        if typed:
+            problems.append(f"template.html builds a {m.group(1)} from typed numbers {typed}: sizes come from assembly.json or components.json")
+    for name in re.findall(r"""A\.parts(?:\.|\[["'])(\w+)""", text):
+        problems.append(f"template.html looks up the part {name!r} by name: it must draw whatever the manifest lists")
+    return problems
+
+
 def commit() -> str:
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -570,35 +773,47 @@ def commit() -> str:
 
 
 def main() -> int:
+    folder = Path(sys.argv[sys.argv.index("--blueprint") + 1]).resolve() if "--blueprint" in sys.argv else ASSEMBLY_DIR
+    ensure_assembly(folder)
     frames, stats, _ = run_session()
     parts, part_problems = components()
+    asm, asm_problems = assembly(folder, parts)
     data = {
         "built": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "commit": commit(),
         "geometry": geometry(),
+        "kinematics": kinematics(),
+        "assembly": asm,
         "frames": frames,
         "stats": stats,
         "components": parts,
         "names": NAMES,
         "gates": sorted(board.gates()),
     }
-    data["blueprint"], blueprint_problems = blueprint()
+    data["blueprint"], blueprint_problems = blueprint(asm)
     share = data["blueprint"]["share"]
     print("blueprint: " + "; ".join(f"{k} " + ", ".join(f"{v} {lv}" for lv, v in share[k].items()) for k in ("parts", "numbers"))
           + f"; {share['untagged']} numbers without an evidence tag")
     out = ROOT / "demo" / "dist"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "trace.json").write_text(json.dumps(data, indent=1))
+    lean = dict(data, assembly={k: v for k, v in asm.items() if k != "parts"} | {
+        "parts": {n: {k: v for k, v in part.items() if k != "mesh_data"} for n, part in asm["parts"].items()}})
+    (out / "trace.json").write_text(json.dumps(lean, indent=1))        # everything on the page but the mesh buffers
     html = (ROOT / "demo" / "template.html").read_text().replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))
     (out / "index.html").write_text(html)
     print(f"demo: {stats['frames']} frames, {stats['machine_seconds']} s of machine time, "
           f"{stats['picks']} picks ({stats['retries']} retried), catalog matches machine: {stats['catalog_matches_machine']}")
     print(f"full build: {len(parts['components'])} parts and {len(parts['paths'])} runs drawn, {len(parts['excluded'])} BOM rows excluded, "
           f"{len(parts['interferences'])} envelope overlaps and {len(parts['known_conflicts'])} noted conflicts reported")
-    print(f"wrote {out / 'index.html'}")
+    t = asm.get("totals", {})
+    print(f"parts: {t.get('instances')} instances of {t.get('parts')} parts from {asm.get('folder')} ({t.get('instances_designed')} designed, "
+          f"{t.get('instances_placeholder')} not designed yet, {t.get('instances_not_placed')} of those not placed), {t.get('mesh_files')} meshes; "
+          f"{len(asm.get('stated_twice', []))} bought parts also placed by components.json, drawn once")
+    print(f"wrote {out / 'index.html'} ({len(html) / 1e6:.2f} MB)")
 
     if "--check" in sys.argv:
-        problems = list(part_problems) + list(blueprint_problems)
+        problems = list(part_problems) + list(asm_problems) + list(blueprint_problems)
+        problems += template_problems((ROOT / "demo" / "template.html").read_text())
         if len(data["blueprint"]["lanes"]) != len(board.lanes()):
             problems.append("the blueprint does not list every lane")
         if not stats["catalog_matches_machine"]:
