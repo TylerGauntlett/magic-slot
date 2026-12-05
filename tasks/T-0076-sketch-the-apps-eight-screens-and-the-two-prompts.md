@@ -3,12 +3,12 @@ id: T-0076
 title: Sketch the app's eight screens and the two prompts
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: [T-0125]
 needs: none
 outputs: [software/app/wireframes.html, lanes/app/findings/T-0076.md]
-claimed_by:
+claimed_by: R-20261205-1604-worker
 ---
 
 ## Goal
