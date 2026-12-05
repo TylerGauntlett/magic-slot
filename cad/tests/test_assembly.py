@@ -124,8 +124,10 @@ def test_the_retriever_is_its_drawn_envelopes(built):
     inst = {i["id"]: i for i in manifest["instances"]}
     rides = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
     drawn = R.retriever(R.X_WELL, R.b_travel(0), R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM, card=False)
-    assert len(drawn) == len(assembly.RETRIEVER) == 19
+    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 20
     for env, group, bx in drawn:
+        if env in R.FOLLOWER:                                    # drawn as itself (T-0147): see the test below
+            continue
         name = assembly.RETRIEVER[env][0]
         part, i = manifest["parts"][name], inst[name]
         assert part["envelope"] == env and part["fidelity"] == "designed" and part["mesh"]
@@ -152,3 +154,34 @@ def test_every_part_file_is_in_the_manifest(built, tmp_path):
     (tmp_path / "sample_tray.py").unlink()
     errors = assembly.missing_parts(manifest, tmp_path)
     assert len(errors) == 2 and "bin_widget.py" in errors[0] and "sample_tray" in errors[1]
+
+
+def test_what_rides_the_top_rail_is_drawn_inside_its_envelopes(built):
+    """T-0147 (ADR-0016 Amendment 2): the mast cap is printed and in the print set, the pin and two bearings are bought
+    models, all three ride the track from the well, inside the envelopes the sweep checks, and the bearings turn."""
+    _, manifest, _ = built
+    import retriever_envelope as R
+    inst = {i["id"]: i for i in manifest["instances"]}
+    parts = manifest["parts"]
+    assert parts["mast_cap"]["kind"] == "printed" and parts["mast_cap"]["print_file"] == "mast_cap.stl"
+    assert parts["follower_pin"]["model"]["file"] == "cad/bought/dowel.py"
+    assert parts["follower_bearing"]["model"]["file"] == "cad/bought/mr52zz.py"
+    env = [R._shift(bx, R.X_WELL) for bx in R.FOLLOWER.values()] + [R._shift(R.CART["mast"], R.X_WELL)]
+    for iid in ("mast_cap", "follower_pin", "follower_bearing_lower", "follower_bearing_upper"):
+        i = inst[iid]
+        assert i["moves_with"] == ["X"] and i["module"] == "retriever"
+        lo, hi = parts[i["part"]]["bbox_mm"]
+        box = [i["position_mm"][k] + lo[k] for k in range(3)] + [i["position_mm"][k] + hi[k] for k in range(3)]
+        x0, x1 = min(e[0] for e in env), max(e[1] for e in env)
+        y0, y1 = min(e[2] for e in env), max(e[3] for e in env)
+        z0, z1 = min(e[4] for e in env), max(e[5] for e in env)
+        assert x0 - 1e-3 <= box[0] and box[3] <= x1 + 1e-3 and y0 - 1e-3 <= box[1] and box[4] <= y1 + 1e-3, iid
+        assert z0 - 1e-3 <= box[2] and box[5] <= z1 + 1e-3, iid
+    for iid in ("follower_bearing_lower", "follower_bearing_upper"):
+        t = inst[iid]["turns"]
+        assert t["with"] == "X" and abs(t["mm_per_turn"] - 15.708) < 1e-3 and t["about"] == [0, 0, 1]
+    mast = parts["mast"]["bbox_mm"]
+    assert abs((mast[1][2] - mast[0][2]) - 236.0) < 1e-3                    # cut for the cap (Amendment 2, B4)
+    for rail in ("track_rail", "top_guide_rail"):
+        lo, hi = parts[rail]["bbox_mm"]
+        assert abs((hi[0] - lo[0]) - 800.0) < 1e-3 and abs(inst[rail]["position_mm"][0] + 111.0) < 1e-3

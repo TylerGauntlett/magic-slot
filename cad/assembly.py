@@ -176,7 +176,6 @@ RETRIEVER = {
     "lift screw": ("lift_screw", "bought", "T8 leadscrew beside the mast, level with its top"),
     "mast": ("mast", "bought", "one-piece 2020 column standing on the cart; its top runs under the top guide rail"),
     "mast umbilical": ("mast_umbilical", "bought", "cable chain loop behind the screw: tube and cables up the mast"),
-    "top follower": ("top_follower", "printed", "follower on the mast's top, in the slot of the top guide rail (O-3; how it rides: T-0126)"),
     "lift plate": ("lift_carriage", "printed", "lift plate on V-wheels on the mast's front face"),
     "lift wheels, left": ("lift_wheels_left", "bought", "V-wheels on the mast's left face"),
     "lift wheels, right": ("lift_wheels_right", "bought", "V-wheels on the mast's right face"),
@@ -189,6 +188,18 @@ RETRIEVER = {
     "head": ("pick_head", "printed", "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it)"),
 }
 RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
+# What rides the top guide rail (ADR-0016 Amendment 2, drawn by T-0147) is drawn as itself, not as its two envelopes:
+# parts/mast_cap.py draws the printed cap and places the bought pin and bearings; retriever_envelope.verify() holds them
+# inside the envelopes "mast cap" and "top follower" and on the rail's rear lip.
+FOLLOWER = {
+    # piece in mast_cap.in_place(): (manifest part, kind, note)
+    "mast_cap": ("mast_cap", "printed", "P-012 (proposed), mast cap: pressed onto the column's top by two prongs in its front and rear slots; "
+                                       "carries the roller's pin and a backstop tongue 0.2 mm in front of the rail's rear lip (O-3)"),
+    "follower_pin": ("follower_pin", "bought", "2 x 10 mm steel dowel pin, pressed 5 mm into the mast cap: the roller's axle"),
+    "follower_bearing_lower": ("follower_bearing", "bought", "MR52ZZ bearing, one of two stacked on the pin: the roller that runs on the "
+                                                             "top guide rail's rear lip (O-3)"),
+    "follower_bearing_upper": ("follower_bearing", "bought", None),
+}
 
 
 def _retriever(P):
@@ -198,11 +209,13 @@ def _retriever(P):
     cup_y = R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM                     # 155.5: Y = 0, the home end of the beam
     drawn = R.retriever(R.X_WELL, R.b_travel(0), cup_y, card=False)
     names = [n for n, _, _ in drawn]
-    if sorted(names) != sorted(RETRIEVER):
-        raise ValueError(f"retriever_envelope.py draws {sorted(set(names) ^ set(RETRIEVER))} that RETRIEVER does not "
-                         "name, or the other way round: register every envelope here")
-    parts, instances, solids = {}, [], {}
+    if sorted(names) != sorted(list(RETRIEVER) + list(R.FOLLOWER)):
+        raise ValueError(f"retriever_envelope.py draws {sorted(set(names) ^ set(RETRIEVER) ^ set(R.FOLLOWER))} that RETRIEVER "
+                         "does not name, or the other way round: register every envelope here")
+    parts, instances, solids = _follower(R)
     for env, group, bx in drawn:
+        if env in R.FOLLOWER:
+            continue
         name, kind, note = RETRIEVER[env]
         lo, hi = [_r(v) for v in (bx[0], bx[2], bx[4])], [_r(v) for v in (bx[1], bx[3], bx[5])]
         size = [_r(h - l) for l, h in zip(lo, hi)]
@@ -212,6 +225,40 @@ def _retriever(P):
                        "note": note + "; drawn as its envelope, the box the real part must stay inside [assumed sizes]"}
         instances.append({"id": name, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": RIDES[group]})
+    return parts, instances, solids
+
+
+def _follower(R):
+    """(parts, instances, solids) of the mast cap, its pin and its two bearings, with the mast in the well (the reference
+    pose). They ride the track; each bearing also turns once for every circumference of track travel, rolling on the
+    rail's rear lip (behind the axle, so it turns anticlockwise seen from above as the track moves toward +x)."""
+    import math
+
+    import mast_cap as MC
+    from bought import _model, dowel, mr52zz
+    from build123d import Pos
+    parts, instances, solids = {}, [], {}
+    turn = {"with": "X", "mm_per_turn": _r(math.pi * mr52zz.OD), "about": [0, 0, 1],
+            "through_mm": [_r(R.X_WELL), _r(MC.PIN_Y), 0.0],
+            "source": "cad/parts/mast_cap.py: the roller rolls on the top guide rail's rear lip, 5 mm across [verified, cad/bought/mr52zz.py]"}
+    for piece, placed in MC.in_place(R.X_WELL).items():
+        name, kind, note = FOLLOWER[piece]
+        lo = _bbox(placed)[0]
+        if name not in parts:
+            local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+            solids[name] = local
+            parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                           "source": "cad/parts/mast_cap.py", "bbox_mm": _bbox(local), "note": note}
+            if kind == "printed":
+                parts[name]["print_file"] = "mast_cap.stl"
+            elif name == "follower_pin":
+                parts[name]["model"] = _model("Dowel pin 2 x 10 mm, DIN 6325 / ISO 8734A", "dowel", None, dowel.EVIDENCE, dowel.ENVELOPE, dowel.COLOUR)
+            else:
+                parts[name]["model"] = _model("MR52ZZ miniature ball bearing", "mr52zz", None, mr52zz.EVIDENCE, mr52zz.ENVELOPE, mr52zz.COLOUR)
+        inst = {"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": ["X"]}
+        if name == "follower_bearing":
+            inst["turns"] = dict(turn)
+        instances.append(inst)
     return parts, instances, solids
 
 
@@ -260,9 +307,9 @@ def build():
     # The two bought 2020 rails, drawn as the seats assume them (one slot each): designed, because the fit is checked.
     span = B.top_rail_span()
     for name, yc, z_slot, up, module, note in (
-            ("track_rail", B.TRACK_Y, -B.BASE_H + B.TRACK_Z0, 1, "base", "2020 rail in the base saddles; the cart runs on it"),
-            ("top_guide_rail", B.GUIDE_Y, nz * B.H, -1, "lid", "2020 rail on end seats in the top tower and cap segments, "
-                                                                 "steadied by ribs under the lids; guides the top of the mast")):
+            ("track_rail", B.TRACK_Y, -B.BASE_H + B.TRACK_Z0, 1, "base", "2020 rail in the base saddles, against the stop in the tower base; the cart runs on it"),
+            ("top_guide_rail", B.GUIDE_Y, nz * B.H, -1, "lid", "2020 rail dropped into sockets in the top tower and cap segments, "
+                                                                 "steadied by ribs under the lids; the mast's roller runs in its bottom slot")):
         placed = B.rail_body(span[0], span[1], yc, z_slot, up=up, back_slot=name == "top_guide_rail")
         lo = _bbox(placed)[0]
         local = Pos(-lo[0], -lo[1], -lo[2]) * placed
