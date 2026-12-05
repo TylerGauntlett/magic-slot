@@ -132,18 +132,53 @@ def names(text: str) -> list[str]:
     return re.findall(r"^\| `([A-Z_0-9]+)` \|", text, re.M)
 
 
-@pytest.mark.xfail(strict=True, reason="the twin is behind ICD-03 as amended by T-0072: T-0104 brings it up and removes this mark")
+ERRORS, STARTING = section(ICD03, "3. Errors"), section(ICD03, "5. Starting values")
+
+
 def test_the_twin_has_every_icd03_command_and_names_its_extras():
     icd = {n.lower() for n in names(section(ICD03, "1. Commands"))}
-    assert len(icd) >= 9
+    assert len(icd) >= 11
     assert icd <= set(T.COMMANDS), f"ICD-03 commands the twin lacks: {sorted(icd - set(T.COMMANDS))}"
     assert set(T.COMMANDS) - icd <= set(T.PROPOSED_COMMANDS), "a twin command is neither in ICD-03 nor listed as proposed"
+    assert not set(T.PROPOSED_COMMANDS) & icd, "a proposed command is in ICD-03 now: take it off PROPOSED_COMMANDS"
     for name in T.COMMANDS:
         assert callable(getattr(T.Twin, name))
 
 
-@pytest.mark.xfail(strict=True, reason="the twin is behind ICD-03 as amended by T-0072: T-0104 brings it up and removes this mark")
-def test_the_twin_raises_only_icd03_error_strings():
-    icd = set(names(section(ICD03, "3. Errors")))
+def test_the_twin_raises_exactly_the_icd03_error_names():
+    """Both directions (T-0104): every `E_` name the twin raises is in section 3 (a), and every name there is raised."""
+    icd = set(names(ERRORS))
     raised = set(re.findall(r'MotionError\("(E_[A-Z_]+)"', Path(T.__file__).read_text()))
-    assert raised and raised <= icd, f"not in ICD-03 section 3: {sorted(raised - icd)}"
+    assert raised - icd == set(), f"raised by the twin, not in ICD-03 section 3: {sorted(raised - icd)}"
+    assert icd - raised == set(), f"in ICD-03 section 3, never raised by the twin: {sorted(icd - raised)}"
+
+
+def test_the_twins_klipper_messages_are_in_icd03_section_3b():
+    """Klipper's own errors carry no `E_` name; the service searches their text, so the twin's must be the ICD's."""
+    quoted = re.findall(r"^\| `([^`]+)`", ERRORS, re.M)
+    for message in T.KLIPPER_MESSAGES:
+        assert any(all(part.strip() in message for part in q.split("…")) for q in quoted), f"not in ICD-03 section 3 b: {message!r}"
+        assert not message.startswith("E_")
+
+
+def test_the_z_frame_is_icd03s():
+    """Sign convention and limits of section 5: zero at the lift's home switch, every working height negative."""
+    limits = row(STARTING, "Z `position_max`")[1]                            # "0, −144.3 = −(1.0 trip + 141.3 + 2.0 overtravel)"
+    assert first_number(limits) == 0
+    assert -float(re.findall(r"−(\d+(?:\.\d+)?)", limits)[0]) == P.Z_MIN_MM
+    assert f"({P.Z_TRIP_MM} trip + {P.TRAVEL_Z_MM} + {P.Z_OVERTRAVEL_MM} overtravel)" in limits
+    tops = [float(v) for v in re.findall(r"−(\d+(?:\.\d+)?)", row(STARTING, "Travel heights")[1])]
+    assert [-v for v in tops] == [P.travel_z(P.BLOCKS_HIGH - 1), P.travel_z(0)] == [-1.0, -101.0]
+    lowest = -first_number(row(STARTING, "Lowest touch")[1])
+    bottom = next(p for p in ENCLOSED if p.level == 0 and not p.tray)
+    assert bottom.xyz[2] == pytest.approx(lowest) == P.Z_MIN_MM + P.Z_OVERTRAVEL_MM
+    assert "heights are **negative**" in section(ICD03, "2. What the service reads")
+
+
+def test_the_command_numbers_are_icd03s():
+    commands = section(ICD03, "1. Commands")
+    assert f"SAMPLES=<1..{P.TOUCH_SAMPLES_MAX}>" in commands
+    assert f"rises {P.TOUCH_BACKOFF_MM:g} mm" in commands
+    assert f"more than {P.SAMPLES_TOLERANCE_MM:g} mm after one retry" in commands and P.SAMPLES_RETRIES == 1
+    assert f"At most ±{P.MAX_POCKET_OFFSET_MM:.1f} mm" in commands
+    assert f"After {P.IDLE_TIMEOUT_S:g} s with no command" in section(ICD03, "4. Rules the firmware keeps")

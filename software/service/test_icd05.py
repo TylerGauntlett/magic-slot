@@ -124,11 +124,20 @@ def test_the_section_4_queries_run_and_count_a_missing_card():
 
 def test_the_model_runs_on_the_icds_tables_alone(monkeypatch):
     monkeypatch.setattr(pickplace, "SERVICE_DDL", "")
-    twin = Twin()
-    twin.load(1, ["p1", "p2", "p3"])
+    twin = Twin()                                                 # the default machine: the enclosed layout since T-0092
+    twin.load(28, ["p1", "p2", "p3"])                             # the feed tray (ICD-01 section 3)
     machine = pickplace.Machine(twin)
     for _ in range(3):
-        machine.intake(6, alt=7)
+        machine.intake(22, alt=23)
     assert machine.db.execute("SELECT COUNT(*) FROM service_pocket_height").fetchone()[0] >= 1
     assert machine.db.execute("SELECT COUNT(*) FROM service_inflight").fetchone()[0] == 0
     assert catalog.diff(twin, machine.db) == {}
+
+
+def test_the_mismatch_threshold_is_the_one_icd05_section_3_6_states():
+    """TH-H1 (lanes/qa/thresholds.md) as ICD-05 carries it since T-0092; the model uses the same number."""
+    section = ICD_TEXT[ICD_TEXT.index("### 3.6 Suspect pockets"):ICD_TEXT.index("### 3.7")]
+    stated = re.search(r"the mismatch threshold is \*\*(\d+\.\d+) mm\*\*", section)
+    assert stated, "ICD-05 section 3.6 no longer states the mismatch threshold in the expected words"
+    assert float(stated.group(1)) == pickplace.MISMATCH_MM
+    assert "TH-H1" in section
