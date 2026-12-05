@@ -1,34 +1,32 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-04, R-20261204-1903-synth.
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-05, R-20261205-0041-synth.
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
 ## 0. For you now
 
-1. **Nothing to approve.** You approved the O-001 parts list on 2026-12-04 and said you will order only once
-   everything is integration tested and the plans are final. Orders are no longer shown as "awaiting approval"
-   (your instruction, 2026-12-04); section 3 shows the parts lists and what changed in them instead.
-2. **All twelve lane reports are readable** (section 2). New this run: [qa](../lanes/qa/RECORD.md),
-   [sim](../lanes/sim/RECORD.md), [docs](../lanes/docs/RECORD.md) and [demo](../lanes/demo/RECORD.md). None is
-   "ready for final review" yet (no lane has finished its tasks), so there is nothing to tick; read any you like.
-3. **The blueprint now shows the whole build** (section 1): 57 bought and electrical parts and 22 belt, wire and
-   tube runs, each in place and clickable. Most are see-through and dashed, meaning "nobody has designed where this
-   goes yet". Placing them turned up seven places where the design does not fit together (section 6).
-4. **The pass marks and both bench tests were brought into line** (T-0090). The three you would notice: about
-   **half of all cards will ask you to pick the printing** and that is now accepted for the first machine, aiming
-   at a quarter (C-106); a tray may re-seat within ±0.7 mm instead of ±0.25 (C-107); and the first pick-rig test
-   runs **without the control board**, with the pump on the adapter and the valve switched by hand (C-109).
-   It assumes you own a **soldering iron, a multimeter, a phone charger and a spare USB cable**: say if not.
-5. **The first chapters of the assembly guide are written** (17 steps, `release/guide/ASSEMBLY.md`). Writing them
-   found things the drawings do not answer: an upper bin tips backward until its three clips are in, nothing drawn
-   holds a window pane, and the five lid pieces are joined only by one rail's snaps (section 6).
-6. **Bench jobs that need nothing bought** (section 4): measure real cards (10 minutes), print the tolerance coupon.
+1. **Nothing to approve, and nothing to order yet.** The parts lists did not change this run (section 3). The design
+   has **not** reached the point you named ("fully integration tested and plans finalized"). Nobody had written down
+   what that point is checked by, so this run put a working reading on it (C-122, section 5) and made it a task
+   (T-0118). This page will say so at the top when it is reached.
+2. **Bench jobs you can do any time, nothing bought** (section 4): measure real cards (B-004, about 10 minutes) and
+   print the tolerance coupon (B-003). Both feed sizes every lane is still assuming.
+3. **The machine as configured is slower than the two speeds you accepted** (T-0082, merged this run). Move times
+   are now worked out from distance and the firmware's speed limits instead of a flat 12 seconds. On those limits,
+   all still `[assumed]`: filing 100 cards takes **32 to 41 minutes** (you said about 30 is fine) and the first pull
+   of a new 100-card deck takes **about 21 hours** (you said overnight is fine; read as 10 hours, C-42). Over half of
+   it is one thing: the suction cup creeps down to the pile at 5 mm/s from full height. Two changes, neither built
+   yet, bring it to 23 to 32 minutes and 8.6 hours: come down fast and slow only for the last 3 mm (fw, T-0109,
+   moved up) and keep a spare pocket on each level (mech, T-0094). **Nothing for you to do**; your two speeds stand
+   as the targets and no pass mark was loosened. Say so if you would rather relax one.
+4. **All twelve lane reports are readable** (section 2). None is "ready for final review" yet (no lane has finished
+   its tasks), so there is nothing to tick.
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — live; last published from `main` on 2026-12-04 after T-0103
-merged. It is also at the top of the main `README.md`.
+**https://tylergauntlett.github.io/magic-slot/** — live; last published from `main` on 2026-12-05 after T-0082
+merged (the session it replays now takes 518 s of machine time, was 305 s; the pictures are unchanged). It is also at the top of the main `README.md`.
 
 The machine is closed, stackable bins (ADR-0015) with the mechanics of ADR-0016: the track runs in the base, the mast
 stands in a corridor at the back, a fixed beam reaches over the pockets, and the retriever changes level in a lift
@@ -36,7 +34,7 @@ tower at the left end. A stack on the feed tray goes in card by card, each picke
 forced to miss and the machine recovers; the catalog is searched; two cards come out to the retrieved tray, one dug
 from under three others. At the end the head presses the tray's latch, the tray pops 18 mm, and a hand pulls it out.
 
-**New this run, the full build** (T-0103, your priority 0): motors, rails, belts, the lift screw, wheels, springs,
+**The full build** (T-0103, your priority 0): motors, rails, belts, the lift screw, wheels, springs,
 the control board, the Pi, camera and lights, pump, valve, tubing, switches, the power adapter outside and every
 cable run. Seven switches turn categories on and off; "Exploded" pulls the machine apart; a click on any part says
 what it is, its part number, which lane owns it and how settled it is. A solid part has a decided position; a
@@ -56,50 +54,50 @@ work waits on it. "Proposed" means written and readable now. **All twelve are Pr
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
-| [app](../lanes/app/RECORD.md) | 5 of 10 | Proposed. Look first at the time table: one card in minutes, a first 100-card deck overnight. Its 2,600-card figure is now about 2,465 | not yet |
-| [bom](../lanes/bom/RECORD.md) | 2 of 5 | Proposed. Look first at decision 3: the cost is a floor of about $380 with a list of what is unpriced, and $600 proposed as the line past which you are asked again | not yet |
+| [app](../lanes/app/RECORD.md) | 5 of 10 | Proposed. Look first at the time table: one card in minutes, a first 100-card deck overnight. **Its times rest on the old flat 12 s** (now about 21 s a move, item 3 above; T-0062 redoes them). Its 2,600-card figure is now about 2,465 | not yet |
+| [bom](../lanes/bom/RECORD.md) | 2 of 7 | Proposed. Look first at decision 3: the cost is a floor of about $380 with a list of what is unpriced, and $600 proposed as the line past which you are asked again | not yet |
 | [cad](../lanes/cad/RECORD.md) | 8 of 13 | Proposed. Look first at decision 2: the upper level rests on a shelf along its front 19 mm, held by printed clips, and nothing printed has tested it. A note at its top adds the assembly file and what the guide found | not yet |
-| [demo](../lanes/demo/RECORD.md) | 1 of 6 | **Proposed (new)**. Look first at the "Conflicts reported" list on the page itself. A note at its top says where it already disagrees with the CAD | not yet |
-| [docs](../lanes/docs/RECORD.md) | 3 of 5 | **Proposed (new)**. Look first at decision 3: who the guides are written for (a first-time builder, alone, no soldering, no mains, no compiling). How you will read them (web page, printable file, in the app) is undecided (T-0116) | not yet |
+| [demo](../lanes/demo/RECORD.md) | 1 of 6 | Proposed. Look first at the "Conflicts reported" list on the page itself. A note at its top says where it already disagrees with the CAD | not yet |
+| [docs](../lanes/docs/RECORD.md) | 3 of 5 | Proposed. Look first at decision 3: who the guides are written for (a first-time builder, alone, no soldering, no mains, no compiling). How you will read them (web page, printable file, in the app) is undecided (T-0116) | not yet |
 | [elec](../lanes/elec/RECORD.md) | 3 of 7 | Proposed. Look first at decision 2: two wall plugs, no mains inside, no stop button. A note at its top corrects three figures; one more is wrong (it says O-001 includes a motor; it does not) | not yet |
 | [fw](../lanes/fw/RECORD.md) | 3 of 7 | Proposed. Look first at decision 3: after any firmware fault the machine drops the card it holds and finds its position again. A note at its top: homing upward, thirteen commands, new error wording | not yet |
 | [mech](../lanes/mech/RECORD.md) | 6 of 12 | Proposed. Look first at decision 3, why the lift tower exists. It still says 244 mm deep (247 as drawn), and several details are due to change (section 6). Nothing in it is proven until B-002 | not yet |
-| [qa](../lanes/qa/RECORD.md) | 5 of 8 | **Proposed (new)**. Look first at decision 1: how often the machine may be silently wrong (1 move in 10,000) or need you (1 in 2,000), and that only your audited use of the finished machine can prove those. **Its numbers table is one hour stale**: read the note at its top | not yet |
-| [sim](../lanes/sim/RECORD.md) | 5 of 12 | **Proposed (new)**. Look first at decision 2: simulation counts as evidence for logic and geometry and never for anything that touches a card | not yet |
-| [sys](../lanes/sys/RECORD.md) | 6 of 8 | Proposed. Look first at decision 2: which document wins when two disagree, and what "frozen" will mean at G2. Then the capacity table in decision 3 | not yet |
+| [qa](../lanes/qa/RECORD.md) | 5 of 8 | Proposed. Look first at decision 1: how often the machine may be silently wrong (1 move in 10,000) or need you (1 in 2,000), and that only your audited use of the finished machine can prove those. **Its numbers table is behind the pass marks** (T-0113): read the note at its top | not yet |
+| [sim](../lanes/sim/RECORD.md) | 6 of 12 | Proposed. Look first at decision 2: simulation counts as evidence for logic and geometry and never for anything that touches a card. **A note at its top (new)** gives the move times from T-0082 | not yet |
+| [sys](../lanes/sys/RECORD.md) | 6 of 9 | Proposed. Look first at decision 2: which document wins when two disagree, and what "frozen" will mean at G2. Then the capacity table in decision 3 | not yet |
 | [vision](../lanes/vision/RECORD.md) | 5 of 8 | Proposed. Look first at decision 2: the camera names the card right 99.8 % of the time and was never sure and wrong in 2,800 test scans, by asking you to pick the printing for about half of all cards. Then decision 1: one fixed camera that sees each card once | not yet |
 
 No lane has all its tasks done, so none is at "report ready for final review". No report you have ticked was changed
 (none is ticked).
 
 **Gate G1** (the agents' own, "every lane has decided") is one step short: the second-stage pick-rig test names
-four parts that are not yet in the priced parts list (T-0077, then T-0086, now at the front of the bom queue).
+four parts that are not yet in the priced parts list (T-0077, then T-0086, at the front of the bom queue; neither
+has run yet).
 
 ## 3. Parts lists (you order once, at the end)
 
 You said (2026-12-04): "I approve the parts list at this time. I will not order until all parts have been fully
 integration tested and plans finalized." and "stop showing awaiting approval". So nothing here asks for approval.
-Each run this section says what changed in the lists (lines added, dropped or swapped, new totals), and it will say
-when the design has reached the point you named. **Changes this run: none.**
+Each run this section says what changed in the lists and whether the design has reached the point you named.
 
-- **O-001 — bench parts for B-001 (recognition) and B-002 stage 1 (hand pick rig)**: **$320.67** needed, up to
-  **$502.19** with a Pi 4, card and supply (only if you do not own them, $109.31) and the optional lines ($72.21:
-  comparison arm, calipers, hook-up wire); shipping about $90 `[assumed]`, tax not included. Every price was read
-  on the seller's page on 2026-12-04. Nine to twelve sellers, one cart each; four things to check in the cart are listed in
-  the proposal: [`human/orders/order-01-bench.md`](orders/order-01-bench.md). Unblocks B-001 and B-002 stage 1
-  only; every lane keeps designing on `[assumed]` values meanwhile.
-  Approval: **parts list approved by Tyler, 2026-12-04; nothing ordered, by his choice.** His words: "I approve the
-  parts list at this time. I will not order until all parts have been fully integration tested and plans finalized.
-  This allows the system to seal parts if it's determined to need different physical requirements" ("seal" is read
-  as "swap"). So: agents may still change any line; he buys once, after the whole design passes its integration
-  tests and the plans are final. B-001 and B-002 wait for that; nothing virtual waits.
-  **You said (2026-12-04) you own a Pi 4 (CanaKit 4 GB starter kit) and a Freenove RFID starter kit**: the Pi, microSD
-  and Pi supply lines are struck, so the most the order can come to is **$398.74**, and PiShop.us drops out. The
-  Freenove kit probably also covers the optional wire set and a 5 V source for the light strip; not verified yet.
-- Coming: **O-002**, the lift axis and motors for B-002 stage 2 (roughly $110 `[assumed]`), once its parts are
-  priced (T-0077, T-0086). Not ready; nothing to do yet.
-- The parts register still shows the three Pi lines as "only if you do not own one"; the order file is right and
-  T-0086 brings the register into line.
+**Changes since the last run (2026-12-04, 19:03 UTC): none.** No line was added, dropped or swapped; no price
+changed (`release/bom/bom.csv` is byte-identical). The only edit to an order file was recording your approval.
+
+| List | Lines | Total | State |
+| --- | --- | --- | --- |
+| **O-001** bench parts (recognition test B-001, hand pick rig B-002 stage 1) | 17 needed lines, 5 optional, and a mains cord only if you lack one; the Pi, card and Pi supply are struck because you own them | **$320.67** needed, **$398.74** with every optional line; shipping about $90 `[assumed]`, tax not included; prices read on 2026-12-04 | List approved by you 2026-12-04. Not ordered, by your choice |
+| **O-002** lift axis and motors (B-002 stage 2) | not written | roughly $110 `[assumed]` | Parts not yet priced (T-0077, then T-0086) |
+| The machine itself | no list yet | a floor of about $380 `[assumed]`; rails, belts, motors, fasteners and panes unpriced | T-0102 rolls it up |
+
+**Has the design reached the point you named? No.** Working reading of that point (C-122; T-0118 confirms or changes
+it): interfaces frozen and the end-to-end simulation passing (gate G2), the simulation lane's named set of checks
+all green at one commit, every printed part passing its CAD checks, every bought part in the priced list with a
+price read within 30 days, and the three guides drafted. Today: G1 is one step short, the end-to-end suite does not
+exist, the machine has no complete parts list. T-0120 will fold all three lists into the one order you place.
+
+Details of O-001, by seller: [`human/orders/order-01-bench.md`](orders/order-01-bench.md). The parts register still
+shows the three Pi lines as "only if you do not own one"; the order file is right and T-0119 brings the register
+into line. Your Freenove kit probably covers the optional wire set and a 5 V source for the light strip; not verified.
 
 ## 4. Bench work you can do any time (nothing to buy)
 
@@ -111,19 +109,19 @@ when the design has reached the point you named. **Changes this run: none.**
 Coming: **B-005 — load the shelf joint** (two cut-down bin fronts and three clips, household weights, read the drop
 now and after a week). The request is being written (T-0095).
 
-When O-001 arrives: **B-001** (recognition) and **B-002 stage 1** (hand pick rig) are written to match the parts
-ordered and the new pass marks (T-0090). Stage 1 also needs five small printed parts that are not drawn yet (T-0060)
+After you order: **B-001** (recognition) and **B-002 stage 1** (hand pick rig) are written to match the O-001 parts
+and the pass marks (T-0090). Stage 1 also needs five small printed parts that are not drawn yet (T-0060)
 and assumes a soldering iron, a multimeter, a phone charger and a spare USB cable. One mark in B-002 (step 29, how
 repeatably the lift finds its zero) is being corrected (T-0113); it belongs to stage 2, so it does not hold you up.
 
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. C-106 to C-113 are new this run and are the ones you would notice. C-94, C-52 and C-53 are overtaken by
-C-106 and C-107.
+rework. **C-122 is new this run.** C-94, C-52 and C-53 are overtaken by C-106 and C-107.
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-122** | What "integration tested and plans final" means, so this page can say when to order (synthesizer, from your words of 2026-12-04) | **Working reading:** gate G2 ticked (interfaces frozen, the whole process passing in simulation), simulation's named checks green at one commit, every printed part passing its CAD checks, every bought part priced within 30 days in one list, the three guides drafted. Simulation cannot prove anything that touches a card (suction, friction, print fits), so those stay unproven when you order; the bench tests B-001 and B-002 then run on the parts from that one order. T-0118 writes it as a decision | Order the bench parts earlier so the pick is proven before the machine's parts are bought (what the phases assumed until 2026-12-04) | None on paper until T-0118 lands; say "order the bench parts now" and B-001 and B-002 are ready to run |
 | **C-106** | How many cards may ask you for the printing (T-0090) | **About half, accepted for the first machine; the aim is a quarter.** On qa's figures that is about 12.6 minutes of picking printings per 100 cards. Cards the camera cannot name at all keep the old limit (at most 10 in 100). Replaces C-94 and C-52 | Hold the old 5 to 10 % and let the camera guess more (about 1 wrong printing in 1,200) | One row and one constant |
 | **C-107** | How exactly a tray must re-seat (T-0090) | **Within ±0.7 mm, sagging under 1.5 mm**, provided the bench shows the card guides cope with 2 mm. Replaces C-53's ±0.25 mm | Keep ±0.25 mm and 1.0 mm | One row; a tighter tray means redesigning its hook |
 | **C-108** | What "18 seconds per card" means (T-0090) | **An average.** The pass is 100 cards filed in 30 minutes. On assumed speeds that is met only if the top level fills first (35 min spread evenly) | A limit on every card | One sentence |
@@ -175,10 +173,12 @@ C-106 and C-107.
 | C-16 | App sign-in (T-0036) | **None** on the home network | A password or PIN | One login step |
 | C-17 | App layout (T-0036) | **Eight screens**: Home, Add cards, Search, Retrieve, Decks, Review, Needs attention, Export and setup | Fewer, busier screens; a wizard per job | Screen work only |
 
-Smaller calls, each cheap to reverse; the finding named has the alternative and cost. C-114 to C-120 are new this run.
+Smaller calls, each cheap to reverse; the finding named has the alternative and cost. C-121 and C-123 are new this run.
 
 | # | Finding | Chose |
 | --- | --- | --- |
+| C-121 | T-0082 | Speed limits are read from the firmware's own file, not copied; a command of several moves is timed stop to stop (about 12 ms a corner slow against Klipper); the 5 s for a picture and its identification is charged when the card arrives at the station; vacuum is given 0.3 s to build (the pass mark allows 1.0 s); "overnight" is compared with 10 hours (C-42); the planner's own file was left for lane `app`; two tests that were already failing were marked "expected to fail until T-0104" so the check is green and turns red if T-0104 forgets them; the flat 12 s was removed outright; the worker edited one sentence of the demo page and two workflows outside its listed outputs |
+| C-123 | synthesizer | Merged T-0082 though the planner does not yet call the new timing itself (the worker said so; T-0062 does it); **did not loosen either speed you accepted** and moved the two fixes up instead; closed two worker runs that had gone six hours without a commit (their work is kept on their branches); corrected three lane reports that still said an order was waiting for you; made three tasks from your one-order decision (T-0118 to T-0120); **did not tick G1** (same reason as C-120) |
 | C-114 | T-0090 | The lift's zero must repeat within 0.05 mm over ten homes (to 0.10 mm with an extra reference touch; being corrected, T-0113); a tray pop of 10 mm counts as released (the design says 18); a height alarm is confirmed by one second touch; the pump's plug is tried on jumper pins before it is cut; only the synthesizer or a chat session with you may write a bench test as "passed" |
 | C-115 | T-0103 | Seventeen placements nobody had decided, all placeholders: track rail 16 mm right of centre, track motor upright in the tower base, belt under the bins' floor, home switches by the track motor, low on the mast and at the beam root, Pi front-left with the board beside it, pump and valve on the right, power jack in the end cap's back wall, fixed wiring kept out of the trough; spares not drawn; the wide-lens camera not drawn |
 | C-116 | T-0079 | The CAD writes its own small 3D file format instead of a library's; meshes are an artifact of the CI run, not committed; the two bought rails count as "designed"; parts with no seat get no position rather than a guess; the worker edited a README and added a test outside its listed outputs |
@@ -263,27 +263,29 @@ capacity row; no cost).
 
 Decisions that did change this run:
 
-- **Pass marks** (`lanes/qa/thresholds.md`, T-0090): C-106 to C-108 above; new marks for the lift's zero, the tray
-  release and running on two power supplies. **ADR-0002** (when to give up on suction and build a roller feeder):
-  the triggers now read "more than 5 failed picks in 500 after three attempts" and "touch repeatability worse than
-  0.050 mm".
-- **Seven conflicts found by placing every part** (T-0103; each has an owner, none changes the outside): the lift
-  screw and the reach pulley against the top guide rail (0.5 mm and about 5.5 mm on the CAD's heights), the reach
-  motor not in line with the beam (mech, T-0055); light strips drawn 31 mm from the lens against 60 mm decided
-  (T-0088); the cart plate does not reach the mast and the track motor fits only because the tower has no floor
-  (cad); the parts list has fewer springs, switches and kits than the machine uses and no motors, rails or belts
-  yet (bom, T-0086).
+- **How machine time is worked out** (T-0082): from distance and the firmware's limits, checked against the real
+  firmware's own clock in CI, instead of a flat 12 s per move. Result in item 3 of section 0; full tables in
+  `simulation/twin/TIMES.md`. The pass marks for time (TH-T1, TH-T3) are not met on these assumed limits; qa restates
+  what meets them (T-0113) without moving your two speeds.
+- **Ordering** (your words, 2026-12-04): one order at the end. The phases were written for bench orders arriving
+  early, and gate G3 rests on bench results that need bought parts; T-0118 re-plans them (C-122).
+
+Still open from earlier runs, each with an owner and none changing the outside of the machine:
+
+- **Seven conflicts found by placing every part** (T-0103): the lift screw and the reach pulley against the top
+  guide rail (0.5 mm and about 5.5 mm), the reach motor not in line with the beam (mech, T-0055); light strips
+  drawn 31 mm from the lens against 60 mm decided (T-0088); the cart plate does not reach the mast and the track
+  motor fits only because the tower has no floor (cad); the parts list has fewer springs, switches and kits than
+  the machine uses and no motors, rails or belts yet (bom, T-0086).
 - **Found by writing the assembly steps** (T-0106): an upper bin must be held by hand until clipped; how the lid
-  pieces and their rail go on is undecided (both mech, T-0093); nothing drawn holds a window pane; pieces carry no
-  number or "front" mark (cad, proposed).
+  pieces and their rail go on is undecided (both mech, T-0093, running now); nothing drawn holds a window pane;
+  pieces carry no number or "front" mark (cad, proposed).
 - **Two files say where parts are and disagree** (the demo's and the CAD's): the CAD's wins; T-0110 makes it one.
-- **A check that looked green was not**: the twin's tests fail on `main` (2 of 83) since the motion interface
-  changed, but CI had not re-run them. First line of T-0104.
-- Still open from earlier: tray floor 9.0 against 4.8 mm, lift tolerance, depth 244 against 247 (T-0094); what
-  carries the upper level (T-0093); where the photo station sits (T-0088); a jam or dropped card inside (T-0070);
-  position corrections per pocket or per column and level (T-0098).
+- **The twin is behind the motion interface** (2 tests, now marked and visible in CI): T-0104.
+- Tray floor 9.0 against 4.8 mm, lift tolerance, depth 244 against 247 (T-0094); where the photo station sits
+  (T-0088); a jam or dropped card inside (T-0070); position corrections per pocket or per column and level (T-0098).
 
 ## How to respond
 
-Edit this file on GitHub, or tell any Claude chat attached to the project, e.g. "approve O-001", "override C-46:
+Edit this file on GitHub, or tell any Claude chat attached to the project, e.g. "override C-46:
 add a stop button", "B-004 results: …", "tick L-app". A human-assist session records it.
