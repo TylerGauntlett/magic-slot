@@ -23,11 +23,12 @@ DECK = 12
 
 
 def table(rows: list[dict]) -> str:
-    out = ["| Job | Faults | Seed | Cards | Moves, run | Moves, T-0019 | Simulated | T-0062, same moves | T-0062, T-0019's plan |",
-           "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    out = ["| Job | Faults | Seed | Cards | Moves, run | Moves, T-0019 | Simulated | T-0062, same moves | T-0062, T-0019's plan | Delivered as asked |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in rows:
         out.append(f"| {r['job']} | {r['faults']} | {r['seed']} | {r['cards']} | {r['moves']} | {r['t0019_moves']} | "
-                   f"{r['sim_s']:.0f} s | {r['same_moves_s']:.0f} s | {r['plan_s']:.0f} s |")
+                   f"{r['sim_s']:.0f} s | {r['same_moves_s']:.0f} s | {r['plan_s']:.0f} s | "
+                   f"{'yes' if r.get('delivered', True) else '**no**'} |")
     return "\n".join(out)
 
 
@@ -45,11 +46,16 @@ def retrieve_and_time(world: World, picks: list[tuple[int, int, int]], job: str,
     """Retrieve `picks` one by one as the service's reference job does, and price the same request by the models."""
     uids = [uid_of(world, p, q) for _, p, q in picks]
     snap = Snapshot(world)
+    wanted = sorted(world.m.db.execute("SELECT scryfall_id FROM card_identity WHERE card_id = ?", (c,)).fetchone()[0]
+                    for c, _, _ in picks)
+    before = len(world.twin.pockets[world.m.output].stack)
     for card_id, _, _ in picks:
         world.retrieve(card_id)
+    delivered = sorted(c.printing for c in world.twin.pockets[world.m.output].stack[before:])
     return dict(job=job, faults=faults, seed=seed, cards=len(picks), moves=len(snap.service_moves()), t0019_moves=snap.t0019_moves(uids),
                 sim_s=snap.simulated_seconds(), same_moves_s=snap.t0062_seconds_for_moves(),
-                plan_s=snap.t0062_seconds_for_plan(uids), ok=world.verdict().ok)
+                plan_s=snap.t0062_seconds_for_plan(uids), ok=world.verdict().ok,
+                delivered=delivered == wanted)
 
 
 def run(seed: int, faults: P.FaultRates, name: str) -> tuple[list[dict], dict]:
@@ -91,14 +97,15 @@ def main() -> None:
           "plan the same way. Simulated minus same-moves is what the service adds per move (second touches, "
           "confirmations, retries).\n")
     print("## Summary (means over seeds " + f"{SEEDS.start} to {SEEDS.stop - 1})\n")
-    print("| Faults | Job | Moves, run | Moves, T-0019 | Simulated | T-0062, same moves | T-0062, T-0019's plan | Run over plan |")
-    print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    print("| Faults | Job | Moves, run | Moves, T-0019 | Simulated | T-0062, same moves | T-0062, T-0019's plan | Run over plan | Delivered as asked |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for name in ("none", "qa thresholds"):
         for job in ("one card", f"{DECK}-card list"):
             sel = [r for r in rows if r["faults"] == name and r["job"] == job]
             mean = lambda k: statistics.mean(r[k] for r in sel)  # noqa: E731
             print(f"| {name} | {job} | {mean('moves'):.1f} | {mean('t0019_moves'):.1f} | {mean('sim_s'):.0f} s | "
-                  f"{mean('same_moves_s'):.0f} s | {mean('plan_s'):.0f} s | {mean('sim_s') / mean('plan_s') - 1:+.0%} |")
+                  f"{mean('same_moves_s'):.0f} s | {mean('plan_s'):.0f} s | {mean('sim_s') / mean('plan_s') - 1:+.0%} | "
+                  f"{sum(r['delivered'] for r in sel)} of {len(sel)} |")
     print("\n## Filing and faults per run\n")
     print("| Faults | Seed | Filing 200 | Per card | Doubles | First-try misses | Jams | Stops | Pockets re-verified | Catalog right |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")

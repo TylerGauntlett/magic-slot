@@ -284,14 +284,17 @@ class World:
             "ORDER BY p.pocket_id, p.position DESC", (printing,)).fetchall()
         return rows[0][0] if rows else None
 
-    def retrieve(self, card_id: int) -> int:
+    def retrieve(self, card_id: int) -> int | None:
         """Deliver one card to the retrieved tray, repairing first if the service stops on a suspect pocket.
-        Returns the card moves the service reported."""
+        Returns the card moves the service reported for the attempt that finished, or None when the card is no
+        longer in any pocket (it fell during the job: the catalog lists it in `missing`, and the app says so)."""
         for _ in range(5):
             try:
                 return self.m.retrieve(card_id)
             except Stop as stop:
                 self._stopped(stop)
+                if stop.kind == "empty":
+                    return None
                 if stop.kind == "suspect":
                     self.repair()
         raise RuntimeError(f"card {card_id} not retrieved")

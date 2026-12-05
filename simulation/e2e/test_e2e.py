@@ -1,0 +1,266 @@
+"""The end-to-end suite (T-0045): the real service on the machine twin, judged against the twin's ground truth.
+
+Five scenarios, as the task and its amendments ask (lanes/sim/RECORD.md, finding T-0046):
+
+1. **Intake 200 cards** through the feed tray and the photo station at the qa threshold fault rates.
+2. **Retrieve one card** to the retrieved tray.
+3. **Retrieve a decklist** (twelve printings, looked up in the catalog as the app would).
+4. **Recover from an injected double pick**: at intake, on a dig, on a restore, and during a re-verify.
+5. **A fault in the middle of a move**: the firmware shuts down with a card on the cup, the card falls away from any
+   pocket, the service homes and the catalog is still right.
+
+Plus the camera in the loop: intake through the synthetic station camera (`simulation/camera`) and the recognition
+prototype (`software/recognition`), with stand-in cards.
+
+After every scenario `World.verdict()` holds the catalog against the twin: equal, or every difference sits in a
+pocket the service marked suspect, or is a card filed without an identity and listed in the review queue (the
+acceptance criterion: "the mismatch is detected and reported"). Then the service's own repair job re-verifies the
+suspect pockets and the catalog must equal the twin exactly.
+
+Every rate, limit and wait is `[assumed]` (simulation/twin/params.py); simulated times are computed from them, never
+measured. Times are recorded and printed at the end of the run beside T-0019's and T-0062's predictions.
+"""
+import random
+import shutil
+from collections import Counter
+
+import pytest
+
+from harness import P, THRESHOLD_RATES, World, printings_for, shutdown_in_transit
+from predict import Snapshot
+from report import storage_cards, uid_of
+
+SEEDS = (1, 2, 3, 4, 5)
+
+# A defect this suite found in lane app's reference job (finding T-0045; the fix is proposed there, not made here):
+RETRIEVE_COUNTS_ONCE = (
+    "software/service/pickplace.py Machine.retrieve counts the cards above the wanted one once, before the dig. After a "
+    "double pick confirmed on a dig it digs the wanted card itself into scratch and delivers the card under it; after "
+    "one confirmed on the deliver, the card under it stays in the retrieved tray. The catalog is right both times "
+    "(finding T-0045, proposed app task)")
+
+
+def settled(world: World) -> None:
+    """The verdict holds, then the repair job leaves the catalog equal to the twin with nothing suspect."""
+    v = world.verdict()
+    assert v.ok, f"undetected: {sorted(v.undetected)} lost: {v.lost}"
+    world.repair()
+    v = world.verdict()
+    assert set(v.wrong) == v.unidentified and v.lost is None and not v.suspect, (v.wrong, v.lost, v.suspect)
+    assert world.m.state == "IDLE" and world.m._inflight() is None
+
+
+def filed_world(columns, seed, faults=THRESHOLD_RATES, cards=200) -> World:
+    world = World(faults=faults, seed=seed, columns=columns)
+    world.file(printings_for(cards, seed))
+    return world
+
+
+# ---- 1. intake ----------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_intake_200_cards_at_the_threshold_rates(columns, seed):
+    world = filed_world(columns, seed)
+    v = world.verdict()
+    assert v.ok, f"undetected: {sorted(v.undetected)} lost: {v.lost}"
+    assert world.events("double") + world.events("missed") > 0          # the faults really ran
+    catalogued = world.m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0]
+    assert catalogued == 200 - len(world.twin.lost) and world.twin.count() == 200
+    assert not world.twin.pockets[world.m.input].stack                  # the feed tray was emptied every time
+    settled(world)
+    assert Counter(p for s in world.twin.printings().values() for p in s) == Counter(printings_for(200, seed))
+
+
+# ---- 2 and 3. retrieval -----------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("faults", ["none", "qa thresholds"])
+def test_retrieve_one_card(columns, faults, record_time):
+    rates = P.FaultRates() if faults == "none" else THRESHOLD_RATES
+    world = filed_world(columns, 3, rates)
+    world.repair()
+    rng = random.Random(7)
+    card_id, pocket, position = rng.choice([c for c in storage_cards(world) if c[2] < 4])   # a few cards deep
+    want = world.m.db.execute("SELECT scryfall_id FROM card_identity WHERE card_id = ?", (card_id,)).fetchone()[0]
+    uid = uid_of(world, pocket, position)
+    snap = Snapshot(world)
+    world.retrieve(card_id)
+    out = world.twin.pockets[world.m.output].stack
+    assert [c.printing for c in out] == [want] and out[0].uid == uid
+    moves = len(snap.service_moves())
+    record_time(job="one card", faults=faults, seed=3, cards=1, moves=moves, t0019_moves=snap.t0019_moves([uid]),
+                sim_s=snap.simulated_seconds(), same_moves_s=snap.t0062_seconds_for_moves(),
+                plan_s=snap.t0062_seconds_for_plan([uid]))
+    if faults == "none":
+        assert moves == snap.t0019_moves([uid])                          # one card: the same dig as T-0019's restore
+        assert snap.simulated_seconds() == pytest.approx(snap.t0062_seconds_for_moves(), rel=0.01)
+    settled(world)
+
+
+@pytest.mark.parametrize("faults", ["none", "qa thresholds"])
+def test_retrieve_a_decklist(columns, faults, record_time):
+    rates = P.FaultRates() if faults == "none" else THRESHOLD_RATES
+    world = filed_world(columns, 4, rates)
+    world.repair()
+    db = world.m.db
+    printings = sorted({p for (p,) in db.execute(
+        "SELECT i.scryfall_id FROM placement p JOIN card_identity i ON i.card_id = p.card_id "
+        "JOIN pocket k ON k.pocket_id = p.pocket_id WHERE k.role = 'storage'")})
+    deck = random.Random(11).sample(printings, 12)
+    picks = [world.card_of(p) for p in deck]                             # the app resolves each line to a copy
+    places = [db.execute("SELECT pocket_id, position FROM placement WHERE card_id = ?", (c,)).fetchone() for c in picks]
+    uids = [uid_of(world, p, q) for p, q in places]
+    snap = Snapshot(world)
+    for card_id in picks:
+        world.retrieve(card_id)
+    doubles = world.events("double")
+    record_time(job="12-card list", faults=faults, seed=4, cards=12, moves=len(snap.service_moves()),
+                t0019_moves=snap.t0019_moves(uids), sim_s=snap.simulated_seconds(),
+                same_moves_s=snap.t0062_seconds_for_moves(), plan_s=snap.t0062_seconds_for_plan(uids))
+    settled(world)                                                      # the catalog is right, whatever was delivered
+    got = world.person.empty_tray(world.m.output)
+    if Counter(got) != Counter(deck) and doubles:
+        pytest.xfail(RETRIEVE_COUNTS_ONCE)
+    assert Counter(got) == Counter(deck)
+    assert len(snap.service_moves()) >= snap.t0019_moves(uids)          # T-0019 groups a pocket's cards; the job does not
+
+
+# ---- 4. double picks --------------------------------------------------------------------------------------------
+
+def test_a_double_pick_at_intake_is_sorted_out_on_the_spot(columns):
+    world = filed_world(columns, 5, P.FaultRates(), cards=20)
+    world.person.fill_feed(printings_for(5, 50))
+    world.twin.force_next("double")
+    dst, alt = world.filing_pockets()
+    world.m.intake(dst, alt)
+    assert world.events("double") == 1
+    v = world.verdict()
+    assert v.ok and not v.wrong and not v.suspect                       # both cards seen and filed, nothing left in doubt
+    settled(world)
+
+
+@pytest.mark.parametrize("when", ["dig", "deliver", "restore"])
+def test_a_double_pick_during_a_retrieval_is_recovered(columns, when):
+    """Two cards come up on one of the job's transfers. The service catches the pair one card high where it is set
+    down and confirms it at the source (`_confirm_double`): the catalog is right in every case. Delivering exactly
+    the wanted card is a second question (below)."""
+    world = filed_world(columns, 6, P.FaultRates(), cards=150)
+    card_id, pocket, position = next(c for c in storage_cards(world)
+                                     if world.m._count(c[1]) - c[2] - 1 >= 3 and c[2] >= 1)   # 3 above it, 1 below
+    above = world.m._count(pocket) - position - 1
+    step = {"dig": 2, "deliver": above + 1, "restore": above + 3}[when]   # which of the job's transfers picks two
+    want = world.m.db.execute("SELECT scryfall_id FROM card_identity WHERE card_id = ?", (card_id,)).fetchone()[0]
+    real, count = world.m.transfer, {"n": 0}
+
+    def transfer(*args, **kwargs):
+        count["n"] += 1
+        if count["n"] == step:
+            world.twin.force_next("double")
+        return real(*args, **kwargs)
+
+    world.m.transfer = transfer
+    try:
+        world.retrieve(card_id)
+    finally:
+        world.m.transfer = real
+    assert world.events("double") == 1
+    assert ("CONFIRM", "source_confirms_double", "IDLE") in world.m.trace
+    out = [c.printing for c in world.twin.pockets[world.m.output].stack]
+    settled(world)                                                      # the catalog is right whatever was delivered
+    if out != [want] and when in ("dig", "deliver"):
+        pytest.xfail(RETRIEVE_COUNTS_ONCE)
+    assert out == [want]
+
+
+def test_a_double_pick_inside_a_reverify_is_followed(columns):
+    world = filed_world(columns, 7, P.FaultRates(), cards=60)
+    pocket = max(world.storage, key=world.m._count)
+    world.m._mark(pocket, "user")                                       # a person asked for a check
+    world.twin.force_next("double")
+    world.repair()
+    assert world.events("double") == 1 and pocket in world.repairs
+    settled(world)
+
+
+def test_many_double_picks_never_leave_an_unreported_mismatch(columns):
+    """Doubles at ten times the threshold, through filing and a few retrievals: every one is detected."""
+    world = World(faults=P.FaultRates(double=0.2), seed=8, columns=columns)
+    world.file(printings_for(120, 8))
+    assert world.events("double") >= 10
+    v = world.verdict()
+    assert v.ok, f"undetected: {sorted(v.undetected)}"
+    world.repair()
+    for card_id, _, _ in random.Random(8).sample(storage_cards(world), 3):
+        if world.m.db.execute("SELECT 1 FROM placement WHERE card_id = ?", (card_id,)).fetchone():
+            world.retrieve(card_id)
+    settled(world)
+
+
+# ---- 5. a fault in the middle of a move ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("when", ["dig", "deliver", "restore"])
+def test_firmware_shutdown_mid_move_during_a_retrieval(columns, when):
+    """The firmware shuts down on the way to the scratch pocket, to the retrieved tray, or back to the source. The card
+    on the cup falls into the corridor, `HOME` runs, the catalog says the card left its pocket and is missing."""
+    world = filed_world(columns, 9, THRESHOLD_RATES, cards=150)
+    world.repair()
+    card_id, pocket, position = next(c for c in storage_cards(world) if world.m._count(c[1]) - c[2] - 1 >= 3)
+    above = world.m._count(pocket) - position - 1
+    want = world.m.db.execute("SELECT scryfall_id FROM card_identity WHERE card_id = ?", (card_id,)).fetchone()[0]
+    shot = shutdown_in_transit(world, {"dig": 0, "deliver": above, "restore": above + 1}[when])
+    world.retrieve(card_id)
+    assert shot["fired"] and world.events("power_loss") == 1 and len(world.twin.lost) == 1
+    assert world.person.asked.get("loose") == 1 and world.twin.homed   # HOME ran before anything else moved
+    v = world.verdict()
+    assert v.ok and v.lost is None                                      # the dropped card is in ICD-05's `missing` view
+    missing = {p for (p,) in world.m.db.execute(
+        "SELECT i.scryfall_id FROM missing m JOIN card_identity i ON i.card_id = m.card_id")}
+    out = [c.printing for c in world.twin.pockets[world.m.output].stack]
+    if when == "deliver":
+        assert missing == {want} and out == []                          # the wanted card itself fell: the app says so
+    else:
+        assert want not in missing and out == [want]
+    assert world.twin.count() == 150
+    settled(world)
+    filed = world.file(printings_for(3, 90))                            # and the machine works again
+    assert filed == 3
+    settled(world)
+
+
+@pytest.mark.parametrize("command", ["goto_station", "goto_pocket"])
+def test_firmware_shutdown_mid_move_during_intake(columns, command):
+    """Before the photo (`goto_station`) or after it, on the way to the pocket: the card was never catalogued, so the
+    person puts it back on the feed pile when the app asks, and it is filed again."""
+    world = World(faults=THRESHOLD_RATES, seed=10, columns=columns)
+    shot = shutdown_in_transit(world, 4, command)
+    world.file(printings_for(30, 10))
+    assert shot["fired"] and world.events("power_loss") == 1
+    assert world.person.asked.get("loose") == 1 and not world.twin.lost
+    assert world.m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0] == 30
+    settled(world)
+
+
+# ---- the camera in the loop ---------------------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def stand_ins():
+    pytest.importorskip("cv2")
+    if shutil.which("tesseract") is None:
+        pytest.skip("tesseract not installed")
+    from harness import StandIns
+    return StandIns(30, seed=1)
+
+
+def test_intake_through_the_station_camera_and_recognition(columns, stand_ins):
+    """Twenty stand-in cards through `TwinCamera` and `recog.Index.identify`. A card recognition is not sure of goes
+    to the reject tray and the review queue; a card it is sure of and wrong would be an undetected mismatch. The
+    count of each differs by library version (finding T-0043), so only the verdict is asserted."""
+    world = World(faults=THRESHOLD_RATES, seed=2, columns=columns, camera=stand_ins)
+    cards = printings_for(20, 2, names=stand_ins.ids)
+    world.file(cards)
+    v = world.verdict()
+    assert v.ok, f"undetected: {sorted(v.undetected)}; confidently wrong: {world.eye.confident_wrong}"
+    assert len(world.eye.log) >= 20
+    rejected = len(world.twin.pockets[world.m.reject].stack)
+    queued = world.m.db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0]
+    assert queued == rejected
+    settled(world)
