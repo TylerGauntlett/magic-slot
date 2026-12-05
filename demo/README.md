@@ -9,6 +9,12 @@ into the page. It draws cad's assembly manifest (`cad/out/blueprint/assembly.jso
 
 - every placed instance is drawn where the manifest puts it, from the part's own mesh (the 51 printed pieces and the
   two rails today). Take a part out of the manifest and it leaves the picture;
+- a bought part with a model in `cad/bought/` is drawn **as it really is** (ADR-0026): today the two rails and the
+  mast (the 2020 V-slot section) and the three motors (frame, pilot, mounting holes, and a shaft that turns by the
+  twin's travel on its axis over the firmware's `rotation_distance`). Its shape is real whether or not its place is
+  designed; the Fidelity view and the click card say which. `--check` fails on a model without tagged dimensions, a
+  shaft that names no axis, a model's mesh over 60 kB, all of them over 1.5 MB, or a page over 3 MB.
+  The other bought parts are still coloured envelopes; the families and their tasks are in `lanes/demo/findings/T-0127.md`;
 - a part the manifest lists without a mesh is **not designed yet** and is drawn as a hatched amber box with those
   words on it, at the box the manifest gives. Today that is the whole retriever (11 boxes) and four fixed parts;
 - an instance the manifest lists without a position (tray hooks, eject springs, seated switches) is named in the

@@ -251,6 +251,9 @@ def geometry() -> dict:
 
 ASSEMBLY_DIR = ROOT / "cad" / "out" / "blueprint"
 ASSEMBLY_SCHEMA = 1
+MODEL_MAX_BYTES = 60_000    # one bought part's mesh (ADR-0026 decision 6): outline and mating features, no threads or lettering
+MODELS_MAX_BYTES = 1_500_000   # all bought parts' meshes together
+PAGE_MAX_BYTES = 3_000_000  # the whole page, meshes inlined
 MESH_TOL_MM = 0.15          # a mesh must fill its part's stated box to this (the meshes are cut at 0.1 mm chord error)
 
 
@@ -352,6 +355,8 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
         if model and (part["kind"] != "bought" or part["mesh"] is None or not TAG.search(model.get("evidence", ""))
                       or not (ROOT / model.get("file", "?")).is_file()):
             problems.append(f"part {name} has a model block but is not a bought part with a mesh, a source file and tagged dimensions")
+        if model and part.get("mesh_bytes", 0) > MODEL_MAX_BYTES:
+            problems.append(f"part {name}: its model's mesh is {part['mesh_bytes']} bytes, over the {MODEL_MAX_BYTES} a bought part may take (ADR-0026 decision 6)")
         if part["mesh"] is None:
             if part["fidelity"] == "designed":
                 problems.append(f"part {name} is marked designed but has no mesh")
@@ -413,6 +418,9 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
     doc["stated_twice"] = twice
     doc["folder"] = str(folder.relative_to(ROOT)) if folder.is_relative_to(ROOT) else str(folder)
     doc["models"] = sorted(n for n, p in parts.items() if p.get("model"))
+    doc["model_bytes"] = sum(parts[n].get("mesh_bytes", 0) for n in doc["models"])
+    if doc["model_bytes"] > MODELS_MAX_BYTES:
+        problems.append(f"the bought parts' meshes total {doc['model_bytes']} bytes, over the {MODELS_MAX_BYTES} budget (ADR-0026 decision 6)")
     models_win(twice, parts, by_id)
     return doc, problems
 
@@ -836,6 +844,8 @@ def main() -> int:
     if "--check" in sys.argv:
         problems = list(part_problems) + list(asm_problems) + list(blueprint_problems)
         problems += template_problems((ROOT / "demo" / "template.html").read_text())
+        if len(html) > PAGE_MAX_BYTES:
+            problems.append(f"the page is {len(html)} bytes, over the {PAGE_MAX_BYTES} budget (ADR-0026 decision 6)")
         if len(data["blueprint"]["lanes"]) != len(board.lanes()):
             problems.append("the blueprint does not list every lane")
         if not stats["catalog_matches_machine"]:

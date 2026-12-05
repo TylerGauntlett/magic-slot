@@ -10,6 +10,7 @@ built from these sources, and CI rejects any part that would not fit the printer
 | --- | --- |
 | `parts/*.py` | One file per printed part. Files starting with `_` are shared helpers, not parts |
 | `coupons/*.py` | Test prints that measure the printer, not machine parts. Same rules as parts; own lock file `coupons/manifest.lock.json`. Built into `out/coupons/` |
+| `bought/*.py` | Models of bought parts as they really are, from their datasheets (ADR-0026). Not printed, so `build.py` does not build them; `assembly.py` gives the manifest's bought parts these shapes |
 | `build.py` | Builds every part, checks it, writes print files, then the blueprint files below |
 | `assembly.py` | Where every instance of every part sits in the MVP wall, stated once. Writes `out/blueprint/assembly.json` and one web mesh per drawn part (`out/blueprint/meshes/*.glb`) for the 3D demo (ADR-0017). `--check` fails on two static parts sharing volume or a pocket that is not where the twin says |
 | `manifest.lock.json` | Recorded size, volume and mesh fingerprint of every part. Committed |
@@ -70,6 +71,21 @@ that ADR-0016 names but nobody has drawn is a placeholder; one with no drawn sea
 listed without being placed. When you draw a part, add it to `assembly.py` in the same pull request and delete its
 placeholder row: the demo draws only what the manifest holds. Frame and mesh convention are at the top of
 `assembly.py` and repeated in the manifest.
+
+## Bought parts (ADR-0026)
+
+A bought part is drawn as it really is: `bought/vslot2020.py` is the 2020 V-slot section, `bought/nema17.py` the
+17HS19-2004S1 stepper as two bodies (frame and shaft). Every dimension is a constant with its evidence tag; what no
+page states is `[assumed]` and named. `bought.dress()` (called by `assembly.py`) puts a model into the box the
+manifest already states for the part and fails if it does not fill it, so **a model never moves a part**. The part
+gains a `model` block; a shaft's instance gains `turns` (which axis turns it, and how many millimetres per turn,
+read from `simulation/klipper/config/machine.cfg`). `fidelity` keeps its meaning: it says whether the part's seat is
+drawn and checked, not whether its shape is real. The rails are `designed`, so the interference check runs on
+their real section against the printed seats; the motors and the mast are `placeholder` until T-0112 and T-0089 seat them.
+
+To add a model: write `bought/<model>.py` from the datasheet, name the manifest parts it dresses in
+`bought/__init__.py`, add its sizes to `tests/test_bought.py`. To use one in a printed part's fit check, import it:
+`from bought import nema17`.
 
 ## What this does not check yet
 

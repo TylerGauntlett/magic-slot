@@ -73,6 +73,10 @@ def test_a_model_without_tagged_dimensions_or_a_shaft_without_an_axis_fails(tmp_
         doc["parts"]["track_motor"]["model"]["evidence"] = "42.3 mm square, trust me"
     assert any("track_motor" in p and "model block" in p for p in build.assembly(changed(tmp_path / "a", untag))[1])
 
+    def bloat(doc):
+        doc["parts"]["track_motor"]["mesh_bytes"] = build.MODEL_MAX_BYTES + 1
+    assert any("track_motor" in p and "over the" in p for p in build.assembly(changed(tmp_path / "c", bloat))[1])
+
     def unhook(doc):
         next(i for i in doc["instances"] if i.get("turns"))["turns"]["with"] = "W"
     assert any("turns, but not with a manifest axis" in p for p in build.assembly(changed(tmp_path / "b", unhook))[1])
