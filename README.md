@@ -7,7 +7,9 @@ retrieves specific cards on request from a companion app.
 
 **This is the project's blueprint: the direction and outcome every lane builds toward**
 ([ADR-0017](docs/decisions/ADR-0017-demo-is-the-blueprint.md)). It is generated from the machine twin
-(`simulation/twin`), so it shows what the lanes have actually decided, and it is rebuilt on every change to `main`.
+(`simulation/twin`) and from the parts drawn in `cad/`, so it shows what the lanes have actually decided, and it is
+rebuilt on every change to `main`. The printed pieces are the real CAD meshes; a hatched amber box is a part nobody
+has designed yet (today: the whole retriever).
 
 [![The machine closed, with the retrieved tray out](demo/preview-closed.png)](https://tylergauntlett.github.io/magic-slot/)
 
@@ -21,8 +23,8 @@ retrieves specific cards on request from a companion app.
   lift tower at the left end ([ADR-0016](docs/decisions/ADR-0016-bin-module-mechanics.md)); the feed, retrieved and
   reject piles sit on trays that slide out of the front, so nobody reaches inside.
 - It is a concept at the current level of fidelity, not a finished design. Dimensions are `[assumed]` until bench
-  tests replace them. If your change alters what the machine looks like or does, update the twin or
-  [`demo/`](demo/README.md) and the pictures in the same pull request.
+  tests replace them. If your change alters what the machine looks like or does, update the twin, the part in `cad/`
+  or [`demo/`](demo/README.md), and the pictures in the same pull request.
 
 ## How the project runs
 
