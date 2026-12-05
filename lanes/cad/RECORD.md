@@ -9,7 +9,7 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0805-worker-cad (T-0032). Decisions 1 to 3 rewritten by R-20261204-1506-worker-cad (T-0067)
 for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open above the pockets, track in the base.
 
-> **Status note (R-20261205-1745-worker, T-0147, 2026-12-05).** Tyler's override O-3 is drawn (ADR-0016 Amendment 2):
+> **Status note (R-20261205-1745-worker-cad, T-0147, 2026-12-05).** Tyler's override O-3 is drawn (ADR-0016 Amendment 2):
 > **a printed mast cap (new part `mast_cap`, P-012 proposed) carries a roller of two MR52ZZ bearings on a 2 × 10 mm pin
 > that runs in the top guide rail's bottom slot**, and the blueprint shows it riding along the rail with the track. Both
 > rails are 800 mm and **drop straight down into open sockets**: a 40 mm socket with ledge, pad, web, snap and stop in each

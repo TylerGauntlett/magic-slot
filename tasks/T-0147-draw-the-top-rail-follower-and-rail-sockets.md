@@ -9,7 +9,7 @@ model: opus
 depends_on: []
 needs: none
 outputs: [cad/parts/, cad/bought/, cad/assembly.py, cad/tests/, demo/cad_positions.json, demo/components.json, lanes/cad/RECORD.md, lanes/cad/findings/T-0147.md]
-claimed_by: R-20261205-1745-worker
+claimed_by: R-20261205-1745-worker-cad
 ---
 
 ## Goal
