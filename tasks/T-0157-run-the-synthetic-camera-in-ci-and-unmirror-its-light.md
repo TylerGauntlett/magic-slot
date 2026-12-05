@@ -3,13 +3,13 @@ id: T-0157
 title: Run the synthetic camera's tests in CI and fix its mirrored light map
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/, simulation/camera/, simulation/klipper/README.md, simulation/klipper/config/mcu-skr-mini-e3-v3.cfg, lanes/sim/findings/T-0157.md]
-claimed_by:
+claimed_by: R-20261205-1844-worker
 ---
 
 ## Goal
