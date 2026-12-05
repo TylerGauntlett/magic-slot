@@ -3,13 +3,13 @@ id: T-0156
 title: Make a failed status read or a cancelled command end in FAULT
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, lanes/app/findings/T-0156.md]
-claimed_by:
+claimed_by: R-20261205-2301-worker
 ---
 
 ## Goal
