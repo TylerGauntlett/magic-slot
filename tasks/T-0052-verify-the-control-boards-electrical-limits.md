@@ -42,3 +42,7 @@ ADR-0005 allocates pump, valve and lights to SKR Mini E3 V3.0 outputs whose curr
 ## Amended by R-20261205-0041-synth (2026-12-05)
 
 From T-0093: a lift stalled on a stack (cup switch failed) puts 139 N at the cup and 14 times the working load on an upper bin's shelf (59 N cm motor `[verified, ADR-0005]`, screw efficiency 0.3 `[assumed]`). State the lowest lift motor current the board can set and the force it gives, and propose a limit to `fw`.
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0126: a lift stalled on the top rail puts about 67 N on the follower `[derived from assumed]`; include it with the 139 N at the cup when setting the current limit.

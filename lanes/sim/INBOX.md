@@ -52,3 +52,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from the review of T-0104 (own lane): re-touch after "No trigger" returns a stale height; idle un-homed leaves lights on (T-0100 amended) → see `sync/runs/R-20261205-0802-synth.md`
 - from T-0109: the twin is behind ICD-03 again (no `expect`, no bounded no-trigger, `E_NOT_HOMED` after a probe error, single-speed `touch_s`); fw added a `FIRMWARE_ONLY_ERRORS` tuple to `twin.py` (T-0140) → see `lanes/fw/findings/T-0109.md`
 - from T-0070: a cover-loop input in the twin (proposed, not yet a task; queue full) → see `lanes/mech/findings/T-0070.md`
+- from T-0105: drop the service's stand-in for the probe-error lock when the twin does it; the service no longer uses `touch()`'s return value (T-0140 amended) → see `lanes/app/findings/T-0105.md`
+- from T-0113: `TIMES.md` still calls the fast approach not in the firmware; add the slowest move (T-0140 amended) → see `lanes/qa/findings/T-0113.md`
+- from T-0111: a page that throws or logs an error now fails the `demo` check → see `lanes/demo/findings/T-0111.md`

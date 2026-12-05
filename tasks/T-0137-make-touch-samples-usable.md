@@ -40,3 +40,9 @@ T-0104 found that `samples_tolerance: 0.05` refuses `TOUCH SAMPLES=3` 21 % of th
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0802-synth from finding T-0104.
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0113 restated the pass marks: ICD-03 line 178 still gives TH-H4's middle band as '0.05 to 0.10 mm' (now 0.06); correct it with the Verification counts.
+- TH-H2's band is now 'a three-sample touch, valid only after this task'. Review's arithmetic: under 1 % refusal at 0.050 mm noise needs a samples tolerance of about 0.15 mm (retries 1) or 0.21 mm (none), which is at or above TH-H1's 0.15 mm. Choose the tolerance and retries knowing that, and say what it means for TH-H1.
+- `human/bench/B-002-pick-rig.md` step 11 says `PROBE_ACCURACY SPEED=10`. The reviewer recalls Klipper's parameter is `PROBE_SPEED` and that an unknown parameter is silently ignored (not checked against source). Check it under real Klipper in CI and correct the step if so; do not change the request's `Status:`.

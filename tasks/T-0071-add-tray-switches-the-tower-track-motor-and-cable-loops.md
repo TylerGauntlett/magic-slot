@@ -45,3 +45,7 @@ ICD-02 now exists (`docs/interfaces/ICD-02-electrical.md`, Draft); **`elec` owns
 ## Amended by R-20261205-0916-synth (2026-12-05)
 
 - ADR-0018 (T-0070) adds a cover loop: eight reed sensors in series on one input, wired up the tower's rear corner and along the top rail's rear slot. Choose the normally open part `[verified: url, date]` (S-042, about $42 for eight `[assumed]`), the input, the wire path, and ICD-02. **Show that a sensor opens when its cover leaves**: as drawn it sits beside a magnet pair whose fixed half stays, so it may never see the cover go (give the cover its own magnet away from the keepers, or another arrangement).
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0126: check each reed sensor against the neighbouring magnets (the lid magnets' field is about 6 mT at 13 mm `[derived from assumed]`), not only its own cover's.

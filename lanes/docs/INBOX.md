@@ -45,3 +45,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0086: the listed route needs two hand cuts in aluminium and a screw trim; a hacksaw and mitre box are not in the register (T-0115 decides) → see `lanes/bom/findings/T-0086.md`
 - from T-0083: guide pictures can be rendered and published by CI instead of committed → see `lanes/demo/findings/T-0083.md`
 - from T-0070: covers, magnet polarity and which side to open belong in both guides (T-0115 amended) → see `lanes/mech/findings/T-0070.md`
+- from T-0125: assembly and setup steps for the screen; the on-screen Stop is not an emergency stop (T-0115 amended) → see `lanes/sys/findings/T-0125.md`
+- from T-0126: rails drop into sockets (new assembly order); 800 mm rails are sold pre-cut (T-0115 amended) → see `lanes/mech/findings/T-0126.md`
+- from T-0112: new retriever pieces need P- ids when drawn → see `lanes/cad/findings/T-0112.md`
+- from T-0113: the build guide times track and reach and checks TH-V1 (b) and (c) → see `lanes/qa/findings/T-0113.md`

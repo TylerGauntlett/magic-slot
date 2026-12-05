@@ -52,3 +52,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0118: T-0045 (end to end) is on the critical path to the order point (OP-2) → see `lanes/sys/findings/T-0118.md`
 - from T-0109: `TOUCH EXPECT=<stored touch + carried card>`, never lower; read `_CC.touch_z`; `HOME` after any probe error; do not send `EXPECT` until T-0137 and T-0140 land (T-0105 amended) → see `lanes/fw/findings/T-0109.md`
 - from T-0070: `JAMMED` parks and names the cover to lift; `LOOSE` releases the motors; "done" needs the loop closed; an unprompted opening pauses and re-touches (proposed, not yet a task) → see `lanes/mech/findings/T-0070.md`
+- from T-0105: the service speaks ICD-03 as amended and never sends `EXPECT`; review found a second motion error during recovery, at boot or on restart escapes as a raw exception → T-0141; see `lanes/app/findings/T-0105.md`
+- from T-0125: the screen is a second client of the same app, 720 × 1280 touch, full-screen at boot, dims after five minutes; T-0076 is unblocked and amended → see `docs/decisions/ADR-0025-screen-on-the-machine.md`
+- from T-0113: plan with the relocate policy; send `EXPECT` only after T-0137; `STATE_MACHINE.md:323` still says 'median of three touches' (T-0141) → see `lanes/qa/findings/T-0113.md`
+- from T-0123: `card_move_s` now includes the travel rule (filing 23.2 s a card) → see `lanes/sim/findings/T-0123.md`

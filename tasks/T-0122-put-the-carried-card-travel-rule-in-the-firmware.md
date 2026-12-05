@@ -48,3 +48,8 @@ Created by R-20261205-0041-synth from finding T-0093 merged on 2026-12-05.
 ## Amended by R-20261205-0916-synth (2026-12-05)
 
 - ADR-0018 (T-0070): no move starts with the cover loop open and a running move finishes, then everything holds. If the input exists by then (T-0071), add it here and to ICD-03; otherwise say so in the finding.
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- The twin now has the rule (T-0123): `simulation/twin/movetime.travel_path` is the one statement of the path. Make `_GOTO` and `PARK` produce the same corners, including the twin's pump-on `PARK` reaching forward again at the well, or contest that in the finding and change the twin in the same pull request. Add a CI check that the macros' moves equal `travel_path`'s corners.
+- ICD-03 does not state the rule yet: state it there (the line is bin y 144.75 = motion Y 10.75; T-0123's finding writes '+ 0.75' in the motion frame where ADR-0016 writes '− 0.75' in the bin frame: same line, say so once).

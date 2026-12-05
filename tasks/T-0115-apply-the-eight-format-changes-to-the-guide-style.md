@@ -59,3 +59,8 @@ From Tyler's override O-1: covers held by magnets change the access and closing 
 ## Amended by R-20261205-0916-synth (2026-12-05)
 
 - ADR-0018 (T-0070): the guides show the covers, the tape trick for magnet polarity, and which cover to open for a jam or a loose card (the bottom level is reached from behind, with the machine turned).
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0126: both rails now drop straight down into open-topped sockets on the fixed end segments (assembly order in ADR-0016 Amendment 2 B3), and 800 mm rails are sold pre-cut: the hacksaw question (C-127) may close; bom re-reads it in T-0102.
+- ADR-0025: the screen needs assembly and setup steps once T-0142 and T-0144 land; the on-screen Stop is not an emergency stop: say so where the manual describes stopping.

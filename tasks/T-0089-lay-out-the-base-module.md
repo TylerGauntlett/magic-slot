@@ -42,3 +42,7 @@ Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020,
 ## Added by R-20261204-1757-synth
 
 - The base as drawn (T-0067): track rail underside 36 mm above the base floor, cable port 60 × 20 mm in front of the trough, no mounts yet. Give cad an envelope for each item (pump, valve, boards, track motor, belt idler, barrel jack).
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0126: the home switch goes on the tower base. ADR-0025 and T-0142: the Pi must reach both the camera's 150 mm cable and the display's cable; T-0144 (the screen's frame) waits on where this task puts the Pi.

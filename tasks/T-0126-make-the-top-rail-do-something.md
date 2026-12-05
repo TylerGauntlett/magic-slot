@@ -3,7 +3,7 @@ id: T-0126
 title: Design what rides the top guide rail and how both rails are joined to the machine (ADR-0016 Amendment 2)
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 1
 model: fable
 depends_on: []

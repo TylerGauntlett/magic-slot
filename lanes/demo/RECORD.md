@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0111 (the page is loaded and clicked in headless Chromium in CI, 47 tests; every `[verified]` tag in the inventory cites a page and a date) and T-0132 (the job that writes pictures no longer runs pull-request code; pins; a weekly prune). Follow-ups: T-0148, T-0145 (the screen), T-0135 (now ready).
+
 > **Status note (R-20261205-0846-worker-demo, T-0111).** No headline decision changes. The page is now tested in CI
 > (load and click), `[verified]` means a page and a date for that exact part (enforced), and 17 envelopes were
 > looked up; the counts below are the file's. The phone and its no-screen test still wait on ADR-0025 (T-0125).
@@ -134,8 +136,6 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
 - Each check bites: `demo/tests/test_components.py` (25 tests), each breaking a copy of the inventory. Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- The page loads and draws without errors, and a click identifies a part: checked in headless Chromium in run
-  R-20261204-1819-worker (not yet a CI step).
 - 46 of 79 envelopes rest on a looked-up page (`[verified`); 33 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls

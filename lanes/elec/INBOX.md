@@ -39,3 +39,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0110: the X home switch moved off cad's track motor placeholder to the rear of the rail (Y 186, Z −20); the base layout is unchanged → see `lanes/demo/findings/T-0110.md`
 - from T-0127: the lights regulator is not chosen and stays an envelope until you name it; wire gauges (T-0087) hold up the wires' models → see `lanes/demo/findings/T-0127.md`
 - from T-0070: a cover loop of eight reed sensors on one input (T-0071 amended); show the sensor can see a cover leave → see `lanes/mech/findings/T-0070.md`
+- from T-0125: ICD-02 gains DSI, 5 V and ground (not pin 6), about 1.4 W (T-0142) → see `lanes/sys/findings/T-0125.md`
+- from T-0126: check reed sensors against neighbouring magnets (T-0071 amended); current limit with 67 N on the follower (T-0052 amended) → see `lanes/mech/findings/T-0126.md`
