@@ -887,6 +887,139 @@ def test_soak_nothing_wrong_goes_unmarked_and_reverify_clears_everything(seed):
     assert m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0] == 300 - len(twin.pockets[INPUT].stack)
 
 
+# ---- every motion error during recovery, start-up and restart ends in FAULT (task T-0141) -----------------------
+
+def broken_switch(twin):
+    """A cup switch that never trips, every time (until the test puts `twin.touch` back)."""
+    real = twin.touch
+    def never(*args):
+        raise KlipperError(NO_TRIGGER)
+    twin.touch = never
+    return real
+
+
+def home_fails_once(twin):
+    real = twin.home
+    def fails():                                                  # ICD-03 section 3 b: Klipper switches the motors off
+        twin.home = real
+        raise KlipperError("No trigger on z after full movement")
+    twin.home = fails
+
+
+def held_in_fault():
+    """A transfer A -> B stopped in FAULT by a switch that failed over B, card `b` still on the cup."""
+    twin, m = filed(["a", "b"])
+    probe_errors_lock(twin)
+    m.hook = lambda name: twin.force_next("no_trigger") if name == "carrying" else None
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    m.hook = lambda name: None
+    assert m.state == "FAULT" and [c.printing for c in twin.held] == ["b"]
+    return twin, m
+
+
+def consistent_with_card_held(twin, m):
+    """The catalog still has `b` on A; the journal says it is being carried A -> B; the twin has it on the cup."""
+    j = m._inflight()
+    assert j and j["phase"] == "carrying" and (j["src"], j["dst"]) == (A, B)
+    assert [c.printing for c in twin.held] == ["b"] and twin.pump
+    assert m.db.execute("SELECT pocket_id FROM placement WHERE card_id = ?", (j["card_id"],)).fetchone()[0] == A
+
+
+def test_a_fault_cleared_with_the_switch_still_broken_ends_in_fault_again_with_the_card_held():
+    twin, m = held_in_fault()
+    real = broken_switch(twin)
+    assert m.fault_cleared() is None                              # no exception reaches the person's button
+    assert m.state == "FAULT" and m.fault == "switch_failed"
+    assert m.trace[-1] == ("RECOVER", "switch_failed", "FAULT")
+    assert ("TO_DST", "motion_error", "RECOVER") in m.trace[m.trace.index(("FAULT", "person_repaired", "RECOVER")):]
+    consistent_with_card_held(twin, m)
+    twin.touch = real                                             # now it really is fixed
+    result = m.fault_cleared()
+    assert result["dst"] == B and twin.printings() == {A: ["a"], B: ["b"]} and catalog.diff(twin, m.db) == {}
+
+
+def test_a_restart_with_the_switch_still_broken_comes_up_in_fault():
+    twin, m = held_in_fault()
+    real = broken_switch(twin)
+    m2 = Machine(twin, m.db)                                      # does not raise
+    assert m2.state == "FAULT" and m2.fault == "switch_failed"
+    assert m2.trace[0] == ("BOOT", "journal_found", "RECOVER") and ("RECOVER", "switch_failed", "FAULT") == m2.trace[-1]
+    consistent_with_card_held(twin, m2)
+    twin.touch = real
+    assert m2.fault_cleared()["dst"] == B and catalog.diff(twin, m2.db) == {}
+
+
+def test_a_restart_in_fault_with_the_switch_working_again_finishes_the_move():
+    """Judgment call (finding T-0141): FAULT is not kept across a restart. The restart's own recovery finds the card on
+    the cup and finishes the move without asking, as after any service restart, because a broken switch or a failed
+    HOME is found again by the restart itself (the two tests above and below)."""
+    twin, m = held_in_fault()
+    m2 = Machine(twin, m.db)
+    assert m2.state == "IDLE" and ("RECOVER", "card_still_held", "CARRY") in m2.trace
+    assert twin.printings() == {A: ["a"], B: ["b"]} and catalog.diff(twin, m2.db) == {}
+
+
+def test_a_home_that_fails_at_start_up_ends_in_fault():
+    twin = Twin(params=P.Params(faults=P.FaultRates()), layout=P.ENCLOSED_LAYOUT)
+    twin.load(INPUT, ["a"])
+    home_fails_once(twin)
+    m = Machine(twin)                                             # does not raise
+    assert m.state == "FAULT" and m.fault == "home_failed" and m.trace == [("BOOT", "home_failed", "FAULT")]
+    assert m.fault_cleared() is None and m.state == "IDLE" and twin.homed
+    m.intake(A)
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_a_home_that_fails_after_a_loose_card_is_confirmed_ends_in_fault():
+    twin, m = filed(["a", "b"])
+    def drop(name):
+        if name == "carrying":
+            twin.lost.extend(twin.held); twin.held = []
+    m.hook = drop
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    m.hook = lambda name: None
+    home_fails_once(twin)
+    m.loose_resolved()                                            # does not raise
+    assert m.state == "FAULT" and m.fault == "home_failed" and m.trace[-1] == ("LOOSE", "home_failed", "FAULT")
+    assert m._inflight() is None and catalog.diff(twin, m.db) == {}   # the person's answer is kept
+    assert m.fault_cleared() is None and m.trace[-1] == ("RECOVER", "nothing_in_flight", "IDLE")
+
+
+def test_recovery_that_keeps_failing_stops_in_fault_with_the_card_held():
+    twin, m = held_in_fault()
+    real, refusals = twin.goto_pocket, []
+    def refused(pocket):                                          # the same refusal, every time
+        refusals.append(pocket)
+        raise MotionError("E_HEAD_DOWN")
+    twin.goto_pocket = refused
+    assert m.fault_cleared() is None
+    assert m.state == "FAULT" and m.fault == "recovery_failed" and len(refusals) == pickplace.RECOVER_TRIES
+    assert m.trace[-2:] == [("TO_DST", "motion_error", "RECOVER"), ("RECOVER", "recovery_failed", "FAULT")]
+    consistent_with_card_held(twin, m)
+    twin.goto_pocket = real
+    assert m.fault_cleared()["dst"] == B and catalog.diff(twin, m.db) == {}
+
+
+def test_a_refusal_while_recovery_searches_for_the_card_searches_again():
+    twin, m = filed(["a", "b"])
+    cut_at(m, twin, "carrying", "corridor")                       # the card falls into no pocket
+    with pytest.raises(PowerCut):
+        m.transfer(A, B)
+    real, calls = twin.goto_pocket, []
+    def once(pocket):
+        calls.append(pocket)
+        if len(calls) == 1:
+            raise MotionError("E_HEAD_DOWN")                      # refused (ICD-03 section 3a) during the first probe
+        real(pocket)
+    twin.goto_pocket = once
+    m2 = Machine(twin, m.db)                                      # does not raise
+    assert ("RECOVER", "motion_error", "RECOVER") in m2.trace and m2.state == "LOOSE"
+    m2.loose_resolved()
+    assert m2.state == "IDLE" and catalog.diff(twin, m2.db) == {}
+
+
 # ---- the document and the model say the same thing ----------------------------------------------------------
 
 def spec_rows():
