@@ -109,9 +109,10 @@ class Layout:
 OPEN_WALL_LAYOUT = Layout("open-wall", DEFAULT_ROLES)                                    # ADR-0003: 31 storage pockets, no station, no trays
 ENCLOSED_LAYOUT = Layout("enclosed", ENCLOSED_ROLES, STATION_POCKETS, TRAY_POCKETS)      # ADR-0015/0016, ICD-01 section 3: 29 storage pockets
 
-# What `Twin()` and `default_pockets()` build when told nothing. Everything in this folder and demo/ asks for
-# ENCLOSED_LAYOUT by name. This stays on the open wall for one reason: software/service/test_pickplace.py (lane `app`)
-# addresses pockets 1 to 5 by number. Switch this line when that file has moved (finding T-0063, proposed task).
+# What `Twin()` and `default_pockets()` build when told nothing. Nothing in this folder, demo/ or cad/ depends on it:
+# each names its layout, and conftest.py runs this folder's tests under both values (T-0091). It stays on the open wall
+# for one reason: software/service's tests (lane `app`) call `Twin()` and address pockets 1 to 5 by number. T-0092 moves
+# them and then changes this line to ENCLOSED_LAYOUT; nothing else here needs to change with it.
 DEFAULT_LAYOUT = OPEN_WALL_LAYOUT
 
 @dataclass
