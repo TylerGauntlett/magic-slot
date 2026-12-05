@@ -180,6 +180,8 @@ def main() -> None:
                                     (f"{FILL:.0%} full ({per} a pocket)", per, (1,), "top level only"),
                                     (f"{FILL:.0%} full ({per} a pocket)", per, (0,), "bottom level only")):
         r = intake(n, levels=levels)
+        if (n, levels) == (per, (0, 1)):
+            filing_by_row = r
         out(f"| {label} | {where} | {clock(r['s'])} | {r['s'] / 100:.1f} s | {'within' if r['s'] <= FILING_TARGET_S else '**over**'} | "
             f"{split(r)} | {clock(r['s'] + r['find_saves_s'])} |\n")
 
@@ -216,10 +218,16 @@ def main() -> None:
         wall = P.Wall(n, "column")
         f = intake(per, wall=wall)
         d = deck_pull(per, seed=0, wall=wall)
+        if n == P.MVP_WALL.columns:
+            by_column = (f, d)
         out(f"| {n} | {d['pockets']} | {d['pockets'] * per} | {clock(f['s'])} | {f['s'] / 100:.1f} s | {d['moves']} | {clock(d['s'])} | "
             f"{d['s'] / d['moves']:.1f} s | {d['well_trips']} | {measure_s(wall):.0f} s |\n")
-    out("\nAt three columns these rows repeat the tables above, numbered by column instead of by row (the same pockets, "
-        "so the same times, to the rounding: the filing order breaks ties by id). All `[derived from assumed]`.\n")
+    (f, d), r = by_column, pulls[0]
+    out(f"\nAt three columns this is the machine of the tables above, numbered by column instead of by row: the same pockets "
+        f"and the same card moves, but both jobs break ties between pockets by id and the cards are loaded in id order, so "
+        f"the work is done in another order. Filing {clock(f['s'])} against {clock(filing_by_row['s'])} by row; the deck pull "
+        f"{clock(d['s'])} and {d['well_trips']} level changes against {clock(r['s'])} and {r['well_trips']}. "
+        "That difference is the planner's tie-break, not the wall. All `[derived from assumed]`.\n")
 
     out("\n## The limits and waits behind these figures\n\n| Limit | Value (mm, s) | Evidence |\n| --- | --- | --- |\n")
     for name, tag in M.LIMIT_TAGS.items():
