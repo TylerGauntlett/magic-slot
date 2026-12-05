@@ -32,6 +32,15 @@ for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open abo
 >   pockets, end seats for the top guide rail on the tower and cap, a 59 mm assembly prop, and a rule that a carried
 >   card crosses the wall only over the rear row. None is drawn yet: T-0121. B-005 must test the webbed joint.
 
+> **Status note (R-20261205-0156-worker, T-0121, 2026-12-05).** ADR-0016 Amendment 1 is drawn and checked in CI:
+> a 3 mm **web on each land between front pockets** (the neck's section is 9.9 times stiffer as drawn; the amendment
+> relies on 5.5), **end seats for the top guide rail** on new top tower and cap segments (`bin_tower_top`,
+> `bin_cap_top`; the lids now only steady the rail with plain ribs), and the **assembly prop P-011** (`bin_prop`).
+> Both CAD checks now sweep a held card along the wall only over the rear row, and fail if a card carried along the
+> front row would ever stop meeting a web. Status stays Proposed. Tyler's override O-3 (2026-12-05, PR #107: the top
+> rail must visibly do something) is not answered by this: the follower on the mast and the joints of both rails are
+> the next step (finding T-0121).
+
 ## Summary
 
 This lane turns the machine into printable parts, written as code and built by CI into print files that are rejected
@@ -105,17 +114,19 @@ front edge down. No screws, no tools.
 
 | How it grows | Joint | Tag |
 | --- | --- | --- |
-| Upward | The bin above sits on the lintel, located by two tongues, held down by three wedge clips (about 75 N of pull between them with every pocket full) | [derived from assumed]; not printed |
+| Upward | The bin above sits on the lintel, located by two tongues, held down by three wedge clips (about 75 N of pull between them with every pocket full). A 3 mm web on each land between front pockets ties the thin neck under the lintel to the lintel. A loose printed prop (P-011) holds the bin level while its clips go in | [derived from assumed]; not printed. B-005 tests it |
 | Sideways | Bins touch; neighbouring bases are tied by two printed bow-tie keys per seam. Pocket spacing stays 72 mm across bins. Take off the cap, add base, bins, panels and lid, put the cap back | [assumed] |
 | Corridor | A back panel behind each new bin; the lid goes on last and holds them | [assumed] |
-| The two bought rails | The track rail drops onto two saddles in each base and lines the bases up; the top guide rail snaps into seats under each lid piece and lines the lids up | slot sizes of the rail [assumed], not looked up |
+| The two bought rails | The track rail drops onto two saddles in each base and lines the bases up. The top guide rail (808 mm) lies on two end seats, in the top tower and top cap segments, keyed into its rear slot; the mast pushes it back against them. Ribs under each lid piece only steady it | slot sizes of the rail [assumed], not looked up |
 
-**The weak point, stated plainly.** A full upper bin (600 cards) hangs about 0.4 mm at its back edge, 0.7 mm if PLA
-creeps to half its stiffness, and moves about 0.2 mm between empty and full `[derived: `shelf_sag()`; PLA stiffness
-assumed]`. The room under it is 1.9 mm, so it clears, but 0.2 mm is two thirds of a card, and the machine counts
-cards by height. This is arithmetic, not a measurement. Two ways out are proposed in finding T-0067: a test print of
-one joint, and a rule that the retriever only travels along the wall with its head over the back row, which would
-allow posts between the pockets and cut the sag to under 0.1 mm.
+**The weak point, stated plainly.** Without the webs a full upper bin (600 cards) would hang about 0.4 mm at its
+back edge, 0.7 mm if PLA creeps to half its stiffness, and move about 0.2 mm between empty and full: two thirds of a
+card, and the machine counts cards by height. With the webs (ADR-0016 Amendment 1, drawn by T-0121) the drawn neck
+section is 9.9 times stiffer; taking only 5.5 of that, the back edge hangs about 0.13 mm after creep
+`[derived: shelf_sag() and neck_second_moment(); PLA stiffness assumed]`. The webs stand where a card carried along
+the front row would pass, so **a card on the cup crosses the wall only over the rear row** (the travel rule, firmware
+T-0122, twin T-0123). This is arithmetic, not a measurement: bench request B-005 (T-0095) prints one bin column and
+loads it with real cards.
 
 The pocket inside is 64.9 × 90.3 mm for a 63.5 × 88.9 mm card, with a 2.5 mm funnel at its mouth `[measured on the
 built solid: finding T-0057]`. A tray slides 97 mm out of the front so the whole pile is outside the machine; it
@@ -128,12 +139,13 @@ path that CI checks. Evidence: findings T-0057, T-0065, T-0067. Judgment call? Y
 ### 3. Materials, number of distinct printed parts, print time and filament
 
 Chosen: **PLA** throughout, PETG only where heat matters (near motors and the camera, RK-11); that list is not yet
-drawn up. Fifteen distinct printed pieces for the shell; the pick head (T-0060) and photo station (T-0061) add more.
+drawn up. Seventeen distinct printed pieces for the shell, plus the assembly prop; the pick head (T-0060) and photo
+station (T-0061) add more.
 
 | Piece | Per MVP machine | Solid volume each |
 | --- | --- | --- |
-| Storage bin | 5 | 454 cm³ |
-| Input/output bin | 1 | 392 cm³ |
+| Storage bin | 5 | 455 cm³ |
+| Input/output bin | 1 | 393 cm³ |
 | Tray | 3 | 34 cm³ |
 | Back panel | 6 | 65 cm³ |
 | Lid | 3 | 160 cm³ |
@@ -141,12 +153,15 @@ drawn up. Fifteen distinct printed pieces for the shell; the pick head (T-0060) 
 | Base key | 8 | 0.4 cm³ |
 | Window pane (clear) | 5 | 7 cm³ |
 | Wedge clip | 9 | 0.1 cm³ |
-| Tower segment | 2 | 144 cm³ |
+| Tower segment (lower) | 1 | 144 cm³ |
+| Tower segment, top: with the rail's end seat | 1 | 145 cm³ |
 | Tower lid | 1 | 88 cm³ |
 | Tower base | 1 | 236 cm³ |
-| Cap segment | 2 | 102 cm³ |
+| Cap segment (lower) | 1 | 102 cm³ |
+| Cap segment, top: with the rail's end seat | 1 | 103 cm³ |
 | Cap lid | 1 | 37 cm³ |
 | Cap base | 1 | 156 cm³ |
+| Assembly prop P-011 (a tool, not in the machine) | 1 | 51 cm³ |
 
 Volumes `[measured: cad/manifest.lock.json]`. 51 pieces, about 5.7 litres if printed solid, which would be 7.1 kg of
 PLA at 1.24 g/cm³ `[derived; density assumed]`; real prints use infill and will be well under that. **Print time and
@@ -212,7 +227,8 @@ calculation on assumed plastic. Only a print can show that.
 | Filament (C-09) | PLA; PETG only where heat matters | All PETG | Reprint; no design change |
 | Rear wall | Separate back panel per bin | One tall panel per column | One part; bins unchanged |
 | Bin sides | Open above the pockets, as ADR-0016 needs | None with a fixed beam | — |
-| What carries an upper bin | Front lintel and three wedge clips: a shelf | Posts between pockets with a travel rule for the retriever; or a bought rail under each upper level | One function in `bin_shell.py`; the travel rule touches firmware and the twin |
+| What carries an upper bin | Front lintel and three wedge clips, a 3 mm web on each land between front pockets, and the travel rule (mech, ADR-0016 Amendment 1) | The shelf without webs and no rule | One function in `bin_shell.py`; the rule is in firmware and the twin |
+| What holds the top guide rail (T-0121) | A pad and a rib into the rail's rear slot, in each top end segment; ribs (no snaps) under the lids | Snaps at the ends; a pin in the rail's end bore | Two functions; two pieces |
 | Outside depth | 247 mm: back panel inside the 50 mm corridor | 250 mm (panel behind the corridor, 3 mm more room for the mast) | One constant |
 | Tray push tab | Removed | Keep it and carry cards higher | One line; costs level height |
 | End modules | One U-shaped piece per level, rear wall included | Front, side and rear as flat panels | Three part functions |
@@ -228,14 +244,13 @@ Detail in findings T-0065 and T-0067.
 - **B-003, tolerance coupon** — can be printed now with nothing to buy. Until it reports, every clearance is `[assumed]`
   (0.2 to 0.7 mm depending on the fit) and no scale correction is applied.
 - **B-004, measure cards** — until it reports, parts use a 63.5 × 88.9 mm card `[assumed]`.
-- **The shelf joint** — no bench request exists yet; finding T-0067 proposes one (two bins, three clips, a kilogram
-  of cards, a ruler at the back edge).
+- **The shelf joint** — B-005 (T-0095, in review): one bin column of each of two bins, loaded with 200 cards.
 - No order is needed by this lane. Filament for the full machine will be an order line once a slicer gives real figures.
 
 ## Missing decisions (each is a proposed task, not a question)
 
-- Whether the shelf joint is stiff enough, or the retriever gets a travel rule so posts can carry the back of each
-  bin (proposed in finding T-0067, for `mech`).
+- The follower that rides the top guide rail and how both rails meet their seats, drawn as real parts (Tyler's
+  override O-3, 2026-12-05; proposed in finding T-0121).
 - Print time, filament and supports per piece: add a slicer step to CI (proposed in finding T-0012).
 - A test print of the joints: lintel and clips, runner in tunnel, key, rail seats (proposed in findings T-0065, T-0067).
 - Mounts in the base for pump, valve, boards, the track motor and the belt idler; the barrel-jack hole.
