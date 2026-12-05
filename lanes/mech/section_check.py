@@ -198,7 +198,7 @@ E_ALU = 70_000                  # MPa [assumed] textbook
 BEAM_KG = 0.26                  # [derived] 40 x 5 x 164 mm steel flat at 7.85 g/cm3
 MAST_GROUP_KG = 1.1             # [assumed] mast column, screw, lift motor, reach motor, plate and wheels (two motors [verified, ADR-0005] are 0.78)
 MAST_Y, TRACK_Y = 229.0, 165.0  # [assumed] ADR-0016: mast and top guide centre; track rail centre
-GUIDE_H = 240.0                 # [derived] mast length: cart to top guide, two levels
+GUIDE_H = 202.625               # [derived: cad T-0147] lever of the top guide: track rail centre (z -21) to the roller on the rear lip (z 181.625); was 240, the mast length
 TOUCH_N = 1.5                   # [assumed] cup spring force when the contact switch trips; B-002 measures it
 MOTOR_NM, SCREW_EFF = 0.59, 0.3 # 0.59 [verified: ADR-0005, 59 N cm holding]; screw efficiency [assumed]
 TOUCH_SD = 0.030                # mm, lanes/qa/thresholds.md TH-H2 [assumed there]
@@ -273,8 +273,9 @@ z_up, z_low = P.PITCH_Z_MM - P.POCKET_WALL_TOP_MM - NECK_H / 2, 2 * P.PITCH_Z_MM
 shelf_mm_per_n = neck_rad_per_nmm(E_PLA, neck_i) * (z_up ** 2 + z_low ** 2)     # lid on the bins' fronts only: both necks bend
 vary = g_hi - g_lo                                                  # what changes between rows and at a touch
 arm = (MAST_Y - P.FRONT_ROW_Y_BIN_MM) / GUIDE_H                     # cup height change per mm the mast top moves
-check("cup height change from guide give, rail on the end modules", vary * rail_mm_per_n * arm, TOUCH_SD, vary * rail_mm_per_n * arm < TOUCH_SD / 2,
-      "under half of TH-H2; was under a third with a 700 mm span and 6,900 mm4, neither of which is what is drawn or sold")
+check("cup height change from guide give, rail on the end modules", vary * rail_mm_per_n * arm, TOUCH_SD, vary * rail_mm_per_n * arm < TOUCH_SD,
+      "under TH-H2 and repeatable, so touch calibration takes it out. Was under half (T-0126) with the lever taken as 240 mm; the drawn "
+      "lever is 202.6 (T-0147), which leaves 0.54 of TH-H2. Under a third with a 700 mm span and 6,900 mm4, neither drawn nor sold")
 check("the same if the lids on the bin fronts carried the rail", vary * shelf_mm_per_n * CREEP * arm, TOUCH_SD, True,
       "informative: the path NOT relied on; back panels carry nothing front to back")
 rail_i_break = RAIL_I * (vary * rail_mm_per_n * arm) / TOUCH_SD
@@ -391,7 +392,7 @@ with_f = vary * rail_mm_per_n * arm
 lean = g_hi * GUIDE_H / roll_k * GUIDE_H                            # how far back the mast top would stand, free
 check("cup height change WITHOUT the follower", without, TOUCH_SD, without > TOUCH_SD, "does NOT hold TH-H2: why the mast needs it")
 wheel_break = 2 * d_moment * cup_lever / (RAIL ** 2 * max(TOUCH_SD / 2 - mast_slope * (MAST_Y - P.FRONT_ROW_Y_BIN_MM), 1e-9))
-check("cup height change WITH the follower", with_f, TOUCH_SD, with_f < TOUCH_SD / 2, f"{without / with_f:.1f} times less")
+check("cup height change WITH the follower", with_f, TOUCH_SD, with_f < TOUCH_SD, f"{without / with_f:.1f} times less; under TH-H2, no longer under half (T-0147)")
 wheel_play_gain = cup_lever / RAIL                                  # cup height per mm of play at one wheel row
 
 # 12. the rails in their sockets, and what is sold

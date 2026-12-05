@@ -40,7 +40,7 @@
   {
    "id": "track-rail",
    "bom_id": null,
-   "name": "Track rail: 2020 V-slot, 808 mm",
+   "name": "Track rail: 2020 V-slot, 800 mm",
    "lane": "mech",
    "category": "motion",
    "shape": "box",
@@ -49,7 +49,7 @@
     null,
     null
    ],
-   "size_tag": "[assumed] 808 mm: the clear length inside the shell as cad draws it (finding T-0079), against 'about 750 mm' in ADR-0016 (T-0077 prices it); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
+   "size_tag": "[assumed] 800 mm (ADR-0016 Amendment 2, B4; drawn by T-0147): x -111 to 689, 6 mm from each end wall, a length also sold pre-cut (finding T-0077); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -58,8 +58,8 @@
    ],
    "connects_to": [],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
-   "replaced_by": "T-0077 (length), T-0089 (base layout)",
-   "note": "Y 164 and the base module are ADR-0016's. X is this task's: moved 16 mm right of centre so the track motor fits at the left end.",
+   "replaced_by": "T-0089 (base layout)",
+   "note": "Y 165 and the base module are ADR-0016's. Its ends lie on end saddles in the tower and cap bases, pushed against the stop in the tower base (ADR-0016 Amendment 2, B5; T-0147).",
    "outside": false,
    "cad": {
     "ref": "instance:track_rail",
@@ -69,7 +69,7 @@
   {
    "id": "top-guide-rail",
    "bom_id": null,
-   "name": "Top guide rail: 2020 V-slot, 808 mm, under the lid",
+   "name": "Top guide rail: 2020 V-slot, 800 mm, under the lid",
    "lane": "mech",
    "category": "motion",
    "shape": "box",
@@ -78,17 +78,20 @@
     null,
     null
    ],
-   "size_tag": "[assumed] 808 mm: the clear length inside the shell as cad draws it (finding T-0079), against 'about 750 mm' in ADR-0016 (T-0077 prices it); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
+   "size_tag": "[assumed] 800 mm (ADR-0016 Amendment 2, B4; drawn by T-0147): x -111 to 689, 6 mm from each end wall, a length also sold pre-cut (finding T-0077); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
    "position_mm": null,
    "rotation_deg": [
     0,
     0,
     0
    ],
-   "connects_to": [],
+   "connects_to": [
+    "follower-bearing-1",
+    "follower-bearing-2"
+   ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
-   "replaced_by": "T-0093 (what carries it)",
-   "note": "",
+   "replaced_by": "T-0147 (sockets)",
+   "note": "Drops straight down into a 40 mm socket in each top end segment and onto the mast's roller in its bottom slot; pushed against the stop in the tower's socket (ADR-0016 Amendment 2, B3).",
    "outside": false,
    "cad": {
     "ref": "instance:top_guide_rail",
@@ -458,7 +461,7 @@
   {
    "id": "mast-column",
    "bom_id": "S-023",
-   "name": "Mast: 2020 V-slot column, 240 mm",
+   "name": "Mast: 2020 V-slot column, 236 mm",
    "lane": "mech",
    "category": "motion",
    "shape": "box",
@@ -467,7 +470,7 @@
     null,
     null
    ],
-   "size_tag": "[assumed] 240 mm (ADR-0016, derived); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
+   "size_tag": "[assumed] 236 mm (ADR-0016 Amendment 2, B2: cut 4 mm shorter than 240 for the cap); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -476,16 +479,114 @@
    ],
    "connects_to": [
     "cart-plate",
-    "top-guide-rail"
+    "follower-pin"
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
-   "replaced_by": "T-0068",
-   "note": "Y 219 to 239 is ADR-0016's. Z is this task's: foot at -64 in the base trough, top at 176, 2 mm under the top guide rail.",
+   "replaced_by": "T-0147",
+   "note": "Y 219 to 239 is ADR-0016's. Foot at -64 in the base trough, top at 172 under the mast cap (T-0147).",
    "outside": false,
    "cad": {
     "ref": "envelope:mast",
     "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
+  },
+  {
+   "id": "follower-pin",
+   "bom_id": null,
+   "name": "Roller pin: steel dowel pin 2 x 10 mm, DIN 6325",
+   "shape": "cyl",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://www.zoro.com/i/G3423631/, 2026-12-05] 2 mm across, 10 mm long, DIN 6325 / ISO 8734A (read by T-0126); drawn from the model cad/bought/dowel.py (ADR-0026). No register row yet (T-0102)",
+   "position_mm": null,
+   "connects_to": [
+    "mast-column",
+    "follower-bearing-1",
+    "follower-bearing-2",
+    "top-guide-rail"
+   ],
+   "replaced_by": "T-0102 (register row)",
+   "note": "Pressed 5 mm into the printed mast cap, 0.5 mm behind the column's axis, so the roller meets the top guide rail's rear lip with the mast upright (ADR-0016 Amendment 2, B5).",
+   "cad": {
+    "ref": "instance:follower_pin",
+    "tag": "[assumed] cad's box: the place is cad's, checked by retriever_envelope.verify() (T-0147)"
+   },
+   "lane": "cad",
+   "category": "motion",
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "source": "cad/parts/mast_cap.py",
+   "outside": false
+  },
+  {
+   "id": "follower-bearing-1",
+   "bom_id": null,
+   "name": "Roller bearing (lower): MR52ZZ, 2 x 5 x 2.5 mm",
+   "shape": "cyl",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05] 5 mm outside, 2 mm bore, 2.5 mm wide, shielded (read by T-0126); drawn from the model cad/bought/mr52zz.py (ADR-0026). No register row yet (T-0102)",
+   "position_mm": null,
+   "connects_to": [
+    "follower-pin",
+    "top-guide-rail"
+   ],
+   "replaced_by": "T-0102 (register row)",
+   "note": "One of two stacked on the pin: a 5 mm roller in the top guide rail's bottom slot, rolling on its rear lip as the track moves; the mast's own lean keeps it there (ADR-0016 Amendment 2, B2).",
+   "cad": {
+    "ref": "instance:follower_bearing_lower",
+    "tag": "[assumed] cad's box: the place is cad's, checked by retriever_envelope.verify() (T-0147)"
+   },
+   "lane": "cad",
+   "category": "motion",
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "source": "cad/parts/mast_cap.py",
+   "outside": false
+  },
+  {
+   "id": "follower-bearing-2",
+   "bom_id": null,
+   "name": "Roller bearing (upper): MR52ZZ, 2 x 5 x 2.5 mm",
+   "shape": "cyl",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05] 5 mm outside, 2 mm bore, 2.5 mm wide, shielded (read by T-0126); drawn from the model cad/bought/mr52zz.py (ADR-0026). No register row yet (T-0102)",
+   "position_mm": null,
+   "connects_to": [
+    "follower-pin",
+    "top-guide-rail"
+   ],
+   "replaced_by": "T-0102 (register row)",
+   "note": "One of two stacked on the pin: a 5 mm roller in the top guide rail's bottom slot, rolling on its rear lip as the track moves; the mast's own lean keeps it there (ADR-0016 Amendment 2, B2).",
+   "cad": {
+    "ref": "instance:follower_bearing_upper",
+    "tag": "[assumed] cad's box: the place is cad's, checked by retriever_envelope.verify() (T-0147)"
+   },
+   "lane": "cad",
+   "category": "motion",
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "source": "cad/parts/mast_cap.py",
+   "outside": false
   },
   {
    "id": "lift-motor",

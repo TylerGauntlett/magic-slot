@@ -170,7 +170,18 @@
     -64.0,
     -27.0,
     239.0,
-    176.0
+    172.0
+   ],
+   "rides": "track"
+  },
+  "mast cap": {
+   "box": [
+    -45.0,
+    219.0,
+    172.0,
+    -29.0,
+    239.0,
+    177.8
    ],
    "rides": "track"
   },
@@ -210,11 +221,11 @@
   "top follower": {
    "box": [
     -45.0,
-    226.5,
-    176.0,
+    227.0,
+    177.8,
     -29.0,
-    231.5,
-    185.0
+    232.0,
+    182.8
    ],
    "rides": "track"
   },
@@ -702,6 +713,57 @@
    ],
    "note": "bracket under the cart plate holding the mast foot and the lift motor in the base trough; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
    "part": "drop_bracket"
+  },
+  "follower_bearing_lower": {
+   "box": [
+    -39.5,
+    227.0,
+    177.8,
+    -34.5,
+    232.0,
+    180.3
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X"
+   ],
+   "note": "MR52ZZ bearing, one of two stacked on the pin: the roller that runs on the top guide rail's rear lip (O-3)",
+   "part": "follower_bearing"
+  },
+  "follower_bearing_upper": {
+   "box": [
+    -39.5,
+    227.0,
+    180.3,
+    -34.5,
+    232.0,
+    182.8
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X"
+   ],
+   "note": "MR52ZZ bearing, one of two stacked on the pin: the roller that runs on the top guide rail's rear lip (O-3)",
+   "part": "follower_bearing"
+  },
+  "follower_pin": {
+   "box": [
+    -38.0,
+    228.5,
+    172.8,
+    -36.0,
+    230.5,
+    182.8
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X"
+   ],
+   "note": "2 x 10 mm steel dowel pin, pressed 5 mm into the mast cap: the roller's axle",
+   "part": "follower_pin"
   },
   "keeper_back00": {
    "box": [
@@ -1658,15 +1720,32 @@
     -64.0,
     -27.0,
     239.0,
-    176.0
+    172.0
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": [
     "X"
    ],
-   "note": "one-piece 2020 column standing on the cart; 240 mm, the real four-slot section",
+   "note": "one-piece 2020 column standing on the cart; 236 mm, the real four-slot section",
    "part": "mast"
+  },
+  "mast_cap": {
+   "box": [
+    -45.0,
+    219.0,
+    157.0,
+    -29.0,
+    239.0,
+    182.8
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": [
+    "X"
+   ],
+   "note": "P-012 (proposed), mast cap: pressed onto the column's top by two prongs in its front and rear slots; carries the roller's pin and a backstop tongue 0.2 mm in front of the rail's rear lip (O-3)",
+   "part": "mast_cap"
   },
   "mast_umbilical": {
    "box": [
@@ -1849,36 +1928,19 @@
    "note": "tray release finger 34 mm off the cup centre (upgrade, not the MVP); not on the retriever: a rigid finger there hits the wall between pockets (finding T-0068 item 2, T-0069)",
    "part": "release_finger"
   },
-  "top_follower": {
-   "box": [
-    -45.0,
-    226.5,
-    176.0,
-    -29.0,
-    231.5,
-    185.0
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": [
-    "X"
-   ],
-   "note": "follower on the mast's top, in the slot of the top guide rail (O-3; how it rides: T-0126); drawn as its envelope, the box the real part must stay inside [assumed sizes]",
-   "part": "top_follower"
-  },
   "top_guide_rail": {
    "box": [
-    -115.0,
+    -111.0,
     219.0,
     180.0,
-    693.0,
+    689.0,
     239.0,
     200.0
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "2020 rail on end seats in the top tower and cap segments, steadied by ribs under the lids; 808 mm, the real four-slot section",
+   "note": "2020 rail dropped into sockets in the top tower and cap segments, steadied by ribs under the lids; 800 mm, the real four-slot section",
    "part": "top_guide_rail"
   },
   "tower0": {
@@ -2020,17 +2082,17 @@
   },
   "track_rail": {
    "box": [
-    -115.0,
+    -111.0,
     155.0,
     -31.0,
-    693.0,
+    689.0,
     175.0,
     -11.0
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "2020 rail in the base saddles; 808 mm, the real four-slot section",
+   "note": "2020 rail in the base saddles, against the stop in the tower base; 800 mm, the real four-slot section",
    "part": "track_rail"
   },
   "track_wheels_front": {
