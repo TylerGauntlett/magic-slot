@@ -90,7 +90,7 @@ def test_station_refusals():
     with pytest.raises(MotionError) as e:
         t.goto_station()
     assert e.value.code == "E_HEAD_DOWN"
-    open_wall = Twin()
+    open_wall = Twin(layout=P.OPEN_WALL_LAYOUT)                  # pinned: a layout without a station refuses the command
     open_wall.home()
     with pytest.raises(MotionError):
         open_wall.goto_station()
@@ -247,13 +247,13 @@ def test_letting_go_on_a_blocked_mouth_leaves_the_card_in_the_mouth():
 
 def test_zero_rate_new_faults_do_not_disturb_older_seeded_runs():
     def run(**faults):
-        t = Twin(params=P.Params(faults=P.FaultRates(missed=0.02, double=0.01, jam=0.005, **faults), seed=3))
-        t.load(1, [str(i) for i in range(40)])
+        t = Twin(params=P.Params(faults=P.FaultRates(missed=0.02, double=0.01, jam=0.005, **faults), seed=3), layout=L)
+        t.load(FEED, [str(i) for i in range(40)])
         t.home()
         for _ in range(30):
-            pick(t, 1)
+            pick(t, FEED)
             if t.held:
-                place(t, 6)
+                place(t, LOW)
         return t.events
     assert run() == run(blocked=0.0, unseated=0.0)
 

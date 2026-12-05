@@ -1,4 +1,7 @@
-"""The twin and an ICD-05 catalog together: intake, dig, and what each fault does to the catalog."""
+"""The twin and an ICD-05 catalog together: intake, dig, and what each fault does to the catalog.
+
+On the enclosed machine, named explicitly (T-0091). One test at the end is pinned to the open wall on purpose.
+Test names here are cited by software/service/STATE_MACHINE.md; do not rename one without changing it there."""
 import pytest
 
 import catalog
@@ -8,19 +11,23 @@ from controller import Controller, Fault
 from soak import run_soak
 from twin import Twin
 
-A, B = 6, 7                      # storage pockets
-INPUT, OUTPUT, SCRATCH = 1, 2, 4
+L = P.ENCLOSED_LAYOUT
+A, B = 24, 25                    # storage pockets on the top level, where the trays, the scratch pockets and the station are:
+                                 # no level change, so a move costs exactly `seconds_per_move`
+LOW = 6                          # a storage pocket on the bottom level
+INPUT, OUTPUT, SCRATCH = 28, 29, 20      # ICD-01 section 3: feed tray, retrieved tray, first scratch pocket
 
 
 def setup(cards, noise=0.0, **options):
-    twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=noise))
+    twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=noise), layout=L)
     twin.load(INPUT, cards)
     return twin, Controller(twin, **options)
 
 
 def test_schema_and_replay_come_from_the_icd():
     twin, c = setup([])
-    assert c.db.execute("SELECT COUNT(*), SUM(role = 'storage') FROM pocket").fetchone() == (36, 31)
+    assert c.db.execute("SELECT COUNT(*), SUM(role = 'storage') FROM pocket").fetchone() == (34, 29)   # no row for the station
+    assert (c.input, c.output, c.scratch) == (INPUT, OUTPUT, [SCRATCH, SCRATCH + 1])
     assert catalog.replay(c.db) == {}
 
 
@@ -47,12 +54,30 @@ def test_dig_delivers_the_card_and_restores_the_rest():
     pos = lambda p: (*p.xyz[:2], p.level)
     t = P.CARD_THICKNESS_MM                         # five card moves, each priced from where the head is and the stack heights
     want = (M.card_move_s(pos(a), pos(s), 4 * t, 0, start=pos(a)) + M.card_move_s(pos(a), pos(s), 3 * t, t, start=pos(s))
-            + M.card_move_s(pos(a), pos(o), 2 * t, 0, start=pos(s))
+            + M.card_move_s(pos(a), pos(o), 2 * t, 0, start=pos(s), dst_floor_rise_mm=o.floor_mm - P.POCKET_FLOOR_MM)   # onto a tray
             + M.card_move_s(pos(s), pos(a), 2 * t, t, start=pos(o)) + M.card_move_s(pos(s), pos(a), t, 2 * t, start=pos(a)))
     assert twin.clock_s - before == pytest.approx(want)
     reasons = [r[0] for r in c.db.execute("SELECT reason FROM move_log WHERE kind = 'transfer'")]
     assert reasons == ["dig", "dig", "deliver", "restore", "restore"]
     assert c.suspect == set()
+
+
+def test_dig_from_the_bottom_level_changes_level_eight_times_and_takes_longer():
+    """Scratch and the retrieved tray are on the top level, so the same dig from a bottom-level pocket goes through
+    the well on 8 of its 10 travels. The count comes from the layout; how many seconds it costs is [assumed] speeds."""
+    def dig(pocket):
+        twin, c = setup(["a", "b", "c", "d"])
+        for _ in range(4):
+            c.intake(pocket)
+        target = c.db.execute("SELECT card_id FROM card_identity WHERE scryfall_id = 'c'").fetchone()[0]
+        before, trips = twin.clock_s, twin.well_trips
+        assert c.retrieve(target) == 5
+        assert twin.printings() == {pocket: ["d", "b", "a"], OUTPUT: ["c"]} and catalog.diff(twin, c.db) == {}
+        return twin.clock_s - before, twin.well_trips - trips
+    top_s, top_trips = dig(A)
+    low_s, low_trips = dig(LOW)
+    assert (top_trips, low_trips) == (0, 8)
+    assert low_s > top_s
 
 
 def test_missed_pick_is_retried_and_the_catalog_stays_right():
@@ -166,13 +191,25 @@ def test_noisy_touch_raises_false_alarms_on_a_faultless_machine():
     def false_alarms(noise):
         total = 0
         for seed in range(5):
-            twin = Twin(params=P.Params(faults=P.FaultRates(), seed=seed, touch_noise_mm=noise))
+            twin = Twin(params=P.Params(faults=P.FaultRates(), seed=seed, touch_noise_mm=noise), layout=L)
             twin.load(INPUT, ["x"] * 100)
             c = Controller(twin)
             for i in range(100):
-                c.intake(6 + i % 5)
+                c.intake(22 + i % 5)                          # five storage pockets on the top level
             assert catalog.diff(twin, c.db) == {}             # nothing is actually wrong
             total += len(c.suspect)
         return total
     assert false_alarms(0.02) == 0
     assert false_alarms(0.05) > 0
+
+
+def test_open_wall_intake_reads_the_card_without_a_station():
+    """Pinned to the open wall on purpose: the controller's branch for a layout with no station, which
+    software/service still relies on until T-0092. Delete with `P.OPEN_WALL_LAYOUT`."""
+    twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=P.OPEN_WALL_LAYOUT)
+    twin.load(1, ["a", "b"])
+    c = Controller(twin)
+    assert (c.input, c.output, c.scratch) == (1, 2, [4, 5])
+    c.intake(6); c.intake(6)
+    assert twin.printings() == {6: ["b", "a"]} and catalog.diff(twin, c.db) == {}
+    assert not any(e[0] == "level_change" for e in twin.events)
