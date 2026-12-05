@@ -18,6 +18,9 @@ Frame (the bin frame of ICD-01, as `bin_shell.py` uses it), millimetres:
 Fidelity (ADR-0017 decision 3):
   designed     drawn in cad/ and passing its checks; has a mesh
   placeholder  its place and seat are not drawn yet: a box from the numbers in ADR-0016. Never dress one up as a part.
+The retriever's parts are `designed` envelopes (T-0112): their places are drawn and checked everywhere the machine goes
+(parts/retriever_envelope.py), their shapes are the boxes the real parts must stay inside; "envelope" names the box.
+Every file in parts/ must give the manifest a part or be named in NOT_IN_THE_WALL; export() fails otherwise.
 A bought part with a "model" block (cad/bought, ADR-0026) has its real shape from the maker's datasheet whichever
 of the two it is: what a part looks like and how settled its place is are separate questions. Its mesh fills the box.
 An instance with "position_mm": null is a part ADR-0016 names that has no drawn seat yet: it is listed, not placed.
@@ -40,7 +43,6 @@ EPS_MM3 = 0.5               # shared volume above this is an interference (bin_s
 
 NEMA17 = 42.3               # mm flange [assumed] ADR-0016
 MOTOR_L = 48.0              # mm body [verified, ADR-0005] via ADR-0016
-PLATE_W = 65.0              # mm lift carriage plate [assumed] ADR-0016 ("half a 65 mm plate")
 
 
 def _shell():
@@ -103,46 +105,15 @@ def axes():
 def _placeholders(B, P):
     """Everything ADR-0016 names that is not drawn in cad/parts on this branch.
 
-    Returns (parts, instances). A box is [x0, y0, z0, x1, y1, z1] in the wall frame; a moving part is given at the
-    reference pose (parked in the well, level 0, head at its home end of the beam, lift at travel height).
+    Returns (parts, instances). A box is [x0, y0, z0, x1, y1, z1] in the wall frame. The retriever is not here any
+    more: `_retriever()` registers the solids `parts/retriever_envelope.py` draws and checks (T-0068, T-0112).
     All sizes and places are [assumed] or [derived from assumed] in ADR-0016 "The section, as numbers".
     """
-    nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
-    well = -(P.WELL_TO_FIRST_COLUMN_MM - P.PITCH_X_MM / 2)                  # -37: well centre, wall frame
-    cup_y = P.REAR_ROW_Y_BIN_MM + P.REACH_HOME_TO_REAR_ROW_MM               # 155.5: head at Y = 0
-    lip = P.POCKET_WALL_TOP_MM + P.CARD_CLEARANCE_MM + 0.3                  # 43.1: cup lip (top of a held card) when travelling
-    beam0 = lip + P.HEAD_DROP_MM                                            # 83.1: underside of the beam
-    beam1 = beam0 + P.BEAM_BAND_MM                                          # 98.1: 1.9 under the bin above
+    nx = P.BLOCKS_WIDE
     span = (-B.TOWER + B.SHELL + 2, nx * B.W + B.CAP - B.SHELL - 2)         # the clear length bin_shell.verify() keeps
-    arm = PLATE_W / 2 + 2                                                   # 34.5: mast centre to a riding motor's near face
-    rail_top = -B.BASE_H + B.TRACK_Z0 + B.RAIL                              # -11: top of the track rail
-    mast_top = nz * B.H - B.RAIL                                            # 180: underside of the top guide rail
-    X, XZ, XZY = ["X"], ["X", "Z"], ["X", "Z", "Y"]
     src = "docs/decisions/ADR-0016-bin-module-mechanics.md"
     rows = [
         # name, kind, module, moves, box, note
-        ("track_cart", "bought", "retriever", X, (well - arm + 2, B.TRACK_Y - 31.5, rail_top + 1, well + arm - 2, B.TRACK_Y + 31.5, -1.0),
-         "V-wheel cart on the track rail, 63 mm across the rail; wheels not shown"),
-        ("mast", "bought", "retriever", X, (well - 10, 219, mast_top - 240, well + 10, 239, mast_top),
-         "2020 column, 240 mm for two levels; stands on the cart"),
-        ("lift_motor", "bought", "retriever", X, (well - arm - NEMA17, 196.5, -60, well - arm, 196.5 + NEMA17, -60 + MOTOR_L),
-         "NEMA 17 in the base trough, beside the mast along the wall"),
-        ("lift_screw", "bought", "retriever", X, (well - arm - NEMA17 / 2 - 4, 214.5, -60 + MOTOR_L, well - arm - NEMA17 / 2 + 4, 222.5, -60 + MOTOR_L + 182),
-         "T8 leadscrew, 182 mm, above the lift motor"),
-        ("mast_umbilical", "bought", "retriever", X, (well - arm - NEMA17 / 2 - 10, 230, -60 + MOTOR_L, well - arm - NEMA17 / 2 + 10, 240, mast_top),
-         "10 mm cable chain loop behind the screw: tube and cables up the mast"),
-        ("lift_carriage", "printed", "retriever", XZ, (well - PLATE_W / 2, 210, lip, well + PLATE_W / 2, 219, beam1),
-         "plate on V-wheels on the mast's front face; height not decided"),
-        ("reach_motor", "bought", "retriever", XZ, (well + arm, 196.5, beam1 - MOTOR_L, well + arm + NEMA17, 196.5 + NEMA17, beam1),
-         "NEMA 17 riding the lift carriage, on the other side of the mast"),
-        ("beam_root", "printed", "retriever", XZ, (well - 20, 194, beam0, well + 20, 210, beam1),
-         "clamp joining the beam to the carriage; the reach belt turns here"),
-        ("beam", "bought", "retriever", XZ, (well - 20, P.FRONT_ROW_Y_BIN_MM - B.HEAD_HALF, beam0, well + 20, 194, beam1),
-         "fixed beam with its guide and the reach belt, inside the 15 mm band; a 40 x 5 steel flat or two 8 mm rods"),
-        ("pick_head", "printed", "retriever", XZY, (well - 20, cup_y - B.HEAD_HALF, lip, well + 20, cup_y + B.HEAD_HALF, beam0),
-         "head carriage, plunger and suction cup: 40 mm from cup lip to the beam"),
-        ("release_finger", "printed", "retriever", XZY, (well + 31, cup_y - 3, lip - 1.5, well + 37, cup_y + 3, beam0),
-         "finger 34 mm off the cup centre that presses a tray's latch release (upgrade)"),
         ("track_motor", "bought", "tower", None, (-113.0, 110.0, -62.0, -113.0 + NEMA17, 110.0 + NEMA17, -62.0 + MOTOR_L),
          "NEMA 17 in the tower's base; place not decided, shown clear of everything drawn"),
         ("track_idler", "bought", "cap", None, (nx * B.W + 7.0, 180.0, -40.0, nx * B.W + 42.0, 200.0, -11.0),
@@ -159,12 +130,20 @@ def _placeholders(B, P):
                        "bbox_mm": [[0.0, 0.0, 0.0], [_r(h - l) for l, h in zip(lo, hi)]], "note": note}
         instances.append({"id": name, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": moves})
-    # Named by ADR-0016 "Trays", with no drawn seat in the input/output bin yet: listed, not placed.
+    # Named by ADR-0016, with no drawn seat yet: listed, not placed.
     unplaced = [
         ("tray_hook", "printed", 1, (10.0, 6.0, 8.0), "hook and release paddle at a tray's rear: the seat datum"),
         ("tray_eject_spring", "bought", 2, (3.1, 38.1, 3.1), "eject spring, two per tray (the head's spring, S-016)"),
         ("tray_seated_switch", "bought", 1, (20.0, 6.4, 10.0), "seated switch at the hook, one per tray (S-015 size [assumed])"),
     ]
+    # The arm-release upgrade's finger (ADR-0016): finding T-0068 item 2 showed a rigid finger beside the cup lands on
+    # the wall between two pockets, so the retriever does not carry it; T-0069 finds another means. Listed, not placed.
+    parts["release_finger"] = {"kind": "printed", "fidelity": "placeholder", "mesh": None, "print_file": None, "source": src,
+                               "bbox_mm": [[0.0, 0.0, 0.0], [6.0, 6.0, 41.5]],
+                               "note": "tray release finger 34 mm off the cup centre (upgrade, not the MVP); not on the retriever: "
+                                       "a rigid finger there hits the wall between pockets (finding T-0068 item 2, T-0069)"}
+    instances.append({"id": "release_finger", "part": "release_finger", "module": "retriever", "position_mm": None,
+                      "rotation_deg": [0, 0, 0], "moves_with": None})
     for name, kind, per_tray, size, note in unplaced:
         parts[name] = {"kind": kind, "fidelity": "placeholder", "mesh": None, "print_file": None, "source": src,
                        "bbox_mm": [[0.0, 0.0, 0.0], [_r(v) for v in size]], "note": note + "; no drawn seat yet"}
@@ -175,6 +154,61 @@ def _placeholders(B, P):
     pose = {"X": 0.0, "Y": 0.0, "Z": P.LIFT_REACH_ABOVE_LEVEL_MM,
             "what": "parked in the well on level 0, head at the home end of the beam, lift at travel height"}
     return parts, instances, pose
+
+
+# The retriever (T-0068, T-0112): every envelope `parts/retriever_envelope.py` draws, under the id the blueprint already
+# knows it by. An envelope is the box the real part must stay inside: drawn here and checked by that file's verify()
+# at every position the machine uses, and by the collision sweep, so its place is designed; its shape is a box until
+# the part is drawn (the head by T-0060, the beam and reach drive after T-0055) or, for a bought part, modelled from its
+# datasheet (cad/bought, ADR-0026). The held card is not a part of the machine and is left out.
+RETRIEVER = {
+    # envelope name in retriever_envelope.py: (manifest id, kind, note)
+    "cart plate": ("track_cart", "bought", "cart plate over the track rail, carrying the drop bracket and the mast"),
+    "track wheels, front": ("track_wheels_front", "bought", "V-wheels on the front face of the track rail"),
+    "track wheels, rear": ("track_wheels_rear", "bought", "V-wheels on the rear face of the track rail"),
+    "drop bracket": ("drop_bracket", "printed", "bracket under the cart plate holding the mast foot and the lift motor in the base trough"),
+    "lift motor": ("lift_motor", "bought", "NEMA 17 in the base trough, left of the mast; turns the lift screw"),
+    "coupler": ("coupler", "bought", "flexible coupler, motor shaft to lift screw"),
+    "lift screw": ("lift_screw", "bought", "T8 leadscrew beside the mast, level with its top"),
+    "mast": ("mast", "bought", "one-piece 2020 column standing on the cart; its top runs under the top guide rail"),
+    "mast umbilical": ("mast_umbilical", "bought", "cable chain loop behind the screw: tube and cables up the mast"),
+    "top follower": ("top_follower", "printed", "follower on the mast's top, in the slot of the top guide rail (O-3; how it rides: T-0126)"),
+    "lift plate": ("lift_carriage", "printed", "lift plate on V-wheels on the mast's front face"),
+    "lift wheels, left": ("lift_wheels_left", "bought", "V-wheels on the mast's left face"),
+    "lift wheels, right": ("lift_wheels_right", "bought", "V-wheels on the mast's right face"),
+    "reach motor": ("reach_motor", "bought", "NEMA 17 riding the lift, right of the mast; drives the head along the beam"),
+    "reach motor mount": ("reach_motor_mount", "printed", "bracket from the lift plate to the reach motor"),
+    "lift nut arm": ("lift_nut_arm", "printed", "arm from the lift plate to the T8 nut on the screw"),
+    "beam band": ("beam", "bought", "fixed beam over the pockets with its guide and the reach belt, inside the 15 mm band "
+                                    "(a 40 x 5 steel flat or two 8 mm rods; finding T-0068 item 1 for the drive)"),
+    "beam root clamp": ("beam_root", "printed", "clamp joining the beam to the lift plate; the reach belt turns here"),
+    "head": ("pick_head", "printed", "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it)"),
+}
+RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
+
+
+def _retriever(P):
+    """(parts, instances, solids) of the retriever at the manifest's reference pose (parked in the well on level 0,
+    head at the home end of the beam, lift at travel height), as `retriever_envelope.retriever()` places it."""
+    import retriever_envelope as R
+    cup_y = R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM                     # 155.5: Y = 0, the home end of the beam
+    drawn = R.retriever(R.X_WELL, R.b_travel(0), cup_y, card=False)
+    names = [n for n, _, _ in drawn]
+    if sorted(names) != sorted(RETRIEVER):
+        raise ValueError(f"retriever_envelope.py draws {sorted(set(names) ^ set(RETRIEVER))} that RETRIEVER does not "
+                         "name, or the other way round: register every envelope here")
+    parts, instances, solids = {}, [], {}
+    for env, group, bx in drawn:
+        name, kind, note = RETRIEVER[env]
+        lo, hi = [_r(v) for v in (bx[0], bx[2], bx[4])], [_r(v) for v in (bx[1], bx[3], bx[5])]
+        size = [_r(h - l) for l, h in zip(lo, hi)]
+        solids[name] = _shell().box(0.0, size[0], 0.0, size[1], 0.0, size[2])
+        parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                       "source": "cad/parts/retriever_envelope.py", "envelope": env, "bbox_mm": [[0.0, 0.0, 0.0], size],
+                       "note": note + "; drawn as its envelope, the box the real part must stay inside [assumed sizes]"}
+        instances.append({"id": name, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": RIDES[group]})
+    return parts, instances, solids
 
 
 def pockets(B, P):
@@ -244,6 +278,10 @@ def build():
                                  "while its clips go in, then comes out through the corridor; a tool, not in the finished wall"}
     instances.append({"id": "prop", "part": "bin_prop", "module": "tools", "position_mm": None, "rotation_deg": [0, 0, 0],
                       "moves_with": None})
+    r_parts, r_instances, r_solids = _retriever(P)
+    parts.update(r_parts)
+    instances.extend(r_instances)
+    solids.update(r_solids)
     ph_parts, ph_instances, pose = _placeholders(B, P)
     parts.update(ph_parts)
     instances.extend(ph_instances)
@@ -320,8 +358,34 @@ def pocket_errors(manifest, tol=1e-6):
     return errors
 
 
+# --- completeness -------------------------------------------------------------------------------------------------
+# Files in cad/parts that are not in the MVP wall, and why. Every other part file must give the manifest at least one
+# part, through its print file or its source, so a new part cannot be left off the blueprint (T-0112).
+NOT_IN_THE_WALL = {
+    "pocket_study": "a study of the pocket's lead-in for bench prints (T-0057), not a piece of the machine",
+    "sample_tray": "the toolchain's first sample part (T-0012), not a piece of the machine",
+}
+
+
+def missing_parts(manifest, parts_dir=HERE / "parts"):
+    """Part files with no row in the manifest, and NOT_IN_THE_WALL names with no file. Empty when complete."""
+    stems = sorted(p.stem for p in Path(parts_dir).glob("*.py") if not p.name.startswith("_"))
+    listed = set()
+    for part in manifest["parts"].values():
+        if part.get("print_file"):
+            listed.add(Path(part["print_file"]).stem)
+        src = (part.get("source") or "").split()[0] if part.get("source") else ""
+        if src.startswith("cad/parts/") and src.endswith(".py"):
+            listed.add(Path(src).stem)
+    errors = [f"cad/parts/{s}.py has no row in the manifest: register it in cad/assembly.py, or name it in NOT_IN_THE_WALL"
+              for s in stems if s not in listed and s not in NOT_IN_THE_WALL]
+    errors += [f"NOT_IN_THE_WALL names {s}, which is not a file in cad/parts" for s in sorted(set(NOT_IN_THE_WALL) - set(stems))]
+    return errors
+
+
 # --- export -------------------------------------------------------------------------------------------------------
-COLOURS = {"printed": (0.82, 0.82, 0.80, 1.0), "bought": (0.55, 0.58, 0.62, 1.0), "clear": (0.75, 0.88, 0.95, 0.35)}
+COLOURS = {"printed": (0.82, 0.82, 0.80, 1.0), "bought": (0.55, 0.58, 0.62, 1.0), "clear": (0.75, 0.88, 0.95, 0.35),
+           "envelope": (0.93, 0.72, 0.40, 0.30)}   # a retriever envelope: see-through, so what is drawn inside it shows (T-0112)
 
 
 def glb_bytes(solid, name, colour):
@@ -365,7 +429,8 @@ def export(out, check=False):
     for name, part in manifest["parts"].items():
         if part["mesh"] is None:
             continue
-        colour = (part.get("model") or {}).get("colour") or COLOURS["clear" if name == "bin_window" else part["kind"]]
+        colour = ((part.get("model") or {}).get("colour")
+                  or COLOURS["clear" if name == "bin_window" else "envelope" if part.get("envelope") else part["kind"]])
         data, n = glb_bytes(solids[name], name, colour)
         (out / part["mesh"]).write_bytes(data)
         part["mesh_bytes"], part["triangles"] = len(data), n
@@ -393,7 +458,7 @@ def export(out, check=False):
                           "mesh_files": sum(1 for p in manifest["parts"].values() if p["mesh"]),
                           "mesh_bytes": total, "triangles": triangles}
     (out / "assembly.json").write_text(json.dumps(manifest, indent=1) + "\n")
-    problems = []
+    problems = missing_parts(manifest)
     if total > MAX_TOTAL_BYTES:
         problems.append(f"meshes total {total} bytes, over the {MAX_TOTAL_BYTES} limit")
     if check:

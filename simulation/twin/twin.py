@@ -169,6 +169,8 @@ class Twin:
         self._surface_mm = 0.0            # ground truth: noise-free height of what the cup last came down on, above the floor
         self.time_by: dict[str, float] = {}   # clock_s split by cause: track, reach, lift, touch, grip, release, photo, press, home
         self.well_trips = 0               # level changes made, each a detour through the well
+        self.path: list[tuple[float, float, int]] = []   # corners of the last travel, motion frame (x, y, level): what the demo replays
+        self.carry_track_ys: list[float] = []            # ground truth: cup Y at each track or lift move made with the pump on
         self.trays: dict[int, float] = {p.pocket_id: 0.0 for p in self.pockets.values() if p.tray}   # mm out of the front face
         self.carry_offset_mm = 0.0        # ground truth: how far off centre the held card sits (picked from an unseated tray)
         self._on_mouth = False            # the held card is resting on a blocked mouth, not on the stack
@@ -262,11 +264,11 @@ class Twin:
 
     def park(self) -> None:
         """PARK: the track to the well, then the lift up to the top level's travel height (machine.cfg). The head
-        stays where it is along the beam."""
+        ends where it was along the beam; with the pump on it is drawn back to the rear row while the track and lift
+        move, and reaches forward again after (ADR-0016 Amendment 1)."""
         self._command()
         self._need_ready_to_travel()
-        self._charge("track", M.move_s(dx=self.x_mm))
-        self._charge("lift", M.move_s(dz=P.PITCH_Z_MM * (P.BLOCKS_HIGH - 1 - self.level)))
+        self._moves((0.0, self.y_mm, P.BLOCKS_HIGH - 1))      # with the pump on, the travel rule draws the head back first
         self.at, self.at_station, self.over_pocket, self.x_mm, self.level = None, False, False, 0.0, P.BLOCKS_HIGH - 1
 
     def goto_pocket(self, pocket_id: int) -> None:
@@ -546,13 +548,28 @@ class Twin:
     def _travel(self, x_mm: float, y_mm: float, level: int, pocket_id: int | None) -> None:
         """Charge one travel at travel height: the straight moves machine.cfg's `_GOTO` makes, each timed from its
         distance and the firmware limits. A level change happens only in the well (ADR-0016, ICD-03 section 4): the
-        cart runs to the well, the lift moves, the cart runs out again."""
-        for kind, seconds in M.travel_segments((self.x_mm, self.y_mm, self.level), (x_mm, y_mm, level)):
-            self._charge(kind, seconds)
+        cart runs to the well, the lift moves, the cart runs out again. With the pump on, the carried-card rule
+        applies (ADR-0016 Amendment 1): see `_moves`."""
+        self._moves((x_mm, y_mm, level))
         if level != self.level:
             self.well_trips += 1
             self.events.append(("level_change", pocket_id, ()))
         self.x_mm, self.y_mm, self.level = x_mm, y_mm, level
+
+    def _moves(self, to: tuple[float, float, int]) -> None:
+        """Make the straight moves from where the head is to `to` (motion frame, travel height) and charge each.
+        Keyed on the pump, as the firmware keys it: while it is on, the track and the lift move only with the cup at or
+        behind `movetime.RULE_LINE_Y_MM` (the travel rule, ADR-0016 Amendment 1). `path` keeps the corners for the
+        demo and the collision sweep, which replay them; `carry_track_ys` the cup's Y at every track or lift move made
+        with the pump on (ground truth, for the rule's test)."""
+        here = (self.x_mm, self.y_mm, self.level)
+        self.path = M.travel_path(here, to, carrying=self.pump)
+        for kind, seconds in M.travel_segments(here, to, carrying=self.pump):
+            self._charge(kind, seconds)
+        if self.pump:
+            for (x0, y0, l0), (x1, y1, l1) in zip(self.path, self.path[1:]):
+                if x1 != x0 or l1 != l0:
+                    self.carry_track_ys.append(max(y0, y1))
 
     def _need_tray(self, pocket_id: int) -> None:
         if pocket_id not in self.trays:

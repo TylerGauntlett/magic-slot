@@ -3,13 +3,13 @@ id: T-0132
 title: Keep the write token away from pull-request code in the blueprint-diff job, and prove both picture paths
 lane: demo
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/demo.yml, demo/publish_pictures.sh, demo/README.md, lanes/demo/findings/T-0132.md]
-claimed_by:
+claimed_by: R-20261205-1224-worker
 ---
 
 ## Goal

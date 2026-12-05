@@ -1,6 +1,6 @@
 # The service's pick-and-place state machine
 
-Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05). Owner: `app`. Incremental tier: detail under the app lane's headline
+Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05). Owner: `app`. Incremental tier: detail under the app lane's headline
 decisions, reviewed by the synthesizer.
 
 The firmware can move, grip and touch, but it cannot decide anything from what it has just measured (finding
@@ -21,7 +21,10 @@ python3 software/service/soak_report.py      # the table in section 9
 no web API. It runs on the enclosed machine of ADR-0015 and ADR-0016 (ICD-01 section 3): feed, retrieved and reject
 piles on front trays 28, 29 and 30, scratch pockets 20 and 21, the photo station at position 19 with the camera bay
 below it at position 1. `test_icd03.py` holds every firmware command it sends to ICD-03 section 1, and every error
-name it or its tests use to ICD-03 section 3.
+name it or its tests use to ICD-03 section 3. What the firmware says back is read through `motion.py`, the motion
+adapter: the `E_` name searched for inside Klipper's wrapper, Klipper's own messages by their wording, and the touch
+height turned from ICD-03's Z (zero at the top, every working height negative) into millimetres above the pocket's
+floor. `test_icd03.py` holds the adapter's names equal to section 3 (a) and its phrases to rows of 3 (b).
 
 ## 1. What the machine can sense
 
@@ -29,10 +32,10 @@ These are the only inputs. The right-hand column is where each comes from.
 
 | Signal | Meaning | Source |
 | --- | --- | --- |
-| Touch height | Height at which the cup's contact switch closed, in mm above the pocket floor | `TOUCH`, then `probe.last_probe_position` (finding T-0015) |
+| Touch height | Height at which the cup's contact switch closed, in mm above the pocket floor | `TOUCH`, then `gcode_macro _CC` variable `touch_z` (ICD-03 section 2, since T-0109; not `probe.last_probe_position`). That is Z_motion, 0 at the lift's home switch and negative below it; the service subtracts the pocket's floor Z from its floor table, seeded from the drawings (−42.3 mm on the top level, −142.3 on the bottom, a tray's 1.8 higher [derived from assumed: ICD-03 section 5, finding T-0065]) until calibration measures each floor (ICD-03 section 6 e, f) |
 | Vacuum | Whether something is sealed to the cup. One card and two read the same (ADR-0002 D6) | Sensor on the Pi's I2C bus (ADR-0012) |
 | Camera | The printing of the card over the photo station, or "no match" | ICD-06; the station is passed only on the way out of the feed tray and during a re-verify (ADR-0013) |
-| Motion error | A command was refused, timed out, or the firmware shut down | Moonraker error text, `notify_klippy_shutdown` (finding T-0015) |
+| Motion error | A command was refused, timed out, or the firmware shut down | Moonraker error text, `notify_klippy_shutdown` (finding T-0015). The adapter searches the text for an ICD-03 section 3 (a) name anywhere (Klipper wraps it), else for Klipper's own wording (3 b); a shutdown is told by the firmware state, never by text (3 c) |
 | Homed | Whether the firmware still knows where the axes are | `toolhead.homed_axes` |
 | Tray seated | Each of the three front trays (feed, retrieved, reject) is pushed fully in, within 0.7 mm [assumed, ADR-0015] | A switch per tray, read by the Pi (ADR-0015 addendum 2; the twin's `tray_seated`). Read as a level before every cycle, and as events (`tray_opened`, `tray_closed`) |
 
@@ -50,10 +53,20 @@ A touch is sorted into one of five classes. `t` is one card, 0.305 mm [verified:
 since. It is never count × 0.305 mm, except for a pocket that has never been touched (T-0041, rule a). When the
 cup carries a card, one card is added.
 
-**Second touch.** A first disagreement is not believed: the head lifts and touches again, and only the second
-reading is classified. A height check is the difference of two noisy touches; requiring two disagreements in a row
-cut false alarms in the soak from 17.7 to 4.0 suspect pockets per run at 0.05 mm noise (section 9). Klipper's
-`PROBE` can do this in one command (samples with a tolerance and retries, finding T-0015); `fw` may prefer that.
+**Second touch.** A first disagreement is not believed: the service sends `TOUCH` again with the head still down
+(the firmware backs off 3 mm itself, ICD-03 section 1; no `LIFT`), and only the second reading is classified. A height check is the difference of two noisy touches; requiring two disagreements in a row
+cut false alarms in the soak from 17.7 to 4.0 suspect pockets per run at 0.05 mm noise (section 9). `TOUCH SAMPLES=3`
+is a different check (touches agreeing with each other, not with the catalog) and as configured is refused 21 % of
+the time at 0.030 mm noise (finding T-0104), so the service does not send it.
+
+**`TOUCH EXPECT=` is not sent yet.** ICD-03 says the service should send it, never lower than the stored touch plus
+a carried card. It waits for the twin to model it (T-0140) and for its fast approach to be guarded against a card
+lodged in the mouth (T-0137). Until then every touch is the slow one, bounded 2.0 mm under the empty floor [assumed].
+
+**Homing first.** The firmware releases its motors after 600 s with no command, never while the pump runs (ICD-03
+section 4), and after any probe error it refuses everything with `E_NOT_HOMED` until `HOME` (T-0109). So before a
+cycle's first move, and before any recovery touch, the service sends `HOME` if `toolhead.homed_axes` is not `xyz` or
+if it has seen a probe error or an `E_NOT_HOMED` since its last `HOME`.
 
 ## 2. What the service keeps across restarts
 
@@ -98,13 +111,13 @@ journal says it is in the air.
 
 ## 4. States and transitions
 
-`IDLE` holds nothing and is the only state a cycle starts from. `JAMMED` and `LOOSE` wait for a person and survive a restart.
+`IDLE` holds nothing and is the only state a cycle starts from. `JAMMED` and `LOOSE` wait for a person and survive a restart. `FAULT` waits for a person to look at the machine itself (a cup switch that cannot be trusted, a failed `HOME`); it is not kept across a restart, because the restart's own `HOME` and touches find the same fault again.
 
 | From | Signal | To | When | What the service does | Checked by |
 | --- | --- | --- | --- | --- | --- |
 | `BOOT` | `journal_empty` | `IDLE` | Service start, no cycle recorded | Rebuild `placement` by replay (ICD-05 3.3); forget the three tray heights; `HOME` | `test_intake_ends_when_the_feed_pile_is_empty` |
 | `BOOT` | `journal_found` | `RECOVER` | Service start, a cycle is recorded | Go to section 7 | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
-| `IDLE` | `start` | `TO_SRC` | A job asks for a cycle; all trays seated; neither pocket suspect (or the cycle is a `reverify`/`resolve`, or forced by a person) | `GOTO_POCKET src`, `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty` |
+| `IDLE` | `start` | `TO_SRC` | A job asks for a cycle; all trays seated; neither pocket suspect (or the cycle is a `reverify`/`resolve`, or forced by a person) | `HOME` first if the firmware is not homed (idle release) or a probe error is pending; `GOTO_POCKET src`, `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty`, `test_a_job_after_an_idle_park_sends_home_first` |
 | `IDLE` | `refused_suspect` | `IDLE` | Source or destination is suspect | Refuse; the job gets `suspect` | `test_rule4_a_suspect_pocket_is_not_picked_from_or_filed_onto` |
 | `IDLE` | `tray_open` | `TRAY_OPEN` | A tray switch opens, or reads open before a cycle (a tray whose latch missed) | Forget that tray pocket's height; refuse cycles | `test_a_tray_open_stops_cycles_and_forgets_that_piles_height`, `test_a_tray_that_did_not_latch_is_read_from_its_switch_and_stops_cycles` |
 | `TRAY_OPEN` | `trays_seated` | `IDLE` | All trays seated again | none | `test_a_tray_open_stops_cycles_and_forgets_that_piles_height` |
@@ -114,7 +127,7 @@ journal says it is in the air.
 | `TO_SRC` | `touch_floor_input` | `IDLE` | `floor` on the feed tray | `LIFT`; job gets `input_empty`. **This is how intake ends** | `test_intake_ends_when_the_feed_pile_is_empty` |
 | `TO_SRC` | `touch_floor_reverify` | `IDLE` | `floor` during `reverify` | `LIFT`; the pocket has been emptied (section 6) | `test_reverify_corrects_a_pocket_and_clears_it` |
 | `TO_SRC` | `touch_floor_empty` | `IDLE` | `floor` where the catalog also has no card, or during `resolve`/forced | `LIFT`; job gets `empty` | `test_a_forced_move_that_finds_the_floor_stops_with_empty` |
-| `TO_SRC` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_motion_error_before_anything_is_gripped_just_rehomes` |
+| `TO_SRC` | `motion_error` | `RECOVER` | A command failed (the first `HOME` included) | Section 7 | `test_motion_error_before_anything_is_gripped_just_rehomes`, `test_a_failed_home_stops_until_a_person_clears_it` |
 | `GRIP` | `vacuum_ok` | `CARRY` | Vacuum present after `LIFT` | Lower the source's stored height by one card; journal `carrying` | `test_retrieve_digs_delivers_and_restores` |
 | `GRIP` | `no_vacuum_retry` | `TO_SRC` | No vacuum; fewer than 3 attempts [assumed] | `RELEASE`; `TOUCH` again | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket` |
 | `GRIP` | `no_vacuum_final` | `IDLE` | No vacuum on the third attempt | `RELEASE`; clear journal; mark the source suspect (`pick_failed`; not the feed tray); job gets `missed` | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket` |
@@ -132,7 +145,7 @@ journal says it is in the air.
 | `TO_DST` | `touch_mouth_card_held` | `TO_DST` | `mouth`, card still on the cup, first time | `LIFT`; approach again (a fresh `GOTO_POCKET` re-centres the head) | `test_a_blocked_mouth_is_tried_again_and_the_card_placed` |
 | `TO_DST` | `divert_to_reject` | `TO_DST` | `mouth`, card still held, second time | Mark the destination suspect (`obstructed`); the destination becomes the reject tray | `test_a_mouth_blocked_twice_diverts_the_card_to_the_reject_tray` |
 | `TO_DST` | `reject_blocked` | `JAMMED` | The reject tray is blocked as well | Mark it suspect (`obstructed`); lower, `RELEASE`, `LIFT`; journal `jammed` | `test_reject_tray_blocked_as_well_waits_for_a_person` |
-| `TO_DST` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers` |
+| `TO_DST` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers`, `test_a_probe_error_with_the_card_held_homes_then_finishes_the_move` |
 | `IDLE` | `one_high_after_transfer` | `CONFIRM` | A `transfer` between two trusted pockets was placed one card high | `GOTO_POCKET src`, `TOUCH`, `LIFT` | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_confirms_double` | `IDLE` | The source reads two cards lower than before the pick | Write a `correction` moving the next card of the source to just under the moved card; append `verified` (`double_confirmed`) for both pockets | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_denies_double` | `IDLE` | The source reads exactly one card lower | Append `verified` (`height_ok`) for the source; the destination stays suspect | `test_rule2_one_high_but_the_source_disagrees_leaves_the_destination_suspect` |
@@ -145,7 +158,10 @@ journal says it is in the air.
 | `RECOVER` | `nothing_in_flight` | `IDLE` | No journal row | `HOME` | `test_motion_error_before_anything_is_gripped_just_rehomes` |
 | `RECOVER` | `still_waiting` | `JAMMED` | Journal phase is `jammed` | `HOME`; show the prompt again | `test_jam_waits_for_a_person_then_logs_the_move` |
 | `RECOVER` | `still_waiting` | `LOOSE` | Journal phase is `loose` | `HOME`; show the prompt again | `test_a_card_dropped_in_transit_is_noticed_before_the_place` |
-| `RECOVER` | `card_still_held` | `CARRY` | Firmware still homed and vacuum present | `LIFT`; continue the cycle from `CARRY` | `test_service_restart_with_the_card_still_on_the_cup_finishes_the_move` |
+| `RECOVER` | `card_still_held` | `CARRY` | Vacuum present, and the firmware still homed or only refusing until `HOME` (a probe error, `E_NOT_HOMED`, a fault a person has cleared) | `HOME` if one is owed (the card stays on the cup); `LIFT`; continue the cycle from `CARRY` | `test_service_restart_with_the_card_still_on_the_cup_finishes_the_move`, `test_a_probe_error_with_the_card_held_homes_then_finishes_the_move` |
+| `RECOVER` | `switch_failed` | `FAULT` | Klipper's `No trigger on … after full movement` in reply to `TOUCH` (no `EXPECT` was sent, so ICD-03 section 3 b says the switch has failed), or `Probe triggered prior to movement` | `HOME`; a card on the cup stays there with the pump on; the job gets `fault`; the app asks a person to check the cup switch | `test_a_touch_that_never_trips_stops_the_machine_until_a_person_fixes_the_switch`, `test_a_switch_that_fails_with_a_card_held_keeps_the_card_until_it_is_fixed` |
+| `RECOVER` | `home_failed` | `FAULT` | `HOME` failed (ICD-03 section 3 b): Klipper has switched the motors off | Nothing more is sent; the job gets `fault`; the app asks a person to look | `test_a_failed_home_stops_until_a_person_clears_it` |
+| `FAULT` | `person_repaired` | `RECOVER` | The person says the machine is fixed | Section 7 again, `HOME` first | `test_a_touch_that_never_trips_stops_the_machine_until_a_person_fixes_the_switch`, `test_a_failed_home_stops_until_a_person_clears_it` |
 | `RECOVER` | `card_in_source_mouth` | `JAMMED` | After `HOME`, the source reads `mouth` | Mark the source suspect (`jam`); journal `jammed` | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `RECOVER` | `card_at_source` | `IDLE` | The source reads its height from before the pick | Clear the journal; nothing happened | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `RECOVER` | `card_in_destination_mouth` | `JAMMED` | The destination reads `mouth` | Mark the destination suspect (`jam`); journal `jammed` with the move pending | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
@@ -249,10 +265,14 @@ camera never fails on a real card.
 A power cut or firmware shutdown switches the pump and valve off (finding T-0015), so a card on the cup falls. The
 firmware forgets its position. What the service knows is the journal row.
 
+0. If the error was Klipper's "No trigger" or "Probe triggered prior to movement" in reply to `TOUCH`: `HOME` and
+   stop in `FAULT` (the switch cannot be trusted). If `HOME` itself failed: stop in `FAULT` with nothing more sent.
+   A person looks, says it is fixed, and recovery starts again here. After any other probe error, or an
+   `E_NOT_HOMED`, a `HOME` is owed: it is sent before the next move.
 1. If the journal is empty: `HOME`, done. Nothing was in the air.
 2. If the phase is `jammed` or `loose`: `HOME` and show the same prompt again.
-3. If the firmware is still homed and the vacuum is present, only the service stopped. The card is still on the cup:
-   `LIFT` and continue the cycle. An intake card that was not yet photographed goes to the station first.
+3. If the firmware is still homed (or only owes a `HOME`) and the vacuum is present, the card is still on the cup:
+   `HOME` if one is owed (it keeps the card on the cup), `LIFT` and continue the cycle. An intake card that was not yet photographed goes to the station first.
 4. Otherwise restart the firmware if it is shut down, `HOME`, and look for the card with empty-cup touches:
 
 | Touch | Reading | Conclusion | Catalog |
@@ -291,7 +311,7 @@ homing sequence, not this state machine.
 | `missed`, `jam_at_source` | Nothing moved; the pocket is marked | Re-plan; tell the user |
 | `jam`, `loose` | The machine is waiting for a person | Pause the job; resume after the prompt |
 | `tray_open` | A tray is out | Wait |
-| `fault` | Recovery ran and could not finish the cycle | Read the state: `IDLE` → re-plan; otherwise as `jam`/`loose` |
+| `fault` | Recovery ran and could not finish the cycle | Read the state: `IDLE` → re-plan; `FAULT` → pause and ask a person to look at the machine (`fault_cleared` when done); otherwise as `jam`/`loose` |
 
 The planner must also: offer a second pocket with every intake (rule 6); keep the two scratch pockets and one
 storage pocket empty and trusted between jobs; never plan a move that returns a card to the pocket it just left;
@@ -307,24 +327,28 @@ resolved by height alone and the app must ask. That screen flow belongs to the a
 `soak_report.py` runs the same job as `simulation/twin/soak.py` (300 cards in, 15 pulled) through this machine on
 the enclosed layout, then re-verifies every suspect pocket. Averages over 20 seeds. Fault rates are the twin's
 `ASSUMED_RATES` (missed 2 %, double 1 %, jam 0.5 %), invented round numbers [assumed]. The table says what the logic
-does at those rates, nothing about the real machine. [measured: T-0092 run, `python3 software/service/soak_report.py`]
+does at those rates, nothing about the real machine. [measured: T-0105 run, `python3 software/service/soak_report.py`]
 
 | touch noise (mm, 1 sigma) | doubles | missed | jams | suspect before re-verify | wrong and unmarked before | suspect after | wrong after |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.0 | 5.85 | 11.65 | 2.55 | 0.10 | 0.00 | 0.00 | 0.00 |
-| 0.02 | 6.05 | 10.90 | 2.85 | 0.00 | 0.00 | 0.00 | 0.00 |
-| 0.03 | 5.85 | 10.50 | 2.75 | 0.05 | 0.00 | 0.00 | 0.00 |
-| 0.05 | 4.40 | 10.05 | 2.90 | 4.60 | 0.60 | 0.25 | 0.60 |
+| 0.0 | 5.40 | 11.60 | 2.70 | 0.05 | 0.00 | 0.00 | 0.00 |
+| 0.02 | 5.05 | 9.35 | 2.95 | 0.00 | 0.00 | 0.00 | 0.00 |
+| 0.03 | 5.30 | 9.40 | 2.80 | 0.00 | 0.00 | 0.00 | 0.00 |
+| 0.05 | 5.20 | 9.10 | 2.55 | 3.85 | 0.35 | 0.10 | 0.35 |
 
 - Up to 0.03 mm the catalog ends exactly right in all 20 runs, and almost no pocket is ever suspect. The reference
   controller, which marks and carries on, ends the same job with 13.6 suspect pockets (finding T-0041).
-- At 0.05 mm a noisy touch occasionally hides a real double (0.60 wrong pockets per run that nothing marked). No
+- At 0.05 mm a noisy touch occasionally hides a real double (0.35 wrong pockets per run that nothing marked). No
   rule here can fix that: it is the measurement. `lanes/qa/thresholds.md` TH-H2 fails a head above 0.050 mm and
   passes 0.030 to 0.050 only with a median of three touches.
 - The 0.05 mm row moved from the open-wall run (T-0059: 4.00 suspect, 0.35 wrong, 0.00 suspect after) for two
   reasons: the threshold is now TH-H1's 0.15 mm instead of half a card, 0.1525 mm (with the old figure the same
   enclosed run gives 3.80, 0.50 and 0.00), and the twin's random stream differs on another layout. The 0.25
   suspect after is the soak's own limit: in 2 of 20 runs its re-verify loop found no two empty, trusted pockets left.
+- T-0105 moved every row again (T-0092's 0.05 mm row read 4.60, 0.60, 0.25, 0.60): the second touch is now sent with
+  the head down instead of after a `LIFT`, so it no longer travels back up and draws the twin's faults a second time,
+  and the twin's random stream shifts with it. Fault counts move by about a card either way at every noise level, so
+  read the change as the stream's, not as a better machine; the conclusions above hold on both runs.
 
 ## 10. Limits
 
@@ -335,5 +359,12 @@ does at those rates, nothing about the real machine. [measured: T-0092 run, `pyt
   switches, power loss and a card that stays on the cup at a blocked mouth (T-0063). The twin is still not
   evidence for contact physics: whether a blocked mouth really leaves the card on the cup is B-002's question.
 - The "specified but not in the model" table of section 4 still holds: the model runs one command at a time.
+- `TOUCH EXPECT=` is not sent (section 1). When it is (after T-0137 and T-0140), a "No trigger" under `EXPECT` means
+  `HOME` and touch again without it, and only a second one means `FAULT`; `switch_failed` then gains that condition.
+- A `HOME` that fails at service start (`BOOT`) or after a loose card is confirmed (`LOOSE`) is not modelled: the
+  error reaches the caller. Both are the same `FAULT` as in recovery; two rows when the service is written.
+- The floor table is the drawings' until the calibration job (T-0131) measures each floor; a floor that is off moves
+  every height in that pocket alike, so touch-against-touch comparisons are unaffected and only the empty-floor
+  (`floor`) class and the never-touched estimate (count × t) see it.
 - Three states of the world are indistinguishable by height and are treated alike: a double pick, a card someone
   added by hand, and a pocket that was already one card off.

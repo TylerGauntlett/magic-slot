@@ -171,6 +171,9 @@ const S = DATA.stats;
 const TIGHT = DATA.clearance && DATA.clearance.tightest;
 document.getElementById("stats").innerHTML = [
   ["Machine time", `${Math.floor(S.machine_seconds / 60)} min ${S.machine_seconds % 60} s`],
+  // where that time goes, by command kind, from the twin's own clock (T-0082, shown by T-0111); largest first
+  ["Where it goes", `<span id="timeBy" title="Seconds of machine time per kind of command, from the twin (simulation/twin, time_by); assumed axis limits">` +
+    Object.entries(S.time_by || {}).map(([k, v]) => `${k} ${Math.round(v)} s (${Math.round(100 * v / S.machine_seconds)} %)`).join("<br>") + `</span>`],
   ["Commands", S.frames], ["Pick attempts", S.picks], ["Retried picks", S.retries],
   ["Cards in machine", S.cards], ["Catalog = machine", S.catalog_matches_machine ? "yes" : "NO"],
 ].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("") +
@@ -629,7 +632,17 @@ function applyPose(p) {                         // every instance moves by the c
 }
 // Between levels the beam cannot pass through a bin floor and cannot retract (ADR-0016): run to the lift tower, ride the mast, run back.
 const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
-function along(a, b, e) {
+// A travel the twin made goes through the corners it reports (frame "path", motion frame; T-0123): by the well for a
+// level change, and with a card on the cup back to the rear row before the track moves (ADR-0016 Amendment 1).
+const corners = fr => (fr.path || []).slice(1, -1).map(([x, y, lv]) => ({ x: K.park_mm[0] + x, y: K.park_mm[1] - y, z: travelZ(lv) }));
+function alongPath(pts, e) {
+  const len = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y, p.z - pts[i].z)), total = len.reduce((s, d) => s + d, 0);
+  let d = Math.max(0, Math.min(1, e)) * total;
+  for (let i = 0; i < len.length; i++) { if (d <= len[i] || i === len.length - 1) { const k = len[i] ? d / len[i] : 1; return { x: lerp(pts[i].x, pts[i + 1].x, k), y: lerp(pts[i].y, pts[i + 1].y, k), z: lerp(pts[i].z, pts[i + 1].z, k) }; } d -= len[i]; }
+  return Object.assign({}, pts[pts.length - 1]);
+}
+function along(a, b, e, via) {
+  if (via && via.length) return alongPath([a, ...via, b], e);
   if (levelOf(a.z) === levelOf(b.z)) return { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), z: lerp(a.z, b.z, e) };
   const safe = z => travelZ(levelOf(z));
   if (e < 0.35) return { x: lerp(a.x, WX, e / 0.35), y: a.y, z: lerp(a.z, safe(a.z), e / 0.1) };
@@ -638,7 +651,7 @@ function along(a, b, e) {
 }
 
 // ---------- playback ----------
-let idx = 0, playing = false, t0 = 0, from = Object.assign({}, PARK), to = Object.assign({}, PARK);
+let idx = 0, playing = false, t0 = 0, from = Object.assign({}, PARK), to = Object.assign({}, PARK), via = [];
 const scrub = document.getElementById("scrub"); scrub.max = F.length - 1;
 const phasesEl = document.getElementById("phases");
 phasesEl.innerHTML = PHASES.map(p => `<div class="phase" data-k="${p.key}"><span class="dot"></span><div>${p.title}<small>${p.sub}</small></div></div>`).join("");
@@ -674,6 +687,7 @@ function go(i, jump = false) {
   idx = Math.max(0, Math.min(F.length - 1, i));
   from = Object.assign({}, jump ? target(F[idx]) : pose);
   to = target(F[idx]);
+  via = jump ? [] : corners(F[idx]);
   t0 = performance.now();
   render(idx);
   if (jump) for (const id in trays) trays[id].slide = trays[id].target;
@@ -699,7 +713,7 @@ controls.target.set(0, LOOK_AT - 15, 0);
 function loop(now) {
   const k = Math.min(1, (now - t0) / stepMs());
   const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-  pose = along(from, to, e);
+  pose = along(from, to, e, via);
   if (explodeK !== explodeTo) explodeK = Math.abs(explodeTo - explodeK) < 0.01 ? explodeTo : explodeK + (explodeTo - explodeK) * 0.12;
   for (const id in trays) { const t = trays[id]; t.slide += (t.target - t.slide) * Math.min(1, 0.07 * speed()); }
   applyPose(pose);

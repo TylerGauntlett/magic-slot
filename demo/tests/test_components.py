@@ -7,6 +7,7 @@ checks bite, by breaking a copy of the inventory and expecting each break to be 
 """
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -200,3 +201,43 @@ def test_a_stale_snapshot_of_cad_is_caught():
     old = copy.deepcopy(CAD)
     old["instances"]["track_rail"]["box"][2] -= 17.0               # where T-0103 had the rail
     assert any("track_rail" in p for p in build.stale_against(asm, old))
+
+
+# ---- evidence tags mean what CLAUDE.md says (T-0111) ----
+
+def tagged(entry_id, tag):
+    doc = copy.deepcopy(DOC)
+    next(e for e in doc["components"] + doc["paths"] if e["id"] == entry_id)["size_tag"] = tag
+    return build.tag_problems(doc, today="2026-12-05")
+
+
+def test_every_verified_tag_cites_a_page_and_a_date():
+    assert build.tag_problems(DOC) == []
+    assert tagged("cup", "[verified: https://example.com/part, 2026-12-04] pad 13 mm") == []
+
+
+def test_a_repo_file_or_by_name_is_not_verification():
+    assert tagged("cup", "[verified: release/bom/bom.csv S-005 row, 2026-12-04] pad 13 mm")
+    assert tagged("cup", "[verified: docs/decisions/ADR-0002.md, 2026-12-04] pad 13 mm")
+    assert tagged("cup", "[assumed] 26 mm; 13 mm pad [verified by name, ADR-0002]")      # anywhere in the text, not only first
+
+
+def test_a_verified_tag_needs_its_date_and_no_extra_words_inside():
+    assert tagged("cup", "[verified: https://example.com/part] pad 13 mm")
+    assert tagged("cup", "[verified: https://example.com/part, 2026-12-04, via ADR-0002] pad 13 mm")
+    assert tagged("cup", "[verified: https://example.com/part, 2027-01-01] pad 13 mm")     # read on a day still to come
+
+
+def test_an_envelope_opens_with_its_tag():
+    assert tagged("cup", "pad 13 mm [assumed]")
+    assert tagged("cup", "[measured: B-002] pad 13.1 mm") == []
+
+
+def test_the_counts_follow_the_opening_tag():
+    c = build.tag_counts(DOC)
+    assert sum(c.values()) == len(DOC["components"]) + len(DOC["paths"])
+    record = (build.ROOT / "lanes" / "demo" / "RECORD.md").read_text()
+    stated = re.search(r"(\d+) of (\d+) envelopes rest on a looked-up page \(`\[verified`\); (\d+) are `\[assumed\]`", record)
+    assert stated, "lanes/demo/RECORD.md no longer states the tag counts in the agreed sentence"
+    assert [int(g) for g in stated.groups()] == [c["verified"], sum(c.values()), c["assumed"]], \
+        "lanes/demo/RECORD.md states other tag counts than demo/components.json has"

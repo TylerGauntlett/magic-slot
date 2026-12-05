@@ -14,6 +14,10 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 > `demo/components.json` places can now name a `model` (ADR-0026 decision 4). 21 of the 57 bought parts are models;
 > 36 parts and 22 runs are still envelopes (table below).
 
+> **Status note (R-20261205-0846-worker-demo, T-0111).** No headline decision changes. The page is now tested in CI
+> (load and click), `[verified]` means a page and a date for that exact part (enforced), and 17 envelopes were
+> looked up; the counts below are the file's. The phone and its no-screen test still wait on ADR-0025 (T-0125).
+
 > **Status note (R-20261205-0802-synth, 2026-12-05).** Merged this run: T-0083 (CI renders the pictures and comments before/after on pull requests), T-0110 (bought parts take their place from cad through `demo/cad_positions.json`), T-0127 (ADR-0026; motors, rails and mast as real models). Review notes for T-0134: the cable loops are still stated twice; the counts below disagree (28 designed, 31 placed from cad; 18 conflicts, not 11); "adding a screen" is no longer a re-approval item (O-2). T-0132 narrows the write token in `blueprint-diff`.
 
 > **Status note (R-20261205-0220-worker, T-0127, 2026-12-05).** Headline decision 1 is rewritten for Tyler's override
@@ -32,7 +36,7 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 > **Status note (R-20261205-0150-worker, T-0110).** The three points the synthesizer raised are folded in: cad's
 > positions now win (decision 2, rewritten); "designed" has one meaning, drawn in `cad/` (`demo/README.md`); on cad's
 > rail heights conflict 1 is gone (4.0 mm between the lift screw and the top guide rail) and conflict 2 stands
-> (6.5 mm overlap). The tag counts are still T-0111's.
+> (6.5 mm overlap). The tag counts are corrected by T-0111 (below).
 
 ## Summary
 
@@ -157,10 +161,12 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
 ## What is proven, and how
 
 - Every row of `release/bom/bom.csv` is drawn or excluded with a reason: `build.py --check` in the `demo` workflow.
-- Each check bites: `demo/tests/test_components.py`, 11 tests, each breaking a copy of the inventory.
+- Each check bites: `demo/tests/test_components.py` (25 tests), each breaking a copy of the inventory. Since T-0111 the
+  `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
+  real click on a bought part and on a printed piece identifies it.
 - The page loads and draws without errors, and a click identifies a part: checked in headless Chromium in run
   R-20261204-1819-worker (not yet a CI step).
-- 34 of 79 envelopes rest on a looked-up figure; 45 are `[assumed]`. No position is proven: nothing has been built.
+- 46 of 79 envelopes rest on a looked-up page (`[verified`); 33 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 

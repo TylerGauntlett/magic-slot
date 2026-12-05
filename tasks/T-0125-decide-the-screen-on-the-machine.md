@@ -3,13 +3,13 @@ id: T-0125
 title: Decide the screen on the machine and record the requirement change (ADR-0025)
 lane: sys
 phase: F1
-status: todo
+status: review
 priority: 1
 model: fable
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0025-screen-on-the-machine.md, docs/REQUIREMENTS.md, docs/ARCHITECTURE.md, docs/decisions/ADR-0022-demo-lane.md, lanes/sys/findings/T-0125.md]
-claimed_by:
+claimed_by: R-20261205-0902-worker
 ---
 
 ## Goal
@@ -26,12 +26,12 @@ Tyler wants a screen attached to the machine that lets you see the catalog, "sim
 
 ## Acceptance criteria
 
-- [ ] ADR-0025 chooses the class of screen (for example a DSI or HDMI touch panel on the Pi against a small serial display), its size and how it is driven, with at least two stocked candidates looked up (price, power draw, size, each `[verified: url, date]`), and what it costs the Pi 4 in pins, power and load
-- [ ] It says what the screen shows and does for the MVP (catalog search and browse at least; whether it can start an intake or a retrieval; whether the phone app stays the main way in) and where on the machine it sits, each as a judgment call with the alternative and the cost to switch
-- [ ] `docs/REQUIREMENTS.md` and `docs/ARCHITECTURE.md` carry the change with a change-log line naming Tyler's words and date; ADR-0022 decision 5 is marked superseded
-- [ ] The finding proposes one task each for app (screens and kiosk mode), elec (power and connection), bom (register row), cad (mount and cable way) and demo (draw it; retire the "no screen" phone note and its test)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] ADR-0025 chooses the class of screen (for example a DSI or HDMI touch panel on the Pi against a small serial display), its size and how it is driven, with at least two stocked candidates looked up (price, power draw, size, each `[verified: url, date]`), and what it costs the Pi 4 in pins, power and load
+- [x] It says what the screen shows and does for the MVP (catalog search and browse at least; whether it can start an intake or a retrieval; whether the phone app stays the main way in) and where on the machine it sits, each as a judgment call with the alternative and the cost to switch
+- [x] `docs/REQUIREMENTS.md` and `docs/ARCHITECTURE.md` carry the change with a change-log line naming Tyler's words and date; ADR-0022 decision 5 is marked superseded
+- [x] The finding proposes one task each for app (screens and kiosk mode), elec (power and connection), bom (register row), cad (mount and cable way) and demo (draw it; retire the "no screen" phone note and its test)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

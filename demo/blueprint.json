@@ -48,7 +48,12 @@
     "lift_screw": ["lift-screw"],
     "lift_carriage": ["lift-plate"],
     "reach_motor": ["reach-motor"],
-    "beam": ["beam"]
+    "beam": ["beam"],
+    "track_wheels_front": ["cart-wheel-1", "cart-wheel-2"],
+    "track_wheels_rear": ["cart-wheel-3", "cart-wheel-4"],
+    "coupler": ["lift-coupler"],
+    "lift_wheels_left": ["lift-wheel-1", "lift-wheel-3"],
+    "lift_wheels_right": ["lift-wheel-2", "lift-wheel-4"]
   },
   "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope"]
 }

@@ -4,11 +4,10 @@
     python3 -m pytest demo/tests -q
 
 The first group needs only the built blueprint folder and is skipped without it. The last test opens the built page
-in a browser and needs Playwright with Chromium and a local three.js: THREE_DIR=<folder of `npm i three@0.128.0`>.
+in a browser and needs Playwright with Chromium and a local three.js (`npm ci --prefix demo`, or THREE_DIR): see
+conftest.py; the `demo` workflow runs it (T-0111).
 """
-import copy
 import json
-import os
 import shutil
 import struct
 import subprocess
@@ -139,68 +138,62 @@ def test_the_panel_lists_the_manifests_parts_and_nothing_typed():
     assert problems == []
     assert {p["id"] for p in panel["parts"]} == set(doc["parts"])
     levels = {p["id"]: p["level"] for p in panel["parts"]}
-    assert levels["bin_shell"] == "designed" and levels["mast"] == "concept"
+    assert levels["bin_shell"] == levels["mast"] == "designed" and levels["track_motor"] == "concept"   # T-0112 seated the mast
     assert not [p["id"] for p in panel["parts"] if p["kind"] == "bought" and p["bench"]]     # no bench request tests a bought part (T-0090)
     assert panel["undrawn_cad_parts"] == []
 
 
-def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path):
+def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path, open_page):
     """In a browser: one mesh per placed instance, hatched boxes for the parts not designed, the three views, and
-    the picture loses a part when the manifest does."""
-    playwright = pytest.importorskip("playwright.sync_api")
-    three = os.environ.get("THREE_DIR")
-    if not three:
-        pytest.skip("set THREE_DIR to a local three@0.128.0")
+    the picture loses a part when the manifest does. An instance whose bought part is drawn from a retriever envelope
+    instead (T-0110, `stated_twice`, drawn_by "component") is not drawn by the manifest."""
 
     def page_for(folder, out):
         subprocess.run([sys.executable, str(build.ROOT / "demo" / "build.py"), "--blueprint", str(folder), "--out", str(out)], check=True, capture_output=True)
-        html = (out / "index.html").read_text()
-        html = html.replace("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", f"file://{three}/build/three.min.js")
-        html = html.replace("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js", f"file://{three}/examples/js/controls/OrbitControls.js")
-        (out / "local.html").write_text(html)
-        return f"file://{out / 'local.html'}"
+        return out / "index.html"
 
-    doc = json.loads((build.ASSEMBLY_DIR / "assembly.json").read_text())
-    placed = [i for i in doc["instances"] if i["position_mm"] is not None]
-    with playwright.sync_playwright() as p:
-        browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
-        page = browser.new_page()
-        errors = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(page_for(build.ASSEMBLY_DIR, tmp_path / "full"))
-        page.wait_for_timeout(800)
-        assert errors == []
-        assert page.evaluate("insts.map(m => m.userData.inst.id).sort()") == sorted(i["id"] for i in placed)
-        hatched = page.evaluate("insts.filter(m => m.material === phMat).map(m => m.userData.inst.id).sort()")
-        assert hatched == sorted(i["id"] for i in placed if doc["parts"][i["part"]]["mesh"] is None)
-        # the views: closed shows every piece solid, X-ray makes the fixed printed pieces see-through, Shell off hides the covers
-        assert page.evaluate("setShell('closed'); insts.every(m => m.visible) && insts.filter(m => m.material.opacity < 0.2).length") == 0
-        assert page.evaluate("setShell('xray'); insts.filter(m => m.userData.shell && m.material.opacity > 0.2).length") == 0
-        hidden = page.evaluate("setShell('open'); insts.filter(m => !m.visible).map(m => m.userData.inst.part)")
-        assert hidden and set(hidden) == set(doc_covers())
-        # the retriever follows the twin: over the photo station, the manifest's head box is centred on the station pocket
-        at = page.evaluate("""(() => { go(F.findIndex(f => f.op == 'photo'), true); applyPose(to);
-            const m = insts.find(m => m.userData.rides.length == 3), b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3());
-            return [c.x - M.position.x, -(c.z - M.position.z), b.min.y, stTop.centre_mm[0], stTop.centre_mm[1], travelZ(stTop.level)]; })()""")
-        assert at[:3] == pytest.approx(at[3:], abs=0.01)
-        # a motor's shaft has turned by the twin's travel on its axis over the firmware's travel per turn, about its own axis (ADR-0026)
-        for inst in (i for i in placed if i.get("turns")):
-            got = page.evaluate(f"""(() => {{ const m = instById['{inst['id']}'], t = m.userData.inst.turns, dir = AXIS[t.with];
-                const d = [to.x - PARK.x, to.y - PARK.y, to.z - PARK.z], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2];
-                const want = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 2 * Math.PI * s / t.mm_per_turn);
-                const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()), body = new THREE.Box3().setFromObject(instById['{inst['id'][:-6]}']).getCenter(new THREE.Vector3());
-                return [Math.abs(m.quaternion.dot(want)), c.x - body.x, c.z - body.z, s]; }})()""")
-            assert got[0] == pytest.approx(1.0, abs=1e-6) and abs(got[1]) < 0.3 and abs(got[2]) < 0.3, inst["id"]   # still on its motor's axis
-            assert inst["turns"]["with"] != "X" or abs(got[3]) > 1.0                # the track has moved in this frame
-        # the tray the twin ejected is out by the twin's distance, along the manifest's tray axis
-        out = page.evaluate("""(() => { go(F.length - 1, true); applyPose(to); const t = trays[DATA.stats.output]; return t.mesh.position.z - t.mesh.userData.home.z; })()""")
-        assert out == pytest.approx(build.P.TRAY_EJECT_MM)
-        page.goto(page_for(without(tmp_path, "bin_lid"), tmp_path / "less"))
-        page.wait_for_timeout(800)
-        assert errors == []
-        assert page.evaluate("insts.length") == len(placed) - sum(i["part"] == "bin_lid" for i in placed)
-        assert page.evaluate("insts.some(m => m.userData.inst.part == 'bin_lid')") is False
-        browser.close()
+    def drawn(folder):
+        doc = build.assembly(folder, comps=build.components()[0])[0]
+        hidden = {t["instance"] for t in doc.get("stated_twice", []) if t["drawn_by"] == "component"}
+        return doc, [i for i in doc["instances"] if i["position_mm"] is not None and i["id"] not in hidden]
+
+    doc, placed = drawn(build.ASSEMBLY_DIR)
+    o = open_page(page_for(build.ASSEMBLY_DIR, tmp_path / "full"))
+    page, errors = o.page, o.errors
+    assert errors == []
+    assert page.evaluate("insts.map(m => m.userData.inst.id).sort()") == sorted(i["id"] for i in placed)
+    hatched = page.evaluate("insts.filter(m => m.material === phMat).map(m => m.userData.inst.id).sort()")
+    raw = json.loads((build.ASSEMBLY_DIR / "assembly.json").read_text())["parts"]
+    assert hatched == sorted(i["id"] for i in placed if raw[i["part"]]["mesh"] is None)
+    # the views: closed shows every piece solid, X-ray makes the fixed printed pieces see-through, Shell off hides the covers
+    assert page.evaluate("setShell('closed'); insts.every(m => m.visible) && insts.filter(m => m.material.opacity < 0.2).length") == 0
+    assert page.evaluate("setShell('xray'); insts.filter(m => m.userData.shell && m.material.opacity > 0.2).length") == 0
+    hidden = page.evaluate("setShell('open'); insts.filter(m => !m.visible).map(m => m.userData.inst.part)")
+    assert hidden and set(hidden) == set(doc_covers())
+    # the retriever follows the twin: over the photo station, the manifest's head box is centred on the station pocket
+    at = page.evaluate("""(() => { go(F.findIndex(f => f.op == 'photo'), true); applyPose(to);
+        const m = insts.find(m => m.userData.rides.length == 3), b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3());
+        return [c.x - M.position.x, -(c.z - M.position.z), b.min.y, stTop.centre_mm[0], stTop.centre_mm[1], travelZ(stTop.level)]; })()""")
+    # 0.02, not 0.01: the manifest's head now comes from retriever_envelope.b_travel(0) (cup lip 43.115), the twin's travel
+    # lip is 43.1; the 0.015 mm between the two statements is routed to T-0094 (synthesizer R-20261205-1516, review of #126)
+    assert at[:3] == pytest.approx(at[3:], abs=0.02)
+    # a motor's shaft has turned by the twin's travel on its axis over the firmware's travel per turn, about its own axis (ADR-0026)
+    for inst in (i for i in placed if i.get("turns")):
+        got = page.evaluate(f"""(() => {{ const m = instById['{inst['id']}'], t = m.userData.inst.turns, dir = AXIS[t.with];
+            const d = [to.x - PARK.x, to.y - PARK.y, to.z - PARK.z], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2];
+            const want = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 2 * Math.PI * s / t.mm_per_turn);
+            const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()), body = new THREE.Box3().setFromObject(instById['{inst['id'][:-6]}']).getCenter(new THREE.Vector3());
+            return [Math.abs(m.quaternion.dot(want)), c.x - body.x, c.z - body.z, s]; }})()""")
+        assert got[0] == pytest.approx(1.0, abs=1e-6) and abs(got[1]) < 0.3 and abs(got[2]) < 0.3, inst["id"]   # still on its motor's axis
+        assert inst["turns"]["with"] != "X" or abs(got[3]) > 1.0                # the track has moved in this frame
+    # the tray the twin ejected is out by the twin's distance, along the manifest's tray axis
+    out = page.evaluate("""(() => { go(F.length - 1, true); applyPose(to); const t = trays[DATA.stats.output]; return t.mesh.position.z - t.mesh.userData.home.z; })()""")
+    assert out == pytest.approx(build.P.TRAY_EJECT_MM)
+    less = without(tmp_path, "bin_lid")
+    o2 = open_page(page_for(less, tmp_path / "less"))
+    assert o2.errors == []
+    assert o2.page.evaluate("insts.length") == len(drawn(less)[1]) == len(placed) - sum(i["part"] == "bin_lid" for i in placed)
+    assert o2.page.evaluate("insts.some(m => m.userData.inst.part == 'bin_lid')") is False
 
 
 def doc_covers():

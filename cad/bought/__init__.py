@@ -31,11 +31,12 @@ TOL = 0.01          # mm: a model must fill the box the manifest states for its 
 RAILS = {"track_rail": ("x", "S-036"), "top_guide_rail": ("x", "S-037"), "mast": ("z", "S-023")}
 # Motor: (register row, which way the shaft points in the wall frame, the stepper in machine.cfg that turns it, why that way).
 # The manifest's boxes stand every motor upright and say nothing about its shaft: the directions are lane demo's
-# judgement (finding T-0127) until cad seats the motors (T-0112, T-0089).
+# judgement (finding T-0127). T-0112 seated the lift and reach motors at retriever_envelope.py's envelopes and kept
+# both directions; the track motor waits for T-0089.
 MOTORS = {
     "lift_motor": ("S-026", +1, "Z", "stepper_z", "the leadscrew stands on it (ADR-0016)"),
-    "reach_motor": ("S-026", -1, "Y", "stepper_y", "its top is flush with the beam band's top, 1.9 mm under the bin above: "
-                                                    "the shaft can only point down (finding T-0068 4a says the same of the top level)"),
+    "reach_motor": ("S-026", -1, "Y", "stepper_y", "a pulley on an upward shaft would sit under the top guide rail on the "
+                                                    "top level (finding T-0068 item 1); down until T-0055 chooses the reach drive"),
     "track_motor": ("S-026", +1, "X", "stepper_x", "no lane has placed it; shaft up, toward the track belt's height"),
 }
 

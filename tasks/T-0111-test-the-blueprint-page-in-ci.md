@@ -3,12 +3,12 @@ id: T-0111
 title: Test the blueprint page in CI and correct the inventory's evidence tags
 lane: demo
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: []
 needs: none
 outputs: [demo/tests/, demo/preview.py, demo/components.json, .github/workflows/demo.yml, lanes/demo/findings/T-0111.md]
-claimed_by:
+claimed_by: R-20261205-0846-worker-demo
 ---
 
 ## Goal
@@ -25,13 +25,13 @@ The page that is the project's blueprint is checked by hand: the 11 tests that p
 
 ## Acceptance criteria
 
-- [ ] The `demo` workflow runs `pytest demo/tests` and a headless page load that fails on any console error and checks that one click identifies a part
-- [ ] `demo/preview.py` works without network access (a vendored or installed three.js) or fails with a message that says why
-- [ ] Every `[verified]` tag in `components.json` cites a URL and a date for that exact part; anything else is `[assumed]` or cites the register row's own tag; a test enforces the form
-- [ ] The counts in `lanes/demo/RECORD.md` match the file
-- [ ] At least ten of the `[assumed]` envelopes are looked up, or the finding names the seller that could not be reached and the route tried
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] The `demo` workflow runs `pytest demo/tests` and a headless page load that fails on any console error and checks that one click identifies a part
+- [x] `demo/preview.py` works without network access (a vendored or installed three.js) or fails with a message that says why
+- [x] Every `[verified]` tag in `components.json` cites a URL and a date for that exact part; anything else is `[assumed]` or cites the register row's own tag; a test enforces the form
+- [x] The counts in `lanes/demo/RECORD.md` match the file
+- [x] At least ten of the `[assumed]` envelopes are looked up, or the finding names the seller that could not be reached and the route tried
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
