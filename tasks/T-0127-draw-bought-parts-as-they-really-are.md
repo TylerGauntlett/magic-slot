@@ -3,7 +3,7 @@ id: T-0127
 title: Draw bought parts as they really are: choose the method, do the first family, list the rest
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 0
 model: fable
 depends_on: []
@@ -26,13 +26,13 @@ Tyler overrode C-110: "All components should be as visually similar and function
 
 ## Acceptance criteria
 
-- [ ] ADR-0026 chooses the method (parametric models in `cad/` from datasheet dimensions, against makers' STEP files fetched and converted in CI, or a mix by part family), where the models live and who owns them, their licence position, and the page-size budget; the alternative and cost to switch are a judgment call
-- [ ] What "functional" means on the page is stated per kind of part: what turns, slides, lights or switches during the replay, driven by the twin and nothing else
-- [ ] One family is done end to end at real size with real outline (suggested: the 2020 V-slot rails and the NEMA 17 motors, whose dimensions are verified), placed by cad's manifest, visible on the page, the `demo` checks and the collision sweep green, README pictures regenerated
-- [ ] Every remaining bought part and run is listed by family with the source of its dimensions and a proposed child task; nothing still drawn as a plain box is unlisted
-- [ ] The demo report's decision on how bought parts are drawn is rewritten (it is no longer C-110)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] ADR-0026 chooses the method (parametric models in `cad/` from datasheet dimensions, against makers' STEP files fetched and converted in CI, or a mix by part family), where the models live and who owns them, their licence position, and the page-size budget; the alternative and cost to switch are a judgment call
+- [x] What "functional" means on the page is stated per kind of part: what turns, slides, lights or switches during the replay, driven by the twin and nothing else
+- [x] One family is done end to end at real size with real outline (suggested: the 2020 V-slot rails and the NEMA 17 motors, whose dimensions are verified), placed by cad's manifest, visible on the page, the `demo` checks and the collision sweep green, README pictures regenerated
+- [x] Every remaining bought part and run is listed by family with the source of its dimensions and a proposed child task; nothing still drawn as a plain box is unlisted
+- [x] The demo report's decision on how bought parts are drawn is rewritten (it is no longer C-110)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
