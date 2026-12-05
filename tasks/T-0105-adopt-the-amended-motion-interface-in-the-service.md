@@ -3,12 +3,12 @@ id: T-0105
 title: Adopt the amended motion interface in the service's motion adapter
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: [T-0104]
 needs: none
 outputs: [software/service/, lanes/app/findings/T-0105.md]
-claimed_by:
+claimed_by: R-20261205-0923-worker
 ---
 
 ## Goal
