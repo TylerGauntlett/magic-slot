@@ -3,7 +3,7 @@ id: T-0098
 title: Decide how calibration works: what is measured, how, and where it is kept
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
