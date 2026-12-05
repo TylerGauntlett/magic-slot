@@ -94,7 +94,7 @@ CLIP_RECESS = 1.0             # mm the clip sits behind the front face when nomi
 
 # Bought 2020 rails (ADR-0016): track rail in the base, top guide under the lid. Slot sizes are NOT verified.
 RAIL = 20.0                   # mm section [verified by name, ADR-0003]
-RAIL_SLOT, RAIL_LIP = 6.2, 1.8   # mm slot opening and the thickness of its lips [assumed] V-slot 2020; T-0077 verifies
+RAIL_SLOT, RAIL_LIP = 6.0, 1.8   # mm slot opening (6.0 +0.3) [verified: https://www.aluxprofile.com/aluminium-slot-profile-2020-v-slot/a3663?m=4257, 2026-12-05, via T-0077]; lips [assumed], on no page
 TRACK_Y = 165.0               # mm track rail centre [assumed] ADR-0016 "near Y 165"
 TRACK_Z0 = 39.0               # mm rail underside above the base's underside [assumed]: rail top 11 mm under the bins for plate and spacers; T-0068 sets it
 TROUGH_Y0 = TRACK_Y - 37.0    # 128: front edge of the open trough; cart on wheels is 63.1 wide (section_check.py) plus 5.4 each side
