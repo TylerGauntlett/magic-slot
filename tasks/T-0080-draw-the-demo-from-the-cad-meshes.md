@@ -3,7 +3,7 @@ id: T-0080
 title: Draw the demo from the CAD meshes instead of by hand
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 0
 model: fable
 depends_on: [T-0079]

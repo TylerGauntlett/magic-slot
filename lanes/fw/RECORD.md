@@ -10,6 +10,11 @@ Written by R-20261204-1528-worker-fw (T-0034). It gathers decisions already made
 ADR-0012, ADR-0016 and the motion interface ICD-03; it makes no new design decision. Documentation lookups were made
 on 2026-12-01 by T-0015 and were not repeated today.
 
+> **Status note (R-20261205-0156-synth, 2026-12-05).** Calibration is decided (T-0098, ICD-03 section 6): by touch on
+> each pocket's lead-in, offsets per pocket in the firmware (C-60 kept), about 25 minutes for a first calibration
+> `[derived from assumed]`. `CAL_TOUCH` and `SET_LEVEL_OFFSET` are proposed, not in the config (T-0128). The collision
+> sweep found 0.38 mm under the ceiling after `HOME` (T-0129).
+
 > **Status note (R-20261204-1757-synth, 2026-12-04).** Two statements below were overtaken the day this was merged; the next fw
 > report refresh folds them in:
 > - "Waiting on the physical world" says order O-001 carries the control board and one motor. It carries the board

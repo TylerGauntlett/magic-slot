@@ -3,7 +3,7 @@ id: T-0081
 title: Check collisions along the replayed motion in CI
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 0
 depends_on: [T-0079, T-0068]
 needs: none

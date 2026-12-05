@@ -45,3 +45,11 @@ Tyler approved the O-001 parts list on 2026-12-04 and said he will place **no or
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0041-synth from Tyler's decision recorded on 2026-12-04.
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+Tyler said more about integration on 2026-12-05 (`human/REVIEW.md` section 0, override O-4): "This is a integration
+env that shows the real dimensions of the pieces and the functionality", of the demo. Read with his 2026-12-04
+words ("fully integration tested and plans finalized"), the order point should include **the blueprint showing
+every part at its real size and doing its real job, with the collision sweep green** (T-0081, part of G2 by
+ADR-0021 decision 6). Say so in ADR-0023 or say why not. ADR-0021 is merged and accepted; build on its freeze rule.

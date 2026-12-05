@@ -45,3 +45,15 @@ Created by R-20261204-1903-synth from the findings merged on 2026-12-04.
 From T-0082: restate **TH-T1** (100 cards filed in 30 min) and **TH-T3** (15 s a move, mean) against the twin's clock (`simulation/twin/TIMES.md`): on the configured limits filing takes 32 to 41 min at 85 % full and a card move 21.0 s, all `[assumed]`. Do not loosen a mark Tyler set (30 min, overnight). Say which change meets each (a two-speed touch, T-0109, gives 23 to 32 min; with a scratch pocket per level a first pull is 8.6 h) and add to B-002 stage 2's Record rows the four numbers that decide it: the touch speed that still meets TH-H2, the real speed and acceleration of track and lift, and the time for vacuum to build. Added criterion:
 
 - [ ] TH-T1 and TH-T3 each name the configuration that meets them on the twin's clock, or are marked "not met on assumed limits" with the bench step that settles it
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+From T-0098 (`lanes/fw/findings/T-0098.md`): add to B-002 stage 2 a touch-repeatability step **on a 30° lead-in
+slope** and the switch's give there on both sides, touching a B-003 coupon pocket; name the calibration's break
+value (about 0.07 mm sd on the slope) in `thresholds.md`; TH-C1's "calibrate per bin" becomes "measure every
+pocket"; TH-H4's middle band now has a remedy (ICD-03 section 6, item a). From T-0077: no tube in the register
+states a vacuum rating; B-002 stage 1's leak-down step should name the tube used. From T-0081: `HOME` leaves
+0.38 mm under the ceiling once the switch has tripped; T-0129 (fw) works out the over-travel budget and proposes the
+threshold and bench step to you.
+
+From T-0095 (`human/bench/B-005-shelf-joint.md`, merged during this run): adopt or change the proposed TH-J1a (back edge full under 0.30 mm), TH-J1b (rear row empty to full under 0.10 mm) and TH-J1c (after seven days, back edge under 0.50 mm and the same 0.10 mm swing). The coupon is the end third of a bin and reads about 1.26 times a whole bin; the calipers' push biases TH-J1a toward passing by about 0.04 mm `[derived, rough]`.

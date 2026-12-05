@@ -52,3 +52,14 @@ From T-0079: the twin's lift reach is 41.3 mm against the headroom table's cup l
 From T-0082: reserve one scratch pocket on each level in ICD-01 section 3 (today 20 and 21, both on the top level), or say why not; the twin's figures are 97 % fewer level changes and 4 h off a 22 h first pull (`lanes/sim/findings/T-0082.md`). This closes conflict 9; the twin's layout follows in lane `sim`.
 
 From T-0093 (merged): ADR-0016 Amendment 1 is now the mech source. ICD-01 takes 247 mm (3 + 194 + 47 + 3), the head and beam behind y = 18.5 mm, the land webs, the top guide rail carried by tower and cap, and the carried-card travel rule as a constraint on ICD-03.
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+From T-0096 (`docs/interfaces/README.md`): conflicts 9, 12 (stale tray note in ICD-01 section 5), 15, 16 and 17 are
+this task's; for 17 only the "storage bin outside 216 × 244 × 100" row is stale. From T-0098 (ICD-03 section 6):
+replace section 2's "an offset per column and per level" with the wording proposed in `lanes/fw/findings/T-0098.md`
+(per pocket, by touch on the lead-in; level travel height from the measured wall tops), and add the head envelope
+row to section 5: at the switch's trip nothing on the head within 14 mm of the cup axis is lower than 5 mm above the
+cup lip. The lead-in's angle and top edge become calibration features. From T-0081: the smallest clearances along
+every move are a held card 0.20 mm from the separator lip and 0.38 mm under the ceiling after `HOME`
+(`lanes/demo/findings/T-0081.md`); the ±2 mm lift tolerance must be read against them.
