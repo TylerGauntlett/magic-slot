@@ -10,6 +10,8 @@ Written by R-20261204-1528-worker-fw (T-0034). It gathers decisions already made
 ADR-0012, ADR-0016 and the motion interface ICD-03; it makes no new design decision. Documentation lookups were made
 on 2026-12-01 by T-0015 and were not repeated today.
 
+> **Status note (R-20261205-0802-synth, 2026-12-05).** Merged: T-0109 (a bounded touch by frame shift, `TOUCH EXPECT=` two-speed approach, `E_REACH_LIMIT` at 108.2 mm held to the CAD by CI; 18 macro checks). Review found the fast approach ignores the switch above the expected top, so `EXPECT` is not to be used until T-0137 guards it. `TOUCH SAMPLES=3` is refused 21 to 58 % of the time at the allowed noise (T-0137).
+
 > **Status note (R-20261205-0156-synth, 2026-12-05).** Calibration is decided (T-0098, ICD-03 section 6): by touch on
 > each pocket's lead-in, offsets per pocket in the firmware (C-60 kept), about 25 minutes for a first calibration
 > `[derived from assumed]`. `CAL_TOUCH` and `SET_LEVEL_OFFSET` are proposed, not in the config (T-0128). The collision

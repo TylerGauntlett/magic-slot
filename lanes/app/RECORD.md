@@ -7,6 +7,8 @@ Drafted: 2026-12-04 (T-0036)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-0802-synth, 2026-12-05).** Merged: T-0092. The service runs on the enclosed layout (80 tests), drives the photo station and lights, and every state-machine transition is exercised. Next: T-0105 (the amended motion interface; no `EXPECT` yet).
+
 > **Status note (R-20261205-0156-synth, 2026-12-05).** Tyler asked on 2026-12-05 for a screen on the machine that
 > shows the catalog (O-2, `human/REVIEW.md` section 0); T-0125 decides which and what it shows (ADR-0025), and T-0076
 > then sketches its screens. T-0092 is ready (the twin's side of the layout flip is done, T-0091). Calibration adds a

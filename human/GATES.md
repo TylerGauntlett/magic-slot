@@ -6,8 +6,11 @@ ticked only by Tyler; a tick completes the lane, and G5 needs all of them, but n
 
 - [x] **G0** — architecture approved 2026-12-01 (`docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`) — Tyler
 - [ ] **G1** — (agent) every lane's headline decisions made and recorded; risk register; bench plans and order proposal written
+  - Not ticked by R-20261205-0802-synth: every criterion is met except one line of "bench plans … written with a
+    verified parts list": B-002 stage 2 needs M3 screws that have no register row (T-0136). The lift parts are in
+    (T-0086) and B-002 cites them.
 - [ ] **G2** — (agent) interfaces frozen; end-to-end simulation passes
-- [ ] **G3** — (agent, on measured results) bench proof accepted
+- [ ] **G3** — (agent) the order point: design integration tested without hardware, plans final (ADR-0023). Bench proof with bought parts follows in F4
 - [ ] **G4** — (Tyler) MVP works end to end
 - [ ] **G5** — (Tyler) release
 
