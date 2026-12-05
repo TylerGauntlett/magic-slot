@@ -16,7 +16,7 @@ import catalog
 import params as P
 import pickplace
 from pickplace import Machine, Stop, T
-from twin import MotionError, Twin
+from twin import NO_TRIGGER, SAMPLES_EXCEED, KlipperError, MotionError, Twin
 
 A, B, C = 22, 23, 24             # storage pockets on the top level, beside the trays and the station: no level change
 INPUT, OUTPUT, REJECT, S1, S2 = 28, 29, 30, 20, 21   # feed, retrieved and reject trays; scratch (ICD-01 section 3)
@@ -130,7 +130,12 @@ def test_rule1_heights_are_compared_touch_to_touch():
     is compared with the previous touch, not with count x 0.305 mm."""
     twin, m = filed(["a", "b", "c"])
     real = twin.touch
-    twin.touch = lambda: real() * 1.2 if twin.at == A else real()   # this pocket's cards are 20 % thick
+    def thick():                                                    # this pocket's cards are 20 % thick
+        height = real()
+        if twin.at == A:                                            # the trip height the service reads (_CC.touch_z) moves too
+            twin.last_probe_z = round(twin.last_probe_z + 0.2 * height, 4)
+        return height * 1.2
+    twin.touch = thick
     m._set_height(A, 3 * T * 1.2)                                   # as if its first touch had already happened
     m.transfer(A, B); m.transfer(A, B)
     assert m.suspect == set()
@@ -646,6 +651,156 @@ def test_motion_error_during_the_touch_after_a_jam_leaves_the_pocket_suspect():
     m.jam_cleared("top")
     assert ("JAMMED", "motion_error", "RECOVER") in m.trace and m.state == "IDLE"
     assert catalog.diff(twin, m.db) == {} and m.suspect == {B}    # logged as the person said; not confirmed by a touch
+
+
+# ---- the motion interface as amended (ICD-03 sections 2 to 4; T-0072, T-0104, T-0109; task T-0105) -----------
+
+def probe_errors_lock(twin):
+    """What the firmware does since T-0109 and the twin does not yet (T-0140): after any probe error every command
+    but HOME is refused with E_NOT_HOMED, although `toolhead.homed_axes` may still read xyz."""
+    locked = []
+    for name in ("goto_pocket", "goto_station", "touch", "lift", "park", "tray_release"):
+        real = getattr(twin, name)
+        def guarded(*args, _real=real):
+            if locked:
+                raise MotionError("E_NOT_HOMED")
+            try:
+                return _real(*args)
+            except KlipperError:
+                locked.append(1)
+                raise
+        setattr(twin, name, guarded)
+    real_home = twin.home
+    def home():
+        locked.clear()
+        real_home()
+    twin.home = home
+    return locked
+
+
+def test_touch_heights_are_read_in_icd03s_frame_with_zero_at_the_top():
+    twin, m = filed(["a", "b", "c"])
+    log = record(twin, ["touch"])
+    m.transfer(A, B)
+    assert log and twin.last_probe_z < 0                          # the service reads Z_motion, every working height negative
+    top_floor = m.floors.z[A]
+    assert top_floor == pytest.approx(-42.3) and m.floors.z[LOW] == pytest.approx(-142.3)   # ICD-03 section 5
+    assert m.floors.z[REJECT] == pytest.approx(-42.3 + P.TRAY_FLOOR_RISE_MM)               # a tray's pile sits higher
+    assert m.expected(A) == pytest.approx(2 * T, abs=1e-3) and m.expected(B) == pytest.approx(1 * T, abs=1e-3)
+    assert m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+def test_a_disagreeing_touch_is_touched_again_without_a_lift():
+    twin, m = filed(["a", "b", "c"])
+    m._set_height(A, 3 * T + 0.5)                                 # the stored height is wrong: both touches disagree
+    log = record(twin, ["touch", "lift"])
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    assert stop.value.kind == "suspect" and log[:3] == [("touch",), ("touch",), ("lift",)]   # ICD-03: TOUCH backs off 3 mm itself
+
+
+def test_a_job_after_an_idle_park_sends_home_first():
+    twin, m = filed(["a", "b"])
+    twin.wait(P.IDLE_TIMEOUT_S + 1)                               # ICD-03 section 4: parked, motors off
+    assert not twin.homed and m.state == "IDLE"
+    log = record(twin, ["home", "goto_pocket"])
+    m.transfer(A, B)
+    assert log[:2] == [("home",), ("goto_pocket", A)]
+    assert ("RECOVER", "motion_error", "IDLE") not in m.trace and catalog.diff(twin, m.db) == {}
+
+
+def test_a_jam_cleared_after_the_idle_park_rehomes_before_its_touch():
+    twin, m = filed(["a", "b"])
+    twin.force_next("jam")
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    twin.wait(3 * P.IDLE_TIMEOUT_S)                               # the person takes half an hour; the pump is off
+    assert not twin.homed
+    twin.clear_jam(B, "top")
+    m.jam_cleared("top")
+    assert m.trace[-1] == ("JAMMED", "person_cleared", "IDLE") and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+def test_a_probe_error_with_the_card_held_homes_then_finishes_the_move():
+    twin, m = filed(["a", "b"])
+    locked = probe_errors_lock(twin)
+    real = twin.touch
+    def samples_refused(*args):                                   # ICD-03 section 3 b; the service never sends SAMPLES, so stand in
+        twin.touch = real
+        raise KlipperError(SAMPLES_EXCEED)
+    def arm(name):
+        if name == "over_dst":
+            m.hook = lambda name: None
+            twin.touch = samples_refused
+    m.hook = arm
+    log = record(twin, ["home"])
+    m.transfer(A, B)
+    m.hook = lambda name: None
+    assert ("TO_DST", "motion_error", "RECOVER") in m.trace and ("RECOVER", "card_still_held", "CARRY") in m.trace
+    assert log == [("home",)] and not locked and not m.must_home
+    assert twin.printings() == {B: ["b"], A: ["a"]} and catalog.diff(twin, m.db) == {}
+
+
+def test_a_touch_that_never_trips_stops_the_machine_until_a_person_fixes_the_switch():
+    twin, m = filed(["a", "b"])
+    probe_errors_lock(twin)
+    twin.force_next("no_trigger")                                 # at the source: nothing gripped yet
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "switch_failed"
+    assert ("RECOVER", "switch_failed", "FAULT") in m.trace and twin.homed and not twin.down
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)                                          # nothing runs until a person has looked
+    assert stop.value.kind == "busy"
+    assert m.fault_cleared() is None and m.trace[-2:] == [("FAULT", "person_repaired", "RECOVER"), ("RECOVER", "nothing_in_flight", "IDLE")]
+    m.transfer(A, B)
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_a_switch_that_fails_with_a_card_held_keeps_the_card_until_it_is_fixed():
+    twin, m = filed(["a", "b"])
+    probe_errors_lock(twin)
+    m.hook = lambda name: twin.force_next("no_trigger") if name == "carrying" else None
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)                                          # the touch over B never trips
+    m.hook = lambda name: None
+    assert stop.value.kind == "fault" and m.state == "FAULT" and [c.printing for c in twin.held] == ["b"] and twin.pump
+    twin.wait(3 * P.IDLE_TIMEOUT_S)                               # never released while the pump runs (ICD-03 section 4)
+    assert twin.homed and twin.held
+    result = m.fault_cleared()
+    assert result["dst"] == B and ("RECOVER", "card_still_held", "CARRY") in m.trace
+    assert twin.printings() == {A: ["a"], B: ["b"]} and catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_a_failed_home_stops_until_a_person_clears_it():
+    twin, m = filed(["a", "b"])
+    twin.wait(P.IDLE_TIMEOUT_S + 1)
+    real = twin.home
+    def fails():                                                  # ICD-03 section 3 b: Klipper switches the motors off
+        twin.home = real
+        raise KlipperError("No trigger on z after full movement")
+    twin.home = fails
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "home_failed"
+    assert ("TO_SRC", "motion_error", "RECOVER") in m.trace and ("RECOVER", "home_failed", "FAULT") in m.trace
+    m.fault_cleared()
+    assert m.state == "IDLE" and twin.homed
+    m.transfer(A, B)
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_a_feed_tray_whose_switch_lies_reads_below_its_floor_and_ends_intake():
+    """T-0104: with a tray pulled out the cup lands on the bay floor, 1.8 mm under the tray's empty floor [assumed],
+    instead of the old error. The model never touches a tray it read open; if the switch lies, the reading is a floor."""
+    twin, m = setup(["a"])
+    twin.pull_tray(INPUT)
+    twin.tray_seated = lambda pocket: True                        # a seated switch stuck closed
+    with pytest.raises(Stop) as stop:
+        m.intake(A)
+    assert stop.value.kind == "input_empty" and m.state == "IDLE"
+    assert m.floors.height(INPUT, twin.last_probe_z) == pytest.approx(-P.TRAY_BAY_DROP_MM)
+    assert twin.printings()[INPUT] == ["a"] and catalog.diff(twin, m.db) == {}
 
 
 # ---- the mouth threshold, across the open tray floor (ICD-01 6.0 mm against finding T-0065's 1.8 mm) ----------

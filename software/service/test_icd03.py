@@ -4,16 +4,21 @@ Before this file nothing in the service read ICD-03, so a command renamed there 
 (finding T-0096). The model talks to the firmware through the twin, whose methods are ICD-03's commands in lower
 case (`simulation/twin/test_icd.py` holds the twin to the same document). Here: every twin method the model calls
 is either an ICD-03 command or one of the few signals that do not come through the firmware, each with its source
-named; and every error name the model or its tests mention is one ICD-03 section 3 lists.
+named; and every error name the model or its tests mention is one ICD-03 section 3 lists. Since T-0105 the motion
+adapter (`motion.py`) matches error text: its names are exactly section 3 (a)'s and its Klipper phrases are rows of
+3 (b), so a name added, renamed or dropped in the ICD turns this file red.
 """
 import re
 from pathlib import Path
 
+import motion
 import pickplace
+from twin import KlipperError, MotionError
 
 ROOT = Path(__file__).resolve().parents[2]
 ICD03 = (ROOT / "docs" / "interfaces" / "ICD-03-motion.md").read_text()
 MODEL = Path(pickplace.__file__).read_text()
+ADAPTER = Path(motion.__file__).read_text()
 TESTS = (Path(__file__).parent / "test_pickplace.py").read_text()
 
 # What the model reads that is not a firmware command, and where the real service gets it.
@@ -22,7 +27,8 @@ SIGNALS = {
     "tray_seated": "ICD-02: a seated switch per front tray, read by the Pi (ADR-0015 addendum 2)",
     "visible_printing": "ICD-06: the camera's identification of the card over the station",
     "homed": "ICD-03 section 2: `toolhead.homed_axes`",
-    "pockets": "ICD-01 section 3: which pocket is which (the model reads roles only)",
+    "last_probe_z": "ICD-03 section 2: `gcode_macro _CC` variable `touch_z` after `TOUCH`, negative Z (T-0109)",
+    "pockets": "ICD-01 section 3: which pocket is which (the model reads roles, levels and trays: the floor table's seed)",
 }
 
 
@@ -58,8 +64,47 @@ def test_every_signal_the_model_reads_has_a_named_source():
 def test_every_error_name_the_model_or_its_tests_use_is_in_icd03_section_3():
     listed = names(section("3. Errors"))
     assert {"E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKET"} <= listed
-    used = set(re.findall(r"\bE_[A-Z_]+\b", MODEL + TESTS))
+    used = set(re.findall(r"\bE_[A-Z_]+\b", MODEL + TESTS + ADAPTER))
     assert used <= listed, f"not in ICD-03 section 3: {sorted(used - listed)}"
-    # The model itself matches no error text: it tells a refusal from a shutdown by `homed` and the vacuum,
-    # as ICD-03 section 3 says ("by the firmware state, not by text"). If that changes, the names above still hold it.
+    # The state machine itself matches no error text: names are found only by the adapter, and a shutdown is told
+    # by `homed` and the vacuum, as ICD-03 section 3 says ("by the firmware state, not by text").
     assert not re.findall(r"\bE_[A-Z_]+\b", MODEL)
+
+
+def test_the_adapter_knows_exactly_the_names_of_section_3a():
+    match = re.search(r"\*\*\(a\) Refused by a command\.\*\*(.*?)\*\*\(b\)", section("3. Errors"), re.S)
+    assert match, "ICD-03 section 3 no longer has part (a)"
+    assert set(motion.ERROR_NAMES) == names(match.group(1))
+    assert "E_NO_TOUCH" not in ADAPTER + MODEL and "E_HOME_FAILED" not in ADAPTER + MODEL   # gone since T-0072
+
+
+def test_every_klipper_phrase_the_adapter_knows_is_a_row_of_section_3b():
+    match = re.search(r"\*\*\(b\) Klipper's own command errors\.\*\*(.*?)\*\*\(c\)", section("3. Errors"), re.S)
+    assert match, "ICD-03 section 3 no longer has part (b)"
+    rows = re.findall(r"^\| ([^|]+) \|", match.group(1), re.M)
+    for phrase in motion.KLIPPER_PHRASES:
+        assert any(phrase in row for row in rows), f"{phrase!r} is not in a row of ICD-03 section 3 (b)"
+
+
+def test_a_refusal_is_found_inside_klippers_wrapper_and_after_it_detail():
+    wrapped = "Error evaluating 'gcode_macro TOUCH:gcode': gcode.CommandError: E_NOT_AT_POCKET"   # ICD-03 section 3 (a)
+    assert motion.error_name(wrapped) == "E_NOT_AT_POCKET"
+    internal = "Error evaluating 'gcode_macro _GOTO:gcode': gcode.CommandError: E_REACH_LIMIT y 109.0 > 108.2"
+    assert motion.classify(MotionError(None, internal)) == "refused:E_REACH_LIMIT"
+    assert motion.classify(MotionError("E_HEAD_DOWN", "LIFT before travelling")) == "refused:E_HEAD_DOWN"
+    assert motion.error_name("gcode.CommandError: E_NOT_A_NAME") is None              # looks like one, is not listed
+    assert motion.error_name("E_NOT_HOMEDX") is None                                   # no prefix matching
+    assert motion.classify(MotionError(None, "Lost communication with MCU 'mcu'")) == "other"   # a shutdown: by state
+
+
+def test_klippers_own_messages_are_told_apart_and_probe_errors_need_home():
+    for message, kind in [("No trigger on probe after full movement", "no_trigger"),
+                          ("Probe triggered prior to movement", "triggered_prior"),
+                          ("Probe samples exceed samples_tolerance", "samples"),
+                          ("Endstop z still triggered after retract", "endstop_stuck"),
+                          ("Move out of range: 10.000 20.000 -150.000 [0.000]", "out_of_range")]:
+        kind_found = motion.classify(KlipperError(message))
+        assert kind_found == kind, message
+        assert motion.needs_home(kind_found) == (kind in ("no_trigger", "triggered_prior", "samples", "endstop_stuck"))
+    assert motion.needs_home("refused:E_NOT_HOMED") and not motion.needs_home("refused:E_HEAD_DOWN")
+    assert motion.classify(motion.HomeFailed(KlipperError("No trigger on z after full movement"))) == "home_failed"
