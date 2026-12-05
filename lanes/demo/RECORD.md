@@ -70,13 +70,15 @@ Judgment call? no (Tyler's to change: it would be a requirements change).
 
 ## What it does not show yet
 
-- Real part outlines and the real shell: the enclosure is still drawn from twin parameters (244 mm deep; the CAD is
-  247) until T-0080, after cad's T-0079.
+- The retriever as designed parts. Since T-0080 the page draws cad's assembly manifest and meshes: the printed shell
+  is the real one (247 mm deep), and every part without a mesh is a hatched box marked "not designed yet". The
+  retriever is eleven such boxes until cad registers its parts (T-0112).
 - Mounts, brackets, fasteners, connectors, wire gauges: not designed (cad, T-0087).
 - Whether any move collides: only envelope overlaps at the ends of each axis are checked here. T-0081 checks every move.
 - Belts and the screw turning; cable loops as rolling loops (they are drawn as lines that stretch).
-- The retriever's bought parts at cad's positions: T-0068 drew its envelopes in `cad/` while T-0103 was open; the two
-  are not reconciled, nor is the part table of T-0084 (`demo/blueprint.json`), whose Fidelity key counts 24 parts.
+- One position per bought part: eleven are placed by both `demo/components.json` and cad's manifest. The page draws
+  them once, at the manifest's place, and lists the differences (up to 33 mm) under Conflicts until T-0110. The part
+  table of T-0084 now comes from the manifest (35 parts).
 - Real move times (sim's T-0082). What a pull request changes in the blueprint (T-0083).
 
 ## Free to change without re-approval

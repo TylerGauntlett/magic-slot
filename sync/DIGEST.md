@@ -152,6 +152,18 @@ cycle script (fw); refresh the sim report when T-0042 and T-0043 land; chapter 1
 stamped twins, collector line at camera resolution, capture script (vision); bulk-confirm screen, ICD-05 as a
 module, sign-in, loader speed on a Pi (app); commit time with `synchronous = FULL` on an SD card (qa bench).
 
+## Tyler's overrides of 2026-12-05 (human-assist R-20261205-0135; not yet tasks)
+
+Verbatim in `human/REVIEW.md` section 0. The next synthesizer turns each into tasks and amends what it touches.
+
+- **O-1 Magnetic covers**: external walls removable quickly to reach the bins (cad, mech, bom; settles T-0070's question).
+- **O-2 A screen on the machine showing the catalog**: reverses ADR-0022 decision 5; a requirements and architecture
+  change (app, elec, bom, cad, demo). Until it is drawn, the demo's "no screen" phone and its test are out of date.
+- **O-3 The top rail must do something**: design the mast-top guide and both rails' connection points (mech, cad).
+- **O-4 Overrides C-110**: every component as visually and functionally like the real thing as possible; the demo is
+  the integration environment with real dimensions. Real outlines for bought parts, the retriever designed (T-0112),
+  mounts and fasteners shown. ADR-0017's no-Blender, no-physics rule is read as standing.
+
 ## Waiting on the physical world (nothing else waits)
 
 - **Tyler approved the O-001 parts list (2026-12-04) and orders once**, when the design is integration tested and

@@ -1,10 +1,6 @@
 {
-  "about": "What the blueprint panel cannot read from anywhere else (T-0084, ADR-0017 decision 3). Printed parts only: every bought part is in demo/components.json (T-0110). No value of a number is typed here: this file only says WHERE shared numbers live and who owns them, and which drawn part is which. Interface documents (docs/interfaces/ICD-*.md) are found by themselves; their owner and consumer lanes are read from docs/interfaces/README.md.",
-  "levels": {
-    "concept": "Assumed, or derived from an assumption. Nothing drawn in cad/ and nothing measured",
-    "designed": "A part: drawn in cad/ and checked there in CI (a printed part within 250 mm and matching the geometry lock; a bought part whose place cad draws, demo/components.json 'cad'). A number: measured on the CAD model or in code, or checked against a published source",
-    "proven": "Measured on the bench (a bench request under human/bench/ whose status says it passed)"
-  },
+  "about": "What the page cannot read from anywhere else (T-0084, T-0080, ADR-0017). No size or position of a part is typed here: the parts, their meshes and their places come from cad's assembly manifest (cad/out/blueprint/assembly.json, built by cad/build.py; in CI the `blueprint` artifact). This file says WHERE shared numbers live and who owns them, and four things about parts that the manifest does not hold: who owns one, which bench request would prove it, which pieces the Shell-off view hides, and which bought parts demo/components.json places as well. Interface documents (docs/interfaces/ICD-*.md) are found by themselves; their owner and consumer lanes are read from docs/interfaces/README.md.",
+  "levels": {"concept": "Assumed, or derived from an assumption. Nothing drawn in cad/ and nothing measured", "designed": "A part: drawn in cad/ and checked there in CI (a printed part in the geometry lock; a bought part whose place cad draws: a manifest instance cad calls designed, or a retriever envelope). A number: measured on the CAD model or in code, or checked against a published source", "proven": "Measured on the bench (a bench request under human/bench/ whose status says it passed)"},
   "reconciles_all": "sys",
   "number_sources": [
     {"path": "lanes/qa/thresholds.md", "kind": "thresholds", "title": "Pass thresholds for bench tests and gates", "owner": "qa", "consumers": ["mech", "fw", "app", "vision", "sim", "elec"]},
@@ -12,25 +8,43 @@
     {"path": "cad/manifest.lock.json", "kind": "cad-manifest", "title": "Printed part sizes (geometry lock)", "owner": "cad", "consumers": ["sim", "mech", "docs", "bom"]},
     {"path": "release/bom/bom.csv", "kind": "bom", "title": "Bill of materials", "owner": "bom", "consumers": ["docs", "elec", "mech"]}
   ],
-  "parts": [
-    {"id": "bin_shell", "label": "Storage bin: body, pocket floors and walls", "owner": "cad", "cad": "bin_shell", "source": "cad/parts/bin_shell.py", "bench": "B-003"},
-    {"id": "bin_shell_io", "label": "Input/output bin front with the three tray openings", "owner": "cad", "cad": "bin_shell_io", "source": "cad/parts/bin_shell_io.py", "bench": "B-003"},
-    {"id": "bin_back", "label": "Bin back panel", "owner": "cad", "cad": "bin_back", "source": "cad/parts/bin_back.py", "bench": "B-003"},
-    {"id": "bin_lid", "label": "Lid", "owner": "cad", "cad": "bin_lid", "source": "cad/parts/bin_lid.py", "bench": "B-003"},
-    {"id": "bin_window", "label": "Bin window", "owner": "cad", "cad": "bin_window", "source": "cad/parts/bin_window.py", "bench": "B-003"},
-    {"id": "bin_tray", "label": "Pull-out tray (feed, retrieved, reject)", "owner": "cad", "cad": "bin_tray", "source": "cad/parts/bin_tray.py", "bench": "B-003"},
-    {"id": "bin_base", "label": "Base module", "owner": "cad", "cad": "bin_base", "source": "cad/parts/bin_base.py", "bench": "B-003"},
-    {"id": "bin_key", "label": "Key that joins stacked bins", "owner": "cad", "cad": "bin_key", "source": "cad/parts/bin_key.py", "bench": "B-003", "drawn": false},
-    {"id": "lift_tower", "label": "Lift tower segment (left end)", "owner": "cad", "cad": "bin_tower", "source": "cad/parts/bin_tower.py", "bench": "B-003"},
-    {"id": "end_cap", "label": "End cap segment (right end)", "owner": "cad", "cad": "bin_cap", "source": "cad/parts/bin_cap.py", "bench": "B-003"},
-    {"id": "bin_tower_base", "label": "Lift tower base segment", "owner": "cad", "cad": "bin_tower_base", "source": "cad/parts/bin_tower_base.py", "bench": "B-003", "drawn": false},
-    {"id": "bin_tower_lid", "label": "Lift tower lid segment", "owner": "cad", "cad": "bin_tower_lid", "source": "cad/parts/bin_tower_lid.py", "bench": "B-003", "drawn": false},
-    {"id": "bin_cap_base", "label": "End cap base segment", "owner": "cad", "cad": "bin_cap_base", "source": "cad/parts/bin_cap_base.py", "bench": "B-003", "drawn": false},
-    {"id": "bin_cap_lid", "label": "End cap lid segment", "owner": "cad", "cad": "bin_cap_lid", "source": "cad/parts/bin_cap_lid.py", "bench": "B-003", "drawn": false},
-    {"id": "bin_clip", "label": "Clip that joins neighbouring bins", "owner": "cad", "cad": "bin_clip", "source": "cad/parts/bin_clip.py", "bench": "B-003", "drawn": false},
-    {"id": "cart", "label": "Printed bridge from the cart plate to the mast", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": null},
-    {"id": "lift_carriage", "label": "Beam root clamp on the lift carriage (printed)", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
-    {"id": "pick_head", "label": "Pick head carrier (printed): holds the sprung cup and its switch", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0002-pick-head.md", "bench": "B-002"}
-  ],
+  "part_owner_about": "The lane that decides a part. A drawn part is cad's; a part not designed yet is a box from ADR-0016, which is mech's, until cad draws it. Overrides by part name.",
+  "part_owner": {"designed": "cad", "placeholder": "mech", "overrides": {"track_rail": "mech", "top_guide_rail": "mech", "track_motor": "elec", "lift_motor": "elec", "reach_motor": "elec", "tray_seated_switch": "elec"}},
+  "part_bench_about": "Which bench request's pass makes a part proven, by '<kind> <fidelity>'. Only the printed fit coupon exists; no request tests a rail, the cart or anything not designed yet, so those cannot turn proven (finding T-0090).",
+  "part_bench": {"printed designed": "B-003"},
+  "part_labels": {
+    "bin_shell": "Storage bin: body, pocket floors and walls",
+    "bin_shell_io": "Input/output bin front with the three tray openings",
+    "bin_back": "Bin back panel",
+    "bin_lid": "Lid",
+    "bin_window": "Bin window",
+    "bin_tray": "Pull-out tray (feed, retrieved, reject)",
+    "bin_base": "Base module",
+    "bin_key": "Key that joins stacked bins",
+    "bin_tower": "Lift tower segment (left end)",
+    "bin_cap": "End cap segment (right end)",
+    "bin_tower_base": "Lift tower base segment",
+    "bin_tower_lid": "Lift tower lid segment",
+    "bin_cap_base": "End cap base segment",
+    "bin_cap_lid": "End cap lid segment",
+    "bin_clip": "Clip that joins neighbouring bins",
+    "track_rail": "Track rail in the base (bought)",
+    "top_guide_rail": "Top guide rail under the lid (bought)"
+  },
+  "shell_off_hides_about": "Part names the Shell-off view hides (lids, backs, panes, the tower and the cap); every other printed piece is drawn see-through there. A piece not listed stays visible.",
+  "shell_off_hides": ["bin_lid", "bin_back", "bin_window", "bin_tower", "bin_tower_lid", "bin_cap", "bin_cap_lid"],
+  "stated_twice_about": "Manifest instance id -> ids in demo/components.json that are the same bought part (T-0110). Where the component's cad reference is that instance, the manifest draws it and the click card keeps the component's BOM id. Where the component is placed from a retriever envelope (cad/parts/retriever_envelope.py), the component is drawn and the manifest's older placeholder is hidden; if the two cad sources disagree, the page lists it until cad registers the retriever (T-0112).", "stated_twice": {
+    "track_rail": ["track-rail"],
+    "top_guide_rail": ["top-guide-rail"],
+    "track_motor": ["track-motor"],
+    "track_idler": ["track-idler"],
+    "track_cart": ["cart-plate"],
+    "mast": ["mast-column"],
+    "lift_motor": ["lift-motor"],
+    "lift_screw": ["lift-screw"],
+    "lift_carriage": ["lift-plate"],
+    "reach_motor": ["reach-motor"],
+    "beam": ["beam"]
+  },
   "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope"]
 }

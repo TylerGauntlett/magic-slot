@@ -1,6 +1,8 @@
 name: demo
-# Builds the 3D walk-through of the whole process from the machine twin (ADR-0014) and checks the session it
-# replays. On main it publishes the page to GitHub Pages: https://tylergauntlett.github.io/magic-slot/
+# Builds the 3D walk-through of the whole process from the machine twin (ADR-0014) and cad's parts (ADR-0017, T-0080),
+# and checks both. The page draws the meshes and assembly manifest that the `cad` workflow builds, so this workflow
+# calls that one first and downloads its `blueprint` artifact (about 3 minutes; a part changed in cad/ changes the page).
+# On main it publishes the page to GitHub Pages: https://tylergauntlett.github.io/magic-slot/
 on:
   pull_request:
   push:
@@ -12,7 +14,10 @@ concurrency:
   group: demo-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  cad:
+    uses: ./.github/workflows/cad.yml
   build:
+    needs: cad
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -20,8 +25,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Build and check the demo
-        run: python3 demo/build.py --check
+      - name: Get the meshes and assembly.json the cad job built
+        uses: actions/download-artifact@v4
+        with:
+          name: blueprint
+          path: cad/out/blueprint
+      - name: Build and check the demo (fails without the parts, on a mesh that does not fill its stated box, or on part geometry typed into the page)
+        run: python3 demo/build.py --check --blueprint cad/out/blueprint
+      - name: Tests of the checks (the browser test is skipped here; T-0111 adds it)
+        run: |
+          pip install -q pytest
+          python3 -m pytest demo/tests -q
+      - name: What the page was built from
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          a = json.load(open("demo/dist/trace.json"))["assembly"]
+          t = a["totals"]
+          print(f"Demo drawn from cad's manifest: {t['instances']} instances of {t['parts']} parts, {t['instances_designed']} from meshes, "
+                f"{t['instances_placeholder']} not designed yet ({t['instances_not_placed']} of those have no place and are not drawn); "
+                f"{len(a['stated_twice'])} bought parts named by both, drawn once (T-0110)")
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: demo/dist
@@ -53,8 +77,6 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: cad/requirements.txt
-      - run: pip install -r cad/requirements.txt pytest
-      - name: demo/cad_positions.json is what cad/ says now
+      - run: pip install -r cad/requirements.txt
+      - name: demo/cad_positions.json is what cad/ says now (the retriever envelopes as well as the manifest)
         run: python3 demo/cad_sync.py --check
-      - name: The inventory checks bite (tests)
-        run: python3 -m pytest demo/tests -q

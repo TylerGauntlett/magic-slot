@@ -87,8 +87,7 @@
   .bp-num div { padding: 2px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
   .bp-num .tag { display: block; color: var(--dim); font-size: 11px; }
   .bp-num .v { font-variant-numeric: tabular-nums; }
-  #partinfo { position: absolute; z-index: 2; left: 14px; top: 12px; max-width: 340px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 12.5px; line-height: 1.45; display: none; }
-  #partinfo a { color: var(--accent); } #partinfo b { font-size: 13.5px; }
+  .part a { color: var(--accent); }
   #fidkey { position: absolute; z-index: 2; right: 14px; top: 12px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.7; display: none; }
   #hud { position: absolute; z-index: 2; left: 14px; bottom: 12px; color: var(--dim); font-size: 12px; pointer-events: none; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .25s; }
@@ -118,12 +117,14 @@
     <div class="narration" id="narration"></div>
     <h2>Session</h2>
     <div class="kv" id="stats"></div>
+    <h2>Printed parts and the retriever: from cad/</h2>
+    <p class="note" id="asmNote"></p>
     <h2>Full build: bought parts by category</h2>
     <div class="cats" id="cats"></div>
     <p class="note" id="catsNote"></p>
   </aside>
 
-  <div id="stage"><div id="flash"></div><div id="partinfo"></div><div id="fidkey"></div><div id="hud">Closed / X-ray / Shell off / Exploded (top right) · drag to orbit · scroll to zoom · right-drag to pan · click a part to see who owns it</div></div>
+  <div id="stage"><div id="flash"></div><div id="fidkey"></div><div id="hud">Closed / X-ray / Shell off / Exploded (top right) · drag to orbit · scroll to zoom · right-drag to pan · click any part to see what it is, who owns it and how settled it is · hatched = not designed yet</div></div>
 
   <aside class="right">
     <h2>Part (click one in the picture)</h2>
@@ -145,7 +146,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const DATA = /*__DATA__*/null;
-const G = DATA.geometry, F = DATA.frames, NAMES = DATA.names;
+const G = DATA.geometry, F = DATA.frames, NAMES = DATA.names, A = DATA.assembly, K = DATA.kinematics;
 const VIS = 4;                       // card stacks drawn 4x thicker so a handful of cards is visible
 const ROLE_COLORS = { input: 0x5fb3a1, output: 0xe0c15f, reject: 0xe06c6c, scratch: 0x9b87d6, storage: 0x596472 };
 const PHASES = [
@@ -161,8 +162,9 @@ document.getElementById("meta").textContent =
   `built ${DATA.built}${DATA.commit ? " from " + DATA.commit : ""} · gates ticked: ${DATA.gates.join(", ") || "none"}`;
 document.getElementById("about").innerHTML =
   `Every motion here is a command sent to the machine twin (<code>simulation/twin</code>), recorded and replayed. ` +
-  `Each bin is a closed box with its own lid or the bin above as its roof; the retriever's mast runs in a ${G.enclosure.corridor} mm corridor inside the back of the bins on a track in the base, its beam reaches over the pockets, and it changes level in the lift tower at the left end, and the feed, retrieved and reject piles sit on trays that slide ${G.eject} mm out through the front face, so the pile comes to you; the lid is unbroken, so more bins can stack on top. Every bought and electrical part is drawn as a coloured envelope where it goes (motors, belts, screw, rails, board, Pi, camera, lights, pump, valve, tube, switches, the power adapter outside with its cord, wiring); most placements are still placeholders, marked as such, and the machine has no screen (ADR-0015, concept — the lanes are detailing it; mechanics in ADR-0016; the retriever releasing a tray's latch is unproven, and in the MVP you press the tray face to pop it open). Each pile holds up to ${G.capacity} cards [assumed]. Dimensions come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
-  `(${G.pockets.length - G.station.length} pockets and the photo station, which takes ${G.station.length} positions). Machine time is worked out for every command from how far each axis moves and the firmware's limits: ${G.speeds[0]} mm/s and ${G.timing.accel} mm/s² on track and reach, ${G.speeds[1]} mm/s on the lift, ${G.timing.touch} mm/s going down to touch a pile, plus ${G.timing.photo} s for each picture and its identification [all assumed until the bench runs the axes]. Card stacks are drawn ${VIS}× thicker. ` +
+  `<b>Every part is drawn from the design, not by hand</b>: the printed pieces are the meshes <code>cad/</code> builds, each placed where cad's assembly manifest says (${A.totals.instances} instances of ${A.totals.parts} parts; the wall is ${A.wall.outside_mm.join(" × ")} mm outside), and a part nobody has drawn yet is a hatched box marked “not designed yet”. The retriever is still such boxes: its place and travel are real, its shape is not. ` +
+  `Each bin is a closed box with its own lid or the bin above as its roof; the retriever's mast runs in a ${G.enclosure.corridor} mm corridor inside the back of the bins on a track in the base, its beam reaches over the pockets, and it changes level in the lift tower at the left end. The feed, retrieved and reject piles sit on trays that slide ${G.eject} mm out through the front face, so the pile comes to you; the lid is unbroken, so more bins can stack on top. Every bought and electrical part is drawn as a coloured envelope where it goes (motors, belts, screw, rails, board, Pi, camera, lights, pump, valve, tube, switches, the power adapter outside with its cord, wiring); most placements are still placeholders, marked as such, and the machine has no screen (ADR-0015; mechanics in ADR-0016; the retriever releasing a tray's latch is unproven, and in the MVP you press the tray face to pop it open). Each pile holds up to ${G.capacity} cards [assumed]. The motion's numbers come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
+  `(${A.pockets.length - G.station.length} pockets and the photo station, which takes ${G.station.length} positions). Machine time is worked out for every command from how far each axis moves and the firmware's limits: ${G.speeds[0]} mm/s and ${G.timing.accel} mm/s² on track and reach, ${G.speeds[1]} mm/s on the lift, ${G.timing.touch} mm/s going down to touch a pile, plus ${G.timing.photo} s for each picture and its identification [all assumed until the bench runs the axes]. Card stacks are drawn ${VIS}× thicker. ` +
   `Rebuilt by CI on every change to <code>main</code>; it shows what the lanes have decided so far, not a finished design.`;
 const S = DATA.stats;
 document.getElementById("stats").innerHTML = [
@@ -171,7 +173,9 @@ document.getElementById("stats").innerHTML = [
   ["Cards in machine", S.cards], ["Catalog = machine", S.catalog_matches_machine ? "yes" : "NO"],
 ].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("");
 document.getElementById("legend").innerHTML = Object.entries({ input: "Feed tray (slides out the front)", output: "Retrieved tray (slides out the front)", reject: "Reject tray", scratch: "Scratch (digging)", storage: "Storage" })
-  .map(([k, v]) => `<div class="sw" style="background:#${ROLE_COLORS[k].toString(16).padStart(6, "0")}"></div><div>${v}</div>`).join("") + `<div class="sw" style="background:#0b0d10;border:1px solid #9fe3d4"></div><div>Photo station (camera in the bin below)</div>`;
+  .map(([k, v]) => `<div class="sw" style="background:#${ROLE_COLORS[k].toString(16).padStart(6, "0")}"></div><div>${v}</div>`).join("") + `<div class="sw" style="background:#0b0d10;border:1px solid #9fe3d4"></div><div>Photo station (camera in the bin below)</div>` +
+  `<div class="sw" style="background:#d1d1cc"></div><div>Printed piece, drawn from cad's mesh</div>` +
+  `<div class="sw" style="background:repeating-linear-gradient(45deg,#e0a84f 0 3px,#3a3022 3px 6px)"></div><div>Not designed yet: a box, not a part</div>`;
 
 // ---------- blueprint panel (ADR-0017 decision 3): each lane's outcome, shared numbers, how settled they are ----------
 const BP = DATA.blueprint, SRC = Object.fromEntries(BP.sources.map(s => [s.id, s])), PART = Object.fromEntries(BP.parts.map(p => [p.id, p]));
@@ -185,7 +189,7 @@ const srcBlock = (id, own) => { const s = SRC[id], c = { concept: 0, designed: 0
     <a href="${s.url}" target="_blank" rel="noopener">${esc(s.path)}</a>${s.numbers.length ? numRows(s) : ""}</details>`; };
 const lanes = document.getElementById("lanes");
 lanes.innerHTML = `<div class="bp-top"><span><b>Blueprint</b> · how settled each part and shared number is</span>${shareText(BP.share.parts, "Parts")}${shareText(BP.share.numbers, "Shared numbers")}
-    <span class="note">${BP.share.untagged} numbers carry no evidence tag and count as concept${BP.undrawn_cad_parts.length ? " · in cad/ but not on this page yet: " + BP.undrawn_cad_parts.map(esc).join(", ") : ""}</span>
+    <span class="note">${BP.share.untagged} numbers carry no evidence tag and count as concept${BP.undrawn_cad_parts.length ? " · in cad/parts but not in the assembly manifest, so not on this page: " + BP.undrawn_cad_parts.map(esc).join(", ") : ""}</span>
     <span class="note" style="flex-basis:100%">${["concept", "designed", "proven"].map(l => `${lv(l)}<b>${l}</b>: ${esc(BP.levels[l])}`).join(" &nbsp; ")}</span></div>
   <div class="bp-grid">` + BP.lanes.map(l => `<div class="bp-card"><h3>${l.lane}
       <a class="pill ${l.report === "Proposed" ? "ok" : ""}" href="${l.report_url}" target="_blank" rel="noopener">report: ${esc(l.report)}</a>
@@ -193,7 +197,7 @@ lanes.innerHTML = `<div class="bp-top"><span><b>Blueprint</b> · how settled eac
     <p>${esc(l.deliverable)}. <span class="note">(${esc(l.deliverable_from)})</span></p>
     <div class="bar"><i style="width:${l.total ? 100 * l.done / l.total : 0}%"></i></div><span class="note">${l.done} of ${l.total} tasks done</span>
     <details><summary><b>Open tasks</b> · ${l.open.length}</summary>${l.open.map(t => `<div><a href="${t.url}" target="_blank" rel="noopener">${t.id}</a> ${esc(t.title)} <span class="note">(${t.status})</span></div>`).join("") || `<span class="note">none</span>`}</details>
-    <details><summary><b>Parts it owns</b> · ${l.parts.length ? ["concept", "designed", "proven"].map(k => [k, l.parts.filter(id => PART[id].level === k).length]).filter(x => x[1]).map(([k, n]) => `${lv(k)}${n}`).join(" ") : "none"}</summary>${l.parts.map(id => `<div>${lv(PART[id].level)}<a href="${PART[id].url}" target="_blank" rel="noopener">${esc(PART[id].label)}</a>${PART[id].size ? ` <span class="note">${PART[id].size}</span>` : ""}${PART[id].drawn ? "" : ` <span class="note">(not drawn here)</span>`}</div>`).join("")}</details>
+    <details><summary><b>Parts it owns</b> · ${l.parts.length ? ["concept", "designed", "proven"].map(k => [k, l.parts.filter(id => PART[id].level === k).length]).filter(x => x[1]).map(([k, n]) => `${lv(k)}${n}`).join(" ") : "none"}</summary>${l.parts.map(id => `<div>${lv(PART[id].level)}<a href="${PART[id].url}" target="_blank" rel="noopener">${esc(PART[id].label)}</a>${PART[id].size ? ` <span class="note">${PART[id].size}</span>` : ""}${PART[id].drawn ? "" : ` <span class="note">(no place in the manifest yet: not drawn)</span>`}</div>`).join("")}</details>
     <div style="margin-top:8px"><b>Owns</b>${l.owns.length ? "" : ` <span class="note">no shared numbers</span>`}</div>${l.owns.map(id => srcBlock(id, true)).join("")}
     <div style="margin-top:8px"><b>Consumes</b>${l.consumes.length ? "" : ` <span class="note">nothing listed</span>`}</div>${l.consumes.map(id => srcBlock(id, false)).join("")}
   </div>`).join("") + `</div>`;
@@ -216,203 +220,181 @@ const sun = new THREE.DirectionalLight(0xffffff, 0.8);
 sun.position.set(-500, 900, 700); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -700, right: 700, top: 700, bottom: -700, far: 3000 });
+sun.shadow.bias = -0.0015; sun.shadow.normalBias = 2.5;         // the meshes are drawn two-sided: keep a face from shadowing itself
 scene.add(sun);
 
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75, metalness: 0.05 }, o));
 const box = (w, h, d, m) => { const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); g.castShadow = g.receiveShadow = true; return g; };
-
-const E = G.enclosure, T_ = E.shell, BASE = E.base;
-const [PX, PY, PZ] = G.pitch;
-const cols = G.blocks[0] * G.blocks[2], rows = G.blocks[3], levels = G.blocks[1];
-const W = cols * PX, D = rows * PY, MD = D + E.corridor, BW = G.blocks[2] * PX, H = levels * PZ;
-const X0 = -W / 2 + PX / 2;
-const ZB = -MD / 2, ZF = MD / 2;                 // back (service corridor) and front (facing you)
-const ZM = ZB + 15;                              // mast line, inside the corridor
-const TW = E.tower, CAPW = E.endcap;               // lift tower (left end) and end cap (right end), ADR-0016
-const XL = -W / 2 - TW, XR = W / 2 + CAPW, XC = (XL + XR) / 2, WT = XR - XL;
-const ZP = ZB + E.corridor;                      // where the pockets start
-const FLOOR = 3, WALL_H = E.wall_top - FLOOR;    // pocket wall height: T-0057
-const pocketWorld = p => ({ x: X0 + p.col * PX, z: ZP + PY / 2 + p.row * PY, y: p.level * PZ });
-const byId = Object.fromEntries(G.pockets.map(p => [p.id, p]));
-const STATION = new Set(G.station);
 const hex = c => "#" + c.toString(16).padStart(6, "0");
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), mat(0x14181d));
-ground.rotation.x = -Math.PI / 2; ground.position.y = -BASE - FLOOR; ground.receiveShadow = true; scene.add(ground);
+// Everything is placed in the frame of cad's assembly manifest (x along the wall, y front to back, z up, mm) and
+// turned into three's axes by v3. The meshes are in the same axes already (glTF, metres), so they only need scaling.
+// No size or place of a part is typed in this file: parts come from DATA.assembly, bought parts from DATA.components.
+const v3 = ([x, y, z]) => new THREE.Vector3(x, z, -y);
+const OUT0 = A.wall.origin_to_outside_min_mm, OUT = A.wall.outside_mm;
+const M = new THREE.Group(); scene.add(M);                        // the machine, centred on the table
+M.position.set(-(OUT0[0] + OUT[0] / 2), 0, OUT0[1] + OUT[1] / 2);
+const [PX, PY, PZ] = G.pitch;
+const WALL_W = G.blocks[0] * G.blocks[2] * PX, H = G.blocks[1] * PZ;   // the bins' span along the wall and their height: which module a thing is in
+const byId = Object.fromEntries(A.pockets.map(p => [p.id, p]));
+const pocketAt = (p, up = 0) => [p.centre_mm[0], p.centre_mm[1], p.floor_z_mm + up];
+const STATION = new Set(G.station);
 
-// ---- shell: closed bins that stack, a base module, a lid with feed / retrieved openings ----
-const shell = new THREE.Group(); scene.add(shell);
-const shellMat = mat(0xece7df, { roughness: 0.5 });
-const baseMat = mat(0x2a2f37, { roughness: 0.45 });
-const glassMat = new THREE.MeshStandardMaterial({ color: 0x0c1014, roughness: 0.15, metalness: 0.4, transparent: true, opacity: 0.9 });
-const seamMat = new THREE.LineBasicMaterial({ color: 0x6f6a61, transparent: true, opacity: 0.9 });
-const panel = (w, h, d, x, y, z, m = shellMat) => { const b = box(w, h, d, m); b.position.set(x, y, z); shell.add(b); return b; };
-function rrect(w, h, r, path = new THREE.Shape()) {
-  path.moveTo(-w / 2 + r, -h / 2); path.lineTo(w / 2 - r, -h / 2); path.absarc(w / 2 - r, -h / 2 + r, r, -Math.PI / 2, 0, false);
-  path.lineTo(w / 2, h / 2 - r); path.absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2, false);
-  path.lineTo(-w / 2 + r, h / 2); path.absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI, false);
-  path.lineTo(-w / 2, -h / 2 + r); path.absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5, false);
-  return path;
-}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), mat(0x14181d));
+ground.rotation.x = -Math.PI / 2; ground.position.y = OUT0[2]; ground.receiveShadow = true; scene.add(ground);
+
 function label(text, w = 22, h = 11) {
   const c = document.createElement("canvas"); c.width = 256; c.height = 128;
   const g = c.getContext("2d"); g.fillStyle = "rgba(16,19,23,.78)"; g.fillRect(0, 0, 256, 128);
   g.fillStyle = "#e6e9ee"; g.font = `600 ${text.length > 6 ? 40 : text.length > 3 ? 54 : 76}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 68);
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
 }
-// cad's frame (T-0110): the front face is T_ in front of the pockets, the back panel inside the corridor's last T_, so the
-// machine is MD + T_ deep (247 mm); the page's datum is the pocket floor, FLOOR above the bins' underside (see m2w)
-const DEPTH = MD + T_, ZC = T_ / 2;
-panel(WT + 2 * T_, BASE, DEPTH, XC, -BASE / 2 - FLOOR, ZC, baseMat);
-const TRAY_LABEL = { input: "FEED", output: "RETRIEVED", reject: "REJECT" };
-const TRAYS = G.pockets.filter(p => G.trays.includes(p.id));
-const TRAY_H = 46;                               // opening height in the front face: clears the 37.8 mm pocket wall and a full pile
-for (let b = 0; b < G.blocks[0]; b++) {
-  const bx = -W / 2 + b * BW + BW / 2;
-  for (let lv = 0; lv < levels; lv++) {
-    const y = lv * PZ + PZ / 2 - FLOOR;
-    const mine = TRAYS.filter(p => p.level === lv && Math.floor(p.col / G.blocks[2]) === b);
-    if (mine.length) {                           // the input/output bin: tray fronts instead of a window
-      const face = rrect(BW - 0.6, PZ - 0.6, 2);
-      for (const p of mine) {
-        const cx = pocketWorld(p).x - bx, hw = (PX - 6) / 2, y0 = -PZ / 2 + 1, hole = new THREE.Path();
-        hole.moveTo(cx - hw, y0); hole.lineTo(cx + hw, y0); hole.lineTo(cx + hw, y0 + TRAY_H); hole.lineTo(cx - hw, y0 + TRAY_H); hole.lineTo(cx - hw, y0);
-        face.holes.push(hole);
-      }
-      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(face, { depth: T_, bevelEnabled: false }), shellMat);
-      m.position.set(bx, y, ZF); m.castShadow = true; shell.add(m);
-    } else {
-      panel(BW - 0.6, PZ - 0.6, T_, bx, y, ZF + T_ / 2);
-      const win = new THREE.Mesh(new THREE.ShapeGeometry(rrect(BW - 44, 30, 15)), glassMat);   // the tissue-box window
-      win.position.set(bx, lv * PZ + 26 - FLOOR, ZF + T_ + 0.4); shell.add(win);
-    }
-    panel(BW - 0.6, PZ - 0.6, T_, bx, y, ZB + T_ / 2);
-    const seam = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BW, PZ, DEPTH + 0.4)), seamMat);
-    seam.position.set(bx, y, ZC); shell.add(seam);
-  }
-  panel(BW - 0.6, T_, DEPTH, bx, H + T_ / 2 - FLOOR, ZC);                  // unbroken lid
+
+// ---- the parts: every placed instance in cad's manifest, as its mesh; a part without a mesh as a hatched box ----
+const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+const HATCH_TILE = [64, 32];                    // mm of surface one tile of the hatch pattern covers (a drawing choice, not a part)
+const hatch = (() => {                          // amber diagonal stripes with the words on them: nobody mistakes a guess for a part
+  const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+  const g = c.getContext("2d"); g.fillStyle = "rgba(224,168,79,.20)"; g.fillRect(0, 0, 256, 128);
+  g.strokeStyle = "rgba(224,168,79,.95)"; g.lineWidth = 7;
+  for (let k = -8; k <= 16; k++) { g.beginPath(); g.moveTo(k * 32, 0); g.lineTo(k * 32 + 128, 128); g.stroke(); }
+  g.fillStyle = "rgba(16,19,23,.9)"; g.fillRect(18, 44, 220, 40);
+  g.fillStyle = "#ffd58a"; g.font = "600 25px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("not designed yet", 128, 65);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+})();
+function hatchBox(w, h, d) {                    // a box whose faces repeat the hatch at one scale whatever the box's size
+  const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, faces = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * faces[f][0] / HATCH_TILE[0], uv.getY(i) * faces[f][1] / HATCH_TILE[1]); }
+  return g;
 }
-// lift tower and end cap: one segment per level, same depth and height as a bin (ADR-0016)
-for (const [x0, w] of [[XL, TW], [W / 2, CAPW]]) {
-  const cx = x0 + w / 2;
-  for (let lv = 0; lv < levels; lv++) {
-    const y = lv * PZ + PZ / 2 - FLOOR;
-    panel(w - 0.6, PZ - 0.6, T_, cx, y, ZF + T_ / 2); panel(w - 0.6, PZ - 0.6, T_, cx, y, ZB + T_ / 2);
-    const seam = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, PZ, DEPTH + 0.4)), seamMat);
-    seam.position.set(cx, y, ZC); shell.add(seam);
+const geoOf = {};
+function partGeo(name) {                        // a part's geometry in its own frame: the cad mesh, or the manifest's box for a part not designed yet
+  if (geoOf[name]) return geoOf[name];
+  const p = A.parts[name]; let g;
+  if (p.mesh_data) {
+    g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(b64(p.mesh_data.positions)), 3));
+    g.setIndex(new THREE.BufferAttribute(new Uint32Array(b64(p.mesh_data.indices)), 1));
+    g.scale(1000, 1000, 1000);
+    g = g.toNonIndexed(); g.computeVertexNormals();               // the meshes carry no normals: flat faces
+  } else {
+    const [lo, hi] = p.bbox_mm, s = hi.map((v, i) => v - lo[i]), c = v3(lo.map((v, i) => v + s[i] / 2));
+    g = hatchBox(s[0], s[2], s[1]); g.translate(c.x, c.y, c.z);
   }
-  panel(w - 0.6, T_, DEPTH, cx, H + T_ / 2 - FLOOR, ZC);
+  return geoOf[name] = { geo: g, edges: new THREE.EdgesGeometry(g, 25) };
 }
-panel(T_, H, DEPTH, XL - T_ / 2, H / 2 - FLOOR, ZC); panel(T_, H, DEPTH, XR + T_ / 2, H / 2 - FLOOR, ZC);
-let shellMode = "xray";
+const seam = new THREE.LineBasicMaterial({ color: 0x5d5850 }), seamGhost = new THREE.LineBasicMaterial({ color: 0x9a948a, transparent: true, opacity: 0.42 });
+const dash = new THREE.LineDashedMaterial({ color: 0xffd58a, dashSize: 4, gapSize: 3 }), pickLine = new THREE.LineBasicMaterial({ color: 0xffe066 });
+const phMat = new THREE.MeshBasicMaterial({ map: hatch, transparent: true, depthWrite: false });   // outer faces only, so the words never read mirrored
+const GHOST = 0.10;                             // how see-through a printed piece is in X-ray
+const lookOf = {};
+function look(name) {                           // colour and finish from the mesh file's own material
+  if (lookOf[name]) return lookOf[name];
+  const p = A.parts[name], c = p.colour || [0.8, 0.8, 0.8, 1], bought = p.kind === "bought";
+  const base = { color: new THREE.Color(c[0], c[1], c[2]), roughness: bought ? 0.35 : 0.6, metalness: bought ? 0.5 : 0.05, side: THREE.DoubleSide };
+  return lookOf[name] = {
+    solid: new THREE.MeshStandardMaterial(Object.assign({ transparent: c[3] < 1, opacity: c[3], depthWrite: c[3] >= 1 }, base)),
+    ghost: new THREE.MeshStandardMaterial(Object.assign({ transparent: true, opacity: Math.min(c[3], GHOST), depthWrite: false }, base)),
+  };
+}
+const EXPLODE = { side: 90, level0: 80, level: 170, lid: 250, lift: 40, back: -80 };      // mm, drawing offsets only; the base stays on the table
+const exFor = (c, top = c[2], module = "") => new THREE.Vector3(c[0] < 0 ? -EXPLODE.side : c[0] > WALL_W ? EXPLODE.side : 0,
+  c[2] < 0 ? 0 : module === "lid" || top > H + 0.5 ? EXPLODE.lid : c[2] >= PZ ? EXPLODE.level : EXPLODE.level0, 0);
+const AXIS = Object.fromEntries(Object.entries(A.axes).map(([k, a]) => [k, a.direction]));
+const insts = [], instById = {};
+// a manifest placeholder for a bought part that components.json places from a retriever envelope is drawn by the component (T-0110)
+const HIDDEN = new Set(A.stated_twice.filter(t => t.drawn_by === "component").map(t => t.instance));
+for (const inst of A.instances) {
+  if (!inst.position_mm || HIDDEN.has(inst.id)) continue;   // listed without a place: named in the left panel, not drawn at a guessed place
+  const part = A.parts[inst.part], ph = !part.mesh_data, { geo, edges } = partGeo(inst.part);
+  const mesh = new THREE.Mesh(geo, ph ? phMat : look(inst.part).solid);
+  mesh.castShadow = mesh.receiveShadow = !ph;
+  const line = new THREE.LineSegments(edges, ph ? dash : seam); if (ph) line.computeLineDistances(); mesh.add(line);
+  mesh.position.copy(v3(inst.position_mm));
+  const [lo, hi] = part.bbox_mm, c = inst.position_mm.map((v, i) => v + (lo[i] + hi[i]) / 2), moves = inst.moves_with || [];
+  const hand = moves.some(a => a === "TRAY"), rides = moves.filter(a => a !== "TRAY");
+  mesh.userData = { inst, part, ph, home: mesh.position.clone(), rides, hand,
+    shell: !ph && part.kind === "printed" && !moves.length, cover: A.covers.includes(inst.part),
+    ex: rides.length ? new THREE.Vector3(0, EXPLODE.level0, 0) : exFor(c, inst.position_mm[2] + hi[2], inst.module) };
+  M.add(mesh); insts.push(mesh); instById[inst.id] = mesh;
+}
+let shellMode = "xray", fidelity = false, selected = null;
+const FID = { concept: 0xe0a84f, designed: 0x5b9bd5, proven: 0x6cc070 };
+const fidMat = {}, fidGlass = {};
+for (const l in FID) { fidMat[l] = mat(FID[l], { roughness: 0.6, side: THREE.DoubleSide }); fidGlass[l] = mat(FID[l], { roughness: 0.6, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }); }
+function restyle() {                            // Closed: as built. X-ray: printed pieces see-through. Shell off: covers gone, the rest see-through
+  for (const m of insts) {
+    const u = m.userData, ghost = u.shell && shellMode !== "closed";
+    m.visible = !(shellMode === "open" && u.cover);
+    if (!u.ph) m.material = fidelity ? (ghost ? fidGlass : fidMat)[PART[u.inst.part].level] : look(u.inst.part)[ghost ? "ghost" : "solid"];
+    m.children[0].material = m === selected ? pickLine : u.ph ? dash : ghost ? seamGhost : seam;
+  }
+}
 function setShell(mode) {
-  shellMode = mode;
-  shell.visible = mode !== "open";
-  const x = mode === "xray";
-  for (const [m, o] of [[shellMat, 0.13], [baseMat, 0.3], [glassMat, 0.18], [seamMat, 0.5]]) {
-    m.transparent = true; m.opacity = x ? o : (m === glassMat ? 0.9 : 1); m.depthWrite = !x || m === seamMat; m.needsUpdate = true;
-  }
+  shellMode = mode; restyle();
   document.querySelectorAll("[data-shell]").forEach(b => b.classList.toggle("on", b.dataset.shell === mode));
 }
 
-// ---- inside the bins: pocket floors and walls ----
-const wallMat = mat(0xb9c2cc, { roughness: 0.6, transparent: true, opacity: 0.3, depthWrite: false });
-for (const p of G.pockets) {
-  const w = pocketWorld(p);
-  if (STATION.has(p.id) && p.level > 0) continue;                       // open floor: the camera looks up through it
-  const color = STATION.has(p.id) ? 0x0b0d10 : (p.role === "storage" ? 0x596472 : ROLE_COLORS[p.role]);
-  const slab = box(PX - 2, FLOOR, PY - 2, mat(color, { roughness: 0.9 })); slab.position.set(w.x, w.y - FLOOR / 2 + 0.5, w.z); scene.add(slab);
-}
-for (let lv = 0; lv < levels; lv++) {
-  const y = lv * PZ + WALL_H / 2;
-  for (let c = 0; c <= cols; c++) { const w = box(2, WALL_H, D, wallMat); w.position.set(-W / 2 + c * PX, y, ZP + D / 2); scene.add(w); }
-  for (let r = 0; r <= rows; r++) { const w = box(W, WALL_H, 2, wallMat); w.position.set(0, y, ZP + r * PY); scene.add(w); }
-}
-for (const p of G.pockets) {
-  if (STATION.has(p.id)) continue;
-  const w = pocketWorld(p), l = label(String(p.id));
-  l.position.set(w.x, w.y + WALL_H - 8, w.z - PY / 2 + 1.5); scene.add(l);
-}
-
-// ---- pull-out trays: the feed, retrieved and reject piles slide out through the front face ----
+// ---- pockets: where the twin's piles sit, from the manifest's pocket table ----
+const ROLE_NOTE = { input: "FEED", output: "RETRIEVED", reject: "REJECT" };
+const [CW, CD, CT] = G.card;
+const extras = [];                              // labels and marks that belong to a pocket: they come apart with its bin
 const trays = {};
-for (const p of TRAYS) {
-  const w = pocketWorld(p), g = new THREE.Group(), cm = mat(0xf4f1ea, { roughness: 0.5 }), gm = mat(ROLE_COLORS[p.role], { emissive: 0x111111 });
-  const add = (bw, bh, bd, x, y, z, m = cm) => { const b = box(bw, bh, bd, m); b.position.set(x, y, z); g.add(b); };
-  const cw = PX - 10, cd = PY - 6;
-  add(cw, 0.8, cd, 0, 0, 0);                                           // floor
-  add(1.5, 30, cd, -cw / 2, 15, 0); add(1.5, 30, cd, cw / 2, 15, 0);   // side rails
-  add(3, 3, 8, cw / 2, 31.5, -cd / 2 + 6, gm);                         // latch release at the rear corner, below the travelling card: the head presses it
-  add(PX - 7, TRAY_H - 1, T_ + 0.6, 0, TRAY_H / 2 + 0.5, PY / 2 + T_ / 2);   // face, flush with the bin front when shut
-  add(PX - 7, 4, 1, 0, 5, PY / 2 + T_ + 0.6, gm);                      // colour strip
-  const l = label(TRAY_LABEL[p.role], 44, 11); l.position.set(0, 26, PY / 2 + T_ + 0.9); g.add(l);
-  g.position.set(w.x, w.y, w.z); scene.add(g);
-  trays[p.id] = { g, base: w.z, slide: 0, target: 0 };
+for (const p of A.pockets) {
+  const tray = p.tray && instById[p.tray];
+  if (tray) trays[p.id] = { mesh: tray, slide: 0, target: 0 };
+  const put = (o, at) => {                      // on a tray: fixed to the tray, so it slides out with it
+    if (tray) { o.position.copy(v3(at)).sub(tray.userData.home); tray.add(o); }
+    else { o.position.copy(v3(at)); o.userData.home = o.position.clone(); o.userData.ex = exFor(at); M.add(o); extras.push(o); }
+  };
+  if (STATION.has(p.id)) {                      // the photo station: an outline of the card the camera sees, no floor mark
+    const s = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.Vector3(a * CW / 2, 0, b * CD / 2))), new THREE.LineBasicMaterial({ color: 0x9fe3d4 }));
+    put(s, pocketAt(p, G.mouth)); continue;
+  }
+  if (p.role !== "storage") {                   // a card-sized mark on the floor in the pile's colour
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(CW, CD), new THREE.MeshBasicMaterial({ color: ROLE_COLORS[p.role], transparent: true, opacity: 0.55 }));
+    m.rotation.x = -Math.PI / 2; put(m, pocketAt(p, 0.2));
+  }
+  const l = label(ROLE_NOTE[p.role] || String(p.id), ROLE_NOTE[p.role] ? 44 : 22, 11);
+  put(l, [p.centre_mm[0], p.centre_mm[1] + CD / 2 + 0.4, p.floor_z_mm + G.mouth - 7]);
 }
-
-// ---- photo station (ADR-0013 in this layout): open floor behind the feed, camera in the bin below ----
-const stTop = byId[G.station[0]], st = pocketWorld(stTop);
-const camLight = new THREE.PointLight(0xffffff, 0, 300); camLight.position.set(st.x, 30, st.z); scene.add(camLight);
-const SAFE = WALL_H + E.card_gap + 0.3;          // cup height above a pocket floor when travelling (ADR-0016 headroom budget)
-const coneH = st.y + SAFE - 18;
-const cone = new THREE.Mesh(new THREE.ConeGeometry(40, coneH, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fe3d4, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false }));
-cone.rotation.x = Math.PI; cone.position.set(st.x, 18 + coneH / 2, st.z); scene.add(cone);
-// The camera, the electronics in the base, the rails, the mast and every other bought part are drawn from
-// demo/components.json further down (T-0103); nothing bought is typed in here.
-
-// ---- track in the base, mast in the corridor, fixed beam over the pockets, lift tower at the left end (ADR-0016) ----
-const metal = mat(0x8a939d, { metalness: 0.5, roughness: 0.35 });
-const ZT = ZP + 30;                              // track rail: in the base, under the rear pockets
-const picker = new THREE.Group(); scene.add(picker);
-const printedMat = mat(0xf2f4f7, { emissive: 0x333333 });        // printed retriever parts: not designed yet (cad, T-0068)
-const cart = box(40, 5, ZT - ZM + 30, printedMat); cart.position.set(0, -21, (ZT + ZM) / 2); picker.add(cart);   // printed bridge from the bought cart plate to the mast
-const carriage = new THREE.Group(); picker.add(carriage);
-const BEAM_Y = E.head_drop + 3;                  // beam band above the relaxed cup lip
-const carBody = box(40, 14, 12, mat(0x5fb3a1)); carBody.position.set(0, BEAM_Y - 9.5, ZB + 38); carriage.add(carBody);   // printed beam root clamp (concept)
-const head = new THREE.Group(); carriage.add(head);
-const headBody = box(30, 8, 30, mat(0xf0a35e, { emissive: 0x3a2008 })); headBody.position.y = E.head_drop - 5.5; head.add(headBody);   // printed head carrier under the beam (concept, T-0060)
-const heldGroup = new THREE.Group(); head.add(heldGroup);
+const TRAY_DIR = v3(AXIS.TRAY || [0, -1, 0]);
 
 // card stacks
 const cardColor = id => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return new THREE.Color().setHSL((h % 360) / 360, 0.55, 0.55); };
-const [CW, CD, CT] = G.card;
-const stacksGroup = new THREE.Group(); scene.add(stacksGroup);
+const stacksGroup = new THREE.Group(); M.add(stacksGroup);
+const heldGroup = new THREE.Group(); M.add(heldGroup);
 function cardMesh(id) {
-  const m = box(CW, CT * VIS, CD, [mat(0x22262c), mat(0x22262c), mat(cardColor(id)), mat(0x1a1d22), mat(0x22262c), mat(0x22262c)]);
-  return m;
+  return box(CW, CT * VIS, CD, [mat(0x22262c), mat(0x22262c), mat(cardColor(id)), mat(0x1a1d22), mat(0x22262c), mat(0x22262c)]);
 }
 let stackGroups = {};
 function drawStacks(fr) {
   stacksGroup.clear(); stackGroups = {};
   for (const [pid, cards] of Object.entries(fr.stacks)) {
-    const w = pocketWorld(byId[pid]), sg = new THREE.Group();
+    const p = byId[pid], sg = new THREE.Group();
+    sg.userData.ex = exFor(pocketAt(p, 1));
     stackGroups[pid] = sg; stacksGroup.add(sg);
-    cards.forEach((id, k) => { const c = cardMesh(id); c.position.set(w.x, w.y + CT * VIS * (k + 0.5) + 0.5, w.z); sg.add(c); });
+    cards.forEach((id, k) => { const c = cardMesh(id); c.position.copy(v3(pocketAt(p, CT * VIS * (k + 0.5)))); sg.add(c); });
   }
   for (const id in trays) trays[id].target = (fr.slide || {})[id] || 0;
-  for (const [pid, n] of Object.entries(fr.lodged || {})) {
-    const w = pocketWorld(byId[pid]);
-    const c = cardMesh("jam"); c.rotation.z = 0.35; c.position.set(w.x, w.y + WALL_H, w.z); stacksGroup.add(c);
+  for (const pid of Object.keys(fr.lodged || {})) {
+    const c = cardMesh("jam"); c.rotation.z = 0.35; c.position.copy(v3(pocketAt(byId[pid], G.mouth))); stacksGroup.add(c);
   }
   heldGroup.clear();
   fr.held.forEach((id, k) => { const c = cardMesh(id); c.position.y = -CT * VIS * (k + 0.5); heldGroup.add(c); });
 }
 
 // ---------- the full build: every bought and electrical part, from demo/components.json (T-0103, ADR-0022) ----------
-// Positions are in cad's wall frame (X from the first bin's left edge, Y from the front of the pocket block back, Z up
-// from the bins' underside), with the retriever at cad's reference pose; build.py fills in every position cad states
-// (T-0110). Nothing below types a dimension: it draws what the file says.
+// Same frame and same park pose as the manifest. Where cad places a part, build.py has filled in cad's position (T-0110).
+// A part whose cad box is a manifest instance is drawn once, by the manifest (above), and keeps its BOM id for the click
+// card; a part placed from a retriever envelope is drawn here and the manifest's older placeholder for it is hidden.
 const CP = DATA.components;
-// THE conversion from cad's wall frame to the page: x from the wall's centre, the pocket floor as the page's zero, z toward you
-const m2w = ([x, y, z]) => new THREE.Vector3(x - W / 2, z - FLOOR, ZF - y);
-const HOME = (w => ({ x: w.x, y: w.y, z: w.z }))(m2w([CP.pose.x, CP.pose.cup_y, CP.pose.lip]));   // where riding parts are given
 const CAT_COLORS = { "motion": 0x5b8def, "electronics": 0x49b36b, "power": 0xe0734f, "pneumatics": 0xc77dd8, "light/camera": 0xe8d15a, "switches": 0xf08fb0, "wiring": 0xaab3bf };
-const rideParent = { track: picker, lift: carriage, reach: head };
-const rideOrigin = r => new THREE.Vector3(r ? HOME.x : 0, r === "lift" || r === "reach" ? HOME.y : 0, r === "reach" ? HOME.z : 0);
+const TWICE = {}, twinsOf = {};
+for (const t of A.stated_twice) if (t.drawn_by === "manifest") { TWICE[t.component] = t; (twinsOf[t.instance] = twinsOf[t.instance] || []).push(t); }
+const moved = t => t.offset_mm.some(v => Math.abs(v) > 0.05);
 const catOn = Object.fromEntries(CP.categories.map(c => [c, true]));
-const EXPLODE = { side: 90, level0: 80, level: 170, lid: 250, lift: 40, back: -80 };      // mm, drawing offsets only; the base stays on the table
-const exFor = (x, y) => new THREE.Vector3(x < -W / 2 ? -EXPLODE.side : x > W / 2 ? EXPLODE.side : 0, y < -3 ? 0 : y >= H ? EXPLODE.lid : y >= PZ - 3 ? EXPLODE.level : EXPLODE.level0, 0);
-const partMeshes = [], pathMeshes = [], byPart = {};
+const partMeshes = [], pathMeshes = [], contextMeshes = [], byPart = {};
 // Bought parts never look finished: flat colour by category, an outline on every edge, see-through and dashed while
 // the placement is only this lane's guess (concept), solid once the owning lane has decided it (designed).
 function partLook(e) {
@@ -422,6 +404,7 @@ function partLook(e) {
   return [m, line];
 }
 for (const e of CP.components) {
+  if (TWICE[e.id]) continue;                                           // the manifest draws this one
   const [sx, sy, sz] = e.size_mm;
   const geo = e.shape === "cyl" ? new THREE.CylinderGeometry(sx / 2, sx / 2, sz, 20) : new THREE.BoxGeometry(sx, sz, sy);
   const [m, line] = partLook(e);
@@ -429,66 +412,60 @@ for (const e of CP.components) {
   const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), line); edges.computeLineDistances(); mesh.add(edges);
   const [rx, ry, rz] = e.rotation_deg.map(d => d * Math.PI / 180);
   mesh.rotation.set(rx, rz, -ry);                                      // machine X, Z, Y -> three x, y, -z
-  const w = m2w(e.position_mm);
-  mesh.position.copy(w).sub(rideOrigin(e.rides));
-  mesh.userData = { comp: e, home: mesh.position.clone(), ex: e.rides ? new THREE.Vector3(0, 0, EXPLODE.back) : e.outside ? new THREE.Vector3() : exFor(w.x, w.y).add(new THREE.Vector3(0, EXPLODE.lift, 0)) };
-  (rideParent[e.rides] || scene).add(mesh);
-  partMeshes.push(mesh); byPart[e.id] = mesh;
+  mesh.position.copy(v3(e.position_mm));
+  mesh.userData = { comp: e, home: mesh.position.clone(), line,
+    ex: e.rides ? new THREE.Vector3(0, EXPLODE.level0, EXPLODE.back) : e.outside ? new THREE.Vector3() : exFor(e.position_mm).add(new THREE.Vector3(0, EXPLODE.lift, 0)) };
+  M.add(mesh); partMeshes.push(mesh); byPart[e.id] = mesh;
 }
 // Wire, tube, belt, cord and chain runs. A run that rides an axis, or whose tail does, is rebuilt when the pose changes.
 const PATH_LOOK = { wire: [null, 0.9], tube: [0x9fd8ff, 0.75], belt: [0x1c1f24, 1], cord: [0x30343b, 1], chain: [0x6f7782, 0.55] };
-function pathPoints(e, d) {
-  const shift = a => a === "track" ? [d.x, 0, 0] : a === "lift" ? [d.x, d.y, 0] : a === "reach" ? [d.x, d.y, d.z] : [0, 0, 0];
-  return e.points_mm.map((pt, i) => { const o = shift(e.tail && i >= e.tail.from ? e.tail.rides : e.rides); return m2w(pt).add(new THREE.Vector3(o[0], o[1], o[2])); });
-}
+const rideShift = (a, d) => a === "track" ? [d.x, 0, 0] : a === "lift" ? [d.x, 0, d.z] : a === "reach" ? [d.x, d.y, d.z] : [0, 0, 0];
 function pathGeo(e, d) {
-  const curve = new THREE.CatmullRomCurve3(pathPoints(e, d), e.closed, "catmullrom", e.kind === "belt" ? 0 : 0.2);
+  const pts = e.points_mm.map((pt, i) => { const o = rideShift(e.tail && i >= e.tail.from ? e.tail.rides : e.rides, d); return v3(pt.map((v, k) => v + o[k])); });
+  const curve = new THREE.CatmullRomCurve3(pts, e.closed, "catmullrom", e.kind === "belt" ? 0 : 0.2);
   return new THREE.TubeGeometry(curve, Math.max(12, e.points_mm.length * 10), Math.max(1.2, e.diameter_mm / 2), 6, e.closed);
 }
 for (const e of CP.paths) {
   const [c, o] = PATH_LOOK[e.kind];
   const mesh = new THREE.Mesh(pathGeo(e, { x: 0, y: 0, z: 0 }), new THREE.MeshStandardMaterial({ color: c == null ? CAT_COLORS[e.category] : c, roughness: 0.9, transparent: o < 1, opacity: o }));
   mesh.userData = { comp: e, moving: !!(e.rides || e.tail) };
-  scene.add(mesh); pathMeshes.push(mesh); byPart[e.id] = mesh;
-}
-let lastPathPose = "";
-function movePaths(p) {
-  const key = [p.x, p.y, p.z].map(v => v.toFixed(1)).join();
-  if (key === lastPathPose) return; lastPathPose = key;
-  const d = { x: p.x - HOME.x, y: p.y - HOME.y, z: p.z - HOME.z };
-  for (const m of pathMeshes) if (m.userData.moving) { m.geometry.dispose(); m.geometry = pathGeo(m.userData.comp, d); }
+  M.add(mesh); pathMeshes.push(mesh); byPart[e.id] = mesh;
 }
 // Where the user interacts: no screen on the machine (ADR-0022 decision 5). Not a part; drawn so nobody adds a display.
 for (const e of CP.context) {
-  const [sx, sy, sz] = e.size_mm, w = m2w(e.position_mm);
-  const body = box(sx, sz, sy, mat(0x0b0d10, { roughness: 0.3 })); body.position.copy(w); scene.add(body);
-  const face = label("WEB APP", sx - 8, (sx - 8) / 2); face.rotation.x = -Math.PI / 2; face.position.set(w.x, w.y + sz / 2 + 0.3, w.z - 20); scene.add(face);
-  const tag = label("no screen", 60, 30); tag.position.set(w.x, w.y + 40, w.z); scene.add(tag);
+  const [sx, sy, sz] = e.size_mm, w = v3(e.position_mm);
+  const body = box(sx, sz, sy, mat(0x0b0d10, { roughness: 0.3 })); body.position.copy(w); M.add(body);
+  const face = label("WEB APP", sx - 8, (sx - 8) / 2); face.rotation.x = -Math.PI / 2; face.position.set(w.x, w.y + sz / 2 + 0.3, w.z - 20); M.add(face);
+  const tag = label("no screen", 60, 30); tag.position.set(w.x, w.y + 40, w.z); M.add(tag);
   body.userData = { info: { name: e.name, lane: "app", source: e.source, fidelity: "designed", note: e.note } };
-  face.userData = tag.userData = body.userData;
+  face.userData = tag.userData = body.userData; contextMeshes.push(body, face, tag);
 }
-// exploded view: modules move apart, bought parts lift off their mounts, the retriever's parts move out of the back
-const staticBits = scene.children.filter(o => o.isMesh && o !== ground && !partMeshes.includes(o) && !pathMeshes.includes(o) && !(o.userData.info && o.userData.info.lane === "app")).concat(shell.children);
-for (const o of staticBits) { o.userData.home = o.position.clone(); o.userData.ex = exFor(o.position.x, o.position.y); }
-for (const id in trays) { const g = trays[id].g; g.userData.home = g.position.clone(); g.userData.ex = exFor(g.position.x, g.position.y); }
-let explodeK = 0, explodeTo = 0;
-function applyExplode() {
-  const k = explodeK;
-  for (const o of staticBits) { o.position.copy(o.userData.home).addScaledVector(o.userData.ex, k); }
-  for (const m of partMeshes) m.position.copy(m.userData.home).addScaledVector(m.userData.ex, k);
-  for (const id in trays) { const g = trays[id].g; g.position.x = g.userData.home.x + g.userData.ex.x * k; g.position.y = g.userData.home.y + g.userData.ex.y * k; }
-  for (const pid in stackGroups) { const w = pocketWorld(byId[pid]), ex = exFor(w.x, w.y + 1); stackGroups[pid].position.x = ex.x * k; stackGroups[pid].position.y = ex.y * k; }
-  picker.position.y = EXPLODE.level0 * k;                              // the retriever rises with the bottom bins and its bought parts move out of the back
-  for (const m of pathMeshes) m.visible = catOn[m.userData.comp.category] && k < 0.02;      // runs span modules: hidden while apart
+
+// ---- photo station (ADR-0013): the camera in the bin below looks up at the card held over the open floor ----
+const stTop = G.station.map(id => byId[id]).sort((a, b) => b.level - a.level)[0];
+const travelZ = level => level * PZ + K.travel_lip_mm;                 // cup lip (top of a held card) when travelling on a level
+const camPart = CP.components.find(e => e.category === "light/camera" && e.connects_to.length && /camera/i.test(e.name));
+const camLight = new THREE.PointLight(0xffffff, 0, 300); M.add(camLight);
+let cone = null;
+if (camPart) {
+  const top = camPart.position_mm[2] + camPart.size_mm[2] / 2, coneH = travelZ(stTop.level) - top;
+  camLight.position.copy(v3([stTop.centre_mm[0], stTop.centre_mm[1], top + coneH / 3]));
+  cone = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(CW, CD) / 2, coneH, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fe3d4, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false }));
+  cone.rotation.x = Math.PI; cone.position.copy(v3([stTop.centre_mm[0], stTop.centre_mm[1], top + coneH / 2])); M.add(cone);
 }
+
+// ---------- left panel: what is drawn from where ----------
+const T_ = A.totals, unplaced = {};
+for (const i of A.instances) if (!i.position_mm) unplaced[i.part] = (unplaced[i.part] || 0) + 1;
+const nHatched = insts.filter(m => m.userData.ph).length;
+document.getElementById("asmNote").innerHTML = `${insts.length - nHatched} pieces are drawn from cad's own meshes (<code>${esc(A.folder)}</code>: ${T_.mesh_files} meshes, ${T_.triangles} triangles), each where the assembly manifest puts it. ` +
+  `<b>Hatched amber boxes marked “not designed yet”</b> (${nHatched}) are parts nobody has drawn: a box from ADR-0016's numbers, never a part. ` +
+  (Object.keys(unplaced).length ? `Listed in the manifest without a place, so not drawn: ${Object.entries(unplaced).map(([k, n]) => `${esc(k.replace(/_/g, " "))} × ${n}`).join(", ")}. ` : "") +
+  `Take a part out of the manifest and it leaves this picture.`;
 const explodeBtn = document.getElementById("explodeBtn");
+let explodeK = 0, explodeTo = 0;
 explodeBtn.onclick = () => { explodeTo = explodeTo ? 0 : 1; explodeBtn.classList.toggle("on", !!explodeTo); };
-function setCategory(c, on) {
-  catOn[c] = on;
-  for (const m of partMeshes) if (m.userData.comp.category === c) m.visible = on;
-  for (const m of pathMeshes) if (m.userData.comp.category === c) m.visible = on && explodeK < 0.02;
-}
-// category switches
+function setCategory(c, on) { catOn[c] = on; }
 const catsEl = document.getElementById("cats");
 catsEl.innerHTML = CP.categories.map(c => {
   const n = CP.components.filter(e => e.category === c).length, r = CP.paths.filter(e => e.category === c).length;
@@ -498,88 +475,107 @@ catsEl.onchange = ev => setCategory(ev.target.dataset.cat, ev.target.checked);
 const nConcept = CP.components.concat(CP.paths).filter(e => e.fidelity === "concept").length, nAll = CP.components.length + CP.paths.length;
 document.getElementById("catsNote").innerHTML = `${CP.components.length} parts and ${CP.paths.length} wire, tube, belt and cord runs from <code>demo/components.json</code>. ` +
   `<b>See-through with a dashed outline</b> = a placeholder this lane placed on judgement (${nConcept} of ${nAll}); <b>solid with a dark outline</b> = the owning lane's ADR or ICD gives the position. None is proven on a bench. ` +
-  `Bought parts are flat-coloured envelopes on purpose: the real outlines come with the CAD meshes (T-0080). ${CP.excluded.length} BOM rows are left out by name (tools, spares, comparison parts). ` +
+  `Bought parts are flat-coloured envelopes on purpose; ${CP.components.filter(e => e.cad).length} of them take their place from cad (T-0110). ${CP.excluded.length} BOM rows are left out by name (tools, spares, comparison parts). ` +
   `The machine has no screen: you use the web app the Pi serves, on a phone or browser (ADR-0022).`;
-// click to identify
+
+// ---------- click to identify ----------
 const partEl = document.getElementById("part");
-let selected = null;
 const BOM_TEXT = { listed: "in release/bom/bom.csv", allocated: "id allocated, no row in bom.csv yet", none: "no BOM id yet" };
+const compById = Object.fromEntries(CP.components.concat(CP.paths).map(e => [e.id, e]));
 function conflictsOf(id) {
   return CP.interferences.filter(c => c.a === id || c.b === id).map(c => `Envelope overlaps <b>${c.a === id ? c.b : c.a}</b> by ${c.overlap_mm} mm`)
     .concat(CP.known_conflicts.filter(c => c.parts.includes(id)).map(c => c.what));
 }
-const edgeOf = m => m.children[0] && m.children[0].material;
-function showComp(obj) {
-  if (selected && edgeOf(selected)) edgeOf(selected).color.setHex(selected.userData.edge);
-  else if (selected) selected.material.emissive.setHex(0x000000);
-  selected = null;
-  const e = obj && obj.userData.comp, info = obj && obj.userData.info;
+const warn = t => `<div class="ev" style="color:var(--warn);margin-top:6px">⚠ ${t}</div>`;
+const kv = rows => `<div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("")}</div>`;
+const twiceText = t => t.drawn_by === "manifest" ? `The same bought part as <b>${t.component}</b> in <code>demo/components.json</code>, which takes its place from here (T-0110)`
+  : `cad states it twice: the manifest's placeholder is (${t.offset_mm.map(v => -v).join(", ")}) mm from <code>${t.ref}</code>, which <b>${t.component}</b> is drawn at; the placeholder is hidden until cad registers the retriever (T-0112)`;
+function show(obj) {
+  if (selected) { const s = selected; selected = null; if (s.userData.inst) restyle(); else if (s.userData.line) s.children[0].material = s.userData.line; else if (s.material.emissive) s.material.emissive.setHex(0x000000); }
+  const u = obj ? obj.userData : {}, e = u.comp;
   if (e) {
-    selected = obj;                                                  // highlight on the part's own outline (its fill may be shared in Fidelity mode)
-    if (edgeOf(obj)) { obj.userData.edge = edgeOf(obj).color.getHex(); edgeOf(obj).color.setHex(0xffe066); } else obj.material.emissive.setHex(0x555555);
+    selected = obj;
+    if (u.line) obj.children[0].material = pickLine; else obj.material.emissive.setHex(0x555555);
     const size = e.size_mm ? (e.shape === "cyl" ? `⌀${e.size_mm[0]} × ${e.size_mm[2]} mm` : e.size_mm.join(" × ") + " mm") : `⌀${e.diameter_mm} mm, about ${e.length_mm} mm drawn`;
     const rows = [["BOM id", `${e.bom_id || "—"} <span class="note">(${BOM_TEXT[e.bom]})</span>`], ["Owning lane", e.lane], ["Category", e.category], ["Envelope", size],
       ["Moves with", e.rides ? e.rides + " axis" : e.tail ? "its far end: " + e.tail.rides + " axis" : "nothing (fixed)"], ["Source", `<code>${e.source}</code>`],
       ["Connects to", e.connects_to.join(", ") || "—"]].concat(e.carries && e.carries.length ? [["Carries", e.carries.join(", ")]] : []).concat(e.replaced_by ? [["Decided by", e.replaced_by]] : []);
     partEl.innerHTML = `<b>${e.name}</b><span class="fid ${e.fidelity}">${e.fidelity}</span><div class="note"><code>${e.id}</code> · bought part, drawn as its envelope</div>` +
-      `<div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("")}</div><div class="note">${e.size_tag}</div>` +
-      (e.note ? `<div class="note" style="margin-top:6px">${e.note}</div>` : "") + conflictsOf(e.id).map(t => `<div class="ev" style="color:var(--warn);margin-top:6px">⚠ ${t}</div>`).join("");
-  } else if (info) {
-    partEl.innerHTML = `<b>${info.name}</b><div class="kv"><span>BOM id</span><span>— (not a part of the machine)</span><span>Source</span><span><code>${info.source}</code></span></div><div class="note">${info.note}</div>`;
-  } else partEl.innerHTML = `<span class="note">Click a coloured part: its BOM id, owning lane, envelope, source file and how settled its place is. A click on a printed part shows its owner and CAD source in the picture's corner.</span>`;
+      kv(rows) + `<div class="note">${e.size_tag}</div>` + (e.note ? `<div class="note" style="margin-top:6px">${e.note}</div>` : "") + conflictsOf(e.id).map(warn).join("");
+  } else if (u.inst) {
+    selected = obj; restyle();
+    const i = u.inst, p = PART[i.part], twins = twinsOf[i.id] || [], boms = twins.map(t => compById[t.component]).filter(c => c && c.bom_id);
+    const rows = [["Owning lane", p.owner], ["Made", u.part.kind === "printed" ? "printed" : "bought"], ["Size", p.size], ["In the machine", `${p.instances} (module ${esc(i.module)})`],
+      ["Moves with", (i.moves_with || []).map(a => esc(A.axes[a].what.split(":")[0])).join(", ") || "nothing (fixed)"],
+      ["Source", `<a href="${p.url}" target="_blank" rel="noopener">${esc(u.part.source)}</a>`]]
+      .concat(boms.length ? [["BOM id", boms.map(c => `${c.bom_id} <span class="note">(${BOM_TEXT[c.bom]})</span>`).join(", ")]] : [])
+      .concat([["Proven when", p.bench ? `${p.bench} passes (now: ${esc(p.bench_status || "not requested")})` : "no bench request tests it yet"]]);
+    partEl.innerHTML = `<b>${esc(p.label)}</b><span class="fid ${u.ph ? "" : "designed"}">${u.ph ? "not designed yet" : p.level}</span>` +
+      `<div class="note"><code>${esc(i.id)}</code> · part <code>${esc(i.part)}</code> · ${u.ph ? "a box from the manifest, not a part" : "drawn from cad's mesh"}</div>` + kv(rows) +
+      (u.part.note ? `<div class="note" style="margin-top:6px">${esc(u.part.note)}</div>` : "") +
+      (u.ph ? `<div class="note" style="margin-top:6px">Nobody has drawn this part. The box is the room ADR-0016 gives it; it turns into the real outline when cad draws it and registers it in the manifest.</div>` : "") +
+      twins.map(t => warn(twiceText(t))).join("");
+  } else if (u.info) {
+    partEl.innerHTML = `<b>${u.info.name}</b>${kv([["BOM id", "— (not a part of the machine)"], ["Source", `<code>${u.info.source}</code>`]])}<div class="note">${u.info.note}</div>`;
+  } else partEl.innerHTML = `<span class="note">Click anything in the picture: a printed piece or a hatched box shows its owner, size, CAD source and how settled it is; a coloured bought part its BOM id, envelope and what it connects to.</span>`;
 }
-const compRay = new THREE.Raycaster();
-function pickComp(cx, cy) {                     // a bought part or run under the pointer, or the phone; null for anything printed
+const ray = new THREE.Raycaster();
+function pick(cx, cy) {
   const r = renderer.domElement.getBoundingClientRect();
-  compRay.setFromCamera({ x: (cx - r.left) / r.width * 2 - 1, y: -(cy - r.top) / r.height * 2 + 1 }, camera);
-  const mine = o => o.userData.comp || o.userData.info;
-  if (shellMode !== "closed") {                 // through the see-through shell, bought parts first
-    const hit = compRay.intersectObjects(partMeshes.concat(pathMeshes).filter(m => m.visible), false)[0];
-    if (hit) return hit.object;
-  }
-  const first = compRay.intersectObjects(scene.children, true).find(h => h.object.visible && h.object !== ground && h.object.type === "Mesh" && (shell.visible || !shell.children.includes(h.object)));
-  return first && mine(first.object) ? first.object : null;
+  ray.setFromCamera({ x: (cx - r.left) / r.width * 2 - 1, y: -(cy - r.top) / r.height * 2 + 1 }, camera);
+  const hits = ray.intersectObjects(insts.concat(partMeshes, pathMeshes, contextMeshes).filter(m => m.visible), false);
+  const inside = shellMode !== "closed" && hits.find(h => !h.object.userData.shell);     // through the see-through pieces: what is inside first
+  return inside ? inside.object : hits.length ? hits[0].object : null;
 }
-const confEl = document.getElementById("conflicts"), allConf = CP.interferences.map(c => ({ id: c.a, html: `<b>${c.a}</b> and <b>${c.b}</b>: envelopes overlap by ${c.overlap_mm} mm` }))
+const confEl = document.getElementById("conflicts"), allConf = CP.interferences.map(c => ({ id: TWICE[c.a] ? c.b : c.a, html: `<b>${c.a}</b> and <b>${c.b}</b>: envelopes overlap by ${c.overlap_mm} mm` }))
+  .concat(CP.known_conflicts.map(c => ({ id: c.parts.find(p => byPart[p]) || c.parts[0], html: `<b>${c.parts.join(", ")}</b> (${c.owner}, ${c.task}): ${c.what}` })))
   .concat(CP.misfits.map(c => ({ id: c.id, html: `<b>${c.id}</b> ${c.what}` })))
   .concat(CP.cad_conflicts.map(c => ({ id: null, html: `<b>cad</b>: ${c.what}` })))
-  .concat(CP.known_conflicts.map(c => ({ id: c.parts[0], html: `<b>${c.parts.join(", ")}</b> (${c.owner}, ${c.task}): ${c.what}` })));
+  .concat(A.stated_twice.filter(moved).map(t => ({ id: t.component, html: `<b>${t.instance}</b>: ${twiceText(t)}` })));
 document.getElementById("confHead").textContent = `Conflicts reported (${allConf.length})`;
 confEl.innerHTML = allConf.map((c, i) => `<div class="conf" data-i="${i}">${c.html}</div>`).join("") || `<p class="note">None.</p>`;
-confEl.onclick = ev => { const el = ev.target.closest(".conf"); if (el && byPart[allConf[el.dataset.i].id]) showComp(byPart[allConf[el.dataset.i].id]); };
-showComp(null);
+confEl.onclick = ev => { const el = ev.target.closest(".conf"); if (!el) return; const c = allConf[el.dataset.i], o = c.inst ? instById[c.inst] : byPart[c.id]; if (o) show(o); };
 
-// ---------- pose per frame ----------
-const WX = X0 + E.well, ZREAR = ZP + PY / 2;     // the well in the lift tower; the head parks there over the rear row line
-const PARK = { x: WX, y: SAFE, z: HOME.z };       // the twin's home: head at the corridor end of the beam
+// ---------- pose per frame: where the cup is, in the manifest's frame ----------
+const PARK = { x: K.park_mm[0], y: K.park_mm[1], z: K.park_mm[2] }, WX = PARK.x;     // parked in the well of the lift tower
+const levelOf = z => Math.floor(z / PZ);
 function prevTarget(fr) { for (let i = fr.i - 1; i >= 0; i--) if (!["load", "close", "pull", "search", "photo", "lights"].includes(F[i].op)) return target(F[i]); return PARK; }
 function target(fr) {
-  if (fr.station) return { x: st.x, y: st.y + SAFE, z: st.z };   // the twin says the head is over the photo station
-  if (fr.op === "tray_release") {                         // over the tray, dipped to press the latch release
-    const w = pocketWorld(byId[fr.pocket]);
-    return { x: w.x, y: w.y + SAFE - 2.5, z: w.z };
-  }
+  if (fr.station) return { x: stTop.centre_mm[0], y: stTop.centre_mm[1], z: travelZ(stTop.level) };   // the twin says the head is over the photo station
   if (["load", "close", "pull"].includes(fr.op)) return prevTarget(fr);   // a person's action: the head stays where it was
   if (fr.pocket == null) return PARK;
-  const p = byId[fr.pocket], w = pocketWorld(p);
-  const n = (fr.stacks[fr.pocket] || []).length;
-  const y = fr.down ? w.y + (n + fr.held.length) * CT * VIS + 1 : w.y + SAFE;
-  return { x: w.x, y, z: w.z };
+  const p = byId[fr.pocket], n = (fr.stacks[fr.pocket] || []).length;
+  return { x: p.centre_mm[0], y: p.centre_mm[1], z: fr.down ? p.floor_z_mm + (n + fr.held.length) * CT * VIS : travelZ(p.level) };
 }
-let pose = Object.assign({}, PARK);
-function applyPose(p) {
-  picker.position.x = p.x;
-  carriage.position.y = p.y;
-  head.position.set(0, 0, p.z);
+let pose = Object.assign({}, PARK), lastPathPose = "";
+const tmp = new THREE.Vector3();
+function applyPose(p) {                         // every instance moves by the cup's displacement along the axes the manifest names for it
+  const d = [p.x - PARK.x, p.y - PARK.y, p.z - PARK.z], k = explodeK;
+  for (const m of insts) {
+    const u = m.userData; m.position.copy(u.home).addScaledVector(u.ex, k);
+    for (const a of u.rides) { const dir = AXIS[a], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2]; m.position.add(tmp.copy(v3(dir)).multiplyScalar(s)); }
+  }
+  for (const id in trays) trays[id].mesh.position.addScaledVector(TRAY_DIR, trays[id].slide);
+  for (const pid in stackGroups) { const g = stackGroups[pid]; g.position.copy(g.userData.ex).multiplyScalar(k); if (trays[pid]) g.position.addScaledVector(TRAY_DIR, trays[pid].slide); }
+  for (const o of extras) o.position.copy(o.userData.home).addScaledVector(o.userData.ex, k);
+  heldGroup.position.copy(v3([p.x, p.y, p.z])); heldGroup.position.y += EXPLODE.level0 * k;
+  const c = { x: p.x - PARK.x, y: p.y - PARK.y, z: p.z - PARK.z };       // bought parts are given at the same park pose (T-0110)
+  for (const m of partMeshes) {
+    const u = m.userData; m.visible = catOn[u.comp.category];
+    m.position.copy(u.home).addScaledVector(u.ex, k).add(v3(rideShift(u.comp.rides, c)));
+  }
+  for (const m of pathMeshes) m.visible = catOn[m.userData.comp.category] && k < 0.02;          // runs span modules: hidden while apart
+  const key = [c.x, c.y, c.z].map(v => v.toFixed(1)).join();
+  if (key !== lastPathPose) { lastPathPose = key; for (const m of pathMeshes) if (m.userData.moving) { m.geometry.dispose(); m.geometry = pathGeo(m.userData.comp, c); } }
 }
 // Between levels the beam cannot pass through a bin floor and cannot retract (ADR-0016): run to the lift tower, ride the mast, run back.
 const lerp = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
 function along(a, b, e) {
-  if (Math.floor(a.y / PZ) === Math.floor(b.y / PZ)) return { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), z: lerp(a.z, b.z, e) };
-  const safe = y => Math.floor(y / PZ) * PZ + SAFE;
-  if (e < 0.35) return { x: lerp(a.x, WX, e / 0.35), y: lerp(a.y, safe(a.y), e / 0.1), z: a.z };
-  if (e < 0.65) return { x: WX, y: lerp(safe(a.y), safe(b.y), (e - 0.35) / 0.3), z: lerp(a.z, b.z, (e - 0.35) / 0.3) };
-  return { x: lerp(WX, b.x, (e - 0.65) / 0.35), y: lerp(safe(b.y), b.y, (e - 0.9) / 0.1), z: b.z };
+  if (levelOf(a.z) === levelOf(b.z)) return { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), z: lerp(a.z, b.z, e) };
+  const safe = z => travelZ(levelOf(z));
+  if (e < 0.35) return { x: lerp(a.x, WX, e / 0.35), y: a.y, z: lerp(a.z, safe(a.z), e / 0.1) };
+  if (e < 0.65) return { x: WX, y: lerp(a.y, b.y, (e - 0.35) / 0.3), z: lerp(safe(a.z), safe(b.z), (e - 0.35) / 0.3) };
+  return { x: lerp(WX, b.x, (e - 0.65) / 0.35), y: b.y, z: lerp(safe(b.z), b.z, (e - 0.9) / 0.1) };
 }
 
 // ---------- playback ----------
@@ -612,7 +608,7 @@ function render(i) {
       <ol reversed>${cards.slice().reverse().map((c, k) => `<li class="${k ? "" : "top"}">${NAMES[c] || c}</li>`).join("")}</ol></div>`;
   }).join("") : `<p class="note">Empty.</p>`;
   if (fr.op === "photo") { const f = document.getElementById("flash"); f.style.opacity = 0.35; setTimeout(() => f.style.opacity = 0, 140); }
-  camLight.intensity = fr.lit ? 2.5 : 0; cone.material.opacity = fr.lit ? 0.18 : 0;     // the twin's LIGHTS state
+  camLight.intensity = fr.lit ? 2.5 : 0; if (cone) cone.material.opacity = fr.lit ? 0.18 : 0;     // the twin's LIGHTS state
 }
 function go(i, jump = false) {
   idx = Math.max(0, Math.min(F.length - 1, i));
@@ -628,7 +624,7 @@ document.getElementById("back").onclick = () => go(idx - 1, true);
 document.getElementById("fwd").onclick = () => go(idx + 1);
 scrub.oninput = () => go(+scrub.value, true);
 const speed = () => +document.getElementById("speed").value;
-const stepMs = () => (["goto_pocket", "goto_station", "park"].includes(F[idx].op) ? (Math.floor(from.y / PZ) === Math.floor(to.y / PZ) ? 900 : 2200) : ["photo", "tray_release", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
+const stepMs = () => (["goto_pocket", "goto_station", "park"].includes(F[idx].op) ? (levelOf(from.z) === levelOf(to.z) ? 900 : 2200) : ["photo", "tray_release", "pull", "close", "load"].includes(F[idx].op) ? 1300 : 420) / speed();
 
 function resize() {
   const r = stage.getBoundingClientRect();
@@ -636,92 +632,46 @@ function resize() {
   camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
 }
 addEventListener("resize", resize);
-camera.position.set(-330 + 2 * XC, 490, 960);
-controls.target.set(XC, 50, 0);
+const LOOK_AT = OUT0[2] + OUT[2] / 2;           // the middle of the machine's height
+camera.position.set(-365, LOOK_AT + 440, 960);
+controls.target.set(0, LOOK_AT - 15, 0);
 
 function loop(now) {
   const k = Math.min(1, (now - t0) / stepMs());
   const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
   pose = along(from, to, e);
-  applyPose(pose);
-  movePaths(pose);
   if (explodeK !== explodeTo) explodeK = Math.abs(explodeTo - explodeK) < 0.01 ? explodeTo : explodeK + (explodeTo - explodeK) * 0.12;
-  applyExplode();
-  for (const id in trays) {
-    const t = trays[id], w = pocketWorld(byId[id]);
-    t.slide += (t.target - t.slide) * Math.min(1, 0.07 * speed());
-    t.g.position.z = t.base + t.slide; if (stackGroups[id]) stackGroups[id].position.z = t.slide;
-  }
+  for (const id in trays) { const t = trays[id]; t.slide += (t.target - t.slide) * Math.min(1, 0.07 * speed()); }
+  applyPose(pose);
   if (playing && k >= 1) { if (idx < F.length - 1) go(idx + 1); else { playing = false; playBtn.textContent = "▶ Replay"; } }
   controls.update();
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
-// ---------- parts: who owns what is drawn, and how settled it is (table in demo/blueprint.json until T-0080) ----------
-// The scene above is still drawn by hand, so each object is matched to its part here, after the fact.
-const tag = (o, id) => { if (o) o.userData.part = id; };
-for (const o of shell.children) {
-  if (!o.isMesh) continue;
-  const g = o.geometry.parameters || {}, x = o.position.x, inWall = x > -W / 2 && x < W / 2;
-  tag(o, o.material === baseMat ? "bin_base" : o.material === glassMat ? "bin_window" : o.position.y > H ? "bin_lid"
-    : !inWall ? (x < 0 ? "lift_tower" : "end_cap") : o.geometry.type === "ExtrudeGeometry" ? "bin_shell_io" : o.position.z < 0 ? "bin_back" : "bin_shell");
-}
-for (const id in trays) tag(trays[id].g, "bin_tray");
-tag(cart, "cart"); tag(carBody, "lift_carriage"); tag(head, "pick_head");   // the printed retriever pieces; bought parts carry their own entry (T-0110)
-for (const o of scene.children) {               // what is left at the top level: pocket floors and walls, and the boxes in the base
-  if (!o.isMesh || o === ground || o.userData.part || o.userData.comp || o.userData.info || o.geometry.type !== "BoxGeometry") continue;
-  tag(o, o.position.y < -1 ? "bin_base" : "bin_shell");
-}
-const partOf = o => { for (; o; o = o.parent) if (o.userData.part) return o.userData.part; return null; };
-const FID = { concept: 0xe0a84f, designed: 0x5b9bd5, proven: 0x6cc070 };
-const fidMat = {}, fidGlass = {};
-for (const l in FID) { fidMat[l] = mat(FID[l], { roughness: 0.6 }); fidGlass[l] = mat(FID[l], { roughness: 0.6, transparent: true, opacity: 0.28, depthWrite: false }); }
-let fidelity = false;
+
+// ---------- fidelity: colour every part by how settled it is ----------
 function setFidelity(on) {
-  fidelity = on;
-  scene.traverse(o => {
-    if (!o.isMesh || o.geometry.type === "PlaneGeometry") return;
-    const id = partOf(o), comp = o.userData.comp; if ((!id && !comp) || o.userData.info || pathMeshes.includes(o) || stacksGroup === o.parent || heldGroup === o.parent) return;
-    if (on && comp) { if (!o.userData.orig) o.userData.orig = o.material; o.material = (comp.fidelity === "concept" ? fidGlass : fidMat)[comp.fidelity]; }   // a bought part: by how settled its place is
-    else if (on) { if (!o.userData.orig) o.userData.orig = o.material; let inShell = false; for (let q = o; q; q = q.parent) if (q === shell) inShell = true;
-      o.material = (inShell ? fidGlass : fidMat)[PART[id].level]; }
-    else if (o.userData.orig) { o.material = o.userData.orig; o.userData.orig = null; }
-  });
+  fidelity = on; restyle();
+  for (const m of partMeshes) {                 // a bought part: by how settled its place is
+    const comp = m.userData.comp;
+    if (on) { if (!m.userData.orig) m.userData.orig = m.material; m.material = (comp.fidelity === "concept" ? fidGlass : fidMat)[comp.fidelity]; }
+    else if (m.userData.orig) { m.material = m.userData.orig; m.userData.orig = null; }
+  }
   document.getElementById("fidBtn").classList.toggle("on", on);
   const key = document.getElementById("fidkey"), c = BP.share.parts, n = c.concept + c.designed + c.proven;
   key.style.display = on ? "block" : "none";
-  key.innerHTML = `<b>Parts by fidelity</b><br>` + ["concept", "designed", "proven"].map(l => `${lv(l)}${l}: ${c[l]} of ${n} (${Math.round(100 * c[l] / n)} %)`).join("<br>") + `<br><span class="note">Click a part for its owner and source</span>`;
+  key.innerHTML = `<b>Parts by fidelity</b><br>` + ["concept", "designed", "proven"].map(l => `${lv(l)}${l}: ${c[l]} of ${n} (${Math.round(100 * c[l] / n)} %)`).join("<br>") + `<br><span class="note">Hatched = concept: not designed yet<br>Click a part for its owner and source</span>`;
 }
 document.getElementById("fidBtn").onclick = () => setFidelity(!fidelity);
-const ray = new THREE.Raycaster(), partinfo = document.getElementById("partinfo");
-function pickPart(cx, cy) {
-  const r = renderer.domElement.getBoundingClientRect();
-  ray.setFromCamera({ x: (cx - r.left) / r.width * 2 - 1, y: -(cy - r.top) / r.height * 2 + 1 }, camera);
-  const hits = ray.intersectObjects(scene.children, true).filter(h => h.object.visible && partOf(h.object) && (shell.visible || !shellHas(h.object)));
-  const inside = hits.find(h => !shellHas(h.object));          // in X-ray the shell is see-through: prefer what is behind it
-  const hit = shellMode === "xray" ? (inside || hits[0]) : hits[0];
-  return hit ? partOf(hit.object) : null;
-}
-const shellHas = o => { for (; o; o = o.parent) if (o === shell) return true; return false; };
-function showPart(id) {
-  partinfo.style.display = id ? "block" : "none";
-  if (!id) return;
-  const p = PART[id];
-  partinfo.innerHTML = `<b>${esc(p.label)}</b><br>${lv(p.level)}${p.level}${p.size ? " · " + p.size + " in cad/" : ""}<br>Owner lane: <b>${p.owner}</b><br>Source: <a href="${p.url}" target="_blank" rel="noopener">${esc(p.source)}</a>` +
-    `<br><span class="note">${p.level === "concept" ? "Drawn here by hand from the twin's parameters; not in cad/ yet. " : ""}Proven when ${p.bench} passes (now: ${esc(p.bench_status || "not requested")})</span>`;
-}
 let downAt = null;
 renderer.domElement.addEventListener("pointerdown", e => downAt = [e.clientX, e.clientY]);
 renderer.domElement.addEventListener("pointerup", e => {
-  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 4) {
-    const comp = pickComp(e.clientX, e.clientY);                 // a bought part goes to the right-hand panel, a printed one to the corner card
-    showComp(comp); showPart(comp ? null : pickPart(e.clientX, e.clientY));
-  }
+  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 4) show(pick(e.clientX, e.clientY));
   downAt = null;
 });
 
 document.querySelectorAll("[data-shell]").forEach(b => b.onclick = () => setShell(b.dataset.shell));
-setShell("xray"); resize(); go(0, true); requestAnimationFrame(loop);
+show(null); setShell("xray"); resize(); go(0, true); requestAnimationFrame(loop);
 </script>
 </body>
 </html>

@@ -180,10 +180,23 @@ def test_a_run_cad_places_must_stay_in_cad_s_box():
     assert any(p.startswith("track-belt: points") for p in problems(doc))
 
 
-def test_one_frame_and_one_depth(monkeypatch):
-    """The page draws the enclosure from the twin's numbers; it must come out as cad draws it: 818 x 247 x 273 mm."""
-    assert build.frame_problems() == []
+def test_one_frame_and_one_depth():
+    """Inventory, page and cad share cad's wall frame: 818 x 247 x 273 mm, front face at Y -3 (T-0110)."""
     assert CAD["wall"]["outside_mm"] == [818.0, 247.0, 273.0] and CAD["wall"]["origin_to_outside_min_mm"] == [-120.0, -3.0, -70.0]
     assert build.enclosure_box()[1] == (-3.0, 244.0)
-    monkeypatch.setattr(build.P, "ENCLOSURE_CORRIDOR_MM", 47.0)
-    assert any("along Y" in p for p in build.frame_problems())
+    kin = build.kinematics()["park_mm"]
+    pose = CAD["reference_pose"]["envelope"]
+    assert kin[:2] == [pose["x"], pose["cup_y"]] and abs(kin[2] - pose["lip"]) < 0.02     # one park pose
+    assert "components_park_mm" not in build.kinematics()
+
+
+def test_a_stale_snapshot_of_cad_is_caught():
+    """cad_positions.json is generated from the same cad the page draws (assembly.json); a stale copy fails --check."""
+    if not (build.ASSEMBLY_DIR / "assembly.json").exists():
+        import pytest
+        pytest.skip("no cad/out/blueprint/assembly.json: build it with python3 cad/assembly.py")
+    asm = json.loads((build.ASSEMBLY_DIR / "assembly.json").read_text())
+    assert build.stale_against(asm, CAD) == []
+    old = copy.deepcopy(CAD)
+    old["instances"]["track_rail"]["box"][2] -= 17.0               # where T-0103 had the rail
+    assert any("track_rail" in p for p in build.stale_against(asm, old))

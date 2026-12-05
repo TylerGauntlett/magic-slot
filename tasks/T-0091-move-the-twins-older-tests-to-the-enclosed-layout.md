@@ -3,12 +3,12 @@ id: T-0091
 title: Move the twin's own older tests to the enclosed layout
 lane: sim
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: []
 needs: none
 outputs: [simulation/twin/, lanes/sim/findings/T-0091.md]
-claimed_by:
+claimed_by: R-20261205-0126-worker
 ---
 
 ## Goal
