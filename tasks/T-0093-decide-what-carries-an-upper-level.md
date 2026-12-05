@@ -3,7 +3,7 @@ id: T-0093
 title: Decide what carries an upper level, and bring ADR-0016 to the drawn shell
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
@@ -25,13 +25,13 @@ Drawing the shell (T-0067) showed that an upper bin can be supported only along 
 
 ## Acceptance criteria
 
-- [ ] A decision with reasons: shelf as drawn, or posts on the pocket lands plus a rule that the track moves only with the head over the back row, or another answer; the cost to firmware, twin and filing time of any travel rule is stated
-- [ ] The load path of the top guide rail (mast side loads through lids, lintel and back panels) is checked by hand calculation or a sweep across plausible PLA stiffness and creep, and the value that would break it is named
-- [ ] ADR-0016 carries a dated amendment: outside depth 247 mm (3 + 194 + 47 + 3), the 16 mm front lintel, head and beam behind y = 18.5 mm, no tray push tab, the input/output bin on the top level
-- [ ] `lanes/mech/section_check.py` re-derives the new figures and passes; `lanes/mech/RECORD.md` is corrected where it says 244 mm, with its status left at Proposed
-- [ ] If the decision changes what the machine looks like or does, the twin parameters or `demo/` change in the same PR, or the finding names the sim task that must
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] A decision with reasons: shelf as drawn, or posts on the pocket lands plus a rule that the track moves only with the head over the back row, or another answer; the cost to firmware, twin and filing time of any travel rule is stated
+- [x] The load path of the top guide rail (mast side loads through lids, lintel and back panels) is checked by hand calculation or a sweep across plausible PLA stiffness and creep, and the value that would break it is named
+- [x] ADR-0016 carries a dated amendment: outside depth 247 mm (3 + 194 + 47 + 3), the 16 mm front lintel, head and beam behind y = 18.5 mm, no tray push tab, the input/output bin on the top level
+- [x] `lanes/mech/section_check.py` re-derives the new figures and passes; `lanes/mech/RECORD.md` is corrected where it says 244 mm, with its status left at Proposed
+- [x] If the decision changes what the machine looks like or does, the twin parameters or `demo/` change in the same PR, or the finding names the sim task that must
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
