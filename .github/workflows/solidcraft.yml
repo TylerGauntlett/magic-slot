@@ -4,7 +4,7 @@ name: solidcraft
 # Not a required check: SolidCraft is not on the path to print files.
 on:
   pull_request:
-    paths: ["lanes/cad/solidcraft/**", ".github/workflows/solidcraft.yml"]
+    paths: ["lanes/cad/solidcraft/**", ".github/workflows/solidcraft.yml"]  # not cad/: SolidCraft is not on the print path (ADR-0004)
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,9 +24,13 @@ jobs:
           time solidcraft --version
           ls -la ~/.cache/solidcraft/cli/*/
           sha256sum ~/.cache/solidcraft/cli/*/solidcraft-cli
+      - name: Build two of our real parts to STEP with build123d (for the import check)
+        run: |
+          pip install -r cad/requirements.txt
+          python3 lanes/cad/solidcraft/export_steps.py steps bin_tray bin_tower
       - name: Run the probe
         run: |
-          python3 lanes/cad/solidcraft/probe.py --out probe-out
+          python3 lanes/cad/solidcraft/probe.py --out probe-out --steps steps
       - name: Keep the probe output
         if: always()
         uses: actions/upload-artifact@v4

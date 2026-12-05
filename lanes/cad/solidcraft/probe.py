@@ -78,9 +78,11 @@ def bbox_of(d, body: str):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="probe-out")
+    ap.add_argument("--steps", help="folder from export_steps.py: real build123d parts to import")
     args = ap.parse_args()
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    steps = Path(args.steps).resolve() if args.steps else None
     os.chdir(out)  # headless() allows the working directory for file writes
 
     results["environment"] = {
@@ -136,7 +138,7 @@ def main() -> int:
     )
     check("motion.export (samples)", lambda: d.cmd.motion.export(study="Lift study", path=str(out / "lift_study.json"), samples=11))
 
-    for sub in ("urdf", "mjcf", "urdf2", "mjcf2", "a", "b", "c"):
+    for sub in ("mjcf_parts", "urdf", "mjcf", "urdf2", "mjcf2", "a", "b", "c"):
         (out / sub).mkdir(exist_ok=True)
     check("export URDF", lambda: d.cmd.file.export_urdf(path=str(out / "urdf" / "tray_card.urdf")))
     check("URDF contents", lambda: describe_robot_xml(out / "urdf" / "tray_card.urdf"), lambda v: "prismatic" in v["joint_types"])
@@ -193,6 +195,21 @@ def main() -> int:
         )
         d4.close()
 
+    # --- Session 5: our own build123d parts, imported as STEP -------------------------------------------
+    if steps:
+        expected = json.loads((steps / "expected.json").read_text())
+        d5 = check("start fifth engine", lambda: sc.headless(allow_paths=[str(steps)]))
+        if d5 is not None:
+            for name, exp in expected.items():
+                check(f"insert_step {name}", lambda name=name: d5.cmd.file.insert_step(path=str(steps / f"{name}.step"), name=name))
+                check(
+                    f"{name}: volume matches build123d's {exp['volume_mm3']} mm^3 (within 0.1 %)",
+                    lambda name=name, exp=exp: imported_matches(d5, exp),
+                    lambda v: v["ok"],
+                )
+            check("export MJCF of the imported parts", lambda: d5.cmd.file.export_mjcf(path=str(out / "mjcf_parts" / "parts.xml")))
+            d5.close()
+
     return finish(out)
 
 
@@ -204,6 +221,26 @@ def total_volume(reply: dict) -> float:
                 total += float(item[key])
                 break
     return total
+
+
+def imported_matches(d, exp: dict) -> dict:
+    """The body the last insert made, against build123d's numbers."""
+    bodies = d.inspect_design(bodies=True)["bodies"]
+    body = bodies[-1]
+    size = [round(hi - lo, 3) for lo, hi in zip(body["bbox"]["min"], body["bbox"]["max"])]
+    vol = body.get("volume_mm3") or 0.0
+    rel = abs(vol - exp["volume_mm3"]) / exp["volume_mm3"]
+    return {
+        "body": body["name"],
+        "volume_mm3": round(vol, 3),
+        "relative_error": rel,
+        "size_mm": size,
+        "expected_size_mm": exp["size_mm"],
+        "faces": body.get("faces"),
+        "expected_faces": exp["faces"],
+        "closed": body.get("closed"),
+        "ok": rel < 1e-3 and all(abs(a - b) < 0.01 for a, b in zip(sorted(size), sorted(exp["size_mm"]))),
+    }
 
 
 def describe_robot_xml(path: Path) -> dict:
