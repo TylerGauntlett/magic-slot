@@ -72,7 +72,8 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. DEMOLINE
+**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
+2026-12-05 at about 18:32 UTC, after all five of this run's merges (build, collision check, pictures and deploy green).
 
 **New since the last run: nothing you can see.** This run's five merges were wiring, firmware installation,
 the control software and a simulated camera; none changes the machine's shape. Still as last run: the covers with
