@@ -9,7 +9,7 @@ model: opus
 depends_on: [T-0070]
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/assembly.py, cad/tests/, lanes/cad/RECORD.md, lanes/cad/findings/T-0124.md]
-claimed_by: R-20261205-0931-worker
+claimed_by: R-20261205-0942-worker
 ---
 
 ## Goal
