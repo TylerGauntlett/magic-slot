@@ -39,3 +39,7 @@ Tyler wants a screen attached to the machine that lets you see the catalog, "sim
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0156-synth from Tyler's override O-2 of 2026-12-05.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- `lanes/demo/RECORD.md` still lists "adding a screen" under what would need re-approval, and the page's "no screen" note and `test_no_screen_on_the_machine` stand until this task's finding routes the change (T-0134 fixes the report line).

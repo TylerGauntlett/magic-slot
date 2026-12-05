@@ -6,6 +6,12 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-0916-synth, 2026-12-05).** ADR-0018 merged (T-0070, Tyler's O-1). Review corrections, not yet applied here: the top-load figures rest on a 700 mm rail span where about 792 mm is drawn (about 1.13 mm of sag at 5 kg, not 0.78; room gone near 8.4 kg, not 12) and leave out the 3 mm lid plate's own sag; no gap is stated between a back cover and the lid; the magnet seats do not fit the rail slot or a 3 mm wall as described; the reed sensor may not see a cover leave. T-0124, T-0126 and T-0071 carry them.
+
+> **Status note (R-20261205-0901-worker, T-0070, 2026-12-05).** O-1 is decided in
+> [ADR-0018](../../docs/decisions/ADR-0018-access-for-jams.md): the five top plates and three back covers (one per
+> column) come off, held by magnets; nothing else does. Decision 3 below has the row and the judgment calls.
+
 > **Status note (R-20261205-0156-synth, 2026-12-05).** Two of Tyler's overrides of 2026-12-05 change this report
 > (`human/REVIEW.md` section 0). O-1: the outside walls come off, held by magnets (T-0070 decides which and that none
 > carries load; ADR-0018). O-3: "the top rail visually doesn't do anything" and the rails do not visibly connect
@@ -109,6 +115,8 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | Pocket positions | 36; 29 for storage after trays, scratch and the photo station | ADR-0013, ADR-0015 |
 | Extra time to change level | about 2.5 s on average; 0.7 s when filing from the feed tray | [derived]; track speed 200 mm/s [assumed] |
 | What carries an upper bin | The front 19 mm of the bin below: a shelf, stiffened by a web on each land between front pockets. A full bin's rear row sits 0.04 mm lower than an empty one's | [derived from assumed PLA]; B-005 measures it |
+| Covers (ADR-0018) | The top (five plates) and the back (three covers, one per column) lift off by hand, two magnet pairs each. Fronts, tower, cap, bases and rails stay: they carry load. The lids' rear edge rests on the top guide rail | magnet [verified, ADR-0018]; hold through plastic [assumed] |
+| Reaching a stuck or dropped card | Top level: lift a lid. Bottom level, corridor and base: take a back cover off, so the machine is turned round. Not unplugged: a loop of switches stops every move while a cover is off | [derived], ADR-0018; reach not tried by hand |
 | Travel rule | With a card on the cup the track moves only with the head over the rear row: 0.5 min more per 100 cards filed | [derived], ADR-0016 Amendment 1 |
 
 **Evidence:** [ADR-0015](../../docs/decisions/ADR-0015-enclosed-modular-bins.md),
@@ -123,6 +131,7 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 - Where motors, cables and the tube sit inside the corridor and base; the guide used on the beam and on the mast.
 - Tower and cap widths, if the drawn retriever turns out narrower or wider.
 - Speeds, accelerations, calibration method, steps per millimetre.
+- Magnet size and count, where the seats sit, how a cover is located, the cover switch.
 - Tray runners, hook and spring details, as long as a shut tray sits within ±0.7 mm.
 
 ## Would need re-approval
@@ -133,6 +142,7 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 - Removing the lift tower, or moving it (for example to a column inside the bins, which costs four pockets).
 - Any change to how the user loads or takes cards: the trays, or what the retriever does with them.
 - Exposing any moving part outside the shell.
+- Which outside walls come off, and running with a cover off (ADR-0018).
 
 ## Supporting ADRs and findings
 
@@ -142,6 +152,7 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 - [ADR-0012](../../docs/decisions/ADR-0012-f1-reconciliation.md) design card size, pump in the base
 - [ADR-0013](../../docs/decisions/ADR-0013-camera-and-pi-placement.md) nothing electronic rides the picker but motors and switches
 - [ADR-0015](../../docs/decisions/ADR-0015-enclosed-modular-bins.md) the enclosed form
+- [ADR-0018](../../docs/decisions/ADR-0018-access-for-jams.md) covers held by magnets, access for jams; finding [T-0070](findings/T-0070.md), `lanes/mech/cover_check.py`
 - [ADR-0016](../../docs/decisions/ADR-0016-bin-module-mechanics.md) fixed beam, lift tower, trays; finding [T-0064](findings/T-0064.md) (in review, PR #43)
 - Finding [T-0051](findings/T-0051.md) and `human/bench/B-004-measure-cards.md`; `lanes/cad/findings/T-0057.md` (pocket funnel, headroom)
 
@@ -154,6 +165,7 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | The control software recovers from missed and double picks at assumed fault rates | Machine twin, 42 tests (`simulation/twin`). The rates themselves are invented |
 | Card thickness and mass; part data for cup, switch, spring, motor | Verified sources cited in ADR-0002, ADR-0003, ADR-0005, finding T-0054 |
 | A suction cup lifts exactly one card; touch height repeats to ±0.10 mm; the lift holds unpowered; a card lands within ±0.75 mm | **Not shown.** B-002 |
+| A hand reaches a card on the bottom level through the back; a magnet pair holds a cover through its skin | **Not shown.** Arithmetic in `lanes/mech/cover_check.py`; B-005's printed column is the first chance to try the reach |
 | A tray re-seats within ±0.7 mm, pops when released, and does not droop | **Not shown.** Bench steps 23 to 26 proposed in ADR-0016 |
 
 ## Judgment calls
@@ -171,6 +183,9 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | What carries an upper bin (T-0093) | The front shelf cad drew, plus webs on the pocket lands and a rule that a carried card crosses the wall only over the rear row | The shelf as drawn: no rule, but a filling bin reads as a miscount | One function in the CAD, three lines of firmware; free until bins are printed |
 | Top guide rail (T-0093) | Carried at its ends by the tower and cap; rail goes in first, lids press on | Lid plates joined into one lid that carries the rail | Two small seats in the CAD; one assembly chapter |
 | Standing an upper bin for clipping (T-0093) | A loose printed prop, 59 mm | A hook-and-slide joint so the bin hangs by itself | One function in the CAD |
+| Which walls come off (T-0070) | The whole top and the whole back | Also the end walls or the bin fronts | Those carry load: a redesign of the frame |
+| Reaching the bottom level (T-0070) | From behind; the machine is turned | A front route | Reopens what carries an upper bin |
+| Cover switches (T-0070) | Every cover on one loop; nothing moves with one off; stays plugged in | The prompt alone | Eight sensors, about $42 `[assumed]`; free to drop, a reprint to add |
 
 ## Waiting on the physical world
 

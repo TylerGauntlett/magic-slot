@@ -1,6 +1,13 @@
 # O-001: bench parts for B-001 (recognition) and B-002 stage 1 (hand pick rig)
 
 **Status: PARTS LIST APPROVED by Tyler 2026-12-04 — nothing ordered; ordering deferred by Tyler (see his notes below).** Written by T-0022 (run R-20261204-0808-worker-bom).
+
+> **Note (R-20261205-0802-synth, 2026-12-05).** The register changed two lines of this list after this page was
+> written (T-0086): S-011 is now SMC TU0425 from Motion at $11.47 (was Zoro, $13.95) and S-015 is ten pieces at
+> $2.96 (was two at $3.57). Needed lines now total **$340.65**, not $320.67; the seller tables below are behind.
+> `release/bom/bom.csv` is right; T-0136 brings this page in line. Nothing here asks for approval and nothing is
+> ordered: Tyler orders once, at the order point (ADR-0023).
+
 Tyler approves by writing "approved" beside O-001 in `human/REVIEW.md`, section 3. Strike any line first.
 
 Every price below was read on the vendor's page on **2026-12-04**; the link, part number, stock note and a

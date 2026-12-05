@@ -50,3 +50,7 @@ From T-0090: on the twin's assumed speeds, 100 cards in 30 min (TH-T1) is met on
 ## Amended by R-20261205-0041-synth (2026-12-05)
 
 From T-0082: the flat seconds-per-move bracket is gone. Price every planned move with `simulation/twin/movetime.py: card_move_s` (import it; do not copy its numbers) in `software/planner_sim/experiments.py` and the deck planner, and report times on it instead of "12, 20 and 30 s per move". Choose the scratch pocket on the source pocket's own level: on the twin one scratch pocket per level cuts a first pull from 22.0 h to 18.0 h and the level changes from 4,103 to 129 (`simulation/twin/TIMES.md`). Re-run `relocate` order too; T-0082 did not. Filing at 85 % full now reads 32 min top level only, 41 min bottom only, all `[assumed]`.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- From T-0092: reprice `STATE_MACHINE.md` section 6 with `movetime.card_move_s` and the station's photo time (it still uses 12 s a move); let the soak harness keep two empty trusted pockets; remove "ICD-03 will fix them" near line 83. The finding's sentence that a 0.65 mm margin "clears place error (0.75 mm)" is wrong as written (the margin is vertical, against 0.05 mm touch noise).

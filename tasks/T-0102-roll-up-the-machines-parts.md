@@ -35,3 +35,11 @@ Nobody can say what the finished machine costs: the register prices bench orders
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0037).
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- O-002's rows exist (T-0086). Read OpenBuilds' rail price per length through a GitHub Actions job (ladder rung 2) to decide between hand cuts, the US cutting service and pre-cut pieces. The belt idler has no register row (finding T-0127). Drawn against bought counts differ: S-015 two drawn links against ten bought, S-016 eight drawn against two, S-026 four entries against three. S-024's plate is 3 mm against ADR-0016's 6 mm. The top rail is drawn 808 mm; 800 mm is what is stocked pre-cut.
+
+## Amended by R-20261205-0916-synth (2026-12-05)
+
+- ADR-0018 (T-0070): add S-041 (6 × 3 mm N48 disc magnets, 50 for $10.99, read 2026-12-05 by T-0070 at apexmagnets.com; re-read it) and S-042 (eight reed sensors, once T-0071 names the part). Each new row needs an entry or exclusion in `demo/components.json`.

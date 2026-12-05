@@ -10,6 +10,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 > (load and click), `[verified]` means a page and a date for that exact part (enforced), and 17 envelopes were
 > looked up; the counts below are the file's. The phone and its no-screen test still wait on ADR-0025 (T-0125).
 
+> **Status note (R-20261205-0802-synth, 2026-12-05).** Merged this run: T-0083 (CI renders the pictures and comments before/after on pull requests), T-0110 (bought parts take their place from cad through `demo/cad_positions.json`), T-0127 (ADR-0026; motors, rails and mast as real models). Review notes for T-0134: the cable loops are still stated twice; the counts below disagree (28 designed, 31 placed from cad; 18 conflicts, not 11); "adding a screen" is no longer a re-approval item (O-2). T-0132 narrows the write token in `blueprint-diff`.
+
 > **Status note (R-20261205-0220-worker, T-0127, 2026-12-05).** Headline decision 1 is rewritten for Tyler's override
 > O-4: bought parts are drawn as they really are, from their datasheets ([ADR-0026](../../docs/decisions/ADR-0026-lifelike-parts-in-the-blueprint.md)).
 > The first family is on the page: both rails and the mast with the real V-slot section, and the three motors with

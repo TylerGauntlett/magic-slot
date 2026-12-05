@@ -19,6 +19,8 @@ T-0063 built and decides three things that were still open in ADR-0007: which of
 project keeps, what a passing simulation may be quoted as evidence for, and which checks stand between the design
 and hardware. The 3D demo moved to lane `demo` on 2026-12-04 (ADR-0022) and is not covered here.
 
+> **Status note (R-20261205-0802-synth, 2026-12-05).** The twin follows ICD-03 as amended up to T-0104 (244 tests) and defaults to the enclosed wall (T-0092). T-0109 then changed `TOUCH` again, so the twin is one step behind (T-0140). **Decision 3 disagrees with ADR-0023**: the hardware gate now holds the one order (line OP-2) on `[assumed]` values and passes again on measured ones in F4; the next refresh of this report rewrites it. T-0045 is on the critical path to the order point.
+
 > **Status note (R-20261205-0156-synth, 2026-12-05).** The twin's tests no longer depend on the default layout
 > (T-0091): each names its machine and runs under both. `DEFAULT_LAYOUT` flips in T-0092; T-0130 then deletes the open
 > wall. ADR-0021 decision 6 puts lane `demo`'s collision sweep (T-0081) in the G2 gate: decision 3's list gains it in

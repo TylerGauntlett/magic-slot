@@ -55,3 +55,11 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0098: proposed ICD-01 wording (calibration per pocket by touch on the lead-in) and a head envelope row (nothing within 14 mm of the cup axis lower than 5 mm above the lip); the lead-in is now a calibration feature (T-0094) → see `lanes/fw/findings/T-0098.md`
 - from Tyler's overrides O-1 and O-3 (2026-12-05): covers held by magnets (T-0070, now P1) and a top rail that does something, with both rails visibly joined (T-0126) → see `human/REVIEW.md` section 0
 - from T-0095: B-005 reads the shelf joint as a whole (neck, web, clip seating), on the end third of a bin with 100 real cards per pocket; expected 0.09 / 0.05 / 0.19 mm with working webs `[derived from assumed]` → see `lanes/cad/findings/T-0095.md`
+- from T-0121: section ratio 9.9 drawn; card-to-web gap 1.3 mm with pocket play; top rail 808 mm with end seats; follower still a box (T-0126 amended); shelf moment 1.5 against 1.3 N m → see `lanes/cad/findings/T-0121.md`
+- from T-0127: three motor shaft findings (lift up, reach down 1.9 mm under the bin, track motor unplaced): T-0055 and T-0089 should place shafts and pulleys, not boxes → see `lanes/demo/findings/T-0127.md`
+- from T-0110: conflict 2 confirmed on cad's numbers (reach pulley 6.5 mm into the top rail; the lift screw now clears by 4.0 mm); cart plate envelope 0.95 mm short of a 65 mm plate → see `lanes/demo/findings/T-0110.md`
+- from T-0092: the tray floor rise (1.8 or 6.0 mm) sets the service's tray mouth threshold; both work, 6.0 mm with 0.65 mm margin → see `lanes/app/findings/T-0092.md`
+- from T-0104: `TRAY_BAY_DROP_MM` assumes the bay floor under a pulled-out tray is at a pocket floor's height; give the twin the real figure with T-0069 → see `lanes/sim/findings/T-0104.md`
+- from T-0086: S-024's plate is 3 mm, ADR-0016 says 6 mm → see `lanes/bom/findings/T-0086.md`
+- from T-0109: with a dead switch the lift stops 5 mm under the expected top or 2 mm under an empty floor; a held card cannot reach past Y 108.2 (from the CAD); the fast approach can strike a lodged card until T-0137 → see `lanes/fw/findings/T-0109.md`
+- from T-0070: (own lane, review) `cover_check.py` uses a 700 mm span against about 792 mm drawn; top-load figures are optimistic (T-0126 amended) → see `lanes/mech/findings/T-0070.md`

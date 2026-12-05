@@ -3,7 +3,7 @@ id: T-0109
 title: Add the held-card reach limit and a bounded touch to the motion commands
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

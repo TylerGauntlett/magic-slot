@@ -15,6 +15,8 @@ for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open abo
 > (120 mm) and cap (50 mm) widths hold with 1.2 and 4.2 mm spare. It found four things ADR-0016 must change (mech,
 > T-0055 and T-0069) and a reach limit of 108.2 mm with a card held (fw, T-0109). Bought-part sizes in it are `[assumed]`.
 
+> **Status note (R-20261205-0802-synth, 2026-12-05).** Merged: T-0121. Land webs (3 mm) in every bin's lintel, section stiffness ×9.9 `[derived from assumed]`; top-only tower and cap segments carry the top rail's end seats; lids are rib-only; assembly prop P-011; B-005's coupon re-locked with the bin's own web. Review notes: without the travel rule 564 swept moves hit the webs (the finding says 5); at an 800 mm rail the seats engage 14 mm. `cad/bought/` now holds demo's models of bought parts (ADR-0026).
+
 > **Status note (R-20261205-0156-synth, 2026-12-05).** B-005 (shelf joint) is written and its coupon is in
 > `cad/coupons/` (T-0095). Tyler's overrides of 2026-12-05 change how covers are fixed (O-1, magnets: T-0124 after
 > T-0070) and ask for every part as it really is (O-4: T-0112, now P1, puts the drawn retriever in the manifest). The
