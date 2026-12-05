@@ -25,6 +25,14 @@ import jinja2
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 EPS = 0.011
+PARAMS = {}
+exec((ROOT / "simulation" / "twin" / "params.py").read_text(), PARAMS)
+# Where something stuck in a pocket's mouth stops the cup: a card lodged there, or a held card resting on a blocked
+# mouth (the twin's `jam` and `blocked`, finding T-0104). Its top is the pocket's wall top [derived: params.py].
+MOUTH = PARAMS["POCKET_MOUTH_MM"]
+# The fastest the cup may meet anything with its switch live: the fastest touch speed B-002 step 11 tries (TH-H2), so
+# the bench exercises the switch and the lift's stop at it [assumed until B-002] (T-0137).
+STRIKE_MAX = 20.0
 
 
 class Refused(Exception):
@@ -82,6 +90,8 @@ class Machine:
         self.absolute = True
         self.in_homing = False
         self.surface = {}                               # pocket id -> height of the stack top above the floor
+        self.lodged = set()                             # pocket ids with something stuck in the mouth (T-0137)
+        self.strikes = []                               # (speed, what) each time the cup met something with its switch live
         self.switch_dead = False                        # the cup switch never trips (stuck open): finding T-0072's case
         self.last_probe_z = None                        # Klipper's probe.last_probe_position.z, in the frame of the moment
         self.trace = []                                 # primitive commands, in the order executed
@@ -106,6 +116,13 @@ class Machine:
 
     def in_well(self):
         return abs(self.phys("x")) < EPS
+
+    def obstacle(self, level):
+        """Physical Z of the first thing the cup meets going down in the pocket it is over, and what it is."""
+        floor = self.travel(level) - self.c["plunge"]
+        if self.c["pocket"] in self.lodged:
+            return floor + MOUTH, "something lodged in the mouth"
+        return floor + self.surface.get(self.c["pocket"], 0.0), "the stack"
 
     # --- the firmware as a macro sees it ---
     def printer(self):
@@ -166,7 +183,8 @@ class Machine:
             assert kv["VARIABLE"] == kv["VARIABLE"].lower(), "Klipper: the VARIABLE must be lowercase"
             self.saved[kv["VARIABLE"]] = ast.literal_eval(kv["VALUE"])
         elif cmd == "PROBE":
-            self.probe()
+            kv = dict(a.split("=") for a in args)
+            self.probe(float(kv.get("PROBE_SPEED", self.cfg["probe"]["speed"])))
         elif cmd == "SET_KINEMATIC_POSITION":
             kv = dict(a.split("=") for a in args)
             true = self.phys("z")
@@ -209,10 +227,10 @@ class Machine:
         if "z" in moving:
             level, znew = self.phys_level(), new["z"] + self.err["z"]
             if self.c["at"] == 2 and znew < self.phys("z"):
-                top = self.travel(level) - self.c["plunge"] + self.surface.get(self.c["pocket"], 0.0)
+                top, what = self.obstacle(level)
                 if znew < top - EPS:
-                    raise Crash("a plain move drove the cup into the stack of pocket %d (to z=%.2f, top %.2f)"
-                                % (self.c["pocket"], znew, top))
+                    raise Crash("a plain move, switch ignored, drove the cup into %s in pocket %d (to z=%.2f, top %.2f)"
+                                % (what, self.c["pocket"], znew, top))
             if self.in_well():
                 if znew > self.ceiling(self.c["levels"] - 1) + EPS:
                     raise Crash("lift driven into the top of the tower")
@@ -223,14 +241,15 @@ class Machine:
                     raise Crash("head driven through the floor of level %d" % level)
         self.pos = new
 
-    def probe(self):
-        """Klipper's PROBE: down at the probe speed toward stepper_z position_min **as the firmware believes it**,
-        stopping where the switch trips. With a dead switch it goes all the way and reports no trigger."""
+    def probe(self, speed):
+        """Klipper's PROBE: down at `speed` toward stepper_z position_min **as the firmware believes it**, stopping
+        where the switch trips. With a dead switch it goes all the way and reports no trigger. Meeting anything faster
+        than STRIKE_MAX is a crash: the switch and the lift's stop are only trusted up to there."""
         if "z" not in self.homed:
             raise Refused("Must home before probe")
-        pocket, level = self.c["pocket"], self.phys_level()
+        level = self.phys_level()
         floor = self.travel(level) - self.c["plunge"]
-        top = floor + self.surface.get(pocket, 0.0)
+        top, what = self.obstacle(level)
         if self.phys("z") <= top + EPS and not self.switch_dead:
             raise Refused("Probe triggered prior to movement")
         end = self.lim["z"][0] + self.err["z"]          # physical end of the probing move
@@ -240,6 +259,9 @@ class Machine:
         if self.switch_dead or top < end - EPS:
             self.pos["z"] = self.lim["z"][0]
             raise Refused("No trigger on probe after full movement")
+        if speed > STRIKE_MAX + 1e-9:
+            raise Crash("the cup met %s at %.1f mm/s, over the %.1f mm/s its switch is trusted at" % (what, speed, STRIKE_MAX))
+        self.strikes.append((speed, what))
         self.pos["z"] = top - self.err["z"]
         self.last_probe_z = self.pos["z"]
 
@@ -437,12 +459,12 @@ def test_idle_parks_and_releases_but_never_with_a_card_held():
 
 
 def expect(m, rng):
-    """An EXPECT= as the service would send it: from its own record of the stack, which may be wrong by up to the
-    fast-approach margin downward (more would be the service's error) and by anything upward. Elsewhere: any number."""
+    """An EXPECT= as the service would send it: from its own record of the stack, which may be wrong either way and by
+    any amount (since T-0137 a low one is no danger: nothing goes down with the switch ignored). Elsewhere: any number."""
     if m.c["at"] != 2 or m.c["level"] < 0:
         return rng.uniform(-150.0, 5.0)
     floor = m.travel(m.c["level"]) - m.c["plunge"]
-    return floor + m.surface.get(m.c["pocket"], 0.0) + rng.uniform(-m.c["touch_margin"] + 0.05, 12.0)
+    return floor + m.surface.get(m.c["pocket"], 0.0) + rng.uniform(-30.0, 12.0)
 
 
 def test_no_sequence_of_commands_breaks_a_rule():
@@ -454,6 +476,7 @@ def test_no_sequence_of_commands_breaks_a_rule():
     for _ in range(300):
         m = Machine()
         m.surface = {p: rng.uniform(0, 30.5) for p in range(1, 37)}
+        m.lodged = {p for p in range(1, 37) if rng.random() < 0.15}      # jams and blocked mouths (T-0137)
         for _ in range(120):
             line = rng.choice([
                 "HOME", "PARK", "LIFT", "TOUCH", "TOUCH SAMPLES=%d" % rng.randint(0, 6), "GRIP", "RELEASE", "GOTO_STATION",
@@ -510,6 +533,8 @@ def test_held_card_reach_limit_is_the_cads():
     except ImportError as e:
         if os.environ.get("CC_REQUIRE_CAD"):
             raise
+        if "pytest" in sys.modules:                     # under pytest a returned string would count as a pass (T-0137)
+            sys.modules["pytest"].skip("needs build123d: %s" % e)
         return "skipped: %s" % e
     c = Machine().c
     y_bin = R.B.MOUTH_Y + R.GAP + R.CARD_L / 2            # the expression of verify(), what-if 4: 47.3
@@ -566,43 +591,108 @@ def test_the_unbounded_touch_would_have_gone_through_the_floor():
     raise AssertionError("a probe able to reach position_min from the top level went unnoticed")
 
 
-def test_touch_expect_comes_down_fast_then_slow_and_reports_the_true_height():
+def touch_moves(m, start):
+    return [t for t in m.trace[start:] if t.startswith(("G1", "PROBE"))]
+
+
+def test_touch_finds_fast_with_the_switch_live_then_measures_slowly():
+    """T-0137: from travel height TOUCH probes at touch_fast to find the surface, rises touch_back, and probes again at
+    the configured speed; that second probe is the reading. With or without EXPECT. With the head already down (the
+    second touch) it backs off 3 mm and measures only. Nothing goes down as a plain move."""
     m = Machine()
     m.send("HOME")
+    fast, back, n = m.c["touch_fast"], m.c["touch_back"], "PROBE SAMPLES=%d"
     for pid, height in ((23, 20.0), (5, 0.0), (32, 30.5)):
         m.surface[pid] = height
         m.send("GOTO_POCKET POCKET=%d" % pid)
         top = floor_of(m, m.c["level"]) + height
-        start = len(m.trace)
-        m.send("TOUCH EXPECT=%.3f" % top)
-        moves = [t for t in m.trace[start:] if t.startswith(("G1", "PROBE"))]
-        assert len(moves) == 2 and moves[0].startswith("G1 Z") and moves[1] == "PROBE SAMPLES=1", moves
-        assert abs(float(moves[0].split()[1][1:]) - (top + m.c["touch_margin"])) < 1e-9, moves
-        assert abs(m.c["touch_z"] - top) < 1e-9 and abs(m.err["z"]) < 1e-9 and m.c["level"] >= 0
-        m.send("TOUCH SAMPLES=3 EXPECT=%.3f" % top)     # the second touch: backs off 3 mm, no fast move
-        assert abs(m.c["touch_z"] - top) < 1e-9
-        m.send("LIFT")
-    # the stack differs from what the service expected
+        for line in ("TOUCH EXPECT=%.3f" % top, "TOUCH"):
+            start = len(m.trace)
+            m.send(line)
+            assert touch_moves(m, start) == ["PROBE PROBE_SPEED=%s SAMPLES=1" % fast, "G1 Z%s F%s" % (back, m.c["f_z"]),
+                                             n % 1], touch_moves(m, start)
+            assert abs(m.c["touch_z"] - top) < 1e-9 and abs(m.err["z"]) < 1e-9 and m.c["level"] >= 0
+            start = len(m.trace)
+            m.send("TOUCH SAMPLES=3 EXPECT=%.3f" % top)     # the second touch: backs off 3 mm, measures only
+            assert [t for t in touch_moves(m, start) if t.startswith("PROBE")] == [n % 3]
+            assert abs(m.c["touch_z"] - top) < 1e-9
+            m.send("LIFT")
+    # the stack differs from what the service expected, either way: a low EXPECT is no danger any more
     m.send("GOTO_POCKET POCKET=23")
     top = floor_of(m, 1) + 20.0
-    for wrong in (-0.305, 2.9, -4.9):                   # a card more; 2.9 mm high; 16 cards fewer
+    for wrong in (0.305, 2.9, -4.9, 15.0, 19.9):        # a card more; 2.9 mm more; 16 cards fewer; 49 and 65 cards more
         m.send("TOUCH EXPECT=%.3f" % (top - wrong))
         assert abs(m.c["touch_z"] - top) < 1e-9
         m.send("LIFT")
     expect_failure(m, "TOUCH EXPECT=%.3f" % (top + 5.5), "No trigger")   # 18 cards fewer than expected
     m.send("HOME"); m.send("GOTO_POCKET POCKET=23"); m.send("TOUCH")      # the protocol: HOME, then TOUCH without EXPECT
     assert abs(m.c["touch_z"] - top) < 1e-9
+    assert {s for s, _ in m.strikes} == {fast, float(m.cfg["probe"]["speed"])}
 
 
-def test_touch_without_expect_is_as_before_and_bad_expects_are_refused():
+def test_a_lodged_card_is_met_by_the_switch_never_by_a_plain_move():
+    """T-0137, the guard. A card lodged in the mouth, or a held card resting on a blocked mouth, sits far above the
+    stack the service expects. Whatever EXPECT says, the cup must meet it with the switch live, at touch_fast at most,
+    and report its height, which tells the service something is in the way (the firmware still judges nothing)."""
+    for pid, height, grip in ((23, 0.0, False), (5, 10.0, True), (32, 30.5, False), (14, 30.5, True)):
+        m = Machine()
+        m.surface[pid] = height
+        m.send("HOME")
+        if grip:
+            m.send("GRIP")                              # placing: a held card stopped on a blocked mouth
+        m.send("GOTO_POCKET POCKET=%d" % pid)
+        floor = floor_of(m, m.c["level"])
+        m.lodged.add(pid)
+        for line in ("TOUCH EXPECT=%.3f" % (floor + height), "TOUCH", "TOUCH SAMPLES=3"):
+            m.strikes = []
+            m.send(line)
+            assert abs(m.c["touch_z"] - (floor + MOUTH)) < 1e-9, "%s: read %.3f" % (line, m.c["touch_z"])
+            assert m.strikes and max(s for s, _ in m.strikes) <= m.c["touch_fast"] <= STRIKE_MAX
+            assert all(w == "something lodged in the mouth" for _, w in m.strikes)
+            m.send("LIFT")
+        assert m.c["touch_fast"] <= float(m.cfg["printer"]["max_z_velocity"])
+
+
+def test_the_t0109_fast_approach_would_have_struck_a_lodged_card():
+    """The model must catch what T-0137 removed: T-0109's plain move at full lift speed to 3.0 mm above EXPECT, with the
+    switch ignored, drives the cup through a card lodged in the mouth. And a finding probe faster than STRIKE_MAX
+    is caught too."""
+    m = Machine()
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
+    m.lodged.add(23)
+    e = floor_of(m, 1) + 10.0                           # the stack the service expects, under the lodged card
+    try:
+        m.run("G1 Z%.3f F%s" % (e + 3.0, m.c["f_z"]))
+    except Crash as crash:
+        assert "lodged" in str(crash)
+    else:
+        raise AssertionError("a plain move through a lodged card went unnoticed")
+    m = Machine()
+    m.c["touch_fast"] = STRIKE_MAX + 5.0
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
+    try:
+        m.send("TOUCH")
+    except Crash:
+        return
+    raise AssertionError("a finding probe at %.1f mm/s went unnoticed" % (STRIKE_MAX + 5.0))
+
+
+def test_probe_settings_are_the_twins_and_the_rise_releases_the_switch():
+    """The numbers TOUCH relies on, stated once: the twin's copies equal machine.cfg (T-0137), the rise between the
+    finding and the measuring probe is the rise Klipper takes between samples, and the tolerance is TH-H1's 0.15 mm."""
+    m = Machine()
+    pr = m.cfg["probe"]
+    assert float(pr["samples_tolerance"]) == PARAMS["SAMPLES_TOLERANCE_MM"] == 0.15
+    assert int(pr["samples_tolerance_retries"]) == PARAMS["SAMPLES_RETRIES"] == 1
+    assert float(pr["sample_retract_dist"]) == PARAMS["SAMPLE_RETRACT_MM"] == m.c["touch_back"]
+    assert pr["samples_result"] == "average", "the twin returns the mean of the samples"
+    assert float(pr["speed"]) < m.c["touch_fast"] <= STRIKE_MAX
+
+
+def test_touch_with_a_bad_expect_is_refused_and_moves_nothing():
     m = Machine()
     m.surface[23] = 12.0
     m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
-    start = len(m.trace)
-    m.send("TOUCH")
-    assert [t for t in m.trace[start:] if t.startswith(("G1", "PROBE"))] == ["PROBE SAMPLES=1"]
-    assert abs(m.c["touch_z"] - (floor_of(m, 1) + 12.0)) < 1e-9
-    m.send("LIFT")
     for bad in (5.0, -1.0 + 0.5, floor_of(m, 1) - m.c["touch_over"] - 0.1, -150.0):
         expect_refusal(m, "TOUCH EXPECT=%.2f" % bad, "E_BAD_PARAMETER")
 
