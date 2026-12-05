@@ -50,10 +50,23 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   `build.py --check` (CI) fails if a row of `release/bom/bom.csv` is neither drawn nor in the file's `excluded` list
   with a reason, if an envelope has no evidence tag, if a fixed part lies outside the enclosure, or if the twin values
   the positions were worked out from have changed. `python3 -m pytest demo/tests -q` proves each of those checks bites.
-  **To move a bought part, edit `components.json`** until T-0110 moves those positions into cad's manifest. Eleven
-  bought parts are in both files already (rails, mast, motors, screw, cart and lift plates, beam, idler). The page
-  draws each once, where the manifest puts it, keeps the BOM id and owner from `components.json` on its click card,
-  and lists how far apart the two files put it under Conflicts (`stated_twice` in `blueprint.json`).
+  **Where cad places a part, cad's position wins (T-0110).** `cad/assembly.py`'s manifest (rails, track motor, idler,
+  belt) and `cad/parts/retriever_envelope.py` (cart, mast, motors, screw, carriage, beam, head) state where those
+  parts are; `demo/cad_sync.py` copies their boxes into the generated `cad_positions.json`, and a part's `cad` entry
+  in `components.json` names its box and how it sits in it (`at`, a fraction of the box; `offset_mm`; a tagged
+  placement). `build.py` works out its position, the axis it rides and its fidelity from that; stating any of them
+  differently in `components.json` fails `--check`. To move such a part, change cad and run `python3 demo/cad_sync.py`
+  in the same pull request (the `cad-positions` job, and `--check` against `assembly.json`, fail until someone does).
+  **Every other part: edit `components.json`.** A part placed from a manifest instance is drawn by the manifest; one
+  placed from a retriever envelope is drawn by the component and the manifest's older placeholder is hidden
+  (`stated_twice` in `blueprint.json` pairs them; where the two cad sources disagree, the page lists it until T-0112).
+  A part that does not fit the box cad gives it, and a cad placeholder in the path of cad's own retriever envelopes,
+  are listed with the conflicts. Everything is in cad's wall frame (247 mm deep, front face at Y −3) at cad's park
+  pose; there is no second frame or park pose any more.
+- **Fidelity, one meaning** (ADR-0017 decision 3): *designed* = drawn in `cad/` and checked there in CI: a printed
+  part in the geometry lock, or a bought part whose place cad draws (a manifest instance cad calls `designed`, or a
+  retriever envelope, checked by cad's `verify()` and the collision sweep). *concept* = placed by this lane, or a cad
+  `placeholder`. *proven* = a bench result. The Fidelity key counts every part on the page, printed and bought.
 - **Source of truth.** Parts and pockets come from cad's manifest; bought parts from `components.json`; where the
   head is, whether the station lights are on and how far each tray is out come from the twin's state in each frame;
   the cup's park point and travel height come from `simulation/twin/params.py` (`kinematics()` in `build.py`, the same
@@ -65,7 +78,7 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   GitHub Pages from `main`: https://tylergauntlett.github.io/magic-slot/
 - **Owner.** `demo` lane (ADR-0022; was `sim` under ADR-0014). `sim` still owns the twin the demo replays. Any lane whose change alters what the machine looks like or does keeps the demo truthful.
 - **Not shown yet** (each is a task): the retriever as designed parts (it is hatched boxes until cad registers its
-  parts in the manifest, T-0112), one position per bought part (T-0110), mounts and brackets for the bought parts
+  parts in the manifest, T-0112), mounts and brackets for the bought parts
   (cad), fasteners, connectors and wire gauges (T-0087), cable loops as rolling loops rather than lines, belts and
   screw turning.
 - **Collisions (T-0081).** The `collide` job in `demo.yml` runs `simulation/blueprint/collide.py`: the retriever's

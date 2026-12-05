@@ -55,7 +55,7 @@ jobs:
           t = a["totals"]
           print(f"Demo drawn from cad's manifest: {t['instances']} instances of {t['parts']} parts, {t['instances_designed']} from meshes, "
                 f"{t['instances_placeholder']} not designed yet ({t['instances_not_placed']} of those have no place and are not drawn); "
-                f"{len(a['stated_twice'])} bought parts are also placed by demo/components.json (T-0110)")
+                f"{len(a['stated_twice'])} bought parts named by both, drawn once (T-0110)")
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -219,3 +219,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  # Positions are stated once (T-0110): demo/cad_positions.json is generated from cad/ by demo/cad_sync.py, and the
+  # page takes every position cad states from it. Fails if cad moved something and the file was not regenerated.
+  cad-positions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: cad/requirements.txt
+      - run: pip install -r cad/requirements.txt
+      - name: demo/cad_positions.json is what cad/ says now (the retriever envelopes as well as the manifest)
+        run: python3 demo/cad_sync.py --check
