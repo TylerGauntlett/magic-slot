@@ -428,7 +428,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
    "position_mm": [
     -77.5,
     186,
@@ -447,7 +447,13 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0071",
    "note": "Fixed in the tower's base behind the rail, where the cart's rear wheels meet it in the well. Moved by T-0110 off cad's track motor placeholder.",
-   "outside": false
+   "outside": false,
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "op",
+    "op": "home",
+    "tag": "[assumed] the frames carry no switch state (sim N8): the lever is drawn pressed in the HOME frame only, where homing ends with the carriage on the switch"
+   }
   },
   {
    "id": "mast-column",
@@ -589,7 +595,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -617,6 +623,12 @@
      -3.25
     ],
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   },
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "op",
+    "op": "home",
+    "tag": "[assumed] the frames carry no switch state (sim N8): the lever is drawn pressed in the HOME frame only, where homing ends with the carriage on the switch"
    }
   },
   {
@@ -1050,7 +1062,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1072,6 +1084,12 @@
      0.5
     ],
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   },
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "op",
+    "op": "home",
+    "tag": "[assumed] the frames carry no switch state (sim N8): the lever is drawn pressed in the HOME frame only, where homing ends with the carriage on the switch"
    }
   },
   {
@@ -1169,7 +1187,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1196,6 +1214,11 @@
      31.9
     ],
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   },
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "down",
+    "tag": "[assumed] read from the twin's frames; `down` is true while the cup is on a stack: TOUCH stops when this switch trips (ICD-03 section 5)"
    }
   },
   {
@@ -1208,9 +1231,9 @@
    "size_mm": [
     3.05,
     3.05,
-    33
+    33.8
    ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm outside diameter, 38.1 mm free; drawn 33 mm fitted [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33.8 mm fitted, plunger hanging [derived: human/bench/B-002 'Head geometry', finding T-0022]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1237,6 +1260,13 @@
      21.9
     ],
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   },
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "down",
+    "mm": 1.0,
+    "fixed_end": 1,
+    "tag": "[assumed] plunger travel before the switch trips, 1 mm (human/bench/B-002 'Head geometry'); the frames do not carry how far past the trip the lift stopped (sim N8)"
    }
   },
   {
@@ -1249,9 +1279,9 @@
    "size_mm": [
     3.05,
     3.05,
-    33
+    33.8
    ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm outside diameter, 38.1 mm free; drawn 33 mm fitted [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33.8 mm fitted, plunger hanging [derived: human/bench/B-002 'Head geometry', finding T-0022]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1278,6 +1308,13 @@
      21.9
     ],
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   },
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "down",
+    "mm": 1.0,
+    "fixed_end": 1,
+    "tag": "[assumed] plunger travel before the switch trips, 1 mm (human/bench/B-002 'Head geometry'); the frames do not carry how far past the trip the lift stopped (sim N8)"
    }
   },
   {
@@ -1292,7 +1329,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
    "position_mm": [
     66,
     93.5,
@@ -1311,7 +1348,13 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0069, T-0071",
    "note": "ADR-0016: one per tray at the hook, in series. No BOM row for these three.",
-   "outside": false
+   "outside": false,
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "slide",
+    "tray": "28",
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
+   }
   },
   {
    "id": "tray-spring-28-1",
@@ -1325,7 +1368,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
    "position_mm": [
     16,
     82,
@@ -1342,7 +1385,14 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0069",
    "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "28",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
   },
   {
    "id": "tray-spring-28-2",
@@ -1356,7 +1406,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
    "position_mm": [
     56,
     82,
@@ -1373,7 +1423,14 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0069",
    "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "28",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
   },
   {
    "id": "tray-switch-29",
@@ -1387,7 +1444,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
    "position_mm": [
     138,
     93.5,
@@ -1406,7 +1463,13 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0069, T-0071",
    "note": "ADR-0016: one per tray at the hook, in series. No BOM row for these three.",
-   "outside": false
+   "outside": false,
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "slide",
+    "tray": "29",
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
+   }
   },
   {
    "id": "tray-spring-29-1",
@@ -1420,7 +1483,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
    "position_mm": [
     88,
     82,
@@ -1437,7 +1500,14 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0069",
    "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "29",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
   },
   {
    "id": "tray-spring-29-2",
@@ -1451,7 +1521,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
    "position_mm": [
     128,
     82,
@@ -1468,7 +1538,14 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0069",
    "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "29",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
   },
   {
    "id": "tray-switch-30",
@@ -1482,7 +1559,7 @@
     5.8,
     6.5
    ],
-   "size_tag": "[verified: https://www.tme.eu/html/EN/microswitch-snap-action-d2f-omron-electronic-components/ramka_12628_EN_pelny.html, 2026-12-05] D2F body 12.8 x 5.8 x 6 mm (the series; the page does not say which figure is which axis); 12.8 mm long and 6.5 mm high for D2F-01FL-D [verified: https://octopart.com/part/omron/D2F-01FL-D, 2026-12-05] (read by T-0077); drawn 12.8 x 5.8 x 6.5",
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
    "position_mm": [
     210,
     93.5,
@@ -1501,7 +1578,13 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0069, T-0071",
    "note": "ADR-0016: one per tray at the hook, in series. No BOM row for these three.",
-   "outside": false
+   "outside": false,
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "slide",
+    "tray": "30",
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
+   }
   },
   {
    "id": "tray-spring-30-1",
@@ -1515,7 +1598,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
    "position_mm": [
     160,
     82,
@@ -1532,7 +1615,14 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0069",
    "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "30",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
   },
   {
    "id": "tray-spring-30-2",
@@ -1546,7 +1636,7 @@
     3.05,
     33
    ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-04] (register S-016's source) 3.05 mm diameter, 38.1 mm free; drawn 33 mm pressed [assumed]",
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
    "position_mm": [
     200,
     82,
@@ -1563,7 +1653,14 @@
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0069",
    "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "30",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
   },
   {
    "id": "camera",

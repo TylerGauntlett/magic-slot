@@ -455,6 +455,19 @@ def export(out, check=False):
         part["mesh_bytes"], part["triangles"] = len(data), n
         total += len(data)
         triangles += n
+    import bought                                    # models of bought parts only demo/components.json places (ADR-0026 decision 4, T-0133)
+    manifest["models"] = {}
+    for name, (block, bodies, moves) in bought.loose().items():
+        entry = dict(block, bodies={}, moves=moves)
+        for body, (shape, colour) in bodies.items():
+            data, n = glb_bytes(shape, f"{name}_{body}", colour)
+            (out / f"meshes/model_{name}_{body}.glb").write_bytes(data)
+            bb = shape.bounding_box()
+            entry["bodies"][body] = {"mesh": f"meshes/model_{name}_{body}.glb", "mesh_bytes": len(data), "triangles": n,
+                                     "bbox_mm": [[_r(bb.min.X), _r(bb.min.Y), _r(bb.min.Z)], [_r(bb.max.X), _r(bb.max.Y), _r(bb.max.Z)]]}
+            total += len(data)
+            triangles += n
+        manifest["models"][name] = entry
     placed = [i for i in manifest["instances"] if i["position_mm"] is not None]
     fidelity = [manifest["parts"][i["part"]]["fidelity"] for i in manifest["instances"]]
     manifest["totals"] = {"parts": len(manifest["parts"]), "instances": len(manifest["instances"]),

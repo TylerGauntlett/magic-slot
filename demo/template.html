@@ -404,7 +404,7 @@ for (const t of A.stated_twice) if (t.drawn_by === "manifest") { TWICE[t.compone
 const moved = t => t.offset_mm.some(v => Math.abs(v) > 0.05);
 const catOn = Object.fromEntries(CP.categories.map(c => [c, true]));
 const partMeshes = [], pathMeshes = [], contextMeshes = [], byPart = {};
-// Bought parts never look finished: flat colour by category, an outline on every edge, see-through and dashed while
+// A bought part without a model yet: flat colour by category, an outline on every edge, see-through and dashed while
 // the placement is only this lane's guess (concept), solid once the owning lane has decided it (designed).
 function partLook(e) {
   const concept = e.fidelity === "concept";
@@ -412,17 +412,45 @@ function partLook(e) {
   const line = concept ? new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 3, gapSize: 2, transparent: true, opacity: 0.85 }) : new THREE.LineBasicMaterial({ color: 0x0b0d10 });
   return [m, line];
 }
+// A part that names a model (ADR-0026 decision 4, T-0133) is drawn as that model from cad/bought, at its place and
+// rotation; how settled the place is shows in the Fidelity view and the click card, not in the look.
+const LM = A.loose_models || {};
+const modelGeo = {};
+function bodyGeo(name, body) {                  // a model body's mesh in its own frame (three's axes, mm)
+  const key = name + "/" + body;
+  if (modelGeo[key]) return modelGeo[key];
+  const d = LM[name].bodies[body].mesh_data;
+  let g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(b64(d.positions)), 3));
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(b64(d.indices)), 1));
+  g.scale(1000, 1000, 1000); g = g.toNonIndexed(); g.computeVertexNormals();
+  return modelGeo[key] = g;
+}
+const modelMat = c => new THREE.MeshStandardMaterial({ color: new THREE.Color(c[0], c[1], c[2]), roughness: 0.4, metalness: 0.4, side: THREE.DoubleSide });
 for (const e of CP.components) {
   if (TWICE[e.id]) continue;                                           // the manifest draws this one
-  const [sx, sy, sz] = e.size_mm;
-  const geo = e.shape === "cyl" ? new THREE.CylinderGeometry(sx / 2, sx / 2, sz, 20) : new THREE.BoxGeometry(sx, sz, sy);
-  const [m, line] = partLook(e);
-  const mesh = new THREE.Mesh(geo, m);
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), line); edges.computeLineDistances(); mesh.add(edges);
+  const [sx, sy, sz] = e.size_mm, lm = e.model && LM[e.model];
+  let mesh, line = null, lever = null, spring = null;
+  if (lm) {
+    mesh = new THREE.Mesh(bodyGeo(e.model, "body"), modelMat(lm.bodies.body.colour));
+    mesh.castShadow = mesh.receiveShadow = true;
+    const mv = lm.moves || {};
+    if (mv.lever && lm.bodies.lever) {                                 // a switch's lever: its own body, turned about its hinge
+      lever = new THREE.Mesh(bodyGeo(e.model, "lever"), modelMat(lm.bodies.lever.colour));
+      lever.position.copy(v3(mv.lever.hinge_mm)); lever.userData = { axis: v3(mv.lever.about).normalize(), free: mv.lever.free_deg, pressed: mv.lever.pressed_deg };
+      mesh.add(lever);
+    }
+    if (mv.body) spring = { axis: v3(mv.body.axis).normalize(), free: mv.body.free_mm, solid: mv.body.solid_mm, drawn: sz };
+  } else {
+    const geo = e.shape === "cyl" ? new THREE.CylinderGeometry(sx / 2, sx / 2, sz, 20) : new THREE.BoxGeometry(sx, sz, sy);
+    const look = partLook(e); line = look[1];
+    mesh = new THREE.Mesh(geo, look[0]);
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), line); edges.computeLineDistances(); mesh.add(edges);
+  }
   const [rx, ry, rz] = e.rotation_deg.map(d => d * Math.PI / 180);
   mesh.rotation.set(rx, rz, -ry);                                      // machine X, Z, Y -> three x, y, -z
   mesh.position.copy(v3(e.position_mm));
-  mesh.userData = { comp: e, home: mesh.position.clone(), line,
+  mesh.userData = { comp: e, home: mesh.position.clone(), line, lever, spring, model: lm || null,
     ex: e.rides ? new THREE.Vector3(0, EXPLODE.level0, EXPLODE.back) : e.outside ? new THREE.Vector3() : exFor(e.position_mm).add(new THREE.Vector3(0, EXPLODE.lift, 0)) };
   M.add(mesh); partMeshes.push(mesh); byPart[e.id] = mesh;
 }
@@ -484,7 +512,7 @@ catsEl.onchange = ev => setCategory(ev.target.dataset.cat, ev.target.checked);
 const nConcept = CP.components.concat(CP.paths).filter(e => e.fidelity === "concept").length, nAll = CP.components.length + CP.paths.length;
 document.getElementById("catsNote").innerHTML = `${CP.components.length} parts and ${CP.paths.length} wire, tube, belt and cord runs from <code>demo/components.json</code>. ` +
   `<b>See-through with a dashed outline</b> = a placeholder this lane placed on judgement (${nConcept} of ${nAll}); <b>solid with a dark outline</b> = the owning lane's ADR or ICD gives the position. None is proven on a bench. ` +
-  `Bought parts are flat-coloured envelopes on purpose; ${CP.components.filter(e => e.cad).length} of them take their place from cad (T-0110). ${CP.excluded.length} BOM rows are left out by name (tools, spares, comparison parts). ` +
+  `${CP.components.filter(e => e.model).length} of them are drawn as they really are, from a model in <code>cad/bought/</code> (ADR-0026); the rest are still flat-coloured envelopes. ${CP.components.filter(e => e.cad).length} take their place from cad (T-0110). ${CP.excluded.length} BOM rows are left out by name (tools, spares, comparison parts). ` +
   `The machine has no screen: you use the web app the Pi serves, on a phone or browser (ADR-0022).`;
 
 // ---------- click to identify ----------
@@ -509,8 +537,12 @@ function show(obj) {
     const rows = [["BOM id", `${e.bom_id || "—"} <span class="note">(${BOM_TEXT[e.bom]})</span>`], ["Owning lane", e.lane], ["Category", e.category], ["Envelope", size],
       ["Moves with", e.rides ? e.rides + " axis" : e.tail ? "its far end: " + e.tail.rides + " axis" : "nothing (fixed)"], ["Source", `<code>${e.source}</code>`],
       ["Connects to", e.connects_to.join(", ") || "—"]].concat(e.carries && e.carries.length ? [["Carries", e.carries.join(", ")]] : []).concat(e.replaced_by ? [["Decided by", e.replaced_by]] : []);
-    partEl.innerHTML = `<b>${e.name}</b><span class="fid ${e.fidelity}">${e.fidelity}</span><div class="note"><code>${e.id}</code> · bought part, drawn as its envelope</div>` +
-      kv(rows) + `<div class="note">${e.size_tag}</div>` + (e.note ? `<div class="note" style="margin-top:6px">${e.note}</div>` : "") + conflictsOf(e.id).map(warn).join("");
+    const lm = u.model, mb = e.moved_by;
+    if (lm) rows.push(["Shape", `${esc(lm.name)}, from the maker's figures (<code>${esc(lm.file)}</code>)`], ["Place", "not designed yet: this lane's concept place in <code>demo/components.json</code>"]);
+    if (mb) rows.push(["Moves when", u.lever ? `pressed while ${mb.by === "op" ? "the " + esc(mb.op.toUpperCase()) + " command runs" : mb.by === "down" ? "the cup is on a stack" : "tray " + esc(mb.tray) + " is home"}`
+      : `${mb.by === "down" ? `${mb.mm} mm shorter while the cup is on a stack` : `longer as tray ${esc(mb.tray)} slides out, up to its free length`}`]);
+    partEl.innerHTML = `<b>${e.name}</b><span class="fid ${e.fidelity}">${e.fidelity}</span><div class="note"><code>${e.id}</code> · bought part, ${lm ? "drawn as it really is (ADR-0026)" : "drawn as its envelope"}</div>` +
+      kv(rows) + `<div class="note">${e.size_tag}</div>` + (lm ? `<div class="note" style="margin-top:6px">${esc(lm.evidence)}</div>` : "") + (mb ? `<div class="note" style="margin-top:6px">${esc(mb.tag)}</div>` : "") + (e.note ? `<div class="note" style="margin-top:6px">${e.note}</div>` : "") + conflictsOf(e.id).map(warn).join("");
   } else if (u.inst) {
     selected = obj; restyle();
     const i = u.inst, p = PART[i.part], model = u.part.model, twins = twinsOf[i.id] || [], boms = twins.map(t => compById[t.component]).filter(c => c && c.bom_id);
@@ -577,9 +609,22 @@ function applyPose(p) {                         // every instance moves by the c
   for (const o of extras) o.position.copy(o.userData.home).addScaledVector(o.userData.ex, k);
   heldGroup.position.copy(v3([p.x, p.y, p.z])); heldGroup.position.y += EXPLODE.level0 * k;
   const c = { x: p.x - PARK.x, y: p.y - PARK.y, z: p.z - PARK.z };       // bought parts are given at the same park pose (T-0110)
+  const fr = F[idx];
   for (const m of partMeshes) {
     const u = m.userData; m.visible = catOn[u.comp.category];
     m.position.copy(u.home).addScaledVector(u.ex, k).add(v3(rideShift(u.comp.rides, c)));
+    const mb = u.comp.moved_by;
+    if (!mb) continue;                          // ADR-0026 decision 5: a part moves only by a state the twin's frame carries
+    const slide = mb.by === "slide" && trays[mb.tray] ? trays[mb.tray].slide : 0;
+    if (u.lever) {                              // a switch: lever pressed while the twin reads it closed
+      const on = mb.by === "down" ? !!fr.down : mb.by === "slide" ? slide < 0.5 : fr.op === mb.op, l = u.lever.userData;
+      u.lever.quaternion.setFromAxisAngle(l.axis, (on ? l.pressed : l.free) * Math.PI / 180);
+    }
+    if (u.spring) {                             // a spring: shorter by the plunger's travel, longer with the tray, never past solid or free
+      const s = u.spring, len = Math.max(s.solid, Math.min(s.free, mb.by === "down" ? s.drawn - (fr.down ? mb.mm : 0) : s.drawn + slide));
+      m.scale.set(1, 1, 1).addScaledVector(tmp.set(Math.abs(s.axis.x), Math.abs(s.axis.y), Math.abs(s.axis.z)), len / s.free - 1);
+      m.position.add(tmp.copy(s.axis).applyQuaternion(m.quaternion).multiplyScalar((mb.fixed_end || 1) * (s.drawn - len) / 2));
+    }
   }
   for (const m of pathMeshes) m.visible = catOn[m.userData.comp.category] && k < 0.02;          // runs span modules: hidden while apart
   const key = [c.x, c.y, c.z].map(v => v.toFixed(1)).join();
@@ -683,8 +728,10 @@ function setFidelity(on) {
   fidelity = on; restyle();
   for (const m of partMeshes) {                 // a bought part: by how settled its place is
     const comp = m.userData.comp;
-    if (on) { if (!m.userData.orig) m.userData.orig = m.material; m.material = (comp.fidelity === "concept" ? fidGlass : fidMat)[comp.fidelity]; }
-    else if (m.userData.orig) { m.material = m.userData.orig; m.userData.orig = null; }
+    for (const o of m.userData.lever ? [m, m.userData.lever] : [m]) {
+      if (on) { if (!o.userData.orig) o.userData.orig = o.material; o.material = (comp.fidelity === "concept" ? fidGlass : fidMat)[comp.fidelity]; }
+      else if (o.userData.orig) { o.material = o.userData.orig; o.userData.orig = null; }
+    }
   }
   document.getElementById("fidBtn").classList.toggle("on", on);
   const key = document.getElementById("fidkey"), c = BP.share.parts, n = c.concept + c.designed + c.proven;

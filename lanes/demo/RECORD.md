@@ -6,6 +6,14 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-1524-worker, T-0133, 2026-12-05).** The second family is on the page: the seven Omron
+> D2F-01FL switches and the eight S-016 springs are drawn from models in `cad/bought/` (case, holes, lugs and a lever
+> that is its own body; a 25-coil spring), and they move only by the twin's frames: the cup switch's lever is pressed
+> while `down`, a tray switch's while its tray is home, the three home switches' in the HOME frame; the plunger springs
+> are 1 mm shorter on a stack, the tray springs lengthen with the tray's slide up to free. A part that only
+> `demo/components.json` places can now name a `model` (ADR-0026 decision 4). 21 of the 57 bought parts are models;
+> 36 parts and 22 runs are still envelopes (table below).
+
 > **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0111 (the page is loaded and clicked in headless Chromium in CI, 47 tests; every `[verified]` tag in the inventory cites a page and a date) and T-0132 (the job that writes pictures no longer runs pull-request code; pins; a weekly prune). Follow-ups: T-0148, T-0145 (the screen), T-0135 (now ready).
 
 > **Status note (R-20261205-0846-worker-demo, T-0111).** No headline decision changes. The page is now tested in CI
@@ -56,8 +64,9 @@ turn). How settled a part's *place* is no longer shows as a box: it shows in the
 and in the Conflicts list. Why: Tyler, 2026-12-05: "All components should be a visually similar and functional to
 real life as possible. This is a integration env that shows the real dimensions of the pieces and the functionality";
 and a box hides the features that collide (a motor's 24 mm of shaft). Done so far: the 2020 V-slot rails and mast,
-and the NEMA 17 motors (9 of the manifest's parts); the rest are listed by family in finding T-0127. Evidence:
-`cad/bought/`, `cad/tests/test_bought.py`, `demo/tests/test_assembly_page.py`. Judgment call? yes: models written
+and the NEMA 17 motors (9 of the manifest's parts, T-0127); the D2F switches and S-016 springs (15 parts that only
+`demo/components.json` places, T-0133); the rest are in the family table below. Evidence:
+`cad/bought/`, `cad/tests/test_bought.py`, `demo/tests/test_assembly_page.py`, `demo/tests/test_models.py`. Judgment call? yes: models written
 from datasheets rather than the makers' CAD files (no licence question, small, reproducible; ADR-0026 gives the cost
 to switch), and the level of detail (outline and mating features; no threads, lettering or insides).
 
@@ -98,6 +107,25 @@ Judgment call? no (Tyler's to change: it would be a requirements change).
   tube segments, and the three moving loops (track, mast, beam).
 - Views: seven categories on and off; exploded; click to identify (BOM id, lane, source, fidelity, evidence, conflicts).
 
+## Bought parts by family (ADR-0026; from finding T-0127, updated by T-0133)
+
+| # | Family | Parts | Drawn as | Moves on the page by | Task |
+| --- | --- | --- | --- | --- | --- |
+| 0 | Rails, mast, motors | 6 (2 rails, mast, 3 NEMA 17) | **models** (`vslot2020`, `nema17`) | shafts turn with their axis | T-0127, done |
+| 1 | Micro switches | 7 (X, Y, Z home, cup, 3 tray seated; S-015) | **models** (`d2f`): case, holes, lugs, lever | lever: `down` (cup), tray `slide` 0 (trays), HOME frame (home switches) | T-0133, done |
+| 2 | Springs | 8 (2 plunger, 6 tray; S-016) | **models** (`s016`): 25.48 coils | length: −1 mm on `down` (plunger), + tray `slide` up to free (trays) | T-0133, done |
+| 3 | Belt drives | 4 parts, 2 runs | envelopes | — | N2 |
+| 4 | V-wheel gantries | 10 | envelopes | — | N3 |
+| 5 | Leadscrew | 3 | envelopes | — | N3 |
+| 6 | Pneumatics | 6 parts, 4 runs | envelopes | — | N4 |
+| 7 | Boards, camera, light | 10 | envelopes | lights lit (already) | N5 |
+| 8 | Power outside | 2 parts, 3 runs | envelopes | — | N5 |
+| 9 | Cable chains | 3 runs | lines | — | N6 |
+| 10 | Wires | 10 runs | lines | — | after T-0087 |
+| 11 | Beam | 1 | envelope | — | after T-0055 |
+
+21 of 57 bought parts are models; 36 parts and all 22 runs are still envelopes or lines. No part changed category.
+
 ## What it does not show yet
 
 - The retriever as designed parts. Since T-0080 the page draws cad's assembly manifest and meshes: the printed shell
@@ -108,6 +136,8 @@ Judgment call? no (Tyler's to change: it would be a requirements change).
   smallest clearance 0.2 mm, a held card past the separator lip); the bought parts and cad's placeholders are not
   obstacles in it yet (proposed in finding T-0110, where three placeholders are found in the retriever's path).
 - Belts and the screw turning; cable loops as rolling loops (they are drawn as lines that stretch).
+- Switch states the twin does not carry: the home switches are pressed in the HOME frame only, and how far past the trip
+  the plunger went is not in the frames (sim, N8).
 - One position per bought part: done by T-0110 (decision 2); the manifest's older retriever placeholders still differ from
   the envelopes by up to 25 mm and are listed under Conflicts until T-0112.
 - Real move times (sim's T-0082). What a pull request changes in the blueprint (T-0083).

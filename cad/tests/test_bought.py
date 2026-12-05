@@ -90,3 +90,45 @@ def test_a_model_that_does_not_fit_the_manifests_box_is_refused():
 def test_the_firmware_states_a_travel_per_turn_for_every_motor():
     turn = bought.rotation_distance()
     assert {m[3] for m in bought.MOTORS.values()} <= set(turn)
+
+
+# ---- models of parts only demo/components.json places (ADR-0026 decision 4, T-0133) ----
+from bought import d2f, s016  # noqa: E402
+
+
+def test_the_switch_has_the_datasheet_case_and_a_lever_that_trips():
+    body = d2f.body()
+    assert body.is_valid and len(body.solids()) == 1
+    b = body.bounding_box()
+    assert [round(b.size.X, 3), round(b.size.Y, 3)] == [d2f.LENGTH, d2f.DEPTH]          # the lugs and plunger stay inside the case's footprint
+    assert round(b.min.Z, 3) == -d2f.HEIGHT / 2 - d2f.LUG[2] and round(b.max.Z, 3) == d2f.HEIGHT / 2 + d2f.PLUNGER[2]
+    assert _size(d2f.lever()) == [d2f.LEVER_L, d2f.LEVER_W, d2f.LEVER_T]
+    # two mounting holes go right through the case
+    from build123d import Cylinder, Pos, Rot
+    for sx in (-1, 1):
+        assert (body & (Pos(sx * d2f.HOLE_PITCH / 2, 0, d2f.HOLE_Z) * Rot(90, 0, 0) * Cylinder(d2f.HOLE_D / 2 - 0.05, d2f.DEPTH))).volume < 1e-6
+    # pressed is lower than at rest; pressed is past the trip point and the rest position within the maker's free position
+    assert 0 < d2f.PRESSED_DEG < d2f.FREE_DEG
+    assert d2f.PRESSED_TIP <= d2f.OP - d2f.OT_MIN + 1e-9 and d2f.OP < d2f.FREE_TIP <= d2f.FP_MAX
+    # the lever is long enough to reach both tip heights from its hinge
+    assert d2f.HINGE[2] + d2f.LEVER_L > d2f.FREE_TIP - d2f.HOLE_Z
+
+
+def test_the_spring_has_the_makers_sizes_and_fits_the_budget():
+    m = s016.body()
+    lo, hi = m.bounding_box().min, m.bounding_box().max
+    assert hi.X - lo.X == pytest.approx(s016.OD, abs=0.06) and hi.Y - lo.Y == pytest.approx(s016.OD, abs=0.06)
+    assert hi.Z - lo.Z == pytest.approx(s016.FREE, abs=0.05) and lo.Z == pytest.approx(-s016.FREE / 2, abs=0.05)
+    # the coil count is the maker's: the centre line turns TOTAL_COILS times
+    assert len(m.verts) == (round(s016.TOTAL_COILS * s016.SEGMENTS) + 1) * s016.SIDES
+    data, _ = assembly.glb_bytes(m, "s016", s016.COLOUR)
+    assert len(data) < 60_000                                                              # ADR-0026 decision 6
+    # pressed solid it would be the maker's solid height, near enough (the drawn coils, wire touching wire)
+    assert s016.TOTAL_COILS * s016.WIRE == pytest.approx(s016.SOLID, rel=0.1)
+
+
+def test_every_loose_model_has_tagged_evidence_and_a_body():
+    import re
+    for name, (block, bodies, moves) in bought.loose().items():
+        assert re.search(r"\[verified: https?://", block["evidence"]), name
+        assert "body" in bodies and set(moves) <= set(bodies), name
