@@ -37,7 +37,7 @@ FOCAL_MM = 4.74                    # [verified in ADR-0006]
 F_NUMBER = 1.8                     # [verified in ADR-0006]
 PIXEL_MM = 0.0014                  # 1.4 um, the pitch ADR-0006's blur limit uses (2 px = 0.0028 mm) [derived in ADR-0006]
 DISTANCE_MM = 110.0                # lens to card face [derived] ADR-0006, ICD-06
-CARD_MM = (88.0, 63.0)             # long, short; ISO/IEC 7810 ID-1 size used by Magic cards [assumed: 63 x 88 mm as ADR-0006 uses]
+CARD_MM = (88.0, 63.0)             # long, short: a Magic card, 63 x 88 mm as ADR-0006 uses [assumed; B-004 measures]. Not ID-1 (85.6 x 54)
 CORNER_R_MM = 2.5                  # [assumed] as in synth.photograph
 STRIP_OFFSET_MM = 60.0             # strips' sideways offset from the lens axis, along world Y [derived] ADR-0006
 STRIP_BELOW_MM = 40.0              # strips' height below the card face [derived] ADR-0006
@@ -270,9 +270,11 @@ def photograph(card_bgr: np.ndarray | None, deg: Degradation, rng: np.random.Gen
         sh, sw = card_bgr.shape[:2]
         albedo = _to_linear(card_bgr.astype(np.float32) / 255.0)
         diffuse, glare = light_maps(pose, deg)
-        # light maps are indexed (v rows, u columns); the portrait source has u down its rows and v across columns
-        diffuse_src = cv2.resize(np.ascontiguousarray(diffuse.T), (sw, sh), interpolation=cv2.INTER_CUBIC)
-        glare_src = cv2.resize(np.ascontiguousarray(glare.T), (sw, sh), interpolation=cv2.INTER_CUBIC)
+        # Light maps are indexed (v rows ascending, u columns ascending). The portrait source has u down its rows
+        # (ascending) and v across its columns DESCENDING (column 0 is v = +31.5, see the mapping below), so the
+        # transposed map is flipped left-right before it is laid on the source (T-0157: it was mirrored).
+        diffuse_src = cv2.resize(np.ascontiguousarray(diffuse.T[:, ::-1]), (sw, sh), interpolation=cv2.INTER_CUBIC)
+        glare_src = cv2.resize(np.ascontiguousarray(glare.T[:, ::-1]), (sw, sh), interpolation=cv2.INTER_CUBIC)
         lit = albedo * diffuse_src[..., None] + glare_src[..., None]
         # source pixel (col c, row r) -> card plane u = row along the long side, v = minus column (a rotation)
         src = np.array([[0, 0], [sw, 0], [sw, sh], [0, sh]], np.float32)
@@ -318,7 +320,8 @@ def card_outline_px(pose: Pose, scale: float = 1.0) -> np.ndarray:
 
 class Camera:
     """The camera adapter the service calls (ICD-06 section 2's input side). Real and simulated cameras both
-    implement `capture()`; nothing else is part of the contract. T-0043 writes this into ADR-0008."""
+    implement `capture()`; nothing else is part of the contract (ADR-0008, proposed by T-0043). The service reads only
+    `Frame.image`; `Frame.truth` is for tests."""
 
     def capture(self) -> Frame:                                          # pragma: no cover - interface
         raise NotImplementedError
@@ -375,22 +378,9 @@ class TwinCamera(SyntheticCamera):
         return self.source(printing), {"printing": printing}
 
 
-class PiCamera(Camera):
-    """The real camera through Picamera2, as ADR-0006 sets it up: full sensor, fixed focus. **Untested: no Pi and
-    no camera in this session.** The calls follow the Picamera2 manual as remembered, not as read [assumed]; T-0043
-    and B-001 confirm them. Picamera2's "RGB888" format is laid out B, G, R in memory, which is what OpenCV and
-    `recog` expect [assumed]."""
-
-    def __init__(self, lens_position_dioptre: float = 1000.0 / DISTANCE_MM):
-        from picamera2 import Picamera2                                  # only on the Pi
-        from libcamera import controls
-        self.cam = Picamera2()
-        self.cam.configure(self.cam.create_still_configuration(main={"size": SENSOR_PX, "format": "RGB888"}))
-        self.cam.set_controls({"AfMode": controls.AfModeEnum.Manual, "LensPosition": lens_position_dioptre})
-        self.cam.start()
-
-    def capture(self) -> Frame:
-        return Frame(self.cam.capture_array("main"))
+# The real camera (Picamera2 on the Pi) is not here. A version written from memory and never run was deleted by
+# T-0157; ADR-0008 (T-0043) gives the real adapter, `Picamera2Camera`, to lane `vision`, to be written against the
+# Picamera2 manual and checked on B-001.
 
 
 # ---------------------------------------------------------------- a drop-in for the recognition scorers
