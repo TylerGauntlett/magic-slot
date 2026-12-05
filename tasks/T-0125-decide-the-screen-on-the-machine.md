@@ -3,13 +3,13 @@ id: T-0125
 title: Decide the screen on the machine and record the requirement change (ADR-0025)
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: fable
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0025-screen-on-the-machine.md, docs/REQUIREMENTS.md, docs/ARCHITECTURE.md, docs/decisions/ADR-0022-demo-lane.md, lanes/sys/findings/T-0125.md]
-claimed_by:
+claimed_by: R-20261205-0902-worker
 ---
 
 ## Goal
