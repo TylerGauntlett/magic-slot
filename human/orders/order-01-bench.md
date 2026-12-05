@@ -83,7 +83,7 @@ Struck, Tyler owns them: S-001 Pi 4 2 GB $67.50 and S-028 microSD $19.95 (PiShop
 (SparkFun).
 
 Shipping that could be read: Zoro is free over $50 after sign-in `[verified: zoro.com product pages, 2026-12-04]`
-(O-001's Zoro cart is now $72.95, and O-002 adds $18.86 there); SparkFun is free at a $100 subtotal in the contiguous
+(O-001's Zoro cart is now $72.95, and O-002 adds $19.86 there); SparkFun is free at a $100 subtotal in the contiguous
 US `[verified: https://www.sparkfun.com/shipping-policy, 2026-12-04]` ($78.00 needed; $97.95 with the calipers, just
 short; $123.90 with calipers and wire); superlightingled air mail is "from $10.00 to the US", 7–12 days, from China
 `[verified: https://www.superlightingled.com/shippinginfo.html, 2026-12-04]`.

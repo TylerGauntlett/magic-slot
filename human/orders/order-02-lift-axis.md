@@ -17,9 +17,9 @@ ships to the US (C-02).
 
 | Group | Parts total | What it is |
 | --- | --- | --- |
-| Needed | **$241.17** | Lead screw and nut, coupler, three motors, two 1.5 m rail bars, two gantry kits, cable chain, tee nuts, M5 screws, M3 screws and nuts |
+| Needed | **$242.17** | Lead screw and nut, coupler, three motors, two 1.5 m rail bars, two gantry kits, cable chain, tee nuts, M5 screws, M3 screws and nuts |
 | Optional | $19.99 | S-022, the 2 mm-lead screw: the fallback only if B-002 steps 19–20 fail |
-| **Everything** | **$261.16** | `[derived: build_bom.py summary]` |
+| **Everything** | **$262.16** | `[derived: build_bom.py summary]` |
 | Shipping | about $60 `[assumed]` | Six sellers not already in O-001 (OpenBuilds, Printed Solid, Rat Rig, RobotShop, StepperOnline, VXB) at $10 a parcel; Adafruit, ZYLtech and Zoro share O-001's carts |
 | Sales tax | not included | |
 
@@ -37,7 +37,7 @@ Qty × unit price.
 | **VXB** | S-039 cable chain 10 × 10 mm, 1 m, R18, 1 × $49.93 · S-022 T8 2 mm-lead screw 400 mm with nut, 1 × $19.99 (opt) | $49.93, $69.92 with S-022 |
 | **Printed Solid** | S-023 2020 V-slot 1.5 m bar, 2 × $22.00 (end-of-life, "Last Chance") | $44.00 |
 | **StepperOnline** | S-026 NEMA 17 motor 17HS19-2004S1, 3 × $13.09 ($9.62 + $3.47 US-warehouse surcharge) | $39.27 |
-| **Zoro** | F-002 M5 × 12 low-profile socket screws, 100 pack, 1 × $8.39 · F-003 M3 × 10 socket screws, 50 pack, 1 × $3.89 · F-004 M3 × 16 socket screws, 50 pack, 1 × $3.39 · F-005 M3 thin hex nuts, 100 pack, 1 × $3.19 | $18.86 |
+| **Zoro** | F-002 M5 × 12 low-profile socket screws, 100 pack, 1 × $8.39 · F-003 M3 × 10 socket screws, 50 pack, 1 × $3.89 · F-004 M3 × 16 socket screws, 50 pack, 1 × $3.39 · F-005 M3 thin hex nuts, 100 pack, 1 × $4.19 | $19.86 |
 | **RobotShop** | S-020 T8 lead screw, 8 mm lead, 4-start, 200 mm (ServoCity 3501-0804-0200), 1 × $7.99 | $7.99 |
 | **ZYLtech** | S-021 anti-backlash brass nut T8×8, 1 × $6.95 | $6.95 |
 | **Rat Rig (US store)** | F-001 M5 drop-in tee nuts, 25 pack, 1 × $5.24 | $5.24 |
@@ -61,12 +61,12 @@ Qty × unit price.
    follow the motor's "4-M3 DEPTH 4.5MIN" holes and a 6 mm printed motor flange (C-220); if `cad` draws a thinner
    flange, swap F-003 for the 8 mm substitute in `bom.csv`.
 6. **Zoro shows no stock on its pages** (F-002 to F-005, and O-001's lines there). Its cart, O-001 and O-002
-   together, is $91.81 and ships free over $50.
+   together, is $92.81 and ships free over $50.
 
 ## Changes made by T-0136 (2026-12-05)
 
-- **F-003, F-004, F-005 added**: M3 × 10 and M3 × 16 socket screws and M3 thin nuts, Zoro, $10.47 together. O-002
-  needed: **$230.70 → $241.17** `[derived: build_bom.py summary]`.
+- **F-003, F-004, F-005 added**: M3 × 10 and M3 × 16 socket screws and M3 thin nuts, Zoro, $11.47 together. O-002
+  needed: **$230.70 → $242.17** `[derived: build_bom.py summary]`.
 - S-020 still reads "On Demand", S-024 still "Unavailable" (third read), S-026 is still sold as 17HS19-2004S1;
   nothing swapped (C-221). See `lanes/bom/findings/T-0136.md`.
 
