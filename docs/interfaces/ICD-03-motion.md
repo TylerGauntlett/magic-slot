@@ -11,7 +11,8 @@ file and that config disagree, the config is wrong: fix it.** What changed in T-
 
 The service on the Pi tells the firmware what to do through **eleven named commands**: nine for normal running, one
 for calibration and one for the tray-release upgrade. It learns what happened from the command's result, three
-status values and fixed error names. Raw G-code is **not** part of the interface: the service never sends `G0`,
+status values and fixed error names. Section 6 says how the machine is calibrated and proposes two more commands
+for it (`CAL_TOUCH`, `SET_LEVEL_OFFSET`), not yet in the config. Raw G-code is **not** part of the interface: the service never sends `G0`,
 `G1` or `G28`, and never sends coordinates.
 
 Transport: Klipper macros, called through Moonraker's `printer.gcode.script`, which returns when the command has
@@ -59,7 +60,7 @@ catalog, which only the service can. Use it where repeatability itself is in dou
 
 | Value | Where | Meaning |
 | --- | --- | --- |
-| Touch height | `probe.last_probe_position` after `TOUCH` (not the deprecated `last_z_result`) | Z_motion at which the switch tripped: 0 is the lift's home at the top of the tower, so heights are **negative** (section 5). The service converts it to a height above the pocket floor with its own per-pocket table |
+| Touch height | `probe.last_probe_position` after `TOUCH` (not the deprecated `last_z_result`) | Z_motion at which the switch tripped: 0 is the lift's home at the top of the tower, so heights are **negative** (section 5). The service converts it to a height above the pocket floor with its own per-pocket floor table (section 6, item d) |
 | Homed axes | `toolhead.homed_axes` | `xyz` when positions can be trusted. Anything less means `HOME` first: after a restart, after a failed `HOME`, and after the firmware has released the motors on idle |
 | Firmware state | Moonraker `/printer/info`: `ready`, `startup`, `error`, `shutdown` | See section 3 |
 | Cup switch now | `QUERY_PROBE` | "triggered" or "open"; lets the service check the cup is free before a move |
@@ -115,7 +116,7 @@ Emergency stop is Moonraker's `POST /printer/emergency_stop`, never `M112` throu
 
 | Rule | Why |
 | --- | --- |
-| The service refers to pockets by id. Nominal centres (ICD-01 section 2) are computed in the firmware; calibration offsets live in its saved variables, written with `SET_POCKET_OFFSET` | Keeps coordinates out of the interface (call C-60); the alternative is the service sending coordinates |
+| The service refers to pockets by id. Nominal centres (ICD-01 section 2) are computed in the firmware; calibration offsets live in its saved variables, written with `SET_POCKET_OFFSET` (section 6) | Keeps coordinates out of normal running (call C-60); the alternative is the service sending coordinates. Only `CAL_TOUCH`, during calibration, takes an offset from a pocket |
 | No sideways move with the head below travel height | The beam and a held card clear the pocket walls by 2 mm only at travel height (ICD-01 section 5) |
 | A level change happens only in the well | ADR-0016: nothing else is tall enough |
 | `HOME` raises the lift until its **upward-facing home switch** trips on whatever is above it, steps down 1.0 mm, homes the head along the beam, homes the track into the well, and there raises the lift to the top of the tower, which is its zero | ADR-0020. After a power cut the cup may be inside a pocket (finding T-0059); the first raise is safe because the ceiling it could hit is what the switch feels |
@@ -142,6 +143,97 @@ Z is measured from the lift's home at the top: travel height of level *L* in a w
 | Homing speed X, Y; Z first and second approach | 40 mm/s; 10 and 2 mm/s | [assumed] |
 | Motor run current | 1.0 A (ICD-02 section 2) | [assumed]; in the real board's pin file, which CI does not load |
 
+### 6. Calibration
+
+Owned here since T-0098. The machine never runs from the drawings: a 0.2 % print error is 0.43 mm over one bin
+(`lanes/qa/thresholds.md` TH-C1), and bins sit on shelves and clips that place them to a millimetre or two. It has
+one sensor that can find a surface, the cup's contact switch (ADR-0002), so **everything is found by touch**; no
+camera looks at the pockets and nothing is set by eye. The service runs calibration as a job (ICD-04, `POST /jobs`
+kind `calibrate`); the firmware only moves and touches.
+
+#### (a) What is calibrated
+
+| | Quantity | Per | Found by | Kept in, written by | Repeated when |
+| --- | --- | --- | --- | --- | --- |
+| a | Lift zero | machine | `HOME`'s ceiling switch (ADR-0020) | not kept; found by every `HOME` | every `HOME`. If B-002 puts the home spread in TH-H4's middle band (0.05 to 0.10 mm), the service also touches the land beside pocket 20 after each `HOME` and subtracts the change from that pocket's calibration reading (about 3 s `[assumed]`) |
+| b | Pocket centre, X and Y | every pocket with a floor; the station from its bin's fit (b-method below) | touching the lead-in slopes of its four walls | firmware saved variables `p<id>_dx`, `p<id>_dy`, written by the service with `SET_POCKET_OFFSET` (C-60 kept) | first build; a bin taken off or a level re-stacked (that bin only); a failed verify (c) |
+| c | Wall top | bin | one touch on the land beside a pocket | service database | with b. Sets d |
+| d | Level travel height | level | highest wall top on the level (c) against nominal | firmware saved variable `l<level>_dz`, written with `SET_LEVEL_OFFSET` (proposed) | with b |
+| e | Pocket floor | every storage and scratch pocket | one touch at the calibrated centre with the pocket **empty** | service database (`ICD-05`, proposed) | first build and a re-stacked bin only: once a pocket holds cards the height check is touch against touch (ICD-05 section 3.8), never against the floor |
+| f | Tray floor | each tray | as e, the tray seated and empty | service database | its baseline is taken again by the first touch after every "seated" signal (ICD-05 section 3.8; TH-Y3, ±0.5 mm) |
+| g | Tray centre, X and Y | each tray (each is its own part) | as b, the tray seated | as b | as b. Re-seating error (TH-Y1, ±0.7 mm) is left to the lead-in, which holds only if TH-P14 passes at 2.0 mm |
+| h | Card thickness | one value | B-004 (bench) | service configuration | when B-004 reports; TH-H1 is half of it. 0.3048 mm until then `[verified: https://mtg.wiki/page/Card, 2026-12-01]` |
+| i | Shelf sag | level, mm per card in the bin | B-005 (bench), or none | service configuration | default **0** `[assumed]`; set only if B-005 shows a rear-row floor moving more than 0.075 mm (half of TH-H1) between an empty and a full bin. With the land webs drawn it is 0.04 to 0.07 mm `[derived from assumed PLA, finding T-0093]` |
+| j | Photo station | — | centre from b's fit of its bin; height is its level's travel height (d) | as b and d | with b. Picture focus is `vision`'s (ICD-06) |
+| k | Tray-release press point (upgrade) | — | bench step 26 | config `tray_dx`, `tray_dy`, `tray_press` | not in the MVP |
+
+#### (b) Finding a pocket's centre
+
+The pocket's lead-in (finding T-0057) is a 30° slope, 2.5 mm wide and 4.33 mm tall `[assumed]`, on all four
+walls. With the cup offset toward a wall, its lip lands on that slope and the trip height says how far out it is.
+Doing the same on the opposite wall and taking the midpoint cancels everything common to both: the lip radius, the
+bellows giving on a slope, the slope's height. For each pocket:
+
+1. One `CAL_TOUCH` on the land beside the pocket (`DX` = half the column pitch, 36 mm): the wall top, c.
+2. One `CAL_TOUCH` at the nominal centre: the floor, e.
+3. For each of the four walls: start where the lip would sit at mid-slope on the drawing (X: 27.2 mm out, Y:
+   39.9 mm out, plus the stored offset if there is one). A touch on the floor steps 1.25 mm toward the wall, a
+   touch on the land 1.25 mm back; the step is half the slope's width, so it cannot jump over it. The first touch
+   on the slope is followed by a second 0.8 mm away. The wall's position is where the line through the two
+   reaches **0.5 mm below the measured wall top** (near the top edge, which is printed in X and Y and so moves
+   least with the slope's angle).
+4. Centre offset = midpoint of the two opposite walls, in X and in Y.
+5. Per bin: fit the measured pockets to the drawing (shift, turn, scale). A pocket more than **0.5 mm** from where
+   the others put it, an edge not found, or an offset past ±3.0 mm is measured again, up to twice; still wrong,
+   the job stops and names the pocket (a bin badly seated, a damaged lead-in). The station takes the fit's value.
+6. Write every offset with `SET_POCKET_OFFSET`, each level's height with `SET_LEVEL_OFFSET`, and the raw touches,
+   wall tops and floors to the service's record.
+
+**Verify** (cheap check): one pocket per bin measured again; more than **0.3 mm** from its stored centre → that
+bin is calibrated again. The service runs it after two jams or failed picks in one bin within 50 moves `[assumed]`
+and on request. **Restore**: if the firmware's variables file is lost (SD card re-imaged), the service re-sends the
+values from its record and runs verify; no full calibration.
+
+How well and how long, simulated across the unknowns with `lanes/fw/calibration_sim.py` (200 builds each, all
+inputs `[assumed]`; finding T-0098 has the tables) `[derived from assumed]`:
+
+| | Value |
+| --- | --- |
+| Worst pocket of 35 after a first calibration (all pockets measured) | median 0.13 mm, 95th percentile 0.17 mm; well inside ±0.75 mm (ICD-01 section 4) |
+| Photo station (fitted, not touched) | within 0.6 mm; its view cone and the ±2.5 mm height need far less |
+| First calibration, MVP | about **25 minutes**, 436 touches, unattended, pockets empty |
+| One bin again | about 6.5 minutes |
+| Breaks when | touch repeatability **on a slope** is worse than about 0.07 mm sd (a pocket then needs its retries; at 0.10 mm some fail); the bellows' give differs between opposite walls by more than about 1 mm |
+
+**What the head must allow** `[derived from assumed]`: during step 3 the lip sits up to 4.33 mm below the wall
+top while the rest of the slope and the land reach 4.6 mm past the lip. So at the moment the switch trips, **nothing on
+the head within 14 mm of the cup's axis may be lower than 5 mm above the cup's lip** (peel posts included). If a
+post must hang lower, it has to sit on the axis the scan does not move along, or the scan's reference moves down
+the slope.
+
+#### (c) Commands calibration needs
+
+`SET_POCKET_OFFSET` (section 1) exists. Two more are **proposed**, not yet in `machine.cfg`: they move into section 1
+when the config has them (proposed task in finding T-0098), and the twin follows.
+
+| Command | Parameters | Does | Leaves the head | Refuses with |
+| --- | --- | --- | --- | --- |
+| `CAL_TOUCH` | `POCKET=<id> DX=<mm> DY=<mm>` | Calibration only. Rises to travel height if down, goes over the pocket's **nominal** centre plus (`DX`, `DY`) (ignoring its stored offset), touches once. `DX` within ±36, `DY` within ±48.5 (half a pitch) | Down, at the trip; nothing but another `CAL_TOUCH`, `LIFT`, `GOTO_POCKET` or `PARK` follows (a `TOUCH` is refused) | `E_NOT_HOMED`, `E_UNKNOWN_POCKET` (also the photo station, which has no floor), `E_CARD_HELD`, `E_BAD_PARAMETER`; Klipper's probe errors (section 3 b) |
+| `SET_LEVEL_OFFSET` | `LEVEL=<n> DZ=<mm>` | Raises (+) or lowers (−) that level's travel height and every touch's start. Kept across restarts. `DZ` within −2.0 to +0.9 mm `[derived: the top level sits 1.0 mm under the ceiling switch's trip]` | Unchanged | `E_BAD_PARAMETER` |
+
+#### (d) What the bench must supply
+
+Nothing here waits on hardware; these values replace the `[assumed]` ones above when they report:
+
+| Value | Assumed | From |
+| --- | --- | --- |
+| Touch repeatability **on a 30° lead-in slope**, cup empty (not only on a flat stack, TH-H2) | 0.030 mm sd | B-002 stage 2, touching a B-003 coupon pocket (proposed) |
+| How much lower the switch trips on a slope than on the flat, each side | 0 to 0.3 mm, unequal by ±0.05 | same |
+| Lead-in as printed: slope angle, top-edge position | 30° ±2°, ±0.05 mm | B-003 |
+| Lift home spread | TH-H4 passes | B-002 step 29 |
+| Floor change empty to full, upper level | 0.04 to 0.07 mm (no sag term) | B-005 |
+| Card thickness | 0.3048 mm | B-004 |
+
 ## Verification
 
 What checks this file, and how to count it yourself. **Counts are a dated snapshot**: re-run the command beside
@@ -163,13 +255,23 @@ Because `sim twin` re-runs on every change to this file and reads its tables, re
 turns that check red until the twin follows: drift between this file and the twin cannot pass silently. Drift
 between this file and the **service** can: nothing in `service` reads ICD-03 (proposed to `app` in finding T-0096).
 
-- Not done: anything through Moonraker; the real board's pins; the twin driven by the macro stream.
+- `lanes/fw/calibration_sim.py` (not in CI): the section 6 method on 200 simulated builds per case, with the
+  clock of `simulation/twin/movetime.py`.
+- Not done: anything through Moonraker; the real board's pins; the twin driven by the macro stream; `CAL_TOUCH`
+  and `SET_LEVEL_OFFSET` in the config; calibration in the twin.
 - Bench: B-002 stage 2 runs `HOME`, `TOUCH`, `GRIP`, `RELEASE`, `LIFT` on the lift rig; `PROBE_ACCURACY` gives touch repeatability.
 
 ## Change log
 
+<<<<<<< HEAD
 - 2026-12-05, T-0096 (`sys`, on `fw`'s behalf; task output): Verification rewritten with the real counts, the
   command that gives each and the jobs' trigger paths. No command, error or value changed.
+=======
+- 2026-12-05, T-0098 (`fw`): **section 6, calibration**: what is calibrated, per what, found how, kept where,
+  repeated when; the touch method for pocket centres, simulated (`lanes/fw/calibration_sim.py`); a limit on the
+  head's shape; `CAL_TOUCH` and `SET_LEVEL_OFFSET` proposed. Offsets stay per pocket, ±3.0 mm, in the firmware (C-60).
+
+>>>>>>> origin/task/T-0098
 - 2026-12-04, T-0072 (`fw`): commands written as macros and run in Klipper. **Errors**: the name is inside
   Klipper's message, not at its start; `E_NO_TOUCH` and `E_HOME_FAILED` replaced by Klipper's own messages
   (a macro cannot catch them); `E_CARD_HELD` and `E_BAD_PARAMETER` added; `PARK` can refuse with `E_HEAD_DOWN`.
