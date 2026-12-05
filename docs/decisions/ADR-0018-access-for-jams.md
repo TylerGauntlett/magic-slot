@@ -9,6 +9,10 @@ decision on how covers are fixed. Where the magnets sit and how a cover is locat
 Run: R-20261205-0901-worker (T-0070). Closes conflict 11 of `docs/interfaces/README.md` and risk RK-28.
 Arithmetic: `python3 lanes/mech/cover_check.py`, which fails if a figure here stops holding. Nothing is measured.
 
+**Corrected 2026-12-05 (T-0126, after the review of this ADR):** the top-load figures used a 700 mm rail span; the
+seats are drawn 792 mm apart. The script now reads the span from `cad/parts/bin_shell.py` and runs in CI. Changed
+below and marked: the sag figures, the 5 kg claim, the follower sentence, and a note on what the magnets pass near.
+
 ## What Tyler asked for (2026-12-05, `human/REVIEW.md` section 0)
 
 > "I'm considering things like magnetic covers around the body so the external walls can be quickly removed to get
@@ -98,14 +102,28 @@ good (a dovetail and glue, `cad`), still handled as one piece.
 | Upper bins | The front shelf of the bin below | Unchanged |
 | A back cover | The stack below it | Its own weight only, into the base |
 
-The rail, spanning 700 mm, sags 0.03 mm under the three lids. Something heavy put on top bends it more: 5 kg on
-the rear edge of the middle lid, 0.78 mm, against the 1.9 mm between the beam and the ceiling there; the room is
-gone at 12 kg `[derived; aluminium 69,000 MPa assumed; second moment 6,531 mm⁴ verified in finding T-0077]`. The
-lid plate's own bending between its front and the rail is not calculated here and is `cad`'s to check. T-0126's
-follower must therefore let the rail move 1 mm up and down without lifting or binding the mast.
+The rail, spanning **792 mm between the middles of its seats as drawn** (corrected; was 700), sags 0.04 mm under the
+three lids. Something heavy put on top bends it more: 5 kg in the middle of the middle lid, 0.56 mm; **5 kg on its
+rear edge, 1.13 mm** (was 0.78), against the 1.9 mm between the beam and the ceiling there. Half that room is used
+at 4.2 kg on the rear edge and **all of it at 8.4 kg** (was 12) `[derived; aluminium 69,000 MPa assumed; second
+moment 6,531 mm⁴ verified in finding T-0077; span read from cad]`. So the claim is narrower than first written: 5 kg
+anywhere on top still clears, but only a load in the middle of a lid stays under half the room. With the 40 mm
+sockets of ADR-0016 Amendment 2 the span becomes 772 mm and the figures 1.04 mm and 9.1 kg; the script follows
+the drawing. The lid plate's own bending between its front and the rail is not calculated here and is `cad`'s to
+check (T-0124). The follower (ADR-0016 Amendment 2) lets the rail come down 1.9 mm, the whole of that room, and
+rise 1.0 mm without lifting or binding the mast.
+
+**What the magnets pass near** (added by T-0126; `cover_check.py`, last block; all `[derived from assumed]`, field
+on the magnet's axis, N48 taken at 1.40 T). The follower's two steel bearings pass about 13 mm under a lid magnet,
+through the aluminium rail: 6 mT there and at most 1 mN of pull, against the 1.7 N the follower always carries.
+The reach motor's steel body passes about 9 mm from a back cover's head magnet at the top of the lift: 15 mT and at
+most 9 mN, a four-hundredth of the motor's weight and nothing against its 0.59 N m. The vacuum sensor sits in the
+base with the pump, over 150 mm from any cover magnet, and is not a magnetic part. Two things for T-0124 and
+T-0071: keep a lid magnet at least 10 mm from where the lift's home switch meets the ceiling (38 mT at 6 mm), and
+check each reed sensor against its neighbours' magnets, not only its own.
 
 **Assembly order.** Unchanged up to the rail: bases, bottom bins, upper bins on the prop, clips, prop out through the
-back, top guide rail into its end seats with the follower in its slot. Then the lids are laid on the rail (they
+back, top guide rail lowered into its end sockets and onto the follower (ADR-0016 Amendment 2, B3). Then the lids are laid on the rail (they
 were "pressed on"; there has been nothing to press since T-0121 removed the snaps), and **the back covers go on last
 and no longer have to precede the lids**: no lid groove holds them any more.
 

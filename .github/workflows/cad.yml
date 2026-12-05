@@ -7,10 +7,10 @@ on:
   workflow_call:
   workflow_dispatch:
   pull_request:
-    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", ".github/workflows/cad.yml"]
+    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/mech/cover_check.py", ".github/workflows/cad.yml"]
   push:
     branches: [main]
-    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", ".github/workflows/cad.yml"]
+    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/mech/cover_check.py", ".github/workflows/cad.yml"]
 permissions:
   contents: read
 jobs:
@@ -38,6 +38,10 @@ jobs:
                 f"{t['instances_placeholder']} placeholder), {t['mesh_files']} meshes, "
                 f"{t['mesh_bytes'] / 1e6:.2f} MB of 10 MB allowed, {t['triangles']} triangles")
           PY
+      - name: Mech arithmetic against the drawn shell (ADR-0016 section check; ADR-0018 cover check, T-0126)
+        run: |
+          python3 lanes/mech/section_check.py
+          python3 lanes/mech/cover_check.py
       - name: Pipeline tests (oversize part rejected; static parts do not interfere; pockets match the twin)
         run: python3 -m pytest cad/tests -q
       - name: Show that the size check fails on an oversize part

@@ -6,6 +6,13 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-0927-worker, T-0126, 2026-12-05).** Tyler's O-3 is designed in
+> [ADR-0016 Amendment 2](../../docs/decisions/ADR-0016-bin-module-mechanics.md): a small roller on a cap on the mast
+> runs in the top rail's slot, and both rails stand in drop-in sockets at the tower and the cap. Rails 800 mm, mast
+> column 236 mm. Not drawn yet (`cad`), so not in the demo yet. The review corrections to ADR-0018 named in the note
+> below are applied where they were this lane's: the span is read from the drawing (792 mm), 5 kg on a lid's rear
+> edge sags the rail 1.13 mm and the room is gone at 8.4 kg; `cover_check.py` runs in CI.
+
 > **Status note (R-20261205-0916-synth, 2026-12-05).** ADR-0018 merged (T-0070, Tyler's O-1). Review corrections, not yet applied here: the top-load figures rest on a 700 mm rail span where about 792 mm is drawn (about 1.13 mm of sag at 5 kg, not 0.78; room gone near 8.4 kg, not 12) and leave out the 3 mm lid plate's own sag; no gap is stated between a back cover and the lid; the magnet seats do not fit the rail slot or a 3 mm wall as described; the reed sensor may not see a cover leave. T-0124, T-0126 and T-0071 carry them.
 
 > **Status note (R-20261205-0901-worker, T-0070, 2026-12-05).** O-1 is decided in
@@ -115,6 +122,9 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | Pocket positions | 36; 29 for storage after trays, scratch and the photo station | ADR-0013, ADR-0015 |
 | Extra time to change level | about 2.5 s on average; 0.7 s when filing from the feed tray | [derived]; track speed 200 mm/s [assumed] |
 | What carries an upper bin | The front 19 mm of the bin below: a shelf, stiffened by a web on each land between front pockets. A full bin's rear row sits 0.04 mm lower than an empty one's | [derived from assumed PLA]; B-005 measures it |
+| What holds the mast upright | A roller on the mast's cap (two 5 mm ball bearings on a pin) runs in the top rail's slot. It carries 1.7 to 2.65 N, always backward; without it the cup's height would change 0.065 mm between rows, with it 0.012 mm | [derived from assumed masses and wheel stiffness], ADR-0016 Amendment 2; bearing and pin sizes [verified there] |
+| How the rails are joined | Both rails are 800 mm and drop into a printed socket at the tower and at the cap, with a snap and an end stop; the track rail also lies on the base saddles. No rail load passes through a cover | [derived], ADR-0016 Amendment 2; fits `[assumed]` until B-003 |
+| Something heavy on top | 5 kg on a lid's rear edge at mid-wall sags the top rail 1.13 mm of the 1.9 mm the beam has; the room is gone at 8.4 kg. The follower lets the rail come down the whole 1.9 mm | [derived], `cover_check.py`, span read from the drawing |
 | Covers (ADR-0018) | The top (five plates) and the back (three covers, one per column) lift off by hand, two magnet pairs each. Fronts, tower, cap, bases and rails stay: they carry load. The lids' rear edge rests on the top guide rail | magnet [verified, ADR-0018]; hold through plastic [assumed] |
 | Reaching a stuck or dropped card | Top level: lift a lid. Bottom level, corridor and base: take a back cover off, so the machine is turned round. Not unplugged: a loop of switches stops every move while a cover is off | [derived], ADR-0018; reach not tried by hand |
 | Travel rule | With a card on the cup the track moves only with the head over the rear row: 0.5 min more per 100 cards filed | [derived], ADR-0016 Amendment 1 |
@@ -129,6 +139,8 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 - Cup model and size within "one small bellows cup"; post, lip, spring and switch settings; vacuum thresholds.
 - Clearances, the pocket funnel's angle, wall thicknesses, fasteners.
 - Where motors, cables and the tube sit inside the corridor and base; the guide used on the beam and on the mast.
+- The follower's parts and the shape of the rail sockets, as long as the top rail is carried by the tower and cap
+  and comes off without tools; rail and column lengths within what the shell leaves.
 - Tower and cap widths, if the drawn retriever turns out narrower or wider.
 - Speeds, accelerations, calibration method, steps per millimetre.
 - Magnet size and count, where the seats sit, how a cover is located, the cover switch.
@@ -154,6 +166,7 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 - [ADR-0015](../../docs/decisions/ADR-0015-enclosed-modular-bins.md) the enclosed form
 - [ADR-0018](../../docs/decisions/ADR-0018-access-for-jams.md) covers held by magnets, access for jams; finding [T-0070](findings/T-0070.md), `lanes/mech/cover_check.py`
 - [ADR-0016](../../docs/decisions/ADR-0016-bin-module-mechanics.md) fixed beam, lift tower, trays; finding [T-0064](findings/T-0064.md) (in review, PR #43)
+- ADR-0016 Amendment 2 (follower, rail sockets, stock lengths, tube rule); finding [T-0126](findings/T-0126.md), `lanes/mech/section_check.py` parts 11 and 12
 - Finding [T-0051](findings/T-0051.md) and `human/bench/B-004-measure-cards.md`; `lanes/cad/findings/T-0057.md` (pocket funnel, headroom)
 
 ## What is proven, and how
@@ -165,6 +178,7 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | The control software recovers from missed and double picks at assumed fault rates | Machine twin, 42 tests (`simulation/twin`). The rates themselves are invented |
 | Card thickness and mass; part data for cup, switch, spring, motor | Verified sources cited in ADR-0002, ADR-0003, ADR-0005, finding T-0054 |
 | A suction cup lifts exactly one card; touch height repeats to ±0.10 mm; the lift holds unpowered; a card lands within ±0.75 mm | **Not shown.** B-002 |
+| The mast needs the top rail; the roller's loads; the rails fit their sockets; an 800 mm rail fits, a 250 mm column and (as drawn) an uncut 200 mm screw do not | Arithmetic only: `section_check.py` parts 11 and 12, run by CI with the CAD. Wheel stiffness, masses and the slot lip's shape are `[assumed]`. Not drawn, not built |
 | A hand reaches a card on the bottom level through the back; a magnet pair holds a cover through its skin | **Not shown.** Arithmetic in `lanes/mech/cover_check.py`; B-005's printed column is the first chance to try the reach |
 | A tray re-seats within ±0.7 mm, pops when released, and does not droop | **Not shown.** Bench steps 23 to 26 proposed in ADR-0016 |
 
@@ -183,6 +197,10 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | What carries an upper bin (T-0093) | The front shelf cad drew, plus webs on the pocket lands and a rule that a carried card crosses the wall only over the rear row | The shelf as drawn: no rule, but a filling bin reads as a miscount | One function in the CAD, three lines of firmware; free until bins are printed |
 | Top guide rail (T-0093) | Carried at its ends by the tower and cap; rail goes in first, lids press on | Lid plates joined into one lid that carries the rail | Two small seats in the CAD; one assembly chapter |
 | Standing an upper bin for clipping (T-0093) | A loose printed prop, 59 mm | A hook-and-slide joint so the bin hangs by itself | One function in the CAD |
+| What rides the top rail (T-0126) | Two small ball bearings on a pin, bearing on the slot's rear lip under the mast's own weight | A printed shoe (no bought parts; wears and sheds dust), or a sprung V-wheel | One printed cap and three small parts |
+| How the top rail seats (T-0126) | Drop-in sockets with a snap; the rail comes straight down onto the roller | Keep T-0121's rib in the rear slot and fit the follower afterwards from behind | One function in the CAD; nothing printed yet |
+| Rail and column lengths (T-0126) | Rails 800 mm (also sold pre-cut), column cut to 236 mm | Rails 808 mm as drawn; column 240 mm with a thinner cap | Two constants |
+| Top-load claim (T-0126) | State what the drawing gives: 5 kg on the rear edge uses 1.13 of 1.9 mm | A stiffer or propped top rail to keep "5 kg under half the room" | A design change at the top of the corridor, where nothing fixed can reach |
 | Which walls come off (T-0070) | The whole top and the whole back | Also the end walls or the bin fronts | Those carry load: a redesign of the frame |
 | Reaching the bottom level (T-0070) | From behind; the machine is turned | A front route | Reopens what carries an upper bin |
 | Cover switches (T-0070) | Every cover on one loop; nothing moves with one off; stays plugged in | The prompt alone | Eight sensors, about $42 `[assumed]`; free to drop, a reprint to add |
@@ -195,4 +213,5 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | B-003 tolerance coupon | Nothing to buy; one print | Real clearances on this printer | 0.7 mm card clearance, 0.25 mm runner play [assumed] |
 | B-004 measure real cards | Nothing to buy; ten minutes | Card size, loose stack height, curl | 63.5 × 88.9 mm, 30.5 mm per 100 cards [assumed for loose stacks] |
 | B-005 shelf joint (written by T-0095) | Nothing to buy; one print, with the land webs | How far an upper bin's back edge drops, now and after a week | 0.07 mm full, 0.15 mm after creep [derived from assumed PLA] |
+| The bought 2020 rail, when it arrives (proposed, no request yet) | The one order | Slot opening, lip thickness, width of the lip's flat edge: the roller's seat | 6.0 mm [verified], 1.8 and 0.35 mm [assumed] |
 | Tray steps 23 to 26 (proposed, not yet in B-002) | Printed tray and bay from `cad` | Tray seat, release force, pop, droop | ±0.3 mm, 1 N, 18 mm, 0.93 mm [assumed or derived] |
