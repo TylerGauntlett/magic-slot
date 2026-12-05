@@ -41,3 +41,7 @@ Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058,
 - The full index must carry the `LINE_FIELDS` (promo and frame fields) T-0073 uses; without them the rule fails open and the wrong printings return. Add a check that fails the build if any record lacks them.
 - Re-measure the review rate without the sample index's cap of 12 printings per name (`lanes/vision/findings/T-0073.md` reports 51.5 % with the cap).
 - 388 of 618 reviews are "collector line not read" at 10.6 px per mm: report the rate at the camera's roughly 31 px per mm if the data allows, or propose the task.
+
+## Amended by R-20261205-0041-synth (2026-12-05)
+
+A worker run on this task died after starting the full pass; its lock (#88) was cleared as stale. **Start from branch `origin/task/T-0074`, not from nothing** (merge `main` into a fresh branch cut from it; the old pull request is closed). It holds `software/recognition/full_index.py`, `.github/workflows/vision-index.yml` and part 1 of the finding. Its last `vision index` run finished successfully after 77 minutes and nobody read the result: https://github.com/TylerGauntlett/magic-slot/actions/runs/47404038115 (read it with `gh api repos/TylerGauntlett/magic-slot/actions/runs/47404038115/jobs` and the job log; artifacts expire, so re-run the workflow if they are gone). Check `LINE_FIELDS` is in the built index (digest watch list).

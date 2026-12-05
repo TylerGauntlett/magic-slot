@@ -32,6 +32,11 @@ The next synthesizer ticks G1 when T-0077 and T-0086 are merged and B-002 stage 
 - **Mechanics (ADR-0016, Proposed):** fixed beam over the pockets with the head running along it; lift tower
   (120 mm) at the left end where the retriever changes level, parks and homes; 50 mm end cap; track rail in the
   base; one-piece mast; level pitch 100 mm. The retriever releases a tray's latch (it pops 18 mm); a hand pulls it out.
+- **What carries an upper level (T-0093, ADR-0016 Amendment 1):** cad's front shelf (16 mm lintel, wedge clips)
+  plus a 3 mm web on each land between front pockets, and **one travel rule: while the pump is on, the track moves
+  only with the head over the rear row** (firmware enforces it). Top guide rail carried at its ends by the top tower
+  and cap segments; rail first, lids pressed on; a 59 mm printed prop stands an upper bin for clipping. Depth
+  **247 mm** (3 + 194 + 47 + 3). None of it is drawn, in the firmware or in the twin yet: T-0121, T-0122, T-0123.
 - **The demo is the blueprint (Tyler, ADR-0017, ADR-0022):** geometric and kinematic truth checked in CI, no physics
   engine, no Blender. Lane `demo` owns `demo/` and `simulation/blueprint/` at priority 0. No screen on the machine.
 - **Architecture** (`docs/ARCHITECTURE.md` v1, T-0066). ADR-0003's geometry tables are superseded by ICD-01.
@@ -60,13 +65,14 @@ The next synthesizer ticks G1 when T-0077 and T-0086 are merged and B-002 stage 
   only `release/`, or Tyler. A failed bench test means redesign, never a waiver. None of the checks is built (T-0114).
 - **Guides** (`release/guide/STYLE.md`, docs report): three guides for a first-time builder working alone; no
   soldering, mains or compiling; pictures generated from the CAD and demo. Delivery form undecided (T-0116).
-- Judgment calls C-01 to C-123 are in `human/REVIEW.md`.
+- Judgment calls C-01 to C-125 are in `human/REVIEW.md`.
 
 ## Built and checked
 
 - **Printed shell** (T-0067, `cad/parts/bin_shell.py`): 15 distinct pieces, 51 in the MVP, **818 × 247 × 273 mm**.
-  An upper bin rests on a front shelf: a 16 mm lintel and three wedge clips; sag 0.36 mm full, 0.71 mm with creep
-  `[assumed]`, in 1.9 mm of room. The input/output bin must be on top.
+  An upper bin rests on a front shelf: a 16 mm lintel and three wedge clips. mech's figures (`section_check.py`):
+  as drawn the rear row sinks 0.215 mm empty to full (fails the half-card check); with land webs 0.04 mm, back edge
+  0.07 mm full, 0.15 mm with creep, all `[derived from assumed PLA]`. The input/output bin must be on top.
 - **Retriever envelope** (T-0068): every part as a named box, 584 pairs checked at every pocket and the well;
   smallest clearance 0.2 mm. Reach limit 108.2 mm with a card held.
 - **Assembly manifest** (T-0079, `cad/assembly.py`): `assembly.json` and 17 binary glTF meshes, 0.13 MB, uploaded by
@@ -102,38 +108,43 @@ The next synthesizer ticks G1 when T-0077 and T-0086 are merged and B-002 stage 
 
 ## What happened this run
 
-- Merged #90 (T-0082, move times), the one PR in review: checks green, 94 twin tests and the demo check re-run on
+- Merged #94 (T-0093, what carries an upper level; released during the run): `section_check.py` passes on the
+  merge with `main`, checks green; the criteria are met, with other lanes' files left to T-0121 to T-0123.
+- Merged #90 (T-0082, move times): checks green, 94 twin tests and the demo check re-run on
   the merge with `main`, `TIMES.md` regenerated identical. Partly met (the planner's own file still uses flat
   seconds; lane `app`, T-0062).
-- Routed its finding to seven inboxes. Amended T-0062, T-0086, T-0094, T-0104, T-0109 (now P1, two-speed touch),
-  T-0111, T-0113. New tasks from Tyler's one-order decision: **T-0118** (sys, define the order point, ADR-0023),
+- Routed both findings (seven and ten inboxes). Amended T-0052, T-0062, T-0074, T-0077, T-0086, T-0094, T-0095,
+  T-0104, T-0109 (now P1, two-speed touch), T-0111, T-0113, T-0115. From T-0093: **T-0121** (cad, webs, rail seats,
+  prop, P1), **T-0122** (fw, travel rule), **T-0123** (sim, travel rule in the twin, P1). New tasks from Tyler's one-order decision: **T-0118** (sys, define the order point, ADR-0023),
   **T-0119** (bom, print parts-list changes, mark owned lines), **T-0120** (bom, the one order; after T-0102, T-0118).
-- Calls C-121 to C-123 in `human/REVIEW.md`. Section 3 there now shows parts-list changes (none this run).
-- Lane reports: status note on sim; "awaiting approval" wording removed from the sim, fw and vision reports.
-- Stale worker locks: see the run log (`sync/runs/R-20261205-0041-synth.md`).
+- Calls C-121 to C-125 in `human/REVIEW.md`. Section 3 there now shows parts-list changes (none this run).
+- Lane reports: status notes on sim and cad; "awaiting approval" wording removed from the sim, fw and vision reports.
+- Stale worker lock cleared: #88 (vision, T-0074), dead since 19:02 UTC. Its branch `task/T-0074` holds the index
+  build script, the workflow and a finished, unread full-index CI run; T-0074 says to start from it. #93 (sim,
+  T-0091, only its claim commit) was 5.7 h old, not yet stale: **the next synthesizer clears it**.
 - No override, bench result or tick from Tyler since 2026-12-04 23:14. G1 not ticked (T-0077, T-0086 not run).
 
-## Ready queue (43 ready, counting the tasks running)
+## Ready queue (45 ready, counting the tasks running)
 
 | Lane | Ready |
 | --- | --- |
-| demo | T-0080 (draw from the meshes), T-0110 (one position per part), T-0081 (collisions), all P0; T-0111 (page tests in CI, tags, P1). Waiting: T-0083 on T-0080 |
+| demo | T-0080 (**running**, #99), T-0110 (one position per part), T-0081 (collisions), all P0; T-0111 (page tests in CI, tags, P1). Waiting: T-0083 on T-0080 |
 | app | T-0062 (deck planner, now on `card_move_s`), T-0085 (file name-only cards), T-0076 (screens). Waiting: T-0105 on T-0104; T-0092 on T-0091 |
 | bom | T-0077 (verify ADR-0016 parts, **P1, G1 waits on it**), T-0119 (parts-list changes, owned lines). Waiting: T-0086 (O-002 as a parts list, register rows) on T-0077; T-0102 on T-0086; T-0120 (the one order) on T-0102 and T-0118 |
-| cad | T-0095 (B-005, P1); T-0060 (head and posts: **B-002 stage 1 waits on it**), T-0112 (retriever in the manifest), T-0056, T-0061 |
+| cad | T-0095 (B-005, with the webs, P1), **T-0121 (webs, rail seats, prop, P1)**; T-0060 (head and posts: **B-002 stage 1 waits on it**), T-0112 (retriever in the manifest), T-0056, T-0061 |
 | docs | T-0115 (format changes, checker), T-0116 (how guides reach the reader) |
 | elec | T-0052 (board limits), T-0071 (tray switches), T-0087 (wiring), T-0088 (photo station position) |
-| fw | T-0098 (calibration, P1), T-0109 (reach limit, **two-speed touch, P1**), T-0117 (no-compile install route). Waiting: T-0099 on T-0071 |
-| mech | T-0093 (**running**, #94); T-0055, T-0069, T-0070 (**ADR-0018**), T-0089, T-0094 (ICD-01) |
+| fw | T-0098 (calibration, P1), T-0109 (reach limit, **two-speed touch, P1**), T-0122 (carried-card travel rule), T-0117 (no-compile install route). Waiting: T-0099 on T-0071 |
+| mech | T-0055, T-0069, T-0070 (**ADR-0018**), T-0089, T-0094 (ICD-01) |
 | qa | T-0113 (correct TH-H4 and TH-R2b, restate TH-T1 and TH-T3, refresh the report, P1), T-0107 (harden the run lock), T-0114 (release checks in CI) |
-| sim | T-0104 (twin to ICD-03; remove the two marks), T-0091, both P1; T-0042, T-0043, T-0100. Waiting: T-0045 |
+| sim | T-0091 (**claimed by #93, which looks dead**); T-0104 (twin to ICD-03; remove the two marks), **T-0123 (travel rule in the twin)**, both P1; T-0042, T-0043, T-0100. Waiting: T-0045 |
 | sys | **T-0118 (the order point, ADR-0023, fable, P1)**, T-0096 (ADR-0021, interfaces index, P1), T-0097 (risks, audit, tags, manifest, architecture figures) |
-| vision | T-0074 (see the run log for #88); T-0101 (renumbered sets), T-0108 (index delivery, station background) |
+| vision | T-0074 (start from branch `task/T-0074`); T-0101 (renumbered sets), T-0108 (index delivery, station background) |
 
 Proposed but not yet tasks: `P-` IDs P-011 to P-025, an ID and front mark embossed on each shell piece, and a print
 plan (cad; proposed three times, the lane has five ready: **take it next**); what holds a window pane (cad); tray
 hook and switch seats drawn (cad, after T-0069); mounts in the bases (cad, after T-0089); a slicer step in CI (cad);
-rail block for the mast (mech); cable loops as rolling loops, turning pulleys (demo, after T-0080); the ten guide
+rail block for the mast (mech); a lift motor current limit against a stall on a stack (fw with elec, after T-0052); cable loops as rolling loops, turning pulleys (demo, after T-0080); the ten guide
 pictures (demo, after T-0080); whole commands timed through Klipper and a soak with retries costed (sim, from
 T-0082); a 5 V lead and tool list for the bench (bom, in T-0086); consolidation before the
 machine order (bom); cold-read protocol with a dry run on B-004, a CI guard on Tyler's ticks (qa); B-002 stage 2
@@ -169,10 +180,14 @@ module, sign-in, loader speed on a Pi (app); commit time with `synchronous = FUL
   0.5 mm from the top guide rail and reach pulley about 5.5 mm under it on the top level; reach motor not in line
   with the beam; umbilical 1.0 mm from the back panel → T-0055, T-0069. Cart plate does not reach the mast; the
   track motor fits only because the tower has no floor (cad, unowned until T-0089 lays out the base).
-- **Assembly, found by writing the steps** (T-0106): an upper bin tips until clipped; five lid plates hang on one
-  rail's snaps and nobody knows how they go on → T-0093. No pane fixing, no marks on pieces (cad, proposed).
-- **Depth 247 (CAD) against 244** in ADR-0016, ICD-01, the mech report, the architecture, the twin comment and the
-  demo → T-0093, T-0094, T-0097, T-0080, T-0110.
+- **The blueprint is behind ADR-0016 Amendment 1**: the twin carries cards diagonally across the front row and no
+  web, rail seat or prop is drawn → T-0123, T-0121, T-0122. The twin's clock is 0.3 to 0.6 s a move optimistic
+  meanwhile. T-0104, T-0109, T-0122 and T-0123 touch the same twin and firmware files: build on what has merged.
+- **A lift stalled on a stack** (cup switch failed) gives 139 N at the cup, 14 times an upper shelf's working load
+  `[derived from assumed]`; no current limit is set → T-0052, then fw.
+- No pane fixing, no marks on pieces (cad, proposed).
+- **Depth 247 (CAD, ADR-0016, mech report) against 244** in ICD-01, the architecture, the twin comment and the
+  demo → T-0094, T-0097, T-0080, T-0110.
 - **Tray floor 4.8 mm (CAD, twin) against 9.0 mm (ICD-01, ADR-0016)**; **lift tolerance ±2 mm against 1.9 and
   2.0 mm clearances**; **lift reach 41.3 mm (twin) against 43.1 / 40.1 mm (headroom table)** → T-0094.
 - **Two new pass marks do not work as written**: TH-H4 fails a perfect home at TH-H2's passing noise; TH-R2b's
@@ -187,7 +202,6 @@ module, sign-in, loader speed on a Pi (app); commit time with `synchronous = FUL
 - `docs/interfaces/README.md` is two runs behind; old threshold names TH-R1 and TH-R2 are still cited in ICD-06,
   the index and the vision report; 15 ICD rows carry no evidence tag; is T-0081 part of the G2 gate → T-0096, T-0097.
 - **Evidence tags in `components.json`**: about 15 `[verified]` tags cite a repo file, not a source → T-0111.
-- The top guide rail's loads go through the shelf and the 3 mm back panels; nobody has checked it → T-0093.
 - Reports with a status note at the top: mech, elec, cad, fw, sys, vision, qa, demo, docs. The elec and fw reports
   say O-001 has a motor; it has none. The app report's 2,600 cards is about 2,465.
 - A full recognition index built without `LINE_FIELDS` would fail open and bring wrong printings back → T-0074.
@@ -196,7 +210,7 @@ module, sign-in, loader speed on a Pi (app); commit time with `synchronous = FUL
 - Agent sessions cannot reach third-party GitHub or Scryfall and some vendors; **CI can** (PROTOCOL ladder, rung 2).
   `demo/preview.py` needs `--three-dir` with a local `three@0.128.0` in a session (the CDN is blocked) → T-0111.
 - **Numbers**: ADRs reserved **0018 → T-0070**, **0019 → T-0087**, **0021 → T-0096**, **0023 → T-0118**; next free
-  0025. Next bench request B-006. Next task T-0121. Next call C-124. Next `S-` ID S-036 (S-019 retired; S-020, S-023, S-026, F-001
+  0025. Next bench request B-006. Next task T-0124. Next call C-126. Next `S-` ID S-036 (S-019 retired; S-020, S-023, S-026, F-001
   named without rows). Next `P-` ID P-011.
 - **Runs die silently**: push early and often. Worker locks clear after 6 h; a synthesizer lock is `STALE` after
   3 h, or 1 h with only its lock commit, so **a synthesizer pushes a second commit before it starts reviewing**.
@@ -205,4 +219,4 @@ module, sign-in, loader speed on a Pi (app); commit time with `synchronous = FUL
 
 ## Lane reports
 
-All twelve at Proposed (ten carry a status note). No lane is complete; Tyler has ticked none.
+All twelve at Proposed (ten carry a status note; mech's now records T-0093). No lane is complete; Tyler has ticked none.
