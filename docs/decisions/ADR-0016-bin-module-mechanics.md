@@ -14,6 +14,11 @@ stack-up stops fitting. Nothing here is measured. No web lookups succeeded in th
 decides what carries an upper level (a shelf with land webs and one travel rule) and moves the top guide rail's
 support from the lids to the tower and cap.
 
+**Amended 2026-12-05 (T-0069): see Amendment 4 at the end.** A tray is held shut by one magnet pair and a lip on
+its face, not a hook and springs: there is no room for a hook, a spring or a paddle behind or under a tray. It places
+the three seated switches (one per tray, three inputs) and the lift's home switch and its stop in the tower (ADR-0020).
+(Amendment 3, the reach guide, is T-0055's, in review as PR #152; if it is renumbered, renumber this one.)
+
 **Amended 2026-12-05 (T-0126): see Amendment 2 at the end.** It designs what rides the top guide rail (a small roller
 on a cap on the mast), seats both rails in drop-in sockets at the tower and the cap, sets both rails to 800 mm and
 the mast column to 236 mm, and replaces the "Not verified" section with looked-up figures.
@@ -146,9 +151,9 @@ Requirements for the input/output bin and its three trays. Geometry is `cad`'s (
 | --- | --- | --- | --- |
 | Rails | **Two-stage runner under each tray** (a 4 mm plate between the bin floor and the tray floor). There is no room beside a tray: 72 − 64.9 = 7.1 mm between neighbours. Each stage keeps 45 mm engaged at the full 97 mm travel | bin floor 3 + runner 4 + tray floor 2 + 100 cards 30.5 = 39.5 mm, under the 40.8 mm wall top | [assumed] thicknesses |
 | Side-to-side and up-down location | The runner dovetails, 0.25 mm play per joint | ±0.25 mm | [assumed] until B-003 |
-| Seat along the slide | A **hook** at the rear catches the tray; two eject springs (the head's RS 821-251, already on the proposed order) push the tray forward onto the hook. The hook face is the datum, loaded the same way every time | target ±0.3 mm against the ±0.7 mm requirement; holds shut with 2.9 N | spring rate 0.06 N/mm [verified, finding T-0054]; rest [assumed] |
+| Seat along the slide (**superseded by Amendment 4**) | A **hook** at the rear catches the tray; two eject springs (the head's RS 821-251, already on the proposed order) push the tray forward onto the hook. The hook face is the datum, loaded the same way every time | target ±0.3 mm against the ±0.7 mm requirement; holds shut with 2.9 N | spring rate 0.06 N/mm [verified, finding T-0054]; rest [assumed] |
 | Detent | None. The hook is the detent | — | — |
-| Push-latch | Pressing the lower part of the tray face lifts the hook; the springs pop the tray **18 mm** when full, about 23 mm when empty; the user pulls it the rest of the way. Push it shut until the hook clicks | pop from friction 0.3 | [derived from assumed] |
+| Push-latch (**superseded by Amendment 4: no push-latch, no pop**) | Pressing the lower part of the tray face lifts the hook; the springs pop the tray **18 mm** when full, about 23 mm when empty; the user pulls it the rest of the way. Push it shut until the hook clicks | pop from friction 0.3 | [derived from assumed] |
 | Seated switch | One switch per tray at the hook, wired normally closed and in series: one input says "all trays seated" | 3 switches | [assumed]; input choice is `elec`'s |
 | Droop fully out, 100 cards (0.24 kg) | 0.93 mm at the front edge with two stages; a one-stage tray limited to 70 mm travel droops 0.65 mm | sill clearance needed: 1.5 mm | [derived from assumed play] |
 
@@ -448,3 +453,81 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 - `elec`, `fw` (T-0052): a lift current limit that keeps a stall under 15 N at the top guide makes the backstop a spare.
 - `docs`: the assembly order above; one cut in aluminium stays (the column), two if the rails come from bars.
 - `qa`: one bench line when the rail is bought: slot opening, lip thickness and the width of the lip's flat edge.
+
+## Amendment 4 (2026-12-05, T-0069): what holds a tray shut and says it is shut; where the lift's home switch sits
+
+Run: R-20261205-1812-worker. Tier: **headline for one thing Tyler would notice**: a tray no longer pops out when its
+face is pressed; it is held by a magnet and pulled out by a 3 mm lip along the top of its face. The rest is incremental.
+Arithmetic: `lanes/mech/section_check.py` part 14, which fails if a figure here stops holding. Nothing is drawn or
+measured. Where this amendment and the text above disagree, the amendment holds.
+
+Frame: the input/output bin's own (`cad/parts/bin_shell.py`): x across the bin (trays centred at 36, 108, 180),
+y from the front of the pocket block (front face at −3), z up from the bin's underside.
+
+### D1. Why the hook, springs and paddle go
+
+The drawn bin leaves them nowhere to be, which is what `cad` reported (T-0079):
+
+| Place | What is there | Verdict |
+| --- | --- | --- |
+| Behind the tray | 0.3 mm to the bay's end, then a 4.4 mm wall, then the rear pocket | A 20 mm fitted spring (T-0133) or a hook needs a pocket 20 mm deep: none |
+| In the lands, behind the runner tails | Lands 7.1 mm wide between rear pockets, each carrying two runner tunnels (one from each neighbouring tray); 3.55 mm at the bin's ends | A 3.3 mm spring bore beside a tunnel leaves 0.15 mm to a pocket; the outer trays have no land at all |
+| Under the tray | The bin's 3 mm floor, then **the level below's beam band**, 1.9 mm under it | Nothing may hang there; a magnet there would also pull on the beam's steel flat (Amendment 3) |
+| In the lower bin's hollow lintel | Room, but in a different printed piece | Every storage bin would carry an unused latch seat |
+| **Above the opening, in front of the lintel** | Front wall 3 mm and the solid foot of the lintel, z 41.4 to about 48 | **Used**: a held card never comes forward of y 2.6 |
+
+A push-latch and pop also needed a release the head could press; T-0068 showed no rigid finger on the head can reach
+it. So the MVP drops the pop: the user pulls a tray by its lip, as from a drawer.
+
+### D2. What holds a tray shut: one magnet pair and the face lip
+
+| Item | Decision | Tag |
+| --- | --- | --- |
+| Lip | The tray face grows a **lip 3 mm thick in front of the bin face** (y −6 to −3), the tray's full width (x ± 34.85 about its centre; 2.3 mm between neighbouring lips), from the face's foot up to **z 54**, overlapping the bin face above the opening by 12.6 mm. Its back face against the bin face **is the tray's seat**, loaded the same way every time | design values `[assumed]` |
+| Magnet pair | One 6 × 3 mm N48 pair (S-041, the covers' pack: 32 + 6 = 38 of 50) per tray, axis along y at **x = tray centre, z 47**: one in the lip, 0.1 mm behind its back face; one in the bin face, in a 4.0 mm seat, 0.9 mm behind it. 1.0 mm between the faces | magnet [verified: apexmagnets.com, via `lanes/cad/magnet_pull.py`] |
+| Hold | **5.2 N** at 1.0 mm `[derived: magnet_pull.py]`: 2.2 times a full tray's weight; it pulls a tray home from 2 mm out (1.75 N against 0.71 N of friction). About 600 g at the lip to open | [derived from assumed friction 0.3] |
+| Seat repeatability | Set by two flat printed faces pressed together by 5 N, not by a hook's catch | ±0.3 mm target stands, TH-Y1 ±0.7 |
+| Seat in the bin | The 4.0 mm seat at z 47 ends 4.8 mm in front of the lintel's sloped underside: solid plastic | [derived] |
+| Rear wall | Stays 0.3 mm short of the bay's end; it never touches | as drawn |
+| Springs, hook, paddle | **None.** S-016 stays at 2 (head and spare); the demo's six tray springs go | — |
+
+What would break it: a lip that warps more than 0.3 mm off flat (the seat moves); a magnet that comes unglued; a user
+who finds 600 g too stiff (one pair at 1.5 mm gives about 3.8 N).
+
+### D3. The seated switches: one per tray, three inputs
+
+| Item | Decision | Tag |
+| --- | --- | --- |
+| How many | **One switch per tray, each on its own input** (three inputs) | Judgment call: in series would save two inputs, but the service could not say which tray to shut (finding T-0059) |
+| Part | Omron D2F-01FL (S-015, already 10 in the register: cup, three homes, three trays, three spares) | [verified, register] |
+| Where | In a **pocket in the bin face above the opening**, beside the magnet: case 12.8 along x from 3 mm inside the bay's right edge (x centre + 19.35 to + 32.15), 6.5 along y (lever toward −y), 5.8 up z from **z 43.6** (2.2 mm of wall over the opening) to 49.4; the case's mid line at **y 7.0, in slotted holes ±1.5 mm** | case [verified: `cad/bought/d2f.py`] |
+| What presses it | A **nose** on the lip's back face, 3 × 3 mm, reaching to y 0.45 when the tray is seated | [derived] |
+| Trip | Set at assembly, with a 0.25 mm feeler under the lip, so the switch opens with the tray **0.25 mm out** (TH-Y4: before 0.5); pressed 0.25 past its trip when seated (OT min 0.55). The sheet's ±1.5 mm on the operating point is why the holes are slotted | OP 6.8 ± 1.5, OT 0.55 [verified: sheet via `d2f.py`] |
+| Clear of a held card | Nose tip at y 0.45, a held card's edge never forward of y 2.6: 2.15 mm | [derived] |
+| Wires | From each pocket into the lintel's hollow, along it to the bin's tower end and into the tower | `elec` (ICD-02: three inputs) |
+| Covered when shut | The lip covers the pocket; with the tray out the lever may stand up to 1.5 mm proud of the bin face | [derived] |
+
+### D4. The lift's home switch and its stop (ADR-0020, items 1 and 3)
+
+ADR-0020 put the switch "on top of the beam, lever up, over the pocket area". With Amendment 3 the beam's top is the
+steel flat with the tube loop on it, so the switch stands **beside** the flat:
+
+| Item | Decision | Tag |
+| --- | --- | --- |
+| Switch | The S-027 switch (an S-015 part), **x −23.7 to −17.9 from the mast** (2 mm left of the flat), **y 181 to 193.8** (over the rear pocket row, in front of the bins' backs), case b + 5.85 to b + 12.35, lever up; carried by the root block's left column | [derived]; Amendment 3's flat `[pending PR #152]` |
+| Trip | Its lever's tip reaches the ceiling when the lift is 1.0 mm above travel height (ADR-0020); 0.9 mm then remains before the band would touch, against OT min 0.55 | [derived] |
+| Line it rubs | Under every bin above and under the lids, at y 181 to 194: the floor under a rear pocket and a lid's plain underside; nothing may stand down there | — |
+| Stop in the tower | A **tab, x −61.7 to −54.9, y 180 to 195, its underside in the ceiling plane z 200**, at the end of an arm from the tower's top rail socket (Amendment 2, x −117 to −77, y 217 to 241), lying in a 2 mm recess of the tower lid. On the tower shell, not the lid, so lifting the lid does not move the zero | [derived]; 0.86 mm over everything of the lift at the trip |
+| Envelope | The beam band's box grows on its left over y 180 to 196 to x −24.7 from the mast | `cad` |
+
+### D5. What this asks of other lanes
+
+- `cad`: the lip, magnet seats, switch pockets with slotted holes, wire path in the lintel (`bin_shell_io.py`,
+  `bin_tray.py`); the stop and its arm on `bin_tower_top`, the recess in `bin_tower_lid`; the home switch's seat on
+  the root block (with Amendment 3's drawing). The tray's printed face gets taller only in front of the bin face.
+- `elec`: three tray inputs, not one (ICD-02); the wire path through the lintel to the tower.
+- `app` / `sim`: a tray has no "popped" state; `TRAY_POP_MM` in the twin goes; each tray reports seated on its own.
+- `qa`: TH-Y7 (release force, pop, release by head) becomes a pull-out force and a hold mark; steps 24 and 26 of B-002
+  are rewritten (this amendment's PR).
+- `bom`: S-041 covers 38 magnets; S-016 stays at 2; S-015 stays at 10.
+- `demo`: draw the lip, drop the six tray springs, move the three tray switches above the openings.
