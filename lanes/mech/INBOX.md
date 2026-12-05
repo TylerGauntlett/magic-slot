@@ -54,3 +54,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0096: ADR-0021 accepted; conflicts 9, 12, 15, 16, 17 in the interfaces index are yours in T-0094 → see `docs/interfaces/README.md`
 - from T-0098: proposed ICD-01 wording (calibration per pocket by touch on the lead-in) and a head envelope row (nothing within 14 mm of the cup axis lower than 5 mm above the lip); the lead-in is now a calibration feature (T-0094) → see `lanes/fw/findings/T-0098.md`
 - from Tyler's overrides O-1 and O-3 (2026-12-05): covers held by magnets (T-0070, now P1) and a top rail that does something, with both rails visibly joined (T-0126) → see `human/REVIEW.md` section 0
+- from T-0095: B-005 reads the shelf joint as a whole (neck, web, clip seating), on the end third of a bin with 100 real cards per pocket; expected 0.09 / 0.05 / 0.19 mm with working webs `[derived from assumed]` → see `lanes/cad/findings/T-0095.md`

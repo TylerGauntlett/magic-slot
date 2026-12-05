@@ -55,3 +55,5 @@ pocket"; TH-H4's middle band now has a remedy (ICD-03 section 6, item a). From T
 states a vacuum rating; B-002 stage 1's leak-down step should name the tube used. From T-0081: `HOME` leaves
 0.38 mm under the ceiling once the switch has tripped; T-0129 (fw) works out the over-travel budget and proposes the
 threshold and bench step to you.
+
+From T-0095 (`human/bench/B-005-shelf-joint.md`, merged during this run): adopt or change the proposed TH-J1a (back edge full under 0.30 mm), TH-J1b (rear row empty to full under 0.10 mm) and TH-J1c (after seven days, back edge under 0.50 mm and the same 0.10 mm swing). The coupon is the end third of a bin and reads about 1.26 times a whole bin; the calipers' push biases TH-J1a toward passing by about 0.04 mm `[derived, rough]`.

@@ -3,7 +3,7 @@ id: T-0095
 title: Write bench request B-005: does the front shelf joint carry a full upper bin
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

@@ -52,3 +52,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0081: any change to the shell or `retriever_envelope.py` now runs through the collision sweep on the same pull request; point `collide.py` at the manifest's retriever when T-0112 registers it → see `lanes/demo/findings/T-0081.md`
 - from T-0098: head constraint for T-0060 (nothing within 14 mm of the cup axis lower than 5 mm above the lip); keep the lead-in on every pocket wall, trays included → see `lanes/fw/findings/T-0098.md`
 - from Tyler's overrides (2026-12-05): O-1 magnet seats on covers (T-0124, after T-0070); O-3 the top follower and rail joints (after T-0126); O-4 every part as it really is, T-0112 raised to P1 → see `human/REVIEW.md` section 0
+- from T-0095 (own lane): when the land webs are drawn in `_lintel()` (T-0121), re-lock `cad/coupons/manifest.lock.json`; the coupon then drops its own web → see `lanes/cad/findings/T-0095.md`

@@ -49,3 +49,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0081: `HOME` leaves 0.38 mm under the ceiling after the switch trips; fw budgets the over-travel (T-0129) and will propose a threshold and a B-002 stage 2 step → see `lanes/demo/findings/T-0081.md`
 - from T-0096: ADR-0021 decision 7 and `meta/PROTOCOL.md` now say only the synthesizer or a human-assist session writes a bench verdict; G2 includes the collision sweep → see `docs/decisions/ADR-0021-authority-order-and-freeze.md`
 - from T-0098: calibration breaks near 0.07 mm sd touch repeatability on a 30° slope, which TH-H2 (flat stack) does not cover; TH-C1 becomes "measure every pocket" (T-0113) → see `lanes/fw/findings/T-0098.md`
+- from T-0095: B-005 is written; pass lines TH-J1a/b/c proposed for `thresholds.md` (T-0113) → see `human/bench/B-005-shelf-joint.md`

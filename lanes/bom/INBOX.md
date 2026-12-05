@@ -39,3 +39,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0093: the 2020 rail's second moment (6,900 mm⁴) is `[assumed]`; the top guide rail's stiffness breaks below 1,900 mm⁴: look it up with the rail's other dimensions (T-0077) → see `lanes/mech/findings/T-0093.md`
 - from T-0077: swap S-011 to SMC TU0425 (the registered Zoro tube is rated 15.9 mm bend radius and "Not Rated for Vacuum"); write rows S-036 to S-040 and S-015 ×5; Printed Solid's 2020 bar is end-of-life; F-001 has no in-stock source (T-0086) → see `lanes/bom/findings/T-0077.md`
 - from Tyler's overrides O-1 and O-2 (2026-12-05): magnets and their mates (T-0070, T-0124) and a screen (T-0125) will need register rows; next free ID S-041 → see `human/REVIEW.md` section 0
+- from T-0095: B-005, like B-003, needs calipers: one more reason to keep S-034 (optional line of O-001) → see `lanes/cad/findings/T-0095.md`
