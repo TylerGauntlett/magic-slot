@@ -264,11 +264,12 @@ jobs:
           changed=$(python3 -I -c "import json,sys; v=json.load(open(sys.argv[1]))['changed']; assert isinstance(v, bool); print(str(v).lower())" "$h/diff.json")
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
           echo "sha=${HEAD_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "handed over:"; (cd "$h" && find . -type f | sort)
           for side in before after; do
             mkdir -p "$RUNNER_TEMP/pictures/$side"
-            find "$h/shots/$side" -maxdepth 1 -type f -name '*.png' -exec cp {} "$RUNNER_TEMP/pictures/$side/" \; 2>/dev/null || true
+            find "$h" -type f -name '*.png' -path "*/$side/*" -exec cp {} "$RUNNER_TEMP/pictures/$side/" \;
           done
-          ls -R "$RUNNER_TEMP/pictures"
+          echo "to publish:"; (cd "$RUNNER_TEMP/pictures" && find . -type f | sort)
       - name: Publish the pictures (only when the blueprint changed)
         if: steps.handover.outputs.changed == 'true'
         env:

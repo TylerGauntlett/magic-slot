@@ -108,6 +108,20 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   one comment with before/after pictures and the tables, updated in place on every push; if none did, no comment (an
   earlier one is rewritten to say the change is gone). A pull request that touches none of `cad/`, `simulation/`,
   `demo/`, `software/`, `release/bom/` skips the builds.
+- **Who holds the write token (T-0132).** `blueprint-diff` runs the pull request's code and its `pip install`s with a
+  read-only token that is not saved in the checkout (`persist-credentials: false`); it hands `diff.md`, `diff.json`
+  and the PNGs to the next job as the artifact `blueprint-diff`. `blueprint-publish` is the only job of a pull
+  request's run with `contents: write` and `pull-requests: write`: it checks out only `demo/diff.py` and
+  `demo/publish_pictures.sh` **from the base commit**, reads the handover as data (the `changed` flag, a Markdown body,
+  `*.png`), and gives the token to its publish and comment steps alone. Forks and Dependabot pull requests (read-only
+  tokens) skip it and keep the step summary. Consequence: a change to those two scripts takes effect on pull requests
+  only after it is merged. On `main`, `pictures` gives the token to its publish step alone. Playwright and Pillow are
+  pinned in the workflow's `env` (`PLAYWRIGHT_PIN`, `PILLOW_PIN`); bump them in a pull request of their own, since a new
+  Chromium can move pixels.
+- **Pruning (T-0132).** Every Monday the `prune-pictures` job (also runnable by hand from `main`) deletes the
+  `pr/<n>/` folders of pull requests that are not open and replaces `blueprint-pictures` with one commit of what is
+  left (`demo/publish_pictures.sh --prune <open numbers>`). `main/` is never touched. Pictures linked from a closed
+  pull request's comment stop showing after that.
 - **Tightest move.** `demo/build.py --collide collide.json` (CI passes the sweep's output) marks the replay's move
   with the smallest clearance: "Tightest move" under Session jumps to it, and the narration names the two parts.
 - **Tests.** `python3 -m pytest demo/tests -q`. `test_assembly_page.py` holds the points above; its last test opens
