@@ -41,3 +41,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0090: put the second-touch rule with a shared stored touch in the soak (added to T-0104) → see `lanes/qa/findings/T-0090.md`
 - from T-0082: (own lane) two `test_icd.py` tests are strict expected-failures naming T-0104, which must remove the marks; `home()` should end at the top level as the firmware does; whole-command timing through Klipper and a costed soak are proposed, not yet tasks → see `lanes/sim/findings/T-0082.md`
 - from T-0093: `movetime.travel_segments` and the twin's `_travel` need the carried-card rule; until then the twin's clock is 0.3 to 0.6 s a move optimistic and the demo shows diagonal carried moves (T-0123) → see `lanes/mech/findings/T-0093.md`
+- from T-0080: one comment changed in `simulation/twin/params.py` (244 inside, 247 outside as drawn); no value changed → see `lanes/demo/findings/T-0080.md`
+- from T-0081: the twin's `home` ends at level 0 and `park` keeps the level, while `machine.cfg` ends both at the top level (T-0104) → see `lanes/demo/findings/T-0081.md`
+- from T-0096: add the collision sweep (T-0081) to the report's G2 gate list (ADR-0021 decision 6, in T-0104); remove the tray-floor expected-failure mark once T-0094 settles it; drop the `FRONT_POCKET_Y_MM` alias when its last readers do → see `lanes/sys/findings/T-0096.md`
+- from T-0098: the twin needs lead-in slopes, bin placement errors, `cal_touch` and `set_level_offset` to test calibration (T-0131, after T-0128 and T-0104) → see `lanes/fw/findings/T-0098.md`

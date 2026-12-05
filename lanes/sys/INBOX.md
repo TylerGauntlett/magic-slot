@@ -47,3 +47,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0079 and T-0103: `cad/` is a second consumer of the twin's enclosed layout; positions are stated in two files until T-0110; ICD-02 section 4 could carry the rule that nothing fixed enters the trough → see `lanes/cad/findings/T-0079.md`
 - from T-0082: the filing and deck-pull times in the digest, the architecture and the app report rest on a flat 12 s that no longer exists; `sim twin` now runs on changes to ICD-03 and `machine.cfg`, but not ICD-01 → see `lanes/sim/findings/T-0082.md`
 - from T-0093: ADR-0016 has Amendment 1: depth 247 mm, the y = 18.5 line, the travel rule, top guide rail on tower and cap; ICD-01 takes them (T-0094), the architecture's 244 is T-0097's → see `lanes/mech/findings/T-0093.md`
+- from T-0091: the digest line on the twin's default layout can lose T-0091 (done this run) → see `lanes/sim/findings/T-0091.md`
+- from T-0096 (own lane): ADR-0021 accepted by the synthesizer; the 3 × 3 re-approval threshold is 45 storage pockets (call C-135) → see `lanes/sys/findings/T-0096.md`
+- from Tyler's overrides (2026-12-05): O-2 is a requirements and architecture change (T-0125, ADR-0025); O-4 calls the demo the integration environment, which bears on the order point (T-0118) → see `human/REVIEW.md` section 0

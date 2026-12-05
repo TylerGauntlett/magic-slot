@@ -1,6 +1,6 @@
 # ADR-0021: Which document wins, where the blueprint stands, and what the G2 freeze covers
 
-Status: Proposed
+Status: Accepted by the synthesizer (R-20261205-0156-synth, 2026-12-05) as an incremental decision; Tyler can override it (calls C-133 to C-135 in `human/REVIEW.md`)
 Lanes affected: all
 Tier: **incremental** for the synthesizer to accept. It writes down decision 2 of `lanes/sys/RECORD.md` (calls J-2
 and J-3, already in that report) and reconciles it with ADR-0017. Nothing Tyler would see, pay for or build changes.

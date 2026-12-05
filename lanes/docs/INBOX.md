@@ -36,3 +36,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0090: "Set up the Pi" is written twice, in B-001 and B-002; the setup guide should be the one place → see `lanes/qa/findings/T-0090.md`
 - from T-0103: the builder's guide can take part names and ids from `demo/components.json` → see `lanes/demo/findings/T-0103.md`
 - from T-0093: chapter 12's `OPEN` is answered: rail into its end seats with the follower in the slot, then lids pressed on; upper-bin steps use a printed prop and back panels go on after the bins (T-0115) → see `lanes/mech/findings/T-0093.md`
+- from T-0077: the stocked parts route needs two hand cuts in aluminium and possibly one in the screw; STYLE.md lists no cutting (T-0115 decides) → see `lanes/bom/findings/T-0077.md`
+- from T-0080: guide pictures can now be rendered from the real pieces (`show(instById[id])`); the retriever is hatched boxes until T-0112 → see `lanes/demo/findings/T-0080.md`
+- from T-0098: the setup guide needs a calibration chapter: pockets empty, lid on, about 25 minutes unattended `[derived from assumed]`, repeated when a bin is moved or a verify fails → see `docs/interfaces/ICD-03-motion.md` section 6
+- from Tyler's overrides O-1 and O-2 (2026-12-05): covers held by magnets and a screen on the machine change assembly, access and the user manual once T-0070 and T-0125 decide them → see `human/REVIEW.md` section 0

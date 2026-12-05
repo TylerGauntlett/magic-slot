@@ -4,7 +4,7 @@ title: Price the lift axis and motors and write order proposal O-002
 lane: bom
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: [T-0077]
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, human/orders/order-02-lift-axis.md, lanes/bom/findings/T-0086.md]
@@ -51,3 +51,18 @@ From T-0090: add register rows for S-020, S-023, S-026 and F-001 (B-002 stage 2 
 ## Amended by R-20261205-0041-synth (2026-12-05)
 
 **Tyler places one order, at the end** (2026-12-04, `human/orders/order-01-bench.md`): "I will not order until all parts have been fully integration tested and plans finalized", and he does not want an order shown as awaiting approval. So write `human/orders/order-02-lift-axis.md` as a **parts list**, status "PARTS LIST — not ordered; Tyler orders once, at the order point", not as a proposal asking for approval, and propose no "approve" line for `human/REVIEW.md`. The finding instead lists every register line added, dropped or swapped and the new totals, which is what `human/REVIEW.md` section 3 now shows. The criterion "is marked PROPOSAL" is replaced by this. Marking S-001, S-028 and S-029 as owned has moved to T-0119. T-0120 folds O-001 and O-002 into the one order.
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+T-0077 is merged (`lanes/bom/findings/T-0077.md`); this task is now ready and **G1 waits on it alone**: G1 ticks
+when B-002 stage 2's table cites only register rows. From that finding:
+- **Swap S-011 to SMC TU0425** (Motion, $11.47 for 20 m; 10 mm rated bend radius) and demote the Zoro 1PBR3 tube
+  (15.9 mm rated radius against ADR-0016's 15 mm loop, and "Not Rated for Vacuum"). Call C-126.
+- Write the reserved rows: S-036 and S-037 (2020 V-slot bars 1.5 m, Printed Solid, end-of-life), S-038 (T8×8
+  4-start screw 200 mm, ServoCity at RobotShop), S-039 (cable chain 10 × 10, R18), S-040 (17HS19-2004S1; or keep
+  B-002's S-026 and leave S-040 free), S-015 at quantity 5. Re-read each price on the day; next free ID is S-041.
+- F-001 (tee nuts and screws) has no in-stock US source yet; find one, or the nearest and what it changes.
+- Look for a US source that cuts 2020 V-slot to length or sells 800 and 250 mm pieces (removes two hand cuts and an
+  end-of-life bar; `docs` has not agreed to cutting aluminium, T-0115).
+- A new register row needs an entry or exclusion in `demo/components.json`, or the `demo` check goes red.
+- The order file is a parts list; nothing in it is shown as awaiting approval (`meta/PROTOCOL.md` step 5).

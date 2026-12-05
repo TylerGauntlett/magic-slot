@@ -38,3 +38,12 @@ The pick-and-place state machine is tested against the open wall, a machine the 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0063).
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+T-0091 is merged: the twin's side of the flip is done and held in CI (every twin test runs under both defaults).
+`lanes/sim/findings/T-0091.md`, "What T-0092 must do to flip the default", lists the four steps exactly (reserved
+pockets become 28, 29, 30, 20, 21; `goto_station()` and `lights(True)` before a read; `dst_floor_rise_mm` on moves
+onto a tray; then the one line in `params.py`). From T-0096: while in the service, put the 0.15 mm mismatch
+threshold (TH-H1) in ICD-05 section 3.6 and add a service test that reads ICD-03's command and error names from the
+file's text, as the twin's `test_icd.py` does (closes conflict 10's remainder in `docs/interfaces/README.md`).

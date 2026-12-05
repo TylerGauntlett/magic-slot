@@ -34,3 +34,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0090: B-002 stage 1 measures pump and valve current straight off the adapter; the 5 V source for the bench light strip is still open; RK-20 has its bench step (T-0052) → see `lanes/qa/findings/T-0090.md`
 - from T-0038: the guides' no-solder promise rests on your three doubtful parts (T-0087) → see `lanes/docs/RECORD.md`
 - from T-0093: a lift stalled on a stack (failed cup switch) gives 139 N at the cup on 59 N cm and screw efficiency 0.3 `[assumed]`: set and justify a lift motor current limit with `fw` (T-0052) → see `lanes/mech/findings/T-0093.md`
+- from T-0080: the base electronics are bought parts in `components.json` and no longer rows of the panel's part table → see `lanes/demo/findings/T-0080.md`
+- from Tyler's override O-2 (2026-12-05): a screen on the machine; its power and connection to the Pi follow ADR-0025 (T-0125). O-1: whether a removed cover must be sensed is T-0070's call → see `human/REVIEW.md` section 0

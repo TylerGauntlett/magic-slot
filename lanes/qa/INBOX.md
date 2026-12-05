@@ -44,3 +44,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0079 run log: `lock.py pick` offered a task with review over its cap (added to T-0107) → see `sync/runs/R-20261204-1832-worker.md`
 - from T-0082: TH-T1 (100 cards in 30 min) and TH-T3 (15 s a move, mean) are not met by the configuration as written: 32 to 41 min and 21.0 s at 85 % full, all `[assumed]`; B-002 stage 2 should bring back touch speed against TH-H2, real speed and acceleration of track and lift, and vacuum build time (T-0113) → see `lanes/sim/findings/T-0082.md`
 - from T-0093: B-005 needs a pass line; proposed: back edge drops under 0.3 mm with the bin's load on, and the rear row changes under 0.1 mm between loaded and unloaded (T-0095) → see `lanes/mech/findings/T-0093.md`
+- from T-0077: no tube in the register states a vacuum rating; B-002 stage 1's leak-down step should name the tube (T-0113) → see `lanes/bom/findings/T-0077.md`
+- from T-0080: the regenerated part table gives a bench request only to printed, designed pieces; no bought part turns "proven" on B-002's pass → see `lanes/demo/findings/T-0080.md`
+- from T-0081: `HOME` leaves 0.38 mm under the ceiling after the switch trips; fw budgets the over-travel (T-0129) and will propose a threshold and a B-002 stage 2 step → see `lanes/demo/findings/T-0081.md`
+- from T-0096: ADR-0021 decision 7 and `meta/PROTOCOL.md` now say only the synthesizer or a human-assist session writes a bench verdict; G2 includes the collision sweep → see `docs/decisions/ADR-0021-authority-order-and-freeze.md`
+- from T-0098: calibration breaks near 0.07 mm sd touch repeatability on a 30° slope, which TH-H2 (flat stack) does not cover; TH-C1 becomes "measure every pocket" (T-0113) → see `lanes/fw/findings/T-0098.md`

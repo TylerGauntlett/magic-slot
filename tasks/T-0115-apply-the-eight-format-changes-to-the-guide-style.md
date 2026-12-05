@@ -40,3 +40,12 @@ Created by R-20261204-1903-synth from the findings merged on 2026-12-04.
 ## Amended by R-20261205-0041-synth (2026-12-05)
 
 From T-0093: close chapter 12's `OPEN` in `release/guide/ASSEMBLY.md`: the top guide rail goes into its end seats on the tower and cap with the mast's follower in the slot, then the lids press on from above. Upper-bin steps use the printed prop (59 mm, stands on the rear pocket walls of the bin below); back panels go on after the bins. The parts are not drawn yet (T-0121): name them as in ADR-0016 Amendment 1.
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+From T-0077: the cheapest stocked route for the rails and the mast column is two 1.5 m bars cut by hand, and
+possibly a trimmed screw; `release/guide/STYLE.md` lists no cutting. Decide whether cutting aluminium with a hacksaw
+is allowed in the assembly guide (a judgment call against "a first-time builder with a screwdriver and a hex key");
+if not, say so to `bom` in the finding so T-0086 buys cut pieces. From T-0098: the setup guide gains a calibration
+chapter (pockets empty, lid on, start from the app, about 25 minutes `[derived from assumed]`; when to repeat).
+From Tyler's override O-1: covers held by magnets change the access and closing steps once T-0070 decides them.
