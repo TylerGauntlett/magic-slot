@@ -20,7 +20,13 @@ Everything else is for you to look at when you like and override if you disagree
    yet, bring it to 23 to 32 minutes and 8.6 hours: come down fast and slow only for the last 3 mm (fw, T-0109,
    moved up) and keep a spare pocket on each level (mech, T-0094). **Nothing for you to do**; your two speeds stand
    as the targets and no pass mark was loosened. Say so if you would rather relax one.
-4. **All twelve lane reports are readable** (section 2). None is "ready for final review" yet (no lane has finished
+4. **What carries the upper level is decided** (T-0093, merged this run; C-124, section 5). The upper bin still
+   rests on the front edge of the bin below, now with small ribs between the front pockets so a filling bin does not
+   sink (0.04 mm instead of 0.2 mm, calculated on `[assumed]` plastic). The ribs stand where a carried card used to
+   cross, so **with a card on the cup the head now pulls back to the rear row before the machine moves sideways**:
+   about half a minute more per 100 cards filed. The top rail is held by the tower and end cap, and the lids press
+   on after it. Outside depth is 247 mm. The demo does not show the pull-back or the ribs yet (T-0123, T-0121).
+5. **All twelve lane reports are readable** (section 2). None is "ready for final review" yet (no lane has finished
    its tasks), so there is nothing to tick.
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
@@ -56,14 +62,14 @@ work waits on it. "Proposed" means written and readable now. **All twelve are Pr
 | --- | --- | --- | --- |
 | [app](../lanes/app/RECORD.md) | 5 of 10 | Proposed. Look first at the time table: one card in minutes, a first 100-card deck overnight. **Its times rest on the old flat 12 s** (now about 21 s a move, item 3 above; T-0062 redoes them). Its 2,600-card figure is now about 2,465 | not yet |
 | [bom](../lanes/bom/RECORD.md) | 2 of 7 | Proposed. Look first at decision 3: the cost is a floor of about $380 with a list of what is unpriced, and $600 proposed as the line past which you are asked again | not yet |
-| [cad](../lanes/cad/RECORD.md) | 8 of 13 | Proposed. Look first at decision 2: the upper level rests on a shelf along its front 19 mm, held by printed clips, and nothing printed has tested it. A note at its top adds the assembly file and what the guide found | not yet |
+| [cad](../lanes/cad/RECORD.md) | 8 of 14 | Proposed. Look first at decision 2: the upper level rests on a shelf along its front 19 mm, held by printed clips, and nothing printed has tested it. A note at its top adds the assembly file and what the guide found | not yet |
 | [demo](../lanes/demo/RECORD.md) | 1 of 6 | Proposed. Look first at the "Conflicts reported" list on the page itself. A note at its top says where it already disagrees with the CAD | not yet |
 | [docs](../lanes/docs/RECORD.md) | 3 of 5 | Proposed. Look first at decision 3: who the guides are written for (a first-time builder, alone, no soldering, no mains, no compiling). How you will read them (web page, printable file, in the app) is undecided (T-0116) | not yet |
 | [elec](../lanes/elec/RECORD.md) | 3 of 7 | Proposed. Look first at decision 2: two wall plugs, no mains inside, no stop button. A note at its top corrects three figures; one more is wrong (it says O-001 includes a motor; it does not) | not yet |
-| [fw](../lanes/fw/RECORD.md) | 3 of 7 | Proposed. Look first at decision 3: after any firmware fault the machine drops the card it holds and finds its position again. A note at its top: homing upward, thirteen commands, new error wording | not yet |
-| [mech](../lanes/mech/RECORD.md) | 6 of 12 | Proposed. Look first at decision 3, why the lift tower exists. It still says 244 mm deep (247 as drawn), and several details are due to change (section 6). Nothing in it is proven until B-002 | not yet |
+| [fw](../lanes/fw/RECORD.md) | 3 of 8 | Proposed. Look first at decision 3: after any firmware fault the machine drops the card it holds and finds its position again. A note at its top: homing upward, thirteen commands, new error wording | not yet |
+| [mech](../lanes/mech/RECORD.md) | 7 of 12 | Proposed. Look first at decision 3, why the lift tower exists, then the new rows on what carries an upper bin and the travel rule (**new**, T-0093). Now 247 mm deep. Nothing in it is proven until B-002 and B-005 | not yet |
 | [qa](../lanes/qa/RECORD.md) | 5 of 8 | Proposed. Look first at decision 1: how often the machine may be silently wrong (1 move in 10,000) or need you (1 in 2,000), and that only your audited use of the finished machine can prove those. **Its numbers table is behind the pass marks** (T-0113): read the note at its top | not yet |
-| [sim](../lanes/sim/RECORD.md) | 6 of 12 | Proposed. Look first at decision 2: simulation counts as evidence for logic and geometry and never for anything that touches a card. **A note at its top (new)** gives the move times from T-0082 | not yet |
+| [sim](../lanes/sim/RECORD.md) | 6 of 13 | Proposed. Look first at decision 2: simulation counts as evidence for logic and geometry and never for anything that touches a card. **A note at its top (new)** gives the move times from T-0082 | not yet |
 | [sys](../lanes/sys/RECORD.md) | 6 of 9 | Proposed. Look first at decision 2: which document wins when two disagree, and what "frozen" will mean at G2. Then the capacity table in decision 3 | not yet |
 | [vision](../lanes/vision/RECORD.md) | 5 of 8 | Proposed. Look first at decision 2: the camera names the card right 99.8 % of the time and was never sure and wrong in 2,800 test scans, by asking you to pick the printing for about half of all cards. Then decision 1: one fixed camera that sees each card once | not yet |
 
@@ -117,11 +123,12 @@ repeatably the lift finds its zero) is being corrected (T-0113); it belongs to s
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. **C-122 is new this run.** C-94, C-52 and C-53 are overtaken by C-106 and C-107.
+rework. **C-122 and C-124 are new this run.** C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107.
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
 | **C-122** | What "integration tested and plans final" means, so this page can say when to order (synthesizer, from your words of 2026-12-04) | **Working reading:** gate G2 ticked (interfaces frozen, the whole process passing in simulation), simulation's named checks green at one commit, every printed part passing its CAD checks, every bought part priced within 30 days in one list, the three guides drafted. Simulation cannot prove anything that touches a card (suction, friction, print fits), so those stay unproven when you order; the bench tests B-001 and B-002 then run on the parts from that one order. T-0118 writes it as a decision | Order the bench parts earlier so the pick is proven before the machine's parts are bought (what the phases assumed until 2026-12-04) | None on paper until T-0118 lands; say "order the bench parts now" and B-001 and B-002 are ready to run |
+| **C-124** | What carries the upper level, decided by `mech` (T-0093; confirms and extends C-69) | **cad's front shelf, plus a rib on each land between the front pockets, plus one rule: with a card held, the machine moves sideways only with the head over the rear row.** Costs about 0.5 min per 100 cards filed and about 38 min on a 21-hour first deck pull `[derived from assumed]`. The top rail is carried by the tower and end cap, not the lids; a loose printed prop holds an upper bin while you clip it | The shelf as drawn with no rule: half a second faster per move, but a filling upper bin's rear row sinks 0.2 mm, more than the half card the height check allows | Nothing printed yet: one CAD function and three firmware lines. After printing: six bins reprinted |
 | **C-106** | How many cards may ask you for the printing (T-0090) | **About half, accepted for the first machine; the aim is a quarter.** On qa's figures that is about 12.6 minutes of picking printings per 100 cards. Cards the camera cannot name at all keep the old limit (at most 10 in 100). Replaces C-94 and C-52 | Hold the old 5 to 10 % and let the camera guess more (about 1 wrong printing in 1,200) | One row and one constant |
 | **C-107** | How exactly a tray must re-seat (T-0090) | **Within ±0.7 mm, sagging under 1.5 mm**, provided the bench shows the card guides cope with 2 mm. Replaces C-53's ±0.25 mm | Keep ±0.25 mm and 1.0 mm | One row; a tighter tray means redesigning its hook |
 | **C-108** | What "18 seconds per card" means (T-0090) | **An average.** The pass is 100 cards filed in 30 minutes. On assumed speeds that is met only if the top level fills first (35 min spread evenly) | A limit on every card | One sentence |
@@ -173,12 +180,13 @@ rework. **C-122 is new this run.** C-94, C-52 and C-53 are overtaken by C-106 an
 | C-16 | App sign-in (T-0036) | **None** on the home network | A password or PIN | One login step |
 | C-17 | App layout (T-0036) | **Eight screens**: Home, Add cards, Search, Retrieve, Decks, Review, Needs attention, Export and setup | Fewer, busier screens; a wizard per job | Screen work only |
 
-Smaller calls, each cheap to reverse; the finding named has the alternative and cost. C-121 and C-123 are new this run.
+Smaller calls, each cheap to reverse; the finding named has the alternative and cost. C-121, C-123 and C-125 are new this run.
 
 | # | Finding | Chose |
 | --- | --- | --- |
 | C-121 | T-0082 | Speed limits are read from the firmware's own file, not copied; a command of several moves is timed stop to stop (about 12 ms a corner slow against Klipper); the 5 s for a picture and its identification is charged when the card arrives at the station; vacuum is given 0.3 s to build (the pass mark allows 1.0 s); "overnight" is compared with 10 hours (C-42); the planner's own file was left for lane `app`; two tests that were already failing were marked "expected to fail until T-0104" so the check is green and turns red if T-0104 forgets them; the flat 12 s was removed outright; the worker edited one sentence of the demo page and two workflows outside its listed outputs |
-| C-123 | synthesizer | Merged T-0082 though the planner does not yet call the new timing itself (the worker said so; T-0062 does it); **did not loosen either speed you accepted** and moved the two fixes up instead; closed two worker runs that had gone six hours without a commit (their work is kept on their branches); corrected three lane reports that still said an order was waiting for you; made three tasks from your one-order decision (T-0118 to T-0120); **did not tick G1** (same reason as C-120) |
+| C-125 | T-0093 | The firmware enforces the travel rule, keyed on the pump being on (not the software's plan); the lower of two stiffening figures is relied on (5.5 times, not 9.9); creep is taken as half the plastic's stiffness; lids go on after the rail, pressed from above; the change is treated as a detail inside the shell, so the mech report stays Proposed without a new headline; the rail's stiffness figure was assumed, not looked up (margin 3.7 times; T-0077 looks it up) |
+| C-123 | synthesizer | Merged T-0093 as it stands (other lanes' drawings and firmware follow as T-0121 to T-0123). Merged T-0082 though the planner does not yet call the new timing itself (the worker said so; T-0062 does it); **did not loosen either speed you accepted** and moved the two fixes up instead; closed two worker runs that had gone six hours without a commit (their work is kept on their branches); corrected three lane reports that still said an order was waiting for you; made three tasks from your one-order decision (T-0118 to T-0120); **did not tick G1** (same reason as C-120) |
 | C-114 | T-0090 | The lift's zero must repeat within 0.05 mm over ten homes (to 0.10 mm with an extra reference touch; being corrected, T-0113); a tray pop of 10 mm counts as released (the design says 18); a height alarm is confirmed by one second touch; the pump's plug is tried on jumper pins before it is cut; only the synthesizer or a chat session with you may write a bench test as "passed" |
 | C-115 | T-0103 | Seventeen placements nobody had decided, all placeholders: track rail 16 mm right of centre, track motor upright in the tower base, belt under the bins' floor, home switches by the track motor, low on the mast and at the beam root, Pi front-left with the board beside it, pump and valve on the right, power jack in the end cap's back wall, fixed wiring kept out of the trough; spares not drawn; the wide-lens camera not drawn |
 | C-116 | T-0079 | The CAD writes its own small 3D file format instead of a library's; meshes are an artifact of the CI run, not committed; the two bought rails count as "designed"; parts with no seat get no position rather than a guess; the worker edited a README and added a test outside its listed outputs |
@@ -267,6 +275,11 @@ Decisions that did change this run:
   firmware's own clock in CI, instead of a flat 12 s per move. Result in item 3 of section 0; full tables in
   `simulation/twin/TIMES.md`. The pass marks for time (TH-T1, TH-T3) are not met on these assumed limits; qa restates
   what meets them (T-0113) without moving your two speeds.
+- **What carries an upper level** (T-0093, `docs/decisions/ADR-0016-bin-module-mechanics.md` Amendment 1): item 4
+  of section 0 and C-124. It answers two things the assembly guide could not: an upper bin stands on a printed prop
+  while it is clipped, and the rail goes in before the lids. New risk found: if the cup's switch failed, the lift
+  could press on a stack with 14 times an upper shelf's working load; a motor current limit is being worked out
+  (T-0052).
 - **Ordering** (your words, 2026-12-04): one order at the end. The phases were written for bench orders arriving
   early, and gate G3 rests on bench results that need bought parts; T-0118 re-plans them (C-122).
 
@@ -277,12 +290,11 @@ Still open from earlier runs, each with an owner and none changing the outside o
   drawn 31 mm from the lens against 60 mm decided (T-0088); the cart plate does not reach the mast and the track
   motor fits only because the tower has no floor (cad); the parts list has fewer springs, switches and kits than
   the machine uses and no motors, rails or belts yet (bom, T-0086).
-- **Found by writing the assembly steps** (T-0106): an upper bin must be held by hand until clipped; how the lid
-  pieces and their rail go on is undecided (both mech, T-0093, running now); nothing drawn holds a window pane;
-  pieces carry no number or "front" mark (cad, proposed).
+- **Found by writing the assembly steps** (T-0106): nothing drawn holds a window pane; pieces carry no number or
+  "front" mark (cad, proposed). The other two are answered above.
 - **Two files say where parts are and disagree** (the demo's and the CAD's): the CAD's wins; T-0110 makes it one.
 - **The twin is behind the motion interface** (2 tests, now marked and visible in CI): T-0104.
-- Tray floor 9.0 against 4.8 mm, lift tolerance, depth 244 against 247 (T-0094); where the photo station sits
+- Tray floor 9.0 against 4.8 mm, lift tolerance, depth 244 in the interface document against 247 (T-0094); where the photo station sits
   (T-0088); a jam or dropped card inside (T-0070); position corrections per pocket or per column and level (T-0098).
 
 ## How to respond

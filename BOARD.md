@@ -28,7 +28,6 @@ Gates ticked: G0
 - `T-0110` [demo] P0 — State each bought part's position once: bring the blueprint's inventory in line with cad's manifest
 - `T-0077` [bom] P1 — Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius
 - `T-0091` [sim] P1 — Move the twin's own older tests to the enclosed layout
-- `T-0093` [mech] P1 — Decide what carries an upper level, and bring ADR-0016 to the drawn shell
 - `T-0095` [cad] P1 — Write bench request B-005: does the front shelf joint carry a full upper bin
 - `T-0096` [sys] P1 — Write down which document wins and what the G2 freeze covers (ADR-0021), and bring the interfaces index up to date
 - `T-0098` [fw] P1 — Decide how calibration works: what is measured, how, and where it is kept
@@ -37,6 +36,8 @@ Gates ticked: G0
 - `T-0111` [demo] P1 — Test the blueprint page in CI and correct the inventory's evidence tags
 - `T-0113` [qa] P1 — Correct three pass marks that cannot work as written, and bring the qa report up to date
 - `T-0118` [sys] P1 — Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order
+- `T-0121` [cad] P1 — Draw the land webs, the top guide rail's end seats and the assembly prop
+- `T-0123` [sim] P1 — Give the twin and its clock the carried-card travel rule, so the blueprint shows it
 - `T-0042` [sim] P2 — Build the synthetic camera
 - `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
 - `T-0052` [elec] P2 — Verify the control board's electrical limits
@@ -65,6 +66,7 @@ Gates ticked: G0
 - `T-0116` [docs] P2 — Decide how the guides reach the reader
 - `T-0117` [fw] P2 — Choose a firmware install route that needs no compiling, with pinned versions
 - `T-0119` [bom] P2 — Print what changed in the parts lists between two commits, and mark the lines Tyler owns
+- `T-0122` [fw] P2 — Put the carried-card travel rule in the macros and the motion interface
 - `T-0076` [app] P3 — Sketch the app's eight screens and the two prompts
 
 ## F0
@@ -151,7 +153,7 @@ Gates ticked: G0
 | [T-0090](tasks/T-0090-align-thresholds-and-bench-requests.md) | qa | done |  | Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys |
 | [T-0091](tasks/T-0091-move-the-twins-older-tests-to-the-enclosed-layout.md) | sim | ready |  | Move the twin's own older tests to the enclosed layout |
 | [T-0092](tasks/T-0092-move-the-service-to-the-enclosed-layout.md) | app | todo | waits on T-0091 | Move the service to the enclosed layout, drive the photo station, then make it the twin's default |
-| [T-0093](tasks/T-0093-decide-what-carries-an-upper-level.md) | mech | ready |  | Decide what carries an upper level, and bring ADR-0016 to the drawn shell |
+| [T-0093](tasks/T-0093-decide-what-carries-an-upper-level.md) | mech | done |  | Decide what carries an upper level, and bring ADR-0016 to the drawn shell |
 | [T-0094](tasks/T-0094-bring-icd-01-in-line-with-the-drawn-shell.md) | mech | ready |  | Bring ICD-01 in line with the drawn shell: depth, tray floor, lift tolerance and the pocket budget |
 | [T-0095](tasks/T-0095-write-the-shelf-joint-bench-request.md) | cad | ready |  | Write bench request B-005: does the front shelf joint carry a full upper bin |
 | [T-0096](tasks/T-0096-write-down-which-document-wins.md) | sys | ready |  | Write down which document wins and what the G2 freeze covers (ADR-0021), and bring the interfaces index up to date |
@@ -179,6 +181,9 @@ Gates ticked: G0
 | [T-0118](tasks/T-0118-define-the-order-point.md) | sys | ready |  | Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order |
 | [T-0119](tasks/T-0119-report-what-changed-in-the-parts-lists.md) | bom | ready |  | Print what changed in the parts lists between two commits, and mark the lines Tyler owns |
 | [T-0120](tasks/T-0120-write-the-one-order.md) | bom | todo | waits on T-0102, T-0118 | Fold every parts list into the one order Tyler places at the order point |
+| [T-0121](tasks/T-0121-draw-the-land-webs-rail-seats-and-prop.md) | cad | ready |  | Draw the land webs, the top guide rail's end seats and the assembly prop |
+| [T-0122](tasks/T-0122-put-the-carried-card-travel-rule-in-the-firmware.md) | fw | ready |  | Put the carried-card travel rule in the macros and the motion interface |
+| [T-0123](tasks/T-0123-give-the-twin-the-carried-card-travel-rule.md) | sim | ready |  | Give the twin and its clock the carried-card travel rule, so the blueprint shows it |
 
 ## F2
 
