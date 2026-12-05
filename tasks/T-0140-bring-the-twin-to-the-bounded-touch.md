@@ -3,7 +3,7 @@ id: T-0140
 title: Bring the twin to the bounded two-speed touch and make the interface test read parameters
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0136. Three M3 rows (F-003 to F-005), S-011 swapped to a tube sold from stock, the O-001 page matches the register. Register 39 rows; O-001 needed $357.77, O-002 needed $242.17 (F-005 corrected to $4.19 in review). G1 ticked on it.
+
 > **Status note (R-20261205-0802-synth, 2026-12-05).** The lift-axis parts are in the register and listed as O-002 (T-0086): 36 rows; needed lines $340.65 (O-001) and $230.70 (O-002). **This report's staged-buying and approval wording is out of date**: Tyler orders once, at the order point (ADR-0023); T-0120 writes the one order and this report's next refresh rewrites decision 1 and the "waiting" rows. `order-01-bench.md` is behind the register and M3 screws are missing (T-0136).
 
 > **Status note (R-20261205-0156-synth, 2026-12-05).** T-0077 looked up the ADR-0016 parts: every one has a stocked

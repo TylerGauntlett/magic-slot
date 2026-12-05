@@ -41,3 +41,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0070: a cover loop of eight reed sensors on one input (T-0071 amended); show the sensor can see a cover leave → see `lanes/mech/findings/T-0070.md`
 - from T-0125: ICD-02 gains DSI, 5 V and ground (not pin 6), about 1.4 W (T-0142) → see `lanes/sys/findings/T-0125.md`
 - from T-0126: check reed sensors against neighbouring magnets (T-0071 amended); current limit with 67 N on the follower (T-0052 amended) → see `lanes/mech/findings/T-0126.md`
+- from T-0124: a reed sensor beside a fixed magnet pair is always closed: the cover loop needs a third sensing magnet and a small reed or Hall sensor, and wires must pass six keepers (T-0071 amended) → see `lanes/cad/findings/T-0124.md`
+- from T-0133: the Z-home switch lever has about 1.9 mm of room under an `[assumed]` datum (T-0071 amended; datum re-read in T-0151) → see `lanes/demo/findings/T-0133.md`
+- from T-0141: the cover loop is the real guard on restart moves; the service will check it before the first recovery move → see `lanes/app/findings/T-0141.md`

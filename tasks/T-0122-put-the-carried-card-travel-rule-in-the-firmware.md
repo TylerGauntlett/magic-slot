@@ -53,3 +53,7 @@ Created by R-20261205-0041-synth from finding T-0093 merged on 2026-12-05.
 
 - The twin now has the rule (T-0123): `simulation/twin/movetime.travel_path` is the one statement of the path. Make `_GOTO` and `PARK` produce the same corners, including the twin's pump-on `PARK` reaching forward again at the well, or contest that in the finding and change the twin in the same pull request. Add a CI check that the macros' moves equal `travel_path`'s corners.
 - ICD-03 does not state the rule yet: state it there (the line is bin y 144.75 = motion Y 10.75; T-0123's finding writes '+ 0.75' in the motion frame where ADR-0016 writes '− 0.75' in the bin frame: same line, say so once).
+
+## Amended by R-20261205-1624-synth (2026-12-05)
+
+- From the review of T-0140: ICD-03 section 3b says everything refuses with `E_NOT_HOMED` after a probe error; `machine.cfg` and the twin leave `GRIP`, `RELEASE`, `LIGHTS` and `SET_POCKET_OFFSET` working (C-240). Make the sentence match, unless T-0137 has already. The twin's `test_icd.py` now reads ICD-03: a changed parameter or bound sentence turns `sim twin` red until the twin follows.

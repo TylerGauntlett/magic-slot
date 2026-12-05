@@ -7,6 +7,8 @@ Drafted: 2026-12-04 (T-0036)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0076 (the eight screens and the prompts are sketched in `software/app/wireframes.html`, each with a frame for the machine's own screen) and T-0141 (every motion error in recovery, at start-up and on restart ends in FAULT; 100 tests). Review: a timeout or dropped connection still escapes (T-0149); the sketch uses data ICD-04 lacks (T-0150).
+
 > **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0105. The service speaks the amended motion interface (93 tests), reads the pile height from the firmware's own value, homes before the first move after an idle park, and never sends `EXPECT`. Review found a second motion error during recovery, at start-up or on restart escapes as a raw exception: T-0141. The screen on the machine is decided (ADR-0025): T-0076 now sketches the screens at 720 × 1280 as well.
 
 > **Status note (R-20261205-0802-synth, 2026-12-05).** Merged: T-0092. The service runs on the enclosed layout (80 tests), drives the photo station and lights, and every state-machine transition is exercised. Next: T-0105 (the amended motion interface; no `EXPECT` yet).

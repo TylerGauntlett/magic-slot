@@ -9,6 +9,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0805-worker-cad (T-0032). Decisions 1 to 3 rewritten by R-20261204-1506-worker-cad (T-0067)
 for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open above the pockets, track in the base.
 
+> **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0124 (the covers, O-1). Review: sensor seats are not drawn (after T-0071); the lid boss sits 1 mm from Amendment 2's socket and the lid's load limit is nearer 2.2 kg (T-0147 amended; ADR-0018 is amended by T-0153).
+
 > **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0112. The retriever is in the manifest as 19 `designed` envelopes riding their axes (93 instances of 50 parts, 43 meshes); a part file that is not in the manifest now fails the build. Still boxes the real parts must fit inside, not the parts. Next: T-0147 (the top-rail roller and sockets), T-0124 (covers, back in the queue), T-0144 (the screen's frame).
 
 > **Added by R-20261204-1828-synth (2026-12-04).** The retriever now exists as an envelope assembly (T-0068,

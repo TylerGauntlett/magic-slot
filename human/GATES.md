@@ -5,10 +5,13 @@ Since ADR-0014 (2026-12-04): **G1–G3 are agent gates** — the synthesizer tic
 ticked only by Tyler; a tick completes the lane, and G5 needs all of them, but no task waits on one.
 
 - [x] **G0** — architecture approved 2026-12-01 (`docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`) — Tyler
-- [ ] **G1** — (agent) every lane's headline decisions made and recorded; risk register; bench plans and order proposal written
-  - Not ticked by R-20261205-0802-synth, nor by R-20261205-1516-synth (T-0136 has not run): every criterion is met except one line of "bench plans … written with a
-    verified parts list": B-002 stage 2 needs M3 screws that have no register row (T-0136). The lift parts are in
-    (T-0086) and B-002 cites them.
+- [x] **G1** — (agent) every lane's headline decisions made and recorded; risk register; bench plans and order proposal written — ticked 2026-12-05 by R-20261205-1624-synth
+  - Incremental ADRs for each major choice: `docs/decisions/` ADR-0001 to ADR-0007 (pick head, axes, controller, camera, CAD toolchain, data model), with ADR-0015, ADR-0016 and ADR-0020 where a choice was later changed.
+  - Every lane's report at Proposed: all twelve `lanes/<lane>/RECORD.md`.
+  - Risk register: `docs/risks.md`.
+  - Bench plans B-001 and B-002 written with a verified parts list: `human/bench/B-001-*.md`, `human/bench/B-002-pick-rig.md`. The "Not in the register yet" paragraph is gone (T-0136, #141): every part either page names is a row of `release/bom/bom.csv` with a page and a date. The last missing rows were the M3 screws and nuts, F-003 to F-005.
+  - Order proposal O-001 written: `human/orders/order-01-bench.md`, matching the register since T-0136. (It is a parts list; Tyler orders once, at the order point, G3.)
+  - Two things a strict reader should know (C-247): S-024's page reads "Unavailable" (read three times; a substitute is named and T-0102 re-reads it), and the 5 V source in both bench pages is an item Tyler owns or an optional line, not a chosen part (T-0052). Both were verified by lookup; neither is a part without a row.
 - [ ] **G2** — (agent) interfaces frozen; end-to-end simulation passes
 - [ ] **G3** — (agent) the order point: design integration tested without hardware, plans final (ADR-0023). Bench proof with bought parts follows in F4
 - [ ] **G4** — (Tyler) MVP works end to end

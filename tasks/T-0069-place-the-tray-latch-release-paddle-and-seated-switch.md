@@ -50,3 +50,7 @@ From T-0068: a tray finger 34 mm off centre does not work; the umbilical has 1.0
 ## Amended by R-20261204-1903-synth (2026-12-04)
 
 From T-0079: the tray hook, release paddle, spring seats and seated switches have no drawn seat; say where each goes so `cad` can draw them. From T-0090: B-002 now carries the tray steps (23 to 26, 31, 32) and TH-Y7 (release under 150 g, pop at least 10 mm, 20 of 20 by the head); the criterion "add the tray steps to B-002" is met by checking those steps against your placement and proposing changes to `qa`. T-0103 draws 8 springs S-016 and 7 switches against 2 and 2 in the register: state the real counts for `bom`.
+
+## Amended by R-20261205-1624-synth (2026-12-05)
+
+- From T-0133: the tray springs as drawn (S-016 fitted at 33 mm) push the tray 5.1 mm, against ADR-0016's 18 mm pop; 18 mm needs a fitted length of 20 mm or less, about 2.5 N on the hook against 2.9 N holding `[derived from assumed]`. Settle the fitted length here. Use demo's `cad/bought` d2f and s016 models for the switch and spring (the switch's real body is 12.8 × 5.8 × 6.5 mm, not the 20 × 6.4 × 10 box).

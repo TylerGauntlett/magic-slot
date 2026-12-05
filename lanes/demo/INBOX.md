@@ -34,3 +34,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0125: draw the screen and retire the 'no screen' note and test (T-0145, after T-0144) → see `lanes/sys/findings/T-0125.md`
 - from T-0132: script changes to `diff.py` and `publish_pictures.sh` take effect on pull requests only after merge; closed pull requests lose their comment pictures on Mondays; follow-up T-0148 → see `lanes/demo/findings/T-0132.md`
 - from T-0126: roller, sockets and `components.json` entries come with T-0147 → see `lanes/mech/findings/T-0126.md`
+- from T-0124: machine height 275 mm; back covers, keepers and magnets are instances; the label still reads "Bin back panel" and no cover lift-off is shown (T-0152) → see `lanes/cad/findings/T-0124.md`
+- from T-0136: tube size tags and three exclusions updated in `components.json`; T-0127's "S1 replaced by S2" motor note is wrong → see `lanes/bom/findings/T-0136.md`
+- from T-0076: the panel's Home frame is the picture for the tower screen (T-0145) → see `lanes/app/findings/T-0076.md`
+- from T-0133 (review): the D2F hole datum is `[assumed]` and doubted; a click on a lever identifies nothing; `loose()` handles only two model kinds (T-0151) → see `lanes/demo/findings/T-0133.md`

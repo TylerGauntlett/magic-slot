@@ -33,3 +33,7 @@ The blueprint still says the machine has no screen (`demo/template.html` lines 1
 ## Out of scope
 
 - The frame (T-0144)
+
+## Amended by R-20261205-1624-synth (2026-12-05)
+
+- From T-0076 (merged): the picture on the tower screen is the machine frame of the Home screen in `software/app/wireframes.html` (720 × 1280, browser scale 2).

@@ -49,3 +49,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0126: rails drop into sockets (new assembly order); 800 mm rails are sold pre-cut (T-0115 amended) → see `lanes/mech/findings/T-0126.md`
 - from T-0112: new retriever pieces need P- ids when drawn → see `lanes/cad/findings/T-0112.md`
 - from T-0113: the build guide times track and reach and checks TH-V1 (b) and (c) → see `lanes/qa/findings/T-0113.md`
+- from T-0124: keepers go into the rail before it is seated; covers go on last; a lid carries about 2 kg at most → see `lanes/cad/findings/T-0124.md`
+- from T-0076: manual chapters follow the eight screens; prompt wording is a first draft; a kiosk setup step (scale 2, local start page) → see `lanes/app/findings/T-0076.md`

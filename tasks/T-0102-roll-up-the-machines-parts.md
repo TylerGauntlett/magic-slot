@@ -48,3 +48,7 @@ Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0037)
 
 - T-0126 (ADR-0016 Amendment 2) adds three bought parts with no row: two MR52ZZ bearings and a 2 × 10 mm dowel pin for the top-rail roller (stock unverified; the ADR says 'a few dollars', the finding 'under $20': read the price). S-023's cut list changes from 808 + 808 + 240 mm to 800 + 800 + 236 mm; 800 mm is sold pre-cut, so re-open C-127 (hand-cut 1.5 m bars against pre-cut pieces) with that.
 - The screen is T-0143's row; include it in the total. Tyler owns a 4 GB Pi 4, so no Pi upgrade line.
+
+## Amended by R-20261205-1624-synth (2026-12-05)
+
+- From T-0136 (merged) and its review: re-read S-024 ("Unavailable", third read) and S-020 ("On Demand") first; if S-024 is still unavailable swap to the named plate with wheels and price its M5 screws. Correct `lanes/bom/LANE.md` line 5 (next free IDs are S-043 and F-006) and `human/bench/B-002-pick-rig.md` lines 143 to 144 (S-011 now states 28 in Hg). From T-0124: S-041 is one pack of 50 for 32 magnets; twelve printed keepers need glue (name it). From T-0133: S-016 buys 2 springs where 8 are drawn. The motor page (S-026) and the M3 datasheet could not be re-read in review (fetch refused): read them through CI if a session cannot.
