@@ -3,13 +3,13 @@ id: T-0070
 title: Decide how a jammed pocket and a dropped card are reached in the enclosed machine
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: fable
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0018-access-for-jams.md, lanes/mech/findings/T-0070.md]
-claimed_by:
+claimed_by: R-20261205-0902-worker
 ---
 
 ## Goal
