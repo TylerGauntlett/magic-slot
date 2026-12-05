@@ -1,6 +1,6 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (the O-001 list) and on five printed parts that are not drawn yet
 (T-0060). Stage 2 (lift rig) waits on bought parts (the O-002 list, written by T-0086), on its printed parts and on a
@@ -218,13 +218,15 @@ machine's own lift parts (C-142), so nothing here is bought for the bench alone 
 | Stepper motor, StepperOnline 17HS19-2004S1 | S-026 | One piece here; the machine uses three |
 | Drop-in tee nuts M5, 25 pack | F-001 | |
 | M5 × 12 low-profile screws, 100 pack | F-002 | |
+| M3 × 10 socket screws, 50 pack | F-003 | Four hold the motor to its printed mount: the motor's holes are "4-M3 DEPTH 4.5MIN" `[verified: https://static.maritex.eu/file/display/5sXxpHH1SP-JwnhJEZ0lhfX-xdYKZRi3/17HS19-2004S1_Full_Datasheet.pdf, 2026-12-05]`, so the mount's flange is 6 mm thick and leaves 4 mm of thread `[assumed: C-220]` |
+| M3 × 16 socket screws, 50 pack | F-004 | Join the printed parts P-008 to P-010 through a captive nut `[assumed: C-220]` |
+| M3 thin hex nuts, 100 pack | F-005 | Captive nuts for F-004: a 5.6 mm hex pocket, 2 mm deep, in the printed part `[assumed: C-220]` |
 | Control board; 24 V adapter | S-017, S-018 | |
 | Home switch: a second S-015 piece | S-015 | **On top of the carriage, lever up**, meeting a fixed printed stop at the top of the column (ADR-0020). Not at the bottom, as this page used to say |
 | Comparison cup, pump and valve (optional, step 16) | S-006, S-008, S-009 | The pump and valve need a 5 to 6 V source, not chosen (T-0052) |
 
-**Not in the register yet:** the M3 screws that hold the motor and the printed mounts. Their sizes and count come
-with the rig's printed parts (P-008 to P-010, not drawn); T-0136 adds the row. Until then this is the one bought
-item of stage 2 without a looked-up price.
+Every bought item of stage 2 now has a register row (T-0136 added the M3 fasteners F-003 to F-005). Their counts
+come with the rig's printed parts (P-008 to P-010, not drawn); one pack of each covers the rig and the machine.
 
 **Travel (checked by T-0113).** With the 200 mm screw in the 240 mm column the carriage travels about 150 mm
 `[assumed: T-0086; the rig's printed parts P-008 to P-010 are not drawn]`. The machine's own lift uses 144.3 mm

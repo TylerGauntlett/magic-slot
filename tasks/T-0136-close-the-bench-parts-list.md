@@ -3,13 +3,13 @@ id: T-0136
 title: Add the M3 screws to the register, tag two substitute prices, and bring the O-001 page in line with the register
 lane: bom
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, human/orders/order-01-bench.md, human/orders/order-02-lift-axis.md, human/bench/B-002-pick-rig.md, demo/components.json, lanes/bom/findings/T-0136.md]
-claimed_by:
+claimed_by: R-20261205-1605-worker
 ---
 
 ## Goal
