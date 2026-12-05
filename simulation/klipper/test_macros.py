@@ -612,10 +612,12 @@ if __name__ == "__main__":
     if sys.argv[1:]:                                    # run only the named checks
         tests = [(n, f) for n, f in tests if n in sys.argv[1:]]
         assert len(tests) == len(sys.argv[1:]), "no such check: %s" % sys.argv[1:]
+    skipped = 0
     for name, fn in tests:
         out = fn()
         if isinstance(out, str):
             print("--  %s  (%s)" % (name, out))
+            skipped += 1
             continue
         print("ok  %s%s" % (name, "  (%d commands sent, %d refused)" % out if out else ""))
-    print("%d checks passed against the model" % len(tests))
+    print("%d checks passed against the model%s" % (len(tests) - skipped, ", %d skipped" % skipped if skipped else ""))

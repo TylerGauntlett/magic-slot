@@ -150,7 +150,8 @@ def test_the_twin_raises_exactly_the_icd03_error_names():
     icd = set(names(ERRORS))
     raised = set(re.findall(r'MotionError\("(E_[A-Z_]+)"', Path(T.__file__).read_text()))
     assert raised - icd == set(), f"raised by the twin, not in ICD-03 section 3: {sorted(raised - icd)}"
-    assert icd - raised == set(), f"in ICD-03 section 3, never raised by the twin: {sorted(icd - raised)}"
+    assert icd - raised == set(T.FIRMWARE_ONLY_ERRORS), f"in ICD-03 section 3, never raised by the twin: {sorted(icd - raised)}"
+    assert not raised & set(T.FIRMWARE_ONLY_ERRORS), "the twin raises a name listed as firmware-only: take it off the list"
 
 
 def test_the_twins_klipper_messages_are_in_icd03_section_3b():
