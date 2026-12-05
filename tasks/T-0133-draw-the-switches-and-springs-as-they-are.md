@@ -3,13 +3,13 @@ id: T-0133
 title: Draw the micro switches and springs as they really are, and let a part only the demo places carry a model
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/bought/, demo/build.py, demo/template.html, demo/components.json, demo/tests/, lanes/demo/RECORD.md, lanes/demo/findings/T-0133.md]
-claimed_by:
+claimed_by: R-20261205-1524-worker
 ---
 
 ## Goal
