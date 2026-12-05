@@ -9,7 +9,7 @@ what the configuration adds up to, not what the machine does. No faults, no retr
 
 From the feed tray, by way of the photo station, each card onto the shortest storage pocket.
 
-| Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | With a fast approach to the pile |
+| Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | With `TOUCH EXPECT=` |
 | --- | --- | --- | --- | --- | --- | --- |
 | empty | both levels | 48 min | 28.9 s | **over** | touch 45%, photo 17%, track 16%, lift 15%, reach 4%, grip 1%, release 1% | 31 min |
 | empty | top level only | 42 min | 25.4 s | **over** | touch 50%, photo 20%, track 17%, lift 6%, reach 4%, grip 1%, release 1% | 25 min |
@@ -22,7 +22,7 @@ From the feed tray, by way of the photo station, each card onto the shortest sto
 100 cards chosen at random from a wall 85% full (85 cards in each of 29 pockets, 2465 in all), restore order.
 The card-move count equals `software/planner_sim`'s for the same stacks (asserted on every run).
 
-| Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | With a fast approach to the pile |
+| Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | With `TOUCH EXPECT=` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | both on the top level (today) | 0 | 3818 | 22.4 h | 21.1 s | **over** | 4104 | touch 54%, track 23%, lift 18%, reach 2%, grip 1%, release 1% | 13.0 h (**over**) |
 | both on the top level (today) | 1 | 3578 | 21.3 h | 21.4 s | **over** | 4259 | touch 53%, track 23%, lift 19%, reach 2%, grip 1%, release 1% | 12.5 h (**over**) |
@@ -31,7 +31,7 @@ The card-move count equals `software/planner_sim`'s for the same stacks (asserte
 
 Mean of the three with today's scratch pockets: 3567 moves in 21.1 h, 21.3 s a move. The flat figure this replaces was 12 s a move: 11.9 h.
 
-"With a fast approach" is a what-if, not something the firmware does today: the lift comes down at its normal speed to 3 mm above where the catalog says the pile is, and only then at the touch speed. Today `TOUCH` goes all the way from travel height at 5 mm/s.
+"With `TOUCH EXPECT=`" is what the firmware can do since T-0109 and the service does not send yet (T-0105): the lift comes down at its normal speed to 3 mm above the height the service expects, and only then at 5 mm/s. The column takes every expectation as right (the catalog's stored touch); the main columns are `TOUCH` without it, from travel height at the touch speed all the way, which is what the twin's controller sends. All `[derived from assumed]`.
 
 ## The limits and waits behind these figures
 
@@ -59,6 +59,9 @@ Mean of the three with today's scratch pockets: 3567 moves in 21.1 h, 21.3 s a m
 | `trip` | 1 | [assumed] finding T-0072; machine.cfg _CC |
 | `plunge` | 41.3 | [derived] lanes/mech/section_check.py part 6 via params.LIFT_REACH_ABOVE_LEVEL_MM; machine.cfg _CC |
 | `pitch_z` | 100 | [assumed] ADR-0016; machine.cfg _CC |
+| `touch_over` | 2 | [assumed] finding T-0109 via ICD-03 section 5: the overtravel of position_min; machine.cfg _CC |
+| `touch_margin` | 3 | [assumed] finding T-0109 via ICD-03 section 5; machine.cfg _CC. B-002 stage 2 sets it from the spread of trip heights (TH-H2) |
+| `touch_below` | 5 | [assumed] finding T-0109 via ICD-03 section 5 (16 cards); machine.cfg _CC |
 | `params.GRIP_DWELL_S` | 0.3 | [assumed] until B-001 measures the pump |
 | `params.PHOTO_SETTLE_S` | 0.5 | [assumed] until B-002 |
 | `params.PHOTO_CAPTURE_S` | 1.5 | [assumed] until B-001 |
