@@ -766,7 +766,8 @@ class Machine:
                 return None
             except MotionError as again:                          # from a probe, or from the cycle being finished
                 err, errors = again, errors + 1
-                self._go("RECOVER", "motion_error")
+                if motion.classify(again) != "link":              # no answer goes straight to FAULT (top of the loop)
+                    self._go("RECOVER", "motion_error")
         self._fault("recovery_failed")
         return None
 
