@@ -14,6 +14,10 @@ stack-up stops fitting. Nothing here is measured. No web lookups succeeded in th
 decides what carries an upper level (a shelf with land webs and one travel rule) and moves the top guide rail's
 support from the lids to the tower and cap.
 
+**Amended 2026-12-05 (T-0055): see Amendment 3 at the end.** It chooses the reach guide (a miniature linear rail under a
+steel flat beam) and drive (a NEMA 11 beside the lift plate, a 16-tooth GT2 pulley, an L-shaped belt loop), settles
+conflicts 2 and 3 of finding T-0103 and the beam root, and drops the lift plate's top under the band.
+
 **Amended 2026-12-05 (T-0126): see Amendment 2 at the end.** It designs what rides the top guide rail (a small roller
 on a cap on the mast), seats both rails in drop-in sockets at the tower and the cap, sets both rails to 800 mm and
 the mast column to 236 mm, and replaces the "Not verified" section with looked-up figures.
@@ -448,3 +452,81 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 - `elec`, `fw` (T-0052): a lift current limit that keeps a stall under 15 N at the top guide makes the backstop a spare.
 - `docs`: the assembly order above; one cut in aluminium stays (the column), two if the rails come from bars.
 - `qa`: one bench line when the rail is bought: slot opening, lip thickness and the width of the lip's flat edge.
+
+## Amendment 3 (2026-12-05, T-0055): the reach guide and drive inside the 15 mm band
+
+Run: R-20261205-1714-worker. Tier: incremental. Nothing Tyler sees changes except that the reach motor beside the mast
+is smaller. Arithmetic: `lanes/mech/section_check.py` part 13, which fails if a figure here stops holding. Nothing is
+measured. Full comparison, prices and judgment calls: `lanes/mech/findings/T-0055.md`. Where this amendment and the
+text above disagree, the amendment holds.
+
+### C1. What fits in the band
+
+The band (b to b + 15, where b is the head's top) must carry the guide, the belt and the beam's tube loop (4 mm tube
+lying on the beam, Amendment 2's beam loop). A 2020 V-slot arm (20 mm) does not fit at all; an MGN12 carriage (13 mm)
+leaves no room for the beam or the tube; two rods with LM6UU bushings fill all 15 mm with the bushing housings.
+
+| Layer, from b up | mm | What | Tag |
+| --- | --- | --- | --- |
+| b to b + 7.87 | 7.87 | **MGN7-class miniature rail and carriage, upside down**: carriage underneath, the head bolted to its face; rail centred at x −3 (carriage x −11.5 to 5.5); the GT2 belt beside it at b + 1 to b + 7 | 0.31 in assembled [verified: https://pbclinear.com/products/mr07-0150-1, 2026-12-05] |
+| b + 7.87 to b + 11.04 | 3.175 | **The beam: a 1/8 × 1-1/4 in (3.175 × 31.75 mm) 1018 steel flat**, y 18.5 to 210, the rail screwed to its underside | [verified: Zoro G914811126, 2026-12-05] |
+| b + 11.04 to b + 15.04 | 4.0 | The beam loop's tube lying on the flat | S-011 [verified, register] |
+
+The stack is 0.04 mm over the band: 1.85 mm is left under the bin above instead of 1.9, and only the soft tube is in
+it (judgment call in the finding). The rail is 150 mm, y 22 to 172; the carriage (30.8 mm `[assumed]`) covers the
+117 mm travel with 2.2 mm to spare.
+
+### C2. The beam root (T-0068)
+
+The flat ends at the lift plate's front face (y 210). From y 180 back it is screwed (3 × M3) to a **printed root
+block** that stands in front of the plate, bolts to the plate's front face below the band, and reaches up into the
+band only in two columns, at x −15.9 to 4.8 and 10.2 to 15.0, so the belt's strands (x 6.8 to 8.2 and 17.0 to 18.4) pass
+between and beside them with 2 mm each side. Over
+y 180 to 194 the columns are in the band above the rear pocket walls, like the beam; nothing of the root is lower
+than b in front of y 196.
+
+**The lift plate's top moves under the band: at most b − 2.** Above it, at band height, the belt's root run passes
+over the plate. This settles finding T-0103's lift-wheel note the way the demo drew it: the plate hangs below the beam.
+
+### C3. The drive (conflicts 2 and 3 of finding T-0103)
+
+| Item | Decision | Tag |
+| --- | --- | --- |
+| Motor | **NEMA 11, 28 × 28 × 51 mm, 12 N cm, 0.67 A, 190 g, 5 × 20 mm shaft** (StepperOnline 11HS20-0674S, $10.27), upright, **shaft up**, beside the lift plate on the cap side: centre x +48.6, y 210.1; face at b − 12 | [verified: omc-stepperonline.com page, 2026-12-05] |
+| Pulley | **GT2 16 teeth, 5 mm bore** on the shaft, teeth at b + 1 to b + 7; flange to y 216.6 | 16T 5 mm bore [verified: Solarbotics, 2026-12-05]; flange radius 6.5 `[assumed]` |
+| Belt path | One 6 mm GT2 belt, an **L-shaped loop**: along the beam on the head's right at x about 7.5 (inner strand) and 17.7 (outer), round a 16T idler at the tip (y about 25, under the flat), back to the root, where each strand turns 90° toward the motor round a corner idler (the outer strand on a smooth idler on its back, the inner on a toothed one), and round the drive pulley (about 175°, 7.8 teeth in mesh). The head clamps the inner strand | layout [assumed]; exact idler places are cad's |
+| Klipper | `[stepper_y] rotation_distance: 32` (was 40 for a 20T pulley); 0.01 mm a microstep | [derived] |
+| Why not the NEMA 17 | It fills the corridor front to back, so its shaft is at y 217.5: its pulley would stand 6.5 mm in the top guide rail on the top level (conflict 2). A shaft in the band must be at y ≤ 208.5 or so; only a body 28 mm or less can be there and still be 2 mm behind the bins | [derived] |
+| Not in line with the beam (conflict 3) | The corner idlers make the strands parallel to the beam over the whole head path; nothing is skewed | [derived] |
+
+Clearances (all checked): pulley 2.4 mm in front of the top guide rail; motor body 2.0 mm behind the bins and 2.0 mm
+beside the plate; motor face 6.9 mm under the sockets' ledge on the top level; motor bottom at z −21.2 at the lowest
+pick, in the open trough (y ≥ 128). Torque needed 3.4 N mm against 120 holding (×10.6 at 30 % left at speed).
+
+**The cap socket's front web starts at x 670, not 655** (Amendment 2, B5). At the last column the pulley reaches
+x 667.1 at band height, which on the top level is the socket's height. The web only steadies the rail's front (the mast
+pushes backward); ledge, rear wall, snap and stop stay 40 mm.
+
+### C4. Droop and stiffness (head 0.15 kg at the front row; root block 500 N m/rad `[assumed]`)
+
+| | Figure |
+| --- | --- |
+| Cup, head at the front row | **0.157 mm down**, under a quarter of `LID_CLEARANCE_MM` (1.9), and away from the bin above |
+| Beam tip | 0.20 mm down: 0.80 mm left over the pocket walls at a pick (1.0 by design) |
+| Rows differ by | 0.14 mm: repeatable, taken out by touch calibration per pocket |
+| Give at a touch | 62 µm/N; a 0.1 N spread in trip force `[assumed]` scatters the touch by 6 µm, under half of TH-H2 |
+| Breaks | Root block under 140 N m/rad (0.5 mm left over the walls) |
+
+Flat and rail are taken as not acting together (lower bound, EI 27 N m²); screwed tight they are 3.5 times stiffer.
+
+### C5. What it changes elsewhere
+
+- Head plus beam 0.38 kg, under Amendment 2's 1.1 kg. The lighter reach motor lowers the top guide's push to
+  **1.26 to 2.04 N** (1.14 N with the head accelerating), still over the 0.5 N that keeps the roller on the rear lip.
+- The retriever overhangs the mast by 62.7 mm on the cap side now (was 76.8); the cap is not narrowed (judgment call).
+- The lift screw stays where it is, trimmed to 182 mm: moving it to y ≤ 211 is T-0089's, which places the lift motor.
+- ADR-0005's "one NEMA 17 per axis" no longer holds for the reach; the driver is the same.
+- `cad`: replace the `reach motor` and `reach motor mount` envelopes, add the drive's band-height box (x 5 to 56,
+  y 196 to 217), the plate's top at b − 2, the web at x 670, keep x 646 to 668, y 196 to 217, above z 183 clear at the
+  cap end (T-0124's lid boss). `fw`: `rotation_distance: 32`. `bom`: rows for the rail, flat, motor, pulley, three
+  idlers, belt. `sim`/`demo`: the drawn reach motor becomes a NEMA 11.
