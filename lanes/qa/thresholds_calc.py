@@ -147,6 +147,114 @@ def stats_t0090() -> None:
     print("  light strip: 2 x 100 mm at 8 W/m = %.1f W, %.2f A at 5 V" % (0.2 * 8, 0.2 * 8 / 5))
 
 
+def range_cdf(w: float, n: int, steps: int = 4000) -> float:
+    """P(max - min of n independent standard normals <= w): n * integral phi(x) [Phi(x + w) - Phi(x)]^(n-1) dx."""
+    lo, hi = -8.0, 8.0
+    h = (hi - lo) / steps
+    total = 0.0
+    for i in range(steps):
+        x = lo + (i + 0.5) * h
+        total += math.exp(-0.5 * x * x) / math.sqrt(2 * math.pi) * (phi(x + w) - phi(x)) ** (n - 1)
+    return n * total * h
+
+
+def range_quantile(p: float, n: int) -> float:
+    lo, hi = 0.0, 12.0
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if range_cdf(mid, n) < p else (lo, mid)
+    return (lo + hi) / 2
+
+
+TH_H4_MARK = 0.06       # spread of the ten per-home means, mm (T-0113)
+TH_H4_FAIL = 0.10       # above this, ADR-0020 option B
+TH_R2B_N, TH_R2B_RATE = 40, 605 / 1200
+
+
+def stats_t0113() -> None:
+    checks = DECK_MOVES * CHECKS_PER_MOVE
+    print("\n== 11. TH-H4 restated (T-0113): ten homes, the mean of n touches after each ==")
+    print(f"  range of 10 normals: median {range_quantile(0.5, 10):.2f} sd, 95th percentile {range_quantile(0.95, 10):.2f} sd, "
+          f"99th {range_quantile(0.99, 10):.2f} sd")
+    print("  the old mark (one touch per home, spread <= 0.05 mm), a perfect home (zero never moves):")
+    for st in (0.020, 0.030, 0.050):
+        print(f"    touch sd {st:.3f}: expected spread {3.078 * st:.3f} mm; passes {range_cdf(0.05 / st, 10) * 100:5.1f} % of the time")
+    print(f"  the new mark: spread of the ten per-home means <= {TH_H4_MARK} mm. A perfect home passes:")
+    for st, n in ((0.030, 1), (0.030, 5), (0.030, 10), (0.050, 10), (0.050, 30), (0.029, 10)):
+        s = st / math.sqrt(n)
+        print(f"    touch sd {st:.3f}, {n:>2} touches a home: sd of a mean {s:.4f}; passes {range_cdf(TH_H4_MARK / s, 10) * 100:6.2f} %")
+    print("  lift-zero sd (home to home) the mark stands for, touch sd 0.030, 10 touches a home:")
+    sm = 0.030 / math.sqrt(10)
+    for sh in (0.0, 0.010, 0.016, 0.020, 0.025, 0.032):
+        s = math.sqrt(sh * sh + sm * sm)
+        print(f"    zero sd {sh:.3f}: expected spread {3.078 * s:.3f} mm; passes {range_cdf(TH_H4_MARK / s, 10) * 100:5.1f} %, "
+              f"under {TH_H4_FAIL} mm {range_cdf(TH_H4_FAIL / s, 10) * 100:5.1f} %")
+    print("  what a zero sd costs: the zero moves between the home that stored the heights and the one that reads them;")
+    print("  the move is normal with sd sqrt(2) x zero sd. Expected false suspects per first deck pull (touch sd 0.030):")
+    for sh in (0.0, 0.010, 0.016, 0.020, 0.025, 0.032):
+        sd = math.sqrt(2) * sh
+        if sd == 0:
+            e = second_touch(0.03)
+        else:
+            k, e = 41, 0.0
+            for i in range(k):
+                z = -4 + 8 * (i + 0.5) / k
+                e += math.exp(-0.5 * z * z) / math.sqrt(2 * math.pi) * (8 / k) * second_touch(0.03, offset=z * sd)
+        print(f"    zero sd {sh:.3f}: {e * checks:7.3f}")
+
+    print("\n== 12. TH-R2b's 40-card mark (T-0113): name_only at the CI rate, 605 of 1,200 ==")
+    p, n = TH_R2B_RATE, TH_R2B_N
+    for k in range(20, 28):
+        print(f"  <= {k} of {n}: a camera as good as the scans passes {binom_cdf(k, n, p) * 100:5.1f} %; "
+              f"one at 60 % passes {binom_cdf(k, n, 0.60) * 100:5.1f} %, at 70 % {binom_cdf(k, n, 0.70) * 100:5.1f} %")
+    k = next(k for k in range(n + 1) if binom_cdf(k, n, p) >= 0.95)
+    print(f"  smallest mark passed 19 times in 20 at the CI rate: <= {k} of {n}")
+    print(f"  TH-R2a (none, 13 of 1,200) <= 2 of 40 passes {binom_cdf(2, 40, 13 / 1200) * 100:.1f} %; "
+          f"TH-R3 (usable, 1,187 of 1,200) >= 38 of 40 passes {binom_cdf(2, 40, 13 / 1200) * 100:.1f} %")
+
+    print("\n== 13. TH-H2's band (T-0113): a three-sample touch ==")
+    for st in (0.030, 0.040, 0.050):
+        print(f"  touch sd {st:.3f}: mean of 3 {st / math.sqrt(3):.4f} mm; median of 3 {st * 0.67:.4f} mm")
+    extra = 2 * 2.0 / 5.0        # sample_retract_dist 2 mm up and down again, both at the probe speed 5 mm/s (machine.cfg)
+    print(f"  each extra sample: 2 mm up and 2 mm down at 5 mm/s = {extra:.1f} s; three samples add {2 * extra:.1f} s a touch, "
+          f"{4 * extra:.1f} s a card move")
+    print(f"  head push when the switch trips: 0.10 + 0.30 + 0.07 x 1 + 0.25 = {0.10 + 0.30 + 0.07 + 0.25:.2f} N "
+          f"({(0.10 + 0.30 + 0.07 + 0.25) / 9.81 * 1000:.0f} g); full travel 0.10 + 0.30 + 0.07 x 5 + 0.25 = "
+          f"{0.10 + 0.30 + 0.35 + 0.25:.2f} N")
+
+    print("\n== 14. TH-T1, TH-T3, TH-T5 on the twin's clock (T-0113; simulation/twin/TIMES.md, assumed limits) ==")
+    for what, h, moves in (("today, seed 0", 22.0, 3818), ("today, seed 1", 21.0, 3578), ("today, seed 2", 19.4, 3304),
+                           ("two-speed touch, seed 0", 12.7, 3818), ("two-speed touch, seed 1", 12.2, 3578),
+                           ("two-speed touch, seed 2", 11.3, 3304), ("two-speed + scratch per level, seed 0", 8.6, 3818)):
+        print(f"  restore-order pull, {what}: {h} h / {moves} moves = {h * 3600 / moves:4.1f} s a move")
+    for s in (21.0, 12.2, 8.1):
+        print(f"  {DECK_MOVES} moves (app's relocate policy, T-0019) at {s} s: {DECK_MOVES * s / 3600:4.1f} h; "
+              f"with 20 % recovery {DECK_MOVES * s * 1.2 / 3600:4.1f} h")
+    try:
+        root = Path(__file__).resolve().parents[2] / "simulation" / "twin"
+        sys.path.insert(0, str(root))
+        import movetime as M
+        import params as P
+        import twin as T
+        tw = T.Twin()
+        st = [q for q in tw.pockets.values() if q.role == "storage"]
+
+        def pos(q):
+            return (P.WELL_TO_FIRST_COLUMN_MM + q.col * P.PITCH_X_MM, P.REACH_HOME_TO_REAR_ROW_MM + q.row * P.PITCH_Y_MM, q.level)
+
+        def touch2(d):                                     # T-0109's two-speed touch: fast to 3.0 mm above, then slow
+            return M.move_s(dz=max(d - 3.0, 0.0)) + min(d, 3.0) / M.LIMITS.touch_speed
+        worst = max(((M.card_move_s(pos(a), pos(b), P.CARD_THICKNESS_MM, 0.0, start=pos(s)), a, b, s)
+                     for s in st for a in st for b in st if a is not b), key=lambda r: r[0])
+        d1, d2 = M.drop_mm(P.CARD_THICKNESS_MM), M.drop_mm(P.CARD_THICKNESS_MM)
+        fast = worst[0] - M.touch_s(d1) - M.touch_s(d2) + touch2(d1) + touch2(d2)
+        print(f"  slowest card move on the wall (one card off an almost empty pocket onto an empty one, from a third pocket):"
+              f" {worst[0]:.1f} s today; {fast:.1f} s with the two-speed touch (pockets {worst[3].pocket_id} -> "
+              f"{worst[1].pocket_id} -> {worst[2].pocket_id})")
+    except Exception as exc:                               # the statistics above do not need the twin
+        print(f"  (twin not importable here: {exc})")
+
+
 def twin_sweep(seeds: int = 20) -> None:
     """Run the twin's soak (300 cards in, 15 pulled) at the rates the thresholds allow."""
     root = Path(__file__).resolve().parents[2] / "simulation" / "twin"
@@ -191,5 +299,6 @@ def twin_sweep(seeds: int = 20) -> None:
 if __name__ == "__main__":
     stats()
     stats_t0090()
+    stats_t0113()
     if "--twin" in sys.argv:
         twin_sweep()
