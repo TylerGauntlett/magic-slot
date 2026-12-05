@@ -2,10 +2,10 @@ name: sim-klipper
 # Runs the real Klipper against the sample machine config with no hardware (T-0040, ADR-0007).
 on:
   pull_request:
-    paths: ["simulation/klipper/**", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", ".github/workflows/sim-klipper.yml"]
+    paths: ["simulation/klipper/**", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", "simulation/twin/params.py", "cad/parts/**", "lanes/mech/section_check.py", ".github/workflows/sim-klipper.yml"]
   push:
     branches: [main]
-    paths: ["simulation/klipper/**", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", ".github/workflows/sim-klipper.yml"]
+    paths: ["simulation/klipper/**", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", "simulation/twin/params.py", "cad/parts/**", "lanes/mech/section_check.py", ".github/workflows/sim-klipper.yml"]
 permissions:
   contents: read
 jobs:
@@ -25,6 +25,10 @@ jobs:
           if simulation/klipper/run.sh simulation/klipper/config/bad-pin.cfg simulation/klipper/smoke.gcode; then
             echo "the broken config was accepted"; exit 1
           fi
+      - name: The held-card reach limit is the CAD's (T-0109; needs build123d, so not in run.sh)
+        run: |
+          pip install -r cad/requirements.txt jinja2
+          CC_REQUIRE_CAD=1 python3 simulation/klipper/test_macros.py test_held_card_reach_limit_is_the_cads
       - name: The twin's move times against Klipper's own clock (T-0082)
         run: |
           W=simulation/klipper/.work
