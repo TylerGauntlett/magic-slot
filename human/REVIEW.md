@@ -32,8 +32,8 @@ Everything else is for you to look at when you like and override if you disagree
    | --- | --- | --- |
    | O-4 | Every part as lifelike and functional as possible, at real size (overrides C-110) | **Started (T-0127, merged).** The three motors, both aluminium rails and the mast are drawn as the real parts, from datasheet dimensions; the motor shafts turn with the axes. The method is ADR-0026 (C-154 to C-161: **C-155 sets how much detail, say if you want more**). 51 parts and 22 cable, belt and tube runs are still boxes, listed by family in the demo report; switches and springs are next (T-0133) |
    | O-3 | The top rail must do something; the rails must visibly connect | **Half drawn (T-0121, merged).** The top rail now sits in two printed end seats and the lids steady it. The piece on the mast that runs in it is still a box: `mech` designs it (T-0126), `cad` puts the real retriever in the assembly (T-0112) |
-   | O-1 | Outside walls held by magnets, quick to take off to reach the bins | Not started: the run that took it up died without output and was cleared; it is back at the front of `mech`'s queue (T-0070); `cad` then draws the magnet seats (T-0124) |
-   | O-2 | A screen on the machine showing the catalog | Not started (`sys`, T-0125, next in its lane): which screen, where, what it shows, two priced candidates; a requirements change |
+   | O-1 | Outside walls held by magnets, quick to take off to reach the bins | Decided by `mech` at the very end of this run (T-0070, pull request #123), not yet reviewed or merged: the next run reviews it and brings you the calls; `cad` then draws the magnet seats (T-0124) |
+   | O-2 | A screen on the machine showing the catalog | Being decided now (`sys`, T-0125, running): which screen, where, what it shows, two priced candidates; a requirements change |
 
    I read "no rendering software, no physics engine" (ADR-0017) as still standing, and "considering" and
    "potentially" as decided, since you answered "All 3" (C-140). Say so if either is wrong.

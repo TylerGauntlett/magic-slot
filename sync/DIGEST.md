@@ -22,8 +22,8 @@ gained a pointer to the collision sweep. Order-point work sits in F1 tasks today
 
 | | Override | State |
 | --- | --- | --- |
-| O-1 | Outside walls held by magnets, quickly removed | **T-0070** (mech, fable, P1) not started: its worker (#118) died after the claim commit and was cleared this run. Then T-0124 (cad) |
-| O-2 | A screen on the machine showing the catalog | **T-0125** (sys, fable, P1), ready; T-0076 waits on it |
+| O-1 | Outside walls held by magnets, quickly removed | **T-0070** (mech, fable): the first worker (#118) died after its claim and was cleared; a second finished it as **#123, in review, not reviewed by this run**. Then T-0124 (cad) |
+| O-2 | A screen on the machine showing the catalog | **T-0125** (sys, fable, P1), **running** (#125); T-0076 waits on it |
 | O-3 | The top rail must do something; rails joined | End seats drawn (T-0121). **T-0126** (mech, fable, P1: the follower), **T-0112** (cad, P1: the retriever in the manifest) |
 | O-4 | Every component lifelike and functional, real dimensions | **ADR-0026** (T-0127, merged): models as code in `cad/bought/`; motors, rails, mast done; 51 parts and 22 runs left, by family in `lanes/demo/RECORD.md`. Next **T-0133** (switches, springs) |
 
@@ -106,14 +106,14 @@ gained a pointer to the collision sweep. Order-point work sits in F1 tasks today
 | demo | T-0111 (**running**, #122), **T-0132 (write token)**, **T-0133 (switches, springs)**, P1; T-0134. Waiting: T-0135 on T-0112 |
 | app | **T-0105 (motion interface in the service; no `EXPECT` yet), P1**; T-0062, T-0085. Waiting: T-0076 on T-0125 |
 | bom | **T-0136 (M3 row, order page; G1 waits on it), P1**; T-0102, T-0119. Waiting: T-0120 on T-0102 |
-| cad | **T-0112 (retriever in the manifest), P1**; T-0056, T-0060, T-0061. Waiting: T-0124 on T-0070 |
+| cad | **T-0112 (retriever in the manifest), P1, running (#126)**; T-0056, T-0060, T-0061. Waiting: T-0124 on T-0070 |
 | docs | T-0115, T-0116 |
 | elec | T-0052, T-0071, T-0087, T-0088 |
 | fw | **T-0137 (guard the fast touch; samples), P1**; T-0122, T-0129, T-0117. Waiting: T-0128 on T-0122; T-0099 on T-0071 |
-| mech | **T-0070 (covers, fable)**, **T-0126 (top rail, fable)**, P1; T-0055, T-0069, T-0089, T-0094 |
+| mech | T-0070 (**in review**, #123), **T-0126 (top rail, fable)**, P1; T-0055, T-0069, T-0089, T-0094 |
 | qa | **T-0113 (pass marks, report), P1**; T-0107, T-0114. Waiting: T-0138 on T-0114 |
 | sim | **T-0123 (travel rule)**, **T-0140 (bounded touch in the twin)**, P1; T-0042, T-0043, T-0100, T-0130. Waiting: T-0131; T-0045 on G1 and its dependencies |
-| sys | **T-0125 (the screen, fable), P1**; T-0097, T-0139 |
+| sys | **T-0125 (the screen, fable), P1, running (#125)**; T-0097, T-0139 |
 | vision | T-0074 (start from branch `task/T-0074`), T-0101, T-0108 |
 
 Over the protocol's 2 to 4 per lane in mech and sim: **create no task there until they drain** (T-0140 was made
