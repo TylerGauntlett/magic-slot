@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Arithmetic behind ADR-0016 (T-0064, amended by T-0093 and T-0126): does the retriever fit inside the enclosed bins,
 what carries an upper level, where do the top guide rail's loads go, what rides in that rail and how both rails are
-seated (Amendment 2, last block)?
+seated (Amendment 2)? Last block (T-0166): ADR-0027's growing wall: the riding track motor, pinion and rack, the
+wider end cap, the joint frame and the cable loop at 2, 3 and 4 columns.
 
     python3 lanes/mech/section_check.py        prints every stack-up and fails on any that does not fit
 
@@ -640,6 +641,208 @@ print(f"tray hold: one magnet pair a tray at z {TRAY_MAG_Z}, {TRAY_GAP_MAG} mm a
       f"Seated switch: D2F in a pocket at z {SW_Z0} to {sw_top:.1f}, case mid y {SW_YC} +-1.5, opens {TRIP_OUT} mm out")
 print(f"Z home switch: x {HS_X[0]:.1f} to {HS_X[1]:.1f} from the mast, y {HS_Y[0]:.0f} to {HS_Y[1]:.1f}, case b + {case_mid - SW[1] / 2:.2f} to b + {case_mid + SW[1] / 2:.2f}; "
       f"stop in the tower at x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f} (bin frame), underside in the ceiling plane z {TOP:.0f}")
+# ---- T-0166 (ADR-0027): the wall that grows by columns: riding track motor, pinion, rack, cap, joint frame, cable loop ----
+# Frame as above. N is the number of bin columns (2 = the starter, 3 = the MVP, 4 = the most one starter serves).
+# Nothing here is drawn yet (cad, T-0167) and nothing is measured; B-006 (proposed) measures the rack and the seam.
+# The drawn machine above (800 mm rails, 50 mm cap, belt) is left as it is until cad redraws it; this block is the
+# envelope cad draws the new pieces to. `x` of a riding part is measured from the mast centre, + toward the cap.
+_rows_0027 = len(rows)
+N_COLS = (2, 3, 4)
+MODULE = 1.0
+PIN_T, PIN_FACE, PIN_LEN, PIN_OD = 20, 10.0, 20.0, 22.0   # KHK SS1-20A: 20 teeth, face 10, overall 20 (hub 10), outside 22 [verified: https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976, 2026-12-05, via ADR-0027]
+PIN_R = MODULE * PIN_T / 2                                # 10 mm pitch radius [derived]
+RACK_TEETH = 69                                           # teeth in one 216 mm base (ADR-0027 section 1)
+RACK_PITCH = bin_w / RACK_TEETH                           # 3.1304 mm
+# The track motor. S-026 (48 mm body) cannot stand upright anywhere the rack can be reached (checks below), so the
+# track gets the 39 mm motor of the same maker and frame. The lift keeps S-026.
+TM_LEN, TM_SHAFT = 39.0, 24.0   # mm StepperOnline 17HS15-1504S1: body 42 x 42 x 39, shaft 5 x 24 with a 15 mm flat [verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05]
+TM_NM, TM_KG, TM_AMP = 0.45, 0.28, 1.5   # N m holding, kg, A per phase [verified: same page, 2026-12-05]; $9.13, 52 in stock in China, no US price shown
+FLOOR_Z = -trough               # -67: inside floor of a base
+FLOOR_GAP = 1.0                 # mm [assumed design value] between the shaft's end and the floor (the shaft turns; nothing passes under it)
+LIFT_MOTOR_Y = (depth + clear / 2 - MOTOR_SQ / 2, depth + clear / 2 + MOTOR_SQ / 2)   # 196.35 to 238.65: the lift motor's sweep, from z -64 (cad/parts/retriever_envelope.py)
+SADDLE_Y1 = TRACK_Y + 12.0      # 177: back of the track rail's saddles [cad: bin_shell.py SADDLE_W 24]
+WHEEL_Z0 = -11.0 - RAIL / 2 - 10.2 / 2    # -26.1: underside of the cart's wheels [cad: retriever_envelope.py, WHEEL_T assumed]
+RACK_TIP_Y = 194.0              # mm [assumed design value] tooth tips, on the curb's rear face, facing the corridor
+CURB_Y0 = 180.0                 # mm [assumed design value] the curb's front face
+CURB_TOP = FLOOR_Z + FLOOR_GAP + PIN_FACE + 2.0           # -54: curb 13 mm high; teeth from the floor to the top, 12 mm for a 10 mm pinion
+PITCH_LINE_Y = RACK_TIP_Y - MODULE                        # 193
+TM_Y = PITCH_LINE_Y + PIN_R                               # 203: the motor's and pinion's axis
+TM_X0 = mot_x0 + R11_SQ + GAP                             # 64.7: the motor's near side, 2 mm past the reach motor (Amendment 3)
+TM_XC = TM_X0 + MOTOR_SQ / 2                              # 85.85: axis, from the mast centre
+TM_X1 = TM_X0 + MOTOR_SQ                                  # 107.0: the retriever's new overhang on the cap side (was 76.8)
+TM_TIP_Z = FLOOR_Z + FLOOR_GAP                            # -66: shaft end, pointing down
+TM_FACE_Z = TM_TIP_Z + TM_SHAFT                           # -42: motor face; the pinion (teeth -65 to -55, hub above) hangs below it
+TM_TOP_Z = TM_FACE_Z + TM_LEN                             # -3
+under_bins = trough - FLOOR_GAP - GAP                     # 64: floor to the bins' underside, less the two gaps
+
+check("0027 track motor: body + shaft upright under the bins (mm)", TM_LEN + TM_SHAFT, under_bins, TM_LEN + TM_SHAFT <= under_bins,
+      f"17HS15-1504S1; top at z {TM_TOP_Z:.0f}, {-TM_TOP_Z:.0f} mm under the bins")
+check("0027 track motor: S-026 (48 mm) upright under the bins", MOTOR_LEN + TM_SHAFT, under_bins, MOTOR_LEN + TM_SHAFT > under_bins,
+      "does NOT fit, on any side of the mast: reason the track motor is the 39 mm one")
+axis_y_max = LIFT_MOTOR_Y[0] - GAP + PIN_R - MODULE       # 203.35: furthest back the axis can be with the rack clear of the lift motor
+check("0027 track motor: could its body stand wholly in the corridor (front face behind y 194)", axis_y_max - MOTOR_SQ / 2, depth, axis_y_max - MOTOR_SQ / 2 < depth,
+      "does NOT: any NEMA 17 on this pinion reaches under the bins, so its height is limited there. Growing the cap alone (ADR-0027 clause 5) could not fix S-026")
+check("0027 track motor: room under the reach motor at the lowest pick (mm)", mot_bottom - GAP - TM_TIP_Z, TM_LEN + TM_SHAFT, mot_bottom - GAP - TM_TIP_Z < TM_LEN + TM_SHAFT,
+      "does NOT fit under it: so the motor stands beyond the reach motor and the cap grows")
+check("0027 track motor: clear of the reach motor along the wall (mm)", TM_X0 - (mot_x0 + R11_SQ), GAP, TM_X0 - (mot_x0 + R11_SQ) >= GAP - 1e-9)
+check("0027 track motor: clear of the track rail's saddles (mm)", TM_Y - MOTOR_SQ / 2 - SADDLE_Y1, GAP, TM_Y - MOTOR_SQ / 2 - SADDLE_Y1 >= GAP)
+check("0027 track motor: clear of the back cover (mm)", (depth + clear) - (TM_Y + MOTOR_SQ / 2), GAP, (depth + clear) - (TM_Y + MOTOR_SQ / 2) >= GAP)
+check("0027 track motor: top under the bins (mm)", -TM_TOP_Z, GAP, -TM_TOP_Z >= GAP, "it is under the rear pocket row from y 181.9 to 194")
+check("0027 rack curb: tooth tips clear of the lift motor's sweep (mm)", LIFT_MOTOR_Y[0] - RACK_TIP_Y, GAP, LIFT_MOTOR_Y[0] - RACK_TIP_Y >= GAP,
+      "the curb is in front of the corridor, where only the wheels pass above it")
+check("0027 rack curb: top under the cart's rear wheels (mm)", WHEEL_Z0 - CURB_TOP, GAP, WHEEL_Z0 - CURB_TOP >= GAP)
+check("0027 rack curb: front face behind the saddles (mm)", CURB_Y0 - SADDLE_Y1, GAP, CURB_Y0 - SADDLE_Y1 >= GAP)
+check("0027 rack curb: plastic behind the tooth roots (mm)", RACK_TIP_Y - 2.25 * MODULE - CURB_Y0, 8.0, RACK_TIP_Y - 2.25 * MODULE - CURB_Y0 >= 8.0)
+check("0027 pinion: front edge clear of the saddles (mm)", TM_Y - PIN_OD / 2 - SADDLE_Y1, GAP, TM_Y - PIN_OD / 2 - SADDLE_Y1 >= GAP)
+check("0027 pinion: overall length on the shaft (mm)", PIN_LEN, TM_SHAFT - 2.0, PIN_LEN <= TM_SHAFT - 2.0, "2 mm for the motor's boss")
+
+# the pinion on rack over the whole travel; the cap carries a rack stub and grows
+STRIKER_GAP = 5.0               # mm [assumed] ADR-0027 section 6: wall-end switch lever to the striker with the mast at the last column
+SW_OVER = 1.0                   # mm [assumed] travel after the wall-end switch trips (D2F overtravel 0.55 min, stopping distance)
+HOME_OVER = 3.0                 # mm [assumed] travel left of the well while homing
+MESH_HALF = 2 * RACK_PITCH      # rack wanted each side of the pinion's axis: two teeth
+STUB_TEETH = 22                 # teeth of the rack stub on the cap's base [assumed design value]
+STUB_L = STUB_TEETH * RACK_PITCH                          # 68.9 mm
+CAP_W_0027 = 82.0               # mm the end cap's new width [assumed design value]; was 50 (params.py ENCLOSURE_ENDCAP_MM, which sim and cad change)
+pin_home = -well_from_edge - HOME_OVER + TM_XC            # 45.85: the pinion's axis at home, over base 1
+check("0027 pinion on rack at home: axis less two teeth, from the first base's left edge (mm)", pin_home - MESH_HALF, 0.0, pin_home - MESH_HALF >= 0.0,
+      "the tower base needs no rack")
+for n in N_COLS:
+    face = n * bin_w
+    pin_far = face - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + TM_XC
+    check(f"0027 pinion on rack at the striker, {n} columns: past the last face (mm)", pin_far + MESH_HALF - face, STUB_L, pin_far + MESH_HALF - face <= STUB_L,
+          f"on the cap's stub; {STUB_L - (pin_far + MESH_HALF - face):.1f} mm spare")
+    check(f"0027 pinion at the striker, {n} columns, with NO stub on the cap", pin_far - face, 0.0, pin_far - face > 0.0, "runs OFF the rack: reason for the stub")
+cap_need_0027 = TM_X1 - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + GAP + P.ENCLOSURE_SHELL_MM
+check("0027 end cap width needed (mm)", cap_need_0027, CAP_W_0027, cap_need_0027 <= CAP_W_0027 + 1e-9, f"was {P.ENCLOSURE_ENDCAP_MM:.0f}: a HEADLINE change")
+check("0027 end cap: rack stub inside it (mm)", STUB_L, CAP_W_0027 - P.ENCLOSURE_SHELL_MM, STUB_L + GAP <= CAP_W_0027 - P.ENCLOSURE_SHELL_MM)
+check("0027 end cap prints (mm)", CAP_W_0027, 250, CAP_W_0027 <= 250)
+check("0027 tower width needed: unchanged (mm)", tower_need, P.ENCLOSURE_TOWER_MM, tower_need <= P.ENCLOSURE_TOWER_MM, "nothing new rides on the tower side")
+WHEEL_X = 22.5                  # mm [assumed] a wheel's axle from the mast centre along the wall (65 mm plate)
+on_rail = P.PITCH_X_MM / 2 - STRIKER_GAP - SW_OVER - WHEEL_X
+check("0027 cart wheels still on the track rail at the striker: rail left past the axle (mm)", on_rail, 5.0, on_rail >= 5.0, "rails end flush with the last column")
+width_0027 = {n: P.ENCLOSURE_TOWER_MM + n * bin_w + CAP_W_0027 for n in N_COLS}
+travel_0027 = {n: n * bin_w - P.PITCH_X_MM / 2 + well_from_edge for n in N_COLS}
+check("0027 track travel at 3 columns against the twin (mm)", travel_0027[3], P.TRAVEL_X_MM, abs(travel_0027[3] - P.TRAVEL_X_MM) < 0.01)
+strike_0027 = {n: travel_0027[n] + STRIKER_GAP for n in N_COLS}
+
+# the drive: resolution, torque, and the mesh across a seam
+rot_dist_x = PIN_T * RACK_PITCH                           # 62.61 mm a turn
+step_x = rot_dist_x / (200 * 16)
+check("0027 track step against the placing budget (mm)", step_x, 0.75, step_x <= 0.75 / 20)
+TRACK_KG = 2.5 + TM_KG + 0.03   # kg moved along the wall: 2.5 [assumed] ADR-0003, plus the riding motor [verified] and pinion [assumed]
+TRACK_DRAG_N = 3.0              # N [assumed] wheels, the cable loop sliding in its lane, the pinion's own friction; B-006 and B-002 stage 2
+need_x = TRACK_KG * REACH_ACCEL / 1000.0 + TRACK_DRAG_N
+have_x = TM_NM * SPEED_TORQUE / (PIN_R / 1000.0)
+check("0027 track drive: force margin at speed", have_x / need_x, 2.0, have_x / need_x >= 2.0,
+      f"needs {need_x:.1f} N at {REACH_ACCEL:.0f} mm/s2, has {have_x:.1f} N at {SPEED_TORQUE} of holding torque; stall {TM_NM / (PIN_R / 1000.0):.0f} N")
+SEAM_TOL = 0.15                 # mm [assumed] ADR-0027: tooth spacing across a seam; B-006 measures
+CENTRE_TOL = 0.2                # mm [assumed] ADR-0027: rail in its saddles against the curb on the same base
+WHEEL_PLAY = 0.05               # mm [assumed] play at one wheel row
+WHEEL_SPAN_X = 2 * WHEEL_X      # 45 mm between the wheel rows along the wall
+yaw_give = WHEEL_PLAY * TM_XC / WHEEL_SPAN_X              # the cart turning in its wheel play, seen at the pinion
+arm_len = TM_XC - PLATE / 2                               # 53.35: the motor's mount reaching out from the cart
+sep_n = need_x * math.tan(math.radians(20))               # the mesh pushing pinion and rack apart
+arm_give = sep_n * arm_len ** 3 / (3 * (E_PLA / CREEP) * (6 * 15 ** 3 / 12))   # a printed 15 x 6 mm arm as the worst mount [assumed]
+centre_err = CENTRE_TOL + yaw_give + arm_give
+BACKLASH_NOM = 0.45             # mm [assumed design value] drawn into the centre distance; was "about 0.25" in ADR-0027
+lash_swing = 2 * math.tan(math.radians(20)) * centre_err
+lash_lo, lash_hi = BACKLASH_NOM - lash_swing, BACKLASH_NOM + lash_swing
+pitch_drift = 2 * (math.pi * MODULE - RACK_PITCH)         # the rack is 0.36 % short of the pinion's pitch: over two teeth in mesh
+check("0027 mesh across a seam: least backlash against the seam's tooth-spacing error (mm)", lash_lo, SEAM_TOL + pitch_drift, lash_lo >= SEAM_TOL + pitch_drift,
+      f"so the pinion cannot bind at a seam {SEAM_TOL} mm out; backlash {lash_lo:.2f} to {lash_hi:.2f} (centre distance +-{centre_err:.2f})")
+ARRIVE_REPEAT = 0.05            # mm [assumed] repeatability when always arriving from the same side
+place_x = step_x + ARRIVE_REPEAT + SEAM_TOL + pitch_drift
+check("0027 placing along the wall, one-sided arrival, a seam re-made and not recalibrated (mm)", place_x, 0.75, place_x <= 0.75,
+      "inside ICD-01's +-0.75")
+check("0027 placing along the wall WITHOUT one-sided arrival (mm)", place_x + lash_hi, 0.75, place_x + lash_hi > 0.75,
+      "does NOT hold: arriving from one side is a requirement on fw and app, not an option")
+wheel_n = (need_x * (PITCH_LINE_Y - TRACK_Y) + sep_n * TM_XC) / WHEEL_SPAN_X
+check("0027 drive's turning moment on the cart: force at a wheel row (N)", wheel_n, 50.0, wheel_n <= 50.0, "[assumed limit]; the pinion is 28 mm behind the rail and 86 mm along it")
+
+# the joint frame: one printed L per column seam (ADR-0027 section 2)
+POST_T, POST_W, POST_H = 6.0, 20.0, 200.0   # mm [assumed design value] post: 3 mm in the back covers' plane (y 241 to 244) and 3 mm proud of it
+STRUT_T, STRUT_W = 5.0, 20.0                # mm strut in the lids' thickness (ADR-0018 as drawn: 5 mm)
+FRAME_Y = (-2.0, depth + clear + P.ENCLOSURE_SHELL_MM + (POST_T - 3.0))   # -2 (1 mm back from the front face) to 247
+FRAME_Z = (0.0, P.BLOCKS_HIGH * P.PITCH_Z_MM + STRUT_T)                   # 0 (the base's rear wall) to 205
+check("0027 joint frame prints in one piece: front to back (mm)", FRAME_Y[1] - FRAME_Y[0], 250, FRAME_Y[1] - FRAME_Y[0] <= 250 - 1.0, "1 mm inside the A1 design limit")
+check("0027 joint frame prints in one piece: height (mm)", FRAME_Z[1] - FRAME_Z[0], 250, FRAME_Z[1] - FRAME_Z[0] <= 250 - 1.0)
+TOP_LOAD_KG = 5.0               # kg on a lid's rear edge right over a post: ADR-0018's figure (T-0153 restates it as about 2)
+post_n = (TOP_LOAD_KG + 0.332 + 0.1) * g                  # + one lid's worth of rear edges (332 g, T-0124) and 216 mm of rail [assumed 0.1 kg]
+def post_buckle_n(t):
+    return math.pi ** 2 * (E_PLA / CREEP) * (POST_W * t ** 3 / 12) / POST_H ** 2   # pinned both ends, creep modulus: the careful reading
+check("0027 joint frame post: buckling load over 5 kg on top, times", post_buckle_n(POST_T) / post_n, 2.0, post_buckle_n(POST_T) / post_n >= 2.0,
+      f"{post_buckle_n(POST_T):.0f} N against {post_n:.0f} N")
+check("0027 joint frame post as a plain 3 mm strip", post_buckle_n(3.0) / post_n, 2.0, post_buckle_n(3.0) / post_n < 2.0,
+      f"does NOT carry it ({post_buckle_n(3.0):.0f} N): reason the post stands 3 mm proud of the back covers")
+check("0027 machine depth at a post (mm)", FRAME_Y[1] + P.ENCLOSURE_SHELL_MM, 250, FRAME_Y[1] + P.ENCLOSURE_SHELL_MM <= 250, "247 elsewhere")
+vary_0027 = max(vary, max(guide_new.values()) - min(guide_new.values()))
+strut_len = MAST_Y                                         # bin front to the rail's centre
+front_give = shelf_mm_per_n / stiffer_used * CREEP         # the bin fronts with land webs, after creep (as ADR-0027 section 2)
+strut_give = strut_len / ((E_PLA / CREEP) * STRUT_T * STRUT_W)
+frame_give = front_give + strut_give
+check("0027 joint frame: cup height change from its give (um)", vary_0027 * frame_give * arm * 1000, TOUCH_SD * 1000 / 2, vary_0027 * frame_give * arm < TOUCH_SD / 2,
+      f"{front_give * 1000:.1f} um/N bin fronts + {strut_give * 1000:.1f} strut; half of TH-H2. The clip joint and lintel are not in it: B-005")
+span_starter = bin_w - (rail_x0 + SOCKET_L / 2)            # tower socket's centre to the first frame
+piece_give = max(bin_w, span_starter) ** 3 / (48 * E_ALU * RAIL_I)
+check("0027 top rail between two supports: cup height change (um)", vary_0027 * (frame_give + piece_give) * arm * 1000, TOUCH_SD * 1000 / 2,
+      vary_0027 * (frame_give + piece_give) * arm < TOUCH_SD / 2, f"longest span {max(bin_w, span_starter):.0f} mm, the same at 2, 3 and 4 columns")
+RAIL_STARTER, RAIL_ADDON = bin_w * 2 - rail_x0, bin_w     # 543 and 216 mm
+check("0027 rail pieces: starter (mm)", RAIL_STARTER, 543.0, abs(RAIL_STARTER - 543.0) < 0.01)
+
+# the cable loop in the starter's floor, one chain for 2, 3 and 4 columns (ADR-0027 section 4)
+LOOP_FIX_X = 425.0              # mm [assumed design value] fixed end, 7 mm inside the starter's right face
+LANE_FIX_Y, LANE_MOVE_Y = (85.0, 100.0), (138.0, 153.0)   # mm [assumed design value] floor lanes: fixed run, moving run
+LOOP_R = (sum(LANE_MOVE_Y) - sum(LANE_FIX_Y)) / 4         # 26.5: half the distance between the lanes' centres
+LOOP_ARM_X = 44.0               # mm [assumed design value] the chain's moving end, from the mast centre toward the cap: an arm between the cart plate and the track motor
+CHAIN_LEN = 600.0               # mm [assumed design value]; S-039 is 1 m
+LOOP_MARGIN = 5.0               # mm [assumed] the bend's outside to the tower base's end wall
+def loop_bend_x(x_move, length=CHAIN_LEN):
+    """x where the bend starts (its straight runs end), for the moving end at x_move."""
+    return (LOOP_FIX_X + x_move + math.pi * LOOP_R - length) / 2
+check("0027 cable loop radius against the chain's rated radius (mm)", LOOP_R, CHAIN_RATED_BEND, LOOP_R >= CHAIN_RATED_BEND and LOOP_R >= TUBE_RATED_BEND)
+check("0027 cable loop: moving lane in front of the saddles, clear of curb and motor (mm)", SADDLE_Y1 - 24.0 - LANE_MOVE_Y[1], 0.0, LANE_MOVE_Y[1] <= SADDLE_Y1 - 24.0 and LANE_MOVE_Y[1] < CURB_Y0)
+check("0027 cable loop: arm between the cart plate and the track motor (mm)", TM_X0 - (LOOP_ARM_X + 7.5), GAP, PLATE / 2 + GAP <= LOOP_ARM_X - 7.5 and LOOP_ARM_X + 7.5 + GAP <= TM_X0,
+      "a 15 mm arm at y 138 to 153, in front of the rail; the reach motor is behind it in the corridor")
+home_move = -well_from_edge - HOME_OVER + LOOP_ARM_X
+bend_home = loop_bend_x(home_move)
+check("0027 cable loop at home: bend left of the moving end (mm)", home_move - bend_home, 0.0, bend_home <= home_move)
+check("0027 cable loop at home: bend inside the tower base (mm)", bend_home - LOOP_R - wall_x0, LOOP_MARGIN, bend_home - LOOP_R - wall_x0 >= LOOP_MARGIN)
+slide = {}
+for n in N_COLS + (5,):
+    far_move = n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + LOOP_ARM_X
+    bend_far = loop_bend_x(far_move)
+    slide[n] = far_move - bend_far
+    if n in N_COLS:
+        check(f"0027 cable loop at the striker, {n} columns: bend short of the fixed end (mm)", LOOP_FIX_X - bend_far, 0.0, bend_far <= LOOP_FIX_X,
+              f"moving run lying in its lane: {slide[n]:.0f} mm")
+    else:
+        check("0027 cable loop at 5 columns", LOOP_FIX_X - bend_far, 0.0, bend_far > LOOP_FIX_X, "does NOT reach: one starter serves at most four columns")
+chain_lo = max(LOOP_FIX_X - home_move, (4 * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + LOOP_ARM_X) - LOOP_FIX_X) + math.pi * LOOP_R
+chain_hi = LOOP_FIX_X + home_move + math.pi * LOOP_R - 2 * (wall_x0 + LOOP_MARGIN + LOOP_R)
+check("0027 cable loop: 600 mm chain inside the range that serves 2 to 4 columns (mm)", CHAIN_LEN, chain_hi, chain_lo <= CHAIN_LEN <= chain_hi, f"{chain_lo:.0f} to {chain_hi:.0f}")
+
+# what may stand in the trough: nothing. The 24 V jack ADR-0027 put on base 2's rear wall is 38 mm deep.
+JACK_DEPTH = 38.0               # mm [assumed] ADR-0027 section 5
+behind_cart = (depth + clear) - (MAST_Y + RAIL / 2)       # 2: back cover's inner face to the mast foot and drop bracket
+check("0027 a 38 mm jack on a base's rear wall, behind the cart", JACK_DEPTH, behind_cart, JACK_DEPTH > behind_cart,
+      "does NOT fit: the cart sweeps to 2 mm from the rear wall along every base. The jack goes on the tower base's left end wall, in front of y 85 (elec, T-0071; T-0089)")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_0027:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+print(f"ADR-0027 track drive: 17HS15-1504S1 (39 mm) upright, shaft down, axis x +{TM_XC:.2f} from the mast, y {TM_Y:.0f}; body x +{TM_X0:.1f} to +{TM_X1:.1f}, "
+      f"y {TM_Y - MOTOR_SQ / 2:.2f} to {TM_Y + MOTOR_SQ / 2:.2f}, z {TM_FACE_Z:.0f} to {TM_TOP_Z:.0f}; shaft end z {TM_TIP_Z:.0f}; pinion teeth z {TM_TIP_Z + 1:.0f} to {TM_TIP_Z + 1 + PIN_FACE:.0f}")
+print(f"rack: {RACK_TEETH} teeth in {bin_w:.0f} mm, pitch {RACK_PITCH:.4f} ({(1 - RACK_PITCH / (math.pi * MODULE)) * 100:.2f} % under the pinion's); curb y {CURB_Y0:.0f} to the tips at {RACK_TIP_Y:.0f}, "
+      f"pitch line y {PITCH_LINE_Y:.0f}, z {FLOOR_Z:.0f} to {CURB_TOP:.0f}; cap stub {STUB_TEETH} teeth = {STUB_L:.1f} mm; rotation_distance {rot_dist_x:.2f}, {step_x * 1000:.1f} um a microstep")
+print("widths: tower {:.0f} + N x {:.0f} + cap {:.0f}: ".format(P.ENCLOSURE_TOWER_MM, bin_w, CAP_W_0027)
+      + ", ".join(f"{n} columns {width_0027[n]:.0f} mm, travel {travel_0027[n]:.0f}, striker at {strike_0027[n]:.0f}" for n in N_COLS)
+      + f"; rails {RAIL_STARTER:.0f} mm in the starter and {RAIL_ADDON:.0f} mm per add-on")
+print(f"joint frame: {FRAME_Y[1] - FRAME_Y[0]:.0f} x {FRAME_Z[1] - FRAME_Z[0]:.0f} mm L, {STRUT_W:.0f} wide; post {POST_W:.0f} x {POST_T:.0f} buckles at {post_buckle_n(POST_T):.0f} N "
+      f"(x{post_buckle_n(POST_T) / post_n:.1f} over {TOP_LOAD_KG:.0f} kg, x{post_buckle_n(POST_T) / ((2.0 + 0.432) * g):.1f} over 2 kg); give {frame_give * 1000:.1f} um/N, "
+      f"{vary_0027 * frame_give * arm * 1000:.1f} um at the cup for a working change of {vary_0027:.2f} N")
+print(f"cable loop: fixed end x {LOOP_FIX_X:.0f}, radius {LOOP_R}, chain {CHAIN_LEN:.0f} mm (works from {chain_lo:.0f} to {chain_hi:.0f}); bend at home reaches x {bend_home - LOOP_R:.0f}; "
+      + "moving run in its lane at the striker: " + ", ".join(f"{n} columns {slide[n]:.0f} mm" for n in N_COLS))
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))
 print("section check passed")

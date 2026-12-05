@@ -5,10 +5,10 @@ Lanes affected: mech, cad, elec, fw, app, sim, bom, demo, docs, qa, vision
 Tier: **headline**. It realises Tyler's override O-5 of 2026-12-05 (requirements R10, R12, R15, R16) and changes what
 he sees, buys and handles: the machine is a **starter** (lift tower plus two columns) and **add-on columns**; a narrow
 fixed **joint frame** shows across the top and down the back at every column's right edge; the track is driven by a
-**pinion on a motor that rides the cart**, not a belt; one starter serves a wall of **at most four columns**.
+**pinion on a motor that rides the cart**, not a belt; one starter serves a wall of **at most four columns**; the end cap is **82 mm wide** (Amendment 1; was 50), so the machine is 634, 850 or 1,066 mm wide.
 The fits, tooth form, latch and contact part are incremental.
 
-Run: R-20261205-1825-worker (T-0155). Amends ADR-0003 (track drive), ADR-0015 (the note "no rail per bin") and
+Run: R-20261205-1825-worker (T-0155). **Amended by T-0166 (R-20261205-2328-worker): see "Amendment 1" at the end; the track motor, the end cap's width and the outside widths changed.** Amends ADR-0003 (track drive), ADR-0015 (the note "no rail per bin") and
 ADR-0016 ("Growing the wall", the track row, Amendment 2 parts B3 and B5). Nothing here is measured or drawn.
 Frame: ADR-0016's bin frame (x from the first bin's left edge, y from the front of the pocket block, z from the
 underside of the bottom bins). `N` is the number of bin columns; the starter is `N = 2`, the MVP `N = 3`.
@@ -71,12 +71,12 @@ first". That is where we are. Against ADR-0003's three objections to a printed r
 | A second source | McMaster 2664N485: module 1, **30 teeth**, 5 mm bore, brass, 6 mm face, set screw, $27.89, in stock. Not a drop-in: the motor moves 5 mm and steps per mm change | [verified: https://www.mcmaster.com/product/2664N485/, 2026-12-05] |
 | A plastic pinion (kinder to the rack) | RS PRO 521-7506, acetal, module 1, 20 teeth, 5 mm bore, 6 mm face, £5.84: sold from the UK | [verified: https://uk.rs-online.com/web/p/spur-gears/5217506?gb=s, 2026-12-05] |
 | Rack | Printed in one piece with the base floor: a curb about 16 mm high along the trough, teeth on its rear face, tooth form in the print's flat plane (no overhang). 69 teeth, face 10 mm | [assumed]; `cad` |
-| Motor | The same NEMA 17 (S-026), upright on the cart, shaft down, on the reach motor's side of the mast, body wholly below the bins (z −49 to −1), in the row the retriever already occupies (76.8 mm each side of the mast) | [assumed]; `mech` checks it against the reach motor's lowest position |
-| **Open before drawing** (review, R-20261205-2131-synth) | As placed, at X + 55.65, the pinion stands 19.65 mm past the last column's face when the mast is at the last pocket column (24.65 mm at the striker), where the rack ends; and the motor body (48 mm) plus its 24 mm shaft, or the 20 mm long pinion, exceed the 66 mm under the bins. The 16 mm rack curb may also meet the lift motor's sweep (y 196.5 to 238.8 from z −64). `mech` moves the motor or gives the cap a rack stub (T-0166); until then "the cap is passive" and "tower and cap widths unchanged" are `[assumed]`, and revisit clause 5 (+42 mm each) is the likely outcome | [derived]; shaft and pinion lengths [verified: register S-026 page and the Zoro SS1-20A page, 2026-12-05] |
-| Tower and cap width | **Unchanged**, 120 and 50 mm, because the motor sits inside the existing row | [derived from assumed] |
+| Motor | **Amendment 1:** a 39 mm NEMA 17, StepperOnline 17HS15-1504S1 (45 N cm, 1.5 A, shaft 24 mm, 280 g; $9.13, 52 in stock in China, no US price shown), upright on the cart, **shaft down**, beyond the reach motor on the cap side: axis 85.85 mm from the mast centre at y 203, body z −42 to −3. S-026 (48 mm body + 24 mm shaft = 72 mm) cannot stand upright in the 66 mm under the bins, and the rack can only be reached from under them | [verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05]; place [derived], `lanes/mech/section_check.py` |
+| Rack curb | **Amendment 1:** y 180 to tooth tips at 194, 13 mm high (z −67 to −54): in front of the corridor, 2.35 mm from the lift motor's sweep | [derived] |
+| Tower and cap width | **Amendment 1: tower unchanged at 120 mm; the cap grows from 50 to 82 mm** and carries a 22-tooth rack stub, because the motor stands 107 mm from the mast centre and the pinion is 56 mm past the last face at the striker | [derived from assumed] |
 | Travel per motor turn | 20 × 3.1304 = 62.61 mm: 51.1 microsteps per mm, **0.020 mm a microstep** (belt: 0.0125) | [derived] |
-| Force at stall | 0.59 N m on a 10 mm radius: 59 N (belt: 93 N). Accelerating 2.5 kg at 2 m/s² needs 5 N | [derived; motor verified in ADR-0005, mass assumed in ADR-0003] |
-| Pinion to rack distance | Set by the rail in its saddles against the curb on the same base: ±0.2 mm `[assumed]`, which moves backlash by ±0.15 mm. If B-006 shows that is too much, the motor goes on a sprung pivot | [derived from assumed] |
+| Force at stall | **Amendment 1:** 0.45 N m on a 10 mm radius: 45 N (belt: 93 N). Moving 2.8 kg at the configured 1 m/s² against 3 N of drag `[assumed]` needs 5.8 N; 13.5 N is there at 0.3 of holding torque, 2.3 times | [derived; motor verified above; mass and drag assumed] |
+| Pinion to rack distance | Set by the rail in its saddles against the curb on the same base: ±0.2 mm `[assumed]`, which moves backlash by ±0.15 mm. **Amendment 1:** the motor is 86 mm out from the cart, so wheel play and the mount add ±0.14 mm: ±0.34 mm in all, backlash 0.20 to 0.70 mm around a drawn 0.45 (not 0.25), so that a seam 0.15 mm out cannot bind. If B-006 shows that is too much, the motor goes on a sprung pivot | [derived from assumed] |
 | What leaves the design | The track belt (about 1.6 m), its pulley, the idler in the cap, the track motor's seat in the tower base, belt tensioning | none of them has a register row yet |
 
 ## 2. The rails
@@ -147,7 +147,7 @@ about 250 × 205 mm, about 20 mm wide `[assumed]`.
 | --- | --- | --- | --- |
 | Strut, in the lids' 5 mm thickness (z 200 to 205), from a hook over the top bin's front to the rail | Takes the mast's backward push (1.7 to 2.65 N) in tension to the bin fronts | The bin fronts give 38.9 µm/N as drawn without webs; with ADR-0016's land webs (5.5 times stiffer) and doubled for creep, **14.1 µm/N: 7.7 µm at the cup against 15** | [derived from assumed]. The clip joint and the lintel are not in that figure: **B-005 measures them** |
 | Rib under the strut's rear end, in the top slot of both rail ends, with a snap | Holds the two rail ends in line and up | the wedge rib above | [assumed] |
-| Post, in the plane of the back covers (y 241 to 244), standing on the base's rear wall | Carries the weight: about 0.1 kg of rail, the rear edges of two lids, and whatever is put on top | A plain 3 × 20 mm strip buckles at 33 N: `mech` sizes it (wider, or a rib 3 mm proud of the back) with T-0153's lid load | [derived from assumed] |
+| Post, standing on the base's rear wall | Carries the weight: about 0.1 kg of rail, the rear edges of two lids, and whatever is put on top | **Amendment 1: 20 × 6 mm, y 241 to 247, so 3 mm proud of the back covers.** It buckles at 133 N with the creep modulus, 2.5 times 5 kg on top; a plain 3 mm strip would carry 17 N | [derived from assumed] `section_check.py` |
 | What breaks it | The clip joint and lintel giving more than 13 µm/N on top of the necks; a lid load the post cannot carry | — | — |
 
 Consequences Tyler would see: a 20 mm fixed rib across the top and down the back at each column's right edge; lids
@@ -171,7 +171,8 @@ last column and cap:
 
 **The end cap** (cap base, two cap segments, cap lid) comes off the old end and goes onto the new one. It carries no
 rail, no idler, no socket and no wiring except a link that closes the cover loop and the sensor of its own lid. It
-gains one printed **striker** on its base, which the cart's wall-end switch meets (section 6). It stays 50 mm wide.
+gains one printed **striker** on its base, which the cart's wall-end switch meets (section 6), and **a rack stub of
+22 teeth (68.9 mm)**, because the pinion runs 56 mm past the last column's face. **It is 82 mm wide (Amendment 1; was 50).**
 
 **Adding a column** (replaces "A bin sideways" in ADR-0016):
 
@@ -179,8 +180,10 @@ gains one printed **striker** on its base, which the cart's wall-end switch meet
 2. Take off the cap: lid, two segments, base. The cover loop opens; nothing can move.
 3. Push the new base against the last one until the latch closes. Its track rail piece, already in its saddles,
    rides onto the wedge rib and springs against the rail before it. Its rack meets the rack before it.
-4. Bottom bin; upper bin on the prop, clips, prop out. Joint frame, with the top rail piece on its rib, onto the
-   right edge; the piece's left end goes onto the rib of the frame before it.
+4. Bottom bin; upper bin on the prop, clips, prop out. Joint frame, with the top rail piece already snapped on its
+   rib, onto the right edge: left end first, up under the rib of the frame before it, then the frame down onto the
+   bin front and the base's rear wall. **The top rail is placed by hand with its frame; only the track rail joins
+   by itself** (Amendment 1).
 5. Lid and back cover. Cap onto the new end. The cover loop closes.
 6. The machine homes, drives to the cap, finds one more column, calibrates it and touches its twelve pockets
    (section 6). No configuration is edited and nothing is cut, replaced or re-routed.
@@ -218,7 +221,7 @@ back cover, which is passive, belongs to that column, and connects by the joint'
 | Tee | 37 × 25 × 10 | 45 × 30 × 15 | Base 2 (was x 500) | [assumed] |
 | Vacuum sensor | 17.8 × 16.7 × 7.5 | 25 × 25 × 12 | Base 1 | [verified: demo/components.json] |
 | Light regulator | 25 × 25 × 10 | 35 × 35 × 15 | Base 1 | [assumed], not chosen |
-| 24 V jack | 14 × 38 × 12 | 20 × 40 × 15 | Rear wall of base 2 (**was in the cap's back wall**) | [assumed] |
+| 24 V jack | 14 × 38 × 12 | 20 × 40 × 15 | **Amendment 1: the tower base's left end wall, in front of y 85.** Not a rear wall: the cart sweeps to 2 mm from the rear wall of every base (**was in the cap's back wall**) | [assumed]; `elec` (T-0071), T-0089 |
 | **Sum** | | **270 cm² of floor, 790 cm³** | | [derived] |
 | Room: two front compartments, y 0 to 83 | 2 × 210 × 83 × 67 | **349 cm² of floor, 2,336 cm³** | | [derived from `bin_shell.py`] |
 | Room on the decks over the loop, y 85 to 125, 47 mm high | | 168 cm² more | | [derived] |
@@ -274,9 +277,9 @@ All `[derived from assumed]`: 100 cards a pocket, 12 positions a column, 7 kept 
 
 | Wall | Outside width | Track travel | Storage pockets | Cards, full / at 85 % |
 | --- | --- | --- | --- | --- |
-| **Starter, 2 × 2** | 602 mm | 433 mm | 17 | 1,700 / 1,445 |
-| **MVP, starter + 1** | 818 mm | 649 mm | 29 | 2,900 / 2,465 |
-| Starter + 2 (the most one starter serves) | 1,034 mm | 865 mm | 41 | **4,100 / 3,485** |
+| **Starter, 2 × 2** | 634 mm (was 602) | 433 mm | 17 | 1,700 / 1,445 |
+| **MVP, starter + 1** | 850 mm (was 818) | 649 mm | 29 | 2,900 / 2,465 |
+| Starter + 2 (the most one starter serves) | 1,066 mm (was 1,034) | 865 mm | 41 | **4,100 / 3,485** |
 | Each add-on column | + 216 mm | + 216 mm | + 12 | + 1,200 / + 1,020 |
 
 **The starter alone keeps the lift tower and the input/output bin.** The tower is where the retriever changes
@@ -294,7 +297,12 @@ column (53 pockets, 4,505). Before O-5 the route to 4,000 was a third level; tha
    only one left is making the lids' plane a fixed frame.
 3. Tyler wants more than four columns: the cable stowage (section 4).
 4. Tyler reads R15 literally (screen or sensors in the base): ADR-0025 and ADR-0018 reopen.
-5. The riding motor does not fit under the reach motor: the tower and cap each grow by up to 42 mm.
+5. ~~The riding motor does not fit under the reach motor: the tower and cap each grow by up to 42 mm.~~ **Happened
+   (Amendment 1): the cap grew 32 mm, the tower did not.** Now: the reach motor moves or shrinks (T-0164, T-0168) so
+   that nothing of the lift comes below z −1 at x +34.5 to +76.8 from the mast and y 182 to 224; then the track
+   motor moves in beside the cart plate and the cap goes back to 52 mm.
+6. B-002 or B-006 shows 45 N cm is too little for the track: no stronger NEMA 17 fits (a 48 mm body is 9 mm too
+   tall); the next step is a 15-tooth pinion or a lower track acceleration.
 
 ## What this asks of other lanes
 
@@ -313,3 +321,59 @@ column (53 pockets, 4,505). Before O-5 the route to 4,000 was a third level; tha
 - **`demo`:** show the starter, a column being pushed on, the rails and rack meeting, the cap moving, the cart
   driving to the cap and the count changing.
 - **`docs`:** "adding a column" in the user guide; **`qa`:** B-006 and a pass mark for the joint.
+
+## Amendment 1 (T-0166, R-20261205-2328-worker, 2026-12-05): where the track motor goes, and what it costs
+
+Tier: **headline** for the cap's width and the outside widths; the rest is incremental. All of it is arithmetic in
+`lanes/mech/section_check.py` (block "T-0166"), each line a check that fails if a figure moves. Nothing is drawn.
+
+**What was wrong.** The review of T-0155 found the motor did not fit as placed. It is worse than a matter of
+place: with the pinion's axis upright (which the rack's printed tooth form needs), **the registered motor cannot be
+used for the track at all.**
+
+| Constraint | Figure | Tag |
+| --- | --- | --- |
+| The rack must be in front of the corridor | The lift motor rides the cart at y 196.35 to 238.65 from z −64, 3 mm over the floor, along every base; the drop bracket, mast foot and cart plate fill the rest of the corridor to 2 mm from the rear wall. A fixed rack fits only between the saddles (y 177) and y 194.35 | [derived: `cad/parts/retriever_envelope.py`] |
+| So the pinion's axis is at y 203.35 or less | and any NEMA 17 on it reaches forward to y 182, under the rear pocket row | [derived] |
+| Under the bins there is 66 mm | S-026 is 48 + 24 = 72 mm, shaft up or down. Growing the cap (old clause 5) would not have helped | [verified: register S-026]; [derived] |
+| Beside the cart plate the reach motor comes down to z −21.2 | 42.8 mm is left under it: no NEMA 17 with a 24 mm shaft fits there either | [derived: Amendment 3 of ADR-0016] |
+
+**Decision.** (1) The track motor is the 39 mm motor of the same maker and frame (table in section 1): 39 + 24 = 63 mm
+in 64. (2) It stands beyond the reach motor, 64.7 to 107.0 mm from the mast centre, so the retriever's overhang on
+the cap side grows from 76.8 to 107.0 mm. (3) The cap grows to 82 mm and carries a 22-tooth rack stub; the tower
+base needs no rack (at home the pinion is 46 mm into base 1). (4) The rack curb is at y 180 to 194, 13 mm high.
+
+| Weighed | Verdict |
+| --- | --- |
+| **39 mm motor beyond the reach motor; cap 82 mm** | **Chosen.** One catalogue part swapped for its shorter sibling; the machine 32 mm wider |
+| Motor lying down, rack teeth up on the floor | No. 72 mm of motor and shaft does not fit front to back between the saddles and the rear wall (62 mm), and teeth printed across the layers are the worse tooth |
+| A 20 mm "pancake" motor under the reach motor, cap unchanged | No. About 44 mm in 42.8 and about a third of the torque `[assumed: typical catalogue figures, no page read]` |
+| A 48-tooth pinion, so the motor stands wholly in the corridor | No. The pinion would reach 1.4 mm into the back cover, and the cap grows anyway |
+| Move the reach motor so the track motor fits beside the cart plate | Not this task's to do (T-0164, T-0168 are redrawing the reach). It is the way back to a 52 mm cap: new clause 5 |
+
+**Also settled here** (each a row in the sections above or a check in the script):
+
+- **Mesh across a seam.** Backlash is drawn at 0.45 mm so that its least value (0.20) exceeds the seam's tooth
+  spacing error (0.15 `[assumed]`) plus the rack's short pitch over two teeth (0.02): the pinion cannot bind at a
+  seam. Placing along the wall is 0.24 mm with one-sided arrival even when a seam was re-made and not recalibrated,
+  inside ±0.75; without one-sided arrival it is 0.94 and fails. **One-sided arrival is a requirement.**
+- **Which rack a pocket is placed from.** The pinion is 86 mm right of the cup. The third pocket of every bin
+  column is therefore placed from the **next** base's rack, and the last column's third pocket from the cap's
+  stub. When a column is added or the cap refitted, that pocket column is recalibrated too, not only the new ones.
+- **Joint frame.** One L, 249 × 205 mm, inside the printer's 250 with 1 mm to spare, not split. Post 20 × 6 mm,
+  3 mm proud of the back covers (depth 250 mm at a post, 247 elsewhere). Give 15.7 µm/N, 12.8 µm at the cup for
+  today's working change of 0.92 N, against 15 (half of TH-H2); 13.9 µm at mid-span. The margin is thin and rests on
+  the land webs and on B-005.
+- **The top rail piece is placed by hand with its joint frame** (step 4). It cannot ride in with the column: the
+  only fixed path to it is the strut at lid height, which goes on after the upper bin. R15's "rail is automatically
+  extended" is met by the track rail and the rack, not by the top rail. A judgment call.
+- **Cable loop.** As section 4, with the moving end on an arm 44 mm toward the cap from the mast. A 600 mm chain
+  works from 536 to 683 mm at 2, 3 and 4 columns; at four columns 485 mm of the moving run lies in its lane (was
+  "about 400"); a fifth column does not reach.
+- **The 24 V jack** cannot be on any base's rear wall (section 5). It is proposed on the tower base's left end wall.
+  That reads R15 as "in the starter", not "under the two columns": a judgment call, `elec`'s to confirm.
+- **Travel and count** are unchanged: 216 N + 1 mm to the last pocket column, the striker 5 mm further.
+
+**Not settled:** the motor's mount (an extension of the drop bracket under the reach motor, z −46 to −42 at the
+motor's face: `cad`); `retriever_envelope.py` still carries a NEMA 17 reach motor and no track motor (`cad`,
+T-0167); whether 45 N cm is enough is `[assumed]` until B-002 stage 2 and B-006.
