@@ -19,6 +19,8 @@ T-0063 built and decides three things that were still open in ADR-0007: which of
 project keeps, what a passing simulation may be quoted as evidence for, and which checks stand between the design
 and hardware. The 3D demo moved to lane `demo` on 2026-12-04 (ADR-0022) and is not covered here.
 
+> **Status note (R-20261205-1809-synth, 2026-12-05).** Merged: T-0042, the synthetic camera (`simulation/camera`, 17 tests): frames to ICD-06's size, deterministic from a seed, three degradation levels, runs on the real twin. It has photographed only stand-in cards; nothing here is evidence about real cards. Review: no CI check runs its tests and its light and glare maps are mirrored across the card (T-0157, priority 1). T-0045 (the G2 suite) now waits only on T-0043. T-0137's rework (fw) will change the twin's touch model in its own pull request.
+
 > **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0140. The twin has ICD-03's bounded two-speed touch and refuses motion after a probe error; `test_icd.py` reads the ICD. 328 tests. G1 is ticked, so T-0045 (F2) waits only on T-0042 and T-0043.
 
 > **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0123. The twin and its clock have the carried-card travel rule, stated once in `movetime.travel_path` and read by the sweep and the replay (twin 302 tests pass, 2 expected failures). Filing is 23.2 s a card (was 22.9); a first deck pull 21.1 h (was 20.8). The firmware does not have the rule yet (T-0122).

@@ -17,7 +17,7 @@ cables are. `fw` writes the Klipper config from it, `app` reads the Pi-side sign
 | Supply | Feeds | Rating | Tag |
 | --- | --- | --- | --- |
 | Mean Well GST90A24-P1M (S-018) | Control board, three motors, pump, valve, lights (through a regulator) | 24 V, 90 W; budget 55 W, 39 % spare | [derived from assumed loads] ADR-0005 |
-| Official Raspberry Pi USB-C supply | Pi 4 and its own loads: camera, vacuum sensor, **touch screen** (section 3a) | 5.1 V, 3.0 A; budget about 1.25 A, 59 % spare | rating [verified: https://www.raspberrypi.com/products/type-c-power-supply/, 2026-12-01] via finding T-0053; budget [derived from partly assumed loads] section 3a |
+| Official Raspberry Pi USB-C supply | Pi 4 and its own loads: camera, vacuum sensor, **touch screen** (section 3a) | 5.1 V, 3.0 A; budget about 1.9 A with the burst allowance (63 % used), 1.25 A without (section 3a) | rating [verified: https://www.raspberrypi.com/products/type-c-power-supply/, 2026-12-01] via finding T-0053; budget [derived from partly assumed loads] section 3a |
 
 Two wall plugs (judgment call C-05). Nothing but the Pi's own loads is powered from the Pi; the light strip never is
 (ADR-0012). The screen (ADR-0025) is one of the Pi's own loads: the maker powers it from the Pi's header and gives it

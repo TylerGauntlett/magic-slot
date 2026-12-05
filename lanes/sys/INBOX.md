@@ -63,3 +63,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0124: ICD-01 says the machine is 273 mm tall; it is drawn at 275; wall pieces 51 → 60 (T-0094 amended) → see `lanes/cad/findings/T-0124.md`
 - from T-0136: G1 ticked this run; re-read S-024 and S-020 first at the order point → see `lanes/bom/findings/T-0136.md`
 - from T-0141: a `fault` journal phase in ICD-05 only if a restart should wait for a person (C-243) → see `lanes/app/findings/T-0141.md`
+- from T-0117: `release/MANIFEST.md`'s firmware row was stale (corrected by the synthesizer this run); OP-10's pin check is half automated (real pins load in CI; the match to ICD-02 is unchecked); `fw-board` is not in the protocol's required-check list → see `lanes/fw/findings/T-0117.md`
+- from T-0149: ICD-04's fault attention kind needs the cause, now including `link_lost` (T-0150 amended) → see `lanes/app/findings/T-0149.md`

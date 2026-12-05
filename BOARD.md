@@ -24,13 +24,11 @@ Gates ticked: G0, G1
 ## Ready
 
 - `T-0137` [fw] P1 — Guard the fast approach of TOUCH EXPECT against a lodged card, and make TOUCH SAMPLES=n usable
-- `T-0142` [elec] P1 — Put the machine's screen in the electrical interface: socket, pins, power and cable
 - `T-0147` [cad] P1 — Draw ADR-0016 Amendment 2: the roller on the mast cap, the drop-in rail sockets, 800 mm rails and the 236 mm column
-- `T-0149` [app] P1 — Make a timeout or a dropped connection end in FAULT, and bound the pump while a fault holds a card
 - `T-0155` [sys] P1 — Decide how the wall grows one 1 × 2 column at a time (R10, R12, R15, R16)
-- `T-0042` [sim] P2 — Build the synthetic camera
+- `T-0156` [app] P1 — Make a failed status read or a cancelled command end in FAULT
+- `T-0157` [sim] P1 — Run the synthetic camera's tests in CI and fix its mirrored light map
 - `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
-- `T-0052` [elec] P2 — Verify the control board's electrical limits
 - `T-0055` [mech] P2 — Choose the reach-arm guide
 - `T-0056` [cad] P2 — Run SolidCraft headless and report
 - `T-0060` [cad] P2 — Draw the pick head and peel-post inserts
@@ -53,7 +51,6 @@ Gates ticked: G0, G1
 - `T-0114` [qa] P2 — Run the first release checks in CI: assumed values, unknown part IDs, the register and the guides
 - `T-0115` [docs] P2 — Apply the eight format changes the first real chapters showed, and fix the guide checker
 - `T-0116` [docs] P2 — Decide how the guides reach the reader
-- `T-0117` [fw] P2 — Choose a firmware install route that needs no compiling, with pinned versions
 - `T-0119` [bom] P2 — Print what changed in the parts lists between two commits, and mark the lines Tyler owns
 - `T-0122` [fw] P2 — Put the carried-card travel rule in the macros and the motion interface
 - `T-0129` [fw] P2 — Work out the lift's homing over-travel against the 1.9 mm headroom
@@ -66,6 +63,9 @@ Gates ticked: G0, G1
 - `T-0151` [demo] P2 — Draw the belt drives as they really are, read the switch drawing through CI, and make a clicked lever name its part
 - `T-0153` [mech] P2 — Amend ADR-0018 to the covers as drawn, with one honest figure for what may sit on the lid
 - `T-0154` [sys] P2 — List what stands between each interface document and Frozen
+- `T-0158` [fw] P2 — Write the Pi's pinned install script and test it in CI
+- `T-0159` [elec] P2 — Read the control board's mounting holes through CI and correct the two elec scripts
+- `T-0161` [qa] P2 — Add the pump, polarity and firmware checks to the pick-rig bench request
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0148` [demo] P3 — Second pass on the picture jobs: split render from publish on main, bound the handover, pin actions by commit
 
@@ -107,12 +107,12 @@ Gates ticked: G0, G1
 | [T-0039](tasks/T-0039-draft-the-qa-lane-architecture-record.md) | qa | done |  | Draft the qa lane architecture record |
 | [T-0040](tasks/T-0040-run-klipper-in-simulation-inside-an.md) | sim | done |  | Run Klipper in simulation inside an agent session |
 | [T-0041](tasks/T-0041-build-the-machine-twin-with-fault.md) | sim | done |  | Build the machine twin with fault injection |
-| [T-0042](tasks/T-0042-build-the-synthetic-camera.md) | sim | ready |  | Build the synthetic camera |
+| [T-0042](tasks/T-0042-build-the-synthetic-camera.md) | sim | done |  | Build the synthetic camera |
 | [T-0043](tasks/T-0043-define-hardware-adapters-and-the-pi.md) | sim | ready |  | Define hardware adapters and the Pi parity check |
 | [T-0046](tasks/T-0046-draft-the-sim-lane-architecture-record.md) | sim | done |  | Draft the sim lane architecture record |
 | [T-0050](tasks/T-0050-resolve-the-f1-cross-lane-contradictions.md) | sys | done |  | Resolve the F1 cross-lane contradictions |
 | [T-0051](tasks/T-0051-write-the-measure-real-cards-bench-request.md) | mech | done |  | Write the measure-real-cards bench request |
-| [T-0052](tasks/T-0052-verify-the-control-boards-electrical-limits.md) | elec | ready |  | Verify the control board's electrical limits |
+| [T-0052](tasks/T-0052-verify-the-control-boards-electrical-limits.md) | elec | done |  | Verify the control board's electrical limits |
 | [T-0053](tasks/T-0053-decide-where-the-camera-and-the-pi-sit.md) | elec | done |  | Decide where the camera and the Pi sit |
 | [T-0054](tasks/T-0054-choose-the-head-spring-and-switch-and-extend-b-002.md) | mech | done |  | Choose the head spring and switch and extend B-002 |
 | [T-0055](tasks/T-0055-choose-the-reach-arm-guide.md) | mech | ready |  | Choose the reach-arm guide |
@@ -177,7 +177,7 @@ Gates ticked: G0, G1
 | [T-0114](tasks/T-0114-run-the-first-release-checks-in-ci.md) | qa | ready |  | Run the first release checks in CI: assumed values, unknown part IDs, the register and the guides |
 | [T-0115](tasks/T-0115-apply-the-eight-format-changes-to-the-guide-style.md) | docs | ready |  | Apply the eight format changes the first real chapters showed, and fix the guide checker |
 | [T-0116](tasks/T-0116-decide-how-the-guides-reach-the-reader.md) | docs | ready |  | Decide how the guides reach the reader |
-| [T-0117](tasks/T-0117-choose-the-firmware-install-route.md) | fw | ready |  | Choose a firmware install route that needs no compiling, with pinned versions |
+| [T-0117](tasks/T-0117-choose-the-firmware-install-route.md) | fw | done |  | Choose a firmware install route that needs no compiling, with pinned versions |
 | [T-0118](tasks/T-0118-define-the-order-point.md) | sys | done |  | Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order |
 | [T-0119](tasks/T-0119-report-what-changed-in-the-parts-lists.md) | bom | ready |  | Print what changed in the parts lists between two commits, and mark the lines Tyler owns |
 | [T-0120](tasks/T-0120-write-the-one-order.md) | bom | todo | waits on T-0102 | Fold every parts list into the one order Tyler places at the order point |
@@ -202,24 +202,31 @@ Gates ticked: G0, G1
 | [T-0139](tasks/T-0139-bring-architecture-in-line-with-the-order-point.md) | sys | ready |  | Bring the architecture's build stages and ADR-0014 in line with the one order, and close three index rows |
 | [T-0140](tasks/T-0140-bring-the-twin-to-the-bounded-touch.md) | sim | done |  | Bring the twin to the bounded two-speed touch and make the interface test read parameters |
 | [T-0141](tasks/T-0141-end-every-failed-recovery-in-fault.md) | app | done |  | Make every motion error during recovery, start-up and restart end in FAULT, never a raw exception |
-| [T-0142](tasks/T-0142-put-the-screen-in-the-electrical-interface.md) | elec | ready |  | Put the machine's screen in the electrical interface: socket, pins, power and cable |
+| [T-0142](tasks/T-0142-put-the-screen-in-the-electrical-interface.md) | elec | done |  | Put the machine's screen in the electrical interface: socket, pins, power and cable |
 | [T-0143](tasks/T-0143-add-the-screen-to-the-register.md) | bom | ready |  | Add the screen to the register: price and stock at two shops, and one alternative from another maker |
-| [T-0144](tasks/T-0144-draw-the-screens-frame-on-the-tower.md) | cad | todo | waits on T-0089, T-0142 | Draw the screen's frame on the tower front and the cable's way to the Pi |
+| [T-0144](tasks/T-0144-draw-the-screens-frame-on-the-tower.md) | cad | todo | waits on T-0089 | Draw the screen's frame on the tower front and the cable's way to the Pi |
 | [T-0145](tasks/T-0145-show-the-screen-in-the-blueprint.md) | demo | todo | waits on T-0144 | Show the screen in the blueprint and retire the 'no screen' note and its test |
 | [T-0146](tasks/T-0146-measure-recognition-with-the-screen-running.md) | qa | ready |  | Add the screen's load to the recognition bench test, and three rail readings to a no-purchase bench request |
 | [T-0147](tasks/T-0147-draw-the-top-rail-follower-and-rail-sockets.md) | cad | ready |  | Draw ADR-0016 Amendment 2: the roller on the mast cap, the drop-in rail sockets, 800 mm rails and the 236 mm column |
 | [T-0148](tasks/T-0148-second-pass-on-the-picture-jobs.md) | demo | ready |  | Second pass on the picture jobs: split render from publish on main, bound the handover, pin actions by commit |
-| [T-0149](tasks/T-0149-end-transport-failures-in-fault.md) | app | ready |  | Make a timeout or a dropped connection end in FAULT, and bound the pump while a fault holds a card |
+| [T-0149](tasks/T-0149-end-transport-failures-in-fault.md) | app | done |  | Make a timeout or a dropped connection end in FAULT, and bound the pump while a fault holds a card |
 | [T-0150](tasks/T-0150-amend-icd-04-to-the-wireframes.md) | app | ready |  | Bring the service API (ICD-04) up to what the sketched screens show |
 | [T-0151](tasks/T-0151-draw-the-belt-drives-as-they-are.md) | demo | ready |  | Draw the belt drives as they really are, read the switch drawing through CI, and make a clicked lever name its part |
 | [T-0152](tasks/T-0152-show-the-covers-coming-off.md) | demo | todo | waits on T-0151 | Show the magnetic covers coming off in the blueprint |
 | [T-0153](tasks/T-0153-amend-adr-0018-to-the-covers-as-drawn.md) | mech | ready |  | Amend ADR-0018 to the covers as drawn, with one honest figure for what may sit on the lid |
+| [T-0156](tasks/T-0156-end-status-read-failures-in-fault.md) | app | ready |  | Make a failed status read or a cancelled command end in FAULT |
+| [T-0157](tasks/T-0157-run-the-synthetic-camera-in-ci-and-unmirror-its-light.md) | sim | ready |  | Run the synthetic camera's tests in CI and fix its mirrored light map |
+| [T-0158](tasks/T-0158-write-the-pi-install-script-and-test-it-in-ci.md) | fw | ready |  | Write the Pi's pinned install script and test it in CI |
+| [T-0159](tasks/T-0159-read-the-control-boards-holes-and-correct-two-elec-scripts.md) | elec | ready |  | Read the control board's mounting holes through CI and correct the two elec scripts |
+| [T-0160](tasks/T-0160-score-real-card-images-through-the-synthetic-camera.md) | vision | todo | waits on T-0157 | Score real card images through the synthetic camera |
+| [T-0161](tasks/T-0161-add-the-merged-findings-checks-to-b-002.md) | qa | ready |  | Add the pump, polarity and firmware checks to the pick-rig bench request |
+| [T-0162](tasks/T-0162-write-the-setup-guides-firmware-chapter.md) | docs | todo | waits on T-0158 | Write the setup guide's firmware chapter |
 
 ## F2
 
 | Task | Lane | Status | Waiting on | Title |
 | --- | --- | --- | --- | --- |
-| [T-0045](tasks/T-0045-build-the-end-to-end-integration-suite.md) | sim | todo | waits on T-0042, T-0043 | Build the end-to-end integration suite |
+| [T-0045](tasks/T-0045-build-the-end-to-end-integration-suite.md) | sim | todo | waits on T-0043 | Build the end-to-end integration suite |
 | [T-0154](tasks/T-0154-list-what-stands-between-each-icd-and-frozen.md) | sys | ready |  | List what stands between each interface document and Frozen |
 | [T-0155](tasks/T-0155-decide-how-the-wall-grows-by-columns.md) | sys | ready |  | Decide how the wall grows one 1 × 2 column at a time (R10, R12, R15, R16) |
 

@@ -70,3 +70,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0124: ADR-0018 is behind the drawn covers: lid 5 mm and 332 g, 8.8 N, pair gap 2.1 mm, butt seams, keepers in the top and rear slots at 22, 36, 180, 194 mm; `cover_check.py` still prints 198 g and 7.0 N (T-0153) → see `lanes/cad/findings/T-0124.md`
 - from T-0133: tray springs drawn at 33 mm push 5.1 mm against ADR-0016's 18 mm pop; 18 mm needs a fitted length of 20 mm or less (T-0069 amended) → see `lanes/demo/findings/T-0133.md`
 - from T-0136: the new vacuum tube (S-011, Zoro PU04MAR) is Shore A 98, stiffer; its 6.4 mm bend radius is inside the 15 mm loop → see `lanes/bom/findings/T-0136.md`
+- from T-0042: glare reaches the card from about 3 degrees of tilt about its long axis in the model; how level the cup holds a card is stated nowhere → see `lanes/sim/findings/T-0042.md`
+- from T-0052: with the lift at about 0.31 A a stall gives about 44 N down, 22 N up and 15 to 16 N on the follower (review's figures; over T-0126's 15 N line, so keep the backstop tongue); board envelope 105.1 x 70.25 x 18.2 mm, holes unread: slotted standoffs (T-0089 amended) → see `lanes/elec/findings/T-0052.md`
+- from T-0142: the Pi's centre must sit in X 30 to 80, Y 95 to 190, Z -55 for both cables to reach; today's spot is outside (T-0089 amended) → see `lanes/elec/findings/T-0142.md`

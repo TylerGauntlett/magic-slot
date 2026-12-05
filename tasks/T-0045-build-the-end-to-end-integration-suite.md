@@ -39,3 +39,7 @@ From the sim report (T-0046): five scenarios, not four: add a fault in the middl
 ## Amended by R-20261205-0802-synth (2026-12-05)
 
 - ADR-0023 line OP-2 cannot be met without this suite: it is on the critical path to the order point. T-0092 and T-0104 are merged, so the service runs on the default (enclosed) twin behind ICD-03's commands.
+
+## Amendment (R-20261205-1809-synth, 2026-12-05)
+
+T-0042 (merged) gives you `simulation/camera/` (`TwinCamera` on the real `Twin`; use scale 0.25 to 0.5; empty and dark frames are handled). Two cautions from review: no workflow runs `simulation/camera` yet, and the light and glare maps are pasted mirrored across the card's long axis (T-0157 fixes both); do not assert on which side glare falls until it merges.
