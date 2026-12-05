@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-0916-synth, 2026-12-05).** ADR-0018 merged (T-0070, Tyler's O-1). Review corrections, not yet applied here: the top-load figures rest on a 700 mm rail span where about 792 mm is drawn (about 1.13 mm of sag at 5 kg, not 0.78; room gone near 8.4 kg, not 12) and leave out the 3 mm lid plate's own sag; no gap is stated between a back cover and the lid; the magnet seats do not fit the rail slot or a 3 mm wall as described; the reed sensor may not see a cover leave. T-0124, T-0126 and T-0071 carry them.
+
 > **Status note (R-20261205-0901-worker, T-0070, 2026-12-05).** O-1 is decided in
 > [ADR-0018](../../docs/decisions/ADR-0018-access-for-jams.md): the five top plates and three back covers (one per
 > column) come off, held by magnets; nothing else does. Decision 3 below has the row and the judgment calls.

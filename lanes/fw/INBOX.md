@@ -48,3 +48,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0110: the Z home switch is drawn as ADR-0020 has it, on top of the lift carriage, lever up → see `lanes/demo/findings/T-0110.md`
 - from T-0118: OP-10 asks that the config loads in the simulator, matches ICD-02's pin table, and the install script runs on a clean Pi OS image → see `docs/decisions/ADR-0023-one-order-at-the-order-point.md`
 - from the review of T-0109 (own lane): the fast approach of `TOUCH EXPECT=` ignores the switch (T-0137, now P1); ICD-03's Verification counts are stale → see `sync/runs/R-20261205-0802-synth.md`
+- from T-0070: no move starts with the cover loop open; a running move finishes, then holds (T-0122 amended; ICD-03) → see `lanes/mech/findings/T-0070.md`

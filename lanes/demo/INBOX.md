@@ -28,3 +28,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0104: nothing to change; the replay is 12 s shorter and frames carry level 1 after HOME and PARK → see `lanes/sim/findings/T-0104.md`
 - from the review of T-0083: the `blueprint-diff` job holds a write token while pull-request code runs (T-0132); `pictures` on `main` was not proven at merge → see `sync/runs/R-20261205-0802-synth.md`
 - from the reviews of T-0110 and T-0127 (own lane): cable loops still stated twice; report counts disagree; rail tags are for other makers' bars; shaft test weak on Y and Z (T-0134) → see `sync/runs/R-20261205-0802-synth.md`
+- from T-0070: the blueprint does not show the covers yet: three tall back covers and lift-off steps for a jam and a loose card, after T-0124 (proposed, not yet a task; OP-7) → see `lanes/mech/findings/T-0070.md`

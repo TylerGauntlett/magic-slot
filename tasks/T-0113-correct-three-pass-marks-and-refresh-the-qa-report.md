@@ -65,3 +65,7 @@ From T-0095 (`human/bench/B-005-shelf-joint.md`, merged during this run): adopt 
 - B-002 stage 2 now lists the machine's own parts (200 mm screw, 240 mm column; C-142): check each stage 2 step against about 150 mm of travel and say what the 400 mm fallback screw (S-022) needs.
 - The service uses TH-H1's 0.15 mm (ICD-05 3.6); `lanes/mech/section_check.py:183` still uses 0.1525.
 - From T-0109: TH-H2 now also sets `TOUCH`'s fast margin (3.0 mm `[assumed]`; about 0.2 s per touch per mm).
+
+## Amended by R-20261205-0916-synth (2026-12-05)
+
+- ADR-0018 (T-0070) proposes a cover pass mark (a cover stays on, and lifts with one hand: 15 N is untagged) and a cup-press step for B-002: adopt or reword them.

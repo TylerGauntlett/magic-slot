@@ -59,3 +59,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0118: the order point (ADR-0023) needs no placeholder instance in the manifest (OP-3) and CAD v1 of every part; P-003 to P-007 must pass `cad` (OP-12) → see `docs/decisions/ADR-0023-one-order-at-the-order-point.md`
 - from T-0086: S-024's plate is 3 mm (ADR-0016 says 6 mm); M3 screw sizes for the brackets are yours to give `bom` → see `lanes/bom/findings/T-0086.md`
 - from T-0121 (own lane, review): finding says 5 moves fail without the travel rule, the review measured 564; rail engagement at 800 mm is 14 mm, not 16; assert vertical support of the rail → see `sync/runs/R-20261205-0802-synth.md`
+- from T-0070: T-0124 is ready and amended: three back covers and five lid plates on magnets, plus five corrections from review (gap to the lid, magnet seat fits, lid stiffness) → see `lanes/mech/findings/T-0070.md`

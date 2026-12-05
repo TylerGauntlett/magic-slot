@@ -62,3 +62,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0104: `TRAY_BAY_DROP_MM` assumes the bay floor under a pulled-out tray is at a pocket floor's height; give the twin the real figure with T-0069 → see `lanes/sim/findings/T-0104.md`
 - from T-0086: S-024's plate is 3 mm, ADR-0016 says 6 mm → see `lanes/bom/findings/T-0086.md`
 - from T-0109: with a dead switch the lift stops 5 mm under the expected top or 2 mm under an empty floor; a held card cannot reach past Y 108.2 (from the CAD); the fast approach can strike a lodged card until T-0137 → see `lanes/fw/findings/T-0109.md`
+- from T-0070: (own lane, review) `cover_check.py` uses a 700 mm span against about 792 mm drawn; top-load figures are optimistic (T-0126 amended) → see `lanes/mech/findings/T-0070.md`

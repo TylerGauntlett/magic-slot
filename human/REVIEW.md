@@ -1,6 +1,6 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-05, R-20261205-0802-synth.
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-05, R-20261205-0916-synth (a short run, ten minutes after the last: one merge, T-0070).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
@@ -16,7 +16,7 @@ Everything else is for you to look at when you like and override if you disagree
 3. **One decision this run changes the plan you were shown, so look at it first: C-148.** Ordering once, at the
    end, means the suction pick is no longer proven on a small bench order before the machine's parts are bought.
    The bench parts stay a marked subset of the one list, so you can say "order the bench parts now" on any day.
-4. **Your four changes of 2026-12-05: two are partly built, two are in the queue.** Your words, recorded by the
+4. **Your four changes of 2026-12-05: one is decided on paper, two are partly built, one is being decided.** Your words, recorded by the
    human-assist session R-20261205-0135 after you looked at the demo:
 
    > "I'm considering things like magnetic covers around the body so the external walls can be quickly removed to get to
@@ -32,7 +32,7 @@ Everything else is for you to look at when you like and override if you disagree
    | --- | --- | --- |
    | O-4 | Every part as lifelike and functional as possible, at real size (overrides C-110) | **Started (T-0127, merged).** The three motors, both aluminium rails and the mast are drawn as the real parts, from datasheet dimensions; the motor shafts turn with the axes. The method is ADR-0026 (C-154 to C-161: **C-155 sets how much detail, say if you want more**). 51 parts and 22 cable, belt and tube runs are still boxes, listed by family in the demo report; switches and springs are next (T-0133) |
    | O-3 | The top rail must do something; the rails must visibly connect | **Half drawn (T-0121, merged).** The top rail now sits in two printed end seats and the lids steady it. The piece on the mast that runs in it is still a box: `mech` designs it (T-0126), `cad` puts the real retriever in the assembly (T-0112) |
-   | O-1 | Outside walls held by magnets, quick to take off to reach the bins | Decided by `mech` at the very end of this run (T-0070, pull request #123), not yet reviewed or merged: the next run reviews it and brings you the calls; `cad` then draws the magnet seats (T-0124) |
+   | O-1 | Outside walls held by magnets, quick to take off to reach the bins | **Decided (T-0070, ADR-0018, merged): the whole top and the whole back lift off on magnets; fronts, end walls, bases and rails stay** (C-190 to C-196; look at C-191, the bottom level is reached by turning the machine, and C-193, sensors on every cover). Not in the demo yet; `cad` then draws the magnet seats (T-0124) |
    | O-2 | A screen on the machine showing the catalog | Being decided now (`sys`, T-0125, running): which screen, where, what it shows, two priced candidates; a requirements change |
 
    I read "no rendering software, no physics engine" (ADR-0017) as still standing, and "considering" and
@@ -82,7 +82,7 @@ its tasks, so none is at "report ready for final review".
 | [docs](../lanes/docs/RECORD.md) | 3 of 5 | Proposed. Look first at decision 3: who the guides are for. Open: may the builder saw two aluminium bars (C-127) | not yet |
 | [elec](../lanes/elec/RECORD.md) | 3 of 7 | Proposed. Look first at decision 2: two wall plugs, no mains inside, no stop button | not yet |
 | [fw](../lanes/fw/RECORD.md) | 5 of 12 | Proposed. Look first at decision 3: after any fault the machine drops the card and finds its position again | not yet |
-| [mech](../lanes/mech/RECORD.md) | 7 of 13 | Proposed. Look first at decision 3, why the lift tower exists. **O-1 and O-3 change it** (T-0070, T-0126) | not yet |
+| [mech](../lanes/mech/RECORD.md) | 8 of 13 | Proposed. **New: which walls come off and how a jam is reached (ADR-0018, O-1).** Look first at C-190 and C-191. O-3 still changes it (T-0126) | not yet |
 | [qa](../lanes/qa/RECORD.md) | 5 of 9 | Proposed. Look first at decision 1: how often the machine may be silently wrong or need you. Its gate table is behind the new plan (bench proof now follows the order; T-0113) | not yet |
 | [sim](../lanes/sim/RECORD.md) | 8 of 16 | Proposed. Look first at decision 2: simulation is evidence for logic and geometry, never for anything that touches a card. Decision 3 (what the checks hold back) is behind the one-order plan | not yet |
 | [sys](../lanes/sys/RECORD.md) | 8 of 11 | Proposed. **Decision 3 is rewritten: one order, at a defined point (ADR-0023).** Look first at C-147 and C-148 | not yet |
@@ -101,7 +101,10 @@ You said (2026-12-04): "I approve the parts list at this time. I will not order 
 integration tested and plans finalized." and "stop showing awaiting approval". So nothing here asks for approval.
 Each run this section says what changed in the lists and whether the design has reached the point you named.
 
-**Changes since the last run (2026-12-05, 01:56 UTC)**, all from T-0086, prices read 2026-12-05 unless noted:
+**Changes since the last run (09:10 UTC): none** (`release/bom/bom.csv` and `human/orders/` are identical). Coming: one
+pack of cover magnets ($10.99, C-192) and eight cover sensors (about $42 `[assumed]`, C-193); T-0102 adds the rows.
+
+**Changes in the run before (since 2026-12-05, 01:56 UTC)**, all from T-0086, prices read 2026-12-05 unless noted:
 
 | | Line | Before | Now |
 | --- | --- | --- | --- |
@@ -139,7 +142,7 @@ that must all hold at one commit:
 | OP-4 | Every bought part drawn as the part it is | not met: 6 of 57 done |
 | OP-5 | Every position stated once | not met: the cable loops (T-0134) |
 | OP-6 | The full collision check, bought parts included | not met (T-0135) |
-| OP-7 | The demo shows everything you asked for | not met: O-1, O-2, O-3 |
+| OP-7 | The demo shows everything you asked for | not met: O-1 (decided, not drawn), O-2, O-3 |
 | OP-8 | One priced parts list, read within 30 days | not met: no machine total (T-0102, T-0120) |
 | OP-9 | Print files and a print plan | not met |
 | OP-10 | Firmware and Pi software at draft in the release folder | not met |
@@ -172,7 +175,7 @@ multimeter, a phone charger and a spare USB cable.
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. **C-142 to C-189 are new this run; start with C-147, C-148 and C-155.** C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107.
+rework. **C-190 to C-196 (the magnetic covers) are new this run; C-142 to C-189 came in the run before; start with C-147, C-148 and C-155.** C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107.
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
@@ -219,6 +222,13 @@ rework. **C-142 to C-189 are new this run; start with C-147, C-148 and C-155.** 
 | **C-182** | Small things left or touched outside the task (T-0092) | **The service's CI now also runs when the motion interface changes; the re-check times in the state machine page still use the old 12 s a move** (T-0062 reprices) | Propose both to other lanes | None |
 | **C-183** | What the simulation reads when the head touches down over a pulled-out tray (T-0104) | **The bay floor, 1.8 mm below the tray's empty floor `[assumed]`** | An error, which tells the service its switch failed | One branch |
 | **C-184** | Simulation details of the new motion commands (T-0104) | **A touch still returns height above the pocket floor (the raw value is kept beside it); the machine starts parked on the top level; a re-touch with the pump on and nothing held is not a pick; only the touch command's two firmware errors can be produced so far** | Return the raw value now and change the service with it; start on the bottom level | The service switches in T-0105; a few lines each |
+| **C-190** | Which walls come off (T-0070, ADR-0018; your O-1) | **The whole top (five plates) and the whole back (three covers, one per column, from base to lid)**, each on magnets. The bin fronts, the end walls, the bases and the rails stay fixed because they carry the bins and the top rail; no load goes through a cover | Also the end walls or the bin fronts: a redesign of the frame, not a cover. One back cover per bin: needs something fixed at mid height | Free until printed |
+| **C-191** | How the bottom level is reached (T-0070) | **From behind: you turn the machine** and lift a back cover. The base's rear wall stays; the trough under the rail is reached over it | A front route (the upper bin would no longer stand on the bin front); a fourth cover on the base | Reopens the bin-front decision; or three pieces and twelve magnets |
+| **C-192** | The magnets (T-0070) | **Pairs of 6 × 3 mm discs, two pairs per cover, 32 magnets from one pack of 50 ($10.99, read 2026-12-05)**; not in any parts list yet. Review: the seats as described do not fit the rail slot or a 3 mm wall yet (T-0124) | Magnet on a steel screw or plate; bigger magnets | Reprint the covers |
+| **C-193** | Does the machine know a cover is off (T-0070) | **Yes: a small magnetic sensor at every cover, all on one loop.** No move starts with a cover off; a move in progress finishes, then everything holds. About $42 for eight `[assumed]`. Review: as placed, the sensor may not notice the cover leaving (T-0071 must show it does) | No sensors, the on-screen prompt alone; or only the three back covers | Free to drop; adding later means reprinting seats |
+| **C-194** | Power while a cover is off (T-0070) | **Stays plugged in**; the loop blocks motion | "Unplug before opening" | Text |
+| **C-195** | Things put on top of the machine (T-0070) | **Allowed.** Review says this is optimistic: the worker's figure (the top rail sags 0.78 mm under 5 kg) used a 700 mm span where about 792 mm is drawn (about 1.13 mm), and a 3 mm lid plate sags about 1.5 mm per kg at its centre against 1.9 mm of room `[derived from assumed]`. T-0124 and T-0126 add a rib or state a limit | A support at each bin seam in the back wall | Two small printed pieces |
+| **C-196** | The demo and this decision (T-0070) | **The demo is unchanged for now**; it draws the CAD's parts, and the covers appear when T-0124 draws them | Hand-edit the demo now | None |
 | **C-185** | What stops the lift when the touch switch is dead (T-0109) | **The firmware bounds every touch**: it stops 5 mm under where the service expects the pile, or 2 mm under an empty floor, by shifting the lift's frame around Klipper's probe | A Klipper extension in Python; or no bound and a motor current limit | One macro |
 | **C-186** | A faster touch (T-0109) | **The service may say where it expects the pile (`EXPECT`); the head then travels fast to 3 mm above it and touches slowly**: 2 to 8 s a touch becomes about 1 to 1.5 s `[derived from assumed]`. **Not used yet:** review found the fast part ignores the switch, so a card lodged above the pile would be struck at full speed (T-0137 guards it first) | Keep the single slow touch | One parameter; the service chooses per touch |
 | **C-187** | After any failed touch (T-0109) | **The machine must find its position again (`HOME`) before anything else** | Let the head lift as before | One state flag |
@@ -388,6 +398,8 @@ Decisions that did change this run:
   ends at the order point (gate G3, agents'). Phase F4 is "order, bench, build": you order, the bench tests run,
   measured values replace assumed ones, the checks pass again, then you print and build (gate G4, yours). Before,
   bench proof was G3 and came from a first small order. C-147 to C-153.
+- **Removable magnetic covers (ADR-0018, T-0070; your O-1)**: narrows ADR-0015's "unbroken lid" to "closed in
+  normal use". C-190 to C-196. The mech report carries it; `docs/ARCHITECTURE.md` is not edited yet.
 - **Bought parts are drawn as real parts** (ADR-0026, T-0127): rewrites the demo report's first decision. C-154 to C-161.
 - **Two more printed pieces and ribs in every bin** (T-0121): C-166 to C-172.
 - **`CLAUDE.md`**, the agents' rule page: "re-run the picture script" is replaced by "CI renders the pictures" (T-0083).

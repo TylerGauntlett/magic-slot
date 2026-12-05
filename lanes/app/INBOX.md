@@ -51,3 +51,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0104: T-0105 can start: `MotionError.code`, `KlipperError.message`, `twin.last_probe_z`; a second touch with the head down is legal; `HOME` ends on the top level; a pulled-out tray reads below its floor → see `lanes/sim/findings/T-0104.md`
 - from T-0118: T-0045 (end to end) is on the critical path to the order point (OP-2) → see `lanes/sys/findings/T-0118.md`
 - from T-0109: `TOUCH EXPECT=<stored touch + carried card>`, never lower; read `_CC.touch_z`; `HOME` after any probe error; do not send `EXPECT` until T-0137 and T-0140 land (T-0105 amended) → see `lanes/fw/findings/T-0109.md`
+- from T-0070: `JAMMED` parks and names the cover to lift; `LOOSE` releases the motors; "done" needs the loop closed; an unprompted opening pauses and re-touches (proposed, not yet a task) → see `lanes/mech/findings/T-0070.md`

@@ -1,6 +1,7 @@
 # Digest
 
-Rewritten by the synthesizer every run. Last update: 2026-12-05, run R-20261205-0802-synth (scheduled).
+Rewritten by the synthesizer every run. Last update: 2026-12-05, run R-20261205-0916-synth (chained; a short run after R-20261205-0802-synth: one merge,
+T-0070. Sections below are the 0802 run's, with T-0070 folded in).
 
 ## Where we are
 
@@ -22,7 +23,7 @@ gained a pointer to the collision sweep. Order-point work sits in F1 tasks today
 
 | | Override | State |
 | --- | --- | --- |
-| O-1 | Outside walls held by magnets, quickly removed | **T-0070** (mech, fable): the first worker (#118) died after its claim and was cleared; a second finished it as **#123, in review, not reviewed by this run**. Then T-0124 (cad) |
+| O-1 | Outside walls held by magnets, quickly removed | **ADR-0018** (T-0070, merged #123): the whole top (five lid plates) and the whole back (three covers, one per column) lift off on 6 × 3 mm magnet pairs; fronts, end segments, bases and rails stay; a reed loop on one input blocks motion. **T-0124** (cad, ready) draws it, with five corrections from review; the cover loop is T-0071's (elec) |
 | O-2 | A screen on the machine showing the catalog | **T-0125** (sys, fable, P1), **running** (#125); T-0076 waits on it |
 | O-3 | The top rail must do something; rails joined | End seats drawn (T-0121). **T-0126** (mech, fable, P1: the follower), **T-0112** (cad, P1: the retriever in the manifest) |
 | O-4 | Every component lifelike and functional, real dimensions | **ADR-0026** (T-0127, merged): models as code in `cad/bought/`; motors, rails, mast done; 51 parts and 22 runs left, by family in `lanes/demo/RECORD.md`. Next **T-0133** (switches, springs) |
@@ -59,7 +60,7 @@ gained a pointer to the collision sweep. Order-point work sits in F1 tasks today
 - **Pass thresholds** (`lanes/qa/thresholds.md`, all `[assumed]`). TH-H4 and TH-R2b do not work as written; TH-H2's
   three-sample cure is refused 21 to 58 % of the time by the configured tolerance (T-0113, T-0137).
 - Simulation is evidence for logic and geometry, never contact. Release checks: none built (T-0114).
-- Judgment calls C-01 to C-189 are in `human/REVIEW.md`.
+- Judgment calls C-01 to C-196 are in `human/REVIEW.md`.
 
 ## Built and checked
 
@@ -97,6 +98,8 @@ gained a pointer to the collision sweep. Order-point work sits in F1 tasks today
 - Cleared the stale worker lock #118 (T-0070: claim commit only).
 - New tasks T-0132 to T-0140; 20 tasks amended; 55 inbox lines; calls C-142 to C-189; B-002 stage 2 edited;
   G3 relabelled in `human/GATES.md`; notes on eight lane reports. G1 not ticked (M3 screws).
+- **R-20261205-0916-synth:** merged #123 (T-0070, ADR-0018) after a fresh review; 9 tasks amended, 11 inbox lines,
+  calls C-190 to C-196. No parts-list change. G1 still waits on T-0136.
 - Nothing new from Tyler under `human/` since his overrides of 2026-12-05 01:35 UTC.
 
 ## Ready queue
@@ -106,11 +109,11 @@ gained a pointer to the collision sweep. Order-point work sits in F1 tasks today
 | demo | T-0111 (**running**, #122), **T-0132 (write token)**, **T-0133 (switches, springs)**, P1; T-0134. Waiting: T-0135 on T-0112 |
 | app | **T-0105 (motion interface in the service; no `EXPECT` yet), P1**; T-0062, T-0085. Waiting: T-0076 on T-0125 |
 | bom | **T-0136 (M3 row, order page; G1 waits on it), P1**; T-0102, T-0119. Waiting: T-0120 on T-0102 |
-| cad | **T-0112 (retriever in the manifest), P1, running (#126)**; T-0056, T-0060, T-0061. Waiting: T-0124 on T-0070 |
+| cad | **T-0112 (retriever in the manifest), P1, running (#126)**; T-0056, T-0060, T-0061, **T-0124 (covers)** |
 | docs | T-0115, T-0116 |
 | elec | T-0052, T-0071, T-0087, T-0088 |
 | fw | **T-0137 (guard the fast touch; samples), P1**; T-0122, T-0129, T-0117. Waiting: T-0128 on T-0122; T-0099 on T-0071 |
-| mech | T-0070 (**in review**, #123), **T-0126 (top rail, fable)**, P1; T-0055, T-0069, T-0089, T-0094 |
+| mech | **T-0126 (top rail, fable; now also the cover check's span)**, P1; T-0055, T-0069, T-0089, T-0094 |
 | qa | **T-0113 (pass marks, report), P1**; T-0107, T-0114. Waiting: T-0138 on T-0114 |
 | sim | **T-0123 (travel rule)**, **T-0140 (bounded touch in the twin)**, P1; T-0042, T-0043, T-0100, T-0130. Waiting: T-0131; T-0045 on G1 and its dependencies |
 | sys | **T-0125 (the screen, fable), P1, running (#125)**; T-0097, T-0139 |
@@ -138,7 +141,12 @@ tasks (from T-0125's finding); bulk-confirm screen, sign-in (app); prune and ext
 - **Twin against ICD-03 and the firmware** (T-0140), and **the service must not send `EXPECT`** until T-0137 and
   T-0140 land. T-0105, T-0122, T-0123, T-0128, T-0137 and T-0140 touch the same twin, ICD-03 and `machine.cfg`:
   build on what has merged. ICD-03's Verification counts are stale (T-0137).
-- **The blueprint is behind** O-1, O-2, half of O-3, and the travel rule in the replay (T-0123). The page's "no
+- **ADR-0018 against the drawn parts** (review of #123): `cover_check.py` uses a 700 mm rail span, about 792 mm is
+  drawn, so top-load figures are optimistic (1.13 mm at 5 kg, not 0.78); a 3 mm lid sags about 1.5 mm per kg; no
+  gap is stated between a back cover and the lid; the magnet seats do not fit the rail slot; the reed sensor may
+  not see a cover leave → T-0124, T-0126, T-0071. Proposed, not yet tasks: covers in the state machine (app), the
+  cover loop in the twin (sim), covers shown in the demo (demo, after T-0124).
+- **The blueprint is behind** O-1 (decided, not drawn), O-2, half of O-3, and the travel rule in the replay (T-0123). The page's "no
   screen" note and its test stand until T-0125.
 - **Stated twice still:** the cable loops (`w-loop-track`, `w-loop-mast` against cad's umbilicals, up to 80 mm
   apart) → T-0134. Three manifest placeholders lie in the retriever's path → T-0112.
@@ -161,8 +169,8 @@ tasks (from T-0125's finding); bulk-confirm screen, sign-in (app); prune and ext
 - A full recognition index built without `LINE_FIELDS` would fail open → T-0074.
 - Agent sessions cannot reach third-party GitHub, Scryfall, the Pages API, the Actions logs or some vendors; **CI
   can** (ladder rung 2). build123d 0.13.0 installs in a session; `cad/build.py` takes about 3 minutes.
-- **Numbers**: ADRs reserved 0018 → T-0070, 0019 → T-0087, 0025 → T-0125; next free 0027. Next bench request B-006.
-  Next task T-0141. Next call C-190. Next `S-` ID S-041 (S-036 to S-038 and S-040 were released unused, C-142).
+- **Numbers**: ADRs reserved 0019 → T-0087, 0025 → T-0125; next free 0027. Next bench request B-006.
+  Next task T-0141. Next call C-197. S-041 (cover magnets) and S-042 (reed sensors) are named by ADR-0018 with no register row yet (T-0102); next `S-` ID S-043 (S-036 to S-038 and S-040 were released unused, C-142).
   Next `F-` ID F-003. Next `P-` ID P-012.
 - **Runs die silently** (#118 this run): push early and often. Review was two over its cap of six when this run
   started; a second PR was released during it.
