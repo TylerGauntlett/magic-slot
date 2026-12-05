@@ -35,7 +35,7 @@ catalog, planner, recognition, web API) is the same code on every host.
 | Port | Contract it carries | Simulated (laptop, agent session, CI) | Real (Pi) | Owner of the real one |
 | --- | --- | --- | --- | --- |
 | `Motion` | ICD-03: the eleven named commands, `homed`, `last_probe_z` | The twin (`simulation/twin`), behind `motion.Link` | `MoonrakerMotion`: JSON-RPC over Moonraker's Unix socket | `app` (client), `fw` (what it calls) |
-| `Vision` | ICD-06 section 2: one call, picture in, identification out | `OracleVision` (reads the twin's held card: fast, exact) or `TwinCamera` + real recognition (slower, realistic) | `PiCamera` + real recognition | `vision` |
+| `Vision` | ICD-06 section 2: one call, picture in, identification out | `OracleVision` (reads the twin's held card: fast, exact) or `TwinCamera` + real recognition (slower, realistic) | `Picamera2Camera` + real recognition | `vision` |
 | `Inputs` | ICD-02: what the Pi reads itself: the tray line, the vacuum sensor (after T-0071, the covers) | The twin's trays and vacuum | `PiInputs`: gpiozero and I2C on the pins ICD-02 names | `elec` (pins), `app` (code) |
 | `Clock` | Monotonic time, sleep, wall time for the journal | The twin's simulated clock | The system clock | `app` |
 
@@ -84,7 +84,7 @@ class Vision(Protocol):
 
 class Camera(Protocol):                          # the half of Vision that differs between hosts; as merged in
     def capture(self) -> "Frame": ...            # simulation/camera/camera.py (T-0042): Frame.image is H x W x 3 uint8 BGR, the
-                                                 # full sensor frame (ICD-06 §1); Frame.truth is for tests only. Real class today: PiCamera
+                                                 # full sensor frame (ICD-06 §1); Frame.truth is for tests only. Real class: Picamera2Camera (lane vision; none exists yet)
 
 class Inputs(Protocol):
     def trays_seated(self) -> bool: ...          # ICD-02: ONE line, the three tray switches in series (see §3)
@@ -112,7 +112,7 @@ and real recognition so the composed path is exercised too.
   error becomes `MotionError` with the error's message as `.message`, so `motion.classify` reads it unchanged. No
   reply within 30 s `[assumed, STATE_MACHINE.md section 4]`, a closed socket or a malformed reply becomes `LinkError`.
   It never sends raw G-code (ICD-03).
-- **`PiCamera`.** `python3-picamera2` from apt, installed by the install script with
+- **`Picamera2Camera`.** `python3-picamera2` from apt, installed by the install script with
   `--no-install-recommends`: it is preinstalled on the desktop image but **not on Lite**, and the maintainers
   recommend apt over pip so picamera2 and libcamera match `[verified:
   https://raw.githubusercontent.com/raspberrypi/picamera2/main/README.md, 2026-12-05]`. One still configuration at
@@ -191,7 +191,7 @@ checked first on the bench (B-001 for the camera; a Pi bring-up check, proposed 
 - `app` writes `software/service/hardware.py` (the ports, `build(kind)`, `OracleVision`, the twin adapters) and
   moves `pickplace.Machine` from `Machine(twin)` to `Machine(hw)`. The twin stays the default, so every existing test
   keeps working; `motion.Link` becomes the twin adapter's wrapper and `MoonrakerMotion` raises the same errors.
-- `vision` owns `Camera`, `PiCamera` and the `identify` wrapper that never raises.
+- `vision` owns `Camera`, `Picamera2Camera` and the `identify` wrapper that never raises.
 - `fw` keeps ICD-03 as the contract; the Moonraker client reads `_CC` and `toolhead` by the names in
   `machine.cfg`, so a renamed variable there is a breaking change for `app`.
 - `elec` decides whether the tray line stays one bit (the port follows it either way).
