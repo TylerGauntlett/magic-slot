@@ -18,7 +18,7 @@ Run: R-20261205-0133-worker (T-0096).
   order on purpose ("a number in the twin that differs from its ICD is a defect"). Read side by side, the two can
   look like rival authorities. They are not, but nothing says so.
 - Positions of the same part are stated in two files: `cad/assembly.py` (its output `assembly.json`, T-0079) and
-  `demo/components.json` (T-0103), which disagree by up to 22 mm on seven parts (`lanes/demo/RECORD.md`).
+  `demo/components.json` (T-0103), which disagree by up to 22 mm on seven parts `[measured: lanes/demo/RECORD.md, status note]`.
 - `meta/PHASES.md` freezes every ICD at G2 without saying what "frozen" covers. Read strictly, every bench result in
   F3 would need an ADR.
 - Two reports disagree on whether the motion collision sweep (T-0081, lane `demo`) is part of the G2 gate: the qa
