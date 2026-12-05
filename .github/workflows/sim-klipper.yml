@@ -2,10 +2,10 @@ name: sim-klipper
 # Runs the real Klipper against the sample machine config with no hardware (T-0040, ADR-0007).
 on:
   pull_request:
-    paths: ["simulation/klipper/**", ".github/workflows/sim-klipper.yml"]
+    paths: ["simulation/klipper/**", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", ".github/workflows/sim-klipper.yml"]
   push:
     branches: [main]
-    paths: ["simulation/klipper/**", ".github/workflows/sim-klipper.yml"]
+    paths: ["simulation/klipper/**", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", ".github/workflows/sim-klipper.yml"]
 permissions:
   contents: read
 jobs:
@@ -25,6 +25,15 @@ jobs:
           if simulation/klipper/run.sh simulation/klipper/config/bad-pin.cfg simulation/klipper/smoke.gcode; then
             echo "the broken config was accepted"; exit 1
           fi
+      - name: The twin's move times against Klipper's own clock (T-0082)
+        run: |
+          W=simulation/klipper/.work
+          rm -f /tmp/card-catalog-variables.cfg
+          # Each clock report is logged as a macro error (config/printer-timing.cfg), so Klipper exits non-zero.
+          $W/venv/bin/python $W/klipper/klippy/klippy.py simulation/klipper/config/printer-timing.cfg \
+            -i simulation/klipper/timing.gcode -o $W/timing.serial -v -d $W/klipper/out/klipper.dict > $W/timing.log 2>&1 || true
+          grep -vE '^DEBUG:' $W/timing.log | grep -E 'Config error|Internal error|Unknown command|Unhandled exception|Move out of range|shutdown' && exit 1
+          cd simulation/twin && python3 check_klipper_clock.py ../klipper/.work/timing.log ../klipper/.work/klipper
       - name: Show what Klipper sent to the controller
         if: always()
         run: |

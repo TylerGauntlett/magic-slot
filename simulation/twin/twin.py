@@ -10,6 +10,9 @@ It can also lose power.
 Geometry is ICD-01's: `Pocket.xyz` is the motion frame, `Pocket.bin_xyz` the bin frame. Which positions
 are pockets, trays or the station comes from a `params.Layout`.
 
+Time: `clock_s` advances by what each command would take on the machine, worked out in `movetime.py` from the
+distance on each axis and the firmware's speed and acceleration limits (T-0082). `time_by` splits it by cause.
+
 What it is not: physics. Whether a card separates, seals or lodges is drawn from a configured rate
 (`params.FaultRates`, all [assumed] until B-002). The twin tells you what the software does *given*
 a fault rate, never what the rate is.
@@ -26,6 +29,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
+import movetime as M
 import params as P
 
 
@@ -127,6 +131,9 @@ class Twin:
         self.lit = False                  # station lights on
         self.level = 0                    # level the lift is at; it changes only in the well (ADR-0016)
         self.x_mm = 0.0                   # track position, motion frame: 0 is the well
+        self.y_mm = 0.0                   # head position along the beam, motion frame: 0 is its corridor end (home)
+        self.depth_mm = 0.0               # how far the cup is below travel height (0 unless `down`)
+        self.time_by: dict[str, float] = {}   # clock_s split by cause: track, reach, lift, touch, grip, release, photo, press, home
         self.well_trips = 0               # level changes made, each a detour through the well
         self.trays: dict[int, float] = {p.pocket_id: 0.0 for p in self.pockets.values() if p.tray}   # mm out of the front face
         self.carry_offset_mm = 0.0        # ground truth: how far off centre the held card sits (picked from an unseated tray)
@@ -201,41 +208,46 @@ class Twin:
         or over the station. The lights go out and the firmware forgets its position. The head stays where it was:
         the lift holds unpowered [assumed, B-002 steps 19-20], so a lowered cup is still down until HOME raises it."""
         self.events.append(("power_loss", self.at, tuple(c.uid for c in self.held)))
-        self.release()
+        self._vent()
         self.lit, self.homed = False, False
 
     # ---- motion commands -----------------------------------------------------------------------
 
     def home(self) -> None:
         """Safe from any position (ICD-03): the lift rises first, so a cup left down in a pocket comes out. Ends in
-        the well. A card still on the cup stays there. How the lift rises with no position is open (conflict 6)."""
+        the well. A card still on the cup stays there. Timed as machine.cfg's homing sequence from where the head
+        really is (ADR-0020). The firmware ends at the top level; this twin still says level 0 until T-0104."""
+        self._charge("home", M.home_s(self.x_mm, self.y_mm, self.depth_mm, P.BLOCKS_HIGH - 1 - self.level))
+        self.y_mm, self.depth_mm = 0.0, 0.0
         self.down, self.at, self.at_station, self.homed, self._on_mouth = False, None, False, True, False
         self.x_mm, self.level = 0.0, 0
 
     def park(self) -> None:
         self._need_ready_to_travel()
+        self._charge("track", M.move_s(dx=self.x_mm))     # PARK moves the track only; the head stays where it is on the beam
         self.at, self.at_station, self.x_mm = None, False, 0.0
 
     def goto_pocket(self, pocket_id: int) -> None:
-        """Travel to the safe height above a pocket. Half a move's time is charged per travel, plus the detour
-        through the well when the pocket is on another level."""
+        """Travel to the safe height above a pocket, by way of the well when the pocket is on another level."""
         self._need_ready_to_travel()
         pocket = self.pockets.get(pocket_id)
         if pocket is None:
             raise MotionError("E_UNKNOWN_POCKET", str(pocket_id))
-        self._travel(pocket.xyz[0], pocket.level, pocket_id)
+        self._travel(pocket.xyz[0], pocket.xyz[1], pocket.level, pocket_id)
         self.at, self.at_station = pocket_id, False
         e = self.params.place_error_mm
         self.xy_error_mm = (self.rng.uniform(-e, e), self.rng.uniform(-e, e))
 
     def goto_station(self) -> None:
         """Hold the cup over the photo station at the picture height (ADR-0013). The station is the grid position
-        `layout.station[0]`, which has no floor; the camera looks up from the bay below it."""
+        `layout.station[0]`, which has no floor; the camera looks up from the bay below it. The picture is the only
+        reason to come here, so the wait for it (settle, capture, identification: `movetime.photo_s`) is charged on arrival."""
         self._need_ready_to_travel()
         if not self.layout.station:
             raise MotionError("E_UNKNOWN_POCKET", "this layout has no photo station")
         col, row, level = self.station_position
-        self._travel(P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM, level, None)
+        self._travel(P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM, P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM, level, None)
+        self._charge("photo", M.photo_s())
         self.at, self.at_station = None, True
 
     def tray_release(self, pocket_id: int) -> None:
@@ -246,9 +258,9 @@ class Twin:
         pocket = self.pockets.get(pocket_id)
         if pocket is None or not pocket.tray:
             raise MotionError("E_UNKNOWN_POCKET", f"{pocket_id} is not a tray")
-        self._travel(pocket.xyz[0], pocket.level, pocket_id)
+        self._travel(pocket.xyz[0], pocket.xyz[1], pocket.level, pocket_id)
         self.at, self.at_station = pocket_id, False
-        self.clock_s += P.TRAY_PRESS_S
+        self._charge("press", M.press_s())
         if self.trays[pocket_id] == 0.0:
             self.trays[pocket_id] = P.TRAY_POP_MM
             self.events.append(("tray_popped", pocket_id, ()))
@@ -264,10 +276,12 @@ class Twin:
         self.down = True
         out = self.trays.get(pocket.pocket_id, 0.0)
         if out >= P.TRAY_EJECT_MM / 2:                  # the tray and its pile are outside the machine
+            self._lower(pocket, 0.0)
             raise MotionError("E_NO_TOUCH", f"tray {pocket.pocket_id} is out")
         if self.held and not pocket.lodged and self._draw("blocked"):
             self._on_mouth = True                       # the card stops on the mouth and stays on the cup
             self.events.append(("blocked", pocket.pocket_id, tuple(c.uid for c in self.held)))
+            self._lower(pocket, pocket.mouth_mm)
             return pocket.mouth_mm
         off = max(map(abs, self.xy_error_mm)) + self.carry_offset_mm + out
         if self.held and (self._draw("jam") or off > self.params.lead_in_mm):
@@ -283,10 +297,13 @@ class Twin:
             self._on_mouth = bool(self.held)            # a held card is resting on what is lodged, not on the stack
         else:
             height = (len(pocket.stack) + len(self.held)) * P.CARD_THICKNESS_MM
+        self._lower(pocket, height)
         return height + self.rng.gauss(0, self.params.touch_noise_mm) if self.params.touch_noise_mm else height
 
     def grip(self) -> None:
+        """Pump on, cup to vacuum. The command returns at once; the time charged is the wait for vacuum to build."""
         self.pump = True
+        self._charge("grip", M.grip_s())
 
     def lights(self, on: bool) -> None:
         """LIGHTS ON=<0|1>: the station lights. Without them the camera reads nothing."""
@@ -301,6 +318,8 @@ class Twin:
         if not self.down:
             return
         self.down, self._on_mouth = False, False
+        self._charge("lift", M.lift_s(self.depth_mm))
+        self.depth_mm = 0.0
         if self.trays.get(pocket.pocket_id, 0.0) >= P.TRAY_EJECT_MM / 2:    # the pile is outside the machine
             return
         if not self.pump or self.held or pocket.lodged or not pocket.stack:
@@ -315,7 +334,11 @@ class Twin:
         self.events.append(("double" if take == 2 else "pick", pocket.pocket_id, tuple(c.uid for c in self.held)))
 
     def release(self) -> None:
-        """Vent the cup. Lowered onto a stack: the cards stay there. In the air: they fall."""
+        """Vent the cup and wait for it to let go. Lowered onto a stack: the cards stay there. In the air: they fall."""
+        self._charge("release", M.release_s())
+        self._vent()
+
+    def _vent(self) -> None:
         self.pump = False
         if not self.held:
             return
@@ -376,17 +399,25 @@ class Twin:
             return False
         return self.rng.random() < getattr(self.params.faults, fault)
 
-    def _travel(self, x_mm: float, level: int, pocket_id: int | None) -> None:
-        """Charge one travel. A level change happens only in the well (ADR-0016, ICD-03 section 4): the cart runs to
-        the well, the lift moves, the cart runs out again. The flat half move already covers a same-level travel, so
-        only the extra track distance and the lift's own time are added."""
-        self.clock_s += self.params.seconds_per_move / 2
+    def _charge(self, kind: str, seconds: float) -> None:
+        self.clock_s += seconds
+        self.time_by[kind] = self.time_by.get(kind, 0.0) + seconds
+
+    def _lower(self, pocket: Pocket, height_mm: float) -> None:
+        """The cup goes down from travel height to something `height_mm` above this pocket's floor, at the touch speed."""
+        self.depth_mm = M.drop_mm(height_mm, pocket.floor_mm - P.POCKET_FLOOR_MM)
+        self._charge("touch", M.touch_s(self.depth_mm))
+
+    def _travel(self, x_mm: float, y_mm: float, level: int, pocket_id: int | None) -> None:
+        """Charge one travel at travel height: the straight moves machine.cfg's `_GOTO` makes, each timed from its
+        distance and the firmware limits. A level change happens only in the well (ADR-0016, ICD-03 section 4): the
+        cart runs to the well, the lift moves, the cart runs out again."""
+        for kind, seconds in M.travel_segments((self.x_mm, self.y_mm, self.level), (x_mm, y_mm, level)):
+            self._charge(kind, seconds)
         if level != self.level:
-            detour = self.x_mm + x_mm - abs(x_mm - self.x_mm)
-            self.clock_s += detour / P.TRACK_SPEED_MM_S + abs(level - self.level) * P.PITCH_Z_MM / P.LIFT_SPEED_MM_S
             self.well_trips += 1
             self.events.append(("level_change", pocket_id, ()))
-        self.x_mm, self.level = x_mm, level
+        self.x_mm, self.y_mm, self.level = x_mm, y_mm, level
 
     def _need_tray(self, pocket_id: int) -> None:
         if pocket_id not in self.trays:
