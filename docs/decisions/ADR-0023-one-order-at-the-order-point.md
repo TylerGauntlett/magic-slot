@@ -169,7 +169,7 @@ second, smaller order.**
    (both cameras, the comparison cup, pump and valve), wherever an alternate costs less than a second parcel and its
    wait. `bom` decides line by line and marks them.
 5. **Use order after delivery: bench first, then print the wall.** B-001 and B-002 (with its five small printed
-   parts) are run before the 51 shell pieces are printed, so a failed pick costs bought parts but not a week of
+   parts) are run before the 51 shell pieces `[measured: finding T-0067]` are printed, so a failed pick costs bought parts but not a week of
    printing. The assembly guide says so in its first chapter (proposed to `docs`).
 
 ## Consequences
