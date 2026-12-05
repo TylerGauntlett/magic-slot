@@ -25,7 +25,8 @@ python3 -m pytest simulation/twin
 | `times.py`, `TIMES.md` | Filing 100 cards and pulling a 100-card deck on the twin's clock; the generated report |
 | `check_klipper_clock.py` | CI only: `move_s` against the real Klipper's clock |
 | `test_movetime.py` | 14 tests of the above |
-| `test_twin.py`, `test_controller.py` | 42 tests of the core, on the open wall |
+| `test_twin.py`, `test_controller.py` | 46 tests of the core, on the enclosed machine; three of them are pinned to the open wall by name |
+| `conftest.py` | Runs every test twice, once under each value of `P.DEFAULT_LAYOUT`, so no test depends on the default |
 | `test_enclosed.py` | 26 tests of the enclosed machine: station, level change, trays, blocked mouth, power loss |
 | `test_icd.py` | 15 tests that read ICD-01 and ICD-03 and fail if the twin's geometry or names differ from them |
 
@@ -39,9 +40,10 @@ ICD-01 section 2 numbers pockets (1 to 36 for the MVP; row 0 is the rear row).
 | `P.ENCLOSED_LAYOUT` | The machine of ADR-0015 and ADR-0016, as ICD-01 section 3 reserves it: feed, retrieved and reject trays 28, 29, 30; scratch 20, 21; photo station at position 19 with the camera bay at 1 | 34, of which 29 storage. The two station positions are not pockets: `goto_pocket(19)` is `E_UNKNOWN_POCKET` and the catalog has no row for them |
 | `P.OPEN_WALL_LAYOUT` | The open wall of ADR-0003: reserved pockets 1 to 5, no station (the camera sees a held card anywhere), no trays | 36, of which 31 storage |
 
-`Twin(layout=P.ENCLOSED_LAYOUT)` is what the demo, the soak run and the new tests use. **`Twin()` with no layout still
-builds the open wall** (`P.DEFAULT_LAYOUT`), only because `software/service/test_pickplace.py` addresses pockets 1 to 5
-by number; switching that one line is a proposed task in finding T-0063.
+`Twin(layout=P.ENCLOSED_LAYOUT)` is what the demo, the soak run and every test in this folder use. **`Twin()` with no
+layout still builds the open wall** (`P.DEFAULT_LAYOUT`), only because `software/service`'s tests (lane `app`) call
+`Twin()` and address pockets 1 to 5 by number. This folder no longer cares which it is: the tests pass under either
+default and CI runs them under both. T-0092 moves the service and switches that one line (finding T-0091).
 
 `Pocket.xyz` is the motion frame of ICD-01 (X from the well centre, Y from the corridor end of the beam);
 `Pocket.bin_xyz` is the bin frame. A tray's floor is 1.8 mm higher than a storage pocket's, so its mouth reads 36.0 mm

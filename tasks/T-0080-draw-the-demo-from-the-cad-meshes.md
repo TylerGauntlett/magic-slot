@@ -3,13 +3,13 @@ id: T-0080
 title: Draw the demo from the CAD meshes instead of by hand
 lane: demo
 phase: F1
-status: todo
+status: review
 priority: 0
 model: fable
 depends_on: [T-0079]
 needs: none
 outputs: [demo/build.py, demo/template.html, .github/workflows/demo.yml, lanes/sim/findings/T-0080.md]
-claimed_by:
+claimed_by: R-20261205-0101-worker
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ Make the picture the design. The demo loads the meshes and `assembly.json` from 
 
 ## Acceptance criteria
 
-- [ ] No dimension of a part appears in `demo/template.html`; deleting a part from the manifest removes it from the picture
-- [ ] Closed / X-ray / Shell-off views still work; the page stays a single file that opens offline apart from the three.js CDN, or the finding says why not
-- [ ] Placeholders are visibly different from designed parts
-- [ ] `python3 demo/build.py --check` and the `demo` CI job pass; README pictures regenerated if the picture changed
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] No dimension of a part appears in `demo/template.html`; deleting a part from the manifest removes it from the picture
+- [x] Closed / X-ray / Shell-off views still work; the page stays a single file that opens offline apart from the three.js CDN, or the finding says why not
+- [x] Placeholders are visibly different from designed parts
+- [x] `python3 demo/build.py --check` and the `demo` CI job pass; README pictures regenerated if the picture changed
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

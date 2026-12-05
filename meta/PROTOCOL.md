@@ -151,6 +151,8 @@ The synthesizer did not produce the work, so it reviews with fresh eyes.
 5. **Ingest human input**: new bench results in `human/bench/`, order approvals and overrides in `human/REVIEW.md`,
    ticked lane reports and G4/G5. Turn each override into a `rework` or new task. Unblock tasks whose `needs` are met.
    Copy every new judgment call from merged findings into `human/REVIEW.md` → "Calls you can override".
+   **A bench request's verdict** (`Status: passed`, `failed` or `measured`) is written only by the synthesizer or a
+   human-assist session, never by the worker whose design is tested (`lanes/qa/thresholds.md` section 9).
    **Orders are never shown as "awaiting approval"** (Tyler, 2026-12-04): he orders once, after the whole design is
    integration tested and the plans are final. `human/REVIEW.md` section 3 lists the parts lists and what changed in
    them since the last run, and says when that point is reached. An order is still never marked as placed or
@@ -187,7 +189,9 @@ Same file conventions as above.
 | `sync/DIGEST.md` | The one page that tells a cold agent where everything stands |
 | `human/REVIEW.md` | The one page that tells Tyler what to look at: demo, lane reports, orders, overrides |
 
-When two lanes disagree, the ICD wins; if there is no ICD yet, raise it to `sys`.
+When two lanes disagree, the ICD wins; if there is no ICD yet, raise it to `sys`. The full order (Tyler's decisions,
+then a bench measurement, then the ICD, then the owning lane's newest ADR, then the rest), where the blueprint
+stands, and what the G2 freeze covers are in ADR-0021.
 
 ## Two tiers of decision
 

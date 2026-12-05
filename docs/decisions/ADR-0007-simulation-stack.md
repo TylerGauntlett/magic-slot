@@ -1,6 +1,6 @@
 # ADR-0007: Simulation stack
 
-Status: Proposed (starting point for the `sim` lane; tasks T-0040 to T-0045 confirm or replace each row)
+Status: Decided by the sim report (`lanes/sim/RECORD.md` decision 1, T-0046): it says which rows stand and which are left out. This file is the starting proposal it was decided from (noted by T-0096)
 Lanes affected: all
 Tier: incremental. The headline version goes in `lanes/sim/RECORD.md` for Tyler.
 

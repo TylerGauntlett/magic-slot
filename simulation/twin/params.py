@@ -42,7 +42,7 @@ DEFAULT_ROLES = {1: "input", 2: "output", 3: "reject", 4: "scratch", 5: "scratch
 # --- enclosed bin modules (ADR-0015, Tyler 2026-12-04) ---------------------------------------------
 # Each block is a closed "tissue box" bin; track and retriever run inside a service corridor at the back of the
 # bins. Feed, retrieved and reject piles sit on front trays (addendum 2). This is ENCLOSED_LAYOUT below (T-0063).
-ENCLOSURE_CORRIDOR_MM = 50.0   # [assumed] ADR-0015, kept by ADR-0016: corridor depth behind the pockets; 194 + 50 = 244 <= 250 (A1)
+ENCLOSURE_CORRIDOR_MM = 50.0   # [assumed] ADR-0015, kept by ADR-0016: corridor depth behind the pockets; 194 + 50 = 244 inside, 247 outside as drawn with the 3 mm front face (cad, T-0067) <= 250 (A1)
 ENCLOSURE_SHELL_MM = 3.0       # [assumed] ADR-0015: shell wall
 ENCLOSURE_BASE_MM = 70.0       # [assumed] ADR-0015: base module for pump, valve, controller, supply; ADR-0016 puts the track (X rail, cart) in it
 ENCLOSED_ROLES = {28: "input", 29: "output", 30: "reject", 20: "scratch", 21: "scratch"}  # [assumed] top level, under the lid
@@ -109,9 +109,10 @@ class Layout:
 OPEN_WALL_LAYOUT = Layout("open-wall", DEFAULT_ROLES)                                    # ADR-0003: 31 storage pockets, no station, no trays
 ENCLOSED_LAYOUT = Layout("enclosed", ENCLOSED_ROLES, STATION_POCKETS, TRAY_POCKETS)      # ADR-0015/0016, ICD-01 section 3: 29 storage pockets
 
-# What `Twin()` and `default_pockets()` build when told nothing. Everything in this folder and demo/ asks for
-# ENCLOSED_LAYOUT by name. This stays on the open wall for one reason: software/service/test_pickplace.py (lane `app`)
-# addresses pockets 1 to 5 by number. Switch this line when that file has moved (finding T-0063, proposed task).
+# What `Twin()` and `default_pockets()` build when told nothing. Nothing in this folder, demo/ or cad/ depends on it:
+# each names its layout, and conftest.py runs this folder's tests under both values (T-0091). It stays on the open wall
+# for one reason: software/service's tests (lane `app`) call `Twin()` and address pockets 1 to 5 by number. T-0092 moves
+# them and then changes this line to ENCLOSED_LAYOUT; nothing else here needs to change with it.
 DEFAULT_LAYOUT = OPEN_WALL_LAYOUT
 
 @dataclass
