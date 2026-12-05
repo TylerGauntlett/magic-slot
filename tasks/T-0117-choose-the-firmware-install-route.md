@@ -3,7 +3,7 @@ id: T-0117
 title: Choose a firmware install route that needs no compiling, with pinned versions
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
