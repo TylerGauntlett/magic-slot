@@ -564,7 +564,7 @@ for name, value, limit, verdict, note in rows[_rows_from:]:
 print(f"reach guide: MGN7-class rail {RG_RAIL_L:.0f} mm (y {rail_y0:.1f} to {rail_y0 + RG_RAIL_L:.1f}) under a {FLAT_T} x {FLAT_W} mm steel flat "
       f"(y {FLAT_Y0} to {FLAT_Y1:.0f}, {flat_kg * 1000:.0f} g), root block from y {ROOT_Y0:.0f}; band {RG_H} + {FLAT_T} + tube {TUBE_OD} = {stack:.2f} mm")
 print(f"droop, head at the front row: cup {droop_cup:.3f} mm, beam tip {droop_tip:.3f} mm; head at the rear row: cup {droop_rear:.3f} mm "
-      f"(EI {EI_LO / 1e6:.0f} to {EI_HI / 1e6:.0f} N m2 x1e-3, lower used; root {K_ROOT:.0f} N m/rad [assumed], breaks below {k_min}); "
+      f"(EI {EI_LO / 1e6:.0f} to {EI_HI / 1e6:.0f} N m2, lower used; root {K_ROOT:.0f} N m/rad [assumed], breaks below {k_min}); "
       f"front-row touch of {TOUCH_N} N lifts the cup {up_touch * 1000:.0f} um; rows differ by {(droop_cup - droop_rear) * 1000:.0f} um (taken out by touch calibration)")
 print(f"reach drive: NEMA 11 at x +{mot_xc:.1f}, y {mot_yc:.1f}, face b{R11_FACE:+.0f}; 16T pulley to y {pul_y1:.1f} ({MAST_Y - RAIL / 2 - pul_y1:.1f} mm from the top rail); "
       f"rotation_distance {rot_dist:.0f}; torque need {need_nm * 1000:.1f} N mm of {R11_NM * 1000:.0f}; motor bottom at z {mot_bottom:.1f} at the lowest pick")

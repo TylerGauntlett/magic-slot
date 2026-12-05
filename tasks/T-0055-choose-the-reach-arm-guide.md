@@ -3,7 +3,7 @@ id: T-0055
 title: Choose the reach-arm guide
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: [T-0053]
 needs: none
