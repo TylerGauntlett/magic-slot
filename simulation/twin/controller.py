@@ -37,13 +37,15 @@ class Fault(Exception):
 
 class Controller:
     def __init__(self, twin, db=None, *, pick_retries: int = 2, check_height: bool = True,
-                 check_height_on_place: bool = True, verify_in_transit: bool = False):
+                 check_height_on_place: bool = True, verify_in_transit: bool = False, second_touch: bool = False):
         self.twin = twin
         self.db = db or catalog.new_db(twin.pockets.values())
         self.pick_retries = pick_retries                 # [assumed] retries before giving up on a pick
         self.check_height = check_height
         self.check_height_on_place = check_height_on_place
         self.verify_in_transit = verify_in_transit
+        self.second_touch = second_touch                 # STATE_MACHINE.md section 1: a first disagreement is not believed (T-0104)
+        self.checks = self.retouches = self.alarms = 0   # height checks made, second touches they cost, checks acted on
         self.suspect: set[int] = set()                   # pockets whose contents the catalog can no longer vouch for
         self.height: dict[int, float] = {}               # last measured height per pocket, adjusted for our own moves
         self.pending: dict | None = None                 # the move interrupted by a jam, logged once a person clears it
@@ -135,8 +137,15 @@ class Controller:
             known = count * P.CARD_THICKNESS_MM
         expected = None if known is None else known + carrying * P.CARD_THICKNESS_MM
         check = self.check_height and (carrying == 0 or self.check_height_on_place)
-        if check and expected is not None and abs(measured - expected) > P.CARD_THICKNESS_MM / 2:
-            self.suspect.add(pocket_id)
+        disagrees = lambda m: abs(m - expected) > P.CARD_THICKNESS_MM / 2
+        if check and expected is not None:
+            self.checks += 1
+            if disagrees(measured) and self.second_touch:
+                self.retouches += 1
+                measured = self.twin.touch()             # ICD-03: backs off 3 mm and touches again, no LIFT; compared with the same stored touch
+            if disagrees(measured):
+                self.alarms += 1
+                self.suspect.add(pocket_id)
         # Re-baseline on the measurement only when it was checked; otherwise an unchecked error would be absorbed.
         self.height[pocket_id] = measured if check or expected is None else expected
         return measured

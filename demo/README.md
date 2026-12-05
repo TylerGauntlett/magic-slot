@@ -88,9 +88,22 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   the envelope, the part and the move; the step summary lists the smallest clearance per move class.
   `simulation/blueprint/test_collide.py` proves it catches ADR-0015's retract-into-the-corridor move. The bought parts
   in `components.json` are not obstacles yet (their positions are concept, T-0110).
-- **README pictures.** `python3 demo/preview.py` renders `preview-closed.png` and `preview-xray.png`, shown in the main
-  `README.md`. Re-run it in the same PR whenever the machine's form changes (in a session: `npm i three@0.128.0`
-  somewhere and pass `--three-dir`).
+- **README pictures, rendered by CI (T-0083).** `demo/preview.py` renders `preview-closed.png` and `preview-xray.png`.
+  Nobody runs it by hand: on every push to `main` the `demo` workflow's `pictures` job renders them from the page it
+  just built and publishes them to the `blueprint-pictures` branch (`demo/publish_pictures.sh`), which the main
+  `README.md` shows, so the README always matches the built demo. The pictures are not in `main`. To look locally:
+  `python3 demo/preview.py` writes them into `demo/dist/` (in a session: `npm i three@0.128.0` somewhere and pass
+  `--three-dir`).
+- **Blueprint changes on pull requests (ADR-0017 decision 2.5, T-0083).** The `blueprint-diff` job builds the base
+  the same way (parts, page, sweep), renders both, and runs `demo/diff.py`: constants in `simulation/twin/params.py`
+  (value or evidence tag), the assembly manifest (parts added, removed, resized; instances added, removed, moved more
+  than 0.05 mm), the replay (statistics, command sequence, every frame's pose), the sweep's smallest clearance per
+  move class (more than 0.01 mm) and the pictures (more than 0.2 % of pixels). If any changed, the pull request gets
+  one comment with before/after pictures and the tables, updated in place on every push; if none did, no comment (an
+  earlier one is rewritten to say the change is gone). A pull request that touches none of `cad/`, `simulation/`,
+  `demo/`, `software/`, `release/bom/` skips the builds.
+- **Tightest move.** `demo/build.py --collide collide.json` (CI passes the sweep's output) marks the replay's move
+  with the smallest clearance: "Tightest move" under Session jumps to it, and the narration names the two parts.
 - **Tests.** `python3 -m pytest demo/tests -q`. `test_assembly_page.py` holds the points above; its last test opens
   the page in a browser (Playwright, `THREE_DIR=<three folder>`), counts one mesh per placed instance, checks the
   three views, that the head's box is over the station when the twin says so, and that a part deleted from a copy of

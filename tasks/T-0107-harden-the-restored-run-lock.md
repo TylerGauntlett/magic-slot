@@ -41,3 +41,7 @@ Created by R-20261204-1828-synth from the findings merged on 2026-12-04.
 ## Amended by R-20261204-1903-synth (2026-12-04)
 
 From T-0079's run log: `lock.py pick` offered a task while review stood at 7 of a cap of 6 and `capacity` said `NEXT: nothing`. Make `pick` honour the review cap, with a test. If `lanes/docs/check_guides.py` and `demo/tests` are not yet run by a workflow when you get here, leave them: T-0114 and T-0111 own them.
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+Two workers took the same run id (R-20261205-0126-worker, T-0081 and T-0091) and their run logs collided on merge. Make a run id unique by rule (for example append the task id, or have `lock.py` print the id to use) and say so in `meta/PROTOCOL.md`.

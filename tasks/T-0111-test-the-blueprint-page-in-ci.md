@@ -42,3 +42,12 @@ Created by R-20261204-1903-synth from the findings merged on 2026-12-04.
 ## Amended by R-20261205-0041-synth (2026-12-05)
 
 From T-0082: show `stats.time_by` (where the machine's time goes) on the blueprint panel, and bring `demo/README.md` up to date (it still lists distance-based move times as to do, in two places).
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+T-0080 added `demo/tests/test_assembly_page.py`; its browser test is skipped in CI for want of Playwright and a
+pinned three.js. This task makes it run. From T-0077: looked-up sizes replace `[assumed]` envelopes in
+`demo/components.json` (coupler 18 × 25, V-wheel 23.9 × 10.23, pulley 16 × 16, motor 42 × 42 × 48 with a 5 × 24
+shaft, switch 12.8 × 6.5, tee nut 6 × 10 × 4.4), each with its URL in `lanes/bom/findings/T-0077.md`. Tyler's
+override O-2 (a screen on the machine) makes the page's "no screen" phone and its test out of date; leave both
+until ADR-0025 (T-0125) says what replaces them, and say so in the finding.

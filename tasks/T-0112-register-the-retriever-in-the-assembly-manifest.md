@@ -4,7 +4,7 @@ title: Register the retriever in the assembly manifest and make the manifest com
 lane: cad
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: []
 needs: none
 outputs: [cad/assembly.py, cad/tests/, cad/build.py, cad/README.md, lanes/cad/findings/T-0112.md]
@@ -36,3 +36,13 @@ T-0079's manifest shows the retriever as 11 placeholder boxes although T-0068 dr
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1903-synth from the findings merged on 2026-12-04.
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+Raised to priority 1 by Tyler's override O-4 (2026-12-05, `human/REVIEW.md` section 0): "all components should be
+as visually similar and functional to real life as possible". T-0080 is merged: the page now draws whatever the
+manifest lists, so the retriever is the one thing on it that is not a part (eleven hatched boxes). From T-0080: the
+page draws translations only, so a non-zero `rotation_deg` fails `demo`'s check; tell lane `demo` in the finding if
+one is needed. From T-0081: `simulation/blueprint/collide.py` sweeps `retriever()` of `retriever_envelope.py`; say in
+the finding which source it should read once the manifest holds the retriever, and keep the top follower (O-3: it
+is the piece that makes the top rail do something; T-0126 designs how it rides the rail).

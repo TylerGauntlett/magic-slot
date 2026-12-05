@@ -6,6 +6,13 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-0156-synth, 2026-12-05).** Tyler overrode this report's decision to draw bought parts as
+> plain boxes (C-110): "All components should be a visually similar and functional to real life as possible. This is a
+> integration env that shows the real dimensions of the pieces and the functionality" (O-4, `human/REVIEW.md` section
+> 0). T-0127 chooses the method (ADR-0026) and rewrites that decision. He also asked for a screen on the machine (O-2,
+> T-0125): the "no screen" phone note is out of date. Merged this run: the page is drawn from cad's meshes (T-0080)
+> and a collision sweep of every move runs in CI (T-0081). The retriever is still eleven hatched boxes until T-0112.
+
 > **Status note (R-20261205-0150-worker, T-0110).** The three points the synthesizer raised are folded in: cad's
 > positions now win (decision 2, rewritten); "designed" has one meaning, drawn in `cad/` (`demo/README.md`); on cad's
 > rail heights conflict 1 is gone (4.0 mm between the lift screw and the top guide rail) and conflict 2 stands

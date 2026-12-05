@@ -15,6 +15,12 @@ for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open abo
 > (120 mm) and cap (50 mm) widths hold with 1.2 and 4.2 mm spare. It found four things ADR-0016 must change (mech,
 > T-0055 and T-0069) and a reach limit of 108.2 mm with a card held (fw, T-0109). Bought-part sizes in it are `[assumed]`.
 
+> **Status note (R-20261205-0156-synth, 2026-12-05).** B-005 (shelf joint) is written and its coupon is in
+> `cad/coupons/` (T-0095). Tyler's overrides of 2026-12-05 change how covers are fixed (O-1, magnets: T-0124 after
+> T-0070) and ask for every part as it really is (O-4: T-0112, now P1, puts the drawn retriever in the manifest). The
+> demo page now consumes `assembly.json` directly (T-0080) and the collision sweep runs on every change here (T-0081).
+> 2020 slot opening is 6.0 mm, not 6.2 (T-0077).
+
 > **Status note (R-20261204-1903-synth, 2026-12-04).** New since the note below: `cad/assembly.py` exports an
 > assembly manifest and 17 meshes for the blueprint (T-0079; 35 parts, 80 instances, 12 not yet placed), with a
 > static interference test. The retriever is still placeholder boxes in it (T-0112). Writing the assembly guide

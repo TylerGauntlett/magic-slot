@@ -3,7 +3,7 @@ id: T-0096
 title: Write down which document wins and what the G2 freeze covers (ADR-0021), and bring the interfaces index up to date
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

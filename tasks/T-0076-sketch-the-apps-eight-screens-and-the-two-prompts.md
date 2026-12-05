@@ -5,7 +5,7 @@ lane: app
 phase: F1
 status: todo
 priority: 3
-depends_on: []
+depends_on: [T-0125]
 needs: none
 outputs: [software/app/wireframes.html, lanes/app/findings/T-0076.md]
 claimed_by:
@@ -39,3 +39,8 @@ Created by R-20261204-0814-synth from the findings merged on 2026-12-04 (T-0058,
 ## Added by R-20261204-1757-synth
 
 - The Review screen will see about half of all cards (`lanes/vision/findings/T-0073.md`): sketch candidates side by side with a bulk confirm for two-entry lists.
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+Tyler's override O-2 (2026-12-05): a screen on the machine that shows the catalog, like a 3D printer's. Wait for
+ADR-0025 (T-0125) to say which screen and what it shows, then sketch its screens here beside the app's.

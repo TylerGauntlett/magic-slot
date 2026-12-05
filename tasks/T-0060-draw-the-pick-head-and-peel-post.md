@@ -40,3 +40,11 @@ From T-0022: the spring is now Lee Spring CI 010D 13 S316 (3.05 mm OD, 38.1 mm f
 ## Amended by R-20261204-1828-synth (2026-12-04)
 
 From T-0068: the head must fit a 40 × 40 mm column; backing plate at most 64.9 × 90.3 mm. The background behind the card comes from T-0108.
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+From T-0098 (ICD-03 section 6): calibration touches the pocket lead-ins, so **at the switch's trip nothing on the
+head within 14 mm of the cup's axis may be lower than 5 mm above the cup's lip**, peel posts included; a post that
+must hang lower sits on the axis the scan does not move along. Keep the lead-in on every pocket wall, tray pockets
+included. From T-0077: looked-up sizes for the coupler (18 × 25 mm), V-wheel (23.9 × 10.23), pulley (16 × 16) and
+motor shaft (5 × 24) are in `lanes/bom/findings/T-0077.md`. Tyler's override O-4: draw parts as they really are.

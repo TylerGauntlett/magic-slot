@@ -11,8 +11,8 @@ From the feed tray, by way of the photo station, each card onto the shortest sto
 
 | Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | With a fast approach to the pile |
 | --- | --- | --- | --- | --- | --- | --- |
-| empty | both levels | 48 min | 28.7 s | **over** | touch 45%, photo 17%, track 16%, lift 15%, reach 3%, grip 1%, release 1% | 31 min |
-| empty | top level only | 42 min | 25.1 s | **over** | touch 51%, photo 20%, track 17%, lift 7%, reach 3%, grip 1%, release 1% | 25 min |
+| empty | both levels | 48 min | 28.6 s | **over** | touch 45%, photo 17%, track 17%, lift 15%, reach 3%, grip 1%, release 1% | 31 min |
+| empty | top level only | 42 min | 25.1 s | **over** | touch 51%, photo 20%, track 17%, lift 6%, reach 3%, grip 1%, release 1% | 25 min |
 | 85% full (85 a pocket) | both levels | 38 min | 22.9 s | **over** | touch 34%, photo 22%, track 21%, lift 17%, reach 4%, grip 1%, release 1% | 29 min |
 | 85% full (85 a pocket) | top level only | 32 min | 19.4 s | **over** | touch 39%, photo 26%, track 23%, lift 6%, reach 4%, grip 2%, release 2% | 23 min |
 | 85% full (85 a pocket) | bottom level only | 41 min | 24.8 s | **over** | touch 31%, photo 20%, track 20%, lift 22%, reach 5%, grip 1%, release 1% | 32 min |
@@ -24,10 +24,10 @@ The card-move count equals `software/planner_sim`'s for the same stacks (asserte
 
 | Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | With a fast approach to the pile |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| both on the top level (today) | 0 | 3818 | 22.0 h | 20.8 s | **over** | 4103 | touch 55%, track 24%, lift 18%, reach 0%, grip 1%, release 1% | 12.7 h (**over**) |
-| both on the top level (today) | 1 | 3578 | 21.0 h | 21.1 s | **over** | 4260 | touch 54%, track 24%, lift 19%, reach 0%, grip 1%, release 1% | 12.2 h (**over**) |
-| both on the top level (today) | 2 | 3304 | 19.4 h | 21.1 s | **over** | 3658 | touch 54%, track 25%, lift 18%, reach 0%, grip 1%, release 1% | 11.3 h (**over**) |
-| what-if: one on each level | 0 | 3818 | 18.0 h | 17.0 s | **over** | 129 | touch 67%, track 20%, lift 9%, reach 1%, grip 2%, release 2% | 8.6 h |
+| both on the top level (today) | 0 | 3818 | 22.0 h | 20.8 s | **over** | 4104 | touch 55%, track 24%, lift 18%, reach 0%, grip 1%, release 1% | 12.7 h (**over**) |
+| both on the top level (today) | 1 | 3578 | 21.0 h | 21.1 s | **over** | 4259 | touch 54%, track 24%, lift 19%, reach 0%, grip 1%, release 1% | 12.2 h (**over**) |
+| both on the top level (today) | 2 | 3304 | 19.4 h | 21.1 s | **over** | 3659 | touch 54%, track 25%, lift 18%, reach 0%, grip 1%, release 1% | 11.3 h (**over**) |
+| what-if: one on each level | 0 | 3818 | 18.0 h | 17.0 s | **over** | 130 | touch 67%, track 20%, lift 9%, reach 1%, grip 2%, release 2% | 8.6 h |
 
 Mean of the three with today's scratch pockets: 3567 moves in 20.8 h, 21.0 s a move. The flat figure this replaces was 12 s a move: 11.9 h.
 
