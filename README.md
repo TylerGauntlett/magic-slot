@@ -9,7 +9,8 @@ retrieves specific cards on request from a companion app.
 ([ADR-0017](docs/decisions/ADR-0017-demo-is-the-blueprint.md)). It is generated from the machine twin
 (`simulation/twin`) and from the parts drawn in `cad/`, so it shows what the lanes have actually decided, and it is
 rebuilt on every change to `main`. The printed pieces are the real CAD meshes; a hatched amber box is a part nobody
-has designed yet (today: the whole retriever).
+has designed yet (today: the whole retriever). Bought parts are being redrawn as they really are, from their
+datasheets (ADR-0026): the rails and the motors so far, with shafts that turn as the axes move.
 
 [![The machine closed, with the retrieved tray out](https://raw.githubusercontent.com/TylerGauntlett/magic-slot/blueprint-pictures/main/preview-closed.png)](https://tylergauntlett.github.io/magic-slot/)
 

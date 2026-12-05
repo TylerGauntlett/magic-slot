@@ -6,6 +6,12 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-0220-worker, T-0127, 2026-12-05).** Headline decision 1 is rewritten for Tyler's override
+> O-4: bought parts are drawn as they really are, from their datasheets ([ADR-0026](../../docs/decisions/ADR-0026-lifelike-parts-in-the-blueprint.md)).
+> The first family is on the page: both rails and the mast with the real V-slot section, and the three motors with
+> their shafts, which turn as the axes move. The other 51 bought parts are still envelopes; finding T-0127 lists them
+> by family with a task each. The note below is answered by this one except for the screen (T-0125).
+
 > **Status note (R-20261205-0156-synth, 2026-12-05).** Tyler overrode this report's decision to draw bought parts as
 > plain boxes (C-110): "All components should be a visually similar and functional to real life as possible. This is a
 > integration env that shows the real dimensions of the pieces and the functionality" (O-4, `human/REVIEW.md` section
@@ -31,12 +37,21 @@ places where cad's own placeholders lie in the path of the retriever, and five n
 
 ## Headline decisions
 
-### 1. Bought parts are coloured envelopes, not models
+### 1. Bought parts are drawn as they really are (ADR-0026; was "coloured envelopes", overridden by Tyler)
 
-Chosen: every bought part is a box or cylinder at its datasheet size, coloured by category, outlined, and see-through
-with a dashed outline while its position is only a guess. Why: the lane's rule is "never a plausible fake"; a
-realistic motor on an undesigned mount would read as finished. Evidence: `demo/components.json`, `demo/template.html`.
-Judgment call? yes (a detailed look is possible later from vendor CAD files; a redraw, no data change).
+Chosen: every bought part gets a model of its real outline at its real size, written as code in `cad/bought/` from
+the dimensions its maker publishes, each one tagged with the page it was read from; what no page states is marked
+`[assumed]` in the model. cad's manifest places the model in the box it already states for the part, and the page
+draws it like any printed piece. A part of the model that moves in real life is a body of its own and moves on the
+page only when the twin's replay says so (a motor's shaft turns by the axis' travel over the firmware's travel per
+turn). How settled a part's *place* is no longer shows as a box: it shows in the Fidelity view, on the click card
+and in the Conflicts list. Why: Tyler, 2026-12-05: "All components should be a visually similar and functional to
+real life as possible. This is a integration env that shows the real dimensions of the pieces and the functionality";
+and a box hides the features that collide (a motor's 24 mm of shaft). Done so far: the 2020 V-slot rails and mast,
+and the NEMA 17 motors (9 of the manifest's parts); the rest are listed by family in finding T-0127. Evidence:
+`cad/bought/`, `cad/tests/test_bought.py`, `demo/tests/test_assembly_page.py`. Judgment call? yes: models written
+from datasheets rather than the makers' CAD files (no licence question, small, reproducible; ADR-0026 gives the cost
+to switch), and the level of detail (outline and mating features; no threads, lettering or insides).
 
 ### 2. Every position is stated once: cad's where cad places a part, this lane's otherwise
 
@@ -91,17 +106,19 @@ Judgment call? no (Tyler's to change: it would be a requirements change).
 
 ## Free to change without re-approval
 
-Any position, size or routing in `components.json`; colours, offsets of the exploded view, page layout; which checks
+Any position, size or routing in `components.json`; a model's `[assumed]` dimensions, its colour and which way a
+shaft points until cad seats the motor; colours, offsets of the exploded view, page layout; which checks
 `build.py --check` makes, as long as the BOM coverage check stays.
 
 ## Would need re-approval
 
-Drawing bought parts realistically while they are still placeholders; adding a screen to the machine; dropping the
+Going back to boxes for bought parts, or drawing one from a maker's CAD file (ADR-0026); moving a part on the page by anything but the twin's state; adding a screen to the machine; dropping the
 BOM coverage check or the conflicts list; moving the positions out of the repo's single stated place.
 
 ## Supporting ADRs and findings
 
 - [ADR-0017](../../docs/decisions/ADR-0017-demo-is-the-blueprint.md), [ADR-0022](../../docs/decisions/ADR-0022-demo-lane.md)
+- [ADR-0026](../../docs/decisions/ADR-0026-lifelike-parts-in-the-blueprint.md) and [finding T-0127](findings/T-0127.md): how bought parts are drawn, what "functional" means per kind of part, the families still to do
 - [Finding T-0103](findings/T-0103.md): the inventory, the conflicts, the judgment calls
 - [`demo/README.md`](../../demo/README.md), [`demo/components.json`](../../demo/components.json)
 
