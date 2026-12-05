@@ -3,7 +3,7 @@ id: T-0133
 title: Draw the micro switches and springs as they really are, and let a part only the demo places carry a model
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

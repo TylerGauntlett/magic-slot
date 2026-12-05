@@ -55,3 +55,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0105: drop the service's stand-in for the probe-error lock when the twin does it; the service no longer uses `touch()`'s return value (T-0140 amended) → see `lanes/app/findings/T-0105.md`
 - from T-0113: `TIMES.md` still calls the fast approach not in the firmware; add the slowest move (T-0140 amended) → see `lanes/qa/findings/T-0113.md`
 - from T-0111: a page that throws or logs an error now fails the `demo` check → see `lanes/demo/findings/T-0111.md`
+- from T-0133: the frames lack switch closed states and plunger over-travel (N8, proposed) → see `lanes/demo/findings/T-0133.md`
+- from T-0140 (review): `test_icd.py` lines 151 and 167 keep a hand-written argument map and pin `TOUCH == {SAMPLES, EXPECT}`; when T-0137 guards the fast part the `fast_crash` branch and its three tests change with it → see `lanes/sim/findings/T-0140.md`

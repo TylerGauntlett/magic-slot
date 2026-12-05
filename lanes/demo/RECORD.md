@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0133 (below). Review: the D2F hole datum is assumed and doubted, a click on a lever names nothing (T-0151). The covers stand in the blueprint (T-0124); showing them come off is T-0152.
+
 > **Status note (R-20261205-1524-worker, T-0133, 2026-12-05).** The second family is on the page: the seven Omron
 > D2F-01FL switches and the eight S-016 springs are drawn from models in `cad/bought/` (case, holes, lugs and a lever
 > that is its own body; a 25-coil spring), and they move only by the twin's frames: the cup switch's lever is pressed

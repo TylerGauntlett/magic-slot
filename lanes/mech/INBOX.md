@@ -67,3 +67,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0113: `section_check.py:183` uses 0.1525, not 0.15 (T-0094 amended) → see `lanes/qa/findings/T-0113.md`
 - from T-0123: the travel rule costs about 18 min on a first deck pull, not 38 (T-0094 amended) → see `lanes/sim/findings/T-0123.md`
 - from T-0125: the Pi must reach both the camera's and the display's cables (T-0089 amended) → see `lanes/sys/findings/T-0125.md`
+- from T-0124: ADR-0018 is behind the drawn covers: lid 5 mm and 332 g, 8.8 N, pair gap 2.1 mm, butt seams, keepers in the top and rear slots at 22, 36, 180, 194 mm; `cover_check.py` still prints 198 g and 7.0 N (T-0153) → see `lanes/cad/findings/T-0124.md`
+- from T-0133: tray springs drawn at 33 mm push 5.1 mm against ADR-0016's 18 mm pop; 18 mm needs a fitted length of 20 mm or less (T-0069 amended) → see `lanes/demo/findings/T-0133.md`
+- from T-0136: the new vacuum tube (S-011, Zoro PU04MAR) is Shore A 98, stiffer; its 6.4 mm bend radius is inside the 15 mm loop → see `lanes/bom/findings/T-0136.md`

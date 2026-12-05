@@ -59,3 +59,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0125: measure identification with the browser open, on the 4 GB Pi Tyler owns (T-0146) → see `lanes/sys/findings/T-0125.md`
 - from T-0126: three caliper readings on the bought rail (T-0146) → see `lanes/mech/findings/T-0126.md`
 - from T-0111: a page error now fails the `demo` check → see `lanes/demo/findings/T-0111.md`
+- from T-0124: the 15 N cover-lift mark holds on paper (largest 12.1 N, derived from assumed) → see `lanes/cad/findings/T-0124.md`
+- from T-0140: B-002's pass mark for the fast margin should come with a crash check → see `lanes/sim/findings/T-0140.md`
+- from T-0136: B-002's tube is now 100 ft of PU04MAR; B-002 cites only register rows → see `lanes/bom/findings/T-0136.md`
+- from T-0076: B-001 (T-0146) measures the browser with the wireframe's page weight → see `lanes/app/findings/T-0076.md`
