@@ -3,7 +3,7 @@ id: T-0062
 title: Plan whole decks with copy choice on a realistic collection
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
