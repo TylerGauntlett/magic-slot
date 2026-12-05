@@ -3,13 +3,13 @@ id: T-0164
 title: Correct ADR-0016 Amendments 2 and 3 to what was drawn and what is sold: the 202.6 mm lever and the reach rail
 lane: mech
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/section_check.py, lanes/mech/RECORD.md, lanes/mech/findings/T-0164.md]
-claimed_by:
+claimed_by: R-20261205-2308-worker
 ---
 
 ## Goal
@@ -25,14 +25,14 @@ Two merged pieces of work left ADR-0016 saying things its own checks and its sel
 
 ## Acceptance criteria
 
-- [ ] Rule on the top-rail give limit: half of TH-H2 or all of it, with the reason; ADR text and both checks say the same thing; every Amendment 2 figure that changed with the 202.6 mm lever restated from the script's output
-- [ ] The reach rail's constants carry the seller's figures with page and date (carriage length, rail height, mass per length, material); droop and the root check re-run; "no play" removed or supported by a page
-- [ ] The band check no longer passes through rounding: state the stack for an assembled height of 7.87 to 8.0 mm and decide (a 15.2 mm band, a thinner flat, or another rail), as a judgment call with the cost to switch
-- [ ] Decide whether a plain-bearing carriage hung upside down is acceptable for a 1.5 N touch against a 1.47 N head, or change the rail (re-read price and stock by lookup); propose the B-002 line that measures carriage lift at a touch
-- [ ] The L-loop idlers of Amendment 3 C3 get a check that can fail (tip idler against the carriage, corner idler against the root column, idler height under the flat)
-- [ ] `python3 lanes/mech/section_check.py` and `cover_check.py` pass; `lanes/mech/RECORD.md` says what changed
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Rule on the top-rail give limit: half of TH-H2 or all of it, with the reason; ADR text and both checks say the same thing; every Amendment 2 figure that changed with the 202.6 mm lever restated from the script's output
+- [x] The reach rail's constants carry the seller's figures with page and date (carriage length, rail height, mass per length, material); droop and the root check re-run; "no play" removed or supported by a page
+- [x] The band check no longer passes through rounding: state the stack for an assembled height of 7.87 to 8.0 mm and decide (a 15.2 mm band, a thinner flat, or another rail), as a judgment call with the cost to switch
+- [x] Decide whether a plain-bearing carriage hung upside down is acceptable for a 1.5 N touch against a 1.47 N head, or change the rail (re-read price and stock by lookup); propose the B-002 line that measures carriage lift at a touch
+- [x] The L-loop idlers of Amendment 3 C3 get a check that can fail (tip idler against the carriage, corner idler against the root column, idler height under the flat)
+- [x] `python3 lanes/mech/section_check.py` and `cover_check.py` pass; `lanes/mech/RECORD.md` says what changed
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
