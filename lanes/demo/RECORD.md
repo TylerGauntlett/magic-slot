@@ -6,6 +6,10 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-0846-worker-demo, T-0111).** No headline decision changes. The page is now tested in CI
+> (load and click), `[verified]` means a page and a date for that exact part (enforced), and 17 envelopes were
+> looked up; the counts below are the file's. The phone and its no-screen test still wait on ADR-0025 (T-0125).
+
 > **Status note (R-20261205-0156-synth, 2026-12-05).** Tyler overrode this report's decision to draw bought parts as
 > plain boxes (C-110): "All components should be a visually similar and functional to real life as possible. This is a
 > integration env that shows the real dimensions of the pieces and the functionality" (O-4, `human/REVIEW.md` section
@@ -16,7 +20,7 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 > **Status note (R-20261205-0150-worker, T-0110).** The three points the synthesizer raised are folded in: cad's
 > positions now win (decision 2, rewritten); "designed" has one meaning, drawn in `cad/` (`demo/README.md`); on cad's
 > rail heights conflict 1 is gone (4.0 mm between the lift screw and the top guide rail) and conflict 2 stands
-> (6.5 mm overlap). The tag counts are still T-0111's.
+> (6.5 mm overlap). The tag counts are corrected by T-0111 (below).
 
 ## Summary
 
@@ -108,7 +112,9 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
 ## What is proven, and how
 
 - Every row of `release/bom/bom.csv` is drawn or excluded with a reason: `build.py --check` in the `demo` workflow.
-- Each check bites: `demo/tests/test_components.py`, 11 tests, each breaking a copy of the inventory.
+- Each check bites: `demo/tests/test_components.py` (25 tests), each breaking a copy of the inventory. Since T-0111 the
+  `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
+  real click on a bought part and on a printed piece identifies it.
 - The page loads and draws without errors, and a click identifies a part: checked in headless Chromium in run
   R-20261204-1819-worker (not yet a CI step).
 - 46 of 79 envelopes rest on a looked-up page (`[verified`); 33 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
