@@ -2867,7 +2867,7 @@
    "category": "pneumatics",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: https://www.smcpneumatics.com/TU0425G4-153.html, 2026-12-05] (SMC TU0425, register S-011 since T-0086; read by T-0077) 4 mm outside diameter",
+   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter",
    "points_mm": [
     [
      500,
@@ -2906,7 +2906,7 @@
    "category": "pneumatics",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: https://www.smcpneumatics.com/TU0425G4-153.html, 2026-12-05] (SMC TU0425, register S-011 since T-0086; read by T-0077) 4 mm outside diameter",
+   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter",
    "points_mm": [
     [
      481.5,
@@ -2945,7 +2945,7 @@
    "category": "pneumatics",
    "kind": "tube",
    "diameter_mm": 4,
-   "size_tag": "[verified: https://www.smcpneumatics.com/TU0425G4-153.html, 2026-12-05] (SMC TU0425, register S-011 since T-0086; read by T-0077) 4 mm outside diameter; 2.0 m pump to cup (ADR-0002)",
+   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter; 2.0 m pump to cup (ADR-0002)",
    "points_mm": [
     [
      518.5,
@@ -3253,6 +3253,18 @@
   {
    "bom_id": "F-002",
    "reason": "fastener: M5 screws are not drawn one by one"
+  },
+  {
+   "bom_id": "F-003",
+   "reason": "fastener: M3 screws are not drawn one by one"
+  },
+  {
+   "bom_id": "F-004",
+   "reason": "fastener: M3 screws are not drawn one by one"
+  },
+  {
+   "bom_id": "F-005",
+   "reason": "fastener: M3 nuts are not drawn one by one"
   }
  ]
 }
