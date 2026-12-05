@@ -1,0 +1,38 @@
+name: fw-board
+# Builds the control board's firmware (Klipper for the SKR Mini E3 V3.0) from the pinned source and checks it is the
+# file the release names, then loads the real machine config against that board's own data dictionary (T-0117).
+# The built firmware.bin is uploaded as an artifact; the builder downloads it and never compiles (release/firmware/).
+on:
+  pull_request:
+    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/smoke.gcode", ".github/workflows/fw-board.yml"]
+  push:
+    branches: [main]
+    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/smoke.gcode", ".github/workflows/fw-board.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    name: board firmware and real pins
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Arm toolchain (the version is inside the firmware, so it is part of the pin)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-arm-none-eabi libnewlib-arm-none-eabi binutils-arm-none-eabi
+          arm-none-eabi-gcc --version | head -1
+      - name: Klipper host for batch mode (the simulator's setup)
+        run: simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode
+      - name: Build firmware.bin, compare with versions.env, load the real board config
+        run: release/firmware/build.sh --print
+      - uses: actions/upload-artifact@v4
+        with:
+          name: card-catalog-board-firmware
+          path: |
+            release/firmware/.work/firmware.bin
+            release/firmware/.work/klipper-skr-mini-e3-v3.dict
+          retention-days: 90
