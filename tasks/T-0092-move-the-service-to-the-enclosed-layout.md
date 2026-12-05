@@ -3,12 +3,12 @@ id: T-0092
 title: Move the service to the enclosed layout, drive the photo station, then make it the twin's default
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: [T-0091]
 needs: none
 outputs: [software/service/, simulation/twin/params.py, lanes/app/findings/T-0092.md]
-claimed_by:
+claimed_by: R-20261205-0241-worker
 ---
 
 ## Goal
