@@ -14,7 +14,13 @@ into the page. It draws cad's assembly manifest (`cad/out/blueprint/assembly.jso
   twin's travel on its axis over the firmware's `rotation_distance`). Its shape is real whether or not its place is
   designed; the Fidelity view and the click card say which. `--check` fails on a model without tagged dimensions, a
   shaft that names no axis, a model's mesh over 60 kB, all of them over 1.5 MB, or a page over 3 MB.
-  The other bought parts are still coloured envelopes; the families and their tasks are in `lanes/demo/findings/T-0127.md`;
+  A part only [`components.json`](components.json) places names its model with a `model` key (T-0133): cad's
+  `assembly.py` writes the models listed in `LOOSE` (`cad/bought/__init__.py`) to `meshes/model_*.glb` and lists them
+  under the manifest's `models`; the page draws one at the component's place and rotation. A `moved_by` key says which
+  state of the twin's frame moves it (`down`, a tray's `slide`, or a command `op`): the switches' levers and the
+  springs' lengths (`demo/tests/test_models.py`). `--check` fails on an unknown model, a box that is not the model's
+  outline, a `moved_by` without such a state or a tag, and the same size budget.
+  The other bought parts are still coloured envelopes; the families and their tasks are in `lanes/demo/RECORD.md`;
 - a part the manifest lists without a mesh is **not designed yet** and is drawn as a hatched amber box with those
   words on it, at the box the manifest gives. Today that is the whole retriever (11 boxes) and four fixed parts;
 - an instance the manifest lists without a position (tray hooks, eject springs, seated switches) is named in the
