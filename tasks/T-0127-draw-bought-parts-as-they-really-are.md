@@ -3,13 +3,13 @@ id: T-0127
 title: Draw bought parts as they really are: choose the method, do the first family, list the rest
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 0
 model: fable
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0026-lifelike-parts-in-the-blueprint.md, demo/, cad/parts/, lanes/demo/RECORD.md, lanes/demo/findings/T-0127.md]
-claimed_by:
+claimed_by: R-20261205-0220-worker
 ---
 
 ## Goal
