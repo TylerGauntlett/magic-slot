@@ -8,11 +8,13 @@ things Klipper does not: where the lift really is when the firmware has lost its
 would hit. It then checks the rules of ICD-03 section 4 on every single move.
 
     python3 simulation/klipper/test_macros.py        needs jinja2; exits non-zero on the first failure
+    python3 simulation/klipper/test_macros.py NAME   only that check (CI runs the CAD one this way, T-0109)
 
 The model is ours, not Klipper: G1, G28, PROBE, SET_PIN, M84 and the variable commands are re-implemented in
 about a hundred lines below. It is evidence about the macros' logic and geometry, not about Klipper or hardware.
 """
 import ast
+import os
 import random
 import re
 import sys
@@ -80,7 +82,8 @@ class Machine:
         self.absolute = True
         self.in_homing = False
         self.surface = {}                               # pocket id -> height of the stack top above the floor
-        self.last_probe_z = None
+        self.switch_dead = False                        # the cup switch never trips (stuck open): finding T-0072's case
+        self.last_probe_z = None                        # Klipper's probe.last_probe_position.z, in the frame of the moment
         self.trace = []                                 # primitive commands, in the order executed
 
     # --- geometry of the real thing (ADR-0016, ICD-01), in the motion frame ---
@@ -164,6 +167,12 @@ class Machine:
             self.saved[kv["VARIABLE"]] = ast.literal_eval(kv["VALUE"])
         elif cmd == "PROBE":
             self.probe()
+        elif cmd == "SET_KINEMATIC_POSITION":
+            kv = dict(a.split("=") for a in args)
+            true = self.phys("z")
+            self.pos["z"] = float(kv["Z"])               # the firmware's belief changes; the lift does not move
+            self.err["z"] = true - self.pos["z"]
+            self.homed |= set("xyz")                    # Klipper's default SET_HOMED=xyz
         else:
             raise AssertionError("the model does not know %r" % line)
 
@@ -199,6 +208,11 @@ class Machine:
             self.check_sideways("G1 " + str(target))
         if "z" in moving:
             level, znew = self.phys_level(), new["z"] + self.err["z"]
+            if self.c["at"] == 2 and znew < self.phys("z"):
+                top = self.travel(level) - self.c["plunge"] + self.surface.get(self.c["pocket"], 0.0)
+                if znew < top - EPS:
+                    raise Crash("a plain move drove the cup into the stack of pocket %d (to z=%.2f, top %.2f)"
+                                % (self.c["pocket"], znew, top))
             if self.in_well():
                 if znew > self.ceiling(self.c["levels"] - 1) + EPS:
                     raise Crash("lift driven into the top of the tower")
@@ -210,13 +224,22 @@ class Machine:
         self.pos = new
 
     def probe(self):
+        """Klipper's PROBE: down at the probe speed toward stepper_z position_min **as the firmware believes it**,
+        stopping where the switch trips. With a dead switch it goes all the way and reports no trigger."""
         if "z" not in self.homed:
             raise Refused("Must home before probe")
         pocket, level = self.c["pocket"], self.phys_level()
         floor = self.travel(level) - self.c["plunge"]
         top = floor + self.surface.get(pocket, 0.0)
-        if self.phys("z") <= top + EPS:
+        if self.phys("z") <= top + EPS and not self.switch_dead:
             raise Refused("Probe triggered prior to movement")
+        end = self.lim["z"][0] + self.err["z"]          # physical end of the probing move
+        self.deepest = floor - end                      # how far below the empty floor the probe may go
+        if end < floor - self.c["touch_over"] - EPS:
+            raise Crash("TOUCH could drive the head %.1f mm below the floor of level %d" % (floor - end, level))
+        if self.switch_dead or top < end - EPS:
+            self.pos["z"] = self.lim["z"][0]
+            raise Refused("No trigger on probe after full movement")
         self.pos["z"] = top - self.err["z"]
         self.last_probe_z = self.pos["z"]
 
@@ -226,7 +249,8 @@ class Machine:
         self.pins = dict.fromkeys(self.pins, 0.0)
         for k in ("at", "pocket", "grip"):
             self.c[k] = 0
-        self.c["level"] = -1
+        self.c["level"] = self.c["touch_level"] = -1
+        self.c["touch_k"] = self.c["touch_z"] = 0.0
         true = {a: self.phys(a) for a in "xyz"}
         self.pos = {"x": 0.0, "y": 0.0, "z": 0.0}       # Klipper starts at zero, unhomed
         self.err = true
@@ -258,6 +282,7 @@ def test_limits_match_the_twin_and_the_geometry():
     travel = params["PITCH_Z_MM"] * (c["levels"] - 1) + plunge
     assert abs(travel - 141.3) < 1e-9
     assert m.lim["z"][1] == 0.0 and abs(m.lim["z"][0] + (c["trip"] + travel + 2.0)) < 1e-9
+    assert c["z_min"] == m.lim["z"][0], "TOUCH's bound is computed from z_min: it must be stepper_z position_min"
     assert c["trip"] < params["LID_CLEARANCE_MM"], "the switch must trip before the beam reaches the bin above"
     assert (c["pitch_x"], c["pitch_y"], c["pitch_z"]) == (params["PITCH_X_MM"], params["PITCH_Y_MM"], params["PITCH_Z_MM"])
     assert c["x0"] == -params["WELL_X_MM"] and c["station_pocket"] == params["STATION_POCKETS"][0]
@@ -285,7 +310,7 @@ def test_one_filing_cycle_as_icd03_writes_it():
     m.surface = {14: 12.2, 33: 3.05}
     for line in ("HOME", "GOTO_POCKET POCKET=14", "TOUCH"):
         m.send(line)
-    assert abs(m.last_probe_z - (-101.0 - 41.3 + 12.2)) < 1e-9
+    assert abs(m.c["touch_z"] - (-101.0 - 41.3 + 12.2)) < 1e-9
     for line in ("GRIP", "LIFT", "GOTO_STATION", "LIGHTS ON=1", "LIGHTS ON=0", "GOTO_POCKET POCKET=33", "TOUCH", "RELEASE", "LIFT", "PARK"):
         m.send(line)
     assert m.pins == {"pump": 0.0, "valve": 0.0, "lights": 0.0}
@@ -360,9 +385,10 @@ def test_a_second_touch_needs_no_lift():
     m.surface[7] = 10.0
     for line in ("HOME", "GOTO_POCKET POCKET=7", "TOUCH"):
         m.send(line)
-    first = m.last_probe_z
+    first = m.c["touch_z"]
     m.send("TOUCH")
-    assert m.last_probe_z == first and m.trace[-2] == "G1 Z%s F3000" % (first + 3.0)
+    moves = [t for t in m.trace if t.startswith("G1 Z")]
+    assert abs(m.c["touch_z"] - first) < 1e-9 and moves[-1] == "G1 Z%s F3000" % (first + 3.0)
     m.surface[7] = 30.5 + 9.0                           # a card lodged in the mouth, less than 3 mm under the head
     m.send("LIFT"); m.send("TOUCH"); m.send("TOUCH")    # the retract stops at travel height
 
@@ -410,10 +436,19 @@ def test_idle_parks_and_releases_but_never_with_a_card_held():
     m.send("HOME")
 
 
+def expect(m, rng):
+    """An EXPECT= as the service would send it: from its own record of the stack, which may be wrong by up to the
+    fast-approach margin downward (more would be the service's error) and by anything upward. Elsewhere: any number."""
+    if m.c["at"] != 2 or m.c["level"] < 0:
+        return rng.uniform(-150.0, 5.0)
+    floor = m.travel(m.c["level"]) - m.c["plunge"]
+    return floor + m.surface.get(m.c["pocket"], 0.0) + rng.uniform(-m.c["touch_margin"] + 0.05, 12.0)
+
+
 def test_no_sequence_of_commands_breaks_a_rule():
     """Whatever the service sends, in any order, the head never travels low and never changes level outside the well."""
     known = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKET", "E_CARD_HELD", "E_BAD_PARAMETER",
-             "Probe triggered prior to movement")
+             "E_REACH_LIMIT", "Probe triggered prior to movement", "No trigger on probe after full movement")
     rng = random.Random(3)
     sent = refused = 0
     for _ in range(300):
@@ -425,6 +460,7 @@ def test_no_sequence_of_commands_breaks_a_rule():
                 "LIGHTS ON=%d" % rng.randint(0, 1), "GOTO_POCKET POCKET=%d" % rng.randint(-1, 38),
                 "GOTO_POCKET POCKET=%d" % rng.randint(1, 36), "TRAY_RELEASE POCKET=%d" % rng.randint(26, 31),
                 "SET_POCKET_OFFSET POCKET=%d DX=%.2f DY=%.2f" % (rng.randint(1, 36), rng.uniform(-3.5, 3.5), rng.uniform(-3.5, 3.5)),
+                "TOUCH EXPECT=%.2f" % expect(m, rng), "_GOTO POCKET=%d DY=%.1f AT=2" % (rng.randint(1, 36), rng.uniform(-3, 3)),
                 "IDLE", "POWER"])
             sent += 1
             try:
@@ -440,14 +476,148 @@ def test_no_sequence_of_commands_breaks_a_rule():
                 assert str(e).startswith(known), "%s -> %s" % (line, e)
             for a in "xy":
                 assert abs(m.err[a]) < 1e-9 or a not in m.homed
-            if m.homed == {"x", "y", "z"}:
+            if m.homed == {"x", "y", "z"} and m.c["level"] >= 0:
                 assert abs(m.err["z"]) < 1e-9, "homed, yet the firmware's lift height is wrong"
+            assert m.c["touch_k"] == 0.0 or m.c["level"] == -1, "a shifted frame that motion commands would trust"
     return sent, refused
+
+
+# ---- T-0109: the held-card reach limit and the bounded, two-speed TOUCH -----------------------------------
+
+def test_held_card_reach_limit_is_enforced():
+    m = Machine()
+    m.send("HOME")
+    lim = m.c["held_y_max"]
+    m.send("GRIP")
+    for pid in range(1, 37):                            # every pocket is reachable with a card held: the front row is at 107
+        m.send("GOTO_POCKET POCKET=%d" % pid)
+    m.send("_GOTO POCKET=14 DY=%.1f AT=2" % (lim - 107.0))           # exactly at the limit: accepted
+    expect_refusal(m, "_GOTO POCKET=14 DY=%.1f AT=2" % (lim - 107.0 + 0.1), "E_REACH_LIMIT")
+    expect_refusal(m, "_GOTO POCKET=5 DY=%.1f AT=2" % (lim - 10.0 + 0.1), "E_REACH_LIMIT")   # rear row: the same reach
+    m.send("SET_POCKET_OFFSET POCKET=14 DX=0 DY=3.0")  # a bin that really sits 3 mm forward: its front wall does too
+    m.send("GOTO_POCKET POCKET=14")
+    assert m.pos["y"] == 110.0
+    m.send("RELEASE")
+    m.send("_GOTO POCKET=14 DY=3.0 AT=2")               # no card: the whole travel is clear (finding T-0068)
+
+
+def test_held_card_reach_limit_is_the_cads():
+    """`held_y_max` is not retyped: it must equal what cad/parts/retriever_envelope.py derives (what-if 4). Needs
+    build123d; CI runs this with CC_REQUIRE_CAD=1 after installing cad/requirements.txt (sim-klipper.yml)."""
+    sys.path.insert(0, str(ROOT / "cad" / "parts"))
+    try:
+        import retriever_envelope as R
+    except ImportError as e:
+        if os.environ.get("CC_REQUIRE_CAD"):
+            raise
+        return "skipped: %s" % e
+    c = Machine().c
+    y_bin = R.B.MOUTH_Y + R.GAP + R.CARD_L / 2            # the expression of verify(), what-if 4: 47.3
+    y_motion = c["y0"] + R.P.REAR_ROW_Y_BIN_MM - y_bin    # ICD-01: bin Y grows to the back, motion Y to the front
+    assert abs(y_motion - c["held_y_max"]) < 0.005, "held_y_max %.2f, CAD says %.3f" % (c["held_y_max"], y_motion)
+    assert R.HEAD_Y[0] < y_bin, "the CAD no longer finds a held card at the front end in the wall: re-read T-0068"
+
+
+def floor_of(m, level):
+    return m.travel(level) - m.c["plunge"]
+
+
+def test_touch_with_a_dead_switch_stops_within_its_bound():
+    """Finding T-0072: the switch never trips. Before T-0109 the probe ran to position_min, 100 mm through the top
+    level's floor. Now it stops `touch_over` below the empty floor, or `touch_below` under EXPECT, and nothing moves
+    again until HOME."""
+    for pid in (5, 23):                                  # bottom and top level
+        m = Machine()
+        m.surface[pid] = 30.5
+        m.send("HOME"); m.send("GOTO_POCKET POCKET=%d" % pid)
+        level = m.c["level"]
+        m.switch_dead = True
+        expect_failure(m, "TOUCH", "No trigger")
+        assert abs(m.phys("z") - (floor_of(m, level) - m.c["touch_over"])) < 1e-9
+        for line in ("LIFT", "GOTO_POCKET POCKET=3", "PARK", "TOUCH", "GOTO_STATION"):
+            expect_refusal(m, line, "E_NOT_HOMED")
+        m.send("HOME")
+        assert max(abs(v) for v in m.err.values()) < 1e-9 and m.c["touch_k"] == 0.0
+        m.send("GOTO_POCKET POCKET=%d" % pid)
+        e = floor_of(m, level) + 30.5                     # a full pocket, as the service expects it
+        expect_failure(m, "TOUCH EXPECT=%.3f" % e, "No trigger")
+        assert abs(m.phys("z") - (e - m.c["touch_below"])) < 1e-9, "went further than touch_below under EXPECT"
+        m.send("HOME")
+
+
+def expect_failure(m, line, text):
+    try:
+        m.send(line)
+    except Refused as e:
+        assert str(e).startswith(text), "%s: expected %s, got %s" % (line, text, e)
+        return
+    raise AssertionError("%s was accepted, expected %s" % (line, text))
+
+
+def test_the_unbounded_touch_would_have_gone_through_the_floor():
+    """The model must catch the old TOUCH (a bare PROBE to position_min) on the top level, or it proves nothing."""
+    m = Machine()
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
+    m.macros["TOUCH"] = m.env.from_string("PROBE SAMPLES=1")
+    try:
+        m.send("TOUCH")
+    except Crash:
+        return
+    raise AssertionError("a probe able to reach position_min from the top level went unnoticed")
+
+
+def test_touch_expect_comes_down_fast_then_slow_and_reports_the_true_height():
+    m = Machine()
+    m.send("HOME")
+    for pid, height in ((23, 20.0), (5, 0.0), (32, 30.5)):
+        m.surface[pid] = height
+        m.send("GOTO_POCKET POCKET=%d" % pid)
+        top = floor_of(m, m.c["level"]) + height
+        start = len(m.trace)
+        m.send("TOUCH EXPECT=%.3f" % top)
+        moves = [t for t in m.trace[start:] if t.startswith(("G1", "PROBE"))]
+        assert len(moves) == 2 and moves[0].startswith("G1 Z") and moves[1] == "PROBE SAMPLES=1", moves
+        assert abs(float(moves[0].split()[1][1:]) - (top + m.c["touch_margin"])) < 1e-9, moves
+        assert abs(m.c["touch_z"] - top) < 1e-9 and abs(m.err["z"]) < 1e-9 and m.c["level"] >= 0
+        m.send("TOUCH SAMPLES=3 EXPECT=%.3f" % top)     # the second touch: backs off 3 mm, no fast move
+        assert abs(m.c["touch_z"] - top) < 1e-9
+        m.send("LIFT")
+    # the stack differs from what the service expected
+    m.send("GOTO_POCKET POCKET=23")
+    top = floor_of(m, 1) + 20.0
+    for wrong in (-0.305, 2.9, -4.9):                   # a card more; 2.9 mm high; 16 cards fewer
+        m.send("TOUCH EXPECT=%.3f" % (top - wrong))
+        assert abs(m.c["touch_z"] - top) < 1e-9
+        m.send("LIFT")
+    expect_failure(m, "TOUCH EXPECT=%.3f" % (top + 5.5), "No trigger")   # 18 cards fewer than expected
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=23"); m.send("TOUCH")      # the protocol: HOME, then TOUCH without EXPECT
+    assert abs(m.c["touch_z"] - top) < 1e-9
+
+
+def test_touch_without_expect_is_as_before_and_bad_expects_are_refused():
+    m = Machine()
+    m.surface[23] = 12.0
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
+    start = len(m.trace)
+    m.send("TOUCH")
+    assert [t for t in m.trace[start:] if t.startswith(("G1", "PROBE"))] == ["PROBE SAMPLES=1"]
+    assert abs(m.c["touch_z"] - (floor_of(m, 1) + 12.0)) < 1e-9
+    m.send("LIFT")
+    for bad in (5.0, -1.0 + 0.5, floor_of(m, 1) - m.c["touch_over"] - 0.1, -150.0):
+        expect_refusal(m, "TOUCH EXPECT=%.2f" % bad, "E_BAD_PARAMETER")
 
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+    if sys.argv[1:]:                                    # run only the named checks
+        tests = [(n, f) for n, f in tests if n in sys.argv[1:]]
+        assert len(tests) == len(sys.argv[1:]), "no such check: %s" % sys.argv[1:]
+    skipped = 0
     for name, fn in tests:
         out = fn()
+        if isinstance(out, str):
+            print("--  %s  (%s)" % (name, out))
+            skipped += 1
+            continue
         print("ok  %s%s" % (name, "  (%d commands sent, %d refused)" % out if out else ""))
-    print("%d checks passed against the model" % len(tests))
+    print("%d checks passed against the model%s" % (len(tests) - skipped, ", %d skipped" % skipped if skipped else ""))

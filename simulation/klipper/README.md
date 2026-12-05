@@ -45,10 +45,10 @@ Batch mode has no switches and no walls, so it cannot say where the head would p
 the same `config/machine.cfg`, renders each command with Jinja2 the way Klipper does, and runs the result on a
 model that keeps two positions: where the firmware believes the head is, and where it really is. They differ after
 a power cut. On every move it checks the rules of ICD-03 section 4: no sideways move below travel height, no level
-change outside the well, nothing driven into a ceiling or through a floor. Twelve checks, among them: `HOME` from
+change outside the well, nothing driven into a ceiling or through a floor. Eighteen checks, among them: `HOME` from
 2,000 random power cuts (cup down in a pocket, lift sunk up to 0.5 mm, either level), 36,000 random commands in
 any order, every pocket reached at its ICD-01 centre, and the travel limits against `simulation/twin/params.py`.
-One check feeds the model the old homing order (reach first) and requires it to report a crash.
+One check feeds the model the old homing order (reach first) and requires it to report a crash. Since T-0109 the model also knows a cup switch that never trips: `TOUCH` must stop within its bound (2.0 mm under the floor, or 5.0 mm under `EXPECT`), and one check feeds it the old unbounded `TOUCH` and requires a crash. The check that the held-card reach limit equals the CAD's needs `build123d`; `run.sh` skips it and CI runs it in a step of its own.
 
 It is our model of G-code, not Klipper, and geometry, not physics.
 

@@ -61,6 +61,10 @@ class KlipperError(MotionError):
 NO_TRIGGER = "No trigger on probe after full movement"
 SAMPLES_EXCEED = "Probe samples exceed samples_tolerance"
 KLIPPER_MESSAGES = (NO_TRIGGER, SAMPLES_EXCEED)
+# ICD-03 section 3 (a) names that no twin command can produce. E_REACH_LIMIT guards a reach beyond a pocket's calibrated
+# centre with a card held (T-0109); GOTO_POCKET never asks for one, and the twin has no command that does. test_icd.py
+# excuses only these from "every ICD-03 name is raised".
+FIRMWARE_ONLY_ERRORS = ("E_REACH_LIMIT",)
 
 
 @dataclass(frozen=True)
