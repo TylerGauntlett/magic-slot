@@ -6,6 +6,34 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 0. For you now
 
+**Recorded from you on 2026-12-05 (human-assist R-20261205-0135, after looking at the demo of T-0080). Four
+overrides; the next synthesizer run turns each into tasks. Your words:**
+
+> "I'm considering things like magnetic covers around the body so the external walls can be quickly removed to get to
+> the bins. Also potentially an lcd attached to the machine that lets you see the catalog, similar to a 3d printer
+> screen. Also connection points between the rails doesn't seem to connect (the top rail visually doesn't do
+> anything). The demo should be as life like representation as possible compared to the real thing"
+>
+> Asked which of the three to take up: "All 3. All components should be a visually similar and functional to real
+> life as possible. This is a integration env that shows the real dimensions of the pieces and the functionality"
+
+- **O-1. Magnetic covers.** The external walls come off quickly, held by magnets, to get to the bins. Changes how
+  the back panels, lids and side pieces are fixed (cad, mech), adds magnets and steel to the parts list (bom), and
+  answers the open jam-access question (T-0070, ADR-0018). The top rail's loads must not go through a panel that
+  comes off (T-0093 put them on the tower and end cap).
+- **O-2. A screen on the machine** that shows the catalog, like a 3D printer's. **This reverses ADR-0022 decision 5
+  ("no screen on the machine") and is a requirements change** (`docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md`): app,
+  elec, bom, cad and demo are affected. Which screen, where it sits and what it shows beyond the catalog are not
+  stated: agents decide and record the calls.
+- **O-3. The top rail must visibly and really do something.** Nothing is designed that rides in it: the mast stops
+  under it. Design the piece that guides the top of the mast, and the connection points of both rails (mech, cad),
+  so the demo shows them joined.
+- **O-4. Overrides C-110: every component as visually and functionally like the real thing as possible.** The demo
+  is the integration environment: real dimensions of every piece and real function. Bought parts become real
+  outlines at real size (the alternative C-110 named: models from the makers' CAD files) instead of plain boxes;
+  parts not designed yet get designed; mounts, fasteners and moving elements are shown. ADR-0017's "no Blender, no
+  physics engine" was not mentioned and is read as still standing (my reading, not his words).
+
 1. **Nothing to approve, and nothing to order yet.** The parts lists did not change this run (section 3). The design
    has **not** reached the point you named ("fully integration tested and plans finalized"). Nobody had written down
    what that point is checked by, so this run put a working reading on it (C-122, section 5) and made it a task
@@ -133,7 +161,7 @@ rework. **C-122 and C-124 are new this run.** C-124 builds on C-69. C-94, C-52 a
 | **C-107** | How exactly a tray must re-seat (T-0090) | **Within ±0.7 mm, sagging under 1.5 mm**, provided the bench shows the card guides cope with 2 mm. Replaces C-53's ±0.25 mm | Keep ±0.25 mm and 1.0 mm | One row; a tighter tray means redesigning its hook |
 | **C-108** | What "18 seconds per card" means (T-0090) | **An average.** The pass is 100 cards filed in 30 minutes. On assumed speeds that is met only if the top level fills first (35 min spread evenly) | A limit on every card | One sentence |
 | **C-109** | The first pick-rig test (T-0090) | **No control board or firmware**: pump straight on the 24 V adapter, valve switched by hand, the vacuum sensor read by a short script on the Pi. The light strip runs off a phone charger and a cut USB cable. Assumes you own a soldering iron and a multimeter | Wait for the board and Klipper; buy a 5 V lead | None; a bought lead is a few dollars |
-| **C-110** | How the blueprint draws bought parts (T-0103) | **Plain coloured boxes and cylinders at catalogue size; see-through and dashed wherever the position is only the demo lane's guess**, so nothing undesigned looks finished | Realistic models from the makers' CAD files | A redraw; the data stays |
+| **C-110** | How the blueprint draws bought parts (T-0103) | **Plain coloured boxes and cylinders at catalogue size; see-through and dashed wherever the position is only the demo lane's guess**, so nothing undesigned looks finished | Realistic models from the makers' CAD files | A redraw; the data stays  **OVERRIDDEN by Tyler, 2026-12-05 (O-4, section 0): as visually and functionally like the real thing as possible; real dimensions.** |
 | **C-111** | What simulation is allowed to prove (T-0046) | **Logic and geometry only, never anything that touches a card.** A named set of CI checks, all green at once, gates G2 and the order for the whole machine; it does not hold back the two bench orders | A physics model; or hold every purchase until simulation passes | A new task; nothing built changes |
 | **C-112** | How the finished release is judged (T-0039) | **A reader who is given only the `release/` folder** must be able to do every step; a failed bench test means redesign, never a waiver; a CI guard on your ticks and order approvals is proposed | A reader with the whole repository; case-by-case waivers | None yet; nothing is built |
 | **C-113** | Who the guides are written for (T-0038) | **A first-time builder working alone with the printer, a screwdriver and a hex key: no soldering, no mains wiring, no compiling firmware.** Three of those promises depend on other lanes (T-0087, T-0117) | Assume a hobbyist with a soldering iron | Wording, plus the parts that make it true |
