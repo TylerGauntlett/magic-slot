@@ -15,7 +15,9 @@ import collide as C   # noqa: E402
 def what_ifs():
     """Both struck-out moves, and one honest move beside them, in one sweep (each sweep builds the shell once per worker)."""
     honest = C.goto("travel", "honest: column 4 to the well", C.R.COL_X[4], C.Y_HOME, 0, C.R.X_WELL, C.Y_HOME, 1, True, "test")
-    segs = C.adr0015_retract() + C.level_change_at_column() + honest
+    ruled = C.goto("travel", "ruled: a card from the front row at column 4 to column 1, level 1", C.R.COL_X[4], C.R.ROW_FRONT, 1,
+                   C.R.COL_X[1], C.R.ROW_FRONT, 1, True, "test")
+    segs = C.adr0015_retract() + C.level_change_at_column() + honest + ruled + C.front_row_carry()
     return segs, C.check(segs, processes=2)
 
 
@@ -40,6 +42,33 @@ def test_the_same_level_change_in_the_well_is_clear(what_ifs):
     _, res = what_ifs
     assert not [s for s, *_ in res.interferences if s.source == "test"]
     assert "level change" in res.closest and res.closest["level change"][0] >= 0.0
+
+
+def test_a_card_carried_along_the_front_row_is_caught(what_ifs):
+    """Without the travel rule a held card carried sideways over the front row of an upper bin hits the land webs
+    (ADR-0016 Amendment 1, A2; T-0123 asked for this test when the rule moved into the twin)."""
+    _, res = what_ifs
+    hits = {(n, t) for s, n, t, _ in res.interferences if s.label.startswith("front-row carry")}
+    assert any(n == "held card" for n, _ in hits), hits
+
+
+def test_the_same_carry_under_the_rule_is_clear_and_goes_by_the_rear_row(what_ifs):
+    segs, res = what_ifs
+    ruled = [s for s in segs if s.label.startswith("ruled")]
+    assert [s.label.split(": ", 2)[-1] for s in ruled[:-1]] == ["head back to the rear row (travel rule)", "along the rear row (travel rule)"]
+    assert all(s.a.y == s.b.y == C.R.ROW_REAR for s in ruled if s.a.x != s.b.x)
+    assert not [s for s, *_ in res.interferences if s.label.startswith("ruled")]
+
+
+def test_the_replay_carries_no_card_forward_of_the_rule_line():
+    """Each travel of the demo is the twin's own path; with a card held, the track moves only at the rear row."""
+    import build
+    frames, _, _ = build.run_session()
+    line = C.R.ROW_REAR - 0.75
+    bad = [s.label for s in C.from_trace(frames) if s.card and s.cls in ("travel", "level change")
+           and (s.a.x != s.b.x or s.a.b != s.b.b) and min(s.a.y, s.b.y) < line - 1e-9]
+    assert not bad, bad
+    assert any(s.card and "travel rule" in s.label for s in C.from_trace(frames)), "the replay never shows the draw-back"
 
 
 def test_every_motion_command_of_the_demo_is_replayed():

@@ -79,6 +79,9 @@ CATALOG = {"search"}
 OPS = set(COMMANDS) | set(SIGNALS.values()) | set(PERSON.values()) | CATALOG
 
 
+TRAVEL_OPS = ("goto_pocket", "goto_station", "tray_release", "park")   # twin commands that travel at travel height
+
+
 class Recorder:
     """Wraps a twin's commands, its camera signal and the person's actions, and records the machine state after each."""
 
@@ -134,6 +137,8 @@ class Recorder:
             # where the twin says the retriever is, in its motion frame: the collision sweep replays these (T-0081)
             "pose": {"x": round(self.t.x_mm, 3), "y": round(self.t.y_mm, 3), "level": self.t.level, "depth": round(self.t.depth_mm, 3)},
         })
+        if op in TRAVEL_OPS:      # the corners the twin travelled through, same frame as "pose": the page and the sweep replay them (T-0123)
+            self.frames[-1]["path"] = [[round(x, 3), round(y, 3), lv] for x, y, lv in self.t.path]
 
 
 def run_session() -> tuple[list[dict], dict, C.Controller]:

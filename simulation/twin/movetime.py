@@ -6,7 +6,8 @@ read from `simulation/klipper/config/machine.cfg`, the file the real Klipper loa
 and any planner price a move with the numbers the machine would run at.
 
     move_s(dx, dy, dz)        one straight move, stop to stop: THE function. Everything below is sums of it
-    travel_s(a, b)            GOTO_POCKET / GOTO_STATION / PARK from position a to b, level change in the well
+    travel_path(a, b, carrying)   the corners of a GOTO: level change in the well, the carried-card rule (T-0123)
+    travel_s(a, b, carrying)  GOTO_POCKET / GOTO_STATION / PARK from position a to b
     touch_s(drop), lift_s(rise), grip_s(), release_s(), photo_s(), press_s(), home_s(...)
     card_move_s(...)          one card picked and placed, for a planner that has no twin
 
@@ -170,22 +171,58 @@ def move_s(dx: float = 0.0, dy: float = 0.0, dz: float = 0.0, *, feed: float | N
 
 # ---- commands, as machine.cfg's macros make them -------------------------------------------------------------------
 
-def travel_segments(a: Position, b: Position, lim: Limits = LIMITS) -> list[tuple[str, float]]:
-    """The straight moves of one GOTO from `a` to `b` at travel height, as (axis, seconds). A level change goes by
-    way of the well: track to x = 0, lift, then out (machine.cfg `_GOTO`; ADR-0016)."""
+# The carried-card travel rule (ADR-0016 Amendment 1, A2; finding T-0093). The front shelf of every upper bin has a
+# web on each land between two front pockets, so a card carried sideways along the front row would hit them. While
+# the pump is on, the track (and the lift, in the well) moves only with the cup at or behind RULE_LINE_Y_MM: the
+# rear-row centre plus the 0.75 mm placing budget (motion Y grows toward the front). The same line is in cad's
+# `verify()` and the collision sweep (finding T-0121: bin-frame y >= 144.75). A held card forward of it is first
+# drawn back to the rear-row centre; after the track move the head reaches forward again.
+REAR_ROW_Y_MM = P.REACH_HOME_TO_REAR_ROW_MM          # [derived] ICD-01: motion Y of the rear-row centre
+RULE_SLACK_MM = 0.75                                  # [assumed] ADR-0003 placing budget; the line T-0121 drew
+RULE_LINE_Y_MM = REAR_ROW_Y_MM + RULE_SLACK_MM
+
+
+def travel_path(a: Position, b: Position, carrying: bool = False) -> list[Position]:
+    """The corners of one GOTO from `a` to `b` at travel height, `a` first and `b` last, as machine.cfg's `_GOTO`
+    makes it. A level change goes by way of the well: track to x = 0, lift, then out (ADR-0016). With `carrying`
+    (the pump on) and the track or lift about to move, the head first draws back to the rear row if it is forward of
+    RULE_LINE_Y_MM, the track and lift move with Y held, and a target forward of the line is reached last, along the
+    beam. Without `carrying`, or with neither the column nor the level changing, it is the path it always was."""
     (x0, y0, l0), (x1, y1, l1) = a, b
-    out = []
+    pts: list[Position] = [a]
+    ruled = carrying and (x1 != x0 or l1 != l0)
+    if ruled and y0 > RULE_LINE_Y_MM:
+        y0 = REAR_ROW_Y_MM
+        pts.append((x0, y0, l0))
     if l1 != l0:
-        out.append(("track", move_s(dx=x0, lim=lim)))
-        out.append(("lift", move_s(dz=abs(l1 - l0) * lim.pitch_z, lim=lim)))
+        if x0 != 0.0:
+            pts.append((0.0, y0, l0))
+        pts.append((0.0, y0, l1))
         x0 = 0.0
-    if x1 != x0 or y1 != y0:
-        out.append(("track" if abs(x1 - x0) >= abs(y1 - y0) else "reach", move_s(dx=x1 - x0, dy=y1 - y0, lim=lim)))
+    if ruled and y1 > RULE_LINE_Y_MM:
+        if x1 != x0:
+            pts.append((x1, y0, l1))
+        x0 = x1
+    if (x1, y1) != (x0, y0) or pts[-1] != b:
+        pts.append(b)
+    return [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
+
+
+def travel_segments(a: Position, b: Position, lim: Limits = LIMITS, carrying: bool = False) -> list[tuple[str, float]]:
+    """The straight moves of one GOTO from `a` to `b`, as (axis, seconds): consecutive corners of `travel_path`.
+    A move named "track" or "reach" by its larger component; "lift" for a level change in the well."""
+    out = []
+    pts = travel_path(a, b, carrying)
+    for (x0, y0, l0), (x1, y1, l1) in zip(pts, pts[1:]):
+        if l1 != l0:
+            out.append(("lift", move_s(dz=abs(l1 - l0) * lim.pitch_z, lim=lim)))
+        else:
+            out.append(("track" if abs(x1 - x0) >= abs(y1 - y0) else "reach", move_s(dx=x1 - x0, dy=y1 - y0, lim=lim)))
     return out
 
 
-def travel_s(a: Position, b: Position, lim: Limits = LIMITS) -> float:
-    return sum(s for _, s in travel_segments(a, b, lim))
+def travel_s(a: Position, b: Position, lim: Limits = LIMITS, carrying: bool = False) -> float:
+    return sum(s for _, s in travel_segments(a, b, lim, carrying))
 
 
 def touch_s(drop_mm: float, lim: Limits = LIMITS) -> float:
@@ -250,15 +287,16 @@ def card_move_s(src: Position, dst: Position, src_height_mm: float, dst_height_m
     head is before the move (left out: already over `src`). `station`: go by way of the photo station and wait for
     the picture and the identification. No retries, no faults. `test_movetime.py` holds this equal to the twin's clock.
     """
-    t = travel_s(start, src, lim) if start else 0.0
+    t = travel_s(start, src, lim) if start else 0.0          # the head comes empty
+    held = dict(lim=lim, carrying=True)                     # from here to the release the pump is on: the travel rule applies
     down = drop_mm(src_height_mm, src_floor_rise_mm, lim)
     t += touch_s(down, lim) + grip_s() + lift_s(down, lim)
     at = src
     if station:
-        t += travel_s(at, station, lim) + photo_s()
+        t += travel_s(at, station, **held) + photo_s()
         at = station
     down = drop_mm(dst_height_mm + P.CARD_THICKNESS_MM, dst_floor_rise_mm, lim)
-    return t + travel_s(at, dst, lim) + touch_s(down, lim) + release_s(lim) + lift_s(down, lim)
+    return t + travel_s(at, dst, **held) + touch_s(down, lim) + release_s(lim) + lift_s(down, lim)
 
 
 if __name__ == "__main__":

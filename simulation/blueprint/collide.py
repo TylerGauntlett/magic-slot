@@ -49,6 +49,7 @@ for sub in ("cad/parts", "demo", "simulation/twin"):
         sys.path.insert(0, str(ROOT / sub))
 
 import retriever_envelope as R   # noqa: E402  the retriever's envelopes and the shell (T-0068)
+import movetime as M             # noqa: E402  the twin's travel path, with the carried-card rule (T-0123)
 
 B, P = R.B, R.P
 CLASSES = ("travel", "plunge", "level change", "tray release", "home")
@@ -92,6 +93,10 @@ def y_bin(y_motion: float) -> float:
     return R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM - y_motion
 
 
+def y_motion(y_bin_mm: float) -> float:
+    return R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM - y_bin_mm
+
+
 Y_HOME = y_bin(0.0)                       # 155.5: the head homes toward the corridor end of the beam
 
 
@@ -102,34 +107,29 @@ def ceiling_b(level: int, x: float) -> float:
 
 
 def goto(cls: str, label: str, x0: float, y0: float, lv0: int, x1: float, y1: float, lv1: int, card: bool, source: str) -> list[Seg]:
-    """GOTO at travel height (machine.cfg `_GOTO`, movetime.travel_segments): another level goes by way of the well.
+    """GOTO at travel height: the corners the twin's `movetime.travel_path` gives (machine.cfg `_GOTO`), taken into the
+    bin frame. Another level goes by way of the well. With a card held the travel rule applies (ADR-0016 Amendment 1,
+    A2): the track and the lift move only with the cup at or behind the rear-row centre plus 0.75 mm, so a held card
+    forward of that is drawn back first and reaches forward last. One copy of the rule, the twin's (T-0123); T-0121
+    kept a second one here until then. The last move carries `label` itself; the others say what they are."""
+    path = [(x_bin(x), y_bin(y), lv) for x, y, lv in M.travel_path((x0 - R.X_WELL, y_motion(y0), lv0), (x1 - R.X_WELL, y_motion(y1), lv1), card)]
+    path[0], path[-1] = (x0, y0, lv0), (x1, y1, lv1)          # exact ends: no round trip through the motion frame
+    return segs_along(cls, label, path, card, source)
 
-    The travel rule (ADR-0016 Amendment 1, A2): while the pump is on, the track moves only with the head over the rear
-    row. So with a card held, a move that changes column or level first draws the head back to the rear-row centre
-    (if it is in front of it), moves the track, and only then reaches forward. The firmware enforces it in `_GOTO`
-    (T-0122) whatever the twin asked for, so this is the path the machine takes; the twin's clock follows in T-0123.
-    """
+
+def segs_along(cls: str, label: str, path: list[tuple[float, float, int]], card: bool, source: str) -> list[Seg]:
+    """Straight moves at travel height between consecutive corners (bin frame x, y and a level)."""
     out = []
-    if card and (x1 != x0 or lv1 != lv0) and y0 < R.ROW_REAR:
-        out.append(Seg("travel", f"{label}: head back to the rear row (travel rule)", Pose(x0, y0, R.b_travel(lv0)),
-                       Pose(x0, R.ROW_REAR, R.b_travel(lv0)), card, source=source))
-        y0 = R.ROW_REAR
-        if x1 != x0 or lv1 != lv0:
-            out += goto(cls, label, x0, y0, lv0, x1, R.ROW_REAR, lv1, card, source)
-            if y1 != R.ROW_REAR:
-                out.append(Seg(cls, f"{label}: head forward", Pose(x1, R.ROW_REAR, R.b_travel(lv1)), Pose(x1, y1, R.b_travel(lv1)), card, source=source))
-            return out
-    if card and (x1 != x0 or lv1 != lv0) and y1 < R.ROW_REAR:
-        out += goto(cls, label, x0, y0, lv0, x1, max(y0, R.ROW_REAR), lv1, card, source)
-        out.append(Seg(cls, f"{label}: head forward", Pose(x1, max(y0, R.ROW_REAR), R.b_travel(lv1)), Pose(x1, y1, R.b_travel(lv1)), card, source=source))
-        return out
-    if lv1 != lv0:
-        out.append(Seg("travel", f"{label}: to the well", Pose(x0, y0, R.b_travel(lv0)), Pose(R.X_WELL, y0, R.b_travel(lv0)), card, source=source))
-        out.append(Seg("level change", f"{label}: level {lv0} to {lv1} in the well", Pose(R.X_WELL, y0, R.b_travel(lv0)),
-                       Pose(R.X_WELL, y0, R.b_travel(lv1)), card, source=source))
-        x0 = R.X_WELL
-    if (x1, y1) != (x0, y0):
-        out.append(Seg(cls, label, Pose(x0, y0, R.b_travel(lv1)), Pose(x1, y1, R.b_travel(lv1)), card, source=source))
+    for n, ((xa, ya, la), (xb, yb, lb)) in enumerate(zip(path, path[1:])):
+        a, b = Pose(xa, ya, R.b_travel(la)), Pose(xb, yb, R.b_travel(lb))
+        if la != lb:
+            out.append(Seg("level change", f"{label}: level {la} to {lb} in the well", a, b, card, source=source))
+        elif n == len(path) - 2:
+            out.append(Seg(cls, label, a, b, card, source=source))
+        elif xa == xb:
+            out.append(Seg("travel", f"{label}: head back to the rear row (travel rule)" if yb > ya else f"{label}: head forward", a, b, card, source=source))
+        else:
+            out.append(Seg("travel", f"{label}: to the well" if abs(xb - R.X_WELL) < 1e-9 else f"{label}: along the rear row (travel rule)", a, b, card, source=source))
     return out
 
 
@@ -191,8 +191,9 @@ def press(label: str, x: float, y: float, lv: int, source: str) -> list[Seg]:
 
 
 def from_trace(frames: list[dict]) -> list[Seg]:
-    """The demo session's motion commands as moves. Poses are the twin's; the paths are the firmware's (machine.cfg):
-    a GOTO to another level goes through the well, HOME and PARK end at the top level in the well."""
+    """The demo session's motion commands as moves. Poses are the twin's, and so are the travels' corners (each travel
+    frame's "path", T-0123): a GOTO to another level goes through the well, a held card is drawn back to the rear row
+    before the track moves, PARK ends at the top level in the well. HOME is the firmware's sequence (machine.cfg)."""
     segs = []
     pos = {p["id"]: p for p in grid()}
     x, y, lv, b = R.X_WELL, Y_HOME, R.NZ - 1, R.b_travel(R.NZ - 1)    # assumed start: parked (ICD-03), not yet homed
@@ -204,12 +205,11 @@ def from_trace(frames: list[dict]) -> list[Seg]:
         if op == "home":
             segs += home(label, x, y, lv, b, held, "trace", rest if b < R.b_travel(lv) else None)
             x, y, lv, b = R.X_WELL, Y_HOME, R.NZ - 1, R.b_travel(R.NZ - 1)
-        elif op == "park":
-            segs += goto("travel", label, x, y, lv, R.X_WELL, y, lv, held, "trace")
-            segs += goto("travel", label, R.X_WELL, y, lv, R.X_WELL, y, R.NZ - 1, held, "trace")
-            x, lv, b = R.X_WELL, R.NZ - 1, R.b_travel(R.NZ - 1)
-        elif op in ("goto_pocket", "goto_station", "tray_release"):
-            segs += goto("travel", label, x, y, lv, tx, ty, pose["level"], held, "trace")
+        elif op in ("park", "goto_pocket", "goto_station", "tray_release"):
+            # the corners the twin itself travelled (frame "path", T-0123), the travel rule included
+            path = [(x_bin(px), y_bin(py), pl) for px, py, pl in f["path"]]
+            assert abs(path[0][0] - x) < 1e-6 and abs(path[0][1] - y) < 1e-6 and path[0][2] == lv, f"{label}: the twin's path starts elsewhere"
+            segs += segs_along("travel", label, path, held, "trace")
             x, y, lv, b = tx, ty, pose["level"], R.b_travel(pose["level"])
             if op == "tray_release":
                 assert not held, f"{label}: the release is pressed with a card on the cup"
@@ -234,6 +234,13 @@ def adr0015_retract() -> list[Seg]:
     x, corridor = R.COL_X[4], (R.D + R.Y_BACK) / 2
     a, b = Pose(x, corridor, R.b_travel(0)), Pose(x, corridor, R.b_travel(1))
     return [Seg("level change", "ADR-0015: arm retracted into the corridor, level 0 to 1 at column 4", a, b, True, variant="adr0015", source="what-if")]
+
+
+def front_row_carry() -> list[Seg]:
+    """What the travel rule forbids: a held card carried along the front row of the upper level, column 4 to column 1,
+    straight over the land webs (ADR-0016 Amendment 1, A2)."""
+    path = [(R.COL_X[4], R.ROW_FRONT, 1), (R.COL_X[1], R.ROW_FRONT, 1)]
+    return segs_along("travel", "front-row carry: column 4 to 1 on level 1, no rule", path, True, "what-if")
 
 
 def level_change_at_column() -> list[Seg]:
