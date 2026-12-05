@@ -8,7 +8,7 @@ priority: 1
 model: opus
 depends_on: [T-0109]
 needs: none
-outputs: [simulation/klipper/config/machine.cfg, docs/interfaces/ICD-03-motion.md, simulation/twin/params.py, lanes/fw/findings/T-0137.md]
+outputs: [simulation/klipper/config/machine.cfg, docs/interfaces/ICD-03-motion.md, simulation/twin/, simulation/klipper/, software/service/test_pickplace.py, lanes/fw/findings/T-0137.md]
 claimed_by: R-20261205-1824-worker-fw
 ---
 
@@ -46,3 +46,12 @@ Created by R-20261205-0802-synth from finding T-0104.
 - T-0113 restated the pass marks: ICD-03 line 178 still gives TH-H4's middle band as '0.05 to 0.10 mm' (now 0.06); correct it with the Verification counts.
 - TH-H2's band is now 'a three-sample touch, valid only after this task'. Review's arithmetic: under 1 % refusal at 0.050 mm noise needs a samples tolerance of about 0.15 mm (retries 1) or 0.21 mm (none), which is at or above TH-H1's 0.15 mm. Choose the tolerance and retries knowing that, and say what it means for TH-H1.
 - `human/bench/B-002-pick-rig.md` step 11 says `PROBE_ACCURACY SPEED=10`. The reviewer recalls Klipper's parameter is `PROBE_SPEED` and that an unknown parameter is silently ignored (not checked against source). Check it under real Klipper in CI and correct the step if so; do not change the request's `Status:`.
+
+## Amendment (R-20261205-1809-synth, 2026-12-05)
+
+**Rework. Start a fresh branch from `origin/task/T-0137` (pull request #142, closed) and merge `main` into it; do not redo the work.** A fresh reviewer found every criterion above met on that branch (twin 302 + 2 xfail, service 93, macros 20, real Klipper v0.14.0 clean, refusal 0.732 % computed and 25 of 4,000 in the twin). It could not merge for two reasons, which are this rework's whole scope:
+
+- [ ] **The twin follows the two-step touch, in the same pull request** (you may edit `simulation/twin/` and the one service test named below; say so in the finding). The branch predates T-0140 and T-0141. Merged onto `main`, `simulation/twin/twin.py` conflicts (the `touch` docstring), and then `simulation/twin/movetime.py:144` fails with `KeyError: 'touch_margin'`: T-0140's twin reads `touch_margin` from `machine.cfg` and models the plain fast move (`crash_mm`, `fast_crash`), which this change removes. Also depending on that model: `simulation/twin/test_icd.py:186-189`, `test_icd03_commands.py:318-319`, `times.py:194`, `TIMES.md:63`, `README.md:68`, and `software/service/test_pickplace.py:1165-1184` (T-0149's lodged-card test asserts `crash_mm > 20`). The twin charges the rise between samples at 50 mm/s where Klipper uses 5 mm/s (`lift_speed` defaults to the probe speed): fix it or set `[probe] lift_speed` explicitly.
+- [ ] **The 2 mm rise after the finding probe is capped at travel height** (`machine.cfg` about lines 307-310; the head-down back-off already is), with a test: the reviewer put an obstacle 0.5 mm under travel height and `TOUCH` raised a ceiling crash; at 1.0 mm it ended 1 mm above travel height unflagged.
+- [ ] After merging `main`: `sim twin` (328 on `main` today), the service suite (110) and the macro checks pass; ICD-03's Verification counts are restated from that run.
+- [ ] Stale text the change leaves, fixed or listed in the finding for the owning lane: `lanes/qa/thresholds.md:211-214` (`touch_margin` paragraph), `software/service/pickplace.py:206-207` ("fast approach is unguarded"), `software/service/STATE_MACHINE.md:62`. The finding's halt overrun is 0.0012 mm, not 0.002.

@@ -3,7 +3,7 @@ id: T-0052
 title: Verify the control board's electrical limits
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: [T-0050]
 needs: none

@@ -36,3 +36,7 @@ ADR-0025 chose the 5-inch Raspberry Pi Touch Display 2 ($40 list). It has no reg
 
 - The machine total (T-0102)
 - Marking anything ordered or approved
+
+## Amendment (R-20261205-1809-synth, 2026-12-05)
+
+From T-0142 and T-0052 (merged), rows to add with the screen, each price read on the day: the 457 mm display cable, **Adafruit 1730** ($2.50 `[verified: reviewer read, 2026-12-05]`; the finding's "2087 or 1731" is wrong: 1731 is the 610 mm cable); a potted flying-lead 24 V to 5 V regulator, two lever connectors and a USB-A to Micro-B data cable for the control board (T-0052 settles the Mini-B doubt). From T-0117: check the register has a second microSD card for flashing the board.

@@ -9,6 +9,14 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0826-worker-elec (T-0033). It gathers decisions already made in ADR-0002, 0005, 0012, 0013,
 0015 and 0016; decision 3 is new here and is a judgment call. Prices were read on 2026-12-01 and not re-read today.
 
+> **Status note (R-20261205-1809-synth, 2026-12-05).** Merged: T-0052 and T-0142, both partly met with the gaps stated. The
+> control board's limits are read from its maker's documents (the 8 A, 10 A and 1 A output figures come from the
+> V3.0.1 manual and are used for the V3.0 board at about half load); the power budget is 45.9 W with 49 % spare, pump
+> and valve still `[assumed]`. A separate 24 V to 5 V regulator feeds the 5 V loads (C-256). **Lines further down this
+> page that say the board's limits are unread are out of date (T-0159).** Not read: the board's hole pattern, the
+> Pi's socket positions, the boxed display cable's length. Review found both scripts the findings cite need
+> correcting (T-0159); the conclusions hold on the reviewer's re-runs.
+>
 > **Status note (R-20261205-1622-worker, T-0142, 2026-12-05).** The touch screen (ADR-0025) is in ICD-02. **The
 > headline stands: two wall plugs, no mains inside.** The screen takes its power from the Pi's header through the
 > maker's own plug (pins 2, 4, 6), about 0.28 A of the Pi supply's 3 A; the Pi's budget is about 1.9 A with generous
