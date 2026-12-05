@@ -35,7 +35,7 @@ WELL_TO_FIRST_COLUMN_MM = 73.0 # [derived] ICD-01: X_motion of column 0 = 36 (ha
 REACH_HOME_TO_REAR_ROW_MM = 10.0   # [derived] ICD-01: Y_motion of row 0; the head homes 10 mm behind the rear-row centre
 
 # --- reserved pockets (ICD-05 section 3.2: one input, one output, one reject, two scratch) ---------
-# The open wall of ADR-0003, before ADR-0015. Still what `Twin()` builds: see DEFAULT_LAYOUT further down.
+# The open wall of ADR-0003, before ADR-0015. No longer the default (T-0092): see DEFAULT_LAYOUT further down.
 DEFAULT_ROLES = {1: "input", 2: "output", 3: "reject", 4: "scratch", 5: "scratch"}  # [assumed] which ids; counts from ICD-05
 
 
@@ -109,11 +109,10 @@ class Layout:
 OPEN_WALL_LAYOUT = Layout("open-wall", DEFAULT_ROLES)                                    # ADR-0003: 31 storage pockets, no station, no trays
 ENCLOSED_LAYOUT = Layout("enclosed", ENCLOSED_ROLES, STATION_POCKETS, TRAY_POCKETS)      # ADR-0015/0016, ICD-01 section 3: 29 storage pockets
 
-# What `Twin()` and `default_pockets()` build when told nothing. Nothing in this folder, demo/ or cad/ depends on it:
-# each names its layout, and conftest.py runs this folder's tests under both values (T-0091). It stays on the open wall
-# for one reason: software/service's tests (lane `app`) call `Twin()` and address pockets 1 to 5 by number. T-0092 moves
-# them and then changes this line to ENCLOSED_LAYOUT; nothing else here needs to change with it.
-DEFAULT_LAYOUT = OPEN_WALL_LAYOUT
+# What `Twin()` and `default_pockets()` build when told nothing: the enclosed machine, the one the project builds (T-0092).
+# Nothing in this folder, demo/ or cad/ depends on it: each names its layout, and conftest.py runs this folder's tests
+# under both values (T-0091). The open wall stays only until a sim clean-up deletes it (finding T-0091).
+DEFAULT_LAYOUT = ENCLOSED_LAYOUT
 
 @dataclass
 class FaultRates:
