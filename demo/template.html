@@ -167,11 +167,15 @@ document.getElementById("about").innerHTML =
   `(${A.pockets.length - G.station.length} pockets and the photo station, which takes ${G.station.length} positions). Machine time is worked out for every command from how far each axis moves and the firmware's limits: ${G.speeds[0]} mm/s and ${G.timing.accel} mm/s² on track and reach, ${G.speeds[1]} mm/s on the lift, ${G.timing.touch} mm/s going down to touch a pile, plus ${G.timing.photo} s for each picture and its identification [all assumed until the bench runs the axes]. Card stacks are drawn ${VIS}× thicker. ` +
   `Rebuilt by CI on every change to <code>main</code>; it shows what the lanes have decided so far, not a finished design.`;
 const S = DATA.stats;
+// The replay's tightest move from the collision sweep (T-0081, T-0083): the page marks it so a lane can find it.
+const TIGHT = DATA.clearance && DATA.clearance.tightest;
 document.getElementById("stats").innerHTML = [
   ["Machine time", `${Math.floor(S.machine_seconds / 60)} min ${S.machine_seconds % 60} s`],
   ["Commands", S.frames], ["Pick attempts", S.picks], ["Retried picks", S.retries],
   ["Cards in machine", S.cards], ["Catalog = machine", S.catalog_matches_machine ? "yes" : "NO"],
-].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("");
+].map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("") +
+  (TIGHT ? `<span>Tightest move</span><span><a href="#" id="tightLink" title="${TIGHT.envelope} to ${TIGHT.to}, ${TIGHT.class} move (collision sweep)">${TIGHT.mm.toFixed(2)} mm, step ${TIGHT.frame + 1}</a></span>` : "");
+if (TIGHT) document.getElementById("tightLink").onclick = e => { e.preventDefault(); setShell("xray"); go(TIGHT.frame, true); };
 document.getElementById("legend").innerHTML = Object.entries({ input: "Feed tray (slides out the front)", output: "Retrieved tray (slides out the front)", reject: "Reject tray", scratch: "Scratch (digging)", storage: "Storage" })
   .map(([k, v]) => `<div class="sw" style="background:#${ROLE_COLORS[k].toString(16).padStart(6, "0")}"></div><div>${v}</div>`).join("") + `<div class="sw" style="background:#0b0d10;border:1px solid #9fe3d4"></div><div>Photo station (camera in the bin below)</div>` +
   `<div class="sw" style="background:#d1d1cc"></div><div>Printed piece, drawn from cad's mesh</div>` +
@@ -594,7 +598,8 @@ function render(i) {
   document.getElementById("narration").innerHTML =
     `<div>${fr.note || ""}</div><div class="op">${fr.i + 1}/${F.length} · ${OPS[fr.op] || fr.op}${where} · t = ${Math.floor(fr.clock / 60)}:${String(Math.round(fr.clock % 60)).padStart(2, "0")}</div>` +
     (fr.events ? `<div class="ev">${fr.events.replace(/;/g, "<br>")}</div>` : "") +
-    (fr.held.length ? `<div class="note">On the cup: ${fr.held.map(h => NAMES[h] || h).join(", ")}</div>` : "");
+    (fr.held.length ? `<div class="note">On the cup: ${fr.held.map(h => NAMES[h] || h).join(", ")}</div>` : "") +
+    (TIGHT && TIGHT.frame === fr.i ? `<div class="ev">Tightest move of the replay: ${TIGHT.envelope} passes ${TIGHT.mm.toFixed(2)} mm from ${TIGHT.to} (${TIGHT.class}; collision sweep, [derived from assumed])</div>` : "");
   const entries = Object.entries(fr.stacks).sort((a, b) => a[0] - b[0]);
   document.getElementById("catalog").innerHTML = entries.length ? entries.map(([pid, cards]) => {
     const role = byId[pid].role;
