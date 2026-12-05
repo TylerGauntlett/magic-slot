@@ -201,10 +201,11 @@ def main() -> int:
         d5 = check("start fifth engine", lambda: sc.headless(allow_paths=[str(steps)]))
         if d5 is not None:
             for name, exp in expected.items():
-                check(f"insert_step {name}", lambda name=name: d5.cmd.file.insert_step(path=str(steps / f"{name}.step"), name=name))
+                ins = check(f"insert_step {name}", lambda name=name: d5.cmd.file.insert_step(path=str(steps / f"{name}.step"), name=name)) or {}
+                made = (ins.get("created_bodies") or [""])[0]
                 check(
                     f"{name}: volume matches build123d's {exp['volume_mm3']} mm^3 (within 0.1 %)",
-                    lambda name=name, exp=exp: imported_matches(d5, exp),
+                    lambda made=made, exp=exp: imported_matches(d5, made, exp),
                     lambda v: v["ok"],
                 )
             check("export MJCF of the imported parts", lambda: d5.cmd.file.export_mjcf(path=str(out / "mjcf_parts" / "parts.xml")))
@@ -223,10 +224,10 @@ def total_volume(reply: dict) -> float:
     return total
 
 
-def imported_matches(d, exp: dict) -> dict:
-    """The body the last insert made, against build123d's numbers."""
+def imported_matches(d, made: str, exp: dict) -> dict:
+    """The body an insert made (by the name its reply gave), against build123d's numbers."""
     bodies = d.inspect_design(bodies=True)["bodies"]
-    body = bodies[-1]
+    body = next(b for b in bodies if b["name"] == made)
     size = [round(hi - lo, 3) for lo, hi in zip(body["bbox"]["min"], body["bbox"]["max"])]
     vol = body.get("volume_mm3") or 0.0
     rel = abs(vol - exp["volume_mm3"]) / exp["volume_mm3"]
