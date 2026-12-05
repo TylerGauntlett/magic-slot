@@ -3,7 +3,7 @@ id: T-0112
 title: Register the retriever in the assembly manifest and make the manifest complete by rule
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
@@ -24,12 +24,12 @@ T-0079's manifest shows the retriever as 11 placeholder boxes although T-0068 dr
 
 ## Acceptance criteria
 
-- [ ] The retriever's solids are instances in `assembly.json` with their axes; the placeholder rows they replace are gone
-- [ ] A test fails when a file in `cad/parts/` (other than studies and samples, named in one list) has no row in the manifest
-- [ ] `cad/build.py` runs the static interference and pocket checks, or the README says exactly which command does
-- [ ] The `cad` check and `demo/build.py --check` pass; the artifact stays under 10 MB
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] The retriever's solids are instances in `assembly.json` with their axes; the placeholder rows they replace are gone
+- [x] A test fails when a file in `cad/parts/` (other than studies and samples, named in one list) has no row in the manifest
+- [x] `cad/build.py` runs the static interference and pocket checks, or the README says exactly which command does
+- [x] The `cad` check and `demo/build.py --check` pass; the artifact stays under 10 MB
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
