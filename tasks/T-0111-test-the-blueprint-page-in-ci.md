@@ -3,12 +3,12 @@ id: T-0111
 title: Test the blueprint page in CI and correct the inventory's evidence tags
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [demo/tests/, demo/preview.py, demo/components.json, .github/workflows/demo.yml, lanes/demo/findings/T-0111.md]
-claimed_by:
+claimed_by: R-20261205-0846-worker-demo
 ---
 
 ## Goal
