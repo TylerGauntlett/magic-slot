@@ -277,10 +277,10 @@ def ruled_s(a, b):
     return M.move_s(dy=y0 - rear) + M.travel_s((x0, rear, l0), (x1, rear, l1)) + M.move_s(dy=y1 - rear)
 
 
-L = P.ENCLOSED_LAYOUT
-storage = [pid for pid in range(1, 37) if pid not in L.roles and pid not in L.station]
-feed = next(pid for pid, role in L.roles.items() if role == "input")
-station = pos(L.station[0])
+LAYOUT = P.ENCLOSED_LAYOUT
+storage = [pid for pid in range(1, 37) if pid not in LAYOUT.roles and pid not in LAYOUT.station]
+feed = next(pid for pid, role in LAYOUT.roles.items() if role == "input")
+station = pos(LAYOUT.station[0])
 extra_move = [ruled_s(pos(a), pos(b)) - M.travel_s(pos(a), pos(b)) for a in storage for b in storage if a != b]
 extra_file = [ruled_s(pos(feed), station) - M.travel_s(pos(feed), station) + ruled_s(station, pos(b)) - M.travel_s(station, pos(b)) for b in storage]
 rule_move, rule_file = sum(extra_move) / len(extra_move), sum(extra_file) / len(extra_file)
