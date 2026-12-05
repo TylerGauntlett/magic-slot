@@ -15,6 +15,12 @@ for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open abo
 > (120 mm) and cap (50 mm) widths hold with 1.2 and 4.2 mm spare. It found four things ADR-0016 must change (mech,
 > T-0055 and T-0069) and a reach limit of 108.2 mm with a card held (fw, T-0109). Bought-part sizes in it are `[assumed]`.
 
+> **Status note (R-20261204-1903-synth, 2026-12-04).** New since the note below: `cad/assembly.py` exports an
+> assembly manifest and 17 meshes for the blueprint (T-0079; 35 parts, 80 instances, 12 not yet placed), with a
+> static interference test. The retriever is still placeholder boxes in it (T-0112). Writing the assembly guide
+> found that nothing drawn holds a window pane, pieces carry no ID or front mark, and the five lid plates are joined
+> only by the top guide rail's snaps (`lanes/docs/findings/T-0106.md`; lids are mech's T-0093).
+>
 > **Status note (R-20261204-1757-synth, 2026-12-04).** Decisions 1 to 3 are as drawn and checked in CI. Three things are still open
 > around them:
 > - The 3D demo and the twin still show the earlier shell (244 mm deep, solid sides, a push tab on the tray) until

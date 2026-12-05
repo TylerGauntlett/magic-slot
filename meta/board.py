@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 STATUSES = {"todo", "claimed", "review", "done", "blocked", "rework", "dropped"}
 PHASES = ["F0", "F1", "F2", "F3", "F4", "F5"]
 NEEDS = re.compile(r"^(bench:B-\d{3}|order:O-\d{3})(,\s*(bench:B-\d{3}|order:O-\d{3}))*$")
+MODELS = ("opus", "fable")  # worker tier per task (ADR-0024); absent means opus
 REQUIRED = ["id", "title", "lane", "phase", "status", "priority", "depends_on", "needs", "outputs"]
 
 
@@ -94,6 +95,8 @@ def validate(tasks, errors):
         if needs != "none" and not NEEDS.match(needs):
             errors.append(f"{name}: needs '{needs}' is not allowed; use none, bench:B-nnn or order:O-nnn "
                           "(questions never block: decide, record a judgment call, keep going — ADR-0014)")
+        if (t.get("model") or "opus") not in MODELS:
+            errors.append(f"{name}: model must be opus or fable (ADR-0024)")
         if t.get("status") in ("claimed", "review") and not t.get("claimed_by"):
             errors.append(f"{name}: {t['status']} but no claimed_by")
     # dependency cycles
@@ -127,6 +130,11 @@ def why_not_ready(t, tasks, open_gates):
     if t["needs"] not in ("none", ""):
         return "needs " + t["needs"]
     return None
+
+
+def model_of(t):
+    """The worker tier a task asks for (ADR-0024). Absent means opus."""
+    return t.get("model") or "opus"
 
 
 def ready(tasks):

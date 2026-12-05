@@ -65,6 +65,7 @@ It is our model of G-code, not Klipper, and geometry, not physics.
 | `smoke.gcode` | One of every command the service may send: file a card across two levels by way of the photo station, calibrate, touch twice, release a tray, park |
 | `refuse.gcode` | Commands that must be refused, with the refusals expected |
 | `test_macros.py` | The model described above |
+| `timing.gcode`, `config/printer-timing.cfg` | Moves whose duration Klipper reports from its own planner clock. CI compares them with `simulation/twin/movetime.py`, which the twin's clock is built on (T-0082) |
 | `facts.sh` | Prints what we rely on from Klipper's own documentation and source |
 
 The split is kept: one file for the machine, one small file per controller for pins. The machine file is

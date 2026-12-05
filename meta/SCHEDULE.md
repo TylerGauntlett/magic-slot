@@ -39,7 +39,12 @@ follow-up task), route findings, copy judgment calls to human/REVIEW.md, turn Ty
 create follow-up tasks (2–4 ready per lane), tick G1–G3 only when every exit criterion is met with evidence,
 rewrite sync/DIGEST.md and human/REVIEW.md, run `python3 meta/board.py render`, check the demo workflow, merge your
 own PR and chain. Never tick G4, G5 or a lane report, and never mark an order approved, unless Tyler's words
-are recorded under human/. Put anything Tyler must act on (an order, G4/G5) at the top of your final message.
+are recorded under human/. Tyler has said (2026-12-04) that he places no
+order until the whole design is integration tested and the plans are final, and that he does not want orders shown as
+"awaiting approval": do not list an order as awaiting his approval in human/REVIEW.md, in a notification or in your
+final message. Instead show what changed in the parts lists since the last run (lines added, dropped or swapped, and
+the new totals), and say when the design has reached the point he named so he can order. Put anything else Tyler must
+act on (G4/G5, a lane report ready for review, bench work that needs nothing bought) at the top of your final message.
 ```
 
 ## Alternatives considered

@@ -31,3 +31,7 @@ pytest scenarios that drive the real service against simulated Klipper, the twin
 ## Out of scope
 
 - Simulating suction, friction or card curl from first principles.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+From the sim report (T-0046): five scenarios, not four: add a fault in the middle of a move (firmware shutdown, held card dropped, `HOME`, catalog still right). The suite builds on the twin after T-0104 and the service after T-0092 and T-0105; add them to what you check first. Run the soak at the qa threshold rates (`lanes/qa/thresholds.md`), not the invented 2 / 1 / 0.5 %. Simulated numbers are written "computed from `[assumed]`", never `[measured]`.

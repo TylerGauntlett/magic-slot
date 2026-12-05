@@ -38,3 +38,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0030: after the G2 freeze a bench result would change an ICD number by a change-log line, not an ADR; object before G2 if each should be reviewed → see `lanes/sys/findings/T-0030.md`
 - from T-0066: RK-24 now retires at G4 audited running (TH-S1 to TH-S5); RK-20 is still a gap (T-0090) → see `lanes/sys/findings/T-0066.md`
 - from T-0034: the fw report lists what CI can prove next and what only B-002 stage 2 can → see `lanes/fw/RECORD.md`
+- from T-0090 review: (own lane) TH-H4 cannot be passed alongside TH-H2, TH-R2b's 40-card mark is a coin flip, one provenance line is wrong, and the report is stale against the new thresholds (T-0113) → see `tasks/T-0113-correct-three-pass-marks-and-refresh-the-qa-report.md`
+- from T-0046: simulated numbers are "computed from `[assumed]`", never `[measured]`; the end-to-end suite re-passes at G3 at your thresholds; the sim report cites B-002 step 23 → see `lanes/sim/RECORD.md`
+- from T-0038 and T-0106: `check_guides.py` runs in no workflow (T-0114) → see `lanes/docs/findings/T-0106.md`
+- from T-0079 run log: `lock.py pick` offered a task with review over its cap (added to T-0107) → see `sync/runs/R-20261204-1832-worker.md`

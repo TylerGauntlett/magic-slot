@@ -43,3 +43,7 @@ Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020,
 
 - Mark S-001, S-028 and S-029 as owned in `lanes/bom/build_bom.py` (Tyler owns a Pi 4 kit; recorded in `human/REVIEW.md` on 2026-12-04) so the register and O-001 agree.
 - Add a CI step that runs `python3 lanes/bom/build_bom.py --check`; nothing runs it today.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+From T-0090: add register rows for S-020, S-023, S-026 and F-001 (B-002 stage 2 names them) and retire S-019; O-001 has no 5 V lead for the bench light strip (B-001 assumes a phone charger and a cut USB cable); S-035 is probably not needed; stage 1 assumes Tyler owns a soldering iron and a multimeter: say so in the order. From T-0103 (conflict 7): the blueprint draws 8 springs S-016 (register: 2), 2 gantry kits S-024 (1) and 7 switches (2), and there are no rows for motors, mast, screw, rails, belts, pulleys, idlers, chain, lights regulator, USB cable or beam. **Any new register row needs an entry or a named exclusion in `demo/components.json`, or the `demo` check goes red**: add it in the same pull request (the one place this task may edit `demo/`).

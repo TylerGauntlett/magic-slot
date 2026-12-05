@@ -12,3 +12,7 @@ The synthesizer routes other lanes' findings here. Newest first.
   (collision check, after T-0079 and T-0068), both priority 0; T-0083 after T-0080. Still in lane `sim`: T-0084
   (blueprint panel, in flight as PR #73), T-0063 (in review as PR #70), T-0082 (real move times). Everything routed
   to `sim` about the demo before this date applies here too → see `lanes/sim/INBOX.md`, `docs/decisions/ADR-0022-demo-lane.md`
+- from T-0079: draw from `assembly.json` (artifact `blueprint`; wall (x, y, z) = glTF (x, −z, y) × 1000, no normals); two files now state positions and disagree, cad's manifest is the source (T-0110, T-0080) → see `lanes/cad/findings/T-0079.md`
+- from T-0090: `track_rail`, `top_guide` and `cart` in `demo/blueprint.json` point at B-002, which tests none of them; a passed B-002 would colour them proven (T-0110) → see `lanes/qa/findings/T-0090.md`
+- from T-0106: ten guide pictures are named (`img/A-1.1.png` … `A-12.2`), new part highlighted, the rest grey, from the front; they need the real meshes → see `lanes/docs/findings/T-0106.md`
+- from review of #79: tag counts are 31 verified and 48 assumed, not 34 and 45; about 15 `[verified]` tags cite repo files; `preview.py` has no offline route (T-0111); the lane report was set to Proposed by the synthesizer with a note → see `lanes/demo/RECORD.md`
