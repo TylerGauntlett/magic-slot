@@ -158,7 +158,7 @@ def test_every_part_file_is_in_the_manifest(built, tmp_path):
 
 def test_what_rides_the_top_rail_is_drawn_inside_its_envelopes(built):
     """T-0147 (ADR-0016 Amendment 2): the mast cap is printed and in the print set, the pin and two bearings are bought
-    models, all three ride the track from the well, inside the envelopes the sweep checks, and the bearings turn."""
+    models, all three ride the track from the well, inside the envelopes the sweep checks."""
     _, manifest, _ = built
     import retriever_envelope as R
     inst = {i["id"]: i for i in manifest["instances"]}
@@ -177,9 +177,6 @@ def test_what_rides_the_top_rail_is_drawn_inside_its_envelopes(built):
         z0, z1 = min(e[4] for e in env), max(e[5] for e in env)
         assert x0 - 1e-3 <= box[0] and box[3] <= x1 + 1e-3 and y0 - 1e-3 <= box[1] and box[4] <= y1 + 1e-3, iid
         assert z0 - 1e-3 <= box[2] and box[5] <= z1 + 1e-3, iid
-    for iid in ("follower_bearing_lower", "follower_bearing_upper"):
-        t = inst[iid]["turns"]
-        assert t["with"] == "X" and abs(t["mm_per_turn"] - 15.708) < 1e-3 and t["about"] == [0, 0, 1]
     mast = parts["mast"]["bbox_mm"]
     assert abs((mast[1][2] - mast[0][2]) - 236.0) < 1e-3                    # cut for the cap (Amendment 2, B4)
     for rail in ("track_rail", "top_guide_rail"):

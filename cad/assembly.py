@@ -230,17 +230,12 @@ def _retriever(P):
 
 def _follower(R):
     """(parts, instances, solids) of the mast cap, its pin and its two bearings, with the mast in the well (the reference
-    pose). They ride the track; each bearing also turns once for every circumference of track travel, rolling on the
-    rail's rear lip (behind the axle, so it turns anticlockwise seen from above as the track moves toward +x)."""
-    import math
-
+    pose). They ride the track. A bearing rolls on the rail's rear lip, once per 15.7 mm of travel; it is not given a
+    `turns` block, because a plain ring turning about its own axis looks the same at every angle."""
     import mast_cap as MC
     from bought import _model, dowel, mr52zz
     from build123d import Pos
     parts, instances, solids = {}, [], {}
-    turn = {"with": "X", "mm_per_turn": _r(math.pi * mr52zz.OD), "about": [0, 0, 1],
-            "through_mm": [_r(R.X_WELL), _r(MC.PIN_Y), 0.0],
-            "source": "cad/parts/mast_cap.py: the roller rolls on the top guide rail's rear lip, 5 mm across [verified, cad/bought/mr52zz.py]"}
     for piece, placed in MC.in_place(R.X_WELL).items():
         name, kind, note = FOLLOWER[piece]
         lo = _bbox(placed)[0]
@@ -255,10 +250,8 @@ def _follower(R):
                 parts[name]["model"] = _model("Dowel pin 2 x 10 mm, DIN 6325 / ISO 8734A", "dowel", None, dowel.EVIDENCE, dowel.ENVELOPE, dowel.COLOUR)
             else:
                 parts[name]["model"] = _model("MR52ZZ miniature ball bearing", "mr52zz", None, mr52zz.EVIDENCE, mr52zz.ENVELOPE, mr52zz.COLOUR)
-        inst = {"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": ["X"]}
-        if name == "follower_bearing":
-            inst["turns"] = dict(turn)
-        instances.append(inst)
+        instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": ["X"]})
     return parts, instances, solids
 
 

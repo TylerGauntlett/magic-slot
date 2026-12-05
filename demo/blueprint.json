@@ -33,7 +33,9 @@
     "mast": "Mast: 2020 V-slot column (bought)",
     "track_motor": "Track (X) motor: NEMA 17", "track_motor_shaft": "Track (X) motor shaft",
     "lift_motor": "Lift (Z) motor: NEMA 17", "lift_motor_shaft": "Lift (Z) motor shaft",
-    "reach_motor": "Reach (Y) motor: NEMA 17", "reach_motor_shaft": "Reach (Y) motor shaft"
+    "reach_motor": "Reach (Y) motor: NEMA 17", "reach_motor_shaft": "Reach (Y) motor shaft",
+    "mast_cap": "Mast cap: carries the roller in the top guide rail", "follower_pin": "Roller pin: 2 x 10 mm dowel (bought)",
+    "follower_bearing": "Roller bearing: MR52ZZ (bought)"
   },
   "shell_off_hides_about": "Part names the Shell-off view hides (lids, backs, panes, the tower and the cap); every other printed piece is drawn see-through there. A piece not listed stays visible.",
   "shell_off_hides": ["bin_lid", "bin_back", "bin_window", "bin_tower", "bin_tower_lid", "bin_cap", "bin_cap_lid"],
@@ -53,7 +55,10 @@
     "track_wheels_rear": ["cart-wheel-3", "cart-wheel-4"],
     "coupler": ["lift-coupler"],
     "lift_wheels_left": ["lift-wheel-1", "lift-wheel-3"],
-    "lift_wheels_right": ["lift-wheel-2", "lift-wheel-4"]
+    "lift_wheels_right": ["lift-wheel-2", "lift-wheel-4"],
+    "follower_pin": ["follower-pin"],
+    "follower_bearing_lower": ["follower-bearing-1"],
+    "follower_bearing_upper": ["follower-bearing-2"]
   },
   "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope"]
 }
