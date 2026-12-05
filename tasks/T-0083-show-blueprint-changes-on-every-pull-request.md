@@ -3,12 +3,12 @@ id: T-0083
 title: Show blueprint changes on every pull request
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: [T-0080]
 needs: none
 outputs: [.github/workflows/demo.yml, demo/preview.py, lanes/sim/findings/T-0083.md]
-claimed_by:
+claimed_by: R-20261205-0624-worker
 ---
 
 ## Goal
