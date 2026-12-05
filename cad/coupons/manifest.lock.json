@@ -61,5 +61,32 @@
     ],
     "stl_sha256": "d04d96744bf2641ace6f26a175470a825365c21960e196c194c998e3b6bf163e",
     "volume_mm3": 5689.25
+  },
+  "shelf_clip": {
+    "size_mm": [
+      5.5148,
+      5.4,
+      3.9
+    ],
+    "stl_sha256": "0a36cc5eabd6a0dc64227c3dea7f7807421f1c296b79194a311e0a5771ca6bb0",
+    "volume_mm3": 80.11
+  },
+  "shelf_lower": {
+    "size_mm": [
+      81.0,
+      200.0,
+      101.6
+    ],
+    "stl_sha256": "e8355b765ed55a2d9b437252f3716b15528172c213c4c4090bea4c468504aaa6",
+    "volume_mm3": 153796.9
+  },
+  "shelf_upper": {
+    "size_mm": [
+      81.0,
+      200.0,
+      40.8101
+    ],
+    "stl_sha256": "c24b1968fe7333fb7162ac1411c1affd5d43d954e615e1ab0831c8ac70ea7037",
+    "volume_mm3": 127252.35
   }
 }
