@@ -3,12 +3,12 @@ id: T-0052
 title: Verify the control board's electrical limits
 lane: elec
 phase: F1
-status: todo
+status: review
 priority: 2
 depends_on: [T-0050]
 needs: none
 outputs: [lanes/elec/findings/T-0052.md]
-claimed_by:
+claimed_by: R-20261205-1631-worker
 ---
 
 ## Goal

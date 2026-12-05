@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-1624-synth, 2026-12-05).** ADR-0018 is behind the covers as drawn by T-0124 (lid 5 mm, 332 g, gap 2.1 mm, keepers); T-0153 amends it and restates the lid load. Tray spring fitted length is open (T-0069 amended).
+
 > **Status note (R-20261205-1516-synth, 2026-12-05).** T-0126 merged (the note below is its own). Its run finished but never released the pull request; the synthesizer released, reviewed and merged it. Not drawn yet: T-0147 (cad). Lid sag and the gap between a back cover and the lid stay with T-0124. Review: a gusset allowed under the tower socket would hit the lift screw (T-0147).
 
 > **Status note (R-20261205-0927-worker, T-0126, 2026-12-05).** Tyler's O-3 is designed in

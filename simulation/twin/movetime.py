@@ -8,7 +8,7 @@ and any planner price a move with the numbers the machine would run at.
     move_s(dx, dy, dz)        one straight move, stop to stop: THE function. Everything below is sums of it
     travel_path(a, b, carrying)   the corners of a GOTO: level change in the well, the carried-card rule (T-0123)
     travel_s(a, b, carrying)  GOTO_POCKET / GOTO_STATION / PARK from position a to b
-    touch_s(drop), lift_s(rise), grip_s(), release_s(), photo_s(), press_s(), home_s(...)
+    touch_s(drop), touch_travel_s(drop), find_s(drop), lift_s(rise), grip_s(), release_s(), photo_s(), press_s(), home_s(...)
     card_move_s(...)          one card picked and placed, for a planner that has no twin
 
 `move_s` reproduces Klipper's own trapezoid planner for a single move (klippy/toolhead.py): accelerate, cruise,
@@ -77,6 +77,10 @@ class Limits:
     trip: float                  # _CC trip: travel height below the ceiling switch
     plunge: float                # _CC plunge: travel height down to an empty storage floor
     pitch_z: float               # _CC pitch_z: one level
+    touch_over: float            # _CC touch_over: TOUCH never goes further than this below the level's empty storage floor
+    touch_fast: float            # _CC touch_fast: TOUCH from travel height finds the surface at this speed, switch live (T-0137)
+    touch_back: float            # _CC touch_back: then rises this much (never above travel height) and measures at touch_speed
+    touch_below: float           # _CC touch_below: TOUCH EXPECT= probes at most this far below EXPECT
 
 
 # Where each limit comes from. "config" = read from machine.cfg at import; "default" = Klipper's own default,
@@ -105,6 +109,10 @@ LIMIT_TAGS = {
     "trip": "[assumed] finding T-0072; machine.cfg _CC",
     "plunge": "[derived] lanes/mech/section_check.py part 6 via params.LIFT_REACH_ABOVE_LEVEL_MM; machine.cfg _CC",
     "pitch_z": "[assumed] ADR-0016; machine.cfg _CC",
+    "touch_over": "[assumed] finding T-0109 via ICD-03 section 5: the overtravel of position_min; machine.cfg _CC",
+    "touch_fast": "[assumed] finding T-0137 via ICD-03 section 5: the fastest touch speed B-002 step 11 tries; machine.cfg _CC",
+    "touch_back": "[assumed] finding T-0137 via ICD-03 section 5: equal to [probe] sample_retract_dist; machine.cfg _CC",
+    "touch_below": "[assumed] finding T-0109 via ICD-03 section 5 (16 cards); machine.cfg _CC",
 }
 
 KLIPPER_DEFAULT_CRUISE_RATIO = 0.5      # see LIMIT_TAGS["minimum_cruise_ratio"]
@@ -134,7 +142,8 @@ def limits(path: Path = MACHINE_CFG) -> Limits:
         homing_retract_xy=float(c["stepper_x"].get("homing_retract_dist", KLIPPER_DEFAULT_RETRACT_MM)),
         second_homing_speed_ratio_xy=KLIPPER_DEFAULT_SECOND_HOMING,
         release_dwell=g4("RELEASE"), press_depth=float(cc["tray_press"]), press_speed=float(press.group(1)) / 60,
-        press_dwell=g4("TRAY_RELEASE"), trip=float(cc["trip"]), plunge=float(cc["plunge"]), pitch_z=float(cc["pitch_z"]))
+        press_dwell=g4("TRAY_RELEASE"), trip=float(cc["trip"]), plunge=float(cc["plunge"]), pitch_z=float(cc["pitch_z"]),
+        touch_over=float(cc["touch_over"]), touch_fast=float(cc["touch_fast"]), touch_back=float(cc["touch_back"]), touch_below=float(cc["touch_below"]))
 
 
 LIMITS = limits()
@@ -226,9 +235,32 @@ def travel_s(a: Position, b: Position, lim: Limits = LIMITS, carrying: bool = Fa
 
 
 def touch_s(drop_mm: float, lim: Limits = LIMITS) -> float:
-    """TOUCH: the cup goes down `drop_mm` at the touch speed until its switch trips. The speed is constant from
-    travel height, because the firmware does not know where the stack is (ICD-03: it never judges a pick)."""
+    """A slow probe: the cup goes down `drop_mm` at the touch speed until its switch trips. This is the measuring part
+    of every touch, a second touch (head already down) and each further sample. A touch from travel height first
+    finds the surface faster: see `touch_travel_s`."""
     return max(drop_mm, 0.0) / lim.touch_speed
+
+
+def find_s(drop_mm: float, lim: Limits = LIMITS) -> float:
+    """The finding probe of a touch from travel height (machine.cfg `TOUCH`, finding T-0137): `PROBE PROBE_SPEED=`
+    touch_fast, switch live. Klipper accelerates it at max_z_accel and stops it dead on the trip, so it is the first
+    half of a planned move: v/(2a) + d/v once it reaches its speed, sqrt(2d/a) before."""
+    d, v, a = max(drop_mm, 0.0), min(lim.touch_fast, lim.max_z_velocity), lim.max_z_accel
+    return d / v + v / (2 * a) if d >= v * v / (2 * a) else (2 * d / a) ** 0.5
+
+
+def touch_rise_mm(drop_mm: float, lim: Limits = LIMITS) -> float:
+    """How far the lift rises between the finding probe and the measuring one: touch_back, never above travel height
+    (`_TOUCH_MEASURE` caps it at where the touch started)."""
+    return min(lim.touch_back, max(drop_mm, 0.0))
+
+
+def touch_travel_s(drop_mm: float, lim: Limits = LIMITS) -> float:
+    """TOUCH from travel height down `drop_mm` to where the switch trips (finding T-0137): find at touch_fast, rise
+    touch_back, measure at the touch speed. 8.26 s onto an empty floor becomes 2.67 s, and nothing is met with the
+    switch ignored. `EXPECT` changes nothing here: it only bounds how far the probes may go."""
+    rise = touch_rise_mm(drop_mm, lim)
+    return find_s(drop_mm, lim) + move_s(dz=rise, lim=lim) + touch_s(rise, lim)
 
 
 def lift_s(rise_mm: float, lim: Limits = LIMITS) -> float:
@@ -290,13 +322,13 @@ def card_move_s(src: Position, dst: Position, src_height_mm: float, dst_height_m
     t = travel_s(start, src, lim) if start else 0.0          # the head comes empty
     held = dict(lim=lim, carrying=True)                     # from here to the release the pump is on: the travel rule applies
     down = drop_mm(src_height_mm, src_floor_rise_mm, lim)
-    t += touch_s(down, lim) + grip_s() + lift_s(down, lim)
+    t += touch_travel_s(down, lim) + grip_s() + lift_s(down, lim)
     at = src
     if station:
         t += travel_s(at, station, **held) + photo_s()
         at = station
     down = drop_mm(dst_height_mm + P.CARD_THICKNESS_MM, dst_floor_rise_mm, lim)
-    return t + travel_s(at, dst, **held) + touch_s(down, lim) + release_s(lim) + lift_s(down, lim)
+    return t + travel_s(at, dst, **held) + touch_travel_s(down, lim) + release_s(lim) + lift_s(down, lim)
 
 
 if __name__ == "__main__":

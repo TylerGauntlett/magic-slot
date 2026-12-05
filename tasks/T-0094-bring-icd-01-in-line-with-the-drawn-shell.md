@@ -70,3 +70,7 @@ every move are a held card 0.20 mm from the separator lip and 0.38 mm under the 
 - `lanes/mech/section_check.py:183` uses 0.1525 where qa's mark is 0.15 mm (T-0113).
 - ADR-0016 still gives the travel rule's cost on a first deck pull as about 38 min; the twin measures about 18 min (T-0123, 20.8 to 21.1 h). Correct the figure and its tag.
 - ICD-01 line 108 still says the rail's '750 mm length not verified'; T-0126 settled 800 mm.
+
+## Amended by R-20261205-1624-synth (2026-12-05)
+
+- From T-0124: the machine is drawn 275 mm tall (lids 5 mm); ICD-01 says 273. The wall is 60 pieces, 18 distinct printed shell pieces.

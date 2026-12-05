@@ -324,6 +324,72 @@ def models_win(twice: list, parts: dict, by_id: dict) -> None:
             t["drawn_by"] = "manifest"
 
 
+MOVED_BY = {"down": "the cup is on a stack (the frame's `down`)", "slide": "a tray's slide out of its bin (the frame's `slide`)",
+            "op": "the frame's command (`op`)"}
+
+
+def loose_models(folder: Path, models: dict, comps: dict | None) -> tuple[dict, list]:
+    """Models of bought parts that only demo/components.json places (ADR-0026 decision 4, T-0133): read their meshes,
+    hold each to the size budget and its stated box, and hold every component that names one to the model's outline.
+    Returns (models with mesh data, problems)."""
+    problems, out = [], {}
+    for name, m in models.items():
+        if not TAG.search(m.get("evidence", "")) or not (ROOT / m.get("file", "?")).is_file():
+            problems.append(f"model {name}: no source file in cad/bought or no evidence tag")
+        m = dict(m, bodies={})
+        for body, b in (models[name].get("bodies") or {}).items():
+            b = dict(b)
+            if b["mesh_bytes"] > MODEL_MAX_BYTES:
+                problems.append(f"model {name}: its {body} mesh is {b['mesh_bytes']} bytes, over the {MODEL_MAX_BYTES} a bought part may take (ADR-0026 decision 6)")
+            path = folder / b["mesh"]
+            try:
+                mesh = read_glb(path.read_bytes())
+            except (OSError, ValueError, KeyError, IndexError, struct.error) as exc:
+                problems.append(f"model {name}: {b['mesh']} cannot be read ({exc})")
+                continue
+            got = mesh_bbox_mm(mesh["positions"])
+            if max(abs(g - w) for gs, ws in zip(got, b["bbox_mm"]) for g, w in zip(gs, ws)) > MESH_TOL_MM:
+                problems.append(f"model {name}: its {body} mesh spans {[[round(v, 2) for v in c] for c in got]}, the manifest says {b['bbox_mm']}")
+            b["mesh_data"] = {"positions": base64.b64encode(mesh["positions"]).decode(), "indices": base64.b64encode(mesh["indices"]).decode(),
+                              "triangles": mesh["triangles"]}
+            b["colour"] = mesh["colour"]
+            m["bodies"][body] = b
+        if "body" not in m["bodies"]:
+            problems.append(f"model {name}: no body mesh")
+        out[name] = m
+    for e in (comps or {}).get("components", []):
+        name = e.get("model")
+        if name is None:
+            if e.get("moved_by"):
+                problems.append(f"{e['id']}: moved_by needs a model with a moving body")
+            continue
+        m = out.get(name)
+        if m is None:
+            problems.append(f"{e['id']}: names model {name!r}, which cad/bought does not build (LOOSE in cad/bought/__init__.py)")
+            continue
+        env, size, spring = m["envelope_mm"], e["size_mm"], "body" in m.get("moves", {})
+        if None in size:
+            problems.append(f"{e['id']}: a part drawn from a model states its size")
+            continue
+        # the component's box is the model's outline; a spring's length is where it sits between solid and free
+        fixed = 2 if spring else 3
+        if any(abs(a - b) > MESH_TOL_MM for a, b in zip(size[:fixed], env[:fixed])):
+            problems.append(f"{e['id']}: its box {size} is not model {name}'s outline {env}")
+        if spring and not m["moves"]["body"]["solid_mm"] <= size[2] <= m["moves"]["body"]["free_mm"]:
+            problems.append(f"{e['id']}: drawn {size[2]} mm long, outside model {name}'s solid and free lengths")
+        mb = e.get("moved_by")
+        if mb is not None:
+            if mb.get("by") not in MOVED_BY or not TAG.search(mb.get("tag", "")):
+                problems.append(f"{e['id']}: moved_by must say by one of {sorted(MOVED_BY)} and carry an evidence tag")
+            if mb.get("by") == "slide" and not mb.get("tray"):
+                problems.append(f"{e['id']}: moved by a tray's slide, but names no tray")
+            if mb.get("by") == "op" and mb.get("op") not in COMMANDS:
+                problems.append(f"{e['id']}: moved by command {mb.get('op')!r}, which is not a twin command")
+            if spring and mb.get("by") == "down" and not 0 < mb.get("mm", 0) < size[2] - m["moves"]["body"]["solid_mm"]:
+                problems.append(f"{e['id']}: a spring moved by the cup needs the plunger's travel in mm, within its room to solid")
+    return out, problems
+
+
 def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[dict, list]:
     """The manifest as the page draws it, and the problems `--check` fails on."""
     cfg = json.loads((ROOT / "demo" / "blueprint.json").read_text())
@@ -424,8 +490,12 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
                           "manifest_size_mm": [round(h - l, 1) for l, h in zip(lo, hi)], "component_size_mm": e["size_mm"]})
     doc["stated_twice"] = twice
     doc["folder"] = str(folder.relative_to(ROOT)) if folder.is_relative_to(ROOT) else str(folder)
+    loose, loose_problems = loose_models(folder, doc.get("models") or {}, comps)
+    problems += loose_problems
+    doc["loose_models"] = loose
     doc["models"] = sorted(n for n, p in parts.items() if p.get("model"))
-    doc["model_bytes"] = sum(parts[n].get("mesh_bytes", 0) for n in doc["models"])
+    doc["model_bytes"] = sum(parts[n].get("mesh_bytes", 0) for n in doc["models"]) + sum(
+        b["mesh_bytes"] for m in loose.values() for b in m["bodies"].values())
     if doc["model_bytes"] > MODELS_MAX_BYTES:
         problems.append(f"the bought parts' meshes total {doc['model_bytes']} bytes, over the {MODELS_MAX_BYTES} budget (ADR-0026 decision 6)")
     models_win(twice, parts, by_id)
@@ -998,7 +1068,9 @@ def main() -> int:
     out = Path(sys.argv[sys.argv.index("--out") + 1]).resolve() if "--out" in sys.argv else ROOT / "demo" / "dist"
     out.mkdir(parents=True, exist_ok=True)
     lean = dict(data, assembly={k: v for k, v in asm.items() if k != "parts"} | {
-        "parts": {n: {k: v for k, v in part.items() if k != "mesh_data"} for n, part in asm["parts"].items()}})
+        "parts": {n: {k: v for k, v in part.items() if k != "mesh_data"} for n, part in asm["parts"].items()},
+        "loose_models": {n: dict(m, bodies={b: {k: v for k, v in body.items() if k != "mesh_data"} for b, body in m["bodies"].items()})
+                         for n, m in asm.get("loose_models", {}).items()}})
     (out / "trace.json").write_text(json.dumps(lean, indent=1))        # everything on the page but the mesh buffers
     html = (ROOT / "demo" / "template.html").read_text().replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))
     (out / "index.html").write_text(html)

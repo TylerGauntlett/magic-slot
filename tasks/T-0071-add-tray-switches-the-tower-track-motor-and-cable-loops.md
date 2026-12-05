@@ -49,3 +49,7 @@ ICD-02 now exists (`docs/interfaces/ICD-02-electrical.md`, Draft); **`elec` owns
 ## Amended by R-20261205-1516-synth (2026-12-05)
 
 - T-0126: check each reed sensor against the neighbouring magnets (the lid magnets' field is about 6 mT at 13 mm `[derived from assumed]`), not only its own cover's.
+
+## Amended by R-20261205-1624-synth (2026-12-05)
+
+- From T-0124 (covers drawn): a reed sensor beside a fixed magnet pair is always closed, so ADR-0018's sensor placement cannot sense a cover. Choose a third sensing magnet with a small reed or a Hall sensor, say where it sits on each of the eight covers, and how the loop's wires pass the six keepers in each rail. cad draws the seats after this task. From T-0133: the Z-home switch lever has about 1.9 mm to stand in, under a hole datum that is `[assumed]` and doubted in review (T-0151 re-reads Omron's drawing); do not treat that figure as settled.

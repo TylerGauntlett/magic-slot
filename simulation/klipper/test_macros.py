@@ -595,11 +595,28 @@ def touch_moves(m, start):
     return [t for t in m.trace[start:] if t.startswith(("G1", "PROBE"))]
 
 
+def watch_rises(m):
+    """Record, for each measuring probe, how far the lift physically rose since the probe before it stopped (mm)."""
+    rises, last = [], {}
+    probe = m.probe
+
+    def wrapped(speed):
+        if "z" in last:
+            rises.append(round(m.phys("z") - last["z"], 6))
+        try:
+            probe(speed)
+        finally:
+            last["z"] = m.phys("z")
+    m.probe = wrapped
+    return rises
+
+
 def test_touch_finds_fast_with_the_switch_live_then_measures_slowly():
     """T-0137: from travel height TOUCH probes at touch_fast to find the surface, rises touch_back, and probes again at
     the configured speed; that second probe is the reading. With or without EXPECT. With the head already down (the
     second touch) it backs off 3 mm and measures only. Nothing goes down as a plain move."""
     m = Machine()
+    rises = watch_rises(m)
     m.send("HOME")
     fast, back, n = m.c["touch_fast"], m.c["touch_back"], "PROBE SAMPLES=%d"
     for pid, height in ((23, 20.0), (5, 0.0), (32, 30.5)):
@@ -609,8 +626,10 @@ def test_touch_finds_fast_with_the_switch_live_then_measures_slowly():
         for line in ("TOUCH EXPECT=%.3f" % top, "TOUCH"):
             start = len(m.trace)
             m.send(line)
-            assert touch_moves(m, start) == ["PROBE PROBE_SPEED=%s SAMPLES=1" % fast, "G1 Z%s F%s" % (back, m.c["f_z"]),
-                                             n % 1], touch_moves(m, start)
+            moves = touch_moves(m, start)
+            assert len(moves) == 3 and moves[0] == "PROBE PROBE_SPEED=%s SAMPLES=1" % fast and moves[2] == n % 1, moves
+            assert re.fullmatch(r"G1 Z(-?[\d.]+) F%s" % m.c["f_z"], moves[1]), moves
+            assert rises[-1] == back, rises[-1]            # the full touch_back: the surface is well under travel height
             assert abs(m.c["touch_z"] - top) < 1e-9 and abs(m.err["z"]) < 1e-9 and m.c["level"] >= 0
             start = len(m.trace)
             m.send("TOUCH SAMPLES=3 EXPECT=%.3f" % top)     # the second touch: backs off 3 mm, measures only
@@ -675,6 +694,23 @@ def test_the_t0109_fast_approach_would_have_struck_a_lodged_card():
     except Crash:
         return
     raise AssertionError("a finding probe at %.1f mm/s went unnoticed" % (STRIKE_MAX + 5.0))
+
+
+def test_the_rise_before_the_measuring_touch_stops_at_travel_height():
+    """Review of #142: a surface met less than touch_back under travel height. The rise is capped at where the touch
+    started (travel height), so the beam never goes up into the level above, and the reading is still the surface."""
+    for under in (0.5, 1.0, 1.99, 2.5):
+        m = Machine()
+        rises = watch_rises(m)
+        m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
+        level = m.c["level"]
+        top = m.travel(level) - under
+        m.surface[23] = top - floor_of(m, level)
+        m.send("TOUCH")                                 # Crash if the rise went into the ceiling
+        assert abs(m.c["touch_z"] - top) < 1e-9
+        assert rises[-1] == round(min(under, m.c["touch_back"]), 6), (under, rises)
+        m.send("LIFT")
+        assert abs(m.phys("z") - m.travel(level)) < 1e-9
 
 
 def test_probe_settings_are_the_twins_and_the_rise_releases_the_switch():

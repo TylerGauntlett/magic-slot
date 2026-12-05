@@ -7,7 +7,7 @@ import pytest
 
 import movetime as M
 import params as P
-from twin import NO_TRIGGER, SAMPLES_EXCEED, KlipperError, MotionError, Twin
+from twin import NO_TRIGGER, SAMPLES_EXCEED, TRIGGERED_PRIOR, Card, KlipperError, MotionError, Twin
 
 L = P.ENCLOSED_LAYOUT
 FEED, OUT = 28, 29
@@ -99,7 +99,7 @@ def test_touch_samples_returns_the_mean_and_charges_each_touch():
     t.goto_pocket(LOW)
     before = t.clock_s
     assert t.touch(samples=3) == pytest.approx(3 * T)
-    one = M.touch_s(t.depth_mm)
+    one = M.touch_travel_s(t.depth_mm)                           # find, rise, measure (T-0137)
     assert t.clock_s - before == pytest.approx(one + 2 * (M.lift_s(P.SAMPLE_RETRACT_MM) + M.touch_s(P.SAMPLE_RETRACT_MM)))
 
 
@@ -108,7 +108,8 @@ def test_touch_samples_that_disagree_twice_give_klippers_message_with_the_head_d
     t.goto_pocket(LOW)
     e = refused(None, t.touch, samples=3)
     assert isinstance(e, KlipperError) and e.message == SAMPLES_EXCEED and t.down and t.last_probe_z is None
-    t.lift()
+    refused("E_NOT_HOMED", t.lift)                               # T-0109: after any probe error, nothing but HOME
+    t.home()
     assert not t.down
 
 
@@ -127,6 +128,8 @@ def test_how_often_touch_samples_3_is_refused_at_the_assumed_noise(monkeypatch):
                 t.touch(samples=3)
             except KlipperError:
                 refusals += 1
+                t.home()                                         # T-0109: a refused probe needs HOME
+                t.goto_pocket(LOW)
             t.lift()
         return refusals / n
     assert P.SAMPLES_TOLERANCE_MM == 0.15 and P.SAMPLES_RETRIES == 1
@@ -136,17 +139,22 @@ def test_how_often_touch_samples_3_is_refused_at_the_assumed_noise(monkeypatch):
     assert rate(0.05, 400) > 0.4
 
 
-def test_a_switch_that_never_trips_runs_the_lift_to_the_bottom_of_its_travel():
+def test_a_switch_that_never_trips_stops_2_mm_under_the_levels_floor_and_needs_home():
+    """ICD-03 sections 1 and 3 b (T-0109): bounded, not to the bottom of the travel; then everything but HOME refuses."""
     t = machine()
     t.force_next("no_trigger")
-    t.goto_pocket(HIGH)                                          # top level: the run is the longest, 143.3 mm
+    t.goto_pocket(HIGH)                                          # top level: before T-0109 this ran about 100 mm through the floor
+    before = t.clock_s
     e = refused(None, t.touch)
     assert isinstance(e, KlipperError) and e.message == NO_TRIGGER
-    assert t.down and t.z_mm == P.Z_MIN_MM and t.last_probe_z is None
+    floor = P.travel_z(1) - P.LIFT_REACH_ABOVE_LEVEL_MM          # -42.3
+    assert t.down and t.z_mm == pytest.approx(floor - M.LIMITS.touch_over) == -44.3 and t.last_probe_z is None
+    assert t.clock_s - before == pytest.approx(M.find_s(P.LIFT_REACH_ABOVE_LEVEL_MM + M.LIMITS.touch_over))   # at touch_fast
     assert t.events[-1] == ("no_trigger", HIGH, ())
-    refused("E_HEAD_DOWN", t.goto_pocket, LOW)
-    t.home()                                                     # safe from the bottom of the travel
-    assert t.z_mm == -1.0 and not t.down
+    for command, args in (("goto_pocket", (LOW,)), ("goto_station", ()), ("touch", ()), ("lift", ()), ("park", ()), ("tray_release", (OUT,))):
+        refused("E_NOT_HOMED", getattr(t, command), *args)
+    t.home()                                                     # safe from the cup down
+    assert t.z_mm == -1.0 and not t.down and not t.probe_locked
 
 
 # ---- LIFT, TRAY_RELEASE (section 1) -------------------------------------------------------------------------
@@ -236,3 +244,119 @@ def test_any_command_restarts_the_idle_clock():
     t.lights(False)
     t.wait(P.IDLE_TIMEOUT_S - 1)
     assert t.homed
+
+
+# ---- TOUCH EXPECT= and its bounds (section 1, finding T-0109) -----------------------------------------------
+
+def expect_z(t, pocket_id, cards):
+    """The trip height the service would send for a stack of `cards` (its floor table plus the cards), Z_motion."""
+    return t._floor_z(t.pockets[pocket_id]) + cards * T
+
+
+def test_touch_from_travel_height_finds_fast_then_measures_slowly_with_or_without_expect():
+    """T-0137: find at touch_fast with the switch live, rise touch_back, measure at the touch speed. `EXPECT` reads the
+    same trip in the same time; it only bounds the probes."""
+    t, slow = machine(), machine()
+    for twin in (t, slow):
+        twin.goto_pocket(LOW)
+    before = t.clock_s
+    assert t.touch(expect=expect_z(t, LOW, 3)) == pytest.approx(3 * T) == slow.touch()
+    assert t.last_probe_z == pytest.approx(slow.last_probe_z) and t.touch_z == t.last_probe_z
+    drop = P.LIFT_REACH_ABOVE_LEVEL_MM - 3 * T
+    assert t.clock_s - before == pytest.approx(M.touch_travel_s(drop)) == pytest.approx(slow.clock_s - before)
+    lim = M.LIMITS
+    assert M.touch_travel_s(drop) == pytest.approx(
+        drop / lim.touch_fast + lim.touch_fast / (2 * lim.max_z_accel) + M.move_s(dz=lim.touch_back) + lim.touch_back / lim.touch_speed)
+    assert M.touch_travel_s(P.LIFT_REACH_ABOVE_LEVEL_MM) == pytest.approx(2.66, abs=0.01)   # finding T-0137: 8.26 s all slow
+    assert M.touch_s(P.LIFT_REACH_ABOVE_LEVEL_MM) == pytest.approx(8.26)
+
+
+def test_the_rise_between_find_and_measure_never_goes_above_travel_height():
+    """Review of #142: something met less than touch_back under travel height. The rise stops at travel height."""
+    assert M.touch_rise_mm(0.5) == 0.5 and M.touch_rise_mm(30.0) == M.LIMITS.touch_back
+    assert M.touch_travel_s(0.5) == pytest.approx(M.find_s(0.5) + M.move_s(dz=0.5) + M.touch_s(0.5))
+
+
+def test_touch_expect_outside_the_plunge_or_above_the_head_is_a_bad_parameter():
+    t = machine()
+    t.goto_pocket(LOW)
+    tz = P.travel_z(0)
+    refused("E_BAD_PARAMETER", t.touch, expect=tz + 0.5)                       # above travel height
+    refused("E_BAD_PARAMETER", t.touch, expect=tz - P.LIFT_REACH_ABOVE_LEVEL_MM - 2.5)   # below the bound
+    assert not t.down and t.clock_s == pytest.approx(t.clock_s)                # refused: nothing moved
+    t.touch()                                                                  # down on 3 cards
+    refused("E_BAD_PARAMETER", t.touch, expect=t.z_mm + P.TOUCH_BACKOFF_MM + 6.0)  # its slow part would end above where it starts
+    assert t.touch(expect=t.last_probe_z) == pytest.approx(3 * T)              # a second touch with EXPECT is fine
+
+
+def test_a_stack_that_lost_more_than_5_mm_gives_no_trigger_then_home_and_touch_without_expect():
+    t = machine()
+    t.goto_pocket(LOW)
+    e = refused(None, t.touch, expect=expect_z(t, LOW, 3 + 20))                # the catalog thought 20 more cards were there
+    assert e.message == NO_TRIGGER and t.probe_locked
+    assert t.z_mm == pytest.approx(expect_z(t, LOW, 23) - M.LIMITS.touch_below)
+    refused("E_NOT_HOMED", t.lift)
+    t.home(); t.goto_pocket(LOW)
+    assert t.touch() == pytest.approx(3 * T)                                   # without EXPECT it searches to the floor
+
+
+def test_within_5_mm_a_stack_lower_than_expected_is_found_slowly():
+    t = machine()
+    t.goto_pocket(LOW)
+    assert t.touch(expect=expect_z(t, LOW, 3 + 10)) == pytest.approx(3 * T)   # 10 cards (3 mm) lower: inside touch_below
+
+
+@pytest.mark.parametrize("what", ["lodged", "blocked", "grown"])
+def test_anything_higher_than_expected_is_met_by_the_switch_and_read(what):
+    """T-0137's first criterion (T-0140 built the case): a lodged card, a card stopped on a blocked mouth, or a stack
+    taller than the service thinks. Before T-0137 the fast part of `TOUCH EXPECT=` was a plain move that drove into
+    it (up to 34.8 mm). Now the finding probe meets it with the switch live and the touch reads where it is."""
+    t = machine(**({"blocked": 1.0} if what == "blocked" else {}))
+    pocket = t.pockets[LOW]
+    if what == "lodged":
+        pocket.lodged.append(Card(999, "lodged"))
+        expected, top = expect_z(t, LOW, 3), t._floor_z(pocket) + pocket.mouth_mm
+    elif what == "blocked":
+        t.load(FEED, ["e"])
+        t.goto_pocket(FEED); t.touch(); t.grip(); t.lift()                     # a card on the cup
+        assert t.held
+        expected, top = expect_z(t, LOW, 4), t._floor_z(pocket) + pocket.mouth_mm
+    else:
+        t.load(LOW, ["d"] * 20)                                                # 20 cards the catalog does not know of
+        expected, top = expect_z(t, LOW, 3), expect_z(t, LOW, 23)
+    t.goto_pocket(LOW)
+    before = t.clock_s
+    t.touch(expect=expected)
+    assert t.touch_z == pytest.approx(top) and not t.probe_locked
+    assert t.clock_s - before == pytest.approx(M.touch_travel_s(P.travel_z(0) - top))
+    assert not [e for e in t.events if "crash" in e[0]]
+    t.lift()
+    assert not t.down
+
+
+def test_without_expect_a_lodged_card_is_touched_as_before():
+    t = machine()
+    pocket = t.pockets[LOW]
+    pocket.lodged.append(Card(999, "lodged"))
+    t.goto_pocket(LOW)
+    assert t.touch() == pytest.approx(pocket.mouth_mm) and not t.probe_locked
+
+
+def test_idle_after_a_probe_error_switches_off_without_parking():
+    t = machine()
+    t.force_next("no_trigger")
+    t.goto_pocket(LOW)
+    refused(None, t.touch)
+    t.wait(P.IDLE_TIMEOUT_S + 1)
+    assert not t.homed and t.down and t.events[-1][0] == "idle_off"           # PARK would be refused: the motors just go off
+    t.home()
+    assert t.homed and not t.probe_locked and not t.down
+
+
+def test_power_loss_forgets_the_shifted_frame():
+    t = machine()
+    t.force_next("no_trigger")
+    t.goto_pocket(LOW)
+    refused(None, t.touch)
+    t.power_loss()
+    assert not t.homed and not t.probe_locked

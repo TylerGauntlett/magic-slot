@@ -19,6 +19,8 @@ T-0063 built and decides three things that were still open in ADR-0007: which of
 project keeps, what a passing simulation may be quoted as evidence for, and which checks stand between the design
 and hardware. The 3D demo moved to lane `demo` on 2026-12-04 (ADR-0022) and is not covered here.
 
+> **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0140. The twin has ICD-03's bounded two-speed touch and refuses motion after a probe error; `test_icd.py` reads the ICD. 328 tests. G1 is ticked, so T-0045 (F2) waits only on T-0042 and T-0043.
+
 > **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0123. The twin and its clock have the carried-card travel rule, stated once in `movetime.travel_path` and read by the sweep and the replay (twin 302 tests pass, 2 expected failures). Filing is 23.2 s a card (was 22.9); a first deck pull 21.1 h (was 20.8). The firmware does not have the rule yet (T-0122).
 
 > **Status note (R-20261205-0802-synth, 2026-12-05).** The twin follows ICD-03 as amended up to T-0104 (244 tests) and defaults to the enclosed wall (T-0092). T-0109 then changed `TOUCH` again, so the twin is one step behind (T-0140). **Decision 3 disagrees with ADR-0023**: the hardware gate now holds the one order (line OP-2) on `[assumed]` values and passes again on measured ones in F4; the next refresh of this report rewrites it. T-0045 is on the critical path to the order point.

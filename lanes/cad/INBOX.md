@@ -64,3 +64,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0125: frame for the screen on the tower front, a slot, four M2.5 fixings; the 143.4 mm panel straddles two 100 mm segments (T-0144) → see `lanes/sys/findings/T-0125.md`
 - from T-0126: draw Amendment 2 (T-0147); `shelf_sag()` takes 1.49 N m; keep lid magnets 10 mm from the home switch (T-0124 amended) → see `lanes/mech/findings/T-0126.md`
 - from T-0113: a magnet-pair coupon for TH-V1 (a); P-010 must place pockets inside the stroke and clear S-022 (T-0124 amended) → see `lanes/qa/findings/T-0113.md`
+- from T-0124 (review): the lid boss at the tower and cap (y 195 to 216) ends 1 mm from Amendment 2's socket web; socket order changes how keepers go in; the 2.7 kg lid limit ignores rail sag (nearer 2.2 kg) (T-0147 amended) → see `lanes/cad/findings/T-0124.md`
+- from T-0133: `cad/assembly.py` now exports `models`; `totals.mesh_files` omits the three model meshes; use the d2f and s016 models when placing tray switches and springs (T-0069, T-0060) → see `lanes/demo/findings/T-0133.md`
+- from T-0136: 6 mm motor flanges for M3 × 10; M3 × 16 into a captive thin nut, 5.6 mm hex pocket 2 mm deep `[assumed]` → see `lanes/bom/findings/T-0136.md`

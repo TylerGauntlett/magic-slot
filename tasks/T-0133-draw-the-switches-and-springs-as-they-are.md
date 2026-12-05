@@ -3,13 +3,13 @@ id: T-0133
 title: Draw the micro switches and springs as they really are, and let a part only the demo places carry a model
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/bought/, demo/build.py, demo/template.html, demo/components.json, demo/tests/, lanes/demo/RECORD.md, lanes/demo/findings/T-0133.md]
-claimed_by:
+claimed_by: R-20261205-1524-worker
 ---
 
 ## Goal
@@ -25,13 +25,13 @@ Tyler (O-4): every component as lifelike and functional as possible, at real dim
 
 ## Acceptance criteria
 
-- [ ] A component in `demo/components.json` can name a `model`; the page draws it at the component's place and rotation; `demo/build.py --check` fails on an unknown model or one over the size budget
-- [ ] The D2F-01FL switch and the S-016 spring are models in `cad/bought/`, every dimension tagged `[verified: url, date]` from the maker's or seller's page (search first, fetch what the search returns; ladder rung 2 if a page is out of reach) or `[assumed]`
-- [ ] All 15 instances are drawn from the models; the family table in the demo report is updated and nothing else changes category silently
-- [ ] What moves: springs change length with their axis; a switch lever is pressed only where the replay's frames carry that state, and the finding says which states are missing (sim N8)
-- [ ] `demo/build.py --check`, `pytest demo/tests cad/tests` and the `demo` workflow pass; CI renders the pictures (do not commit any)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] A component in `demo/components.json` can name a `model`; the page draws it at the component's place and rotation; `demo/build.py --check` fails on an unknown model or one over the size budget
+- [x] The D2F-01FL switch and the S-016 spring are models in `cad/bought/`, every dimension tagged `[verified: url, date]` from the maker's or seller's page (search first, fetch what the search returns; ladder rung 2 if a page is out of reach) or `[assumed]`
+- [x] All 15 instances are drawn from the models; the family table in the demo report is updated and nothing else changes category silently
+- [x] What moves: springs change length with their axis; a switch lever is pressed only where the replay's frames carry that state, and the finding says which states are missing (sim N8)
+- [x] `demo/build.py --check`, `pytest demo/tests cad/tests` and the `demo` workflow pass; CI renders the pictures (do not commit any)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

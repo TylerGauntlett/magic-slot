@@ -31,7 +31,6 @@ import sim as planner  # noqa: E402  (lane `app`'s ordering model, used unchange
 FILING_TARGET_S = 30 * 60        # Tyler, Q-008: "30 min per 100 cards is fine"
 OVERNIGHT_S = 10 * 3600          # call C-42: "overnight" is 10 hours
 FILL = 0.85                      # the planning fill (digest: about 2,465 cards in 29 pockets)
-NEAR_MM = 3.0                    # for the what-if: come down fast to this far above where the catalog says the pile is
 
 
 class TimedTwin(Twin):
@@ -41,9 +40,11 @@ class TimedTwin(Twin):
         self.drops: list[float] = []
         super().__init__(*args, **kwargs)
 
-    def _lower(self, pocket, height_mm):
-        out = super()._lower(pocket, height_mm)
-        self.drops.append(self.depth_mm)
+    def touch(self, *args, **kwargs):
+        first = not self.down
+        out = super().touch(*args, **kwargs)
+        if first:
+            self.drops.append(self.depth_mm)
         return out
 
 
@@ -82,10 +83,10 @@ def snapshot(twin) -> tuple[float, dict, int]:
 def since(twin, mark) -> dict:
     clock, by, n = mark
     drops = twin.drops[n:]
-    touch = sum(M.touch_s(d) for d in drops)
-    fast = sum(M.move_s(dz=max(d - NEAR_MM, 0.0)) + M.touch_s(min(d, NEAR_MM)) for d in drops)
+    slow = sum(M.touch_s(d) for d in drops)                # every touch at the touch speed all the way, as before T-0137
+    two = sum(M.touch_travel_s(d) for d in drops)          # find at touch_fast, rise, measure: what the twin charges (T-0137)
     return {"s": twin.clock_s - clock, "by": {k: v - by.get(k, 0.0) for k, v in twin.time_by.items() if v - by.get(k, 0.0) > 1e-9},
-            "touches": len(drops), "fast_touch_saves_s": touch - fast}
+            "touches": len(drops), "find_saves_s": slow - two}
 
 
 def intake(per_pocket: int, cards: int = 100, levels: tuple = (0, 1)) -> dict:
@@ -162,7 +163,7 @@ def main() -> None:
 
     out("## Filing 100 cards (Tyler: about 30 minutes is fine, which is 18 s a card)\n\n"
         "From the feed tray, by way of the photo station, each card onto the shortest storage pocket.\n\n"
-        "| Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | With a fast approach to the pile |\n"
+        "| Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | All touches at 5 mm/s (before T-0137) |\n"
         "| --- | --- | --- | --- | --- | --- | --- |\n")
     for label, n, levels, where in (("empty", 0, (0, 1), "both levels"), ("empty", 0, (1,), "top level only"),
                                     (f"{FILL:.0%} full ({per} a pocket)", per, (0, 1), "both levels"),
@@ -170,28 +171,29 @@ def main() -> None:
                                     (f"{FILL:.0%} full ({per} a pocket)", per, (0,), "bottom level only")):
         r = intake(n, levels=levels)
         out(f"| {label} | {where} | {clock(r['s'])} | {r['s'] / 100:.1f} s | {'within' if r['s'] <= FILING_TARGET_S else '**over**'} | "
-            f"{split(r)} | {clock(r['s'] - r['fast_touch_saves_s'])} |\n")
+            f"{split(r)} | {clock(r['s'] + r['find_saves_s'])} |\n")
 
     out(f"\n## Pulling a 100-card deck for the first time (Tyler: overnight is fine; call C-42 reads that as 10 hours)\n\n"
         f"100 cards chosen at random from a wall {FILL:.0%} full ({per} cards in each of 29 pockets, {29 * per} in all), restore order.\n"
         "The card-move count equals `software/planner_sim`'s for the same stacks (asserted on every run).\n\n"
-        "| Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | With a fast approach to the pile |\n"
+        "| Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | All touches at 5 mm/s (before T-0137) |\n"
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
     pulls = [deck_pull(per, seed=seed) for seed in range(3)]
     rows = [("both on the top level (today)", seed, r) for seed, r in enumerate(pulls)]
     rows.append(("what-if: one on each level", 0, deck_pull(per, seed=0, layout=SCRATCH_EACH_LEVEL)))
     for label, seed, r in rows:
-        fast = r["s"] - r["fast_touch_saves_s"]
+        slow = r["s"] + r["find_saves_s"]
         out(f"| {label} | {seed} | {r['moves']} | {clock(r['s'])} | {r['s'] / r['moves']:.1f} s | {'within' if r['s'] <= OVERNIGHT_S else '**over**'} | "
-            f"{r['well_trips']} | {split(r)} | {clock(fast)}{'' if fast <= OVERNIGHT_S else ' (**over**)'} |\n")
+            f"{r['well_trips']} | {split(r)} | {clock(slow)}{'' if slow <= OVERNIGHT_S else ' (**over**)'} |\n")
     mean = sum(r["s"] for r in pulls) / len(pulls)
     moves = sum(r["moves"] for r in pulls) / len(pulls)
     out(f"\nMean of the three with today's scratch pockets: {moves:.0f} moves in {clock(mean)}, {mean / moves:.1f} s a move. "
         f"The flat figure this replaces was 12 s a move: {clock(moves * 12)}.\n")
 
-    out(f"\n\"With a fast approach\" is a what-if, not something the firmware does today: the lift comes down at its normal speed to "
-        f"{NEAR_MM:g} mm above where the catalog says the pile is, and only then at the touch speed. Today `TOUCH` goes all the way from "
-        f"travel height at {M.LIMITS.touch_speed:g} mm/s.\n")
+    out(f"\nEvery `TOUCH` from travel height finds the surface at {M.LIMITS.touch_fast:g} mm/s with the switch live, rises "
+        f"{M.LIMITS.touch_back:g} mm and measures at {M.LIMITS.touch_speed:g} mm/s (finding T-0137); `EXPECT` changes nothing in "
+        f"these times. The last column is the same job with every touch at {M.LIMITS.touch_speed:g} mm/s all the way, as the "
+        f"firmware did before T-0137. All `[derived from assumed]`.\n")
 
     out("\n## The limits and waits behind these figures\n\n| Limit | Value (mm, s) | Evidence |\n| --- | --- | --- |\n")
     for name, tag in M.LIMIT_TAGS.items():

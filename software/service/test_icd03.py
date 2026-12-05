@@ -108,3 +108,11 @@ def test_klippers_own_messages_are_told_apart_and_probe_errors_need_home():
         assert motion.needs_home(kind_found) == (kind in ("no_trigger", "triggered_prior", "samples", "endstop_stuck"))
     assert motion.needs_home("refused:E_NOT_HOMED") and not motion.needs_home("refused:E_HEAD_DOWN")
     assert motion.classify(motion.HomeFailed(KlipperError("No trigger on z after full movement"))) == "home_failed"
+
+
+def test_no_answer_is_its_own_kind_and_never_a_failed_home():
+    """T-0149: a timeout or a dropped connection is not the firmware's answer, so it carries no `E_` name or Klipper
+    phrase; the adapter calls it `link`, and a `HOME` that got no answer is not `home_failed` (`pickplace._home`)."""
+    err = motion.LinkError("home", TimeoutError("no answer from Moonraker in 30 s"))
+    assert isinstance(err, MotionError) and motion.classify(err) == "link" and not motion.needs_home("link")
+    assert motion.classify(motion.LinkError("touch", RuntimeError("E_NOT_HOMED in a log line"))) == "link"

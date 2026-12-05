@@ -3,13 +3,13 @@ id: T-0124
 title: Draw the magnetic cover fixings: seats for magnets on every cover that comes off
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: [T-0070]
 needs: none
 outputs: [cad/parts/bin_shell.py, cad/assembly.py, cad/tests/, lanes/cad/RECORD.md, lanes/cad/findings/T-0124.md]
-claimed_by:
+claimed_by: R-20261205-1546-worker
 ---
 
 ## Goal
@@ -26,12 +26,12 @@ Tyler wants the outside walls held by magnets so they come off quickly to reach 
 
 ## Acceptance criteria
 
-- [ ] Every cover ADR-0018 names is drawn with its magnet seats and a locating feature; no load-bearing joint relies on a magnet
-- [ ] Magnets and their mates are instances in `assembly.json` with a `S-` ID proposed to `bom`; the `cad` and `demo` checks pass, including the collision sweep
-- [ ] Each piece still fits the A1 (≤ 250 mm) and prints without supports, or the finding says what changed
-- [ ] The cad report's decision on how covers are fixed is updated; README pictures regenerated if the picture changed
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] Every cover ADR-0018 names is drawn with its magnet seats and a locating feature; no load-bearing joint relies on a magnet
+- [x] Magnets and their mates are instances in `assembly.json` with a `S-` ID proposed to `bom`; the `cad` and `demo` checks pass, including the collision sweep
+- [x] Each piece still fits the A1 (≤ 250 mm) and prints without supports, or the finding says what changed
+- [x] The cad report's decision on how covers are fixed is updated; README pictures regenerated if the picture changed
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

@@ -3,13 +3,13 @@ id: T-0140
 title: Bring the twin to the bounded two-speed touch and make the interface test read parameters
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/twin/twin.py, simulation/twin/movetime.py, simulation/twin/params.py, simulation/twin/test_icd.py, simulation/twin/test_icd03_commands.py, simulation/twin/TIMES.md, simulation/twin/README.md, lanes/sim/findings/T-0140.md]
-claimed_by:
+claimed_by: R-20261205-1545-worker
 ---
 
 ## Goal
@@ -26,15 +26,15 @@ T-0109 changed `TOUCH` in ICD-03 and the firmware on the same day T-0104 brought
 
 ## Acceptance criteria
 
-- [ ] `Twin.touch()` takes `expect`; a bad `EXPECT` raises `E_BAD_PARAMETER`; "No trigger" when the surface is more than the slow limit below `EXPECT`; without `EXPECT` the probe stops 2.0 mm under the level's empty floor, not at `Z_MIN_MM`; margins read from `machine.cfg` or held equal to it by a test
-- [ ] After any probe error every command but `HOME` answers `E_NOT_HOMED`, as ICD-03 now says
-- [ ] The twin models a fast approach meeting a lodged card or a blocked mouth, so the service's tests can show what happens
-- [ ] `movetime.touch_s` is two-speed; `TIMES.md` re-run and the filing and deck-pull times against the two speeds Tyler accepted restated `[derived from assumed]`
-- [ ] `last_probe_z` documented as ICD-03 names it (`_CC.touch_z`)
-- [ ] `test_icd.py` reads `TOUCH`'s parameters (and each command's) from ICD-03 section 1 and fails when the twin lacks one; `FIRMWARE_ONLY_ERRORS` is kept only for names the twin truly cannot raise, each with its reason
-- [ ] `pytest simulation/twin software/service` passes; the `demo` workflow passes (CI renders the pictures)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `Twin.touch()` takes `expect`; a bad `EXPECT` raises `E_BAD_PARAMETER`; "No trigger" when the surface is more than the slow limit below `EXPECT`; without `EXPECT` the probe stops 2.0 mm under the level's empty floor, not at `Z_MIN_MM`; margins read from `machine.cfg` or held equal to it by a test
+- [x] After any probe error every command but `HOME` answers `E_NOT_HOMED`, as ICD-03 now says
+- [x] The twin models a fast approach meeting a lodged card or a blocked mouth, so the service's tests can show what happens
+- [x] `movetime.touch_s` is two-speed; `TIMES.md` re-run and the filing and deck-pull times against the two speeds Tyler accepted restated `[derived from assumed]`
+- [x] `last_probe_z` documented as ICD-03 names it (`_CC.touch_z`)
+- [x] `test_icd.py` reads `TOUCH`'s parameters (and each command's) from ICD-03 section 1 and fails when the twin lacks one; `FIRMWARE_ONLY_ERRORS` is kept only for names the twin truly cannot raise, each with its reason
+- [x] `pytest simulation/twin software/service` passes; the `demo` workflow passes (CI renders the pictures)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

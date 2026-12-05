@@ -36,3 +36,7 @@ T-0126 decided what rides the top rail (Tyler's override O-3): a printed mast ca
 
 - Register rows for the bearings and pin and the S-023 cut list (T-0102)
 - The magnetic covers (T-0124)
+
+## Amended by R-20261205-1624-synth (2026-12-05)
+
+- From the review of T-0124 (covers, merged): the lid boss at the tower and the cap (y 195 to 216) ends 1 mm from the socket's front web (y 217 to 219) and the gusset B5 allows; draw both so they clear. The sockets change how the twelve keepers go into the rails (T-0124 assumed T-0121's rear-slot seats): state the assembly order. With T-0126's rail sag (1.13 mm per 5 kg) the 1.0 mm cover-to-lid gap closes near 2.9 kg on a lid's rear edge and the lid's own limit is nearer 2.2 kg than 2.7 `[derived from assumed, reviewer's arithmetic]`: recompute and state one figure (T-0153 puts it in ADR-0018). The keeper has 0.4 mm of floor and about 0.65 mm of wall at the seat: thicken it or add it to the B-003 coupon list.

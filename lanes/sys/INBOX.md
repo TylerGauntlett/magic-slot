@@ -60,3 +60,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0113: the digest's pass-mark item is closed; TH-H2 waits on T-0137 → see `lanes/qa/findings/T-0113.md`
 - from T-0126: the 'things on top' claim is narrower: 1.13 mm under 5 kg, room gone at 8.4 kg (T-0097 amended) → see `lanes/mech/findings/T-0126.md`
 - from T-0105: the floor table should move into the ICD-05 database once calibration writes it → see `lanes/app/findings/T-0105.md`
+- from T-0124: ICD-01 says the machine is 273 mm tall; it is drawn at 275; wall pieces 51 → 60 (T-0094 amended) → see `lanes/cad/findings/T-0124.md`
+- from T-0136: G1 ticked this run; re-read S-024 and S-020 first at the order point → see `lanes/bom/findings/T-0136.md`
+- from T-0141: a `fault` journal phase in ICD-05 only if a restart should wait for a person (C-243) → see `lanes/app/findings/T-0141.md`

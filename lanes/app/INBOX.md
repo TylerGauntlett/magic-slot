@@ -56,3 +56,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0125: the screen is a second client of the same app, 720 × 1280 touch, full-screen at boot, dims after five minutes; T-0076 is unblocked and amended → see `docs/decisions/ADR-0025-screen-on-the-machine.md`
 - from T-0113: plan with the relocate policy; send `EXPECT` only after T-0137; `STATE_MACHINE.md:323` still says 'median of three touches' (T-0141) → see `lanes/qa/findings/T-0113.md`
 - from T-0123: `card_move_s` now includes the travel rule (filing 23.2 s a card) → see `lanes/sim/findings/T-0123.md`
+- from T-0076: the wireframes use data ICD-04 lacks (write-off, tray and cover attention kinds, location fields, cover state, dim time, more in the review) (T-0150) → see `lanes/app/findings/T-0076.md`
+- from T-0141: `fault` has three causes (`switch_failed`, `home_failed`, `recovery_failed`); the prompt should name which. Review: a timeout or dropped connection still escapes raw and wedges the state (T-0149) → see `lanes/app/findings/T-0141.md`
+- from T-0140: drop `probe_errors_lock` (`software/service/test_pickplace.py`); use `crash_mm` and `fast_crash`; never send `EXPECT` to a pocket whose last touch read the mouth (T-0149 amended) → see `lanes/sim/findings/T-0140.md`
