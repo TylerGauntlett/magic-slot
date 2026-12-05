@@ -3,12 +3,12 @@ id: T-0112
 title: Register the retriever in the assembly manifest and make the manifest complete by rule
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [cad/assembly.py, cad/tests/, cad/build.py, cad/README.md, lanes/cad/findings/T-0112.md]
-claimed_by:
+claimed_by: R-20261205-0908-worker
 ---
 
 ## Goal
