@@ -29,11 +29,19 @@ NEAR_MM = 0.1                # "contact" for the calibration: 0.1 mm, the recess
 GAPS_DRAWN = {
     "back cover to its rail keeper": 2.1,   # 0.1 keeper skin clearance + 1.8 lip + 0 rail-to-boss + 0.1 + 0.1 seat recesses
     "lid plate to its rail keeper": 2.1,    # 0.1 + 1.8 lip + 0 lid on the rail top + 0.1 + 0.1
-    "tower or cap lid to its boss": 0.4,    # 0.1 recess + 0.2 boss below the wall top + 0.1 recess
+    "tower or cap lid to its boss": 1.0,    # 0.1 recess + 0.8 boss below the wall top + 0.1 recess
 }
 NEED_N = {"back cover to its rail keeper": 0.10, "lid plate to its rail keeper": 0.0, "tower or cap lid to its boss": 0.0}
 # What a pair must hold [derived from assumed, ADR-0018]: a back cover fails below 0.10 N a pair (machine tipped 15
 # degrees while turned round); a lid lies on the rail under its own weight, so its magnets only keep it from shifting.
+MAX_LIFT_N = 15.0            # N: a cover must come off under this by hand (ADR-0018, proposed to qa as a pass mark) [assumed]
+COVERS = {                   # cover: (its pairs, mass in g [derived: bin_shell.verify() cover_masses_g, PLA 1.24 g/cm3 assumed],
+                             #         whether its weight is lifted with it)
+    "lid plate": ("lid plate to its rail keeper", 332, True),
+    "tower lid": ("tower or cap lid to its boss", 182, True),
+    "cap lid": ("tower or cap lid to its boss", 76, True),
+    "back cover (pulled back at its head)": ("back cover to its rail keeper", 159, False),
+}
 
 
 def _puller(n_r, n_t):
@@ -90,8 +98,12 @@ def main():
         quarter = held / 4                                   # ADR-0018's own margin: a quarter, for skin, tolerance and glue
         print(f"{what}: gap {gap} mm, {held:.2f} N a pair; a quarter of that {quarter:.2f} N; needs {NEED_N[what]} N")
         ok &= quarter > NEED_N[what]
+    for cover, (pair, grams, lifted) in COVERS.items():
+        force = 2 * pair_pull(GAPS_DRAWN[pair]) * scale + (grams / 1000 * 9.81 if lifted else 0.0)
+        print(f"{cover}: {force:.1f} N to take off (two pairs{' and its weight' if lifted else ''}); at most {MAX_LIFT_N} N")
+        ok &= force < MAX_LIFT_N
     if not ok:
-        raise SystemExit("a cover pair holds less than it needs")
+        raise SystemExit("a cover pair holds less than it needs, or a cover takes too much force to take off")
     return scale
 
 

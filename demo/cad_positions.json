@@ -243,14 +243,14 @@
  },
  "frame": "bin frame of ICD-01 as drawn: x along the wall from the left edge of the first storage bin, y from the front of the pocket block toward the back (front face at y = -3), z up from the underside of the bottom bins",
  "instances": {
-  "back00": {
+  "back0": {
    "box": [
+    0.2,
+    239.0,
     0.0,
-    241.0,
-    0.0,
-    216.0,
+    215.8,
     244.0,
-    101.6
+    199.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -258,14 +258,14 @@
    "note": "",
    "part": "bin_back"
   },
-  "back01": {
+  "back1": {
    "box": [
+    216.2,
+    239.0,
     0.0,
-    241.0,
-    100.0,
-    216.0,
+    431.8,
     244.0,
-    201.6
+    199.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -273,59 +273,14 @@
    "note": "",
    "part": "bin_back"
   },
-  "back10": {
+  "back2": {
    "box": [
-    216.0,
-    241.0,
+    432.2,
+    239.0,
     0.0,
-    432.0,
+    647.8,
     244.0,
-    101.6
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "",
-   "part": "bin_back"
-  },
-  "back11": {
-   "box": [
-    216.0,
-    241.0,
-    100.0,
-    432.0,
-    244.0,
-    201.6
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "",
-   "part": "bin_back"
-  },
-  "back20": {
-   "box": [
-    432.0,
-    241.0,
-    0.0,
-    648.0,
-    244.0,
-    101.6
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "",
-   "part": "bin_back"
-  },
-  "back21": {
-   "box": [
-    432.0,
-    241.0,
-    100.0,
-    648.0,
-    244.0,
-    201.6
+    199.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -571,7 +526,7 @@
     198.5,
     698.0,
     244.0,
-    203.0
+    205.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -748,6 +703,186 @@
    "note": "bracket under the cart plate holding the mast foot and the lift motor in the base trough; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
    "part": "drop_bracket"
   },
+  "keeper_back00": {
+   "box": [
+    30.0,
+    233.6,
+    184.7,
+    42.0,
+    237.1,
+    195.3
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_back"
+  },
+  "keeper_back01": {
+   "box": [
+    174.0,
+    233.6,
+    184.7,
+    186.0,
+    237.1,
+    195.3
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_back"
+  },
+  "keeper_back10": {
+   "box": [
+    246.0,
+    233.6,
+    184.7,
+    258.0,
+    237.1,
+    195.3
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_back"
+  },
+  "keeper_back11": {
+   "box": [
+    390.0,
+    233.6,
+    184.7,
+    402.0,
+    237.1,
+    195.3
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_back"
+  },
+  "keeper_back20": {
+   "box": [
+    462.0,
+    233.6,
+    184.7,
+    474.0,
+    237.1,
+    195.3
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_back"
+  },
+  "keeper_back21": {
+   "box": [
+    606.0,
+    233.6,
+    184.7,
+    618.0,
+    237.1,
+    195.3
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_back"
+  },
+  "keeper_top00": {
+   "box": [
+    16.0,
+    223.7,
+    194.6,
+    28.0,
+    234.3,
+    198.1
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_top"
+  },
+  "keeper_top01": {
+   "box": [
+    188.0,
+    223.7,
+    194.6,
+    200.0,
+    234.3,
+    198.1
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_top"
+  },
+  "keeper_top10": {
+   "box": [
+    232.0,
+    223.7,
+    194.6,
+    244.0,
+    234.3,
+    198.1
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_top"
+  },
+  "keeper_top11": {
+   "box": [
+    404.0,
+    223.7,
+    194.6,
+    416.0,
+    234.3,
+    198.1
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_top"
+  },
+  "keeper_top20": {
+   "box": [
+    448.0,
+    223.7,
+    194.6,
+    460.0,
+    234.3,
+    198.1
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_top"
+  },
+  "keeper_top21": {
+   "box": [
+    620.0,
+    223.7,
+    194.6,
+    632.0,
+    234.3,
+    198.1
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_keeper_top"
+  },
   "key00": {
    "box": [
     -7.0,
@@ -872,10 +1007,10 @@
    "box": [
     0.0,
     -3.0,
-    198.5,
+    196.5,
     216.0,
     244.0,
-    203.0
+    205.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -887,10 +1022,10 @@
    "box": [
     216.0,
     -3.0,
-    198.5,
+    196.5,
     432.0,
     244.0,
-    203.0
+    205.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -902,10 +1037,10 @@
    "box": [
     432.0,
     -3.0,
-    198.5,
+    196.5,
     648.0,
     244.0,
-    203.0
+    205.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -1035,6 +1170,486 @@
    ],
    "note": "V-wheels on the mast's right face; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
    "part": "lift_wheels_right"
+  },
+  "magnet_back00": {
+   "box": [
+    33.0,
+    239.1,
+    187.0,
+    39.0,
+    242.1,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_back01": {
+   "box": [
+    177.0,
+    239.1,
+    187.0,
+    183.0,
+    242.1,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_back10": {
+   "box": [
+    249.0,
+    239.1,
+    187.0,
+    255.0,
+    242.1,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_back11": {
+   "box": [
+    393.0,
+    239.1,
+    187.0,
+    399.0,
+    242.1,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_back20": {
+   "box": [
+    465.0,
+    239.1,
+    187.0,
+    471.0,
+    242.1,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_back21": {
+   "box": [
+    609.0,
+    239.1,
+    187.0,
+    615.0,
+    242.1,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_cap_lid0": {
+   "box": [
+    687.5,
+    197.0,
+    200.1,
+    693.5,
+    203.0,
+    203.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_cap_lid1": {
+   "box": [
+    687.5,
+    208.0,
+    200.1,
+    693.5,
+    214.0,
+    203.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_cap_wall0": {
+   "box": [
+    687.5,
+    197.0,
+    196.1,
+    693.5,
+    203.0,
+    199.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_cap_wall1": {
+   "box": [
+    687.5,
+    208.0,
+    196.1,
+    693.5,
+    214.0,
+    199.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_keeper_back00": {
+   "box": [
+    33.0,
+    234.0,
+    187.0,
+    39.0,
+    237.0,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_keeper_back01": {
+   "box": [
+    177.0,
+    234.0,
+    187.0,
+    183.0,
+    237.0,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_keeper_back10": {
+   "box": [
+    249.0,
+    234.0,
+    187.0,
+    255.0,
+    237.0,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_keeper_back11": {
+   "box": [
+    393.0,
+    234.0,
+    187.0,
+    399.0,
+    237.0,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_keeper_back20": {
+   "box": [
+    465.0,
+    234.0,
+    187.0,
+    471.0,
+    237.0,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_keeper_back21": {
+   "box": [
+    609.0,
+    234.0,
+    187.0,
+    615.0,
+    237.0,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_keeper_top00": {
+   "box": [
+    19.0,
+    226.0,
+    195.0,
+    25.0,
+    232.0,
+    198.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_keeper_top01": {
+   "box": [
+    191.0,
+    226.0,
+    195.0,
+    197.0,
+    232.0,
+    198.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_keeper_top10": {
+   "box": [
+    235.0,
+    226.0,
+    195.0,
+    241.0,
+    232.0,
+    198.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_keeper_top11": {
+   "box": [
+    407.0,
+    226.0,
+    195.0,
+    413.0,
+    232.0,
+    198.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_keeper_top20": {
+   "box": [
+    451.0,
+    226.0,
+    195.0,
+    457.0,
+    232.0,
+    198.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_keeper_top21": {
+   "box": [
+    623.0,
+    226.0,
+    195.0,
+    629.0,
+    232.0,
+    198.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_lid00": {
+   "box": [
+    19.0,
+    226.0,
+    200.1,
+    25.0,
+    232.0,
+    203.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_lid01": {
+   "box": [
+    191.0,
+    226.0,
+    200.1,
+    197.0,
+    232.0,
+    203.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_lid10": {
+   "box": [
+    235.0,
+    226.0,
+    200.1,
+    241.0,
+    232.0,
+    203.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_lid11": {
+   "box": [
+    407.0,
+    226.0,
+    200.1,
+    413.0,
+    232.0,
+    203.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_lid20": {
+   "box": [
+    451.0,
+    226.0,
+    200.1,
+    457.0,
+    232.0,
+    203.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_lid21": {
+   "box": [
+    623.0,
+    226.0,
+    200.1,
+    629.0,
+    232.0,
+    203.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_tower_lid0": {
+   "box": [
+    -115.5,
+    197.0,
+    200.1,
+    -109.5,
+    203.0,
+    203.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_tower_lid1": {
+   "box": [
+    -115.5,
+    208.0,
+    200.1,
+    -109.5,
+    214.0,
+    203.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_tower_wall0": {
+   "box": [
+    -115.5,
+    197.0,
+    196.1,
+    -109.5,
+    203.0,
+    199.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_tower_wall1": {
+   "box": [
+    -115.5,
+    208.0,
+    196.1,
+    -109.5,
+    214.0,
+    199.1
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
   },
   "mast": {
    "box": [
@@ -1318,7 +1933,7 @@
     198.5,
     0.0,
     244.0,
-    203.0
+    205.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -1625,7 +2240,7 @@
   "outside_mm": [
    818.0,
    247.0,
-   273.0
+   275.0
   ]
  }
 }

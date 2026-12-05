@@ -1,7 +1,8 @@
 """The printed shell of the machine (ADR-0015, mechanics ADR-0016; T-0065, T-0067).
 
-Fifteen pieces: storage bin, input/output bin, tray, back panel, lid, base, base key, pane, joint clip, and a
-segment, lid and base each for the lift tower (left end) and the end cap (right end).
+Pieces: storage bin, input/output bin, tray, back cover, lid, base, base key, pane, joint clip, rail keeper, and a
+segment (lower and top), lid and base each for the lift tower (left end) and the end cap (right end); the assembly prop.
+The five lids and three back covers lift off, held by magnet pairs (ADR-0018, T-0124): `cover_magnets()`.
 `build()` here returns the storage bin. The other pieces are built by the functions below and exposed to
 `cad/build.py` by one-line files beside this one (`bin_*.py`), so every piece is in the lock file and under the
 250 mm check. Run `python3 cad/parts/bin_shell.py` for the numbers the findings quote and for the assembly checks;
@@ -11,7 +12,7 @@ Frame used by every function (the pieces are modelled where they sit on one bin,
 
     x  across the bin front, 0 at its left edge, W = 216
     y  front to back: -SHELL is the front face, 0 the front of the pocket block, D = 194 its back,
-       D .. Y_BACK = 241 the service corridor (47 mm clear), then the back panel to 244 (the bin frame of ICD-01,
+       D .. Y_BACK = 241 the service corridor (47 mm clear), then the back cover to 244 (the bin frame of ICD-01,
        with the 3 mm front wall in front of its zero)
     z  up, 0 at the bin's underside, H = 100 the next level (ADR-0016; was 90)
 
@@ -123,7 +124,9 @@ BOSS_PROUD = 2.0              # mm a back cover's magnet boss stands in front of
 BOSS_W, BOSS_H = 10.0, 9.0    # mm boss across and up; centred on the rail's rear slot
 BACK_MAG_X = (36.0, W - 36.0) # mm along a back cover: within 40 mm of its upper corners (ADR-0018)
 LID_MAG_X = (22.0, W - 22.0)  # mm along a lid plate, over the rail's top slot, clear of the rail ribs at 44..64 and 152..172
-KEEPER = (12.0, 10.0, 4.1)    # mm printed keeper that holds a magnet inside a rail slot: along the slot, across it, deep
+KEEPER = (12.0, 10.6, 3.5)    # mm printed keeper that holds a magnet inside a rail slot: along the slot, across it, deep. The
+                              # slot under its 1.8 mm lips is 11 wide for 1.6 mm, then narrows at 45 degrees to a floor 5.5 mm
+                              # from the face (cad/bought/vslot2020.py, lip and cavity [assumed]); the keeper follows it 0.1 inside
 KEEPER_CLEAR = 0.1            # mm between a keeper's magnet face and the slot lips it bears on when the pair pulls
 END_MAG = (SHELL + 4.5, (200.0, 211.0))   # mm (x from the outer wall, y) of a tower or cap lid's two magnets: in the end seat's
                               # corner, the only place above the retriever in an end module (z >= 178, y 194 to 219)
@@ -475,14 +478,19 @@ def build_back():
 
 
 def build_keeper():
-    """The printed keeper that holds a magnet inside a slot of the top guide rail, as it prints: hole up.
+    """The printed keeper that holds a magnet inside a slot of the top guide rail, as it prints: hole up, back on the plate.
 
     It slides into the rail's slot from the rail's end before the rail is seated and is glued at its mark (assembly
     guide). The magnet's pull presses it onto the inside of the slot's lips, KEEPER_CLEAR from the magnet's face. The
-    same piece serves the top slot (lid plates) and the rear slot (back covers): see `keeper_in_place()`.
+    same piece serves the top slot (lid plates) and the rear slot (back covers): see `keeper_in_place()`. Its flanks
+    follow the slot's 45 degree taper, so it also prints without support.
     """
-    k = box(-KEEPER[0] / 2, KEEPER[0] / 2, -KEEPER[1] / 2, KEEPER[1] / 2, 0, KEEPER[2])
-    return k - _seat("z", 0, 0, KEEPER[2], -1)
+    length, width, deep = KEEPER
+    straight = 1.6 - KEEPER_CLEAR                  # the cavity's straight wall under the lips, less the clearance at the face
+    half, back = width / 2, width / 2 - (deep - straight)
+    k = prism_x([(-back, 0), (back, 0), (half, deep - straight), (half, deep), (-half, deep), (-half, deep - straight)],
+                -length / 2, length / 2)
+    return k - _seat("z", 0, 0, deep, -1)
 
 
 def keeper_in_place(slot):
@@ -569,7 +577,8 @@ def build_end(width, top=False):
     No floor and no top: the tower is the shaft the retriever changes level in (ADR-0016), and the cap is the room
     the lift carriage overhangs into. Unlike a bin it can carry its own rear wall, because the mast never reaches
     its outer wall. The `top` segment also carries an end seat for the top guide rail (ADR-0016 Amendment 1); a lower
-    segment cannot, because the umbilical (tower) and the reach motor (cap) pass that corner below z = 176.
+    segment cannot, because the umbilical (tower) and the reach motor (cap) pass that corner below z = 176. The top
+    segment also carries the boss with the partners of its lid's magnets, in front of the end seat (ADR-0018).
     """
     s = box(0, width, -SHELL, 0, 0, H) + box(0, SHELL, -SHELL, Y_BACK + SHELL, 0, H) + box(0, width, Y_BACK, Y_BACK + SHELL, 0, H)
     for t in _tongues(_end_runs(width), H):
