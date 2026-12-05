@@ -113,3 +113,41 @@ def test_export_is_reproducible(built, tmp_path):
     assert (tmp_path / "assembly.json").read_bytes() == (out / "assembly.json").read_bytes()
     for mesh in sorted((out / "meshes").iterdir()):
         assert (tmp_path / "meshes" / mesh.name).read_bytes() == mesh.read_bytes()
+
+
+def test_the_retriever_is_its_drawn_envelopes(built):
+    """T-0112: every envelope retriever_envelope.py draws is an instance, where it draws it, riding its axes."""
+    _, manifest, _ = built
+    import retriever_envelope as R
+    from simulation.twin import params as P
+    inst = {i["id"]: i for i in manifest["instances"]}
+    rides = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
+    drawn = R.retriever(R.X_WELL, R.b_travel(0), R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM, card=False)
+    assert len(drawn) == len(assembly.RETRIEVER) == 19
+    for env, group, bx in drawn:
+        name = assembly.RETRIEVER[env][0]
+        part, i = manifest["parts"][name], inst[name]
+        assert part["envelope"] == env and part["fidelity"] == "designed" and part["mesh"]
+        assert i["moves_with"] == rides[group] and i["module"] == "retriever"
+        lo, hi = part["bbox_mm"]
+        box = [i["position_mm"][k] + lo[k] for k in range(3)] + [i["position_mm"][k] + hi[k] for k in range(3)]
+        want = [bx[0], bx[2], bx[4], bx[1], bx[3], bx[5]]
+        # a bought model may stand a little out of its box (a motor's pilot ring, 2 mm): the box itself must be the envelope's
+        assert all(abs(a - b) < 1e-3 for a, b in zip(box[:2] + box[3:5], want[:2] + want[3:5])), (name, box, want)
+    # no placed placeholder is left on the retriever: the eleven boxes of T-0079 are gone
+    assert not [i["id"] for i in manifest["instances"] if i["module"] == "retriever" and i["position_mm"] is not None
+                and manifest["parts"][i["part"]]["fidelity"] == "placeholder"]
+    assert inst["release_finger"]["position_mm"] is None        # T-0068 item 2: not on the retriever
+
+
+def test_every_part_file_is_in_the_manifest(built, tmp_path):
+    """T-0112: a part file with no row in the manifest fails, unless NOT_IN_THE_WALL says why it is not in the wall."""
+    _, manifest, _ = built
+    assert assembly.missing_parts(manifest) == []
+    for p in (CAD / "parts").glob("*.py"):
+        (tmp_path / p.name).write_text("")
+    (tmp_path / "bin_widget.py").write_text("")
+    (tmp_path / "_helper.py").write_text("")                        # a helper is not a part
+    (tmp_path / "sample_tray.py").unlink()
+    errors = assembly.missing_parts(manifest, tmp_path)
+    assert len(errors) == 2 and "bin_widget.py" in errors[0] and "sample_tray" in errors[1]

@@ -66,7 +66,8 @@ def test_the_manifest_draws_the_models_where_it_already_put_the_parts(manifest):
     turn = bought.rotation_distance()
     for name, (_, up, axis, stepper, _) in bought.MOTORS.items():
         part, shaft = parts[name], inst[name + "_shaft"]
-        assert part["fidelity"] == "placeholder" and part["mesh"] and part["model"]["moving"] == [name + "_shaft"]
+        seated = "designed" if name in ("lift_motor", "reach_motor") else "placeholder"   # T-0112 seated the retriever's two
+        assert part["fidelity"] == seated and part["mesh"] and part["model"]["moving"] == [name + "_shaft"]
         lo, hi = part["bbox_mm"]                       # the body still starts at the box's corner: only the pilot stands out of it
         assert [round(h - l, 3) for l, h in zip(lo, hi)] == [nema17.FLANGE, nema17.FLANGE, nema17.BODY + nema17.PILOT_H]
         assert (lo[2], hi[2]) == ((0.0, 50.0) if up > 0 else (-2.0, 48.0))
