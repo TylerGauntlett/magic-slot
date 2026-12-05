@@ -3,7 +3,7 @@ id: T-0136
 title: Add the M3 screws to the register, tag two substitute prices, and bring the O-001 page in line with the register
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: []
