@@ -107,7 +107,7 @@ from `simulation/klipper/config/machine.cfg`, the file the real Klipper loads. E
 
 | Command | Time charged | With today's limits |
 | --- | --- | --- |
-| `goto_pocket`, `goto_station`, `park`, `tray_release` | The straight moves the firmware's `_GOTO` makes: one diagonal on the level, or track to the well, lift, track out | One column 0.57 s; end to end 3.1 s; a level 2.2 s plus the track both ways |
+| `goto_pocket`, `goto_station`, `park`, `tray_release` | The straight moves the firmware's `_GOTO` makes: one diagonal on the level, or track to the well, lift, track out. With the pump on, the travel rule (ADR-0016 Amendment 1, T-0123): a cup forward of the rear-row centre + 0.75 mm is drawn back first, the track and lift move at the rear row, the head reaches forward last. `twin.path` keeps the corners; the demo and the collision sweep replay them | One column 0.57 s; end to end 3.1 s; a level 2.2 s plus the track both ways |
 | `touch` | The drop from travel height to whatever stops the cup, at the touch speed | 8.3 s onto an empty floor, 2.2 s onto a full pocket |
 | `lift` | The same distance back up as one lift move | 1.0 s from an empty floor |
 | `grip`, `release` | A wait: vacuum building, the cup letting go | 0.3 s each |
