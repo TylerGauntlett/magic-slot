@@ -119,9 +119,9 @@ The next synthesizer ticks G1 when T-0077 and T-0086 are merged and B-002 stage 
   **T-0119** (bom, print parts-list changes, mark owned lines), **T-0120** (bom, the one order; after T-0102, T-0118).
 - Calls C-121 to C-125 in `human/REVIEW.md`. Section 3 there now shows parts-list changes (none this run).
 - Lane reports: status notes on sim and cad; "awaiting approval" wording removed from the sim, fw and vision reports.
-- Stale worker lock cleared: #88 (vision, T-0074), dead since 19:02 UTC. Its branch `task/T-0074` holds the index
-  build script, the workflow and a finished, unread full-index CI run; T-0074 says to start from it. #93 (sim,
-  T-0091, only its claim commit) was 5.7 h old, not yet stale: **the next synthesizer clears it**.
+- Stale worker locks cleared: #88 (vision, T-0074), dead since 19:02 UTC; its branch `task/T-0074` holds the index
+  build script, the workflow and a finished, unread full-index CI run, and T-0074 says to start from it. #93 (sim,
+  T-0091) held only its claim commit; I waited 20 minutes for it to pass six hours so lane `sim` is free again.
 - No override, bench result or tick from Tyler since 2026-12-04 23:14. G1 not ticked (T-0077, T-0086 not run).
 
 ## Ready queue (45 ready, counting the tasks running)
@@ -137,7 +137,7 @@ The next synthesizer ticks G1 when T-0077 and T-0086 are merged and B-002 stage 
 | fw | T-0098 (calibration, P1), T-0109 (reach limit, **two-speed touch, P1**), T-0122 (carried-card travel rule), T-0117 (no-compile install route). Waiting: T-0099 on T-0071 |
 | mech | T-0055, T-0069, T-0070 (**ADR-0018**), T-0089, T-0094 (ICD-01) |
 | qa | T-0113 (correct TH-H4 and TH-R2b, restate TH-T1 and TH-T3, refresh the report, P1), T-0107 (harden the run lock), T-0114 (release checks in CI) |
-| sim | T-0091 (**claimed by #93, which looks dead**); T-0104 (twin to ICD-03; remove the two marks), **T-0123 (travel rule in the twin)**, both P1; T-0042, T-0043, T-0100. Waiting: T-0045 |
+| sim | T-0091; T-0104 (twin to ICD-03; remove the two marks), **T-0123 (travel rule in the twin)**, all P1; T-0042, T-0043, T-0100. Waiting: T-0045 |
 | sys | **T-0118 (the order point, ADR-0023, fable, P1)**, T-0096 (ADR-0021, interfaces index, P1), T-0097 (risks, audit, tags, manifest, architecture figures) |
 | vision | T-0074 (start from branch `task/T-0074`); T-0101 (renumbered sets), T-0108 (index delivery, station background) |
 
