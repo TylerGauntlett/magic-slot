@@ -448,12 +448,10 @@ class Twin:
         noise = self.params.touch_noise_mm
         for attempt in range(P.SAMPLES_RETRIES + 1):
             if attempt:
-                self._charge("lift", M.lift_s(P.SAMPLE_RETRACT_MM))          # Klipper retracts and starts the whole set again
-                self._charge("touch", M.touch_s(P.SAMPLE_RETRACT_MM))
+                self._charge("touch", 2 * M.touch_s(P.SAMPLE_RETRACT_MM))    # Klipper retracts and starts the whole set again
             reads = [height + (self.rng.gauss(0, noise) if noise else 0.0)]
             for _ in range(samples - 1):
-                self._charge("lift", M.lift_s(P.SAMPLE_RETRACT_MM))
-                self._charge("touch", M.touch_s(P.SAMPLE_RETRACT_MM))
+                self._charge("touch", 2 * M.touch_s(P.SAMPLE_RETRACT_MM))    # up at [probe] lift_speed (= the touch speed), down again
                 reads.append(height + (self.rng.gauss(0, noise) if noise else 0.0))
             if samples == 1 or max(reads) - min(reads) <= P.SAMPLES_TOLERANCE_MM:
                 measured = sum(reads) / len(reads)

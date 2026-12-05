@@ -70,6 +70,8 @@ def table_twin(n: int = 4000) -> None:
                 heights.append(t.touch(samples=3))
             except KlipperError:
                 bad += 1
+                t.home()                            # a refused probe locks motion until HOME (T-0141)
+                continue
             t.lift()
         print(f"| {sd:.3f} | {n} | {bad} ({bad / n:.2%}) | {refused(P.SAMPLES_TOLERANCE_MM, sd):.2%} "
               f"| {statistics.pstdev(heights):.4f} | {sd / sqrt(3):.4f} |")
@@ -89,6 +91,7 @@ def table_soak(seeds: int = 20) -> None:
                     return real_touch(self, samples=samples_)
                 except KlipperError:                # the service would HOME and touch again; the twin re-touches in place
                     refusals += 1
+                    self.probe_locked = False       # stand in for that HOME (T-0141 locks motion after a refusal)
         Twin.touch = touch
         try:
             checks, retouches, alarms = soak.false_alarms(noise, seeds)

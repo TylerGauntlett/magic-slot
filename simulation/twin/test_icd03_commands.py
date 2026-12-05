@@ -100,7 +100,7 @@ def test_touch_samples_returns_the_mean_and_charges_each_touch():
     before = t.clock_s
     assert t.touch(samples=3) == pytest.approx(3 * T)
     one = M.touch_travel_s(t.depth_mm)                           # find, rise, measure (T-0137)
-    assert t.clock_s - before == pytest.approx(one + 2 * (M.lift_s(P.SAMPLE_RETRACT_MM) + M.touch_s(P.SAMPLE_RETRACT_MM)))
+    assert t.clock_s - before == pytest.approx(one + 2 * 2 * M.touch_s(P.SAMPLE_RETRACT_MM))   # rise at lift_speed = 5 mm/s
 
 
 def test_touch_samples_that_disagree_twice_give_klippers_message_with_the_head_down():
