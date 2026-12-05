@@ -85,7 +85,7 @@ def test_station_refusals():
     t.goto_station()
     with pytest.raises(MotionError) as e:
         t.touch()                                                # no floor under the card
-    assert e.value.code == "E_NO_TOUCH" and not t.down and [c.printing for c in t.held] == ["c"]
+    assert e.value.code == "E_NOT_AT_POCKET" and not t.down and [c.printing for c in t.held] == ["c"]   # ICD-03: nothing moved
     t.goto_pocket(HIGH); t.touch()
     with pytest.raises(MotionError) as e:
         t.goto_station()
@@ -120,37 +120,44 @@ def test_intake_stops_over_the_station_and_files_what_the_camera_read():
 
 def test_a_same_level_travel_is_timed_from_its_distance_and_makes_no_well_trip():
     t = machine()
-    t.goto_pocket(LOW)
-    before = t.clock_s
+    t.goto_pocket(LOW)                                           # from HOME on the top level: one trip down in the well
+    before, trips = t.clock_s, t.well_trips
     t.goto_pocket(LOW2)                                          # the next column: one pitch of 72 mm along the track
-    assert t.clock_s - before == pytest.approx(M.move_s(dx=P.PITCH_X_MM)) and t.well_trips == 0
+    assert t.clock_s - before == pytest.approx(M.move_s(dx=P.PITCH_X_MM)) and t.well_trips == trips == 1
 
 
 def test_a_level_change_is_a_trip_to_the_well_with_its_time():
     t = machine()
     t.goto_pocket(LOW)                                           # column 5, bottom level: 73 + 5 x 72 = 433 mm from the well
-    before = t.clock_s
+    before, trips = t.clock_s, t.well_trips
     t.goto_pocket(HIGH)                                          # column 7, top level: 577 mm from the well
     # back to the well, up one level, out again: three moves that each start and end at rest
     assert t.clock_s - before == pytest.approx(M.move_s(dx=433) + M.move_s(dz=P.PITCH_Z_MM) + M.move_s(dx=577))
     assert t.clock_s - before > M.move_s(dx=577 - 433) + M.move_s(dz=P.PITCH_Z_MM)     # dearer than a direct run would be
-    assert t.well_trips == 1 and t.events[-1] == ("level_change", HIGH, ())
+    assert t.well_trips == trips + 1 and t.events[-1] == ("level_change", HIGH, ())
 
 
-def test_leaving_the_well_for_the_top_level_costs_the_lift_but_no_detour():
-    t = machine()
+def test_leaving_the_well_costs_the_lift_only_for_the_bottom_level():
+    t = machine()                                                # HOME leaves the lift at the top level (ICD-03, T-0104)
     before = t.clock_s
     t.goto_pocket(HIGH)                                          # rear row: 10 mm along the beam as the track runs out
-    assert t.clock_s - before == pytest.approx(M.move_s(dz=P.PITCH_Z_MM) + M.move_s(dx=577, dy=P.REACH_HOME_TO_REAR_ROW_MM))
-    t.park(); t.goto_pocket(FEED)                                # still on the top level
+    assert t.clock_s - before == pytest.approx(M.move_s(dx=577, dy=P.REACH_HOME_TO_REAR_ROW_MM)) and t.well_trips == 0
+    t.park()                                                     # PARK: track to the well, already on the top level
+    before = t.clock_s
+    t.goto_pocket(LOW)                                           # column 5, rear row: down one level in the well, then out
+    assert t.clock_s - before == pytest.approx(M.move_s(dz=P.PITCH_Z_MM) + M.move_s(dx=433))
     assert t.well_trips == 1
 
 
-def test_home_ends_in_the_well_on_the_bottom_level():
+def test_home_and_park_end_in_the_well_on_the_top_level():
     t = machine()
-    t.goto_pocket(HIGH); t.touch()
+    t.goto_pocket(LOW); t.touch()
     t.home()                                                     # safe with the cup down (ICD-03)
-    assert (t.at, t.down, t.level, t.x_mm) == (None, False, 0, 0.0)
+    assert (t.at, t.down, t.level, t.x_mm, t.z_mm) == (None, False, 1, 0.0, P.travel_z(1)) and P.travel_z(1) == -1.0
+    t.goto_pocket(LOW)
+    before = t.clock_s
+    t.park()                                                     # track home, then the lift up a level in the well
+    assert (t.level, t.x_mm) == (1, 0.0) and t.clock_s - before == pytest.approx(M.move_s(dx=433) + M.move_s(dz=P.PITCH_Z_MM))
 
 
 # ---- trays ----------------------------------------------------------------------------------------------
@@ -162,7 +169,7 @@ def test_tray_release_pops_a_seated_tray_and_opens_its_switch():
     t.tray_release(OUT)
     assert t.trays[OUT] == P.TRAY_POP_MM and not t.tray_seated(OUT) and t.at == OUT
     out = t.pockets[OUT]
-    assert t.clock_s - before == pytest.approx(M.move_s(dz=P.PITCH_Z_MM) + M.move_s(dx=out.xyz[0], dy=out.xyz[1]) + M.press_s())
+    assert t.clock_s - before == pytest.approx(M.move_s(dx=out.xyz[0], dy=out.xyz[1]) + M.press_s())   # from HOME, on the top level
     t.tray_release(OUT)                                          # already out: nothing more happens
     assert t.trays[OUT] == P.TRAY_POP_MM
     t.pull_tray(OUT)
@@ -183,13 +190,12 @@ def test_tray_release_refusals():
         t.tray_seated(LOW)
 
 
-def test_a_pulled_out_tray_gives_no_touch_and_no_pick():
+def test_a_pulled_out_tray_touches_below_its_floor_and_gives_no_pick():
     t = machine()
     t.pull_tray(FEED)
     t.goto_pocket(FEED)
-    with pytest.raises(MotionError) as e:
-        t.touch()
-    assert e.value.code == "E_NO_TOUCH"
+    assert t.touch() == -P.TRAY_BAY_DROP_MM < 0                  # the cup lands on the bay floor under where the tray was (T-0104)
+    assert t.last_probe_z == pytest.approx(P.travel_z(1) - P.LIFT_REACH_ABOVE_LEVEL_MM)   # a storage floor's height on that level
     t.grip(); t.lift()
     assert not t.held and len(t.pockets[FEED].stack) == 3
 

@@ -110,7 +110,7 @@ def test_card_move_s_equals_the_twins_clock_for_an_intake_by_the_station():
     station = (P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM, P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM, level)
     before = twin.clock_s
     c.intake(6)
-    first = M.card_move_s(pos(feed), pos(dst), 3 * P.CARD_THICKNESS_MM, 0.0, start=(0.0, 0.0, 0), station=station,
+    first = M.card_move_s(pos(feed), pos(dst), 3 * P.CARD_THICKNESS_MM, 0.0, start=(0.0, 0.0, P.BLOCKS_HIGH - 1), station=station,   # HOME ends on the top level
                           src_floor_rise_mm=P.TRAY_FLOOR_RISE_MM)
     assert twin.clock_s - before == pytest.approx(first)
     before = twin.clock_s

@@ -15,10 +15,10 @@ from twin import Twin
 
 
 
-def run_soak(seed, cards=300, retrievals=15, noise=0.0, layout=P.ENCLOSED_LAYOUT):
+def run_soak(seed, cards=300, retrievals=15, noise=0.0, layout=P.ENCLOSED_LAYOUT, faults=P.ASSUMED_RATES, second_touch=False):
     """Intake a collection and pull some cards at the assumed fault rates; a person clears every jam."""
-    twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=layout)
-    c = Controller(twin)
+    twin = Twin(params=P.Params(faults=faults, seed=seed, touch_noise_mm=noise), layout=layout)
+    c = Controller(twin, second_touch=second_touch)
     INPUT = c.input
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
     stopped = {"jam": 0, "missed": 0, "empty": 0}
@@ -58,5 +58,30 @@ def main(seeds: int = 20) -> None:
         print(f"| {noise} | " + " | ".join(f"{v / seeds:.2f}" for v in totals) + " |")
 
 
+def false_alarms(noise: float, seeds: int = 20, cards: int = 300) -> tuple[int, int, int]:
+    """No faults, so every alarm is false: (height checks, second touches, alarms) summed over `seeds` soak runs with
+    the second-touch rule. lanes/qa/thresholds.md section 5 predicts alarms per check from the same rule (T-0090)."""
+    checks = retouches = alarms = 0
+    for seed in range(seeds):
+        _, c, _ = run_soak(seed, cards=cards, noise=noise, faults=P.FaultRates(), second_touch=True)
+        checks, retouches, alarms = checks + c.checks, retouches + c.retouches, alarms + c.alarms
+    return checks, retouches, alarms
+
+
+def second_touch_table(seeds: int = 20) -> None:
+    """The second-touch rule in the soak (T-0104, from T-0090): false alarms per check against qa's arithmetic."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lanes" / "qa"))
+    from thresholds_calc import second_touch                                    # qa's integral, same rule
+    print("| touch noise (mm, 1 sigma) | height checks | second touches | false alarms | per check, soak | per check, thresholds_calc |")
+    print("| --- | --- | --- | --- | --- | --- |")
+    for noise in (0.03, 0.035, 0.04, 0.05):
+        checks, retouches, alarms = false_alarms(noise, seeds)
+        print(f"| {noise} | {checks} | {retouches} | {alarms} | {alarms / checks:.2e} | {second_touch(noise):.2e} |")
+
+
 if __name__ == "__main__":
     main()
+    print()
+    second_touch_table()

@@ -7,7 +7,11 @@ next to the document, so that the document can be run against the machine twin (
 It uses only the signals the real service will have: touch height, vacuum, the camera's reading, motion
 errors, whether the firmware is homed, and the tray switches. Twin ground truth is never read here.
 
-Numbers tagged [assumed] are placeholders owned by other tasks (T-0020 thresholds, B-002 bench).
+It runs on the enclosed machine of ADR-0015 and ADR-0016 (T-0092): feed, retrieved and reject piles on front trays
+28, 29 and 30, scratch pockets 20 and 21, and a photo station (position 19, camera below) where the camera reads a
+card only with the lights on. Firmware commands are the names of ICD-03 section 1; `test_icd03.py` holds them to it.
+
+Numbers tagged [assumed] are placeholders owned by other tasks (lanes/qa/thresholds.md, B-002 bench).
 """
 from __future__ import annotations
 
@@ -22,8 +26,20 @@ import params as P  # noqa: E402
 from twin import MotionError  # noqa: E402
 
 T = P.CARD_THICKNESS_MM
-MISMATCH_MM = T / 2            # [assumed] a height difference beyond this is a mismatch; T-0020 owns the threshold
-IN_MOUTH_MM = (P.POCKET_CAPACITY * T + P.POCKET_MOUTH_MM) / 2   # as simulation/twin/controller.py: above this is not a stack
+MISMATCH_MM = 0.15             # [assumed: lanes/qa/thresholds.md TH-H1] a height difference beyond this is a mismatch.
+                               # ICD-05 section 3.6 states the same number; test_icd05.py holds the two equal
+
+
+def in_mouth_mm(tray: bool = False) -> float:
+    """Above this touch height (mm over the pocket's own floor) the head stopped on something lodged in the mouth, not
+    on a stack: halfway between a full pocket, POCKET_CAPACITY cards [assumed, ICD-05 3.2], and the wall top. A tray's
+    pile sits TRAY_FLOOR_RISE_MM higher [assumed, finding T-0065; ICD-01 says 6.0, open], so its mouth is that much
+    nearer and its threshold half that much lower (T-0092 finding: one figure for both fails at ICD-01's 6.0 mm)."""
+    mouth = P.POCKET_MOUTH_MM - (P.TRAY_FLOOR_RISE_MM if tray else 0.0)
+    return (P.POCKET_CAPACITY * T + mouth) / 2
+
+
+IN_MOUTH_MM = in_mouth_mm()    # 34.15 mm for a storage pocket [derived: (30.5 + 37.8) / 2, params.py]; 33.25 mm for a tray at 1.8 mm rise
 PICK_ATTEMPTS = 3              # [assumed] one pick plus two retries, as the reference controller
 RESOLVE_DEPTH = 3              # [assumed] how many times a double pick is chased before the pockets stay suspect
 
@@ -78,7 +94,7 @@ class Machine:
         self.input, self.output, self.reject = role("input")[0], role("output")[0], role("reject")[0]
         self.scratch = role("scratch")
         self.trays = {self.input, self.output, self.reject}      # ADR-0015 addendum 2: three front trays
-        self.trays_open: set[int] = set()                        # the seated switches; no signal in the twin yet
+        self.trays_open: set[int] = set()                        # trays whose seated switch reads open (ICD-02, read by the Pi)
         self.hook = lambda name: None                            # tests interrupt a cycle here (power cut, drop)
         self.state, self.trace = "BOOT", []
         self.retries = 0
@@ -164,7 +180,7 @@ class Machine:
         known = self.expected(pocket)
         for sample in (1, 2):
             measured = self.twin.touch()
-            if measured > IN_MOUTH_MM:
+            if measured > self._mouth(pocket):
                 return "mouth", measured, 0
             want = None if known is None else known + carrying * T
             if want is None or abs(measured - want) <= MISMATCH_MM or sample == 2:
@@ -179,6 +195,9 @@ class Machine:
         if abs(measured - want) > MISMATCH_MM:
             return "mismatch", measured, round((measured - want) / T)
         return "match", measured, 0
+
+    def _mouth(self, pocket: int) -> float:
+        return in_mouth_mm(pocket in self.trays)
 
     def _probe(self, pocket: int) -> float:
         """Recovery: an empty-cup touch that only measures."""
@@ -211,11 +230,23 @@ class Machine:
         if self.state == "TRAY_OPEN" and not self.trays_open:
             self._go("IDLE", "trays_seated")
 
+    def _read_tray_switches(self) -> None:
+        """Before every cycle, read the three seated switches as levels. The real service also gets the edges as
+        events (`tray_opened`, `tray_closed`); a tray pulled and pushed back between two reads is seen only by those."""
+        for pocket in sorted(self.trays):
+            seated = self.twin.tray_seated(pocket)
+            if not seated and pocket not in self.trays_open:
+                self.tray_opened(pocket)
+            elif seated and pocket in self.trays_open:
+                self.tray_closed(pocket)
+
     # ---- one card cycle ----------------------------------------------------------------------------
 
     def _cycle(self, kind: str, src: int, dst: int | None, *, card_id=None, reason=None, origin=None,
                choose_dst=None, job_id=None, force=False) -> dict:
         """Pick the top card of `src` and place it. Returns what was logged; raises Stop otherwise."""
+        if self.state in ("IDLE", "TRAY_OPEN"):
+            self._read_tray_switches()
         if self.trays_open and self.state == "IDLE":
             self._go("TRAY_OPEN", "tray_open")
         if self.state != "IDLE":
@@ -305,10 +336,16 @@ class Machine:
         """From CARRY to the logged place. Also the re-entry point when a restart finds the card still on the cup."""
         t, src, kind = self.twin, ctx["src"], ctx["kind"]
         if kind != "transfer" and ctx["scryfall_id"] is None:
-            self._go("STATION", "at_station")                    # GOTO_STATION; the twin has no station yet (T-0063)
+            t.goto_station()                                      # a refusal here is CARRY -> RECOVER
+            self._go("STATION", "at_station")
+            self.hook("at_station")
             if not t.vacuum_ok():
                 return self._loose(ctx, "vacuum_lost")
-            printing = t.visible_printing()                       # ICD-06 stands here
+            t.lights(True)                                        # the camera reads nothing in the dark (ADR-0013)
+            try:
+                printing = t.visible_printing()                   # ICD-06 stands here
+            finally:
+                t.lights(False)
             ctx["scryfall_id"], ctx["confidence"] = printing, 1.0 if printing else None
             if printing is None:
                 ctx["dst"] = self.reject
@@ -506,7 +543,7 @@ class Machine:
             self._go("RECOVER", "motion_error")
             self._recover()
             return
-        self._set_height(src, at_src if at_src <= IN_MOUTH_MM else None)
+        self._set_height(src, at_src if at_src <= self._mouth(src) else None)
         second = self._top(src)
         if abs(at_src - want) <= MISMATCH_MM and second is not None:
             with self.db:                                         # the second card lies under the one that was moved
@@ -612,9 +649,9 @@ class Machine:
             self._go("RECOVER", "motion_error")
             self._recover()
             return
-        self._set_height(pocket, measured if measured <= IN_MOUTH_MM else None)
+        self._set_height(pocket, measured if measured <= self._mouth(pocket) else None)
         cause = self.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (pocket,)).fetchone()[0]
-        if abs(measured - expect) <= MISMATCH_MM and cause == "jam":
+        if abs(measured - expect) <= MISMATCH_MM and cause in ("jam", "obstructed"):   # this incident's own mark
             self._verify(pocket, "user")
             self._go("IDLE", "person_cleared")
         else:                                                     # not what the person said: more than one card was in the mouth, or
@@ -657,7 +694,7 @@ class Machine:
         t.home()
         near = lambda a, b: b is not None and abs(a - b) <= MISMATCH_MM
         at_src = self._probe(src)
-        if at_src > IN_MOUTH_MM:                                  # it fell back onto its own pocket and lodged
+        if at_src > self._mouth(src):                                  # it fell back onto its own pocket and lodged
             self._mark(src, "jam", j["job_id"])
             self._journal(phase="jammed", at_pocket=src)
             self._go("JAMMED", "card_in_source_mouth")
@@ -675,7 +712,7 @@ class Machine:
         if dst is not None:
             before = self.expected(dst)
             at_dst = self._probe(dst)
-            if at_dst > IN_MOUTH_MM:
+            if at_dst > self._mouth(dst):
                 self._mark(dst, "jam", j["job_id"])
                 self._journal(phase="jammed", at_pocket=dst)
                 self._go("JAMMED", "card_in_destination_mouth")
