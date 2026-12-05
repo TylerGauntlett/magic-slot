@@ -38,8 +38,8 @@ session starts cold and gets all context from files here.
   (how pieces connect, fits, internal structure, tuning) is incremental: decide it, record it, keep moving.
 - **Keep the blueprint truthful.** `demo/` turns the twin and the CAD parts into a 3D walk-through of the whole process
   (ADR-0014, ADR-0017). Its fidelity is geometric and kinematic truth checked by CI; no physics engine, no Blender. If your
-  change alters what the machine looks like or does, update the twin parameters or `demo/` so the demo still shows it,
-  and re-run `python3 demo/preview.py` so the pictures in `README.md` match.
+  change alters what the machine looks like or does, update the twin parameters or `demo/` so the demo still shows it.
+  CI renders the pictures: your pull request gets a before/after comment, and `main` re-renders the README's (T-0083).
 - **No phase jumping.** A task in phase `Fn` is workable only when gate `G(n-1)` is ticked in `human/GATES.md`.
 - **Evidence tags on every number that matters**: `[verified: <url>, <date>]`, `[measured: B-xxx]`,
   or `[assumed]`. Never present an assumption as fact. Prices and part availability must be verified by lookup, not recalled.

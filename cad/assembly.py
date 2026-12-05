@@ -56,14 +56,15 @@ PRINTED = {
     "tower": ("bin_tower", "bin_tower"), "tower_lid": ("bin_tower_lid", "bin_tower_lid"),
     "tower_base": ("bin_tower_base", "bin_tower_base"), "cap": ("bin_cap", "bin_cap"),
     "cap_lid": ("bin_cap_lid", "bin_cap_lid"), "cap_base": ("bin_cap_base", "bin_cap_base"),
+    "tower_top": ("bin_tower_top", "bin_tower_top"), "cap_top": ("bin_cap_top", "bin_cap_top"),
 }
 
 
 def _module(tag, piece):
     """Which module of the machine an instance belongs to: what comes off together when the wall is taken apart."""
-    if piece in ("tower", "tower_lid", "tower_base"):
+    if piece in ("tower", "tower_top", "tower_lid", "tower_base"):
         return "tower"
-    if piece in ("cap", "cap_lid", "cap_base"):
+    if piece in ("cap", "cap_top", "cap_lid", "cap_base"):
         return "cap"
     if piece in ("base", "key"):
         return "base"
@@ -219,11 +220,12 @@ def build():
         instances.append({"id": tag, "part": name, "module": _module(tag, piece), "position_mm": [x, y, z],
                           "rotation_deg": [0, 0, 0], "moves_with": ["TRAY"] if piece == "tray" else None})
     # The two bought 2020 rails, drawn as the seats assume them (one slot each): designed, because the fit is checked.
-    span = (-B.TOWER + B.SHELL + 2, nx * B.W + B.CAP - B.SHELL - 2)
+    span = B.top_rail_span()
     for name, yc, z_slot, up, module, note in (
             ("track_rail", B.TRACK_Y, -B.BASE_H + B.TRACK_Z0, 1, "base", "2020 rail in the base saddles; the cart runs on it"),
-            ("top_guide_rail", B.GUIDE_Y, nz * B.H, -1, "lid", "2020 rail clipped under the lid; guides the top of the mast")):
-        placed = B.rail_body(span[0], span[1], yc, z_slot, up=up)
+            ("top_guide_rail", B.GUIDE_Y, nz * B.H, -1, "lid", "2020 rail on end seats in the top tower and cap segments, "
+                                                                 "steadied by ribs under the lids; guides the top of the mast")):
+        placed = B.rail_body(span[0], span[1], yc, z_slot, up=up, back_slot=name == "top_guide_rail")
         lo = _bbox(placed)[0]
         local = Pos(-lo[0], -lo[1], -lo[2]) * placed
         solids[name], solids["@" + name] = local, placed
@@ -232,6 +234,16 @@ def build():
                        "note": note + f"; {span[1] - span[0]:g} mm drawn, section simplified to the one slot that seats it"}
         instances.append({"id": name, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": None})
+    # The assembly prop (P-011): a loose tool used while an upper bin is clipped, not part of the finished machine.
+    prop = B.build_prop()
+    lo = _bbox(prop)[0]
+    solids["bin_prop"] = Pos(-lo[0], -lo[1], -lo[2]) * prop
+    parts["bin_prop"] = {"kind": "printed", "fidelity": "designed", "mesh": "meshes/bin_prop.glb", "print_file": "bin_prop.stl",
+                         "source": "cad/parts/bin_shell.py build_prop()", "bbox_mm": _bbox(solids["bin_prop"]),
+                         "note": "P-011, assembly prop: stands on the rear pocket walls of a bin and holds the bin above level "
+                                 "while its clips go in, then comes out through the corridor; a tool, not in the finished wall"}
+    instances.append({"id": "prop", "part": "bin_prop", "module": "tools", "position_mm": None, "rotation_deg": [0, 0, 0],
+                      "moves_with": None})
     ph_parts, ph_instances, pose = _placeholders(B, P)
     parts.update(ph_parts)
     instances.extend(ph_instances)

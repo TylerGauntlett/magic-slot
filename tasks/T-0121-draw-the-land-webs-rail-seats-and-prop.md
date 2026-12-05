@@ -3,13 +3,13 @@ id: T-0121
 title: Draw the land webs, the top guide rail's end seats and the assembly prop
 lane: cad
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/, lanes/cad/RECORD.md, lanes/cad/findings/T-0121.md]
-claimed_by:
+claimed_by: R-20261205-0156-worker
 ---
 
 ## Goal

@@ -35,7 +35,7 @@ WELL_TO_FIRST_COLUMN_MM = 73.0 # [derived] ICD-01: X_motion of column 0 = 36 (ha
 REACH_HOME_TO_REAR_ROW_MM = 10.0   # [derived] ICD-01: Y_motion of row 0; the head homes 10 mm behind the rear-row centre
 
 # --- reserved pockets (ICD-05 section 3.2: one input, one output, one reject, two scratch) ---------
-# The open wall of ADR-0003, before ADR-0015. Still what `Twin()` builds: see DEFAULT_LAYOUT further down.
+# The open wall of ADR-0003, before ADR-0015. No longer the default (T-0092): see DEFAULT_LAYOUT further down.
 DEFAULT_ROLES = {1: "input", 2: "output", 3: "reject", 4: "scratch", 5: "scratch"}  # [assumed] which ids; counts from ICD-05
 
 
@@ -70,6 +70,30 @@ TRAVEL_Y_MM = 117.0            # [derived] head travel along the fixed beam: one
 LIFT_REACH_ABOVE_LEVEL_MM = round(CARD_CLEARANCE_MM + 0.3 + HEAD_DROP_MM - 1.0, 1)   # 41.3 [derived] lanes/mech/section_check.py
                                # part 6: lift travel from "cup on a level's empty floor" to that level's travel height
 TRAVEL_Z_MM = round((BLOCKS_HIGH - 1) * PITCH_Z_MM + LIFT_REACH_ABOVE_LEVEL_MM, 1)   # 141.3 for two levels [derived] (was "about 160")
+# Z sign convention (ICD-03 sections 2 and 5, ADR-0020; T-0104): Z_motion is 0 where the lift's upward home switch
+# trips at the top of the tower and every working height is negative. `travel_z(level)` is where the lift waits to
+# travel on a level; a touch on the empty storage floor of that level is LIFT_REACH_ABOVE_LEVEL_MM lower.
+Z_TRIP_MM = 1.0                # [assumed] ICD-03 section 5 (machine.cfg `_CC.trip`): the top level's travel height under the switch's trip
+Z_OVERTRAVEL_MM = 2.0          # [assumed] ICD-03 section 5: lift travel kept below the lowest touch
+Z_MIN_MM = -round(Z_TRIP_MM + TRAVEL_Z_MM + Z_OVERTRAVEL_MM, 1)   # -144.3 [derived] ICD-03 section 5, machine.cfg position_min
+
+
+def travel_z(level: int) -> float:
+    """Z_motion of a level's travel height: -1.0 - 100 x (N - 1 - L) (ICD-03 section 5). Top level -1.0, bottom -101.0."""
+    return round(-Z_TRIP_MM - PITCH_Z_MM * (BLOCKS_HIGH - 1 - level), 3)
+
+
+# --- the named commands' own numbers (ICD-03 sections 1 and 4; machine.cfg). The twin refuses or acts on these ----------
+TOUCH_BACKOFF_MM = 3.0         # [assumed] ICD-03 section 1: TOUCH with the head already down first rises this much (never above travel height)
+TOUCH_SAMPLES_MAX = 5          # [assumed] ICD-03 section 1: TOUCH SAMPLES=<1..5>
+SAMPLES_TOLERANCE_MM = 0.05    # [assumed] ICD-03 section 1, machine.cfg [probe] samples_tolerance: touches of one TOUCH may differ by this much
+SAMPLES_RETRIES = 1            # [assumed] machine.cfg [probe] samples_tolerance_retries
+SAMPLE_RETRACT_MM = 2.0        # [assumed] machine.cfg [probe] sample_retract_dist: rise between the touches of one TOUCH SAMPLES=n
+MAX_POCKET_OFFSET_MM = 3.0     # [assumed] ICD-03 section 1, machine.cfg `_CC.max_offset`: SET_POCKET_OFFSET refuses more
+IDLE_TIMEOUT_S = 600.0         # [assumed] ICD-03 section 4, machine.cfg [idle_timeout]: park and switch the motors off, never with the pump on
+TRAY_BAY_DROP_MM = TRAY_FLOOR_RISE_MM   # [assumed] T-0104: with a tray pulled out the cup lands on the bin floor under it, at a storage
+                               # pocket's floor height; the touch reads this far below the tray's own empty floor. Not drawn (cad, T-0069)
+
 TRAVEL_X_ENCLOSED_MM = TRAVEL_X_MM   # deprecated names from before T-0063, kept for lanes/mech/section_check.py
 TRAVEL_Y_BEAM_MM = TRAVEL_Y_MM
 
@@ -109,11 +133,10 @@ class Layout:
 OPEN_WALL_LAYOUT = Layout("open-wall", DEFAULT_ROLES)                                    # ADR-0003: 31 storage pockets, no station, no trays
 ENCLOSED_LAYOUT = Layout("enclosed", ENCLOSED_ROLES, STATION_POCKETS, TRAY_POCKETS)      # ADR-0015/0016, ICD-01 section 3: 29 storage pockets
 
-# What `Twin()` and `default_pockets()` build when told nothing. Nothing in this folder, demo/ or cad/ depends on it:
-# each names its layout, and conftest.py runs this folder's tests under both values (T-0091). It stays on the open wall
-# for one reason: software/service's tests (lane `app`) call `Twin()` and address pockets 1 to 5 by number. T-0092 moves
-# them and then changes this line to ENCLOSED_LAYOUT; nothing else here needs to change with it.
-DEFAULT_LAYOUT = OPEN_WALL_LAYOUT
+# What `Twin()` and `default_pockets()` build when told nothing: the enclosed machine, the one the project builds (T-0092).
+# Nothing in this folder, demo/ or cad/ depends on it: each names its layout, and conftest.py runs this folder's tests
+# under both values (T-0091). The open wall stays only until a sim clean-up deletes it (finding T-0091).
+DEFAULT_LAYOUT = ENCLOSED_LAYOUT
 
 @dataclass
 class FaultRates:
@@ -124,6 +147,8 @@ class FaultRates:
     jam: float = 0.0           # [assumed] per place: the card lodges in the pocket mouth
     blocked: float = 0.0       # [assumed] per place: the card stops on the mouth but stays on the cup (software/service/STATE_MACHINE.md, TO_DST)
     unseated: float = 0.0      # [assumed] per tray pushed shut by hand: the latch does not catch and the tray stops TRAY_UNSEATED_MM out
+    no_trigger: float = 0.0    # [assumed] per TOUCH: the cup switch never trips and the lift runs to the bottom of its travel (Klipper's
+                               # "No trigger on probe after full movement", ICD-03 section 3 b). A failed or unplugged switch
 
 
 # A non-zero set to exercise the fault paths. Invented round numbers, not estimates. [assumed] until B-002.

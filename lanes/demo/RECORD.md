@@ -19,25 +19,21 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 > T-0125): the "no screen" phone note is out of date. Merged this run: the page is drawn from cad's meshes (T-0080)
 > and a collision sweep of every move runs in CI (T-0081). The retriever is still eleven hatched boxes until T-0112.
 
-> **Status note (R-20261204-1903-synth, 2026-12-04).** Set to Proposed by the synthesizer on merging T-0103: the
-> report has every section and four headline decisions. Three things in it were overtaken or are wrong, and T-0110
-> and T-0111 fold them in:
-> - cad's manifest now exists (`cad/assembly.py`, T-0079) and **disagrees with `demo/components.json`** on the rails,
->   mast, screw, reach motor, beam, track motor and cart by up to 22 mm. cad's positions are the source (decision 2).
->   On cad's rail heights conflict 1 is a 0.5 mm gap and conflict 2 about 5.5 mm.
-> - "34 of 79 envelopes rest on a looked-up figure; 45 are `[assumed]`": the file has 31 and 48, only 16 cite a URL,
->   and about 15 `[verified]` tags cite a repo file rather than a source.
-> - "designed" here rests on an ADR number; in cad's manifest it means drawn. One meaning is T-0110's.
+> **Status note (R-20261205-0150-worker, T-0110).** The three points the synthesizer raised are folded in: cad's
+> positions now win (decision 2, rewritten); "designed" has one meaning, drawn in `cad/` (`demo/README.md`); on cad's
+> rail heights conflict 1 is gone (4.0 mm between the lift screw and the top guide rail) and conflict 2 stands
+> (6.5 mm overlap). The tag counts are still T-0111's.
 
 ## Summary
 
 This lane delivers the blueprint: the 3D page at the top of the README that shows what the whole machine is, what it
 does step by step, how every piece meets every other, and how settled each piece is. After T-0103 it shows the full
 build of the 3 × 2 wall: the printed enclosure and the working replay as before, plus 57 bought and electrical parts
-and 22 belt, wire, tube and cord runs, each in place, moving with its axis, and identifiable by a click. 63 of those
-79 placements are this lane's placeholders, drawn see-through and dashed so they cannot be mistaken for a design.
-**Look first at the "Conflicts reported" list on the page**: placing the parts turned up seven places where the
-documents do not fit together yet.
+and 22 belt, wire, tube and cord runs, each in place, moving with its axis, and identifiable by a click. Since T-0110, 28 parts
+take their place from cad (designed, solid); the other 29 parts and all 22 runs are placeholders, drawn see-through
+and dashed so they cannot be mistaken for a design. **Look first at the "Conflicts reported" list on the page** (11):
+one overlap (the reach pulley under the top guide rail on the top level), one part that does not fit cad's box, four
+places where cad's own placeholders lie in the path of the retriever, and five noted conflicts.
 
 ## Headline decisions
 
@@ -57,11 +53,16 @@ and the NEMA 17 motors (9 of the manifest's parts); the rest are listed by famil
 from datasheets rather than the makers' CAD files (no licence question, small, reproducible; ADR-0026 gives the cost
 to switch), and the level of detail (outline and mating features; no threads, lettering or insides).
 
-### 2. One file states where every bought part is, until cad's manifest takes over
+### 2. Every position is stated once: cad's where cad places a part, this lane's otherwise
 
-Chosen: `demo/components.json`, in ADR-0016's section frame, with the retriever parked. Why: positions must be stated
-once (lane agreement); cad's assembly manifest does not exist until T-0079. Evidence: `build.py --check` fails when
-the twin values the positions were worked out from change. Judgment call? no.
+Chosen: where cad places a part (its assembly manifest, or the retriever's envelopes from T-0068), the blueprint
+takes the position, the axis and the fidelity from cad through the generated `demo/cad_positions.json`; the
+inventory only says which box of cad's a part sits in and how. 31 of the 57 bought parts are placed that way; the
+other 26 (base electronics, station, tray parts, switches cad has not placed) stay in `demo/components.json`. One
+frame: cad's wall frame, 247 mm deep (T-0110). Why: two files disagreed by up to 22 mm. Evidence: `build.py --check`
+fails if the inventory states a different position, axis or fidelity than cad (tests in `demo/tests`); the
+`cad-positions` CI job fails if the generated file is stale. Judgment call? yes: for the retriever the envelopes win
+over the manifest's older ADR-0016 placeholders, until cad registers them (T-0112).
 
 ### 3. The demo lane places what nobody has placed, and says so
 
@@ -96,12 +97,11 @@ Judgment call? no (Tyler's to change: it would be a requirements change).
   retriever is eleven such boxes until cad registers its parts (T-0112).
 - Mounts, brackets, fasteners, connectors, wire gauges: not designed (cad, T-0087).
 - Collisions with the bought parts: T-0081 sweeps every move against cad's printed shell and rails (no interference,
-  smallest clearance 0.2 mm, a held card past the separator lip), but `components.json`'s placeholders are not obstacles
-  until their positions live in cad's manifest (T-0110).
+  smallest clearance 0.2 mm, a held card past the separator lip); the bought parts and cad's placeholders are not
+  obstacles in it yet (proposed in finding T-0110, where three placeholders are found in the retriever's path).
 - Belts and the screw turning; cable loops as rolling loops (they are drawn as lines that stretch).
-- One position per bought part: eleven are placed by both `demo/components.json` and cad's manifest. The page draws
-  them once, at the manifest's place, and lists the differences (up to 33 mm) under Conflicts until T-0110. The part
-  table of T-0084 now comes from the manifest (35 parts).
+- One position per bought part: done by T-0110 (decision 2); the manifest's older retriever placeholders still differ from
+  the envelopes by up to 25 mm and are listed under Conflicts until T-0112.
 - Real move times (sim's T-0082). What a pull request changes in the blueprint (T-0083).
 
 ## Free to change without re-approval

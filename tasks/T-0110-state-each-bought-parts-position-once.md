@@ -3,12 +3,12 @@ id: T-0110
 title: State each bought part's position once: bring the blueprint's inventory in line with cad's manifest
 lane: demo
 phase: F1
-status: todo
+status: review
 priority: 0
 depends_on: []
 needs: none
-outputs: [demo/components.json, demo/build.py, demo/blueprint.json, demo/tests/, lanes/demo/RECORD.md, lanes/demo/findings/T-0110.md]
-claimed_by:
+outputs: [demo/components.json, demo/build.py, demo/blueprint.json, demo/cad_sync.py, demo/cad_positions.json, demo/template.html, demo/README.md, demo/preview-closed.png, demo/preview-xray.png, .github/workflows/demo.yml, demo/tests/, lanes/demo/RECORD.md, lanes/demo/findings/T-0110.md]
+claimed_by: R-20261205-0150-worker
 ---
 
 ## Goal
@@ -25,14 +25,14 @@ Two files now say where the same parts are, and they disagree by up to 22 mm: `d
 
 ## Acceptance criteria
 
-- [ ] Every part that `assembly.json` or `retriever_envelope.py` places is drawn at that position; `build.py --check` fails if `components.json` states a different one (a test proves it)
-- [ ] One frame and one depth: the blueprint's Y origin and 247 mm depth agree with cad, or the conversion is in one named function
-- [ ] Conflicts 1 and 2 are worked out again from cad's rail heights and the page's list says what stands (review found 0.5 mm of gap for 1, about 5.5 mm for 2)
-- [ ] One meaning of `designed` across `components.json`, `blueprint.json` and `assembly.json`, written in `demo/README.md`; the Fidelity key counts every part drawn, not 24
-- [ ] `track_rail`, `top_guide` and `cart` point at a bench request that tests them, or at none
-- [ ] `demo/build.py --check` and `pytest demo/tests` pass; `python3 demo/preview.py` re-run and the README pictures committed; the lane report says what changed
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] Every part that `assembly.json` or `retriever_envelope.py` places is drawn at that position; `build.py --check` fails if `components.json` states a different one (a test proves it)
+- [x] One frame and one depth: the blueprint's Y origin and 247 mm depth agree with cad, or the conversion is in one named function
+- [x] Conflicts 1 and 2 are worked out again from cad's rail heights and the page's list says what stands (review found 0.5 mm of gap for 1, about 5.5 mm for 2)
+- [x] One meaning of `designed` across `components.json`, `blueprint.json` and `assembly.json`, written in `demo/README.md`; the Fidelity key counts every part drawn, not 24
+- [x] `track_rail`, `top_guide` and `cart` point at a bench request that tests them, or at none
+- [x] `demo/build.py --check` and `pytest demo/tests` pass; `python3 demo/preview.py` re-run and the README pictures committed; the lane report says what changed
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

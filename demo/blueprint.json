@@ -1,6 +1,6 @@
 {
   "about": "What the page cannot read from anywhere else (T-0084, T-0080, ADR-0017). No size or position of a part is typed here: the parts, their meshes and their places come from cad's assembly manifest (cad/out/blueprint/assembly.json, built by cad/build.py; in CI the `blueprint` artifact). This file says WHERE shared numbers live and who owns them, and four things about parts that the manifest does not hold: who owns one, which bench request would prove it, which pieces the Shell-off view hides, and which bought parts demo/components.json places as well. Interface documents (docs/interfaces/ICD-*.md) are found by themselves; their owner and consumer lanes are read from docs/interfaces/README.md.",
-  "levels": {"concept": "Assumed, or derived from an assumption. Nothing drawn in cad/ and nothing measured", "designed": "A part: drawn in cad/, within 250 mm and matching the geometry lock in CI. A number: measured on the CAD model or in code, or checked against a published source", "proven": "Measured on the bench (a bench request under human/bench/ whose status says it passed)"},
+  "levels": {"concept": "Assumed, or derived from an assumption. Nothing drawn in cad/ and nothing measured", "designed": "A part: drawn in cad/ and checked there in CI (a printed part in the geometry lock; a bought part whose place cad draws: a manifest instance cad calls designed, or a retriever envelope). A number: measured on the CAD model or in code, or checked against a published source", "proven": "Measured on the bench (a bench request under human/bench/ whose status says it passed)"},
   "reconciles_all": "sys",
   "number_sources": [
     {"path": "lanes/qa/thresholds.md", "kind": "thresholds", "title": "Pass thresholds for bench tests and gates", "owner": "qa", "consumers": ["mech", "fw", "app", "vision", "sim", "elec"]},
@@ -37,8 +37,7 @@
   },
   "shell_off_hides_about": "Part names the Shell-off view hides (lids, backs, panes, the tower and the cap); every other printed piece is drawn see-through there. A piece not listed stays visible.",
   "shell_off_hides": ["bin_lid", "bin_back", "bin_window", "bin_tower", "bin_tower_lid", "bin_cap", "bin_cap_lid"],
-  "stated_twice_about": "Manifest instance id -> ids in demo/components.json that are the same bought part. While the manifest places the instance, the page draws it once, at the manifest's place (cad's manifest wins, digest watch list), keeps the component's BOM id and owner on the click card, and lists the difference between the two files under Conflicts. T-0110 removes the second statement; delete the row here when it does.",
-  "stated_twice": {
+  "stated_twice_about": "Manifest instance id -> ids in demo/components.json that are the same bought part (T-0110). Where the component's cad reference is that instance, the manifest draws it and the click card keeps the component's BOM id. Where the component is placed from a retriever envelope (cad/parts/retriever_envelope.py), the component is drawn and the manifest's older placeholder is hidden; if the two cad sources disagree, the page lists it until cad registers the retriever (T-0112).", "stated_twice": {
     "track_rail": ["track-rail"],
     "top_guide_rail": ["top-guide-rail"],
     "track_motor": ["track-motor"],

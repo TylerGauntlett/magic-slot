@@ -3,13 +3,13 @@ id: T-0118
 title: Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order
 lane: sys
 phase: F1
-status: todo
+status: review
 priority: 1
 model: fable
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0023-one-order-at-the-order-point.md, meta/PHASES.md, lanes/sys/RECORD.md, lanes/sys/findings/T-0118.md]
-claimed_by:
+claimed_by: R-20261205-0754-worker
 ---
 
 ## Goal
@@ -29,15 +29,15 @@ Tyler approved the O-001 parts list on 2026-12-04 and said he will place **no or
 
 ## Acceptance criteria
 
-- [ ] ADR-0023 defines the order point as a checklist where every line names the CI check, file or gate that shows it; it says who declares it reached (the synthesizer, in `human/REVIEW.md`) and that only Tyler places the order
-- [ ] It says what "integration tested" means before any part exists (simulation is evidence for logic and geometry, never for contact) and names plainly what stays unproven when he orders
-- [ ] `meta/PHASES.md` is amended so that no agent gate needs a result that only bought parts can give before the order point; bench tests with bought parts (B-001, B-002) are placed after it; the wording "approved by Tyler there" in the physical-world loop matches his decision
-- [ ] It says what happens to a part the bench then fails (a second, smaller order; who proposes it) so "one order" is honest
-- [ ] The sim, qa and bom reports' statements that disagree are listed in the finding as proposals to those lanes, not edited
-- [ ] `lanes/sys/RECORD.md` carries the change; it stays at Proposed
-- [ ] No gate is ticked and no order is marked placed or approved
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] ADR-0023 defines the order point as a checklist where every line names the CI check, file or gate that shows it; it says who declares it reached (the synthesizer, in `human/REVIEW.md`) and that only Tyler places the order
+- [x] It says what "integration tested" means before any part exists (simulation is evidence for logic and geometry, never for contact) and names plainly what stays unproven when he orders
+- [x] `meta/PHASES.md` is amended so that no agent gate needs a result that only bought parts can give before the order point; bench tests with bought parts (B-001, B-002) are placed after it; the wording "approved by Tyler there" in the physical-world loop matches his decision
+- [x] It says what happens to a part the bench then fails (a second, smaller order; who proposes it) so "one order" is honest
+- [x] The sim, qa and bom reports' statements that disagree are listed in the finding as proposals to those lanes, not edited
+- [x] `lanes/sys/RECORD.md` carries the change; it stays at Proposed
+- [x] No gate is ticked and no order is marked placed or approved
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

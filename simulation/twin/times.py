@@ -42,8 +42,9 @@ class TimedTwin(Twin):
         super().__init__(*args, **kwargs)
 
     def _lower(self, pocket, height_mm):
-        super()._lower(pocket, height_mm)
+        out = super()._lower(pocket, height_mm)
         self.drops.append(self.depth_mm)
+        return out
 
 
 # What-if for the deck pull: today both scratch pockets (20, 21) are on the top level, so every card parked out of a
