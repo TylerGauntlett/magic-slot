@@ -26,6 +26,15 @@ conflicts 2 and 3 of finding T-0103 and the beam root, and drops the lift plate'
 on a cap on the mast), seats both rails in drop-in sockets at the tower and the cap, sets both rails to 800 mm and
 the mast column to 236 mm, and replaces the "Not verified" section with looked-up figures.
 
+**Amended 2026-12-05 (T-0155): see [ADR-0027](ADR-0027-wall-grows-by-columns.md)**, on Tyler's override O-5. Where
+the two disagree, ADR-0027 holds. It replaces: the **track belt** (a printed rack in every base and a pinion on a
+motor riding the cart); the **one-piece rails** (543 mm in the starter, 216 mm in each add-on column, both rails;
+not 800 mm); the **top rail hanging between tower and cap** (a fixed joint frame holds it at every column's right
+edge; the cap's sockets go, Amendment 2 parts B3 and B5); the track motor in the tower base and the idler in the
+cap; and the whole of **"Growing the wall"** below ("A level" is out of scope, "A bin sideways" is ADR-0027
+section 3). Unchanged: the tower, the fixed beam, the mast, the follower, the tower's sockets, the tower and cap
+widths, the trays, Amendment 1.
+
 ## Decision in one paragraph
 
 The 50 mm corridor stays, but it holds only the **mast**. A rigid arm cannot retract into it and a held card cannot
@@ -125,6 +134,8 @@ its root to the front-row cup; a 40 × 5 mm steel flat or two 8 mm steel rods dr
 [derived; head mass assumed]. The head travels 117 mm along it (one row pitch plus 10 mm at each end), not 200.
 
 ## Growing the wall
+
+*[2026-12-05, ADR-0027: superseded. Nothing is swapped when a column is added; see ADR-0027 section 3. Kept for the record.]*
 
 **A bin sideways** (the wall grows to the right; the tower stays put):
 
