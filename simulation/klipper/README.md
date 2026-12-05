@@ -60,7 +60,7 @@ It is our model of G-code, not Klipper, and geometry, not physics.
 | `config/machine.cfg` | The machine: three axes (X track, Y reach, Z lift), `pump`, `valve` and `lights` outputs, cup contact switch as a probe, the homing order, and the ICD-03 commands as macros. Pins are named by role. Geometry sits in `[gcode_macro _CC]` |
 | `config/mcu-linux.cfg` | Maps the role names to pins of the "Linux process" controller |
 | `config/printer-batch.cfg` | The two files above joined, plus where calibration offsets are saved; this is what `run.sh` loads |
-| `config/mcu-skr-mini-e3-v3.cfg`, `config/printer.cfg` | The same for the real board (ADR-0005). **Not checked by CI** and never on hardware |
+| `config/mcu-skr-mini-e3-v3.cfg`, `config/printer.cfg` | The same for the real board (ADR-0005). Loaded by CI in `fw-board` against the board's own data dictionary (T-0117); never on hardware |
 | `config/bad-pin.cfg` | A deliberately broken config; CI checks it is rejected |
 | `smoke.gcode` | One of every command the service may send: file a card across two levels by way of the photo station, calibrate, touch twice, release a tray, park |
 | `refuse.gcode` | Commands that must be refused, with the refusals expected |
@@ -81,7 +81,7 @@ Batch mode has no controller at all: Klipper computes every command and nobody a
 | Every command and macro is accepted, and moves stay inside the travel limits in the config. A refused command is reported with its error name and nothing else breaks | **The probe.** `PROBE` always "touches" at the lowest allowed height (`position_min`), not at a stack of cards [measured: CI job 142998143760, log line "bed will contact at z=-2.000000" with the first sample config]. `test_macros.py` models touches at a stack height instead |
 | Klipper can plan the moves at the configured speed and acceleration, and how long they take by its own clock | **Missed steps, stalls, skipped belts, backlash.** Every step commanded is assumed taken |
 | The count of controller commands (4,188 for today's `smoke.gcode`, of which 4,048 step commands) [measured: CI job 145169161018] | **Real time.** Nothing runs at machine speed; "timer too close" and communication errors cannot appear |
-| | **The board.** Pin names here are the Linux-process controller's. The real board's pin file exists but is not loaded: driver chips (TMC2209 over UART), currents and voltages are unchecked |
+| | **The board.** Pin names here are the Linux-process controller's. The real board's pin file is loaded by `fw-board` (T-0117), which proves its pin names exist on the board's processor; driver chips (TMC2209 over UART), currents and voltages are still unchecked |
 | | **Moonraker.** Batch mode reads a file; the HTTP API the Pi service will use is not involved |
 | | **Vacuum, cards, friction.** Out of scope for any simulation (ADR-0007) |
 
