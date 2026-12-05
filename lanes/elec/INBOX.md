@@ -38,3 +38,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from Tyler's override O-2 (2026-12-05): a screen on the machine; its power and connection to the Pi follow ADR-0025 (T-0125). O-1: whether a removed cover must be sensed is T-0070's call → see `human/REVIEW.md` section 0
 - from T-0110: the X home switch moved off cad's track motor placeholder to the rear of the rail (Y 186, Z −20); the base layout is unchanged → see `lanes/demo/findings/T-0110.md`
 - from T-0127: the lights regulator is not chosen and stays an envelope until you name it; wire gauges (T-0087) hold up the wires' models → see `lanes/demo/findings/T-0127.md`
+- from T-0070: a cover loop of eight reed sensors on one input (T-0071 amended); show the sensor can see a cover leave → see `lanes/mech/findings/T-0070.md`

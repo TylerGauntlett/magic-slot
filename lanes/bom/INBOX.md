@@ -44,3 +44,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0127: the seller now sells 17HS19-2004S2 in place of S1; the belt idler has no register row; mast `bom_id` is S-023 in `cad/bought/__init__.py` → see `lanes/demo/findings/T-0127.md`
 - from T-0121: the top guide rail is drawn 808 mm; no new bought part (seats and prop are printed) → see `lanes/cad/findings/T-0121.md`
 - from the review of T-0086 (own lane): `order-01-bench.md` no longer matches the register (S-011, S-015, totals); two substitute prices untagged; M3 screws missing (T-0136) → see `sync/runs/R-20261205-0802-synth.md`
+- from T-0070: S-041 magnets ($10.99 a pack of 50, verified by T-0070) and S-042 reed sensors need register rows (T-0102 amended) → see `lanes/mech/findings/T-0070.md`

@@ -55,3 +55,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0086: S-024 read "Unavailable" twice and S-020 "On Demand": both need a re-read within 30 days of the order (OP-8) → see `lanes/bom/findings/T-0086.md`
 - from T-0083: the synthesizer can read the pull request's before/after comment to judge a geometric change; `demo` has two more jobs → see `lanes/demo/findings/T-0083.md`
 - from the review of T-0118 (own lane): `docs/ARCHITECTURE.md` section 5 and ADR-0014 decision 5 contradict ADR-0023 (T-0139); G3 stays ticked if the point lapses, so REVIEW section 3 must say so every run → see `sync/runs/R-20261205-0802-synth.md`
+- from T-0070: close conflict 11; RK-28; ICD-01 (T-0139, T-0097 amended); ADR-0015's "unbroken lid" is narrowed by ADR-0018 → see `lanes/mech/findings/T-0070.md`

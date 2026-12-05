@@ -23,12 +23,12 @@ Gates ticked: G0
 
 ## Ready
 
-- `T-0070` [mech] P1 — Decide how a jammed pocket and a dropped card are reached in the enclosed machine
 - `T-0105` [app] P1 — Adopt the amended motion interface in the service's motion adapter
 - `T-0111` [demo] P1 — Test the blueprint page in CI and correct the inventory's evidence tags
 - `T-0112` [cad] P1 — Register the retriever in the assembly manifest and make the manifest complete by rule
 - `T-0113` [qa] P1 — Correct three pass marks that cannot work as written, and bring the qa report up to date
 - `T-0123` [sim] P1 — Give the twin and its clock the carried-card travel rule, so the blueprint shows it
+- `T-0124` [cad] P1 — Draw the magnetic cover fixings: seats for magnets on every cover that comes off
 - `T-0125` [sys] P1 — Decide the screen on the machine and record the requirement change (ADR-0025)
 - `T-0126` [mech] P1 — Design what rides the top guide rail and how both rails are joined to the machine (ADR-0016 Amendment 2)
 - `T-0132` [demo] P1 — Keep the write token away from pull-request code in the blueprint-diff job, and prove both picture paths
@@ -130,7 +130,7 @@ Gates ticked: G0
 | [T-0067](tasks/T-0067-bring-the-bins-to-adr-0016.md) | cad | done |  | Bring the bins to ADR-0016: open sides, tower and cap segments, track trough in the base |
 | [T-0068](tasks/T-0068-draw-the-retriever-as-an-assembly.md) | cad | done |  | Draw the retriever as an assembly and assert its clearances |
 | [T-0069](tasks/T-0069-place-the-tray-latch-release-paddle-and-seated-switch.md) | mech | ready |  | Place the tray latch, release paddle and seated switch; add the tray steps to B-002 |
-| [T-0070](tasks/T-0070-decide-how-a-jammed-pocket-and-a-dropped-card-are-reached.md) | mech | ready |  | Decide how a jammed pocket and a dropped card are reached in the enclosed machine |
+| [T-0070](tasks/T-0070-decide-how-a-jammed-pocket-and-a-dropped-card-are-reached.md) | mech | done |  | Decide how a jammed pocket and a dropped card are reached in the enclosed machine |
 | [T-0071](tasks/T-0071-add-tray-switches-the-tower-track-motor-and-cable-loops.md) | elec | ready |  | Add tray switches, the tower's track motor and the cable loops to the electrical design |
 | [T-0072](tasks/T-0072-update-the-motion-command-set-and-homing.md) | fw | done |  | Update the motion command set and homing for the enclosed machine |
 | [T-0073](tasks/T-0073-make-the-printing-decision-honest.md) | vision | done |  | Make the printing decision honest: never confident between printings that print the same collector line |
@@ -184,7 +184,7 @@ Gates ticked: G0
 | [T-0121](tasks/T-0121-draw-the-land-webs-rail-seats-and-prop.md) | cad | done |  | Draw the land webs, the top guide rail's end seats and the assembly prop |
 | [T-0122](tasks/T-0122-put-the-carried-card-travel-rule-in-the-firmware.md) | fw | ready |  | Put the carried-card travel rule in the macros and the motion interface |
 | [T-0123](tasks/T-0123-give-the-twin-the-carried-card-travel-rule.md) | sim | ready |  | Give the twin and its clock the carried-card travel rule, so the blueprint shows it |
-| [T-0124](tasks/T-0124-draw-the-magnetic-cover-fixings.md) | cad | todo | waits on T-0070 | Draw the magnetic cover fixings: seats for magnets on every cover that comes off |
+| [T-0124](tasks/T-0124-draw-the-magnetic-cover-fixings.md) | cad | ready |  | Draw the magnetic cover fixings: seats for magnets on every cover that comes off |
 | [T-0125](tasks/T-0125-decide-the-screen-on-the-machine.md) | sys | ready |  | Decide the screen on the machine and record the requirement change (ADR-0025) |
 | [T-0126](tasks/T-0126-make-the-top-rail-do-something.md) | mech | ready |  | Design what rides the top guide rail and how both rails are joined to the machine (ADR-0016 Amendment 2) |
 | [T-0127](tasks/T-0127-draw-bought-parts-as-they-really-are.md) | demo | done |  | Draw bought parts as they really are: choose the method, do the first family, list the rest |

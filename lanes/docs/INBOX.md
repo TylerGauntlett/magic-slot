@@ -44,3 +44,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0121: top tower and cap segments differ from the lower ones; rail laid in from the front; lids have ribs, not snaps; the prop is P-011 → see `lanes/cad/findings/T-0121.md`
 - from T-0086: the listed route needs two hand cuts in aluminium and a screw trim; a hacksaw and mitre box are not in the register (T-0115 decides) → see `lanes/bom/findings/T-0086.md`
 - from T-0083: guide pictures can be rendered and published by CI instead of committed → see `lanes/demo/findings/T-0083.md`
+- from T-0070: covers, magnet polarity and which side to open belong in both guides (T-0115 amended) → see `lanes/mech/findings/T-0070.md`

@@ -49,3 +49,7 @@ From this run's merges: `release/MANIFEST.md` still says the guides are "not sta
 ## Amended by R-20261205-0802-synth (2026-12-05)
 
 - ADR-0023: RK-05's note "keep it visible at G3" becomes G4; RK-22 cites the dropped T-0044.
+
+## Amended by R-20261205-0916-synth (2026-12-05)
+
+- ADR-0018 (T-0070) proposes risk RK-28 (covers and the loop).

@@ -38,3 +38,7 @@ ADR-0023 moved bench proof from G3 to F4 and made G3 the order point. `docs/ARCH
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0802-synth from the review of T-0118 (#120).
+
+## Amended by R-20261205-0916-synth (2026-12-05)
+
+- ADR-0018 (T-0070): close conflict 11 in `docs/interfaces/README.md`; ICD-01 names the covers.

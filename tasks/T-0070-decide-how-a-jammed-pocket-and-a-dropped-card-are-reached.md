@@ -3,7 +3,7 @@ id: T-0070
 title: Decide how a jammed pocket and a dropped card are reached in the enclosed machine
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 1
 model: fable
 depends_on: []
