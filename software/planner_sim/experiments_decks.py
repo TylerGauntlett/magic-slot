@@ -58,8 +58,8 @@ def run() -> dict:
                 r = D.pull(wall, deck, "best", "restore", False, seed)
                 out["scratch"].setdefault(roles_label, []).append(r)
         for fill, held in (("a quarter full (600 cards)", names[:600]), ("85 % full", names)):
-            for placement in ("top-first", "balanced"):
-                wall = D.make_wall(held, "returns" if placement == "top-first" else "balanced")
+            for placement in ("top-first", "returns", "balanced"):
+                wall = D.make_wall(held, placement)
                 t0 = wall.clock_s
                 wall.file([f"f-{seed}-{i}" for i in range(100)], placement)
                 out["filing"].setdefault((fill, placement), []).append(wall.clock_s - t0)

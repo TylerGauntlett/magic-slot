@@ -39,7 +39,9 @@ The wall was filed by the same placement before.
 
 | Wall | Placement | Time | Per card | Against 30 min |
 |---|---|---|---|---|
-| a quarter full (600 cards) | top-first | 43 min | 25.8 s | **over** |
+| a quarter full (600 cards) | top-first | 37 min | 22.0 s | **over** |
+| a quarter full (600 cards) | returns | 35 min | 21.0 s | **over** |
 | a quarter full (600 cards) | balanced | 45 min | 27.1 s | **over** |
-| 85 % full | top-first | 43 min | 25.8 s | **over** |
+| 85 % full | top-first | 42 min | 25.3 s | **over** |
+| 85 % full | returns | 38 min | 22.5 s | **over** |
 | 85 % full | balanced | 39 min | 23.2 s | **over** |
