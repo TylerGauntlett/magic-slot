@@ -263,15 +263,11 @@ between this file and the **service** can: nothing in `service` reads ICD-03 (pr
 
 ## Change log
 
-<<<<<<< HEAD
 - 2026-12-05, T-0096 (`sys`, on `fw`'s behalf; task output): Verification rewritten with the real counts, the
   command that gives each and the jobs' trigger paths. No command, error or value changed.
-=======
 - 2026-12-05, T-0098 (`fw`): **section 6, calibration**: what is calibrated, per what, found how, kept where,
   repeated when; the touch method for pocket centres, simulated (`lanes/fw/calibration_sim.py`); a limit on the
   head's shape; `CAL_TOUCH` and `SET_LEVEL_OFFSET` proposed. Offsets stay per pocket, ±3.0 mm, in the firmware (C-60).
-
->>>>>>> origin/task/T-0098
 - 2026-12-04, T-0072 (`fw`): commands written as macros and run in Klipper. **Errors**: the name is inside
   Klipper's message, not at its start; `E_NO_TOUCH` and `E_HOME_FAILED` replaced by Klipper's own messages
   (a macro cannot catch them); `E_CARD_HELD` and `E_BAD_PARAMETER` added; `PARK` can refuse with `E_HEAD_DOWN`.
