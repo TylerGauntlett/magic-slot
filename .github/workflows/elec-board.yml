@@ -1,0 +1,51 @@
+name: elec board
+# T-0052, PROTOCOL ladder rung 2. Agent sessions cannot reach third-party GitHub. This runner reads the maker's
+# own documents for the BIGTREETECH SKR Mini E3 V3.0 (user manual, schematic, size drawing) from the maker's
+# repository and prints the lines about output current, fuses, MOSFETs, the 5 V regulator, driver current and
+# mounting holes as check-run annotations, which a session can read through the API. Writes nothing, no secrets.
+on:
+  pull_request:
+    paths: [".github/workflows/elec-board.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read:
+    name: read board documents
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: Fetch the maker's repository (hardware folder only)
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3 src
+          cd src
+          git sparse-checkout set --no-cone '/hardware/*V3.0*/**' '/hardware/*v3.0*/**' '/*.md'
+          git rev-parse HEAD > ../sha.txt
+          find . -path ./.git -prune -o -type f -print | sort > ../files.txt
+          wc -l ../files.txt
+      - name: Report as annotations
+        run: |
+          note() {
+            body=$(head -c 60000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::notice title=$1::$body"
+          }
+          note "repo commit" sha.txt
+          note "files" files.txt
+          cd src
+          n=0
+          find . -path ./.git -prune -o -type f -iname '*.pdf' -print | sort | while read -r f; do
+            pdftotext -layout "$f" out.txt 2>/dev/null || continue
+            # 1. lines that answer the questions
+            grep -n -i -E '[0-9.]+ ?A\b|amp|current|fuse|mosfet|AO3400|AO4|NCE|SS34|regulat|5V|5 V|3\.3V|LDO|buck|TPS|MP1584|XL|hole|mount|dimension|M3|mm\b|heater|bed|fan|HE0|HB|VIN|power|24V|12V|USB' out.txt \
+              | head -160 > hits.txt
+            echo "== $f ($(wc -l < out.txt) lines)" | cat - hits.txt > hits2.txt
+            note "pdf $(basename "$f" | cut -c1-60)" hits2.txt
+          done
+          # markdown/readme lines in the V3.0 folder and the top readme
+          find . -path ./.git -prune -o -type f \( -iname '*.md' -o -iname '*.txt' \) -print | while read -r f; do
+            grep -n -i -E 'current|fuse|mosfet|[0-9.]+ ?A\b|5V|hole|mount|heater|fan' "$f" | head -80 > mh.txt
+            [ -s mh.txt ] && { echo "== $f" | cat - mh.txt > mh2.txt; note "text $(basename "$f")" mh2.txt; }
+          done
+          true
