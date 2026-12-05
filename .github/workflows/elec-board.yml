@@ -68,7 +68,8 @@ jobs:
           from OCP.Bnd import Bnd_Box
           from OCP.BRepBndLib import BRepBndLib
           r = STEPControl_Reader(); print("read", r.ReadFile(sys.argv[1])); r.TransferRoots(); shape = r.OneShape()
-          bb = Bnd_Box(); BRepBndLib.Add_s(shape, bb); print("bbox", [round(v, 2) for v in bb.Get()])
+          bb = Bnd_Box(); BRepBndLib.Add_s(shape, bb); p0 = bb.CornerMin(); p1 = bb.CornerMax()
+          print("bbox", [round(v, 2) for v in (p0.X(), p0.Y(), p0.Z(), p1.X(), p1.Y(), p1.Z())])
           seen = collections.Counter()
           ex = TopExp_Explorer(shape, TopAbs_FACE)
           while ex.More():
