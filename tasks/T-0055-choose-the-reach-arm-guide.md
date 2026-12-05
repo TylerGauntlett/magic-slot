@@ -3,12 +3,12 @@ id: T-0055
 title: Choose the reach-arm guide
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: [T-0053]
 needs: none
 outputs: [lanes/mech/findings/T-0055.md]
-claimed_by:
+claimed_by: R-20261205-1714-worker
 ---
 
 ## Goal
