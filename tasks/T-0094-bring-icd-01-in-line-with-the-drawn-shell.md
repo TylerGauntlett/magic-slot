@@ -63,3 +63,10 @@ row to section 5: at the switch's trip nothing on the head within 14 mm of the c
 cup lip. The lead-in's angle and top edge become calibration features. From T-0081: the smallest clearances along
 every move are a held card 0.20 mm from the separator lip and 0.38 mm under the ceiling after `HOME`
 (`lanes/demo/findings/T-0081.md`); the ±2 mm lift tolerance must be read against them.
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0112 put the retriever in the manifest from `retriever_envelope.b_travel(0)`: the head box's underside is 43.115, the twin's travel lip is 43.1 (`WALL_H + CARD_GAP + CARD_T` against wall top + clearance + 0.3). State the travel height once and make the other read it; then put `demo/tests/test_assembly_page.py`'s tolerance back to 0.01 (the synthesizer loosened it to 0.02 to merge #126).
+- `lanes/mech/section_check.py:183` uses 0.1525 where qa's mark is 0.15 mm (T-0113).
+- ADR-0016 still gives the travel rule's cost on a first deck pull as about 38 min; the twin measures about 18 min (T-0123, 20.8 to 21.1 h). Correct the figure and its tag.
+- ICD-01 line 108 still says the rail's '750 mm length not verified'; T-0126 settled 800 mm.

@@ -43,3 +43,8 @@ Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0037)
 ## Amended by R-20261205-0916-synth (2026-12-05)
 
 - ADR-0018 (T-0070): add S-041 (6 × 3 mm N48 disc magnets, 50 for $10.99, read 2026-12-05 by T-0070 at apexmagnets.com; re-read it) and S-042 (eight reed sensors, once T-0071 names the part). Each new row needs an entry or exclusion in `demo/components.json`.
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0126 (ADR-0016 Amendment 2) adds three bought parts with no row: two MR52ZZ bearings and a 2 × 10 mm dowel pin for the top-rail roller (stock unverified; the ADR says 'a few dollars', the finding 'under $20': read the price). S-023's cut list changes from 808 + 808 + 240 mm to 800 + 800 + 236 mm; 800 mm is sold pre-cut, so re-open C-127 (hand-cut 1.5 m bars against pre-cut pieces) with that.
+- The screen is T-0143's row; include it in the total. Tyler owns a 4 GB Pi 4, so no Pi upgrade line.

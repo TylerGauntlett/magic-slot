@@ -56,3 +56,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0083: the synthesizer can read the pull request's before/after comment to judge a geometric change; `demo` has two more jobs → see `lanes/demo/findings/T-0083.md`
 - from the review of T-0118 (own lane): `docs/ARCHITECTURE.md` section 5 and ADR-0014 decision 5 contradict ADR-0023 (T-0139); G3 stays ticked if the point lapses, so REVIEW section 3 must say so every run → see `sync/runs/R-20261205-0802-synth.md`
 - from T-0070: close conflict 11; RK-28; ICD-01 (T-0139, T-0097 amended); ADR-0015's "unbroken lid" is narrowed by ADR-0018 → see `lanes/mech/findings/T-0070.md`
+- from T-0111: the evidence-tag form could be a repo-wide check; `docs/` and `release/bom` hold forms that would fail (T-0097 amended) → see `lanes/demo/findings/T-0111.md`
+- from T-0113: the digest's pass-mark item is closed; TH-H2 waits on T-0137 → see `lanes/qa/findings/T-0113.md`
+- from T-0126: the 'things on top' claim is narrower: 1.13 mm under 5 kg, room gone at 8.4 kg (T-0097 amended) → see `lanes/mech/findings/T-0126.md`
+- from T-0105: the floor table should move into the ICD-05 database once calibration writes it → see `lanes/app/findings/T-0105.md`

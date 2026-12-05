@@ -60,3 +60,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0086: S-024's plate is 3 mm (ADR-0016 says 6 mm); M3 screw sizes for the brackets are yours to give `bom` → see `lanes/bom/findings/T-0086.md`
 - from T-0121 (own lane, review): finding says 5 moves fail without the travel rule, the review measured 564; rail engagement at 800 mm is 14 mm, not 16; assert vertical support of the rail → see `sync/runs/R-20261205-0802-synth.md`
 - from T-0070: T-0124 is ready and amended: three back covers and five lid plates on magnets, plus five corrections from review (gap to the lid, magnet seat fits, lid stiffness) → see `lanes/mech/findings/T-0070.md`
+- from T-0111: the V-wheel is 10.23 mm thick; the cup fitting is 8 mm across flats and 14.7 mm tall; `retriever_envelope.py` may want both → see `lanes/demo/findings/T-0111.md`
+- from T-0125: frame for the screen on the tower front, a slot, four M2.5 fixings; the 143.4 mm panel straddles two 100 mm segments (T-0144) → see `lanes/sys/findings/T-0125.md`
+- from T-0126: draw Amendment 2 (T-0147); `shelf_sag()` takes 1.49 N m; keep lid magnets 10 mm from the home switch (T-0124 amended) → see `lanes/mech/findings/T-0126.md`
+- from T-0113: a magnet-pair coupon for TH-V1 (a); P-010 must place pockets inside the stroke and clear S-022 (T-0124 amended) → see `lanes/qa/findings/T-0113.md`

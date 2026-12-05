@@ -3,7 +3,7 @@ id: T-0111
 title: Test the blueprint page in CI and correct the inventory's evidence tags
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

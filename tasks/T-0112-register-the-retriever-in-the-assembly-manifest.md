@@ -3,7 +3,7 @@ id: T-0112
 title: Register the retriever in the assembly manifest and make the manifest complete by rule
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

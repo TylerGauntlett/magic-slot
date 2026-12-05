@@ -56,3 +56,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0118: bench pass moved from G3 to F4; your gate table, `thresholds.md` line 8 and the cold read (a narrower one before the order, OP-11) need rewording (T-0113, T-0138) → see `lanes/sys/findings/T-0118.md`
 - from T-0109: TH-H2 also sets the touch's fast margin; B-002 stage 2 is where the margins are measured → see `lanes/fw/findings/T-0109.md`
 - from T-0070: a cover pass mark and a B-002 cup-press step are proposed to you (T-0113 amended) → see `lanes/mech/findings/T-0070.md`
+- from T-0125: measure identification with the browser open, on the 4 GB Pi Tyler owns (T-0146) → see `lanes/sys/findings/T-0125.md`
+- from T-0126: three caliper readings on the bought rail (T-0146) → see `lanes/mech/findings/T-0126.md`
+- from T-0111: a page error now fails the `demo` check → see `lanes/demo/findings/T-0111.md`
