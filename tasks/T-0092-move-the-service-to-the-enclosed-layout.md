@@ -3,12 +3,12 @@ id: T-0092
 title: Move the service to the enclosed layout, drive the photo station, then make it the twin's default
 lane: app
 phase: F1
-status: todo
+status: review
 priority: 1
 depends_on: [T-0091]
 needs: none
 outputs: [software/service/, simulation/twin/params.py, lanes/app/findings/T-0092.md]
-claimed_by:
+claimed_by: R-20261205-0241-worker
 ---
 
 ## Goal
@@ -24,14 +24,14 @@ The pick-and-place state machine is tested against the open wall, a machine the 
 
 ## Acceptance criteria
 
-- [ ] `test_pickplace.py` and the rest of the service suite run on the enclosed layout and pass
-- [ ] Intake goes to the station and switches the lights on before reading the card; a test fails if either is skipped
-- [ ] `DEFAULT_LAYOUT` in `simulation/twin/params.py` is the enclosed layout and the whole suite passes (this one line in sim's file is allowed here)
-- [ ] `IN_MOUTH_MM` (now 34.15 mm through `P.POCKET_MOUTH_MM`) is confirmed or set on purpose, with the reason; the finding says whether it must differ for a tray mouth
-- [ ] The eight transitions T-0063 lists as unexercised (power loss, blocked mouth) have tests, or the finding names the ones left
-- [ ] `STATE_MACHINE.md` and the executable model still agree (`test_icd05.py` green)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `test_pickplace.py` and the rest of the service suite run on the enclosed layout and pass
+- [x] Intake goes to the station and switches the lights on before reading the card; a test fails if either is skipped
+- [x] `DEFAULT_LAYOUT` in `simulation/twin/params.py` is the enclosed layout and the whole suite passes (this one line in sim's file is allowed here)
+- [x] `IN_MOUTH_MM` (now 34.15 mm through `P.POCKET_MOUTH_MM`) is confirmed or set on purpose, with the reason; the finding says whether it must differ for a tray mouth
+- [x] The eight transitions T-0063 lists as unexercised (power loss, blocked mouth) have tests, or the finding names the ones left
+- [x] `STATE_MACHINE.md` and the executable model still agree (`test_icd05.py` green)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

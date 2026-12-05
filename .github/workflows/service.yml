@@ -3,10 +3,10 @@ name: service
 # software/service/STATE_MACHINE.md and the model list the same transitions. Standard library plus pytest.
 on:
   pull_request:
-    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/service.yml"]
+    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", ".github/workflows/service.yml"]
   push:
     branches: [main]
-    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/service.yml"]
+    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", ".github/workflows/service.yml"]
 permissions:
   contents: read
 jobs:

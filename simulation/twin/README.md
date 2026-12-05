@@ -2,8 +2,8 @@
 
 A Python model of the MVP machine (tasks T-0041 and T-0063, ADR-0007 "Machine twin"): pockets as ordered stacks,
 one picker with a suction cup, a contact switch and a vacuum sensor, a photo station, three pull-out trays and a
-lift that changes level only in the well. You send it motion commands; it keeps track of where every card really
-is, and it can make five things go wrong on purpose, and lose power.
+lift that changes level only in the well. You send it the eleven motion commands of ICD-03; it keeps track of where
+every card really is, and it can make six things go wrong on purpose, lose power and time out when idle.
 
 It answers "given this fault, does the software notice and does the catalog stay right?".
 It does **not** answer "how often will the fault happen?": that is contact physics, and only bench test B-002 can say.
@@ -20,15 +20,16 @@ python3 -m pytest simulation/twin
 | `twin.py` | The model: pockets, picker, motion commands, signals, fault injection |
 | `catalog.py` | Builds an ICD-05 catalog from the ICD's own text and compares it with the twin (`diff`) |
 | `controller.py` | A reference controller: sequences picks, writes the catalog, applies the checks |
-| `soak.py` | A long run with faults on; prints the table used in the finding |
+| `soak.py` | A long run with faults on; prints the table used in the finding, and the second-touch rule's false alarms against `lanes/qa/thresholds_calc.py` (T-0104) |
 | `movetime.py` | How long a move takes: `move_s` and the commands built from it, from the limits in `simulation/klipper/config/machine.cfg` |
 | `times.py`, `TIMES.md` | Filing 100 cards and pulling a 100-card deck on the twin's clock; the generated report |
 | `check_klipper_clock.py` | CI only: `move_s` against the real Klipper's clock |
 | `test_movetime.py` | 14 tests of the above |
-| `test_twin.py`, `test_controller.py` | 46 tests of the core, on the enclosed machine; three of them are pinned to the open wall by name |
+| `test_twin.py`, `test_controller.py` | 47 tests of the core, on the enclosed machine; three of them are pinned to the open wall by name |
+| `test_icd03_commands.py` | 17 tests of what ICD-03 added in T-0072 (T-0104): Z from the top, the second touch, `SAMPLES`, Klipper's own errors, `SET_POCKET_OFFSET`, `E_CARD_HELD`, idle |
 | `conftest.py` | Runs every test twice, once under each value of `P.DEFAULT_LAYOUT`, so no test depends on the default |
 | `test_enclosed.py` | 26 tests of the enclosed machine: station, level change, trays, blocked mouth, power loss |
-| `test_icd.py` | 15 tests that read ICD-01 and ICD-03 and fail if the twin's geometry or names differ from them |
+| `test_icd.py` | 18 tests that read ICD-01 and ICD-03 and fail if the twin's geometry, Z frame, numbers, command names, `E_` names (both ways) or Klipper messages differ from them |
 
 ## Layouts
 
@@ -45,32 +46,53 @@ layout still builds the open wall** (`P.DEFAULT_LAYOUT`), only because `software
 `Twin()` and address pockets 1 to 5 by number. This folder no longer cares which it is: the tests pass under either
 default and CI runs them under both. T-0092 moves the service and switches that one line (finding T-0091).
 
-`Pocket.xyz` is the motion frame of ICD-01 (X from the well centre, Y from the corridor end of the beam);
+`Pocket.xyz` is the motion frame of ICD-01 (X from the well centre, Y from the corridor end of the beam, Z in ICD-03's
+sign: 0 where the lift's upward home switch trips, every working height negative; `xyz[2]` is where the empty cup
+touches the empty storage floor, −42.3 on the top level and −142.3 on the bottom);
 `Pocket.bin_xyz` is the bin frame. A tray's floor is 1.8 mm higher than a storage pocket's, so its mouth reads 36.0 mm
 instead of 37.8 mm.
 
 ## Commands
 
-The names are ICD-03's (`docs/interfaces/ICD-03-motion.md`), in lower case; `test_icd.py` fails if they differ.
-`tray_release` is not in ICD-03 yet (`fw` owns the name, T-0072) and is listed in `twin.PROPOSED_COMMANDS`.
+The names are ICD-03 section 1's (`docs/interfaces/ICD-03-motion.md`), in lower case; `test_icd.py` fails if they
+differ. All eleven are here (T-0104), so `twin.PROPOSED_COMMANDS` is empty. Each refuses in the order `machine.cfg`
+checks. Z is ICD-03's: `z_mm` is where the lift is, `P.travel_z(level)` a level's travel height (−1.0 top, −101.0 bottom).
 
 | Command | Effect |
 | --- | --- |
-| `home()` | Required before anything else, and after a power loss. Safe with the cup down. Ends in the well, bottom level |
-| `goto_pocket(pocket_id)` | Travel to the safe height above a pocket. A pocket on another level is reached through the well |
+| `home()` | Required before anything else, after a power loss and after idle. Safe with the cup down. Ends in the well at the top level's travel height (Z −1.0) |
+| `park()` | Track to the well, then the lift to the top level. Refused with the head down |
+| `goto_pocket(pocket_id)` | Travel height over the pocket's calibrated centre (nominal plus its stored offset). A pocket on another level is reached through the well |
 | `goto_station()` | Hold the cup over the photo station (enclosed layout only) |
 | `lights(on)` | Station lights. The camera reads nothing without them |
-| `tray_release(pocket_id)` | Go to a tray and press its latch release: a seated tray pops 18 mm out of the front face |
-| `touch()` | Lower until the contact switch triggers; returns the height in mm above the pocket floor |
+| `touch(samples=1)` | Lower until the contact switch trips; returns the height in mm above the pocket floor, and `last_probe_z` holds the trip as ICD-03's Z (`probe.last_probe_position`). **Already down:** rises 3 mm and touches the same surface again (the second touch, no `lift()` needed). `samples` 2 to 5: that many touches 2 mm apart, the mean returned; spread over 0.05 mm twice running is Klipper's refusal |
 | `grip()` | Pump on, cup connected to it |
-| `lift()` | Raise to the safe height. With the pump on and the cup on a stack, this is the pick |
+| `lift()` | Raise to the current level's travel height. With the pump on and the cup on a stack, this is the pick |
 | `release()` | Vent the cup. Lowered: the card stays on the stack. In the air: it falls |
-| `park()` | Go to the well |
+| `set_pocket_offset(pocket_id, dx, dy)` | Calibration: store how far a pocket's real centre is from its drawn one, at most ±3.0 mm. Kept across a power loss. Moves nothing |
+| `tray_release(pocket_id)` | Go to a tray and press its latch release: a seated tray pops 18 mm out of the front face. Refused with the pump on. A `goto_pocket` is needed before the next `touch` |
 
 One pick: `goto_pocket, touch, grip, lift`. One place: `goto_pocket, touch, release, lift`.
 One intake: pick, `goto_station, lights(True)`, read `visible_printing()`, `lights(False)`, place.
-A refused command raises `MotionError` with a fixed code: `E_NOT_HOMED`, `E_HEAD_DOWN`, `E_NOT_AT_POCKET`,
-`E_UNKNOWN_POCKET`, `E_NO_TOUCH` (a touch over the station, or on a tray that has been pulled out).
+
+Errors come in ICD-03 section 3's two kinds that leave the firmware ready:
+
+- **Refused** (section 3 a): `MotionError` with `code` one of exactly `E_NOT_HOMED`, `E_HEAD_DOWN`, `E_NOT_AT_POCKET`
+  (touch in the well, over the station, or after a tray release), `E_UNKNOWN_POCKET`, `E_CARD_HELD`,
+  `E_BAD_PARAMETER`. Nothing moved.
+- **Klipper's own** (section 3 b): `KlipperError` (a `MotionError` with `code` None and Klipper's `message`): the head
+  **has moved**. `No trigger on probe after full movement` when the switch never trips (fault `no_trigger`: the lift
+  runs to Z −144.3), and `Probe samples exceed samples_tolerance` for `touch(samples=n)`.
+
+A pulled-out tray is not an error: the cup lands on the bin floor under it and the touch reads 1.8 mm **below** the
+tray's empty floor [assumed]; the service's height check sees it.
+
+`wait(seconds)` is time with no command (not a command). After 600 s the firmware parks the head if it is up, switches
+the lights off and releases the motors, so every move is `E_NOT_HOMED` until `home()`; never while the pump runs.
+
+`set_pocket_offset` has a ground-truth partner for tests: `twin.misplaced[pocket_id] = (dx, dy)` says where a pocket
+really is against its drawing. The head's error over it is the random placement error plus the stored offset minus the misplacement, so a pocket
+misplaced past the 2.5 mm lead-in jams cards until its offset is stored.
 
 Things a person does are not commands: `load(pocket_id, printings)`, `pull_tray(pocket_id)`, `push_tray(pocket_id)`,
 `clear_jam(pocket_id, "top" | "out")`. And `power_loss()`: pump, valve and lights off, the held card falls where the
@@ -108,7 +130,7 @@ A real controller has only the first column. Tests may read the second to judge 
 
 | Signals (use in software under test) | Ground truth (tests only) |
 | --- | --- |
-| `touch()` height, `vacuum_kpa()` / `vacuum_ok()`, `visible_printing()`, `tray_seated(pocket_id)`, `MotionError` | `stacks()`, `printings()`, `held`, `lost`, `pockets[n].lodged`, `trays` (mm out), `carry_offset_mm`, `at_station`, `level`, `events`, `count()` |
+| `touch()` height, `last_probe_z`, `z_mm`, `homed`, `vacuum_kpa()` / `vacuum_ok()`, `visible_printing()`, `tray_seated(pocket_id)`, `MotionError` / `KlipperError` | `stacks()`, `printings()`, `held`, `lost`, `pockets[n].lodged`, `trays` (mm out), `carry_offset_mm`, `misplaced`, `at_station`, `level`, `events`, `count()` |
 
 `stacks()` returns the same shape as ICD-05's `replay()`: `{pocket_id: [ids, bottom first]}`.
 `catalog.diff(twin, db)` compares pockets; `catalog.lost_diff(twin, db)` compares the cards dropped away from any pocket
@@ -123,8 +145,9 @@ with ICD-05's `missing` view. A consistent run has both empty.
 | `jam` | The card lodges in the pocket mouth. Also happens when the pocket is full, the head is off by more than the lead-in, or a card is released in the air | The switch triggers at mouth height (37.8 mm; 36.0 mm on a tray) instead of stack height. Nothing can be picked there until `clear_jam()` |
 | `blocked` | The card stops on the pocket mouth but stays on the cup. Lift and approach again and it goes in; let go there and it lodges | Mouth height at the touch **and** vacuum still good |
 | `unseated` | A tray pushed shut by hand does not latch and stops 2.0 mm out [assumed] | `tray_seated()` reads open. A controller that ignores it picks cards 2 mm off centre, and some then jam at their destination |
+| `no_trigger` | The cup switch never trips (failed or unplugged); the lift runs to the bottom of its travel | `KlipperError` `No trigger on probe after full movement`, head down at Z −144.3 |
 
-Set rates in `Params(faults=FaultRates(missed=…, double=…, jam=…, blocked=…, unseated=…), seed=…)`; the default is a faultless machine.
+Set rates in `Params(faults=FaultRates(missed=…, double=…, jam=…, blocked=…, unseated=…, no_trigger=…), seed=…)`; the default is a faultless machine.
 `twin.force_next("double")` makes the next opportunity happen, for exact tests. `twin.clear_jam(pocket_id, "top" | "out")` is the person fixing it.
 
 ## Example
@@ -150,10 +173,13 @@ print(c.suspect)                   # pockets the controller no longer trusts
 
 - Time is what the configured limits and assumed waits add up to. A command of several moves is timed stop to stop, about 12 ms a
   corner slower than Klipper. No retries of a slipped belt, no "wait for the vacuum sensor": waits are fixed numbers in `params.py`.
-- `home()` is timed as the firmware's sequence (which ends at the top level) but still leaves the twin on level 0 (T-0104), so
-  the first travel after a home can be charged one lift move (2.2 s) too many or too few.
+- Before its first `home()` the twin stands parked on the top level (where PARK and the idle rule leave it).
+- A second touch (`touch()` with the head down) finds the same surface with fresh noise; with the pump on and nothing held it
+  does not pick, though a real 3 mm rise with the cup sealed would. The service touches twice before `grip()`, so it never asks.
+- `CAL_TOUCH` and `SET_LEVEL_OFFSET` (ICD-03 section 6 c, proposed) are not here: the twin follows when `machine.cfg` has them.
 - A tray is shut, 2 mm out, popped 18 mm or fully out; nothing in between. A pile on a popped tray can still be touched.
-- A command cannot be made to fail on demand, and `home()` always succeeds: `E_HOME_FAILED` is never raised.
+- Only TOUCH can be made to fail (`no_trigger`); `home()` always succeeds and there is no shutdown state (T-0100: Klipper's
+  homing messages, motors off, `firmware_restart`).
 - The camera never misreads. Recognition errors belong to the synthetic camera (T-0042).
 - Touch noise is Gaussian with a made-up width; card thickness does not vary; stacks do not compress.
 - After a power loss the lift holds where it was [assumed]; no lift back-drive, no card dropped in transit by itself.

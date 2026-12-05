@@ -50,10 +50,23 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   `build.py --check` (CI) fails if a row of `release/bom/bom.csv` is neither drawn nor in the file's `excluded` list
   with a reason, if an envelope has no evidence tag, if a fixed part lies outside the enclosure, or if the twin values
   the positions were worked out from have changed. `python3 -m pytest demo/tests -q` proves each of those checks bites.
-  **To move a bought part, edit `components.json`** until T-0110 moves those positions into cad's manifest. Eleven
-  bought parts are in both files already (rails, mast, motors, screw, cart and lift plates, beam, idler). The page
-  draws each once, where the manifest puts it, keeps the BOM id and owner from `components.json` on its click card,
-  and lists how far apart the two files put it under Conflicts (`stated_twice` in `blueprint.json`).
+  **Where cad places a part, cad's position wins (T-0110).** `cad/assembly.py`'s manifest (rails, track motor, idler,
+  belt) and `cad/parts/retriever_envelope.py` (cart, mast, motors, screw, carriage, beam, head) state where those
+  parts are; `demo/cad_sync.py` copies their boxes into the generated `cad_positions.json`, and a part's `cad` entry
+  in `components.json` names its box and how it sits in it (`at`, a fraction of the box; `offset_mm`; a tagged
+  placement). `build.py` works out its position, the axis it rides and its fidelity from that; stating any of them
+  differently in `components.json` fails `--check`. To move such a part, change cad and run `python3 demo/cad_sync.py`
+  in the same pull request (the `cad-positions` job, and `--check` against `assembly.json`, fail until someone does).
+  **Every other part: edit `components.json`.** A part placed from a manifest instance is drawn by the manifest; one
+  placed from a retriever envelope is drawn by the component and the manifest's older placeholder is hidden
+  (`stated_twice` in `blueprint.json` pairs them; where the two cad sources disagree, the page lists it until T-0112).
+  A part that does not fit the box cad gives it, and a cad placeholder in the path of cad's own retriever envelopes,
+  are listed with the conflicts. Everything is in cad's wall frame (247 mm deep, front face at Y −3) at cad's park
+  pose; there is no second frame or park pose any more.
+- **Fidelity, one meaning** (ADR-0017 decision 3): *designed* = drawn in `cad/` and checked there in CI: a printed
+  part in the geometry lock, or a bought part whose place cad draws (a manifest instance cad calls `designed`, or a
+  retriever envelope, checked by cad's `verify()` and the collision sweep). *concept* = placed by this lane, or a cad
+  `placeholder`. *proven* = a bench result. The Fidelity key counts every part on the page, printed and bought.
 - **Source of truth.** Parts and pockets come from cad's manifest; bought parts from `components.json`; where the
   head is, whether the station lights are on and how far each tray is out come from the twin's state in each frame;
   the cup's park point and travel height come from `simulation/twin/params.py` (`kinematics()` in `build.py`, the same
@@ -65,7 +78,7 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   GitHub Pages from `main`: https://tylergauntlett.github.io/magic-slot/
 - **Owner.** `demo` lane (ADR-0022; was `sim` under ADR-0014). `sim` still owns the twin the demo replays. Any lane whose change alters what the machine looks like or does keeps the demo truthful.
 - **Not shown yet** (each is a task): the retriever as designed parts (it is hatched boxes until cad registers its
-  parts in the manifest, T-0112), one position per bought part (T-0110), mounts and brackets for the bought parts
+  parts in the manifest, T-0112), mounts and brackets for the bought parts
   (cad), fasteners, connectors and wire gauges (T-0087), cable loops as rolling loops rather than lines, belts and
   screw turning.
 - **Collisions (T-0081).** The `collide` job in `demo.yml` runs `simulation/blueprint/collide.py`: the retriever's
@@ -75,9 +88,22 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   the envelope, the part and the move; the step summary lists the smallest clearance per move class.
   `simulation/blueprint/test_collide.py` proves it catches ADR-0015's retract-into-the-corridor move. The bought parts
   in `components.json` are not obstacles yet (their positions are concept, T-0110).
-- **README pictures.** `python3 demo/preview.py` renders `preview-closed.png` and `preview-xray.png`, shown in the main
-  `README.md`. Re-run it in the same PR whenever the machine's form changes (in a session: `npm i three@0.128.0`
-  somewhere and pass `--three-dir`).
+- **README pictures, rendered by CI (T-0083).** `demo/preview.py` renders `preview-closed.png` and `preview-xray.png`.
+  Nobody runs it by hand: on every push to `main` the `demo` workflow's `pictures` job renders them from the page it
+  just built and publishes them to the `blueprint-pictures` branch (`demo/publish_pictures.sh`), which the main
+  `README.md` shows, so the README always matches the built demo. The pictures are not in `main`. To look locally:
+  `python3 demo/preview.py` writes them into `demo/dist/` (in a session: `npm i three@0.128.0` somewhere and pass
+  `--three-dir`).
+- **Blueprint changes on pull requests (ADR-0017 decision 2.5, T-0083).** The `blueprint-diff` job builds the base
+  the same way (parts, page, sweep), renders both, and runs `demo/diff.py`: constants in `simulation/twin/params.py`
+  (value or evidence tag), the assembly manifest (parts added, removed, resized; instances added, removed, moved more
+  than 0.05 mm), the replay (statistics, command sequence, every frame's pose), the sweep's smallest clearance per
+  move class (more than 0.01 mm) and the pictures (more than 0.2 % of pixels). If any changed, the pull request gets
+  one comment with before/after pictures and the tables, updated in place on every push; if none did, no comment (an
+  earlier one is rewritten to say the change is gone). A pull request that touches none of `cad/`, `simulation/`,
+  `demo/`, `software/`, `release/bom/` skips the builds.
+- **Tightest move.** `demo/build.py --collide collide.json` (CI passes the sweep's output) marks the replay's move
+  with the smallest clearance: "Tightest move" under Session jumps to it, and the narration names the two parts.
 - **Tests.** `python3 -m pytest demo/tests -q`. `test_assembly_page.py` holds the points above; its last test opens
   the page in a browser (Playwright, `THREE_DIR=<three folder>`), counts one mesh per placed instance, checks the
   three views, that the head's box is over the station when the twin says so, and that a part deleted from a copy of

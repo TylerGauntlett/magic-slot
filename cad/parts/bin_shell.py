@@ -78,6 +78,8 @@ PLACE_ERR = 0.75              # mm placing budget [assumed] ADR-0003
 LINTEL_Y = 16.0               # mm depth of the lintel behind the front wall: 2.5 mm short of the beam tip
 LINTEL_SKIN, LINTEL_TOP = 1.6, 4.0   # mm lintel walls; its top plate is thicker for the clip slots
 LINTEL_WEB = 2.0              # mm webs across the lintel at its ends and over the pocket lands
+LAND_WEB_T = 3.0              # mm web on each land between front pockets, wall top up into the lintel [assumed] ADR-0016 Amendment 1
+WEB_STIFFENING_USED = 5.5     # how much stiffer the webs make the neck, as ADR-0016 Amendment 1 relies on (cad's rough figure, T-0067)
 E_PLA = 3000.0                # MPa [assumed] textbook short-term modulus of PLA; creep roughly halves it over months
 PLA_G_CM3 = 1.24              # [assumed] PLA density
 CARD_G = 1.814                # g per card [verified: https://mtg.wiki/page/Card, 2026-12-01] via ADR-0003
@@ -92,7 +94,7 @@ CLIP_RECESS = 1.0             # mm the clip sits behind the front face when nomi
 
 # Bought 2020 rails (ADR-0016): track rail in the base, top guide under the lid. Slot sizes are NOT verified.
 RAIL = 20.0                   # mm section [verified by name, ADR-0003]
-RAIL_SLOT, RAIL_LIP = 6.2, 1.8   # mm slot opening and the thickness of its lips [assumed] V-slot 2020; T-0077 verifies
+RAIL_SLOT, RAIL_LIP = 6.0, 1.8   # mm slot opening (6.0 +0.3) [verified: https://www.aluxprofile.com/aluminium-slot-profile-2020-v-slot/a3663?m=4257, 2026-12-05, via T-0077]; lips [assumed], on no page
 TRACK_Y = 165.0               # mm track rail centre [assumed] ADR-0016 "near Y 165"
 TRACK_Z0 = 39.0               # mm rail underside above the base's underside [assumed]: rail top 11 mm under the bins for plate and spacers; T-0068 sets it
 TROUGH_Y0 = TRACK_Y - 37.0    # 128: front edge of the open trough; cart on wheels is 63.1 wide (section_check.py) plus 5.4 each side
@@ -100,6 +102,11 @@ SEAT_RIB_W, SEAT_RIB_H = RAIL_SLOT - 2 * FIT, 1.5   # mm rib that enters a rail'
 PRONG_L = 8.0                 # mm length of a snap prong pair along the rail
 SADDLE_X = (54.0, 162.0)      # mm two saddles per base (ADR-0016)
 SADDLE_L, SADDLE_W = 20.0, 24.0   # mm saddle pedestal
+END_SEAT_L = 20.0             # mm length along the wall of each top guide rail end seat (ADR-0016 Amendment 1, A3)
+END_SEAT_Z0 = 2.0             # mm the seat keeps above the top of the mast, screw and umbilical (z = 176): [derived] retriever_envelope.py
+RAIL_END_GAP = 2.0            # mm between each end of the top guide rail and the end module's outer wall: a 808 mm rail [assumed]
+PROP_L, PROP_FOOT, PROP_WEB = 100.0, 30.0, 6.0   # mm assembly prop: length along the wall, foot depth, web thickness [assumed]
+PROP_GAP = 0.2                # mm the prop stands short of the bin above, so it can be pulled out once the clips are in
 
 WINDOW_W, WINDOW_HT, WINDOW_Z = W - 44, 30.0, 26.0  # mm stadium window, as demo/template.html draws it
 PANE_T = 1.5                  # mm clear pane, set in a rebate from outside
@@ -227,11 +234,16 @@ def build_clip():
 
 
 # --- seats for the bought 2020 rails ----------------------------------------------------------------------------
-def _rail_seat(x0, x1, yc, z0, up=1):
-    """What holds a 2020 rail lying along x with a slot facing the plane z0: a rib that locates it, a snap that keeps it."""
+def _rail_seat(x0, x1, yc, z0, up=1, snap=True):
+    """What holds a 2020 rail lying along x with a slot facing the plane z0: a rib that locates it, a snap that keeps it.
+
+    `snap=False` gives the rib alone, the whole length: it steadies the rail across but does not hold it up.
+    """
     def z(v):
         return z0 + up * v
     xm, out = (x0 + x1) / 2, []
+    if not snap:
+        return [box(x0, x1, yc - SEAT_RIB_W / 2, yc + SEAT_RIB_W / 2, min(z(0), z(SEAT_RIB_H)), max(z(0), z(SEAT_RIB_H)))]
     for a, b in ((x0, xm - PRONG_L / 2 - 1.0), (xm + PRONG_L / 2 + 1.0, x1)):
         out.append(box(a, b, yc - SEAT_RIB_W / 2, yc + SEAT_RIB_W / 2, min(z(0), z(SEAT_RIB_H)), max(z(0), z(SEAT_RIB_H))))
     barb0 = RAIL_LIP + 0.2                      # the barb starts just inside the lip
@@ -242,13 +254,58 @@ def _rail_seat(x0, x1, yc, z0, up=1):
     return out
 
 
-def rail_body(x0, x1, yc, z_slot, up=1):
-    """A 2020 rail as the seats assume it (one slot drawn, facing the plane z_slot): used by the fit checks only."""
+def rail_body(x0, x1, yc, z_slot, up=1, back_slot=False):
+    """A 2020 rail as the seats assume it (the slot facing the plane z_slot drawn; with `back_slot`, also the one facing
+    +y, where the top guide rail's end seats key in): used by the fit checks and the blueprint only."""
     za, zb = sorted((z_slot, z_slot + up * RAIL))
     r = box(x0, x1, yc - RAIL / 2, yc + RAIL / 2, za, zb)
     r -= box(x0, x1, yc - RAIL_SLOT / 2, yc + RAIL_SLOT / 2, *sorted((z_slot, z_slot + up * RAIL_LIP)))
     r -= box(x0, x1, yc - 5.5, yc + 5.5, *sorted((z_slot + up * RAIL_LIP, z_slot + up * 6.1)))
+    if back_slot:
+        zc, yb = (za + zb) / 2, yc + RAIL / 2
+        r -= box(x0, x1, yb - RAIL_LIP, yb, zc - RAIL_SLOT / 2, zc + RAIL_SLOT / 2)
+        r -= box(x0, x1, yb - 6.1, yb - RAIL_LIP, zc - 5.5, zc + 5.5)
     return r
+
+
+def top_rail_span():
+    """Where the top guide rail lies along the wall: inside the end modules' outer walls, RAIL_END_GAP from each."""
+    return -TOWER + SHELL + RAIL_END_GAP, P.BLOCKS_WIDE * W + CAP - SHELL - RAIL_END_GAP
+
+
+def _rail_end_seat():
+    """One end seat for the top guide rail, in the frame of a top end segment drawn as the tower (outer wall at x = 0,
+    level underside at z = 0). ADR-0016 Amendment 1, A3: the rail is carried at its two ends, here and in the cap.
+
+    A pad on the rear wall's inner face that the rail's back bears on (the mast pushes it backward, always), and a rib
+    from the pad into the rail's rear slot that carries its weight on the slot's upper lip and keeps it from lifting.
+    It stands in the corner of the outer and rear walls, above z = 176 (the top of the mast, the lift screw and the
+    umbilical: nothing else of the retriever comes this far toward the end at that height).
+    """
+    z_top = H                                      # the rail's top face is the lid's underside
+    zc = z_top - RAIL / 2
+    y_face = GUIDE_Y + RAIL / 2                    # 239: the rail's back face
+    x0, x1 = SHELL, SHELL + END_SEAT_L
+    pad_z0 = z_top - RAIL + END_SEAT_Z0
+    rib_h = RAIL_SLOT - 2 * FIT
+    pad = prism_x([(y_face, pad_z0), (Y_BACK, pad_z0 - (Y_BACK - y_face)), (Y_BACK, z_top - 2.0), (y_face, z_top - 2.0)], x0, x1)
+    depth = RAIL_LIP + 1.0                         # into the slot, past the lips
+    rib = prism_x([(y_face - depth, zc - rib_h / 2 + depth), (y_face, zc - rib_h / 2), (y_face, zc + rib_h / 2),
+                   (y_face - depth, zc + rib_h / 2)], x0, x1)      # its underside slopes 45 degrees, so it prints
+    return pad + rib
+
+
+def build_prop():
+    """The assembly prop (ADR-0016 Amendment 1): stands on the rear pocket walls of the bin below and holds an upper bin
+    level while its three clips go in; then it is pulled out backward through the corridor, before the back panels go on.
+    An inverted T, modelled as it stands: x along the wall, foot across the rear row, top PROP_GAP under the bin above."""
+    tall = H - WALL_H - PROP_GAP                   # 58.99, the 59.0 mm of the amendment
+    yc = POCKET_Y[1]
+    p = box(-PROP_L / 2, PROP_L / 2, yc - PROP_FOOT / 2, yc + PROP_FOOT / 2, 0, 4.0)
+    p += box(-PROP_L / 2, PROP_L / 2, yc - PROP_WEB / 2, yc + PROP_WEB / 2, 0, tall)
+    for s in (-1, 1):                              # 45 degree fillets where web meets foot
+        p += prism_x([(yc + s * PROP_WEB / 2, 4.0), (yc + s * (PROP_WEB / 2 + 8.0), 4.0), (yc + s * PROP_WEB / 2, 12.0)], -PROP_L / 2, PROP_L / 2)
+    return Pos(0, 0, WALL_H) * p
 
 
 # --- the bin ----------------------------------------------------------------------------------------------
@@ -284,7 +341,24 @@ def _lintel():
     webs = [0.0, PX, 2 * PX, W]                                                                 # ends and pocket lands
     for a, b in zip(webs, webs[1:]):
         part -= prism_x(hollow, a + (LINTEL_WEB / 2 if a else SIDE_T), b - (LINTEL_WEB / 2 if b < W else SIDE_T))
+    for x in LAND_WEB_X:
+        part += _land_web(x)
     return part
+
+
+LAND_WEB_X = [PX * i for i in range(1, NX)]       # 72, 144: the lands between front pockets (not the bin's ends)
+
+
+def _land_web(x):
+    """ADR-0016 Amendment 1: a web on the land at x, from the pocket wall top up to the lintel's sloped underside.
+
+    It ties the neck (front wall plus MOUTH_Y) to the lintel across its depth, so the neck no longer bends as a thin
+    strip. It ends at y = LINTEL_Y, in front of the beam tip. It stands where a card carried along the front row would
+    pass: hence the travel rule (a carried card crosses the wall only over the rear row), checked in `verify()`.
+    """
+    rise = LINTEL_Y - MOUTH_Y
+    return prism_x([(MOUTH_Y, WALL_H), (LINTEL_Y, WALL_H), (LINTEL_Y, NECK_TOP + rise), (MOUTH_Y, NECK_TOP)],
+                   x - LAND_WEB_T / 2, x + LAND_WEB_T / 2)
 
 
 def build_shell(io=False):
@@ -358,7 +432,7 @@ def build_lid(width=W, end=False):
     for g in _grooves(_end_runs(width) if end else BIN_FRONT_RUNS + PANEL_RUNS, 0):
         lid -= g
     for xa in ([width / 2 - 10] if end else [x - 10 for x in SADDLE_X]):
-        for part in _rail_seat(xa, xa + 20, GUIDE_Y, 0, up=-1):
+        for part in _rail_seat(xa, xa + 20, GUIDE_Y, 0, up=-1, snap=False):   # steadies the rail; the end seats carry it
             lid += part
     return lid
 
@@ -396,18 +470,21 @@ def build_base(width=W, end=False):
     return b
 
 
-def build_end(width):
+def build_end(width, top=False):
     """One level of an end module (drawn as the tower: outer wall at x = 0): front, outer and rear wall in one piece.
 
     No floor and no top: the tower is the shaft the retriever changes level in (ADR-0016), and the cap is the room
     the lift carriage overhangs into. Unlike a bin it can carry its own rear wall, because the mast never reaches
-    its outer wall.
+    its outer wall. The `top` segment also carries an end seat for the top guide rail (ADR-0016 Amendment 1); a lower
+    segment cannot, because the umbilical (tower) and the reach motor (cap) pass that corner below z = 176.
     """
     s = box(0, width, -SHELL, 0, 0, H) + box(0, SHELL, -SHELL, Y_BACK + SHELL, 0, H) + box(0, width, Y_BACK, Y_BACK + SHELL, 0, H)
     for t in _tongues(_end_runs(width), H):
         s += t
     for g in _grooves(_end_runs(width), 0):
         s -= g
+    if top:
+        s += _rail_end_seat()
     return s
 
 
@@ -439,6 +516,7 @@ def wall_assembly():
     for name, width in (("tower", TOWER), ("cap", CAP)):
         flip = (lambda s, w=width: _mirror(s, w)) if name == "cap" else (lambda s: s)
         made[name] = flip(build_end(width))
+        made[name + "_top"] = flip(build_end(width, top=True))
         made[name + "_lid"] = flip(build_lid(width, end=True))
         made[name + "_base"] = flip(build_base(width, end=True))
     out = []
@@ -465,7 +543,7 @@ def wall_assembly():
         put(f"{name}_base", name + "_base", x0, 0, -BASE_H)
         put(f"{name}_lid", name + "_lid", x0, 0, nz * H)
         for lv in range(nz):
-            put(f"{name}{lv}", name, x0, 0, lv * H)
+            put(f"{name}{lv}", name + ("_top" if lv == nz - 1 else ""), x0, 0, lv * H)
     for c in range(nx + 1):
         for i, ky in enumerate(KEY_Y):
             put(f"key{c}{i}", "key", c * W, ky, -KEY_T)
@@ -500,19 +578,38 @@ def droop_mm():
     return play * (EJECT + SHELL) / engaged, engaged
 
 
-def shelf_sag(bin_solid, cards=NX * NY * P.POCKET_CAPACITY, modulus=E_PLA):
+def shelf_sag(bin_solid, cards=NX * NY * P.POCKET_CAPACITY, modulus=E_PLA, stiffening=1.0):
     """Estimate of how far the back edge of a bin hangs when it stands on the lintel of the bin below.
 
     The bin above touches the one below only along the lintel, so it is a shelf. The soft section is the neck of
     the bin below, between its pocket walls and its lintel: a strip W wide, SHELL + MOUTH_Y thick, NECK_TOP - WALL_H
     tall, bent by the weight of the bin above. Beam arithmetic on [assumed] PLA: an order of magnitude, not a result.
+    `stiffening` multiplies the plain neck's stiffness: the land webs (ADR-0016 Amendment 1); mech uses 5.5.
     Returns (sag at the back edge in mm, moment in N mm, pull on the three clips in N).
     """
     weight = (bin_solid.volume / 1000 * PLA_G_CM3 + cards * CARD_G) / 1000 * 9.81       # N; the bin taken as solid plastic
     moment = weight * (bin_solid.center().Y + SHELL / 2)                                # about the middle of the front wall
     thick, tall = SHELL + MOUTH_Y, NECK_TOP - WALL_H
-    angle = moment * tall / (modulus * W * thick ** 3 / 12)
+    angle = moment * tall / (modulus * W * thick ** 3 / 12 * stiffening)
     return angle * D, moment, moment / (LINTEL_Y + SHELL / 2)
+
+
+def neck_second_moment(bin_solid, webs=True, slab=0.02):
+    """Second moment (mm^4) of the drawn neck section that carries an upper bin, about its own centroid, for bending
+    front to back: a horizontal slice through the middle of the neck, everything in front of the lintel's back face.
+    `webs=False` takes the land webs out first, which gives the shelf as T-0067 drew it. Measured on the solid."""
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
+    z = (WALL_H + NECK_TOP) / 2
+    cut = box(-1, W + 1, -SHELL - 1, LINTEL_Y, z - slab / 2, z + slab / 2)
+    body = bin_solid
+    if not webs:
+        for x in LAND_WEB_X:
+            body = body - box(x - LAND_WEB_T / 2, x + LAND_WEB_T / 2, MOUTH_Y + 1e-3, LINTEL_Y, WALL_H, NECK_TOP)
+    piece = body & cut
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(piece.wrapped, props)
+    return props.MatrixOfInertia().Value(1, 1) / slab        # Ixx = integral of (y^2 + z^2) dV; z^2 is negligible in a thin slab
 
 
 WALL_DEPTHS = (0.05, 0.75, 1.5, 2.25, SHELL - 0.1)     # where a 3 mm wall is sampled, measured in from its outer face
@@ -605,23 +702,42 @@ def verify():
         assert area < 2.0, f"the {name} of the machine has an opening ({area:.1f} mm2 of clear sight)"
         out[f"see_through_{name}_mm2"] = round(area, 2)
 
-    # 3. The retriever's room (ADR-0016). Nothing printed stands in it.
-    span = (-TOWER + SHELL + 2, nx * W + CAP - SHELL - 2)
+    # 3. The retriever's room (ADR-0016 and its Amendment 1). Nothing printed stands in it.
+    #    The travel rule: with a card on the cup the track moves only with the head over the rear row. So a held card
+    #    sweeps the whole wall only there, and reaches forward under the lintels only along the beam, at a column.
+    span = top_rail_span()
+    card_half = PS.CARD_W / 2 + PS.CLEARANCE + PLACE_ERR          # the card anywhere in its pocket's play, then placed
+    rear_card = (POCKET_Y[1] - PS.CARD_L / 2 - PS.CLEARANCE - PLACE_ERR, POCKET_Y[1] + PS.CARD_L / 2 + PS.CLEARANCE + PLACE_ERR)
+    columns = [c * W + x for c in range(nx) for x in POCKET_X]
+    web_gap = min(abs(cx - (c * W + wx)) - card_half - LAND_WEB_T / 2 for cx in columns for c in range(nx) for wx in LAND_WEB_X)
+    assert web_gap > 0.5, "a held card going down into its own front pocket passes too close to a land web"
+    out["held_card_to_land_web_mm"] = round(web_gap, 2)
     for lv in range(nz):
         z0 = lv * H
-        sweeps = {"beam, head and held card behind the lintel": box(*span, BEAM_TIP_Y, D, z0 + WALL_H + 1, z0 + H),
-                  "held card under the lintel": box(0, nx * W, CARD_Y_MIN, BEAM_TIP_Y, z0 + WALL_H + 1, z0 + NECK_TOP - 0.5)}
+        sweeps = {"beam, empty head, and anything behind the beam tip": box(*span, BEAM_TIP_Y, D, z0 + WALL_H + 1, z0 + H),
+                  "held card along the wall, over the rear row": box(*span, *rear_card, z0 + WALL_H + 1, z0 + NECK_TOP - 0.5)}
+        for i, cx in enumerate(columns):
+            sweeps[f"held card along the beam at column {i}"] = box(cx - card_half, cx + card_half, CARD_Y_MIN, D,
+                                                                    z0 + WALL_H + 1, z0 + NECK_TOP - 0.5)
         for what, room in sweeps.items():
             rb = _bb(room)
             for t, s in at.items():
                 if _touch(rb, boxes[t]):
                     assert _common(s, room) < eps, f"{t} stands in the way of the {what} on level {lv}"
+        # and the move the rule forbids must still be impossible: a card carried along the front row meets the webs
+        front_row = box(0, nx * W, CARD_Y_MIN, BEAM_TIP_Y, z0 + WALL_H + 1, z0 + NECK_TOP - 0.5)
+        hit = sum(_common(s, front_row) for t, s in at.items() if kind[t] in ("bin", "io") and t.endswith(str(lv)))
+        assert hit > eps, "a card carried along the front row no longer meets a land web: is the travel rule still needed?"
     shaft = box(span[0], span[1], D, Y_BACK, 0, nz * H)                                        # mast, carriage, motors: all of it,
     shaft -= box(span[0], span[1], GUIDE_Y - RAIL / 2, GUIDE_Y + RAIL / 2, nz * H - RAIL, nz * H)   # less the top guide rail itself
+    seat_z0 = nz * H - RAIL + END_SEAT_Z0 - 2.0                                                # 178: above mast, screw and umbilical
+    for xa, xb in ((span[0] - RAIL_END_GAP, span[0] - RAIL_END_GAP + END_SEAT_L), (span[1] + RAIL_END_GAP - END_SEAT_L, span[1] + RAIL_END_GAP)):
+        shaft -= box(xa, xb, D, Y_BACK, seat_z0, nz * H)                                        # less the end seats' corners:
+                                                                                                # retriever_envelope.py checks them exactly
     well = box(span[0], 0, CARD_Y_MIN, D, 0, nz * H)
     under = box(span[0], span[1], TROUGH_Y0 + 1, Y_BACK, -BASE_H + SHELL, 0)                   # the trough, less what holds the rail
     under -= box(span[0], span[1], TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
-    top_rail = rail_body(span[0], span[1], GUIDE_Y, nz * H, up=-1)
+    top_rail = rail_body(span[0], span[1], GUIDE_Y, nz * H, up=-1, back_slot=True)
     track = rail_body(span[0], span[1], TRACK_Y, -BASE_H + TRACK_Z0, up=1)
     for what, room in (("corridor", shaft), ("tower well", well), ("track trough", under), ("top guide rail", top_rail), ("track rail", track)):
         rb = _bb(room)
@@ -632,7 +748,20 @@ def verify():
     out["beam_tip_to_lintel_mm"] = round(BEAM_TIP_Y - LINTEL_Y, 2)
     out["card_top_to_lintel_underside_mm"] = round(NECK_TOP - (WALL_H + CARD_GAP + CARD_T), 2)
     saddles = sum(len(SADDLE_X) if kind[t] == "base" else 1 for t in at if kind[t].endswith("base"))
-    out["rail_saddles"], out["top_guide_seats"] = saddles, saddles
+    out["rail_saddles"] = saddles
+    # The top guide rail sits on two end seats, one in each top end segment, and nowhere else carries it.
+    seats = [t for t in at if kind[t] in ("tower_top", "cap_top")]
+    assert sorted(kind[t] for t in seats) == ["cap_top", "tower_top"], "the top guide rail is not carried by one seat at each end"
+    seat_zone = box(span[0] - 1, span[1] + 1, GUIDE_Y - RAIL / 2 - 0.5, Y_BACK, nz * H - RAIL - 0.5, nz * H)
+    for t in seats:
+        held = at[t] & seat_zone
+        assert _vol(held) > 100.0, f"{t} has no seat for the top guide rail"
+        assert _bb(held)[2] >= nz * H - RAIL + END_SEAT_Z0 - 2.0 - 1e-6, f"the seat in {t} reaches down where the mast top passes"
+        assert _common(at[t], top_rail) < eps and _vol(at[t] & Pos(0, 0.01, 0) * top_rail) > 1e-4, \
+            f"the rail does not bear on the seat in {t}"
+    lid_hold = [t for t in at if kind[t].endswith("lid")]
+    out["top_guide_end_seats"], out["top_guide_steadied_by_lid_ribs"] = len(seats), len(lid_hold)
+    out["top_guide_rail_mm"] = round(span[1] - span[0], 1)
     out["track_rail_underside_above_floor_mm"] = TRACK_Z0 - SHELL
 
     # 4. Standing on a lintel: where the bin above is held, and how far its back edge hangs.
@@ -641,6 +770,12 @@ def verify():
     sag_slow = shelf_sag(bin_, modulus=E_PLA / 2)[0]
     sag_cards = sag - shelf_sag(bin_, cards=0)[0]
     assert sag_slow < P.LID_CLEARANCE_MM, "a full upper bin hangs into the beam band of the level below"
+    i_plain, i_webbed = neck_second_moment(bin_, webs=False), neck_second_moment(bin_)
+    drawn = i_webbed / i_plain
+    assert drawn >= WEB_STIFFENING_USED, "the drawn webs stiffen the neck less than the figure ADR-0016 Amendment 1 relies on"
+    webbed = {f"x{k}": round(shelf_sag(bin_, modulus=E_PLA / 2, stiffening=k)[0], 3) for k in (WEB_STIFFENING_USED, round(drawn, 1))}
+    out.update(neck_I_plain_mm4=round(i_plain), neck_I_with_webs_mm4=round(i_webbed), neck_stiffening_drawn=round(drawn, 2),
+               neck_stiffening_used=WEB_STIFFENING_USED, shelf_sag_full_half_modulus_with_webs_mm=webbed)
     out.update(shelf_moment_Nmm=round(moment), clip_pull_N=round(pull, 1), shelf_sag_full_mm=round(sag, 2),
                shelf_sag_full_half_modulus_mm=round(sag_slow, 2), shelf_sag_change_empty_to_full_mm=round(sag_cards, 2),
                shelf_sag_limit_mm=P.LID_CLEARANCE_MM, lintel_cm3=round(_vol(_lintel()) / 1000, 1))
@@ -719,9 +854,12 @@ PIECES = {
     "bin_window": lambda: _on_plate(build_window()),
     "bin_clip": lambda: _flat(build_clip()),                       # stands on its big end; layers cross the pull
     "bin_tower": lambda: _on_plate(build_end(TOWER)),
+    "bin_tower_top": lambda: _on_plate(build_end(TOWER, top=True)),
     "bin_tower_lid": lambda: _lid_down(build_lid(TOWER, end=True)),
     "bin_tower_base": lambda: _on_plate(build_base(TOWER, end=True)),
     "bin_cap": lambda: _on_plate(_mirror(build_end(CAP), CAP)),
+    "bin_cap_top": lambda: _on_plate(_mirror(build_end(CAP, top=True), CAP)),
+    "bin_prop": lambda: _on_plate(build_prop()),                   # P-011, a loose tool; stands on its foot
     "bin_cap_lid": lambda: _lid_down(_mirror(build_lid(CAP, end=True), CAP)),
     "bin_cap_base": lambda: _on_plate(_mirror(build_base(CAP, end=True), CAP)),
 }

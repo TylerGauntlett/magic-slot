@@ -2,7 +2,10 @@ name: demo
 # Builds the 3D walk-through of the whole process from the machine twin (ADR-0014) and cad's parts (ADR-0017, T-0080),
 # and checks both. The page draws the meshes and assembly manifest that the `cad` workflow builds, so this workflow
 # calls that one first and downloads its `blueprint` artifact (about 3 minutes; a part changed in cad/ changes the page).
-# On main it publishes the page to GitHub Pages: https://tylergauntlett.github.io/magic-slot/
+# On main it publishes the page to GitHub Pages: https://tylergauntlett.github.io/magic-slot/ and renders the README's
+# pictures onto the `blueprint-pictures` branch, which README.md shows (T-0083: nobody runs demo/preview.py by hand).
+# On a pull request it builds the base too and, if the blueprint changed (shared numbers, assembly manifest, replay,
+# clearances, pictures), posts one comment with before/after pictures and the diff, updated in place (demo/diff.py).
 on:
   pull_request:
   push:
@@ -17,7 +20,9 @@ jobs:
   cad:
     uses: ./.github/workflows/cad.yml
   build:
-    needs: cad
+    needs: [cad, collide]
+    # The collision sweep only marks the tightest move on the page; a failed sweep is the collide job's red, not this one's.
+    if: ${{ !cancelled() && needs.cad.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -30,8 +35,14 @@ jobs:
         with:
           name: blueprint
           path: cad/out/blueprint
+      - name: Get the collision sweep's clearances (the page marks the replay's tightest move)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: collide
+          path: collide
       - name: Build and check the demo (fails without the parts, on a mesh that does not fill its stated box, or on part geometry typed into the page)
-        run: python3 demo/build.py --check --blueprint cad/out/blueprint
+        run: python3 demo/build.py --check --blueprint cad/out/blueprint --collide collide/collide.json
       - name: Tests of the checks (the browser test is skipped here; T-0111 adds it)
         run: |
           pip install -q pytest
@@ -44,11 +55,16 @@ jobs:
           t = a["totals"]
           print(f"Demo drawn from cad's manifest: {t['instances']} instances of {t['parts']} parts, {t['instances_designed']} from meshes, "
                 f"{t['instances_placeholder']} not designed yet ({t['instances_not_placed']} of those have no place and are not drawn); "
-                f"{len(a['stated_twice'])} bought parts are also placed by demo/components.json (T-0110)")
+                f"{len(a['stated_twice'])} bought parts named by both, drawn once (T-0110)")
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: demo/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-dist
+          path: demo/dist/
+          if-no-files-found: error
   # Prove the replay is possible (ADR-0017 decision 2.2, T-0081): the retriever's envelopes from cad/ swept through
   # every move of the demo session and every move between the two levels, against cad's printed shell and rails.
   # Fails on any interference and names the two parts and the move; clearances per move class go to the summary.
@@ -72,6 +88,121 @@ jobs:
         with:
           name: collide
           path: collide.json
+  # README pictures (T-0083): rendered from the page just built and published to the `blueprint-pictures` branch,
+  # never committed to main. README.md links to raw.githubusercontent.com/<repo>/blueprint-pictures/main/*.png.
+  pictures:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install playwright && python3 -m playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: demo-dist
+          path: demo/dist
+      - name: Render the README pictures
+        run: |
+          python3 demo/preview.py --dist demo/dist --out shots/main
+          echo "${GITHUB_SHA}" > shots/main/commit.txt
+      - name: Publish them to the blueprint-pictures branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash demo/publish_pictures.sh main shots/main/
+      - name: Summary
+        run: |
+          echo "README pictures rendered from ${GITHUB_SHA::7}:" >> "$GITHUB_STEP_SUMMARY"
+          echo "![closed](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/blueprint-pictures/main/preview-closed.png)" >> "$GITHUB_STEP_SUMMARY"
+  # Visible contract changes (ADR-0017 decision 2.5, T-0083): build the base as well, compare, and post one comment.
+  blueprint-diff:
+    if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.build.result == 'success' }}
+    needs: [build, collide]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write          # the pictures go to the blueprint-pictures branch, never to main
+      pull-requests: write     # the one comment
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2                 # the pull request merged into its base, and the base (HEAD^1)
+      - id: scope
+        name: Does the pull request touch anything the blueprint is built from?
+        run: |
+          echo "base=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(echo '${{ github.event.pull_request.head.sha }}' | cut -c1-7)" >> "$GITHUB_OUTPUT"
+          if git diff --quiet HEAD^1 HEAD -- cad simulation demo software release/bom lanes/mech/section_check.py meta/board.py; then
+            echo "inputs=false" >> "$GITHUB_OUTPUT"
+            printf '%s\n' "<!-- blueprint-diff (T-0083) -->" "### Blueprint change (ADR-0017, T-0083)" "" \
+              "**No blueprint change.** This pull request no longer touches anything the blueprint is built from (\`cad/\`, \`simulation/\`, \`demo/\`, \`software/\`, \`release/bom/\`)." > diff.md
+            echo '{"changed": false, "what": []}' > diff.json
+          else
+            echo "inputs=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.scope.outputs.inputs == 'true'
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: cad/requirements.txt
+      - if: steps.scope.outputs.inputs == 'true'
+        run: pip install -r cad/requirements.txt playwright pillow && python3 -m playwright install --with-deps chromium
+      - if: steps.scope.outputs.inputs == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: demo-dist
+          path: demo/dist
+      - if: steps.scope.outputs.inputs == 'true'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: collide
+          path: after
+      - name: Build the base the same way (parts, page, sweep); a base that does not build leaves only "after"
+        if: steps.scope.outputs.inputs == 'true'
+        continue-on-error: true
+        run: |
+          git worktree add -q "$RUNNER_TEMP/base" HEAD^1
+          cd "$RUNNER_TEMP/base"
+          python3 cad/assembly.py
+          python3 demo/build.py --blueprint cad/out/blueprint
+          python3 simulation/blueprint/collide.py --json "$RUNNER_TEMP/base-collide.json" || echo "the base has interferences"
+      - name: Render before and after
+        if: steps.scope.outputs.inputs == 'true'
+        run: |
+          python3 demo/preview.py --dist demo/dist --out shots/after
+          [ -f "$RUNNER_TEMP/base/demo/dist/index.html" ] && python3 demo/preview.py --dist "$RUNNER_TEMP/base/demo/dist" --out shots/before || echo "no base pictures"
+      - name: Compare
+        if: steps.scope.outputs.inputs == 'true'
+        run: |
+          python3 demo/diff.py --before-root "$RUNNER_TEMP/base" --after-root . \
+            --before-dist "$RUNNER_TEMP/base/demo/dist" --after-dist demo/dist \
+            --before-collide "$RUNNER_TEMP/base-collide.json" --after-collide after/collide.json \
+            --before-sha "$(git rev-parse --short HEAD^1)" --after-sha "${{ steps.scope.outputs.sha }}" \
+            --pictures shots --pictures-url "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/blueprint-pictures/pr/${PR}/${{ steps.scope.outputs.sha }}" \
+            --md diff.md --json diff.json
+      - name: Publish the pictures (only when the blueprint changed)
+        if: steps.scope.outputs.inputs == 'true' && env.SAME_REPO == 'true'
+        run: |
+          if python3 -c "import json,sys; sys.exit(0 if json.load(open('diff.json'))['changed'] else 1)"; then
+            bash demo/publish_pictures.sh "pr/${PR}/${{ steps.scope.outputs.sha }}" shots/before shots/after
+          fi
+      - name: Post or update the one comment (none when nothing changed and nothing was posted before)
+        if: env.SAME_REPO == 'true'
+        run: python3 demo/diff.py --comment "$PR" --md diff.md --json diff.json
+      - name: Summary
+        if: always()
+        run: '[ -f diff.md ] && cat diff.md >> "$GITHUB_STEP_SUMMARY" || true'
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
@@ -88,3 +219,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  # Positions are stated once (T-0110): demo/cad_positions.json is generated from cad/ by demo/cad_sync.py, and the
+  # page takes every position cad states from it. Fails if cad moved something and the file was not regenerated.
+  cad-positions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: cad/requirements.txt
+      - run: pip install -r cad/requirements.txt
+      - name: demo/cad_positions.json is what cad/ says now (the retriever envelopes as well as the manifest)
+        run: python3 demo/cad_sync.py --check
