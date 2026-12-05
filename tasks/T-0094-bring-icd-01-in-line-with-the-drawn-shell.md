@@ -42,3 +42,7 @@ Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0030,
 ## Amended by R-20261204-1828-synth (2026-12-04)
 
 From T-0072: `Z_home` is the top of the lift (ADR-0020).
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+From T-0079: the twin's lift reach is 41.3 mm against the headroom table's cup lip at 43.1 / 40.1 mm, a 1.2 mm difference; settle it here. From T-0090: ADR-0016 step 23's 0.6 mm tray re-seat is the design target; the bench pass is now ±0.7 mm (TH-Y1) and droop under 1.5 mm (TH-Y5), conditional on the lead-in test TH-P14. Reword step 23 and drop ICD-01 section 5's note "qa proposes ±0.25 and 1.0".

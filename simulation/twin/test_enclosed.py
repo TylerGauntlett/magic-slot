@@ -3,6 +3,7 @@ front trays, power loss and a card that stays on the cup at a blocked mouth."""
 import pytest
 
 import catalog
+import movetime as M
 import params as P
 from controller import Controller, Fault
 from twin import MotionError, Twin, default_pockets
@@ -11,7 +12,6 @@ L = P.ENCLOSED_LAYOUT
 FEED, OUT, REJECT = 28, 29, 30
 STATION, BAY = L.station
 LOW, LOW2, HIGH = 6, 7, 26             # storage: two on the bottom level, one on the top level
-MOVE = P.Params(faults=P.FaultRates()).seconds_per_move
 
 
 def machine(cards=("a", "b", "c"), **faults):
@@ -118,10 +118,12 @@ def test_intake_stops_over_the_station_and_files_what_the_camera_read():
 
 # ---- level change in the well ---------------------------------------------------------------------------
 
-def test_a_same_level_travel_costs_half_a_move_and_no_well_trip():
+def test_a_same_level_travel_is_timed_from_its_distance_and_makes_no_well_trip():
     t = machine()
-    t.goto_pocket(LOW); t.goto_pocket(LOW2)
-    assert t.clock_s == MOVE and t.well_trips == 0
+    t.goto_pocket(LOW)
+    before = t.clock_s
+    t.goto_pocket(LOW2)                                          # the next column: one pitch of 72 mm along the track
+    assert t.clock_s - before == pytest.approx(M.move_s(dx=P.PITCH_X_MM)) and t.well_trips == 0
 
 
 def test_a_level_change_is_a_trip_to_the_well_with_its_time():
@@ -129,15 +131,17 @@ def test_a_level_change_is_a_trip_to_the_well_with_its_time():
     t.goto_pocket(LOW)                                           # column 5, bottom level: 73 + 5 x 72 = 433 mm from the well
     before = t.clock_s
     t.goto_pocket(HIGH)                                          # column 7, top level: 577 mm from the well
-    detour = 433 + 577 - (577 - 433)                             # back to the well and out again, less the direct run
-    assert t.clock_s - before == pytest.approx(MOVE / 2 + detour / P.TRACK_SPEED_MM_S + P.PITCH_Z_MM / P.LIFT_SPEED_MM_S)
+    # back to the well, up one level, out again: three moves that each start and end at rest
+    assert t.clock_s - before == pytest.approx(M.move_s(dx=433) + M.move_s(dz=P.PITCH_Z_MM) + M.move_s(dx=577))
+    assert t.clock_s - before > M.move_s(dx=577 - 433) + M.move_s(dz=P.PITCH_Z_MM)     # dearer than a direct run would be
     assert t.well_trips == 1 and t.events[-1] == ("level_change", HIGH, ())
 
 
 def test_leaving_the_well_for_the_top_level_costs_the_lift_but_no_detour():
     t = machine()
-    t.goto_pocket(HIGH)
-    assert t.clock_s == pytest.approx(MOVE / 2 + P.PITCH_Z_MM / P.LIFT_SPEED_MM_S)
+    before = t.clock_s
+    t.goto_pocket(HIGH)                                          # rear row: 10 mm along the beam as the track runs out
+    assert t.clock_s - before == pytest.approx(M.move_s(dz=P.PITCH_Z_MM) + M.move_s(dx=577, dy=P.REACH_HOME_TO_REAR_ROW_MM))
     t.park(); t.goto_pocket(FEED)                                # still on the top level
     assert t.well_trips == 1
 
@@ -157,7 +161,8 @@ def test_tray_release_pops_a_seated_tray_and_opens_its_switch():
     before = t.clock_s
     t.tray_release(OUT)
     assert t.trays[OUT] == P.TRAY_POP_MM and not t.tray_seated(OUT) and t.at == OUT
-    assert t.clock_s - before == pytest.approx(MOVE / 2 + P.PITCH_Z_MM / P.LIFT_SPEED_MM_S + P.TRAY_PRESS_S)
+    out = t.pockets[OUT]
+    assert t.clock_s - before == pytest.approx(M.move_s(dz=P.PITCH_Z_MM) + M.move_s(dx=out.xyz[0], dy=out.xyz[1]) + M.press_s())
     t.tray_release(OUT)                                          # already out: nothing more happens
     assert t.trays[OUT] == P.TRAY_POP_MM
     t.pull_tray(OUT)

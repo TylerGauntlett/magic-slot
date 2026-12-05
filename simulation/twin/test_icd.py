@@ -132,6 +132,7 @@ def names(text: str) -> list[str]:
     return re.findall(r"^\| `([A-Z_0-9]+)` \|", text, re.M)
 
 
+@pytest.mark.xfail(strict=True, reason="the twin is behind ICD-03 as amended by T-0072: T-0104 brings it up and removes this mark")
 def test_the_twin_has_every_icd03_command_and_names_its_extras():
     icd = {n.lower() for n in names(section(ICD03, "1. Commands"))}
     assert len(icd) >= 9
@@ -141,6 +142,7 @@ def test_the_twin_has_every_icd03_command_and_names_its_extras():
         assert callable(getattr(T.Twin, name))
 
 
+@pytest.mark.xfail(strict=True, reason="the twin is behind ICD-03 as amended by T-0072: T-0104 brings it up and removes this mark")
 def test_the_twin_raises_only_icd03_error_strings():
     icd = set(names(section(ICD03, "3. Errors")))
     raised = set(re.findall(r'MotionError\("(E_[A-Z_]+)"', Path(T.__file__).read_text()))

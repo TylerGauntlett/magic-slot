@@ -31,3 +31,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0067: the shell's assembly order is in the finding; the input/output bin goes on the top level → see `lanes/cad/findings/T-0067.md`
 - from T-0034: the build guide needs a way to flash the board without compiling → see `lanes/fw/findings/T-0034.md`
 - from T-0066 and T-0030: the architecture's "What it does" outline and the sys report's plain-words scope list can seed the user manual → see `docs/ARCHITECTURE.md`
+- from T-0039: guides are judged by a cold reader who sees only `release/`; say so in `STYLE.md` (T-0115) → see `lanes/qa/RECORD.md`
+- from T-0106: (own lane) eight format changes proposed, checker gaps (T-0115); chapter 10's tray steps can be written once T-0069 places the latch; chapter 12 waits on how the lids go on (T-0093) and what holds a pane → see `lanes/docs/findings/T-0106.md`
+- from T-0090: "Set up the Pi" is written twice, in B-001 and B-002; the setup guide should be the one place → see `lanes/qa/findings/T-0090.md`
+- from T-0103: the builder's guide can take part names and ids from `demo/components.json` → see `lanes/demo/findings/T-0103.md`

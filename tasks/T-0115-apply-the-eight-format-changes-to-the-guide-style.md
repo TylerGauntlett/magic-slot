@@ -1,0 +1,38 @@
+---
+id: T-0115
+title: Apply the eight format changes the first real chapters showed, and fix the guide checker
+lane: docs
+phase: F1
+status: todo
+priority: 2
+depends_on: []
+needs: none
+outputs: [release/guide/STYLE.md, lanes/docs/check_guides.py, release/guide/ASSEMBLY.md, lanes/docs/RECORD.md, lanes/docs/findings/T-0115.md]
+claimed_by:
+---
+
+## Goal
+
+T-0106 wrote 17 real steps and the format bent in eight places. Decide each, change `STYLE.md` and the checker to match, and bring the written steps into the result, before more chapters are written.
+
+## Context
+
+- `lanes/docs/findings/T-0106.md` ("Where the format bent", eight items; 13 of 17 **Do** lines run over 25 words)
+- Checker gaps: it does not see `S- not allocated`, its release test misses a backticked `OPEN`, its verb test only checks for a capital letter
+- Review of #86: the reader "is not asked to compile firmware" is cited to `STYLE.md`, which says only no solder and no mains (the rule is the fw report's); the qa report now defines the cold read (a reader who sees only `release/`)
+- `lanes/docs/LANE.md`, `lanes/docs/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] Each of the eight items is accepted, changed or refused in `STYLE.md`, with one line of reason in the finding
+- [ ] `check_guides.py` enforces what was accepted and closes the three gaps; a small test file proves each rule fails on a bad step
+- [ ] `STYLE.md` states the no-compile rule and the cold-read rule, citing the fw and qa reports
+- [ ] `ASSEMBLY.md` passes the changed checker; `lanes/docs/RECORD.md` is updated where the format changed and stays at Proposed
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261204-1903-synth from the findings merged on 2026-12-04.

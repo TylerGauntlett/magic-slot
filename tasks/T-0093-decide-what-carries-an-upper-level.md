@@ -38,3 +38,7 @@ Drawing the shell (T-0067) showed that an upper bin can be supported only along 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0067).
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+From T-0106 (writing the assembly steps): (1) an upper bin tips backward until its three clips are in, so one person must hold it with one hand and clip with the other, three times; whatever carries the upper level should let a bin stand by itself before it is fastened. (2) **Lids**: as drawn, five loose lid plates hang on the top guide rail by eight snaps with 0.8 mm barbs, the rail's centre is 15 mm from the back edge, and the mast's follower must enter the rail's slot as it comes down. The guide cannot say how to turn that over or lower it. Decide: a joint between lid pieces, or rail on the mast first and lids pressed on from above. Chapter 12 of `release/guide/ASSEMBLY.md` stops at an `OPEN` for it. (3) A bottom bin rests on its base only forward of 128 mm and is not fastened to it (read from the CAD source, not built).

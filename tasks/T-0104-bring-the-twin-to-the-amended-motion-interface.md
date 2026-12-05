@@ -37,3 +37,7 @@ ICD-03 changed under the twin (T-0072): four commands the twin lacks, two error 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1828-synth from the findings merged on 2026-12-04.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+**Do this first, it is one line:** `.github/workflows/sim-twin.yml` triggers only on `simulation/twin/**`, ICD-05 and itself, but the twin's tests read ICD-01 and ICD-03 from their text. Add both to the trigger paths. On `main` today the twin suite is 80 passed, 2 failed, 1 expected failure (the two failures are the missing `set_pocket_offset` and `E_NO_TOUCH`), and the `sim twin` check still shows green because it has not run since ICD-03 changed (found by T-0046). From T-0090: put the second-touch rule with a shared stored touch in the soak, to check `thresholds.md` section 9 at 0.035 to 0.050 mm of touch noise, if it fits; otherwise propose it.

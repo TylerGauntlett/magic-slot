@@ -42,3 +42,7 @@ From T-0023 (conflict 9): the twin reserves two scratch pockets on the top level
 
 - Treat the printing of a `name_only` card as unknown when choosing copies (`lanes/vision/findings/T-0073.md`).
 - Prefer the feed tray's level when choosing where to file: the bottom level costs about 5.5 s more per card on assumed speeds. The twin's data favours one scratch pocket per level (a three-card dig in 84 s against 125 s); see `lanes/sim/findings/T-0063.md`.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+From T-0090: on the twin's assumed speeds, 100 cards in 30 min (TH-T1) is met only if filing fills the top level first (35.3 min spread evenly); 18 s per card is now a mean, not a per-card limit. Make top-level-first the filing order, or show another order that meets TH-T1.

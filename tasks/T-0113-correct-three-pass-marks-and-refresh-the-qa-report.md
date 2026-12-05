@@ -1,0 +1,41 @@
+---
+id: T-0113
+title: Correct three pass marks that cannot work as written, and bring the qa report up to date
+lane: qa
+phase: F1
+status: todo
+priority: 1
+depends_on: []
+needs: none
+outputs: [lanes/qa/thresholds.md, lanes/qa/thresholds_calc.py, human/bench/B-002-pick-rig.md, lanes/qa/RECORD.md, lanes/qa/findings/T-0113.md]
+claimed_by:
+---
+
+## Goal
+
+Review of T-0090 found two new pass marks that a good machine would fail by chance, and the qa report (merged the same hour, written before T-0090) now describes thresholds that no longer exist.
+
+## Context
+
+- `lanes/qa/findings/T-0090.md`, `lanes/qa/findings/T-0039.md`
+- **TH-H4** (B-002 step 29): one touch after each of ten homes, pass at spread ≤ 0.05 mm. Touch noise alone at TH-H2's passing 0.030 mm gives an expected ten-reading spread near 0.09 mm (3.08 × sd, the page's own factor), so a perfect home reads as a fail
+- **TH-R2b**: "≤ 20 of 40 ordinary cards" sits at the CI mean (50.4 %); a 40-card sample exceeds it about 46 % of the time by chance
+- B-002 stage 2's table says S-020, S-023, S-026 and F-001 were "allocated in ADR-0012"; ADR-0012 says the next free number is S-019. They come from the old B-002, finding T-0022 and the bom report
+- Minor: `thresholds.md` gives 388 and 188 as shares of the 605 `name_only` cards (T-0073 counts them against 618 review items); line 240 still says "TH-R1's target"; the head-geometry push omits 0.07 N of spring travel
+- Stale in `lanes/qa/RECORD.md`: the key-marks table (TH-R1, TH-R2, TH-Y1 ±0.25, TH-H2), "three rows out of step", "do not run B-001 or B-002 from the requests as they are", the run-lock row (T-0078 merged), "82 twin tests" (80 pass, 2 fail on `main` until T-0104), the pointer to `thresholds.md` section 9 (now 10), the stage 2 list (lacks TH-H4, TH-E1, TH-Y7)
+- `lanes/qa/LANE.md`, `lanes/qa/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] TH-H4 is stated so that a head passing TH-H2 and a perfect home pass it (average several touches per home, or a mark net of touch noise), with the arithmetic in `thresholds_calc.py`; B-002 step 29 matches
+- [ ] TH-R2b's 40-card mark is record-only or set where a sample at the CI rate passes at least 19 times in 20, with the arithmetic shown
+- [ ] The provenance line and the three minor items are corrected
+- [ ] `lanes/qa/RECORD.md` agrees with `thresholds.md` and the bench requests on `main`; the status note at its top is removed; it stays at Proposed
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261204-1903-synth from the findings merged on 2026-12-04.

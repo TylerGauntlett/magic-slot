@@ -3,7 +3,7 @@ id: T-0079
 title: Export part meshes and an assembly manifest for the blueprint
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none
