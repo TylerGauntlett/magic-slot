@@ -10,12 +10,13 @@ B-001 photographs real cards; then the parameters are fitted (below) and the mod
 
 | File | What |
 | --- | --- |
-| `camera.py` | The model (`photograph`, `light_maps`, `defocus_sigma_px`, `card_outline_px`), the parameters (`Degradation`, `LEVELS`), and the adapter: `Camera.capture() -> Frame`, with `SyntheticCamera`, `TwinCamera` and an untested `PiCamera` |
+| `camera.py` | The model (`photograph`, `light_maps`, `defocus_sigma_px`, `card_outline_px`), the parameters (`Degradation`, `LEVELS`), and the adapter: `Camera.capture() -> Frame`, with `SyntheticCamera` and `TwinCamera` (the real camera is not here: ADR-0008, lane `vision`) |
 | `accuracy.py` | Scores the recognition prototype (`software/recognition/recog.py`) on this camera; `--sweep field=a,b,c` runs one parameter across a range |
-| `test_camera.py` | 17 tests: determinism, geometry against ADR-0006, light, the twin's camera, recognition through it |
+| `test_camera.py` | 19 tests: determinism, geometry against ADR-0006, light (including which side is bright, T-0157), the twin's camera, recognition through it |
 
 Needs `numpy`, `opencv-python`, `Pillow` (for the stand-in cards) and `tesseract` for the recognition test.
-Run `python3 -m pytest simulation/camera -q` (about 8 s).
+Run `python3 -m pytest simulation/camera -q` (about 8 s). CI runs it as `sim camera` (`.github/workflows/sim-camera.yml`)
+on every change to `simulation/camera/`, `simulation/twin/` or `software/recognition/`.
 
 ## The adapter
 
@@ -24,15 +25,14 @@ class Camera:
     def capture(self) -> Frame          # Frame.image: BGR uint8 array, the input of ICD-06 section 2
 ```
 
-- `PiCamera()` — the real one through Picamera2: full 4608 × 2592 sensor, manual focus at 1000 / 110 ≈ 9.1
-  dioptres (ADR-0006). Written from the Picamera2 manual as remembered, **never run** `[assumed]`.
 - `SyntheticCamera(card, level, seed, scale)` — photographs what `card()` returns (an image and a truth dict).
 - `TwinCamera(twin, source, level, seed, scale)` — the twin's station camera. It sees what
   `Twin.visible_printing()` reports (the lower card on the cup, at the station, lights on), a dark frame when the
   station lights are off and the empty station otherwise. `source(printing)` returns that printing's card image.
 
 `Frame.truth` (printing, pose, seed, capture number) is filled only by simulated cameras, for tests. The service
-must never read it. T-0043 writes the adapter into ADR-0008 and may rename it; this shape is the starting point.
+must never read it. The real camera, `Picamera2Camera`, is lane `vision`'s under ADR-0008 (proposed by T-0043); a
+`PiCamera` written here from memory and never run was deleted by T-0157.
 
 **Deterministic:** capture *n* of a camera with seed *s* draws from `numpy.random.default_rng([s, n])`, so the
 same seed gives the same bytes, and one extra picture in a test does not change any other.

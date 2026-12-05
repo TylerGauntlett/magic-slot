@@ -66,4 +66,14 @@ Move out of range
 Lost communication with MCU '%s'
 Shutdown due to webhooks request
 MSGS
+echo "=== FACTS: probe parameters TOUCH and B-002 rely on (T-0137)"
+# TOUCH's finding probe passes PROBE_SPEED=; [probe] samples_result is a choice of median or average. Klipper ignores
+# a parameter it does not read, so B-002's PROBE_ACCURACY must say PROBE_SPEED=, not SPEED= (checked in batch mode).
+while IFS= read -r src; do
+  if grep -qF -- "$src" "$K/klippy/extras/probe.py"; then echo "present: $src"; else echo "MISSING: $src"; missing=1; fi
+done <<'SRC'
+gcmd.get_float("PROBE_SPEED", self.speed, above=0.)
+config.getchoice('samples_result', atypes,
+if max(z_positions)-min(z_positions) > params['samples_tolerance']:
+SRC
 exit $missing

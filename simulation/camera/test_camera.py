@@ -201,3 +201,57 @@ def test_drop_in_for_synth_photograph_has_its_call_shape(stand_ins):
                                         scale=SCALE)
     assert img.dtype == np.uint8 and img.ndim == 3
     assert not math.isnan(float(img.mean()))
+
+
+# ---------------------------------------------------------------- which side is bright (T-0157)
+
+def _grey_photo(pose, glare=None):
+    """A uniform grey card through the camera with no noise, blur, tint or vignette: only light and glare remain."""
+    deg = C.LEVELS["expected"].replace(exposure_ev=0.0, tint=0.0, vignette=0.0, blur_px=0.0, full_well=1e12,
+                                       read_noise=0.0, jpeg_quality=100)
+    if glare is not None:
+        deg = deg.replace(glare=glare)
+    card = np.full((936, 672, 3), 128, np.uint8)
+    img, _ = C.photograph(card, deg, np.random.default_rng(0), scale=SCALE, pose=pose)
+    return img.astype(np.float32).mean(axis=2)
+
+
+def _side_means(img, pose):
+    """Mean brightness in a band just inside each long edge: (the +v edge, the -v edge), sampled where the model
+    says those edges are, so the test does not assume which image side is which."""
+    out = []
+    for v in (+1, -1):
+        u = np.linspace(-30, 30, 41)
+        vv = np.full_like(u, v * (C.CARD_MM[1] / 2 - 6))
+        pts, _ = C.card_points(pose, u, vv)
+        px = C.project(pts, SCALE)
+        out.append(float(np.mean([img[int(round(y)), int(round(x))] for x, y in px])))
+    return out
+
+
+def test_glare_appears_where_the_model_puts_it():
+    """tilt_x = 6 degrees: the light map puts the strips' mirror image near v = +31.5 mm. The picture must be bright
+    on that edge, not on the opposite one (review of #151: it was at image y about 75 instead of about 563)."""
+    pose = C.Pose(tilt_x_deg=6)
+    _, glare = C.light_maps(pose, C.LEVELS["expected"])
+    rows = glare.max(axis=1)
+    assert rows[-1] > 10 * rows[0]                                # the model: glare on the +v side
+    img = _grey_photo(pose)
+    plus, minus = _side_means(img, pose)
+    assert plus > minus + 30
+    # and in pixels: the +v edge of an untilted-yaw card lies at large image y
+    y_plus = C.project(C.card_points(pose, np.array([0.0]), np.array([31.5]))[0], SCALE)[0, 1]
+    assert y_plus > C.SENSOR_PX[1] * SCALE / 2
+    bright_y = np.unravel_index(np.argmax(img), img.shape)[0]
+    assert abs(bright_y - y_plus) < 60
+
+
+def test_an_off_centre_card_is_brighter_on_the_side_nearer_a_strip():
+    """A flat card moved +12 mm along world Y brings its +v edge nearer the +Y strip: that edge is lit more, in the
+    light map and in the picture. A mirrored map would light the far edge instead."""
+    pose = C.Pose(y_mm=12)
+    diffuse, _ = C.light_maps(pose, C.LEVELS["expected"])
+    assert diffuse[-1].mean() > diffuse[0].mean()                 # rows run v ascending
+    img = _grey_photo(pose, glare=0.0)
+    plus, minus = _side_means(img, pose)
+    assert plus > minus + 3

@@ -161,7 +161,6 @@ class Twin:
         self.rng = random.Random(self.params.seed)
         self.homed = False
         self.probe_locked = False         # a TOUCH failed and left the lift's frame shifted: motion refuses E_NOT_HOMED until HOME (T-0109)
-        self.crash_mm = 0.0               # ground truth: how far the last TOUCH EXPECT='s fast move was driven past what it met
         self.at: int | None = None        # pocket the head is over; None = in the well, or over the station
         self.at_station = False           # head holding the cup over the photo station
         self.lit = False                  # station lights on
@@ -339,20 +338,21 @@ class Twin:
 
     def touch(self, samples: int = 1, expect: float | None = None) -> float:
         """TOUCH [SAMPLES=n] [EXPECT=z]: lower until the contact switch trips, as machine.cfg's bounded TOUCH does
-        (ICD-03 section 1, finding T-0109). Returns the trip height in mm above the pocket floor (the top of whatever
-        stopped the head, plus the cards on the cup); `last_probe_z` holds the same trip in ICD-03's negative Z, which
-        the firmware publishes as `gcode_macro _CC` variable `touch_z` (`touch_z` here too).
+        (ICD-03 section 1, findings T-0109 and T-0137). Returns the trip height in mm above the pocket floor (the top of
+        whatever stopped the head, plus the cards on the cup); `last_probe_z` holds the same trip in ICD-03's negative
+        Z, which the firmware publishes as `gcode_macro _CC` variable `touch_z` (`touch_z` here too).
 
-        - **Bounded.** The probe never goes more than `touch_over` (2.0 mm) below this level's empty storage floor;
+        - **From travel height, two probes, the switch live in both** (T-0137): find the surface at `touch_fast`
+          (20 mm/s), rise `touch_back` (2.0 mm, never above travel height), measure at the touch speed. Whatever is
+          first in the way (a lodged card, a card stopped on a blocked mouth, a stack taller than the catalog says) is
+          met by the switch and read as the trip: nothing is ever lowered into a pocket with the switch ignored.
+        - **Bounded.** Neither probe goes more than `touch_over` (2.0 mm) below this level's empty storage floor;
           with `expect`, no more than `touch_below` (5.0 mm) below it. Past the bound: Klipper's "No trigger".
-        - **`expect`** (Z_motion, negative, the trip the service expects): the lift comes down at full speed to
-          `touch_margin` (3.0 mm) above it, then probes slowly. Outside [bound, travel height]: `E_BAD_PARAMETER`.
-          If something is higher than that (a lodged card, a card stopped on a blocked mouth, a stack that grew), the
-          fast move, a plain move nothing stops, runs into it; the probe then starts with its switch pressed:
-          Klipper's "Probe triggered prior to movement". `crash_mm` says how far past contact the lift was driven.
-        - **Already down:** it first rises 3 mm (never above travel height) and touches the same surface again.
-        - `samples` above 1: that many touches 2 mm apart, their mean returned; more than 0.05 mm apart twice
-          running is Klipper's refusal.
+        - **`expect`** (Z_motion, negative, the trip the service expects) only sets that bound. Outside [bound, travel
+          height]: `E_BAD_PARAMETER`.
+        - **Already down:** it first rises 3 mm (never above travel height) and measures the same surface again.
+        - `samples` above 1: that many measuring touches 2 mm apart, their mean returned; spread over
+          samples_tolerance (0.15 mm) twice running is Klipper's refusal.
         - **After any of the three probe errors** the lift's frame stays shifted, so every motion command refuses with
           `E_NOT_HOMED` until `home()` (`probe_locked`); `homed` still reads True, as Klipper's homed axes do.
         A re-touch does not pick (the service grips after it)."""
@@ -367,13 +367,13 @@ class Twin:
         tz = P.travel_z(pocket.level)
         lo = tz - lim.plunge - lim.touch_over             # the bound: this level's empty storage floor, less the overtravel
         z = self.z_mm
-        start = min(z + P.TOUCH_BACKOFF_MM, tz) if z < tz - 0.01 else z
-        fast = start
+        again = z < tz - 0.01                              # the head is already down: measure only
+        start = min(z + P.TOUCH_BACKOFF_MM, tz) if again else z
         if expect is not None:
             e = float(expect)
             if e < lo or e > tz:
                 raise MotionError("E_BAD_PARAMETER", "EXPECT outside this level's plunge")
-            lo, fast = max(lo, e - lim.touch_below), e + lim.touch_margin
+            lo = max(lo, e - lim.touch_below)
         if lo > start - 0.01:
             raise MotionError("E_BAD_PARAMETER", "EXPECT above the head")
         if start > z + 1e-9:                               # back off before a second touch
@@ -385,23 +385,21 @@ class Twin:
             height = self._landing(pocket) if trips else None
             if not trips:
                 self.events.append(("no_trigger", pocket.pocket_id, ()))
-        self.down, self.crash_mm = True, 0.0
+        self.down = True
         floor = self._floor_z(pocket)
         hit = floor + height if trips else None
-        if fast < start - 0.001:                           # TOUCH EXPECT=: the fast part, a plain lift move
-            if hit is not None and hit > fast + 1e-9:     # it meets something before it ends
-                self._charge("touch", M.move_s(dz=start - fast))
-                self._set_z(pocket, fast)
-                self._surface_mm, self.crash_mm = height, round(hit - fast, 4)
-                self.events.append(("fast_crash", pocket.pocket_id, tuple(c.uid for c in self.held)))
-                return self._probe_failed(TRIGGERED_PRIOR)
-            self._charge("touch", M.move_s(dz=start - fast))
-            start = fast
+        probe = M.touch_s if again else M.find_s          # the first probe: measuring (second touch) or finding
         if hit is None or hit < lo - 1e-9:                 # the probe reaches its bound
-            self._charge("touch", M.touch_s(start - lo))
+            self._charge("touch", probe(start - lo))
             self._set_z(pocket, lo)
             return self._probe_failed(NO_TRIGGER)
-        self._charge("touch", M.touch_s(start - hit))
+        if hit > start - 1e-9:                             # already pressed where the probe starts
+            self._surface_mm = height
+            return self._probe_failed(TRIGGERED_PRIOR)
+        self._charge("touch", probe(start - hit))
+        if not again:                                      # T-0137: rise touch_back (capped at travel height), measure slowly
+            rise = M.touch_rise_mm(start - hit)
+            self._charge("touch", M.move_s(dz=rise) + M.touch_s(rise))
         self._set_z(pocket, hit)
         self._surface_mm = height
         return self._samples(pocket, height, samples)
@@ -450,12 +448,10 @@ class Twin:
         noise = self.params.touch_noise_mm
         for attempt in range(P.SAMPLES_RETRIES + 1):
             if attempt:
-                self._charge("lift", M.lift_s(P.SAMPLE_RETRACT_MM))          # Klipper retracts and starts the whole set again
-                self._charge("touch", M.touch_s(P.SAMPLE_RETRACT_MM))
+                self._charge("touch", 2 * M.touch_s(P.SAMPLE_RETRACT_MM))    # Klipper retracts and starts the whole set again
             reads = [height + (self.rng.gauss(0, noise) if noise else 0.0)]
             for _ in range(samples - 1):
-                self._charge("lift", M.lift_s(P.SAMPLE_RETRACT_MM))
-                self._charge("touch", M.touch_s(P.SAMPLE_RETRACT_MM))
+                self._charge("touch", 2 * M.touch_s(P.SAMPLE_RETRACT_MM))    # up at [probe] lift_speed (= the touch speed), down again
                 reads.append(height + (self.rng.gauss(0, noise) if noise else 0.0))
             if samples == 1 or max(reads) - min(reads) <= P.SAMPLES_TOLERANCE_MM:
                 measured = sum(reads) / len(reads)

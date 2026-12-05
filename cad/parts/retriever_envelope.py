@@ -79,8 +79,10 @@ OVERHANG = S.half                                            # 76.8: mast centre
 X_WELL = -S.well_from_edge                                   # -37: mast centre with the head in the well [derived] ADR-0016
 X_LAST = S.last_col                                          # 612: mast centre at the last column [derived]
 MAST_Z0 = -S.trough + 3.0                                    # -64: foot of the mast and of the lift motor (section_check.py part 6)
-MAST_Z1 = MAST_Z0 + S.lift[NZ]["mast"]                       # 176: top of the one-piece mast, 240 mm for two levels [derived]
-SCREW_Z1 = MAST_Z1                                           # the screw ends level with the mast
+PASS_Z1 = MAST_Z0 + S.lift[NZ]["mast"]                       # 176: top of the screw and the umbilical, as section_check.py's
+                                                             # socket ledge check has them (`passing_top`) [derived]
+MAST_Z1 = MAST_Z0 + S.MAST_CUT[NZ]                           # 172: top of the column, cut to 236 mm for the cap (ADR-0016 Amendment 2)
+SCREW_Z1 = PASS_Z1                                           # the screw stays trimmed to 182 mm, its top where it was
 SCREW_Z0 = SCREW_Z1 - S.lift[NZ]["screw"]                    # -6: 182 mm screw [derived]
 MAST_Y = B.GUIDE_Y                                           # 229: mast centre, under the top guide rail (ADR-0016: 219 to 239)
 TRACK_Y, TRACK_TOP = B.TRACK_Y, -B.BASE_H + B.TRACK_Z0 + RAIL    # 165 rail centre; -11 rail top (bin_shell.py, T-0067)
@@ -98,7 +100,7 @@ NUT_FLANGE = 22.0     # mm flange of a T8 nut [assumed, not looked up]; T-0077 v
 NUT_ARM_T = 12.0      # mm height of the arm that carries the nut [assumed]
 COUPLER_D = 20.0      # mm [assumed] 5 to 8 mm flexible coupler
 WHEEL_T = 10.2        # mm V-wheel thickness [assumed, not looked up]
-FOLLOWER = (16.0, B.RAIL_SLOT - 1.0, 9.0)   # mm top follower on the mast cap: along the wall, across the slot (0.5 play a side), tall
+CAP_HALF = 8.0        # mm half of the mast cap and its follower along the wall (ADR-0016 Amendment 2, B5: x X +/- 8)
 CHAIN_W = 40.0        # mm room for the umbilical loop along the wall: two 20 mm radii (section_check.py BEND_R["z"])
 PULLEY_D, SHAFT_D = 16.0, 5.0  # mm flange of a 20-tooth GT2 pulley [assumed, not looked up]; NEMA 17 shaft [assumed]
 FINGER = (34.0, 4.0)  # mm tray release finger: off the cup centre along the wall (ADR-0016), and its width [assumed]
@@ -137,9 +139,16 @@ CART = {
                              MAST_Z0 + MOTOR_LEN, MAST_Z0 + MOTOR_LEN + COUPLER_L),
     "lift screw":           (SCREW_X - SCREW_D / 2, SCREW_X + SCREW_D / 2, sum(CORR_Y) / 2 - SCREW_D / 2, sum(CORR_Y) / 2 + SCREW_D / 2, SCREW_Z0, SCREW_Z1),
     "mast":                 (-RAIL / 2, RAIL / 2, MAST_Y - RAIL / 2, MAST_Y + RAIL / 2, MAST_Z0, MAST_Z1),
-    "mast umbilical":       (SCREW_X - CHAIN_W / 2, SCREW_X + CHAIN_W / 2, *CHAIN_Y, MAST_Z0 + MOTOR_LEN + COUPLER_L, MAST_Z1),
+    "mast umbilical":       (SCREW_X - CHAIN_W / 2, SCREW_X + CHAIN_W / 2, *CHAIN_Y, MAST_Z0 + MOTOR_LEN + COUPLER_L, PASS_Z1),
 }
-FOLLOWER_BOX = (-FOLLOWER[0] / 2, FOLLOWER[0] / 2, MAST_Y - FOLLOWER[1] / 2, MAST_Y + FOLLOWER[1] / 2, MAST_Z1, MAST_Z1 + FOLLOWER[2])
+# What rides the top guide rail (ADR-0016 Amendment 2, B2 and B5): a printed cap on the column's top (parts/mast_cap.py)
+# and, standing on it, a roller of two MR52ZZ bearings on a pin, beside a backstop tongue. "top follower" is the part in
+# the rail's bottom slot: it touches the slot's rear lip (y = 232) by design and nothing else. The drawn cap, pin and
+# bearings must stay inside these two boxes (checked in verify()).
+FOLLOWER = {
+    "mast cap":             (-CAP_HALF, CAP_HALF, MAST_Y - RAIL / 2, MAST_Y + RAIL / 2, MAST_Z1, S.CAP_BODY_TOP),
+    "top follower":         (-CAP_HALF, CAP_HALF, MAST_Y - B.RAIL_SLOT / 2 + 1.0, MAST_Y + B.RAIL_SLOT / 2, *S.ROLLER_Z),
+}
 # Riding the lift, in the corridor (z is measured from b):
 LIFT = {
     "lift plate":           (-PLATE / 2, PLATE / 2, *PLATE_Y, -MOTOR_LEN - 10.0, BAND),
@@ -187,7 +196,7 @@ def solid(bx):
 def retriever(x, b, cup_y, card=True):
     """Every envelope with the mast at x, the lift at b and the cup at cup_y: a list of (name, group, box)."""
     out = [(n, "cart", _shift(bx, x)) for n, bx in CART.items()]
-    out.append(("top follower", "cart", _shift(FOLLOWER_BOX, x)))
+    out += [(n, "cart", _shift(bx, x)) for n, bx in FOLLOWER.items()]
     out += [(n, "lift", _shift(bx, x, b)) for n, bx in LIFT.items()]
     out += [(n, "lift", _shift(bx, x, b)) for n, bx in BAND_PARTS.items()]
     out.append(("head", "head", _shift(head_box(cup_y, cup_y, b - HEAD_DROP, b), x)))
@@ -257,13 +266,8 @@ def pockets():
 
 
 def rail(yc, z_slot, up):
-    """A bought 2020 rail the whole length of the machine, slots drawn on the seat side and the opposite side."""
-    x0, x1 = B.top_rail_span()
-    r = B.rail_body(x0, x1, yc, z_slot, up, back_slot=up < 0)
-    far = z_slot + up * RAIL
-    r -= B.box(x0, x1, yc - B.RAIL_SLOT / 2, yc + B.RAIL_SLOT / 2, *sorted((far, far - up * B.RAIL_LIP)))
-    r -= B.box(x0, x1, yc - 5.5, yc + 5.5, *sorted((far - up * B.RAIL_LIP, far - up * 6.1)))
-    return r
+    """A bought 2020 rail the whole length of the machine, with the slots something uses (bin_shell.py)."""
+    return B.top_rail_body() if up < 0 else B.track_rail_body()
 
 
 # --- checks ---------------------------------------------------------------------------------------------------------
@@ -277,6 +281,7 @@ FLOORS = {            # the least clearance each envelope may have to anything p
     "beam root clamp": 1.0,   # the same, over the back edge of the pocket block
     "mast umbilical": 1.0,    # ADR-0016 puts it at y 230 to 240, 1 mm from the back panel
 }
+FLOORS["mast cap"] = 2.0                    # its top is 2.2 mm under the rail (section_check.py part 11): the rail may come down 1.9
 FLOORS["lift plate"] = P.LID_CLEARANCE_MM   # 1.9: its top edge is the top of the beam band, under the lid on the top level
 FLOOR_DEFAULT = S.GAP     # 2.0: everything else that passes something
 
@@ -302,6 +307,20 @@ def verify():
     assert abs(PLATE_Y[0] - (D + 16.0)) < 1e-6 and abs(S.L - (PLATE_Y[0] + 2.0 - ROW_FRONT)) < 1e-6, "lift plate is not where ADR-0016's section puts it"
     assert abs(b_travel(0) + BAND + P.LID_CLEARANCE_MM - H) < 0.02, "headroom stack differs from the twin"
     out["lift_positions_mm"] = {"lowest": round(B_MIN, 2), "travel_level_0": round(b_travel(0), 2), "highest": round(B_MAX, 2)}
+    # ADR-0016 Amendment 2 (T-0126, drawn by T-0147): the mast and the top guide's lever as section_check.py has them
+    assert abs((MAST_Z1 - MAST_Z0) - S.MAST_CUT[NZ]) < 1e-6 and abs(MAST_Z1 - S.mast_top) < 1e-6, "the mast column differs from section_check.py's MAST_CUT"
+    assert abs((PASS_Z1 - MAST_Z0) - S.lift[NZ]["mast"]) < 1e-6 and abs(PASS_Z1 - (S.SOCKET_Z0 - S.GAP)) < 1e-6, \
+        "the screw and the umbilical no longer top out where section_check.py's socket ledge check has them"
+    assert abs(FOLLOWER["mast cap"][5] - S.CAP_BODY_TOP) < 1e-6 and FOLLOWER["top follower"][4:] == S.ROLLER_Z, "the cap or the roller differs from section_check.py"
+    contact_z = S.RAIL_Z0 + S.LIP_T - S.LIP_LAND / 2                     # 181.625: where the roller meets the rear lip
+    lever = contact_z - (TRACK_TOP - RAIL / 2)                            # from the track rail's centre, about which the cart tips
+    assert abs(lever - S.GUIDE_H) < 0.05, f"section_check.py's GUIDE_H is {S.GUIDE_H}, the drawn lever of the top guide {lever:.3f}"
+    assert abs(B.RAIL_LEN - S.RAIL_LEN) < 1e-6 and abs(B.END_SEAT_L - S.SOCKET_L) < 1e-6, "the rails or sockets differ from section_check.py"
+    out["top_guide_lever_mm"] = round(lever, 3)
+    # the moment on an upper bin's shelf: shelf_sag() and section_check.py (ADR-0016 Amendment 2, B4: 1.49 N m)
+    moment = B.shelf_sag(B.build_shell())[1]
+    assert abs(moment - S.m_full) / S.m_full < 0.02, f"shelf_sag() takes {moment:.0f} N mm, section_check.py {S.m_full:.0f}"
+    out["shelf_moment_Nmm"] = {"shelf_sag()": round(moment), "section_check.py": round(S.m_full)}
 
     wall = B.wall_assembly()
     obstacles = [(tag, piece, s, B._bb(s)) for tag, piece, s in wall]
@@ -334,10 +353,69 @@ def verify():
                     gap = body.distance_to(s)
                 if gap < closest.get(name, (1e9,))[0]:
                     closest[name] = (gap, where, tag)
-    follower = solid(_span(FOLLOWER_BOX, X_WELL, X_LAST))
-    for tag, piece, s, sb in obstacles:
-        if _near(_bbt(_span(FOLLOWER_BOX, X_WELL, X_LAST)), sb):
-            assert B._common(follower, s) < eps, f"top follower hits {tag}"
+    # 1c. What rides the top guide rail (Amendment 2, B5), swept over the whole track travel: the cap clears everything by
+    #     the default floor; the follower touches the rear lip of the rail's bottom slot and nothing else, and stays
+    #     clear of both sockets.
+    lip_y = MAST_Y + B.RAIL_SLOT / 2
+    for name, bx in FOLLOWER.items():
+        swept = _span(bx, X_WELL, X_LAST)
+        body, bb = solid(swept), _bbt(swept)
+        for tag, piece, s, sb in obstacles:
+            if not _near(bb, sb, NEAR):
+                continue
+            assert B._common(body, s) < eps, f"{name} hits {tag} somewhere along the track"
+            gap = body.distance_to(s)
+            if name == "top follower" and tag == "top guide rail":
+                assert gap < 1e-6, "the follower does not reach the top guide rail's rear lip"
+                continue
+            if gap < closest.get(name, (1e9,))[0]:
+                closest[name] = (gap, "track travel", tag)
+    for x in (X_WELL, (X_WELL + X_LAST) / 2, X_LAST):
+        f = solid(_shift(FOLLOWER["top follower"], x))
+        assert B._common(Pos(0, 0.05, 0) * f, top_rail) > eps, "the follower does not bear on the slot's rear lip"
+        assert B._common(Pos(0, -(S.SLOT_W - S.BRG_OD) + 0.05, 0) * f, top_rail) < eps, "the follower has less play forward than the slot gives"
+    lv = (NZ - 1) * H
+    sockets = [("tower socket", Pos(-B.TOWER, 0, lv) * B._rail_socket("tower")),
+               ("cap socket", Pos(NX_BINS * B.W, 0, lv) * B._mirror(B._rail_socket("cap"), B.CAP))]
+    foll = solid(_span(FOLLOWER["top follower"], X_WELL, X_LAST))
+    out["follower_to_sockets_mm"] = {t: round(foll.distance_to(s), 2) for t, s in sockets}
+    assert min(out["follower_to_sockets_mm"].values()) >= 20.0, "the follower comes within 20 mm of a socket (section_check.py part 12)"
+
+    # 1d. The drawn cap, pin and roller (parts/mast_cap.py) inside their envelopes, on the real column, and doing their jobs.
+    import mast_cap as MC
+    sys.path.insert(0, str(_HERE.parent))
+    from bought import vslot2020
+    drawn = MC.in_place(X_WELL)
+    column = Pos(X_WELL - RAIL / 2, MAST_Y - RAIL / 2, MAST_Z0) * vslot2020.build(MAST_Z1 - MAST_Z0, "z")
+    room = solid(_shift(FOLLOWER["mast cap"], X_WELL)) + solid(_shift(FOLLOWER["top follower"], X_WELL)) + solid(_shift(CART["mast"], X_WELL))
+    for name, shape in drawn.items():
+        assert B._vol(shape - room) < eps, f"{name} stands outside the follower's envelopes"
+        assert B._common(shape, top_rail) < eps, f"{name} hits the top guide rail"
+        assert B._common(shape, column) < eps, f"{name} does not fit the column's slots"
+    cap_, pin_ = drawn["mast_cap"], drawn["follower_pin"]
+    assert B._common(cap_, pin_) < eps and B._common(Pos(0.05, 0, 0) * pin_, cap_) > eps, "the pin is not in its hole"
+    for k in ("follower_bearing_lower", "follower_bearing_upper"):
+        brg = drawn[k]
+        assert B._common(brg, cap_) < eps and B._common(brg, pin_) < eps, f"{k} does not sit free on the pin"
+        assert B._common(Pos(0, 0.05, 0) * brg, top_rail) > eps, f"{k} does not touch the rear lip"
+    tongue_gap = cap_.distance_to(top_rail)
+    assert abs(tongue_gap - MC.BACKSTOP) < 1e-3, f"the backstop tongue is {tongue_gap:.3f} mm from the lip, not {MC.BACKSTOP}"
+    down = Pos(0, 0, -S.rail_down) * top_rail                             # the rail may come down 1.9 mm (section_check.py part 11)
+    assert all(B._common(v, down) < eps for v in drawn.values()), f"the rail cannot come down {S.rail_down:.1f} mm onto the follower"
+    out["mast_cap_mm3"] = round(cap_.volume, 1)
+    out["backstop_to_lip_mm"] = round(tongue_gap, 3)
+
+    # 1e. The tower socket's printing gusset (B5) and the lift screw: the screw passes under the front web with the mast in
+    #     the well. The drawn gusset must clear it by the default floor; a gusset along the whole web deeper than 2 mm
+    #     would hit it (review of #129), and this file must keep finding that.
+    gusset = Pos(-B.TOWER, 0, (NZ - 1) * H) * B.socket_gusset()
+    screw = solid(_shift(CART["lift screw"], X_WELL))
+    out["gusset_to_lift_screw_mm"] = round(gusset.distance_to(screw), 2)
+    assert out["gusset_to_lift_screw_mm"] >= FLOOR_DEFAULT, "the tower socket's gusset comes too near the lift screw"
+    web_y = MAST_Y - RAIL / 2
+    ledge_z0 = NZ * H - RAIL - B.SOCKET_WALL
+    deep = B.box(-B.TOWER + SHELL, -B.TOWER + SHELL + B.END_SEAT_L, web_y - B.SOCKET_WALL, web_y, ledge_z0 - 2.5, ledge_z0)
+    assert B._common(deep, screw) > eps, "what-if: a gusset the whole length of the web, 2.5 mm deep, now clears the lift screw; re-read the review of #129"
     out["pairs_checked"] = checked
     tight = [f"{name} comes within {gap:.2f} mm of {tag} ({where}); at least {FLOORS.get(name, FLOOR_DEFAULT)} mm is wanted"
              for name, (gap, where, tag) in closest.items() if gap < FLOORS.get(name, FLOOR_DEFAULT) - ROUND]
@@ -434,7 +512,9 @@ def _checked_once():
     import hashlib
     import tempfile
     digest = hashlib.sha256()
-    for path in (Path(__file__), Path(B.__file__), Path(PS.__file__), Path(P.__file__), Path(B.T.__file__), _SECTION):
+    for path in (Path(__file__), Path(B.__file__), Path(PS.__file__), Path(P.__file__), Path(B.T.__file__), _SECTION,
+                 _HERE / "mast_cap.py", _HERE.parent / "bought" / "mr52zz.py", _HERE.parent / "bought" / "dowel.py",
+                 _HERE.parent / "bought" / "vslot2020.py"):
         digest.update(path.read_bytes())
     marker = Path(tempfile.gettempdir()) / f"magic-slot-retriever-{digest.hexdigest()[:20]}.verified"
     if not marker.exists():
