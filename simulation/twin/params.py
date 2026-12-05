@@ -55,7 +55,7 @@ TRAY_POCKETS = (28, 29, 30)    # [assumed] ADR-0015 addendum 2: feed, retrieved 
 # (63.5 mm wide, 47 mm clear). Levels are changed in a floorless lift tower at the left end of the wall.
 HEAD_DROP_MM = 40.0            # [assumed] relaxed cup lip below the underside of the beam: reaches an empty pocket's floor with the beam 1 mm over the walls
 BEAM_BAND_MM = 15.0            # [assumed] height kept for the beam, its guide and the reach belt above the walls
-CARD_CLEARANCE_MM = 1.5        # [assumed] held card above the wall tops when travelling (curl, sag); B-002 informs it
+CARD_CLEARANCE_MM = 2.0        # [assumed] held card above the wall tops when travelling (curl, sag); B-002 informs it
 LID_CLEARANCE_MM = 1.9         # [derived] what is left of the headroom: PITCH_Z - 40.8 - 2.0 - 0.3 - 40.0 - 15.0
 ENCLOSURE_TOWER_MM = 120.0     # [assumed] width of the lift tower at the left end: the well where levels are changed, park and home
 ENCLOSURE_ENDCAP_MM = 50.0     # [assumed] width of the cap at the right end: room for the lift carriage's overhang past the last column
