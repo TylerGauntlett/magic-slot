@@ -3,13 +3,13 @@ id: T-0155
 title: Decide how the wall grows one 1 × 2 column at a time (R10, R12, R15, R16)
 lane: sys
 phase: F2
-status: todo
+status: claimed
 priority: 1
 model: fable
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0027-wall-grows-by-columns.md, docs/ARCHITECTURE.md, lanes/sys/findings/T-0155.md]
-claimed_by:
+claimed_by: R-20261205-1825-worker
 ---
 
 ## Goal
