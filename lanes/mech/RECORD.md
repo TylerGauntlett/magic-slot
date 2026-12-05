@@ -6,6 +6,13 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-0156-synth, 2026-12-05).** Two of Tyler's overrides of 2026-12-05 change this report
+> (`human/REVIEW.md` section 0). O-1: the outside walls come off, held by magnets (T-0070 decides which and that none
+> carries load; ADR-0018). O-3: "the top rail visually doesn't do anything" and the rails do not visibly connect
+> (T-0126: the follower and the rail joints, ADR-0016 Amendment 2). From T-0077: 2020 second moment 6,531 mm⁴, stock
+> lengths 800 and 250 mm, the registered tube fails the 15 mm loop. From T-0081: every move clears the drawn machine;
+> 0.38 mm under the ceiling after `HOME`.
+
 > **Status note (R-20261204-1503-synth, 2026-12-04).** ADR-0016 is merged, so decisions 2 and 3 describe the
 > machine as decided. Three things have moved since this report was written; the next mech report refresh folds
 > them in:

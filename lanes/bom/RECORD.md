@@ -6,6 +6,11 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-0156-synth, 2026-12-05).** T-0077 looked up the ADR-0016 parts: every one has a stocked
+> source; the registered tube S-011 must be swapped (rated 15.9 mm bend radius, "Not Rated for Vacuum"); rails and
+> column come from two 1.5 m bars cut by hand unless a cut-to-length source is found. Nothing was added to the
+> register (T-0086 does). Tyler's overrides O-1 and O-2 will add magnets and a screen.
+
 ## Summary
 
 The bom lane decides what is bought, from whom, and what it costs. It keeps one parts register

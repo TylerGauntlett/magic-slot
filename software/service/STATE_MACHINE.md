@@ -1,6 +1,6 @@
 # The service's pick-and-place state machine
 
-Status: **Proposed** (T-0059, 2026-12-04). Owner: `app`. Incremental tier: detail under the app lane's headline
+Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05). Owner: `app`. Incremental tier: detail under the app lane's headline
 decisions, reviewed by the synthesizer.
 
 The firmware can move, grip and touch, but it cannot decide anything from what it has just measured (finding
@@ -18,7 +18,10 @@ python3 software/service/soak_report.py      # the table in section 9
 ```
 
 `pickplace.py` is a model for checking this document, not the service. It has no Moonraker client, no camera and
-no web API.
+no web API. It runs on the enclosed machine of ADR-0015 and ADR-0016 (ICD-01 section 3): feed, retrieved and reject
+piles on front trays 28, 29 and 30, scratch pockets 20 and 21, the photo station at position 19 with the camera bay
+below it at position 1. `test_icd03.py` holds every firmware command it sends to ICD-03 section 1, and every error
+name it or its tests use to ICD-03 section 3.
 
 ## 1. What the machine can sense
 
@@ -31,15 +34,15 @@ These are the only inputs. The right-hand column is where each comes from.
 | Camera | The printing of the card over the photo station, or "no match" | ICD-06; the station is passed only on the way out of the feed tray and during a re-verify (ADR-0013) |
 | Motion error | A command was refused, timed out, or the firmware shut down | Moonraker error text, `notify_klippy_shutdown` (finding T-0015) |
 | Homed | Whether the firmware still knows where the axes are | `toolhead.homed_axes` |
-| Tray seated | Each of the three front trays (feed, retrieved, reject) is pushed fully in | A switch per tray (ADR-0015 addendum 2). **No lane has specified it yet**; see the finding |
+| Tray seated | Each of the three front trays (feed, retrieved, reject) is pushed fully in, within 0.7 mm [assumed, ADR-0015] | A switch per tray, read by the Pi (ADR-0015 addendum 2; the twin's `tray_seated`). Read as a level before every cycle, and as events (`tray_opened`, `tray_closed`) |
 
 A touch is sorted into one of five classes. `t` is one card, 0.305 mm [verified: https://mtg.wiki/page/Card, 2026-12-01, via `simulation/twin/params.py`].
 
 | Class | Test | Meaning |
 | --- | --- | --- |
-| `mouth` | above 43.5 mm (halfway between a full pocket and the pocket mouth, as the reference controller) [assumed] | Something is lodged in the pocket mouth |
+| `mouth` | above halfway between a full pocket (100 cards, 30.5 mm) and that pocket's wall top: **34.15 mm** for a storage pocket, **33.25 mm** for a tray, whose pile sits 1.8 mm higher [derived from assumed values in `simulation/twin/params.py`; `pickplace.in_mouth_mm`] | Something is lodged in the pocket mouth |
 | `floor` | below `t`/2 with an empty cup | The pocket is empty |
-| `match` | within `t`/2 = 0.1525 mm of the expected height [assumed; T-0020 owns the threshold] | As expected |
+| `match` | within 0.15 mm of the expected height [assumed: `lanes/qa/thresholds.md` TH-H1, stated in ICD-05 section 3.6] | As expected |
 | `mismatch` | anything else, **on two touches in a row** | The pocket holds more or fewer cards than expected; the difference is rounded to whole cards |
 | `unknown` | no expectation exists (the feed pile after its tray was opened) | Nothing to compare with |
 
@@ -80,11 +83,12 @@ Every job is a sequence of **card cycles**: take the top card of one pocket and 
 The firmware commands per cycle, using the names of finding T-0015 and the twin (ICD-03 will fix them):
 
 ```
-GOTO_POCKET src · TOUCH · GRIP · LIFT · [GOTO_STATION · capture] · GOTO_POCKET dst · TOUCH · RELEASE · LIFT
+GOTO_POCKET src · TOUCH · GRIP · LIFT · [GOTO_STATION · LIGHTS ON=1 · capture · LIGHTS ON=0] · GOTO_POCKET dst · TOUCH · RELEASE · LIFT
 ```
 
-Two commands here do not exist in any firmware document yet: `LIFT` (the twin has it; T-0041 asked for it) and
-`GOTO_STATION`.
+All of them are ICD-03 section 1 commands. On the enclosed machine the camera reads a card only over the station
+with the lights on; skip either and every card reads "no match" and goes to the reject tray
+(`test_without_the_station_or_the_lights_every_card_goes_to_reject`).
 
 **When the catalog is written.** Exactly one transaction per cycle, after `RELEASE` and `LIFT` at the
 destination. It contains the `move_log` row, the `ident_log` row for a photographed card, the destination's new
@@ -102,22 +106,22 @@ journal says it is in the air.
 | `BOOT` | `journal_found` | `RECOVER` | Service start, a cycle is recorded | Go to section 7 | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `IDLE` | `start` | `TO_SRC` | A job asks for a cycle; all trays seated; neither pocket suspect (or the cycle is a `reverify`/`resolve`, or forced by a person) | `GOTO_POCKET src`, `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty` |
 | `IDLE` | `refused_suspect` | `IDLE` | Source or destination is suspect | Refuse; the job gets `suspect` | `test_rule4_a_suspect_pocket_is_not_picked_from_or_filed_onto` |
-| `IDLE` | `tray_open` | `TRAY_OPEN` | A tray switch opens | Forget that tray pocket's height; refuse cycles | `test_a_tray_open_stops_cycles_and_forgets_that_piles_height` |
+| `IDLE` | `tray_open` | `TRAY_OPEN` | A tray switch opens, or reads open before a cycle (a tray whose latch missed) | Forget that tray pocket's height; refuse cycles | `test_a_tray_open_stops_cycles_and_forgets_that_piles_height`, `test_a_tray_that_did_not_latch_is_read_from_its_switch_and_stops_cycles` |
 | `TRAY_OPEN` | `trays_seated` | `IDLE` | All trays seated again | none | `test_a_tray_open_stops_cycles_and_forgets_that_piles_height` |
 | `TO_SRC` | `touch_ok` | `GRIP` | Touch is `match` or `unknown`; or `mismatch` on the feed tray (mark the pocket that received its last card, carry on); or any height during `reverify`/`resolve`/forced | Write journal `picking` with the measured height; `GRIP`; `LIFT` | `test_retrieve_digs_delivers_and_restores`, `test_rule3_feed_pile_low_marks_where_its_last_card_went` |
 | `TO_SRC` | `touch_mismatch` | `IDLE` | `mismatch` (or an unexpected `floor`) on a catalogued pocket | `LIFT` without gripping; mark the source **and the pocket that received the last card taken from it** suspect (`height_mismatch`); job gets `suspect` | `test_rule3_source_low_marks_the_source_and_the_last_receiver` |
 | `TO_SRC` | `touch_mouth` | `IDLE` | `mouth` | `LIFT`; mark the source suspect (`jam`); job gets `jam_at_source` | `test_jam_found_at_a_source_marks_it_and_moves_nothing` |
 | `TO_SRC` | `touch_floor_input` | `IDLE` | `floor` on the feed tray | `LIFT`; job gets `input_empty`. **This is how intake ends** | `test_intake_ends_when_the_feed_pile_is_empty` |
 | `TO_SRC` | `touch_floor_reverify` | `IDLE` | `floor` during `reverify` | `LIFT`; the pocket has been emptied (section 6) | `test_reverify_corrects_a_pocket_and_clears_it` |
-| `TO_SRC` | `touch_floor_empty` | `IDLE` | `floor` where the catalog also has no card, or during `resolve`/forced | `LIFT`; job gets `empty` | not exercised: the jobs in the model check the catalog before starting |
+| `TO_SRC` | `touch_floor_empty` | `IDLE` | `floor` where the catalog also has no card, or during `resolve`/forced | `LIFT`; job gets `empty` | `test_a_forced_move_that_finds_the_floor_stops_with_empty` |
 | `TO_SRC` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_motion_error_before_anything_is_gripped_just_rehomes` |
 | `GRIP` | `vacuum_ok` | `CARRY` | Vacuum present after `LIFT` | Lower the source's stored height by one card; journal `carrying` | `test_retrieve_digs_delivers_and_restores` |
 | `GRIP` | `no_vacuum_retry` | `TO_SRC` | No vacuum; fewer than 3 attempts [assumed] | `RELEASE`; `TOUCH` again | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket` |
 | `GRIP` | `no_vacuum_final` | `IDLE` | No vacuum on the third attempt | `RELEASE`; clear journal; mark the source suspect (`pick_failed`; not the feed tray); job gets `missed` | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket` |
-| `GRIP` | `motion_error` | `RECOVER` | A command failed | Section 7 | not exercised: the twin's grip and lift cannot fail here |
-| `CARRY` | `at_station` | `STATION` | Kind passes the camera and no photo is recorded yet | `GOTO_STATION`; settle; capture; ICD-06 | `test_intake_ends_when_the_feed_pile_is_empty` |
+| `GRIP` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_firmware_shutdown_while_gripping_finds_the_card_at_its_source` |
+| `CARRY` | `at_station` | `STATION` | Kind passes the camera and no photo is recorded yet; `GOTO_STATION` done | Check vacuum; `LIGHTS ON=1`; settle; capture; ICD-06; `LIGHTS ON=0` | `test_intake_goes_to_the_station_and_lights_up_before_reading_the_card` |
 | `CARRY` | `travel` | `TO_DST` | `transfer`, or the photo is already in the journal | `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_retrieve_digs_delivers_and_restores` |
-| `CARRY` | `motion_error` | `RECOVER` | `GOTO_STATION` failed | Section 7 | not exercised: the twin has no station move (T-0063) |
+| `CARRY` | `motion_error` | `RECOVER` | `GOTO_STATION` failed | Section 7 | `test_station_move_refused_with_the_card_held_resumes_through_recovery` |
 | `STATION` | `identified` | `TO_DST` | ICD-06 returns a printing above its threshold | The planner chooses the destination; journal the printing and destination; `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty` |
 | `STATION` | `unidentified` | `TO_DST` | No match, low confidence, or the camera failed | Destination becomes the reject tray; journal it | `test_a_card_the_camera_cannot_identify_goes_to_the_reject_tray` |
 | `STATION` | `vacuum_lost` | `LOOSE` | No vacuum at the station | Section 5, loose card | `test_a_card_dropped_on_the_way_to_the_photo_is_noticed_at_the_station` |
@@ -125,18 +129,18 @@ journal says it is in the air.
 | `TO_DST` | `placed_mismatch` | `IDLE` | Touch is `mismatch` | `RELEASE`; `LIFT`; mark the destination suspect (`height_mismatch`); if it read high, mark the source too (not the feed tray) and lower the source's stored height by the extra cards; write the transaction. Then the job applies section 5 | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `TO_DST` | `vacuum_lost` | `LOOSE` | No vacuum above the destination, before lowering | Section 5, loose card | `test_a_card_dropped_in_transit_is_noticed_before_the_place` |
 | `TO_DST` | `touch_mouth_card_lost` | `JAMMED` | `mouth`, and the vacuum is gone: the pocket mouth stripped the card off | `RELEASE`; `LIFT`; mark the destination suspect (`jam`); journal `jammed`. **Nothing is logged**; job gets `jam` | `test_jam_waits_for_a_person_then_logs_the_move` |
-| `TO_DST` | `touch_mouth_card_held` | `TO_DST` | `mouth`, card still on the cup, first time | `LIFT`; approach again (a fresh `GOTO_POCKET` re-centres the head) | not exercised: the twin always strips the card at a blocked mouth |
-| `TO_DST` | `divert_to_reject` | `TO_DST` | `mouth`, card still held, second time | Mark the destination suspect (`obstructed`); the destination becomes the reject tray | not exercised: as above |
-| `TO_DST` | `reject_blocked` | `JAMMED` | The reject tray is blocked as well | Lower, `RELEASE`, `LIFT`; journal `jammed` | not exercised: as above |
+| `TO_DST` | `touch_mouth_card_held` | `TO_DST` | `mouth`, card still on the cup, first time | `LIFT`; approach again (a fresh `GOTO_POCKET` re-centres the head) | `test_a_blocked_mouth_is_tried_again_and_the_card_placed` |
+| `TO_DST` | `divert_to_reject` | `TO_DST` | `mouth`, card still held, second time | Mark the destination suspect (`obstructed`); the destination becomes the reject tray | `test_a_mouth_blocked_twice_diverts_the_card_to_the_reject_tray` |
+| `TO_DST` | `reject_blocked` | `JAMMED` | The reject tray is blocked as well | Mark it suspect (`obstructed`); lower, `RELEASE`, `LIFT`; journal `jammed` | `test_reject_tray_blocked_as_well_waits_for_a_person` |
 | `TO_DST` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers` |
 | `IDLE` | `one_high_after_transfer` | `CONFIRM` | A `transfer` between two trusted pockets was placed one card high | `GOTO_POCKET src`, `TOUCH`, `LIFT` | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_confirms_double` | `IDLE` | The source reads two cards lower than before the pick | Write a `correction` moving the next card of the source to just under the moved card; append `verified` (`double_confirmed`) for both pockets | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_denies_double` | `IDLE` | The source reads exactly one card lower | Append `verified` (`height_ok`) for the source; the destination stays suspect | `test_rule2_one_high_but_the_source_disagrees_leaves_the_destination_suspect` |
 | `CONFIRM` | `source_unclear` | `IDLE` | Anything else | Both stay suspect | `test_rule2_one_high_but_the_source_disagrees_leaves_the_destination_suspect` |
-| `CONFIRM` | `motion_error` | `RECOVER` | A command failed | Section 7; both stay suspect | not exercised: one probe; same path as the row for `TO_SRC` |
-| `JAMMED` | `person_cleared` | `IDLE` | The person says what they did, and a touch of the pocket agrees | Section 5, jam | `test_jam_waits_for_a_person_then_logs_the_move`, `test_jam_cleared_by_taking_the_card_out` |
+| `CONFIRM` | `motion_error` | `RECOVER` | A command failed | Section 7; both stay suspect | `test_motion_error_during_the_confirming_touch_leaves_both_pockets_suspect` |
+| `JAMMED` | `person_cleared` | `IDLE` | The person says what they did, a touch of the pocket agrees, and the pocket was suspect only for this incident (`jam`, or `obstructed` on a blocked reject tray) | Section 5, jam | `test_jam_waits_for_a_person_then_logs_the_move`, `test_jam_cleared_by_taking_the_card_out`, `test_reject_tray_blocked_as_well_waits_for_a_person` |
 | `JAMMED` | `person_cleared_unverified` | `IDLE` | The touch does not agree | The catalog is written as the person said; the pocket stays suspect and the source is marked too | `test_jam_cleared_wrongly_leaves_the_pocket_suspect`, `test_double_pick_that_then_jams_marks_the_source_as_well` |
-| `JAMMED` | `motion_error` | `RECOVER` | The confirming touch failed | Section 7; the pocket stays suspect | not exercised: one probe; same path as the row for `TO_SRC` |
+| `JAMMED` | `motion_error` | `RECOVER` | The confirming touch failed | Section 7; the pocket stays suspect | `test_motion_error_during_the_touch_after_a_jam_leaves_the_pocket_suspect` |
 | `LOOSE` | `person_confirmed` | `IDLE` | The person has looked for the card | Clear the journal; `HOME` | `test_a_card_dropped_in_transit_is_noticed_before_the_place` |
 | `RECOVER` | `nothing_in_flight` | `IDLE` | No journal row | `HOME` | `test_motion_error_before_anything_is_gripped_just_rehomes` |
 | `RECOVER` | `still_waiting` | `JAMMED` | Journal phase is `jammed` | `HOME`; show the prompt again | `test_jam_waits_for_a_person_then_logs_the_move` |
@@ -266,9 +270,10 @@ A destination that was not yet chosen (intake, before the photo) is not touched.
 
 ICD-05 section 3.6 carries the same table (T-0075; its first draft marked both pockets suspect after any fault).
 Two touches settle most cases, and a suspect pocket costs a re-verify. The pockets are marked only when a height is unexplained.
-`test_power_loss_at_any_point_ends_consistent_after_the_prompts` cuts the power at six points of a transfer, with
-the card falling where the head is or into the corridor, and checks that the catalog matches the machine after
-the person has answered whatever prompt appeared.
+`test_power_loss_at_any_point_ends_consistent_after_the_prompts` cuts the power (the twin's `power_loss`) at six
+points of a transfer, with the card falling where the head is or between pockets, and checks that the catalog
+matches the machine after the person has answered whatever prompt appeared.
+`test_power_loss_at_the_station_drops_the_card_where_no_pocket_is` does the same over the photo station.
 
 Not covered, and passed to other lanes in the finding: the head may be down inside a pocket when power returns,
 and the lift may have sunk (ADR-0003, B-002). `HOME` must be safe from that position. That is the firmware's
@@ -299,29 +304,36 @@ resolved by height alone and the app must ask. That screen flow belongs to the a
 
 ## 9. What the soak shows
 
-`soak_report.py` runs the same job as `simulation/twin/soak.py` (300 cards in, 15 pulled) through this machine,
-then re-verifies every suspect pocket. Averages over 20 seeds. Fault rates are the twin's `ASSUMED_RATES` (missed
-2 %, double 1 %, jam 0.5 %), invented round numbers [assumed]. The table says what the logic does at those rates,
-nothing about the real machine. [measured: this session, `python3 software/service/soak_report.py`]
+`soak_report.py` runs the same job as `simulation/twin/soak.py` (300 cards in, 15 pulled) through this machine on
+the enclosed layout, then re-verifies every suspect pocket. Averages over 20 seeds. Fault rates are the twin's
+`ASSUMED_RATES` (missed 2 %, double 1 %, jam 0.5 %), invented round numbers [assumed]. The table says what the logic
+does at those rates, nothing about the real machine. [measured: T-0092 run, `python3 software/service/soak_report.py`]
 
 | touch noise (mm, 1 sigma) | doubles | missed | jams | suspect before re-verify | wrong and unmarked before | suspect after | wrong after |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.0 | 5.30 | 9.80 | 2.85 | 0.00 | 0.00 | 0.00 | 0.00 |
-| 0.02 | 5.30 | 11.30 | 3.65 | 0.15 | 0.00 | 0.00 | 0.00 |
-| 0.03 | 5.10 | 11.15 | 3.45 | 0.15 | 0.00 | 0.00 | 0.00 |
-| 0.05 | 4.20 | 9.95 | 2.05 | 4.00 | 0.35 | 0.00 | 0.35 |
+| 0.0 | 5.85 | 11.65 | 2.55 | 0.10 | 0.00 | 0.00 | 0.00 |
+| 0.02 | 6.05 | 10.90 | 2.85 | 0.00 | 0.00 | 0.00 | 0.00 |
+| 0.03 | 5.85 | 10.50 | 2.75 | 0.05 | 0.00 | 0.00 | 0.00 |
+| 0.05 | 4.40 | 10.05 | 2.90 | 4.60 | 0.60 | 0.25 | 0.60 |
 
 - Up to 0.03 mm the catalog ends exactly right in all 20 runs, and almost no pocket is ever suspect. The reference
   controller, which marks and carries on, ends the same job with 13.6 suspect pockets (finding T-0041).
-- At 0.05 mm a noisy touch occasionally hides a real double (0.35 wrong pockets per run that nothing marked). No
-  rule here can fix that: it is the measurement. T-0041's proposed bench threshold of 0.03 mm (1 sigma) stands.
+- At 0.05 mm a noisy touch occasionally hides a real double (0.60 wrong pockets per run that nothing marked). No
+  rule here can fix that: it is the measurement. `lanes/qa/thresholds.md` TH-H2 fails a head above 0.050 mm and
+  passes 0.030 to 0.050 only with a median of three touches.
+- The 0.05 mm row moved from the open-wall run (T-0059: 4.00 suspect, 0.35 wrong, 0.00 suspect after) for two
+  reasons: the threshold is now TH-H1's 0.15 mm instead of half a card, 0.1525 mm (with the old figure the same
+  enclosed run gives 3.80, 0.50 and 0.00), and the twin's random stream differs on another layout. The 0.25
+  suspect after is the soak's own limit: in 2 of 20 runs its re-verify loop found no two empty, trusted pockets left.
 
 ## 10. Limits
 
 - Every number is [assumed] except the card thickness. Thresholds belong to T-0020; rates and noise to B-002.
 - Whether a touch with a card on the cup can tell one card from two is contact physics (the bellows may compress).
   Rules 2 and 6 depend on it. B-002 measures it (finding T-0041 asked for this).
-- The twin has no photo station, no tray switches, no power loss and no card that stays on the cup at a blocked
-  mouth. The tests stand in for the first three from outside the twin; eight rows of section 4 are marked not exercised.
+- Every row of section 4 is exercised against the twin since T-0092, which added the photo station, the tray
+  switches, power loss and a card that stays on the cup at a blocked mouth (T-0063). The twin is still not
+  evidence for contact physics: whether a blocked mouth really leaves the card on the cup is B-002's question.
+- The "specified but not in the model" table of section 4 still holds: the model runs one command at a time.
 - Three states of the world are indistinguishable by height and are treated alike: a double pick, a card someone
   added by hand, and a pocket that was already one card off.

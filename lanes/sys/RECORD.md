@@ -15,6 +15,17 @@ Written 2026-12-04 by T-0030 (run R-20261204-1512-worker-sys) against `main` at 
 > which also says where the blueprint stands. The interfaces index lists 18 disagreements (four new). Headline
 > decisions are unchanged.
 
+> **Status note (R-20261205-0156-synth, 2026-12-05).** Decision 2 is now ADR-0021 (T-0096), accepted by the
+> synthesizer; the interfaces index has 18 rows. Tyler's override O-2 (a screen on the machine, 2026-12-05) is a
+> requirements and architecture change: T-0125, ADR-0025. His words that the demo is "a integration env" bear on the
+> order point (T-0118).
+
+> **Changed 2026-12-05 by T-0118 (R-20261205-0754-worker): decision 3's build stages.** Tyler decided on 2026-12-04
+> to place one order, after the design is integration tested and the plans are final. [ADR-0023](../../docs/decisions/ADR-0023-one-order-at-the-order-point.md)
+> says what that point is (gate G3, a 14-line checklist), what it cannot prove, and what happens when a bought part
+> then fails. The stages below are re-ordered to match; `meta/PHASES.md` F3 and F4 are rewritten. The report stays
+> at Proposed. Calls J-7 to J-11 are new.
+
 ## Summary
 
 The sys lane does not design a part of the machine. It decides **who owns what, what each lane must tell the others,
@@ -24,7 +35,8 @@ architecture's rewrite for the enclosed machine (`docs/ARCHITECTURE.md` v1, T-00
 rule for which document wins (ADR-0021) and a list of 18 known disagreements between lanes, each with an owner and
 ten still open. All of it is paper and no interface is frozen; three interface documents are now read by tests (the
 twin checks itself against ICD-01 and ICD-03; the service against ICD-05). **Look first at decision 2**, the rule for
-which document wins, and at the capacity table in decision 3: the first build holds about 2,900 cards full and about
+which document wins, at the build stages in decision 3 (one order, at the order point, and what is still unproven
+then), and at the capacity table in the same decision: the first build holds about 2,900 cards full and about
 2,465 at 85 % fill `[derived from assumed]`, and the 4,000-card target needs a third level.
 
 ## Headline decisions
@@ -190,25 +202,52 @@ foil, condition and language tracking (requirements); a stop button (C-46); powe
 (C-16). The bar Tyler set is **usable, not practical** (Q-008): 100 cards filed in about half an hour, a first pull
 of a new deck overnight.
 
-**Build stages.** Each stage answers one question before money is spent on the next.
+**Build stages, around one order (ADR-0023).** Until 2026-12-04 each stage answered one question before money was
+spent on the next. Tyler then decided to place **one order, when the design is integration tested and the plans are
+final**, so that parts can still be swapped while the design moves. The stages keep their questions; what changes
+is that all the buying happens once, between stage 0 and stage 1.
 
 | Stage | What is built | Question it answers | Needs | Phase |
 | --- | --- | --- | --- | --- |
-| 0 | Nothing bought: measure real cards (B-004), print a tolerance coupon (B-003) | How big is a card; how exact is this printer | Tyler's time only | F1, can run now |
-| 1 | Recognition bench (B-001): Pi, camera, lights, hand-held cards | Can the Pi alone name a card and its printing | Order O-001 | F3 |
-| 2a | Hand pick rig (B-002 stage 1): the cup on a handle, 100 picks | Does a suction cup lift exactly one card at all | Order O-001 | F3 |
-| 2b | Lift rig (B-002 stage 2): the head on the real lift over one pocket, 500 cycles | Does it do so repeatably; does the lift hold with power off | Order O-002 (not written: T-0077, T-0086) | F3 |
-| 3 | The first build: base, three bins per level on two levels, tower, cap, lid | Does the whole process work end to end | An MVP order (not written) | F4, Tyler's gate G4 |
+| 0 | Nothing bought: measure real cards (B-004), print a tolerance coupon (B-003), print and load one bin column (B-005) | How big is a card; how exact is this printer; does the shelf joint hold | Tyler's time only | Any time |
+| — | **The order point (gate G3).** Every part designed and shown at real size in the blueprint, the whole process passing in simulation, the collision sweep green on the real parts, one priced parts list, guides covering every part | Is there anything left that can be found out without buying? | The 14 lines of ADR-0023, declared by the synthesizer in `human/REVIEW.md` | End of F3 |
+| — | **Tyler places the one order**: every bought part of the machine and of the bench tests | — | Only Tyler | Start of F4 |
+| 1 | Recognition bench (B-001): Pi, camera, lights, hand-held cards | Can the Pi alone name a card and its printing, through this lens | Parts from the order | F4, before the wall is printed |
+| 2a | Hand pick rig (B-002 stage 1): the cup on a handle, 100 picks | Does a suction cup lift exactly one card at all | Parts from the order; five small printed parts | F4, before the wall is printed |
+| 2b | Lift rig (B-002 stage 2): the head on the real lift over one pocket, 500 cycles | Does it do so repeatably; does the lift hold with power off | Parts from the order | F4, before the wall is printed |
+| 3 | The first build: base, three bins per level on two levels, tower, cap, lid | Does the whole process work end to end | Stages 1 to 2b passed, or their failures redesigned | F4, Tyler's gate G4 |
 | 4 | A third level | Reaching 4,000 cards: 4,700 full, 3,995 at 85 % `[derived]` | A new mast and screw (C-19), three bins | after release |
 
-If stage 2a or 2b fails, the fallback is a roller feeder per pocket (ADR-0001 option D), which changes the pockets
-and so everything downstream; that is why nothing for stage 3 is ordered before stage 2 passes. Virtual work does
-not wait for any stage: the twin, the demo and the software run on `[assumed]` values until a bench result replaces them.
+**What "integration tested" means at the order point, and what it does not.** Four kinds of check, none needing a
+part: *fit* (every part at real size in its place, nothing overlapping), *motion* (the retriever as drawn, swept
+through every move), *logic* (the real software against the twin, through filing, pulling and recovering from
+faults) and *paper* (interfaces frozen; every drawn part on the parts list and in a guide). Simulation is never
+evidence for *contact*. So when Tyler orders, these are still unproven, the first being the concept itself:
+
+1. that one suction cup lifts exactly one card off a stack, every time (B-002);
+2. that the head finds a stack by touch as repeatably as calibration assumes (B-002 stage 2);
+3. that the motors and lift move the real masses at the configured speeds, and the lift holds unpowered;
+4. that the real camera under the real lights gives readable pictures (B-001);
+5. printed fits (B-003, B-004, B-005 answer these for free, at any time);
+6. wiring and first power-up; card wear; that a first-time builder can follow the guide; and every pass mark,
+   all of which are `[assumed]`.
+
+**If a bought part fails on the bench**, the owning lane redesigns (never a waiver), the changed design passes the
+simulation and fit checks again, `bom` writes a supplementary parts list of only the lines to add, and Tyler places
+it. "One order" is one *planned* order. If stage 2a fails for every head variant, the fallback is a roller feeder
+per pocket (ADR-0001 option D), which changes the pockets and most printed parts; the vacuum-head lines bought by
+then are $151.68 of today's bench list `[derived: release/bom/bom.csv, prices verified 2026-12-04]`, and how much of
+the rest of the machine's parts would survive is not known. Two things soften that: the bench tests run **before
+the 51 shell pieces are printed**, and the bench tests' lines stay a marked subset of the one list, so Tyler can
+order them sooner by saying so. Virtual work does not wait for any stage: the twin, the demo and the software run on
+`[assumed]` values until a bench result replaces them.
 
 **Why:** G0 decision 1 and R12 (the first build must prove the joints, track and column, so it cannot be a single
 bin). **Evidence:** `human/GATES.md` G0 decisions; `docs/REQUIREMENTS.md`; ADR-0015, ADR-0016; ICD-01 section 3;
-`human/bench/B-001` to `B-004`; `human/orders/order-01-bench.md`; `lanes/app/RECORD.md` (times and capacity).
-**Judgment call?** No new one: the scope is Tyler's, the stages are the G0 architecture's with B-002 split in two (C-41).
+`human/bench/B-001` to `B-005`; `human/orders/order-01-bench.md` (Tyler's approval and his words on ordering);
+ADR-0023; `lanes/app/RECORD.md` (times and capacity).
+**Judgment call?** The scope and the single order are Tyler's. What the order point consists of is this lane's
+reading of his words (J-7 to J-11).
 
 ## Free to change without re-approval
 
@@ -217,6 +256,7 @@ bin). **Evidence:** `human/GATES.md` G0 decisions; `docs/REQUIREMENTS.md`; ADR-0
 - Adding an ICD, or a section to one, for a boundary nobody had written down (base layout, calibration).
 - Adding, re-sizing, re-wording or closing risks; adding rows to `release/MANIFEST.md`.
 - Splitting a bench stage further, or re-ordering stages 0 to 2 (they are independent of one another).
+- Adding a line to the order-point checklist, or changing which CI check or file shows a line.
 - How a disagreement between lanes is settled, as long as the lane that owns the subject agrees and it is recorded.
 - Which pockets are kept for scratch and the photo station, while the storage count stays within two of 29.
 
@@ -226,7 +266,8 @@ bin). **Evidence:** `human/GATES.md` G0 decisions; `docs/REQUIREMENTS.md`; ADR-0
 - Changing the order of which document wins (decision 2), or letting a frozen ICD change without an ADR.
 - Dropping an interface document, or freezing fewer than six at G2.
 - A first build other than the 3 × 2 wall, or one that leaves out filing, storing, retrieving or the app.
-- Ordering stage 3 parts before stage 2 has passed.
+- Dropping a line from the order-point checklist (ADR-0023 decision 3), or declaring the order point with a line unmet.
+- Any wording that shows an order as awaiting approval, placed or approved without Tyler's words under `human/`.
 - Storage on the first build falling below **27 pockets** (2,295 cards at 85 % fill), or the 3 × 3 wall falling
   below **45 pockets** (3,825 cards at 85 % fill, 4,500 full) `[assumed thresholds]`: two pockets of slack on each,
   so that one scratch pocket per level and one more reserved position stay inside it.
@@ -239,6 +280,7 @@ bin). **Evidence:** `human/GATES.md` G0 decisions; `docs/REQUIREMENTS.md`; ADR-0
 - [ADR-0001](../../docs/decisions/ADR-0001-storage-concept.md), [ADR-0015](../../docs/decisions/ADR-0015-enclosed-modular-bins.md), [ADR-0016](../../docs/decisions/ADR-0016-bin-module-mechanics.md) the concept, form and mechanics the scope rests on
 - [`docs/interfaces/README.md`](../../docs/interfaces/README.md) the six ICDs and the 18 disagreements; findings [T-0023](findings/T-0023.md), [T-0096](findings/T-0096.md)
 - [ADR-0021](../../docs/decisions/ADR-0021-authority-order-and-freeze.md) which document wins, where the blueprint stands, what the G2 freeze covers
+- [ADR-0023](../../docs/decisions/ADR-0023-one-order-at-the-order-point.md) the order point (gate G3), its checklist, what stays unproven, a failed bench part; finding [T-0118](findings/T-0118.md)
 - [`docs/risks.md`](../../docs/risks.md) the risk register; finding [T-0002](findings/T-0002.md)
 - [`docs/evidence-audit.md`](../../docs/evidence-audit.md) which outside claims are checked; finding [T-0001](findings/T-0001.md)
 - [`release/MANIFEST.md`](../../release/MANIFEST.md) the release checklist (every row "not started"; filled from F3)
@@ -257,7 +299,8 @@ bin). **Evidence:** `human/GATES.md` G0 decisions; `docs/REQUIREMENTS.md`; ADR-0
 | ICD-01, 02, 03, 04 and 06 match what the lanes build | **Partly.** The twin's tests read ICD-01 and ICD-03 and pass, except three expected failures naming conflict 15 and T-0104 (T-0063). ICD-02, 04 and 06 match by reading only |
 | The twin's geometry is the machine's | **Partly.** Its travel and grid equal ICD-01 (conflicts 1 and 3 closed on its side, T-0063); ICD-01 itself differs from the drawing in three numbers (conflicts 15 to 17) |
 | One worker per lane is enforced | `meta/lock.py` and the `run lock` workflow (fixed by T-0078) |
-| The interfaces survive contact with hardware | **Not shown, and cannot be before F3.** |
+| The interfaces survive contact with hardware | **Not shown, and cannot be before F4**, after the one order (ADR-0023). |
+| The design has reached the order point | **No.** 12 of ADR-0023's 14 lines are unmet on `main` at 4b6f6cf; one is met emptily (no bench result exists to use) and one is the unproven list itself `[measured: R-20261205-0754-worker, the "Today" column of ADR-0023]` |
 
 ## Judgment calls
 
@@ -269,6 +312,11 @@ bin). **Evidence:** `human/GATES.md` G0 decisions; `docs/REQUIREMENTS.md`; ADR-0
 | J-4 | How capacity is stated | Both full and at 85 % fill, and said plainly that the first build is about 2,900 cards and 4,000 needs the third level | Quote only the full figure (4,700 for 3 × 3) | Wording only |
 | J-5 | Re-approval thresholds | Storage below 27 pockets on the first build, or below 45 on the 3 × 3 wall (two pockets of slack on each) | 47 on the 3 × 3 wall, so any lost pocket comes back to Tyler | Wording only |
 | J-6 | The approval request this task asks for in `human/INBOX.md` | Not written: that page was retired by ADR-0014 and `human/REVIEW.md` is the synthesizer's | Edit `human/REVIEW.md` from a worker run | None |
+| J-7 | Where the order point sits in the phases | It **is** gate G3: F3 becomes "integrated without hardware", bench tests with bought parts move into F4 (ADR-0023) | Keep G3 as bench proof after the order and add a separate milestone before it | `meta/PHASES.md`, one label in `human/GATES.md`; `board.py` would need a new kind of gate |
+| J-8 | How much "integration tested" asks for | The blueprint shows **every** part at real size, none a box, bought parts as obstacles in the collision sweep, the end-to-end suite green: 14 lines | The working reading C-122, five lines, reachable much sooner | Delete lines OP-3 to OP-7 and OP-11's cold read from the ADR; nothing built is lost |
+| J-9 | Whether the order point waits for the free bench tests (B-003, B-004, B-005) | No: they are asked for before the wall is printed, not before the order; a result already in must be used | Make them lines of the checklist, since they cost nothing | One line in the ADR; the order then waits on Tyler's time |
+| J-10 | Whether the single order hedges | Yes: it keeps the cheap alternates the bench chooses between, where one costs less than a second parcel and its wait | Buy only the chosen design; accept a second order if it fails | A column in the order; `bom` decides per line |
+| J-11 | What a failed bench part leads to | A redesign, then a supplementary parts list from `bom` that Tyler places; never a waiver | Stop and ask Tyler whether to go on | None on paper |
 
 Earlier calls by this lane, already in `human/REVIEW.md`: C-58 (five ICDs drafted for their owners; the newer
 decision by the owning lane wins), C-59 (photo station stays where the demo shows it for now), C-60 (the firmware
@@ -283,6 +331,7 @@ bench results will move numbers in the ICDs:
 | --- | --- | --- |
 | B-004, measure real cards (nothing to buy) | The design card in ICD-01, and so pocket size and the 72 × 97 mm grid | 63.5 × 88.9 mm, 0.3048 mm thick `[assumed]` / `[verified]` as tagged in ICD-01 |
 | B-003, tolerance coupon (nothing to buy) | Clearances in ICD-01 section 2 | 0.7 mm per side `[assumed]` |
-| B-002, pick rig (O-001, then O-002) | Whether the concept stands at all; touch repeatability; lift hold; place accuracy | ±0.75 mm placing, 100 cards per pocket `[assumed]` |
+| B-002, pick rig (parts from the one order, after gate G3: ADR-0023) | Whether the concept stands at all; touch repeatability; lift hold; place accuracy | ±0.75 mm placing, 100 cards per pocket `[assumed]` |
 
-The freeze at G2 does not wait for any of them (J-3 is what makes that workable).
+The freeze at G2 does not wait for any of them (J-3 is what makes that workable), and neither does the order point
+at G3 (J-9): B-002 cannot run before the order at all.

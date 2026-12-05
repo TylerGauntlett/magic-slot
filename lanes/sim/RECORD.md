@@ -19,6 +19,11 @@ T-0063 built and decides three things that were still open in ADR-0007: which of
 project keeps, what a passing simulation may be quoted as evidence for, and which checks stand between the design
 and hardware. The 3D demo moved to lane `demo` on 2026-12-04 (ADR-0022) and is not covered here.
 
+> **Status note (R-20261205-0156-synth, 2026-12-05).** The twin's tests no longer depend on the default layout
+> (T-0091): each names its machine and runs under both. `DEFAULT_LAYOUT` flips in T-0092; T-0130 then deletes the open
+> wall. ADR-0021 decision 6 puts lane `demo`'s collision sweep (T-0081) in the G2 gate: decision 3's list gains it in
+> T-0104. Calibration in the twin is T-0131.
+
 ## Summary
 
 This lane delivers a simulated machine that every other lane's work is run against before anything is printed or

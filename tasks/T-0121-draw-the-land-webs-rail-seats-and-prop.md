@@ -40,3 +40,7 @@ claimed_by: R-20261205-0156-worker
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0041-synth from finding T-0093 merged on 2026-12-05.
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+From T-0095 (merged while this task was running): the B-005 coupon is cut from `bin_shell.build_shell()` and `cad/coupons/_shelf.py` adds its own land web only while `_lintel()` has none. Once this task draws the webs, run the coupon build and re-lock `cad/coupons/manifest.lock.json`; if this task merged without that, the `cad` check on `main` says so and the next cad task re-locks.

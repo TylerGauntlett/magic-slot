@@ -126,10 +126,10 @@ def test_stacks_have_the_shape_of_icd05_replay():
 def test_time_is_what_the_commands_take_and_time_by_adds_up_to_the_clock():
     t = loaded(3)
     home = t.clock_s
-    assert home == pytest.approx(M.home_s(levels_below_top=1))                # the lift climbs the tower to find its zero
+    assert home == pytest.approx(M.home_s(levels_below_top=0))                # the twin starts parked on the top level (ICD-03 PARK)
     pick(t, A); place(t, B)
     a, b = t.pockets[A], t.pockets[B]
-    card = M.card_move_s((*a.xyz[:2], a.level), (*b.xyz[:2], b.level), 3 * T, 0.0, start=(0.0, 0.0, 0))
+    card = M.card_move_s((*a.xyz[:2], a.level), (*b.xyz[:2], b.level), 3 * T, 0.0, start=(0.0, 0.0, P.BLOCKS_HIGH - 1))   # HOME ends on the top level
     assert t.clock_s - home == pytest.approx(card)
     assert sum(t.time_by.values()) == pytest.approx(t.clock_s)
     assert set(t.time_by) == {"home", "track", "touch", "grip", "lift", "release"}
