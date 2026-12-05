@@ -42,26 +42,43 @@ jobs:
           note "schematic context" all2.txt
           grep -n -E '^(Q[0-9]+|F[0-9]+|U[0-9]+)$' -A3 sch.txt | head -120 > des.txt
           note "schematic designators" des.txt
-      - name: Mounting holes from the maker's STEP model (V3.0)
+      - name: Klipper's current arithmetic and the board's stock config
+        if: always()
         run: |
-          pip install -q build123d==0.13.0 || pip install -q build123d
-          python3 - "src/hardware/BTT SKR MINI E3 V3.0/3D/BTT E3 SKR MINI V3.0.step" > holes.txt <<'EOF'
-          import sys
-          from build123d import import_step, GeomType
-          s = import_step(sys.argv[1])
-          bb = s.bounding_box()
-          print("bbox min", [round(v, 2) for v in bb.min.to_tuple()], "max", [round(v, 2) for v in bb.max.to_tuple()])
-          seen = {}
-          for f in s.faces():
-              if f.geom_type != GeomType.CYLINDER:
-                  continue
-              r = round(f.radius, 2)
-              if not (1.0 <= r <= 2.5):
-                  continue
-              c = f.center()
-              key = (r, round(c.X, 1), round(c.Y, 1))
-              seen.setdefault(key, []).append(round(c.Z, 2))
-          for (r, x, y), zs in sorted(seen.items()):
-              print(f"r {r} at X {x} Y {y} (z {min(zs)}..{max(zs)}, {len(zs)} faces)")
+          git clone -q --depth 1 https://github.com/Klipper3d/klipper kl
+          cd kl
+          { echo "klipper $(git rev-parse HEAD)"; \
+            grep -n -A28 'class TMCCurrentHelper' klippy/extras/tmc2130.py; \
+            grep -n -B2 -A12 'def _calc_current_bits\|def _calc_current_from_bits\|def _calc_current(' klippy/extras/tmc2130.py klippy/extras/tmc2209.py klippy/extras/tmc.py 2>/dev/null | head -90; \
+            grep -n -i 'MAX_CURRENT\|VREF\|sense_resistor' klippy/extras/tmc2209.py klippy/extras/tmc2130.py | head -20; \
+            echo '--- board config'; grep -n -i -B1 -A6 'tmc2209\|heater_bed\|\[fan\|heater_pin\|fan_pin' config/generic-bigtreetech-skr-mini-e3-v3.0.cfg | head -80; } > k.txt
+          body=$(head -c 60000 k.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::notice title=klipper current::$body"
+      - name: Mounting holes from the maker's STEP model (V3.0)
+        if: always()
+        run: |
+          pip install -q cadquery-ocp 2>&1 | tail -2 || true
+          python3 - "src/hardware/BTT SKR MINI E3 V3.0/3D/BTT E3 SKR MINI V3.0.step" > holes.txt 2>&1 <<'EOF' || true
+          import sys, collections
+          from OCP.STEPControl import STEPControl_Reader
+          from OCP.TopExp import TopExp_Explorer
+          from OCP.TopAbs import TopAbs_FACE
+          from OCP.BRepAdaptor import BRepAdaptor_Surface
+          from OCP.GeomAbs import GeomAbs_Cylinder
+          from OCP.TopoDS import TopoDS
+          from OCP.Bnd import Bnd_Box
+          from OCP.BRepBndLib import BRepBndLib
+          r = STEPControl_Reader(); print("read", r.ReadFile(sys.argv[1])); r.TransferRoots(); shape = r.OneShape()
+          bb = Bnd_Box(); BRepBndLib.Add_s(shape, bb); print("bbox", [round(v, 2) for v in bb.Get()])
+          seen = collections.Counter()
+          ex = TopExp_Explorer(shape, TopAbs_FACE)
+          while ex.More():
+              s = BRepAdaptor_Surface(TopoDS.Face_s(ex.Current()))
+              if s.GetType() == GeomAbs_Cylinder:
+                  c = s.Cylinder(); rad = c.Radius(); loc = c.Location(); d = c.Axis().Direction()
+                  if 1.0 <= rad <= 2.5 and abs(d.Z()) > 0.99:
+                      seen[(round(rad, 2), round(loc.X(), 2), round(loc.Y(), 2))] += 1
+              ex.Next()
+          for k, n in sorted(seen.items()):
+              print("r %.2f at X %.2f Y %.2f (%d faces)" % (k[0], k[1], k[2], n))
           EOF
           body=$(head -c 60000 holes.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::notice title=step holes::$body"
