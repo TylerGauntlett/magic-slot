@@ -70,6 +70,30 @@ TRAVEL_Y_MM = 117.0            # [derived] head travel along the fixed beam: one
 LIFT_REACH_ABOVE_LEVEL_MM = round(CARD_CLEARANCE_MM + 0.3 + HEAD_DROP_MM - 1.0, 1)   # 41.3 [derived] lanes/mech/section_check.py
                                # part 6: lift travel from "cup on a level's empty floor" to that level's travel height
 TRAVEL_Z_MM = round((BLOCKS_HIGH - 1) * PITCH_Z_MM + LIFT_REACH_ABOVE_LEVEL_MM, 1)   # 141.3 for two levels [derived] (was "about 160")
+# Z sign convention (ICD-03 sections 2 and 5, ADR-0020; T-0104): Z_motion is 0 where the lift's upward home switch
+# trips at the top of the tower and every working height is negative. `travel_z(level)` is where the lift waits to
+# travel on a level; a touch on the empty storage floor of that level is LIFT_REACH_ABOVE_LEVEL_MM lower.
+Z_TRIP_MM = 1.0                # [assumed] ICD-03 section 5 (machine.cfg `_CC.trip`): the top level's travel height under the switch's trip
+Z_OVERTRAVEL_MM = 2.0          # [assumed] ICD-03 section 5: lift travel kept below the lowest touch
+Z_MIN_MM = -round(Z_TRIP_MM + TRAVEL_Z_MM + Z_OVERTRAVEL_MM, 1)   # -144.3 [derived] ICD-03 section 5, machine.cfg position_min
+
+
+def travel_z(level: int) -> float:
+    """Z_motion of a level's travel height: -1.0 - 100 x (N - 1 - L) (ICD-03 section 5). Top level -1.0, bottom -101.0."""
+    return round(-Z_TRIP_MM - PITCH_Z_MM * (BLOCKS_HIGH - 1 - level), 3)
+
+
+# --- the named commands' own numbers (ICD-03 sections 1 and 4; machine.cfg). The twin refuses or acts on these ----------
+TOUCH_BACKOFF_MM = 3.0         # [assumed] ICD-03 section 1: TOUCH with the head already down first rises this much (never above travel height)
+TOUCH_SAMPLES_MAX = 5          # [assumed] ICD-03 section 1: TOUCH SAMPLES=<1..5>
+SAMPLES_TOLERANCE_MM = 0.05    # [assumed] ICD-03 section 1, machine.cfg [probe] samples_tolerance: touches of one TOUCH may differ by this much
+SAMPLES_RETRIES = 1            # [assumed] machine.cfg [probe] samples_tolerance_retries
+SAMPLE_RETRACT_MM = 2.0        # [assumed] machine.cfg [probe] sample_retract_dist: rise between the touches of one TOUCH SAMPLES=n
+MAX_POCKET_OFFSET_MM = 3.0     # [assumed] ICD-03 section 1, machine.cfg `_CC.max_offset`: SET_POCKET_OFFSET refuses more
+IDLE_TIMEOUT_S = 600.0         # [assumed] ICD-03 section 4, machine.cfg [idle_timeout]: park and switch the motors off, never with the pump on
+TRAY_BAY_DROP_MM = TRAY_FLOOR_RISE_MM   # [assumed] T-0104: with a tray pulled out the cup lands on the bin floor under it, at a storage
+                               # pocket's floor height; the touch reads this far below the tray's own empty floor. Not drawn (cad, T-0069)
+
 TRAVEL_X_ENCLOSED_MM = TRAVEL_X_MM   # deprecated names from before T-0063, kept for lanes/mech/section_check.py
 TRAVEL_Y_BEAM_MM = TRAVEL_Y_MM
 
@@ -123,6 +147,8 @@ class FaultRates:
     jam: float = 0.0           # [assumed] per place: the card lodges in the pocket mouth
     blocked: float = 0.0       # [assumed] per place: the card stops on the mouth but stays on the cup (software/service/STATE_MACHINE.md, TO_DST)
     unseated: float = 0.0      # [assumed] per tray pushed shut by hand: the latch does not catch and the tray stops TRAY_UNSEATED_MM out
+    no_trigger: float = 0.0    # [assumed] per TOUCH: the cup switch never trips and the lift runs to the bottom of its travel (Klipper's
+                               # "No trigger on probe after full movement", ICD-03 section 3 b). A failed or unplugged switch
 
 
 # A non-zero set to exercise the fault paths. Invented round numbers, not estimates. [assumed] until B-002.
