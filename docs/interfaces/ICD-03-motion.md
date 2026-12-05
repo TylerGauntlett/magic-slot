@@ -144,20 +144,32 @@ Z is measured from the lift's home at the top: travel height of level *L* in a w
 
 ## Verification
 
-- `simulation/klipper/run.sh`, CI job `sim-klipper`: the real Klipper (v0.14.0, batch mode) loads the config, runs
-  every command once (`smoke.gcode`) and reports exactly the refusals listed in `refuse.gcode`. Batch mode has no
-  switches: it proves the commands are accepted, not where the head goes.
-- `simulation/klipper/test_macros.py`, same job: the macros on a model of the machine that checks section 4 on every
-  move: `HOME` from 2,000 random power cuts, 36,000 random commands, every pocket's position, the limits against
-  `simulation/twin/params.py`.
-- `simulation/klipper/facts.sh`, same job: fails if a message in section 3 (b) or (c) disappears from Klipper's source.
-- `simulation/twin`: implements seven of the commands (not `GOTO_STATION`, `LIGHTS`, or the two new ones) and four
-  of the error names; `software/service` runs 60 tests against it.
+What checks this file, and how to count it yourself. **Counts are a dated snapshot**: re-run the command beside
+each and compare before quoting one; the CI log of the named job is the current figure. Taken at `main` bfdf545 on
+2026-12-05 `[measured: R-20261205-0133-worker, T-0096]`.
+
+| Check | CI job (workflow) | Runs when | What it holds | Count, and the command that gives it |
+| --- | --- | --- | --- | --- |
+| Real Klipper loads the config and runs every command once | `batch mode, no Docker` (`sim-klipper`) | a change under `simulation/klipper/` | `simulation/klipper/run.sh`: Klipper v0.14.0 in batch mode runs `smoke.gcode` and reports exactly the refusals listed in `refuse.gcode`. Batch mode has no switches: it proves the commands are accepted, not where the head goes | **14 refusals in 7 blocks**: the sum of the `; expect:` lines in `refuse.gcode` (`grep '^; expect:' simulation/klipper/refuse.gcode`); `run.sh` fails unless exactly that many are logged |
+| The macros on a model of the machine | same job (`run.sh` step 3) | same | `simulation/klipper/test_macros.py` checks section 4 on every move: `HOME` from 2,000 random power cuts, 300 runs of 120 random commands (36,000), every pocket's position, the limits against `simulation/twin/params.py` | **12 checks**: `python3 simulation/klipper/test_macros.py` prints `12 checks passed against the model` (needs `jinja2`); `python3 -m pytest simulation/klipper --collect-only -q` collects the same 12 |
+| Klipper's messages in section 3 still exist | same job (`run.sh` step 4) | same | `simulation/klipper/facts.sh` fails if a message quoted in section 3 is no longer in the pinned Klipper source | **10 messages**: the list at the end of `facts.sh`, one `present:` line each in the job log |
+| The twin speaks this interface | `sim twin` (`sim-twin`) | a change to **this file**, ICD-05, `machine.cfg` or `simulation/twin/` | `simulation/twin/test_icd.py` reads section 1's command names and section 3's error names **from this file's text**; `test_movetime.py` reads section 5's limits and the 300 ms release wait | **97 tests: 94 pass, 3 expected failures** — `python3 -m pytest simulation/twin -q`. Two of the expected failures are this file's: the twin lacks `SET_POCKET_OFFSET` and still raises `E_NO_TOUCH`, which section 3 replaced by Klipper's own message (T-0104 brings the twin up and removes both marks). The third is ICD-01's tray floor |
+| The service's pick-and-place logic against the twin | `service` (`service`) | a change under `software/service/` or `simulation/twin/`, or to ICD-05 | sequencing, retries and the vacuum check in `software/service/` | **60 tests** — `python3 -m pytest software/service -q`. Still on the open-wall layout (T-0092); they do not read this file |
+
+The twin implements **ten of the eleven commands** (all but `SET_POCKET_OFFSET`) and raises five `E_` names, four of
+them in section 3 (a) [measured: this snapshot, by running the two ICD-03 tests of `test_icd.py` without their expected-failure marks].
+
+Because `sim twin` re-runs on every change to this file and reads its tables, renaming a command or an error here
+turns that check red until the twin follows: drift between this file and the twin cannot pass silently. Drift
+between this file and the **service** can: nothing in `service` reads ICD-03 (proposed to `app` in finding T-0096).
+
 - Not done: anything through Moonraker; the real board's pins; the twin driven by the macro stream.
 - Bench: B-002 stage 2 runs `HOME`, `TOUCH`, `GRIP`, `RELEASE`, `LIFT` on the lift rig; `PROBE_ACCURACY` gives touch repeatability.
 
 ## Change log
 
+- 2026-12-05, T-0096 (`sys`, on `fw`'s behalf; task output): Verification rewritten with the real counts, the
+  command that gives each and the jobs' trigger paths. No command, error or value changed.
 - 2026-12-04, T-0072 (`fw`): commands written as macros and run in Klipper. **Errors**: the name is inside
   Klipper's message, not at its start; `E_NO_TOUCH` and `E_HOME_FAILED` replaced by Klipper's own messages
   (a macro cannot catch them); `E_CARD_HELD` and `E_BAD_PARAMETER` added; `PARK` can refuse with `E_HEAD_DOWN`.
