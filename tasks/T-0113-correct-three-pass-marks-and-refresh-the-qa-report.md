@@ -3,7 +3,7 @@ id: T-0113
 title: Correct three pass marks that cannot work as written, and bring the qa report up to date
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: []
 needs: none
@@ -27,12 +27,12 @@ Review of T-0090 found two new pass marks that a good machine would fail by chan
 
 ## Acceptance criteria
 
-- [ ] TH-H4 is stated so that a head passing TH-H2 and a perfect home pass it (average several touches per home, or a mark net of touch noise), with the arithmetic in `thresholds_calc.py`; B-002 step 29 matches
-- [ ] TH-R2b's 40-card mark is record-only or set where a sample at the CI rate passes at least 19 times in 20, with the arithmetic shown
-- [ ] The provenance line and the three minor items are corrected
-- [ ] `lanes/qa/RECORD.md` agrees with `thresholds.md` and the bench requests on `main`; the status note at its top is removed; it stays at Proposed
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] TH-H4 is stated so that a head passing TH-H2 and a perfect home pass it (average several touches per home, or a mark net of touch noise), with the arithmetic in `thresholds_calc.py`; B-002 step 29 matches
+- [x] TH-R2b's 40-card mark is record-only or set where a sample at the CI rate passes at least 19 times in 20, with the arithmetic shown
+- [x] The provenance line and the three minor items are corrected
+- [x] `lanes/qa/RECORD.md` agrees with `thresholds.md` and the bench requests on `main`; the status note at its top is removed; it stays at Proposed
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
@@ -44,7 +44,7 @@ Created by R-20261204-1903-synth from the findings merged on 2026-12-04.
 
 From T-0082: restate **TH-T1** (100 cards filed in 30 min) and **TH-T3** (15 s a move, mean) against the twin's clock (`simulation/twin/TIMES.md`): on the configured limits filing takes 32 to 41 min at 85 % full and a card move 21.0 s, all `[assumed]`. Do not loosen a mark Tyler set (30 min, overnight). Say which change meets each (a two-speed touch, T-0109, gives 23 to 32 min; with a scratch pocket per level a first pull is 8.6 h) and add to B-002 stage 2's Record rows the four numbers that decide it: the touch speed that still meets TH-H2, the real speed and acceleration of track and lift, and the time for vacuum to build. Added criterion:
 
-- [ ] TH-T1 and TH-T3 each name the configuration that meets them on the twin's clock, or are marked "not met on assumed limits" with the bench step that settles it
+- [x] TH-T1 and TH-T3 each name the configuration that meets them on the twin's clock, or are marked "not met on assumed limits" with the bench step that settles it
 
 ## Amended by R-20261205-0156-synth (2026-12-05)
 
