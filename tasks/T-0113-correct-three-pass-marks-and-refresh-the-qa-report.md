@@ -3,12 +3,12 @@ id: T-0113
 title: Correct three pass marks that cannot work as written, and bring the qa report up to date
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [lanes/qa/thresholds.md, lanes/qa/thresholds_calc.py, human/bench/B-002-pick-rig.md, lanes/qa/RECORD.md, lanes/qa/findings/T-0113.md]
-claimed_by:
+claimed_by: R-20261205-0931-worker
 ---
 
 ## Goal
