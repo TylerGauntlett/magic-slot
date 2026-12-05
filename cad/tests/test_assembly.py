@@ -84,6 +84,7 @@ def test_every_designed_part_has_a_mesh_that_is_the_part(built):
         for got, want in zip(back[0] + back[1], part["bbox_mm"][0] + part["bbox_mm"][1]):
             assert abs(got - want) < 0.15, f"{name}: mesh bounds {back} against the solid's {part['bbox_mm']}"
         assert doc["accessors"][1]["count"] == 3 * part["triangles"]
+    total += sum((out / b["mesh"]).stat().st_size for m in manifest.get("models", {}).values() for b in m["bodies"].values())   # T-0133
     assert total == manifest["totals"]["mesh_bytes"] < assembly.MAX_TOTAL_BYTES
 
 
