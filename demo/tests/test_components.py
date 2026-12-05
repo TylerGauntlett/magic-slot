@@ -182,8 +182,8 @@ def test_a_run_cad_places_must_stay_in_cad_s_box():
 
 
 def test_one_frame_and_one_depth():
-    """Inventory, page and cad share cad's wall frame: 818 x 247 x 273 mm, front face at Y -3 (T-0110)."""
-    assert CAD["wall"]["outside_mm"] == [818.0, 247.0, 273.0] and CAD["wall"]["origin_to_outside_min_mm"] == [-120.0, -3.0, -70.0]
+    """Inventory, page and cad share cad's wall frame: 818 x 247 x 275 mm, front face at Y -3 (T-0110)."""
+    assert CAD["wall"]["outside_mm"] == [818.0, 247.0, 275.0] and CAD["wall"]["origin_to_outside_min_mm"] == [-120.0, -3.0, -70.0]
     assert build.enclosure_box()[1] == (-3.0, 244.0)
     kin = build.kinematics()["park_mm"]
     pose = CAD["reference_pose"]["envelope"]

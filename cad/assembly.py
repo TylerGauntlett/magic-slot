@@ -59,7 +59,9 @@ PRINTED = {
     "tower_base": ("bin_tower_base", "bin_tower_base"), "cap": ("bin_cap", "bin_cap"),
     "cap_lid": ("bin_cap_lid", "bin_cap_lid"), "cap_base": ("bin_cap_base", "bin_cap_base"),
     "tower_top": ("bin_tower_top", "bin_tower_top"), "cap_top": ("bin_cap_top", "bin_cap_top"),
+    "keeper_top": ("bin_keeper_top", "bin_keeper"), "keeper_back": ("bin_keeper_back", "bin_keeper"),   # one print, two ways in
 }
+MAGNET_BOM = "S-041 (proposed to bom by ADR-0018 and T-0124)"
 
 
 def _module(tag, piece):
@@ -70,8 +72,10 @@ def _module(tag, piece):
         return "cap"
     if piece in ("base", "key"):
         return "base"
-    if piece == "lid":
-        return "lid"
+    if piece in ("lid", "keeper_top", "keeper_back"):
+        return "lid"                              # the lid plates and the keepers in the top guide rail, which is module "lid"
+    if piece == "back":
+        return "back"                             # one back cover per bin column, base to lid (ADR-0018)
     if piece == "tray":
         return "trays"
     digits = "".join(ch for ch in tag if ch.isdigit())
@@ -268,6 +272,21 @@ def build():
                        "note": note + f"; {span[1] - span[0]:g} mm drawn, section simplified to the one slot that seats it"}
         instances.append({"id": name, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": None})
+    # The covers' magnets (ADR-0018, T-0124): bought, seated in drawn holes, so designed. One part per direction the
+    # disc faces, because the page draws translations only.
+    hosts = {tag: piece for tag, piece, _ in B.wall_assembly()}
+    for tag, axis, holder, placed in B.cover_magnets():
+        name = f"cover_magnet_{axis}"
+        lo = _bbox(placed)[0]
+        if name not in parts:
+            solids[name] = Pos(-lo[0], -lo[1], -lo[2]) * placed
+            parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                           "source": "cad/parts/bin_shell.py cover_magnets()", "bbox_mm": _bbox(solids[name]), "bom_id": MAGNET_BOM,
+                           "note": f"disc magnet 6 x 3 mm N48, its faces square to {axis}; glued in a 6.1 x 3.1 mm seat. Pairs hold "
+                                   "the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing"}
+        solids["@" + tag] = placed
+        instances.append({"id": tag, "part": name, "module": _module(holder, hosts[holder]), "position_mm": lo,
+                          "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
     # The assembly prop (P-011): a loose tool used while an upper bin is clipped, not part of the finished machine.
     prop = B.build_prop()
     lo = _bbox(prop)[0]
