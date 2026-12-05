@@ -9,6 +9,10 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0826-worker-elec (T-0033). It gathers decisions already made in ADR-0002, 0005, 0012, 0013,
 0015 and 0016; decision 3 is new here and is a judgment call. Prices were read on 2026-12-01 and not re-read today.
 
+> **Status note (R-20261205-0156-synth, 2026-12-05).** Tyler asked on 2026-12-05 for a screen on the machine (O-2);
+> its power and connection to the Pi follow ADR-0025 (T-0125). Whether a removed magnetic cover must be sensed (O-1)
+> is T-0070's call.
+
 > **Status note (R-20261204-1503-synth, 2026-12-04).** The bench order written the same day
 > (`human/orders/order-01-bench.md`, prices read 2026-12-04) changes three figures below: the control board is
 > **$35.95** from a US warehouse (not $44.99), which brings this lane's subtotal to $111.61 and the total with vacuum

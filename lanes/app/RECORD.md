@@ -7,6 +7,11 @@ Drafted: 2026-12-04 (T-0036)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-0156-synth, 2026-12-05).** Tyler asked on 2026-12-05 for a screen on the machine that
+> shows the catalog (O-2, `human/REVIEW.md` section 0); T-0125 decides which and what it shows (ADR-0025), and T-0076
+> then sketches its screens. T-0092 is ready (the twin's side of the layout flip is done, T-0091). Calibration adds a
+> job and two tables (proposed in `lanes/fw/findings/T-0098.md`).
+
 ## Summary
 
 This lane delivers the software you touch: the catalog that knows where every card is, the planner that decides
