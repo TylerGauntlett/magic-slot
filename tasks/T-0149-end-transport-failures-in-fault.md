@@ -3,7 +3,7 @@ id: T-0149
 title: Make a timeout or a dropped connection end in FAULT, and bound the pump while a fault holds a card
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: []
@@ -25,14 +25,14 @@ T-0141 made every motion error end in FAULT. The review of #143 found the gap le
 
 ## Acceptance criteria
 
-- [ ] A `TimeoutError`, `ConnectionError` or any other exception from a motion command, on every path (boot, restart with a journal, `fault_cleared()`, a cycle, idle-park homing), ends in FAULT with a named cause and never a raw exception or a non-terminal state; one test per path
-- [ ] After such a fault `fault_cleared()` works once the transport is back (test)
-- [ ] Decide and record what the pump does while a fault holds a card: a time limit after which the card is released over a safe place, or none; `[assumed]` values named
-- [ ] "3 errors in a row" is 3 on every entry to recovery (it is 4 when recovery starts from a cycle error), or the document says 4
-- [ ] The redundant `probe_errors_lock` shim is gone; a lodged-card-with-`EXPECT` scenario uses the twin's `crash_mm`; the service still never sends `TOUCH EXPECT=`
-- [ ] The service suite passes (100 tests on `main` today)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] A `TimeoutError`, `ConnectionError` or any other exception from a motion command, on every path (boot, restart with a journal, `fault_cleared()`, a cycle, idle-park homing), ends in FAULT with a named cause and never a raw exception or a non-terminal state; one test per path
+- [x] After such a fault `fault_cleared()` works once the transport is back (test)
+- [x] Decide and record what the pump does while a fault holds a card: a time limit after which the card is released over a safe place, or none; `[assumed]` values named
+- [x] "3 errors in a row" is 3 on every entry to recovery (it is 4 when recovery starts from a cycle error), or the document says 4
+- [x] The redundant `probe_errors_lock` shim is gone; a lodged-card-with-`EXPECT` scenario uses the twin's `crash_mm`; the service still never sends `TOUCH EXPECT=`
+- [x] The service suite passes (100 tests on `main` today)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
