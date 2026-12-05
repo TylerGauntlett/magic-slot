@@ -15,6 +15,10 @@ Three things the state machine (`pickplace.py`) needs from ICD-03 and must not g
 4. **When no answer came at all** (T-0149). A timeout, a dropped Moonraker connection, or any other exception that is
    not the firmware's answer is turned by `Link` into a `LinkError`, a `MotionError` the state machine catches like any
    other and classifies as `link`. Without it such an error escaped raw and left the state machine mid-cycle.
+   Since T-0156 the two Moonraker status reads the service makes (`homed`, `last_probe_z`) are wrapped the same way,
+   the Pi's own sensors (vacuum on I2C, the tray switches, the camera) raise `SensorError`, and a cancelled call
+   (`asyncio.CancelledError`, a `BaseException`) raises `Cancelled`. All three are `LinkError`s, so every path that
+   catches one catches the others; `fault_cause()` gives the `FAULT` cause each ends in.
 
 `test_icd03.py` holds `ERROR_NAMES` equal to section 3 (a) and every phrase in `KLIPPER_PHRASES` to a row of 3 (b).
 The twin (`simulation/twin`) stands in for Moonraker: its `MotionError` text carries the `E_` name as the firmware's
@@ -22,6 +26,7 @@ would, its `KlipperError` carries Klipper's text, and `last_probe_z` is `_CC.tou
 """
 from __future__ import annotations
 
+import asyncio
 import re
 import sys
 from pathlib import Path
@@ -72,23 +77,64 @@ class LinkError(MotionError):
         self.command, self.cause = command, cause
 
 
-# Every firmware command the service sends (the twin's list, which test_icd.py holds to ICD-03 section 1), and the
-# vacuum read, which is a Moonraker query as well.
-LINKED = frozenset(COMMANDS) | {"vacuum_ok"}
+class SensorError(LinkError):
+    """A read of one of the Pi's own sensors raised: the vacuum sensor on the Pi's I2C bus, a tray's seated switch,
+    or the camera (ICD-03 section 2: neither vacuum nor tray switches go through the firmware; ICD-06 for the camera).
+    The firmware may be fine, but the service cannot tell whether a card is on the cup, a tray is in, or what the card
+    is, so it stops in `FAULT` (`sensor_failed`) as it does for no answer (T-0156)."""
+
+
+class Cancelled(LinkError):
+    """The call was cancelled (`asyncio.CancelledError`): the task running the job was cancelled while it waited on a
+    command or a read. Whether the command ran is as unknown as after a timeout, so the state machine ends in `FAULT`
+    (`cancelled`) with the journal kept, then lets the cancellation go on to its caller (T-0156, judgment call)."""
+
+
+# What the service asks Moonraker for (ICD-03 sections 1 and 2): every firmware command (the twin's list, which
+# test_icd.py holds to section 1) and the two status reads, `toolhead.homed_axes` and `_CC.touch_z`.
+COMMANDS_LINKED = frozenset(COMMANDS)
+READS_LINKED = frozenset({"homed", "last_probe_z"})
+# What the service reads from the Pi itself, not through the firmware (ICD-03 section 2, ICD-02 section 3; ICD-06).
+SENSORS = frozenset({"vacuum_ok", "tray_seated", "visible_printing"})
+LINKED = COMMANDS_LINKED | READS_LINKED | SENSORS
+
+
+def fault_cause(err: LinkError) -> str:
+    """The `FAULT` cause a `LinkError` ends in: `cancelled`, `sensor_failed` or `link_lost`."""
+    if isinstance(err, Cancelled):
+        return "cancelled"
+    if isinstance(err, SensorError):
+        return "sensor_failed"
+    return "link_lost"
+
+
+def _wrap(name: str, err: BaseException) -> LinkError:
+    if isinstance(err, asyncio.CancelledError):
+        return Cancelled(name, err)
+    return (SensorError if name in SENSORS else LinkError)(name, err)
 
 
 class Link:
-    """The service's side of the connection to Moonraker, standing in front of the twin. A command that raises
-    something other than a `MotionError` (the firmware's answer) raises `LinkError` instead. Every other attribute
-    (`homed`, `last_probe_z`, `pockets`, `tray_seated`, the camera's `visible_printing`) is the twin's, read at the
-    moment it is used, so a test may replace a twin method after the `Machine` is built."""
+    """The service's side of the connection to Moonraker and to the Pi's sensors, standing in front of the twin. A
+    command or a read in `LINKED` that raises something other than a `MotionError` (the firmware's answer) raises a
+    `LinkError` instead: `SensorError` for the Pi's own sensors, `Cancelled` for a cancelled call, plain `LinkError`
+    for everything Moonraker serves. `homed` and `last_probe_z` are values, not calls, so they are wrapped as they are
+    read. Every other attribute (`pockets`, `trays`, …) is the twin's, read at the moment it is used, so a test may
+    replace a twin method after the `Machine` is built."""
 
     def __init__(self, twin):
         object.__setattr__(self, "_twin", twin)
 
     def __getattr__(self, name: str):
-        value = getattr(self._twin, name)
-        if name not in LINKED or not callable(value):
+        if name not in LINKED:
+            return getattr(self._twin, name)
+        try:
+            value = getattr(self._twin, name)                  # a status read (`homed`) happens here
+        except MotionError:
+            raise
+        except (Exception, asyncio.CancelledError) as err:    # noqa: BLE001  not the firmware's answer
+            raise _wrap(name, err) from err
+        if not callable(value):
             return value
 
         def command(*args, **kwargs):
@@ -96,8 +142,8 @@ class Link:
                 return value(*args, **kwargs)
             except MotionError:
                 raise
-            except Exception as err:                       # noqa: BLE001  not the firmware's answer: no answer at all
-                raise LinkError(name, err) from err
+            except (Exception, asyncio.CancelledError) as err:   # noqa: BLE001  not the firmware's answer: no answer at all
+                raise _wrap(name, err) from err
         return command
 
     def __setattr__(self, name: str, value) -> None:
@@ -126,7 +172,7 @@ def classify(err: BaseException | None) -> str | None:
         return None
     if isinstance(err, HomeFailed):
         return "home_failed"
-    if isinstance(err, LinkError):
+    if isinstance(err, LinkError):                        # SensorError and Cancelled too
         return "link"
     message = text(err)
     name = error_name(message)
