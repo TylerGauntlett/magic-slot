@@ -255,7 +255,7 @@ Printed, not drawn yet: a bracket from the head to the carriage (P-008); a shutt
 by side, slides by hand between two stops, and takes snap-in spacers that shift the second pocket by 1.0, 1.5, 2.0
 and 2.5 mm (P-009; the second pocket carries the lead-in from T-0057); motor mount, nut mount, top bush, a stop for
 the home switch at the top of the column, and a base (P-010). For steps 23 to 25, 31 and 32: one printed tray in its
-bay with runners, lip, magnet pair (two S-041 magnets) and seated switch (an S-015) (`cad/parts/bin_tray.py`, `bin_shell_io.py`).
+bay with runners, lip, magnet pair (two 6 × 3 mm N48 disc magnets; no register row yet, T-0102) and seated switch (an S-015) (`cad/parts/bin_tray.py`, `bin_shell_io.py`).
 
 Also: the Pi running Klipper with the sensor on its I2C pins as in stage 1; calipers reading 0.01 mm (S-034 or your
 own); about 1.5 kg of anything that can be strapped to the carriage.
