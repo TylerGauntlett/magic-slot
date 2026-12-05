@@ -210,7 +210,7 @@ Nothing in this lane is blocked. Each bench result below replaces assumed lines 
 | Bench test | State | What the twin uses until then |
 | --- | --- | --- |
 | B-002 pick rig, stage 1 (needs order O-001, awaiting your approval) | Written | Missed, double and jam rates of 0 by default, or 2 %, 1 %, 0.5 % for exercise `[assumed]`; vacuum "card held" below −10 kPa `[assumed]` |
-| B-002 stage 2, lift axis (needs O-002, not yet written) | Written | Touch noise 0.05 mm `[assumed]`; 12 s per pick-and-place `[assumed]`; lift 50 mm/s, track 200 mm/s `[assumed]`; the lift holds when unpowered `[assumed]` |
+| B-002 stage 2, lift axis (needs O-002, not yet written) | Written | Touch noise 0.05 mm `[assumed]`; waits of 0.3 s for vacuum and release and 5 s per picture `[assumed]`; lift 50 mm/s, track 200 mm/s and the other firmware limits `[assumed]` (move times are worked out from them, T-0082); the lift holds when unpowered `[assumed]` |
 | B-002 step 23, tray seat (proposed, not yet in the request) | Proposed | An unlatched tray stops 2.0 mm out; a released tray pops 18 mm `[assumed]` |
 | B-003 tolerance coupon (runnable now, nothing to buy) | Written | Placement error ±0.75 mm, mouth lead-in 2.5 mm per side `[assumed]` |
 | B-004 measure cards (runnable now, nothing to buy) | Written | Card thickness 0.305 mm [verified: https://mtg.wiki/page/Card, 2026-12-01, via `docs/ARCHITECTURE.md`]; 100 cards per pocket `[assumed]` |

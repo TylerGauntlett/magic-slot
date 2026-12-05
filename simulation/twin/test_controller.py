@@ -2,6 +2,7 @@
 import pytest
 
 import catalog
+import movetime as M
 import params as P
 from controller import Controller, Fault
 from soak import run_soak
@@ -42,7 +43,13 @@ def test_dig_delivers_the_card_and_restores_the_rest():
     assert c.retrieve(target) == 5                  # 2 cards above: 2 out, 1 delivered, 2 back
     assert twin.printings() == {A: ["d", "b", "a"], OUTPUT: ["c"]}
     assert catalog.diff(twin, c.db) == {}
-    assert twin.clock_s - before == 5 * twin.params.seconds_per_move
+    a, s, o = twin.pockets[A], twin.pockets[SCRATCH], twin.pockets[OUTPUT]
+    pos = lambda p: (*p.xyz[:2], p.level)
+    t = P.CARD_THICKNESS_MM                         # five card moves, each priced from where the head is and the stack heights
+    want = (M.card_move_s(pos(a), pos(s), 4 * t, 0, start=pos(a)) + M.card_move_s(pos(a), pos(s), 3 * t, t, start=pos(s))
+            + M.card_move_s(pos(a), pos(o), 2 * t, 0, start=pos(s))
+            + M.card_move_s(pos(s), pos(a), 2 * t, t, start=pos(o)) + M.card_move_s(pos(s), pos(a), t, 2 * t, start=pos(a)))
+    assert twin.clock_s - before == pytest.approx(want)
     reasons = [r[0] for r in c.db.execute("SELECT reason FROM move_log WHERE kind = 'transfer'")]
     assert reasons == ["dig", "dig", "deliver", "restore", "restore"]
     assert c.suspect == set()

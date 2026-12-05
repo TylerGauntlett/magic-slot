@@ -1,0 +1,204 @@
+"""How long the two jobs Tyler set a speed for take on the twin's clock (T-0082). Prints TIMES.md:
+
+    python3 simulation/twin/times.py > simulation/twin/TIMES.md
+
+Jobs: file 100 cards from the feed tray, and pull a 100-card deck out of a wall that is 85 % full. Every command
+goes through the twin, whose clock is `movetime.py`: distance on each axis and the firmware limits in
+`simulation/klipper/config/machine.cfg`, plus the [assumed] waits in `params.py`. No faults, no retries, exact touches.
+
+The deck pull uses the planner's "restore" order (software/planner_sim, finding T-0019): pockets cheapest first, the
+cards above a wanted card parked on a scratch pocket and put back afterwards. The number of card moves is checked
+against the planner's own count for the same stacks, so the two models differ in time only.
+
+What the figures are not: a measurement. They say what the configured limits and assumed waits add up to.
+"""
+from __future__ import annotations
+
+import random
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import catalog
+import movetime as M
+import params as P
+from controller import Controller
+from twin import Twin
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "software" / "planner_sim"))
+import sim as planner  # noqa: E402  (lane `app`'s ordering model, used unchanged)
+
+FILING_TARGET_S = 30 * 60        # Tyler, Q-008: "30 min per 100 cards is fine"
+OVERNIGHT_S = 10 * 3600          # call C-42: "overnight" is 10 hours
+FILL = 0.85                      # the planning fill (digest: about 2,465 cards in 29 pockets)
+NEAR_MM = 3.0                    # for the what-if: come down fast to this far above where the catalog says the pile is
+
+
+class TimedTwin(Twin):
+    """A twin that also notes how far each touch went down, for the what-if at the end."""
+
+    def __init__(self, *args, **kwargs):
+        self.drops: list[float] = []
+        super().__init__(*args, **kwargs)
+
+    def _lower(self, pocket, height_mm):
+        super()._lower(pocket, height_mm)
+        self.drops.append(self.depth_mm)
+
+
+# What-if for the deck pull: today both scratch pockets (20, 21) are on the top level, so every card parked out of a
+# bottom-level pocket crosses the well twice. Here one of them is pocket 2, on the bottom level. Still 29 storage pockets.
+SCRATCH_EACH_LEVEL = P.Layout("enclosed, one scratch pocket on each level",
+                              {**{k: v for k, v in P.ENCLOSED_ROLES.items() if v != "scratch"}, 20: "scratch", 2: "scratch"},
+                              P.STATION_POCKETS, P.TRAY_POCKETS)
+
+
+def machine(per_pocket: int, seed: int = 0, layout: P.Layout = P.ENCLOSED_LAYOUT):
+    """An enclosed MVP wall with `per_pocket` cards already in every storage pocket and a catalog that knows them."""
+    twin = TimedTwin(params=P.Params(faults=P.FaultRates(), seed=seed, touch_noise_mm=0.0), layout=layout)
+    c = Controller(twin)
+    storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
+    now = datetime.now(timezone.utc).isoformat()
+    with c.db:                                             # the same rows Controller._log writes, without the motion
+        for pocket_id in storage:
+            for card in twin.load(pocket_id, [f"p{pocket_id}-{i}" for i in range(per_pocket)]):
+                card_id = c.db.execute("INSERT INTO card (created_at) VALUES (?)", (now,)).lastrowid
+                c.db.execute("INSERT OR IGNORE INTO printing VALUES (?, ?, ?, 'twin', 'Twin', '0', 'en', 'normal', '2026-01-01')",
+                             (card.printing,) * 3)
+                c.db.execute("INSERT INTO ident_log (ts, card_id, scryfall_id, source, confidence) VALUES (?, ?, ?, 'vision', 1.0)",
+                             (now, card_id, card.printing))
+                c.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, reason) VALUES (?, ?, 'intake', NULL, ?, 'file')",
+                             (now, card_id, pocket_id))
+    catalog.rebuild_placement(c.db)
+    assert catalog.diff(twin, c.db) == {}
+    return twin, c, storage
+
+
+def snapshot(twin) -> tuple[float, dict, int]:
+    return twin.clock_s, dict(twin.time_by), len(twin.drops)
+
+
+def since(twin, mark) -> dict:
+    clock, by, n = mark
+    drops = twin.drops[n:]
+    touch = sum(M.touch_s(d) for d in drops)
+    fast = sum(M.move_s(dz=max(d - NEAR_MM, 0.0)) + M.touch_s(min(d, NEAR_MM)) for d in drops)
+    return {"s": twin.clock_s - clock, "by": {k: v - by.get(k, 0.0) for k, v in twin.time_by.items() if v - by.get(k, 0.0) > 1e-9},
+            "touches": len(drops), "fast_touch_saves_s": touch - fast}
+
+
+def intake(per_pocket: int, cards: int = 100, levels: tuple = (0, 1)) -> dict:
+    """File `cards` cards from the feed tray, each onto the shortest storage pocket of `levels` (the planner's "balanced")."""
+    twin, c, storage = machine(per_pocket)
+    storage = [p for p in storage if twin.pockets[p].level in levels]
+    twin.load(c.input, [f"new-{i}" for i in range(cards)])
+    mark = snapshot(twin)
+    for _ in range(cards):
+        c.intake(min(storage, key=lambda p: (len(twin.pockets[p].stack), p)))
+    assert catalog.diff(twin, c.db) == {} and not twin.pockets[c.input].stack
+    return {**since(twin, mark), "moves": cards, "well_trips": twin.well_trips}
+
+
+def deck_pull(per_pocket: int, size: int = 100, seed: int = 0, layout: P.Layout = P.ENCLOSED_LAYOUT) -> dict:
+    """Pull `size` cards chosen at random, in the planner's restore order, and check the move count against the planner.
+    Cards in the way are parked on the scratch pocket of the source's own level when the layout has one."""
+    twin, c, storage = machine(per_pocket, seed, layout)
+    uid_to_card = {}                                        # twin uid -> catalog card_id (both number from 1 in load order)
+    for pocket_id in storage:
+        ids = [r[0] for r in c.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position", (pocket_id,))]
+        uid_to_card.update({card.uid: cid for card, cid in zip(twin.pockets[pocket_id].stack, ids)})
+    targets = set(random.Random(1000 + seed).sample(sorted(uid_to_card), size))
+
+    wall = planner.Wall(pockets=len(storage), depth=P.POCKET_CAPACITY, scratch=len(c.scratch))    # the same stacks, as the planner sees them
+    for i, pocket_id in enumerate(storage):
+        wall.stacks[i] = [card.uid for card in twin.pockets[pocket_id].stack]
+        wall.where.update({uid: i for uid in wall.stacks[i]})
+    planned = wall.retrieve(sorted(targets), "restore")
+
+    mark, moves, remaining = snapshot(twin), 0, set(targets)
+    while remaining:
+        def cost(pocket_id):                                # cards that are not wanted above the deepest wanted one
+            stack = [card.uid for card in twin.pockets[pocket_id].stack]
+            deepest = next(i for i, uid in enumerate(stack) if uid in remaining)
+            return sum(uid not in remaining for uid in stack[deepest:])
+        src = min((p for p in storage if any(card.uid in remaining for card in twin.pockets[p].stack)), key=lambda p: (cost(p), p))
+        scratch = next((s for s in c.scratch if twin.pockets[s].level == twin.pockets[src].level), c.scratch[0])
+        parked = 0
+        while any(card.uid in remaining for card in twin.pockets[src].stack):
+            top = twin.pockets[src].stack[-1].uid
+            if top in remaining:
+                c.transfer(src, c.output, reason="deliver")
+                remaining.discard(top)
+            else:
+                c.transfer(src, scratch, reason="dig")
+                parked += 1
+            moves += 1
+        for _ in range(parked):
+            c.transfer(scratch, src, reason="restore")
+            moves += 1
+    assert moves == planned, f"twin made {moves} card moves, the planner counts {planned}"
+    assert catalog.diff(twin, c.db) == {} and len(twin.pockets[c.output].stack) == size
+    return {**since(twin, mark), "moves": moves, "well_trips": twin.well_trips}
+
+
+def clock(seconds: float) -> str:
+    return f"{seconds / 60:.0f} min" if seconds < 5400 else f"{seconds / 3600:.1f} h"
+
+
+def split(result: dict) -> str:
+    order = ("touch", "photo", "track", "lift", "reach", "grip", "release")
+    return ", ".join(f"{k} {result['by'][k] / result['s']:.0%}" for k in order if k in result["by"])
+
+
+def main() -> None:
+    per = round(P.POCKET_CAPACITY * FILL)
+    out = sys.stdout.write
+    out("# Job times on the twin's clock\n\n"
+        "Generated by `simulation/twin/times.py`; do not edit by hand. Every command is timed by\n"
+        "`simulation/twin/movetime.py` from its distance and the firmware limits in `simulation/klipper/config/machine.cfg`,\n"
+        "plus the waits in `simulation/twin/params.py`. **Every limit and wait is [assumed]** (table at the end), so these are\n"
+        "what the configuration adds up to, not what the machine does. No faults, no retries. Reading: `lanes/sim/findings/T-0082.md`.\n\n")
+
+    out("## Filing 100 cards (Tyler: about 30 minutes is fine, which is 18 s a card)\n\n"
+        "From the feed tray, by way of the photo station, each card onto the shortest storage pocket.\n\n"
+        "| Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | With a fast approach to the pile |\n"
+        "| --- | --- | --- | --- | --- | --- | --- |\n")
+    for label, n, levels, where in (("empty", 0, (0, 1), "both levels"), ("empty", 0, (1,), "top level only"),
+                                    (f"{FILL:.0%} full ({per} a pocket)", per, (0, 1), "both levels"),
+                                    (f"{FILL:.0%} full ({per} a pocket)", per, (1,), "top level only"),
+                                    (f"{FILL:.0%} full ({per} a pocket)", per, (0,), "bottom level only")):
+        r = intake(n, levels=levels)
+        out(f"| {label} | {where} | {clock(r['s'])} | {r['s'] / 100:.1f} s | {'within' if r['s'] <= FILING_TARGET_S else '**over**'} | "
+            f"{split(r)} | {clock(r['s'] - r['fast_touch_saves_s'])} |\n")
+
+    out(f"\n## Pulling a 100-card deck for the first time (Tyler: overnight is fine; call C-42 reads that as 10 hours)\n\n"
+        f"100 cards chosen at random from a wall {FILL:.0%} full ({per} cards in each of 29 pockets, {29 * per} in all), restore order.\n"
+        "The card-move count equals `software/planner_sim`'s for the same stacks (asserted on every run).\n\n"
+        "| Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | With a fast approach to the pile |\n"
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
+    pulls = [deck_pull(per, seed=seed) for seed in range(3)]
+    rows = [("both on the top level (today)", seed, r) for seed, r in enumerate(pulls)]
+    rows.append(("what-if: one on each level", 0, deck_pull(per, seed=0, layout=SCRATCH_EACH_LEVEL)))
+    for label, seed, r in rows:
+        fast = r["s"] - r["fast_touch_saves_s"]
+        out(f"| {label} | {seed} | {r['moves']} | {clock(r['s'])} | {r['s'] / r['moves']:.1f} s | {'within' if r['s'] <= OVERNIGHT_S else '**over**'} | "
+            f"{r['well_trips']} | {split(r)} | {clock(fast)}{'' if fast <= OVERNIGHT_S else ' (**over**)'} |\n")
+    mean = sum(r["s"] for r in pulls) / len(pulls)
+    moves = sum(r["moves"] for r in pulls) / len(pulls)
+    out(f"\nMean of the three with today's scratch pockets: {moves:.0f} moves in {clock(mean)}, {mean / moves:.1f} s a move. "
+        f"The flat figure this replaces was 12 s a move: {clock(moves * 12)}.\n")
+
+    out(f"\n\"With a fast approach\" is a what-if, not something the firmware does today: the lift comes down at its normal speed to "
+        f"{NEAR_MM:g} mm above where the catalog says the pile is, and only then at the touch speed. Today `TOUCH` goes all the way from "
+        f"travel height at {M.LIMITS.touch_speed:g} mm/s.\n")
+
+    out("\n## The limits and waits behind these figures\n\n| Limit | Value (mm, s) | Evidence |\n| --- | --- | --- |\n")
+    for name, tag in M.LIMIT_TAGS.items():
+        out(f"| `{name}` | {getattr(M.LIMITS, name):g} | {tag} |\n")
+    for name, tag in (("GRIP_DWELL_S", "[assumed] until B-001 measures the pump"), ("PHOTO_SETTLE_S", "[assumed] until B-002"),
+                      ("PHOTO_CAPTURE_S", "[assumed] until B-001"), ("IDENTIFY_S", "[assumed] ICD-06: 3 s mean or less on the Pi 4")):
+        out(f"| `params.{name}` | {getattr(P, name):g} | {tag} |\n")
+
+
+if __name__ == "__main__":
+    main()
