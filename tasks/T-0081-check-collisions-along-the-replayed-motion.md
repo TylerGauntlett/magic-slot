@@ -3,12 +3,12 @@ id: T-0081
 title: Check collisions along the replayed motion in CI
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 0
 depends_on: [T-0079, T-0068]
 needs: none
 outputs: [simulation/blueprint/collide.py, .github/workflows/demo.yml, lanes/sim/findings/T-0081.md]
-claimed_by:
+claimed_by: R-20261205-0126-worker
 ---
 
 ## Goal
