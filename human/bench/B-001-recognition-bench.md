@@ -1,6 +1,6 @@
 # B-001: Recognition bench
 
-Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090 · Status: requested
+Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113 · Status: requested
 
 Stages: Part A (picture quality) waits on order O-001 only. Part B (recognition on the Pi) also waits on the card
 index reaching the Pi, which is not decided (T-0074 builds the full index, T-0108 delivers it).
@@ -125,7 +125,7 @@ Your Freenove kit also has a breadboard power module, but its tutorial runs it f
 | TH-R1a | B. Cards given the **wrong name** with outcome `exact` or `name_only` | 0 of 100 | |
 | TH-R1b | B. Cards with outcome `exact` and the **wrong printing**; the same count among the twins of step 9 | 0 of 100; 0 among the twins | |
 | TH-R2a | B. Cards with outcome `none`; the same count among the 40 ordinary recent cards | ≤ 10 of 100; ≤ 2 of 40 | |
-| TH-R2b | B. Cards with outcome `name_only`; the same count among the 40 ordinary recent cards; times the true printing was not in the list | record only of 100; ≤ 20 of 40; never | |
+| TH-R2b | B. Cards with outcome `name_only`; the same count among the 40 ordinary recent cards; times the true printing was not in the list | record only of 100; ≤ 25 of 40; never | |
 | TH-R3 | B. Cards with the name right and the printing either right or in the list offered; the same among the 40 ordinary recent cards | ≥ 90 of 100; ≥ 38 of 40 | |
 | TH-R4 | B. Seconds per card for recognition on the Pi 4, mean and slowest | mean ≤ 3 s; slowest ≤ 6 s | |
 | — | B. Which groups from step 9 the `none`, `name_only` and wrong answers fall in; the `reason` the software gives | record only (guides rework) | |
@@ -137,7 +137,9 @@ tests on thousands of images carry the rest. `none` cards come back out of the m
 `name_only` cards are filed and the app asks which printing later; on test images about half of all cards came back
 that way `[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47361482695, 2026-12-04]`, which is
 accepted for the MVP, so the mixed deck has no pass mark for it. The mark on the 40 ordinary cards is there to catch
-a camera that reads the collector line worse than the test images did.
+a camera that reads the collector line worse than the test images did. It is set at 25 of 40, not 20, because a camera exactly as good
+as the test images comes back `name_only` on about 20 of 40 and would fail 20 half the time; at 25 it passes 19 times
+in 20 (T-0113, `lanes/qa/thresholds_calc.py` §12).
 
 ## Results (Tyler fills in)
 
