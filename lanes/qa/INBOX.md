@@ -63,3 +63,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0140: B-002's pass mark for the fast margin should come with a crash check → see `lanes/sim/findings/T-0140.md`
 - from T-0136: B-002's tube is now 100 ft of PU04MAR; B-002 cites only register rows → see `lanes/bom/findings/T-0136.md`
 - from T-0076: B-001 (T-0146) measures the browser with the wireframe's page weight → see `lanes/app/findings/T-0076.md`
+- from T-0042: TH-R5's light checks have a model to compare against, after T-0157 → see `lanes/sim/findings/T-0042.md`
+- from T-0052, T-0117, T-0149: B-002 needs a pump continuous-run step, a FAN polarity check in stage 2, hole calipers, the lowest lifting current and a flash-and-version line (T-0161) → see `sync/runs/R-20261205-1809-synth.md`
+- from T-0142: three checks for B-001 with the screen running (T-0146 amended) → see `lanes/elec/findings/T-0142.md`
+- from the review of T-0137: TH-H2's band stays invalid on `main` until the rework merges; `thresholds.md:211-214` (`touch_margin`) will be stale after it → see `tasks/T-0137-make-touch-samples-usable.md`

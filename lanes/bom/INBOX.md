@@ -51,3 +51,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0124: S-041, one pack of 50 covers the 32 drawn magnets; twelve printed keepers and glue (T-0102 amended) → see `lanes/cad/findings/T-0124.md`
 - from T-0133: S-016 buys 2 springs, 8 are drawn (T-0102) → see `lanes/demo/findings/T-0133.md`
 - from T-0136 (review): F-005 corrected to $4.19; S-024 still Unavailable and S-020 On Demand, re-read first in T-0102; `LANE.md` next-ID line is stale; B-002 line 143 still says no tube states a vacuum rating (T-0102 amended) → see `lanes/bom/findings/T-0136.md`
+- from T-0052, T-0142, T-0117: rows wanted for a 24 V to 5 V regulator, two lever connectors, a USB-A to Micro-B data cable, the 457 mm display cable (Adafruit 1730, not 1731) and a check for a second microSD card (T-0143 amended) → see `lanes/elec/findings/T-0052.md`, `lanes/elec/findings/T-0142.md`
