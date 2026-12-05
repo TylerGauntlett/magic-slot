@@ -1,0 +1,70 @@
+"""Shared by the browser tests (T-0111): open a built page in headless Chromium with three.js served locally.
+
+The browser tests need Playwright with Chromium and a local three@0.128.0 (`npm ci --prefix demo`, or THREE_DIR).
+Without them they are skipped, unless DEMO_BROWSER_REQUIRED=1, which the `demo` workflow sets: there a missing
+browser or three.js fails the run instead of passing it quietly.
+"""
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import preview  # noqa: E402
+
+REQUIRED = os.environ.get("DEMO_BROWSER_REQUIRED") == "1"
+
+
+def need(ok, why):
+    """Skip (locally) or fail (in CI) when something the browser tests need is missing."""
+    if not ok:
+        (pytest.fail if REQUIRED else pytest.skip)(why)
+
+
+@pytest.fixture(scope="session")
+def chromium():
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        need(False, "Playwright is not installed: pip install playwright && python3 -m playwright install chromium")
+    three = preview.find_three()
+    need(three is not None, "no local three.js: npm ci --prefix demo (or set THREE_DIR)")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist"])
+        yield browser, three
+        browser.close()
+
+
+class Opened:
+    """A page plus everything it complained about: uncaught exceptions, console errors, failed requests."""
+
+    def __init__(self, browser, three, html: Path, viewport=None):
+        self.page = browser.new_page(viewport=viewport or {"width": 1600, "height": 900})
+        for url, path in preview.local_routes(three):
+            self.page.route(url, preview.serve(path))
+        self.errors = []
+        self.page.on("pageerror", lambda e: self.errors.append(f"uncaught: {e}"))
+        self.page.on("console", lambda m: self.errors.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
+        self.page.on("requestfailed", lambda r: self.errors.append(f"request failed: {r.url} ({r.failure})"))
+        self.page.goto(html.resolve().as_uri())
+        self.page.wait_for_timeout(800)
+
+    def close(self):
+        self.page.close()
+
+
+@pytest.fixture
+def open_page(chromium):
+    browser, three = chromium
+    opened = []
+
+    def opener(html: Path, **kw):
+        o = Opened(browser, three, html, **kw)
+        opened.append(o)
+        return o
+
+    yield opener
+    for o in opened:
+        o.close()
