@@ -24,7 +24,7 @@ jobs:
     # The collision sweep only marks the tightest move on the page; a failed sweep is the collide job's red, not this one's.
     if: ${{ !cancelled() && needs.cad.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,10 +43,14 @@ jobs:
           path: collide
       - name: Build and check the demo (fails without the parts, on a mesh that does not fill its stated box, or on part geometry typed into the page)
         run: python3 demo/build.py --check --blueprint cad/out/blueprint --collide collide/collide.json
-      - name: Tests of the checks (the browser test is skipped here; T-0111 adds it)
+      - name: Browser and local three.js for the page tests (three@0.128.0 pinned in demo/package-lock.json)
         run: |
-          pip install -q pytest
-          python3 -m pytest demo/tests -q
+          pip install -q pytest playwright && python3 -m playwright install --with-deps chromium
+          npm ci --prefix demo
+      - name: Tests of the checks and of the page in a browser (no console error; one click identifies a part; T-0111)
+        env:
+          DEMO_BROWSER_REQUIRED: "1"     # a missing browser or three.js fails here instead of skipping the browser tests
+        run: python3 -m pytest demo/tests -q
       - name: What the page was built from
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
