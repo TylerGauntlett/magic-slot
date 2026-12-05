@@ -17,7 +17,9 @@ Frame (the bin frame of ICD-01, as `bin_shell.py` uses it), millimetres:
 
 Fidelity (ADR-0017 decision 3):
   designed     drawn in cad/ and passing its checks; has a mesh
-  placeholder  not drawn yet: a box from the numbers in ADR-0016, no mesh. Never dress one up as a part.
+  placeholder  its place and seat are not drawn yet: a box from the numbers in ADR-0016. Never dress one up as a part.
+A bought part with a "model" block (cad/bought, ADR-0026) has its real shape from the maker's datasheet whichever
+of the two it is: what a part looks like and how settled its place is are separate questions. Its mesh fills the box.
 An instance with "position_mm": null is a part ADR-0016 names that has no drawn seat yet: it is listed, not placed.
 """
 import argparse
@@ -28,6 +30,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "parts"))
+sys.path.insert(0, str(HERE))
 
 SCHEMA = 1
 LINEAR_TOL_MM = 0.1         # mesh chord error; the print files are exported separately at build123d's default
@@ -232,6 +235,8 @@ def build():
     ph_parts, ph_instances, pose = _placeholders(B, P)
     parts.update(ph_parts)
     instances.extend(ph_instances)
+    import bought                                    # ADR-0026: a bought part with a model in cad/bought is drawn as it really is
+    bought.dress(parts, instances, solids)
     manifest = {
         "schema": SCHEMA,
         "units": "mm",
@@ -348,7 +353,7 @@ def export(out, check=False):
     for name, part in manifest["parts"].items():
         if part["mesh"] is None:
             continue
-        colour = COLOURS["clear" if name == "bin_window" else part["kind"]]
+        colour = (part.get("model") or {}).get("colour") or COLOURS["clear" if name == "bin_window" else part["kind"]]
         data, n = glb_bytes(solids[name], name, colour)
         (out / part["mesh"]).write_bytes(data)
         part["mesh_bytes"], part["triangles"] = len(data), n
