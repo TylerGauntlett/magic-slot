@@ -3,13 +3,13 @@ id: T-0123
 title: Give the twin and its clock the carried-card travel rule, so the blueprint shows it
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/twin/, lanes/sim/findings/T-0123.md]
-claimed_by:
+claimed_by: R-20261205-0934-worker
 ---
 
 ## Goal
