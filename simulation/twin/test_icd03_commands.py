@@ -114,8 +114,8 @@ def test_touch_samples_that_disagree_twice_give_klippers_message_with_the_head_d
 
 def test_how_often_touch_samples_3_is_refused_at_the_assumed_noise():
     """Klipper refuses SAMPLES=3 when three touches span more than 0.05 mm twice running. At the twin's default touch
-    noise (0.05 mm sd) that is most of the time; at the 0.030 mm sd TH-H2 passes, about one in ten. So SAMPLES=n
-    only works on a machine that is well inside TH-H2 (finding T-0104)."""
+    noise (0.05 mm sd) more than half the time; at the 0.030 mm sd TH-H2 passes, about one in five (0.21 over 4,000).
+    So SAMPLES=n works only on a machine well inside TH-H2 (finding T-0104 proposes a wider tolerance to fw)."""
     rates = {}
     for noise in (0.03, 0.05):
         t = machine(noise=noise)
@@ -128,7 +128,7 @@ def test_how_often_touch_samples_3_is_refused_at_the_assumed_noise():
                 refusals += 1
             t.lift()
         rates[noise] = refusals / 400
-    assert 0.03 < rates[0.03] < 0.25 and rates[0.05] > 0.3
+    assert 0.12 < rates[0.03] < 0.32 and rates[0.05] > 0.4
 
 
 def test_a_switch_that_never_trips_runs_the_lift_to_the_bottom_of_its_travel():
