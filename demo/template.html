@@ -238,7 +238,7 @@ const STATION = new Set(G.station);
 const hex = c => "#" + c.toString(16).padStart(6, "0");
 
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), mat(0x14181d));
-ground.rotation.x = -Math.PI / 2; ground.position.y = -BASE; ground.receiveShadow = true; scene.add(ground);
+ground.rotation.x = -Math.PI / 2; ground.position.y = -BASE - FLOOR; ground.receiveShadow = true; scene.add(ground);
 
 // ---- shell: closed bins that stack, a base module, a lid with feed / retrieved openings ----
 const shell = new THREE.Group(); scene.add(shell);
@@ -260,14 +260,17 @@ function label(text, w = 22, h = 11) {
   g.fillStyle = "#e6e9ee"; g.font = `600 ${text.length > 6 ? 40 : text.length > 3 ? 54 : 76}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, 128, 68);
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
 }
-panel(WT + 2 * T_, BASE, MD + 2 * T_, XC, -BASE / 2, 0, baseMat);
+// cad's frame (T-0110): the front face is T_ in front of the pockets, the back panel inside the corridor's last T_, so the
+// machine is MD + T_ deep (247 mm); the page's datum is the pocket floor, FLOOR above the bins' underside (see m2w)
+const DEPTH = MD + T_, ZC = T_ / 2;
+panel(WT + 2 * T_, BASE, DEPTH, XC, -BASE / 2 - FLOOR, ZC, baseMat);
 const TRAY_LABEL = { input: "FEED", output: "RETRIEVED", reject: "REJECT" };
 const TRAYS = G.pockets.filter(p => G.trays.includes(p.id));
 const TRAY_H = 46;                               // opening height in the front face: clears the 37.8 mm pocket wall and a full pile
 for (let b = 0; b < G.blocks[0]; b++) {
   const bx = -W / 2 + b * BW + BW / 2;
   for (let lv = 0; lv < levels; lv++) {
-    const y = lv * PZ + PZ / 2;
+    const y = lv * PZ + PZ / 2 - FLOOR;
     const mine = TRAYS.filter(p => p.level === lv && Math.floor(p.col / G.blocks[2]) === b);
     if (mine.length) {                           // the input/output bin: tray fronts instead of a window
       const face = rrect(BW - 0.6, PZ - 0.6, 2);
@@ -281,26 +284,26 @@ for (let b = 0; b < G.blocks[0]; b++) {
     } else {
       panel(BW - 0.6, PZ - 0.6, T_, bx, y, ZF + T_ / 2);
       const win = new THREE.Mesh(new THREE.ShapeGeometry(rrect(BW - 44, 30, 15)), glassMat);   // the tissue-box window
-      win.position.set(bx, lv * PZ + 26, ZF + T_ + 0.4); shell.add(win);
+      win.position.set(bx, lv * PZ + 26 - FLOOR, ZF + T_ + 0.4); shell.add(win);
     }
-    panel(BW - 0.6, PZ - 0.6, T_, bx, y, ZB - T_ / 2);
-    const seam = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BW, PZ, MD + 2 * T_ + 0.4)), seamMat);
-    seam.position.set(bx, y, 0); shell.add(seam);
+    panel(BW - 0.6, PZ - 0.6, T_, bx, y, ZB + T_ / 2);
+    const seam = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BW, PZ, DEPTH + 0.4)), seamMat);
+    seam.position.set(bx, y, ZC); shell.add(seam);
   }
-  panel(BW - 0.6, T_, MD + 2 * T_, bx, H + T_ / 2, 0);                  // unbroken lid
+  panel(BW - 0.6, T_, DEPTH, bx, H + T_ / 2 - FLOOR, ZC);                  // unbroken lid
 }
 // lift tower and end cap: one segment per level, same depth and height as a bin (ADR-0016)
 for (const [x0, w] of [[XL, TW], [W / 2, CAPW]]) {
   const cx = x0 + w / 2;
   for (let lv = 0; lv < levels; lv++) {
-    const y = lv * PZ + PZ / 2;
-    panel(w - 0.6, PZ - 0.6, T_, cx, y, ZF + T_ / 2); panel(w - 0.6, PZ - 0.6, T_, cx, y, ZB - T_ / 2);
-    const seam = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, PZ, MD + 2 * T_ + 0.4)), seamMat);
-    seam.position.set(cx, y, 0); shell.add(seam);
+    const y = lv * PZ + PZ / 2 - FLOOR;
+    panel(w - 0.6, PZ - 0.6, T_, cx, y, ZF + T_ / 2); panel(w - 0.6, PZ - 0.6, T_, cx, y, ZB + T_ / 2);
+    const seam = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, PZ, DEPTH + 0.4)), seamMat);
+    seam.position.set(cx, y, ZC); shell.add(seam);
   }
-  panel(w - 0.6, T_, MD + 2 * T_, cx, H + T_ / 2, 0);
+  panel(w - 0.6, T_, DEPTH, cx, H + T_ / 2 - FLOOR, ZC);
 }
-panel(T_, H, MD + 2 * T_, XL - T_ / 2, H / 2, 0); panel(T_, H, MD + 2 * T_, XR + T_ / 2, H / 2, 0);
+panel(T_, H, DEPTH, XL - T_ / 2, H / 2 - FLOOR, ZC); panel(T_, H, DEPTH, XR + T_ / 2, H / 2 - FLOOR, ZC);
 let shellMode = "xray";
 function setShell(mode) {
   shellMode = mode;
@@ -396,11 +399,14 @@ function drawStacks(fr) {
 }
 
 // ---------- the full build: every bought and electrical part, from demo/components.json (T-0103, ADR-0022) ----------
-// Positions are in ADR-0016's section frame (X from the first bin's left edge, Y from the front face back, Z up from the
-// bins' underside), with the retriever parked. Nothing below types a dimension: it draws what the file says.
-const CP = DATA.components, HOME = { x: X0 + E.well, y: WALL_H + E.card_gap + 0.3, z: ZP + PY / 2 };   // the park pose, as PARK below
+// Positions are in cad's wall frame (X from the first bin's left edge, Y from the front of the pocket block back, Z up
+// from the bins' underside), with the retriever at cad's reference pose; build.py fills in every position cad states
+// (T-0110). Nothing below types a dimension: it draws what the file says.
+const CP = DATA.components;
+// THE conversion from cad's wall frame to the page: x from the wall's centre, the pocket floor as the page's zero, z toward you
+const m2w = ([x, y, z]) => new THREE.Vector3(x - W / 2, z - FLOOR, ZF - y);
+const HOME = (w => ({ x: w.x, y: w.y, z: w.z }))(m2w([CP.pose.x, CP.pose.cup_y, CP.pose.lip]));   // where riding parts are given
 const CAT_COLORS = { "motion": 0x5b8def, "electronics": 0x49b36b, "power": 0xe0734f, "pneumatics": 0xc77dd8, "light/camera": 0xe8d15a, "switches": 0xf08fb0, "wiring": 0xaab3bf };
-const m2w = ([x, y, z]) => new THREE.Vector3(x - W / 2, z, ZF - y);
 const rideParent = { track: picker, lift: carriage, reach: head };
 const rideOrigin = r => new THREE.Vector3(r ? HOME.x : 0, r === "lift" || r === "reach" ? HOME.y : 0, r === "reach" ? HOME.z : 0);
 const catOn = Object.fromEntries(CP.categories.map(c => [c, true]));
@@ -535,6 +541,8 @@ function pickComp(cx, cy) {                     // a bought part or run under th
   return first && mine(first.object) ? first.object : null;
 }
 const confEl = document.getElementById("conflicts"), allConf = CP.interferences.map(c => ({ id: c.a, html: `<b>${c.a}</b> and <b>${c.b}</b>: envelopes overlap by ${c.overlap_mm} mm` }))
+  .concat(CP.misfits.map(c => ({ id: c.id, html: `<b>${c.id}</b> ${c.what}` })))
+  .concat(CP.cad_conflicts.map(c => ({ id: null, html: `<b>cad</b>: ${c.what}` })))
   .concat(CP.known_conflicts.map(c => ({ id: c.parts[0], html: `<b>${c.parts.join(", ")}</b> (${c.owner}, ${c.task}): ${c.what}` })));
 document.getElementById("confHead").textContent = `Conflicts reported (${allConf.length})`;
 confEl.innerHTML = allConf.map((c, i) => `<div class="conf" data-i="${i}">${c.html}</div>`).join("") || `<p class="note">None.</p>`;
@@ -543,7 +551,7 @@ showComp(null);
 
 // ---------- pose per frame ----------
 const WX = X0 + E.well, ZREAR = ZP + PY / 2;     // the well in the lift tower; the head parks there over the rear row line
-const PARK = { x: WX, y: SAFE, z: ZREAR };
+const PARK = { x: WX, y: SAFE, z: HOME.z };       // the twin's home: head at the corridor end of the beam
 function prevTarget(fr) { for (let i = fr.i - 1; i >= 0; i--) if (!["load", "close", "pull", "search", "photo", "lights"].includes(F[i].op)) return target(F[i]); return PARK; }
 function target(fr) {
   if (fr.station) return { x: st.x, y: st.y + SAFE, z: st.z };   // the twin says the head is over the photo station
@@ -659,11 +667,10 @@ for (const o of shell.children) {
     : !inWall ? (x < 0 ? "lift_tower" : "end_cap") : o.geometry.type === "ExtrudeGeometry" ? "bin_shell_io" : o.position.z < 0 ? "bin_back" : "bin_shell");
 }
 for (const id in trays) tag(trays[id].g, "bin_tray");
-tag(byPart["track-rail"], "track_rail"); tag(byPart["top-guide-rail"], "top_guide"); tag(byPart["mast-column"], "mast"); tag(cart, "cart"); tag(carBody, "lift_carriage"); tag(byPart["beam"], "beam"); tag(head, "pick_head");
-tag(byPart["camera"], "camera");      // bought parts are drawn from demo/components.json (T-0103); these five also have a row in the part table
+tag(cart, "cart"); tag(carBody, "lift_carriage"); tag(head, "pick_head");   // the printed retriever pieces; bought parts carry their own entry (T-0110)
 for (const o of scene.children) {               // what is left at the top level: pocket floors and walls, and the boxes in the base
   if (!o.isMesh || o === ground || o.userData.part || o.userData.comp || o.userData.info || o.geometry.type !== "BoxGeometry") continue;
-  tag(o, o.position.y < -1 ? "base_electronics" : "bin_shell");
+  tag(o, o.position.y < -1 ? "bin_base" : "bin_shell");
 }
 const partOf = o => { for (; o; o = o.parent) if (o.userData.part) return o.userData.part; return null; };
 const FID = { concept: 0xe0a84f, designed: 0x5b9bd5, proven: 0x6cc070 };

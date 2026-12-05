@@ -1,8 +1,8 @@
 {
-  "about": "What the blueprint panel cannot read from anywhere else (T-0084, ADR-0017 decision 3). No value of a number is typed here: this file only says WHERE shared numbers live and who owns them, and which drawn part is which. Interface documents (docs/interfaces/ICD-*.md) are found by themselves; their owner and consumer lanes are read from docs/interfaces/README.md.",
+  "about": "What the blueprint panel cannot read from anywhere else (T-0084, ADR-0017 decision 3). Printed parts only: every bought part is in demo/components.json (T-0110). No value of a number is typed here: this file only says WHERE shared numbers live and who owns them, and which drawn part is which. Interface documents (docs/interfaces/ICD-*.md) are found by themselves; their owner and consumer lanes are read from docs/interfaces/README.md.",
   "levels": {
     "concept": "Assumed, or derived from an assumption. Nothing drawn in cad/ and nothing measured",
-    "designed": "A part: drawn in cad/, within 250 mm and matching the geometry lock in CI. A number: measured on the CAD model or in code, or checked against a published source",
+    "designed": "A part: drawn in cad/ and checked there in CI (a printed part within 250 mm and matching the geometry lock; a bought part whose place cad draws, demo/components.json 'cad'). A number: measured on the CAD model or in code, or checked against a published source",
     "proven": "Measured on the bench (a bench request under human/bench/ whose status says it passed)"
   },
   "reconciles_all": "sys",
@@ -28,15 +28,9 @@
     {"id": "bin_cap_base", "label": "End cap base segment", "owner": "cad", "cad": "bin_cap_base", "source": "cad/parts/bin_cap_base.py", "bench": "B-003", "drawn": false},
     {"id": "bin_cap_lid", "label": "End cap lid segment", "owner": "cad", "cad": "bin_cap_lid", "source": "cad/parts/bin_cap_lid.py", "bench": "B-003", "drawn": false},
     {"id": "bin_clip", "label": "Clip that joins neighbouring bins", "owner": "cad", "cad": "bin_clip", "source": "cad/parts/bin_clip.py", "bench": "B-003", "drawn": false},
-    {"id": "track_rail", "label": "Track rail in the base (bought)", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
-    {"id": "top_guide", "label": "Top guide rail under the lid (bought)", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
-    {"id": "cart", "label": "Track cart", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
-    {"id": "mast", "label": "Mast (lift axis)", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
-    {"id": "lift_carriage", "label": "Lift carriage", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
-    {"id": "beam", "label": "Fixed beam (reach axis)", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
-    {"id": "pick_head", "label": "Pick head: sprung suction cup and contact switch", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0002-pick-head.md", "bench": "B-002"},
-    {"id": "camera", "label": "Photo station camera", "owner": "vision", "cad": null, "source": "docs/decisions/ADR-0013-camera-and-pi-placement.md", "bench": "B-001"},
-    {"id": "base_electronics", "label": "Controller board, Pi, pump and valve in the base (boxes only)", "owner": "elec", "cad": null, "source": "docs/interfaces/ICD-02-electrical.md", "bench": "B-002"}
+    {"id": "cart", "label": "Printed bridge from the cart plate to the mast", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": null},
+    {"id": "lift_carriage", "label": "Beam root clamp on the lift carriage (printed)", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0016-bin-module-mechanics.md", "bench": "B-002"},
+    {"id": "pick_head", "label": "Pick head carrier (printed): holds the sprung cup and its switch", "owner": "mech", "cad": null, "source": "docs/decisions/ADR-0002-pick-head.md", "bench": "B-002"}
   ],
-  "not_machine_parts": ["pocket_study", "sample_tray"]
+  "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope"]
 }

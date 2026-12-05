@@ -18,8 +18,20 @@ DOC = json.loads(build.COMPONENTS.read_text())
 BOM = build.bom_rows()
 
 
+CAD = build.cad_positions()
+
+
+def resolved(doc=DOC):
+    """A copy of the inventory with every position cad states filled in, as build.py does (T-0110)."""
+    doc = copy.deepcopy(doc)
+    build.place_from_cad(doc, CAD)
+    return doc
+
+
 def problems(doc=DOC, bom=BOM):
-    return build.check_components(copy.deepcopy(doc), bom)
+    doc = copy.deepcopy(doc)
+    found, _ = build.place_from_cad(doc, CAD)
+    return found + build.check_components(doc, bom)
 
 
 def test_inventory_is_clean():
@@ -61,7 +73,7 @@ def test_an_envelope_without_an_evidence_tag_fails():
 def test_a_fixed_part_outside_the_enclosure_fails_unless_it_is_meant_to_be_outside():
     doc = copy.deepcopy(DOC)
     board = next(e for e in doc["components"] if e["id"] == "board")
-    board["position_mm"][1] = -40                                     # in front of the front face
+    board["position_mm"][1] = -40                                     # in front of the front face (Y -3)
     assert any(p.startswith("board: outside the enclosure") for p in problems(doc))
     outside = [e["id"] for e in DOC["components"] if e["outside"]]
     assert sorted(outside) == ["brick", "pi-supply"]                 # the 24 V adapter and the Pi's wall plug, nothing else
@@ -73,7 +85,8 @@ def test_positions_go_stale_when_the_twin_moves(monkeypatch):
 
 
 def test_the_full_build_of_the_task_is_present():
-    ids = {e["id"]: e for e in DOC["components"] + DOC["paths"]}
+    doc = resolved()
+    ids = {e["id"]: e for e in doc["components"] + doc["paths"]}
     motion = ["track-motor", "lift-motor", "reach-motor", "track-belt", "track-pulley", "track-idler", "track-rail",
               "lift-screw", "lift-nut", "lift-coupler", "mast-column", "reach-belt", "reach-pulley", "reach-idler",
               "cart-wheel-1", "cart-wheel-4", "lift-wheel-1", "lift-wheel-4"]
@@ -96,7 +109,7 @@ def test_no_screen_on_the_machine():
 
 
 def test_overlaps_are_reported_not_hidden():
-    doc = copy.deepcopy(DOC)
+    doc = resolved()
     found = build.interferences(doc)
     assert all(c["overlap_mm"] > 0.5 for c in found)
     pump = next(e for e in doc["components"] if e["id"] == "pump")
@@ -106,3 +119,71 @@ def test_overlaps_are_reported_not_hidden():
     assert any({c["a"], c["b"]} == {"pump", "valve"} for c in build.interferences(doc))
     template = (build.ROOT / "demo" / "template.html").read_text()
     assert "CP.interferences" in template and "CP.known_conflicts" in template      # and the page lists them
+
+
+# --- one position per part (T-0110) ---------------------------------------------------------------------------------
+def test_every_part_cad_places_takes_cad_s_position():
+    doc = resolved()
+    by = {e["id"]: e for e in doc["components"]}
+    for e in doc["components"]:
+        if not e.get("cad"):
+            continue
+        box, rides, fidelity = build.cad_box(e["cad"]["ref"], CAD)
+        assert e["rides"] == rides and e["fidelity"] == fidelity, e["id"]
+    mast = CAD["envelopes"]["mast"]["box"]
+    assert by["mast-column"]["position_mm"] == [round((mast[k] + mast[k + 3]) / 2, 3) for k in range(3)]
+    rail = CAD["instances"]["track_rail"]["box"]
+    assert by["track-rail"]["size_mm"] == [round(rail[k + 3] - rail[k], 3) for k in range(3)]
+
+
+def test_a_different_position_for_a_part_cad_places_fails_the_build():
+    doc = copy.deepcopy(DOC)
+    mast = next(e for e in doc["components"] if e["id"] == "mast-column")
+    mast["position_mm"] = [-37.0, 229, 60]                            # where the manifest placeholder has it, 4 mm off the envelope
+    assert any(p.startswith("mast-column: states position_mm") for p in problems(doc))
+    mast["position_mm"] = resolved()["components"][[e["id"] for e in DOC["components"]].index("mast-column")]["position_mm"]
+    assert problems(doc) == []                                        # restating cad's own value is allowed
+
+
+def test_a_different_axis_or_fidelity_for_a_part_cad_places_fails_the_build():
+    doc = copy.deepcopy(DOC)
+    cup = next(e for e in doc["components"] if e["id"] == "cup")
+    cup["rides"], cup["fidelity"] = "lift", "proven"
+    found = problems(doc)
+    assert any(p.startswith("cup: states rides") for p in found) and any(p.startswith("cup: states fidelity") for p in found)
+
+
+def test_a_box_cad_does_not_have_fails_the_build():
+    doc = copy.deepcopy(DOC)
+    next(e for e in doc["components"] if e["id"] == "cup")["cad"]["ref"] = "envelope:no such thing"
+    assert any("cad does not place envelope:no such thing" in p for p in problems(doc))
+
+
+def test_designed_means_drawn_in_cad():
+    doc = copy.deepcopy(DOC)
+    next(e for e in doc["components"] if e["id"] == "pump")["fidelity"] = "designed"
+    assert any(p.startswith("pump: 'designed' means") for p in problems(doc))
+
+
+def test_a_part_that_does_not_fit_its_cad_box_is_reported():
+    doc = copy.deepcopy(DOC)
+    next(e for e in doc["components"] if e["id"] == "cup")["size_mm"] = [50, 50, 26]       # wider than the 40 mm head
+    _, misfits = build.place_from_cad(doc, CAD)
+    assert any(m["id"] == "cup" for m in misfits)
+    _, misfits = build.place_from_cad(copy.deepcopy(DOC), CAD)
+    assert [m["id"] for m in misfits] == ["cart-plate"]               # the one real misfit today, listed on the page
+
+
+def test_a_run_cad_places_must_stay_in_cad_s_box():
+    doc = copy.deepcopy(DOC)
+    next(e for e in doc["paths"] if e["id"] == "track-belt")["points_mm"][0][2] = -40.0
+    assert any(p.startswith("track-belt: points") for p in problems(doc))
+
+
+def test_one_frame_and_one_depth(monkeypatch):
+    """The page draws the enclosure from the twin's numbers; it must come out as cad draws it: 818 x 247 x 273 mm."""
+    assert build.frame_problems() == []
+    assert CAD["wall"]["outside_mm"] == [818.0, 247.0, 273.0] and CAD["wall"]["origin_to_outside_min_mm"] == [-120.0, -3.0, -70.0]
+    assert build.enclosure_box()[1] == (-3.0, 244.0)
+    monkeypatch.setattr(build.P, "ENCLOSURE_CORRIDOR_MM", 47.0)
+    assert any("along Y" in p for p in build.frame_problems())
