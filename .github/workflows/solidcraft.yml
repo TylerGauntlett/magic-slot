@@ -24,15 +24,9 @@ jobs:
           time solidcraft --version
           ls -la ~/.cache/solidcraft/cli/*/
           sha256sum ~/.cache/solidcraft/cli/*/solidcraft-cli
-      - name: Keep the engine binary for agent sessions
-        uses: actions/upload-artifact@v4
-        with:
-          name: solidcraft-cli-linux-x86_64
-          path: ~/.cache/solidcraft/cli/
-          retention-days: 5
       - name: Run the probe
         run: |
-          if [ -f lanes/cad/solidcraft/probe.py ]; then python3 lanes/cad/solidcraft/probe.py --out probe-out; fi
+          python3 lanes/cad/solidcraft/probe.py --out probe-out
       - name: Keep the probe output
         if: always()
         uses: actions/upload-artifact@v4
