@@ -3,13 +3,13 @@ id: T-0137
 title: Guard the fast approach of TOUCH EXPECT against a lodged card, and make TOUCH SAMPLES=n usable
 lane: fw
 phase: F1
-status: rework
+status: review
 priority: 1
 model: opus
 depends_on: [T-0109]
 needs: none
 outputs: [simulation/klipper/config/machine.cfg, docs/interfaces/ICD-03-motion.md, simulation/twin/, simulation/klipper/, software/service/test_pickplace.py, lanes/fw/findings/T-0137.md]
-claimed_by:
+claimed_by: R-20261205-1824-worker-fw
 ---
 
 ## Goal

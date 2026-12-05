@@ -99,8 +99,8 @@ def test_touch_samples_returns_the_mean_and_charges_each_touch():
     t.goto_pocket(LOW)
     before = t.clock_s
     assert t.touch(samples=3) == pytest.approx(3 * T)
-    one = M.touch_s(t.depth_mm)
-    assert t.clock_s - before == pytest.approx(one + 2 * (M.lift_s(P.SAMPLE_RETRACT_MM) + M.touch_s(P.SAMPLE_RETRACT_MM)))
+    one = M.touch_travel_s(t.depth_mm)                           # find, rise, measure (T-0137)
+    assert t.clock_s - before == pytest.approx(one + 2 * 2 * M.touch_s(P.SAMPLE_RETRACT_MM))   # rise at lift_speed = 5 mm/s
 
 
 def test_touch_samples_that_disagree_twice_give_klippers_message_with_the_head_down():
@@ -113,15 +113,16 @@ def test_touch_samples_that_disagree_twice_give_klippers_message_with_the_head_d
     assert not t.down
 
 
-def test_how_often_touch_samples_3_is_refused_at_the_assumed_noise():
-    """Klipper refuses SAMPLES=3 when three touches span more than 0.05 mm twice running. At the twin's default touch
-    noise (0.05 mm sd) more than half the time; at the 0.030 mm sd TH-H2 passes, about one in five (0.21 over 4,000).
-    So SAMPLES=n works only on a machine well inside TH-H2 (finding T-0104 proposes a wider tolerance to fw)."""
-    rates = {}
-    for noise in (0.03, 0.05):
+def test_how_often_touch_samples_3_is_refused_at_the_assumed_noise(monkeypatch):
+    """Klipper refuses SAMPLES=3 when three touches span more than samples_tolerance twice running. Since T-0137 the
+    tolerance is TH-H1's 0.15 mm: at the twin's default touch noise (0.05 mm sd) the range of three normal samples
+    exceeds it 8.6 % of the time, so 0.73 % of touches are refused after the retry, and at 0.030 mm about 1 in 10^6
+    [derived from assumed: finding T-0137]. The old 0.05 mm refused more than half (finding T-0104): kept as the check
+    that this test can tell the two apart."""
+    def rate(noise, n=1500):
         t = machine(noise=noise)
         refusals = 0
-        for _ in range(400):
+        for _ in range(n):
             t.goto_pocket(LOW)
             try:
                 t.touch(samples=3)
@@ -130,8 +131,12 @@ def test_how_often_touch_samples_3_is_refused_at_the_assumed_noise():
                 t.home()                                         # T-0109: a refused probe needs HOME
                 t.goto_pocket(LOW)
             t.lift()
-        rates[noise] = refusals / 400
-    assert 0.12 < rates[0.03] < 0.32 and rates[0.05] > 0.4
+        return refusals / n
+    assert P.SAMPLES_TOLERANCE_MM == 0.15 and P.SAMPLES_RETRIES == 1
+    assert rate(0.03) == 0.0
+    assert rate(0.05) < 0.02                                     # expected 0.0073; 0.02 is 3.9 standard errors above
+    monkeypatch.setattr(P, "SAMPLES_TOLERANCE_MM", 0.05)
+    assert rate(0.05, 400) > 0.4
 
 
 def test_a_switch_that_never_trips_stops_2_mm_under_the_levels_floor_and_needs_home():
@@ -144,7 +149,7 @@ def test_a_switch_that_never_trips_stops_2_mm_under_the_levels_floor_and_needs_h
     assert isinstance(e, KlipperError) and e.message == NO_TRIGGER
     floor = P.travel_z(1) - P.LIFT_REACH_ABOVE_LEVEL_MM          # -42.3
     assert t.down and t.z_mm == pytest.approx(floor - M.LIMITS.touch_over) == -44.3 and t.last_probe_z is None
-    assert t.clock_s - before == pytest.approx(M.touch_s(P.LIFT_REACH_ABOVE_LEVEL_MM + M.LIMITS.touch_over))
+    assert t.clock_s - before == pytest.approx(M.find_s(P.LIFT_REACH_ABOVE_LEVEL_MM + M.LIMITS.touch_over))   # at touch_fast
     assert t.events[-1] == ("no_trigger", HIGH, ())
     for command, args in (("goto_pocket", (LOW,)), ("goto_station", ()), ("touch", ()), ("lift", ()), ("park", ()), ("tray_release", (OUT,))):
         refused("E_NOT_HOMED", getattr(t, command), *args)
@@ -248,7 +253,9 @@ def expect_z(t, pocket_id, cards):
     return t._floor_z(t.pockets[pocket_id]) + cards * T
 
 
-def test_touch_expect_comes_down_fast_then_slow_and_reads_the_same_trip():
+def test_touch_from_travel_height_finds_fast_then_measures_slowly_with_or_without_expect():
+    """T-0137: find at touch_fast with the switch live, rise touch_back, measure at the touch speed. `EXPECT` reads the
+    same trip in the same time; it only bounds the probes."""
     t, slow = machine(), machine()
     for twin in (t, slow):
         twin.goto_pocket(LOW)
@@ -256,9 +263,18 @@ def test_touch_expect_comes_down_fast_then_slow_and_reads_the_same_trip():
     assert t.touch(expect=expect_z(t, LOW, 3)) == pytest.approx(3 * T) == slow.touch()
     assert t.last_probe_z == pytest.approx(slow.last_probe_z) and t.touch_z == t.last_probe_z
     drop = P.LIFT_REACH_ABOVE_LEVEL_MM - 3 * T
-    assert t.clock_s - before == pytest.approx(M.touch_expect_s(drop))
-    assert M.touch_expect_s(drop) == pytest.approx(M.move_s(dz=drop - 3.0) + 3.0 / M.LIMITS.touch_speed)
-    assert M.touch_expect_s(P.LIFT_REACH_ABOVE_LEVEL_MM) == pytest.approx(1.53, abs=0.005)     # finding T-0109: 8.26 s becomes 1.53 s
+    assert t.clock_s - before == pytest.approx(M.touch_travel_s(drop)) == pytest.approx(slow.clock_s - before)
+    lim = M.LIMITS
+    assert M.touch_travel_s(drop) == pytest.approx(
+        drop / lim.touch_fast + lim.touch_fast / (2 * lim.max_z_accel) + M.move_s(dz=lim.touch_back) + lim.touch_back / lim.touch_speed)
+    assert M.touch_travel_s(P.LIFT_REACH_ABOVE_LEVEL_MM) == pytest.approx(2.66, abs=0.01)   # finding T-0137: 8.26 s all slow
+    assert M.touch_s(P.LIFT_REACH_ABOVE_LEVEL_MM) == pytest.approx(8.26)
+
+
+def test_the_rise_between_find_and_measure_never_goes_above_travel_height():
+    """Review of #142: something met less than touch_back under travel height. The rise stops at travel height."""
+    assert M.touch_rise_mm(0.5) == 0.5 and M.touch_rise_mm(30.0) == M.LIMITS.touch_back
+    assert M.touch_travel_s(0.5) == pytest.approx(M.find_s(0.5) + M.move_s(dz=0.5) + M.touch_s(0.5))
 
 
 def test_touch_expect_outside_the_plunge_or_above_the_head_is_a_bad_parameter():
@@ -291,9 +307,10 @@ def test_within_5_mm_a_stack_lower_than_expected_is_found_slowly():
 
 
 @pytest.mark.parametrize("what", ["lodged", "blocked", "grown"])
-def test_the_fast_part_runs_into_anything_higher_than_expected(what):
-    """The criterion of T-0140: a fast approach meeting a lodged card, a card stopped on a blocked mouth, or a stack
-    taller than the service thinks. The fast move is a plain move nothing stops; the probe then starts pressed."""
+def test_anything_higher_than_expected_is_met_by_the_switch_and_read(what):
+    """T-0137's first criterion (T-0140 built the case): a lodged card, a card stopped on a blocked mouth, or a stack
+    taller than the service thinks. Before T-0137 the fast part of `TOUCH EXPECT=` was a plain move that drove into
+    it (up to 34.8 mm). Now the finding probe meets it with the switch live and the touch reads where it is."""
     t = machine(**({"blocked": 1.0} if what == "blocked" else {}))
     pocket = t.pockets[LOW]
     if what == "lodged":
@@ -308,13 +325,13 @@ def test_the_fast_part_runs_into_anything_higher_than_expected(what):
         t.load(LOW, ["d"] * 20)                                                # 20 cards the catalog does not know of
         expected, top = expect_z(t, LOW, 3), expect_z(t, LOW, 23)
     t.goto_pocket(LOW)
-    e = refused(None, t.touch, expect=expected)
-    assert e.message == TRIGGERED_PRIOR and t.probe_locked and t.last_probe_z is None
-    assert t.crash_mm == pytest.approx(top - (expected + M.LIMITS.touch_margin), abs=1e-3) and t.crash_mm > 0
-    assert t.events[-1][:2] == ("fast_crash", LOW)
-    refused("E_NOT_HOMED", t.goto_pocket, HIGH)
-    t.home()
-    assert not t.down and not t.probe_locked
+    before = t.clock_s
+    t.touch(expect=expected)
+    assert t.touch_z == pytest.approx(top) and not t.probe_locked
+    assert t.clock_s - before == pytest.approx(M.touch_travel_s(P.travel_z(0) - top))
+    assert not [e for e in t.events if "crash" in e[0]]
+    t.lift()
+    assert not t.down
 
 
 def test_without_expect_a_lodged_card_is_touched_as_before():

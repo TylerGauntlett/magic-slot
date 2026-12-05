@@ -1161,9 +1161,10 @@ def test_a_card_held_in_fault_stays_on_the_cup_with_the_pump_on_until_a_person_a
     assert m.fault_cleared()["dst"] == B and catalog.diff(twin, m.db) == {}
 
 
-def test_a_lodged_card_is_met_by_the_slow_touch_because_the_service_never_sends_expect():
-    """T-0140: `TOUCH EXPECT=`'s fast part is a plain move that runs into a lodged card (`crash_mm`, `fast_crash`).
-    The service sends no `EXPECT` (T-0137), so its touch finds the card slowly and reads `mouth`."""
+def test_a_lodged_card_is_met_by_the_switch_with_or_without_expect():
+    """T-0140 built the case; T-0137 closed it. The service sends no `EXPECT` yet, and its touch reads the lodged card
+    at the mouth. Since T-0137 the same touch with `EXPECT` at the stored height does the same: the finding probe meets
+    the card with the switch live, so nothing is driven into it and nothing reads like a failed switch."""
     twin, m = filed(["a", "b", "c"])
     twin.pockets[A].lodged.append(twin.pockets[A].stack.pop())
     touches = []
@@ -1175,14 +1176,10 @@ def test_a_lodged_card_is_met_by_the_slow_touch_because_the_service_never_sends_
     with pytest.raises(Stop) as stop:
         m.transfer(A, B)
     assert stop.value.kind == "jam_at_source" and touches and all(t == ((), {}) for t in touches)
-    assert twin.crash_mm == 0.0 and not [e for e in twin.events if e[0] == "fast_crash"]
-    assert not re.search(r"touch\([^)]*expect", Path(pickplace.__file__).read_text())   # nowhere in the model
-    # What the same touch would have done with EXPECT at the stored height: the lift is driven into the card, and the
-    # firmware's answer reads like a failed switch (ICD-03 section 3 b), which is why T-0137 must guard it first.
-    with pytest.raises(KlipperError) as err:
-        real(expect=m.floors.z[A] + m.expected(A))
-    assert twin.crash_mm > 20 and twin.events[-1][0] == "fast_crash"
-    assert motion.classify(err.value) in motion.SWITCH_FAILED
+    assert not re.search(r"touch\([^)]*expect", Path(pickplace.__file__).read_text())   # nowhere in the model yet
+    twin.lift()
+    assert real(expect=m.floors.z[A] + m.expected(A)) == pytest.approx(twin.pockets[A].mouth_mm)
+    assert not twin.probe_locked and not [e for e in twin.events if "crash" in e[0]]
 
 
 # ---- the document and the model say the same thing ----------------------------------------------------------

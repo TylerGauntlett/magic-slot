@@ -138,7 +138,7 @@ def test_the_job_report_runs_and_its_deck_pull_makes_the_planners_number_of_move
     filed = times.intake(per_pocket=2, cards=6)
     assert filed["moves"] == 6 and filed["by"]["photo"] == pytest.approx(6 * M.photo_s())
     assert sum(filed["by"].values()) == pytest.approx(filed["s"])
-    assert 0 < filed["fast_touch_saves_s"] < filed["by"]["touch"]
+    assert filed["find_saves_s"] > filed["by"]["touch"] > 0          # T-0137: the find saves more than the touches now take
     pull = times.deck_pull(per_pocket=6, size=12)            # asserts inside that its count equals software/planner_sim's
     each = times.deck_pull(per_pocket=6, size=12, layout=times.SCRATCH_EACH_LEVEL)
     assert pull["moves"] == each["moves"] and each["well_trips"] < pull["well_trips"] and each["s"] < pull["s"]

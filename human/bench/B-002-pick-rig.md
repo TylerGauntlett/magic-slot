@@ -266,8 +266,12 @@ own); about 1.5 kg of anything that can be strapped to the carriage.
 11. **Touch repeatability.** 50 touches on the same stack without picking, cup empty; then 50 with one card held
     on the cup. The log records the height of each switch trip. Report the standard deviation of each 50
     (Klipper's `PROBE_ACCURACY` prints it). This is at the configured touch speed, 5 mm/s. Then 50 more, cup empty,
-    at 10 mm/s and at 20 mm/s (`PROBE_ACCURACY SPEED=10`, `SPEED=20`), and report those two as well: the fastest speed
-    that still meets TH-H2 becomes the configured speed, which sets how long every touch takes (TH-T1).
+    at 10 mm/s and at 20 mm/s (`PROBE_ACCURACY PROBE_SPEED=10`, `PROBE_ACCURACY PROBE_SPEED=20`; Klipper silently
+    ignores `SPEED=`, so the old wording ran all three at 5 mm/s `[measured: T-0137, Klipper v0.14.0 batch mode]`),
+    and report those two as well: the fastest speed that still meets TH-H2 becomes the configured speed, which sets
+    how long every touch takes (TH-T1). 20 mm/s is also the speed every `TOUCH` first finds the surface at
+    (ICD-03 section 1, T-0137): note any knock or a card pushed down, and whether the 5 mm/s touches taken straight
+    after the 20 mm/s ones read the same as before them (a lift that slips steps stopping on the switch would not).
     11b. **Touch on a slope** (calibration touches the 30° lead-in of every pocket, ICD-03 section 6). Tape a
     B-003 coupon's specification pocket under the head so the cup's lip comes down on the middle of one lead-in
     slope. 30 touches, cup empty; log each height. Move the coupon so the lip lands at the same place on the
@@ -360,10 +364,10 @@ Added by T-0113:
 
 | ID | Measurement | Pass mark | Result |
 | --- | --- | --- | --- |
-| TH-H2 | Step 11: standard deviation of 50 touch heights at 5 mm/s, cup empty; with one card on the cup (mm) | ≤ 0.030 mm each. 0.030 to 0.050 mm: passes only if every touch is a three-sample touch and the firmware accepts one at that noise (T-0137; today it refuses one in five at 0.030 mm). Above 0.050 mm: fail | |
+| TH-H2 | Step 11: standard deviation of 50 touch heights at 5 mm/s, cup empty; with one card on the cup (mm) | ≤ 0.030 mm each. 0.030 to 0.050 mm: passes only if every touch is a three-sample touch and the firmware accepts one at that noise (since T-0137 it refuses 0.7 % of them at 0.050 mm, `[derived from assumed]`). Above 0.050 mm: fail | |
 | — | Step 11: standard deviation at 10 mm/s and at 20 mm/s, cup empty (mm) | record only: the fastest that meets TH-H2 becomes the touch speed | |
 | TH-H5 | Step 11b: standard deviation of 30 touches on each lead-in slope (mm); difference of the two walls' means (mm); did the cup slide | ≤ 0.050 mm each. 0.050 to 0.070 mm: passes only if `lanes/fw/calibration_sim.py` at those values leaves no pocket over 0.5 mm in 200 builds. Above 0.070 mm: fail. The difference is record only | |
-| — | Step 12: largest distance between where a touch tripped and where it was expected (mm) | record only: above 2.0 mm, `touch_margin` becomes that distance + 1.0 mm (TH-H2) | |
+| — | Step 12: largest distance between where a touch tripped and where it was expected (mm) | record only: how far the service's expectation is off. It no longer sets a firmware value (T-0137 removed `touch_margin`) | |
 | TH-P1 | Doubles or drops **not flagged** by the sensor or the touch height (hand count against the log) | 0 in the 500 cycles and 0 in the 300 condition cycles (steps 14, 15) | |
 | TH-P2 | Double picks, all, flagged or not | ≤ 10 in 500; ≤ 2 in each 100-cycle condition run | |
 | TH-P3 | Picks that missed on the first try and succeeded on a retry | ≤ 25 in 500 | |
