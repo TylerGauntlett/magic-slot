@@ -3,12 +3,12 @@ id: T-0109
 title: Add the held-card reach limit and a bounded touch to the motion commands
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: []
 needs: none
 outputs: [simulation/klipper/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0109.md]
-claimed_by:
+claimed_by: R-20261205-0251-worker
 ---
 
 ## Goal
