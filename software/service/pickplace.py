@@ -44,7 +44,7 @@ def in_mouth_mm(tray: bool = False) -> float:
 IN_MOUTH_MM = in_mouth_mm()    # 34.15 mm for a storage pocket [derived: (30.5 + 37.8) / 2, params.py]; 33.25 mm for a tray at 1.8 mm rise
 PICK_ATTEMPTS = 3              # [assumed] one pick plus two retries, as the reference controller
 RESOLVE_DEPTH = 3              # [assumed] how many times a double pick is chased before the pockets stay suspect
-RECOVER_TRIES = 3              # [assumed] motion errors in a row that recovery works through before it stops in FAULT (T-0141)
+RECOVER_TRIES = 3              # [assumed] motion errors in a row, counting the one that started recovery, before FAULT (T-0141, T-0149)
 
 # State the service keeps across restarts. Defined in ICD-05 since T-0075, so these statements find the tables
 # already there; test_icd05.py fails if this copy differs from the ICD.
@@ -91,7 +91,7 @@ def now() -> str:
 
 class Machine:
     def __init__(self, twin, db=None):
-        self.twin = twin
+        self.twin = motion.Link(twin)                            # no answer to a command is a LinkError, never a raw exception (T-0149)
         self.db = db or catalog.new_db(twin.pockets.values())
         self.db.executescript(SERVICE_DDL)
         role = lambda r: [p.pocket_id for p in twin.pockets.values() if p.role == r]
@@ -102,7 +102,7 @@ class Machine:
         self.hook = lambda name: None                            # tests interrupt a cycle here (power cut, drop)
         self.floors = motion.FloorTable(twin.pockets.values(), self.trays)   # ICD-03 section 2: Z to height above the floor
         self.must_home = False                                   # a probe error or a not-homed refusal: HOME before anything moves
-        self.fault: str | None = None                            # in FAULT: why (switch_failed, home_failed, recovery_failed)
+        self.fault: str | None = None                            # in FAULT: why (switch_failed, home_failed, recovery_failed, link_lost)
         self.state, self.trace = "BOOT", []
         self.retries = 0
         self._startup()
@@ -223,9 +223,12 @@ class Machine:
     # ---- homing -----------------------------------------------------------------------------------
 
     def _home(self) -> None:
-        """`HOME`. A failure is raised as `motion.HomeFailed`, so recovery knows the command, not only the text."""
+        """`HOME`. A failure is raised as `motion.HomeFailed`, so recovery knows the command, not only the text. No
+        answer at all (`motion.LinkError`) is not a failed `HOME`: it is raised as it is."""
         try:
             self.twin.home()
+        except motion.LinkError:
+            raise
         except MotionError as err:
             raise motion.HomeFailed(err) from err
         self.must_home = False
@@ -240,7 +243,8 @@ class Machine:
 
     def _fault(self, why: str) -> None:
         """Stop and wait for a person to look at the machine itself (`fault_cleared`). Nothing more is sent; a card on
-        the cup stays there with the pump on; the journal row, if any, is kept, so recovery can start again from it."""
+        the cup stays there with the pump on, with no time limit (STATE_MACHINE.md section 7, T-0149); the journal row,
+        if any, is kept, so recovery can start again from it."""
         self.fault = why
         self._go("FAULT", why)
 
@@ -261,6 +265,9 @@ class Machine:
                 self._home()
             except motion.HomeFailed:
                 self._fault("home_failed")
+                return
+            except motion.LinkError:                             # Moonraker did not answer (T-0149)
+                self._fault("link_lost")
                 return
             self._go("IDLE", "journal_empty")
 
@@ -715,11 +722,14 @@ class Machine:
         except motion.HomeFailed:                                 # the person's answer is kept: the journal is already clear
             self._fault("home_failed")
             return
+        except motion.LinkError:
+            self._fault("link_lost")
+            return
         self._go("IDLE", "person_confirmed")
 
     def fault_cleared(self) -> dict | None:
         """A person has looked at the machine after a `FAULT` (a cup switch that never tripped or was already
-        pressed, a failed `HOME`, or recovery that kept failing) and says it is fixed. Recovery runs again from the
+        pressed, a failed `HOME`, recovery that kept failing, or no answer from the firmware) and says it is fixed. Recovery runs again from the
         journal, `HOME` first; a card still on the cup is carried on to its destination. Returns the cycle's result if
         it was finished. Never raises a motion error: if the machine is not fixed after all, it is back in `FAULT`; a
         jam or a loose card on the way raises `Stop` as in any cycle."""
@@ -737,12 +747,17 @@ class Machine:
 
         A motion error during recovery itself (a `HOME`, a probe, or the rest of the cycle once the card is found on
         the cup) does not escape (T-0141): it is classified and recovery starts again from the journal, which every
-        step keeps consistent. A failed `HOME`, a switch that cannot be trusted, or RECOVER_TRIES errors in a row end
-        in `FAULT`."""
-        for attempt in range(RECOVER_TRIES + 1):
+        step keeps consistent. A failed `HOME`, a switch that cannot be trusted, no answer from the firmware
+        (`link_lost`, T-0149), or RECOVER_TRIES errors in a row end in `FAULT`. The errors in a row include the one that
+        started recovery, so the count is the same whether recovery began from a cycle, a restart or a person (T-0149)."""
+        errors = 0 if err is None else 1
+        while True:
             kind = motion.classify(err)
+            if kind == "link":                                    # whether the command ran is unknown: a person must look
+                self._fault("link_lost")
+                return None
             self.must_home = self.must_home or motion.needs_home(kind)
-            if attempt == RECOVER_TRIES and kind not in motion.SWITCH_FAILED and kind != "home_failed":
+            if errors >= RECOVER_TRIES and kind not in motion.SWITCH_FAILED and kind != "home_failed":
                 break                                             # the same thing keeps failing: a person must look
             try:
                 return self._recover_steps(choose_dst, kind)
@@ -750,8 +765,9 @@ class Machine:
                 self._fault("home_failed")
                 return None
             except MotionError as again:                          # from a probe, or from the cycle being finished
-                err = again
-                self._go("RECOVER", "motion_error")
+                err, errors = again, errors + 1
+                if motion.classify(again) != "link":              # no answer goes straight to FAULT (top of the loop)
+                    self._go("RECOVER", "motion_error")
         self._fault("recovery_failed")
         return None
 

@@ -12,6 +12,9 @@ Three things the state machine (`pickplace.py`) needs from ICD-03 and must not g
    floor with its own floor table (section 2; section 6 items e and f).
 3. **When `HOME` must come first**: after any probe error (T-0109: everything answers `E_NOT_HOMED` until `HOME`),
    after the firmware released the motors on idle (section 4), and after an `E_NOT_HOMED` refusal.
+4. **When no answer came at all** (T-0149). A timeout, a dropped Moonraker connection, or any other exception that is
+   not the firmware's answer is turned by `Link` into a `LinkError`, a `MotionError` the state machine catches like any
+   other and classifies as `link`. Without it such an error escaped raw and left the state machine mid-cycle.
 
 `test_icd03.py` holds `ERROR_NAMES` equal to section 3 (a) and every phrase in `KLIPPER_PHRASES` to a row of 3 (b).
 The twin (`simulation/twin`) stands in for Moonraker: its `MotionError` text carries the `E_` name as the firmware's
@@ -26,7 +29,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "simulation" / "twin"))
 
 import params as P  # noqa: E402
-from twin import MotionError  # noqa: E402
+from twin import COMMANDS, MotionError  # noqa: E402
 
 # ICD-03 section 3 (a): every name a named command refuses with. Nothing moved; the pump is as it was.
 ERROR_NAMES = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKET", "E_CARD_HELD",
@@ -59,6 +62,48 @@ class HomeFailed(MotionError):
         self.cause = cause
 
 
+class LinkError(MotionError):
+    """The service got no answer to a motion command: its own timeout per command [assumed 30 s, STATE_MACHINE.md
+    section 4], a dropped Moonraker connection, or anything else raised that is not the firmware's reply (T-0149).
+    Whether the command ran is unknown, so the state machine stops in `FAULT` (`link_lost`) and keeps the journal."""
+
+    def __init__(self, command: str, cause: BaseException):
+        super().__init__(None, f"{command}: no answer ({type(cause).__name__}: {cause})")
+        self.command, self.cause = command, cause
+
+
+# Every firmware command the service sends (the twin's list, which test_icd.py holds to ICD-03 section 1), and the
+# vacuum read, which is a Moonraker query as well.
+LINKED = frozenset(COMMANDS) | {"vacuum_ok"}
+
+
+class Link:
+    """The service's side of the connection to Moonraker, standing in front of the twin. A command that raises
+    something other than a `MotionError` (the firmware's answer) raises `LinkError` instead. Every other attribute
+    (`homed`, `last_probe_z`, `pockets`, `tray_seated`, the camera's `visible_printing`) is the twin's, read at the
+    moment it is used, so a test may replace a twin method after the `Machine` is built."""
+
+    def __init__(self, twin):
+        object.__setattr__(self, "_twin", twin)
+
+    def __getattr__(self, name: str):
+        value = getattr(self._twin, name)
+        if name not in LINKED or not callable(value):
+            return value
+
+        def command(*args, **kwargs):
+            try:
+                return value(*args, **kwargs)
+            except MotionError:
+                raise
+            except Exception as err:                       # noqa: BLE001  not the firmware's answer: no answer at all
+                raise LinkError(name, err) from err
+        return command
+
+    def __setattr__(self, name: str, value) -> None:
+        setattr(self._twin, name, value)
+
+
 def text(err: BaseException) -> str:
     """What the service would read from Moonraker: Klipper's message if there is one, else the error's text."""
     return getattr(err, "message", None) or str(err)
@@ -74,13 +119,15 @@ def error_name(message: str) -> str | None:
 
 
 def classify(err: BaseException | None) -> str | None:
-    """One word for what went wrong: `refused:<E_ name>`, a `KLIPPER_PHRASES` value, `home_failed`, or `other`
-    (a shutdown, a timeout, a lost connection: the state machine tells these apart by `homed` and the vacuum).
-    None when there was no error (a restart found a journal)."""
+    """One word for what went wrong: `refused:<E_ name>`, a `KLIPPER_PHRASES` value, `home_failed`, `link` (no
+    answer: `LinkError`), or `other` (a firmware shutdown and the like: the state machine tells these apart by
+    `homed` and the vacuum). None when there was no error (a restart found a journal)."""
     if err is None:
         return None
     if isinstance(err, HomeFailed):
         return "home_failed"
+    if isinstance(err, LinkError):
+        return "link"
     message = text(err)
     name = error_name(message)
     if name:
