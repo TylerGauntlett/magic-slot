@@ -1,6 +1,6 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-05, R-20261205-1809-synth (five merges, one sent back for rework; your column requirement folded in).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-05, R-20261205-2131-synth (eight merges, none sent back; how the wall grows by columns is decided).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
@@ -12,21 +12,37 @@ Everything else is for you to look at when you like and override if you disagree
 2. **Nothing to order. The design has not reached the point you named** ("fully integration tested and plans
    finalized"): twelve of its fourteen lines are unmet (section 3). This page will say at the top when all are met.
    **The parts lists did not change this run**: no line added, dropped or swapped. Totals as before: bench list
-   **$357.77**, lift list **$242.17**, both **$599.94** before shipping and tax. Five small lines are decided and
-   coming (a display cable, a 5 V regulator, two connectors, a USB cable for the control board; section 3).
-3. **Your column requirement (O-5, item 8) is in the requirements and is the next thing `sys` decides** (T-0155,
-   priority 1). Nothing drawn follows it yet: the demo still shows the 3 × 2 wall as one machine, with one belt
-   along the whole wall. Expect the track drive, the rails and the base layout to change once that decision lands.
-4. **One piece of work was sent back, not merged (T-0137, the safer touch).** On its own branch it passed review,
-   but merged with today's `main` it breaks the simulated machine, so it went back for one more
-   session, which has already started (C-271). Until it lands, the fast touch stays switched off and the slow times stand (item 6 of section 6).
-5. **The control software no longer hangs when the controller stops answering** (T-0149). One choice you may
-   want to look at: **while a fault holds a card, the pump keeps running with no time limit**, so the card is not
-   dropped; whether the pump tolerates hours of running is unmeasured (C-248). The same hang still exists on four
-   status reads (T-0156, next in the `app` queue).
-6. **How the firmware gets onto the machine is decided** (T-0117, C-262 to C-265): you flash a standard Raspberry
-   Pi image, run one script, and copy one ready-made file to the control board; you never type a build command.
-   The versions are pinned. The script itself is not written yet (T-0158).
+   **$357.77**, lift list **$242.17**, both **$599.94** before shipping and tax. This run's decisions will change
+   the lists once they are priced: the track belt and its pulleys go, a steel pinion and joint contacts come, the
+   rails are cut differently, and the reach gets a small rail and a smaller motor (section 3, "decided and coming").
+3. **How the wall grows by columns is decided (your O-5; ADR-0027, T-0155).** In short: every base carries a
+   printed toothed rack, and the motor that moves the cart along the wall now rides on the cart and turns a steel
+   pinion in that rack, so there is no belt to lengthen. Each column carries its own piece of both rails; the pieces
+   meet end to end on a printed rib when a column is pushed on. The end cap carries a small striker; at start-up the
+   cart drives until its switch finds it, and the distance tells the machine how many columns it has. Nothing in an
+   add-on is wired. **Things you may not expect, each a call you can override (C-275 to C-289):**
+   - **At most four columns on one starter** (4,100 cards full); a fifth needs a different cable arrangement (C-277, C-278).
+   - **The screen stays on the lift tower, not in the starter's base** (C-279): "all components in the base" was
+     read as "nothing electrical in an add-on".
+   - **A new column's top rail piece is placed by hand**, with a printed frame that carries it; only the lower rail
+     joins by itself. An add-on is about six loose pieces, not one box (C-288). If "the rail is automatically
+     extended" must hold for both rails, say so.
+   - **One thing in it does not fit yet:** the riding motor, where the decision places it, is too tall for the space
+     under the bins and its pinion runs off the end of the rack at the last column. The decision stands; the motor's
+     place is the first job in `mech` (T-0166), and the tower or the end cap may each grow by about 42 mm (C-289).
+   - **Nothing is drawn yet.** The demo still shows one 3 × 2 machine with a belt (T-0167 draws it, T-0171 shows a
+     column joining).
+4. **The top rail does something now, and you can see it (your O-3; T-0147).** A small two-bearing roller on a cap
+   at the top of the mast rides in the top rail; both rails drop into sockets. It is in the demo. The column
+   decision cuts these rails into per-column pieces next.
+5. **Trays: no hook, no spring, no pop-out (T-0069; C-302, C-307).** There is no room behind or under a tray for a
+   latch, so a tray is held shut by one small magnet pair and you pull it by a 3 mm lip (about 600 g `[derived from
+   assumed]`). The machine no longer releases a tray by itself. The lip makes the machine about 250 mm deep where it
+   was 247. Review found four of the positions wrong (a switch in the card's path, two magnet seats too deep, no
+   adjustment on the lift's home switch); they are being redone before anything is drawn (T-0165).
+6. **The safer touch is merged (T-0137; C-310 to C-315).** The cup now finds a pile at 20 mm/s with its switch
+   live, lifts 2 mm and measures slowly. An empty pocket takes 2.7 s to measure instead of 8.3 s. Neither speed
+   you accepted is met yet: filing 100 cards takes 35 to 45 minutes in simulation (item 6 of section 6).
    **One setting only you can change, recommended, not urgent (C-212):** make GitHub require a pull request
    before anything reaches `main`. Repository Settings, Rules, the existing ruleset on `main`: add "Require
    a pull request before merging" with 0 approvals.
@@ -47,7 +63,7 @@ Everything else is for you to look at when you like and override if you disagree
    | --- | --- | --- |
    | O-1 | Outside walls held by magnets, quick to take off to reach the bins | **Drawn (T-0124) and in the demo.** Still to come: the sensors that tell the machine a cover is off (T-0071, then cad), the demo showing a cover lift away (T-0152), and the decision text brought in line with what was drawn (T-0153) |
    | O-2 | A screen on the machine showing the catalog | Decided (ADR-0025); what it shows is sketched (T-0076). **Its wiring is settled this run (T-0142):** it plugs into the Pi's display socket with a 457 mm flat cable and takes power from three header pins; the Pi's supply carries it (about 1.9 A of 3.0 A `[assumed]` loads). The Pi has to move for both cables to reach (T-0089). Not drawn and not in the parts list yet: T-0143 (parts list), T-0144 (frame), T-0145 (demo) |
-   | O-3 | The top rail must do something; the rails must visibly connect | Decided (ADR-0016 Amendment 2). The roller and the sockets are drawn and waiting for review (T-0147); not in the demo until that merges. Your column requirement (O-5) will change how the rails join again |
+   | O-3 | The top rail must do something; the rails must visibly connect | **Drawn and in the demo (T-0147, merged this run):** a roller on a cap at the mast's top rides the top rail; both rails sit in drop-in sockets. The column decision (O-5) cuts the rails into per-column pieces next (T-0167) |
    | O-4 | Every part as lifelike and functional as possible, at real size | **The seven switches and eight springs are real shapes that move with the machine (T-0133):** levers press, springs shorten. 21 of 57 bought parts are real shapes; 36 parts and 22 runs are still boxes. Belt drives are next (T-0151) |
 
    I read "no rendering software, no physics engine" (ADR-0017) as still standing, and "considering" and
@@ -65,34 +81,32 @@ Everything else is for you to look at when you like and override if you disagree
    **Requirements changed** (`docs/REQUIREMENTS.md`): R10 (grows by 1 × 2 columns at the right end; smallest is 2 × 2)
    and R12 (the MVP 3 × 2 is now built as the starter plus one add-on) amended; R15 (all components in the starter's
    base; each column carries its own rail, extended by joining) and R16 (the machine detects the columns and uses
-   them) added. How the design meets it: T-0155 (sys, priority 1), which then hands work to the other lanes.
-   My readings: growth is now sideways only (upward moved to Out of scope); "the rail" covers both the track rail and
-   the top rail; the lift tower stays part of the starter if the design keeps it. Biggest consequence: today's single
-   toothed belt along the wall cannot extend by itself, so the track drive changes. Say so if a reading is wrong.
+   them) added. **How the design meets it is decided this run: ADR-0027 (item 3 above; calls C-275 to C-289).** The
+   architecture document follows it (section 6). Not drawn, not in the demo, and one part of it (where the track
+   motor sits) is open.
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
-2026-12-05 at about 18:32 UTC, after all five of this run's merges (build, collision check, pictures and deploy green).
+**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. DEMOLINE
 
-**New since the last run: nothing you can see.** This run's five merges were wiring, firmware installation,
-the control software and a simulated camera; none changes the machine's shape. Still as last run: the covers with
-their magnets (T-0124), switches and springs as the real parts (T-0133; where the switch's mounting holes sit is
-`[assumed]` and doubted, T-0151 reads the drawing).
+**New since the last run: the top rail works (T-0147).** A printed cap on the mast carries a roller made of two
+small bearings on a pin, and it rides in the top rail as the cart moves along the wall. Both rails are 800 mm and
+drop into sockets at the tower and the end cap; the mast column is 236 mm. The follower box that did nothing is gone.
 
-**New, but not on the page: a simulated camera (T-0042).** It makes the photograph the machine's camera would take
-of a card under the station's lights, at three levels of blur, glare and tilt, so the whole process can be tested
-end to end without hardware. It has only photographed stand-in cards, never a real one, and a reviewer found its
-light falls on the wrong side of a tilted card (T-0157). It is not evidence about real cards.
+**Decided this run but not on the page:** the wall as a starter plus a column (O-5, ADR-0027), the reach arm's rail
+and smaller motor (T-0055), and the magnet tray hold (T-0069). The page still shows one 3 × 2 machine, a belt along
+the wall, a large reach motor, and trays that pop.
 
-**What is still not real:** the retriever's parts are outlines, not parts. Nothing rides in the top rail and the
-rails are still 808 mm with the old seats (T-0147). No screen (T-0144, T-0145). **The wall is not yet a 2 × 2
-starter plus a 1 × 2 column (O-5, T-0155).** The back covers are still labelled
-"Bin back panel" and no cover is shown coming off (T-0151, T-0152). 36 bought parts and 22 runs are plain boxes.
+**Not on the page: the simulated camera** now lights a tilted card from the correct side and its tests run
+automatically (T-0157). It has still photographed only stand-in cards, never a real one (T-0160).
 
-**Collision check:** 5,663 moves, nothing touches; smallest clearance while travelling 1.00 mm, all on `[assumed]`
-sizes. Bought parts are not yet obstacles, and three undesigned parts (a belt, a cable loop, an idler) still sit in
-the retriever's path without the check seeing it (T-0135, ready).
+**What is still not real:** the retriever's parts are outlines, not parts. No screen (T-0144, T-0145). The back
+covers are still labelled "Bin back panel" and no cover is shown coming off (T-0151, T-0152). 36 bought parts and 22
+runs are plain boxes.
+
+**Collision check:** 5,663 moves, nothing touches, with the new cap and roller in (closest 2.0 mm, to the tower's
+rear wall); smallest clearance to a lid 1.88 mm, all on `[assumed]` sizes. Bought parts are not yet obstacles, and
+three undesigned parts still sit in the retriever's path without the check seeing it (T-0135, ready).
 
 ## 2. Lane reports
 
@@ -102,23 +116,23 @@ its tasks, so none is at "report ready for final review".
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
-| [app](../lanes/app/RECORD.md) | 10 of 14 | Proposed. **A silent controller now ends in a fault, not a hang (T-0149).** Look first at C-248 (the pump runs on while a fault holds a card), then C-225 and C-227 (the screens) | not yet |
+| [app](../lanes/app/RECORD.md) | 11 of 15 | Proposed. **A planner now chooses which copy of each card to pull for a deck (T-0062):** three real 100-card decks, 43 minutes for a repeat pull, about 5.5 hours for a first pull with every card checked. Look first at C-248 (the pump runs on while a fault holds a card), then C-317 and C-318 | not yet |
 | [bom](../lanes/bom/RECORD.md) | 5 of 9 | Proposed. Bench lists are closed and match the register (T-0136). **Its "buy in stages, you approve each" wording is out of date**: one order, at the order point (C-147, C-148) | not yet |
-| [cad](../lanes/cad/RECORD.md) | 12 of 17 | Proposed. How the covers come off (T-0124, O-1). Look first at C-231 (lid thickness, height, load on top) and decision 2, the shelf joint B-005 tests. **Your column requirement (O-5) will reach this report** | not yet |
-| [demo](../lanes/demo/RECORD.md) | 9 of 15 | Proposed. Decision 1: bought parts drawn as they are (ADR-0026); switches and springs done. Look first at C-155, how much detail | not yet |
-| [docs](../lanes/docs/RECORD.md) | 3 of 6 | Proposed. Look first at decision 3: who the guides are for | not yet |
+| [cad](../lanes/cad/RECORD.md) | 13 of 19 | Proposed. **The top-rail roller and the rail sockets are drawn (T-0147).** Look first at C-231 (lid thickness, height, load on top) and decision 2, the shelf joint B-005 tests. **Next: the wall as starter plus column (T-0167)** | not yet |
+| [demo](../lanes/demo/RECORD.md) | 9 of 16 | Proposed. Decision 1: bought parts drawn as they are (ADR-0026); switches and springs done. Look first at C-155, how much detail | not yet |
+| [docs](../lanes/docs/RECORD.md) | 3 of 7 | Proposed. Look first at decision 3: who the guides are for | not yet |
 | [elec](../lanes/elec/RECORD.md) | 5 of 9 | Proposed. **The control board's limits are read and the screen is wired in (T-0052, T-0142).** Look first at decision 2: two wall plugs, no mains inside, no stop button; then C-256 (a separate small 5 V regulator) | not yet |
-| [fw](../lanes/fw/RECORD.md) | 6 of 12 | Proposed. **New decision 4: how the firmware is installed (T-0117).** Look first at C-262, C-263, and decision 3: after any fault the machine drops the card and finds its position again. **The page describes a safer touch that is not merged yet** (T-0137, rework); its top note says so | not yet |
-| [mech](../lanes/mech/RECORD.md) | 9 of 14 | Proposed. What rides the top rail (ADR-0016 Amendment 2, O-3): C-203, C-206. **Its cover decision (ADR-0018) is behind what was drawn** (T-0153). **Your column requirement (O-5) will change the track drive** | not yet |
+| [fw](../lanes/fw/RECORD.md) | 7 of 13 | Proposed. **The safer touch is merged (T-0137), so the page now describes what is on `main`.** Look first at C-310 and C-311 (how fast the cup may come down with its switch live), C-262, C-263, and decision 3: after any fault the machine drops the card and finds its position again | not yet |
+| [mech](../lanes/mech/RECORD.md) | 11 of 17 | Proposed. **Two new decisions: the reach arm's guide and motor (T-0055; C-296 to C-298) and the magnet tray hold (T-0069; C-302, C-307).** Both merged with review notes: the rail is not the kind described (T-0164) and four positions are being redone (T-0165). **The page's tray lines and track drive are behind this run's decisions** | not yet |
 | [qa](../lanes/qa/RECORD.md) | 6 of 11 | Proposed. Look first at decision 1: how often the machine may be silently wrong or need you | not yet |
-| [sim](../lanes/sim/RECORD.md) | 11 of 17 | Proposed. **A simulated camera exists (T-0042).** Look first at decision 2: simulation is evidence for logic and geometry, never for anything that touches a card | not yet |
-| [sys](../lanes/sys/RECORD.md) | 9 of 13 | Proposed. The screen (ADR-0025, R14): C-197 to C-200. **Next: how the wall grows by columns (T-0155)** | not yet |
+| [sim](../lanes/sim/RECORD.md) | 13 of 18 | Proposed. **The software now runs its tests on the Pi's kind of processor and operating system on every change (T-0043), and the simulated camera is fixed and tested (T-0157).** Look first at decision 2: simulation is evidence for logic and geometry, never for anything that touches a card | not yet |
+| [sys](../lanes/sys/RECORD.md) | 10 of 14 | Proposed. **New headline: how the wall grows by columns (ADR-0027; C-275 to C-289).** Also the screen (ADR-0025, R14): C-197 to C-200 | not yet |
 | [vision](../lanes/vision/RECORD.md) | 5 of 9 | Proposed. Look first at decision 2: the camera names the card right 99.8 % of the time and asks you to pick the printing for about half of all cards | not yet |
 
 **Gate G2 (the agents' own) is not met.** It needs the six interface documents frozen and a whole-process
-simulation passing. This run brought one of that simulation's two missing pieces (the camera, T-0042); the other is
-T-0043, then T-0045 builds the suite. T-0154 lists what each interface document still needs. Your column
-requirement touches at least the mechanical and motion interfaces, so they will not freeze before T-0155 decides.
+simulation passing. Both of that simulation's missing pieces have now arrived (the camera, and this run the
+definition of how the software meets real hardware, T-0043), so the suite itself can be built (T-0045, ready).
+The interface documents will not freeze soon: the column decision reopens five of the six.
 
 **Gate G3 is the order point (C-147).** G4 and G5 are yours and nothing about them is ready.
 
@@ -128,7 +142,7 @@ You said (2026-12-04): "I approve the parts list at this time. I will not order 
 integration tested and plans finalized." and "stop showing awaiting approval". So nothing here asks for approval.
 Each run this section says what changed in the lists and whether the design has reached the point you named.
 
-**Changes since the last run (16:24 UTC): none.** No line was added, dropped or swapped, and no price was
+**Changes since the last run (18:43 UTC): none.** No line was added, dropped or swapped, and no price was
 re-read; `release/bom/bom.csv` and both pages under `human/orders/` are byte for byte what they were. Register: 39
 rows. Still true: S-024 (wheel-and-plate kit) reads "Unavailable" and S-020 (lift screw) "on demand"; both are kept
 with a substitute named and are re-read first when the machine's list is rolled up (C-221, T-0102).
@@ -138,7 +152,7 @@ with a substitute named and are re-read first when the machine's list is rolled 
 | **O-001** bench parts (recognition test B-001, hand pick rig B-002 stage 1) | 17 needed lines, 5 optional; the Pi, card and Pi supply are struck because you own them | $357.77 needed | **$357.77 needed** (unchanged); $72.21 optional and $109.31 "only if you do not own it" unchanged |
 | **O-002** lift axis and motors (B-002 stage 2; the machine's own lift parts, C-142) | 12 needed lines, 1 optional | $242.17 needed | **$242.17 needed** (unchanged), $262.16 with the fallback screw; shipping about $60 `[assumed]` |
 | Both lists, needed lines | | $599.94 | **$599.94** before shipping and tax |
-| The machine itself | no complete list | a floor of about $380 `[assumed]` | unchanged; belts, pulleys, idler, panes, magnets, the screen and the roller's parts are unpriced (T-0102, T-0143). **Your column requirement (O-5) will change the track drive's parts** (T-0155) |
+| The machine itself | no complete list | a floor of about $380 `[assumed]` | unchanged; panes, magnets, the screen, the roller's parts, the reach rail and the new track drive are unpriced (T-0102, T-0143). **The column decision changes the track drive's parts (table below)** (T-0155) |
 
 `human/orders/order-01-bench.md` matches the register. T-0120 folds everything into the one order.
 
@@ -148,24 +162,29 @@ with a substitute named and are re-read first when the machine's list is rolled 
 | --- | --- | --- | --- |
 | Add | 5-inch Raspberry Pi Touch Display 2 (the screen, C-198) | $40.00 list `[verified: https://raspberrypi.com/products/touch-display-2, 2026-12-05]`; $53.95 at SparkFun `[verified: https://www.sparkfun.com/raspberry-pi-touch-display-2-5-portrait.html, 2026-12-05]`; stock not read | T-0143 |
 | Add | Two MR52ZZ bearings and one 2 × 10 mm pin (the top-rail roller, C-203) | under $20 `[assumed]`; not read | T-0102 |
-| Swap | S-023 aluminium rail: cut 800 + 800 + 236 mm instead of 808 + 808 + 240 (C-205). 800 mm is sold already cut | $44.00 today for two bars; the pre-cut price is not read | T-0102 |
+| Swap | **Changed this run:** S-023 aluminium rail: cut 543 + 543 + 236 mm and 216 + 216 mm from the same two bars (ADR-0027, C-284), instead of 808 + 808 + 240. Each later column needs 432 mm more, about $6.34 `[derived]` | $44.00 today for two bars | T-0102 |
+| Drop | **New this run:** the track belt (about 1.6 m), its pulley and the end-cap idler (ADR-0027, C-275). None ever had a line | none | T-0102 |
+| Add | **New this run:** one steel pinion, KHK SS1-20A (20 teeth), for the rack drive (C-275, C-286) | $19.85 `[verified: reviewer's read of the Zoro page, 2026-12-05]`; stock not shown | T-0102 |
+| Add | **New this run:** joint contacts for the cover loop, two per joint, three joints in the MVP (C-280); the part is not chosen (T-0071) | candidates at $6.92 and $7.95 each, current rating unread | T-0071, T-0102 |
+| Add | **New this run:** the reach arm's guide: a 150 mm miniature rail with carriage (PBC Linear MR07-0150-1) and a 1/8 × 1-1/4 in steel flat (C-296, C-298). The rail may change (T-0164) | $60.68 and $18.98 for two flats `[verified: reviewer's read of the PBC page; worker's read of the Zoro page, 2026-12-05]` | T-0164, T-0102 |
+| Swap | **New this run:** the reach motor becomes a NEMA 11 (11HS20-0674S) with a 16-tooth pulley and idlers; S-026 (NEMA 17) goes from 3 motors to 2 (C-297) | $10.27 `[verified: reviewer's read of the StepperOnline page, 2026-12-05]`, 23 in US stock; pulley and idlers not read | T-0102 |
 | Add | **New this run:** a 457 mm flat display cable, Adafruit 1730 (C-259) | $2.50 `[verified: reviewer's read of the Adafruit page, 2026-12-05]`; stock read as in stock the same day | T-0143 |
 | Add | **New this run:** a sealed 24 V to 5 V regulator, two lever connectors and a USB-A to Micro-B data cable for the control board (C-256, C-257) | not read | T-0143 |
 | Check | **New this run:** a second microSD card, to copy the firmware file to the control board (T-0117) | may already be a line; not checked | T-0143 |
-| Add | One pack of 50 cover magnets ($10.99, C-192; 32 are used) and cover sensors (kind being re-chosen, T-0071; about $42 `[assumed]`) | as before | T-0102 |
+| Add | One pack of 50 magnets ($10.99, C-192; **38 are used now**: 32 for covers, 6 for the three trays, C-302) and cover sensors (kind being re-chosen, T-0071; about $42 `[assumed]`) | as before | T-0102 |
 
 **Has the design reached the point you named? No.** The point (ADR-0023, C-147) is fourteen lines that must all
 hold at one commit:
 
 | | Line | Today |
 | --- | --- | --- |
-| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met: interface conflicts still open (T-0154); your column requirement reopens two of them (T-0155) |
-| OP-2 | Every automatic check green at one commit, the end-to-end run included | not met: the end-to-end suite does not exist (T-0045; its camera arrived this run, its last missing piece is T-0043) |
-| OP-3 | No part is a box | not met: the retriever is in the assembly now, but as outlines; head, roller and sockets are not drawn (T-0060, T-0147) |
+| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met: interface conflicts still open (T-0154); the column decision reopens five of the six documents (T-0166, T-0071, T-0169, T-0170) |
+| OP-2 | Every automatic check green at one commit, the end-to-end run included | not met: the end-to-end suite does not exist; both pieces it waited for have merged, so it can be built now (T-0045) |
+| OP-3 | No part is a box | not met: the roller and sockets are drawn (T-0147); the retriever is still outlines; the head (T-0060), the reach guide (T-0168) and the starter and add-on (T-0167) are not drawn |
 | OP-4 | Every bought part drawn as the part it is | not met: 21 of 57 are real shapes; 36 parts and 22 runs to go (T-0151 next) |
 | OP-5 | Every position stated once | not met: the cable loops (T-0134); the travel height is stated twice, 0.015 mm apart (T-0094) |
 | OP-6 | The full collision check, bought parts included | not met (T-0135, now ready) |
-| OP-7 | The demo shows everything you asked for | not met: the covers (O-1) are drawn; the screen (O-2), the top-rail roller (O-3) and the wall growing by columns (O-5) are not |
+| OP-7 | The demo shows everything you asked for | not met: the covers (O-1) and the top-rail roller (O-3) are shown; the screen (O-2) and the wall growing by columns (O-5) are not |
 | OP-8 | One priced parts list, read within 30 days | not met: no machine total (T-0102, T-0120) |
 | OP-9 | Print files and a print plan | not met |
 | OP-10 | Firmware and Pi software at draft in the release folder | not met, started: versions are pinned and the control board's firmware builds automatically to a fixed file (T-0117); the install script is T-0158 |
@@ -190,44 +209,101 @@ Details by seller: [`order-01-bench.md`](orders/order-01-bench.md), [`order-02-l
 
 B-003 and B-005 need calipers; if you have none, they are an optional line of O-001 (S-034).
 
-After you order: **B-001** (recognition) and **B-002** (pick rig, both stages) now cite only parts in the priced
-list. Neither has a verdict. Stage 1 also needs five small printed parts that are not drawn yet (T-0060) and assumes
+After you order: **B-001** (recognition) and **B-002** (pick rig, both stages) cite only parts in the priced
+list, except the two tray magnets, which are decided but not a line yet. **B-002's tray steps were rewritten this
+run for the magnet hold** (T-0069): you pull a tray against a magnet instead of pressing a paddle. Neither has a verdict. Stage 1 also needs five small printed parts that are not drawn yet (T-0060) and assumes
 a soldering iron, a multimeter, a phone charger and a spare USB cable.
 
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. **C-248 to C-274 are new this run; start with C-248 (the pump runs on while a fault holds a card), C-262 and C-263 (how the firmware is installed), C-254 (the lift motor's current, which sets how hard a stalled lift pushes) and C-271 (work sent back instead of merged).** C-219 to C-247 came in the run before (start with C-231, C-225, C-227, C-243, C-221). C-197 to C-218 came before that (C-199, C-200, C-203, C-212). C-126 is replaced by C-219. C-193 (cover sensors) is reopened by C-235. C-195 is corrected by C-206; C-167 and C-168 are replaced by C-204 and C-205. C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107. C-18 (one rail, swapped for a longer one when a bin is added) and C-19 are overtaken by your O-5; T-0155 decides anew.
+rework. **C-275 to C-330 are new this run; start with C-275 to C-279 and C-288 (how the wall grows), C-302 and C-307 (trays held by magnets; the machine 3 mm deeper), C-298 (the reach rail is not the kind described) and C-289 (merged with one part known not to fit).** C-271 (work sent back) is closed: that work merged this run. C-21 (tray hook) is replaced by C-302; C-18 (one rail swapped for a longer one) and C-25 (bow-tie keys) by C-284 and C-285. C-248 to C-274 came in the run before (start with C-248, C-262, C-263, C-254). C-219 to C-247 came before that (start with C-231, C-225, C-227, C-243, C-221). C-197 to C-218 came before that (C-199, C-200, C-203, C-212). C-126 is replaced by C-219. C-193 (cover sensors) is reopened by C-235. C-195 is corrected by C-206; C-167 and C-168 are replaced by C-204 and C-205. C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107. C-18 (one rail, swapped for a longer one when a bin is added) and C-19 are overtaken by your O-5; T-0155 decides anew.
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
-| **C-248** | What the pump does while a fault holds a card (T-0149) | **Keeps running, no time limit**: the card stays on the cup until you clear the fault. The pump's tolerance for hours of running is `[assumed]`; a bench step will measure it (T-0161). If the Pi itself dies nothing stops the pump | Release the card over the reject tray after 30 minutes | About 30 lines |
-| **C-249** | The controller does not answer (T-0149) | **Fault at once** | Retry a few times first | One condition |
-| **C-250** | What counts as "no answer" (T-0149) | **Any error that is not a motion error** | Only timeouts and dropped connections | One line |
-| **C-251** | A homing command that times out (T-0149) | **Reported as "link lost"**, not "homing failed" | The other name | One clause |
-| **C-252** | "Three errors in a row, then give up" (T-0149) | **Three including the one that started recovery** | Four, and say four | One line |
-| **C-253** | Which manual's output ratings to use (T-0052) | **The V3.0.1 board's (10 A, 8 A, 1 A), for our V3.0 board**, whose own manual gives none; our loads are about half of them | Treat the ratings as unknown until measured (a bench cannot measure a rating) | None |
-| **C-254** | The lift motor's current (T-0052) | **About 0.31 A**, so a stalled lift pushes about 44 N down and 15 to 16 N on the top-rail follower (review's figures, `[assumed]` efficiency) instead of 139 N and 67 N | 1.0 A: faster and stronger, harder on a jam | One configuration line |
-| **C-255** | Mounting the control board (T-0052) | **Slotted standoffs**, because the hole pattern could not be read | Guess the pattern from a similar board | Re-print one mount |
-| **C-256** | Where the 5 V loads get power (T-0052) | **A separate small 24 V to 5 V regulator** | The control board's own 5 V rail | One part, two wires |
-| **C-257** | Which regulator (T-0052) | **A sealed one with flying leads** | A bare module; a Pololu board | One line |
-| **C-258** | The screen's power plug (T-0142) | **Keeps the maker's plug on header pins 2, 4 and 6**; the vacuum sensor's ground moves to pin 14 | Re-pin the screen's plug | One jumper wire |
-| **C-259** | The screen's cable (T-0142) | **457 mm** (the boxed cable's length is published nowhere) | 300 mm or 610 mm | A $2 to $3 cable |
-| **C-260** | The Pi's 5 V budget (T-0142) | **Worked out now with allowances** (about 1.9 A of 3.0 A) | Wait for the bench reading | None |
-| **C-261** | How much longer a routed cable is than a straight line (T-0142) | **1.15 to 1.45 times, plus 10 mm an end** | Right-angle routing | One constant |
-| **C-262** | How the Pi's software is installed (T-0117) | **Standard Raspberry Pi OS Lite and our own script with pinned versions** | A ready-made printer image (MainsailOS); the KIAUH installer | Rewrite one script and one guide chapter |
-| **C-263** | The control board's firmware (T-0117) | **Built automatically, the same file every time; you copy it to a card** | Compile it on the Pi and flash from there | One automatic job and one guide step |
-| **C-264** | Which versions (T-0117) | **The newest releases**: Klipper 0.14.0, Moonraker 0.11.0, the Pi image of 2026-12-05 | One release older | One line each |
-| **C-265** | What "no compiling" means, and which Pi OS (T-0117) | **You type no build command** (the install still compiles one small helper by itself); **Lite, no desktop** | Nothing compiles at all; the desktop image | Re-pin the image when the screen needs a kiosk |
-| **C-266** | Files beyond the task's list (T-0117) | **Wrote the release files and the automatic job; folded five old notes into the firmware report** | Only propose them | Delete them |
-| **C-267** | The simulated camera's programming interface (T-0042) | **Written ahead of the task that defines it (T-0043)**, with an untested real-camera class | Wait for T-0043 | Three classes and their tests |
-| **C-268** | The simulated camera's scale (T-0042) | **31.5 pixels per mm, from the lens's vertical angle** | 32.3, from its horizontal angle | One constant |
-| **C-269** | Exposure in the simulated camera (T-0042) | **Set by the brightest point of a flat card** | By the centre | One line |
-| **C-270** | The "expected" level of blur, tilt and glare (T-0042) | **The interface document's tolerances plus `[assumed]` 2° turn, 1.5° tilt, 4° gloss** | An earlier task's numbers | Field values |
-| **C-271** | T-0137, good work that breaks `main` when merged (synthesizer) | **Sent back for one more session** to bring the simulation along | Rewrite the simulation's touch model myself and merge unreviewed | None; the branch is kept |
-| **C-272** | Small confirmed errors in merged work (synthesizer) | **Three one-line corrections made by me** (a supply figure in ICD-02, a cable's product number, the firmware row of the release checklist); **the rest routed to tasks** (T-0156, T-0157, T-0159) | Fix everything on each worker's branch before merging | None |
-| **C-273** | Three automatic jobs that read makers' documents (T-0052, T-0142, synthesizer) | **Kept**, so the readings can be repeated | Delete after use | Delete one file each |
-| **C-274** | What I ran before merging (synthesizer) | **Every test suite on all five merged together; not the CAD build or the collision check**, since no drawing or demo file changed | Run everything (about 20 minutes more) | None |
+| **C-275** | The track drive when the wall can grow (T-0155, ADR-0027) | **A printed toothed rack in every base; the track motor rides the cart and turns a bought steel pinion in it** | Lengths of toothed belt laid in each base as the rack; three other ways compared in the decision | Reprint the bases, swap one part |
+| **C-276** | What carries the top rail where two columns meet (T-0155) | **A printed joint frame and post per column; lids become 196 mm wide, one per column** | No top rail in add-on columns, or a frame in the plane of the lids | Reprint lids, covers and frames |
+| **C-277** | How many columns one starter can take (T-0155) | **Four at most** (starter's two plus two add-ons): the moving cable loop is one fixed length | Five, with a different way of stowing the cable | A new cable part |
+| **C-278** | The most one machine holds (T-0155; requirement R6) | **4,100 cards with every pocket full** (41 pockets at four columns; 17 at two, 29 at three) | Design for five columns | As C-277 |
+| **C-279** | "All the components must fit in the base of only the first 2" (T-0155) | **Read as: nothing in an add-on is wired or powered. The screen stays on the lift tower, the camera station where it is** | Read literally: every component inside the two bases | The screen decision (ADR-0025) reopens |
+| **C-280** | Does the machine know when an add-on's cover is off (T-0155) | **Yes: the cover loop passes through two spring contacts at each joint** | No cover sensing on add-ons | Remove the contacts |
+| **C-281** | How the machine counts its columns (T-0155; R16) | **It drives the cart to a striker on the end cap at start-up and reads the distance** | A coded resistor in each column | One more contact and one more part per column |
+| **C-282** | A column is taken off with cards in it (T-0155) | **The catalog keeps those cards, marked "not connected", and finds them again when the column returns** | Forget them | A rule in the service |
+| **C-283** | Pocket numbers when the wall grows (T-0155) | **Numbered by column; a filed card's pocket number never changes** | Renumber on growth | A catalog migration |
+| **C-284** | Where a rail piece ends (T-0155) | **Flush with its column's face** (543 mm in the starter, 216 mm per add-on) | 41 mm into the next column | The cut list |
+| **C-285** | How two bases lock together (T-0155) | **Two pins and a latch** | Printed bow-tie keys (C-25) | Reprint |
+| **C-286** | The rack's teeth (T-0155) | **69 teeth a column, squeezed 0.36 % to fit 216 mm, against a bought steel pinion** | Exact tooth pitch with a printed pinion | Reprint |
+| **C-287** | The base layout task (T-0155) | **Kept** (T-0089), with the new budget: all parts take 77 % of the floor and 52 % of the volume of the starter's two bases `[derived from assumed]` | Superseded | None |
+| **C-288** | Four things the column decision assumes without listing them (found in review) | **The lift tower counts as part of the "2 × 2" starter; a new column's top rail piece is placed by hand with its frame, so an add-on is about six loose pieces; the end cap may be moved with the power on; the cart always arrives from the same side** | The top rail joins by itself like the lower one; power off to add a column | A different joint frame; a line in the guide |
+| **C-289** | Merging the column decision with one part known not to fit (synthesizer) | **Merged**, with a row in the decision saying the riding motor's place is open: as placed it is taller than the space under the bins and its pinion leaves the rack at the last column. The tower or cap may each grow about 42 mm (T-0166) | Send it back | None |
+| **C-290** | The lever the mast's stiffness is worked from, and how much the top rail may give (T-0147) | **202.6 mm, from the track rail's centre; give allowed up to all of the touch's scatter**, not half as the mechanics decision says | 240 mm; keep "half" and fail the automatic check | Two limits; T-0164 rules |
+| **C-291** | Stiffening under the rail sockets (T-0147) | **One 16 mm gusset at the tower's outer wall, 4.8 mm from the lift screw; none at the end cap** | A full-width gusset with the screw moved | One function |
+| **C-292** | How the mast cap is made (T-0147) | **Printed lying on its front face; a T-shaped prong at 45°; a 2.0 mm hole for the pin; a 0.3 mm boss under the lower bearing** | Upright with supports; a bought shim | Small details |
+| **C-293** | The thin floor under a cover magnet's keeper (T-0147) | **Left as drawn and sent to the tolerance coupon (B-003)** | A thicker keeper now | One part |
+| **C-294** | What may sit on a lid (T-0147) | **2.3 kg in the middle** `[derived from assumed]` (3.5 kg at the rear edge) | Quote the rear-edge figure | A sentence; T-0153 restates it |
+| **C-295** | Editing three files outside its task, two of them another lane's check limits (T-0147) | **Edited**, declared, so the automatic checks stayed green | Leave them red | Revert a few lines |
+| **C-296** | What guides the reach arm (T-0055) | **A 7 mm miniature rail hung under a flat steel bar** | Two 6 mm rods with ball bushings | Redraw the head carriage and the beam's root |
+| **C-297** | The reach motor (T-0055) | **A small NEMA 11 beside the lift plate** | The NEMA 17 with a jackshaft | About $14 and one mount |
+| **C-298** | Which rail (T-0055) | **PBC Linear, $60.68.** Review found it is an aluminium rail with a plain sliding carriage, not the ball rail the decision describes; it may lift at a touch (T-0164 re-decides) | An imported ball rail at a fraction of the price, none buyable on the day | A parts-list line |
+| **C-299** | The rail, bar and tube are slightly taller than the 15 mm space given to them (T-0055) | **Accepted**: 0.04 mm over by the worker's reading, up to 0.18 mm by the reviewer's | A 15.2 mm space | Nothing drawn depends on it yet |
+| **C-300** | Four smaller reach choices (T-0055) | **The end cap's rib starts 15 mm later; the cap stays 50 mm wide; the lift screw stays trimmed; the beam's root block is printed** | Move the motor; narrow the cap; an aluminium angle | A constant each |
+| **C-301** | Merging the reach decision with its rail wrongly described (synthesizer) | **Merged**, with a note at the top of the decision and a follow-up (T-0164): the choice survives the reviewer's recalculation | Send it back | None |
+| **C-302** | What holds a tray shut (T-0069; headline) | **One magnet pair and a lip you pull; no hook, no spring, the tray does not pop out** | A printed hook under spring load (C-21) | Reprint the bin and trays |
+| **C-303** | The machine releasing a tray by itself (T-0069) | **Dropped** | Keep it as a later upgrade | None |
+| **C-304** | How the machine knows a tray is in (T-0069) | **One switch per tray, three inputs** | Three switches in series on one input | Two inputs |
+| **C-305** | Setting each tray switch (T-0069) | **By feeler gauge to trip 0.25 mm out, in slotted holes** | Fixed holes | Reprint a pocket |
+| **C-306** | How hard a tray pulls out (T-0069) | **About 600 g** `[derived from assumed]` | A wider gap or two magnet pairs | One seat depth |
+| **C-307** | The tray's lip (T-0069) | **Stands 3 mm proud, so the machine is about 250 mm deep, not 247** | A flush notch | Reprint three trays |
+| **C-308** | The lift's home switch (T-0069) | **Beside the reach bar; its stop on the tower's top-rail socket** | On top of the bar; on the lid | A seat and a tab |
+| **C-309** | Three tray details not listed by the worker (found in review) | **The tray pull-force pass mark was taken out of the bench request (200 to 1,000 g proposed); the tray switch is held by vertical M2 screws; its lever may rub the ceiling while travelling** | Keep the old mark | A line each |
+| **C-310** | How the touch is made safe against a card left standing in a pocket (T-0137) | **Find the surface at 20 mm/s with the switch live, rise 2 mm, measure at 5 mm/s** | Fast only to the pocket's mouth; or slow all the way | One macro |
+| **C-311** | "Not faster than the slow touch speed" (T-0137) | **Read as: up to 20 mm/s is allowed while the switch is live** | Literally 5 mm/s | One number; bench step 11 decides |
+| **C-312** | The expected height the service may pass (T-0137) | **Only bounds the touch; a trip far above it is reported, with no new error name** | A new error | One line |
+| **C-313** | When three touches count as agreeing (T-0137) | **Within 0.15 mm, one retry, the mean** | 0.21 mm with no retry; the median | Three config lines |
+| **C-314** | Two touch details (T-0137) | **The rise before measuring stops at travel height; a second touch with the head already down only measures** | Report the fast reading | A line each |
+| **C-315** | The rise between samples (synthesizer, a reviewer's fix) | **Set to 5 mm/s in the firmware config and the simulation**, as the task asked, rather than left for later | Leave the simulation 0.47 s short per three-sample touch | One line |
+| **C-316** | The collection and decks the planner was tested on (T-0062) | **A made-up mix (55 / 20 / 10 / 15 %, 70 of each basic land) and three published 100-card Commander decks** | A measured collection; 60-card decks | Two constants; drop a file in |
+| **C-317** | Checking pulled cards (T-0062) | **Every card pulled for a deck is photographed at the station** | Spot checks | A flag |
+| **C-318** | Where new cards are filed (T-0062) | **Top level first, 90 to a pocket, two pockets on top kept for returned decks.** 35 to 42 minutes per 100; with the returns pockets it is about a minute faster than spreading cards evenly at 85 % full (figures corrected in review) | Spread evenly | One config word |
+| **C-319** | Three planner choices (T-0062) | **Compared against "first copy filed"; the older experiment reports moves, not times; changes to the service proposed, not made** | A random-copy baseline (it is worse: 21.6 h against 20.1 h) | None |
+| **C-320** | Correcting a results table on the worker's branch (synthesizer) | **Fixed and regenerated** (it loaded the wall one way and filed it another) | Send it back | None |
+| **C-321** | Where the Pi-compatibility check runs (T-0043) | **A native arm64 runner in a Debian trixie container, not pinned to an exact image** | Emulation; the Pi's own image | One line |
+| **C-322** | What that check runs (T-0043) | **The real test suites**, not a toy service | A toy service | None |
+| **C-323** | How the software sees the trays (T-0043) | **One signal: any tray open means all are treated as open.** This disagrees with C-304 (three inputs); the electrical task decides (T-0071) | Three signals | Two wires and a parameter |
+| **C-324** | Three smaller choices about the hardware layer (T-0043) | **The vacuum sensor is read by the Pi, not the controller; real or simulated hardware is chosen by a setting, not detected; the clock is a replaceable part too** | Auto-detect | A function each |
+| **C-325** | Editing the hardware decision in review (synthesizer) | **Its camera contract now matches the camera code already merged** | Leave both and add a task | None |
+| **C-326** | Four choices in the camera fix (T-0157) | **The unused Pi camera stub was deleted; the camera's tests run in their own workflow, with unpinned library versions** | Fence the stub; pin versions | A few lines |
+| **C-327** | A dead synthesizer run's lock (synthesizer) | **Cleared**: it died after its first commit, nothing to keep | Wait for it | None |
+| **C-328** | Merging while the before/after picture job was still running (synthesizer) | **Merged**: every other check was green, and all eight changes had passed every test together on one tree first | Wait (the job queued for over ten minutes each time) | None |
+| **C-329** | A change that entered review during the run (synthesizer) | **Read and merged too** (T-0157) | Leave it for the next run | None |
+| **C-330** | New work created (synthesizer) | **Eleven tasks, T-0163 to T-0173; the motor's place (T-0166) goes to the stronger model; several proposals held back because eight lanes are full** | Create them all | None |
+| C-248 | What the pump does while a fault holds a card (T-0149) | **Keeps running, no time limit**: the card stays on the cup until you clear the fault. The pump's tolerance for hours of running is `[assumed]`; a bench step will measure it (T-0161). If the Pi itself dies nothing stops the pump | Release the card over the reject tray after 30 minutes | About 30 lines |
+| C-249 | The controller does not answer (T-0149) | **Fault at once** | Retry a few times first | One condition |
+| C-250 | What counts as "no answer" (T-0149) | **Any error that is not a motion error** | Only timeouts and dropped connections | One line |
+| C-251 | A homing command that times out (T-0149) | **Reported as "link lost"**, not "homing failed" | The other name | One clause |
+| C-252 | "Three errors in a row, then give up" (T-0149) | **Three including the one that started recovery** | Four, and say four | One line |
+| C-253 | Which manual's output ratings to use (T-0052) | **The V3.0.1 board's (10 A, 8 A, 1 A), for our V3.0 board**, whose own manual gives none; our loads are about half of them | Treat the ratings as unknown until measured (a bench cannot measure a rating) | None |
+| C-254 | The lift motor's current (T-0052) | **About 0.31 A**, so a stalled lift pushes about 44 N down and 15 to 16 N on the top-rail follower (review's figures, `[assumed]` efficiency) instead of 139 N and 67 N | 1.0 A: faster and stronger, harder on a jam | One configuration line |
+| C-255 | Mounting the control board (T-0052) | **Slotted standoffs**, because the hole pattern could not be read | Guess the pattern from a similar board | Re-print one mount |
+| C-256 | Where the 5 V loads get power (T-0052) | **A separate small 24 V to 5 V regulator** | The control board's own 5 V rail | One part, two wires |
+| C-257 | Which regulator (T-0052) | **A sealed one with flying leads** | A bare module; a Pololu board | One line |
+| C-258 | The screen's power plug (T-0142) | **Keeps the maker's plug on header pins 2, 4 and 6**; the vacuum sensor's ground moves to pin 14 | Re-pin the screen's plug | One jumper wire |
+| C-259 | The screen's cable (T-0142) | **457 mm** (the boxed cable's length is published nowhere) | 300 mm or 610 mm | A $2 to $3 cable |
+| C-260 | The Pi's 5 V budget (T-0142) | **Worked out now with allowances** (about 1.9 A of 3.0 A) | Wait for the bench reading | None |
+| C-261 | How much longer a routed cable is than a straight line (T-0142) | **1.15 to 1.45 times, plus 10 mm an end** | Right-angle routing | One constant |
+| C-262 | How the Pi's software is installed (T-0117) | **Standard Raspberry Pi OS Lite and our own script with pinned versions** | A ready-made printer image (MainsailOS); the KIAUH installer | Rewrite one script and one guide chapter |
+| C-263 | The control board's firmware (T-0117) | **Built automatically, the same file every time; you copy it to a card** | Compile it on the Pi and flash from there | One automatic job and one guide step |
+| C-264 | Which versions (T-0117) | **The newest releases**: Klipper 0.14.0, Moonraker 0.11.0, the Pi image of 2026-12-05 | One release older | One line each |
+| C-265 | What "no compiling" means, and which Pi OS (T-0117) | **You type no build command** (the install still compiles one small helper by itself); **Lite, no desktop** | Nothing compiles at all; the desktop image | Re-pin the image when the screen needs a kiosk |
+| C-266 | Files beyond the task's list (T-0117) | **Wrote the release files and the automatic job; folded five old notes into the firmware report** | Only propose them | Delete them |
+| C-267 | The simulated camera's programming interface (T-0042) | **Written ahead of the task that defines it (T-0043)**, with an untested real-camera class | Wait for T-0043 | Three classes and their tests |
+| C-268 | The simulated camera's scale (T-0042) | **31.5 pixels per mm, from the lens's vertical angle** | 32.3, from its horizontal angle | One constant |
+| C-269 | Exposure in the simulated camera (T-0042) | **Set by the brightest point of a flat card** | By the centre | One line |
+| C-270 | The "expected" level of blur, tilt and glare (T-0042) | **The interface document's tolerances plus `[assumed]` 2° turn, 1.5° tilt, 4° gloss** | An earlier task's numbers | Field values |
+| C-271 | T-0137, good work that breaks `main` when merged (synthesizer) | **Sent back for one more session** to bring the simulation along | Rewrite the simulation's touch model myself and merge unreviewed | None; the branch is kept |
+| C-272 | Small confirmed errors in merged work (synthesizer) | **Three one-line corrections made by me** (a supply figure in ICD-02, a cable's product number, the firmware row of the release checklist); **the rest routed to tasks** (T-0156, T-0157, T-0159) | Fix everything on each worker's branch before merging | None |
+| C-273 | Three automatic jobs that read makers' documents (T-0052, T-0142, synthesizer) | **Kept**, so the readings can be repeated | Delete after use | Delete one file each |
+| C-274 | What I ran before merging (synthesizer) | **Every test suite on all five merged together; not the CAD build or the collision check**, since no drawing or demo file changed | Run everything (about 20 minutes more) | None |
 | C-219 | Which vacuum tube (T-0136; replaces C-126) | **Zoro PU04MAR, 100 ft, $28.59**: can be put in a cart today, bends tight enough, rated for vacuum | Ask Motion for a quote on the SMC tube ($11.47 listed); a 25 ft Zoro tube | One line, $17.12 |
 | C-220 | Which M3 fasteners (T-0136) | **Three single-size packs**: M3 × 10 for the motors through a 6 mm printed flange, M3 × 16 with thin nuts held captive in printed parts; stainless, $11.47 together | An assortment box; heat-set inserts (needs a soldering step) | Three lines and a flange thickness in CAD |
 | C-221 | Two lift parts whose pages do not show stock (T-0136) | **Kept**: S-024 wheel-and-plate kit ("Unavailable", three reads) and S-020 lift screw ("on demand"), each with a substitute named; re-read when the machine's list is rolled up and again at the order point | Swap to the substitutes now | One line each |
@@ -488,34 +564,36 @@ front trays (ADR-0015). The demo is the blueprint: geometry-true and checked in 
 
 ## 6. Changes to requirements or architecture
 
-**The requirements changed, on your word** (human-assist R-20261205-1900, your O-5): R10 and R12 amended, R15 and
-R16 added, "growing upward" moved to Out of scope (section 0, item 8). **The architecture has not followed yet**:
-it still describes one wall with one belt. T-0155 decides how, then amends it. Also still coming: the
-architecture's "build stages" section describes two bench orders before the machine (T-0139).
+**The architecture document changed this run** (`docs/ARCHITECTURE.md`, T-0155): sections 1, 3, 5, 7 and 8 now
+describe a starter and add-on columns, the rack drive and the column count; its size row also moved from 244 × 273
+to 247 × 275 mm, which is what was already drawn (T-0124). The requirements did not change this run (your O-5
+changed them before it). Still coming: the "build stages" section describes two bench orders before the machine (T-0139).
 
 Decisions and interfaces that changed this run:
 
-- **The electrical interface (ICD-02) has the screen** (T-0142): socket, cable, three power pins, the Pi's 5 V
-  budget. One sensor wire moves to another ground pin (C-258).
-- **The control board's limits are read** (T-0052); the lift's current comes down (C-254); a note on ADR-0005.
-- **How the firmware is installed** (T-0117; decision 4 of the firmware report).
-- **The service treats a silent controller as a fault** (T-0149), with a new cause, "link lost".
-- **Not changed, though you may have expected it: the motion interface (ICD-03) and the touch.** T-0137 would
-  have changed both; it was sent back (C-271).
+- **New decision ADR-0027: the wall grows by columns** (T-0155; section 0 item 3). ADR-0015 and ADR-0016 carry notes
+  pointing at it; ADR-0002, ADR-0003 and ADR-0018 do not yet (T-0173).
+- **The mechanics decision (ADR-0016) gained Amendment 3, the reach guide and motor (T-0055), and Amendment 4, the
+  tray hold and switches (T-0069).** Each carries a review note at its top saying what does not hold yet.
+- **New decision ADR-0008: how the software meets real or simulated hardware, and the Pi-compatibility check** (T-0043).
+- **The motion interface (ICD-03) has the safer touch** (T-0137).
+- **Bench request B-002 changed**: tray steps 24, 26 and 31 for the magnet hold (T-0069); step 11's parameter name
+  (T-0137). No verdict was written on any bench request.
+- **Not changed, though you may expect it:** the mechanical, electrical, service and catalog interfaces do not know
+  about columns yet (T-0166, T-0071, T-0170).
 
 Still open from earlier runs, each with an owner:
 
-- The reach motor not in line with the beam (T-0055); light
-  strips 31 mm against 60 mm (T-0088); the wheel kit's plate is 3 mm where the mechanics decision says 6 mm.
+- Light strips 31 mm against 60 mm (T-0088); the wheel kit's plate is 3 mm where the mechanics decision says 6 mm.
 - Nothing drawn holds a window pane; pieces carry no number or "front" mark (cad, proposed).
-- Neither speed you accepted is met on the configured limits (T-0109 merged a faster touch but it is not in use yet, C-186; T-0094, T-0113): 32 to 41 minutes
-  per 100 cards filed, about 21 hours for a first deck pull.
-- Tray springs as drawn pop a tray 5 mm where the mechanics decision says 18 mm (T-0069).
-- A three-sample touch is refused too often at the touch noise the pass marks allow, and the fast touch cannot be
-  used (T-0137, sent back this run for one more session).
-- Tray floor 9.0 against 4.8 mm, lift tolerance, depth 244 in the interface document against 247 (T-0094); where
-  the photo station sits (T-0088).
-- Hand cuts in aluminium are still the listed route to the rails; 800 mm rails can be bought cut (C-205; T-0102, T-0115).
+- **Neither speed you accepted is met on the configured limits:** 35 to 45 minutes per 100 cards filed (T-0062), and
+  about 5.5 hours for a first pull of a 100-card deck with every card checked (43 minutes for a repeat pull). The
+  service does not yet pass the expected height that would shorten each touch (app, proposed).
+- The mechanics decision's top-rail figures are behind the drawn mast (T-0164).
+- Tray floor 9.0 against 4.8 mm, lift tolerance, depth 244 in the interface document against 247 or 250 (T-0094,
+  T-0165); where the photo station sits (T-0088).
+- Hand cuts in aluminium are the route to the rails again: the per-column lengths (543 and 216 mm) are not sold cut
+  (C-284; T-0102, T-0115).
 
 ## How to respond
 

@@ -8,6 +8,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 Written 2026-12-04 by T-0030 (run R-20261204-1512-worker-sys) against `main` at 45035a0.
 
+> **Status note (R-20261205-2131-synth, 2026-12-05).** Merged: T-0155, **ADR-0027: the wall grows by columns** (a new headline; see the decision and `human/REVIEW.md` C-275 to C-289). A printed rack in every base and a pinion on a motor riding the cart; rails in per-column pieces; a joint frame per column; the column count read from the travel to a striker on the cap; four columns at most. `docs/ARCHITECTURE.md` follows it. Open: the motor's place (T-0166); the top rail piece of an add-on is placed by hand. Nothing is drawn; the blueprint does not show it, so the headline is not done until T-0167 and T-0171 land.
+
 > **Status note (R-20261205-1624-synth, 2026-12-05).** G1 ticked by this run (`human/GATES.md`). The project is in F2; T-0154 lists what stands between each ICD and Frozen.
 
 > **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0125. **New headline: a screen on the machine (ADR-0025, requirement R14, Tyler's O-2)**: a 5-inch Raspberry Pi touch display on the front of the lift tower showing the app; the phone stays the main way in. `docs/REQUIREMENTS.md` and `docs/ARCHITECTURE.md` changed. Lane tasks: T-0142 (elec), T-0143 (bom), T-0144 (cad), T-0145 (demo), T-0146 (qa), T-0076 (app). Review: Tyler's Pi is 4 GB, so the 2 GB memory risk is small for his build; the panel is taller than one tower segment.

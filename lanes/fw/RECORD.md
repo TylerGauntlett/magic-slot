@@ -12,6 +12,8 @@ into the text below and removed, and decision 4 (how the firmware is installed) 
 surface with its switch live, and three-sample touches that work) is in review as PR #142. Where this page names
 it, it says so.
 
+> **Status note (R-20261205-2131-synth, 2026-12-05).** Merged: T-0137 (the rework). The guarded two-step touch this page describes is now on `main`: find at 20 mm/s with the switch live, rise 2 mm, measure at 5 mm/s; `samples_tolerance` 0.15, one retry, mean; `lift_speed: 5` (set in review). Macro checks 22. Next for the track: the rack drive and `MEASURE_WALL` (T-0169, after T-0071); the reach's `rotation_distance` becomes 32 with the NEMA 11 (after T-0168).
+
 > **Status note (R-20261205-1809-synth, 2026-12-05).** Merged: T-0117 (decision 4: Pi OS Lite, our own pinned install
 > script, board firmware prebuilt by CI; Klipper v0.14.0, Moonraker v0.11.0 and the Pi image are pinned in
 > `release/firmware/versions.env`, and CI rebuilds the board firmware to a pinned hash). The install script itself is
