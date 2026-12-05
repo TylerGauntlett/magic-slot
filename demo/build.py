@@ -130,6 +130,8 @@ class Recorder:
             "stacks": {str(p.pocket_id): [c.printing for c in p.stack] for p in self.t.pockets.values() if p.stack},
             "slide": {str(k): v for k, v in self.t.trays.items() if v},      # tray id -> mm out of the front face, from the twin
             "lodged": {str(p.pocket_id): len(p.lodged) for p in self.t.pockets.values() if p.lodged},
+            # where the twin says the retriever is, in its motion frame: the collision sweep replays these (T-0081)
+            "pose": {"x": round(self.t.x_mm, 3), "y": round(self.t.y_mm, 3), "level": self.t.level, "depth": round(self.t.depth_mm, 3)},
         })
 
 

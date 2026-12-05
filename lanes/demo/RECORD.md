@@ -74,11 +74,12 @@ Judgment call? no (Tyler's to change: it would be a requirements change).
   is the real one (247 mm deep), and every part without a mesh is a hatched box marked "not designed yet". The
   retriever is eleven such boxes until cad registers its parts (T-0112).
 - Mounts, brackets, fasteners, connectors, wire gauges: not designed (cad, T-0087).
-- Whether any move collides: only envelope overlaps at the ends of each axis are checked here. T-0081 checks every move.
+- Collisions with the bought parts: T-0081 sweeps every move against cad's printed shell and rails (no interference,
+  smallest clearance 0.2 mm, a held card past the separator lip); the bought parts and cad's placeholders are not
+  obstacles in it yet (proposed in finding T-0110, where three placeholders are found in the retriever's path).
 - Belts and the screw turning; cable loops as rolling loops (they are drawn as lines that stretch).
-- One position per bought part: eleven are placed by both `demo/components.json` and cad's manifest. The page draws
-  them once, at the manifest's place, and lists the differences (up to 33 mm) under Conflicts until T-0110. The part
-  table of T-0084 now comes from the manifest (35 parts).
+- One position per bought part: done by T-0110 (decision 2); the manifest's older retriever placeholders still differ from
+  the envelopes by up to 25 mm and are listed under Conflicts until T-0112.
 - Real move times (sim's T-0082). What a pull request changes in the blueprint (T-0083).
 
 ## Free to change without re-approval
