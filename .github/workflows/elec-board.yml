@@ -73,7 +73,7 @@ jobs:
           seen = collections.Counter()
           ex = TopExp_Explorer(shape, TopAbs_FACE)
           while ex.More():
-              s = BRepAdaptor_Surface(TopoDS.Face_s(ex.Current()))
+              s = BRepAdaptor_Surface(TopoDS.Face(ex.Current()))
               if s.GetType() == GeomAbs_Cylinder:
                   c = s.Cylinder(); rad = c.Radius(); loc = c.Location(); d = c.Axis().Direction()
                   if 1.0 <= rad <= 2.5 and abs(d.Z()) > 0.99:
