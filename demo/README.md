@@ -43,9 +43,16 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   photo, one `tray_release`, and no frame that is not the twin's) and publishes the page to
   GitHub Pages from `main`: https://tylergauntlett.github.io/magic-slot/
 - **Owner.** `demo` lane (ADR-0022; was `sim` under ADR-0014). `sim` still owns the twin the demo replays. Any lane whose change alters what the machine looks like or does keeps the demo truthful.
-- **Not shown yet** (each is a task): mounts and brackets for the bought parts (cad), fasteners, connectors and wire gauges (T-0087), cable loops as rolling loops rather than lines, belts and screw turning, a collision check along every move (T-0081), the real part outlines and shell geometry from `cad/` (T-0079, T-0080; the shell is
+- **Not shown yet** (each is a task): mounts and brackets for the bought parts (cad), fasteners, connectors and wire gauges (T-0087), cable loops as rolling loops rather than lines, belts and screw turning, the real part outlines and shell geometry from `cad/` (T-0079, T-0080; the shell is
   still drawn 3 mm outside the wall with 244 mm bins, finding T-0065), distance-based move times (T-0082), the tray pile
   drawn 1.8 mm higher.
+- **Collisions (T-0081).** The `collide` job in `demo.yml` runs `simulation/blueprint/collide.py`: the retriever's
+  envelopes from `cad/parts/retriever_envelope.py` are swept through every motion command of this session (each frame
+  carries the twin's `pose`) and through every move between the two levels, every plunge to a floor, every tray press
+  and `HOME` from everywhere, against cad's 51 printed pieces and the two rails. Any interference fails CI and names
+  the envelope, the part and the move; the step summary lists the smallest clearance per move class.
+  `simulation/blueprint/test_collide.py` proves it catches ADR-0015's retract-into-the-corridor move. The bought parts
+  in `components.json` are not obstacles yet (their positions are concept, T-0110).
 - **README pictures.** `python3 demo/preview.py` renders `preview-closed.png` and `preview-xray.png`, shown in the main
   `README.md`. Re-run it in the same PR whenever the machine's form changes.
 

@@ -72,7 +72,9 @@ Judgment call? no (Tyler's to change: it would be a requirements change).
 - Real part outlines and the real shell: the enclosure is still drawn from twin parameters (244 mm deep; the CAD is
   247) until T-0080, after cad's T-0079.
 - Mounts, brackets, fasteners, connectors, wire gauges: not designed (cad, T-0087).
-- Whether any move collides: only envelope overlaps at the ends of each axis are checked. T-0081 checks every move.
+- Collisions with the bought parts: T-0081 sweeps every move against cad's printed shell and rails (no interference,
+  smallest clearance 0.2 mm, a held card past the separator lip), but `components.json`'s placeholders are not obstacles
+  until their positions live in cad's manifest (T-0110).
 - Belts and the screw turning; cable loops as rolling loops (they are drawn as lines that stretch).
 - The retriever's bought parts at cad's positions: T-0068 drew its envelopes in `cad/` while T-0103 was open; the two
   are not reconciled, nor is the part table of T-0084 (`demo/blueprint.json`), whose Fidelity key counts 24 parts.
