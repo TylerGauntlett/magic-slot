@@ -39,3 +39,9 @@ Review of T-0090 found two new pass marks that a good machine would fail by chan
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1903-synth from the findings merged on 2026-12-04.
+
+## Amended by R-20261205-0041-synth (2026-12-05)
+
+From T-0082: restate **TH-T1** (100 cards filed in 30 min) and **TH-T3** (15 s a move, mean) against the twin's clock (`simulation/twin/TIMES.md`): on the configured limits filing takes 32 to 41 min at 85 % full and a card move 21.0 s, all `[assumed]`. Do not loosen a mark Tyler set (30 min, overnight). Say which change meets each (a two-speed touch, T-0109, gives 23 to 32 min; with a scratch pocket per level a first pull is 8.6 h) and add to B-002 stage 2's Record rows the four numbers that decide it: the touch speed that still meets TH-H2, the real speed and acceleration of track and lift, and the time for vacuum to build. Added criterion:
+
+- [ ] TH-T1 and TH-T3 each name the configuration that meets them on the twin's clock, or are marked "not met on assumed limits" with the bench step that settles it

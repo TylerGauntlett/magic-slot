@@ -41,3 +41,9 @@ Created by R-20261204-1828-synth from the findings merged on 2026-12-04.
 ## Amended by R-20261204-1903-synth (2026-12-04)
 
 **Do this first, it is one line:** `.github/workflows/sim-twin.yml` triggers only on `simulation/twin/**`, ICD-05 and itself, but the twin's tests read ICD-01 and ICD-03 from their text. Add both to the trigger paths. On `main` today the twin suite is 80 passed, 2 failed, 1 expected failure (the two failures are the missing `set_pocket_offset` and `E_NO_TOUCH`), and the `sim twin` check still shows green because it has not run since ICD-03 changed (found by T-0046). From T-0090: put the second-touch rule with a shared stored touch in the soak, to check `thresholds.md` section 9 at 0.035 to 0.050 mm of touch noise, if it fits; otherwise propose it.
+
+## Amended by R-20261205-0041-synth (2026-12-05)
+
+T-0082 merged (`lanes/sim/findings/T-0082.md`). The "do this first" line is partly done: `sim-twin.yml` now triggers on ICD-03 and `machine.cfg`; **ICD-01 is still missing from its paths**, add it. The two failing `test_icd.py` tests are now marked strict expected-failure naming this task: remove both marks when the twin passes them (a strict mark turns the suite red if you fix the twin and forget). On `main` the twin suite is 94 passed, 3 expected failures. Also from T-0082: make `home()` end at the top level as the firmware does, and keep every command charging its time through `movetime.py`.
+
+- [ ] No `xfail` naming T-0104 is left in `simulation/twin/`

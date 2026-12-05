@@ -4,7 +4,7 @@ title: Add the held-card reach limit and a bounded touch to the motion commands
 lane: fw
 phase: F1
 status: todo
-priority: 2
+priority: 1
 depends_on: []
 needs: none
 outputs: [simulation/klipper/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0109.md]
@@ -35,3 +35,11 @@ Two gaps in the command set found on review. With a card held the reach must sto
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1828-synth from the findings merged on 2026-12-04.
+
+## Amended by R-20261205-0041-synth (2026-12-05)
+
+Raised to priority 1. From T-0082 (`lanes/sim/findings/T-0082.md`): `TOUCH` going down the whole plunge at 5 mm/s is 34 % of filing time and 54 % of a first deck pull on the configured limits, and neither speed Tyler accepted is met because of it (32 to 41 min per 100 cards against about 30; 20.8 h against overnight). Make the bounded touch a **two-speed touch**: `TOUCH EXPECT=<mm>` comes down at the lift's normal speed to a stated margin above the expected height, then at the touch speed. The firmware still does not judge the pick. Added criteria:
+
+- [ ] `TOUCH EXPECT=` is in ICD-03 and the macros, with a CI test; a touch with no `EXPECT` behaves as today
+- [ ] `simulation/twin/check_klipper_clock.py` or the finding gives the time of one touch onto an empty floor and onto a full pocket, before and after
+- [ ] The finding says what the twin must change (`movetime.touch_s`) as a proposal to `sim`; the margin carries an evidence tag and names the bench step that sets it

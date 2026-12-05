@@ -39,3 +39,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0046: (own lane) **`sim twin` is red in fact on `main` (80 pass, 2 fail) and green in CI** because its trigger paths lack ICD-01 and ICD-03: first line of T-0104. T-0044 dropped; T-0045 amended (five scenarios, threshold rates) → see `lanes/sim/findings/T-0046.md`
 - from T-0079: `interferences()` in `cad/assembly.py` is static only; `static_instances()` can be reused by a sweep (lane `demo`, T-0081) → see `lanes/cad/findings/T-0079.md`
 - from T-0090: put the second-touch rule with a shared stored touch in the soak (added to T-0104) → see `lanes/qa/findings/T-0090.md`
+- from T-0082: (own lane) two `test_icd.py` tests are strict expected-failures naming T-0104, which must remove the marks; `home()` should end at the top level as the firmware does; whole-command timing through Klipper and a costed soak are proposed, not yet tasks → see `lanes/sim/findings/T-0082.md`

@@ -38,3 +38,7 @@ The page that is the project's blueprint is checked by hand: the 11 tests that p
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1903-synth from the findings merged on 2026-12-04.
+
+## Amended by R-20261205-0041-synth (2026-12-05)
+
+From T-0082: show `stats.time_by` (where the machine's time goes) on the blueprint panel, and bring `demo/README.md` up to date (it still lists distance-based move times as to do, in two places).

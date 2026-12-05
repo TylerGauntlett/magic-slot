@@ -46,3 +46,7 @@ From T-0023 (conflict 9): the twin reserves two scratch pockets on the top level
 ## Amended by R-20261204-1903-synth (2026-12-04)
 
 From T-0090: on the twin's assumed speeds, 100 cards in 30 min (TH-T1) is met only if filing fills the top level first (35.3 min spread evenly); 18 s per card is now a mean, not a per-card limit. Make top-level-first the filing order, or show another order that meets TH-T1.
+
+## Amended by R-20261205-0041-synth (2026-12-05)
+
+From T-0082: the flat seconds-per-move bracket is gone. Price every planned move with `simulation/twin/movetime.py: card_move_s` (import it; do not copy its numbers) in `software/planner_sim/experiments.py` and the deck planner, and report times on it instead of "12, 20 and 30 s per move". Choose the scratch pocket on the source pocket's own level: on the twin one scratch pocket per level cuts a first pull from 22.0 h to 18.0 h and the level changes from 4,103 to 129 (`simulation/twin/TIMES.md`). Re-run `relocate` order too; T-0082 did not. Filing at 85 % full now reads 32 min top level only, 41 min bottom only, all `[assumed]`.
