@@ -89,7 +89,7 @@ def test_retrieve_one_card(columns, faults, record_time):
     moves = len(snap.service_moves())
     record_time(job="one card", faults=faults, seed=3, cards=1, moves=moves, t0019_moves=snap.t0019_moves([uid]),
                 sim_s=snap.simulated_seconds(), same_moves_s=snap.t0062_seconds_for_moves(),
-                plan_s=snap.t0062_seconds_for_plan([uid]))
+                plan_s=snap.t0062_seconds_for_plan([uid]), delivered=True)
     if faults == "none":
         assert moves == snap.t0019_moves([uid])                          # one card: the same dig as T-0019's restore
         assert snap.simulated_seconds() == pytest.approx(snap.t0062_seconds_for_moves(), rel=0.01)
@@ -113,9 +113,11 @@ def test_retrieve_a_decklist(columns, faults, record_time):
     for card_id in picks:
         world.retrieve(card_id)
     doubles = world.events("double")
+    delivered = Counter(c.printing for c in world.twin.pockets[world.m.output].stack) == Counter(deck)
     record_time(job="12-card list", faults=faults, seed=4, cards=12, moves=len(snap.service_moves()),
                 t0019_moves=snap.t0019_moves(uids), sim_s=snap.simulated_seconds(),
-                same_moves_s=snap.t0062_seconds_for_moves(), plan_s=snap.t0062_seconds_for_plan(uids))
+                same_moves_s=snap.t0062_seconds_for_moves(), plan_s=snap.t0062_seconds_for_plan(uids),
+                delivered=delivered)
     settled(world)                                                      # the catalog is right, whatever was delivered
     got = world.person.empty_tray(world.m.output)
     if Counter(got) != Counter(deck) and doubles:

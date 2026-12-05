@@ -3,7 +3,7 @@ id: T-0045
 title: Build the end-to-end integration suite
 lane: sim
 phase: F2
-status: claimed
+status: review
 priority: 1
 depends_on: [T-0040, T-0041, T-0042, T-0043]
 needs: none
