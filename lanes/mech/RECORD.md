@@ -13,8 +13,10 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 >   TH-H2), not "±0.10 mm". Tray re-seating is ±0.7 mm in ADR-0016 and ±0.25 mm in the thresholds; T-0090 settles it.
 > - The order re-sourced the head's parts in the US (`human/orders/order-01-bench.md`): the spring is a Lee Spring
 >   part, not RS 821-251, and the "13 mm" cup has a 10.4 mm lip. Parts ship from US sellers only (C-02).
-> - The bin is 244 mm deep here and 250 mm as drawn; T-0067 settles which. Nobody has yet shown the base's contents
->   fit in 70 mm (T-0089).
+> - Nobody has yet shown the base's contents fit in 70 mm (T-0089).
+> - **2026-12-05 (T-0093):** the depth is 247 mm, corrected below. An upper bin stands on a front shelf with webs
+>   on the pocket lands, and with a card on the cup the head draws back before the track moves (ADR-0016,
+>   Amendment 1). The top guide rail is carried by the tower and cap, and the lids press on after it.
 
 ## Summary
 
@@ -95,10 +97,12 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 
 | | 3 wide × 2 high (MVP) | Tag |
 | --- | --- | --- |
-| Outside size | 818 × 244 × 273 mm | [derived from assumed], ADR-0016 |
-| One bin | 216 × 244 × 100 mm (fits the A1's 250 mm) | [assumed] |
+| Outside size | 818 × 247 × 273 mm | [derived from assumed], ADR-0016 Amendment 1; as drawn, finding T-0067 |
+| One bin | 216 × 247 × 100 mm with its back panel; the printed body is 216 × 197 (fits the A1's 250 mm) | [measured in CAD, finding T-0067] |
 | Pocket positions | 36; 29 for storage after trays, scratch and the photo station | ADR-0013, ADR-0015 |
 | Extra time to change level | about 2.5 s on average; 0.7 s when filing from the feed tray | [derived]; track speed 200 mm/s [assumed] |
+| What carries an upper bin | The front 19 mm of the bin below: a shelf, stiffened by a web on each land between front pockets. A full bin's rear row sits 0.04 mm lower than an empty one's | [derived from assumed PLA]; B-005 measures it |
+| Travel rule | With a card on the cup the track moves only with the head over the rear row: 0.5 min more per 100 cards filed | [derived], ADR-0016 Amendment 1 |
 
 **Evidence:** [ADR-0015](../../docs/decisions/ADR-0015-enclosed-modular-bins.md),
 [ADR-0016](../../docs/decisions/ADR-0016-bin-module-mechanics.md) with `lanes/mech/section_check.py`, findings
@@ -157,6 +161,9 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | Trays | Full 97 mm travel on two-stage runners; spring-loaded hook; retriever only releases | 70 mm travel on one stage; bought push latch; powered full eject | Reprint trays and the bin front |
 | Pump and valve | 24 V pair | 5 to 6 V hobby pair, about $28 cheaper, needs a second supply rail | Two parts and a regulator |
 | Design card | 63.5 × 88.9 mm until measured | 63 × 88 mm | Pocket constants; no reprint if changed before printing |
+| What carries an upper bin (T-0093) | The front shelf cad drew, plus webs on the pocket lands and a rule that a carried card crosses the wall only over the rear row | The shelf as drawn: no rule, but a filling bin reads as a miscount | One function in the CAD, three lines of firmware; free until bins are printed |
+| Top guide rail (T-0093) | Carried at its ends by the tower and cap; rail goes in first, lids press on | Lid plates joined into one lid that carries the rail | Two small seats in the CAD; one assembly chapter |
+| Standing an upper bin for clipping (T-0093) | A loose printed prop, 59 mm | A hook-and-slide joint so the bin hangs by itself | One function in the CAD |
 
 ## Waiting on the physical world
 
@@ -165,4 +172,5 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | B-002 pick rig | Order O-001 approved and delivered | Single-card picking, double-pick rate, touch repeatability, lift holding, placement spread | Fault rates invented; ±0.10 mm touch; ±0.75 mm placement; all [assumed] |
 | B-003 tolerance coupon | Nothing to buy; one print | Real clearances on this printer | 0.7 mm card clearance, 0.25 mm runner play [assumed] |
 | B-004 measure real cards | Nothing to buy; ten minutes | Card size, loose stack height, curl | 63.5 × 88.9 mm, 30.5 mm per 100 cards [assumed for loose stacks] |
+| B-005 shelf joint (written by T-0095) | Nothing to buy; one print, with the land webs | How far an upper bin's back edge drops, now and after a week | 0.07 mm full, 0.15 mm after creep [derived from assumed PLA] |
 | Tray steps 23 to 26 (proposed, not yet in B-002) | Printed tray and bay from `cad` | Tray seat, release force, pop, droop | ±0.3 mm, 1 N, 18 mm, 0.93 mm [assumed or derived] |
