@@ -212,4 +212,4 @@ def test_open_wall_intake_reads_the_card_without_a_station():
     assert (c.input, c.output, c.scratch) == (1, 2, [4, 5])
     c.intake(6); c.intake(6)
     assert twin.printings() == {6: ["b", "a"]} and catalog.diff(twin, c.db) == {}
-    assert not any(e[0] == "level_change" for e in twin.events)
+    assert [e[0] for e in twin.events].count("level_change") == 1     # only the first move down from HOME's top level
