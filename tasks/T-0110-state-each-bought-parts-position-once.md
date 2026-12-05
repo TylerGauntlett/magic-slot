@@ -3,12 +3,12 @@ id: T-0110
 title: State each bought part's position once: bring the blueprint's inventory in line with cad's manifest
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 0
 depends_on: []
 needs: none
 outputs: [demo/components.json, demo/build.py, demo/blueprint.json, demo/tests/, lanes/demo/RECORD.md, lanes/demo/findings/T-0110.md]
-claimed_by:
+claimed_by: R-20261205-0150-worker
 ---
 
 ## Goal
