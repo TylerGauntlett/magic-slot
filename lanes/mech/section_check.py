@@ -441,7 +441,7 @@ print(f"follower load: {g_lo - accel_n:.2f} to {work_n:.2f} N working (reach acc
       f"Pin seat {pin_seat_mpa(work_n):.1f} MPa working, {pin_seat_mpa(guide_stall):.0f} MPa at a stall")
 print(f"cup height change between rows and at a touch: without the follower {without * 1000:.0f} um (wheels {WHEEL_N_PER_MM:.0f} N/mm [assumed]; "
       f"the column's own bending is {mast_slope * (MAST_Y - P.FRONT_ROW_Y_BIN_MM) * 1000:.0f} um of it; passes half of TH-H2 only above {wheel_break / 1000:.0f} kN/mm a wheel), "
-      f"with it {with_f * 1000:.1f} um. Free, the mast top would lean {lean:.2f} mm back, and 0.05 mm of play at a wheel would move the cup {0.05 * wheel_play_gain:.2f} mm")
+      f"with it {with_f * 1000:.1f} um repeatable and {mast_scatter * 1000:.1f} um of scatter (limits {TOUCH_SD * 1000:.0f} and {TOUCH_SD * 500:.0f}, ruling T-0164). Free, the mast top would lean {lean:.2f} mm back, and 0.05 mm of play at a wheel would move the cup {0.05 * wheel_play_gain:.2f} mm")
 print(f"stock: a 250 mm column would top out at {col_250_top:.0f}, {col_250_top - RAIL_Z0:.0f} mm into the rail; an untrimmed 200 mm screw tops out at {screw_200_top:.0f} "
       f"and needs its axis at y <= {screw_y_max:.0f} (drawn at {screw_y:.1f})")
 # ---- T-0055 (Amendment 3): the reach guide and drive inside the 15 mm band ------------------------------------------
