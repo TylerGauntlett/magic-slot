@@ -3,13 +3,13 @@ id: T-0149
 title: Make a timeout or a dropped connection end in FAULT, and bound the pump while a fault holds a card
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, lanes/app/findings/T-0149.md]
-claimed_by:
+claimed_by: R-20261205-1745-worker
 ---
 
 ## Goal
