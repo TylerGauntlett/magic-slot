@@ -57,3 +57,11 @@ states a vacuum rating; B-002 stage 1's leak-down step should name the tube used
 threshold and bench step to you.
 
 From T-0095 (`human/bench/B-005-shelf-joint.md`, merged during this run): adopt or change the proposed TH-J1a (back edge full under 0.30 mm), TH-J1b (rear row empty to full under 0.10 mm) and TH-J1c (after seven days, back edge under 0.50 mm and the same 0.10 mm swing). The coupon is the end third of a bin and reads about 1.26 times a whole bin; the calipers' push biases TH-J1a toward passing by about 0.04 mm `[derived, rough]`.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- TH-H2: restate the 0.030 to 0.050 mm band against what the firmware does with `SAMPLES` (finding T-0104; T-0137 changes the firmware). The second-touch arithmetic is in section 5, not "section 9".
+- ADR-0023: bench pass is the first exit of F4, not G3. Fix `thresholds.md` line 8, `lanes/qa/RECORD.md` lines 70 and 162, and the decision 3 gate table; the report still says the twin defaults to the open wall.
+- B-002 stage 2 now lists the machine's own parts (200 mm screw, 240 mm column; C-142): check each stage 2 step against about 150 mm of travel and say what the 400 mm fallback screw (S-022) needs.
+- The service uses TH-H1's 0.15 mm (ICD-05 3.6); `lanes/mech/section_check.py:183` still uses 0.1525.
+- From T-0109: TH-H2 now also sets `TOUCH`'s fast margin (3.0 mm `[assumed]`; about 0.2 s per touch per mm).

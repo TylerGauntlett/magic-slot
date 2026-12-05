@@ -23,22 +23,19 @@ Gates ticked: G0
 
 ## Ready
 
-- `T-0110` [demo] P0 — State each bought part's position once: bring the blueprint's inventory in line with cad's manifest
-- `T-0127` [demo] P0 — Draw bought parts as they really are: choose the method, do the first family, list the rest
 - `T-0070` [mech] P1 — Decide how a jammed pocket and a dropped card are reached in the enclosed machine
-- `T-0083` [demo] P1 — Show blueprint changes on every pull request
-- `T-0086` [bom] P1 — Price the lift axis and motors and write order proposal O-002
-- `T-0092` [app] P1 — Move the service to the enclosed layout, drive the photo station, then make it the twin's default
-- `T-0104` [sim] P1 — Bring the twin to the motion interface as amended: new commands, error names and heights
-- `T-0109` [fw] P1 — Add the held-card reach limit and a bounded touch to the motion commands
+- `T-0105` [app] P1 — Adopt the amended motion interface in the service's motion adapter
 - `T-0111` [demo] P1 — Test the blueprint page in CI and correct the inventory's evidence tags
 - `T-0112` [cad] P1 — Register the retriever in the assembly manifest and make the manifest complete by rule
 - `T-0113` [qa] P1 — Correct three pass marks that cannot work as written, and bring the qa report up to date
-- `T-0118` [sys] P1 — Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order
-- `T-0121` [cad] P1 — Draw the land webs, the top guide rail's end seats and the assembly prop
 - `T-0123` [sim] P1 — Give the twin and its clock the carried-card travel rule, so the blueprint shows it
 - `T-0125` [sys] P1 — Decide the screen on the machine and record the requirement change (ADR-0025)
 - `T-0126` [mech] P1 — Design what rides the top guide rail and how both rails are joined to the machine (ADR-0016 Amendment 2)
+- `T-0132` [demo] P1 — Keep the write token away from pull-request code in the blueprint-diff job, and prove both picture paths
+- `T-0133` [demo] P1 — Draw the micro switches and springs as they really are, and let a part only the demo places carry a model
+- `T-0136` [bom] P1 — Add the M3 screws to the register, tag two substitute prices, and bring the O-001 page in line with the register
+- `T-0137` [fw] P1 — Guard the fast approach of TOUCH EXPECT against a lodged card, and make TOUCH SAMPLES=n usable
+- `T-0140` [sim] P1 — Bring the twin to the bounded two-speed touch and make the interface test read parameters
 - `T-0042` [sim] P2 — Build the synthetic camera
 - `T-0043` [sim] P2 — Define hardware adapters and the Pi parity check
 - `T-0052` [elec] P2 — Verify the control board's electrical limits
@@ -58,6 +55,7 @@ Gates ticked: G0
 - `T-0097` [sys] P2 — Add the missing risks, apply the evidence-audit corrections, and state the machine's cost and depth in the architecture
 - `T-0100` [sim] P2 — Let the twin fail a command on demand and enter a firmware shutdown
 - `T-0101` [vision] P2 — Audit renumbered sets in CI and fill the list from data
+- `T-0102` [bom] P2 — Roll up every part of the finished machine into one total
 - `T-0107` [qa] P2 — Harden the restored run lock: tests in CI, a live synthesizer is never called stale, leftovers cleared
 - `T-0108` [vision] P2 — Decide how a new recognition index reaches the machine, and define the station background
 - `T-0114` [qa] P2 — Run the first release checks in CI: assumed values, unknown part IDs, the register and the guides
@@ -67,6 +65,9 @@ Gates ticked: G0
 - `T-0119` [bom] P2 — Print what changed in the parts lists between two commits, and mark the lines Tyler owns
 - `T-0122` [fw] P2 — Put the carried-card travel rule in the macros and the motion interface
 - `T-0129` [fw] P2 — Work out the lift's homing over-travel against the 1.9 mm headroom
+- `T-0134` [demo] P2 — State the cable loops once, give drawn parts their register IDs, and correct the demo report's counts
+- `T-0139` [sys] P2 — Bring the architecture's build stages and ADR-0014 in line with the one order, and close three index rows
+- `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 
 ## F0
 
@@ -142,16 +143,16 @@ Gates ticked: G0
 | [T-0080](tasks/T-0080-draw-the-demo-from-the-cad-meshes.md) | demo | done |  | Draw the demo from the CAD meshes instead of by hand |
 | [T-0081](tasks/T-0081-check-collisions-along-the-replayed-motion.md) | demo | done |  | Check collisions along the replayed motion in CI |
 | [T-0082](tasks/T-0082-take-move-times-from-distance-and-the-firmware-limits.md) | sim | done |  | Take move times from distance and the firmware limits |
-| [T-0083](tasks/T-0083-show-blueprint-changes-on-every-pull-request.md) | demo | ready |  | Show blueprint changes on every pull request |
+| [T-0083](tasks/T-0083-show-blueprint-changes-on-every-pull-request.md) | demo | done |  | Show blueprint changes on every pull request |
 | [T-0084](tasks/T-0084-add-the-blueprint-panel-to-the-demo.md) | sim | done |  | Add the blueprint panel: each lane's outcome, shared numbers and how settled they are |
 | [T-0085](tasks/T-0085-file-name-only-cards-for-review.md) | app | ready |  | File a card whose name is sure and printing is not, and queue it for review |
-| [T-0086](tasks/T-0086-price-the-lift-axis-and-write-order-o-002.md) | bom | ready |  | Price the lift axis and motors and write order proposal O-002 |
+| [T-0086](tasks/T-0086-price-the-lift-axis-and-write-order-o-002.md) | bom | done |  | Price the lift axis and motors and write order proposal O-002 |
 | [T-0087](tasks/T-0087-design-the-wiring-and-protection.md) | elec | ready |  | Design the wiring and protection, and settle the three no-solder doubts |
 | [T-0088](tasks/T-0088-decide-the-photo-station-position.md) | elec | ready |  | Decide where the photo station sits in the enclosed machine |
 | [T-0089](tasks/T-0089-lay-out-the-base-module.md) | mech | ready |  | Lay out the base module: show that everything in it fits |
 | [T-0090](tasks/T-0090-align-thresholds-and-bench-requests.md) | qa | done |  | Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys |
 | [T-0091](tasks/T-0091-move-the-twins-older-tests-to-the-enclosed-layout.md) | sim | done |  | Move the twin's own older tests to the enclosed layout |
-| [T-0092](tasks/T-0092-move-the-service-to-the-enclosed-layout.md) | app | ready |  | Move the service to the enclosed layout, drive the photo station, then make it the twin's default |
+| [T-0092](tasks/T-0092-move-the-service-to-the-enclosed-layout.md) | app | done |  | Move the service to the enclosed layout, drive the photo station, then make it the twin's default |
 | [T-0093](tasks/T-0093-decide-what-carries-an-upper-level.md) | mech | done |  | Decide what carries an upper level, and bring ADR-0016 to the drawn shell |
 | [T-0094](tasks/T-0094-bring-icd-01-in-line-with-the-drawn-shell.md) | mech | ready |  | Bring ICD-01 in line with the drawn shell: depth, tray floor, lift tolerance and the pocket budget |
 | [T-0095](tasks/T-0095-write-the-shelf-joint-bench-request.md) | cad | done |  | Write bench request B-005: does the front shelf joint carry a full upper bin |
@@ -161,15 +162,15 @@ Gates ticked: G0
 | [T-0099](tasks/T-0099-write-the-board-pin-file.md) | fw | todo | waits on T-0071 | Write the control board's pin file with the lights output, checked in CI |
 | [T-0100](tasks/T-0100-let-the-twin-fail-on-demand.md) | sim | ready |  | Let the twin fail a command on demand and enter a firmware shutdown |
 | [T-0101](tasks/T-0101-audit-renumbered-sets-in-ci.md) | vision | ready |  | Audit renumbered sets in CI and fill the list from data |
-| [T-0102](tasks/T-0102-roll-up-the-machines-parts.md) | bom | todo | waits on T-0086 | Roll up every part of the finished machine into one total |
+| [T-0102](tasks/T-0102-roll-up-the-machines-parts.md) | bom | ready |  | Roll up every part of the finished machine into one total |
 | [T-0103](tasks/T-0103-show-every-part-of-the-full-build-in-the-blueprint.md) | demo | done |  | Show every part of the full build in the blueprint: motors, drives, electronics, power and plumbing |
-| [T-0104](tasks/T-0104-bring-the-twin-to-the-amended-motion-interface.md) | sim | ready |  | Bring the twin to the motion interface as amended: new commands, error names and heights |
-| [T-0105](tasks/T-0105-adopt-the-amended-motion-interface-in-the-service.md) | app | todo | waits on T-0104 | Adopt the amended motion interface in the service's motion adapter |
+| [T-0104](tasks/T-0104-bring-the-twin-to-the-amended-motion-interface.md) | sim | done |  | Bring the twin to the motion interface as amended: new commands, error names and heights |
+| [T-0105](tasks/T-0105-adopt-the-amended-motion-interface-in-the-service.md) | app | ready |  | Adopt the amended motion interface in the service's motion adapter |
 | [T-0106](tasks/T-0106-draft-the-assembly-guides-printed-shell-chapters.md) | docs | done |  | Draft the assembly guide's printed-shell chapters |
 | [T-0107](tasks/T-0107-harden-the-restored-run-lock.md) | qa | ready |  | Harden the restored run lock: tests in CI, a live synthesizer is never called stale, leftovers cleared |
 | [T-0108](tasks/T-0108-decide-how-the-index-reaches-the-machine.md) | vision | ready |  | Decide how a new recognition index reaches the machine, and define the station background |
-| [T-0109](tasks/T-0109-add-the-held-card-reach-limit-and-a-bounded-touch.md) | fw | ready |  | Add the held-card reach limit and a bounded touch to the motion commands |
-| [T-0110](tasks/T-0110-state-each-bought-parts-position-once.md) | demo | ready |  | State each bought part's position once: bring the blueprint's inventory in line with cad's manifest |
+| [T-0109](tasks/T-0109-add-the-held-card-reach-limit-and-a-bounded-touch.md) | fw | done |  | Add the held-card reach limit and a bounded touch to the motion commands |
+| [T-0110](tasks/T-0110-state-each-bought-parts-position-once.md) | demo | done |  | State each bought part's position once: bring the blueprint's inventory in line with cad's manifest |
 | [T-0111](tasks/T-0111-test-the-blueprint-page-in-ci.md) | demo | ready |  | Test the blueprint page in CI and correct the inventory's evidence tags |
 | [T-0112](tasks/T-0112-register-the-retriever-in-the-assembly-manifest.md) | cad | ready |  | Register the retriever in the assembly manifest and make the manifest complete by rule |
 | [T-0113](tasks/T-0113-correct-three-pass-marks-and-refresh-the-qa-report.md) | qa | ready |  | Correct three pass marks that cannot work as written, and bring the qa report up to date |
@@ -177,20 +178,29 @@ Gates ticked: G0
 | [T-0115](tasks/T-0115-apply-the-eight-format-changes-to-the-guide-style.md) | docs | ready |  | Apply the eight format changes the first real chapters showed, and fix the guide checker |
 | [T-0116](tasks/T-0116-decide-how-the-guides-reach-the-reader.md) | docs | ready |  | Decide how the guides reach the reader |
 | [T-0117](tasks/T-0117-choose-the-firmware-install-route.md) | fw | ready |  | Choose a firmware install route that needs no compiling, with pinned versions |
-| [T-0118](tasks/T-0118-define-the-order-point.md) | sys | ready |  | Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order |
+| [T-0118](tasks/T-0118-define-the-order-point.md) | sys | done |  | Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order |
 | [T-0119](tasks/T-0119-report-what-changed-in-the-parts-lists.md) | bom | ready |  | Print what changed in the parts lists between two commits, and mark the lines Tyler owns |
-| [T-0120](tasks/T-0120-write-the-one-order.md) | bom | todo | waits on T-0102, T-0118 | Fold every parts list into the one order Tyler places at the order point |
-| [T-0121](tasks/T-0121-draw-the-land-webs-rail-seats-and-prop.md) | cad | ready |  | Draw the land webs, the top guide rail's end seats and the assembly prop |
+| [T-0120](tasks/T-0120-write-the-one-order.md) | bom | todo | waits on T-0102 | Fold every parts list into the one order Tyler places at the order point |
+| [T-0121](tasks/T-0121-draw-the-land-webs-rail-seats-and-prop.md) | cad | done |  | Draw the land webs, the top guide rail's end seats and the assembly prop |
 | [T-0122](tasks/T-0122-put-the-carried-card-travel-rule-in-the-firmware.md) | fw | ready |  | Put the carried-card travel rule in the macros and the motion interface |
 | [T-0123](tasks/T-0123-give-the-twin-the-carried-card-travel-rule.md) | sim | ready |  | Give the twin and its clock the carried-card travel rule, so the blueprint shows it |
 | [T-0124](tasks/T-0124-draw-the-magnetic-cover-fixings.md) | cad | todo | waits on T-0070 | Draw the magnetic cover fixings: seats for magnets on every cover that comes off |
 | [T-0125](tasks/T-0125-decide-the-screen-on-the-machine.md) | sys | ready |  | Decide the screen on the machine and record the requirement change (ADR-0025) |
 | [T-0126](tasks/T-0126-make-the-top-rail-do-something.md) | mech | ready |  | Design what rides the top guide rail and how both rails are joined to the machine (ADR-0016 Amendment 2) |
-| [T-0127](tasks/T-0127-draw-bought-parts-as-they-really-are.md) | demo | ready |  | Draw bought parts as they really are: choose the method, do the first family, list the rest |
-| [T-0128](tasks/T-0128-add-the-calibration-commands.md) | fw | todo | waits on T-0109, T-0122 | Add the calibration commands CAL_TOUCH and SET_LEVEL_OFFSET to the macros and run them in Klipper CI |
+| [T-0127](tasks/T-0127-draw-bought-parts-as-they-really-are.md) | demo | done |  | Draw bought parts as they really are: choose the method, do the first family, list the rest |
+| [T-0128](tasks/T-0128-add-the-calibration-commands.md) | fw | todo | waits on T-0122 | Add the calibration commands CAL_TOUCH and SET_LEVEL_OFFSET to the macros and run them in Klipper CI |
 | [T-0129](tasks/T-0129-budget-the-homing-over-travel.md) | fw | ready |  | Work out the lift's homing over-travel against the 1.9 mm headroom |
-| [T-0130](tasks/T-0130-delete-the-open-wall-from-the-twin.md) | sim | todo | waits on T-0092 | Delete the open wall from the twin once the service has left it |
-| [T-0131](tasks/T-0131-model-calibration-in-the-twin.md) | sim | todo | waits on T-0128, T-0104 | Model calibration in the twin: lead-in slopes, bin placement errors and the two calibration commands |
+| [T-0130](tasks/T-0130-delete-the-open-wall-from-the-twin.md) | sim | ready |  | Delete the open wall from the twin once the service has left it |
+| [T-0131](tasks/T-0131-model-calibration-in-the-twin.md) | sim | todo | waits on T-0128 | Model calibration in the twin: lead-in slopes, bin placement errors and the two calibration commands |
+| [T-0132](tasks/T-0132-harden-the-blueprint-diff-job.md) | demo | ready |  | Keep the write token away from pull-request code in the blueprint-diff job, and prove both picture paths |
+| [T-0133](tasks/T-0133-draw-the-switches-and-springs-as-they-are.md) | demo | ready |  | Draw the micro switches and springs as they really are, and let a part only the demo places carry a model |
+| [T-0134](tasks/T-0134-link-the-last-twice-stated-parts.md) | demo | ready |  | State the cable loops once, give drawn parts their register IDs, and correct the demo report's counts |
+| [T-0135](tasks/T-0135-sweep-bought-parts-and-drawn-retriever.md) | demo | todo | waits on T-0112 | Put bought parts and the retriever's drawn parts into the collision sweep |
+| [T-0136](tasks/T-0136-close-the-bench-parts-list.md) | bom | ready |  | Add the M3 screws to the register, tag two substitute prices, and bring the O-001 page in line with the register |
+| [T-0137](tasks/T-0137-make-touch-samples-usable.md) | fw | ready |  | Guard the fast approach of TOUCH EXPECT against a lodged card, and make TOUCH SAMPLES=n usable |
+| [T-0138](tasks/T-0138-print-the-order-point.md) | qa | todo | waits on T-0114 | One command and one workflow that say, line by line, whether the order point is reached |
+| [T-0139](tasks/T-0139-bring-architecture-in-line-with-the-order-point.md) | sys | ready |  | Bring the architecture's build stages and ADR-0014 in line with the one order, and close three index rows |
+| [T-0140](tasks/T-0140-bring-the-twin-to-the-bounded-touch.md) | sim | ready |  | Bring the twin to the bounded two-speed touch and make the interface test read parameters |
 
 ## F2
 

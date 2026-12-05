@@ -46,3 +46,11 @@ page draws translations only, so a non-zero `rotation_deg` fails `demo`'s check;
 one is needed. From T-0081: `simulation/blueprint/collide.py` sweeps `retriever()` of `retriever_envelope.py`; say in
 the finding which source it should read once the manifest holds the retriever, and keep the top follower (O-3: it
 is the piece that makes the top rail do something; T-0126 designs how it rides the rail).
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- Seat each motor with `bought.nema17.body()` and `.shaft()` (`cad/bought/`, ADR-0026; mounting face on z = 0) instead of a box, keep the names in `bought.MOTORS`, and set each shaft's direction with `mech` (finding T-0127: lift up, reach down, track undecided).
+- Three manifest placeholders lie in the retriever's path (finding T-0110): move `base_umbilical` out of the trough, the track belt behind the rear wheels' path, the idler clear of the reach motor's dip.
+- When the envelopes are registered, change the `envelope:` references in `demo/components.json` to `instance:`. **Any change that moves a part needs `python3 demo/cad_sync.py` in the same pull request** or `cad-positions` goes red.
+- Stale text to fix in passing: `cad/parts/bin_shell.py:95` and `lanes/cad/RECORD.md:120` still say the rail slot is not looked up (it is 6.0 mm, T-0077); the report calls T-0095 "in review". Add an assertion that the end seats carry the rail vertically.
+- Do not re-run `demo/preview.py` or commit pictures: CI renders them (T-0083).

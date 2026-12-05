@@ -50,3 +50,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0096: ADR-0021 decision 7 and `meta/PROTOCOL.md` now say only the synthesizer or a human-assist session writes a bench verdict; G2 includes the collision sweep → see `docs/decisions/ADR-0021-authority-order-and-freeze.md`
 - from T-0098: calibration breaks near 0.07 mm sd touch repeatability on a 30° slope, which TH-H2 (flat stack) does not cover; TH-C1 becomes "measure every pocket" (T-0113) → see `lanes/fw/findings/T-0098.md`
 - from T-0095: B-005 is written; pass lines TH-J1a/b/c proposed for `thresholds.md` (T-0113) → see `human/bench/B-005-shelf-joint.md`
+- from T-0086: B-002 stage 2's parts tables were brought to the register by the synthesizer; one item (M3 screws) has no row (T-0136); nobody has checked the steps against a 200 mm screw and 240 mm column (T-0113 amended) → see `lanes/bom/findings/T-0086.md`
+- from T-0104: TH-H2's "median of three (a firmware default)" is not what the config does; the 0.030 to 0.050 mm band has no working cure until T-0137 → see `lanes/sim/findings/T-0104.md`
+- from T-0092: the service uses TH-H1's 0.15 mm, now stated in ICD-05 3.6 → see `lanes/app/findings/T-0092.md`
+- from T-0118: bench pass moved from G3 to F4; your gate table, `thresholds.md` line 8 and the cold read (a narrower one before the order, OP-11) need rewording (T-0113, T-0138) → see `lanes/sys/findings/T-0118.md`
+- from T-0109: TH-H2 also sets the touch's fast margin; B-002 stage 2 is where the margins are measured → see `lanes/fw/findings/T-0109.md`

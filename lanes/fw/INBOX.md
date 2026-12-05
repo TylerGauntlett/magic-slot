@@ -41,3 +41,10 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0081: `HOME` leaves 0.38 mm between the beam band and the ceiling once the switch has tripped (T-0129) → see `lanes/demo/findings/T-0081.md`
 - from T-0096: ICD-03's Verification is now a table of counts with the command for each; keep its snapshot line current when T-0104 lands → see `docs/interfaces/ICD-03-motion.md`
 - from T-0098 (own lane): `CAL_TOUCH` and `SET_LEVEL_OFFSET` are proposed in ICD-03 section 6, not yet in `machine.cfg` (T-0128, after T-0109 and T-0122); T-0109's fast approach can take its target from the floor table → see `lanes/fw/findings/T-0098.md`
+- from T-0104: `samples_tolerance: 0.05` refuses `TOUCH SAMPLES=3` 21 % of the time at 0.030 mm noise and 58 % at 0.050 mm; Klipper averages where TH-H2 asks for the median; ICD-03's Verification row is stale (T-0137) → see `lanes/sim/findings/T-0104.md`
+- from T-0092: the service sends `LIGHTS ON=1`/`ON=0` around every picture; `software/service/test_icd03.py` turns `service` red if a command it sends leaves ICD-03 section 1 → see `lanes/app/findings/T-0092.md`
+- from T-0121: the travel rule's line for T-0122: cup at or behind the rear-row centre − 0.75 mm while the track moves with a card → see `lanes/cad/findings/T-0121.md`
+- from T-0127: `rotation_distance` in `machine.cfg` now drives how fast the page's motor shafts turn → see `lanes/demo/findings/T-0127.md`
+- from T-0110: the Z home switch is drawn as ADR-0020 has it, on top of the lift carriage, lever up → see `lanes/demo/findings/T-0110.md`
+- from T-0118: OP-10 asks that the config loads in the simulator, matches ICD-02's pin table, and the install script runs on a clean Pi OS image → see `docs/decisions/ADR-0023-one-order-at-the-order-point.md`
+- from the review of T-0109 (own lane): the fast approach of `TOUCH EXPECT=` ignores the switch (T-0137, now P1); ICD-03's Verification counts are stale → see `sync/runs/R-20261205-0802-synth.md`

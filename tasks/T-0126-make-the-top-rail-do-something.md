@@ -39,3 +39,7 @@ Tyler, looking at the demo: "connection points between the rails doesn't seem to
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0156-synth from Tyler's override O-3 of 2026-12-05 and finding T-0077.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- T-0121 drew the rail's end seats (pad on the rear wall plus a rib in the rear slot, on new top-only tower and cap segments) and rib-only lids. The follower is still a 16 × 5.2 × 9 mm envelope box: this task designs it. The rail is drawn 808 mm; only 800 mm is stocked pre-cut (14 mm of seat engagement instead of 18): choose with `bom`. B-005 quotes 0.15 mm creep (1.5 N m) where cad's report says 0.13 mm (1.3 N m): settle one shelf moment.

@@ -49,3 +49,9 @@ is allowed in the assembly guide (a judgment call against "a first-time builder 
 if not, say so to `bom` in the finding so T-0086 buys cut pieces. From T-0098: the setup guide gains a calibration
 chapter (pockets empty, lid on, start from the app, about 25 minutes `[derived from assumed]`; when to repeat).
 From Tyler's override O-1: covers held by magnets change the access and closing steps once T-0070 decides them.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- ADR-0023: the assembly guide opens with "bench first, then print the wall" and the list of tools the builder must own (a hacksaw and mitre box if hand cuts stay, C-127).
+- From T-0121: the top tower and top cap segments are different pieces from the lower ones; the top rail is laid in from the front onto two seat ribs, then the lids pressed on (ribs, not snaps); the assembly prop is P-011, so the shell pieces' proposed IDs start at P-012.
+- Guide pictures can be rendered and published by CI like the README's (`demo/preview.py`, `demo/publish_pictures.sh`, T-0083).

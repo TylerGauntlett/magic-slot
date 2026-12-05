@@ -39,3 +39,7 @@ Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0034,
 ## Amended by R-20261204-1828-synth (2026-12-04)
 
 Rescoped on review: `E_HOME_FAILED` no longer exists. A failed `HOME` returns Klipper's own message and switches the motors off (ICD-03 section 3). The twin must be able to produce that message and state, and the refusals T-0104 adds.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- From the review of T-0104: a `touch()` after a "No trigger" error returns a stale height and must fail again; idle on an un-homed twin must still switch the lights off (as `machine.cfg` `[idle_timeout]` does); add `Probe triggered prior to movement`.

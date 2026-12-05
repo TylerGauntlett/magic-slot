@@ -39,3 +39,7 @@ Tyler wants the outside walls held by magnets so they come off quickly to reach 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0156-synth from Tyler's override O-1 of 2026-12-05.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- From T-0121: the top rail's end seats sit on the end segments' rear and outer walls. If O-1 makes those walls covers, the seats must stay on a fixed piece.

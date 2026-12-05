@@ -33,3 +33,7 @@ After T-0092 flips the default layout nothing uses the open wall of ADR-0003. Re
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0156-synth from finding T-0091.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- T-0092 is merged: `DEFAULT_LAYOUT` is the enclosed wall and the service no longer uses the open one. This task is ready.
