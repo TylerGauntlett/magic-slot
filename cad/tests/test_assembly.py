@@ -73,7 +73,7 @@ def test_every_designed_part_has_a_mesh_that_is_the_part(built):
     out, manifest, _ = built
     total = 0
     for name, part in manifest["parts"].items():
-        if part["fidelity"] == "placeholder":
+        if part["fidelity"] == "placeholder" and "model" not in part:   # a bought part with a model has its real shape (ADR-0026)
             assert part["mesh"] is None
             continue
         path = out / part["mesh"]

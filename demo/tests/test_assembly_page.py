@@ -41,8 +41,52 @@ def test_the_manifest_loads_clean_and_every_mesh_fills_its_stated_box():
     doc, problems = build.assembly(comps=build.components()[0])
     assert problems == []
     meshed = [p for p in doc["parts"].values() if p["mesh_data"]]
-    assert len(meshed) == doc["totals"]["mesh_files"] and all(p["fidelity"] == "designed" for p in meshed)
-    assert all(p["mesh_data"] is None for p in doc["parts"].values() if p["fidelity"] == "placeholder")
+    assert len(meshed) == doc["totals"]["mesh_files"] and all(p["fidelity"] == "designed" or p.get("model") for p in meshed)
+    assert all(p["mesh_data"] is None for p in doc["parts"].values() if p["fidelity"] == "placeholder" and not p.get("model"))
+
+
+def changed(tmp_path, edit):
+    """A copy of the blueprint folder whose manifest `edit` has changed."""
+    folder = tmp_path / "blueprint"
+    shutil.copytree(build.ASSEMBLY_DIR, folder)
+    doc = json.loads((folder / "assembly.json").read_text())
+    edit(doc)
+    (folder / "assembly.json").write_text(json.dumps(doc))
+    return folder
+
+
+def test_bought_parts_with_a_model_are_drawn_as_they_are_and_their_shafts_turn_with_an_axis():
+    """ADR-0026: the rails, the mast and the motors come with their real outline; a shaft names the axis that turns it."""
+    doc, problems = build.assembly()
+    assert problems == [] and len(doc["models"]) >= 9
+    for name in doc["models"]:
+        part = doc["parts"][name]
+        assert part["kind"] == "bought" and part["mesh_data"] and build.TAG.search(part["model"]["evidence"])
+    turning = [i for i in doc["instances"] if i.get("turns")]
+    assert {i["turns"]["with"] for i in turning} == {"X", "Y", "Z"}
+    for i in turning:
+        assert doc["parts"][i["part"]].get("model") and i["turns"]["mm_per_turn"] > 0
+
+
+def test_a_model_without_tagged_dimensions_or_a_shaft_without_an_axis_fails(tmp_path):
+    def untag(doc):
+        doc["parts"]["track_motor"]["model"]["evidence"] = "42.3 mm square, trust me"
+    assert any("track_motor" in p and "model block" in p for p in build.assembly(changed(tmp_path / "a", untag))[1])
+
+    def unhook(doc):
+        next(i for i in doc["instances"] if i.get("turns"))["turns"]["with"] = "W"
+    assert any("turns, but not with a manifest axis" in p for p in build.assembly(changed(tmp_path / "b", unhook))[1])
+
+
+def test_a_part_with_a_model_is_drawn_by_the_manifest_whoever_else_places_it():
+    """T-0110 lets demo/components.json draw a part that it places from another cad source and hides the manifest's
+    instance. A part with a model is never hidden for a box (ADR-0026 decision 4): the pair is listed, the model drawn."""
+    doc, _ = build.assembly()
+    pair = {"instance": "lift_motor", "component": "lift-motor", "drawn_by": "component", "offset_mm": [0.0, 0.0, -4.0]}
+    box = {"instance": "track_cart", "component": "cart-plate", "drawn_by": "component", "offset_mm": [0.0, 0.0, 1.0]}
+    build.models_win([pair, box], doc["parts"], {i["id"]: i for i in doc["instances"]})
+    assert pair["drawn_by"] == "manifest" and pair["offset_mm"] == [0.0, 0.0, -4.0]      # still listed as a conflict
+    assert box["drawn_by"] == "component"
 
 
 def test_a_mesh_read_in_the_wrong_frame_is_caught(tmp_path):
@@ -124,7 +168,7 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path)
         assert errors == []
         assert page.evaluate("insts.map(m => m.userData.inst.id).sort()") == sorted(i["id"] for i in placed)
         hatched = page.evaluate("insts.filter(m => m.material === phMat).map(m => m.userData.inst.id).sort()")
-        assert hatched == sorted(i["id"] for i in placed if doc["parts"][i["part"]]["fidelity"] == "placeholder")
+        assert hatched == sorted(i["id"] for i in placed if doc["parts"][i["part"]]["mesh"] is None)
         # the views: closed shows every piece solid, X-ray makes the fixed printed pieces see-through, Shell off hides the covers
         assert page.evaluate("setShell('closed'); insts.every(m => m.visible) && insts.filter(m => m.material.opacity < 0.2).length") == 0
         assert page.evaluate("setShell('xray'); insts.filter(m => m.userData.shell && m.material.opacity > 0.2).length") == 0
@@ -135,6 +179,15 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path)
             const m = insts.find(m => m.userData.rides.length == 3), b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3());
             return [c.x - M.position.x, -(c.z - M.position.z), b.min.y, stTop.centre_mm[0], stTop.centre_mm[1], travelZ(stTop.level)]; })()""")
         assert at[:3] == pytest.approx(at[3:], abs=0.01)
+        # a motor's shaft has turned by the twin's travel on its axis over the firmware's travel per turn, about its own axis (ADR-0026)
+        for inst in (i for i in placed if i.get("turns")):
+            got = page.evaluate(f"""(() => {{ const m = instById['{inst['id']}'], t = m.userData.inst.turns, dir = AXIS[t.with];
+                const d = [to.x - PARK.x, to.y - PARK.y, to.z - PARK.z], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2];
+                const want = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 2 * Math.PI * s / t.mm_per_turn);
+                const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()), body = new THREE.Box3().setFromObject(instById['{inst['id'][:-6]}']).getCenter(new THREE.Vector3());
+                return [Math.abs(m.quaternion.dot(want)), c.x - body.x, c.z - body.z, s]; }})()""")
+            assert got[0] == pytest.approx(1.0, abs=1e-6) and abs(got[1]) < 0.3 and abs(got[2]) < 0.3, inst["id"]   # still on its motor's axis
+            assert inst["turns"]["with"] != "X" or abs(got[3]) > 1.0                # the track has moved in this frame
         # the tray the twin ejected is out by the twin's distance, along the manifest's tray axis
         out = page.evaluate("""(() => { go(F.length - 1, true); applyPose(to); const t = trays[DATA.stats.output]; return t.mesh.position.z - t.mesh.userData.home.z; })()""")
         assert out == pytest.approx(build.P.TRAY_EJECT_MM)

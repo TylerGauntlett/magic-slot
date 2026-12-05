@@ -308,6 +308,15 @@ def ensure_assembly(folder: Path) -> None:
     cad_assembly.export(folder)
 
 
+def models_win(twice: list, parts: dict, by_id: dict) -> None:
+    """A part with a model is drawn by the manifest, whatever else names it: a second statement of its place is a
+    conflict to list, never a reason to fall back to a box (ADR-0026 decision 4). T-0110 marks who draws a pair
+    (`drawn_by`); before it merges no pair carries that key and this changes nothing."""
+    for t in twice:
+        if t.get("drawn_by") == "component" and parts[by_id[t["instance"]]["part"]].get("model"):
+            t["drawn_by"] = "manifest"
+
+
 def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[dict, list]:
     """The manifest as the page draws it, and the problems `--check` fails on."""
     cfg = json.loads((ROOT / "demo" / "blueprint.json").read_text())
@@ -329,12 +338,20 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
         for axis in inst["moves_with"] or []:
             if axis not in doc["axes"]:
                 problems.append(f"instance {inst['id']} moves with {axis!r}, which is not one of the manifest's axes")
+        turns = inst.get("turns")                    # ADR-0026: a shaft, turned by the twin's travel on one axis
+        if turns and (turns.get("with") not in doc["axes"] or not turns.get("mm_per_turn") or not any(turns.get("about") or [])
+                      or (inst["position_mm"] is not None and not turns.get("through_mm"))):
+            problems.append(f"instance {inst['id']} turns, but not with a manifest axis, a travel per turn, a direction and a point on its axis")
     for name, part in parts.items():
         part["instances"] = sum(i["part"] == name for i in doc["instances"])
         part["placed"] = placed_by_part.get(name, 0)
         part["mesh_data"] = None
         if part["fidelity"] not in ("designed", "placeholder"):
             problems.append(f"part {name}: fidelity {part['fidelity']!r} is neither designed nor placeholder")
+        model = part.get("model")                    # ADR-0026: a bought part drawn as it really is, from cad/bought
+        if model and (part["kind"] != "bought" or part["mesh"] is None or not TAG.search(model.get("evidence", ""))
+                      or not (ROOT / model.get("file", "?")).is_file()):
+            problems.append(f"part {name} has a model block but is not a bought part with a mesh, a source file and tagged dimensions")
         if part["mesh"] is None:
             if part["fidelity"] == "designed":
                 problems.append(f"part {name} is marked designed but has no mesh")
@@ -395,6 +412,8 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
                           "manifest_size_mm": [round(h - l, 1) for l, h in zip(lo, hi)], "component_size_mm": e["size_mm"]})
     doc["stated_twice"] = twice
     doc["folder"] = str(folder.relative_to(ROOT)) if folder.is_relative_to(ROOT) else str(folder)
+    doc["models"] = sorted(n for n, p in parts.items() if p.get("model"))
+    models_win(twice, parts, by_id)
     return doc, problems
 
 

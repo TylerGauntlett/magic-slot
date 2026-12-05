@@ -163,7 +163,7 @@ document.getElementById("meta").textContent =
 document.getElementById("about").innerHTML =
   `Every motion here is a command sent to the machine twin (<code>simulation/twin</code>), recorded and replayed. ` +
   `<b>Every part is drawn from the design, not by hand</b>: the printed pieces are the meshes <code>cad/</code> builds, each placed where cad's assembly manifest says (${A.totals.instances} instances of ${A.totals.parts} parts; the wall is ${A.wall.outside_mm.join(" × ")} mm outside), and a part nobody has drawn yet is a hatched box marked “not designed yet”. The retriever is still such boxes: its place and travel are real, its shape is not. ` +
-  `Each bin is a closed box with its own lid or the bin above as its roof; the retriever's mast runs in a ${G.enclosure.corridor} mm corridor inside the back of the bins on a track in the base, its beam reaches over the pockets, and it changes level in the lift tower at the left end. The feed, retrieved and reject piles sit on trays that slide ${G.eject} mm out through the front face, so the pile comes to you; the lid is unbroken, so more bins can stack on top. Every bought and electrical part is drawn as a coloured envelope where it goes (motors, belts, screw, rails, board, Pi, camera, lights, pump, valve, tube, switches, the power adapter outside with its cord, wiring); most placements are still placeholders, marked as such, and the machine has no screen (ADR-0015; mechanics in ADR-0016; the retriever releasing a tray's latch is unproven, and in the MVP you press the tray face to pop it open). Each pile holds up to ${G.capacity} cards [assumed]. The motion's numbers come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
+  `Each bin is a closed box with its own lid or the bin above as its roof; the retriever's mast runs in a ${G.enclosure.corridor} mm corridor inside the back of the bins on a track in the base, its beam reaches over the pockets, and it changes level in the lift tower at the left end. The feed, retrieved and reject piles sit on trays that slide ${G.eject} mm out through the front face, so the pile comes to you; the lid is unbroken, so more bins can stack on top. ${Object.values(A.parts).filter(p => p.model).length} bought parts are drawn as they really are, from their makers' figures (the rails, the mast and the motors, whose shafts turn with the axes: ADR-0026); the rest are still coloured envelopes where they go until their families are modelled (belts, screw, board, Pi, camera, lights, pump, valve, tube, switches, the power adapter outside with its cord, wiring); most placements are still placeholders, marked as such, and the machine has no screen (ADR-0015; mechanics in ADR-0016; the retriever releasing a tray's latch is unproven, and in the MVP you press the tray face to pop it open). Each pile holds up to ${G.capacity} cards [assumed]. The motion's numbers come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
   `(${A.pockets.length - G.station.length} pockets and the photo station, which takes ${G.station.length} positions). Machine time is worked out for every command from how far each axis moves and the firmware's limits: ${G.speeds[0]} mm/s and ${G.timing.accel} mm/s² on track and reach, ${G.speeds[1]} mm/s on the lift, ${G.timing.touch} mm/s going down to touch a pile, plus ${G.timing.photo} s for each picture and its identification [all assumed until the bench runs the axes]. Card stacks are drawn ${VIS}× thicker. ` +
   `Rebuilt by CI on every change to <code>main</code>; it shows what the lanes have decided so far, not a finished design.`;
 const S = DATA.stats;
@@ -311,7 +311,9 @@ for (const inst of A.instances) {
   mesh.position.copy(v3(inst.position_mm));
   const [lo, hi] = part.bbox_mm, c = inst.position_mm.map((v, i) => v + (lo[i] + hi[i]) / 2), moves = inst.moves_with || [];
   const hand = moves.some(a => a === "TRAY"), rides = moves.filter(a => a !== "TRAY");
-  mesh.userData = { inst, part, ph, home: mesh.position.clone(), rides, hand,
+  const turn = inst.turns && { axis: v3(inst.turns.about).normalize(), c: v3(inst.turns.through_mm) };   // a shaft: turned by its axis' travel (ADR-0026)
+  if (turn) turn.off = mesh.position.clone().sub(turn.c);
+  mesh.userData = { inst, part, ph, home: mesh.position.clone(), rides, hand, turn,
     shell: !ph && part.kind === "printed" && !moves.length, cover: A.covers.includes(inst.part),
     ex: rides.length ? new THREE.Vector3(0, EXPLODE.level0, 0) : exFor(c, inst.position_mm[2] + hi[2], inst.module) };
   M.add(mesh); insts.push(mesh); instById[inst.id] = mesh;
@@ -499,14 +501,17 @@ function show(obj) {
       kv(rows) + `<div class="note">${e.size_tag}</div>` + (e.note ? `<div class="note" style="margin-top:6px">${e.note}</div>` : "") + conflictsOf(e.id).map(warn).join("");
   } else if (u.inst) {
     selected = obj; restyle();
-    const i = u.inst, p = PART[i.part], twins = twinsOf[i.id] || [], boms = twins.map(t => compById[t.component]).filter(c => c && c.bom_id);
+    const i = u.inst, p = PART[i.part], model = u.part.model, twins = twinsOf[i.id] || [], boms = twins.map(t => compById[t.component]).filter(c => c && c.bom_id);
     const rows = [["Owning lane", p.owner], ["Made", u.part.kind === "printed" ? "printed" : "bought"], ["Size", p.size], ["In the machine", `${p.instances} (module ${esc(i.module)})`],
       ["Moves with", (i.moves_with || []).map(a => esc(A.axes[a].what.split(":")[0])).join(", ") || "nothing (fixed)"],
       ["Source", `<a href="${p.url}" target="_blank" rel="noopener">${esc(u.part.source)}</a>`]]
-      .concat(boms.length ? [["BOM id", boms.map(c => `${c.bom_id} <span class="note">(${BOM_TEXT[c.bom]})</span>`).join(", ")]] : [])
+      .concat(boms.length ? [["BOM id", boms.map(c => `${c.bom_id} <span class="note">(${BOM_TEXT[c.bom]})</span>`).join(", ")]] : model ? [["BOM id", esc(model.bom_id)]] : [])
+      .concat(model ? [["Shape", `${esc(model.name)}, from the maker's figures`], ["Place", u.part.fidelity === "designed" ? "seat drawn and checked in cad/" : "not designed yet: the room ADR-0016 gives it"]] : [])
+      .concat(i.turns ? [["Turns", `once for every ${i.turns.mm_per_turn} mm of ${esc(A.axes[i.turns.with].what.split(":")[0])} travel`]] : [])
       .concat([["Proven when", p.bench ? `${p.bench} passes (now: ${esc(p.bench_status || "not requested")})` : "no bench request tests it yet"]]);
     partEl.innerHTML = `<b>${esc(p.label)}</b><span class="fid ${u.ph ? "" : "designed"}">${u.ph ? "not designed yet" : p.level}</span>` +
-      `<div class="note"><code>${esc(i.id)}</code> · part <code>${esc(i.part)}</code> · ${u.ph ? "a box from the manifest, not a part" : "drawn from cad's mesh"}</div>` + kv(rows) +
+      `<div class="note"><code>${esc(i.id)}</code> · part <code>${esc(i.part)}</code> · ${u.ph ? "a box from the manifest, not a part" : model ? "a bought part, drawn as it really is (ADR-0026)" : "drawn from cad's mesh"}</div>` + kv(rows) +
+      (model ? `<div class="note" style="margin-top:6px">${esc(model.evidence)}</div>` : "") +
       (u.part.note ? `<div class="note" style="margin-top:6px">${esc(u.part.note)}</div>` : "") +
       (u.ph ? `<div class="note" style="margin-top:6px">Nobody has drawn this part. The box is the room ADR-0016 gives it; it turns into the real outline when cad draws it and registers it in the manifest.</div>` : "") +
       twins.map(t => warn(twiceText(t))).join("");
@@ -547,6 +552,11 @@ function applyPose(p) {                         // every instance moves by the c
   for (const m of insts) {
     const u = m.userData; m.position.copy(u.home).addScaledVector(u.ex, k);
     for (const a of u.rides) { const dir = AXIS[a], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2]; m.position.add(tmp.copy(v3(dir)).multiplyScalar(s)); }
+    if (u.turn) {                               // the twin's travel on the axis, over the firmware's travel per turn: nothing else turns a shaft
+      const t = u.inst.turns, dir = AXIS[t.with], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2];
+      m.quaternion.setFromAxisAngle(u.turn.axis, 2 * Math.PI * s / t.mm_per_turn);
+      m.position.sub(u.home).add(u.turn.c).add(tmp.copy(u.turn.off).applyQuaternion(m.quaternion));
+    }
   }
   for (const id in trays) trays[id].mesh.position.addScaledVector(TRAY_DIR, trays[id].slide);
   for (const pid in stackGroups) { const g = stackGroups[pid]; g.position.copy(g.userData.ex).multiplyScalar(k); if (trays[pid]) g.position.addScaledVector(TRAY_DIR, trays[pid].slide); }
