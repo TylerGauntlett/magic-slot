@@ -8,7 +8,7 @@ priority: 1
 depends_on: []
 needs: none
 outputs: [simulation/twin/, lanes/sim/findings/T-0091.md]
-claimed_by: R-20261204-1923-worker
+claimed_by: R-20261205-0126-worker
 ---
 
 ## Goal
