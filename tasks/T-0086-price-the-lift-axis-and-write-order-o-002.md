@@ -3,7 +3,7 @@ id: T-0086
 title: Price the lift axis and motors and write order proposal O-002
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: [T-0077]
 needs: none

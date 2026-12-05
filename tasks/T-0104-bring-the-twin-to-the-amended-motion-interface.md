@@ -3,7 +3,7 @@ id: T-0104
 title: Bring the twin to the motion interface as amended: new commands, error names and heights
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 depends_on: []
 needs: none

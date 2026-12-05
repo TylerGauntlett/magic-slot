@@ -35,3 +35,7 @@ The qa report's third decision is that every gate criterion gets a named check. 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1903-synth from the findings merged on 2026-12-04.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- ADR-0023 lines OP-8 to OP-11 point at these checks: print, per OP line, met or not (T-0138 builds the whole fourteen-line report on top).

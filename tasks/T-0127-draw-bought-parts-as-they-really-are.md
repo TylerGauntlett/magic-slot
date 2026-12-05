@@ -3,7 +3,7 @@ id: T-0127
 title: Draw bought parts as they really are: choose the method, do the first family, list the rest
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 0
 model: fable
 depends_on: []

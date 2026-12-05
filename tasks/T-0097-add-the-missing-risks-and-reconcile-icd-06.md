@@ -45,3 +45,7 @@ Added on review: tag the 15 untagged ICD rows (ICD-02 eight, ICD-06 five, ICD-01
 ## Amended by R-20261204-1903-synth (2026-12-04)
 
 From this run's merges: `release/MANIFEST.md` still says the guides are "not started" (the assembly guide is a Draft with 5 of 13 chapters) and should say its checks become CI jobs; `meta/PHASES.md` should define the cold read as the qa report does (a reader who sees only `release/`); finding T-0003's "main unprotected" risk line is out of date; any CI check whose tests read a document should list it in its trigger paths (audit the workflows; `sim-twin.yml` is T-0104's). In `demo/components.json` about 15 `[verified: …]` tags cite `bom.csv` or an ADR rather than a URL: add that pattern to the evidence audit (the fix itself is lane `demo`'s, T-0111).
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- ADR-0023: RK-05's note "keep it visible at G3" becomes G4; RK-22 cites the dropped T-0044.

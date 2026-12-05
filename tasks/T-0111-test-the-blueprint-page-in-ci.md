@@ -51,3 +51,7 @@ pinned three.js. This task makes it run. From T-0077: looked-up sizes replace `[
 shaft, switch 12.8 × 6.5, tee nut 6 × 10 × 4.4), each with its URL in `lanes/bom/findings/T-0077.md`. Tyler's
 override O-2 (a screen on the machine) makes the page's "no screen" phone and its test out of date; leave both
 until ADR-0025 (T-0125) says what replaces them, and say so in the finding.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- CI renders the pictures now (T-0083): drop any step that re-runs `demo/preview.py`. Non-standard tags to bring into the count: `[derived from assumed]`, `[measured: this session]`, `[verified: machine.cfg]` (finding T-0127).

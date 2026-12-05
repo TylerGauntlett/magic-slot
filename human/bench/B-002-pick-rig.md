@@ -1,9 +1,10 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth · Status: requested
 
-Stages: stage 1 (hand rig) waits on order O-001 and on five printed parts that are not drawn yet (T-0060). Stage 2
-(lift rig) waits on order O-002, which is not written (T-0077, T-0086), on its printed parts and on a cycle script.
+Stages: stage 1 (hand rig) waits on bought parts (the O-001 list) and on five printed parts that are not drawn yet
+(T-0060). Stage 2 (lift rig) waits on bought parts (the O-002 list, written by T-0086), on its printed parts and on a
+cycle script. Tyler places one order for everything, at the order point (ADR-0023).
 
 Pass marks come from `lanes/qa/thresholds.md` (the `TH-` numbers); all are `[assumed]` until this test reports.
 Prices, sellers and substitutes for every `S-` part are in `release/bom/bom.csv`, read on 2026-12-04. Design
@@ -194,30 +195,32 @@ Three things the drawing must respect:
 
 ## Stage 2: what it needs (not orderable from this page)
 
-Stage 2 cannot be run from this page alone yet. It needs order O-002, the printed rig, and a script that drives the
-cycles and writes the log (proposed for `fw`). The steps say what the script must log.
+Stage 2 cannot be run from this page alone yet. It needs the bought parts below, the printed rig, and a script that
+drives the cycles and writes the log (proposed for `fw`). The steps say what the script must log.
 
-Bought, with a row in the register (marked `later`; O-002 will carry them):
+Bought. Every ID below has a row in the register (`release/bom/bom.csv`) with its seller, price, link and the date
+it was read; they are listed in `human/orders/order-02-lift-axis.md` (T-0086, 2026-12-05). The rig uses the
+machine's own lift parts (C-142), so nothing here is bought for the bench alone except the fallback screw:
 
 | Item | ID | Notes |
 | --- | --- | --- |
-| Anti-backlash nut for the leadscrew | S-021 | |
-| T8 leadscrew, 2 mm lead, 400 mm, with nut | S-022 | The fallback if step 19 or 20 fails |
-| V-slot gantry kit, 20 mm: plate and wheels (the lift carriage) | S-024 | |
+| T8 lead screw, 8 mm lead (4-start), 200 mm, no nut | S-020 | The machine's screw (trimmed to 182 mm for the machine, ADR-0016); the rig may use it untrimmed |
+| Anti-backlash nut for the lead screw | S-021 | |
+| T8 lead screw, 2 mm lead, 400 mm, with nut | S-022 | The fallback if step 19 or 20 fails. Optional line. It is 400 mm against a 240 mm column: the rig (P-010, not drawn) must let it stand proud, or it is cut |
+| 2020 V-slot, 1.5 m bar; the column is the machine's 240 mm mast, cut from bar 1 | S-023 | Cut by hand (C-127; whether the guides allow a saw is T-0115's). The second bar's offcut gives a taller column with no purchase |
+| V-slot gantry kit, 20 mm: plate and wheels (the lift carriage) | S-024 | Read "Unavailable" at its seller on 2026-12-04 and 2026-12-05; the register names a substitute (C-145) |
 | Flexible coupler, 5 mm to 8 mm | S-025 | |
-| Control board; 24 V adapter | S-017, S-018 | Delivered by O-001 |
-| Home switch: the second S-015 piece | S-015 | **On top of the carriage, lever up**, meeting a fixed printed stop at the top of the column (ADR-0020). Not at the bottom, as this page used to say |
+| Stepper motor, StepperOnline 17HS19-2004S1 | S-026 | One piece here; the machine uses three |
+| Drop-in tee nuts M5, 25 pack | F-001 | |
+| M5 × 12 low-profile screws, 100 pack | F-002 | |
+| Control board; 24 V adapter | S-017, S-018 | |
+| Home switch: a second S-015 piece | S-015 | **On top of the carriage, lever up**, meeting a fixed printed stop at the top of the column (ADR-0020). Not at the bottom, as this page used to say |
 | Comparison cup, pump and valve (optional, step 16) | S-006, S-008, S-009 | The pump and valve need a 5 to 6 V source, not chosen (T-0052) |
 
-Bought, **allocated an ID in ADR-0012 but with no row in the register yet**, because no price could be read
-(T-0077 prices them; until then these IDs are names only):
-
-| Item | ID | Notes |
-| --- | --- | --- |
-| T8 leadscrew, 8 mm lead (4-start), 400 mm | S-020 | The listing read by T-0011 includes no nut |
-| 2020 V-slot profile, 500 mm (the column) | S-023 | |
-| Stepper motor, StepperOnline 17HS19-2004S1 | S-026 | One piece here; the machine uses three. (An earlier version of this row called it "one of the three in S-017"; S-017 is the board) |
-| T-nuts and M5 and M3 screws for the profile | F-001 | Sizes and count come with the `cad` design |
+**Not in the register yet:** the M3 screws that hold the motor and the printed mounts. Their sizes and count come
+with the rig's printed parts (P-008 to P-010, not drawn); T-0136 adds the row. Until then this is the one bought
+item of stage 2 without a looked-up price. Nobody has yet checked the steps below against a 200 mm screw and a
+240 mm column (about 150 mm of travel `[assumed]`); T-0113 does.
 
 The short alternative spring this page used to list (S-019) has no seller and is not used.
 

@@ -39,3 +39,9 @@ ADR-0016 Amendment 1 (T-0093): with a card on the cup, the track moves only with
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0041-synth from finding T-0093 merged on 2026-12-05.
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- T-0121 put the travel rule into `simulation/blueprint/collide.py` `goto()` to keep the sweep green. When the twin has the rule, remove that copy or assert it equal, and add a test that a front-row carry is caught. The line both use: cup at or behind the rear-row centre minus 0.75 mm while the track moves with a card.
+- Six replay frames (47, 63, 87, 99, 156, 188) still carry a card through the webs; they must be clear after this task.
+- Do not re-run `demo/preview.py` or commit pictures: CI renders them (T-0083).
