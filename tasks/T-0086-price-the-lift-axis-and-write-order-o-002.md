@@ -3,12 +3,12 @@ id: T-0086
 title: Price the lift axis and motors and write order proposal O-002
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 1
 depends_on: [T-0077]
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, human/orders/order-02-lift-axis.md, lanes/bom/findings/T-0086.md]
-claimed_by:
+claimed_by: R-20261205-0239-worker
 ---
 
 ## Goal
