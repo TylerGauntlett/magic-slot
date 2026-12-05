@@ -3,7 +3,7 @@ id: T-0043
 title: Define hardware adapters and the Pi parity check
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

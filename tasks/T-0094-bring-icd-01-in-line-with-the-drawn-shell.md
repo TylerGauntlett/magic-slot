@@ -74,3 +74,7 @@ every move are a held card 0.20 mm from the separator lip and 0.38 mm under the 
 ## Amended by R-20261205-1624-synth (2026-12-05)
 
 - From T-0124: the machine is drawn 275 mm tall (lids 5 mm); ICD-01 says 273. The wall is 60 pieces, 18 distinct printed shell pieces.
+
+## Amendment (R-20261205-2131-synth, 2026-12-05)
+
+ADR-0027 (merged) changes ICD-01's numbering and travel; that part is T-0166's. Keep this task to depth, tray floor, lift tolerance and the pocket budget, and state depth with T-0069's tray lip in mind (247 or 250 mm: T-0165 decides).

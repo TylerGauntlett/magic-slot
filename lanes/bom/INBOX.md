@@ -52,3 +52,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0133: S-016 buys 2 springs, 8 are drawn (T-0102) → see `lanes/demo/findings/T-0133.md`
 - from T-0136 (review): F-005 corrected to $4.19; S-024 still Unavailable and S-020 On Demand, re-read first in T-0102; `LANE.md` next-ID line is stale; B-002 line 143 still says no tube states a vacuum rating (T-0102 amended) → see `lanes/bom/findings/T-0136.md`
 - from T-0052, T-0142, T-0117: rows wanted for a 24 V to 5 V regulator, two lever connectors, a USB-A to Micro-B data cable, the 457 mm display cable (Adafruit 1730, not 1731) and a check for a second microSD card (T-0143 amended) → see `lanes/elec/findings/T-0052.md`, `lanes/elec/findings/T-0142.md`
+- from T-0155: add the pinion and joint contacts, change S-023's cut list, drop belt, pulley and idler (T-0102 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0055: reach rail, steel flat, NEMA 11 (S-026 to 2 motors), pulley and idlers (T-0102 amended; T-0164 may change the rail) → see `lanes/mech/findings/T-0055.md`
+- from T-0069 and T-0147: S-041 magnets now 38 of 50; two MR52ZZ and a 2 × 10 mm pin (T-0102 amended) → see `lanes/mech/findings/T-0069.md`, `lanes/cad/findings/T-0147.md`

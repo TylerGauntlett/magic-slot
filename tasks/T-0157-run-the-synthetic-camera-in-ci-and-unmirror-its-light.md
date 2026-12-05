@@ -3,7 +3,7 @@ id: T-0157
 title: Run the synthetic camera's tests in CI and fix its mirrored light map
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

@@ -3,7 +3,7 @@ id: T-0069
 title: Place the tray latch, release paddle and seated switch; add the tray steps to B-002
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none
