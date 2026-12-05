@@ -25,27 +25,33 @@ jobs:
           git rev-parse HEAD > ../sha.txt
           find . -path ./.git -prune -o -type f -print | sort > ../files.txt
           wc -l ../files.txt
-      - name: Report as annotations
+      - name: English user manual (V3.0)
         run: |
-          note() {
-            body=$(head -c 60000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
-            echo "::notice title=$1::$body"
-          }
+          note() { body=$(head -c 60000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::notice title=$1::$body"; }
           note "repo commit" sha.txt
-          note "files" files.txt
-          cd src
-          n=0
-          find . -path ./.git -prune -o -type f -iname '*.pdf' -print | sort | while read -r f; do
-            pdftotext -layout "$f" out.txt 2>/dev/null || continue
-            # 1. lines that answer the questions
-            grep -n -i -E '[0-9.]+ ?A\b|amp|current|fuse|mosfet|AO3400|AO4|NCE|SS34|regulat|5V|5 V|3\.3V|LDO|buck|TPS|MP1584|XL|hole|mount|dimension|M3|mm\b|heater|bed|fan|HE0|HB|VIN|power|24V|12V|USB' out.txt \
-              | head -160 > hits.txt
-            echo "== $f ($(wc -l < out.txt) lines)" | cat - hits.txt > hits2.txt
-            note "pdf $(basename "$f" | cut -c1-60)" hits2.txt
-          done
-          # markdown/readme lines in the V3.0 folder and the top readme
-          find . -path ./.git -prune -o -type f \( -iname '*.md' -o -iname '*.txt' \) -print | while read -r f; do
-            grep -n -i -E 'current|fuse|mosfet|[0-9.]+ ?A\b|5V|hole|mount|heater|fan' "$f" | head -80 > mh.txt
-            [ -s mh.txt ] && { echo "== $f" | cat - mh.txt > mh2.txt; note "text $(basename "$f")" mh2.txt; }
-          done
-          true
+          cd "src/hardware/BTT SKR MINI E3 V3.0/Hardware"
+          pdftotext -layout "BTT SKR MINI E3 V3.0 user manual.pdf" man.txt
+          wc -l man.txt
+          # the specification and power sections in full, in pieces of 110 lines
+          awk 'NR<=330' man.txt | sed 's/  */ /g' > head.txt
+          split -l 110 -d head.txt part.
+          for f in part.*; do note "manual $f" "$f"; done
+          grep -n -i -E 'current|[0-9.]+ ?A\b|fuse|5V|power|jumper|hole|mount|size|driver|TMC|USB' man.txt | sed 's/  */ /g' | head -150 > hits.txt
+          note "manual hits" hits.txt
+      - name: Schematic and size drawing (V3.0)
+        run: |
+          note() { body=$(head -c 60000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::notice title=$1::$body"; }
+          cd "src/hardware/BTT SKR MINI E3 V3.0/Hardware"
+          pdftotext -raw "BTT E3 SKR MINI V3.0_SCH.pdf" sch.txt
+          # part values: fuses, MOSFETs, regulators, sense resistors, diodes
+          grep -o -i -E '[A-Za-z0-9_./-]*(fuse|F[0-9]+|SMD[0-9]+|[0-9.]+ ?A\b|A[OQ][0-9]{3,4}[A-Z]*|NCE[0-9A-Z]+|SI[0-9]{4}|MP[0-9]{4}[A-Z]*|TPS[0-9A-Z]+|XL[0-9]+|AMS1117[-0-9.]*|LM[0-9]+|R(sense|S)|0R[0-9]+|0\.[0-9]+R|[0-9.]+ ?mR|[0-9.]+ ?mohm|SS[0-9]+|SMBJ[0-9A-Z]*|TMC[0-9]+|5V|3V3|VIN|24V)[A-Za-z0-9_./-]*' sch.txt \
+            | sort | uniq -c | sort -rn | head -150 > parts.txt
+          note "schematic tokens" parts.txt
+          grep -n -i -E 'fuse|mos|regul|buck|ldo|sense|0\.1|0\.11|R[0-9]+ *0R|5V|VIN' sch.txt | head -120 > schl.txt
+          note "schematic lines" schl.txt
+          pdftotext -raw "BTT E3 SKR MINI V3.0_SIZE_20220301.pdf" size.txt
+          tr -s ' \n' ' ' < size.txt | fold -w 200 | head -80 > size2.txt
+          note "size drawing" size2.txt
+          pdftotext -raw "BTT E3 SKR MINI V3.0_PIN.pdf" pin.txt
+          grep -n -i -E 'FAN|HB|HE|BED|VIN|5V|fuse|USB|PC[0-9]|PB1[05]' pin.txt | head -100 > pinl.txt
+          note "pin diagram" pinl.txt
