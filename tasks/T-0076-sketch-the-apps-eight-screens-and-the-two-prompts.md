@@ -3,7 +3,7 @@ id: T-0076
 title: Sketch the app's eight screens and the two prompts
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 1
 depends_on: [T-0125]
 needs: none
@@ -23,12 +23,12 @@ The app report's first headline decision is eight screens that nobody can look a
 
 ## Acceptance criteria
 
-- [ ] One self-contained HTML file, no build step, readable on a phone; opens from the repo
-- [ ] All eight screens plus the jam, loose-card and tray-open prompts; the Review screen shows candidate printings side by side
-- [ ] No card images are embedded (Scryfall's rules); placeholders only
-- [ ] Linked from `lanes/app/RECORD.md`
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] One self-contained HTML file, no build step, readable on a phone; opens from the repo
+- [x] All eight screens plus the jam, loose-card and tray-open prompts; the Review screen shows candidate printings side by side
+- [x] No card images are embedded (Scryfall's rules); placeholders only
+- [x] Linked from `lanes/app/RECORD.md`
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
