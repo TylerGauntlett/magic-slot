@@ -57,8 +57,12 @@ forces: someone has to clear a jam, and a tray has to be shut.
 Evidence: `docs/REQUIREMENTS.md` R3–R5; `docs/ARCHITECTURE.md` (companion app row);
 [ADR-0011](../../docs/decisions/ADR-0011-remote-access-and-interop.md);
 [ADR-0015](../../docs/decisions/ADR-0015-enclosed-modular-bins.md); `lanes/app/INBOX.md` (calibration, review queue).
-No screen has been drawn or built, and the service API (ICD-04) is not drafted.
+The screens are drawn (wireframes below), not built; ICD-04 is a draft.
 Judgment call? Yes: the split into these eight screens, and "no account on the home network".
+
+**Drawn (T-0076):** every screen, on a phone and on the machine's 5-inch screen, with the jam, loose-card, tray
+and cover prompts: [`software/app/wireframes.html`](../../software/app/wireframes.html) (open it in a browser;
+grey boxes, no card images). Finding [T-0076](findings/T-0076.md).
 
 ### 2. Catalog data model in outline
 
