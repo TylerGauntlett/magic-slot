@@ -1,0 +1,42 @@
+---
+id: T-0122
+title: Put the carried-card travel rule in the macros and the motion interface
+lane: fw
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: []
+needs: none
+outputs: [simulation/klipper/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0122.md]
+claimed_by:
+---
+
+## Goal
+
+ADR-0016 Amendment 1 (T-0093) adds one rule the printed shell depends on: while the pump is on, the track moves only with the head over the rear row, because the webs that stiffen an upper bin's shelf stand between the front pockets. Make the firmware enforce it.
+
+## Context
+
+- `docs/decisions/ADR-0016-bin-module-mechanics.md` (Amendment 1), `lanes/mech/findings/T-0093.md` ("What the rule costs")
+- `simulation/klipper/config/machine.cfg` (`_GOTO`, `PARK`), `simulation/klipper/test_macros.py`
+- `docs/interfaces/ICD-03-motion.md` section 4
+- T-0109 edits the same files (reach limit, two-speed touch): whichever runs second builds on the first
+- `lanes/fw/LANE.md`, `lanes/fw/INBOX.md`
+
+## Acceptance criteria
+
+- [ ] With the pump on, every travel draws the head back to the rear row before the track moves and reaches out after; with the pump off travel is as today
+- [ ] A check in `test_macros.py` fails if any track move happens with the pump on and the head forward of the rear row, across every pocket pair, the station, the trays and `PARK`
+- [ ] ICD-03 section 4 states the rule, keyed on the pump, with its change-log line
+- [ ] The extra time per carried travel is measured on Klipper's clock and compared with mech's 0.64 s mean `[derived]`
+- [ ] The finding tells `sim` exactly what the twin must mirror (T-0123)
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- A lift current limit (T-0052 states what the board can do first).
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261205-0041-synth from finding T-0093 merged on 2026-12-05.

@@ -37,3 +37,7 @@ The upper level of the machine hangs on a printed lintel and three wedge clips w
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0067).
+
+## Amended by R-20261205-0041-synth (2026-12-05)
+
+From T-0093 (`lanes/mech/findings/T-0093.md`, ADR-0016 Amendment 1): the joint to test is the shelf **with a 3 mm web on each land between front pockets**; a coupon without the webs tests the wrong joint. T-0121 draws them: if it has not merged, write the request against the amended design and say the print files follow T-0121. Proposed pass line (mech; qa confirms in `thresholds.md` later): the back edge drops under 0.3 mm with the bin's load on, and the rear row changes under 0.1 mm between loaded and unloaded; calculated 0.07 mm full, 0.15 mm after creep `[derived from assumed PLA]`.

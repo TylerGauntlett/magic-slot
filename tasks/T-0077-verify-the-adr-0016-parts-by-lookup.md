@@ -48,3 +48,7 @@ From T-0068: also verify the sizes the retriever envelope assumes (T8 nut, coupl
 ## Amended by R-20261204-1903-synth (2026-12-04)
 
 Raised to priority 1: **G1 waits on this and T-0086** (the last open exit criterion is B-002 stage 2's parts list). From T-0079: the rails are drawn 808 mm long (ADR-0016 says about 750); price what is drawn. From T-0090: B-002 stage 2 names S-020, S-023, S-026 and F-001, which have no register row; S-019 is retired; give the top guide rail and the track rail `S-` IDs. From T-0103: the 45 or so `[assumed]` envelopes in `demo/components.json` (switch, wheel, nut, tee, fitting, board height) can be read off the same seller pages while you are there; list what you find in the finding for lane `demo`.
+
+## Amended by R-20261205-0041-synth (2026-12-05)
+
+From T-0093: look up the 2020 extrusion's second moment of area (6,900 mm⁴ `[assumed]`; the top guide rail's support breaks below 1,900 mm⁴).
