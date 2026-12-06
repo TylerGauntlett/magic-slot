@@ -8,7 +8,7 @@ priority: 2
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-01-mechanical.md, docs/interfaces/README.md, lanes/mech/findings/T-0094.md]
-claimed_by: R-20261206-0920-worker
+claimed_by: R-20261206-0924-worker
 ---
 
 ## Goal
