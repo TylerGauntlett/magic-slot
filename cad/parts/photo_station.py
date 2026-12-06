@@ -2,10 +2,10 @@
 
 Two printed pieces, one design:
 
-- `photo_station` (P-006 proposed): an open-topped box, matte black. A Camera Module 3 (standard lens) sits on four
+- `photo_station` (B-001's P-001, the card stand, with the frame): an open-topped box, matte black. A Camera Module 3 (standard lens) sits on four
   bosses in its floor, looking up; two 100 mm LED strips lie on two ledges along its long walls, 60 mm either side of
   the lens axis and 40 mm below the card; the walls keep room light out.
-- `photo_station_frame` (P-007 proposed): the card rest that sits on the box, printed in mid-grey (T-0058: a grey
+- `photo_station_frame` (the rest of P-001): the card rest that sits on the box, printed in mid-grey (T-0058: a grey
   surround reads 6 points better than black). A card lies face down in its recess, held by four corner tabs, so its
   face is exactly `LENS_TO_CARD` above the lens and the whole outline is in view.
 

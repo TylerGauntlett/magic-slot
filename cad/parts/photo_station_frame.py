@@ -1,4 +1,4 @@
-"""Photo station card rest (P-007 proposed): the grey frame a card lies in, face down, 110 mm above the lens (T-0061).
+"""Photo station card rest (part of B-001's P-001, the card stand): the grey frame a card lies in, face down, 110 mm above the lens (T-0061).
 Geometry and checks live in `photo_station.py`."""
 import sys
 from pathlib import Path
