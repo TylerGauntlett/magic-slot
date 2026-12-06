@@ -5,7 +5,9 @@
 ADR-0008's ports exist only on paper (finding T-0043): `pickplace.Machine` takes a twin and reads the photo through
 `twin.visible_printing()`. So the wiring is done here and nowhere else:
 
-* `World.twin` is the twin; the service gets it through `motion.Link` as always.
+* `World.twin` is the twin; the service gets it through `motion.Link` as always, by way of `stream.Recorder`, which
+  writes down every command as the G-code Moonraker would send (T-0175; `World.stream`, replayed through Klipper by
+  `simulation/klipper/replay.py`).
 * With `camera=True`, the twin's `visible_printing` is replaced by `CameraEye`: the station camera photographs the
   card the twin really holds, recognition reads the picture, and only a confident answer is passed on. The service
   sends anything else to the reject tray, as it does for an unidentified card.
@@ -39,6 +41,7 @@ import catalog  # noqa: E402
 import params as P  # noqa: E402
 import pickplace  # noqa: E402
 from pickplace import Machine, Stop  # noqa: E402
+from stream import Recorder  # noqa: E402
 from twin import MotionError, Twin  # noqa: E402
 
 # Fault rates at the qa thresholds (lanes/qa/thresholds.md), not the twin's invented ASSUMED_RATES (amendment of
@@ -50,6 +53,7 @@ THRESHOLD_RATES = P.FaultRates(
 )
 TOUCH_NOISE_MM = 0.03  # [assumed: lanes/qa/thresholds.md TH-H2 plain pass, 0.030 mm one sigma]; params' 0.05 is the old guess
 FEED_BATCH = 50        # [assumed] cards a person sets on the feed tray at a time (as simulation/twin/soak.py)
+STREAMS: list[Recorder] = []   # the command streams of the Worlds built since conftest last emptied it (T-0175)
 COLUMNS_TODAY = P.BLOCKS_WIDE   # the twin's only width until T-0163 makes it a run-time value (ADR-0027)
 
 
@@ -207,7 +211,9 @@ class World:
         if camera is not None:
             self.eye = CameraEye(self.twin, camera, camera_level, seed=seed)
             self.twin.visible_printing = self.eye
-        self.m = Machine(self.twin)
+        self.stream = Recorder(self.twin)                   # every command the service sends, as G-code (T-0175)
+        STREAMS.append(self.stream)
+        self.m = Machine(self.stream)
         self.person = Person(self)
         self.rng = random.Random(seed)
         self.storage = sorted(p.pocket_id for p in self.twin.pockets.values() if p.role == "storage")
@@ -299,6 +305,17 @@ class World:
                     self.repair()
         raise RuntimeError(f"card {card_id} not retrieved")
 
+    # ---- what a park job and a calibration job would send (lane app has neither yet; T-0176) ----------------
+
+    def park(self) -> None:
+        """`PARK` through the service's own link, as a job ending would: the head to the well, top level."""
+        self.m.twin.park()
+
+    def set_pocket_offset(self, pocket: int, dx: float, dy: float) -> None:
+        """`SET_POCKET_OFFSET` through the service's own link, as the calibration job would once it has measured a
+        pocket's real centre (ICD-03 section 6). The firmware keeps it across restarts."""
+        self.m.twin.set_pocket_offset(pocket, dx, dy)
+
     # ---- judging ---------------------------------------------------------------------------------------
 
     def verdict(self) -> Verdict:
@@ -340,4 +357,4 @@ def shutdown_in_transit(world: World, after_moves: int = 0, command: str = "goto
 
 
 __all__ = ["World", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
-           "printings_for", "shutdown_in_transit", "supported_columns", "pickplace"]
+           "printings_for", "shutdown_in_transit", "supported_columns", "pickplace", "STREAMS"]

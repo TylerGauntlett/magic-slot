@@ -47,6 +47,7 @@ for _p in (_HERE, _HERE.parents[1] / "simulation" / "twin"):
 import params as P          # noqa: E402  simulation/twin/params.py: the twin's numbers, the common source
 import pocket_study as PS   # noqa: E402  cad/parts/pocket_study.py: the pocket and its mouth (T-0057)
 import twin as T            # noqa: E402  simulation/twin/twin.py: pocket ids and positions
+import _rack                # noqa: E402  cad/parts/_rack.py: the track rack in every bin base (ADR-0027, T-0167)
 
 # --- taken from the twin and the pocket study (change them there, not here) ----------------------------------
 NX, NY = P.POCKET_COLS_PER_BLOCK, P.POCKET_ROWS_PER_BLOCK   # 3 x 2 pockets per bin [assumed] ADR-0003
@@ -624,6 +625,8 @@ def build_base(width=W, end=None):
             b += part
     if end:
         b += _end_saddle(end)
+    else:
+        b += _rack.rack(base_h=BASE_H, shell=SHELL)                        # the track's rack curb (ADR-0027, T-0167)
     for t in _tongues(_end_runs(width) if end else BIN_FRONT_RUNS + PANEL_RUNS, BASE_H):
         b += t
     return b
@@ -1003,6 +1006,7 @@ def verify():
     well = box(span[0], 0, CARD_Y_MIN, D, 0, nz * H)
     under = box(span[0], span[1], TROUGH_Y0 + 1, Y_BACK, -BASE_H + SHELL, 0)                   # the trough, less what holds the rail
     under -= box(span[0], span[1], TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
+    under -= box(span[0], span[1], _rack.CURB_Y0, _rack.TIP_Y, _rack.FLOOR_Z_BIN, _rack.CURB_Z1_BIN)   # and the rack curb (ICD-01 section 6)
     top_rail, track = top_rail_body(), track_rail_body()
     for what, room in (("corridor", shaft), ("tower well", well), ("track trough", under), ("top guide rail", top_rail), ("track rail", track)):
         rb = _bb(room)
@@ -1154,6 +1158,18 @@ def verify():
                tray_datum_above_pocket_floor_mm=round(TRAY_DATUM - FLOOR, 2),
                tray_capture_rear_mm=round(PS.CLEARANCE + TRAY_WALL - 0.8, 2), bay_skin_mm=round(BAY_SKIN, 2),
                wall_between_tunnels_mm=round(2 * BAY_SKIN, 2))
+
+    # 6b. The rack in every bin base (ADR-0027, T-0167): its own checks, its place in the base, and the base's ends.
+    out.update(_rack.verify(W))
+    base = build_base()
+    curb = box(0, W, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)
+    rk = _common(base, curb)
+    assert abs(rk - _vol(_rack.rack(base_h=BASE_H, shell=SHELL))) < 1.0, "the rack is not where section_check.py puts it"
+    for xf in (0.0, W):                                   # a gap, not a tooth, at each face: two bases meet gap to gap
+        sliver = box(xf - 0.2, xf + 0.2, _rack.ROOT_Y + 0.01, _rack.TIP_Y, SHELL + 0.01, _rack.CURB_Z1_BIN + BASE_H - 0.01)
+        assert _common(base, sliver) < eps, "a tooth stands at the base's face"
+    inside_tower = box(SHELL, TOWER, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)   # less its outer wall
+    assert _common(build_base(width=TOWER, end="tower"), inside_tower) < eps, "the tower base has a rack: ADR-0027 Amendment 1 says none"
 
     # 7. Every printed piece fits the printer, turned the way it prints.
     count = {}

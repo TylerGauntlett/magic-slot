@@ -1861,14 +1861,14 @@
    "note": "clear pane: print in clear PETG or cut from 1.5 mm sheet",
    "part": "bin_window"
   },
-  "pick_head": {
+  "peel_post_left": {
    "box": [
-    -57.0,
-    135.5,
-    43.115,
-    -17.0,
-    175.5,
-    83.115
+    -55.0,
+    152.5,
+    45.115,
+    -49.0,
+    158.5,
+    58.115
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -1877,8 +1877,84 @@
     "Z",
     "Y"
    ],
-   "note": "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it); drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "P-004 peel post, the 2 mm variant (1 and 3 mm are the bench's other two)",
+   "part": "peel_post_2"
+  },
+  "peel_post_right": {
+   "box": [
+    -25.0,
+    152.5,
+    45.115,
+    -19.0,
+    158.5,
+    58.115
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": [
+    "X",
+    "Z",
+    "Y"
+   ],
+   "note": "P-004 peel post, the 2 mm variant (1 and 3 mm are the bench's other two)",
+   "part": "peel_post_2"
+  },
+  "pick_head": {
+   "box": [
+    -56.5,
+    136.0,
+    69.115,
+    -17.5,
+    175.0,
+    80.115
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": [
+    "X",
+    "Z",
+    "Y"
+   ],
+   "note": "P-003 cage: the plunger's lip and guide, the switch's slotted shelf; hangs from the mount plate on three M3 screws",
    "part": "pick_head"
+  },
+  "pick_head_mount": {
+   "box": [
+    -56.5,
+    136.0,
+    80.115,
+    -17.5,
+    175.0,
+    91.115
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": [
+    "X",
+    "Z",
+    "Y"
+   ],
+   "note": "P-003 mount plate: bolted to the reach carriage's face (b); seats the spring beside the carriage and clamps the reach belt's inner strand, both in the band under the flat",
+   "part": "pick_head_mount"
+  },
+  "pick_head_plunger": {
+   "box": [
+    -56.7,
+    140.3,
+    48.801,
+    -18.5,
+    161.989,
+    78.115
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": [
+    "X",
+    "Z",
+    "Y"
+   ],
+   "note": "P-003 plunger: the cup and the tube's fitting screw into it; carries the switch ramp, the spring's tube and the two post legs; rises 4 mm, the switch trips at 1 mm",
+   "part": "pick_head_plunger"
   },
   "prop": {
    "box": null,

@@ -9,6 +9,8 @@ neither a pocket.
 """
 import asyncio
 import re
+import types
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -523,6 +525,94 @@ def test_a_card_the_camera_cannot_identify_goes_to_the_reject_tray():
     assert m.db.execute("SELECT reason FROM move_log").fetchone()[0] == "reject"
 
 
+# ---- ICD-06's three outcomes (T-0085) ---------------------------------------------------------------------------
+
+def icd06(twin, outcome="name_only", others=("x",), best=None):
+    """The station's ICD-06 call in place of the twin's oracle: the card's true printing in the candidate list
+    (TH-R2b: "the true printing is in the list every time"), `best` as the best guess if given."""
+    real = twin.visible_printing
+    def read():
+        seen = real()
+        if seen is None:
+            return {"outcome": "none", "id": None, "confidence": 0.1, "candidates": []}
+        guess = best or seen
+        ids = [guess] + [p for p in (seen, *others) if p != guess]
+        return {"outcome": outcome, "id": guess if outcome != "none" else None, "confidence": 0.6,
+                "candidates": [{"id": i} for i in ids]}                  # ICD-06 says objects; bare ids work too
+    twin.visible_printing = read
+
+
+def identity(m, card_id):
+    return m.db.execute("SELECT scryfall_id, outcome, ident_seq FROM card_identity WHERE card_id = ?", (card_id,)).fetchone()
+
+
+def test_a_name_only_card_is_filed_and_listed_for_review_with_its_candidates():
+    twin, m = setup(["a", "b"])
+    icd06(twin, others=("b-promo", "b-list"))
+    result = m.intake(A)
+    assert result["dst"] == A and twin.printings() == {INPUT: ["a"], A: ["b"]}        # filed, never rejected
+    card_id = result["card_id"]
+    printing, outcome, seq = identity(m, card_id)
+    assert (printing, outcome) == ("b", "name_only")
+    assert [r[0] for r in m.db.execute("SELECT scryfall_id FROM ident_candidate WHERE ident_seq = ? ORDER BY rank",
+                                       (seq,))] == ["b", "b-promo", "b-list"]
+    assert m.db.execute("SELECT card_id, pocket_id, outcome FROM review_queue").fetchall() == [(card_id, A, "name_only")]
+    assert m.db.execute("SELECT reason FROM move_log").fetchone()[0] == "file"
+    with m.db:                                                    # the person picks the printing in the app
+        m.db.execute("INSERT INTO ident_log (ts, card_id, scryfall_id, source) VALUES ('t', ?, 'b-promo', 'user')", (card_id,))
+    assert identity(m, card_id)[:2] == ("b-promo", "exact")
+    assert m.db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0] == 0
+
+
+def test_an_icd06_none_still_goes_to_the_reject_tray_and_exact_is_final():
+    twin, m = setup(["a", "b"])
+    icd06(twin, outcome="none")
+    assert m.intake(A)["dst"] == REJECT and twin.printings()[REJECT] == ["b"]
+    assert m.db.execute("SELECT outcome FROM review_queue").fetchall() == [("none",)]
+    icd06_exact = types.SimpleNamespace(outcome="exact", card_id="a", confidence=0.9, candidates=["a"])   # recog.Result's shape
+    twin.visible_printing = lambda: icd06_exact
+    card_id = m.intake(A)["card_id"]
+    assert identity(m, card_id)[:2] == ("a", "exact") and twin.printings()[A] == ["a"]
+    assert m.db.execute("SELECT COUNT(*) FROM ident_candidate").fetchone()[0] == 0
+
+
+def test_a_power_cut_after_a_name_only_photo_keeps_the_candidates():
+    twin, m = setup(["a", "b"])
+    icd06(twin)
+    cut_at(m, twin, "released")
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    assert m._inflight()["candidates"] == '["b", "x"]'
+    m2 = Machine(twin, m.db)
+    assert m2.state == "IDLE" and catalog.diff(twin, m2.db) == {}
+    assert m2.db.execute("SELECT outcome FROM review_queue").fetchall() == [("name_only",)]
+
+
+def test_a_name_only_reading_matches_a_catalogued_card_by_any_candidate_and_never_downgrades_it():
+    """Re-verify reads `b` as name_only with a wrong best guess: the catalog's `b` is among the candidates, so it is
+    that card, its identity stays exact, and nothing is filed as found (ICD-05 3.4)."""
+    twin, m = filed(["a", "b"])
+    b = m.db.execute("SELECT card_id FROM card_identity WHERE scryfall_id = 'b'").fetchone()[0]
+    seq = identity(m, b)[2]
+    m._mark(A, "user")
+    icd06(twin, best="b-promo")
+    assert m.reverify(A) == 2
+    assert identity(m, b) == ("b", "exact", seq) and catalog.diff(twin, m.db) == {}
+    assert m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 2 and m.suspect == set()
+
+
+def test_a_lost_card_read_as_name_only_is_found_and_keeps_its_identity():
+    twin, m = filed(["a"])
+    a = m.db.execute("SELECT card_id FROM card_identity").fetchone()[0]
+    with m.db:                                                    # the machine lost it; a person puts it on the feed pile
+        m._move(a, "correction", A, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.load(INPUT, [twin.pockets[A].stack.pop().printing])
+    icd06(twin, best="a-promo")
+    assert m.intake(B)["card_id"] == a
+    assert identity(m, a)[:2] == ("a", "exact") and catalog.diff(twin, m.db) == {}
+
+
 def test_service_restart_with_the_card_still_on_the_cup_finishes_the_move():
     twin, m = filed(["a", "b"])
     def crash(name):
@@ -887,10 +977,27 @@ def test_the_mouth_threshold_separates_a_full_pile_from_a_lodged_card_on_trays_t
 
 # ---- everything at once ----------------------------------------------------------------------------------
 
-def soak(seed, cards=300, retrievals=15, noise=0.0):
+def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None):
     """As simulation/twin/soak.py, driven by this state machine: a person clears every jam and the planner
-    stand-in files only onto pockets that are not suspect. Then every suspect pocket is re-verified."""
+    stand-in files only onto pockets that are not suspect. Then every suspect pocket is re-verified.
+
+    `reader` = (name_only, none): an ICD-06 stand-in at the station that answers `name_only` and `none` at those
+    rates, on its own random stream (the twin's faults draw the same as without it). Its `name_only` best guess is the
+    true printing, with one other candidate, so the catalog-against-twin check still compares printings; a wrong
+    best guess is a printing for the person to pick, not a card in the wrong place. `m.queue_after_filing` counts
+    `review_queue` by outcome once filing ends, and `m.filed` the cards catalogued then (T-0085)."""
     twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
+    if reader is not None:
+        import random  # noqa: PLC0415
+        rng, oracle, (p_name, p_none) = random.Random(1000 + seed), twin.visible_printing, reader
+        def station():
+            seen, draw = oracle(), rng.random()
+            if seen is None or draw < p_none:
+                return {"outcome": "none", "id": None, "candidates": []}
+            if draw < p_none + p_name:
+                return {"outcome": "name_only", "id": seen, "confidence": 0.5, "candidates": [seen, seen + "-other"]}
+            return {"outcome": "exact", "id": seen, "confidence": 0.9, "candidates": [seen]}
+        twin.visible_printing = station
     m = Machine(twin)
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
 
@@ -919,6 +1026,8 @@ def soak(seed, cards=300, retrievals=15, noise=0.0):
         while twin.pockets[INPUT].stack and guard < 400:
             guard += 1
             attempt(lambda: m.intake(*pick_pockets()))
+    m.queue_after_filing = Counter(r[0] for r in m.db.execute("SELECT outcome FROM review_queue"))
+    m.filed = m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0]
     for card_id in range(5, 5 + retrievals * 7, 7):
         attempt(lambda: m.retrieve(card_id))
     wrong_unmarked = set(catalog.diff(twin, m.db)) - m.suspect
@@ -947,6 +1056,17 @@ def test_soak_nothing_wrong_goes_unmarked_and_reverify_clears_everything(seed):
     assert m.suspect == set()                                     # after: no doubt left
     assert catalog.diff(twin, m.db) == {}                         # and the catalog matches the machine, card for card
     assert m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0] == 300 - len(twin.pockets[INPUT].stack)
+
+
+def test_soak_with_name_only_readings_files_them_and_lists_them_for_review():
+    """About half the cards come back `name_only` (CI on scans, TH-R2b): every one is filed in storage, none goes to
+    the reject tray, and each is in the review queue once filing ends (T-0085)."""
+    twin, m, wrong_unmarked, _ = soak(0, cards=100, retrievals=3, noise=0.03, reader=(0.504, 0.011))
+    q = m.queue_after_filing
+    assert 35 <= q["name_only"] <= 65 and q["none"] <= 5
+    on_tray = m.db.execute("SELECT COUNT(*) FROM placement p JOIN card_identity i ON i.card_id = p.card_id "
+                           "WHERE p.pocket_id = ? AND i.outcome = 'name_only'", (REJECT,)).fetchone()[0]
+    assert on_tray == 0 and wrong_unmarked == set()
 
 
 # ---- every motion error during recovery, start-up and restart ends in FAULT (task T-0141) -----------------------

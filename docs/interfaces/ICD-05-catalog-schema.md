@@ -1,7 +1,8 @@
 # ICD-05 — Catalog schema
 
 Status: **Draft** (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
-state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch threshold in 3.6 by T-0092, 2026-12-05). Frozen at G2. Owner: `app`.
+state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch threshold in 3.6 by T-0092, 2026-12-05;
+`name_only` identifications recorded by T-0085, 2026-12-06: sections 1, 2, 3.4, 3.9, 5). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -19,6 +20,7 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Card instance | `card` | One row per physical card, created at first intake |
 | Move log | `move_log` | **Append-only source of truth** for where cards are |
 | Identification log | `ident_log` | **Append-only source of truth** for what each card is |
+| Candidate printings | `ident_candidate` | Append-only: the printings a `name_only` identification may be (3.4) |
 | Pocket check log | `pocket_check_log` | **Append-only source of truth** for whether a pocket's recorded stack can be trusted |
 | Ordered position | `placement` | Derived: replay of `move_log` |
 | Checkout | `checkout` (view) | Derived: cards whose last move was a checkout |
@@ -105,13 +107,30 @@ CREATE TABLE ident_log (
   scryfall_id  TEXT REFERENCES printing (scryfall_id),  -- NULL = could not identify
   source       TEXT NOT NULL CHECK (source IN ('vision','user')),
   confidence   REAL,                                    -- from ICD-06; NULL for user entries
-  image_ref    TEXT                                     -- capture this was based on, if kept
+  image_ref    TEXT,                                    -- capture this was based on, if kept
+  printing_sure INTEGER NOT NULL DEFAULT 1              -- 0 = ICD-06 'name_only': the name is certain, scryfall_id is
+                CHECK (printing_sure IN (0, 1)),        -- the best guess, the others are in ident_candidate (3.4)
+  CHECK (printing_sure = 1 OR scryfall_id IS NOT NULL)
 );
 CREATE INDEX ident_log_card ON ident_log (card_id, seq);
 CREATE TRIGGER ident_log_no_update BEFORE UPDATE ON ident_log
   BEGIN SELECT RAISE(ABORT, 'ident_log is append-only'); END;
 CREATE TRIGGER ident_log_no_delete BEFORE DELETE ON ident_log
   BEGIN SELECT RAISE(ABORT, 'ident_log is append-only'); END;
+
+-- Append-only. For an ident_log row with printing_sure = 0: every printing the card may be, best first.
+-- rank 0 is the row's own scryfall_id. Rows with printing_sure = 1 have none.
+CREATE TABLE ident_candidate (
+  ident_seq    INTEGER NOT NULL REFERENCES ident_log (seq),
+  rank         INTEGER NOT NULL CHECK (rank >= 0),
+  scryfall_id  TEXT NOT NULL REFERENCES printing (scryfall_id),
+  PRIMARY KEY (ident_seq, rank),
+  UNIQUE (ident_seq, scryfall_id)
+);
+CREATE TRIGGER ident_candidate_no_update BEFORE UPDATE ON ident_candidate
+  BEGIN SELECT RAISE(ABORT, 'ident_candidate is append-only'); END;
+CREATE TRIGGER ident_candidate_no_delete BEFORE DELETE ON ident_candidate
+  BEGIN SELECT RAISE(ABORT, 'ident_candidate is append-only'); END;
 
 -- Append-only. One row each time the machine stops, or resumes, trusting what it has recorded about a pocket.
 CREATE TABLE pocket_check_log (
@@ -139,8 +158,10 @@ CREATE TABLE placement (
 );
 
 -- Derived: current identity of each card (latest ident_log row; a user entry is just a later row).
+-- outcome is ICD-06's word: 'exact', 'name_only' (pick the printing among ident_candidate for ident_seq) or 'none'.
 CREATE VIEW card_identity AS
-SELECT i.card_id, i.scryfall_id, i.source, i.confidence
+SELECT i.card_id, i.scryfall_id, i.source, i.confidence, i.seq AS ident_seq,
+       CASE WHEN i.scryfall_id IS NULL THEN 'none' WHEN i.printing_sure = 1 THEN 'exact' ELSE 'name_only' END AS outcome
 FROM ident_log i
 WHERE i.seq = (SELECT MAX(seq) FROM ident_log WHERE card_id = i.card_id);
 
@@ -151,13 +172,14 @@ FROM move_log m
 WHERE m.kind = 'checkout'
   AND m.seq = (SELECT MAX(seq) FROM move_log WHERE card_id = m.card_id);
 
--- Derived: cards the review queue must show (R4 "fix misidentified cards").
+-- Derived: cards the review queue must show (R4 "fix misidentified cards"): no identity, on the reject tray, or a
+-- printing still to pick ('name_only': filed in storage under its best guess, findable by name meanwhile).
 CREATE VIEW review_queue AS
-SELECT p.card_id, p.pocket_id, ci.scryfall_id, ci.confidence
+SELECT p.card_id, p.pocket_id, ci.scryfall_id, ci.confidence, COALESCE(ci.outcome, 'none') AS outcome, ci.ident_seq
 FROM placement p
 JOIN pocket k ON k.pocket_id = p.pocket_id
 LEFT JOIN card_identity ci ON ci.card_id = p.card_id
-WHERE ci.scryfall_id IS NULL OR k.role = 'reject';
+WHERE ci.scryfall_id IS NULL OR k.role = 'reject' OR ci.outcome = 'name_only';
 
 -- Derived: whether each pocket's recorded stack can be trusted. A pocket with no check rows is 'ok'.
 CREATE VIEW pocket_state AS
@@ -193,6 +215,7 @@ CREATE TABLE service_inflight (             -- at most one row: the card cycle i
   job_id      TEXT,
   scryfall_id TEXT,                         -- set once photographed
   confidence  REAL,
+  candidates  TEXT,                         -- ICD-06 'name_only': JSON list of printing ids, best first; NULL otherwise
   src_h0      REAL,                         -- source height at the touch before the pick
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
   ts          TEXT NOT NULL
@@ -318,6 +341,23 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   `confidence` is whatever ICD-06 defines; the threshold that sends a card to the reject pocket belongs to `vision`/`qa`, not this schema.
 - A user fixing a misidentified card appends a row with `source = 'user'`. Nothing is overwritten, so the
   history of what the machine believed is kept for measuring recognition accuracy.
+- **ICD-06's three outcomes** (T-0085) map onto one `ident_log` row each:
+
+  | ICD-06 `outcome` | `scryfall_id` | `printing_sure` | `ident_candidate` | Where the card goes |
+  | --- | --- | --- | --- | --- |
+  | `exact` | the printing | 1 | none | Storage |
+  | `name_only` | the best guess (ICD-06 `id`) | 0 | every printing it may be, best first, rank 0 = the best guess | **Storage**, and `review_queue` lists it |
+  | `none` | NULL | 1 | none | The reject tray; `review_queue` lists it |
+
+  A `name_only` card is filed and never rejected: its name is certain (ICD-06 section 3; TH-R1a), so it is found and
+  retrieved by name like any other card. Search and the planner read `card_identity.scryfall_id` (the best guess) and
+  join `printing` for the name; anything that depends on the exact printing (an export with set codes, a price) reads
+  `outcome` and treats `name_only` as "one of `ident_candidate`". The person picks the printing in the app: a row with
+  `source = 'user'`, `printing_sure = 1`, and the card leaves the queue. Picking one of the candidates is the expected
+  answer; any other printing is allowed (the person holds the card).
+- **Matching a photographed card to a catalogued one** (re-verify, a found or returned card, 3.5, 3.7) uses the whole
+  candidate list of a `name_only` reading, not only the best guess. When it matches a card, the card keeps its
+  catalog identity: a `name_only` reading never downgrades an earlier `exact` one, so no row is appended for it.
 
 ### 3.5 Checkout and return
 
@@ -437,7 +477,7 @@ the service keeps one row describing the cycle in progress. It is what recovery 
 | --- | --- |
 | After the touch at the source, **before** the cup grips | Row inserted: `phase = 'picking'`, kind, `src`, `dst` if known, `card_id` if catalogued, `src_h0` = the height just measured |
 | Vacuum present after the lift | `phase = 'carrying'` |
-| After the photo (intake, re-verify) | `scryfall_id`, `confidence`, and the `dst` the planner chose |
+| After the photo (intake, re-verify) | `scryfall_id`, `confidence`, `candidates` (for `name_only` only), and the `dst` the planner chose |
 | A card lodges in a pocket mouth | `phase = 'jammed'`, `at_pocket`; nothing in `move_log` until a person answers |
 | The card is lost away from a pocket | `phase = 'loose'`; a catalogued card becomes missing in the same transaction |
 | The card is placed | Row deleted, in the same transaction as the `move_log` row |
@@ -544,14 +584,14 @@ Stable for the rest of F1/F2 unless an ADR says otherwise:
   re-verify, the sorting-out of a double pick, or a move a person forces (3.6).
 - Exactly one catalog transaction per card cycle, after the place; nothing in `move_log` at the pick (3.3, 3.9).
 - A card is in a pocket (`placement`), checked out (`checkout`), missing (`missing`), or gone (`remove`).
+- A card's identity is `exact`, `name_only` (best guess plus `ident_candidate`) or `none` (`card_identity.outcome`,
+  3.4); `name_only` cards are in storage and in `review_queue` (T-0085).
 
 Open until G2:
 
 - The columns of `service_inflight` and `service_pocket_height`: they are the service's working state and may
   follow the service design (ICD-03 command names and error codes, a per-tray seated switch) without an ADR.
   The `cause` vocabulary may grow by amendment of 3.6.
-- How a recognition result of "name certain, printing among these" (finding T-0058) is recorded. `ident_log` can
-  hold one printing or none today; the result shape is being settled by T-0073 and ICD-06.
 - Whether `image_ref` captures are kept, and for how long (needs ICD-06 and a storage budget).
 - Full-text search (SQLite FTS5) instead of `LIKE`, if `LIKE` proves slow on the Pi; not measured yet.
 - Pocket address columns, once ICD-01 defines the coordinate system.
