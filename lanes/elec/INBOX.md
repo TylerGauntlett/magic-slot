@@ -57,3 +57,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0153: the reed beside a fixed magnet pair is marked superseded in ADR-0018 → see Amendment 1
 - from T-0165: beam tube loop R 12.5: `cable_runs.py:40` and ICD-02 line 94 follow; tray switch wires leave at z 58 to 64 (in T-0179) → see `lanes/mech/findings/T-0165.md`
 - from T-0089: ICD-02 section 7's Pi and board places fail the layout; new places and the X home route are in T-0179's amendment → see `lanes/mech/findings/T-0089.md`
+- from review of T-0087: merged partly met; eight open points are **T-0194** (fuse curve and part, regulator terminals and stock, small-wire gauge, connector count, tags) → see `tasks/T-0194-*.md`

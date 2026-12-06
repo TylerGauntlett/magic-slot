@@ -305,6 +305,17 @@ class World:
                     self.repair()
         raise RuntimeError(f"card {card_id} not retrieved")
 
+    # ---- what a park job and a calibration job would send (lane app has neither yet; T-0176) ----------------
+
+    def park(self) -> None:
+        """`PARK` through the service's own link, as a job ending would: the head to the well, top level."""
+        self.m.twin.park()
+
+    def set_pocket_offset(self, pocket: int, dx: float, dy: float) -> None:
+        """`SET_POCKET_OFFSET` through the service's own link, as the calibration job would once it has measured a
+        pocket's real centre (ICD-03 section 6). The firmware keeps it across restarts."""
+        self.m.twin.set_pocket_offset(pocket, dx, dy)
+
     # ---- judging ---------------------------------------------------------------------------------------
 
     def verdict(self) -> Verdict:

@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""What the end-to-end suite exercises of each interface document (T-0176). Writes `COVERAGE.md`.
+
+    python3 simulation/e2e/coverage.py            # runs the suite once (about 15 s) and rewrites COVERAGE.md
+    python3 simulation/e2e/coverage.py --check    # the same, but fails if COVERAGE.md is not what it would write
+
+It runs `pytest simulation/e2e` in-process with a plugin that watches, per test, without changing what runs:
+
+* every ICD-03 command the twin received (class-level wrappers on `Twin`), its parameters and how it ended,
+  classified as the service classifies it (`motion.classify`): ok, an `E_` refusal, a Klipper error, no answer;
+* every status and sensor read through the service's `motion.Link` (ICD-03 section 2, ICD-02);
+* the service's public calls (`Machine.intake`, `retrieve`, `jam_cleared`, …): the functions ICD-04's endpoints
+  would call; and its state-machine transitions, `FAULT` causes and recoveries;
+* at the end of each test, from each service's catalog: the ICD-05 move kinds and reasons, the suspect and verified
+  causes, and whether the `missing`, `review_queue` and `checkout` views held rows; the identification outcomes
+  (ICD-06); the wall's width and numbering, the pocket roles visited (ICD-01); the twin's own events.
+
+Then it writes one table per ICD: each item, whether a test exercises it, and which. Counts are left out on purpose:
+recognition results differ by library version (finding T-0043), so only which tests reach an item is stable.
+Nothing here is a measurement of a machine.
+"""
+from __future__ import annotations
+
+import argparse
+import functools
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+OUT = HERE / "COVERAGE.md"
+sys.path.insert(0, str(HERE))
+
+import harness  # noqa: E402  (puts the twin and the service on the path)
+import motion  # noqa: E402
+import pickplace  # noqa: E402
+import twin as twin_mod  # noqa: E402
+
+API = ("intake", "transfer", "retrieve", "reverify", "jam_cleared", "loose_resolved", "fault_cleared",
+       "tray_opened", "tray_closed")
+
+
+class Collector:
+    """A pytest plugin: `facts[key]` is the set of tests that reached `key`."""
+
+    def __init__(self):
+        self.facts: dict[str, set[str]] = defaultdict(set)
+        self.cur = "?"
+        self.worlds: list = []
+        self.outcomes: dict[str, str] = {}
+
+    def hit(self, key: str) -> None:
+        self.facts[key].add(self.cur)
+
+    # ---- the wrappers -------------------------------------------------------------------------------------------
+
+    def install(self) -> None:
+        col = self
+        for name in twin_mod.COMMANDS:
+            real = getattr(twin_mod.Twin, name)
+
+            def wrapped(self_, *args, __real=real, __name=name, **kwargs):
+                if __name == "touch":
+                    bound = col_sig(__real, self_, args, kwargs)
+                    if bound.get("samples", 1) != 1:
+                        col.hit("param:TOUCH:SAMPLES")
+                    if bound.get("expect") is not None:
+                        col.hit("param:TOUCH:EXPECT")
+                if __name == "goto_pocket" and args:
+                    p = self_.pockets.get(args[0])
+                    if p is not None:
+                        col.hit(f"role:{'tray:' + p.role if p.tray else p.role}")
+                try:
+                    out = __real(self_, *args, **kwargs)
+                except BaseException as err:
+                    kind = motion.classify(err)
+                    if isinstance(err, twin_mod.FirmwareShutdown):
+                        kind = "shutdown"
+                    col.hit(f"cmd:{__name}:{kind}")
+                    col.hit(f"answer:{kind}")
+                    raise
+                col.hit(f"cmd:{__name}:ok")
+                return out
+            setattr(twin_mod.Twin, name, functools.wraps(real)(wrapped))
+
+        real_get = motion.Link.__getattr__
+
+        def link_get(self_, name):
+            if name in motion.READS_LINKED | motion.SENSORS:
+                col.hit(f"read:{name}")
+            return real_get(self_, name)
+        motion.Link.__getattr__ = link_get
+
+        for name in API:
+            real = getattr(pickplace.Machine, name)
+
+            def api(self_, *args, __real=real, __name=name, **kwargs):
+                col.hit(f"api:{__name}")
+                return __real(self_, *args, **kwargs)
+            setattr(pickplace.Machine, name, functools.wraps(real)(api))
+
+        real_init = harness.World.__init__
+
+        def world_init(self_, *args, **kwargs):
+            real_init(self_, *args, **kwargs)
+            col.worlds.append(self_)
+        harness.World.__init__ = world_init
+
+    # ---- pytest hooks --------------------------------------------------------------------------------------------
+
+    def pytest_sessionstart(self, session):
+        self.install()
+
+    @pytest.hookimpl(hookwrapper=True)
+    def pytest_runtest_call(self, item):
+        self.cur = short(item)
+        self.worlds = []
+        yield
+        for w in self.worlds:
+            self.harvest(w)
+
+    def pytest_runtest_logreport(self, report):
+        if report.when == "call" or (report.when == "setup" and report.outcome != "passed"):
+            self.outcomes[report.nodeid] = report.outcome
+
+    def harvest(self, w) -> None:
+        m, t = w.m, w.twin
+        self.hit(f"width:{w.columns}")
+        self.hit(f"numbering:{t.wall.numbering}")
+        if t.misplaced:
+            self.hit("misplaced")
+        for kind, *_ in t.events:
+            self.hit(f"event:{kind}")
+        for prev, signal, state in m.trace:
+            self.hit(f"state:{state}")
+            if state == "FAULT" and signal != "person_repaired":
+                self.hit(f"fault:{signal}")
+            if prev == "RECOVER":
+                self.hit(f"recover:{signal}")
+        db = m.db
+        for kind, reason in db.execute("SELECT DISTINCT kind, reason FROM move_log"):
+            self.hit(f"move:{kind}")
+            if kind == "correction":
+                self.hit(f"correction:{reason}")
+        for event, cause in db.execute("SELECT DISTINCT event, cause FROM pocket_check_log"):
+            self.hit(f"check:{event}:{cause}")
+        for view in ("missing", "review_queue", "checkout"):
+            if db.execute(f"SELECT 1 FROM {view} LIMIT 1").fetchone():
+                self.hit(f"view:{view}")
+        for (printing,) in db.execute("SELECT scryfall_id FROM ident_log WHERE source = 'vision'"):
+            self.hit(f"ident:{'none' if printing is None else 'exact'}:{'camera' if w.eye else 'twin'}")
+
+
+def col_sig(fn, self_, args, kwargs) -> dict:
+    import inspect
+    b = inspect.signature(fn).bind(self_, *args, **kwargs)
+    b.apply_defaults()
+    return dict(b.arguments)
+
+
+def short(item) -> str:
+    return f"{Path(item.fspath).stem}::{item.name}"
+
+
+# ---- the tables --------------------------------------------------------------------------------------------------
+
+def any_of(*keys):
+    return lambda f: set().union(*(f.get(k, set()) for k in keys))
+
+
+def startswith(prefix):
+    return lambda f: set().union(*(v for k, v in f.items() if k.startswith(prefix)))
+
+
+UNIT_TESTS = sorted((ROOT / "software" / "service").glob("test_*.py")) + sorted((ROOT / "simulation" / "twin").glob("test_*.py"))
+
+
+def unit_tests(token: str) -> str:
+    """The unit-test files outside the suite that name `token`: where an item the suite misses is tested instead."""
+    files = [f"`{f.relative_to(ROOT)}`" for f in UNIT_TESTS if token in f.read_text()]
+    return ("unit tests only: " + ", ".join(files)) if files else ""
+
+
+def icd_rows() -> dict[str, tuple[str, list]]:
+    """Per ICD: an introduction and rows (item, how to find the tests that reach it, what covers it if none does)."""
+    cmd = lambda n: any_of(f"cmd:{n}:ok")
+    rows = {}
+    rows["ICD-01 mechanical"] = ("Frames, pocket grid, reserved positions, travel, the growing wall.", [
+        ("Wall of 3 columns", any_of("width:3"), ""),
+        ("Wall of 2 columns", any_of("width:2"), "T-0177 (ADR-0027: G2 wants 2, 3 and 4)"),
+        ("Wall of 4 columns", any_of("width:4"), "T-0177"),
+        ("Pockets numbered by column (ICD-01 section 2)", any_of("numbering:column"), "T-0177; the suite runs the MVP numbered by row, as `machine.cfg` is"),
+        ("Pockets numbered by row (the MVP formula ICD-01 still carries)", any_of("numbering:row"), ""),
+        ("A storage pocket visited", any_of("role:storage"), ""),
+        ("A scratch pocket visited", any_of("role:scratch"), ""),
+        ("The feed tray (input) visited", any_of("role:tray:input"), ""),
+        ("The retrieved tray (output) visited", any_of("role:tray:output"), ""),
+        ("The reject tray visited", any_of("role:tray:reject"), ""),
+        ("The photo station (`GOTO_STATION`)", cmd("goto_station"), ""),
+        ("A bin off its drawn centre, inside the offset limit (section 4 and ICD-03 section 6)", any_of("misplaced"), ""),
+        ("A column added or removed while the service runs", any_of("event:column_added", "event:column_removed"), "T-0177 / ICD-05 freeze needs (T-0154)"),
+    ])
+    rows["ICD-02 electrical"] = ("Signals the Pi and the board read; supplies and cables are not simulated.", [
+        ("Vacuum sensor read (Pi, I2C)", any_of("read:vacuum_ok"), ""),
+        ("Tray seated switches read (Pi GPIO 17 / 27 / 22)", any_of("read:tray_seated"), ""),
+        ("A tray opened and closed by a person", any_of("api:tray_opened"), ""),
+        ("The cover loop (`^PA0`, read by Klipper)", any_of("read:cover_closed"), "not in the twin; a cover-loop input is proposed (finding T-0071)"),
+        ("The wall-end switch (`^!PA1`, `MEASURE_WALL`)", any_of("cmd:measure_wall:ok"), "T-0169 adds MEASURE_WALL to ICD-03 and `machine.cfg`"),
+        ("A sensor read that raises (`sensor_failed`)", any_of("fault:sensor_failed"), unit_tests("sensor_failed")),
+    ])
+    r3 = []
+    for n in twin_mod.COMMANDS:
+        note = {"tray_release": "going away (ADR-0016 Amendment 4, T-0165)",
+                "measure_wall": "proposed, not in ICD-03 yet (T-0169)"}.get(n, "")
+        r3.append((f"`{n.upper()}` carried out", cmd(n), note))
+    r3 += [("`TOUCH SAMPLES=n`", any_of("param:TOUCH:SAMPLES"), "the service never sends it (`pickplace._read_touch`); TH-H2's 0.030 to 0.050 mm band needs it"),
+           ("`TOUCH EXPECT=z`", any_of("param:TOUCH:EXPECT"), "the service never sends it (`pickplace._read_touch`, T-0137)")]
+    for name in motion.ERROR_NAMES:                       # the service never sends a command the firmware should refuse
+        r3.append((f"Refusal `{name}` (section 3 a)", any_of(f"answer:refused:{name}"),
+                   "reached only when injected (twin `fail_next`); " + unit_tests(name)))
+    phrase = {v: k for k, v in motion.KLIPPER_PHRASES.items()}
+    for kind in sorted(set(motion.KLIPPER_PHRASES.values()) | {"home_failed"}):
+        r3.append((f"Klipper error `{kind}` (section 3 b)", any_of(f"answer:{kind}"), unit_tests(kind) or unit_tests(phrase.get(kind, kind))))
+    for cause in ("switch_failed", "home_failed", "recovery_failed", "link_lost", "sensor_failed", "cancelled"):
+        r3.append((f"`FAULT` with cause `{cause}`, then a person clears it", any_of(f"fault:{cause}"), unit_tests(cause)))
+    r3 += [("A firmware shutdown reported by the firmware state (section 3 c)", any_of("answer:shutdown", "event:shutdown"),
+            "the suite's shutdowns are power cuts (`shutdown_in_transit`). " + unit_tests("LOST_COMMS")),
+           ("Power cut with a card on the cup", any_of("event:power_loss"), ""),
+           ("`firmware_restart`", any_of("event:firmware_restart"), unit_tests("firmware_restart")),
+           ("The idle timeout releases the motors (section 4)", any_of("event:idle_off"), ""),
+           ("Status read `homed`", any_of("read:homed"), ""),
+           ("Status read `_CC.touch_z` (`last_probe_z`)", any_of("read:last_probe_z"), "")]
+    rows["ICD-03 motion"] = ("Commands, parameters, errors, rules; the commands also go through real Klipper in T-0175's replay.", r3)
+    rows["ICD-04 service API"] = ("Not driven through HTTP, by design (finding T-0154: ICD-04 is held by its own contract test, T-0150). "
+                                  "Each row is the service function an endpoint would call.", [
+        ("`POST /jobs` intake → `Machine.intake`", any_of("api:intake"), ""),
+        ("`POST /jobs` retrieve → `Machine.retrieve`", any_of("api:retrieve"), ""),
+        ("`reverify` job → `Machine.reverify`", any_of("api:reverify"), ""),
+        ("`POST /attention` jam → `Machine.jam_cleared`", any_of("api:jam_cleared"), ""),
+        ("`POST /attention` loose card → `Machine.loose_resolved`", any_of("api:loose_resolved"), ""),
+        ("`POST /attention` fault → `Machine.fault_cleared`", any_of("api:fault_cleared"), ""),
+        ("`POST /jobs` calibrate → `SET_POCKET_OFFSET`", cmd("set_pocket_offset"), "the service has no calibration job; the harness sends it through the service's link"),
+        ("`POST /stop` (emergency stop)", any_of("event:emergency_stop"), unit_tests("emergency_stop")),
+        ("`GET /status`, `/events`, `/cards`, `/decks`, `/review`, `/pockets`, exports", lambda f: set(), "T-0150 (contract test)"),
+    ])
+    app_writes = {"checkout": "the app writes it when a person takes the retrieved tray (3.5); no service function yet",
+                  "remove": "a write-off a person makes in the app; no service function"}
+    r5 = [(f"Move kind `{k}`", any_of(f"move:{k}"), app_writes.get(k, "")) for k in ("intake", "transfer", "checkout", "remove", "correction")]
+    r5 += [(f"Correction reason `{r}`", any_of(f"correction:{r}"), unit_tests(r)) for r in ("double", "dropped", "removed_by_hand", "found", "reverify", "missing")]
+    for cause in ("height_mismatch", "jam", "obstructed", "pick_failed", "spread", "fault", "user"):
+        r5.append((f"Pocket marked suspect: `{cause}` (3.6)", any_of(f"check:suspect:{cause}"),
+                   unit_tests(f'"{cause}"') or unit_tests(f"'{cause}'")))
+    r5 += [("A suspect pocket verified again", startswith("check:verified:"), ""),
+           ("View `missing` holds a card (3.7)", any_of("view:missing"), ""),
+           ("View `review_queue` holds a card", any_of("view:review_queue"), ""),
+           ("View `checkout` holds a card (3.5)", any_of("view:checkout"), app_writes["checkout"]),
+           ("`service_inflight` read back at recovery (3.9)", startswith("recover:"), "")]
+    rows["ICD-05 catalog schema"] = ("What the service wrote, read from each scenario's own catalog after it ran.", r5)
+    rows["ICD-06 vision"] = ("The identification call's outcomes as the service receives them.", [
+        ("`exact` through the synthetic camera and recognition", any_of("ident:exact:camera"), ""),
+        ("`none` (not sure): reject tray and review queue", any_of("ident:none:camera", "ident:none:twin"), ""),
+        ("`name_only`", lambda f: set(), "not modelled by the twin or the service yet (ICD-06 section 3, new in the draft)"),
+        ("`exact` from the twin's oracle (no camera)", any_of("ident:exact:twin"), ""),
+    ])
+    return rows
+
+
+def render(facts: dict[str, set[str]], outcomes: dict[str, str]) -> str:
+    passed = sum(1 for o in outcomes.values() if o == "passed")
+    lines = ["# What the end-to-end suite covers, by interface document",
+             "",
+             "Generated by `python3 simulation/e2e/coverage.py` (T-0176); CI checks it is current (`--check`). "
+             "Do not edit by hand.",
+             "",
+             f"From one run of `simulation/e2e`: {len(outcomes)} tests, {passed} passed. "
+             "\"By\" names up to three tests that reach the item. "
+             "\"Not exercised\" items name what covers them instead, or the task that will. "
+             "Everything the twin does is `[assumed]` (`simulation/twin/params.py`); none of this is a measurement.",
+             ""]
+    total = hit = 0
+    for icd, (intro, rows) in icd_rows().items():
+        lines += [f"## {icd}", "", intro, "", "| Item | Exercised | By, or instead |", "| --- | --- | --- |"]
+        for label, find, note in rows:
+            tests = sorted(find(facts))
+            total += 1
+            hit += bool(tests)
+            if tests:
+                note = re.sub(r";? ?unit tests only: .*$", "", note).rstrip("; ")
+                by = ", ".join(f"`{t.split('::')[1]}`" for t in tests[:3]) + (f" and {len(tests) - 3} more" if len(tests) > 3 else "")
+                lines.append(f"| {label} | yes | {by}{'. ' + note if note else ''} |")
+            else:
+                lines.append(f"| {label} | **no** | {note or '—'} |")
+        lines.append("")
+    lines.insert(6, f"**{hit} of {total} items exercised.**")
+    lines.insert(7, "")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--check", action="store_true", help="fail if COVERAGE.md differs from what this run would write")
+    a = ap.parse_args(argv)
+    col = Collector()
+    code = pytest.main([str(HERE), "-q", "-p", "no:cacheprovider", "-W", "ignore"], plugins=[col])
+    if code != 0:
+        print(f"FAIL: the suite did not pass (pytest exit {code}); COVERAGE.md not written")
+        return 1
+    text = render(col.facts, col.outcomes)
+    if a.check:
+        if not OUT.exists() or OUT.read_text() != text:
+            print("FAIL: simulation/e2e/COVERAGE.md is not current; run python3 simulation/e2e/coverage.py")
+            return 1
+        print("ok: COVERAGE.md is current")
+        return 0
+    OUT.write_text(text)
+    print(f"wrote {OUT.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
