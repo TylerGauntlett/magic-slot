@@ -45,10 +45,10 @@ Batch mode has no switches and no walls, so it cannot say where the head would p
 the same `config/machine.cfg`, renders each command with Jinja2 the way Klipper does, and runs the result on a
 model that keeps two positions: where the firmware believes the head is, and where it really is. They differ after
 a power cut. On every move it checks the rules of ICD-03 section 4: no sideways move below travel height, no level
-change outside the well, nothing driven into a ceiling or through a floor. Twenty-one checks, among them: `HOME` from
+change outside the well, nothing driven into a ceiling or through a floor. Twenty-six checks, among them: `HOME` from
 2,000 random power cuts (cup down in a pocket, lift sunk up to 0.5 mm, either level), 36,000 random commands in
 any order, every pocket reached at its ICD-01 centre, and the travel limits against `simulation/twin/params.py`.
-One check feeds the model the old homing order (reach first) and requires it to report a crash. Since T-0109 the model also knows a cup switch that never trips: `TOUCH` must stop within its bound (2.0 mm under the floor, or 5.0 mm under `EXPECT`), and one check feeds it the old unbounded `TOUCH` and requires a crash. Since T-0137 it also knows a card lodged in a pocket's mouth (or a held card stopped on it): a plain move into it, or a probe meeting anything faster than 20 mm/s, is a crash; `TOUCH` finds the surface at 20 mm/s with the switch live and then measures at 5 mm/s, and one check requires T-0109's plain fast approach to crash on a lodged card. The check that the held-card reach limit equals the CAD's needs `build123d`; `run.sh` skips it and CI runs it in a step of its own.
+One check feeds the model the old homing order (reach first) and requires it to report a crash. Since T-0109 the model also knows a cup switch that never trips: `TOUCH` must stop within its bound (2.0 mm under the floor, or 5.0 mm under `EXPECT`), and one check feeds it the old unbounded `TOUCH` and requires a crash. Since T-0137 it also knows a card lodged in a pocket's mouth (or a held card stopped on it): a plain move into it, or a probe meeting anything faster than 20 mm/s, is a crash; `TOUCH` finds the surface at 20 mm/s with the switch live and then measures at 5 mm/s, and one check requires T-0109's plain fast approach to crash on a lodged card. Since T-0122 it also knows the carried-card travel rule: a track or level move with the pump on and the cup forward of motion Y 10.75 is a crash; every pocket-to-pocket travel, the station and `PARK` must take `simulation/twin/movetime.travel_path`'s corners, and one check removes the rule and requires the crash. The check that the held-card reach limit equals the CAD's needs `build123d`; `run.sh` skips it and CI runs it in a step of its own.
 
 It is our model of G-code, not Klipper, and geometry, not physics.
 
@@ -67,6 +67,7 @@ It is our model of G-code, not Klipper, and geometry, not physics.
 | `test_macros.py` | The model described above |
 | `timing.gcode`, `config/printer-timing.cfg` | Moves whose duration Klipper reports from its own planner clock. CI compares them with `simulation/twin/movetime.py`, which the twin's clock is built on (T-0082) |
 | `facts.sh` | Prints what we rely on from Klipper's own documentation and source |
+| `carry_clock.py` | Prices every storage-to-storage travel, empty and carried, on Klipper's own planner clock (through `config/printer-timing.cfg`'s `_TI`) and compares with the twin: the travel rule's cost (T-0122). CI: `sim-klipper` |
 | `replay.py`, `config/printer-e2e.cfg`, `config/sim-replay.cfg`, `bad-stream.gcode` | The end-to-end replay (below, T-0175) |
 
 The split is kept: one file for the machine, one small file per controller for pins. The machine file is
