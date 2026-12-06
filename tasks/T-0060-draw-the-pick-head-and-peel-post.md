@@ -3,12 +3,12 @@ id: T-0060
 title: Draw the pick head and peel-post inserts
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [cad/parts/pick_head.py, cad/manifest.lock.json, lanes/cad/findings/T-0060.md]
-claimed_by:
+claimed_by: R-20261206-0417-worker
 ---
 
 ## Goal
