@@ -1,7 +1,7 @@
 # ICD-05 — Catalog schema
 
 Status: **Draft** (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
-state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5). Frozen at G2. Owner: `app`.
+state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch threshold in 3.6 by T-0092, 2026-12-05). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -347,8 +347,9 @@ the authority for what gets recorded.
 
 `suspect` rows, by `cause`. "Height" is a touch compared with the stored height of 3.8; a disagreement counts only
 if a second touch repeats it. One card is 0.305 mm [verified: https://mtg.wiki/page/Card, 2026-12-01, via
-`simulation/twin/params.py`]; the mismatch threshold is half a card, 0.1525 mm [assumed], owned by `qa` (T-0020)
-and measured in B-002, not part of this schema.
+`simulation/twin/params.py`]; the mismatch threshold is **0.15 mm** [assumed: lanes/qa/thresholds.md TH-H1], about
+half a card, owned by `qa` and re-set from B-004's measured thickness, not part of this schema (added by T-0092;
+`software/service/test_icd05.py` holds the service's value equal to this one).
 
 | `cause` | Evidence | Pockets marked |
 | --- | --- | --- |

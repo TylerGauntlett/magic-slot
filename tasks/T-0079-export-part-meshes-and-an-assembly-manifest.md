@@ -3,12 +3,12 @@ id: T-0079
 title: Export part meshes and an assembly manifest for the blueprint
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 1
 depends_on: []
 needs: none
 outputs: [cad/build.py, cad/assembly.py, .github/workflows/cad.yml, lanes/cad/findings/T-0079.md]
-claimed_by:
+claimed_by: R-20261204-1832-worker
 ---
 
 ## Goal

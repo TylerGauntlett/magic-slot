@@ -38,3 +38,7 @@ The elec report's decision 3 is five rules and no design. Choose the fuse, wire 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020, T-0022, T-0023, T-0031, T-0033, T-0075).
+
+## Amendment (R-20261205-1809-synth, 2026-12-05)
+
+From T-0142 and T-0052 (merged): the wiring table gains the screen's cable and its three-wire power lead on pins 2, 4 and 6 (sensor ground moves to pin 14 `[assumed]`), the separate 24 V to 5 V regulator (C-256), and the rule that the light strip never goes on a fan output.

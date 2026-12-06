@@ -3,12 +3,12 @@ id: T-0055
 title: Choose the reach-arm guide
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 2
 depends_on: [T-0053]
 needs: none
 outputs: [lanes/mech/findings/T-0055.md]
-claimed_by:
+claimed_by: R-20261205-1714-worker
 ---
 
 ## Goal
@@ -45,3 +45,11 @@ head running along it. Read `docs/decisions/ADR-0016-bin-module-mechanics.md` fi
 ## Amended by R-20261204-1828-synth (2026-12-04)
 
 From T-0068 (`lanes/cad/findings/T-0068.md`): the reach shaft and pulley collide with the top guide rail on the top level, and the beam root needs deciding. Settle both here and amend ADR-0016.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+From T-0103 and T-0079: two files now place the retriever's parts and they disagree; `cad/assembly.py` (rails as drawn in `bin_shell.py`: top guide Z 180 to 200, track rail Z −31 to −11, 808 mm long) is the one to design against. Against those heights T-0103's conflict 1 (lift screw top against the top guide rail) is a 0.5 mm gap, not 1.5 mm of overlap, and conflict 2 (reach pulley under the top guide rail on the top level) is about 5.5 mm; conflict 3 (the reach motor is not in line with the beam) stands. Settle all three here, with the lift-wheel note in `lanes/demo/findings/T-0103.md`.
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0126: the lift screw's axis must be at y ≤ 211 and the head plus beam under 1.1 kg for the follower's figures to hold; the screw stays trimmed to 182 mm unless this task moves the motor 6.5 mm.

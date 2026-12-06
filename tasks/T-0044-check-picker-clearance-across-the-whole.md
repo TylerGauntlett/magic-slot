@@ -3,7 +3,7 @@ id: T-0044
 title: Check picker clearance across the whole wall
 lane: sim
 phase: F3
-status: todo
+status: dropped
 priority: 1
 depends_on: [T-0011, T-0012]
 needs: none
@@ -31,3 +31,7 @@ Assemble the CAD for the 3 x 2 wall and sweep the picker through every pocket, i
 ## Out of scope
 
 - Simulating suction, friction or card curl from first principles.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+Dropped on the sim report's proposal (T-0046): lane `cad`'s retriever-envelope check (T-0068, 584 pairs at every pocket and the well) is the static clearance check, and lane `demo`'s T-0081 checks every replayed move. A second sweep in `sim` would duplicate both. Reopen only if T-0081 is dropped.

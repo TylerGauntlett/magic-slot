@@ -3,12 +3,12 @@ id: T-0082
 title: Take move times from distance and the firmware limits
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 1
 depends_on: []
 needs: none
 outputs: [simulation/twin/, demo/build.py, lanes/sim/findings/T-0082.md]
-claimed_by:
+claimed_by: R-20261204-1852-worker
 ---
 
 ## Goal
@@ -23,11 +23,11 @@ Replace the flat 12 s per move. Compute each move's time from its distance on ea
 
 ## Acceptance criteria
 
-- [ ] One function gives a move's time; twin, demo and planner call it
-- [ ] Intake of 100 cards and a 100-card deck pull are re-reported with the new times, against Tyler's accepted speeds (about 30 minutes; overnight)
-- [ ] Every limit carries an evidence tag
-- [ ] `python3 demo/build.py --check` and the `demo` CI job pass; README pictures regenerated if the picture changed
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] One function gives a move's time; twin, demo and planner call it
+- [x] Intake of 100 cards and a 100-card deck pull are re-reported with the new times, against Tyler's accepted speeds (about 30 minutes; overnight)
+- [x] Every limit carries an evidence tag
+- [x] `python3 demo/build.py --check` and the `demo` CI job pass; README pictures regenerated if the picture changed
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

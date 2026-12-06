@@ -1,0 +1,8 @@
+{
+  "name": "magic-slot-demo-local",
+  "private": true,
+  "description": "Pins the three.js the blueprint page loads from its CDN, for loading it without network: `npm ci --prefix demo` (T-0111). Nothing is bundled; the published page still loads the CDN copy.",
+  "dependencies": {
+    "three": "0.128.0"
+  }
+}

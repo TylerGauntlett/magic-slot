@@ -1,49 +1,288 @@
 # Lane report — `qa`
 
-Status: Draft
+Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
+
+> **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0113. Three pass marks that could not work are restated (TH-H4 as a ten-touch mean, 0.06 mm; TH-R2b at 25 of 40; TH-H2's band as a three-sample touch, valid after T-0137); TH-H5, TH-J1 and TH-V1 are new; the gate table follows ADR-0023. Two slips in this report were corrected by the synthesizer (a stray table row; the shelf figure now B-005's 0.07 mm).
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+Written by R-20261204-1827-worker (T-0039); brought up to date with the thresholds as T-0090 and T-0113 left them
+and with ADR-0023's order point by R-20261205-0931-worker (T-0113). Decisions 1 and 2 gather what
+`lanes/qa/thresholds.md` and the five bench requests say. Decision 3 is assembled from `meta/PHASES.md`, ADR-0023,
+`release/MANIFEST.md` and ADR-0017; the choices this report adds to them are marked as judgment calls. No web lookup
+was made; every `[verified]` tag is carried from the document cited or is a CI run read on the date given.
+
 ## Summary
 
-_Three to five sentences: what this lane delivers, how far it has got, and the one thing Tyler should look at first._
+This lane decides what "it works" means and how anyone would know: the pass marks for the bench tests, the checks
+that run on every change, and the evidence each gate needs. The pass marks are written (50 of them, in
+`lanes/qa/thresholds.md`, five of them for your own G4 check) and every one is a reasoned guess until a bench test
+runs; **no bench test has run**. They
+rest on three numbers that are yours to override: the catalog may be silently wrong once in 10,000 card moves, the
+machine may need you once in 2,000 moves, and "overnight" means 10 hours. The honest limit, and the thing to look at
+first, is in decision 1: **no bench test in the plan can prove those two rates**, so the bench only gives permission
+to build, and the real proof is the first 3,000 moves of the finished machine, audited by hand (decision 3, G4).
+The second thing worth your eye: **on the twin's clock the machine as configured does not meet your two times**
+(filing 100 cards takes 32 to 48 minutes; a card move 21 s). The marks stay as you set them; the design has to move,
+and the two-speed touch already in the firmware does most of it (decision 1, "Time").
 
 ## Headline decisions
 
 ### 1. Pass thresholds for picks, recognition and cycle time
 
-_Not yet decided._
+Chosen: **three budgets, one for each kind of failure, and two time limits taken from what you said in Q-008.**
+Every pass mark in the lane follows from these five numbers.
+
+| What can go wrong | Budget | What you would see at that rate | Tag |
+| --- | --- | --- | --- |
+| **Silent error**: the catalog is wrong and nothing noticed (two cards lifted as one, a card filed under the wrong name with confidence) | 1 in 10,000 moves | About one first pull of a new deck in six (17.6 %) leaves one card in the wrong place; no card leaves the machine | [assumed] C-44; arithmetic [derived: `thresholds_calc.py` §2] |
+| **Stop**: the machine cannot go on without you (a pick that fails three times, a jam, a noticed drop) | 1 in 2,000 moves | Filing 100 cards runs through untouched 19 times in 20 (95.1 %); a first deck pull needs about one visit (0.96 stops) | [assumed] C-43; [derived: §3] |
+| **Self-recovered fault**: a retried pick, a double pick put back | 20 % added to move time | 47 minutes on a first deck pull at the allowed rates, of the 96 that 20 % allows | [assumed]; [derived: §4] |
+| **Filing time** | 18 s per card | 100 cards in 30 min, unattended | Tyler, Q-008, `human/INBOX.md` 2026-12-01 |
+| **Move time** | 15 s per pocket-to-pocket move | A first 100-card deck pull (1,930 moves [assumed: simulated, finding T-0019]) takes 8.0 h, leaving 2 h of a 10 h night for recovery | "overnight" is Tyler's (Q-008); 10 h is [assumed] C-42; [derived: §4] |
+
+A bench count cannot show a rate that small. Seeing nothing go wrong in *n* tries only shows the true rate is below
+about 3 ÷ *n*:
+
+```
+ what was seen           shows the rate is below      which is enough for
+ ──────────────────────────────────────────────────────────────────────────────────
+ 0 in 100                3.0 %                        a go-ahead (hand rig, B-001)
+ 0 in 500  (B-002)       0.60 %                       permission to build the MVP
+ 0 in 3,000 (the MVP)    0.10 %                       a tenth of the way to the silent-error budget
+ 0 in 6,000              0.05 %                       the stop budget, 1 in 2,000
+ 0 in 30,000             0.01 %                       the silent-error budget, 1 in 10,000
+                                                      (about 125 h of running at 15 s a move)
+```
+
+`[derived: thresholds_calc.py §1, exact 95 % bounds; re-run in this session]`
+
+So every rate has three levels, and the report keeps them apart:
+
+| Level | Sample | What passing means | Whose call |
+| --- | --- | --- | --- |
+| **Bench pass** | 100 to 800 cycles on a rig | Nothing is badly wrong; build the MVP | agents, in F4 after your one order (ADR-0023), on your measurements |
+| **MVP pass** | the first 3,000 audited moves and three 100-card filing runs (TH-S1 to TH-S5) | The machine is usable | you, at G4; the five numbers are an offer you can ignore (C-54) |
+| **Target** | what the design aims at; never demonstrated before release | — | — |
+
+The pass marks you would notice, all [assumed] until measured (full list, with the reason for each: `thresholds.md`
+sections 4 to 8):
+
+| ID | In plain words | Bench pass |
+| --- | --- | --- |
+| TH-P1 | Double picks or drops that nothing flagged | 0 in 800 cycles |
+| TH-P2 | Double picks of any kind | at most 10 in 500 (2 %), **only if** the software puts a double back on the spot and TH-H3 passes; otherwise at most 1 in 500 |
+| TH-P4 | Picks still failing after three attempts | at most 1 in 500 |
+| TH-P8 | Marks on the ten most-handled cards | none visible |
+| TH-H1 | Height difference that makes a pocket suspect | 0.15 mm, half a card (card 0.3048 mm [verified: https://mtg.wiki/page/Card, 2026-12-01]; B-004 re-sets it) |
+| TH-H2 | How repeatably the cup feels the top of a stack | 0.030 mm standard deviation; up to 0.050 mm only once the firmware takes a three-sample touch without refusing it (T-0137) [derived: `thresholds_calc.py` §5, §13] |
+| TH-H3 | Can the head feel one card from two before letting go | a step of 0.20 to 0.40 mm, 20 times in 20 |
+| TH-H4 | Does the lift find the same zero every time it homes | the ten-touch averages after ten homes within 0.06 mm of each other [derived: §11] |
+| TH-H5 | Does the cup touch a sloped pocket wall repeatably (calibration depends on it) | 0.050 mm standard deviation [derived from assumed: finding T-0098] |
+| TH-R1a, TH-R1b | Recognition confident and wrong: the name; the printing | 0 of 100 photographs (B-001); 0 in at least 1,500 real images in CI |
+| TH-R2a | Cards that come back to the reject tray unrecognised | at most 10 of an awkward 100-card deck; at most 2 of its 40 ordinary cards |
+| TH-R2b | Cards filed by name, with the app asking you which printing | about half is accepted for the MVP; at most 25 of the 40 ordinary cards [derived: §12] |
+| TH-T1 | Filing 100 cards, nobody touching it | 30 min or less (yours) |
+| TH-T3 | One move, mean over a job | 15 s or less |
+| TH-Y1 | Tray back in the same place after you close it | within ±0.7 mm (±0.3 mm is the design's aim) |
+| TH-J1a to c | Does the printed shelf carry a full upper bin | back edge drops under 0.30 mm, under 0.50 mm after a week; rear row moves under 0.10 mm from empty to full |
+| TH-V1 | The magnetic covers | a magnet pair holds at least 0.5 N; a lid lifts off with at most 15 N; nothing moves when the machine is carried tipped 15° |
+
+**Time.** Your two numbers stay the pass (TH-T1, TH-T5), and the twin now times every move from its distance and
+the firmware's limits (finding T-0082). With the limits as typed into the configuration, filing 100 cards takes 32
+to 48 minutes and a first deck pull is far over a night, because the cup creeps 41 mm onto an emptying stack at
+5 mm/s. **With the two-speed touch (T-0109) filing takes 23 minutes to the top level and 29 minutes to both levels
+of a wall 85 % full; a move averages about 12 s; a first deck pull fits the night** if the service plans with
+app's relocate order or a scratch pocket sits on each level. It is still over into an empty wall (31 min) or to the
+bottom level only (32 min). All of this is `[derived from assumed]` limits (`simulation/twin/TIMES.md`,
+`thresholds.md` section 3); B-002 stage 2 now measures the lift's speed, the touch speed and the vacuum time that
+decide it, and the first build the track's.
+
+**Corrected since the last version of this report.** T-0090 split TH-R1 and TH-R2, moved the tray to ADR-0016's
+±0.7 mm and added TH-H4, TH-E1 and TH-Y7; three rows that were out of step agree now. T-0113 then fixed two of
+T-0090's marks that a good machine would have failed by chance: TH-H4 asked ten single touches to agree within
+0.05 mm when touch noise alone spreads them about 0.09 mm (a perfect home passed 2.4 % of the time), and TH-R2b's
+"20 of 40" sat on the expected count itself (a camera as good as the test images failed it 46 % of the time).
+TH-H4 now averages ten touches a home, and TH-R2b is 25 of 40, which such a camera passes 19 times in 20
+[derived: §11, §12].
+
+Why: a threshold with no cost attached cannot be argued with, so each one is tied to what it does to you (a wrong
+catalog, a trip to the machine, minutes of waiting). Three budgets, because the three failures cost different
+things and a single "failure rate" would let a harmless retry and a corrupted catalog trade against each other.
+Evidence: `lanes/qa/thresholds.md`, finding T-0020, `lanes/qa/thresholds_calc.py`. Judgment call? Yes: C-42, C-43,
+C-44, C-50 to C-54, and the calls in finding T-0113.
 
 ### 2. Bench test plan
 
-_Not yet decided._
+Chosen: **five small tests that each answer one question simulation cannot, cheapest first, and a rule for what a
+failure means.** You run them; the lane says what to record and what counts as a pass.
+
+| Test | The question | Needs | Pass marks | Where it stands |
+| --- | --- | --- | --- | --- |
+| [B-004](../../human/bench/B-004-measure-cards.md) measure cards | How big and how thick is a real card, and how tall is a stack of 100? | nothing; 10 minutes | none: it is a measurement. It re-sets TH-H1 and the pocket size | **runnable now** |
+| [B-003](../../human/bench/B-003-tolerance-coupon.md) tolerance coupon | What clearances does your printer really hold? | filament; about 2 h printing, 30 min measuring | TH-C1 (100 mm within ±0.20 mm), TH-C2 | **runnable now**. Its pocket is also what B-002 step 11b touches |
+| [B-005](../../human/bench/B-005-shelf-joint.md) shelf joint | Does the printed shelf carry a full upper bin, today and after a week? | filament; two printed pieces, 200 cards, a week | TH-J1a, TH-J1b, TH-J1c | **runnable now** |
+| [B-001](../../human/bench/B-001-recognition-bench.md) recognition | Is the picture sharp and glare-free (part A)? Does the Pi name cards from it, fast enough (part B)? | the one order (ADR-0023) | TH-R1a to TH-R5 | readable as written; waits on the order |
+| [B-002](../../human/bench/B-002-pick-rig.md) pick rig, stage 1 | Held by hand: does the cup lift one card and only one? 100 picks per head variant | the one order; five printed parts not drawn yet (T-0060) | TH-P8 to TH-P10 | waits on the order and T-0060 |
+| B-002 stage 2 | On the real lift: touch repeatability on a stack and on a slope, 500 cycles then 300 on curled, nearly empty and full stacks, one card or two, holding with power off, homing, two supplies, the tray, a lodged card, how fast the lift can go | the one order (the machine's own lift parts, C-142); printed rig parts and a cycle script not written yet | TH-P1 to TH-P14, TH-H2 to TH-H5, TH-T4, TH-E1, TH-Y1 to TH-Y7 | written; every step checked against the rig's 150 mm of travel (T-0113). One bought item (M3 screws) still has no register row (T-0136) |
+
+```
+ now, nothing to buy               after the one order (G3, ADR-0023; F4)
+ ─────────────────────────         ──────────────────────────────────────────────────────────
+ B-004 cards                       B-001 A picture   B-001 B naming
+ B-003 coupon                      B-002 stage 1 hand rig ──▶ stage 2 lift rig, 500 + 300 cycles, tray
+ B-005 shelf joint (a week)               │
+                                          └─ no head variant passes ──▶ rework the head; after two rounds,
+                                                                        a roller feeder per pocket (ADR-0002)
+```
+
+Three rules hold for every bench test:
+
+- **A failed test produces a redesign task, never a waiver** (`meta/PHASES.md`, "Physical-world loop").
+- **Between a pass and a trigger the answer is rework, not a new concept.** The storage concept is abandoned for a
+  roller feeder only on one of five stated results after two rounds of changes to the head (`thresholds.md` section
+  4, ADR-0002 triggers as T-0090 restated them).
+- **Where a bench request and `thresholds.md` disagree, `thresholds.md` wins** until the request is updated. Today
+  they agree (T-0090, T-0113), and every request can be run as written once its parts are in hand.
+
+What the bench will not cover, on purpose or not: lifetime wear on a card handled hundreds of times (RK-07, partly
+answered by B-002 step 28, 10 cards picked 200 times each); foil cards on the cup (RK-03, a gap); the track's speed
+and acceleration (the lift rig has no track: the first build measures them). The two power supplies switched on in
+either order (RK-20) are B-002 step 30 (`docs/risks.md`).
+
+Why: each test is the cheapest thing that can kill or keep one assumption, and the order follows cost and lead
+time, so the free tests are not held behind the order. Evidence: the bench requests, `thresholds.md` section 10,
+ADR-0002. Judgment call? The staging was decided by `mech`, `vision` and `bom` (C-41); this lane's own call is the
+"thresholds win" rule above, which is incremental.
 
 ### 3. How the release is verified before G5
 
-_Not yet decided._
+Chosen: **every gate criterion gets a named check, run by a machine or by someone who did not write the thing
+checked; where no such check exists yet, the report says so.** Nothing counts as verified because its author says
+it is.
+
+| Gate | What must be true (`meta/PHASES.md`) | The check | Run by | Exists today? |
+| --- | --- | --- | --- | --- |
+| every change | Task files well formed | `board` workflow | CI | Yes [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47504284267, 2026-12-05] |
+| every change | The blueprint shows only what the twin did | `demo` workflow, `demo/build.py --check` | CI | Yes [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47504284329, 2026-12-05] |
+| when its files change | Parts fit the printer (250 mm) and match the lock; twin, service, firmware and recognition tests pass | `cad`, `sim twin`, `service`, `sim-klipper`, `vision real` | CI | Yes: twin 242 passed and 2 expected failures, service 80 passed [measured: this session, `python3 -m pytest`, 2026-12-05] |
+| every change | Two runs never work the same lane or task | `run lock` workflow, with `meta/lock.py` first | CI | Yes since T-0078 [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47504996233, 2026-12-05, `success`] |
+| G2 | Interfaces frozen; the whole process passes in simulation | End-to-end suite against the ICDs; the collision sweep of every recorded move; `--check` | CI | Partly: the sweep runs (5,663 moves, no interference); the twin defaults to the enclosed wall (T-0092) but is behind ICD-03's bounded touch (T-0140) |
+| G3, the order point | ADR-0023's lines OP-1 to OP-14 at one commit of `main`: the hardware gate green, every part designed and drawn at its real size, one parts list with prices under 30 days old, the guides at draft, B-001 and B-002 ready to run | Each OP line's own check, listed by the synthesizer in `human/REVIEW.md` section 3; OP-11 is **a narrower cold read**: an agent given only `release/` and this decision finds no step needing a part or tool that is not listed | CI, the synthesizer, a cold reader | Partly: OP-13 met, OP-14 partly, the rest not. **No pass mark here is needed at G3**: all stay `[assumed]` |
+| F4, before G4 | Bench first: B-001 and B-002 recorded and passing `thresholds.md`, or each failure closed by a redesign that passed the hardware gate again; measured values replace `[assumed]` ones in the twin | Bench results against `thresholds.md`, recorded in `human/bench/`; the verdict written only by the synthesizer or a human-assist session (ADR-0021) | you measure; the synthesizer compares | No results yet; B-003, B-004 and B-005 can run now |
+| G4 | The MVP works end to end | TH-S1 to TH-S5: three 100-card filing runs, a hand audit of every pocket after 3,000 moves, one deck pull left overnight | you | Proposed for your packet |
+| G5 | Anyone can build it | The five release checks below | CI, a cold reader, you | None exists yet; `release/` holds the parts list and draft guides |
+
+The five release checks (the first two and the last are `meta/PHASES.md` and `release/MANIFEST.md` restated; what
+this report adds is in bold):
+
+1. **Each row of `release/MANIFEST.md` has its check as a CI job**, not a sentence: part IDs in the guide exist in
+   the parts list or the print plan, every price verified within 30 days, every printed part within 250 mm.
+2. No `[assumed]` tag anywhere in `release/`, searched for by CI.
+3. A cold read of the guides: an agent session **given only the `release/` folder, with no access to the rest of the
+   repository**, follows the three guides on paper and lists every step it could not carry out. **A blocking gap is
+   a step that cannot be done from the words, part IDs and tools on the page.** Pass: none. (Before the order, at
+   G3, the same reader runs a narrower read, OP-11: only missing parts and tools count.)
+4. Your build at G4 from the draft guide, with every stumble logged in `human/bench/`, and each stumble closed.
+5. The 3D demo matches the release and every lane report is ticked by you and matches what was built.
+
+**One more guard, proposed:** a CI check that fails any pull request ticking a gate, a lane report or an order
+approval without your recorded word under `human/` (first proposed in finding T-0003). Today that rule is kept by
+the synthesizer reading the diff.
+
+Why: the agents that write the design also review it, so the only independent evidence is a machine check, a
+reader with no context, or your hands. Checks that exist only as sentences get skipped when a run is short of time.
+Evidence: `meta/PHASES.md`, `release/MANIFEST.md`, ADR-0017, finding T-0003, the workflow files in
+`.github/workflows/`. Judgment call? Yes: the three bold items (see the table below). None of the release checks is
+built, and each has a proposed task in finding T-0039.
 
 ## Free to change without re-approval
 
-_List the incremental detail agents may keep refining (fits, fasteners, internal structure, naming, tuning values)._
+- Any single pass mark in `thresholds.md` that moves because a measurement or a design number arrived, or because
+  its arithmetic was wrong (T-0090's three rows, T-0113's TH-H4 and TH-R2b, B-004's thickness re-setting TH-H1, the
+  tray marks following ADR-0016), provided the five budget numbers in decision 1 stay as they are.
+- The steps, order, sample cards and Record tables of a bench request; adding a bench test.
+- New pass marks for things that have none (the shelf joint and the covers now have theirs; commit time on the SD
+  card has none yet).
+- Which CI job carries which check; adding checks; the wording and tooling of the cold read.
+- The assumed inputs behind the arithmetic (seconds per retry, seconds to settle a review card, moves per deck
+  pull), when better figures come from the twin or the bench.
 
 ## Would need re-approval
 
-_List what counts as changing a headline decision above._
+- Changing a budget: silent errors 1 in 10,000 moves, stops 1 in 2,000, 20 % recovery time, or "overnight" = 10 h.
+- Loosening the two times you gave (100 cards filed in 30 min; a first deck pull overnight).
+- Accepting a failed bench test without a redesign, or changing the five results that abandon the suction head for
+  a roller feeder.
+- Dropping the bench / MVP / target split, that is, treating a bench pass as proof of a rate.
+- Removing a release check from decision 3, or letting the author of a guide be its cold reader.
+- Anything about what G4 or G5 mean: those are yours already.
 
 ## Supporting ADRs and findings
 
-- none yet
+- [`lanes/qa/thresholds.md`](thresholds.md) and [`thresholds_calc.py`](thresholds_calc.py): the 50 pass marks and their arithmetic
+- [Finding T-0020](findings/T-0020.md): how the thresholds were set, and what they ask of other lanes
+- [Finding T-0003](findings/T-0003.md): the `board` check, what it does not catch
+- [Finding T-0039](findings/T-0039.md): this report; proposed tasks for the release checks
+- [Finding T-0090](findings/T-0090.md): the thresholds brought into line with the state machine, ADR-0016 and the real-image results
+- [Finding T-0113](findings/T-0113.md): three marks corrected; the twin's clock, calibration, the shelf joint and the covers brought in
+- Bench requests: [B-001](../../human/bench/B-001-recognition-bench.md), [B-002](../../human/bench/B-002-pick-rig.md), [B-003](../../human/bench/B-003-tolerance-coupon.md), [B-004](../../human/bench/B-004-measure-cards.md), [B-005](../../human/bench/B-005-shelf-joint.md)
+- [ADR-0018](../../docs/decisions/ADR-0018-access-for-jams.md) (covers, TH-V1), [ADR-0023](../../docs/decisions/ADR-0023-one-order-at-the-order-point.md) (the order point; bench after it), [ICD-03](../../docs/interfaces/ICD-03-motion.md) section 6 (calibration, TH-H4's remedy, TH-H5)
+- [ADR-0002](../../docs/decisions/ADR-0002-pick-head.md) (roller-feeder triggers), [ADR-0016](../../docs/decisions/ADR-0016-bin-module-mechanics.md) (tray numbers), [ADR-0017](../../docs/decisions/ADR-0017-demo-is-the-blueprint.md) (the blueprint's checks as G2 evidence), [ADR-0009](../../docs/decisions/ADR-0009-run-lock.md) and [ADR-0010](../../docs/decisions/ADR-0010-parallel-lanes-and-chaining.md) (run lock)
+- [`meta/PHASES.md`](../../meta/PHASES.md), [`release/MANIFEST.md`](../../release/MANIFEST.md), [`docs/risks.md`](../../docs/risks.md) (RK-01, RK-12, RK-20, RK-24), [`docs/interfaces/README.md`](../../docs/interfaces/README.md) conflicts 7 and 12
+- Other lanes' results quoted: findings [T-0019](../app/findings/T-0019.md) (move counts), [T-0082](../sim/findings/T-0082.md) and `simulation/twin/TIMES.md` (the twin's clock), [T-0073](../vision/findings/T-0073.md) (recognition in CI), [T-0098](../fw/findings/T-0098.md) (calibration), [T-0104](../sim/findings/T-0104.md) and [T-0109](../fw/findings/T-0109.md) (the touch)
 
 ## What is proven, and how
 
-_Each claim the lane relies on, with how it was shown: test, CI job, simulation run, verified source, or bench result._
+| Claim | How it was shown | Tag |
+| --- | --- | --- |
+| The arithmetic behind every threshold (bounds, chances, times, false alarms) | `python3 lanes/qa/thresholds_calc.py`, re-run by T-0113 on 2026-12-05; the figures quoted above match its output | [measured: R-20261205-0931-worker] arithmetic on [assumed] inputs |
+| On the configured limits the machine misses both of your times; with the two-speed touch it meets them except into an empty wall or to the bottom level only | the twin's clock, held to Klipper's own planner in CI (finding T-0082); `TIMES.md` | [derived from assumed limits]; not the machine |
+| At the allowed fault rates, no wrong pocket went unmarked in the twin at touch noise up to 0.05 mm (20 runs); at 2 % doubles without on-the-spot repair, 17 of 36 pockets end suspect | simulation, `thresholds_calc.py --twin`; not re-run today | [measured: twin, finding T-0020]; says nothing about suction, friction or curl |
+| A malformed task file turns the `board` check red | a deliberately broken task on PR #31, then reverted | [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/46746401436, 2026-12-01] |
+| The `board` and `demo` checks are green on `main` at 3d14d0d | check runs read by T-0113 | [verified: links in decision 3, 2026-12-05] |
+| Recognition is confidently wrong about the printing 0 times in 2,800 | `vision real` CI on scans, a 3,478-image sample index, x86 | [measured: finding T-0073]; not photographs, not the Pi |
+| The service's rules for doubles, jams and drops | 80 tests against the twin, enclosed wall by default (T-0092) | [measured: R-20261205-0931-worker] |
+| **Not proven:** every pass mark is the right number; any pick, touch, tray, print or timing behaviour of real hardware; that a first-time builder can follow the guide | — | all [assumed]; no bench result exists |
 
 ## Judgment calls
 
-_Choices made on Tyler's behalf that he may want to override: what was chosen, the alternative, the cost to switch._
+Already in `human/REVIEW.md` from finding T-0020:
+
+| Call | Chose | Alternative | Cost to switch later |
+| --- | --- | --- | --- |
+| C-42 What "overnight" means | 10 hours, which sets 15 s per move | 8 h or 12 h | One number: 12 h relaxes the move to 18 s, 8 h tightens it to 12 s |
+| C-43 How often the machine may need you | 1 stop in 2,000 moves | 1 in 18,000 (a new deck untouched 9 times in 10) | None on paper; tighter makes a roller feeder more likely |
+| C-44 How often the catalog may be silently wrong | 1 in 10,000 moves | 1 in 30,000 | None on paper; it sets how long the MVP runs audited |
+| C-50 Double picks | 2 % allowed on the bench, if the software undoes a double on the spot | 0.2 % now | One row; fails more pick heads at B-002 |
+| C-51 Pick attempts before stopping | Three | Two | A software constant |
+| C-52 Review queue | Up to 10 % of an awkward test deck, aiming at 5 % | Aim at 2 %, accepting more confident-and-wrong risk | **Overtaken by C-106** (T-0090: `none` and `name_only` marked apart) |
+| C-53 Tray re-seating | Within ±0.25 mm, a third of the placing budget | ±0.5 mm or looser, leaning on the lead-in | **Overtaken by C-107** (T-0090: ±0.7 mm, ADR-0016) |
+| C-54 MVP acceptance numbers | Offered TH-S1 to TH-S5 for your G4 packet | Leave G4 to your sense of "works" | None; ignore them |
+
+New in this report (decision 3):
+
+| Call | Chose | Alternative | Cost to switch later |
+| --- | --- | --- | --- |
+| What the cold reader is given | Only the `release/` folder | The whole repository | None: a line in the review's instructions. The whole repository would hide gaps the guide leaves |
+| What counts as a blocking gap in the guide | A step that cannot be done from the words, part IDs and tools on the page | Anything the reader found unclear | None; a looser rule means more rework of the guide before G5 |
+| Guarding your gates and approvals | A CI check that fails a pull request ticking one without your recorded word | Keep relying on the synthesizer reading the diff | Delete one workflow |
+| The approval request this task's criteria ask for in `human/INBOX.md` | Not written: ADR-0014 retired it, and `human/REVIEW.md` is the synthesizer's page | Add a line to the inbox | One line |
 
 ## Waiting on the physical world
 
-_Bench requests and orders this lane needs, and the `[assumed]` values it is using until then._
+| Waiting on | What it settles | Assumed meanwhile |
+| --- | --- | --- |
+| B-004 (runnable now, 10 minutes) | Card thickness, which re-sets TH-H1 | 0.3048 mm, so 0.15 mm |
+| B-003 (runnable now) | TH-C1, TH-C2; the clearances every part uses | ±0.20 mm on 100 mm |
+| B-005 (runnable now; a week of loading) | TH-J1a to TH-J1c: whether the shelf carries a full upper bin | the CAD's estimate with the webs, 0.07 mm full (0.09 mm on the coupon) on `[assumed]` PLA; 0.40 mm without them |
+| The one order (G3), then B-001 and B-002 stage 1 | TH-R1a to TH-R5 on real photographs; TH-P8 to TH-P10 | every recognition and pick mark |
+| The same order, then B-002 stage 2 | TH-P1 to TH-P14, TH-H2 to TH-H5, TH-T4, TH-E1, TH-Y1 to TH-Y7; the touch speed, lift speed and vacuum time that decide TH-T1 | touch repeatability 0.030 mm; doubles 2 %; lift-rig cycle 8 s; the configuration's limits |
+| The first build (F4) | TH-V1 (b, c); the track's speed and acceleration | lid lifts at 7.0 N; the configuration's limits |
+| The built MVP (G4) | The two rate budgets and both time limits (TH-S1 to TH-S5) | 1 in 10,000; 1 in 2,000; 30 min per 100 filed; overnight |
+
+The lane itself needs no order. Open work that needs no hardware: the narrower cold read before the order (T-0138),
+the release checks proposed in finding T-0039 (T-0114 puts `check_guides.py` into CI), and whatever the fw tasks
+T-0129 (homing over-travel) and T-0137 (three-sample touch) propose back to this lane.

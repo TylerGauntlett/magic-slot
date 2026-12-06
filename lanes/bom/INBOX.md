@@ -32,3 +32,26 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0066: RK-26 now retires through T-0077 then T-0086 → see `lanes/sys/findings/T-0066.md`
 - from T-0030: the MVP (stage 3) order is not started and must not be placed before B-002 passes → see `lanes/sys/findings/T-0030.md`
 - from T-0037: (own lane) the register still lists S-001, S-028 and S-029 as if-not-owned though Tyler owns them (added to T-0086); the machine roll-up is T-0102 → see `lanes/bom/findings/T-0037.md`
+- from T-0103: the blueprint draws 8 springs S-016, 2 gantry kits S-024 and 7 switches against 2, 1 and 2 in the register, and there are no rows for motors, mast, screw, rails, belts, pulleys, idlers, chain, regulator, USB cable or beam. **A new register row now needs an entry or exclusion in `demo/components.json` or the `demo` check goes red** (T-0086) → see `lanes/demo/findings/T-0103.md`
+- from T-0090: B-002 stage 2 names S-020, S-023, S-026 and F-001 with no register row; S-019 retired; no 5 V lead in O-001; S-035 probably not needed (T-0077, T-0086) → see `lanes/qa/findings/T-0090.md`
+- from T-0079 and T-0106: rails are drawn 808 mm, not about 750; the top guide rail and track rail need `S-` IDs and a verified slot (T-0077) → see `lanes/cad/findings/T-0079.md`
+- from Tyler (R-20261204-2310-human-assist): (from Tyler's decision of 2026-12-04, not T-0082) he places one order, after the design is integration tested and the plans are final: O-002 is written as a parts list, never as a request for approval; see T-0119, T-0120 and the amended T-0086 → see `human/orders/order-01-bench.md`
+- from T-0093: the 2020 rail's second moment (6,900 mm⁴) is `[assumed]`; the top guide rail's stiffness breaks below 1,900 mm⁴: look it up with the rail's other dimensions (T-0077) → see `lanes/mech/findings/T-0093.md`
+- from T-0077: swap S-011 to SMC TU0425 (the registered Zoro tube is rated 15.9 mm bend radius and "Not Rated for Vacuum"); write rows S-036 to S-040 and S-015 ×5; Printed Solid's 2020 bar is end-of-life; F-001 has no in-stock source (T-0086) → see `lanes/bom/findings/T-0077.md`
+- from Tyler's overrides O-1 and O-2 (2026-12-05): magnets and their mates (T-0070, T-0124) and a screen (T-0125) will need register rows; next free ID S-041 → see `human/REVIEW.md` section 0
+- from T-0095: B-005, like B-003, needs calipers: one more reason to keep S-034 (optional line of O-001) → see `lanes/cad/findings/T-0095.md`
+- from T-0118: one order (ADR-0023): your report's "buy in stages", "you approve" and "O-001: your approval" wording is stale; T-0120 amended with per-line marks → see `lanes/sys/findings/T-0118.md`
+- from T-0127: the seller now sells 17HS19-2004S2 in place of S1; the belt idler has no register row; mast `bom_id` is S-023 in `cad/bought/__init__.py` → see `lanes/demo/findings/T-0127.md`
+- from T-0121: the top guide rail is drawn 808 mm; no new bought part (seats and prop are printed) → see `lanes/cad/findings/T-0121.md`
+- from the review of T-0086 (own lane): `order-01-bench.md` no longer matches the register (S-011, S-015, totals); two substitute prices untagged; M3 screws missing (T-0136) → see `sync/runs/R-20261205-0802-synth.md`
+- from T-0070: S-041 magnets ($10.99 a pack of 50, verified by T-0070) and S-042 reed sensors need register rows (T-0102 amended) → see `lanes/mech/findings/T-0070.md`
+- from T-0111: the demo refuses `[verified: release/bom/bom.csv …]` as evidence; no register row for GT2 pulleys, idlers, belts; S-015's ten cover the seven switches → see `lanes/demo/findings/T-0111.md`
+- from T-0125: the 5-inch Raspberry Pi Touch Display 2 needs a row (T-0143); Tyler's Pi is 4 GB, so no upgrade line → see `lanes/sys/findings/T-0125.md`
+- from T-0126: two MR52ZZ bearings and a 2 × 10 mm pin have no row; S-023's cut list becomes 800 + 800 + 236 mm and 800 mm is sold pre-cut (T-0102 amended) → see `lanes/mech/findings/T-0126.md`
+- from T-0124: S-041, one pack of 50 covers the 32 drawn magnets; twelve printed keepers and glue (T-0102 amended) → see `lanes/cad/findings/T-0124.md`
+- from T-0133: S-016 buys 2 springs, 8 are drawn (T-0102) → see `lanes/demo/findings/T-0133.md`
+- from T-0136 (review): F-005 corrected to $4.19; S-024 still Unavailable and S-020 On Demand, re-read first in T-0102; `LANE.md` next-ID line is stale; B-002 line 143 still says no tube states a vacuum rating (T-0102 amended) → see `lanes/bom/findings/T-0136.md`
+- from T-0052, T-0142, T-0117: rows wanted for a 24 V to 5 V regulator, two lever connectors, a USB-A to Micro-B data cable, the 457 mm display cable (Adafruit 1730, not 1731) and a check for a second microSD card (T-0143 amended) → see `lanes/elec/findings/T-0052.md`, `lanes/elec/findings/T-0142.md`
+- from T-0155: add the pinion and joint contacts, change S-023's cut list, drop belt, pulley and idler (T-0102 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0055: reach rail, steel flat, NEMA 11 (S-026 to 2 motors), pulley and idlers (T-0102 amended; T-0164 may change the rail) → see `lanes/mech/findings/T-0055.md`
+- from T-0069 and T-0147: S-041 magnets now 38 of 50; two MR52ZZ and a 2 × 10 mm pin (T-0102 amended) → see `lanes/mech/findings/T-0069.md`, `lanes/cad/findings/T-0147.md`

@@ -5,21 +5,35 @@ Drives the machine twin (`simulation/twin`) through a scripted session — intak
 retrieval of a buried card (dig, deliver, restore), one injected missed pick that the controller recovers
 from, and the retrieved tray popped open — and records every twin command as a frame. Nothing is drawn that the
 twin did not do (ADR-0017 decision 2.4): `--check` fails on a frame that is not a twin command, a twin signal, a
-person's action on the twin, or the catalog search. The frames, the wall geometry (taken from the twin's own
-parameters, nothing typed here) and the blueprint panel (each lane's deliverable, the shared numbers it owns and
+person's action on the twin, or the catalog search.
+
+The parts are not drawn by hand (ADR-0017 decision 2.1, T-0080): the page draws `assembly.json` and the meshes that
+`cad/build.py` writes into `cad/out/blueprint/` (CI: the `blueprint` artifact of the `cad` workflow). Every placed
+instance in that manifest is drawn where the manifest puts it, a part without a mesh as a hatched box marked "not
+designed yet", and the moving instances follow the axes the manifest names. See `assembly()`.
+
+The frames, the twin's numbers for the motion and the blueprint panel (each lane's deliverable, the shared numbers it owns and
 consumes, and how settled every part and number is: read from the lanes' reports, the interface documents and the
 CAD lock, see `blueprint()`) are inlined into `demo/template.html`, giving one
 self-contained page: `demo/dist/index.html`.
 
     python3 demo/build.py            # writes demo/dist/index.html and demo/dist/trace.json
-    python3 demo/build.py --check    # build, then fail if the trace breaks an invariant (used by CI)
+    python3 demo/build.py --check    # build, then fail if the trace or the parts break an invariant (used by CI)
+    python3 demo/build.py --blueprint DIR    # read assembly.json and meshes/ from DIR (default cad/out/blueprint)
+    python3 demo/build.py --collide FILE     # mark the replay's tightest move from the collision sweep's JSON (T-0083)
+    python3 demo/build.py --out DIR          # write the page somewhere other than demo/dist (used by the tests)
 
-Stdlib only, plus the twin's own imports.
+Stdlib only, plus the twin's own imports. If the blueprint folder is missing it is built with `cad/assembly.py`,
+which needs `pip install -r cad/requirements.txt`.
 """
 from __future__ import annotations
 
+import base64
+import csv
 import json
+import math
 import re
+import struct
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -29,6 +43,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "simulation" / "twin"))
 sys.path.insert(0, str(ROOT / "meta"))
 
+import movetime as M  # noqa: E402
 import params as P  # noqa: E402
 import twin as T  # noqa: E402
 import controller as C  # noqa: E402
@@ -62,6 +77,9 @@ SIGNALS = {"visible_printing": "photo"}
 PERSON = {"load": "load", "push_tray": "close", "pull_tray": "pull"}
 CATALOG = {"search"}
 OPS = set(COMMANDS) | set(SIGNALS.values()) | set(PERSON.values()) | CATALOG
+
+
+TRAVEL_OPS = ("goto_pocket", "goto_station", "tray_release", "park")   # twin commands that travel at travel height
 
 
 class Recorder:
@@ -116,7 +134,11 @@ class Recorder:
             "stacks": {str(p.pocket_id): [c.printing for c in p.stack] for p in self.t.pockets.values() if p.stack},
             "slide": {str(k): v for k, v in self.t.trays.items() if v},      # tray id -> mm out of the front face, from the twin
             "lodged": {str(p.pocket_id): len(p.lodged) for p in self.t.pockets.values() if p.lodged},
+            # where the twin says the retriever is, in its motion frame: the collision sweep replays these (T-0081)
+            "pose": {"x": round(self.t.x_mm, 3), "y": round(self.t.y_mm, 3), "level": self.t.level, "depth": round(self.t.depth_mm, 3)},
         })
+        if op in TRAVEL_OPS:      # the corners the twin travelled through, same frame as "pose": the page and the sweep replay them (T-0123)
+            self.frames[-1]["path"] = [[round(x, 3), round(y, 3), lv] for x, y, lv in self.t.path]
 
 
 def run_session() -> tuple[list[dict], dict, C.Controller]:
@@ -171,6 +193,7 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
     stats.update({
         "frames": len(rec.frames),
         "machine_seconds": round(twin.clock_s),
+        "time_by": {kind: round(s, 1) for kind, s in sorted(twin.time_by.items(), key=lambda kv: -kv[1])},
         "picks": ctl.picks,
         "retries": ctl.retries,
         "cards": twin.count(),
@@ -182,7 +205,20 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
     return rec.frames, stats, ctl
 
 
+def kinematics() -> dict:
+    """Where the cup is in the manifest's frame, from the twin's numbers (the same expressions as cad/assembly.py).
+    The page moves every instance by the cup's displacement from `park_mm` along the axes the manifest names."""
+    well = -(P.WELL_TO_FIRST_COLUMN_MM - P.PITCH_X_MM / 2)                 # well centre
+    lip = P.POCKET_WALL_TOP_MM + P.CARD_CLEARANCE_MM + 0.3                 # cup lip (top of a held card) when travelling, level 0
+    return {
+        "park_mm": [round(v, 3) for v in (well, P.REAR_ROW_Y_BIN_MM + P.REACH_HOME_TO_REAR_ROW_MM, lip)],     # the manifest's reference pose
+        "travel_lip_mm": round(lip, 3),
+        # demo/components.json gives its riding parts at this same pose since T-0110: one frame, one park pose
+    }
+
+
 def geometry() -> dict:
+    """The twin's numbers the page needs for the motion and the text. Part geometry is not here: see assembly()."""
     pockets = []
     layout = P.ENCLOSED_LAYOUT
     for p in T.default_pockets(layout=layout, with_station=True):     # the two station positions are drawn, though they are not pockets
@@ -196,8 +232,11 @@ def geometry() -> dict:
         "card": [63.5, 88.9, P.CARD_THICKNESS_MM],       # design card, ADR-0012 [assumed until B-004]
         "travel": [P.TRAVEL_X_MM, P.TRAVEL_Y_MM, P.TRAVEL_Z_MM],
         "blocks": [P.BLOCKS_WIDE, P.BLOCKS_HIGH, P.POCKET_COLS_PER_BLOCK, P.POCKET_ROWS_PER_BLOCK],
-        "seconds_per_move": P.Params(faults=P.FaultRates()).seconds_per_move,
-        "speeds": [P.TRACK_SPEED_MM_S, P.LIFT_SPEED_MM_S],
+        # Machine time (T-0082): every command is timed by simulation/twin/movetime.py from its distance and these limits,
+        # read from simulation/klipper/config/machine.cfg; all [assumed] until B-002 stage 2 (movetime.LIMIT_TAGS)
+        "timing": {"accel": M.LIMITS.max_accel, "lift_accel": M.LIMITS.max_z_accel, "touch": M.LIMITS.touch_speed,
+                   "photo": M.photo_s(), "grip": M.grip_s(), "release": M.release_s()},
+        "speeds": [M.LIMITS.max_velocity, M.LIMITS.max_z_velocity],
         "station": list(layout.station),                   # ADR-0013 in the enclosed layout (ADR-0015)
         "enclosure": {"corridor": P.ENCLOSURE_CORRIDOR_MM, "shell": P.ENCLOSURE_SHELL_MM, "base": P.ENCLOSURE_BASE_MM,
                       "tower": P.ENCLOSURE_TOWER_MM, "endcap": P.ENCLOSURE_ENDCAP_MM, "well": P.WELL_X_MM,   # ADR-0016
@@ -207,6 +246,260 @@ def geometry() -> dict:
         "eject": P.TRAY_EJECT_MM,
         "source": "simulation/twin/params.py (all [assumed] until bench results)",
     }
+
+
+# ---- the parts: cad's assembly manifest and meshes (T-0079, T-0080, ADR-0017 decision 2.1) ------------------------------
+# Nothing about a part's shape or place is typed in this lane. The page gets the manifest as it is, each mesh as its
+# raw vertex and index buffers, and three things only this lane knows (demo/blueprint.json): which pieces count as
+# covers for the Shell-off view, who owns a part, and which bought parts demo/components.json also places.
+
+ASSEMBLY_DIR = ROOT / "cad" / "out" / "blueprint"
+ASSEMBLY_SCHEMA = 1
+MODEL_MAX_BYTES = 60_000    # one bought part's mesh (ADR-0026 decision 6): outline and mating features, no threads or lettering
+MODELS_MAX_BYTES = 1_500_000   # all bought parts' meshes together
+PAGE_MAX_BYTES = 3_000_000  # the whole page, meshes inlined
+MESH_TOL_MM = 0.15          # a mesh must fill its part's stated box to this (the meshes are cut at 0.1 mm chord error)
+
+
+def read_glb(data: bytes) -> dict:
+    """One mesh from a binary glTF 2.0 file as cad/assembly.py writes them: positions, triangle indices, base colour."""
+    magic, version, total = struct.unpack_from("<4sII", data, 0)
+    if magic != b"glTF" or version != 2 or total != len(data):
+        raise ValueError("not a binary glTF 2.0 file")
+    n, kind = struct.unpack_from("<I4s", data, 12)
+    if kind != b"JSON":
+        raise ValueError("first chunk is not JSON")
+    doc = json.loads(data[20:20 + n])
+    m, kind = struct.unpack_from("<I4s", data, 20 + n)
+    if kind != b"BIN\0":
+        raise ValueError("second chunk is not BIN")
+    blob = data[28 + n:28 + n + m]
+    prim = doc["meshes"][0]["primitives"][0]
+
+    def view(index, component, kind_):
+        acc = doc["accessors"][index]
+        if acc["componentType"] != component or acc["type"] != kind_:
+            raise ValueError(f"accessor {index} is not {kind_} of type {component}")
+        bv = doc["bufferViews"][acc["bufferView"]]
+        width = 12 if kind_ == "VEC3" else 4
+        start = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+        return blob[start:start + acc["count"] * width], acc["count"]
+
+    pos, n_pos = view(prim["attributes"]["POSITION"], 5126, "VEC3")
+    idx, n_idx = view(prim["indices"], 5125, "SCALAR")
+    material = doc["materials"][prim["material"]]
+    return {"positions": pos, "indices": idx, "vertices": n_pos, "triangles": n_idx // 3,
+            "colour": material["pbrMetallicRoughness"]["baseColorFactor"]}
+
+
+def mesh_bbox_mm(positions: bytes) -> list:
+    """Bounding box of a mesh in the manifest's frame: wall (x, y, z) mm = glTF (x, -z, y) * 1000."""
+    v = struct.unpack(f"<{len(positions) // 4}f", positions)
+    xs, ys, zs = v[0::3], v[1::3], v[2::3]
+    return [[min(xs) * 1000, -max(zs) * 1000, min(ys) * 1000], [max(xs) * 1000, -min(zs) * 1000, max(ys) * 1000]]
+
+
+def ensure_assembly(folder: Path) -> None:
+    """Build the manifest and meshes if they are not there (a session or a laptop; CI downloads the artifact)."""
+    if (folder / "assembly.json").exists():
+        return
+    try:
+        import build123d  # noqa: F401
+    except ImportError:
+        sys.exit(f"demo: no {folder / 'assembly.json'}. The page draws cad's parts, so it needs them built first:\n"
+                 "  pip install -r cad/requirements.txt && python3 cad/assembly.py\n"
+                 "or download the `blueprint` artifact of the cad workflow and pass --blueprint DIR.")
+    sys.path.insert(0, str(ROOT / "cad"))
+    import assembly as cad_assembly
+    print(f"demo: building {folder} with cad/assembly.py (about half a minute)")
+    cad_assembly.export(folder)
+
+
+def models_win(twice: list, parts: dict, by_id: dict) -> None:
+    """A part with a model is drawn by the manifest, whatever else names it: a second statement of its place is a
+    conflict to list, never a reason to fall back to a box (ADR-0026 decision 4). T-0110 marks who draws a pair
+    (`drawn_by`); before it merges no pair carries that key and this changes nothing."""
+    for t in twice:
+        if t.get("drawn_by") == "component" and parts[by_id[t["instance"]]["part"]].get("model"):
+            t["drawn_by"] = "manifest"
+
+
+MOVED_BY = {"down": "the cup is on a stack (the frame's `down`)", "slide": "a tray's slide out of its bin (the frame's `slide`)",
+            "op": "the frame's command (`op`)"}
+
+
+def loose_models(folder: Path, models: dict, comps: dict | None) -> tuple[dict, list]:
+    """Models of bought parts that only demo/components.json places (ADR-0026 decision 4, T-0133): read their meshes,
+    hold each to the size budget and its stated box, and hold every component that names one to the model's outline.
+    Returns (models with mesh data, problems)."""
+    problems, out = [], {}
+    for name, m in models.items():
+        if not TAG.search(m.get("evidence", "")) or not (ROOT / m.get("file", "?")).is_file():
+            problems.append(f"model {name}: no source file in cad/bought or no evidence tag")
+        m = dict(m, bodies={})
+        for body, b in (models[name].get("bodies") or {}).items():
+            b = dict(b)
+            if b["mesh_bytes"] > MODEL_MAX_BYTES:
+                problems.append(f"model {name}: its {body} mesh is {b['mesh_bytes']} bytes, over the {MODEL_MAX_BYTES} a bought part may take (ADR-0026 decision 6)")
+            path = folder / b["mesh"]
+            try:
+                mesh = read_glb(path.read_bytes())
+            except (OSError, ValueError, KeyError, IndexError, struct.error) as exc:
+                problems.append(f"model {name}: {b['mesh']} cannot be read ({exc})")
+                continue
+            got = mesh_bbox_mm(mesh["positions"])
+            if max(abs(g - w) for gs, ws in zip(got, b["bbox_mm"]) for g, w in zip(gs, ws)) > MESH_TOL_MM:
+                problems.append(f"model {name}: its {body} mesh spans {[[round(v, 2) for v in c] for c in got]}, the manifest says {b['bbox_mm']}")
+            b["mesh_data"] = {"positions": base64.b64encode(mesh["positions"]).decode(), "indices": base64.b64encode(mesh["indices"]).decode(),
+                              "triangles": mesh["triangles"]}
+            b["colour"] = mesh["colour"]
+            m["bodies"][body] = b
+        if "body" not in m["bodies"]:
+            problems.append(f"model {name}: no body mesh")
+        out[name] = m
+    for e in (comps or {}).get("components", []):
+        name = e.get("model")
+        if name is None:
+            if e.get("moved_by"):
+                problems.append(f"{e['id']}: moved_by needs a model with a moving body")
+            continue
+        m = out.get(name)
+        if m is None:
+            problems.append(f"{e['id']}: names model {name!r}, which cad/bought does not build (LOOSE in cad/bought/__init__.py)")
+            continue
+        env, size, spring = m["envelope_mm"], e["size_mm"], "body" in m.get("moves", {})
+        if None in size:
+            problems.append(f"{e['id']}: a part drawn from a model states its size")
+            continue
+        # the component's box is the model's outline; a spring's length is where it sits between solid and free
+        fixed = 2 if spring else 3
+        if any(abs(a - b) > MESH_TOL_MM for a, b in zip(size[:fixed], env[:fixed])):
+            problems.append(f"{e['id']}: its box {size} is not model {name}'s outline {env}")
+        if spring and not m["moves"]["body"]["solid_mm"] <= size[2] <= m["moves"]["body"]["free_mm"]:
+            problems.append(f"{e['id']}: drawn {size[2]} mm long, outside model {name}'s solid and free lengths")
+        mb = e.get("moved_by")
+        if mb is not None:
+            if mb.get("by") not in MOVED_BY or not TAG.search(mb.get("tag", "")):
+                problems.append(f"{e['id']}: moved_by must say by one of {sorted(MOVED_BY)} and carry an evidence tag")
+            if mb.get("by") == "slide" and not mb.get("tray"):
+                problems.append(f"{e['id']}: moved by a tray's slide, but names no tray")
+            if mb.get("by") == "op" and mb.get("op") not in COMMANDS:
+                problems.append(f"{e['id']}: moved by command {mb.get('op')!r}, which is not a twin command")
+            if spring and mb.get("by") == "down" and not 0 < mb.get("mm", 0) < size[2] - m["moves"]["body"]["solid_mm"]:
+                problems.append(f"{e['id']}: a spring moved by the cup needs the plunger's travel in mm, within its room to solid")
+    return out, problems
+
+
+def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[dict, list]:
+    """The manifest as the page draws it, and the problems `--check` fails on."""
+    cfg = json.loads((ROOT / "demo" / "blueprint.json").read_text())
+    doc = json.loads((folder / "assembly.json").read_text())
+    problems = []
+    if doc.get("schema") != ASSEMBLY_SCHEMA or doc.get("units") != "mm":
+        return doc, [f"assembly.json is schema {doc.get('schema')} in {doc.get('units')}; this page reads schema {ASSEMBLY_SCHEMA} in mm"]
+    parts, placed_by_part = doc["parts"], {}
+    ids = [i["id"] for i in doc["instances"]]
+    problems += [f"assembly.json: duplicate instance id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
+    for inst in doc["instances"]:
+        if inst["part"] not in parts:
+            problems.append(f"instance {inst['id']} names part {inst['part']!r}, which the manifest does not list")
+            continue
+        if inst["position_mm"] is not None:
+            placed_by_part[inst["part"]] = placed_by_part.get(inst["part"], 0) + 1
+        if any(inst["rotation_deg"]):
+            problems.append(f"instance {inst['id']} is rotated; the page draws translations only (all were zero at T-0079)")
+        for axis in inst["moves_with"] or []:
+            if axis not in doc["axes"]:
+                problems.append(f"instance {inst['id']} moves with {axis!r}, which is not one of the manifest's axes")
+        turns = inst.get("turns")                    # ADR-0026: a shaft, turned by the twin's travel on one axis
+        if turns and (turns.get("with") not in doc["axes"] or not turns.get("mm_per_turn") or not any(turns.get("about") or [])
+                      or (inst["position_mm"] is not None and not turns.get("through_mm"))):
+            problems.append(f"instance {inst['id']} turns, but not with a manifest axis, a travel per turn, a direction and a point on its axis")
+    for name, part in parts.items():
+        part["instances"] = sum(i["part"] == name for i in doc["instances"])
+        part["placed"] = placed_by_part.get(name, 0)
+        part["mesh_data"] = None
+        if part["fidelity"] not in ("designed", "placeholder"):
+            problems.append(f"part {name}: fidelity {part['fidelity']!r} is neither designed nor placeholder")
+        model = part.get("model")                    # ADR-0026: a bought part drawn as it really is, from cad/bought
+        if model and (part["kind"] != "bought" or part["mesh"] is None or not TAG.search(model.get("evidence", ""))
+                      or not (ROOT / model.get("file", "?")).is_file()):
+            problems.append(f"part {name} has a model block but is not a bought part with a mesh, a source file and tagged dimensions")
+        if model and part.get("mesh_bytes", 0) > MODEL_MAX_BYTES:
+            problems.append(f"part {name}: its model's mesh is {part['mesh_bytes']} bytes, over the {MODEL_MAX_BYTES} a bought part may take (ADR-0026 decision 6)")
+        if part["mesh"] is None:
+            if part["fidelity"] == "designed":
+                problems.append(f"part {name} is marked designed but has no mesh")
+            continue
+        path = folder / part["mesh"]
+        if not path.exists():
+            problems.append(f"part {name}: mesh {part['mesh']} is not in {folder}")
+            continue
+        try:
+            mesh = read_glb(path.read_bytes())
+        except (ValueError, KeyError, IndexError, struct.error) as exc:
+            problems.append(f"part {name}: {part['mesh']} cannot be read ({exc})")
+            continue
+        got, want = mesh_bbox_mm(mesh["positions"]), part["bbox_mm"]
+        off = max(abs(g - w) for gs, ws in zip(got, want) for g, w in zip(gs, ws))
+        if off > MESH_TOL_MM:
+            problems.append(f"part {name}: its mesh spans {[[round(v, 2) for v in c] for c in got]}, the manifest says {want}")
+        part["mesh_data"] = {"positions": base64.b64encode(mesh["positions"]).decode(), "indices": base64.b64encode(mesh["indices"]).decode(),
+                             "triangles": mesh["triangles"]}
+        part["colour"] = mesh["colour"]
+    # the pockets the replay files cards in must be the twin's, or the cards would be drawn in the wrong place
+    twin_pockets = {p.pocket_id: p for p in T.default_pockets(layout=P.ENCLOSED_LAYOUT, with_station=True)}
+    mine = {p["id"]: p for p in doc["pockets"]}
+    if set(mine) != set(twin_pockets):
+        problems.append(f"manifest and twin disagree on which pockets exist: {sorted(set(mine) ^ set(twin_pockets))}")
+    for pid in sorted(set(mine) & set(twin_pockets)):
+        t, m = twin_pockets[pid], mine[pid]
+        if (t.role, t.level, bool(t.tray)) != (m["role"], m["level"], m["tray"] is not None):
+            problems.append(f"pocket {pid}: twin says {(t.role, t.level, bool(t.tray))}, manifest {(m['role'], m['level'], m['tray'] is not None)}")
+        if m["tray"] is not None and m["tray"] not in ids:
+            problems.append(f"pocket {pid} sits on tray {m['tray']!r}, which is not an instance")
+    # what only this lane knows
+    doc["covers"] = [n for n in cfg["shell_off_hides"] if n in parts]
+    for name in cfg["shell_off_hides"]:
+        if name not in parts:
+            problems.append(f"blueprint.json shell_off_hides names {name!r}, which is not a part in the manifest")
+    # bought parts that cad's manifest and demo/components.json both name (T-0110). A part whose `cad` reference is the
+    # manifest instance is drawn by the manifest, with the component's BOM id on its click card. A part placed from a
+    # retriever envelope is drawn by the component, and the manifest's older placeholder for it is hidden; if the two
+    # cad sources put it in different places, that is listed as a conflict until cad registers the retriever (T-0112).
+    comp_by_id = {e["id"]: e for e in (comps or {}).get("components", [])}
+    twice = []
+    by_id = {i["id"]: i for i in doc["instances"]}
+    for inst_id, comp_ids in cfg["stated_twice"].items():
+        for cid in comp_ids:
+            if comps is not None and cid not in comp_by_id:
+                problems.append(f"blueprint.json stated_twice names {cid!r}, which is not a part in demo/components.json")
+        inst = by_id.get(inst_id)
+        if inst is None or inst["position_mm"] is None:
+            continue                                    # the manifest does not place it (any more): components.json draws it
+        lo, hi = parts[inst["part"]]["bbox_mm"]
+        centre = [inst["position_mm"][k] + (lo[k] + hi[k]) / 2 for k in range(3)]
+        for cid in comp_ids:
+            e = comp_by_id.get(cid)
+            if e is None or e.get("position_mm") is None:
+                continue
+            ref = (e.get("cad") or {}).get("ref", "")
+            drawn_by = "manifest" if ref == f"instance:{inst_id}" else "component"
+            offset = [round(t - c, 1) for t, c in zip(e["position_mm"], centre)] if drawn_by == "component" else [0.0, 0.0, 0.0]
+            twice.append({"instance": inst_id, "component": cid, "drawn_by": drawn_by, "ref": ref, "offset_mm": offset,
+                          "manifest_size_mm": [round(h - l, 1) for l, h in zip(lo, hi)], "component_size_mm": e["size_mm"]})
+    doc["stated_twice"] = twice
+    doc["folder"] = str(folder.relative_to(ROOT)) if folder.is_relative_to(ROOT) else str(folder)
+    loose, loose_problems = loose_models(folder, doc.get("models") or {}, comps)
+    problems += loose_problems
+    doc["loose_models"] = loose
+    doc["models"] = sorted(n for n, p in parts.items() if p.get("model"))
+    doc["model_bytes"] = sum(parts[n].get("mesh_bytes", 0) for n in doc["models"]) + sum(
+        b["mesh_bytes"] for m in loose.values() for b in m["bodies"].values())
+    if doc["model_bytes"] > MODELS_MAX_BYTES:
+        problems.append(f"the bought parts' meshes total {doc['model_bytes']} bytes, over the {MODELS_MAX_BYTES} budget (ADR-0026 decision 6)")
+    models_win(twice, parts, by_id)
+    return doc, problems
 
 
 # ---- the blueprint panel (T-0084, ADR-0017 decision 3) -------------------------------------------------------------
@@ -300,8 +593,8 @@ def numbers_from_bom(text: str) -> list[dict]:
     return out
 
 
-def blueprint() -> tuple[dict, list[str]]:
-    """The panel's data and the problems `--check` fails on."""
+def blueprint(asm: dict | None = None) -> tuple[dict, list[str]]:
+    """The panel's data and the problems `--check` fails on. `asm` is cad's assembly manifest: the part table."""
     cfg = json.loads((ROOT / "demo" / "blueprint.json").read_text())
     all_lanes, problems = sorted(board.lanes()), []
     tasks, _ = board.load()
@@ -340,30 +633,41 @@ def blueprint() -> tuple[dict, list[str]]:
             n["level"], n["tagged"] = level_of(n["tag"])
         src["url"] = REPO_URL + src["path"]
 
-    # parts: designed when the named CAD part is in the geometry lock, proven when its bench request says it passed
+    # parts: every part in cad's assembly manifest (T-0080). Designed when the manifest says so (drawn in cad/ and
+    # passing its checks), proven when the bench request named for its kind says it passed, otherwise concept.
     lock = json.loads((ROOT / "cad" / "manifest.lock.json").read_text())
     bench = {}
     for path in (ROOT / "human" / "bench").glob("B-*.md"):
         status = re.search(r"Status: ([^\n·]+)", path.read_text())
         bench[path.name[:5]] = status.group(1).strip() if status else "?"
-    parts = []
-    for part in cfg["parts"]:
-        p = dict(part)
+    owners, parts = cfg["part_owner"], []
+    for name in set(owners["overrides"]) | set(cfg["part_labels"]):
+        if asm is not None and name not in asm["parts"]:
+            problems.append(f"blueprint.json names part {name!r}, which is not in the assembly manifest")
+    for b in cfg["part_bench"].values():
+        if b not in bench:
+            problems.append(f"blueprint.json names bench request {b}, which does not exist")
+    for name, part in sorted((asm or {"parts": {}})["parts"].items()):
+        source = part["source"].split(" ")[0]
+        p = {"id": name, "label": cfg["part_labels"].get(name) or (part["note"].split(";")[0] if part["note"] else name.replace("_", " ")),
+             "kind": part["kind"], "owner": owners["overrides"].get(name, owners[part["fidelity"]]), "source": source,
+             "cad": Path(part["print_file"]).stem if part.get("print_file") else None,
+             "bench": cfg["part_bench"].get(f"{part['kind']} {part['fidelity']}"),
+             "instances": part["instances"], "drawn": part["placed"] > 0}
         if p["owner"] not in all_lanes:
-            problems.append(f"part {p['id']} has no owner lane (got {p['owner']!r})")
+            problems.append(f"part {name} has no owner lane (got {p['owner']!r})")
+        if not (ROOT / source).exists():
+            problems.append(f"part {name} names source {source}, which does not exist")
         if p["cad"] and p["cad"] not in lock:
-            problems.append(f"part {p['id']} names CAD part {p['cad']!r}, which is not in cad/manifest.lock.json")
-        if not (ROOT / p["source"]).exists():
-            problems.append(f"part {p['id']} names source {p['source']}, which does not exist")
-        if p.get("bench") and p["bench"] not in bench:
-            problems.append(f"part {p['id']} names bench request {p['bench']}, which does not exist")
-        p["bench_status"] = bench.get(p.get("bench"), "")
-        p["level"] = "proven" if "pass" in p["bench_status"].lower() else "designed" if p["cad"] in lock else "concept"
-        p["size"] = " × ".join(f"{v:g}" for v in lock[p["cad"]]["size_mm"]) + " mm" if p["cad"] in lock else ""
-        p["url"], p["drawn"] = REPO_URL + p["source"], p.get("drawn", True)
+            problems.append(f"part {name} names print file {p['cad']!r}, which is not in cad/manifest.lock.json")
+        p["bench_status"] = bench.get(p["bench"], "")
+        p["level"] = "proven" if "pass" in p["bench_status"].lower() else "designed" if part["fidelity"] == "designed" else "concept"
+        lo, hi = part["bbox_mm"]
+        p["size"] = " × ".join(f"{h - l:g}" for l, h in zip(lo, hi)) + " mm"
+        p["url"] = REPO_URL + source
         parts.append(p)
     named = {p["cad"] for p in parts if p["cad"]} | set(cfg["not_machine_parts"])
-    undrawn = sorted(set(lock) - named)          # drawn in cad/ since this table was written: shown on the page, not a failure
+    undrawn = sorted(set(lock) - named) if asm is not None else []   # in cad/parts but not in the manifest: shown on the page, not a failure
 
     task_url = {path.name[:6]: REPO_URL + f"tasks/{path.name}" for path in (ROOT / "tasks").glob("T-*.md")}
     lanes_out = []
@@ -401,6 +705,325 @@ def blueprint() -> tuple[dict, list[str]]:
     return data, problems
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# The full build (T-0103, ADR-0022): every bought and electrical part, from demo/components.json.
+
+COMPONENTS = ROOT / "demo" / "components.json"
+BOM = ROOT / "release" / "bom" / "bom.csv"
+TAG = re.compile(r"\[(verified: [^\]]+|measured: B-\d+|assumed)\]")
+RIDES = (None, "track", "lift", "reach")
+FIDELITY = ("concept", "designed", "proven")
+PART_KEYS = {"id", "bom_id", "name", "lane", "category", "shape", "size_mm", "size_tag", "position_mm", "rotation_deg",
+             "rides", "connects_to", "fidelity", "source", "replaced_by", "note", "outside"}
+FROM_CAD = {"position_mm", "rides", "fidelity"}       # worked out from cad for a part with a "cad" reference (T-0110)
+RIDE_OF = {(): None, ("X",): "track", ("X", "Z"): "lift", ("X", "Z", "Y"): "reach"}
+TOL_MM = 0.01
+CAD_POSITIONS = ROOT / "demo" / "cad_positions.json"     # generated by demo/cad_sync.py from cad/ (T-0110)
+PATH_KEYS = {"id", "bom_id", "name", "lane", "category", "kind", "diameter_mm", "size_tag", "points_mm", "closed", "rides",
+             "tail", "connects_to", "carries", "fidelity", "source", "replaced_by", "note"}
+
+
+def bom_rows(path: Path = BOM) -> dict:
+    with path.open(newline="") as f:
+        return {r["id"]: r for r in csv.DictReader(f)}
+
+
+def twin_frame() -> dict:
+    """The twin values the positions in components.json were worked out from. If one moves, the file is stale."""
+    return {"pitch_x": P.PITCH_X_MM, "pitch_y": P.PITCH_Y_MM, "pitch_z": P.PITCH_Z_MM, "corridor": P.ENCLOSURE_CORRIDOR_MM,
+            "base": P.ENCLOSURE_BASE_MM, "tower": P.ENCLOSURE_TOWER_MM, "endcap": P.ENCLOSURE_ENDCAP_MM, "well_x": P.WELL_X_MM,
+            "blocks_wide": P.BLOCKS_WIDE, "blocks_high": P.BLOCKS_HIGH, "head_drop": P.HEAD_DROP_MM,
+            "pocket_wall_top": P.POCKET_WALL_TOP_MM, "card_clearance": P.CARD_CLEARANCE_MM}
+
+
+def cad_positions() -> dict:
+    return json.loads(CAD_POSITIONS.read_text())
+
+
+def enclosure_box() -> tuple:
+    """Outside of the machine in cad's wall frame, as cad draws it (T-0110): (min, max) per axis."""
+    wall = cad_positions()["wall"]
+    return tuple((lo, lo + size) for lo, size in zip(wall["origin_to_outside_min_mm"], wall["outside_mm"]))
+
+
+def stale_against(asm: dict, cad: dict) -> list:
+    """demo/cad_positions.json and the manifest the page draws are both cad's; if they disagree, the snapshot is stale."""
+    problems = []
+    if asm.get("wall") != cad["wall"]:
+        problems.append("demo/cad_positions.json has another wall than assembly.json: run python3 demo/cad_sync.py")
+    for inst in asm.get("instances", []):
+        mine = cad["instances"].get(inst["id"])
+        if inst["position_mm"] is None or mine is None or mine["box"] is None:
+            continue
+        lo = asm["parts"][inst["part"]]["bbox_mm"][0]
+        if any(abs(p + l - b) > TOL_MM for p, l, b in zip(inst["position_mm"], lo, mine["box"][:3])):
+            problems.append(f"demo/cad_positions.json puts {inst['id']} elsewhere than assembly.json: run python3 demo/cad_sync.py")
+    return problems
+
+
+def cad_box(ref: str, cad: dict):
+    """(box [x0, y0, z0, x1, y1, z1], axis it rides, fidelity) of what cad calls `ref`, or None if cad does not place it."""
+    kind, _, name = ref.partition(":")
+    if kind == "envelope" and name in cad["envelopes"]:
+        env = cad["envelopes"][name]
+        return env["box"], env["rides"], "designed"          # drawn in cad/, checked by verify() and the collision sweep
+    if kind == "instance" and (cad["instances"].get(name) or {}).get("box"):
+        inst = cad["instances"][name]
+        return inst["box"], RIDE_OF.get(tuple(inst["moves_with"] or ())), "designed" if inst["fidelity"] == "designed" else "concept"
+    return None
+
+
+def place_from_cad(doc: dict, cad: dict) -> tuple[list, list]:
+    """Fill in position, size, axis and fidelity of every part cad places (T-0110). Returns (problems, misfits): a problem
+    fails the build (the file states something cad does not, or names a box cad has not got); a misfit is a part that
+    does not lie inside the box cad gives it, reported on the page like any other conflict."""
+    problems, misfits = [], []
+    for e in doc["components"] + doc["paths"]:
+        ref = (e.get("cad") or {}).get("ref")
+        if not ref:
+            continue
+        if not TAG.search(e["cad"].get("tag", "")):
+            problems.append(f"{e['id']}: its placement in cad's box has no evidence tag")
+        found = cad_box(ref, cad)
+        if found is None:
+            problems.append(f"{e['id']}: cad does not place {ref} (demo/cad_positions.json)")
+            continue
+        box, rides, fidelity = found
+        lo, hi = box[:3], box[3:]
+        if "points_mm" in e:                             # a run cad gives a box for: every point inside it
+            out = [pt for pt in e["points_mm"] if any(pt[k] < lo[k] - TOL_MM or pt[k] > hi[k] + TOL_MM for k in range(3))]
+            if out:
+                problems.append(f"{e['id']}: points {out} lie outside cad's {ref}")
+            if e.get("fidelity") not in (None, fidelity):
+                problems.append(f"{e['id']}: states fidelity {e['fidelity']!r}, cad says {fidelity!r}")
+            e["fidelity"] = fidelity
+            continue
+        if any(e["rotation_deg"]) and None in e["size_mm"]:
+            problems.append(f"{e['id']}: a rotated part cannot take its size from cad")
+            continue
+        size = [hi[k] - lo[k] if v is None else v for k, v in enumerate(e["size_mm"])]
+        at, off = e["cad"].get("at", [0.5, 0.5, 0.5]), e["cad"].get("offset_mm", [0.0, 0.0, 0.0])
+        pos = [round(lo[k] + at[k] * (hi[k] - lo[k]) + off[k], 3) for k in range(3)]
+        for key, value in (("position_mm", pos), ("rides", rides), ("fidelity", fidelity)):
+            mine = e.get(key)
+            if mine is None:
+                continue
+            same = all(abs(a - b) <= TOL_MM for a, b in zip(mine, value)) if key == "position_mm" else mine == value
+            if not same:
+                problems.append(f"{e['id']}: states {key} {mine}, cad says {value} ({ref}); cad's wins: delete the line or change cad")
+        e["size_mm"], e["position_mm"], e["rides"], e["fidelity"] = [round(v, 3) for v in size], pos, rides, fidelity
+        if e["cad"].get("inside", True):
+            half = extents(e)
+            out = [f"{'XYZ'[k]} by {max(lo[k] - (pos[k] - half[k]), pos[k] + half[k] - hi[k]):.2f} mm" for k in range(3)
+                   if pos[k] - half[k] < lo[k] - TOL_MM or pos[k] + half[k] > hi[k] + TOL_MM]
+            if out:
+                misfits.append({"id": e["id"], "ref": ref, "what": f"does not fit inside cad's {ref.split(':', 1)[1]} ({', '.join(out)})"})
+    for e in doc["components"] + doc["paths"]:
+        if not e.get("cad") and e.get("fidelity") == "designed":
+            problems.append(f"{e['id']}: 'designed' means its place is drawn in cad/; give it a cad reference or call it concept")
+    return problems, misfits
+
+
+def extents(part: dict) -> list:
+    """Half-extents of a part's axis-aligned box in the machine frame, after its (single-axis, 90-degree) rotation."""
+    sx, sy, sz = part["size_mm"]
+    rx, ry, rz = part["rotation_deg"]
+    if abs(rx) % 180 == 90:
+        sy, sz = sz, sy
+    if abs(ry) % 180 == 90:
+        sx, sz = sz, sx
+    if abs(rz) % 180 == 90:
+        sx, sy = sy, sx
+    return [sx / 2, sy / 2, sz / 2]
+
+
+VERIFIED_ANY = re.compile(r"\[verified\b[^\]]*\]")
+VERIFIED_FORM = re.compile(r"\[verified: https?://[^\s,\]]+, (\d{4}-\d{2}-\d{2})\]")
+LEADING_TAG = re.compile(r"\[(verified: https?://[^\s,\]]+, \d{4}-\d{2}-\d{2}|measured: B-\d+|assumed)\]")
+
+
+def strings(node, where=""):
+    """Every string in a JSON tree, with where it is."""
+    if isinstance(node, str):
+        yield where, node
+    elif isinstance(node, dict):
+        for k, v in node.items():
+            yield from strings(v, f"{where}.{k}" if where else k)
+    elif isinstance(node, list):
+        for k, v in enumerate(node):
+            yield from strings(v, f"{where}[{k}]")
+
+
+def tag_problems(doc: dict, today: str | None = None) -> list:
+    """Evidence tags mean what CLAUDE.md says (T-0111). Every `[verified …]` anywhere in the inventory cites a web page and
+    the date it was read, `[verified: <url>, <YYYY-MM-DD>]`, never a repo file, an ADR or 'by name'; a figure resting on
+    anything else is `[assumed]`. Every envelope's size_tag opens with its tag, so the page and the counts can read it.
+    Whether the URL is for that exact part is the author's honesty and the reviewer's check: a size borrowed from a
+    similar part is `[assumed]` with the part named in prose."""
+    import datetime
+    today = today or datetime.date.today().isoformat()
+    problems = []
+    for where, text in strings(doc):
+        for m in VERIFIED_ANY.finditer(text):
+            form = VERIFIED_FORM.fullmatch(m.group(0))
+            if not form:
+                problems.append(f"{where}: {m.group(0)[:70]!r} is not [verified: <url>, <YYYY-MM-DD>]; cite the page or call it [assumed]")
+            elif form.group(1) > today:
+                problems.append(f"{where}: verified on {form.group(1)}, a date still to come")
+    for e in doc["components"] + doc["paths"]:
+        if not LEADING_TAG.match(e.get("size_tag", "")):
+            problems.append(f"{e['id']}: size_tag must open with its evidence tag ([verified: <url>, <date>], [measured: B-xxx] or [assumed])")
+    return problems
+
+
+def tag_counts(doc: dict) -> dict:
+    """How many envelopes rest on a looked-up page, a bench measurement, or an assumption (by each size_tag's opening tag)."""
+    out = {"verified": 0, "measured": 0, "assumed": 0}
+    for e in doc["components"] + doc["paths"]:
+        m = LEADING_TAG.match(e.get("size_tag", ""))
+        if m:
+            out[m.group(1).split(":")[0]] += 1
+    return out
+
+
+def check_components(doc: dict, bom: dict) -> list:
+    """Problems that fail the build: a malformed entry, a number without an evidence tag, a BOM row nobody accounts for."""
+    problems = tag_problems(doc)
+    cats, lane_names = set(doc["categories"]), set(board.lanes())
+    ids = [e["id"] for e in doc["components"] + doc["paths"]]
+    problems += [f"duplicate id {i}" for i in sorted({i for i in ids if ids.count(i) > 1})]
+    box = enclosure_box()
+    for e in doc["components"] + doc["paths"]:
+        is_path = "points_mm" in e
+        missing = (PATH_KEYS if is_path else PART_KEYS) - set(e)
+        if missing:
+            problems.append(f"{e.get('id')}: missing {sorted(missing)}")
+            continue
+        if e["category"] not in cats:
+            problems.append(f"{e['id']}: unknown category {e['category']}")
+        if e["lane"] not in lane_names:
+            problems.append(f"{e['id']}: unknown lane {e['lane']}")
+        if e["fidelity"] not in FIDELITY:
+            problems.append(f"{e['id']}: fidelity {e['fidelity']}")
+        if e["rides"] not in RIDES:
+            problems.append(f"{e['id']}: rides {e['rides']}")
+        if not TAG.search(e["size_tag"]):
+            problems.append(f"{e['id']}: envelope has no evidence tag")
+        if not (ROOT / e["source"].split(" ")[0]).exists():
+            problems.append(f"{e['id']}: source file {e['source']} does not exist")
+        for other in e["connects_to"]:
+            if other not in ids:
+                problems.append(f"{e['id']}: connects to unknown {other}")
+        if is_path:
+            if len(e["points_mm"]) < 2 or any(len(p) != 3 for p in e["points_mm"]):
+                problems.append(f"{e['id']}: a path needs two or more X, Y, Z points")
+            if e["tail"] and (e["tail"]["rides"] not in RIDES[1:] or not 0 < e["tail"]["from"] < len(e["points_mm"])):
+                problems.append(f"{e['id']}: bad tail")
+            continue
+        if e["shape"] not in ("box", "cyl") or len(e["size_mm"]) != 3 or len(e["position_mm"]) != 3:
+            problems.append(f"{e['id']}: shape or size")
+        if sum(1 for r in e["rotation_deg"] if r) > 1 or any(r % 90 for r in e["rotation_deg"]):
+            problems.append(f"{e['id']}: rotate about one axis, in steps of 90 degrees")
+        if e["rides"] is None and not e["outside"]:
+            half = extents(e)
+            for axis, (lo, hi) in enumerate(box):
+                if e["position_mm"][axis] - half[axis] < lo - 0.01 or e["position_mm"][axis] + half[axis] > hi + 0.01:
+                    problems.append(f"{e['id']}: outside the enclosure along {'XYZ'[axis]}")
+    drawn = {e["bom_id"] for e in doc["components"] + doc["paths"] if e.get("bom_id")}
+    excluded = {x["bom_id"] for x in doc["excluded"]}
+    for x in doc["excluded"]:
+        if not x.get("reason"):
+            problems.append(f"excluded {x['bom_id']}: no reason")
+        if x["bom_id"] not in bom:
+            problems.append(f"excluded {x['bom_id']}: not a row of bom.csv")
+    problems += [f"{i}: both drawn and excluded" for i in sorted(drawn & excluded)]
+    for row_id, row in bom.items():                    # every BOM row is physical: tools and spares are excluded by name
+        if row_id not in drawn and row_id not in excluded:
+            problems.append(f"BOM row {row_id} ({row['part'][:50]}) is neither in demo/components.json nor in its excluded list")
+    stale = {k: (v, twin_frame().get(k)) for k, v in doc["frame"]["assumes"].items() if twin_frame().get(k) != v}
+    if stale:
+        problems.append(f"components.json was placed against twin values that have changed (file, twin): {stale}")
+    return problems
+
+
+def interferences(doc: dict) -> list:
+    """Pairs of part envelopes that overlap at some pose of the three axes. Reported on the page and in the finding,
+    never hidden (T-0103). Boxes only, at the ends of each axis; T-0081 replaces this with a check along every move."""
+    travel_z = (P.BLOCKS_HIGH - 1) * P.PITCH_Z_MM
+    low = -(P.POCKET_MOUTH_MM + P.CARD_CLEARANCE_MM + 0.3)             # cup lip from travel height down to an empty floor
+    poses = [(dx, dz, dy) for dx in (0.0, P.TRAVEL_X_MM) for dz in (low, 0.0, travel_z + low, travel_z) for dy in (0.0, -P.PITCH_Y_MM)]
+    parts = doc["components"]
+    linked = {frozenset((e["id"], o)) for e in parts for o in e["connects_to"]}
+    worst = {}
+    for dx, dz, dy in poses:
+        placed = []
+        for e in parts:
+            x, y, z = e["position_mm"]
+            if e["rides"]:
+                x += dx
+            if e["rides"] in ("lift", "reach"):
+                z += dz
+            if e["rides"] == "reach":
+                y += dy
+            placed.append((e, (x, y, z), extents(e)))
+        for i, (a, pa, ha) in enumerate(placed):
+            for b, pb, hb in placed[i + 1:]:
+                if a["rides"] == b["rides"] and a["rides"] is None and (dx, dz, dy) != poses[0]:
+                    continue                                           # two fixed parts: once is enough
+                if frozenset((a["id"], b["id"])) in linked:
+                    continue
+                depth = min(ha[k] + hb[k] - abs(pa[k] - pb[k]) for k in range(3))
+                if depth > 0.5 and depth > worst.get((a["id"], b["id"]), (0,))[0]:
+                    worst[(a["id"], b["id"])] = (round(depth, 1), {"track_mm": dx, "lift_mm": round(dz, 1), "reach_mm": dy})
+    return [{"a": a, "b": b, "overlap_mm": d, "pose": pose} for (a, b), (d, pose) in sorted(worst.items())]
+
+
+def components() -> tuple[dict, list]:
+    doc = json.loads(COMPONENTS.read_text())
+    bom = bom_rows()
+    cad = cad_positions()
+    problems, misfits = place_from_cad(doc, cad)
+    problems += check_components(doc, bom)
+    for e in doc["components"] + doc["paths"]:
+        e["bom"] = "none" if not e.get("bom_id") else "listed" if e["bom_id"] in bom else "allocated"
+    for e in doc["paths"]:
+        pts = e["points_mm"] + (e["points_mm"][:1] if e["closed"] else [])
+        e["length_mm"] = round(sum(math.dist(a, b) for a, b in zip(pts, pts[1:])))
+    doc["interferences"] = interferences(doc) if not problems else []
+    doc["misfits"] = misfits
+    doc["cad_conflicts"] = cad["conflicts"]            # cad's placeholders in the way of cad's own envelopes (cad_sync.py)
+    doc["enclosure"] = enclosure_box()
+    return doc, problems
+
+
+def template_problems(text: str) -> list:
+    """The page must not carry part geometry of its own (T-0080): every solid it builds takes its size from the data.
+    Fails on a box, cylinder, extrusion or shape built from typed numbers, and on a look-up of a part by its name."""
+    problems = []
+    for m in re.finditer(r"new THREE\.(Box|Cylinder|Cone|Extrude|Shape|Sphere)Geometry\(([^;]*?)\)[,;) ]", text):
+        typed = [n for n in re.findall(r"(?<![\w.])\d+(?:\.\d+)?", m.group(2)) if float(n) > 2 and n not in ("20", "32")]   # halves and facet counts
+        if typed:
+            problems.append(f"template.html builds a {m.group(1)} from typed numbers {typed}: sizes come from assembly.json or components.json")
+    for name in re.findall(r"""A\.parts(?:\.|\[["'])(\w+)""", text):
+        problems.append(f"template.html looks up the part {name!r} by name: it must draw whatever the manifest lists")
+    return problems
+
+
+def clearance(path: Path) -> dict | None:
+    """The collision sweep's result (simulation/blueprint/collide.py --json), for the page: the smallest clearance per
+    move class and the replay's tightest move with its frame, which the page marks (T-0083). None if there is no file."""
+    if not path.exists():
+        print(f"demo: no {path}; the page will not mark the tightest move")
+        return None
+    c = json.loads(path.read_text())
+    trace = [r for r in c.get("closest_by_class_and_envelope", []) if r.get("source") == "trace"]
+    tight = min(trace, key=lambda r: r["mm"]) if trace else None
+    if tight:
+        m = re.match(r"frame (\d+)", tight["move"])
+        tight = dict(tight, frame=int(m.group(1))) if m else None
+    return {"by_class": c.get("closest_by_class", {}), "interferences": len(c.get("interferences", [])), "tightest": tight}
+
+
 def commit() -> str:
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -409,31 +1032,65 @@ def commit() -> str:
 
 
 def main() -> int:
+    folder = Path(sys.argv[sys.argv.index("--blueprint") + 1]).resolve() if "--blueprint" in sys.argv else ASSEMBLY_DIR
+    ensure_assembly(folder)
     frames, stats, _ = run_session()
+    parts, part_problems = components()
+    asm, asm_problems = assembly(folder, parts)
     data = {
         "built": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "commit": commit(),
         "geometry": geometry(),
+        "kinematics": kinematics(),
+        "assembly": asm,
         "frames": frames,
         "stats": stats,
+        "components": parts,
         "names": NAMES,
         "gates": sorted(board.gates()),
     }
-    data["blueprint"], blueprint_problems = blueprint()
+    if "--collide" in sys.argv:
+        data["clearance"] = clearance(Path(sys.argv[sys.argv.index("--collide") + 1]))
+    data["blueprint"], blueprint_problems = blueprint(asm)
     share = data["blueprint"]["share"]
+    # every part on the page (T-0110): the manifest's parts, and every bought part the manifest does not draw for it
+    by_manifest = {t["component"] for t in asm.get("stated_twice", []) if t["drawn_by"] == "manifest"}
+    for e in parts["components"]:
+        if e["id"] not in by_manifest:
+            share["parts"][e["fidelity"]] = share["parts"].get(e["fidelity"], 0) + 1
+    hidden = {t["instance"] for t in asm.get("stated_twice", []) if t["drawn_by"] == "component"}
+    for name in {i["part"] for i in asm["instances"] if i["id"] in hidden}:
+        if all(i["id"] in hidden for i in asm["instances"] if i["part"] == name):      # none of its instances is drawn
+            level = next(p["level"] for p in data["blueprint"]["parts"] if p["id"] == name)
+            share["parts"][level] -= 1
     print("blueprint: " + "; ".join(f"{k} " + ", ".join(f"{v} {lv}" for lv, v in share[k].items()) for k in ("parts", "numbers"))
           + f"; {share['untagged']} numbers without an evidence tag")
-    out = ROOT / "demo" / "dist"
+    out = Path(sys.argv[sys.argv.index("--out") + 1]).resolve() if "--out" in sys.argv else ROOT / "demo" / "dist"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "trace.json").write_text(json.dumps(data, indent=1))
+    lean = dict(data, assembly={k: v for k, v in asm.items() if k != "parts"} | {
+        "parts": {n: {k: v for k, v in part.items() if k != "mesh_data"} for n, part in asm["parts"].items()},
+        "loose_models": {n: dict(m, bodies={b: {k: v for k, v in body.items() if k != "mesh_data"} for b, body in m["bodies"].items()})
+                         for n, m in asm.get("loose_models", {}).items()}})
+    (out / "trace.json").write_text(json.dumps(lean, indent=1))        # everything on the page but the mesh buffers
     html = (ROOT / "demo" / "template.html").read_text().replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))
     (out / "index.html").write_text(html)
     print(f"demo: {stats['frames']} frames, {stats['machine_seconds']} s of machine time, "
           f"{stats['picks']} picks ({stats['retries']} retried), catalog matches machine: {stats['catalog_matches_machine']}")
-    print(f"wrote {out / 'index.html'}")
+    print(f"full build: {len(parts['components'])} parts and {len(parts['paths'])} runs drawn, {len(parts['excluded'])} BOM rows excluded, "
+          f"{len(parts['interferences'])} envelope overlaps, {len(parts['misfits'])} misfits, {len(parts['cad_conflicts'])} conflicts in cad "
+          f"and {len(parts['known_conflicts'])} noted conflicts reported; {sum(1 for e in parts['components'] if e.get('cad'))} positions taken from cad; "
+          f"envelopes {', '.join(f'{v} {k}' for k, v in tag_counts(parts).items())} (T-0111)")
+    t = asm.get("totals", {})
+    print(f"parts: {t.get('instances')} instances of {t.get('parts')} parts from {asm.get('folder')} ({t.get('instances_designed')} designed, "
+          f"{t.get('instances_placeholder')} not designed yet, {t.get('instances_not_placed')} of those not placed), {t.get('mesh_files')} meshes; "
+          f"{len(asm.get('stated_twice', []))} bought parts named by both, drawn once")
+    print(f"wrote {out / 'index.html'} ({len(html) / 1e6:.2f} MB)")
 
     if "--check" in sys.argv:
-        problems = list(blueprint_problems)
+        problems = list(part_problems) + list(asm_problems) + list(blueprint_problems) + stale_against(asm, cad_positions())
+        problems += template_problems((ROOT / "demo" / "template.html").read_text())
+        if len(html) > PAGE_MAX_BYTES:
+            problems.append(f"the page is {len(html)} bytes, over the {PAGE_MAX_BYTES} budget (ADR-0026 decision 6)")
         if len(data["blueprint"]["lanes"]) != len(board.lanes()):
             problems.append("the blueprint does not list every lane")
         if not stats["catalog_matches_machine"]:

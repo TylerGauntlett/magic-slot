@@ -1,108 +1,192 @@
-# B-002: Pick rig — 500 pick-and-place cycles on one pocket
+# B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136 · Status: requested
 
-Nothing here is ordered. The bought items are a proposal for the G1 bench parts order and need Tyler's approval.
-Design background: `docs/decisions/ADR-0002-pick-head.md`. All lookups were made on 2026-12-01.
+Stages: stage 1 (hand rig) waits on bought parts (the O-001 list) and on five printed parts that are not drawn yet
+(T-0060). Stage 2 (lift rig) waits on bought parts (the O-002 list, written by T-0086), on its printed parts and on a
+cycle script. Tyler places one order for everything, at the order point (ADR-0023).
+
+Pass marks come from `lanes/qa/thresholds.md` (the `TH-` numbers); all are `[assumed]` until this test reports.
+Prices, sellers and substitutes for every `S-` part are in `release/bom/bom.csv`, read on 2026-12-04. Design
+background: `docs/decisions/ADR-0002-pick-head.md`. You do not need either file to run stage 1.
 
 ## Why
 
 Can one suction cup lift **exactly one** unsleeved card off a stack, every time, and put it down again? The whole
-storage concept (ADR-0001) depends on the answer. If the answer is no, we switch to a roller feeder per pocket
-before any wall is designed.
+storage concept (ADR-0001) depends on the answer. If the answer is no, we switch to a roller feeder per pocket.
 
-The test has two stages so the cheap half can run early:
+- **Stage 1, hand rig**: the head on a hand-held handle, no motors, no control board, no firmware. 100 picks per
+  variant. Answers "does the cup and post geometry separate cards at all" in an afternoon.
+- **Stage 2, lift rig**: the head on the real lift axis over one pocket. 500 automated cycles and the
+  measurements a hand cannot make: touch height, times, the lift holding, homing, the tray.
 
-- **Stage 1, hand rig**: the head on a hand-held handle, no motors. 100 picks. Answers "does the cup and post
-  geometry separate cards at all" within an hour of the parts arriving.
-- **Stage 2, lift rig**: the head on the real lift axis over one pocket. 500 automated cycles. Needs the lift
-  axis (T-0011), controller (T-0014) and printed parts (`cad`), which do not exist yet.
+## Stage 1: what you need
 
-## You need
+IDs: `S-` is a bought part with a row in `release/bom/bom.csv`; `P-` is a printed part.
 
-IDs follow ADR-0012: `S-` is a bought part, `P-` a printed part; the same part has the same ID in every bench request.
+Delivered by O-001:
 
-Vacuum parts (proposed order):
-
-| Item | ID | Printed or bought | Notes |
+| Item | ID | Qty | Notes |
 | --- | --- | --- | --- |
-| Bellows cup, 13 mm, 1.5 folds, silicone, M5 — Schmalz 10.01.06.00086 | S-005 | bought, qty 2 | $15.19 each [verified: https://www.zoro.com/schmalz-bellow-suction-cup-15-10010600086/i/G911938482, 2026-12-01]. One spare. Stock not shown on the page. |
-| Substitute cup, 16 mm bellows, silicone, M5 — SMC ZPT16BS-B5 | S-006 | bought, qty 1 | £15.34 [verified: https://uk.rs-online.com/web/p/pneumatic-suction-cups/7681662?gb=s, 2026-12-01]. In stock. Comparison arm. |
-| 24 V pump + 24 V 3-way valve, harnessed — Opulo LumenPnP Vacuum Pump and Valve Set | S-007 | bought, qty 1 | $40.00, about 2 weeks' lead time [verified: https://www.opulo.io/products/vacuum-pump-and-valve-set, 2026-12-01] |
-| Comparison pump, 4.5 V — Adafruit 4699 (ZR370-02PM) | S-008 | bought, qty 1 | $7.95, in stock [verified: https://www.adafruit.com/product/4699, 2026-12-01]. Optional arm. |
-| Comparison valve, 6 V 3-way — DFRobot DFR0866 | S-009 | bought, qty 1 | $4.00, in stock [verified: https://www.dfrobot.com/product-2373.html, 2026-12-01]. Optional arm. |
-| Pressure sensor — Adafruit 3965 MPRLS, 0–25 psi absolute, I2C | S-010 | bought, qty 1 | $29.95, in stock; 2.5 mm port, no tubing included [verified: https://www.adafruit.com/products/3965, 2026-12-01]. Read by the Pi. |
-| Tube, 4 mm OD × 2.5 mm ID polyurethane — Norgren PU2-0004025C | S-011 | bought, 1 reel (25 m) | £26.16 per reel; 1 in stock, more from 5 Jan 2027 [verified: https://uk.rs-online.com/web/p/air-hoses/2203913, 2026-12-01]. Only 2 m is used; a shorter length of the same size is fine. |
-| Fitting, M5 male to 4 mm push-in — RS PRO 176-1275 | S-012 | bought, 1 pack of 10 | £24.58 per pack; in stock [verified: https://uk.rs-online.com/web/p/pneumatic-fittings/1761275, 2026-12-01]. Cup end. Vacuum use is not stated on the page. |
-| Silicone tube, 3 mm ID × 5 mm OD, 1 m — Adafruit 4661 | S-013 | bought, qty 2 | $2.50 each, 38 in stock [verified: https://www.adafruit.com/products/4661, 2026-12-01]. Short sleeves to join tube to pump, valve and sensor ports. |
-| Y or T splitter joining valve, sensor and cup line | S-014 | bought, qty 1 | **Not yet sourced.** The size depends on the S-007 port diameters, which are not published; measure them on arrival (step 1). A 6 mm-to-4 mm push-in Y exists (Festo QSY-6H-4, £70.20 per bag of 10 [verified: https://uk.rs-online.com/web/p/pneumatic-fittings/1215992, 2026-12-01]) but is poor value for one piece. |
+| Bellows suction cup, Schmalz 10.01.06.00086, silicone, M5 thread | S-005 | 2 | One spare. Lip about 10.4 mm across `[assumed: finding T-0022]` |
+| 24 V vacuum pump and 24 V 3-way valve, with harness (Opulo) | S-007 | 1 | Port sizes, connector and wire colours are not published: step 1 records them |
+| Pressure sensor board, Adafruit 3965 (MPRLS), I2C address 0x18 | S-010 | 1 | 2.5 mm port. Its pin header may arrive loose and need soldering `[assumed]` |
+| Polyurethane tube, 4 mm outside, 2.5 mm inside | S-011 | 1 reel | 2.0 m is used |
+| Push-in fitting, M5 thread to 4 mm tube (SMC KQ2H04-M5A) | S-012 | 2 | Screws into the cup. Holding vacuum is `[assumed]`; step 4 shows it |
+| Soft silicone tube, 3 mm inside, 1 m | S-013 | 2 | Sleeves, to join a tube to a port it does not fit |
+| Push-in tee for 4 mm tube (SMC KQ2T04-00A) | S-014 | 1 | The splitter, if the pump and valve ports take the 4 mm tube |
+| Barbed tee assortment (Motormite 47328) | S-031 | 1 | The splitter, if the ports need soft tube instead |
+| Contact switch, Omron D2F-01FL-D, solder lugs | S-015 | 2 | One for the head now; one for the lift's home switch in stage 2 |
+| Plunger spring, Lee Spring CI 010D 13 S316 (3.05 mm across, 38.1 mm long, 0.07 N/mm) | S-016 | 2 | One spare |
+| 24 V desktop power adapter, Mean Well GST90A24-P1M | S-018 | 1 | Needs a mains cord: a desktop-PC cord, or S-032 if it was ordered |
+| Power jack to screw terminals, 2.5 × 5.5 mm | S-033 | 2 | Takes the adapter's plug and gives two screw terminals. One spare |
+| Control board, SKR Mini E3 V3.0 | S-017 | 1 | **Not used in stage 1.** Leave it in its bag |
 
-Proposed vacuum order, excluding S-014, tax and shipping: US suppliers $117.28 (S-005 ×2, S-007, S-008, S-009, S-010,
-S-013 ×2) plus UK supplier £66.08 (S-006, S-011, S-012). Without the optional comparison arm (S-006, S-008, S-009):
-$105.33 plus £50.74. Suppliers were chosen for published data, not for Tyler's location; `bom` should re-source
-locally (see Questions in the finding).
+Already yours:
 
-Printed parts (to be designed by `cad`; none exist yet):
+| Item | Notes |
+| --- | --- |
+| Raspberry Pi 4 with its card, card reader and supply (your CanaKit kit; S-001 in the register) | Only reads the pressure sensor in stage 1. Set it up as in "Set up the Pi" below |
+| Breadboard, jumper wires and the GPIO extension board with its ribbon cable (your Freenove kit) | The kit's own tutorial lists all three `[verified: https://docs.freenove.com/projects/fnk0025/en/latest/fnk0025/codes/java-lang/Stepper_Motor.html, 2026-12-04]`. Whether its jumper wires include socket ends is not stated there; the extension board makes it not matter |
+| Multimeter with a current range and a continuity beep | |
+| Soldering iron and solder | For the switch's lugs and perhaps the sensor's header `[assumed owned]`. If you have none, say so in Results: nothing else in stage 1 needs it |
+| Kitchen scale reading to 1 g, ruler, phone camera, a desk lamp | |
+| 120 unsleeved bulk cards you do not care about: at least 20 visibly curled, 20 new from a pack, 20 well played | Non-foil; note it if any are foil |
 
-| Item | ID | Printed or bought | Notes |
+Printed (PLA, on the A1). **None of these is drawn yet**; the pick head is task T-0060. The names are this page's
+and may change when `cad` issues its print plan.
+
+| Item | ID | Notes |
+| --- | --- | --- |
+| Pick head: M5 cup mount on a sprung plunger, switch seat, tube and wire exit | P-003 | "Head geometry" below gives `cad` its numbers |
+| Peel-post inserts, 3 variants: post tips 1, 2 and 3 mm behind the relaxed cup lip, 30 mm apart | P-004 | Swap without tools |
+| Test pocket for a stack of 100 cards (63.5 × 88.9 mm design card), open top | P-005 | Print 2 |
+| Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-006 | |
+| Hand handle that holds P-003 | P-007 | Stage 1 only |
+
+Optional lines of O-001 (the comparison cup S-006, pump S-008 and valve S-009; calipers S-034; wire S-035) are not
+needed for stage 1. The comparison parts are used in step 16.
+
+### Set up the Pi (once; skip if B-001 already did it)
+
+The card in the CanaKit kit comes with NOOBS, which installs an old system. Replace it: on another computer, put the
+card in the kit's reader, run **Raspberry Pi Imager** (from raspberrypi.com), choose "Raspberry Pi 4", "Raspberry Pi
+OS (64-bit)" and the card, and write it. Put the card in the Pi, connect a screen and keyboard (or use SSH if you set
+it in the Imager), power it from the kit's supply and let it finish its first start. Then in a terminal:
+`sudo raspi-config nonint do_i2c 0` and restart.
+
+### Wire and plumb it
+
+Everything here is 24 V or less and safe to touch. Make every connection with the adapter unplugged from the wall.
+
+**A. Sensor to the Pi** (Pi switched off). Four wires, by pin number on the Pi's 40-pin header
+`[assumed: ICD-02; that this board runs from 3.3 V is not confirmed]`:
+
+| Sensor pad | Pi pin |
+| --- | --- |
+| VIN | 1 (3.3 V) |
+| SDA | 3 |
+| SCL | 5 |
+| GND | 6 |
+
+Start the Pi and run `i2cdetect -y 1`. It should show `18` in the grid. If it does not, re-check the four wires.
+
+**B. Save this as `vac.py`** on the Pi and run `python3 vac.py`. It prints the pressure five times a second. In open
+air it should read between about 95 and 103 kPa (your local air pressure). If it reads something else, the
+formula in the script is wrong for this sensor `[assumed: written from the sensor's 10 % to 90 % transfer
+function, not checked on hardware]`: write down what it reads and carry on, because every pass mark below is a
+difference between two readings.
+
+```python
+import fcntl, os, time
+fd = os.open("/dev/i2c-1", os.O_RDWR)
+fcntl.ioctl(fd, 0x0703, 0x18)                      # talk to address 0x18
+while True:
+    os.write(fd, bytes([0xAA, 0, 0])); time.sleep(0.01)
+    d = os.read(fd, 4)
+    raw = d[1] << 16 | d[2] << 8 | d[3]
+    kpa = (raw - 0x19999A) * 25 / (0xE66666 - 0x19999A) * 6.895
+    print(f"{time.time() % 1000:7.2f} s  {kpa:6.1f} kPa", flush=True)
+    time.sleep(0.2)
+```
+
+**C. Power.** Plug the adapter into one S-033 and, before anything else is connected, measure across its two screw
+terminals with the multimeter: about 24 V. Mark which terminal is + `[assumed: the centre pin is +]`. Unplug.
+
+**D. Pump**: its two wires to + and − (red to + `[assumed]`). Use jumper wires pushed into the harness plug if they
+fit; if not, cut the plug off and strip 6 mm (the board takes bare wire later anyway `[assumed]`).
+
+**E. Valve**: one wire to −. Leave the other free: touching it to + switches the valve. That is your "release" key.
+
+**F. Air.** Pump inlet → valve → splitter → 2.0 m of S-011 → S-012 → cup. The sensor goes on the splitter's third
+leg. Leave the 2 m tube coiled; do not shorten it (the machine's tube is that long). Use the push-in tee S-014
+where the 4 mm tube fits a port, a barbed tee from S-031 and a sleeve of S-013 where it does not. The S-013
+sleeve may be loose on the sensor's 2.5 mm port `[assumed]`: bind it with thread or a small cable tie.
+
+**G. Switch**: solder two wires to the switch's COM and NC lugs, fit it in the head, and clip the multimeter across
+them on the continuity range. It beeps until the plunger moves about 1 mm, then stops. "The switch trips" below
+means the beep stops.
+
+**H. Head**: fit the spring (S-016) and the cup with its fitting (S-012) in the head, and the head on the handle.
+
+## Stage 1: steps
+
+1. Before plumbing, measure and write down the outside diameter of each port on the pump and the valve, the kind of
+   plug on the harness and the wire colours.
+2. Wire and plumb as in A to H above.
+3. With the multimeter in series, measure the current of the pump alone, then of the valve alone, at 24 V.
+4. Pump on. Find out which valve state grips: block the cup with a fingertip and watch `vac.py` with the valve
+   wire off and then on +. Write down which state gives the lower reading ("grip") and which lets it rise ("vent").
+   Record three readings: cup open, cup blocked, and (in step 6) a card on the cup. Then the **leak-down**: cup
+   blocked and gripping, switch the pump off (unplug its + wire) and read `vac.py` at once, after 10 s and after
+   60 s. Write down which tube runs from the splitter to the cup (S-011 polyurethane, or S-013 silicone where a
+   sleeve was needed), its length, and whether any length flattened while gripping. No tube in the register states
+   a vacuum rating `[verified: lanes/bom/findings/T-0077.md]`, so this is the only check that the tube holds.
+5. Fit the 1 mm post variant. Stack 100 cards face down in a pocket, no lip insert.
+6. One pick: valve in "grip"; press the cup on the top card until the switch trips; lift 50 mm; hold 2 s; move over
+   the second pocket; lower; valve to "vent"; lift. Count the cards that moved. Do it 100 times, refilling from the
+   second pocket when the first runs low.
+7. Tally each pick as one of: single, double (two or more came up), no pick, dropped in transit, did not release.
+8. If there was any double or drop, repeat steps 6 and 7 with the 2 mm and 3 mm posts, then the best post with each
+   lip insert. Stop when one combination gives 100 picks with no double and no drop.
+9. Photograph the face and back of the 10 most-handled cards under the lamp at a low angle, beside 10 untouched cards.
+18. **Head contact force.** Put the kitchen scale under the cup. Press the head down slowly until the switch trips
+    and read the scale at that moment. Then press to the end of the plunger travel and read it again. Three times each.
+
+(Step 18 keeps its old number; steps 10 to 17 and 19 on belong to stage 2.)
+
+## Stage 1: record
+
+| ID | Measurement | Pass mark | Result |
 | --- | --- | --- | --- |
-| Pick head: M5 cup mount on a sprung plunger, contact-switch seat, tube and cable exit | P-003 | printed | Plunger travel 5 mm (4 to 6) [assumed]; the switch trips in the first 0.5 to 1.5 mm. Full ranges for `cad`: "Head geometry" below |
-| Peel-post inserts, 3 variants: post tips set back 1, 2 and 3 mm behind the relaxed cup lip; spacing 30 mm | P-004 | printed | Variants [assumed]; swap without tools. Reworded by T-0054: the posts ride on the plunger and sit *behind* the lip, so the cup touches the card first ("Head geometry" below) |
-| Test pocket for one stack of 100 cards, sized for a 63.5 × 88.9 mm card (the design card, ADR-0012), open top | P-005 | printed, qty 2 | Pocket size from ICD-01 when it exists |
-| Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-006 | printed | Variants [assumed] |
-| Hand handle that holds P-003 | P-007 | printed | Stage 1 only |
-| Bracket from P-003 to the lift carriage | P-008 | printed | Stage 2 only |
-| Shuttle: a tray holding P-005 and P-05 side by side that slides by hand between two end stops, so either pocket can sit under the head; with snap-in spacers that shift P-05 sideways by 1.0, 1.5, 2.0 and 2.5 mm | P-009 | printed | Stage 2, steps 21–22. The second P-005 must carry the pocket-mouth lead-in from T-0057 |
+| — | Pump and valve port outside diameters (mm); harness plug; wire colours | record only | |
+| — | Pump current; valve current at 24 V (mA) | record only (sizes the supply) | |
+| — | Which valve state grips | record only | |
+| — | `vac.py` in open air (kPa) | record only; 95 to 103 expected | |
+| — | Sensor reading: cup open / cup blocked / card on cup (kPa) | card-on reading clearly apart from the open-cup reading | |
+| — | Leak-down (step 4): reading at pump-off, after 10 s, after 60 s (kPa); which tube, how long; any tube flattened | record only | |
+| TH-P9 | Singles / doubles / no pick / dropped / did not release, out of 100, for each post and lip combination tried | at least one combination with 0 doubles and 0 drops | |
+| TH-P8 | Card condition after the runs: creases, edge damage, cup or post marks (step 9) | none visible on the 10 most-handled cards beside 10 untouched | |
+| TH-P10 | Scale reading when the switch trips, and at full plunger travel (g, three each) | 30 to 80 g at the trip; at most 150 g at full travel | |
+| — | Anything that did not fit or had to be improvised | record only | |
 
-Head parts (proposed order, chosen in T-0054; reasoning in `lanes/mech/findings/T-0054.md`):
+What stage 1 decides: TH-P9 met → the head goes on the lift rig with that post and lip. Not met with any of the nine
+combinations → `mech` changes the head (cup, vacuum level, post shape) and stage 1 runs again. 0 doubles in 100 only
+shows a rate below 3 % `[derived: thresholds.md section 8]`: it is a go-ahead, not a result.
 
-| Item | ID | Printed or bought | Notes |
-| --- | --- | --- | --- |
-| Contact switch, low-force hinge lever, gold contacts, solder terminals — Omron (now sold as Aratas) D2F-01FL-D, RS 682-1484 | S-015 | bought, 1 pack of 5 | £15.35 per pack of 5; 290 ready to ship [verified: https://uk.rs-online.com/web/p/micro-switches/6821484, 2026-12-01]. Operating force 0.25 N at most, 0.1 A at 30 V DC, works down to 1 mA at 5 V [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]. One for the head, one for the lift's home switch (S-027), three spare. Same switch with board pins, single pieces: $1.51, 7,474 in stock [verified: https://www.tme.eu/sa/en/details/d2f-01fl/microswitches-snap-action/omron-electronic-components/, 2026-12-01] |
-| Plunger spring, 3.45 mm OD × 34.1 mm long, 0.06 N/mm, stainless — RS PRO 821-251 | S-016 | bought, 1 pack of 10 | £9.05 per pack; 910 ready to ship [verified: https://uk.rs-online.com/web/p/compression-springs/0821251, 2026-12-01]. Fitted length about 29 mm |
-| Short alternative spring, 2.75 mm OD × 15.7 mm long, 0.18 N/mm, stainless — RS PRO 821-245 | S-019 | bought, 1 pack of 10 | £7.22 per pack; 298 ready to ship [verified: https://uk.rs-online.com/web/p/compression-springs/0821245, 2026-12-01]. For a head too short to take S-016; fitted length about 14 mm |
+## Head geometry (numbers for `cad`, set in T-0054, spring re-sourced in T-0022)
 
-Proposed head order: £31.62 before VAT and shipping (S-015, S-016, S-019), from the same UK supplier as S-006, S-011
-and S-012. With it the UK part of this page comes to £97.70, or £82.36 without the optional comparison arm.
-
-Lift axis for stage 2 (item S-020 to S-027, from `docs/decisions/ADR-0003-axes.md`). Listed so `bom` (T-0022) can price it;
-**do not order from this table**. Where no price is shown, none has been verified.
-
-| Item | ID | Printed or bought | Notes |
-| --- | --- | --- | --- |
-| T8 leadscrew, 8 mm lead (4-start), 400 mm | S-020 | bought, qty 1 | $11.99, ordered on demand [verified: https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-400mm-length, 2026-12-01, by T-0011] |
-| Anti-backlash nut for S-020 | S-021 | bought, qty 1 | Price not verified. Check whether the screw listing includes a plain nut |
-| T8 leadscrew, 2 mm lead, 400 mm, with its nut | S-022 | bought, qty 1 | Price not verified. The fallback if step 19 or 20 fails; ordering it with the rest saves a second delivery |
-| 2020 V-slot profile, 500 mm (the column) | S-023 | bought, qty 1 | €3.27, in stock [verified: https://ratrig.com/v-slot-2020-standard.html, 2026-12-01, by T-0011] |
-| V-wheel carriage for 2020 profile: plate and wheel set | S-024 | bought, qty 1 | Plate £7.50 plus wheel set £17.94 [verified: https://ooznest.co.uk/product/v-slot-gantry-plate-small-kit, 2026-12-01, by T-0011 — the page does not say what the wheel set contains] |
-| Flexible coupler, 5 mm motor shaft to 8 mm screw | S-025 | bought, qty 1 | Price not verified |
-| Motor: StepperOnline 17HS19-2004S1 | S-026 | bought, qty 1 | $9.62 [verified by T-0014; link in `docs/decisions/ADR-0005-controller-and-power.md`]. One of the three in S-017, not an extra |
-| Home switch at the bottom of the lift | S-027 | bought | The second switch from the S-015 pack |
-| T-nuts and M5 and M3 screws for 2020 profile | F-001 | bought | Sizes and count come with the `cad` design; price not verified |
-| Motor mount, nut mount, top bearing or bush for the screw, base that stands the column on the bench | P-010 | printed | To be designed by `cad`; a bought bearing may be added then |
-
-From other tasks (not chosen yet, do not order from this page):
-
-| Item | ID | Printed or bought | Notes |
-| --- | --- | --- | --- |
-| Control board (SKR Mini E3 V3.0) and 24 V supply (GST90A24-P1M), giving two switched 24 V outputs | S-017, S-018 | bought | Chosen in ADR-0005. The comparison pump and valve (S-008, S-009) also need a 5–6 V source, not yet chosen |
-| Raspberry Pi 4 running Klipper, with S-010 wired to the Pi's own I2C pins (not to the control board) | S-001 | bought | Same Pi as in B-001. Finding T-0015, ADR-0012 |
-| Multimeter (current), calipers, ruler, phone camera, kitchen scale reading to 1 g, and about 1.5 kg of anything that can be strapped to the lift carriage | — | owned | |
-| 120 unsleeved bulk cards you do not care about, including at least 20 visibly curled, 20 brand new from a pack and 20 well played | — | owned | Non-foil; note it if any are foil |
-
-## Head geometry (numbers for `cad`, set in T-0054)
-
-All [assumed] unless tagged; each is a starting range for the printed head, to be narrowed by stage 1.
+All `[assumed]` unless tagged; each is a starting range for the printed head, to be narrowed by stage 1.
 
 | Quantity | Value | Range `cad` may use | Why |
 | --- | --- | --- | --- |
 | Plunger travel, total | 5 mm | 4 to 6 mm | Room for the head to overrun a stack that is higher than the catalog says |
 | Plunger travel before the switch trips | 1 mm | 0.5 to 1.5 mm | Early enough to stop the lift with travel in hand |
-| Spring preload with the plunger fully down | 0.3 N | 0.2 to 0.4 N | S-016 pressed 5 mm (0.06 N/mm × 5), or S-019 pressed 1.7 mm. Two springs side by side share it |
-| Push on the stack when the switch trips | about 0.65 N (66 g) | 0.3 to 0.8 N | plunger weight 0.1 N (10 g) + preload 0.3 N + switch up to 0.25 N [verified: switch force, Omron datasheet] |
-| Push at full travel | 0.95 N with S-016; 1.55 N with S-019 | at most 1.5 N | adds rate × 5 mm. S-019 is at the limit: use S-016 if the head has the height |
-| Spring bore | 3.9 mm for S-016, 3.2 mm for S-019 | — | Both springs are slender and buckle unless they run in a bore or on a pin |
-| Peel-post tip set-back behind the relaxed cup lip | 2 mm | 1 to 3 mm (the three P-004 variants) | The cup's 4 mm stroke [verified: ADR-0002, cup C1] pulls the card up onto the posts: bow = stroke used − set-back |
+| Spring preload with the plunger fully down | 0.3 N | 0.2 to 0.4 N | S-016 pressed 4.3 mm (0.07 N/mm × 4.3); fitted length about 33.8 mm `[derived: finding T-0022]` |
+| Push on the stack when the switch trips | about 0.72 N (73 g) | 0.3 to 0.8 N | plunger weight 0.1 N + preload 0.3 N + spring over the 1 mm before the trip 0.07 N + switch up to 0.25 N `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]`; sum `[derived: thresholds_calc.py §13]` |
+| Push at full travel | 1.0 N (102 g) | at most 1.5 N | 0.1 + 0.3 + 0.07 × 5 + 0.25 `[derived]` |
+| Spring bore | about 3.5 mm | — | The spring is slender and buckles unless it runs in a bore or on a pin |
+| Peel-post tip set-back behind the relaxed cup lip | 2 mm | 1 to 3 mm (the three P-004 variants) | The cup's 4 mm stroke `[verified: ADR-0002, cup C1]` pulls the card up onto the posts: bow = stroke used − set-back |
 | Peel-post spacing, centre to centre, either side of the cup | 30 mm | 24 to 40 mm | A 2 mm bow across 30 mm is a 56 mm bend radius; 3 mm is 38 mm; 1 mm is 113 mm |
 | Peel-post tip | 3 mm radius dome, smooth | 2 to 4 mm | Must not mark the card (ADR-0002 condition 4) |
 
@@ -110,95 +194,225 @@ Three things the drawing must respect:
 
 - **Posts ride on the plunger**, not on the fixed part of the head, so their position against the cup does not change as the plunger moves.
 - **The plunger must not push the switch lever end-on.** The lever tolerates little travel past its trip point (0.55 mm is
-  all the datasheet guarantees [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]), far less than the
+  all the datasheet guarantees `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]`), far less than the
   plunger's 5 mm. Work the lever from a ramp on the side of the plunger so that it rides onto a flat after it trips.
 - **Wire the switch normally closed**, so that a broken wire reads as "touching" and stops the lift rather than letting it drive on.
 
-## Steps
+## Stage 2: what it needs (not orderable from this page)
 
-Stage 1, hand rig:
+Stage 2 cannot be run from this page alone yet. It needs the bought parts below, the printed rig, and a script that
+drives the cycles and writes the log (proposed for `fw`). The steps say what the script must log.
 
-1. Measure and write down the outside diameter of each port on the S-007 pump and valve. This sizes S-014.
-2. Plumb pump → valve → splitter → 2.0 m of S-011 → S-012 → cup, with the sensor on the splitter's other leg. Use S-013 sleeves where a tube does not fit a port. Leave the 2 m tube coiled; do not shorten it.
-3. Power pump and valve from the controller's two outputs. Measure the current of each with the multimeter.
-4. With the pump on, block the cup with a fingertip and record the sensor reading. Record the open-cup reading.
-5. Fit post variant 1 mm. Stack 100 cards face down in the pocket, no lip insert.
-6. By hand, press the cup on the top card until the switch clicks, lift 50 mm, hold 2 s, move over the second pocket, lower, vent, lift. Count cards moved. Repeat 100 times, refilling from the second pocket as needed.
-7. Tally: single pick, double pick, no pick, dropped in transit, did not release.
-8. If there is any double pick, repeat steps 6–7 with the other post variants, then with each lip insert.
-9. Photograph the face and back of the 10 most-handled cards under a lamp at a low angle, next to 10 untouched cards.
+Bought. Every ID below has a row in the register (`release/bom/bom.csv`) with its seller, price, link and the date
+it was read; they are listed in `human/orders/order-02-lift-axis.md` (T-0086, 2026-12-05). The rig uses the
+machine's own lift parts (C-142), so nothing here is bought for the bench alone except the fallback screw:
 
-Stage 2, lift rig (after the lift axis, S-017, S-018 and P-008 exist):
+| Item | ID | Notes |
+| --- | --- | --- |
+| T8 lead screw, 8 mm lead (4-start), 200 mm, no nut | S-020 | The machine's screw (trimmed to 182 mm for the machine, ADR-0016); the rig may use it untrimmed |
+| Anti-backlash nut for the lead screw | S-021 | |
+| T8 lead screw, 2 mm lead, 400 mm, with nut | S-022 | The fallback if step 19 or 20 fails. Optional line. What it needs is under "Travel" below |
+| 2020 V-slot, 1.5 m bar; the column is the machine's 240 mm mast, cut from bar 1 | S-023 | Cut by hand (C-127; whether the guides allow a saw is T-0115's). The second bar's offcut gives a taller column with no purchase |
+| V-slot gantry kit, 20 mm: plate and wheels (the lift carriage) | S-024 | Read "Unavailable" at its seller on 2026-12-04 and 2026-12-05; the register names a substitute (C-145) |
+| Flexible coupler, 5 mm to 8 mm | S-025 | |
+| Stepper motor, StepperOnline 17HS19-2004S1 | S-026 | One piece here; the machine uses three |
+| Drop-in tee nuts M5, 25 pack | F-001 | |
+| M5 × 12 low-profile screws, 100 pack | F-002 | |
+| M3 × 10 socket screws, 50 pack | F-003 | Four hold the motor to its printed mount: the motor's holes are "4-M3 DEPTH 4.5MIN" `[verified: https://static.maritex.eu/file/display/5sXxpHH1SP-JwnhJEZ0lhfX-xdYKZRi3/17HS19-2004S1_Full_Datasheet.pdf, 2026-12-05]`, so the mount's flange is 6 mm thick and leaves 4 mm of thread `[assumed: C-220]` |
+| M3 × 16 socket screws, 50 pack | F-004 | Join the printed parts P-008 to P-010 through a captive nut `[assumed: C-220]` |
+| M3 thin hex nuts, 100 pack | F-005 | Captive nuts for F-004: a 5.6 mm hex pocket, 2 mm deep, in the printed part `[assumed: C-220]` |
+| Control board; 24 V adapter | S-017, S-018 | |
+| Home switch: a second S-015 piece | S-015 | **On top of the carriage, lever up**, meeting a fixed printed stop at the top of the column (ADR-0020). Not at the bottom, as this page used to say |
+| Comparison cup, pump and valve (optional, step 16) | S-006, S-008, S-009 | The pump and valve need a 5 to 6 V source, not chosen (T-0052) |
 
-10. Mount the head on the lift carriage over the pocket, with the best post and lip variants from stage 1.
-11. Run the touch test: 50 touches on the same stack without picking. The log records the Z of each switch trip.
-12. Run the 500-cycle script: pick from pocket A, lift, place into pocket B; when A is empty, swap. The script logs for every cycle: touch Z, time from valve switch to vacuum threshold, vacuum during lift, time to vent, cycle time.
-13. Watch or film the run. After every 100 cycles count the cards in each pocket by hand and compare with the script's count. A mismatch the log did not flag is an **undetected** double pick or drop.
+Every bought item of stage 2 now has a register row (T-0136 added the M3 fasteners F-003 to F-005). Their counts
+come with the rig's printed parts (P-008 to P-010, not drawn); one pack of each covers the rig and the machine.
+
+**Travel (checked by T-0113).** With the 200 mm screw in the 240 mm column the carriage travels about 150 mm
+`[assumed: T-0086; the rig's printed parts P-008 to P-010 are not drawn]`. The machine's own lift uses 144.3 mm
+(0 at the home switch to −144.3 at its lowest limit, ICD-03 section 5 `[derived from assumed]`), so the rig covers
+the machine's whole stroke and every step fits:
+
+| Steps | Travel the step uses | Fits about 150 mm? |
+| --- | --- | --- |
+| 11, 11b, 12 to 17, 21, 22, 27, 28, 32, 33 | From clear of a pocket's rim down to its empty floor: about 45 mm (the machine's plunge from travel height to an empty floor is 41.3 mm, `machine.cfg` `_CC`) | Yes, if P-010 stands the pockets so their floors are inside the stroke |
+| 19 | Mid travel, about 75 mm from either end | Yes |
+| 20 | A full-speed move down from the top, stopped at mid travel: about 75 mm. At 50 mm/s and 300 mm/s² the lift is at full speed after 4.2 mm `[derived: 50² ÷ (2 × 300)]` | Yes: about 70 mm at full speed before the stop |
+| 23 to 25, 31 | The tray floor: about 45 mm below the bin's top edge, as for a pocket (step 26 is withdrawn) | Yes, if P-010 stands the bin so the floor is inside the stroke |
+| 29, 34 | The home switch at the top; full-stroke moves | Yes: 150 mm against the machine's 144.3 |
+
+**If the fallback screw S-022 is fitted** (steps 19 or 20 failed): it is 400 mm against the 240 mm column. Let it
+stand about 160 mm proud above the top bush (an open rig has room; P-010's top bush and the home-switch stop must
+leave it a clear path), or cut it to about 200 mm and deburr the end so its nut threads on `[assumed]`; cutting is
+cheaper to live with, standing proud cheaper to undo. Klipper's `rotation_distance` for the lift becomes 2 (1600
+steps/mm at 16 microsteps). The same motor speed then moves the lift a quarter as fast: 50 mm/s on the 8 mm lead is
+375 rpm, which on the 2 mm lead is 12.5 mm/s `[derived]`. Repeat steps 19, 20, 29 and 34 with it, and re-time
+filing on the twin (`simulation/twin/times.py` with the new `max_z_velocity`) before TH-T1 is judged.
+
+The short alternative spring this page used to list (S-019) has no seller and is not used.
+
+Printed, not drawn yet: a bracket from the head to the carriage (P-008); a shuttle that holds two P-005 pockets side
+by side, slides by hand between two stops, and takes snap-in spacers that shift the second pocket by 1.0, 1.5, 2.0
+and 2.5 mm (P-009; the second pocket carries the lead-in from T-0057); motor mount, nut mount, top bush, a stop for
+the home switch at the top of the column, and a base (P-010). For steps 23 to 25, 31 and 32: one printed tray in its
+bay with runners, lip, magnet pair (two 6 × 3 mm N48 disc magnets; no register row yet, T-0102) and seated switch (an S-015) (`cad/parts/bin_tray.py`, `bin_shell_io.py`).
+
+Also: the Pi running Klipper with the sensor on its I2C pins as in stage 1; calipers reading 0.01 mm (S-034 or your
+own); about 1.5 kg of anything that can be strapped to the carriage.
+
+## Stage 2: steps
+
+10. Mount the head on the lift carriage over the pocket, with the best post and lip from stage 1.
+11. **Touch repeatability.** 50 touches on the same stack without picking, cup empty; then 50 with one card held
+    on the cup. The log records the height of each switch trip. Report the standard deviation of each 50
+    (Klipper's `PROBE_ACCURACY` prints it). This is at the configured touch speed, 5 mm/s. Then 50 more, cup empty,
+    at 10 mm/s and at 20 mm/s (`PROBE_ACCURACY PROBE_SPEED=10`, `PROBE_ACCURACY PROBE_SPEED=20`; Klipper silently
+    ignores `SPEED=`, so the old wording ran all three at 5 mm/s `[measured: T-0137, Klipper v0.14.0 batch mode]`),
+    and report those two as well: the fastest speed that still meets TH-H2 becomes the configured speed, which sets
+    how long every touch takes (TH-T1). 20 mm/s is also the speed every `TOUCH` first finds the surface at
+    (ICD-03 section 1, T-0137): note any knock or a card pushed down, and whether the 5 mm/s touches taken straight
+    after the 20 mm/s ones read the same as before them (a lift that slips steps stopping on the switch would not).
+    11b. **Touch on a slope** (calibration touches the 30° lead-in of every pocket, ICD-03 section 6). Tape a
+    B-003 coupon's specification pocket under the head so the cup's lip comes down on the middle of one lead-in
+    slope. 30 touches, cup empty; log each height. Move the coupon so the lip lands at the same place on the
+    opposite slope, and 30 more. Report the standard deviation of each 30, and the difference between the two
+    walls' mean heights (the switch's give on a slope, both sides). Note if the cup slid along the slope.
+12. Run the 500-cycle script: pick from pocket A, lift, place into pocket B; when A is empty, swap. A pick that
+    shows no vacuum is tried again, up to three attempts in all. For every cycle the script logs: touch height,
+    attempts, time from valve switch to vacuum threshold, vacuum during the lift, time to vent, cycle time, and the
+    height the touch was expected at (the number of cards in the pocket × B-004's thickness, above the floor height
+    touched with the pocket empty).
+13. Watch or film the run. After every 100 cycles count the cards in each pocket by hand and compare with the
+    script's count. A difference the log did not flag is an **unflagged** double pick or drop.
 14. Repeat 100 cycles with the curled cards on top of the stack.
 15. Repeat 100 cycles with the pocket nearly empty (10 cards) and 100 with it full (100 cards).
-16. If S-006, S-008 and S-009 were bought: repeat 100 cycles with the 16 mm cup, then 100 with the 5 V pump and 6 V valve.
+16. If S-006, S-008 and S-009 were bought: repeat 100 cycles with the 16 mm cup, then 100 with the small pump and valve.
 17. Photograph cards as in step 9.
-
-Added by T-0054. Step 18 belongs with stage 1; steps 19 to 22 need the lift rig.
-
-18. **Head contact force.** Put the kitchen scale under the cup. Press the head down slowly until the switch clicks
-    and read the scale at the click. Then press to the end of the plunger travel and read it again. Three times each.
-19. **Lift holds unpowered.** Strap weight to the lift carriage until carriage plus load weighs 0.8 kg on the scale.
+19. **Lift holds unpowered.** Strap weight to the carriage until carriage plus load weighs 0.8 kg on the scale.
     Raise it to mid travel. Measure from the base to the carriage with the calipers' depth rod. Turn the motors off
-    (`M84`), wait 1 minute, measure; wait until 10 minutes have passed, measure. Then rap the column with a knuckle
-    five times and measure again. Repeat the whole step at 1.2 kg.
+    (`M84`), wait 1 minute, measure; wait until 10 minutes have passed, measure. Rap the column with a knuckle five
+    times and measure again. Repeat the whole step at 1.2 kg.
 20. **Lift stops when power is cut mid-move.** At 0.8 kg, start a full-speed downward move from the top and press
     emergency stop (`M112`) at about mid travel. Record how far the carriage travels after the stop and whether it
     then stays put. Three times. If step 19 or 20 fails, fit the 2 mm-lead screw (S-022), change the lift to 1600
     steps/mm, and repeat both.
-21. **Where a released card lands.** Tape a sheet of paper to a flat plate on the shuttle. Push one card into the
-    corner of P-005 so it starts from the same place each time. Pick it, slide the shuttle to its other stop, lower to
-    2 mm above the paper, vent, lift. Trace two corners of the card with a sharp pencil. Thirty times with the same
-    card, then measure the spread of the pencil marks across and along the card with the calipers.
-22. **What the lead-in will swallow.** Fit the 1.0 mm spacer so P-05 is off-centre by that much. Push the card in
-    P-005 hard against the wall on the side P-05 was moved away from, the worst case. Pick, slide, place, 20 times;
-    count the cards that land flat in P-05 without help. Repeat with the 1.5, 2.0 and 2.5 mm spacers, then all four
-    again with P-05 shifted along the card's long side instead.
+21. **Where a released card lands.** Tape paper to a flat plate on the shuttle. Push one card into the corner of
+    the first pocket so it starts from the same place each time. Pick it, slide the shuttle to its other stop, lower
+    to 2 mm above the paper, vent, lift. Trace two corners of the card with a sharp pencil. Thirty times with the
+    same card, then measure the spread of the pencil marks across and along the card.
+22. **What the lead-in will swallow.** Fit the 1.0 mm spacer so the second pocket is off-centre by that much. Push
+    the card in the first pocket hard against the wall on the side the second was moved away from. Pick, slide,
+    place, 20 times; count the cards that land flat without help. Repeat with the 1.5, 2.0 and 2.5 mm spacers, then
+    all four again with the second pocket shifted along the card's long side instead.
 
-## Record
+Trays (need the printed tray and bay; steps 23 to 26 are ADR-0016's. **Rewritten by T-0069 for ADR-0016
+Amendment 4**: a tray is held shut by one magnet pair and a lip on its face, with no hook, spring or pop, and has its
+own seated switch in a pocket above its opening. Numbers are unchanged; step 26 is withdrawn, not reused):
 
-Pass thresholds are provisional [assumed]; `qa` fixes them in T-0020.
+23. **Tray seat.** Shut the tray 30 times with 50 cards on it, then 30 times with 100. Each time measure, with the
+    calipers' depth rod, from the bin front to the tray face at the same mark, and from the bin's top edge down to
+    the tray floor at the same mark.
+24. **Hold and pull-out.** With the tray shut, hook the kitchen scale's pan edge (or a loop of string to it) behind
+    the lip at its middle and pull straight out slowly; record the largest reading before the tray moves, three times
+    each with 0, 50 and 100 cards. Then push the tray to about 2 mm from shut and let go: does it pull itself home?
+    10 times each with 0 and 100 cards.
+25. **Droop.** Pull the tray fully out with 100 cards. Measure the drop of its front edge against the shut
+    position. Push it shut without lifting it.
+26. *Withdrawn by T-0069 (ADR-0016 Amendment 4): the head does not release a tray; there is nothing to release.*
+    *The number is kept so nothing else moves.*
 
-| Measurement | Pass threshold | Result |
-| --- | --- | --- |
-| S-007 pump and valve port outside diameters (mm) | record only | |
-| Pump current, valve current at 24 V (mA) | record only (sizes the supply) | |
-| Sensor reading: open cup / blocked cup / card on cup (kPa absolute) | card-on reading clearly separated from open-cup reading | |
-| Stage 1: singles / doubles / no pick / dropped / stuck, per post and lip variant, out of 100 | at least one variant with 0 doubles and 0 drops | |
-| Touch-height spread over 50 touches (max − min, mm) | ≤ 0.20 mm (±0.10 mm) | |
-| Stage 2, 500 cycles: double picks, total | ≤ 10 (2 %) | |
-| Stage 2: double picks **not flagged** by sensor or touch height | 0 | |
-| Stage 2: picks failing after one retry | ≤ 5 (1 %) | |
-| Stage 2: cards dropped in transit | 0 | |
-| Stage 2: cards that did not release on vent | 0 | |
-| Time from valve switch to grip threshold; time to vent (s, typical and worst) | each ≤ 1.0 s | |
-| Full pick-and-place cycle time (s, typical and worst) | record only (feeds T-0019) | |
-| Curled-card run: same counts, out of 100 | same limits, scaled | |
-| Nearly-empty and full pocket runs: same counts, out of 100 each | same limits, scaled | |
-| Card condition after test: creases, edge damage, cup or post marks | none visible | |
-| Pump noise and heat after the 500-cycle run | record only | |
-| Comparison arm (16 mm cup; 5 V pump and 6 V valve): same counts, out of 100 each | record only | |
-| Step 18: scale reading at the switch click, and at full plunger travel (g, three each) | 30 to 80 g at the click; at most 150 g at full travel | |
-| Step 19: lift carriage sink with motors off, at 0.8 kg and at 1.2 kg: after 1 min, after 10 min, after rapping (mm) | at most 0.5 mm in every case at 0.8 kg; 1.2 kg is record only | |
-| Step 20: travel after emergency stop (mm), and whether the carriage then holds | holds every time; travel is record only | |
-| Step 21: spread of 30 releases, across and along the card (max − min, mm) | at most 0.5 mm each way | |
-| Step 22: cards landing flat out of 20, at 1.0 / 1.5 / 2.0 / 2.5 mm offset, each direction | 20 of 20 at 2.0 mm and below, both directions; 2.5 mm is record only | |
+Added by T-0090:
 
-The thresholds on steps 18 to 22 are provisional [assumed], like the rest. What they stand for: the head force is
-the spring and switch doing what "Head geometry" predicts; ADR-0003 chose the fast 8 mm-lead screw on the condition
-that the lift holds with the motors off (Klipper cuts motor power on any fault, finding T-0015); and ADR-0003 needs
-every card placed within ±0.75 mm, which is what a 2.5 mm lead-in can absorb. Steps 21 and 22 test the card and
-lead-in share of that budget only. The drive's own error cannot be measured until the track and reach axes exist.
+27. **One card or two?** Hold one card on the cup and touch the same stack 20 times, logging each height. Put a
+    second card under the first by hand so the cup carries two (pick from a stack of two loose cards), and touch 20
+    more times. Report the difference for each of the 20 pairs.
+28. **Wear.** Put 10 marked cards in pocket A and nothing else. Run the cycle script until each has been picked 200
+    times (2,000 cycles; about 4.5 hours at 8 s a cycle `[derived: 2,000 × 8 s]`). Photograph them as in step 9
+    beside 10 untouched cards.
+29. **Homing repeats.** `HOME` ten times. After each, `PROBE_ACCURACY SAMPLES=10` on the same fixed surface (the
+    empty pocket floor): ten touches, and Klipper prints their average. If step 11 read above 0.030 mm, use
+    `SAMPLES=30`. Report the ten averages. Then switch the motors off (`M84`), push the carriage down a few
+    millimetres by hand, `HOME`, and take one more average the same way. (One touch per home, as this step used to
+    say, cannot pass: touch noise alone spreads ten single touches about 0.09 mm, `lanes/qa/thresholds.md` TH-H4.)
+30. **Two supplies, either order** (risk RK-20). (a) Pi on, wait for it to start, then the 24 V adapter: does
+    Klipper report ready by itself, and does `HOME` run? (b) Everything off; 24 V first, then the Pi: the same two
+    questions. (c) Pi on, 24 V off, USB cable connected, 5 minutes: do the pump, valve or motor do anything, and is
+    any part of the board warm to the touch? (d) 24 V on, Pi off: do the outputs stay off?
+31. **Tray play and switch.** With the tray seated, push its front left and right and measure the movement. Then
+    pull it out slowly and note, with the depth rod, how far out it is when the seated switch changes. First set
+    the switch (ADR-0016 Amendment 4, D3): slide a 0.25 mm feeler (or two layers of printer paper) between the lip
+    and the bin face, move the switch in its slotted holes until it just opens, tighten, remove the feeler.
+32. **Picking from a tray.** 100 pick-and-place cycles with the tray as the source pocket, opening and shutting the
+    tray by hand every 10 cycles. Tally as in step 7, and count by hand as in step 13.
 
-What the result decides: all thresholds met → build the MVP on the suction head. Any of the five conditions in
-ADR-0002 ("We go to a roller feeder") still true after two rounds of post, lip and vacuum changes → ADR-0001
-option D.
+Added by T-0113:
+
+33. **Clearing a lodged card with the cup** (ADR-0018, `JAMMED`). In the lead-in pocket on the shuttle, stand one
+    card half in the mouth, tilted on one edge, the way a place that caught the lip would leave it. Lower the head
+    onto it once with a touch (no vacuum) and lift. Did the card drop flat into the pocket? 20 times, varying the
+    tilt. Then 20 times setting a held card down onto the lodged one, as a place would, and venting. Record each as
+    seated, still lodged, or worse (bent, pushed further in).
+34. **How fast the lift can go.** Touch the fixed surface once (`PROBE_ACCURACY SAMPLES=10`). At the configured
+    limits (`max_z_velocity` 50 mm/s, `max_z_accel` 300 mm/s², `machine.cfg`), with the 0.8 kg load of step 19
+    strapped on, run the carriage over its full stroke and back 20 times (`G1 Z` moves), then touch again. A change
+    of more than 0.05 mm, or a knock or grinding sound, is a missed step. If clean, raise the pair to 75 mm/s and
+    500 mm/s², then 100 mm/s and 800 mm/s², and repeat; if not, halve them until clean. Report the fastest clean
+    pair. The configuration takes it less 20 % `[assumed]`. The track and the reach cannot be timed on this rig; the
+    first build times them the same way.
+
+## Stage 2: record
+
+| ID | Measurement | Pass mark | Result |
+| --- | --- | --- | --- |
+| TH-H2 | Step 11: standard deviation of 50 touch heights at 5 mm/s, cup empty; with one card on the cup (mm) | ≤ 0.030 mm each. 0.030 to 0.050 mm: passes only if every touch is a three-sample touch and the firmware accepts one at that noise (since T-0137 it refuses 0.7 % of them at 0.050 mm, `[derived from assumed]`). Above 0.050 mm: fail | |
+| — | Step 11: standard deviation at 10 mm/s and at 20 mm/s, cup empty (mm) | record only: the fastest that meets TH-H2 becomes the touch speed | |
+| TH-H5 | Step 11b: standard deviation of 30 touches on each lead-in slope (mm); difference of the two walls' means (mm); did the cup slide | ≤ 0.050 mm each. 0.050 to 0.070 mm: passes only if `lanes/fw/calibration_sim.py` at those values leaves no pocket over 0.5 mm in 200 builds. Above 0.070 mm: fail. The difference is record only | |
+| — | Step 12: largest distance between where a touch tripped and where it was expected (mm) | record only: how far the service's expectation is off. It no longer sets a firmware value (T-0137 removed `touch_margin`) | |
+| TH-P1 | Doubles or drops **not flagged** by the sensor or the touch height (hand count against the log) | 0 in the 500 cycles and 0 in the 300 condition cycles (steps 14, 15) | |
+| TH-P2 | Double picks, all, flagged or not | ≤ 10 in 500; ≤ 2 in each 100-cycle condition run | |
+| TH-P3 | Picks that missed on the first try and succeeded on a retry | ≤ 25 in 500 | |
+| TH-P4 | Picks still failing after three attempts | ≤ 1 in 500 | |
+| TH-P5 | Cards dropped in transit | 0 in 800 | |
+| TH-P6 | Cards that did not release on vent | 0 in 800 | |
+| TH-P7 | Time from valve switch to grip threshold; time to vent (s, typical and worst) | typical ≤ 1.0 s each; worst ≤ 2.0 s. The typical figures replace the twin's 0.3 s waits (TH-T1) | |
+| TH-T4 | Lift-rig cycle time: touch, grip, lift, lower, vent, lift (s, typical and worst) | typical ≤ 8 s; worst ≤ 12 s | |
+| TH-P8 | Card condition after steps 17 and 28: creases, edge damage, cup or post marks | none visible, against 10 untouched cards | |
+| TH-P11 | Step 19: carriage sink with motors off at 0.8 kg: after 1 min, 10 min, after rapping (mm) | ≤ 0.5 mm in every case; 1.2 kg is record only | |
+| TH-P12 | Step 20: travel after emergency stop (mm), and whether the carriage then holds | holds every time; travel is record only | |
+| TH-P13 | Step 21: spread of 30 releases, across and along the card (max − min, mm) | ≤ 0.5 mm each way | |
+| TH-P14 | Step 22: cards landing flat out of 20, at 1.0 / 1.5 / 2.0 / 2.5 mm, each direction | 20 of 20 at 2.0 mm and below, both directions; 2.5 mm is record only | |
+| TH-H3 | Step 27: touch height with two cards on the cup minus with one, 20 pairs (mm) | between 0.20 and 0.40 mm in 20 of 20 | |
+| TH-H4 | Step 29: spread of the ten averages after ten homes (max − min, mm); the average after the pushed-down home | ≤ 0.06 mm. 0.06 to 0.10 mm: passes only with the datum touch after every `HOME` (ICD-03 section 6 (a)). Above 0.10 mm: fail. The eleventh average inside the same spread | |
+| TH-E1 | Step 30 (a) to (d) | (a), (b): ready by itself and `HOME` runs. (c): nothing moves, nothing warm. (d): outputs off | |
+| TH-Y1 | Step 23: tray face position over 30 closings, 50 cards and 100 cards (mm) | every reading within ±0.7 mm of the first; within ±0.3 mm is the design target, noted | |
+| TH-Y3 | Step 23: tray floor height over the same closings (mm) | within ±0.5 mm of the first | |
+| TH-Y7 | Step 24: pull-out force at the lip (g) at 0, 50, 100 cards; pulls itself home from 2 mm, out of 10 | **pass mark being restated by `qa` for ADR-0016 Amendment 4** (proposed: 200 to 1,000 g; 10 of 10). The old marks (release under 150 g, pop at least 10 mm, 20 of 20 by the head) no longer apply | |
+| TH-Y5 | Step 25: front-edge droop fully out with 100 cards (mm); shuts without lifting | under 1.5 mm; yes | |
+| TH-Y2 | Step 31: sideways play when seated (mm) | within ±0.25 mm | |
+| TH-Y4 | Step 31: how far out the tray is when the switch changes (mm) | changes before 0.5 mm | |
+| TH-Y6 | Step 32: tally of 100 cycles from the tray; unflagged doubles or drops | 0 unflagged; ≤ 2 doubles; ≤ 5 first-try misses; 0 failing after three attempts; 0 dropped; 0 stuck | |
+| — | Step 33: lodged card pressed once: seated / still lodged / worse, out of 20; the same with a held card set down on it | record only: it decides whether the service tries one press before calling you (ADR-0018) | |
+| — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity` and `max_z_accel`, and with them TH-T1 on the twin | |
+| — | Curled, nearly empty and full runs: the same counts out of 100 each | as TH-P1 and TH-P2 above; the rest record only | |
+| — | Pump noise and heat after the 500-cycle run | record only | |
+| — | Comparison arm (step 16): the same counts out of 100 each | record only | |
+
+What the marks stand for. The 500 cycles cannot prove the machine's error budgets: 0 unflagged in 800 shows a rate
+below 0.37 %, against a target of 1 in 10,000 `[derived: thresholds.md section 8]`. Passing says "nothing is badly
+wrong; build the MVP", and the MVP's own audited running is the evidence. TH-P2's 2 % of doubles is affordable only
+if TH-H3 passes, because that is what lets the machine notice a double before it lets go. TH-P11 is why the lift
+re-homes after its motor has been off, and TH-H4 is whether that re-homing can be trusted. TH-H5 is whether
+calibration by touch works on a sloped wall. Steps 11, 12 and 34 and TH-P7 bring back the numbers that decide
+whether 100 cards can be filed in 30 minutes (TH-T1): on the twin's clock they cannot with the limits as typed
+into the configuration, and can with the two-speed touch (`lanes/qa/thresholds.md` section 3). TH-Y1 at ±0.7 mm leans
+on TH-P14 passing at 2.0 mm.
+
+What the result decides: all marks met → build the MVP on the suction head. **Roller feeder (ADR-0001 option D)** if,
+after two rounds of post, lip and vacuum changes, a 500-cycle run still shows any of: (1) an unflagged double or
+drop; (2) more than 10 doubles; (3) more than 5 picks failing after three attempts; (4) any card marked or damaged;
+(5) touch repeatability worse than 0.050 mm standard deviation. Between a pass mark and a trigger (for example 3
+picks failing after three attempts) the answer is rework of the head, not a change of concept.
 
 ## Results (Tyler fills in)
 
-Date, numbers, photos if useful, anything that surprised you.
+Date, numbers, photos if useful, anything that surprised you. Stage 1 and stage 2 separately.

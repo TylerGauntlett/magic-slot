@@ -1,0 +1,243 @@
+"""Checks on demo/components.json, the inventory of every bought and electrical part the blueprint draws (T-0103).
+
+CI runs the same checks through `python3 demo/build.py --check` (workflow `demo`); this file also proves that the
+checks bite, by breaking a copy of the inventory and expecting each break to be reported.
+
+    python3 -m pytest demo/tests -q
+"""
+import copy
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import build  # noqa: E402
+
+DOC = json.loads(build.COMPONENTS.read_text())
+BOM = build.bom_rows()
+
+
+CAD = build.cad_positions()
+
+
+def resolved(doc=DOC):
+    """A copy of the inventory with every position cad states filled in, as build.py does (T-0110)."""
+    doc = copy.deepcopy(doc)
+    build.place_from_cad(doc, CAD)
+    return doc
+
+
+def problems(doc=DOC, bom=BOM):
+    doc = copy.deepcopy(doc)
+    found, _ = build.place_from_cad(doc, CAD)
+    return found + build.check_components(doc, bom)
+
+
+def test_inventory_is_clean():
+    assert problems() == []
+
+
+def test_every_bom_row_is_drawn_or_excluded_with_a_reason():
+    drawn = {e["bom_id"] for e in DOC["components"] + DOC["paths"] if e["bom_id"]}
+    excluded = {x["bom_id"]: x["reason"] for x in DOC["excluded"]}
+    for row in BOM:
+        assert row in drawn or excluded.get(row), row
+    assert not drawn & set(excluded)
+
+
+def test_a_new_bom_row_nobody_placed_fails_the_build():
+    bom = dict(BOM, **{"S-999": {"id": "S-999", "part": "A part bom added and nobody drew"}})
+    assert any("S-999" in p for p in problems(bom=bom))
+
+
+def test_dropping_a_drawn_part_fails_the_build():
+    doc = copy.deepcopy(DOC)
+    doc["components"] = [e for e in doc["components"] if e["bom_id"] != "S-017"]      # the control board
+    assert any("S-017" in p for p in problems(doc))
+
+
+def test_an_exclusion_needs_a_reason_and_a_real_row():
+    doc = copy.deepcopy(DOC)
+    doc["excluded"].append({"bom_id": "S-998", "reason": ""})
+    found = problems(doc)
+    assert any("no reason" in p for p in found) and any("not a row" in p for p in found)
+
+
+def test_an_envelope_without_an_evidence_tag_fails():
+    doc = copy.deepcopy(DOC)
+    doc["components"][0]["size_tag"] = "about 750 mm"
+    assert any("evidence tag" in p for p in problems(doc))
+
+
+def test_a_fixed_part_outside_the_enclosure_fails_unless_it_is_meant_to_be_outside():
+    doc = copy.deepcopy(DOC)
+    board = next(e for e in doc["components"] if e["id"] == "board")
+    board["position_mm"][1] = -40                                     # in front of the front face (Y -3)
+    assert any(p.startswith("board: outside the enclosure") for p in problems(doc))
+    outside = [e["id"] for e in DOC["components"] if e["outside"]]
+    assert sorted(outside) == ["brick", "pi-supply"]                 # the 24 V adapter and the Pi's wall plug, nothing else
+
+
+def test_positions_go_stale_when_the_twin_moves(monkeypatch):
+    monkeypatch.setattr(build.P, "PITCH_Z_MM", 90.0)
+    assert any("twin values that have changed" in p for p in problems())
+
+
+def test_the_full_build_of_the_task_is_present():
+    doc = resolved()
+    ids = {e["id"]: e for e in doc["components"] + doc["paths"]}
+    motion = ["track-motor", "lift-motor", "reach-motor", "track-belt", "track-pulley", "track-idler", "track-rail",
+              "lift-screw", "lift-nut", "lift-coupler", "mast-column", "reach-belt", "reach-pulley", "reach-idler",
+              "cart-wheel-1", "cart-wheel-4", "lift-wheel-1", "lift-wheel-4"]
+    rest = ["board", "pi", "camera", "light-strip-1", "light-strip-2", "pump", "valve", "vacuum-sensor", "cup", "brick",
+            "w-mains", "dc-jack", "pi-supply", "x-home-switch", "y-home-switch", "z-home-switch", "cup-switch",
+            "tray-switch-28", "tray-switch-29", "tray-switch-30", "w-loop-track", "w-loop-mast", "w-loop-beam"]
+    assert not [i for i in motion + rest if i not in ids]
+    assert sum(e.get("bom_id") == "S-026" and "points_mm" not in e for e in ids.values()) == 3      # three steppers
+    assert ids["lift-motor"]["rides"] == "track" and ids["lift-nut"]["rides"] == "lift" and ids["cup"]["rides"] == "reach"
+    assert ids["track-motor"]["rides"] is None and ids["brick"]["outside"]
+    assert set(DOC["categories"]) == {"motion", "electronics", "power", "pneumatics", "light/camera", "switches", "wiring"}
+    assert {e["category"] for e in ids.values()} == set(DOC["categories"])
+
+
+def test_no_screen_on_the_machine():
+    """ADR-0022 decision 5: the blueprint shows where the user interacts and never draws a display on the machine."""
+    for e in DOC["components"]:
+        assert not any(w in e["name"].lower() for w in ("screen", "display", "touchscreen", "monitor")), e["id"]
+    assert any("no screen" in c["note"] for c in DOC["context"])
+
+
+def test_overlaps_are_reported_not_hidden():
+    doc = resolved()
+    found = build.interferences(doc)
+    assert all(c["overlap_mm"] > 0.5 for c in found)
+    pump = next(e for e in doc["components"] if e["id"] == "pump")
+    valve = next(e for e in doc["components"] if e["id"] == "valve")
+    pump["connects_to"], valve["connects_to"] = [], []
+    valve["position_mm"] = list(pump["position_mm"])                 # put one part inside another
+    assert any({c["a"], c["b"]} == {"pump", "valve"} for c in build.interferences(doc))
+    template = (build.ROOT / "demo" / "template.html").read_text()
+    assert "CP.interferences" in template and "CP.known_conflicts" in template      # and the page lists them
+
+
+# --- one position per part (T-0110) ---------------------------------------------------------------------------------
+def test_every_part_cad_places_takes_cad_s_position():
+    doc = resolved()
+    by = {e["id"]: e for e in doc["components"]}
+    for e in doc["components"]:
+        if not e.get("cad"):
+            continue
+        box, rides, fidelity = build.cad_box(e["cad"]["ref"], CAD)
+        assert e["rides"] == rides and e["fidelity"] == fidelity, e["id"]
+    mast = CAD["envelopes"]["mast"]["box"]
+    assert by["mast-column"]["position_mm"] == [round((mast[k] + mast[k + 3]) / 2, 3) for k in range(3)]
+    rail = CAD["instances"]["track_rail"]["box"]
+    assert by["track-rail"]["size_mm"] == [round(rail[k + 3] - rail[k], 3) for k in range(3)]
+
+
+def test_a_different_position_for_a_part_cad_places_fails_the_build():
+    doc = copy.deepcopy(DOC)
+    mast = next(e for e in doc["components"] if e["id"] == "mast-column")
+    mast["position_mm"] = [-37.0, 229, 60]                            # where the manifest placeholder has it, 4 mm off the envelope
+    assert any(p.startswith("mast-column: states position_mm") for p in problems(doc))
+    mast["position_mm"] = resolved()["components"][[e["id"] for e in DOC["components"]].index("mast-column")]["position_mm"]
+    assert problems(doc) == []                                        # restating cad's own value is allowed
+
+
+def test_a_different_axis_or_fidelity_for_a_part_cad_places_fails_the_build():
+    doc = copy.deepcopy(DOC)
+    cup = next(e for e in doc["components"] if e["id"] == "cup")
+    cup["rides"], cup["fidelity"] = "lift", "proven"
+    found = problems(doc)
+    assert any(p.startswith("cup: states rides") for p in found) and any(p.startswith("cup: states fidelity") for p in found)
+
+
+def test_a_box_cad_does_not_have_fails_the_build():
+    doc = copy.deepcopy(DOC)
+    next(e for e in doc["components"] if e["id"] == "cup")["cad"]["ref"] = "envelope:no such thing"
+    assert any("cad does not place envelope:no such thing" in p for p in problems(doc))
+
+
+def test_designed_means_drawn_in_cad():
+    doc = copy.deepcopy(DOC)
+    next(e for e in doc["components"] if e["id"] == "pump")["fidelity"] = "designed"
+    assert any(p.startswith("pump: 'designed' means") for p in problems(doc))
+
+
+def test_a_part_that_does_not_fit_its_cad_box_is_reported():
+    doc = copy.deepcopy(DOC)
+    next(e for e in doc["components"] if e["id"] == "cup")["size_mm"] = [50, 50, 26]       # wider than the 40 mm head
+    _, misfits = build.place_from_cad(doc, CAD)
+    assert any(m["id"] == "cup" for m in misfits)
+    _, misfits = build.place_from_cad(copy.deepcopy(DOC), CAD)
+    assert [m["id"] for m in misfits] == ["cart-plate"]               # the one real misfit today, listed on the page
+
+
+def test_a_run_cad_places_must_stay_in_cad_s_box():
+    doc = copy.deepcopy(DOC)
+    next(e for e in doc["paths"] if e["id"] == "track-belt")["points_mm"][0][2] = -40.0
+    assert any(p.startswith("track-belt: points") for p in problems(doc))
+
+
+def test_one_frame_and_one_depth():
+    """Inventory, page and cad share cad's wall frame: 818 x 247 x 275 mm, front face at Y -3 (T-0110)."""
+    assert CAD["wall"]["outside_mm"] == [818.0, 247.0, 275.0] and CAD["wall"]["origin_to_outside_min_mm"] == [-120.0, -3.0, -70.0]
+    assert build.enclosure_box()[1] == (-3.0, 244.0)
+    kin = build.kinematics()["park_mm"]
+    pose = CAD["reference_pose"]["envelope"]
+    assert kin[:2] == [pose["x"], pose["cup_y"]] and abs(kin[2] - pose["lip"]) < 0.02     # one park pose
+    assert "components_park_mm" not in build.kinematics()
+
+
+def test_a_stale_snapshot_of_cad_is_caught():
+    """cad_positions.json is generated from the same cad the page draws (assembly.json); a stale copy fails --check."""
+    if not (build.ASSEMBLY_DIR / "assembly.json").exists():
+        import pytest
+        pytest.skip("no cad/out/blueprint/assembly.json: build it with python3 cad/assembly.py")
+    asm = json.loads((build.ASSEMBLY_DIR / "assembly.json").read_text())
+    assert build.stale_against(asm, CAD) == []
+    old = copy.deepcopy(CAD)
+    old["instances"]["track_rail"]["box"][2] -= 17.0               # where T-0103 had the rail
+    assert any("track_rail" in p for p in build.stale_against(asm, old))
+
+
+# ---- evidence tags mean what CLAUDE.md says (T-0111) ----
+
+def tagged(entry_id, tag):
+    doc = copy.deepcopy(DOC)
+    next(e for e in doc["components"] + doc["paths"] if e["id"] == entry_id)["size_tag"] = tag
+    return build.tag_problems(doc, today="2026-12-05")
+
+
+def test_every_verified_tag_cites_a_page_and_a_date():
+    assert build.tag_problems(DOC) == []
+    assert tagged("cup", "[verified: https://example.com/part, 2026-12-04] pad 13 mm") == []
+
+
+def test_a_repo_file_or_by_name_is_not_verification():
+    assert tagged("cup", "[verified: release/bom/bom.csv S-005 row, 2026-12-04] pad 13 mm")
+    assert tagged("cup", "[verified: docs/decisions/ADR-0002.md, 2026-12-04] pad 13 mm")
+    assert tagged("cup", "[assumed] 26 mm; 13 mm pad [verified by name, ADR-0002]")      # anywhere in the text, not only first
+
+
+def test_a_verified_tag_needs_its_date_and_no_extra_words_inside():
+    assert tagged("cup", "[verified: https://example.com/part] pad 13 mm")
+    assert tagged("cup", "[verified: https://example.com/part, 2026-12-04, via ADR-0002] pad 13 mm")
+    assert tagged("cup", "[verified: https://example.com/part, 2027-01-01] pad 13 mm")     # read on a day still to come
+
+
+def test_an_envelope_opens_with_its_tag():
+    assert tagged("cup", "pad 13 mm [assumed]")
+    assert tagged("cup", "[measured: B-002] pad 13.1 mm") == []
+
+
+def test_the_counts_follow_the_opening_tag():
+    c = build.tag_counts(DOC)
+    assert sum(c.values()) == len(DOC["components"]) + len(DOC["paths"])
+    record = (build.ROOT / "lanes" / "demo" / "RECORD.md").read_text()
+    stated = re.search(r"(\d+) of (\d+) envelopes rest on a looked-up page \(`\[verified`\); (\d+) are `\[assumed\]`", record)
+    assert stated, "lanes/demo/RECORD.md no longer states the tag counts in the agreed sentence"
+    assert [int(g) for g in stated.groups()] == [c["verified"], sum(c.values()), c["assumed"]], \
+        "lanes/demo/RECORD.md states other tag counts than demo/components.json has"

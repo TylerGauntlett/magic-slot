@@ -1,41 +1,180 @@
 # Lane report — `demo`
 
-Status: Draft
+Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0133 (below). Review: the D2F hole datum is assumed and doubted, a click on a lever names nothing (T-0151). The covers stand in the blueprint (T-0124); showing them come off is T-0152.
+
+> **Status note (R-20261205-1524-worker, T-0133, 2026-12-05).** The second family is on the page: the seven Omron
+> D2F-01FL switches and the eight S-016 springs are drawn from models in `cad/bought/` (case, holes, lugs and a lever
+> that is its own body; a 25-coil spring), and they move only by the twin's frames: the cup switch's lever is pressed
+> while `down`, a tray switch's while its tray is home, the three home switches' in the HOME frame; the plunger springs
+> are 1 mm shorter on a stack, the tray springs lengthen with the tray's slide up to free. A part that only
+> `demo/components.json` places can now name a `model` (ADR-0026 decision 4). 21 of the 57 bought parts are models;
+> 36 parts and 22 runs are still envelopes (table below).
+
+> **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0111 (the page is loaded and clicked in headless Chromium in CI, 47 tests; every `[verified]` tag in the inventory cites a page and a date) and T-0132 (the job that writes pictures no longer runs pull-request code; pins; a weekly prune). Follow-ups: T-0148, T-0145 (the screen), T-0135 (now ready).
+
+> **Status note (R-20261205-0846-worker-demo, T-0111).** No headline decision changes. The page is now tested in CI
+> (load and click), `[verified]` means a page and a date for that exact part (enforced), and 17 envelopes were
+> looked up; the counts below are the file's. The phone and its no-screen test still wait on ADR-0025 (T-0125).
+
+> **Status note (R-20261205-0802-synth, 2026-12-05).** Merged this run: T-0083 (CI renders the pictures and comments before/after on pull requests), T-0110 (bought parts take their place from cad through `demo/cad_positions.json`), T-0127 (ADR-0026; motors, rails and mast as real models). Review notes for T-0134: the cable loops are still stated twice; the counts below disagree (28 designed, 31 placed from cad; 18 conflicts, not 11); "adding a screen" is no longer a re-approval item (O-2). T-0132 narrows the write token in `blueprint-diff`.
+
+> **Status note (R-20261205-0220-worker, T-0127, 2026-12-05).** Headline decision 1 is rewritten for Tyler's override
+> O-4: bought parts are drawn as they really are, from their datasheets ([ADR-0026](../../docs/decisions/ADR-0026-lifelike-parts-in-the-blueprint.md)).
+> The first family is on the page: both rails and the mast with the real V-slot section, and the three motors with
+> their shafts, which turn as the axes move. The other 51 bought parts are still envelopes; finding T-0127 lists them
+> by family with a task each. The note below is answered by this one except for the screen (T-0125).
+
+> **Status note (R-20261205-0156-synth, 2026-12-05).** Tyler overrode this report's decision to draw bought parts as
+> plain boxes (C-110): "All components should be a visually similar and functional to real life as possible. This is a
+> integration env that shows the real dimensions of the pieces and the functionality" (O-4, `human/REVIEW.md` section
+> 0). T-0127 chooses the method (ADR-0026) and rewrites that decision. He also asked for a screen on the machine (O-2,
+> T-0125): the "no screen" phone note is out of date. Merged this run: the page is drawn from cad's meshes (T-0080)
+> and a collision sweep of every move runs in CI (T-0081). The retriever is still eleven hatched boxes until T-0112.
+
+> **Status note (R-20261205-0150-worker, T-0110).** The three points the synthesizer raised are folded in: cad's
+> positions now win (decision 2, rewritten); "designed" has one meaning, drawn in `cad/` (`demo/README.md`); on cad's
+> rail heights conflict 1 is gone (4.0 mm between the lift screw and the top guide rail) and conflict 2 stands
+> (6.5 mm overlap). The tag counts are corrected by T-0111 (below).
+
 ## Summary
 
-_Three to five sentences: what this lane delivers, how far it has got, and the one thing Tyler should look at first._
+This lane delivers the blueprint: the 3D page at the top of the README that shows what the whole machine is, what it
+does step by step, how every piece meets every other, and how settled each piece is. After T-0103 it shows the full
+build of the 3 × 2 wall: the printed enclosure and the working replay as before, plus 57 bought and electrical parts
+and 22 belt, wire, tube and cord runs, each in place, moving with its axis, and identifiable by a click. Since T-0110, 28 parts
+take their place from cad (designed, solid); the other 29 parts and all 22 runs are placeholders, drawn see-through
+and dashed so they cannot be mistaken for a design. **Look first at the "Conflicts reported" list on the page** (11):
+one overlap (the reach pulley under the top guide rail on the top level), one part that does not fit cad's box, four
+places where cad's own placeholders lie in the path of the retriever, and five noted conflicts.
 
 ## Headline decisions
 
-### 1. <decision>
+### 1. Bought parts are drawn as they really are (ADR-0026; was "coloured envelopes", overridden by Tyler)
 
-Chosen: … Why: … Evidence: … Judgment call? yes/no.
+Chosen: every bought part gets a model of its real outline at its real size, written as code in `cad/bought/` from
+the dimensions its maker publishes, each one tagged with the page it was read from; what no page states is marked
+`[assumed]` in the model. cad's manifest places the model in the box it already states for the part, and the page
+draws it like any printed piece. A part of the model that moves in real life is a body of its own and moves on the
+page only when the twin's replay says so (a motor's shaft turns by the axis' travel over the firmware's travel per
+turn). How settled a part's *place* is no longer shows as a box: it shows in the Fidelity view, on the click card
+and in the Conflicts list. Why: Tyler, 2026-12-05: "All components should be a visually similar and functional to
+real life as possible. This is a integration env that shows the real dimensions of the pieces and the functionality";
+and a box hides the features that collide (a motor's 24 mm of shaft). Done so far: the 2020 V-slot rails and mast,
+and the NEMA 17 motors (9 of the manifest's parts, T-0127); the D2F switches and S-016 springs (15 parts that only
+`demo/components.json` places, T-0133); the rest are in the family table below. Evidence:
+`cad/bought/`, `cad/tests/test_bought.py`, `demo/tests/test_assembly_page.py`, `demo/tests/test_models.py`. Judgment call? yes: models written
+from datasheets rather than the makers' CAD files (no licence question, small, reproducible; ADR-0026 gives the cost
+to switch), and the level of detail (outline and mating features; no threads, lettering or insides).
+
+### 2. Every position is stated once: cad's where cad places a part, this lane's otherwise
+
+Chosen: where cad places a part (its assembly manifest, or the retriever's envelopes from T-0068), the blueprint
+takes the position, the axis and the fidelity from cad through the generated `demo/cad_positions.json`; the
+inventory only says which box of cad's a part sits in and how. 31 of the 57 bought parts are placed that way; the
+other 26 (base electronics, station, tray parts, switches cad has not placed) stay in `demo/components.json`. One
+frame: cad's wall frame, 247 mm deep (T-0110). Why: two files disagreed by up to 22 mm. Evidence: `build.py --check`
+fails if the inventory states a different position, axis or fidelity than cad (tests in `demo/tests`); the
+`cad-positions` CI job fails if the generated file is stale. Judgment call? yes: for the retriever the envelopes win
+over the manifest's older ADR-0016 placeholders, until cad registers them (T-0112).
+
+### 3. The demo lane places what nobody has placed, and says so
+
+Chosen: where no lane has decided a position, this lane picks one, marks it `concept`, names the task that will
+replace it, and reports what does not fit. Why: ADR-0014 and the lane charter ("show, don't decide"). Evidence:
+finding T-0103, "Judgment calls" and "Conflicts". Judgment call? yes, each placement (listed in the finding).
+
+### 4. No screen on the machine
+
+Chosen: the blueprint draws a phone on the table labelled as the web app, and no display anywhere on the machine.
+Why: ADR-0022 decision 5; the architecture has no screen. A test fails if a part named as a screen is added.
+Judgment call? no (Tyler's to change: it would be a requirements change).
+
+## What the blueprint shows now
+
+- The twin's replay of filing and retrieval, unchanged, with the enclosure Closed, X-ray or off.
+- Motion: the three steppers, track rail and top guide rail, the track belt with its drive pulley and idler, the cart
+  plate and its four wheels, the mast column, lift motor, coupler, leadscrew and nut, the lift carriage plate and its
+  four wheels, the beam, the reach motor, pulley, idler and belt, the head's two springs and the trays' six.
+- Electronics, power, pneumatics, camera: control board, Pi and its card, camera, two light strips with their leads,
+  the lights regulator (a placeholder: not chosen), pump, valve, tee, vacuum sensor, cup and fitting, the 24 V adapter
+  outside with its mains cord, the DC jack, the Pi's wall plug.
+- Switches: X, Y and Z home, cup contact, three tray-seated switches.
+- Runs: 24 V, USB, camera cable, I2C, lights, pump, valve, track motor, home switch, the trays-seated loop, four
+  tube segments, and the three moving loops (track, mast, beam).
+- Views: seven categories on and off; exploded; click to identify (BOM id, lane, source, fidelity, evidence, conflicts).
+
+## Bought parts by family (ADR-0026; from finding T-0127, updated by T-0133)
+
+| # | Family | Parts | Drawn as | Moves on the page by | Task |
+| --- | --- | --- | --- | --- | --- |
+| 0 | Rails, mast, motors | 6 (2 rails, mast, 3 NEMA 17) | **models** (`vslot2020`, `nema17`) | shafts turn with their axis | T-0127, done |
+| 1 | Micro switches | 7 (X, Y, Z home, cup, 3 tray seated; S-015) | **models** (`d2f`): case, holes, lugs, lever | lever: `down` (cup), tray `slide` 0 (trays), HOME frame (home switches) | T-0133, done |
+| 2 | Springs | 8 (2 plunger, 6 tray; S-016) | **models** (`s016`): 25.48 coils | length: −1 mm on `down` (plunger), + tray `slide` up to free (trays) | T-0133, done |
+| 3 | Belt drives | 4 parts, 2 runs | envelopes | — | N2 |
+| 4 | V-wheel gantries | 10 | envelopes | — | N3 |
+| 5 | Leadscrew | 3 | envelopes | — | N3 |
+| 6 | Pneumatics | 6 parts, 4 runs | envelopes | — | N4 |
+| 7 | Boards, camera, light | 10 | envelopes | lights lit (already) | N5 |
+| 8 | Power outside | 2 parts, 3 runs | envelopes | — | N5 |
+| 9 | Cable chains | 3 runs | lines | — | N6 |
+| 10 | Wires | 10 runs | lines | — | after T-0087 |
+| 11 | Beam | 1 | envelope | — | after T-0055 |
+
+21 of 57 bought parts are models; 36 parts and all 22 runs are still envelopes or lines. No part changed category.
+
+## What it does not show yet
+
+- The retriever as designed parts. Since T-0080 the page draws cad's assembly manifest and meshes: the printed shell
+  is the real one (247 mm deep), and every part without a mesh is a hatched box marked "not designed yet". The
+  retriever is eleven such boxes until cad registers its parts (T-0112).
+- Mounts, brackets, fasteners, connectors, wire gauges: not designed (cad, T-0087).
+- Collisions with the bought parts: T-0081 sweeps every move against cad's printed shell and rails (no interference,
+  smallest clearance 0.2 mm, a held card past the separator lip); the bought parts and cad's placeholders are not
+  obstacles in it yet (proposed in finding T-0110, where three placeholders are found in the retriever's path).
+- Belts and the screw turning; cable loops as rolling loops (they are drawn as lines that stretch).
+- Switch states the twin does not carry: the home switches are pressed in the HOME frame only, and how far past the trip
+  the plunger went is not in the frames (sim, N8).
+- One position per bought part: done by T-0110 (decision 2); the manifest's older retriever placeholders still differ from
+  the envelopes by up to 25 mm and are listed under Conflicts until T-0112.
+- Real move times (sim's T-0082). What a pull request changes in the blueprint (T-0083).
 
 ## Free to change without re-approval
 
-_List the incremental detail agents may keep refining (fits, fasteners, internal structure, naming, tuning values)._
+Any position, size or routing in `components.json`; a model's `[assumed]` dimensions, its colour and which way a
+shaft points until cad seats the motor; colours, offsets of the exploded view, page layout; which checks
+`build.py --check` makes, as long as the BOM coverage check stays.
 
 ## Would need re-approval
 
-_List what counts as changing a headline decision above._
+Going back to boxes for bought parts, or drawing one from a maker's CAD file (ADR-0026); moving a part on the page by anything but the twin's state; adding a screen to the machine; dropping the
+BOM coverage check or the conflicts list; moving the positions out of the repo's single stated place.
 
 ## Supporting ADRs and findings
 
-- none yet
+- [ADR-0017](../../docs/decisions/ADR-0017-demo-is-the-blueprint.md), [ADR-0022](../../docs/decisions/ADR-0022-demo-lane.md)
+- [ADR-0026](../../docs/decisions/ADR-0026-lifelike-parts-in-the-blueprint.md) and [finding T-0127](findings/T-0127.md): how bought parts are drawn, what "functional" means per kind of part, the families still to do
+- [Finding T-0103](findings/T-0103.md): the inventory, the conflicts, the judgment calls
+- [`demo/README.md`](../../demo/README.md), [`demo/components.json`](../../demo/components.json)
 
 ## What is proven, and how
 
-_Each claim the lane relies on, with how it was shown: test, CI job, simulation run, verified source, or bench result._
+- Every row of `release/bom/bom.csv` is drawn or excluded with a reason: `build.py --check` in the `demo` workflow.
+- Each check bites: `demo/tests/test_components.py` (25 tests), each breaking a copy of the inventory. Since T-0111 the
+  `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
+  real click on a bought part and on a printed piece identifies it.
+- 49 of 82 envelopes rest on a looked-up page (`[verified`); 33 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 
-_Choices made on Tyler's behalf that he may want to override: what was chosen, the alternative, the cost to switch._
+See finding T-0103: the envelope style and every placement nobody had decided (17 calls in its table).
 
 ## Waiting on the physical world
 
-_Bench requests and orders this lane needs, and the `[assumed]` values it is using until then._
+Nothing blocks this lane. B-002 will give the pump's and valve's real sizes (the seller publishes none); every
+placement of a bought part turns from `designed` to `proven` only when the bench or the built machine confirms it.

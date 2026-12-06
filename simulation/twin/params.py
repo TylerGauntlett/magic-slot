@@ -35,14 +35,14 @@ WELL_TO_FIRST_COLUMN_MM = 73.0 # [derived] ICD-01: X_motion of column 0 = 36 (ha
 REACH_HOME_TO_REAR_ROW_MM = 10.0   # [derived] ICD-01: Y_motion of row 0; the head homes 10 mm behind the rear-row centre
 
 # --- reserved pockets (ICD-05 section 3.2: one input, one output, one reject, two scratch) ---------
-# The open wall of ADR-0003, before ADR-0015. Still what `Twin()` builds: see DEFAULT_LAYOUT further down.
+# The open wall of ADR-0003, before ADR-0015. No longer the default (T-0092): see DEFAULT_LAYOUT further down.
 DEFAULT_ROLES = {1: "input", 2: "output", 3: "reject", 4: "scratch", 5: "scratch"}  # [assumed] which ids; counts from ICD-05
 
 
 # --- enclosed bin modules (ADR-0015, Tyler 2026-12-04) ---------------------------------------------
 # Each block is a closed "tissue box" bin; track and retriever run inside a service corridor at the back of the
 # bins. Feed, retrieved and reject piles sit on front trays (addendum 2). This is ENCLOSED_LAYOUT below (T-0063).
-ENCLOSURE_CORRIDOR_MM = 50.0   # [assumed] ADR-0015, kept by ADR-0016: corridor depth behind the pockets; 194 + 50 = 244 <= 250 (A1)
+ENCLOSURE_CORRIDOR_MM = 50.0   # [assumed] ADR-0015, kept by ADR-0016: corridor depth behind the pockets; 194 + 50 = 244 inside, 247 outside as drawn with the 3 mm front face (cad, T-0067) <= 250 (A1)
 ENCLOSURE_SHELL_MM = 3.0       # [assumed] ADR-0015: shell wall
 ENCLOSURE_BASE_MM = 70.0       # [assumed] ADR-0015: base module for pump, valve, controller, supply; ADR-0016 puts the track (X rail, cart) in it
 ENCLOSED_ROLES = {28: "input", 29: "output", 30: "reject", 20: "scratch", 21: "scratch"}  # [assumed] top level, under the lid
@@ -60,8 +60,9 @@ LID_CLEARANCE_MM = 1.9         # [derived] what is left of the headroom: PITCH_Z
 ENCLOSURE_TOWER_MM = 120.0     # [assumed] width of the lift tower at the left end: the well where levels are changed, park and home
 ENCLOSURE_ENDCAP_MM = 50.0     # [assumed] width of the cap at the right end: room for the lift carriage's overhang past the last column
 WELL_X_MM = -73.0              # [derived] well centre in twin X (column 0 is 0): half a pitch (36) plus 37 left of the first bin's edge
-TRACK_SPEED_MM_S = 200.0       # [assumed] finding T-0015 placeholder (ICD-03 section 5 max_velocity); times the level-change detour
-LIFT_SPEED_MM_S = 50.0         # [assumed] finding T-0015 via ICD-03 section 5 (max_z_velocity); times the lift part of a level change
+TRACK_SPEED_MM_S = 200.0       # [assumed] finding T-0015 placeholder (ICD-03 section 5 max_velocity). The twin no longer times with it
+LIFT_SPEED_MM_S = 50.0         # [assumed] finding T-0015 via ICD-03 section 5 (max_z_velocity). (movetime.py reads machine.cfg); kept for
+                               # lanes/mech/section_check.py, and test_movetime.py holds both equal to the config
 
 # --- axis travel (ICD-01 section 4; ADR-0016). Motion frame --------------------------------------------------------
 TRAVEL_X_MM = 649.0            # [derived] well centre to last column centre: 576 + 73 (was 576, pocket to pocket, ADR-0003)
@@ -69,6 +70,31 @@ TRAVEL_Y_MM = 117.0            # [derived] head travel along the fixed beam: one
 LIFT_REACH_ABOVE_LEVEL_MM = round(CARD_CLEARANCE_MM + 0.3 + HEAD_DROP_MM - 1.0, 1)   # 41.3 [derived] lanes/mech/section_check.py
                                # part 6: lift travel from "cup on a level's empty floor" to that level's travel height
 TRAVEL_Z_MM = round((BLOCKS_HIGH - 1) * PITCH_Z_MM + LIFT_REACH_ABOVE_LEVEL_MM, 1)   # 141.3 for two levels [derived] (was "about 160")
+# Z sign convention (ICD-03 sections 2 and 5, ADR-0020; T-0104): Z_motion is 0 where the lift's upward home switch
+# trips at the top of the tower and every working height is negative. `travel_z(level)` is where the lift waits to
+# travel on a level; a touch on the empty storage floor of that level is LIFT_REACH_ABOVE_LEVEL_MM lower.
+Z_TRIP_MM = 1.0                # [assumed] ICD-03 section 5 (machine.cfg `_CC.trip`): the top level's travel height under the switch's trip
+Z_OVERTRAVEL_MM = 2.0          # [assumed] ICD-03 section 5: lift travel kept below the lowest touch
+Z_MIN_MM = -round(Z_TRIP_MM + TRAVEL_Z_MM + Z_OVERTRAVEL_MM, 1)   # -144.3 [derived] ICD-03 section 5, machine.cfg position_min
+
+
+def travel_z(level: int) -> float:
+    """Z_motion of a level's travel height: -1.0 - 100 x (N - 1 - L) (ICD-03 section 5). Top level -1.0, bottom -101.0."""
+    return round(-Z_TRIP_MM - PITCH_Z_MM * (BLOCKS_HIGH - 1 - level), 3)
+
+
+# --- the named commands' own numbers (ICD-03 sections 1 and 4; machine.cfg). The twin refuses or acts on these ----------
+TOUCH_BACKOFF_MM = 3.0         # [assumed] ICD-03 section 1: TOUCH with the head already down first rises this much (never above travel height)
+TOUCH_SAMPLES_MAX = 5          # [assumed] ICD-03 section 1: TOUCH SAMPLES=<1..5>
+SAMPLES_TOLERANCE_MM = 0.15    # [assumed] ICD-03 section 1, machine.cfg [probe] samples_tolerance: touches of one TOUCH may span this much;
+                               # TH-H1, half a card (T-0137; was 0.05, which refused SAMPLES=3 58 % of the time at 0.050 mm noise)
+SAMPLES_RETRIES = 1            # [assumed] machine.cfg [probe] samples_tolerance_retries
+SAMPLE_RETRACT_MM = 2.0        # [assumed] machine.cfg [probe] sample_retract_dist: rise between the touches of one TOUCH SAMPLES=n
+MAX_POCKET_OFFSET_MM = 3.0     # [assumed] ICD-03 section 1, machine.cfg `_CC.max_offset`: SET_POCKET_OFFSET refuses more
+IDLE_TIMEOUT_S = 600.0         # [assumed] ICD-03 section 4, machine.cfg [idle_timeout]: park and switch the motors off, never with the pump on
+TRAY_BAY_DROP_MM = TRAY_FLOOR_RISE_MM   # [assumed] T-0104: with a tray pulled out the cup lands on the bin floor under it, at a storage
+                               # pocket's floor height; the touch reads this far below the tray's own empty floor. Not drawn (cad, T-0069)
+
 TRAVEL_X_ENCLOSED_MM = TRAVEL_X_MM   # deprecated names from before T-0063, kept for lanes/mech/section_check.py
 TRAVEL_Y_BEAM_MM = TRAVEL_Y_MM
 
@@ -83,7 +109,15 @@ TRAY_DROOP_MM = 1.0            # [derived] front edge of a fully extended tray w
 TRAY_LOADED_KG = 0.24          # [derived] 100 cards at 1.814 g [verified, ADR-0003] plus a 60 g tray [assumed]
 TRAY_UNSEATED_MM = 2.0         # [assumed] where a tray pushed "nearly shut" stops when its latch does not catch (the `unseated` fault).
                                # Above TRAY_SEAT_TOLERANCE_MM, so the seated switch reads open; proposed bench step 23 measures the real figure
-TRAY_PRESS_S = 1.0             # [assumed] time for the head to press a latch release and back off, on top of the travel there
+
+# --- dwell times (T-0082). Travel times are not here: simulation/twin/movetime.py works them out from distance and
+# the firmware limits in simulation/klipper/config/machine.cfg. These are the waits no limit explains ---------------------
+GRIP_DWELL_S = 0.3             # [assumed] pump on to "vacuum has built, lift now", taken equal to RELEASE's 300 ms. TH-P7 passes anything up to
+                               # 1.0 s. B-001 measures the pump; the service will wait on the sensor
+PHOTO_SETTLE_S = 0.5           # [assumed] card stops swinging on the cup after arriving over the station. B-002 informs it
+PHOTO_CAPTURE_S = 1.5          # [assumed] lights on, exposure settles, one frame, lights off. With the settle: 2 s, the mean lanes/qa/thresholds.md
+                               # TH-R4 allows a picture. B-001 measures it
+IDENTIFY_S = 3.0               # [assumed] ICD-06: identification on the Pi 4, "3 s mean or less" (149 ms measured on x86, finding T-0017)
 
 
 # --- layouts -----------------------------------------------------------------------------------------------------------
@@ -100,10 +134,121 @@ class Layout:
 OPEN_WALL_LAYOUT = Layout("open-wall", DEFAULT_ROLES)                                    # ADR-0003: 31 storage pockets, no station, no trays
 ENCLOSED_LAYOUT = Layout("enclosed", ENCLOSED_ROLES, STATION_POCKETS, TRAY_POCKETS)      # ADR-0015/0016, ICD-01 section 3: 29 storage pockets
 
-# What `Twin()` and `default_pockets()` build when told nothing. Everything in this folder and demo/ asks for
-# ENCLOSED_LAYOUT by name. This stays on the open wall for one reason: software/service/test_pickplace.py (lane `app`)
-# addresses pockets 1 to 5 by number. Switch this line when that file has moved (finding T-0063, proposed task).
-DEFAULT_LAYOUT = OPEN_WALL_LAYOUT
+# What `Twin()` and `default_pockets()` build when told nothing: the enclosed machine, the one the project builds (T-0092).
+# Nothing in this folder, demo/ or cad/ depends on it: each names its layout, and conftest.py runs this folder's tests
+# under both values (T-0091). The open wall stays only until a sim clean-up deletes it (finding T-0091).
+DEFAULT_LAYOUT = ENCLOSED_LAYOUT
+
+
+# --- wall width and numbering (ADR-0027, T-0163) -------------------------------------------------------------------------
+# The wall grows one 1 x 2 column at a time from a 2 x 2 starter. A "column" here is ADR-0027's: one bin wide (216 mm),
+# two levels high, 3 pocket columns x 2 rows x 2 levels = 12 grid positions. `Pocket.col` stays the pocket column (72 mm).
+COLUMN_WIDTH_MM = POCKET_COLS_PER_BLOCK * PITCH_X_MM   # 216 [derived] ADR-0027 section 7: each add-on is + 216 mm of wall and of travel
+POSITIONS_PER_COLUMN = POCKET_COLS_PER_BLOCK * POCKET_ROWS_PER_BLOCK * BLOCKS_HIGH   # 12 [derived] ADR-0027 section 6
+COLUMNS_MIN = 2                # [assumed] ADR-0027, Tyler (O-5): the 2 x 2 starter is the smallest wall
+COLUMNS_MAX = 4                # [derived from assumed] ADR-0027 section 4: one starter's cable loop serves at most four columns
+STRIKER_GAP_MM = 5.0           # [assumed] ADR-0027 section 6: with the mast at the last column's centre the cart's lever is 5 mm short of the striker
+WALL_REMAINDER_FAULT_MM = 10.0 # [derived] ADR-0027 section 6: a measured travel more than this from a whole number of columns is a fault
+WALL_SEARCH_MARGIN_MM = 20.0   # [derived] ADR-0027 section 6: no trip within four columns' travel plus this is a fault (cap missing, switch dead)
+SEAM_TOLERANCE_MM = 0.45       # [derived from assumed] what one joint adds to the travel to the striker, counted in rack teeth: rail ends
+                               # touch with a gap of 0 to 0.3 mm (ADR-0027 section 2) and the tooth spacing across a joint is within
+                               # +/-0.15 mm (section 1). Print scale does not enter: the rack is printed with its base, so a short base has
+                               # short teeth and the step count to its far end is unchanged. B-006 measures both
+RACK_BACKLASH_MM = 0.25        # [assumed] ADR-0027 section 1: the switch is met driving right, the same side as every arrival, so it adds once
+NUMBERINGS = ("row", "column") # "row": ICD-01 section 2 today, row by row along the whole wall (a new column renumbers every pocket);
+                               # "column": ADR-0027 section 6, `12 x column + 6 x level + 3 x row + k + 1` (a new column adds 12 at the end)
+
+
+@dataclass(frozen=True)
+class Wall:
+    """How wide the wall is and how its grid positions are numbered (ADR-0027). `Wall()` is today's machine: the MVP,
+    three columns, ICD-01's row numbering, which `machine.cfg` and the service also use. ADR-0027's numbering by column
+    is `Wall(n, "column")`; it becomes the default when ICD-01 section 2 and `machine.cfg` change to it (judgment call,
+    finding T-0163: the ICD wins over the ADR until then, ADR-0021)."""
+
+    columns: int = BLOCKS_WIDE
+    numbering: str = "row"
+
+    def __post_init__(self):
+        if not COLUMNS_MIN <= self.columns <= COLUMNS_MAX:
+            raise ValueError(f"a wall has {COLUMNS_MIN} to {COLUMNS_MAX} columns (ADR-0027), not {self.columns}")
+        if self.numbering not in NUMBERINGS:
+            raise ValueError(f"numbering is one of {NUMBERINGS}, not {self.numbering!r}")
+
+    @property
+    def pocket_cols(self) -> int:
+        """Pocket columns along the wall (72 mm each): 6, 9, 12."""
+        return self.columns * POCKET_COLS_PER_BLOCK
+
+    @property
+    def positions(self) -> int:
+        """Grid positions, pockets and the station together: 24, 36, 48."""
+        return self.columns * POSITIONS_PER_COLUMN
+
+    @property
+    def travel_x_mm(self) -> float:
+        """Well centre to the last pocket column's centre (ICD-01 section 4 at three columns): 433, 649, 865 [derived]."""
+        return WELL_TO_FIRST_COLUMN_MM + (self.pocket_cols - 1) * PITCH_X_MM
+
+    @property
+    def striker_travel_mm(self) -> float:
+        """Where the cart's wall-end switch meets the cap's striker, nominal: 438, 654, 870 [derived from assumed]."""
+        return self.travel_x_mm + STRIKER_GAP_MM
+
+    def pocket_id(self, col: int, row: int, level: int) -> int:
+        """The id of the grid position at pocket column `col`, `row` (0 rear), `level` (0 bottom)."""
+        if not (0 <= col < self.pocket_cols and 0 <= row < POCKET_ROWS_PER_BLOCK and 0 <= level < BLOCKS_HIGH):
+            raise ValueError(f"no position col {col}, row {row}, level {level} in a {self.columns}-column wall")
+        if self.numbering == "row":            # ICD-01: level x (2 x C) + row x C + col + 1
+            return level * (POCKET_ROWS_PER_BLOCK * self.pocket_cols) + row * self.pocket_cols + col + 1
+        column, k = divmod(col, POCKET_COLS_PER_BLOCK)    # ADR-0027: 12 x column + 6 x level + 3 x row + k + 1
+        return (POSITIONS_PER_COLUMN * column + POCKET_COLS_PER_BLOCK * POCKET_ROWS_PER_BLOCK * level
+                + POCKET_COLS_PER_BLOCK * row + k + 1)
+
+    def position(self, pocket_id: int) -> tuple[int, int, int]:
+        """(col, row, level) of a grid position: the inverse of `pocket_id`."""
+        if not 1 <= pocket_id <= self.positions:
+            raise ValueError(f"no position {pocket_id} in a {self.columns}-column wall")
+        n = pocket_id - 1
+        if self.numbering == "row":
+            return n % self.pocket_cols, n // self.pocket_cols % POCKET_ROWS_PER_BLOCK, n // (self.pocket_cols * POCKET_ROWS_PER_BLOCK)
+        column, n = divmod(n, POSITIONS_PER_COLUMN)
+        level, n = divmod(n, POCKET_COLS_PER_BLOCK * POCKET_ROWS_PER_BLOCK)
+        row, k = divmod(n, POCKET_COLS_PER_BLOCK)
+        return column * POCKET_COLS_PER_BLOCK + k, row, level
+
+    def from_icd01(self, pocket_id: int) -> int:
+        """This wall's id for the position ICD-01 section 2 numbers `pocket_id` on the three-column MVP. Every kept
+        position (trays, scratch, station) is in column 0, so it exists at every width (ADR-0027 section 6)."""
+        return self.pocket_id(*MVP_WALL.position(pocket_id))
+
+    def layout(self, layout: Layout) -> Layout:
+        """`layout`, whose ids are ICD-01's on the MVP (every layout in this file), renumbered for this wall."""
+        if self == MVP_WALL:
+            return layout
+        move = self.from_icd01
+        return Layout(f"{layout.name}, {self.columns} columns by {self.numbering}", {move(k): v for k, v in layout.roles.items()},
+                      tuple(move(k) for k in layout.station), tuple(move(k) for k in layout.trays))
+
+
+MVP_WALL = Wall()                      # 3 columns, ICD-01's numbering: what `Twin()` builds when told nothing
+
+
+def columns_from_travel(travel_mm: float | None) -> int:
+    """ADR-0027 section 6: the column count from the travel to the striker, `N = round((T - T2) / 216) + 2`, where T2
+    is the starter's travel (433 mm plus the 5 mm gap). Raises ValueError for what the ADR calls a fault: no trip
+    (`None`), a remainder beyond +/-10 mm, or a count outside 2 to 4. Proposed for the firmware's MEASURE_WALL (T-0169)
+    or the service (T-0170); the twin only measures."""
+    if travel_mm is None:
+        raise ValueError("no trip within four columns plus 20 mm: the cap is missing or the wall-end switch failed")
+    t2 = Wall(COLUMNS_MIN).striker_travel_mm
+    n = round((travel_mm - t2) / COLUMN_WIDTH_MM) + COLUMNS_MIN
+    remainder = travel_mm - t2 - (n - COLUMNS_MIN) * COLUMN_WIDTH_MM
+    if abs(remainder) > WALL_REMAINDER_FAULT_MM:
+        raise ValueError(f"travel {travel_mm:.2f} mm is {remainder:+.2f} mm from a whole number of columns")
+    if not COLUMNS_MIN <= n <= COLUMNS_MAX:
+        raise ValueError(f"travel {travel_mm:.2f} mm reads as {n} columns; a wall has {COLUMNS_MIN} to {COLUMNS_MAX}")
+    return n
 
 @dataclass
 class FaultRates:
@@ -114,6 +259,8 @@ class FaultRates:
     jam: float = 0.0           # [assumed] per place: the card lodges in the pocket mouth
     blocked: float = 0.0       # [assumed] per place: the card stops on the mouth but stays on the cup (software/service/STATE_MACHINE.md, TO_DST)
     unseated: float = 0.0      # [assumed] per tray pushed shut by hand: the latch does not catch and the tray stops TRAY_UNSEATED_MM out
+    no_trigger: float = 0.0    # [assumed] per TOUCH: the cup switch never trips and the probe runs to its bound, 2.0 mm under the level's floor (T-0109; Klipper's
+                               # "No trigger on probe after full movement", ICD-03 section 3 b). A failed or unplugged switch
 
 
 # A non-zero set to exercise the fault paths. Invented round numbers, not estimates. [assumed] until B-002.
@@ -124,7 +271,6 @@ ASSUMED_RATES = FaultRates(missed=0.02, double=0.01, jam=0.005)
 class Params:
     faults: FaultRates
     seed: int = 0
-    seconds_per_move: float = 12.0     # [assumed] docs/ARCHITECTURE.md; plan across 12-30 s until B-002
     place_error_mm: float = 0.75       # [assumed] ADR-0003: +/- placement error budget, drawn uniformly per travel
     lead_in_mm: float = 2.5            # [assumed] finding T-0012: mouth lead-in per side; beyond it a place jams
     touch_noise_mm: float = 0.05       # [assumed] ADR-0002 D3 needs "well under 0.3 mm"; B-002 measures it

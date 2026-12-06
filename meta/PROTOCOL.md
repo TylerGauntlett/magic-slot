@@ -71,8 +71,9 @@ The schedule is a floor, not the pace. When a run finishes it runs `python3 meta
 the `NEXT:` line says, using the scheduled-task tools (load them with ToolSearch:
 `select:mcp__claude-code-remote__list_triggers,mcp__claude-code-remote__fire_trigger`; find ids by name):
 
-- `NEXT: fire worker for lanes: a, b` → a finishing **worker** fires `magic-slot worker` once, for the first lane.
-  A finishing **synthesizer** fires it once per lane listed. Pass the lane as the firing's text: `Take a task from lane: a`.
+- `NEXT: fire worker for lanes: a (opus), b (fable)` → fire `magic-slot worker` for an `(opus)` lane and
+  `magic-slot worker fable` for a `(fable)` lane (ADR-0024). A finishing **worker** fires once, for the first lane.
+  A finishing **synthesizer** fires once per lane listed. Pass the lane as the firing's text: `Take a task from lane: a`.
 - `NEXT: fire synthesizer` → fire `magic-slot synthesizer` (review is backed up, or nothing can start until work is merged).
 - `NEXT: nothing` → stop.
 
@@ -82,7 +83,8 @@ stops all chaining and leaves only the schedule. If the tools are unavailable, s
 ## Worker session
 
 1. `git pull`. Read `sync/DIGEST.md`.
-2. **Pick**: `python3 meta/lock.py pick` (with `--lane X` if this firing named a lane). No task → write nothing, stop.
+2. **Pick**: `python3 meta/lock.py pick --model <opus|fable>` (your scheduled task's tier; add `--lane X` if this
+   firing named a lane). No task → write nothing, stop.
 3. **Claim**: on branch `task/<id>`, set `status: claimed`, `claimed_by: <run-id>` (format `R-YYYYMMDD-HHMM-worker`),
    commit, push, and open a draft PR titled `T-0012: <title>` labelled `in-progress`. Confirm with `lock.py mine`.
    Never push to `main` directly.
@@ -142,11 +144,19 @@ The synthesizer did not produce the work, so it reviews with fresh eyes.
    `INBOX.md` (`- from T-0012: <impact> → see <path>`).
 3. **Decompose**: turn accepted "Proposed next tasks" into task files. Split anything larger than one session.
    Reject or merge duplicates. Keep the ready queue at 3–8 tasks; do not flood it.
+   Give each new task a `model` by ADR-0024: `fable` only for lane ADRs and reports, headline changes, work that
+   integrates three or more lanes, or rework after an Opus run fell short on reasoning; otherwise `opus`.
 4. **Reconcile**: look for contradictions between lanes (two lanes assuming different dimensions,
    voltages, API shapes). Open a `sys` task or draft an ADR for each.
 5. **Ingest human input**: new bench results in `human/bench/`, order approvals and overrides in `human/REVIEW.md`,
    ticked lane reports and G4/G5. Turn each override into a `rework` or new task. Unblock tasks whose `needs` are met.
    Copy every new judgment call from merged findings into `human/REVIEW.md` → "Calls you can override".
+   **A bench request's verdict** (`Status: passed`, `failed` or `measured`) is written only by the synthesizer or a
+   human-assist session, never by the worker whose design is tested (`lanes/qa/thresholds.md` section 9).
+   **Orders are never shown as "awaiting approval"** (Tyler, 2026-12-04): he orders once, after the whole design is
+   integration tested and the plans are final. `human/REVIEW.md` section 3 lists the parts lists and what changed in
+   them since the last run, and says when that point is reached. An order is still never marked as placed or
+   approved without his words under `human/`.
 6. **Rewrite `sync/DIGEST.md`** (replace, don't append — it must stay under ~150 lines), **rewrite `human/REVIEW.md`**
    (same rule: one page, current state only), and run `python3 meta/board.py render`.
 7. **Lane reports**: refresh each touched lane's report summary in `lanes/<lane>/RECORD.md`. If a merged PR changes a
@@ -179,7 +189,9 @@ Same file conventions as above.
 | `sync/DIGEST.md` | The one page that tells a cold agent where everything stands |
 | `human/REVIEW.md` | The one page that tells Tyler what to look at: demo, lane reports, orders, overrides |
 
-When two lanes disagree, the ICD wins; if there is no ICD yet, raise it to `sys`.
+When two lanes disagree, the ICD wins; if there is no ICD yet, raise it to `sys`. The full order (Tyler's decisions,
+then a bench measurement, then the ICD, then the owning lane's newest ADR, then the rest), where the blueprint
+stands, and what the G2 freeze covers are in ADR-0021.
 
 ## Two tiers of decision
 

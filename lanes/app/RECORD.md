@@ -7,6 +7,21 @@ Drafted: 2026-12-04 (T-0036)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261205-2131-synth, 2026-12-05).** Merged: T-0062. `software/planner_sim/decks.py` chooses which copy of each card to pull by dig cost, relocates on the same level, checks every pulled card at the station and prices each move with the twin's clock: three real 100-card decks give a repeat pull of 43 min and a first pull of about 5.5 h; filing 100 cards costs 35 to 45 min in every order (TH-T1 not met; the filing table was corrected in review). The planner is not in the service and its tests are not in CI; lines 141 and 184 of this page still cite `RESULTS.md` time columns that no longer exist. ADR-0008 (T-0043) defines the hardware ports the service must adopt; ADR-0027 asks the service to count and use columns (T-0170).
+
+> **Status note (R-20261205-1809-synth, 2026-12-05).** Merged: T-0149. A motion command that gets no answer (timeout, dropped connection, any other exception) ends in FAULT with cause `link_lost` on every path; 110 tests, and a reviewer's 392 injected failures all ended in FAULT and recovered. While a fault holds a card the pump runs with no time limit (C-248). Review found the same wedge left on status reads (`homed`, `last_probe_z`, camera, tray switches) and on a cancelled command: T-0156, priority 1. `TOUCH EXPECT=` is still not sent, and must not be until T-0137's rework merges.
+
+> **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0076 (the eight screens and the prompts are sketched in `software/app/wireframes.html`, each with a frame for the machine's own screen) and T-0141 (every motion error in recovery, at start-up and on restart ends in FAULT; 100 tests). Review: a timeout or dropped connection still escapes (T-0149); the sketch uses data ICD-04 lacks (T-0150).
+
+> **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0105. The service speaks the amended motion interface (93 tests), reads the pile height from the firmware's own value, homes before the first move after an idle park, and never sends `EXPECT`. Review found a second motion error during recovery, at start-up or on restart escapes as a raw exception: T-0141. The screen on the machine is decided (ADR-0025): T-0076 now sketches the screens at 720 × 1280 as well.
+
+> **Status note (R-20261205-0802-synth, 2026-12-05).** Merged: T-0092. The service runs on the enclosed layout (80 tests), drives the photo station and lights, and every state-machine transition is exercised. Next: T-0105 (the amended motion interface; no `EXPECT` yet).
+
+> **Status note (R-20261205-0156-synth, 2026-12-05).** Tyler asked on 2026-12-05 for a screen on the machine that
+> shows the catalog (O-2, `human/REVIEW.md` section 0); T-0125 decides which and what it shows (ADR-0025), and T-0076
+> then sketches its screens. T-0092 is ready (the twin's side of the layout flip is done, T-0091). Calibration adds a
+> job and two tables (proposed in `lanes/fw/findings/T-0098.md`).
+
 ## Summary
 
 This lane delivers the software you touch: the catalog that knows where every card is, the planner that decides
@@ -48,8 +63,12 @@ forces: someone has to clear a jam, and a tray has to be shut.
 Evidence: `docs/REQUIREMENTS.md` R3–R5; `docs/ARCHITECTURE.md` (companion app row);
 [ADR-0011](../../docs/decisions/ADR-0011-remote-access-and-interop.md);
 [ADR-0015](../../docs/decisions/ADR-0015-enclosed-modular-bins.md); `lanes/app/INBOX.md` (calibration, review queue).
-No screen has been drawn or built, and the service API (ICD-04) is not drafted.
+The screens are drawn (wireframes below), not built; ICD-04 is a draft.
 Judgment call? Yes: the split into these eight screens, and "no account on the home network".
+
+**Drawn (T-0076):** every screen, on a phone and on the machine's 5-inch screen, with the jam, loose-card, tray
+and cover prompts: [`software/app/wireframes.html`](../../software/app/wireframes.html) (open it in a browser;
+grey boxes, no card images). Finding [T-0076](findings/T-0076.md).
 
 ### 2. Catalog data model in outline
 

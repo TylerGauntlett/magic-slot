@@ -1,0 +1,3468 @@
+{
+ "about": "Every bought and electrical part of the 3 x 2 wall, one entry per instance, with where the blueprint draws it (T-0103, ADR-0022). Printed parts are cad's and are not listed here. Where cad places a part (cad/assembly.py's manifest, or the retriever's envelopes in cad/parts/retriever_envelope.py), this file only names cad's box and how the part sits in it, and build.py takes the position from demo/cad_positions.json (T-0110); every other position is stated here and nowhere else. Nothing here chooses a part or designs a mount: a 'concept' entry is this lane's placeholder until the lane named in 'replaced_by' decides.",
+ "frame": {
+  "units": "mm, degrees",
+  "origin": "cad's wall frame (cad/assembly.py, ICD-01's bin frame as drawn): X along the wall from the first bin's left edge (the lift tower is X -120 to 0, the end cap 648 to 698); Y from the front of the pocket block toward the back (the front face is Y -3 to 0, the back panel 241 to 244: 247 deep); Z up from the underside of the bottom bins (the base module is Z -70 to 0, the lid's underside is Z 200).",
+  "position_mm": "centre of the envelope, with the retriever at cad's reference pose: parked in the well on level 0 (mast X -37), head at the home end of the beam (cup Y 155.5), lift at travel height (beam underside Z 83.1, cup lip 43.1). Null for a part placed by cad: build.py works it out from demo/cad_positions.json (see 'cad').",
+  "size_mm": "box: X, Y, Z extent before rotation. cyl: diameter, diameter, length, axis along Z before rotation. null: cad's extent along that axis.",
+  "rotation_deg": "about machine X, Y, Z. Only one axis is non-zero per part.",
+  "rides": "null = fixed to the enclosure; track = moves in X with the cart; lift = also in Z with the lift carriage; reach = also in Y with the head. A path's 'tail' makes its points from index 'from' ride a further axis.",
+  "fidelity": "concept = placed by the demo lane, or from a cad placeholder; designed = its place is drawn in cad/ and checked in CI (a manifest instance cad calls designed, or a retriever envelope, which cad's verify() and the collision sweep check); proven = a bench result confirms it. Worked out at build time for a part with a 'cad' reference; every other part is concept until a bench result.",
+  "bom_id": "the part's S- id. Whether that id is a row of release/bom/bom.csv is worked out at build time (listed / allocated but no row / no id) and shown on the page, so this file does not go stale when bom adds a row.",
+  "outside": "true for the two parts that sit outside the enclosure; every other fixed part must lie inside it (checked).",
+  "assumes": {
+   "pitch_x": 72.0,
+   "pitch_y": 97.0,
+   "pitch_z": 100.0,
+   "corridor": 50.0,
+   "base": 70.0,
+   "tower": 120.0,
+   "endcap": 50.0,
+   "well_x": -73.0,
+   "blocks_wide": 3,
+   "blocks_high": 2,
+   "head_drop": 40.0,
+   "pocket_wall_top": 40.8,
+   "card_clearance": 2.0
+  },
+  "cad": "{ref: 'instance:<id>' (cad/assembly.py's manifest) or 'envelope:<name>' (cad/parts/retriever_envelope.py), at: fraction of cad's box along X, Y, Z (default the centre), offset_mm, inside (default true: the part must lie in cad's box, or the page reports it)}. A part with a 'cad' reference takes its position, the axis it rides and its fidelity from cad; size_mm entries that are null take cad's extent. Stating any of these differently fails build.py --check."
+ },
+ "categories": [
+  "motion",
+  "electronics",
+  "power",
+  "pneumatics",
+  "light/camera",
+  "switches",
+  "wiring"
+ ],
+ "components": [
+  {
+   "id": "track-rail",
+   "bom_id": null,
+   "name": "Track rail: 2020 V-slot, 800 mm",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "box",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[assumed] 800 mm (ADR-0016 Amendment 2, B4; drawn by T-0147): x -111 to 689, 6 mm from each end wall, a length also sold pre-cut (finding T-0077); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [],
+   "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
+   "replaced_by": "T-0089 (base layout)",
+   "note": "Y 165 and the base module are ADR-0016's. Its ends lie on end saddles in the tower and cap bases, pushed against the stop in the tower base (ADR-0016 Amendment 2, B5; T-0147).",
+   "outside": false,
+   "cad": {
+    "ref": "instance:track_rail",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "top-guide-rail",
+   "bom_id": null,
+   "name": "Top guide rail: 2020 V-slot, 800 mm, under the lid",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "box",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[assumed] 800 mm (ADR-0016 Amendment 2, B4; drawn by T-0147): x -111 to 689, 6 mm from each end wall, a length also sold pre-cut (finding T-0077); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "follower-bearing-1",
+    "follower-bearing-2"
+   ],
+   "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
+   "replaced_by": "T-0147 (sockets)",
+   "note": "Drops straight down into a 40 mm socket in each top end segment and onto the mast's roller in its bottom slot; pushed against the stop in the tower's socket (ADR-0016 Amendment 2, B3).",
+   "outside": false,
+   "cad": {
+    "ref": "instance:top_guide_rail",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "track-motor",
+   "bom_id": "S-026",
+   "name": "Track (X) motor: NEMA 17, 17HS19-2004S1",
+   "lane": "elec",
+   "category": "motion",
+   "shape": "box",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-04] 42 x 42 mm frame, 48 mm body, 5 mm shaft 24 mm long (shaft not in the envelope); 42.3 flange [assumed]",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "track-pulley",
+    "w-track-motor"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0071, T-0089",
+   "note": "ICD-02: fixed in the tower's base. Upright on the rail line, shaft up. The 24 mm shaft ends 5 mm above the base's top face; the tower has no floor, so it clears.",
+   "outside": false,
+   "cad": {
+    "ref": "instance:track_motor",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "track-pulley",
+   "bom_id": null,
+   "name": "Track drive pulley: GT2, 20 teeth, 5 mm bore",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    16,
+    16,
+    16
+   ],
+   "size_tag": "[assumed] 16 mm long, 16 mm outer diameter: the size of a GT2 20-tooth, 5 mm bore pulley (Adafruit 1251, read by T-0077 at https://www.adafruit.com/product/1251 on 2026-12-05); the machine's pulley has no register row yet, so this is not that part",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "track-motor",
+    "track-belt"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0077",
+   "note": "",
+   "outside": false,
+   "cad": {
+    "ref": "instance:track_motor",
+    "at": [
+     0.5,
+     0.5,
+     1
+    ],
+    "offset_mm": [
+     0,
+     0,
+     8
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   }
+  },
+  {
+   "id": "track-idler",
+   "bom_id": null,
+   "name": "Track belt idler: GT2, 20 teeth, in the end cap's base",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    18,
+    18,
+    9
+   ],
+   "size_tag": "[assumed] 18 mm flange, 9 mm tall",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "track-belt"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0077",
+   "note": "ADR-0016: the idler sits at the cap end. It overhangs the rail's end from above; 2 mm from the cap's inside wall.",
+   "outside": false,
+   "cad": {
+    "ref": "instance:track_idler",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "cart-plate",
+   "bom_id": "S-024",
+   "name": "Track cart plate: V-slot gantry plate 65 x 65 (second kit)",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "box",
+   "size_mm": [
+    65,
+    65,
+    3
+   ],
+   "size_tag": "[verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-04] plate 65 x 65 mm, 3 mm thick",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "track-rail",
+    "mast-column",
+    "track-belt"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "The bought 65 x 65 mm gantry plate, centred on the track rail. cad's envelope 'cart plate' also covers the printed bridge back to the mast (conflict 3 below).",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:cart plate",
+    "at": [
+     0.5,
+     0,
+     0.5
+    ],
+    "offset_mm": [
+     0,
+     31.55,
+     0
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   }
+  },
+  {
+   "id": "cart-wheel-1",
+   "bom_id": "S-024",
+   "name": "Track cart V-wheel",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    23.9,
+    23.9,
+    10.23
+   ],
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "cart-plate",
+    "track-rail"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "Centre 9.6 mm from the rail face (lanes/mech/section_check.py WHEEL_OFF): the wheel dips 2.35 mm into the rail's V groove, outside cad's envelope by design.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:track wheels, front",
+    "at": [
+     0.5,
+     1,
+     0.5
+    ],
+    "offset_mm": [
+     -20,
+     -9.6,
+     0
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+   }
+  },
+  {
+   "id": "cart-wheel-2",
+   "bom_id": "S-024",
+   "name": "Track cart V-wheel",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    23.9,
+    23.9,
+    10.23
+   ],
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "cart-plate",
+    "track-rail"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "Centre 9.6 mm from the rail face (lanes/mech/section_check.py WHEEL_OFF): the wheel dips 2.35 mm into the rail's V groove, outside cad's envelope by design.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:track wheels, front",
+    "at": [
+     0.5,
+     1,
+     0.5
+    ],
+    "offset_mm": [
+     20,
+     -9.6,
+     0
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+   }
+  },
+  {
+   "id": "cart-wheel-3",
+   "bom_id": "S-024",
+   "name": "Track cart V-wheel",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    23.9,
+    23.9,
+    10.23
+   ],
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "cart-plate",
+    "track-rail"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "Centre 9.6 mm from the rail face (lanes/mech/section_check.py WHEEL_OFF): the wheel dips 2.35 mm into the rail's V groove, outside cad's envelope by design.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:track wheels, rear",
+    "at": [
+     0.5,
+     0,
+     0.5
+    ],
+    "offset_mm": [
+     -20,
+     9.6,
+     0
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+   }
+  },
+  {
+   "id": "cart-wheel-4",
+   "bom_id": "S-024",
+   "name": "Track cart V-wheel",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    23.9,
+    23.9,
+    10.23
+   ],
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "cart-plate",
+    "track-rail"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "Centre 9.6 mm from the rail face (lanes/mech/section_check.py WHEEL_OFF): the wheel dips 2.35 mm into the rail's V groove, outside cad's envelope by design.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:track wheels, rear",
+    "at": [
+     0.5,
+     0,
+     0.5
+    ],
+    "offset_mm": [
+     20,
+     9.6,
+     0
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+   }
+  },
+  {
+   "id": "x-home-switch",
+   "bom_id": "S-015",
+   "name": "X home switch, at the well",
+   "lane": "elec",
+   "category": "switches",
+   "shape": "box",
+   "size_mm": [
+    12.8,
+    5.8,
+    6.5
+   ],
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
+   "position_mm": [
+    -77.5,
+    186,
+    -20
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "w-x-home"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0071",
+   "note": "Fixed in the tower's base behind the rail, where the cart's rear wheels meet it in the well. Moved by T-0110 off cad's track motor placeholder.",
+   "outside": false,
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "op",
+    "op": "home",
+    "tag": "[assumed] the frames carry no switch state (sim N8): the lever is drawn pressed in the HOME frame only, where homing ends with the carriage on the switch"
+   }
+  },
+  {
+   "id": "mast-column",
+   "bom_id": "S-023",
+   "name": "Mast: 2020 V-slot column, 236 mm",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "box",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[assumed] 236 mm (ADR-0016 Amendment 2, B2: cut 4 mm shorter than 240 for the cap); 20 mm section, cut from register S-023's 1.5 m 2020 V-slot bar [verified: https://www.printedsolid.com/products/v-slot-extrusion, 2026-12-05]",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "cart-plate",
+    "follower-pin"
+   ],
+   "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
+   "replaced_by": "T-0147",
+   "note": "Y 219 to 239 is ADR-0016's. Foot at -64 in the base trough, top at 172 under the mast cap (T-0147).",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:mast",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "follower-pin",
+   "bom_id": null,
+   "name": "Roller pin: steel dowel pin 2 x 10 mm, DIN 6325",
+   "shape": "cyl",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://www.zoro.com/i/G3423631/, 2026-12-05] 2 mm across, 10 mm long, DIN 6325 / ISO 8734A (read by T-0126); drawn from the model cad/bought/dowel.py (ADR-0026). No register row yet (T-0102)",
+   "position_mm": null,
+   "connects_to": [
+    "mast-column",
+    "follower-bearing-1",
+    "follower-bearing-2",
+    "top-guide-rail"
+   ],
+   "replaced_by": "T-0102 (register row)",
+   "note": "Pressed 5 mm into the printed mast cap, 0.5 mm behind the column's axis, so the roller meets the top guide rail's rear lip with the mast upright (ADR-0016 Amendment 2, B5).",
+   "cad": {
+    "ref": "instance:follower_pin",
+    "tag": "[assumed] cad's box: the place is cad's, checked by retriever_envelope.verify() (T-0147)"
+   },
+   "lane": "cad",
+   "category": "motion",
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "source": "cad/parts/mast_cap.py",
+   "outside": false
+  },
+  {
+   "id": "follower-bearing-1",
+   "bom_id": null,
+   "name": "Roller bearing (lower): MR52ZZ, 2 x 5 x 2.5 mm",
+   "shape": "cyl",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05] 5 mm outside, 2 mm bore, 2.5 mm wide, shielded (read by T-0126); drawn from the model cad/bought/mr52zz.py (ADR-0026). No register row yet (T-0102)",
+   "position_mm": null,
+   "connects_to": [
+    "follower-pin",
+    "top-guide-rail"
+   ],
+   "replaced_by": "T-0102 (register row)",
+   "note": "One of two stacked on the pin: a 5 mm roller in the top guide rail's bottom slot, rolling on its rear lip as the track moves; the mast's own lean keeps it there (ADR-0016 Amendment 2, B2).",
+   "cad": {
+    "ref": "instance:follower_bearing_lower",
+    "tag": "[assumed] cad's box: the place is cad's, checked by retriever_envelope.verify() (T-0147)"
+   },
+   "lane": "cad",
+   "category": "motion",
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "source": "cad/parts/mast_cap.py",
+   "outside": false
+  },
+  {
+   "id": "follower-bearing-2",
+   "bom_id": null,
+   "name": "Roller bearing (upper): MR52ZZ, 2 x 5 x 2.5 mm",
+   "shape": "cyl",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05] 5 mm outside, 2 mm bore, 2.5 mm wide, shielded (read by T-0126); drawn from the model cad/bought/mr52zz.py (ADR-0026). No register row yet (T-0102)",
+   "position_mm": null,
+   "connects_to": [
+    "follower-pin",
+    "top-guide-rail"
+   ],
+   "replaced_by": "T-0102 (register row)",
+   "note": "One of two stacked on the pin: a 5 mm roller in the top guide rail's bottom slot, rolling on its rear lip as the track moves; the mast's own lean keeps it there (ADR-0016 Amendment 2, B2).",
+   "cad": {
+    "ref": "instance:follower_bearing_upper",
+    "tag": "[assumed] cad's box: the place is cad's, checked by retriever_envelope.verify() (T-0147)"
+   },
+   "lane": "cad",
+   "category": "motion",
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "source": "cad/parts/mast_cap.py",
+   "outside": false
+  },
+  {
+   "id": "lift-motor",
+   "bom_id": "S-026",
+   "name": "Lift (Z) motor: NEMA 17, 17HS19-2004S1",
+   "lane": "elec",
+   "category": "motion",
+   "shape": "box",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-04] 42 x 42 mm frame, 48 mm body, 5 mm shaft 24 mm long (shaft not in the envelope); 42.3 flange [assumed]",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "lift-coupler",
+    "w-loop-track"
+   ],
+   "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
+   "replaced_by": "T-0068",
+   "note": "ADR-0016: in the base trough beside the mast, upright, riding the cart. 55.65 mm left of the mast centre.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:lift motor",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "lift-coupler",
+   "bom_id": "S-025",
+   "name": "Flexible coupler 5 mm to 8 mm",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    18,
+    18,
+    25
+   ],
+   "size_tag": "[verified: https://www.adafruit.com/product/1176, 2026-12-04] 25 mm long, 18 mm diameter",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "lift-motor",
+    "lift-screw"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:coupler",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "lift-screw",
+   "bom_id": "S-020",
+   "name": "Lift leadscrew: T8, 8 mm lead, 182 mm (a 200 mm screw trimmed)",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    8,
+    8,
+    null
+   ],
+   "size_tag": "[assumed] 182 mm (ADR-0016, derived); 8 mm diameter, 200 mm as bought, register S-020 [verified: https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length, 2026-12-05]",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "lift-coupler",
+    "lift-nut"
+   ],
+   "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
+   "replaced_by": "T-0068, T-0077",
+   "note": "Y 214.5 to 222.5 is ADR-0016's. Stacked on the motor and coupler from a 64 mm trough it tops out at Z 179.5: see the conflicts list.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:lift screw",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "z-home-switch",
+   "bom_id": "S-015",
+   "name": "Z home switch (second switch of the S-015 pair, B-002's S-027)",
+   "lane": "elec",
+   "category": "switches",
+   "shape": "box",
+   "size_mm": [
+    12.8,
+    5.8,
+    6.5
+   ],
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "w-loop-track",
+    "lift-plate"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0072 (ADR-0020, lift homing), T-0068",
+   "note": "ADR-0020: on top of the lift carriage, lever up; it trips on the bin above, the lid or the top of the tower. Body inside the 15 mm beam band; the lever stands in the 1.9 mm above it.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:lift plate",
+    "at": [
+     0.8,
+     0.5,
+     1
+    ],
+    "offset_mm": [
+     0,
+     0,
+     -3.25
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   },
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "op",
+    "op": "home",
+    "tag": "[assumed] the frames carry no switch state (sim N8): the lever is drawn pressed in the HOME frame only, where homing ends with the carriage on the switch"
+   }
+  },
+  {
+   "id": "lift-plate",
+   "bom_id": "S-024",
+   "name": "Lift carriage plate: V-slot gantry plate 65 x 65",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "box",
+   "size_mm": [
+    65,
+    3,
+    65
+   ],
+   "size_tag": "[verified: https://us.openbuilds.com/v-slot-gantry-kit-20mm, 2026-12-04] plate 65 x 65 mm, 3 mm thick",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "mast-column",
+    "lift-nut",
+    "reach-motor",
+    "beam"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "Hung below the beam so that its upper wheels stay on the mast, under the top guide rail, at the top level. ADR-0016 has a 6 mm plate; the kit's is 3 mm.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:lift plate",
+    "at": [
+     0.5,
+     0.5,
+     1
+    ],
+    "offset_mm": [
+     0,
+     0,
+     -32.5
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   }
+  },
+  {
+   "id": "lift-wheel-1",
+   "bom_id": "S-024",
+   "name": "Lift carriage V-wheel",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    23.9,
+    23.9,
+    10.23
+   ],
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
+   "position_mm": null,
+   "rotation_deg": [
+    90,
+    0,
+    0
+   ],
+   "connects_to": [
+    "lift-plate",
+    "mast-column"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "Centre 9.6 mm from the mast's face (section_check.py WHEEL_OFF); dips into the mast's V groove, outside cad's envelope by design.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:lift wheels, left",
+    "at": [
+     1,
+     0.5,
+     0
+    ],
+    "offset_mm": [
+     -9.6,
+     0,
+     11.95
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+   }
+  },
+  {
+   "id": "lift-wheel-2",
+   "bom_id": "S-024",
+   "name": "Lift carriage V-wheel",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    23.9,
+    23.9,
+    10.23
+   ],
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
+   "position_mm": null,
+   "rotation_deg": [
+    90,
+    0,
+    0
+   ],
+   "connects_to": [
+    "lift-plate",
+    "mast-column"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "Centre 9.6 mm from the mast's face (section_check.py WHEEL_OFF); dips into the mast's V groove, outside cad's envelope by design.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:lift wheels, right",
+    "at": [
+     0,
+     0.5,
+     0
+    ],
+    "offset_mm": [
+     9.6,
+     0,
+     11.95
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+   }
+  },
+  {
+   "id": "lift-wheel-3",
+   "bom_id": "S-024",
+   "name": "Lift carriage V-wheel",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    23.9,
+    23.9,
+    10.23
+   ],
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
+   "position_mm": null,
+   "rotation_deg": [
+    90,
+    0,
+    0
+   ],
+   "connects_to": [
+    "lift-plate",
+    "mast-column"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "Centre 9.6 mm from the mast's face (section_check.py WHEEL_OFF); dips into the mast's V groove, outside cad's envelope by design.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:lift wheels, left",
+    "at": [
+     1,
+     0.5,
+     1
+    ],
+    "offset_mm": [
+     -9.6,
+     0,
+     -11.95
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+   }
+  },
+  {
+   "id": "lift-wheel-4",
+   "bom_id": "S-024",
+   "name": "Lift carriage V-wheel",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    23.9,
+    23.9,
+    10.23
+   ],
+   "size_tag": "[verified: https://us.openbuilds.com/solid-v-wheel, 2026-12-05] OpenBuilds solid V-wheel, the kind in register S-024's gantry kit: 23.90 mm outside diameter, 10.23 mm thick (read by T-0077)",
+   "position_mm": null,
+   "rotation_deg": [
+    90,
+    0,
+    0
+   ],
+   "connects_to": [
+    "lift-plate",
+    "mast-column"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "Centre 9.6 mm from the mast's face (section_check.py WHEEL_OFF); dips into the mast's V groove, outside cad's envelope by design.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:lift wheels, right",
+    "at": [
+     0,
+     0.5,
+     1
+    ],
+    "offset_mm": [
+     9.6,
+     0,
+     -11.95
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110). WHEEL_OFF 9.6 mm from lanes/mech/section_check.py."
+   }
+  },
+  {
+   "id": "lift-nut",
+   "bom_id": "S-021",
+   "name": "Anti-backlash nut, brass, T8",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    22,
+    22,
+    25
+   ],
+   "size_tag": "[assumed] 22 mm flange, 25 mm long; the seller's page gives a drawing only (44 g)",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "lift-screw",
+    "lift-plate"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068",
+   "note": "On the screw's axis, flange on cad's 12 mm nut arm and the body above it, clear of the coupler at the bottom of travel.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:lift nut arm",
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "offset_mm": [
+     11,
+     7.5,
+     12.5
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   }
+  },
+  {
+   "id": "reach-motor",
+   "bom_id": "S-026",
+   "name": "Reach (Y) motor: NEMA 17, 17HS19-2004S1",
+   "lane": "elec",
+   "category": "motion",
+   "shape": "box",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-04] 42 x 42 mm frame, 48 mm body, 5 mm shaft 24 mm long (shaft not in the envelope); 42.3 flange [assumed]",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "reach-pulley",
+    "lift-plate",
+    "w-loop-mast"
+   ],
+   "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
+   "replaced_by": "T-0068",
+   "note": "ADR-0016: rides the lift carriage, upright, beside the mast. 55.65 mm right of the beam's centreline: see the conflicts list.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:reach motor",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "reach-pulley",
+   "bom_id": null,
+   "name": "Reach drive pulley: GT2, 20 teeth, 5 mm bore",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    16,
+    16,
+    16
+   ],
+   "size_tag": "[assumed] 16 mm long, 16 mm outer diameter: the size of a GT2 20-tooth, 5 mm bore pulley (Adafruit 1251, read by T-0077 at https://www.adafruit.com/product/1251 on 2026-12-05); the machine's pulley has no register row yet, so this is not that part",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "reach-motor",
+    "reach-belt"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0068, T-0055",
+   "note": "",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:reach motor",
+    "at": [
+     0.5,
+     0.5,
+     1
+    ],
+    "offset_mm": [
+     0,
+     0,
+     8
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   }
+  },
+  {
+   "id": "reach-idler",
+   "bom_id": null,
+   "name": "Reach belt idler, at the beam tip",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    18,
+    18,
+    9
+   ],
+   "size_tag": "[assumed] as the track idler",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "reach-belt",
+    "beam"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0055",
+   "note": "",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:beam band",
+    "at": [
+     0.5,
+     0,
+     0.5
+    ],
+    "offset_mm": [
+     0,
+     9,
+     0
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   }
+  },
+  {
+   "id": "beam",
+   "bom_id": null,
+   "name": "Beam: 40 x 5 mm steel flat (or two 8 mm rods), fixed to the lift carriage",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "box",
+   "size_mm": [
+    null,
+    null,
+    5
+   ],
+   "size_tag": "[assumed] ADR-0016: 163.5 mm root to front-row cup; section not chosen",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "lift-plate",
+    "reach-idler"
+   ],
+   "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
+   "replaced_by": "T-0055 (guide), T-0068",
+   "note": "Not in the BOM under any id.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:beam band",
+    "at": [
+     0.5,
+     0.5,
+     0
+    ],
+    "offset_mm": [
+     0,
+     0,
+     2.5
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   }
+  },
+  {
+   "id": "y-home-switch",
+   "bom_id": "S-015",
+   "name": "Y home switch, at the corridor end of the beam",
+   "lane": "elec",
+   "category": "switches",
+   "shape": "box",
+   "size_mm": [
+    12.8,
+    5.8,
+    6.5
+   ],
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "w-loop-mast"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0071, T-0068",
+   "note": "ICD-02: Y-STOP. No BOM row.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:beam root clamp",
+    "at": [
+     0.15,
+     0.5,
+     0.5
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   },
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "op",
+    "op": "home",
+    "tag": "[assumed] the frames carry no switch state (sim N8): the lever is drawn pressed in the HOME frame only, where homing ends with the carriage on the switch"
+   }
+  },
+  {
+   "id": "cup",
+   "bom_id": "S-005",
+   "name": "Bellows suction cup, Schmalz FSGA 11 SI-55 M5-AG",
+   "lane": "mech",
+   "category": "pneumatics",
+   "shape": "cyl",
+   "size_mm": [
+    13,
+    13,
+    26
+   ],
+   "size_tag": "[verified: https://www.zoro.com/schmalz-bellow-suction-cup-15-10010600086/i/G911938482, 2026-12-04] pad 13 mm, overall height 26 mm",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "cup-fitting"
+   ],
+   "source": "docs/decisions/ADR-0002-pick-head.md",
+   "replaced_by": "T-0060 (head)",
+   "note": "bom.csv has two: one on the head, one spare.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:head",
+    "at": [
+     0.5,
+     0.5,
+     0
+    ],
+    "offset_mm": [
+     0,
+     0,
+     13
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   }
+  },
+  {
+   "id": "cup-fitting",
+   "bom_id": "S-012",
+   "name": "Push-in fitting, M5 to 4 mm tube, SMC KQ2H04-M5A",
+   "lane": "mech",
+   "category": "pneumatics",
+   "shape": "cyl",
+   "size_mm": [
+    8,
+    8,
+    14.7
+   ],
+   "size_tag": "[verified: https://www.smcpneumatics.com/newKQ2Hmetric-m-r.html, 2026-12-05] KQ2H04-M5A row of SMC's table: 8 across flats (H), 17.7 overall with the M5 thread (L), 14.7 above the thread (A); the table states no unit and SMC's tables are in mm; drawn 8 x 8 x 14.7 (was 10 x 10 x 12)",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "cup",
+    "w-loop-beam"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0060",
+   "note": "bom.csv has two: one here, one with the spare cup.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:head",
+    "at": [
+     0.5,
+     0.5,
+     0
+    ],
+    "offset_mm": [
+     0,
+     0,
+     32
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   }
+  },
+  {
+   "id": "cup-switch",
+   "bom_id": "S-015",
+   "name": "Cup contact switch, Omron D2F-01FL-D",
+   "lane": "elec",
+   "category": "switches",
+   "shape": "box",
+   "size_mm": [
+    12.8,
+    5.8,
+    6.5
+   ],
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "w-loop-beam"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0060",
+   "note": "ICD-02: Z-probe header, wired normally closed.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:head",
+    "at": [
+     0.5,
+     0.5,
+     0
+    ],
+    "offset_mm": [
+     13,
+     11.5,
+     31.9
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   },
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "down",
+    "tag": "[assumed] read from the twin's frames; `down` is true while the cup is on a stack: TOUCH stops when this switch trips (ICD-03 section 5)"
+   }
+  },
+  {
+   "id": "plunger-spring-1",
+   "bom_id": "S-016",
+   "name": "Plunger spring, Lee Spring CI 010D 13",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    3.05,
+    3.05,
+    33.8
+   ],
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33.8 mm fitted, plunger hanging [derived: human/bench/B-002 'Head geometry', finding T-0022]",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "cup"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0060",
+   "note": "ADR-0016: the spring has to sit beside the plunger, not above it, to fit 40 mm under the beam.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:head",
+    "at": [
+     0.5,
+     0.5,
+     0
+    ],
+    "offset_mm": [
+     -9,
+     -11.5,
+     21.9
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   },
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "down",
+    "mm": 1.0,
+    "fixed_end": 1,
+    "tag": "[assumed] plunger travel before the switch trips, 1 mm (human/bench/B-002 'Head geometry'); the frames do not carry how far past the trip the lift stopped (sim N8)"
+   }
+  },
+  {
+   "id": "plunger-spring-2",
+   "bom_id": "S-016",
+   "name": "Plunger spring, Lee Spring CI 010D 13",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    3.05,
+    3.05,
+    33.8
+   ],
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33.8 mm fitted, plunger hanging [derived: human/bench/B-002 'Head geometry', finding T-0022]",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "cup"
+   ],
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0060",
+   "note": "ADR-0016: the spring has to sit beside the plunger, not above it, to fit 40 mm under the beam.",
+   "outside": false,
+   "cad": {
+    "ref": "envelope:head",
+    "at": [
+     0.5,
+     0.5,
+     0
+    ],
+    "offset_mm": [
+     9,
+     -11.5,
+     21.9
+    ],
+    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+   },
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "down",
+    "mm": 1.0,
+    "fixed_end": 1,
+    "tag": "[assumed] plunger travel before the switch trips, 1 mm (human/bench/B-002 'Head geometry'); the frames do not carry how far past the trip the lift stopped (sim N8)"
+   }
+  },
+  {
+   "id": "tray-switch-28",
+   "bom_id": "S-015",
+   "name": "Tray seated switch, tray 28",
+   "lane": "elec",
+   "category": "switches",
+   "shape": "box",
+   "size_mm": [
+    12.8,
+    5.8,
+    6.5
+   ],
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
+   "position_mm": [
+    66,
+    93.5,
+    107
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "w-trays"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0069, T-0071",
+   "note": "ADR-0016: one per tray at the hook, in series. No BOM row for these three.",
+   "outside": false,
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "slide",
+    "tray": "28",
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
+   }
+  },
+  {
+   "id": "tray-spring-28-1",
+   "bom_id": "S-016",
+   "name": "Tray eject spring, tray 28",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    3.05,
+    3.05,
+    33
+   ],
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
+   "position_mm": [
+    16,
+    82,
+    106
+   ],
+   "rotation_deg": [
+    90,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0069",
+   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "28",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
+  },
+  {
+   "id": "tray-spring-28-2",
+   "bom_id": "S-016",
+   "name": "Tray eject spring, tray 28",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    3.05,
+    3.05,
+    33
+   ],
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
+   "position_mm": [
+    56,
+    82,
+    106
+   ],
+   "rotation_deg": [
+    90,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0069",
+   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "28",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
+  },
+  {
+   "id": "tray-switch-29",
+   "bom_id": "S-015",
+   "name": "Tray seated switch, tray 29",
+   "lane": "elec",
+   "category": "switches",
+   "shape": "box",
+   "size_mm": [
+    12.8,
+    5.8,
+    6.5
+   ],
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
+   "position_mm": [
+    138,
+    93.5,
+    107
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "w-trays"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0069, T-0071",
+   "note": "ADR-0016: one per tray at the hook, in series. No BOM row for these three.",
+   "outside": false,
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "slide",
+    "tray": "29",
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
+   }
+  },
+  {
+   "id": "tray-spring-29-1",
+   "bom_id": "S-016",
+   "name": "Tray eject spring, tray 29",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    3.05,
+    3.05,
+    33
+   ],
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
+   "position_mm": [
+    88,
+    82,
+    106
+   ],
+   "rotation_deg": [
+    90,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0069",
+   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "29",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
+  },
+  {
+   "id": "tray-spring-29-2",
+   "bom_id": "S-016",
+   "name": "Tray eject spring, tray 29",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    3.05,
+    3.05,
+    33
+   ],
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
+   "position_mm": [
+    128,
+    82,
+    106
+   ],
+   "rotation_deg": [
+    90,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0069",
+   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "29",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
+  },
+  {
+   "id": "tray-switch-30",
+   "bom_id": "S-015",
+   "name": "Tray seated switch, tray 30",
+   "lane": "elec",
+   "category": "switches",
+   "shape": "box",
+   "size_mm": [
+    12.8,
+    5.8,
+    6.5
+   ],
+   "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
+   "position_mm": [
+    210,
+    93.5,
+    107
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "w-trays"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0069, T-0071",
+   "note": "ADR-0016: one per tray at the hook, in series. No BOM row for these three.",
+   "outside": false,
+   "model": "d2f_01fl",
+   "moved_by": {
+    "by": "slide",
+    "tray": "30",
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
+   }
+  },
+  {
+   "id": "tray-spring-30-1",
+   "bom_id": "S-016",
+   "name": "Tray eject spring, tray 30",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    3.05,
+    3.05,
+    33
+   ],
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
+   "position_mm": [
+    160,
+    82,
+    106
+   ],
+   "rotation_deg": [
+    90,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0069",
+   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "30",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
+  },
+  {
+   "id": "tray-spring-30-2",
+   "bom_id": "S-016",
+   "name": "Tray eject spring, tray 30",
+   "lane": "mech",
+   "category": "motion",
+   "shape": "cyl",
+   "size_mm": [
+    3.05,
+    3.05,
+    33
+   ],
+   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
+   "position_mm": [
+    200,
+    82,
+    106
+   ],
+   "rotation_deg": [
+    90,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0069",
+   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
+   "outside": false,
+   "model": "s016_spring",
+   "moved_by": {
+    "by": "slide",
+    "tray": "30",
+    "fixed_end": -1,
+    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
+   }
+  },
+  {
+   "id": "camera",
+   "bom_id": "S-002",
+   "name": "Raspberry Pi Camera Module 3, standard lens",
+   "lane": "vision",
+   "category": "light/camera",
+   "shape": "box",
+   "size_mm": [
+    25,
+    24,
+    11.5
+   ],
+   "size_tag": "[verified: https://raspberrypi.com/products/camera-module-3, 2026-12-04] 25 x 24 x 11.5 mm",
+   "position_mm": [
+    36,
+    145.5,
+    24.25
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "w-csi"
+   ],
+   "fidelity": "concept",
+   "source": "docs/decisions/ADR-0013-camera-and-pi-placement.md",
+   "replaced_by": "T-0088",
+   "note": "ADR-0013: in the bay under the open station floor, looking up. Lens face at Z 30, 110 mm under the held card (ADR-0006). The station is in three places across the documents (interfaces README, conflict 4).",
+   "outside": false
+  },
+  {
+   "id": "light-strip-1",
+   "bom_id": "S-004",
+   "name": "COB light strip, 5 V, 75 mm cut",
+   "lane": "vision",
+   "category": "light/camera",
+   "shape": "box",
+   "size_mm": [
+    5,
+    75,
+    2
+   ],
+   "size_tag": "[verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04] (register S-004's source) 5 mm wide, cut every 25 mm; 2 mm thick [assumed]",
+   "position_mm": [
+    5,
+    145.5,
+    32
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "strip-lead-1"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0088",
+   "note": "ADR-0006 wants the strips 60 mm either side of the card's centre. A pocket is 72 mm wide, so they are drawn 31 mm either side: see the conflicts list.",
+   "outside": false
+  },
+  {
+   "id": "strip-lead-1",
+   "bom_id": "S-030",
+   "name": "Solderless strip connector with 15 cm lead",
+   "lane": "elec",
+   "category": "light/camera",
+   "shape": "box",
+   "size_mm": [
+    8,
+    12,
+    4
+   ],
+   "size_tag": "[assumed] 8 x 12 x 4 mm",
+   "position_mm": [
+    5,
+    187,
+    32
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "light-strip-1",
+    "w-lights"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0088",
+   "note": "",
+   "outside": false
+  },
+  {
+   "id": "light-strip-2",
+   "bom_id": "S-004",
+   "name": "COB light strip, 5 V, 75 mm cut",
+   "lane": "vision",
+   "category": "light/camera",
+   "shape": "box",
+   "size_mm": [
+    5,
+    75,
+    2
+   ],
+   "size_tag": "[verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04] (register S-004's source) 5 mm wide, cut every 25 mm; 2 mm thick [assumed]",
+   "position_mm": [
+    67,
+    145.5,
+    32
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "strip-lead-2"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0088",
+   "note": "ADR-0006 wants the strips 60 mm either side of the card's centre. A pocket is 72 mm wide, so they are drawn 31 mm either side: see the conflicts list.",
+   "outside": false
+  },
+  {
+   "id": "strip-lead-2",
+   "bom_id": "S-030",
+   "name": "Solderless strip connector with 15 cm lead",
+   "lane": "elec",
+   "category": "light/camera",
+   "shape": "box",
+   "size_mm": [
+    8,
+    12,
+    4
+   ],
+   "size_tag": "[assumed] 8 x 12 x 4 mm",
+   "position_mm": [
+    67,
+    187,
+    32
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "light-strip-2",
+    "w-lights"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0088",
+   "note": "",
+   "outside": false
+  },
+  {
+   "id": "pi",
+   "bom_id": "S-001",
+   "name": "Raspberry Pi 4 Model B",
+   "lane": "elec",
+   "category": "electronics",
+   "shape": "box",
+   "size_mm": [
+    85,
+    56,
+    17
+   ],
+   "size_tag": "[assumed] 85 x 56 x 17 mm; the maker's product brief was fetched but its dimension page did not extract",
+   "position_mm": [
+    36,
+    72,
+    -55
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "w-csi",
+    "w-usb",
+    "w-pi-power",
+    "w-i2c",
+    "w-trays",
+    "sd-card"
+   ],
+   "fidelity": "concept",
+   "source": "docs/decisions/ADR-0013-camera-and-pi-placement.md",
+   "replaced_by": "T-0089",
+   "note": "ADR-0013: in the base beside the camera, on the camera's stock 200 mm cable. Exact spot is this task's.",
+   "outside": false
+  },
+  {
+   "id": "sd-card",
+   "bom_id": "S-028",
+   "name": "microSD card, in the Pi's slot",
+   "lane": "elec",
+   "category": "electronics",
+   "shape": "box",
+   "size_mm": [
+    11,
+    15,
+    1
+   ],
+   "size_tag": "[verified: https://wikiwand.com/simple/MicroSD, 2026-12-05] every microSD card is 15 x 11 x 1 mm (the standard; register S-028 is one)",
+   "position_mm": [
+    36,
+    106,
+    -62
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "pi"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0089",
+   "note": "",
+   "outside": false
+  },
+  {
+   "id": "board",
+   "bom_id": "S-017",
+   "name": "Control board, BIGTREETECH SKR Mini E3 V3.0",
+   "lane": "elec",
+   "category": "electronics",
+   "shape": "box",
+   "size_mm": [
+    103.75,
+    70.25,
+    20
+   ],
+   "size_tag": "[verified: https://manuals.plus/grobotronics/btt-skr-mini-e3-3d-printer-controller-board-manual, 2026-12-01] (read for ADR-0005) 103.75 x 70.25 mm; 20 mm tall [assumed]",
+   "position_mm": [
+    190,
+    72,
+    -54
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "w-usb",
+    "w-24v",
+    "w-track-motor",
+    "w-loop-track",
+    "w-pump",
+    "w-valve",
+    "w-lights",
+    "w-x-home"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0089",
+   "note": "",
+   "outside": false
+  },
+  {
+   "id": "regulator",
+   "bom_id": null,
+   "name": "24 V to 5 V regulator for the lights (not chosen)",
+   "lane": "elec",
+   "category": "power",
+   "shape": "box",
+   "size_mm": [
+    25,
+    25,
+    10
+   ],
+   "size_tag": "[assumed] placeholder",
+   "position_mm": [
+    285,
+    72,
+    -59
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "w-lights"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0052",
+   "note": "ICD-02: regulator not chosen. No BOM row.",
+   "outside": false
+  },
+  {
+   "id": "pump",
+   "bom_id": "S-007",
+   "name": "24 V vacuum pump (Opulo LumenPnP set)",
+   "lane": "mech",
+   "category": "pneumatics",
+   "shape": "box",
+   "size_mm": [
+    70,
+    35,
+    45
+   ],
+   "size_tag": "[assumed] the seller's page states no dimensions; B-002 measures the part",
+   "position_mm": [
+    420,
+    72,
+    -44.5
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "t-pump-valve",
+    "w-pump"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0089",
+   "note": "ADR-0012: pump in the base.",
+   "outside": false
+  },
+  {
+   "id": "valve",
+   "bom_id": "S-007",
+   "name": "24 V 3-way vent valve (Opulo LumenPnP set)",
+   "lane": "mech",
+   "category": "pneumatics",
+   "shape": "box",
+   "size_mm": [
+    40,
+    22,
+    30
+   ],
+   "size_tag": "[assumed] the seller's page states no dimensions",
+   "position_mm": [
+    500,
+    72,
+    -52
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "t-pump-valve",
+    "t-valve-tee",
+    "w-valve"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0089",
+   "note": "",
+   "outside": false
+  },
+  {
+   "id": "tee",
+   "bom_id": "S-014",
+   "name": "Push-in union tee, 4 mm, SMC KQ2T04-00A",
+   "lane": "mech",
+   "category": "pneumatics",
+   "shape": "box",
+   "size_mm": [
+    37,
+    25,
+    10
+   ],
+   "size_tag": "[assumed] 37 x 25 x 10 mm",
+   "position_mm": [
+    500,
+    120,
+    -62
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "t-valve-tee",
+    "t-tee-sensor",
+    "t-tee-loop"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0089, B-002 (which splitter)",
+   "note": "",
+   "outside": false
+  },
+  {
+   "id": "vacuum-sensor",
+   "bom_id": "S-010",
+   "name": "Vacuum sensor, Adafruit MPRLS breakout",
+   "lane": "elec",
+   "category": "pneumatics",
+   "shape": "box",
+   "size_mm": [
+    17.8,
+    16.7,
+    7.5
+   ],
+   "size_tag": "[verified: https://www.adafruit.com/products/3965, 2026-12-04] 17.8 x 16.7 x 7.5 mm, port 2.5 mm",
+   "position_mm": [
+    120,
+    120,
+    -60
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "t-tee-sensor",
+    "w-i2c"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0089",
+   "note": "ICD-02: on the Pi's I2C pins, so drawn near the Pi; the tube comes to it.",
+   "outside": false
+  },
+  {
+   "id": "dc-jack",
+   "bom_id": "S-033",
+   "name": "DC jack 2.5 x 5.5 mm to screw terminals, in the back wall of the end cap's base",
+   "lane": "elec",
+   "category": "power",
+   "shape": "box",
+   "size_mm": [
+    14,
+    38,
+    12
+   ],
+   "size_tag": "[assumed] body; barrel 2.5 x 5.5 x 9 mm [verified: https://parts-express.com/2.5-x-5.5mm-Power-Jack-to-Screw-Terminals-335-373, 2026-12-04]",
+   "position_mm": [
+    672,
+    224.9,
+    -45
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "w-brick-lead",
+    "w-24v"
+   ],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0087, T-0089",
+   "note": "ADR-0005: the base needs a barrel-jack entry, not a mains inlet. bom.csv has two jacks; one is drawn. In the cap's base because the lift motor sweeps the trough behind every bin; under the reach motor's lowest point (Z -12).",
+   "outside": false
+  },
+  {
+   "id": "brick",
+   "bom_id": "S-018",
+   "name": "24 V 90 W adapter, Mean Well GST90A24-P1M, outside the enclosure",
+   "lane": "elec",
+   "category": "power",
+   "shape": "box",
+   "size_mm": [
+    145,
+    60,
+    32
+   ],
+   "size_tag": "[verified: https://www.bravoelectro.com/gst90a24-p1m.html, 2026-12-04] 5.71 x 2.36 x 1.26 in = 145 x 60 x 32 mm; also ADR-0005",
+   "position_mm": [
+    560,
+    345,
+    -54
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "w-mains",
+    "w-brick-lead"
+   ],
+   "fidelity": "concept",
+   "source": "docs/decisions/ADR-0005-controller-and-power.md",
+   "replaced_by": null,
+   "note": "ADR-0005: sits outside the machine. Drawn on the table behind it; its mains cord is drawn for 0.3 m.",
+   "outside": true
+  },
+  {
+   "id": "pi-supply",
+   "bom_id": "S-029",
+   "name": "Raspberry Pi USB-C supply 5.1 V 3 A (wall plug)",
+   "lane": "elec",
+   "category": "power",
+   "shape": "box",
+   "size_mm": [
+    47,
+    75,
+    35
+   ],
+   "size_tag": "[assumed] plug body; 1.5 m captive lead [verified: https://www.sparkfun.com/products/15448, 2026-12-04]",
+   "position_mm": [
+    36,
+    400,
+    -52
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "rides": null,
+   "connects_to": [
+    "w-pi-power"
+   ],
+   "fidelity": "concept",
+   "source": "docs/interfaces/ICD-02-electrical.md",
+   "replaced_by": null,
+   "note": "ICD-02: two wall plugs (judgment call C-05). Really at the wall outlet; drawn on the table to stay in view.",
+   "outside": true
+  }
+ ],
+ "paths": [
+  {
+   "id": "track-belt",
+   "bom_id": null,
+   "name": "Track belt: GT2, 6 mm, closed loop about 1.6 m",
+   "lane": "mech",
+   "category": "motion",
+   "kind": "belt",
+   "diameter_mm": 6,
+   "size_tag": "[assumed] GT2 6 mm (ADR-0003); length derived from the pulley centres",
+   "points_mm": [
+    [
+     -70.7,
+     179,
+     -22.5
+    ],
+    [
+     655,
+     179,
+     -22.5
+    ],
+    [
+     655,
+     183,
+     -22.5
+    ],
+    [
+     -70.7,
+     183,
+     -22.5
+    ]
+   ],
+   "closed": true,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "track-pulley",
+    "track-idler",
+    "cart-plate"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0077",
+   "note": "Runs flat above the rail, under the bins' floor. The cart clamps one strand; the strands do not move sideways, so the loop is drawn still while the cart moves. Laid inside cad's track_belt placeholder (T-0110).",
+   "cad": {
+    "ref": "instance:track_belt",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "reach-belt",
+   "bom_id": null,
+   "name": "Reach belt: GT2, 6 mm, closed loop about 0.41 m",
+   "lane": "mech",
+   "category": "motion",
+   "kind": "belt",
+   "diameter_mm": 6,
+   "size_tag": "[assumed] GT2 6 mm (ADR-0003)",
+   "points_mm": [
+    [
+     12.65,
+     217.5,
+     87.6
+    ],
+    [
+     -46,
+     27.5,
+     87.6
+    ],
+    [
+     -28,
+     27.5,
+     87.6
+    ],
+    [
+     24.65,
+     217.5,
+     87.6
+    ]
+   ],
+   "closed": true,
+   "rides": "lift",
+   "tail": null,
+   "connects_to": [
+    "reach-pulley",
+    "reach-idler"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0055, T-0068",
+   "note": "Drawn skewed on purpose: the motor ADR-0016 places beside the mast is not in line with the beam. Reported as a conflict, not straightened."
+  },
+  {
+   "id": "w-mains",
+   "bom_id": "S-032",
+   "name": "Mains cord, NEMA 5-15P to IEC C13 (to the wall outlet)",
+   "lane": "elec",
+   "category": "power",
+   "kind": "cord",
+   "diameter_mm": 7,
+   "size_tag": "[assumed] 7 mm jacket; 6 ft long [verified: https://www.mouser.com/c/wire-cable/cable-assemblies/ac-power-cords/?plug=NEMA+5-15P&receptacle=IEC-320-C13&wire+gauge+-+awg=18+AWG, 2026-12-04] (register S-032's source)",
+   "points_mm": [
+    [
+     487.5,
+     345,
+     -54
+    ],
+    [
+     440,
+     360,
+     -64
+    ],
+    [
+     380,
+     430,
+     -66
+    ],
+    [
+     260,
+     450,
+     -66
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "brick"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": null,
+   "note": "Drawn for 0.3 m; it carries on to the outlet."
+  },
+  {
+   "id": "w-brick-lead",
+   "bom_id": "S-018",
+   "name": "Adapter's 24 V lead to the DC jack",
+   "lane": "elec",
+   "category": "power",
+   "kind": "cord",
+   "diameter_mm": 5,
+   "size_tag": "[verified: https://www.onlinecomponents.com/en/mean-well/gst90a24p1m-48203268.html, 2026-12-01] (read for ADR-0005) 1.2 m lead, part of S-018; 5 mm jacket [assumed]",
+   "points_mm": [
+    [
+     632.5,
+     345,
+     -54
+    ],
+    [
+     660,
+     300,
+     -64
+    ],
+    [
+     672,
+     262,
+     -50
+    ],
+    [
+     672,
+     247,
+     -45
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "brick",
+    "dc-jack"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": null,
+   "note": "Slack not drawn."
+  },
+  {
+   "id": "w-24v",
+   "bom_id": "S-035",
+   "name": "24 V from the jack to the control board",
+   "lane": "elec",
+   "category": "power",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
+   "points_mm": [
+    [
+     672,
+     205,
+     -45
+    ],
+    [
+     672,
+     192,
+     -62
+    ],
+    [
+     300,
+     192,
+     -62
+    ],
+    [
+     242,
+     100,
+     -62
+    ],
+    [
+     236,
+     72,
+     -54
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "dc-jack",
+    "board"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0087",
+   "note": "Fuse and gauge are T-0087's. Runs in front of the motor trough and under the track rail."
+  },
+  {
+   "id": "w-pi-power",
+   "bom_id": "S-029",
+   "name": "Pi supply's USB-C lead",
+   "lane": "elec",
+   "category": "power",
+   "kind": "cord",
+   "diameter_mm": 4,
+   "size_tag": "[verified: https://www.sparkfun.com/products/15448, 2026-12-04] 1.5 m captive lead, part of S-029; 4 mm jacket [assumed]",
+   "points_mm": [
+    [
+     36,
+     362,
+     -52
+    ],
+    [
+     -60,
+     330,
+     -64
+    ],
+    [
+     -150,
+     200,
+     -64
+    ],
+    [
+     -123,
+     100,
+     -50
+    ],
+    [
+     -60,
+     100,
+     -62
+    ],
+    [
+     -6.5,
+     72,
+     -55
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "pi-supply",
+    "pi"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0087, T-0089",
+   "note": "Enters through the left side of the tower's base, in front of the track motor; the entry is not designed."
+  },
+  {
+   "id": "w-usb",
+   "bom_id": null,
+   "name": "USB cable, Pi to the control board (Klipper serial)",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 4,
+   "size_tag": "[assumed] USB-A to micro-USB, short",
+   "points_mm": [
+    [
+     78.5,
+     72,
+     -55
+    ],
+    [
+     100,
+     60,
+     -62
+    ],
+    [
+     138,
+     60,
+     -58
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "pi",
+    "board"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0087",
+   "note": "ICD-02 section 3. No BOM row."
+  },
+  {
+   "id": "w-csi",
+   "bom_id": "S-002",
+   "name": "Camera's stock 200 mm flat cable",
+   "lane": "elec",
+   "category": "light/camera",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[verified: https://raspberrypi.com/products/camera-module-3, 2026-12-04] 200 mm cable, part of S-002; drawn round",
+   "points_mm": [
+    [
+     36,
+     100,
+     -52
+    ],
+    [
+     36,
+     118,
+     -30
+    ],
+    [
+     36,
+     122,
+     2
+    ],
+    [
+     36,
+     133.5,
+     20
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "pi",
+    "camera"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "docs/decisions/ADR-0013-camera-and-pi-placement.md",
+   "replaced_by": "T-0088",
+   "note": "Goes up through the bin's floor; nothing flexes. Path as drawn is about 90 mm."
+  },
+  {
+   "id": "w-i2c",
+   "bom_id": "S-035",
+   "name": "Vacuum sensor's four I2C wires to the Pi",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
+   "points_mm": [
+    [
+     120,
+     120,
+     -60
+    ],
+    [
+     90,
+     110,
+     -63
+    ],
+    [
+     78,
+     90,
+     -60
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "vacuum-sensor",
+    "pi"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0087",
+   "note": ""
+  },
+  {
+   "id": "w-lights",
+   "bom_id": "S-035",
+   "name": "Lights: board FAN1 to the regulator, then up to the two strips",
+   "lane": "elec",
+   "category": "light/camera",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
+   "points_mm": [
+    [
+     240,
+     60,
+     -54
+    ],
+    [
+     285,
+     72,
+     -59
+    ],
+    [
+     285,
+     192,
+     -62
+    ],
+    [
+     60,
+     192,
+     -62
+    ],
+    [
+     36,
+     195,
+     -10
+    ],
+    [
+     36,
+     192,
+     30
+    ],
+    [
+     5,
+     187,
+     32
+    ],
+    [
+     67,
+     187,
+     32
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "board",
+    "regulator",
+    "strip-lead-1",
+    "strip-lead-2"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0052, T-0087",
+   "note": ""
+  },
+  {
+   "id": "w-pump",
+   "bom_id": "S-007",
+   "name": "Pump leads (harness in the Opulo set)",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[assumed]",
+   "points_mm": [
+    [
+     240,
+     80,
+     -50
+    ],
+    [
+     300,
+     90,
+     -63
+    ],
+    [
+     385,
+     72,
+     -50
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "board",
+    "pump"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0087",
+   "note": "ICD-02: E0 heater output."
+  },
+  {
+   "id": "w-valve",
+   "bom_id": "S-007",
+   "name": "Valve leads (harness in the Opulo set)",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 3,
+   "size_tag": "[assumed]",
+   "points_mm": [
+    [
+     240,
+     90,
+     -50
+    ],
+    [
+     300,
+     105,
+     -63
+    ],
+    [
+     470,
+     100,
+     -63
+    ],
+    [
+     480,
+     72,
+     -52
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "board",
+    "valve"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0087",
+   "note": "ICD-02: FAN0 output."
+  },
+  {
+   "id": "w-track-motor",
+   "bom_id": "S-026",
+   "name": "Track motor cable",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 4,
+   "size_tag": "[verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-04] the motor comes with a 1 m cable",
+   "points_mm": [
+    [
+     140,
+     90,
+     -50
+    ],
+    [
+     100,
+     125,
+     -63
+    ],
+    [
+     -60,
+     125,
+     -63
+    ],
+    [
+     -94.85,
+     142,
+     -55
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "board",
+    "track-motor"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0071, T-0087",
+   "note": ""
+  },
+  {
+   "id": "w-x-home",
+   "bom_id": "S-035",
+   "name": "X home switch pair",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "wire",
+   "diameter_mm": 2,
+   "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
+   "points_mm": [
+    [
+     140,
+     80,
+     -50
+    ],
+    [
+     100,
+     130,
+     -64
+    ],
+    [
+     -60,
+     130,
+     -64
+    ],
+    [
+     -78,
+     138,
+     -42
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "board",
+    "x-home-switch"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0071",
+   "note": ""
+  },
+  {
+   "id": "w-trays",
+   "bom_id": "S-035",
+   "name": "Trays-seated loop: Pi GPIO 17 through the three tray switches in series",
+   "lane": "elec",
+   "category": "switches",
+   "kind": "wire",
+   "diameter_mm": 2,
+   "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
+   "points_mm": [
+    [
+     36,
+     44,
+     -55
+    ],
+    [
+     -6,
+     44,
+     -60
+    ],
+    [
+     -6,
+     100,
+     -10
+    ],
+    [
+     -6,
+     100,
+     107
+    ],
+    [
+     60,
+     97,
+     107
+    ],
+    [
+     132,
+     97,
+     107
+    ],
+    [
+     204,
+     97,
+     107
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "pi",
+    "tray-switch-28",
+    "tray-switch-29",
+    "tray-switch-30"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0071, T-0069",
+   "note": "ICD-02 section 3. Climbs the tower's inside wall beside the first bin, in front of the well; the route is not designed."
+  },
+  {
+   "id": "t-pump-valve",
+   "bom_id": "S-013",
+   "name": "Soft silicone tube sleeve, pump to valve",
+   "lane": "mech",
+   "category": "pneumatics",
+   "kind": "tube",
+   "diameter_mm": 5,
+   "size_tag": "[verified: https://www.adafruit.com/products/4661, 2026-12-04] (register S-013's source) 5 mm outside diameter",
+   "points_mm": [
+    [
+     455,
+     72,
+     -44
+    ],
+    [
+     468,
+     72,
+     -48
+    ],
+    [
+     480,
+     72,
+     -52
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "pump",
+    "valve"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "B-002 (port sizes), T-0089",
+   "note": ""
+  },
+  {
+   "id": "t-valve-tee",
+   "bom_id": "S-011",
+   "name": "Vacuum tube, valve to the tee",
+   "lane": "mech",
+   "category": "pneumatics",
+   "kind": "tube",
+   "diameter_mm": 4,
+   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter",
+   "points_mm": [
+    [
+     500,
+     83,
+     -52
+    ],
+    [
+     500,
+     100,
+     -60
+    ],
+    [
+     500,
+     107.5,
+     -62
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "valve",
+    "tee"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0089",
+   "note": ""
+  },
+  {
+   "id": "t-tee-sensor",
+   "bom_id": "S-011",
+   "name": "Vacuum tube, tee to the sensor",
+   "lane": "mech",
+   "category": "pneumatics",
+   "kind": "tube",
+   "diameter_mm": 4,
+   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter",
+   "points_mm": [
+    [
+     481.5,
+     120,
+     -62
+    ],
+    [
+     300,
+     118,
+     -64
+    ],
+    [
+     129,
+     120,
+     -60
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "tee",
+    "vacuum-sensor"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0089",
+   "note": "A long dead leg (about 0.35 m) because the sensor is drawn by the Pi; putting the sensor at the tee instead lengthens the I2C wires."
+  },
+  {
+   "id": "t-tee-loop",
+   "bom_id": "S-011",
+   "name": "Vacuum tube, tee to the track loop's fixed end",
+   "lane": "mech",
+   "category": "pneumatics",
+   "kind": "tube",
+   "diameter_mm": 4,
+   "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter; 2.0 m pump to cup (ADR-0002)",
+   "points_mm": [
+    [
+     518.5,
+     120,
+     -62
+    ],
+    [
+     530,
+     150,
+     -62
+    ],
+    [
+     420,
+     188,
+     -62
+    ],
+    [
+     300,
+     188,
+     -62
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": null,
+   "connects_to": [
+    "tee",
+    "w-loop-track"
+   ],
+   "carries": [],
+   "fidelity": "concept",
+   "source": "demo/components.json (placed by T-0103 on judgement)",
+   "replaced_by": "T-0089",
+   "note": ""
+  },
+  {
+   "id": "w-loop-track",
+   "bom_id": null,
+   "name": "Track loop: cable chain in the base, board to the cart",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "chain",
+   "diameter_mm": 10,
+   "size_tag": "[assumed] 10 mm chain (ADR-0016); no part chosen",
+   "points_mm": [
+    [
+     190,
+     108,
+     -54
+    ],
+    [
+     240,
+     170,
+     -62
+    ],
+    [
+     300,
+     188,
+     -62
+    ],
+    [
+     5.0,
+     190,
+     -50
+    ]
+   ],
+   "closed": false,
+   "rides": null,
+   "tail": {
+    "rides": "track",
+    "from": 3
+   },
+   "connects_to": [
+    "board",
+    "t-tee-loop",
+    "cart-plate",
+    "w-loop-mast"
+   ],
+   "carries": [
+    "lift motor cable",
+    "reach motor cable",
+    "Y and Z home switch wires",
+    "cup switch pair",
+    "vacuum tube (S-011)"
+   ],
+   "fidelity": "concept",
+   "source": "docs/interfaces/ICD-02-electrical.md",
+   "replaced_by": "T-0071, T-0087",
+   "note": "Lies flat on the base floor between the track rail and the motor trough (Y 188), fixed end mid-wall. Drawn as a line that stretches with the cart, not as a rolling loop. No BOM row for the chain."
+  },
+  {
+   "id": "w-loop-mast",
+   "bom_id": null,
+   "name": "Mast loop: cable chain up the mast, behind the screw",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "chain",
+   "diameter_mm": 10,
+   "size_tag": "[assumed] 10 mm chain, 20 mm radius (ADR-0016)",
+   "points_mm": [
+    [
+     5.0,
+     190,
+     -50
+    ],
+    [
+     -21.0,
+     235,
+     -40
+    ],
+    [
+     -21.0,
+     236,
+     20
+    ],
+    [
+     -7.0,
+     232,
+     73.0
+    ]
+   ],
+   "closed": false,
+   "rides": "track",
+   "tail": {
+    "rides": "lift",
+    "from": 3
+   },
+   "connects_to": [
+    "w-loop-track",
+    "reach-motor",
+    "y-home-switch",
+    "w-loop-beam"
+   ],
+   "carries": [
+    "reach motor cable",
+    "Y home switch wires",
+    "cup switch pair",
+    "vacuum tube (S-011)"
+   ],
+   "fidelity": "concept",
+   "source": "docs/interfaces/ICD-02-electrical.md",
+   "replaced_by": "T-0071, T-0068",
+   "note": ""
+  },
+  {
+   "id": "w-loop-beam",
+   "bom_id": null,
+   "name": "Beam loop: cup switch pair and tube along the beam",
+   "lane": "elec",
+   "category": "wiring",
+   "kind": "chain",
+   "diameter_mm": 6,
+   "size_tag": "[assumed] inside the 15 mm band (ADR-0016)",
+   "points_mm": [
+    [
+     -7.0,
+     232,
+     73.0
+    ],
+    [
+     -53.0,
+     205,
+     93.0
+    ],
+    [
+     -53.0,
+     170,
+     95.0
+    ],
+    [
+     -45.0,
+     160.0,
+     83.0
+    ]
+   ],
+   "closed": false,
+   "rides": "lift",
+   "tail": {
+    "rides": "reach",
+    "from": 3
+   },
+   "connects_to": [
+    "w-loop-mast",
+    "cup-fitting",
+    "cup-switch"
+   ],
+   "carries": [
+    "cup switch pair",
+    "vacuum tube (S-011)"
+   ],
+   "fidelity": "concept",
+   "source": "docs/interfaces/ICD-02-electrical.md",
+   "replaced_by": "T-0071, T-0060",
+   "note": ""
+  }
+ ],
+ "context": [
+  {
+   "id": "ui-phone",
+   "name": "Where you use the machine: the web app, on a phone or any browser",
+   "shape": "box",
+   "size_mm": [
+    72,
+    150,
+    8
+   ],
+   "position_mm": [
+    250,
+    -140,
+    -65.9
+   ],
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "note": "The machine has no screen (ADR-0022 decision 5, docs/ARCHITECTURE.md). The Pi serves the companion app over the home network. This phone is not a part of the machine and is not in the BOM.",
+   "source": "docs/decisions/ADR-0022-demo-lane.md"
+  }
+ ],
+ "known_conflicts": [
+  {
+   "parts": [
+    "reach-motor",
+    "reach-belt",
+    "beam"
+   ],
+   "owner": "mech",
+   "task": "T-0068, T-0055",
+   "what": "ADR-0016 puts the reach motor beside the mast, 55.65 mm to the right of the beam's centreline. A belt along the beam cannot start there: the belt is drawn skewed by about 9 degrees. The motor has to move in line with the beam, or the belt needs a turn."
+  },
+  {
+   "parts": [
+    "light-strip-1",
+    "light-strip-2"
+   ],
+   "owner": "vision, elec",
+   "task": "T-0088",
+   "what": "ADR-0006 asks for the two light strips 60 mm either side of the card's centre (about 130 mm of width). The station is one pocket, 72 mm wide between walls. The strips are drawn 31 mm either side; glare at that spacing is unmeasured (B-001)."
+  },
+  {
+   "parts": [
+    "cart-plate",
+    "mast-column"
+   ],
+   "owner": "mech, cad",
+   "task": "T-0068",
+   "what": "The bought 65 mm cart plate, centred on the track rail (Y 165), ends at Y 197.5; the mast stands at Y 219 to 239. cad's envelope 'cart plate' (Y 133.45 to 239) reserves the room for a printed bridge that carries the mast and the lift motor off the plate; the bridge is not designed. The plate also reaches 0.95 mm in front of that envelope (see misfits)."
+  },
+  {
+   "parts": [
+    "track-motor"
+   ],
+   "owner": "elec, cad",
+   "task": "T-0071, T-0089",
+   "what": "cad places the track motor as a placeholder ('place not decided'): upright in the tower's base, Z -62 to -14, Y 110 to 152. Its pulley ends 2 mm above the base's top face, inside the tower, which has no floor. cad's belt placeholder runs at Y 178 to 184, 26 mm behind the motor: the belt needs a turn, or the motor moves onto the belt line."
+  },
+  {
+   "parts": [
+    "tray-spring-28-1",
+    "plunger-spring-1"
+   ],
+   "owner": "bom",
+   "task": "T-0086, T-0102",
+   "what": "Quantities: the machine as drawn uses 8 springs S-016 (bom.csv: 2), 2 gantry kits S-024 (1) and 7 switches (2 in S-015). Motors, rails, belts, pulleys, idlers, cable chain, the lights regulator, the USB cable and the beam have no BOM row at all."
+  }
+ ],
+ "excluded": [
+  {
+   "bom_id": "S-003",
+   "reason": "comparison part: B-001 compares the wide lens with the standard one (S-002); one camera goes in the machine and S-002's envelope is drawn"
+  },
+  {
+   "bom_id": "S-006",
+   "reason": "comparison part: 16 mm cup for B-002 step 16"
+  },
+  {
+   "bom_id": "S-008",
+   "reason": "comparison part: 4.5 V pump for B-002 step 16"
+  },
+  {
+   "bom_id": "S-009",
+   "reason": "comparison part: 6 V valve for B-002 step 16"
+  },
+  {
+   "bom_id": "S-022",
+   "reason": "fallback part: the 2 mm-lead screw for B-002 stage 2; the machine's 8 mm-lead screw is S-020, drawn as lift-screw"
+  },
+  {
+   "bom_id": "S-031",
+   "reason": "alternative part: barbed tee assortment, used only if the pump's ports need soft tube; S-014 is drawn"
+  },
+  {
+   "bom_id": "S-034",
+   "reason": "tool: digital calipers"
+  },
+  {
+   "bom_id": "S-039",
+   "reason": "drawn as the paths w-loop-track and w-loop-mast, which carry no bom_id yet; the 1 m chain is cut into those two loops (T-0086 proposes linking them to S-039)"
+  },
+  {
+   "bom_id": "F-001",
+   "reason": "fastener: tee nuts are not drawn one by one"
+  },
+  {
+   "bom_id": "F-002",
+   "reason": "fastener: M5 screws are not drawn one by one"
+  },
+  {
+   "bom_id": "F-003",
+   "reason": "fastener: M3 screws are not drawn one by one"
+  },
+  {
+   "bom_id": "F-004",
+   "reason": "fastener: M3 screws are not drawn one by one"
+  },
+  {
+   "bom_id": "F-005",
+   "reason": "fastener: M3 nuts are not drawn one by one"
+  }
+ ]
+}

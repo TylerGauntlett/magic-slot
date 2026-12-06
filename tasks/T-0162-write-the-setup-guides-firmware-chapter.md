@@ -1,0 +1,29 @@
+---
+id: T-0162
+title: Write the setup guide's firmware chapter
+lane: docs
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: [T-0158]
+needs: none
+outputs: [release/guide/SETUP.md, lanes/docs/findings/T-0162.md]
+claimed_by:
+---
+
+## Goal
+
+Setup chapter 3: flash the Pi's card, install, flash the board, check versions, following the route T-0117 chose and the script T-0158 writes. For a builder who types no build command.
+
+## Context
+
+- `lanes/fw/findings/T-0117.md`, `lanes/fw/findings/T-0158.md`, `release/firmware/`; `lanes/docs/RECORD.md` decision 3 (who the guides are for)
+- `lanes/elec/findings/T-0052.md` (USB-A to Micro-B data cable; the strip never goes on a fan output)
+
+## Acceptance criteria
+
+- [ ] Numbered steps, one action each, with the tools and parts each needs by register ID; every version is read from `versions.env`, none typed into the guide
+- [ ] The chapter says what to see when a step worked, and what to do when the version check fails
+- [ ] A cold read by a sub-session with no project context finds no missing part, tool or step; its notes are in the finding
+- [ ] Finding written with Impacts and Proposed next tasks

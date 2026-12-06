@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Arithmetic behind ADR-0016 (T-0064): does the retriever fit inside the enclosed bins?
+"""Arithmetic behind ADR-0016 (T-0064, amended by T-0093 and T-0126): does the retriever fit inside the enclosed bins,
+what carries an upper level, where do the top guide rail's loads go, what rides in that rail and how both rails are
+seated (Amendment 2, last block)?
 
     python3 lanes/mech/section_check.py        prints every stack-up and fails on any that does not fit
 
 Reads `simulation/twin/params.py`; the other inputs are the constants below, each with its evidence tag.
 This is arithmetic on a layout, not a drawing and not evidence for contact physics: nothing here is measured.
-Coordinates: X along the wall from the first bin's left edge; Y from the bin's front face (0) to its back (244);
+Coordinates: X along the wall from the first bin's left edge; Y from the front of the pocket block (0): the outside
+front face is at -3, pockets end at 194, the back panel's inner face is at 241 and the outside back face at 244;
 Z up from the underside of the bottom bins (the top of the base module).
 """
 import math
@@ -13,6 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "simulation" / "twin"))
+import movetime as M  # noqa: E402
 import params as P  # noqa: E402
 
 # --- inputs not in params.py --------------------------------------------------------------------------------------
@@ -30,7 +34,11 @@ HEAD_KG = 0.15                  # [assumed] ADR-0003: head carriage, cup, hose
 SPRING_RATE = 0.06              # N/mm [verified: RS 821-251 page, 2026-12-01, by T-0054]
 SPRING_FITTED = 24.1            # mm compression when the tray is shut: 34.1 free - 10 fitted [verified free length; fitted assumed]
 FRICTION = 0.3                  # [assumed] printed tray on printed runners
-BEND_R = {"x": 40.0, "z": 20.0, "y": 15.0}  # [assumed] loop radii; the 4 mm tube's rated bend radius is NOT verified
+BEND_R = {"x": 40.0, "z": 20.0, "y": 15.0}  # [assumed] loop radii: track, mast, beam
+# The tube rule (Amendment 2): a loop's radius must be at least the rated minimum bend radius of whatever bends in it.
+TUBE_RATED_BEND = 10.0          # mm, SMC TU0425 (register row S-011) [verified: https://www.smcpneumatics.com/TU0425G4-153.html, 2026-12-05, via finding T-0077]; at 20 C
+TUBE_REJECTED_BEND = 15.9       # mm, Zoro Select 1PBR3, the tube first registered [verified: https://www.zoro.com/zoro-select-tubing-25-idx4mm-od-100-ft-clear-blue-1pbr3/i/G2111182/, 2026-12-05, via T-0077]
+CHAIN_RATED_BEND = 18.0         # mm, 10 x 10 mm drag chain (S-039) [verified: https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met, 2026-12-05, via T-0077]
 
 rows = []
 fails = []
@@ -44,8 +52,8 @@ def check(name, value, limit, ok, note=""):
 
 depth = P.PITCH_Y_MM * P.POCKET_ROWS_PER_BLOCK                 # 194
 bin_w = P.PITCH_X_MM * P.POCKET_COLS_PER_BLOCK                 # 216
-bin_d = depth + P.ENCLOSURE_CORRIDOR_MM                        # 244
-clear = P.ENCLOSURE_CORRIDOR_MM - P.ENCLOSURE_SHELL_MM         # 47
+clear = P.ENCLOSURE_CORRIDOR_MM - P.ENCLOSURE_SHELL_MM         # 47: the corridor, clear, in front of the back panel
+bin_d = P.ENCLOSURE_SHELL_MM + depth + clear + P.ENCLOSURE_SHELL_MM   # 247 = 3 front wall + 194 pockets + 47 + 3 back panel (finding T-0067)
 H = P.PITCH_Z_MM * P.BLOCKS_HIGH
 wall_w = bin_w * P.BLOCKS_WIDE
 
@@ -132,7 +140,7 @@ check("tray droop, fully out, 100 cards", tray_droop, P.TRAY_DROOP_MM, tray_droo
 check("tray mass", 100 * CARD_G / 1000 + 0.06, P.TRAY_LOADED_KG, abs(100 * CARD_G / 1000 + 0.06 - P.TRAY_LOADED_KG) < 0.005)
 hold = 2 * SPRING_RATE * SPRING_FITTED
 pop = SPRING_FITTED - FRICTION * W / (2 * SPRING_RATE)
-check("tray pop on release, full", pop, P.TRAY_POP_MM, pop >= P.TRAY_POP_MM)
+check("tray pop on release, full (ADR-0016's hook and springs: superseded by Amendment 4, no pop)", pop, P.TRAY_POP_MM, pop >= P.TRAY_POP_MM)
 single = P.TRAY_RUNNER_PLAY_MM / 27 * 70                       # fallback: one stage, 70 mm travel, 27 mm overlap
 stack_up = 3 + 4 + 2 + 100 * P.CARD_THICKNESS_MM
 check("tray: bin floor + runner + tray floor + 100 cards", stack_up, P.POCKET_WALL_TOP_MM, stack_up <= P.POCKET_WALL_TOP_MM - 1.0)
@@ -152,6 +160,12 @@ def tube(nx, nz):
             + P.TRAVEL_Y_BEAM_MM / 2 + math.pi * BEND_R["y"] + 30 + 60)
 check("tube length, 3 x 2 wall", tube(3, 2), 2000, tube(3, 2) <= 2000)
 check("tube length, 4 x 3 wall", tube(4, 3), 2000, tube(4, 3) <= 2000)
+for axis, label in (("x", "track"), ("z", "mast"), ("y", "beam")):
+    check(f"tube rule: {label} loop radius against the tube's rated bend radius", BEND_R[axis], TUBE_RATED_BEND, BEND_R[axis] >= TUBE_RATED_BEND,
+          f"margin x{BEND_R[axis] / TUBE_RATED_BEND:.1f}")
+check("tube rule: the first tube registered (1PBR3) in the beam loop", BEND_R["y"], TUBE_REJECTED_BEND, BEND_R["y"] < TUBE_REJECTED_BEND,
+      "does NOT pass: reason S-011 is TU0425")
+check("chain rule: mast loop radius against the drag chain's rated radius", BEND_R["z"], CHAIN_RATED_BEND, BEND_R["z"] >= CHAIN_RATED_BEND)
 
 print(f"{'check':58} {'value':>8} {'limit':>8}  result")
 for name, value, limit, res, note in rows:
@@ -161,10 +175,558 @@ print(f"MVP outside: {outer:.0f} wide x {bin_d:.0f} deep x {H + P.ENCLOSURE_BASE
 for n, v in lift.items():
     print(f"{n} levels: lift travel {v['travel']:.1f} mm, mast {v['mast']:.0f} mm, screw {v['screw']:.0f} mm")
 print(f"beam: root to front-row cup {L:.1f} mm; droop " + ", ".join(f"{k} {v:.3f} mm" for k, v in droop.items()))
-print(f"tray: holds shut with {hold:.1f} N, pops {pop:.1f} mm full; droop {tray_droop:.2f} mm (two stages), {single:.2f} mm (one stage, 70 mm travel)")
+print(f"tray (hook and springs, superseded by Amendment 4): holds shut with {hold:.1f} N, pops {pop:.1f} mm full; droop {tray_droop:.2f} mm (two stages), {single:.2f} mm (one stage, 70 mm travel)")
 print(f"level change: mean extra track travel {detour:.0f} mm = {detour / P.TRACK_SPEED_MM_S:.1f} s at {P.TRACK_SPEED_MM_S:.0f} mm/s; "
       f"intake from the feed tray {intake:.0f} mm = {intake / P.TRACK_SPEED_MM_S:.1f} s")
 print(f"tube: {tube(3, 2):.0f} mm (3 x 2), {tube(4, 3):.0f} mm (4 x 3) of the 2000 mm piece")
+
+# ---- T-0093: what carries an upper level, the top guide rail's load path, the travel rule ------------------------
+# Inputs. Geometry is the drawn shell's (cad/parts/bin_shell.py, finding T-0067), copied here because this script
+# does not build CAD; nothing below is measured.
+BIN_CM3 = 454.0                 # [measured: cad build, finding T-0067] storage bin, plastic volume
+BIN_CENTROID_Y = 78.5           # [derived] finding T-0067: its weight acts 80 mm behind the middle of the front wall
+PLA_G_CM3 = 1.24                # [assumed] textbook PLA density
+NECK_T, NECK_H = 3.85, 4.29     # [derived] finding T-0067: neck under the lintel, 3 front wall + 0.85; 45.1 - 40.81 tall
+LINTEL_Y = 16.0                 # [assumed] cad: depth of the lintel behind the front wall
+BEAM_TIP_Y = 18.5               # [derived from assumed] finding T-0067: nothing of the head or beam comes further forward
+WEB_T, WEB_N = 3.0, 2           # [assumed] finding T-0067: a 3 mm web on each land between front pockets; only the two inner lands counted
+CREEP = 2.0                     # [assumed] sustained load halves PLA's modulus over months (finding T-0067); swept below
+HEIGHT_CHECK = P.CARD_THICKNESS_MM / 2    # the service calls a pocket suspect beyond half a card (simulation/twin/controller.py)
+RAIL_I = 6531.0                 # mm4 second moment of a 2020 V-slot section, the lowest of two makers' figures (6,531 and 6,890)
+                                # [verified: https://www.aluxprofile.com/aluminium-slot-profile-2020-v-slot/a3663?m=4257, 2026-12-05, via finding T-0077]; was 6,900 [assumed]
+E_ALU = 70_000                  # MPa [assumed] textbook
+BEAM_KG = 0.26                  # [derived] 40 x 5 x 164 mm steel flat at 7.85 g/cm3
+MAST_GROUP_KG = 1.1             # [assumed] mast column, screw, lift motor, reach motor, plate and wheels (two motors [verified, ADR-0005] are 0.78)
+MAST_Y, TRACK_Y = 229.0, 165.0  # [assumed] ADR-0016: mast and top guide centre; track rail centre
+GUIDE_H = 202.625               # [derived: cad T-0147] lever of the top guide: track rail centre (z -21) to the roller on the rear lip (z 181.625); was 240, the mast length
+TOUCH_N = 1.5                   # [assumed] cup spring force when the contact switch trips; B-002 measures it
+MOTOR_NM, SCREW_EFF = 0.59, 0.3 # 0.59 [verified: ADR-0005, 59 N cm holding]; screw efficiency [assumed]
+TOUCH_SD = 0.030                # mm, lanes/qa/thresholds.md TH-H2 [assumed there]
+
+g = 9.81
+cards_n = P.POCKET_ROWS_PER_BLOCK * P.POCKET_COLS_PER_BLOCK * P.POCKET_CAPACITY * CARD_G / 1000 * g
+bin_n = BIN_CM3 * PLA_G_CM3 / 1000 * g
+m_empty = bin_n * (BIN_CENTROID_Y + 1.5)                           # N mm about the middle of the front wall
+m_full = m_empty + cards_n * (depth / 2 + 1.5)                     # the cards at their rows, not at the bin's centroid
+neck_i = bin_w * NECK_T ** 3 / 12
+
+
+def webbed_i():
+    """Second moment of the neck with a web on each inner land, WEB_T wide, from the pocket mouths to the lintel's back."""
+    web_d = LINTEL_Y - 0.85
+    a1, y1, a2, y2 = bin_w * NECK_T, -NECK_T / 2 + 0.85, WEB_N * WEB_T * web_d, 0.85 + web_d / 2
+    yc = (a1 * y1 + a2 * y2) / (a1 + a2)
+    return neck_i + a1 * (y1 - yc) ** 2 + WEB_N * WEB_T * web_d ** 3 / 12 + a2 * (y2 - yc) ** 2
+
+
+def neck_rad_per_nmm(modulus, inertia):
+    return NECK_H / (modulus * inertia)
+
+
+stiffer = webbed_i() / neck_i
+stiffer_used = 5.5              # cad's own rough figure (finding T-0067); the section above gives more, so 5.5 is the careful one
+shelf = {}
+for label, factor in (("shelf as drawn", 1.0), ("with land webs", stiffer_used)):
+    k = neck_rad_per_nmm(E_PLA, neck_i) / factor
+    full, fill = k * m_full * depth, k * (m_full - m_empty) * (P.REAR_ROW_Y_BIN_MM + 1.5)
+    shelf[label] = {"full": full, "creep": full * CREEP, "fill_rear": fill,
+                    "break_clear": E_PLA * full / P.LID_CLEARANCE_MM, "break_check": E_PLA * fill / HEIGHT_CHECK}
+plain, webs = shelf["shelf as drawn"], shelf["with land webs"]
+check("shelf as drawn: back edge sag, full, after creep", plain["creep"], P.LID_CLEARANCE_MM, plain["creep"] < P.LID_CLEARANCE_MM, "clears the level below")
+check("shelf as drawn: rear-row height change, empty to full", plain["fill_rear"], HEIGHT_CHECK, plain["fill_rear"] > HEIGHT_CHECK,
+      "MORE than half a card: the height check would see the bin filling. Reason for the webs")
+check("with land webs: rear-row height change, empty to full", webs["fill_rear"], HEIGHT_CHECK, webs["fill_rear"] * CREEP < HEIGHT_CHECK,
+      "under half a card even at half the modulus")
+check("with land webs: back edge sag, full, after creep", webs["creep"], P.LID_CLEARANCE_MM, webs["creep"] < P.LID_CLEARANCE_MM)
+card_side = P.PITCH_X_MM / 2 - CARD_W / 2 - WEB_T / 2 - P.Params(faults=P.FaultRates()).place_error_mm
+check("held card going down between two land webs, per side", card_side, GAP, card_side >= GAP - 1e-9, "at its own pocket; it never crosses a web")
+check("land web behind the beam tip", LINTEL_Y, BEAM_TIP_Y, LINTEL_Y + GAP <= BEAM_TIP_Y + 1e-9, "head and beam pass behind every web")
+neck_mpa = m_full / (bin_w * NECK_T ** 2 / 6)
+prop = P.PITCH_Z_MM - P.POCKET_WALL_TOP_MM - 0.2
+check("two full bins on a base that supports them forward of y = 128", m_full / (bin_n + cards_n), 128, m_full / (bin_n + cards_n) < 128,
+      "their weight acts this far back, inside the support: a bottom bin does not tip on its base")
+
+# top guide rail: force on it, and where the force goes
+head_n, beam_n, mast_n = HEAD_KG * g, BEAM_KG * g, MAST_GROUP_KG * g
+beam_y = (P.FRONT_ROW_Y_BIN_MM + depth + 18) / 2
+guide = {}
+for label, head_y, touch in (("head at the rear row", P.REAR_ROW_Y_BIN_MM, 0.0), ("head at the front row", P.FRONT_ROW_Y_BIN_MM, 0.0),
+                             ("touching at the front row", P.FRONT_ROW_Y_BIN_MM, TOUCH_N), ("touching at the rear row", P.REAR_ROW_Y_BIN_MM, TOUCH_N)):
+    # moments about the track rail; positive tips the mast top backward. A touch pushes the cup up, in front of the rail
+    moment = mast_n * (MAST_Y - TRACK_Y) - head_n * (TRACK_Y - head_y) - beam_n * (TRACK_Y - beam_y) + touch * (TRACK_Y - head_y)
+    guide[label] = moment / GUIDE_H
+g_lo, g_hi = min(guide.values()), max(guide.values())
+check("top guide force, working: smallest (N, backward)", g_lo, 0.0, g_lo > 0.5, "never reverses, so joint play is taken up one way")
+reverse_at = mast_n * (MAST_Y - TRACK_Y) / ((TRACK_Y - P.FRONT_ROW_Y_BIN_MM) * g + BEAM_KG / HEAD_KG * (TRACK_Y - beam_y) * g)
+stall_n = 2 * math.pi * MOTOR_NM * SCREW_EFF / 0.008
+guide_stall = stall_n * (TRACK_Y - P.FRONT_ROW_Y_BIN_MM) / GUIDE_H
+# Amendment 2 (T-0126): both rails are 800 mm, centred in the shell, each end in a drop-in socket SOCKET_L long.
+RAIL_LEN = 800.0                # mm [assumed design value]; a length also sold pre-cut [verified: https://ebay.com/itm/125445516093, 2026-12-05, via T-0077]
+SOCKET_L = 40.0                 # mm [assumed design value] socket length, from the end module's outer wall inward
+rail_x0 = (inside - RAIL_LEN) / 2 - (P.ENCLOSURE_TOWER_MM - P.ENCLOSURE_SHELL_MM)   # -111: rail end at the tower, in the bin frame
+rail_x1 = rail_x0 + RAIL_LEN                                        # 689
+wall_x0, wall_x1 = -(P.ENCLOSURE_TOWER_MM - P.ENCLOSURE_SHELL_MM), wall_w + P.ENCLOSURE_ENDCAP_MM - P.ENCLOSURE_SHELL_MM   # -117, 695: inner faces of the end walls
+span = (wall_x1 - SOCKET_L / 2) - (wall_x0 + SOCKET_L / 2)          # 772: between socket centres (the careful reading)
+span_inner = span - SOCKET_L                                        # 732: between the sockets' inner edges (where a tilting rail really bears)
+rail_mm_per_n = span ** 3 / (48 * E_ALU * RAIL_I)                   # mid-span, the rail as a beam on the two end modules
+z_up, z_low = P.PITCH_Z_MM - P.POCKET_WALL_TOP_MM - NECK_H / 2, 2 * P.PITCH_Z_MM - P.POCKET_WALL_TOP_MM - NECK_H / 2
+shelf_mm_per_n = neck_rad_per_nmm(E_PLA, neck_i) * (z_up ** 2 + z_low ** 2)     # lid on the bins' fronts only: both necks bend
+vary = g_hi - g_lo                                                  # what changes between rows and at a touch
+arm = (MAST_Y - P.FRONT_ROW_Y_BIN_MM) / GUIDE_H                     # cup height change per mm the mast top moves
+# T-0164 ruling: the give is split in two. The part that is the same at every visit (rows, the touch force itself) is
+# taken out by touch calibration, so it may use all of TH-H2. The part that is not (the spread of the cup spring's force
+# at the trip, TRIP_SCATTER_N) adds to touch noise, so it must stay under half of TH-H2, as the beam's is (part 13).
+TRIP_SCATTER_N = 0.1            # N [assumed] spread of the cup spring's force at the moment the switch trips; B-002 measures it
+check("cup height change from guide give, rail on the end modules (repeatable part)", vary * rail_mm_per_n * arm, TOUCH_SD, vary * rail_mm_per_n * arm < TOUCH_SD,
+      "under TH-H2 and the same at every visit, so touch calibration takes it out (ruling T-0164: all of TH-H2 for the repeatable part). "
+      "The drawn lever is 202.6 mm (T-0147), not 240")
+mast_scatter = TRIP_SCATTER_N * (TRACK_Y - P.FRONT_ROW_Y_BIN_MM) / GUIDE_H * rail_mm_per_n * arm
+check("cup height scatter from guide give at a touch (um)", mast_scatter * 1000, TOUCH_SD * 1000 / 2, mast_scatter <= TOUCH_SD / 2,
+      f"{TRIP_SCATTER_N} N of trip-force spread; the part that is noise, so half of TH-H2, as the beam's (part 13)")
+check("the same if the lids on the bin fronts carried the rail", vary * shelf_mm_per_n * CREEP * arm, TOUCH_SD, True,
+      "informative: the path NOT relied on; back panels carry nothing front to back")
+rail_i_break = RAIL_I * (vary * rail_mm_per_n * arm) / TOUCH_SD
+crash_m = stall_n * (P.REAR_ROW_Y_BIN_MM + 1.5)                     # lift stalled with the cup on a rear-row stack of an upper bin
+
+# travel rule: with a card on the cup the track moves only with the head over the rear row
+def pos(pid):
+    n = pid - 1
+    cols_ = P.BLOCKS_WIDE * P.POCKET_COLS_PER_BLOCK
+    return (P.WELL_TO_FIRST_COLUMN_MM + (n % cols_) * P.PITCH_X_MM,
+            P.REACH_HOME_TO_REAR_ROW_MM + (n // cols_ % P.POCKET_ROWS_PER_BLOCK) * P.PITCH_Y_MM, n // (cols_ * P.POCKET_ROWS_PER_BLOCK))
+
+
+def ruled_s(a, b):
+    """A carried travel under the rule: back to the rear row, track (and well, lift), then forward."""
+    (x0, y0, l0), (x1, y1, l1) = a, b
+    if x0 == x1 and l0 == l1:
+        return M.move_s(dy=y1 - y0)
+    rear = P.REACH_HOME_TO_REAR_ROW_MM
+    return M.move_s(dy=y0 - rear) + M.travel_s((x0, rear, l0), (x1, rear, l1)) + M.move_s(dy=y1 - rear)
+
+
+LAYOUT = P.ENCLOSED_LAYOUT
+storage = [pid for pid in range(1, 37) if pid not in LAYOUT.roles and pid not in LAYOUT.station]
+feed = next(pid for pid, role in LAYOUT.roles.items() if role == "input")
+station = pos(LAYOUT.station[0])
+extra_move = [ruled_s(pos(a), pos(b)) - M.travel_s(pos(a), pos(b)) for a in storage for b in storage if a != b]
+extra_file = [ruled_s(pos(feed), station) - M.travel_s(pos(feed), station) + ruled_s(station, pos(b)) - M.travel_s(station, pos(b)) for b in storage]
+rule_move, rule_file = sum(extra_move) / len(extra_move), sum(extra_file) / len(extra_file)
+check("travel rule: worst extra time on one carried travel (s)", max(extra_move), 2 * M.move_s(dy=P.PITCH_Y_MM), max(extra_move) <= 2 * M.move_s(dy=P.PITCH_Y_MM) + 1e-9)
+
+print()
+print(f"depth: {P.ENCLOSURE_SHELL_MM:.0f} front wall + {depth:.0f} pockets + {clear:.0f} corridor + {P.ENCLOSURE_SHELL_MM:.0f} back panel = {bin_d:.0f} mm outside")
+print(f"upper bin: {bin_n / g:.2f} kg empty, {(bin_n + cards_n) / g:.2f} kg with 600 cards; moment on the shelf {m_empty / 1000:.2f} N m empty, {m_full / 1000:.2f} N m full")
+for label, v in shelf.items():
+    print(f"{label}: back edge {v['full']:.2f} mm full, {v['creep']:.2f} mm after creep (x{CREEP:g}); rear-row height changes {v['fill_rear']:.3f} mm empty to full; "
+          f"touches the level below under {v['break_clear']:.0f} MPa; passes the half-card check above {v['break_check']:.0f} MPa")
+print(f"land webs: section stiffer by {stiffer:.1f} [derived here]; {stiffer_used} used (cad's figure). Neck stress {neck_mpa:.1f} MPa as drawn, across the layers")
+print(f"assembly prop: {prop:.1f} mm tall, on the rear pocket walls of the bin below")
+print("top guide force, backward: " + "; ".join(f"{k} {v:.2f} N" for k, v in guide.items())
+      + f". Reverses only if head and beam weighed {reverse_at / HEAD_KG:.1f} times what is assumed")
+print(f"top guide give: rail spanning {span:.0f} mm between socket centres {rail_mm_per_n * 1000:.1f} um/N ({rail_mm_per_n * (span_inner / span) ** 3 * 1000:.1f} between their inner edges, {span_inner:.0f} mm); lids on the bin fronts {shelf_mm_per_n * 1000:.1f} um/N "
+      f"({shelf_mm_per_n * CREEP * 1000:.1f} after creep). Cup height moves {arm:.2f} mm per mm at the mast top; "
+      f"working change {vary:.2f} N gives {vary * rail_mm_per_n * arm * 1000:.1f} um against {TOUCH_SD * 1000:.0f} um; breaks below a rail I of {rail_i_break:.0f} mm4")
+print(f"lift stalled on a stack (switch failed): {stall_n:.0f} N at the cup; {guide_stall:.0f} N on the top guide; {crash_m / 1000:.1f} N m on an upper bin's shelf, "
+      f"{crash_m / m_full:.0f} times its working load")
+print(f"travel rule: a carried travel takes {rule_move:.2f} s longer on average between storage pockets (worst {max(extra_move):.2f} s); "
+      f"filing a card {rule_file:.2f} s longer, {rule_file * 100 / 60:.1f} min per 100")
+# ---- T-0126 (Amendment 2): what rides the top guide rail, how both rails are seated, stock lengths ---------------
+# Heights are in the bin frame for the top level of an n-level wall (z = 0 at the underside of the bottom bins).
+N = P.BLOCKS_HIGH
+TOP = N * P.PITCH_Z_MM                                              # 200: underside of the lids
+RAIL_Z0 = TOP - RAIL                                                # 180: underside of the top guide rail
+SLOT_W, SLOT_W_MAX = 6.0, 6.3   # mm slot opening [verified: Alux page above, 2026-12-05, via T-0077]
+SLOT_DEPTH = 5.5                # mm slot depth, face to cavity floor [verified: same page, via T-0077]
+LIP_T = 1.8                     # mm slot lip thickness [assumed], on no page (T-0077)
+LIP_LAND = 0.35                 # mm flat part of the lip's edge above the V chamfer [assumed]; the roller runs on it. Swept below
+BRG_OD, BRG_ID, BRG_W = 5.0, 2.0, 2.5   # mm MR52ZZ [verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05]
+BRG_STATIC_N = 50.0             # N static radial rating, the lowest of three sources: 50 N [verified: https://www.zoro.com/ezo-ball-bearing-00787in-dia-11-lb-shielded-smr52zzp6mc3af2/i/G2402255, 2026-12-05];
+                                # 60 N on the VXB page; 5 kgf (49 N) on SMB's data sheet
+BRG_N = 2                       # two bearings stacked on one pin: a roller 5 mm tall
+PIN_D, PIN_L = 2.0, 10.0        # mm dowel pin, DIN 6325 / ISO 8734A [verified: https://www.zoro.com/i/G3423631/, 2026-12-05]; its m6 tolerance is the standard's [assumed], not on the page
+MAST_CUT = {2: 236.0}           # mm column length, two levels [assumed design value]: 4 mm shorter than the 240 first drawn, for the cap
+CAP_BODY_TOP = RAIL_Z0 - 2.2    # 177.8: top of the cap's body, and foot of the roller
+ROLLER_Z = (CAP_BODY_TOP, CAP_BODY_TOP + BRG_N * BRG_W)             # 177.8 to 182.8
+TONGUE = (16.0, 4.6)            # mm backstop tongue beside the roller: along the wall, across the slot
+REACH_ACCEL = M.LIMITS.max_accel  # mm/s2 [assumed] machine.cfg [printer] max_accel, as the twin reads it
+E_STAR = 1 / ((1 - 0.3 ** 2) / E_STEEL + (1 - 0.33 ** 2) / E_ALU)   # MPa contact modulus, steel on aluminium [assumed] textbook
+ALU_YIELD = 145.0               # MPa 6063-T5 [assumed] textbook; the makers' pages name no temper
+WHEEL_N_PER_MM = 1000.0         # N/mm [assumed] one V-wheel pushed along its axle; nobody states it. Swept below
+SOCKET_FIT = 0.2                # mm per side [assumed] until B-003
+
+# 11. the follower: why the mast needs it, what it carries, what it tolerates
+mast_top = -trough + 3.0 + MAST_CUT[N]                              # 172
+check("mast column top under the cap's body", mast_top, CAP_BODY_TOP, CAP_BODY_TOP - mast_top >= 5.0, f"{CAP_BODY_TOP - mast_top:.1f} mm of plastic for the pin")
+wheel_top_home = (N - 1) * P.PITCH_Z_MM + P.POCKET_WALL_TOP_MM + P.CARD_CLEARANCE_MM + 0.3 + P.HEAD_DROP_MM + 1.5 - 10.0   # after HOME the lift stands 1.5 higher (ICD-03)
+wheel_axle_top = wheel_top_home - WHEEL_OD / 2                      # where the top lift wheels touch the column
+check("top lift wheels still on the shorter column", wheel_axle_top, mast_top, mast_top - wheel_axle_top >= 5.0, "wheel contact is at its axle height")
+check("pin in the cap", PIN_L - BRG_N * BRG_W, CAP_BODY_TOP - mast_top, PIN_L - BRG_N * BRG_W <= CAP_BODY_TOP - mast_top - 0.5)
+play = SLOT_W - BRG_OD, SLOT_W_MAX - BRG_OD
+check("roller in the slot: play, forward only (mm)", play[0], 0.5, play[0] >= 0.5, f"{play[0]:.1f} to {play[1]:.1f}; the load holds it on the rear lip")
+rail_down = min(SLOT_DEPTH - (ROLLER_Z[1] - RAIL_Z0) - 0.3, RAIL_Z0 - CAP_BODY_TOP - 0.3)        # ceiling over the roller; rail underside onto the cap
+rail_up = ROLLER_Z[1] - (RAIL_Z0 + LIP_T)                           # the lip's top edge still on the roller
+check("follower: the rail may come down (mm)", rail_down, P.LID_CLEARANCE_MM, rail_down >= P.LID_CLEARANCE_MM - 1e-9,
+      "all the room the beam has under the ceiling; ADR-0018 asks 1.0")
+check("follower: the rail may rise (mm)", rail_up, 1.0, rail_up >= 1.0 - 1e-9, "ADR-0018 asks 1.0")
+beam_h = (N - 1) * P.PITCH_Z_MM + P.POCKET_WALL_TOP_MM + P.CARD_CLEARANCE_MM + 0.3 + P.HEAD_DROP_MM + P.BEAM_BAND_MM / 2 + 11.0   # beam above the track rail's top (-11)
+accel_n = HEAD_KG * REACH_ACCEL / 1000.0 * beam_h / GUIDE_H         # what the head starting or stopping along the beam adds or takes
+check("top guide force with the head accelerating (N, backward)", g_lo - accel_n, 0.5, g_lo - accel_n > 0.5,
+      f"never reverses; would at {g_lo * GUIDE_H / (HEAD_KG * beam_h):.0f} m/s2")
+work_n = g_hi + accel_n
+line = work_n / LIP_LAND                                            # N/mm on the land
+hertz = math.sqrt(line * E_STAR / (math.pi * BRG_OD / 2))
+land_min = work_n * E_STAR / (math.pi * BRG_OD / 2) / (1.6 * ALU_YIELD) ** 2
+bed_in = max(0.0, land_min - LIP_LAND)                              # a 45 degree chamfer worn back this far leaves a land that carries the load
+check("roller on the slot lip: bedding-in before the land carries it (mm)", bed_in, 0.1, bed_in <= 0.1,
+      f"{hertz:.0f} MPa on a {LIP_LAND} mm land against {1.6 * ALU_YIELD:.0f}; a land of {land_min:.2f} mm carries it. Even a knife edge beds in {land_min:.2f} mm, once")
+check("roller: working load against one bearing's static rating", work_n, BRG_STATIC_N, work_n * 10 <= BRG_STATIC_N, f"x{BRG_STATIC_N / work_n:.0f}")
+check("roller at a lift stall (no current limit yet)", guide_stall, BRG_STATIC_N, guide_stall > BRG_STATIC_N,
+      "OVER one bearing's rating: reason for the backstop tongue 0.2 mm behind the roller, and for T-0052's current limit")
+pin_arm = RAIL_Z0 + LIP_T - LIP_LAND / 2 - CAP_BODY_TOP             # contact height above the cap's body
+embed = PIN_L - BRG_N * BRG_W
+def pin_seat_mpa(force):
+    return force * (4 * embed + 6 * pin_arm) / (PIN_D * embed ** 2)   # edge pressure of a pin pressed into a blind hole
+check("pin's printed seat, working (MPa)", pin_seat_mpa(work_n), 5.0, pin_seat_mpa(work_n) <= 5.0, "PLA, sustained [assumed limit]")
+
+# without the follower the cart's four wheels on one rail are all that holds the mast upright
+roll_k = 2 * WHEEL_N_PER_MM * RAIL ** 2 / 2                         # N mm per rad: two wheels a side, 20 mm apart across the rail
+d_moment = vary * GUIDE_H                                           # what changes between rows and at a touch, as a moment on the cart
+cup_lever = TRACK_Y - P.FRONT_ROW_Y_BIN_MM                          # 116.5
+mast_slope = d_moment * beam_h / (E_ALU * RAIL_I)                   # the column bending below the lift carriage
+without = d_moment / roll_k * cup_lever + mast_slope * (MAST_Y - P.FRONT_ROW_Y_BIN_MM)
+with_f = vary * rail_mm_per_n * arm
+lean = g_hi * GUIDE_H / roll_k * GUIDE_H                            # how far back the mast top would stand, free
+check("cup height change WITHOUT the follower", without, TOUCH_SD, without > TOUCH_SD, "does NOT hold TH-H2: why the mast needs it")
+wheel_break = 2 * d_moment * cup_lever / (RAIL ** 2 * max(TOUCH_SD / 2 - mast_slope * (MAST_Y - P.FRONT_ROW_Y_BIN_MM), 1e-9))
+check("cup height change WITH the follower", with_f, TOUCH_SD, with_f < TOUCH_SD, f"{without / with_f:.1f} times less; under TH-H2, repeatable (ruling T-0164)")
+wheel_play_gain = cup_lever / RAIL                                  # cup height per mm of play at one wheel row
+
+# 12. the rails in their sockets, and what is sold
+gap_end = (inside - RAIL_LEN) / 2                                   # 6.0 between each rail end and the end wall
+engage = SOCKET_L - gap_end
+CAP_GAP = 2.0                                                       # mm left at the cap end; the tower end is the datum stop
+expansion = RAIL_LEN * (68e-6 - 23e-6) * 10                         # PLA shell against the aluminium rail, per 10 K [assumed coefficients]
+CUT_TOL = 1.5                                                       # mm [assumed] length error of a hand-cut or bought rail
+check("800 mm rail: under the cart at both ends of the track", RAIL_LEN, rail_need, rail_x0 <= -(well_from_edge + PLATE / 2) - 20 and rail_x1 >= last_col + PLATE / 2 + 20)
+check("800 mm rail: engaged in each socket (mm)", engage, 20.0, engage - CAP_GAP >= 20.0)
+check("800 mm rail: gap at the cap end takes the cut and the heat", CAP_GAP, CUT_TOL + expansion, CAP_GAP >= CUT_TOL + expansion - 1e-9,
+      f"{CUT_TOL} cut + {expansion:.2f} per 10 K")
+foll_lo, foll_hi = -well_from_edge - TONGUE[0] / 2, last_col + TONGUE[0] / 2
+check("follower's travel between the sockets", foll_hi - foll_lo, (wall_x1 - SOCKET_L) - (wall_x0 + SOCKET_L),
+      foll_lo >= wall_x0 + SOCKET_L + 20 and foll_hi <= wall_x1 - SOCKET_L - 20)
+plate_hi = last_col + PLATE / 2
+check("cap socket clear of the lift plate at the last column", wall_x1 - SOCKET_L - plate_hi, GAP, wall_x1 - SOCKET_L - plate_hi >= GAP)
+SOCKET_Z0 = RAIL_Z0 - 2.0                                           # 178: underside of a socket's ledge
+passing_top = max(-trough + 3.0 + 240.0, wheel_top_home)            # umbilical and screw as drawn (176); wheels and reach motor after HOME
+check("socket ledge over everything that passes under it", SOCKET_Z0 - passing_top, GAP, SOCKET_Z0 - passing_top >= GAP - 1e-9)
+ledge_mpa = (5 * g / 2) * 20 / 4 / (SOCKET_L * 2.0 ** 2 / 6)        # 5 kg on a lid's rear edge mid-wall: half to each socket, ledge bridging 20 mm
+check("socket ledge under 5 kg on top (MPa)", ledge_mpa, 10.0, ledge_mpa <= 10.0, "PLA, sustained [assumed limit]")
+col_250_top = -trough + 3.0 + 250.0
+check("250 mm column uncut", col_250_top, RAIL_Z0, col_250_top > RAIL_Z0, "does NOT fit: its top would stand inside the top guide rail; cut to 236")
+screw_y = depth + clear / 2                                         # 217.5: where the envelope draws the screw, mid-corridor
+screw_200_top = -6.0 + 200.0
+rail_front, web_front = MAST_Y - RAIL / 2, MAST_Y - RAIL / 2 - 2.0  # 219 rail face; 217 the tower socket's front web
+screw_y_max = web_front - GAP - 4.0                                 # 211
+check("200 mm screw untrimmed, where it is drawn", screw_y + 4.0, rail_front, screw_y + 4.0 > rail_front and screw_200_top > RAIL_Z0,
+      f"does NOT fit: top at {screw_200_top:.0f} inside the rail's height, {screw_y + 4.0 - rail_front:.1f} mm under it. Fits with its axis at y <= {screw_y_max:.0f}")
+check("200 mm screw untrimmed, axis moved forward: under the lid", screw_200_top, TOP, screw_200_top <= TOP - GAP)
+
+print()
+print(f"rails: {RAIL_LEN:.0f} mm, x {rail_x0:.0f} to {rail_x1:.0f}; {gap_end:.0f} mm to each end wall; sockets {SOCKET_L:.0f} mm; supports {span:.0f} mm apart by centres, {span_inner:.0f} by inner edges")
+print(f"follower: column {MAST_CUT[N]:.0f} mm, top at {mast_top:.0f}; cap body to {CAP_BODY_TOP:.1f}; roller {BRG_N} x MR52ZZ at z {ROLLER_Z[0]:.1f} to {ROLLER_Z[1]:.1f}; "
+      f"play {play[0]:.1f} to {play[1]:.1f} mm; rail may move -{rail_down:.1f} / +{rail_up:.1f} mm")
+print(f"follower load: {g_lo - accel_n:.2f} to {work_n:.2f} N working (reach acceleration {accel_n:.2f} N); {guide_stall:.0f} N at a lift stall. "
+      f"Lip contact {hertz:.0f} MPa on a {LIP_LAND} mm land (limit {1.6 * ALU_YIELD:.0f}; {math.sqrt(work_n / LIP_T * E_STAR / (math.pi * BRG_OD / 2)):.0f} MPa if the lip is square). "
+      f"Pin seat {pin_seat_mpa(work_n):.1f} MPa working, {pin_seat_mpa(guide_stall):.0f} MPa at a stall")
+print(f"cup height change between rows and at a touch: without the follower {without * 1000:.0f} um (wheels {WHEEL_N_PER_MM:.0f} N/mm [assumed]; "
+      f"the column's own bending is {mast_slope * (MAST_Y - P.FRONT_ROW_Y_BIN_MM) * 1000:.0f} um of it; passes half of TH-H2 only above {wheel_break / 1000:.0f} kN/mm a wheel), "
+      f"with it {with_f * 1000:.1f} um repeatable and {mast_scatter * 1000:.1f} um of scatter (limits {TOUCH_SD * 1000:.0f} and {TOUCH_SD * 500:.0f}, ruling T-0164). Free, the mast top would lean {lean:.2f} mm back, and 0.05 mm of play at a wheel would move the cup {0.05 * wheel_play_gain:.2f} mm")
+print(f"stock: a 250 mm column would top out at {col_250_top:.0f}, {col_250_top - RAIL_Z0:.0f} mm into the rail; an untrimmed 200 mm screw tops out at {screw_200_top:.0f} "
+      f"and needs its axis at y <= {screw_y_max:.0f} (drawn at {screw_y:.1f})")
+# ---- T-0055 (Amendment 3): the reach guide and drive inside the 15 mm band ------------------------------------------
+# Frame as above; x is measured from the mast centre (= the cup's x). b is the underside of the beam band (the head's
+# top): on the top level it travels at TOP - LID_CLEARANCE - BAND = 183.1 and comes down to 41.8 + 100 per level.
+# T-0164: the rail priced by T-0055 (PBC Linear MR07) is an aluminium plain-bearing slide with 0.025 to 0.051 mm running
+# clearance [verified: https://pbclinear.com/products/mr07c and https://pbclinear.com/products/mr07-0150-1, 2026-12-05].
+# Replaced by a steel ball carriage with preload: LDO MGN7H-1R-150 (HIWIN MGN7H sizes; LDO's part number for it ends Z1).
+RG_H = 8.0                      # mm assembly height H, rail foot to carriage face [verified: HIWIN MG Series catalogue 2025, p. 88, https://s3.amazonaws.com/www.motionusa.com/hiwin/2025/MG Series-2025.pdf, 2026-12-05]
+RG_H1 = 1.5                     # mm carriage underside (its rail side) above the rail foot [verified: same, p. 88]
+RG_RAIL_W, RG_RAIL_H = 7.0, 4.8 # mm rail width WR and height HR [verified: same, p. 88]
+RG_BLOCK_W, RG_BLOCK_L = 17.0, 30.8   # mm MGN7H carriage W and L [verified: same, p. 88]
+RG_RAIL_L = 150.0               # mm rail as sold [verified: https://west3d.com/products/mgn7h-1r-150-linear-rails-with-carriages, 2026-12-05]
+RG_RAIL_G_MM = 0.22             # g per mm of MGN7 rail (0.22 kg/m) [verified: HIWIN catalogue above, p. 88]
+RG_BLOCK_KG = 0.015             # kg MGN7H carriage [verified: same, p. 88]
+RG_K_Z1 = 134.0                 # N/um radial stiffness of an MGN7H at preload Z1 [verified: same, p. 81, table 2-4-7]
+RG_PLAY = 0.0                   # mm play of a Z1 (light preload, 0.02 C) carriage [verified: same, p. 81, table 2-4-6]; LDO's Z1
+                                # [verified: https://www.onetwo3d.co.uk/product/ldo-linear-rails-mgn7h, part LDO-SLR7H-1R-150Z1, 2026-12-05]
+                                # The RG_* figures are HIWIN's; the priced page (West3D, SKU LDO0391) states no size, material or preload:
+                                # that LDO's rail matches them and that West3D's is the Z1 part are [assumed] (T-0164 review)
+PBC_PLAY = (0.025, 0.051)       # mm running clearance of the PBC MR07 (Precision series), the rail it replaces [verified: PBC pages above]
+RAIL_SHIM = 0.5                 # mm [assumed design value] steel shim between rail and flat: room for an idler under the flat
+FLAT_T, FLAT_W = 3 / 32 * 25.4, 31.75   # mm 3/32 x 1-1/4 x 18 in ground O-1 flat stock (Starrett 53981, $38.11, in stock)
+                                # [verified: https://mutualscrew.com/products/3-32-x-1-1-4-x-18-precision-ground-flat-stock-aisi-o-1-oil-hardened-steel_53981, 2026-12-05];
+                                # was 1/8 in (3.175), which overfills the band with an 8.0 mm rail (T-0164)
+FLAT_Y0, FLAT_Y1 = BEAM_TIP_Y, 210.0   # the flat from the beam tip to the lift plate's front face
+ROOT_Y0 = 180.0                 # mm [assumed design value] the root block holds the flat from here back to the plate (30 mm)
+TUBE_OD = 4.0                   # mm S-011 [verified, bom.csv row S-011]: the beam loop lies on the flat
+BELT_W = 6.0                    # mm GT2 belt width [verified by name: S-026's class of printers; ADR-0003]
+PULLEY_PD = 16 * 2.0 / math.pi  # 10.19 mm pitch diameter of a 16-tooth GT2 pulley [derived]
+PULLEY_FLANGE_R = 6.5           # mm [assumed] flange radius of a 16T GT2 pulley; the seller (Solarbotics 16T, 5 mm bore, $5.95) gives 15 x 11 x 11 mm overall
+R11_SQ, R11_LEN, R11_SHAFT = 28.2, 51.0, 20.0   # mm NEMA 11 11HS20-0674S: 28 x 28 x 51, shaft 5 x 20 [verified: https://omc-stepperonline.com/nema-11-bipolar-1-8deg-12ncm-17oz-in-0-67a-6-2v-28x28x51mm-4-wires.html, 2026-12-05]; 28.2 flange [assumed]
+R11_KG, R11_NM = 0.19, 0.12     # kg, N m holding [verified: same page]
+R11_FACE = -12.0                # mm motor face below b [assumed design value]: shaft top at b + 8, pulley teeth b + 1 to b + 7
+WEB_CAP_X0 = 670.0              # mm [assumed design value] the cap socket's front web now starts here (was 655, Amendment 2)
+K_ROOT = 500.0                  # N m / rad [assumed] the printed root block bolted to the plate; swept below
+RAIL_DRAG_N = 0.5               # N [assumed] a preloaded miniature ball carriage plus belt; no page states it
+RAIL_X = -4.5                   # mm [assumed design value] rail centre from the mast (cup) axis; was -3 (T-0055), moved for the tip idler
+# idlers (T-0164): two F623ZZ flanged bearings back to back on a 3 mm pin, a 6.0 mm channel between the flanges
+IDL_BORE, IDL_OD, IDL_W, IDL_FL_D, IDL_FL_T = 3.0, 10.0, 4.0, 11.5, 1.0   # mm F623ZZ [verified: https://www.zoro.com/ezo-ball-bearing-01181in-dia-49-lb-flanged-f623hzzp6mc3srl/i/G2403110, 2026-12-05]
+IDL_STATIC_N = 175.0            # N static rating, the lower of two pages [verified: https://vxb.com/products/f623zz-flanged-ball-bearing-3x10x4mm-shielded-chro, 2026-12-05]; 218 N on Zoro's
+IDL_H = 2 * IDL_W               # 8.0 mm, two bearings
+IDL_WASHER = 0.5                # mm [assumed] spacer between the idler's inner race and what carries it
+BELT_T = 1.38                   # mm [assumed] GT2 6 mm belt thickness, teeth included
+BELT_TENSION_N = 15.0           # N [assumed] a strand's working tension
+PULLEY_PITCH_R = PULLEY_PD / 2
+ROOT_COL_L = (-15.9, 4.0)       # mm [assumed design value] left root column, x from the mast (was -15.9 to 4.8)
+ROOT_COL_R = (9.5, 15.5, 201.0) # mm [assumed design value] right root column x0, x1 and its rear end y (was 10.2 to 15.0, to the plate at 210)
+EDGE_MIN = 3.0                  # mm [assumed] pin centre to the flat's edge or end
+SPEED_TORQUE = 0.3              # [assumed] share of holding torque left at the reach's working speed
+
+_rows_13 = len(rows)
+band = P.BEAM_BAND_MM
+stack = RG_H + RAIL_SHIM + FLAT_T + TUBE_OD
+check("reach: carriage + rail, shim, steel flat, beam loop tube stacked in the band (mm)", stack, band, stack <= band,
+      f"{RG_H} + {RAIL_SHIM} + {FLAT_T:.3f} + {TUBE_OD}: {band - stack:.2f} mm spare, no rounding (T-0164); at the 1/8 in flat it was {RG_H + 3.175 + TUBE_OD:.3f}")
+check("reach: rail and carriage, shim and flat alone in the band (mm)", RG_H + RAIL_SHIM + FLAT_T, band - TUBE_OD, RG_H + RAIL_SHIM + FLAT_T <= band - TUBE_OD)
+check("reach: the old stack with the 1/8 in flat and an 8.0 mm rail (T-0055)", RG_H + 3.175 + TUBE_OD, band, RG_H + 3.175 + TUBE_OD > band,
+      "does NOT fit: passed before only by reading 0.31 in as 7.87 mm. Reason for the 3/32 in flat")
+# a touch pushes the cup up by TOUCH_N; the head and carriage weigh w_head. With running clearance the carriage crosses it
+# when the push nears the weight, so where it ends up at the trip is not repeatable. Preload has no clearance to cross.
+w_hang = (HEAD_KG + RG_BLOCK_KG) * g
+check("reach: carriage play crossed at a touch, preloaded ball carriage (um)", RG_PLAY * 1000 + TOUCH_N / RG_K_Z1, TOUCH_SD * 1000 / 2,
+      RG_PLAY * 1000 + TOUCH_N / RG_K_Z1 <= TOUCH_SD * 1000 / 2, f"Z1, {RG_K_Z1:.0f} N/um: {TOUCH_N / RG_K_Z1 * 1000:.0f} nm at {TOUCH_N} N")
+check("reach: the same with the PBC MR07 plain carriage hung upside down (um)", PBC_PLAY[1] * 1000, TOUCH_SD * 1000,
+      PBC_PLAY[1] > TOUCH_SD and TOUCH_N > 0.8 * w_hang,           # 0.8 [assumed]: how near the weight a touch must come to unseat it; no page, B-002 measures
+      f"does NOT hold TH-H2: touch {TOUCH_N} N against {w_hang:.2f} N hanging, clearance {PBC_PLAY[0] * 1000:.0f} to {PBC_PLAY[1] * 1000:.0f} um. Reason for the change of rail")
+cup_y0 = P.FRONT_ROW_Y_BIN_MM - (P.TRAVEL_Y_MM - P.PITCH_Y_MM) / 2              # 38.5
+cup_y1 = P.REAR_ROW_Y_BIN_MM + (P.TRAVEL_Y_MM - P.PITCH_Y_MM) / 2               # 155.5
+rail_need = cup_y1 - cup_y0 + RG_BLOCK_L
+check("reach: 150 mm rail covers the carriage over the whole travel (mm)", RG_RAIL_L, rail_need, RG_RAIL_L >= rail_need,
+      f"{RG_RAIL_L - rail_need:.1f} spare; a longer carriage needs a longer rail")
+rail_y0 = cup_y0 - RG_BLOCK_L / 2 - (RG_RAIL_L - rail_need) / 2
+check("reach: rail's front end behind the beam-tip line", rail_y0, BEAM_TIP_Y, rail_y0 >= BEAM_TIP_Y - 1e-9)
+check("reach: rail's rear end in front of the root block's front", rail_y0 + RG_RAIL_L, ROOT_Y0, rail_y0 + RG_RAIL_L <= ROOT_Y0)
+
+# droop: flat and rail as one cantilever from the root block's front (y 180) to the tip (18.5), the head at the front row
+i_flat = FLAT_W * FLAT_T ** 3 / 12
+i_rail = 0.8 * RG_RAIL_W * RG_RAIL_H ** 3 / 12                 # 20 % off for the grooves [assumed]
+EI_LO = E_STEEL * (i_flat + i_rail)                             # not acting together (screws slip): the lower bound, used
+a_rail, a_flat = 0.8 * RG_RAIL_W * RG_RAIL_H, FLAT_W * FLAT_T
+zc = (a_flat * FLAT_T / 2 - a_rail * RG_RAIL_H / 2) / (a_flat + a_rail)
+EI_HI = E_STEEL * (i_flat + a_flat * (FLAT_T / 2 - zc) ** 2 + i_rail + a_rail * (RG_RAIL_H / 2 + zc) ** 2)
+L_FREE = ROOT_Y0 - BEAM_TIP_Y                                    # 161.5
+flat_kg = FLAT_W * FLAT_T * (FLAT_Y1 - FLAT_Y0) * 7.85e-6
+q = (FLAT_W * FLAT_T * 7.85e-3 + RG_RAIL_G_MM * RG_RAIL_L / L_FREE) * g / 1000       # N/mm along the free length
+w_head = (HEAD_KG + RG_BLOCK_KG) * g
+
+
+def beam_drop(y_load, y_at, ei, k_root, load=w_head):
+    """Downward deflection (mm) at y_at with the head's weight at y_load: point load, own weight, root rotation."""
+    a, x = ROOT_Y0 - y_load, ROOT_Y0 - y_at
+    pt = load * (x ** 2 * (3 * a - x) if x <= a else a ** 2 * (3 * x - a)) / (6 * ei)
+    sw = q * x ** 2 * (6 * L_FREE ** 2 - 4 * L_FREE * x + x ** 2) / (24 * ei)
+    m_root = load * a + q * L_FREE ** 2 / 2
+    return pt + sw + m_root / (k_root * 1000) * x
+
+
+front = P.FRONT_ROW_Y_BIN_MM
+droop_cup = beam_drop(front, front, EI_LO, K_ROOT)
+droop_tip = beam_drop(front, BEAM_TIP_Y, EI_LO, K_ROOT)
+droop_rear = beam_drop(P.REAR_ROW_Y_BIN_MM, P.REAR_ROW_Y_BIN_MM, EI_LO, K_ROOT)
+check("reach: droop at the front-row cup (mm)", droop_cup, P.LID_CLEARANCE_MM, droop_cup <= P.LID_CLEARANCE_MM / 4,
+      f"under a quarter of LID_CLEARANCE_MM ({P.LID_CLEARANCE_MM}); it is downward, away from the bin above")
+check("reach: beam tip over the pocket walls at a pick, after droop (mm)", 1.0 - droop_tip, 0.5, 1.0 - droop_tip >= 0.5,
+      "the band's underside is 1.0 mm over the walls by design (ADR-0016)")
+a_front = ROOT_Y0 - front
+up_touch = TOUCH_N * (a_front ** 3 / (3 * EI_LO) + a_front ** 2 / (K_ROOT * 1000))   # a touch pushes the cup up
+check("reach: beam rise at a front-row touch, against the room above (mm)", up_touch, P.LID_CLEARANCE_MM, up_touch <= P.LID_CLEARANCE_MM / 4)
+scatter_um = up_touch / TOUCH_N * TRIP_SCATTER_N * 1000
+check("reach: touch height scatter from the beam's give (um)", scatter_um, TOUCH_SD * 1000 / 2, scatter_um <= TOUCH_SD * 1000 / 2,
+      f"{up_touch / TOUCH_N * 1000:.0f} um/N x {TRIP_SCATTER_N} N; the fixed part is calibrated out. Half of TH-H2, as Amendment 2 asks of the mast")
+k_min = next(k for k in range(10, 5000, 10) if 1.0 - beam_drop(front, BEAM_TIP_Y, EI_LO, k) >= 0.5)
+check("reach: root block stiffness that keeps 0.5 mm over the walls (N m/rad)", k_min, K_ROOT, k_min <= K_ROOT / 2, "half the assumed figure still passes")
+
+# the drive: a NEMA 11 beside the lift plate (cap side), shaft up, a 16T pulley in the band, an L-shaped belt loop
+mot_x0 = PLATE / 2 + GAP                                         # 34.5
+mot_xc = mot_x0 + R11_SQ / 2                                     # 48.6
+mot_yc = depth + GAP + R11_SQ / 2                                # 210.1: body 2 mm behind the bins' backs
+pul_y1 = mot_yc + PULLEY_FLANGE_R                                # 216.6
+check("reach drive: motor body behind the bins (mm)", mot_yc - R11_SQ / 2 - depth, GAP, mot_yc - R11_SQ / 2 - depth >= GAP - 1e-9)
+check("reach drive: motor body clear of the lift plate (mm)", mot_x0 - PLATE / 2, GAP, mot_x0 - PLATE / 2 >= GAP - 1e-9)
+check("reach drive: pulley in front of the top guide rail, top level (conflict 2) (mm)", MAST_Y - RAIL / 2 - pul_y1, GAP,
+      MAST_Y - RAIL / 2 - pul_y1 >= GAP, "was 6.5 mm INTO the rail with a NEMA 17 pulley at y 217.5")
+b_top = TOP - P.LID_CLEARANCE_MM - band                          # 183.1
+face_top = b_top + R11_FACE
+check("reach drive: motor face under the sockets' ledge, top level (mm)", (RAIL_Z0 - 2.0) - face_top, GAP, (RAIL_Z0 - 2.0) - face_top >= GAP)
+check("reach drive: shaft top above the belt's top edge (mm)", R11_SHAFT + R11_FACE, 1.0 + BELT_W, R11_SHAFT + R11_FACE >= 1.0 + BELT_W,
+      "belt runs at b + 1 to b + 7")
+b_low = POCKET_FLOOR + P.CARD_THICKNESS_MM + P.HEAD_DROP_MM - 1.5   # 41.8: lowest pick on the bottom level
+mot_bottom = b_low + R11_FACE - R11_LEN
+check("reach drive: motor bottom in the base trough at the lowest pick", mot_bottom, -trough, mot_bottom >= -trough + GAP,
+      "the trough is open from y 128 back (bin_shell.py TROUGH_Y0), over the cart plate's x only to -8")
+x_last = last_col + mot_xc + PULLEY_FLANGE_R
+check("reach drive: pulley clear of the cap socket's shortened front web at the last column (mm)", WEB_CAP_X0 - x_last, GAP,
+      WEB_CAP_X0 - x_last >= GAP, f"web from x {WEB_CAP_X0:.0f} (was 655): needs Amendment 3")
+wrap_teeth = 16 * 175 / 360
+check("reach drive: teeth in mesh on the 16T pulley (about 175 degrees of wrap)", wrap_teeth, 6, wrap_teeth >= 6)
+need_nm = (RAIL_DRAG_N + (HEAD_KG + RG_BLOCK_KG) * REACH_ACCEL / 1000.0) * PULLEY_PD / 2 / 1000
+check("reach drive: torque margin at speed", R11_NM * SPEED_TORQUE / need_nm, 3.0, R11_NM * SPEED_TORQUE / need_nm >= 3.0,
+      f"needs {need_nm * 1000:.1f} N mm")
+rot_dist = 16 * 2.0
+step = rot_dist / (200 * 16)
+check("reach drive: step size against the placing budget (mm)", step, 0.75, step <= 0.75 / 20)
+
+# the L loop's idlers (Amendment 3, C3; T-0164). x from the mast axis, y in the bin frame, z above b.
+car_x = (RAIL_X - RG_BLOCK_W / 2, RAIL_X + RG_BLOCK_W / 2)          # -13 to 4
+car_y_front = cup_y0 - RG_BLOCK_L / 2                              # the carriage's front edge at the front end of travel
+fl_r = IDL_FL_D / 2
+TIP = (12.5, BEAM_TIP_Y + fl_r + 0.25)                             # tip idler centre: the flange stays behind the beam-tip line
+off = IDL_OD / 2 + BELT_T / 2                                      # idler centre to a strand's centre line
+x_in, x_out = TIP[0] - off, TIP[0] + off                           # 6.81 and 18.19: the two strands along the beam
+check("tip idler: flange behind the beam-tip line (mm)", TIP[1] - fl_r, BEAM_TIP_Y, TIP[1] - fl_r >= BEAM_TIP_Y)
+check("tip idler against the carriage at the front of travel (mm, across x)", TIP[0] - fl_r - car_x[1], GAP,
+      TIP[0] - fl_r - car_x[1] >= GAP or car_y_front - (TIP[1] + fl_r) >= GAP,
+      f"they overlap along y ({car_y_front:.1f} against the flange's {TIP[1] + fl_r:.2f}), so x decides; rail at x {RAIL_X} (was -3: 0.6 mm with a 13 mm flange)")
+check("tip idler: pin in the flat, from its side edge (mm)", FLAT_W / 2 - TIP[0], EDGE_MIN, FLAT_W / 2 - TIP[0] >= EDGE_MIN)
+check("tip idler: pin in the flat, from its front end (mm)", TIP[1] - BEAM_TIP_Y, EDGE_MIN, TIP[1] - BEAM_TIP_Y >= EDGE_MIN)
+under_flat = RG_H + RAIL_SHIM                                       # the flat's underside above b
+idl_z0 = under_flat - IDL_WASHER - IDL_H                            # an idler hung from the flat: its underside above b
+check("tip idler: height under the flat, nothing below b (mm)", idl_z0, 0.0, idl_z0 >= -1e-9,
+      f"flat underside b + {under_flat}; spacer {IDL_WASHER}; two F623ZZ {IDL_H}; idler b + {idl_z0:.2f} to b + {idl_z0 + IDL_H:.2f}")
+ch = (idl_z0 + IDL_FL_T, idl_z0 + IDL_H - IDL_FL_T)
+check("tip idler: the 6 mm belt in the channel at b + 1 to b + 7 (mm)", ch[1] - ch[0], BELT_W, ch[0] <= 1.0 + 1e-9 and ch[1] >= 1.0 + BELT_W - 1e-9,
+      f"channel b + {ch[0]:.1f} to b + {ch[1]:.1f}")
+check("inner strand against the carriage (mm)", x_in - BELT_T / 2 - car_x[1], GAP, x_in - BELT_T / 2 - car_x[1] >= GAP)
+check("inner strand against the left root column (mm)", x_in - BELT_T / 2 - ROOT_COL_L[1], GAP, x_in - BELT_T / 2 - ROOT_COL_L[1] >= GAP)
+check("right root column between the strands (mm, the smaller side)", min(ROOT_COL_R[0] - (x_in + BELT_T / 2), (x_out - BELT_T / 2) - ROOT_COL_R[1]), GAP,
+      min(ROOT_COL_R[0] - (x_in + BELT_T / 2), (x_out - BELT_T / 2) - ROOT_COL_R[1]) >= GAP - 1e-9)
+check("outer strand inside the beam band's width (x 20) (mm)", 20.0 - (x_out + BELT_T / 2), 0.5, x_out + BELT_T / 2 <= 19.5)
+# corners: the strands leave toward the drive pulley on its two tangents (y = mot_yc -+ pitch radius)
+y_near, y_far = mot_yc - PULLEY_PITCH_R, mot_yc + PULLEY_PITCH_R
+C_OUT = (x_out + off, y_near - off)                                 # smooth side on the belt's back, outside the loop
+C_IN = (x_in + off, y_far - off)                                    # on the teeth, inside the loop
+check("inner corner idler against the right root column's rear end (mm)", (C_IN[1] - fl_r) - ROOT_COL_R[2], GAP, (C_IN[1] - fl_r) - ROOT_COL_R[2] >= GAP,
+      f"column now ends at y {ROOT_COL_R[2]:.0f} (was the plate face, 210, where the idler stands)")
+check("outer corner idler against the right root column (mm, across x)", (C_OUT[0] - fl_r) - ROOT_COL_R[1], GAP, (C_OUT[0] - fl_r) - ROOT_COL_R[1] >= GAP)
+BOSS_R = 3.0                    # mm [assumed design value] radius of the printed boss an idler stands on
+check("outer corner idler: its boss behind y 196 (mm)", C_OUT[1] - BOSS_R - 196.0, 0.0, C_OUT[1] - BOSS_R >= 196.0,
+      f"centre y {C_OUT[1]:.2f}; its flange reaches y {C_OUT[1] - fl_r:.2f} at b and above, which the band allows; only the boss under it, on the root block, goes below b")
+check("inner corner idler against the outer strand's straight run (mm, along y)", (C_IN[1] - fl_r) - C_OUT[1], GAP, (C_IN[1] - fl_r) - C_OUT[1] >= GAP)
+check("inner corner idler against the outer strand's run to the pulley (mm, across x)", C_OUT[0] - (C_IN[0] + fl_r), GAP, C_OUT[0] - (C_IN[0] + fl_r) >= GAP)
+check("inner strand's run to the pulley in front of the top guide rail (mm)", MAST_Y - RAIL / 2 - (y_far + BELT_T / 2), GAP, MAST_Y - RAIL / 2 - (y_far + BELT_T / 2) >= GAP)
+check("inner corner idler under the flat's rear end (mm)", under_flat - (idl_z0 + IDL_H), 0.3, under_flat - (idl_z0 + IDL_H) >= 0.3 - 1e-9,
+      "it stands on a boss on the root block, behind y 196, and reaches under the flat's last 6 mm")
+check("corner idlers clear of the drive pulley's flange (mm)", (mot_xc - PULLEY_FLANGE_R) - (C_OUT[0] + fl_r), GAP, (mot_xc - PULLEY_FLANGE_R) - (C_OUT[0] + fl_r) >= GAP)
+idl_load = 2 * BELT_TENSION_N
+check("idler: belt load against one F623ZZ's static rating", idl_load, IDL_STATIC_N, idl_load * 3 <= IDL_STATIC_N, f"x{IDL_STATIC_N / idl_load:.1f}")
+
+# what the new parts do to the top guide force (Amendment 2) and the head-plus-beam budget
+beam_kg_new = flat_kg + RG_RAIL_G_MM * RG_RAIL_L / 1000 + 0.03            # + belt, idlers, clamp [assumed]
+check("reach: head plus beam under 1.1 kg (Amendment 2)", HEAD_KG + RG_BLOCK_KG + beam_kg_new, 1.1, HEAD_KG + RG_BLOCK_KG + beam_kg_new < 1.1)
+mast_new = (MAST_GROUP_KG - MOTOR_KG + R11_KG) * g                       # the reach motor drops from 0.39 to 0.19 kg
+guide_new = {}
+for label, head_y, touch in (("rear", P.REAR_ROW_Y_BIN_MM, 0.0), ("front", P.FRONT_ROW_Y_BIN_MM, 0.0),
+                             ("front touch", P.FRONT_ROW_Y_BIN_MM, TOUCH_N), ("rear touch", P.REAR_ROW_Y_BIN_MM, TOUCH_N)):
+    moment = mast_new * (MAST_Y - TRACK_Y) - w_head * (TRACK_Y - head_y) - beam_kg_new * g * (TRACK_Y - beam_y) + touch * (TRACK_Y - head_y)
+    guide_new[label] = moment / GUIDE_H
+g_lo_new = min(guide_new.values()) - accel_n
+check("top guide force with the NEMA 11 and the new beam, smallest with acceleration (N, backward)", g_lo_new, 0.5, g_lo_new > 0.5,
+      "the roller stays on the rear lip (Amendment 2, B2)")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_13:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+print(f"reach guide: MGN7H rail {RG_RAIL_L:.0f} mm at x {RAIL_X} (y {rail_y0:.1f} to {rail_y0 + RG_RAIL_L:.1f}) on a {RAIL_SHIM} mm shim under a {FLAT_T:.3f} x {FLAT_W} mm steel flat "
+      f"(y {FLAT_Y0} to {FLAT_Y1:.0f}, {flat_kg * 1000:.0f} g), root block from y {ROOT_Y0:.0f}; band {RG_H} + {RAIL_SHIM} + {FLAT_T:.3f} + tube {TUBE_OD} = {stack:.2f} mm")
+print(f"idlers (2 x F623ZZ each): tip at x {TIP[0]}, y {TIP[1]:.2f}; corners at ({C_IN[0]:.2f}, {C_IN[1]:.2f}) on the teeth and ({C_OUT[0]:.2f}, {C_OUT[1]:.2f}) on the back; "
+      f"strands at x {x_in:.2f} and {x_out:.2f}; right root column x {ROOT_COL_R[0]} to {ROOT_COL_R[1]}, y 180 to {ROOT_COL_R[2]:.0f}; left x {ROOT_COL_L[0]} to {ROOT_COL_L[1]}")
+print(f"droop, head at the front row: cup {droop_cup:.3f} mm, beam tip {droop_tip:.3f} mm; head at the rear row: cup {droop_rear:.3f} mm "
+      f"(EI {EI_LO / 1e6:.0f} to {EI_HI / 1e6:.0f} N m2, lower used; root {K_ROOT:.0f} N m/rad [assumed], breaks below {k_min}); "
+      f"front-row touch of {TOUCH_N} N lifts the cup {up_touch * 1000:.0f} um; rows differ by {(droop_cup - droop_rear) * 1000:.0f} um (taken out by touch calibration)")
+print(f"reach drive: NEMA 11 at x +{mot_xc:.1f}, y {mot_yc:.1f}, face b{R11_FACE:+.0f}; 16T pulley to y {pul_y1:.1f} ({MAST_Y - RAIL / 2 - pul_y1:.1f} mm from the top rail); "
+      f"rotation_distance {rot_dist:.0f}; torque need {need_nm * 1000:.1f} N mm of {R11_NM * 1000:.0f}; motor bottom at z {mot_bottom:.1f} at the lowest pick")
+print(f"top guide force with it: {min(guide_new.values()):.2f} to {max(guide_new.values()):.2f} N (was {g_lo:.2f} to {g_hi:.2f}); head plus beam {HEAD_KG + RG_BLOCK_KG + beam_kg_new:.2f} kg")
+
+# ---- T-0069 (Amendment 4): what holds a tray shut and tells the service it is shut; the lift's home switch ---------
+# Frame: the input/output bin's own (cad/parts/bin_shell.py): x across the bin, y from the front of the pocket block
+# (front face at -3), z up from the bin's underside. Tray centres at x 36, 108, 180. Copied here, not imported, because
+# this script does not build CAD; each carries its source.
+_rows_from = len(rows)
+IO_SHELL = 3.0                  # mm front wall [cad: bin_shell.py SHELL]
+OPEN_TOP = 41.4                 # mm top of a tray's face opening: FACE_TOP + 0.3 [cad: bin_shell.py]
+NECK_TOP_IO, HOLLOW_Z0 = 45.1, 48.1   # mm underside of the lintel at its neck; where its hollow starts at y = 0 [cad: bin_shell.py]
+LINTEL_SLOPE_Y = (0.85, 16.0)   # mm the lintel's 45 degree underside runs from y 0.85 at z 45.1 to y 16 [cad: bin_shell.py]
+BAY_HALF_IO, PX_IO = 35.15, 72.0  # mm half a tray bay, pocket pitch [cad: bin_shell.py]
+MAG_SEAT = (6.1, 3.1)           # mm magnet seat across and deep [cad: bin_shell.py SEAT_D, SEAT_T]
+TRAY_MAG_Z = 47.0               # mm [assumed design value] the pair's axis, above the opening
+TRAY_GAP_MAG = 1.0              # mm between the two magnet faces: 0.1 recess in the flange, 0.9 in the wall (bin side seat 4.0 deep)
+PULL_AT_1MM = 5.18              # N a 6 x 3 mm N48 pair at 1.0 mm [derived: lanes/cad/magnet_pull.py, seller's 10.1 N on steel verified there]
+PULL_AT_3MM = 1.75              # N the same at 3.0 mm [derived: same]
+FLANGE_T, FLANGE_TOP = 3.0, 54.0   # mm the face's new lip: thickness in front of the bin face, top edge [assumed design value]
+SW = (12.8, 6.5, 5.8)           # mm D2F case: along x, along y (lever side toward -y), up z [verified: cad/bought/d2f.py, Omron sheet]
+SW_OP, SW_OP_TOL, SW_OT, SW_FP = 6.8, 1.5, 0.55, 10.0   # mm hinge lever, from the case's mid line [verified: cad/bought/d2f.py]
+SW_Z0 = 43.6                    # mm [assumed design value] floor of the switch pocket: 2.2 mm of wall over the opening
+SW_YC = 7.0                     # mm [assumed design value] the case's mid line; slotted +-1.5 mm to set the trip
+TRIP_OUT = 0.25                 # mm the tray is out when the switch opens [assumed design value]; TH-Y4 asks under 0.5
+CARD_EDGE_Y = 2.6               # mm furthest forward a held card's edge comes [cad: bin_shell.py CARD_Y_MIN]
+TRAY_KG_FULL = P.TRAY_LOADED_KG
+
+check("tray magnet seat: wall over the opening (mm)", TRAY_MAG_Z - MAG_SEAT[0] / 2 - OPEN_TOP, 1.5, TRAY_MAG_Z - MAG_SEAT[0] / 2 - OPEN_TOP >= 1.5)
+seat_back = -IO_SHELL + TRAY_GAP_MAG - 0.1 + MAG_SEAT[1]          # 0.8: the bin-side seat ends here
+solid_back = LINTEL_SLOPE_Y[0] + (TRAY_MAG_Z + MAG_SEAT[0] / 2 - NECK_TOP_IO)   # the sloped underside's y at the seat's top edge
+check("tray magnet seat: inside solid plastic (mm behind its end)", solid_back - seat_back, 0.8, solid_back - seat_back >= 0.8)
+check("tray hold: pair pull against a full tray's weight along the slide (x)", PULL_AT_1MM / (TRAY_KG_FULL * g), 1.0, PULL_AT_1MM / (TRAY_KG_FULL * g) >= 1.5,
+      "it holds the tray against its face; nothing pushes it out but a hand")
+check("tray hold: pull-out force by a finger on the lip (N)", PULL_AT_1MM + FRICTION * TRAY_KG_FULL * g, 10.0, PULL_AT_1MM + FRICTION * TRAY_KG_FULL * g <= 10.0,
+      "about half a kilogram [assumed comfortable limit 1 kg]")
+check("tray hold: draws a tray home from 2 mm out (N)", PULL_AT_3MM, FRICTION * TRAY_KG_FULL * g, PULL_AT_3MM > FRICTION * TRAY_KG_FULL * g)
+sw_top = SW_Z0 + SW[2]
+check("seated switch pocket: wall over the opening (mm)", SW_Z0 - OPEN_TOP, 2.0, SW_Z0 - OPEN_TOP >= 2.0)
+check("seated switch pocket: under the flange's top edge (mm)", FLANGE_TOP - sw_top, 2.0, FLANGE_TOP - sw_top >= 2.0, "the lip covers the pocket when the tray is shut")
+sw_x = BAY_HALF_IO - 3.0 - SW[0]                                   # the case's inner end from the tray centre
+check("seated switch and magnet side by side on one tray (mm)", sw_x - MAG_SEAT[0] / 2, 3.0, sw_x - MAG_SEAT[0] / 2 >= 3.0,
+      "magnet at the tray centre; switch toward the tray's right, inside its own bay width")
+tip_rest = SW_YC - SW_FP - 1.5  # worst case: may stand 1.5 mm proud of the bin face with the tray out; the nose meets it first
+nose_tip = SW_YC - SW_OP + TRIP_OUT
+check("seated switch: lever pressed past its trip when seated (mm)", TRIP_OUT, SW_OT, TRIP_OUT <= SW_OT, f"nose reaches y {nose_tip:.2f}; OT min {SW_OT}")
+check("seated switch: opens before the tray is 0.5 mm out (TH-Y4)", TRIP_OUT, 0.5, TRIP_OUT < 0.5, f"needs the switch set within +-{0.5 - TRIP_OUT:.2f} mm: slotted holes, a feeler at assembly")
+check("seated switch: nose in front of a held card's path (mm)", CARD_EDGE_Y - nose_tip, GAP, CARD_EDGE_Y - nose_tip >= GAP,
+      "the nose, switch and magnet stand above the walls only in front of y 2.6, where a held card never comes")
+
+# the lift's home switch (ADR-0020) beside the beam, and its stop in the tower
+FLAT_HALF = 31.75 / 2           # mm half the beam's steel flat: ADR-0016 Amendment 3 (T-0055, PR #152), [verified] there
+HS_X = (-(FLAT_HALF) - 2.0 - 5.8, -(FLAT_HALF) - 2.0)            # case across x beside the flat: -23.7 to -17.9 from the mast
+HS_Y = (181.0, 181.0 + SW[0])                                      # along y, over the rear pocket row, in front of y 194
+check("Z home switch: over the bins, not the corridor (mm in front of y 194)", 194.0 - HS_Y[1], 0.0, HS_Y[1] <= 194.0)
+check("Z home switch: 2 mm from the flat", -(FLAT_HALF) - HS_X[1], GAP, -(FLAT_HALF) - HS_X[1] >= GAP - 1e-9)
+case_mid = P.BEAM_BAND_MM + P.LID_CLEARANCE_MM - 1.0 - SW_OP                 # trips with the lever's tip 0.9 mm under the ceiling at travel + 1.0
+check("Z home switch: case inside the band", case_mid + SW[1] / 2, P.BEAM_BAND_MM, case_mid + SW[1] / 2 <= P.BEAM_BAND_MM and case_mid - SW[1] / 2 >= 0.0,
+      f"case b + {case_mid - SW[1] / 2:.2f} to b + {case_mid + SW[1] / 2:.2f}")
+check("Z home switch: overtravel left at the ceiling (mm)", P.LID_CLEARANCE_MM - 1.0, SW_OT, P.LID_CLEARANCE_MM - 1.0 >= SW_OT,
+      "0.9 mm between the trip and the beam's band touching the ceiling, against OT min 0.55")
+HS_STOP_X = (P.WELL_X_MM + P.PITCH_X_MM / 2) + HS_X[0] - 1.0, (P.WELL_X_MM + P.PITCH_X_MM / 2) + HS_X[1]
+band_top_trip = TOP - P.LID_CLEARANCE_MM + 1.0 + max(0.0, stack - P.BEAM_BAND_MM)   # the beam loop's tube tops out inside the band since T-0164 (was 0.04 over)
+check("Z home stop in the tower: over everything of the lift at the trip (mm)", TOP - band_top_trip, 0.5, TOP - band_top_trip >= 0.5,
+      f"stop x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f}, y 180 to 195, underside at z {TOP:.0f}; it sits in a 2 mm recess of the tower lid")
+
+print()
+for name, value, limit, verdict, note in rows[_rows_from:]:
+    print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
+print(f"tray hold: one magnet pair a tray at z {TRAY_MAG_Z}, {TRAY_GAP_MAG} mm apart, {PULL_AT_1MM} N; pull-out about {(PULL_AT_1MM + FRICTION * TRAY_KG_FULL * g) / g * 1000:.0f} g. "
+      f"Seated switch: D2F in a pocket at z {SW_Z0} to {sw_top:.1f}, case mid y {SW_YC} +-1.5, opens {TRIP_OUT} mm out")
+print(f"Z home switch: x {HS_X[0]:.1f} to {HS_X[1]:.1f} from the mast, y {HS_Y[0]:.0f} to {HS_Y[1]:.1f}, case b + {case_mid - SW[1] / 2:.2f} to b + {case_mid + SW[1] / 2:.2f}; "
+      f"stop in the tower at x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f} (bin frame), underside in the ceiling plane z {TOP:.0f}")
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))
 print("section check passed")

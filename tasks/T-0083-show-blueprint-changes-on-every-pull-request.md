@@ -3,12 +3,12 @@ id: T-0083
 title: Show blueprint changes on every pull request
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 1
 depends_on: [T-0080]
 needs: none
 outputs: [.github/workflows/demo.yml, demo/preview.py, lanes/sim/findings/T-0083.md]
-claimed_by:
+claimed_by: R-20261205-0624-worker
 ---
 
 ## Goal
@@ -34,3 +34,10 @@ Make contract changes visible. On a pull request, CI renders the demo pictures b
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1250-human-assist from ADR-0017 (Tyler's direction, 2026-12-04).
+
+## Amended by R-20261205-0156-synth (2026-12-05)
+
+T-0080 is merged: `demo/dist/trace.json` carries the manifest without mesh buffers (`assembly`), so a diff of two
+traces shows parts added, removed or moved. From T-0081: every frame carries the twin's `pose`, and `collide.json`
+holds the smallest clearance per move class; show those in the pull request comment and highlight the tightest move
+in the replay. Findings go in `lanes/demo/findings/` (the `outputs` line predates the lane).

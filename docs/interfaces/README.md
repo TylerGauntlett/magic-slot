@@ -1,7 +1,15 @@
 # Interface control documents
 
-Each ICD is the contract at one boundary between lanes. When two lanes disagree, the ICD wins
-(`meta/PROTOCOL.md`). All six are **Draft**; they are frozen at G2, after which a change needs an ADR.
+Each ICD is the contract at one boundary between lanes. When two lanes disagree, the ICD wins over any ADR, finding,
+report, drawing, config or test; only Tyler's recorded decisions and a bench measurement rank above it. The twin,
+cad's parts and the demo carry the ICDs' values and do not outrank them; the demo (the blueprint) rules on what the
+machine is and does, not on any number. The full order is
+[ADR-0021](../decisions/ADR-0021-authority-order-and-freeze.md).
+
+All six are **Draft**. They are frozen together at G2. Frozen covers names, shapes, frames and pin tables; after the
+freeze those change only by an ADR naming every lane affected. A bench measurement may still replace an `[assumed]`
+value with one change-log line, and tuning values (speeds, currents, timeouts, pass marks) stay outside the freeze
+(ADR-0021 decision 5).
 
 Drafted 2026-12-04 by T-0023 from the F1 decisions: ADR-0002, 0003, 0005, 0006, 0012, 0013, 0015, 0016 and the
 findings they cite. ICD-05 was written earlier by its owner (T-0018). The other five were drafted by `sys` on the
@@ -13,49 +21,101 @@ owners' behalf: each owner lane now owns its file and should correct it rather t
 | --- | --- | --- | --- | --- | --- |
 | [ICD-01](ICD-01-mechanical.md) | Mechanical: frames, pocket grid and numbering, axis travel, envelopes | `mech` | `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs` | Draft | ADR-0003, 0012, 0013, 0015, 0016; finding T-0057 |
 | [ICD-02](ICD-02-electrical.md) | Electrical: supplies, board channels, Pi signals, moving cables | `elec` | `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim` | Draft | ADR-0005, 0012, 0013, 0016 |
-| [ICD-03](ICD-03-motion.md) | Motion: named commands, what the service reads, error strings | `fw` | `app`, `sim`, `qa` | Draft | findings T-0015, T-0041, T-0059 |
+| [ICD-03](ICD-03-motion.md) | Motion: eleven named commands, what the service reads, error strings | `fw` | `app`, `sim`, `qa` | Draft; revised by its owner (T-0072) | findings T-0015, T-0041, T-0059; ADR-0020 |
 | [ICD-04](ICD-04-service-api.md) | Service API: between the web app and the service | `app` | `app` (web UI), `sim`, `docs`, `qa` | Draft; **every path is a first guess** | `lanes/app/RECORD.md`; finding T-0059 |
-| [ICD-05](ICD-05-catalog-schema.md) | Catalog schema: logs, placement, suspect pockets | `app` | `sim`, `vision`, `qa`, `docs` | Draft; amendment pending (conflict 10) | T-0018, ADR-0012 |
+| [ICD-05](ICD-05-catalog-schema.md) | Catalog schema: logs, placement, suspect pockets | `app` | `sim`, `vision`, `qa`, `docs` | Draft; amended by its owner for the state machine (T-0075) | T-0018, ADR-0012; finding T-0059 |
 | [ICD-06](ICD-06-vision.md) | Vision: capture geometry and lighting; picture in, identification out | `vision` | `app`, `elec`, `mech`, `cad`, `qa` | Draft | ADR-0006, 0013; findings T-0017, T-0058 |
 
 How mature each is: ICD-05 has executed DDL behind it; ICD-01 and ICD-03 restate decisions that a script or a test
 suite already checks; ICD-02 and ICD-06 restate ADRs nothing has exercised; ICD-04 is new text with no decision behind it.
 
-## Unresolved conflicts between lanes
+## Conflicts between lanes
 
-Found while drafting. "Draft takes" is what the ICD says today so that work can continue; "Settles it" is the task
-or edit that would close it. None needs Tyler: where one is a matter of taste it is in the finding as a judgment call.
+First listed while drafting (T-0023, rows 1 to 14); brought up to date by T-0096 on 2026-12-05 from what merged
+since (rows 15 to 18 are new). "Draft takes" is what the ICD says meanwhile so that work can continue; "Settles it"
+names the owner's task. A closed row stays in the list so its number keeps meaning the same thing. None needs Tyler:
+where one is a matter of taste it is a judgment call in a finding.
 
-| # | Conflict | Between | Draft takes | Settles it |
-| --- | --- | --- | --- | --- |
-| 1 | **Level pitch is 90 mm or 100 mm.** ADR-0003, the architecture, finding T-0057 (headroom 49.2 mm) and the cad parts built before today use 90. ADR-0016 needs 100 for a 15 mm beam band. The twin's `PITCH_Z_MM` is already 100; its `POCKET_MOUTH_MM` (56.5) and `TRAVEL_Z_MM` (160) are still the old values | `mech` (ADR-0003 against ADR-0016), `cad`, `sim` | 100 mm (ICD-01 section 2), the newer decision, by the lane that owns it | `cad`: check T-0065's shell (PR #45) is 100 high. `sim`: T-0063 updates the stale constants. `mech`: mark ADR-0003's geometry table superseded |
-| 2 | **Track travel and rail length.** ADR-0012 fixed "at most 635 mm on a 700 mm rail" and a 576 mm pocket span. ADR-0016 adds the well: 649 mm of travel, a rail of about 750 mm whose availability nobody has verified | `mech`, `fw`, `bom` | 649 mm, home at the well (ICD-01 section 4) | `bom`: look up a 750 mm (or longer, cut) 2020 rail. If none, the fallback in ADR-0016 (a well inside a pocket column) returns to 576 mm |
-| 3 | **Which way Y runs, and which row is "front".** ADR-0003 and the twin measure reach from the picker, so row 0 at 48.5 mm was the front row when the picker stood in front of the wall. ADR-0015 moved the picker to the back: the twin's row 0 is now the rear row (the demo draws it so) while the constant is still called `FRONT_POCKET_Y_MM`. ADR-0016 measures Y from the front face instead. Reach travel is 200 mm in ADR-0003 and 117 mm in ADR-0016 | `mech`, `sim`, `fw`, `cad` | Two named frames with a conversion; row 0 = rear; reach 117 mm (ICD-01 section 1 and 2) | `sim` (T-0063): rename the constant, use 117. Everyone: say "bin frame" or "motion frame" when giving a Y |
-| 4 | **Where the photo station is.** ADR-0013: in the plinth, in front of the input pocket on the bottom level. ADR-0015 and the twin: under a floorless pocket behind the feed tray on the top level, camera in the pocket below. ADR-0016: suggests the foot of the lift well, which would give two pockets back | `elec`/`vision` (ADR-0013), `mech` (ADR-0016), `sim` | The twin's layout (pockets 19 and 1), because the demo and the state machine already run on it | New task, `elec` with `vision`: station in the well or behind the feed; update ADR-0013. Worth doing before `cad` draws the input/output bin's floor |
-| 5 | **The tray switches have no input, and two documents want different things.** ADR-0016: three switches in series on one input. The state machine: forgets the height of *the* tray that opened, which needs one input per tray. ADR-0005's pin table has neither | `mech`, `app`, `elec` | One series loop to a Pi GPIO (ICD-02 section 3); on "open" the service forgets all three tray heights, which costs one touch each | `elec`: confirm the pin, or move the loop to a board input. `app`: one line in `STATE_MACHINE.md` |
-| 6 | **How the lift homes, and how `HOME` is safe with the cup down in a pocket.** Finding T-0015's sketch homes reach first and puts the lift's switch at the bottom. Finding T-0059 needs the lift raised first. ADR-0016 allows a level change (and so a full-height lift move) only in the well, and leaves 1.9 mm above the beam at travel height, so a blind raise can hit the bin above | `fw`, `app`, `mech` | The rule only: lift first, then reach, then track, then find zero in the well (ICD-03 section 4). The means is open | New task, `fw` with `mech`: choose the means (an upward-facing "ceiling" switch on the lift carriage is the obvious candidate) and write `[homing_override]`. ADR stub not written: the choice needs the retriever drawn first |
-| 7 | **"Confident" is wrong about the printing 9.2 % of the time, and nothing downstream expects that.** Finding T-0058 measured it on real images. R1 asks for the exact printing. The state machine sends every non-confident card to the reject tray, which at 34 % to review would reject a third of a stack. `lanes/qa/thresholds.md` (in review) asks for 0 confident-and-wrong in 1,500 | `vision`, `app`, `qa`, requirements | A three-way outcome, `exact` / `name_only` / `none`; `name_only` cards are filed and listed for review (ICD-06 sections 2 and 3) | `vision`: the printing rule (finding T-0058, next task 1). `app`: `name_only` path in the state machine and the Review screen. `qa`: split TH-R1 into wrong name and wrong printing |
-| 8 | **What the camera sees behind the card.** Both recognition runs lose 6 to 7 points of name accuracy on a black background. At the station the background is whatever is above the held card: the head, the beam, the underside of a bin | `vision`, `mech`, `cad` | Stated as undefined (ICD-06 section 1) | `cad` (T-0060, pick head): a light, matte backing plate on the head, larger than the card, or `vision` shows the outline step copes without one |
-| 9 | **Scratch pockets: two on the top level, or one per level.** The twin reserves 20 and 21, both on the top level. ADR-0016 asks for one on every level so a dig never crosses levels (each crossing is a trip to the well) | `sim`, `app`, `mech` | The twin's two (ICD-01 section 3) | `app` (T-0062 or the planner task): measure the cost of cross-level digs in the twin, then set the roles |
-| 10 | **ICD-05 and the state machine disagree.** Finding T-0059 lists the edits: two service tables, more `cause` values, the service writing a `correction`, a "missing" card, and section 3.6's "a fault marks both pockets" replaced by the touch table | `app` (both sides) | ICD-05 unchanged | The first proposed task of finding T-0059. Not done here: it is the owner's own file and already written up |
-| 11 | **"The user never reaches inside" against two states that need a hand inside.** ADR-0015 requirement 5; `JAMMED` (card lodged in a pocket mouth) and `LOOSE` (card dropped in the corridor) in the state machine. No drawing gives access | `mech`, `cad`, `app`, `docs` | Listed as open in ICD-01 | `cad`/`mech`: lift-off lid as the service access, and a corridor floor that lets a card slide to a clean-out slot. `docs`: say "never in normal use; lid off to clear a fault" |
-| 12 | **Tray tolerances differ between two documents written in parallel.** ADR-0016: re-seat within ±0.7 mm (target ±0.3), droop under 1.5 mm, with its own estimate of 0.93 to 1.0 mm. `lanes/qa/thresholds.md` (in review): ±0.25 mm and droop at most 1.0 mm, which the design's own estimate does not clear. The same page asks for a three-touch confirm where the state machine uses a second touch | `qa`, `mech`, `app` | ADR-0016's numbers (ICD-01 section 5), because they come with a design and bench steps | `qa`: bring TH-Y1, TH-Y5 and the confirm rule into line when T-0020 is reviewed or in its first follow-up |
-| 13 | **Motor run current: 0.8 A or 1.0 A.** Finding T-0015's sketch against ADR-0005's power budget | `fw`, `elec` | 1.0 A RMS (ICD-02 section 2): `elec` owns it and the budget was computed with it | `fw` takes it when the first config is written; B-002 stage 2 tunes it |
-| 14 | **The architecture no longer describes the machine.** `docs/ARCHITECTURE.md` still has a picker in front of open blocks, a camera on the carriage, 90 mm blocks and rack drives, with "proposal pending" notes from before ADR-0015 and ADR-0016 | `sys`, all | The ICDs follow the ADRs, not the architecture | New task, `sys`: rewrite the Concept, subsystem table and build stages from ADR-0015/0016 and these ICDs; list it in `human/REVIEW.md` |
+**Open: ten** (2, 4, 5, 8, 9, 11, 15, 16, 17, 18). **Closed: four** (1, 6, 13, 14). **Closed with a remainder
+named in the row: four** (3, 7, 10, 12).
 
-Settled earlier and only waiting for a text edit: pocket clearance is 0.7 mm, not ADR-0003's 1.0 (finding T-0057);
-the vacuum sensor is on the Pi (ADR-0012); pick and place are sequenced by the service, not by macros (finding T-0015).
+| # | Conflict | Between | State | Draft takes | Settles it |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **Level pitch is 90 mm or 100 mm.** ADR-0003 and the first cad parts used 90; ADR-0016 needs 100 for a 15 mm beam band | `mech`, `cad`, `sim` | **Closed** (2026-12-05). The twin's pitch is 100, its mouth 37.8 mm and its lift travel 141.3 mm, read by `test_icd.py` from ICD-01 `[measured: T-0063; 94 twin tests pass, this session]`; the drawn shell is 273 mm high = 70 + 2 × 100 + 3 `[measured: cad lock, T-0067]`; ADR-0003's geometry tables are marked superseded (T-0066). **What remains** is not the pitch: the lift tolerance it hid is row 16 | 100 mm (ICD-01 section 2) | Done: T-0063, T-0067, T-0066 |
+| 2 | **Track travel and rail length.** ADR-0012 fixed at most 635 mm on a 700 mm rail; ADR-0016 adds the well: 649 mm of travel `[derived: ICD-01 section 4]`, a rail of about 750 mm `[assumed]` whose availability nobody has verified | `mech`, `fw`, `bom` | Open | 649 mm, home at the well (ICD-01 section 4) | `bom` **T-0077** (look up the rail). If none, ADR-0016's fallback (a well inside a pocket column) returns to 576 mm |
+| 3 | **Which way Y runs, and which row is "front".** ADR-0015 moved the picker behind the pockets; ADR-0016 measures Y from the front | `mech`, `sim`, `fw`, `cad` | **Closed on the twin side** (T-0063): row 0 is the rear row, `REAR_ROW_Y_BIN_MM` 145.5 and `FRONT_ROW_Y_BIN_MM` 48.5, reach travel 117 mm, both frames tested against ICD-01 `[measured: T-0063]`. **What remains:** the old name `FRONT_POCKET_Y_MM` survives as an alias read by `cad/parts/bin_shell.py`, `lanes/mech/section_check.py` and `simulation/klipper/test_macros.py`; and ICD-01's bin outside is still 244 deep (row 17) | Two named frames with a conversion; row 0 = rear (ICD-01 sections 1 and 2) | The alias: whichever of `cad`, `mech`, `fw` next touches its file drops it, then `sim` removes it. The depth: row 17 |
+| 4 | **Where the photo station is.** ADR-0013: in the plinth; ADR-0015 and the twin: under a floorless pocket behind the feed tray (19 above 1); ADR-0016: suggests the foot of the lift well. The demo draws the lights 31 mm either side (finding T-0103) | `elec`, `vision`, `mech`, `sim` | Open | The twin's layout (positions 19 and 1), because the blueprint and the state machine run on it (ADR-0021 decision 3) | `elec` **T-0088**, then `cad` T-0061 draws it |
+| 5 | **The tray switches.** ADR-0016: three switches in series on one input. The state machine and the twin (one seated signal per tray, T-0063) want to know which tray opened | `mech`, `app`, `elec` | Open | One series loop to a Pi GPIO (ICD-02 section 3); on "open" the service forgets all three tray heights | `elec` **T-0071** (the pin count), with `mech` T-0069 (where the switch sits) |
+| 6 | **How the lift homes, and how `HOME` is safe with the cup down in a pocket** | `fw`, `app`, `mech` | **Closed** by ADR-0020 (T-0072): one upward switch on the beam, lift zero at the top, trip 1.0 mm above travel height `[assumed]`, run in real Klipper `[measured: CI job 145172076331]` | ICD-03 section 4 | Done. The stop the switch meets in the tower is `mech`/`cad`'s to place (ADR-0020 decision 3) |
+| 7 | **"Confident" was wrong about the printing 9.2 % of the time** `[measured: finding T-0058]`, and nothing downstream expected that | `vision`, `app`, `qa` | **Closed on the vision and qa sides.** Vision returns `exact` / `name_only` / `none` and is never `exact` between printings that print the same collector line (T-0073). qa split the marks: **TH-R1a** wrong name, **TH-R1b** wrong printing; **TH-R2a** `none` at most 10 in 100, **TH-R2b** `name_only` about 50 % accepted for the MVP, target 25 % `[assumed: lanes/qa/thresholds.md]` (T-0090). **What remains:** the app files a `name_only` card and lists it for review | A three-way outcome; `name_only` cards are filed and listed for review (ICD-06 sections 2 and 3) | `app` **T-0085** |
+| 8 | **What the camera sees behind the card.** Both recognition runs lose 6 to 7 points of name accuracy on a black background `[measured: findings T-0017, T-0058]` | `vision`, `mech`, `cad` | Open, narrowed: a backing plate on the head can be at most the pocket's opening, 64.9 × 90.3 mm, or it hits a wall on a deep pick `[derived: finding T-0068]` | Stated as undefined (ICD-06 section 1) | After T-0088 fixes the station: a `vision` task to name the background and re-run `vision-real` with it (proposed in `lanes/vision/RECORD.md`; not yet a task) |
+| 9 | **Scratch pockets: two on the top level, or one per level.** | `sim`, `app`, `mech` | Open, with data: a three-card dig from the bottom level takes 125 s against 84 s from the top `[computed from assumed: finding T-0063]`; one scratch pocket per level takes a first deck pull from 22.0 h to 18.0 h `[computed from assumed: finding T-0082, seed 0]` | The twin's two, 20 and 21 (ICD-01 section 3) | `mech` **T-0094** (section 3's pocket budget, and what one per level does to R6), then the twin follows |
+| 10 | **ICD-05 and the state machine disagreed** (service tables, `cause` values, the service writing a correction, a missing card, section 3.6) | `app` | **Closed** by T-0075 (ICD-05 amended). **What remains:** section 3.6 does not yet carry the mismatch threshold, **0.15 mm** `[assumed: lanes/qa/thresholds.md TH-H1]` | ICD-05 as amended | `app`: one line in ICD-05 section 3.6 (proposed in finding T-0096) |
+| 11 | **"The user never reaches inside" against two states that need a hand inside** (`JAMMED`, `LOOSE`) | `mech`, `cad`, `app`, `docs` | Open | Listed as open in ICD-01 | `mech` **T-0070** (ADR-0018) |
+| 12 | **Tray tolerances differed between ADR-0016 and the qa page** | `qa`, `mech`, `app` | **Closed** by T-0090: TH-Y1 re-seat ±0.7 mm and TH-Y5 droop under 1.5 mm follow ADR-0016, and the confirm rule follows the state machine's second touch `[assumed: lanes/qa/thresholds.md]`. **What remains:** ICD-01 section 5's tray row still says `qa` proposes ±0.25 and 1.0 | ADR-0016's numbers (ICD-01 section 5) | `mech` drops the stale note in **T-0094** |
+| 13 | **Motor run current: 0.8 A or 1.0 A** | `fw`, `elec` | **Closed**: `fw` took 1.0 A RMS from ICD-02 (T-0072) | 1.0 A (ICD-02 section 2) | Done. B-002 stage 2 tunes it (a tuning value, outside the freeze) |
+| 14 | **The architecture no longer described the machine** | `sys`, all | **Closed** by T-0066: `docs/ARCHITECTURE.md` is v1, the enclosed machine. Its depth (244) is row 17 | — | Done |
+| 15 | **How high a tray floor is.** ICD-01 section 2 (from ADR-0016: 3 floor + 4 runner + 2 tray) puts it **9.0 mm** above the bin's underside; the drawn tray puts the pile 1.8 mm above a storage floor, **4.8 mm** `[measured: cad lock, finding T-0065]`. The twin holds a strict expected failure on it (`test_tray_floor_equals_icd01_section_2`); a tray-mouth jam reads differently at each height | `mech`, `cad`, `sim`, `app` | Open (new) | 9.0 mm (ICD-01 section 2); the twin's tray pockets use the drawn 4.8 mm and the test marks the gap | `mech` **T-0094**: one number both use; `sim` removes the expected-failure mark |
+| 16 | **The lift's tolerance is bigger than its clearances.** ICD-01 section 4 asks the lift to be within **±2 mm** (ADR-0003's figure, set against 56.5 mm of headroom); under ADR-0016 a travelling card clears the pocket walls by **2.0 mm** and the beam clears the bin above by **1.9 mm** `[derived: ADR-0016]`, so a lift 2 mm out touches something | `mech`, `fw` | Open (new) | ±2 mm (ICD-01 section 4) | `mech` **T-0094**: re-derive the tolerance for the ADR-0016 retriever, or say which clearance grows |
+| 17 | **Outside depth: 244 or 247 mm.** ADR-0016 summed 194 pockets + 47 corridor + 3 back panel and left out the 3 mm front wall; the drawn shell is **247 mm** `[measured: cad lock, T-0067]` and ADR-0016 Amendment 1 takes it. ICD-01 section 2's "storage bin outside 216 × 244 × 100" and `docs/ARCHITECTURE.md` still say **244**. (The bin frame's back face at Y 244 is right: Amendment 1 puts the outside front face at −3) | `mech`, `sys`, `cad` | Open (new) | 244 mm in ICD-01; every drawing and the twin's footprint use 247 | `mech` **T-0094** for ICD-01 (front face at −3, module 216 × 247 × 100); `sys` **T-0097** for the architecture |
+| 18 | **ICD-06's `candidates` shape.** ICD-06 section 3 says a list of `{id, name, set, collector_number}` objects for "other printings of the same name"; the code returns a list of bare ids that **includes** the best guess first and holds only printings the evidence does not rule out (finding T-0073) | `vision`, `app` | Open (new) | ICD-06's objects; `software/recognition` returns ids | `sys` **T-0097** with `vision`'s agreement (a correction of fact to the code), or `vision` proposes otherwise; `app` T-0085 reads whichever is written |
+
+Settled earlier and since written into the ICDs: pocket clearance 0.7 mm per side (ICD-01 section 2), the vacuum
+sensor on the Pi's I2C (ICD-02), pick and place sequenced by the service, not by macros (ICD-03).
+
+Stale citations outside this file, for their owners: ICD-06 ("Thresholds") and `lanes/vision/RECORD.md` still cite
+TH-R1 and TH-R2 by their old single names; the current names are TH-R1a/b and TH-R2a/b (T-0090).
+
+## Freeze plan
+
+Added 2026-12-05 by T-0154; the row-by-row tables, with file and line for every item, are in
+[`lanes/sys/findings/T-0154.md`](../../lanes/sys/findings/T-0154.md). No status above was changed. Counts are of
+rows in those tables, brought up to `main` at 94e9f57 after ADR-0027 merged `[derived: counted there, section "The
+count on main at 94e9f57"]`: 39 frozen-type rows open, 14 with no task.
+
+**What blocks a freeze** is only what the freeze covers (ADR-0021 decision 5): a name, a shape, a frame or a pin
+that is open or disagrees with what was built. A value that a G2 check reads blocks the gate, not the freeze. Other
+values and stale text block neither, and should be true before the text is frozen.
+
+| Order | ICD | Frozen-type rows open | Of those, no task | Closed mostly by | Largest blocker |
+| --- | --- | --- | --- | --- | --- |
+| 1 | ICD-01 | 7 | 1 | `mech` T-0166 first, then T-0094 | Pocket numbering by level: a new column renumbers every upper pocket (O-5); "column" names two things |
+| 2 | ICD-02 | 6 | 2 | `elec` T-0071 (amended for ADR-0027); `fw` T-0099 | No input for the cover loop or the wall-end switch; tray switches one loop or three |
+| 3 | ICD-03 | 11 | 3 | `fw` T-0122, then T-0128, then T-0169 (T-0137 merged and closed three) | What refuses after a probe error; the travel rule; the calibration commands; measuring the wall, its error name, and pocket ids by column in the firmware (no task) |
+| beside 1 to 3 | ICD-06 | 5 | 2 | `sys` T-0097; `app` T-0085; `vision` T-0108, T-0074 | A failure is not returned as `outcome: "none"`; `candidates` shape |
+| 4 | ICD-05 | 4 | 2 | `app` T-0085; T-0170 | `name_only` cannot be recorded; no calibration tables; pocket states for a new or missing column |
+| 5 | ICD-04 | 6 | 4 | `app` T-0150; T-0170 | No code implements it and no test reads it; about half of what the screens need has no task |
+
+**How they freeze.** The owner marks its file "Draft, ready to freeze" when its table in the finding is empty, in
+the order above, because pocket ids and frames (ICD-01) and inputs (ICD-02) are read by the rest. The synthesizer
+sets all six to Frozen in one commit when G2's other criterion holds, so "frozen together at G2" stands.
+
+**What the end-to-end suite (T-0045) has to show for each:** ICD-01, numbering by column at 2, 3 and 4 columns and
+the collision sweep on the current envelopes, with no expected failure naming an ICD (one does today:
+`simulation/twin/test_icd.py:65`); ICD-02, a tray-open and a cover-open scenario on the signals as the pin tables
+state them; ICD-03, the twin driven only through the named commands, with a probe error then `HOME`, a carried
+travel under the rule and the wall measured; ICD-06, identification through the synthetic camera in the ICD's
+record shape, a failure included; ICD-05, the ground-truth check after a `name_only` card, a column added, a column
+missing and a restart mid-move; ICD-04, nothing through HTTP: it is held by its own contract test.
+
+**Stale in the table above, left for T-0139, which edits it:** row 2 (the rail was looked up by T-0077; ADR-0016
+Amendment 2 and then ADR-0027 set the lengths; what remains is ICD-01's track row), row 10 (closed: ICD-05 section
+3.6 carries the 0.15 mm threshold), row 11 (closed by ADR-0018; what remains is ICD-01 listing the covers). The
+index row for ICD-03 says "eleven named commands", which is right until `MEASURE_WALL` (T-0169) makes twelve;
+`docs/ARCHITECTURE.md` says nine.
 
 ## Not covered by any ICD yet
 
 - **The base module's inside.** Track rail and cart, lift-motor trough, pump, valve, sensor, control board, 24 V
-  adapter and the Pi all go in a base 70 mm high `[assumed, ADR-0015]`. No drawing or budget shows they fit. Proposed as a task.
+  adapter and the Pi all go in a base 70 mm high `[assumed, ADR-0015]`. No drawing or budget shows they fit:
+  `mech` T-0089.
 - **Calibration.** Who measures the column and level offsets, how, and where they are stored touches ICD-01, ICD-03
-  and ICD-04. ICD-03 section 4 takes a first position (the table lives in the firmware).
-- **The recognition index**: how a new one reaches the Pi (ICD-06 section 4).
+  and ICD-04. ICD-03 has `SET_POCKET_OFFSET` and keeps the table in the firmware; the method is `fw` T-0098.
+- **The recognition index**: how a new one reaches the Pi (ICD-06 section 4): `vision` T-0108.
 
 ## Rules for editing
 
 - The owner lane edits its ICD freely while it is Draft, and adds a line to the file's change log.
 - A consumer that needs a change proposes it in a finding; the synthesizer routes it to the owner's inbox.
 - Numbers keep their evidence tags. A number that exists in `simulation/twin/params.py` must match it; the twin is where a bench result lands first.
+- A disagreement that no ICD covers comes to `sys`, which settles it in an ADR (ADR-0021 decision 1). A new conflict gets the next number here; a settled one is marked closed, not deleted.

@@ -1,12 +1,15 @@
 # Pass thresholds for bench tests and gates
 
-Status: **Proposed, for acceptance at G1** (T-0020, 2026-12-04). G1 is an agent gate (ADR-0014): the synthesizer
+Status: **Proposed, for acceptance at G1** (T-0020, 2026-12-04; brought into line with ADR-0016, ADR-0020, the state
+machine and the real-image results by T-0090, same day; three marks corrected and the twin's clock, calibration, the
+shelf joint and the covers brought in by T-0113, 2026-12-05). G1 is an agent gate (ADR-0014): the synthesizer
 accepts these on review, and Tyler can override any of them in `human/REVIEW.md`. Until a bench result exists every
 threshold here is `[assumed]`: a number chosen with a reason, not a measurement.
 
-This page is what F3's exit criterion points at ("bench results recorded and passing thresholds in
-`lanes/qa/thresholds.md`"). It replaces the provisional thresholds in B-001, B-002 and B-003. Where a bench
-request and this page disagree, this page wins until the bench request is updated (section 9 lists the edits).
+This page is what F4's exit criterion points at ("bench first: B-001 and B-002 recorded in `human/bench/` and passing
+the thresholds in `lanes/qa/thresholds.md`", `meta/PHASES.md`). Since ADR-0023 the bench runs after Tyler's one order,
+so **G3, the order point, needs none of these met**: every mark here stays `[assumed]` through G3. It replaces the provisional thresholds in B-001, B-002 and B-003. B-001 and B-002 now
+carry these numbers in their Record tables (T-0090). Where a bench request and this page disagree, this page wins.
 
 Arithmetic: `python3 lanes/qa/thresholds_calc.py` prints every derived figure below (`--twin` adds the two
 simulation tables; about two minutes). `[derived: §n]` means section n of that output.
@@ -17,7 +20,9 @@ simulation tables; about two minutes). `[derived: §n]` means section n of that 
   at 1 in 10,000 moves. A *stop* that needs a person is budgeted at 1 in 2,000 moves. A fault the machine *recovers
   from by itself* costs only time and is budgeted at 20 % on top of move time.
 - **Time comes from Tyler's two statements** (Q-008): 100 cards filed in 30 minutes, and a first deck pull may run
-  overnight. They give 18 s per filed card and 15 s per pocket-to-pocket move.
+  overnight. They give 18 s per filed card and 15 s per pocket-to-pocket move. **On the twin's clock, with the limits
+  as configured, neither is met** (32 to 48 min; 21 s a move); with the two-speed touch (T-0109) both are, except
+  filing into an empty wall or the bottom level only (section 3, TH-T1, TH-T3). The marks stay; the design moves.
 - **No bench test in the plan can prove the two rate budgets.** 500 clean cycles show a rate below 0.6 %, sixty
   times looser than the silent-error budget. So each rate has a *bench pass* (small sample, permits the build), an
   *MVP pass* (the first 3,000 audited moves of the real machine) and a *target* (what the design aims at).
@@ -42,6 +47,10 @@ simulation tables; about two minutes). `[derived: §n]` means section n of that 
 | Height checks per move | 2 (source, destination) | [assumed] finding T-0041 |
 | Placement error the pocket mouth accepts | ±0.75 mm budget; lead-in captures 3.0 mm | [assumed] ADR-0003; [measured in CAD: finding T-0057] |
 | Seconds for a person to settle one card in the review queue | 15 s | [assumed] |
+| Confident-and-wrong printings before the honest printing rule | 110 of 1,200 (9.2 %) | [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47361482695, 2026-12-04] degraded scans, finding T-0058 |
+| After the rule: wrong printing reported as `exact`; cards that ask | 0 of 2,800; 618 of 1,200 (51.5 %): 605 `name_only`, 13 `none` | same run, finding T-0073; 3,478-image index, x86, not photographs |
+| Filing one card in the twin: top level; bottom level; mean over 29 pockets | 18.0 s; 23.5 s; 21.2 s | [assumed] speeds, finding T-0063 |
+| Tray: re-seat along the slide; droop fully out; sill clearance | ±0.7 mm required, ±0.3 mm design target; 0.93 mm estimated; 1.5 mm | [assumed] ADR-0016 "Trays", ICD-01 section 5 |
 | Seconds for one retry of a missed pick | 5 s | [assumed] |
 
 ## 3. Budgets, and what each does to Tyler
@@ -91,7 +100,7 @@ Ten hours less 1,930 moves at 15 s leaves 118 minutes, 24 % of move time `[deriv
 | First-try missed pick, retried | 5 % | 96 | 8 min |
 | Detected double pick, undone on the spot (60 s `[assumed]`) | 2 % | 39 | 39 min |
 | Detected double pick, if each needed a whole-pocket re-verify (40 min `[assumed]`) | 2 % | 39 | 26 hours — not workable |
-| Height-check false alarm settled by three more touches (2 s each `[assumed]`) | see TH-H2 | 4 to 361 touches | under 1 to 12 min |
+| Height-check disagreement settled by the second touch (2 s `[assumed]`) | see TH-H2 | 1.3 to 120 touches | under 1 to 4 min |
 
 `[derived: §4, §5]`. The first two rows together use 47 of the 96 minutes that 20 % allows.
 
@@ -108,6 +117,31 @@ Ten hours less 1,930 moves at 15 s leaves 118 minutes, 24 % of move time `[deriv
 `[derived: §4]`. Filing is 30 min ÷ 100 = 18 s per card. Of that the picture takes 2 s and recognition up to 3 s; if
 the two cannot overlap the travel, 13 s is left for the mechanical cycle.
 
+**18 s is the mean over a filing run, not a limit on each card** (T-0090). The pass is Tyler's own number, TH-T1:
+100 cards in 30 minutes. **The twin's clock** (T-0082: every move timed from its distance and the firmware's limits,
+checked against Klipper's own planner; `simulation/twin/TIMES.md`) puts the configuration as written over it:
+
+| Job, wall 85 % full unless said | Today (touch at 5 mm/s from travel height) | With the two-speed touch (T-0109: fast to 3.0 mm above the expected stack, then 5 mm/s) | Mark |
+| --- | --- | --- | --- |
+| File 100, top level only | 32 min | **23 min** | TH-T1, 30 min |
+| File 100, both levels | 38 min | **29 min** | TH-T1 |
+| File 100, bottom level only | 41 min | 32 min | TH-T1 |
+| File 100 into an empty wall, both levels | 48 min | 31 min | TH-T1 |
+| Card move, mean over a first deck pull (restore order, seeds 0 to 2) | 20.7 to 21.1 s | **12.0 to 12.3 s** | TH-T3, 15 s |
+| Slowest card move anywhere on the wall, travel to the source included | 37.2 s | **23.8 s** | TH-T3, 30 s |
+| First deck pull at app's relocate policy (1,930 moves, T-0019), 20 % recovery added | 13.5 h | **7.8 h** | TH-T5, 10 h |
+| First deck pull in the twin's restore order (3,567 moves, mean of 3), no recovery | 20.8 h | 12.1 h; **8.6 h** with a scratch pocket on each level (seed 0) | TH-T5 |
+
+`[derived from assumed: TIMES.md; §14]`. Every limit behind these is a placeholder in `machine.cfg` until B-002. Half
+of today's time is the cup creeping 41 mm onto an emptying stack at 5 mm/s. So: **TH-T1 is met on the twin's clock
+only with the two-speed touch, and then only for a wall that has cards in it and a run that is not all on the
+bottom level**; TH-T3 is met with it; TH-T5 is met with it if the service plans with app's relocate policy or a
+scratch pocket sits on each level (conflict 9). The two-speed touch exists in the firmware but the service may not
+use it until T-0137 guards its fast part against a lodged card. That is a finding about the design, not a reason
+to move Tyler's numbers. What would settle it on hardware: the four numbers B-002 stage 2 now records (the touch
+speed that still meets TH-H2, the lift's real speed and acceleration, the time for vacuum to build) and the track's
+speed and acceleration, which the lift rig cannot measure and the first build does (section 7).
+
 ## 4. Thresholds: pick and place (B-002)
 
 "Was" is the provisional value in B-002 or ADR-0002. Every pass value is `[assumed]`.
@@ -120,7 +154,7 @@ the two cannot overlap the travel, 13 s is left for the mechanical cycle.
 | TH-P4 | Picks still failing after **three attempts** | ≤ 1 in 500 | ≤ 5 in 500 after one retry | Each is a stop. 1 % would be 19 stops a deck pull. ≤ 1 in 500 shows a rate below 0.95 %; the budget is checked at TH-S4 |
 | TH-P5 | Cards dropped in transit | 0 in 800 | 0 | A drop inside a closed bin is a stop at best and a jam in the corridor at worst |
 | TH-P6 | Cards that did not release on vent | 0 in 800 | 0 | A stop; and a card carried back is a silent error if the vacuum reading misses it |
-| TH-P7 | Time from valve switch to grip threshold; time to vent | typical ≤ 1.0 s each; worst ≤ 2.0 s | ≤ 1.0 s | 2 s of the 8 s lift-rig cycle (TH-T4) |
+| TH-P7 | Time from valve switch to grip threshold; time to vent | typical ≤ 1.0 s each; worst ≤ 2.0 s | ≤ 1.0 s | 2 s of the 8 s lift-rig cycle (TH-T4). The typical figure replaces the twin's 0.3 s wait for vacuum (`params.GRIP_DWELL_S`); each 0.1 s is about 0.2 s a card move |
 | TH-P8 | Card condition after the runs: creases, edge damage, cup or post marks | none visible, on the 10 most-handled cards beside 10 untouched | none visible | Kept. A dug-through card is handled again and again |
 | TH-P9 | Stage 1 hand rig, per post and lip variant, out of 100 | at least one variant with 0 doubles and 0 drops | same | Kept. A go-ahead for stage 2, not a rate (0 in 100 shows below 3 %) |
 | TH-P10 | Head force at the switch click; at full plunger travel (step 18) | 30 to 80 g; ≤ 150 g | same | Kept: the spring and switch doing what the head geometry predicts |
@@ -139,53 +173,106 @@ trigger (for example 3 picks failing after three attempts) the answer is rework 
 | ID | Measurement | Pass | Was | Why this number |
 | --- | --- | --- | --- | --- |
 | TH-H1 | Height difference that counts as a mismatch (ICD-05 section 3.6) | **0.15 mm**: the change between two touches of a pocket differs from the change the catalogued moves predict by more than half a card | not set | Half of 0.3048 mm puts a false alarm and a missed card at the same distance. Compare touch with touch, never with count × thickness (finding T-0041). Re-set to half of B-004's measured thickness when it reports |
-| TH-H2 | Touch repeatability: standard deviation of 50 touches on one stack, cup empty, and again with one card on the cup | **≤ 0.030 mm** pass. 0.030 to 0.050 mm: pass only with a three-touch confirm of every alarm. Above 0.050 mm: fail | max − min ≤ 0.20 mm | See table below. A 0.20 mm range over 50 touches is a standard deviation near 0.044 mm `[derived: §5]`, which would raise about 27 false alarms per deck pull |
+| TH-H2 | Touch repeatability: standard deviation of 50 touches on one stack, cup empty, and again with one card on the cup, at the configured touch speed (5 mm/s); B-002 step 11 | **≤ 0.030 mm** pass. 0.030 to 0.050 mm: pass only if every touch the service makes is a three-sample touch (`TOUCH SAMPLES=3`) **and** the firmware accepts such a touch at that noise, which today it does not (T-0137). Above 0.050 mm: fail | max − min ≤ 0.20 mm | See the table and "the band" below. A 0.20 mm range over 50 touches is a standard deviation near 0.044 mm `[derived: §5]`, which would raise about 27 false alarms per deck pull. Step 11 also tries 10 and 20 mm/s: the fastest speed that passes becomes the configured touch speed (it sets TH-T1) |
 | TH-H3 | Step in touch height between one card and two cards on the cup, set down on the same stack | between 0.20 and 0.40 mm in 20 of 20 pairs | not measured | Decides whether a double is caught before the card is released, which is what makes TH-P2's 2 % affordable. The bellows may absorb the step; that is contact physics the twin assumes away |
+| TH-H4 | Lift zero across homes: `HOME` ten times; after each, **ten touches** on the same fixed surface and their mean (`PROBE_ACCURACY SAMPLES=10`; thirty if step 11 read above 0.030 mm); B-002 step 29 | spread (max − min) of the ten means **≤ 0.06 mm** pass. 0.06 to 0.10 mm: pass only with ICD-03 section 6 (a)'s remedy: the service touches the land beside pocket 20 after every `HOME` and subtracts the change (about 3 s a `HOME`). Above 0.10 mm: fail (ADR-0020 option B) | spread of one touch per home ≤ 0.05 mm (T-0090) | Every stored height hangs on the zero. A zero that wanders home to home with sd 0.016 mm costs 0.54 false suspects a deck pull, 0.020 mm 1.5, 0.025 mm 4.5 `[derived: §11]`. **T-0090's mark could not be passed**: touch noise alone at TH-H2's 0.030 mm gives ten single touches an expected spread of 0.092 mm, so a perfect home passed 2.4 % of the time. Ten touches a home take the noise of a mean to 0.0095 mm: a perfect home now passes 99.97 % of the time, and 0.06 mm is the median spread of a zero with sd 0.017 mm `[derived: §11]` |
+| TH-H5 | Touch repeatability **on a 30° lead-in slope**: standard deviation of 30 touches on one wall of a B-003 coupon pocket, cup empty; and the switch's give there, as the difference between the trip heights on opposite walls (B-002 step 11b) | **≤ 0.050 mm** pass. 0.050 to 0.070 mm: pass only if `lanes/fw/calibration_sim.py`, run at the measured sd and give, leaves no pocket of 200 simulated builds over 0.5 mm. Above 0.070 mm: fail; calibration by touch on the lead-in (ICD-03 section 6) is replaced. Give: record only | — (finding T-0098) | Calibration finds each pocket's centre by touching its lead-in on four walls. Simulated, at 0.05 mm sd the worst pocket is 0.23 mm out at the 95th percentile and no build fails; at 0.07 mm one build in 200 has a pocket over 0.5 mm; at 0.10 mm three do `[derived from assumed: finding T-0098, table 2]`. Unequal give of ±1.2 mm still leaves the 95th percentile at 0.36 mm, so the give is recorded, not marked. TH-H2 (a flat stack) does not cover a cup sliding on a slope |
 
-What TH-H2 buys, for one first deck pull (3,860 checks) `[derived: §5]`:
+**The confirm rule is the state machine's second touch** (`software/service/STATE_MACHINE.md`, section 1; conflict 12
+of `docs/interfaces/README.md`). A first disagreement is not believed; the head lifts and touches again, and only
+the second reading is classified. This page used to ask for three more touches and their median; it now follows the
+software, which is built and tested. The arithmetic changes with it, because both new touches are compared with the
+same stored touch and so are not independent.
 
-| Touch sd (mm) | False alarms | With three-touch confirm: false suspects | Extra touches | A real one-card error missed at both ends |
+What TH-H2 buys under that rule, for one first deck pull (3,860 checks) `[derived: §5, §9]`:
+
+| Touch sd (mm) | First-touch disagreements (each costs one more touch) | Pockets wrongly marked suspect | A real one-card error not acted on, one check | Not acted on at both ends |
 | --- | --- | --- | --- | --- |
-| 0.020 | 0.0003 | none | none | 1 in 10¹⁵ |
-| 0.025 | 0.06 | none | none | 1 in 10¹⁰ |
-| **0.030** | **1.3** | **none** | **4** | **3 in 10⁸** |
-| 0.040 | 27 | 0.002 | 82 | 1 in 80,000 |
-| 0.050 | 120 | 0.16 | 361 | 1 in 4,200 |
-| 0.080 | 687 | 30 | 2,061 | 1 in 130 |
+| 0.020 | 0.0003 | none | 1 in 10⁷ | 5 in 10¹⁵ |
+| **0.030** | **1.3** | **0.04** | **1 in 3,100** | **1 in 10⁷** |
+| 0.035 | 8 | 0.4 | 1 in 500 | 4 in 10⁶ |
+| 0.040 | 27 | 2.4 | 1 in 150 | 1 in 22,000 |
+| 0.050 | 120 | 18 | 1 in 35 | 1 in 1,200 |
+| 0.080 | 687 | 216 | 1 in 7 | 1 in 43 |
 
-The confirm columns treat touches as independent. A stack that settles or a curled card that springs is not, which
-is why the plain pass stays at 0.030 mm and the band above it is conditional. In the twin, at the threshold fault
-rates, no wrong pocket went unmarked at any touch noise up to 0.05 mm in 20 runs `[derived: §7]`.
+At 0.030 mm the second touch is enough. Above about 0.035 mm it is not: 2.4 pockets wrongly suspect per deck pull at
+0.040 mm, 18 at 0.050 mm (the twin's soak agrees at 0.040 mm and comes in under at 0.050 mm, finding T-0104).
+
+**The band from 0.030 to 0.050 mm** (restated by T-0113 against what the firmware does). The cure is in the touch,
+not in a different confirm: `TOUCH SAMPLES=3` touches three times and reports one height. Klipper **averages** the
+samples unless `samples_result: median` is set; the mean of three has 0.58 of the noise, so 0.050 mm becomes
+0.029 mm, inside the plain pass; a median has about 0.67, so 0.050 mm becomes 0.034 mm `[derived: §13]`. Either
+will do; T-0137 chooses. It costs 1.6 s a touch, 3.2 s a card move (each extra sample rises 2 mm and comes down at
+5 mm/s) `[derived from assumed: §13]`. **As configured today the cure does not work**: `samples_tolerance: 0.05`
+refuses a three-sample touch 21 % of the time at 0.030 mm and 58 % at 0.050 mm `[derived from assumed: finding
+T-0104]`. So the band passes only once T-0137 has set the tolerance so that a three-sample touch is refused under
+1 % of the time at 0.050 mm; until then a bench reading in the band is a fail with a known fix, not a pass.
+
+**TH-H2 also sets the two-speed touch's fast margin** (T-0109): the lift comes down fast to `touch_margin` (3.0 mm
+`[assumed]`) above the stack the service expects. B-002 step 12 records how far each trip lands from the expected
+height (cards × B-004's thickness); if any is more than 2.0 mm away, the margin is raised to that distance plus
+1.0 mm `[assumed]`. Each extra millimetre costs about 0.2 s a touch. It is a configuration value, not a pass mark.
+
+The figures
+treat touch noise as normal and each touch as independent of the last; a stack that settles or a curled card that
+springs is not, which is why the plain pass stays at 0.030 mm. In the twin, at the threshold fault rates, no wrong
+pocket went unmarked at any touch noise up to 0.05 mm in 20 runs `[derived: §7]`.
 
 ## 6. Thresholds: recognition (B-001, and T-0058 in CI)
 
 | ID | Measurement | Pass | Was | Why this number |
 | --- | --- | --- | --- | --- |
-| TH-R1 | Confident and wrong (B2) | B-001: 0 of 100. T-0058: 0 in at least 1,500 real images under expected conditions. Target: 1 in 500 filed cards | 0 of 100 | A silent error at intake, and intake is the only time a card is identified (C-07). 1 in 500 is about 5 wrong entries in 2,600 cards, each fixable in the app once seen. 0 of 100 shows only below 3 %; 0 of 1,500 shows below 0.2 % `[derived: §1, §6]` |
-| TH-R2 | Sent to review (B3) | B-001 mixed deck: ≤ 10 of 100, and ≤ 2 of its 40 ordinary recent cards. Target: 5 % of filed cards | ≤ 10 of 100 | Tyler's time: 10 % is 2.5 min of review per 100 filed, 65 min for 2,600; 5 % halves it `[derived: §6]`. The B-001 deck is 60 % awkward cards on purpose, so its limit is looser than the target |
-| TH-R3 | Confident and exact printing right (B1) | ≥ 90 of 100 | "≥ 95, counting only confident answers" | The old wording could not be met together with B3 (10 to review leaves at most 90). It now follows from TH-R1 and TH-R2 |
+| TH-R1a | **Wrong name** reported as certain (`exact` or `name_only` with the wrong card name) | B-001: 0 of 100. CI: 0 in at least 1,500 real images under expected conditions. Target: 1 in 500 filed cards | TH-R1, 0 of 100 | A silent error at intake that also breaks finding the card by name, and intake is the only time a card is identified (C-07). Measured so far: 0 wrong among 1,187 names reported certain of 1,200, which shows only below 0.25 % `[derived: §10]` |
+| TH-R1b | **Wrong printing** reported as `exact` | B-001: 0 of 100, **and 0 among its 10 stamped-twin and renumbered cards** (step 9). CI: 0 in at least 1,500 real images under expected conditions, **on the full-size index** (T-0074). Target: 1 in 500 filed cards | TH-R1, 0 of 100 | The name is right, so the card is found and retrieved; the catalog lists the wrong set. Before the honest printing rule this was **110 of 1,200 (9.2 %)**. The rule (T-0073) reached 0 of 2,800, which shows below 0.11 %, but on a 3,478-image index and after one correction made on the test photos (1 of 1,200 before it). What it still has to reach: the same 0 with all 101,510 printings in the index, and 0 on photographs (B-001) |
+| TH-R2a | Came back `none` (goes to the reject tray; nothing is catalogued) | B-001 mixed deck: ≤ 10 of 100, and ≤ 2 of its 40 ordinary recent cards. Target: 2 % of filed cards | TH-R2, ≤ 10 of 100 | A person has to take the card off the tray and feed it again. 13 of 1,200 (1.1 %) in CI. 2 % is 2 cards per 100 back on the tray |
+| TH-R2b | Came back `name_only` (filed under its name; the app asks which printing) | B-001: **record only** on the mixed deck; **≤ 25 of the 40 ordinary recent cards**. The true printing is in the list every time. Target: 25 % of filed cards; **about 50 % is accepted for the MVP** | TH-R2, 5 % target | See "Why TH-R2 was restated" below. 50 % is 12.6 min of picking per 100 cards filed, 5.5 h for 2,600; 25 % halves it `[derived: §10]`. It is time spent later in the app, and the card can be found and retrieved by name meanwhile. The 40-card mark was ≤ 20 (T-0090), which sat at the CI rate itself (50.4 %): a camera exactly as good as the scans failed it 46 % of the time. ≤ 25 is the smallest mark such a camera passes 19 times in 20 (95.5 %); a camera at 70 % still fails it 4 times in 5 `[derived: §12]` |
+| TH-R3 | Usable result: name right, and the printing either right or in the list offered | ≥ 90 of 100; ≥ 38 of the 40 ordinary recent cards | "confident and exact printing right ≥ 90" | The old wording counted only `exact`, which the honest rule gives for about half of cards. What matters at intake is that the card ends up findable and its printing one tap from right |
 | TH-R4 | Seconds per picture (A7); seconds per card for recognition on the Pi 4 (B5) | picture ≤ 2 s mean; recognition ≤ 3 s mean, ≤ 6 s slowest | ≤ 2 s; ≤ 3 s mean | 5 s of the 18 s per filed card |
 | TH-R5 | Picture quality A1 to A6 (field, detail, focus, focus range, glare, evenness) | as written in B-001 | same | Kept. They are design checks on the station, not rates |
+
+**Why TH-R2 was restated (T-0090).** It was one number, "sent to review", with a target of 5 % and a bench limit of
+10 of 100. The honest printing rule sends 51.5 % of test cards back with a question, so the target could not be met
+by the rule that meets TH-R1b, and one of the two had to give. TH-R1b stays: a wrong printing filed silently is
+never found, a question is merely answered. The 51.5 % is two different things. 13 of 1,200 (1.1 %) are `none`:
+those cards come back out of the machine and cost a person's attention at the machine, so they keep the old limits
+(TH-R2a). 605 of 1,200 (50.4 %) are `name_only`: filed, findable, and waiting for one tap in the app (TH-R2b). Of
+all 618 cards that ask (T-0073 counts its reasons against the 618, not the 605), 388 are a collector line that
+could not be read, which a real camera may do better or worse than degraded scans; 188 are two or more printings
+that print the same line, which no camera can settle; 26 are a number read without its set code
+`[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47361482695, 2026-12-04, via finding T-0073]`.
+By printings, 22.7 % have such a rival. So the 25 % target needs twins told apart by image (proposed in finding T-0073), and B-001's one
+pass mark on it is set at the CI rate, to catch a camera that reads the line worse than the scans did.
 
 ## 7. Thresholds: time, trays, printed fit
 
 | ID | Measurement | Pass | Was | Why this number |
 | --- | --- | --- | --- | --- |
-| TH-T1 | Filing 100 cards, start to finish, nobody touching it, retries included | ≤ 30 min | — | Tyler's number (Q-008) |
-| TH-T2 | Mechanical filing cycle (feed → photo station → pocket → back), mean, without picture and recognition time | ≤ 13 s | "record only" | 18 − 2 − 3 |
-| TH-T3 | Pocket-to-pocket move, mean over a job; slowest | ≤ 15 s; ≤ 30 s | "record only"; 12 s planning figure | 8.0 h for a first deck pull, leaving 2 h of the 10 for recovery |
+| TH-T1 | Filing 100 cards, start to finish, nobody touching it, retries included | ≤ 30 min | — | Tyler's number (Q-008). This is the pass; 18 s per card is its mean, not a limit on each card (section 3). **On the twin's clock: not met on the limits as configured (32 to 48 min); met with the two-speed touch (23 min top level, 29 min both levels, wall 85 % full); still not met into an empty wall (31 min) or to the bottom level only (32 min)** `[derived from assumed: TIMES.md]`. Settled by B-002 steps 11, 12 and 34 and TH-P7 (touch speed, vacuum time, lift speed) and the track's limits on the first build |
+| TH-T2 | Mechanical filing cycle (feed → photo station → pocket → back), **mean over the run**, without picture and recognition time | ≤ 13 s | "record only" | 18 − 2 − 3. |
+| TH-T3 | Pocket-to-pocket move, mean over a job; slowest | ≤ 15 s; ≤ 30 s | "record only"; 12 s planning figure | 8.0 h for a first deck pull of 1,930 moves, leaving 2 h of the 10 for recovery. **On the twin's clock: not met as configured (21 s mean; 37.2 s slowest); met with the two-speed touch (12.0 to 12.3 s; 23.8 s)** `[derived from assumed: TIMES.md, §14]`. Measured on the machine as the mean over TH-S5's deck pull; the lift rig times only the lift (TH-T4) |
 | TH-T4 | B-002 lift-rig cycle (touch, grip, lift, lower, vent, lift; no sideways travel) | typical ≤ 8 s; worst ≤ 12 s | "record only" | Leaves 5 s of TH-T2 for travel out and back |
-| TH-T5 | First deck pull; repeat deck; one card, mean | ≤ 10 h; ≤ 40 min; ≤ 15 min | — | Follow from TH-T3 plus the 20 % recovery budget |
-| TH-Y1 | Tray re-seating along its slide: position after closing, 30 open-and-close cycles, empty and with 100 cards | within ±0.25 mm of the first | — (inbox, ADR-0015 addendum 2) | A third of the ±0.75 mm placing budget. Cheap to relax: the lead-in is tested to 2.0 mm (TH-P14) |
-| TH-Y2 | Tray sideways play when seated | within ±0.25 mm | — | Same budget |
+| TH-T5 | First deck pull; repeat deck; one card, mean | ≤ 10 h; ≤ 40 min; ≤ 15 min | — | Follow from TH-T3 plus the 20 % recovery budget. The first deck pull is met on the twin's clock only with the two-speed touch **and** either app's relocate policy (7.8 h with recovery) or a scratch pocket on each level (8.6 h without); the twin's restore order with both scratch pockets on the top level takes 12.1 h even with the fast touch (section 3) |
+| TH-Y1 | Tray re-seating along its slide: position after closing, 30 open-and-close cycles, with 50 cards and with 100 (B-002 step 23) | within **±0.7 mm** of the first; ±0.3 mm is the design target and is noted, not required | ±0.25 mm | Changed to ADR-0016 and ICD-01 (conflict 12). ±0.25 mm was a third of the ±0.75 mm placing budget, set before a tray design existed. Placing 0.75 plus tray 0.7 is 1.45 mm, inside the 2.0 mm the lead-in is tested to `[derived: §10]`, **so this pass holds only if TH-P14 passes at 2.0 mm** |
+| TH-Y2 | Tray sideways play when seated | within ±0.25 mm | — | Agrees with ADR-0016 (runner play 0.25 mm per joint) |
 | TH-Y3 | Tray floor height after re-seating | within ±0.5 mm | — | Loose on purpose: the pile changes whenever a tray is opened, so the service must take a new height baseline after every "seated" signal (impact on T-0059) |
 | TH-Y4 | Seated switch | never reads seated with the tray 0.5 mm or more out | — | A tray left ajar is outside TH-Y1 and must stop the job |
-| TH-Y5 | Front-edge droop, fully out, 100 cards on it | ≤ 1.0 mm, and it closes without being lifted | — | Must not foul the bin below (ADR-0015) |
+| TH-Y5 | Front-edge droop, fully out, 100 cards on it (B-002 step 25) | **under 1.5 mm**, and it closes without being lifted | ≤ 1.0 mm | Changed to ADR-0016 (conflict 12): 1.5 mm is the sill clearance, the real limit; the design's own estimate is 0.93 mm, which the old 1.0 mm would have passed by 0.07 mm on assumed play |
+| TH-Y7 | Release force at the hook, and how far the tray pops by itself, with 0, 50 and 100 cards (B-002 step 24); release by the head lowering 1.5 mm (step 26) | under 150 g; pops at least 10 mm every time; 20 of 20 by the head | — (ADR-0016 steps 24 and 26) | ADR-0016's own pass marks, given a number here so the Record table has one source. 10 mm is enough to take hold of `[assumed]`; the design pops 18 mm full |
 | TH-Y6 | 100 pick-and-place cycles on a tray pocket, tray opened and closed every 10 | the limits of TH-P1 to TH-P6, scaled | — | The tray is a pocket that moves |
-| TH-C1 | B-003 coupon: 100 mm lengths | within ±0.20 mm | same | Kept. 0.2 % over a 216 mm bin is 0.43 mm, already over half the placing budget, so pocket positions should be calibrated per bin, not taken from CAD (impact on `fw`, `mech`) |
+| TH-C1 | B-003 coupon: 100 mm lengths | within ±0.20 mm | same | Kept. 0.2 % over a 216 mm bin is 0.43 mm, already over half the placing budget, so pocket positions are never taken from CAD: **every pocket is measured** by touch (ICD-03 section 6, T-0098: worst pocket 0.17 mm at the 95th percentile, about 25 min for the MVP `[derived from assumed]`). The coupon pocket is also what TH-H5 touches |
 | TH-C2 | B-003: the specification pocket takes one card flat and a stack of 15 | as written | same | Kept |
+| TH-J1a | B-005 shelf joint coupon: drop of the back edge with both pockets full (G_B − B_B) | under 0.30 mm | not set | Adopted as B-005 proposes it (T-0095, from mech's line in finding T-0093). 1.9 mm of room under the back edge; 0.30 mm leaves over 1.5 mm for creep, print error and the lift. Separates the shelf with working webs (about 0.09 mm expected) from one without (about 0.40 mm) `[derived from assumed: B-005]` |
+| TH-J1b | B-005: change at the rear row from empty to full (E_M − B_M) | under 0.10 mm | not set | Adopted. The pocket goes suspect at 0.15 mm (TH-H1); a bin filling must leave 0.05 mm of that for touch noise and the level table |
+| TH-J1c | B-005 after seven days full: back edge (G_B − D7_B); rear row empty to full again (E7_M − B7_M) | under 0.50 mm; under 0.10 mm | not set | Adopted. A slow settle is re-taken by calibration (ICD-03 section 6); a settle that eats a quarter of the room, or a swing that grows with creep, is not |
+| TH-V1 | A cover (ADR-0018): (a) pull to part one magnet pair through the drawn skin, read on a kitchen scale; (b) force to lift a lid plate off by its edge, one hand; (c) machine carried and tipped 15° with every cover on | (a) **at least 0.5 N a pair**; (b) **at most 15 N**; (c) no cover moves | — (ADR-0018 asks for one) | (a) A back cover needs 0.20 N from its two pairs when tipped 15°, so 0.10 N a pair is the edge (ADR-0018 "revisit" 3); 0.5 N is five times that, for the jolts of carrying `[assumed]`. Designed at 2.5 N a pair `[assumed: ADR-0018]`. (b) The lid is designed to lift at 7.0 N `[derived from assumed: ADR-0018]`; 15 N (about 1.5 kg on a hand scale) is what one hand lifts by an edge without bracing `[assumed]`. (a) on a coupon carrying one pair (proposed for B-003's next print, `cad`); (b), (c) on the first build |
+| TH-E1 | The Pi's supply and the 24 V supply switched on in either order, and each alone (B-002 step 30; risk RK-20) | In both orders Klipper reports ready without anything being unplugged, and `HOME` runs. With only the Pi powered: pump, valve and motor stay off and nothing on the board is warm after 5 min. With only the board powered: outputs stay off | not set (ADR-0005 "check on the bench") | Whether the Pi back-powers the board's logic over USB is `[assumed]` harmless. The pass is "harmless, and it recovers by itself" |
 
 B-004 is a measurement with no pass mark; its thickness reading resets TH-H1.
+
+**What the shelf-joint coupon is and is not** (TH-J1a to c). The coupon is the end third of a bin, the softest part,
+and reads about 1.26 times what a whole bin does, so its lines are stricter than the machine's by about 0.06 mm at
+TH-J1a. The calipers' push biases TH-J1a towards passing by about 0.04 mm `[derived, rough: B-005]`. The two roughly
+cancel, so the lines are adopted as written; a near miss is a second look by `mech`, not an automatic redesign.
 
 ## 8. What each test can and cannot show
 
@@ -196,7 +283,7 @@ Upper limit on the true rate, with 95 % confidence, after seeing k events in n t
 | 0 in 100 | 3.0 % | A go-ahead (stage 1, B-001) |
 | 0 in 500 | 0.60 % | Permission to build the MVP |
 | 0 in 800 | 0.37 % | The same, a little firmer |
-| 0 in 1,500 | 0.20 % | TH-R1's target |
+| 0 in 1,500 | 0.20 % | TH-R1a's and TH-R1b's CI mark, which is their 1-in-500 target |
 | 1 in 3,000 | 0.16 % | — |
 | 0 in 3,000 | 0.10 % | A tenth of the way to the silent-error target |
 | 0 in 6,000 | 0.05 % | The stop target (1 in 2,000) |
@@ -209,20 +296,38 @@ MVP-level passes, proposed for the G4 packet (Tyler's gate; he decides what "wor
 | ID | Measurement | Pass |
 | --- | --- | --- |
 | TH-S1 | Three filing runs of 100 cards | each ≤ 30 min; at most 1 stop across the three |
-| TH-S2 | Cards filed in those runs: confident and wrong; sent to review | ≤ 1 of 300; ≤ 30 of 300 |
+| TH-S2 | Cards filed in those runs: wrong name or wrong printing reported as certain; `none`; `name_only` | ≤ 1 of 300; ≤ 15 of 300; recorded, with the true printing in the list every time |
 | TH-S3 | Hand audit of every pocket against the catalog after the first 3,000 moves | 0 cards in a wrong place in a pocket not marked suspect |
 | TH-S4 | Stops needing a person in those 3,000 moves | ≤ 3 (1.5 expected at the target) |
 | TH-S5 | One first pull of a 60-card or 100-card deck, started and left | finished or reported within 10 h; every card not delivered is named |
 
-## 9. Edits this page asks of other lanes' files
+## 9. Bench status words
 
-Not made here (they are outside this task's outputs); each is one line in a bench request.
+The first line of every bench request ends `Status: <word>`. The blueprint panel reads that word and shows a part
+as **proven** when it contains "pass" (`demo/build.py`). So the word is defined here, and "pass" may appear in a
+`Status:` line only in the form `passed`.
 
-- **B-002 Record table**: replace thresholds by TH-P1 to TH-P14 and TH-T4; change "picks failing after one retry"
-  to "after three attempts" and add a first-try-miss count; replace the touch-height row by TH-H2 (standard
-  deviation, cup empty and with a card).
-- **B-002 new steps**: TH-H3 (20 touches with one card and 20 with two on the cup); the same 10 cards picked 200
-  times each for TH-P8 (also asked by finding T-0002); TH-Y1 to TH-Y6 once a tray exists (T-0064, T-0065).
-- **B-001 Record table**: B1 becomes TH-R3; B3 gains the ordinary-card limit; B5 gains the 6 s slowest.
-- **ADR-0002**: trigger 3 "after one retry" → "after three attempts"; trigger 5 "±0.10 mm" → "0.050 mm standard deviation".
-- **ICD-05 section 3.6**: the mismatch threshold is 0.15 mm (TH-H1).
+| Word | Meaning | Who sets it |
+| --- | --- | --- |
+| `requested` | Written; not run, or not finished | The task that writes the request |
+| `results in` | Tyler has filled in Results; nobody has compared them with the Record table yet | Tyler, or the session he tells |
+| `passed` | **Every** row of the Record table that has a pass mark is met, in every stage of the request, and the numbers are in Results | The synthesizer or a human-assist session, never the worker whose design is being tested |
+| `failed` | At least one row with a pass mark is missed, and the rework has not been re-run | Same |
+| `measured` | For a request with no pass marks (B-004): the numbers are in | Same |
+
+A request with stages (B-002) carries a second line, `Stages:`, saying where each stage stands in plain words
+("stage 1 met its marks on 2026-12-20"). The `Status:` word stays `requested` until the last stage is in, so a
+stage 1 result cannot turn the lift, mast and cart green. A "record only" row never fails a request.
+
+## 10. Edits this page asked of other files
+
+Made by T-0113: B-002 steps 4, 11, 12, 29 and new steps 11b, 33 and 34, its Record tables, the head-geometry push,
+and a travel check of stage 2 against the machine's own lift parts; B-001's TH-R2b cell (≤ 25 of 40). Proposed, not
+made, outside this lane: `lanes/mech/section_check.py` line 183 compares with 0.1525 mm where TH-H1 is 0.15 mm
+(ICD-05 section 3.6 uses 0.15) → `mech`; a magnet pair on B-003's next coupon for TH-V1 (a) → `cad`; the track's
+speed and acceleration measured on the first build, before TH-S1 → `docs` (build guide) and `fw`.
+
+Made by T-0090: B-001's and B-002's Record tables, steps and parts tables; ADR-0002 triggers 3 and 5. Still open,
+outside this lane: **ICD-05 section 3.6** (the mismatch threshold is 0.15 mm, TH-H1); **ICD-01 section 5** (its note
+"`qa` proposes ±0.25 and 1.0" can go: this page now agrees with it); **ADR-0016 step 23** (its pass "within 0.6 mm
+in total" is the design target; the bench pass is ±0.7 mm, TH-Y1).

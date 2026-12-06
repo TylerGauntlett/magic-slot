@@ -132,13 +132,16 @@ half-turn at 40 mm bend radius (126 mm) [assumed].
 - Simulation cannot stand in for any of this: suction, friction and card curl are contact physics.
 
 **We go to a roller feeder (ADR-0001 option D) instead if**, after two rounds of post, lip and vacuum-level
-changes in B-002, any of these still holds over a 500-cycle run [thresholds assumed; `qa` confirms in T-0020]:
+changes in B-002, any of these still holds over a 500-cycle run [thresholds assumed; set by `qa` in
+`lanes/qa/thresholds.md` section 4; triggers 3 and 5 reworded by T-0090, 2026-12-04]:
 
 1. any **undetected** double pick (one that neither the vacuum sensor nor the stack-height check flags);
 2. raw double picks above 2 % (more than 10 in 500), even if all are detected, because recovery time then dominates retrieval;
-3. picks that fail after one retry above 1 % (more than 5 in 500);
+3. more than 5 picks in 500 still failing after three attempts (the bench pass is at most 1, TH-P4; between 2 and 5 the head is reworked, not the concept);
 4. any card creased, edge-damaged or left with a visible mark by the cup, posts or lip;
-5. touch-height repeatability worse than ±0.10 mm, which would make D3 unable to see a 0.305 mm card.
+5. touch-height repeatability worse than 0.050 mm standard deviation over 50 touches (TH-H2), which would make D3 unable
+   to tell a 0.305 mm card from noise: at that noise a deck pull wrongly marks about 18 pockets suspect
+   `[derived: lanes/qa/thresholds_calc.py §9]`. The old wording, ±0.10 mm, was a range and let a noisier head through.
 
 A clean 500-cycle run only bounds the true failure rate below about 0.6 % at 95 % confidence (rule of three,
 3/500), so passing B-002 permits the MVP build; it does not prove catalog-grade reliability. The MVP's own

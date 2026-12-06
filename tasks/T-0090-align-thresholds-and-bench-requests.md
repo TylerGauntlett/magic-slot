@@ -3,12 +3,12 @@ id: T-0090
 title: Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 1
 depends_on: []
 needs: none
 outputs: [lanes/qa/thresholds.md, human/bench/B-001-recognition-bench.md, human/bench/B-002-pick-rig.md, docs/decisions/ADR-0002-pick-head.md, lanes/qa/findings/T-0090.md]
-claimed_by:
+claimed_by: R-20261204-1851-worker
 ---
 
 ## Goal

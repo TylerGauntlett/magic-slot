@@ -4,6 +4,12 @@ Status: **Rewritten 2026-12-04 by T-0066** to describe the machine as the lanes 
 The G0 baseline (v0, approved by Tyler on 2026-12-01) is the previous version of this file in git history
 (last commit 8b7995f); section 8 lists every difference. Since ADR-0014 the repo is agent-owned and changes to this
 file are listed for Tyler in `human/REVIEW.md` rather than approved first.
+**Changed 2026-12-05 by T-0125:** a touch screen on the machine (requirement R14, ADR-0025), on Tyler's words of
+2026-12-05: "an lcd attached to the machine that lets you see the catalog, similar to a 3d printer screen".
+**Changed 2026-12-05 by T-0155:** the wall grows one 1 × 2 column at a time from a 2 × 2 starter (requirements R10,
+R12, R15, R16, ADR-0027), on Tyler's words of 2026-12-05: "new ones can be added to the end ... connect together
+such that the rail is automatically extended and contained within the box ... detect how many boxes are connected".
+The track belt, the one-piece rails and growing upward leave the design.
 
 How settled each part is: the **form** (closed, stackable bins with trays) is Tyler's direction (ADR-0015). The
 concept (stacked pockets, one suction picker) was approved at G0 (ADR-0001). Everything else here comes from ADRs
@@ -22,8 +28,11 @@ the top of `README.md` shows the whole process and is the project's blueprint (A
 
 - **Card**: nominally 63 × 88 mm [verified: https://mtg.wiki/page/Card, 2026-12-01], but defined as 2.5 × 3.5 in = 63.5 × 88.9 mm [verified: https://draftsim.com/mtg-card-size/, 2026-12-01]. Anything a card goes into is designed for the larger size until bench request B-004 measures real cards (ADR-0012). 0.305 mm thick, 1.81 g [verified: https://mtg.wiki/page/Card, 2026-12-01].
 - **Bin**: a closed box like a large tissue box, 216 × 244 × 100 mm [assumed, ADR-0016], with 3 × 2 pockets in front and a 50 mm **corridor** along the back. It fits the A1's 256 × 256 × 256 mm build volume [verified: https://cdn.shopify.com/s/files/1/0635/8247/0318/files/A1_Spec_EN_1.pdf, 2026-12-01]. Bins stack and sit side by side; the corridors of a wall join into one enclosed shaft. The rear wall is a separate back panel per bin (finding `lanes/cad/findings/T-0065.md`).
-- **Base module** under the bins, 70 mm high [assumed]: the track rail, the pump and valve, the control board and the Pi. Whether it all fits is not yet shown (T-0089).
-- **Lift tower and end cap**: a floorless module 120 mm wide at the left end, where the retriever changes level, parks and homes, and a 50 mm cap at the right end [assumed, ADR-0016].
+- **Starter and add-on columns** (ADR-0027): the smallest machine is the **starter**, the lift tower plus two columns of two bins (2 × 2). Capacity grows by **add-on columns**, one bin wide and two high, pushed onto the right-hand end one at a time, up to four columns on one starter [derived, ADR-0027 section 4]. An add-on holds storage, its own 216 mm of both rails and its own length of the track's rack, and nothing wired except the sensors of its own covers. The first build is the starter plus one add-on.
+- **Base module** under each column, 70 mm high [assumed]: the track rail, the rack and the cable trough. The two bases of the starter also hold the pump and valve, the control board, the Pi and the power entry: about 270 cm² of parts on 349 cm² of floor [derived from assumed, ADR-0027 section 5]; T-0089 places them.
+- **Lift tower and end cap**: a floorless module 120 mm wide at the left end, where the retriever changes level, parks and homes, and a 50 mm cap at the right end [assumed, ADR-0016]. The cap is passive and moves to the new end when a column is added.
+- **Joint frame**: a fixed printed rib, about 20 mm wide, across the top and down the back at each column's right edge. It holds the ends of the top rail; lids and back covers sit between the ribs (ADR-0027 section 2).
+- **Screen**: a 5-inch touch panel on the front of the lift tower, upright, 91.5 × 143.4 mm [verified, ADR-0025], showing the same app the phone shows. Not drawn or mounted yet.
 - **Lid**: unbroken. The user never reaches inside in normal use (ADR-0015, requirement 5).
 - **Trays**: the feed, retrieved and reject piles sit on three trays that slide out of the front of one bin (the input/output bin), so a pile is loaded and taken outside the machine.
 - **Pockets are ordered stacks.** Cards are not physically sorted; the catalog knows each card's pocket and its depth in the stack.
@@ -34,7 +43,7 @@ Three ordinary motor-driven axes and one small suction cup (ADR-0002, ADR-0003, 
 
 | Axis | What moves | Drive | Travel, first build | Tag |
 | --- | --- | --- | --- | --- |
-| Track (X) | A cart carrying the mast, on one bought aluminium rail in the base | Toothed belt | 649 mm | [derived from assumed] ADR-0016 |
+| Track (X) | A cart carrying the mast, on a bought aluminium rail in the base, one length per column | A pinion on a motor riding the cart, on a rack printed into every base | 649 mm; 216 mm more or less per column | [derived from assumed] ADR-0016, ADR-0027 |
 | Lift (Z) | A carriage on the mast, which stands in the corridor | Leadscrew, 8 mm per turn; 2 mm per turn is the drop-in fallback | 141.3 mm | [derived] ADR-0016 |
 | Reach (Y) | The pick head, along a **fixed beam** that runs from the lift carriage over the pockets | Toothed belt | 117 mm | [derived] ADR-0016 |
 
@@ -63,13 +72,17 @@ peel posts on the head, a lip at the pocket mouth, and a check of the stack's he
 
 ### Size, capacity and speed
 
-| | First build (3 bins wide × 2 high) | With a third level | Tag |
-| --- | --- | --- | --- |
-| Outside, W × D × H | 818 × 244 × 273 mm | 818 × 244 × 373 mm | [derived from assumed] ADR-0016. The drawn lid and base are 250 mm deep; T-0067 settles which |
-| Pocket positions | 36 | 54 | [derived] 18 per level |
-| Kept back: 3 trays, 2 scratch, 2 for the photo station | 7 | 7 | [assumed] ICD-01 section 3 |
-| Storage pockets | 29 | 47 | [derived] |
-| Cards, every pocket full / at 85 % fill | 2,900 / about 2,465 | 4,700 / about 3,995 | [derived] at 100 cards per pocket [assumed] |
+| | Starter (2 × 2) | First build (starter + 1 column) | Largest (starter + 2) | Tag |
+| --- | --- | --- | --- | --- |
+| Outside, W × D × H | 602 × 247 × 275 mm | 818 × 247 × 275 mm | 1,034 × 247 × 275 mm | [derived from assumed] ADR-0016 Amendment 1, finding T-0124, ADR-0027 |
+| Pocket positions | 24 | 36 | 48 | [derived] 12 per column |
+| Kept back: 3 trays, 2 scratch, 2 for the photo station | 7 | 7 | 7 | [assumed] ICD-01 section 3; all in the first column |
+| Storage pockets | 17 | 29 | 41 | [derived] |
+| Cards, every pocket full / at 85 % fill | 1,700 / about 1,445 | 2,900 / about 2,465 | 4,100 / about 3,485 | [derived] at 100 cards per pocket [assumed] |
+
+Each add-on column adds 12 storage pockets: 1,200 cards full, about 1,020 at 85 % fill. The machine finds how many
+columns it has by driving the cart to the end cap and measuring the travel, and adds or sets aside their pockets in
+the catalog without anyone editing a setting (R16, ADR-0027 section 6).
 
 Known trade-off: dense and cheap, but retrieval is sequential. Targets, all `[assumed]` until B-002 measures a
 cycle (`lanes/qa/thresholds.md`): 18 s per filed card, so 100 cards in about 30 minutes; 15 s per pocket-to-pocket
@@ -84,6 +97,9 @@ https://www.magic-sorter.com/the-machine, 2026-12-01]); plan across 12–30 s un
 flowchart LR
   subgraph Phone["Phone or laptop"]
     UI[Web app]
+  end
+  subgraph Tower["Front of the lift tower"]
+    SCR[Touch screen:<br/>the same web app, full screen]
   end
   subgraph Pi["Raspberry Pi 4, in the base"]
     SVC[Service: catalog, planner,<br/>pick-and-place sequencing]
@@ -102,6 +118,7 @@ flowchart LR
     POCK[Printed pockets]
   end
   UI <-->|ICD-04| SVC
+  SCR <-->|display cable; a browser on the Pi, ICD-04| SVC
   SVC --- REC
   CAM -->|ICD-06| REC
   SVC -->|ICD-03, nine commands| KL
@@ -119,8 +136,8 @@ flowchart LR
 
 | Subsystem | Design | Lane | Decided in |
 | --- | --- | --- | --- |
-| Bins, back panels, lid, base, tower, cap, trays | Printed in pieces of at most 250 mm; bins snap together and bases are keyed; no screws between bins | `cad` (geometry from `mech`) | ADR-0015, ADR-0016, finding `lanes/cad/findings/T-0065.md` |
-| Track (X) | Belt; cart on wheels on one bought 2020 rail in the base, about 750 mm (length availability [assumed], T-0077). A second rail under the lid guides the mast top | `mech` | ADR-0003, ADR-0016 |
+| Bins, back covers, lids, bases, tower, cap, joint frames, trays | Printed in pieces of at most 250 mm; bins snap together; bases join sideways on pins and a latch, so a column is added from the right (ADR-0027) | `cad` (geometry from `mech`) | ADR-0015, ADR-0016, finding `lanes/cad/findings/T-0065.md` |
+| Track (X) | Rack and pinion: a rack of 69 teeth printed into each 216 mm base, a bought 20-tooth pinion on a motor riding the cart [assumed; bench request B-006 proposed]. Cart on wheels on a bought 2020 rail in the base; a second rail under the lid guides the mast top. Both rails are in column lengths (543 mm in the starter, 216 mm per add-on) that meet on a printed wedge rib | `mech` | ADR-0003, ADR-0016, ADR-0027 |
 | Lift (Z) | Leadscrew on a one-piece mast in the corridor; the lift must hold with power off (B-002 steps 19–20) | `mech` | ADR-0003, ADR-0016 |
 | Reach (Y) | Belt moving the head along a fixed beam inside a 15 mm band above the pocket walls | `mech` | ADR-0016 |
 | Pick head | Bellows cup, sprung plunger, contact switch, peel posts; lip at the pocket mouth; stack-height check | `mech` | ADR-0002 |
@@ -131,6 +148,7 @@ flowchart LR
 | Recognition | Card outline → deskew → perceptual hash against Scryfall images → reading the collector line. On 1,200 degraded real card images the name was right 99.8 % of the time and never confidently wrong, but the printing was confidently wrong for 9.2 % [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47286504729, 2026-12-04, finding `lanes/vision/findings/T-0058.md`]; T-0073 replaces the printing rule | `vision` | ICD-06 |
 | Service, catalog and planner | Sequences every pick and place; ordered list per pocket, append-only move log; plans digs and deck pulls | `app` | ICD-05, `lanes/app/RECORD.md` |
 | Companion app | Web app served by the Pi on the home network: add cards, search, retrieve, decks, review, export for Moxfield | `app` | `lanes/app/RECORD.md`, ICD-04 |
+| Screen on the machine | Raspberry Pi Touch Display 2, 5-inch, on the Pi's display socket, powered from the Pi; a full-screen browser on the Pi shows the companion app: status, search, start and stop a job, answer a prompt. The phone stays the way in for decklists, review and export | `app` (what it shows), `elec` (connection), `cad` (frame) | ADR-0025 |
 | Machine twin and the demo | A software copy of the machine with faults injected; the 3D demo is built from it and from the CAD parts | `sim` | ADR-0007, ADR-0017 |
 | Parts sourcing | Verified BOM with part IDs and substitutes | `bom` | `release/bom/bom.csv` |
 | Guides | Assembly, setup, user manual | `docs` | — |
@@ -158,11 +176,12 @@ between lanes and who settles each.
 2. **Pick rig** (F3, B-002). Stage 1: the cup on a hand-held handle, 100 picks (O-001). Stage 2: the head on the
    real lift over one pocket, 500 cycles (order O-002, not yet written). If a cup cannot lift exactly one card, the
    fallback is a roller feeder per pocket (ADR-0001, option D), which changes the pockets.
-3. **MVP** (F4): the first build above. Six bins, three bases, the tower and cap, one track rail, one two-level
-   mast. 29 storage pockets, about 2,900 cards when full **[assumed]**.
-4. **Expansion** (after release): a third level (a row of bins, a tower and cap segment, a longer mast and screw)
-   brings 47 storage pockets, about 3,995 cards at 85 % fill **[derived from assumed]**: the 4,000-card target (R6)
-   with nothing to spare.
+3. **MVP** (F4): the first build above, as the starter plus one add-on column (R12), so the first build proves
+   the joint, the rails meeting and the column count. Six bins, three bases, the tower and cap, three joint frames,
+   one two-level mast. 29 storage pockets, about 2,900 cards when full **[assumed]**.
+4. **Expansion** (after release): a second add-on column brings 41 storage pockets, 4,100 cards full and about
+   3,485 at 85 % fill **[derived from assumed]**. The 4,000-card target (R6) is met only with every pocket full;
+   a fifth column would need a different cable stowage (ADR-0027 section 4). Growing upward is out of scope (O-5).
 
 Virtual work does not wait for any stage: the twin, the demo, the CAD and the software run on `[assumed]` values
 until a bench result replaces them.
@@ -176,7 +195,7 @@ picks failing too often (RK-02), the stack-height check being too coarse (RK-04)
 
 ## 7. G0 decisions
 
-Recorded in `human/GATES.md`. Still in force: the 3 × 2 wall as the MVP, minutes per card accepted, stacked pockets
+Recorded in `human/GATES.md`. Still in force: the 3 × 2 wall as the MVP (now built as starter plus one add-on), minutes per card accepted, stacked pockets
 with one suction picker, no budget ceiling.
 
 ## 8. What changed since the G0 baseline
@@ -199,3 +218,6 @@ with one suction picker, no budget ceiling.
 | 31 storage pockets, about 2,600 cards; 49 and 4,165 with a third level | 29 and about 2,900 full; 47 and about 3,995 at 85 % fill | ICD-01 section 3 |
 | 12 s per move as the planning figure | Targets of 18 s per filed card and 15 s per move | `lanes/qa/thresholds.md`, Q-008 |
 | Top risks: eight rows here | `docs/risks.md` | finding `lanes/sys/findings/T-0002.md` |
+| No screen: the app on a phone or laptop only | A touch screen on the tower front showing the same app; the phone app stays (R14) | ADR-0025 (Tyler, 2026-12-05) |
+| Track: belt on one bought rail in the base (v1) | Rack printed into every base, pinion on a motor riding the cart; rails in column lengths | ADR-0027 (Tyler, O-5, 2026-12-05) |
+| Growth: longer rails and belt per added bin; a third level for 4,000 cards | A 2 × 2 starter plus 1 × 2 add-on columns, up to four columns; the machine counts them; growing upward out of scope | ADR-0027 (Tyler, O-5, 2026-12-05) |

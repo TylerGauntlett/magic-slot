@@ -3,12 +3,12 @@ id: T-0103
 title: Show every part of the full build in the blueprint: motors, drives, electronics, power and plumbing
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 0
 depends_on: []
 needs: none
 outputs: [demo/components.json, demo/build.py, demo/template.html, demo/preview-closed.png, demo/preview-xray.png, demo/tests/, lanes/demo/RECORD.md, lanes/demo/findings/T-0103.md]
-claimed_by:
+claimed_by: R-20261204-1819-worker
 ---
 
 ## Goal

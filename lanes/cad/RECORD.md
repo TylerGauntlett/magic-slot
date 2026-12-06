@@ -9,26 +9,76 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0805-worker-cad (T-0032). Decisions 1 to 3 rewritten by R-20261204-1506-worker-cad (T-0067)
 for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open above the pockets, track in the base.
 
+> **Status note (R-20261205-2131-synth, 2026-12-05).** Merged: T-0147. Drawn and in the blueprint: the mast cap with a two-bearing roller, drop-in sockets and end saddles, 800 mm rails, the 236 mm column (137 instances of 56 parts, 49 meshes; sweep 0 interferences). **ADR-0027 (merged the same run) cuts the rails into per-column pieces and moves sockets, stops and saddles into each column: T-0167, after mech's T-0166.** The cap, roller and column should survive. To draw next: the reach guide (T-0168, after T-0164); Amendment 4's tray hold after T-0165.
+
+> **Status note (R-20261205-1745-worker-cad, T-0147, 2026-12-05).** Tyler's override O-3 is drawn (ADR-0016 Amendment 2):
+> **a printed mast cap (new part `mast_cap`, P-012 proposed) carries a roller of two MR52ZZ bearings on a 2 × 10 mm pin
+> that runs in the top guide rail's bottom slot**, and the blueprint shows it riding along the rail with the track. Both
+> rails are 800 mm and **drop straight down into open sockets**: a 40 mm socket with ledge, pad, web, snap and stop in each
+> top end segment (T-0121's rib in the rear slot is gone), an end saddle with a stop in each end base. The column is
+> 236 mm. Checked in CI: the follower touches the rear lip over the whole track travel and nothing else, the cap sits in
+> the column's slots, the tower socket's printing gusset clears the lift screw by 4.8 mm. **A lid now carries 2.3 kg**
+> `[derived from assumed]` (limited at its centre; 3.5 kg on its rear edge). The top guide's lever as drawn is 202.6 mm,
+> not 240, so the follower's give uses 0.54 of TH-H2 (was "under half"): finding T-0147.
+
+> **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0124 (the covers, O-1). Review: sensor seats are not drawn (after T-0071); the lid boss sits 1 mm from Amendment 2's socket and the lid's load limit is nearer 2.2 kg (T-0147 amended; ADR-0018 is amended by T-0153).
+
+> **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0112. The retriever is in the manifest as 19 `designed` envelopes riding their axes (93 instances of 50 parts, 43 meshes); a part file that is not in the manifest now fails the build. Still boxes the real parts must fit inside, not the parts. Next: T-0147 (the top-rail roller and sockets), T-0124 (covers, back in the queue), T-0144 (the screen's frame).
+
 > **Added by R-20261204-1828-synth (2026-12-04).** The retriever now exists as an envelope assembly (T-0068,
 > `cad/parts/retriever_envelope.py`): 584 part pairs checked at every pocket and the well, with and without a card,
 > no overlap; smallest clearance 0.2 mm (a held card past the separator lip, guided), 1.0 mm otherwise. The tower
 > (120 mm) and cap (50 mm) widths hold with 1.2 and 4.2 mm spare. It found four things ADR-0016 must change (mech,
 > T-0055 and T-0069) and a reach limit of 108.2 mm with a card held (fw, T-0109). Bought-part sizes in it are `[assumed]`.
 
+> **Status note (R-20261205-1546-worker, T-0124, 2026-12-05).** Tyler's override O-1 is drawn (ADR-0018): the five
+> lid plates and three back covers (one per column, replacing six back panels) lift off, each on two pairs of 6 × 3 mm
+> magnets, 32 in all, retained against partners in printed keepers inside the top guide rail or in a boss on the top
+> end segments. **Lids are now 5 mm thick, so the machine is 275 mm tall (was 273).** Decision 1 gains "How the covers
+> come off". Finding T-0124 lists what ADR-0018 asked that could not be drawn as written (pair gap, overlapping seams,
+> the sensor).
+
+> **Status note (R-20261205-0802-synth, 2026-12-05).** Merged: T-0121. Land webs (3 mm) in every bin's lintel, section stiffness ×9.9 `[derived from assumed]`; top-only tower and cap segments carry the top rail's end seats; lids are rib-only; assembly prop P-011; B-005's coupon re-locked with the bin's own web. Review notes: without the travel rule 564 swept moves hit the webs (the finding says 5); at an 800 mm rail the seats engage 14 mm. `cad/bought/` now holds demo's models of bought parts (ADR-0026).
+
+> **Status note (R-20261205-0156-synth, 2026-12-05).** B-005 (shelf joint) is written and its coupon is in
+> `cad/coupons/` (T-0095). Tyler's overrides of 2026-12-05 change how covers are fixed (O-1, magnets: T-0124 after
+> T-0070) and ask for every part as it really is (O-4: T-0112, now P1, puts the drawn retriever in the manifest). The
+> demo page now consumes `assembly.json` directly (T-0080) and the collision sweep runs on every change here (T-0081).
+> 2020 slot opening is 6.0 mm, not 6.2 (T-0077).
+
+> **Status note (R-20261204-1903-synth, 2026-12-04).** New since the note below: `cad/assembly.py` exports an
+> assembly manifest and 17 meshes for the blueprint (T-0079; 35 parts, 80 instances, 12 not yet placed), with a
+> static interference test. The retriever is still placeholder boxes in it (T-0112). Writing the assembly guide
+> found that nothing drawn holds a window pane, pieces carry no ID or front mark, and the five lid plates are joined
+> only by the top guide rail's snaps (`lanes/docs/findings/T-0106.md`; lids are mech's T-0093).
+>
 > **Status note (R-20261204-1757-synth, 2026-12-04).** Decisions 1 to 3 are as drawn and checked in CI. Three things are still open
 > around them:
 > - The 3D demo and the twin still show the earlier shell (244 mm deep, solid sides, a push tab on the tray) until
 >   T-0080 draws the demo from these parts.
 > - Whether an upper bin stays on the front shelf (lintel and clips) is `mech`'s to confirm in T-0093; the sag
 >   figures are calculations on assumed PLA until bench request B-005 (T-0095) is printed and loaded.
-> - ADR-0016, ICD-01 and the mech report still say 244 mm (T-0093, T-0094).
+> - ICD-01 still says 244 mm (T-0094); ADR-0016 and the mech report say 247 since T-0093.
+> - **2026-12-05 (T-0093 merged):** `mech` kept the front shelf and added a 3 mm web on each land between front
+>   pockets, end seats for the top guide rail on the tower and cap, a 59 mm assembly prop, and a rule that a carried
+>   card crosses the wall only over the rear row. None is drawn yet: T-0121. B-005 must test the webbed joint.
+
+> **Status note (R-20261205-0156-worker, T-0121, 2026-12-05).** ADR-0016 Amendment 1 is drawn and checked in CI:
+> a 3 mm **web on each land between front pockets** (the neck's section is 9.9 times stiffer as drawn; the amendment
+> relies on 5.5), **end seats for the top guide rail** on new top tower and cap segments (`bin_tower_top`,
+> `bin_cap_top`; the lids now only steady the rail with plain ribs), and the **assembly prop P-011** (`bin_prop`).
+> Both CAD checks now sweep a held card along the wall only over the rear row, and fail if a card carried along the
+> front row would ever stop meeting a web. Status stays Proposed. Tyler's override O-3 (2026-12-05, PR #107: the top
+> rail must visibly do something) is not answered by this: the follower on the mast and the joints of both rails are
+> the next step (finding T-0121).
 
 ## Summary
 
 This lane turns the machine into printable parts, written as code and built by CI into print files that are rejected
-if they would not fit the A1. The whole printed shell of the 3 × 2 machine is now drawn as fifteen pieces, and CI
-assembles all 51 of them and checks that nothing overlaps, that the outside is 818 × 247 × 273 mm, that no side has
-an opening, and that nothing printed stands where the retriever travels. **Nothing has been printed**: every fit is
+if they would not fit the A1. The whole printed shell of the 3 × 2 machine is now drawn as eighteen distinct pieces, and CI
+assembles all 60 of them and checks that nothing overlaps, that the outside is 818 × 247 × 275 mm, that no side has
+an opening, that each of the eight magnetic covers comes off on its own, and that nothing printed stands where the
+retriever travels. **Nothing has been printed**: every fit is
 `[assumed]`. Look first at decision 2: because the retriever's beam now crosses from bin to bin, **an upper bin can
 only be held along its front edge**, like a shelf. That is drawn and it closes, but it is the weakest thing in this
 lane and it needs either a test print or a change in how the retriever moves.
@@ -37,12 +87,13 @@ lane and it needs either a test print or a change in how the retriever moves.
 
 ### 1. Overall form of the finished machine
 
-Chosen: closed, stackable bins on a base, under an unbroken lid (your direction, ADR-0015), with a slim lift tower
-at the left end and a cap at the right (ADR-0016). Front view, then a side view of one column with the front on
+Chosen: closed, stackable bins on a base, under a lid of five plates (your direction, ADR-0015), with a slim lift
+tower at the left end and a cap at the right (ADR-0016). The lid plates and the back wall lift off by hand, held by
+magnets (your override O-1, ADR-0018). Front view, then a side view of one column with the front on
 the left:
 
 ```
- ┌───────┬──────────────┬──────────────┬──────────────┬───┐  lid (5 pieces)
+ ┌───────┬──────────────┬──────────────┬──────────────┬───┐  lid (5 plates, lift off)
  │ lift  │ ▭ ▭ ▭ trays  │   window     │   window     │   │
  │ tower ├──────────────┼──────────────┼──────────────┤cap│  two levels of 100 mm
  │       │   window     │   window     │   window     │   │
@@ -51,11 +102,11 @@ the left:
  └───────┴──────────────┴──────────────┴──────────────┴───┘
    120        216             216            216        50   = 818 mm
 
-        ┌─────────────────────────────────┐  lid; the top guide rail hangs under it at the back
+        ┌─────────────────────────────────┐  lid plate: lies on the top guide rail at the back
         │▛▀▘ lintel                 ░░░░░░│
- trays ◀┤▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁   ░mast░│◀ back panel (separate piece)
-        │▛▀▘        beam travels    ░░░░░░│
- window ┤▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  corridor│◀ back panel
+ trays ◀┤▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁   ░mast░│◀ back cover: one per column,
+        │▛▀▘        beam travels    ░░░░░░│  base to lid, lifts off
+ window ┤▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  corridor│
         ├────────────────────┬────────────┤
         │ pump, valve, boards│ track rail │  base, open along the back from end to end
         └────────────────────┴────────────┘
@@ -64,23 +115,39 @@ the left:
 
 | | Value | Tag |
 | --- | --- | --- |
-| Outside of the MVP machine (3 bins wide, 2 high) | 818 × 247 × 273 mm | [measured on the assembled solids: `verify()` in `cad/parts/bin_shell.py`]; inputs [assumed], `simulation/twin/params.py` |
+| Outside of the MVP machine (3 bins wide, 2 high) | 818 × 247 × 275 mm | [measured on the assembled solids: `verify()` in `cad/parts/bin_shell.py`]; inputs [assumed], `simulation/twin/params.py` |
 | Width | 120 tower + 3 × 216 + 50 cap | [assumed] ADR-0016 |
-| Depth | 3 front wall + 194 pockets + 50 corridor, of which the last 3 is the back panel | [assumed]; ADR-0016 says 244 and T-0065 drew 250, see finding T-0067 |
-| Height | 70 base + 2 × 100 + 3 lid | [assumed] ADR-0016 |
+| Depth | 3 front wall + 194 pockets + 50 corridor, of which the last 3 is the back cover | [assumed]; ADR-0016 says 244 and T-0065 drew 250, see finding T-0067 |
+| Height | 70 base + 2 × 100 + 5 lid | [assumed] ADR-0016; lid 5 mm since T-0124 |
 | Largest printed piece | 216 × 247 × 71.6 mm (base) | [measured: `cad/manifest.lock.json`] |
 
 What differs from the concept sketched in ADR-0015, each forced by geometry:
 
-- **The rear wall is separate back panels, one per bin** (T-0065). The mast sweeps the whole corridor, so nothing can
-  join a bin to a wall behind it. The tower and cap are the exception: they are one U-shaped piece per level.
+- **The rear wall is separate back covers, one per column of bins, base to lid** (T-0065, ADR-0018). The mast sweeps
+  the whole corridor, so nothing can join a bin to a wall behind it. The tower and cap are the exception: they are
+  one U-shaped piece per level.
 - **A bin is no longer a closed box by itself** (ADR-0016, T-0067). Above its pockets it has only a front wall and a
   16 mm deep hollow beam behind it (the lintel). The machine is closed; a single bin is open at both sides and on top.
 - **The ends are closed** by the tower and the cap. CI looks through every side of the assembled machine and fails
   on any opening wider than about 2.5 mm.
 
-Why: it is what you asked for; the changes are the smallest that make it buildable. Evidence: findings T-0065 and
-T-0067. Judgment call? The form is yours; the back panel, the lintel and the 247 mm depth are judgment calls.
+**How the covers come off (your override O-1; ADR-0018, drawn by T-0124).** Eight pieces lift off by hand, with no
+tool and the machine still plugged in: the three lid plates and the tower and cap lids (straight up), and the three
+back covers (tilt the top back about the foot, lift off). Everything else carries something and stays.
+
+| | Drawn | Tag |
+| --- | --- | --- |
+| What holds a cover | Two pairs of 6 × 3 mm disc magnets per cover, 32 in the machine (one pack of 50). The magnets retain; they locate nothing and carry nothing | size [verified: apexmagnets.com, 2026-12-05]; register row S-041 proposed |
+| Lid plate | Lies on the bin's front and on the top guide rail's top face; a rib in the rail's slot locates it; a lip under its rear edge overlaps the back covers' heads on the inside. Its partner magnets sit in printed keepers under the rail slot's lips: 2.1 mm apart, about 2.8 N a pair; 8.8 N to lift a lid | [derived from assumed: `lanes/cad/magnet_pull.py`] |
+| Back cover | Stands on the base's rear wall, on two tongues; two bosses at its head bear on the rail's back face, with magnets opposite keepers in the rail's rear slot; stops 1.0 mm under the lid, so the lid never lands on it; 5.5 N to pull off | [measured in CAD]; force [derived from assumed] |
+| Tower and cap lids | Lie on their segment's walls; partners in a boss on the outer wall, 1.0 mm apart; about 12 N to lift | [derived from assumed] |
+| Seams between back covers | Plain butt joints with a 0.4 mm slit: an overlap would trap one neighbour | [measured in CAD] |
+| What may stand on a lid | 2.7 kg at its middle, long term, before it touches the beam below (lids are 5 mm thick for this and for the magnets) | [derived from assumed PLA stiffness] |
+| A cover off | A sensor loop stops motion (ADR-0018); its seat waits on elec choosing the sensor: next to a fixed magnet a reed is always closed (finding T-0124) | — |
+
+Why: it is what you asked for; the changes are the smallest that make it buildable. Evidence: findings T-0065,
+T-0067 and T-0124. Judgment call? The form is yours; the back cover, the lintel, the 247 mm depth, the 5 mm lid and
+where the magnets sit are judgment calls.
 
 ### 2. Bin shape and how the wall grows
 
@@ -96,17 +163,19 @@ front edge down. No screws, no tools.
 
 | How it grows | Joint | Tag |
 | --- | --- | --- |
-| Upward | The bin above sits on the lintel, located by two tongues, held down by three wedge clips (about 75 N of pull between them with every pocket full) | [derived from assumed]; not printed |
+| Upward | The bin above sits on the lintel, located by two tongues, held down by three wedge clips (about 75 N of pull between them with every pocket full). A 3 mm web on each land between front pockets ties the thin neck under the lintel to the lintel. A loose printed prop (P-011) holds the bin level while its clips go in | [derived from assumed]; not printed. B-005 tests it |
 | Sideways | Bins touch; neighbouring bases are tied by two printed bow-tie keys per seam. Pocket spacing stays 72 mm across bins. Take off the cap, add base, bins, panels and lid, put the cap back | [assumed] |
-| Corridor | A back panel behind each new bin; the lid goes on last and holds them | [assumed] |
-| The two bought rails | The track rail drops onto two saddles in each base and lines the bases up; the top guide rail snaps into seats under each lid piece and lines the lids up | slot sizes of the rail [assumed], not looked up |
+| Corridor | A back cover behind each new column, on the base's rear wall and held to the top guide rail by magnets; it goes on last. A third level makes it 300 mm: an extension is joined to it for good (ADR-0018) | [assumed] |
+| The two bought rails | The track rail drops onto two saddles in each base and lines the bases up. The top guide rail (808 mm) lies on two end seats, in the top tower and top cap segments, keyed into its rear slot; the mast pushes it back against them. Ribs under each lid piece only steady it | slot sizes of the rail [assumed], not looked up |
 
-**The weak point, stated plainly.** A full upper bin (600 cards) hangs about 0.4 mm at its back edge, 0.7 mm if PLA
-creeps to half its stiffness, and moves about 0.2 mm between empty and full `[derived: `shelf_sag()`; PLA stiffness
-assumed]`. The room under it is 1.9 mm, so it clears, but 0.2 mm is two thirds of a card, and the machine counts
-cards by height. This is arithmetic, not a measurement. Two ways out are proposed in finding T-0067: a test print of
-one joint, and a rule that the retriever only travels along the wall with its head over the back row, which would
-allow posts between the pockets and cut the sag to under 0.1 mm.
+**The weak point, stated plainly.** Without the webs a full upper bin (600 cards) would hang about 0.4 mm at its
+back edge, 0.7 mm if PLA creeps to half its stiffness, and move about 0.2 mm between empty and full: two thirds of a
+card, and the machine counts cards by height. With the webs (ADR-0016 Amendment 1, drawn by T-0121) the drawn neck
+section is 9.9 times stiffer; taking only 5.5 of that, the back edge hangs about 0.13 mm after creep
+`[derived: shelf_sag() and neck_second_moment(); PLA stiffness assumed]`. The webs stand where a card carried along
+the front row would pass, so **a card on the cup crosses the wall only over the rear row** (the travel rule, firmware
+T-0122, twin T-0123). This is arithmetic, not a measurement: bench request B-005 (T-0095) prints one bin column and
+loads it with real cards.
 
 The pocket inside is 64.9 × 90.3 mm for a 63.5 × 88.9 mm card, with a 2.5 mm funnel at its mouth `[measured on the
 built solid: finding T-0057]`. A tray slides 97 mm out of the front so the whole pile is outside the machine; it
@@ -119,27 +188,32 @@ path that CI checks. Evidence: findings T-0057, T-0065, T-0067. Judgment call? Y
 ### 3. Materials, number of distinct printed parts, print time and filament
 
 Chosen: **PLA** throughout, PETG only where heat matters (near motors and the camera, RK-11); that list is not yet
-drawn up. Fifteen distinct printed pieces for the shell; the pick head (T-0060) and photo station (T-0061) add more.
+drawn up. Eighteen distinct printed pieces for the shell, plus the assembly prop; the pick head (T-0060) and photo
+station (T-0061) add more.
 
 | Piece | Per MVP machine | Solid volume each |
 | --- | --- | --- |
-| Storage bin | 5 | 454 cm³ |
-| Input/output bin | 1 | 392 cm³ |
+| Storage bin | 5 | 455 cm³ |
+| Input/output bin | 1 | 393 cm³ |
 | Tray | 3 | 34 cm³ |
-| Back panel | 6 | 65 cm³ |
-| Lid | 3 | 160 cm³ |
+| Back cover (one per column) | 3 | 129 cm³ |
+| Lid | 3 | 268 cm³ |
 | Base | 3 | 346 cm³ |
 | Base key | 8 | 0.4 cm³ |
 | Window pane (clear) | 5 | 7 cm³ |
 | Wedge clip | 9 | 0.1 cm³ |
-| Tower segment | 2 | 144 cm³ |
-| Tower lid | 1 | 88 cm³ |
+| Tower segment (lower) | 1 | 144 cm³ |
+| Tower segment, top: with the rail's end seat and the lid's magnet boss | 1 | 147 cm³ |
+| Tower lid | 1 | 147 cm³ |
 | Tower base | 1 | 236 cm³ |
-| Cap segment | 2 | 102 cm³ |
-| Cap lid | 1 | 37 cm³ |
+| Cap segment (lower) | 1 | 102 cm³ |
+| Cap segment, top: with the rail's end seat and the lid's magnet boss | 1 | 105 cm³ |
+| Cap lid | 1 | 61 cm³ |
 | Cap base | 1 | 156 cm³ |
+| Magnet keeper (inside the top guide rail) | 12 | 0.4 cm³ |
+| Assembly prop P-011 (a tool, not in the machine) | 1 | 51 cm³ |
 
-Volumes `[measured: cad/manifest.lock.json]`. 51 pieces, about 5.7 litres if printed solid, which would be 7.1 kg of
+Volumes `[measured: cad/manifest.lock.json]`. 60 pieces, about 6.1 litres if printed solid, which would be 7.6 kg of
 PLA at 1.24 g/cm³ `[derived; density assumed]`; real prints use infill and will be well under that. **Print time and
 real filament use are not known**: no slicer runs in CI yet. About twenty of the pieces are large, so expect days of
 printing, not hours `[assumed]`.
@@ -155,7 +229,8 @@ T-0067. Judgment call? Yes (C-09).
 - The window's size and position, and whether its pane is printed or cut from sheet.
 - Tray internals: runner section, tail length, how it latches.
 - Ports, saddles and mounts inside the base; how pieces are split into files; print orientation and settings.
-- Whether the back panel sits inside the 50 mm corridor (247 mm deep, as drawn) or behind it (250 mm).
+- Whether the back cover sits inside the 50 mm corridor (247 mm deep, as drawn) or behind it (250 mm).
+- Where the cover magnets sit, the keepers' shape, the gaps of the pairs, lid thickness within a few millimetres.
 
 ## Would need re-approval
 
@@ -163,7 +238,8 @@ T-0067. Judgment call? Yes (C-09).
 - The feed, retrieved or reject pile no longer coming out to you at the front.
 - A change in bin footprint or level height that Tyler would see: pockets per bin, cards per pocket, 216 × 247 × 100 mm.
 - The tower or the cap getting wider, or a second tower.
-- A lid that is no longer unbroken, or bins that need tools or fasteners to stack.
+- More or other pieces coming off than the five lid plates and three back covers, a cover that needs a tool, or bins
+  that need tools or fasteners to stack.
 - Posts, rails or brackets that show from outside, if the shelf joint turns out too soft.
 - A printed piece that needs a printer larger than the A1, or a main material other than PLA.
 - More than about twenty distinct printed pieces for the whole machine (the shell is fifteen; the earlier limit of
@@ -178,6 +254,7 @@ T-0067. Judgment call? Yes (C-09).
 - `lanes/cad/findings/T-0013.md` and `human/bench/B-003-tolerance-coupon.md` — tolerance test print.
 - `lanes/cad/findings/T-0057.md` — pocket mouth.
 - `lanes/cad/findings/T-0065.md` — bin, tray, back panel, lid, base.
+- `docs/decisions/ADR-0018-access-for-jams.md` and `lanes/cad/findings/T-0124.md` — the covers that lift off and their magnets.
 - `lanes/cad/findings/T-0067.md` — open sides, lintel and clips, tower, cap, trough, rail seats, the assembled wall.
 
 ## What is proven, and how
@@ -188,10 +265,11 @@ T-0067. Judgment call? Yes (C-09).
 | A part over 250 mm, or one whose shape changed without the lock, is rejected | `cad/tests/test_build.py`, run by CI |
 | A 2.5 mm lead-in fits the 72 × 97 mm pitch at 0.7 mm clearance; a card 3.0 mm off centre still enters | Measured on the built solid (finding T-0057) |
 | All fifteen pieces are at most 250 mm and one valid solid each | CI job `cad` |
-| The 51 pieces of the MVP machine fit together with no overlap; the outside is 818 × 247 × 273 mm | `verify()` in `cad/parts/bin_shell.py`, on every build: 66 touching pairs intersected |
+| The 60 pieces of the MVP machine (and its 32 cover magnets) fit together with no overlap; the outside is 818 × 247 × 275 mm | `verify()` in `cad/parts/bin_shell.py`, on every build: 69 touching pairs intersected |
 | The machine is closed on all six sides | Same: straight lines of sight through each wall, ignoring slits under 1 mm. Removing one pane, tray or lid makes it fail (finding T-0067) |
 | Nothing printed stands in the beam's sweep, the corridor, the tower well or the track trough; the rail seats fit a 2020 rail as assumed | Same; the push tab T-0065 drew on the tray would fail this check |
 | Trays line up with the twin's feed, retrieved and reject pockets; an open tray clears the bin below | Same (T-0065) |
+| Each of the eight covers comes off with the others in place, touches only fixed pieces, and no magnet is in a load-bearing piece; a back cover stops 1.0 mm under the lid | Same (T-0124); `cad/tests/test_covers.py` shows the closure check fails with a back cover missing |
 
 Not proven by any of this: that printed parts fit, slide, wedge or stay stiff. The shelf joint in particular is a
 calculation on assumed plastic. Only a print can show that.
@@ -201,10 +279,14 @@ calculation on assumed plastic. Only a print can show that.
 | Call | Chose | Alternative | Cost to switch |
 | --- | --- | --- | --- |
 | Filament (C-09) | PLA; PETG only where heat matters | All PETG | Reprint; no design change |
-| Rear wall | Separate back panel per bin | One tall panel per column | One part; bins unchanged |
+| Rear wall | One back cover per column, base to lid (ADR-0018 made it so; T-0124 drew it) | A panel per bin (needs something fixed half way up, which the mast's sweep forbids) | One part; bins unchanged |
+| Lid thickness (T-0124) | 5 mm: holds a magnet from below, takes 2.7 kg on top; 275 mm tall | 3 mm with thinner magnets, about 0.5 kg on top | One constant; reprint five lids |
+| Cover magnets (T-0124) | Partners behind the rail slot's lips, 2.1 mm apart (2.8 N a pair) | Partner in the slot opening, magnet on steel | Keeper and two constants |
+| Back cover seams (T-0124) | Butt joints, 0.4 mm slit | Overlaps (trap a neighbour); a fixed stile at each seam | A few lines |
 | Bin sides | Open above the pockets, as ADR-0016 needs | None with a fixed beam | — |
-| What carries an upper bin | Front lintel and three wedge clips: a shelf | Posts between pockets with a travel rule for the retriever; or a bought rail under each upper level | One function in `bin_shell.py`; the travel rule touches firmware and the twin |
-| Outside depth | 247 mm: back panel inside the 50 mm corridor | 250 mm (panel behind the corridor, 3 mm more room for the mast) | One constant |
+| What carries an upper bin | Front lintel and three wedge clips, a 3 mm web on each land between front pockets, and the travel rule (mech, ADR-0016 Amendment 1) | The shelf without webs and no rule | One function in `bin_shell.py`; the rule is in firmware and the twin |
+| What holds the top guide rail (T-0121) | A pad and a rib into the rail's rear slot, in each top end segment; ribs (no snaps) under the lids | Snaps at the ends; a pin in the rail's end bore | Two functions; two pieces |
+| Outside depth | 247 mm: back cover inside the 50 mm corridor | 250 mm (panel behind the corridor, 3 mm more room for the mast) | One constant |
 | Tray push tab | Removed | Keep it and carry cards higher | One line; costs level height |
 | End modules | One U-shaped piece per level, rear wall included | Front, side and rear as flat panels | Three part functions |
 | Joining bins sideways | Keys between bases only | Wider bins with their own joints | Changes pocket positions; twin and demo follow |
@@ -219,14 +301,13 @@ Detail in findings T-0065 and T-0067.
 - **B-003, tolerance coupon** — can be printed now with nothing to buy. Until it reports, every clearance is `[assumed]`
   (0.2 to 0.7 mm depending on the fit) and no scale correction is applied.
 - **B-004, measure cards** — until it reports, parts use a 63.5 × 88.9 mm card `[assumed]`.
-- **The shelf joint** — no bench request exists yet; finding T-0067 proposes one (two bins, three clips, a kilogram
-  of cards, a ruler at the back edge).
+- **The shelf joint** — B-005 (T-0095, in review): one bin column of each of two bins, loaded with 200 cards.
 - No order is needed by this lane. Filament for the full machine will be an order line once a slicer gives real figures.
 
 ## Missing decisions (each is a proposed task, not a question)
 
-- Whether the shelf joint is stiff enough, or the retriever gets a travel rule so posts can carry the back of each
-  bin (proposed in finding T-0067, for `mech`).
+- The follower that rides the top guide rail and how both rails meet their seats, drawn as real parts (Tyler's
+  override O-3, 2026-12-05; proposed in finding T-0121).
 - Print time, filament and supports per piece: add a slicer step to CI (proposed in finding T-0012).
 - A test print of the joints: lintel and clips, runner in tunnel, key, rail seats (proposed in findings T-0065, T-0067).
 - Mounts in the base for pump, valve, boards, the track motor and the belt idler; the barrel-jack hole.

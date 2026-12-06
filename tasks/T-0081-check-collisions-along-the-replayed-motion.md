@@ -3,12 +3,12 @@ id: T-0081
 title: Check collisions along the replayed motion in CI
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 0
 depends_on: [T-0079, T-0068]
 needs: none
-outputs: [simulation/blueprint/collide.py, .github/workflows/demo.yml, lanes/sim/findings/T-0081.md]
-claimed_by:
+outputs: [simulation/blueprint/collide.py, simulation/blueprint/test_collide.py, .github/workflows/demo.yml, demo/build.py, demo/README.md, lanes/demo/findings/T-0081.md]
+claimed_by: R-20261205-0126-worker
 ---
 
 ## Goal
@@ -23,11 +23,11 @@ Prove the replay is possible. Sweep the retriever's real geometry (mast, carriag
 
 ## Acceptance criteria
 
-- [ ] A test reintroduces the ADR-0015 retract-into-corridor move and the check fails on it
-- [ ] Clearance margins are reported per move class (travel, plunge, level change, tray release), smallest first
-- [ ] Runs in CI in under 5 minutes
-- [ ] `python3 demo/build.py --check` and the `demo` CI job pass; README pictures regenerated if the picture changed
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] A test reintroduces the ADR-0015 retract-into-corridor move and the check fails on it
+- [x] Clearance margins are reported per move class (travel, plunge, level change, tray release), smallest first
+- [x] Runs in CI in under 5 minutes
+- [x] `python3 demo/build.py --check` and the `demo` CI job pass; README pictures regenerated if the picture changed
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

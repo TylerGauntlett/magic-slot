@@ -3,12 +3,12 @@ id: T-0038
 title: Draft the docs lane architecture record
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 1
 depends_on: [T-0021]
 needs: none
 outputs: [lanes/docs/RECORD.md]
-claimed_by:
+claimed_by: R-20261204-1842-worker
 ---
 
 ## Goal

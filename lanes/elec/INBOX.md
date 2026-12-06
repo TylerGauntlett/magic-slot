@@ -30,3 +30,24 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0067: no mounts are drawn yet for boards, track motor or barrel jack; cad needs their envelopes. The cable port is 60 × 20 mm, in front of the trough → see `lanes/cad/findings/T-0067.md`
 - from T-0063: the twin gives one seated signal per tray; ICD-02's single loop cannot say which tray is out (conflict 5, T-0071) → see `lanes/sim/findings/T-0063.md`
 - from T-0034: 1.0 A per motor is taken from ICD-02; a shorter idle timeout (600 s `[assumed]`) is the cheap lever if T-0089 finds the base runs warm. Your report line 223 says O-001 carries one motor: it does not (added to T-0052) → see `lanes/fw/findings/T-0034.md`
+- from T-0103: the base layout drawn (Pi front-left, board beside it, pump and valve right) is a proposal for T-0089 and T-0087; nothing fixed may enter the trough behind the bins because the lift motor sweeps it; the Z home switch, lights regulator and connectors are open; DC jack drawn in the end cap's back wall → see `lanes/demo/findings/T-0103.md`
+- from T-0090: B-002 stage 1 measures pump and valve current straight off the adapter; the 5 V source for the bench light strip is still open; RK-20 has its bench step (T-0052) → see `lanes/qa/findings/T-0090.md`
+- from T-0038: the guides' no-solder promise rests on your three doubtful parts (T-0087) → see `lanes/docs/RECORD.md`
+- from T-0093: a lift stalled on a stack (failed cup switch) gives 139 N at the cup on 59 N cm and screw efficiency 0.3 `[assumed]`: set and justify a lift motor current limit with `fw` (T-0052) → see `lanes/mech/findings/T-0093.md`
+- from T-0080: the base electronics are bought parts in `components.json` and no longer rows of the panel's part table → see `lanes/demo/findings/T-0080.md`
+- from Tyler's override O-2 (2026-12-05): a screen on the machine; its power and connection to the Pi follow ADR-0025 (T-0125). O-1: whether a removed cover must be sensed is T-0070's call → see `human/REVIEW.md` section 0
+- from T-0110: the X home switch moved off cad's track motor placeholder to the rear of the rail (Y 186, Z −20); the base layout is unchanged → see `lanes/demo/findings/T-0110.md`
+- from T-0127: the lights regulator is not chosen and stays an envelope until you name it; wire gauges (T-0087) hold up the wires' models → see `lanes/demo/findings/T-0127.md`
+- from T-0070: a cover loop of eight reed sensors on one input (T-0071 amended); show the sensor can see a cover leave → see `lanes/mech/findings/T-0070.md`
+- from T-0125: ICD-02 gains DSI, 5 V and ground (not pin 6), about 1.4 W (T-0142) → see `lanes/sys/findings/T-0125.md`
+- from T-0126: check reed sensors against neighbouring magnets (T-0071 amended); current limit with 67 N on the follower (T-0052 amended) → see `lanes/mech/findings/T-0126.md`
+- from T-0124: a reed sensor beside a fixed magnet pair is always closed: the cover loop needs a third sensing magnet and a small reed or Hall sensor, and wires must pass six keepers (T-0071 amended) → see `lanes/cad/findings/T-0124.md`
+- from T-0133: the Z-home switch lever has about 1.9 mm of room under an `[assumed]` datum (T-0071 amended; datum re-read in T-0151) → see `lanes/demo/findings/T-0133.md`
+- from T-0141: the cover loop is the real guard on restart moves; the service will check it before the first recovery move → see `lanes/app/findings/T-0141.md`
+- from T-0042: the camera model puts the card's short ends at 0.37 of edge light with the strips as placed `[assumed]`; B-001's evenness check may fail (T-0088 amended; evening the light is proposed, not yet a task) → see `lanes/sim/findings/T-0042.md`
+- from T-0142, T-0052 (review): `pi_reach.py` has no 457 mm row and an unstated X limit; `lift_current.py` searches codes Klipper never picks; the cable is Adafruit 1730; RECORD lines still say limits unread; ICD-02's supply row was corrected by the synthesizer (T-0159) → see `sync/runs/R-20261205-1809-synth.md`
+- from T-0149: the pump's continuous duty is `[assumed]`; the measurement goes on B-002 (T-0161) → see `lanes/app/findings/T-0149.md`
+- from T-0155: track motor rides the cart (lead in the track loop), a wall-end switch input, the cover loop through two contacts per joint, the jack in base 2 (T-0071 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0069: three tray seated switches, one input each (T-0071 amended) → see `lanes/mech/findings/T-0069.md`
+- from T-0055: the reach motor becomes a NEMA 11, 0.67 A; ADR-0005 says one NEMA 17 per axis → see `lanes/mech/findings/T-0055.md`
+- from T-0043: ADR-0008's `Inputs` port reads the tray line as one bit and the vacuum on the Pi; ICD-02's tray semantics will follow → see `lanes/sim/findings/T-0043.md`

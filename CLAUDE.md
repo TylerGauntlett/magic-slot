@@ -22,7 +22,8 @@ session starts cold and gets all context from files here.
   split). `needs: human:…` does not exist any more.
 - **The whole repo is agent-owned** (Tyler, G0). The synthesizer may merge any passing PR, including changes to
   requirements, architecture and ADRs, and ticks the agent gates G1–G3 when their exit criteria are met. Three things
-  stay with Tyler: **spending money** (orders are proposals until he approves them in `human/REVIEW.md`),
+  stay with Tyler: **spending money** (orders are proposals until he approves them in `human/REVIEW.md`; he places none until the design is
+  integration tested and the plans are final, and does not want them shown as "awaiting approval"),
   **physical work** (print, buy, assemble, measure), and the human gates **G4, G5** and the lane-report ticks
   `L-<lane>`. None of these stops virtual work in any lane. Changes to `docs/REQUIREMENTS.md` or
   `docs/ARCHITECTURE.md` are listed in `human/REVIEW.md` so he sees them.
@@ -37,8 +38,8 @@ session starts cold and gets all context from files here.
   (how pieces connect, fits, internal structure, tuning) is incremental: decide it, record it, keep moving.
 - **Keep the blueprint truthful.** `demo/` turns the twin and the CAD parts into a 3D walk-through of the whole process
   (ADR-0014, ADR-0017). Its fidelity is geometric and kinematic truth checked by CI; no physics engine, no Blender. If your
-  change alters what the machine looks like or does, update the twin parameters or `demo/` so the demo still shows it,
-  and re-run `python3 demo/preview.py` so the pictures in `README.md` match.
+  change alters what the machine looks like or does, update the twin parameters or `demo/` so the demo still shows it.
+  CI renders the pictures: your pull request gets a before/after comment, and `main` re-renders the README's (T-0083).
 - **No phase jumping.** A task in phase `Fn` is workable only when gate `G(n-1)` is ticked in `human/GATES.md`.
 - **Evidence tags on every number that matters**: `[verified: <url>, <date>]`, `[measured: B-xxx]`,
   or `[assumed]`. Never present an assumption as fact. Prices and part availability must be verified by lookup, not recalled.

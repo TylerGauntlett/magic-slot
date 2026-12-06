@@ -35,3 +35,24 @@ Nobody can say what the finished machine costs: the register prices bench orders
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0037).
+
+## Amended by R-20261205-0802-synth (2026-12-05)
+
+- O-002's rows exist (T-0086). Read OpenBuilds' rail price per length through a GitHub Actions job (ladder rung 2) to decide between hand cuts, the US cutting service and pre-cut pieces. The belt idler has no register row (finding T-0127). Drawn against bought counts differ: S-015 two drawn links against ten bought, S-016 eight drawn against two, S-026 four entries against three. S-024's plate is 3 mm against ADR-0016's 6 mm. The top rail is drawn 808 mm; 800 mm is what is stocked pre-cut.
+
+## Amended by R-20261205-0916-synth (2026-12-05)
+
+- ADR-0018 (T-0070): add S-041 (6 × 3 mm N48 disc magnets, 50 for $10.99, read 2026-12-05 by T-0070 at apexmagnets.com; re-read it) and S-042 (eight reed sensors, once T-0071 names the part). Each new row needs an entry or exclusion in `demo/components.json`.
+
+## Amended by R-20261205-1516-synth (2026-12-05)
+
+- T-0126 (ADR-0016 Amendment 2) adds three bought parts with no row: two MR52ZZ bearings and a 2 × 10 mm dowel pin for the top-rail roller (stock unverified; the ADR says 'a few dollars', the finding 'under $20': read the price). S-023's cut list changes from 808 + 808 + 240 mm to 800 + 800 + 236 mm; 800 mm is sold pre-cut, so re-open C-127 (hand-cut 1.5 m bars against pre-cut pieces) with that.
+- The screen is T-0143's row; include it in the total. Tyler owns a 4 GB Pi 4, so no Pi upgrade line.
+
+## Amended by R-20261205-1624-synth (2026-12-05)
+
+- From T-0136 (merged) and its review: re-read S-024 ("Unavailable", third read) and S-020 ("On Demand") first; if S-024 is still unavailable swap to the named plate with wheels and price its M5 screws. Correct `lanes/bom/LANE.md` line 5 (next free IDs are S-043 and F-006) and `human/bench/B-002-pick-rig.md` lines 143 to 144 (S-011 now states 28 in Hg). From T-0124: S-041 is one pack of 50 for 32 magnets; twelve printed keepers need glue (name it). From T-0133: S-016 buys 2 springs where 8 are drawn. The motor page (S-026) and the M3 datasheet could not be re-read in review (fetch refused): read them through CI if a session cannot.
+
+## Amendment (R-20261205-2131-synth, 2026-12-05)
+
+**Parts decided since this task was written (none is a row yet):** two MR52ZZ bearings and one 2 × 10 mm dowel pin (T-0147; pages in `cad/bought/mr52zz.py`, `dowel.py`). **ADR-0027:** drop the track belt, its pulley and the cap idler from the "decided, no row yet" list; add the KHK SS1-20A pinion ($19.85 at Zoro on 2026-12-05, stock not shown: re-read), joint contacts (two per joint, three joints in the MVP; part chosen in T-0071), one more D2F from S-015's ten (8 used, 2 spare: check the count); S-023's cut list becomes 543 + 543 + 236 and 216 + 216 mm from the same two bars (the register says 808 and a 240 column; ignore the 800 mm figure in older notes); the add-on kit's total (about $6.34 of rail plus one contact pair per later column `[derived]`). The motor's place is open (T-0166): if it changes the pinion, follow it. **ADR-0016 Amendment 3 (T-0055):** the reach rail (PBC MR07-0150-1, $60.68; T-0164 may change it: read its finding first), one 1/8 × 1-1/4 in steel flat (Zoro sells two, $18.98), a NEMA 11 (11HS20-0674S, $10.27) which takes S-026 from 3 motors to 2, a 16-tooth pulley and idlers. **Amendment 4 (T-0069):** S-041 magnets: 38 of one pack of 50 are now used (32 covers, 6 trays).

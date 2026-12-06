@@ -3,12 +3,13 @@ id: T-0080
 title: Draw the demo from the CAD meshes instead of by hand
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 0
+model: fable
 depends_on: [T-0079]
 needs: none
 outputs: [demo/build.py, demo/template.html, .github/workflows/demo.yml, lanes/sim/findings/T-0080.md]
-claimed_by:
+claimed_by: R-20261205-0101-worker
 ---
 
 ## Goal
@@ -23,11 +24,11 @@ Make the picture the design. The demo loads the meshes and `assembly.json` from 
 
 ## Acceptance criteria
 
-- [ ] No dimension of a part appears in `demo/template.html`; deleting a part from the manifest removes it from the picture
-- [ ] Closed / X-ray / Shell-off views still work; the page stays a single file that opens offline apart from the three.js CDN, or the finding says why not
-- [ ] Placeholders are visibly different from designed parts
-- [ ] `python3 demo/build.py --check` and the `demo` CI job pass; README pictures regenerated if the picture changed
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] No dimension of a part appears in `demo/template.html`; deleting a part from the manifest removes it from the picture
+- [x] Closed / X-ray / Shell-off views still work; the page stays a single file that opens offline apart from the three.js CDN, or the finding says why not
+- [x] Placeholders are visibly different from designed parts
+- [x] `python3 demo/build.py --check` and the `demo` CI job pass; README pictures regenerated if the picture changed
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
@@ -44,3 +45,7 @@ Created by R-20261204-1250-human-assist from ADR-0017 (Tyler's direction, 2026-1
 ## Amended by R-20261204-1828-synth (2026-12-04)
 
 From T-0084 and T-0068: draw the retriever from `retriever()` in `cad/parts/retriever_envelope.py`; fold the panel's part table (`demo/blueprint.json`) into the mesh manifest and add `retriever_envelope` to `not_machine_parts` if T-0103 has not. Per-step pictures for the assembly guide (`img/A-<step>.png`, `release/guide/STYLE.md`) follow this task.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+T-0079 is merged: `cad.yml` is callable and uploads the artifact `blueprint` (17 meshes, `assembly.json`, 0.13 MB); call it from `demo.yml` (about 3 minutes). Conversion: wall (x, y, z) mm = glTF (x, −z, y) × 1000; meshes carry no normals; all rotations are zero. This task draws the **printed** parts and the retriever from the manifest. The bought parts' positions (`demo/components.json` against `assembly.json`) are T-0110; do not reconcile them here. `retriever_envelope` still shows on the panel as a missing printed part.

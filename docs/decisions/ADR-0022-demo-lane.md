@@ -22,7 +22,9 @@ motors, belts, the screen, the power adapter and the rest — so each lane can s
    the blueprint. **Raised**: sim's T-0082 to P1. cad's T-0079 and T-0068 (which T-0080 and T-0081 wait on) stay P1: they are already
    next in `cad`, and a P0 there would put them ahead of T-0103 in an unnamed pick.
 4. **Stay in `sim`**: T-0063 and T-0084, already in flight when this was decided.
-5. **Screen.** The architecture has no screen on the machine: the companion app is a web app served by the Pi and
+5. **Screen.** *Superseded on 2026-12-05 by [ADR-0025](ADR-0025-screen-on-the-machine.md): Tyler asked for a screen
+   on the machine (override O-2, requirement R14). The text below is kept as the record of what was decided then.*
+   The architecture has no screen on the machine: the companion app is a web app served by the Pi and
    used from a phone or browser (`docs/ARCHITECTURE.md`). The blueprint shows that as it is rather than inventing a
    display. Adding a screen to the machine would be a requirements change for Tyler.
 

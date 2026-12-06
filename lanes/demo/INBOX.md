@@ -12,3 +12,34 @@ The synthesizer routes other lanes' findings here. Newest first.
   (collision check, after T-0079 and T-0068), both priority 0; T-0083 after T-0080. Still in lane `sim`: T-0084
   (blueprint panel, in flight as PR #73), T-0063 (in review as PR #70), T-0082 (real move times). Everything routed
   to `sim` about the demo before this date applies here too → see `lanes/sim/INBOX.md`, `docs/decisions/ADR-0022-demo-lane.md`
+- from T-0079: draw from `assembly.json` (artifact `blueprint`; wall (x, y, z) = glTF (x, −z, y) × 1000, no normals); two files now state positions and disagree, cad's manifest is the source (T-0110, T-0080) → see `lanes/cad/findings/T-0079.md`
+- from T-0090: `track_rail`, `top_guide` and `cart` in `demo/blueprint.json` point at B-002, which tests none of them; a passed B-002 would colour them proven (T-0110) → see `lanes/qa/findings/T-0090.md`
+- from T-0106: ten guide pictures are named (`img/A-1.1.png` … `A-12.2`), new part highlighted, the rest grey, from the front; they need the real meshes → see `lanes/docs/findings/T-0106.md`
+- from review of #79: tag counts are 31 verified and 48 assumed, not 34 and 45; about 15 `[verified]` tags cite repo files; `preview.py` has no offline route (T-0111); the lane report was set to Proposed by the synthesizer with a note → see `lanes/demo/RECORD.md`
+- from T-0082: `stats.time_by` is in the page's data, not shown yet; `demo/README.md` still lists distance-based move times as to do in two places; one sentence of `demo/template.html` and a few lines of `demo/build.py` changed; the session now takes 518 s of machine time (T-0111) → see `lanes/sim/findings/T-0082.md`
+- from T-0093: the machine now draws the head back to the rear row before a carried card crosses the wall, and upper bins gain webs on the front lands; the page shows both once the twin (T-0123) and the CAD (T-0121) change → see `lanes/mech/findings/T-0093.md`
+- from T-0077: looked-up sizes for coupler, V-wheel, pulley, motor, switch and tee nut replace `[assumed]` envelopes in `components.json` (T-0111) → see `lanes/bom/findings/T-0077.md`
+- from T-0096: ADR-0021 accepted: the blueprint rules on what the machine is and does, never on a value; cad's manifest states a position once; the collision sweep is part of G2 → see `docs/decisions/ADR-0021-authority-order-and-freeze.md`
+- from T-0091: two workers took the run id R-20261205-0126-worker; T-0081's run log is `sync/runs/R-20261205-0126-worker-T-0081.md` → see that file
+- from Tyler's override O-4 (2026-12-05), which overrides C-110: every component as lifelike and functional as possible, real dimensions; the demo is the integration environment (T-0127, P0). O-2: a screen on the machine makes the "no screen" phone note and its test out of date (after T-0125) → see `human/REVIEW.md` section 0
+- from T-0121: `collide.py` `goto()` was changed by cad to carry the travel rule (review it as yours; T-0123 removes the copy); manifest has `bin_tower_top`, `bin_cap_top`, `bin_prop` → see `lanes/cad/findings/T-0121.md`
+- from T-0086: rails and mast are S-023, chain loops S-039, extra switches S-015; a new register row needs an entry or exclusion in `components.json` (T-0134) → see `lanes/bom/findings/T-0086.md`
+- from T-0118: order-point lines OP-3 to OP-7 are this lane's and cad's: no box, every bought part a model, `stated_twice` empty, the full sweep, everything Tyler asked for shown → see `docs/decisions/ADR-0023-one-order-at-the-order-point.md`
+- from T-0104: nothing to change; the replay is 12 s shorter and frames carry level 1 after HOME and PARK → see `lanes/sim/findings/T-0104.md`
+- from the review of T-0083: the `blueprint-diff` job holds a write token while pull-request code runs (T-0132); `pictures` on `main` was not proven at merge → see `sync/runs/R-20261205-0802-synth.md`
+- from the reviews of T-0110 and T-0127 (own lane): cable loops still stated twice; report counts disagree; rail tags are for other makers' bars; shaft test weak on Y and Z (T-0134) → see `sync/runs/R-20261205-0802-synth.md`
+- from T-0070: the blueprint does not show the covers yet: three tall back covers and lift-off steps for a jam and a loose card, after T-0124 (proposed, not yet a task; OP-7) → see `lanes/mech/findings/T-0070.md`
+- from T-0112: the page draws 19 amber see-through retriever envelopes with no rotation; five `stated_twice` rows added; the sweep still reads `retriever()`; the manifest's placeholders still lie in the retriever's path (T-0135 amended, now ready) → see `lanes/cad/findings/T-0112.md`
+- from T-0123: travel frames carry `path` and the page animates along the corners; the demo session never shows a draw-back (T-0145) → see `lanes/sim/findings/T-0123.md`
+- from T-0125: draw the screen and retire the 'no screen' note and test (T-0145, after T-0144) → see `lanes/sys/findings/T-0125.md`
+- from T-0132: script changes to `diff.py` and `publish_pictures.sh` take effect on pull requests only after merge; closed pull requests lose their comment pictures on Mondays; follow-up T-0148 → see `lanes/demo/findings/T-0132.md`
+- from T-0126: roller, sockets and `components.json` entries come with T-0147 → see `lanes/mech/findings/T-0126.md`
+- from T-0124: machine height 275 mm; back covers, keepers and magnets are instances; the label still reads "Bin back panel" and no cover lift-off is shown (T-0152) → see `lanes/cad/findings/T-0124.md`
+- from T-0136: tube size tags and three exclusions updated in `components.json`; T-0127's "S1 replaced by S2" motor note is wrong → see `lanes/bom/findings/T-0136.md`
+- from T-0076: the panel's Home frame is the picture for the tower screen (T-0145) → see `lanes/app/findings/T-0076.md`
+- from T-0133 (review): the D2F hole datum is `[assumed]` and doubted; a click on a lever identifies nothing; `loose()` handles only two model kinds (T-0151) → see `lanes/demo/findings/T-0133.md`
+- from T-0142: the Pi's drawn position will move with T-0089; the Pi 4 drawing read (T-0111) also serves elec's T-0159 → see `lanes/elec/findings/T-0142.md`
+- from T-0155: show a column joining (T-0171, after cad's T-0167); the track belt is gone (T-0151 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0147: the mast cap and roller ride the top rail on the page; 137 instances of 56 parts, 49 meshes; the bearings have no `turns` block → see `lanes/cad/findings/T-0147.md`
+- from T-0069: `demo/build.py:1119` still requires a tray pop; the tray hold is now a magnet and lip → see `lanes/mech/findings/T-0069.md`
+- from T-0055: the page, the envelope and `nema17.py` still show a NEMA 17 on the reach (cad T-0168) → see `lanes/mech/findings/T-0055.md`

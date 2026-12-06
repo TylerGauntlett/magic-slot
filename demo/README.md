@@ -1,12 +1,41 @@
 # Demo — the whole process in 3D
 
-`python3 demo/build.py` drives the machine twin (`simulation/twin`) through one scripted session and writes a
-single self-contained page, `demo/dist/index.html` (open it in a browser; it loads three.js from a CDN).
+`python3 demo/build.py` drives the machine twin (`simulation/twin`) through one scripted session, reads the parts
+`cad/` built, and writes a single self-contained page, `demo/dist/index.html` (open it in a browser; it loads
+three.js from a CDN and nothing else: the meshes are inside the file, 0.47 MB in all).
 
-The machine is drawn as ADR-0015 and ADR-0016 describe it: closed, stackable bins; the track in the base; the mast in a
-corridor inside the bins' backs with a fixed beam reaching over the pockets; a lift tower at the left end where the
-retriever changes level, and an end cap at the right, a base module, an unbroken lid, and feed / retrieved / reject trays in the front of one bin. Buttons switch the shell
-between Closed, X-ray and off.
+**The picture is the design (T-0080, ADR-0017 decision 2.1).** Nothing about a part's shape, size or place is typed
+into the page. It draws cad's assembly manifest (`cad/out/blueprint/assembly.json`) and meshes:
+
+- every placed instance is drawn where the manifest puts it, from the part's own mesh (the 51 printed pieces and the
+  two rails today). Take a part out of the manifest and it leaves the picture;
+- a bought part with a model in `cad/bought/` is drawn **as it really is** (ADR-0026): today the two rails and the
+  mast (the 2020 V-slot section) and the three motors (frame, pilot, mounting holes, and a shaft that turns by the
+  twin's travel on its axis over the firmware's `rotation_distance`). Its shape is real whether or not its place is
+  designed; the Fidelity view and the click card say which. `--check` fails on a model without tagged dimensions, a
+  shaft that names no axis, a model's mesh over 60 kB, all of them over 1.5 MB, or a page over 3 MB.
+  A part only [`components.json`](components.json) places names its model with a `model` key (T-0133): cad's
+  `assembly.py` writes the models listed in `LOOSE` (`cad/bought/__init__.py`) to `meshes/model_*.glb` and lists them
+  under the manifest's `models`; the page draws one at the component's place and rotation. A `moved_by` key says which
+  state of the twin's frame moves it (`down`, a tray's `slide`, or a command `op`): the switches' levers and the
+  springs' lengths (`demo/tests/test_models.py`). `--check` fails on an unknown model, a box that is not the model's
+  outline, a `moved_by` without such a state or a tag, and the same size budget.
+  The other bought parts are still coloured envelopes; the families and their tasks are in `lanes/demo/RECORD.md`;
+- a part the manifest lists without a mesh is **not designed yet** and is drawn as a hatched amber box with those
+  words on it, at the box the manifest gives. Today that is the whole retriever (11 boxes) and four fixed parts;
+- an instance the manifest lists without a position (tray hooks, eject springs, seated switches) is named in the
+  left panel and not drawn: no guessed places;
+- the moving instances follow the twin's replay along the axes the manifest names for them (`moves_with`): the
+  retriever by where the cup is, a tray by how far the twin says it is out;
+- piles of cards sit where the manifest's pocket table puts each pocket (`--check` holds it against the twin's).
+
+Get the parts with `pip install -r cad/requirements.txt && python3 cad/assembly.py` (half a minute; `build.py` does
+it for you if the folder is missing and build123d is installed), or download the `blueprint` artifact of the `cad`
+workflow and pass `--blueprint DIR`. **Closed** shows the machine as built; **X-ray** makes the fixed printed pieces
+see-through; **Shell off** also hides the covers (lids, backs, panes, tower and cap: `shell_off_hides` in
+`blueprint.json`). `--check` fails if a mesh does not fill the box the manifest states for it (which also proves the
+frame conversion), if an instance is rotated or names an unknown part or axis, if the manifest's pockets are not the
+twin's, or if `template.html` builds a solid from typed numbers or looks a part up by name.
 
 The feed, retrieved and reject piles sit on trays that slide out through the front of one bin. **Nothing in the replay
 is drawn without the twin doing it** (ADR-0017 decision 2.4, T-0063): a frame is a twin command (`goto_station`,
@@ -17,24 +46,111 @@ popping the retrieved tray is a twin command but mechanically unproven until the
 The session: ten cards on the feed tray are picked, photographed over the photo station and filed
 (one pick is forced to miss, and the controller recovers); the catalog is searched; two cards are retrieved, one of
 them from under three others (dig onto scratch, deliver to output, restore). Moves between the two levels go through
-the well in the lift tower and are charged the detour.
+the well in the lift tower and are charged the detour. Machine time is the twin's clock: every command takes what its
+axis moves cost at the firmware's speed and acceleration limits (T-0082, all `[assumed]` until the bench runs the
+axes), and the Session panel shows where it goes, by kind of command, largest first ("Where it goes": touching piles
+is most of it).
 The **Blueprint** button opens a panel with one card per lane: what it delivers, its report and open tasks, the parts
 it owns, and the shared numbers it owns and consumes, each with its evidence tag. The **Fidelity** button colours
 every part by how settled it is (concept, designed, proven), and clicking a part shows its owner lane and source file.
 
-- **Source of truth.** Geometry comes from `simulation/twin/params.py` and `twin.default_pockets(layout=P.ENCLOSED_LAYOUT)` only;
-  where the head is, whether the station lights are on and how far each tray is out come from the twin's state in each frame. To change what the
-  demo shows, change the twin; do not type dimensions into the template. Card stacks are drawn 4× thicker.
-- **CI.** `.github/workflows/demo.yml` runs `build.py --check` on every pull request (the session must end with the
+- **The full build (T-0103).** Every bought and electrical part is drawn where it goes, from
+  [`components.json`](components.json): one entry per part instance with its BOM id, owning lane, category, envelope
+  (evidence-tagged), position, the axis it rides, what it connects to and how settled it is. Motors, cart, mast, screw
+  and nut, beam, pulleys and the head's parts move with the replay; belts, wires, tube and the three cable loops are
+  drawn as runs. Switch categories on and off (left panel), pull the machine apart with **Exploded**, click any part
+  to identify it. A see-through part with a dashed outline is a placeholder this lane placed on judgement; a solid one
+  has a position from its owning lane's ADR or ICD. Envelope overlaps and the conflicts the placing turned up are
+  listed on the page, not hidden. The machine has no screen (ADR-0022): a phone on the table stands for the web app.
+  *Out of date:* Tyler asked for a screen on the machine (override O-2, 2026-12-05); the phone and the test that
+  forbids a screen stay until ADR-0025 (T-0125) says what replaces them.
+  **Evidence tags (T-0111).** Every envelope's `size_tag` opens with its tag. `[verified: <url>, <YYYY-MM-DD>]` means
+  that page was read on that date and states the figure for that exact part; a register row is cited by its own
+  page and date, never as `release/bom/bom.csv`, an ADR or "by name"; a size borrowed from a similar part is
+  `[assumed]`, with the part named in words. `--check` fails on any other form (`tag_problems` in `build.py`), and
+  the build prints the counts (`envelopes N verified, …`); `lanes/demo/RECORD.md` states the same counts, held by a test.
+  `build.py --check` (CI) fails if a row of `release/bom/bom.csv` is neither drawn nor in the file's `excluded` list
+  with a reason, if an envelope has no evidence tag, if a fixed part lies outside the enclosure, or if the twin values
+  the positions were worked out from have changed. `python3 -m pytest demo/tests -q` proves each of those checks bites.
+  **Where cad places a part, cad's position wins (T-0110).** `cad/assembly.py`'s manifest (rails, track motor, idler,
+  belt) and `cad/parts/retriever_envelope.py` (cart, mast, motors, screw, carriage, beam, head) state where those
+  parts are; `demo/cad_sync.py` copies their boxes into the generated `cad_positions.json`, and a part's `cad` entry
+  in `components.json` names its box and how it sits in it (`at`, a fraction of the box; `offset_mm`; a tagged
+  placement). `build.py` works out its position, the axis it rides and its fidelity from that; stating any of them
+  differently in `components.json` fails `--check`. To move such a part, change cad and run `python3 demo/cad_sync.py`
+  in the same pull request (the `cad-positions` job, and `--check` against `assembly.json`, fail until someone does).
+  **Every other part: edit `components.json`.** A part placed from a manifest instance is drawn by the manifest; one
+  placed from a retriever envelope is drawn by the component and the manifest's older placeholder is hidden
+  (`stated_twice` in `blueprint.json` pairs them; where the two cad sources disagree, the page lists it until T-0112).
+  A part that does not fit the box cad gives it, and a cad placeholder in the path of cad's own retriever envelopes,
+  are listed with the conflicts. Everything is in cad's wall frame (247 mm deep, front face at Y −3) at cad's park
+  pose; there is no second frame or park pose any more.
+- **Fidelity, one meaning** (ADR-0017 decision 3): *designed* = drawn in `cad/` and checked there in CI: a printed
+  part in the geometry lock, or a bought part whose place cad draws (a manifest instance cad calls `designed`, or a
+  retriever envelope, checked by cad's `verify()` and the collision sweep). *concept* = placed by this lane, or a cad
+  `placeholder`. *proven* = a bench result. The Fidelity key counts every part on the page, printed and bought.
+- **Source of truth.** Parts and pockets come from cad's manifest; bought parts from `components.json`; where the
+  head is, whether the station lights are on and how far each tray is out come from the twin's state in each frame;
+  the cup's park point and travel height come from `simulation/twin/params.py` (`kinematics()` in `build.py`, the same
+  expressions `cad/assembly.py` uses). To change what the demo shows, change the part in `cad/` or the twin; do not
+  type dimensions into the template. Card stacks are drawn 4× thicker.
+- **CI.** `.github/workflows/demo.yml` calls the `cad` workflow, downloads its `blueprint` artifact and runs `build.py --check` and `pytest demo/tests` on every pull request (the session must end with the
   catalog matching the machine, the fault recovered, both cards delivered, a stop over the station before every
-  photo, one `tray_release`, and no frame that is not the twin's) and publishes the page to
+  photo, one `tray_release`, and no frame that is not the twin's). The tests include the page in headless Chromium
+  (T-0111): it must start with no console error, uncaught exception or failed request, a real click on a bought
+  part and on a printed piece must fill the Part panel with that part, and the Session panel must show where the
+  machine time goes. The job installs Chromium and the pinned three.js (`npm ci --prefix demo`) and sets
+  `DEMO_BROWSER_REQUIRED=1`, so a missing browser fails rather than skips. It publishes the page to
   GitHub Pages from `main`: https://tylergauntlett.github.io/magic-slot/
 - **Owner.** `demo` lane (ADR-0022; was `sim` under ADR-0014). `sim` still owns the twin the demo replays. Any lane whose change alters what the machine looks like or does keeps the demo truthful.
-- **Not shown yet** (each is a task): the real part outlines and shell geometry from `cad/` (T-0079, T-0080; the shell is
-  still drawn 3 mm outside the wall with 244 mm bins, finding T-0065), distance-based move times (T-0082), the tray pile
-  drawn 1.8 mm higher.
-- **README pictures.** `python3 demo/preview.py` renders `preview-closed.png` and `preview-xray.png`, shown in the main
-  `README.md`. Re-run it in the same PR whenever the machine's form changes.
+- **Not shown yet** (each is a task): the retriever as designed parts (it is hatched boxes until cad registers its
+  parts in the manifest, T-0112), mounts and brackets for the bought parts
+  (cad), fasteners, connectors and wire gauges (T-0087), cable loops as rolling loops rather than lines, belts and
+  screw turning.
+- **Collisions (T-0081).** The `collide` job in `demo.yml` runs `simulation/blueprint/collide.py`: the retriever's
+  envelopes from `cad/parts/retriever_envelope.py` are swept through every motion command of this session (each frame
+  carries the twin's `pose`) and through every move between the two levels, every plunge to a floor, every tray press
+  and `HOME` from everywhere, against cad's 51 printed pieces and the two rails. Any interference fails CI and names
+  the envelope, the part and the move; the step summary lists the smallest clearance per move class.
+  `simulation/blueprint/test_collide.py` proves it catches ADR-0015's retract-into-the-corridor move. The bought parts
+  in `components.json` are not obstacles yet (their positions are concept, T-0110).
+- **README pictures, rendered by CI (T-0083).** `demo/preview.py` renders `preview-closed.png` and `preview-xray.png`.
+  Nobody runs it by hand: on every push to `main` the `demo` workflow's `pictures` job renders them from the page it
+  just built and publishes them to the `blueprint-pictures` branch (`demo/publish_pictures.sh`), which the main
+  `README.md` shows, so the README always matches the built demo. The pictures are not in `main`. To look locally:
+  `python3 demo/preview.py` writes them into `demo/dist/`. three.js comes from `--three-dir`, `$THREE_DIR` or
+  `demo/node_modules/three` (`npm ci --prefix demo` installs the copy pinned in `demo/package.json`), served in place
+  of the CDN; with none of those it uses the CDN, and if that cannot be reached it stops and says so (T-0111).
+- **Blueprint changes on pull requests (ADR-0017 decision 2.5, T-0083).** The `blueprint-diff` job builds the base
+  the same way (parts, page, sweep), renders both, and runs `demo/diff.py`: constants in `simulation/twin/params.py`
+  (value or evidence tag), the assembly manifest (parts added, removed, resized; instances added, removed, moved more
+  than 0.05 mm), the replay (statistics, command sequence, every frame's pose), the sweep's smallest clearance per
+  move class (more than 0.01 mm) and the pictures (more than 0.2 % of pixels). If any changed, the pull request gets
+  one comment with before/after pictures and the tables, updated in place on every push; if none did, no comment (an
+  earlier one is rewritten to say the change is gone). A pull request that touches none of `cad/`, `simulation/`,
+  `demo/`, `software/`, `release/bom/` skips the builds.
+- **Who holds the write token (T-0132).** `blueprint-diff` runs the pull request's code and its `pip install`s with a
+  read-only token that is not saved in the checkout (`persist-credentials: false`); it hands `diff.md`, `diff.json`
+  and the PNGs to the next job as the artifact `blueprint-diff`. `blueprint-publish` is the only job of a pull
+  request's run with `contents: write` and `pull-requests: write`: it checks out only `demo/diff.py` and
+  `demo/publish_pictures.sh` **from the base commit**, reads the handover as data (the `changed` flag, a Markdown body,
+  `*.png`), and gives the token to its publish and comment steps alone. Forks and Dependabot pull requests (read-only
+  tokens) skip it and keep the step summary. Consequence: a change to those two scripts takes effect on pull requests
+  only after it is merged. On `main`, `pictures` gives the token to its publish step alone. Playwright and Pillow are
+  pinned in the workflow's `env` (`PLAYWRIGHT_PIN`, `PILLOW_PIN`); bump them in a pull request of their own, since a new
+  Chromium can move pixels.
+- **Pruning (T-0132).** Every Monday the `prune-pictures` job (also runnable by hand from `main`) deletes the
+  `pr/<n>/` folders of pull requests that are not open and replaces `blueprint-pictures` with one commit of what is
+  left (`demo/publish_pictures.sh --prune <open numbers>`). `main/` is never touched. Pictures linked from a closed
+  pull request's comment stop showing after that.
+- **Tightest move.** `demo/build.py --collide collide.json` (CI passes the sweep's output) marks the replay's move
+  with the smallest clearance: "Tightest move" under Session jumps to it, and the narration names the two parts.
+- **Tests.** `python3 -m pytest demo/tests -q`. `test_assembly_page.py` holds the points above; its last test opens
+  the page in a browser, counts one mesh per placed instance (less those drawn from a retriever envelope instead,
+  T-0110), checks the three views, that the head's box is over the station when the twin says so, and that a part
+  deleted from a copy of the manifest is gone from the picture. `test_page_in_browser.py` holds the page load and
+  the click. Browser tests need Playwright with Chromium and `npm ci --prefix demo` (`conftest.py`); without them they
+  skip locally and fail in CI.
 
 ## The blueprint panel (T-0084)
 
@@ -45,13 +161,15 @@ Nothing in the panel is typed into the page. `build.py` reads, at build time:
 | A lane's deliverable | First sentence of the summary in `lanes/<lane>/RECORD.md`; while that is unwritten, the scope in `LANE.md` |
 | Report status, tasks | `RECORD.md`, `human/GATES.md`, `tasks/` |
 | Shared numbers, with tags | Every table with a `Tag` column in `docs/interfaces/ICD-*.md` (owner and consumers from `docs/interfaces/README.md`), plus the files listed under `number_sources` in `demo/blueprint.json`: thresholds, twin fault rates and timing, CAD part sizes, the BOM |
-| A part's fidelity | **designed** when the CAD part named for it in `demo/blueprint.json` is in `cad/manifest.lock.json`; **proven** when its bench request's status says it passed; otherwise **concept** |
+| The part table | Every part in cad's assembly manifest (35 today); nothing is listed by hand |
+| A part's fidelity | **designed** when the manifest says so (drawn in `cad/`, has a mesh); **proven** when the bench request for its kind says it passed (only printed pieces have one: B-003); otherwise **concept** (not designed yet) |
 | A number's fidelity | Its tag: `[measured: B-…]` proven; measured on the CAD model or in code, or verified against a source, designed; assumed, derived or untagged, concept |
 
-`demo/blueprint.json` holds only what cannot be read elsewhere: which drawn part is which CAD part, who owns it, and
-where the non-ICD numbers live. It goes away for parts when T-0080 loads the CAD meshes. `--check` fails if a lane has
-no deliverable, a source of shared numbers or a part has no owner lane, or the table names a CAD part, source file or
-bench request that does not exist. A new part in `cad/` that the table does not know is listed on the page, not failed.
+`demo/blueprint.json` holds only what cannot be read elsewhere: where the non-ICD numbers live, the rule for who owns
+a part (drawn: `cad`; not designed yet: `mech`; a few overrides by name), which bench request proves which kind of
+part, friendlier labels, the Shell-off list and the `stated_twice` table. `--check` fails if a lane has no
+deliverable, a source of shared numbers or a part has no owner lane, or the file names a part, source file or bench
+request that does not exist. A file in `cad/parts` that is not in the manifest is listed on the page, not failed.
 
 ## Where this is going (ADR-0017)
 

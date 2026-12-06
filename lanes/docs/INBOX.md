@@ -31,3 +31,26 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0067: the shell's assembly order is in the finding; the input/output bin goes on the top level → see `lanes/cad/findings/T-0067.md`
 - from T-0034: the build guide needs a way to flash the board without compiling → see `lanes/fw/findings/T-0034.md`
 - from T-0066 and T-0030: the architecture's "What it does" outline and the sys report's plain-words scope list can seed the user manual → see `docs/ARCHITECTURE.md`
+- from T-0039: guides are judged by a cold reader who sees only `release/`; say so in `STYLE.md` (T-0115) → see `lanes/qa/RECORD.md`
+- from T-0106: (own lane) eight format changes proposed, checker gaps (T-0115); chapter 10's tray steps can be written once T-0069 places the latch; chapter 12 waits on how the lids go on (T-0093) and what holds a pane → see `lanes/docs/findings/T-0106.md`
+- from T-0090: "Set up the Pi" is written twice, in B-001 and B-002; the setup guide should be the one place → see `lanes/qa/findings/T-0090.md`
+- from T-0103: the builder's guide can take part names and ids from `demo/components.json` → see `lanes/demo/findings/T-0103.md`
+- from T-0093: chapter 12's `OPEN` is answered: rail into its end seats with the follower in the slot, then lids pressed on; upper-bin steps use a printed prop and back panels go on after the bins (T-0115) → see `lanes/mech/findings/T-0093.md`
+- from T-0077: the stocked parts route needs two hand cuts in aluminium and possibly one in the screw; STYLE.md lists no cutting (T-0115 decides) → see `lanes/bom/findings/T-0077.md`
+- from T-0080: guide pictures can now be rendered from the real pieces (`show(instById[id])`); the retriever is hatched boxes until T-0112 → see `lanes/demo/findings/T-0080.md`
+- from T-0098: the setup guide needs a calibration chapter: pockets empty, lid on, about 25 minutes unattended `[derived from assumed]`, repeated when a bin is moved or a verify fails → see `docs/interfaces/ICD-03-motion.md` section 6
+- from Tyler's overrides O-1 and O-2 (2026-12-05): covers held by magnets and a screen on the machine change assembly, access and the user manual once T-0070 and T-0125 decide them → see `human/REVIEW.md` section 0
+- from T-0118: open the assembly guide with "bench first, then print the wall" and the tools the builder must own (T-0115 amended) → see `lanes/sys/findings/T-0118.md`
+- from T-0121: top tower and cap segments differ from the lower ones; rail laid in from the front; lids have ribs, not snaps; the prop is P-011 → see `lanes/cad/findings/T-0121.md`
+- from T-0086: the listed route needs two hand cuts in aluminium and a screw trim; a hacksaw and mitre box are not in the register (T-0115 decides) → see `lanes/bom/findings/T-0086.md`
+- from T-0083: guide pictures can be rendered and published by CI instead of committed → see `lanes/demo/findings/T-0083.md`
+- from T-0070: covers, magnet polarity and which side to open belong in both guides (T-0115 amended) → see `lanes/mech/findings/T-0070.md`
+- from T-0125: assembly and setup steps for the screen; the on-screen Stop is not an emergency stop (T-0115 amended) → see `lanes/sys/findings/T-0125.md`
+- from T-0126: rails drop into sockets (new assembly order); 800 mm rails are sold pre-cut (T-0115 amended) → see `lanes/mech/findings/T-0126.md`
+- from T-0112: new retriever pieces need P- ids when drawn → see `lanes/cad/findings/T-0112.md`
+- from T-0113: the build guide times track and reach and checks TH-V1 (b) and (c) → see `lanes/qa/findings/T-0113.md`
+- from T-0124: keepers go into the rail before it is seated; covers go on last; a lid carries about 2 kg at most → see `lanes/cad/findings/T-0124.md`
+- from T-0076: manual chapters follow the eight screens; prompt wording is a first draft; a kiosk setup step (scale 2, local start page) → see `lanes/app/findings/T-0076.md`
+- from T-0052, T-0142, T-0117: the light strip never goes on a fan output; pins 2, 4, 6 are the screen's; setup chapter 3 can be outlined now and written after the install script (T-0162, waits on T-0158) → see `lanes/fw/findings/T-0117.md`
+- from T-0155: an "Adding a column" chapter (T-0172, after cad's T-0167) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0147: the assembly order for keepers, rails and sockets is in the finding, steps 4 to 6 (T-0115) → see `lanes/cad/findings/T-0147.md`

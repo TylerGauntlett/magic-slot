@@ -4,11 +4,13 @@ ICD-01 section 2 to 4 (grid, numbering, reserved positions, travel) and ICD-03 s
 error names). When one of these fails, either the twin or the ICD changed without the other: fix the one that is
 wrong, in its owner's lane (`mech` owns ICD-01, `fw` owns ICD-03, `sim` owns the twin).
 """
+import inspect
 import re
 from pathlib import Path
 
 import pytest
 
+import movetime as M
 import params as P
 import twin as T
 
@@ -132,16 +134,106 @@ def names(text: str) -> list[str]:
     return re.findall(r"^\| `([A-Z_0-9]+)` \|", text, re.M)
 
 
+ERRORS, STARTING = section(ICD03, "3. Errors"), section(ICD03, "5. Starting values")
+
+
 def test_the_twin_has_every_icd03_command_and_names_its_extras():
     icd = {n.lower() for n in names(section(ICD03, "1. Commands"))}
-    assert len(icd) >= 9
+    assert len(icd) >= 11
     assert icd <= set(T.COMMANDS), f"ICD-03 commands the twin lacks: {sorted(icd - set(T.COMMANDS))}"
     assert set(T.COMMANDS) - icd <= set(T.PROPOSED_COMMANDS), "a twin command is neither in ICD-03 nor listed as proposed"
+    assert not set(T.PROPOSED_COMMANDS) & icd, "a proposed command is in ICD-03 now: take it off PROPOSED_COMMANDS"
     for name in T.COMMANDS:
         assert callable(getattr(T.Twin, name))
 
 
-def test_the_twin_raises_only_icd03_error_strings():
-    icd = set(names(section(ICD03, "3. Errors")))
+# ICD-03 writes a parameter as `NAME=<...>`; the twin's argument for it. `POCKET` is a pocket_id (section 1's preamble).
+ARGUMENT = {"POCKET": "pocket_id", "SAMPLES": "samples", "EXPECT": "expect", "ON": "on", "DX": "dx", "DY": "dy"}
+
+
+def icd03_parameters() -> dict[str, set[str]]:
+    """Section 1's table: command (lower case) -> the parameter names its Parameters cell gives, read from the text."""
+    out = {}
+    for line in section(ICD03, "1. Commands").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) > 2 and (m := re.fullmatch(r"`([A-Z_0-9]+)`", cells[0])):
+            out[m.group(1).lower()] = set(re.findall(r"\b([A-Z]+)=<", cells[1]))
+    return out
+
+
+def test_the_twin_takes_every_parameter_icd03_section_1_gives_each_command():
+    """T-0140: the names alone let `TOUCH EXPECT=` (T-0109) go missing from the twin with CI green."""
+    params = icd03_parameters()
+    assert params["touch"] == {"SAMPLES", "EXPECT"} and params["set_pocket_offset"] == {"POCKET", "DX", "DY"}
+    missing = []
+    for command, names_ in params.items():
+        if command not in T.COMMANDS:
+            continue                                      # a missing command is the test above
+        takes = set(inspect.signature(getattr(T.Twin, command)).parameters) - {"self"}
+        unknown = names_ - set(ARGUMENT)
+        assert not unknown, f"ICD-03 gives {command.upper()} a parameter this test cannot map: {sorted(unknown)}; add it to ARGUMENT"
+        missing += [f"{command.upper()} {n}=" for n in sorted(names_) if ARGUMENT[n] not in takes]
+        extra = takes - {ARGUMENT[n] for n in names_}
+        assert not extra, f"the twin's {command} takes {sorted(extra)}, which ICD-03 section 1 does not give it"
+    assert not missing, f"ICD-03 section 1 parameters the twin lacks: {missing}"
+
+
+def test_the_touch_bounds_are_icd03s_and_machine_cfgs():
+    """The three TOUCH bounds the twin uses are read from machine.cfg (movetime.LIMITS); held equal to section 5."""
+    over = row(STARTING, "`TOUCH` bound below a level's empty floor")[1]
+    assert first_number(over) == M.LIMITS.touch_over
+    fast, back = (float(v) for v in re.findall(NUM, row(STARTING, "`TOUCH` from travel height")[1])[:2])
+    assert (fast, back) == (M.LIMITS.touch_fast, M.LIMITS.touch_back)
+    below = first_number(row(STARTING, "`TOUCH EXPECT=`")[1])
+    assert below == M.LIMITS.touch_below
+    commands = section(ICD03, "1. Commands")
+    assert f"more than {M.LIMITS.touch_over:.1f} mm `[assumed]` below this level's empty storage floor" in commands
+    assert f"at {M.LIMITS.touch_fast:g} mm/s `[assumed]` with the switch live" in commands
+    assert f"at most {M.LIMITS.touch_below:.1f} mm `[assumed]` below `EXPECT`" in commands
+
+
+def test_the_trip_height_is_read_where_icd03_section_2_says():
+    reads = section(ICD03, "2. What the service reads")
+    assert "variable `touch_z` after `TOUCH`" in reads
+    assert T.Twin.touch_z.__doc__ and "`touch_z`" in T.Twin.touch_z.__doc__
+
+
+def test_the_twin_raises_exactly_the_icd03_error_names():
+    """Both directions (T-0104): every `E_` name the twin raises is in section 3 (a), and every name there is raised."""
+    icd = set(names(ERRORS))
     raised = set(re.findall(r'MotionError\("(E_[A-Z_]+)"', Path(T.__file__).read_text()))
-    assert raised and raised <= icd, f"not in ICD-03 section 3: {sorted(raised - icd)}"
+    assert raised - icd == set(), f"raised by the twin, not in ICD-03 section 3: {sorted(raised - icd)}"
+    assert icd - raised == set(T.FIRMWARE_ONLY_ERRORS), f"in ICD-03 section 3, never raised by the twin: {sorted(icd - raised)}"
+    assert not raised & set(T.FIRMWARE_ONLY_ERRORS), "the twin raises a name listed as firmware-only: take it off the list"
+    assert all(len(why) > 40 for why in T.FIRMWARE_ONLY_ERRORS.values()), "each firmware-only name needs its reason"
+
+
+def test_the_twins_klipper_messages_are_in_icd03_section_3b():
+    """Klipper's own errors carry no `E_` name; the service searches their text, so the twin's must be the ICD's."""
+    quoted = re.findall(r"^\| `([^`]+)`", ERRORS, re.M)
+    for message in T.KLIPPER_MESSAGES:
+        assert any(all(part.strip() in message for part in q.split("…")) for q in quoted), f"not in ICD-03 section 3 b: {message!r}"
+        assert not message.startswith("E_")
+
+
+def test_the_z_frame_is_icd03s():
+    """Sign convention and limits of section 5: zero at the lift's home switch, every working height negative."""
+    limits = row(STARTING, "Z `position_max`")[1]                            # "0, −144.3 = −(1.0 trip + 141.3 + 2.0 overtravel)"
+    assert first_number(limits) == 0
+    assert -float(re.findall(r"−(\d+(?:\.\d+)?)", limits)[0]) == P.Z_MIN_MM
+    assert f"({P.Z_TRIP_MM} trip + {P.TRAVEL_Z_MM} + {P.Z_OVERTRAVEL_MM} overtravel)" in limits
+    tops = [float(v) for v in re.findall(r"−(\d+(?:\.\d+)?)", row(STARTING, "Travel heights")[1])]
+    assert [-v for v in tops] == [P.travel_z(P.BLOCKS_HIGH - 1), P.travel_z(0)] == [-1.0, -101.0]
+    lowest = -first_number(row(STARTING, "Lowest touch")[1])
+    bottom = next(p for p in ENCLOSED if p.level == 0 and not p.tray)
+    assert bottom.xyz[2] == pytest.approx(lowest) == P.Z_MIN_MM + P.Z_OVERTRAVEL_MM
+    assert "heights are **negative**" in section(ICD03, "2. What the service reads")
+
+
+def test_the_command_numbers_are_icd03s():
+    commands = section(ICD03, "1. Commands")
+    assert f"SAMPLES=<1..{P.TOUCH_SAMPLES_MAX}>" in commands
+    assert f"rises {P.TOUCH_BACKOFF_MM:g} mm" in commands
+    assert f"more than {P.SAMPLES_TOLERANCE_MM:g} mm after one retry" in commands and P.SAMPLES_RETRIES == 1
+    assert f"At most ±{P.MAX_POCKET_OFFSET_MM:.1f} mm" in commands
+    assert f"After {P.IDLE_TIMEOUT_S:g} s with no command" in section(ICD03, "4. Rules the firmware keeps")

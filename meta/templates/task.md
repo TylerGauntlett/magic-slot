@@ -5,6 +5,7 @@ lane: sys
 phase: F1
 status: todo
 priority: 2
+model: opus
 depends_on: []
 needs: none
 outputs: [path/to/deliverable.md]

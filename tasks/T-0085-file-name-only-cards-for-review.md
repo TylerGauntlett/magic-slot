@@ -46,3 +46,7 @@ Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020,
 ## Amended by R-20261204-1828-synth (2026-12-04)
 
 From T-0035: about 52 cards in 100 will be queued (51.5 % `name_only`); size the queue and the test for that. ICD-06 `candidates` are bare ids best-first in the code.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+From T-0090: `name_only` at about 50 % of cards is accepted for the MVP (TH-R2b, target 25 %): about 12.6 min of picking printings per 100 cards on qa's figures. Size the review list for that, not for 5 to 10 %. The thresholds are now TH-R1a/TH-R1b and TH-R2a/TH-R2b; the old names are gone.

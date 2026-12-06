@@ -3,12 +3,12 @@ id: T-0096
 title: Write down which document wins and what the G2 freeze covers (ADR-0021), and bring the interfaces index up to date
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 1
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0021-authority-order-and-freeze.md, docs/interfaces/README.md, docs/interfaces/ICD-03-motion.md, lanes/sys/RECORD.md, lanes/sys/findings/T-0096.md]
-claimed_by:
+claimed_by: R-20261205-0133-worker
 ---
 
 ## Goal
@@ -41,3 +41,7 @@ Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0030,
 ## Amended by R-20261204-1828-synth (2026-12-04)
 
 From T-0072: conflicts 6 (homing in a closed bin) and 13 in `docs/interfaces/README.md` are closed by ADR-0020.
+
+## Amended by R-20261204-1903-synth (2026-12-04)
+
+From this run's merges, for the interfaces index and ADR-0021: conflicts 7 and 12 are closed on the qa side (T-0090); ICD-01 section 5's note and ICD-05 section 3.6 (0.15 mm missing) are stale; ICD-06, the index, the vision report and inbox still cite TH-R1 and TH-R2 by their old names. Say whether lane `demo`'s motion collision check (T-0081) is part of the G2 gate: the qa report names it, the sim report's gate list names only cad's static check. Mark ADR-0007 as decided by the sim report. Say in ADR-0021 which of `cad/assembly.py` and `demo/components.json` states a part's position (cad's manifest, per the demo report). The rule that only the synthesizer or a human-assist session writes a bench status `passed` (`thresholds.md` section 9) belongs in `meta/PROTOCOL.md`: add it.

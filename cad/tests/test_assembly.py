@@ -1,0 +1,184 @@
+"""The blueprint's manifest (T-0079): static parts do not interfere, pockets are where the twin says, and the
+meshes are the parts. One export is shared by every test here; it takes about half a minute."""
+import copy
+import json
+import struct
+import sys
+from pathlib import Path
+
+import pytest
+
+CAD = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(CAD))
+import assembly  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    out = tmp_path_factory.mktemp("blueprint")
+    manifest, problems = assembly.export(out)
+    assert problems == []
+    _, solids = assembly.build()
+    return out, manifest, solids
+
+
+def test_no_two_static_instances_interfere(built):
+    _, manifest, solids = built
+    assert assembly.interferences(manifest, solids) == []
+
+
+def test_an_interference_is_reported(built):
+    """Move the track motor's box into the first base's floor: the check must name both."""
+    _, manifest, solids = built
+    broken = copy.deepcopy(manifest)
+    motor = next(i for i in broken["instances"] if i["id"] == "track_motor")
+    motor["position_mm"] = [50.0, 20.0, -70.0]
+    assert [(a, b) for a, b, _ in assembly.interferences(broken, solids)] == [("base0", "track_motor")]
+    lid = next(i for i in broken["instances"] if i["id"] == "lid1")      # and a designed part against a designed part
+    lid["position_mm"][2] -= 2.0
+    solids = dict(solids)
+    from build123d import Pos
+    solids["@lid1"] = Pos(0, 0, -2.0) * solids["@lid1"]
+    assert any("lid1" in (a, b) and "track_motor" not in (a, b) for a, b, _ in assembly.interferences(broken, solids))
+
+
+def test_pockets_agree_with_the_twin(built):
+    _, manifest, _ = built
+    assert assembly.pocket_errors(manifest) == []
+    assert len(manifest["pockets"]) == 36
+
+
+def test_a_moved_pocket_is_reported(built):
+    _, manifest, _ = built
+    broken = copy.deepcopy(manifest)
+    broken["pockets"][0]["centre_mm"][1] = 48.5          # pocket 1 is in the rear row; this puts it in the front row
+    broken["pockets"][27]["floor_z_mm"] += 1.0           # pocket 28, the feed tray
+    errors = assembly.pocket_errors(broken)
+    assert len(errors) == 2 and errors[0].startswith("pocket 1:") and errors[1].startswith("pocket 28:")
+
+
+def _glb(path):
+    data = path.read_bytes()
+    magic, version, total = struct.unpack_from("<4sII", data, 0)
+    assert (magic, version, total) == (b"glTF", 2, len(data))
+    n, kind = struct.unpack_from("<I4s", data, 12)
+    assert kind == b"JSON"
+    doc = json.loads(data[20:20 + n])
+    m, kind = struct.unpack_from("<I4s", data, 20 + n)
+    assert kind == b"BIN\0" and m == doc["buffers"][0]["byteLength"] == len(data) - 28 - n
+    return doc
+
+
+def test_every_designed_part_has_a_mesh_that_is_the_part(built):
+    out, manifest, _ = built
+    total = 0
+    for name, part in manifest["parts"].items():
+        if part["fidelity"] == "placeholder" and "model" not in part:   # a bought part with a model has its real shape (ADR-0026)
+            assert part["mesh"] is None
+            continue
+        path = out / part["mesh"]
+        doc = _glb(path)
+        total += path.stat().st_size
+        lo, hi = doc["accessors"][0]["min"], doc["accessors"][0]["max"]
+        back = [[lo[0] * 1000, -hi[2] * 1000, lo[1] * 1000], [hi[0] * 1000, -lo[2] * 1000, hi[1] * 1000]]   # (x, z, -y)/1000 undone
+        for got, want in zip(back[0] + back[1], part["bbox_mm"][0] + part["bbox_mm"][1]):
+            assert abs(got - want) < 0.15, f"{name}: mesh bounds {back} against the solid's {part['bbox_mm']}"
+        assert doc["accessors"][1]["count"] == 3 * part["triangles"]
+    total += sum((out / b["mesh"]).stat().st_size for m in manifest.get("models", {}).values() for b in m["bodies"].values())   # T-0133
+    assert total == manifest["totals"]["mesh_bytes"] < assembly.MAX_TOTAL_BYTES
+
+
+def test_the_manifest_covers_the_wall_and_names_axes(built):
+    _, manifest, _ = built
+    parts, axes = manifest["parts"], manifest["axes"]
+    ids = [i["id"] for i in manifest["instances"]]
+    assert len(ids) == len(set(ids))
+    for inst in manifest["instances"]:
+        assert inst["part"] in parts
+        assert inst["moves_with"] is None or all(a in axes for a in inst["moves_with"])
+    for name in ("track_rail", "top_guide_rail", "track_cart", "mast", "lift_motor", "lift_screw", "lift_carriage",
+                 "reach_motor", "beam", "pick_head", "release_finger", "track_motor", "track_idler", "track_belt",
+                 "mast_umbilical", "base_umbilical", "tray_hook", "tray_eject_spring", "tray_seated_switch"):
+        assert name in parts, f"ADR-0016 names {name}; it is not in the manifest"
+    moving = {i["part"]: i["moves_with"] for i in manifest["instances"] if i["moves_with"]}
+    assert moving["mast"] == ["X"] and moving["beam"] == ["X", "Z"] and moving["pick_head"] == ["X", "Z", "Y"]
+    assert moving["bin_tray"] == ["TRAY"]
+    lo = [min(assembly._instance_box(manifest, i)[k] for i in assembly.static_instances(manifest)) for k in range(3)]
+    hi = [max(assembly._instance_box(manifest, i)[k + 3] for i in assembly.static_instances(manifest)) for k in range(3)]
+    assert [round(h - l, 3) for l, h in zip(lo, hi)] == manifest["wall"]["outside_mm"]
+
+
+def test_export_is_reproducible(built, tmp_path):
+    out, _, _ = built
+    assembly.export(tmp_path)
+    assert (tmp_path / "assembly.json").read_bytes() == (out / "assembly.json").read_bytes()
+    for mesh in sorted((out / "meshes").iterdir()):
+        assert (tmp_path / "meshes" / mesh.name).read_bytes() == mesh.read_bytes()
+
+
+def test_the_retriever_is_its_drawn_envelopes(built):
+    """T-0112: every envelope retriever_envelope.py draws is an instance, where it draws it, riding its axes."""
+    _, manifest, _ = built
+    import retriever_envelope as R
+    from simulation.twin import params as P
+    inst = {i["id"]: i for i in manifest["instances"]}
+    rides = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
+    drawn = R.retriever(R.X_WELL, R.b_travel(0), R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM, card=False)
+    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 20
+    for env, group, bx in drawn:
+        if env in R.FOLLOWER:                                    # drawn as itself (T-0147): see the test below
+            continue
+        name = assembly.RETRIEVER[env][0]
+        part, i = manifest["parts"][name], inst[name]
+        assert part["envelope"] == env and part["fidelity"] == "designed" and part["mesh"]
+        assert i["moves_with"] == rides[group] and i["module"] == "retriever"
+        lo, hi = part["bbox_mm"]
+        box = [i["position_mm"][k] + lo[k] for k in range(3)] + [i["position_mm"][k] + hi[k] for k in range(3)]
+        want = [bx[0], bx[2], bx[4], bx[1], bx[3], bx[5]]
+        # a bought model may stand a little out of its box (a motor's pilot ring, 2 mm): the box itself must be the envelope's
+        assert all(abs(a - b) < 1e-3 for a, b in zip(box[:2] + box[3:5], want[:2] + want[3:5])), (name, box, want)
+    # no placed placeholder is left on the retriever: the eleven boxes of T-0079 are gone
+    assert not [i["id"] for i in manifest["instances"] if i["module"] == "retriever" and i["position_mm"] is not None
+                and manifest["parts"][i["part"]]["fidelity"] == "placeholder"]
+    assert inst["release_finger"]["position_mm"] is None        # T-0068 item 2: not on the retriever
+
+
+def test_every_part_file_is_in_the_manifest(built, tmp_path):
+    """T-0112: a part file with no row in the manifest fails, unless NOT_IN_THE_WALL says why it is not in the wall."""
+    _, manifest, _ = built
+    assert assembly.missing_parts(manifest) == []
+    for p in (CAD / "parts").glob("*.py"):
+        (tmp_path / p.name).write_text("")
+    (tmp_path / "bin_widget.py").write_text("")
+    (tmp_path / "_helper.py").write_text("")                        # a helper is not a part
+    (tmp_path / "sample_tray.py").unlink()
+    errors = assembly.missing_parts(manifest, tmp_path)
+    assert len(errors) == 2 and "bin_widget.py" in errors[0] and "sample_tray" in errors[1]
+
+
+def test_what_rides_the_top_rail_is_drawn_inside_its_envelopes(built):
+    """T-0147 (ADR-0016 Amendment 2): the mast cap is printed and in the print set, the pin and two bearings are bought
+    models, all three ride the track from the well, inside the envelopes the sweep checks."""
+    _, manifest, _ = built
+    import retriever_envelope as R
+    inst = {i["id"]: i for i in manifest["instances"]}
+    parts = manifest["parts"]
+    assert parts["mast_cap"]["kind"] == "printed" and parts["mast_cap"]["print_file"] == "mast_cap.stl"
+    assert parts["follower_pin"]["model"]["file"] == "cad/bought/dowel.py"
+    assert parts["follower_bearing"]["model"]["file"] == "cad/bought/mr52zz.py"
+    env = [R._shift(bx, R.X_WELL) for bx in R.FOLLOWER.values()] + [R._shift(R.CART["mast"], R.X_WELL)]
+    for iid in ("mast_cap", "follower_pin", "follower_bearing_lower", "follower_bearing_upper"):
+        i = inst[iid]
+        assert i["moves_with"] == ["X"] and i["module"] == "retriever"
+        lo, hi = parts[i["part"]]["bbox_mm"]
+        box = [i["position_mm"][k] + lo[k] for k in range(3)] + [i["position_mm"][k] + hi[k] for k in range(3)]
+        x0, x1 = min(e[0] for e in env), max(e[1] for e in env)
+        y0, y1 = min(e[2] for e in env), max(e[3] for e in env)
+        z0, z1 = min(e[4] for e in env), max(e[5] for e in env)
+        assert x0 - 1e-3 <= box[0] and box[3] <= x1 + 1e-3 and y0 - 1e-3 <= box[1] and box[4] <= y1 + 1e-3, iid
+        assert z0 - 1e-3 <= box[2] and box[5] <= z1 + 1e-3, iid
+    mast = parts["mast"]["bbox_mm"]
+    assert abs((mast[1][2] - mast[0][2]) - 236.0) < 1e-3                    # cut for the cap (Amendment 2, B4)
+    for rail in ("track_rail", "top_guide_rail"):
+        lo, hi = parts[rail]["bbox_mm"]
+        assert abs((hi[0] - lo[0]) - 800.0) < 1e-3 and abs(inst[rail]["position_mm"][0] + 111.0) < 1e-3

@@ -41,3 +41,7 @@ Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020,
 ## Amended by R-20261204-1828-synth (2026-12-04)
 
 From T-0035 (`lanes/vision/RECORD.md`): the station needs 125 mm depth, a 143 × 82 mm view and about 130 mm width.
+
+## Amendment (R-20261205-1809-synth, 2026-12-05)
+
+From T-0142 and T-0042 (merged): the camera's 150 mm cable sets where the Pi can sit; re-run `lanes/elec/scripts/pi_reach.py` if the station moves. The synthetic camera's light model puts the card's short ends at 0.37 of the edge light with the strips as placed (bare strips, no shroud bounce, `[assumed]`), so B-001's evenness check may fail: weigh this when placing the strips. That model has a confirmed mirror bug (T-0157); use its numbers after the fix.
