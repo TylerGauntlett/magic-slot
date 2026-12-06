@@ -1,6 +1,8 @@
 # ADR-0013: Where the camera and the Pi sit
 
-Status: Proposed
+Status: Proposed. **Amended 2026-12-06 (T-0088): the station is the twin's — the card is photographed over the
+floorless position 19 (by column: 7) in the input/output bin, the camera in bay 1 directly below. See "Amendment 1" at
+the end; where it differs from the text above, the amendment wins.**
 Lanes affected: elec, mech, vision, cad, fw, app, sim, bom, qa
 Tier: **headline**. This proposes decision 2 of `lanes/elec/RECORD.md` ("Where electronics live") and changes
 what two other records will say: where the camera is (vision record, decision 1) and what the wall and plinth
@@ -145,3 +147,85 @@ cable at the umbilical's 40 mm radius with the camera running, and pictures take
 **Revisit if**: ICD-01 sets a pocket pitch or level height that changes the footprint or depth above; B-001
 chooses the Wide lens (depth falls to 75 mm, lights move to 65 mm); B-002 shows doubles that only a camera on
 the carriage would catch; any of the three fallback conditions holds.
+
+## Amendment 1 (T-0088, R-20261206-0920-worker, 2026-12-06): where the station is
+
+### Why this amendment
+
+Three documents put the station in three places (`docs/interfaces/README.md`, conflict 4): this ADR in the plinth
+in front of the input pocket; the twin and the demo under a floorless pocket in the input/output bin (`STATION_POCKETS
+= (19, 1)`); ADR-0016 at the foot of the lift well. Since this ADR was written the input became a tray on the top
+level (ADR-0015 addendum 2), the base filled up (T-0089: the Pi on a shelf in base 1 at (60, 98), the track loop and
+the trough behind y 128 that the lift motor sweeps), and the Pi's place was fixed by both flat cables (ICD-02
+section 5). The decision below is checked against that machine.
+
+### Decision
+
+**The card is photographed held over position 19 (ICD-01 numbering; by column 7): column 0, rear row, level 1, in
+the input/output bin. Position 19 has pocket walls and no floor. The camera sits in bay 1, the bottom-level pocket
+directly below, looking up. Neither is a storage pocket.** This is the layout the twin, the state machine and the demo
+already run on (ADR-0021 decision 3), so nothing drawn or simulated moves.
+
+All figures in cad's bin frame (ICD-01 section 2) and `[derived from assumed]` ICD-01 and twin values unless noted.
+
+| Check | Value | Result |
+| --- | --- | --- |
+| Card at travel height over 19 | wall top 103 + 40.81 = 143.81; card face 2.0 above: **Z 145.81** | — |
+| Lens face as drawn (`demo/components.json` camera, centre Z 24.25, 11.5 mm board) | **Z 30.0** | — |
+| Working distance at travel height | 115.8 mm, 5.8 mm more than ICD-06's 110 | not used |
+| **Photo height: the lift lowers the card 5.8 mm into 19's mouth**, card face **Z 140.0** | **110.0 mm**, as ICD-06 | **ok**: a lowered card is the first 5.8 mm of an ordinary place; the mouth captures 3.0 mm off centre against a ±0.75 mm placing budget (ICD-01 section 4) |
+| Height repeatability | lift ±2 mm (ICD-01) against ±2.5 mm asked (ICD-06) | ok |
+| 125 mm clear below the card face | Z 15.0 to 140.0; bay 1's floor at Z 3.0 | ok, 12 mm spare |
+| View of the card | the card (63.5 × 88.9) over a 64.9 × 90.3 opening (19's walls, then its missing floor at Z 100 to 103): every line from the lens to the card stays inside that column | ok. The frame's margin beyond the card shows 19's walls: they are the background (conflict 8) |
+| Clear of the retriever | camera, lights and mount stay below bay 1's wall tops (Z 43.81); the head and beam at level 0 pass above them; the twin already refuses to address 1 or 19 (`test_enclosed.py`) | ok |
+| Pi's camera cable, 150 mm (ICD-02 section 5) | Pi as T-0089 placed it, rotation 0: 119.8 / 132.8 / **145.8 mm** at routing factors 1.15 / 1.3 / 1.45 | ok, 4.2 mm spare at the worst factor [derived: `lanes/elec/scripts/pi_reach.py` with T-0089's Pi; `lanes/mech/base_layout.py` passes, 9 of 9] |
+| Cable route | the flat cable leaves bay 1 through a slot in the bin floor **in front of y 128** (the trough behind it is swept by the lift motor, ADR-0027 Amendment 1), then down to the Pi's top face | proposed to `cad` T-0061 |
+| Raising the camera 5.8 mm instead of lowering the card | 151.0 mm at factor 1.45: **fails** the 150 mm cable (3 of 9 cases) | rejected |
+
+**Why lower the card rather than refocus at 115.8 mm.** Every vision number (the 143 × 82 mm view, 10.6 px/mm in the
+CI index run, the focus of about 9.1 dioptres) was derived at 110 mm. At 115.8 mm the picture keeps the card whole but
+loses about 5 % of pixels per mm, and recognition is already short of its review target (53 % against 25 %,
+`sync/DIGEST.md`). Lowering costs 0.56 s per filed card [derived: `simulation/twin/movetime.py` `move_s(dz=5.8)`
+twice, machine.cfg limits]. Both are a single number to change later (judgment call in `lanes/elec/findings/T-0088.md`).
+
+### The lights: no glare-free spot exists under one pocket
+
+ADR-0006's rule (decision, "Lighting geometry"): a strip at offset `x`, `h` below a card at distance `d` is seen
+reflected at `x · d / (d + h)` from the card's centre; to keep that point off the card plus allowance (36.75 mm) the
+strip must sit beyond `36.75 · (d + h) / d`, which is **at least 36.75 mm for any h**. Every light under the station
+shines through the 64.9 mm opening, at most 32.45 mm from the axis. So **any strip in bay 1 puts a mirror image of
+itself on the card**: the drawn strips (31 mm either side at Z 32, which also overlaps the pocket's land by 1.05 mm)
+are seen at about 15 mm from the card's centre [derived: 31 × 110 / (110 + 108)]. A diffuser alone softens that
+patch but does not move it.
+
+**Decided: keep the one-pocket station and make the light glare-proof by polarisation, not by geometry** —
+polarising film over the strips' diffuser and a linear polariser over the lens, crossed, which removes the mirror
+reflection wherever the strips are. That is `vision`'s to specify and B-001 part A's to test (glare is already on
+its list). **Fallback if B-001 fails it:** a station two pockets wide (19 and its neighbour 20 floorless, the land
+between them removed, bay 1 and 2 below), which lets the strips sit 60 mm out as ADR-0006 drew them; it costs two
+more positions (storage 29 → 27 at the MVP) and moves the scratch pocket at 20.
+
+### What it costs
+
+| | This amendment | Foot of the lift well (ADR-0016) | Plinth under a floorless bottom pocket (this ADR as first written) |
+| --- | --- | --- | --- |
+| Positions used | 2 (19 and 1): **storage 17 / 29 / 41 at 2 / 3 / 4 columns**, as ICD-01 section 3 already counts | 0: storage 19 / 31 / 43 | 1 |
+| Mean filing move, feed tray 28 to each of the 29 storage pockets, photo included | **15.56 s; the station adds 0.00 s of travel** (it is on the travel rule's draw-back path) **+ 0.56 s** for the lowering | 17.74 s (+2.18 s) rear row, 19.11 s front row | 18.33 s (+2.77 s) rear row, 19.65 s front row |
+| Per 100 cards filed | +0.9 min on about 26 min | +3.6 to +5.9 min | +4.6 to +6.8 min |
+| Pi's 150 mm camera cable, Pi where T-0089 put it | reaches (145.8 mm worst) | **fails** at factor 1.45 whichever way the Pi is turned (161.0 front row, 163.2 rear), and as drawn (rotation 0) already at 1.3 (161.0, 178.0); camera at X −37, lens 110 below a card held at Z 65 `[assumed]` | the camera's cone runs through the Pi shelf (x 17.5 to 102.5, y 70 to 126) |
+| Other | nothing drawn moves | the rail and cart sit under the well's rear row; the tower base holds the jack and cord entry; the lights' 60 mm reach the tower's outer wall | 125 mm below a bottom card reaches past the base floor (Z −70) unless the card is held 55 mm up |
+
+Times are the twin's clock [derived: `simulation/twin/movetime.py` `card_move_s`, stacks 15 mm, from the machine.cfg
+limits, which are `[assumed]`]; the photo itself (settle, capture, identify: 5.0 s) is the same everywhere and is
+included in every column.
+
+### Consequences of the amendment
+
+- `docs/interfaces/README.md` conflict 4 can close on the twin's layout; ICD-01 section 3's "position not settled" goes.
+- `sim`: the twin's photo step gains the 5.8 mm lowering (about 0.56 s); the demo's camera stays where drawn and its
+  strips move in to at most 29.9 mm either side (inside the 64.9 mm mouth).
+- `cad` (T-0061): position 19 with pocket walls and no floor; bay 1 with a camera mount putting the lens face at
+  Z 30.0 and a cable slot in front of y 128.
+- `fw`: the photo position is X of column 0, the rear row, level 1, lowered 5.8 mm below travel height.
+- `vision`: crossed polarisers in ICD-06's lights row; conflict 8 (background) is 19's walls.
+- Fallback B (camera on the carriage) is unchanged and still the answer if Tyler wants every moved card re-read.
