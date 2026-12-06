@@ -247,7 +247,7 @@ top still clears", which counted only the rail and no lid.
 | Where the load stands | What gives | Limit | Stops at |
 | --- | --- | --- | --- |
 | Centre of a lid, mid-wall | The 5 mm plate sags 0.67 mm per kg between the bin front and the rail (222.5 mm; PLA at 1,500 MPa, half its short-term stiffness, for creep); its rear support comes down with the rail (772 mm between socket centres, 0.209 mm per kg at mid-span, a quarter of it counts here); the rail's seats may print 0.2 mm low; the plate sags 0.12 mm under itself | **2.28 kg** | The plate meets the beam's band, 1.9 mm under it |
-| Rear edge of a lid, mid-wall | All of the load goes into the rail; seat drop 0.2 mm; 0.04 mm under the lids alone | **3.52 kg** | The lid lands on the back covers' heads, 1.0 mm under it, and the covers start to carry: the rule "no cover carries load" is what breaks first, not the beam's room |
+| Rear edge of a lid, mid-wall | All of the load goes into the rail; seat drop 0.2 mm; 0.06 mm under the lids alone | **3.52 kg** | The lid lands on the back covers' heads, 1.0 mm under it, and the covers start to carry: the rule "no cover carries load" is what breaks first, not the beam's room |
 | Quoted | The smaller, rounded down | **2 kg** | margin 1.14 at the centre, 1.76 at the rear edge |
 
 **What would break it** `[derived]`: PLA's long-term modulus under 1,315 MPa (1,500 taken); the rail's seats 0.6 mm
