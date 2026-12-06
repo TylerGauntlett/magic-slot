@@ -3,12 +3,12 @@ id: T-0089
 title: Lay out the base module: show that everything in it fits
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: [T-0166]
 needs: none
 outputs: [lanes/mech/base_layout.py, lanes/mech/findings/T-0089.md]
-claimed_by:
+claimed_by: R-20261206-0440-worker
 ---
 
 ## Goal
