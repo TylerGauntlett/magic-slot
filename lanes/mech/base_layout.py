@@ -70,7 +70,7 @@ DECK_WALL = (83.0, 85.0)  # y of the wall that carries the deck's front edge, fl
 PI_SHELF = (15.0, 110.0, 60.0, DECK_WALL[0])      # base 1 only: the deck runs forward over the front compartment under the Pi
                           # (x0, x1, y0, y1), same height; under it the front compartment keeps z -67 to -49
 
-GAP_PLA = {"board": 7.0, "pump": 5.0, "regulator": 5.0, "track motor": 3.0}   # mm [assumed] least air to PLA, RK-11
+GAP_PLA = {"board": 7.0, "pump": 5.0, "regulator": 2.0, "track motor": 3.0}   # mm [assumed] least air to PLA, RK-11
 
 # --- the parts --------------------------------------------------------------------------------------------------
 # name: (base, body size (x, y, z), body centre (x, y, z), keep-clear growth (-x, +x, -y, +y, -z, +z), size tag, why)
@@ -206,13 +206,13 @@ board_floor = bodies["control board"][4] - FLOOR_Z
 check("RK-11: control board above the PLA floor (mm of air)", board_floor, GAP_PLA["board"], board_floor >= GAP_PLA["board"] - 1e-9,
       "drivers on top; standoffs and the board tray in PETG (cad's material rule, C-09)")
 board_wall = min(bodies["control board"][0] - (BASES["base 2"][0]), BASES["base 2"][1] - bodies["control board"][1], bodies["control board"][2], DECK_WALL[0] - bodies["control board"][3])
-check("RK-11: control board to the nearest PLA wall (mm of air)", board_wall, 2.0, board_wall >= 2.0, "the deck wall (y 83) is nearest; the drivers' heatsinks face up, 50 mm under the bin")
+check("RK-11: control board to the nearest PLA wall (mm of air)", board_wall, 2.0, board_wall >= 2.0, "the deck wall (y 83) is nearest; the drivers' heatsinks face up, 40 mm under the bin")
 check("RK-11: control board top under the bin floor (mm of air)", TOP_Z - bodies["control board"][5], 30.0, TOP_Z - bodies["control board"][5] >= 30.0)
 pump_air = min(bodies["pump"][4] - FLOOR_Z, bodies["pump"][2] - 0.0, DECK_WALL[0] - bodies["pump"][3], bodies["pump"][0] - (BASES["base 2"][0] + JOINT_RESERVE))
 check("RK-11: pump to the nearest PLA (mm of air)", pump_air, GAP_PLA["pump"], pump_air >= GAP_PLA["pump"] - 1e-9,
       "on rubber feet [assumed 5 mm]; runs only while a card is held")
 reg_air = bodies["light regulator"][4] - FLOOR_Z
-check("RK-11: light regulator above the PLA floor (mm of air)", reg_air, 2.0, reg_air >= 2.0, "a buck converter of a few watts [assumed]; not chosen")
+check("RK-11: light regulator above the PLA floor (mm of air)", reg_air, GAP_PLA["regulator"], reg_air >= GAP_PLA["regulator"] - 1e-9, "a buck converter of a few watts [assumed]; not chosen")
 TM_TOP = -3.0             # the track motor's top, 3 mm under the bin floor [section_check.py T-0166 block, TM_TOP_Z]
 check("RK-11: riding track motor under the bin floor (mm of air)", TOP_Z - TM_TOP, GAP_PLA["track motor"], TOP_Z - TM_TOP >= GAP_PLA["track motor"],
       "the closest warm part to PLA in the machine: parks under bin 1. Needs Klipper's idle timeout and a run current under 1 A")
