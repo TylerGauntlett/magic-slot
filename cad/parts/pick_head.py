@@ -1,0 +1,521 @@
+"""The pick head (P-003) and its peel-post inserts (P-004), from B-002's head-geometry table (T-0060).
+
+Four printed pieces, one file, because they must fit each other (cad/README.md "Writing a part"):
+
+  pick_head          the cage: holds the plunger on a 1.5 mm lip, carries the switch on a slotted shelf, guides it
+  pick_head_plunger  the sprung plunger: the cup's M5 port, the tube's M5 port, the switch ramp, the spring's tube
+                     and two legs that carry the peel posts (posts ride on the plunger, B-002)
+  pick_head_mount    the plate bolted to the reach carriage's face (b); the cage hangs from it on three M3 screws,
+                     and it clamps the reach belt's inner strand in the band above b
+  peel_post_1/2/3    the three P-004 variants: tip 1, 2 or 3 mm behind the relaxed cup lip, pushed into a leg by hand
+
+Frame of this file (the head frame): x across the wall and y along the beam (+y toward the lift plate), both 0 on the
+cup's axis; z up, 0 at the relaxed cup lip, so b (the head's top, the carriage's face, ADR-0016 Amendment 3) is at
+z = HEAD_DROP = 40. The plunger rises by u, 0 at rest (spring fully out, hub on the lip) to TRAVEL (cup on the lip's
+underside: the hard stop). `in_place()` puts the pieces into the wall frame of cad/assembly.py.
+
+What decides the layout (all checked in verify(), which build() runs):
+  * Everything stays inside the head's envelope in retriever_envelope.py (40 x 40 mm, lip to b) at rest and at full
+    travel, except the belt clamp, which stands in the beam's band beside the carriage, under the flat.
+  * The cup (FSGA 11, M5 male) and the push-in fitting (KQ2H04-M5A, M5 male) both screw into the plunger: the plunger
+    is the female-female joint the bought parts lack. The fitting points along +x, where nothing is above b but the
+    belt, and its top stays under b at full travel. That caps the travel at 4.0 mm (B-002 allows 4 to 6).
+  * The spring is 33.8 mm long fitted and the head is 40 mm tall, so it stands beside the cup, in a tube on the
+    plunger, from 4.2 mm above the lip up to a seat in the mount plate, on a pin that hangs from the plate.
+  * The switch is worked from the side: its lever lies along x and rests on the hub's +y face; a 30 degree ramp below
+    the lever pushes it 0.58 mm by the trip (1.0 mm of rise) and 0.87 mm in all, then a flat, so the lever is never
+    pushed more than 0.29 mm past the trip point however far the plunger goes (the sheet guarantees 0.55, OT_MIN).
+  * Posts on the y axis (along the beam): ICD-03 section 6 lets a post hang low only on the axis the calibration scan
+    does not move along. No geometry lets the posts clear both scans (finding T-0060): they spoil the scan of the
+    front and rear walls, not of the side walls.
+"""
+import math
+import sys
+from pathlib import Path
+
+from build123d import Align, Axis, Box, Cylinder, Pos, Rot, Sphere
+
+_HERE = Path(__file__).resolve().parent
+for _p in (_HERE, _HERE.parent):                     # cad/parts, and cad/ for the bought-part models
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+import retriever_envelope as R   # noqa: E402  the head's envelope, the section check (R.S)
+from bought import d2f, s016     # noqa: E402  the switch and the spring as bought (ADR-0026)
+
+S = R.S
+
+# --- taken from elsewhere (change them there) ---------------------------------------------------------------------
+HEAD_DROP = R.HEAD_DROP          # 40: relaxed lip below b [assumed] params.py
+HALF = R.HEAD_HALF               # 20: the envelope, across and along the beam [assumed] finding T-0067
+BAND = R.BAND                    # 15: the band above b [assumed] params.py
+RAIL_X = S.RAIL_X                # -4.5: reach rail centre from the cup axis [assumed design value] section_check.py
+CAR_X = (S.RAIL_X - S.RG_BLOCK_W / 2, S.RAIL_X + S.RG_BLOCK_W / 2)   # -13 to 4: the MGN7H carriage across x [verified W 17]
+CAR_L = S.RG_BLOCK_L             # 30.8: carriage length [verified: HIWIN catalogue, section_check.py]
+STRAND_X = S.x_in                # 6.81: the reach belt's inner strand, which the head clamps [derived] section_check.py part 13
+BELT_T, BELT_W = S.BELT_T, S.BELT_W   # 1.38 [assumed], 6.0 mm
+BELT_Z = (1.0, 1.0 + S.BELT_W)   # the belt's channel, b + 1 to b + 7 (ADR-0016 Amendment 3, C3)
+FLAT_Z = S.RG_H + S.RAIL_SHIM    # 8.5: the flat's underside above b [derived] section_check.py
+TIP_IDLER = S.TIP                # (12.5, 24.5): the tip idler's centre, x from the cup axis, y in the bin frame
+IDLER_R = S.IDL_FL_D / 2         # 5.75: its flange
+CUP_Y_FRONT = R.HEAD_Y[0] + 10.0  # 48.5 - 10 = 38.5: the cup's frontmost y (the reach's front end)
+
+# --- bought parts ---------------------------------------------------------------------------------------------------
+CUP_D = 13.0         # mm largest diameter of the cup [verified: finding T-0022, Schmalz datasheet 10.01.06.00086]
+CUP_LIP_D = 10.4     # mm lip [verified: same]
+CUP_H = 26.0         # mm overall, thread included [verified: https://www.zoro.com/schmalz-bellow-suction-cup-15-10010600086/i/G911938482, 2026-12-04, via demo/components.json]
+CUP_THREAD = 4.0     # mm of M5 male thread at the top [assumed] no page read gives it
+CUP_STROKE = 4.0     # mm bellows stroke [verified: ADR-0002, cup C1]
+CUP_G = 2.0          # g [verified: ADR-0002, cup C1]
+FIT_AF = 8.0         # mm KQ2H04-M5A hex across flats [verified: finding T-0111, SMC table]
+FIT_ABOVE = 14.7     # mm from the thread's shoulder to the collet's end [verified: same]
+FIT_THREAD = 3.0     # mm: 17.7 overall less 14.7 [derived from verified]
+FIT_G = 4.0          # g [assumed] a brass M5 push-in fitting
+M5_TAP = 4.2         # mm tap drill for M5 x 0.8, cut with a tap after printing [assumed: judgment call, finding T-0060]
+M2_CLEAR, M2_HEAD_D, M2_HEAD_H = 2.4, 3.8, 2.0   # mm ISO 4762 M2 [assumed] standard sizes, not looked up
+M2_NUT_AF, M2_NUT_T = 4.0, 1.6                   # mm ISO 4032 M2 nut [assumed]
+M3_CLEAR, M3_HEAD_D = 3.4, 5.5                   # mm [assumed]
+M3_NUT_AF, M3_NUT_POCKET = 5.6, 2.0              # mm thin nut pocket (finding T-0136, C-220) [assumed]
+CAR_HOLES = [(RAIL_X + sx * 6.0, sy * 6.5) for sx in (-1, 1) for sy in (-1, 1)]
+# ^ the carriage's four M2 holes, 12 across x by 13 along y round its centre [assumed]: HIWIN's MGN7H drawing as usually
+#   read (B = 12, C = 13); ADR-0016 Amendment 3 writes "M2 holes at 15 mm", which neither figure is. T-0168 confirms.
+
+# --- B-002 "Head geometry" (all [assumed] there; the range is what cad may use) --------------------------------------
+TRAVEL = 4.0         # mm total plunger travel, to the hard stop      range 4 to 6: the fitting under b caps it (above)
+TRIP = 1.0           # mm of rise when the switch trips               range 0.5 to 1.5
+PRELOAD_N = 0.30     # N spring force with the plunger fully down      range 0.2 to 0.4
+PLUNGER_N_B002 = 0.10   # N the plunger's weight in B-002's sum; verify() weighs the drawn one against it
+SWITCH_N = 0.25      # N the lever's operating force at most [verified: d2f.SHEET via B-002]
+SETBACKS = (1.0, 2.0, 3.0)   # mm post tip behind the relaxed lip, one per P-004 variant   range 1 to 3
+POST_SPACING = 30.0  # mm centre to centre                            range 24 to 40
+POST_TIP_R = 3.0     # mm dome                                        range 2 to 4
+SPRING_BORE = 3.5    # mm the bore the spring runs in                 "about 3.5"; the maker's hole is 3.18 (s016.HOLE)
+
+# ICD-03 section 6 (finding T-0098): at the trip, nothing within 14 mm of the cup axis lower than 5 mm above the lip
+RULE_R, RULE_Z = 14.0, 5.0
+
+# --- design values (this file) [assumed design values unless tagged] --------------------------------------------
+CLEAR = 0.3          # mm sliding clearance per side between plunger and cage; 0.2 to 0.3 is the usual A1 PLA fit [assumed]
+GAP = 0.3            # mm smallest air gap between parts that never touch
+FIT = 0.10           # mm per side, the post's peg in its leg: a hand push fit [assumed], B-003 tells
+CUP_TOP = CUP_H - CUP_THREAD          # 22: the cup's shoulder, against the plunger's neck
+LIP_Z = (CUP_TOP + TRAVEL, CUP_TOP + TRAVEL + 1.5)   # 26 to 27.5: the cage's lip; the cup's shoulder meets it at full travel
+NECK_D = 8.0                           # the neck through the lip, tapped for the cup
+HUB_X = (-8.0, 5.3)                    # the hub: its +x face is the fitting's seat, so the fitting ends at x = 20.0
+HUB_Y = (-7.0, None)                   # its +y face is the switch's low flat: HUB_FACE_Y, set below from the switch
+HUB_BASE_Z = (LIP_Z[1], LIP_Z[1] + 3.0)   # 27.5 to 30.5: rests on the lip
+HUB_NARROW_Y = 4.2                     # above the base the hub is +-4.2 in y: it rises past the carriage screws' heads
+HUB_TOP = 34.2
+PORT_Z = 31.2                          # the fitting's axis; FIT_AF corner up still clears b at full travel
+RISER_X = (-8.0, -1.0)                 # the hub's full-width riser on the switch side, up to the lever's top
+RISER_TOP = 35.0
+SW_C = (-10.5, 13.0, 33.5)             # switch case centre: x along its length, y its datum (lever side faces -y), z
+RAMP_DEG = 30.0                        # from the direction of travel
+RAMP_U = 1.5                           # mm of rise the ramp spans; a flat after it
+FIN_X = (-7.0, -4.5)                   # the ramp's width along x, under the lever's tip
+SPRING_XY = (-16.5, -12.0)             # spring axis: outboard of the carriage (x < -13), so its seat can stand in the band
+SPRING_SEAT_TOP = HEAD_DROP + 1.0      # 41: the upper seat, in a boss on the plate beside the carriage, under the flat
+SEAT_BOSS = (HEAD_DROP + 2.0, 1.2)     # the boss's top (b + 2) and wall
+SPRING_FITTED = s016.FREE - PRELOAD_N / s016.RATE    # 33.8 at rest [derived: B-002]
+TUBE_WALL = 1.45
+TUBE_FLOOR = 1.5
+TUBE_Z0 = SPRING_SEAT_TOP - SPRING_FITTED - TUBE_FLOOR   # 5.7: the tube's foot, the plunger's lowest point
+SW_SCREW_TOP = SW_C[2] + d2f.DEPTH / 2 + M2_HEAD_H   # 38.4: the switch screws' heads on the case
+LEG = 7.0                              # leg section, square; each carries a post on the y axis
+LEG_Z0 = 9.0                           # leg's foot; the post's peg goes 6 mm up into it
+PEG = 4.0                              # post peg, square
+PEG_L = 6.0
+CAGE_HALF = 19.5                       # cage and plate stay 0.5 inside the envelope's 20
+CAGE_TOP = HEAD_DROP - 3.0             # 37: the plate is 3 mm, 37 to 40
+CAR_SCREW_HEAD_Z = CAGE_TOP - M2_HEAD_H   # 35: the carriage screws' heads hang under the plate from here
+CAGE_SCREWS = [(15.0, 15.0), (15.0, -15.0), (-16.0, 0.0)]   # M3 x 16 (F-004) up into thin nuts (F-005) on the plate
+WALL = 1.6
+SHELF_Z = (29.1, SW_C[2] - d2f.DEPTH / 2)   # 29.1 to 30.6: the switch sits on it
+SW_SLOT = 1.0                          # mm each way the switch slides along y to set the trip (see finding T-0060)
+LUG_Y = (7.0, 19.0)                    # belt clamp along y (head frame): behind the tip idler at the front of travel
+LUG_X = (4.6, 9.6)
+CLAMP_SLOT = 1.0                       # mm: the strand pressed in teeth first [assumed] usual for a printed GT2 clamp; T-0168
+WIRE_HOLE = (-12.0, 17.5, 3.0)         # wire exit through the plate beside the switch's lugs, outside the carriage
+PLA_G_CM3 = 1.24                       # g/cm3 solid PLA [assumed]; a print with infill weighs less
+MU_RAMP = 0.3                          # PLA on the stainless lever [assumed]
+HARDWARE_G = 1.0 + 0.3 + 2 * 0.3 + 3 * 1.3 + 4 * 0.3   # switch, spring, 2 M2 x 10 + nuts, 3 M3 x 16 + nuts, 4 M2 into the carriage [assumed] g
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    return Pos(x0, y0, z0) * Box(x1 - x0, y1 - y0, z1 - z0, align=(Align.MIN, Align.MIN, Align.MIN))
+
+
+def cyl_z(x, y, r, z0, z1):
+    return Pos(x, y, z0) * Cylinder(r, z1 - z0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+
+
+def cyl_x(x0, x1, y, z, r):
+    return Pos(x0, y, z) * Rot(0, 90, 0) * Cylinder(r, x1 - x0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+
+
+def hexagon_z(x, y, af, z0, z1):
+    from build123d import RegularPolygon, extrude
+    return Pos(x, y, z0) * extrude(RegularPolygon(af / math.sqrt(3), 6), z1 - z0)
+
+
+# --- the switch and its ramp ---------------------------------------------------------------------------------------
+def lever_tip_y(tip_above_datum):
+    """World y of the lever's tip for a tip this far above the switch's datum (the lever acts along -y)."""
+    return SW_C[1] - tip_above_datum
+
+
+def ramp_push(u):
+    """How far the ramp has pushed the lever (toward the switch, +y) after the plunger has risen u."""
+    k = math.tan(math.radians(RAMP_DEG))
+    return k * min(max(u, 0.0), RAMP_U)
+
+
+LEVER_Z = (SW_C[2] - d2f.LEVER_W / 2, SW_C[2] + d2f.LEVER_W / 2)   # 32.0 to 35.0: the lever's band at the switch's height
+SW_TIP_REST = d2f.OP + ramp_push(TRIP)                              # 7.38: the lever's tip above its datum at rest, so it trips at TRIP
+HUB_FACE_Y = lever_tip_y(SW_TIP_REST)                               # 5.62: where the lever rests on the hub
+HUB_Y = (HUB_Y[0], HUB_FACE_Y)
+
+
+def _fin():
+    """The ramp under the lever's tip, on the hub's +y face: flat at HUB_FACE_Y from the lever's lower edge up, a
+    RAMP_DEG ramp RAMP_U tall below it, then a flat as far down as full travel brings past the lever."""
+    from build123d import Plane, Polygon, extrude
+    z_e = LEVER_Z[0]
+    throw = ramp_push(RAMP_U)
+    pts = [(HUB_FACE_Y - 1.0, z_e), (HUB_FACE_Y, z_e), (HUB_FACE_Y + throw, z_e - RAMP_U),
+           (HUB_FACE_Y + throw, HUB_BASE_Z[0]), (HUB_FACE_Y - 1.0, HUB_BASE_Z[0])]
+    prof = Polygon(*pts, align=None)
+    fin = extrude(Plane.YZ * prof, FIN_X[1] - FIN_X[0])
+    return Pos(FIN_X[0] - fin.bounding_box().min.X, 0, 0) * fin
+
+
+# --- pieces in the head frame, plunger at rest ---------------------------------------------------------------------
+def _leg_xy(sign):
+    yc = sign * POST_SPACING / 2
+    return (-LEG / 2, LEG / 2, yc - LEG / 2, yc + LEG / 2)
+
+
+def _leg(sign):
+    x0, x1, y0, y1 = _leg_xy(sign)
+    return box(x0, x1, y0, y1, LEG_Z0, HUB_BASE_Z[1])
+
+
+def _leg_arm(sign):
+    x0, x1, y0, y1 = _leg_xy(sign)
+    ya, yb = (HUB_Y[1] - 1.0, y0 + 1.0) if sign > 0 else (y1 - 1.0, HUB_Y[0] + 1.0)
+    return box(x0, x1, min(ya, yb), max(ya, yb), *HUB_BASE_Z)
+
+
+def _spring_arm():
+    sx, sy = SPRING_XY
+    return box(sx, HUB_X[0] + 2.0, sy - 2.0, HUB_Y[0] + 2.0, *HUB_BASE_Z)
+
+
+def plunger(u=0.0):
+    """The plunger risen by u."""
+    p = cyl_z(0, 0, NECK_D / 2, CUP_TOP, HUB_BASE_Z[0] + 0.5)
+    p += box(HUB_X[0], HUB_X[1], HUB_Y[0], HUB_Y[1], *HUB_BASE_Z)
+    p += box(HUB_X[0], HUB_X[1], -HUB_NARROW_Y, HUB_NARROW_Y, HUB_BASE_Z[1] - 0.5, HUB_TOP)
+    p += box(RISER_X[0], RISER_X[1], 0.0, HUB_FACE_Y, HUB_BASE_Z[1] - 0.5, RISER_TOP)
+    p += _fin()
+    sx, sy = SPRING_XY
+    p += cyl_z(sx, sy, SPRING_BORE / 2 + TUBE_WALL, TUBE_Z0, HUB_BASE_Z[1])
+    p += _spring_arm()
+    for sign in (-1, 1):
+        p += _leg(sign) + _leg_arm(sign)
+    # holes: the cup's tapped bore, the air passage, the fitting's tapped port, the spring's bore, the posts' sockets
+    p -= cyl_z(0, 0, M5_TAP / 2, CUP_TOP - 0.01, CUP_TOP + 5.0)
+    p -= cyl_z(0, 0, 1.25, CUP_TOP + 4.9, PORT_Z + 1.0)
+    p -= cyl_x(HUB_X[1] - FIT_THREAD - 1.0, HUB_X[1] + 0.01, 0.0, PORT_Z, M5_TAP / 2)
+    p -= cyl_x(-0.5, HUB_X[1] - FIT_THREAD, 0.0, PORT_Z, 1.25)
+    p -= cyl_z(sx, sy, SPRING_BORE / 2, TUBE_Z0 + TUBE_FLOOR, HUB_BASE_Z[1] + 0.01)
+    for sign in (-1, 1):
+        yc = sign * POST_SPACING / 2
+        p -= box(-PEG / 2 - FIT, PEG / 2 + FIT, yc - PEG / 2 - FIT, yc + PEG / 2 + FIT, LEG_Z0 - 0.01, LEG_Z0 + PEG_L + 0.5)
+    return Pos(0, 0, u) * p
+
+
+def _plunger_clearance():
+    """The volume the plunger (with its posts and fitting) sweeps from rest to full travel, grown by CLEAR: what the
+    cage must leave empty."""
+    c, t = CLEAR, TRAVEL
+    sx, sy = SPRING_XY
+    r_out = SPRING_BORE / 2 + TUBE_WALL
+    r_hex = FIT_AF / math.sqrt(3)
+    parts = [
+        cyl_z(0, 0, NECK_D / 2 + c, CUP_TOP - 1.0, HUB_BASE_Z[0] + 0.5 + t + c),
+        box(HUB_X[0] - c, HUB_X[1] + c, HUB_Y[0] - c, HUB_Y[1] + c, HUB_BASE_Z[0], HUB_BASE_Z[1] + t + c),
+        box(HUB_X[0] - c, HUB_X[1] + c, -HUB_NARROW_Y - c, HUB_NARROW_Y + c, HUB_BASE_Z[0], HUB_TOP + t + c),
+        box(RISER_X[0] - c, RISER_X[1] + c, -HUB_NARROW_Y - c, HUB_FACE_Y + c, HUB_BASE_Z[0], RISER_TOP + t + c),
+        box(FIN_X[0] - c, FIN_X[1] + c, HUB_FACE_Y - 1.0, HUB_FACE_Y + ramp_push(RAMP_U) + c, HUB_BASE_Z[0], LEVER_Z[0] + t + c),
+        cyl_z(sx, sy, r_out + c, -1.0, HUB_BASE_Z[1] + t + c),
+        cyl_z(sx, sy, s016.OD / 2 + 0.25, -1.0, SPRING_SEAT_TOP),          # the spring above its tube
+        _spring_arm().bounding_box() and _grow(_spring_arm(), c, t),
+        box(HUB_X[1], HALF + 1.0, -r_hex - c, r_hex + c, LIP_Z[0] - 0.1, PORT_Z + r_hex + t + c),   # the fitting
+    ]
+    for sign in (-1, 1):
+        parts.append(_grow(_leg(sign), c, t, z0=-1.0))
+        parts.append(_grow(_leg_arm(sign), c, t))
+    out = parts[0]
+    for q in parts[1:]:
+        out += q
+    return out
+
+
+def _grow(solid, c, t, z0=None):
+    """The bounding box of `solid` grown by c on every side and stretched up by t (and down to z0 if given)."""
+    bb = solid.bounding_box()
+    return box(bb.min.X - c, bb.max.X + c, bb.min.Y - c, bb.max.Y + c, bb.min.Z - c if z0 is None else z0, bb.max.Z + t + c)
+
+
+def cage():
+    """The fixed body under the plate: lip, guide walls, switch shelf, screw bosses; everything the plunger sweeps cut out."""
+    h, c = CAGE_HALF, CLEAR
+    g = box(-h, h, -h, h, *LIP_Z)                                                       # the lip, the whole footprint
+    g += box(HUB_X[0] - c - WALL, HUB_X[0] - c, -9.8, HUB_FACE_Y - GAP, LIP_Z[0], CAGE_TOP)   # -x guide wall, up to the lever
+    g += box(HUB_X[1] + c, HUB_X[1] + c + WALL, -9.8, 9.8, LIP_Z[0], CAGE_TOP)          # +x guide wall, split by the fitting
+    g += box(-9.8, 9.8, HUB_Y[0] - c - WALL, HUB_Y[0] - c, LIP_Z[0], CAGE_TOP)          # -y guide wall, split by the leg
+    g += box(-1.0, HUB_X[1] + c + WALL, HUB_Y[1] + c, HUB_Y[1] + c + WALL, LIP_Z[0], CAR_SCREW_HEAD_Z - GAP)   # +y, under the heads
+    g += box(-h, h, -h, h, CAGE_TOP - 2.0, CAGE_TOP) - box(-h + WALL, h - WALL, -h + WALL, h - WALL, CAGE_TOP - 2.1, CAGE_TOP + 0.1)
+    for x, y in CAGE_SCREWS:
+        g += cyl_z(x, y, 3.5, LIP_Z[0], CAGE_TOP)
+    sw_x = (SW_C[0] - d2f.LENGTH / 2 - 0.6, SW_C[0] + d2f.LENGTH / 2 + 0.4)
+    case_y0 = SW_C[1] - d2f.HEIGHT / 2                                                 # the case's lever face
+    g += box(sw_x[0], sw_x[1], case_y0 - 0.5, h, LIP_Z[0], SHELF_Z[1])                 # shelf on a block down to the lip
+    # cut: what the plunger sweeps, the lever's swing, the carriage screws' heads, the spring, the neck, the screws
+    g -= _plunger_clearance()
+    g -= box(sw_x[0], HUB_X[0] + 2.0, HUB_FACE_Y - 0.3, case_y0 + 0.01, LEVER_Z[0] - 0.4, LEVER_Z[1] + 0.4)
+    for x, y in CAR_HOLES:
+        g -= cyl_z(x, y, M2_HEAD_D / 2 + GAP, CAR_SCREW_HEAD_Z - GAP, CAGE_TOP + 0.1)
+    g -= cyl_z(0, 0, NECK_D / 2 + c, LIP_Z[0] - 0.1, LIP_Z[1] + 0.1)
+    for x, y in CAGE_SCREWS:
+        g -= cyl_z(x, y, M3_CLEAR / 2, LIP_Z[0] - 0.1, CAGE_TOP + 0.1)
+    for dx in (-d2f.HOLE_PITCH / 2, d2f.HOLE_PITCH / 2):                               # slotted: the switch slides +-1 mm in y
+        x = SW_C[0] + dx
+        g -= box(x - M2_CLEAR / 2, x + M2_CLEAR / 2, SW_C[1] - SW_SLOT - M2_CLEAR / 2, SW_C[1] + SW_SLOT + M2_CLEAR / 2,
+                 LIP_Z[0] - 0.1, SHELF_Z[1] + 0.1)
+        g -= box(x - M2_NUT_AF / 2 - 0.2, x + M2_NUT_AF / 2 + 0.2, SW_C[1] - SW_SLOT - M2_NUT_AF / 2 - 0.2,
+                 SW_C[1] + SW_SLOT + M2_NUT_AF / 2 + 0.2, LIP_Z[0] - 0.1, LIP_Z[0] + M2_NUT_T + 0.2)
+    return g
+
+
+def mount():
+    """The plate between the carriage's face (z = 40) and the cage (z = 37), the spring's seat and the belt clamp above it."""
+    h, c = CAGE_HALF, CLEAR
+    r_hex = FIT_AF / math.sqrt(3)
+    sx, sy = SPRING_XY
+    m = box(-h, h, -h, h, CAGE_TOP, HEAD_DROP)
+    m += cyl_z(sx, sy, SPRING_BORE / 2 + SEAT_BOSS[1], HEAD_DROP - 0.01, SEAT_BOSS[0])  # the seat boss, beside the carriage
+    # windows the rising hub, riser and fitting pass into
+    m -= box(HUB_X[0] - c, HUB_X[1] + c, -HUB_NARROW_Y - c, HUB_NARROW_Y + c, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
+    m -= box(RISER_X[0] - c, RISER_X[1] + c, -HUB_NARROW_Y - c, HUB_FACE_Y + ramp_push(RAMP_U) + c, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
+    m -= box(HUB_X[1], h + 0.1, -r_hex - c, r_hex + c, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
+    for x, y in CAR_HOLES:                                                              # carriage screws, heads below the plate
+        m -= cyl_z(x, y, M2_CLEAR / 2, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
+    for x, y in CAGE_SCREWS:                                                            # cage screws, thin nuts on top
+        m -= cyl_z(x, y, M3_CLEAR / 2, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
+        m -= hexagon_z(x, y, M3_NUT_AF, HEAD_DROP - M3_NUT_POCKET, HEAD_DROP + 0.1)
+    for dx in (-d2f.HOLE_PITCH / 2, d2f.HOLE_PITCH / 2):                               # the switch screws' heads
+        m -= box(SW_C[0] + dx - M2_HEAD_D / 2 - c, SW_C[0] + dx + M2_HEAD_D / 2 + c,
+                 SW_C[1] - SW_SLOT - M2_HEAD_D / 2 - c, SW_C[1] + SW_SLOT + M2_HEAD_D / 2 + c, CAGE_TOP - 0.1, SW_SCREW_TOP + GAP)
+    m -= cyl_z(sx, sy, SPRING_BORE / 2, CAGE_TOP - 0.1, SPRING_SEAT_TOP)               # the spring's upper bore and seat
+    m -= cyl_z(WIRE_HOLE[0], WIRE_HOLE[1], WIRE_HOLE[2] / 2, CAGE_TOP - 0.1, HEAD_DROP + 0.1)
+    s0, s1 = STRAND_X - CLAMP_SLOT / 2, STRAND_X + CLAMP_SLOT / 2                      # belt clamp: two jaws round the strand
+    lug = box(LUG_X[0], LUG_X[1], LUG_Y[0], LUG_Y[1], HEAD_DROP - 0.01, HEAD_DROP + FLAT_Z - 0.5)
+    lug -= box(s0, s1, LUG_Y[0] - 0.1, LUG_Y[1] + 0.1, HEAD_DROP + 0.5, HEAD_DROP + FLAT_Z)
+    return m + lug
+
+
+def peel_post(setback):
+    """A P-004 insert as fitted in the -y leg: dome tip at z = setback, peg up into the leg."""
+    yc = -POST_SPACING / 2
+    tip = setback
+    p = Pos(0, yc, tip + POST_TIP_R) * Sphere(POST_TIP_R)
+    p += cyl_z(0, yc, POST_TIP_R, tip + POST_TIP_R, LEG_Z0)
+    p += box(-PEG / 2, PEG / 2, yc - PEG / 2, yc + PEG / 2, LEG_Z0 - 0.01, LEG_Z0 + PEG_L)
+    p = p - box(-POST_TIP_R - 1, POST_TIP_R + 1, yc - POST_TIP_R - 1, yc + POST_TIP_R + 1, tip - 5, tip)   # nothing below the tip
+    return p
+
+
+def bought_parts(u=0.0):
+    """The bought parts as solids in the head frame, plunger risen by u: what verify() checks the prints against."""
+    cup = cyl_z(0, 0, CUP_D / 2, u, CUP_TOP + u) + cyl_z(0, 0, 2.5, CUP_TOP + u, CUP_H + u)
+    r_hex = FIT_AF / math.sqrt(3)
+    fitting = Pos(HUB_X[1], 0, PORT_Z + u) * Rot(0, 90, 0) * Cylinder(r_hex, FIT_ABOVE, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    sw = d2f.body()                                    # switch frame: x length, y depth (holes), z thickness (lever +z)
+    # switch x -> world x, switch z -> world -y, switch y -> world z
+    sw = Pos(*SW_C) * Rot(90, 0, 0) * sw
+    heads = None
+    for x, y in CAR_HOLES:
+        hd = cyl_z(x, y, M2_HEAD_D / 2, CAR_SCREW_HEAD_Z, CAGE_TOP)
+        heads = hd if heads is None else heads + hd
+    return {"cup": cup, "fitting": fitting, "switch": sw, "carriage screw heads": heads}
+
+
+def _vol(a, b):
+    try:
+        return (a & b).volume
+    except Exception:  # an empty intersection can come back as an empty compound
+        return 0.0
+
+
+def _min_z_within(solid, r, x=0.0, y=0.0):
+    """Lowest z of `solid` inside the cylinder of radius r round the cup's axis (0 if nothing there)."""
+    zone = cyl_z(x, y, r, -10.0, HEAD_DROP + 20.0)
+    inter = solid & zone
+    if not inter.solids() or inter.volume < 1e-6:
+        return None
+    return inter.bounding_box().min.Z
+
+
+def verify():
+    """Every check of T-0060's acceptance criteria. Returns the figures; raises AssertionError on the first failure."""
+    out = {}
+    # 1. B-002's ranges, and the forces they add up to with the drawn plunger
+    assert 4.0 <= TRAVEL <= 6.0 and 0.5 <= TRIP <= 1.5 and 0.2 <= PRELOAD_N <= 0.4
+    assert all(1.0 <= s <= 3.0 for s in SETBACKS) and 24.0 <= POST_SPACING <= 40.0 and 2.0 <= POST_TIP_R <= 4.0
+    pl = plunger()
+    post_g = max(peel_post(s).volume for s in SETBACKS) / 1000 * PLA_G_CM3
+    plunger_g = pl.volume / 1000 * PLA_G_CM3 + 2 * post_g + CUP_G + FIT_G
+    plunger_n = plunger_g * 9.81e-3
+    ramp_n = SWITCH_N * math.tan(math.radians(RAMP_DEG) + math.atan(MU_RAMP))
+    at_trip = plunger_n + PRELOAD_N + s016.RATE * TRIP + ramp_n
+    at_full = plunger_n + PRELOAD_N + s016.RATE * TRAVEL + ramp_n
+    out.update(plunger_g=round(plunger_g, 1), lever_push_through_ramp_n=round(ramp_n, 2),
+               push_at_trip_n=round(at_trip, 2), push_at_full_travel_n=round(at_full, 2))
+    assert 0.3 <= at_trip <= 0.8, f"push at the trip {at_trip:.2f} N is outside B-002's 0.3 to 0.8 N"
+    assert at_full <= 1.5, f"push at full travel {at_full:.2f} N is over B-002's 1.5 N"
+    # 2. the spring runs in bores: the plunger's tube below, the plate's bore above; fitted length gives the preload
+    assert s016.HOLE <= SPRING_BORE <= s016.HOLE + 0.5
+    assert abs((SPRING_SEAT_TOP - (TUBE_Z0 + TUBE_FLOOR)) - SPRING_FITTED) < 1e-9
+    assert abs((s016.FREE - SPRING_FITTED) * s016.RATE - PRELOAD_N) < 1e-9
+    assert SPRING_FITTED - TRAVEL > s016.SOLID + 1.0, "the spring goes solid before the hard stop"
+    in_bores = (HUB_BASE_Z[1] - (TUBE_Z0 + TUBE_FLOOR)) + (SPRING_SEAT_TOP - CAGE_TOP)
+    out.update(spring_fitted_mm=round(SPRING_FITTED, 2), spring_at_full_travel_mm=round(SPRING_FITTED - TRAVEL, 2),
+               spring_unguided_at_rest_mm=round(SPRING_FITTED - in_bores, 2))
+    assert SPRING_FITTED - in_bores <= 8.0, "too much of the spring runs free of a bore"
+    sx, sy = SPRING_XY
+    assert sx + SPRING_BORE / 2 + SEAT_BOSS[1] <= CAR_X[0] - 0.5, "the seat boss stands under the carriage"
+    assert SEAT_BOSS[0] <= HEAD_DROP + FLAT_Z - 0.5, "the seat boss reaches the flat"
+    # 3. the switch is worked from a side ramp, never end-on: at rest not tripped, tripped at TRIP, never far past it
+    tip = lambda u: SW_TIP_REST - ramp_push(u)                      # noqa: E731  lever tip above the switch's datum
+    assert d2f.OP < tip(0.0) <= d2f.FP_MAX, "the lever must rest between its free and operating positions"
+    assert abs(tip(TRIP) - d2f.OP) < 0.02, f"trip at {TRIP} mm: tip {tip(TRIP):.2f} against OP {d2f.OP}"
+    over = d2f.OP - min(tip(u / 10) for u in range(int(TRAVEL * 10) + 1))
+    assert 0.0 < over <= d2f.OT_MIN, f"lever pushed {over:.2f} mm past the trip; the sheet guarantees {d2f.OT_MIN}"
+    assert ramp_push(TRAVEL) == ramp_push(RAMP_U) and RAMP_U < TRAVEL, "no flat after the ramp"
+    assert RAMP_DEG <= 40.0, "a steeper ramp drives the lever hard sideways"
+    assert abs(HUB_FACE_Y - lever_tip_y(SW_TIP_REST)) < 1e-9
+    assert FIN_X[0] <= SW_C[0] + d2f.LEVER_L - d2f.LENGTH / 2 + d2f.HINGE_IN - 1.0 <= FIN_X[1] + 1.0, "the ramp is not under the lever's tip"
+    out.update(lever_past_trip_mm=round(over, 2), ramp_deg=RAMP_DEG)
+    # 4. nothing collides: plunger and posts at rest, at the trip and at full travel against cage and plate; bought parts
+    cg, mt = cage(), mount()
+    posts = peel_post(SETBACKS[1]) + Pos(0, POST_SPACING, 0) * peel_post(SETBACKS[1])
+    for u in (0.0, TRIP, TRAVEL):
+        pu = plunger(u) + Pos(0, 0, u) * posts
+        bp = bought_parts(u)
+        for name, other in (("cage", cg), ("plate", mt)):
+            v = _vol(pu, other)
+            assert v < 1e-3, f"plunger at u = {u} meets the {name}: {v:.3f} mm3"
+            for b in ("cup", "fitting", "switch", "carriage screw heads"):
+                v = _vol(bp[b], other)
+                assert v < 1e-3, f"the {b} at u = {u} meets the {name}: {v:.3f} mm3"
+        for b in ("switch", "carriage screw heads"):
+            v = _vol(bp[b], pu)
+            assert v < 1e-3, f"the {b} meets the plunger at u = {u}: {v:.3f} mm3"
+        v = _vol(bp["fitting"], pu)
+        assert v < 1e-3, f"the fitting meets the plunger at u = {u}: {v:.3f} mm3"
+    v = _vol(cg, mt)
+    assert v < 1e-3, f"cage and plate overlap: {v:.3f} mm3"
+    #    the hard stops: the hub rests on the lip, the cup's shoulder meets the lip's underside at TRAVEL
+    assert abs(HUB_BASE_Z[0] - LIP_Z[1]) < 1e-9 and abs(CUP_TOP + TRAVEL - LIP_Z[0]) < 1e-9
+    # 5. inside the envelope at rest and at full travel; the plate's parts above b stand in the band beside the carriage
+    for u in (0.0, TRAVEL):
+        bp = bought_parts(u)
+        for name, sol in (("plunger", plunger(u)), ("cage", cg), ("cup", bp["cup"]), ("fitting", bp["fitting"]), ("switch", bp["switch"])):
+            bb = sol.bounding_box()
+            assert bb.min.X >= -HALF - 1e-6 and bb.max.X <= HALF + 1e-6 and bb.min.Y >= -HALF - 1e-6 and bb.max.Y <= HALF + 1e-6, \
+                f"{name} at u = {u} leaves the head's 40 x 40 mm envelope: {bb}"
+            assert bb.min.Z >= -1e-6 and bb.max.Z <= HEAD_DROP + 1e-6, f"{name} at u = {u} is outside lip..b: z {bb.min.Z:.2f} to {bb.max.Z:.2f}"
+    mb = mt.bounding_box()
+    assert abs(mb.min.X) <= HALF + 1e-6 and mb.max.X <= HALF + 1e-6 and abs(mb.min.Y) <= HALF + 1e-6 and mb.max.Y <= HALF + 1e-6
+    assert mb.max.Z <= HEAD_DROP + FLAT_Z - 0.5 + 1e-6, "the plate reaches the flat"
+    above_b = mt & box(-HALF, HALF, -HALF, HALF, HEAD_DROP + 1e-3, HEAD_DROP + BAND)
+    under_carriage = above_b & box(CAR_X[0] - 0.5, CAR_X[1] + 0.5, -CAR_L / 2, CAR_L / 2, HEAD_DROP, HEAD_DROP + BAND)
+    assert under_carriage.volume < 1e-6 if under_carriage.solids() else True, "something on the plate stands in the carriage's place"
+    assert LUG_X[0] < STRAND_X - CLAMP_SLOT / 2 and STRAND_X + CLAMP_SLOT / 2 < LUG_X[1], "the clamp misses the strand"
+    lug_front = CUP_Y_FRONT + LUG_Y[0]
+    assert lug_front >= TIP_IDLER[1] + IDLER_R + GAP, "the clamp meets the tip idler at the front of travel"
+    out["clamp_behind_tip_idler_mm"] = round(lug_front - TIP_IDLER[1] - IDLER_R, 2)
+    fit_top = PORT_Z + FIT_AF / math.sqrt(3) + TRAVEL
+    assert fit_top <= HEAD_DROP, f"the fitting rises to z {fit_top:.2f}, above b"
+    out["fitting_top_at_full_travel_below_b_mm"] = round(HEAD_DROP - fit_top, 2)
+    # 6. ICD-03 section 6. Its words: at the trip nothing within 14 mm of the axis lower than 5 mm above the lip. The
+    #    land a calibration touch reaches over is a strip along the wall, so radius alone does not protect a part on a
+    #    diagonal; the stricter test used here: nothing on the head but the cup and the posts lower than 5 mm above the
+    #    lip anywhere (the cage and plate are TRIP lower against the lip at the trip).
+    lows = {"plunger": pl.bounding_box().min.Z, "cage": cg.bounding_box().min.Z - TRIP, "plate": mt.bounding_box().min.Z - TRIP}
+    for k, v in lows.items():
+        assert v >= RULE_Z - 1e-6, f"{k}: {v:.2f} mm above the lip at the trip (ICD-03 section 6 needs {RULE_Z})"
+    within = _min_z_within(pl, RULE_R)
+    assert within is None or within >= RULE_Z - 1e-6
+    out["lowest_point_at_trip_but_cup_and_posts_mm"] = round(min(lows.values()), 2)
+    #    the posts: on the y axis only, inside the lip's radius across x, so the scan along x (side walls) never meets them
+    for sv in SETBACKS:
+        bb = peel_post(sv).bounding_box()
+        assert abs(bb.min.X + bb.max.X) < 1e-6 and bb.max.X <= CUP_LIP_D / 2, "a post reaches past the lip across x"
+        assert abs(bb.min.Z - sv) < 1e-6, f"post tip at {bb.min.Z:.3f}, not {sv}"
+        assert bb.min.Z < RULE_Z, "if this fails, the posts no longer break the rule and the finding is out of date"
+    out["posts"] = (f"on the y axis at +-{POST_SPACING / 2:g} mm, tips {', '.join(f'{v:g}' for v in SETBACKS)} mm behind the lip; "
+                    "below the 5 mm plane (ICD-03 section 6): they spoil the scan of front and rear walls only")
+    # 7. mass against section_check.py's HEAD_KG (head, carriage, cup, hose)
+    printed_g = sum(x.volume for x in (pl, cg, mt)) / 1000 * PLA_G_CM3 + 2 * post_g
+    head_g = printed_g + CUP_G + FIT_G + HARDWARE_G
+    out.update(head_g_printed_solid=round(printed_g, 1), head_g_with_bought=round(head_g, 1))
+    assert head_g + S.RG_BLOCK_KG * 1000 <= S.HEAD_KG * 1000, "heavier than section_check.py's HEAD_KG"
+    return out
+
+
+# --- in the wall frame, and to print --------------------------------------------------------------------------------
+def in_place(x, cup_y, b, setback=SETBACKS[1]):
+    """{"pick_head", "pick_head_plunger", "pick_head_mount", "peel_post_front", "peel_post_rear"}: each solid in the
+    wall frame with the cup's axis at (x, cup_y) and the head's top at z = b, plunger at rest. The head frame's +y
+    (toward the lift plate) is the wall frame's +y."""
+    to = Pos(x, cup_y, b - HEAD_DROP)
+    post = peel_post(setback)
+    return {"pick_head": to * cage(), "pick_head_plunger": to * plunger(), "pick_head_mount": to * mount(),
+            "peel_post_front": to * post, "peel_post_rear": to * Pos(0, POST_SPACING, 0) * post}
+
+
+def _on_bed(s):
+    bb = s.bounding_box()
+    return Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * s
+
+
+PIECES = {
+    "pick_head": lambda: _on_bed(cage()),                                       # lip down
+    "pick_head_plunger": lambda: _on_bed(plunger()),                            # tube and legs down, hub up
+    "pick_head_mount": lambda: _on_bed(mount().rotate(Axis.X, 180)),            # carriage face down, clamp under it: see build()
+    "peel_post_1": lambda: _on_bed(peel_post(1.0).rotate(Axis.X, 180)),        # peg down, dome up
+    "peel_post_2": lambda: _on_bed(peel_post(2.0).rotate(Axis.X, 180)),
+    "peel_post_3": lambda: _on_bed(peel_post(3.0).rotate(Axis.X, 180)),
+}
+_VERIFIED = {}
+
+
+def piece(name):
+    if not _VERIFIED:
+        _VERIFIED.update(verify())
+    return PIECES[name]()
+
+
+def build():
+    return piece("pick_head")
+
+
+if __name__ == "__main__":
+    for k, v in verify().items():
+        print(f"{k}: {v}")
+    for name in PIECES:
+        s = PIECES[name]()
+        bb = s.bounding_box().size
+        print(f"{name}: {bb.X:.1f} x {bb.Y:.1f} x {bb.Z:.1f} mm, {s.volume:.0f} mm3, {len(s.solids())} solid(s)")
