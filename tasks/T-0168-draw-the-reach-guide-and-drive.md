@@ -3,13 +3,13 @@ id: T-0168
 title: Draw the reach guide and drive of ADR-0016 Amendment 3 and replace the reach envelope
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0164]
 needs: none
 outputs: [cad/, demo/, lanes/cad/findings/T-0168.md]
-claimed_by:
+claimed_by: R-20261206-1006-worker
 ---
 
 ## Goal
