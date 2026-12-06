@@ -8,6 +8,11 @@ which T-0033 drafts for Tyler; this ADR is the evidence for it. One point differ
 
 Reconciled by ADR-0012 (2026-12-01): lift motor, vacuum sensor wiring, light voltage. Edits are marked "ADR-0012".
 
+> **Amended 2026-12-06 (T-0071), see "Amendment 1" at the end:** the track motor rides the cart (ADR-0027), the
+> reach motor is a NEMA 11 (T-0055), and the board and Pi gain five inputs: three tray switches (on the Pi), the
+> wall-end switch and the cover loop (on the board). The board still has room: one driver, two switched outputs and
+> eight inputs stay spare. The channel table below is kept as first written; ICD-02 section 2 is the current one.
+
 > **Note, 2026-12-05 (T-0052).** The GST90A24-P1M is **active stock**, not discontinued: 1,351 could ship at Mouser
 > on 2026-12-04 (register row S-018; `lanes/sys/findings/T-0066.md`, RK-26). The board's output, fuse, 5 V and driver
 > limits that this ADR lists as "Not verified" were read from the maker's own files in T-0052
@@ -142,3 +147,64 @@ inside the 500 mA USB allowance **[assumed]**.
 - **Revisit if:** B-002 shows a motor stalling or the measured rail power passes 67 W (the 25 % margin line); T-0010 picks
   a pump over 12 W; the GST90A24-P1M sells out, in which case the `bom` lane names its successor or falls back
   to the LRS-100-24 with a printed mains cover; Tyler prefers a single wall plug.
+
+## Amendment 1 (T-0071, 2026-12-06): every input and output, the loops, and where the boards sit
+
+Run R-20261206-0324-worker. Brings in ADR-0016 Amendments 3 and 4 (NEMA 11 reach motor; one switch per tray),
+ADR-0018 (the cover loop) and ADR-0027 (track motor on the cart, wall-end switch, cover loop through the joints, the
+jack). ICD-02 carries the detail; this is the count and the reasons.
+
+### Pin table
+
+| Signal | Where | Pin | Tag |
+| --- | --- | --- | --- |
+| Track X motor (17HS19-2004S1, rides the cart) | XM | PB13 / PB12 / PB14 | pins [verified: Klipper `config/generic-bigtreetech-skr-mini-e3-v3.0.cfg`, commit f7e0207, read 2026-12-06] |
+| Reach Y motor (11HS20-0674S, rides the lift), **0.5 A run proposed** | YM | PB10 / PB2 / PB11 | same; motor [verified in finding T-0055]; current [assumed] |
+| Lift Z motor (17HS19-2004S1, rides the cart) | ZAM | PB0 / PC5 / PB1 | same |
+| Spare driver | EM | PB3 / PB4 / PD1 | same |
+| Pump | HE0 | PC8 | same |
+| Valve | FAN0 | PC6 | same |
+| Lights (through the 5 V regulator) | FAN1 | PC7 | same |
+| Spare outputs | HB, FAN2 | PC9, PB15 | same |
+| X, Y, Z home switches | X-, Y-, Z-STOP | PC0, PC1, PC2 | same |
+| Cup switch | Z-probe header pins 1–2 | PC14 | [verified: https://tickets.th3dstudio.com/help-guides/article/skr-e3-mini-v3-0v3-0-1-pinout, 2026-12-06] |
+| **Wall-end switch** (new) | Z-probe header pins 3 and 5 | PA1 | same page ("PA1 Servo Signal"); unbuffered [assumed] |
+| **Cover loop** (new) | TH0 socket | PA0 | Klipper config above (`sensor_pin: PA0`) |
+| Spare inputs | THB; EXP1 | PC4; PB5, PA15, PA9, PA10, PB9, PB8, PD6 | Klipper config above |
+| Vacuum sensor | Pi I2C, pins 1, 3, 5, 14 | — | ICD-02 section 3 |
+| **Tray 28, 29, 30 seated** (new; was one series loop) | Pi GPIO 17, 27, 22 (pins 11, 13, 15), grounds 9, 20, 25 | — | [verified: gpiozero 2.0.1 `pins/data.py` `PI4_J8`, 2026-12-06] |
+
+Used: 3 of 4 drivers, 3 of 5 switched outputs, 6 of the 14 board inputs named here (X, Y, Z, cup, wall end, cover), and
+on the Pi 13 header pins of 40. **Spare: one driver, two outputs (one of them the 10 A bed output), eight board
+inputs, and about twenty Pi GPIOs.** Nothing on the board moves.
+
+### Why the inputs are split this way
+
+- **Wall-end switch and cover loop on the board.** Both stop or measure motion: the firmware must refuse a move with
+  the loop open and must see the wall-end trip at step timing (ADR-0027 `MEASURE_WALL`). PA1 is a plain digital pin;
+  PA0 sits behind a thermistor's filter, which is harmless for a cover lifted by hand but would delay a switch that
+  ends a move, so the fast signal takes PA1 and the slow one PA0.
+- **Tray switches on the Pi.** Klipper never acts on a tray; the service does (ADR-0008 `Inputs`, which already
+  reads the trays with gpiozero). Three separate inputs, one per tray, as T-0069 decided: the service can name the
+  open tray. This keeps three board inputs free and costs nothing on the Pi.
+
+### Power
+
+The NEMA 11 at 0.5 A is 2 × 0.5² × about 9.3 Ω = 4.6 W of copper loss `[derived: 6.2 V / 0.67 A from the T-0055
+listing; current assumed]`, under the 10 W per motor the budget already holds. Switches draw nothing that matters.
+The 55 W budget and its margins stand unchanged.
+
+### Cables and places
+
+All moving wires leave the starter through **one track loop**, then the mast loop; ICD-02 section 4 lists every wire
+(`lanes/elec/scripts/cable_runs.py`). Neither 17HS19-2004S1's 1 m lead reaches: the track motor needs 1.2 m, the lift
+1.1 m, the reach motor 1.55 m. ICD-02 section 7 proposes the board in base 2's front compartment, the Pi on the deck in
+base 1, and the 24 V jack and the Pi's cord through the tower base's left end wall.
+
+### Consequences
+
+- `bom`: motor extension leads or longer detachable leads (three); one more D2F from S-015's ten is already counted;
+  three Adafruit 5467 pairs for the joints (four at most); two-core hook-up wire for the X, Y, Z, cup, wall-end and three tray switches, about 8.5 m (ICD-02 sections 4 and 7) `[derived from assumed]`.
+- `fw`: `[gcode_button]` for PA0 (cover loop) and PA1 (wall end), `[tmc2209 stepper_y] run_current: 0.5`.
+- `app`, `sim`: the `Inputs` port gives three tray bits.
+- `cad`: places in ICD-02 section 7; two wire notches; the joint contact's seat.
