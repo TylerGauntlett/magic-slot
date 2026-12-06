@@ -26,8 +26,10 @@ from their source's (the only cards that can tell the two readings apart), are f
 and read with the pipeline's own OCR (`recog.ocr_collector_line`). Each read is scored against the card's own derived
 line and against its source's: `own` (only its own number found), `source` (only the source's), or neither / both.
 A set is **renumbered** when `source` reads are at least MIN_READS and more than twice the `own` reads; **as
-numbered** when the reverse holds; otherwise **undecided** (too few readable lines: old frames, black-bordered
-playtest cards, unreadable print at Scryfall's ~11.7 px per mm).
+numbered** when the reverse holds. Otherwise (too few readable lines: old frames, playtest cards, print unreadable at
+Scryfall's ~11.7 px per mm) it is **unconfirmed** if any card read is in a frame of SET_CODE_FRAMES, and must then
+be listed, failing safe; or **undecided, old frame**, which is harmless: with no printed set code the rule never
+calls a printing certain by its line (REQUIRE_SET_CODE), so a wrong number there cannot make a confident error.
 
 The same reads check SET_CODE_FRAMES: for each frame, among cards whose number was read, how often the set code was
 read beside it.
@@ -242,11 +244,22 @@ def cmd_ocr(a):
 
 
 def verdicts(reads):
+    """Per set: (verdict, read counts). An undecided set with a card in a frame that prints a set code becomes
+    "unconfirmed": the rule could be certain on its cards, so it is listed until shown to be as numbered. An
+    undecided set in older frames is harmless: without a printed set code the rule is never certain by the line."""
     by = collections.defaultdict(collections.Counter)
+    modern = collections.defaultdict(bool)
     for r in reads:
         if r.get("fetched"):
             by[r["set"]][r["kind"]] += 1
-    return {k: (verdict(c), dict(c)) for k, c in by.items()}
+        modern[r["set"]] |= str(r["frame"]) in recog.SET_CODE_FRAMES
+    out = {}
+    for k, c in by.items():
+        v = verdict(c)
+        if v == "undecided":
+            v = "unconfirmed" if modern[k] else "undecided, old frame"
+        out[k] = (v, dict(c))
+    return out
 
 
 def cmd_report(a):
@@ -259,7 +272,8 @@ def cmd_report(a):
     tag_o = f"[verified: {o['read_by_run'] or 'local run'}, {time.strftime('%Y-%m-%d', time.gmtime())}]"
     listed = set(recog.RENUMBERED_SETS)
     renum = sorted(k for k, (vv, _) in v.items() if vv == "renumbered")
-    missing = sorted(set(renum) - listed)
+    unconf = sorted(k for k, (vv, _) in v.items() if vv == "unconfirmed")
+    missing = sorted(set(renum + unconf) - listed)
     contradicted = sorted(k for k in listed if v.get(k, ("",))[0] == "as numbered")
     p = print
     p("# Renumbered sets — audit of the printed collector line\n")
@@ -271,17 +285,18 @@ def cmd_report(a):
       f"numbered differently from their source). {info['read_sets']} sets read ({sum(1 for w in why.values() if w == 'listed')} listed, the candidates, "
       f"{sum(1 for w in why.values() if w == 'control')} control), {len(reads):,} cards, "
       f"{sum(r['fetched'] for r in reads):,} fetched. {tag_o}\n")
-    p(f"**Shown renumbered: {', '.join(f'`{k}`' for k in renum) or 'none'}.** "
+    p(f"**Shown renumbered: {', '.join(f'`{k}`' for k in renum) or 'none'}. Unconfirmed in a frame that prints a set "
+      f"code (listed to be safe): {', '.join(f'`{k}`' for k in unconf) or 'none'}.** "
       f"Missing from `RENUMBERED_SETS`: {', '.join(f'`{k}`' for k in missing) or 'none'}. "
       f"Listed but read as numbered: {', '.join(f'`{k}`' for k in contradicted) or 'none'}.\n")
     p("## Every set read\n")
     p("| Set | Name | Type | Why read | Printings | Copies | …numbered differently | Reads: own / source / same number / both / neither | Verdict | Listed |")
     p("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
-    order = sorted(why, key=lambda k: ({"renumbered": 0, "undecided": 1, "as numbered": 2}[v.get(k, ("undecided",))[0]],
+    order = sorted(why, key=lambda k: ({"renumbered": 0, "unconfirmed": 1, "undecided, old frame": 2, "as numbered": 3}[v.get(k, ("undecided, old frame",))[0]],
                                         {"listed": 0, "candidate": 1, "control": 2}[why[k]], k))
     for k in order:
         s = stats[k]
-        vv, c = v.get(k, ("undecided", {}))
+        vv, c = v.get(k, ("undecided, old frame", {}))
         p(f"| `{k}` | {s['set_name']} | {s['set_type']} | {why[k]} | {s['printings']} | {s['copy_share']:.0%} | "
           f"{s['renumbered_share']:.0%} | {c.get('own', 0)} / {c.get('source', 0)} / {c.get('same number', 0)} / "
           f"{c.get('both', 0)} / {c.get('neither', 0)} | **{vv}** | {'yes' if k in listed else ''} |")
@@ -304,10 +319,10 @@ def cmd_report(a):
     p("| Set | Scryfall number | Source | OCR text |\n| --- | --- | --- | --- |")
     for r in [r for r in reads if r.get("kind") == "source"][:60]:
         p(f"| `{r['set']}` | {r['number']} | {r['source']} | `{r['text']}` |")
-    (data / "verdicts.json").write_text(json.dumps({"renumbered": renum, "missing": missing, "contradicted": contradicted,
+    (data / "verdicts.json").write_text(json.dumps({"renumbered": renum, "unconfirmed": unconf, "missing": missing, "contradicted": contradicted,
                                                     "verdicts": v}, indent=1))
     if a.check and missing:
-        print(f"\nFAIL: renumbered sets missing from recog.RENUMBERED_SETS: {missing}", file=sys.stderr)
+        print(f"\nFAIL: renumbered or unconfirmed modern-frame sets missing from recog.RENUMBERED_SETS: {missing}", file=sys.stderr)
         sys.exit(1)
 
 

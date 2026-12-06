@@ -63,3 +63,9 @@ def test_choose_reads_prefers_telling_cards():
     assert why["ulst"] == "listed" and why["a25"] == "candidate"
     a25 = [p for p in plan if p["card"]["set"] == "a25"]
     assert [p["source"] is not None for p in a25[:2]] == [True, True]
+
+
+def test_undecided_modern_sets_must_be_listed():
+    v = ra.verdicts([{"set": "a", "frame": "2015", "fetched": True, "kind": "neither"},
+                     {"set": "b", "frame": "2003", "fetched": True, "kind": "neither"}])
+    assert v["a"][0] == "unconfirmed" and v["b"][0] == "undecided, old frame"
