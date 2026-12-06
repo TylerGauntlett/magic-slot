@@ -28,7 +28,9 @@ line and against its source's: `own` (only its own number found), `source` (only
 A set is **renumbered** when `source` reads are at least MIN_READS and more than twice the `own` reads; **as
 numbered** when the reverse holds. Otherwise (too few readable lines: old frames, playtest cards, print unreadable at
 Scryfall's ~11.7 px per mm) it is **unconfirmed** if any card read is in a frame of SET_CODE_FRAMES, and must then
-be listed, failing safe; or **undecided, old frame**, which is harmless: with no printed set code the rule never
+be listed, failing safe, unless it is neither a candidate nor listed (**undecided, no look-alike**: a confident error
+needs a look-alike printing whose derived line is what the card prints, i.e. a copy numbered differently); or
+**undecided, old frame**, which is harmless: with no printed set code the rule never
 calls a printing certain by its line (REQUIRE_SET_CODE), so a wrong number there cannot make a confident error.
 
 The same reads check SET_CODE_FRAMES: for each frame, among cards whose number was read, how often the set code was
@@ -166,8 +168,9 @@ def score_read(text, card, source):
 
 
 def verdict(kinds):
-    """renumbered / as numbered / undecided, from the counts of read kinds in one set."""
-    o, s = kinds.get("own", 0), kinds.get("source", 0)
+    """renumbered / as numbered / undecided, from the counts of read kinds in one set. A read of a number the card
+    shares with its source supports the derived number: it is right whichever line the card prints."""
+    o, s = kinds.get("own", 0) + kinds.get("same number", 0), kinds.get("source", 0)
     if s >= MIN_READS and s > 2 * o:
         return "renumbered"
     if o >= MIN_READS and o > 2 * s:
@@ -243,10 +246,12 @@ def cmd_ocr(a):
     print(f"read {sum(r['fetched'] for r in reads):,} of {len(reads):,}")
 
 
-def verdicts(reads):
+def verdicts(reads, stats=None):
     """Per set: (verdict, read counts). An undecided set with a card in a frame that prints a set code becomes
     "unconfirmed": the rule could be certain on its cards, so it is listed until shown to be as numbered. An
-    undecided set in older frames is harmless: without a printed set code the rule is never certain by the line."""
+    undecided set in older frames is harmless: without a printed set code the rule is never certain by the line.
+    So is one with no look-alike copy numbered differently (not a candidate, not listed): a confident error needs a
+    printing that looks like the card and whose derived line is the line the card prints, which is such a copy."""
     by = collections.defaultdict(collections.Counter)
     modern = collections.defaultdict(bool)
     for r in reads:
@@ -256,8 +261,9 @@ def verdicts(reads):
     out = {}
     for k, c in by.items():
         v = verdict(c)
+        risky = stats is None or stats[k]["candidate"] or k in recog.RENUMBERED_SETS
         if v == "undecided":
-            v = "unconfirmed" if modern[k] else "undecided, old frame"
+            v = ("unconfirmed" if risky else "undecided, no look-alike") if modern[k] else "undecided, old frame"
         out[k] = (v, dict(c))
     return out
 
@@ -267,7 +273,7 @@ def cmd_report(a):
     f = json.loads((data / "fields.json").read_text())
     o = json.loads((data / "ocr.json").read_text())
     info, stats, why, reads = f["info"], f["sets"], f["why"], o["reads"]
-    v = verdicts(reads)
+    v = verdicts(reads, stats)
     tag_f = f"[verified: {info['built_by_run'] or 'local run'}, {time.strftime('%Y-%m-%d', time.gmtime())}]"
     tag_o = f"[verified: {o['read_by_run'] or 'local run'}, {time.strftime('%Y-%m-%d', time.gmtime())}]"
     listed = set(recog.RENUMBERED_SETS)
@@ -292,7 +298,7 @@ def cmd_report(a):
     p("## Every set read\n")
     p("| Set | Name | Type | Why read | Printings | Copies | …numbered differently | Reads: own / source / same number / both / neither | Verdict | Listed |")
     p("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
-    order = sorted(why, key=lambda k: ({"renumbered": 0, "unconfirmed": 1, "undecided, old frame": 2, "as numbered": 3}[v.get(k, ("undecided, old frame",))[0]],
+    order = sorted(why, key=lambda k: ({"renumbered": 0, "unconfirmed": 1, "undecided, no look-alike": 2, "undecided, old frame": 3, "as numbered": 4}[v.get(k, ("undecided, old frame",))[0]],
                                         {"listed": 0, "candidate": 1, "control": 2}[why[k]], k))
     for k in order:
         s = stats[k]

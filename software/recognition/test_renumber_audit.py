@@ -54,6 +54,7 @@ def test_verdict():
     assert ra.verdict({"own": 5, "source": 1}) == "as numbered"
     assert ra.verdict({"own": 1}) == "undecided"
     assert ra.verdict({"own": 2, "source": 2}) == "undecided"
+    assert ra.verdict({"own": 1, "same number": 5}) == "as numbered"
 
 
 def test_choose_reads_prefers_telling_cards():
@@ -69,3 +70,10 @@ def test_undecided_modern_sets_must_be_listed():
     v = ra.verdicts([{"set": "a", "frame": "2015", "fetched": True, "kind": "neither"},
                      {"set": "b", "frame": "2003", "fetched": True, "kind": "neither"}])
     assert v["a"][0] == "unconfirmed" and v["b"][0] == "undecided, old frame"
+
+
+def test_undecided_without_lookalike_is_not_forced_onto_the_list():
+    stats = {"x": {"candidate": False}, "y": {"candidate": True}}
+    v = ra.verdicts([{"set": "x", "frame": "2015", "fetched": True, "kind": "neither"},
+                     {"set": "y", "frame": "2015", "fetched": True, "kind": "neither"}], stats)
+    assert v["x"][0] == "undecided, no look-alike" and v["y"][0] == "unconfirmed"
