@@ -62,7 +62,8 @@ fixed ones, in high-flex stranding; no solid-core wire anywhere.
 
 - **At the board**, each lead ends in the plug the socket takes: motor sockets 4-pin, fan and switch sockets 2-pin,
   the Z-probe header 5-pin, the thermistor socket 2-pin, all JST-XH 2.54 mm style `[assumed: the usual for this board
-  family; B-002 stage 1 confirms by eye before anything is cut]`; power input, E0 and HB are screw terminals
+  family; the maker's sixteen V3.0 and V3.0.1 PDFs, searched as text by the same CI job, name the sockets
+  ("XM、 YM、 ZAM、ZBM、 EM", "TH0、 THB") but not their housing; B-002 stage 1 confirms by eye before anything is cut]`; power input, E0 and HB are screw terminals
   `[assumed, same]`. These plugs come as **pre-crimped pigtail leads** (a plug with about 150–300 mm of wire), so no
   builder crimps.
 - **Joins** between a pigtail and the run to the part are **WAGO 221 lever connectors**: 221-412 (two wires),
@@ -104,11 +105,15 @@ red (+) and black (−); signal pairs any colours, since the label carries the m
 
 The ten contact switches in the register (S-015, Omron D2F-01FL-D) are the **solder-terminal** version: RS lists
 the family as "Hinge Lever Micro Switch, Solder Terminal, 100 mA, 125 V ac, 30 V dc, SPDT"
-[verified: https://uk.rs-online.com/web/p/micro-switches/6821484, search result title, 2026-12-06]. No pre-wired
-D2F was found. Omron's sealed D2HW family is offered in "lead wire terminal types" [verified:
+[verified: https://uk.rs-online.com/web/p/micro-switches/6821484, search result title, 2026-12-06]. Omron's D2F
+data sheet settles it: the family comes only with "Self-clinching PCB, right-angled, left-angled, and solder
+terminals"; the suffix "-D" is "Compact solder terminals"; "01" is "Micro loads (0.1 A at 30 VDC)"; body
+"12.8×6.5×5.8 (W×H×D)" [verified: https://www.farnell.com/datasheets/659393.pdf, read by the CI job
+`.github/workflows/elec-wiring.yml` (ladder rung 2) on this branch, 2026-12-06]. So **no D2F is pre-wired or
+quick-connect**. Omron's sealed D2HW family is offered in "lead wire terminal types" [verified:
 https://www.digikey.com/en/product-highlight/o/omron/d2hw-sealed-snap-switch, 2026-12-06, through a page summary],
 but its datasheet (model scheme, low-current contact, size against the D2F seats cad has drawn) could not be read
-from a session; a pre-wired D2GW found at RS is normally-open only and cannot be wired normally closed as the home,
+from a session, and Omron's server refused the CI runner too (HTTP 403, same job); a pre-wired D2GW found at RS is normally-open only and cannot be wired normally closed as the home,
 wall-end and cup switches are.
 
 **Decided: the promise is narrowed, for now.** The builder solders two wires to each switch: up to **20 joints on

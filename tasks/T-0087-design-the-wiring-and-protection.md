@@ -3,7 +3,7 @@ id: T-0087
 title: Design the wiring and protection, and settle the three no-solder doubts
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
