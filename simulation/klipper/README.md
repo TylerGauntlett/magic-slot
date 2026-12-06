@@ -67,6 +67,7 @@ It is our model of G-code, not Klipper, and geometry, not physics.
 | `test_macros.py` | The model described above |
 | `timing.gcode`, `config/printer-timing.cfg` | Moves whose duration Klipper reports from its own planner clock. CI compares them with `simulation/twin/movetime.py`, which the twin's clock is built on (T-0082) |
 | `facts.sh` | Prints what we rely on from Klipper's own documentation and source |
+| `replay.py`, `config/printer-e2e.cfg`, `config/sim-replay.cfg`, `bad-stream.gcode` | The end-to-end replay (below, T-0175) |
 
 The split is kept: one file for the machine, one small file per controller for pins. The machine file is
 checked here unchanged, and only the pin file differs on the real board.
@@ -87,6 +88,40 @@ Batch mode has no controller at all: Klipper computes every command and nobody a
 
 Klipper's own documentation says batch-mode output "is useful for testing and inspection; it is not useful for
 sending to a real micro-controller" [verified: https://www.klipper3d.org/Debugging.html, 2026-12-01].
+
+## The end-to-end replay (T-0175)
+
+The end-to-end suite (`simulation/e2e`) writes, per scenario, every command the real service sent the twin, as
+ICD-03 G-code (`simulation/e2e/stream.py`). `replay.py` runs each stream through Klipper's batch mode with
+`config/printer-e2e.cfg`, which is `printer-batch.cfg` (machine.cfg and the Linux-process pins, as `run.sh` loads
+them) plus the replay-only macros of `config/sim-replay.cfg`. Before each command a `_SIM_STEP` line says what the
+twin answered; replay.py reads the markers back from Klipper's log and fails a stream on:
+
+| Kind | What |
+| --- | --- |
+| `refused` | Klipper refused a command the twin carried out |
+| `disagree` | the twin refused and Klipper did not, or both refused with different `E_` names |
+| `parameter` | a parameter the command's macro does not read (Klipper ignores those silently) |
+| `command` | a line that is not one of machine.cfg's commands (its macros not starting with `_`) |
+| `range` | Klipper's "Move out of range" |
+| `klipper` | any other error Klipper logged, or a stream whose steps Klipper did not all reach |
+
+`replay.py --self-test` replays `bad-stream.gcode` and passes only if it is failed for exactly the problems it lists,
+one or more of every kind. CI (`sim e2e`) runs the self-test, then every stream.
+
+**The shims.** Batch mode has no switch, no mains and no clock, so a probe "trips" at the end of its travel and the
+state never changes by itself. After each `TOUCH` both accepted, `_SIM_TRIP` raises the head to where the twin's
+switch tripped (it refuses if that is below where Klipper's bounded probe stopped: the two disagree on TOUCH's bound);
+after a failed probe, a failed home, a power cut or shutdown, and the idle timeout, `_SIM_PROBE_ERROR`,
+`_SIM_HOME_FAILED`, `_SIM_RESTART` and `_SIM_IDLE` set machine.cfg's variables as its own code leaves them, and `M84`
+where Klipper switches the motors off. replay.py checks that `_SIM_IDLE` is `[idle_timeout]`'s code word for word and
+that `_SIM_RESTART` sets each variable to machine.cfg's starting value. No service command is replaced by a shim.
+
+| A passing replay proves | It does not prove |
+| --- | --- |
+| Every command the service sent in every scenario, with its parameters, is one machine.cfg has and accepts in the state the twin was in, and Klipper planned every move inside the travel limits | Anything batch mode cannot show (the table above): switches, the probe, steps, real time, Moonraker |
+| The twin's refusals and Klipper's agree on every command the twin refused (none in today's scenarios; `bad-stream.gcode` exercises the check) | Commands the suite never sends: today `PARK`, `TOUCH SAMPLES/EXPECT`, `SET_POCKET_OFFSET` and `TRAY_RELEASE` are never in a stream (T-0176) |
+| Two mutations are caught: `held_y_max` 50 (E_REACH_LIMIT on a carried move) and `plunge` 38 (the twin trips below Klipper's bound) [measured: T-0175 session] | That the twin's state after a fault is the firmware's: the shims assume it |
 
 ## CI
 
