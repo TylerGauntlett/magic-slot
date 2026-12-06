@@ -493,6 +493,12 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 > light preload, LDO MGN7H-1R-150 (Z1), $20.99 in stock against $60.68; the flat goes from 1/8 in to 3/32 in so an
 > 8.0 mm rail and its idlers fit the band without rounding; the L loop's idlers become two F623ZZ each and are placed
 > by check. C1 to C5 below are restated; `section_check.py` part 13 holds every figure.
+>
+> **Review note (T-0164 review, 2026-12-06).** The priced page (West3D, SKU LDO0391) states no preload, material or
+> dimension. Z1 and stainless steel are on a UK seller's page for LDO's part LDO-SLR7H-1R-150Z1; the sizes, mass,
+> load ratings and stiffness are HIWIN's catalogue figures for an MGN7H. That the West3D part is LDO's Z1 part and that
+> LDO's rail has HIWIN's sizes and stiffness are `[assumed]`; B-002's carriage-lift line and a calliper on the bought
+> rail settle both. The flat's price rises from $9.49 (1/8 in 1018, T-0055) to $38.11.
 
 Run: R-20261205-1714-worker. Tier: incremental. Nothing Tyler sees changes except that the reach motor beside the mast
 is smaller. Arithmetic: `lanes/mech/section_check.py` part 13, which fails if a figure here stops holding. Nothing is
@@ -507,7 +513,7 @@ leaves no room for the beam or the tube; two rods with LM6UU bushings fill all 1
 
 | Layer, from b up | mm | What | Tag |
 | --- | --- | --- | --- |
-| b to b + 8.0 | 8.0 | **MGN7H miniature ball rail and carriage, preload Z1, upside down** (LDO MGN7H-1R-150): carriage underneath, the head bolted to its face; rail centred at **x −4.5** (carriage x −13 to 4; was −3, moved for the tip idler); the GT2 belt beside it at b + 1 to b + 7 | H 8, carriage 17 × 30.8 mm and 15 g, rail 7 × 4.8 mm and 0.22 kg/m, M2 holes at 15 mm [verified: HIWIN MG Series catalogue 2025, p. 88, https://s3.amazonaws.com/www.motionusa.com/hiwin/2025/MG Series-2025.pdf, 2026-12-05]; Z1 for LDO's part [verified: https://www.onetwo3d.co.uk/product/ldo-linear-rails-mgn7h, 2026-12-05]; $20.99, in stock [verified: https://west3d.com/products/mgn7h-1r-150-linear-rails-with-carriages, 2026-12-05] |
+| b to b + 8.0 | 8.0 | **MGN7H miniature ball rail and carriage, preload Z1, upside down** (LDO MGN7H-1R-150): carriage underneath, the head bolted to its face; rail centred at **x −4.5** (carriage x −13 to 4; was −3, moved for the tip idler); the GT2 belt beside it at b + 1 to b + 7 | H 8, carriage 17 × 30.8 mm and 15 g, rail 7 × 4.8 mm and 0.22 kg/m, M2 holes at 15 mm [verified: HIWIN MG Series catalogue 2025, p. 88, https://s3.amazonaws.com/www.motionusa.com/hiwin/2025/MG Series-2025.pdf, 2026-12-05], HIWIN's figures: that LDO's rail has them is `[assumed]`; Z1 for LDO's part LDO-SLR7H-1R-150Z1 [verified: https://www.onetwo3d.co.uk/product/ldo-linear-rails-mgn7h, 2026-12-05]; $20.99, in stock [verified: https://west3d.com/products/mgn7h-1r-150-linear-rails-with-carriages, 2026-12-05], a page that states no preload: that it is the Z1 part is `[assumed]` |
 | b + 8.0 to b + 8.5 | 0.5 | A steel shim strip between rail and flat: it gives the idlers hung from the flat their 8.5 mm | `[assumed]` thickness; not looked up |
 | b + 8.5 to b + 10.88 | 2.381 | **The beam: a 3/32 × 1-1/4 in (2.381 × 31.75 mm) ground O-1 steel flat** (Starrett 53981, 18 in, $38.11, in stock), y 18.5 to 210, rail screwed to its underside through the shim | [verified: https://mutualscrew.com/products/3-32-x-1-1-4-x-18-precision-ground-flat-stock-aisi-o-1-oil-hardened-steel_53981, 2026-12-05]; sold annealed, so it drills and taps `[assumed]` |
 | b + 10.88 to b + 14.88 | 4.0 | The beam loop's tube lying on the flat | S-011 [verified, register] |
@@ -519,8 +525,9 @@ The stack is **0.12 mm under the band**; the full 1.9 mm stays under the bin abo
 **Why a preloaded ball carriage, not a plain one.** Hung upside down, a carriage with running clearance rests on its
 lower faces under the head's weight (1.62 N with the carriage) and is pushed up across the clearance when the touch
 force (1.5 N `[assumed]`) comes near it, which is exactly when the switch trips: where it sits at the trip is not
-repeatable. PBC's MR07 has 25 to 51 µm of clearance against TH-H2's 30 µm. A Z1 carriage has none (light preload,
-0.02 C, table 2-4-6) and gives 0.011 µm at 1.5 N (134 N/µm, table 2-4-7). The fallback of two 6 mm rods on LM6UU
+repeatable `[assumed]`: nothing here is measured, and B-002 measures carriage lift at a touch. PBC's MR07 has 25 to 51 µm of
+clearance against TH-H2's 30 µm. A Z1 carriage has none (light preload,
+0.02 C, table 2-4-6) and gives 0.011 µm at 1.5 N (134 N/µm, table 2-4-7; HIWIN's figures, `[assumed]` for LDO's). The fallback of two 6 mm rods on LM6UU
 bushings has the same flaw as the PBC rail and stays a fallback only if the MGN7H cannot be had.
 
 ### C2. The beam root (T-0068)

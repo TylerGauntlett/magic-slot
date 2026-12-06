@@ -460,6 +460,8 @@ RG_BLOCK_KG = 0.015             # kg MGN7H carriage [verified: same, p. 88]
 RG_K_Z1 = 134.0                 # N/um radial stiffness of an MGN7H at preload Z1 [verified: same, p. 81, table 2-4-7]
 RG_PLAY = 0.0                   # mm play of a Z1 (light preload, 0.02 C) carriage [verified: same, p. 81, table 2-4-6]; LDO's Z1
                                 # [verified: https://www.onetwo3d.co.uk/product/ldo-linear-rails-mgn7h, part LDO-SLR7H-1R-150Z1, 2026-12-05]
+                                # The RG_* figures are HIWIN's; the priced page (West3D, SKU LDO0391) states no size, material or preload:
+                                # that LDO's rail matches them and that West3D's is the Z1 part are [assumed] (T-0164 review)
 PBC_PLAY = (0.025, 0.051)       # mm running clearance of the PBC MR07 (Precision series), the rail it replaces [verified: PBC pages above]
 RAIL_SHIM = 0.5                 # mm [assumed design value] steel shim between rail and flat: room for an idler under the flat
 FLAT_T, FLAT_W = 3 / 32 * 25.4, 31.75   # mm 3/32 x 1-1/4 x 18 in ground O-1 flat stock (Starrett 53981, $38.11, in stock)
