@@ -3,13 +3,13 @@ id: T-0176
 title: Say what the end-to-end suite covers of each interface document, and add the suspect-pocket path, the missing commands and one refusal
 lane: sim
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/e2e/, .github/workflows/sim-e2e.yml, lanes/sim/findings/T-0176.md]
-claimed_by:
+claimed_by: R-20261206-0906-worker
 ---
 
 ## Goal
@@ -25,13 +25,13 @@ Review of T-0045 found the suite proves 'the catalog is right' but hardly 'a mis
 
 ## Acceptance criteria
 
-- [ ] `simulation/e2e/COVERAGE.md`: one table per ICD (01 to 06) saying what the suite exercises, generated or checked by a script
-- [ ] Scenarios that force a real suspect pocket (unclear source, unresolved double, jam) with the repair path run; the suite fails when `Machine._mark` is made a no-op (show the mutation result)
-- [ ] `PARK` and `SET_POCKET_OFFSET` are called and at least one `E_` refusal and one FAULT with recovery occur in a scenario
-- [ ] The double count for any remaining expected failure covers the pulls only
-- [ ] `sim-e2e.yml` path filters include ICD-01, ICD-04, ICD-06 and `lanes/qa/thresholds.md`; the rates in `harness.py` are read from, or asserted equal to, `thresholds.md`
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] `simulation/e2e/COVERAGE.md`: one table per ICD (01 to 06) saying what the suite exercises, generated or checked by a script
+- [x] Scenarios that force a real suspect pocket (unclear source, unresolved double, jam) with the repair path run; the suite fails when `Machine._mark` is made a no-op (show the mutation result)
+- [x] `PARK` and `SET_POCKET_OFFSET` are called and at least one `E_` refusal and one FAULT with recovery occur in a scenario
+- [x] The double count for any remaining expected failure covers the pulls only
+- [x] `sim-e2e.yml` path filters include ICD-01, ICD-04, ICD-06 and `lanes/qa/thresholds.md`; the rates in `harness.py` are read from, or asserted equal to, `thresholds.md`
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

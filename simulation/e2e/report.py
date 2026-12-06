@@ -62,6 +62,7 @@ def run(seed: int, faults: P.FaultRates, name: str) -> tuple[list[dict], dict]:
     world = World(faults=faults, seed=seed)
     world.file(printings_for(CARDS, seed))
     filed_s = world.twin.clock_s
+    doubles_filing = world.events("double")
     world.repair()
     rng = random.Random(seed)
     cards = storage_cards(world)
@@ -70,7 +71,7 @@ def run(seed: int, faults: P.FaultRates, name: str) -> tuple[list[dict], dict]:
     deck = retrieve_and_time(world, rng.sample(cards, DECK), f"{DECK}-card list", name, seed)
     v = world.verdict()
     summary = dict(seed=seed, faults=name, filed_s=filed_s, ok=v.ok and one["ok"] and deck["ok"],
-                   doubles=world.events("double"), missed=world.events("missed"), jams=world.events("jam"),
+                   doubles=doubles_filing, pull_doubles=world.events("double") - doubles_filing, missed=world.events("missed"), jams=world.events("jam"),
                    stops=sum(world.stops.values()), repairs=len(world.repairs))
     return [one, deck], summary
 
@@ -107,10 +108,10 @@ def main() -> None:
                   f"{mean('same_moves_s'):.0f} s | {mean('plan_s'):.0f} s | {mean('sim_s') / mean('plan_s') - 1:+.0%} | "
                   f"{sum(r['delivered'] for r in sel)} of {len(sel)} |")
     print("\n## Filing and faults per run\n")
-    print("| Faults | Seed | Filing 200 | Per card | Doubles | First-try misses | Jams | Stops | Pockets re-verified | Catalog right |")
-    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    print("| Faults | Seed | Filing 200 | Per card | Doubles filing | Doubles repairing and pulling | First-try misses | Jams | Stops | Pockets re-verified | Catalog right |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for s in sums:
-        print(f"| {s['faults']} | {s['seed']} | {s['filed_s'] / 60:.1f} min | {s['filed_s'] / CARDS:.1f} s | {s['doubles']} | "
+        print(f"| {s['faults']} | {s['seed']} | {s['filed_s'] / 60:.1f} min | {s['filed_s'] / CARDS:.1f} s | {s['doubles']} | {s['pull_doubles']} | "
               f"{s['missed']} | {s['jams']} | {s['stops']} | {s['repairs']} | {'yes' if s['ok'] else '**no**'} |")
     print("\n## Every retrieval\n")
     print(table(rows))

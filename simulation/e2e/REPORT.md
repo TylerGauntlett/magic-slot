@@ -16,28 +16,28 @@ Columns: **Moves, T-0019** is `software/planner_sim/sim.py` planning the same re
 
 ## Filing and faults per run
 
-| Faults | Seed | Filing 200 | Per card | Doubles | First-try misses | Jams | Stops | Pockets re-verified | Catalog right |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| none | 1 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | yes |
-| none | 2 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | yes |
-| none | 3 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | yes |
-| none | 4 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | yes |
-| none | 5 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | yes |
-| none | 6 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | yes |
-| none | 7 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | yes |
-| none | 8 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | yes |
-| none | 9 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | yes |
-| none | 10 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | yes |
-| qa thresholds | 1 | 70.4 min | 21.1 s | 6 | 19 | 0 | 0 | 0 | yes |
-| qa thresholds | 2 | 70.1 min | 21.0 s | 5 | 19 | 0 | 0 | 0 | yes |
-| qa thresholds | 3 | 70.2 min | 21.1 s | 10 | 11 | 0 | 0 | 0 | yes |
-| qa thresholds | 4 | 69.9 min | 21.0 s | 5 | 14 | 0 | 0 | 0 | yes |
-| qa thresholds | 5 | 70.3 min | 21.1 s | 7 | 13 | 1 | 1 | 0 | yes |
-| qa thresholds | 6 | 70.4 min | 21.1 s | 13 | 13 | 0 | 0 | 0 | yes |
-| qa thresholds | 7 | 70.3 min | 21.1 s | 7 | 17 | 0 | 0 | 0 | yes |
-| qa thresholds | 8 | 70.0 min | 21.0 s | 7 | 14 | 1 | 1 | 0 | yes |
-| qa thresholds | 9 | 70.5 min | 21.1 s | 2 | 20 | 0 | 0 | 0 | yes |
-| qa thresholds | 10 | 70.2 min | 21.0 s | 1 | 16 | 0 | 0 | 0 | yes |
+| Faults | Seed | Filing 200 | Per card | Doubles filing | Doubles repairing and pulling | First-try misses | Jams | Stops | Pockets re-verified | Catalog right |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none | 1 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
+| none | 2 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
+| none | 3 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
+| none | 4 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
+| none | 5 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
+| none | 6 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
+| none | 7 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
+| none | 8 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
+| none | 9 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
+| none | 10 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
+| qa thresholds | 1 | 70.4 min | 21.1 s | 5 | 1 | 19 | 0 | 0 | 0 | yes |
+| qa thresholds | 2 | 70.1 min | 21.0 s | 5 | 0 | 19 | 0 | 0 | 0 | yes |
+| qa thresholds | 3 | 70.2 min | 21.1 s | 6 | 4 | 11 | 0 | 0 | 0 | yes |
+| qa thresholds | 4 | 69.9 min | 21.0 s | 5 | 0 | 14 | 0 | 0 | 0 | yes |
+| qa thresholds | 5 | 70.3 min | 21.1 s | 5 | 2 | 13 | 1 | 1 | 0 | yes |
+| qa thresholds | 6 | 70.4 min | 21.1 s | 12 | 1 | 13 | 0 | 0 | 0 | yes |
+| qa thresholds | 7 | 70.3 min | 21.1 s | 6 | 1 | 17 | 0 | 0 | 0 | yes |
+| qa thresholds | 8 | 70.0 min | 21.0 s | 5 | 2 | 14 | 1 | 1 | 0 | yes |
+| qa thresholds | 9 | 70.5 min | 21.1 s | 1 | 1 | 20 | 0 | 0 | 0 | yes |
+| qa thresholds | 10 | 70.2 min | 21.0 s | 1 | 0 | 16 | 0 | 0 | 0 | yes |
 
 ## Every retrieval
 
