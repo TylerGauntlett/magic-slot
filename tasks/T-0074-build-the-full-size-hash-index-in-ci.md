@@ -8,7 +8,7 @@ priority: 2
 depends_on: []
 needs: none
 outputs: [.github/workflows/vision-index.yml, software/recognition/RESULTS.md, lanes/vision/findings/T-0074.md]
-claimed_by: R-20261204-1844-worker-vision
+claimed_by: R-20261206-0402-worker
 ---
 
 ## Goal
