@@ -463,6 +463,10 @@ def pocket_errors(manifest, tol=1e-6):
 NOT_IN_THE_WALL = {
     "pocket_study": "a study of the pocket's lead-in for bench prints (T-0057), not a piece of the machine",
     "sample_tray": "the toolchain's first sample part (T-0012), not a piece of the machine",
+    "photo_station": "the B-001 card stand, drawn as the station's optics module (T-0061); not placed, because at the "
+                     "twin's station (19 over 1) its lights fall in the lift tower, the next column and the retriever's "
+                     "path (photo_station.machine_fit()); T-0088 places the station",
+    "photo_station_frame": "the card rest of the same stand (T-0061); not placed, as photo_station",
 }
 
 

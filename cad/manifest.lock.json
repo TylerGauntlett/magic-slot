@@ -206,6 +206,24 @@
     "stl_sha256": "fba15ac6a591a61b905459cef3eaa13acfe54820465960dbdefcf243a3032085",
     "volume_mm3": 237.37
   },
+  "photo_station": {
+    "size_mm": [
+      134.8,
+      154.8,
+      125.0
+    ],
+    "stl_sha256": "2ec6b4b79f915b81a633eff845c47479021b6f1b7ab15033c1e27195317476a8",
+    "volume_mm3": 247504.28
+  },
+  "photo_station_frame": {
+    "size_mm": [
+      138.6,
+      158.6,
+      8.0
+    ],
+    "stl_sha256": "9083aaa5a5452894a0cd81aa0ff1ac7eab1bbba6bcbdf6db38152821116953d7",
+    "volume_mm3": 99567.66
+  },
   "pick_head": {
     "size_mm": [
       39.0,
