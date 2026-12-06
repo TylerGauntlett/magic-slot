@@ -3,7 +3,7 @@
 Rewritten by the synthesizer every run. Last update: 2026-12-06, run R-20261206-1016-synth. **Four merges:** T-0094
 (ICD-01 as drawn, partly met), T-0097 (architecture, risks, audit), T-0144 (screen frame), T-0159 (board holes, partly
 met). **Two sent back:** T-0088 (#195, a 3 mm floor counted twice; now `fable`) and T-0061 (#199, `demo` red; now after
-T-0088). **Not reviewed, reached review during the run: #202 (T-0099), #205 (T-0139).**
+T-0088). **Not reviewed, reached review during the run: #202 (T-0099), #203 (T-0168), #205 (T-0139), #206 (T-0122).**
 
 ## Where we are
 
@@ -52,8 +52,8 @@ Each line points at where the figures live; read that file, do not copy figures 
   17 / 29 / 41; scratch 2 and 8 by column (twin still 20, 21: T-0196). **Home clearance not budgeted (T-0198).**
 - **Mechanics (ADR-0016 + Amendments 1 to 4):** fixed beam, lift tower at the left, track rail in the base, one-piece
   mast, level pitch 100 mm, a roller follower in the top rail. Held card: the track moves only with the cup at or
-  behind bin y 144.75; in the CAD checks and the twin, **in firmware by T-0122 (in progress).** Reach (Amendment 3):
-  MGN7H ball rail, NEMA 11, three idler pairs; being drawn (T-0168). Trays (Amendment 4, `section_check.py` part 14):
+  behind bin y 144.75; in the CAD checks and the twin, **in firmware by T-0122 (in review, #206).** Reach (Amendment 3):
+  MGN7H ball rail, NEMA 11, three idler pairs; drawn in review (T-0168, #203). Trays (Amendment 4, `section_check.py` part 14):
   magnet pair and a 4 mm lip, no pop; not drawn (T-0182).
 - **The growing wall (ADR-0027 + Amendment 1, ICD-01 sections 2, 3, 6):** printed rack in every base (drawn), a pinion
   on a 17HS15-1504S1 riding the cart; `rotation_distance` 62.61; **motor axis must be y 203.62, not ICD-01's 203
@@ -118,11 +118,11 @@ Each line points at where the figures live; read that file, do not copy figures 
 | --- | --- |
 | app | T-0150, T-0170, T-0184, T-0193 |
 | bom | T-0102 (read all its amendments), T-0119, T-0143. Waiting: T-0120 |
-| cad | **T-0187 (base joint, P1)**, T-0182, **T-0197**. In progress: T-0168 (#203). Waiting: **T-0061 (rework, on T-0088)**, T-0188, T-0190, T-0191, T-0192 (fable), T-0183 |
+| cad | T-0182, **T-0197**. In progress: T-0187 (#207). In review: T-0168 (#203). Waiting: **T-0061 (rework, on T-0088)**, T-0188, T-0190, T-0191, T-0192 (fable), T-0183 |
 | demo | T-0134, T-0135, **T-0145**, T-0148, T-0151. Waiting: T-0152, T-0171 (on T-0192) |
 | docs | T-0115, T-0116. Waiting: T-0162, T-0172 (on T-0192) |
 | elec | **T-0088 (rework, fable, picked first)**, T-0178, T-0194. Waiting: T-0179 |
-| fw | T-0129, T-0158, T-0169. In progress: T-0122 (#206). In review: T-0099 (#202). Waiting: T-0128 |
+| fw | T-0129, T-0158, T-0169. In review: T-0099 (#202), T-0122 (#206). Waiting: T-0128 |
 | mech | T-0180, T-0186, T-0189, **T-0198 (home clearance)** |
 | qa | T-0107, T-0114, T-0146, T-0161. Waiting: T-0138 |
 | sim | **T-0177 (fable)**, T-0130, T-0195. Waiting: T-0131, **T-0196 (on T-0177)** |
