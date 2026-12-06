@@ -17,6 +17,7 @@ Numbers tagged [assumed] are placeholders owned by other tasks (lanes/qa/thresho
 from __future__ import annotations
 
 import functools
+import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -67,6 +68,7 @@ CREATE TABLE IF NOT EXISTS service_inflight (  -- at most one row: the card cycl
   job_id      TEXT,
   scryfall_id TEXT,                         -- set once photographed
   confidence  REAL,
+  candidates  TEXT,                         -- ICD-06 'name_only': JSON list of printing ids, best first; NULL otherwise
   src_h0      REAL,                         -- source height at the touch before the pick
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
   ts          TEXT NOT NULL
@@ -74,6 +76,27 @@ CREATE TABLE IF NOT EXISTS service_inflight (  -- at most one row: the card cycl
 """
 
 SEEN: set[tuple[str, str, str]] = set()     # every transition any Machine has taken in this process
+
+
+def reading(answer) -> tuple[str | None, float | None, str | None]:
+    """What the station's ICD-06 call said, as (printing, confidence, candidates). `answer` is ICD-06's record: a dict
+    with `outcome`, `id`, `confidence` and `candidates`, or `software/recognition`'s `Result` (`card_id`, `outcome`,
+    `candidates`; finding T-0073: bare ids, best first, the best guess included). The twin's oracle answers with a
+    bare printing id (`exact`) or None (`none`). `candidates` is a JSON list for `name_only` and None otherwise, the
+    form `service_inflight` keeps it in (T-0085)."""
+    if answer is None or isinstance(answer, str):
+        return answer, (1.0 if answer else None), None
+    get = answer.get if isinstance(answer, dict) else lambda k, d=None: getattr(answer, k, d)
+    outcome = get("outcome")
+    printing = get("id") if isinstance(answer, dict) else get("card_id")
+    if outcome == "none" or not printing:
+        return None, None, None
+    confidence = get("confidence")
+    if outcome != "name_only":
+        return printing, confidence, None
+    ids = [c["id"] if isinstance(c, dict) else c for c in (get("candidates") or [])]   # ICD-06 says objects, the code ids
+    ids = [printing] + [c for c in dict.fromkeys(ids) if c != printing]                # best guess first, no repeats
+    return printing, confidence, json.dumps(ids)
 
 
 class Stop(Exception):
@@ -343,7 +366,7 @@ class Machine:
             self._go("IDLE", "refused_suspect")
             raise Stop("suspect", doubtful[0])
         ctx = dict(kind=kind, card_id=card_id, src=src, dst=dst, origin=origin, reason=reason, job_id=job_id,
-                   scryfall_id=None, confidence=None, choose_dst=choose_dst, force=force)
+                   scryfall_id=None, confidence=None, candidates=None, choose_dst=choose_dst, force=force)
         try:
             self._pick(ctx)
             return self._deliver(ctx)
@@ -433,12 +456,13 @@ class Machine:
                 printing = t.visible_printing()                   # ICD-06 stands here
             finally:
                 t.lights(False)
-            ctx["scryfall_id"], ctx["confidence"] = printing, 1.0 if printing else None
+            printing, confidence, candidates = reading(printing)  # exact, name_only (filed, listed for review) or none
+            ctx["scryfall_id"], ctx["confidence"], ctx["candidates"] = printing, confidence, candidates
             if printing is None:
                 ctx["dst"] = self.reject
             elif ctx.get("choose_dst"):
                 ctx["dst"] = ctx["choose_dst"](printing)
-            self._journal(scryfall_id=printing, confidence=ctx["confidence"], dst=ctx["dst"])
+            self._journal(scryfall_id=printing, confidence=ctx["confidence"], candidates=candidates, dst=ctx["dst"])
             self._go("TO_DST", "identified" if printing else "unidentified")
             self.hook("photographed")
         else:
@@ -511,30 +535,46 @@ class Machine:
         self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, reason, job_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
                         (now(), card_id, kind, src, dst, reason, job_id))
 
-    def _new_card(self, printing, confidence) -> int:
+    def _new_card(self, printing, confidence, candidates=None) -> int:
         card_id = self.db.execute("INSERT INTO card (created_at) VALUES (?)", (now(),)).lastrowid
-        self._ident(card_id, printing, confidence)
+        self._ident(card_id, printing, confidence, candidates)
         return card_id
 
-    def _ident(self, card_id, printing, confidence) -> None:
+    def _ident(self, card_id, printing, confidence, candidates=None) -> None:
+        """One `ident_log` row; for a `name_only` reading (`candidates`, ICD-05 3.4) `printing_sure` 0 and one
+        `ident_candidate` row per printing it may be, best first."""
+        ids = json.loads(candidates) if candidates else []
+        for other in ids[1:]:                                     # the twin has no Scryfall data: rows on demand
+            self.db.execute("INSERT OR IGNORE INTO printing VALUES (?, ?, ?, 'twin', 'Twin', '0', 'en', 'normal', '2026-01-01')",
+                            (other, other, other))
         if printing is not None:                                  # the twin has no Scryfall data: make the printing row on demand
             self.db.execute("INSERT OR IGNORE INTO printing VALUES (?, ?, ?, 'twin', 'Twin', '0', 'en', 'normal', '2026-01-01')",
                             (printing, printing, printing))
-        self.db.execute("INSERT INTO ident_log (ts, card_id, scryfall_id, source, confidence) VALUES (?, ?, ?, 'vision', ?)",
-                        (now(), card_id, printing, confidence))
+        seq = self.db.execute("INSERT INTO ident_log (ts, card_id, scryfall_id, source, confidence, printing_sure) "
+                              "VALUES (?, ?, ?, 'vision', ?, ?)", (now(), card_id, printing, confidence, 0 if ids else 1)).lastrowid
+        self.db.executemany("INSERT INTO ident_candidate (ident_seq, rank, scryfall_id) VALUES (?, ?, ?)",
+                            [(seq, rank, other) for rank, other in enumerate(ids)])
 
-    def _missing(self, printing) -> int | None:
-        """A catalogued card of this printing that the machine lost track of (last move: a correction to outside)."""
+    @staticmethod
+    def _options(printing, candidates) -> list[str]:
+        """The printings a reading allows: the candidate list of a `name_only` reading, else the one printing."""
+        return json.loads(candidates) if candidates else [printing]
+
+    def _missing(self, printing, candidates=None) -> int | None:
+        """A catalogued card of this printing (or, for a `name_only` reading, of any of its candidates) that the machine
+        lost track of (last move: a correction to outside)."""
+        ids = self._options(printing, candidates)
         row = self.db.execute(
             "SELECT m.card_id FROM move_log m JOIN card_identity ci ON ci.card_id = m.card_id "
-            "WHERE ci.scryfall_id = ? AND m.kind = 'correction' AND m.to_pocket IS NULL "
-            "AND m.seq = (SELECT MAX(seq) FROM move_log WHERE card_id = m.card_id) ORDER BY m.seq LIMIT 1", (printing,)).fetchone()
+            f"WHERE ci.scryfall_id IN ({','.join('?' * len(ids))}) AND m.kind = 'correction' AND m.to_pocket IS NULL "
+            "AND m.seq = (SELECT MAX(seq) FROM move_log WHERE card_id = m.card_id) ORDER BY m.seq LIMIT 1", ids).fetchone()
         return row and row[0]
 
     def _log(self, ctx: dict, delta: int, measured: float | None = None) -> int:
         """One transaction: the move row, the identification, the destination's new height, the cleared journal.
         Then placement is the replay."""
         kind, src, dst, printing, job = ctx["kind"], ctx["src"], ctx["dst"], ctx["scryfall_id"], ctx["job_id"]
+        candidates = ctx.get("candidates")                        # a name_only reading (ICD-05 3.4), else None
         with self.db:
             if kind == "transfer":
                 card_id = ctx["card_id"]
@@ -546,35 +586,40 @@ class Machine:
             elif kind == "intake" or (kind == "resolve" and ctx["origin"] is None) or printing is None:
                 card_id = how = None
                 if printing:                                      # a card the machine lost, then (ICD-05 3.5) the oldest open checkout
-                    card_id, how = self._missing(printing), "found"
+                    card_id, how = self._missing(printing, candidates), "found"
                     if card_id is None:
+                        ids = self._options(printing, candidates)
                         row = self.db.execute("SELECT c.card_id FROM checkout c JOIN card_identity ci ON ci.card_id = c.card_id "
-                                              "WHERE ci.scryfall_id = ? ORDER BY c.out_seq LIMIT 1", (printing,)).fetchone()
+                                              f"WHERE ci.scryfall_id IN ({','.join('?' * len(ids))}) ORDER BY c.out_seq LIMIT 1",
+                                              ids).fetchone()
                         card_id, how = row and row[0], "return"
                 if card_id is None:
-                    card_id = self._new_card(printing, ctx["confidence"])
+                    card_id = self._new_card(printing, ctx["confidence"], candidates)
                     how = ctx["reason"] or ("file" if printing else "reject")
-                else:
+                elif candidates is None:                          # a name_only reading never downgrades a catalogued identity
                     self._ident(card_id, printing, ctx["confidence"])
                 self._move(card_id, "intake", None, dst, how, job)
             else:
-                card_id = self._log_found(ctx["origin"], printing, dst, ctx["confidence"], job)
+                card_id = self._log_found(ctx["origin"], printing, dst, ctx["confidence"], job, candidates)
             if measured is not None:
                 self.db.execute("INSERT OR REPLACE INTO service_pocket_height VALUES (?, ?, ?)", (dst, measured, now()))
             self.db.execute("DELETE FROM service_inflight")
         catalog.rebuild_placement(self.db)
         return card_id
 
-    def _log_found(self, origin: int, printing: str, dst: int, confidence, job) -> int:
-        """Re-verify: the camera saw `printing` come out of `origin`. Decide which catalog card it is (R5: copies are interchangeable)."""
+    def _log_found(self, origin: int, printing: str, dst: int, confidence, job, candidates=None) -> int:
+        """Re-verify: the camera saw `printing` come out of `origin`. Decide which catalog card it is (R5: copies are
+        interchangeable). A `name_only` reading matches any of its candidates (ICD-05 3.4)."""
+        ids = self._options(printing, candidates)
+        among = ",".join("?" * len(ids))
         believed = self.db.execute(
             "SELECT p.card_id, p.position FROM placement p JOIN card_identity ci ON ci.card_id = p.card_id "
-            "WHERE p.pocket_id = ? AND ci.scryfall_id = ? ORDER BY p.position DESC LIMIT 1", (origin, printing)).fetchone()
+            f"WHERE p.pocket_id = ? AND ci.scryfall_id IN ({among}) ORDER BY p.position DESC LIMIT 1", (origin, *ids)).fetchone()
         if believed:                                              # 1. the catalog already had it in this pocket
             on_top = believed[0] == self._top(origin)
             self._move(believed[0], "transfer" if on_top else "correction", origin, dst, "reverify", job)
             return believed[0]
-        card_id = self._missing(printing)                         # 2. a card the machine had lost
+        card_id = self._missing(printing, candidates)             # 2. a card the machine had lost
         if card_id is not None:
             self._move(card_id, "correction", None, dst, "found", job)
             return card_id
@@ -583,11 +628,11 @@ class Machine:
             marks = ",".join("?" * len(suspects))
             row = self.db.execute(
                 f"SELECT p.card_id, p.pocket_id FROM placement p JOIN card_identity ci ON ci.card_id = p.card_id "
-                f"WHERE ci.scryfall_id = ? AND p.pocket_id IN ({marks}) LIMIT 1", (printing, *suspects)).fetchone()
+                f"WHERE ci.scryfall_id IN ({among}) AND p.pocket_id IN ({marks}) LIMIT 1", (*ids, *suspects)).fetchone()
             if row:
                 self._move(row[0], "correction", row[1], dst, "found", job)
                 return row[0]
-        card_id = self._new_card(printing, confidence)            # 4. never catalogued
+        card_id = self._new_card(printing, confidence, candidates)  # 4. never catalogued
         self._move(card_id, "intake", None, dst, "found", job)
         return card_id
 
