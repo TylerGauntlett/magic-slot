@@ -3,7 +3,7 @@ id: T-0122
 title: Put the carried-card travel rule in the macros and the motion interface
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
