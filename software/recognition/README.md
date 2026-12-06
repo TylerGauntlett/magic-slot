@@ -120,7 +120,8 @@ photographs. All figures `[verified: https://github.com/TylerGauntlett/magic-slo
 all cards.** Of the 618 reviews at expected conditions, 605 are "name certain, printing one of these"; the true
 printing was in the list every time (605 of 605), and the list has 2 entries for 232 and 3 to 5 for 347. The
 rule's known weak point is a set that Scryfall renumbers and that is missing from `RENUMBERED_SETS`: the first
-run found one (`ulst`). 165 ms per card in this run (94 ms in T-0058's; OCR start-up time on a shared runner),
+run found one (`ulst`). `renumber_audit.py` (T-0101) now looks for the rest in CI and fails the build if one is
+missing; its verdicts are in `RESULTS-renumbered.md`. 165 ms per card in this run (94 ms in T-0058's; OCR start-up time on a shared runner),
 103 MB with the index loaded, x86-64, not a Pi.
 
 
