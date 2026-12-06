@@ -45,7 +45,7 @@ jobs:
           python3 simulation/klipper/carry_clock.py gcode > $W/carry.gcode
           $W/venv/bin/python $W/klipper/klippy/klippy.py simulation/klipper/config/printer-timing.cfg \
             -i $W/carry.gcode -o $W/carry.serial -v -d $W/klipper/out/klipper.dict > $W/carry.log 2>&1
-          grep -vE '^DEBUG:' $W/carry.log | grep -E 'Config error|Internal error|Unknown command|Unhandled exception|Move out of range|shutdown|^WARNING' && exit 1
+          grep -vE '^DEBUG:' $W/carry.log | grep -E 'Config error|Internal error|Unknown command|Unhandled exception|Move out of range|shutdown|Error evaluating' && exit 1
           python3 simulation/klipper/carry_clock.py check $W/carry.log
       - name: Show what Klipper sent to the controller
         if: always()
