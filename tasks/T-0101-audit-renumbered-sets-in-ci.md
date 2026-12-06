@@ -3,7 +3,7 @@ id: T-0101
 title: Audit renumbered sets in CI and fill the list from data
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
