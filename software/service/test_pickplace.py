@@ -10,6 +10,7 @@ neither a pocket.
 import asyncio
 import re
 import types
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -890,10 +891,27 @@ def test_the_mouth_threshold_separates_a_full_pile_from_a_lodged_card_on_trays_t
 
 # ---- everything at once ----------------------------------------------------------------------------------
 
-def soak(seed, cards=300, retrievals=15, noise=0.0):
+def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None):
     """As simulation/twin/soak.py, driven by this state machine: a person clears every jam and the planner
-    stand-in files only onto pockets that are not suspect. Then every suspect pocket is re-verified."""
+    stand-in files only onto pockets that are not suspect. Then every suspect pocket is re-verified.
+
+    `reader` = (name_only, none): an ICD-06 stand-in at the station that answers `name_only` and `none` at those
+    rates, on its own random stream (the twin's faults draw the same as without it). Its `name_only` best guess is the
+    true printing, with one other candidate, so the catalog-against-twin check still compares printings; a wrong
+    best guess is a printing for the person to pick, not a card in the wrong place. `m.queue_after_filing` counts
+    `review_queue` by outcome once filing ends, and `m.filed` the cards catalogued then (T-0085)."""
     twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
+    if reader is not None:
+        import random  # noqa: PLC0415
+        rng, oracle, (p_name, p_none) = random.Random(1000 + seed), twin.visible_printing, reader
+        def station():
+            seen, draw = oracle(), rng.random()
+            if seen is None or draw < p_none:
+                return {"outcome": "none", "id": None, "candidates": []}
+            if draw < p_none + p_name:
+                return {"outcome": "name_only", "id": seen, "confidence": 0.5, "candidates": [seen, seen + "-other"]}
+            return {"outcome": "exact", "id": seen, "confidence": 0.9, "candidates": [seen]}
+        twin.visible_printing = station
     m = Machine(twin)
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
 
@@ -922,6 +940,8 @@ def soak(seed, cards=300, retrievals=15, noise=0.0):
         while twin.pockets[INPUT].stack and guard < 400:
             guard += 1
             attempt(lambda: m.intake(*pick_pockets()))
+    m.queue_after_filing = Counter(r[0] for r in m.db.execute("SELECT outcome FROM review_queue"))
+    m.filed = m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0]
     for card_id in range(5, 5 + retrievals * 7, 7):
         attempt(lambda: m.retrieve(card_id))
     wrong_unmarked = set(catalog.diff(twin, m.db)) - m.suspect
@@ -950,6 +970,17 @@ def test_soak_nothing_wrong_goes_unmarked_and_reverify_clears_everything(seed):
     assert m.suspect == set()                                     # after: no doubt left
     assert catalog.diff(twin, m.db) == {}                         # and the catalog matches the machine, card for card
     assert m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0] == 300 - len(twin.pockets[INPUT].stack)
+
+
+def test_soak_with_name_only_readings_files_them_and_lists_them_for_review():
+    """About half the cards come back `name_only` (CI on scans, TH-R2b): every one is filed in storage, none goes to
+    the reject tray, and each is in the review queue once filing ends (T-0085)."""
+    twin, m, wrong_unmarked, _ = soak(0, cards=100, retrievals=3, noise=0.03, reader=(0.504, 0.011))
+    q = m.queue_after_filing
+    assert 35 <= q["name_only"] <= 65 and q["none"] <= 5
+    on_tray = m.db.execute("SELECT COUNT(*) FROM placement p JOIN card_identity i ON i.card_id = p.card_id "
+                           "WHERE p.pocket_id = ? AND i.outcome = 'name_only'", (REJECT,)).fetchone()[0]
+    assert on_tray == 0 and wrong_unmarked == set()
 
 
 # ---- every motion error during recovery, start-up and restart ends in FAULT (task T-0141) -----------------------

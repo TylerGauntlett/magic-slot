@@ -34,7 +34,7 @@ These are the only inputs. The right-hand column is where each comes from.
 | --- | --- | --- |
 | Touch height | Height at which the cup's contact switch closed, in mm above the pocket floor | `TOUCH`, then `gcode_macro _CC` variable `touch_z` (ICD-03 section 2, since T-0109; not `probe.last_probe_position`). That is Z_motion, 0 at the lift's home switch and negative below it; the service subtracts the pocket's floor Z from its floor table, seeded from the drawings (−42.3 mm on the top level, −142.3 on the bottom, a tray's 1.8 higher [derived from assumed: ICD-03 section 5, finding T-0065]) until calibration measures each floor (ICD-03 section 6 e, f) |
 | Vacuum | Whether something is sealed to the cup. One card and two read the same (ADR-0002 D6) | Sensor on the Pi's I2C bus (ADR-0012) |
-| Camera | The printing of the card over the photo station, or "no match" | ICD-06; the station is passed only on the way out of the feed tray and during a re-verify (ADR-0013) |
+| Camera | ICD-06's reading of the card over the photo station: its printing (`exact`), its name with the printings it may be (`name_only`: a best guess and a candidate list), or "no match" (`none`) | ICD-06; the station is passed only on the way out of the feed tray and during a re-verify (ADR-0013) |
 | Motion error | A command was refused, timed out, or the firmware shut down | Moonraker error text, `notify_klippy_shutdown` (finding T-0015). The adapter searches the text for an ICD-03 section 3 (a) name anywhere (Klipper wraps it), else for Klipper's own wording (3 b); a shutdown is told by the firmware state, never by text (3 c) |
 | Homed | Whether the firmware still knows where the axes are | `toolhead.homed_axes` |
 | Tray seated | Each of the three front trays (feed, retrieved, reject) is pushed fully in, within 0.7 mm [assumed, ADR-0015] | A switch per tray, read by the Pi (ADR-0015 addendum 2; the twin's `tray_seated`). Read as a level before every cycle, and as events (`tray_opened`, `tray_closed`) |
@@ -141,8 +141,8 @@ journal says it is in the air.
 | `CARRY` | `at_station` | `STATION` | Kind passes the camera and no photo is recorded yet; `GOTO_STATION` done | Check vacuum; `LIGHTS ON=1`; settle; capture; ICD-06; `LIGHTS ON=0` | `test_intake_goes_to_the_station_and_lights_up_before_reading_the_card` |
 | `CARRY` | `travel` | `TO_DST` | `transfer`, or the photo is already in the journal | `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_retrieve_digs_delivers_and_restores` |
 | `CARRY` | `motion_error` | `RECOVER` | `GOTO_STATION` failed | Section 7 | `test_station_move_refused_with_the_card_held_resumes_through_recovery` |
-| `STATION` | `identified` | `TO_DST` | ICD-06 returns a printing above its threshold | The planner chooses the destination; journal the printing and destination; `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty` |
-| `STATION` | `unidentified` | `TO_DST` | No match, low confidence, or no card in the picture (a camera read that *raises* is `motion_error` below) | Destination becomes the reject tray; journal it | `test_a_card_the_camera_cannot_identify_goes_to_the_reject_tray` |
+| `STATION` | `identified` | `TO_DST` | ICD-06 returns `exact`, or `name_only` (the name is certain; the printing is a best guess among candidates, T-0085) | The planner chooses the destination; journal the printing, the candidates of a `name_only` reading, and the destination; `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty` |
+| `STATION` | `unidentified` | `TO_DST` | ICD-06 returns `none`: no match, low confidence, or no card in the picture (a camera read that *raises* is `motion_error` below) | Destination becomes the reject tray; journal it | `test_a_card_the_camera_cannot_identify_goes_to_the_reject_tray` |
 | `STATION` | `motion_error` | `RECOVER` | `LIGHTS`, the vacuum read or the camera raised (T-0156; the camera's own failure is a `SensorError`) | Section 7; the lights are switched off first if they can be | `test_the_camera_raising_at_the_station_with_the_card_held_ends_in_fault` |
 | `STATION` | `vacuum_lost` | `LOOSE` | No vacuum at the station | Section 5, loose card | `test_a_card_dropped_on_the_way_to_the_photo_is_noticed_at_the_station` |
 | `TO_DST` | `placed` | `IDLE` | Vacuum still present above the destination; touch is `match` | `RELEASE`; `LIFT`; write the cycle's transaction (section 3) | `test_retrieve_digs_delivers_and_restores` |
@@ -277,6 +277,16 @@ A card the camera cannot identify during a re-verify goes to the reject tray as 
 catalog row in the pocket ends up `missing`. The person resolves both in the review queue. Not tested: the twin's
 camera never fails on a real card.
 
+**A `name_only` reading (T-0085).** The name is certain and the printing is one of a short list (ICD-06 section 3), so
+the card is filed like an `exact` one, never rejected: it goes to storage under its best guess with
+`printing_sure = 0` and its candidates in `ident_candidate`, and ICD-05's `review_queue` lists it until a person
+picks the printing in the app (ICD-05 3.4). Wherever the service matches a photographed card to a catalogued one (this
+re-verify, a found or a returned card at intake), a `name_only` reading matches a card of any of its candidates, and
+the match keeps the catalogued identity: a `name_only` reading never downgrades an `exact` one
+(`test_a_name_only_reading_matches_a_catalogued_card_by_any_candidate_and_never_downgrades_it`,
+`test_a_lost_card_read_as_name_only_is_found_and_keeps_its_identity`). The candidates are journalled with the printing,
+so a restart after the photo files the card the same way (`test_a_power_cut_after_a_name_only_photo_keeps_the_candidates`).
+
 ## 7. Recovery: power loss, firmware fault, service restart
 
 A power cut or firmware shutdown switches the pump and valve off (finding T-0015), so a card on the cup falls. The
@@ -384,6 +394,25 @@ does at those rates, nothing about the real machine. [measured: T-0105 run, `pyt
   the head down instead of after a `LIFT`, so it no longer travels back up and draws the twin's faults a second time,
   and the twin's random stream shifts with it. Fault counts move by about a card either way at every noise level, so
   read the change as the stream's, not as a better machine; the conclusions above hold on both runs.
+
+**The review queue (T-0085).** The same soak at 0.03 mm, with an ICD-06 stand-in at the station answering `name_only`
+and `none` at two sets of rates on its own random stream (the twin's faults draw as above). Its `name_only` best guess
+is the true printing, so the storage check still compares printings. Queue counted once filing ends; 20 seeds.
+[measured: T-0085 run, `python3 software/service/soak_report.py`, second table]
+
+| ICD-06 at the station | name_only | none | cards filed | queued name_only per 100 | queued none per 100 | review queue per 100 | name_only filed to the reject tray | suspect after | storage pockets wrong after |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CI on scans | 50.4% | 1.1% | 300.0 | 50.6 | 1.0 | 51.6 | 0 | 0.00 | 0.00 |
+| qa targets | 25.0% | 2.0% | 299.9 | 25.4 | 2.0 | 27.3 | 0 | 0.00 | 0.00 |
+
+- Rates: CI on scans is 605 and 13 of 1,200 `[measured: CI, lanes/qa/thresholds.md TH-R2a, TH-R2b; finding T-0073]`;
+  qa targets are TH-R2b's 25 % and TH-R2a's 2 % `[assumed: lanes/qa/thresholds.md]`.
+- **About 52 cards in 100 are queued at today's recognition, 27 at qa's targets** `[computed from the rates above]`,
+  as T-0035 predicted. Every `name_only` card is in storage, none on the reject tray. At qa's 12.6 min of picking per
+  100 cards at 50 % (TH-R2b), the queue is time spent later in the app; the cards are findable by name meanwhile.
+- "Storage pockets wrong after" leaves out the two trays: a `none` card sits on the reject tray with no identity
+  (listed in the queue, so reported), and the soak's 15 pulls use the reference retrieve job, whose wrong deliveries
+  after a double are fixed separately (T-0174).
 
 ## 10. Limits
 
