@@ -3,12 +3,12 @@ id: T-0088
 title: Decide where the photo station sits in the enclosed machine
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0013-camera-and-pi-placement.md, lanes/elec/findings/T-0088.md]
-claimed_by:
+claimed_by: R-20261206-0920-worker
 ---
 
 ## Goal
