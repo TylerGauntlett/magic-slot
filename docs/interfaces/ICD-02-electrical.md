@@ -127,10 +127,15 @@ to mount your device to the display, you might need a longer FFC cable" [verifie
 Here the Pi must sit near the camera in the base, so a longer cable is part of the build.
 
 **The box.** With the camera's 150 mm and the screen's 457 mm, the Pi's centre must lie in **X 30 to 80, Y 95 to
-190, board flat in the base at Z −55** (cad's wall frame: front face Y −3, tower X −120 to 0), turned whichever way
-suits. That holds across a routing allowance of 1.15 to 1.45 times the straight line plus 10 mm at each socket, and
+190, board flat in base 1** (cad's wall frame: front face Y −3, tower X −120 to 0), in at least one quarter turn of
+the board (T-0159: "whichever way suits" overstated it). **X ≥ 30 is a limit of its own, not a result of the sweep:**
+the Pi stays in base 1, out of the tower base, and base 1's inner wall at X 3 plus half the board's 56 mm width puts
+its centre at X 31 or more. Every grid point of the box works at every routing factor and screen height swept, with
+the sockets where the Pi 4's mechanical drawing puts them (DSI 4 mm from the SD-card edge and 28 mm up from the
+HDMI edge; CSI at 46.5 and 11.5) and the cables leaving at Z −28, the top of the Pi on T-0089's shelf (T-0159). That holds across a routing allowance of 1.15 to 1.45 times the straight line plus 10 mm at each socket, and
 for the screen's socket anywhere from Z 50 to Z 120 on the tower front at X −60 [derived:
 `lanes/elec/scripts/pi_reach.py`, with the camera where `demo/components.json` draws it, X 36, Y 145.5, Z 24.25].
+T-0089's place (X 60, Y 98, rotation 0) works in every case.
 **Where it is drawn today (X 36, Y 72) the camera's 150 mm fails at the larger routing allowances: the Pi moves
 back.** The camera's cable, not the screen's, sets the box; if T-0088 moves the photo station, re-run the script.
 With a 300 mm cable the box shrinks to X 30 to 50, Y 80 to 115 and fails outright at the 1.45 allowance; the
@@ -161,11 +166,28 @@ deck 20 mm up over y 85 to 128.
 
 | Part | Proposed place | Why | Tag |
 | --- | --- | --- | --- |
-| Control board (S-017) | **Base 2, front compartment**, centre about X 360, Y 41, Z −54, long side along X, on four slotted printed standoffs (hole pattern still unread, finding T-0052) | Nearest the track loop's fixed end (x 425): 161 mm of free wire at ×1.3 | [assumed]; holes measured at B-002 stage 1 |
+| Control board (S-017) | **Base 2, front compartment**, centre about X 360, Y 41, Z −54, long side along X, on printed standoffs at its mounting holes (below) | Nearest the track loop's fixed end (x 425): 161 mm of free wire at ×1.3 | place [assumed]; holes [verified: maker's SIZE drawing, T-0159] |
 | Raspberry Pi 4 (S-001) | **Base 1, on the deck**, centre about X 55, Y 95, Z −40, long side along X, turned half a turn from the script's reference (rotation 2) | The section 5 box needs Y ≥ 95, which is over the loop: at Z −55 the Pi would sit in the loop's keep-out. On the deck both flat cables reach at every routing factor and screen height swept (9 of 9 cases with the 457 mm cable) | [derived: `pi_reach.fits()` at deck height, this run]; deck height ADR-0027 [assumed] |
 | 24 V barrel-jack adapter (S-033) | **Tower base, left end wall, front compartment**: centre about X −114, Y 30, Z −45, barrel pointing out (−X). The Pi's USB-C cord enters beside it | The left end never changes as columns are added (the right end does; the base 2 rear wall is in the trough the cart sweeps, ADR-0027 review). Both cords leave at one place. The 24 V pair runs along the front compartments to the board, 494 mm in a straight (Manhattan) line, about 0.64 m at ×1.3 [derived from assumed]: cut 0.75 m | [assumed]; that the tower base's front compartment is free at its left wall is T-0089's to check |
 | Wire notches | One 10 × 6 mm notch at floor level in each side wall between tower base, base 1 and base 2, in the front compartment (y 20 to 60), for the 24 V pair, the X home pair and the tray wires | The track loop's own notch (y 85 to 153) must stay clear for the moving run | [assumed] |
 | Tray switch wires | Along the IO bin's lintel to its tower end (T-0069), down the tower's fixed inner wall to the base, to the Pi: about 0.45 to 0.6 m a pair `[derived from assumed]` | No loop: trays and bins do not move with the retriever | [assumed] |
+
+**The control board's mounting holes** [verified: `BTT E3 SKR MINI V3.0_SIZE_20220301.pdf` in
+https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3 at d7fd822, rendered in CI by `.github/workflows/elec-board.yml`
+and read 2026-12-06, T-0159]. Five holes, measured from the board's left edge (the POWER and HB terminals' end) and
+bottom edge (the edge with the terminals and the endstop sockets), board 103.75 × 70.25 mm, component side up:
+
+| Hole | X | Y | Drawing's figures |
+| --- | --- | --- | --- |
+| Top left | 23.39 | 67.03 | "23.39" from the left; "3.22" down from the top edge |
+| Top right | 85.55 | 67.23 | "18.20" from the right; "3.02" down from the top |
+| Left | 5.53 | 32.05 | "5.53"; "32.05" |
+| Middle | 37.34 | 29.41 | "37.34"; "29.41" |
+| Bottom right | 101.22 | 2.56 | "2.53" from the right; "2.56" up |
+
+The drawing gives no hole diameter; drawn rings read about 3 mm across, so M3 `[assumed]`. Four standoffs at the
+outer holes (top left, top right, left, bottom right) are enough `[assumed]`; the middle one may be left empty. The maker's STEP model has none of these five holes; its two 3.1 mm holes at X 21.2 and
+61.2, Y 51.7 (40 mm apart, finding T-0052) are the plated holes between the XM/YM and ZM/EM drivers, not mounts.
 
 ### 8. The wiring table (ADR-0019)
 
@@ -244,8 +266,7 @@ rather than tray numbers, because the numbering moved with ADR-0027; which physi
 ## Open in this draft
 
 Settled by T-0087 (ADR-0019, section 8): the regulator (Mean Well DDR-15G-5 on FAN1), the fuse, wire sizes and connectors; the sensor's 3.3 V (SparkFun's board takes 1.8–3.6 V). Still open: the board's plug styles (XH 2.54 `[assumed]`, B-002 stage 1); whether the motors' leads detach at the motor; the switches' solder lugs (ADR-0019 decision 6); the mains cord (unpriced, ADR-0005).
-The Pi's exact spot inside the section 5 box (T-0089) and the screen socket's height (T-0144); the camera's current;
-the Pi 4's socket positions on the board (`[assumed]` in the script: the maker's drawing was not read as text).
+The screen socket's height (T-0144 draws it at Z 70 `[assumed]`); the camera's current; the board's hole diameter.
 The cover sensor part, its sensing magnet and its seat on each cover (T-0071's child task). Whether PA1 reaches the
 Z-probe header unbuffered, and the TH0 socket's pull-up and filter values (B-002 stage 1). The motor extensions (bom).
 
@@ -260,3 +281,5 @@ Z-probe header unbuffered, and the TH0 socket's pull-up and filter values (B-002
   one track loop with wire lengths; section 7 proposes the board, Pi and jack places. Pin 14 is now verified as ground.
 - 2026-12-06, T-0087: section 8, the wiring table (23 labelled leads with sizes, currents, connectors, lengths);
   one 4 A fuse at the jack; the regulator named; the vacuum sensor proposed as SparkFun SEN-16476 (no solder).
+- 2026-12-06, T-0159: section 5 states the X ≥ 30 limit and "at least one quarter turn"; the Pi 4's socket positions
+  from its mechanical drawing; section 7 gains the control board's five mounting holes from the maker's SIZE drawing.
