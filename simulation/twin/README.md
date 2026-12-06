@@ -30,6 +30,7 @@ python3 -m pytest simulation/twin
 | `conftest.py` | Runs every test twice, once under each value of `P.DEFAULT_LAYOUT`, so no test depends on the default |
 | `test_enclosed.py` | 26 tests of the enclosed machine: station, level change, trays, blocked mouth, power loss |
 | `test_wall_width.py` | 47 tests, run twice like the rest: the wall at 2, 3 and 4 columns (T-0163). Numbering by column and by row, the kept positions, `measure_wall` and the count, a column joining or leaving, and a file-and-retrieve run at each width |
+| `test_failures.py` | 30 tests (T-0100): `fail_next` for every `E_` name, a failed `HOME`, the three probe errors on demand, Klipper's guards, a shutdown in four places against `power_loss`'s drop rule, `firmware_restart`, idle on an un-homed machine |
 | `test_icd.py` | 21 tests that read ICD-01 and ICD-03 and fail if the twin's geometry, Z frame, numbers, command names, **each command's parameters** (section 1, T-0140), the `TOUCH` bounds, `E_` names (both ways) or Klipper messages differ from them |
 
 ## Layouts
@@ -126,6 +127,21 @@ Things a person does are not commands: `load(pocket_id, printings)`, `pull_tray(
 `clear_jam(pocket_id, "top" | "out")`. And `power_loss()`: pump, valve and lights off, the held card falls where the
 head is (onto the stack if the cup was resting on it, into the mouth if the head was up, lost in the well or over the
 station), position forgotten; every move is `E_NOT_HOMED` until `home()`.
+
+## Failures on demand and shutdown (T-0100; ICD-03 section 3)
+
+- `fail_next(command, error)` makes the next call of that command fail, queued per command and used once. `error` is
+  an `E_` name of section 3 (a) (refused, nothing moved), `T.HOME_NO_TRIGGER` or `T.HOME_STILL_TRIGGERED` for `home`
+  (Klipper switches the motors off: not homed, a held card stays on the cup), `T.NO_TRIGGER`, `T.TRIGGERED_PRIOR` or
+  `T.SAMPLES_EXCEED` for `touch` (as the natural fault, once the touch is past its own refusals), `T.OUT_OF_RANGE` or
+  `T.MUST_HOME` for a travel command (nothing moved), or a shutdown message for any command.
+- `shutdown(message)` (default `T.LOST_COMMS`; `emergency_stop()` gives `T.EMERGENCY_STOP`): pump, valve and lights off,
+  a held card falls by `power_loss`'s rule (during a travel, between pockets: lost), position lost, `state` reads
+  `"shutdown"` and every command raises `T.FirmwareShutdown` (a `MotionError` with no code) until `firmware_restart()`,
+  which charges `P.FIRMWARE_RESTART_S` `[assumed]`, keeps the saved offsets, drops a held card if there is one, and
+  leaves the machine ready but not homed.
+- Idle (`wait`) follows `machine.cfg`'s `[idle_timeout]`: lights off and motors off after 600 s whether or not the
+  machine is homed, once until the next command, never with the pump on.
 
 ## Time
 

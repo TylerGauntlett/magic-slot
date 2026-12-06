@@ -3,12 +3,12 @@ id: T-0074
 title: Build the full-size hash index in CI and report name collisions
 lane: vision
 phase: F1
-status: todo
+status: review
 priority: 2
 depends_on: []
 needs: none
 outputs: [.github/workflows/vision-index.yml, software/recognition/RESULTS.md, lanes/vision/findings/T-0074.md]
-claimed_by:
+claimed_by: R-20261206-0402-worker
 ---
 
 ## Goal

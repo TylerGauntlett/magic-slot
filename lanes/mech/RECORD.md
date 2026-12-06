@@ -6,6 +6,15 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261206-0428-worker, T-0165, 2026-12-06). The tray lines below now say what Amendment 4 decided:**
+> a tray is held shut by one magnet pair and pulled out by a lip on its face; nothing pops it out and the retriever does
+> not touch it. T-0165 re-placed the four things review found wrong in Amendment 4: the seated switch now sits inside
+> the lintel, 14.9 mm above a held card, and is set by a small grub screw in the tray's lip; the lip is **4 mm thick and
+> reaches 67 mm up the bin face** (was 3 mm, to 54) so both magnets have a floor; the lift's home switch is slotted so it
+> can be set. **One figure Tyler would see: the machine is 251 mm deep over the tray lips, 254 mm from a lip to a column
+> seam's post at the back** (247 at the bins). Detail: ADR-0016 Amendment 4 (re-placed in place), finding
+> [T-0165](findings/T-0165.md).
+
 > **Status note (R-20261206-0334-synth, 2026-12-06).** Merged: T-0153 (ADR-0018 Amendment 1: covers as drawn; **2 kg on top, was 5 kg**), T-0164 (ADR-0016 Amendments 2 and 3 corrected; the reach rail is an LDO MGN7H ball rail, the flat 3/32 in) and T-0166 (ADR-0027 Amendment 1: the track motor's place, **the machine 32 mm wider**). The three were written side by side; left to settle in T-0180: the wall-end switch and striker have no place; the give limit is stated two ways; the follower load leaves out the riding motor (about +0.5 N); the size row below says 273 mm tall where 275 is drawn. The tray lines (hook, pop) are still behind Amendment 4 (T-0165).
 
 > **Status note (R-20261205-2328-worker, T-0166, 2026-12-05). A headline figure changed: the machine is 32 mm wider.**
@@ -138,12 +147,14 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 - The retriever changes level in a **lift tower**, a floorless module 120 mm wide at the left end. An **82 mm cap**
   (50 before ADR-0027 Amendment 1) closes the right end and moves outward when a column is added. The moving parts are wider than a column of pockets, so both ends need a module in any case.
 - Bins are **100 mm tall** (they were 90), which leaves 15 mm above the pocket walls for the beam and its belt.
-- The retriever can **release** a tray so it pops about 18 mm out; it cannot push the whole pile out. In the MVP
-  you press the tray face.
+- A tray is **held shut by one magnet pair** and you pull it out by a **lip** along the top of its face, as from a
+  drawer (about 600 g); it pulls itself home from 2 mm out. Nothing pops it out and the retriever never touches a tray:
+  there is no room behind or under a tray for a hook or a spring (ADR-0016 Amendment 4). Each tray has its own
+  seated switch, so the machine can say which tray is open.
 
 | | 3 wide × 2 high (MVP) | Tag |
 | --- | --- | --- |
-| Outside size | **850** × 247 × 275 mm (drawn today: 818 × 247 × 275, before ADR-0027); 250 mm deep at each column seam's post | [derived from assumed], ADR-0027 Amendment 1, `section_check.py`; depth as drawn, finding T-0067 |
+| Outside size | **850** × 247 × 275 mm (drawn today: 818 × 247 × 275, before ADR-0027); 250 mm deep at each column seam's post; **251 mm over the tray lips, 254 mm from a lip to a post** (T-0165) | [derived from assumed], ADR-0027 Amendment 1, `section_check.py`; depth as drawn, finding T-0067 |
 | How the wall grows (ADR-0027) | A starter (tower, two columns, cap) of 634 mm; each added column is 216 mm and 12 pockets, up to four columns (1,066 mm, 41 storage pockets). A new base is pushed on from the right: its rack and its track rail piece meet the ones before; then bins, a joint frame carrying the column's top rail piece (placed by hand), lid, back cover, and the cap moves to the new end. The machine drives to the cap and counts its columns from the travel | [derived from assumed]; nothing drawn (T-0167) or measured (B-006 proposed) |
 | What holds the top rail in a growing wall | A printed L at every column's right edge: a strut in the lids' thickness to the bin fronts and a 20 × 6 mm post down the back. Cup height changes 0.013 mm with it against a limit of 0.015: a thin margin that rests on the bin fronts' stiffness | [derived from assumed]; B-005 measures the bin fronts |
 | One bin | 216 × 247 × 100 mm with its back panel; the printed body is 216 × 197 (fits the A1's 250 mm) | [measured in CAD, finding T-0067] |
@@ -173,7 +184,8 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 - Tower and cap widths, if the drawn retriever turns out narrower or wider.
 - Speeds, accelerations, calibration method, steps per millimetre.
 - Magnet size and count, where the seats sit, how a cover is located, the cover switch.
-- Tray runners, hook and spring details, as long as a shut tray sits within ±0.7 mm.
+- Tray runners, the lip, the magnet pair and the seated switch's place and setting, as long as a shut tray sits within
+  ±0.7 mm and each tray reports itself open from 0.5 mm out.
 
 ## Would need re-approval
 
@@ -209,7 +221,7 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | A suction cup lifts exactly one card; touch height repeats to ±0.10 mm; the lift holds unpowered; a card lands within ±0.75 mm | **Not shown.** B-002 |
 | The mast needs the top rail; the roller's loads; the rails fit their sockets; an 800 mm rail fits, a 250 mm column and (as drawn) an uncut 200 mm screw do not | Arithmetic only: `section_check.py` parts 11 and 12, run by CI with the CAD. Wheel stiffness, masses and the slot lip's shape are `[assumed]`. Not drawn, not built |
 | A hand reaches a card on the bottom level through the back; a magnet pair holds a cover through its skin | **Not shown.** Arithmetic in `lanes/mech/cover_check.py`; B-005's printed column is the first chance to try the reach |
-| A tray re-seats within ±0.7 mm, pops when released, and does not droop | **Not shown.** Bench steps 23 to 26 proposed in ADR-0016 |
+| A tray re-seats within ±0.7 mm, holds shut and comes out at about 600 g, pulls itself home from 2 mm, and does not droop | **Not shown.** Arithmetic in `section_check.py` part 14 (magnet pull from `lanes/cad/magnet_pull.py`); B-002 steps 23 to 25 |
 
 ## Judgment calls
 
@@ -220,7 +232,9 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | Level change | Lift tower at the left end; wall 818 mm wide | A floorless pocket column in the bins: narrower wall, four pockets fewer | Twin settings and one bin print |
 | Bin height | 100 mm | 90 mm with a thinner, unusual reach drive | One number; reprint bins if already printed |
 | Mast | One piece; a new column and screw when a level is added | Segmented mast with a belt lift (does not hold unpowered) | Reopens ADR-0003 |
-| Trays | Full 97 mm travel on two-stage runners; spring-loaded hook; retriever only releases | 70 mm travel on one stage; bought push latch; powered full eject | Reprint trays and the bin front |
+| Trays | Full 97 mm travel on two-stage runners; held by one magnet pair, pulled by a lip; no pop (Amendment 4) | 70 mm travel on one stage; bought push latch; powered full eject | Reprint trays and the bin front |
+| Tray lip (T-0165) | Stands 4 mm proud of the bin face: 251 mm deep over the lips | Flush lip: impossible without moving the pocket block back 4 mm (3 mm wall and a 0.85 mm neck behind the face), which makes every bin 4 mm deeper | Reprint the input/output bin and trays |
+| Seated switch setting (T-0165) | Switch fixed in the lintel; a grub screw in the lip sets the trip from the front | Slotted switch: its screws would be reached only from under the lintel with the tray out | Reprint the lip and bin front |
 | Pump and valve | 24 V pair | 5 to 6 V hobby pair, about $28 cheaper, needs a second supply rail | Two parts and a regulator |
 | Design card | 63.5 × 88.9 mm until measured | 63 × 88 mm | Pocket constants; no reprint if changed before printing |
 | What carries an upper bin (T-0093) | The front shelf cad drew, plus webs on the pocket lands and a rule that a carried card crosses the wall only over the rear row | The shelf as drawn: no rule, but a filling bin reads as a miscount | One function in the CAD, three lines of firmware; free until bins are printed |
@@ -243,4 +257,4 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | B-004 measure real cards | Nothing to buy; ten minutes | Card size, loose stack height, curl | 63.5 × 88.9 mm, 30.5 mm per 100 cards [assumed for loose stacks] |
 | B-005 shelf joint (written by T-0095) | Nothing to buy; one print, with the land webs | How far an upper bin's back edge drops, now and after a week | 0.07 mm full, 0.15 mm after creep [derived from assumed PLA] |
 | The bought 2020 rail, when it arrives (proposed, no request yet) | The one order | Slot opening, lip thickness, width of the lip's flat edge: the roller's seat | 6.0 mm [verified], 1.8 and 0.35 mm [assumed] |
-| Tray steps 23 to 26 (proposed, not yet in B-002) | Printed tray and bay from `cad` | Tray seat, release force, pop, droop | ±0.3 mm, 1 N, 18 mm, 0.93 mm [assumed or derived] |
+| B-002 tray steps 23 to 25 (step 26 withdrawn) | Printed tray and bay from `cad` | Tray seat, hold and pull-out, pulling home, droop | ±0.3 mm, 5.2 N (about 600 g), home from 2 mm, 0.93 mm [derived from assumed] |
