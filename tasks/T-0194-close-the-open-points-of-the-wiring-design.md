@@ -35,3 +35,7 @@ ADR-0019 (T-0087, merged partly met) says only what a datasheet or a seller's pa
 - Choosing a pre-wired switch (proposed in bom's inbox); drawing seats (T-0183, T-0191); the cover sensor (T-0178)
 
 Created by R-20261206-0922-synth (2026-12-06).
+
+## Amendment (R-20261206-1016-synth, 2026-12-06)
+
+- `lanes/elec/RECORD.md` line 46 (Summary) still says the builder never picks up a soldering iron; ADR-0019 has the switch wires soldered (C-439). Correct it here. RK-31 (`docs/risks.md`, T-0097) is this lane's: no task yet looks for a pre-wired switch the size of the D2F-01FL-D; say in the finding whether one exists or the guide accepts the soldered joints.

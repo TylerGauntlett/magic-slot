@@ -89,3 +89,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0167: B-006 (proposed) should look at the printed rack's roots (0.66 mm gap) and tips (0.84 mm) as well as backlash and the seam → see `lanes/cad/findings/T-0167.md`
 - from T-0085: TH-R2b's review queue is real: about half an intake waits in review at CI rates (51.6 per 100), 27.3 at qa's targets → see `lanes/app/findings/T-0085.md`
 - from T-0175 and T-0176: `sim e2e` (was `test`) now runs real Klipper and can be cited from its job summary; `simulation/e2e/test_thresholds.py` fails when TH-P2, TH-P3, TH-H2 or the stop target change or are reworded in `thresholds.md`; T-0138 amended → see `lanes/sim/findings/T-0176.md`
+- from T-0094, T-0159, T-0144: curl and nut-backlash marks, the board's hole diameter, two coupon shapes: amended into **T-0161** → see `lanes/mech/findings/T-0094.md`
+- from T-0097: `release/MANIFEST.md` records the guides as Draft / Skeleton and says each release check is to become a CI job; the G5 cold read is now 'given only the `release/` folder' (`meta/PHASES.md`) → see `lanes/sys/findings/T-0097.md`
