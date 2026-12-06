@@ -16,6 +16,7 @@ Numbers tagged [assumed] are placeholders owned by other tasks (lanes/qa/thresho
 """
 from __future__ import annotations
 
+import functools
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -89,6 +90,19 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def passes_cancel_on(method):
+    """A public entry point. If a call inside it was cancelled (`motion.Cancelled`), the state machine has already
+    stopped in `FAULT` (`cancelled`) with the journal kept; the cancellation then goes on to the caller as the
+    `asyncio.CancelledError` it was, so the task that was cancelled ends as cancelled (T-0156, judgment call)."""
+    @functools.wraps(method)
+    def entry(self, *args, **kwargs):
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            self._pass_cancel()
+    return entry
+
+
 class Machine:
     def __init__(self, twin, db=None):
         self.twin = motion.Link(twin)                            # no answer to a command is a LinkError, never a raw exception (T-0149)
@@ -102,10 +116,14 @@ class Machine:
         self.hook = lambda name: None                            # tests interrupt a cycle here (power cut, drop)
         self.floors = motion.FloorTable(twin.pockets.values(), self.trays)   # ICD-03 section 2: Z to height above the floor
         self.must_home = False                                   # a probe error or a not-homed refusal: HOME before anything moves
-        self.fault: str | None = None                            # in FAULT: why (switch_failed, home_failed, recovery_failed, link_lost)
+        self.fault: str | None = None                            # in FAULT: why (switch_failed, home_failed, recovery_failed, link_lost, sensor_failed, cancelled)
+        self.cancel: BaseException | None = None                 # a cancellation caught on the way to FAULT, raised again to the caller
         self.state, self.trace = "BOOT", []
         self.retries = 0
-        self._startup()
+        try:
+            self._startup()
+        finally:
+            self._pass_cancel()
 
     # ---- bookkeeping -----------------------------------------------------------------------------
 
@@ -241,6 +259,18 @@ class Machine:
 
     # ---- startup, trays ----------------------------------------------------------------------------
 
+    def _no_answer(self, err: motion.LinkError) -> None:
+        """A command or a read got no usable answer (T-0149, T-0156): `FAULT` with the cause `motion.fault_cause` names.
+        A cancellation is kept so the public entry point can raise it again once the state is consistent."""
+        if isinstance(err, motion.Cancelled):
+            self.cancel = err.cause
+        self._fault(motion.fault_cause(err))
+
+    def _pass_cancel(self) -> None:
+        cancel, self.cancel = self.cancel, None
+        if cancel is not None:
+            raise cancel
+
     def _fault(self, why: str) -> None:
         """Stop and wait for a person to look at the machine itself (`fault_cleared`). Nothing more is sent; a card on
         the cup stays there with the pump on, with no time limit (STATE_MACHINE.md section 7, T-0149); the journal row,
@@ -266,8 +296,8 @@ class Machine:
             except motion.HomeFailed:
                 self._fault("home_failed")
                 return
-            except motion.LinkError:                             # Moonraker did not answer (T-0149)
-                self._fault("link_lost")
+            except motion.LinkError as err:                      # Moonraker did not answer (T-0149), or cancelled (T-0156)
+                self._no_answer(err)
                 return
             self._go("IDLE", "journal_empty")
 
@@ -298,7 +328,11 @@ class Machine:
                choose_dst=None, job_id=None, force=False) -> dict:
         """Pick the top card of `src` and place it. Returns what was logged; raises Stop otherwise."""
         if self.state in ("IDLE", "TRAY_OPEN"):
-            self._read_tray_switches()
+            try:
+                self._read_tray_switches()
+            except motion.LinkError as err:                      # a switch read raised: no tray can be trusted (T-0156)
+                self._no_answer(err)
+                raise Stop("fault", src)
         if self.trays_open and self.state == "IDLE":
             self._go("TRAY_OPEN", "tray_open")
         if self.state != "IDLE":
@@ -563,6 +597,7 @@ class Machine:
 
     # ---- jobs ----------------------------------------------------------------------------------------
 
+    @passes_cancel_on
     def intake(self, dst: int, alt: int | None = None, job_id=None) -> dict:
         """File the top card of the feed pile into `dst`. `alt` is a second pocket the planner offers, used only
         to sort out a double pick on the spot."""
@@ -572,6 +607,7 @@ class Machine:
             self._resolve_top(dst, alt, origin=None, depth=1, clear={dst, alt}, job_id=job_id)
         return result
 
+    @passes_cancel_on
     def transfer(self, src: int, dst: int, reason: str = "transfer", job_id=None, force: bool = False) -> dict:
         """Move the catalog's top card of `src` to `dst`. `force`: a person ordered a move out of (or onto) a doubtful
         pocket without the camera, for example "empty this pocket to the tray"; doubt then travels with the card."""
@@ -613,6 +649,7 @@ class Machine:
         else:
             self._go("IDLE", "source_unclear")
 
+    @passes_cancel_on
     def retrieve(self, card_id: int, job_id=None) -> int:
         """Reference job: dig to a scratch pocket, deliver to the retrieved tray, restore. The planner owns the real one."""
         row = self.db.execute("SELECT pocket_id, position FROM placement WHERE card_id = ?", (card_id,)).fetchone()
@@ -643,6 +680,7 @@ class Machine:
             return self._resolve_top(other, pocket, origin, depth + 1, clear, job_id)
         return False
 
+    @passes_cancel_on
     def reverify(self, pocket: int, hold: int | None = None, spare: int | None = None, restore: bool = True, job_id=None) -> int:
         """Empty `pocket` through the photo station onto `hold`, correcting the catalog card by card; then put the
         cards back (`restore`) or leave them where they are. Returns the number of cards found."""
@@ -677,6 +715,7 @@ class Machine:
 
     # ---- a person helps ------------------------------------------------------------------------------
 
+    @passes_cancel_on
     def jam_cleared(self, how: str) -> None:
         """A person dealt with the card in a pocket mouth: pushed it onto the stack ("top") or took it away ("out")."""
         j = self._inflight()
@@ -712,6 +751,7 @@ class Machine:
                 self._mark(j["src"], "height_mismatch", j["job_id"])
             self._go("IDLE", "person_cleared_unverified")
 
+    @passes_cancel_on
     def loose_resolved(self) -> None:
         """A person looked for the loose card. Found or not, the catalog already says it left its pocket."""
         if self.state != "LOOSE":
@@ -722,11 +762,12 @@ class Machine:
         except motion.HomeFailed:                                 # the person's answer is kept: the journal is already clear
             self._fault("home_failed")
             return
-        except motion.LinkError:
-            self._fault("link_lost")
+        except motion.LinkError as err:
+            self._no_answer(err)
             return
         self._go("IDLE", "person_confirmed")
 
+    @passes_cancel_on
     def fault_cleared(self) -> dict | None:
         """A person has looked at the machine after a `FAULT` (a cup switch that never tripped or was already
         pressed, a failed `HOME`, recovery that kept failing, or no answer from the firmware) and says it is fixed. Recovery runs again from the
@@ -754,7 +795,7 @@ class Machine:
         while True:
             kind = motion.classify(err)
             if kind == "link":                                    # whether the command ran is unknown: a person must look
-                self._fault("link_lost")
+                self._no_answer(err)
                 return None
             self.must_home = self.must_home or motion.needs_home(kind)
             if errors >= RECOVER_TRIES and kind not in motion.SWITCH_FAILED and kind != "home_failed":
