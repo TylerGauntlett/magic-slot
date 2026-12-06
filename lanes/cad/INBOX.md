@@ -72,3 +72,9 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0155: draw the starter and the add-on column after mech's T-0166 (T-0167); sockets, stops and saddles from T-0147 move into each column → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0055: the reach guide and drive to draw (T-0168, after T-0164 corrects the rail) → see `lanes/mech/findings/T-0055.md`
 - from T-0069: tray hold is a magnet pair and a lip, three seated switches, the Z home switch and stop; four placements are being redone (T-0165) before drawing → see `lanes/mech/findings/T-0069.md`
+- from T-0166: draw from ADR-0027 Amendment 1: cap 82 mm with rack stub, curb, motor mount, joint frame 249 × 205 × 20; widths 634 / 850 / 1,066 → see ICD-01 section 6 (T-0167 amended)
+- from T-0153: lid thickness is T-0167's choice (5 mm: 2 kg; 7 mm: about 5 kg); `cover_check.py` and `test_covers.py` assert the 5 mm lid; a magnet-pair coupon for B-003 is wanted (pass 0.4 to 5.8 N a pair at 2.1 mm; at most 6.6 N at 1.0 mm) → see ADR-0018 Amendment 1
+- from T-0153 (review): `lanes/cad/magnet_pull.py` is scaled at a 0.1 mm gap, not contact; scaled at contact the pairs pull 2.37 and 4.44 N (about 14 % less) → see `sync/runs/R-20261206-0334-synth.md`
+- from T-0164: reach guide as corrected (rail x −4.5, shim, 3/32 flat, idler centres, root columns) → see ADR-0016 Amendment 3 (T-0168 amended)
+- from T-0071: board, Pi and jack places; a 5467 seat on each joint face; two 10 × 6 mm notches → see ICD-02 section 7
+- from the synthesizer: #160 (T-0056) was cleared as stale; its probes are on branch `task/T-0056`: start from it

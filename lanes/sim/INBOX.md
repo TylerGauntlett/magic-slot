@@ -66,3 +66,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0137: `thresholds_calc.py:250` and `calibration_sim.py:353` price touches with `touch_s`, now the slow probe only; use `touch_travel_s` → see `lanes/fw/findings/T-0137.md`
 - from T-0062: `ENCLOSED_ROLES` to one scratch pocket per level, and name the returns pockets → see `lanes/app/findings/T-0062.md`
 - from T-0043: the arm64 job's path filters are narrower than what its suites read; one layout file shared by twin and service is proposed → see `lanes/sim/findings/T-0043.md`
+- from review of T-0045: Klipper is not in the loop (T-0175, P1); suspect path, missing commands, coverage table, path filters (T-0176) → see `sync/runs/R-20261206-0334-synth.md`
+- from T-0166: backlash 0.45 (0.20 to 0.70), cap 82 mm; ICD-01 carries two numbering formulas until the twin moves (T-0177) → see ICD-01 section 2
+- from T-0071: three tray signals in the twin adapter; a cover-loop input in the simulated controller (proposed) → see ICD-02
+- from T-0156: a twin `link_down` / `sensor_down` switch would let the suite drive the FAULT paths (see T-0100, in review as #176) → see `lanes/app/findings/T-0156.md`
+- from T-0154: `test_icd.py` does not read ICD-03 3(b)'s 'Afterwards' column (proposed) → see `lanes/sys/findings/T-0154.md`

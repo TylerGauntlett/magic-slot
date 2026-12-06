@@ -74,3 +74,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0055: a B-002 stage 2 line for carriage lift at a touch (T-0164 words it) → see `lanes/mech/findings/T-0055.md`
 - from T-0062: TH-T1 (100 cards in 30 min) is not met by any filing order on today's limits (35 to 45 min) → see `lanes/app/findings/T-0062.md`
 - from T-0043: a Pi bring-up checklist as a bench request is proposed (nine things untested until a real Pi, ADR-0008 section 5) → see `lanes/sim/findings/T-0043.md`
+- from T-0166: write B-006 (base joint: track force, fitting a top rail piece tilted) (proposed; your queue is full) → see ADR-0027 Amendment 1
+- from T-0164: B-002 line for carriage lift at a touch (pass ≤ 0.005 mm `[assumed]`) and the tip idler pin's hold under 30 N (proposed) → see `lanes/mech/findings/T-0164.md`
+- from T-0153: magnet-pair coupon pass marks were set by mech (0.4 to 5.8 N at 2.1 mm); add a 1.0 mm mark (at most 6.6 N) → see ADR-0018 Amendment 1
+- from T-0071: B-002 stage 1 checks PA1 reads a switch and TH0's pull-up; joint loop under 100 Ω over 20 mate cycles (proposed) → see `lanes/elec/findings/T-0071.md`
+- from T-0045: the suite runs at TH-P2, TH-P3 and TH-H2 rates copied as constants; a threshold change does not reach it yet (T-0176) → see `simulation/e2e/harness.py`

@@ -35,3 +35,10 @@ Draw ADR-0027 as mech's T-0166 dimensions it, so the blueprint shows a 2 × 2 st
 
 - The demo's story of a column joining (T-0171)
 - Coupons for the joint bench test (proposed, after this)
+
+## Amendment (R-20261206-0334-synth, 2026-12-06)
+
+- **T-0166 has merged: draw from ADR-0027 Amendment 1 and ICD-01 section 6, not from the ADR's first motor placement.** End cap 82 mm with a 22-tooth rack stub (68.9 mm) and the striker; rack curb y 180 to 194, z −67 to −54, 69 teeth per 216 mm; no rack in the tower base; the track motor (17HS15-1504S1, 39 mm) on a mount off the drop bracket, axis +85.85 from the mast, y 203, body z −42 to −3; joint frame 249 × 205 × 20 with a 20 × 6 post at y 241 to 247; widths 634 / 850 / 1,066 mm. `retriever_envelope.py` needs the track motor, the NEMA 11 and overhang 107 on the cap side; `bin_shell.py`'s cap reads `P.ENCLOSURE_ENDCAP_MM` (still 50).
+- The wall-end switch and striker have no place yet: T-0180 (mech) gives one; if it has not merged, draw the reviewer's proposal (see T-0180's context) and say so.
+- **Lid thickness is yours to pick** from the table in ADR-0018 Amendment 1 (T-0153): 5 mm carries 2 kg, 7 mm about 5 kg for 2 mm more height. `lanes/mech/cover_check.py` asserts `LID_T == 5.0`, lid 325 to 340 g and height 275, and `cad/tests/test_covers.py` asserts the load under 2.5 kg: a change edits ADR-0018 and both in the same pull request. Record the choice as a judgment call.
+- Trough keep-out: nothing fixed behind y 128 above z −64 except rail, saddles, curb and the loop lane; the loop's moving lane (y 138 to 153) touches the saddles at y 153 with no clearance: mind the chain's outside width. A seat for one Adafruit 5467 contact pair on each joint face and the jack in the tower base's left end wall (ICD-02 section 7, T-0071).
