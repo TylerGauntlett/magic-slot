@@ -71,3 +71,7 @@ Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0037)
 ## Amendment (R-20261206-0448-synth, 2026-12-06)
 
 **More parts decided, none a row yet:** three M2 x 6 cup-point grub screws, one in each tray lip (T-0165); four 5 mm rubber feet for the pump, M2.5 standoffs and screws for the Pi and the vacuum sensor, and a cord grommet (T-0089, layout table). No price was read for any. S-015 (10), S-016 (2) and S-041 (38 of 50 used) are unchanged by T-0165.
+
+## Amendment (R-20261206-0922-synth, 2026-12-06)
+
+**Parts named by ADR-0019 (T-0087, wiring), none a row yet; no price below was re-read by a reviewer, so read each:** SparkFun SEN-16476 vacuum sensor ($37.95 by the worker's read) **replacing S-010** (Adafruit 3965), with Qwiic socket cable CAB-17261 ($1.95, from a copy dated 2026-10-27); Mean Well DDR-15G-5 regulator (no price; DigiKey showed 0 in stock, 17 weeks; T-0194 confirms or names a fallback); an inline blade fuse holder (Del City 78325, $1.29 from a stored copy of unknown date) and three 4 A ATO fuses; WAGO 221-412 (count 21 to 25 by the reviewer, "about 15" in the ADR: T-0194 counts) and two 221-413; JST XH pigtails (2-pin × 6, 5-pin × 1); six jumper wires; three 2 m motor cables (these replace the three extension leads of the earlier amendment if lengths agree, T-0179); wire: 18 AWG 1 m red and 1 m black, 22 AWG 2 m, 24 AWG high-flex 20 m; wrap labels. **From T-0060 (pick head):** an M5 tap, M2 screws and nuts, two more M3 × 16 with thin nuts.

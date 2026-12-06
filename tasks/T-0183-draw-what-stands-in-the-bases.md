@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: [T-0167]
+depends_on: [T-0187]
 needs: none
 outputs: [cad/parts/, cad/assembly.py, cad/tests/, demo/components.json, lanes/cad/findings/T-0183.md]
 claimed_by:
@@ -37,3 +37,11 @@ T-0089 showed that everything in the bases fits at 70 mm and gave a position for
 - Moving the photo station (T-0088)
 
 Created by R-20261206-0448-synth (2026-12-06).
+
+## Amendment (R-20261206-0922-synth, 2026-12-06)
+
+T-0167 merged as a decomposition; the bases get their joint (pins, latch, lane, saddle, contact seat) in **T-0187**, which this task now waits on. The tower base itself is redrawn by T-0191: build on whichever has merged. **From ADR-0019 (T-0087): also seat** the regulator (Mean Well DDR-15G-5, 54.5 × 90 × 17.5 mm on a clip), a place for the lever connectors, the vacuum sensor within 150 mm of the Pi (now a SparkFun SEN-16476 on a Qwiic cable, if bom confirms the swap), and the fuse holder and a 16 mm knockout beside the jack if T-0191 has not drawn them.
+
+## Amendment (R-20261206-1016-synth, 2026-12-06)
+
+- Draw the board's standoffs at the four outer holes of ICD-02 section 7 (T-0159), M3 `[assumed]` until B-002's calipers; keep the screen cable's lane free (T-0144: x −99 to −83 in the tower, z −21 across the tower base).

@@ -15,15 +15,39 @@ python3 -m pytest simulation/e2e -q            # about 15 s; needs numpy, opencv
 python3 simulation/e2e/report.py > simulation/e2e/REPORT.md    # about 6 s
 ```
 
-CI runs it as `sim e2e` (`.github/workflows/sim-e2e.yml`, no skips allowed, the report in the job summary) and on
-arm64 Debian trixie in `sim pi parity` (`simulation/pi/parity.sh`).
+CI runs it as `sim e2e` (`.github/workflows/sim-e2e.yml`, job and check-run `sim e2e`, no skips allowed, the report in
+the job summary) and on arm64 Debian trixie in `sim pi parity` (`simulation/pi/parity.sh`).
+
+## Klipper in the loop (T-0175)
+
+Every scenario writes the G-code it sent, one file per `World`, to `.streams/<test>.gcode` (`stream.py`; not
+committed; `E2E_STREAM_DIR` moves it). `simulation/klipper/replay.py` runs each file through the real Klipper in batch
+mode with `machine.cfg` unchanged, and fails on any command Klipper refuses that the twin carried out, a different
+refusal, a parameter the firmware does not read, a command it does not have, or a move out of range:
+
+```
+simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode   # once, about 20 s
+python3 simulation/klipper/replay.py simulation/e2e/.streams/*.gcode                                  # about 70 s
+python3 simulation/klipper/replay.py --self-test       # bad-stream.gcode must be failed for what it says
+```
+
+Batch mode has no switches, mains or clock, so after a `TOUCH` the head is put where the twin's switch tripped, and
+after a power cut, a shutdown, a failed probe or home, or the idle timeout the firmware's variables are set as
+machine.cfg's own code leaves them (`simulation/klipper/config/sim-replay.cfg`; replay.py checks the two agree). A
+command the twin answered without checking (a `fail_next` failure, anything while shut down) is written as a comment.
+What this proves and what it does not: `simulation/klipper/README.md`, "The end-to-end replay".
 
 | File | What |
 | --- | --- |
 | `harness.py` | `World` (twin + service + person), `Person`, `Verdict`, `CameraEye` (camera and recognition standing where `Twin.visible_printing` stands), `shutdown_in_transit`, `THRESHOLD_RATES` |
 | `predict.py` | `Snapshot`: what T-0019's ordering model and T-0062's priced clock predict for the same request on the same wall |
 | `test_e2e.py` | The scenarios |
+| `test_paths.py` | Paths the first scenarios never took (T-0176): a real suspect pocket three ways and the repair, two more suspect causes, an `E_` refusal, `FAULT` and recovery three ways, `PARK`, the idle timeout, `SET_POCKET_OFFSET` |
+| `test_thresholds.py` | `THRESHOLD_RATES` and `TOUCH_NOISE_MM` read back from `lanes/qa/thresholds.md` |
+| `coverage.py`, `COVERAGE.md` | What the suite exercises of each ICD, item by item, from one watched run; CI fails if `COVERAGE.md` is stale |
 | `report.py`, `REPORT.md` | Filing 200 cards, one card and a 12-card list over 10 seeds, with and without faults, beside the predictions |
+| `stream.py` | `Recorder`: stands between `motion.Link` and the twin and writes every command as ICD-03 G-code (T-0175) |
+| `conftest.py` | The `columns` fixture; writes each test's command streams to `.streams/` |
 
 ## The wiring
 
@@ -73,11 +97,18 @@ or extra card (finding T-0045). The job now chooses every move from the catalog 
 (`software/service/STATE_MACHINE.md`, section 8); the suite has no expected failures and `REPORT.md` shows 10 of 10
 delivered as asked (finding T-0174).
 
+## Does it catch a mismatch? (T-0176)
+
+With `Machine._mark` made a no-op (no pocket is ever marked suspect), 6 of 35 tests fail [measured: T-0176 session];
+before T-0176, 1 of 21 did. The six are the scenarios where the catalog really goes wrong or the service must stop
+(a card moved by hand, a jam answered wrongly, a double it could not confirm, a pick that keeps missing, a blocked
+mouth, a double inside a re-verify). `COVERAGE.md` lists what each ICD gets from the suite and what it does not.
+
 ## Limits
 
 - The camera scenario uses 30 synthetic stand-in printings, not Scryfall images; recognition counts differ by
   library version (18 against 19 of 20 exact, trixie against pip, finding T-0043), so only the verdict is asserted.
-- No idle timeouts, tray-unseated faults, blocked mouths or failed switches run here: they have their own tests in
-  `software/service/test_pickplace.py`; the suite runs what the qa thresholds set rates for.
+- Tray-unseated faults and most refusals and Klipper errors run only in unit tests (`COVERAGE.md`). The idle timeout,
+  a blocked mouth and a failed cup switch have one forced scenario each (`test_paths.py`), not a rate.
 - The planner is a stand-in. Lane `app`'s real planner (copy choice, relocate digs, T-0062) is not written as a job
   the service runs; `REPORT.md`'s "T-0019's plan" column prices what it would do.

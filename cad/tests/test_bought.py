@@ -142,3 +142,10 @@ def test_the_roller_and_its_pin_are_their_datasheet_sizes():
     from build123d import Cylinder
     assert (brg & Cylinder(mr52zz.ID / 2 - 0.01, 10)).volume < 1e-6          # the bore is open: the pin passes through
     assert "[verified:" in mr52zz.EVIDENCE and "[verified:" in dowel.EVIDENCE
+
+
+def test_the_display_has_the_makers_outline():
+    from bought import touch_display2 as TD
+    panel = TD.build()
+    assert panel.is_valid and len(panel.solids()) == 1 and _size(panel) == [TD.WIDTH, TD.DEPTH, TD.HEIGHT]
+    assert len(TD.holes()) == 4 and all(abs(x) < TD.WIDTH / 2 and 0 < z < TD.HEIGHT for x, z in TD.holes())

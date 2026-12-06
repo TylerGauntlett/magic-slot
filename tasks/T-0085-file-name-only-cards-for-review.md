@@ -3,12 +3,12 @@ id: T-0085
 title: File a card whose name is sure and printing is not, and queue it for review
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 depends_on: [T-0073]
 needs: none
 outputs: [software/service/pickplace.py, software/service/STATE_MACHINE.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0085.md]
-claimed_by:
+claimed_by: R-20261206-0501-worker
 ---
 
 ## Goal
@@ -25,12 +25,12 @@ Today the state machine sends every non-confident card to the reject tray, which
 
 ## Acceptance criteria
 
-- [ ] `ident_log` (or a table beside it) can record "name certain, printing one of these ids"; ICD-05 amended and `test_icd05.py` still passes
-- [ ] The state machine files a `name_only` card and never rejects it; `none` still goes to the reject tray; the document and the executable model agree (the existing check passes)
-- [ ] The soak table is re-run and the review-queue size per 100 cards is reported
-- [ ] The interface change is listed in the finding for `human/REVIEW.md`
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `ident_log` (or a table beside it) can record "name certain, printing one of these ids"; ICD-05 amended and `test_icd05.py` still passes
+- [x] The state machine files a `name_only` card and never rejects it; `none` still goes to the reject tray; the document and the executable model agree (the existing check passes)
+- [x] The soak table is re-run and the review-queue size per 100 cards is reported
+- [x] The interface change is listed in the finding for `human/REVIEW.md`
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

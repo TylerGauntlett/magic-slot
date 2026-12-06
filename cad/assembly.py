@@ -187,6 +187,18 @@ RETRIEVER = {
     "beam root clamp": ("beam_root", "printed", "clamp joining the beam to the lift plate; the reach belt turns here"),
     "head": ("pick_head", "printed", "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it)"),
 }
+# The head is drawn (T-0060): parts/pick_head.py draws its pieces and checks them inside the envelope "head", which
+# stays the box the collision sweep and the demo's bought parts are placed by. The cage keeps the envelope's id.
+HEAD = {
+    # piece in pick_head.in_place(): (manifest part, print file stem, note)
+    "pick_head": ("pick_head", "pick_head", "P-003 cage: the plunger's lip and guide, the switch's slotted shelf; hangs from the mount plate on three M3 screws"),
+    "pick_head_plunger": ("pick_head_plunger", "pick_head_plunger", "P-003 plunger: the cup and the tube's fitting screw into it; carries the switch "
+                          "ramp, the spring's tube and the two post legs; rises 4 mm, the switch trips at 1 mm"),
+    "pick_head_mount": ("pick_head_mount", "pick_head_mount", "P-003 mount plate: bolted to the reach carriage's face (b); seats the spring beside "
+                        "the carriage and clamps the reach belt's inner strand, both in the band under the flat"),
+    "peel_post_left": ("peel_post_2", "peel_post_2", "P-004 peel post, the 2 mm variant (1 and 3 mm are the bench's other two)"),
+    "peel_post_right": ("peel_post_2", "peel_post_2", None),
+}
 RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
 # What rides the top guide rail (ADR-0016 Amendment 2, drawn by T-0147) is drawn as itself, not as its two envelopes:
 # parts/mast_cap.py draws the printed cap and places the bought pin and bearings; retriever_envelope.verify() holds them
@@ -200,6 +212,42 @@ FOLLOWER = {
                                                              "top guide rail's rear lip (O-3)"),
     "follower_bearing_upper": ("follower_bearing", "bought", None),
 }
+
+
+# The screen on the lift tower's front (ADR-0025, drawn by T-0144): parts/screen_frame.py draws the printed frame, places
+# the display as bought (cad/bought/touch_display2.py) and draws the flat cable's way to the Pi.
+SCREEN = {
+    # piece in screen_frame.in_place(): (manifest part, kind, note)
+    "screen_frame": ("screen_frame", "printed", "the screen's frame (no P-number yet: T-0106's list is numbering the shell): fixed by four M3 x 8 screws to the lower tower segment "
+                                                "only, 1 mm clear of the upper one, so stacking needs no tools and it carries nothing between them"),
+    "touch_display": ("touch_display", "bought", "Raspberry Pi Touch Display 2, 5-inch, upright (ADR-0025), on four M2.5 screws into the frame"),
+    "display_cable": ("display_cable", "bought", "457 mm flat cable, display to the Pi's DSI socket (ICD-02 section 5); drawn along its "
+                                                 "route: slot, inside of the tower front left of the well, tower base, the side port, the Pi"),
+}
+
+
+def _screen():
+    """(parts, instances, solids) of the screen's frame, the display and its cable, where they sit on the tower."""
+    import screen_frame as SF
+    from bought import _model, touch_display2 as TD
+    from build123d import Pos
+    parts, instances, solids = {}, [], {}
+    for piece, placed in SF.in_place().items():
+        name, kind, note = SCREEN[piece]
+        lo = _bbox(placed)[0]
+        local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+        solids[name], solids["@" + piece] = local, placed
+        parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                       "source": "cad/parts/screen_frame.py", "bbox_mm": _bbox(local), "note": note}
+        if kind == "printed":
+            parts[name]["print_file"] = "screen_frame.stl"
+        elif name == "touch_display":
+            parts[name]["model"] = _model("Raspberry Pi Touch Display 2, 5-inch", "touch_display2", None, TD.EVIDENCE, TD.ENVELOPE, TD.COLOUR)
+        else:
+            parts[name]["note"] += f"; {SF.cable_length():.0f} mm of route with the bends, {SF.CABLE_LIMIT - SF.cable_length():.0f} mm folded in the tower base"
+        instances.append({"id": piece, "part": name, "module": "tower", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": None})
+    return parts, instances, solids
 
 
 def _retriever(P):
@@ -216,6 +264,9 @@ def _retriever(P):
     for env, group, bx in drawn:
         if env in R.FOLLOWER:
             continue
+        if env == "head":
+            _head(bx, parts, instances, solids)
+            continue
         name, kind, note = RETRIEVER[env]
         lo, hi = [_r(v) for v in (bx[0], bx[2], bx[4])], [_r(v) for v in (bx[1], bx[3], bx[5])]
         size = [_r(h - l) for l, h in zip(lo, hi)]
@@ -226,6 +277,31 @@ def _retriever(P):
         instances.append({"id": name, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": RIDES[group]})
     return parts, instances, solids
+
+
+def _head(bx, parts, instances, solids):
+    """The drawn head (T-0060) where the envelope `bx` stands: the cup's axis at its centre, its top at b."""
+    import pick_head as PH
+    from build123d import Pos
+    x, cup_y, b = (bx[0] + bx[1]) / 2, (bx[2] + bx[3]) / 2, bx[5]
+    for piece, placed in PH.in_place(x, cup_y, b).items():
+        name, stem, note = HEAD[piece]
+        lo = _bbox(placed)[0]
+        if name not in parts:
+            local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+            solids[name] = local
+            parts[name] = {"kind": "printed", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": f"{stem}.stl",
+                           "source": "cad/parts/pick_head.py", "bbox_mm": _bbox(local), "note": note}
+            if piece == "pick_head":
+                parts[name]["replaces_envelope"] = "head"   # not "envelope": the cage is drawn, not a see-through box
+        instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": RIDES["head"]})
+    for stem in ("peel_post_1", "peel_post_3"):          # B-002's other two variants: printed and listed, not fitted
+        local = PH.PIECES[stem]()
+        solids[stem] = local
+        parts[stem] = {"kind": "printed", "fidelity": "designed", "mesh": f"meshes/{stem}.glb", "print_file": f"{stem}.stl",
+                       "source": "cad/parts/pick_head.py", "bbox_mm": _bbox(local),
+                       "note": f"P-004 peel post, the {stem[-1]} mm variant for bench B-002; not fitted (the wall carries the 2 mm one)"}
 
 
 def _follower(R):
@@ -337,6 +413,10 @@ def build():
                                  "while its clips go in, then comes out through the corridor; a tool, not in the finished wall"}
     instances.append({"id": "prop", "part": "bin_prop", "module": "tools", "position_mm": None, "rotation_deg": [0, 0, 0],
                       "moves_with": None})
+    s_parts, s_instances, s_solids = _screen()
+    parts.update(s_parts)
+    instances.extend(s_instances)
+    solids.update(s_solids)
     r_parts, r_instances, r_solids = _retriever(P)
     parts.update(r_parts)
     instances.extend(r_instances)

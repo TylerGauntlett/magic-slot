@@ -47,6 +47,7 @@ for _p in (_HERE, _HERE.parents[1] / "simulation" / "twin"):
 import params as P          # noqa: E402  simulation/twin/params.py: the twin's numbers, the common source
 import pocket_study as PS   # noqa: E402  cad/parts/pocket_study.py: the pocket and its mouth (T-0057)
 import twin as T            # noqa: E402  simulation/twin/twin.py: pocket ids and positions
+import _rack                # noqa: E402  cad/parts/_rack.py: the track rack in every bin base (ADR-0027, T-0167)
 
 # --- taken from the twin and the pocket study (change them there, not here) ----------------------------------
 NX, NY = P.POCKET_COLS_PER_BLOCK, P.POCKET_ROWS_PER_BLOCK   # 3 x 2 pockets per bin [assumed] ADR-0003
@@ -624,12 +625,14 @@ def build_base(width=W, end=None):
             b += part
     if end:
         b += _end_saddle(end)
+    else:
+        b += _rack.rack(base_h=BASE_H, shell=SHELL)                        # the track's rack curb (ADR-0027, T-0167)
     for t in _tongues(_end_runs(width) if end else BIN_FRONT_RUNS + PANEL_RUNS, BASE_H):
         b += t
     return b
 
 
-def build_end(width, top=False, end="tower"):
+def build_end(width, top=False, end="tower", screen=False):
     """One level of an end module (drawn as the tower: outer wall at x = 0): front, outer and rear wall in one piece.
 
     No floor and no top: the tower is the shaft the retriever changes level in (ADR-0016), and the cap is the room
@@ -637,7 +640,8 @@ def build_end(width, top=False, end="tower"):
     its outer wall. The `top` segment also carries the top guide rail's socket (ADR-0016 Amendment 2; `end` says which
     stop); a lower segment cannot, because the umbilical (tower) and the reach motor (cap) pass that corner below
     z = 176. The top segment also carries the boss with the partners of its lid's magnets, 1 mm in front of the
-    socket's front web (ADR-0018).
+    socket's front web (ADR-0018). The lower tower segment (`screen`) carries the screen's frame (T-0144,
+    `parts/screen_frame.py`): four pilot holes for its screws and the cable slot through its face.
     """
     s = box(0, width, -SHELL, 0, 0, H) + box(0, SHELL, -SHELL, Y_BACK + SHELL, 0, H) + box(0, width, Y_BACK, Y_BACK + SHELL, 0, H)
     for t in _tongues(_end_runs(width), H):
@@ -647,6 +651,10 @@ def build_end(width, top=False, end="tower"):
     if top:
         s += _rail_socket(end)
         s += _end_boss()
+    if screen:
+        import screen_frame as SF
+        for c in SF.tower_cuts():
+            s -= c
     return s
 
 
@@ -678,7 +686,7 @@ def wall_assembly():
             "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear")}
     for name, width in (("tower", TOWER), ("cap", CAP)):
         flip = (lambda s, w=width: _mirror(s, w)) if name == "cap" else (lambda s: s)
-        made[name] = flip(build_end(width))
+        made[name] = flip(build_end(width, screen=name == "tower"))
         made[name + "_top"] = flip(build_end(width, top=True, end=name))
         made[name + "_lid"] = flip(build_lid(width, end=True))
         made[name + "_base"] = flip(build_base(width, end=name))
@@ -946,12 +954,14 @@ def verify():
     faces = {"front": (1, lo[1], lo[1] + SHELL + CLIP_Y1 + 0.5, front_depths), "back": (1, back_y0, hi[1], back_depths),
              "left": (0, lo[0], lo[0] + SHELL, WALL_DEPTHS), "right": (0, hi[0] - SHELL, hi[0], WALL_DEPTHS),
              "bottom": (2, lo[2], lo[2] + SHELL, WALL_DEPTHS), "top": (2, hi[2] - SHELL, hi[2], WALL_DEPTHS)}
+    import screen_frame as SF                                                  # the screen's screws and display close what
+    closed = {"front": SF.front_closures()}                                    # its frame needs cut in the tower's face (T-0144)
     for name, (axis, a, b, depths) in faces.items():
         area = 0.0
         for xa, xb in (zip(cols, cols[1:]) if axis else [(a, b)]):
             p0, p1 = [xa, lo[1], lo[2]], [xb, hi[1], hi[2]]
             p0[axis], p1[axis] = a, b
-            area += see_through(p0, p1, axis, solids, depths)
+            area += see_through(p0, p1, axis, solids + closed.get(name, []), depths)
         assert area < 2.0, f"the {name} of the machine has an opening ({area:.1f} mm2 of clear sight)"
         out[f"see_through_{name}_mm2"] = round(area, 2)
 
@@ -996,6 +1006,7 @@ def verify():
     well = box(span[0], 0, CARD_Y_MIN, D, 0, nz * H)
     under = box(span[0], span[1], TROUGH_Y0 + 1, Y_BACK, -BASE_H + SHELL, 0)                   # the trough, less what holds the rail
     under -= box(span[0], span[1], TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
+    under -= box(span[0], span[1], _rack.CURB_Y0, _rack.TIP_Y, _rack.FLOOR_Z_BIN, _rack.CURB_Z1_BIN)   # and the rack curb (ICD-01 section 6)
     top_rail, track = top_rail_body(), track_rail_body()
     for what, room in (("corridor", shaft), ("tower well", well), ("track trough", under), ("top guide rail", top_rail), ("track rail", track)):
         rb = _bb(room)
@@ -1148,6 +1159,18 @@ def verify():
                tray_capture_rear_mm=round(PS.CLEARANCE + TRAY_WALL - 0.8, 2), bay_skin_mm=round(BAY_SKIN, 2),
                wall_between_tunnels_mm=round(2 * BAY_SKIN, 2))
 
+    # 6b. The rack in every bin base (ADR-0027, T-0167): its own checks, its place in the base, and the base's ends.
+    out.update(_rack.verify(W))
+    base = build_base()
+    curb = box(0, W, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)
+    rk = _common(base, curb)
+    assert abs(rk - _vol(_rack.rack(base_h=BASE_H, shell=SHELL))) < 1.0, "the rack is not where section_check.py puts it"
+    for xf in (0.0, W):                                   # a gap, not a tooth, at each face: two bases meet gap to gap
+        sliver = box(xf - 0.2, xf + 0.2, _rack.ROOT_Y + 0.01, _rack.TIP_Y, SHELL + 0.01, _rack.CURB_Z1_BIN + BASE_H - 0.01)
+        assert _common(base, sliver) < eps, "a tooth stands at the base's face"
+    inside_tower = box(SHELL, TOWER, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)   # less its outer wall
+    assert _common(build_base(width=TOWER, end="tower"), inside_tower) < eps, "the tower base has a rack: ADR-0027 Amendment 1 says none"
+
     # 7. Every printed piece fits the printer, turned the way it prints.
     count = {}
     for t in at:
@@ -1186,7 +1209,7 @@ PIECES = {
     "bin_key": lambda: _on_plate(build_key()),
     "bin_window": lambda: _on_plate(build_window()),
     "bin_clip": lambda: _flat(build_clip()),                       # stands on its big end; layers cross the pull
-    "bin_tower": lambda: _on_plate(build_end(TOWER)),
+    "bin_tower": lambda: _on_plate(build_end(TOWER, screen=True)),    # the lower segment: carries the screen's frame (T-0144)
     "bin_tower_top": lambda: _on_plate(build_end(TOWER, top=True, end="tower")),
     "bin_tower_lid": lambda: _lid_down(build_lid(TOWER, end=True)),
     "bin_tower_base": lambda: _on_plate(build_base(TOWER, end="tower")),
@@ -1208,7 +1231,8 @@ def _checked_once():
     import hashlib
     import tempfile
     digest = hashlib.sha256()
-    for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__)):
+    for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__), _HERE / "screen_frame.py",
+                 _HERE.parent / "bought" / "touch_display2.py"):
         digest.update(path.read_bytes())
     marker = Path(tempfile.gettempdir()) / f"magic-slot-bin-shell-{digest.hexdigest()[:20]}.verified"
     if not marker.exists():
