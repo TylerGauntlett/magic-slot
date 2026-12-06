@@ -192,7 +192,8 @@ inputs, and about twenty Pi GPIOs.** Nothing on the board moves.
 
 The NEMA 11 at 0.5 A is 2 × 0.5² × about 9.3 Ω = 4.6 W of copper loss `[derived: 6.2 V / 0.67 A from the T-0055
 listing; current assumed]`, under the 10 W per motor the budget already holds. Switches draw nothing that matters.
-The 55 W budget and its margins stand unchanged.
+Neither this ADR's 55 W budget nor finding T-0052's re-run of it (about 46 W of 90 W, 49 % spare, the current
+figure) rises: both already hold 10 W for the reach motor.
 
 ### Cables and places
 
@@ -205,6 +206,8 @@ base 1, and the 24 V jack and the Pi's cord through the tower base's left end wa
 
 - `bom`: motor extension leads or longer detachable leads (three); one more D2F from S-015's ten is already counted;
   three Adafruit 5467 pairs for the joints (four at most); two-core hook-up wire for the X, Y, Z, cup, wall-end and three tray switches, about 8.5 m (ICD-02 sections 4 and 7) `[derived from assumed]`.
-- `fw`: `[gcode_button]` for PA0 (cover loop) and PA1 (wall end), `[tmc2209 stepper_y] run_current: 0.5`.
+- `fw`: `[gcode_button]` for PA0 (cover loop); PA1 (wall end) as `^!PA1`, read the way a home switch is so the trip is
+  caught at step timing (a `[gcode_button]` is polled and would not be; how is `fw`'s, T-0169);
+  `[tmc2209 stepper_y] run_current: 0.5`.
 - `app`, `sim`: the `Inputs` port gives three tray bits.
 - `cad`: places in ICD-02 section 7; two wire notches; the joint contact's seat.
