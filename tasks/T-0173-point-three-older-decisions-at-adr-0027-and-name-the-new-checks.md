@@ -31,3 +31,7 @@ ADR-0027 changed the track drive and how the wall is put together, but three old
 ## Out of scope
 
 - Changing any workflow
+
+## Amendment (R-20261206-0448-synth, 2026-12-06)
+
+**T-0056 merged: ADR-0007 is behind in two lines.** It cites github.com/bherbruck/solidcraft; the package's source is tangency-labs/solidcraft (PyPI, read 2026-12-06 by the reviewer). Its 'Geometry and assembly' row can say: run in CI (T-0056), works, not adopted. See `lanes/cad/findings/T-0056.md`.

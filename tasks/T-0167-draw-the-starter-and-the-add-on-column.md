@@ -42,3 +42,7 @@ Draw ADR-0027 as mech's T-0166 dimensions it, so the blueprint shows a 2 × 2 st
 - The wall-end switch and striker have no place yet: T-0180 (mech) gives one; if it has not merged, draw the reviewer's proposal (see T-0180's context) and say so.
 - **Lid thickness is yours to pick** from the table in ADR-0018 Amendment 1 (T-0153): 5 mm carries 2 kg, 7 mm about 5 kg for 2 mm more height. `lanes/mech/cover_check.py` asserts `LID_T == 5.0`, lid 325 to 340 g and height 275, and `cad/tests/test_covers.py` asserts the load under 2.5 kg: a change edits ADR-0018 and both in the same pull request. Record the choice as a judgment call.
 - Trough keep-out: nothing fixed behind y 128 above z −64 except rail, saddles, curb and the loop lane; the loop's moving lane (y 138 to 153) touches the saddles at y 153 with no clearance: mind the chain's outside width. A seat for one Adafruit 5467 contact pair on each joint face and the jack in the tower base's left end wall (ICD-02 section 7, T-0071).
+
+## Amendment (R-20261206-0448-synth, 2026-12-06)
+
+**T-0165 and T-0089 merged.** The tray lip, magnet seats and hidden switch are T-0182; what stands in the bases is T-0183, which waits on this task. Leave room for both: a 12 mm reserve along every joint wall, the deck at y 85 to 128 (top z -47), and the tower base's rail end stop at x -117 to -111, y 153 to 177 where the X home channel must pass (`lanes/mech/findings/T-0089.md`). The beam tube loop is R 12.5 (`lanes/mech/findings/T-0165.md`).

@@ -67,3 +67,7 @@ Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0037)
 - Joint contacts **chosen**: Adafruit 5467, 3 pairs for the MVP (4 at most), $7.95 a pair, 5 in stock (re-read 2026-12-06), no current rating published; second source Attend 303D-D080M02 $6.92.
 - **Added**: three motor extension leads (about 1.2, 1.2 and 1.6 m; T-0179 fixes the lengths), about 8.5 m of two-core wire. S-015 switches: 8 used, 2 spare.
 - The cover sensor is a reed, part not chosen (T-0178).
+
+## Amendment (R-20261206-0448-synth, 2026-12-06)
+
+**More parts decided, none a row yet:** three M2 x 6 cup-point grub screws, one in each tray lip (T-0165); four 5 mm rubber feet for the pump, M2.5 standoffs and screws for the Pi and the vacuum sensor, and a cord grommet (T-0089, layout table). No price was read for any. S-015 (10), S-016 (2) and S-041 (38 of 50 used) are unchanged by T-0165.

@@ -3,7 +3,7 @@ id: T-0100
 title: Let the twin fail a command on demand and enter a firmware shutdown
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: [T-0072]
 needs: none

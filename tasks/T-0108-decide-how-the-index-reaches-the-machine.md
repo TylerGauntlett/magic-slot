@@ -36,3 +36,7 @@ Two things in the vision interface are undecided and would otherwise be frozen u
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261204-1828-synth from the findings merged on 2026-12-04.
+
+## Amendment (R-20261206-0448-synth, 2026-12-06)
+
+**T-0074 and T-0101 merged.** The built index (10.9 MB, 102,848 faces) exists only as the `vision-index` artifact of run 47404038115, which expires 2027-03-04, and in a cache only that old pull request can read: choose a durable home and format here. Storing records as columns may cut the loaded size from about 176 MB to about 11 MB `[assumed]` (T-0074's proposal): decide it here or propose the task. Whenever an index ships from a newer Default Cards file, bump `AUDIT_KEY` and re-run the renumbered-set audit (T-0101). T-0185 scores more photos and makes the workflow safe to start; do not duplicate it.

@@ -72,3 +72,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0153 and T-0166: `docs/ARCHITECTURE.md` line 208 says 273 mm (275 drawn) and its widths predate the 82 mm cap (634 / 850 / 1,066) (T-0097 states cost and depth: add width and height) → see ADR-0027 Amendment 1
 - from T-0045: OP-2's end-to-end line can point at workflow `sim e2e` (job `test` until T-0175 renames it) → see ADR-0023
 - from T-0156: the `fault` attention kind has six causes; `sensor_failed` should name the sensor; `cancelled` may be auto-cleared (ICD-04, T-0150) → see `lanes/app/findings/T-0156.md`
+- from T-0056: ADR-0007 cites the wrong SolidCraft address and can record 'run in CI, not adopted' (in T-0173) → see `lanes/cad/findings/T-0056.md`
+- from T-0074: the full index loaded is 176 MB resident on x86 (peak 300 MB); the 2 GB Pi budget (C-01) is not moved; the Pi figure stays `[assumed]` → see `lanes/vision/findings/T-0074.md`
+- from T-0165: the machine is 251 mm deep over the tray lips, 254 lip to post; `docs/ARCHITECTURE.md:77` says 247 (in T-0097) → see `lanes/mech/findings/T-0165.md`
