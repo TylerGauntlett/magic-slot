@@ -14,8 +14,8 @@
       247.0,
       71.6
     ],
-    "stl_sha256": "97fa09eb0432270cae0b424f130af0b59cea33b9738b6b1a11507f077ef3b89b",
-    "volume_mm3": 346383.94
+    "stl_sha256": "0d13618c7aa97a6fc52c94e0ec76b630908d9f636ee842043ae4cb70147414d8",
+    "volume_mm3": 382720.58
   },
   "bin_cap": {
     "size_mm": [
@@ -178,6 +178,60 @@
     ],
     "stl_sha256": "003381ed6682efb8fcc5abdefd9b0681407cfccc1fb9d6441c92d004d7809ed3",
     "volume_mm3": 3018.42
+  },
+  "peel_post_1": {
+    "size_mm": [
+      6.0,
+      6.0,
+      14.0
+    ],
+    "stl_sha256": "3f16d3260acc45325fdf1651bfc2dfb7f043a8737550178081de9004dde8818d",
+    "volume_mm3": 293.92
+  },
+  "peel_post_2": {
+    "size_mm": [
+      6.0,
+      6.0,
+      13.0
+    ],
+    "stl_sha256": "ae883f26d1b389971a1c7a0f5e1672d2802f11860cbc36649c23409598e9a7a0",
+    "volume_mm3": 265.65
+  },
+  "peel_post_3": {
+    "size_mm": [
+      6.0,
+      6.0,
+      12.0
+    ],
+    "stl_sha256": "fba15ac6a591a61b905459cef3eaa13acfe54820465960dbdefcf243a3032085",
+    "volume_mm3": 237.37
+  },
+  "pick_head": {
+    "size_mm": [
+      39.0,
+      39.0,
+      11.0
+    ],
+    "stl_sha256": "e0240604418385e6b374d621e4b87552ac979b17a9f11bf006d35ff6043abb3e",
+    "volume_mm3": 3615.43
+  },
+  "pick_head_mount": {
+    "size_mm": [
+      39.0,
+      39.0,
+      11.0
+    ],
+    "stl_sha256": "f2ea7a78b3a3bd72d7066012bb4e4bf01e9d167c60402a839af5c913f94f660e",
+    "volume_mm3": 3800.12
+  },
+  "pick_head_plunger": {
+    "size_mm": [
+      38.2,
+      21.6887,
+      29.3143
+    ],
+    "stl_sha256": "8300e469280d561541417fc03502bad782975fa632526ddd8b7944c9f7e84d91",
+    "volume_mm3": 3705.96
   },
   "pocket_study": {
     "size_mm": [

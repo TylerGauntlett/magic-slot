@@ -3,13 +3,13 @@ id: T-0167
 title: Draw the wall as a starter and an add-on column: bases with rack, joint frame, piece rails, cap with striker
 lane: cad
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: [T-0166]
 needs: none
 outputs: [cad/, demo/cad_positions.json, lanes/cad/RECORD.md, lanes/cad/findings/T-0167.md]
-claimed_by:
+claimed_by: R-20261206-0503-worker
 ---
 
 ## Goal

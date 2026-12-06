@@ -1,0 +1,50 @@
+name: elec wiring
+# T-0087, PROTOCOL ladder rung 2. Sessions could not read Omron's D2HW datasheet (it redirects to another host)
+# nor the board maker's manual. This runner reads both and prints the lines about terminal types, lead wires,
+# low-current contacts and dimensions (switch) and connector styles (board) as check-run annotations.
+# Writes nothing, needs no secrets.
+on:
+  pull_request:
+    paths: [".github/workflows/elec-wiring.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read:
+    name: read switch and board documents
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: Omron D2HW and D2F datasheets
+        run: |
+          note() { body=$(head -c 60000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::notice title=$1::$body"; }
+          ua='Mozilla/5.0 (X11; Linux x86_64) magic-slot-ci'
+          for u in https://components.omron.com/sites/default/files/datasheet_pdf/B134-E1.pdf \
+                   https://www.farnell.com/datasheets/659393.pdf; do
+            n=$(basename "$u" .pdf)
+            curl -sL -A "$ua" --max-time 40 -w '%{url_effective} %{http_code}\n' "$u" -o "$n.pdf" > "$n.url" || true
+            note "fetch $n" "$n.url"
+            pdftotext -layout "$n.pdf" "$n.txt" 2>/dev/null || echo "not a pdf" > "$n.txt"
+            head -60 "$n.txt" > "$n.head"; note "$n head" "$n.head"
+            grep -n -i -E 'lead wire|pre-wired|quick.connect|solder terminal|terminal|model number|ordering|0\.1 ?A|gold|hinge|AWG|mm2|mm²|UL1007|length|Operating force|OF max|Dimensions|mounting' "$n.txt" | head -150 > "$n.grep"
+            note "$n lines" "$n.grep"
+          done
+      - name: SKR Mini E3 V3.0 connector styles
+        if: always()
+        run: |
+          note() { body=$(head -c 60000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::notice title=$1::$body"; }
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3 src
+          cd src
+          git sparse-checkout set --no-cone '/hardware/*V3.0*/**'
+          git rev-parse HEAD > sha.txt; note "repo commit" sha.txt
+          find . -name '*.pdf' -path '*V3.0*' | sort > pdfs.txt; note "pdfs" pdfs.txt
+          : > con.txt
+          while IFS= read -r f; do
+            pdftotext -raw "$f" t.txt 2>/dev/null || continue
+            echo "==== $f" >> con.txt
+            grep -n -i -E 'XH|JST|PH2|2\.54|KF|terminal|screw|connector|端子|接口|Dupont' t.txt | head -60 >> con.txt
+          done < pdfs.txt
+          head -c 58000 con.txt > con2.txt
+          note "board connector lines" con2.txt

@@ -3,12 +3,12 @@ id: T-0087
 title: Design the wiring and protection, and settle the three no-solder doubts
 lane: elec
 phase: F1
-status: todo
+status: review
 priority: 2
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0019-wiring-and-protection.md, docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0087.md]
-claimed_by:
+claimed_by: R-20261206-0904-worker
 ---
 
 ## Goal
