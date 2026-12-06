@@ -105,7 +105,7 @@ remains `[assumed]`.
 | --- | --- | --- |
 | Track X | **±0.75 mm** worst case at every pocket; design target ±0.5 mm | (2.5 − 2 × 0.5) / 2 |
 | Reach Y | **±0.75 mm** worst case; design target ±0.5 mm | same |
-| Lift Z, to enter a pocket | **±2 mm** | arm and held card must pass through 56.5 mm of headroom; generous `[assumed]` *[2026-12-04, ADR-0016: the travelling card clears the pocket walls by 2.0 mm and the beam clears the bin above by 1.9 mm, so ±2 mm is no longer generous and needs re-deriving once the retriever is drawn (T-0068); not done here]* |
+| Lift Z, to enter a pocket | **±2 mm** | arm and held card must pass through 56.5 mm of headroom; generous `[assumed]` *[2026-12-04, ADR-0016: the travelling card clears the pocket walls by 2.0 mm and the beam clears the bin above by 1.9 mm, so ±2 mm is no longer generous and needs re-deriving once the retriever is drawn (T-0068); not done here]* *[2026-12-06, T-0094: re-derived as **±0.5 mm** of a level's calibrated travel height, ICD-01 section 4]* |
 | Lift Z, to measure stack height | **±0.15 mm repeatable** (wanted, not required) | half of one card, 0.3048 / 2; lets the cup contact switch count cards as a double-pick check |
 
 Allocation of the ±0.75 mm for X and Y, all `[assumed]` until B-002: drive repeatability 0.1, homing switch 0.1,

@@ -165,7 +165,7 @@ Requirements for the input/output bin and its three trays. Geometry is `cad`'s (
 
 | Item | Decision | Numbers | Tag |
 | --- | --- | --- | --- |
-| Rails | **Two-stage runner under each tray** (a 4 mm plate between the bin floor and the tray floor). There is no room beside a tray: 72 − 64.9 = 7.1 mm between neighbours. Each stage keeps 45 mm engaged at the full 97 mm travel | bin floor 3 + runner 4 + tray floor 2 + 100 cards 30.5 = 39.5 mm, under the 40.8 mm wall top | [assumed] thicknesses |
+| Rails | **Two-stage runner under each tray** (a 4 mm plate between the bin floor and the tray floor). There is no room beside a tray: 72 − 64.9 = 7.1 mm between neighbours. Each stage keeps 45 mm engaged at the full 97 mm travel | bin floor 3 + runner 4 + tray floor 2 + 100 cards 30.5 = 39.5 mm, under the 40.8 mm wall top *[2026-12-06, T-0094: the drawn tray's pile floor is 4.8 mm above the underside, not 9.0; ICD-01 section 2]* | [assumed] thicknesses |
 | Side-to-side and up-down location | The runner dovetails, 0.25 mm play per joint | ±0.25 mm | [assumed] until B-003 |
 | Seat along the slide (**superseded by Amendment 4**) | A **hook** at the rear catches the tray; two eject springs (the head's RS 821-251, already on the proposed order) push the tray forward onto the hook. The hook face is the datum, loaded the same way every time | target ±0.3 mm against the ±0.7 mm requirement; holds shut with 2.9 N | spring rate 0.06 N/mm [verified, finding T-0054]; rest [assumed] |
 | Detent | None. The hook is the detent | — | — |
@@ -184,7 +184,9 @@ measured. A whole-pile powered eject would need a constant-force spring and a so
 ### Bench steps proposed for B-002 (need the printed tray and its bay from T-0065)
 
 23. **Tray seat.** Shut the tray 30 times with 50 cards on it. Each time measure, with the calipers' depth rod, from
-    the bin front to the tray face at the same mark. Record the spread. Pass: within 0.6 mm in total (±0.3).
+    the bin front to the tray face at the same mark. Record the spread. Design target: within 0.6 mm in total
+    (±0.3). Pass: within ±0.7 mm of the first (TH-Y1), and only if the lead-in passes at 2.0 mm (TH-P14)
+    *[2026-12-06, T-0094, from finding T-0090]*.
 24. **Release and pop.** Kitchen scale against the release: record the force at which the hook lets go, three times
     each with 0, 50 and 100 cards. Each time measure how far the tray comes out by itself. Pass: under 150 g on the
     scale; at least 12 mm out with 100 cards.
@@ -283,7 +285,7 @@ off the head travels as before. The firmware enforces it, keyed on the pump, bec
 | --- | --- | --- |
 | A carried travel between two storage pockets | 0.64 s longer on average, 1.37 s at worst | [derived] `movetime.py` on the configured limits, all `[assumed]` |
 | Filing one card | 0.31 s longer: 0.5 min per 100 cards. The feed tray and the photo station share a column, so only the last leg pays | [derived] |
-| A first 100-card deck pull (about 3,570 card moves, finding T-0082) | about 38 min on about 21 h | [derived] |
+| A first 100-card deck pull (about 3,570 card moves, finding T-0082) | about 18 min on about 21 h (20.8 to 21.1 h) *[2026-12-06, T-0094: was "about 38 min"]* | [derived from assumed: the twin, finding T-0123] |
 | Firmware | `_GOTO` and `PARK`: one reach move before the track moves and one after, when the pump is on. `HOME` already homes the reach before the track | lane `fw` |
 | Twin and demo | `movetime.travel_segments` and the twin's `_travel` take the same rule, so the clock and the demo show it | lane `sim` |
 
@@ -432,7 +434,7 @@ up, the column and screw are swapped and the same cap goes onto the new column.
 | Does an **800 mm rail** fit? | **Yes, both rails are now 800 mm.** The cart needs 714 mm; each socket still holds 34 mm of rail; the follower stays 32 mm clear of both sockets. 800 mm is sold pre-cut, and is one cut from a 1.5 m bar (register row S-023 says 808) | [derived]; lengths [verified, finding T-0077] |
 | Does a **250 mm column** fit uncut? | **No.** It stands on the cart 3 mm above the base's floor, so its top would be 6 mm inside the top guide rail. It is cut to **236 mm** (±1). One cut in aluminium stays in the build | [derived] |
 | Does an **untrimmed 200 mm screw** fit? | **Not where it is drawn.** Its top would be at z = 194, level with the rail, and the screw is drawn 2.5 mm under the rail's front edge. **It fits uncut if its axis is at y ≤ 211**, 6.5 mm forward of where the envelope has it: then it passes in front of the rail and the socket and ends 6 mm under the lid. The lift motor below it is in the base trough, which has the room. T-0055 and T-0089 place that shaft; until one of them does, the register's "trimmed to 182 mm" stands | [derived] |
-| **The tube rule** | *A loop's radius is never smaller than the rated minimum bend radius of what bends in it.* SMC TU0425 is rated 10 mm (at 20 °C): the 15 mm beam loop has ×1.5, the 20 mm mast loop ×2, the 40 mm track loop ×4. The tube first registered (15.9 mm) fails the beam loop, which is why S-011 changed. The drag chain is rated R18 against the 20 mm mast loop | [verified, finding T-0077]; loop radii `[assumed]` |
+| **The tube rule** | *A loop's radius is never smaller than the rated minimum bend radius of what bends in it.* SMC TU0425 is rated 10 mm (at 20 °C): the beam loop, R 12.5 since T-0165 (was 15), has ×1.25, the 20 mm mast loop ×2, the 40 mm track loop ×4. The tube first registered (15.9 mm) fails the beam loop, which is why S-011 changed. The drag chain is rated R18 against the 20 mm mast loop | [verified, finding T-0077]; loop radii `[assumed]` |
 | The shelf moment (Amendment 1, A2) | **1.49 N m** with a full bin, the cards taken at their rows. Finding T-0067's 1.3 N m put everything at the bin's centroid; B-005's 0.15 mm after creep is the figure that goes with 1.49 | [derived] |
 
 ### B5. Envelopes and datums for `cad` and the collision sweep
@@ -658,7 +660,7 @@ who finds 600 g too stiff (one pair at 1.5 mm gives about 3.8 N).
 | How many | **One switch per tray, each on its own input** (three inputs) | Judgment call: in series would save two inputs, but the service could not say which tray to shut (finding T-0059) |
 | Part | Omron D2F-01FL (S-015, already 10 in the register: cup, three homes, three trays, three spares) | [verified, register] |
 | Where (**T-0165**) | **In the lintel, above its 45 degree underside**, beside the magnet, fixed (no slots): case 12.8 along x (x centre + 19.35 to + 32.15), 6.5 along y (lever toward −y), 5.8 up z; **case y 4.55 to 11.05, z 58.0 to 63.8**. The pocket's rear-bottom corner keeps 1.6 mm of plastic square to the slope; its top is 6 mm under the hollow (z 70); it ends 4.75 mm in front of the lintel's back (y 16). It goes in from the front through a **window in the bin face, z 57.8 to 64.0**, closed by a printed **plug** (y −3 to −1.5) with a hole for the nose; the plug's inner face is the lever's rest. Lugs and wires go back into the hollow. (Was: case at y 7.0, z 43.6 to 49.4, under the lintel and 0.5 mm over a held card) | case [verified: `cad/bought/d2f.py`]; place [derived], plug and window [assumed design value] |
-| What presses it (**T-0165**) | An **M2 × 6 cup-point grub screw** threaded through the lip and a 2.25 mm boss on its back (boss ends at y −0.75), adjusted from the tray's front with a 1 mm hex key. Seated, its tip stands at y −0.25 to 2.75, wherever the switch's own OP puts the trip; it stays inside the lip at the nearest setting and keeps 2.5 mm of thread at the farthest | [derived]; screw and 2 mm least thread `[assumed]` |
+| What presses it (**T-0165**) | An **M2 × 6 cup-point grub screw** threaded through the lip and a 2.25 mm boss on its back (boss ends at y −0.75), adjusted from the tray's front with a **0.9 mm** hex key (an M2 socket set screw's drive `[verified: https://accu-components.com/au/cup-point-set-screws/398203-SSU-M2-3-A4, 2026-12-06]`; was "1 mm" `[assumed]`, T-0094). Seated, its tip stands at y −0.25 to 2.75, wherever the switch's own OP puts the trip; it stays inside the lip at the nearest setting and keeps 2.5 mm of thread at the farthest | [derived]; screw and 2 mm least thread `[assumed]` |
 | Trip | Set at assembly, with a 0.25 mm feeler under the lip, **by turning the nose** until the input changes, so the switch opens with the tray **0.25 mm out** (TH-Y4: before 0.5); pressed 0.25 past its trip when seated (OT min 0.55); the lip's face, not the lever, is the stop. The sheet's ±1.5 mm on OP puts the trip anywhere from y −0.5 to 2.5; the plug leaves the lever 1.0 mm past the earliest of those to release | OP 6.8 ± 1.5, OT 0.55 [verified: sheet via `d2f.py`]; release room (MD) `[assumed]` under 1 mm; datum `[assumed]` (T-0151) |
 | Clear of a held card | Case 14.9 mm above a held card's path; the window, lever space and plug 14.7 mm. Nothing of the switch is under the lintel's underside | [derived: section_check.py part 14] |
 | Wires | From each pocket into the lintel's hollow, along it to the bin's tower end and into the tower | `elec` (ICD-02: three inputs) |
@@ -690,4 +692,5 @@ steel flat with the tube loop on it, so the switch stands **beside** the flat:
 - `qa`: TH-Y7 (release force, pop, release by head) becomes a pull-out force and a hold mark; steps 24 and 26 of B-002
   are rewritten (this amendment's PR).
 - `bom`: S-041 covers 38 magnets; S-016 stays at 2; S-015 stays at 10; **three M2 × 6 cup-point grub screws** (T-0165), no row yet.
-- `demo`: draw the lip, drop the six tray springs, move the three tray switches above the openings.
+- `demo`: draw the lip, drop the six tray springs, and draw the three tray switches hidden in the lintel behind the lip
+  (T-0165) *[2026-12-06, T-0094: was "move the three tray switches above the openings"]*.
