@@ -3,6 +3,13 @@
 **Retired by ADR-0014. Tyler's page is now `human/REVIEW.md`.** Agents no longer ask questions; the open ones
 below were closed by judgment calls listed in `human/REVIEW.md` → "Calls you can override". Kept for history.
 
+## For the synthesizer: architecture changes to list in `human/REVIEW.md` section 6
+
+- 2026-12-06 — **T-0139:** `docs/ARCHITECTURE.md` section 5 (build stages) now follows `meta/PHASES.md` and ADR-0023:
+  nothing bought before G3, the order point; Tyler places one order; B-001 and B-002 run first on delivery, in F4,
+  then the MVP (G4). Was: B-001 and B-002 in F3 on orders O-001 and O-002. No design changed. ADR-0014 decision 5
+  carries a dated "superseded in part by ADR-0023" note.
+
 ## Closed by judgment call on 2026-12-04 (were open)
 
 Six questions (Q-001 to Q-006). Only Q-004 blocks a task; the rest sharpen work already running. One-line answers are enough.

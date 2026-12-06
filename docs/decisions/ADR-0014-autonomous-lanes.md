@@ -44,6 +44,9 @@ final report per lane**, and (implicitly, because agents cannot spend money) the
    it gates only the bench tasks that need it. G3 still needs bench results, because its criteria are measured
    ones, but the synthesizer ticks it when the recorded results pass `lanes/qa/thresholds.md`. **G4 (MVP works)
    and G5 (release) stay Tyler's**, because only he can build and use the machine.
+   *[2026-12-06, T-0139: **superseded in part by ADR-0023.** G3 no longer needs bench results: G3 is the order
+   point (OP-1 to OP-14 met at one commit of `main`), and B-001 and B-002 run after the one order, in F4. The rest
+   of this decision stands. Text left as written.]*
 6. **Lane records become lane reports, reviewed at the end.** `lanes/<lane>/RECORD.md` keeps its name and its
    headline decisions, and gains the report sections (summary, what is proven and how, judgment calls, what waits on
    the physical world). Tyler's tick in `human/GATES.md` (L-lane) is still what makes a lane *complete*, and G5
