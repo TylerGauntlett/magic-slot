@@ -32,14 +32,6 @@ from report import storage_cards, uid_of
 
 SEEDS = (1, 2, 3, 4, 5)
 
-# A defect this suite found in lane app's reference job (finding T-0045; the fix is proposed there, not made here):
-RETRIEVE_COUNTS_ONCE = (
-    "software/service/pickplace.py Machine.retrieve counts the cards above the wanted one once, before the dig. After a "
-    "double pick confirmed on a dig it digs the wanted card itself into scratch and delivers the card under it; after "
-    "one confirmed on the deliver, the card under it stays in the retrieved tray. The catalog is right both times "
-    "(finding T-0045, proposed app task)")
-
-
 def settled(world: World) -> None:
     """The verdict holds, then the repair job leaves the catalog equal to the twin with nothing suspect."""
     v = world.verdict()
@@ -112,7 +104,6 @@ def test_retrieve_a_decklist(columns, faults, record_time):
     snap = Snapshot(world)
     for card_id in picks:
         world.retrieve(card_id)
-    doubles = world.events("double")
     delivered = Counter(c.printing for c in world.twin.pockets[world.m.output].stack) == Counter(deck)
     record_time(job="12-card list", faults=faults, seed=4, cards=12, moves=len(snap.service_moves()),
                 t0019_moves=snap.t0019_moves(uids), sim_s=snap.simulated_seconds(),
@@ -120,9 +111,7 @@ def test_retrieve_a_decklist(columns, faults, record_time):
                 delivered=delivered)
     settled(world)                                                      # the catalog is right, whatever was delivered
     got = world.person.empty_tray(world.m.output)
-    if Counter(got) != Counter(deck) and doubles:
-        pytest.xfail(RETRIEVE_COUNTS_ONCE)
-    assert Counter(got) == Counter(deck)
+    assert Counter(got) == Counter(deck)                                # exactly the list, doubles or not (T-0174)
     assert len(snap.service_moves()) >= snap.t0019_moves(uids)          # T-0019 groups a pocket's cards; the job does not
 
 
@@ -167,10 +156,9 @@ def test_a_double_pick_during_a_retrieval_is_recovered(columns, when):
     assert world.events("double") == 1
     assert ("CONFIRM", "source_confirms_double", "IDLE") in world.m.trace
     out = [c.printing for c in world.twin.pockets[world.m.output].stack]
-    settled(world)                                                      # the catalog is right whatever was delivered
-    if out != [want] and when in ("dig", "deliver"):
-        pytest.xfail(RETRIEVE_COUNTS_ONCE)
+    settled(world)
     assert out == [want]
+    assert not world.twin.pockets[world.m.scratch[0]].stack             # everything dug went home
 
 
 def test_a_double_pick_inside_a_reverify_is_followed(columns):

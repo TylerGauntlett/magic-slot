@@ -1,0 +1,40 @@
+name: solidcraft
+# Runs SolidCraft headless on a GitHub runner (T-0056, ADR-0004). Agent sessions cannot download its
+# engine from github.com/tangency-labs/solidcraft releases; runners can (PROTOCOL self-unblock ladder, rung 2).
+# Not a required check: SolidCraft is not on the path to print files.
+on:
+  pull_request:
+    paths: ["lanes/cad/solidcraft/**", ".github/workflows/solidcraft.yml"]  # not cad/: SolidCraft is not on the print path (ADR-0004)
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: joints, interference, motion study, URDF
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the pinned Python driver; the first call downloads the engine
+        run: |
+          pip install -r lanes/cad/solidcraft/requirements.txt
+          time solidcraft --version
+          ls -la ~/.cache/solidcraft/cli/*/
+          sha256sum ~/.cache/solidcraft/cli/*/solidcraft-cli
+      - name: Build two of our real parts to STEP with build123d (for the import check)
+        run: |
+          pip install -r cad/requirements.txt
+          python3 lanes/cad/solidcraft/export_steps.py steps bin_tray bin_tower
+      - name: Run the probe
+        run: |
+          python3 lanes/cad/solidcraft/probe.py --out probe-out --steps steps
+      - name: Keep the probe output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-out
+          path: probe-out/
+          if-no-files-found: ignore

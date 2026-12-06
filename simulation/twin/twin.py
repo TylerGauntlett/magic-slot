@@ -57,11 +57,40 @@ class KlipperError(MotionError):
         self.message = message
 
 
+class FirmwareShutdown(MotionError):
+    """The firmware is in shutdown (ICD-03 section 3 c): no `E_` name (`code` is None). Raised by the command that was
+    running when it happened and by every command after it until `firmware_restart()`. ICD-03 tells the service to
+    recognise a shutdown by the firmware state (`Twin.state`), not by this text; the text is the shutdown's reason."""
+
+    def __init__(self, message: str):
+        super().__init__(None, message)
+        self.message = message
+
+
 # Klipper's messages the twin can produce (ICD-03 section 3 b; the wording is Klipper v0.14.0's, checked by facts.sh)
 NO_TRIGGER = "No trigger on probe after full movement"
 SAMPLES_EXCEED = "Probe samples exceed samples_tolerance"
 TRIGGERED_PRIOR = "Probe triggered prior to movement"
-KLIPPER_MESSAGES = (NO_TRIGGER, SAMPLES_EXCEED, TRIGGERED_PRIOR)
+# T-0100: `HOME` that cannot find a switch. facts.sh finds "No trigger on %s after full movement" and "Endstop %s still
+# triggered after retract" in Klipper's source; %s is the endstop's name, here the lift's: "z" [assumed: Klipper names a
+# rail's endstop by its stepper's short name; the service matches the parts either side of it, as ICD-03 writes them]
+HOME_NO_TRIGGER = "No trigger on z after full movement"
+HOME_STILL_TRIGGERED = "Endstop z still triggered after retract"
+# Klipper's guards behind the named commands: nothing moved (ICD-03 section 3 b, last row)
+OUT_OF_RANGE = "Move out of range"
+MUST_HOME = "Must home axis first"
+KLIPPER_MESSAGES = (NO_TRIGGER, SAMPLES_EXCEED, TRIGGERED_PRIOR, HOME_NO_TRIGGER, HOME_STILL_TRIGGERED, OUT_OF_RANGE, MUST_HOME)
+PROBE_MESSAGES = (NO_TRIGGER, SAMPLES_EXCEED, TRIGGERED_PRIOR)
+HOME_MESSAGES = (HOME_NO_TRIGGER, HOME_STILL_TRIGGERED)
+GUARD_MESSAGES = (OUT_OF_RANGE, MUST_HOME)
+# Shutdowns (ICD-03 section 3 c; both strings found in Klipper's source by facts.sh). 'mcu' is the board's MCU name in
+# machine.cfg's [mcu] section [assumed: Klipper's default name for the main MCU]
+LOST_COMMS = "Lost communication with MCU 'mcu'"
+EMERGENCY_STOP = "Shutdown due to webhooks request"
+SHUTDOWN_MESSAGES = (LOST_COMMS, EMERGENCY_STOP)
+# ICD-03 section 3 (a), as a list `fail_next` checks names against; test_icd.py holds it equal to the section
+ERROR_NAMES = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKET", "E_CARD_HELD", "E_BAD_PARAMETER",
+               "E_REACH_LIMIT")
 # After any of these the firmware's lift frame is still shifted (machine.cfg TOUCH, finding T-0109): every motion command
 # refuses with E_NOT_HOMED until HOME, though Klipper still reports the axes homed.
 # ICD-03 section 3 (a) names that no twin command can produce, each with the reason. test_icd.py excuses only these from
@@ -153,6 +182,7 @@ def default_pockets(roles: dict[int, str] | None = None, capacity: int = P.POCKE
 
 FAULTS = ("missed", "double", "jam", "blocked", "unseated", "no_trigger")
 _NEW_FAULTS = ("blocked", "unseated", "no_trigger")     # drawn only when their rate is not zero, so older seeded runs keep their random stream
+TRAVEL_COMMANDS = ("park", "goto_pocket", "goto_station", "tray_release", "measure_wall")   # commands that move the track
 COMMANDS = ("home", "park", "goto_pocket", "goto_station", "touch", "grip", "release", "lift", "lights", "set_pocket_offset",
             "tray_release", "measure_wall")
 PROPOSED_COMMANDS = ("measure_wall",)   # in the twin but not yet in ICD-03 section 1: MEASURE_WALL, ADR-0027 section 6 (fw, T-0169).
@@ -215,6 +245,11 @@ class Twin:
                                                              # cap) adds to the travel to the striker (tests set it; ADR-0027 section 2)
         self.detached: list[dict] = []    # ground truth: columns taken off, with their cards (`remove_column`)
         self.wall_travel_mm: float | None = None   # what the last MEASURE_WALL read; None before one, or when nothing tripped
+        self.state = "ready"              # Moonraker's /printer/info state (ICD-03 section 2): "ready" or "shutdown" (T-0100)
+        self.shutdown_message: str | None = None
+        self._fail: dict[str, list[str]] = {}   # fail_next: queued failures per command
+        self._probe_fault: str | None = None    # a probe error queued for the touch in progress
+        self._idle_fired = False          # idle_timeout has fired since the last command
         self._check_reach()
 
     # ---- setup and ground truth (tests only) ---------------------------------------------------
@@ -344,6 +379,71 @@ class Twin:
         self.events.append(("wall_changed", None, ()))
         self._check_reach()
 
+    # ---- failures on demand and the firmware's shutdown (T-0100; ICD-03 section 3) ------------------------------------
+
+    def fail_next(self, command: str, error: str) -> None:
+        """Make the next call of `command` fail with `error`, whatever the rates say. Queued per command, used once.
+
+        - an `E_` name of ICD-03 section 3 (a): refused before anything moves, the pump as it was;
+        - `HOME_NO_TRIGGER` or `HOME_STILL_TRIGGERED` (only `home`): Klipper switches the motors off, position unknown,
+          not homed; a held card stays on the cup (the pump is not a motor);
+        - `NO_TRIGGER`, `TRIGGERED_PRIOR`, `SAMPLES_EXCEED` (only `touch`): as the natural fault would, frame shifted after;
+        - `OUT_OF_RANGE`, `MUST_HOME` (travel commands): Klipper's guard, nothing moved, the firmware still ready;
+        - `LOST_COMMS` or `EMERGENCY_STOP` (any command): the firmware shuts down during the command (`shutdown`)."""
+        if command not in COMMANDS:
+            raise ValueError(f"unknown command {command!r}")
+        ok = (error in ERROR_NAMES or error in SHUTDOWN_MESSAGES or (error in HOME_MESSAGES and command == "home")
+              or (error in PROBE_MESSAGES and command == "touch") or (error in GUARD_MESSAGES and command in TRAVEL_COMMANDS))
+        if not ok:
+            raise ValueError(f"{command} cannot fail with {error!r}")
+        self._fail.setdefault(command, []).append(error)
+
+    def shutdown(self, message: str = LOST_COMMS, mid_travel: bool = False) -> None:
+        """The firmware shuts down (ICD-03 section 3 c): lost contact with the board, a driver fault, an emergency stop.
+        The board's outputs go off, so pump, valve and lights stop and a held card falls by `power_loss`'s rule (onto the
+        stack if the cup rested on it, into the mouth over a pocket, lost in the well or over the station). Position is
+        lost. With `mid_travel` the head had already left where it was: a card falls between pockets and is lost
+        [assumed: it lands on the wall tops or in the corridor, in no pocket]. Every command then raises
+        `FirmwareShutdown` until `firmware_restart()`; the state reads "shutdown"."""
+        if mid_travel:
+            self.at, self.at_station, self.over_pocket = None, False, False
+        self.events.append(("shutdown", self.at, tuple(c.uid for c in self.held)))
+        self._vent()
+        self.lit, self.homed, self.probe_locked, self.over_pocket = False, False, False, False
+        self.state, self.shutdown_message = "shutdown", message
+
+    def emergency_stop(self) -> None:
+        """Moonraker's `POST /printer/emergency_stop` (ICD-03 section 3 c): a shutdown the service asks for."""
+        self.shutdown(EMERGENCY_STOP)
+
+    def firmware_restart(self) -> None:
+        """Moonraker's `POST /printer/firmware_restart`, the recovery from a shutdown (ICD-03 section 3 c). Works in any
+        state. The board restarts, so the outputs go off as in a shutdown (a held card falls); the saved variables (the
+        pocket offsets) are kept; nothing moves until `home()`."""
+        if self.held or self.pump:
+            self.events.append(("dropped_by_restart", self.at, tuple(c.uid for c in self.held)))
+            self._vent()
+        self.state, self.shutdown_message = "ready", None
+        self.lit, self.homed, self.probe_locked, self.over_pocket, self.idle_s = False, False, False, False, 0.0
+        self._idle_fired = False
+        self._charge("restart", P.FIRMWARE_RESTART_S)
+        self.events.append(("firmware_restart", None, ()))
+
+    def _inject(self, command: str, error: str) -> None:
+        """Act out a failure `fail_next` queued for this command (called once its own refusals, if any, are past)."""
+        if error in ERROR_NAMES:
+            raise MotionError(error, "injected (fail_next)")
+        if error in SHUTDOWN_MESSAGES:
+            self.shutdown(error, mid_travel=command in TRAVEL_COMMANDS)
+            raise FirmwareShutdown(error)
+        if error in HOME_MESSAGES:                     # Klipper's homing.py switches the motors off
+            self.homed, self.probe_locked, self.over_pocket, self.at, self.at_station = False, False, False, None, False
+            self.events.append(("home_failed", None, ()))
+            raise KlipperError(error)
+        if error in GUARD_MESSAGES:
+            raise KlipperError(error)
+        self._probe_fault = error                      # a probe error: `touch` acts it out where it would happen
+
     def power_loss(self) -> None:
         """Mains goes. Pump and valve drop out, so a held card falls where the head is: onto the stack if the cup was
         resting on it, into the mouth if the head was up over a pocket, and away from any pocket (lost) in the well
@@ -361,7 +461,7 @@ class Twin:
         """Safe from any position (ICD-03 section 4, ADR-0020): the lift rises first, so a cup left down in a pocket
         comes out; then the head and the track home, and in the well the lift climbs to the top level. A card still on
         the cup stays there. Timed as machine.cfg's homing sequence from where the head really is."""
-        self._command()
+        self._command("home")
         self._charge("home", M.home_s(self.x_mm, self.y_mm, self.depth_mm, P.BLOCKS_HIGH - 1 - self.level))
         self.y_mm, self.depth_mm = 0.0, 0.0
         self.down, self.at, self.at_station, self.homed, self._on_mouth = False, None, False, True, False
@@ -372,7 +472,7 @@ class Twin:
         """PARK: the track to the well, then the lift up to the top level's travel height (machine.cfg). The head
         ends where it was along the beam; with the pump on it is drawn back to the rear row while the track and lift
         move, and reaches forward again after (ADR-0016 Amendment 1)."""
-        self._command()
+        self._command("park")
         self._need_ready_to_travel()
         self._moves((0.0, self.y_mm, P.BLOCKS_HIGH - 1))      # with the pump on, the travel rule draws the head back first
         self.at, self.at_station, self.over_pocket, self.x_mm, self.level = None, False, False, 0.0, P.BLOCKS_HIGH - 1
@@ -380,7 +480,7 @@ class Twin:
     def goto_pocket(self, pocket_id: int) -> None:
         """Travel to the travel height above a pocket's calibrated centre (nominal plus its SET_POCKET_OFFSET), by
         way of the well when the pocket is on another level."""
-        self._command()
+        self._command("goto_pocket")
         self._need_ready_to_travel()
         pocket = self.pockets.get(pocket_id)
         if pocket is None:
@@ -396,7 +496,7 @@ class Twin:
         """Hold the cup over the photo station at the picture height (ADR-0013). The station is the grid position
         `layout.station[0]`, which has no floor; the camera looks up from the bay below it. The picture is the only
         reason to come here, so the wait for it (settle, capture, identification: `movetime.photo_s`) is charged on arrival."""
-        self._command()
+        self._command("goto_station")
         self._need_ready_to_travel()
         if not self.layout.station:
             raise MotionError("E_UNKNOWN_POCKET", "this layout has no photo station")
@@ -410,7 +510,7 @@ class Twin:
         of the front face (ADR-0016). A hand pulls it the rest of the way (`pull_tray`). Pressing a tray that is
         already out does nothing. Refused with the pump on (ICD-03: `E_CARD_HELD`). Afterwards a GOTO_POCKET is needed
         before the next TOUCH. Mechanically unproven until the bench measures the release force and the pop."""
-        self._command()
+        self._command("tray_release")
         pocket = self.pockets.get(pocket_id)
         if pocket is None or not pocket.tray:
             raise MotionError("E_UNKNOWN_POCKET", f"{pocket_id} is not a tray")
@@ -428,7 +528,7 @@ class Twin:
         """SET_POCKET_OFFSET POCKET=<id> DX=<mm> DY=<mm>: store how far a pocket's real centre is from its drawn one
         (ICD-03 section 6). Kept across a power loss, as the firmware's saved variables are. Moves nothing. Like
         machine.cfg it takes any grid position, the station's included."""
-        self._command()
+        self._command("set_pocket_offset")
         if not 1 <= pocket_id <= self.wall.positions:
             raise MotionError("E_UNKNOWN_POCKET", str(pocket_id))
         if abs(dx) > P.MAX_POCKET_OFFSET_MM or abs(dy) > P.MAX_POCKET_OFFSET_MM:
@@ -446,7 +546,7 @@ class Twin:
         HOME or with the head down, and with the pump on (`E_CARD_HELD`, as TRAY_RELEASE): the ADR runs it after HOME
         with an empty cup. Ground truth: the striker sits at the wall's nominal travel plus the gap, plus what every
         joint adds (`seams_mm`) and the rack's backlash, met from the same side every time."""
-        self._command()
+        self._command("measure_wall")
         self._need_ready_to_travel()
         if self.pump:
             raise MotionError("E_CARD_HELD")
@@ -482,7 +582,7 @@ class Twin:
         - **After any of the three probe errors** the lift's frame stays shifted, so every motion command refuses with
           `E_NOT_HOMED` until `home()` (`probe_locked`); `homed` still reads True, as Klipper's homed axes do.
         A re-touch does not pick (the service grips after it)."""
-        self._command()
+        self._command("touch")
         if not self.homed or self.probe_locked:
             raise MotionError("E_NOT_HOMED")
         if not self.over_pocket:
@@ -502,12 +602,19 @@ class Twin:
             lo = max(lo, e - lim.touch_below)
         if lo > start - 0.01:
             raise MotionError("E_BAD_PARAMETER", "EXPECT above the head")
+        fault, self._probe_fault = self._probe_fault, None   # fail_next: past the refusals, the probe itself fails (T-0100)
+        if fault == SAMPLES_EXCEED and samples < 2:
+            raise ValueError("Probe samples exceed samples_tolerance needs SAMPLES of 2 or more")
+        if fault == TRIGGERED_PRIOR:                       # the switch reads pressed before the probe moves: nothing moves
+            return self._probe_failed(TRIGGERED_PRIOR)
         if start > z + 1e-9:                               # back off before a second touch
             self._charge("lift", M.lift_s(start - z))
         if self.down:
-            trips, height = True, self._surface_mm        # the same surface again
+            trips, height = fault != NO_TRIGGER, self._surface_mm   # the same surface again
+            if not trips:
+                self.events.append(("no_trigger", pocket.pocket_id, ()))
         else:
-            trips = not self._draw("no_trigger")          # the switch never trips
+            trips = fault != NO_TRIGGER and not self._draw("no_trigger")   # the switch never trips
             height = self._landing(pocket) if trips else None
             if not trips:
                 self.events.append(("no_trigger", pocket.pocket_id, ()))
@@ -528,7 +635,7 @@ class Twin:
             self._charge("touch", M.move_s(dz=rise) + M.touch_s(rise))
         self._set_z(pocket, hit)
         self._surface_mm = height
-        return self._samples(pocket, height, samples)
+        return self._samples(pocket, height, samples, spread=fault == SAMPLES_EXCEED)
 
     @property
     def touch_z(self) -> float | None:
@@ -568,7 +675,7 @@ class Twin:
             return pocket.mouth_mm
         return (len(pocket.stack) + len(self.held)) * P.CARD_THICKNESS_MM
 
-    def _samples(self, pocket: Pocket, height: float, samples: int) -> float:
+    def _samples(self, pocket: Pocket, height: float, samples: int, spread: bool = False) -> float:
         """Klipper's PROBE SAMPLES=n on one surface: n readings with touch noise, a 2 mm retract between them, the
         mean returned; a spread over the tolerance is retried once, then refused (ICD-03 section 3 b)."""
         noise = self.params.touch_noise_mm
@@ -579,7 +686,7 @@ class Twin:
             for _ in range(samples - 1):
                 self._charge("touch", 2 * M.touch_s(P.SAMPLE_RETRACT_MM))    # up at [probe] lift_speed (= the touch speed), down again
                 reads.append(height + (self.rng.gauss(0, noise) if noise else 0.0))
-            if samples == 1 or max(reads) - min(reads) <= P.SAMPLES_TOLERANCE_MM:
+            if not spread and (samples == 1 or max(reads) - min(reads) <= P.SAMPLES_TOLERANCE_MM):
                 measured = sum(reads) / len(reads)
                 self.last_probe_z = round(self._floor_z(pocket) + measured, 4)
                 return measured
@@ -587,19 +694,19 @@ class Twin:
 
     def grip(self) -> None:
         """Pump on, cup to vacuum. The command returns at once; the time charged is the wait for vacuum to build."""
-        self._command()
+        self._command("grip")
         self.pump = True
         self._charge("grip", M.grip_s())
 
     def lights(self, on: bool) -> None:
         """LIGHTS ON=<0|1>: the station lights. Without them the camera reads nothing."""
-        self._command()
+        self._command("lights")
         self.lit = bool(on)
 
     def lift(self) -> None:
         """Raise the head to the travel height of the current level. Refused only before HOME (ICD-03). If the pump
         is on and the cup was resting on a stack, this is where a pick succeeds, misses or takes two."""
-        self._command()
+        self._command("lift")
         if not self.homed or self.probe_locked:
             raise MotionError("E_NOT_HOMED")
         if not self.down:
@@ -623,7 +730,7 @@ class Twin:
 
     def release(self) -> None:
         """Vent the cup and wait for it to let go. Lowered onto a stack: the cards stay there. In the air: they fall."""
-        self._command()
+        self._command("release")
         self._charge("release", M.release_s())
         self._vent()
 
@@ -633,13 +740,13 @@ class Twin:
         nothing moves until HOME; never while the pump runs (ICD-03 section 4, machine.cfg [idle_timeout])."""
         self.clock_s += seconds
         self.idle_s += seconds
-        if self.idle_s < P.IDLE_TIMEOUT_S or self.pump or not self.homed:
+        if self.idle_s < P.IDLE_TIMEOUT_S or self.pump or self._idle_fired or self.state != "ready":
             return
-        if not self.down and not self.probe_locked:     # a shifted frame refuses PARK: the motors just go off (T-0109)
-            self.park()                                 # resets idle_s, as Klipper's own PARK would
-        self.lit, self.homed = False, False
+        if self.homed and not self.down and not self.probe_locked:   # machine.cfg parks only a homed head that is up;
+            self.park()                                 # a shifted frame refuses PARK (T-0109). Resets idle_s, as Klipper's own PARK would
+        self.lit, self.homed = False, False             # lights off and M84 whether or not it was homed (T-0100: machine.cfg [idle_timeout])
         self.events.append(("idle_off", self.at, ()))
-        self.idle_s = 0.0
+        self.idle_s, self._idle_fired = 0.0, True       # Klipper's idle_timeout fires once, then waits for the next command
 
     @property
     def z_mm(self) -> float:
@@ -714,8 +821,19 @@ class Twin:
         height less the plunge, raised by a tray's floor. Bottom level, storage: -142.3."""
         return round(P.travel_z(pocket.level) - P.LIFT_REACH_ABOVE_LEVEL_MM + pocket.floor_mm - P.POCKET_FLOOR_MM, 6)
 
-    def _command(self) -> None:
-        self.idle_s = 0.0
+    def _command(self, name: str) -> None:
+        """Every command: refused in shutdown, resets the idle clock, then any failure `fail_next` queued for it. Klipper
+        refuses a macro before its body runs, so a shutdown wins over every `E_` name."""
+        if self.state != "ready":
+            raise FirmwareShutdown(self.shutdown_message)
+        self.idle_s, self._idle_fired = 0.0, False
+        queued = self._fail.get(name)
+        if queued:
+            error = queued.pop(0)
+            if name == "touch" and error in PROBE_MESSAGES:
+                self._probe_fault = error      # the touch checks its own refusals first, then fails at the probe
+            else:
+                self._inject(name, error)
 
     def _travel(self, x_mm: float, y_mm: float, level: int, pocket_id: int | None) -> None:
         """Charge one travel at travel height: the straight moves machine.cfg's `_GOTO` makes, each timed from its

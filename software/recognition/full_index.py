@@ -1,0 +1,442 @@
+#!/usr/bin/env python3
+"""Build the full-size hash index: every English paper printing in Scryfall's Default Cards (T-0074). For GitHub Actions.
+
+  full_index.py plan   --out DIR [--limit N]      download Default Cards, list every eligible face, write DIR/plan.json.gz
+  full_index.py build  --data DIR --shard I --of N   stream each face image of one shard, hash it, discard it
+  full_index.py merge  --data DIR --shards DIR2   join the shards into DIR/index.npz; fail if a record lacks LINE_FIELDS
+  full_index.py report --data DIR [--photos N]    measure the index and print the results as markdown
+  full_index.py probe  --index FILE               (used by report) load the index in a fresh process: memory, time, search
+  full_index.py memory --index FILE [--built-by URL]   only the memory and search table, for an index an earlier run built
+
+Agent sessions cannot reach Scryfall; a CI runner can (`.github/workflows/vision-index.yml`).
+
+Scryfall's rules this script follows, read again on 2026-12-04 (quotes in `lanes/vision/findings/T-0074.md`):
+  - "The direct file origins located at *.scryfall.io do not have rate limits."
+    [verified: https://scryfall.com/docs/api/rate-limits, 2026-12-04]  -> every image comes from that origin; an address
+    on any other host is skipped and counted as failed.
+  - "If you need to rapidly look up card names, prices, or resolve a large number of card images, you must use the
+    bulk data files" [same page]  -> one request to api.scryfall.com per run (the bulk-data listing); every image
+    address is read from the bulk file, none from the card API.
+  - "We kindly ask that you insert 50 – 100 milliseconds of delay between the requests you send to the server"
+    [verified: https://scryfall.com/docs/api, 2026-12-04]. That sentence is about the API server, which this script
+    calls once; the same pause is kept between image files anyway (PAUSE), on each of a few connections.
+  - "It is not acceptable to ignore HTTP 429 responses." [rate-limits page]  -> a 429 stops the shard at once.
+  - "We encourage you to cache the data you download from Scryfall" [both pages]  -> the workflow caches the finished
+    index; a later run downloads no image.
+  - Nothing that is downloaded is kept: each JPG is decoded in memory, hashed (32 bytes) and dropped. No image is
+    written to disk, uploaded or committed. The test photos of `report` are made and scored in memory the same way.
+"""
+import argparse
+import collections
+import gzip
+import json
+import os
+import pathlib
+import platform
+import subprocess
+import sys
+import time
+
+import cv2
+import numpy as np
+
+import real_eval
+import recog
+
+UA = "magic-slot-recognition-index/0.1 (https://github.com/TylerGauntlett/magic-slot; task T-0074)"
+PAUSE = 0.1                     # seconds between image files on one connection (the smoke run at 0.05 reached 16 files a second per connection)
+SEED = 74
+KEEP = ("id", "name", "set", "collector_number") + tuple(recog.LINE_FIELDS)     # what an index record carries
+
+
+def run_url():
+    if not os.environ.get("GITHUB_RUN_ID"):
+        return ""
+    return f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+
+
+def missing_line_fields(records):
+    """Records the printing rule cannot be trusted on: without these fields it treats a promo as an ordinary card."""
+    return [r.get("id") for r in records if any(k not in r or r[k] is None and k != "set_type" for k in recog.LINE_FIELDS)
+            or not isinstance(r.get("promo_types"), list)]
+
+
+# ---------------------------------------------------------------- plan
+
+def cmd_plan(a):
+    out = pathlib.Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    entry, uri, bulk, t_dl = real_eval.download_bulk(a.tmp)
+    total, cards = 0, []
+    for card in recog.read_bulk(str(bulk)):
+        total += 1
+        c = real_eval.slim(card)
+        if c:
+            cards.append(c)
+    bulk.unlink()
+    cards.sort(key=lambda c: c["id"])
+    n_print = collections.Counter(c["name"] for c in cards)
+    faces = [{**{k: c[k] for k in KEEP}, "face": i, "normal": f["normal"], "large": f["large"],
+              "printings_of_name": n_print[c["name"]]} for c in cards for i, f in enumerate(c["faces"])]
+    bad = missing_line_fields(faces)
+    if bad:
+        sys.exit(f"{len(bad)} records lack the fields the printing rule needs {recog.LINE_FIELDS}; first: {bad[:5]}")
+    full = len(faces)
+    if a.limit and a.limit < full:                      # a smoke run: a seeded random sample of faces
+        pick = np.random.default_rng(SEED).permutation(full)[:a.limit]
+        faces = [faces[i] for i in sorted(pick)]
+    stats = {"bulk_file": uri.rsplit("/", 1)[-1], "bulk_updated_at": entry.get("updated_at"), "objects": total,
+             "eligible_printings": len(cards), "eligible_names": len(n_print), "eligible_faces": full,
+             "planned_faces": len(faces), "limit": a.limit or 0, "max_printings_of_one_name": max(n_print.values()),
+             "bulk_download_seconds": round(t_dl, 1)}
+    with gzip.open(out / "plan.json.gz", "wt") as f:
+        json.dump(faces, f)
+    (out / "plan-stats.json").write_text(json.dumps(stats, indent=1))
+    print(json.dumps(stats, indent=1))
+
+
+def load_plan(data):
+    with gzip.open(pathlib.Path(data) / "plan.json.gz", "rt") as f:
+        return json.load(f)
+
+
+# ---------------------------------------------------------------- build (one shard)
+
+def fetch_image(session, url):
+    """One image, decoded in memory. Returns (image or None, bytes). Exits on HTTP 429."""
+    if ".scryfall.io/" not in url:                      # only the file origin Scryfall says is not rate limited
+        return None, 0
+    for attempt in range(3):
+        try:
+            r = session.get(url, timeout=60)
+        except Exception as e:                          # a dropped connection: wait and try again
+            print("retry after", type(e).__name__, file=sys.stderr)
+            time.sleep(5 * (attempt + 1))
+            continue
+        if r.status_code == 429:
+            sys.exit("HTTP 429 from Scryfall: stopping, as their rules require.")
+        if r.status_code == 200 and r.content:
+            img = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
+            return img, len(r.content)
+        time.sleep(2 * (attempt + 1))
+    return None, 0
+
+
+def canon(img):
+    if img.shape[:2] != (recog.CANON_H, recog.CANON_W):
+        img = cv2.resize(img, (recog.CANON_W, recog.CANON_H), interpolation=cv2.INTER_AREA)
+    return img
+
+
+def cmd_build(a):
+    import requests
+    data = pathlib.Path(a.data)
+    faces = load_plan(data)
+    mine = list(range(a.shard, len(faces), a.of))
+    s = requests.Session()
+    s.headers.update({"User-Agent": UA, "Accept": "image/jpeg,*/*"})
+    rows, hashes, failed, nbytes, t0, t_hash = [], [], [], 0, time.perf_counter(), 0.0
+    for k, i in enumerate(mine):
+        img, n = fetch_image(s, faces[i]["normal"])
+        if img is None:
+            failed.append(faces[i]["id"])
+        else:
+            t = time.perf_counter()
+            hashes.append(recog.hash_card(canon(img)))
+            t_hash += time.perf_counter() - t
+            rows.append(i)
+            nbytes += n
+        del img                                          # nothing of the image is kept
+        if k % 2000 == 0:
+            print(f"shard {a.shard}: {k:,} of {len(mine):,}, {time.perf_counter() - t0:.0f} s, {len(failed)} failed", flush=True)
+        time.sleep(PAUSE)
+    out = data / "shards"
+    out.mkdir(exist_ok=True)
+    np.savez_compressed(out / f"shard-{a.shard}.npz", rows=np.array(rows, dtype=np.int64),
+                        hashes=np.array(hashes, dtype=np.uint8).reshape(-1, recog.HASH_BITS // 8))
+    info = {"shard": a.shard, "of": a.of, "faces": len(mine), "hashed": len(rows), "failed": len(failed),
+            "failed_ids": failed[:50], "megabytes": round(nbytes / 1e6), "seconds": round(time.perf_counter() - t0),
+            "hash_seconds": round(t_hash, 1), "pause": PAUSE}
+    (out / f"shard-{a.shard}.json").write_text(json.dumps(info))
+    print(json.dumps(info))
+
+
+# ---------------------------------------------------------------- merge
+
+def cmd_merge(a):
+    data, shards = pathlib.Path(a.data), pathlib.Path(a.shards)
+    faces = load_plan(data)
+    rows, hashes, infos = [], [], []
+    for f in sorted(shards.glob("**/shard-*.npz")):
+        z = np.load(f)
+        rows.append(z["rows"])
+        hashes.append(z["hashes"])
+        infos.append(json.loads(f.with_suffix(".json").read_text()))
+    rows, hashes = np.concatenate(rows), np.concatenate(hashes)
+    order = np.argsort(rows)
+    rows, hashes = rows[order], hashes[order]
+    records = [{**{k: faces[i][k] for k in KEEP}, "face": faces[i]["face"]} for i in rows]
+    bad = missing_line_fields(records)
+    if bad:                                              # T-0073: without them the printing rule fails open
+        sys.exit(f"{len(bad)} index records lack {recog.LINE_FIELDS}; first: {bad[:5]}. Not writing the index.")
+    recog.Index(records, hashes).save(str(data / "index.npz"))
+    np.save(data / "rows.npy", rows)
+    build = {"shards": len(infos), "planned_faces": len(faces), "hashed": int(len(rows)),
+             "failed": sum(i["failed"] for i in infos), "failed_ids": [x for i in infos for x in i["failed_ids"]][:50],
+             "megabytes_downloaded": sum(i["megabytes"] for i in infos),
+             "shard_seconds": [i["seconds"] for i in infos], "hash_seconds": round(sum(i["hash_seconds"] for i in infos), 1),
+             "pause": infos[0]["pause"] if infos else None, "index_bytes": (data / "index.npz").stat().st_size,
+             "built_by_run": run_url(), "built_on": time.strftime("%Y-%m-%d", time.gmtime())}
+    (data / "build.json").write_text(json.dumps(build, indent=1))
+    print(json.dumps(build, indent=1))
+
+
+# ---------------------------------------------------------------- probe: a fresh process, as the machine would start
+
+def vm(field):
+    """VmRSS or VmHWM of this process, in MB. Read from /proc: unlike getrusage's ru_maxrss, which Linux carries over
+    from the parent across exec (the first run reported the parent's 435 MB as this process's), VmHWM starts afresh
+    with the new program."""
+    for line in pathlib.Path("/proc/self/status").read_text().splitlines():
+        if line.startswith(field + ":"):
+            return int(line.split()[1]) / 1024
+    return float("nan")
+
+
+def cmd_probe(a):
+    base = vm("VmRSS")                                   # Python, numpy, OpenCV and recog imported: what the service has anyway
+    t = time.perf_counter()
+    index = recog.Index.load(a.index)
+    t_load = time.perf_counter() - t
+    loaded, peak = vm("VmRSS"), vm("VmHWM")
+    rng = np.random.default_rng(1)
+    times = []
+    for i in rng.integers(0, len(index.records), 50):
+        q = index.hashes[i].copy()
+        q[rng.integers(0, 32)] ^= 0x5A                   # a few bits off, like a photo
+        t = time.perf_counter()
+        d = recog.hamming(q, index.hashes)
+        int(d.argmin())
+        times.append(time.perf_counter() - t)
+    print(json.dumps({"rows": len(index.records), "load_seconds": round(t_load, 2), "rss_before_mb": round(base),
+                      "rss_loaded_mb": round(loaded), "peak_mb": round(peak), "hashes_mb": round(index.hashes.nbytes / 1e6, 1),
+                      "search_ms_mean": round(1000 * float(np.mean(times)), 2),
+                      "search_ms_max": round(1000 * float(np.max(times)), 2)}))
+
+
+def probe_table(index_path, tag):
+    """Markdown rows for memory and search, from a fresh process (as the machine would start)."""
+    p = json.loads(subprocess.run([sys.executable, __file__, "probe", "--index", str(index_path)],
+                                  capture_output=True, text=True, check=True).stdout)
+    rows = [f"A fresh Python process on a {platform.machine()} {'GitHub-hosted runner' if os.environ.get('GITHUB_RUN_ID') else 'machine'} ({os.cpu_count()} CPUs), **not a Raspberry Pi**. "
+            "Memory is the process's resident size read from `/proc/self/status`.\n",
+            "| | | Tag |", "| --- | --- | --- |",
+            f"| Load `index.npz` ({p['rows']:,} rows) | {p['load_seconds']} s | {tag} |",
+            f"| Resident memory before loading (Python, numpy, OpenCV and `recog` imported) | {p['rss_before_mb']} MB | {tag} |",
+            f"| Resident memory with the index loaded | **{p['rss_loaded_mb']} MB**, so the index costs **{p['rss_loaded_mb'] - p['rss_before_mb']} MB** "
+            f"(of which the hash table is {p['hashes_mb']} MB; the rest is the card records as Python objects) | {tag} |",
+            f"| Peak during the load | {p['peak_mb']} MB | {tag} |",
+            f"| One search of all {p['rows']:,} hashes | {p['search_ms_mean']} ms mean, {p['search_ms_max']} ms slowest of 50 "
+            "(an identification searches once per card outline found and side, so two to four times this) | {tag} |".replace("{tag}", tag),
+            "| The same on a Pi 4 | not measured | [assumed] several times slower; B-001 or a Pi run measures it |"]
+    return "\n".join(rows), p
+
+
+def cmd_memory(a):
+    """Only the memory and search figures, for an index built by an earlier run (no Scryfall request)."""
+    url = run_url()
+    tag = f"[verified: {url or 'local run'}, {time.strftime('%Y-%m-%d', time.gmtime())}]"
+    print("## Memory to load, time to search\n")
+    print(f"Index from {a.built_by or 'this run'}; measured by {url or 'a local run'} · commit `{os.environ.get('GITHUB_SHA', 'unknown')[:10]}`.\n")
+    print(probe_table(a.index, tag)[0])
+
+
+# ---------------------------------------------------------------- report
+
+def nearest_other_name(index):
+    """For every row: distance to, and row of, the nearest hash that belongs to a different card name."""
+    names = sorted(index.by_name)
+    code = np.zeros(len(index.records), dtype=np.int32)
+    for k, n in enumerate(names):
+        code[index.by_name[n]] = k
+    dist = np.zeros(len(code), dtype=np.int16)
+    who = np.zeros(len(code), dtype=np.int64)
+    for i in range(len(code)):
+        d = recog.hamming(index.hashes[i], index.hashes)
+        d[code == code[i]] = 999
+        who[i] = int(d.argmin())
+        dist[i] = d[who[i]]
+    return dist, who
+
+
+def label(r):
+    tags = ", ".join(r.get("promo_types") or [])
+    return f"{r['name']} ({r['set']} {r['collector_number']}, frame {r['frame']}{', ' + tags if tags else ''}{', back face' if r.get('face') else ''})"
+
+
+def cmd_report(a):
+    import requests
+    import synth
+    data = pathlib.Path(a.data)
+    out = print
+    stats = json.loads((data / "plan-stats.json").read_text())
+    build = json.loads((data / "build.json").read_text())
+    faces = load_plan(data)
+    rows = np.load(data / "rows.npy")
+    index = recog.Index.load(str(data / "index.npz"))
+    bad = missing_line_fields(index.records)
+    if bad:
+        sys.exit(f"{len(bad)} index records lack {recog.LINE_FIELDS}")
+    n = len(index.records)
+    url = run_url()
+    tag = f"[verified: {url or 'local run'}, {time.strftime('%Y-%m-%d', time.gmtime())}]"
+    built_tag = f"[verified: {build['built_by_run'] or 'local run'}, {build['built_on']}]"
+    whole = not stats["limit"]
+
+    out("# Recognition prototype — the full-size hash index\n")
+    out("Generated by `software/recognition/full_index.py report` in the `vision-index` workflow (T-0074). Do not edit by hand.")
+    out(f"Run: {url or 'local run, not CI'} · commit `{os.environ.get('GITHUB_SHA', 'unknown')[:10]}`. Figures below are from that "
+        f"run, {tag}, except the build figures, which are from the run that downloaded the images: {built_tag}.\n")
+    if not whole:
+        out(f"**This is a smoke run on {stats['planned_faces']:,} of {stats['eligible_faces']:,} faces, not the full index.** "
+            "Its distances are optimistic.\n")
+    out("**What this is:** one 256-bit hash for every face of every English paper printing in Scryfall's Default Cards "
+        "(the filter of `real_eval.slim`: no tokens, emblems, art cards or oversized cards). Each \"normal\" JPG was "
+        "streamed, hashed and discarded; no image was stored, uploaded or committed. Hashes are of Scryfall's scans, "
+        "not of photographs: how a photographed card lands among them is B-001's question.\n")
+
+    out("## Build\n")
+    out("| | | Tag |\n| --- | --- | --- |")
+    out(f"| Default Cards file | `{stats['bulk_file']}`, updated {stats['bulk_updated_at']}, {stats['objects']:,} card objects | {built_tag} |")
+    out(f"| Eligible | {stats['eligible_printings']:,} printings of {stats['eligible_names']:,} names; {stats['eligible_faces']:,} face images; "
+        f"the most-printed name has {stats['max_printings_of_one_name']:,} | {built_tag} |")
+    out(f"| Hashed | **{build['hashed']:,}** of {build['planned_faces']:,} planned; {build['failed']} failed | {built_tag} |")
+    out(f"| Downloaded and discarded | {build['megabytes_downloaded']:,} MB of JPG | {built_tag} |")
+    secs = build["shard_seconds"]
+    out(f"| Build time | {build['shards']} parallel jobs, {min(secs) / 60:.0f} to {max(secs) / 60:.0f} min each "
+        f"({sum(secs) / 3600:.1f} h of runner time in all); {build['pause'] * 1000:.0f} ms pause after every file on each connection; "
+        f"hashing itself {build['hash_seconds']:.0f} s in all ({1000 * build['hash_seconds'] / max(1, build['hashed']):.1f} ms per image) | {built_tag} |")
+    out(f"| Index file | `index.npz`: **{build['index_bytes'] / 1e6:.1f} MB** on disk (hashes {n * recog.HASH_BITS // 8 / 1e6:.1f} MB before "
+        f"compression, plus id, name, set, collector number and the printing-rule fields for each row) | {built_tag} |")
+    out(f"| Every record carries {', '.join('`' + k + '`' for k in recog.LINE_FIELDS)} | yes: the build fails otherwise (T-0073) | {tag} |")
+    if build["failed_ids"]:
+        out(f"\nFaces that could not be fetched (first {len(build['failed_ids'])} Scryfall ids): " + ", ".join(build["failed_ids"]) + ".")
+
+    out("\n## Memory to load, time to search\n")
+    out(probe_table(data / "index.npz", tag)[0])
+
+    out("\n## How close different card names come\n")
+    t = time.perf_counter()
+    dist, who = nearest_other_name(index)
+    t_nn = time.perf_counter() - t
+    q = np.percentile(dist, [0, 0.1, 1, 5, 25, 50])
+    m = recog.AMBIGUOUS_MARGIN
+    out(f"For each of the {n:,} indexed faces, the hash distance (of {recog.HASH_BITS} bits) to the nearest face of a *different* "
+        f"card name ({t_nn:.0f} s to compute). {tag}\n")
+    out("| Smallest | 0.1st percentile | 1st percentile | 5th percentile | 25th percentile | Median |\n| --- | --- | --- | --- | --- | --- |")
+    out("| " + " | ".join(f"{v:.0f}" for v in q) + " |\n")
+    out("| Nearest different name within | Faces | Share | What the pipeline does |\n| --- | --- | --- | --- |")
+    edges = [(0, 0, "identical hash: the picture cannot tell the two names apart"),
+             (1, 8, "closer than a photo's own noise: name not trusted"),
+             (9, m, f"inside the {m}-bit ambiguity margin: name not trusted whenever both are near the photo"),
+             (m + 1, 40, "outside the margin"), (41, 70, "outside the margin"), (71, 256, "further than the no-match limit")]
+    for lo, hi, what in edges:
+        k = int(((dist >= lo) & (dist <= hi)).sum())
+        out(f"| {lo} bits | {k:,} | {100 * k / n:.2f} % | {what} |" if lo == hi else f"| {lo} to {hi} bits | {k:,} | {100 * k / n:.2f} % | {what} |")
+    close = dist <= m
+    names_close = {index.records[i]["name"] for i in np.flatnonzero(close)}
+    out(f"\n**{int(close.sum()):,} faces ({100 * close.mean():.2f} %), of {len(names_close):,} card names, have a different name within "
+        f"the {m}-bit margin.** For those the hash alone cannot name the card with confidence; the pipeline reports them for "
+        f"review or needs the printed name read. {tag}\n")
+    kinds = collections.Counter()
+    for i in np.flatnonzero(close):
+        a_, b_ = index.records[i], index.records[who[i]]
+        kinds["one is a back face" if a_.get("face") or b_.get("face") else
+              "same set" if a_["set"] == b_["set"] else
+              "both from promo or memorabilia sets" if a_["set_type"] in recog.PROMO_SET_TYPES and b_["set_type"] in recog.PROMO_SET_TYPES
+              else "different sets"] += 1
+    if kinds:
+        out("The close pairs, by a rough kind (first rule that fits): " + "; ".join(f"{v:,} {k}" for k, v in kinds.most_common()) + ".\n")
+    out("The 40 closest pairs of different names:\n")
+    out("| Distance | Face | Nearest face of another name |\n| --- | --- | --- |")
+    seen, shown = set(), 0
+    for i in np.argsort(dist, kind="stable"):
+        pair = frozenset((index.records[i]["name"], index.records[who[i]]["name"]))
+        if pair in seen:
+            continue
+        seen.add(pair)
+        out(f"| {dist[i]} | {label(index.records[i])} | {label(index.records[who[i]])} |")
+        shown += 1
+        if shown == 40:
+            break
+
+    if a.photos:
+        out("\n## Review rate against the full index\n")
+        out(f"{a.photos:,} faces drawn at random from the index (seed {SEED}), each photographed the way `real_eval.py` does it: "
+            "that printing's \"large\" JPG, fetched into memory, enlarged, placed on a grey background, rotated, blurred, lit "
+            "unevenly and re-compressed (`synth.photograph`, level \"expected\"), then identified against the whole index with "
+            "the T-0073 rule. **Not photographs of physical cards.** The sample index of `RESULTS.md` kept at most 12 "
+            "printings per name; this one keeps all of them. The photo detail is still about 10.6 px per mm: Scryfall's "
+            "largest scan is 745 px wide (about 11.7 px per mm), so the camera's roughly 31 px per mm cannot be tried from this data.\n")
+        s = requests.Session()
+        s.headers.update({"User-Agent": UA, "Accept": "image/jpeg,*/*"})
+        rng = np.random.default_rng(SEED)
+        tall, reasons, wrong, lost, times = collections.defaultdict(real_eval.Tally), collections.Counter(), [], 0, []
+        for j in rng.permutation(n)[:a.photos]:
+            f = faces[rows[j]]
+            large, _ = fetch_image(s, f["large"])
+            time.sleep(PAUSE)
+            if large is None:
+                lost += 1
+                continue
+            master = cv2.resize(large, (synth.MW, synth.MH), interpolation=cv2.INTER_CUBIC)
+            photo = synth.photograph(master, "expected", rng)
+            del large, master
+            t = time.perf_counter()
+            res = index.identify(photo)
+            times.append(time.perf_counter() - t)
+            for k in ("all", "reprints: " + real_eval.reprint_bucket(f["printings_of_name"]), "frame: " + str(f["frame"])):
+                tall[k].add(res, f)
+            why = "nearest hash is further than the no-match limit" if (res.reason or "").startswith("nearest hash is") else res.reason
+            reasons[(res.confident, why)] += 1
+            if res.confident and res.card_id != f["id"]:
+                wrong.append((f, res))
+        out(real_eval.HEAD.format("Group"))
+        for k in ["all"] + sorted(k for k in tall if k != "all"):
+            out(tall[k].row(k))
+        t_all = tall["all"]
+        out(f"\n**Sent to review: {t_all.n - t_all.conf} of {t_all.n} ({real_eval.pct(t_all.n - t_all.conf, t_all.n)}).** "
+            f"Confident and wrong printing: **{t_all.conf_wrong}**; confident with the wrong card name: **{t_all.conf_wrong_name}**. "
+            f"{lost} photos could not be made (image not fetched). {tag}\n")
+        out("| Photos | Name reported certain | …of which wrong name | Name certain, printing open | …true printing is in the list | "
+            "List of 2 | 3–5 | 6–12 | more than 12 | Name not certain |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+        out(f"| {t_all.n} | {t_all.named} | {t_all.named_wrong} | {t_all.named_review} | {t_all.in_cands} | {t_all.sizes['2']} | "
+            f"{t_all.sizes['3–5']} | {t_all.sizes['6–12']} | {t_all.sizes['more than 12']} | {t_all.n - t_all.named} |\n")
+        out("| Reported | Reason | Photos |\n| --- | --- | --- |")
+        for (conf, reason), k in reasons.most_common():
+            out(f"| {'confident' if conf else 'review'} | {reason or '(none)'} | {k} |")
+        if wrong:
+            out("\nConfident and wrong:\n\n| True printing | Reported as | Reason |\n| --- | --- | --- |")
+            by_id = {r["id"]: r for r in index.records}
+            for f, res in wrong[:40]:
+                out(f"| {label(f)} | {label(by_id[res.card_id]) if res.card_id in by_id else '?'} | {res.reason} |")
+        if times:
+            out(f"\nWhole identification against the full index: {1000 * float(np.mean(times)):.0f} ms mean, "
+                f"{1000 * float(np.max(times)):.0f} ms slowest, on the runner (tesseract started per card). {tag}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("plan"); p.add_argument("--out", required=True); p.add_argument("--tmp", default="/tmp"); p.add_argument("--limit", type=int, default=0); p.set_defaults(fn=cmd_plan)
+    b = sub.add_parser("build"); b.add_argument("--data", required=True); b.add_argument("--shard", type=int, required=True); b.add_argument("--of", type=int, required=True); b.set_defaults(fn=cmd_build)
+    m = sub.add_parser("merge"); m.add_argument("--data", required=True); m.add_argument("--shards", required=True); m.set_defaults(fn=cmd_merge)
+    r = sub.add_parser("report"); r.add_argument("--data", required=True); r.add_argument("--photos", type=int, default=0); r.set_defaults(fn=cmd_report)
+    q = sub.add_parser("probe"); q.add_argument("--index", required=True); q.set_defaults(fn=cmd_probe)
+    y = sub.add_parser("memory"); y.add_argument("--index", required=True); y.add_argument("--built-by", default=""); y.set_defaults(fn=cmd_memory)
+    a = ap.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

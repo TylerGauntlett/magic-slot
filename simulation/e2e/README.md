@@ -64,14 +64,14 @@ equal the twin exactly with nothing suspect.
 Every scenario takes the wall width as a parameter (`columns`): ADR-0027 wants the suite at 2, 3 and 4 columns.
 The twin builds today's 3 only; `harness.supported_columns()` grows when T-0163 gives the twin a run-time width.
 
-## Known defect it shows (expected failures)
+## The defect it found, fixed (T-0174)
 
-`Machine.retrieve` (lane `app`) counts the cards above the wanted one once, before the dig. A double pick confirmed
-on a dig makes it dig the wanted card itself and deliver the one under it; one confirmed on the deliver leaves the
-card under it in the retrieved tray too. The catalog is right both times. At the qa threshold rates, **5 of 10
-twelve-card lists deliver a wrong or extra card** (`REPORT.md`). Three tests call `pytest.xfail` on exactly that
-outcome; when the job re-reads the catalog during the dig they pass by themselves. Proposed as an `app` task in
-finding T-0045.
+`Machine.retrieve` (lane `app`) used to count the cards above the wanted one once, before the dig: a double pick
+confirmed on a dig made it dig the wanted card itself and deliver the one under it, and one confirmed on the deliver
+left the card under it in the retrieved tray. At the qa threshold rates 5 of 10 twelve-card lists delivered a wrong
+or extra card (finding T-0045). The job now chooses every move from the catalog as it stands
+(`software/service/STATE_MACHINE.md`, section 8); the suite has no expected failures and `REPORT.md` shows 10 of 10
+delivered as asked (finding T-0174).
 
 ## Limits
 

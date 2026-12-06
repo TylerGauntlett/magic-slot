@@ -3,13 +3,13 @@ id: T-0165
 title: Re-place the tray's seated switch and magnet seats, give the Z home switch adjustment, and carry the magnet tray hold into the mech report
 lane: mech
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: [T-0164]
 needs: none
 outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/section_check.py, lanes/mech/RECORD.md, lanes/mech/findings/T-0165.md]
-claimed_by:
+claimed_by: R-20261206-0428-worker
 ---
 
 ## Goal

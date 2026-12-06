@@ -361,6 +361,23 @@ The planner must also: offer a second pocket with every intake (rule 6); keep th
 storage pocket empty and trusted between jobs; never plan a move that returns a card to the pocket it just left;
 and finish or undo an interrupted dig, which can leave correctly catalogued cards sitting in a scratch pocket.
 
+**The reference retrieve job re-reads the catalog after every move (T-0174).** A double confirmed at the source
+(rule 2) moves two catalog rows at once, so a count of the cards above the wanted one, taken before the dig, is
+wrong from that move on: it dug the wanted card itself into scratch, or left the card under it on the retrieved
+tray (finding T-0045). `Machine.retrieve` now chooses each transfer from `placement` as it stands: a card on the
+retrieved tray the job did not mean to put there goes back to the storage pocket it last left (the wanted card
+steps aside to scratch while it lies on top); a card that should be on the tray and is not is delivered, digging
+what lies above it to the other pocket; then scratch is emptied, each card to the storage pocket it last left. The
+job ends when the tray holds what it held before plus the wanted card and scratch is empty, so a double on the
+last restore no longer ends in `Stop("empty")`, and a job run again after a `Stop` finishes the one before. The real
+planner must keep the same rule: plan the next move from the catalog after the last one, never from a list made
+before the job.
+
+**Recovery does not mark the feed tray.** The feed pile has no catalog, so a height mark on it could never be
+cleared by a re-verify (review of T-0156). When recovery finds the feed pile at a height the cycle does not explain
+(two cards came off it and fell away, say), it marks nothing there; the card that fell is `loose` and is handled as
+such (T-0174). A jam in the feed tray's mouth still marks it, and `jam_cleared` clears that.
+
 **Retrieved and reject trays.** Delivering to the retrieved tray is a `transfer` (ICD-05 section 3.5). When the
 tray is opened and closed again, the service forgets its height and touches it before the next use: `floor` means
 the user took the pile, and the app turns those cards into `checkout` rows. A partly emptied pile cannot be
@@ -371,18 +388,18 @@ resolved by height alone and the app must ask. That screen flow belongs to the a
 `soak_report.py` runs the same job as `simulation/twin/soak.py` (300 cards in, 15 pulled) through this machine on
 the enclosed layout, then re-verifies every suspect pocket. Averages over 20 seeds. Fault rates are the twin's
 `ASSUMED_RATES` (missed 2 %, double 1 %, jam 0.5 %), invented round numbers [assumed]. The table says what the logic
-does at those rates, nothing about the real machine. [measured: T-0105 run, `python3 software/service/soak_report.py`]
+does at those rates, nothing about the real machine. [measured: T-0174 run, `python3 software/service/soak_report.py`]
 
 | touch noise (mm, 1 sigma) | doubles | missed | jams | suspect before re-verify | wrong and unmarked before | suspect after | wrong after |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.0 | 5.40 | 11.60 | 2.70 | 0.05 | 0.00 | 0.00 | 0.00 |
-| 0.02 | 5.05 | 9.35 | 2.95 | 0.00 | 0.00 | 0.00 | 0.00 |
-| 0.03 | 5.30 | 9.40 | 2.80 | 0.00 | 0.00 | 0.00 | 0.00 |
-| 0.05 | 5.20 | 9.10 | 2.55 | 3.85 | 0.35 | 0.10 | 0.35 |
+| 0.0 | 5.05 | 11.70 | 2.85 | 0.05 | 0.00 | 0.00 | 0.00 |
+| 0.02 | 5.30 | 9.95 | 2.95 | 0.00 | 0.00 | 0.00 | 0.00 |
+| 0.03 | 5.15 | 9.85 | 2.85 | 0.00 | 0.00 | 0.00 | 0.00 |
+| 0.05 | 4.65 | 9.45 | 2.45 | 3.95 | 0.25 | 0.00 | 0.25 |
 
 - Up to 0.03 mm the catalog ends exactly right in all 20 runs, and almost no pocket is ever suspect. The reference
   controller, which marks and carries on, ends the same job with 13.6 suspect pockets (finding T-0041).
-- At 0.05 mm a noisy touch occasionally hides a real double (0.35 wrong pockets per run that nothing marked). No
+- At 0.05 mm a noisy touch occasionally hides a real double (0.25 to 0.35 wrong pockets per run that nothing marked). No
   rule here can fix that: it is the measurement. `lanes/qa/thresholds.md` TH-H2 fails a head above 0.050 mm and
   passes 0.030 to 0.050 only if every touch is a three-sample touch (`TOUCH SAMPLES=3`) and the firmware accepts such a
   touch at that noise, which it does only after T-0137 (TH-H2 as restated by T-0113). The service sends no `SAMPLES` yet.
@@ -394,6 +411,10 @@ does at those rates, nothing about the real machine. [measured: T-0105 run, `pyt
   the head down instead of after a `LIFT`, so it no longer travels back up and draws the twin's faults a second time,
   and the twin's random stream shifts with it. Fault counts move by about a card either way at every noise level, so
   read the change as the stream's, not as a better machine; the conclusions above hold on both runs.
+- T-0174 moved every row once more (T-0105's read 5.40/11.60/2.70, 5.05/9.35/2.95, 5.30/9.40/2.80 and, at 0.05 mm,
+  5.20/9.10/2.55 with 3.85 suspect, 0.35 wrong, 0.10 suspect after): the soak's 15 pulls now take a different number
+  of moves after a double (the retrieve job re-reads the catalog), so the twin's random stream shifts again. Same
+  reading: the stream's, not a better machine.
 
 **The review queue (T-0085).** The same soak at 0.03 mm, with an ICD-06 stand-in at the station answering `name_only`
 and `none` at two sets of rates on its own random stream (the twin's faults draw as above). Its `name_only` best guess
