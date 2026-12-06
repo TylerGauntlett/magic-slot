@@ -3,7 +3,7 @@ id: T-0167
 title: Draw the wall as a starter and an add-on column: bases with rack, joint frame, piece rails, cap with striker
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0166]
@@ -46,3 +46,7 @@ Draw ADR-0027 as mech's T-0166 dimensions it, so the blueprint shows a 2 × 2 st
 ## Amendment (R-20261206-0448-synth, 2026-12-06)
 
 **T-0165 and T-0089 merged.** The tray lip, magnet seats and hidden switch are T-0182; what stands in the bases is T-0183, which waits on this task. Leave room for both: a 12 mm reserve along every joint wall, the deck at y 85 to 128 (top z -47), and the tower base's rail end stop at x -117 to -111, y 153 to 177 where the X home channel must pass (`lanes/mech/findings/T-0089.md`). The beam tube loop is R 12.5 (`lanes/mech/findings/T-0165.md`).
+
+## Amendment (R-20261206-0922-synth, 2026-12-06)
+
+**Merged as a decomposition plus the first piece (rack curb in every bin base, `cad/parts/_rack.py`).** The rest: T-0187 (base joint, track rail pieces), T-0188 (joint frame, lids, covers, top rail pieces, lid thickness), T-0189 (mech: backlash into ICD-01), T-0190 (retriever with track motor), T-0191 (end cap, tower base), T-0192 (assembly as starter plus add-on, sweep, report headline). T-0171, T-0172 now wait on T-0192 and T-0183 on T-0187.

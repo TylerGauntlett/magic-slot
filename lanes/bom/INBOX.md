@@ -60,3 +60,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0071: joint contact Adafruit 5467 × 3 pairs ($7.95, no rating published), three motor extension leads, about 8.5 m of two-core wire; S-015 8 used → see `lanes/elec/findings/T-0071.md` (T-0102 amended)
 - from T-0165: three M2 x 6 cup-point grub screws, no row, no price (in T-0102) → see `lanes/mech/findings/T-0165.md`
 - from T-0089: pump feet, M2.5 standoffs and screws, a cord grommet: implied by the layout, no row, no price (in T-0102) → see `lanes/mech/findings/T-0089.md`
+- from T-0060 and T-0087: new parts for T-0102 (amended): M5 tap, M2 screws and nuts, two M3 × 16; and ADR-0019's list (sensor swap S-010 → SparkFun SEN-16476, regulator, fuse holder and fuses, lever connectors, pigtails, cables, wire, labels) → see `tasks/T-0102-*.md`
+- from T-0087: read Omron's D2HW datasheet through GitHub Actions from a distributor's mirror and pick a pre-wired NC switch, so the switch wires need no solder (proposed; up to 20 solder joints otherwise) → see `lanes/elec/findings/T-0087.md`
