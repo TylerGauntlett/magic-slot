@@ -14,13 +14,13 @@ on:
     paths: ["simulation/e2e/**", "simulation/twin/**", "simulation/camera/**", "simulation/klipper/config/**",
             "simulation/klipper/replay.py", "simulation/klipper/run.sh", "simulation/klipper/bad-stream.gcode",
             "software/service/**", "software/recognition/**", "software/planner_sim/**",
-            "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/sim-e2e.yml"]
+            "docs/interfaces/ICD-0*.md", "lanes/qa/thresholds.md", ".github/workflows/sim-e2e.yml"]
   push:
     branches: [main]
     paths: ["simulation/e2e/**", "simulation/twin/**", "simulation/camera/**", "simulation/klipper/config/**",
             "simulation/klipper/replay.py", "simulation/klipper/run.sh", "simulation/klipper/bad-stream.gcode",
             "software/service/**", "software/recognition/**", "software/planner_sim/**",
-            "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/sim-e2e.yml"]
+            "docs/interfaces/ICD-0*.md", "lanes/qa/thresholds.md", ".github/workflows/sim-e2e.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,6 +47,8 @@ jobs:
           if grep -q "skipped" pytest.out; then echo "FAIL: a scenario was skipped"; exit 1; fi
           n=$(ls simulation/e2e/.streams/*.gcode | wc -l); echo "$n command streams written"
           [ "$n" -gt 0 ] || { echo "FAIL: no command stream written"; exit 1; }
+      - name: COVERAGE.md says what the suite covers of each ICD, and is current (T-0176)
+        run: python3 simulation/e2e/coverage.py --check
       - name: Retrieval times beside the predictions
         run: python3 simulation/e2e/report.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Klipper (pinned tag, Linux-process build, batch mode); the smoke file must run clean
