@@ -3,7 +3,7 @@ id: T-0175
 title: Put Klipper into the end-to-end check: replay the suite's command stream through real Klipper and fail on any refused command
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

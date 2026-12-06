@@ -3,7 +3,7 @@ id: T-0085
 title: File a card whose name is sure and printing is not, and queue it for review
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: [T-0073]
 needs: none

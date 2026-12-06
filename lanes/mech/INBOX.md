@@ -81,3 +81,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0071: ADR-0027 section 4's '+216 mm of lead per column' is not needed inside the loop → see `lanes/elec/findings/T-0071.md`
 - from review of T-0089: `base_layout.py` copies constants, has no saddles and missed the X home channel's clash with the end stop (T-0186) → see `sync/runs/R-20261206-0448-synth.md`
 - from review of T-0165: the switch's lugs and the nose's x place are unchecked; four part-14 rows are true by construction; when T-0151 reads the D2F drawing, put the true OP datum, MD, lever and lug lengths into part 14 (proposed) → see `sync/runs/R-20261206-0448-synth.md`
+- from T-0060: the head is 27 g, not 150 (42 g with the carriage): re-run section_check sections 11 and 13; the carriage hole pattern 12 × 13 is `[assumed]` and disagrees with ADR-0016 Amendment 3's 15 mm; the tube leaves along +x at x 20, the wire hole is at (−12, 17.5) (proposed, fold into T-0186 or T-0094's worker if in reach) → see `lanes/cad/findings/T-0060.md`
+- from T-0167: with full-size rack teeth the track motor's axis must be y 203.62, not 203, for 0.45 mm backlash: **T-0189** → see `lanes/cad/findings/T-0167.md`
+- from T-0087: switch seats are unchanged unless a pre-wired switch replaces the D2F (bom, proposed) → see `lanes/elec/findings/T-0087.md`

@@ -3,7 +3,7 @@ id: T-0060
 title: Draw the pick head and peel-post inserts
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

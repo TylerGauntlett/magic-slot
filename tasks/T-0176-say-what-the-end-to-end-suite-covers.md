@@ -3,7 +3,7 @@ id: T-0176
 title: Say what the end-to-end suite covers of each interface document, and add the suspect-pocket path, the missing commands and one refusal
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
