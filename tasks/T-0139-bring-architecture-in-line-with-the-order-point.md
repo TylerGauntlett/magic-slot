@@ -3,13 +3,13 @@ id: T-0139
 title: Bring the architecture's build stages and ADR-0014 in line with the one order, and close three index rows
 lane: sys
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/ARCHITECTURE.md, docs/decisions/ADR-0014-autonomous-lanes.md, docs/decisions/ADR-0012-f1-reconciliation.md, docs/interfaces/README.md, README.md, human/INBOX.md, lanes/sys/findings/T-0139.md]
-claimed_by:
+claimed_by: R-20261206-1016-worker
 ---
 
 ## Goal
