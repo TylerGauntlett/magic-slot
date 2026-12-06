@@ -3,13 +3,13 @@ id: T-0159
 title: Read the control board's mounting holes through CI and correct the two elec scripts
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/elec/scripts/, lanes/elec/findings/T-0159.md, .github/workflows/elec-board.yml, lanes/elec/RECORD.md]
-claimed_by:
+claimed_by: R-20261206-0951-worker
 ---
 
 ## Goal
