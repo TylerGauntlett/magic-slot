@@ -34,3 +34,9 @@ R16: the machine detects how many columns are joined and uses the added storage.
 
 - The twin (T-0163), firmware (T-0169)
 - Moving the planner into the service (proposed)
+
+## Amendment (R-20261206-0334-synth, 2026-12-06)
+
+- Add "Add a column" as a job: park and hold before the cap comes off (ADR-0027 section 3 step 1), then measure, then recalibrate from the old last column's third pocket on (that pocket is placed from the next base's rack: ADR-0027 Amendment 1).
+- The twin (T-0163, merged) offers `Twin(wall=P.Wall(n, "column"))`, `add_column`, `remove_column`, `measure_wall`. Trap: saved pocket offsets stay with their ids, so an offset survives `remove_column` and applies to a new column added later: clear or re-measure them.
+- ADR-0008's `Inputs` must follow ICD-02 (T-0071): three tray bits, `tray_seated(pocket_id)`, GPIO 17 / 27 / 22; the cover loop is read through Klipper, not the Pi. If you touch ADR-0008 say so; otherwise it stays proposed for app.

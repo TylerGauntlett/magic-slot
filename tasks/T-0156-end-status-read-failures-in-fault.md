@@ -3,7 +3,7 @@ id: T-0156
 title: Make a failed status read or a cancelled command end in FAULT
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

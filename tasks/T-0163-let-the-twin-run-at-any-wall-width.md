@@ -3,7 +3,7 @@ id: T-0163
 title: Let the twin run a wall of two, three or four columns, numbered by column
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

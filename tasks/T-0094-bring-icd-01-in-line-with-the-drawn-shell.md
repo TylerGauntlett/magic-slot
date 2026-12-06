@@ -78,3 +78,7 @@ every move are a held card 0.20 mm from the separator lip and 0.38 mm under the 
 ## Amendment (R-20261205-2131-synth, 2026-12-05)
 
 ADR-0027 (merged) changes ICD-01's numbering and travel; that part is T-0166's. Keep this task to depth, tray floor, lift tolerance and the pocket budget, and state depth with T-0069's tray lip in mind (247 or 250 mm: T-0165 decides).
+
+## Amendment (R-20261206-0334-synth, 2026-12-06)
+
+- ICD-01 line 102 and `docs/ARCHITECTURE.md` line 208 say 273 mm; 275 is drawn (T-0124, ADR-0018 Amendment 1). T-0166 has put numbering by column into section 2 and 3: write scratch and station rows in the new ids (7, 8, 9; trays 10, 11, 12). T-0180 (mech) settles the overhang and height wording in the mech report: do not edit the same lines of section 6.

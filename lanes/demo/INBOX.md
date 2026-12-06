@@ -43,3 +43,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0147: the mast cap and roller ride the top rail on the page; 137 instances of 56 parts, 49 meshes; the bearings have no `turns` block → see `lanes/cad/findings/T-0147.md`
 - from T-0069: `demo/build.py:1119` still requires a tray pop; the tray hold is now a magnet and lip → see `lanes/mech/findings/T-0069.md`
 - from T-0055: the page, the envelope and `nema17.py` still show a NEMA 17 on the reach (cad T-0168) → see `lanes/mech/findings/T-0055.md`
+- from T-0166: widths 634 / 850 / 1,066, cap with rack stub, riding motor, joint frames: nothing is drawn; the page still shows 818 mm and a belt (T-0167, then T-0171) → see `lanes/mech/findings/T-0166.md`
+- from T-0071: `dc-jack` leaves the end cap for the tower base's left end wall; tray wires go to the Pi; one track loop → see ICD-02 section 7
+- from T-0163: `measure_wall` and `add_column` are recordable twin actions (T-0171) → see `lanes/sim/findings/T-0163.md`

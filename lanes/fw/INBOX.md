@@ -60,3 +60,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0055: reach `rotation_distance` 32 and a Y current for the NEMA 11; `machine.cfg` and `test_macros.py:292` still pin 40 → see `lanes/mech/findings/T-0055.md`
 - from T-0137: merged. `[probe] lift_speed: 5` is set (review fix); raising it after B-002 is proposed; ICD-03 3b and the travel rule remain T-0122's → see `lanes/fw/findings/T-0137.md`
 - from T-0147: 80 N at a lift stall on the follower's bearings (rated 50 N) strengthens the case for the lift current limit → see `lanes/cad/findings/T-0147.md`
+- from T-0071: wall end `^!PA1`, cover loop `^PA0` gcode_button, reach `run_current` 0.5 → see ICD-02 (T-0169 amended; T-0099)
+- from T-0166: `rotation_distance` 62.61, one-sided arrival mandatory, travel 216 N + 1, striker at 216 N + 6, stop within about 1 mm of the trip, track motor 1.5 A rated → see ICD-01 sections 4 and 6 (T-0169 amended)
+- from T-0154: `machine.cfg` numbers pockets by level (line 128, 224 to 233); three ICD-03 rows have no task (`homed_axes` after a probe error, `GOTO_POCKET` to station and bay, idle release against ADR-0018) → see `lanes/sys/findings/T-0154.md`
+- from T-0163: the twin's `measure_wall` is the proposal for `MEASURE_WALL`; error names are yours → see `lanes/sim/findings/T-0163.md`
+- from T-0164: stall load on the follower 80 N, not 67 (your INBOX line 54) → see ADR-0016 Amendment 2

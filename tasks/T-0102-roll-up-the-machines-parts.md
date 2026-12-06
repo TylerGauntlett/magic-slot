@@ -56,3 +56,14 @@ Created by R-20261204-1757-synth from the findings merged on 2026-12-04 (T-0037)
 ## Amendment (R-20261205-2131-synth, 2026-12-05)
 
 **Parts decided since this task was written (none is a row yet):** two MR52ZZ bearings and one 2 × 10 mm dowel pin (T-0147; pages in `cad/bought/mr52zz.py`, `dowel.py`). **ADR-0027:** drop the track belt, its pulley and the cap idler from the "decided, no row yet" list; add the KHK SS1-20A pinion ($19.85 at Zoro on 2026-12-05, stock not shown: re-read), joint contacts (two per joint, three joints in the MVP; part chosen in T-0071), one more D2F from S-015's ten (8 used, 2 spare: check the count); S-023's cut list becomes 543 + 543 + 236 and 216 + 216 mm from the same two bars (the register says 808 and a 240 column; ignore the 800 mm figure in older notes); the add-on kit's total (about $6.34 of rail plus one contact pair per later column `[derived]`). The motor's place is open (T-0166): if it changes the pinion, follow it. **ADR-0016 Amendment 3 (T-0055):** the reach rail (PBC MR07-0150-1, $60.68; T-0164 may change it: read its finding first), one 1/8 × 1-1/4 in steel flat (Zoro sells two, $18.98), a NEMA 11 (11HS20-0674S, $10.27) which takes S-026 from 3 motors to 2, a 16-tooth pulley and idlers. **Amendment 4 (T-0069):** S-041 magnets: 38 of one pack of 50 are now used (32 covers, 6 trays).
+
+## Amendment (R-20261206-0334-synth, 2026-12-06)
+
+**Parts decided or changed by this run's merges (none is a row yet):**
+- Reach rail **swapped**: LDO MGN7H-1R-150 (West3D SKU LDO0391, $20.99, in stock, re-read by a reviewer 2026-12-06 from a copy stored 2026-12-05) instead of PBC MR07-0150-1 ($60.68). The West3D page names no preload: pick a listing that names Z1 if one can be read, or note it.
+- Flat **swapped**: Starrett 53981, 3/32 × 1-1/4 × 18 in ground O-1, $38.11 at mutualscrew (re-read), instead of the 1/8 in 1018 flat. A cold-rolled 3/32 in or 2.5 mm mild-steel flat was never priced: price one as the alternative.
+- Idlers **swapped**: six F623ZZ and three 3 × 10 mm pins instead of three 16-tooth idlers; **added**: a 0.5 mm steel shim and ten M2 screws (length: T-0168 decides 5 or 6 mm). None read by a reviewer.
+- Track motor **added**: StepperOnline 17HS15-1504S1, $9.13 (re-read; order the exact SKU, the 40 mm sibling does not fit); **S-026 goes to 1 motor** (the lift only) and `human/orders/order-02-lift-axis.md` still lists 3.
+- Joint contacts **chosen**: Adafruit 5467, 3 pairs for the MVP (4 at most), $7.95 a pair, 5 in stock (re-read 2026-12-06), no current rating published; second source Attend 303D-D080M02 $6.92.
+- **Added**: three motor extension leads (about 1.2, 1.2 and 1.6 m; T-0179 fixes the lengths), about 8.5 m of two-core wire. S-015 switches: 8 used, 2 spare.
+- The cover sensor is a reed, part not chosen (T-0178).

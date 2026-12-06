@@ -3,7 +3,7 @@ id: T-0071
 title: Add tray switches, the tower's track motor and the cable loops to the electrical design
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none
