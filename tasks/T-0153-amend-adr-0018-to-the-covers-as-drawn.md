@@ -3,13 +3,13 @@ id: T-0153
 title: Amend ADR-0018 to the covers as drawn, with one honest figure for what may sit on the lid
 lane: mech
 phase: F1
-status: todo
+status: review
 priority: 2
 model: fable
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0018-access-for-jams.md, lanes/mech/cover_check.py, lanes/mech/RECORD.md, lanes/mech/findings/T-0153.md]
-claimed_by:
+claimed_by: R-20261205-2357-worker
 ---
 
 ## Goal
