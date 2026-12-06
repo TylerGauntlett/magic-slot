@@ -3,7 +3,7 @@ id: T-0100
 title: Let the twin fail a command on demand and enter a firmware shutdown
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: [T-0072]
 needs: none
@@ -24,11 +24,11 @@ The service's recovery paths cannot be tested because the twin never fails a com
 
 ## Acceptance criteria
 
-- [ ] `fail_next(command, error)` or an equivalent, a shutdown state that refuses everything but the recovery command, and `E_HOME_FAILED`, each with tests
-- [ ] A shutdown with a card held drops it where physics says (same rule as `power_loss()`)
-- [ ] The ICD-03 text test still passes: every error name in ICD-03 exists in the twin
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `fail_next(command, error)` or an equivalent, a shutdown state that refuses everything but the recovery command, and `E_HOME_FAILED`, each with tests
+- [x] A shutdown with a card held drops it where physics says (same rule as `power_loss()`)
+- [x] The ICD-03 text test still passes: every error name in ICD-03 exists in the twin
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
