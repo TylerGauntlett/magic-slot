@@ -3,13 +3,13 @@ id: T-0144
 title: Draw the screen's frame on the tower front and the cable's way to the Pi
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0089, T-0142]
 needs: none
 outputs: [cad/parts/, cad/assembly.py, cad/tests/, demo/cad_positions.json, lanes/cad/RECORD.md, lanes/cad/findings/T-0144.md]
-claimed_by:
+claimed_by: R-20261206-0920-worker
 ---
 
 ## Goal
