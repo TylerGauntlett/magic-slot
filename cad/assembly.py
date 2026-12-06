@@ -187,6 +187,18 @@ RETRIEVER = {
     "beam root clamp": ("beam_root", "printed", "clamp joining the beam to the lift plate; the reach belt turns here"),
     "head": ("pick_head", "printed", "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it)"),
 }
+# The head is drawn (T-0060): parts/pick_head.py draws its pieces and checks them inside the envelope "head", which
+# stays the box the collision sweep and the demo's bought parts are placed by. The cage keeps the envelope's id.
+HEAD = {
+    # piece in pick_head.in_place(): (manifest part, print file stem, note)
+    "pick_head": ("pick_head", "pick_head", "P-003 cage: the plunger's lip and guide, the switch's slotted shelf; hangs from the mount plate on three M3 screws"),
+    "pick_head_plunger": ("pick_head_plunger", "pick_head_plunger", "P-003 plunger: the cup and the tube's fitting screw into it; carries the switch "
+                          "ramp, the spring's tube and the two post legs; rises 4 mm, the switch trips at 1 mm"),
+    "pick_head_mount": ("pick_head_mount", "pick_head_mount", "P-003 mount plate: bolted to the reach carriage's face (b); seats the spring beside "
+                        "the carriage and clamps the reach belt's inner strand, both in the band under the flat"),
+    "peel_post_left": ("peel_post_2", "peel_post_2", "P-004 peel post, the 2 mm variant (1 and 3 mm are the bench's other two)"),
+    "peel_post_right": ("peel_post_2", "peel_post_2", None),
+}
 RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
 # What rides the top guide rail (ADR-0016 Amendment 2, drawn by T-0147) is drawn as itself, not as its two envelopes:
 # parts/mast_cap.py draws the printed cap and places the bought pin and bearings; retriever_envelope.verify() holds them
@@ -216,6 +228,9 @@ def _retriever(P):
     for env, group, bx in drawn:
         if env in R.FOLLOWER:
             continue
+        if env == "head":
+            _head(bx, parts, instances, solids)
+            continue
         name, kind, note = RETRIEVER[env]
         lo, hi = [_r(v) for v in (bx[0], bx[2], bx[4])], [_r(v) for v in (bx[1], bx[3], bx[5])]
         size = [_r(h - l) for l, h in zip(lo, hi)]
@@ -226,6 +241,31 @@ def _retriever(P):
         instances.append({"id": name, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": RIDES[group]})
     return parts, instances, solids
+
+
+def _head(bx, parts, instances, solids):
+    """The drawn head (T-0060) where the envelope `bx` stands: the cup's axis at its centre, its top at b."""
+    import pick_head as PH
+    from build123d import Pos
+    x, cup_y, b = (bx[0] + bx[1]) / 2, (bx[2] + bx[3]) / 2, bx[5]
+    for piece, placed in PH.in_place(x, cup_y, b).items():
+        name, stem, note = HEAD[piece]
+        lo = _bbox(placed)[0]
+        if name not in parts:
+            local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+            solids[name] = local
+            parts[name] = {"kind": "printed", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": f"{stem}.stl",
+                           "source": "cad/parts/pick_head.py", "bbox_mm": _bbox(local), "note": note}
+            if piece == "pick_head":
+                parts[name]["replaces_envelope"] = "head"   # not "envelope": the cage is drawn, not a see-through box
+        instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": RIDES["head"]})
+    for stem in ("peel_post_1", "peel_post_3"):          # B-002's other two variants: printed and listed, not fitted
+        local = PH.PIECES[stem]()
+        solids[stem] = local
+        parts[stem] = {"kind": "printed", "fidelity": "designed", "mesh": f"meshes/{stem}.glb", "print_file": f"{stem}.stl",
+                       "source": "cad/parts/pick_head.py", "bbox_mm": _bbox(local),
+                       "note": f"P-004 peel post, the {stem[-1]} mm variant for bench B-002; not fitted (the wall carries the 2 mm one)"}
 
 
 def _follower(R):
