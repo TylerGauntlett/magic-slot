@@ -3,12 +3,12 @@ id: T-0099
 title: Write the control board's pin file with the lights output, checked in CI
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: [T-0071, T-0072]
 needs: none
 outputs: [simulation/klipper/, .github/workflows/, lanes/fw/findings/T-0099.md]
-claimed_by:
+claimed_by: R-20261206-1006-worker
 ---
 
 ## Goal
