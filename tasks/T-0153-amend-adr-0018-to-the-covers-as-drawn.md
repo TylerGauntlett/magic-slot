@@ -3,7 +3,7 @@ id: T-0153
 title: Amend ADR-0018 to the covers as drawn, with one honest figure for what may sit on the lid
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: fable
 depends_on: []
