@@ -1,0 +1,343 @@
+"""The end-to-end harness (T-0045): the real service (`software/service/pickplace.py`) driving the machine twin
+(`simulation/twin`), with the synthetic station camera (`simulation/camera`) and the recognition prototype
+(`software/recognition`) where a scenario asks for them, and a simulated person answering the service's prompts.
+
+ADR-0008's ports exist only on paper (finding T-0043): `pickplace.Machine` takes a twin and reads the photo through
+`twin.visible_printing()`. So the wiring is done here and nowhere else:
+
+* `World.twin` is the twin; the service gets it through `motion.Link` as always.
+* With `camera=True`, the twin's `visible_printing` is replaced by `CameraEye`: the station camera photographs the
+  card the twin really holds, recognition reads the picture, and only a confident answer is passed on. The service
+  sends anything else to the reject tray, as it does for an unidentified card.
+* `Person` is what the app's prompts ask of a human: clear a jam, look for a loose card, say a fault is fixed, load
+  the feed tray. A person may look at the machine (twin ground truth); the service never does.
+
+What the suite judges, after each scenario (`World.verdict`):
+
+* `wrong`: pockets where the catalog and the twin disagree (`catalog.diff`), and whether the cards dropped away from
+  any pocket agree with ICD-05's `missing` view (`catalog.lost_diff`);
+* `undetected`: the wrong pockets the service did not mark suspect and that are not explained by cards it filed
+  without an identity and listed in ICD-05's `review_queue` (`unidentified`). **A scenario passes when nothing is undetected**:
+  the catalog equals the twin, or the mismatch is detected and reported (the acceptance criterion).
+
+Every number this file computes is computed from `[assumed]` twin, camera and fault parameters, never measured.
+"""
+from __future__ import annotations
+
+import random
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+for sub in ("simulation/twin", "software/service", "software/planner_sim"):
+    p = str(ROOT / sub)
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+import catalog  # noqa: E402
+import params as P  # noqa: E402
+import pickplace  # noqa: E402
+from pickplace import Machine, Stop  # noqa: E402
+from twin import MotionError, Twin  # noqa: E402
+
+# Fault rates at the qa thresholds (lanes/qa/thresholds.md), not the twin's invented ASSUMED_RATES (amendment of
+# R-20261204-1903-synth). Each is the most the bench may show and still pass; none is a measured rate.
+THRESHOLD_RATES = P.FaultRates(
+    missed=0.05,      # [assumed: lanes/qa/thresholds.md TH-P3, first-try misses ≤ 25 in 500]
+    double=0.02,      # [assumed: lanes/qa/thresholds.md TH-P2, doubles ≤ 10 in 500]
+    jam=0.0005,       # [assumed: lanes/qa/thresholds.md section 1, the stop target 1 in 2,000 (0.05 %)]
+)
+TOUCH_NOISE_MM = 0.03  # [assumed: lanes/qa/thresholds.md TH-H2 plain pass, 0.030 mm one sigma]; params' 0.05 is the old guess
+FEED_BATCH = 50        # [assumed] cards a person sets on the feed tray at a time (as simulation/twin/soak.py)
+COLUMNS_TODAY = P.BLOCKS_WIDE   # the twin's only width until T-0163 makes it a run-time value (ADR-0027)
+
+
+def supported_columns() -> tuple[int, ...]:
+    """Wall widths the twin can build today. ADR-0027 wants the suite at 2, 3 and 4 columns; T-0163 adds them."""
+    return (COLUMNS_TODAY,)
+
+
+# ---- the camera, through recognition ----------------------------------------------------------------------------
+
+class StandIns:
+    """Stand-in printings (software/recognition/synth.py), their images and the recognition index over them. The
+    twin's printing names are these ids, so the camera photographs the right card image."""
+
+    def __init__(self, n: int, seed: int = 1):
+        sys.path.insert(0, str(ROOT / "software" / "recognition"))
+        sys.path.insert(0, str(ROOT / "simulation" / "camera"))
+        import recog  # noqa: PLC0415
+        import synth  # noqa: PLC0415
+        self.recs, specs = synth.make_collection(n, seed=seed)
+        self.images = {r["id"]: synth.render(**specs[r["id"]]) for r in self.recs}
+        hashes = [recog.hash_card(synth.reference_image(self.images[r["id"]])) for r in self.recs]
+        self.index = recog.Index([recog.record_from_scryfall(r) for r in self.recs], hashes)
+        self.ids = [r["id"] for r in self.recs]
+
+
+class CameraEye:
+    """Stands where `Twin.visible_printing` stands (ICD-06's answer): photographs the station with `TwinCamera`,
+    identifies the picture, and returns the printing only when recognition is confident (ICD-06 "exact"). Keeps a
+    log of (truth, answer, confident) for the report; the service never reads it."""
+
+    def __init__(self, twin: Twin, stand_ins: StandIns, level: str = "expected", seed: int = 0, scale: float = 0.5):
+        import camera as C  # noqa: PLC0415
+        self.truth = twin.visible_printing                 # the twin's own oracle: what the camera can see
+
+        class Scene:                                       # what TwinCamera looks at: the twin's own answer, before
+            visible_printing = staticmethod(self.truth)    # this eye replaces it on the twin (else it would see itself)
+            lit = property(lambda _: twin.lit)
+
+        self.cam = C.TwinCamera(Scene(), lambda printing: stand_ins.images[printing], level, seed=seed, scale=scale)
+        self.index = stand_ins.index
+        self.log: list[tuple[str | None, str | None, bool]] = []
+
+    def __call__(self) -> str | None:
+        truth = self.truth()
+        res = self.index.identify(self.cam.capture().image)
+        answer = res.card_id if res.confident else None
+        self.log.append((truth, res.card_id, bool(res.confident)))
+        return answer
+
+    @property
+    def confident_wrong(self) -> int:
+        return sum(1 for truth, got, sure in self.log if sure and got != truth)
+
+
+# ---- the world --------------------------------------------------------------------------------------------------
+
+@dataclass
+class Verdict:
+    wrong: dict                       # pocket -> (catalog, truth)
+    lost: tuple | None                # (catalog missing, twin lost) when they differ
+    suspect: set
+    queued: set = field(default_factory=set)       # pockets of cards in ICD-05's review_queue (no identity, or on the reject tray)
+
+    @property
+    def unidentified(self) -> set:
+        """Wrong pockets whose only differences are cards the catalog holds with no identity, each of which is in the
+        review queue: the catalog says "a card I could not read is here", which is the truth, reported to the person."""
+        return {pid for pid, (b, t) in self.wrong.items()
+                if pid in self.queued and len(b) == len(t) and all(x is None or x == y for x, y in zip(b, t))}
+
+    @property
+    def undetected(self) -> set:
+        return set(self.wrong) - self.suspect - self.unidentified
+
+    @property
+    def ok(self) -> bool:
+        """The acceptance criterion: equal to the twin, or every difference sits in a pocket the service marked."""
+        return not self.undetected and self.lost is None
+
+
+class Person:
+    """Answers the service's prompts as the app would ask a person to. Counts what was asked of them."""
+
+    def __init__(self, world: "World"):
+        self.w = world
+        self.asked: dict[str, int] = {}
+
+    def _count(self, what: str) -> None:
+        self.asked[what] = self.asked.get(what, 0) + 1
+
+    def attend(self) -> None:
+        """Bring the service back to IDLE from whatever prompt it is waiting on."""
+        m, twin = self.w.m, self.w.twin
+        for _ in range(10):
+            if m.state == "JAMMED":
+                pocket = m._inflight()["at_pocket"]               # the app shows which pocket; the person looks there
+                if twin.pockets[pocket].lodged:
+                    twin.clear_jam(pocket, "top")
+                self._count("jam")
+                m.jam_cleared("top")
+            elif m.state == "LOOSE":
+                self._count("loose")
+                j = m._inflight()
+                m.loose_resolved()
+                if j and j["kind"] == "intake" and j["card_id"] is None and twin.lost:
+                    self.fill_feed([twin.lost.pop().printing])    # never catalogued: found and put back on the feed pile
+                # otherwise the card is set aside, and the catalog lists it in ICD-05's `missing` view
+            elif m.state == "FAULT":
+                self._count("fault")
+                m.fault_cleared()
+            elif m.state == "TRAY_OPEN":
+                for t in sorted(m.trays_open):
+                    twin.push_tray(t)
+                    m.tray_closed(t)
+                self._count("tray")
+            else:
+                return
+        raise RuntimeError(f"service still in {m.state} after ten prompts")
+
+    def fill_feed(self, printings: list[str]) -> None:
+        """Pull the feed tray, set the cards on it (last one on top), push it shut, as the app guides."""
+        m, twin = self.w.m, self.w.twin
+        twin.pull_tray(m.input)
+        m.tray_opened(m.input)
+        twin.load(m.input, printings)
+        while not twin.push_tray(m.input):
+            pass
+        m.tray_closed(m.input)
+        self._count("feed")
+
+    def empty_tray(self, tray: int) -> list[str]:
+        """Take the cards off a tray (retrieved or reject). Returns their printings. The app writes the checkout."""
+        m, twin = self.w.m, self.w.twin
+        twin.pull_tray(tray)
+        m.tray_opened(tray)
+        taken = [c.printing for c in twin.pockets[tray].stack]
+        twin.pockets[tray].stack.clear()
+        while not twin.push_tray(tray):
+            pass
+        m.tray_closed(tray)
+        return taken
+
+
+class World:
+    """One machine, one service, one person. `faults` and `seed` set the twin; `camera` puts recognition in the loop."""
+
+    def __init__(self, faults: P.FaultRates = THRESHOLD_RATES, seed: int = 1, noise: float = TOUCH_NOISE_MM,
+                 columns: int = COLUMNS_TODAY, camera: StandIns | None = None, camera_level: str = "expected"):
+        if columns not in supported_columns():
+            raise NotImplementedError(f"the twin builds {COLUMNS_TODAY} columns only until T-0163 (ADR-0027)")
+        self.columns = columns
+        self.twin = Twin(params=P.Params(faults=faults, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
+        self.eye = None
+        if camera is not None:
+            self.eye = CameraEye(self.twin, camera, camera_level, seed=seed)
+            self.twin.visible_printing = self.eye
+        self.m = Machine(self.twin)
+        self.person = Person(self)
+        self.rng = random.Random(seed)
+        self.storage = sorted(p.pocket_id for p in self.twin.pockets.values() if p.role == "storage")
+        self.stops: dict[str, int] = {}
+        self.repairs: list[int] = []
+
+    # ---- jobs, as the planner would order them ---------------------------------------------------------
+
+    def _stopped(self, stop: Stop) -> None:
+        self.stops[stop.kind] = self.stops.get(stop.kind, 0) + 1
+        self.person.attend()
+
+    def filing_pockets(self) -> tuple[int, int | None]:
+        """Where the next card goes: the trusted storage pocket with fewest cards (balanced, T-0019), and the next one
+        as the planner's spare for sorting out a double on the spot."""
+        m = self.m
+        ok = sorted((p for p in self.storage if p not in m.suspect and m._count(p) < P.POCKET_CAPACITY),
+                    key=lambda p: (m._count(p), p))
+        if not ok:
+            raise RuntimeError("no trusted storage pocket with room")
+        return ok[0], (ok[1] if len(ok) > 1 else None)
+
+    def file(self, printings: list[str], batch: int = FEED_BATCH) -> int:
+        """Intake `printings` through the feed tray, `batch` at a time. Returns the cycles that filed a card."""
+        filed = 0
+        for start in range(0, len(printings), batch):
+            self.person.fill_feed(printings[start:start + batch])
+            for _ in range(10 * batch):
+                dst, alt = self.filing_pockets()
+                try:
+                    self.m.intake(dst, alt)
+                    filed += 1
+                except Stop as stop:
+                    if stop.kind == "input_empty":
+                        break
+                    self._stopped(stop)
+            else:
+                raise RuntimeError("feed tray never ran empty")
+        return filed
+
+    def repair(self) -> None:
+        """The planner's repair job: re-verify every suspect pocket through the station (pickplace.reverify)."""
+        for _ in range(3 * len(self.storage)):
+            todo = sorted(self.m.suspect - set(self.m.scratch) - self.m.trays)
+            scratch_bad = sorted(set(self.m.scratch) & self.m.suspect)
+            if not todo and not scratch_bad:
+                return
+            pocket = (todo or scratch_bad)[0]
+            hold, spare = self._spares(pocket)
+            try:
+                self.m.reverify(pocket, hold=hold, spare=spare, restore=True)
+                self.repairs.append(pocket)
+            except Stop as stop:
+                self._stopped(stop)
+        tray_bad = sorted(self.m.suspect & self.m.trays)
+        if tray_bad:
+            raise RuntimeError(f"trays still suspect: {tray_bad}")
+
+    def _spares(self, pocket: int) -> tuple[int, int]:
+        """Two empty trusted pockets to dig into: the scratch pockets, or the emptiest storage pockets if a scratch
+        pocket is the one being re-verified."""
+        m = self.m
+        free = [p for p in m.scratch + self.storage
+                if p != pocket and p not in m.suspect and m._count(p) == 0]
+        if len(free) < 2:
+            raise RuntimeError("no two empty pockets to re-verify into")
+        return free[0], free[1]
+
+    def card_of(self, printing: str) -> int | None:
+        """The catalog's first copy of a printing in a storage pocket: how the app resolves a decklist line."""
+        rows = self.m.db.execute(
+            "SELECT p.card_id FROM placement p JOIN card_identity i ON i.card_id = p.card_id "
+            "JOIN pocket k ON k.pocket_id = p.pocket_id WHERE i.scryfall_id = ? AND k.role = 'storage' "
+            "ORDER BY p.pocket_id, p.position DESC", (printing,)).fetchall()
+        return rows[0][0] if rows else None
+
+    def retrieve(self, card_id: int) -> int | None:
+        """Deliver one card to the retrieved tray, repairing first if the service stops on a suspect pocket.
+        Returns the card moves the service reported for the attempt that finished, or None when the card is no
+        longer in any pocket (it fell during the job: the catalog lists it in `missing`, and the app says so)."""
+        for _ in range(5):
+            try:
+                return self.m.retrieve(card_id)
+            except Stop as stop:
+                self._stopped(stop)
+                if stop.kind == "empty":
+                    return None
+                if stop.kind == "suspect":
+                    self.repair()
+        raise RuntimeError(f"card {card_id} not retrieved")
+
+    # ---- judging ---------------------------------------------------------------------------------------
+
+    def verdict(self) -> Verdict:
+        db = self.m.db
+        queued = {pid for (pid,) in db.execute("SELECT DISTINCT pocket_id FROM review_queue")}
+        return Verdict(catalog.diff(self.twin, db), catalog.lost_diff(self.twin, db), set(self.m.suspect), queued)
+
+    def events(self, kind: str) -> int:
+        return sum(1 for e in self.twin.events if e[0] == kind)
+
+
+def printings_for(n: int, seed: int = 0, names: list[str] | None = None) -> list[str]:
+    """`n` cards to file: stand-in printing ids with repeats, as a collection has copies."""
+    rng = random.Random(seed)
+    pool = names or [f"printing-{i:03d}" for i in range(max(1, n * 3 // 4))]
+    return [rng.choice(pool) for _ in range(n)]
+
+
+def shutdown_in_transit(world: World, after_moves: int = 0, command: str = "goto_pocket") -> dict:
+    """Arrange a firmware shutdown in the middle of a carried move (ICD-03 section 3 c): the next `command`
+    (`goto_pocket` or `goto_station`) with a card on the cup, after `after_moves` such moves, loses power in the
+    corridor (the held card falls away from any pocket) and answers with Klipper's shutdown text. Returns a dict that
+    says whether it fired."""
+    twin, real = world.twin, getattr(world.twin, command)
+    state = {"fired": False, "seen": 0}
+
+    def move(*args):
+        if twin.held and not state["fired"]:
+            if state["seen"] >= after_moves:
+                state["fired"] = True
+                twin.at = None                                  # travelling: no pocket under the head
+                twin.power_loss()
+                raise MotionError(None, "Shutdown: Lost communication with MCU 'mcu'")
+            state["seen"] += 1
+        return real(*args)
+
+    setattr(twin, command, move)
+    return state
+
+
+__all__ = ["World", "Person", "Verdict", "StandIns", "CameraEye", "THRESHOLD_RATES", "TOUCH_NOISE_MM",
+           "printings_for", "shutdown_in_transit", "supported_columns", "pickplace"]
