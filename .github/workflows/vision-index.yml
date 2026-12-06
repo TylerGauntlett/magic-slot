@@ -9,8 +9,9 @@ name: vision index
 #   - the finished index (hashes and card fields, no images) is cached under INDEX_KEY, so the 100,000-image pass
 #     happens once: a later run restores the index and only measures it. Bump INDEX_KEY to rebuild (new sets, or a
 #     change to recog.hash_card)
-#   - a pull request never starts the full pass by itself: without a cached index it builds a SMOKE_FACES sample.
-#     The full pass is `workflow_dispatch` with full = true (or FULL_ON_PR below, used once by T-0074)
+#   - a pull request never downloads from Scryfall: it fetches the index artifact of the run that built it
+#     (INDEX_FROM_RUN, kept 90 days) and re-measures memory and search only. The full pass ran once, in run
+#     47404038115 (T-0074, 2026-12-04). A new pass, or a SMOKE_FACES sample, is `workflow_dispatch` only
 on:
   pull_request:
     paths: ["software/recognition/full_index.py", "software/recognition/recog.py", ".github/workflows/vision-index.yml"]
@@ -29,11 +30,40 @@ env:
   INDEX_KEY: scryfall-full-index-v1
   SHARDS: 4
   SMOKE_FACES: 3000
-  FULL_ON_PR: "true"
+  INDEX_FROM_RUN: "47404038115"     # the run that built the full index (T-0074); its `vision-index` artifact is reused
   DATA: ${{ github.workspace }}/index-data
 jobs:
+  remeasure:
+    name: re-measure the built index (no Scryfall request)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Fetch the index the full pass built
+        uses: actions/download-artifact@v4
+        with:
+          name: vision-index
+          run-id: ${{ env.INDEX_FROM_RUN }}
+          github-token: ${{ github.token }}
+          path: ${{ env.DATA }}
+      - name: Measure memory and search
+        working-directory: software/recognition
+        run: |
+          pip install -q numpy opencv-python-headless Pillow
+          python3 full_index.py memory --index "$DATA/index.npz" \
+            --built-by "${{ github.server_url }}/${{ github.repository }}/actions/runs/$INDEX_FROM_RUN" | tee "$RUNNER_TEMP/memory.md"
+          cat "$RUNNER_TEMP/memory.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$DATA/build.json"
   plan:
     name: list every printing
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
@@ -44,7 +74,7 @@ jobs:
       - id: key
         name: Full pass or smoke sample
         run: |
-          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.full || github.event_name == 'pull_request' && env.FULL_ON_PR == 'true' }}" = "true" ]; then
+          if [ "${{ inputs.full }}" = "true" ]; then
             echo "limit=0" >> "$GITHUB_OUTPUT"; echo "key=$INDEX_KEY" >> "$GITHUB_OUTPUT"
           else
             echo "limit=$SMOKE_FACES" >> "$GITHUB_OUTPUT"; echo "key=$INDEX_KEY-smoke-$SMOKE_FACES" >> "$GITHUB_OUTPUT"

@@ -6,6 +6,7 @@
   full_index.py merge  --data DIR --shards DIR2   join the shards into DIR/index.npz; fail if a record lacks LINE_FIELDS
   full_index.py report --data DIR [--photos N]    measure the index and print the results as markdown
   full_index.py probe  --index FILE               (used by report) load the index in a fresh process: memory, time, search
+  full_index.py memory --index FILE [--built-by URL]   only the memory and search table, for an index an earlier run built
 
 Agent sessions cannot reach Scryfall; a CI runner can (`.github/workflows/vision-index.yml`).
 
@@ -192,13 +193,22 @@ def cmd_merge(a):
 
 # ---------------------------------------------------------------- probe: a fresh process, as the machine would start
 
+def vm(field):
+    """VmRSS or VmHWM of this process, in MB. Read from /proc: unlike getrusage's ru_maxrss, which Linux carries over
+    from the parent across exec (the first run reported the parent's 435 MB as this process's), VmHWM starts afresh
+    with the new program."""
+    for line in pathlib.Path("/proc/self/status").read_text().splitlines():
+        if line.startswith(field + ":"):
+            return int(line.split()[1]) / 1024
+    return float("nan")
+
+
 def cmd_probe(a):
-    import resource
-    base = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    base = vm("VmRSS")                                   # Python, numpy, OpenCV and recog imported: what the service has anyway
     t = time.perf_counter()
     index = recog.Index.load(a.index)
     t_load = time.perf_counter() - t
-    loaded = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    loaded, peak = vm("VmRSS"), vm("VmHWM")
     rng = np.random.default_rng(1)
     times = []
     for i in rng.integers(0, len(index.records), 50):
@@ -209,8 +219,36 @@ def cmd_probe(a):
         int(d.argmin())
         times.append(time.perf_counter() - t)
     print(json.dumps({"rows": len(index.records), "load_seconds": round(t_load, 2), "rss_before_mb": round(base),
-                      "rss_loaded_mb": round(loaded), "search_ms_mean": round(1000 * float(np.mean(times)), 2),
+                      "rss_loaded_mb": round(loaded), "peak_mb": round(peak), "hashes_mb": round(index.hashes.nbytes / 1e6, 1),
+                      "search_ms_mean": round(1000 * float(np.mean(times)), 2),
                       "search_ms_max": round(1000 * float(np.max(times)), 2)}))
+
+
+def probe_table(index_path, tag):
+    """Markdown rows for memory and search, from a fresh process (as the machine would start)."""
+    p = json.loads(subprocess.run([sys.executable, __file__, "probe", "--index", str(index_path)],
+                                  capture_output=True, text=True, check=True).stdout)
+    rows = [f"A fresh Python process on a {platform.machine()} {'GitHub-hosted runner' if os.environ.get('GITHUB_RUN_ID') else 'machine'} ({os.cpu_count()} CPUs), **not a Raspberry Pi**. "
+            "Memory is the process's resident size read from `/proc/self/status`.\n",
+            "| | | Tag |", "| --- | --- | --- |",
+            f"| Load `index.npz` ({p['rows']:,} rows) | {p['load_seconds']} s | {tag} |",
+            f"| Resident memory before loading (Python, numpy, OpenCV and `recog` imported) | {p['rss_before_mb']} MB | {tag} |",
+            f"| Resident memory with the index loaded | **{p['rss_loaded_mb']} MB**, so the index costs **{p['rss_loaded_mb'] - p['rss_before_mb']} MB** "
+            f"(of which the hash table is {p['hashes_mb']} MB; the rest is the card records as Python objects) | {tag} |",
+            f"| Peak during the load | {p['peak_mb']} MB | {tag} |",
+            f"| One search of all {p['rows']:,} hashes | {p['search_ms_mean']} ms mean, {p['search_ms_max']} ms slowest of 50 "
+            "(an identification searches once per card outline found and side, so two to four times this) | {tag} |".replace("{tag}", tag),
+            "| The same on a Pi 4 | not measured | [assumed] several times slower; B-001 or a Pi run measures it |"]
+    return "\n".join(rows), p
+
+
+def cmd_memory(a):
+    """Only the memory and search figures, for an index built by an earlier run (no Scryfall request)."""
+    url = run_url()
+    tag = f"[verified: {url or 'local run'}, {time.strftime('%Y-%m-%d', time.gmtime())}]"
+    print("## Memory to load, time to search\n")
+    print(f"Index from {a.built_by or 'this run'}; measured by {url or 'a local run'} · commit `{os.environ.get('GITHUB_SHA', 'unknown')[:10]}`.\n")
+    print(probe_table(a.index, tag)[0])
 
 
 # ---------------------------------------------------------------- report
@@ -285,15 +323,7 @@ def cmd_report(a):
         out(f"\nFaces that could not be fetched (first {len(build['failed_ids'])} Scryfall ids): " + ", ".join(build["failed_ids"]) + ".")
 
     out("\n## Memory to load, time to search\n")
-    probe = json.loads(subprocess.run([sys.executable, __file__, "probe", "--index", str(data / "index.npz")],
-                                      capture_output=True, text=True, check=True).stdout)
-    out(f"A fresh Python process on a {platform.machine()} GitHub-hosted runner ({os.cpu_count()} CPUs), **not a Raspberry Pi**:\n")
-    out("| | | Tag |\n| --- | --- | --- |")
-    out(f"| Load `index.npz` ({probe['rows']:,} rows) | {probe['load_seconds']} s | {tag} |")
-    out(f"| Peak memory of the process | {probe['rss_before_mb']} MB before loading (Python, numpy, OpenCV imported), "
-        f"**{probe['rss_loaded_mb']} MB** after | {tag} |")
-    out(f"| One search of all {probe['rows']:,} hashes | {probe['search_ms_mean']} ms mean, {probe['search_ms_max']} ms slowest of 50 | {tag} |")
-    out("| The same on a Pi 4 | not measured | [assumed] several times slower; B-001 or a Pi run measures it |")
+    out(probe_table(data / "index.npz", tag)[0])
 
     out("\n## How close different card names come\n")
     t = time.perf_counter()
@@ -403,6 +433,7 @@ def main():
     m = sub.add_parser("merge"); m.add_argument("--data", required=True); m.add_argument("--shards", required=True); m.set_defaults(fn=cmd_merge)
     r = sub.add_parser("report"); r.add_argument("--data", required=True); r.add_argument("--photos", type=int, default=0); r.set_defaults(fn=cmd_report)
     q = sub.add_parser("probe"); q.add_argument("--index", required=True); q.set_defaults(fn=cmd_probe)
+    y = sub.add_parser("memory"); y.add_argument("--index", required=True); y.add_argument("--built-by", default=""); y.set_defaults(fn=cmd_memory)
     a = ap.parse_args()
     a.fn(a)
 
