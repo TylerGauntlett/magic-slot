@@ -1,6 +1,8 @@
 # ADR-0025: A touch screen on the machine — a 5-inch panel on the Pi, showing the same app, on the front of the lift tower
 
 Status: Proposed (T-0125, 2026-12-05; carries out Tyler's override O-2 of 2026-12-05). Supersedes ADR-0022 decision 5.
+**Note 2026-12-06 (T-0097):** tags that read "brief above" or "product page above" now name the page and its date, as
+`CLAUDE.md` requires; no figure changed.
 Lanes affected: `app` (what it shows), `elec` (connection and power), `bom` (the part), `cad` and `mech` (mount,
 cable way, where the Pi sits), `demo` (draw it), `docs` (guides), `vision` and `qa` (load on the Pi)
 Tier: headline (a requirement changes: `docs/REQUIREMENTS.md` gains R14). Listed for Tyler in `human/REVIEW.md`.
@@ -37,13 +39,13 @@ web app with eight screens and no second user interface exists (`lanes/app/RECOR
 | Pixels, orientation | 720 × 1280, portrait | 720 × 1280, portrait | [verified: https://raspberrypi.com/products/touch-display-2, 2026-12-05] |
 | Outline | 91.5 × 143.4 mm | 120.24 × 189.32 mm | 5-inch [verified: https://pip-assets.raspberrypi.com/categories/1083-raspberry-pi-touch-display-2/documents/RP-010430-MM-1-touch-display-2-5-inch-product-brief.pdf, 2026-12-05]; 7-inch from a fetch summary of https://www.sparkfun.com/raspberry-pi-touch-display-2.html, not page text: `[assumed]` |
 | Depth | 16 mm | 15 mm | `[assumed]`: from a fetch summary of the maker's documentation page, not its text |
-| Active area | 62.1 × 110.4 mm | 86.94 × 154.56 mm | [verified: product page above, 2026-12-05] |
-| Touch | capacitive, five fingers | the same | [verified: brief and product page above, 2026-12-05] |
-| Power | 1.4 W: backlight 5 V at 250 mA, panel 3.3 V at 55 mA | not stated on the pages read | [verified: brief above, 2026-12-05] |
-| Connection | flat cable to the DSI socket, two wires to the Pi's header for 5 V; cables and eight M2.5 screws in the box; works on a Pi 4 | the same | [verified: brief above, 2026-12-05]; which header pins: `[assumed]` 2 and 6, from a fetch summary |
-| Maker's list price | $40 | $60 | [verified: product page above, 2026-12-05] |
+| Active area | 62.1 × 110.4 mm | 86.94 × 154.56 mm | [verified: https://raspberrypi.com/products/touch-display-2, 2026-12-05] |
+| Touch | capacitive, five fingers | the same | [verified: https://pip-assets.raspberrypi.com/categories/1083-raspberry-pi-touch-display-2/documents/RP-010430-MM-1-touch-display-2-5-inch-product-brief.pdf, 2026-12-05]; [verified: https://raspberrypi.com/products/touch-display-2, 2026-12-05] |
+| Power | 1.4 W: backlight 5 V at 250 mA, panel 3.3 V at 55 mA | not stated on the pages read | [verified: https://pip-assets.raspberrypi.com/categories/1083-raspberry-pi-touch-display-2/documents/RP-010430-MM-1-touch-display-2-5-inch-product-brief.pdf, 2026-12-05] |
+| Connection | flat cable to the DSI socket, two wires to the Pi's header for 5 V; cables and eight M2.5 screws in the box; works on a Pi 4 | the same | [verified: https://pip-assets.raspberrypi.com/categories/1083-raspberry-pi-touch-display-2/documents/RP-010430-MM-1-touch-display-2-5-inch-product-brief.pdf, 2026-12-05]; which header pins: `[assumed]` 2 and 6, from a fetch summary |
+| Maker's list price | $40 | $60 | [verified: https://raspberrypi.com/products/touch-display-2, 2026-12-05] |
 | A US shop | SparkFun LCD-29427, $53.95, "only 5 left" | SparkFun LCD-26685, $84.95, in stock; CanaKit RSP-DISPLAY-V2, $87.95 | prices [verified: https://www.sparkfun.com/raspberry-pi-touch-display-2-5-portrait.html, https://www.sparkfun.com/raspberry-pi-touch-display-2.html, https://www.canakit.com/raspberry-pi-touch-display-2.html, 2026-12-05]; stock wording and SKUs at SparkFun come from fetch summaries: `[assumed]` |
-| Made until | at least January 2030 | the same | [verified: product page above, 2026-12-05] |
+| Made until | at least January 2030 | the same | [verified: https://raspberrypi.com/products/touch-display-2, 2026-12-05] |
 
 A Waveshare 4.3-inch DSI panel was to be the third candidate; its page could not be fetched in this session and it
 is not compared.
@@ -59,7 +61,7 @@ is not compared.
 
    | | Cost | Tag |
    | --- | --- | --- |
-   | Sockets | The DSI display socket. The camera is on the CSI socket, so both fit | [verified: brief above] for the display; ICD-02 section 3 for the camera |
+   | Sockets | The DSI display socket. The camera is on the CSI socket, so both fit | [verified: https://pip-assets.raspberrypi.com/categories/1083-raspberry-pi-touch-display-2/documents/RP-010430-MM-1-touch-display-2-5-inch-product-brief.pdf, 2026-12-05] for the display; ICD-02 section 3 for the camera |
    | Header pins | One 5 V pin and one ground pin. **The maker's wiring uses pin 6 for ground, which ICD-02 already gives to the vacuum sensor.** The header has two 5 V pins and eight grounds; `elec` assigns them (proposed: display on pins 4 and 14) | pins 2 and 6 `[assumed]` from a fetch summary; the clash follows from ICD-02 section 3 |
    | I2C bus 1 | Nothing: touch travels in the flat cable, not on the header's bus the sensor uses | `[assumed]`; `elec` confirms on the bench (B-001) |
    | Power | 1.4 W, about 0.28 A of the Pi supply's 3.0 A | [derived] from the brief's 1.4 W at 5 V; supply from ICD-02 section 1 |

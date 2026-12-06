@@ -75,3 +75,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0056: ADR-0007 cites the wrong SolidCraft address and can record 'run in CI, not adopted' (in T-0173) → see `lanes/cad/findings/T-0056.md`
 - from T-0074: the full index loaded is 176 MB resident on x86 (peak 300 MB); the 2 GB Pi budget (C-01) is not moved; the Pi figure stays `[assumed]` → see `lanes/vision/findings/T-0074.md`
 - from T-0165: the machine is 251 mm deep over the tray lips, 254 lip to post; `docs/ARCHITECTURE.md:77` says 247 (in T-0097) → see `lanes/mech/findings/T-0165.md`
+- from T-0085: README conflict 7's "what remains" and the ICD-05 freeze row are done: mark them in T-0139 → see `lanes/app/findings/T-0085.md`
+- from T-0175 and T-0176: G2 criterion 1 can point at `simulation/e2e/COVERAGE.md` (58 of 94 items) and the `sim e2e` check-run (the name `test` is gone); ICD-02 gained section 8 (wiring table, T-0087) and ICD-05 the name_only tables (T-0085): update the freeze rows of `lanes/sys/findings/T-0154.md` → see `lanes/sim/findings/T-0176.md`

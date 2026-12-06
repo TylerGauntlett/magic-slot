@@ -26,3 +26,12 @@ Adopt the pattern from `commander-blitz` (its ADR 0026, `autopilot-lock.yml`), a
 Worker concurrency is 1. Raising it later means changing the limit in the workflow and `lock.py`, and should come
 with a one-per-lane rule. Unlike commander-blitz, a finished run does not fire the next one; cadence stays with
 the schedule and manual firing.
+
+## Note 2026-12-06 (T-0097): the trigger and its weakness
+
+`run-lock.yml` runs on `pull_request` (opened, reopened, labelled, every push) from the pull request's merge with
+`main`, so the copy of the workflow that judges a claim is the one on the claiming branch. A branch that edits
+`run-lock.yml` therefore judges itself: the lock is only as strong as reviewers' refusal to merge such an edit
+unexamined. `meta/lock.py` stays the first lock and the workflow the backstop (`meta/PROTOCOL.md`, "The run lock").
+`pull_request_target` would close the gap, but every run under it ended `startup_failure` from 2026-12-04, which is
+why T-0078 moved to `pull_request` (comment at the top of `run-lock.yml`); the weakness is accepted for now.

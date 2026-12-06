@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 3
 model: opus
-depends_on: [T-0167]
+depends_on: [T-0192]
 needs: none
 outputs: [release/guide/USER_MANUAL.md, lanes/docs/findings/T-0172.md]
 claimed_by:
@@ -30,3 +30,7 @@ A reader who owns a starter adds a 1 × 2 column: what is in the kit, the steps,
 ## Out of scope
 
 - Pictures (demo)
+
+## Amendment (R-20261206-0922-synth, 2026-12-06)
+
+T-0167 merged as a decomposition. The joint as drawn arrives with **T-0192**; this task now waits on that.
