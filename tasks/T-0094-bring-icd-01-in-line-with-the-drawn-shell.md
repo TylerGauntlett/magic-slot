@@ -3,7 +3,7 @@ id: T-0094
 title: Bring ICD-01 in line with the drawn shell: depth, tray floor, lift tolerance and the pocket budget
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
