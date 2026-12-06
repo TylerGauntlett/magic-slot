@@ -3,13 +3,13 @@ id: T-0175
 title: Put Klipper into the end-to-end check: replay the suite's command stream through real Klipper and fail on any refused command
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/e2e/, .github/workflows/sim-e2e.yml, simulation/klipper/, lanes/sim/RECORD.md, lanes/sim/findings/T-0175.md]
-claimed_by:
+claimed_by: R-20261206-0852-worker
 ---
 
 ## Goal
