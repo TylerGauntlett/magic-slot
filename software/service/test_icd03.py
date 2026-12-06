@@ -8,6 +8,7 @@ named; and every error name the model or its tests mention is one ICD-03 section
 adapter (`motion.py`) matches error text: its names are exactly section 3 (a)'s and its Klipper phrases are rows of
 3 (b), so a name added, renamed or dropped in the ICD turns this file red.
 """
+import asyncio
 import re
 from pathlib import Path
 
@@ -116,3 +117,44 @@ def test_no_answer_is_its_own_kind_and_never_a_failed_home():
     err = motion.LinkError("home", TimeoutError("no answer from Moonraker in 30 s"))
     assert isinstance(err, MotionError) and motion.classify(err) == "link" and not motion.needs_home("link")
     assert motion.classify(motion.LinkError("touch", RuntimeError("E_NOT_HOMED in a log line"))) == "link"
+
+
+def test_what_the_link_wraps_and_the_cause_each_ends_in():
+    """T-0156: Moonraker serves the commands and the two status reads (ICD-03 sections 1 and 2); the vacuum sensor,
+    the tray switches and the camera are the Pi's own (ICD-03 section 2: "Vacuum is not read through the firmware").
+    A cancelled call is its own cause. All are `link` to the state machine, which never needs a `HOME` for them."""
+    from twin import COMMANDS
+    assert motion.READS_LINKED == {"homed", "last_probe_z"}
+    assert motion.SENSORS == {"vacuum_ok", "tray_seated", "visible_printing"}
+    assert motion.LINKED == set(COMMANDS) | motion.READS_LINKED | motion.SENSORS
+    assert not motion.SENSORS & (set(COMMANDS) | motion.READS_LINKED)
+    for name, cause, expected in [("homed", TimeoutError(), "link_lost"), ("touch", OSError(), "link_lost"),
+                                  ("vacuum_ok", OSError(), "sensor_failed"), ("visible_printing", RuntimeError(), "sensor_failed"),
+                                  ("goto_pocket", asyncio.CancelledError(), "cancelled"),
+                                  ("tray_seated", asyncio.CancelledError(), "cancelled")]:
+        err = motion._wrap(name, cause)
+        assert isinstance(err, motion.LinkError) and motion.classify(err) == "link" and motion.fault_cause(err) == expected
+
+
+def test_the_link_wraps_a_status_value_as_it_is_read():
+    class Twin:
+        pockets = {}
+        @property
+        def homed(self):
+            raise TimeoutError("no answer from Moonraker in 30 s")
+        def vacuum_ok(self):
+            raise asyncio.CancelledError()
+    link = motion.Link(Twin())
+    try:
+        link.homed
+    except motion.LinkError as err:
+        assert err.command == "homed" and motion.fault_cause(err) == "link_lost"
+    else:
+        raise AssertionError("homed did not raise")
+    try:
+        link.vacuum_ok()
+    except motion.Cancelled as err:
+        assert isinstance(err.cause, asyncio.CancelledError)
+    else:
+        raise AssertionError("vacuum_ok did not raise")
+    assert link.pockets == {}                                     # anything else is the twin's, unwrapped

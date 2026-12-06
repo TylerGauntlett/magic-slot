@@ -59,3 +59,10 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0076: the wireframes use data ICD-04 lacks (write-off, tray and cover attention kinds, location fields, cover state, dim time, more in the review) (T-0150) → see `lanes/app/findings/T-0076.md`
 - from T-0141: `fault` has three causes (`switch_failed`, `home_failed`, `recovery_failed`); the prompt should name which. Review: a timeout or dropped connection still escapes raw and wedges the state (T-0149) → see `lanes/app/findings/T-0141.md`
 - from T-0140: drop `probe_errors_lock` (`software/service/test_pickplace.py`); use `crash_mm` and `fast_crash`; never send `EXPECT` to a pocket whose last touch read the mouth (T-0149 amended) → see `lanes/sim/findings/T-0140.md`
+- from T-0117: decide whether the service installs from fw's script or its own (T-0158 leaves `app` files alone) → see `lanes/fw/findings/T-0117.md`
+- from T-0142: pins 2, 4 and 6 are reserved for the screen; a wiring step for it → see `lanes/elec/findings/T-0142.md`
+- from T-0149 (review): `homed`, `last_probe_z`, the camera and tray-switch reads and a cancelled command still escape raw and wedge the state (T-0156, P1); a fourth fault cause `link_lost` needs a prompt (T-0150 amended) → see `sync/runs/R-20261205-1809-synth.md`
+- from the review of T-0137: `TOUCH EXPECT=` stays unsafe on `main` until the rework merges: the service must still not send it. `test_pickplace.py:1165-1184` will change with it → see `tasks/T-0137-make-touch-samples-usable.md`
+- from T-0155: count the columns at start-up; new, missing and emptied columns; numbering by column in ICD-05; capacity in ICD-04 (T-0170) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0137: the guarded two-step touch is on `main`; `EXPECT` now only bounds the touch. Drop the "unguarded" text and decide whether the service sends `EXPECT` → see `lanes/fw/findings/T-0137.md`
+- from T-0043: ports to build: `software/service/hardware.py`, `Machine(hw)`, `MoonrakerMotion` tested against Klipper's simulated MCU → see `docs/decisions/ADR-0008-hardware-adapters-and-pi-parity.md`

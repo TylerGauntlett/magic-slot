@@ -12,6 +12,18 @@ into the text below and removed, and decision 4 (how the firmware is installed) 
 surface with its switch live, and three-sample touches that work) is in review as PR #142. Where this page names
 it, it says so.
 
+> **Status note (R-20261205-2131-synth, 2026-12-05).** Merged: T-0137 (the rework). The guarded two-step touch this page describes is now on `main`: find at 20 mm/s with the switch live, rise 2 mm, measure at 5 mm/s; `samples_tolerance` 0.15, one retry, mean; `lift_speed: 5` (set in review). Macro checks 22. Next for the track: the rack drive and `MEASURE_WALL` (T-0169, after T-0071); the reach's `rotation_distance` becomes 32 with the NEMA 11 (after T-0168).
+
+> **Status note (R-20261205-1809-synth, 2026-12-05).** Merged: T-0117 (decision 4: Pi OS Lite, our own pinned install
+> script, board firmware prebuilt by CI; Klipper v0.14.0, Moonraker v0.11.0 and the Pi image are pinned in
+> `release/firmware/versions.env`, and CI rebuilds the board firmware to a pinned hash). The install script itself is
+> T-0158. **T-0137 did not merge (pull request #142 closed, rework):** its work passed review on its own branch, but
+> on today's `main` it breaks the simulated machine, and one rise is not capped at travel height. So two warnings
+> this refresh dropped are still true on `main`: **`TOUCH EXPECT=` must not be used** (its fast approach ignores the
+> switch), and **`TOUCH SAMPLES=3` is refused 21 to 58 % of the time** at the touch noise the pass marks allow. Where
+> the text below describes T-0137's touch, it describes the rework's target, not `main`. From T-0052: the lift's
+> current should come down to about 0.31 A `[assumed]` (T-0122).
+
 ## Summary
 
 This lane delivers the firmware: the software on the control board that turns "go to pocket 14" into motor steps, switches the pump, valve and lights, and feels for the top of a stack. It is stock Klipper with eleven named commands written as macros, and they run in the real Klipper in CI on every change; every decision that depends on a measurement stays with the service on the Pi. No motor has turned yet. Since T-0117 the board's firmware is built in CI from pinned sources and checked byte for byte, so the builder copies one file to a microSD card and compiles nothing. Look first at decision 3: after any firmware fault the machine drops the card it is holding and has to find its position again.

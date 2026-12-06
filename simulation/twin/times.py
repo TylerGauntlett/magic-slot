@@ -55,9 +55,10 @@ SCRATCH_EACH_LEVEL = P.Layout("enclosed, one scratch pocket on each level",
                               P.STATION_POCKETS, P.TRAY_POCKETS)
 
 
-def machine(per_pocket: int, seed: int = 0, layout: P.Layout = P.ENCLOSED_LAYOUT):
-    """An enclosed MVP wall with `per_pocket` cards already in every storage pocket and a catalog that knows them."""
-    twin = TimedTwin(params=P.Params(faults=P.FaultRates(), seed=seed, touch_noise_mm=0.0), layout=layout)
+def machine(per_pocket: int, seed: int = 0, layout: P.Layout = P.ENCLOSED_LAYOUT, wall: P.Wall = P.MVP_WALL):
+    """An enclosed wall (the MVP unless `wall` says otherwise) with `per_pocket` cards already in every storage pocket
+    and a catalog that knows them."""
+    twin = TimedTwin(params=P.Params(faults=P.FaultRates(), seed=seed, touch_noise_mm=0.0), layout=layout, wall=wall)
     c = Controller(twin)
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
     now = datetime.now(timezone.utc).isoformat()
@@ -83,15 +84,15 @@ def snapshot(twin) -> tuple[float, dict, int]:
 def since(twin, mark) -> dict:
     clock, by, n = mark
     drops = twin.drops[n:]
-    touch = sum(M.touch_s(d) for d in drops)
-    fast = sum(M.touch_expect_s(d) for d in drops)         # TOUCH EXPECT= with the service's expectation right (T-0109)
+    slow = sum(M.touch_s(d) for d in drops)                # every touch at the touch speed all the way, as before T-0137
+    two = sum(M.touch_travel_s(d) for d in drops)          # find at touch_fast, rise, measure: what the twin charges (T-0137)
     return {"s": twin.clock_s - clock, "by": {k: v - by.get(k, 0.0) for k, v in twin.time_by.items() if v - by.get(k, 0.0) > 1e-9},
-            "touches": len(drops), "fast_touch_saves_s": touch - fast}
+            "touches": len(drops), "find_saves_s": slow - two}
 
 
-def intake(per_pocket: int, cards: int = 100, levels: tuple = (0, 1)) -> dict:
+def intake(per_pocket: int, cards: int = 100, levels: tuple = (0, 1), wall: P.Wall = P.MVP_WALL) -> dict:
     """File `cards` cards from the feed tray, each onto the shortest storage pocket of `levels` (the planner's "balanced")."""
-    twin, c, storage = machine(per_pocket)
+    twin, c, storage = machine(per_pocket, wall=wall)
     storage = [p for p in storage if twin.pockets[p].level in levels]
     twin.load(c.input, [f"new-{i}" for i in range(cards)])
     mark = snapshot(twin)
@@ -101,10 +102,10 @@ def intake(per_pocket: int, cards: int = 100, levels: tuple = (0, 1)) -> dict:
     return {**since(twin, mark), "moves": cards, "well_trips": twin.well_trips}
 
 
-def deck_pull(per_pocket: int, size: int = 100, seed: int = 0, layout: P.Layout = P.ENCLOSED_LAYOUT) -> dict:
+def deck_pull(per_pocket: int, size: int = 100, seed: int = 0, layout: P.Layout = P.ENCLOSED_LAYOUT, wall: P.Wall = P.MVP_WALL) -> dict:
     """Pull `size` cards chosen at random, in the planner's restore order, and check the move count against the planner.
     Cards in the way are parked on the scratch pocket of the source's own level when the layout has one."""
-    twin, c, storage = machine(per_pocket, seed, layout)
+    twin, c, storage = machine(per_pocket, seed, layout, wall)
     uid_to_card = {}                                        # twin uid -> catalog card_id (both number from 1 in load order)
     for pocket_id in storage:
         ids = [r[0] for r in c.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position", (pocket_id,))]
@@ -140,7 +141,16 @@ def deck_pull(per_pocket: int, size: int = 100, seed: int = 0, layout: P.Layout 
             moves += 1
     assert moves == planned, f"twin made {moves} card moves, the planner counts {planned}"
     assert catalog.diff(twin, c.db) == {} and len(twin.pockets[c.output].stack) == size
-    return {**since(twin, mark), "moves": moves, "well_trips": twin.well_trips}
+    return {**since(twin, mark), "moves": moves, "well_trips": twin.well_trips, "pockets": len(storage)}
+
+
+def measure_s(wall: P.Wall) -> float:
+    """MEASURE_WALL from the well at this width (ADR-0027 section 6): out at the homing speed, back at speed."""
+    twin = Twin(layout=P.ENCLOSED_LAYOUT, wall=wall)
+    twin.home()
+    mark = twin.clock_s
+    assert P.columns_from_travel(twin.measure_wall()) == wall.columns
+    return twin.clock_s - mark
 
 
 def clock(seconds: float) -> str:
@@ -163,38 +173,61 @@ def main() -> None:
 
     out("## Filing 100 cards (Tyler: about 30 minutes is fine, which is 18 s a card)\n\n"
         "From the feed tray, by way of the photo station, each card onto the shortest storage pocket.\n\n"
-        "| Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | With `TOUCH EXPECT=` |\n"
+        "| Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | All touches at 5 mm/s (before T-0137) |\n"
         "| --- | --- | --- | --- | --- | --- | --- |\n")
     for label, n, levels, where in (("empty", 0, (0, 1), "both levels"), ("empty", 0, (1,), "top level only"),
                                     (f"{FILL:.0%} full ({per} a pocket)", per, (0, 1), "both levels"),
                                     (f"{FILL:.0%} full ({per} a pocket)", per, (1,), "top level only"),
                                     (f"{FILL:.0%} full ({per} a pocket)", per, (0,), "bottom level only")):
         r = intake(n, levels=levels)
+        if (n, levels) == (per, (0, 1)):
+            filing_by_row = r
         out(f"| {label} | {where} | {clock(r['s'])} | {r['s'] / 100:.1f} s | {'within' if r['s'] <= FILING_TARGET_S else '**over**'} | "
-            f"{split(r)} | {clock(r['s'] - r['fast_touch_saves_s'])} |\n")
+            f"{split(r)} | {clock(r['s'] + r['find_saves_s'])} |\n")
 
     out(f"\n## Pulling a 100-card deck for the first time (Tyler: overnight is fine; call C-42 reads that as 10 hours)\n\n"
         f"100 cards chosen at random from a wall {FILL:.0%} full ({per} cards in each of 29 pockets, {29 * per} in all), restore order.\n"
         "The card-move count equals `software/planner_sim`'s for the same stacks (asserted on every run).\n\n"
-        "| Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | With `TOUCH EXPECT=` |\n"
+        "| Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | All touches at 5 mm/s (before T-0137) |\n"
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
     pulls = [deck_pull(per, seed=seed) for seed in range(3)]
     rows = [("both on the top level (today)", seed, r) for seed, r in enumerate(pulls)]
     rows.append(("what-if: one on each level", 0, deck_pull(per, seed=0, layout=SCRATCH_EACH_LEVEL)))
     for label, seed, r in rows:
-        fast = r["s"] - r["fast_touch_saves_s"]
+        slow = r["s"] + r["find_saves_s"]
         out(f"| {label} | {seed} | {r['moves']} | {clock(r['s'])} | {r['s'] / r['moves']:.1f} s | {'within' if r['s'] <= OVERNIGHT_S else '**over**'} | "
-            f"{r['well_trips']} | {split(r)} | {clock(fast)}{'' if fast <= OVERNIGHT_S else ' (**over**)'} |\n")
+            f"{r['well_trips']} | {split(r)} | {clock(slow)}{'' if slow <= OVERNIGHT_S else ' (**over**)'} |\n")
     mean = sum(r["s"] for r in pulls) / len(pulls)
     moves = sum(r["moves"] for r in pulls) / len(pulls)
     out(f"\nMean of the three with today's scratch pockets: {moves:.0f} moves in {clock(mean)}, {mean / moves:.1f} s a move. "
         f"The flat figure this replaces was 12 s a move: {clock(moves * 12)}.\n")
 
-    out(f"\n\"With `TOUCH EXPECT=`\" is what the firmware can do since T-0109 and the service does not send yet (T-0105): the lift comes "
-        f"down at its normal speed to {M.LIMITS.touch_margin:g} mm above the height the service expects, and only then at "
-        f"{M.LIMITS.touch_speed:g} mm/s. The column takes every expectation as right (the catalog's stored touch); the main columns "
-        f"are `TOUCH` without it, from travel height at the touch speed all the way, which is what the twin's controller sends. "
-        f"All `[derived from assumed]`.\n")
+    out(f"\nEvery `TOUCH` from travel height finds the surface at {M.LIMITS.touch_fast:g} mm/s with the switch live, rises "
+        f"{M.LIMITS.touch_back:g} mm and measures at {M.LIMITS.touch_speed:g} mm/s (finding T-0137); `EXPECT` changes nothing in "
+        f"these times. The last column is the same job with every touch at {M.LIMITS.touch_speed:g} mm/s all the way, as the "
+        f"firmware did before T-0137. All `[derived from assumed]`.\n")
+
+    out(f"\n## At each width of the wall (ADR-0027: a 2 x 2 starter plus up to two 1 x 2 columns)\n\n"
+        f"The same two jobs on walls numbered by column (ADR-0027 section 6), each {FILL:.0%} full ({per} a pocket), filing onto both "
+        "levels and the deck pulled with both scratch pockets on the top level, seed 0. Every kept position (trays, scratch, "
+        "station) is in column 0 at every width, so a wider wall only adds storage further from the tower. "
+        "`MEASURE_WALL` is the proposed count at start-up: out to the cap's striker at the track's homing speed and back.\n\n"
+        "| Columns | Storage pockets | Cards at 85 % | Filing 100 | Per card | Deck pull: moves | Deck pull: time | Per move | Level changes | `MEASURE_WALL` |\n"
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
+    for n in range(P.COLUMNS_MIN, P.COLUMNS_MAX + 1):
+        wall = P.Wall(n, "column")
+        f = intake(per, wall=wall)
+        d = deck_pull(per, seed=0, wall=wall)
+        if n == P.MVP_WALL.columns:
+            by_column = (f, d)
+        out(f"| {n} | {d['pockets']} | {d['pockets'] * per} | {clock(f['s'])} | {f['s'] / 100:.1f} s | {d['moves']} | {clock(d['s'])} | "
+            f"{d['s'] / d['moves']:.1f} s | {d['well_trips']} | {measure_s(wall):.0f} s |\n")
+    (f, d), r = by_column, pulls[0]
+    out(f"\nAt three columns this is the machine of the tables above, numbered by column instead of by row: the same pockets "
+        f"and the same card moves, but both jobs break ties between pockets by id and the cards are loaded in id order, so "
+        f"the work is done in another order. Filing {clock(f['s'])} against {clock(filing_by_row['s'])} by row; the deck pull "
+        f"{clock(d['s'])} and {d['well_trips']} level changes against {clock(r['s'])} and {r['well_trips']}. "
+        "That difference is the planner's tie-break, not the wall. All `[derived from assumed]`.\n")
 
     out("\n## The limits and waits behind these figures\n\n| Limit | Value (mm, s) | Evidence |\n| --- | --- | --- |\n")
     for name, tag in M.LIMIT_TAGS.items():

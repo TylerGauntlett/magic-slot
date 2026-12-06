@@ -3,12 +3,12 @@ id: T-0071
 title: Add tray switches, the tower's track motor and the cable loops to the electrical design
 lane: elec
 phase: F1
-status: todo
+status: review
 priority: 2
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0005-controller-and-power.md, lanes/elec/findings/T-0071.md]
-claimed_by:
+claimed_by: R-20261206-0324-worker
 ---
 
 ## Goal
@@ -53,3 +53,7 @@ ICD-02 now exists (`docs/interfaces/ICD-02-electrical.md`, Draft); **`elec` owns
 ## Amended by R-20261205-1624-synth (2026-12-05)
 
 - From T-0124 (covers drawn): a reed sensor beside a fixed magnet pair is always closed, so ADR-0018's sensor placement cannot sense a cover. Choose a third sensing magnet with a small reed or a Hall sensor, say where it sits on each of the eight covers, and how the loop's wires pass the six keepers in each rail. cad draws the seats after this task. From T-0133: the Z-home switch lever has about 1.9 mm to stand in, under a hole datum that is `[assumed]` and doubted in review (T-0151 re-reads Omron's drawing); do not treat that figure as settled.
+
+## Amendment (R-20261205-2131-synth, 2026-12-05)
+
+**ADR-0027 (T-0155, merged) changes this task's scope; the title's "tower's track motor" is out of date.** The track motor now rides the cart, so its lead (longer than 1 m) runs in the track loop. Add to ICD-02 and ADR-0005: the wall-end switch (one more D2F from S-015's ten) on a spare board input (PA0, PC4 or PA1); the cover loop passing through two contacts per column joint (three joints in the MVP), with a contact part chosen by lookup and its current rating read (candidates in ADR-0027: DigiKey 303D-D080M02, Adafruit 5467; neither rating was read); the 24 V jack's place (ADR-0027 puts it on base 2's rear wall, where review found it 38 mm into the trough the cart sweeps: T-0166 settles the envelope). **From T-0069 (merged):** three tray seated switches, one input each (not a series loop), per ADR-0016 Amendment 4 D3. If this is now more than one session, the output is a decomposition and the first piece.

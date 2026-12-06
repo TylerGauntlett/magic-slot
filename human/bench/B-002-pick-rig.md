@@ -238,7 +238,7 @@ the machine's whole stroke and every step fits:
 | 11, 11b, 12 to 17, 21, 22, 27, 28, 32, 33 | From clear of a pocket's rim down to its empty floor: about 45 mm (the machine's plunge from travel height to an empty floor is 41.3 mm, `machine.cfg` `_CC`) | Yes, if P-010 stands the pockets so their floors are inside the stroke |
 | 19 | Mid travel, about 75 mm from either end | Yes |
 | 20 | A full-speed move down from the top, stopped at mid travel: about 75 mm. At 50 mm/s and 300 mm/s² the lift is at full speed after 4.2 mm `[derived: 50² ÷ (2 × 300)]` | Yes: about 70 mm at full speed before the stop |
-| 23 to 26, 31 | The tray bay's release tab and tray floor: about 45 mm below the bin's top edge, as for a pocket | Yes, if P-010 stands the bin so the tab is inside the stroke |
+| 23 to 25, 31 | The tray floor: about 45 mm below the bin's top edge, as for a pocket (step 26 is withdrawn) | Yes, if P-010 stands the bin so the floor is inside the stroke |
 | 29, 34 | The home switch at the top; full-stroke moves | Yes: 150 mm against the machine's 144.3 |
 
 **If the fallback screw S-022 is fitted** (steps 19 or 20 failed): it is 400 mm against the 240 mm column. Let it
@@ -254,8 +254,8 @@ The short alternative spring this page used to list (S-019) has no seller and is
 Printed, not drawn yet: a bracket from the head to the carriage (P-008); a shuttle that holds two P-005 pockets side
 by side, slides by hand between two stops, and takes snap-in spacers that shift the second pocket by 1.0, 1.5, 2.0
 and 2.5 mm (P-009; the second pocket carries the lead-in from T-0057); motor mount, nut mount, top bush, a stop for
-the home switch at the top of the column, and a base (P-010). For steps 23 to 26, 31 and 32: one printed tray in its
-bay with runner, hook, springs and seated switch (`cad/parts/bin_tray.py`, `bin_shell_io.py`).
+the home switch at the top of the column, and a base (P-010). For steps 23 to 25, 31 and 32: one printed tray in its
+bay with runners, lip, magnet pair (two 6 × 3 mm N48 disc magnets; no register row yet, T-0102) and seated switch (an S-015) (`cad/parts/bin_tray.py`, `bin_shell_io.py`).
 
 Also: the Pi running Klipper with the sensor on its I2C pins as in stage 1; calipers reading 0.01 mm (S-034 or your
 own); about 1.5 kg of anything that can be strapped to the carriage.
@@ -266,8 +266,12 @@ own); about 1.5 kg of anything that can be strapped to the carriage.
 11. **Touch repeatability.** 50 touches on the same stack without picking, cup empty; then 50 with one card held
     on the cup. The log records the height of each switch trip. Report the standard deviation of each 50
     (Klipper's `PROBE_ACCURACY` prints it). This is at the configured touch speed, 5 mm/s. Then 50 more, cup empty,
-    at 10 mm/s and at 20 mm/s (`PROBE_ACCURACY SPEED=10`, `SPEED=20`), and report those two as well: the fastest speed
-    that still meets TH-H2 becomes the configured speed, which sets how long every touch takes (TH-T1).
+    at 10 mm/s and at 20 mm/s (`PROBE_ACCURACY PROBE_SPEED=10`, `PROBE_ACCURACY PROBE_SPEED=20`; Klipper silently
+    ignores `SPEED=`, so the old wording ran all three at 5 mm/s `[measured: T-0137, Klipper v0.14.0 batch mode]`),
+    and report those two as well: the fastest speed that still meets TH-H2 becomes the configured speed, which sets
+    how long every touch takes (TH-T1). 20 mm/s is also the speed every `TOUCH` first finds the surface at
+    (ICD-03 section 1, T-0137): note any knock or a card pushed down, and whether the 5 mm/s touches taken straight
+    after the 20 mm/s ones read the same as before them (a lift that slips steps stopping on the switch would not).
     11b. **Touch on a slope** (calibration touches the 30° lead-in of every pocket, ICD-03 section 6). Tape a
     B-003 coupon's specification pocket under the head so the cup's lip comes down on the middle of one lead-in
     slope. 30 touches, cup empty; log each height. Move the coupon so the lip lands at the same place on the
@@ -301,17 +305,21 @@ own); about 1.5 kg of anything that can be strapped to the carriage.
     place, 20 times; count the cards that land flat without help. Repeat with the 1.5, 2.0 and 2.5 mm spacers, then
     all four again with the second pocket shifted along the card's long side instead.
 
-Trays (need the printed tray and bay; steps 23 to 26 are ADR-0016's, with its numbers):
+Trays (need the printed tray and bay; steps 23 to 26 are ADR-0016's. **Rewritten by T-0069 for ADR-0016
+Amendment 4**: a tray is held shut by one magnet pair and a lip on its face, with no hook, spring or pop, and has its
+own seated switch in a pocket above its opening. Numbers are unchanged; step 26 is withdrawn, not reused):
 
 23. **Tray seat.** Shut the tray 30 times with 50 cards on it, then 30 times with 100. Each time measure, with the
     calipers' depth rod, from the bin front to the tray face at the same mark, and from the bin's top edge down to
     the tray floor at the same mark.
-24. **Release and pop.** Kitchen scale against the release: record the force at which the hook lets go, three times
-    each with 0, 50 and 100 cards. Each time measure how far the tray comes out by itself.
+24. **Hold and pull-out.** With the tray shut, hook the kitchen scale's pan edge (or a loop of string to it) behind
+    the lip at its middle and pull straight out slowly; record the largest reading before the tray moves, three times
+    each with 0, 50 and 100 cards. Then push the tray to about 2 mm from shut and let go: does it pull itself home?
+    10 times each with 0 and 100 cards.
 25. **Droop.** Pull the tray fully out with 100 cards. Measure the drop of its front edge against the shut
     position. Push it shut without lifting it.
-26. **Release by the head.** With the release tab under the head's finger, lower the lift 1.5 mm with no card
-    held. 20 times: count the times the tray pops.
+26. *Withdrawn by T-0069 (ADR-0016 Amendment 4): the head does not release a tray; there is nothing to release.*
+    *The number is kept so nothing else moves.*
 
 Added by T-0090:
 
@@ -331,7 +339,9 @@ Added by T-0090:
     questions. (c) Pi on, 24 V off, USB cable connected, 5 minutes: do the pump, valve or motor do anything, and is
     any part of the board warm to the touch? (d) 24 V on, Pi off: do the outputs stay off?
 31. **Tray play and switch.** With the tray seated, push its front left and right and measure the movement. Then
-    pull it out slowly and note, with the depth rod, how far out it is when the seated switch changes.
+    pull it out slowly and note, with the depth rod, how far out it is when the seated switch changes. First set
+    the switch (ADR-0016 Amendment 4, D3): slide a 0.25 mm feeler (or two layers of printer paper) between the lip
+    and the bin face, move the switch in its slotted holes until it just opens, tighten, remove the feeler.
 32. **Picking from a tray.** 100 pick-and-place cycles with the tray as the source pocket, opening and shutting the
     tray by hand every 10 cycles. Tally as in step 7, and count by hand as in step 13.
 
@@ -354,10 +364,10 @@ Added by T-0113:
 
 | ID | Measurement | Pass mark | Result |
 | --- | --- | --- | --- |
-| TH-H2 | Step 11: standard deviation of 50 touch heights at 5 mm/s, cup empty; with one card on the cup (mm) | ≤ 0.030 mm each. 0.030 to 0.050 mm: passes only if every touch is a three-sample touch and the firmware accepts one at that noise (T-0137; today it refuses one in five at 0.030 mm). Above 0.050 mm: fail | |
+| TH-H2 | Step 11: standard deviation of 50 touch heights at 5 mm/s, cup empty; with one card on the cup (mm) | ≤ 0.030 mm each. 0.030 to 0.050 mm: passes only if every touch is a three-sample touch and the firmware accepts one at that noise (since T-0137 it refuses 0.7 % of them at 0.050 mm, `[derived from assumed]`). Above 0.050 mm: fail | |
 | — | Step 11: standard deviation at 10 mm/s and at 20 mm/s, cup empty (mm) | record only: the fastest that meets TH-H2 becomes the touch speed | |
 | TH-H5 | Step 11b: standard deviation of 30 touches on each lead-in slope (mm); difference of the two walls' means (mm); did the cup slide | ≤ 0.050 mm each. 0.050 to 0.070 mm: passes only if `lanes/fw/calibration_sim.py` at those values leaves no pocket over 0.5 mm in 200 builds. Above 0.070 mm: fail. The difference is record only | |
-| — | Step 12: largest distance between where a touch tripped and where it was expected (mm) | record only: above 2.0 mm, `touch_margin` becomes that distance + 1.0 mm (TH-H2) | |
+| — | Step 12: largest distance between where a touch tripped and where it was expected (mm) | record only: how far the service's expectation is off. It no longer sets a firmware value (T-0137 removed `touch_margin`) | |
 | TH-P1 | Doubles or drops **not flagged** by the sensor or the touch height (hand count against the log) | 0 in the 500 cycles and 0 in the 300 condition cycles (steps 14, 15) | |
 | TH-P2 | Double picks, all, flagged or not | ≤ 10 in 500; ≤ 2 in each 100-cycle condition run | |
 | TH-P3 | Picks that missed on the first try and succeeded on a retry | ≤ 25 in 500 | |
@@ -376,7 +386,7 @@ Added by T-0113:
 | TH-E1 | Step 30 (a) to (d) | (a), (b): ready by itself and `HOME` runs. (c): nothing moves, nothing warm. (d): outputs off | |
 | TH-Y1 | Step 23: tray face position over 30 closings, 50 cards and 100 cards (mm) | every reading within ±0.7 mm of the first; within ±0.3 mm is the design target, noted | |
 | TH-Y3 | Step 23: tray floor height over the same closings (mm) | within ±0.5 mm of the first | |
-| TH-Y7 | Step 24: release force (g) and pop distance (mm) at 0, 50, 100 cards; step 26: pops out of 20 | under 150 g; at least 10 mm every time; 20 of 20 | |
+| TH-Y7 | Step 24: pull-out force at the lip (g) at 0, 50, 100 cards; pulls itself home from 2 mm, out of 10 | **pass mark being restated by `qa` for ADR-0016 Amendment 4** (proposed: 200 to 1,000 g; 10 of 10). The old marks (release under 150 g, pop at least 10 mm, 20 of 20 by the head) no longer apply | |
 | TH-Y5 | Step 25: front-edge droop fully out with 100 cards (mm); shuts without lifting | under 1.5 mm; yes | |
 | TH-Y2 | Step 31: sideways play when seated (mm) | within ±0.25 mm | |
 | TH-Y4 | Step 31: how far out the tray is when the switch changes (mm) | changes before 0.5 mm | |

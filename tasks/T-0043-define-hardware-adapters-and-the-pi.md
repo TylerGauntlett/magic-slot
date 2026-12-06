@@ -3,12 +3,12 @@ id: T-0043
 title: Define hardware adapters and the Pi parity check
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 2
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0008-hardware-adapters-and-pi-parity.md]
-claimed_by:
+claimed_by: R-20261205-1836-worker
 ---
 
 ## Goal
@@ -22,11 +22,11 @@ Specify the adapter boundary (camera, motion) that lets the service run unchange
 
 ## Acceptance criteria
 
-- [ ] Adapter interfaces written down for app, vision and fw to implement
-- [ ] CI job demonstrated on a trivial service
-- [ ] States what remains untested until a real Pi (camera driver, USB serial, performance)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] Adapter interfaces written down for app, vision and fw to implement
+- [x] CI job demonstrated on a trivial service
+- [x] States what remains untested until a real Pi (camera driver, USB serial, performance)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 

@@ -86,7 +86,8 @@ def travel_z(level: int) -> float:
 # --- the named commands' own numbers (ICD-03 sections 1 and 4; machine.cfg). The twin refuses or acts on these ----------
 TOUCH_BACKOFF_MM = 3.0         # [assumed] ICD-03 section 1: TOUCH with the head already down first rises this much (never above travel height)
 TOUCH_SAMPLES_MAX = 5          # [assumed] ICD-03 section 1: TOUCH SAMPLES=<1..5>
-SAMPLES_TOLERANCE_MM = 0.05    # [assumed] ICD-03 section 1, machine.cfg [probe] samples_tolerance: touches of one TOUCH may differ by this much
+SAMPLES_TOLERANCE_MM = 0.15    # [assumed] ICD-03 section 1, machine.cfg [probe] samples_tolerance: touches of one TOUCH may span this much;
+                               # TH-H1, half a card (T-0137; was 0.05, which refused SAMPLES=3 58 % of the time at 0.050 mm noise)
 SAMPLES_RETRIES = 1            # [assumed] machine.cfg [probe] samples_tolerance_retries
 SAMPLE_RETRACT_MM = 2.0        # [assumed] machine.cfg [probe] sample_retract_dist: rise between the touches of one TOUCH SAMPLES=n
 MAX_POCKET_OFFSET_MM = 3.0     # [assumed] ICD-03 section 1, machine.cfg `_CC.max_offset`: SET_POCKET_OFFSET refuses more
@@ -137,6 +138,117 @@ ENCLOSED_LAYOUT = Layout("enclosed", ENCLOSED_ROLES, STATION_POCKETS, TRAY_POCKE
 # Nothing in this folder, demo/ or cad/ depends on it: each names its layout, and conftest.py runs this folder's tests
 # under both values (T-0091). The open wall stays only until a sim clean-up deletes it (finding T-0091).
 DEFAULT_LAYOUT = ENCLOSED_LAYOUT
+
+
+# --- wall width and numbering (ADR-0027, T-0163) -------------------------------------------------------------------------
+# The wall grows one 1 x 2 column at a time from a 2 x 2 starter. A "column" here is ADR-0027's: one bin wide (216 mm),
+# two levels high, 3 pocket columns x 2 rows x 2 levels = 12 grid positions. `Pocket.col` stays the pocket column (72 mm).
+COLUMN_WIDTH_MM = POCKET_COLS_PER_BLOCK * PITCH_X_MM   # 216 [derived] ADR-0027 section 7: each add-on is + 216 mm of wall and of travel
+POSITIONS_PER_COLUMN = POCKET_COLS_PER_BLOCK * POCKET_ROWS_PER_BLOCK * BLOCKS_HIGH   # 12 [derived] ADR-0027 section 6
+COLUMNS_MIN = 2                # [assumed] ADR-0027, Tyler (O-5): the 2 x 2 starter is the smallest wall
+COLUMNS_MAX = 4                # [derived from assumed] ADR-0027 section 4: one starter's cable loop serves at most four columns
+STRIKER_GAP_MM = 5.0           # [assumed] ADR-0027 section 6: with the mast at the last column's centre the cart's lever is 5 mm short of the striker
+WALL_REMAINDER_FAULT_MM = 10.0 # [derived] ADR-0027 section 6: a measured travel more than this from a whole number of columns is a fault
+WALL_SEARCH_MARGIN_MM = 20.0   # [derived] ADR-0027 section 6: no trip within four columns' travel plus this is a fault (cap missing, switch dead)
+SEAM_TOLERANCE_MM = 0.45       # [derived from assumed] what one joint adds to the travel to the striker, counted in rack teeth: rail ends
+                               # touch with a gap of 0 to 0.3 mm (ADR-0027 section 2) and the tooth spacing across a joint is within
+                               # +/-0.15 mm (section 1). Print scale does not enter: the rack is printed with its base, so a short base has
+                               # short teeth and the step count to its far end is unchanged. B-006 measures both
+RACK_BACKLASH_MM = 0.25        # [assumed] ADR-0027 section 1: the switch is met driving right, the same side as every arrival, so it adds once
+NUMBERINGS = ("row", "column") # "row": ICD-01 section 2 today, row by row along the whole wall (a new column renumbers every pocket);
+                               # "column": ADR-0027 section 6, `12 x column + 6 x level + 3 x row + k + 1` (a new column adds 12 at the end)
+
+
+@dataclass(frozen=True)
+class Wall:
+    """How wide the wall is and how its grid positions are numbered (ADR-0027). `Wall()` is today's machine: the MVP,
+    three columns, ICD-01's row numbering, which `machine.cfg` and the service also use. ADR-0027's numbering by column
+    is `Wall(n, "column")`; it becomes the default when ICD-01 section 2 and `machine.cfg` change to it (judgment call,
+    finding T-0163: the ICD wins over the ADR until then, ADR-0021)."""
+
+    columns: int = BLOCKS_WIDE
+    numbering: str = "row"
+
+    def __post_init__(self):
+        if not COLUMNS_MIN <= self.columns <= COLUMNS_MAX:
+            raise ValueError(f"a wall has {COLUMNS_MIN} to {COLUMNS_MAX} columns (ADR-0027), not {self.columns}")
+        if self.numbering not in NUMBERINGS:
+            raise ValueError(f"numbering is one of {NUMBERINGS}, not {self.numbering!r}")
+
+    @property
+    def pocket_cols(self) -> int:
+        """Pocket columns along the wall (72 mm each): 6, 9, 12."""
+        return self.columns * POCKET_COLS_PER_BLOCK
+
+    @property
+    def positions(self) -> int:
+        """Grid positions, pockets and the station together: 24, 36, 48."""
+        return self.columns * POSITIONS_PER_COLUMN
+
+    @property
+    def travel_x_mm(self) -> float:
+        """Well centre to the last pocket column's centre (ICD-01 section 4 at three columns): 433, 649, 865 [derived]."""
+        return WELL_TO_FIRST_COLUMN_MM + (self.pocket_cols - 1) * PITCH_X_MM
+
+    @property
+    def striker_travel_mm(self) -> float:
+        """Where the cart's wall-end switch meets the cap's striker, nominal: 438, 654, 870 [derived from assumed]."""
+        return self.travel_x_mm + STRIKER_GAP_MM
+
+    def pocket_id(self, col: int, row: int, level: int) -> int:
+        """The id of the grid position at pocket column `col`, `row` (0 rear), `level` (0 bottom)."""
+        if not (0 <= col < self.pocket_cols and 0 <= row < POCKET_ROWS_PER_BLOCK and 0 <= level < BLOCKS_HIGH):
+            raise ValueError(f"no position col {col}, row {row}, level {level} in a {self.columns}-column wall")
+        if self.numbering == "row":            # ICD-01: level x (2 x C) + row x C + col + 1
+            return level * (POCKET_ROWS_PER_BLOCK * self.pocket_cols) + row * self.pocket_cols + col + 1
+        column, k = divmod(col, POCKET_COLS_PER_BLOCK)    # ADR-0027: 12 x column + 6 x level + 3 x row + k + 1
+        return (POSITIONS_PER_COLUMN * column + POCKET_COLS_PER_BLOCK * POCKET_ROWS_PER_BLOCK * level
+                + POCKET_COLS_PER_BLOCK * row + k + 1)
+
+    def position(self, pocket_id: int) -> tuple[int, int, int]:
+        """(col, row, level) of a grid position: the inverse of `pocket_id`."""
+        if not 1 <= pocket_id <= self.positions:
+            raise ValueError(f"no position {pocket_id} in a {self.columns}-column wall")
+        n = pocket_id - 1
+        if self.numbering == "row":
+            return n % self.pocket_cols, n // self.pocket_cols % POCKET_ROWS_PER_BLOCK, n // (self.pocket_cols * POCKET_ROWS_PER_BLOCK)
+        column, n = divmod(n, POSITIONS_PER_COLUMN)
+        level, n = divmod(n, POCKET_COLS_PER_BLOCK * POCKET_ROWS_PER_BLOCK)
+        row, k = divmod(n, POCKET_COLS_PER_BLOCK)
+        return column * POCKET_COLS_PER_BLOCK + k, row, level
+
+    def from_icd01(self, pocket_id: int) -> int:
+        """This wall's id for the position ICD-01 section 2 numbers `pocket_id` on the three-column MVP. Every kept
+        position (trays, scratch, station) is in column 0, so it exists at every width (ADR-0027 section 6)."""
+        return self.pocket_id(*MVP_WALL.position(pocket_id))
+
+    def layout(self, layout: Layout) -> Layout:
+        """`layout`, whose ids are ICD-01's on the MVP (every layout in this file), renumbered for this wall."""
+        if self == MVP_WALL:
+            return layout
+        move = self.from_icd01
+        return Layout(f"{layout.name}, {self.columns} columns by {self.numbering}", {move(k): v for k, v in layout.roles.items()},
+                      tuple(move(k) for k in layout.station), tuple(move(k) for k in layout.trays))
+
+
+MVP_WALL = Wall()                      # 3 columns, ICD-01's numbering: what `Twin()` builds when told nothing
+
+
+def columns_from_travel(travel_mm: float | None) -> int:
+    """ADR-0027 section 6: the column count from the travel to the striker, `N = round((T - T2) / 216) + 2`, where T2
+    is the starter's travel (433 mm plus the 5 mm gap). Raises ValueError for what the ADR calls a fault: no trip
+    (`None`), a remainder beyond +/-10 mm, or a count outside 2 to 4. Proposed for the firmware's MEASURE_WALL (T-0169)
+    or the service (T-0170); the twin only measures."""
+    if travel_mm is None:
+        raise ValueError("no trip within four columns plus 20 mm: the cap is missing or the wall-end switch failed")
+    t2 = Wall(COLUMNS_MIN).striker_travel_mm
+    n = round((travel_mm - t2) / COLUMN_WIDTH_MM) + COLUMNS_MIN
+    remainder = travel_mm - t2 - (n - COLUMNS_MIN) * COLUMN_WIDTH_MM
+    if abs(remainder) > WALL_REMAINDER_FAULT_MM:
+        raise ValueError(f"travel {travel_mm:.2f} mm is {remainder:+.2f} mm from a whole number of columns")
+    if not COLUMNS_MIN <= n <= COLUMNS_MAX:
+        raise ValueError(f"travel {travel_mm:.2f} mm reads as {n} columns; a wall has {COLUMNS_MIN} to {COLUMNS_MAX}")
+    return n
 
 @dataclass
 class FaultRates:

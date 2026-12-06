@@ -182,11 +182,13 @@ def test_the_touch_bounds_are_icd03s_and_machine_cfgs():
     """The three TOUCH bounds the twin uses are read from machine.cfg (movetime.LIMITS); held equal to section 5."""
     over = row(STARTING, "`TOUCH` bound below a level's empty floor")[1]
     assert first_number(over) == M.LIMITS.touch_over
-    margin, below = (float(v) for v in re.findall(NUM, row(STARTING, "`TOUCH EXPECT=`")[1])[:2])
-    assert (margin, below) == (M.LIMITS.touch_margin, M.LIMITS.touch_below)
+    fast, back = (float(v) for v in re.findall(NUM, row(STARTING, "`TOUCH` from travel height")[1])[:2])
+    assert (fast, back) == (M.LIMITS.touch_fast, M.LIMITS.touch_back)
+    below = first_number(row(STARTING, "`TOUCH EXPECT=`")[1])
+    assert below == M.LIMITS.touch_below
     commands = section(ICD03, "1. Commands")
     assert f"more than {M.LIMITS.touch_over:.1f} mm `[assumed]` below this level's empty storage floor" in commands
-    assert f"to {M.LIMITS.touch_margin:.1f} mm `[assumed]` above `EXPECT`" in commands
+    assert f"at {M.LIMITS.touch_fast:g} mm/s `[assumed]` with the switch live" in commands
     assert f"at most {M.LIMITS.touch_below:.1f} mm `[assumed]` below `EXPECT`" in commands
 
 

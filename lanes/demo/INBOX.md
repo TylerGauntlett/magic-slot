@@ -38,3 +38,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0136: tube size tags and three exclusions updated in `components.json`; T-0127's "S1 replaced by S2" motor note is wrong → see `lanes/bom/findings/T-0136.md`
 - from T-0076: the panel's Home frame is the picture for the tower screen (T-0145) → see `lanes/app/findings/T-0076.md`
 - from T-0133 (review): the D2F hole datum is `[assumed]` and doubted; a click on a lever identifies nothing; `loose()` handles only two model kinds (T-0151) → see `lanes/demo/findings/T-0133.md`
+- from T-0142: the Pi's drawn position will move with T-0089; the Pi 4 drawing read (T-0111) also serves elec's T-0159 → see `lanes/elec/findings/T-0142.md`
+- from T-0155: show a column joining (T-0171, after cad's T-0167); the track belt is gone (T-0151 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0147: the mast cap and roller ride the top rail on the page; 137 instances of 56 parts, 49 meshes; the bearings have no `turns` block → see `lanes/cad/findings/T-0147.md`
+- from T-0069: `demo/build.py:1119` still requires a tray pop; the tray hold is now a magnet and lip → see `lanes/mech/findings/T-0069.md`
+- from T-0055: the page, the envelope and `nema17.py` still show a NEMA 17 on the reach (cad T-0168) → see `lanes/mech/findings/T-0055.md`

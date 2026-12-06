@@ -10,6 +10,12 @@ ADR-0013 are realised. ADR-0001 (stacked pockets, one suction picker) is unchang
 > below stand unchanged. Several details of the concept turned out not to be buildable as written; each carries a
 > note "*[2026-12-04, ADR-0016: …]*" or "*[2026-12-04, T-0065: …]*" beside it (added by T-0066). Where a note and
 > the older sentence disagree, the note is current.
+>
+> **Amended 2026-12-05 by [ADR-0027](ADR-0027-wall-grows-by-columns.md)** (Tyler's override O-5, T-0155): the wall
+> grows sideways only, one 1 × 2 column at a time, from a 2 × 2 starter. The concept's sentence "Each bin carries its
+> own length of X rail; a wall's rail is the bins' segments joined" **is back in force per column**: every column
+> carries its own length of both rails, and ADR-0016's note (1) beside it ("one bought rail per wall") no longer
+> holds. The base module's contents are budgeted in ADR-0027 section 5. Stacking a third level is out of scope.
 
 ## What Tyler asked for (2026-12-04, on seeing the first 3D demo)
 

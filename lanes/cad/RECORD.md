@@ -9,6 +9,18 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0805-worker-cad (T-0032). Decisions 1 to 3 rewritten by R-20261204-1506-worker-cad (T-0067)
 for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open above the pockets, track in the base.
 
+> **Status note (R-20261205-2131-synth, 2026-12-05).** Merged: T-0147. Drawn and in the blueprint: the mast cap with a two-bearing roller, drop-in sockets and end saddles, 800 mm rails, the 236 mm column (137 instances of 56 parts, 49 meshes; sweep 0 interferences). **ADR-0027 (merged the same run) cuts the rails into per-column pieces and moves sockets, stops and saddles into each column: T-0167, after mech's T-0166.** The cap, roller and column should survive. To draw next: the reach guide (T-0168, after T-0164); Amendment 4's tray hold after T-0165.
+
+> **Status note (R-20261205-1745-worker-cad, T-0147, 2026-12-05).** Tyler's override O-3 is drawn (ADR-0016 Amendment 2):
+> **a printed mast cap (new part `mast_cap`, P-012 proposed) carries a roller of two MR52ZZ bearings on a 2 × 10 mm pin
+> that runs in the top guide rail's bottom slot**, and the blueprint shows it riding along the rail with the track. Both
+> rails are 800 mm and **drop straight down into open sockets**: a 40 mm socket with ledge, pad, web, snap and stop in each
+> top end segment (T-0121's rib in the rear slot is gone), an end saddle with a stop in each end base. The column is
+> 236 mm. Checked in CI: the follower touches the rear lip over the whole track travel and nothing else, the cap sits in
+> the column's slots, the tower socket's printing gusset clears the lift screw by 4.8 mm. **A lid now carries 2.3 kg**
+> `[derived from assumed]` (limited at its centre; 3.5 kg on its rear edge). The top guide's lever as drawn is 202.6 mm,
+> not 240, so the follower's give uses 0.54 of TH-H2 (was "under half"): finding T-0147.
+
 > **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0124 (the covers, O-1). Review: sensor seats are not drawn (after T-0071); the lid boss sits 1 mm from Amendment 2's socket and the lid's load limit is nearer 2.2 kg (T-0147 amended; ADR-0018 is amended by T-0153).
 
 > **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0112. The retriever is in the manifest as 19 `designed` envelopes riding their axes (93 instances of 50 parts, 43 meshes); a part file that is not in the manifest now fails the build. Still boxes the real parts must fit inside, not the parts. Next: T-0147 (the top-rail roller and sockets), T-0124 (covers, back in the queue), T-0144 (the screen's frame).

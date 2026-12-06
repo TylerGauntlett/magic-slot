@@ -168,7 +168,7 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
 - Each check bites: `demo/tests/test_components.py` (25 tests), each breaking a copy of the inventory. Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- 46 of 79 envelopes rest on a looked-up page (`[verified`); 33 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
+- 49 of 82 envelopes rest on a looked-up page (`[verified`); 33 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 

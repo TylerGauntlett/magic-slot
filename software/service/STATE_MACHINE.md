@@ -1,6 +1,6 @@
 # The service's pick-and-place state machine
 
-Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149). Owner: `app`. Incremental tier: detail under the app lane's headline
+Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149; so do a failed status or sensor read and a cancelled call since T-0156). Owner: `app`. Incremental tier: detail under the app lane's headline
 decisions, reviewed by the synthesizer.
 
 The firmware can move, grip and touch, but it cannot decide anything from what it has just measured (finding
@@ -111,18 +111,22 @@ journal says it is in the air.
 
 ## 4. States and transitions
 
-`IDLE` holds nothing and is the only state a cycle starts from. `JAMMED` and `LOOSE` wait for a person and survive a restart. `FAULT` waits for a person to look at the machine itself (a cup switch that cannot be trusted, a failed `HOME`, recovery that kept failing, no answer from the firmware); it is not kept across a restart, because the restart's own `HOME` and touches find the same fault again (T-0105, confirmed by T-0141: `test_a_restart_with_the_switch_still_broken_comes_up_in_fault`). If the person repaired the machine and then restarted the service instead of saying so, the restart finishes the cycle as any restart does (`test_a_restart_in_fault_with_the_switch_working_again_finishes_the_move`; why, in finding T-0141). No motion error reaches the caller from start-up, recovery or a person's answer: each ends in one of these states (T-0141). Nor does an exception that is not the firmware's answer (a timeout, a dropped Moonraker connection, anything else a command raises): `motion.Link` turns it into a `LinkError`, and it ends in `FAULT` (`link_lost`) on every path (T-0149).
+`IDLE` holds nothing and is the only state a cycle starts from. `JAMMED` and `LOOSE` wait for a person and survive a restart. `FAULT` waits for a person to look at the machine itself (a cup switch that cannot be trusted, a failed `HOME`, recovery that kept failing, no answer from the firmware); it is not kept across a restart, because the restart's own `HOME` and touches find the same fault again (T-0105, confirmed by T-0141: `test_a_restart_with_the_switch_still_broken_comes_up_in_fault`). If the person repaired the machine and then restarted the service instead of saying so, the restart finishes the cycle as any restart does (`test_a_restart_in_fault_with_the_switch_working_again_finishes_the_move`; why, in finding T-0141). No motion error reaches the caller from start-up, recovery or a person's answer: each ends in one of these states (T-0141). Nor does an exception that is not the firmware's answer (a timeout, a dropped Moonraker connection, anything else a command raises): `motion.Link` turns it into a `LinkError`, and it ends in `FAULT` (`link_lost`) on every path (T-0149). Since T-0156 the same holds for the two status reads the service makes of Moonraker (`homed`, `last_probe_z`: `link_lost`), for the Pi's own sensors (the vacuum sensor on I2C, the three tray switches, the camera: `sensor_failed`), and for a call that was cancelled (`asyncio.CancelledError`: `cancelled`, after which the cancellation goes on to the caller). Section 10 lists exactly what is wrapped.
 
 | From | Signal | To | When | What the service does | Checked by |
 | --- | --- | --- | --- | --- | --- |
 | `BOOT` | `journal_empty` | `IDLE` | Service start, no cycle recorded | Rebuild `placement` by replay (ICD-05 3.3); forget the three tray heights; `HOME` | `test_intake_ends_when_the_feed_pile_is_empty` |
 | `BOOT` | `home_failed` | `FAULT` | Service start, no cycle recorded, and `HOME` fails | Nothing more is sent; the app asks a person to look | `test_a_home_that_fails_at_start_up_ends_in_fault` |
 | `BOOT` | `link_lost` | `FAULT` | Service start, no cycle recorded, and `HOME` gets no answer (a timeout, a dropped connection) | Nothing more is sent; the app says the machine is not answering | `test_no_answer_to_the_home_at_start_up_ends_in_fault` |
+| `BOOT` | `cancelled` | `FAULT` | Service start, no cycle recorded, and the task running start-up is cancelled during `HOME` | Nothing more is sent; the cancellation goes on to the caller, so no `Machine` is returned; the next start begins again from the journal | `test_a_cancelled_home_at_start_up_ends_in_fault_and_a_restart_comes_up` |
 | `BOOT` | `journal_found` | `RECOVER` | Service start, a cycle is recorded | Go to section 7 | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `IDLE` | `start` | `TO_SRC` | A job asks for a cycle; all trays seated; neither pocket suspect (or the cycle is a `reverify`/`resolve`, or forced by a person) | `HOME` first if the firmware is not homed (idle release) or a probe error is pending; `GOTO_POCKET src`, `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty`, `test_a_job_after_an_idle_park_sends_home_first` |
 | `IDLE` | `refused_suspect` | `IDLE` | Source or destination is suspect | Refuse; the job gets `suspect` | `test_rule4_a_suspect_pocket_is_not_picked_from_or_filed_onto` |
 | `IDLE` | `tray_open` | `TRAY_OPEN` | A tray switch opens, or reads open before a cycle (a tray whose latch missed) | Forget that tray pocket's height; refuse cycles | `test_a_tray_open_stops_cycles_and_forgets_that_piles_height`, `test_a_tray_that_did_not_latch_is_read_from_its_switch_and_stops_cycles` |
 | `TRAY_OPEN` | `trays_seated` | `IDLE` | All trays seated again | none | `test_a_tray_open_stops_cycles_and_forgets_that_piles_height` |
+| `IDLE` | `sensor_failed` | `FAULT` | Reading a tray's seated switch before a cycle raised (`motion.SensorError`) | Nothing is sent; no tray can be trusted; the job gets `fault`; the app says which read failed | `test_a_tray_switch_read_that_raises_ends_in_fault` |
+| `TRAY_OPEN` | `sensor_failed` | `FAULT` | The same, with a tray already read open | As above | `test_a_tray_switch_read_that_raises_with_a_tray_already_open_ends_in_fault` |
+| `IDLE` | `cancelled` | `FAULT` | The job was cancelled while the tray switches were read | Nothing is sent; the cancellation goes on to the caller | `test_a_tray_switch_read_that_raises_ends_in_fault` |
 | `TO_SRC` | `touch_ok` | `GRIP` | Touch is `match` or `unknown`; or `mismatch` on the feed tray (mark the pocket that received its last card, carry on); or any height during `reverify`/`resolve`/forced | Write journal `picking` with the measured height; `GRIP`; `LIFT` | `test_retrieve_digs_delivers_and_restores`, `test_rule3_feed_pile_low_marks_where_its_last_card_went` |
 | `TO_SRC` | `touch_mismatch` | `IDLE` | `mismatch` (or an unexpected `floor`) on a catalogued pocket | `LIFT` without gripping; mark the source **and the pocket that received the last card taken from it** suspect (`height_mismatch`); job gets `suspect` | `test_rule3_source_low_marks_the_source_and_the_last_receiver` |
 | `TO_SRC` | `touch_mouth` | `IDLE` | `mouth` | `LIFT`; mark the source suspect (`jam`); job gets `jam_at_source` | `test_jam_found_at_a_source_marks_it_and_moves_nothing` |
@@ -138,7 +142,8 @@ journal says it is in the air.
 | `CARRY` | `travel` | `TO_DST` | `transfer`, or the photo is already in the journal | `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_retrieve_digs_delivers_and_restores` |
 | `CARRY` | `motion_error` | `RECOVER` | `GOTO_STATION` failed | Section 7 | `test_station_move_refused_with_the_card_held_resumes_through_recovery` |
 | `STATION` | `identified` | `TO_DST` | ICD-06 returns a printing above its threshold | The planner chooses the destination; journal the printing and destination; `GOTO_POCKET dst`; check vacuum; `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty` |
-| `STATION` | `unidentified` | `TO_DST` | No match, low confidence, or the camera failed | Destination becomes the reject tray; journal it | `test_a_card_the_camera_cannot_identify_goes_to_the_reject_tray` |
+| `STATION` | `unidentified` | `TO_DST` | No match, low confidence, or no card in the picture (a camera read that *raises* is `motion_error` below) | Destination becomes the reject tray; journal it | `test_a_card_the_camera_cannot_identify_goes_to_the_reject_tray` |
+| `STATION` | `motion_error` | `RECOVER` | `LIGHTS`, the vacuum read or the camera raised (T-0156; the camera's own failure is a `SensorError`) | Section 7; the lights are switched off first if they can be | `test_the_camera_raising_at_the_station_with_the_card_held_ends_in_fault` |
 | `STATION` | `vacuum_lost` | `LOOSE` | No vacuum at the station | Section 5, loose card | `test_a_card_dropped_on_the_way_to_the_photo_is_noticed_at_the_station` |
 | `TO_DST` | `placed` | `IDLE` | Vacuum still present above the destination; touch is `match` | `RELEASE`; `LIFT`; write the cycle's transaction (section 3) | `test_retrieve_digs_delivers_and_restores` |
 | `TO_DST` | `placed_mismatch` | `IDLE` | Touch is `mismatch` | `RELEASE`; `LIFT`; mark the destination suspect (`height_mismatch`); if it read high, mark the source too (not the feed tray) and lower the source's stored height by the extra cards; write the transaction. Then the job applies section 5 | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
@@ -159,6 +164,7 @@ journal says it is in the air.
 | `LOOSE` | `person_confirmed` | `IDLE` | The person has looked for the card | Clear the journal; `HOME` | `test_a_card_dropped_in_transit_is_noticed_before_the_place` |
 | `LOOSE` | `home_failed` | `FAULT` | The person has looked for the card, and the `HOME` after it fails | The journal stays cleared (the answer is kept); nothing more is sent | `test_a_home_that_fails_after_a_loose_card_is_confirmed_ends_in_fault` |
 | `LOOSE` | `link_lost` | `FAULT` | The person has looked for the card, and the `HOME` after it gets no answer | The journal stays cleared (the answer is kept); nothing more is sent | `test_no_answer_to_the_home_after_a_loose_card_is_confirmed_ends_in_fault` |
+| `LOOSE` | `cancelled` | `FAULT` | The same, and the call is cancelled instead | As above; the cancellation goes on to the caller | `test_a_cancelled_home_after_a_loose_card_is_confirmed_ends_in_fault` |
 | `RECOVER` | `nothing_in_flight` | `IDLE` | No journal row | `HOME` | `test_motion_error_before_anything_is_gripped_just_rehomes` |
 | `RECOVER` | `still_waiting` | `JAMMED` | Journal phase is `jammed` | `HOME`; show the prompt again | `test_jam_waits_for_a_person_then_logs_the_move` |
 | `RECOVER` | `still_waiting` | `LOOSE` | Journal phase is `loose` | `HOME`; show the prompt again | `test_a_card_dropped_in_transit_is_noticed_before_the_place` |
@@ -167,7 +173,9 @@ journal says it is in the air.
 | `RECOVER` | `home_failed` | `FAULT` | `HOME` failed (ICD-03 section 3 b): Klipper has switched the motors off | Nothing more is sent; the job gets `fault`; the app asks a person to look | `test_a_failed_home_stops_until_a_person_clears_it` |
 | `RECOVER` | `motion_error` | `RECOVER` | A command of recovery itself failed (a probe while looking for the card), and the firmware answered | Section 7 again from the journal, with this error; at most 3 errors in a row [assumed], counting the one that started recovery | `test_a_refusal_while_recovery_searches_for_the_card_searches_again` |
 | `RECOVER` | `recovery_failed` | `FAULT` | 3 motion errors in a row [assumed], counting the one that started recovery, none of them a failed switch, a failed `HOME` or no answer | Nothing more is sent; a card on the cup stays there, pump on; the journal is kept | `test_recovery_that_keeps_failing_stops_in_fault_with_the_card_held`, `test_three_errors_in_a_row_count_the_one_that_started_recovery` |
-| `RECOVER` | `link_lost` | `FAULT` | A command got no answer (`motion.LinkError`: the service's timeout per command, a dropped Moonraker connection, any exception that is not the firmware's reply), in the cycle that started recovery or in recovery itself; at a restart; after a person cleared a fault too soon | Nothing more is sent; whether the command ran is unknown; a card on the cup stays there, pump on; the journal is kept; the app says the machine is not answering. `fault_cleared` once it answers again runs section 7 from the journal | `test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`, `test_a_restart_with_no_answer_comes_up_in_fault_with_the_journal_kept`, `test_no_answer_to_the_home_after_an_idle_park_ends_in_fault`, `test_any_other_exception_from_a_command_is_no_answer_too` |
+| `RECOVER` | `link_lost` | `FAULT` | A command got no answer (`motion.LinkError`: the service's timeout per command, a dropped Moonraker connection, any exception that is not the firmware's reply), in the cycle that started recovery or in recovery itself; at a restart; after a person cleared a fault too soon | Nothing more is sent; whether the command ran is unknown; a card on the cup stays there, pump on; the journal is kept; the app says the machine is not answering. `fault_cleared` once it answers again runs section 7 from the journal | `test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`, `test_a_restart_with_no_answer_comes_up_in_fault_with_the_journal_kept`, `test_no_answer_to_the_home_after_an_idle_park_ends_in_fault`, `test_any_other_exception_from_a_command_is_no_answer_too`, `test_no_answer_to_the_homed_read_during_intake_ends_in_fault`, `test_no_answer_to_the_touch_height_read_with_a_card_held_ends_in_fault`, `test_no_answer_to_the_touch_after_a_jam_is_cleared_ends_in_fault`, `test_no_answer_to_the_confirming_touch_ends_in_fault_with_both_pockets_suspect` |
+| `RECOVER` | `sensor_failed` | `FAULT` | A read of the Pi's own sensors raised (`motion.SensorError`: the vacuum sensor, the camera), in the cycle that started recovery or in recovery itself | As `link_lost`; the app names the sensor (`LinkError.command`). The firmware may be fine, but without the vacuum the service cannot tell whether a card is on the cup, and without the camera it cannot file one | `test_the_camera_raising_at_the_station_with_the_card_held_ends_in_fault`, `test_the_vacuum_read_raising_over_the_destination_ends_in_fault` |
+| `RECOVER` | `cancelled` | `FAULT` | The call was cancelled (`asyncio.CancelledError`, a `BaseException`, which `except Exception` would pass), in a cycle or in recovery | As `link_lost`: whether the command ran is unknown; the journal is kept; then the cancellation goes on to the caller, so the cancelled task ends cancelled. `fault_cleared` resumes from the journal; the app may call it without a person, since nothing physical went wrong | `test_a_cancelled_command_ends_in_fault_and_the_cancellation_reaches_the_caller`, `test_a_cancelled_job_in_an_asyncio_task_ends_cancelled` |
 | `FAULT` | `person_repaired` | `RECOVER` | The person says the machine is fixed | Section 7 again, `HOME` first | `test_a_touch_that_never_trips_stops_the_machine_until_a_person_fixes_the_switch`, `test_a_failed_home_stops_until_a_person_clears_it` |
 | `RECOVER` | `card_in_source_mouth` | `JAMMED` | After `HOME`, the source reads `mouth` | Mark the source suspect (`jam`); journal `jammed` | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `RECOVER` | `card_at_source` | `IDLE` | The source reads its height from before the pick | Clear the journal; nothing happened | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
@@ -183,6 +191,8 @@ Specified here but not in the model, because the model runs one command at a tim
 | A tray opens while a card is on the cup and that tray's pocket is the next one to be touched | Hold above it with the pump on and prompt "close the tray". Never lower into a tray pocket whose switch is open: there is no pile and no floor under the cup. No time limit for the MVP (judgment call in the finding) |
 | A tray opens during a cycle that does not use it | Finish the cycle, then `TRAY_OPEN` |
 | A firmware command does not return | The service's own timeout per command [assumed 30 s; T-0015 could not find Moonraker's] raises `TimeoutError`; `motion.Link` turns it into `LinkError`, then the `motion_error` path ends in `FAULT` (`link_lost`). The model checks the path, not the timer (`test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`) |
+| A status read does not return (`toolhead.homed_axes`, `_CC.touch_z`) | The same timeout and the same path: `LinkError`, `FAULT` (`link_lost`) (T-0156; `test_no_answer_to_the_homed_read_during_intake_ends_in_fault`) |
+| A Pi sensor read raises (vacuum on I2C, a tray switch, the camera) | `SensorError`, `FAULT` (`sensor_failed`) (T-0156). How long the service waits on each before it raises is the real driver's; the model raises at once |
 
 ## 5. Rules for doubt
 
@@ -280,15 +290,18 @@ firmware forgets its position. What the service knows is the journal row.
    after 3 in a row [assumed] that are neither of the two above, stop in `FAULT` (`recovery_failed`). The 3 include
    the error that started recovery, whether that was a cycle's, a restart's or none (T-0149). A command that got no
    answer at all (a timeout, a dropped connection: `link`) stops in `FAULT` (`link_lost`) at once, wherever it
-   happens, since whether it ran is unknown. The journal is kept consistent at every step, so starting again is
+   happens, since whether it ran is unknown. So does a failed read of the Pi's own sensors (`sensor_failed`) and a
+   cancelled call (`cancelled`; the cancellation then goes on to the caller) (T-0156). The journal is kept consistent at every step, so starting again is
    always safe (T-0141).
 
    **A card on the cup in `FAULT` is held, pump on, with no time limit** (T-0149, judgment call in its finding). The
    firmware never releases the motors or parks while the pump runs (ICD-03 section 4), and the service sends nothing
    until a person answers. A limit would have nowhere safe to put the card: after `switch_failed` the head has homed
-   to the well, after `home_failed` it cannot move, after `link_lost` it cannot be told to, and after
+   to the well, after `home_failed` it cannot move, after `link_lost` or `cancelled` it cannot be told to (or was
+   told to stop), after `sensor_failed` it cannot tell where the card is, and after
    `recovery_failed` what keeps being refused may be the very move a release needs. Releasing there drops the card
-   into the base. Whether the pump may run that long is B-001's to measure [assumed: continuous duty];
+   into the base. Whether the pump may run that long is B-002's to measure (the pick rig, where the pump is; T-0161
+   adds the continuous-run step) [assumed: continuous duty];
    `test_a_card_held_in_fault_stays_on_the_cup_with_the_pump_on_until_a_person_answers`.
 1. If the journal is empty: `HOME`, done. Nothing was in the air.
 2. If the phase is `jammed` or `loose`: `HOME` and show the same prompt again.
@@ -332,7 +345,7 @@ homing sequence, not this state machine.
 | `missed`, `jam_at_source` | Nothing moved; the pocket is marked | Re-plan; tell the user |
 | `jam`, `loose` | The machine is waiting for a person | Pause the job; resume after the prompt |
 | `tray_open` | A tray is out | Wait |
-| `fault` | Recovery ran and could not finish the cycle | Read the state: `IDLE` → re-plan; `FAULT` → pause and ask a person to look at the machine, naming the cause (`switch_failed`, `home_failed`, `recovery_failed`, `link_lost`; `fault_cleared` when done); otherwise as `jam`/`loose` |
+| `fault` | Recovery ran and could not finish the cycle | Read the state: `IDLE` → re-plan; `FAULT` → pause and ask a person to look at the machine, naming the cause (`switch_failed`, `home_failed`, `recovery_failed`, `link_lost`, `sensor_failed`, `cancelled`; `fault_cleared` when done; after `cancelled` nothing physical went wrong and the app may call it itself); otherwise as `jam`/`loose` |
 
 The planner must also: offer a second pocket with every intake (rule 6); keep the two scratch pockets and one
 storage pocket empty and trusted between jobs; never plan a move that returns a card to the pocket it just left;
@@ -383,9 +396,19 @@ does at those rates, nothing about the real machine. [measured: T-0105 run, `pyt
 - The "specified but not in the model" table of section 4 still holds: the model runs one command at a time.
 - `TOUCH EXPECT=` is not sent (section 1). When it is (after T-0137 and T-0140), a "No trigger" under `EXPECT` means
   `HOME` and touch again without it, and only a second one means `FAULT`; `switch_failed` then gains that condition.
-- `link_lost` covers every exception a motion command raises that is not the firmware's answer, a bug in the client
-  included. The camera (`visible_printing`, ICD-06) and the tray switches are not motion commands and are not
-  wrapped: an exception from them still escapes, as before (T-0149 finding, proposed task).
+- What `motion.Link` wraps (T-0149, T-0156), and the cause each ends in. Any exception that is not the firmware's
+  answer (`MotionError`), a bug in the client included, counts; `asyncio.CancelledError` counts too (`cancelled`).
+
+  | Read or command | Served by | Cause |
+  | --- | --- | --- |
+  | Every ICD-03 section 1 command (`twin.COMMANDS`) | Moonraker | `link_lost` |
+  | `homed` (`toolhead.homed_axes`), `last_probe_z` (`_CC.touch_z`) | Moonraker (ICD-03 section 2) | `link_lost` |
+  | `vacuum_ok` | the Pi's I2C bus (ICD-03 section 2, ICD-02 section 3) | `sensor_failed` |
+  | `tray_seated` | the Pi's GPIO (ICD-02) | `sensor_failed` |
+  | `visible_printing` | the camera (ICD-06) | `sensor_failed` |
+
+  Not wrapped: `KeyboardInterrupt` and `SystemExit` (the process is ending; the journal makes the restart safe),
+  and exceptions from the service's own code and the catalog database, which are bugs, not the machine.
 - A restart does not know it was in `FAULT` (no journal phase for it, a judgment call in finding T-0141). Once the
   cover loop of ADR-0018 exists, no recovery move starts while a cover is off, which is what keeps a restart from
   moving the machine with a person's hand inside; until then, a person who restarts the service is taken to want it

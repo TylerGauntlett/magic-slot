@@ -37,3 +37,7 @@ The eight screens are sketched (T-0076) and use data the service API does not of
 
 - Building the app (the shell is the next task)
 - Sign-in and remote access (ADR-0011)
+
+## Amendment (R-20261205-1809-synth, 2026-12-05)
+
+From T-0149 (merged): the service has a fourth fault cause, `link_lost` (no answer from the controller). ICD-04's fault attention kind must carry the cause, and the screens need a prompt for it.

@@ -3,12 +3,12 @@ id: T-0062
 title: Plan whole decks with copy choice on a realistic collection
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 depends_on: []
 needs: none
 outputs: [software/planner_sim/, lanes/app/findings/T-0062.md]
-claimed_by:
+claimed_by: R-20261205-1826-worker-app
 ---
 
 ## Goal

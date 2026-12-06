@@ -95,6 +95,11 @@ class Pocket:
     tray: bool = False     # the pile sits on a pull-out front tray (ADR-0015 addendum 2)
 
     @property
+    def column(self) -> int:
+        """ADR-0027's column (one bin wide, 216 mm) this pocket is in: 0 at the tower."""
+        return self.col // P.POCKET_COLS_PER_BLOCK
+
+    @property
     def xyz(self) -> tuple[float, float, float]:
         """Motion frame (ICD-01 sections 1 and 2): X along the track from the well centre, Y along the beam from its
         corridor end (row 0 is the rear row), Z the lift position that puts the empty cup on this level's empty storage
@@ -123,8 +128,11 @@ class Pocket:
 
 
 def default_pockets(roles: dict[int, str] | None = None, capacity: int = P.POCKET_CAPACITY,
-                    layout: P.Layout | None = None, with_station: bool = False) -> list[Pocket]:
+                    layout: P.Layout | None = None, with_station: bool = False, wall: P.Wall | None = None) -> list[Pocket]:
     """The MVP wall: 9 columns x 2 rows x 2 levels = 36 grid positions, numbered from 1 as ICD-01 section 2 does.
+
+    With a `wall` (ADR-0027, T-0163): that many columns (2 to 4: 24, 36 or 48 positions), numbered as it says. The
+    layout's ids are ICD-01's on the MVP and are renumbered for the wall (`Wall.layout`); the list is in id order.
 
     With a `layout`: its roles, its trays, and its two station positions left out, because they are not pockets
     (nothing can be stored or addressed there). `with_station=True` keeps them, with role "station", for drawing.
@@ -132,36 +140,48 @@ def default_pockets(roles: dict[int, str] | None = None, capacity: int = P.POCKE
     """
     if layout is None:
         layout = P.Layout("custom", roles) if roles is not None else P.DEFAULT_LAYOUT
-    pockets, pid = [], 1
-    for level in range(P.BLOCKS_HIGH):
-        for row in range(P.POCKET_ROWS_PER_BLOCK):
-            for col in range(P.BLOCKS_WIDE * P.POCKET_COLS_PER_BLOCK):
-                role = "station" if pid in layout.station else layout.roles.get(pid, "storage")
-                if role != "station" or with_station:
-                    pockets.append(Pocket(pid, f"L{level}-R{row}-C{col}", role, capacity, col, row, level, tray=pid in layout.trays))
-                pid += 1
+    wall = wall or P.MVP_WALL
+    layout = wall.layout(layout)
+    pockets = []
+    for pid in range(1, wall.positions + 1):
+        col, row, level = wall.position(pid)
+        role = "station" if pid in layout.station else layout.roles.get(pid, "storage")
+        if role != "station" or with_station:
+            pockets.append(Pocket(pid, f"L{level}-R{row}-C{col}", role, capacity, col, row, level, tray=pid in layout.trays))
     return pockets
 
 
 FAULTS = ("missed", "double", "jam", "blocked", "unseated", "no_trigger")
 _NEW_FAULTS = ("blocked", "unseated", "no_trigger")     # drawn only when their rate is not zero, so older seeded runs keep their random stream
 COMMANDS = ("home", "park", "goto_pocket", "goto_station", "touch", "grip", "release", "lift", "lights", "set_pocket_offset",
-            "tray_release")
-PROPOSED_COMMANDS = ()   # in the twin but not yet in ICD-03 section 1 (none since T-0104). test_icd.py holds the lists together
+            "tray_release", "measure_wall")
+PROPOSED_COMMANDS = ("measure_wall",)   # in the twin but not yet in ICD-03 section 1: MEASURE_WALL, ADR-0027 section 6 (fw, T-0169).
+                                         # test_icd.py holds the lists together
 
 
 class Twin:
-    def __init__(self, pockets: list[Pocket] | None = None, params: P.Params | None = None, layout: P.Layout | None = None):
+    def __init__(self, pockets: list[Pocket] | None = None, params: P.Params | None = None, layout: P.Layout | None = None,
+                 wall: P.Wall | None = None, columns: int | None = None):
+        """`wall` (or just `columns`, numbered as `wall` or ICD-01 says) sets the width and numbering (ADR-0027, T-0163);
+        left out, the MVP as ICD-01 numbers it. A `layout` is given in ICD-01's MVP ids and renumbered for the wall."""
         self.params = params or P.Params(faults=P.FaultRates())
+        wall = wall or P.MVP_WALL
+        if columns is not None:
+            wall = P.Wall(columns, wall.numbering)
+        self.wall = wall
         if layout is None:                # bare pockets (the call from before T-0063): whatever they are, no station
-            layout = P.DEFAULT_LAYOUT if pockets is None else P.Layout("custom", {p.pocket_id: p.role for p in pockets},
-                                                                       trays=tuple(p.pocket_id for p in pockets if p.tray))
-        self.layout = layout
-        self.pockets: dict[int, Pocket] = {p.pocket_id: p for p in (pockets or default_pockets(layout=layout))}
+            if pockets is None:
+                layout = P.DEFAULT_LAYOUT
+            elif wall != P.MVP_WALL:
+                raise ValueError("bare pockets carry their own numbering: give a layout with a wall")
+            else:
+                layout = P.Layout("custom", {p.pocket_id: p.role for p in pockets}, trays=tuple(p.pocket_id for p in pockets if p.tray))
+        self._icd01_layout = layout       # as given, in ICD-01's MVP ids: kept so the wall can change between runs
+        self.layout = wall.layout(layout)
+        self.pockets: dict[int, Pocket] = {p.pocket_id: p for p in (pockets or default_pockets(layout=layout, wall=wall))}
         self.rng = random.Random(self.params.seed)
         self.homed = False
         self.probe_locked = False         # a TOUCH failed and left the lift's frame shifted: motion refuses E_NOT_HOMED until HOME (T-0109)
-        self.crash_mm = 0.0               # ground truth: how far the last TOUCH EXPECT='s fast move was driven past what it met
         self.at: int | None = None        # pocket the head is over; None = in the well, or over the station
         self.at_station = False           # head holding the cup over the photo station
         self.lit = False                  # station lights on
@@ -191,6 +211,10 @@ class Twin:
         self.events: list[tuple] = []     # ground truth log: (kind, pocket_id, card uids)
         self._forced: list[str] = []
         self._next_uid = 1
+        self.seams_mm: list[float] = [0.0] * wall.columns   # ground truth: what each column's right-hand joint (the last: to the
+                                                             # cap) adds to the travel to the striker (tests set it; ADR-0027 section 2)
+        self.detached: list[dict] = []    # ground truth: columns taken off, with their cards (`remove_column`)
+        self.wall_travel_mm: float | None = None   # what the last MEASURE_WALL read; None before one, or when nothing tripped
         self._check_reach()
 
     # ---- setup and ground truth (tests only) ---------------------------------------------------
@@ -245,6 +269,80 @@ class Twin:
         self.trays[pocket_id] = P.TRAY_UNSEATED_MM if missed else 0.0
         self.events.append(("tray_unseated" if missed else "tray_seated", pocket_id, ()))
         return not missed
+
+    # ---- the wall grows or shrinks between runs (ADR-0027 section 3; T-0163). A person's acts, like `pull_tray` -----------
+
+    wall_closed = True                    # ground truth: the end cap is on (False while a person has it off)
+
+    def add_column(self, column: dict | None = None) -> None:
+        """A person adds a column at the right-hand end and puts the cap back (ADR-0027 section 3, steps 1 to 5): a new,
+        empty one, or one taken off earlier (`column`, from `detached`, cards and all). The motors lose their hold when
+        the cover loop opens, so the twin is not homed after; the service homes and runs `measure_wall`.
+
+        The new grid positions get this wall's numbering. By column (ADR-0027) every existing pocket keeps its id and its
+        saved offset; by row (ICD-01 today) every pocket on the wall is renumbered and the firmware's saved offsets, kept
+        by id, now point at other pockets: the reason the ADR numbers by column."""
+        self._person_changes_wall(self.wall.columns + 1)
+        new = P.Wall(self.wall.columns + 1, self.wall.numbering)
+        cards = column["stacks"] if column else {}
+        if column:
+            self.detached.remove(column)
+        self._rebuild(new, keep=lambda c: c, added={new.columns - 1: cards})
+        self.seams_mm.append(column["seam_mm"] if column else 0.0)
+
+    def remove_column(self, column: int | None = None) -> dict:
+        """A person takes a column off (the last, or a middle one, the ones to its right pushed up against the rest) and
+        puts the cap back. Its cards go with it: they are in no pocket of the machine and not lost (`detached`). Column 0
+        and 1 are the starter and do not come off. Returns the detached column, for `add_column`."""
+        n = self.wall.columns
+        column = n - 1 if column is None else column
+        if not P.COLUMNS_MIN <= column < n:
+            raise ValueError(f"column {column} cannot come off a {n}-column wall: 0 and 1 are the starter")
+        self._person_changes_wall(n - 1)
+        taken = {(p.col % P.POCKET_COLS_PER_BLOCK, p.row, p.level): list(p.stack)
+                 for p in self.pockets.values() if p.column == column and p.stack}
+        if any(p.lodged for p in self.pockets.values() if p.column == column):
+            raise ValueError(f"column {column} has a card lodged in a mouth: clear it first")
+        out = {"stacks": taken, "seam_mm": self.seams_mm[column]}
+        self.detached.append(out)
+        del self.seams_mm[column]
+        self._rebuild(P.Wall(n - 1, self.wall.numbering), keep=lambda c: None if c == column else c - (c > column), added={})
+        self.events.append(("column_removed", None, tuple(c.uid for s in taken.values() for c in s)))
+        return out
+
+    def _person_changes_wall(self, columns: int) -> None:
+        if not P.COLUMNS_MIN <= columns <= P.COLUMNS_MAX:
+            raise ValueError(f"a wall has {P.COLUMNS_MIN} to {P.COLUMNS_MAX} columns (ADR-0027), not {columns}")
+        if self.x_mm != 0.0 or self.down or self.held:
+            raise ValueError("park the retriever in the tower with an empty cup first (ADR-0027 section 3, step 1)")
+
+    def _rebuild(self, wall: P.Wall, keep, added: dict) -> None:
+        """Lay the pockets out again for `wall`. `keep(column)` is where an old column now is (None: gone); `added` maps a
+        new column to the stacks it arrives with, keyed (k, row, level). Stacks, lodged cards and the ground-truth
+        misplacement move with their bins; the firmware's saved offsets stay with their ids."""
+        old = list(self.pockets.values())
+        old_wall, old_trays, moved_misplaced = self.wall, self.trays, {}
+        self.wall, self.layout = wall, wall.layout(self._icd01_layout)
+        self.pockets = {p.pocket_id: p for p in default_pockets(layout=self._icd01_layout, wall=wall,
+                                                                capacity=next(iter(self.pockets.values())).capacity)}
+        here = {(p.col, p.row, p.level): p for p in self.pockets.values()}
+        for p in old:
+            c = keep(p.column)
+            if c is None:
+                continue
+            q = here[(c * P.POCKET_COLS_PER_BLOCK + p.col % P.POCKET_COLS_PER_BLOCK, p.row, p.level)]
+            q.stack, q.lodged = p.stack, p.lodged
+            if p.pocket_id in self.misplaced:
+                moved_misplaced[q.pocket_id] = self.misplaced[p.pocket_id]
+        for c, stacks in added.items():
+            for (k, row, level), cards in stacks.items():
+                here[(c * P.POCKET_COLS_PER_BLOCK + k, row, level)].stack = list(cards)
+        self.misplaced = moved_misplaced
+        self.trays = {wall.pocket_id(*old_wall.position(t)): out for t, out in old_trays.items()}   # trays are in column 0
+        self.homed, self.at, self.at_station, self.over_pocket, self.lit = False, None, False, False, False
+        self.wall_travel_mm = None
+        self.events.append(("wall_changed", None, ()))
+        self._check_reach()
 
     def power_loss(self) -> None:
         """Mains goes. Pump and valve drop out, so a held card falls where the head is: onto the stack if the cup was
@@ -331,28 +429,56 @@ class Twin:
         (ICD-03 section 6). Kept across a power loss, as the firmware's saved variables are. Moves nothing. Like
         machine.cfg it takes any grid position, the station's included."""
         self._command()
-        if not 1 <= pocket_id <= 2 * P.BLOCKS_WIDE * P.POCKET_COLS_PER_BLOCK * P.BLOCKS_HIGH:
+        if not 1 <= pocket_id <= self.wall.positions:
             raise MotionError("E_UNKNOWN_POCKET", str(pocket_id))
         if abs(dx) > P.MAX_POCKET_OFFSET_MM or abs(dy) > P.MAX_POCKET_OFFSET_MM:
             raise MotionError("E_BAD_PARAMETER", "offset beyond max_offset")
         self.offsets[pocket_id] = (float(dx), float(dy))
 
+    def measure_wall(self) -> float | None:
+        """MEASURE_WALL (proposed, ADR-0027 section 6; not in ICD-03 yet, fw T-0169): from the well, drive the cart right
+        at the track's homing speed until its wall-end switch meets the striker in the end cap, then back to the well.
+        Returns the travel `T` in mm from the well (motion X), what the firmware would report; `params.columns_from_travel`
+        turns it into the count. Returns None when nothing trips within four columns' travel plus 20 mm (no cap): the
+        ADR calls that a fault, and the service raises it, so the twin invents no `E_` name for it.
+
+        The head is drawn home along the beam first and the lift stays at its level. Refused like any travel before
+        HOME or with the head down, and with the pump on (`E_CARD_HELD`, as TRAY_RELEASE): the ADR runs it after HOME
+        with an empty cup. Ground truth: the striker sits at the wall's nominal travel plus the gap, plus what every
+        joint adds (`seams_mm`) and the rack's backlash, met from the same side every time."""
+        self._command()
+        self._need_ready_to_travel()
+        if self.pump:
+            raise MotionError("E_CARD_HELD")
+        lim = M.LIMITS
+        self._moves((0.0, 0.0, self.level))                       # to the well, head home: ordinary travel
+        self.x_mm, self.y_mm = 0.0, 0.0
+        self.at, self.at_station, self.over_pocket = None, False, False
+        truth = (self.wall.striker_travel_mm + sum(self.seams_mm) + P.RACK_BACKLASH_MM) if self.wall_closed else None
+        limit = P.Wall(P.COLUMNS_MAX).striker_travel_mm + P.WALL_SEARCH_MARGIN_MM
+        run = truth if truth is not None and truth <= limit else limit
+        self._charge("track", M.move_s(dx=run, feed=lim.homing_speed_x) + M.move_s(dx=run))   # out slowly, back at speed
+        self.events.append(("measure_wall", None, ()))
+        self.wall_travel_mm = round(truth, 2) if run == truth else None   # 0.02 mm a microstep on the rack (ADR-0027 section 1)
+        return self.wall_travel_mm
+
     def touch(self, samples: int = 1, expect: float | None = None) -> float:
         """TOUCH [SAMPLES=n] [EXPECT=z]: lower until the contact switch trips, as machine.cfg's bounded TOUCH does
-        (ICD-03 section 1, finding T-0109). Returns the trip height in mm above the pocket floor (the top of whatever
-        stopped the head, plus the cards on the cup); `last_probe_z` holds the same trip in ICD-03's negative Z, which
-        the firmware publishes as `gcode_macro _CC` variable `touch_z` (`touch_z` here too).
+        (ICD-03 section 1, findings T-0109 and T-0137). Returns the trip height in mm above the pocket floor (the top of
+        whatever stopped the head, plus the cards on the cup); `last_probe_z` holds the same trip in ICD-03's negative
+        Z, which the firmware publishes as `gcode_macro _CC` variable `touch_z` (`touch_z` here too).
 
-        - **Bounded.** The probe never goes more than `touch_over` (2.0 mm) below this level's empty storage floor;
+        - **From travel height, two probes, the switch live in both** (T-0137): find the surface at `touch_fast`
+          (20 mm/s), rise `touch_back` (2.0 mm, never above travel height), measure at the touch speed. Whatever is
+          first in the way (a lodged card, a card stopped on a blocked mouth, a stack taller than the catalog says) is
+          met by the switch and read as the trip: nothing is ever lowered into a pocket with the switch ignored.
+        - **Bounded.** Neither probe goes more than `touch_over` (2.0 mm) below this level's empty storage floor;
           with `expect`, no more than `touch_below` (5.0 mm) below it. Past the bound: Klipper's "No trigger".
-        - **`expect`** (Z_motion, negative, the trip the service expects): the lift comes down at full speed to
-          `touch_margin` (3.0 mm) above it, then probes slowly. Outside [bound, travel height]: `E_BAD_PARAMETER`.
-          If something is higher than that (a lodged card, a card stopped on a blocked mouth, a stack that grew), the
-          fast move, a plain move nothing stops, runs into it; the probe then starts with its switch pressed:
-          Klipper's "Probe triggered prior to movement". `crash_mm` says how far past contact the lift was driven.
-        - **Already down:** it first rises 3 mm (never above travel height) and touches the same surface again.
-        - `samples` above 1: that many touches 2 mm apart, their mean returned; more than 0.05 mm apart twice
-          running is Klipper's refusal.
+        - **`expect`** (Z_motion, negative, the trip the service expects) only sets that bound. Outside [bound, travel
+          height]: `E_BAD_PARAMETER`.
+        - **Already down:** it first rises 3 mm (never above travel height) and measures the same surface again.
+        - `samples` above 1: that many measuring touches 2 mm apart, their mean returned; spread over
+          samples_tolerance (0.15 mm) twice running is Klipper's refusal.
         - **After any of the three probe errors** the lift's frame stays shifted, so every motion command refuses with
           `E_NOT_HOMED` until `home()` (`probe_locked`); `homed` still reads True, as Klipper's homed axes do.
         A re-touch does not pick (the service grips after it)."""
@@ -367,13 +493,13 @@ class Twin:
         tz = P.travel_z(pocket.level)
         lo = tz - lim.plunge - lim.touch_over             # the bound: this level's empty storage floor, less the overtravel
         z = self.z_mm
-        start = min(z + P.TOUCH_BACKOFF_MM, tz) if z < tz - 0.01 else z
-        fast = start
+        again = z < tz - 0.01                              # the head is already down: measure only
+        start = min(z + P.TOUCH_BACKOFF_MM, tz) if again else z
         if expect is not None:
             e = float(expect)
             if e < lo or e > tz:
                 raise MotionError("E_BAD_PARAMETER", "EXPECT outside this level's plunge")
-            lo, fast = max(lo, e - lim.touch_below), e + lim.touch_margin
+            lo = max(lo, e - lim.touch_below)
         if lo > start - 0.01:
             raise MotionError("E_BAD_PARAMETER", "EXPECT above the head")
         if start > z + 1e-9:                               # back off before a second touch
@@ -385,23 +511,21 @@ class Twin:
             height = self._landing(pocket) if trips else None
             if not trips:
                 self.events.append(("no_trigger", pocket.pocket_id, ()))
-        self.down, self.crash_mm = True, 0.0
+        self.down = True
         floor = self._floor_z(pocket)
         hit = floor + height if trips else None
-        if fast < start - 0.001:                           # TOUCH EXPECT=: the fast part, a plain lift move
-            if hit is not None and hit > fast + 1e-9:     # it meets something before it ends
-                self._charge("touch", M.move_s(dz=start - fast))
-                self._set_z(pocket, fast)
-                self._surface_mm, self.crash_mm = height, round(hit - fast, 4)
-                self.events.append(("fast_crash", pocket.pocket_id, tuple(c.uid for c in self.held)))
-                return self._probe_failed(TRIGGERED_PRIOR)
-            self._charge("touch", M.move_s(dz=start - fast))
-            start = fast
+        probe = M.touch_s if again else M.find_s          # the first probe: measuring (second touch) or finding
         if hit is None or hit < lo - 1e-9:                 # the probe reaches its bound
-            self._charge("touch", M.touch_s(start - lo))
+            self._charge("touch", probe(start - lo))
             self._set_z(pocket, lo)
             return self._probe_failed(NO_TRIGGER)
-        self._charge("touch", M.touch_s(start - hit))
+        if hit > start - 1e-9:                             # already pressed where the probe starts
+            self._surface_mm = height
+            return self._probe_failed(TRIGGERED_PRIOR)
+        self._charge("touch", probe(start - hit))
+        if not again:                                      # T-0137: rise touch_back (capped at travel height), measure slowly
+            rise = M.touch_rise_mm(start - hit)
+            self._charge("touch", M.move_s(dz=rise) + M.touch_s(rise))
         self._set_z(pocket, hit)
         self._surface_mm = height
         return self._samples(pocket, height, samples)
@@ -450,12 +574,10 @@ class Twin:
         noise = self.params.touch_noise_mm
         for attempt in range(P.SAMPLES_RETRIES + 1):
             if attempt:
-                self._charge("lift", M.lift_s(P.SAMPLE_RETRACT_MM))          # Klipper retracts and starts the whole set again
-                self._charge("touch", M.touch_s(P.SAMPLE_RETRACT_MM))
+                self._charge("touch", 2 * M.touch_s(P.SAMPLE_RETRACT_MM))    # Klipper retracts and starts the whole set again
             reads = [height + (self.rng.gauss(0, noise) if noise else 0.0)]
             for _ in range(samples - 1):
-                self._charge("lift", M.lift_s(P.SAMPLE_RETRACT_MM))
-                self._charge("touch", M.touch_s(P.SAMPLE_RETRACT_MM))
+                self._charge("touch", 2 * M.touch_s(P.SAMPLE_RETRACT_MM))    # up at [probe] lift_speed (= the touch speed), down again
                 reads.append(height + (self.rng.gauss(0, noise) if noise else 0.0))
             if samples == 1 or max(reads) - min(reads) <= P.SAMPLES_TOLERANCE_MM:
                 measured = sum(reads) / len(reads)
@@ -571,9 +693,7 @@ class Twin:
     @property
     def station_position(self) -> tuple[int, int, int]:
         """(col, row, level) of the grid position the card is held over for its picture."""
-        n = self.layout.station[0] - 1
-        cols = P.BLOCKS_WIDE * P.POCKET_COLS_PER_BLOCK
-        return (n % cols, n // cols % P.POCKET_ROWS_PER_BLOCK, n // (cols * P.POCKET_ROWS_PER_BLOCK))
+        return self.wall.position(self.layout.station[0])
 
     # ---- internals -----------------------------------------------------------------------------
 
@@ -636,5 +756,5 @@ class Twin:
     def _check_reach(self) -> None:
         for p in self.pockets.values():
             x, y, z = p.xyz
-            if not (0 <= x <= P.TRAVEL_X_MM and 0 <= y <= P.TRAVEL_Y_MM and P.Z_MIN_MM <= z and z + P.LIFT_REACH_ABOVE_LEVEL_MM <= -P.Z_TRIP_MM):
+            if not (0 <= x <= self.wall.travel_x_mm and 0 <= y <= P.TRAVEL_Y_MM and P.Z_MIN_MM <= z and z + P.LIFT_REACH_ABOVE_LEVEL_MM <= -P.Z_TRIP_MM):
                 raise ValueError(f"pocket {p.pocket_id} ({p.label}) at {p.xyz} is outside axis travel")

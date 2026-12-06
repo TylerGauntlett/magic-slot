@@ -3,7 +3,7 @@ id: T-0042
 title: Build the synthetic camera
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

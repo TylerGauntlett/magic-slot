@@ -39,3 +39,7 @@ Next family of ADR-0026 (N2 in the demo report's table): the belt drives, 4 part
 - Families N3 to N7
 - Animating covers lifting off (proposed)
 - Register rows for belts and pulleys (T-0102)
+
+## Amendment (R-20261205-2131-synth, 2026-12-05)
+
+**The track belt is gone (ADR-0027, merged):** the track is driven by a printed rack and a bought pinion on a motor riding the cart, whose place is open (T-0166). Do not draw the track belt, its pulley or the cap idler; draw the lift and the other drives. **The reach drive changes too** (ADR-0016 Amendment 3: a NEMA 11, a 16-tooth pulley, an L-shaped loop), and cad draws it in T-0168: leave the reach belt out of this task. The switch drawing and the clicked-lever work are unchanged; Amendment 4 (T-0069) and T-0165 both rest on the D2F operating-point datum this task reads, so state it with its page.

@@ -63,3 +63,14 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0140: B-002's pass mark for the fast margin should come with a crash check → see `lanes/sim/findings/T-0140.md`
 - from T-0136: B-002's tube is now 100 ft of PU04MAR; B-002 cites only register rows → see `lanes/bom/findings/T-0136.md`
 - from T-0076: B-001 (T-0146) measures the browser with the wireframe's page weight → see `lanes/app/findings/T-0076.md`
+- from T-0042: TH-R5's light checks have a model to compare against, after T-0157 → see `lanes/sim/findings/T-0042.md`
+- from T-0052, T-0117, T-0149: B-002 needs a pump continuous-run step, a FAN polarity check in stage 2, hole calipers, the lowest lifting current and a flash-and-version line (T-0161) → see `sync/runs/R-20261205-1809-synth.md`
+- from T-0142: three checks for B-001 with the screen running (T-0146 amended) → see `lanes/elec/findings/T-0142.md`
+- from the review of T-0137: TH-H2's band stays invalid on `main` until the rework merges; `thresholds.md:211-214` (`touch_margin`) will be stale after it → see `tasks/T-0137-make-touch-samples-usable.md`
+- from T-0155: a bench request B-006 for the base joint (backlash, step at the seam, tooth spacing, 1,000 passes) and its pass marks, once cad has coupons → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0069: TH-Y7 (`thresholds.md:260`) now disagrees with B-002: the tray is pulled against a magnet, proposed 200 to 1,000 g; the TH-Y4 setting line → see `lanes/mech/findings/T-0069.md`
+- from T-0137: TH-H2's band is valid now that the guarded touch merged; delete `thresholds.md:211-214`; `lanes/qa/RECORD.md:28,95` quote the old 48 min and 21.1 h; a check that `samples_tolerance` equals TH-H1 is proposed → see `lanes/fw/findings/T-0137.md`
+- from T-0147: add the pin press fit, the keeper floor and wall and the socket snap to B-003's coupons → see `lanes/cad/findings/T-0147.md`
+- from T-0055: a B-002 stage 2 line for carriage lift at a touch (T-0164 words it) → see `lanes/mech/findings/T-0055.md`
+- from T-0062: TH-T1 (100 cards in 30 min) is not met by any filing order on today's limits (35 to 45 min) → see `lanes/app/findings/T-0062.md`
+- from T-0043: a Pi bring-up checklist as a bench request is proposed (nine things untested until a real Pi, ADR-0008 section 5) → see `lanes/sim/findings/T-0043.md`

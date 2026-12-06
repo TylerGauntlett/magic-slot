@@ -57,3 +57,7 @@ Created by R-20261205-0041-synth from finding T-0093 merged on 2026-12-05.
 ## Amended by R-20261205-1624-synth (2026-12-05)
 
 - From the review of T-0140: ICD-03 section 3b says everything refuses with `E_NOT_HOMED` after a probe error; `machine.cfg` and the twin leave `GRIP`, `RELEASE`, `LIGHTS` and `SET_POCKET_OFFSET` working (C-240). Make the sentence match, unless T-0137 has already. The twin's `test_icd.py` now reads ICD-03: a changed parameter or bound sentence turns `sim twin` red until the twin follows.
+
+## Amendment (R-20261205-1809-synth, 2026-12-05)
+
+From T-0052 (merged): set the lift's `run_current` to about 0.31 A `[assumed]` with no `hold_current`, and `sense_resistor: 0.110` `[verified in lanes/elec/findings/T-0052.md]`; check the lift still reaches its top speed at that current in the twin's clock. Review correction: at efficiency 0.3 Klipper's real setting is 0.337 A, not 0.326 A (the finding's search included `vsense` codes Klipper never picks), giving about 44 N down, 22 N up and 16 N on the follower. If T-0137's rework has not merged when you start, do not touch `TOUCH`.

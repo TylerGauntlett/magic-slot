@@ -66,6 +66,44 @@ sensor on the Pi's I2C (ICD-02), pick and place sequenced by the service, not by
 Stale citations outside this file, for their owners: ICD-06 ("Thresholds") and `lanes/vision/RECORD.md` still cite
 TH-R1 and TH-R2 by their old single names; the current names are TH-R1a/b and TH-R2a/b (T-0090).
 
+## Freeze plan
+
+Added 2026-12-05 by T-0154; the row-by-row tables, with file and line for every item, are in
+[`lanes/sys/findings/T-0154.md`](../../lanes/sys/findings/T-0154.md). No status above was changed. Counts are of
+rows in those tables, brought up to `main` at 94e9f57 after ADR-0027 merged `[derived: counted there, section "The
+count on main at 94e9f57"]`: 39 frozen-type rows open, 14 with no task.
+
+**What blocks a freeze** is only what the freeze covers (ADR-0021 decision 5): a name, a shape, a frame or a pin
+that is open or disagrees with what was built. A value that a G2 check reads blocks the gate, not the freeze. Other
+values and stale text block neither, and should be true before the text is frozen.
+
+| Order | ICD | Frozen-type rows open | Of those, no task | Closed mostly by | Largest blocker |
+| --- | --- | --- | --- | --- | --- |
+| 1 | ICD-01 | 7 | 1 | `mech` T-0166 first, then T-0094 | Pocket numbering by level: a new column renumbers every upper pocket (O-5); "column" names two things |
+| 2 | ICD-02 | 6 | 2 | `elec` T-0071 (amended for ADR-0027); `fw` T-0099 | No input for the cover loop or the wall-end switch; tray switches one loop or three |
+| 3 | ICD-03 | 11 | 3 | `fw` T-0122, then T-0128, then T-0169 (T-0137 merged and closed three) | What refuses after a probe error; the travel rule; the calibration commands; measuring the wall, its error name, and pocket ids by column in the firmware (no task) |
+| beside 1 to 3 | ICD-06 | 5 | 2 | `sys` T-0097; `app` T-0085; `vision` T-0108, T-0074 | A failure is not returned as `outcome: "none"`; `candidates` shape |
+| 4 | ICD-05 | 4 | 2 | `app` T-0085; T-0170 | `name_only` cannot be recorded; no calibration tables; pocket states for a new or missing column |
+| 5 | ICD-04 | 6 | 4 | `app` T-0150; T-0170 | No code implements it and no test reads it; about half of what the screens need has no task |
+
+**How they freeze.** The owner marks its file "Draft, ready to freeze" when its table in the finding is empty, in
+the order above, because pocket ids and frames (ICD-01) and inputs (ICD-02) are read by the rest. The synthesizer
+sets all six to Frozen in one commit when G2's other criterion holds, so "frozen together at G2" stands.
+
+**What the end-to-end suite (T-0045) has to show for each:** ICD-01, numbering by column at 2, 3 and 4 columns and
+the collision sweep on the current envelopes, with no expected failure naming an ICD (one does today:
+`simulation/twin/test_icd.py:65`); ICD-02, a tray-open and a cover-open scenario on the signals as the pin tables
+state them; ICD-03, the twin driven only through the named commands, with a probe error then `HOME`, a carried
+travel under the rule and the wall measured; ICD-06, identification through the synthetic camera in the ICD's
+record shape, a failure included; ICD-05, the ground-truth check after a `name_only` card, a column added, a column
+missing and a restart mid-move; ICD-04, nothing through HTTP: it is held by its own contract test.
+
+**Stale in the table above, left for T-0139, which edits it:** row 2 (the rail was looked up by T-0077; ADR-0016
+Amendment 2 and then ADR-0027 set the lengths; what remains is ICD-01's track row), row 10 (closed: ICD-05 section
+3.6 carries the 0.15 mm threshold), row 11 (closed by ADR-0018; what remains is ICD-01 listing the covers). The
+index row for ICD-03 says "eleven named commands", which is right until `MEASURE_WALL` (T-0169) makes twelve;
+`docs/ARCHITECTURE.md` says nine.
+
 ## Not covered by any ICD yet
 
 - **The base module's inside.** Track rail and cart, lift-motor trough, pump, valve, sensor, control board, 24 V

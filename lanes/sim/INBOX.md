@@ -57,3 +57,12 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0111: a page that throws or logs an error now fails the `demo` check → see `lanes/demo/findings/T-0111.md`
 - from T-0133: the frames lack switch closed states and plunger over-travel (N8, proposed) → see `lanes/demo/findings/T-0133.md`
 - from T-0140 (review): `test_icd.py` lines 151 and 167 keep a hand-written argument map and pin `TOUCH == {SAMPLES, EXPECT}`; when T-0137 guards the fast part the `fast_crash` branch and its three tests change with it → see `lanes/sim/findings/T-0140.md`
+- from T-0042 (review): no workflow runs `simulation/camera`; light and glare maps are mirrored across the card's long axis; `PiCamera` was never run (T-0157, P1). T-0045 amended → see `sync/runs/R-20261205-1809-synth.md`
+- from T-0117 (review): `mcu-skr-mini-e3-v3.cfg:2-3` and `simulation/klipper/README.md:63, :84` still say the real pins are not loaded by CI; they are now (`fw-board`) (T-0157) → see `sync/runs/R-20261205-1809-synth.md`
+- from T-0149: a `link_down` fault in the twin was proposed; not a task while sim is at four ready → see `lanes/app/findings/T-0149.md`
+- from the review of T-0137: its rework will edit `simulation/twin/` (the touch model, `movetime`, `times.py`, `TIMES.md`, two test files) in fw's pull request; `touch_margin`, `crash_mm` and `fast_crash` go or change → see `tasks/T-0137-make-touch-samples-usable.md`
+- from T-0155: the twin's wall width becomes a run-time value, pockets numbered by column, the suite at 2, 3 and 4 columns (T-0163; T-0045 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0069: the tray no longer pops; remove `TRAY_POP_MM` and the pop from `tray_release`, add three seated signals (after T-0165) → see `lanes/mech/findings/T-0069.md`
+- from T-0137: `thresholds_calc.py:250` and `calibration_sim.py:353` price touches with `touch_s`, now the slow probe only; use `touch_travel_s` → see `lanes/fw/findings/T-0137.md`
+- from T-0062: `ENCLOSED_ROLES` to one scratch pocket per level, and name the returns pockets → see `lanes/app/findings/T-0062.md`
+- from T-0043: the arm64 job's path filters are narrower than what its suites read; one layout file shared by twin and service is proposed → see `lanes/sim/findings/T-0043.md`

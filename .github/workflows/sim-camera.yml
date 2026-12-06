@@ -1,0 +1,33 @@
+name: sim camera
+# The synthetic station camera (T-0042) and its tests (T-0157): geometry against ADR-0006, which side the light and
+# glare fall on, the twin's camera, and recognition through it. Needs tesseract for the recognition test, and fails
+# if any test is skipped, so a missing tesseract cannot pass silently. Runs on changes to the camera, to the twin it
+# reads (`visible_printing`) and to the recognition code it feeds.
+on:
+  pull_request:
+    paths: ["simulation/camera/**", "simulation/twin/**", "software/recognition/**", ".github/workflows/sim-camera.yml"]
+  push:
+    branches: [main]
+    paths: ["simulation/camera/**", "simulation/twin/**", "software/recognition/**", ".github/workflows/sim-camera.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: tesseract and Python packages
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr fonts-dejavu-core
+          pip install -q numpy opencv-python-headless Pillow pytest
+          tesseract --version | head -1
+      - name: Camera tests (no skips allowed)
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -m pytest simulation/camera -q -rs -p no:cacheprovider | tee pytest.out
+          if grep -q "skipped" pytest.out; then echo "FAIL: a camera test was skipped"; exit 1; fi

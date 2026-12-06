@@ -5,7 +5,7 @@ lane: mech
 phase: F1
 status: todo
 priority: 2
-depends_on: []
+depends_on: [T-0166]
 needs: none
 outputs: [lanes/mech/base_layout.py, lanes/mech/findings/T-0089.md]
 claimed_by:
@@ -46,3 +46,11 @@ Created by R-20261204-1503-synth from the findings merged on 2026-12-04 (T-0020,
 ## Amended by R-20261205-1516-synth (2026-12-05)
 
 - T-0126: the home switch goes on the tower base. ADR-0025 and T-0142: the Pi must reach both the camera's 150 mm cable and the display's cable; T-0144 (the screen's frame) waits on where this task puts the Pi.
+
+## Amendment (R-20261205-1809-synth, 2026-12-05)
+
+From T-0142 (merged): the Pi's centre must sit inside X 30 to 80, Y 95 to 190, Z -55 `[derived: lanes/elec/scripts/pi_reach.py, on assumed socket positions]` so that both the camera's 150 mm cable and a 457 mm display cable reach; today's drawn spot (36, 72) is outside. Review note: the committed script has no 457 mm row and an unstated X >= 30 limit (T-0159 fixes the script); the reviewer re-ran it at 457 mm and the box held. From T-0052: the control board's envelope is 105.1 x 70.25 x 18.2 mm; hole positions are unread, so plan slotted standoffs.
+
+## Amendment (R-20261205-2131-synth, 2026-12-05)
+
+**Now waits on T-0166.** ADR-0027 (merged) puts every component in the starter's two bases and folds this task's budget into its section 5 (270 cm² of 349 cm², 789 cm³ of 2,336 cm³ `[derived from assumed]`); T-0166 fixes the riding track motor's envelope, the rack curb and the trough the cart sweeps. Lay out against those. Review of #152: the lift screw stays trimmed (Amendment 3 defers it here); the reach NEMA 11 drops into the trough at z −21.2. Review of #157: the 24 V jack as placed is 38 mm into the swept trough.

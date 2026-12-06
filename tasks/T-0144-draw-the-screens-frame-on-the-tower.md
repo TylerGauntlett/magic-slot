@@ -36,3 +36,7 @@ ADR-0025 stands a 5-inch touch display (91.5 × 143.4 mm, upright) in a printed 
 
 - The app's layout (T-0076)
 - Demo styling of the screen's face (T-0145)
+
+## Amendment (R-20261205-1809-synth, 2026-12-05)
+
+From T-0142 (merged): leave a slot for a 16 mm wide flat cable plus the power lead; the display's socket sits at Z 50 to 120 `[assumed]`.

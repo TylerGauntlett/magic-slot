@@ -1,0 +1,83 @@
+# e2e — the end-to-end suite
+
+The real service (`software/service/pickplace.py`, lane `app`) driving the machine twin (`simulation/twin`), with the
+synthetic station camera (`simulation/camera`) and the recognition prototype (`software/recognition`) in the loop
+where a scenario asks for them, and a simulated person answering the service's prompts (task T-0045, ADR-0007 row
+"End to end"). After every scenario the catalog is held against the twin's ground truth.
+
+It answers "with these fault rates, does the whole software stack keep the catalog right and deliver what was
+asked, and how long does it take on the twin's clock?". It does **not** say how often the real machine faults or
+how fast it is: every rate, limit and wait is `[assumed]` (`simulation/twin/params.py`), and every time here is
+computed from them.
+
+```
+python3 -m pytest simulation/e2e -q            # about 15 s; needs numpy, opencv, Pillow and tesseract for the camera scenario
+python3 simulation/e2e/report.py > simulation/e2e/REPORT.md    # about 6 s
+```
+
+CI runs it as `sim e2e` (`.github/workflows/sim-e2e.yml`, no skips allowed, the report in the job summary) and on
+arm64 Debian trixie in `sim pi parity` (`simulation/pi/parity.sh`).
+
+| File | What |
+| --- | --- |
+| `harness.py` | `World` (twin + service + person), `Person`, `Verdict`, `CameraEye` (camera and recognition standing where `Twin.visible_printing` stands), `shutdown_in_transit`, `THRESHOLD_RATES` |
+| `predict.py` | `Snapshot`: what T-0019's ordering model and T-0062's priced clock predict for the same request on the same wall |
+| `test_e2e.py` | The scenarios |
+| `report.py`, `REPORT.md` | Filing 200 cards, one card and a 12-card list over 10 seeds, with and without faults, beside the predictions |
+
+## The wiring
+
+ADR-0008's ports (`Motion`, `Inputs`, `Camera`, `Clock`) are a specification only (finding T-0043): `pickplace.Machine`
+takes a twin and reads the photo through `twin.visible_printing()`. So `World` wires it:
+
+- the service talks to the twin through `motion.Link`, as in lane `app`'s own tests;
+- with `camera=StandIns(...)`, the twin's `visible_printing` is replaced by `CameraEye`: `TwinCamera` photographs the
+  card the twin really holds (scale 0.5), `recog.Index.identify` reads it, and only a confident answer ("exact") is
+  passed on. Anything else is "no match", which the service sends to the reject tray and the review queue;
+- `Person` clears a jam (pushes the card onto the stack), resolves a loose card (puts an uncatalogued one back on the
+  feed pile, sets a catalogued one aside), clears a fault, loads the feed tray `FEED_BATCH` (50) cards at a time,
+  and empties a tray. A person may look at the machine (twin ground truth); the service never does.
+- the planner is the simplest one: file to the trusted storage pocket with fewest cards, offer the next as the spare
+  for sorting out a double; retrieve with the service's reference job (dig to scratch, deliver, restore); repair
+  with the service's `reverify` on every suspect pocket.
+
+When ADR-0008's adapters exist (`MoonrakerMotion`, `Picamera2Camera`), `World` is the one place to change.
+
+## The verdict
+
+`World.verdict()` compares `catalog.diff` and `catalog.lost_diff` with the twin. A scenario passes when every
+difference is **detected and reported**: the pocket is marked suspect, or the difference is only a card filed with
+no identity and listed in ICD-05's `review_queue`. `settled()` then runs the repair job and asks for the catalog to
+equal the twin exactly with nothing suspect.
+
+## Scenarios
+
+| Scenario | Faults | What is asserted |
+| --- | --- | --- |
+| Intake 200 cards, seeds 1 to 5 | qa thresholds: missed 5 %, double 2 %, jam 0.05 % `[assumed: lanes/qa/thresholds.md]`; touch noise 0.030 mm `[assumed: TH-H2]` | Verdict; 200 cards accounted for; after repair the wall holds exactly the cards filed |
+| Retrieve one card | none; qa thresholds | The wanted card, alone, in the retrieved tray; faultless: moves equal T-0019's, time equals T-0062's for the same moves within 1 % |
+| Retrieve a 12-card list | none; qa thresholds | The tray holds the list; moves at least T-0019's (which groups a pocket's cards); catalog right |
+| Double pick, forced | at intake; on a dig, the deliver, a restore; inside a re-verify; at 20 % through filing 120 cards | Verdict, then exact after repair; the wanted card delivered |
+| Firmware shutdown mid-move | a carried move on a dig, the deliver, a restore; on the way to the station or to the pocket at intake | The held card falls in the corridor, `HOME` runs, the catalog lists it missing (or it goes back on the feed pile if never catalogued); exact after repair; the machine files again |
+| Camera in the loop | qa thresholds, 20 stand-in cards | Verdict (a confidently wrong identification would be undetected and fail it); rejected cards are the review queue |
+
+Every scenario takes the wall width as a parameter (`columns`): ADR-0027 wants the suite at 2, 3 and 4 columns.
+The twin builds today's 3 only; `harness.supported_columns()` grows when T-0163 gives the twin a run-time width.
+
+## Known defect it shows (expected failures)
+
+`Machine.retrieve` (lane `app`) counts the cards above the wanted one once, before the dig. A double pick confirmed
+on a dig makes it dig the wanted card itself and deliver the one under it; one confirmed on the deliver leaves the
+card under it in the retrieved tray too. The catalog is right both times. At the qa threshold rates, **5 of 10
+twelve-card lists deliver a wrong or extra card** (`REPORT.md`). Three tests call `pytest.xfail` on exactly that
+outcome; when the job re-reads the catalog during the dig they pass by themselves. Proposed as an `app` task in
+finding T-0045.
+
+## Limits
+
+- The camera scenario uses 30 synthetic stand-in printings, not Scryfall images; recognition counts differ by
+  library version (18 against 19 of 20 exact, trixie against pip, finding T-0043), so only the verdict is asserted.
+- No idle timeouts, tray-unseated faults, blocked mouths or failed switches run here: they have their own tests in
+  `software/service/test_pickplace.py`; the suite runs what the qa thresholds set rates for.
+- The planner is a stand-in. Lane `app`'s real planner (copy choice, relocate digs, T-0062) is not written as a job
+  the service runs; `REPORT.md`'s "T-0019's plan" column prices what it would do.

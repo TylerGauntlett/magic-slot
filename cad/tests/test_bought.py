@@ -132,3 +132,13 @@ def test_every_loose_model_has_tagged_evidence_and_a_body():
     for name, (block, bodies, moves) in bought.loose().items():
         assert re.search(r"\[verified: https?://", block["evidence"]), name
         assert "body" in bodies and set(moves) <= set(bodies), name
+
+
+def test_the_roller_and_its_pin_are_their_datasheet_sizes():
+    """T-0147: the MR52ZZ bearing (5 x 2 x 2.5 mm) and the 2 x 10 mm dowel pin, as the pages state them."""
+    from bought import dowel, mr52zz
+    brg, pin = mr52zz.build(), dowel.build()
+    assert brg.is_valid and _size(brg) == [5.0, 5.0, 2.5] and pin.is_valid and _size(pin) == [2.0, 2.0, 10.0]
+    from build123d import Cylinder
+    assert (brg & Cylinder(mr52zz.ID / 2 - 0.01, 10)).volume < 1e-6          # the bore is open: the pin passes through
+    assert "[verified:" in mr52zz.EVIDENCE and "[verified:" in dowel.EVIDENCE
