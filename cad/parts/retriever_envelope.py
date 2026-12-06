@@ -149,20 +149,35 @@ FOLLOWER = {
     "mast cap":             (-CAP_HALF, CAP_HALF, MAST_Y - RAIL / 2, MAST_Y + RAIL / 2, MAST_Z1, S.CAP_BODY_TOP),
     "top follower":         (-CAP_HALF, CAP_HALF, MAST_Y - B.RAIL_SLOT / 2 + 1.0, MAST_Y + B.RAIL_SLOT / 2, *S.ROLLER_Z),
 }
-# Riding the lift, in the corridor (z is measured from b):
+# Riding the lift, in the corridor (z is measured from b). The reach drive is ADR-0016 Amendment 3 as corrected by T-0164,
+# drawn by T-0168 (parts/reach_drive.py, which checks its pieces inside these boxes): a NEMA 11, shaft up, beside the
+# plate on the cap side; its pulley in the band; a printed root block in front of the plate that hooks over its top.
+R11 = (S.mot_xc, S.mot_yc, S.R11_SQ, S.R11_LEN, S.R11_FACE)          # NEMA 11 axis x, y; flange; body; face below b
+PLATE_TOP = -10.0     # mm the lift plate's top below b (Amendment 3, C2: at most b - 2; T-0168 puts it level with the wheels)
 LIFT = {
-    "lift plate":           (-PLATE / 2, PLATE / 2, *PLATE_Y, -MOTOR_LEN - 10.0, BAND),
+    "lift plate":           (-PLATE / 2, PLATE / 2, *PLATE_Y, -MOTOR_LEN - 10.0, PLATE_TOP),
     "lift wheels, left":    (-RAIL / 2 - WHEEL_REACH, -RAIL / 2, PLATE_Y[1], MAST_Y + RAIL / 2, -MOTOR_LEN - 10.0, -10.0),
     "lift wheels, right":   (RAIL / 2, RAIL / 2 + WHEEL_REACH, PLATE_Y[1], MAST_Y + RAIL / 2, -MOTOR_LEN - 10.0, -10.0),
-    "reach motor":          (OVERHANG - MOTOR_SQ, OVERHANG, *CORR_Y, -MOTOR_LEN - 10.0, -10.0),          # top 10 below the band (section_check.py part 6)
-    "reach motor mount":    (PLATE / 2, OVERHANG - MOTOR_SQ, *PLATE_Y, -MOTOR_LEN - 10.0, -10.0),
+    "reach motor":          (R11[0] - R11[2] / 2, R11[0] + R11[2] / 2, R11[1] - R11[2] / 2, R11[1] + R11[2] / 2, R11[4] - R11[3], R11[4]),
+    "reach motor mount":    (PLATE / 2, R11[0] - R11[2] / 2, R11[1] - R11[2] / 2, R11[1] + R11[2] / 2, R11[4] - R11[3], R11[4]),
+    "reach pulley":         (R11[0] - S.PULLEY_FLANGE_R, R11[0] + S.PULLEY_FLANGE_R, R11[1] - S.PULLEY_FLANGE_R, R11[1] + S.PULLEY_FLANGE_R,
+                             R11[4], 1.0 + S.BELT_W + 1.0),          # shaft, hub and pulley, from the motor's face to b + 8
+    "beam root block":      (-20.0, 28.0, 196.0, PLATE_Y[1], -30.0, 0.0),   # the root's body below b: behind y 196 (Amendment 3, C2)
     "lift nut arm":         (SCREW_X - NUT_FLANGE / 2, -PLATE / 2, PLATE_Y[0], sum(CORR_Y) / 2 + NUT_FLANGE / 2, -NUT_BELOW, -NUT_BELOW + NUT_ARM_T),
 }
 # The beam over the pockets and its root (z from b). Both stay inside a level's headroom except in the well: the root
 # clamp starts at the plane of the bins' backs, so it passes 1 mm over the pocket block like the beam does.
-BEAM = (-HEAD_HALF, HEAD_HALF, BEAM_TIP_Y, D, 0.0, BAND)
-ROOT = (-PLATE / 2, PLATE / 2, ROOT_Y0, PLATE_Y[0], 0.0, BAND)
-BAND_PARTS = {"beam band": BEAM, "beam root clamp": ROOT}
+BELT_FRONT = S.TIP[1] - S.off - S.BELT_T / 2                         # 18.12: the reach belt's back round the tip idler (T-0168)
+BEAM = (-HEAD_HALF, HEAD_HALF, min(BEAM_TIP_Y, BELT_FRONT), D, 0.0, BAND)   # section_check.py places the tip idler by its flange
+                                                                     # (18.75), so the belt round it stands 0.38 mm in front of
+                                                                     # the beam-tip line; finding T-0168 proposes moving it back
+ROOT = (-PLATE / 2, PLATE / 2, ROOT_Y0 - 0.5, PLATE_Y[0], 0.0, BAND)   # from 193.5: the outer corner idler's flange reaches
+                                                                     # y 193.57 (Amendment 3, C5), 0.43 over the pockets' back
+DRIVE = (5.0, 56.0, D + GAP, 217.0, 0.0, BAND)  # the drive at band height: belt turns, pulley (Amendment 3, C5 says from y 193.5:
+                                                # that sliver is the outer corner idler's flange, inside ROOT; past the plate's
+                                                # edge (x 32.5) nothing stands in front of y 204, and a box to 56 in front of
+                                                # 194 would pass through the first bin's pockets as the lift changes level)
+BAND_PARTS = {"beam band": BEAM, "beam root clamp": ROOT, "reach drive": DRIVE}
 HEAD_Y = (ROW_FRONT - OVER, ROW_REAR + OVER)                         # 38.5 to 155.5: where the cup centre can be
 CARD_Y = (ROW_FRONT - PLACE_ERR, ROW_REAR + OVER)                    # with a card held: not in front of the front row (see what-if 4)
 CARD_Y_ALONG = (ROW_REAR - PLACE_ERR, ROW_REAR + OVER)               # travel rule (ADR-0016 Amendment 1): with a card held, the
@@ -279,10 +294,10 @@ FLOORS = {            # the least clearance each envelope may have to anything p
     "held card": 0.15,        # inside a pocket: 0.7 a side, 0.2 past the separator lip (finding T-0057). Guided, so contact is the lead-in's job
     "beam band": 1.0,         # over the pocket walls with the cup on the last card (ADR-0016 headroom table)
     "beam root clamp": 1.0,   # the same, over the back edge of the pocket block
+    "reach drive": 1.0,       # a band part: under the lid by the band's 1.9 less what the lid's bosses take (T-0168)
     "mast umbilical": 1.0,    # ADR-0016 puts it at y 230 to 240, 1 mm from the back panel
 }
 FLOORS["mast cap"] = 2.0                    # its top is 2.2 mm under the rail (section_check.py part 11): the rail may come down 1.9
-FLOORS["lift plate"] = P.LID_CLEARANCE_MM   # 1.9: its top edge is the top of the beam band, under the lid on the top level
 FLOOR_DEFAULT = S.GAP     # 2.0: everything else that passes something
 
 
@@ -452,12 +467,13 @@ def verify():
     left = min(bx[0] for bx in list(CART.values()) + list(LIFT.values()))
     right = max(bx[1] for bx in list(CART.values()) + list(LIFT.values()))
     left_above_base = min(min(bx[0] for bx in LIFT.values()), min(bx[0] for n, bx in CART.items() if bx[5] > 0))
-    assert abs(-left - OVERHANG) < 1e-6 and abs(right - OVERHANG) < 1e-6, "the drawn retriever is not 2 x 76.8 mm wide"
+    assert abs(-left - OVERHANG) < 1e-6 and right <= OVERHANG + 1e-6, "the drawn retriever is not 76.8 mm to the left and at most that to the right"
+    assert abs(right - (S.mot_xc + S.R11_SQ / 2)) < 1e-6, "the right overhang is not the NEMA 11's (ADR-0016 Amendment 3, C5: 62.7)"
     tower_need = -(X_WELL + left) + GAP + SHELL
     cap_need = X_LAST + right - NX_BINS * B.W + GAP + SHELL
     assert tower_need <= B.TOWER + 1e-6 and cap_need <= B.CAP + 1e-6, "an end module is too narrow for the retriever"
     out["overhang_mm"] = {"left, in the base (lift motor)": round(-left, 2), "left, above the base (umbilical, nut arm)": round(-left_above_base, 2),
-                          "right (reach motor)": round(right, 2)}
+                          "right (reach motor, NEMA 11)": round(right, 2)}
     out["tower_width_mm"] = {"drawn": B.TOWER, "needed": round(tower_need, 1), "spare": round(B.TOWER - tower_need, 1)}
     out["cap_width_mm"] = {"drawn": B.CAP, "needed": round(cap_need, 1), "spare": round(B.CAP - cap_need, 1)}
     card_to_bin = -(X_WELL + CARD_W / 2 + PLACE_ERR)
@@ -466,7 +482,8 @@ def verify():
 
     # 4. What-ifs: collisions this file must keep finding (see the module docstring and the finding).
     bins = [(tag, s) for tag, piece, s, _ in obstacles if piece in ("bin", "io")]
-    # 4a. A pulley, or even the bare shaft, on top of the reach motor inside the beam band, on the top level.
+    # 4a. ADR-0016's NEMA 17 in the corridor: a pulley, or even the bare shaft, on top of it inside the beam band, on the top
+    #     level. Kept as the reason for Amendment 3's NEMA 11 (the drawn one stands in front of the rail).
     mx, my = X_LAST + OVERHANG - MOTOR_SQ / 2, sum(CORR_Y) / 2
     for what, dia in (("pulley", PULLEY_D), ("shaft", SHAFT_D)):
         stub = Pos(mx, my, B_MAX + BAND / 2) * Cylinder(dia / 2, BAND)
@@ -488,6 +505,11 @@ def verify():
     forbidden = solid(_span(card_box(*CARD_Y, bt - HEAD_DROP - CARD_T, bt - HEAD_DROP), X_WELL, X_LAST))
     assert any(B._common(forbidden, s) > eps for _, s in bins), "what-if 5: a card carried along the front row now clears the land webs; is the travel rule still needed?"
     out["held_card_along_the_wall_only_with_cup_y_from_mm"] = CARD_Y_ALONG[0]
+
+    # 4e. The reach guide and drive as drawn (parts/reach_drive.py, T-0168): inside these envelopes, clear of each other and
+    #     of the drawn head at both ends of the reach.
+    import reach_drive
+    out["reach_drive"] = reach_drive.check()
 
     # 5. The envelope CI locks is one solid and fits the printer's limit like any part.
     part = build_envelope()
@@ -514,7 +536,8 @@ def _checked_once():
     digest = hashlib.sha256()
     for path in (Path(__file__), Path(B.__file__), Path(PS.__file__), Path(P.__file__), Path(B.T.__file__), _SECTION,
                  _HERE / "mast_cap.py", _HERE.parent / "bought" / "mr52zz.py", _HERE.parent / "bought" / "dowel.py",
-                 _HERE.parent / "bought" / "vslot2020.py"):
+                 _HERE.parent / "bought" / "vslot2020.py", _HERE / "reach_drive.py", _HERE / "pick_head.py",
+                 *[_HERE.parent / "bought" / f"{m}.py" for m in ("mgn7", "f623zz", "gt2_16t", "nema11")]):
         digest.update(path.read_bytes())
     marker = Path(tempfile.gettempdir()) / f"magic-slot-retriever-{digest.hexdigest()[:20]}.verified"
     if not marker.exists():
