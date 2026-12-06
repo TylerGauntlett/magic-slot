@@ -112,7 +112,7 @@ level `[assumed, ADR-0003]`. The pocket mouth captures a card up to 3.0 mm off c
 | Outside width | **120 tower + 216 N + 82 cap: 634, 850, 1,066 mm** at N = 2, 3, 4 (the cap was 50: 602, 818, 1,034) | [derived from assumed] T-0166, `section_check.py` "end cap width needed" |
 | MVP outside, depth and height | 244 × 273 mm (194 + 50; 70 base + 2 × 100 + 3 lid). Depth and height are T-0094's to restate (drawn: 247 and 275); each joint frame's post stands 3 mm proud of the back covers | [derived from assumed] ADR-0016 |
 | Corridor, clear | Y_bin 194 to 241, open bin to bin sideways and vertically | [assumed] ADR-0015, ADR-0016 |
-| Mast and lift carriage | Y_bin 210 to 239; riding parts reach 76.8 mm each way along X from the mast centre | [derived from assumed] ADR-0016 |
+| Mast and lift carriage | Y_bin 210 to 239; riding parts reach 76.8 mm toward the tower and **107.0 mm toward the cap** along X from the mast centre (the track motor, section 6; was 76.8 each way) | [derived from assumed] ADR-0016, ADR-0027 Amendment 1 |
 | Headroom above the wall tops, per level | 59.2 mm: 2.0 gap + 0.3 card + 40.0 head + 15.0 beam band + 1.9 spare | [derived] ADR-0016 |
 | Pick head | At most 40.0 mm from the relaxed cup lip to the underside of the beam; nothing above the 15 mm band | [assumed] ADR-0016 |
 | Bins | No rail features; sides open above the wall tops over the full depth, so the beam passes from bin to bin | ADR-0016 |

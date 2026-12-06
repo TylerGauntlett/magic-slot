@@ -70,7 +70,7 @@ first". That is where we are. Against ADR-0003's three objections to a printed r
 | Pinion | KHK SS1-20A: module 1, 20 teeth, 5 mm bore H7, 10 mm face, hub with one M4 set screw, steel, pitch diameter 20 mm, outside 22 mm; $19.85, stock not shown | [verified: https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976, 2026-12-05] |
 | A second source | McMaster 2664N485: module 1, **30 teeth**, 5 mm bore, brass, 6 mm face, set screw, $27.89, in stock. Not a drop-in: the motor moves 5 mm and steps per mm change | [verified: https://www.mcmaster.com/product/2664N485/, 2026-12-05] |
 | A plastic pinion (kinder to the rack) | RS PRO 521-7506, acetal, module 1, 20 teeth, 5 mm bore, 6 mm face, £5.84: sold from the UK | [verified: https://uk.rs-online.com/web/p/spur-gears/5217506?gb=s, 2026-12-05] |
-| Rack | Printed in one piece with the base floor: a curb about 16 mm high along the trough, teeth on its rear face, tooth form in the print's flat plane (no overhang). 69 teeth, face 10 mm | [assumed]; `cad` |
+| Rack | Printed in one piece with the base floor: a curb along the trough (about 16 mm high as first written; **13 mm, Amendment 1, row "Rack curb" below**), teeth on its rear face, tooth form in the print's flat plane (no overhang). 69 teeth, face 10 mm | [assumed]; `cad` |
 | Motor | **Amendment 1:** a 39 mm NEMA 17, StepperOnline 17HS15-1504S1 (45 N cm, 1.5 A, shaft 24 mm, 280 g; $9.13, 52 in stock in China, no US price shown), upright on the cart, **shaft down**, beyond the reach motor on the cap side: axis 85.85 mm from the mast centre at y 203, body z −42 to −3. S-026 (48 mm body + 24 mm shaft = 72 mm) cannot stand upright in the 66 mm under the bins, and the rack can only be reached from under them | [verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05]; place [derived], `lanes/mech/section_check.py` |
 | Rack curb | **Amendment 1:** y 180 to tooth tips at 194, 13 mm high (z −67 to −54): in front of the corridor, 2.35 mm from the lift motor's sweep | [derived] |
 | Tower and cap width | **Amendment 1: tower unchanged at 120 mm; the cap grows from 50 to 82 mm** and carries a 22-tooth rack stub, because the motor stands 107 mm from the mast centre and the pinion is 56 mm past the last face at the striker | [derived from assumed] |
@@ -198,7 +198,7 @@ about half the travel as stowage beside its fixed end. R15 puts that stowage in 
 | Shape | One rolling loop lying flat on the floor of the starter's two bases, opening toward the tower. Fixed end at the starter's right edge (x = 425), fixed run in a lane at y 85 to 100, moving run in the trough's front lane (y 138 to 153, under the cart's front wheels), bend radius 26.5 mm | [assumed]; chain rated R18, tube 10 mm [verified, ADR-0016 B4] |
 | Length | **One chain of 545 to 642 mm serves 2, 3 and 4 columns unchanged**: at least x_f + 37 + πR so it reaches home, at most x_f + 197 + 1.14R − 10 so the bend stays inside the tower base at home. Use 600 mm. Register row S-039 is 1 m: it still covers this loop and the mast loop | [derived] |
 | Why four | A fifth column needs the fixed end at x ≥ 455, 23 mm outside the starter. So **one starter serves at most four columns**; a fifth needs a different stowage (a coiled cord and tube, or a fixed end that reaches into the first add-on) and is a later decision | [derived] |
-| In an add-on | The moving run slides along the floor lane, up to about 400 mm of it at four columns. No part, no connector | [derived]; sliding wear [assumed] |
+| In an add-on | The moving run slides along the floor lane, up to 485 mm of it at four columns (Amendment 1; was "about 400"). No part, no connector | [derived]; sliding wear [assumed] |
 | What is in the chain | Lift, reach and **track** motor cables, the Y, Z and cup switch pairs, the **wall-end switch pair**, the tube: about 44 % of a 10 × 10 mm chain | [derived from assumed wire sizes] |
 | Tube and motor leads | Cut for four columns from the start: 216 mm more per column than ADR-0002's 1,806 mm, so 2,022 mm of tube for the largest wall. S-011 is a 100 ft roll | [derived] |
 | Keep-out it creates | In the starter's bases: the floor between the two lanes (y 85 to 153), 17 mm high, and a notch at floor level through the side walls between tower base, base 1 and base 2. Electronics over y 85 to 128 stand on a deck 20 mm up | [assumed]; T-0089 |
@@ -235,14 +235,14 @@ retriever, which parks in the tower. The brick and the Pi's supply stay outside.
 
 **T-0089 is folded in, not replaced.** This table is the budget; T-0089 remains the checked layout (a position for
 every part, heat against RK-11, cable entries) and must now work to it: both starter bases only, the loop's
-keep-out, the rack curb, the riding track motor, the jack in base 2, the two joint contacts.
+keep-out, the rack curb, the riding track motor, the jack (Amendment 1: on the tower base's left end wall, not in base 2), the two joint contacts.
 
 ## 6. Counting the columns (R16)
 
 | Way | Wiring through a joint | Works before moving | Verdict |
 | --- | --- | --- | --- |
 | **Measured travel: a switch on the cart meets a striker in the cap** | None | No | **Chosen as the count** |
-| Stall against the cap, no switch (the board's drivers can sense a stall) | None | No | Not relied on: a 59 N push into a printed cap, and stall sensing is weakest at low speed |
+| Stall against the cap, no switch (the board's drivers can sense a stall) | None | No | Not relied on: a 45 N push (Amendment 1; 59 N with S-026) into a printed cap, and stall sensing is weakest at low speed |
 | A switch in the cap | Two wires per joint to a part outside the starter | No | Rejected by R15 |
 | An identity line: a resistor per column read by the board | One more contact per joint and a part in every column | Yes | Not now. The joint's contacts leave room for it if a count before moving is ever wanted |
 
@@ -312,7 +312,7 @@ column (53 pockets, 4,505). Before O-5 the route to 4,000 was a third level; tha
 - **`cad`:** base with rack curb, pins, latch, lane, seam saddle with wedge rib and leaf; joint frame; narrower lids
   and back covers; cap without sockets, with striker; tower base without the motor seat; two coupons for B-006.
 - **`elec`:** track motor and wall-end switch in the track loop; the cover loop through two contacts per joint;
-  the jack in base 2 (ICD-02).
+  the jack on the tower base's left end wall (Amendment 1; was base 2) (ICD-02).
 - **`fw`:** track `rotation_distance` 62.61; `MEASURE_WALL`; arrival from one side; ICD-03.
 - **`app`:** the table in section 6; numbering by column in ICD-05; capacity on both screens (ICD-04).
 - **`sim`:** the twin's wall width becomes a runtime value; numbering; the suite runs at 2, 3 and 4 columns.
