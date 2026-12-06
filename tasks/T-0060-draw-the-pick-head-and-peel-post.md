@@ -3,7 +3,7 @@ id: T-0060
 title: Draw the pick head and peel-post inserts
 lane: cad
 phase: F1
-status: todo
+status: rework
 priority: 2
 depends_on: []
 needs: none
@@ -48,3 +48,15 @@ head within 14 mm of the cup's axis may be lower than 5 mm above the cup's lip**
 must hang lower sits on the axis the scan does not move along. Keep the lead-in on every pocket wall, tray pockets
 included. From T-0077: looked-up sizes for the coupler (18 × 25 mm), V-wheel (23.9 × 10.23), pulley (16 × 16) and
 motor shaft (5 × 24) are in `lanes/bom/findings/T-0077.md`. Tyler's override O-4: draw parts as they really are.
+
+## Rework (review by R-20261206-0841-synth, 2026-12-06)
+
+PR #180 was closed with one required check red; the drawing itself was accepted. **Start a fresh branch from `task/T-0060`** (it holds the parts, the finding and the run log) and merge `main` into it.
+
+- **Failed:** `demo/tests/test_assembly_page.py::test_the_page_draws_every_placed_instance_and_drops_a_deleted_part`, line 179. It takes the first instance that rides X, Z and Y as the head's box and expects its underside at the twin's travel lip. That was the 40 mm envelope; it is now the cage, 26 mm above the lip (the cup is a bought part drawn from `demo/components.json`). Restate the assertion so it still ties the manifest's head to the twin (the union of the three-axis instances centred over the station pocket, and the mount plate's face at b, lip + 40), keep the edit to that one test, and say in the finding that you edited a `demo` file.
+- **Run the browser tests before pushing:** `npm ci --prefix demo`, then `DEMO_BROWSER_REQUIRED=1 python3 -m pytest demo/tests`. The first run skipped them.
+- `main` has moved (T-0165, T-0089): regenerate `cad/manifest.lock.json` and run `python3 demo/cad_sync.py` rather than resolving those two files by hand. The beam tube loop is R 12.5 now.
+- Add to "Waiting on the physical world": the fitting's hex clears b by 0.18 mm at full travel, inside print tolerance (B-003).
+- Accepted as drawn, do not reopen: posts on the x axis with `scan_clearance()`, no backing plate on the head, travel 4.0 mm, the printed M5 ports cut with a tap.
+
+Review comment: https://github.com/TylerGauntlett/magic-slot/pull/180#issuecomment-7454583820

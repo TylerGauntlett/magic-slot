@@ -3,7 +3,7 @@ id: T-0174
 title: Make the retrieve job deliver the right card after a double pick, and take the three expected failures out of the end-to-end suite
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

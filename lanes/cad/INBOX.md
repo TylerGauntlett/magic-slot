@@ -81,3 +81,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0056: SolidCraft ran in CI and is not adopted; ADR-0004's 'revisit once run' clause can be closed with one line; the kept workflow asserts only 11 of 47 answers and does not check the engine's sha256 (proposed) → see `lanes/cad/findings/T-0056.md`
 - from T-0165: draw Amendment 4 as re-placed, with the four review points (T-0182) → see `lanes/mech/findings/T-0165.md`
 - from T-0089: deck, Pi shelf, mounts, plug and cord holes, the X home channel past the end stop, the camera slot; 12 mm clear along joint walls; three parts in PETG (T-0183, after T-0167) → see `lanes/mech/findings/T-0089.md`
+- from review of T-0060 (#180, sent back): the drawing is accepted; one page test fails because the head is now five instances, not one envelope (`demo/tests/test_assembly_page.py:179`); start from branch `task/T-0060` → see `tasks/T-0060-draw-the-pick-head-and-peel-post.md` "Rework"
