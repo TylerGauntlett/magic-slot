@@ -3,12 +3,12 @@ id: T-0045
 title: Build the end-to-end integration suite
 lane: sim
 phase: F2
-status: todo
+status: review
 priority: 1
 depends_on: [T-0040, T-0041, T-0042, T-0043]
 needs: none
 outputs: [simulation/e2e/, lanes/sim/findings/T-0045.md]
-claimed_by:
+claimed_by: R-20261205-2300-worker
 ---
 
 ## Goal

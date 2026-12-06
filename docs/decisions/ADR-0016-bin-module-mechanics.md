@@ -348,14 +348,17 @@ tipping front to back, and the head moving along the beam, or pressing on a stac
 | --- | --- | --- |
 | Mast top free (nothing in the top rail) | **0.065 mm**, against the 0.030 mm asked of a touch (TH-H2). 0.014 mm of it is the column itself bending, so no wheel however stiff brings it under half of TH-H2 | [derived]; wheel stiffness 1,000 N/mm `[assumed]`, on no page |
 | The same with 0.05 mm of play at one wheel row | 0.29 mm more, and not repeatable | [derived] |
-| Mast top held by the follower in the top rail | **0.012 mm**, 5.6 times less, and the same at every visit to a pocket, so calibration by touch takes it out | [derived]; rail second moment 6,531 mm⁴ `[verified, finding T-0077]`, supports 772 mm apart |
+| Mast top held by the follower in the top rail | **0.016 mm**, 4.0 times less, and the same at every visit to a pocket, so calibration by touch takes it out; of it, **0.001 mm** is scatter (0.1 N spread in the cup spring's trip force `[assumed]`) | [derived] on the drawn 202.6 mm lever (T-0147, restated by T-0164); rail second moment 6,531 mm⁴ `[verified, finding T-0077]`, supports 772 mm apart |
 
-Free, the mast top would also lean about 0.36 mm backward `[derived from assumed]` and move with every wheel
+Free, the mast top would also lean about 0.31 mm backward `[derived from assumed]` and move with every wheel
 adjustment. Held, the wheels' play is always taken up the same way.
 
-Amendment 1 asked that the give of the rail move the cup by under a third of TH-H2. With the verified section and
-the span that is really drawn it is 0.012 mm, under a half and not under a third. The check now says a half
-(judgment call in finding T-0126). It breaks below a second moment of 2,500 mm⁴.
+Amendment 1 asked that the give of the rail move the cup by under a third of TH-H2. **Ruling (T-0164), replacing the
+"half" of T-0126:** the give is split in two. Its repeatable part (what changes between rows and with the touch force
+itself) is the same at every visit and is taken out by touch calibration, so it may use **all of TH-H2**: 0.016 mm
+against 0.030 on the drawn lever. Its scatter part (the trip-force spread acting through the same give) adds to touch
+noise, so it must stay **under half of TH-H2**, the limit the beam's give already has in Amendment 3: 0.001 mm against
+0.015. Both are checks in `section_check.py`. The repeatable part breaks below a second moment of 3,500 mm⁴.
 
 ### B2. The follower: one roller on a printed cap
 
@@ -371,11 +374,11 @@ the span that is really drawn it is 0.012 mm, under a half and not under a third
 | What it is | Two MR52ZZ bearings (2 × 5 × 2.5 mm, shielded) pressed on a 2 × 10 mm steel dowel pin, the pin pressed 5 mm into a printed **mast cap** | bearing size, 190 N dynamic and 60 N static [verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05]; 50 N static on a second maker's page [verified: https://www.zoro.com/ezo-ball-bearing-00787in-dia-11-lb-shielded-smr52zzp6mc3af2/i/G2402255, 2026-12-05]; pin [verified: https://www.zoro.com/i/G3423631/, 2026-12-05] |
 | Which slot, which face | The top guide rail's **downward slot**. The roller bears on the edge of the slot's **rear lip** (y = 232), because the mast always pushes backward | slot 6.0 mm, +0.3 [verified, finding T-0077] |
 | Preload or play | **No preload part.** The mast's own weight, 64 mm behind the track rail, presses the roller on the rear lip. The roller is 5.0 mm in a 6.0 to 6.3 mm slot: 1.0 to 1.3 mm of play, all of it forward, used only if the machine is knocked | [derived] |
-| Load, working | **1.7 to 2.65 N, always backward**: 1.8 to 2.5 N from where the head is and whether it is touching (Amendment 1), ±0.13 N from the head starting and stopping along the beam at the configured 1,000 mm/s². It would reverse only above 14 m/s², or if head and beam weighed 2.7 times what is assumed | [derived from assumed masses] |
-| Worst head position | Touching a stack in the front row (2.52 N); least with the head at the front row and not touching (1.79 N) | [derived] |
-| Load, lift stalled on a stack with a dead switch | 67 N, more than one bearing's static rating and about 58 MPa in the pin's printed seat. So the cap carries a **backstop tongue** beside the roller, 0.2 mm behind the roller's contact line: in a crash the pin gives 0.2 mm and the tongue takes the load on the lip | [derived from assumed]; the lift current limit (T-0052) should make this case go away |
+| Load, working | **1.98 to 3.14 N, always backward** on the drawn 202.6 mm lever (T-0164; 1.7 to 2.65 N was on 240 mm): 2.12 to 2.99 N from where the head is and whether it is touching (Amendment 1), ±0.15 N from the head starting and stopping along the beam at the configured 1,000 mm/s². It would reverse only above 14 m/s², or if head and beam weighed 2.7 times what is assumed. With Amendment 3's lighter reach motor: 1.41 to 2.63 N (C5) | [derived from assumed masses] |
+| Worst head position | Touching a stack in the front row (2.99 N); least with the head at the front row and not touching (2.12 N) | [derived] |
+| Load, lift stalled on a stack with a dead switch | 80 N, more than one bearing's static rating (50 N on Zoro's page, 60 N on VXB's) and about 69 MPa in the pin's printed seat. So the cap carries a **backstop tongue** beside the roller, 0.2 mm behind the roller's contact line: in a crash the pin gives 0.2 mm and the tongue takes the load on the lip | [derived from assumed]; the lift current limit (T-0052) should make this case go away |
 | Height it tolerates | The rail may come **down 1.9 mm** (all the room the beam has under the ceiling) and **up 1.0 mm** with the roller still on the lip and nothing touching. ADR-0018 asks for 1 mm each way | [derived]; slot depth 5.5 mm [verified, finding T-0077]; lip 1.8 mm `[assumed]` |
-| Contact on the aluminium | 104 MPa if the lip's edge is square; 236 MPa if the V chamfer leaves a land of only 0.35 mm `[assumed]`, just over what the alloy carries without marking (232 MPa). The edge then beds in by about 0.01 mm, once; a knife edge would bed in 0.36 mm, which touch calibration follows | [derived from assumed] |
+| Contact on the aluminium | 113 MPa if the lip's edge is square; 257 MPa if the V chamfer leaves a land of only 0.35 mm `[assumed]`, over what the alloy carries without marking (232 MPa). The edge then beds in by about 0.08 mm, once; a knife edge would bed in 0.43 mm, which touch calibration follows | [derived from assumed]; restated on the 202.6 mm lever (T-0164) |
 
 **Why the column is 236 mm, not 240.** The cap needs 5 mm of solid plastic under the roller for the pin. The column
 is cut to length in any case (B4), so it ends at z = 172 and the cap fills 172 to 177.8. The top lift wheels touch
@@ -481,6 +484,22 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 > "0.04 to 0.18 mm over, unmeasured". An upside-down carriage with clearance can lift at a touch (touch force 1.5 N, head weight
 > 1.47 N), which bears on TH-H2. **T-0164** corrects the constants and text and re-decides the rail if it must.
 
+> **Corrected by T-0164 (R-20261205-2308-worker).** The reviewer was right on every count, and the pages say more: the
+> PBC MR07 is a 6061-T6 aluminium rail and carriage on a FrelonGOLD sliding liner, "designed without rolling elements",
+> with 0.025 to 0.051 mm running clearance and an 8 mm combined height [verified: https://pbclinear.com/products/mr07c,
+> https://pbclinear.com/products/mr07-0150-1, https://www.zoro.com/pbc-linear-linear-carriage-carriage-height-620-mm-mr7c/i/G0787927/, 2026-12-05].
+> Hung upside down, its carriage crosses that clearance when a 1.5 N touch nears the 1.62 N of head and carriage, so the
+> trip height can move by up to 0.051 mm against TH-H2's 0.030 `[assumed]`: 1.5 N is still under 1.62 N, so whether it lifts or only tilts is not known until B-002. **The rail is changed** to a steel ball carriage with
+> light preload, LDO MGN7H-1R-150 (Z1), $20.99 in stock against $60.68; the flat goes from 1/8 in to 3/32 in so an
+> 8.0 mm rail and its idlers fit the band without rounding; the L loop's idlers become two F623ZZ each and are placed
+> by check. C1 to C5 below are restated; `section_check.py` part 13 holds every figure.
+>
+> **Review note (T-0164 review, 2026-12-06).** The priced page (West3D, SKU LDO0391) states no preload, material or
+> dimension. Z1 and stainless steel are on a UK seller's page for LDO's part LDO-SLR7H-1R-150Z1; the sizes, mass,
+> load ratings and stiffness are HIWIN's catalogue figures for an MGN7H. That the West3D part is LDO's Z1 part and that
+> LDO's rail has HIWIN's sizes and stiffness are `[assumed]`; B-002's carriage-lift line and a calliper on the bought
+> rail settle both. The flat's price rises from $9.49 (1/8 in 1018, T-0055) to $38.11.
+
 Run: R-20261205-1714-worker. Tier: incremental. Nothing Tyler sees changes except that the reach motor beside the mast
 is smaller. Arithmetic: `lanes/mech/section_check.py` part 13, which fails if a figure here stops holding. Nothing is
 measured. Full comparison, prices and judgment calls: `lanes/mech/findings/T-0055.md`. Where this amendment and the
@@ -494,20 +513,30 @@ leaves no room for the beam or the tube; two rods with LM6UU bushings fill all 1
 
 | Layer, from b up | mm | What | Tag |
 | --- | --- | --- | --- |
-| b to b + 7.87 | 7.87 | **MGN7-class miniature rail and carriage, upside down**: carriage underneath, the head bolted to its face; rail centred at x −3 (carriage x −11.5 to 5.5); the GT2 belt beside it at b + 1 to b + 7 | 0.31 in assembled [verified: https://pbclinear.com/products/mr07-0150-1, 2026-12-05] |
-| b + 7.87 to b + 11.04 | 3.175 | **The beam: a 1/8 × 1-1/4 in (3.175 × 31.75 mm) 1018 steel flat**, y 18.5 to 210, the rail screwed to its underside | [verified: Zoro G914811126, 2026-12-05] |
-| b + 11.04 to b + 15.04 | 4.0 | The beam loop's tube lying on the flat | S-011 [verified, register] |
+| b to b + 8.0 | 8.0 | **MGN7H miniature ball rail and carriage, preload Z1, upside down** (LDO MGN7H-1R-150): carriage underneath, the head bolted to its face; rail centred at **x −4.5** (carriage x −13 to 4; was −3, moved for the tip idler); the GT2 belt beside it at b + 1 to b + 7 | H 8, carriage 17 × 30.8 mm and 15 g, rail 7 × 4.8 mm and 0.22 kg/m, M2 holes at 15 mm [verified: HIWIN MG Series catalogue 2025, p. 88, https://s3.amazonaws.com/www.motionusa.com/hiwin/2025/MG Series-2025.pdf, 2026-12-05], HIWIN's figures: that LDO's rail has them is `[assumed]`; Z1 for LDO's part LDO-SLR7H-1R-150Z1 [verified: https://www.onetwo3d.co.uk/product/ldo-linear-rails-mgn7h, 2026-12-05]; $20.99, in stock [verified: https://west3d.com/products/mgn7h-1r-150-linear-rails-with-carriages, 2026-12-05], a page that states no preload: that it is the Z1 part is `[assumed]` |
+| b + 8.0 to b + 8.5 | 0.5 | A steel shim strip between rail and flat: it gives the idlers hung from the flat their 8.5 mm | `[assumed]` thickness; not looked up |
+| b + 8.5 to b + 10.88 | 2.381 | **The beam: a 3/32 × 1-1/4 in (2.381 × 31.75 mm) ground O-1 steel flat** (Starrett 53981, 18 in, $38.11, in stock), y 18.5 to 210, rail screwed to its underside through the shim | [verified: https://mutualscrew.com/products/3-32-x-1-1-4-x-18-precision-ground-flat-stock-aisi-o-1-oil-hardened-steel_53981, 2026-12-05]; sold annealed, so it drills and taps `[assumed]` |
+| b + 10.88 to b + 14.88 | 4.0 | The beam loop's tube lying on the flat | S-011 [verified, register] |
 
-The stack is 0.04 mm over the band: 1.85 mm is left under the bin above instead of 1.9, and only the soft tube is in
-it (judgment call in the finding). The rail is 150 mm, y 22 to 172; the carriage (30.8 mm `[assumed]`) covers the
-117 mm travel with 2.2 mm to spare.
+The stack is **0.12 mm under the band**; the full 1.9 mm stays under the bin above. (With the 1/8 in flat and the real
+8.0 mm rail it would be 15.175 mm, 0.175 over: the old check passed only by reading "0.31 in" as 7.87 mm.) The rail is
+150 mm, y 22 to 172; the carriage (30.8 mm, verified) covers the 117 mm travel with 2.2 mm to spare.
+
+**Why a preloaded ball carriage, not a plain one.** Hung upside down, a carriage with running clearance rests on its
+lower faces under the head's weight (1.62 N with the carriage) and is pushed up across the clearance when the touch
+force (1.5 N `[assumed]`) comes near it, which is exactly when the switch trips: where it sits at the trip is not
+repeatable `[assumed]`: nothing here is measured, and B-002 measures carriage lift at a touch. PBC's MR07 has 25 to 51 µm of
+clearance against TH-H2's 30 µm. A Z1 carriage has none (light preload,
+0.02 C, table 2-4-6) and gives 0.011 µm at 1.5 N (134 N/µm, table 2-4-7; HIWIN's figures, `[assumed]` for LDO's). The fallback of two 6 mm rods on LM6UU
+bushings has the same flaw as the PBC rail and stays a fallback only if the MGN7H cannot be had.
 
 ### C2. The beam root (T-0068)
 
 The flat ends at the lift plate's front face (y 210). From y 180 back it is screwed (3 × M3) to a **printed root
 block** that stands in front of the plate, bolts to the plate's front face below the band, and reaches up into the
-band only in two columns, at x −15.9 to 4.8 and 10.2 to 15.0, so the belt's strands (x 6.8 to 8.2 and 17.0 to 18.4) pass
-between and beside them with 2 mm each side. Over
+band only in two columns, at **x −15.9 to 4.0 (y 180 to 210) and 9.5 to 15.5 (y 180 to 201)**, so the belt's
+strands (x 6.12 to 7.50 and 17.50 to 18.88) pass between and beside them with 2 mm each side, and the inner corner idler
+stands behind the right column (T-0164; was x −15.9 to 4.8 and 10.2 to 15.0, both to the plate). Over
 y 180 to 194 the columns are in the band above the rear pocket walls, like the beam; nothing of the root is lower
 than b in front of y 196.
 
@@ -520,7 +549,8 @@ over the plate. This settles finding T-0103's lift-wheel note the way the demo d
 | --- | --- | --- |
 | Motor | **NEMA 11, 28 × 28 × 51 mm, 12 N cm, 0.67 A, 190 g, 5 × 20 mm shaft** (StepperOnline 11HS20-0674S, $10.27), upright, **shaft up**, beside the lift plate on the cap side: centre x +48.6, y 210.1; face at b − 12 | [verified: omc-stepperonline.com page, 2026-12-05] |
 | Pulley | **GT2 16 teeth, 5 mm bore** on the shaft, teeth at b + 1 to b + 7; flange to y 216.6 | 16T 5 mm bore [verified: Solarbotics, 2026-12-05]; flange radius 6.5 `[assumed]` |
-| Belt path | One 6 mm GT2 belt, an **L-shaped loop**: along the beam on the head's right at x about 7.5 (inner strand) and 17.7 (outer), round a 16T idler at the tip (y about 25, under the flat), back to the root, where each strand turns 90° toward the motor round a corner idler (the outer strand on a smooth idler on its back, the inner on a toothed one), and round the drive pulley (about 175°, 7.8 teeth in mesh). The head clamps the inner strand | layout [assumed]; exact idler places are cad's |
+| Belt path | One 6 mm GT2 belt, an **L-shaped loop**: along the beam on the head's right at x 6.81 (inner strand) and 18.19 (outer), round the tip idler at (12.5, 24.5), back to the root, where each strand turns 90° toward the motor on the pulley's two tangents (y 205.0 and 215.2): the outer strand round a corner idler on its back at (23.88, 199.32), the inner round one on its teeth at (12.5, 209.5); then round the drive pulley (about 175°, 7.8 teeth in mesh). The head clamps the inner strand | placed by check (T-0164), `section_check.py` part 13 |
+| Idlers | **Each is two F623ZZ flanged bearings back to back** (3 × 10 × 4 mm, flange 11.5 × 1.0: 8.0 mm tall, a 6.0 mm channel at b + 1 to b + 7), on a 3 mm pin with a 0.5 mm spacer. The tip idler's pin is pressed through the flat (6 mm from its end, 3.4 mm from its edge) and the idler hangs at b + 0 to b + 8.0, nothing below b. The corner idlers stand on bosses of the root block, behind y 196. A 16T toothed idler (13 mm across, 8.5 mm tall) does not fit: 8.5 under an 8.5 mm flat underside leaves nothing for the spacer, and its flange came 0.6 mm from the carriage | bearing sizes [verified: https://www.zoro.com/ezo-ball-bearing-01181in-dia-49-lb-flanged-f623hzzp6mc3srl/i/G2403110, 2026-12-05]; 175 N static [verified: https://vxb.com/products/f623zz-flanged-ball-bearing-3x10x4mm-shielded-chro, 2026-12-05]; 16T idler 13 × 8.5 mm [verified: https://www.bastelgarage.ch/gt2-idler-pulley-with-16-teeth-3mm-bore, 2026-12-05]; belt load 30 N `[assumed]` |
 | Klipper | `[stepper_y] rotation_distance: 32` (was 40 for a 20T pulley); 0.01 mm a microstep | [derived] |
 | Why not the NEMA 17 | It fills the corridor front to back, so its shaft is at y 217.5: its pulley would stand 6.5 mm in the top guide rail on the top level (conflict 2). A shaft in the band must be at y ≤ 208.5 or so; only a body 28 mm or less can be there and still be 2 mm behind the bins | [derived] |
 | Not in line with the beam (conflict 3) | The corner idlers make the strands parallel to the beam over the whole head path; nothing is skewed | [derived] |
@@ -537,25 +567,26 @@ pushes backward); ledge, rear wall, snap and stop stay 40 mm.
 
 | | Figure |
 | --- | --- |
-| Cup, head at the front row | **0.157 mm down**, under a quarter of `LID_CLEARANCE_MM` (1.9), and away from the bin above |
-| Beam tip | 0.20 mm down: 0.80 mm left over the pocket walls at a pick (1.0 by design) |
-| Rows differ by | 0.14 mm: repeatable, taken out by touch calibration per pocket |
-| Give at a touch | 62 µm/N; a 0.1 N spread in trip force `[assumed]` scatters the touch by 6 µm, under half of TH-H2 |
+| Cup, head at the front row | **0.182 mm down** (T-0164: 3/32 in flat, steel rail; was 0.157), under a quarter of `LID_CLEARANCE_MM` (1.9), and away from the bin above |
+| Beam tip | 0.23 mm down: 0.77 mm left over the pocket walls at a pick (1.0 by design) |
+| Rows differ by | 0.17 mm: repeatable, taken out by touch calibration per pocket |
+| Give at a touch | 78 µm/N; a 0.1 N spread in trip force `[assumed]` scatters the touch by 8 µm, under half of TH-H2 |
 | Breaks | Root block under 140 N m/rad (0.5 mm left over the walls) |
 
-Flat and rail are taken as not acting together (lower bound, EI 27 N m²); screwed tight they are 3.5 times stiffer.
+Flat and rail are taken as not acting together (lower bound, EI 17 N m²); screwed tight they are 4 times stiffer.
 
 ### C5. What it changes elsewhere
 
-- Head plus beam 0.38 kg, under Amendment 2's 1.1 kg. The lighter reach motor lowers the top guide's push to
-  **1.26 to 2.04 N** (1.14 N with the head accelerating), still over the 0.5 N that keeps the roller on the rear lip.
+- Head plus beam 0.34 kg, under Amendment 2's 1.1 kg. The lighter reach motor lowers the top guide's push to
+  **1.56 to 2.48 N** (1.41 N with the head accelerating; T-0164, on the drawn 202.6 mm lever), still over the 0.5 N
+  that keeps the roller on the rear lip.
 - The retriever overhangs the mast by 62.7 mm on the cap side now (was 76.8); the cap is not narrowed (judgment call).
 - The lift screw stays where it is, trimmed to 182 mm: moving it to y ≤ 211 is T-0089's, which places the lift motor.
 - ADR-0005's "one NEMA 17 per axis" no longer holds for the reach; the driver is the same.
 - `cad`: replace the `reach motor` and `reach motor mount` envelopes, add the drive's band-height box (x 5 to 56,
-  y 196 to 217), the plate's top at b − 2, the web at x 670, keep x 646 to 668, y 196 to 217, above z 183 clear at the
-  cap end (T-0124's lid boss). `fw`: `rotation_distance: 32`. `bom`: rows for the rail, flat, motor, pulley, three
-  idlers, belt. `sim`/`demo`: the drawn reach motor becomes a NEMA 11.
+  y 193.5 to 217, the corner idlers now included), the plate's top at b − 2, the web at x 670, keep x 646 to 668, y 196 to 217, above z 183 clear at the
+  cap end (T-0124's lid boss). `fw`: `rotation_distance: 32`. `bom`: rows for the rail (LDO MGN7H-1R-150, not PBC MR07), the 3/32 in flat,
+  the shim, motor, pulley, six F623ZZ and three 3 mm pins (not three 16T idlers), belt (T-0164). `sim`/`demo`: the drawn reach motor becomes a NEMA 11.
 
 ## Amendment 4 (2026-12-05, T-0069): what holds a tray shut and says it is shut; where the lift's home switch sits
 

@@ -3,7 +3,7 @@
 # pinned Raspberry Pi OS, release/firmware/versions.env) with the distribution's own packages, as the Pi would have
 # them from apt, never from pip. Run from the repository root inside that container:
 #   sh simulation/pi/parity.sh
-# Prints the platform facts, runs the four Pi-side suites, then times recognition on stand-in photos. The time is a
+# Prints the platform facts, runs the five Pi-side suites, then times recognition on stand-in photos. The time is a
 # GitHub arm64 runner's, not a Pi 4's: it says the code runs on arm64, not how fast it runs on the Pi (ADR-0008 §5).
 set -eu
 echo "== platform"
@@ -22,7 +22,7 @@ PY
 echo "tesseract: $(tesseract --version 2>&1 | head -n 1)"
 
 echo "== suites"
-for suite in software/service simulation/twin software/recognition simulation/camera; do
+for suite in software/service simulation/twin software/recognition simulation/camera simulation/e2e; do
   echo "-- $suite"
   python3 -m pytest "$suite" -q -p no:cacheprovider
 done

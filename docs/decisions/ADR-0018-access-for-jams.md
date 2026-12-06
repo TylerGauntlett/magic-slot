@@ -9,6 +9,10 @@ decision on how covers are fixed. Where the magnets sit and how a cover is locat
 Run: R-20261205-0901-worker (T-0070). Closes conflict 11 of `docs/interfaces/README.md` and risk RK-28.
 Arithmetic: `python3 lanes/mech/cover_check.py`, which fails if a figure here stops holding. Nothing is measured.
 
+**Amended 2026-12-05 (T-0153): see "Amendment 1: the covers as drawn" at the end.** The covers are drawn (T-0124) and
+differ from the text below. Figures it replaces are marked **[superseded: Amendment 1]** where they stand; the one
+figure for a load on top is **2 kg**, not 5.
+
 **Corrected 2026-12-05 (T-0126, after the review of this ADR):** the top-load figures used a 700 mm rail span; the
 seats are drawn 792 mm apart. The script now reads the span from `cad/parts/bin_shell.py` and runs in CI. Changed
 below and marked: the sag figures, the 5 kg claim, the follower sentence, and a note on what the magnets pass near.
@@ -36,9 +40,9 @@ Sizes `[measured in CAD: lanes/cad/findings/T-0067.md]`; weights `[derived]` at 
 
 | Outside piece | Count | Today | Decision | Why |
 | --- | --- | --- | --- | --- |
-| Lid plate over a bin, 216 × 247 × 8 mm, 198 g | 3 | Lies on the top bin's front and on the back panels; a rib steadies the top rail | **Cover.** Lifts straight up | Carries only itself. Opens all six pockets of a top bin, and the trays' piles, from above |
+| Lid plate over a bin, 216 × 247 × 8 mm, 198 g **[superseded: Amendment 1]** | 3 | Lies on the top bin's front and on the back panels; a rib steadies the top rail | **Cover.** Lifts straight up | Carries only itself. Opens all six pockets of a top bin, and the trays' piles, from above |
 | Tower lid, cap lid | 1 + 1 | Lie on the top tower and cap segments | **Cover.** Lift straight up | Carry only themselves. Open the well (head, cup, tube, the home stop) and the rail ends |
-| Back panel, 216 × 101.6 × 3 mm | 6 | One per bin, stacked on a tongue; the lid's groove holds the top ones; they carry the lid's rear edge | **Cover, redrawn as one per column**: 216 × 200 × 3 mm, 161 g, three in the MVP | Carries only itself once the lids rest on the rail. One piece per column because there is nothing fixed to hold a seam half way up (below) |
+| Back panel, 216 × 101.6 × 3 mm | 6 | One per bin, stacked on a tongue; the lid's groove holds the top ones; they carry the lid's rear edge | **Cover, redrawn as one per column**: 216 × 200 × 3 mm, 161 g **[superseded: Amendment 1]**, three in the MVP | Carries only itself once the lids rest on the rail. One piece per column because there is nothing fixed to hold a seam half way up (below) |
 | Bin front wall with its lintel, pane and tray faces | 6 | The only place an upper bin stands (ADR-0016 Amendment 1) | **Stays** | Load-bearing. Nothing is gained by opening it either: the lintel fills the height above the front pockets |
 | Tower segment and cap segment (front, outer and rear wall in one U) | 2 + 2 | Carry the top rail's end seats (T-0121), the home stop (ADR-0020) and their lids | **Stay**, all three walls | Load-bearing; a U with a wall missing is not a U |
 | Bases, tower base, cap base, rear walls included | 3 + 1 + 1 | Carry the machine and the track rail | **Stay** | Load-bearing. The base's rear wall is also the seat a back cover stands in |
@@ -58,7 +62,7 @@ good (a dovetail and glue, `cad`), still handled as one piece.
 - **Back cover.** Its foot stands in a groove along the top of the base's rear wall (the tongue cad already drew,
   turned into a seat). The groove takes its weight and locates it. Two magnet pairs at its head hold it to the top
   guide rail. To take it off: pull the top edge back, lift it out. The edges it shares with its neighbours and
-  with the tower and cap overlap, so no side has an opening (cad's closure check), but do not lock: any one comes
+  with the tower and cap overlap **[superseded: Amendment 1]**, so no side has an opening (cad's closure check), but do not lock: any one comes
   off with the others in place.
 - **Lid plate.** Front edge on the top bin's front as now; rear edge **on the top guide rail**, on the rib T-0121
   already drew in the rail's top slot. Two magnet pairs at the rear hold it to the rail. It lifts straight up, with
@@ -74,23 +78,23 @@ good (a dovetail and glue, `cad`), still handled as one piece.
 | --- | --- | --- |
 | Magnet | Disc, 6 mm × 3 mm, N48, nickel plated, 0.64 g; 50 per pack | [verified: https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets, 2026-12-05] |
 | Pull, one magnet on thick steel, no gap | 2.28 lb = 10.1 N, calculated by the seller | [verified: same page, 2026-12-05] |
-| Pull of a pair through 1 mm of plastic and air | 2.5 N, a quarter of the figure above | **[assumed]**; no distance figure was on the page. B-003's next print can carry a pair and a kitchen scale reads it |
+| Pull of a pair through 1 mm of plastic and air | 2.5 N, a quarter of the figure above **[superseded: Amendment 1]** | **[assumed]**; no distance figure was on the page. B-003's next print can carry a pair and a kitchen scale reads it |
 | Pairs | 2 on each of 8 covers = 16 pairs, **32 magnets**: one pack of 50 | [derived] |
 | Price | $10.99 a pack, in stock | [verified: same page, 2026-12-05] |
-| What a back cover asks of its two pairs | 0.20 N, with the machine tipped 15° while it is turned round | [derived from assumed]; held 25 times over. Fails only below 0.10 N a pair |
-| Force to lift a lid plate | 7.0 N (about 715 g): its weight plus two pairs | [derived from assumed] |
+| What a back cover asks of its two pairs | 0.20 N, with the machine tipped 15° while it is turned round | [derived from assumed]; held 25 times over **[superseded: Amendment 1]**. Fails only below 0.10 N a pair |
+| Force to lift a lid plate | 7.0 N (about 715 g): its weight plus two pairs **[superseded: Amendment 1]** | [derived from assumed] |
 | A second source | K&J D42-N52: 6.35 × 3.17 mm, 2.85 lb to steel, $0.52 each. **Not a drop-in**: the seat is 0.35 mm wider | [verified: https://www.kjmagnetics.com/d42-n52-neodymium-disc-magnet, 2026-12-05] |
 
 ### The seats: what `cad` draws in T-0124
 
 | Item | Envelope |
 | --- | --- |
-| Magnet seat | A blind hole 6.1 mm across and 3.1 mm deep `[assumed fit, B-003]`, opened from the face that is hidden when the cover is on, with at most 0.5 mm of plastic left between the two magnets of a pair and no more than 1.0 mm of plastic and air in all |
+| Magnet seat | A blind hole 6.1 mm across and 3.1 mm deep `[assumed fit, B-003]`, opened from the face that is hidden when the cover is on, with at most 0.5 mm of plastic left between the two magnets of a pair and no more than 1.0 mm of plastic and air in all **[superseded: Amendment 1]** |
 | Back cover, head | Two seats within 40 mm of the cover's upper corners, level with the top guide rail (the top 20 mm of the cover). Their partners sit in a printed keeper pressed into the rail's rear slot (slot 6.0 mm `[verified: lanes/bom/findings/T-0077.md]`). Cover, magnets and keeper together stay between the rail's rear face and the outside: 5.0 mm, 2.0 of it in front of the cover `[derived]`. A local boss up to 2.0 mm proud of the cover's inner face is allowed there and only there |
 | Back cover, everywhere else | Nothing proud of the inner face: the mast's cable loop passes 1.0 mm from it `[lanes/demo/findings/T-0081.md]`. Pressed at its middle with 5 N the 3 mm plate gives about 0.6 mm `[derived, simple bending, PLA 3,000 MPa assumed]`; stiffen it on the outside or with a thicker rim, not inward |
 | Lid plate | Two seats on the underside within 40 mm of each end of the rail rib, partners in a keeper in the rail's top slot beside the rib |
 | Tower lid, cap lid | Two seats each over the outer wall of the segment below; partners in that wall's top edge, clear of the rail's end seat |
-| Switch seat | Beside one magnet of every cover, on the fixed side: room for a body 30 × 8 × 8 mm `[assumed until elec picks the part]` within 4 mm of the cover's magnet, and a wire path that stays on fixed pieces |
+| Switch seat **[superseded: Amendment 1]** | Beside one magnet of every cover, on the fixed side: room for a body 30 × 8 × 8 mm `[assumed until elec picks the part]` within 4 mm of the cover's magnet, and a wire path that stays on fixed pieces |
 | Not allowed | A magnet or keeper in any face a load passes through: the bin fronts, the clip joints, the rail's end seats, the saddles |
 
 ## Nothing carries load through a cover
@@ -107,7 +111,7 @@ three lids. Something heavy put on top bends it more: 5 kg in the middle of the 
 rear edge, 1.13 mm** (was 0.78), against the 1.9 mm between the beam and the ceiling there. Half that room is used
 at 4.2 kg on the rear edge and **all of it at 8.4 kg** (was 12) `[derived; aluminium 69,000 MPa assumed; second
 moment 6,531 mm⁴ verified in finding T-0077; span read from cad]`. So the claim is narrower than first written: 5 kg
-anywhere on top still clears, but only a load in the middle of a lid stays under half the room. With the 40 mm
+anywhere on top still clears **[superseded: Amendment 1]**, but only a load in the middle of a lid stays under half the room. With the 40 mm
 sockets of ADR-0016 Amendment 2 the span becomes 772 mm and the figures 1.04 mm and 9.1 kg; the script follows
 the drawing. The lid plate's own bending between its front and the rail is not calculated here and is `cad`'s to
 check (T-0124). The follower (ADR-0016 Amendment 2) lets the rail come down 1.9 mm, the whole of that room, and
@@ -173,7 +177,7 @@ tower or cap wall or under the cup, and a broken shelf.
 
 | Question | Decision | Tag |
 | --- | --- | --- |
-| Is a missing cover sensed? | **Yes: one loop.** A reed switch beside one magnet of each cover, on the fixed side, closed by that magnet; all eight in series on one input. Closed = every cover on. A broken wire reads as "open" | [assumed] part and wiring; `elec` chooses |
+| Is a missing cover sensed? | **Yes: one loop.** A reed switch beside one magnet of each cover, on the fixed side, closed by that magnet **[superseded: Amendment 1]** (where and what the sensor is: T-0071); all eight in series on one input. Closed = every cover on. A broken wire reads as "open" | [assumed] part and wiring; `elec` chooses |
 | The switch | Littelfuse 59140 series flange-mount reed sensor, normally open form. The normally closed sibling 59140-040 is listed at $5.21, 5,280 in stock, operates within 4.4 mm; the normally open part's page could not be opened in this run | Sibling [verified: https://www.digikey.com/en/products/detail/littelfuse-inc/59140-040/412710, 2026-12-05, read from a summary of the page]; **the part itself [assumed]**, `bom` looks it up |
 | Free input? | The board lists PA0, PC4 and PA1 spare; the Pi reads the trays on GPIO 17 | `docs/interfaces/ICD-02`, which input is `elec`'s |
 | With the loop open | The firmware **starts no move**. The service accepts "done" on a jam or loose-card prompt only with the loop closed | proposed to `fw`, `app` |
@@ -210,3 +214,82 @@ tower or cap wall or under the cup, and a broken shelf.
    `[derived: 2,900 cards at 1.814 g]` each time is not acceptable, and the bottom level needs a front route or a self-clearing head.
 3. A pair holds under 0.1 N through the drawn skin, or a lid needs more than 15 N: change the magnet or the skin.
 4. The rail's sag under things left on top matters in use: add a printed stile at each bin seam in the back wall.
+
+## Amendment 1 (T-0153, R-20261205-2357-worker, 2026-12-05): the covers as drawn, and one figure for a load on top
+
+Tier: incremental, except the load figure, which Tyler would notice: **2 kg, where this ADR said 5.** The decision
+itself stands: eight covers, two magnet pairs each, nothing else comes off, no cover carries load, one sensed loop.
+`cad` drew the covers in T-0124 and the rail sockets in T-0147; this amendment brings the text to the drawing.
+Arithmetic: `python3 lanes/mech/cover_check.py`, which now reads the drawn covers (`cad/parts/bin_shell.py`) and
+cad's pull model (`lanes/cad/magnet_pull.py`) and fails if a figure here moves. Nothing is measured.
+
+### The drawn figures
+
+| Item | This ADR said | As drawn | Tag |
+| --- | --- | --- | --- |
+| Lid plate | 3 mm plate, 198 g | **5 mm plate, 332 g**: a 3 mm plate cannot hold a 3 mm magnet from its hidden face, and sagged about 3 mm per kg | [measured in CAD: finding T-0124]; weight [derived] at 1.24 g/cm³ [assumed] |
+| Machine height | 273 mm | **275 mm** | [measured in CAD] `bin_shell.OUTSIDE` |
+| Back cover | 161 g | 159 g; tower lid 182 g, cap lid 76 g | [derived] as above |
+| Where a rail-side magnet sits | Within 1.0 mm of its partner | In a printed keeper **behind the rail slot's 1.8 mm lips: 2.1 mm between the faces** (12 pairs). Tower and cap lids: on a boss, 1.0 mm (4 pairs). Aluminium does nothing to the field | [measured in CAD: T-0124] |
+| Pull of a pair | 2.5 N at 1.0 mm | **2.76 N at 2.1 mm, 5.18 N at 1.0 mm** | **[assumed]**: cad's model, scaled to the seller's 10.1 N at contact [verified: Apex page above, 2026-12-05]. No distance figure is published. **Bench item below** |
+| What a back cover asks of its pairs | 0.20 N, held 25 times over | 0.20 N; a quarter of two pairs is 1.38 N: **7 times over**. Fails below 0.10 N a pair | [derived from assumed] |
+| Force to take a cover off | Lid plate 7.0 N | **Lid plate 8.8 N** (about 0.9 kg on a scale); tower lid 12.1 N; cap lid 11.1 N; back cover 5.5 N at its head. All under the 15 N mark | [derived from assumed] |
+| Seams between back covers | Overlap, do not lock | **Butt joints** with a 0.4 mm slit (0.2 mm at tower and cap). An overlap in depth traps one of two covers that both come off backward. The top edge does overlap: the lid's lip covers the cover's head by 2.5 mm | [measured in CAD: T-0124] |
+| Gap, back cover's top to the lid | Not stated | 1.0 mm (`COVER_TOP_GAP`) | [measured in CAD] |
+| Cover sensor | A reed switch beside one magnet of each cover, on the fixed side, in a 30 × 8 × 8 mm seat | **Cannot work as written.** With pairs, the fixed-side magnet is always there, so a reed beside it never opens; and no 30 × 8 × 8 mm body fits near a cover's magnet (slots 3.5 mm deep under the lips, 2.0 mm behind the rail). The loop stands; **the sensor, its magnet and its seat are `elec`'s to choose in T-0071**, then `cad` draws the seat. cad's suggestion: a third, sensing magnet in each cover and a small reed or Hall part in a holder in the rail's slot | finding T-0124; out of this task's scope |
+| Magnets | 32 of a pack of 50 | Unchanged: 32 drawn | [measured in CAD] `cover_magnets()` |
+
+### What may be put on top: 2 kg
+
+**One figure: 2 kg, anywhere on top, left there for months** `[derived from assumed]`. It replaces "5 kg anywhere on
+top still clears", which counted only the rail and no lid.
+
+| Where the load stands | What gives | Limit | Stops at |
+| --- | --- | --- | --- |
+| Centre of a lid, mid-wall | The 5 mm plate sags 0.67 mm per kg between the bin front and the rail (222.5 mm; PLA at 1,500 MPa, half its short-term stiffness, for creep); its rear support comes down with the rail (772 mm between socket centres, 0.209 mm per kg at mid-span, a quarter of it counts here); the rail's seats may print 0.2 mm low; the plate sags 0.12 mm under itself | **2.28 kg** | The plate meets the beam's band, 1.9 mm under it |
+| Rear edge of a lid, mid-wall | All of the load goes into the rail; seat drop 0.2 mm; 0.06 mm under the lids alone | **3.52 kg** | The lid lands on the back covers' heads, 1.0 mm under it, and the covers start to carry: the rule "no cover carries load" is what breaks first, not the beam's room |
+| Quoted | The smaller, rounded down | **2 kg** | margin 1.14 at the centre, 1.76 at the rear edge |
+
+**What would break it** `[derived]`: PLA's long-term modulus under 1,315 MPa (1,500 taken); the rail's seats 0.6 mm
+low (0.2 taken, B-003); the room over the beam under 1.70 mm (1.9 taken); a lid thinner than drawn. Over the limit
+nothing breaks at once: the beam's band rubs the lid at the top level's travel height, the lift stalls or loses
+steps, and the next touch reads wrong.
+
+**Is 2 kg enough? A judgment call.** ADR-0015 pictured boxes that stack, and a full 800-count card box weighs about
+1.5 kg `[derived: 800 × 1.814 g]`; two of them, or a monitor, are over the figure. It is kept at 2 kg here because
+that is the machine as drawn and this task does not redraw. The way to more, and its cost `[derived from assumed]`:
+
+| Lid | Centre limit | Lid weight | To lift | Height |
+| --- | --- | --- | --- | --- |
+| 5 mm (drawn) | 2.3 kg | 332 g | 8.8 N | 275 mm |
+| 6 mm | 3.8 kg | 398 g | 9.4 N | 276 mm |
+| **7 mm** | **5.8 kg** | 464 g | 10.1 N | 277 mm |
+| 8 mm | 8.0 kg | 531 g | 10.7 N | 278 mm |
+
+Ribs under the lid are not possible (the beam sweeps all of it 1.9 mm below); ribs on top would stop things lying
+flat. A thicker lid lifts only the centre limit: **the rear edge stays at 3.5 kg while the rail hangs between the
+tower and the cap.** ADR-0027 changes that (below), so the cheap moment to go to 7 mm and a round 5 kg is when `cad`
+redraws the lids for ADR-0027 (T-0167): about 130 g more plastic a lid and 2 mm of height.
+
+**What ADR-0027 will change** (decided, not drawn; T-0166 in review, T-0167 draws it). Lids become 196 mm wide, one
+per column, between joint frames that hold the rail at every column seam. The rail then spans 216 mm and gives
+0.005 mm per kg, so it leaves the sum; a 196 mm lid's centre limit is still 2.28 kg (narrower plate, stiffer
+support: they cancel) and **the figure stays 2 kg**. The rear edge is then limited by the joint frame's post, which
+T-0166 sizes for 5 kg. "Revisit" item 4 below (a stile at each seam) is what ADR-0027's joint frame is.
+
+### The magnet pull is a bench item
+
+Every force above rests on a modelled pull. **Bench item (proposed to `cad` and `qa` for B-003's next print, nothing
+to buy beyond the magnets of S-041):** a magnet-pair coupon: a 2020 offcut, one keeper, one back-cover boss and one
+lid seat, two magnets. Hang the boss from a kitchen scale and read the pull at which the pair lets go, five times,
+through the rail's lips (2.1 mm) and at 1.0 mm. Pass: at least 0.4 N a pair (four times what a back cover needs) and
+no more than 5.8 N a pair at 2.1 mm (a lid plate then still comes off under 15 N). The same coupon tells whether
+6.1 × 3.1 mm is the right seat.
+
+### What else stands or moves
+
+- Stands: which pieces are covers; one back cover per column; grooves and edges locate, magnets retain; the reach
+  figures; the machine stays plugged in; the loop and what the service does with it; the notes on what the magnets
+  pass near.
+- "The rail may come down 1.9 mm on the follower" stands, but the lid's 1.0 mm gap over the back covers closes first.
+- `ICD-01` still says 273 mm (T-0094).
