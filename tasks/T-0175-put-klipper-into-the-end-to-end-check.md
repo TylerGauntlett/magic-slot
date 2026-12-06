@@ -3,13 +3,13 @@ id: T-0175
 title: Put Klipper into the end-to-end check: replay the suite's command stream through real Klipper and fail on any refused command
 lane: sim
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/e2e/, .github/workflows/sim-e2e.yml, simulation/klipper/, lanes/sim/RECORD.md, lanes/sim/findings/T-0175.md]
-claimed_by:
+claimed_by: R-20261206-0852-worker
 ---
 
 ## Goal
@@ -24,13 +24,13 @@ The end-to-end suite (T-0045) runs the real service on the twin by Python calls;
 
 ## Acceptance criteria
 
-- [ ] Each e2e scenario writes the G-code command stream it sent (ICD-03 names and parameters) to a file
-- [ ] A CI job replays every stream through real Klipper batch mode with `simulation/klipper/config/machine.cfg` and fails on any rejected command, unknown parameter or out-of-range move; it is shown to fail on a deliberately bad stream
-- [ ] The job is named so its check-run reads `sim e2e` (today it is `test`)
-- [ ] `lanes/sim/RECORD.md` decision 3's end-to-end row says what is built and what is not
-- [ ] The finding states plainly which parts of G2's first criterion now hold and which do not
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Each e2e scenario writes the G-code command stream it sent (ICD-03 names and parameters) to a file
+- [x] A CI job replays every stream through real Klipper batch mode with `simulation/klipper/config/machine.cfg` and fails on any rejected command, unknown parameter or out-of-range move; it is shown to fail on a deliberately bad stream
+- [x] The job is named so its check-run reads `sim e2e` (today it is `test`)
+- [x] `lanes/sim/RECORD.md` decision 3's end-to-end row says what is built and what is not
+- [x] The finding states plainly which parts of G2's first criterion now hold and which do not
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

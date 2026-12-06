@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 .venv/
 demo/node_modules/
+simulation/e2e/.streams/
