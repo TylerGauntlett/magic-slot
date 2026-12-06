@@ -3,7 +3,7 @@ id: T-0056
 title: Run SolidCraft headless and report
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: [T-0012]
 needs: none
