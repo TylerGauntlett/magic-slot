@@ -651,22 +651,81 @@ class Machine:
 
     @passes_cancel_on
     def retrieve(self, card_id: int, job_id=None) -> int:
-        """Reference job: dig to a scratch pocket, deliver to the retrieved tray, restore. The planner owns the real one."""
-        row = self.db.execute("SELECT pocket_id, position FROM placement WHERE card_id = ?", (card_id,)).fetchone()
+        """Reference job: dig to a scratch pocket, deliver to the retrieved tray, restore. The planner owns the real one.
+
+        Every move is chosen from the catalog as it stands after the move before (T-0174), never from a count taken
+        at the start: a double pick confirmed at the source (rule 2) moves two catalog rows at once, and the job
+        reads that instead of digging one card too far. The job ends when the retrieved tray holds exactly what it
+        held before plus the wanted card, and the scratch pocket is empty:
+
+        1. a card on the retrieved tray that the job did not mean to put there (a double on the deliver put the
+           card under the wanted one there too) goes back to the storage pocket it last came from; while the wanted
+           card lies on top of it, the wanted card steps aside to scratch first;
+        2. a card that should be on the tray and is not (the wanted card, or a delivered card a double lifted off
+           the tray) is delivered, digging the cards above it to the other pocket;
+        3. what is left in scratch goes back to the storage pocket each card last came from, until scratch is empty.
+
+        Returns the number of transfers made. Cards found in scratch at the start (an interrupted dig) are restored
+        the same way, so a job run again after a `Stop` finishes the one before."""
+        row = self.db.execute("SELECT pocket_id FROM placement WHERE card_id = ?", (card_id,)).fetchone()
         if row is None:
             raise Stop("empty")
-        src, position = row
-        above = self._count(src) - position - 1
-        scratch = self.scratch[0]
-        for pocket in (src, scratch, self.output):
-            if pocket in self.suspect:
+        scratch, output = self.scratch[0], self.output
+        src = row[0] if row[0] not in (scratch, output) else self._came_from(card_id)
+        for pocket in (src, scratch, output):
+            if pocket is not None and pocket in self.suspect:
                 raise Stop("suspect", pocket)
-        for _ in range(above):
-            self.transfer(src, scratch, "dig", job_id)
-        self.transfer(src, self.output, "deliver", job_id)
-        for _ in range(above):
-            self.transfer(scratch, src, "restore", job_id)
-        return 2 * above + 1
+        on_tray = self._cards(output)
+        keep = set(on_tray) | {card_id}                           # what the retrieved tray must hold at the end
+        moves, limit = 0, 4 * (self._count(src or scratch) + self._count(scratch) + 4)
+        while True:
+            if moves > limit:                                     # doubles on every move: stop and let the planner re-plan
+                raise Stop("busy", src)
+            on_tray = self._cards(output)
+            extra = [c for c in on_tray if c not in keep]
+            short = [c for c in keep if c not in on_tray]
+            if extra:                                             # 1
+                top = on_tray[-1]
+                if top in extra:
+                    self.transfer(output, self._came_from(top) or src, "restore", job_id)
+                else:
+                    self.transfer(output, scratch, "dig", job_id)
+            elif short:                                           # 2: the one nearest its pocket's top first
+                where = {c: self._place(c) for c in short}
+                if any(w is None for w in where.values()):        # it left the machine during the job (dropped, missing)
+                    raise Stop("empty")
+                c = min(short, key=lambda c: self._count(where[c][0]) - where[c][1])
+                pocket = where[c][0]
+                if pocket not in (src, scratch):                  # a double put it somewhere the job does not dig
+                    raise Stop("busy", pocket)
+                if self._top(pocket) == c:
+                    self.transfer(pocket, output, "deliver", job_id)
+                elif pocket == scratch:
+                    self.transfer(scratch, self._came_from(self._top(scratch)) or src, "restore", job_id)
+                else:
+                    self.transfer(src, scratch, "dig", job_id)
+            elif self._count(scratch):                            # 3
+                home = self._came_from(self._top(scratch)) or src
+                if home is None:
+                    raise Stop("busy", scratch)
+                self.transfer(scratch, home, "restore", job_id)
+            else:
+                return moves
+            moves += 1
+
+    def _cards(self, pocket: int) -> list[int]:
+        """The catalog's cards in `pocket`, bottom first."""
+        return [r[0] for r in self.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position", (pocket,))]
+
+    def _place(self, card_id: int) -> tuple[int, int] | None:
+        return self.db.execute("SELECT pocket_id, position FROM placement WHERE card_id = ?", (card_id,)).fetchone()
+
+    def _came_from(self, card_id: int | None) -> int | None:
+        """The storage pocket a card last left: where a dug or stray card goes back to."""
+        row = card_id is not None and self.db.execute(
+            "SELECT m.from_pocket FROM move_log m JOIN pocket k ON k.pocket_id = m.from_pocket "
+            "WHERE m.card_id = ? AND k.role = 'storage' ORDER BY m.seq DESC LIMIT 1", (card_id,)).fetchone()
+        return row[0] if row else None
 
     def _resolve_top(self, pocket: int, other: int, origin, depth: int, clear: set[int], job_id=None) -> bool:
         """A place read one card high: two cards arrived and the top one was never seen by the camera.
