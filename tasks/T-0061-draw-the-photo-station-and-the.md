@@ -3,12 +3,12 @@ id: T-0061
 title: Draw the photo station and the B-001 card stand
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [cad/parts/photo_station.py, cad/manifest.lock.json, lanes/cad/findings/T-0061.md]
-claimed_by:
+claimed_by: R-20261206-0951-worker
 ---
 
 ## Goal
