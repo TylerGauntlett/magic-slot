@@ -999,6 +999,7 @@ def verify():
     well = box(span[0], 0, CARD_Y_MIN, D, 0, nz * H)
     under = box(span[0], span[1], TROUGH_Y0 + 1, Y_BACK, -BASE_H + SHELL, 0)                   # the trough, less what holds the rail
     under -= box(span[0], span[1], TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
+    under -= box(span[0], span[1], _rack.CURB_Y0, _rack.TIP_Y, _rack.FLOOR_Z_BIN, _rack.CURB_Z1_BIN)   # and the rack curb (ICD-01 section 6)
     top_rail, track = top_rail_body(), track_rail_body()
     for what, room in (("corridor", shaft), ("tower well", well), ("track trough", under), ("top guide rail", top_rail), ("track rail", track)):
         rb = _bb(room)
@@ -1160,7 +1161,8 @@ def verify():
     for xf in (0.0, W):                                   # a gap, not a tooth, at each face: two bases meet gap to gap
         sliver = box(xf - 0.2, xf + 0.2, _rack.ROOT_Y + 0.01, _rack.TIP_Y, SHELL + 0.01, _rack.CURB_Z1_BIN + BASE_H - 0.01)
         assert _common(base, sliver) < eps, "a tooth stands at the base's face"
-    assert _common(build_base(width=TOWER, end="tower"), curb) < eps, "the tower base has a rack: ADR-0027 Amendment 1 says none"
+    inside_tower = box(SHELL, TOWER, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)   # less its outer wall
+    assert _common(build_base(width=TOWER, end="tower"), inside_tower) < eps, "the tower base has a rack: ADR-0027 Amendment 1 says none"
 
     # 7. Every printed piece fits the printer, turned the way it prints.
     count = {}
