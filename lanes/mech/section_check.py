@@ -35,7 +35,7 @@ HEAD_KG = 0.15                  # [assumed] ADR-0003: head carriage, cup, hose
 SPRING_RATE = 0.06              # N/mm [verified: RS 821-251 page, 2026-12-01, by T-0054]
 SPRING_FITTED = 24.1            # mm compression when the tray is shut: 34.1 free - 10 fitted [verified free length; fitted assumed]
 FRICTION = 0.3                  # [assumed] printed tray on printed runners
-BEND_R = {"x": 40.0, "z": 20.0, "y": 15.0}  # [assumed] loop radii: track, mast, beam
+BEND_R = {"x": 40.0, "z": 20.0, "y": 12.5}  # [assumed] loop radii: track, mast, beam (beam 12.5, was 15: T-0165, so the loop stays on the flat)
 # The tube rule (Amendment 2): a loop's radius must be at least the rated minimum bend radius of whatever bends in it.
 TUBE_RATED_BEND = 10.0          # mm, SMC TU0425 (register row S-011) [verified: https://www.smcpneumatics.com/TU0425G4-153.html, 2026-12-05, via finding T-0077]; at 20 C
 TUBE_REJECTED_BEND = 15.9       # mm, Zoro Select 1PBR3, the tube first registered [verified: https://www.zoro.com/zoro-select-tubing-25-idx4mm-od-100-ft-clear-blue-1pbr3/i/G2111182/, 2026-12-05, via T-0077]
@@ -659,75 +659,186 @@ print(f"reach drive: NEMA 11 at x +{mot_xc:.1f}, y {mot_yc:.1f}, face b{R11_FACE
       f"rotation_distance {rot_dist:.0f}; torque need {need_nm * 1000:.1f} N mm of {R11_NM * 1000:.0f}; motor bottom at z {mot_bottom:.1f} at the lowest pick")
 print(f"top guide force with it: {min(guide_new.values()):.2f} to {max(guide_new.values()):.2f} N (was {g_lo:.2f} to {g_hi:.2f}); head plus beam {HEAD_KG + RG_BLOCK_KG + beam_kg_new:.2f} kg")
 
-# ---- T-0069 (Amendment 4): what holds a tray shut and tells the service it is shut; the lift's home switch ---------
+# ---- T-0069 (Amendment 4), re-placed by T-0165: what holds a tray shut and tells the service it is shut; the lift's home switch
 # Frame: the input/output bin's own (cad/parts/bin_shell.py): x across the bin, y from the front of the pocket block
 # (front face at -3), z up from the bin's underside. Tray centres at x 36, 108, 180. Copied here, not imported, because
-# this script does not build CAD; each carries its source.
+# this script does not build CAD; each carries its source. T-0165 answers the four review points on Amendment 4 (R-20261205-2131):
+# the switch case hung under the lintel 0.5 mm over a held card; the lip's seat went through a 3.0 mm lip; the bin's seat
+# broke out of the neck; the Z home switch had no adjustment. Rows marked "does NOT hold" keep the rejected placements.
 _rows_from = len(rows)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lanes" / "cad"))
+import magnet_pull as MP  # noqa: E402  [the cover pairs' model, calibrated to the seller's 10.1 N; needs numpy]
+_mp_scale = MP.table()[1]
+
+
+def pair_n(gap_mm):
+    """Pull of one 6 x 3 mm N48 pair at this face-to-face gap [derived: lanes/cad/magnet_pull.py]."""
+    return MP.pair_pull(gap_mm) * _mp_scale
+
+
 IO_SHELL = 3.0                  # mm front wall [cad: bin_shell.py SHELL]
 OPEN_TOP = 41.4                 # mm top of a tray's face opening: FACE_TOP + 0.3 [cad: bin_shell.py]
 NECK_TOP_IO, HOLLOW_Z0 = 45.1, 48.1   # mm underside of the lintel at its neck; where its hollow starts at y = 0 [cad: bin_shell.py]
-LINTEL_SLOPE_Y = (0.85, 16.0)   # mm the lintel's 45 degree underside runs from y 0.85 at z 45.1 to y 16 [cad: bin_shell.py]
+MOUTH_Y_IO, LINTEL_Y_IO = 0.85, 16.0  # mm the neck is solid to y 0.85 below z 45.1; the lintel's 45 degree underside runs from there to y 16 [cad: bin_shell.py]
+LINTEL_SKIN_IO = 1.6            # mm the lintel's wall [cad: bin_shell.py LINTEL_SKIN]; used as the least plastic round a pocket in it
+IO_SOLID_TO = 70.0              # mm [assumed design value, T-0165] in the input/output bin the lintel's hollow starts here, not at 48.1:
+                                # the lintel is solid up to z 70 over the whole bin, so the magnet and switch seats sit in plastic
 BAY_HALF_IO, PX_IO = 35.15, 72.0  # mm half a tray bay, pocket pitch [cad: bin_shell.py]
 MAG_SEAT = (6.1, 3.1)           # mm magnet seat across and deep [cad: bin_shell.py SEAT_D, SEAT_T]
+MAG_T = 3.0                     # mm magnet thickness [verified: apexmagnets.com via bin_shell.py MAG_T]
+MIN_FLOOR = 0.6                 # mm [assumed] least plastic left behind a blind seat: two 0.4 mm nozzle lines squeezed; B-003 coupon
 TRAY_MAG_Z = 47.0               # mm [assumed design value] the pair's axis, above the opening
-TRAY_GAP_MAG = 1.0              # mm between the two magnet faces: 0.1 recess in the flange, 0.9 in the wall (bin side seat 4.0 deep)
-PULL_AT_1MM = 5.18              # N a 6 x 3 mm N48 pair at 1.0 mm [derived: lanes/cad/magnet_pull.py, seller's 10.1 N on steel verified there]
-PULL_AT_3MM = 1.75              # N the same at 3.0 mm [derived: same]
-FLANGE_T, FLANGE_TOP = 3.0, 54.0   # mm the face's new lip: thickness in front of the bin face, top edge [assumed design value]
+FLANGE_T_OLD = 3.0              # mm Amendment 4's lip
+FLANGE_T = 4.0                  # mm [assumed design value, T-0165] the lip's thickness in front of the bin face (y -7 to -3)
+FLANGE_TOP = 67.0               # mm [assumed design value, T-0165] its top edge (was 54): it covers the switch's window
+FRICTION_TRAY = FRICTION
 SW = (12.8, 6.5, 5.8)           # mm D2F case: along x, along y (lever side toward -y), up z [verified: cad/bought/d2f.py, Omron sheet]
 SW_OP, SW_OP_TOL, SW_OT, SW_FP = 6.8, 1.5, 0.55, 10.0   # mm hinge lever, from the case's mid line [verified: cad/bought/d2f.py]
-SW_Z0 = 43.6                    # mm [assumed design value] floor of the switch pocket: 2.2 mm of wall over the opening
-SW_YC = 7.0                     # mm [assumed design value] the case's mid line; slotted +-1.5 mm to set the trip
+SW_LEVER_W = 3.0                # mm [assumed: d2f.py LEVER_W]
+SW_MD = 1.0                     # mm [assumed] the lever must be free to go this far past its trip to release; the sheet's MD is not read
 TRIP_OUT = 0.25                 # mm the tray is out when the switch opens [assumed design value]; TH-Y4 asks under 0.5
 CARD_EDGE_Y = 2.6               # mm furthest forward a held card's edge comes [cad: bin_shell.py CARD_Y_MIN]
+CARD_TOP_Z = 43.1               # mm a travelling card's top: wall 40.81 + 2.0 + 0.3 [cad: bin_shell.py NECK_TOP - 2.0]
+PLUG_IN = -1.5                  # mm [assumed design value] inner face of the plug that closes the switch's window; the lever rests on it
+NOSE = (2.0, 6.0)               # mm M2 x 6 cup-point grub screw: the nose, threaded through the lip and a boss [assumed design value]
+MIN_THREAD = 2.0                # mm [assumed] least thread engaged in printed plastic (one diameter)
+CLR = 0.2                       # mm pocket clearance round a bought part [assumed, finding T-0013 range]
 TRAY_KG_FULL = P.TRAY_LOADED_KG
 
+
+def slope_z(y):
+    """Underside of the input/output bin's lintel at y: the neck to y 0.85, then 45 degrees up to the lintel's back."""
+    return NECK_TOP_IO if y <= MOUTH_Y_IO else NECK_TOP_IO + (y - MOUTH_Y_IO)
+
+
+def to_card(y0, y1, z0, z1):
+    """Least distance from a box (y0..y1, z0..z1) to where a held card can be (y >= 2.6, z <= 43.1)."""
+    dy, dz = max(0.0, CARD_EDGE_Y - y1), max(0.0, z0 - CARD_TOP_Z)
+    return math.hypot(dy, dz)
+
+
+# the review's placement (Amendment 4 as merged): the case under the lintel, over the card's path
+old_case = (7.0 - SW[1] / 2, 7.0 + SW[1] / 2, 43.6, 43.6 + SW[2])
+check("seated switch, Amendment 4 as merged: case to a held card (mm)", to_card(*old_case), GAP, to_card(*old_case) < GAP,
+      "does NOT hold (review of #155): the case hung under the lintel; only its nose was checked. Reason for the move")
+check("tray magnet, Amendment 4 as merged: lip seat depth against the 3.0 mm lip (mm)", MAG_SEAT[1], FLANGE_T_OLD, MAG_SEAT[1] > FLANGE_T_OLD,
+      "does NOT hold: a through hole. Reason for the 4 mm lip")
+
+# the magnet pair: both seats open outward, each with a floor
+lip_floor = FLANGE_T - MAG_SEAT[1]                                   # seat opened from the lip's front face; its floor is the skin against the bin
+bin_seat_end = -IO_SHELL + MAG_SEAT[1]                               # 0.1: seat opened from the bin's front face
+bin_floor = MOUTH_Y_IO - bin_seat_end                                # least behind it: the neck, at the seat's lowest edge (z 43.95, under 45.1)
+gap_mag = lip_floor + (MAG_SEAT[1] - MAG_T)                          # lip skin + the bin magnet's 0.1 recess
+pull = pair_n(gap_mag)
+pull_home = pair_n(gap_mag + 2.0)
 check("tray magnet seat: wall over the opening (mm)", TRAY_MAG_Z - MAG_SEAT[0] / 2 - OPEN_TOP, 1.5, TRAY_MAG_Z - MAG_SEAT[0] / 2 - OPEN_TOP >= 1.5)
-seat_back = -IO_SHELL + TRAY_GAP_MAG - 0.1 + MAG_SEAT[1]          # 0.8: the bin-side seat ends here
-solid_back = LINTEL_SLOPE_Y[0] + (TRAY_MAG_Z + MAG_SEAT[0] / 2 - NECK_TOP_IO)   # the sloped underside's y at the seat's top edge
-check("tray magnet seat: inside solid plastic (mm behind its end)", solid_back - seat_back, 0.8, solid_back - seat_back >= 0.8)
-check("tray hold: pair pull against a full tray's weight along the slide (x)", PULL_AT_1MM / (TRAY_KG_FULL * g), 1.0, PULL_AT_1MM / (TRAY_KG_FULL * g) >= 1.5,
-      "it holds the tray against its face; nothing pushes it out but a hand")
-check("tray hold: pull-out force by a finger on the lip (N)", PULL_AT_1MM + FRICTION * TRAY_KG_FULL * g, 10.0, PULL_AT_1MM + FRICTION * TRAY_KG_FULL * g <= 10.0,
-      "about half a kilogram [assumed comfortable limit 1 kg]")
-check("tray hold: draws a tray home from 2 mm out (N)", PULL_AT_3MM, FRICTION * TRAY_KG_FULL * g, PULL_AT_3MM > FRICTION * TRAY_KG_FULL * g)
-sw_top = SW_Z0 + SW[2]
-check("seated switch pocket: wall over the opening (mm)", SW_Z0 - OPEN_TOP, 2.0, SW_Z0 - OPEN_TOP >= 2.0)
-check("seated switch pocket: under the flange's top edge (mm)", FLANGE_TOP - sw_top, 2.0, FLANGE_TOP - sw_top >= 2.0, "the lip covers the pocket when the tray is shut")
-sw_x = BAY_HALF_IO - 3.0 - SW[0]                                   # the case's inner end from the tray centre
-check("seated switch and magnet side by side on one tray (mm)", sw_x - MAG_SEAT[0] / 2, 3.0, sw_x - MAG_SEAT[0] / 2 >= 3.0,
-      "magnet at the tray centre; switch toward the tray's right, inside its own bay width")
-tip_rest = SW_YC - SW_FP - 1.5  # worst case: may stand 1.5 mm proud of the bin face with the tray out; the nose meets it first
-nose_tip = SW_YC - SW_OP + TRIP_OUT
-check("seated switch: lever pressed past its trip when seated (mm)", TRIP_OUT, SW_OT, TRIP_OUT <= SW_OT, f"nose reaches y {nose_tip:.2f}; OT min {SW_OT}")
-check("seated switch: opens before the tray is 0.5 mm out (TH-Y4)", TRIP_OUT, 0.5, TRIP_OUT < 0.5, f"needs the switch set within +-{0.5 - TRIP_OUT:.2f} mm: slotted holes, a feeler at assembly")
-check("seated switch: nose in front of a held card's path (mm)", CARD_EDGE_Y - nose_tip, GAP, CARD_EDGE_Y - nose_tip >= GAP,
-      "the nose, switch and magnet stand above the walls only in front of y 2.6, where a held card never comes")
+check("tray magnet seat in the lip: floor left (mm)", lip_floor, MIN_FLOOR, lip_floor >= MIN_FLOOR,
+      f"opened from the lip's front face, {FLANGE_T} mm lip; the pull presses the magnet onto its floor")
+check("tray magnet seat in the bin: floor left at its lowest edge (mm)", bin_floor, MIN_FLOOR, bin_floor >= MIN_FLOOR,
+      f"opened from the bin face, ends at y {bin_seat_end:.1f}; below z {NECK_TOP_IO} the neck is solid to y {MOUTH_Y_IO}")
+check("tray magnet seat in the bin: under the closed hollow (mm)", IO_SOLID_TO - (TRAY_MAG_Z + MAG_SEAT[0] / 2), LINTEL_SKIN_IO,
+      IO_SOLID_TO - (TRAY_MAG_Z + MAG_SEAT[0] / 2) >= LINTEL_SKIN_IO, f"with the hollow at z {HOLLOW_Z0} the seat's top half opened into it")
+check("tray magnet seats: gap between the two magnet faces (mm)", gap_mag, 1.0, abs(gap_mag - 1.0) < 1e-9, "0.9 lip skin + 0.1 recess: the gap Amendment 4 chose")
+check("tray hold: pair pull against a full tray's weight along the slide (x)", pull / (TRAY_KG_FULL * g), 1.5, pull / (TRAY_KG_FULL * g) >= 1.5,
+      f"{pull:.2f} N at {gap_mag:.1f} mm [derived: magnet_pull.py]; nothing pushes the tray out but a hand")
+check("tray hold: pull-out force by a finger on the lip (N)", pull + FRICTION_TRAY * TRAY_KG_FULL * g, 10.0, pull + FRICTION_TRAY * TRAY_KG_FULL * g <= 10.0,
+      "about 600 g [assumed comfortable limit 1 kg]")
+check("tray hold: draws a tray home from 2 mm out (N)", pull_home, FRICTION_TRAY * TRAY_KG_FULL * g, pull_home > FRICTION_TRAY * TRAY_KG_FULL * g,
+      f"pair at {gap_mag + 2.0:.1f} mm [derived: magnet_pull.py]")
+
+# the seated switch: in the lintel, above its 45 degree underside, lever toward the bin face, fixed; the nose on the tray is adjusted
+sw_yc = PLUG_IN + SW_MD + SW_OP + SW_OP_TOL                          # 7.8: the latest trip still leaves SW_MD to the plug
+case_y0, case_y1 = sw_yc - SW[1] / 2, sw_yc + SW[1] / 2              # 4.55 to 11.05
+pocket_y1 = case_y1 + CLR
+sw_z0 = math.ceil((slope_z(pocket_y1) + CLR + LINTEL_SKIN_IO * math.sqrt(2)) * 10) / 10   # rear-bottom corner a skin above the slope
+sw_z1 = sw_z0 + SW[2]
+win = (sw_z0 - CLR, sw_z1 + CLR)                                    # the window in the bin face the case goes in by, closed by the plug
+trip_lo, trip_hi = sw_yc - SW_OP - SW_OP_TOL, sw_yc - SW_OP + SW_OP_TOL   # where the lever tip trips: -0.5 to 2.5
+tip_lo, tip_hi = trip_lo + TRIP_OUT, trip_hi + TRIP_OUT              # where the nose tip sits with the tray seated
+boss_end = tip_lo - 0.5                                              # the printed boss round the grub stops 0.5 short of the nearest tip
+sw_x0 = BAY_HALF_IO - 3.0 - SW[0]                                    # the case's inner end from the tray centre: 19.35
+check("seated switch: case to a held card (mm)", to_card(case_y0, case_y1, sw_z0, sw_z1), GAP, to_card(case_y0, case_y1, sw_z0, sw_z1) >= GAP,
+      f"case y {case_y0:.2f} to {case_y1:.2f}, z {sw_z0:.1f} to {sw_z1:.1f}: in the lintel, nothing under its underside")
+check("seated switch: pocket, lever space and plug to a held card (mm)", to_card(PLUG_IN, pocket_y1, win[0], win[1]), GAP,
+      to_card(PLUG_IN, pocket_y1, win[0], win[1]) >= GAP)
+corner = (pocket_y1, sw_z0 - CLR)
+skin = (corner[1] - slope_z(corner[0])) / math.sqrt(2)
+check("seated switch: plastic between the pocket and the lintel's underside (mm)", skin, LINTEL_SKIN_IO, skin >= LINTEL_SKIN_IO - 1e-9,
+      "square to the 45 degree slope, at the pocket's rear-bottom corner")
+check("seated switch: pocket under the closed hollow (mm)", IO_SOLID_TO - win[1], LINTEL_SKIN_IO, IO_SOLID_TO - win[1] >= LINTEL_SKIN_IO)
+check("seated switch: pocket inside the lintel, in front of the beam tip (mm)", LINTEL_Y_IO - pocket_y1, LINTEL_SKIN_IO,
+      LINTEL_Y_IO - pocket_y1 >= LINTEL_SKIN_IO and pocket_y1 < BEAM_TIP_Y, "the lugs and wires go back into the hollow above z 70")
+check("seated switch and magnet side by side on one tray (mm)", sw_x0 - CLR - MAG_SEAT[0] / 2, 3.0, sw_x0 - CLR - MAG_SEAT[0] / 2 >= 3.0)
+check("seated switch: lip covers its window, top edge over it (mm)", FLANGE_TOP - win[1], 2.0, FLANGE_TOP - win[1] >= 2.0,
+      f"window z {win[0]:.1f} to {win[1]:.1f}; lip to z {FLANGE_TOP:.0f} (was 54)")
+check("seated switch: lip covers its window across x (mm)", (BAY_HALF_IO - 0.3) - (BAY_HALF_IO - 3.0 + CLR), 2.0,
+      (BAY_HALF_IO - 0.3) - (BAY_HALF_IO - 3.0 + CLR) >= 2.0)
+check("seated switch: lever free to release past the latest trip (mm)", trip_lo - PLUG_IN, SW_MD, trip_lo - PLUG_IN >= SW_MD - 1e-9,
+      "the plug's inner face is the lever's rest: it never stands proud of the bin face")
+check("seated switch: lever at rest held by the plug, not its own stop (mm)", sw_yc - SW_FP, PLUG_IN, sw_yc - SW_FP <= PLUG_IN,
+      f"FP up to {SW_FP} would put the tip at y {sw_yc - SW_FP:.1f}")
+check("seated switch: lever pressed past its trip when seated (mm)", TRIP_OUT, SW_OT, TRIP_OUT <= SW_OT, "the lip's face is the hard stop, not the lever")
+check("seated switch: opens before the tray is 0.5 mm out (TH-Y4)", TRIP_OUT, 0.5, TRIP_OUT < 0.5,
+      f"set with a 0.25 mm feeler under the lip by turning the nose; M2 pitch 0.4 mm a turn")
+check("seated switch: nose screw reaches the latest trip with thread left (mm)", min(tip_hi, boss_end) - max(tip_hi - NOSE[1], -IO_SHELL - FLANGE_T), MIN_THREAD,
+      min(tip_hi, boss_end) - max(tip_hi - NOSE[1], -IO_SHELL - FLANGE_T) >= MIN_THREAD, f"tip at y {tip_hi:.2f}; boss ends at y {boss_end:.2f}")
+check("seated switch: nose screw at the nearest setting stays inside the lip (mm)", (tip_lo - NOSE[1]) - (-IO_SHELL - FLANGE_T), 0.0,
+      tip_lo - NOSE[1] >= -IO_SHELL - FLANGE_T, f"tip at y {tip_lo:.2f}; the screw never stands proud of the tray face")
+check("seated switch: boss never touches the lever (mm)", tip_lo - boss_end, 0.5, tip_lo - boss_end >= 0.5 - 1e-9)
 
 # the lift's home switch (ADR-0020) beside the beam, and its stop in the tower
 FLAT_HALF = 31.75 / 2           # mm half the beam's steel flat: ADR-0016 Amendment 3 (T-0055, PR #152), [verified] there
 HS_X = (-(FLAT_HALF) - 2.0 - 5.8, -(FLAT_HALF) - 2.0)            # case across x beside the flat: -23.7 to -17.9 from the mast
 HS_Y = (181.0, 181.0 + SW[0])                                      # along y, over the rear pocket row, in front of y 194
+HS_SLOT = SW_OP_TOL             # mm the switch's two holes are slotted +-1.5 along z in the root block's left column [assumed design value]
+HS_HOLE = 2.0                   # mm the D2F's holes [verified: cad/bought/d2f.py]
 check("Z home switch: over the bins, not the corridor (mm in front of y 194)", 194.0 - HS_Y[1], 0.0, HS_Y[1] <= 194.0)
 check("Z home switch: 2 mm from the flat", -(FLAT_HALF) - HS_X[1], GAP, -(FLAT_HALF) - HS_X[1] >= GAP - 1e-9)
-case_mid = P.BEAM_BAND_MM + P.LID_CLEARANCE_MM - 1.0 - SW_OP                 # trips with the lever's tip 0.9 mm under the ceiling at travel + 1.0
-check("Z home switch: case inside the band", case_mid + SW[1] / 2, P.BEAM_BAND_MM, case_mid + SW[1] / 2 <= P.BEAM_BAND_MM and case_mid - SW[1] / 2 >= 0.0,
-      f"case b + {case_mid - SW[1] / 2:.2f} to b + {case_mid + SW[1] / 2:.2f}")
-check("Z home switch: overtravel left at the ceiling (mm)", P.LID_CLEARANCE_MM - 1.0, SW_OT, P.LID_CLEARANCE_MM - 1.0 >= SW_OT,
-      "0.9 mm between the trip and the beam's band touching the ceiling, against OT min 0.55")
+ceil_trip = P.BEAM_BAND_MM + P.LID_CLEARANCE_MM - 1.0               # the ceiling above b when the lift is 1.0 mm over travel height: 15.9
+case_mid = ceil_trip - SW_OP                                        # nominal: the lever trips touching the ceiling there
+mids = (ceil_trip - SW_OP - SW_OP_TOL, ceil_trip - SW_OP + SW_OP_TOL)   # where the case is set for a switch at either end of OP +-1.5
+for label, mid in (("OP at +1.5", mids[0]), ("OP at -1.5", mids[1])):
+    check(f"Z home switch, {label}: case inside the band once set", mid + SW[1] / 2, P.BEAM_BAND_MM, mid + SW[1] / 2 <= P.BEAM_BAND_MM and mid - SW[1] / 2 >= 0.0,
+          f"case b + {mid - SW[1] / 2:.2f} to b + {mid + SW[1] / 2:.2f}")
+check("Z home switch: slotted holes inside the band (mm)", case_mid + HS_SLOT + HS_HOLE / 2, P.BEAM_BAND_MM,
+      case_mid - HS_SLOT - HS_HOLE / 2 >= 0.0 and case_mid + HS_SLOT + HS_HOLE / 2 <= P.BEAM_BAND_MM,
+      f"slots b + {case_mid - HS_SLOT - HS_HOLE / 2:.2f} to b + {case_mid + HS_SLOT + HS_HOLE / 2:.2f}; set with a 1.0 mm feeler on the lever, raise until it trips")
+fixed_hi = (P.BEAM_BAND_MM + P.LID_CLEARANCE_MM) - (case_mid + SW_OP + SW_OP_TOL)   # unadjusted, OP +1.5: lift rise left at trip (negative: tripped already)
+check("Z home switch WITHOUT adjustment, OP at +1.5: trips at travel height (mm of rise before trip)", fixed_hi, 0.0, fixed_hi < 0.0,
+      "does NOT hold: reads tripped while travelling. Reason for the slots")
+rise_needed_lo = (P.BEAM_BAND_MM + P.LID_CLEARANCE_MM) - (case_mid + SW_OP - SW_OP_TOL)
+check("Z home switch WITHOUT adjustment, OP at -1.5: rise to trip against the room under the ceiling (mm)", rise_needed_lo, P.LID_CLEARANCE_MM,
+      rise_needed_lo > P.LID_CLEARANCE_MM, "does NOT hold: the band meets the ceiling before the switch trips")
+check("Z home switch: overtravel left at the ceiling once set (mm)", P.LID_CLEARANCE_MM - 1.0, SW_OT, P.LID_CLEARANCE_MM - 1.0 >= SW_OT,
+      "0.9 mm between the trip and the band touching the ceiling at every OP, because the trip is set, not inherited")
+check("Z home switch: lever releases at travel height (mm below the trip)", 1.0, SW_MD, 1.0 >= SW_MD - 1e-9, "[assumed] MD under 1 mm")
+# the beam's tube loop lies on the flat as a flat U (T-0055); at R 15 it was 34 mm wide on a 31.75 mm flat, 0.9 mm from this switch
+loop_w = lambda r: 2 * r + TUBE_OD                                  # noqa: E731
+check("beam tube loop at R 15 (Amendment 3): gap to the Z home switch (mm)", (FLAT_HALF + 2.0) - loop_w(15.0) / 2, GAP, (FLAT_HALF + 2.0) - loop_w(15.0) / 2 < GAP,
+      "does NOT hold (review of #152): 0.9 mm, and it hangs off the flat. Reason for R 12.5")
+check("beam tube loop: lies on the flat (mm inside each edge)", FLAT_HALF - loop_w(BEND_R["y"]) / 2, 0.0, FLAT_HALF - loop_w(BEND_R["y"]) / 2 >= 0.0,
+      f"R {BEND_R['y']}, {loop_w(BEND_R['y']):.1f} mm wide, centred on the flat [assumed design value]")
+check("beam tube loop: gap to the Z home switch (mm)", (FLAT_HALF + 2.0) - loop_w(BEND_R["y"]) / 2, GAP, (FLAT_HALF + 2.0) - loop_w(BEND_R["y"]) / 2 >= GAP)
 HS_STOP_X = (P.WELL_X_MM + P.PITCH_X_MM / 2) + HS_X[0] - 1.0, (P.WELL_X_MM + P.PITCH_X_MM / 2) + HS_X[1]
 band_top_trip = TOP - P.LID_CLEARANCE_MM + 1.0 + max(0.0, stack - P.BEAM_BAND_MM)   # the beam loop's tube tops out inside the band since T-0164 (was 0.04 over)
 check("Z home stop in the tower: over everything of the lift at the trip (mm)", TOP - band_top_trip, 0.5, TOP - band_top_trip >= 0.5,
-      f"stop x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f}, y 180 to 195, underside at z {TOP:.0f}; it sits in a 2 mm recess of the tower lid")
+      f"stop x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f}, y 180 to 195, underside at z {TOP:.0f}; it sits in a 2 mm recess of the tower lid. "
+      "On the tower's top-rail socket, which ADR-0027 keeps")
+
+# the footprint: the lip stands proud of the bin face (it cannot go flush: behind the face is 3 mm of wall and the 0.85 mm neck)
+check("machine depth over the tray lips (mm)", bin_d + FLANGE_T, 251.0, bin_d + FLANGE_T <= 251.0, "247 elsewhere at the front")
+check("machine depth, lip to a joint-frame post (mm)", bin_d + FLANGE_T + 3.0, 254.0, bin_d + FLANGE_T + 3.0 <= 254.0,
+      "the box the machine needs on a shelf; the post stands 3 mm proud at the back (ADR-0027)")
 
 print()
 for name, value, limit, verdict, note in rows[_rows_from:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
-print(f"tray hold: one magnet pair a tray at z {TRAY_MAG_Z}, {TRAY_GAP_MAG} mm apart, {PULL_AT_1MM} N; pull-out about {(PULL_AT_1MM + FRICTION * TRAY_KG_FULL * g) / g * 1000:.0f} g. "
-      f"Seated switch: D2F in a pocket at z {SW_Z0} to {sw_top:.1f}, case mid y {SW_YC} +-1.5, opens {TRIP_OUT} mm out")
-print(f"Z home switch: x {HS_X[0]:.1f} to {HS_X[1]:.1f} from the mast, y {HS_Y[0]:.0f} to {HS_Y[1]:.1f}, case b + {case_mid - SW[1] / 2:.2f} to b + {case_mid + SW[1] / 2:.2f}; "
-      f"stop in the tower at x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f} (bin frame), underside in the ceiling plane z {TOP:.0f}")
+print(f"tray hold: one magnet pair a tray at z {TRAY_MAG_Z}, {gap_mag:.1f} mm apart, {pull:.2f} N; pull-out about "
+      f"{(pull + FRICTION_TRAY * TRAY_KG_FULL * g) / g * 1000:.0f} g; lip {FLANGE_T} mm, y {-IO_SHELL - FLANGE_T:.0f} to {-IO_SHELL:.0f}, to z {FLANGE_TOP:.0f}")
+print(f"seated switch: D2F fixed in the lintel, case x centre + {sw_x0:.2f} to + {sw_x0 + SW[0]:.2f}, y {case_y0:.2f} to {case_y1:.2f}, z {sw_z0:.1f} to {sw_z1:.1f}; "
+      f"plug y -3 to {PLUG_IN}; trips with the lever tip at y {trip_lo:.1f} to {trip_hi:.1f}; M2 x 6 grub nose, seated tip y {tip_lo:.2f} to {tip_hi:.2f}, boss to y {boss_end:.2f}")
+print(f"Z home switch: x {HS_X[0]:.1f} to {HS_X[1]:.1f} from the mast, y {HS_Y[0]:.0f} to {HS_Y[1]:.1f}, case b + {case_mid - SW[1] / 2:.2f} to b + {case_mid + SW[1] / 2:.2f} "
+      f"nominal, slotted +-{HS_SLOT}; stop in the tower at x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f} (bin frame), underside in the ceiling plane z {TOP:.0f}")
 # ---- T-0166 (ADR-0027): the wall that grows by columns: riding track motor, pinion, rack, cap, joint frame, cable loop ----
 # Frame as above. N is the number of bin columns (2 = the starter, 3 = the MVP, 4 = the most one starter serves).
 # Nothing here is drawn yet (cad, T-0167) and nothing is measured; B-006 (proposed) measures the rack and the seam.
