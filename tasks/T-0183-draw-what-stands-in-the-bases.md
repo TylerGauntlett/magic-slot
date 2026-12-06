@@ -1,0 +1,39 @@
+---
+id: T-0183
+title: Draw what stands in the bases: deck, Pi shelf, mounts, the plug and cord holes, the X home channel and the camera cable slot
+lane: cad
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: [T-0167]
+needs: none
+outputs: [cad/parts/, cad/assembly.py, cad/tests/, demo/components.json, lanes/cad/findings/T-0183.md]
+claimed_by:
+---
+
+## Goal
+
+T-0089 showed that everything in the bases fits at 70 mm and gave a position for each part; nothing of it is drawn. Draw the printed features that hold those parts on the bases T-0167 draws, and move the eight bought parts in the blueprint to their places.
+
+## Context
+
+- `lanes/mech/findings/T-0089.md` (layout table and cad impact) and `lanes/mech/base_layout.py` (33 rows; run it)
+- Review: the X home pair's channel (x -117 to -114) runs through the tower base's rail end stop (`cad/parts/bin_shell.py:375`, x -117 to -111, y 153 to 177): tunnel it or jog it right of the saddle; the key ribs at y 108 to 122 foul the loop's bend; keep 12 mm clear along every joint wall
+- PETG, not PLA, for the board's standoffs, the pump cradle and the floor patch of bin 1 over the parked track motor (T-0089, RK-11)
+- `demo/components.json` still has the old places of pump, valve, tee, board, pi, regulator, vacuum-sensor and dc-jack; ICD-02 section 7 follows in T-0179
+
+## Acceptance criteria
+
+- [ ] Deck, deck wall, Pi shelf, standoffs, pump feet seats, jack panel hole and cord grommet hole, X home channel past the end saddle, and the camera cable slot are in the CAD and the manifest
+- [ ] The eight bought parts stand where T-0089 put them in the blueprint, and `base_layout.py` still passes, reading its positions from the manifest or asserting they are equal
+- [ ] `cad/build.py`, `pytest cad/tests`, the collision sweep and the demo's page tests pass
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+
+## Out of scope
+
+- Choosing the bought mounts' part numbers and prices (bom, T-0102)
+- Moving the photo station (T-0088)
+
+Created by R-20261206-0448-synth (2026-12-06).

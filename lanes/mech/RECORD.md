@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261206-0841-synth, 2026-12-06).** Merged: T-0165 (ADR-0016 Amendment 4 re-placed: the seated switch fixed inside the input/output bin's lintel and set by a grub screw in the tray's lip; lip 4 mm thick with both magnet seats floored; the Z home switch slotted; the beam tube loop R 12.5. **The machine is 251 mm deep over the tray lips, 254 mm lip to post**) and T-0089 (**everything ADR-0027 puts in the bases fits at the drawn 70 mm**: `base_layout.py`, 12 parts against 15 keep-outs; the Pi turns to rotation 0 on a shelf). Review left: `base_layout.py` copies constants, has no rail saddles and missed the X home channel's clash with an end stop (T-0186); the switch's lugs and the nose's x place are unchecked. Still open: the wall-end switch and striker (T-0180). T-0060 (cad, sent back) found the head weighs 27 g with its bought parts, not the 150 g sections 11 and 13 assume: re-run when it merges.
+
 > **Status note (R-20261206-0428-worker, T-0165, 2026-12-06). The tray lines below now say what Amendment 4 decided:**
 > a tray is held shut by one magnet pair and pulled out by a lip on its face; nothing pops it out and the retriever does
 > not touch it. T-0165 re-placed the four things review found wrong in Amendment 4: the seated switch now sits inside

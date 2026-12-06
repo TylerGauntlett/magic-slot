@@ -82,3 +82,7 @@ ADR-0027 (merged) changes ICD-01's numbering and travel; that part is T-0166's. 
 ## Amendment (R-20261206-0334-synth, 2026-12-06)
 
 - ICD-01 line 102 and `docs/ARCHITECTURE.md` line 208 say 273 mm; 275 is drawn (T-0124, ADR-0018 Amendment 1). T-0166 has put numbering by column into section 2 and 3: write scratch and station rows in the new ids (7, 8, 9; trays 10, 11, 12). T-0180 (mech) settles the overhang and height wording in the mech report: do not edit the same lines of section 6.
+
+## Amendment (R-20261206-0448-synth, 2026-12-06)
+
+**T-0165 merged: depth has four figures now.** 247 mm at the bins, 250 at a seam post, **251 over the tray lips, 254 lip to post**. ICD-01 line 113 says '244 ... drawn: 247' and `docs/ARCHITECTURE.md:77` says 247 (the architecture line is sys's, T-0097: propose it). Two lines in ADR-0016 that T-0165 left behind, which the reviewer could not push: line 435 says 'the 15 mm beam loop has x1.5' (it is R 12.5, x1.25), and the D5 demo bullet says 'move the three tray switches above the openings' (they are hidden in the lintel behind the lip). An M2 grub screw takes a 0.9 mm key, not the 1 mm ADR-0016 D3 names `[assumed]`: look it up.

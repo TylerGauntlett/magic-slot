@@ -46,3 +46,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0166: widths 634 / 850 / 1,066, cap with rack stub, riding motor, joint frames: nothing is drawn; the page still shows 818 mm and a belt (T-0167, then T-0171) → see `lanes/mech/findings/T-0166.md`
 - from T-0071: `dc-jack` leaves the end cap for the tower base's left end wall; tray wires go to the Pi; one track loop → see ICD-02 section 7
 - from T-0163: `measure_wall` and `add_column` are recordable twin actions (T-0171) → see `lanes/sim/findings/T-0163.md`
+- from T-0056: no change; the collision sweep stays in build123d → see `lanes/cad/findings/T-0056.md`
+- from T-0165: the lip is 4 mm to z 67 with a grub screw and a visible magnet; six tray springs and the pop go (`demo/build.py` 183-185, 1118-1120); the switches are hidden in the lintel (cad draws it in T-0182) → see `lanes/mech/findings/T-0165.md`
+- from T-0089: eight parts in `demo/components.json` (pump, valve, tee, board, pi, regulator, vacuum-sensor, dc-jack) stand at old places; T-0183 moves them when the bases are drawn → see `lanes/mech/findings/T-0089.md`
+- from review of T-0060 (#180, sent back): the head will arrive as five instances riding X, Z and Y (cage, plunger, mount, two posts); `test_assembly_page.py:179` assumes one; the rework edits that one assertion → see `tasks/T-0060-draw-the-pick-head-and-peel-post.md` "Rework"

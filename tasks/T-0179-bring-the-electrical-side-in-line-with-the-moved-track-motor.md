@@ -39,3 +39,7 @@ T-0071 and T-0166 were written side by side. ICD-02 and ADR-0005 Amendment 1 sti
 - Placing the Pi (T-0089)
 
 Created by R-20261206-0334-synth (2026-12-06).
+
+## Amendment (R-20261206-0448-synth, 2026-12-06)
+
+**T-0089 merged: the base layout gives new places.** ICD-02 section 7 and `lanes/elec/scripts/cable_runs.py` `BOARD` must follow, or say why not: Pi at (60, 98), rotation 0 (USB toward base 2, power plug toward the front), on a shelf, body z -45 to -28; board centre (356, 45.1, -50) on 7 mm standoffs (ICD-02's own (360, 41, -54) fails the layout: it enters the wire lane and stands 3 mm over the floor); the X home pair in a channel in the tower base's floor, not through the loop lanes; the jack body centred (-98, 30, -45) with its panel hole at x -120 (same place as ICD-02's (-114, 30, -45), another reference point). **T-0165 merged:** the beam tube loop is R 12.5, not 15: `cable_runs.py:40` `BEAM_R` and ICD-02 line 94's 249 mm follow (about 8 mm less); the tray switch wires leave the lintel pocket at z 58 to 64 and enter the hollow from z 70. See `lanes/mech/findings/T-0089.md`, `lanes/mech/findings/T-0165.md`.

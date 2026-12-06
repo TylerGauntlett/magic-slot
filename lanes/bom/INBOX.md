@@ -58,3 +58,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0164: reach rail swapped to LDO MGN7H-1R-150 ($20.99), flat to Starrett 53981 3/32 in O-1 ($38.11), idlers to six F623ZZ and three pins; a shim and ten M2 screws added → see `lanes/mech/findings/T-0164.md` (T-0102 amended)
 - from T-0166: new part 17HS15-1504S1 for the track ($9.13); S-026 from 3 motors to 1; `order-02-lift-axis.md` still lists 3 → see `lanes/mech/findings/T-0166.md` (T-0102 amended)
 - from T-0071: joint contact Adafruit 5467 × 3 pairs ($7.95, no rating published), three motor extension leads, about 8.5 m of two-core wire; S-015 8 used → see `lanes/elec/findings/T-0071.md` (T-0102 amended)
+- from T-0165: three M2 x 6 cup-point grub screws, no row, no price (in T-0102) → see `lanes/mech/findings/T-0165.md`
+- from T-0089: pump feet, M2.5 standoffs and screws, a cord grommet: implied by the layout, no row, no price (in T-0102) → see `lanes/mech/findings/T-0089.md`

@@ -23,23 +23,17 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0165` [mech] P1 — Re-place the tray's seated switch and magnet seats, give the Z home switch adjustment, and carry the magnet tray hold into the mech report
-- `T-0167` [cad] P1 — Draw the wall as a starter and an add-on column: bases with rack, joint frame, piece rails, cap with striker
-- `T-0174` [app] P1 — Make the retrieve job deliver the right card after a double pick, and take the three expected failures out of the end-to-end suite
-- `T-0175` [sim] P1 — Put Klipper into the end-to-end check: replay the suite's command stream through real Klipper and fail on any refused command
-- `T-0056` [cad] P2 — Run SolidCraft headless and report
 - `T-0060` [cad] P2 — Draw the pick head and peel-post inserts
+- `T-0144` [cad] P1 — Draw the screen's frame on the tower front and the cable's way to the Pi
+- `T-0167` [cad] P1 — Draw the wall as a starter and an add-on column: bases with rack, joint frame, piece rails, cap with striker
+- `T-0175` [sim] P1 — Put Klipper into the end-to-end check: replay the suite's command stream through real Klipper and fail on any refused command
 - `T-0061` [cad] P2 — Draw the photo station and the B-001 card stand
-- `T-0074` [vision] P2 — Build the full-size hash index in CI and report name collisions
 - `T-0085` [app] P2 — File a card whose name is sure and printing is not, and queue it for review
 - `T-0087` [elec] P2 — Design the wiring and protection, and settle the three no-solder doubts
 - `T-0088` [elec] P2 — Decide where the photo station sits in the enclosed machine
-- `T-0089` [mech] P2 — Lay out the base module: show that everything in it fits
 - `T-0094` [mech] P2 — Bring ICD-01 in line with the drawn shell: depth, tray floor, lift tolerance and the pocket budget
 - `T-0097` [sys] P2 — Add the missing risks, apply the evidence-audit corrections, and state the machine's cost and depth in the architecture
 - `T-0099` [fw] P2 — Write the control board's pin file with the lights output, checked in CI
-- `T-0100` [sim] P2 — Let the twin fail a command on demand and enter a firmware shutdown
-- `T-0101` [vision] P2 — Audit renumbered sets in CI and fill the list from data
 - `T-0102` [bom] P2 — Roll up every part of the finished machine into one total
 - `T-0107` [qa] P2 — Harden the restored run lock: tests in CI, a live synthesizer is never called stale, leftovers cleared
 - `T-0108` [vision] P2 — Decide how a new recognition index reaches the machine, and define the station background
@@ -68,9 +62,13 @@ Gates ticked: G0, G1
 - `T-0178` [elec] P2 — Choose the cover sensor and place it on every cover
 - `T-0180` [mech] P2 — Place the wall-end switch and the cap's striker, and settle three figures two mech decisions state differently
 - `T-0181` [vision] P2 — Bring the camera interface (ICD-06) and the recognition code into agreement, with a capture that cannot raise unseen
+- `T-0182` [cad] P2 — Draw the trays and the input/output bin as ADR-0016 Amendment 4 now places them: lip, magnet seats, hidden switch, grub-screw nose
+- `T-0184` [app] P2 — Recover from a real firmware shutdown: restart before homing, and test it with the twin's own shutdown instead of a patched one
+- `T-0185` [vision] P2 — Score at least 1,500 photos against the stored full index without a new image pass, and make the index workflow safe to start
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0148` [demo] P3 — Second pass on the picture jobs: split render from publish on main, bound the handover, pin actions by commit
 - `T-0173` [sys] P3 — Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
+- `T-0186` [mech] P3 — Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions
 
 ## F0
 
@@ -119,7 +117,7 @@ Gates ticked: G0, G1
 | [T-0053](tasks/T-0053-decide-where-the-camera-and-the-pi-sit.md) | elec | done |  | Decide where the camera and the Pi sit |
 | [T-0054](tasks/T-0054-choose-the-head-spring-and-switch-and-extend-b-002.md) | mech | done |  | Choose the head spring and switch and extend B-002 |
 | [T-0055](tasks/T-0055-choose-the-reach-arm-guide.md) | mech | done |  | Choose the reach-arm guide |
-| [T-0056](tasks/T-0056-run-solidcraft-headless-and-report.md) | cad | ready |  | Run SolidCraft headless and report |
+| [T-0056](tasks/T-0056-run-solidcraft-headless-and-report.md) | cad | done |  | Run SolidCraft headless and report |
 | [T-0057](tasks/T-0057-fit-a-pocket-mouth-lead-in.md) | cad | done |  | Fit a pocket-mouth lead-in |
 | [T-0058](tasks/T-0058-run-recognition-on-real-scryfall-images.md) | vision | done |  | Run recognition on real Scryfall images in CI |
 | [T-0059](tasks/T-0059-specify-the-services-pick-and-place-state.md) | app | done |  | Specify the service's pick-and-place state machine |
@@ -137,7 +135,7 @@ Gates ticked: G0, G1
 | [T-0071](tasks/T-0071-add-tray-switches-the-tower-track-motor-and-cable-loops.md) | elec | done |  | Add tray switches, the tower's track motor and the cable loops to the electrical design |
 | [T-0072](tasks/T-0072-update-the-motion-command-set-and-homing.md) | fw | done |  | Update the motion command set and homing for the enclosed machine |
 | [T-0073](tasks/T-0073-make-the-printing-decision-honest.md) | vision | done |  | Make the printing decision honest: never confident between printings that print the same collector line |
-| [T-0074](tasks/T-0074-build-the-full-size-hash-index-in-ci.md) | vision | ready |  | Build the full-size hash index in CI and report name collisions |
+| [T-0074](tasks/T-0074-build-the-full-size-hash-index-in-ci.md) | vision | done |  | Build the full-size hash index in CI and report name collisions |
 | [T-0075](tasks/T-0075-amend-icd-05-for-the-pick-and-place-state-machine.md) | app | done |  | Amend ICD-05 for the pick-and-place state machine |
 | [T-0076](tasks/T-0076-sketch-the-apps-eight-screens-and-the-two-prompts.md) | app | done |  | Sketch the app's eight screens and the two prompts |
 | [T-0077](tasks/T-0077-verify-the-adr-0016-parts-by-lookup.md) | bom | done |  | Verify the ADR-0016 parts by lookup: rail, column, screw, chain, switches, tube bend radius |
@@ -152,7 +150,7 @@ Gates ticked: G0, G1
 | [T-0086](tasks/T-0086-price-the-lift-axis-and-write-order-o-002.md) | bom | done |  | Price the lift axis and motors and write order proposal O-002 |
 | [T-0087](tasks/T-0087-design-the-wiring-and-protection.md) | elec | ready |  | Design the wiring and protection, and settle the three no-solder doubts |
 | [T-0088](tasks/T-0088-decide-the-photo-station-position.md) | elec | ready |  | Decide where the photo station sits in the enclosed machine |
-| [T-0089](tasks/T-0089-lay-out-the-base-module.md) | mech | ready |  | Lay out the base module: show that everything in it fits |
+| [T-0089](tasks/T-0089-lay-out-the-base-module.md) | mech | done |  | Lay out the base module: show that everything in it fits |
 | [T-0090](tasks/T-0090-align-thresholds-and-bench-requests.md) | qa | done |  | Bring the thresholds, B-001 and B-002 into line with each other and with what O-001 buys |
 | [T-0091](tasks/T-0091-move-the-twins-older-tests-to-the-enclosed-layout.md) | sim | done |  | Move the twin's own older tests to the enclosed layout |
 | [T-0092](tasks/T-0092-move-the-service-to-the-enclosed-layout.md) | app | done |  | Move the service to the enclosed layout, drive the photo station, then make it the twin's default |
@@ -163,8 +161,8 @@ Gates ticked: G0, G1
 | [T-0097](tasks/T-0097-add-the-missing-risks-and-reconcile-icd-06.md) | sys | ready |  | Add the missing risks, apply the evidence-audit corrections, and state the machine's cost and depth in the architecture |
 | [T-0098](tasks/T-0098-decide-how-calibration-works.md) | fw | done |  | Decide how calibration works: what is measured, how, and where it is kept |
 | [T-0099](tasks/T-0099-write-the-board-pin-file.md) | fw | ready |  | Write the control board's pin file with the lights output, checked in CI |
-| [T-0100](tasks/T-0100-let-the-twin-fail-on-demand.md) | sim | ready |  | Let the twin fail a command on demand and enter a firmware shutdown |
-| [T-0101](tasks/T-0101-audit-renumbered-sets-in-ci.md) | vision | ready |  | Audit renumbered sets in CI and fill the list from data |
+| [T-0100](tasks/T-0100-let-the-twin-fail-on-demand.md) | sim | done |  | Let the twin fail a command on demand and enter a firmware shutdown |
+| [T-0101](tasks/T-0101-audit-renumbered-sets-in-ci.md) | vision | done |  | Audit renumbered sets in CI and fill the list from data |
 | [T-0102](tasks/T-0102-roll-up-the-machines-parts.md) | bom | ready |  | Roll up every part of the finished machine into one total |
 | [T-0103](tasks/T-0103-show-every-part-of-the-full-build-in-the-blueprint.md) | demo | done |  | Show every part of the full build in the blueprint: motors, drives, electronics, power and plumbing |
 | [T-0104](tasks/T-0104-bring-the-twin-to-the-amended-motion-interface.md) | sim | done |  | Bring the twin to the motion interface as amended: new commands, error names and heights |
@@ -207,7 +205,7 @@ Gates ticked: G0, G1
 | [T-0141](tasks/T-0141-end-every-failed-recovery-in-fault.md) | app | done |  | Make every motion error during recovery, start-up and restart end in FAULT, never a raw exception |
 | [T-0142](tasks/T-0142-put-the-screen-in-the-electrical-interface.md) | elec | done |  | Put the machine's screen in the electrical interface: socket, pins, power and cable |
 | [T-0143](tasks/T-0143-add-the-screen-to-the-register.md) | bom | ready |  | Add the screen to the register: price and stock at two shops, and one alternative from another maker |
-| [T-0144](tasks/T-0144-draw-the-screens-frame-on-the-tower.md) | cad | todo | waits on T-0089 | Draw the screen's frame on the tower front and the cable's way to the Pi |
+| [T-0144](tasks/T-0144-draw-the-screens-frame-on-the-tower.md) | cad | ready |  | Draw the screen's frame on the tower front and the cable's way to the Pi |
 | [T-0145](tasks/T-0145-show-the-screen-in-the-blueprint.md) | demo | todo | waits on T-0144 | Show the screen in the blueprint and retire the 'no screen' note and its test |
 | [T-0146](tasks/T-0146-measure-recognition-with-the-screen-running.md) | qa | ready |  | Add the screen's load to the recognition bench test, and three rail readings to a no-purchase bench request |
 | [T-0147](tasks/T-0147-draw-the-top-rail-follower-and-rail-sockets.md) | cad | done |  | Draw ADR-0016 Amendment 2: the roller on the mast cap, the drop-in rail sockets, 800 mm rails and the 236 mm column |
@@ -226,7 +224,7 @@ Gates ticked: G0, G1
 | [T-0162](tasks/T-0162-write-the-setup-guides-firmware-chapter.md) | docs | todo | waits on T-0158 | Write the setup guide's firmware chapter |
 | [T-0163](tasks/T-0163-let-the-twin-run-at-any-wall-width.md) | sim | done |  | Let the twin run a wall of two, three or four columns, numbered by column |
 | [T-0164](tasks/T-0164-correct-amendments-2-and-3-to-what-was-drawn-and-sold.md) | mech | done |  | Correct ADR-0016 Amendments 2 and 3 to what was drawn and what is sold: the 202.6 mm lever and the reach rail |
-| [T-0165](tasks/T-0165-re-place-the-seated-switch-magnet-seats-and-z-home-adjustment.md) | mech | ready |  | Re-place the tray's seated switch and magnet seats, give the Z home switch adjustment, and carry the magnet tray hold into the mech report |
+| [T-0165](tasks/T-0165-re-place-the-seated-switch-magnet-seats-and-z-home-adjustment.md) | mech | done |  | Re-place the tray's seated switch and magnet seats, give the Z home switch adjustment, and carry the magnet tray hold into the mech report |
 | [T-0166](tasks/T-0166-put-the-growing-wall-into-the-section-check-and-icd-01.md) | mech | done |  | Put the growing wall into the section check and ICD-01, and find the riding track motor a place that fits |
 | [T-0167](tasks/T-0167-draw-the-starter-and-the-add-on-column.md) | cad | ready |  | Draw the wall as a starter and an add-on column: bases with rack, joint frame, piece rails, cap with striker |
 | [T-0168](tasks/T-0168-draw-the-reach-guide-and-drive.md) | cad | ready |  | Draw the reach guide and drive of ADR-0016 Amendment 3 and replace the reach envelope |
@@ -235,7 +233,7 @@ Gates ticked: G0, G1
 | [T-0171](tasks/T-0171-show-a-column-joining-in-the-demo.md) | demo | todo | waits on T-0167 | Show the starter, a column being pushed on, the rails and rack meeting, and the count changing |
 | [T-0172](tasks/T-0172-write-adding-a-column-in-the-user-guide.md) | docs | todo | waits on T-0167 | Write "Adding a column" in the user guide |
 | [T-0173](tasks/T-0173-point-three-older-decisions-at-adr-0027-and-name-the-new-checks.md) | sys | ready |  | Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol |
-| [T-0174](tasks/T-0174-deliver-the-right-card-after-a-double.md) | app | ready |  | Make the retrieve job deliver the right card after a double pick, and take the three expected failures out of the end-to-end suite |
+| [T-0174](tasks/T-0174-deliver-the-right-card-after-a-double.md) | app | done |  | Make the retrieve job deliver the right card after a double pick, and take the three expected failures out of the end-to-end suite |
 | [T-0175](tasks/T-0175-put-klipper-into-the-end-to-end-check.md) | sim | ready |  | Put Klipper into the end-to-end check: replay the suite's command stream through real Klipper and fail on any refused command |
 | [T-0176](tasks/T-0176-say-what-the-end-to-end-suite-covers.md) | sim | ready |  | Say what the end-to-end suite covers of each interface document, and add the suspect-pocket path, the missing commands and one refusal |
 | [T-0177](tasks/T-0177-number-the-twin-by-column-by-default.md) | sim | ready |  | Number the twin by column by default, take the drawn rack backlash, and run the end-to-end suite at two, three and four columns |
@@ -243,6 +241,11 @@ Gates ticked: G0, G1
 | [T-0179](tasks/T-0179-bring-the-electrical-side-in-line-with-the-moved-track-motor.md) | elec | todo | waits on T-0178 | Bring the electrical interface and the cable lengths in line with the track motor's new place and part |
 | [T-0180](tasks/T-0180-place-the-wall-end-switch-and-striker.md) | mech | ready |  | Place the wall-end switch and the cap's striker, and settle three figures two mech decisions state differently |
 | [T-0181](tasks/T-0181-bring-icd-06-and-the-recognition-code-into-agreement.md) | vision | ready |  | Bring the camera interface (ICD-06) and the recognition code into agreement, with a capture that cannot raise unseen |
+| [T-0182](tasks/T-0182-draw-the-trays-as-re-placed-by-t-0165.md) | cad | ready |  | Draw the trays and the input/output bin as ADR-0016 Amendment 4 now places them: lip, magnet seats, hidden switch, grub-screw nose |
+| [T-0183](tasks/T-0183-draw-what-stands-in-the-bases.md) | cad | todo | waits on T-0167 | Draw what stands in the bases: deck, Pi shelf, mounts, the plug and cord holes, the X home channel and the camera cable slot |
+| [T-0184](tasks/T-0184-recover-from-a-real-firmware-shutdown.md) | app | ready |  | Recover from a real firmware shutdown: restart before homing, and test it with the twin's own shutdown instead of a patched one |
+| [T-0185](tasks/T-0185-score-1500-photos-on-the-full-index.md) | vision | ready |  | Score at least 1,500 photos against the stored full index without a new image pass, and make the index workflow safe to start |
+| [T-0186](tasks/T-0186-tie-the-base-layout-to-the-section-check.md) | mech | ready |  | Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions |
 
 ## F2
 

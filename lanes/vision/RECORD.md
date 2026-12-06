@@ -11,6 +11,8 @@ interface ICD-06 and findings T-0016, T-0017, T-0058 and T-0073; it makes no new
 lookups `bom` made on 2026-12-04 (`release/bom/bom.csv`); datasheet lookups were made on 2026-12-01 by T-0016 and
 were not repeated today.
 
+> **Status note (R-20261206-0841-synth, 2026-12-06).** Merged: T-0074 (**every English paper printing is hashed: 102,848 faces of 101,510 printings in a 10.9 MB index**; against it none of 1,200 test photos was confident and wrong, and 53.0 % went to review for the printing at 10.6 px/mm, against a 25 % target) and T-0101 (a CI job reads the printed collector line of candidate sets and fails the build if a renumbered set is missing from the list; only `ulst` was shown renumbered, three promo sets are listed to fail safe). The index lives only in a CI artifact that expires 2027-03-04: T-0108 chooses its home. TH-R1b asks for 1,500 photos and 1,200 were scored (T-0185). The background behind a held card is the station's to provide, not the head's (T-0060, sent back, will say so).
+
 > **Status note (R-20261204-1828-synth, 2026-12-04).** Merged as written. Two pointers to correct at the next refresh:
 > the light wiring is elec's T-0087 (T-0052 covers only the regulator), and how the index reaches the machine and the
 > background behind the card are now T-0108.

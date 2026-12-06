@@ -79,3 +79,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from review of T-0166 and T-0164: the wall-end switch and striker have no place; two give rules, a follower load without the track motor, overhang and height stated differently (T-0180) → see `sync/runs/R-20261206-0334-synth.md`
 - from T-0153: top load is 2 kg; T-0166's post is sized for 5 kg on purpose; restate the load on the drawn 196 mm lids with a point load and the tower and cap lids after T-0167 (proposed) → see ADR-0018 Amendment 1
 - from T-0071: ADR-0027 section 4's '+216 mm of lead per column' is not needed inside the loop → see `lanes/elec/findings/T-0071.md`
+- from review of T-0089: `base_layout.py` copies constants, has no saddles and missed the X home channel's clash with the end stop (T-0186) → see `sync/runs/R-20261206-0448-synth.md`
+- from review of T-0165: the switch's lugs and the nose's x place are unchecked; four part-14 rows are true by construction; when T-0151 reads the D2F drawing, put the true OP datum, MD, lever and lug lengths into part 14 (proposed) → see `sync/runs/R-20261206-0448-synth.md`
