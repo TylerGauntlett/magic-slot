@@ -3,12 +3,12 @@ id: T-0085
 title: File a card whose name is sure and printing is not, and queue it for review
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: [T-0073]
 needs: none
 outputs: [software/service/pickplace.py, software/service/STATE_MACHINE.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0085.md]
-claimed_by:
+claimed_by: R-20261206-0501-worker
 ---
 
 ## Goal
