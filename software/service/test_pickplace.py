@@ -462,6 +462,20 @@ def test_power_loss_during_intake_before_the_photo_logs_nothing():
     assert catalog.diff(twin, m2.db) == {}
 
 
+def test_power_loss_during_a_double_at_intake_leaves_the_feed_tray_unmarked():
+    """Two cards came off the feed pile and fell between pockets: recovery reads the pile two cards low. The pile has no
+    catalog, so there is nothing to doubt and nothing would clear the mark: the feed tray is not marked (T-0174)."""
+    twin, m = setup(["a", "b", "c"])
+    twin.force_next("double")
+    cut_at(m, twin, "carrying", "corridor")
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    m2 = Machine(twin, m.db)
+    assert m2.state == "LOOSE" and INPUT not in m2.suspect
+    m2.loose_resolved()
+    assert m2.suspect == set()
+
+
 def test_power_loss_after_the_photo_with_the_card_set_down_keeps_the_identification():
     twin, m = setup(["a", "b"])
     cut_at(m, twin, "released")
@@ -1432,6 +1446,25 @@ def test_a_cancelled_command_ends_in_fault_and_the_cancellation_reaches_the_call
     assert stop.value.kind == "busy"
     assert m.fault_cleared()["dst"] == B
     assert twin.printings() == {A: ["a"], B: ["b"]} and catalog.diff(twin, m.db) == {}
+
+
+def test_a_cancelled_photo_is_still_a_cancellation_when_the_lights_fail_to_switch_off():
+    """Review of T-0156: the station's `finally: lights(False)` replaced a cancellation with the lights' own error when
+    both failed, and the job ended `link_lost` with the cancellation lost. The first error now wins (T-0174)."""
+    twin, m = setup(["a"])
+    real_read, real_lights = twin.visible_printing, twin.lights
+    def cancelled():
+        twin.visible_printing = real_read
+        raise asyncio.CancelledError()
+    def dead(on):
+        if on:
+            return real_lights(on)
+        twin.lights = real_lights
+        raise TimeoutError("no answer")
+    twin.visible_printing, twin.lights = cancelled, dead
+    with pytest.raises(asyncio.CancelledError):
+        m.intake(A)
+    assert m.state == "FAULT" and m.fault == "cancelled" and m.cancel is None
 
 
 def test_a_cancelled_job_in_an_asyncio_task_ends_cancelled():

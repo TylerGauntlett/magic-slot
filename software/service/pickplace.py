@@ -16,6 +16,7 @@ Numbers tagged [assumed] are placeholders owned by other tasks (lanes/qa/thresho
 """
 from __future__ import annotations
 
+import contextlib
 import functools
 import sys
 from datetime import datetime, timezone
@@ -431,8 +432,14 @@ class Machine:
             t.lights(True)                                        # the camera reads nothing in the dark (ADR-0013)
             try:
                 printing = t.visible_printing()                   # ICD-06 stands here
-            finally:
+            except motion.LinkError:                              # already on the way to FAULT: if switching the lights
+                with contextlib.suppress(motion.LinkError):       # off fails too, keep the first error, so a cancellation
+                    t.lights(False)                               # still reaches the caller (T-0174)
+                raise
+            except BaseException:
                 t.lights(False)
+                raise
+            t.lights(False)
             ctx["scryfall_id"], ctx["confidence"] = printing, 1.0 if printing else None
             if printing is None:
                 ctx["dst"] = self.reject
@@ -916,7 +923,8 @@ class Machine:
             self._set_height(src, at_src)
         else:
             self._set_height(src, at_src)
-            self._mark(src, "fault", j["job_id"])
+            if src != self.input:                                 # the feed pile has no catalog to doubt, and nothing
+                self._mark(src, "fault", j["job_id"])             # would ever clear the mark (T-0174; rule 3 does the same)
         if dst is not None:
             before = self.expected(dst)
             at_dst = self._probe(dst)
