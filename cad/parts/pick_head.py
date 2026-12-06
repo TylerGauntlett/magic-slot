@@ -285,7 +285,7 @@ def cage():
     g -= _plunger_clearance()
     g -= box(sw_x[0], HUB_X[0] + 2.0, HUB_FACE_Y - 0.3, case_y0 + 0.01, LEVER_Z[0] - 0.4, LEVER_Z[1] + 0.4)
     for x, y in CAR_HOLES:
-        g -= cyl_z(x, y, M2_HEAD_D / 2 + GAP, CAR_SCREW_HEAD_Z - GAP, CAGE_TOP + 0.1)
+        g -= cyl_z(x, y, M2_HEAD_D / 2 + GAP + 0.1, CAR_SCREW_HEAD_Z - GAP, CAGE_TOP + 0.1)   # +0.1: not tangent to the -x wall
     g -= cyl_z(0, 0, NECK_D / 2 + c, LIP_Z[0] - 0.1, LIP_Z[1] + 0.1)
     for x, y in CAGE_SCREWS:
         g -= cyl_z(x, y, M3_CLEAR / 2, LIP_Z[0] - 0.1, CAGE_TOP + 0.1)
