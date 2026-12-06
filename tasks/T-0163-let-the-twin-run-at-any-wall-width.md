@@ -3,7 +3,7 @@ id: T-0163
 title: Let the twin run a wall of two, three or four columns, numbered by column
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: []
@@ -25,13 +25,13 @@ ADR-0027 (T-0155, merged) makes the wall a 2 × 2 starter plus 1 × 2 columns th
 
 ## Acceptance criteria
 
-- [ ] `Twin` takes the number of columns (2, 3, 4); the default stays the MVP (3 across); pocket numbering per ADR-0027 section 7, with the kept pockets (1, 19, 20, 21, 28 to 30) where the ADR puts them, tested
-- [ ] A `measure_wall` command or equivalent returns the travel to the striker for the configured width, with the ADR's formula `N = round((T − 438) / 216) + 2` tested at each width and at ± the seam tolerance
-- [ ] The existing twin suite passes unchanged at the default width (330 passed, 2 xfailed on `main`) and a reduced set passes at 2 and 4 columns
-- [ ] `TIMES.md` regenerated; say what filing and a deck pull cost at each width
-- [ ] The demo and the collision sweep still build (`python3 demo/build.py --check …` as in `.github/workflows/demo.yml`); if they cannot follow a width change yet, say so and propose the demo task rather than editing `demo/`
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] `Twin` takes the number of columns (2, 3, 4); the default stays the MVP (3 across); pocket numbering per ADR-0027 section 7, with the kept pockets (1, 19, 20, 21, 28 to 30) where the ADR puts them, tested
+- [x] A `measure_wall` command or equivalent returns the travel to the striker for the configured width, with the ADR's formula `N = round((T − 438) / 216) + 2` tested at each width and at ± the seam tolerance
+- [x] The existing twin suite passes unchanged at the default width (330 passed, 2 xfailed on `main`) and a reduced set passes at 2 and 4 columns
+- [x] `TIMES.md` regenerated; say what filing and a deck pull cost at each width
+- [x] The demo and the collision sweep still build (`python3 demo/build.py --check …` as in `.github/workflows/demo.yml`); if they cannot follow a width change yet, say so and propose the demo task rather than editing `demo/`
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

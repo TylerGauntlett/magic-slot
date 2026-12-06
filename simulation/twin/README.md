@@ -150,7 +150,7 @@ prints every limit with its evidence tag. **Every limit is [assumed]** until B-0
 clock for `simulation/klipper/timing.gcode` (single moves agree to 0.1 ms [measured: CI job 145297628555]).
 
 `python3 simulation/twin/times.py > simulation/twin/TIMES.md` re-reports the two jobs Tyler set a speed for: filing 100
-cards and pulling a 100-card deck (about six minutes to run).
+cards and pulling a 100-card deck, then both again at 2, 3 and 4 columns (about thirteen minutes to run).
 
 ## Signals and ground truth
 

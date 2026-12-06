@@ -33,6 +33,18 @@ Mean of the three with today's scratch pockets: 3567 moves in 13.8 h, 14.0 s a m
 
 Every `TOUCH` from travel height finds the surface at 20 mm/s with the switch live, rises 2 mm and measures at 5 mm/s (finding T-0137); `EXPECT` changes nothing in these times. The last column is the same job with every touch at 5 mm/s all the way, as the firmware did before T-0137. All `[derived from assumed]`.
 
+## At each width of the wall (ADR-0027: a 2 x 2 starter plus up to two 1 x 2 columns)
+
+The same two jobs on walls numbered by column (ADR-0027 section 6), each 85% full (85 a pocket), filing onto both levels and the deck pulled with both scratch pockets on the top level, seed 0. Every kept position (trays, scratch, station) is in column 0 at every width, so a wider wall only adds storage further from the tower. `MEASURE_WALL` is the proposed count at start-up: out to the cap's striker at the track's homing speed and back.
+
+| Columns | Storage pockets | Cards at 85 % | Filing 100 | Per card | Deck pull: moves | Deck pull: time | Per move | Level changes | `MEASURE_WALL` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | 17 | 1445 | 30 min | 17.7 s | 2404 | 9.1 h | 13.6 s | 3129 | 13 s |
+| 3 | 29 | 2465 | 31 min | 18.4 s | 3818 | 14.9 h | 14.1 s | 4380 | 20 s |
+| 4 | 41 | 3485 | 32 min | 19.1 s | 4292 | 18.1 h | 15.2 s | 5117 | 26 s |
+
+At three columns this is the machine of the tables above, numbered by column instead of by row: the same pockets and the same card moves, but both jobs break ties between pockets by id and the cards are loaded in id order, so the work is done in another order. Filing 31 min against 31 min by row; the deck pull 14.9 h and 4380 level changes against 14.6 h and 4104. That difference is the planner's tie-break, not the wall. All `[derived from assumed]`.
+
 ## The limits and waits behind these figures
 
 | Limit | Value (mm, s) | Evidence |
