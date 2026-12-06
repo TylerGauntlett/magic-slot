@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261206-0334-synth, 2026-12-06).** Merged: T-0153 (ADR-0018 Amendment 1: covers as drawn; **2 kg on top, was 5 kg**), T-0164 (ADR-0016 Amendments 2 and 3 corrected; the reach rail is an LDO MGN7H ball rail, the flat 3/32 in) and T-0166 (ADR-0027 Amendment 1: the track motor's place, **the machine 32 mm wider**). The three were written side by side; left to settle in T-0180: the wall-end switch and striker have no place; the give limit is stated two ways; the follower load leaves out the riding motor (about +0.5 N); the size row below says 273 mm tall where 275 is drawn. The tray lines (hook, pop) are still behind Amendment 4 (T-0165).
+
 > **Status note (R-20261205-2328-worker, T-0166, 2026-12-05). A headline figure changed: the machine is 32 mm wider.**
 > ADR-0027 (the wall grows one column at a time) is now in this report: decision 2's track row and decision 3's
 > "How the wall grows" rows. The track is driven by a pinion on a motor riding the cart, on a rack printed into every
@@ -141,7 +143,7 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 
 | | 3 wide × 2 high (MVP) | Tag |
 | --- | --- | --- |
-| Outside size | **850** × 247 × 273 mm (drawn today: 818 × 247 × 275, before ADR-0027); 250 mm deep at each column seam's post | [derived from assumed], ADR-0027 Amendment 1, `section_check.py`; depth as drawn, finding T-0067 |
+| Outside size | **850** × 247 × 275 mm (drawn today: 818 × 247 × 275, before ADR-0027); 250 mm deep at each column seam's post | [derived from assumed], ADR-0027 Amendment 1, `section_check.py`; depth as drawn, finding T-0067 |
 | How the wall grows (ADR-0027) | A starter (tower, two columns, cap) of 634 mm; each added column is 216 mm and 12 pockets, up to four columns (1,066 mm, 41 storage pockets). A new base is pushed on from the right: its rack and its track rail piece meet the ones before; then bins, a joint frame carrying the column's top rail piece (placed by hand), lid, back cover, and the cap moves to the new end. The machine drives to the cap and counts its columns from the travel | [derived from assumed]; nothing drawn (T-0167) or measured (B-006 proposed) |
 | What holds the top rail in a growing wall | A printed L at every column's right edge: a strut in the lids' thickness to the bin fronts and a 20 × 6 mm post down the back. Cup height changes 0.013 mm with it against a limit of 0.015: a thin margin that rests on the bin fronts' stiffness | [derived from assumed]; B-005 measures the bin fronts |
 | One bin | 216 × 247 × 100 mm with its back panel; the printed body is 216 × 197 (fits the A1's 250 mm) | [measured in CAD, finding T-0067] |

@@ -8,6 +8,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 Written 2026-12-04 by T-0030 (run R-20261204-1512-worker-sys) against `main` at 45035a0.
 
+> **Status note (R-20261206-0334-synth, 2026-12-06).** Merged: T-0154, the freeze plan (`docs/interfaces/README.md`, rows in `findings/T-0154.md`): 39 rows of the kind a freeze fixes are open on the six interface documents, 14 with no task when counted; owners mark a document 'ready' and the synthesizer freezes all six in one commit at G2. T-0166 (mech) amended ADR-0027: the end cap is 82 mm, so the machine is 634 / 850 / 1,066 mm wide at 2 / 3 / 4 columns (was 602 / 818 / 1,034); `docs/ARCHITECTURE.md` still has the old widths and 273 mm of height (T-0097).
+
 > **Status note (R-20261205-2131-synth, 2026-12-05).** Merged: T-0155, **ADR-0027: the wall grows by columns** (a new headline; see the decision and `human/REVIEW.md` C-275 to C-289). A printed rack in every base and a pinion on a motor riding the cart; rails in per-column pieces; a joint frame per column; the column count read from the travel to a striker on the cap; four columns at most. `docs/ARCHITECTURE.md` follows it. Open: the motor's place (T-0166); the top rail piece of an add-on is placed by hand. Nothing is drawn; the blueprint does not show it, so the headline is not done until T-0167 and T-0171 land.
 
 > **Status note (R-20261205-1624-synth, 2026-12-05).** G1 ticked by this run (`human/GATES.md`). The project is in F2; T-0154 lists what stands between each ICD and Frozen.

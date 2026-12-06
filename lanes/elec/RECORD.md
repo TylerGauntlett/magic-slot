@@ -9,6 +9,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0826-worker-elec (T-0033). It gathers decisions already made in ADR-0002, 0005, 0012, 0013,
 0015 and 0016; decision 3 is new here and is a judgment call. Prices were read on 2026-12-01 and not re-read today.
 
+> **Status note (R-20261206-0334-synth, 2026-12-06).** Merged: T-0071, partly met. ICD-02 and ADR-0005 Amendment 1 now carry the whole pin table: three tray inputs on the Pi (GPIO 17 / 27 / 22), the wall-end switch on PA1, the cover loop on PA0 read by Klipper, the reach's NEMA 11 at 0.5 A, cable lengths from `scripts/cable_runs.py` (no motor's 1 m lead reaches; three extensions), and places for the board, the Pi and the jack. Joint contact: Adafruit 5467 (no rating published). **Not done: the cover sensor's part and places (T-0178). Already behind: the track motor's part and place changed in T-0166 the same night (T-0179).**
+
 > **Status note (R-20261205-1809-synth, 2026-12-05).** Merged: T-0052 and T-0142, both partly met with the gaps stated. The
 > control board's limits are read from its maker's documents (the 8 A, 10 A and 1 A output figures come from the
 > V3.0.1 manual and are used for the V3.0 board at about half load); the power budget is 45.9 W with 49 % spare, pump
