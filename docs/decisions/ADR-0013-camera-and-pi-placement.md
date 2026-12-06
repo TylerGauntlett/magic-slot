@@ -212,7 +212,7 @@ more positions (storage 29 → 27 at the MVP) and moves the scratch pocket at 20
 | Positions used | 2 (19 and 1): **storage 17 / 29 / 41 at 2 / 3 / 4 columns**, as ICD-01 section 3 already counts | 0: storage 19 / 31 / 43 | 1 |
 | Mean filing move, feed tray 28 to each of the 29 storage pockets, photo included | **15.56 s; the station adds 0.00 s of travel** (it is on the travel rule's draw-back path) **+ 0.56 s** for the lowering | 17.74 s (+2.18 s) rear row, 19.11 s front row | 18.33 s (+2.77 s) rear row, 19.65 s front row |
 | Per 100 cards filed | +0.9 min on about 26 min | +3.6 to +5.9 min | +4.6 to +6.8 min |
-| Pi's 150 mm camera cable, Pi where T-0089 put it | reaches (145.8 mm worst) | **fails** at factor 1.45 whichever way the Pi is turned (161.0 front row, 163.2 rear), and as drawn (rotation 0) already at 1.3 (161.0, 178.0); camera at X −37, lens 110 below a card held at Z 65 `[assumed]` | the camera's cone runs through the Pi shelf (x 17.5 to 102.5, y 70 to 126) |
+| Pi's 150 mm camera cable, Pi where T-0089 put it | reaches (145.8 mm worst) | **fails** at factor 1.45 whichever way the Pi is turned (161.0 front row, 163.2 rear), and as drawn (rotation 0) already at 1.3 (161.0, 178.0); camera at X −37, lens face at Z −50, 110 below a card held at Z 60 `[assumed]` | the camera's cone runs through the Pi shelf (x 17.5 to 102.5, y 70 to 126) |
 | Other | nothing drawn moves | the rail and cart sit under the well's rear row; the tower base holds the jack and cord entry; the lights' 60 mm reach the tower's outer wall | 125 mm below a bottom card reaches past the base floor (Z −70) unless the card is held 55 mm up |
 
 Times are the twin's clock [derived: `simulation/twin/movetime.py` `card_move_s`, stacks 15 mm, from the machine.cfg

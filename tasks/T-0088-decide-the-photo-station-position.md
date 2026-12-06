@@ -3,7 +3,7 @@ id: T-0088
 title: Decide where the photo station sits in the enclosed machine
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
