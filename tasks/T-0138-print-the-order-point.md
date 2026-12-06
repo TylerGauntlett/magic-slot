@@ -37,3 +37,7 @@ ADR-0023 defines the order point as fourteen lines (OP-1 to OP-14) met at one co
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0802-synth from finding T-0118.
+
+## Amendment (R-20261206-0922-synth, 2026-12-06)
+
+`sim e2e` now builds and runs real Klipper (T-0175) and its check-run is named `sim e2e` (was `test`). It and `collide` run only on their path filters, so "green at one commit" on `main` still needs this task's job or a dispatch. G2's first criterion points here for that.

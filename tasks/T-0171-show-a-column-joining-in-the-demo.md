@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 1
 model: opus
-depends_on: [T-0167]
+depends_on: [T-0192]
 needs: none
 outputs: [demo/, simulation/blueprint/, lanes/demo/RECORD.md, lanes/demo/findings/T-0171.md]
 claimed_by:
@@ -32,3 +32,7 @@ The blueprint must show Tyler's O-5: a 2 × 2 starter, a 1 × 2 column joining i
 ## Out of scope
 
 - CAD changes (propose them)
+
+## Amendment (R-20261206-0922-synth, 2026-12-06)
+
+T-0167 merged as a decomposition with the rack curb drawn. The wall as starter plus add-on arrives with **T-0192**; this task now waits on that.
