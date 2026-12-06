@@ -124,13 +124,15 @@ def test_the_retriever_is_its_drawn_envelopes(built):
     inst = {i["id"]: i for i in manifest["instances"]}
     rides = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
     drawn = R.retriever(R.X_WELL, R.b_travel(0), R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM, card=False)
-    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 20
+    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 23
     for env, group, bx in drawn:
         if env in R.FOLLOWER:                                    # drawn as itself (T-0147): see the test below
             continue
         if env == "head":                                        # drawn as itself (T-0060): see test_the_head_is_drawn_inside_its_envelope
             continue
         name = assembly.RETRIEVER[env][0]
+        if name is None:                                         # the reach, drawn as its pieces (T-0168): see the test below
+            continue
         part, i = manifest["parts"][name], inst[name]
         assert part["envelope"] == env and part["fidelity"] == "designed" and part["mesh"]
         assert i["moves_with"] == rides[group] and i["module"] == "retriever"
@@ -143,6 +145,21 @@ def test_the_retriever_is_its_drawn_envelopes(built):
     assert not [i["id"] for i in manifest["instances"] if i["module"] == "retriever" and i["position_mm"] is not None
                 and manifest["parts"][i["part"]]["fidelity"] == "placeholder"]
     assert inst["release_finger"]["position_mm"] is None        # T-0068 item 2: not on the retriever
+
+
+def test_the_reach_is_drawn_as_its_pieces(built):
+    """T-0168: ADR-0016 Amendment 3's guide and drive are instances, riding the lift (the carriage the head), and the
+    envelopes they replace are not drawn as boxes."""
+    _, manifest, _ = built
+    inst = {i["id"]: i for i in manifest["instances"]}
+    for piece, (name, kind, _, _) in assembly.REACH.items():
+        i = inst[piece]
+        assert i["part"] == name and manifest["parts"][name]["kind"] == kind and manifest["parts"][name]["fidelity"] == "designed"
+        assert i["moves_with"] == (["X", "Z", "Y"] if piece == "reach_carriage" else ["X", "Z"])
+    assert manifest["parts"]["beam_root"]["print_file"] == "beam_root.stl"
+    assert manifest["parts"]["reach_motor"]["model"]["file"] == "cad/bought/nema11.py"
+    assert not [p for p in manifest["parts"].values() if p.get("envelope") in ("beam band", "beam root clamp", "reach drive",
+                                                                              "beam root block", "reach pulley")]
 
 
 def test_every_part_file_is_in_the_manifest(built, tmp_path):

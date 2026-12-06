@@ -350,9 +350,13 @@ def _rail_socket(end):
     x_stop = x_in + STOP_T[end]
     y_f, y_b = GUIDE_Y - RAIL / 2, GUIDE_Y + RAIL / 2   # 219, 239: the rail's front and back faces
     w, top = SOCKET_WALL, H - 2.0                   # web and pad end 2 mm under the lid, which lies on the rail
-    web_x1 = x1 if end == "tower" else P.BLOCKS_WIDE * W + CAP - CAP_WEB_X0   # the cap's web is shorter (Amendment 3, C3)
-    s = box(x_in, x1, y_f, Y_BACK, z_r - w, z_r)                        # ledge, bridging 20 mm between web and pad
-    s += box(x_in, web_x1, y_f - w, y_f, z_r - w, top)                  # front web, and the ledge under it
+    if end == "tower":
+        s = box(x_in, x1, y_f - w, Y_BACK, z_r - w, z_r)                # ledge, bridging 20 mm between web and pad
+        s += box(x_in, x1, y_f - w, y_f, z_r, top)                      # front web
+    else:                                                               # the cap's web, and the ledge under it, are shorter:
+        web_x1 = P.BLOCKS_WIDE * W + CAP - CAP_WEB_X0                   # 25 mm from the end wall (Amendment 3, C3)
+        s = box(x_in, x1, y_f, Y_BACK, z_r - w, z_r)
+        s += box(x_in, web_x1, y_f - w, y_f, z_r - w, top)
     s += box(x_in, x1, y_b, Y_BACK, z_r, top)                           # rear pad: the rail's back bears on it
     s += box(x_in, x_stop, y_f, y_b, z_r, top)                          # stop
     for part in _rail_seat(x_stop + SNAP_FROM_STOP[0], x_stop + SNAP_FROM_STOP[1], GUIDE_Y, z_r, up=1):

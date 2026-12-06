@@ -150,12 +150,12 @@ FOLLOWER = {
     "top follower":         (-CAP_HALF, CAP_HALF, MAST_Y - B.RAIL_SLOT / 2 + 1.0, MAST_Y + B.RAIL_SLOT / 2, *S.ROLLER_Z),
 }
 # Riding the lift, in the corridor (z is measured from b). The reach drive is ADR-0016 Amendment 3 as corrected by T-0164,
-# drawn by T-0168 (parts/reach_drive.py, which checks its pieces inside these boxes): a NEMA 11, shaft up, beside the
+# drawn by T-0168 (parts/beam_root.py, which checks its pieces inside these boxes): a NEMA 11, shaft up, beside the
 # plate on the cap side; its pulley in the band; a printed root block in front of the plate that hooks over its top.
 R11 = (S.mot_xc, S.mot_yc, S.R11_SQ, S.R11_LEN, S.R11_FACE)          # NEMA 11 axis x, y; flange; body; face below b
 PLATE_TOP = -10.0     # mm the lift plate's top below b (Amendment 3, C2: at most b - 2; T-0168 puts it level with the wheels)
 LIFT = {
-    "lift plate":           (-PLATE / 2, PLATE / 2, *PLATE_Y, -MOTOR_LEN - 10.0, PLATE_TOP),
+    "lift plate":           (-PLATE / 2, PLATE / 2, *PLATE_Y, PLATE_TOP - PLATE, PLATE_TOP),   # the 65 x 65 gantry plate, its top at b - 10
     "lift wheels, left":    (-RAIL / 2 - WHEEL_REACH, -RAIL / 2, PLATE_Y[1], MAST_Y + RAIL / 2, -MOTOR_LEN - 10.0, -10.0),
     "lift wheels, right":   (RAIL / 2, RAIL / 2 + WHEEL_REACH, PLATE_Y[1], MAST_Y + RAIL / 2, -MOTOR_LEN - 10.0, -10.0),
     "reach motor":          (R11[0] - R11[2] / 2, R11[0] + R11[2] / 2, R11[1] - R11[2] / 2, R11[1] + R11[2] / 2, R11[4] - R11[3], R11[4]),
@@ -506,9 +506,9 @@ def verify():
     assert any(B._common(forbidden, s) > eps for _, s in bins), "what-if 5: a card carried along the front row now clears the land webs; is the travel rule still needed?"
     out["held_card_along_the_wall_only_with_cup_y_from_mm"] = CARD_Y_ALONG[0]
 
-    # 4e. The reach guide and drive as drawn (parts/reach_drive.py, T-0168): inside these envelopes, clear of each other and
+    # 4e. The reach guide and drive as drawn (parts/beam_root.py, T-0168): inside these envelopes, clear of each other and
     #     of the drawn head at both ends of the reach.
-    import reach_drive
+    import beam_root as reach_drive
     out["reach_drive"] = reach_drive.check()
 
     # 5. The envelope CI locks is one solid and fits the printer's limit like any part.
@@ -521,7 +521,8 @@ def verify():
 
 def build_envelope():
     """Lift carriage, beam and head as one solid, cup over the front row, modelled standing on z = 0."""
-    b = MOTOR_LEN + 10.0                              # puts the underside of the reach motor on z = 0
+    low = min(bx[4] for n, g, bx in retriever(0.0, 0.0, ROW_FRONT, card=False) if g in ("lift", "head"))
+    b = -low                                          # puts the lowest of them (the NEMA 11's underside) on z = 0
     parts = [bx for n, g, bx in retriever(0.0, b, ROW_FRONT, card=False) if g in ("lift", "head")]
     shape = solid(parts[0])
     for bx in parts[1:]:
@@ -536,7 +537,7 @@ def _checked_once():
     digest = hashlib.sha256()
     for path in (Path(__file__), Path(B.__file__), Path(PS.__file__), Path(P.__file__), Path(B.T.__file__), _SECTION,
                  _HERE / "mast_cap.py", _HERE.parent / "bought" / "mr52zz.py", _HERE.parent / "bought" / "dowel.py",
-                 _HERE.parent / "bought" / "vslot2020.py", _HERE / "reach_drive.py", _HERE / "pick_head.py",
+                 _HERE.parent / "bought" / "vslot2020.py", _HERE / "beam_root.py", _HERE / "pick_head.py",
                  *[_HERE.parent / "bought" / f"{m}.py" for m in ("mgn7", "f623zz", "gt2_16t", "nema11")]):
         digest.update(path.read_bytes())
     marker = Path(tempfile.gettempdir()) / f"magic-slot-retriever-{digest.hexdigest()[:20]}.verified"

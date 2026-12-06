@@ -25,15 +25,11 @@ BLOCK_ENVELOPE = (BLOCK_W, BLOCK_L, H - H1)
 
 
 def rail():
+    """The rail with its two ball grooves. Its counterbored M2 holes are not drawn: ten of them took the mesh over the
+    60 kB a bought part may take (ADR-0026 decision 6); beam_root.py places the screws by HOLE_PITCH."""
     r = Box(RAIL_W, RAIL_L, RAIL_H, align=(Align.CENTER, Align.MIN, Align.MIN))
     for s in (-1, 1):
         r -= Pos(s * (RAIL_W / 2 - GROOVE[0] / 2), RAIL_L / 2, RAIL_H - 1.5) * Box(GROOVE[0], RAIL_L + 1, GROOVE[1])
-    n = int(RAIL_L // HOLE_PITCH)
-    y0 = (RAIL_L - (n - 1) * HOLE_PITCH) / 2
-    from build123d import Cylinder
-    for k in range(n):
-        r -= Pos(0, y0 + k * HOLE_PITCH, RAIL_H - CBORE_H) * Cylinder(CBORE_D / 2, CBORE_H + 0.01, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        r -= Pos(0, y0 + k * HOLE_PITCH, -0.01) * Cylinder(1.2, RAIL_H, align=(Align.CENTER, Align.CENTER, Align.MIN))
     return r
 
 

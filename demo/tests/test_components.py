@@ -95,7 +95,8 @@ def test_the_full_build_of_the_task_is_present():
             "w-mains", "dc-jack", "pi-supply", "x-home-switch", "y-home-switch", "z-home-switch", "cup-switch",
             "tray-switch-28", "tray-switch-29", "tray-switch-30", "w-loop-track", "w-loop-mast", "w-loop-beam"]
     assert not [i for i in motion + rest if i not in ids]
-    assert sum(e.get("bom_id") == "S-026" and "points_mm" not in e for e in ids.values()) == 3      # three steppers
+    assert sum(e.get("bom_id") == "S-026" and "points_mm" not in e for e in ids.values()) == 2      # two NEMA 17 steppers, and
+    assert "NEMA 11" in ids["reach-motor"]["name"]                    # the reach's NEMA 11 (ADR-0016 Amendment 3), no row yet
     assert ids["lift-motor"]["rides"] == "track" and ids["lift-nut"]["rides"] == "lift" and ids["cup"]["rides"] == "reach"
     assert ids["track-motor"]["rides"] is None and ids["brick"]["outside"]
     assert set(DOC["categories"]) == {"motion", "electronics", "power", "pneumatics", "light/camera", "switches", "wiring"}

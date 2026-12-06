@@ -1,4 +1,4 @@
-"""The reach guide and drive of ADR-0016 Amendment 3, as corrected by T-0164: drawn as parts (T-0168).
+"""The beam root block (P-026 proposed), and with it the whole reach guide and drive of ADR-0016 Amendment 3 as corrected by T-0164, drawn as parts (T-0168).
 
 What hangs from the lift carriage and moves the head along the beam:
 
