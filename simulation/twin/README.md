@@ -29,6 +29,7 @@ python3 -m pytest simulation/twin
 | `test_icd03_commands.py` | 27 tests of what ICD-03 added in T-0072 and T-0109 (T-0104, T-0140): Z from the top, the second touch, `SAMPLES`, the bounded `TOUCH` and `EXPECT=`, the fast part meeting something higher, Klipper's own errors and the `HOME` they need, `SET_POCKET_OFFSET`, `E_CARD_HELD`, idle |
 | `conftest.py` | Runs every test twice, once under each value of `P.DEFAULT_LAYOUT`, so no test depends on the default |
 | `test_enclosed.py` | 26 tests of the enclosed machine: station, level change, trays, blocked mouth, power loss |
+| `test_wall_width.py` | 47 tests, run twice like the rest: the wall at 2, 3 and 4 columns (T-0163). Numbering by column and by row, the kept positions, `measure_wall` and the count, a column joining or leaving, and a file-and-retrieve run at each width |
 | `test_icd.py` | 21 tests that read ICD-01 and ICD-03 and fail if the twin's geometry, Z frame, numbers, command names, **each command's parameters** (section 1, T-0140), the `TOUCH` bounds, `E_` names (both ways) or Klipper messages differ from them |
 
 ## Layouts
@@ -46,6 +47,32 @@ layout still builds the open wall** (`P.DEFAULT_LAYOUT`), only because `software
 `Twin()` and address pockets 1 to 5 by number. This folder no longer cares which it is: the tests pass under either
 default and CI runs them under both. T-0092 moves the service and switches that one line (finding T-0091).
 
+## Wall width (ADR-0027, T-0163)
+
+`Twin(layout=..., wall=P.Wall(columns, numbering))` builds a wall of 2, 3 or 4 columns (a column is one bin wide,
+216 mm: 12 grid positions). `numbering` is `"row"`, ICD-01 section 2's row-by-row count along the whole wall, or
+`"column"`, ADR-0027's `12 × column + 6 × level + 3 × row + k + 1`, which keeps every id when a column is added.
+**`Twin()` with no wall is the MVP numbered as ICD-01 says** (`P.MVP_WALL`), because ICD-01, `machine.cfg` and the
+service still number by row; switching the default is one line when they change. A layout is always written in
+ICD-01's MVP ids and renumbered for the wall (`Wall.layout`): every kept position is in column 0, so at every width
+the trays are 10, 11, 12, scratch 8, 9 and the station 7 over 1 when numbered by column.
+
+| Wall | Positions | Storage (enclosed) | Track travel to the last column | Travel to the striker |
+| --- | --- | --- | --- | --- |
+| 2 columns (the starter) | 24 | 17 | 433 mm | 438 mm |
+| 3 columns (the MVP) | 36 | 29 | 649 mm | 654 mm |
+| 4 columns (the most one starter serves) | 48 | 41 | 865 mm | 870 mm |
+
+- `measure_wall()` is the proposed `MEASURE_WALL` (ADR-0027 section 6; fw T-0169): from the well, out at the track's
+  homing speed to the cap's striker and back; returns the travel `T`, or None with the cap off (`wall_closed = False`).
+  `P.columns_from_travel(T)` is the ADR's count `N = round((T − 438) / 216) + 2` and raises on its faults. Ground
+  truth: `seams_mm`, what each column's right-hand joint adds, and the rack's backlash.
+- `add_column(column=None)` and `remove_column(column=None)` are a person's acts between runs (ADR-0027 section 3):
+  the retriever must be parked and empty; afterwards the twin is not homed. Cards and ground-truth misplacements move
+  with their bins; the firmware's saved offsets stay with their ids, so by row they point at other pockets after a
+  change. A removed column's cards are in `detached`, not lost; `add_column(that)` puts it back on at the right end.
+  Columns 0 and 1 are the starter and do not come off.
+
 `Pocket.xyz` is the motion frame of ICD-01 (X from the well centre, Y from the corridor end of the beam, Z in ICD-03's
 sign: 0 where the lift's upward home switch trips, every working height negative; `xyz[2]` is where the empty cup
 touches the empty storage floor, −42.3 on the top level and −142.3 on the bottom);
@@ -55,7 +82,7 @@ instead of 37.8 mm.
 ## Commands
 
 The names are ICD-03 section 1's (`docs/interfaces/ICD-03-motion.md`), in lower case; `test_icd.py` fails if they
-differ. All eleven are here (T-0104), so `twin.PROPOSED_COMMANDS` is empty. Each refuses in the order `machine.cfg`
+differ. All eleven are here (T-0104); `twin.PROPOSED_COMMANDS` holds the one the twin has ahead of the ICD, `measure_wall` (T-0163). Each refuses in the order `machine.cfg`
 checks. Z is ICD-03's: `z_mm` is where the lift is, `P.travel_z(level)` a level's travel height (−1.0 top, −101.0 bottom).
 
 | Command | Effect |
@@ -123,7 +150,7 @@ prints every limit with its evidence tag. **Every limit is [assumed]** until B-0
 clock for `simulation/klipper/timing.gcode` (single moves agree to 0.1 ms [measured: CI job 145297628555]).
 
 `python3 simulation/twin/times.py > simulation/twin/TIMES.md` re-reports the two jobs Tyler set a speed for: filing 100
-cards and pulling a 100-card deck (about six minutes to run).
+cards and pulling a 100-card deck, then both again at 2, 3 and 4 columns (about thirteen minutes to run).
 
 ## Signals and ground truth
 
