@@ -632,7 +632,7 @@ def build_base(width=W, end=None):
     return b
 
 
-def build_end(width, top=False, end="tower"):
+def build_end(width, top=False, end="tower", screen=False):
     """One level of an end module (drawn as the tower: outer wall at x = 0): front, outer and rear wall in one piece.
 
     No floor and no top: the tower is the shaft the retriever changes level in (ADR-0016), and the cap is the room
@@ -640,7 +640,8 @@ def build_end(width, top=False, end="tower"):
     its outer wall. The `top` segment also carries the top guide rail's socket (ADR-0016 Amendment 2; `end` says which
     stop); a lower segment cannot, because the umbilical (tower) and the reach motor (cap) pass that corner below
     z = 176. The top segment also carries the boss with the partners of its lid's magnets, 1 mm in front of the
-    socket's front web (ADR-0018).
+    socket's front web (ADR-0018). The lower tower segment (`screen`) carries the screen's frame (T-0144,
+    `parts/screen_frame.py`): four pilot holes for its screws and the cable slot through its face.
     """
     s = box(0, width, -SHELL, 0, 0, H) + box(0, SHELL, -SHELL, Y_BACK + SHELL, 0, H) + box(0, width, Y_BACK, Y_BACK + SHELL, 0, H)
     for t in _tongues(_end_runs(width), H):
@@ -650,6 +651,10 @@ def build_end(width, top=False, end="tower"):
     if top:
         s += _rail_socket(end)
         s += _end_boss()
+    if screen:
+        import screen_frame as SF
+        for c in SF.tower_cuts():
+            s -= c
     return s
 
 
@@ -681,7 +686,7 @@ def wall_assembly():
             "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear")}
     for name, width in (("tower", TOWER), ("cap", CAP)):
         flip = (lambda s, w=width: _mirror(s, w)) if name == "cap" else (lambda s: s)
-        made[name] = flip(build_end(width))
+        made[name] = flip(build_end(width, screen=name == "tower"))
         made[name + "_top"] = flip(build_end(width, top=True, end=name))
         made[name + "_lid"] = flip(build_lid(width, end=True))
         made[name + "_base"] = flip(build_base(width, end=name))
@@ -949,12 +954,14 @@ def verify():
     faces = {"front": (1, lo[1], lo[1] + SHELL + CLIP_Y1 + 0.5, front_depths), "back": (1, back_y0, hi[1], back_depths),
              "left": (0, lo[0], lo[0] + SHELL, WALL_DEPTHS), "right": (0, hi[0] - SHELL, hi[0], WALL_DEPTHS),
              "bottom": (2, lo[2], lo[2] + SHELL, WALL_DEPTHS), "top": (2, hi[2] - SHELL, hi[2], WALL_DEPTHS)}
+    import screen_frame as SF                                                  # the screen's screws and display close what
+    closed = {"front": SF.front_closures()}                                    # its frame needs cut in the tower's face (T-0144)
     for name, (axis, a, b, depths) in faces.items():
         area = 0.0
         for xa, xb in (zip(cols, cols[1:]) if axis else [(a, b)]):
             p0, p1 = [xa, lo[1], lo[2]], [xb, hi[1], hi[2]]
             p0[axis], p1[axis] = a, b
-            area += see_through(p0, p1, axis, solids, depths)
+            area += see_through(p0, p1, axis, solids + closed.get(name, []), depths)
         assert area < 2.0, f"the {name} of the machine has an opening ({area:.1f} mm2 of clear sight)"
         out[f"see_through_{name}_mm2"] = round(area, 2)
 
@@ -1202,7 +1209,7 @@ PIECES = {
     "bin_key": lambda: _on_plate(build_key()),
     "bin_window": lambda: _on_plate(build_window()),
     "bin_clip": lambda: _flat(build_clip()),                       # stands on its big end; layers cross the pull
-    "bin_tower": lambda: _on_plate(build_end(TOWER)),
+    "bin_tower": lambda: _on_plate(build_end(TOWER, screen=True)),    # the lower segment: carries the screen's frame (T-0144)
     "bin_tower_top": lambda: _on_plate(build_end(TOWER, top=True, end="tower")),
     "bin_tower_lid": lambda: _lid_down(build_lid(TOWER, end=True)),
     "bin_tower_base": lambda: _on_plate(build_base(TOWER, end="tower")),
@@ -1224,7 +1231,8 @@ def _checked_once():
     import hashlib
     import tempfile
     digest = hashlib.sha256()
-    for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__)):
+    for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__), _HERE / "screen_frame.py",
+                 _HERE.parent / "bought" / "touch_display2.py"):
         digest.update(path.read_bytes())
     marker = Path(tempfile.gettempdir()) / f"magic-slot-bin-shell-{digest.hexdigest()[:20]}.verified"
     if not marker.exists():

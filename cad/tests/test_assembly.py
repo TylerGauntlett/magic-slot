@@ -103,9 +103,14 @@ def test_the_manifest_covers_the_wall_and_names_axes(built):
     moving = {i["part"]: i["moves_with"] for i in manifest["instances"] if i["moves_with"]}
     assert moving["mast"] == ["X"] and moving["beam"] == ["X", "Z"] and moving["pick_head"] == ["X", "Z", "Y"]
     assert moving["bin_tray"] == ["TRAY"]
-    lo = [min(assembly._instance_box(manifest, i)[k] for i in assembly.static_instances(manifest)) for k in range(3)]
-    hi = [max(assembly._instance_box(manifest, i)[k + 3] for i in assembly.static_instances(manifest)) for k in range(3)]
+    # The enclosure's outside is the wall's; the screen stands proud of the tower's front (ADR-0025, T-0144), so it is
+    # measured on its own: the machine is that much deeper at the tower and nowhere else.
+    shell = [i for i in assembly.static_instances(manifest) if i["id"] not in SCREEN_IDS]
+    lo = [min(assembly._instance_box(manifest, i)[k] for i in shell) for k in range(3)]
+    hi = [max(assembly._instance_box(manifest, i)[k + 3] for i in shell) for k in range(3)]
     assert [round(h - l, 3) for l, h in zip(lo, hi)] == manifest["wall"]["outside_mm"]
+    front = min(assembly._instance_box(manifest, i)[1] for i in assembly.static_instances(manifest))
+    assert round(lo[1] - front, 3) == 21.0
 
 
 def test_export_is_reproducible(built, tmp_path):
@@ -206,3 +211,32 @@ def test_the_head_is_drawn_inside_its_envelope(built):
         assert env[0] - 1e-3 <= box[0] and box[3] <= env[1] + 1e-3 and env[2] - 1e-3 <= box[1] and box[4] <= env[3] + 1e-3, (piece, box, env)
         top = env[5] + (P.BEAM_BAND_MM if piece == "pick_head_mount" else 0.0)
         assert env[4] - 1e-3 <= box[2] and box[5] <= top + 1e-3, (piece, box, env)
+
+
+def test_the_screen_hangs_on_the_lower_tower_segment_only(built):
+    """T-0144 (ADR-0025): the frame is printed and in the print set, the display is a bought model, the cable reaches the
+    Pi; the frame bears on the lower tower segment, stands clear of the upper one and stays inside the tower's front."""
+    _, manifest, _ = built
+    import screen_frame as SF
+    inst = {i["id"]: i for i in manifest["instances"]}
+    parts = manifest["parts"]
+    assert parts["screen_frame"]["kind"] == "printed" and parts["screen_frame"]["print_file"] == "screen_frame.stl"
+    assert parts["touch_display"]["model"]["file"] == "cad/bought/touch_display2.py"
+    assert parts["display_cable"]["fidelity"] == "designed"
+
+    def box(iid):
+        i = inst[iid]
+        lo, hi = parts[i["part"]]["bbox_mm"]
+        return [i["position_mm"][k] + lo[k] for k in range(3)] + [i["position_mm"][k] + hi[k] for k in range(3)]
+
+    f = box("screen_frame")
+    assert -120.0 < f[0] and f[3] < 0.0 and abs(f[4] + 3.0) < 1e-6 and f[2] > 0.0 and f[5] < 200.0
+    assert all(inst[k]["module"] == "tower" and inst[k]["moves_with"] is None for k in SCREEN_IDS)
+    d = box("touch_display")
+    assert abs((d[3] - d[0]) - 91.5) < 1e-3 and abs((d[5] - d[2]) - 143.5) < 1e-3 and abs(d[1] - f[1]) < 1e-6   # glass flush
+    assert SF.cable_length() <= SF.CABLE_LIMIT and 50.0 <= SF.SOCKET[2] <= 120.0
+    figures = SF.verify()
+    assert figures["press_deflection_mm"] < 0.1 and figures["cable_slack_mm"] > 0
+
+
+SCREEN_IDS = ("screen_frame", "touch_display", "display_cable")
