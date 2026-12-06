@@ -47,13 +47,19 @@ jobs:
         with:
           python-version: "3.13"
       - name: Fetch the index the full pass built
+        id: dl
+        continue-on-error: true           # artifacts expire; then there is nothing to measure, which is not a failure of the change
         uses: actions/download-artifact@v4
         with:
           name: vision-index
           run-id: ${{ env.INDEX_FROM_RUN }}
           github-token: ${{ github.token }}
           path: ${{ env.DATA }}
+      - name: Say so if the index has expired
+        if: steps.dl.outcome != 'success'
+        run: echo "::warning::The index artifact of run $INDEX_FROM_RUN is gone; re-build it with workflow_dispatch (full = true) and update INDEX_FROM_RUN."
       - name: Measure memory and search
+        if: steps.dl.outcome == 'success'
         working-directory: software/recognition
         run: |
           pip install -q numpy opencv-python-headless Pillow

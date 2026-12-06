@@ -3,7 +3,7 @@ id: T-0074
 title: Build the full-size hash index in CI and report name collisions
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
