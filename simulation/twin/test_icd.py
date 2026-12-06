@@ -62,9 +62,6 @@ def test_card_thickness_is_icd01s_to_three_places():
     assert round(first_number(row(GRID, "Card thickness")[1]), 3) == P.CARD_THICKNESS_MM    # 0.3048 in the ICD, 0.305 here
 
 
-@pytest.mark.xfail(strict=True, reason="ICD-01 says a tray floor is 9.0 mm above the underside (ADR-0016: 3 + 4 + 2); the drawn tray of "
-                                       "finding T-0065 puts the pile 1.8 mm above a storage floor, 4.8 mm. Open: finding T-0063. "
-                                       "When mech settles it this test passes and the mark must go")
 def test_tray_floor_equals_icd01_section_2():
     tray = next(p for p in ENCLOSED if p.tray)
     assert first_number(row(GRID, "Tray pocket floor")[1]) == tray.floor_mm
