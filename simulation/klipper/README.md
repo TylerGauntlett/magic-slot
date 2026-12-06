@@ -130,7 +130,7 @@ folder, then checks that `config/bad-pin.cfg` is rejected.
 
 ## Not done yet
 
-- **Running inside an agent session.** The script has only been run on GitHub's runners. Agent sessions on this
-  project are limited to this repository on GitHub, so the clone in step 1 was not attempted there.
+- ~~Running inside an agent session.~~ Done: on 2026-12-06 (T-0175) an agent session cloned the pinned tag and ran
+  `run.sh` and `replay.py` [measured: T-0175 session]. Whether a session can reach github.com varies; CI always can.
 - **The container route with Moonraker** (Klipper + Moonraker + a simulated ATmega644p in real time). Three
   attempts in CI did not get our config loaded; what was learned is in `lanes/sim/findings/T-0040.md`.
