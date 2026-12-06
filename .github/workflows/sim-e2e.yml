@@ -3,23 +3,32 @@ name: sim e2e
 # camera and the recognition prototype in one scenario. Judges the catalog against the twin's ground truth after each
 # scenario. Fails if any test is skipped, so a missing tesseract cannot pass silently. Prints the retrieval times
 # beside T-0019's and T-0062's predictions in the job summary (simulation/e2e/report.py; computed from [assumed]).
+#
+# Since T-0175 Klipper is in the loop: each scenario writes the G-code it sent (simulation/e2e/stream.py), and the
+# streams are replayed through the real Klipper in batch mode with simulation/klipper/config/machine.cfg
+# (simulation/klipper/replay.py). Any command Klipper refuses that the twin carried out, a different refusal, a
+# parameter the firmware does not read, a command it does not have, or a move out of range fails the job. A
+# deliberately bad stream (simulation/klipper/bad-stream.gcode) must be failed for exactly what it says first.
 on:
   pull_request:
-    paths: ["simulation/e2e/**", "simulation/twin/**", "simulation/camera/**", "simulation/klipper/config/machine.cfg",
+    paths: ["simulation/e2e/**", "simulation/twin/**", "simulation/camera/**", "simulation/klipper/config/**",
+            "simulation/klipper/replay.py", "simulation/klipper/run.sh", "simulation/klipper/bad-stream.gcode",
             "software/service/**", "software/recognition/**", "software/planner_sim/**",
             "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/sim-e2e.yml"]
   push:
     branches: [main]
-    paths: ["simulation/e2e/**", "simulation/twin/**", "simulation/camera/**", "simulation/klipper/config/machine.cfg",
+    paths: ["simulation/e2e/**", "simulation/twin/**", "simulation/camera/**", "simulation/klipper/config/**",
+            "simulation/klipper/replay.py", "simulation/klipper/run.sh", "simulation/klipper/bad-stream.gcode",
             "software/service/**", "software/recognition/**", "software/planner_sim/**",
             "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/sim-e2e.yml"]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  test:
+  sim-e2e:
+    name: sim e2e
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,11 +38,29 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr fonts-dejavu-core
           pip install -q numpy opencv-python-headless Pillow pytest
-      - name: End-to-end scenarios (no skips allowed)
+      - name: End-to-end scenarios (no skips allowed); each writes its command stream
         shell: bash
         run: |
           set -o pipefail
+          rm -rf simulation/e2e/.streams
           python3 -m pytest simulation/e2e -q -rsx -p no:cacheprovider | tee pytest.out
           if grep -q "skipped" pytest.out; then echo "FAIL: a scenario was skipped"; exit 1; fi
+          n=$(ls simulation/e2e/.streams/*.gcode | wc -l); echo "$n command streams written"
+          [ "$n" -gt 0 ] || { echo "FAIL: no command stream written"; exit 1; }
       - name: Retrieval times beside the predictions
         run: python3 simulation/e2e/report.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Klipper (pinned tag, Linux-process build, batch mode); the smoke file must run clean
+        run: simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode
+      - name: A deliberately bad stream is failed for exactly what it says
+        run: python3 simulation/klipper/replay.py --self-test
+      - name: Every scenario's command stream through Klipper with machine.cfg
+        run: python3 simulation/klipper/replay.py simulation/e2e/.streams/*.gcode --logs klipper-logs --summary "$GITHUB_STEP_SUMMARY"
+      - name: Keep the streams and Klipper's logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-command-streams
+          path: |
+            simulation/e2e/.streams/
+            klipper-logs/
+          retention-days: 14
