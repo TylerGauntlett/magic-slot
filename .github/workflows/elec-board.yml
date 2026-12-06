@@ -28,6 +28,8 @@ jobs:
           mkdir -p out
           cat > note.sh <<'EOF'
           note() { body=$(head -c 60000 "$2" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::notice title=$1::$body"; }
+          # an annotation keeps 4 kB: split a file into up to 9 parts of about 3.5 kB, whole lines each
+          notes() { rm -f part.*; split -C 3500 -d "$2" part.; for f in $(ls part.* | head -9); do note "$1 ${f#part.}" "$f"; done; }
           EOF
       - name: Fetch the maker's repository at the pinned commit (hardware folders only)
         run: |
@@ -64,9 +66,12 @@ jobs:
           for pno, page in enumerate(doc):
               print("page", pno, "size pt", page.rect, "rotation", page.rotation)
               words = page.get_text("words")
-              print("words:", len(words))
-              for w in words[:200]:
-                  print("  word %-10s at %.2f %.2f" % (w[4], (w[0] + w[2]) / 2, (w[1] + w[3]) / 2))
+              print("words:", len(words), "of which designator-like (PA.., CO..):", sum(w[4][:2] in ("PA", "CO") for w in words))
+              for w in words:
+                  t = w[4]
+                  if t[:2] in ("PA", "CO") and not any(k in t.upper() for k in ("MH", "HOLE", "M3", "H1", "H2", "H3", "H4", "MK")):
+                      continue
+                  print("  word %-14s at %.2f %.2f" % (t, (w[0] + w[2]) / 2, (w[1] + w[3]) / 2))
               rects, circles = [], []
               for d in page.get_drawings():
                   kinds = [it[0] for it in d["items"]]
@@ -81,11 +86,12 @@ jobs:
                   print("  ", r)
               from collections import Counter
               print("circles by diameter (pt):", Counter(c[2] for c in circles).most_common(20))
-              for c in sorted(circles):
+              big = sorted(c for c in circles if c[2] >= 6.0)
+              print("circles of 6 pt or more:", len(big))
+              for c in big:
                   print("  circle centre %.2f %.2f diameter %.2f" % c)
           EOF
-          note "SIZE text" out/size.txt
-          note "SIZE vectors" out/size_vectors.txt
+          notes "SIZE vectors" out/size_vectors.txt
       - name: Mounting holes and the two r 1.55 cylinders in the maker's STEP model (V3.0)
         if: always()
         run: |
@@ -129,9 +135,34 @@ jobs:
               ex.Next()
           for k, faces in sorted(seen.items()):
               zs = sorted(set((f[0], f[1], f[2]) for f in faces))
-              print("r %.2f at X %.2f Y %.2f axis %s: %d faces, z extents %s, xy %s" % (k[0], k[1], k[2], k[3], len(faces), zs, faces[0][3][:2] + faces[0][3][3:5]))
+              if k[0] in (1.55, 2.0) or any(f[0] <= -0.7 and f[1] >= -0.1 for f in faces):
+                  print("r %.2f at X %.2f Y %.2f axis %s: %d faces, z extents %s" % (k[0], k[1], k[2], k[3], len(faces), zs))
+          # every opening in the bare board: the inner wires of its large planar faces, whatever surface the hole is
+          from OCP.TopAbs import TopAbs_WIRE
+          from OCP.BRepTools import BRepTools
+          ex = TopExp_Explorer(shape, TopAbs_SOLID); board = None; best = 0
+          while ex.More():
+              s = ex.Current(); b = bbox(s); a = (b[3] - b[0]) * (b[4] - b[1])
+              if a > best: best, board = a, s
+              ex.Next()
+          print("board solid bbox", bbox(board))
+          ex = TopExp_Explorer(board, TopAbs_FACE); n = 0
+          while ex.More():
+              face = TopoDS.Face(ex.Current()); fb = bbox(face)
+              if fb[3] - fb[0] > 50 and abs(fb[5] - fb[2]) < 1e-3:
+                  outer = BRepTools.OuterWire_s(face)
+                  wx = TopExp_Explorer(face, TopAbs_WIRE)
+                  print("planar face at z %.2f:" % fb[2])
+                  while wx.More():
+                      w = TopoDS.Wire(wx.Current())
+                      if not w.IsSame(outer):
+                          wb = bbox(w); n += 1
+                          print("  opening centre X %.2f Y %.2f size %.2f x %.2f" % ((wb[0] + wb[3]) / 2, (wb[1] + wb[4]) / 2, wb[3] - wb[0], wb[4] - wb[1]))
+                      wx.Next()
+              ex.Next()
+          print("openings listed:", n)
           EOF
-          note "STEP cylinders" out/step.txt
+          notes "STEP holes" out/step.txt
       - name: Klipper's current arithmetic (pinned)
         if: always()
         run: |
@@ -144,11 +175,16 @@ jobs:
         run: |
           . ./note.sh
           git clone -q --filter=blob:none --no-checkout https://github.com/raspberrypi/documentation docs-src
-          cd docs-src && git sparse-checkout set documentation/asciidoc/computers && git checkout -q "$DOCS_SHA"
-          grep -rhoE 'https?://[^ )"<>]*(rpi4|raspberry-pi-4)[^ )"<>]*mechanical[^ )"<>]*\.pdf' documentation | sort -u | tee ../out/pi4_urls.txt
+          cd docs-src && git sparse-checkout set documentation && git checkout -q "$DOCS_SHA"
+          grep -rhoiE 'https?://[^ )"<>\[]*mechanical[^ )"<>\[]*' documentation | sort -u > ../out/mech_urls.txt
+          grep -iE 'rpi4|pi-4|pi4' ../out/mech_urls.txt | grep -i '\.pdf' > ../out/pi4_urls.txt || true
           cd ..
+          # the maker's product information portal, mechanical category (a page a search returned)
+          curl -sL --max-time 60 -A 'Mozilla/5.0 magic-slot-ci' https://pip.raspberrypi.com/categories/559-mechanical -o out/pip559.html || true
+          grep -oiE 'https?://[^"<> ]*\.pdf' out/pip559.html | sort -u > out/pip_pdfs.txt || true
+          grep -iE 'pi-4|pi4|rpi4|raspberry-pi-4' out/pip_pdfs.txt | grep -iE 'mech|drawing' >> out/pi4_urls.txt || true
           u=$(head -1 out/pi4_urls.txt)
-          { echo "docs $DOCS_SHA"; echo "urls:"; cat out/pi4_urls.txt; } > out/pi4_src.txt
+          { echo "docs $DOCS_SHA"; echo "mechanical urls in docs:"; cat out/mech_urls.txt; echo "pip pdfs:"; head -40 out/pip_pdfs.txt; echo "chosen:"; cat out/pi4_urls.txt; } > out/pi4_src.txt
           if [ -n "$u" ]; then
             curl -sL --max-time 60 -A 'Mozilla/5.0 magic-slot-ci' "$u" -o out/pi4.pdf || true
             file out/pi4.pdf >> out/pi4_src.txt; sha256sum out/pi4.pdf >> out/pi4_src.txt
@@ -162,15 +198,19 @@ jobs:
                   print("  %-12s %.1f %.1f" % (w[4], (w[0] + w[2]) / 2, (w[1] + w[3]) / 2))
           EOF
           fi
-          note "pi4 source" out/pi4_src.txt
-          note "pi4 text" out/pi4.txt
-          note "pi4 words" out/pi4_words.txt
+          notes "pi4 source" out/pi4_src.txt
+          [ -s out/pi4.txt ] && notes "pi4 text" out/pi4.txt || true
       - name: MOSFET datasheets (WSF3085 at LCSC; PL4009 has no page a search returned)
         if: always()
         run: |
           . ./note.sh
-          curl -sL --max-time 60 -A 'Mozilla/5.0 magic-slot-ci' https://datasheet.lcsc.com/szlcsc/WSF3085_C148428.pdf -o out/wsf3085.pdf || true
-          { file out/wsf3085.pdf; sha256sum out/wsf3085.pdf; pdftotext -layout out/wsf3085.pdf - 2>/dev/null | grep -n -E 'V ?DS|I ?D\b|R ?DS|VGS|Continuous|Drain Current|@|Package|DFN|TO-' | head -60; } > out/wsf.txt 2>&1
+          for u in https://datasheet.lcsc.com/szlcsc/WSF3085_C148428.pdf https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/WSF3085_C148428.pdf \
+                   https://lcsc.com/datasheet/lcsc_datasheet_1809211123_Winsok-Semicon-WSF3085_C148428.pdf; do
+            curl -sL --max-time 60 -A 'Mozilla/5.0 (X11; Linux x86_64) magic-slot-ci' "$u" -o out/wsf3085.pdf || true
+            if file out/wsf3085.pdf | grep -q PDF; then echo "from $u" > out/wsf_src.txt; break; fi
+          done
+          cat out/wsf_src.txt >> out/wsf.txt 2>/dev/null || true
+          { cat out/wsf_src.txt 2>/dev/null; file out/wsf3085.pdf; sha256sum out/wsf3085.pdf; pdftotext -layout out/wsf3085.pdf - 2>/dev/null | grep -n -E 'V ?DS|I ?D\b|R ?DS|VGS|Continuous|Drain Current|@|Package|DFN|TO-' | head -60; } > out/wsf.txt 2>&1
           note "WSF3085" out/wsf.txt
       - uses: actions/upload-artifact@v4
         if: always()
