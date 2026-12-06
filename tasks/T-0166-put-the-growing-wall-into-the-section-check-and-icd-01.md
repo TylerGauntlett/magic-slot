@@ -3,7 +3,7 @@ id: T-0166
 title: Put the growing wall into the section check and ICD-01, and find the riding track motor a place that fits
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 1
 model: fable
 depends_on: []

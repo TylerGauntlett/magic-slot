@@ -210,7 +210,8 @@ def test_the_twin_raises_exactly_the_icd03_error_names():
 
 def test_the_twins_klipper_messages_are_in_icd03_section_3b():
     """Klipper's own errors carry no `E_` name; the service searches their text, so the twin's must be the ICD's."""
-    quoted = re.findall(r"^\| `([^`]+)`", ERRORS, re.M)
+    first_cells = re.findall(r"^\| (`[^|]+)\|", ERRORS, re.M)          # T-0100: every message a row names, not only its first
+    quoted = [q for cell in first_cells for q in re.findall(r"`([^`]+)`", cell) if q not in ("HOME", "TOUCH")]
     for message in T.KLIPPER_MESSAGES:
         assert any(all(part.strip() in message for part in q.split("…")) for q in quoted), f"not in ICD-03 section 3 b: {message!r}"
         assert not message.startswith("E_")

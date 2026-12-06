@@ -37,3 +37,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0142: the camera's 150 mm cable sets where the Pi can sit; re-run `pi_reach.py` if the station moves (T-0088 amended) → see `lanes/elec/findings/T-0142.md`
 - from T-0157: the harsh row is now name 99 %, printing 93 %, confident 77 %; T-0160 is unblocked → see `lanes/sim/findings/T-0157.md`
 - from T-0043: `vision` owns `Camera`, `Picamera2Camera` (not written) and an `identify` wrapper that never raises; re-measure accuracy on trixie's libraries (18 against 19 of 20) → see `docs/decisions/ADR-0008-hardware-adapters-and-pi-parity.md`
+- from T-0156: a capture that fails is a FAULT (`sensor_failed`) with the card held, not an unidentified card → see `lanes/app/findings/T-0156.md` (T-0181)
+- from T-0154: ICD-06's failure rule and field names differ from the code (T-0181) → see `lanes/sys/findings/T-0154.md`
+- from T-0074: the index lives only in an artifact that expires 2027-03-04 and a pull-request cache; T-0108 chooses a durable home; T-0185 scores 1,500 photos from it → see `lanes/vision/findings/T-0074.md`
+- from T-0101: bump `AUDIT_KEY` and re-run the audit when an index ships from a newer Default Cards file; `RESULTS.md:35` says 688 unknown-line printings, 710 with nine sets (T-0185 regenerates) → see `lanes/vision/findings/T-0101.md`
+- from review of T-0101: 'modern' is decided from the 8 sampled cards, not the set's printings (`renumber_audit.py:260`); the dash-number exclusion at `:127` (keeps `plst` out) is undocumented; OCR newlines break the last table (`:327`); main's first run re-reads with a cold cache and may differ from the committed table (proposed) → see `sync/runs/R-20261206-0448-synth.md`

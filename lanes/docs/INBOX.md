@@ -54,3 +54,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0052, T-0142, T-0117: the light strip never goes on a fan output; pins 2, 4, 6 are the screen's; setup chapter 3 can be outlined now and written after the install script (T-0162, waits on T-0158) → see `lanes/fw/findings/T-0117.md`
 - from T-0155: an "Adding a column" chapter (T-0172, after cad's T-0167) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0147: the assembly order for keepers, rails and sockets is in the finding, steps 4 to 6 (T-0115) → see `lanes/cad/findings/T-0147.md`
+- from T-0153: the user guide says nothing over 2 kg on top → see ADR-0018 Amendment 1
+- from T-0164: assembly needs ten M2 holes tapped in a 3/32 in flat and three pins pressed → see ADR-0016 Amendment 3
+- from T-0166: a new column's top rail piece and joint frame are placed by hand (T-0172) → see ADR-0027 Amendment 1

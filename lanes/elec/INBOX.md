@@ -51,3 +51,9 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0069: three tray seated switches, one input each (T-0071 amended) → see `lanes/mech/findings/T-0069.md`
 - from T-0055: the reach motor becomes a NEMA 11, 0.67 A; ADR-0005 says one NEMA 17 per axis → see `lanes/mech/findings/T-0055.md`
 - from T-0043: ADR-0008's `Inputs` port reads the tray line as one bit and the vacuum on the Pi; ICD-02's tray semantics will follow → see `lanes/sim/findings/T-0043.md`
+- from T-0166: the track motor is 17HS15-1504S1 (1.5 A) at +85.85, y 203; loop's moving end on an arm at +44; trough keep-out behind y 128; ICD-02 and `cable_runs.py` predate it (T-0179) → see ADR-0027 Amendment 1
+- from T-0071 (review): the cover sensor is not chosen (T-0178); the wall-end switch at dx 70 is inside the motor's span (mech, T-0180)
+- from T-0164: a stalled lift puts 80 N on the follower, not 67 (`lift_current.py` line 5; T-0179) → see ADR-0016 Amendment 2
+- from T-0153: the reed beside a fixed magnet pair is marked superseded in ADR-0018 → see Amendment 1
+- from T-0165: beam tube loop R 12.5: `cable_runs.py:40` and ICD-02 line 94 follow; tray switch wires leave at z 58 to 64 (in T-0179) → see `lanes/mech/findings/T-0165.md`
+- from T-0089: ICD-02 section 7's Pi and board places fail the layout; new places and the X home route are in T-0179's amendment → see `lanes/mech/findings/T-0089.md`

@@ -3,12 +3,12 @@ id: T-0056
 title: Run SolidCraft headless and report
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 depends_on: [T-0012]
 needs: none
 outputs: [lanes/cad/findings/T-0056.md, .github/workflows/solidcraft.yml]
-claimed_by:
+claimed_by: R-20261206-0407-worker
 ---
 
 ## Goal

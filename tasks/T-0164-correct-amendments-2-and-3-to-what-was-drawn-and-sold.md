@@ -3,7 +3,7 @@ id: T-0164
 title: Correct ADR-0016 Amendments 2 and 3 to what was drawn and what is sold: the 202.6 mm lever and the reach rail
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

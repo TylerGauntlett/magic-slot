@@ -80,6 +80,78 @@ def test_retrieve_digs_delivers_and_restores():
     assert m.suspect == set()
 
 
+def double_on_move(twin, m, step):
+    """Make the `step`-th transfer from now pick two cards (T-0174)."""
+    real, count = m.transfer, {"n": 0}
+    def transfer(*args, **kwargs):
+        count["n"] += 1
+        if count["n"] == step:
+            twin.force_next("double")
+        return real(*args, **kwargs)
+    m.transfer = transfer
+
+
+def card(m, printing):
+    return m.db.execute("SELECT card_id FROM card_identity WHERE scryfall_id = ?", (printing,)).fetchone()[0]
+
+
+def retrieved_exactly(twin, m, want, home, rest, moves, expect_moves):
+    assert twin.printings().get(OUTPUT) == want and sorted(twin.printings().get(home, [])) == sorted(rest)
+    assert not twin.pockets[S1].stack and catalog.diff(twin, m.db) == {} and m.suspect == set()
+    assert moves == expect_moves and m.state == "IDLE"
+
+
+def test_retrieve_after_a_double_on_the_dig_digs_no_further_than_it_must():
+    """e and d come up together on the first dig: the job reads that from the catalog and digs only c (T-0174)."""
+    twin, m = filed(["a", "b", "c", "d", "e"])
+    double_on_move(twin, m, 1)
+    moves = m.retrieve(card(m, "b"))
+    assert ("CONFIRM", "source_confirms_double", "IDLE") in m.trace
+    retrieved_exactly(twin, m, ["b"], A, ["a", "c", "d", "e"], moves, 2 + 1 + 3)   # three restores: the pair goes home one by one
+
+
+def test_retrieve_after_a_double_that_digs_the_wanted_card_delivers_it_from_scratch():
+    """The second dig lifts c with b, the wanted card, under it: b is now in scratch under c. c goes home, b is
+    delivered from scratch, d goes home. Before T-0174 the job delivered a instead."""
+    twin, m = filed(["a", "b", "c", "d"])
+    double_on_move(twin, m, 2)
+    moves = m.retrieve(card(m, "b"))
+    assert m.db.execute("SELECT COUNT(*) FROM move_log WHERE reason = 'deliver' AND from_pocket = ?", (S1,)).fetchone()[0] == 1
+    retrieved_exactly(twin, m, ["b"], A, ["a", "c", "d"], moves, 2 + 1 + 1 + 1)
+
+
+def test_retrieve_returns_an_extra_card_a_double_put_on_the_retrieved_tray():
+    """The deliver lifts b with a under it. a lies under b on the tray: b steps aside to scratch, a goes home, b
+    goes back on the tray. A card delivered earlier stays where it was."""
+    twin, m = filed(["z", "a", "b"])
+    m.retrieve(card(m, "z"))                                      # z is on the tray from an earlier job
+    double_on_move(twin, m, 1)
+    moves = m.retrieve(card(m, "b"))
+    assert twin.printings()[OUTPUT] == ["z", "b"]
+    assert sorted(twin.printings()[A]) == ["a"] and not twin.pockets[S1].stack
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set() and moves == 1 + 3
+
+
+def test_retrieve_ends_normally_when_a_double_takes_the_last_dug_cards_home():
+    """The first restore lifts both dug cards: scratch is empty one move early, and the job ends there instead of
+    stopping on an empty pocket (finding T-0045)."""
+    twin, m = filed(["a", "b", "c", "d"])
+    double_on_move(twin, m, 4)                                    # dig, dig, deliver, restore
+    moves = m.retrieve(card(m, "b"))
+    retrieved_exactly(twin, m, ["b"], A, ["a", "c", "d"], moves, 4)
+
+
+def test_retrieve_run_again_after_a_stop_restores_what_the_first_run_dug():
+    """A job that stopped with cards in scratch is finished by running it again: each card goes back to the storage
+    pocket it came from."""
+    twin, m = filed(["a", "b", "c", "d"])
+    m.transfer(A, S1, "dig")
+    m.transfer(A, S1, "dig")
+    m.transfer(A, OUTPUT, "deliver")                              # stopped here, before the restore
+    assert m.retrieve(card(m, "b")) == 2
+    retrieved_exactly(twin, m, ["b"], A, ["a", "c", "d"], 2, 2)
+
+
 def test_missed_pick_is_retried_then_stops_and_marks_the_pocket():
     twin, m = filed(["a", "b"])
     twin.force_next("missed")
@@ -388,6 +460,20 @@ def test_power_loss_during_intake_before_the_photo_logs_nothing():
     m2.loose_resolved()
     m2.intake(A)
     assert catalog.diff(twin, m2.db) == {}
+
+
+def test_power_loss_during_a_double_at_intake_leaves_the_feed_tray_unmarked():
+    """Two cards came off the feed pile and fell between pockets: recovery reads the pile two cards low. The pile has no
+    catalog, so there is nothing to doubt and nothing would clear the mark: the feed tray is not marked (T-0174)."""
+    twin, m = setup(["a", "b", "c"])
+    twin.force_next("double")
+    cut_at(m, twin, "carrying", "corridor")
+    with pytest.raises(PowerCut):
+        m.intake(A)
+    m2 = Machine(twin, m.db)
+    assert m2.state == "LOOSE" and INPUT not in m2.suspect
+    m2.loose_resolved()
+    assert m2.suspect == set()
 
 
 def test_power_loss_after_the_photo_with_the_card_set_down_keeps_the_identification():
@@ -1360,6 +1446,25 @@ def test_a_cancelled_command_ends_in_fault_and_the_cancellation_reaches_the_call
     assert stop.value.kind == "busy"
     assert m.fault_cleared()["dst"] == B
     assert twin.printings() == {A: ["a"], B: ["b"]} and catalog.diff(twin, m.db) == {}
+
+
+def test_a_cancelled_photo_is_still_a_cancellation_when_the_lights_fail_to_switch_off():
+    """Review of T-0156: the station's `finally: lights(False)` replaced a cancellation with the lights' own error when
+    both failed, and the job ended `link_lost` with the cancellation lost. The first error now wins (T-0174)."""
+    twin, m = setup(["a"])
+    real_read, real_lights = twin.visible_printing, twin.lights
+    def cancelled():
+        twin.visible_printing = real_read
+        raise asyncio.CancelledError()
+    def dead(on):
+        if on:
+            return real_lights(on)
+        twin.lights = real_lights
+        raise TimeoutError("no answer")
+    twin.visible_printing, twin.lights = cancelled, dead
+    with pytest.raises(asyncio.CancelledError):
+        m.intake(A)
+    assert m.state == "FAULT" and m.fault == "cancelled" and m.cancel is None
 
 
 def test_a_cancelled_job_in_an_asyncio_task_ends_cancelled():

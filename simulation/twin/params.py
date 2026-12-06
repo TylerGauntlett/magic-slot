@@ -117,6 +117,8 @@ GRIP_DWELL_S = 0.3             # [assumed] pump on to "vacuum has built, lift no
 PHOTO_SETTLE_S = 0.5           # [assumed] card stops swinging on the cup after arriving over the station. B-002 informs it
 PHOTO_CAPTURE_S = 1.5          # [assumed] lights on, exposure settles, one frame, lights off. With the settle: 2 s, the mean lanes/qa/thresholds.md
                                # TH-R4 allows a picture. B-001 measures it
+FIRMWARE_RESTART_S = 5.0       # [assumed] T-0100: Moonraker's firmware_restart until the state reads ready again (the board resets, Klipper
+                               # reconnects and reloads its config). Not measured; B-001's bring-up can time it
 IDENTIFY_S = 3.0               # [assumed] ICD-06: identification on the Pi 4, "3 s mean or less" (149 ms measured on x86, finding T-0017)
 
 

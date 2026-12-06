@@ -3,12 +3,12 @@ id: T-0101
 title: Audit renumbered sets in CI and fill the list from data
 lane: vision
 phase: F1
-status: todo
+status: done
 priority: 2
 depends_on: []
 needs: none
 outputs: [software/recognition/, .github/workflows/vision-real.yml, lanes/vision/findings/T-0101.md]
-claimed_by:
+claimed_by: R-20261206-0414-worker
 ---
 
 ## Goal

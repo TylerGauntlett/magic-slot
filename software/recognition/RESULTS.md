@@ -5,6 +5,8 @@ Run: https://github.com/TylerGauntlett/magic-slot/actions/runs/47361482695 · co
 
 **What this is:** reference images are Scryfall's 488 × 680 "normal" JPGs; each test "photo" is the *same printing's* 672 × 936 "large" JPG, enlarged, placed on a grey background, rotated, blurred, lit unevenly and re-compressed by `synth.photograph`. **It is not a photograph of a physical card** (that is B-001), and the index holds a sample, not all printings — both make these figures optimistic for name matching. The photo detail is about 10.6 px per mm against about 31 planned for the camera (ADR-0006), which is pessimistic for reading the collector line. Results on drawn stand-in cards (T-0017) are in `RESULTS-synthetic.md`.
 
+**Full-size index (T-0074):** every one of the 102,848 printed faces hashed, with no cap on printings per name: `RESULTS-full-index.md`. Against it, 53.0 % of 1,200 test photos go to review (51.5 % here with the 12-per-name cap) and none is confident and wrong [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47404038115, 2026-12-04].
+
 ## What Scryfall's Default Cards file holds
 
 File `default-cards-20261203220658.jsonl.gz` (listed under `jsonl_download_uri`, updated 2026-12-03T22:06:58.044+00:00): 81 MB as downloaded, 120,278 card objects. Images sit in: card_faces[].image_uris: 4,279, no image: 162, top-level image_uris: 115,837.

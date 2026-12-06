@@ -72,3 +72,13 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0155: draw the starter and the add-on column after mech's T-0166 (T-0167); sockets, stops and saddles from T-0147 move into each column → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0055: the reach guide and drive to draw (T-0168, after T-0164 corrects the rail) → see `lanes/mech/findings/T-0055.md`
 - from T-0069: tray hold is a magnet pair and a lip, three seated switches, the Z home switch and stop; four placements are being redone (T-0165) before drawing → see `lanes/mech/findings/T-0069.md`
+- from T-0166: draw from ADR-0027 Amendment 1: cap 82 mm with rack stub, curb, motor mount, joint frame 249 × 205 × 20; widths 634 / 850 / 1,066 → see ICD-01 section 6 (T-0167 amended)
+- from T-0153: lid thickness is T-0167's choice (5 mm: 2 kg; 7 mm: about 5 kg); `cover_check.py` and `test_covers.py` assert the 5 mm lid; a magnet-pair coupon for B-003 is wanted (pass 0.4 to 5.8 N a pair at 2.1 mm; at most 6.6 N at 1.0 mm) → see ADR-0018 Amendment 1
+- from T-0153 (review): `lanes/cad/magnet_pull.py` is scaled at a 0.1 mm gap, not contact; scaled at contact the pairs pull 2.37 and 4.44 N (about 14 % less) → see `sync/runs/R-20261206-0334-synth.md`
+- from T-0164: reach guide as corrected (rail x −4.5, shim, 3/32 flat, idler centres, root columns) → see ADR-0016 Amendment 3 (T-0168 amended)
+- from T-0071: board, Pi and jack places; a 5467 seat on each joint face; two 10 × 6 mm notches → see ICD-02 section 7
+- from the synthesizer: #160 (T-0056) was cleared as stale; its probes are on branch `task/T-0056`: start from it
+- from T-0056: SolidCraft ran in CI and is not adopted; ADR-0004's 'revisit once run' clause can be closed with one line; the kept workflow asserts only 11 of 47 answers and does not check the engine's sha256 (proposed) → see `lanes/cad/findings/T-0056.md`
+- from T-0165: draw Amendment 4 as re-placed, with the four review points (T-0182) → see `lanes/mech/findings/T-0165.md`
+- from T-0089: deck, Pi shelf, mounts, plug and cord holes, the X home channel past the end stop, the camera slot; 12 mm clear along joint walls; three parts in PETG (T-0183, after T-0167) → see `lanes/mech/findings/T-0089.md`
+- from review of T-0060 (#180, sent back): the drawing is accepted; one page test fails because the head is now five instances, not one envelope (`demo/tests/test_assembly_page.py:179`); start from branch `task/T-0060` → see `tasks/T-0060-draw-the-pick-head-and-peel-post.md` "Rework"

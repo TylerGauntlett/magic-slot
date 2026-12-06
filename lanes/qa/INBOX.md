@@ -74,3 +74,13 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0055: a B-002 stage 2 line for carriage lift at a touch (T-0164 words it) → see `lanes/mech/findings/T-0055.md`
 - from T-0062: TH-T1 (100 cards in 30 min) is not met by any filing order on today's limits (35 to 45 min) → see `lanes/app/findings/T-0062.md`
 - from T-0043: a Pi bring-up checklist as a bench request is proposed (nine things untested until a real Pi, ADR-0008 section 5) → see `lanes/sim/findings/T-0043.md`
+- from T-0166: write B-006 (base joint: track force, fitting a top rail piece tilted) (proposed; your queue is full) → see ADR-0027 Amendment 1
+- from T-0164: B-002 line for carriage lift at a touch (pass ≤ 0.005 mm `[assumed]`) and the tip idler pin's hold under 30 N (proposed) → see `lanes/mech/findings/T-0164.md`
+- from T-0153: magnet-pair coupon pass marks were set by mech (0.4 to 5.8 N at 2.1 mm); add a 1.0 mm mark (at most 6.6 N) → see ADR-0018 Amendment 1
+- from T-0071: B-002 stage 1 checks PA1 reads a switch and TH0's pull-up; joint loop under 100 Ω over 20 mate cycles (proposed) → see `lanes/elec/findings/T-0071.md`
+- from T-0045: the suite runs at TH-P2, TH-P3 and TH-H2 rates copied as constants; a threshold change does not reach it yet (T-0176) → see `simulation/e2e/harness.py`
+- from T-0056: new workflow `solidcraft` is not a required check and runs only on its own files → see `.github/workflows/solidcraft.yml`
+- from T-0074: first full-index figures: TH-R1b 0 of 1,200 confident and wrong (the CI mark is 1,500: not met, T-0185); TH-R2b 53.0 % to review at 10.6 px/mm against a 25 % target; the collector line at 31 px/mm can only be measured on real photographs (B-001 Part A) → see `software/recognition/RESULTS-full-index.md`
+- from T-0101: unlisted renumbered sets now have a CI guard for candidate sets in the 2015 frame; old-frame sets are safe only while `REQUIRE_SET_CODE` is true; the check guards only `ulst`, `prw2`, `prwk`, `pwor` → see `lanes/vision/findings/T-0101.md`
+- from T-0165: TH-Y7 (`thresholds.md:260`) becomes pull-out 300 to 1,000 g and pulls home from 2 mm 10 of 10; B-002 step 23 gets a 0.5 mm feeler line; B-003 gets a 0.6 to 0.9 mm magnet floor, a press-fit plug and an M2 grub screw in printed plastic (proposed, no task while the lane holds four ready) → see `lanes/mech/findings/T-0165.md`
+- from T-0174: TH-P2's 39 min a deck pull now holds for what is delivered too; undoing a double on the deliver costs three transfers; the right cards cost about +3 % on a 12-card list at threshold rates `[computed from assumed]` → see `lanes/app/findings/T-0174.md`
