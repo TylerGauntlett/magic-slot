@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""Replay the end-to-end suite's command streams through the real Klipper (T-0175).
+
+    simulation/klipper/run.sh config/printer-batch.cfg smoke.gcode     # once: fetch and build Klipper in .work/
+    python3 -m pytest simulation/e2e                                    # writes simulation/e2e/.streams/*.gcode
+    python3 simulation/klipper/replay.py simulation/e2e/.streams/*.gcode
+    python3 simulation/klipper/replay.py --self-test                    # bad-stream.gcode must fail, as it says
+
+Each stream (written by `simulation/e2e/stream.py`) is the G-code the service sent the twin in one scenario, each
+command after a `_SIM_STEP N=<n> TWIN=<answer>` line. This script runs every stream through Klipper's batch mode with
+`config/printer-e2e.cfg`: `machine.cfg` and the Linux-process pins exactly as `run.sh` loads them, plus the
+replay-only macros of `config/sim-replay.cfg`. A stream fails on any of:
+
+* `refused`      Klipper refused a command the twin carried out;
+* `disagree`     both refused, with different `E_` names, or the twin refused and Klipper carried it out;
+* `parameter`    a parameter the firmware's macro does not read (Klipper itself ignores unknown macro parameters);
+* `command`      a line that is not one of the firmware's commands (machine.cfg's macros not starting with `_`);
+* `range`        Klipper's "Move out of range";
+* `klipper`      anything else Klipper reported (an unknown command, an internal error, a shutdown, a config error),
+                 or a stream whose steps Klipper did not all reach.
+
+Batch mode has no switches, so homing "succeeds" and a probe "trips" at the end of its travel (README); the
+`_SIM_` macros put the state where the twin's switch, mains and clock took it. What a pass proves: every command the
+service sent in the scenario, with its parameters, is one Klipper and machine.cfg accept in that state, with the
+same refusals as the twin, and Klipper could plan every move inside the travel limits.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+WORK = Path(os.environ.get("KLIPPER_WORK", HERE / ".work"))
+CONFIG = HERE / "config" / "printer-e2e.cfg"
+MACHINE = HERE / "config" / "machine.cfg"
+REPLAY = HERE / "config" / "sim-replay.cfg"
+BAD = HERE / "bad-stream.gcode"
+KINDS = ("refused", "disagree", "parameter", "command", "range", "klipper")
+
+_E_NAME = re.compile(r"(?<![A-Z0-9_])(E_[A-Z0-9_]*[A-Z0-9]|SIM_[A-Z0-9_]*[A-Z0-9])")
+
+
+# ---- what the firmware accepts, read from its config -----------------------------------------------------------
+
+def sections(path: Path) -> dict[str, str]:
+    """Each `[section]` of a Klipper config and its body, comments kept."""
+    out: dict[str, str] = {}
+    name = None
+    for line in path.read_text().splitlines():
+        m = re.match(r"^\[([^\]]+)\]\s*$", line)
+        if m:
+            name = m.group(1)
+            out[name] = ""
+        elif name is not None:
+            out[name] += line + "\n"
+    return out
+
+
+def gcode_body(body: str) -> str:
+    """The `gcode:` option of a section: its indented lines, comment lines dropped."""
+    lines, inside = [], False
+    for line in body.splitlines():
+        if re.match(r"^gcode:\s*$", line):
+            inside = True
+            continue
+        if inside:
+            if line and not line[0].isspace() and not line.startswith("#"):
+                break
+            if line.strip() and not line.strip().startswith("#"):
+                lines.append(line.rstrip())
+    return "\n".join(lines)
+
+
+def firmware_commands(path: Path = MACHINE) -> dict[str, set[str]]:
+    """The commands the service may send (machine.cfg's macros whose names do not start with `_`) and the
+    parameters each one reads (`params.X` in its own body)."""
+    out = {}
+    for name, body in sections(path).items():
+        if name.startswith("gcode_macro ") and not name.split()[1].startswith("_"):
+            out[name.split()[1]] = set(re.findall(r"params\.([A-Z_]+)", gcode_body(body)))
+    return out
+
+
+def initial_variables(path: Path = MACHINE) -> dict[str, str]:
+    body = sections(path)["gcode_macro _CC"]
+    return dict(re.findall(r"^variable_([a-z_]+):\s*(\S+)", body, re.M))
+
+
+def check_shims() -> list[str]:
+    """The replay-only macros must say what machine.cfg says: _SIM_IDLE is [idle_timeout]'s gcode word for word, and
+    _SIM_RESTART sets every state variable it touches to machine.cfg's starting value."""
+    problems = []
+    machine, replay = sections(MACHINE), sections(REPLAY)
+    if gcode_body(machine["idle_timeout"]) != gcode_body(replay["gcode_macro _SIM_IDLE"]):
+        problems.append("_SIM_IDLE differs from machine.cfg [idle_timeout]")
+    start = initial_variables()
+    for var, value in re.findall(r"MACRO=_CC VARIABLE=(\w+) VALUE=(\S+)", gcode_body(replay["gcode_macro _SIM_RESTART"])):
+        if float(value) != float(start[var]):
+            problems.append(f"_SIM_RESTART sets {var}={value}, machine.cfg starts it at {start[var]}")
+    return problems
+
+
+# ---- one stream ----------------------------------------------------------------------------------------------
+
+def parse_stream(text: str) -> tuple[dict[int, tuple[str, str]], list[tuple[int, str, str]]]:
+    """Steps (n → (twin's answer, the command line)) and the static problems: (step, kind, detail)."""
+    known = firmware_commands()
+    steps: dict[int, tuple[str, str]] = {}
+    problems = []
+    step, answer = 0, "ok"
+    for raw in text.splitlines():
+        line = raw.split(";", 1)[0].strip()
+        if not line:
+            continue
+        m = re.match(r"^_SIM_STEP N=(\d+) TWIN=(\S+)$", line)
+        if m:
+            step, answer = int(m.group(1)), m.group(2)
+            continue
+        if line.startswith("_SIM_"):
+            continue
+        word, *args = line.split()
+        if step in steps:
+            problems.append((step, "command", f"two commands after one _SIM_STEP: {line}"))
+        steps[step] = (answer, line)
+        if word not in known:
+            problems.append((step, "command", f"not a firmware command: {line}"))
+            continue
+        for arg in args:
+            key = arg.split("=", 1)[0]
+            if "=" not in arg or key not in known[word]:
+                problems.append((step, "parameter", f"{word} does not read {arg}: {line}"))
+    return steps, problems
+
+
+def klipper_errors(log: str) -> tuple[dict[int, list[str]], list[str], int]:
+    """From Klipper's log: the errors after each SIM_STEP marker, the errors before any marker, and the markers seen."""
+    per: dict[int, list[str]] = {}
+    before: list[str] = []
+    step, seen = 0, 0
+    for line in log.splitlines():
+        if line.startswith("DEBUG:"):
+            continue
+        m = re.match(r"^INFO:root:SIM_STEP (\d+) ", line)
+        if m:
+            step, seen = int(m.group(1)), seen + 1
+            continue
+        err = None
+        m = re.match(r"^ERROR:root:Error evaluating '[^']*': gcode\.CommandError: (.*)$", line)
+        if m:
+            err = m.group(1)
+        elif line.startswith("WARNING:root:Reactor ") and " busy for " in line:
+            pass                                           # the host's own timing note (batch mode runs flat out), not an error
+        elif line.startswith("WARNING:root:") and not line.startswith("WARNING:root:Error evaluating"):
+            err = line.split(":", 2)[2]                    # Klipper's own command errors: Move out of range, Must home…
+        elif re.search(r"Config error|Internal error|Unhandled exception|^!! |[Ss]hutdown", line):
+            err = line
+        if err is not None:
+            (per.setdefault(step, []) if step else before).append(err.strip())
+    return per, before, seen
+
+
+def judge(steps, static, per, before, seen) -> list[tuple[int, str, str]]:
+    problems = list(static)
+    for e in before:
+        problems.append((0, "klipper", e))
+    for n, (answer, line) in sorted(steps.items()):
+        errs = per.get(n, [])
+        names = [m.group(1) for e in errs for m in [_E_NAME.search(e)] if m]
+        if any(e.startswith("Move out of range") for e in errs):
+            problems.append((n, "range", f"{line}: {errs[0]}"))
+        elif any(e.startswith("Unknown command") for e in errs):
+            problems.append((n, "klipper", f"{line}: {errs[0]}"))
+        elif answer == "ok":
+            if errs:
+                problems.append((n, "refused", f"{line}: Klipper said {errs[0]!r}, the twin carried it out"))
+        elif not errs:
+            problems.append((n, "disagree", f"{line}: the twin refused {answer}, Klipper carried it out"))
+        elif names[:1] != [answer] or len(errs) > 1:
+            problems.append((n, "disagree", f"{line}: the twin refused {answer}, Klipper said {errs!r}"))
+    for n in sorted(set(per) - set(steps)):
+        problems.append((n, "klipper", f"after step {n} (a _SIM_ macro): {per[n]!r}"))
+    if seen != len(steps):
+        problems.append((0, "klipper", f"Klipper reached {seen} of {len(steps)} steps"))
+    return problems
+
+
+def replay(path: Path, keep: Path | None = None) -> tuple[dict, list[tuple[int, str, str]]]:
+    """Run one stream through Klipper. Returns a summary and the problems (step, kind, detail)."""
+    text = path.read_text()
+    steps, static = parse_stream(text)
+    py, klippy, dic = WORK / "venv/bin/python", WORK / "klipper/klippy/klippy.py", WORK / "klipper/out/klipper.dict"
+    if not (py.exists() and dic.exists()):
+        sys.exit(f"no Klipper in {WORK}: run simulation/klipper/run.sh config/printer-batch.cfg smoke.gcode first")
+    with tempfile.TemporaryDirectory() as tmp:
+        variables = Path("/tmp/card-catalog-variables.cfg")          # printer-batch.cfg's [save_variables] file
+        variables.unlink(missing_ok=True)
+        serial = Path(tmp) / "out.serial"
+        run = subprocess.run([str(py), str(klippy), str(CONFIG), "-i", str(path), "-o", str(serial), "-v", "-d", str(dic)],
+                             capture_output=True, text=True)
+        log = run.stdout + run.stderr
+        out_bytes = serial.stat().st_size if serial.exists() else 0
+    if keep is not None:
+        keep.mkdir(parents=True, exist_ok=True)
+        (keep / (path.stem + ".klippy.log")).write_text("\n".join(l for l in log.splitlines() if not l.startswith("DEBUG:")))
+    per, before, seen = klipper_errors(log)
+    problems = judge(steps, static, per, before, seen)
+    if out_bytes == 0 and steps:
+        problems.append((0, "klipper", "Klipper wrote nothing for the controller"))
+    summary = {"stream": path.name, "steps": len(steps), "seen": seen,
+               "refused_by_twin": sum(1 for a, _ in steps.values() if a != "ok"),
+               "commands": Counter(l.split()[0] for _, l in steps.values()), "controller_bytes": out_bytes}
+    return summary, problems
+
+
+# ---- the check ------------------------------------------------------------------------------------------------
+
+def self_test(keep: Path | None) -> int:
+    """bad-stream.gcode must be failed for exactly the problems its `; expect:` lines list."""
+    want = Counter()
+    for line in BAD.read_text().splitlines():
+        m = re.match(r"^; expect: (\d+) (\w+)$", line)
+        if m:
+            want[m.group(2)] += int(m.group(1))
+    _, problems = replay(BAD, keep)
+    got = Counter(kind for _, kind, _ in problems)
+    for n, kind, detail in problems:
+        print(f"  step {n}: {kind}: {detail}")
+    ok = got == want and set(want) == set(KINDS)
+    print(f"{'ok' if ok else 'FAIL'}: bad-stream.gcode failed with {dict(got)}; expected {dict(want)}, every kind once or more")
+    return 0 if ok else 1
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("streams", nargs="*", type=Path)
+    ap.add_argument("--self-test", action="store_true", help="replay bad-stream.gcode; it must fail as it says")
+    ap.add_argument("--logs", type=Path, help="keep each Klipper log (DEBUG lines dropped) in this folder")
+    ap.add_argument("--summary", type=Path, help="append a Markdown table to this file (the job summary)")
+    a = ap.parse_args(argv)
+    shims = check_shims()
+    for p in shims:
+        print(f"FAIL: {p}")
+    if a.self_test:
+        return self_test(a.logs) or (1 if shims else 0)
+    if not a.streams:
+        ap.error("no streams given")
+    rows, bad, total = [], 0, Counter()
+    for path in a.streams:
+        s, problems = replay(path, a.logs)
+        total.update(s["commands"])
+        rows.append((s, problems))
+        print(f"{'ok  ' if not problems else 'FAIL'} {s['stream']}: {s['steps']} commands, "
+              f"{s['refused_by_twin']} refused by both, {s['controller_bytes']:,} bytes to the controller")
+        for n, kind, detail in problems[:20]:
+            print(f"     step {n}: {kind}: {detail}")
+        bad += bool(problems)
+    n_cmds = sum(total.values())
+    print(f"{len(rows) - bad} of {len(rows)} streams accepted by Klipper; {n_cmds:,} commands: "
+          + ", ".join(f"{k} {v:,}" for k, v in total.most_common()))
+    if a.summary:
+        with a.summary.open("a") as f:
+            f.write("\n### Command streams through Klipper (T-0175)\n\n| Stream | Commands | Refused by both | Problems |\n"
+                    "| --- | ---: | ---: | --- |\n")
+            for s, problems in rows:
+                f.write(f"| {s['stream']} | {s['steps']} | {s['refused_by_twin']} | "
+                        f"{'; '.join(f'{k} at {n}' for n, k, _ in problems[:5]) or 'none'} |\n")
+            f.write(f"\n{n_cmds:,} commands: " + ", ".join(f"{k} {v:,}" for k, v in total.most_common()) + "\n")
+    return 1 if bad or shims else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

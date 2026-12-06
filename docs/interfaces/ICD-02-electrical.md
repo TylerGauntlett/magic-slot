@@ -1,6 +1,6 @@
 # ICD-02: Electrical — supplies, channels, signals, cables
 
-Status: Draft (T-0023, 2026-12-04; screen added by T-0142, 2026-12-05; ADR-0027 inputs and loops by T-0071, 2026-12-06; frozen at G2) · Owner lane: `elec` · Consumer lanes: `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim`
+Status: Draft (T-0023, 2026-12-04; screen added by T-0142, 2026-12-05; ADR-0027 inputs and loops by T-0071, 2026-12-06; wiring table, fuse and sizes by T-0087 (ADR-0019), 2026-12-06; frozen at G2) · Owner lane: `elec` · Consumer lanes: `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim`
 
 Drafted by `sys` from ADR-0005, ADR-0012, ADR-0013 and ADR-0016. Nothing here has been wired. `elec` owns this file
 from here on. Part IDs follow ADR-0012.
@@ -54,7 +54,7 @@ Pump, valve and lights go **off** on any firmware shutdown (`shutdown_value: 0`,
 | --- | --- | --- | --- |
 | Control board | USB (Pi USB-A to the board's micro-USB) | Klipper serial | ADR-0005 |
 | Camera (S-002) | CSI socket, stock 15-pin cable | Cable path at most 150 mm; nothing flexes | [assumed] ADR-0013 |
-| Vacuum sensor (S-010, MPRLS) | I2C bus 1: pin 1 (3.3 V), pin 3 (SDA), pin 5 (SCL), **pin 14 (GND)**; address 0x18 | Read by the service, not by Klipper. Ground moved from pin 6 by T-0142: the screen's power plug covers pins 2, 4 and 6 | address [verified in ADR-0002]; 3.3 V logic compatibility [assumed] ADR-0012; pin 14 is a ground on the 40-pin header [verified: gpiozero 2.0.1 `gpiozero/pins/data.py` `PI4_J8`, 2026-12-06] (was `[assumed]`: the maker's pinout is a picture) |
+| Vacuum sensor (S-010, MPRLS; **proposed: SparkFun SEN-16476 on a Qwiic to socket cable, no solder**, ADR-0019 decision 4, row `W20`) | I2C bus 1: pin 1 (3.3 V), pin 3 (SDA), pin 5 (SCL), **pin 14 (GND)**; address 0x18 | Read by the service, not by Klipper. Ground moved from pin 6 by T-0142: the screen's power plug covers pins 2, 4 and 6 | address [verified in ADR-0002]; 3.3 V logic compatibility [assumed] ADR-0012; pin 14 is a ground on the 40-pin header [verified: gpiozero 2.0.1 `gpiozero/pins/data.py` `PI4_J8`, 2026-12-06] (was `[assumed]`: the maker's pinout is a picture) |
 | Touch screen, picture and touch (Raspberry Pi Touch Display 2, 5-inch, ADR-0025; register row to come, T-0143) | The DSI socket, labelled `DISPLAY` on a Pi 4; a 15-way to 15-way flat cable, metal contacts towards the Ethernet and USB-A ports | Touch travels in the same flat cable ("DSI Connector (carries video and touch data)"), so I2C bus 1 on the header is untouched. A Pi 4 has one display socket and one camera socket, so the camera keeps its own | [verified: docs source above, 2026-12-05]; one DSI and one CSI port [verified: https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008344-DS-2-raspberry-pi-4-product-brief.pdf, 2026-12-05] ("2-lane MIPI DSI display port", "2-lane MIPI CSI camera port") |
 | Touch screen, power | The maker's three-pin GPIO power cable, in one plug: **pin 2 red (5 V), pin 4 covered and unused, pin 6 black (GND)**; the small end goes to socket `J1` on the screen | Plugged as supplied, never re-pinned. Pins 2, 4 and 6 are the screen's and nothing else's. "Connecting the power cable incorrectly can damage the display" | [verified: docs source above, 2026-12-05] ("the red cable connecting to pin 2 (top-right), and the black cable (ground) connecting to pin 6"; "the three-pin end of the GPIO power cable") |
 | **Tray 28 seated** (lowest pocket id of the three trays) | **GPIO 17 (pin 11)** with the Pi's pull-up; its switch's other wire to **GND pin 9** | One switch per tray, one input each (T-0069, ADR-0016 Amendment 4 D3). The switch's contact that is **closed while its tray is home**: low = seated; high = out, or a broken wire. Settles conflict 5 | pin numbers [verified: gpiozero 2.0.1 `gpiozero/pins/data.py`, table `PI4_J8`, read 2026-12-06]; which tray takes which pin `[assumed]`, order of pocket ids |
@@ -167,6 +167,71 @@ deck 20 mm up over y 85 to 128.
 | Wire notches | One 10 × 6 mm notch at floor level in each side wall between tower base, base 1 and base 2, in the front compartment (y 20 to 60), for the 24 V pair, the X home pair and the tray wires | The track loop's own notch (y 85 to 153) must stay clear for the moving run | [assumed] |
 | Tray switch wires | Along the IO bin's lintel to its tower end (T-0069), down the tower's fixed inner wall to the base, to the Pi: about 0.45 to 0.6 m a pair `[derived from assumed]` | No loop: trays and bins do not move with the retriever | [assumed] |
 
+### 8. The wiring table (ADR-0019)
+
+One row per lead. The **label** is printed and wrapped on **both ends** of the lead (ADR-0019 decision 5); the
+guide's wiring step is "match the label to the socket". Sizes, connectors and the fuse are ADR-0019 decisions 1 to
+3; lengths are section 4's (buy or cut), or section 7's for fixed runs. "Pigtail" is a pre-crimped plug with a short
+lead, joined to the run by a WAGO 221 lever connector at a fixed end; no lever connector rides in a cable chain.
+Board plug styles are `[assumed]` JST-XH 2.54 (B-002 stage 1 confirms by eye before anything is cut).
+
+**Rules that sit above the table:** nothing is soldered except the switch wires (ADR-0019 decision 6); **the light
+strip never goes on a fan output** — FAN1 feeds the regulator, the regulator feeds the strip; nothing but the Pi's own
+loads is powered from the Pi; pins 2, 4 and 6 of the Pi's header are the screen's plug and nothing else's; every lead
+is wired with both plugs out of the wall.
+
+**Power**
+
+| Label | From | To | Wire | Current | Connector each end | Length | Tag |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `W01 24V` | 24 V adapter S-018, barrel plug | Jack adapter S-033 (tower base, left end wall) → **fuse F1, 4 A ATO** in an inline holder → board `POWER IN` | 18 AWG red (+) / black (−) | about 1.9 A; at most 5.6 A before the adapter hiccups | barrel plug; jack's screw terminals; holder leads into the jack's + terminal and a 221-412; screw terminals at the board | 0.75 m cut | current [derived from assumed loads] T-0052; trip [verified: GST90A datasheet, ADR-0019] |
+| `W02 PI-5V` | Pi supply S-029 | Pi USB-C | supply's own cord | up to 3.0 A (budget 1.9 A, section 3a) | USB-C | as supplied | section 3a |
+
+**Motors** (bought 2 m cables, XH 4-pin at the board, 6-pin at the motor; slack coiled at the board end; all three
+through the track loop)
+
+| Label | Board socket | Motor | Run current (fw sets it) | Needs | Tag |
+| --- | --- | --- | --- | --- | --- |
+| `W03 XM` | XM | Track X, riding the cart (ADR-0027 Amendment 1) | about 1.0 A RMS | 1,200 mm | current [assumed] section 2; motor-side socket [assumed], ADR-0019 decision 3 |
+| `W04 ZAM` | ZAM | Lift Z | about 0.31 A RMS | 1,100 mm | T-0052 [assumed] |
+| `W05 YM` | YM | Reach Y, NEMA 11; also through the mast loop | 0.5 A RMS | 1,550 mm | section 2 [assumed]; if its lead is fixed, four 221-412s on the lift carriage |
+
+**Switched 24 V outputs** (fixed, in base 2 and base 1)
+
+| Label | Board socket | Load | Wire | Current | Connector | Tag |
+| --- | --- | --- | --- | --- | --- | --- |
+| `W06 E0` | E0 heater, screw terminals | Pump (S-007), its own leads, lengthened if short with 22 AWG through two 221-412s | 22 AWG | 0.50 A | screw terminals | [assumed] 12 W; B-002 step 3 |
+| `W07 FAN0` | FAN0 | Valve (S-007) | 22 AWG | 0.21 A | 2-pin pigtail + two 221-412 | [assumed] 5 W; same |
+| `W08 FAN1` | FAN1 | Regulator **Mean Well DDR-15G-5**, input terminals | 22 AWG | 0.08 A at 24 V | 2-pin pigtail; regulator's screw terminals | [derived] T-0052 |
+| `W09 5V-LIGHT` | Regulator output +V / −V | Two light-strip pieces (S-004) by their clip connectors S-030 | 22 AWG to two 221-413s, then the clips' own 15 cm leads | 0.32 A at 5 V | screw terminals; 221-413; clip | [derived] ADR-0012 |
+
+**Board inputs** (24 AWG high-flex pairs; each switch's two wires soldered to its lugs, ADR-0019 decision 6)
+
+| Label | Board socket, pin | Switch, contact | Through | Length | Current | Tag |
+| --- | --- | --- | --- | --- | --- | --- |
+| `W10 XSTOP` | X-STOP, PC0 | X home, normally closed | fixed, base front compartments | 0.8 m | about 1 mA | section 4 [derived from assumed] |
+| `W11 YSTOP` | Y-STOP, PC1 | Y home, normally closed | track, mast | 1,500 mm | same | section 4 |
+| `W12 ZSTOP` | Z-STOP, PC2 | Z home, normally closed | track, mast | 1,550 mm | same | section 4 |
+| `W13 PROBE-CUP` | Z-probe header pins 1 (PC14) and 2 (GND); one 5-pin pigtail shared with `W14` | Cup switch, normally closed | track, mast, beam | 1,750 mm | same | section 2 |
+| `W14 PROBE-END` | Z-probe header pins 3 (PA1) and 5 (GND), same 5-pin pigtail | Wall-end switch, normally closed | track | 1,050 mm | same | section 2 |
+| `W15 TH0-COVER` | TH0, PA0 | Cover loop: sensors and joint contacts in series (section 6) | fixed, then through the joints | per T-0178 | about 0.7 mA | section 6 |
+
+**Pi** (fixed; nothing moves)
+
+| Label | Pi connection | To | Cable | Current | Tag |
+| --- | --- | --- | --- | --- | --- |
+| `W16 USB` | USB-A | Board Micro-B | 0.5 m USB data cable; board's `USB_PWR` jumper **off** | data only | T-0052 |
+| `W17 CSI` | CSI socket | Camera S-002 | camera's own flat cable, at most 150 mm | — | section 5 |
+| `W18 DSI` | DSI socket (`DISPLAY`) | Screen | 457 mm flat cable | — | section 5 |
+| `W19 SCREEN-5V` | Header pins **2 (red, 5 V), 4 (covered, unused), 6 (black, GND)** | Screen socket J1 | the maker's three-pin cable, as supplied | 0.28 A | section 3 |
+| `W20 SENSOR` | Header pins **1 (red, 3.3 V), 3 (blue, SDA), 5 (yellow, SCL), 14 (black, GND)** | Vacuum sensor, **SparkFun Qwiic MicroPressure SEN-16476** (proposed to replace S-010, ADR-0019 decision 4) | Qwiic to female-socket cable CAB-17261, 150 mm, four separate sockets; no join | small `[assumed]` | ADR-0019 decision 4; the sensor sits within 150 mm of the header |
+| `W21 TRAY-A` | Header pins **11 (GPIO 17)** and **9 (GND)** | Tray seated switch, first tray (section 3), closed when home | female-socket jumper wires, folded into two 221-412s, then a 24 AWG pair, 0.45–0.6 m | under 0.1 mA (Pi pull-up, about 50 kΩ `[assumed]`) | section 3 |
+| `W22 TRAY-B` | Pins **13 (GPIO 27)** and **20 (GND)** | Second tray | same | same | same |
+| `W23 TRAY-C` | Pins **15 (GPIO 22)** and **25 (GND)** | Third tray | same | same | same |
+
+Spare and unwired: motor socket EM, outputs HB and FAN2, input THB, header EXP1. Labels go A, B, C for the trays
+rather than tray numbers, because the numbering moved with ADR-0027; which physical tray is A follows section 3.
+
 ## Verification
 
 - `simulation/klipper` (T-0040): the firmware config built from section 2 must load in Klipper's batch mode in CI.
@@ -178,7 +243,7 @@ deck 20 mm up over y 85 to 128.
 
 ## Open in this draft
 
-The lights regulator and where FAN1 switches it (T-0052); whether the MPRLS board takes 3.3 V logic; connector types and wire gauges for every run (none chosen); the mains cord and barrel-jack adapter (unpriced, ADR-0005).
+Settled by T-0087 (ADR-0019, section 8): the regulator (Mean Well DDR-15G-5 on FAN1), the fuse, wire sizes and connectors; the sensor's 3.3 V (SparkFun's board takes 1.8–3.6 V). Still open: the board's plug styles (XH 2.54 `[assumed]`, B-002 stage 1); whether the motors' leads detach at the motor; the switches' solder lugs (ADR-0019 decision 6); the mains cord (unpriced, ADR-0005).
 The Pi's exact spot inside the section 5 box (T-0089) and the screen socket's height (T-0144); the camera's current;
 the Pi 4's socket positions on the board (`[assumed]` in the script: the maker's drawing was not read as text).
 The cover sensor part, its sensing magnet and its seat on each cover (T-0071's child task). Whether PA1 reaches the
@@ -193,3 +258,5 @@ Z-probe header unbuffered, and the TH0 socket's pull-up and filter values (B-002
 - 2026-12-06, T-0071: ADR-0027 and T-0069 brought in. Three tray inputs on GPIO 17, 27, 22 (was one series loop);
   the wall-end switch on PA1 and the cover loop on PA0 (section 6); the NEMA 11 reach motor; section 4 rewritten for
   one track loop with wire lengths; section 7 proposes the board, Pi and jack places. Pin 14 is now verified as ground.
+- 2026-12-06, T-0087: section 8, the wiring table (23 labelled leads with sizes, currents, connectors, lengths);
+  one 4 A fuse at the jack; the regulator named; the vacuum sensor proposed as SparkFun SEN-16476 (no solder).

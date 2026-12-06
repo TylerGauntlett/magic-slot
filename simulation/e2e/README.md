@@ -15,8 +15,27 @@ python3 -m pytest simulation/e2e -q            # about 15 s; needs numpy, opencv
 python3 simulation/e2e/report.py > simulation/e2e/REPORT.md    # about 6 s
 ```
 
-CI runs it as `sim e2e` (`.github/workflows/sim-e2e.yml`, no skips allowed, the report in the job summary) and on
-arm64 Debian trixie in `sim pi parity` (`simulation/pi/parity.sh`).
+CI runs it as `sim e2e` (`.github/workflows/sim-e2e.yml`, job and check-run `sim e2e`, no skips allowed, the report in
+the job summary) and on arm64 Debian trixie in `sim pi parity` (`simulation/pi/parity.sh`).
+
+## Klipper in the loop (T-0175)
+
+Every scenario writes the G-code it sent, one file per `World`, to `.streams/<test>.gcode` (`stream.py`; not
+committed; `E2E_STREAM_DIR` moves it). `simulation/klipper/replay.py` runs each file through the real Klipper in batch
+mode with `machine.cfg` unchanged, and fails on any command Klipper refuses that the twin carried out, a different
+refusal, a parameter the firmware does not read, a command it does not have, or a move out of range:
+
+```
+simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode   # once, about 20 s
+python3 simulation/klipper/replay.py simulation/e2e/.streams/*.gcode                                  # about 70 s
+python3 simulation/klipper/replay.py --self-test       # bad-stream.gcode must be failed for what it says
+```
+
+Batch mode has no switches, mains or clock, so after a `TOUCH` the head is put where the twin's switch tripped, and
+after a power cut, a shutdown, a failed probe or home, or the idle timeout the firmware's variables are set as
+machine.cfg's own code leaves them (`simulation/klipper/config/sim-replay.cfg`; replay.py checks the two agree). A
+command the twin answered without checking (a `fail_next` failure, anything while shut down) is written as a comment.
+What this proves and what it does not: `simulation/klipper/README.md`, "The end-to-end replay".
 
 | File | What |
 | --- | --- |
@@ -27,6 +46,8 @@ arm64 Debian trixie in `sim pi parity` (`simulation/pi/parity.sh`).
 | `test_thresholds.py` | `THRESHOLD_RATES` and `TOUCH_NOISE_MM` read back from `lanes/qa/thresholds.md` |
 | `coverage.py`, `COVERAGE.md` | What the suite exercises of each ICD, item by item, from one watched run; CI fails if `COVERAGE.md` is stale |
 | `report.py`, `REPORT.md` | Filing 200 cards, one card and a 12-card list over 10 seeds, with and without faults, beside the predictions |
+| `stream.py` | `Recorder`: stands between `motion.Link` and the twin and writes every command as ICD-03 G-code (T-0175) |
+| `conftest.py` | The `columns` fixture; writes each test's command streams to `.streams/` |
 
 ## The wiring
 
