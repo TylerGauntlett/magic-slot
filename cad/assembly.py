@@ -202,6 +202,42 @@ FOLLOWER = {
 }
 
 
+# The screen on the lift tower's front (ADR-0025, drawn by T-0144): parts/screen_frame.py draws the printed frame, places
+# the display as bought (cad/bought/touch_display2.py) and draws the flat cable's way to the Pi.
+SCREEN = {
+    # piece in screen_frame.in_place(): (manifest part, kind, note)
+    "screen_frame": ("screen_frame", "printed", "P-026 (proposed), the screen's frame: fixed by four M3 x 8 screws to the lower tower segment "
+                                                "only, 1 mm clear of the upper one, so stacking needs no tools and it carries nothing between them"),
+    "touch_display": ("touch_display", "bought", "Raspberry Pi Touch Display 2, 5-inch, upright (ADR-0025), on four M2.5 screws into the frame"),
+    "display_cable": ("display_cable", "bought", "457 mm flat cable, display to the Pi's DSI socket (ICD-02 section 5); drawn along its "
+                                                 "route: slot, inside of the tower front left of the well, tower base, the side port, the Pi"),
+}
+
+
+def _screen():
+    """(parts, instances, solids) of the screen's frame, the display and its cable, where they sit on the tower."""
+    import screen_frame as SF
+    from bought import _model, touch_display2 as TD
+    from build123d import Pos
+    parts, instances, solids = {}, [], {}
+    for piece, placed in SF.in_place().items():
+        name, kind, note = SCREEN[piece]
+        lo = _bbox(placed)[0]
+        local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+        solids[name], solids["@" + piece] = local, placed
+        parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                       "source": "cad/parts/screen_frame.py", "bbox_mm": _bbox(local), "note": note}
+        if kind == "printed":
+            parts[name]["print_file"] = "screen_frame.stl"
+        elif name == "touch_display":
+            parts[name]["model"] = _model("Raspberry Pi Touch Display 2, 5-inch", "touch_display2", None, TD.EVIDENCE, TD.ENVELOPE, TD.COLOUR)
+        else:
+            parts[name]["note"] += f"; {SF.cable_length():.0f} mm of route with the bends, {SF.CABLE_LIMIT - SF.cable_length():.0f} mm folded in the tower base"
+        instances.append({"id": piece, "part": name, "module": "tower", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": None})
+    return parts, instances, solids
+
+
 def _retriever(P):
     """(parts, instances, solids) of the retriever at the manifest's reference pose (parked in the well on level 0,
     head at the home end of the beam, lift at travel height), as `retriever_envelope.retriever()` places it."""
@@ -337,6 +373,10 @@ def build():
                                  "while its clips go in, then comes out through the corridor; a tool, not in the finished wall"}
     instances.append({"id": "prop", "part": "bin_prop", "module": "tools", "position_mm": None, "rotation_deg": [0, 0, 0],
                       "moves_with": None})
+    s_parts, s_instances, s_solids = _screen()
+    parts.update(s_parts)
+    instances.extend(s_instances)
+    solids.update(s_solids)
     r_parts, r_instances, r_solids = _retriever(P)
     parts.update(r_parts)
     instances.extend(r_instances)
