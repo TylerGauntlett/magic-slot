@@ -1962,7 +1962,7 @@
    "fidelity": "designed",
    "kind": "printed",
    "moves_with": null,
-   "note": "P-026 (proposed), the screen's frame: fixed by four M3 x 8 screws to the lower tower segment only, 1 mm clear of the upper one, so stacking needs no tools and it carries nothing between them",
+   "note": "the screen's frame (no P-number yet: T-0106's list is numbering the shell): fixed by four M3 x 8 screws to the lower tower segment only, 1 mm clear of the upper one, so stacking needs no tools and it carries nothing between them",
    "part": "screen_frame"
   },
   "top_guide_rail": {

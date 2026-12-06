@@ -1,4 +1,4 @@
-"""The screen's frame (P-026 proposed) on the front of the lift tower, and the display cable's way to the Pi (T-0144).
+"""The screen's frame (no P-number yet) on the front of the lift tower, and the display cable's way to the Pi (T-0144).
 
 ADR-0025 stands a 5-inch Raspberry Pi Touch Display 2 upright in a printed frame proud of the lift tower's front. The
 panel is 143.5 mm tall and a tower segment 100 mm (ADR-0016), so the frame cannot sit on one segment's face without

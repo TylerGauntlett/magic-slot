@@ -206,7 +206,7 @@ FOLLOWER = {
 # the display as bought (cad/bought/touch_display2.py) and draws the flat cable's way to the Pi.
 SCREEN = {
     # piece in screen_frame.in_place(): (manifest part, kind, note)
-    "screen_frame": ("screen_frame", "printed", "P-026 (proposed), the screen's frame: fixed by four M3 x 8 screws to the lower tower segment "
+    "screen_frame": ("screen_frame", "printed", "the screen's frame (no P-number yet: T-0106's list is numbering the shell): fixed by four M3 x 8 screws to the lower tower segment "
                                                 "only, 1 mm clear of the upper one, so stacking needs no tools and it carries nothing between them"),
     "touch_display": ("touch_display", "bought", "Raspberry Pi Touch Display 2, 5-inch, upright (ADR-0025), on four M2.5 screws into the frame"),
     "display_cable": ("display_cable", "bought", "457 mm flat cable, display to the Pi's DSI socket (ICD-02 section 5); drawn along its "
