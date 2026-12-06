@@ -3,13 +3,13 @@ id: T-0174
 title: Make the retrieve job deliver the right card after a double pick, and take the three expected failures out of the end-to-end suite
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/pickplace.py, software/service/, simulation/e2e/test_e2e.py, simulation/e2e/REPORT.md, lanes/app/findings/T-0174.md]
-claimed_by:
+claimed_by: R-20261206-0445-worker
 ---
 
 ## Goal
