@@ -507,7 +507,7 @@ w_hang = (HEAD_KG + RG_BLOCK_KG) * g
 check("reach: carriage play crossed at a touch, preloaded ball carriage (um)", RG_PLAY * 1000 + TOUCH_N / RG_K_Z1, TOUCH_SD * 1000 / 2,
       RG_PLAY * 1000 + TOUCH_N / RG_K_Z1 <= TOUCH_SD * 1000 / 2, f"Z1, {RG_K_Z1:.0f} N/um: {TOUCH_N / RG_K_Z1 * 1000:.0f} nm at {TOUCH_N} N")
 check("reach: the same with the PBC MR07 plain carriage hung upside down (um)", PBC_PLAY[1] * 1000, TOUCH_SD * 1000,
-      PBC_PLAY[1] > TOUCH_SD and TOUCH_N > 0.8 * w_hang,
+      PBC_PLAY[1] > TOUCH_SD and TOUCH_N > 0.8 * w_hang,           # 0.8 [assumed]: how near the weight a touch must come to unseat it; no page, B-002 measures
       f"does NOT hold TH-H2: touch {TOUCH_N} N against {w_hang:.2f} N hanging, clearance {PBC_PLAY[0] * 1000:.0f} to {PBC_PLAY[1] * 1000:.0f} um. Reason for the change of rail")
 cup_y0 = P.FRONT_ROW_Y_BIN_MM - (P.TRAVEL_Y_MM - P.PITCH_Y_MM) / 2              # 38.5
 cup_y1 = P.REAR_ROW_Y_BIN_MM + (P.TRAVEL_Y_MM - P.PITCH_Y_MM) / 2               # 155.5

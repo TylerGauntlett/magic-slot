@@ -489,7 +489,7 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 > with 0.025 to 0.051 mm running clearance and an 8 mm combined height [verified: https://pbclinear.com/products/mr07c,
 > https://pbclinear.com/products/mr07-0150-1, https://www.zoro.com/pbc-linear-linear-carriage-carriage-height-620-mm-mr7c/i/G0787927/, 2026-12-05].
 > Hung upside down, its carriage crosses that clearance when a 1.5 N touch nears the 1.62 N of head and carriage, so the
-> trip height can move by up to 0.051 mm against TH-H2's 0.030. **The rail is changed** to a steel ball carriage with
+> trip height can move by up to 0.051 mm against TH-H2's 0.030 `[assumed]`: 1.5 N is still under 1.62 N, so whether it lifts or only tilts is not known until B-002. **The rail is changed** to a steel ball carriage with
 > light preload, LDO MGN7H-1R-150 (Z1), $20.99 in stock against $60.68; the flat goes from 1/8 in to 3/32 in so an
 > 8.0 mm rail and its idlers fit the band without rounding; the L loop's idlers become two F623ZZ each and are placed
 > by check. C1 to C5 below are restated; `section_check.py` part 13 holds every figure.
