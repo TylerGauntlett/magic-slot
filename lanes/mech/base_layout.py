@@ -85,7 +85,7 @@ PARTS = {
     "valve": ("base 2", (40.0, 22.0, 30.0), (315.0, 105.0, -32.0), (5, 5, 4, 4, 0, 5),
               "40 x 22 x 30 [assumed] (S-007)", "on the deck"),
     "tee": ("base 2", (37.0, 25.0, 10.0), (372.5, 105.0, -42.0), (4, 4, 2.5, 2.5, 0, 5),
-            "37 x 25 x 10 [assumed] (S-014)", "on the deck, 50 mm from the loop's fixed end (x 425)"),
+            "37 x 25 x 10 [assumed] (S-014)", "on the deck, 34 mm from the loop's fixed end (x 425)"),
     "Raspberry Pi 4": ("base 1", (85.0, 56.0, 17.0), (60.0, 98.0, -36.5), (2.5, 0, 0, 0, 0, 0),
                        "85 x 56 x 17 [assumed] (S-001)",
                        "on the Pi shelf (the deck run forward), long side along X, rotation 0: USB end toward base 2, USB-C edge toward the front"),

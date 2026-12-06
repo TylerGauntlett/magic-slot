@@ -3,7 +3,7 @@ id: T-0089
 title: Lay out the base module: show that everything in it fits
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: [T-0166]
 needs: none
