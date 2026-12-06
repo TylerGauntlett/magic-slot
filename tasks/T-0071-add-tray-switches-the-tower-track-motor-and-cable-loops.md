@@ -3,12 +3,12 @@ id: T-0071
 title: Add tray switches, the tower's track motor and the cable loops to the electrical design
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0005-controller-and-power.md, lanes/elec/findings/T-0071.md]
-claimed_by:
+claimed_by: R-20261206-0324-worker
 ---
 
 ## Goal
