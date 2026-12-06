@@ -431,9 +431,8 @@ is the true printing, so the storage check still compares printings. Queue count
 - **About 52 cards in 100 are queued at today's recognition, 27 at qa's targets** `[computed from the rates above]`,
   as T-0035 predicted. Every `name_only` card is in storage, none on the reject tray. At qa's 12.6 min of picking per
   100 cards at 50 % (TH-R2b), the queue is time spent later in the app; the cards are findable by name meanwhile.
-- "Storage pockets wrong after" leaves out the two trays: a `none` card sits on the reject tray with no identity
-  (listed in the queue, so reported), and the soak's 15 pulls use the reference retrieve job, whose wrong deliveries
-  after a double are fixed separately (T-0174).
+- "Storage pockets wrong after" leaves out the trays: a `none` card sits on the reject tray with no identity, which
+  the catalog-against-twin check counts as a difference although the queue lists it (reported, not wrong).
 
 ## 10. Limits
 
