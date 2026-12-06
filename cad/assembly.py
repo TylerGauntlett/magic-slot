@@ -196,8 +196,8 @@ HEAD = {
                           "ramp, the spring's tube and the two post legs; rises 4 mm, the switch trips at 1 mm"),
     "pick_head_mount": ("pick_head_mount", "pick_head_mount", "P-003 mount plate: bolted to the reach carriage's face (b); seats the spring beside "
                         "the carriage and clamps the reach belt's inner strand, both in the band under the flat"),
-    "peel_post_front": ("peel_post_2", "peel_post_2", "P-004 peel post, the 2 mm variant (1 and 3 mm are the bench's other two)"),
-    "peel_post_rear": ("peel_post_2", "peel_post_2", None),
+    "peel_post_left": ("peel_post_2", "peel_post_2", "P-004 peel post, the 2 mm variant (1 and 3 mm are the bench's other two)"),
+    "peel_post_right": ("peel_post_2", "peel_post_2", None),
 }
 RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
 # What rides the top guide rail (ADR-0016 Amendment 2, drawn by T-0147) is drawn as itself, not as its two envelopes:
