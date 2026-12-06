@@ -62,6 +62,7 @@ It is our model of G-code, not Klipper, and geometry, not physics.
 | `config/printer-batch.cfg` | The two files above joined, plus where calibration offsets are saved; this is what `run.sh` loads |
 | `config/mcu-skr-mini-e3-v3.cfg`, `config/printer.cfg` | The same for the real board (ADR-0005). Loaded by CI in `fw-board` against the board's own data dictionary (T-0117); never on hardware |
 | `config/bad-pin.cfg` | A deliberately broken config; CI checks it is rejected |
+| `check_pins.py` | Holds the real pin file to ICD-02 section 2 (every assigned pin aliased once and only once, no spare used, nothing ICD-02 does not list), to Klipper's own config for the board (each motor's direction, enable, endstop and driver UART pins for the socket ICD-02 names) and to the board build's data dictionary (every pin exists, used or not). `--self-test` breaks each rule once and must see it caught. CI: `sim-klipper` without the dictionary, `fw-board` with it (T-0099) |
 | `smoke.gcode` | One of every command the service may send: file a card across two levels by way of the photo station, calibrate, touch twice, release a tray, park |
 | `refuse.gcode` | Commands that must be refused, with the refusals expected |
 | `test_macros.py` | The model described above |
