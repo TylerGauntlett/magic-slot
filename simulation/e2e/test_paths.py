@@ -16,10 +16,10 @@ Every rate, limit and wait is `[assumed]` (simulation/twin/params.py); nothing h
 import pytest
 
 from harness import P, World, printings_for
-from pickplace import Stop
+from pickplace import PICK_ATTEMPTS, Stop
 from report import storage_cards
 from test_e2e import filed_world, settled
-from twin import NO_TRIGGER
+from twin import HOME_NO_TRIGGER, NO_TRIGGER
 
 QUIET = P.FaultRates()          # no random faults: each scenario forces exactly the one it is about
 
@@ -183,3 +183,54 @@ def test_a_misplaced_bin_jams_until_its_offset_is_set(columns):
         world.m.intake(pocket, None)
     assert world.events("jam") == before
     settled(world)
+
+
+def test_home_that_fails_after_the_idle_timeout_faults_and_recovers(columns):
+    """The motors were released on idle; the next job's `HOME` cannot find a switch (Klipper's "No trigger on z after
+    full movement", ICD-03 section 3 b). The service stops in `FAULT` (`home_failed`) before anything moves; a person
+    looks, says it is fixed; recovery homes and filing carries on."""
+    world = filed_world(columns, 27, QUIET, cards=10)
+    world.twin.wait(P.IDLE_TIMEOUT_S + 1.0)
+    world.twin.fail_next("home", HOME_NO_TRIGGER)
+    world.person.fill_feed(printings_for(3, 270))
+    dst, alt = world.filing_pockets()
+    with pytest.raises(Stop) as stop:
+        world.m.intake(dst, alt)
+    assert stop.value.kind == "fault" and world.m.fault == "home_failed"
+    world.person.attend()
+    assert world.m.state == "IDLE" and world.twin.homed
+    for _ in range(3):
+        dst, alt = world.filing_pockets()
+        world.m.intake(dst, alt)
+    settled(world)
+    assert world.m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0] == 13
+
+
+def test_a_pick_that_keeps_missing_marks_its_pocket(columns):
+    """The cup comes up empty from a storage pocket on every attempt. The service gives up, marks the pocket
+    `pick_failed` (it cannot tell a missed card from a missing one) and stops; the repair job re-verifies it."""
+    world = filed_world(columns, 28, QUIET, cards=120)
+    src = _stacked(world)[0]
+    dst = min((p for p in world.storage if p != src), key=world.m._count)
+    for _ in range(PICK_ATTEMPTS):
+        world.twin.force_next("missed")
+    with pytest.raises(Stop) as stop:
+        world.m.transfer(src, dst)
+    assert stop.value.kind == "missed" and src in world.m.suspect
+    settled(world)
+    assert src in world.repairs
+
+
+def test_a_blocked_destination_is_marked_and_the_card_goes_to_the_reject_tray(columns):
+    """A card on the cup stops on something in a pocket's mouth, twice. The service marks the pocket `obstructed` and
+    sets the card down on the reject tray instead; the repair job re-verifies the pocket."""
+    world = filed_world(columns, 29, QUIET, cards=120)
+    src = _stacked(world)[0]
+    dst = min((p for p in world.storage if p != src), key=world.m._count)
+    world.twin.force_next("blocked")
+    world.twin.force_next("blocked")
+    world.m.transfer(src, dst)
+    assert dst in world.m.suspect and world.events("blocked") == 2
+    assert len(world.twin.pockets[world.m.reject].stack) == 1
+    settled(world)
+    assert dst in world.repairs
