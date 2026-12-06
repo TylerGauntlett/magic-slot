@@ -2,7 +2,8 @@
 """Arithmetic behind ADR-0016 (T-0064, amended by T-0093 and T-0126): does the retriever fit inside the enclosed bins,
 what carries an upper level, where do the top guide rail's loads go, what rides in that rail and how both rails are
 seated (Amendment 2)? Last block (T-0166): ADR-0027's growing wall: the riding track motor, pinion and rack, the
-wider end cap, the joint frame and the cable loop at 2, 3 and 4 columns.
+wider end cap, the joint frame and the cable loop at 2, 3 and 4 columns. Part 14 (T-0069, re-placed by T-0165): the tray's magnet
+pair and seated switch, the Z home switch; it imports lanes/cad/magnet_pull.py, so it needs numpy.
 
     python3 lanes/mech/section_check.py        prints every stack-up and fails on any that does not fit
 
