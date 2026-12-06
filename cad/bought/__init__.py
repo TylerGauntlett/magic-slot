@@ -28,7 +28,7 @@ FIRMWARE = ROOT / "simulation" / "klipper" / "config" / "machine.cfg"
 TOL = 0.01          # mm: a model must fill the box the manifest states for its part to this
 
 # Which of the manifest's bought parts is which catalogue part. Lengths and places are the manifest's, never typed here.
-RAILS = {"track_rail": ("x", "S-036"), "top_guide_rail": ("x", "S-037"), "mast": ("z", "S-023")}
+RAILS = {"track_rail": ("x", "S-036"), "track_rail_addon": ("x", "S-036"), "top_guide_rail": ("x", "S-037"), "mast": ("z", "S-023")}
 # Motor: (register row, which way the shaft points in the wall frame, the stepper in machine.cfg that turns it, why that way).
 # The manifest's boxes stand every motor upright and say nothing about its shaft: the directions are lane demo's
 # judgement (finding T-0127). T-0112 seated the lift and reach motors at retriever_envelope.py's envelopes and kept

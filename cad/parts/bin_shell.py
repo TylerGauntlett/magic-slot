@@ -1,6 +1,6 @@
 """The printed shell of the machine (ADR-0015, mechanics ADR-0016; T-0065, T-0067).
 
-Pieces: storage bin, input/output bin, tray, back cover, lid, base, base key, pane, joint clip, rail keeper, and a
+Pieces: storage bin, input/output bin, tray, back cover, lid, base, pane, joint clip, rail keeper, and a
 segment (lower and top), lid and base each for the lift tower (left end) and the end cap (right end); the assembly prop.
 The five lids and three back covers lift off, held by magnet pairs (ADR-0018, T-0124): `cover_magnets()`.
 `build()` here returns the storage bin. The other pieces are built by the functions below and exposed to
@@ -164,9 +164,34 @@ FACE_TOP = WALL_H + 0.3       # mm top of the tray face. The rear push tab of T-
                               # instead of pushing, and a card travels 2 mm above the walls, where the tab stood
 HEAD_D = 20.0                 # mm column the pick head needs down to the cards: 13 mm cup (ADR-0002) plus margin
 
-KEY_L, KEY_W, KEY_NECK, KEY_T = 14.0, 10.0, 6.0, 4.0   # mm bow-tie key joining two bases
-KEY_Y = (5.0, 115.0)          # mm where the keys sit along a base's side, in front of the trough
-KEY_FIT = 0.2                 # mm per side
+# The base joint (ADR-0027 section 3, drawn by T-0187). Every base face that meets another base carries the same joint:
+# the left-hand base's face ("male") has two tapered pins, a snap latch and one contact half; the right-hand base's face
+# ("female") has the two sockets, the latch's window and the other contact half. All of it on the side walls in front
+# of the trough (y < 128), inside the 12 mm reserve lanes/mech/base_layout.py keeps along every joint wall, and clear of
+# the side port (y 40 to 100, z 40 to 60), the floor wire notches (y 20 to 60, z up to 9) and the loop's notch (y 85 to
+# 153, z up to 20). The bow-tie keys of T-0067 are gone: they dropped in from above, so they needed the bins off.
+PIN_YZ = ((22.0, 45.0), (112.0, 45.0))   # mm (y, z) of the two pins in a base [assumed design value]: as far apart as the
+                              # front compartment allows, so the pair also squares the faces
+PIN_D0, PIN_D1, PIN_L = 6.0, 4.0, 6.0    # mm pin root and tip diameters, length past the face: 9.5 degrees a side [assumed]
+PIN_FIT = 0.2                 # mm per side in the socket [assumed]; finding T-0013 range, B-003 measures
+PIN_BOSS, PIN_BOSS_T = 12.0, 4.0   # mm square boss behind a pin or socket, and how far it stands in from the wall
+LATCH_Y, LATCH_Z = (2.0, 4.0), (30.0, 42.0)   # mm the latch arm across (it flexes in y) and in height [assumed]
+LATCH_BARB = 1.8              # mm the barb stands out of the arm toward the front: what it hooks behind the wall [assumed]
+LATCH_FLAT, LATCH_RAMP = 1.5, 1.5   # mm along x: the barb's full-height catch, then its lead-in ramp
+LATCH_HOLE_D = 2.5            # mm release hole through the front wall, in front of the barb: a 2 mm hex key pushes it back
+CONTACT_YZ = (68.5, 24.0)     # mm centre of the contact half's seat on a joint face (y, z), below the side port
+CONTACT = (17.0, 7.0)         # mm the seat's opening (y, z) for one Adafruit 5467 half [assumed]: its pitch is 2.2 mm x 6
+                              # pins [verified: https://www.adafruit.com/product/5467, 2026-12-06]; no size is published
+CONTACT_FIT = 0.2             # mm per side
+CONTACT_DEPTH = 7.0           # mm from the face: the wall and a 4 mm frame round the half; open behind for its wires
+SEAM_SADDLE_L = 20.0          # mm the seam saddle under the right-hand end of a base's rail piece
+SEAM_TONGUE = 12.0            # mm how far the seam saddle and its wedge rib project past the base's right face (ADR-0027)
+WEDGE_TOP = 3.0               # mm the wedge rib's top width; its foot is the slot opening, so the lips sit on its flanks
+WEDGE_H = 1.5                 # mm its height above the saddle, under the lips' 1.8
+LEAF_Y = (155.6, 158.4)       # mm the leaf, under the rail's front lip, clear of the wedge rib (slot at 162 to 168)
+LEAF_L, LEAF_T, LEAF_RISE = 10.5, 1.2, 1.5   # mm its length back from the face, thickness, and how far its tip stands
+                              # above the saddle (on the rail's end face) [assumed]: it folds into its recess under a rail
+LEAF_RECESS = 1.6             # mm the recess under it, deeper than the leaf, so a rail lying over it bears on the saddle
 PORT = (40.0, 100.0, 40.0, 60.0)   # mm y0, y1, z0, z1 of the cable port in a base's side, in front of the trough
 
 # --- derived ------------------------------------------------------------------------------------------------
@@ -325,9 +350,20 @@ def top_rail_body():
     return rail_body(x0, x1, GUIDE_Y, NZ * H, up=-1, back_slot=True, far_slot=True)
 
 
-def track_rail_body():
-    x0, x1 = top_rail_span()
-    return rail_body(x0, x1, TRACK_Y, -BASE_H + TRACK_Z0, up=1)
+def track_rail_pieces(nx=None):
+    """The track rail as ADR-0027 cuts it: (x0, x1) of each piece. The starter's runs from the stop in the tower base to
+    the right face of its second column (543 mm); each add-on's is its column's width (216 mm), flush with its faces."""
+    nx = P.BLOCKS_WIDE if nx is None else nx
+    x0 = top_rail_span()[0]
+    return [(x0, 2 * W)] + [(c * W, (c + 1) * W) for c in range(2, nx)]
+
+
+def track_rail_body(nx=None):
+    out = None
+    for x0, x1 in track_rail_pieces(nx):
+        r = rail_body(x0, x1, TRACK_Y, -BASE_H + TRACK_Z0, up=1)
+        out = r if out is None else out + r
+    return out
 
 
 def _rail_socket(end):
@@ -595,13 +631,102 @@ def _end_boss():
     return b
 
 
-def _key_profile(grow=0.0):
-    hl, hw, hn = KEY_L / 2 + grow, KEY_W / 2 + grow, KEY_NECK / 2 + grow
-    return Polygon((-hl, -hw), (0, -hn), (hl, -hw), (hl, hw), (0, hn), (-hl, hw), align=None)
+def _cone_x(x, y, z, d0, d1, length, sign):
+    """A cone on the axis through (y, z), from x (diameter d0) to x + sign * length (diameter d1)."""
+    from build123d import Solid
+    return Solid.make_cone(d0 / 2, d1 / 2, length, Plane(origin=(x, y, z), x_dir=(0, 1, 0), z_dir=(sign, 0, 0)))
 
 
-def build_key():
-    return extrude(_key_profile(), KEY_T)
+def _joint_male(xf, s):
+    """What the left-hand base adds at its face x = xf (s = -1: its inside is toward -x): two pins, the latch arm with its
+    barb, the bosses behind them. Returns (added, cut)."""
+    add, cut = [], []
+    xi = xf + s * SHELL                                                    # the wall's inner face
+    for y, z in PIN_YZ:
+        add.append(xbox(lambda v: xi + s * v, 0, PIN_BOSS_T, y - PIN_BOSS / 2, y + PIN_BOSS / 2, z - PIN_BOSS / 2, z + PIN_BOSS / 2))
+        add.append(_cone_x(xf + s * 0.5, y, z, PIN_D0, PIN_D1, PIN_L + 0.5, -s))
+    # the latch: an arm out through the neighbour's wall, a barb that hooks the inside of that wall, toward the front
+    y0, y1 = LATCH_Y
+    xo = xf - s * SHELL                                                    # the neighbour's inner face: the catch bears on it
+    tip = xo - s * (LATCH_FLAT + LATCH_RAMP)
+    add.append(xbox(lambda v: v, xi, tip, y0, y1, *LATCH_Z))
+    barb = [(xo, y0), (xo, y0 - LATCH_BARB), (xo - s * LATCH_FLAT, y0 - LATCH_BARB), (tip, y0)]
+    add.append(extrude(Plane.XY.offset(LATCH_Z[0]) * Polygon(*_ccw(barb), align=None), LATCH_Z[1] - LATCH_Z[0]))
+    cut += _contact_seat(xf, s)
+    return add, cut
+
+
+def _joint_female(xf, s):
+    """What the right-hand base has at its face x = xf (s = +1: inside toward +x): the sockets, the latch's window and the
+    release hole in front of the barb. Returns (added, cut)."""
+    add, cut = [], []
+    xi = xf + s * SHELL
+    for y, z in PIN_YZ:
+        add.append(xbox(lambda v: xi + s * v, 0, PIN_BOSS_T, y - PIN_BOSS / 2, y + PIN_BOSS / 2, z - PIN_BOSS / 2, z + PIN_BOSS / 2))
+        deep = SHELL + PIN_BOSS_T
+        d_end = PIN_D0 + (PIN_D1 - PIN_D0) * deep / PIN_L                  # the pin's taper carried on through the boss
+        cut.append(_cone_x(xf - s * 0.5, y, z, PIN_D0 + 2 * PIN_FIT + (PIN_D0 - PIN_D1) * 0.5 / PIN_L, d_end + 2 * PIN_FIT,
+                           deep + 0.5, s))
+    y0, y1 = LATCH_Y
+    cut.append(xbox(lambda v: xf + s * v, -0.5, SHELL + 0.01, y0 - FIT, y1 + LATCH_BARB + 0.7,
+                    LATCH_Z[0] - 0.5, LATCH_Z[1] + 0.5))
+    xh = xf + s * (SHELL + LATCH_FLAT / 2 + 0.5)                           # in front of the barb's catch
+    cut.append(_cyl_y(xh, sum(LATCH_Z) / 2, -SHELL - 0.5, 0.5, LATCH_HOLE_D / 2))
+    cut += _contact_seat(xf, s)
+    return add, cut
+
+
+def _contact_seat(xf, s):
+    """A pocket through a joint wall and a frame inside it for one half of an Adafruit 5467 (ICD-02 section 7), its face
+    flush with the base's face; open behind for the two wires of the cover loop."""
+    y, z = CONTACT_YZ
+    hy, hz = CONTACT[0] / 2 + CONTACT_FIT, CONTACT[1] / 2 + CONTACT_FIT
+    return [xbox(lambda v: xf + s * v, -0.5, CONTACT_DEPTH + 0.5, y - hy, y + hy, z - hz, z + hz)]
+
+
+def contact_frame(xf, s):
+    y, z = CONTACT_YZ
+    hy, hz = CONTACT[0] / 2 + CONTACT_FIT + 2.0, CONTACT[1] / 2 + CONTACT_FIT + 2.0
+    return xbox(lambda v: xf + s * v, SHELL - 0.01, CONTACT_DEPTH, y - hy, y + hy, z - hz, z + hz)
+
+
+def _wedge(x0, x1, z0):
+    """The wedge rib that stands in a rail's bottom slot: its foot is the slot's opening, its flanks meet the lips."""
+    yc, w0 = TRACK_Y, RAIL_SLOT / 2
+    return prism_x([(yc - w0, z0), (yc + w0, z0), (yc + WEDGE_TOP / 2, z0 + WEDGE_H), (yc - WEDGE_TOP / 2, z0 + WEDGE_H)], x0, x1)
+
+
+def _seam_saddle(xf):
+    """The saddle under the right-hand end of a base's rail piece (ADR-0027 section 2), the base's face at x = xf.
+
+    Its tongue projects SEAM_TONGUE past the face over the next base's floor, so the next piece's first 12 mm lie on it,
+    with one wedge rib in the slot of both pieces. Its underside rises at 45 degrees from the face: it prints without
+    support and stays 0.5 mm off the next base's floor. The leaf, sprung up from a recess in the tongue, stands against
+    the rail's end face and pushes the piece toward the tower; the next piece, pushed on, folds it into its recess.
+    """
+    y0, y1 = TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2
+    x0, x1 = xf - SEAM_SADDLE_L, xf + SEAM_TONGUE
+    s = prism_y([(x0, SHELL), (xf, SHELL), (xf, SHELL + 0.5), (x1, SHELL + 0.5 + SEAM_TONGUE), (x1, TRACK_Z0), (x0, TRACK_Z0)], y0, y1)
+    xm = xf - SEAM_SADDLE_L / 2
+    for part in _rail_seat(x0, xf, TRACK_Y, TRACK_Z0)[2:]:                 # the snap's two prongs, without the plain rib
+        s += part
+    for a, b in ((x0, xm - PRONG_L / 2 - 1.0), (xm + PRONG_L / 2 + 1.0, x1)):
+        s += _wedge(a, b, TRACK_Z0)
+    s -= box(xf - 1.0, xf + LEAF_L, LEAF_Y[0] - 0.2, LEAF_Y[1] + 0.2, TRACK_Z0 - LEAF_RECESS, TRACK_Z0 + 0.01)
+    s += leaf(xf)
+    return s
+
+
+def leaf(xf):
+    """The leaf as printed and as it stands at the end of the line: its tip on the rail's end face at x = xf."""
+    root, top = xf + LEAF_L, TRACK_Z0 + LEAF_RISE
+    return prism_y([(root + 0.5, TRACK_Z0 - LEAF_RECESS), (root + 0.5, TRACK_Z0 - LEAF_RECESS + LEAF_T),
+                    (xf, top), (xf, top - LEAF_T)], *LEAF_Y)
+
+
+def leaf_zone(xf):
+    """Where a leaf may be, raised or folded: a rail lying over it presses it flat (the fit checks leave it out)."""
+    return box(xf - 1.0, xf + LEAF_L + 0.5, LEAF_Y[0], LEAF_Y[1], TRACK_Z0 - LEAF_RECESS, TRACK_Z0 + LEAF_RISE)
 
 
 def build_base(width=W, end=None):
@@ -610,15 +735,26 @@ def build_base(width=W, end=None):
     Behind y = TROUGH_Y0 the sides that face another base are cut away down to the floor: one open trough along
     the whole wall for the track rail, its cart, the mast foot and the lift motor (ADR-0016). The rail drops onto
     saddles that touch only its underside, because the cart's wheels run along both of its sides.
+
+    In front of the trough every face that meets another base carries the joint (ADR-0027 section 3, T-0187): a bin
+    base has the male half on its right face and the female half on its left; the tower base the male half (its right
+    face meets base 0), the cap base the female (drawn here at x = width, mirrored onto its left face). A bin base also
+    carries the seam saddle at its right face: wedge rib and leaf for the next base's rail piece.
     """
     b = box(0, width, -SHELL, Y_BACK + SHELL, 0, BASE_H)
     b -= box(SHELL, width - SHELL, 0, Y_BACK, SHELL, BASE_H)
     for fx in ([lambda x: width - x] if end else [lambda x: x, lambda x: width - x]):       # sides that meet a neighbour
-        for ky in KEY_Y:                                                         # ribs that give the keys something to sit in
-            b += xbox(fx, SHELL, KEY_L / 2 + 2.0, ky - KEY_W / 2 - 2, ky + KEY_W / 2 + 2, SHELL, BASE_H)
-            b -= Pos(fx(0), ky, BASE_H - KEY_T - 0.2) * extrude(_key_profile(KEY_FIT), KEY_T + 0.2)
         b -= xbox(fx, 0, SHELL, TROUGH_Y0, Y_BACK, SHELL, BASE_H)                # the trough
         b -= xbox(fx, 0, SHELL, PORT[0], PORT[1], PORT[2], PORT[3])              # cable port
+    faces = {None: [(width, -1, _joint_male), (0.0, 1, _joint_female)], "tower": [(width, -1, _joint_male)],
+             "cap": [(width, -1, _joint_female)]}[end]
+    for xf, s, joint in faces:
+        b += contact_frame(xf, s)
+        added, cut = joint(xf, s)
+        for a in added:
+            b += a
+        for c in cut:
+            b -= c
     for x in ([width - 30.0] if end == "tower" else [] if end else SADDLE_X):   # the tower base keeps its saddle at x -30 (B5)
         b += box(x - SADDLE_L / 2, x + SADDLE_L / 2, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, SHELL, TRACK_Z0)
         for part in _rail_seat(x - SADDLE_L / 2, x + SADDLE_L / 2, TRACK_Y, TRACK_Z0):
@@ -626,6 +762,7 @@ def build_base(width=W, end=None):
     if end:
         b += _end_saddle(end)
     else:
+        b += _seam_saddle(width)
         b += _rack.rack(base_h=BASE_H, shell=SHELL)                        # the track's rack curb (ADR-0027, T-0167)
     for t in _tongues(_end_runs(width) if end else BIN_FRONT_RUNS + PANEL_RUNS, BASE_H):
         b += t
@@ -682,7 +819,7 @@ def wall_assembly():
     nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
     _, io_col, io_level, _, _ = tray_pockets()[0]
     made = {"bin": build_shell(), "io": build_shell(io=True), "back": build_back(), "lid": build_lid(), "base": build_base(),
-            "pane": _pane_in_place(), "clip": build_clip(), "key": build_key(), "tray": build_tray(),
+            "pane": _pane_in_place(), "clip": build_clip(), "tray": build_tray(),
             "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear")}
     for name, width in (("tower", TOWER), ("cap", CAP)):
         flip = (lambda s, w=width: _mirror(s, w)) if name == "cap" else (lambda s: s)
@@ -719,9 +856,6 @@ def wall_assembly():
         put(f"{name}_lid", name + "_lid", x0, 0, nz * H)
         for lv in range(nz):
             put(f"{name}{lv}", name + ("_top" if lv == nz - 1 else ""), x0, 0, lv * H)
-    for c in range(nx + 1):
-        for i, ky in enumerate(KEY_Y):
-            put(f"key{c}{i}", "key", c * W, ky, -KEY_T)
     return out
 
 
@@ -908,6 +1042,47 @@ def see_through(lo, hi, axis, pieces, depths=WALL_DEPTHS, thin=0.05, probe=1.0):
     return _vol(sight) / thin
 
 
+def _base_joint(at, kind, track):
+    """The checks of the base joint (ADR-0027 sections 2 and 3, T-0187) on the assembled wall. Returns its numbers."""
+    eps, nx, out = 1e-3, P.BLOCKS_WIDE, {}
+    bases = ["tower_base"] + [f"base{c}" for c in range(nx)] + ["cap_base"]
+    faces = [c * W for c in range(nx + 1)]                               # x of each joint face: tower|0, 0|1, ..., last|cap
+    for (left, right), xf in zip(zip(bases, bases[1:]), faces):
+        a, b = at[left], at[right]
+        reach = a & box(xf, xf + 20, -SHELL, TROUGH_Y0, SHELL - BASE_H, 0)             # what the left base puts into the right
+        pins = sum(_vol(reach & box(xf, xf + 20, y - 4, y + 4, z - BASE_H - 4, z - BASE_H + 4)) for y, z in PIN_YZ)
+        assert pins > 2 * 50.0, f"the pins of {left} do not reach into {right}"
+        assert _common(a, b) < eps, f"{left} and {right} overlap at their joint"
+        # the barb hooks the inside of the right base's wall: pushed 0.01 mm apart, the catch meets the wall
+        catch = box(xf + SHELL - 0.5, xf + SHELL + LATCH_FLAT, LATCH_Y[0] - LATCH_BARB, LATCH_Y[0], LATCH_Z[0] - BASE_H, LATCH_Z[1] - BASE_H)
+        assert _vol(a & catch) > 10.0 and _vol((Pos(-0.01, 0, 0) * (a & catch)) & b) > 1e-4, f"the latch of {left} does not hook {right}"
+        out.setdefault("joints_checked", 0)
+        out["joints_checked"] += 1
+    # the loop's moving lane stays clear in every bin base, the seam saddle's tongue included (ICD-01 section 6)
+    for c in range(nx):
+        lane = box(c * W, (c + 1) * W, 138.0, 153.0, SHELL - BASE_H, 0)
+        for t in (f"base{c}", f"base{c - 1}" if c else "tower_base"):
+            assert _vol(at[t] & lane) < eps, f"{t} stands in the cable loop's lane (y 138 to 153) under column {c}"
+    # every rail piece but the first starts on the tongue of the base to its left, with the wedge rib in its slot
+    pieces = track_rail_pieces()
+    assert [round(b - a, 3) for a, b in pieces] == [round(2 * W - top_rail_span()[0], 3)] + [W] * (nx - 2), "the rail pieces are not 543 and 216 mm"
+    for x0, x1 in pieces[1:]:
+        c = round(x0 / W)
+        left = at[f"base{c - 1}"]
+        tongue = left & box(x0, x0 + SEAM_TONGUE, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + WEDGE_H)
+        assert abs(tongue.bounding_box().max.X - (x0 + SEAM_TONGUE)) < 1e-3, f"the seam saddle under x {x0:g} does not project {SEAM_TONGUE} mm"
+        piece = rail_body(x0, x1, TRACK_Y, -BASE_H + TRACK_Z0, up=1)
+        under = box(x0, x0 + SEAM_TONGUE, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 2)
+        assert _vol((Pos(0, 0, -0.01) * piece) & left & under) > 1e-4, f"the rail piece from x {x0:g} does not lie on its tongue"
+        assert _vol(left & under & Pos(0, 0, 0) * piece) < _vol(leaf(0)) + eps, f"the rail piece from x {x0:g} does not fit the wedge rib"
+    # the last piece's leaf stands on its end face: shifted 0.01 mm toward the cap, the rail meets it
+    xe = pieces[-1][1]
+    last = at[f"base{nx - 1}"]
+    assert _vol(last & Pos(0.01, 0, 0) * track) > _vol(last & track) + 1e-6, "the leaf at the end of the line does not touch the rail's end"
+    out.update(rail_pieces_mm=[round(b - a, 1) for a, b in pieces], seam_tongue_mm=SEAM_TONGUE, rail_end_x=xe)
+    return out
+
+
 def verify():
     """Raise AssertionError if the pieces do not do what T-0065 and T-0067 ask. Returns the numbers for the findings."""
     eps = 1e-3
@@ -1008,7 +1183,10 @@ def verify():
     under -= box(span[0], span[1], TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
     under -= box(span[0], span[1], _rack.CURB_Y0, _rack.TIP_Y, _rack.FLOOR_Z_BIN, _rack.CURB_Z1_BIN)   # and the rack curb (ICD-01 section 6)
     top_rail, track = top_rail_body(), track_rail_body()
-    for what, room in (("corridor", shaft), ("tower well", well), ("track trough", under), ("top guide rail", top_rail), ("track rail", track)):
+    track_fit = track                                                           # less the leaves, which a rail lying over folds flat
+    for c in range(nx):
+        track_fit = track_fit - Pos(0, 0, -BASE_H) * leaf_zone((c + 1) * W)
+    for what, room in (("corridor", shaft), ("tower well", well), ("track trough", under), ("top guide rail", top_rail), ("track rail", track_fit)):
         rb = _bb(room)
         for t, s in at.items():
             if _touch(rb, boxes[t]):
@@ -1016,7 +1194,7 @@ def verify():
     out["corridor_clear_mm"] = (round(span[1] - span[0], 1), Y_BACK - D, nz * H)
     out["beam_tip_to_lintel_mm"] = round(BEAM_TIP_Y - LINTEL_Y, 2)
     out["card_top_to_lintel_underside_mm"] = round(NECK_TOP - (WALL_H + CARD_GAP + CARD_T), 2)
-    saddles = sum({"base": len(SADDLE_X), "tower_base": 2, "cap_base": 1}[kind[t]] for t in at if kind[t].endswith("base"))
+    saddles = sum({"base": len(SADDLE_X) + 1, "tower_base": 2, "cap_base": 1}[kind[t]] for t in at if kind[t].endswith("base"))
     out["rail_saddles"] = saddles
     # Both rails drop into sockets at the two ends (ADR-0016 Amendment 2, B3): the top guide rail into one in each top end
     # segment, the track rail onto an end saddle with a stop in each end base. Nothing else carries the top guide rail.
@@ -1040,11 +1218,13 @@ def verify():
     gap = STOP_T["tower"] - STOP_T["cap"]
     assert _vol(cap_top & Pos(gap - 0.01, 0, 0) * top_rail) < eps < _vol(cap_top & Pos(gap + 0.01, 0, 0) * top_rail), \
         f"the top guide rail is not {gap} mm from the cap socket's stop"
-    for t in ("tower_base", "cap_base"):
-        assert _common(at[t], track) < eps and _vol(at[t] & Pos(0, 0, -0.01) * track) > 1e-4, f"the track rail does not sit on {t}'s end saddle"
+    assert _common(at["tower_base"], track) < eps and _vol(at["tower_base"] & Pos(0, 0, -0.01) * track) > 1e-4, \
+        "the track rail does not sit on the tower base's end saddle"
     assert _vol(at["tower_base"] & Pos(-0.01, 0, 0) * track) > 1e-4, "the track rail does not touch the tower base's stop (the datum)"
-    assert _vol(at["cap_base"] & Pos(gap + 0.01, 0, 0) * track) > eps > _vol(at["cap_base"] & Pos(gap - 0.01, 0, 0) * track), \
-        f"the track rail is not {gap} mm from the cap base's stop"
+    # ADR-0027: the track rail is in pieces, each ending flush with its column, and the cap carries none of it. The cap
+    # base's end saddle and stop are T-0191's to remove; until then they stand clear of the rail's end.
+    assert _vol(at["cap_base"] & Pos(0, 0, -0.5) * track) < eps, "the cap base still carries the track rail"
+    out.update(_base_joint(at, kind, track))
     boss_gap = (GUIDE_Y - RAIL / 2 - SOCKET_WALL) - END_BOSS[1][1]
     assert boss_gap >= 0.5, "the lid magnets' boss runs into the socket's front web"
     out.update(top_rail_sockets=len(seats), socket_mm=END_SEAT_L, rail_end_gap_mm=RAIL_END_GAP,
@@ -1093,7 +1273,7 @@ def verify():
                 assert _common(so, s) < eps, f"{name} does not fit its seat in {o}"
         hb = boxes[holder]
         assert all(hb[i] - 1e-6 <= mb[i] and mb[i + 3] <= hb[i + 3] + 1e-6 for i in range(3)), f"{name} is not in its holder {holder}"
-        assert kind[holder] not in ("bin", "io", "base", "clip", "key", "tray", "pane"), f"{name} sits in a load-bearing piece"
+        assert kind[holder] not in ("bin", "io", "base", "clip", "tray", "pane"), f"{name} sits in a load-bearing piece"
     pairs = cover_pairs()
     assert all(co for *_, co in pairs), "a magnet pair is not on one axis"
     gaps = {}
@@ -1206,7 +1386,6 @@ PIECES = {
     "bin_back": lambda: _on_plate(build_back().rotate(Axis.X, -90)),   # outer face down: bosses and magnet seats face up
     "bin_lid": lambda: _lid_down(build_lid()),
     "bin_base": lambda: _on_plate(build_base()),
-    "bin_key": lambda: _on_plate(build_key()),
     "bin_window": lambda: _on_plate(build_window()),
     "bin_clip": lambda: _flat(build_clip()),                       # stands on its big end; layers cross the pull
     "bin_tower": lambda: _on_plate(build_end(TOWER, screen=True)),    # the lower segment: carries the screen's frame (T-0144)

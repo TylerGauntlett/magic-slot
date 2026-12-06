@@ -64,8 +64,8 @@ def test_the_rails_stand_in_sockets_that_fail_when_broken(wall):
     assert B._vol(cap & B.Pos(1.99, 0, 0) * top) < 1e-3 < B._vol(cap & B.Pos(2.01, 0, 0) * top)   # 2.0 mm short of the cap's
     longer = B.rail_body(B.top_rail_span()[0], B.top_rail_span()[1] + 2.5, B.GUIDE_Y, B.NZ * B.H, up=-1, far_slot=True)
     assert B._common(cap, longer) > 1e-3                                       # a rail 2.5 mm too long meets the stop
-    for t in ("tower_base", "cap_base"):
-        assert B._common(at[t], track) < 1e-3 and B._vol(at[t] & B.Pos(0, 0, -0.01) * track) > 1e-4
+    assert B._common(at["tower_base"], track) < 1e-3 and B._vol(at["tower_base"] & B.Pos(0, 0, -0.01) * track) > 1e-4
+    assert B._vol(at["cap_base"] & B.Pos(0, 0, -0.5) * track) < 1e-3          # ADR-0027: the cap carries no track rail (T-0187)
     # nothing of a socket behind its web hangs below the ledge, where the umbilical passes; the gusset is in front
     ledge = B.NZ * B.H - B.RAIL - B.SOCKET_WALL
     for s in (tower, cap):
