@@ -25,6 +25,8 @@ env:
   DATA: ${{ github.workspace }}/.scryfall
   LINES_KEY: scryfall-sample-v1-lines-v2   # bump when recog.printed_line changes: the census is cached with the fields
   LINES: ${{ github.workspace }}/.scryfall-lines
+  AUDIT_KEY: renumber-audit-v1             # T-0101: bump to read the printed lines again (new sets, a change to the audit)
+  AUDIT: ${{ github.workspace }}/.renumber-audit
 jobs:
   real-images:
     name: recognition on real card images
@@ -86,3 +88,49 @@ jobs:
             results-real.md
             stats.json
             census.json
+  renumber-audit:
+    # T-0101: which sets do not print Scryfall's collector number? Fields from Default Cards pick the candidates;
+    # the printed line is read from Scryfall's scans (in memory, a pause after every file, nothing kept). The reads
+    # are cached under AUDIT_KEY, so a later run downloads nothing and only checks recog.RENUMBERED_SETS against them.
+    name: renumbered-set audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install tesseract and Python packages
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+          pip install -q numpy opencv-python-headless Pillow requests
+      - name: Restore cached reads
+        id: audit
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.AUDIT }}
+          key: ${{ env.AUDIT_KEY }}
+      - name: Candidates from Scryfall fields (first run only)
+        if: steps.audit.outputs.cache-hit != 'true'
+        run: python3 software/recognition/renumber_audit.py fields --out "$AUDIT" --tmp "$RUNNER_TEMP"
+      - name: Read the printed line of the chosen cards (first run only)
+        if: steps.audit.outputs.cache-hit != 'true'
+        run: python3 software/recognition/renumber_audit.py ocr --data "$AUDIT"
+      - name: Save the reads to the cache
+        if: steps.audit.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.AUDIT }}
+          key: ${{ env.AUDIT_KEY }}
+      - name: Verdicts, and fail if a renumbered set is missing from RENUMBERED_SETS
+        run: |
+          set -o pipefail
+          python3 software/recognition/renumber_audit.py report --data "$AUDIT" --check | tee results-audit.md
+          cat results-audit.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: renumber-audit
+          path: |
+            results-audit.md
+            ${{ env.AUDIT }}/verdicts.json
