@@ -65,7 +65,6 @@ waits on Tyler except to spend money and do bench work. G1–G3 are agent gates.
   cover loop `^PA0`; 24 V budget about 46 W. Joint contact Adafruit 5467. No motor's 1 m lead reaches.
 - **Which document wins (ADR-0021):** Tyler > bench > ICD > owning lane's newest ADR > the rest. A part's position
   is stated once, in cad's manifest. Only the synthesizer or a human-assist session writes a bench verdict.
-- **The demo is the blueprint (ADR-0017, ADR-0022).** Lane `demo` owns `demo/`, `simulation/blueprint/`, `cad/bought/`.
 - **One order, at the order point (Tyler 2026-12-04; ADR-0023).** Never shown as awaiting approval. **Today: OP-13
   met (emptily), OP-14 partly, OP-1 to OP-12 unmet.**
 - **Firmware:** stock Klipper and Moonraker; any fault switches everything off and needs `HOME`; guarded two-step
@@ -78,7 +77,6 @@ waits on Tyler except to spend money and do bench work. G1–G3 are agent gates.
 - **Recognition:** full index built in CI (T-0074): 102,848 faces, 10.9 MB, 0 of 1,200 confident and wrong, 53.0 %
   to review at 10.6 px/mm (target 25 %); about 176 MB resident loaded on x86. **The index lives only in an artifact
   expiring 2027-03-04 (T-0108).** Renumbered sets are audited in CI (T-0101); `RENUMBERED_SETS` fails safe.
-- **Planner (T-0062):** `software/planner_sim/decks.py`; repeat pull 43 min, first pull about 5.5 h; not in the service.
 - **Pass thresholds** (`lanes/qa/thresholds.md`, all `[assumed]`). Simulation is evidence for logic and geometry,
   never contact. Judgment calls C-01 to C-423 are in `human/REVIEW.md`.
 
@@ -94,20 +92,16 @@ waits on Tyler except to spend money and do bench work. G1–G3 are agent gates.
   `emergency_stop()`, `firmware_restart()` and a `state` (T-0100). `Twin()` is still the MVP numbered by row
   (T-0177). `RACK_BACKLASH_MM` 0.25 and `ENCLOSURE_ENDCAP_MM` 50 are behind Amendment 1. `test_icd.py` reads ICD-01
   and ICD-03: change document and twin together.
-- **Mech checks:** `section_check.py` (part 14: 40 tray rows), `base_layout.py`, `cover_check.py` (`LID_T == 5.0`).
-- **Bench requests:** B-001 to B-005, all `Status: requested`. B-006 (base joint) reserved, not written.
 - **BOM register: 39 rows; O-001 needed $357.77; O-002 needed $242.17. Parts lists unchanged this run** (identical
   to 1762c23). No machine total (T-0102, then T-0120). Decided, no row yet: everything in T-0102's amendments, now
   also three M2 × 6 grub screws, pump feet, M2.5 standoffs, a cord grommet. `order-02` still lists 3 of S-026 (1).
 
 ## What happened this run
 
-- Cleared stale synthesizer lock #185 and kept its branch: six merges recorded, inbox lines, amendments to seven
-  tasks, T-0182 to T-0186. Its run log was rebuilt from its commits (`sync/runs/R-20261206-0448-synth.md`).
-- **Merged #184 (T-0174, pass).** **Sent back #180 (T-0060):** required check `demo` red
-  (`test_assembly_page.py:179` assumes one three-axis instance; the head is five); drawing accepted; task `rework`.
-- Calls C-379 to C-423; notes on the app, cad, mech, sim and vision reports; no new task (every lane holds 2 to 6
-  ready). No human input since the last run. No gate ticked.
+- Cleared stale synthesizer lock #185 and kept its branch (run log rebuilt in `sync/runs/R-20261206-0448-synth.md`).
+- **Merged #184 (T-0174).** **Sent back #180 (T-0060):** required check `demo` red (`test_assembly_page.py:179`
+  assumes one three-axis instance; the head is five); drawing accepted; task `rework`.
+- Calls C-379 to C-423; five report notes; no new task; no human input; no gate ticked.
 
 ## Ready queue
 
@@ -126,22 +120,17 @@ waits on Tyler except to spend money and do bench work. G1–G3 are agent gates.
 | sys | T-0097, T-0139, T-0173 |
 | vision | T-0108, T-0160, T-0181, T-0185 |
 
-Lanes at 4 or more ready: **create no task there until they drain.** Proposed, not yet tasks (details in each
-lane's `INBOX.md`): app: a deck pull that digs once per pocket; what returning extras costs; ADR-0008 to three tray
-bits; `hardware.py` ports. fw + sim, one PR: drop `TRAY_RELEASE` / `tray_release` / `TRAY_POP_MM` and ICD-03 lines
-43 and 116; fw: two `[assumed]` twin strings read from Klipper in CI; calibrating the end columns' outer walls with
-peel posts fitted (arrives with T-0060). sim: four points from the review of T-0100; a cover-loop input. qa: TH-Y7
-restated, B-002 and B-003 lines from T-0165, B-006. vision: four points from the review of T-0101; the station's
-background. mech: head mass 27 g, not 150 (with T-0060); lid load on the 196 mm lids (after T-0167). cad: the
-`solidcraft` workflow asserts 11 of 47 answers; magnet-pair coupon. demo: families N3 to N7.
+Lanes at 4 or more ready: **create no task there until they drain.** Proposals not yet tasks are the lines marked
+(proposed) in each lane's `INBOX.md`; the largest: fw + sim drop `TRAY_RELEASE` / `tray_release` / `TRAY_POP_MM` and
+ICD-03 lines 43 and 116 in one PR; app: a deck pull that digs once per pocket, ADR-0008 to three tray bits; qa: TH-Y7
+restated, B-006; fw: calibrating the end columns' outer walls with peel posts fitted (arrives with T-0060).
 
 ## Waiting on the physical world (nothing else waits)
 
-- **Runnable now, nothing to buy: B-003 (tolerance coupon), B-004 (measure cards), B-005 (shelf joint).**
-- B-001 and B-002 need bought parts; Tyler orders once, at the order point.
-- **Never show an order as "awaiting approval".** `human/REVIEW.md` section 3 lists what changed in the parts lists
-  since the last run (compare `release/bom/bom.csv` and `human/orders/` with the previous synthesizer's merge
-  commit) and the unmet OP lines.
+- **Runnable now, nothing to buy: B-003, B-004, B-005** (B-001 to B-005 all `Status: requested`; B-006 reserved, not written). B-001 and B-002 need bought parts; Tyler orders once, at
+  the order point. **Never show an order as "awaiting approval"**: `human/REVIEW.md` section 3 lists what changed
+  in the parts lists since the last run (compare `release/bom/bom.csv` and `human/orders/` with the previous
+  synthesizer's merge commit) and the unmet OP lines.
 - One setting only Tyler can change, recommended (C-212): require a pull request on `main` (ruleset 28723677).
 
 ## Cross-lane watch list
@@ -157,29 +146,21 @@ background. mech: head mass 27 g, not 150 (with T-0060); lid load on the 196 mm 
   183-185, 1118-1120: remove in one fw + sim PR, the demo with T-0182.
 - **Two numberings until T-0177:** twin default, service fixtures and `machine.cfg` use rows. T-0177, T-0169, T-0122
   and T-0128 touch the same twin, ICD-03 and `machine.cfg`: build on what has merged.
-- **`MEASURE_WALL` error names** must land in ICD-03, the twin and `software/service/test_icd03.py` in one PR.
 - **T-0060 when it returns:** five instances ride X, Z and Y; posts break ICD-03 section 6's 5 mm rule at the end
   columns' outer walls (fw); the carriage hole pattern is `[assumed]` and disagrees with ADR-0016 Amendment 3.
-- **Lids:** a redraw must edit ADR-0018, `cover_check.py` and `test_covers.py` in one PR (T-0167).
 - **The blueprint against the decisions:** behind on the growing wall (T-0167, T-0171), the reach (T-0168), the
   trays (T-0182), the bases (T-0183), the head (T-0060), the screen (T-0144).
-- **Switch geometry is not settled:** the D2F hole datum is `[assumed]` (T-0151 reads the drawing, then part 14).
-- **BOM against the machine:** a new register row needs an entry or exclusion in `demo/components.json`.
 - **`sim pi parity` and `sim e2e` run only on their path filters:** not required checks; "green at one commit" needs
   a dispatch or T-0138's job. The `solidcraft` workflow is not a required check either.
 - Agent sessions cannot reach third-party GitHub, Scryfall, the Pages API or some vendors; **CI can** (ladder
   rung 2). `cad/build.py` takes about 4 minutes; pin build123d 0.13.0.
 - **Numbers:** next free ADR-0028 (ADR-0019 reserved for T-0087). Next bench request B-006 (reserved). Next task
   **T-0187**. Next call **C-424** (workers: do not number calls). Next `S-` ID S-043, `F-` F-006, `P-` P-012.
-- **Runs die silently** (two synthesizer runs today): push early and often; write the run log as you go, not at
-  the end; release as the last push. A synthesizer that finds a stale lock with real work on its branch starts its
-  own branch from that one.
-- **Synthesizer practice that worked:** one fresh reviewer per PR in its own worktree; a trial merge of every review
-  branch before merging any; merge in task order. Check `git branch --show-current` before committing.
-  `blueprint-diff` can queue for over ten minutes; it is not a required check (C-328, C-375).
+- **Runs die silently** (two synthesizer runs today): push early; write the run log as you go; release as the last
+  push. A stale lock with real work on its branch: start your branch from it. One fresh reviewer per PR when there
+  are several; check `git branch --show-current` before committing. `blueprint-diff` is not required (C-328).
 
 ## Lane reports
 
-All twelve at Proposed; Tyler has ticked none, so none was unticked. Notes added this run on app, cad, mech, sim
-and vision. A headline figure changed in mech (depth 251 mm over the tray lips): it is at the top of
-`human/REVIEW.md`. No lane is complete.
+All twelve at Proposed, none ticked by Tyler, none complete. Notes this run: app, cad, mech, sim, vision. Changed
+headline figure: depth 251 mm over the tray lips (mech), at the top of `human/REVIEW.md`.
