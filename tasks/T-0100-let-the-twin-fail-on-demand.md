@@ -3,12 +3,12 @@ id: T-0100
 title: Let the twin fail a command on demand and enter a firmware shutdown
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: [T-0072]
 needs: none
 outputs: [simulation/twin/, lanes/sim/findings/T-0100.md]
-claimed_by:
+claimed_by: R-20261206-0356-worker
 ---
 
 ## Goal
