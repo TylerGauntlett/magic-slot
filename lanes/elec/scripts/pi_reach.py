@@ -14,17 +14,26 @@ screen's height are swept, and the answer is the region that works across the sw
 import itertools
 import math
 
-# Pi 4 board 85 x 56 mm lying flat in the base, centre at Z -55 (demo/components.json "pi": [36, 72, -55]).
-BOARD = (85.0, 56.0)
-PI_Z = -55.0 + 8.5          # cables leave from the board's top face
-# Connector positions from the board's corner at the SD-card end, HDMI edge = y 0 [assumed: Pi 4 mechanical
-# drawing not read in text; DSI on the SD-card end near mid-edge, CSI between micro-HDMI and audio].
-DSI_ON_BOARD = (3.5, 28.0)
-CSI_ON_BOARD = (45.0, 11.5)
+# Pi 4 board 85 x 56 mm lying flat in base 1. Cables leave from the top of its sockets: T-0089 puts the Pi's top
+# face at z -28 on its shelf (ICD-02 section 7) [derived from assumed]. (T-0142 used z -46.5, the concept place.)
+BOARD = (85.0, 56.0)              # [verified: Pi 4 mechanical drawing, below] "85", "56"
+PI_Z = -28.0
+# Socket centres from the board's corner at the SD-card end, HDMI edge = y 0 [verified: Raspberry Pi 4 mechanical
+# drawing RP-008343-DS-1 (https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/
+# RP-008343-DS-1-raspberry-pi-4-mechanical-drawing.pdf, sha256 a5c88057...), rendered in CI by
+# .github/workflows/elec-board.yml and read 2026-12-06 (T-0159)]:
+#   DSI: "4" from the SD-card edge; "24.5" above the lower holes' line, which is "3.5" up: y 28.0. Socket "Z=5.5".
+#   CSI: "7" right of the second micro-HDMI (3.5 + 7.7 + 14.8 + 13.5 = 39.5): x 46.5; "11.5" up. Socket "Z=5.5".
+#   Holes: "58" x "49", "3.5" in from the SD-card edge and the HDMI edge; corner radius 3.0 mm.
+DSI_ON_BOARD = (4.0, 28.0)        # was (3.5, 28.0) [assumed]
+CSI_ON_BOARD = (46.5, 11.5)       # was (45.0, 11.5) [assumed]
 
 CAMERA = (36.0, 145.5, 24.25)   # demo/components.json "camera" (concept; T-0088 places the station)
 # Display FFC socket on the back of the panel: panel centred on the tower front (X -60), its back about 2 mm in
-# front of the face (frame proud 18 mm, panel 16 mm deep) [assumed]; socket height swept because T-0144 sets it.
+# front of the face (frame proud 18 mm, panel 16 mm deep) [assumed]; socket height swept. T-0144 (in review when
+# T-0159 ran) draws the socket at (-60, -18, 70) and the whole route: 377 mm, longer than any routing factor here
+# gives, because it must go round the well inside the tower. The 457 mm cable still reaches; the box below is the
+# camera's.
 DISPLAY_X, DISPLAY_Y = -60.0, -5.0
 DISPLAY_Z = (50.0, 85.0, 120.0)
 
