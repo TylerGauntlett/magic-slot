@@ -47,6 +47,7 @@ for _p in (_HERE, _HERE.parents[1] / "simulation" / "twin"):
 import params as P          # noqa: E402  simulation/twin/params.py: the twin's numbers, the common source
 import pocket_study as PS   # noqa: E402  cad/parts/pocket_study.py: the pocket and its mouth (T-0057)
 import twin as T            # noqa: E402  simulation/twin/twin.py: pocket ids and positions
+import _rack                # noqa: E402  cad/parts/_rack.py: the track rack in every bin base (ADR-0027, T-0167)
 
 # --- taken from the twin and the pocket study (change them there, not here) ----------------------------------
 NX, NY = P.POCKET_COLS_PER_BLOCK, P.POCKET_ROWS_PER_BLOCK   # 3 x 2 pockets per bin [assumed] ADR-0003
@@ -624,6 +625,8 @@ def build_base(width=W, end=None):
             b += part
     if end:
         b += _end_saddle(end)
+    else:
+        b += _rack.rack(base_h=BASE_H, shell=SHELL)                        # the track's rack curb (ADR-0027, T-0167)
     for t in _tongues(_end_runs(width) if end else BIN_FRONT_RUNS + PANEL_RUNS, BASE_H):
         b += t
     return b
@@ -1147,6 +1150,17 @@ def verify():
                tray_datum_above_pocket_floor_mm=round(TRAY_DATUM - FLOOR, 2),
                tray_capture_rear_mm=round(PS.CLEARANCE + TRAY_WALL - 0.8, 2), bay_skin_mm=round(BAY_SKIN, 2),
                wall_between_tunnels_mm=round(2 * BAY_SKIN, 2))
+
+    # 6b. The rack in every bin base (ADR-0027, T-0167): its own checks, its place in the base, and the base's ends.
+    out.update(_rack.verify(W))
+    base = build_base()
+    curb = box(0, W, _rack.CURB_Y0, _rack.TIP_Y, SHELL, _rack.CURB_Z1_BIN + BASE_H)
+    rk = _common(base, curb)
+    assert abs(rk - _vol(_rack.rack(base_h=BASE_H, shell=SHELL))) < 1.0, "the rack is not where section_check.py puts it"
+    for xf in (0.0, W):                                   # a gap, not a tooth, at each face: two bases meet gap to gap
+        sliver = box(xf - 0.2, xf + 0.2, _rack.ROOT_Y + 0.01, _rack.TIP_Y, SHELL + 0.01, _rack.CURB_Z1_BIN + BASE_H - 0.01)
+        assert _common(base, sliver) < eps, "a tooth stands at the base's face"
+    assert _common(build_base(width=TOWER, end="tower"), curb) < eps, "the tower base has a rack: ADR-0027 Amendment 1 says none"
 
     # 7. Every printed piece fits the printer, turned the way it prints.
     count = {}
