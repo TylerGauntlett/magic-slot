@@ -38,9 +38,9 @@ Written 2026-12-04 by T-0030 (run R-20261204-1512-worker-sys) against `main` at 
 
 ## Summary
 
-The sys lane does not design a part of the machine. It decides **who owns what, what each lane must tell the others,
-and which document is right when two disagree**, so that eleven lanes can work at once without colliding. So far it
-has produced the risk register (28 risks), one reconciliation of the first lane decisions (ADR-0012), the
+The sys lane delivers **the six interface documents, the architecture, the risk register and the rule for which
+document wins when two disagree**, so that eleven lanes can work at once without colliding; it designs no part of
+the machine itself. So far it has produced the risk register (33 risks since T-0097), one reconciliation of the first lane decisions (ADR-0012), the
 architecture's rewrite for the enclosed machine (`docs/ARCHITECTURE.md` v1, T-0066), six interface documents, the
 rule for which document wins (ADR-0021) and a list of 18 known disagreements between lanes, each with an owner and
 ten still open. All of it is paper and no interface is frozen; three interface documents are now read by tests (the

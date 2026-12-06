@@ -2,11 +2,17 @@
 
 Task T-0001 · Run R-20261201-2014-worker · All lookups made 2026-12-01.
 
+**Corrected 2026-12-06 by T-0097** (run R-20261206-1003-worker): C-09, C-12 and C-20 now carry what T-0002 read on
+2026-12-01 when the two Magic Sorter sources opened (`docs/risks.md` section 4). T-0097 tried to re-read both pages
+and could not (the fetch was not approved in an unattended run), so the readings are T-0002's, made through a fetch
+agent that quoted the pages back. The headline count becomes 23 verified at least in part, 17 assumed. Section 7
+lists how vendor-page tags in other files must be written.
+
 This audit checks every figure in `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md` and the source spec
 ([Card Catalog — Machine Design Spec](https://claude.ai/artifact/EV9T9fZHuvgc2iLuEvPFSn)) that comes from the
 outside world, and tags it. It does not judge the design; it says which numbers a lane may rely on.
 
-**Result: of 40 external claims, 20 are verified at least in part and 20 remain assumed, each with an owning lane; 7 were corrected.** No correction overturns
+**Result: of 40 external claims, 20 are verified at least in part and 20 remain assumed *[2026-12-06: 23 and 17 after C-09, C-12 and C-20]*, each with an owning lane; 7 were corrected.** No correction overturns
 the baseline concept. Three matter to design work now: the card may be up to 0.5 mm wider and 0.9 mm
 taller than the spec says (C-02), the 12 s per move planning figure is a vendor's best case, not a
 conservative one (C-10), and nothing read shows a Pi doing recognition on its own (C-16).
@@ -42,10 +48,10 @@ was re-run for this audit and is shown in section 3.
 | ID | Claim | Where | Tag | Source | Note |
 | --- | --- | --- | --- | --- | --- |
 | C-08 | Magic Sorter claims up to 300 cards per hour | S | `[verified: https://www.magic-sorter.com/the-machine, 2026-12-01]` | [The machine](https://www.magic-sorter.com/the-machine) | "Speed: up to 300 cards/hour (depending on sorting rules)". Vendor claim, upper bound. |
-| C-09 | Magic Sorter holds about 250 cards per position | S | **Corrected: not found.** `[assumed]` | [The machine](https://www.magic-sorter.com/the-machine) | The cited FAQ page returned a server error. The product page gives only "Capacity: 1000-3000 cards" and "Positions: 30", i.e. 33 to 100 cards per position on average. Do not use 250 as evidence that deep stacks work. |
+| C-09 | Magic Sorter holds about 250 cards per position | S | *[2026-12-06:]* **Verified as a vendor claim** `[verified: https://www.magic-sorter.com/documentation/faq-troubleshooter, 2026-12-01]` (read by T-0002) | [FAQ](https://www.magic-sorter.com/documentation/faq-troubleshooter), [The machine](https://www.magic-sorter.com/the-machine) | The FAQ says each position holds up to 250 cards, 190 for thicker cards, up to 3,000 in total. The product page gives "Capacity: 1000-3000 cards" and "Positions: 30". A vendor's capacity, not a measured pick rate: it shows a shipping vacuum sorter picks from stacks deeper than our 100, not that ours will (RK-02, RK-04). *Was (2026-12-01): "Corrected: not found", the FAQ returned a server error.* |
 | C-10 | 12 s per move is "the rate a comparable commercial machine claims" | A, S | **Corrected.** 3,600 s ÷ 300 = 12 s is that machine's *best* case, for one-way sorting on an open gantry `[assumed]` as a figure for this machine | derived from C-08 | Our move adds a reach into a roofed pocket and a photo stop. 12 s is an optimistic planning figure, not a conservative one. T-0019 should simulate 12 s, 20 s and 30 s. |
 | C-11 | Magic Sorter is a vacuum pick-and-place machine that drops cards from a few millimetres, with drop height as a setting | S | `[verified: https://www.magic-sorter.com/documentation/hardware-settings, 2026-12-01]` | [Hardware settings](https://www.magic-sorter.com/documentation/hardware-settings), [The machine](https://www.magic-sorter.com/the-machine) | "gently released inside the buckets from just a few millimeters". |
-| C-12 | Magic Sorter bends each card against a separator to shed double picks | A (pick head row), S | **Corrected: not found.** `[assumed]` | — | Not on any of the four Magic Sorter pages that opened; the FAQ that the spec cites could not be opened. The separator lip stays in the design as our own choice, but it is unproven until B-002, not "the method Magic Sorter ships". |
+| C-12 | Magic Sorter bends each card against a separator to shed double picks | A (pick head row), S | *[2026-12-06:]* **Partly verified** `[verified: https://www.magic-sorter.com/documentation/faq-troubleshooter, 2026-12-01]` (read by T-0002); the mechanism `[assumed]` | [FAQ](https://www.magic-sorter.com/documentation/faq-troubleshooter), [STL repository](https://github.com/MagicSorter/magic-sorter-files) | The FAQ says bending the card is required so that any card beneath detaches, and that it does not damage cards; the STL repository lists a part named "SEPARATOR DYNAMIC" `[verified: https://github.com/MagicSorter/magic-sorter-files, 2026-12-01]`. How the bend is made (against what, by how much) is not stated. So bending to separate has a shipping precedent (it supports ADR-0002's peel posts), but our geometry is unproven until B-002. *Was (2026-12-01): "Corrected: not found".* |
 | C-13 | Magic Sorter uses a rack and pinion, with a known fault of the pinion losing contact | S | `[verified: https://www.magic-sorter.com/documentation/setup-the-machine, 2026-12-01]` | [Setup](https://www.magic-sorter.com/documentation/setup-the-machine) | The page does not say which axis. The rack sits on four oversized (not slotted) holes; the fix is to loosen, push the rack onto the pinion, retighten. Lesson for `mech` stands: racks need adjustment. |
 | C-14 | Magic Sorter's pump seal can stick after idle | S | `[verified: https://www.magic-sorter.com/documentation/setup-the-machine, 2026-12-01]` | as C-13 | "the seal around the vacuum cylinder gets stuck". |
 | C-15 | Magic Sorter uses a Pi 4 (2 GB), Pi Camera v2, TMC2209 drivers, GT2 belts, endstops | S | `[verified: https://www.magic-sorter.com/resources/material-list-and-spare-parts, 2026-12-01]` | [Material list](https://www.magic-sorter.com/resources/material-list-and-spare-parts) | Motors, control board, pump and cup are not listed there. Supports "a Pi 4 can run a vacuum sorter with recognition"; their recognition software is not public. |
@@ -53,7 +59,7 @@ was re-run for this audit and is shown in section 3.
 | C-17 | Sorting Robotics: cameras and silicone suction cups, 1,000 cards in 1–2 hours | S | `[verified: https://techcrunch.com/2019/02/28/this-robot-automatically-sorts-and-prices-cards-from-magic-the-gathering/, 2026-12-01]` | [TechCrunch, 2019](https://techcrunch.com/2019/02/28/this-robot-automatically-sorts-and-prices-cards-from-magic-the-gathering/) | 3.6 to 7.2 s per card. A 2019 article; whether the product still ships was not checked. |
 | C-18 | Fraens scanner: printed rollers with O-rings pull one card off the bottom of a stack | S | `[verified: https://hackaday.com/2025/03/26/3d-printed-scanner-automates-deck-management-for-trading-card-gamers, 2026-12-01]` | [Hackaday](https://hackaday.com/2025/03/26/3d-printed-scanner-automates-deck-management-for-trading-card-gamers) | Relevant to fallback option D. |
 | C-19 | Moss Machine: open-source recognition, "with OCR as a second check" | S | Open source and perceptual hash `[verified: https://kairicollections.github.io/Moss-Machines-Magic-the-Gathering-sorting/, 2026-12-01]`. **OCR corrected: not found** `[assumed]` | [Moss Machine](https://kairicollections.github.io/Moss-Machines-Magic-the-Gathering-sorting/) | 256-bit pHash, about 2 s per card self-reported, two vacuum pumps. Licence is CC BY-NC-SA 4.0: read it for ideas, do not copy code into this repo without a licence decision. |
-| C-20 | Magic Sorter prints camera and motor-adjacent parts in PETG because PLA sags | S | `[assumed]` | — | The cited GitHub repository was not opened. Owner: `cad`. |
+| C-20 | Magic Sorter prints camera and motor-adjacent parts in PETG because PLA sags | S | *[2026-12-06:]* `[verified: https://github.com/MagicSorter/magic-sorter-files, 2026-12-01]` (read by T-0002) | [STL repository](https://github.com/MagicSorter/magic-sorter-files) | All parts PLA except motor-adjacent parts (PETG or ASA, for heat) and camera parts (PETG, because PLA sags over time). Owner: `cad`; risk RK-11. *Was (2026-12-01): `[assumed]`, repository not opened.* |
 
 ### Components
 
@@ -163,13 +169,31 @@ Each is a claim this audit could not verify. The lane closes it in the task name
 | O-13 | `app` | Retrieval times at a realistic range of seconds per move, not 12 s alone | C-10 | T-0019 |
 | O-14 | `bom` | Every price. None is verified | C-41 | T-0022 (bench parts BOM) |
 | O-15 | `qa` | 500 cycles is too few to prove a catalog-safe double-pick rate | C-50 | T-0020 |
-| O-16 | `sys` | Magic Sorter FAQ was unreachable; retry it once to settle C-09 and C-12 | C-09, C-12 | Risk register task T-0002 can carry it |
+| O-16 | `sys` | Magic Sorter FAQ was unreachable; retry it once to settle C-09 and C-12 | C-09, C-12 | **Closed 2026-12-06**: T-0002 read both sources on 2026-12-01; T-0097 applied the corrections |
 
 ## 6. Sources that could not be opened
 
 | Page | Result |
 | --- | --- |
-| https://www.magic-sorter.com/documentation/faq-troubleshooter | Server error. The spec cites it for 300 cards per hour (found elsewhere), 250 cards per position, the separator and foil detection. |
+| https://www.magic-sorter.com/documentation/faq-troubleshooter | Server error. The spec cites it for 300 cards per hour (found elsewhere), 250 cards per position, the separator and foil detection. *[2026-12-06: opened for T-0002 on 2026-12-01; C-09 and C-12 corrected. Its "can't pick up cards" sub-page and the user-guide PDF did not load.]* |
 | https://raspberrypi.com/products/raspberry-pi-4-model-b/specifications/ | Loaded empty. |
 | https://asia.store.bambulab.com/collections/3d-printer/products/a1 | Client error; the Bambu spec sheet was used instead. |
-| https://github.com/MagicSorter/magic-sorter-files | Not attempted in this run. |
+| https://github.com/MagicSorter/magic-sorter-files | Not attempted in this run. *[2026-12-06: opened for T-0002 on 2026-12-01; C-20 corrected.]* |
+
+## 7. Tag forms that do not meet the rule (added 2026-12-06 by T-0097)
+
+`CLAUDE.md` asks for `[verified: <url>, <date>]`. A `[verified …]` that cites a file in this repo, an ADR, a finding
+or "the brief above" instead of a page and a date is not that form, even when the figure was read on a page by
+whoever wrote the cited file. `demo/build.py`'s `tag_problems` (T-0111) rejects these forms in
+`demo/components.json`, where about 15 cited `bom.csv` or an ADR. The same forms occur elsewhere and are not yet
+checked by CI:
+
+| Where | Form | What to write |
+| --- | --- | --- |
+| `docs/ARCHITECTURE.md` (screen outline) | `[verified, ADR-0025]` | **Corrected by T-0097**: the brief's URL and date |
+| ADR-0025, candidate table | `[verified: brief above, 2026-12-05]`, `[verified: product page above, …]` | **Corrected by T-0097**: the page's URL in each cell |
+| ADR-0016 (`[verified, ADR-0003]`, `[verified, ADR-0005]`, `[verified, ADR-0016 B4]`), ICD-02 (`[verified, ADR-0005]`), ADR-0027 | an ADR in place of a page | the page the cited ADR read, with its date; owners `mech` and `elec` |
+| `lanes/bom/RECORD.md` | `[verified: bom.csv, 2026-12-04]` | the row's URL and `date_verified` from `release/bom/bom.csv` |
+
+A repo-wide check (run `tag_problems`' two patterns over `docs/`, `release/` and `lanes/*/RECORD.md`) is proposed in
+finding `lanes/sys/findings/T-0097.md`, not made: today it would fail on the rows above.
