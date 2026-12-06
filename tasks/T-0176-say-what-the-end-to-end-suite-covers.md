@@ -3,13 +3,13 @@ id: T-0176
 title: Say what the end-to-end suite covers of each interface document, and add the suspect-pocket path, the missing commands and one refusal
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/e2e/, .github/workflows/sim-e2e.yml, lanes/sim/findings/T-0176.md]
-claimed_by:
+claimed_by: R-20261206-0906-worker
 ---
 
 ## Goal
