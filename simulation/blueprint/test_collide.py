@@ -77,7 +77,15 @@ def test_the_replay_carries_no_card_forward_of_the_rule_line():
     bad = [s.label for s in C.from_trace(frames) if s.card and s.cls in ("travel", "level change")
            and (s.a.x != s.b.x or s.a.b != s.b.b) and min(s.a.y, s.b.y) < line - 1e-9]
     assert not bad, bad
-    assert any(s.card and "travel rule" in s.label for s in C.from_trace(frames)), "the replay never shows the draw-back"
+    # The draw-back itself, by geometry, not by a label (T-0145): within one travel, a held card moves straight back from
+    # forward of the line to the rear row, and the very next move runs the track along the rear row to another column.
+    segs = C.from_trace(frames)
+    frame_of = lambda s: s.label.split(":")[0]
+    drawn_back = [(s, n) for s, n in zip(segs, segs[1:])
+                  if s.card and n.card and s.cls == n.cls == "travel" and frame_of(s) == frame_of(n)
+                  and s.a.x == s.b.x and s.a.b == s.b.b and s.a.y < line - 1e-9 and abs(s.b.y - C.R.ROW_REAR) < 1e-9
+                  and n.a.y == n.b.y == s.b.y and abs(n.b.x - n.a.x) > 1.0]
+    assert drawn_back, "the replay never carries a card from the front row to another column, so it never shows the draw-back"
 
 
 def test_every_motion_command_of_the_demo_is_replayed():

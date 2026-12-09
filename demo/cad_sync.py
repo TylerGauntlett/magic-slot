@@ -32,6 +32,16 @@ DEPTH_MM = 0.5     # boxes sharing more than this along every axis are a conflic
 GUIDED = {("top follower", "top_guide_rail")}   # runs in the rail's slot by design (T-0068)
 
 
+def _pieces() -> dict:
+    """Instances whose overall box is a poor stand-in for their shape, as the boxes cad builds them from (wall frame).
+    The display cable is an L-shaped run of seven straight pieces: its overall box reaches into the beam's band where no
+    piece of it does (review of T-0144), so the conflict check compares piece by piece (T-0145)."""
+    import screen_frame as SF
+    def boxes(solids):
+        return [_box(tuple(b.bounding_box().min), tuple(b.bounding_box().max)) for b in solids]
+    return {"display_cable": boxes(SF.cable_boxes())}
+
+
 def _r(v):
     return round(float(v) + 0.0, 3)
 
@@ -67,6 +77,12 @@ def collect() -> dict:
 
     # cad against itself: a fixed placeholder in the way of an envelope swept along the track (and up the lift)
     conflicts = []
+    pieces = _pieces()
+    for iid, boxes in pieces.items():                 # the pieces must be the drawn part, not a second statement of it
+        union = [min(b[i] for b in boxes) for i in range(3)] + [max(b[i] for b in boxes) for i in range(3, 6)]
+        if union != instances[iid]["box"]:
+            raise ValueError(f"{iid}: its pieces span {union}, the manifest draws {instances[iid]['box']}")
+        instances[iid]["pieces"] = boxes             # build.py's overlap check goes by these too
     dx = R.X_LAST - R.X_WELL
     dz = R.B_MAX - R.b_travel(0), R.B_MIN - R.b_travel(0)
     for name, env in envelopes.items():
@@ -75,7 +91,7 @@ def collect() -> dict:
         for iid, inst in instances.items():
             if inst["moves_with"] or inst["box"] is None or inst["kind"] == "printed" or (name, iid) in GUIDED:
                 continue
-            depth = _overlap(swept, inst["box"])
+            depth = max(_overlap(swept, p) for p in pieces.get(iid, [inst["box"]]))
             if depth > DEPTH_MM:
                 conflicts.append({"envelope": name, "instance": iid, "overlap_mm": _r(depth), "fidelity": inst["fidelity"],
                                   "what": f"cad's {inst['fidelity']} {iid} lies in the path of the retriever's {name} "

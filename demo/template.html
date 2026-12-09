@@ -163,7 +163,7 @@ document.getElementById("meta").textContent =
 document.getElementById("about").innerHTML =
   `Every motion here is a command sent to the machine twin (<code>simulation/twin</code>), recorded and replayed. ` +
   `<b>Every part is drawn from the design, not by hand</b>: the printed pieces are the meshes <code>cad/</code> builds, each placed where cad's assembly manifest says (${A.totals.instances} instances of ${A.totals.parts} parts; the wall is ${A.wall.outside_mm.join(" × ")} mm outside), and a part nobody has drawn yet is a hatched box marked “not designed yet”. The retriever is still such boxes: its place and travel are real, its shape is not. ` +
-  `Each bin is a closed box with its own lid or the bin above as its roof; the retriever's mast runs in a ${G.enclosure.corridor} mm corridor inside the back of the bins on a track in the base, its beam reaches over the pockets, and it changes level in the lift tower at the left end. The feed, retrieved and reject piles sit on trays that slide ${G.eject} mm out through the front face, so the pile comes to you; the lid is unbroken, so more bins can stack on top. ${Object.values(A.parts).filter(p => p.model).length} bought parts are drawn as they really are, from their makers' figures (the rails, the mast and the motors, whose shafts turn with the axes: ADR-0026); the rest are still coloured envelopes where they go until their families are modelled (belts, screw, board, Pi, camera, lights, pump, valve, tube, switches, the power adapter outside with its cord, wiring); most placements are still placeholders, marked as such, and the machine has no screen (ADR-0015; mechanics in ADR-0016; the retriever releasing a tray's latch is unproven, and in the MVP you press the tray face to pop it open). Each pile holds up to ${G.capacity} cards [assumed]. The motion's numbers come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
+  `Each bin is a closed box with its own lid or the bin above as its roof; the retriever's mast runs in a ${G.enclosure.corridor} mm corridor inside the back of the bins on a track in the base, its beam reaches over the pockets, and it changes level in the lift tower at the left end. The feed, retrieved and reject piles sit on trays that slide ${G.eject} mm out through the front face, so the pile comes to you; the lid is unbroken, so more bins can stack on top. ${Object.values(A.parts).filter(p => p.model).length} bought parts are drawn as they really are, from their makers' figures (the rails, the mast and the motors, whose shafts turn with the axes: ADR-0026); the rest are still coloured envelopes where they go until their families are modelled (belts, screw, board, Pi, camera, lights, pump, valve, tube, switches, the power adapter outside with its cord, wiring); most placements are still placeholders, marked as such. A 5-inch touch screen on the lift tower's front shows the same web app the Pi serves to a phone; its glass follows the replay (ADR-0025; enclosure ADR-0015; mechanics in ADR-0016; the retriever releasing a tray's latch is unproven, and in the MVP you press the tray face to pop it open). Each pile holds up to ${G.capacity} cards [assumed]. The motion's numbers come from ${G.source}. The wall is ${G.blocks[0]} blocks wide × ${G.blocks[1]} high, each block ${G.blocks[2]} × ${G.blocks[3]} pockets ` +
   `(${A.pockets.length - G.station.length} pockets and the photo station, which takes ${G.station.length} positions). Machine time is worked out for every command from how far each axis moves and the firmware's limits: ${G.speeds[0]} mm/s and ${G.timing.accel} mm/s² on track and reach, ${G.speeds[1]} mm/s on the lift, ${G.timing.touch} mm/s going down to touch a pile, plus ${G.timing.photo} s for each picture and its identification [all assumed until the bench runs the axes]. Card stacks are drawn ${VIS}× thicker. ` +
   `Rebuilt by CI on every change to <code>main</code>; it shows what the lanes have decided so far, not a finished design.`;
 const S = DATA.stats;
@@ -327,6 +327,78 @@ for (const inst of A.instances) {
     ex: rides.length ? new THREE.Vector3(0, EXPLODE.level0, 0) : exFor(c, inst.position_mm[2] + hi[2], inst.module) };
   M.add(mesh); insts.push(mesh); instById[inst.id] = mesh;
 }
+// ---- what a screen shows (ADR-0025, T-0145): a part whose model has a face gets the app's Home on it, at the face's
+// place and size from cad/bought, drawn as the panel lays it out (720 x 1280 at a page scale of 2: 360 x 640 CSS px,
+// software/app/wireframes.html). Redrawn on every frame from what the replay is doing; illustration, not the app's code.
+const screens = [];
+for (const m of insts) {
+  const f = m.userData.part.model && m.userData.part.model.face;
+  if (!f) continue;
+  const c = document.createElement("canvas"); c.width = f.pixels[0]; c.height = f.pixels[1];
+  const tex = new THREE.CanvasTexture(c);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(f.size_mm[0], f.size_mm[1]), new THREE.MeshBasicMaterial({ map: tex }));
+  glass.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), v3(f.normal).normalize());
+  glass.position.copy(v3(f.centre_mm)).addScaledVector(v3(f.normal), 0.2);     // just in front of the glass, in the part's own frame
+  m.add(glass); screens.push({ c, tex, scale: f.pixels[0] / 360 });
+}
+const SCR = { page: "#1a1a18", card: "#1f1f1d", line: "#3b3a36", ink: "#ecebe6", mute: "#a3a29b", acc: "#7aa7f0", ok: "#8fce92", okBg: "#1b2e1c",
+  warn: "#f0a35c", warnBg: "#3a2a18", bad: "#f08a80" };                       // the wireframe's dark colours
+function screenState(fr) {                      // what Home says at this frame, from the replay's own state
+  const count = role => Object.entries(fr.stacks).filter(([p]) => byId[p] && byId[p].role === role).reduce((n, [, c]) => n + c.length, 0);
+  const wanted = Object.keys(DATA.stats.where).length, done = F.slice(0, fr.i + 1);
+  const filed = done.filter(f => f.op === "photo").length, total = Object.keys(NAMES).length;
+  const out = count("output"), stored = count("storage") + count("scratch");
+  const trays = Object.entries(fr.slide || {}).filter(([, v]) => v > 0).map(([p]) => byId[p].role);
+  let st = ["Running", "ok"], job, prog = null, lines = [], warn = null;
+  if (fr.phase === "intake" || fr.phase === "fault") {
+    job = fr.op === "load" ? "Ready to add cards" : "Adding cards"; prog = filed / total;
+    lines = [["Photographed", `${filed} of ${total}`], ["Left on the feed tray", `${count("input")}`]];
+    if (fr.op === "load") st = ["Ready", "ok"];
+    if (fr.phase === "fault") warn = ["Pick missed", "Cup came up empty (vacuum low): trying again"];
+  } else if (fr.phase === "search") {
+    job = `Finding ${wanted} cards`; lines = [["Catalog", "searched"]];
+  } else if (fr.phase === "retrieve") {
+    job = `Retrieving ${wanted} cards`; prog = out / wanted; lines = [["In the retrieved tray", `${out} of ${wanted}`]];
+  } else {
+    st = ["Done", "ok"]; job = `Finished: ${out} cards out`; prog = 1; lines = [["Retrieved tray", trays.includes("output") ? "out, take the pile" : "shut"]];
+  }
+  if (fr.held.length) lines.push(["On the cup", NAMES[fr.held[fr.held.length - 1]] || fr.held[fr.held.length - 1]]);
+  return { st, job, prog, lines, warn, now: OPS[fr.op] || fr.op, stored, trays };
+}
+function drawScreens(fr) {
+  if (!screens.length) return;
+  const s = screenState(fr);
+  for (const { c, tex, scale } of screens) {
+    const g = c.getContext("2d"), W = 360, H = 640;
+    g.setTransform(scale, 0, 0, scale, 0, 0);
+    const rr = (x, y, w, h, r, fill, stroke) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke(); } };
+    const text = (t, x, y, size, col, weight = 400, align = "left") => { g.font = `${weight} ${size}px system-ui, sans-serif`; g.fillStyle = col; g.textAlign = align; g.textBaseline = "middle"; g.fillText(t, x, y); };
+    const row = (k, v, y) => { text(k, 24, y, 15, SCR.mute); text(v.length > 24 ? v.slice(0, 23) + "…" : v, W - 24, y, 15, SCR.ink, 600, "right"); };
+    g.fillStyle = SCR.page; g.fillRect(0, 0, W, H);
+    g.fillStyle = SCR.card; g.fillRect(0, 0, W, 48); g.fillStyle = SCR.line; g.fillRect(0, 48, W, 1);
+    text("Card Catalog", 14, 24, 17, SCR.ink, 600);
+    const pill = s.st[0], pw = 18 + pill.length * 8;
+    rr(W - 14 - pw, 13, pw, 22, 11, s.warn ? SCR.warnBg : SCR.okBg); text(pill, W - 14 - pw / 2, 24, 13, s.warn ? SCR.warn : SCR.ok, 500, "center");
+    let y = 60;
+    if (s.warn) { rr(10, y, W - 20, 64, 10, SCR.warnBg, SCR.warn); text(s.warn[0], 22, y + 20, 16, SCR.warn, 600); text(s.warn[1].slice(0, 44), 22, y + 44, 12.5, SCR.ink); y += 74; }
+    const h = 58 + s.lines.length * 26;
+    rr(10, y, W - 20, h, 10, SCR.card, SCR.line);
+    text(s.job, 22, y + 20, 16, SCR.ink, 600);
+    if (s.prog != null) { rr(22, y + 38, W - 44, 8, 4, SCR.line); if (s.prog > 0) rr(22, y + 38, Math.max(8, (W - 44) * Math.min(1, s.prog)), 8, 4, SCR.acc); }
+    s.lines.forEach(([k, v], n) => row(k, v, y + 66 + n * 26));
+    y += h + 10;
+    rr(10, y, W - 20, 112, 10, SCR.card, SCR.line);
+    text("In the machine", 22, y + 20, 16, SCR.ink, 600);
+    row("Cards stored", `${s.stored}`, y + 48); row("Now", s.now, y + 74);
+    row("Trays", s.trays.length ? s.trays.map(r => ({ input: "feed", output: "retrieved", reject: "reject" })[r] || r).join(", ") + " out" : "all shut", y + 100);
+    y = H - 48 - 64;
+    rr(10, y, (W - 30) / 2, 52, 10, null, SCR.acc); text("Stop after this card", 10 + (W - 30) / 4, y + 26, 13.5, SCR.acc, 600, "center");
+    rr(20 + (W - 30) / 2, y, (W - 30) / 2, 52, 10, SCR.bad); text("Stop now", 20 + 3 * (W - 30) / 4, y + 19, 15, "#fff", 600, "center"); text("hold 1 s", 20 + 3 * (W - 30) / 4, y + 37, 11, "#fff", 400, "center");
+    g.fillStyle = SCR.card; g.fillRect(0, H - 48, W, 48); g.fillStyle = SCR.line; g.fillRect(0, H - 48, W, 1);
+    ["Home", "Add", "Search", "Retrieve", "More"].forEach((t, n) => text(t, W / 10 + n * W / 5, H - 24, 13, n ? SCR.mute : SCR.acc, n ? 400 : 600, "center"));
+    tex.needsUpdate = true;
+  }
+}
 let shellMode = "xray", fidelity = false, selected = null;
 const FID = { concept: 0xe0a84f, designed: 0x5b9bd5, proven: 0x6cc070 };
 const fidMat = {}, fidGlass = {};
@@ -468,12 +540,12 @@ for (const e of CP.paths) {
   mesh.userData = { comp: e, moving: !!(e.rides || e.tail) };
   M.add(mesh); pathMeshes.push(mesh); byPart[e.id] = mesh;
 }
-// Where the user interacts: no screen on the machine (ADR-0022 decision 5). Not a part; drawn so nobody adds a display.
+// Where else the user interacts: the same web app on a phone or any browser (ADR-0025 decision 4). Not a part of the machine.
 for (const e of CP.context) {
   const [sx, sy, sz] = e.size_mm, w = v3(e.position_mm);
   const body = box(sx, sz, sy, mat(0x0b0d10, { roughness: 0.3 })); body.position.copy(w); M.add(body);
   const face = label("WEB APP", sx - 8, (sx - 8) / 2); face.rotation.x = -Math.PI / 2; face.position.set(w.x, w.y + sz / 2 + 0.3, w.z - 20); M.add(face);
-  const tag = label("no screen", 60, 30); tag.position.set(w.x, w.y + 40, w.z); M.add(tag);
+  const tag = label("phone", 60, 30); tag.position.set(w.x, w.y + 40, w.z); M.add(tag);
   body.userData = { info: { name: e.name, lane: "app", source: e.source, fidelity: "designed", note: e.note } };
   face.userData = tag.userData = body.userData; contextMeshes.push(body, face, tag);
 }
@@ -513,7 +585,7 @@ const nConcept = CP.components.concat(CP.paths).filter(e => e.fidelity === "conc
 document.getElementById("catsNote").innerHTML = `${CP.components.length} parts and ${CP.paths.length} wire, tube, belt and cord runs from <code>demo/components.json</code>. ` +
   `<b>See-through with a dashed outline</b> = a placeholder this lane placed on judgement (${nConcept} of ${nAll}); <b>solid with a dark outline</b> = the owning lane's ADR or ICD gives the position. None is proven on a bench. ` +
   `${CP.components.filter(e => e.model).length} of them are drawn as they really are, from a model in <code>cad/bought/</code> (ADR-0026); the rest are still flat-coloured envelopes. ${CP.components.filter(e => e.cad).length} take their place from cad (T-0110). ${CP.excluded.length} BOM rows are left out by name (tools, spares, comparison parts). ` +
-  `The machine has no screen: you use the web app the Pi serves, on a phone or browser (ADR-0022).`;
+  `The screen on the tower's front is the web app the Pi serves, full screen; a phone or browser shows the same app (ADR-0025).`;
 
 // ---------- click to identify ----------
 const partEl = document.getElementById("part");
@@ -682,6 +754,7 @@ function render(i) {
   }).join("") : `<p class="note">Empty.</p>`;
   if (fr.op === "photo") { const f = document.getElementById("flash"); f.style.opacity = 0.35; setTimeout(() => f.style.opacity = 0, 140); }
   camLight.intensity = fr.lit ? 2.5 : 0; if (cone) cone.material.opacity = fr.lit ? 0.18 : 0;     // the twin's LIGHTS state
+  drawScreens(fr);                              // the tower screen's Home follows the replay (T-0145)
 }
 function go(i, jump = false) {
   idx = Math.max(0, Math.min(F.length - 1, i));

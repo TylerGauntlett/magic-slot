@@ -230,3 +230,22 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path,
 
 def doc_covers():
     return json.loads((build.ROOT / "demo" / "blueprint.json").read_text())["shell_off_hides"]
+
+
+def test_a_screen_shows_on_its_glass(tmp_path):
+    """A bought part whose model has a face (the touch display, T-0145) gets a picture of the app on that face: the page
+    finds it from the manifest, not by name, and build.py holds the face to the model's box and an evidence tag."""
+    doc, problems = build.assembly(comps=build.components()[0])
+    assert not problems, problems
+    faces = {n: p["model"]["face"] for n, p in doc["parts"].items() if (p.get("model") or {}).get("face")}
+    assert list(faces) == ["touch_display"]
+    f = faces["touch_display"]
+    assert f["normal"] == [0, -1, 0] and f["centre_mm"][1] == 0 and f["pixels"] == [720, 1280]
+    assert "m.userData.part.model && m.userData.part.model.face" in TEMPLATE
+    broken = json.loads((build.ASSEMBLY_DIR / "assembly.json").read_text())
+    broken["parts"]["touch_display"]["model"]["face"]["centre_mm"][1] = 5.0       # off the glass, inside the panel
+    folder = tmp_path / "blueprint"
+    shutil.copytree(build.ASSEMBLY_DIR, folder)
+    (folder / "assembly.json").write_text(json.dumps(broken))
+    _, problems = build.assembly(folder, build.components()[0])
+    assert any("face" in p for p in problems), problems
