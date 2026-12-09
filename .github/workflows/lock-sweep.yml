@@ -1,0 +1,38 @@
+name: lock sweep
+
+# Frees dead runs' locks without waiting for a Claude run (ADR-0028). A run that hits a usage cap or a
+# timeout cannot release its own lock, and every later run may be capped too; before this job only the
+# synthesizer cleared stale locks, and three dead runs held the board for 65 h on 2026-12-06 (T-0211).
+# Actions minutes are not Claude usage, so this keeps going while the agents are capped.
+#
+# `meta/lock.py sweep`: relabel every STALE `in-progress` or `synthesizer` pull request `orphaned` (it then
+# holds nothing; the next run adopts it and resumes from its branch), and close orphans that can no longer be
+# resumed (task finished on main, or an older synthesizer run behind a newer one). Branches are never deleted.
+# Labels set with this job's token start no other workflow, so the sweep does not wake the run lock.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: run-lock
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    name: orphan stale locks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Sweep
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 meta/lock.py sweep

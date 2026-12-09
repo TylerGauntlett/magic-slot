@@ -3,7 +3,7 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
-> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0128, `CAL_TOUCH` and `SET_LEVEL_OFFSET` in the macros and ICD-03, run in Klipper CI. It found section 6 (b)'s opposite-wall centring cannot be run by the head: T-0210. The twin gets the commands in T-0131.
+> **Status note (R-20261209-1415-synth, 2026-12-09).** Merged: T-0158, `release/firmware/install.sh` with pinned versions, run twice on arm64 Debian 13 in CI and homed through Moonraker (not yet on the Pi OS image: T-0213; the index and guide pages on the Pi: T-0212); and T-0129, the lift's homing over-travel, which closes at 10 mm/s with 0.201 mm to spare on `[assumed]` inputs (ICD-03's ceiling reads 19 mm/s, 18 is right: T-0210; bench step in T-0161). Earlier today: T-0128, `CAL_TOUCH` and `SET_LEVEL_OFFSET`; section 6 (b)'s centring cannot run as written (T-0210). No headline changed.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
@@ -166,8 +166,11 @@ Chosen: **the builder copies two ready-made things and runs one script; nobody c
 Every version is in `release/firmware/versions.env`, so changing one is one reviewed line. CI rebuilds the board
 firmware on every change and fails unless it is byte-identical to the pinned SHA256; two CI runs agreed. The same job loads the real
 board's pin file against the real board's processor description, which no check did before: every pin name exists,
-and a wrong one is rejected [measured: this session, `release/firmware/build.sh`]. The Pi install script is not
-written yet (proposed task). The order point's OP-10 asks that it run on a clean Pi OS image.
+and a wrong one is rejected [measured: this session, `release/firmware/build.sh`]. The Pi install script is
+`release/firmware/install.sh` (T-0158): CI (`fw-pi-install`) runs it twice on arm64 Debian 13 with systemd, the
+second run changes nothing, and `HOME` plus `smoke.gcode` go through Moonraker to a simulated board built from the
+real board's command set. Moonraker listens on the Pi's own address only; the service installs after it, by its own
+script. OP-10's "runs on a clean Pi OS image" is met on Debian 13, the image's base, not on the image itself.
 
 Why: a prebuilt file is the only way to keep the "no compiling" promise to a first-time builder (C-113). Plain Pi OS
 plus our script keeps every version ours to pin. Alternatives: MainsailOS (Klipper and Moonraker come preinstalled,

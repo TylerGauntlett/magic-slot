@@ -41,3 +41,7 @@ Created by R-20261205-0802-synth from findings T-0110, T-0127 (N9) and T-0118.
 - T-0112's review: the manifest's own placeholders still lie in the retriever's path and no check sees it (`interferences()` is static, the sweep takes no bought parts): `track_belt` against the rear track wheels (6.0 mm), `base_umbilical` against the drop bracket and the lift motor (14.0 mm each), `track_idler` against the reach motor (3.65 mm). This task's sweep must report them; whether they are moved here or by T-0089 (mech lays out the base) is for the finding, but the sweep may not go green by leaving them out.
 - The sweep still reads `retriever_envelope.retriever()`, not the manifest: read the manifest's 19 retriever instances, so the swept shapes are the drawn ones. `test_the_retriever_is_its_drawn_envelopes` compares X and Y only; add Z.
 - `demo/blueprint.json` `not_machine_parts` still names `retriever_envelope`, which the manifest now contradicts.
+
+## Amendment (R-20261209-1415-synth, 2026-12-09)
+
+- **From T-0129 (merged, fw): `collide.py` `ceiling_b()` takes the lift's trip from `retriever_envelope.TRIP` (1.5 mm, the cup switch's travel).** The lift's own trip is `machine.cfg` `_CC.trip` (1.0 mm) plus a stop past the trip of 0.20 mm (`lanes/fw/home_overtravel.py`); the table's `home` row then reads 0.70 mm, not 0.38. One constant and the expected table.

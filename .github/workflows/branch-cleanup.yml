@@ -2,15 +2,15 @@ name: branch cleanup
 # Deletes throwaway branches that agent sessions cannot delete themselves (their push and API deletes
 # are refused; T-0078). The list below is the whole of what it touches; it never deletes a branch
 # that is not named here, and a branch already gone is skipped. Add a name in a pull request when
-# another throwaway branch needs to go; the run on that pull request does the deleting (T-0107).
+# another throwaway branch needs to go; it is deleted once that pull request merges to `main`, never before
+# review (T-0211; it used to run on the pull request itself, C-546). `task/*` and `synth/*` are refused: an
+# orphaned run's branch is how the next run resumes it (ADR-0028).
 #
 # Deleted so far, with the commit each pointed at (restore with
 # `git push origin <sha>:refs/heads/<name>` while GitHub still holds the commit):
 #   test/lock-dummy         6de346a45acbb2051fe1d21f536306e68d267db2  "lock test (to be closed)"
 #   test/lock-dummy-T-0078  3d6b8ce5cde77888b86c1677e6df97414e74bb7f  "lock test for T-0078 (to be closed)"
 on:
-  pull_request:
-    paths: [.github/workflows/branch-cleanup.yml]
   push:
     branches: [main]
     paths: [.github/workflows/branch-cleanup.yml]
@@ -24,7 +24,6 @@ jobs:
     name: delete listed throwaway branches
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}

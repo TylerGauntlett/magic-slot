@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for lock.py: stale locks (T-0078, T-0107), the review cap, run ids, model tiers. No network: GitHub is faked.
+"""Tests for lock.py: stale locks (T-0078, T-0107, T-0211), orphans and resuming (ADR-0028), the review cap, run ids, model tiers. No network: GitHub is faked.
 
 Run: python3 meta/test_lock.py
 """
@@ -45,8 +45,7 @@ class StaleSynthesizer(unittest.TestCase):
         code, out = run(["check", "synthesizer"], [pr(72, "synthesizer")], {72: (3.1, 4)})
         self.assertEqual(code, 0)
         self.assertIn("STALE", out)
-        self.assertIn("close first", out)
-        self.assertIn("#72", out)
+        self.assertIn("adopt #72", out)  # ADR-0028: the next synthesizer resumes it instead of closing it
 
     def test_lock_commit_only_is_stale_after_one_hour(self):
         # The case of #72 on 2026-12-04: one commit, then silence.
@@ -149,6 +148,177 @@ class ModelTiers(unittest.TestCase):
 
     def test_fable_takes_only_fable(self):
         self.assertEqual(self.cands("fable"), ["T-0901"])
+
+
+TASKS = {
+    "T-0901": {"id": "T-0901", "lane": "cad", "status": "todo", "priority": 2, "_path": "tasks/T-0901.md"},
+    "T-0902": {"id": "T-0902", "lane": "cad", "status": "todo", "priority": 1, "_path": "tasks/T-0902.md"},
+    "T-0903": {"id": "T-0903", "lane": "bom", "status": "todo", "priority": 2, "_path": "tasks/T-0903.md"},
+    "T-0904": {"id": "T-0904", "lane": "fw", "status": "done", "priority": 2, "_path": "tasks/T-0904.md"},
+    "T-0905": {"id": "T-0905", "lane": "sim", "status": "todo", "priority": 2, "model": "fable", "_path": "tasks/T-0905.md"},
+}
+
+
+def labelled(number, *names, title="Synthesizer run"):
+    return {"number": number, "title": title, "labels": [{"name": n} for n in names], "pull_request": {}}
+
+
+def run_board(argv, prs, commits, holder=None, orphan_count=0):
+    """run() with a fake board, a fake holder comment, and write calls recorded instead of sent."""
+    calls = []
+    ready = lambda tasks: sorted([t for t in tasks.values() if t["status"] == "todo" and t["id"] != "T-0901"],
+                                 key=lambda t: (t["priority"], t["id"]))
+    with mock.patch.object(lock.board, "load", lambda: (dict(TASKS), [])), \
+         mock.patch.object(lock.board, "ready", ready), \
+         mock.patch.object(lock, "holder", lambda n: holder), \
+         mock.patch.object(lock, "orphan_count", lambda n: orphan_count), \
+         mock.patch.object(lock, "api_write", lambda m, p, f=(): calls.append((m, p, dict(f))) or True):
+        code, out = run(argv, prs, commits)
+    return code, out, calls
+
+
+class StaleWorkerPassedOver(unittest.TestCase):
+    """T-0211 / ADR-0028: a STALE worker claim holds no lane, no task slot and no worker place."""
+
+    def test_pick_offers_the_stale_claim_as_a_resume(self):
+        prs = [labelled(300, "in-progress", title="T-0902: x")]
+        code, out, _ = run_board(["pick"], prs, {300: (6.5, 4)})
+        self.assertEqual(code, 0)
+        self.assertIn("T-0902 cad", out)
+        self.assertIn("resume=#300", out)
+
+    def test_live_claim_still_holds_its_lane(self):
+        prs = [labelled(300, "in-progress", title="T-0902: x")]
+        code, out, _ = run_board(["pick", "--lane", "cad"], prs, {300: (5.5, 4)})
+        self.assertNotIn(" cad ", out.splitlines()[0])
+        self.assertNotIn("resume", out)
+
+    def test_stale_claims_take_no_worker_place(self):
+        prs = [labelled(300 + i, "in-progress", title=f"T-090{i + 1}: x") for i in range(lock.LIMITS["max_workers"])]
+        commits = {300 + i: (7.0, 3) for i in range(lock.LIMITS["max_workers"])}
+        code, out, _ = run_board(["pick"], prs, commits)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("no capacity", out)
+
+    def test_mine_is_not_blocked_by_a_stale_older_claim_in_the_lane(self):
+        prs = [labelled(300, "in-progress", title="T-0901: x"), labelled(301, "in-progress", title="T-0903: y")]
+        TASKS_SAME_LANE = {300: (7.0, 3), 301: (0.0, 1)}
+        with mock.patch.dict(TASKS, {"T-0903": dict(TASKS["T-0903"], lane="cad")}):
+            code, out, _ = run_board(["mine", "301", "worker"], prs, TASKS_SAME_LANE)
+        self.assertEqual(code, 0, out)
+
+    def test_capacity_lists_the_orphan_and_fires_a_resume(self):
+        prs = [labelled(300, "in-progress", title="T-0902: x")]
+        code, out, _ = run_board(["capacity"], prs, {300: (2.5, 1)})
+        self.assertIn("STALE", out)
+        if lock.LIMITS["chain"]:
+            self.assertIn("cad (opus) resume", out)
+
+
+class Orphans(unittest.TestCase):
+    def test_orphan_blocks_fresh_work_in_its_lane(self):
+        prs = [labelled(300, "orphaned", title="T-0901: x")]
+        code, out, _ = run_board(["pick", "--lane", "cad"], prs, {300: (9.0, 3)})
+        self.assertIn("T-0901 cad", out)  # not T-0902, the cad lane's best fresh task
+        self.assertIn("resume=#300", out)
+        self.assertIn("lock.py adopt 300 worker", out)
+
+    def test_other_tier_gets_nothing_in_the_orphans_lane(self):
+        # A fable orphan in cad keeps an opus worker off cad's fresh T-0902, so the two can never collide.
+        prs = [labelled(300, "orphaned", title="T-0901: x")]
+        with mock.patch.dict(TASKS, {"T-0901": dict(TASKS["T-0901"], model="fable")}):
+            code, out, _ = run_board(["pick", "--model", "opus", "--lane", "cad"], prs, {300: (9.0, 3)})
+        self.assertNotIn("T-0902", out)
+        self.assertNotIn(" cad ", out.splitlines()[0])
+
+    def test_orphan_of_a_finished_task_is_not_resumed(self):
+        prs = [labelled(300, "orphaned", title="T-0904: x")]
+        code, out, _ = run_board(["pick", "--lane", "fw"], prs, {300: (9.0, 3)})
+        self.assertNotIn("resume", out)
+
+    def test_second_death_asks_for_a_split(self):
+        prs = [labelled(300, "orphaned", title="T-0901: x")]
+        self.assertNotIn("split", run_board(["pick"], prs, {300: (9.0, 3)}, orphan_count=1)[1])
+        self.assertIn("split=yes", run_board(["pick"], prs, {300: (9.0, 3)}, orphan_count=lock.SPLIT_AFTER)[1])
+
+    def test_fresh_claim_of_an_orphaned_task_yields_to_the_orphan(self):
+        prs = [labelled(300, "orphaned", title="T-0901: x"), labelled(305, "in-progress", title="T-0901: x")]
+        code, out, _ = run_board(["mine", "305", "worker"], prs, {300: (9.0, 3), 305: (0.0, 1)})
+        self.assertEqual(code, 1)
+        self.assertIn("#300", out)
+
+
+class NoComingBack(unittest.TestCase):
+    """A lock that was passed over cannot become live again by pushing (T-0211, both roles)."""
+
+    def test_relabelled_worker_fails_mine(self):
+        prs = [labelled(300, "orphaned", title="T-0901: x")]
+        self.assertEqual(run_board(["mine", "300", "worker"], prs, {300: (0.0, 5)})[0], 1)
+
+    def test_relabelled_synthesizer_fails_mine(self):
+        prs = [labelled(72, "orphaned")]
+        self.assertEqual(run_board(["mine", "72", "synthesizer"], prs, {72: (0.0, 5)})[0], 1)
+
+    def test_old_holder_fails_mine_after_adoption(self):
+        prs = [labelled(300, "in-progress", title="T-0901: x")]
+        code, out, _ = run_board(["mine", "300", "worker", "--run", "R-old"], prs, {300: (0.0, 5)}, holder="R-new")
+        self.assertEqual(code, 1)
+        self.assertIn("taken over by R-new", out)
+        self.assertEqual(run_board(["mine", "300", "worker", "--run", "R-new"], prs, {300: (0.0, 5)}, holder="R-new")[0], 0)
+
+    def test_old_synthesizer_fails_mine_after_adoption(self):
+        prs = [labelled(72, "synthesizer")]
+        self.assertEqual(run_board(["mine", "72", "synthesizer", "--run", "R-a"], prs, {72: (0.0, 5)}, holder="R-b")[0], 1)
+
+    def test_claims_from_before_adr_0028_have_no_holder_and_pass(self):
+        prs = [labelled(300, "in-progress", title="T-0901: x")]
+        self.assertEqual(run_board(["mine", "300", "worker", "--run", "R-x"], prs, {300: (0.0, 5)}, holder=None)[0], 0)
+
+
+class AdoptParkSweep(unittest.TestCase):
+    def test_adopt_refuses_a_live_lock(self):
+        prs = [labelled(300, "in-progress", title="T-0901: x")]
+        code, out, calls = run_board(["adopt", "300", "worker", "R-new"], prs, {300: (1.0, 4)})
+        self.assertEqual(code, 1)
+        self.assertEqual(calls, [])
+
+    def test_adopt_relabels_and_records_the_holder(self):
+        prs = [labelled(300, "orphaned", title="T-0901: x")]
+        code, out, calls = run_board(["adopt", "300", "worker", "R-new"], prs, {300: (9.0, 4)})
+        self.assertEqual(code, 0)
+        self.assertIn(("DELETE", "issues/300/labels/orphaned", {}), calls)
+        self.assertIn(("POST", "issues/300/labels", {"labels[]": "in-progress"}), calls)
+        self.assertTrue(any(c[1] == "issues/300/comments" and c[2]["body"].startswith("lock-holder: R-new") for c in calls))
+
+    def test_adopt_of_a_stale_lock_counts_the_death(self):
+        prs = [labelled(300, "in-progress", title="T-0901: x")]
+        code, out, calls = run_board(["adopt", "300", "worker", "R-new"], prs, {300: (6.5, 4)})
+        self.assertEqual(code, 0)
+        self.assertIn(("POST", "issues/300/labels", {"labels[]": "orphaned"}), calls)
+
+    def test_park_gives_up_the_lock(self):
+        code, out, calls = run_board(["park", "300", "worker", "R-a", "budget"], [], {})
+        self.assertIn(("DELETE", "issues/300/labels/in-progress", {}), calls)
+        self.assertIn(("POST", "issues/300/labels", {"labels[]": "orphaned"}), calls)
+
+    def test_sweep_orphans_stale_locks_and_closes_finished_orphans(self):
+        prs = [labelled(300, "in-progress", title="T-0901: x"),       # stale → orphaned
+               labelled(301, "in-progress", title="T-0903: y"),       # live → untouched
+               labelled(302, "orphaned", title="T-0904: z"),          # task done → closed
+               labelled(70, "orphaned"), labelled(72, "synthesizer")]  # older synth orphan → closed
+        code, out, calls = run_board(["sweep"], prs, {300: (7.0, 3), 301: (0.5, 3), 72: (0.2, 2)})
+        self.assertIn(("POST", "issues/300/labels", {"labels[]": "orphaned"}), calls)
+        self.assertFalse(any("issues/301/labels" in c[1] for c in calls))
+        self.assertIn(("PATCH", "pulls/302", {"state": "closed"}), calls)
+        self.assertIn(("PATCH", "pulls/70", {"state": "closed"}), calls)
+        self.assertNotIn(("PATCH", "pulls/300", {"state": "closed"}), calls)
+
+    def test_synthesizer_check_adopts_the_newest_orphan(self):
+        prs = [labelled(70, "orphaned"), labelled(72, "synthesizer")]
+        code, out, _ = run_board(["check", "synthesizer"], prs, {70: (9.0, 3), 72: (4.0, 3)})
+        self.assertEqual(code, 0)
+        self.assertIn("adopt #72", out)
+        self.assertIn("close, with a comment: #70", out)
 
 
 if __name__ == "__main__":

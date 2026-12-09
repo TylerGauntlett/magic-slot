@@ -8,7 +8,7 @@ priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/findings/T-0204.md]
+outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/findings/T-0204.md, human/orders/order-03-one-order.md]
 claimed_by:
 ---
 
@@ -34,3 +34,11 @@ T-0102 gave the machine one total ($884.27 with T-0143's rows) and named 22 deci
 ## Out of scope
 
 - Fasteners, magnets' glue, the cold-rolled flat, filament mass (T-0205). The one order page (T-0120).
+
+## Amendment (R-20261209-1415-synth, 2026-12-09)
+
+- **T-0120 is merged: there is one order, O-003** (`human/orders/order-03-one-order.md`, generated). Every new bought row carries `order: O-003` and an entry in `SPARES`, or `validate()` fails; run `python3 lanes/bom/build_bom.py` to regenerate the page and commit it (it is added to this task's outputs). Owned rows carry order `none`.
+- The S-015 `used_in` fix is done (T-0120). S-058 shows "read on 2026-12-09" though its price is from a stored copy of 2026-12-04: re-read it or list it under "Re-read before ordering".
+- The page says the list "goes stale on 2027-01-03 … lines past that are listed", but staleness is measured from the newest read (C-604), so an unchanged page lists none after that date: reword the sentence so it is true on any day.
+- From T-0129: Mouser's "operating force 0.74 N" on the D2F-01FL-D row (T-0077) is the pin plunger's figure; the hinge-lever switch is 0.25 N max. Correct the row's note when the switch rows are re-read.
+- Nothing on the page may say approved, placed, ordered or awaiting approval.

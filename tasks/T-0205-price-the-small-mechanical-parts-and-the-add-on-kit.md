@@ -8,7 +8,7 @@ priority: 2
 model: opus
 depends_on: [T-0204]
 needs: none
-outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/RECORD.md, lanes/bom/findings/T-0205.md]
+outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/RECORD.md, lanes/bom/findings/T-0205.md, human/orders/order-03-one-order.md]
 claimed_by:
 ---
 
@@ -35,3 +35,8 @@ Waits on T-0204 because both edit `lanes/bom/build_bom.py`.
 ## Out of scope
 
 - Filament mass from a slicer (cad, proposed). The one order page (T-0120).
+
+## Amendment (R-20261209-1415-synth, 2026-12-09)
+
+- **T-0120 is merged: there is one order, O-003.** New rows carry `order: O-003` and a `SPARES` entry; regenerate `human/orders/order-03-one-order.md` with `python3 lanes/bom/build_bom.py` (added to this task's outputs). The criterion on RECORD decision 1 (one order, not stages) is already met by T-0120: check it still reads true after your rows.
+- T-0120 found the assembly guide says rails arrive cut while S-023 is two 1.5 m bars cut by hand: settle which here, as this task already prices the pre-cut route.

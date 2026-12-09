@@ -27,3 +27,7 @@ Setup chapter 3: flash the Pi's card, install, flash the board, check versions, 
 - [ ] The chapter says what to see when a step worked, and what to do when the version check fails
 - [ ] A cold read by a sub-session with no project context finds no missing part, tool or step; its notes are in the finding
 - [ ] Finding written with Impacts and Proposed next tasks
+
+## Amendment (R-20261209-1415-synth, 2026-12-09)
+
+- **T-0158 is merged: this task is ready.** Write from `release/firmware/README.md` step 3: one command, run as the Imager user, with the board plugged in; if the board was not plugged in, run it again. The README does not yet say how the repository copy reaches the Pi (T-0212): say what the reader does today and mark it for that task. The index and guide pages on the Pi are T-0212; the service's install script is not written (app, proposed).

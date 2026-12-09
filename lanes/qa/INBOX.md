@@ -97,3 +97,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0187: B-006 additions (T-0161's amendment)
 - from T-0115 (proposed): B-001 and B-002 sit outside `release/`, so 'bench first' fails the cold read → sys
 - from T-0116: the cold read uses the built pages; a check that every named picture exists (with the demo page build)
+- from T-0129: TH-H6 and B-002 step 29b (home over-travel); review requires a peak witness, a feeler gauge at rest cannot see the ring-up (T-0161 amended) → see `lanes/fw/findings/T-0129.md`
+- from T-0158: B-002 stage 2's setup runs `install.sh` with the flashed board plugged in (T-0161 amended); OP-10 is met on Debian only (T-0213) → see `lanes/fw/findings/T-0158.md`
+- from T-0120: B-001 and B-002 name O-001; the order is O-003 now; S-049 could replace S-010 on the bench (T-0161 amended); OP-8 can use `build_bom.py --check` (T-0138 amended) → see `lanes/bom/findings/T-0120.md`
