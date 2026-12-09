@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261209-1540-synth, 2026-12-09).** Merged: T-0061, the photo station's bench stand for B-001 (`photo_station`, `photo_station_frame`, `photo_station_frame_wide`; three prints, about 476 cm³; lens at Z 30.0, card in focus at 112.8 mm, strip seats at ±29.9 mm 110.8 mm under the card, the ±60 mm fallback on a second rest). Review rebuilt it and recomputed the optics; eight of nine mutations were caught. **The station in the machine (bay 1's bosses, seats and cable slot, position 19 with no floor) is not drawn: T-0217, after vision's T-0208**, which also reads the camera's drawing through CI (hole spacing, lens offset and cable edge are `[assumed]`) and tightens three weak asserts. From demo's T-0134: 14 bought models in the manifest have no `bom_id` and `tray_eject_spring` still names S-016 (T-0202 amended); `base_umbilical` lies 14 mm into the drop bracket's path (T-0183 amended).
+
 > **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0187, the base joint (two pins, a snap latch released with a 2 mm hex key, a contact seat on both faces, a seam saddle, a leaf under the next rail) and the track rail as 543 + 216 mm; the bow-tie keys are gone, though the line on them further down still says otherwise (T-0202). T-0183 and T-0061 are workable now. Small defects and the contact seat's size: T-0202.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make

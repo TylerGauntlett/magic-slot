@@ -1,7 +1,14 @@
-"""The collision sweep must catch the moves ADR-0016 struck out, and must replay every move the demo shows (T-0081).
+"""The collision sweep must catch the moves ADR-0016 struck out, must replay every move the demo shows (T-0081), and must
+move what cad draws against everything that stands (T-0135).
 
     python3 -m pytest simulation/blueprint -q      (needs build123d: cad/requirements.txt)
+
+Set COLLIDE_JSON to the file `collide.py --json` wrote (CI does) and the replay test reads the full sweep's result
+instead of sweeping the replay again.
 """
+import json
+import os
+import re
 import sys
 from pathlib import Path
 
@@ -34,8 +41,10 @@ def test_adr0015_retract_into_the_corridor_is_caught(what_ifs):
 def test_level_change_outside_the_well_is_caught(what_ifs):
     """The fixed beam may change level only in the well: anywhere else it goes through the floor of the bin above."""
     _, res = what_ifs
+    lift = {b.name for b in C.moving() if b.group == "lift"}
     hits = {(n, t) for s, n, t, _ in res.interferences if s.label.startswith("fixed beam")}
-    assert ("beam band", "bin11") in hits, hits
+    assert any(n in lift and t == "bin11" for n, t in hits), hits
+    assert any(C.body_ident(n) == "beam" and t == "bin11" for n, t in hits), hits
 
 
 def test_the_same_level_change_in_the_well_is_clear(what_ifs):
@@ -68,7 +77,15 @@ def test_the_replay_carries_no_card_forward_of_the_rule_line():
     bad = [s.label for s in C.from_trace(frames) if s.card and s.cls in ("travel", "level change")
            and (s.a.x != s.b.x or s.a.b != s.b.b) and min(s.a.y, s.b.y) < line - 1e-9]
     assert not bad, bad
-    assert any(s.card and "travel rule" in s.label for s in C.from_trace(frames)), "the replay never shows the draw-back"
+    # The draw-back itself, by geometry, not by a label (T-0145): within one travel, a held card moves straight back from
+    # forward of the line to the rear row, and the very next move runs the track along the rear row to another column.
+    segs = C.from_trace(frames)
+    frame_of = lambda s: s.label.split(":")[0]
+    drawn_back = [(s, n) for s, n in zip(segs, segs[1:])
+                  if s.card and n.card and s.cls == n.cls == "travel" and frame_of(s) == frame_of(n)
+                  and s.a.x == s.b.x and s.a.b == s.b.b and s.a.y < line - 1e-9 and abs(s.b.y - C.R.ROW_REAR) < 1e-9
+                  and n.a.y == n.b.y == s.b.y and abs(n.b.x - n.a.x) > 1.0]
+    assert drawn_back, "the replay never carries a card from the front row to another column, so it never shows the draw-back"
 
 
 def test_every_motion_command_of_the_demo_is_replayed():
@@ -104,7 +121,7 @@ def test_a_diagonal_move_is_refined_before_it_is_reported(monkeypatch):
     calls = []
 
     def fake_probe(job):
-        name, bx, _ = job
+        name, bx = job[0], job[1]
         calls.append(bx)
         # a corner (x beyond 75, y below 25) that the head, 40 mm square, never enters on the straight path from
         # (0, 0) to (100, 100): it is past x 75 only after half way and below y 25 only before
@@ -127,7 +144,110 @@ def test_a_diagonal_move_is_refined_before_it_is_reported(monkeypatch):
     class FakeCtx:
         Pool = FakePool
 
+    def head_only(p, card, rest, variant):          # the T-0081 head: 40 mm square, 40 mm tall, centred on the cup
+        return {"head": (p.x - 20.0, p.x + 20.0, p.y - 20.0, p.y + 20.0, p.b - 40.0, p.b)}
+
     monkeypatch.setattr(C.mp, "get_context", lambda kind: FakeCtx)
+    monkeypatch.setattr(C, "bodies", head_only)
+    monkeypatch.setattr(C, "obstacles", lambda: [])
     res = C.check([seg])
     assert not res.interferences, "the diagonal path never enters the corner; only its joined box did"
-    assert len(calls) > 20, "the move was not refined"
+    assert len(calls) >= 3 and any(c[1] - c[0] < 140.0 for c in calls), "the move was not refined"   # the whole move, then its halves
+
+
+# --- T-0135: the sweep moves what cad draws, against everything that stands ----------------------------------------
+def _manifest_moving():
+    m, _ = C.cad()
+    return m, [i for i in m["instances"] if i["position_mm"] is not None and tuple(i["moves_with"] or ()) in C.GROUP_OF_AXES]
+
+
+def test_the_sweep_moves_every_part_the_manifest_moves():
+    """Every manifest instance that rides an axis, bought models and their shafts included, lies inside the boxes the
+    sweep moves with it: nothing that moves is left out, and nothing is swept on another axis than its own."""
+    import assembly
+    m, mv = _manifest_moving()
+    assert len(mv) >= 35, len(mv)                          # 39 on this branch: drawn reach, head, follower, envelopes, shafts
+    ids = {i["id"] for i in mv}
+    assert {"reach_motor_shaft", "lift_motor_shaft", "reach_motor", "lift_motor", "beam_root", "pick_head_plunger",
+            "peel_post_left", "mast_cap", "follower_bearing_lower"} <= ids
+    for i in mv:
+        bb = assembly._instance_box(m, i)
+        box = (bb[0], bb[3], bb[1], bb[4], bb[2], bb[5])
+        group = C.GROUP_OF_AXES[tuple(i["moves_with"])]
+        held = [b for b in C.moving() if b.group == group and C.body_ident(b.name) != "held card"]
+        # its box is covered by the union of the boxes that move with it: check on a grid of points inside it
+        pts = [(box[0] + (box[1] - box[0]) * a, box[2] + (box[3] - box[2]) * b, box[4] + (box[5] - box[4]) * c)
+               for a in (0.01, 0.5, 0.99) for b in (0.01, 0.5, 0.99) for c in (0.01, 0.5, 0.99)]
+        solid = C._placed_solid(i, *C.cad())
+        for p in pts:
+            if not solid.is_inside(p):
+                continue                                    # a point of the box the part does not fill
+            assert any(all(h.box[2 * k] - 1e-3 <= p[k] <= h.box[2 * k + 1] + 1e-3 for k in range(3)) for h in held), (i["id"], p)
+
+
+def test_the_manifest_envelopes_are_retriever_envelope_in_x_y_and_z():
+    """T-0112 registered each envelope as an instance; T-0135's amendment asked for Z as well as X and Y. A part drawn
+    as its envelope box matches it exactly; a bought model may stand out of it by its pilot ring only (2 mm, upward or
+    downward), and still covers the envelope's height."""
+    import assembly
+    m, _ = C.cad()
+    inst = {i["id"]: i for i in m["instances"]}
+    drawn = {n: bx for n, _, bx in C.R.retriever(C.REF.x, C.REF.b, C.REF.y, card=False)}
+    checked = 0
+    for name, part in m["parts"].items():
+        env = part.get("envelope")
+        if not env or name not in inst:
+            continue
+        bb, want = assembly._instance_box(m, inst[name]), drawn[env]
+        box = (bb[0], bb[3], bb[1], bb[4], bb[2], bb[5])
+        assert all(abs(box[k] - want[k]) < 1e-3 for k in range(4)), (name, box, want)
+        if "model" in part:
+            assert box[4] <= want[4] + 1e-3 and box[5] >= want[5] - 1e-3, (name, box, want)
+            assert (want[4] - box[4]) + (box[5] - want[5]) <= 2.0 + 1e-3, (name, box, want)
+        else:
+            assert abs(box[4] - want[4]) < 1e-3 and abs(box[5] - want[5]) < 1e-3, (name, box, want)
+        checked += 1
+    assert checked >= 12, checked
+
+
+def test_every_static_part_and_placeholder_is_an_obstacle():
+    import assembly
+    m, _ = C.cad()
+    ids = {o[0] for o in C.obstacles()}
+    static = {i["id"] for i in assembly.static_instances(m)}
+    assert static <= ids, sorted(static - ids)
+    assert {"track_motor", "track_motor_shaft", "track_idler", "track_belt", "base_umbilical", "top_guide_rail",
+            "track_rail", "screen_frame", "touch_display"} <= ids
+    fixed = {e["id"] for e in C.placed_components()["components"] if not e.get("rides") and not e.get("cad")}
+    assert fixed and fixed <= ids, sorted(fixed - ids)
+    assert {"pi", "board", "pump", "valve", "camera"} <= ids
+
+
+def test_every_accepted_exception_names_an_open_owner_task():
+    tasks = Path(__file__).resolve().parents[2] / "tasks"
+    for (body, obstacle), (owner, what) in C.ACCEPTED.items():
+        assert re.fullmatch(r"T-\d{4}", owner), owner
+        files = list(tasks.glob(f"{owner}-*.md"))
+        assert files, f"{owner} has no task file"
+        assert "status: done" not in files[0].read_text(), f"{owner} is done: its conflict with {body} and {obstacle} should be gone"
+        assert what
+
+
+def test_the_lift_homes_to_its_own_trip_not_the_cup_switch():
+    """T-0129: the lift stops 1.0 mm (machine.cfg trip) plus at most 0.20 mm past it over travel height."""
+    assert abs(C.LIFT_TRIP - 1.2) < 0.01, C.LIFT_TRIP
+    assert C.ceiling_b(0, C.R.COL_X[3]) == C.R.b_travel(0) + C.LIFT_TRIP
+
+
+def test_the_replay_is_clear():
+    """Every move the page replays clears everything that stands, but for the accepted exceptions."""
+    path = os.environ.get("COLLIDE_JSON")
+    if path and Path(path).exists():
+        res = json.loads(Path(path).read_text())
+        assert not [r for r in res["interferences"] if r["source"] == "trace"], res["interferences"][:5]
+        assert res["trace_moves"] > 100
+        return
+    import build
+    frames, _, _ = build.run_session()
+    res = C.check(C.from_trace(frames), processes=2)
+    assert not res.interferences, [(s.label, n, t) for s, n, t, _ in res.interferences[:5]]

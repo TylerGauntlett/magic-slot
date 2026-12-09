@@ -63,3 +63,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0187: labels updated in that PR; the blueprint is 148 instances of 72 parts
 - from T-0129: `collide.py` `ceiling_b()` uses the cup switch's 1.5 mm for the lift's trip; should be 1.0 + 0.20, home row 0.70 mm (T-0135 amended) → see `lanes/fw/findings/T-0129.md`
 - from T-0120: the numbers panel now reads one order, O-003, and `none` for owned rows; no change needed → see `lanes/bom/findings/T-0120.md`
+- from T-0061: the stand's three pieces are in `not_machine_parts`; the strips move to ±29.9 mm when T-0217 draws the station → see `lanes/cad/findings/T-0061.md`
+- from T-0134 (review): stale conflict text and the track motor's links are T-0218; (proposed) draw the cable chains as rolling loops
+- from T-0138: (proposed, with sim) `collide.json` carries `envelopes` and `bought_obstacles` counts so OP-6 reads the run (T-0215 needs it; T-0135 is in the same file) → see `lanes/qa/findings/T-0138.md`
+- from T-0138: `board.yml` and the demo's workflows are dispatched by `order point`: keep `workflow_dispatch:`
+- from T-0135 (review): a moving bought part can drop out of the sweep with no test failing, the lift motor's conflict is hidden under the bracket's, and `collide.json` lacks the counts OP-6 needs: T-0222; `not_machine_parts` still names `retriever_envelope`: T-0218 (amended); the T8 nut against the tower is T-0151's (amended); (proposed) sweep the wire and tube runs once elec places them (T-0179, T-0194) → see `lanes/demo/findings/T-0135.md`

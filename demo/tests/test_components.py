@@ -110,11 +110,35 @@ def test_the_full_build_of_the_task_is_present():
     assert {e["category"] for e in ids.values()} == set(DOC["categories"])
 
 
-def test_no_screen_on_the_machine():
-    """ADR-0022 decision 5: the blueprint shows where the user interacts and never draws a display on the machine."""
-    for e in DOC["components"]:
-        assert not any(w in e["name"].lower() for w in ("screen", "display", "touchscreen", "monitor")), e["id"]
-    assert any("no screen" in c["note"] for c in DOC["context"])
+def test_the_screen_is_drawn():
+    """ADR-0025 (superseding ADR-0022 decision 5): the touch screen and its cable are drawn where cad places them, as the
+    register's S-043 and S-056, and nothing on the page says the machine has no screen any more (T-0145)."""
+    ids = {e["id"]: e for e in DOC["components"]}
+    assert (ids["touch-display"]["bom_id"], ids["touch-display"]["cad"]["ref"]) == ("S-043", "instance:touch_display")
+    assert (ids["display-cable"]["bom_id"], ids["display-cable"]["cad"]["ref"]) == ("S-056", "instance:display_cable")
+    assert not {"S-043", "S-056"} & {x["bom_id"] for x in DOC["excluded"]}
+    twice = json.loads((build.ROOT / "demo" / "blueprint.json").read_text())["stated_twice"]
+    assert twice["touch_display"] == ["touch-display"] and twice["display_cable"] == ["display-cable"]   # the manifest draws them
+    for iid in ("touch_display", "display_cable"):
+        assert CAD["instances"][iid]["box"] and CAD["instances"][iid]["fidelity"] == "designed", iid
+    assert CAD["instances"]["touch_display"]["box"][1] < build.enclosure_box()[1][0]     # proud of the front face (T-0144)
+    page = (build.ROOT / "demo" / "template.html").read_text()
+    assert "no screen" not in page.lower() and not any("no screen" in c["note"].lower() for c in DOC["context"])
+    assert "drawScreens(fr)" in page                    # its glass follows the replay
+
+
+def test_the_display_cable_is_checked_piece_by_piece():
+    """The cable is an L-shaped run: its overall box reaches into the beam's band and over the head, no piece of it does
+    (review of T-0144). cad_sync.py records the pieces; the conflict list and the overlap check go by them (T-0145)."""
+    pieces = CAD["instances"]["display_cable"]["pieces"]
+    box = CAD["instances"]["display_cable"]["box"]
+    assert len(pieces) == 7
+    assert [min(p[k] for p in pieces) for k in range(3)] + [max(p[k] for p in pieces) for k in range(3, 6)] == box
+    assert not [c for c in CAD["conflicts"] if c["instance"] == "display_cable"]
+    doc = resolved()
+    assert not [c for c in build.interferences(doc, {"display-cable": pieces}) if "display-cable" in (c["a"], c["b"])]
+    whole = [c for c in build.interferences(doc) if "display-cable" in (c["a"], c["b"])]
+    assert whole, "without its pieces the cable's overall box should be reported: the check would not be biting"
 
 
 def test_overlaps_are_reported_not_hidden():

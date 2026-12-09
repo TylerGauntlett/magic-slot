@@ -90,3 +90,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0108 (proposed): close index conflict 8 after T-0208
 - from T-0158: MANIFEST's firmware row updated by fw; OP-10's install part met on Debian 13 arm64 in CI, not on the Pi OS image (T-0213) → see `lanes/fw/findings/T-0158.md`
 - from T-0120: OP-8's "the one order is generated from the register" is true now (O-003); the machine sum is $893.76 (T-0200's cost section) → see `lanes/bom/findings/T-0120.md`
+- from T-0138 and T-0150: ADR-0023's OP-10 wording, ADR-0025 decision 4, the ICD-04 rows and `release checks` in the protocol are T-0220
+- from T-0138: OP-7 reads the task IDs in `human/REVIEW.md` section 0's O-n table; the synthesizer keeps that table current → see `lanes/qa/findings/T-0138.md`

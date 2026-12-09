@@ -3,7 +3,7 @@ id: T-0061
 title: Draw the photo station and the B-001 card stand
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: [T-0088]
 needs: none

@@ -66,7 +66,10 @@ NAMES = dict(DECK)
 
 # Where each intake card is filed: some pockets get several so retrieval has to dig.
 FILE_TO = [26, 26, 26, 17, 17, 22, 33, 35, 26, 6]
-RETRIEVE = ["llanowar-elves-m19", "cultivate-m21"]       # the first sits under three cards
+# The first sits under three cards. The third is on top of pocket 33, in the front row of the top level, and goes to the
+# retrieved tray four columns along: a carried move that starts in the front row and changes column, so the replay shows
+# the travel rule's draw-back to the rear row before the track moves (ADR-0016 Amendment 1, A2; T-0145).
+RETRIEVE = ["llanowar-elves-m19", "cultivate-m21", "arcane-signet-cmr"]
 
 
 # Every frame's `op` is one of these. COMMANDS are the firmware commands the twin implements (ICD-03 plus the
@@ -423,6 +426,14 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
         if model and (part["kind"] != "bought" or part["mesh"] is None or not TAG.search(model.get("evidence", ""))
                       or not (ROOT / model.get("file", "?")).is_file()):
             problems.append(f"part {name} has a model block but is not a bought part with a mesh, a source file and tagged dimensions")
+        face = (model or {}).get("face")              # a part that shows something (the screen, T-0145): on one face of its box
+        if face:
+            env, c, n = model["envelope_mm"], face.get("centre_mm", []), face.get("normal", [])
+            on = [k for k in range(3) if n and n[k]]
+            if (len(c) != 3 or len(face.get("size_mm", [])) != 2 or len(on) != 1 or not TAG.search(face.get("evidence", ""))
+                    or abs(c[on[0]] - (0 if n[on[0]] < 0 else env[on[0]])) > TOL_MM
+                    or any(not 0 <= c[k] <= env[k] for k in range(3))):
+                problems.append(f"part {name}: its model's face is not a tagged area on one face of the model's box")
         if model and part.get("mesh_bytes", 0) > MODEL_MAX_BYTES:
             problems.append(f"part {name}: its model's mesh is {part['mesh_bytes']} bytes, over the {MODEL_MAX_BYTES} a bought part may take (ADR-0026 decision 6)")
         if part["mesh"] is None:
@@ -946,7 +957,10 @@ def check_components(doc: dict, bom: dict) -> list:
             problems.append(f"{e['id']}: shape or size")
         if sum(1 for r in e["rotation_deg"] if r) > 1 or any(r % 90 for r in e["rotation_deg"]):
             problems.append(f"{e['id']}: rotate about one axis, in steps of 90 degrees")
-        if e["rides"] is None and not e["outside"]:
+        # a part cad's manifest places as an instance is held by cad's own checks; the screen and its frame stand proud of
+        # the wall's outside box by design (ADR-0025, T-0144), which is the bins' outside and not the machine's (T-0145)
+        on_face = (e.get("cad") or {}).get("ref", "").startswith("instance:") and e["position_mm"][1] - extents(e)[1] < box[1][0]
+        if e["rides"] is None and not e["outside"] and not on_face:
             half = extents(e)
             for axis, (lo, hi) in enumerate(box):
                 if e["position_mm"][axis] - half[axis] < lo - 0.01 or e["position_mm"][axis] + half[axis] > hi + 0.01:
@@ -968,13 +982,14 @@ def check_components(doc: dict, bom: dict) -> list:
     return problems
 
 
-def interferences(doc: dict) -> list:
+def interferences(doc: dict, pieces: dict | None = None) -> list:
     """Pairs of part envelopes that overlap at some pose of the three axes. Reported on the page and in the finding,
     never hidden (T-0103). Boxes only, at the ends of each axis; T-0081 replaces this with a check along every move."""
     travel_z = (P.BLOCKS_HIGH - 1) * P.PITCH_Z_MM
     low = -(P.POCKET_MOUTH_MM + P.CARD_CLEARANCE_MM + 0.3)             # cup lip from travel height down to an empty floor
     poses = [(dx, dz, dy) for dx in (0.0, P.TRAVEL_X_MM) for dz in (low, 0.0, travel_z + low, travel_z) for dy in (0.0, -P.PITCH_Y_MM)]
     parts = doc["components"]
+    pieces = pieces or {}
     linked = {frozenset((e["id"], o)) for e in parts for o in e["connects_to"]}
     worst = {}
     for dx, dz, dy in poses:
@@ -987,14 +1002,17 @@ def interferences(doc: dict) -> list:
                 z += dz
             if e["rides"] == "reach":
                 y += dy
-            placed.append((e, (x, y, z), extents(e)))
-        for i, (a, pa, ha) in enumerate(placed):
-            for b, pb, hb in placed[i + 1:]:
+            # a fixed part cad builds from straight pieces (the display cable, T-0145) is checked piece by piece
+            boxes = [([(b[k] + b[k + 3]) / 2 for k in range(3)], [(b[k + 3] - b[k]) / 2 for k in range(3)])
+                     for b in pieces.get(e["id"], [])] if not e["rides"] else []
+            placed.append((e, boxes or [((x, y, z), extents(e))]))
+        for i, (a, ba) in enumerate(placed):
+            for b, bb in placed[i + 1:]:
                 if a["rides"] == b["rides"] and a["rides"] is None and (dx, dz, dy) != poses[0]:
                     continue                                           # two fixed parts: once is enough
                 if frozenset((a["id"], b["id"])) in linked:
                     continue
-                depth = min(ha[k] + hb[k] - abs(pa[k] - pb[k]) for k in range(3))
+                depth = max(min(ha[k] + hb[k] - abs(pa[k] - pb[k]) for k in range(3)) for pa, ha in ba for pb, hb in bb)
                 if depth > 0.5 and depth > worst.get((a["id"], b["id"]), (0,))[0]:
                     worst[(a["id"], b["id"])] = (round(depth, 1), {"track_mm": dx, "lift_mm": round(dz, 1), "reach_mm": dy})
     return [{"a": a, "b": b, "overlap_mm": d, "pose": pose} for (a, b), (d, pose) in sorted(worst.items())]
@@ -1011,7 +1029,9 @@ def components() -> tuple[dict, list]:
     for e in doc["paths"]:
         pts = e["points_mm"] + (e["points_mm"][:1] if e["closed"] else [])
         e["length_mm"] = round(sum(math.dist(a, b) for a, b in zip(pts, pts[1:])))
-    doc["interferences"] = interferences(doc) if not problems else []
+    pieces = {e["id"]: cad["instances"][e["cad"]["ref"][9:]]["pieces"] for e in doc["components"]
+              if (e.get("cad") or {}).get("ref", "").startswith("instance:") and cad["instances"].get(e["cad"]["ref"][9:], {}).get("pieces")}
+    doc["interferences"] = interferences(doc, pieces) if not problems else []
     doc["misfits"] = misfits
     doc["cad_conflicts"] = cad["conflicts"]            # cad's placeholders in the way of cad's own envelopes (cad_sync.py)
     doc["enclosure"] = enclosure_box()

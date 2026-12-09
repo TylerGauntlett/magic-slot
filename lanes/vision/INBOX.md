@@ -52,3 +52,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0128: the hover height at pocket 19 moves with level 1's offset, +0.9 / −2.0 mm → see `lanes/fw/findings/T-0128.md`
 - (proposed) monthly index refresh with a held-out test, after T-0185; index format 2; the empty-station locate and calibrated crop
 - from T-0158: the install does not fetch the index yet; T-0212 (fw) does, and waits on T-0209's first release → see `lanes/fw/findings/T-0158.md`
+- from T-0061: the stand fits any strip up to 90.3 mm and does not depend on T-0208's answer (T-0208 amended); B-001 part A is rewritten by qa (T-0161 amended) → see `lanes/cad/findings/T-0061.md`
+- from T-0209 (review): the publish job's defaults and token scope go to T-0185 (amended); (proposed) the monthly gated refresh with `audit.result` filled by the job, after T-0185; (proposed, small) bump `download-artifact` and `setup-python` off Node 20
+- from T-0150: `version.index` in ICD-04's `/status` shows the card-data release → see `lanes/app/findings/T-0150.md`
+- from T-0160 (review): the camera job can be green without scoring (no `pipefail`, passes on a cache miss) and five mutations survive its tests: T-0221; (proposed, small) a "station as amended" row in `real_eval.py camera` once sim's camera follows ADR-0013 Amendment 1 → see `lanes/vision/findings/T-0160.md`

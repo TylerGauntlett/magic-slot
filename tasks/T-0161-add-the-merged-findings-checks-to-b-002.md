@@ -3,13 +3,13 @@ id: T-0161
 title: Add the pump, polarity and firmware checks to the pick-rig bench request
 lane: qa
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0161.md, human/bench/B-001-recognition-bench.md]
-claimed_by:
+outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0161.md, human/bench/B-001-recognition-bench.md, lanes/qa/release_checks.py]
+claimed_by: R-20261209-1650-worker-T-0161
 ---
 
 ## Goal
@@ -52,3 +52,8 @@ Four merged findings ask B-002 for measurements it does not contain. Add them so
 - **From T-0129 (merged): add TH-H6 "home over-travel" and B-002 stage 2 step 29b** as its finding proposes, with one change review requires: **a feeler gauge after the lift has come to rest cannot see the elastic ring-up (0.106 of the 0.199 mm), and part (c) measures after `HOME` has stepped back 1.0 mm.** Use a peak witness at the stop (a contact foil or a continuity check between band and stop, or a wax or modelling-clay dab read afterwards) for (a) and (c). ICD-03 line 178 says "step 29": name the step once and tell fw (T-0210 corrects the ICD).
 - **From T-0158 (merged): B-002 stage 2's setup runs `release/firmware/install.sh` with the flashed board plugged in.** It must print `board: /dev/serial/by-id/usb-Klipper_stm32g0b1xx_…`, and `HOME` must report `v0.14.0-0-gc9559fa` on both halves.
 - **From T-0120 (merged): B-001 and B-002 say "Delivered by O-001" and "Optional lines of O-001".** They are lines of O-003 now (its bench subset, marked ⚑). Decide whether B-002 uses the machine's sensor S-049 + S-050 in place of S-010 (−$29.95, no header to solder); if so tell bom in the finding (bom drops the line). `human/bench/B-001-recognition-bench.md` is added to this task's outputs.
+
+## Amendment (R-20261209-1540-synth, 2026-12-09)
+
+- From T-0061 (merged): the B-001 stand is drawn (`cad/parts/photo_station.py`, three prints, about 476 cm³). B-001 part A (lines 52, 80, 81, 92) still describes 110 mm and a 95 × 70 window: rewrite it for the stand as drawn (card at 112.8 mm; the machine's strips in the seats at ±29.9 mm behind diffuser and crossed film; then the fallback ledges with `photo_station_frame_wide`; one row for exposure through the film). The four corner tabs show in the picture and the wide rest hides 1.5 mm of each short end: recognition must not depend on them. See `lanes/cad/findings/T-0061.md`.
+- From T-0209 (merged): B-001 part B's index has a source now, the release `index-20261204`.

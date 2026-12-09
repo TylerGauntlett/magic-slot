@@ -13,14 +13,17 @@ Reports what stands between `release/` and an honest release, and fails only whe
      broke these rules before the check existed are listed in EXCEPTIONS with the reason.
   4. ADR-0023's order-point lines OP-8 to OP-11: met, not met with the reason, or by hand (`meta/order_point.py`
      prints all fourteen on this, T-0138).
+  5. Ties between a threshold and the firmware (T-0161): `[probe] samples_tolerance` in
+     `simulation/klipper/config/machine.cfg` equals TH-H1 in `lanes/qa/thresholds.md`.
 
 Check 1 fails only when the count rises above BASELINE: lowering it is progress, so lower the baseline in the same
 pull request. Check 2 fails on any unknown ID that is not in BASELINE's set, so one unknown ID cannot be swapped for
 another (T-0138); remove an ID from the set when its row lands. Check 3 fails on any new violation. Check 4 never
-fails: the release is honestly unfinished.
+fails: the release is honestly unfinished. Check 5 fails whenever a tie does not hold.
 
-Matching (T-0138): evidence tags in any case (`[Assumed]` counts); part IDs of three or four digits (`S-1234`);
-the text files read are those in TEXT_SUFFIXES, which include YAML, TOML and HTML.
+Matching (T-0138, T-0215): evidence tags in any case (`[Assumed]` counts); part IDs of three to five digits
+(`S-12345`); the text files read are those in TEXT_SUFFIXES, which include YAML, TOML, HTML, XML, G-code, SVG,
+JavaScript and files with no suffix. Not read: binary print files (`.3mf`, `.stl`, `.step`) and images.
 
 Run: python3 lanes/qa/release_checks.py          (exit 1 when a check fails)
      python3 lanes/qa/release_checks.py --test   (self-test on scratch copies)
@@ -61,9 +64,11 @@ SHARED_RUN_IDS = {
 }
 
 ASSUMED = re.compile(r"\[[^\]\n]*\bassumed\b[^\]\n]*\]", re.I)
-PART_ID = re.compile(r"\b([SPF])-(\d{3,4})[a-z]?\b")
+PART_ID = re.compile(r"\b([SPF])-(\d{3,5})[a-z]?\b")
+# T-0215 added .xml, .gcode, .svg, .js and files with no suffix (`Makefile`, `printer`); a binary file among them is
+# read with errors replaced, so it can only add IDs that are not there, never hide one.
 TEXT_SUFFIXES = (".md", ".csv", ".txt", ".cfg", ".config", ".env", ".sh", ".py", ".json",
-                 ".yaml", ".yml", ".toml", ".html", ".ini", ".service", ".conf")
+                 ".yaml", ".yml", ".toml", ".html", ".ini", ".service", ".conf", ".xml", ".gcode", ".svg", ".js", "")
 P_ROW = re.compile(r"^\|\s*(P-\d{3,4})\s*\|", re.M)
 
 
@@ -147,37 +152,83 @@ def not_priced():
     return [r.strip("|").split("|")[0].strip() for r in rows]
 
 
-def order_point(guides_skeleton, runs=None, today=None):
-    """OP-8 to OP-11 of ADR-0023, as far as files (and, given `runs`, the CI runs at one commit) can show them.
-    Returns [(line, state, reason)], state one of MET, NOT, HAND."""
+def manifest_rows(asm, rows):
+    """ADR-0023 OP-8's two mappings: (bought parts whose model names no register row, machine rows no instance names).
+    None when the manifest cannot be read for it."""
+    try:
+        parts = asm["parts"]
+        bought = {i["part"] for i in asm["instances"] if parts[i["part"]]["kind"] == "bought"}
+    except (KeyError, TypeError):
+        return None
+    if not bought:
+        return None
+    named = {(parts[b].get("model") or {}).get("bom_id") for b in bought} - {None, ""}
+    no_row = sorted(b for b in bought if (parts[b].get("model") or {}).get("bom_id") not in {r["id"] for r in rows})
+    no_inst = sorted(r["id"] for r in rows if r.get("use") == "machine" and r["id"] not in named)
+    return no_row, no_inst
+
+
+def _read_date(s):
+    try:
+        return date.fromisoformat((s or "").strip())
+    except ValueError:
+        return None
+
+
+def order_point(guides_skeleton, runs=None, today=None, asm=None, pending=..., bom_check=None):
+    """OP-8 to OP-11 of ADR-0023, as far as files (and, given `runs`, the CI runs at one commit, and given `asm`,
+    cad's manifest) can show them. Returns [(line, state, reason)], state one of MET, NOT, HAND.
+    `pending` and `bom_check` (the --check exit code) replace what the files say; the self-test uses them."""
     import subprocess
     today = today or date.today()
     out = []
 
-    # OP-8 (T-0120's amendment): build_bom.py --check passes, "Not priced yet" is empty, no price older than 30 days.
+    # OP-8 (T-0120's amendment, T-0215): build_bom.py --check passes, "Not priced yet" is empty, no price older than
+    # 30 days, every row has a substitute; and ADR-0023's two mappings, which need cad's manifest: every bought
+    # instance maps to a row and every machine row to an instance. Without the manifest the line is at best by hand.
     rows = list(csv.DictReader((ROOT / "release" / "bom" / "bom.csv").open()))
     cutoff = today - timedelta(days=30)
-    old = [r["id"] for r in rows if not r.get("date_verified") or date.fromisoformat(r["date_verified"]) < cutoff]
+    old = [r["id"] for r in rows if not _read_date(r.get("date_verified")) or _read_date(r["date_verified"]) < cutoff]
     nosub = [r["id"] for r in rows if not (r.get("substitute") or "").strip()]
-    chk = subprocess.run([sys.executable, str(ROOT / "lanes" / "bom" / "build_bom.py"), "--check"],
-                         capture_output=True, text=True, cwd=ROOT)
-    pending = not_priced()
+    if bom_check is None:
+        bom_check = subprocess.run([sys.executable, str(ROOT / "lanes" / "bom" / "build_bom.py"), "--check"],
+                                   capture_output=True, text=True, cwd=ROOT).returncode
+    pending = not_priced() if pending is ... else pending
     why = []
-    if chk.returncode:
+    if not rows:
+        why.append("release/bom/bom.csv has no rows")
+    if bom_check:
         why.append("build_bom.py --check fails")
     if pending is None:
         why.append(f"no 'Not priced yet' table in {ORDER_PAGE}")
     elif pending:
         why.append(f"{len(pending)} decided lines not priced yet ({ORDER_PAGE})")
     if old:
-        why.append(f"{len(old)} of {len(rows)} rows read over 30 days ago, before {cutoff} "
+        why.append(f"{len(old)} of {len(rows)} rows read over 30 days ago, before {cutoff}, or with no readable date "
                    f"({', '.join(old[:5])}{' …' if len(old) > 5 else ''})")
     if nosub:
         why.append(f"{len(nosub)} rows with no substitute ({', '.join(nosub[:5])}{' …' if len(nosub) > 5 else ''})")
-    oldest = min((r["date_verified"] for r in rows if r.get("date_verified")), default=None)
-    out.append(("OP-8", NOT, "; ".join(why)) if why else
-               ("OP-8", MET, f"{len(rows)} rows, register matches, nothing unpriced; oldest price {oldest}, "
-                             f"stale after {date.fromisoformat(oldest) + timedelta(days=30)}"))
+    maps = manifest_rows(asm, rows) if asm is not None else None
+    if asm is not None and maps is None:
+        why.append("cad's manifest cannot be read for bought parts, so neither mapping is checked")
+    elif maps:
+        no_row, no_inst = maps
+        if no_row:
+            why.append(f"{len(no_row)} bought parts in the manifest map to no row ({', '.join(no_row[:5])}"
+                       f"{' …' if len(no_row) > 5 else ''})")
+        if no_inst:
+            why.append(f"{len(no_inst)} machine rows map to no manifest instance ({', '.join(no_inst[:5])}"
+                       f"{' …' if len(no_inst) > 5 else ''})")
+    oldest = min((r["date_verified"] for r in rows if _read_date(r.get("date_verified"))), default=None)
+    if why:
+        out.append(("OP-8", NOT, "; ".join(why)))
+    elif asm is None:
+        out.append(("OP-8", HAND, f"{len(rows)} rows, register matches, nothing unpriced; NOT checked without cad's "
+                                  "manifest (--assembly): every bought instance maps to a row, every machine row to "
+                                  "an instance"))
+    else:
+        out.append(("OP-8", MET, f"{len(rows)} rows, register matches, nothing unpriced, manifest and rows map both "
+                                 f"ways; oldest price {oldest}, stale after {_read_date(oldest) + timedelta(days=30)}"))
 
     # OP-9: the print plan names every P- ID once; release/print/ holds print files.
     plan = ROOT / "release" / "print" / "print-plan.md"
@@ -229,6 +280,18 @@ def order_point(guides_skeleton, runs=None, today=None):
     return out
 
 
+def ties():
+    """Check 5 (T-0161): values that must equal a threshold. Returns [(name, threshold, config, ok)]."""
+    th = (ROOT / "lanes" / "qa" / "thresholds.md").read_text()
+    cfg = (ROOT / "simulation" / "klipper" / "config" / "machine.cfg").read_text()
+    m_th = re.search(r"^\| TH-H1 \|[^|]*\| \*\*(\d+(?:\.\d+)?) mm\*\*", th, re.M)
+    probe = re.search(r"^\[probe\]\n(.*?)(?=^\[)", cfg, re.M | re.S)
+    m_cfg = probe and re.search(r"^samples_tolerance:\s*(\d+(?:\.\d+)?)\s*$", probe.group(1), re.M)
+    a = float(m_th.group(1)) if m_th else None
+    b = float(m_cfg.group(1)) if m_cfg else None
+    return [("samples_tolerance = TH-H1", a, b, a is not None and b is not None and abs(a - b) < 1e-9)]
+
+
 def skeleton_guides():
     out = []
     for g in ("ASSEMBLY.md", "SETUP.md", "USER_MANUAL.md"):
@@ -272,6 +335,11 @@ def main():
     for line, state, why in order_point(skeleton_guides()):
         print(f"  {line}: {state.upper() if state == NOT else state} — {why}")
 
+    print("\n## 5. Ties between a threshold and the firmware (T-0161)")
+    for name, a, b, ok in ties():
+        print(f"  {'ok' if ok else 'FAIL'}: {name}: thresholds.md {a} mm, machine.cfg {b} mm")
+        failed |= not ok
+
     print("\nresult: " + ("FAIL" if failed else "ok"))
     return 1 if failed else 0
 
@@ -283,7 +351,8 @@ def self_test():
     import tempfile
     real = ROOT
     tmp = Path(tempfile.mkdtemp())
-    for d in ("release", "human/bench", "docs/decisions", "tasks", "lanes", "sync/runs", "meta", "human"):
+    for d in ("release", "human/bench", "docs/decisions", "tasks", "lanes", "sync/runs", "meta", "human",
+              "simulation/klipper/config"):
         if (real / d).exists() and not (tmp / d).exists():
             shutil.copytree(real / d, tmp / d)
     ROOT = tmp
@@ -303,6 +372,26 @@ def self_test():
         # OP-8: the 30-day rule and the not-priced table are read
         op = dict((k, (st, w)) for k, st, w in order_point([], today=date(2099, 1, 1)))
         assert op["OP-8"][0] == NOT and "over 30 days" in op["OP-8"][1], op["OP-8"]
+        # T-0215: XML, G-code, SVG, JavaScript and suffix-less files, and five-digit IDs
+        for name, body in (("a.xml", "<p>S-0901</p>"), ("a.gcode", "; part P-0902"), ("a.svg", "<text>F-0903</text>"),
+                           ("a.js", "const p = 'S-0904';"), ("Makefile", "part S-0905"), ("b.md", "S-12345")):
+            (tmp / "release" / name).write_text(body)
+        assert {"S-0901", "P-0902", "F-0903", "S-0904", "S-0905", "S-12345"} <= set(unknown_ids()[0]), unknown_ids()[0]
+        # T-0215 OP-8: an emptied "Not priced yet" table (UNPRICED = [] and a rebuild) does not make OP-8 met by
+        # itself: without the manifest it is by hand, and a manifest whose parts map to no row is not met
+        bom = tmp / "release" / "bom" / "bom.csv"     # every row fresh and with a substitute, so only OP-8's mappings are left
+        rows = list(csv.DictReader(bom.open()))
+        with bom.open("w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows({**r, "date_verified": "2026-12-09", "substitute": r["substitute"] or "any"} for r in rows)
+        op = dict((k, (st, w)) for k, st, w in order_point([], today=date(2026, 12, 9), pending=[], bom_check=0))
+        assert op["OP-8"][0] == HAND and "NOT checked without" in op["OP-8"][1], op["OP-8"]
+        asm = {"instances": [{"part": "m"}], "parts": {"m": {"kind": "bought", "model": {"bom_id": "S-77777"}}}}
+        op = dict((k, (st, w)) for k, st, w in order_point([], today=date(2026, 12, 9), pending=[], asm=asm, bom_check=0))
+        assert op["OP-8"][0] == NOT and "map to no row" in op["OP-8"][1] and "machine rows map to no" in op["OP-8"][1], op["OP-8"]
+        op = dict((k, (st, w)) for k, st, w in order_point([], today=date(2026, 12, 9), pending=[], asm={"instances": [], "parts": {}}, bom_check=0))
+        assert op["OP-8"][0] == NOT and "cannot be read" in op["OP-8"][1], op["OP-8"]
         tasks = {"T-9999": {"status": "done", "lane": "qa", "claimed_by": "R-20991231-2359-worker-T-9999"},
                  "T-9998": {"status": "review", "lane": "qa", "claimed_by": "R-20991231-2359-worker-T-9999"},
                  "T-9997": {"status": "todo", "lane": "qa", "claimed_by": ""}}
@@ -316,6 +405,11 @@ def self_test():
         (tmp / "sync" / "runs" / "R-20991231-2359-worker-T-9999.md").write_text("x")
         probs = task_records({"T-9999": tasks["T-9999"]})
         assert probs == [], probs
+        # T-0161: the samples_tolerance tie holds now and fails when the firmware drifts from TH-H1
+        assert all(ok for *_, ok in ties()), ties()
+        c = tmp / "simulation" / "klipper" / "config" / "machine.cfg"
+        c.write_text(re.sub(r"(?m)^samples_tolerance:.*$", "samples_tolerance: 0.05", c.read_text()))
+        assert not any(ok for *_, ok in ties()), "a samples_tolerance unlike TH-H1 was not caught"
     finally:
         ROOT = real
         shutil.rmtree(tmp)

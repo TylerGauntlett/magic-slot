@@ -8,7 +8,7 @@ priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [cad/parts/, cad/assembly.py, cad/tests/, demo/, lanes/cad/findings/T-0182.md]
+outputs: [cad/parts/, cad/assembly.py, cad/tests/, demo/, lanes/cad/findings/T-0182.md, simulation/blueprint/collide.py]
 claimed_by: R-20261209-1616-worker-T-0182
 ---
 
@@ -38,3 +38,7 @@ T-0165 re-placed the four items of Amendment 4 that failed review, in a section 
 - The starter and add-on column (T-0167); work on what is on `main` and say what T-0167 must carry over
 
 Created by R-20261206-0448-synth (2026-12-06).
+
+## Amendment (R-20261209-1642-synth, 2026-12-09)
+
+- **From T-0135 (merged):** the collision sweep lists the three concept tray switches (`tray-switch-28`, `-29`, `-30`) as accepted conflicts with a held card, owned by this task. When they leave `demo/components.json` or move, delete the three `held card` lines of `ACCEPTED` in `simulation/blueprint/collide.py` in the same pull request, or the `collide` job fails and says which line (that is what happened to T-0135 itself when T-0134 removed the springs). This applies to a run already in progress: merge `main` before release.

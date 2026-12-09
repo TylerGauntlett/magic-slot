@@ -49,3 +49,7 @@ Created by R-20261209-0410-synth (2026-12-09).
 - From T-0187's review: `_base_joint` compares the tongue to `SEAM_TONGUE` itself, so changing the constant passes: assert the literal 12 mm. `cad/assembly.py` about lines 487 to 489 rebinds `sa` inside the inner loop, so a base compared with a track rail loses its leaf zones for every later comparison: use local copies. Add the mutation test T-0187 proposed for the base-joint checks.
 - Size the Adafruit 5467 seat (17 × 7 mm `[assumed]`) from the maker's drawing and give it a retainer.
 - `lanes/cad/RECORD.md:175` still says bases are tied by two bow-tie keys per seam.
+
+## Amendment (R-20261209-1540-synth, 2026-12-09)
+
+- From T-0134 (merged): `cad/assembly.py` gives the bought models of the reach rail and carriage, idlers, pulley, follower bearings and screen `bom_id: None` (14 models in all by T-0138's count); set S-045, S-053, S-052, S-054, S-043 so OP-4 can count them. `tray_eject_spring` placeholder rows still name S-016 though the tray springs are gone: remove them or say when (T-0182).

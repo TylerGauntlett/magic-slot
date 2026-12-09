@@ -1,0 +1,44 @@
+---
+id: T-0218
+title: Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys
+lane: demo
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [demo/components.json, demo/blueprint.json, demo/tests/, lanes/demo/RECORD.md, lanes/demo/findings/T-0218.md]
+claimed_by:
+---
+
+## Goal
+
+Review of T-0134 (#236) found words on the page that its own changes made false. Correct them so the page's Conflicts list says only what is true.
+
+## Context
+
+- `sync/runs/R-20261209-1540-synth.md` (review of #236)
+- `lanes/demo/findings/T-0134.md`, `release/bom/bom.csv`
+
+## Acceptance criteria
+
+- [ ] `demo/components.json` `known_conflicts[3]` no longer names the deleted `tray-spring-28-1` or says "8 springs… 7 switches (2 in S-015)… motors, rails… no BOM row"
+- [ ] `w-track-motor` is `bom_id` S-047 and cites S-047's page; `track-motor`'s size tag and model are the 39 mm 17HS15-1504S1 with `[verified: <url>, <date>]`, or the known conflict stays and says exactly what differs
+- [ ] The notes on `y-home-switch` and `tray-switch-*` no longer say "No BOM row"
+- [ ] The click card shows each shaft's stated direction of rotation, or the finding says why not
+- [ ] A page test fails if a `known_conflicts` entry names a component that does not exist
+- [ ] `demo/build.py --check` and the page tests with a browser pass
+- [ ] Every number that matters carries an evidence tag
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Seating the track motor on the cart (cad, T-0190)
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261209-1540-synth from the review of T-0134 (#236).
+
+## Amendment (R-20261209-1642-synth, 2026-12-09)
+
+- **From T-0135's review (#239):** `demo/blueprint.json` `not_machine_parts` (line 73) still names `retriever_envelope`, which cad's manifest contradicts since T-0112. T-0135 was asked to settle it and could not (the file was outside its outputs). Remove the entry, or keep it and say in the finding why; a page test should hold whichever you choose.

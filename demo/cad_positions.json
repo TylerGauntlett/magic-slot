@@ -28,13 +28,6 @@
    "instance": "track_idler",
    "overlap_mm": 4.0,
    "what": "cad's placeholder track_idler lies in the path of the retriever's reach motor (along the track and the lift) by 4.0 mm"
-  },
-  {
-   "envelope": "beam band",
-   "fidelity": "designed",
-   "instance": "display_cable",
-   "overlap_mm": 36.195,
-   "what": "cad's designed display_cable lies in the path of the retriever's beam band (along the track and the lift) by 36.195 mm"
   }
  ],
  "envelopes": {
@@ -761,7 +754,65 @@
    "kind": "bought",
    "moves_with": null,
    "note": "457 mm flat cable, display to the Pi's DSI socket (ICD-02 section 5); drawn along its route: slot, inside of the tower front left of the well, tower base, the side port, the Pi; 377 mm of route with the bends, 80 mm folded in the tower base",
-   "part": "display_cable"
+   "part": "display_cable",
+   "pieces": [
+    [
+     -99.0,
+     -18.0,
+     62.0,
+     -52.0,
+     -17.0,
+     78.0
+    ],
+    [
+     -99.0,
+     -18.0,
+     69.5,
+     -83.0,
+     6.0,
+     70.5
+    ],
+    [
+     -99.0,
+     5.0,
+     -21.0,
+     -83.0,
+     6.0,
+     70.5
+    ],
+    [
+     -99.0,
+     5.0,
+     -21.0,
+     -83.0,
+     76.0,
+     -20.0
+    ],
+    [
+     -99.0,
+     60.0,
+     -21.0,
+     29.0,
+     76.0,
+     -20.0
+    ],
+    [
+     13.0,
+     60.0,
+     -21.0,
+     29.0,
+     99.0,
+     -20.0
+    ],
+    [
+     13.0,
+     98.0,
+     -28.0,
+     29.0,
+     99.0,
+     -20.0
+    ]
+   ]
   },
   "drop_bracket": {
    "box": [

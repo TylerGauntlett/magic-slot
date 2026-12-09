@@ -1,6 +1,6 @@
 # ICD-06: Vision — picture in, identification out; capture geometry and lighting
 
-Status: Draft (T-0023, 2026-12-04; frozen at G2) · Owner lane: `vision` · Consumer lanes: `app`, `elec`, `mech`, `cad`, `qa`
+Status: Draft (T-0023, 2026-12-04; frozen at G2). **Not yet ready to freeze: section 1 waits on T-0208** (the station, its lights and tolerances); sections 2 to 5 agree with the code (T-0181) · Owner lane: `vision` · Consumer lanes: `app`, `elec`, `mech`, `cad`, `qa`
 
 Drafted by `sys` from ADR-0006, ADR-0013 and findings T-0016, T-0017 and T-0058. No real photograph has been taken:
 B-001 does that. `vision` owns this file from here on.
@@ -24,8 +24,9 @@ fetched by the install and by an update the user starts (section 5; `docs` write
 | Lens to card face | 110 mm (fallback lens: 60 mm) | [derived] ADR-0006 |
 | Clear depth below the card | 125 mm (fallback: 75 mm) | [derived] ADR-0013 |
 | Orientation | Card's long side along the sensor's long side | [assumed] choice of ADR-0006 |
-| Field at the card | 143 × 82 mm; about 31.5 pixels per mm | [derived] ADR-0006 |
+| Field at the card | About 146 × 82 mm at about 31.5 pixels per mm, square pixels: 4608 × 2592 px with the focal length taken from the 41° vertical field. (ADR-0006's 143 mm came from the 66° horizontal figure, which would give 32.3 px/mm across; the two datasheet angles are rounded differently, 2.5 %, and B-001 measures the real one) | [derived] ADR-0006 and `simulation/camera/camera.py` (`F_PX`); T-0208 restates it for the station as decided |
 | Card position | Centred within ±5 mm; height within ±2.5 mm of the same value every time | [assumed] ADR-0006 |
+| Card rotation and tilt | Turned within ±2.0° in the card's plane; tilted within ±1.5° about either card axis | [assumed]: the ranges the synthetic camera draws from (`simulation/camera/camera.py`, `Degradation.yaw_deg`, `tilt_deg`) and its accuracy runs were scored on; B-001 part A measures them |
 | Focus | Fixed lens position, about 9.1 dioptres at 110 mm, set once at calibration; no autofocus per picture | [derived] ADR-0006 |
 | Lights | Two 100 mm strips of 5 V, 4000 K, CRI ≥ 90 LED (S-004), parallel to the card's long edges, 60 mm either side of the lens axis and 40 mm below the card, behind a diffuser | [derived] ADR-0006 |
 | Background and shroud | **Round the card in the picture: one matte mid-grey (section 1a).** Matte black only for what faces up at the card from below it (what the glossy card mirrors into the lens). A black background cut name accuracy from 99.3 % to 92.0 % on stand-ins (finding T-0017) and to 93.5 % on real images | real-image figure [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47286504729, 2026-12-04] finding T-0058; section 1a's figures [assumed] (synthetic, `lanes/vision/BACKGROUND-SWEEP.md`) |
@@ -60,24 +61,49 @@ one is `elec`'s and `cad`'s (T-0088, T-0061); B-001 part A measures the real str
 
 ### 2. Identification call
 
-In-process on the Pi (a Python call from the service; `software/recognition` today prints the same record as one JSON line per photo).
+In-process on the Pi: the service calls `recog.Vision(camera, index).identify()` (ADR-0008's `Vision` port: `identify`
+of `camera.capture()`), or `recog.Index.identify(picture)` when it already holds the picture, then `.record()`.
+`software/recognition/cli.py identify` prints the same record as one JSON line per photo, with `photo` (the file name)
+in front.
 
-Input: one picture as captured (JPEG or array), no cropping or straightening required of the caller.
+Input: one picture as captured, an H × W × 3 array of 8-bit BGR, at least 64 px a side
+(`recog.check_picture`); no cropping or straightening required of the caller.
 
-Output:
+Output: one record with exactly these fields, in this order (`recog.RECORD_FIELDS`, `Result.record()`). The second
+column is where the in-process `Result` keeps each value; `software/recognition/test_icd06.py` reads this table and
+fails if either column differs from the code.
 
-| Field | Type | Meaning |
-| --- | --- | --- |
-| `outcome` | `"exact"`, `"name_only"`, `"none"` | **New in this draft** (section 3). `exact`: printing identified. `name_only`: the card name is trusted, the printing is a best guess. `none`: nothing trustworthy |
-| `id` | Scryfall id or null | The best printing; ICD-05's `scryfall_id` |
-| `name`, `set`, `collector_number` | text or null | Of that printing |
-| `confident` | boolean | As today: the pipeline's own flag. Equals `outcome == "exact"` once section 3 is implemented |
-| `confidence` | number 0 to 1 | **A ranking aid, not a probability** (finding T-0017). Compare it only with thresholds `vision` publishes; never show it as a percentage |
-| `reason` | text | Why it is not confident, for the review screen |
-| `candidates` | list of Scryfall ids (text) | The printings the card may be, **best guess first and the best guess included**; `[id]` alone when the printing is certain. For the review screen; the service stores the list as JSON (ICD-05). *Corrected 2026-12-06 (T-0097): this row said a list of `{id, name, set, collector_number}` objects; the code (`software/recognition/recog.py`, `Result.candidates`) returns bare ids, as finding T-0073 records. The service accepts either form.* |
-| `hash_distance`, `seconds` | numbers | Diagnostics |
+| Field | On `Result` | Type | Meaning |
+| --- | --- | --- | --- |
+| `outcome` | `outcome` | `"exact"`, `"name_only"`, `"none"` | `exact`: printing identified. `name_only`: the card name is trusted, the printing is a best guess. `none`: nothing trustworthy (section 3) |
+| `id` | `card_id` | Scryfall id or null | The best printing; ICD-05's `scryfall_id` |
+| `name`, `set`, `collector_number` | `name`, `set`, `collector_number` | text or null | Of that printing |
+| `confident` | `confident` | boolean | The printing is certain; always equal to `outcome == "exact"` |
+| `name_confident` | `name_confident` | boolean | The name is certain; always equal to `outcome != "none"` |
+| `confidence` | `confidence` | number 0 to 1 | **A ranking aid, not a probability** (finding T-0017). Compare it only with thresholds `vision` publishes; never show it as a percentage |
+| `reason` | `reason` | text | Why it is or is not trusted, for the review screen |
+| `candidates` | `candidates` | list of Scryfall ids (text) | The printings the card may be, **best guess first and the best guess included**; `[id]` alone when the printing is certain. For the review screen; the service stores the list as JSON (ICD-05). *Corrected 2026-12-06 (T-0097): this row said a list of `{id, name, set, collector_number}` objects; the code returns bare ids, as finding T-0073 records. The service accepts either form.* |
+| `hash_distance` | `distance` | integer, bits of 256, or null | Diagnostic: hash distance of the chosen printing |
+| `seconds` | `timings` (summed) | number | Diagnostic: time spent finding, hashing and reading the card |
 
-A camera or pipeline failure is reported as `outcome: "none"` with a `reason`, never as an exception the service must guess about.
+#### When it fails
+
+The rule, stated here only:
+
+1. **Unsure is an answer.** For every picture, `identify` returns a record. When it cannot trust the printing it
+   says `name_only`; when it cannot trust the name, or finds no card (an empty station, the lights off), `none`;
+   in both cases with a `reason`. The service files `name_only` for review and sends `none` to the reject tray
+   (section 3).
+2. **A failed capture is not an answer.** If the camera raises, times out or returns something that is not a picture
+   (input rule above), `identify` raises `recog.CaptureError` and returns nothing. The service stops in `FAULT` with
+   cause `sensor_failed` (ICD-04, `detail.sensor: "camera"`) and **the card stays on the cup**; it is not sent to
+   the reject tray (finding T-0156). `Vision.identify` chains whatever the camera raised as the error's
+   `__cause__`; a cancellation (`asyncio.CancelledError`) passes through unchanged, for the service's `cancelled`
+   cause. The CLI prints such a photo as `photo` and `error` only and exits with status 1.
+3. **A pipeline that breaks on a good picture is an answer, with its reason.** If recognition itself raises on a
+   picture that passed the input rule (a bug, a broken OCR install), `identify` returns `outcome: "none"` with a
+   `reason` that begins `recognition failed:` and names the error, so the card goes to the reject tray and the
+   person sees why. Nothing else raises.
 
 ### 3. What "confident" may be trusted for
 
@@ -115,8 +141,8 @@ by the replaced rule:
 
 | Quantity | Limit | Tag |
 | --- | --- | --- |
-| Picture | 2 s or less | [assumed] B-001 A7 |
-| Identification on the Pi 4 | 3 s mean or less | [assumed] B-001 B5; 149 ms measured on x86-64, not a Pi (finding T-0017) |
+| Picture | 2 s or less, mean (TH-R4) | [assumed] B-001 A7 |
+| Identification on the Pi 4 | 3 s mean or less, 6 s for the slowest card (TH-R4) | [assumed] B-001 B5, `lanes/qa/thresholds.md` TH-R4; 149 ms measured on x86-64, not a Pi (finding T-0017) |
 | Index on disk | 10.9 MB for 102,848 faces (hashes 3.3 MB of it) | [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47404038115, 2026-12-04] (finding T-0074) |
 | Index in memory, loaded | Format 1: about 103 MB resident (176 MB with the process), peak 300 MB while loading. Format 2 (section 5): 40 MB or less, peak 80 MB or less | format 1 [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47606391664, 2026-12-06]; format 2 limits [assumed], measured by the task that writes it |
 | Index build, delivery, refresh | Section 5 | — |
@@ -143,7 +169,9 @@ printing in Scryfall's Default Cards, with the fields that tell printings apart 
 
 ## Verification
 
-- CI: `software/recognition` tests; the `vision-real` workflow on real Scryfall images (finding T-0058).
+- CI: `software/recognition` tests, among them `test_icd06.py`, which reads section 2's table and holds it and the
+  failure rule to the code, through the synthetic station camera; the `vision-real` workflow on real Scryfall images
+  (finding T-0058).
 - Background (section 1a): `python3 lanes/vision/background_sweep.py` on stand-in cards (`lanes/vision/BACKGROUND-SWEEP.md`);
   on the real station, B-001 part A photographs the empty station and reads the window's median, spread and the strip
   at the card's edge.
@@ -162,3 +190,11 @@ printing in Scryfall's Default Cards, with the fields that tell printings apart 
   install, updated monthly in CI and on the Pi when the user asks; format 2 by columns); section 4's index rows point to
   it. The code does not yet crop to the window, find the card against the empty station or read format 2: finding
   T-0108 proposes the tasks.
+- 2026-12-09, T-0181 (`vision`): section 2 rewritten against the code. The record's fields are the code's
+  (`recog.RECORD_FIELDS`; `name_confident` added, which the CLI already printed; `hash_distance` and `seconds` split
+  into two rows), with the in-process `Result` name beside each, and a test reads the table. The failure rule is
+  stated once ("When it fails"): unsure is an answer; a failed capture raises `recog.CaptureError` and the service
+  stops in `FAULT` (`sensor_failed`) with the card held (T-0156), replacing "a camera failure is `outcome: "none"`";
+  a pipeline error on a good picture is `none` with its reason. Section 1: the field is about 146 × 82 mm at
+  31.5 px/mm; rotation and tilt tolerances added `[assumed]`. Section 4: the 6 s slowest-card limit. Status names
+  what is left: section 1 (T-0208).
