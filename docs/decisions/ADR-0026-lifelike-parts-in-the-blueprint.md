@@ -35,7 +35,10 @@ release asset is reproducible from source in this repository.
 
 1. **Method.** Each bought part is a small build123d program in `cad/bought/<model>.py`, built from the dimensions
    its maker publishes. Each dimension is a named constant with its tag: `[verified: <url>, <date>]` with the page's
-   words, or `[assumed]` with the reason. Nothing is recalled. The file states what it leaves out because no page
+   words, or `[assumed]` with the reason. Nothing is recalled: a figure no page read gives is `[assumed]`, and where the
+   pages read are another maker's than the register's part (the 2020 V-slot section is drawn from Alux's and Systeal's
+   drawings, not from S-023's seller; corrected by T-0134), the model says so and that the bought part matches is
+   `[assumed]`. The file states what it leaves out because no page
    read gives it. Where a maker offers a STEP file, a CI job may fetch it to measure a dimension the pages do not
    state (ladder rung 2); the file itself is neither committed nor published.
 2. **How much detail.** A model has the part's real outline at real size, every feature that meets another part
