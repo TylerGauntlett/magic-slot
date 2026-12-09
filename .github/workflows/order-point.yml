@@ -1,0 +1,88 @@
+name: order point
+# ADR-0023's order point at one commit (T-0138). Run by hand: Actions → "order point" → Run workflow.
+#
+# Seven of the hardware gate's workflows run only when their own files change, so a commit of main seldom has them
+# all. This job makes one commit carry every one: it points a throwaway branch `op/<sha12>` at the commit, dispatches
+# each gate workflow on that branch (so path filters do not apply, and main-only jobs such as demo's pictures,
+# deploy and prune do not run), waits for them, then prints OP-1 to OP-14 with `meta/order_point.py` against those
+# runs and cad's manifest from the same commit. The summary of this run is what the synthesizer cites to declare the
+# order point (ADR-0023 decision 5); the artifact keeps it.
+#
+# GITHUB_TOKEN may dispatch workflows (workflow_dispatch is the exception to "a token's events start no runs").
+# Creating the branch with it starts no push workflow. The branch is deleted at the end, pass or fail.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit SHA or branch to check (default: the head of main)"
+        required: false
+        default: main
+permissions:
+  contents: write   # create and delete the throwaway branch op/<sha12>
+  actions: write    # dispatch the gate's workflows; read their runs and artifacts
+concurrency:
+  group: order-point
+  cancel-in-progress: false
+jobs:
+  order-point:
+    name: OP-1 to OP-14 at one commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300     # vision real alone may take 90 + 120 min when its caches are cold
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The commit
+        id: c
+        run: |
+          sha="$(git rev-parse HEAD)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "branch=op/${sha:0:12}" >> "$GITHUB_OUTPUT"
+          echo "Checking $sha ($(git log -1 --format='%s' | cut -c1-80))"
+      - name: Throwaway branch at the commit
+        run: |
+          gh api -X DELETE "repos/$REPO/git/refs/heads/${{ steps.c.outputs.branch }}" 2>/dev/null || true
+          gh api "repos/$REPO/git/refs" -f ref="refs/heads/${{ steps.c.outputs.branch }}" -f sha="${{ steps.c.outputs.sha }}" > /dev/null
+      - name: Dispatch every gate workflow on it
+        run: |
+          for wf in board.yml demo.yml sim-twin.yml sim-klipper.yml service.yml vision-real.yml sim-e2e.yml \
+                    fw-board.yml fw-pi-install.yml; do
+            if gh api -X POST "repos/$REPO/actions/workflows/$wf/dispatches" -f ref="${{ steps.c.outputs.branch }}"; then
+              echo "dispatched $wf"
+            else
+              echo "::warning::$wf could not be dispatched at this commit (no workflow_dispatch trigger in it?)"
+            fi
+          done
+      - name: Wait for them (polls once a minute)
+        run: |
+          sleep 30
+          python3 meta/order_point.py --collect "${{ steps.c.outputs.sha }}" "${{ steps.c.outputs.branch }}" runs.json
+      - name: cad's manifest from the same commit (demo's cad job built it)
+        continue-on-error: true
+        run: |
+          id="$(python3 -c "import json; print(json.load(open('runs.json'))['runs'].get('demo.yml', {}).get('id', ''))")"
+          [ -n "$id" ] && gh run download "$id" -R "$REPO" -n blueprint -D cad/out/blueprint
+      - name: OP-1 to OP-14
+        run: |
+          set -o pipefail
+          python3 meta/order_point.py --runs runs.json --assembly cad/out/blueprint/assembly.json --json order-point.json \
+            | tee order-point.md
+          cat order-point.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: order-point
+          path: |
+            order-point.md
+            order-point.json
+            runs.json
+      - name: Delete the throwaway branch
+        if: always()
+        run: gh api -X DELETE "repos/$REPO/git/refs/heads/${{ steps.c.outputs.branch }}" || true

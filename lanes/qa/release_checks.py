@@ -11,10 +11,16 @@ Reports what stands between `release/` and an honest release, and fails only whe
   3. Task records: a task at `review` or `done` must have its finding (`lanes/<lane>/findings/<id>.md`) and its run
      log (`sync/runs/<claimed_by>.md`, or `<claimed_by>-<id>.md`), and no two tasks may share a run id. Tasks that
      broke these rules before the check existed are listed in EXCEPTIONS with the reason.
-  4. ADR-0023's order-point lines OP-8 to OP-11: met or not, with the reason (T-0138 builds all fourteen on this).
+  4. ADR-0023's order-point lines OP-8 to OP-11: met, not met with the reason, or by hand (`meta/order_point.py`
+     prints all fourteen on this, T-0138).
 
-Checks 1 and 2 fail only when a count rises above BASELINE: lowering a count is progress, so lower the baseline in
-the same pull request. Check 3 fails on any new violation. Check 4 never fails: the release is honestly unfinished.
+Check 1 fails only when the count rises above BASELINE: lowering it is progress, so lower the baseline in the same
+pull request. Check 2 fails on any unknown ID that is not in BASELINE's set, so one unknown ID cannot be swapped for
+another (T-0138); remove an ID from the set when its row lands. Check 3 fails on any new violation. Check 4 never
+fails: the release is honestly unfinished.
+
+Matching (T-0138): evidence tags in any case (`[Assumed]` counts); part IDs of three or four digits (`S-1234`);
+the text files read are those in TEXT_SUFFIXES, which include YAML, TOML and HTML.
 
 Run: python3 lanes/qa/release_checks.py          (exit 1 when a check fails)
      python3 lanes/qa/release_checks.py --test   (self-test on scratch copies)
@@ -34,7 +40,8 @@ import board  # noqa: E402
 # A pull request that lowers a count lowers the number here; one that raises it fails.
 # 16 = the 13 counted by T-0114, one in the register (S-054, T-0102) and two in STYLE.md (T-0116), all three in
 # review beside T-0114 and merged in the same synthesizer run (R-20261209-0523-synth).
-BASELINE = {"assumed": 16, "unknown_ids": 1}
+# T-0138: unknown IDs are a set, not a count; S-019 is B-002's "S-019 (the T-0060 head)", a register row not yet written.
+BASELINE = {"assumed": 16, "unknown_ids": {"S-019"}}
 
 # Tasks that broke the record rules before they were checked, and why (T-0114). Never add a new one to pass CI:
 # fix the task file or write the missing log.
@@ -53,15 +60,17 @@ SHARED_RUN_IDS = {
     "R-20261205-0126-worker": {"T-0081", "T-0091"},
 }
 
-ASSUMED = re.compile(r"\[[^\]\n]*\bassumed\b[^\]\n]*\]")
-PART_ID = re.compile(r"\b([SPF])-(\d{3})[a-z]?\b")
-P_ROW = re.compile(r"^\|\s*(P-\d{3})\s*\|", re.M)
+ASSUMED = re.compile(r"\[[^\]\n]*\bassumed\b[^\]\n]*\]", re.I)
+PART_ID = re.compile(r"\b([SPF])-(\d{3,4})[a-z]?\b")
+TEXT_SUFFIXES = (".md", ".csv", ".txt", ".cfg", ".config", ".env", ".sh", ".py", ".json",
+                 ".yaml", ".yml", ".toml", ".html", ".ini", ".service", ".conf")
+P_ROW = re.compile(r"^\|\s*(P-\d{3,4})\s*\|", re.M)
 
 
 def text_files(*dirs):
     for d in dirs:
         for p in sorted((ROOT / d).rglob("*")):
-            if p.is_file() and p.suffix in (".md", ".csv", ".txt", ".cfg", ".config", ".env", ".sh", ".py", ".json"):
+            if p.is_file() and p.suffix.lower() in TEXT_SUFFIXES:
                 yield p
 
 
@@ -121,33 +130,103 @@ def task_records(tasks=None):
     return problems
 
 
-def order_point(guides_skeleton):
-    """OP-8 to OP-11 of ADR-0023, as far as files can show them. Returns [(line, met, reason)]."""
+MET, NOT, HAND = "met", "not met", "by hand"
+ORDER_PAGE = "human/orders/order-03-one-order.md"
+
+
+def not_priced():
+    """Rows of the one order's "Not priced yet" table (T-0120): decided lines with no read price."""
+    page = ROOT / ORDER_PAGE
+    if not page.exists():
+        return None
+    sect = page.read_text().split("## Not priced yet", 1)
+    if len(sect) < 2:
+        return None
+    body = sect[1].split("\n## ", 1)[0]
+    rows = [l for l in body.splitlines() if l.startswith("|") and not re.match(r"\|\s*(What|-+)\s*\|", l)]
+    return [r.strip("|").split("|")[0].strip() for r in rows]
+
+
+def order_point(guides_skeleton, runs=None, today=None):
+    """OP-8 to OP-11 of ADR-0023, as far as files (and, given `runs`, the CI runs at one commit) can show them.
+    Returns [(line, state, reason)], state one of MET, NOT, HAND."""
+    import subprocess
+    today = today or date.today()
+    out = []
+
+    # OP-8 (T-0120's amendment): build_bom.py --check passes, "Not priced yet" is empty, no price older than 30 days.
     rows = list(csv.DictReader((ROOT / "release" / "bom" / "bom.csv").open()))
-    cutoff = date.today() - timedelta(days=30)
+    cutoff = today - timedelta(days=30)
     old = [r["id"] for r in rows if not r.get("date_verified") or date.fromisoformat(r["date_verified"]) < cutoff]
     nosub = [r["id"] for r in rows if not (r.get("substitute") or "").strip()]
-    machine = [r["id"] for r in rows if "machine" in (r.get("used_in") or "").lower()]
-    op8 = []
+    chk = subprocess.run([sys.executable, str(ROOT / "lanes" / "bom" / "build_bom.py"), "--check"],
+                         capture_output=True, text=True, cwd=ROOT)
+    pending = not_priced()
+    why = []
+    if chk.returncode:
+        why.append("build_bom.py --check fails")
+    if pending is None:
+        why.append(f"no 'Not priced yet' table in {ORDER_PAGE}")
+    elif pending:
+        why.append(f"{len(pending)} decided lines not priced yet ({ORDER_PAGE})")
     if old:
-        op8.append(f"{len(old)} of {len(rows)} rows verified over 30 days ago ({', '.join(old[:5])}{' …' if len(old) > 5 else ''})")
+        why.append(f"{len(old)} of {len(rows)} rows read over 30 days ago, before {cutoff} "
+                   f"({', '.join(old[:5])}{' …' if len(old) > 5 else ''})")
     if nosub:
-        op8.append(f"{len(nosub)} rows with no substitute")
-    op8.append(f"{len(machine)} of {len(rows)} rows name the machine in used_in; the manifest-to-row check and the "
-               "generated order are not built (T-0102, T-0120)")
+        why.append(f"{len(nosub)} rows with no substitute ({', '.join(nosub[:5])}{' …' if len(nosub) > 5 else ''})")
+    oldest = min((r["date_verified"] for r in rows if r.get("date_verified")), default=None)
+    out.append(("OP-8", NOT, "; ".join(why)) if why else
+               ("OP-8", MET, f"{len(rows)} rows, register matches, nothing unpriced; oldest price {oldest}, "
+                             f"stale after {date.fromisoformat(oldest) + timedelta(days=30)}"))
+
+    # OP-9: the print plan names every P- ID once; release/print/ holds print files.
     plan = ROOT / "release" / "print" / "print-plan.md"
-    op9 = "release/print/print-plan.md exists; names-every-P-ID-once is not checked yet" if plan.exists() \
-        else "no release/print/ and no print plan"
+    if not plan.exists():
+        out.append(("OP-9", NOT, "no release/print/print-plan.md and no print set in release/print/"))
+    else:
+        ids = P_ROW.findall(plan.read_text())
+        dup = sorted({i for i in ids if ids.count(i) > 1})
+        files = [p for p in (ROOT / "release" / "print").rglob("*") if p.suffix.lower() in (".3mf", ".stl", ".step")]
+        why = ([f"P- IDs named more than once: {', '.join(dup)}"] if dup else []) + \
+              ([] if files else ["no print files in release/print/ (cad builds them as an artifact only)"])
+        out.append(("OP-9", NOT, "; ".join(why)) if why else
+                   ("OP-9", HAND, f"plan names {len(ids)} P- IDs once each; check filament per part and the tools "
+                                  "the guides use are listed"))
+
+    # OP-10: firmware config loads and matches ICD-02 (fw-board); install on a clean Pi OS image (fw-pi-install);
+    # the Pi software's own install (release/software/).
+    why, hand = [], []
     fw = ROOT / "release" / "firmware"
-    have_install = any((ROOT / "release").rglob("install*.sh"))
-    op10 = (f"firmware folder {'present' if fw.exists() else 'missing'}; install script "
-            f"{'present' if have_install else 'missing (T-0158)'}; the pin-table and clean-image checks of "
-            "release/MANIFEST.md are not run here")
+    if not (fw / "install.sh").exists():
+        why.append("release/firmware/install.sh missing")
+    sw = ROOT / "release" / "software"
+    if not (sw.exists() and any(sw.glob("install*.sh"))):
+        why.append("no release/software/ install script: the catalog service's install (app, proposed)")
+    if runs is None:
+        hand.append("fw-board and fw-pi-install green at the commit")
+    else:
+        for wf in ("fw-board.yml", "fw-pi-install.yml"):
+            r = runs.get(wf) or {}
+            if r.get("conclusion") != "success":
+                why.append(f"{wf} {r.get('conclusion') or 'did not run'} at the commit {r.get('url', '')}".rstrip())
+        pi_os = [n for n in (runs.get("fw-pi-install.yml") or {}).get("jobs", {}) if re.search(r"pi os", n, re.I)]
+        if not pi_os:
+            why.append("fw-pi-install runs on Debian 13, not the Pi OS image (T-0213)")
+    out.append(("OP-10", NOT, "; ".join(why + hand)) if why else
+               ("OP-10", HAND if hand else MET, "; ".join(hand) or "both installs and the pin check green at the commit"))
+
+    # OP-11: three guides, none a skeleton, every part ID registered; then the narrower cold read (qa RECORD decision 3).
     guides = ["ASSEMBLY.md", "SETUP.md", "USER_MANUAL.md"]
     missing = [g for g in guides if not (ROOT / "release" / "guide" / g).exists()]
-    op11 = f"guides missing: {', '.join(missing)}; " if missing else ""
-    op11 += (f"skeleton: {', '.join(guides_skeleton)}; " if guides_skeleton else "") + "no cold read yet"
-    return [("OP-8", False, "; ".join(op8)), ("OP-9", False, op9), ("OP-10", False, op10), ("OP-11", False, op11)]
+    known, _ = register()
+    bad = sorted({f"{m.group(1)}-{m.group(2)}" for g in guides if (ROOT / "release" / "guide" / g).exists()
+                  for m in PART_ID.finditer((ROOT / "release" / "guide" / g).read_text())} - known)
+    why = ([f"guides missing: {', '.join(missing)}"] if missing else []) + \
+          ([f"skeleton: {', '.join(guides_skeleton)}"] if guides_skeleton else []) + \
+          ([f"part IDs in the guides with no row: {', '.join(bad)}"] if bad else [])
+    out.append(("OP-11", NOT, "; ".join(why + ["then the narrower cold read"])) if why else
+               ("OP-11", HAND, "the narrower cold read, lanes/qa/RECORD.md decision 3, at the commit"))
+    return out
 
 
 def skeleton_guides():
@@ -174,11 +253,12 @@ def main():
 
     unknown, source = unknown_ids()
     print(f"\n## 2. Part IDs under release/ and human/bench/ with no register row: {len(unknown)} "
-          f"(baseline {BASELINE['unknown_ids']}; P- IDs read from {source})")
+          f"(baseline {', '.join(sorted(BASELINE['unknown_ids']))}; P- IDs read from {source})")
     for pid, places in unknown.items():
         print(f"  {pid}: {', '.join(places)}")
-    if len(unknown) > BASELINE["unknown_ids"]:
-        print(f"FAIL: {len(unknown)} unknown IDs, more than the baseline {BASELINE['unknown_ids']}")
+    new = sorted(set(unknown) - BASELINE["unknown_ids"])
+    if new:
+        print(f"FAIL: unknown IDs not in the baseline: {', '.join(new)}")
         failed = True
 
     problems = task_records()
@@ -188,9 +268,9 @@ def main():
         print(f"  FAIL: {p}")
     failed |= bool(problems)
 
-    print("\n## 4. Order point, ADR-0023 OP-8 to OP-11 (reported, never fails)")
-    for line, met, why in order_point(skeleton_guides()):
-        print(f"  {line}: {'met' if met else 'NOT met'} — {why}")
+    print("\n## 4. Order point, ADR-0023 OP-8 to OP-11 (reported, never fails; all fourteen: meta/order_point.py)")
+    for line, state, why in order_point(skeleton_guides()):
+        print(f"  {line}: {state.upper() if state == NOT else state} — {why}")
 
     print("\nresult: " + ("FAIL" if failed else "ok"))
     return 1 if failed else 0
@@ -214,6 +294,15 @@ def self_test():
         assert len(assumed_values()) == base_a + 1, "a new [assumed] was not counted"
         assert set(unknown_ids()[0]) >= {"S-999", "P-998"}, "a new unknown ID was not found"
         assert len(unknown_ids()[0]) == base_u + 2
+        # T-0138's gaps: any case, YAML/TOML/HTML, four-digit IDs, and a swap is caught although the count holds
+        (tmp / "release" / "x.yaml").write_text("speed: 3 [Assumed]\npart: S-1234\n")
+        (tmp / "release" / "x.html").write_text("<p>[ASSUMED: CI] F-0042</p>")
+        assert len(assumed_values()) == base_a + 3, "a tag in another case or file type was missed"
+        assert {"S-1234", "F-0042"} <= set(unknown_ids()[0]), "a four-digit ID or a YAML/HTML file was missed"
+        assert set(unknown_ids()[0]) - BASELINE["unknown_ids"], "new IDs would not fail the set baseline"
+        # OP-8: the 30-day rule and the not-priced table are read
+        op = dict((k, (st, w)) for k, st, w in order_point([], today=date(2099, 1, 1)))
+        assert op["OP-8"][0] == NOT and "over 30 days" in op["OP-8"][1], op["OP-8"]
         tasks = {"T-9999": {"status": "done", "lane": "qa", "claimed_by": "R-20991231-2359-worker-T-9999"},
                  "T-9998": {"status": "review", "lane": "qa", "claimed_by": "R-20991231-2359-worker-T-9999"},
                  "T-9997": {"status": "todo", "lane": "qa", "claimed_by": ""}}
