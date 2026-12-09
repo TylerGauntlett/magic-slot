@@ -556,45 +556,72 @@ def _jobs_for(seg: Seg, t0: float, t1: float) -> list[tuple]:
 
 
 def check(segs: list[Seg], processes: int | None = None) -> Result:
-    """Sweep every segment; refine diagonal ones where the joined box overlaps something."""
+    """Sweep every segment. Where a diagonal segment's swept box overlaps something, that body alone is refined: its
+    halves are searched depth first, and the overlap counts only once a piece no longer than MIN_STEP still has it. So
+    an overlap that is real along a whole move costs one descent, not every piece of it (T-0135)."""
     start = time.time()
     res = Result(segments=len(segs))
     cache: dict = {}
     # spawn, not fork: OpenCascade's threads do not survive a fork. The parent builds the manifest once and hands
     # every worker the obstacles, pickled.
     ctx = mp.get_context("spawn")
-    with ctx.Pool(processes or os.cpu_count(), initializer=_set_obstacles, initargs=(obstacles(),)) as pool:
+    n_proc = processes or os.cpu_count() or 1
+    with ctx.Pool(n_proc, initializer=_set_obstacles, initargs=(obstacles(),)) as pool:
         def run(jobs):
             todo = list({j for j in jobs if j not in cache})
-            for j, r in zip(todo, pool.map(probe, todo, chunksize=max(1, len(todo) // (8 * (processes or os.cpu_count() or 1))))):
+            for j, r in zip(todo, pool.map(probe, todo, chunksize=max(1, len(todo) // (8 * n_proc)))):
                 cache[j] = r
-        pieces = [(s, 0.0, 1.0) for s in segs]
-        while pieces:
-            run([j for s, t0, t1 in pieces for j in _jobs_for(s, t0, t1)])
-            nxt = []
-            for s, t0, t1 in pieces:
-                jobs = _jobs_for(s, t0, t1)
-                hit = [(j[0], tag, vol) for j in jobs for tag, vol in cache[j][0]]
-                if hit and diagonal(s) and (t1 - t0) * length(s) > MIN_STEP:
-                    tm = (t0 + t1) / 2
-                    nxt += [(s, t0, tm), (s, tm, t1)]
-                    continue
-                for name, tag, vol in hit:
-                    owner = ACCEPTED.get((body_ident(name), tag))
-                    if owner:
-                        res.accepted.append((s, name, tag, vol, owner[0]))
+
+        def note(s, j):
+            gap, tag = cache[j][1], cache[j][2]
+            if gap is None:
+                return
+            key = (s.cls, j[0])
+            if gap < res.per_envelope.get(key, (math.inf,))[0]:
+                res.per_envelope[key] = (gap, tag, s.label, s.source)
+            if gap < res.closest.get(s.cls, (math.inf,))[0]:
+                res.closest[s.cls] = (gap, j[0], tag, s.label, s.source)
+
+        def found(s, j):
+            for tag, vol in cache[j][0]:
+                owner = ACCEPTED.get((body_ident(j[0]), tag))
+                if owner:
+                    res.accepted.append((s, j[0], tag, vol, owner[0]))
+                else:
+                    res.interferences.append((s, j[0], tag, vol))
+
+        whole = {n: _jobs_for(s, 0.0, 1.0) for n, s in enumerate(segs)}
+        run([j for jobs in whole.values() for j in jobs])
+        stacks = {}                                   # (segment, body) -> pieces (t0, t1) still to search, last first
+        for n, s in enumerate(segs):
+            for j in whole[n]:
+                if not cache[j][0]:
+                    note(s, j)
+                elif diagonal(s) and length(s) > MIN_STEP:
+                    stacks[(n, j[0])] = [(0.5, 1.0), (0.0, 0.5)]
+                else:
+                    found(s, j)
+                    note(s, j)
+        while stacks:
+            step = {}
+            for (n, name), stack in stacks.items():
+                t0, t1 = stack.pop()
+                step[(n, name)] = (t0, t1, next(j for j in _jobs_for(segs[n], t0, t1) if j[0] == name))
+            run([j for _, _, j in step.values()])
+            for (n, name), (t0, t1, j) in step.items():
+                s, stack = segs[n], stacks[(n, name)]
+                if cache[j][0]:
+                    if (t1 - t0) * length(s) <= MIN_STEP:
+                        found(s, j)
+                        note(s, j)
+                        stack.clear()
                     else:
-                        res.interferences.append((s, name, tag, vol))
-                for j in jobs:
-                    gap, tag = cache[j][1], cache[j][2]
-                    if gap is None:
-                        continue
-                    key = (s.cls, j[0])
-                    if gap < res.per_envelope.get(key, (math.inf,))[0]:
-                        res.per_envelope[key] = (gap, tag, s.label, s.source)
-                    if gap < res.closest.get(s.cls, (math.inf,))[0]:
-                        res.closest[s.cls] = (gap, j[0], tag, s.label, s.source)
-            pieces = nxt
+                        tm = (t0 + t1) / 2
+                        stack += [(tm, t1), (t0, tm)]
+                else:
+                    note(s, j)
+                if not stack:
+                    del stacks[(n, name)]
     res.probes, res.seconds = len(cache), time.time() - start
     return res
 
