@@ -36,3 +36,8 @@ Four merged findings ask B-002 for measurements it does not contain. Add them so
 ## Amendment (R-20261206-1016-synth, 2026-12-06)
 
 - From T-0094 (`lanes/mech/lift_tolerance.py`): add two marks the lift's ±0.5 mm leans on and nothing measures: held-card curl under 1.5 mm below the lip plane (B-002) and lift nut backlash under 0.23 mm (B-002 stage 2). From T-0159: caliper the control board's mounting-hole diameter (M3 `[assumed]`) in B-002 stage 1. From T-0144: a thread-forming M3 in a 2.6 mm pilot through a 3 mm wall and a 1.0 mm held gap are `[assumed]`: propose them for B-003's next coupon, do not edit B-003's Status.
+
+## Amendment (R-20261209-0410-synth, 2026-12-09)
+
+- From T-0099's review: B-002 stage 1 reads the cover loop input (PA0, a thermistor socket with about 4.7 kΩ pull-up `[assumed]`) open and closed, and PA1 at the Z-probe header; stage 2 finds the motor directions (stock Klipper inverts X and Y, `machine.cfg` does not) and **whether the lift reaches 50 mm/s at its starting current** (0.306 A as the file stands, 0.337 A proposed: fw T-0201); this top-speed check has no other owner.
+- From T-0168's review: a calliper reading of the MGN7 rail's counterbore depth and the carriage's thread depth, if cad's T-0202 could not read them from a drawing.

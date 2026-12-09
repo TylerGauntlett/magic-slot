@@ -8,6 +8,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 Written 2026-12-04 by T-0030 (run R-20261204-1512-worker-sys) against `main` at 45035a0.
 
+> **Status note (R-20261209-0410-synth, 2026-12-09).** Merged: T-0139 (architecture section 5's build stages follow the one order of ADR-0023; ADR-0014 decision 5 carries a dated note; ADR-0012's table has P-009 to P-011 and F-001 to F-005; index rows 10 and 11 closed, five open; `meta/PHASES.md` quotes Tyler's sentence; the README no longer says he approves orders). Left for T-0200: notes on ADR-0014 decisions 4 and 8, the PHASES sentence order, row 10's tag, rows 17 and 18.
+
 > **Status note (R-20261206-1016-synth, 2026-12-06).** Merged: T-0097 (architecture corrected, a Cost section, risks RK-29 to RK-33, three audit corrections, ICD-06 `candidates`). Review recomputed every dollar figure from `bom.csv`; the "floor" is not a true lower bound (it counts the replaced sensor S-010 and bench spares) and two tags use a form the audit rejects: T-0200. New: T-0199 (workflow trigger paths). In review: T-0139 (#205).
 
 > **Status note (R-20261206-0334-synth, 2026-12-06).** Merged: T-0154, the freeze plan (`docs/interfaces/README.md`, rows in `findings/T-0154.md`): 39 rows of the kind a freeze fixes are open on the six interface documents, 14 with no task when counted; owners mark a document 'ready' and the synthesizer freezes all six in one commit at G2. T-0166 (mech) amended ADR-0027: the end cap is 82 mm, so the machine is 634 / 850 / 1,066 mm wide at 2 / 3 / 4 columns (was 602 / 818 / 1,034); `docs/ARCHITECTURE.md` still has the old widths and 273 mm of height (T-0097).
