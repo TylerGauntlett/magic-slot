@@ -3,13 +3,13 @@ id: T-0177
 title: Number the twin by column by default, take the drawn rack backlash, and run the end-to-end suite at two, three and four columns
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 2
 model: fable
 depends_on: []
 needs: none
 outputs: [simulation/twin/, simulation/e2e/, software/service/, simulation/klipper/config/machine.cfg, docs/interfaces/ICD-01-mechanical.md, lanes/sim/findings/T-0177.md]
-claimed_by:
+claimed_by: R-20261209-1953-worker-T-0177
 ---
 
 ## Goal
