@@ -993,8 +993,8 @@
   },
   {
    "id": "reach-motor",
-   "bom_id": "S-026",
-   "name": "Reach (Y) motor: NEMA 17, 17HS19-2004S1",
+   "bom_id": null,
+   "name": "Reach (Y) motor: NEMA 11, 11HS20-0674S",
    "lane": "elec",
    "category": "motion",
    "shape": "box",
@@ -1003,7 +1003,7 @@
     null,
     null
    ],
-   "size_tag": "[verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-04] 42 x 42 mm frame, 48 mm body, 5 mm shaft 24 mm long (shaft not in the envelope); 42.3 flange [assumed]",
+   "size_tag": "[verified: https://omc-stepperonline.com/nema-11-bipolar-1-8deg-12ncm-17oz-in-0-67a-6-2v-28x28x51mm-4-wires.html, 2026-12-05] 28 x 28 mm frame, 51 mm body, 5 x 20 mm shaft (via ADR-0016 Amendment 3); 28.2 flange [assumed]; drawn from the model cad/bought/nema11.py",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1016,8 +1016,8 @@
     "w-loop-mast"
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
-   "replaced_by": "T-0068",
-   "note": "ADR-0016: rides the lift carriage, upright, beside the mast. 55.65 mm right of the beam's centreline: see the conflicts list.",
+   "replaced_by": "T-0168",
+   "note": "ADR-0016 Amendment 3 (C3): rides the lift beside the plate on the cap side, shaft up, its 16T pulley in the beam's band. No register row yet: S-026 is the NEMA 17 it replaced (bom, T-0102).",
    "outside": false,
    "cad": {
     "ref": "envelope:reach motor",
@@ -1027,16 +1027,16 @@
   {
    "id": "reach-pulley",
    "bom_id": null,
-   "name": "Reach drive pulley: GT2, 20 teeth, 5 mm bore",
+   "name": "Reach drive pulley: GT2, 16 teeth, 5 mm bore",
    "lane": "mech",
    "category": "motion",
    "shape": "cyl",
    "size_mm": [
-    16,
-    16,
-    16
+    null,
+    null,
+    null
    ],
-   "size_tag": "[assumed] 16 mm long, 16 mm outer diameter: the size of a GT2 20-tooth, 5 mm bore pulley (Adafruit 1251, read by T-0077 at https://www.adafruit.com/product/1251 on 2026-12-05); the machine's pulley has no register row yet, so this is not that part",
+   "size_tag": "[assumed] 13 mm flanges, 11 mm long: cad/bought/gt2_16t.py (16 teeth, 5 mm bore via ADR-0016 Amendment 3); no register row yet",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1048,38 +1048,27 @@
     "reach-belt"
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0068, T-0055",
+   "replaced_by": "T-0168",
    "note": "",
    "outside": false,
    "cad": {
-    "ref": "envelope:reach motor",
-    "at": [
-     0.5,
-     0.5,
-     1
-    ],
-    "offset_mm": [
-     0,
-     0,
-     8
-    ],
-    "inside": false,
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+    "ref": "instance:reach_pulley",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
    "id": "reach-idler",
    "bom_id": null,
-   "name": "Reach belt idler, at the beam tip",
+   "name": "Reach belt idler at the beam tip: two F623ZZ back to back on a 3 mm pin",
    "lane": "mech",
    "category": "motion",
    "shape": "cyl",
    "size_mm": [
-    18,
-    18,
-    9
+    null,
+    null,
+    null
    ],
-   "size_tag": "[assumed] as the track idler",
+   "size_tag": "[verified: https://www.zoro.com/ezo-ball-bearing-01181in-dia-49-lb-flanged-f623hzzp6mc3srl/i/G2403110, 2026-12-05] 3 x 10 x 4 mm, flange 11.5 x 1.0, two make 8 mm; drawn from cad/bought/f623zz.py. Two more turn the belt at the root (cad draws them)",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1091,37 +1080,27 @@
     "beam"
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0055",
+   "replaced_by": "T-0168",
    "note": "",
    "outside": false,
    "cad": {
-    "ref": "envelope:beam band",
-    "at": [
-     0.5,
-     0,
-     0.5
-    ],
-    "offset_mm": [
-     0,
-     9,
-     0
-    ],
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+    "ref": "instance:reach_idler_tip",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
    "id": "beam",
    "bom_id": null,
-   "name": "Beam: 40 x 5 mm steel flat (or two 8 mm rods), fixed to the lift carriage",
+   "name": "Beam: 3/32 x 1-1/4 in ground O-1 steel flat with an MGN7H rail under it, fixed to the lift carriage by a printed root block",
    "lane": "mech",
    "category": "motion",
    "shape": "box",
    "size_mm": [
     null,
     null,
-    5
+    null
    ],
-   "size_tag": "[assumed] ADR-0016: 163.5 mm root to front-row cup; section not chosen",
+   "size_tag": "[verified: https://mutualscrew.com/products/3-32-x-1-1-4-x-18-precision-ground-flat-stock-aisi-o-1-oil-hardened-steel_53981, 2026-12-05] 2.381 x 31.75 mm flat (ADR-0016 Amendment 3, C1); cut to 191.5 mm [derived]",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1133,22 +1112,12 @@
     "reach-idler"
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
-   "replaced_by": "T-0055 (guide), T-0068",
-   "note": "Not in the BOM under any id.",
+   "replaced_by": "T-0168",
+   "note": "Not in the BOM under any id (bom, T-0102).",
    "outside": false,
    "cad": {
-    "ref": "envelope:beam band",
-    "at": [
-     0.5,
-     0.5,
-     0
-    ],
-    "offset_mm": [
-     0,
-     0,
-     2.5
-    ],
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+    "ref": "instance:beam",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    }
   },
   {
@@ -2367,32 +2336,62 @@
   {
    "id": "reach-belt",
    "bom_id": null,
-   "name": "Reach belt: GT2, 6 mm, closed loop about 0.41 m",
+   "name": "Reach belt: GT2, 6 mm, the L-shaped closed loop, about 0.47 m",
    "lane": "mech",
    "category": "motion",
    "kind": "belt",
    "diameter_mm": 6,
-   "size_tag": "[assumed] GT2 6 mm (ADR-0003)",
+   "size_tag": "[assumed] GT2 6 mm; loop 472 mm on its centre line [derived: cad/parts/beam_root.py belt_length()]",
    "points_mm": [
     [
-     12.65,
-     217.5,
-     87.6
+     -30.19,
+     24.5,
+     87.115
     ],
     [
-     -46,
-     27.5,
-     87.6
+     -30.19,
+     209.5,
+     87.115
     ],
     [
-     -28,
-     27.5,
-     87.6
+     -24.5,
+     215.19,
+     87.115
     ],
     [
-     24.65,
-     217.5,
-     87.6
+     11.6,
+     215.19,
+     87.115
+    ],
+    [
+     16.69,
+     210.1,
+     87.115
+    ],
+    [
+     11.6,
+     205.01,
+     87.115
+    ],
+    [
+     -13.12,
+     205.01,
+     87.115
+    ],
+    [
+     -18.81,
+     199.32,
+     87.115
+    ],
+    [
+     -18.81,
+     24.5,
+     87.115
+    ],
+    [
+     -24.5,
+     18.81,
+     87.115
     ]
    ],
    "closed": true,
@@ -2403,10 +2402,14 @@
     "reach-idler"
    ],
    "carries": [],
-   "fidelity": "concept",
+   "fidelity": "designed",
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0055, T-0068",
-   "note": "Drawn skewed on purpose: the motor ADR-0016 places beside the mast is not in line with the beam. Reported as a conflict, not straightened."
+   "replaced_by": "T-0168",
+   "note": "The centre line of the belt cad draws (ADR-0016 Amendment 3, C3): along the beam, round the tip idler, turned 90 degrees at the root by two corner idlers to the pulley; nothing is skewed.",
+   "cad": {
+    "ref": "instance:reach_belt",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
   },
   {
    "id": "w-mains",
@@ -3365,16 +3368,6 @@
   }
  ],
  "known_conflicts": [
-  {
-   "parts": [
-    "reach-motor",
-    "reach-belt",
-    "beam"
-   ],
-   "owner": "mech",
-   "task": "T-0068, T-0055",
-   "what": "ADR-0016 puts the reach motor beside the mast, 55.65 mm to the right of the beam's centreline. A belt along the beam cannot start there: the belt is drawn skewed by about 9 degrees. The motor has to move in line with the beam, or the belt needs a turn."
-  },
   {
    "parts": [
     "light-strip-1",

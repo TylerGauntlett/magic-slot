@@ -176,17 +176,21 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path,
     # axis; the mount plate's face (its 3 mm plate's top, cad/parts/pick_head.py CAGE_TOP) is b = lip + HEAD_DROP; the fitted
     # 2 mm peel posts' tips are 2 mm above the lip. The union of the pieces is centred to 0.2 mm (the plunger's fitting boss).
     at = page.evaluate("""(() => { go(F.findIndex(f => f.op == 'photo'), true); applyPose(to);
-        const ms = insts.filter(m => m.userData.rides.length == 3), u = new THREE.Box3(), rel = b => {
+        const all3 = insts.filter(m => m.userData.rides.length == 3), ms = all3.filter(m => m.userData.inst.part != 'reach_carriage');
+        const u = new THREE.Box3(), rel = b => {
             const c = b.getCenter(new THREE.Vector3()); return [c.x - M.position.x, -(c.z - M.position.z), b.min.y]; };
         ms.forEach(m => u.expandByObject(m));
         const box = part => new THREE.Box3().setFromObject(ms.find(m => m.userData.inst.part == part));
         return {union: rel(u), cage: rel(box('pick_head')), mount: rel(box('pick_head_mount')), post: rel(box('peel_post_2')),
+                car: rel(new THREE.Box3().setFromObject(all3.find(m => m.userData.inst.part == 'reach_carriage'))),
                 parts: ms.map(m => m.userData.inst.part).sort(), want: [stTop.centre_mm[0], stTop.centre_mm[1], travelZ(stTop.level)]}; })()""")
     cx, cy, lip = at["want"]
     assert at["parts"] == sorted(["pick_head", "pick_head_plunger", "pick_head_mount", "peel_post_2", "peel_post_2"])
     # 0.02, not 0.01: the manifest's head comes from retriever_envelope.b_travel(0) (cup lip 43.115), the twin's travel
     # lip is 43.1; the 0.015 mm between the two statements is routed to T-0094 (synthesizer R-20261205-1516, review of #126)
     assert at["cage"][:2] == pytest.approx([cx, cy], abs=0.02)
+    # the reach carriage (T-0168) rides with the head: centred on the cup along the beam, its rail 4.5 mm toward the tower, face at b
+    assert at["car"] == pytest.approx([cx - 4.5, cy, lip + build.P.HEAD_DROP_MM], abs=0.02)
     assert at["union"][:2] == pytest.approx([cx, cy], abs=0.2)
     assert at["mount"][2] + 3.0 == pytest.approx(lip + build.P.HEAD_DROP_MM, abs=0.02)
     assert at["post"][2] == pytest.approx(lip + 2.0, abs=0.02) and at["union"][2] == pytest.approx(lip + 2.0, abs=0.02)

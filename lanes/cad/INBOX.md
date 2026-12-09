@@ -90,3 +90,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0159: the board stands on four standoffs at the outer holes of ICD-02 section 7 (amended into T-0183); the Pi's 58 × 49 hole pattern is the Pi's own, the display's is still `[assumed]` → see `lanes/elec/findings/T-0159.md`
 - from T-0097: RK-30 and RK-33 are yours, retired by T-0183 → see `docs/risks.md`
 - from review of T-0061 (#199, closed): **rework**, now after T-0088; the `demo` check was red on two undrawn parts → see `tasks/T-0061-draw-the-photo-station-and-the.md`
+- from T-0122: the firmware uses the same rule line as `verify()` and the sweep (10.75 in the bin's frame, 144.75 in the wall's); nothing to change → see `lanes/fw/findings/T-0122.md`
+- from T-0139: P-012 is given to the docs lane's shell pieces in ADR-0012 and to the mast cap in `cad/assembly.py:208`: allocate (T-0202) → see `lanes/sys/findings/T-0139.md`
+- from T-0168 (own lane, review): merged with nine small defects: counterbore and carriage holes not read, pulley tag without URL, plate bolt heads undrawn and 1 mm into the bins' back plane, ride-together envelopes unchecked, print note, P-026 (T-0202); T-0187 and T-0190 build on the merged reach → see `lanes/cad/findings/T-0168.md`

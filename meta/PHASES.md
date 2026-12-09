@@ -5,7 +5,9 @@ agent gates**: the synthesizer ticks one when every exit criterion is met and re
 Tyler's**, because only he can build and use the machine. Orders and lane-report ticks are his too, but no phase waits on them.
 
 **One order, at the order point (ADR-0023).** Tyler places a single order for every bought part, after the design is
-integration tested and the plans are final (his decision, 2026-12-04). That point is **gate G3**. So no agent gate
+integration tested and the plans are final. "One order" is the lanes' reading of his words of 2026-12-04
+(`human/orders/order-01-bench.md`): "I will not order until all parts have been fully integration tested and plans
+finalized." He may order the bench tests' lines sooner by saying so. That point is **gate G3**. So no agent gate
 needs a result that only bought parts can give: bench tests with bought parts (B-001, B-002) come after G3, in F4.
 Bench tests that need nothing bought (B-003, B-004, B-005) run at any time.
 
