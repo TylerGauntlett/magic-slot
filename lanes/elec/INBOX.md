@@ -69,3 +69,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0102 and T-0143: second source for the joint contacts; the converter's datasheet (T-0194's amendment)
 - from T-0134: the cable loops' feed and lead are demo's placement, concept; the track loop's points 2 to 3 must stay in `base_umbilical` or the box moves (T-0183 amended) → see `lanes/demo/findings/T-0134.md`
 - from T-0150: ICD-04's `covers.closed` reads the cover loop, which also opens for a column joint, the end cap or a broken wire (ICD-02 section 6); T-0219 words the prompt
+- from T-0160: the modelled glare costs 9 points of confident readings at harsh (31 % with, 40 % without, same poses, `[computed from assumed]`): supports ADR-0013 Amendment 1's polarisers; nothing to change → see `lanes/vision/findings/T-0160.md`
+- from T-0135: fixed wire and tube runs are not yet obstacles in the collision sweep (lines with no thickness or route); (proposed, demo) sweep them once T-0179 and T-0194 place them → see `lanes/demo/findings/T-0135.md`

@@ -24,11 +24,9 @@ Gates ticked: G0, G1
 ## Ready
 
 - `T-0215` [qa] P1 — Make the order-point script fail closed, and prove its dispatch path on main
-- `T-0135` [demo] P2 — Put bought parts and the retriever's drawn parts into the collision sweep
 - `T-0145` [demo] P2 — Show the screen in the blueprint and retire the 'no screen' note and its test
 - `T-0146` [qa] P2 — Add the screen's load to the recognition bench test, and three rail readings to a no-purchase bench request
 - `T-0151` [demo] P2 — Draw the belt drives as they really are, read the switch drawing through CI, and make a clicked lever name its part
-- `T-0160` [vision] P2 — Score real card images through the synthetic camera
 - `T-0161` [qa] P2 — Add the pump, polarity and firmware checks to the pick-rig bench request
 - `T-0169` [fw] P2 — Drive the track by the rack and add MEASURE_WALL: rotation distance, limits for four columns, faults, ICD-03
 - `T-0170` [app] P2 — Let the service count the columns and use them: new, missing and emptied columns, numbering and capacity
@@ -65,6 +63,8 @@ Gates ticked: G0, G1
 - `T-0213` [fw] P3 — Run the install script inside the pinned Pi OS image and close the defects review found
 - `T-0218` [demo] P3 — Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys
 - `T-0220` [sys] P3 — Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol
+- `T-0221` [vision] P3 — Make the station-camera scoring job fail when it should, and test the levels, overrides and wrong-count it reports
+- `T-0222` [demo] P3 — Prove the collision sweep leaves no moving part out, name the lift motor's conflict, and write the counts OP-6 reads
 
 ## F0
 
@@ -192,7 +192,7 @@ Gates ticked: G0, G1
 | [T-0132](tasks/T-0132-harden-the-blueprint-diff-job.md) | demo | done |  | Keep the write token away from pull-request code in the blueprint-diff job, and prove both picture paths |
 | [T-0133](tasks/T-0133-draw-the-switches-and-springs-as-they-are.md) | demo | done |  | Draw the micro switches and springs as they really are, and let a part only the demo places carry a model |
 | [T-0134](tasks/T-0134-link-the-last-twice-stated-parts.md) | demo | done |  | State the cable loops once, give drawn parts their register IDs, and correct the demo report's counts |
-| [T-0135](tasks/T-0135-sweep-bought-parts-and-drawn-retriever.md) | demo | ready |  | Put bought parts and the retriever's drawn parts into the collision sweep |
+| [T-0135](tasks/T-0135-sweep-bought-parts-and-drawn-retriever.md) | demo | done |  | Put bought parts and the retriever's drawn parts into the collision sweep |
 | [T-0136](tasks/T-0136-close-the-bench-parts-list.md) | bom | done |  | Add the M3 screws to the register, tag two substitute prices, and bring the O-001 page in line with the register |
 | [T-0137](tasks/T-0137-make-touch-samples-usable.md) | fw | done |  | Guard the fast approach of TOUCH EXPECT against a lodged card, and make TOUCH SAMPLES=n usable |
 | [T-0138](tasks/T-0138-print-the-order-point.md) | qa | done |  | One command and one workflow that say, line by line, whether the order point is reached |
@@ -215,7 +215,7 @@ Gates ticked: G0, G1
 | [T-0157](tasks/T-0157-run-the-synthetic-camera-in-ci-and-unmirror-its-light.md) | sim | done |  | Run the synthetic camera's tests in CI and fix its mirrored light map |
 | [T-0158](tasks/T-0158-write-the-pi-install-script-and-test-it-in-ci.md) | fw | done |  | Write the Pi's pinned install script and test it in CI |
 | [T-0159](tasks/T-0159-read-the-control-boards-holes-and-correct-two-elec-scripts.md) | elec | done |  | Read the control board's mounting holes through CI and correct the two elec scripts |
-| [T-0160](tasks/T-0160-score-real-card-images-through-the-synthetic-camera.md) | vision | ready |  | Score real card images through the synthetic camera |
+| [T-0160](tasks/T-0160-score-real-card-images-through-the-synthetic-camera.md) | vision | done |  | Score real card images through the synthetic camera |
 | [T-0161](tasks/T-0161-add-the-merged-findings-checks-to-b-002.md) | qa | ready |  | Add the pump, polarity and firmware checks to the pick-rig bench request |
 | [T-0162](tasks/T-0162-write-the-setup-guides-firmware-chapter.md) | docs | ready |  | Write the setup guide's firmware chapter |
 | [T-0163](tasks/T-0163-let-the-twin-run-at-any-wall-width.md) | sim | done |  | Let the twin run a wall of two, three or four columns, numbered by column |
@@ -276,6 +276,8 @@ Gates ticked: G0, G1
 | [T-0218](tasks/T-0218-clear-the-stale-conflict-text-and-relink-the-track-motor.md) | demo | ready |  | Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys |
 | [T-0219](tasks/T-0219-close-icd-04s-review-defects-and-write-its-openapi-file.md) | app | ready |  | Close ICD-04's review defects and write its OpenAPI file, checked in CI |
 | [T-0220](tasks/T-0220-amend-adr-0023s-op-10-and-adr-0025s-decision-4.md) | sys | ready |  | Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol |
+| [T-0221](tasks/T-0221-make-the-camera-scoring-job-fail-when-it-should.md) | vision | ready |  | Make the station-camera scoring job fail when it should, and test the levels, overrides and wrong-count it reports |
+| [T-0222](tasks/T-0222-prove-the-sweep-leaves-no-moving-part-out.md) | demo | ready |  | Prove the collision sweep leaves no moving part out, name the lift motor's conflict, and write the counts OP-6 reads |
 
 ## F2
 

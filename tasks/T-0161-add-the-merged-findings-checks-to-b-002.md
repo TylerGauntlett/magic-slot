@@ -3,13 +3,13 @@ id: T-0161
 title: Add the pump, polarity and firmware checks to the pick-rig bench request
 lane: qa
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0161.md, human/bench/B-001-recognition-bench.md]
-claimed_by:
+outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0161.md, human/bench/B-001-recognition-bench.md, lanes/qa/release_checks.py]
+claimed_by: R-20261209-1650-worker-T-0161
 ---
 
 ## Goal

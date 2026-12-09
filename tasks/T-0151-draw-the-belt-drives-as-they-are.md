@@ -47,3 +47,7 @@ Next family of ADR-0026 (N2 in the demo report's table): the belt drives, 4 part
 ## Amendment (R-20261209-0410-synth, 2026-12-09)
 
 - **T-0168 has merged:** the reach belt is drawn as the L loop round three idler pairs and a 16-tooth pulley on the NEMA 11, so the reach drive is done; this task's belt work is what is left. The placeholder `track_idler` lies 4.0 mm in the NEMA 11's path along the track: remove it with the track belt (the track is a rack and pinion now). The page turns the reach shaft by 40 mm a turn until fw sets 32 (T-0201).
+
+## Amendment (R-20261209-1642-synth, 2026-12-09)
+
+- **From T-0135 (merged): the collision sweep now fails on anything not in `simulation/blueprint/collide.py` `ACCEPTED`, and on an entry that no longer happens.** Three of its seven entries are yours: `track_belt` against the rear track wheels, `track_idler` against the reach motor, and **the concept T8 nut (`lift-nut`, S-021, 25 mm long `[assumed]`) against the upper tower segment** (2,960 moves; it stands 13 mm above cad's 12 mm nut arm). When you remove or move one, delete its `ACCEPTED` line in the same pull request (the job's failure names the line). Place the nut so it clears the tower, or state in the finding what mech must change in the nut arm (the arm's envelope grows and the tower gives room, or the nut hangs below the arm: then check the coupler at the bottom of travel). `collide.py` is already inside this task's outputs.
