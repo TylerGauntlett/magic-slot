@@ -1,6 +1,6 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-09, R-20261209-1540-synth (six merges: the photo station's bench stand, calibration in the simulated machine, the demo's parts tied to the parts list, a script that prints the order point line by line, the app's API brought up to its screens, and the card data published as a release).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-09, R-20261209-1642-synth (two merges: the collision check now includes bought parts and the retriever as drawn, and real card images are scored through the simulated camera).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
@@ -11,43 +11,49 @@ Everything else is for you to look at when you like and override if you disagree
    No gate (G4, G5) and no lane report is waiting for you.
 2. **Nothing to order. The design has not reached the point you named** ("fully integration tested and plans
    finalized"). **The parts lists did not change this run:** no line added, dropped or swapped, no quantity or
-   price changed (`python3 lanes/bom/build_bom.py --changes 03ee5f0` prints "no change"). Totals as before:
+   price changed (`python3 lanes/bom/build_bom.py --changes 9aef9e5` prints "no change"). Totals as before:
    **all needed lines $944.10**; everything on the page $1,042.16 before shipping (about $220 `[assumed]`,
    24 sellers) and tax; **the machine itself $893.76** for 47 priced lines, with 22 decided lines still unpriced,
    so it will rise. This page will say at the top when all fourteen lines of the order point are met.
-3. **A script now prints the order point line by line (T-0138; C-659 to C-668, C-688).** `python3
+3. **The collision check now covers the whole machine as drawn (T-0135; C-701 to C-711).** It moves the
+   retriever's real drawn parts and the bought parts that ride it (63 shapes and a held card) through all 5,663
+   moves of a filing run, against every fixed part, bought parts included (115 obstacles). **It finds seven
+   places where something drawn today is in the way, and none is a surprise:** an old belt and belt wheel that
+   the rack drive replaces (T-0151); the lift's nut, which as sized does not fit its arm and reaches the tower
+   (T-0151, and a question for the mechanics); three tray switches standing where a card comes down onto a tray
+   (T-0182, being redrawn now); and a cable run in the trough the lift motor travels (T-0183). Each is listed
+   with its owner and the check fails on anything else. So the check is green, **and the order point's line
+   "full collision check passes" is still not met** until that list is empty (C-713). All on `[assumed]` part
+   sizes. One thing I did myself: the work was written before the tray springs were removed earlier today, so
+   I brought it up to date before merging (C-710).
+4. **Real cards have been through the simulated camera (T-0160; C-694 to C-700, C-712).** 2,800 simulated
+   photographs of 300 real card images, at three levels of light, focus and tilt: **none was filed confidently
+   under the wrong printing.** The name was right 98 to 100 % of the time; the machine was sure of the exact
+   printing for 46 % at expected conditions and 31 % at harsh ones, so about half would still ask you. Two
+   things move that: glare (31 % with it, 40 % without, which supports the polarising filters already
+   decided) and a tilted card (42 % held flat, 30 % at ±6°). **This is a model of the camera on `[assumed]`
+   figures, with the older lighting arrangement, not photographs of cards:** the bench test B-001 is what
+   measures it. The check that produces it can still pass without having scored anything (T-0221).
+5. **A script prints the order point line by line (T-0138; C-659 to C-668, C-688).** `python3
    meta/order_point.py` says today: **not reached; 1 line met, 9 not met, 4 to be judged by hand** (section 3 has
-   the table). A second piece, a job started by hand on GitHub, runs every check at one commit so "all green at
-   once" can be shown by a link. **Do not rely on the script yet for a "reached":** review found five ways a
-   line could read "met" when it is not (none does today). Closing them is first in the queue (T-0215), and I
-   will not say the point is reached from this script until that is merged. The job's hand-start path has also
-   never run on `main`; T-0215 runs it.
-4. **The card data has a permanent home (T-0209; C-677 to C-683).** The recognition index (102,848 card faces
-   of 101,510 printings, 10.9 MB) is now a release on the repository, `index-20261204`, which the Pi will
-   download. Before today the only copy was a build file that expires on 2027-03-04. Review downloaded it and
-   got the same checksum the build printed. Nothing in the job can delete or replace a release.
-5. **The photo station's bench stand is drawn (T-0061; C-635 to C-641, C-690).** Three prints (about 476 cm³)
-   that hold the camera, the light strips and a card exactly as the machine will, so the recognition bench
-   test (B-001) tests the real arrangement, with the older lighting kept as a fallback on a second card rest.
-   **The station inside the machine is still not drawn**: that is T-0217, after the lights are specified
-   (T-0208). Three camera dimensions are `[assumed]` until its drawing is read (T-0217).
-6. **The simulated machine can now be built crooked and calibrate itself (T-0131; C-642 to C-650, C-689).**
-   Bins shifted, turned and mis-scaled within the assumed build errors are found again to within 0.5 mm in
-   the simulator, in about 13 minutes and 340 touches `[computed from assumed]`. Review found the test tries
-   each error only at its mildest size: at larger touch noise it reached 0.66 mm (T-0216 widens it; T-0210
-   rewrites the method's text). This is simulation: it says the logic works, not that real touches behave.
-7. **The app's API now carries what its screens show (T-0150; C-669 to C-676).** Writing off a lost card,
-   correcting a card the machine was sure about (Search, the printing, its copies, "Correct it"), which cover
-   or tray needs you and where, why the machine stopped, and two stops: "Stop after this card" and "Stop now".
-   The sketched screens are at `software/app/wireframes.html`. Two choices to look at: the on-screen
-   keyboard's keys are 8.3 × 5.2 mm, ten to a row (C-674), and a second job is refused while one runs, not
-   queued (C-669). Review found ten places the contract disagrees with itself (T-0219).
-8. **The demo's parts point at the parts list (T-0134; C-651 to C-658).** Every drawn bought part names the
-   line it is bought on; the cable chains sit where the CAD puts them; the report's counts match the page
-   (55 bought parts and 22 cable or tube runs). Some words on the page are now stale (T-0218).
-9. **Runs that die now pick back up (T-0211, ADR-0028; C-684 to C-687, C-691).** You asked for this on
-   2026-12-09 and merged it yourself (#232, through a human-assist session); it is recorded as done. This run
-   was the first under the new rules: six workers' pull requests were waiting and all six merged.
+   the table). **Do not rely on the script yet for a "reached":** review found five ways a line could read "met"
+   when it is not (none does today). Closing them is being worked now (T-0215), and I will not say the point is
+   reached from this script until that is merged.
+6. **The card data has a permanent home (T-0209; C-677 to C-683).** The recognition index (102,848 card faces
+   of 101,510 printings, 10.9 MB) is a release on the repository, `index-20261204`, which the Pi will download.
+7. **The photo station's bench stand is drawn (T-0061; C-635 to C-641, C-690), and the simulated machine can be
+   built crooked and calibrate itself (T-0131; C-642 to C-650, C-689).** The stand is three prints (about
+   476 cm³) that hold the camera, the lights and a card as the machine will; **the station inside the machine
+   is still not drawn** (T-0217, after T-0208). Calibration finds every pocket within 0.5 mm in the simulator at
+   the mildest error sizes and reached 0.66 mm at a larger one (T-0216). Simulation says the logic works, not
+   that real touches behave.
+8. **The app's API carries what its screens show (T-0150; C-669 to C-676).** The sketched screens are at
+   `software/app/wireframes.html`. Two choices to look at: the on-screen keyboard's keys are 8.3 × 5.2 mm, ten
+   to a row (C-674), and a second job is refused while one runs, not queued (C-669). Review found ten places
+   the contract disagrees with itself (T-0219).
+9. **The demo's parts point at the parts list (T-0134; C-651 to C-658), and runs that die pick back up
+   (T-0211, ADR-0028; C-684 to C-687, C-691).** Every drawn bought part names the line it is bought on. One
+   run that had died this morning (T-0160) was picked up and finished by the next under the new rule.
 10. **Still open for you from earlier runs, none urgent.** Parting two columns needs a 2 mm hex key (C-592).
    The guides have you drill and tap ten M2 holes and solder up to 20 joints, never cut metal (C-559, C-563).
    The Pi's motion software answers only on the Pi itself (C-618) and its install overwrites hand-edited
@@ -127,9 +133,11 @@ direction of turn. The blueprint is still 148 instances.
   are still labelled "Bin back panel" and no cover is shown coming off (T-0151, T-0152). 34 of 55 bought parts
   are still plain boxes of the right size. One entry in the page's Conflicts list is stale (T-0218).
 
-**Collision check:** green, on `[assumed]` sizes and on the machine as drawn, not as decided. Bought parts are not
-yet obstacles, and the lift's home row uses the wrong switch's travel: it should read 0.70 mm, not 0.38 (both
-T-0135, in progress now).
+**Collision check:** green with seven listed conflicts (T-0135), on `[assumed]` sizes and on the machine as
+drawn, not as decided: the old track belt and its wheel (T-0151), the lift's nut against the tower (T-0151),
+three tray switches under a held card (T-0182) and the base's cable run under the cart (T-0183). Bought parts
+are obstacles now and the lift's stop at home uses the firmware's own figures (1.2 mm over travel height).
+Wires and tubes are not checked yet (no decided routes).
 
 ## 2. Lane reports
 
@@ -139,22 +147,22 @@ its tasks, so none is at "report ready for final review". No report changed a he
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
-| [app](../lanes/app/RECORD.md) | 15 of 19 | Proposed. **The API matches the sketched screens (T-0150).** Next: the contract's defects and a machine-readable copy checked automatically (T-0219), columns (T-0170), a real firmware shutdown (T-0184), then the app itself (proposed). Look first at C-674, C-669, C-670, then C-432 | not yet |
+| [app](../lanes/app/RECORD.md) | 15 of 19 | Proposed. Nothing merged. The API matches the sketched screens (T-0150). Next: the contract's defects and a machine-readable copy checked automatically (T-0219), columns (T-0170), a real firmware shutdown (T-0184), then the app itself (proposed). Look first at C-674, C-669, C-670, then C-432 | not yet |
 | [bom](../lanes/bom/RECORD.md) | 9 of 12 | Proposed. Nothing merged. Machine total $893.76 with 22 lines unpriced (T-0204, T-0205); then fewer sellers (T-0214). Look first at C-601 (spares), C-600 (alternates stay on the list) and C-607 | not yet |
-| [cad](../lanes/cad/RECORD.md) | 20 of 29 | Proposed. **The photo station's bench stand is drawn (T-0061).** Next: what stands in the bases (T-0183), the lids and top rail per column (T-0188), the trays (T-0182), the station in the machine (T-0217), then the add-on column (T-0190 to T-0192). Look first at C-635 and C-638, then C-587 and C-592 | not yet |
-| [demo](../lanes/demo/RECORD.md) | 10 of 17 | Proposed. **Drawn parts tied to the parts list, cable chains stated once, counts corrected (T-0134).** The collision check with bought parts is being worked now (T-0135). Decision 1: bought parts drawn as they are (ADR-0026). Look first at C-155, C-651 | not yet |
+| [cad](../lanes/cad/RECORD.md) | 20 of 29 | Proposed. Nothing merged. The trays are being drawn now (T-0182). Next: what stands in the bases (T-0183), the lids and top rail per column (T-0188), the station in the machine (T-0217), then the add-on column (T-0190 to T-0192). Look first at C-635 and C-638, then C-587 and C-592 | not yet |
+| [demo](../lanes/demo/RECORD.md) | 11 of 18 | Proposed. **The collision check covers bought parts and the retriever as drawn, with seven listed conflicts (T-0135).** Next: the belt drives and the lift nut (T-0151), the screen's text (T-0145), stale words (T-0218), proof that no moving part is left out (T-0222). Look first at C-710, C-702, then C-155 | not yet |
 | [docs](../lanes/docs/RECORD.md) | 5 of 9 | Proposed. Nothing merged. The setup guide's firmware chapter can be written now (T-0162). Look first at C-559, C-563 and C-565 | not yet |
 | [elec](../lanes/elec/RECORD.md) | 9 of 12 | Proposed. Nothing merged. The wiring is designed with eight open points (T-0194); the cover sensor is T-0178. Look first at C-528 and C-530, then C-439, C-442, C-437 | not yet |
 | [fw](../lanes/fw/RECORD.md) | 12 of 17 | Proposed. Nothing merged. **Putting the card data and guides on the Pi is workable now that the data is published (T-0212).** Left: the rack drive, wall measuring and the cover stop (T-0169), the calibration method's text against what the simulator runs (T-0210), the Pi OS image run (T-0213), drive figures (T-0201). Look first at C-618 and C-622 | not yet |
 | [mech](../lanes/mech/RECORD.md) | 17 of 22 | Proposed. Nothing merged. Left: the lift's clearance at home with fw's figures (T-0198), the track motor 0.62 mm further back (T-0189), the wall-end switch (T-0180), the base check (T-0186), the reach against its decision (T-0203). Look first at C-470 and C-472 | not yet |
-| [qa](../lanes/qa/RECORD.md) | 10 of 13 | Proposed. **The order point prints line by line (T-0138); dead runs resume (T-0211, yours).** Next: make that script fail safe (T-0215, first in the queue), the bench pages (T-0161, T-0146). Look first at C-688, C-659, then decision 1: how often the machine may be silently wrong or need you | not yet |
-| [sim](../lanes/sim/RECORD.md) | 19 of 24 | Proposed. **The simulated machine models build errors and calibrates (T-0131).** Left: other wall widths (T-0177), calibration through the real motion firmware and a wider sweep (T-0216), more refusals (T-0195). Look first at C-643, C-450 and decision 2 | not yet |
+| [qa](../lanes/qa/RECORD.md) | 10 of 13 | Proposed. Nothing merged. Making the order-point script fail safe is being worked now (T-0215). Next: the bench pages (T-0161, T-0146). Look first at C-688, C-659, then decision 1: how often the machine may be silently wrong or need you | not yet |
+| [sim](../lanes/sim/RECORD.md) | 19 of 24 | Proposed. Nothing merged. Left: other wall widths (T-0177), calibration through the real motion firmware and a wider sweep (T-0216), more refusals (T-0195). Look first at C-643, C-450 and decision 2 | not yet |
 | [sys](../lanes/sys/RECORD.md) | 13 of 17 | Proposed. Nothing merged. The architecture's cost figure (about $710) is behind the parts list's $893.76 (T-0200). Look first at C-514 | not yet |
-| [vision](../lanes/vision/RECORD.md) | 9 of 13 | Proposed. **The card data is published as a release (T-0209).** Real card images through the simulated camera are being scored now (T-0160). 53 % of test photos still ask you for the printing (T-0074). Look first at C-678, then C-548, C-549 and C-553 | not yet |
+| [vision](../lanes/vision/RECORD.md) | 10 of 14 | Proposed. **Real cards through the simulated camera: none confidently wrong in 2,800 photos, about half ask you for the printing (T-0160).** The camera interface against the code is being worked now (T-0181). Next: the lights (T-0208), the full index (T-0185), a camera job that fails when it should (T-0221). Look first at C-699, C-696, then C-678 | not yet |
 
-**Gate G2 (the agents' own) is not met (C-693).** It needs a whole-process simulation passing and the six interface
+**Gate G2 (the agents' own) is not met (C-714).** It needs a whole-process simulation passing and the six interface
 documents frozen. The simulation is green on `main` at one wall width (T-0177). All six interface documents are at
-Draft. This run the service API (ICD-04) was rewritten to match the screens (T-0150).
+Draft. Neither moved this run.
 
 **Gate G3 is the order point (C-147).** G4 and G5 are yours and nothing about them is ready.
 
@@ -169,8 +177,8 @@ generated from the register (`release/bom/bom.csv`) and kept in step by an autom
 ([`order-01-bench.md`](orders/order-01-bench.md), [`order-02-lift-axis.md`](orders/order-02-lift-axis.md)) point
 to it.
 
-**Changes since the last run (2026-12-09, 14:15 UTC): none.** The register has the same 58 rows and the order page
-is unchanged; `python3 lanes/bom/build_bom.py --changes 03ee5f0` prints "no change".
+**Changes since the last run (2026-12-09, 16:22 UTC): none.** The register has the same 58 rows and the order page
+is unchanged; `python3 lanes/bom/build_bom.py --changes 9aef9e5` prints "no change".
 
 | | Line | Line total | Where |
 | --- | --- | --- | --- |
@@ -214,11 +222,11 @@ its lines can read "met" wrongly under conditions that do not hold today (T-0215
 | | Line | Script | Today |
 | --- | --- | --- | --- |
 | OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met | G2 is not ticked: the whole-process test is green with the real motion firmware at one width (T-0177); all six interface documents are at Draft; five conflict rows open in the freeze plan |
-| OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | **the job that shows it exists now (T-0138) but has not yet run on `main` (T-0215)** |
+| OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | the job that shows it exists (T-0138); T-0215, in progress, proves it on `main`. I declare nothing from it until that merges |
 | OP-3 | No part is a box | by hand | not met. Not drawn: the station in the machine (T-0217), what stands in the bases (T-0183), the lids and top rail per column (T-0188), the add-on column (T-0190 to T-0192), the trays as re-placed (T-0182), the reach motor's mount (after T-0203); the wall-end switch has no place (T-0180) |
 | OP-4 | Every bought part drawn as the part it is | by hand | not met: 21 of 55 are real shapes (T-0134); 14 drawn models do not yet name their line in the CAD's own list (T-0202); T-0151 next |
 | OP-5 | Every position stated once | not met | the demo's cable loops are stated once now (T-0134); 24 positions the CAD and the demo both state remain; the travel height is stated twice, 0.015 mm apart (T-0197) |
-| OP-6 | The full collision check, bought parts included | not met | being worked now (T-0135) |
+| OP-6 | The full collision check, bought parts included | not met | **the check now runs with bought parts and the drawn retriever (T-0135) and is green with seven listed conflicts**; not met until that list is empty (T-0151, T-0182, T-0183). The script's stated reason is out of date (T-0215) |
 | OP-7 | The demo shows everything you asked for | not met | five of the seventeen tasks from your changes are open (T-0145, T-0151, T-0152, T-0178, T-0188); the wall growing by columns (O-5) is not shown |
 | OP-8 | One priced parts list, read within 30 days | not met | 22 lines unpriced (T-0204, T-0205) |
 | OP-9 | Print files and a print plan | not met | no print plan |
@@ -255,7 +263,7 @@ Proposed and not yet written: the lift's stop at home, read from a mark left at 
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. **C-635 to C-693 are new this run; start with C-688 (the order-point script merged with known gaps, and not relied on yet), C-674 (keyboard keys 8.3 × 5.2 mm), C-669 (a second job is refused, not queued), C-670 (what "Stop now" leaves behind), C-635 (the bench stand tests both lightings), C-660 (five other lanes' workflows edited) and C-691 (T-0211 recorded as done without a synthesizer's review).** C-599 to C-634 were new last run. C-528 to C-598 came in the run before; start with C-592 (parting two columns needs a hex key), C-563 (you tap ten M2 holes), C-528 and C-530 (the photo station), C-548 (the card data is published publicly), C-533 and C-540 (whole packs in the total) and C-596.** Before that, C-501 to C-527; of those start with C-514 (a sentence about ordering bench parts early, added to the phases page), C-505 (where a carried card waits while the machine parks), C-515 and C-516 (how the reach hangs on the lift plate), C-522 (a screw length on an assumed 0.38 mm), and C-523 to C-527 (what this run merged with known gaps, and the dead runs it cleared).** C-469 to C-500 came in on 2026-12-06 (C-469 withdraws the 9.0 mm tray floor of ADR-0016). C-424 to C-468 came in the run before (start with C-439 (you solder the switch wires), C-442 (no stop button, a hole reserved), C-437 (one 4 A fuse), C-438 (a plug-in vacuum sensor), C-432 (a card of unsure printing is filed under the best guess), C-424 (the peel posts bow the card across its short side) and C-463 to C-468 (what that run merged with known gaps)). C-421 (the pick head sent back) is closed: it merged this run. C-379 to C-423 came in the run before (start with C-406 and C-408 (the machine 251 mm deep at the trays; a magnet showing on each tray face), C-413 (an extra card on the retrieved tray goes back by itself), C-389 (the Pi on a shelf in the first base) and C-384 (one pass over every card image at Scryfall)). C-361 (a known fault excused in the tests) is closed by T-0174. C-331 to C-378 came in the run before (start with C-331 and C-333 (the machine 32 mm wider; a new column's top rail placed by hand), C-339 (2 kg on top), C-343 and C-345 (the reach rail and its bar), C-350 (trays read one by one), C-361 (a known fault excused in the tests until fixed) and C-372 (G2 not ticked)). C-298 and C-299 are replaced by C-343 and C-345; C-289 (merged with one part known not to fit) is closed by C-332; C-231 and C-294 (load on top) are restated by C-339. C-275 to C-330 came in the run before (start with C-275 to C-279, C-288, C-302, C-307). C-271 (work sent back) is closed: that work merged this run. C-21 (tray hook) is replaced by C-302; C-18 (one rail swapped for a longer one) and C-25 (bow-tie keys) by C-284 and C-285. C-248 to C-274 came in the run before (start with C-248, C-262, C-263, C-254). C-219 to C-247 came before that (start with C-231, C-225, C-227, C-243, C-221). C-197 to C-218 came before that (C-199, C-200, C-203, C-212). C-126 is replaced by C-219. C-193 (cover sensors) is reopened by C-235. C-195 is corrected by C-206; C-167 and C-168 are replaced by C-204 and C-205. C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107. C-18 (one rail, swapped for a longer one when a bin is added) and C-19 are overtaken by your O-5; T-0155 decides anew.
+rework. **C-694 to C-714 are new this run; start with C-713 (the collision check is green but its order-point line is not called met), C-710 (I brought T-0135 up to date myself before merging), C-702 and C-703 (which bought parts the check moves and avoids), C-699 (the camera job can pass without scoring) and C-696 (300 cards a level).** C-635 to C-693 came in the run before: start with C-688 (the order-point script merged with known gaps, and not relied on yet), C-674 (keyboard keys 8.3 × 5.2 mm), C-669 (a second job is refused, not queued), C-670 (what "Stop now" leaves behind), C-635 (the bench stand tests both lightings), C-660 (five other lanes' workflows edited)  and C-691 (T-0211 recorded as done without a synthesizer's review). C-599 to C-634 came before that. C-528 to C-598 came in the run before; start with C-592 (parting two columns needs a hex key), C-563 (you tap ten M2 holes), C-528 and C-530 (the photo station), C-548 (the card data is published publicly), C-533 and C-540 (whole packs in the total) and C-596.** Before that, C-501 to C-527; of those start with C-514 (a sentence about ordering bench parts early, added to the phases page), C-505 (where a carried card waits while the machine parks), C-515 and C-516 (how the reach hangs on the lift plate), C-522 (a screw length on an assumed 0.38 mm), and C-523 to C-527 (what this run merged with known gaps, and the dead runs it cleared).** C-469 to C-500 came in on 2026-12-06 (C-469 withdraws the 9.0 mm tray floor of ADR-0016). C-424 to C-468 came in the run before (start with C-439 (you solder the switch wires), C-442 (no stop button, a hole reserved), C-437 (one 4 A fuse), C-438 (a plug-in vacuum sensor), C-432 (a card of unsure printing is filed under the best guess), C-424 (the peel posts bow the card across its short side) and C-463 to C-468 (what that run merged with known gaps)). C-421 (the pick head sent back) is closed: it merged this run. C-379 to C-423 came in the run before (start with C-406 and C-408 (the machine 251 mm deep at the trays; a magnet showing on each tray face), C-413 (an extra card on the retrieved tray goes back by itself), C-389 (the Pi on a shelf in the first base) and C-384 (one pass over every card image at Scryfall)). C-361 (a known fault excused in the tests) is closed by T-0174. C-331 to C-378 came in the run before (start with C-331 and C-333 (the machine 32 mm wider; a new column's top rail placed by hand), C-339 (2 kg on top), C-343 and C-345 (the reach rail and its bar), C-350 (trays read one by one), C-361 (a known fault excused in the tests until fixed) and C-372 (G2 not ticked)). C-298 and C-299 are replaced by C-343 and C-345; C-289 (merged with one part known not to fit) is closed by C-332; C-231 and C-294 (load on top) are restated by C-339. C-275 to C-330 came in the run before (start with C-275 to C-279, C-288, C-302, C-307). C-271 (work sent back) is closed: that work merged this run. C-21 (tray hook) is replaced by C-302; C-18 (one rail swapped for a longer one) and C-25 (bow-tie keys) by C-284 and C-285. C-248 to C-274 came in the run before (start with C-248, C-262, C-263, C-254). C-219 to C-247 came before that (start with C-231, C-225, C-227, C-243, C-221). C-197 to C-218 came before that (C-199, C-200, C-203, C-212). C-126 is replaced by C-219. C-193 (cover sensors) is reopened by C-235. C-195 is corrected by C-206; C-167 and C-168 are replaced by C-204 and C-205. C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107. C-18 (one rail, swapped for a longer one when a bin is added) and C-19 are overtaken by your O-5; T-0155 decides anew.
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
@@ -529,6 +537,27 @@ rework. **C-635 to C-693 are new this run; start with C-688 (the order-point scr
 | **C-691** | T-0211 (synthesizer) | Recorded as done: you merged #232 yourself through a human-assist session; no synthesizer reviewed it, its 40 lock tests pass, and this run ran under it without trouble | Review it after the fact | A review task |
 | **C-692** | Starting the order-point job on `main` myself (synthesizer) | Not started; T-0215 runs it once the script fails safe (it starts nine other jobs, up to five hours) | Start it now | None |
 | **C-693** | Tick G2 (synthesizer) | Not ticked: the suite runs at one wall width and all six interface documents are at Draft | Tick on this run's progress | None |
+| **C-694** | Where real cards are scored through the simulated camera (T-0160) | Its own job beside the existing real-image job, about 10 minutes, both finishing in about 12 | Inside the existing job, one job of about 25 minutes | Move one command |
+| **C-695** | Size of the simulated photographs (T-0160) | Half size (2304 × 1296): the scans used carry at most 7.6 px/mm, so full size adds time, not detail | Full 4608 × 2592 frames | One flag; two to three times the job time |
+| **C-696** | How many cards (T-0160) | 300 a level and 100 a tilt point (±5.6 and ±10 points of noise), read as meeting "each real image" | 400 and 150, which the first run tried; or all 3,478 | Two flags; about 13 minutes |
+| **C-697** | The photo station as decided (T-0160) | Not modelled: the simulated camera still has the older arrangement; rows with glare switched off stand in for the polarisers | Patch the camera's figures from the recognition code | None now; a sim task replaces the rows (proposed, after T-0208) |
+| **C-698** | Results in the repository (T-0160) | `RESULTS-camera.md` copied from the job's summary | Keep only the job's file, which expires in 90 days | Delete one file |
+| **C-699** | What a green camera job means (T-0160, not listed by the worker) | It reports: it passes when the stored images are missing and does not fail on a confident and wrong answer | Fail on either | T-0221 |
+| **C-700** | When the real-image jobs run (T-0160, not listed by the worker) | Also on any change to the simulated camera (about 12 minutes more on those pull requests) | Only on recognition changes | One line |
+| **C-701** | How a drawn part is moved through the collision check (T-0135) | As the box of the part inside each of the retriever's envelopes: never misses, can be up to the part's own box too cautious | The part's exact swept shape, about 50 times slower | One function |
+| **C-702** | Bought parts that ride the retriever and are only in the demo's list (T-0135) | Moved too: the suction cup is not in the CAD and is what goes lowest | CAD parts only, as the task's wording said | Delete one loop |
+| **C-703** | Fixed bought parts the CAD has not placed (T-0135) | Obstacles, as boxes at the demo's concept places (Pi, board, pump, valve, camera, lights, tray switches) | Leave them out until the CAD places them | Delete one loop |
+| **C-704** | Wires and tubes (T-0135) | Not obstacles: they are lines with no thickness and no decided route | Check them as 5 mm tubes | One loop |
+| **C-705** | The pick head at the bottom of a plunge (T-0135) | Every piece of the head stops at the cup lip's resting height | Only the plunger and cup stop; the cage and posts measured as they hang | A name list |
+| **C-706** | Who owns the lift nut's conflict with the tower (T-0135) | The demo task that draws the lift drive (T-0151) | A new mech task for the nut's seat | One line |
+| **C-707** | The collision job's time limit (T-0135) | 8 minutes; the job took 4 min 44 s on the merged head | Keep 5 and split the job | One line |
+| **C-708** | A listed conflict that stops happening (T-0135, not listed by the worker) | Fails the job, so the list cannot outlive its conflict; whoever removes a part deletes its line in the same pull request | Warn only | One line |
+| **C-709** | Reporting (T-0135, not listed by the worker) | A box inside another moving the same way is dropped, so the lift motor's 14 mm conflict shows only under the bracket's name | Keep every box | T-0222 |
+| **C-710** | Bringing T-0135 up to `main` myself (synthesizer) | Its branch was cut before the tray springs were removed, so its own guard failed the check on six listed conflicts that no longer exist; I merged `main` into its branch, deleted those six lines and merged once every check was green | Send it back for a one-line change | None |
+| **C-711** | Merging T-0135 with one asked point not done (synthesizer) | Merged: the demo's data still lists the retriever's envelope as "not a machine part"; that file was outside the task, now T-0218 | Send it back | None |
+| **C-712** | Merging T-0160 with a job that can pass without scoring (synthesizer) | Merged: every figure in its report matches the job's log line for line; hardening is T-0221 | Send it back | None |
+| **C-713** | Whether the full collision check (OP-6) is met (synthesizer) | Not met: it runs and is green, with seven listed conflicts, each with an owner task | Call it met because the job is green | None |
+| **C-714** | Tick G2 (synthesizer) | Not ticked: the suite runs at one wall width and all six interface documents are at Draft | Tick on this run's progress | None |
 | C-379 | Adopt SolidCraft for assemblies and motion studies (T-0056) | Not adopted; build123d keeps every check (ADR-0004 unchanged) | Move assembly checks to SolidCraft in CI | A task to port `demo/collide.py`'s sweep; the probe shows the commands needed. Iteration would be CI-only, about 1 to 2 min a round |
 | C-380 | Keep the `solidcraft` workflow (T-0056) | Kept, pinned to 0.55.0, triggered only by its own files, not required | Delete it with the probe | Deleting it is one commit; keeping it costs nothing until someone edits those files |
 | C-381 | Version tested (T-0056) | 0.55.0 (newest on the day), not T-0012's 0.53.0 | 0.53.0 for continuity | None; the pin is one line |
@@ -971,22 +1000,15 @@ list says $893.76 and rising).
 
 Decisions, interfaces and reports that changed this run:
 
-- **The service API (ICD-04, T-0150), largely rewritten, still Draft:** a write-off endpoint; correcting any
-  card's identity (one write for review and correction); tray and cover attention items with their place;
-  cover-loop state, dim time, software and card-data versions in the status; fault causes including `link_lost`
-  and a new `stopped`; job start time and feed-pile estimate; a "retrieved tray ready to empty" state; `image_url`
-  renamed `photo_url`. Ten internal inconsistencies found on review go to T-0219.
-- **ADR-0026 (lifelike parts, T-0134), decision 1:** "Nothing is recalled" now says what that means where the
-  pages read are another maker's than the part bought (the 2020 rail section is drawn from two makers' drawings,
-  and that the bought bar matches is `[assumed]`).
-- **ADR-0028 (resumable runs) and `meta/PROTOCOL.md`** came in with #232, merged by you through a human-assist
-  session at 14:33 UTC: a dead run's work is resumed by the next run; runs checkpoint and park at 90 minutes.
-- **Workflows (T-0138, T-0209):** a new hand-started `order point` job that may create and delete a throwaway
-  branch and start other jobs; five existing workflows gained a hand-start trigger and nothing else; the index
-  workflow gained a publish job, the only job with write access to releases, which never replaces or deletes one.
-- **Reports:** demo (counts and families corrected by T-0134; "adding a screen" no longer needs re-approval,
-  since you asked for it), qa (the cold read's procedure; the order-point command). Status notes on cad, sim,
-  app, vision. No headline changed. No bench request changed and no verdict was written. No gate was ticked.
+- **No decision (ADR) and no interface document changed.**
+- **Workflows:** the collision job's time limit went from 5 to 8 minutes and it now writes its result for a
+  test to read (T-0135); the `vision real` workflow gained a second job that scores real cards through the
+  simulated camera, read-only, uploading only its report, and now also runs when the simulated camera changes
+  (T-0160).
+- **Reports:** status notes on demo and vision. No headline changed. No bench request changed and no verdict
+  was written. No gate was ticked.
+- Changed in the run before, still worth a look: the service API (ICD-04, T-0150) largely rewritten, still
+  Draft, with ten inconsistencies going to T-0219; ADR-0028 (resumable runs), merged by you.
 - Still true: the vision interface's first section is behind the station decision and its 1 mm background rule
   disagrees with it (T-0208); the motion interface's calibration method (section 6 (b)) is not the one the
   simulator now runs and proves (T-0210); it writes "19 mm/s" where 18 is right (T-0210); the motion, service
