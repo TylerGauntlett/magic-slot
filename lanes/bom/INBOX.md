@@ -75,3 +75,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - (proposed) cad: a slicer run in CI for filament mass, then bom prices it
 - from T-0129: the D2F-01FL-D row's 0.74 N is the pin plunger's force; the lever's is 0.25 N max (T-0204 amended) → see `lanes/fw/findings/T-0129.md`
 - from T-0120 (own lane, review): merged; new rows need `order: O-003` and a `SPARES` entry (T-0204, T-0205 amended); the staleness sentence overpromises and S-058's read date is a stored copy (T-0204); seller consolidation is T-0214 → see `sync/runs/R-20261209-1415-synth.md`
+- from T-0061: the stand is three prints, about 476 cm³ (box black, rests mid-grey); film and a lens polariser when vision names them → see `lanes/cad/findings/T-0061.md`
+- from T-0134: drawn against bought counts; the dowel pins have no row (T-0205 amended) → see `lanes/demo/findings/T-0134.md`
+- from T-0138: OP-8 reads met only when `build_bom.py --check` passes, "Not priced yet" is empty, every row has a substitute and no read is over 30 days old → see `lanes/qa/findings/T-0138.md`

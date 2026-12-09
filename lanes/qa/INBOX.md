@@ -100,3 +100,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0129: TH-H6 and B-002 step 29b (home over-travel); review requires a peak witness, a feeler gauge at rest cannot see the ring-up (T-0161 amended) → see `lanes/fw/findings/T-0129.md`
 - from T-0158: B-002 stage 2's setup runs `install.sh` with the flashed board plugged in (T-0161 amended); OP-10 is met on Debian only (T-0213) → see `lanes/fw/findings/T-0158.md`
 - from T-0120: B-001 and B-002 name O-001; the order is O-003 now; S-049 could replace S-010 on the bench (T-0161 amended); OP-8 can use `build_bom.py --check` (T-0138 amended) → see `lanes/bom/findings/T-0120.md`
+- from T-0131: "worst pocket within 0.5 mm after calibration" is a twin test (`test_calibration.WORST_MM`); (proposed) a TH row for it once T-0216 has swept the harder magnitudes → see `lanes/sim/findings/T-0131.md`
+- from T-0138 (review): five false-`met` paths and the unproven dispatch path are T-0215, priority 1; (proposed) the narrower cold read once only OP-11 and OP-14 are left
+- from T-0061 and T-0209: B-001 part A for the stand as drawn; part B's index has a source (T-0161 amended)
+- from T-0211 (merged by Tyler's human-assist session): (proposed) measure park-and-resume after two weeks of run logs; (proposed) `board.py validate` warns on a run log without a Resume block → see `lanes/qa/findings/T-0211.md`

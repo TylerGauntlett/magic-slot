@@ -3,12 +3,12 @@ id: T-0061
 title: Draw the photo station and the B-001 card stand
 lane: cad
 phase: F1
-status: rework
+status: done
 priority: 2
 depends_on: [T-0088]
 needs: none
-outputs: [cad/parts/photo_station.py, cad/parts/photo_station_frame.py, cad/assembly.py, demo/blueprint.json, cad/manifest.lock.json, lanes/cad/findings/T-0061.md]
-claimed_by:
+outputs: [cad/parts/photo_station.py, cad/parts/photo_station_frame.py, cad/parts/photo_station_frame_wide.py, cad/assembly.py, demo/blueprint.json, cad/manifest.lock.json, lanes/cad/findings/T-0061.md]
+claimed_by: R-20261209-1444-worker-T-0061
 ---
 
 ## Goal
@@ -23,9 +23,9 @@ ADR-0013 puts the camera in a fixed photo station in the plinth, in front of the
 
 ## Acceptance criteria
 
-- [ ] Builds in CI, every printed piece ≤ 250 mm, in the lock file
-- [ ] Lens-to-card 110 mm, 125 mm clear height and 130 mm light width from ADR-0006 asserted in the part file
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] Builds in CI, every printed piece ≤ 250 mm, in the lock file
+- [x] Lens-to-card 110 mm, 125 mm clear height and 130 mm light width from ADR-0006 asserted in the part file
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

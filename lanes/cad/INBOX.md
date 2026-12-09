@@ -100,3 +100,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0143: the converter S-057 needs a place in the base (T-0183's amendment)
 - (proposed) a slicer run in CI that gives the printed mass (bom needs it for filament)
 - from the synthesizer: T-0061's second rework run (#228) died after merging `main` into `task/T-0061`; start from that branch (task amended)
+- from T-0061: the B-001 stand is merged; the machine-side station is T-0217 (after T-0208), which also reads the camera drawing through CI and tightens three asserts → see `lanes/cad/findings/T-0061.md`
+- from T-0134: 14 bought models have `bom_id: None`; `tray_eject_spring` still names S-016 (T-0202 amended); the track motor placeholder is the 17HS19, the register buys the 17HS15 (T-0190) → see `lanes/demo/findings/T-0134.md`
+- from T-0131: the twin reads `pocket_study.py` and `pick_head.py` by text: renaming `CARD_W`, `CLEARANCE`, `LEAD_IN`, `LEAD_ANGLE_DEG`, `CUP_LIP_D`, `RULE_R` or `RULE_Z` turns `sim twin` red → see `lanes/sim/findings/T-0131.md`
+- from T-0138: OP-4 reads `parts[*].model.bom_id` in `assembly.json`; a null counts as no register row → see `lanes/qa/findings/T-0138.md`

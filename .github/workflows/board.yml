@@ -6,6 +6,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:   # the order point runs every gate check at one commit (T-0138, order-point.yml)
 permissions:
   contents: read
 jobs:

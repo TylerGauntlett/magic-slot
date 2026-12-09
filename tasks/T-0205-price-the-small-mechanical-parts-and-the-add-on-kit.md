@@ -40,3 +40,7 @@ Waits on T-0204 because both edit `lanes/bom/build_bom.py`.
 
 - **T-0120 is merged: there is one order, O-003.** New rows carry `order: O-003` and a `SPARES` entry; regenerate `human/orders/order-03-one-order.md` with `python3 lanes/bom/build_bom.py` (added to this task's outputs). The criterion on RECORD decision 1 (one order, not stages) is already met by T-0120: check it still reads true after your rows.
 - T-0120 found the assembly guide says rails arrive cut while S-023 is two 1.5 m bars cut by hand: settle which here, as this task already prices the pre-cut route.
+
+## Amendment (R-20261209-1540-synth, 2026-12-09)
+
+- From T-0134 (merged): the dowel pins the reach and roller use (3 × 10, 3 × 16 and 2 × 10 mm) are drawn by cad and have no register row, so the page shows no ID for them: add the rows here. Drawn against bought, for information: S-015 seven drawn of ten bought (eight uses with the wall-end switch, two spares); S-016 two drawn, two bought; S-023 two bars; S-039 one chain drawn as two loops.

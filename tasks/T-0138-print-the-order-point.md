@@ -3,13 +3,13 @@ id: T-0138
 title: One command and one workflow that say, line by line, whether the order point is reached
 lane: qa
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0114]
 needs: none
 outputs: [meta/order_point.py, .github/workflows/order-point.yml, lanes/qa/RECORD.md, lanes/qa/findings/T-0138.md, lanes/qa/release_checks.py]
-claimed_by:
+claimed_by: R-20261209-1503-worker-T-0138
 ---
 
 ## Goal

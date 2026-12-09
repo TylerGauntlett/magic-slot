@@ -38,3 +38,7 @@ Since T-0100 the twin can enter a real shutdown: the card is dropped, nothing is
 - The real async service
 
 Created by R-20261206-0448-synth (2026-12-06).
+
+## Amendment (R-20261209-1540-synth, 2026-12-09)
+
+- From T-0150 (merged): ICD-04 now names a `stopped` fault cause: `POST /stop` leaves `FAULT (stopped)`, cleared by a person, then a firmware restart, home and re-check. The service has no stop path yet. If it fits this task build it with the shutdown handling; otherwise propose it (the retrieved tray's three states, the cover-loop read, the full-tray checks and the checkout and write-off rows are proposed in the app inbox).

@@ -6,6 +6,15 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261209-1540-synth, 2026-12-09).** Merged: T-0134 (the note below is the worker's). Review counted from the built page: 55 bought parts and 22 runs; 35 placed from cad (32 designed, 3 concept); 11 conflicts; 21 models; every `bom_id` matches its register row's description. Stale words it left on the page (a conflict entry naming the deleted tray springs, `w-track-motor` still S-026, two "No BOM row" notes): T-0218. T-0135 (the sweep with bought parts) is in progress.
+
+> **Status note (R-20261209-1450-worker-T-0134, 2026-12-09).** Counts corrected to the page at this commit (the review
+> of T-0110 asked for 28 / 31 / 18; three merges since moved them: the figures below are today's, from `build.py`). The
+> cable chains now lie in the rooms cad gives them, and nothing is stated in two places any more. Every drawn part with a
+> register row names it (rails and mast S-023, chains S-039, motors S-026 / S-047 / S-048, reach parts S-045 / S-046 /
+> S-052 / S-053 / S-054, sensor S-049, pinion S-044); the six tray springs are gone with the tray pop. Decision 4 is
+> Tyler's override O-2: the machine has a screen.
+
 > **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0133 (below). Review: the D2F hole datum is assumed and doubted, a click on a lever names nothing (T-0151). The covers stand in the blueprint (T-0124); showing them come off is T-0152.
 
 > **Status note (R-20261205-1524-worker, T-0133, 2026-12-05).** The second family is on the page: the seven Omron
@@ -45,13 +54,15 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 ## Summary
 
 This lane delivers the blueprint: the 3D page at the top of the README that shows what the whole machine is, what it
-does step by step, how every piece meets every other, and how settled each piece is. After T-0103 it shows the full
-build of the 3 × 2 wall: the printed enclosure and the working replay as before, plus 57 bought and electrical parts
-and 22 belt, wire, tube and cord runs, each in place, moving with its axis, and identifiable by a click. Since T-0110, 28 parts
-take their place from cad (designed, solid); the other 29 parts and all 22 runs are placeholders, drawn see-through
-and dashed so they cannot be mistaken for a design. **Look first at the "Conflicts reported" list on the page** (11):
-one overlap (the reach pulley under the top guide rail on the top level), one part that does not fit cad's box, four
-places where cad's own placeholders lie in the path of the retriever, and five noted conflicts.
+does step by step, how every piece meets every other, and how settled each piece is. It shows the full build of the
+3 × 2 wall: the printed enclosure and the working replay, plus 55 bought and electrical parts and 22 belt, wire, tube,
+cord and chain runs, each in place, moving with its axis, and identifiable by a click. 35 of the 55 parts take their
+place from cad: 32 designed, and 3 (the track motor, its pinion and the track idler) sitting in cad's placeholders, so
+concept. The other 20 parts are placed by this lane, concept. 21 of the 55 are drawn from models of the real part.
+**Look first at the "Conflicts reported" list on the page (11):** five in cad (three placeholders in the retriever's
+path, the track belt, the base cable loop and the track idler, four entries; and the screen's cable in the beam band),
+five noted conflicts, one part that does not fit cad's box (the cart plate, 0.95 mm), no envelope overlaps and no part
+stated in two places.
 
 ## Headline decisions
 
@@ -76,8 +87,11 @@ to switch), and the level of detail (outline and mating features; no threads, le
 
 Chosen: where cad places a part (its assembly manifest, or the retriever's envelopes from T-0068), the blueprint
 takes the position, the axis and the fidelity from cad through the generated `demo/cad_positions.json`; the
-inventory only says which box of cad's a part sits in and how. 31 of the 57 bought parts are placed that way; the
-other 26 (base electronics, station, tray parts, switches cad has not placed) stay in `demo/components.json`. One
+inventory only says which box of cad's a part sits in and how. 35 of the 55 bought parts are placed that way, and five
+of the 22 runs (the two belts and the three cable loops, whose chain stretch must lie in cad's room for it, T-0134); the
+other 20 parts (base electronics, station, tray switches, switches cad has not placed) stay in `demo/components.json`.
+A part's level follows cad's word for its place: in a room the manifest calls placeholder it is concept, never designed
+(T-0134). One
 frame: cad's wall frame, 247 mm deep (T-0110). Why: two files disagreed by up to 22 mm. Evidence: `build.py --check`
 fails if the inventory states a different position, axis or fidelity than cad (tests in `demo/tests`); the
 `cad-positions` CI job fails if the generated file is stale. Judgment call? yes: for the retriever the envelopes win
@@ -89,44 +103,45 @@ Chosen: where no lane has decided a position, this lane picks one, marks it `con
 replace it, and reports what does not fit. Why: ADR-0014 and the lane charter ("show, don't decide"). Evidence:
 finding T-0103, "Judgment calls" and "Conflicts". Judgment call? yes, each placement (listed in the finding).
 
-### 4. No screen on the machine
+### 4. A screen on the tower (Tyler's override O-2; was "no screen")
 
-Chosen: the blueprint draws a phone on the table labelled as the web app, and no display anywhere on the machine.
-Why: ADR-0022 decision 5; the architecture has no screen. A test fails if a part named as a screen is added.
-Judgment call? no (Tyler's to change: it would be a requirements change).
+Chosen: the touch screen ADR-0025 puts on the lift tower's front is drawn from cad's assembly (T-0144). The page text
+and the phone on the table still say "no screen": T-0145 rewrites them. Why: Tyler, 2026-12-05 (O-2, `human/REVIEW.md`
+section 0). Judgment call? no (Tyler's).
 
 ## What the blueprint shows now
 
 - The twin's replay of filing and retrieval, unchanged, with the enclosure Closed, X-ray or off.
 - Motion: the three steppers, track rail and top guide rail, the track belt with its drive pulley and idler, the cart
   plate and its four wheels, the mast column, lift motor, coupler, leadscrew and nut, the lift carriage plate and its
-  four wheels, the beam, the reach motor, pulley, idler and belt, the head's two springs and the trays' six.
+  four wheels, the beam with its MGN7H rail, the reach motor, pulley, idler and belt, the track pinion, and the head's two springs.
 - Electronics, power, pneumatics, camera: control board, Pi and its card, camera, two light strips with their leads,
-  the lights regulator (a placeholder: not chosen), pump, valve, tee, vacuum sensor, cup and fitting, the 24 V adapter
+  the lights regulator (a placeholder: not chosen), pump, valve, tee, vacuum sensor (the SparkFun board, S-049), cup and fitting, the 24 V adapter
   outside with its mains cord, the DC jack, the Pi's wall plug.
 - Switches: X, Y and Z home, cup contact, three tray-seated switches.
 - Runs: 24 V, USB, camera cable, I2C, lights, pump, valve, track motor, home switch, the trays-seated loop, four
-  tube segments, and the three moving loops (track, mast, beam).
+  tube segments, and the three moving loops (track, mast, beam), each lying in the room cad gives it.
 - Views: seven categories on and off; exploded; click to identify (BOM id, lane, source, fidelity, evidence, conflicts).
 
-## Bought parts by family (ADR-0026; from finding T-0127, updated by T-0133)
+## Bought parts by family (ADR-0026; from finding T-0127, updated by T-0133 and T-0134)
 
 | # | Family | Parts | Drawn as | Moves on the page by | Task |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Rails, mast, motors | 6 (2 rails, mast, 3 NEMA 17) | **models** (`vslot2020`, `nema17`) | shafts turn with their axis | T-0127, done |
+| 0 | Rails, mast, motors | 6 (2 rails, mast: S-023; lift and track NEMA 17, reach NEMA 11) | **models** (`vslot2020`, `nema17`, `nema11`) | shafts turn with their axis, in a stated sense | T-0127, T-0168, done |
 | 1 | Micro switches | 7 (X, Y, Z home, cup, 3 tray seated; S-015) | **models** (`d2f`): case, holes, lugs, lever | lever: `down` (cup), tray `slide` 0 (trays), HOME frame (home switches) | T-0133, done |
-| 2 | Springs | 8 (2 plunger, 6 tray; S-016) | **models** (`s016`): 25.48 coils | length: −1 mm on `down` (plunger), + tray `slide` up to free (trays) | T-0133, done |
-| 3 | Belt drives | 4 parts, 2 runs | envelopes | — | N2 |
-| 4 | V-wheel gantries | 10 | envelopes | — | N3 |
-| 5 | Leadscrew | 3 | envelopes | — | N3 |
-| 6 | Pneumatics | 6 parts, 4 runs | envelopes | — | N4 |
-| 7 | Boards, camera, light | 10 | envelopes | lights lit (already) | N5 |
-| 8 | Power outside | 2 parts, 3 runs | envelopes | — | N5 |
-| 9 | Cable chains | 3 runs | lines | — | N6 |
-| 10 | Wires | 10 runs | lines | — | after T-0087 |
-| 11 | Beam | 1 | envelope | — | after T-0055 |
+| 2 | Springs | 2 (plunger; S-016) | **models** (`s016`): 25.48 coils | length: −1 mm on `down` | T-0133, done |
+| 3 | Reach drive and roller | 6 (reach rail, pulley, tip idler, roller pin, two roller bearings) | **models** (`mgn7`, `gt2_16t`, `f623zz`, `dowel`, `mr52zz`) | with the lift and reach | T-0168, T-0147, done |
+| 4 | Track drive | 2 parts (pinion, idler), 1 run (belt, retired by ADR-0027) | envelopes | — | T-0151, T-0171 |
+| 5 | V-wheel gantries | 10 | envelopes | — | N3 |
+| 6 | Leadscrew | 3 | envelopes | — | N3 |
+| 7 | Pneumatics | 6 parts, 4 runs | envelopes | — | N4 |
+| 8 | Boards, camera, light | 10 | envelopes | lights lit (already) | N5 |
+| 9 | Power outside | 2 parts, 3 runs | envelopes | — | N5 |
+| 10 | Cable chains | 3 runs | lines in cad's rooms | stretch with their axis | N6 |
+| 11 | Wires | 10 runs | lines | — | after T-0087 |
+| 12 | Beam flat | 1 | cad's drawn flat | with the lift | T-0168, done |
 
-21 of 57 bought parts are models; 36 parts and all 22 runs are still envelopes or lines. No part changed category.
+21 of the 55 bought parts are models; 34 parts and all 22 runs are still envelopes or lines.
 
 ## What it does not show yet
 
@@ -152,7 +167,7 @@ shaft points until cad seats the motor; colours, offsets of the exploded view, p
 
 ## Would need re-approval
 
-Going back to boxes for bought parts, or drawing one from a maker's CAD file (ADR-0026); moving a part on the page by anything but the twin's state; adding a screen to the machine; dropping the
+Going back to boxes for bought parts, or drawing one from a maker's CAD file (ADR-0026); moving a part on the page by anything but the twin's state; dropping the
 BOM coverage check or the conflicts list; moving the positions out of the repo's single stated place.
 
 ## Supporting ADRs and findings
@@ -165,10 +180,10 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
 ## What is proven, and how
 
 - Every row of `release/bom/bom.csv` is drawn or excluded with a reason: `build.py --check` in the `demo` workflow.
-- Each check bites: `demo/tests/test_components.py` (25 tests), each breaking a copy of the inventory. Since T-0111 the
+- Each check bites: `demo/tests/test_components.py` (27 tests), each breaking a copy of the inventory. Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- 51 of 82 envelopes rest on a looked-up page (`[verified`); 31 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
+- 46 of 77 envelopes rest on a looked-up page (`[verified`); 31 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 

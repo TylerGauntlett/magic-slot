@@ -23,15 +23,10 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0061` [cad] P2 — Draw the photo station and the B-001 card stand
-- `T-0209` [vision] P1 — Publish the recognition index as a GitHub Release before the artifact expires
-- `T-0131` [sim] P2 — Model calibration in the twin: lead-in slopes, bin placement errors and the two calibration commands
-- `T-0134` [demo] P2 — State the cable loops once, give drawn parts their register IDs, and correct the demo report's counts
+- `T-0215` [qa] P1 — Make the order-point script fail closed, and prove its dispatch path on main
 - `T-0135` [demo] P2 — Put bought parts and the retriever's drawn parts into the collision sweep
-- `T-0138` [qa] P2 — One command and one workflow that say, line by line, whether the order point is reached
 - `T-0145` [demo] P2 — Show the screen in the blueprint and retire the 'no screen' note and its test
 - `T-0146` [qa] P2 — Add the screen's load to the recognition bench test, and three rail readings to a no-purchase bench request
-- `T-0150` [app] P2 — Bring the service API (ICD-04) up to what the sketched screens show
 - `T-0151` [demo] P2 — Draw the belt drives as they really are, read the switch drawing through CI, and make a clicked lever name its part
 - `T-0160` [vision] P2 — Score real card images through the synthetic camera
 - `T-0161` [qa] P2 — Add the pump, polarity and firmware checks to the pick-rig bench request
@@ -57,7 +52,9 @@ Gates ticked: G0, G1
 - `T-0206` [docs] P2 — Bring the assembly guide, the docs report and the guide checker in line with this week's merges
 - `T-0208` [vision] P2 — Specify the photo station's lights under one pocket and bring ICD-06 section 1 in line with ADR-0013 Amendment 1
 - `T-0210` [fw] P2 — Revise ICD-03's wall calibration for the walls the head can reach, and test the idle timeout's offset
-- `T-0211` [qa] P2 — Let `pick` and the run-lock workflow pass over a stale worker claim, and settle the revived lock
+- `T-0212` [fw] P2 — Have the install put the recognition index and the guide pages on the Pi
+- `T-0216` [sim] P2 — Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper
+- `T-0219` [app] P2 — Close ICD-04's review defects and write its OpenAPI file, checked in CI
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0148` [demo] P3 — Second pass on the picture jobs: split render from publish on main, bound the handover, pin actions by commit
 - `T-0162` [docs] P3 — Write the setup guide's firmware chapter
@@ -66,6 +63,8 @@ Gates ticked: G0, G1
 - `T-0197` [cad] P3 — State the travel lip once in the reach envelope, and correct the screen frame's print notes and tags
 - `T-0200` [sys] P3 — Correct the architecture's cost floor and close the two index rows T-0097 left open
 - `T-0213` [fw] P3 — Run the install script inside the pinned Pi OS image and close the defects review found
+- `T-0218` [demo] P3 — Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys
+- `T-0220` [sys] P3 — Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol
 
 ## F0
 
@@ -119,7 +118,7 @@ Gates ticked: G0, G1
 | [T-0058](tasks/T-0058-run-recognition-on-real-scryfall-images.md) | vision | done |  | Run recognition on real Scryfall images in CI |
 | [T-0059](tasks/T-0059-specify-the-services-pick-and-place-state.md) | app | done |  | Specify the service's pick-and-place state machine |
 | [T-0060](tasks/T-0060-draw-the-pick-head-and-peel-post.md) | cad | done |  | Draw the pick head and peel-post inserts |
-| [T-0061](tasks/T-0061-draw-the-photo-station-and-the.md) | cad | ready |  | Draw the photo station and the B-001 card stand |
+| [T-0061](tasks/T-0061-draw-the-photo-station-and-the.md) | cad | done |  | Draw the photo station and the B-001 card stand |
 | [T-0062](tasks/T-0062-plan-whole-decks-with-copy-choice.md) | app | done |  | Plan whole decks with copy choice on a realistic collection |
 | [T-0063](tasks/T-0063-add-the-demo-build-and-the.md) | sim | done |  | Add the demo build and the photo station to the twin |
 | [T-0064](tasks/T-0064-design-the-enclosed-bin-module.md) | mech | done |  | Design the enclosed bin module: corridor, rail per bin, mast |
@@ -189,14 +188,14 @@ Gates ticked: G0, G1
 | [T-0128](tasks/T-0128-add-the-calibration-commands.md) | fw | done |  | Add the calibration commands CAL_TOUCH and SET_LEVEL_OFFSET to the macros and run them in Klipper CI |
 | [T-0129](tasks/T-0129-budget-the-homing-over-travel.md) | fw | done |  | Work out the lift's homing over-travel against the 1.9 mm headroom |
 | [T-0130](tasks/T-0130-delete-the-open-wall-from-the-twin.md) | sim | ready |  | Delete the open wall from the twin once the service has left it |
-| [T-0131](tasks/T-0131-model-calibration-in-the-twin.md) | sim | ready |  | Model calibration in the twin: lead-in slopes, bin placement errors and the two calibration commands |
+| [T-0131](tasks/T-0131-model-calibration-in-the-twin.md) | sim | done |  | Model calibration in the twin: lead-in slopes, bin placement errors and the two calibration commands |
 | [T-0132](tasks/T-0132-harden-the-blueprint-diff-job.md) | demo | done |  | Keep the write token away from pull-request code in the blueprint-diff job, and prove both picture paths |
 | [T-0133](tasks/T-0133-draw-the-switches-and-springs-as-they-are.md) | demo | done |  | Draw the micro switches and springs as they really are, and let a part only the demo places carry a model |
-| [T-0134](tasks/T-0134-link-the-last-twice-stated-parts.md) | demo | ready |  | State the cable loops once, give drawn parts their register IDs, and correct the demo report's counts |
+| [T-0134](tasks/T-0134-link-the-last-twice-stated-parts.md) | demo | done |  | State the cable loops once, give drawn parts their register IDs, and correct the demo report's counts |
 | [T-0135](tasks/T-0135-sweep-bought-parts-and-drawn-retriever.md) | demo | ready |  | Put bought parts and the retriever's drawn parts into the collision sweep |
 | [T-0136](tasks/T-0136-close-the-bench-parts-list.md) | bom | done |  | Add the M3 screws to the register, tag two substitute prices, and bring the O-001 page in line with the register |
 | [T-0137](tasks/T-0137-make-touch-samples-usable.md) | fw | done |  | Guard the fast approach of TOUCH EXPECT against a lodged card, and make TOUCH SAMPLES=n usable |
-| [T-0138](tasks/T-0138-print-the-order-point.md) | qa | ready |  | One command and one workflow that say, line by line, whether the order point is reached |
+| [T-0138](tasks/T-0138-print-the-order-point.md) | qa | done |  | One command and one workflow that say, line by line, whether the order point is reached |
 | [T-0139](tasks/T-0139-bring-architecture-in-line-with-the-order-point.md) | sys | done |  | Bring the architecture's build stages and ADR-0014 in line with the one order, and close three index rows |
 | [T-0140](tasks/T-0140-bring-the-twin-to-the-bounded-touch.md) | sim | done |  | Bring the twin to the bounded two-speed touch and make the interface test read parameters |
 | [T-0141](tasks/T-0141-end-every-failed-recovery-in-fault.md) | app | done |  | Make every motion error during recovery, start-up and restart end in FAULT, never a raw exception |
@@ -208,7 +207,7 @@ Gates ticked: G0, G1
 | [T-0147](tasks/T-0147-draw-the-top-rail-follower-and-rail-sockets.md) | cad | done |  | Draw ADR-0016 Amendment 2: the roller on the mast cap, the drop-in rail sockets, 800 mm rails and the 236 mm column |
 | [T-0148](tasks/T-0148-second-pass-on-the-picture-jobs.md) | demo | ready |  | Second pass on the picture jobs: split render from publish on main, bound the handover, pin actions by commit |
 | [T-0149](tasks/T-0149-end-transport-failures-in-fault.md) | app | done |  | Make a timeout or a dropped connection end in FAULT, and bound the pump while a fault holds a card |
-| [T-0150](tasks/T-0150-amend-icd-04-to-the-wireframes.md) | app | ready |  | Bring the service API (ICD-04) up to what the sketched screens show |
+| [T-0150](tasks/T-0150-amend-icd-04-to-the-wireframes.md) | app | done |  | Bring the service API (ICD-04) up to what the sketched screens show |
 | [T-0151](tasks/T-0151-draw-the-belt-drives-as-they-are.md) | demo | ready |  | Draw the belt drives as they really are, read the switch drawing through CI, and make a clicked lever name its part |
 | [T-0152](tasks/T-0152-show-the-covers-coming-off.md) | demo | todo | waits on T-0151 | Show the magnetic covers coming off in the blueprint |
 | [T-0153](tasks/T-0153-amend-adr-0018-to-the-covers-as-drawn.md) | mech | done |  | Amend ADR-0018 to the covers as drawn, with one honest figure for what may sit on the lid |
@@ -265,12 +264,18 @@ Gates ticked: G0, G1
 | [T-0206](tasks/T-0206-bring-the-assembly-guide-and-checker-in-line-with-the-base-joint.md) | docs | ready |  | Bring the assembly guide, the docs report and the guide checker in line with this week's merges |
 | [T-0207](tasks/T-0207-draft-the-setup-and-user-manual-chapters-the-decisions-allow.md) | docs | todo | waits on T-0206 | Draft the setup and user-manual chapters that the decisions already allow |
 | [T-0208](tasks/T-0208-specify-the-station-lights-and-bring-icd-06-in-line.md) | vision | ready |  | Specify the photo station's lights under one pocket and bring ICD-06 section 1 in line with ADR-0013 Amendment 1 |
-| [T-0209](tasks/T-0209-publish-the-recognition-index-as-a-release.md) | vision | ready |  | Publish the recognition index as a GitHub Release before the artifact expires |
+| [T-0209](tasks/T-0209-publish-the-recognition-index-as-a-release.md) | vision | done |  | Publish the recognition index as a GitHub Release before the artifact expires |
 | [T-0210](tasks/T-0210-revise-wall-calibration-for-the-walls-the-head-can-reach.md) | fw | ready |  | Revise ICD-03's wall calibration for the walls the head can reach, and test the idle timeout's offset |
-| [T-0211](tasks/T-0211-let-pick-and-the-workflow-pass-over-a-stale-worker-claim.md) | qa | ready |  | Let `pick` and the run-lock workflow pass over a stale worker claim, and settle the revived lock |
-| [T-0212](tasks/T-0212-put-the-guide-pages-and-the-index-on-the-pi.md) | fw | todo | waits on T-0209 | Have the install put the recognition index and the guide pages on the Pi |
+| [T-0211](tasks/T-0211-let-pick-and-the-workflow-pass-over-a-stale-worker-claim.md) | qa | done |  | Let `pick` and the run-lock workflow pass over a stale worker claim, and settle the revived lock |
+| [T-0212](tasks/T-0212-put-the-guide-pages-and-the-index-on-the-pi.md) | fw | ready |  | Have the install put the recognition index and the guide pages on the Pi |
 | [T-0213](tasks/T-0213-run-the-install-in-the-pi-os-image-and-close-its-review-defects.md) | fw | ready |  | Run the install script inside the pinned Pi OS image and close the defects review found |
 | [T-0214](tasks/T-0214-consolidate-the-orders-sellers.md) | bom | todo | waits on T-0204, T-0205 | Bring the one order under 15 sellers without a dearer parts list |
+| [T-0215](tasks/T-0215-make-the-order-point-script-fail-closed.md) | qa | ready |  | Make the order-point script fail closed, and prove its dispatch path on main |
+| [T-0216](tasks/T-0216-put-the-calibration-commands-in-the-end-to-end-replay.md) | sim | ready |  | Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper |
+| [T-0217](tasks/T-0217-draw-the-photo-station-into-the-input-output-bin.md) | cad | todo | waits on T-0208 | Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor |
+| [T-0218](tasks/T-0218-clear-the-stale-conflict-text-and-relink-the-track-motor.md) | demo | ready |  | Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys |
+| [T-0219](tasks/T-0219-close-icd-04s-review-defects-and-write-its-openapi-file.md) | app | ready |  | Close ICD-04's review defects and write its OpenAPI file, checked in CI |
+| [T-0220](tasks/T-0220-amend-adr-0023s-op-10-and-adr-0025s-decision-4.md) | sys | ready |  | Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol |
 
 ## F2
 

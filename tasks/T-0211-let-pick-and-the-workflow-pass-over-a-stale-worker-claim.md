@@ -3,7 +3,7 @@ id: T-0211
 title: Let `pick` and the run-lock workflow pass over a stale worker claim, and settle the revived lock
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

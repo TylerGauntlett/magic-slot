@@ -467,7 +467,7 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
     # manifest instance is drawn by the manifest, with the component's BOM id on its click card. A part placed from a
     # retriever envelope is drawn by the component, and the manifest's older placeholder for it is hidden; if the two
     # cad sources put it in different places, that is listed as a conflict until cad registers the retriever (T-0112).
-    comp_by_id = {e["id"]: e for e in (comps or {}).get("components", [])}
+    comp_by_id = {e["id"]: e for e in (comps or {}).get("components", []) + (comps or {}).get("paths", [])}
     twice = []
     by_id = {i["id"]: i for i in doc["instances"]}
     for inst_id, comp_ids in cfg["stated_twice"].items():
@@ -479,14 +479,28 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
             continue                                    # the manifest does not place it (any more): components.json draws it
         lo, hi = parts[inst["part"]]["bbox_mm"]
         centre = [inst["position_mm"][k] + (lo[k] + hi[k]) / 2 for k in range(3)]
+        room = [[inst["position_mm"][k] + v[k] for k in range(3)] for v in (lo, hi)]
         for cid in comp_ids:
             e = comp_by_id.get(cid)
+            ref = ((e or {}).get("cad") or {}).get("ref", "")
+            if e is not None and "points_mm" in e and ref == f"instance:{inst_id}":
+                # a run (a cable chain) inside the room cad gives it (T-0134): the manifest draws the room, the run is drawn
+                # inside it, and build.py holds the run's stated points to the room; nothing is stated twice
+                twice.append({"instance": inst_id, "component": cid, "drawn_by": "inside", "ref": ref, "offset_mm": [0.0, 0.0, 0.0],
+                              "points": e["cad"].get("points", [0, len(e["points_mm"]) - 1]),
+                              "manifest_size_mm": [round(h - l, 1) for l, h in zip(lo, hi)], "component_size_mm": None})
+                continue
             if e is None or e.get("position_mm") is None:
                 continue
-            ref = (e.get("cad") or {}).get("ref", "")
             drawn_by = "manifest" if ref == f"instance:{inst_id}" else "component"
             offset = [round(t - c, 1) for t, c in zip(e["position_mm"], centre)] if drawn_by == "component" else [0.0, 0.0, 0.0]
+            # one of several pieces cad gives one room (two wheels in one envelope): centred in it, it is placed there, not
+            # stated a second time; how far its outline leaves the room is the misfit check's business (a V-wheel dips into
+            # its rail's groove by design)
+            inside_box = drawn_by == "component" and all(room[0][k] - TOL_MM <= e["position_mm"][k] <= room[1][k] + TOL_MM
+                                                         for k in range(3))
             twice.append({"instance": inst_id, "component": cid, "drawn_by": drawn_by, "ref": ref, "offset_mm": offset,
+                          "inside_box": inside_box,
                           "manifest_size_mm": [round(h - l, 1) for l, h in zip(lo, hi)], "component_size_mm": e["size_mm"]})
     doc["stated_twice"] = twice
     doc["folder"] = str(folder.relative_to(ROOT)) if folder.is_relative_to(ROOT) else str(folder)
@@ -766,7 +780,12 @@ def cad_box(ref: str, cad: dict):
     kind, _, name = ref.partition(":")
     if kind == "envelope" and name in cad["envelopes"]:
         env = cad["envelopes"][name]
-        return env["box"], env["rides"], "designed"          # drawn in cad/, checked by verify() and the collision sweep
+        # drawn in cad/, checked by verify() and the collision sweep. One place has one word (T-0134, judgment call): where
+        # cad's manifest registers the same room under an instance, its fidelity is the manifest's, so an envelope cad calls
+        # placeholder never makes a part `designed`; sizes inside a designed room may still be [assumed] (the size tag says so)
+        same = [i for i in cad["instances"].values() if i.get("box") and all(abs(a - b) <= TOL_MM for a, b in zip(i["box"], env["box"]))]
+        level = "concept" if any(i["fidelity"] != "designed" for i in same) else "designed"
+        return env["box"], env["rides"], level
     if kind == "instance" and (cad["instances"].get(name) or {}).get("box"):
         inst = cad["instances"][name]
         return inst["box"], RIDE_OF.get(tuple(inst["moves_with"] or ())), "designed" if inst["fidelity"] == "designed" else "concept"
@@ -790,8 +809,13 @@ def place_from_cad(doc: dict, cad: dict) -> tuple[list, list]:
             continue
         box, rides, fidelity = found
         lo, hi = box[:3], box[3:]
-        if "points_mm" in e:                             # a run cad gives a box for: every point inside it
-            out = [pt for pt in e["points_mm"] if any(pt[k] < lo[k] - TOL_MM or pt[k] > hi[k] + TOL_MM for k in range(3))]
+        if "points_mm" in e:                             # a run cad gives a box for: every point inside it, or the
+            n = len(e["points_mm"])                      # stated stretch `points` [first, last]; the rest is the run's
+            first, last = e["cad"].get("points", [0, n - 1])     # feed and lead, stated here and nowhere else (T-0134)
+            if not 0 <= first < last < n:
+                problems.append(f"{e['id']}: cad points {[first, last]} is not a stretch of its {n} points")
+                continue
+            out = [pt for pt in e["points_mm"][first:last + 1] if any(pt[k] < lo[k] - TOL_MM or pt[k] > hi[k] + TOL_MM for k in range(3))]
             if out:
                 problems.append(f"{e['id']}: points {out} lie outside cad's {ref}")
             if e.get("fidelity") not in (None, fidelity):
@@ -1083,7 +1107,10 @@ def main() -> int:
     t = asm.get("totals", {})
     print(f"parts: {t.get('instances')} instances of {t.get('parts')} parts from {asm.get('folder')} ({t.get('instances_designed')} designed, "
           f"{t.get('instances_placeholder')} not designed yet, {t.get('instances_not_placed')} of those not placed), {t.get('mesh_files')} meshes; "
-          f"{len(asm.get('stated_twice', []))} bought parts named by both, drawn once")
+          f"{sum(t['drawn_by'] != 'inside' for t in asm.get('stated_twice', []))} bought parts named by both, drawn once; "
+          f"{sum(t['drawn_by'] == 'inside' for t in asm.get('stated_twice', []))} runs drawn inside cad's room for them; "
+          f"{sum(1 for t in asm.get('stated_twice', []) if t['drawn_by'] != 'inside' and not t.get('inside_box') and any(abs(v) > 0.05 for v in t['offset_mm']))} "
+          f"still stated in two places")
     print(f"wrote {out / 'index.html'} ({len(html) / 1e6:.2f} MB)")
 
     if "--check" in sys.argv:
