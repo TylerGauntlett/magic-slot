@@ -28,8 +28,35 @@ fetched by the install and by an update the user starts (section 5; `docs` write
 | Card position | Centred within ±5 mm; height within ±2.5 mm of the same value every time | [assumed] ADR-0006 |
 | Focus | Fixed lens position, about 9.1 dioptres at 110 mm, set once at calibration; no autofocus per picture | [derived] ADR-0006 |
 | Lights | Two 100 mm strips of 5 V, 4000 K, CRI ≥ 90 LED (S-004), parallel to the card's long edges, 60 mm either side of the lens axis and 40 mm below the card, behind a diffuser | [derived] ADR-0006 |
-| Background and shroud | Matte black inside the station. **Behind the card, not black**: a black background cut name accuracy from 99.3 % to 92.0 % on stand-ins (finding T-0017, measured there) and to 93.5 % on real images | real-image figure [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47286504729, 2026-12-04] finding T-0058; what the camera sees behind a held card (the head and beam) is undefined (README, conflict 8) |
+| Background and shroud | **Round the card in the picture: one matte mid-grey (section 1a).** Matte black only for what faces up at the card from below it (what the glossy card mirrors into the lens). A black background cut name accuracy from 99.3 % to 92.0 % on stand-ins (finding T-0017) and to 93.5 % on real images | real-image figure [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47286504729, 2026-12-04] finding T-0058; section 1a's figures [assumed] (synthetic, `lanes/vision/BACKGROUND-SWEEP.md`) |
 | Where the station is | Not settled (README, conflict 4; T-0088 decides) | [assumed]: open |
+
+### 1a. The background: what the camera sees round the card (T-0108; closes README conflict 8)
+
+Written in terms of the picture, so it holds wherever the station is and whatever is in view. The **card plane** is
+the card's face at the station; a distance "at the card plane" is measured there as seen from the lens (a surface
+farther away must be larger by (lens to surface) / (lens to card) to cover the same part of the picture).
+
+| Quantity | Requirement | Tag |
+| --- | --- | --- |
+| What counts as background | Everything in the picture that is not the card, from the card's edge out to the **window**: the card's calibrated place grown by the placement tolerance plus 2.5 mm on every side, at the card plane. The service crops each picture to the window before identifying it | 2.5 mm: with less, 81 % of stand-ins are confident against 97 % at 2.5 mm and 98 to 99 % at 4 to 9 mm `[assumed: BACKGROUND-SWEEP.md section 4]` |
+| Colour | **Neutral mid-grey.** In the picture, at the exposure set at calibration, the window's background reads a median of **110 to 170 of 255, aim 140** | Black-bordered stand-ins: name right 91 % at 20, 97 % at 50 to 80, 99 to 100 % from 110 up. White-bordered: 100 % from 110 to 200, 58 % at 230 `[assumed: BACKGROUND-SWEEP.md section 1]`. The range keeps away from both ends; real white and silver borders are B-001's |
+| Finish | **Matte**: no gloss, so no light source shows in it. Printed in one matte grey filament (the same spool for every printed surface in the window, the pick head's included) | [assumed] |
+| Evenness | Within ±10 levels of its median across the window for today's `recog.locate`; **no limit is set once the service finds the card against the empty station** (next row) | ±10: 100 % right; ±20: 43 %; ±30 and more: 0 to 1 % `[assumed: BACKGROUND-SWEEP.md section 3]`; against the empty station, ±30 and ±45 give 100 % `[assumed: section 6]` |
+| The empty station | At calibration the service photographs the station with the head parked where it holds a card but **no card**, and finds each card against that picture (the difference, scaled to the picture's brightness), with the card's calibrated place as a further candidate. So what is in view must not change between calibration and use: nothing in the window moves except the card | [assumed] design, measured on stand-ins in `BACKGROUND-SWEEP.md` sections 5 and 6; written by the task proposed in finding T-0108 |
+| A band at the card's edge | Anything of another brightness touching the card's edge (a gap to a wall, the space above the card seen past its edge) is **at most 1 mm wide** at the card plane | Today's locate: 1 mm costs nothing, 2 mm halves the confident share (95 % to 51 %), 3 mm leaves 8 to 14 %, 5 mm loses the name (27 to 45 %). With the calibrated place a 3 mm band gives 78 % confident and the name right on all; against the empty station 89 % confident `[assumed: BACKGROUND-SWEEP.md sections 2, 5, 6]` |
+| What stays matte black | Every surface below the card plane that faces up at the card: the camera's bay, its mount, the strips' surroundings, the shroud. The glossy card mirrors these into the lens | [assumed] ADR-0006's glare geometry |
+| Room light | Kept out, as now; the background's level is set by the station's own lights | [assumed] |
+
+For the station as ADR-0013 Amendment 1 draws it (`elec` T-0088, in review on 2026-12-09: the card held 2.0 mm above
+position 19's walls, lens 112.8 mm below): the window is 19's four inner walls and lead-in, which are printed in the
+grey; **and between the card's edge and the walls' narrowest edge there is a strip of about 2.9 mm across and 3.8 mm
+along at the card plane, through which the camera sees whatever is above the card** (34.4 − 31.5 and 47.8 − 44.0,
+from that amendment's figures `[derived]`). The head cannot fill it: a backing plate is at most the pocket's opening
+(T-0068), which seen from the lens is hidden behind the card. That strip breaks the 1 mm band row. Either the card is
+photographed inside 19's narrow part (its face at Z 136.5 or lower, walls 0.7 mm from the card), or the service relies
+on the empty-station and calibrated-place candidates (89 % and 78 % confident on stand-ins against 95 to 99 %). Which
+one is `elec`'s and `cad`'s (T-0088, T-0061); B-001 part A measures the real strip.
 
 ### 2. Identification call
 
@@ -117,10 +144,21 @@ printing in Scryfall's Default Cards, with the fields that tell printings apart 
 ## Verification
 
 - CI: `software/recognition` tests; the `vision-real` workflow on real Scryfall images (finding T-0058).
-- Bench: B-001 part A (geometry, glare, focus), part B (accuracy and time on the Pi).
+- Background (section 1a): `python3 lanes/vision/background_sweep.py` on stand-in cards (`lanes/vision/BACKGROUND-SWEEP.md`);
+  on the real station, B-001 part A photographs the empty station and reads the window's median, spread and the strip
+  at the card's edge.
+- Index (section 5): the release's `sha256`, checked by the install and by every update; the publishing workflow's
+  audit and its 1,200-photo score.
+- Bench: B-001 part A (geometry, glare, focus, background), part B (accuracy and time on the Pi, with the index from
+  the release).
 - Thresholds: `lanes/qa/thresholds.md` TH-R1a, TH-R1b, TH-R2a, TH-R2b, TH-R3 to TH-R5 (TH-R1 and TH-R2 were split by T-0090).
 
 ## Change log
 
 - 2026-12-04, T-0023: first draft.
 - 2026-12-06, T-0097 (sys, for `vision`): `candidates` corrected to the code's bare ids; section 3 gains the results of T-0073 and T-0074; five Tag cells given an evidence tag; threshold names updated. No behaviour changed.
+- 2026-12-09, T-0108 (`vision`): section 1a, the background in the picture (colour, finish, window, band, the empty
+  station; closes conflict 8); section 5, the recognition index (built in CI, kept in a GitHub Release, fetched by the
+  install, updated monthly in CI and on the Pi when the user asks; format 2 by columns); section 4's index rows point to
+  it. The code does not yet crop to the window, find the card against the empty station or read format 2: finding
+  T-0108 proposes the tasks.
