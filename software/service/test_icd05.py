@@ -125,10 +125,10 @@ def test_the_section_4_queries_run_and_count_a_missing_card():
 def test_the_model_runs_on_the_icds_tables_alone(monkeypatch):
     monkeypatch.setattr(pickplace, "SERVICE_DDL", "")
     twin = Twin()                                                 # the default machine: the enclosed layout since T-0092
-    twin.load(28, ["p1", "p2", "p3"])                             # the feed tray (ICD-01 section 3)
+    twin.load(10, ["p1", "p2", "p3"])                             # the feed tray (ICD-01 section 3)
     machine = pickplace.Machine(twin)
     for _ in range(3):
-        machine.intake(22, alt=23)
+        machine.intake(19, alt=20)
     assert machine.db.execute("SELECT COUNT(*) FROM service_pocket_height").fetchone()[0] >= 1
     assert machine.db.execute("SELECT COUNT(*) FROM service_inflight").fetchone()[0] == 0
     assert catalog.diff(twin, machine.db) == {}

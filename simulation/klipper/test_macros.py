@@ -355,24 +355,37 @@ def test_limits_match_the_twin_and_the_geometry():
 
 
 def test_every_pocket_is_reached_at_its_icd01_centre():
-    m = Machine()
-    m.send("HOME")
-    cols = m.c["cols"]
-    for pid in range(1, 2 * cols * m.c["levels"] + 1):
-        level, row, col = (pid - 1) // (2 * cols), ((pid - 1) // cols) % 2, (pid - 1) % cols
-        m.send("GOTO_POCKET POCKET=%d" % pid)
-        assert (m.pos["x"], m.pos["y"]) == (73 + 72 * col, 10 + 97 * row), pid       # ICD-01 section 2
-        assert abs(m.pos["z"] - (-1.0 - 100 * (m.c["levels"] - 1 - level))) < 1e-9
-        assert (m.c["at"], m.c["pocket"], m.c["level"]) == (2, pid, level)
+    """The lookup is ICD-01 section 2's numbering by column, held to the twin's `Wall.position` for every id at two,
+    three and four columns (T-0177). `cols` is all that changes with the width, as the firmware would be told it."""
+    assert Machine().c["cols"] == 3 * PARAMS["Wall"]().columns
+    for columns in (2, 3, 4):
+        wall = PARAMS["Wall"](columns)
+        m = Machine()
+        m.c["cols"] = wall.pocket_cols
+        m.lim["x"] = (0.0, wall.travel_x_mm + 3.0)
+        m.send("HOME")
+        assert wall.positions == 2 * m.c["cols"] * m.c["levels"]
+        for pid in range(1, wall.positions + 1):
+            col, row, level = wall.position(pid)
+            assert pid == 12 * (col // 3) + 6 * level + 3 * row + col % 3 + 1                # ICD-01 section 2
+            m.send("GOTO_POCKET POCKET=%d" % pid)
+            assert (m.pos["x"], m.pos["y"]) == (73 + 72 * col, 10 + 97 * row), (columns, pid)
+            assert abs(m.pos["z"] - (-1.0 - 100 * (m.c["levels"] - 1 - level))) < 1e-9
+            assert (m.c["at"], m.c["pocket"], m.c["level"]) == (2, pid, level)
+        expect_refusal(m, "GOTO_POCKET POCKET=%d" % (wall.positions + 1), "E_UNKNOWN_POCKET")
+        m.send("GOTO_STATION")                                                           # the same place at every width
+        assert (m.pos["x"], m.pos["y"], m.c["level"]) == (73.0, 10.0, 1)
+        m.send("TRAY_RELEASE POCKET=%d" % PARAMS["TRAY_POCKETS"][-1])
+        assert (m.pos["x"], m.c["level"]) == (73.0 + 2 * 72 + m.c["tray_dx"], 1)
 
 
 def test_one_filing_cycle_as_icd03_writes_it():
     m = Machine()
-    m.surface = {14: 12.2, 33: 3.05}
-    for line in ("HOME", "GOTO_POCKET POCKET=14", "TOUCH"):
+    m.surface = {17: 12.2, 24: 3.05}
+    for line in ("HOME", "GOTO_POCKET POCKET=17", "TOUCH"):
         m.send(line)
     assert abs(m.c["touch_z"] - (-101.0 - 41.3 + 12.2)) < 1e-9
-    for line in ("GRIP", "LIFT", "GOTO_STATION", "LIGHTS ON=1", "LIGHTS ON=0", "GOTO_POCKET POCKET=33", "TOUCH", "RELEASE", "LIFT", "PARK"):
+    for line in ("GRIP", "LIFT", "GOTO_STATION", "LIGHTS ON=1", "LIGHTS ON=0", "GOTO_POCKET POCKET=24", "TOUCH", "RELEASE", "LIFT", "PARK"):
         m.send(line)
     assert m.pins == {"pump": 0.0, "valve": 0.0, "lights": 0.0}
     assert (m.pos["x"], m.pos["z"], m.c["at"]) == (0.0, -1.0, 1)
@@ -407,7 +420,7 @@ def test_home_is_safe_from_any_position_after_a_power_cut():
 def test_the_old_order_would_have_crashed():
     """Finding T-0015's sketch homed the reach first. The model must catch that, or it proves nothing."""
     m = Machine()
-    m.send("HOME"); m.send("GOTO_POCKET POCKET=5"); m.send("TOUCH")
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=14"); m.send("TOUCH")
     m.power_cut()
     m.homing = m.env.from_string("G28 Y\nG28 Z\nG28 X\n")
     try:
@@ -419,23 +432,23 @@ def test_the_old_order_would_have_crashed():
 
 def test_refusals_move_nothing():
     m = Machine()
-    for line in ("GOTO_POCKET POCKET=5", "GOTO_STATION", "TOUCH", "LIFT", "PARK", "TRAY_RELEASE POCKET=28"):
+    for line in ("GOTO_POCKET POCKET=14", "GOTO_STATION", "TOUCH", "LIFT", "PARK", "TRAY_RELEASE POCKET=10"):
         expect_refusal(m, line, "E_NOT_HOMED")
     m.send("HOME")
     expect_refusal(m, "TOUCH", "E_NOT_AT_POCKET")
     for bad in ("0", "37", "99", "-3"):
         expect_refusal(m, "GOTO_POCKET POCKET=" + bad, "E_UNKNOWN_POCKET")
     expect_refusal(m, "GOTO_POCKET", "E_UNKNOWN_POCKET")
-    m.send("GOTO_POCKET POCKET=5"); m.send("TOUCH")
-    for line in ("GOTO_POCKET POCKET=6", "GOTO_STATION", "PARK", "TRAY_RELEASE POCKET=28"):
+    m.send("GOTO_POCKET POCKET=14"); m.send("TOUCH")
+    for line in ("GOTO_POCKET POCKET=15", "GOTO_STATION", "PARK", "TRAY_RELEASE POCKET=10"):
         expect_refusal(m, line, "E_HEAD_DOWN")
     m.send("LIFT")
     expect_refusal(m, "TOUCH SAMPLES=9", "E_BAD_PARAMETER")
-    expect_refusal(m, "TRAY_RELEASE POCKET=5", "E_UNKNOWN_POCKET")
+    expect_refusal(m, "TRAY_RELEASE POCKET=14", "E_UNKNOWN_POCKET")
     m.send("GRIP")
-    expect_refusal(m, "TRAY_RELEASE POCKET=28", "E_CARD_HELD")
+    expect_refusal(m, "TRAY_RELEASE POCKET=10", "E_CARD_HELD")
     m.send("RELEASE")
-    expect_refusal(m, "SET_POCKET_OFFSET POCKET=5 DX=3.1", "E_BAD_PARAMETER")
+    expect_refusal(m, "SET_POCKET_OFFSET POCKET=14 DX=3.1", "E_BAD_PARAMETER")
     expect_refusal(m, "SET_POCKET_OFFSET POCKET=40 DX=0.1", "E_UNKNOWN_POCKET")
     m.send("GOTO_STATION")
     expect_refusal(m, "TOUCH", "E_NOT_AT_POCKET")       # the station has no floor to touch
@@ -443,14 +456,14 @@ def test_refusals_move_nothing():
 
 def test_a_second_touch_needs_no_lift():
     m = Machine()
-    m.surface[7] = 10.0
-    for line in ("HOME", "GOTO_POCKET POCKET=7", "TOUCH"):
+    m.surface[25] = 10.0
+    for line in ("HOME", "GOTO_POCKET POCKET=25", "TOUCH"):
         m.send(line)
     first = m.c["touch_z"]
     m.send("TOUCH")
     moves = [t for t in m.trace if t.startswith("G1 Z")]
     assert abs(m.c["touch_z"] - first) < 1e-9 and moves[-1] == "G1 Z%s F3000" % (first + 3.0)
-    m.surface[7] = 30.5 + 9.0                           # a card lodged in the mouth, less than 3 mm under the head
+    m.surface[25] = 30.5 + 9.0                           # a card lodged in the mouth, less than 3 mm under the head
     m.send("LIFT"); m.send("TOUCH"); m.send("TOUCH")    # the retract stops at travel height
 
 
@@ -458,11 +471,11 @@ def test_calibration_offsets_are_kept_and_applied():
     m = Machine()
     m.send("HOME")
     m.send("SET_POCKET_OFFSET POCKET=36 DX=0.4 DY=-0.25")
-    m.send("SET_POCKET_OFFSET POCKET=9 DX=3.0 DY=3.0")
-    assert m.saved == {"p36_dx": 0.4, "p36_dy": -0.25, "p9_dx": 3.0, "p9_dy": 3.0}
+    m.send("SET_POCKET_OFFSET POCKET=27 DX=3.0 DY=3.0")
+    assert m.saved == {"p36_dx": 0.4, "p36_dy": -0.25, "p27_dx": 3.0, "p27_dy": 3.0}
     m.send("GOTO_POCKET POCKET=36")
     assert (m.pos["x"], m.pos["y"]) == (73 + 72 * 8 + 0.4, 107 - 0.25)
-    m.send("GOTO_POCKET POCKET=9")                      # the far corner with the largest offset is inside the travel
+    m.send("GOTO_POCKET POCKET=27")                      # the far corner with the largest offset is inside the travel
     m.send("SET_POCKET_OFFSET POCKET=1 DX=-3.0 DY=-3.0")
     m.send("GOTO_POCKET POCKET=1")
     m.power_cut(); m.send("HOME"); m.send("GOTO_POCKET POCKET=36")
@@ -471,7 +484,7 @@ def test_calibration_offsets_are_kept_and_applied():
 
 def test_tray_release_presses_and_comes_back_up():
     m = Machine()
-    m.send("HOME"); m.send("TRAY_RELEASE POCKET=29")
+    m.send("HOME"); m.send("TRAY_RELEASE POCKET=11")
     zs = [t for t in m.trace if t.startswith("G1 Z")][-2:]
     assert zs == ["G1 Z-1.5 F300", "G1 Z1.5 F3000"] and m.pos["z"] == -1.0 and m.c["at"] == 0
     expect_refusal(m, "TOUCH", "E_NOT_AT_POCKET")
@@ -479,7 +492,7 @@ def test_tray_release_presses_and_comes_back_up():
 
 def test_idle_parks_and_releases_but_never_with_a_card_held():
     m = Machine()
-    for line in ("HOME", "GOTO_POCKET POCKET=20", "TOUCH", "GRIP", "LIFT"):
+    for line in ("HOME", "GOTO_POCKET POCKET=8", "TOUCH", "GRIP", "LIFT"):
         m.send(line)
     for sub in m.render(m.idle):
         m.run(sub)
@@ -562,14 +575,14 @@ def test_held_card_reach_limit_is_enforced():
     m.send("GRIP")
     for pid in range(1, 37):                            # every pocket is reachable with a card held: the front row is at 107
         m.send("GOTO_POCKET POCKET=%d" % pid)
-    m.send("_GOTO POCKET=14 DY=%.1f AT=2" % (lim - 107.0))           # exactly at the limit: accepted
-    expect_refusal(m, "_GOTO POCKET=14 DY=%.1f AT=2" % (lim - 107.0 + 0.1), "E_REACH_LIMIT")
-    expect_refusal(m, "_GOTO POCKET=5 DY=%.1f AT=2" % (lim - 10.0 + 0.1), "E_REACH_LIMIT")   # rear row: the same reach
-    m.send("SET_POCKET_OFFSET POCKET=14 DX=0 DY=3.0")  # a bin that really sits 3 mm forward: its front wall does too
-    m.send("GOTO_POCKET POCKET=14")
+    m.send("_GOTO POCKET=17 DY=%.1f AT=2" % (lim - 107.0))           # exactly at the limit: accepted
+    expect_refusal(m, "_GOTO POCKET=17 DY=%.1f AT=2" % (lim - 107.0 + 0.1), "E_REACH_LIMIT")
+    expect_refusal(m, "_GOTO POCKET=14 DY=%.1f AT=2" % (lim - 10.0 + 0.1), "E_REACH_LIMIT")   # rear row: the same reach
+    m.send("SET_POCKET_OFFSET POCKET=17 DX=0 DY=3.0")  # a bin that really sits 3 mm forward: its front wall does too
+    m.send("GOTO_POCKET POCKET=17")
     assert m.pos["y"] == 110.0
     m.send("RELEASE")
-    m.send("_GOTO POCKET=14 DY=3.0 AT=2")               # no card: the whole travel is clear (finding T-0068)
+    m.send("_GOTO POCKET=17 DY=3.0 AT=2")               # no card: the whole travel is clear (finding T-0068)
 
 
 def test_held_card_reach_limit_is_the_cads():
@@ -599,7 +612,7 @@ def test_touch_with_a_dead_switch_stops_within_its_bound():
     """Finding T-0072: the switch never trips. Before T-0109 the probe ran to position_min, 100 mm through the top
     level's floor. Now it stops `touch_over` below the empty floor, or `touch_below` under EXPECT, and nothing moves
     again until HOME."""
-    for pid in (5, 23):                                  # bottom and top level
+    for pid in (14, 20):                                 # bottom and top level
         m = Machine()
         m.surface[pid] = 30.5
         m.send("HOME"); m.send("GOTO_POCKET POCKET=%d" % pid)
@@ -630,7 +643,7 @@ def expect_failure(m, line, text):
 def test_the_unbounded_touch_would_have_gone_through_the_floor():
     """The model must catch the old TOUCH (a bare PROBE to position_min) on the top level, or it proves nothing."""
     m = Machine()
-    m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=20")
     m.macros["TOUCH"] = m.env.from_string("PROBE SAMPLES=1")
     try:
         m.send("TOUCH")
@@ -667,7 +680,7 @@ def test_touch_finds_fast_with_the_switch_live_then_measures_slowly():
     rises = watch_rises(m)
     m.send("HOME")
     fast, back, n = m.c["touch_fast"], m.c["touch_back"], "PROBE SAMPLES=%d"
-    for pid, height in ((23, 20.0), (5, 0.0), (32, 30.5)):
+    for pid, height in ((20, 20.0), (14, 0.0), (23, 30.5)):
         m.surface[pid] = height
         m.send("GOTO_POCKET POCKET=%d" % pid)
         top = floor_of(m, m.c["level"]) + height
@@ -685,14 +698,14 @@ def test_touch_finds_fast_with_the_switch_live_then_measures_slowly():
             assert abs(m.c["touch_z"] - top) < 1e-9
             m.send("LIFT")
     # the stack differs from what the service expected, either way: a low EXPECT is no danger any more
-    m.send("GOTO_POCKET POCKET=23")
+    m.send("GOTO_POCKET POCKET=20")
     top = floor_of(m, 1) + 20.0
     for wrong in (0.305, 2.9, -4.9, 15.0, 19.9):        # a card more; 2.9 mm more; 16 cards fewer; 49 and 65 cards more
         m.send("TOUCH EXPECT=%.3f" % (top - wrong))
         assert abs(m.c["touch_z"] - top) < 1e-9
         m.send("LIFT")
     expect_failure(m, "TOUCH EXPECT=%.3f" % (top + 5.5), "No trigger")   # 18 cards fewer than expected
-    m.send("HOME"); m.send("GOTO_POCKET POCKET=23"); m.send("TOUCH")      # the protocol: HOME, then TOUCH without EXPECT
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=20"); m.send("TOUCH")      # the protocol: HOME, then TOUCH without EXPECT
     assert abs(m.c["touch_z"] - top) < 1e-9
     assert {s for s, _ in m.strikes} == {fast, float(m.cfg["probe"]["speed"])}
 
@@ -701,7 +714,7 @@ def test_a_lodged_card_is_met_by_the_switch_never_by_a_plain_move():
     """T-0137, the guard. A card lodged in the mouth, or a held card resting on a blocked mouth, sits far above the
     stack the service expects. Whatever EXPECT says, the cup must meet it with the switch live, at touch_fast at most,
     and report its height, which tells the service something is in the way (the firmware still judges nothing)."""
-    for pid, height, grip in ((23, 0.0, False), (5, 10.0, True), (32, 30.5, False), (14, 30.5, True)):
+    for pid, height, grip in ((20, 0.0, False), (14, 10.0, True), (23, 30.5, False), (17, 30.5, True)):
         m = Machine()
         m.surface[pid] = height
         m.send("HOME")
@@ -725,8 +738,8 @@ def test_the_t0109_fast_approach_would_have_struck_a_lodged_card():
     switch ignored, drives the cup through a card lodged in the mouth. And a finding probe faster than STRIKE_MAX
     is caught too."""
     m = Machine()
-    m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
-    m.lodged.add(23)
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=20")
+    m.lodged.add(20)
     e = floor_of(m, 1) + 10.0                           # the stack the service expects, under the lodged card
     try:
         m.run("G1 Z%.3f F%s" % (e + 3.0, m.c["f_z"]))
@@ -736,7 +749,7 @@ def test_the_t0109_fast_approach_would_have_struck_a_lodged_card():
         raise AssertionError("a plain move through a lodged card went unnoticed")
     m = Machine()
     m.c["touch_fast"] = STRIKE_MAX + 5.0
-    m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=20")
     try:
         m.send("TOUCH")
     except Crash:
@@ -750,10 +763,10 @@ def test_the_rise_before_the_measuring_touch_stops_at_travel_height():
     for under in (0.5, 1.0, 1.99, 2.5):
         m = Machine()
         rises = watch_rises(m)
-        m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
+        m.send("HOME"); m.send("GOTO_POCKET POCKET=20")
         level = m.c["level"]
         top = m.travel(level) - under
-        m.surface[23] = top - floor_of(m, level)
+        m.surface[20] = top - floor_of(m, level)
         m.send("TOUCH")                                 # Crash if the rise went into the ceiling
         assert abs(m.c["touch_z"] - top) < 1e-9
         assert rises[-1] == round(min(under, m.c["touch_back"]), 6), (under, rises)
@@ -775,8 +788,8 @@ def test_probe_settings_are_the_twins_and_the_rise_releases_the_switch():
 
 def test_touch_with_a_bad_expect_is_refused_and_moves_nothing():
     m = Machine()
-    m.surface[23] = 12.0
-    m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
+    m.surface[20] = 12.0
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=20")
     for bad in (5.0, -1.0 + 0.5, floor_of(m, 1) - m.c["touch_over"] - 0.1, -150.0):
         expect_refusal(m, "TOUCH EXPECT=%.2f" % bad, "E_BAD_PARAMETER")
 
@@ -833,26 +846,26 @@ def test_carried_travels_keep_the_rule_and_take_the_twins_corners():
 
 def test_a_carried_card_is_drawn_back_and_an_empty_head_is_not():
     m = Machine()
-    for line in ("HOME", "GOTO_POCKET POCKET=10", "GRIP"):
+    for line in ("HOME", "GOTO_POCKET POCKET=4", "GRIP"):
         m.send(line)
-    assert path_of(m, "GOTO_POCKET POCKET=14") == [(73.0, 107.0, 0), (73.0, 10.0, 0), (361.0, 10.0, 0), (361.0, 107.0, 0)]
-    assert path_of(m, "GOTO_POCKET POCKET=32") == [(361.0, 107.0, 0), (361.0, 10.0, 0), (0.0, 10.0, 0), (0.0, 10.0, 1),
+    assert path_of(m, "GOTO_POCKET POCKET=17") == [(73.0, 107.0, 0), (73.0, 10.0, 0), (361.0, 10.0, 0), (361.0, 107.0, 0)]
+    assert path_of(m, "GOTO_POCKET POCKET=23") == [(361.0, 107.0, 0), (361.0, 10.0, 0), (0.0, 10.0, 0), (0.0, 10.0, 1),
                                                    (361.0, 10.0, 1), (361.0, 107.0, 1)]
     assert path_of(m, "PARK") == [(361.0, 107.0, 1), (361.0, 10.0, 1), (0.0, 10.0, 1), (0.0, 107.0, 1)]
     m.send("RELEASE")
-    m.send("GOTO_POCKET POCKET=14")
-    assert path_of(m, "GOTO_POCKET POCKET=10") == [(361.0, 107.0, 0), (73.0, 107.0, 0)]
+    m.send("GOTO_POCKET POCKET=17")
+    assert path_of(m, "GOTO_POCKET POCKET=4") == [(361.0, 107.0, 0), (73.0, 107.0, 0)]
 
 
 def test_without_the_rule_a_carried_card_would_cross_the_webs():
     """The check bites: with the line moved out of reach (rule_slack 1000) the macros carry the card along the front
     row, and the model must report it."""
     m = Machine()
-    for line in ("HOME", "GOTO_POCKET POCKET=10", "GRIP"):
+    for line in ("HOME", "GOTO_POCKET POCKET=4", "GRIP"):
         m.send(line)
     m.c["rule_slack"] = 1000.0
     try:
-        m.send("GOTO_POCKET POCKET=14")
+        m.send("GOTO_POCKET POCKET=17")
     except Crash as e:
         assert "forward of the rule's line" in str(e)
         return
@@ -875,23 +888,23 @@ def test_level_offset_limits_are_icd03s():
 
 def test_cal_touch_touches_at_the_nominal_centre_and_ignores_the_stored_offset():
     m = Machine()
-    m.surface = {5: 0.0, 23: 6.1}
+    m.surface = {14: 0.0, 20: 6.1}
     m.send("HOME")
-    m.send("SET_POCKET_OFFSET POCKET=5 DX=1.5 DY=-2.0")
-    m.send("CAL_TOUCH POCKET=5 DX=0 DY=0")
+    m.send("SET_POCKET_OFFSET POCKET=14 DX=1.5 DY=-2.0")
+    m.send("CAL_TOUCH POCKET=14 DX=0 DY=0")
     assert (m.pos["x"], m.pos["y"]) == (73 + 72 * 4, 10.0), "the drawing's centre, not the stored one"
     assert abs(m.c["touch_z"] - (-101.0 - 41.3)) < 1e-9 and m.c["at"] == 4
     assert [sp for sp, _ in m.strikes] == [20.0, 5.0], "TOUCH's own two-speed touch, switch live"
     expect_refusal(m, "TOUCH", "E_NOT_AT_POCKET")                       # section 6 (c): a TOUCH is refused
-    m.send("CAL_TOUCH POCKET=5 DX=27.2 DY=0")                            # straight on to the next touch: rises first
+    m.send("CAL_TOUCH POCKET=14 DX=27.2 DY=0")                            # straight on to the next touch: rises first
     assert m.pos["x"] == 73 + 72 * 4 + 27.2
-    m.send("GOTO_POCKET POCKET=23")                                     # another level: rises, through the well
+    m.send("GOTO_POCKET POCKET=20")                                     # another level: rises, through the well
     assert (m.pos["x"], m.pos["y"], m.c["at"]) == (73 + 72 * 4, 10.0, 2)
-    m.send("CAL_TOUCH POCKET=23 DX=-36 DY=0")                           # the land beside the pocket (half a pitch)
+    m.send("CAL_TOUCH POCKET=20 DX=-36 DY=0")                           # the land beside the pocket (half a pitch)
     m.send("PARK")
     assert m.in_well() and m.c["at"] == 1
-    m.send("GOTO_POCKET POCKET=23"); m.send("TOUCH")
-    m.send("CAL_TOUCH POCKET=23 DX=0 DY=0")                             # from down after a TOUCH: LIFT first
+    m.send("GOTO_POCKET POCKET=20"); m.send("TOUCH")
+    m.send("CAL_TOUCH POCKET=20 DX=0 DY=0")                             # from down after a TOUCH: LIFT first
     assert abs(m.c["touch_z"] - (-1.0 - 41.3 + 6.1)) < 1e-9
     m.send("LIFT")
     assert abs(m.pos["z"] + 1.0) < 1e-9
@@ -899,20 +912,20 @@ def test_cal_touch_touches_at_the_nominal_centre_and_ignores_the_stored_offset()
 
 def test_cal_touch_refusals_move_nothing():
     m = Machine()
-    expect_refusal(m, "CAL_TOUCH POCKET=5 DX=0 DY=0", "E_NOT_HOMED")
+    expect_refusal(m, "CAL_TOUCH POCKET=14 DX=0 DY=0", "E_NOT_HOMED")
     m.send("HOME")
-    for bad in ("0", "37", "19"):                                       # 19: the photo station has no floor
+    for bad in ("0", "37", "7"):                                        # 7: the photo station has no floor
         expect_refusal(m, "CAL_TOUCH POCKET=%s DX=0 DY=0" % bad, "E_UNKNOWN_POCKET")
     for dx, dy in ((36.1, 0), (-36.1, 0), (0, 48.6), (0, -48.6)):
-        expect_refusal(m, "CAL_TOUCH POCKET=14 DX=%s DY=%s" % (dx, dy), "E_BAD_PARAMETER")
+        expect_refusal(m, "CAL_TOUCH POCKET=17 DX=%s DY=%s" % (dx, dy), "E_BAD_PARAMETER")
     # Inside half a pitch, yet past the reach: a rear-row pocket's back wall, a front-row pocket's front wall
-    expect_refusal(m, "CAL_TOUCH POCKET=5 DX=0 DY=-39.9", "E_BAD_PARAMETER outside the reach")
-    expect_refusal(m, "CAL_TOUCH POCKET=14 DX=0 DY=39.9", "E_BAD_PARAMETER outside the reach")
+    expect_refusal(m, "CAL_TOUCH POCKET=14 DX=0 DY=-39.9", "E_BAD_PARAMETER outside the reach")
+    expect_refusal(m, "CAL_TOUCH POCKET=17 DX=0 DY=39.9", "E_BAD_PARAMETER outside the reach")
     m.send("GRIP")
-    expect_refusal(m, "CAL_TOUCH POCKET=5 DX=0 DY=0", "E_CARD_HELD")
+    expect_refusal(m, "CAL_TOUCH POCKET=14 DX=0 DY=0", "E_CARD_HELD")
     m.send("RELEASE")
-    m.send("CAL_TOUCH POCKET=14 DX=0 DY=-39.9")                         # the wall the reach does get to
-    m.send("CAL_TOUCH POCKET=5 DX=0 DY=39.9")
+    m.send("CAL_TOUCH POCKET=17 DX=0 DY=-39.9")                         # the wall the reach does get to
+    m.send("CAL_TOUCH POCKET=14 DX=0 DY=39.9")
 
 
 def test_set_level_offset_refuses_and_keeps_its_values():
@@ -931,23 +944,23 @@ def test_a_level_offset_is_used_by_every_travel_height():
     that computes a travel height uses the level's real one, and the model finds no rule broken."""
     err = {0: -1.5, 1: 0.6}
     m = Machine(level_err=err)
-    m.surface = {14: 0.0, 33: 4.0}
+    m.surface = {17: 0.0, 24: 4.0}
     m.send("SET_LEVEL_OFFSET LEVEL=0 DZ=-1.5")
     m.send("SET_LEVEL_OFFSET LEVEL=1 DZ=0.6")
     m.send("HOME")                                                      # ends at the top level's real travel height
     assert abs(m.phys("z") - (-1.0 + 0.6)) < 1e-9
-    m.send("GOTO_POCKET POCKET=14")                                     # _GOTO: level change in the well
+    m.send("GOTO_POCKET POCKET=17")                                     # _GOTO: level change in the well
     assert abs(m.phys("z") - (-101.0 - 1.5)) < 1e-9
     m.send("TOUCH")                                                     # TOUCH: start, bound and reading
     assert abs(m.c["touch_z"] - (-101.0 - 1.5 - 41.3)) < 1e-9
     m.send("TOUCH")
     m.send("LIFT")                                                      # LIFT
     assert abs(m.phys("z") - (-102.5)) < 1e-9
-    m.send("CAL_TOUCH POCKET=14 DX=0 DY=0")
+    m.send("CAL_TOUCH POCKET=17 DX=0 DY=0")
     m.send("GOTO_STATION")
     m.send("PARK")                                                      # PARK: back up to the top level's height
     assert abs(m.phys("z") - (-0.4)) < 1e-9
-    m.send("GOTO_POCKET POCKET=33"); m.send("TOUCH")
+    m.send("GOTO_POCKET POCKET=24"); m.send("TOUCH")
     assert abs(m.c["touch_z"] - (-0.4 - 41.3 + 4.0)) < 1e-9
     m.send("LIFT")
     for sub in m.render(m.idle):                                        # the idle timeout parks at the real height
@@ -960,7 +973,7 @@ def test_without_the_level_offset_the_same_wall_breaks_a_rule():
     m = Machine(level_err={0: -1.5, 1: 0.0})
     m.send("HOME")
     try:
-        m.send("GOTO_POCKET POCKET=14")
+        m.send("GOTO_POCKET POCKET=17")
     except Crash:
         return
     raise AssertionError("travelling at the drawn height on a level 1.5 mm low went unnoticed")
@@ -971,7 +984,7 @@ def test_set_level_offset_moves_a_waiting_head_to_the_new_height():
     m.send("HOME")                                                      # at the drawn -1.0 in the well
     m.send("SET_LEVEL_OFFSET LEVEL=1 DZ=0.5")
     assert abs(m.pos["z"] + 0.5) < 1e-9
-    m.send("GOTO_POCKET POCKET=33")                                     # not "down": it is at the new travel height
+    m.send("GOTO_POCKET POCKET=24")                                     # not "down": it is at the new travel height
     m.send("SET_LEVEL_OFFSET LEVEL=0 DZ=-0.3")                          # another level: the head stays
     assert abs(m.pos["z"] + 0.5) < 1e-9
 
@@ -980,7 +993,7 @@ def test_a_bottom_level_set_low_never_probes_past_the_lift_s_end():
     """DZ -2.0 on the bottom level puts its floor at z_min; TOUCH's bound is held at z_min, not 2.0 mm under it."""
     m = Machine(level_err={0: -2.0})
     m.send("SET_LEVEL_OFFSET LEVEL=0 DZ=-2.0")
-    m.send("HOME"); m.send("GOTO_POCKET POCKET=14")
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=17")
     m.switch_dead = True
     try:
         m.send("TOUCH")

@@ -45,7 +45,7 @@ class Snapshot:
     def t0062_seconds_for_plan(self, uids: list[int]) -> float:
         """T-0062's clock for T-0019's restore plan of the same request (pockets cheapest first, scratch nearest)."""
         world = self.world
-        wall = decks.DeckWall(roles=dict(P.ENCLOSED_ROLES))
+        wall = decks.DeckWall(roles=dict(P.ENCLOSED_ROLES), wall=world.wall)
         for pid in wall.spots:
             wall.spots[pid].stack = [(u, "") for u in self.stacks.get(pid, [])]
             for u in self.stacks.get(pid, []):
@@ -66,7 +66,7 @@ class Snapshot:
     def t0062_seconds_for_moves(self) -> float:
         """T-0062's clock for exactly the moves the service made, from the same starting wall and head."""
         world = self.world
-        wall = decks.DeckWall(roles=dict(P.ENCLOSED_ROLES))
+        wall = decks.DeckWall(roles=dict(P.ENCLOSED_ROLES), wall=world.wall)
         for pid in wall.spots:
             wall.spots[pid].stack = [(u, "") for u in self.stacks.get(pid, [])]
         if self.head in wall.spots:

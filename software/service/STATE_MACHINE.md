@@ -19,7 +19,7 @@ python3 software/service/soak_report.py      # the table in section 9
 
 `pickplace.py` is a model for checking this document, not the service. It has no Moonraker client, no camera and
 no web API. It runs on the enclosed machine of ADR-0015 and ADR-0016 (ICD-01 section 3): feed, retrieved and reject
-piles on front trays 28, 29 and 30, scratch pockets 20 and 21, the photo station at position 19 with the camera bay
+piles on front trays 10, 11 and 12, scratch pockets 8 and 9, the photo station at position 7 with the camera bay
 below it at position 1. `test_icd03.py` holds every firmware command it sends to ICD-03 section 1, and every error
 name it or its tests use to ICD-03 section 3. What the firmware says back is read through `motion.py`, the motion
 adapter: the `E_` name searched for inside Klipper's wrapper, Klipper's own messages by their wording, and the touch
@@ -388,14 +388,14 @@ resolved by height alone and the app must ask. That screen flow belongs to the a
 `soak_report.py` runs the same job as `simulation/twin/soak.py` (300 cards in, 15 pulled) through this machine on
 the enclosed layout, then re-verifies every suspect pocket. Averages over 20 seeds. Fault rates are the twin's
 `ASSUMED_RATES` (missed 2 %, double 1 %, jam 0.5 %), invented round numbers [assumed]. The table says what the logic
-does at those rates, nothing about the real machine. [measured: T-0174 run, `python3 software/service/soak_report.py`]
+does at those rates, nothing about the real machine. [measured: T-0177 run, `python3 software/service/soak_report.py`]
 
 | touch noise (mm, 1 sigma) | doubles | missed | jams | suspect before re-verify | wrong and unmarked before | suspect after | wrong after |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0.0 | 5.05 | 11.70 | 2.85 | 0.05 | 0.00 | 0.00 | 0.00 |
 | 0.02 | 5.30 | 9.95 | 2.95 | 0.00 | 0.00 | 0.00 | 0.00 |
 | 0.03 | 5.15 | 9.85 | 2.85 | 0.00 | 0.00 | 0.00 | 0.00 |
-| 0.05 | 4.65 | 9.45 | 2.45 | 3.95 | 0.25 | 0.00 | 0.25 |
+| 0.05 | 4.65 | 9.70 | 2.45 | 3.95 | 0.25 | 0.25 | 0.35 |
 
 - Up to 0.03 mm the catalog ends exactly right in all 20 runs, and almost no pocket is ever suspect. The reference
   controller, which marks and carries on, ends the same job with 13.6 suspect pockets (finding T-0041).
@@ -415,6 +415,9 @@ does at those rates, nothing about the real machine. [measured: T-0174 run, `pyt
   5.20/9.10/2.55 with 3.85 suspect, 0.35 wrong, 0.10 suspect after): the soak's 15 pulls now take a different number
   of moves after a double (the retrieve job re-reads the catalog), so the twin's random stream shifts again. Same
   reading: the stream's, not a better machine.
+- T-0177 renumbered the pockets by column and moved only the 0.05 mm row (T-0174's read 9.45 missed, 0.00 suspect
+  after, 0.25 wrong after): the same pockets in the same places, but the re-verify loop and the soak take pockets in
+  id order, so at that noise they are visited in another order. The three rows up to 0.03 mm are unchanged to the digit.
 
 **The review queue (T-0085).** The same soak at 0.03 mm, with an ICD-06 stand-in at the station answering `name_only`
 and `none` at two sets of rates on its own random stream (the twin's faults draw as above). Its `name_only` best guess
