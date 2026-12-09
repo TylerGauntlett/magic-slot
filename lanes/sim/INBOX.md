@@ -86,3 +86,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0088: the twin's layout is the decision; no change
 - from T-0158: `fw-pi-install` also triggers on `simulation/klipper/config/**` and `smoke.gcode`: a change there now runs through Moonraker on arm64 → see `lanes/fw/findings/T-0158.md`
 - from the synthesizer: T-0131's claim (#230) died on its claim commit and was closed; the task is back in the queue, nothing to pick up
+- from T-0131 (review): the calibration commands in the end-to-end replay and the wider sweep are T-0216; (proposed) set the level offsets from the land touches before the floor touches, and run `verify` in the twin
+- from T-0150: two "(emergency stop)" labels in `simulation/e2e` (T-0216) → see `lanes/app/findings/T-0150.md`
+- from T-0138: `sim-twin.yml`, `sim-klipper.yml` and `sim-e2e.yml` are dispatched by `order point`: keep `workflow_dispatch:`; (proposed, with demo) `collide.json` counts for OP-6

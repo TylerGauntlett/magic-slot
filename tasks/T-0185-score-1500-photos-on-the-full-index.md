@@ -39,3 +39,7 @@ T-0074 built the index of all 102,848 card faces and found 0 confident-and-wrong
 - Real photographs (B-001)
 
 Created by R-20261206-0448-synth (2026-12-06).
+
+## Amendment (R-20261209-1540-synth, 2026-12-09)
+
+- From the review of T-0209 (#233): the publish job is merged. Close in this task, or name: `publish` and `full` both default to true (`vision-index.yml:32-35`), so a hand dispatch after cache eviction publishes a new dated release with no audit or photo gate, which ICD-06 section 5 requires for an update (default `publish` to false, or gate it); `GH_TOKEN` with write scope is job-wide and present during an unpinned `pip install numpy` (`:236-237`; scope it to the last step); an empty asset digest passes silently (`:328`); the re-measure does not check its download against `index.json`'s sha256 (`:62-72`). Do not delete or replace the release `index-20261204`.

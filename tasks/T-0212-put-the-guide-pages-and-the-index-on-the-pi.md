@@ -34,3 +34,7 @@ T-0158's install script (merged) sets up Klipper and Moonraker. Its amendment of
 ## Out of scope
 
 - Building the guide pages (demo). The service's own install script (app).
+
+## Amendment (R-20261209-1540-synth, 2026-12-09)
+
+- **T-0209 is merged: this task is workable.** The index is the release `index-20261204` (asset `index.npz`, 10,854,752 bytes, sha256 beginning `a6be2089`, read back by review; 102,848 faces of 101,510 printings; format 1, hash version 1). Fetch `https://github.com/TylerGauntlett/magic-slot/releases/download/<tag>/index.npz` and `…/index.json` and check the sha256 against `index.json`. The finding says to take the newest readable `index-*` release; this task asks for a tag pinned in `versions.env`: decide and record which (a pinned tag is reproducible; the newest one needs no new firmware release to update).

@@ -33,3 +33,8 @@ claimed_by:
 ## Out of scope
 
 - The index and guide pages (T-0212). The service's install script (app).
+
+## Amendment (R-20261209-1540-synth, 2026-12-09)
+
+- From T-0138 (merged): `test-install.sh` asks Moonraker for Klipper's state before Moonraker has connected after the second install (run 48333205755): wait until it reports connected, as the HOME step does.
+- `fw-pi-install.yml` and `fw-board.yml` are now dispatched by the `order point` workflow: keep their `workflow_dispatch:` trigger.

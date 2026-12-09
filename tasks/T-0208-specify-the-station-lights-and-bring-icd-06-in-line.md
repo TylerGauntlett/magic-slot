@@ -34,3 +34,7 @@ Two merges of 2026-12-09 disagree. ADR-0013 Amendment 1 (T-0088) puts the statio
 ## Out of scope
 
 - Drawing the stand (T-0061). The locate software itself (proposed in vision's inbox).
+
+## Amendment (R-20261209-1540-synth, 2026-12-09)
+
+- From T-0061 (merged): the stand's strip seats run bay 1's whole 90.3 mm and are open at both ends, so any strip length up to 90.3 mm fits (S-004 cuts every 25 mm: 75 mm is the longest piece); if the head's grey faces must be in the picture the rest gains a grey plate above Z 142.8 and nothing else moves. T-0217 (cad) draws the station into the bin after this task.

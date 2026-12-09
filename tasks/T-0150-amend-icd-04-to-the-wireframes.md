@@ -3,7 +3,7 @@ id: T-0150
 title: Bring the service API (ICD-04) up to what the sketched screens show
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

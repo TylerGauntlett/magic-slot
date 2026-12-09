@@ -1,0 +1,40 @@
+---
+id: T-0220
+title: Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol
+lane: sys
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [docs/decisions/ADR-0023-one-order-at-the-order-point.md, docs/decisions/ADR-0025-screen-on-the-machine.md, docs/interfaces/README.md, meta/PROTOCOL.md, lanes/sys/findings/T-0220.md]
+claimed_by:
+---
+
+## Goal
+
+Three merged findings propose small edits to files `sys` owns. Make them in one pull request so the decisions say what was built.
+
+## Context
+
+- `lanes/qa/findings/T-0138.md` (OP-10 rewording; `release checks` required)
+- `lanes/app/findings/T-0150.md` (Impacts → sys: the two bullets for ADR-0025 decision 4; ICD-04 rows 1, 4, 5)
+- `lanes/sys/findings/T-0154.md`, `docs/interfaces/README.md`
+- `ls docs/decisions/` for the exact file names
+
+## Acceptance criteria
+
+- [ ] ADR-0023 gains an amendment rewording OP-10's "install script runs on a clean Pi OS image" as T-0138's finding proposes, or says why the original wording stays (T-0213 runs the image)
+- [ ] ADR-0025 decision 4 names the app's own on-screen keyboard and the two stops ("Stop after this card", "Stop now"; neither is a hardware stop), with the hold time tagged
+- [ ] `docs/interfaces/README.md` row ICD-04 and T-0154's count show rows 1, 4 and 5 closed by T-0150; rows 2, 3, 6 and 7 stay open with their tasks
+- [ ] `meta/PROTOCOL.md` synthesizer step 1 names `release checks` among the checks that must not be red, and the digest's line that it is "not yet required" can go
+- [ ] The changes are listed for `human/REVIEW.md` section 6 in the finding
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- Changing what OP-10 requires (only its wording)
+- Anything another lane owns: propose it in the finding.
+
+Created by R-20261209-1540-synth from findings T-0138 and T-0150.
