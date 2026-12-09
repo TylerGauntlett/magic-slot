@@ -747,17 +747,45 @@ check("tray hold: pull-out force by a finger on the lip (N)", pull + FRICTION_TR
 check("tray hold: draws a tray home from 2 mm out (N)", pull_home, FRICTION_TRAY * TRAY_KG_FULL * g, pull_home > FRICTION_TRAY * TRAY_KG_FULL * g,
       f"pair at {gap_mag + 2.0:.1f} mm [derived: magnet_pull.py]")
 
-# the seated switch: in the lintel, above its 45 degree underside, lever toward the bin face, fixed; the nose on the tray is adjusted
+# the seated switch: in the lintel, above its 45 degree underside, lever toward the bin face, fixed; the nose on the tray is adjusted.
+# T-0182 drew it and closed the four points the review of T-0165 left (R-20261206-0448): the lugs and their wires (1), the
+# nose's place along x (2), a lever resting over the plug's hole (3); point (4), the tube loop over the tip idler's pin, is
+# in the Z home rows below. What moved: the case 1.0 mm up (room under the lugs), the nose 3.5 mm in from the lever's tip
+# (the tip rests on solid plug), the boss 3.6 across in a 4.4 hole (the tray's side play). Rows marked "T-0165 as placed"
+# keep the placements that do not hold.
+SW_HINGE_IN, SW_HINGE_UP, SW_LEVER_L = 1.0, 0.5, 10.8   # mm [assumed: cad/bought/d2f.py HINGE_IN, HINGE_UP, LEVER_L]
+SW_LUG_L, SW_LUG_W, SW_LUG_PITCH = 3.5, 1.6, 5.08       # mm lug length [assumed], width [assumed] (d2f.py LUG), pitch [verified: d2f.py]
+LUG_RAISE = 1.0                 # mm [assumed design value, T-0182] the case stands this much above the least T-0165 found, so its lugs clear the slope
+LUG_SKIN = 1.2                  # mm [assumed] least plastic round the lug shaft: three 0.4 mm lines; the lintel's 1.6 is kept everywhere else
+LUG_BELOW = 0.3                 # mm [assumed design value] the shaft's floor under the lugs: the wires leave upward, the solder sits on the lugs' faces
+PRESS_IN = 3.5                  # mm [assumed design value, T-0182] the nose presses the lever this far in from its tip, so the tip rests on solid plug
+BOSS_D = 3.6                    # mm [assumed design value, T-0182] boss round the M2 tapping hole (1.6 [assumed]): 1.0 mm wall
+TRAY_PLAY = 0.3                 # mm the tray's play each side in its bay [cad: bin_shell.py TRAY_SIDE]
+PLUG_HOLE = BOSS_D + 2 * (TRAY_PLAY + 0.1)   # 4.4: the boss enters with the tray anywhere in its play, 0.1 to spare
+PLUG_RIM = 0.8                  # mm [assumed] least plastic left round the plug's hole: two lines
+
 sw_yc = PLUG_IN + SW_MD + SW_OP + SW_OP_TOL                          # 7.8: the latest trip still leaves SW_MD to the plug
 case_y0, case_y1 = sw_yc - SW[1] / 2, sw_yc + SW[1] / 2              # 4.55 to 11.05
 pocket_y1 = case_y1 + CLR
-sw_z0 = math.ceil((slope_z(pocket_y1) + CLR + LINTEL_SKIN_IO * math.sqrt(2)) * 10) / 10   # rear-bottom corner a skin above the slope
+sw_z0_least = math.ceil((slope_z(pocket_y1) + CLR + LINTEL_SKIN_IO * math.sqrt(2)) * 10) / 10   # T-0165's: rear-bottom corner a skin above the slope
+sw_z0 = sw_z0_least + LUG_RAISE                                      # 59.0
 sw_z1 = sw_z0 + SW[2]
-win = (sw_z0 - CLR, sw_z1 + CLR)                                    # the window in the bin face the case goes in by, closed by the plug
-trip_lo, trip_hi = sw_yc - SW_OP - SW_OP_TOL, sw_yc - SW_OP + SW_OP_TOL   # where the lever tip trips: -0.5 to 2.5
-tip_lo, tip_hi = trip_lo + TRIP_OUT, trip_hi + TRIP_OUT              # where the nose tip sits with the tray seated
-boss_end = tip_lo - 0.5                                              # the printed boss round the grub stops 0.5 short of the nearest tip
+sw_zc = (sw_z0 + sw_z1) / 2                                          # the case's mid height: lever and lugs are centred on it
+win = (sw_z0 - CLR, sw_z1 + CLR)                                     # the window in the bin face the case goes in by, closed by the plug
 sw_x0 = BAY_HALF_IO - 3.0 - SW[0]                                    # the case's inner end from the tray centre: 19.35
+pocket_x = (sw_x0 - CLR, sw_x0 + SW[0] + CLR)                        # 19.15 to 32.35: pocket, window and plug across x
+hinge_x, hinge_y = sw_x0 + SW_HINGE_IN, case_y0 - SW_HINGE_UP        # 20.35, 4.05: the lever's hinge
+tip_x = hinge_x + SW_LEVER_L                                         # 31.15
+press_x = tip_x - PRESS_IN                                           # 27.65: the nose, the boss and the plug's hole
+ratio = (press_x - hinge_x) / SW_LEVER_L                             # a lever moves this much at the press point for 1 at its tip
+def at_press(y_tip):
+    """Where the lever is at the press point when its tip is at y_tip (a straight lever turning about its hinge)."""
+    return hinge_y - ratio * (hinge_y - y_tip)
+trip_lo, trip_hi = sw_yc - SW_OP - SW_OP_TOL, sw_yc - SW_OP + SW_OP_TOL   # where the lever TIP trips: -0.5 to 2.5
+ptrip_lo, ptrip_hi = at_press(trip_lo), at_press(trip_hi)            # the same, at the press point
+tip_lo, tip_hi = ptrip_lo + TRIP_OUT, ptrip_hi + TRIP_OUT            # where the nose's point sits with the tray seated
+lever_slope = (hinge_y - tip_lo) / (press_x - hinge_x)               # the lever at the nearest setting falls toward its tip by this a mm
+boss_end = tip_lo - lever_slope * BOSS_D / 2 - 0.5                   # the boss stops 0.5 short of the lever under its whole face
 check("seated switch: case to a held card (mm)", to_card(case_y0, case_y1, sw_z0, sw_z1), GAP, to_card(case_y0, case_y1, sw_z0, sw_z1) >= GAP,
       f"case y {case_y0:.2f} to {case_y1:.2f}, z {sw_z0:.1f} to {sw_z1:.1f}: in the lintel, nothing under its underside")
 check("seated switch: pocket, lever space and plug to a held card (mm)", to_card(PLUG_IN, pocket_y1, win[0], win[1]), GAP,
@@ -768,24 +796,60 @@ check("seated switch: plastic between the pocket and the lintel's underside (mm)
       "square to the 45 degree slope, at the pocket's rear-bottom corner")
 check("seated switch: pocket under the closed hollow (mm)", IO_SOLID_TO - win[1], LINTEL_SKIN_IO, IO_SOLID_TO - win[1] >= LINTEL_SKIN_IO)
 check("seated switch: pocket inside the lintel, in front of the beam tip (mm)", LINTEL_Y_IO - pocket_y1, LINTEL_SKIN_IO,
-      LINTEL_Y_IO - pocket_y1 >= LINTEL_SKIN_IO and pocket_y1 < BEAM_TIP_Y, "the lugs and wires go back into the hollow above z 70")
+      LINTEL_Y_IO - pocket_y1 >= LINTEL_SKIN_IO and pocket_y1 < BEAM_TIP_Y, "the lugs go back into their shaft, the wires up it into the hollow at z 70")
+# review point (1): the lugs, and the wires' way out
+lug_y1 = case_y1 + SW_LUG_L                                          # 14.55
+shaft = (lug_y1 + CLR, sw_zc - SW_LUG_W / 2 - LUG_BELOW)             # the shaft's back face and floor: y 14.75, z 60.8
+shaft_x = SW_LUG_PITCH + 0.2 + CLR + 0.1                             # half its width: the outer lugs (0.4 thick [assumed]) and 0.3 each side
+lug_skin_back = LINTEL_Y_IO - shaft[0]
+lug_skin_slope = (shaft[1] - slope_z(shaft[0])) / math.sqrt(2)
+old_lug_bottom = sw_z0_least + SW[2] / 2 - SW_LUG_W / 2
+check("seated switch, T-0165 as placed: the lugs' underside to the lintel's slope (mm)", (old_lug_bottom - slope_z(lug_y1)) / math.sqrt(2), LUG_SKIN,
+      (old_lug_bottom - slope_z(lug_y1)) / math.sqrt(2) < LUG_SKIN, "does NOT hold (review point 1): 0.9 mm under bare lugs, less with solder. Reason the case is 1.0 mm higher")
+check("seated switch: lug shaft to the lintel's back face (mm)", lug_skin_back, LUG_SKIN, lug_skin_back >= LUG_SKIN - 1e-9,
+      f"lugs to y {lug_y1:.2f} [assumed length {SW_LUG_L}]; shaft to y {shaft[0]:.2f}; the beam tip is {BEAM_TIP_Y - LINTEL_Y_IO:.1f} mm further back")
+check("seated switch: lug shaft's floor to the lintel's slope (mm)", lug_skin_slope, LUG_SKIN, lug_skin_slope >= LUG_SKIN - 1e-9,
+      f"floor z {shaft[1]:.1f} at y {shaft[0]:.2f}, square to the slope")
+check("seated switch: lug shaft opens into the hollow (wires' way out, mm of rise)", IO_SOLID_TO - shaft[1], 0.0, IO_SOLID_TO > shaft[1],
+      f"x centre + {sw_x0 + SW[0] / 2 - shaft_x:.2f} to + {sw_x0 + SW[0] / 2 + shaft_x:.2f}, y {pocket_y1:.2f} to {shaft[0]:.2f}, z {shaft[1]:.1f} up to {IO_SOLID_TO:.0f}")
+check("seated switch: case bears on the pocket's back face under the shaft (mm of case face)", shaft[1] - sw_z0, 1.0, shaft[1] - sw_z0 >= 1.0,
+      "the lever's push holds the case back; the full length bears there, and 0.8 mm at each end beside the shaft")
 check("seated switch and magnet side by side on one tray (mm)", sw_x0 - CLR - MAG_SEAT[0] / 2, 3.0, sw_x0 - CLR - MAG_SEAT[0] / 2 >= 3.0)
-check("seated switch: lip covers its window, top edge over it (mm)", FLANGE_TOP - win[1], 2.0, FLANGE_TOP - win[1] >= 2.0,
+check("seated switch: lip covers its window, top edge over it (mm)", FLANGE_TOP - win[1], 2.0, FLANGE_TOP - win[1] >= 2.0 - 1e-9,
       f"window z {win[0]:.1f} to {win[1]:.1f}; lip to z {FLANGE_TOP:.0f} (was 54)")
-check("seated switch: lip covers its window across x (mm)", (BAY_HALF_IO - 0.3) - (BAY_HALF_IO - 3.0 + CLR), 2.0,
-      (BAY_HALF_IO - 0.3) - (BAY_HALF_IO - 3.0 + CLR) >= 2.0)
+check("seated switch: lip covers its window across x (mm)", (BAY_HALF_IO - 0.3) - pocket_x[1], 2.0,
+      (BAY_HALF_IO - 0.3) - pocket_x[1] >= 2.0 - 1e-9)
+# review points (2) and (3): where along x the nose presses, and what the lever rests on
+check("seated switch, T-0165 as placed: the plug's 4.6 mm hole at the lever's tip past the window's edge (mm)", (tip_x + 4.6 / 2) - pocket_x[1], 0.0,
+      tip_x + 4.6 / 2 > pocket_x[1], "does NOT hold (review point 2): the hole breaks out of the plug. Reason the nose moves in")
+check("seated switch, T-0165 as placed: the 3 mm lever's tip at rest over a 4.6 mm hole (mm of tip on solid plug)", tip_x - (tip_x + 4.6 / 2), 1.0,
+      tip_x - (tip_x + 4.6 / 2) < 1.0,
+      "does NOT hold (review point 3): nothing under the tip but the hole. Reason the nose presses 3.5 mm in from the tip")
+check("seated switch: lever tip rests on solid plug beyond its hole (mm)", tip_x - (press_x + PLUG_HOLE / 2), 1.0, tip_x - (press_x + PLUG_HOLE / 2) >= 1.0 - 1e-9,
+      f"tip x centre + {tip_x:.2f}, hole + {press_x - PLUG_HOLE / 2:.2f} to + {press_x + PLUG_HOLE / 2:.2f}")
+check("seated switch: plug's hole inside the window across x (mm of rim)", min(press_x - PLUG_HOLE / 2 - pocket_x[0], pocket_x[1] - press_x - PLUG_HOLE / 2), PLUG_RIM,
+      min(press_x - PLUG_HOLE / 2 - pocket_x[0], pocket_x[1] - press_x - PLUG_HOLE / 2) >= PLUG_RIM)
+check("seated switch: plug's hole inside the window up and down (mm of rim)", min(sw_zc - PLUG_HOLE / 2 - win[0], win[1] - sw_zc - PLUG_HOLE / 2), PLUG_RIM,
+      min(sw_zc - PLUG_HOLE / 2 - win[0], win[1] - sw_zc - PLUG_HOLE / 2) >= PLUG_RIM - 1e-9)
+check("seated switch: boss enters the plug's hole with the tray at either side of its play (mm)", (PLUG_HOLE - BOSS_D) / 2 - TRAY_PLAY, 0.1,
+      (PLUG_HOLE - BOSS_D) / 2 - TRAY_PLAY >= 0.1 - 1e-9)
+check("seated switch: lever pressed at the nose moves this much for 1 at its tip", ratio, 0.5, ratio >= 0.5,
+      f"the nose presses {press_x - hinge_x:.2f} mm from the hinge; trip there at y {ptrip_lo:.2f} to {ptrip_hi:.2f}")
 check("seated switch: lever free to release past the latest trip (mm)", trip_lo - PLUG_IN, SW_MD, trip_lo - PLUG_IN >= SW_MD - 1e-9,
       "the plug's inner face is the lever's rest: it never stands proud of the bin face")
 check("seated switch: lever at rest held by the plug, not its own stop (mm)", sw_yc - SW_FP, PLUG_IN, sw_yc - SW_FP <= PLUG_IN,
       f"FP up to {SW_FP} would put the tip at y {sw_yc - SW_FP:.1f}")
-check("seated switch: lever pressed past its trip when seated (mm)", TRIP_OUT, SW_OT, TRIP_OUT <= SW_OT, "the lip's face is the hard stop, not the lever")
+check("seated switch: lever pressed past its trip when seated, at the tip (mm)", TRIP_OUT / ratio, SW_OT, TRIP_OUT / ratio <= SW_OT,
+      "the lip's face is the hard stop, not the lever")
 check("seated switch: opens before the tray is 0.5 mm out (TH-Y4)", TRIP_OUT, 0.5, TRIP_OUT < 0.5,
       f"set with a 0.25 mm feeler under the lip by turning the nose; M2 pitch 0.4 mm a turn")
 check("seated switch: nose screw reaches the latest trip with thread left (mm)", min(tip_hi, boss_end) - max(tip_hi - NOSE[1], -IO_SHELL - FLANGE_T), MIN_THREAD,
-      min(tip_hi, boss_end) - max(tip_hi - NOSE[1], -IO_SHELL - FLANGE_T) >= MIN_THREAD, f"tip at y {tip_hi:.2f}; boss ends at y {boss_end:.2f}")
+      min(tip_hi, boss_end) - max(tip_hi - NOSE[1], -IO_SHELL - FLANGE_T) >= MIN_THREAD, f"point at y {tip_hi:.2f}; boss ends at y {boss_end:.2f}")
 check("seated switch: nose screw at the nearest setting stays inside the lip (mm)", (tip_lo - NOSE[1]) - (-IO_SHELL - FLANGE_T), 0.0,
-      tip_lo - NOSE[1] >= -IO_SHELL - FLANGE_T, f"tip at y {tip_lo:.2f}; the screw never stands proud of the tray face")
-check("seated switch: boss never touches the lever (mm)", tip_lo - boss_end, 0.5, tip_lo - boss_end >= 0.5 - 1e-9)
+      tip_lo - NOSE[1] >= -IO_SHELL - FLANGE_T, f"point at y {tip_lo:.2f}; the screw never stands proud of the tray face")
+check("seated switch: boss never touches the lever, under its whole face (mm)", tip_lo - lever_slope * BOSS_D / 2 - boss_end, 0.5,
+      tip_lo - lever_slope * BOSS_D / 2 - boss_end >= 0.5 - 1e-9)
+check("seated switch: the nose stands out of its boss at every setting (mm)", tip_lo - boss_end, 0.5, tip_lo - boss_end >= 0.5)
 
 # the lift's home switch (ADR-0020) beside the beam, and its stop in the tower
 FLAT_HALF = 31.75 / 2           # mm half the beam's steel flat: ADR-0016 Amendment 3 (T-0055, PR #152), [verified] there
@@ -820,6 +884,14 @@ check("beam tube loop at R 15 (Amendment 3): gap to the Z home switch (mm)", (FL
 check("beam tube loop: lies on the flat (mm inside each edge)", FLAT_HALF - loop_w(BEND_R["y"]) / 2, 0.0, FLAT_HALF - loop_w(BEND_R["y"]) / 2 >= 0.0,
       f"R {BEND_R['y']}, {loop_w(BEND_R['y']):.1f} mm wide, centred on the flat [assumed design value]")
 check("beam tube loop: gap to the Z home switch (mm)", (FLAT_HALF + 2.0) - loop_w(BEND_R["y"]) / 2, GAP, (FLAT_HALF + 2.0) - loop_w(BEND_R["y"]) / 2 >= GAP)
+# review point (4) of T-0165 (T-0182): the loop's right leg lies over the tip idler's pin at TIP. The pin is pressed up through the
+# flat from the idler and stops under the flat's top, so the tube lies on flat steel with a 3 mm hole under it, and nothing stands up.
+TIP_PIN_L = 10.0                # mm [cad: beam_root.py TIP_PIN_L] the 3 x 10 dowel, from the idler's underside
+leg_x = (BEND_R["y"] - TUBE_OD / 2, BEND_R["y"] + TUBE_OD / 2)     # the right leg across x, centred on the flat
+check("beam tube loop: right leg over the tip idler's pin (mm of overlap in x)", min(leg_x[1], TIP[0] + 1.5) - max(leg_x[0], TIP[0] - 1.5), 0.0,
+      min(leg_x[1], TIP[0] + 1.5) - max(leg_x[0], TIP[0] - 1.5) > 0.0, f"leg x {leg_x[0]:.1f} to {leg_x[1]:.1f}, pin x {TIP[0] - 1.5:.1f} to {TIP[0] + 1.5:.1f}: it is over it, so the pin must not stand up")
+check("beam tube loop: tip idler's pin under the flat's top, where the leg lies (mm)", (under_flat + FLAT_T) - (idl_z0 + TIP_PIN_L), 0.5,
+      (under_flat + FLAT_T) - (idl_z0 + TIP_PIN_L) >= 0.5, "below flush: a pin pressed 0.5 mm proud would lift the tube by its own height; the hole under a 4 mm tube is 3 mm")
 HS_STOP_X = (P.WELL_X_MM + P.PITCH_X_MM / 2) + HS_X[0] - 1.0, (P.WELL_X_MM + P.PITCH_X_MM / 2) + HS_X[1]
 band_top_trip = TOP - P.LID_CLEARANCE_MM + 1.0 + max(0.0, stack - P.BEAM_BAND_MM)   # the beam loop's tube tops out inside the band since T-0164 (was 0.04 over)
 check("Z home stop in the tower: over everything of the lift at the trip (mm)", TOP - band_top_trip, 0.5, TOP - band_top_trip >= 0.5,
@@ -837,7 +909,9 @@ for name, value, limit, verdict, note in rows[_rows_from:]:
 print(f"tray hold: one magnet pair a tray at z {TRAY_MAG_Z}, {gap_mag:.1f} mm apart, {pull:.2f} N; pull-out about "
       f"{(pull + FRICTION_TRAY * TRAY_KG_FULL * g) / g * 1000:.0f} g; lip {FLANGE_T} mm, y {-IO_SHELL - FLANGE_T:.0f} to {-IO_SHELL:.0f}, to z {FLANGE_TOP:.0f}")
 print(f"seated switch: D2F fixed in the lintel, case x centre + {sw_x0:.2f} to + {sw_x0 + SW[0]:.2f}, y {case_y0:.2f} to {case_y1:.2f}, z {sw_z0:.1f} to {sw_z1:.1f}; "
-      f"plug y -3 to {PLUG_IN}; trips with the lever tip at y {trip_lo:.1f} to {trip_hi:.1f}; M2 x 6 grub nose, seated tip y {tip_lo:.2f} to {tip_hi:.2f}, boss to y {boss_end:.2f}")
+      f"lug shaft y {pocket_y1:.2f} to {shaft[0]:.2f}, z {shaft[1]:.1f} to {IO_SOLID_TO:.0f}; window and plug x + {pocket_x[0]:.2f} to + {pocket_x[1]:.2f}, z {win[0]:.1f} to {win[1]:.1f}, "
+      f"plug y -3 to {PLUG_IN}, hole {PLUG_HOLE:.1f} at x + {press_x:.2f}; trips with the lever tip at y {trip_lo:.1f} to {trip_hi:.1f}; "
+      f"M2 x 6 grub nose at x + {press_x:.2f}, z {sw_zc:.1f}, seated point y {tip_lo:.2f} to {tip_hi:.2f}, boss {BOSS_D} across to y {boss_end:.2f}")
 print(f"Z home switch: x {HS_X[0]:.1f} to {HS_X[1]:.1f} from the mast, y {HS_Y[0]:.0f} to {HS_Y[1]:.1f}, case b + {case_mid - SW[1] / 2:.2f} to b + {case_mid + SW[1] / 2:.2f} "
       f"nominal, slotted +-{HS_SLOT}; stop in the tower at x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f} (bin frame), underside in the ceiling plane z {TOP:.0f}")
 # ---- T-0166 (ADR-0027): the wall that grows by columns: riding track motor, pinion, rack, cap, joint frame, cable loop ----
