@@ -3,13 +3,13 @@ id: T-0145
 title: Show the screen in the blueprint and retire the 'no screen' note and its test
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0144]
 needs: none
 outputs: [demo/, cad/bought/, lanes/demo/RECORD.md, lanes/demo/findings/T-0145.md]
-claimed_by:
+claimed_by: R-20261209-1644-worker-T-0145
 ---
 
 ## Goal
