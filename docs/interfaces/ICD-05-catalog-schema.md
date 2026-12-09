@@ -336,7 +336,7 @@ A correction by the service is always evidence the machine measured (two touches
 The service never writes one to make a height check pass. `reason` stays descriptive: no rule in this ICD reads
 it, and the `missing` view depends only on `kind` and `to_pocket`. Other `reason` values the service uses on
 ordinary rows: `file`, `reject`, `return`, `found` (intake); `dig`, `deliver`, `restore`, `transfer`,
-`reverify`, `resolve` (transfer).
+`reverify`, `resolve`, `empty_column` (transfer).
 
 Reference replay (Python, standard library only). `placement` after this runs must equal `placement`
 before it; the service runs this comparison at startup and the simulation twin runs it after every test.

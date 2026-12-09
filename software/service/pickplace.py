@@ -465,6 +465,29 @@ class Machine:
         self._go("IDLE", "columns_checked")
         return sorted(left)
 
+    @passes_cancel_on
+    def empty_column(self, column: int, job_id=None) -> int:
+        """"Empty a column" (ADR-0027 section 6): move every card in `column`'s storage pockets to free pockets in the
+        other `ready` columns, top card first, nearest the tower first, so the column can come off with nothing in it.
+        Refused with `Stop("wall_full")` before anything moves if the cards do not fit in pockets that are neither
+        suspect nor unusable. The reference job: the planner owns the real choice of pockets. Returns the moves made."""
+        if column < wall.REMOVABLE_FROM or wall.states(self.db).get(column) != "ready":
+            raise ValueError(f"column {column} cannot be emptied to come off")
+        rows = self.db.execute("SELECT pocket_id, capacity, column_no FROM pocket WHERE role = 'storage'").fetchall()
+        doubt = self.suspect | self.unusable
+        mine = [p for p, _, c in rows if c == column and self._count(p)]
+        room = {p: cap - self._count(p) for p, cap, c in rows if c != column and p not in doubt}
+        if sum(r for r in room.values() if r > 0) < sum(self._count(p) for p in mine):
+            raise Stop("wall_full")
+        moves = 0
+        for src in mine:
+            while self._count(src):
+                dst = min(p for p, r in room.items() if r > 0)
+                self.transfer(src, dst, "empty_column", job_id)
+                room[dst] -= 1
+                moves += 1
+        return moves
+
     def column_answer(self, choice: str, column: int | None = None, job_id=None) -> list[int]:
         """A person answers the `column_missing` prompt (ICD-04 2b): `put_back` (nothing to do until the count rises),
         `gone` (the absent columns' cards become missing), or `taken` with the column they took (the catalog follows the

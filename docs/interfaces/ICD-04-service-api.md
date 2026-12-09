@@ -72,7 +72,7 @@ decision 1); not reachable from outside the home in the MVP (ADR-0011, Q-007).
 | Setup | `GET /pockets` | — | Every pocket: `{pocket_id, role, column, k, level, row, count, state, cause?}` for the wall map; `state` `ok`, `suspect`, `uncalibrated` or `absent` (ICD-05 `pocket_state`, 3.10), `cause` from `pocket_check_log` (ICD-05 3.6). Pockets of a `gone` column are left out |
 | Setup | `POST /jobs` | `{kind: "add_column"}` | `201 {job_id}`. "Add a column" (ADR-0027 section 3): the retriever parks in the tower and holds; an `add_column` item (2b) says what to do; the job waits for the cover loop to close, then counts, calibrates and touches the new column (`STATE_MACHINE.md` section 11) and ends with the new `wall`. Refused as intake |
 | Setup | `POST /jobs` | `{kind: "check_columns"}` | `201 {job_id}`. Calibrates and touches every `uncalibrated` column and every pocket doubted for `wall_changed`. The service starts it by itself after a count that added or brought back a column |
-| Setup | `POST /jobs` | `{kind: "empty_column", column}` | **Proposed, not in the service** (ADR-0027 section 6, "Empty a column"): moves the column's cards to free pockets elsewhere if they fit, then says it can come off. Refused with `wall_full` when they do not fit |
+| Setup | `POST /jobs` | `{kind: "empty_column", column}` | "Empty a column" (ADR-0027 section 6): moves the column's cards to free pockets in the other ready columns (`Machine.empty_column`, the reference choice of pockets), then the job ends saying the column can come off. Refused with `wall_full` before anything moves when they do not fit; `column` must be 2 or more (the starter does not come off) and `ready` |
 | Setup | `GET /settings`, `PUT /settings` | `{screen_dim_after_s}` | The machine screen's one setting (ADR-0025): seconds without a touch before the backlight dims, default 300 `[assumed, ADR-0025]`. Also in `/status` so the screen reads it at boot |
 
 Job kinds the service also starts by itself, visible through `GET /jobs/{id}`: `reverify`, `resolve` (finding T-0059).
@@ -220,7 +220,6 @@ to add (proposed in finding T-0150). The seven others are the service's today (`
 ## Open in this draft
 
 - Calibration: T-0098's `what` values and `GET /calibration` (`lanes/fw/findings/T-0098.md`), with the calibration job.
-- "Empty a column" (ADR-0027): specified above, not in the service (proposed in finding T-0170).
 - The calibration inside `add_column` and `check_columns` is a stand-in in the service model until the calibration job
   exists (T-0131 proposed it).
 - Whether the app or the service parses a pasted decklist; image storage and `photo_url` lifetime (ICD-05 section 5);
@@ -239,6 +238,6 @@ to add (proposed in finding T-0150). The seven others are the service's today (`
   `already_on_tray`; search `missing` and "one of N printings"; copies of a printing; correcting any card (R4);
   write-off; bulk review; a person marking a pocket disturbed; settings. `image_url` renamed `photo_url`.
 - 2026-12-09, T-0170: the wall's columns (ADR-0027): `/status` `wall` with capacity and column states; `GET /pockets`
-  states `uncalibrated` and `absent`; jobs `add_column`, `check_columns`, `empty_column` (proposed); items `add_column`,
+  states `uncalibrated` and `absent`; jobs `add_column`, `check_columns`, `empty_column`; items `add_column`,
   `column_missing`; fault cause `wall_count`; error `wall_changing`; `not_connected` in search and estimates; job end
   `column`.

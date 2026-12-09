@@ -3,7 +3,7 @@ id: T-0170
 title: Let the service count the columns and use them: new, missing and emptied columns, numbering and capacity
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -24,11 +24,11 @@ R16: the machine detects how many columns are joined and uses the added storage.
 
 ## Acceptance criteria
 
-- [ ] Start-up: the service asks for the wall's width and reconciles it with the catalog; one test per row of ADR-0027's events table, against a stand-in for `measure_wall` if T-0163 has not merged
-- [ ] Pocket ids stay stable when a column is added (no renumbering of filed cards), stated in ICD-05 with a test
-- [ ] ICD-04 reports capacity and column states; the service suite passes (110 on `main`)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Start-up: the service asks for the wall's width and reconciles it with the catalog; one test per row of ADR-0027's events table, against a stand-in for `measure_wall` if T-0163 has not merged
+- [x] Pocket ids stay stable when a column is added (no renumbering of filed cards), stated in ICD-05 with a test
+- [x] ICD-04 reports capacity and column states; the service suite passes (110 on `main`)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

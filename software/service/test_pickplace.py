@@ -1834,6 +1834,22 @@ def test_a_column_gone_for_good_makes_its_cards_missing_and_its_place_new_again(
     assert notice["added"] == [2] and wall.states(m.db)[2] == "ready" and m.suspect == set()
 
 
+def test_a_column_emptied_by_the_service_comes_off_with_nothing_in_it():
+    twin, m, w, feed = by_column(3, ["a", "b", "c"])
+    far, near = w.pocket_id(8, 0, 1), w.pocket_id(6, 1, 0)        # two pockets of column 2
+    m.intake(far), m.intake(far), m.intake(near)
+    assert m.empty_column(2) == 3 and catalog.diff(twin, m.db) == {}
+    assert all(not m._count(p) for p in wall.column_pockets(2))
+    _, notice = change_wall(twin, m, twin.remove_column)
+    assert notice["absent"] == [2] and m.wall_status()["not_connected"] == 0
+    twin2, m2, w2, _ = by_column(3, ["a"])
+    m2.intake(w2.pocket_id(8, 0, 1))
+    for p in m2.db.execute("SELECT pocket_id FROM pocket WHERE role = 'storage' AND column_no < 2").fetchall():
+        m2._mark(p[0], "height_mismatch")                         # nowhere trusted to put the card
+    with pytest.raises(Stop) as stop:
+        m2.empty_column(2)
+    assert stop.value.kind == "wall_full" and catalog.diff(twin2, m2.db) == {}
+
 def test_a_wall_that_cannot_be_counted_ends_in_fault_until_it_can():
     twin = Twin(params=P.Params(faults=P.FaultRates()), layout=P.ENCLOSED_LAYOUT)
     twin.wall_closed = False                                      # the end cap is off: no trip (ADR-0027 section 6)
