@@ -2,7 +2,7 @@
 
 A Python model of the MVP machine (tasks T-0041 and T-0063, ADR-0007 "Machine twin"): pockets as ordered stacks,
 one picker with a suction cup, a contact switch and a vacuum sensor, a photo station, three pull-out trays and a
-lift that changes level only in the well. You send it the eleven motion commands of ICD-03; it keeps track of where
+lift that changes level only in the well. You send it the thirteen motion commands of ICD-03; it keeps track of where
 every card really is, and it can make six things go wrong on purpose, lose power and time out when idle.
 
 It answers "given this fault, does the software notice and does the catalog stay right?".
@@ -83,8 +83,8 @@ instead of 37.8 mm.
 ## Commands
 
 The names are ICD-03 section 1's (`docs/interfaces/ICD-03-motion.md`), in lower case; `test_icd.py` fails if they
-differ. All eleven are here (T-0104); `twin.PROPOSED_COMMANDS` holds the one the twin has ahead of the ICD, `measure_wall` (T-0163). Each refuses in the order `machine.cfg`
-checks. Z is ICD-03's: `z_mm` is where the lift is, `P.travel_z(level)` a level's travel height (−1.0 top, −101.0 bottom).
+differ. All thirteen are here (T-0104; the two calibration commands since T-0131); `twin.PROPOSED_COMMANDS` holds the one the twin has ahead of the ICD, `measure_wall` (T-0163). Each refuses in the order `machine.cfg`
+checks. Z is ICD-03's: `z_mm` is where the lift is, `P.travel_z(level)` a level's travel height as drawn (−1.0 top, −101.0 bottom), plus its `set_level_offset` in every command that uses one.
 
 | Command | Effect |
 | --- | --- |
@@ -98,6 +98,8 @@ checks. Z is ICD-03's: `z_mm` is where the lift is, `P.travel_z(level)` a level'
 | `lift()` | Raise to the current level's travel height. With the pump on and the cup on a stack, this is the pick |
 | `release()` | Vent the cup. Lowered: the card stays on the stack. In the air: it falls |
 | `set_pocket_offset(pocket_id, dx, dy)` | Calibration: store how far a pocket's real centre is from its drawn one, at most ±3.0 mm. Kept across a power loss. Moves nothing |
+| `cal_touch(pocket_id, dx, dy)` | Calibration (T-0131): rise if down, go over the pocket's **drawn** centre plus (dx, dy), its stored offset ignored, touch once as `touch` does from travel height. Returns the trip as ICD-03's Z (`touch_z`). Meets the wall as built: floor, a 30° lead-in slope or the land. Leaves the head down; `touch` is then refused (`E_NOT_AT_POCKET`) until a `goto_pocket`; every travel command rises first. Refuses half a pitch or more, a point outside the travel ("outside the reach"), the station, a held card |
+| `set_level_offset(level, dz)` | Calibration (T-0131): raise or lower a level's travel height, −2.0 to +0.9 mm; every touch's start and bound on that level follow. Kept across restarts; works before `home()` |
 | `tray_release(pocket_id)` | Go to a tray and press its latch release: a seated tray pops 18 mm out of the front face. Refused with the pump on. A `goto_pocket` is needed before the next `touch` |
 
 One pick: `goto_pocket, touch, grip, lift`. One place: `goto_pocket, touch, release, lift`.
@@ -220,7 +222,11 @@ print(c.suspect)                   # pockets the controller no longer trusts
 - Before its first `home()` the twin stands parked on the top level (where PARK and the idle rule leave it).
 - A second touch (`touch()` with the head down) finds the same surface with fresh noise; with the pump on and nothing held it
   does not pick, though a real 3 mm rise with the cup sealed would. The service touches twice before `grip()`, so it never asks.
-- `CAL_TOUCH` and `SET_LEVEL_OFFSET` (ICD-03 section 6 c, proposed) are not here: the twin follows when `machine.cfg` has them.
+- **The wall as built** (T-0131): `Twin(build=as_built.ASSUMED, build_seed=n)` or `twin.build_with(...)` shifts, turns and
+  scales every bin, raises or lowers each level and bin, and gives every pocket wall its own lead-in and switch "give";
+  ground truth in `twin.built` and `twin.misplaced`. Only `cal_touch` reads the lead-ins; `touch` still lands on the
+  stack, at the bin's real height. Adding or removing a column keeps the pockets' places but draws their walls again.
+  `calibrate.py` runs ICD-03 section 6's method through the commands (`python3 calibrate.py` prints its table).
 - A tray is shut, 2 mm out, popped 18 mm or fully out; nothing in between. A pile on a popped tray can still be touched.
 - Only TOUCH can be made to fail (`no_trigger`); `home()` always succeeds and there is no shutdown state (T-0100: Klipper's
   homing messages, motors off, `firmware_restart`).
