@@ -9,7 +9,7 @@ model: opus
 depends_on: [T-0128, T-0104]
 needs: none
 outputs: [simulation/twin/, lanes/sim/findings/T-0131.md]
-claimed_by: R-20261209-0724-worker-T-0131
+claimed_by: R-20261209-1444-worker-T-0131
 ---
 
 ## Goal
