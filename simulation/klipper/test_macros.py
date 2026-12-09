@@ -1038,6 +1038,70 @@ def test_a_bottom_level_set_low_never_probes_past_the_lift_s_end():
     assert m.deepest <= 0.0 + 1e-9 and m.pos["z"] >= m.lim["z"][0] - 1e-9
 
 
+def idle_parks_a_waiting_head_on_a_low_level(cfg=None):
+    """A bottom level 1.5 mm low, calibrated (DZ -1.5), the head waiting over one of its pockets at that level's real
+    travel height: does the idle timeout take it for "up" and park it? (T-0210)"""
+    m = Machine(cfg=cfg, level_err={0: -1.5})
+    m.saved = {"l0_dz": -1.5}
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=14")
+    assert m.c["level"] == 0 and abs(m.phys("z") - (-101.0 - 1.5)) < 1e-9
+    for sub in m.render(m.idle):
+        m.run(sub)
+    return m.homed == set() and m.in_well() and abs(m.phys("z") - (-1.0)) < 1e-9
+
+
+def test_the_idle_timeout_judges_up_by_the_level_offset():
+    """[idle_timeout] parks a head that is up and releases one that is down in place. "Up" must be the level's
+    calibrated travel height: judged against the drawn one, a head waiting over a low level reads as down and is left
+    over the pocket with the motors off, where an unpowered lift sinks into it. Until T-0210 only replay.py's
+    word-for-word match with _SIM_IDLE guarded the offset in this line."""
+    assert idle_parks_a_waiting_head_on_a_low_level(), "the idle timeout left a waiting head over a low level"
+    cfg = parse_cfg(HERE / "config" / "machine.cfg")
+    gcode = cfg["idle_timeout"]["gcode"]
+    assert gcode.count("+ dz - 0.01") == 1, "the idle timeout's height test moved: update this check"
+    cfg["idle_timeout"]["gcode"] = gcode.replace("+ dz - 0.01", "- 0.01")       # the same line without the offset
+    assert not idle_parks_a_waiting_head_on_a_low_level(cfg), "the check cannot see an idle timeout without the offset"
+
+
+def test_set_level_offset_leaves_a_head_elsewhere_and_go_to_pocket_then_wants_a_lift():
+    """ICD-03 section 1: SET_LEVEL_OFFSET moves a head waiting at the level's old travel height only in the well or over
+    a pocket (at 1 or 2). After TRAY_RELEASE (at 0) it stays, so a raised level finds it low: the next GOTO_POCKET
+    refuses E_HEAD_DOWN until a LIFT (T-0210)."""
+    m = Machine()                                                       # the level is as drawn; the new DZ only raises
+    m.send("HOME"); m.send("TRAY_RELEASE POCKET=%d" % m.c["tray_first"])  # the firmware's idea of its travel height
+    assert m.c["at"] == 0 and m.c["level"] == 1 and abs(m.pos["z"] + 1.0) < 1e-9
+    m.send("SET_LEVEL_OFFSET LEVEL=1 DZ=0.5")
+    assert abs(m.pos["z"] + 1.0) < 1e-9, "at 0 the head stays where it is"
+    expect_refusal(m, "GOTO_POCKET POCKET=33", "E_HEAD_DOWN")
+    m.send("LIFT")
+    assert abs(m.pos["z"] + 0.5) < 1e-9
+    m.send("GOTO_POCKET POCKET=33")
+    assert m.c["at"] == 2
+
+
+def test_every_travel_command_may_follow_cal_touch_and_touch_may_not():
+    """ICD-03 section 1 (T-0210): after CAL_TOUCH (at 4, down at the trip) CAL_TOUCH, LIFT, GOTO_POCKET, PARK,
+    GOTO_STATION, TRAY_RELEASE and MEASURE_WALL all rise first and run; TOUCH is refused until a GOTO_POCKET."""
+    for line in ("CAL_TOUCH POCKET=32 DX=27.2 DY=0", "LIFT", "GOTO_POCKET POCKET=5", "PARK", "GOTO_STATION",
+                 "TRAY_RELEASE POCKET=%d" % Machine().c["tray_first"], "MEASURE_WALL"):
+        m = Machine()
+        m.send("HOME"); m.send("CAL_TOUCH POCKET=32 DX=0 DY=0")
+        assert m.c["at"] == 4
+        expect_refusal(m, "TOUCH", "E_NOT_AT_POCKET")
+        m.send(line)                                                    # refuses nothing; the model checks every move
+        c = m.c
+        travel = 0 - c["trip"] - c["pitch_z"] * (c["levels"] - 1 - c["level"])
+        assert line.startswith("CAL_TOUCH") or abs(m.pos["z"] - travel) < 0.01, "%s left the head down" % line
+
+
+def test_cal_touch_refuses_the_camera_bay():
+    """The bay under the photo station (ICD-01 section 3) has no floor, and the camera is below it (T-0210; the twin
+    refuses both station positions, finding T-0131)."""
+    m = Machine()
+    m.send("HOME")
+    expect_refusal(m, "CAL_TOUCH POCKET=%d DX=0 DY=0" % m.c["bay_pocket"], "E_UNKNOWN_POCKET the camera bay")
+
+
 def test_smoke_gcode_runs_clean_on_a_calibrated_model():
     """run.sh needs smoke.gcode accepted line for line by Klipper, which has no walls; the model has them. Every
     pocket holds a stack, as Klipper's batch-mode probe always trips; the levels sit where smoke.gcode says."""
