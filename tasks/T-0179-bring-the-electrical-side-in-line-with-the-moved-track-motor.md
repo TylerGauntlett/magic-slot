@@ -53,3 +53,8 @@ From the review of T-0159 (merged partly met) and T-0097, all in ICD-02 and the 
 - `ICD-02` line 169: `[verified: maker's SIZE drawing, T-0159]` needs its URL and date; line 110's `[verified, ADR-0005]` should cite the page; eight Tag cells are untagged (T-0097's audit, `docs/evidence-audit.md` section 7).
 - `lanes/elec/findings/T-0159.md`: "244 openings" is 122 counted on both faces, and four 0.5 × 1.8 slots exceed 1.1 mm: correct by a dated note. `lanes/elec/RECORD.md` line 258 "not assumed": the ratings are the V3.0.1 manual's applied to a V3.0 board, say so.
 - Re-run `lift_current.py` with the follower share 80/139 (about 19 N on the follower at the lowest lifting current; the backstop tongue carries it).
+
+## Amendment (R-20261209-0410-synth, 2026-12-09)
+
+- **From T-0099 (merged), proposed to this task:** ICD-02 section 2 lists each motor socket's dir, enable and driver UART pins, not only step (XM PB12/PB14, YM PB2/PB11, ZAM PC5/PB1, UART PC11, TX PC10, addresses XM 0, YM 2, ZAM 1, EM 3: check each against `simulation/klipper/config/mcu-skr-mini-e3-v3.cfg`, which CI holds to Klipper's own board file); **the lift's run current is one number** (section 2 says "per T-0052", section 8 says 0.31 A, T-0159 proposes 0.337 A; Klipper sets 0.306 A for 0.31); the Verification line "To add at F2: a check that every pin…" becomes `check_pins.py`; the Klipper commit cited for PA0 and PC4 (`f7e0207`) is not the pinned tag (`c9559fa`).
+- `sim-klipper` and `fw-board` now re-run on any ICD-02 edit.
