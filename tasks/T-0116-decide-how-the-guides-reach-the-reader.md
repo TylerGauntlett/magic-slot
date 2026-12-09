@@ -3,12 +3,12 @@ id: T-0116
 title: Decide how the guides reach the reader
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [lanes/docs/RECORD.md, release/guide/STYLE.md, lanes/docs/findings/T-0116.md]
-claimed_by:
+claimed_by: R-20261209-0504-worker
 ---
 
 ## Goal
