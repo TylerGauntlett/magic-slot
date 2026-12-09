@@ -1,4 +1,5 @@
-"""Tests for the parts-list change report (T-0119). Run: python3 -m unittest lanes/bom/test_build_bom.py"""
+"""Tests for the parts-list change report (T-0119) and the one order page (T-0120).
+Run: python3 -m unittest lanes/bom/test_build_bom.py"""
 import contextlib, io, pathlib, sys, unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -58,15 +59,73 @@ class Register(unittest.TestCase):
         owned = {r["id"] for r in rs if r["required"] == "owned"}
         self.assertEqual(owned, {"S-001", "S-028", "S-029"})
         t = b.totals(rs)
-        self.assertEqual(t["O-001"]["all"], sum(b.D(r["line_total_usd"]) for r in rs
-                                                if r["order"] == "O-001" and r["id"] not in owned))
-        self.assertEqual(t["O-001"]["owned"], 0)
+        self.assertEqual(t["O-003"]["all"], sum(b.D(r["line_total_usd"]) for r in rs
+                                                if r["order"] == "O-003" and r["id"] not in owned))
+        self.assertEqual(t["O-003"]["owned"], 0)
+        self.assertEqual({r["order"] for r in rs}, {"O-003", "none"}, "one order, plus owned rows in none")
 
     def test_report_reads_git_without_network(self):
         # HEAD against HEAD: read twice with `git show`, nothing differs.
         with contextlib.redirect_stdout(io.StringIO()) as f:
             self.assertEqual(b.report("HEAD", "HEAD"), [])
         self.assertIn("no change", f.getvalue())
+
+
+class OrderPage(unittest.TestCase):
+    """T-0120: the one order is generated from the register and says what ADR-0023 requires."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.page = b.order_page()
+        cls.rows = list(b.rows())
+
+    def test_status_line_and_no_approval_request(self):
+        self.assertIn("**Status: PARTS LIST — not ordered; Tyler orders once, at the order point.**", self.page)
+        before_quotes = self.page.split("## Tyler's words on ordering")[0].lower()
+        for word in ("awaiting approval", "approve", "approval"):
+            self.assertNotIn(word, before_quotes)
+        self.assertNotIn("ordered:", before_quotes)
+
+    def test_every_bought_row_once_and_owned_rows_not_in_the_carts(self):
+        carts = self.page.split("## By seller")[1].split("## Re-read")[0]
+        for r in self.rows:
+            n = carts.count(f"| {r['id']} |")
+            self.assertEqual(n, 0 if r["required"] == "owned" else 1, r["id"])
+
+    def test_total_is_the_sum_of_bought_lines(self):
+        want = sum(b.D(r["line_total_usd"]) for r in self.rows if r["required"] != "owned")
+        self.assertIn(f"**{b._money(want)}**", self.page)
+
+    def test_bench_subset(self):
+        sub = [r for r in self.rows if r["required"] != "owned" and b.in_bench_subset(r)]
+        self.assertIn(f"**{len(sub)} lines, {b._money(sum(b.D(r['line_total_usd']) for r in sub))},", self.page)
+        self.assertTrue({"S-005", "S-007", "S-002", "S-020"} <= {r["id"] for r in sub})
+        self.assertNotIn("S-045", {r["id"] for r in sub}, "a machine-only part is not in the bench subset")
+
+    def test_a_bought_row_needs_a_spares_line(self):
+        saved = b.SPARES.pop("S-007")
+        try:
+            with self.assertRaises(AssertionError):
+                b.order_checks()
+        finally:
+            b.SPARES["S-007"] = saved
+
+    def test_stale_lines_are_listed(self):
+        old = [dict(r) for r in b.rows()]
+        rs = old
+        rs[3]["date_verified"] = "2026-10-01"           # older than 30 days before the newest read
+        real = b.rows
+        b.rows = lambda: iter(rs)
+        try:
+            page = b.order_page()
+        finally:
+            b.rows = real
+        self.assertIn(f"{rs[3]['id']} (2026-10-01)", page.split("## Re-read before ordering")[1].split("##")[0])
+        self.assertIn("goes stale on 2026-10-31", page)
+
+    def test_guide_tools_are_read(self):
+        tools = [t for t, _ in b.guide_tools()]
+        self.assertTrue(any("soldering iron" in t.lower() for t in tools), tools)
 
 
 if __name__ == "__main__":

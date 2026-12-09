@@ -1,18 +1,24 @@
 name: bom
-# The parts register (T-0086): release/bom/bom.csv is built by lanes/bom/build_bom.py and must match it, so a price or
-# quantity edited in one and not the other cannot merge. The script also asserts unique IDs, https links, a price on
-# every row, a known order (O-001, O-002) and a known `required` value. demo.yml checks every row is drawn or excluded.
+# The parts register (T-0086): release/bom/bom.csv and the one order human/orders/order-03-one-order.md (T-0120) are
+# built by lanes/bom/build_bom.py and must match it, so a price or quantity edited in one and not the other cannot
+# merge. The script also asserts unique IDs, https links, a price on every row, one order (O-003; owned rows: none), a
+# known `required` value and a spares line on every bought row. The order page lists the assembly guide's tools, so a
+# change to that guide re-runs this check. demo.yml checks every row is drawn or excluded.
 on:
   pull_request:
     paths:
       - "lanes/bom/**"
       - "release/bom/**"
+      - "human/orders/**"
+      - "release/guide/ASSEMBLY.md"
       - ".github/workflows/bom.yml"
   push:
     branches: [main]
     paths:
       - "lanes/bom/**"
       - "release/bom/**"
+      - "human/orders/**"
+      - "release/guide/ASSEMBLY.md"
       - ".github/workflows/bom.yml"
 permissions:
   contents: read
@@ -28,7 +34,7 @@ jobs:
           python-version: "3.13"
       - name: Check the register and print each order's totals
         run: python3 lanes/bom/build_bom.py --check
-      - name: Test the parts-list change report (T-0119)
+      - name: Test the change report (T-0119) and the order page (T-0120)
         run: python3 -m unittest lanes/bom/test_build_bom.py -v
       - name: Show that the check fails on a stale bom.csv
         run: |
