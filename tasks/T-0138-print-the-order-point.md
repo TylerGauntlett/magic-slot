@@ -3,7 +3,7 @@ id: T-0138
 title: One command and one workflow that say, line by line, whether the order point is reached
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0114]
