@@ -6,6 +6,16 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261209-2107-worker-T-0151, 2026-12-09).** The lift drive and the track pinion are real parts: the
+> T8 screw and the coupler are drawn as themselves and **turn with the lift** (8 mm a turn, `machine.cfg`), the T8
+> nut and the KHK pinion are models; the track belt and its idler are gone (ADR-0027), with their two accepted
+> conflicts. Omron's D2F drawing was read on a CI runner: OP and FP are measured at the lever's actuating point,
+> 10.8 mm along a 12.8 mm lever, from the holes' centre line, which sits 1.5 mm above the case's base. A Z home lever
+> therefore needs 2.04 mm over its case to stay untripped at nominal OP (3.82 mm at OP + 1.5): its 1.9 mm is short. A click on a lever now names
+> its switch. **The 25 mm T8 nut has 23.84 mm of room along the screw** over the full travel: it cannot be seated
+> on cad's arm without meeting the coupler or the upper tower segment, so its accepted conflict stays and passes to mech
+> (finding T-0151). 25 of the 54 bought parts are models. No headline changed.
+
 > **Status note (R-20261209-1642-synth, 2026-12-09).** Merged: T-0135. **The collision sweep moves the retriever's drawn parts and bought parts (63 boxes and a held card) against 115 fixed obstacles, bought parts and placeholders included: 5,663 moves, 8,537 swept boxes, 156 s in CI `[derived from assumed]`.** It is green with **seven accepted conflicts**, each owned by a task and each failing the job the moment it stops happening: the track belt and idler placeholders and the T8 nut against the tower (T-0151), three concept tray switches under a held card (T-0182), the base umbilical in the trough under the cart (T-0183). The synthesizer merged `main` into the branch and dropped six spring entries T-0134 had made stale. Review: 5 of 7 mutations caught; leaving the cup, or every moving component, out of the sweep is not caught (T-0222). OP-6 is not met while the list is not empty. No headline changed.
 
 > **Status note (R-20261209-1540-synth, 2026-12-09).** Merged: T-0134 (the note below is the worker's). Review counted from the built page: 55 bought parts and 22 runs; 35 placed from cad (32 designed, 3 concept); 11 conflicts; 21 models; every `bom_id` matches its register row's description. Stale words it left on the page (a conflict entry naming the deleted tray springs, `w-track-motor` still S-026, two "No BOM row" notes): T-0218. T-0135 (the sweep with bought parts) is in progress.
@@ -57,14 +67,13 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 This lane delivers the blueprint: the 3D page at the top of the README that shows what the whole machine is, what it
 does step by step, how every piece meets every other, and how settled each piece is. It shows the full build of the
-3 × 2 wall: the printed enclosure and the working replay, plus 55 bought and electrical parts and 22 belt, wire, tube,
-cord and chain runs, each in place, moving with its axis, and identifiable by a click. 35 of the 55 parts take their
-place from cad: 32 designed, and 3 (the track motor, its pinion and the track idler) sitting in cad's placeholders, so
-concept. The other 20 parts are placed by this lane, concept. 21 of the 55 are drawn from models of the real part.
-**Look first at the "Conflicts reported" list on the page (11):** five in cad (three placeholders in the retriever's
-path, the track belt, the base cable loop and the track idler, four entries; and the screen's cable in the beam band),
-five noted conflicts, one part that does not fit cad's box (the cart plate, 0.95 mm), no envelope overlaps and no part
-stated in two places.
+3 × 2 wall: the printed enclosure and the working replay, plus 54 bought and electrical parts and 21 wire, belt, tube,
+cord and chain runs, each in place, moving with its axis, and identifiable by a click. 34 of the 54 parts take their
+place from cad: 32 designed, and 2 (the track motor and its pinion) sitting in cad's placeholder, so concept. The
+other 20 parts are placed by this lane, concept. 25 of the 54 are drawn from models of the real part (T-0151).
+**Look first at the "Conflicts reported" list on the page (9):** three in cad (the base cable loop in the path of the
+drop bracket and of the lift motor, two entries; and the screen's cable in the beam band), five noted conflicts, one part
+that does not fit cad's box (the cart plate, 0.95 mm), no envelope overlaps and no part stated in two places.
 
 ## Headline decisions
 
@@ -114,7 +123,7 @@ section 0). Judgment call? no (Tyler's).
 ## What the blueprint shows now
 
 - The twin's replay of filing and retrieval, unchanged, with the enclosure Closed, X-ray or off.
-- Motion: the three steppers, track rail and top guide rail, the track belt with its drive pulley and idler, the cart
+- Motion: the three steppers, track rail and top guide rail, the cart
   plate and its four wheels, the mast column, lift motor, coupler, leadscrew and nut, the lift carriage plate and its
   four wheels, the beam with its MGN7H rail, the reach motor, pulley, idler and belt, the track pinion, and the head's two springs.
 - Electronics, power, pneumatics, camera: control board, Pi and its card, camera, two light strips with their leads,
@@ -133,9 +142,9 @@ section 0). Judgment call? no (Tyler's).
 | 1 | Micro switches | 7 (X, Y, Z home, cup, 3 tray seated; S-015) | **models** (`d2f`): case, holes, lugs, lever | lever: `down` (cup), tray `slide` 0 (trays), HOME frame (home switches) | T-0133, done |
 | 2 | Springs | 2 (plunger; S-016) | **models** (`s016`): 25.48 coils | length: −1 mm on `down` | T-0133, done |
 | 3 | Reach drive and roller | 6 (reach rail, pulley, tip idler, roller pin, two roller bearings) | **models** (`mgn7`, `gt2_16t`, `f623zz`, `dowel`, `mr52zz`) | with the lift and reach | T-0168, T-0147, done |
-| 4 | Track drive | 2 parts (pinion, idler), 1 run (belt, retired by ADR-0027) | envelopes | — | T-0151, T-0171 |
+| 4 | Track drive | 1 part (pinion, S-044); belt and idler removed (ADR-0027) | **model** (`khk_ss1_20a`) | — (its motor's seat on the cart is T-0171's) | T-0151, done |
 | 5 | V-wheel gantries | 10 | envelopes | — | N3 |
-| 6 | Leadscrew | 3 | envelopes | — | N3 |
+| 6 | Leadscrew | 3 (screw S-020, coupler S-025, nut S-021) | **models** (`t8_screw`, `coupler_5x8`, `t8_nut`) | screw and coupler turn with the lift, 8 mm a turn | T-0151, done |
 | 7 | Pneumatics | 6 parts, 4 runs | envelopes | — | N4 |
 | 8 | Boards, camera, light | 10 | envelopes | lights lit (already) | N5 |
 | 9 | Power outside | 2 parts, 3 runs | envelopes | — | N5 |
@@ -143,7 +152,7 @@ section 0). Judgment call? no (Tyler's).
 | 11 | Wires | 10 runs | lines | — | after T-0087 |
 | 12 | Beam flat | 1 | cad's drawn flat | with the lift | T-0168, done |
 
-21 of the 55 bought parts are models; 34 parts and all 22 runs are still envelopes or lines.
+25 of the 54 bought parts are models; 29 parts and all 21 runs are still envelopes or lines (T-0151).
 
 ## What it does not show yet
 
@@ -154,7 +163,7 @@ section 0). Judgment call? no (Tyler's).
 - Collisions with the bought parts: T-0081 sweeps every move against cad's printed shell and rails (no interference,
   smallest clearance 0.2 mm, a held card past the separator lip); the bought parts and cad's placeholders are not
   obstacles in it yet (proposed in finding T-0110, where three placeholders are found in the retriever's path).
-- Belts and the screw turning; cable loops as rolling loops (they are drawn as lines that stretch).
+- Belts moving with their pulleys (the screw turns since T-0151); cable loops as rolling loops (they are drawn as lines that stretch).
 - Switch states the twin does not carry: the home switches are pressed in the HOME frame only, and how far past the trip
   the plunger went is not in the frames (sim, N8).
 - One position per bought part: done by T-0110 (decision 2); the manifest's older retriever placeholders still differ from

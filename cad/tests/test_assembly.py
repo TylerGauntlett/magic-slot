@@ -145,6 +145,11 @@ def test_the_retriever_is_its_drawn_envelopes(built):
         box = [i["position_mm"][k] + lo[k] for k in range(3)] + [i["position_mm"][k] + hi[k] for k in range(3)]
         want = [bx[0], bx[2], bx[4], bx[1], bx[3], bx[5]]
         # a bought model may stand a little out of its box (a motor's pilot ring, 2 mm): the box itself must be the envelope's
+        # a bought part drawn as its real outline inside its room (T-0151: the coupler, 18 mm in a 20 mm room) is centred in it
+        if part.get("model") and name in __import__("bought").TURNING:
+            assert all(want[k] - 1e-3 <= box[k] and box[k + 3] <= want[k + 3] + 1e-3 and abs(box[k] + box[k + 3] - want[k] - want[k + 3]) < 2e-3
+                       for k in range(3)), (name, box, want)
+            continue
         assert all(abs(a - b) < 1e-3 for a, b in zip(box[:2] + box[3:5], want[:2] + want[3:5])), (name, box, want)
     # no placed placeholder is left on the retriever: the eleven boxes of T-0079 are gone
     assert not [i["id"] for i in manifest["instances"] if i["module"] == "retriever" and i["position_mm"] is not None
