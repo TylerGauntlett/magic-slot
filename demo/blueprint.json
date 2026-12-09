@@ -67,5 +67,5 @@
     "follower_bearing_lower": ["follower-bearing-1"],
     "follower_bearing_upper": ["follower-bearing-2"]
   },
-  "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope"]
+  "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope", "photo_station", "photo_station_frame", "photo_station_frame_wide"]
 }
