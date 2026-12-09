@@ -1,0 +1,64 @@
+"""ADR-0016 Amendment 4 as re-placed by T-0165 and drawn by T-0182: the tray's lip and magnet, the seated switch in the
+input/output bin's lintel, its plug and the nose, and the Z home switch's cradle. The drawn checks themselves run in
+`bin_shell.verify()` (`_tray_hold_checks`) and `beam_root.check()`; these tests hold the blueprint and the print set to them."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+CAD = Path(__file__).resolve().parents[1]
+ROOT = CAD.parent
+for p in (CAD, CAD / "parts"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+import bin_shell as B  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def S():
+    return B.section()
+
+
+def test_the_four_review_points_have_rows_that_hold(S):
+    """Each point the review of T-0165 left (R-20261206-0448) is a row of section_check.py part 14, beside a row that keeps
+    the placement that did not hold; the section check passes as a whole (it raises on import otherwise)."""
+    names = [r[0] for r in S.rows]
+    for want in ("seated switch: lug shaft to the lintel's back face (mm)", "seated switch: lug shaft's floor to the lintel's slope (mm)",
+                 "seated switch: lug shaft opens into the hollow (wires' way out, mm of rise)",
+                 "seated switch: plug's hole inside the window across x (mm of rim)",
+                 "seated switch: lever tip rests on solid plug beyond its hole (mm)",
+                 "beam tube loop: tip idler's pin under the flat's top, where the leg lies (mm)"):
+        assert want in names, want
+    assert sum("T-0165 as placed" in n for n in names) == 3
+    assert not S.fails
+
+
+def test_the_blueprint_places_each_seated_switch_from_its_plug(S):
+    comps = json.loads((ROOT / "demo" / "components.json").read_text())["components"]
+    switches = {e["id"]: e for e in comps if e["id"].startswith("tray-switch-")}
+    assert len(switches) == 3
+    plug_y = (-B.SHELL + S.PLUG_IN) / 2
+    for tray, (pocket, *_rest) in enumerate(zip(B.P.TRAY_POCKETS, B.tray_pockets())):
+        e = switches[f"tray-switch-{pocket}"]
+        assert e["cad"]["ref"] == f"instance:plug{B.tray_pockets()[tray][3]}" and e["rotation_deg"] == [90, 0, 0]
+        assert e["cad"]["offset_mm"] == pytest.approx([0, S.sw_yc - plug_y, 0], abs=1e-6)       # the case's centre behind its plug's
+        assert (S.pocket_x[0] + S.pocket_x[1]) / 2 == pytest.approx(S.sw_x0 + S.SW[0] / 2)       # and on its x
+        assert (S.win[0] + S.win[1]) / 2 == pytest.approx(S.sw_zc)                              # and its z
+        assert e["position_mm"] is None
+
+
+def test_no_printed_tray_part_is_over_250_and_the_machine_is_251_deep_over_the_lips(S):
+    for piece in ("bin_tray", "bin_plug", "bin_shell_io"):
+        bb = B.PIECES[piece]().bounding_box()
+        assert max(bb.size.X, bb.size.Y, bb.size.Z) <= 250.0, piece
+    assert B.OUTSIDE[1] + S.FLANGE_T == 251.0
+
+
+def test_the_z_home_cradle_is_on_the_root_block():
+    import beam_root as BR
+    out = BR.check()
+    lo, hi = out["z_home_slots_z_above_b_mm"]
+    assert hi - lo == pytest.approx(2 * BR.HS_SLOT + BR.HS_SLOT_W)
+    assert out["z_home_heads_to_flat_and_tube_mm"][1] >= BR.S.GAP - 1e-9

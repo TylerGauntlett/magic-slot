@@ -1261,10 +1261,18 @@ def verify():
     out["pieces_in_wall"], out["touching_pairs_checked"] = len(tags), pairs
 
     # 2. Its outside size, and that it is closed on all six sides.
-    lo = [min(b[i] for b in boxes.values()) for i in range(3)]
-    hi = [max(b[i + 3] for b in boxes.values()) for i in range(3)]
+    #    The trays' lips stand FLANGE_T proud of the bin face (T-0165, drawn by T-0182): the enclosure is OUTSIDE, and the
+    #    machine is that much deeper over the lips. No printed part is over 250 mm: the lip is the tray's, not a bin's.
+    shell_boxes = {t: b for t, b in boxes.items() if kind[t] not in ("tray", "plug")}
+    lo = [min(b[i] for b in shell_boxes.values()) for i in range(3)]
+    hi = [max(b[i + 3] for b in shell_boxes.values()) for i in range(3)]
     size = tuple(round(hi[i] - lo[i], 3) for i in range(3))
     assert size == tuple(round(v, 3) for v in OUTSIDE), f"outside size is {size}, expected {OUTSIDE}"
+    lips = min(b[1] for t, b in boxes.items() if kind[t] == "tray")
+    assert abs((hi[1] - lips) - (OUTSIDE[1] + section().FLANGE_T)) < 1e-6 and OUTSIDE[1] + section().FLANGE_T <= 251.0, \
+        "the machine is not 251 mm deep over the trays' lips"
+    assert all(b[k] >= lo[k] - 1e-6 and b[k + 3] <= hi[k] + 1e-6 for t, b in boxes.items() if kind[t] in ("tray", "plug") for k in (0, 2))
+    out["machine_depth_over_lips_mm"] = round(hi[1] - lips, 3)
     assert abs(lo[0] + TOWER) < 1e-6 and abs(lo[1] + SHELL) < 1e-6 and abs(lo[2] + BASE_H) < 1e-6, "the wall is not where ICD-01's bin frame puts it"
     assert max(size[1], W, TOWER, CAP, H + TONGUE_H, BASE_H + TONGUE_H) <= 250.0, "a module is too big for the printer"
     out["outside_mm"] = size

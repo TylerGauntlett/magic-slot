@@ -458,7 +458,9 @@ def verify():
     lv = tp[0][2]
     trays = [s for tag, piece, s, _ in obstacles if piece == "tray"]
     card_z0 = b_travel(lv) - HEAD_DROP - CARD_T
-    tray_top = max(B._bb(s)[5] for s in trays)
+    behind_face = B.box(-1e4, 1e4, B.CARD_Y_MIN - CARD_GAP, D, -1e3, 1e3)   # the lip and the nose's boss stand in front of where a card
+                                                                     # can come, in the face and the lintel's switch pocket (T-0182)
+    tray_top = max(B._bb(s & behind_face)[5] for s in trays)
     out["tray_top_under_travelling_card_mm"] = round(card_z0 - tray_top, 2)
     assert card_z0 - tray_top >= CARD_GAP - (B.FACE_TOP - WALL_H) - 1e-6, "a shut tray stands closer to a travelling card than its face allows"
     rear_wall_y = B.POCKET_Y[0] + B.POCKET_L / 2
