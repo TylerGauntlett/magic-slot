@@ -38,7 +38,7 @@ from twin import COMMANDS, MotionError  # noqa: E402
 
 # ICD-03 section 3 (a): every name a named command refuses with. Nothing moved; the pump is as it was.
 ERROR_NAMES = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKET", "E_CARD_HELD",
-               "E_BAD_PARAMETER", "E_REACH_LIMIT")
+               "E_BAD_PARAMETER", "E_REACH_LIMIT", "E_COVER_OPEN", "E_WALL_COUNT")
 
 # ICD-03 section 3 (b): Klipper's own command errors, by a phrase each message contains. The head has moved.
 # "No trigger" also answers a failed HOME; that one is told by the command, not the text (`HomeFailed` below).
