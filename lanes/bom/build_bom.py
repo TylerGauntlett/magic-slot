@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
-"""Source of release/bom/bom.csv (T-0022, T-0086, T-0102). Run: python3 lanes/bom/build_bom.py [--check]
+"""Source of release/bom/bom.csv (T-0022, T-0086, T-0102, T-0119).
+
+  python3 lanes/bom/build_bom.py                   rebuild bom.csv and print each order's totals
+  python3 lanes/bom/build_bom.py --check           fail if bom.csv does not match this register (CI)
+  python3 lanes/bom/build_bom.py --changes REF [TO]
+        print what changed in the parts lists since the register at git ref REF (to TO, or to this register):
+        lines added, dropped, and lines whose part, seller, quantity, price, order or `required` changed, with the
+        old and new totals per order and overall. Reads the old bom.csv with `git show`; no network, writes nothing.
+
+`required` is yes (needed), if-not-owned, optional, or owned: Tyler already has the part, so it is never bought and
+is left out of every total (S-001, S-028, S-029: his CanaKit Pi 4 kit, human/orders/order-01-bench.md, "Tyler's notes").
 
 Every row's price was read on the vendor page on its date_verified: DATE, unless the row is in READ_ON.
 A part with no price read on a page does not get a row; it is named in UNPRICED and printed with the machine total.
 The column `use` says machine, bench only or owned (T-0102); the machine total is the sum of the machine rows.
 CI runs --check (.github/workflows/bom.yml), so a register edit without a rebuilt bom.csv fails.
 """
-import csv, io, sys, pathlib
+import argparse, csv, io, subprocess, sys, pathlib
 from collections import defaultdict
 from decimal import Decimal as D
 
@@ -19,7 +29,11 @@ READ_ON = {i: "2026-12-05" for i in ("S-011", "S-015", "S-020", "S-021", "S-022"
 READ_ON.update({"S-047": "2026-12-05"})
 READ_ON.update({i: "2026-12-09" for i in ("S-023", "S-041", "S-045", "S-046", "S-049", "S-050", "S-051", "S-052", "S-053",
                                           "S-054", "S-055")})
-OUT = pathlib.Path(__file__).resolve().parents[2] / "release" / "bom" / "bom.csv"
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT = ROOT / "release" / "bom" / "bom.csv"
+REL = "release/bom/bom.csv"
+REQUIRED = ("yes", "if-not-owned", "optional", "owned")
+COUNTED = REQUIRED[:3]                 # owned lines are never bought, so no total includes them
 COLS = ["id", "part", "qty", "unit_price_usd", "line_total_usd", "vendor", "vendor_part_no", "url",
         "date_verified", "stock_note", "order", "required", "use", "used_in", "substitute"]
 
@@ -39,13 +53,13 @@ USE = {
 # id, part, qty, unit price, vendor, vendor pn, url, stock note, order, required, used in, substitute
 R = [
  ("S-001", "Raspberry Pi 4 Model B, 2 GB (C-01)", 1, "67.50", "PiShop.us", "SC0193",
-  "https://www.pishop.us/product/raspberry-pi-4-model-b-2gb/", "in stock; limit 1 per order", "O-001", "if-not-owned", "B-001; B-002",
+  "https://www.pishop.us/product/raspberry-pi-4-model-b-2gb/", "in stock; limit 1 per order", "O-001", "owned", "B-001; B-002",
   "4 GB at PiShop.us $100.00 https://www.pishop.us/product/raspberry-pi-4-model-b-4gb/"),
  ("S-028", "microSD card 32 GB with Raspberry Pi OS (SanDisk)", 1, "19.95", "PiShop.us", "",
-  "https://www.pishop.us/product-category/raspberry-pi/sd-cards/", "add-to-cart shown; speed class not shown", "O-001", "if-not-owned", "B-001; B-002",
+  "https://www.pishop.us/product-category/raspberry-pi/sd-cards/", "add-to-cart shown; speed class not shown", "O-001", "owned", "B-001; B-002",
   "any 16 GB or larger card already owned"),
  ("S-029", "Raspberry Pi USB-C power supply 5.1 V 3 A, North American plug (C-02, C-05)", 1, "16.00", "SparkFun", "TOL-15448",
-  "https://www.sparkfun.com/products/15448", "in stock", "O-001", "if-not-owned", "B-001; B-002", "any official Pi 4 supply"),
+  "https://www.sparkfun.com/products/15448", "in stock", "O-001", "owned", "B-001; B-002", "any official Pi 4 supply"),
  ("S-002", "Raspberry Pi Camera Module 3, standard lens", 1, "32.95", "SparkFun", "SEN-21331",
   "https://www.sparkfun.com/raspberry-pi-camera-module-3.html", "in stock", "O-001", "yes", "B-001", "same module from another approved reseller"),
  ("S-003", "Raspberry Pi Camera Module 3 Wide", 1, "45.05", "SparkFun", "SEN-21332",
@@ -244,22 +258,42 @@ def render():
         w.writerow(r)
     return buf.getvalue()
 
+def parse(text):
+    """bom.csv text to a list of row dicts (all values strings)."""
+    return list(csv.DictReader(io.StringIO(text)))
+
+
+def totals(rows):
+    """{order: {required: total}} over counted lines, each order with an "all" key, plus an "overall" order."""
+    t = defaultdict(lambda: defaultdict(D))
+    for r in rows:
+        if r["required"] in COUNTED:
+            for o in (r["order"], "overall"):
+                t[o][r["required"]] += D(r["line_total_usd"])
+                t[o]["all"] += D(r["line_total_usd"])
+    return t
+
+
 def machine_total():
     """Read prices times bought quantities of every row whose use is machine (T-0102)."""
     m = [r for r in rows() if r["use"] == "machine"]
     return sum(D(r["line_total_usd"]) for r in m), m
 
 def summary():
-    tot, ven = defaultdict(D), defaultdict(lambda: defaultdict(D))
-    for r in rows():
-        tot[(r["order"], r["required"])] += D(r["line_total_usd"])
+    rs = list(rows())
+    tot = totals(rs)
+    owned = defaultdict(D)
+    ven = defaultdict(lambda: defaultdict(D))
+    for r in rs:
         ven[(r["order"], r["vendor"])][r["required"]] += D(r["line_total_usd"])
-    for order in sorted({o for o, _ in tot}):
-        need = tot[(order, "yes")]
-        print(f"{order}: yes {need}  if-not-owned {tot[(order, 'if-not-owned')]}  optional {tot[(order, 'optional')]}"
-              f"  all {need + tot[(order, 'if-not-owned')] + tot[(order, 'optional')]}")
-        for (o, v), d in sorted(ven.items()):
-            if o == order:
+        if r["required"] == "owned":
+            owned[r["order"]] += D(r["line_total_usd"])
+    for order in sorted({r["order"] for r in rs}):
+        o = tot[order]
+        print(f"{order}: yes {o['yes']}  if-not-owned {o['if-not-owned']}  optional {o['optional']}  all {o['all']}"
+              f"  (owned, not counted: {owned[order]})")
+        for (oo, v), d in sorted(ven.items()):
+            if oo == order and any(d[k] for k in COUNTED):
                 print(f"  {v:20} yes {d['yes']:>7}  if-not-owned {d['if-not-owned']:>7}  optional {d['optional']:>7}")
     total, m = machine_total()
     by_use = defaultdict(D)
@@ -274,14 +308,92 @@ def summary():
         print(f"   - {what} x {qty}: {why} ({who})")
 
 
-if __name__ == "__main__":
+# --------------------------------------------------------------------------------------------------------------------
+# What changed in the parts lists (T-0119): Tyler orders once, at the end, and is shown each run's changes instead.
+
+WATCHED = (("part", "part"), ("vendor", "seller"), ("qty", "quantity"), ("unit_price_usd", "price"),
+           ("order", "order"), ("required", "required"))
+KINDS = (("yes", "needed"), ("if-not-owned", "if not owned"), ("optional", "optional"), ("all", "all counted"))
+
+
+def _same(field, a, b):
+    if field == "unit_price_usd":
+        return D(a) == D(b)
+    if field == "qty":
+        return int(a) == int(b)
+    return a == b
+
+
+def _line(r):
+    return (f"{r['part'][:70]}  {r['qty']} x ${r['unit_price_usd']} = ${D(r['line_total_usd'])}  "
+            f"{r['vendor']}  {r['order']} {r['required']}")
+
+
+def changes(old, new):
+    """Lines describing what changed from register rows `old` to `new` (lists of bom.csv dicts). [] = no change."""
+    o, n = {r["id"]: r for r in old}, {r["id"]: r for r in new}
+    out = []
+    for i in sorted(n.keys() - o.keys()):
+        out.append(f"added    {i}  {_line(n[i])}")
+    for i in sorted(o.keys() - n.keys()):
+        out.append(f"dropped  {i}  {_line(o[i])}")
+    for i in sorted(o.keys() & n.keys()):
+        diff = [f"{label}: {o[i][f]!r} -> {n[i][f]!r}" if f == "part" else f"{label}: {o[i][f]} -> {n[i][f]}"
+                for f, label in WATCHED if not _same(f, o[i][f], n[i][f])]
+        if diff:
+            out.append(f"changed  {i}  " + "; ".join(diff))
+    to, tn = totals(old), totals(new)
+    if not out and all(to[k] == tn[k] for k in set(to) | set(tn)):
+        return []
+    out.append("")
+    out.append(f"{'totals (owned lines left out)':34} {'old':>10} {'new':>10} {'change':>10}")
+    for order in sorted(set(to) | set(tn), key=lambda k: (k == "overall", k)):
+        for k, label in KINDS:
+            a, b = to[order][k], tn[order][k]
+            if a or b:
+                out.append(f"{order + ' ' + label:34} {a:>10.2f} {b:>10.2f} {b - a:>+10.2f}")
+    return out
+
+
+def register_at(ref):
+    """bom.csv rows as committed at git ref `ref` (local repository only)."""
+    p = subprocess.run(["git", "-C", str(ROOT), "show", f"{ref}:{REL}"], capture_output=True, text=True)
+    if p.returncode:
+        sys.exit(f"cannot read {REL} at {ref!r}: {p.stderr.strip()}")
+    return parse(p.stdout)
+
+
+def report(ref, to=None):
+    new = register_at(to) if to else parse(render())
+    lines = changes(register_at(ref), new)
+    head = f"parts lists: {ref} -> {to or 'this register'}"
+    print(head + (": no change" if not lines else ""))
+    for line in lines:
+        print(line)
+    return lines
+
+
+def validate():
     ids = [r[0] for r in R]
     assert len(ids) == len(set(ids)), "duplicate id"
     assert all(r[6].startswith("https://") and D(r[3]) > 0 for r in R)
     assert set(READ_ON) <= set(ids), "READ_ON names a row that does not exist"
     assert set(USE) <= set(ids) and set(USE.values()) <= {"machine", "bench only", "owned"}, "unknown USE"
-    assert all(r[8] in ("O-001", "O-002", "none") and r[9] in ("yes", "if-not-owned", "optional") for r in R), "unknown order or required"
-    if "--check" in sys.argv:
+    assert all(r[8] in ("O-001", "O-002", "none") and r[9] in REQUIRED for r in R), "unknown order or required"
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--check", action="store_true", help="fail if bom.csv does not match the register")
+    ap.add_argument("--changes", nargs="+", metavar="REF", help="REF [TO]: what changed since the register at REF")
+    a = ap.parse_args()
+    validate()
+    if a.changes:
+        if len(a.changes) > 2:
+            ap.error("--changes takes one or two git refs")
+        report(*a.changes)
+        sys.exit(0)
+    if a.check:
         assert OUT.read_text() == render(), "release/bom/bom.csv is stale: run lanes/bom/build_bom.py"
     else:
         OUT.write_text(render())
