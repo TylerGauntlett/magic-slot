@@ -11,7 +11,7 @@ from twin import MotionError, Twin, default_pockets
 T = P.CARD_THICKNESS_MM
 L = P.ENCLOSED_LAYOUT
 OPEN = P.OPEN_WALL_LAYOUT
-A, B = 6, 7                      # two storage pockets on the bottom level, in both layouts
+A, B = 15, 25                    # two storage pockets on the bottom level, in both layouts
 
 
 def quiet(**faults):
@@ -66,7 +66,7 @@ def test_open_wall_layout_is_the_wall_of_adr_0003():
     pockets = default_pockets(layout=OPEN)
     assert len(pockets) == 36
     roles = [p.role for p in pockets]
-    assert roles.count("storage") == 31                      # 36 less the five reserved pockets 1 to 5
+    assert roles.count("storage") == 31                      # 36 less the five reserved pockets     
     assert sorted(r for r in roles if r != "storage") == ["input", "output", "reject", "scratch", "scratch"]
     assert not OPEN.station and not OPEN.trays and Twin(layout=OPEN).trays == {}
     assert max(p.xyz[0] for p in pockets) == P.TRAVEL_X_MM   # same grid as the enclosed machine: 73 + 8 x 72 = 649 mm

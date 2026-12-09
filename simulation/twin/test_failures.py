@@ -14,7 +14,7 @@ from test_icd import ERRORS, ICD03, names, section
 
 STORAGE_LOW = 2           # level 0, rear row, enclosed layout: a storage pocket
 CALL = {"home": (), "park": (), "goto_pocket": (STORAGE_LOW,), "goto_station": (), "touch": (), "grip": (), "release": (),
-        "lift": (), "lights": (True,), "set_pocket_offset": (STORAGE_LOW, 0.1, 0.1), "tray_release": (28,), "measure_wall": (),
+        "lift": (), "lights": (True,), "set_pocket_offset": (STORAGE_LOW, 0.1, 0.1), "tray_release": (10,), "measure_wall": (),
         "cal_touch": (STORAGE_LOW, 0.0, 0.0), "set_level_offset": (0, 0.0)}
 
 
@@ -57,11 +57,11 @@ def test_an_injected_refusal_moves_nothing_and_is_used_once(code):
     t = holding(machine())
     before = (t.x_mm, t.y_mm, t.level, t.at, t.pump, [c.uid for c in t.held], t.clock_s)
     t.fail_next("goto_pocket", code)
-    refused(code, t.goto_pocket, 5)
+    refused(code, t.goto_pocket, 14)
     assert (t.x_mm, t.y_mm, t.level, t.at, t.pump, [c.uid for c in t.held], t.clock_s) == before
     assert t.state == "ready" and t.homed
-    t.goto_pocket(5)                                       # once only
-    assert t.at == 5
+    t.goto_pocket(14)                                      # once only
+    assert t.at == 14
 
 
 def test_failures_queue_per_command_in_order():
@@ -163,7 +163,7 @@ def test_klippers_guards_move_nothing(message):
     here = (t.x_mm, t.y_mm, t.level, t.at, t.clock_s)
     t.fail_next("goto_pocket", message)
     with pytest.raises(T.KlipperError):
-        t.goto_pocket(30)
+        t.goto_pocket(12)
     assert (t.x_mm, t.y_mm, t.level, t.at, t.clock_s) == here and t.homed and t.state == "ready"
 
 
@@ -185,7 +185,7 @@ def scenes():
 
     def up_over_a_pocket():
         t = holding(machine())
-        t.goto_pocket(5)
+        t.goto_pocket(14)
         return t
 
     def in_the_well():
@@ -232,10 +232,10 @@ def test_a_shutdown_during_travel_loses_the_card_between_pockets():
     uid = t.held[0].uid
     t.fail_next("goto_pocket", T.LOST_COMMS)
     with pytest.raises(T.FirmwareShutdown) as e:
-        t.goto_pocket(5)
+        t.goto_pocket(14)
     assert e.value.code is None and e.value.message == T.LOST_COMMS
     assert t.state == "shutdown" and t.at is None and [c.uid for c in t.lost] == [uid]
-    assert not t.pockets[STORAGE_LOW].lodged and not t.pockets[5].lodged
+    assert not t.pockets[STORAGE_LOW].lodged and not t.pockets[14].lodged
 
 
 def test_a_shutdown_while_lifting_a_gripped_card_leaves_it_on_its_stack():

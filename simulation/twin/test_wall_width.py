@@ -1,8 +1,9 @@
 """The wall at two, three and four columns (ADR-0027, T-0163): numbering, the kept positions, MEASURE_WALL and the count,
 a column joining or leaving between runs, and a reduced end-to-end run at each width.
 
-The rest of this folder runs at the default wall (`Wall()`: three columns, ICD-01's numbering). This file is the reduced
-set the task asks for at 2 and 4 columns, and at 3 by column for comparison.
+The rest of this folder runs at the default wall (`Wall()`: three columns, numbered by column as ICD-01 section 2 does
+since T-0177). This file is the reduced set at 2 and 4 columns, and the comparison with the row-by-row numbering the
+MVP had before: the `"row"` option exists only for these tests, to show what numbering by column buys.
 """
 import pytest
 
@@ -12,8 +13,8 @@ import twin as T
 from controller import Controller
 
 WIDTHS = (2, 3, 4)
-KEPT_ICD01 = (1, 19, 20, 21, 28, 29, 30)       # station bay, station, two scratch, three trays: ICD-01 section 3 on the MVP
-KEPT_BY_COLUMN = (1, 7, 8, 9, 10, 11, 12)      # the same positions numbered by column (ADR-0027 section 6): all in column 0
+KEPT_BY_COLUMN = (1, 7, 8, 9, 10, 11, 12)      # station bay, station, two scratch, three trays: ICD-01 section 3, all in column 0
+KEPT_ALONG_THE_WALL = (1, 19, 20, 21, 28, 29, 30)   # the same positions as the MVP numbered them row by row before T-0177
 STORAGE = {2: 17, 3: 29, 4: 41}                # ADR-0027 section 7
 
 
@@ -30,8 +31,9 @@ def homed(n: int, numbering: str = "column", **kw) -> T.Twin:
 # ---- numbering ---------------------------------------------------------------------------------------------------------
 
 def test_the_default_wall_is_the_mvp_numbered_as_icd01_says():
-    assert P.Wall() == P.MVP_WALL == P.Wall(3, "row") and T.Twin().wall == P.MVP_WALL
-    assert P.MVP_WALL.layout(P.ENCLOSED_LAYOUT) is P.ENCLOSED_LAYOUT          # nothing renumbered at the default
+    assert P.Wall() == P.MVP_WALL == P.Wall(3, "column") and T.Twin().wall == P.MVP_WALL
+    for n in WIDTHS:
+        assert by_column(n).layout(P.ENCLOSED_LAYOUT) is P.ENCLOSED_LAYOUT    # nothing renumbered, at any width
 
 
 @pytest.mark.parametrize("n", WIDTHS)
@@ -46,7 +48,7 @@ def test_numbering_by_column_is_adr0027s_formula(n):
 
 
 @pytest.mark.parametrize("n", WIDTHS)
-def test_numbering_by_row_is_icd01s_formula_at_any_width(n):
+def test_numbering_by_row_is_the_old_along_the_wall_formula_at_any_width(n):
     wall, cols = P.Wall(n, "row"), 3 * n
     for p in T.default_pockets(layout=P.ENCLOSED_LAYOUT, with_station=True, wall=wall):
         assert p.pocket_id == p.level * (2 * cols) + p.row * cols + p.col + 1
@@ -67,11 +69,14 @@ def test_the_kept_positions_are_in_column_0_where_the_adr_puts_them(n):
     layout = wall.layout(P.ENCLOSED_LAYOUT)
     kept = sorted(set(layout.roles) | set(layout.station))
     assert kept == list(KEPT_BY_COLUMN)
-    assert [wall.from_icd01(i) for i in KEPT_ICD01] == list(KEPT_BY_COLUMN)
-    for icd01, here in zip(KEPT_ICD01, KEPT_BY_COLUMN):
-        assert wall.position(here) == P.MVP_WALL.position(icd01)                # the same physical place as on the MVP
+    assert [wall.from_icd01(i) for i in KEPT_BY_COLUMN] == list(KEPT_BY_COLUMN)   # ICD-01's ids are this wall's own
+    old = P.Wall(3, "row")
+    old_layout = old.layout(P.ENCLOSED_LAYOUT)
+    assert [old.from_icd01(i) for i in KEPT_BY_COLUMN] == list(KEPT_ALONG_THE_WALL)
+    for before, here in zip(KEPT_ALONG_THE_WALL, KEPT_BY_COLUMN):
+        assert wall.position(here) == old.position(before)                        # the same physical place as on the MVP before T-0177
         assert wall.position(here)[0] < 3                                         # column 0
-        assert P.ENCLOSED_LAYOUT.roles.get(icd01) == layout.roles.get(here)       # and the same role
+        assert old_layout.roles.get(before) == layout.roles.get(here)             # and the same role
     assert layout.trays == (10, 11, 12) and layout.station == (7, 1)
     pockets = T.default_pockets(layout=P.ENCLOSED_LAYOUT, wall=wall)
     assert sum(p.role == "storage" for p in pockets) == STORAGE[n]
@@ -116,7 +121,7 @@ def test_the_station_is_the_same_place_at_every_width(n):
     assert homed(n).station_position == T.Twin(layout=P.ENCLOSED_LAYOUT).station_position == (0, 0, 1)
 
 
-def test_the_open_wall_layout_renumbers_too():
+def test_the_open_wall_layout_is_the_same_five_places_at_two_columns():
     pockets = T.default_pockets(layout=P.OPEN_WALL_LAYOUT, wall=by_column(2))
     roles = {p.pocket_id: p.role for p in pockets if p.role != "storage"}
     assert roles == {1: "input", 2: "output", 3: "reject", 13: "scratch", 14: "scratch"}    # cols 3 and 4 are in column 1

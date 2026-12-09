@@ -18,7 +18,7 @@ import twin as T
 
 REPO = Path(__file__).resolve().parents[2]
 WORST_MM = 0.5         # [derived from assumed] T-0131's bar: ICD-03 section 6 b step 5's 0.5 mm, well inside ICD-01's +-0.75
-LOW, HIGH = 5, 23      # storage pockets: level 0 rear row col 4; level 1 rear row col 4 (ICD-01 row numbering)
+LOW, HIGH = 14, 20     # storage pockets: level 0 rear row col 4; level 1 rear row col 4 (ICD-01 section 2, by column)
 
 
 def twin(build=None, seed=0, noise=0.0, layout=P.ENCLOSED_LAYOUT, **kw) -> T.Twin:
@@ -74,18 +74,18 @@ def test_cal_touch_refusals_move_nothing():
     refused("E_NOT_HOMED", t.cal_touch, LOW, 0.0, 0.0)
     t.home()
     before = (t.x_mm, t.y_mm, t.level, t.clock_s)
-    for bad in (0, 37, 19, 1):                                           # 19 and 1: the photo station's grid positions
+    for bad in (0, 37, 7, 1):                                            # 7 and 1: the photo station's grid positions
         refused("E_UNKNOWN_POCKET", t.cal_touch, bad, 0.0, 0.0)
     for dx, dy in ((36.1, 0), (-36.1, 0), (0, 48.6), (0, -48.6)):
-        refused("E_BAD_PARAMETER", t.cal_touch, 14, dx, dy, detail="half a pitch")
+        refused("E_BAD_PARAMETER", t.cal_touch, 17, dx, dy, detail="half a pitch")
     refused("E_BAD_PARAMETER", t.cal_touch, LOW, 0.0, -39.9, detail="outside the reach")   # rear row's back wall
-    refused("E_BAD_PARAMETER", t.cal_touch, 14, 0.0, 39.9, detail="outside the reach")     # front row's front wall
-    refused("E_BAD_PARAMETER", t.cal_touch, 9, 27.2, 0.0, detail="outside the reach")      # last column's right wall
+    refused("E_BAD_PARAMETER", t.cal_touch, 17, 0.0, 39.9, detail="outside the reach")     # front row's front wall
+    refused("E_BAD_PARAMETER", t.cal_touch, 27, 27.2, 0.0, detail="outside the reach")      # last column's right wall
     t.grip()
     refused("E_CARD_HELD", t.cal_touch, LOW, 0.0, 0.0)
     t.release()
     assert (t.x_mm, t.y_mm, t.level) == before[:3]
-    t.cal_touch(14, 0.0, -39.9)                                          # the walls the reach does get to (as test_macros.py)
+    t.cal_touch(17, 0.0, -39.9)                                          # the walls the reach does get to (as test_macros.py)
     t.cal_touch(LOW, 0.0, 39.9)
 
 
@@ -126,7 +126,7 @@ def test_a_level_offset_moves_every_travel_height_and_touch_on_that_level():
     t.set_level_offset(1, 0.6)
     t.home()
     assert t.z_mm == pytest.approx(-1.0 + 0.6)
-    t.goto_pocket(14)
+    t.goto_pocket(17)
     assert t.z_mm == pytest.approx(-101.0 - 1.5)
     t.touch()
     assert t.touch_z == pytest.approx(-101.0 - 1.5 - 41.3)
@@ -157,7 +157,7 @@ def test_a_bottom_level_set_low_never_probes_past_the_lift_s_end():
     t = twin()
     t.set_level_offset(0, -2.0)
     t.home()
-    t.goto_pocket(14)
+    t.goto_pocket(17)
     t.force_next("no_trigger")
     with pytest.raises(T.KlipperError, match="No trigger"):
         t.touch()
@@ -171,7 +171,7 @@ def test_a_twin_built_without_errors_touches_exactly_as_before():
         t.load(LOW, ["a", "b", "c"])
         t.home()
         out = []
-        for p in (LOW, HIGH, 14):
+        for p in (LOW, HIGH, 17):
             t.goto_pocket(p)
             out.append(t.touch())
             out.append(t.touch_z)
@@ -302,11 +302,11 @@ def test_the_job_never_touches_a_wall_where_a_peel_post_lands_first():
         touched.append((p, dx, dy))
         return z
     t.cal_touch = spy
-    for p in (10, 18, 5):                                                # first column, last column, an interior one
+    for p in (4, 30, 14):                                               # first column, last column, an interior one
         job.walls(p)
-    assert not [1 for p, dx, _ in touched if p == 10 and dx < -20], "touched the first column's outer wall"
-    assert not [1 for p, dx, _ in touched if p == 18 and dx > 20], "touched the last column's outer wall"
-    assert [1 for p, dx, _ in touched if p == 5 and dx < -20] and [1 for p, dx, _ in touched if p == 5 and dx > 20]
+    assert not [1 for p, dx, _ in touched if p == 4 and dx < -20], "touched the first column's outer wall"
+    assert not [1 for p, dx, _ in touched if p == 30 and dx > 20], "touched the last column's outer wall"
+    assert [1 for p, dx, _ in touched if p == 14 and dx < -20] and [1 for p, dx, _ in touched if p == 14 and dx > 20]
 
 
 def test_cads_scan_agrees_on_which_walls_the_posts_block():

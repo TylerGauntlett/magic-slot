@@ -48,10 +48,10 @@ class TimedTwin(Twin):
         return out
 
 
-# What-if for the deck pull: today both scratch pockets (20, 21) are on the top level, so every card parked out of a
+# What-if for the deck pull: today both scratch pockets (8, 9) are on the top level, so every card parked out of a
 # bottom-level pocket crosses the well twice. Here one of them is pocket 2, on the bottom level. Still 29 storage pockets.
 SCRATCH_EACH_LEVEL = P.Layout("enclosed, one scratch pocket on each level",
-                              {**{k: v for k, v in P.ENCLOSED_ROLES.items() if v != "scratch"}, 20: "scratch", 2: "scratch"},
+                              {**{k: v for k, v in P.ENCLOSED_ROLES.items() if v != "scratch"}, 8: "scratch", 2: "scratch"},
                               P.STATION_POCKETS, P.TRAY_POCKETS)
 
 

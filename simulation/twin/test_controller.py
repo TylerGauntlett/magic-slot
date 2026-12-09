@@ -12,10 +12,10 @@ from soak import run_soak
 from twin import Twin
 
 L = P.ENCLOSED_LAYOUT
-A, B = 24, 25                    # storage pockets on the top level, where the trays, the scratch pockets and the station are:
+A, B = 21, 31                    # storage pockets on the top level, where the trays, the scratch pockets and the station are:
                                  # no level change, so a move costs exactly `seconds_per_move`
-LOW = 6                          # a storage pocket on the bottom level
-INPUT, OUTPUT, SCRATCH = 28, 29, 20      # ICD-01 section 3: feed tray, retrieved tray, first scratch pocket
+LOW = 15                         # a storage pocket on the bottom level
+INPUT, OUTPUT, SCRATCH = 10, 11, 8       # ICD-01 section 3: feed tray, retrieved tray, first scratch pocket
 
 
 def setup(cards, noise=0.0, **options):
@@ -195,7 +195,7 @@ def test_noisy_touch_raises_false_alarms_on_a_faultless_machine():
             twin.load(INPUT, ["x"] * 100)
             c = Controller(twin)
             for i in range(100):
-                c.intake(22 + i % 5)                          # five storage pockets on the top level
+                c.intake((19, 20, 21, 31, 32)[i % 5])         # five storage pockets on the top level
             assert catalog.diff(twin, c.db) == {}             # nothing is actually wrong
             total += len(c.suspect)
         return total
@@ -209,9 +209,9 @@ def test_open_wall_intake_reads_the_card_without_a_station():
     twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=P.OPEN_WALL_LAYOUT)
     twin.load(1, ["a", "b"])
     c = Controller(twin)
-    assert (c.input, c.output, c.scratch) == (1, 2, [4, 5])
-    c.intake(6); c.intake(6)
-    assert twin.printings() == {6: ["b", "a"]} and catalog.diff(twin, c.db) == {}
+    assert (c.input, c.output, c.scratch) == (1, 2, [13, 14])
+    c.intake(15); c.intake(15)
+    assert twin.printings() == {15: ["b", "a"]} and catalog.diff(twin, c.db) == {}
     assert [e[0] for e in twin.events].count("level_change") == 1     # only the first move down from HOME's top level
 
 
