@@ -13,8 +13,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 > 10.8 mm along a 12.8 mm lever, from the holes' centre line, which sits 1.5 mm above the case's base. A Z home lever
 > therefore needs 2.04 mm over its case to stay untripped at nominal OP (3.82 mm at OP + 1.5): its 1.9 mm is short. A click on a lever now names
 > its switch. **The 25 mm T8 nut has 23.84 mm of room along the screw** over the full travel: it cannot be seated
-> on cad's arm without meeting the coupler or the upper tower segment, so its accepted conflict stays and passes to mech
-> (finding T-0151). 25 of the 54 bought parts are models. No headline changed.
+> on cad's arm without meeting the coupler or the upper tower segment, so its accepted conflict stays, now owned by
+> T-0190 (cad redraws the arm), with the choice of nut or room proposed to mech (finding T-0151). 25 of the 54 bought parts are models. No headline changed.
 
 > **Status note (R-20261209-1642-synth, 2026-12-09).** Merged: T-0135. **The collision sweep moves the retriever's drawn parts and bought parts (63 boxes and a held card) against 115 fixed obstacles, bought parts and placeholders included: 5,663 moves, 8,537 swept boxes, 156 s in CI `[derived from assumed]`.** It is green with **seven accepted conflicts**, each owned by a task and each failing the job the moment it stops happening: the track belt and idler placeholders and the T8 nut against the tower (T-0151), three concept tray switches under a held card (T-0182), the base umbilical in the trough under the cart (T-0183). The synthesizer merged `main` into the branch and dropped six spring entries T-0134 had made stale. Review: 5 of 7 mutations caught; leaving the cup, or every moving component, out of the sweep is not caught (T-0222). OP-6 is not met while the list is not empty. No headline changed.
 

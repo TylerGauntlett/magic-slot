@@ -190,6 +190,11 @@ def test_the_manifest_envelopes_are_retriever_envelope_in_x_y_and_z():
             continue
         bb, want = assembly._instance_box(m, inst[name]), drawn[env]
         box = (bb[0], bb[3], bb[1], bb[4], bb[2], bb[5])
+        if "model" in part and name in __import__("bought").TURNING:     # the real part centred in its room (T-0151: the coupler)
+            assert all(want[k] - 1e-3 <= box[k] and box[k + 1] <= want[k + 1] + 1e-3 and abs(box[k] + box[k + 1] - want[k] - want[k + 1]) < 2e-3
+                       for k in (0, 2, 4)), (name, box, want)
+            checked += 1
+            continue
         assert all(abs(box[k] - want[k]) < 1e-3 for k in range(4)), (name, box, want)
         if "model" in part:
             assert box[4] <= want[4] + 1e-3 and box[5] >= want[5] - 1e-3, (name, box, want)
