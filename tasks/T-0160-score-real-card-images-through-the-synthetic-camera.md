@@ -9,7 +9,7 @@ model: opus
 depends_on: [T-0157]
 needs: none
 outputs: [software/recognition/, lanes/vision/findings/T-0160.md]
-claimed_by: R-20261209-0651-worker-T-0160
+claimed_by: R-20261209-1512-worker-T-0160
 ---
 
 ## Goal
