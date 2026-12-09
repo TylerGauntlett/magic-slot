@@ -15,6 +15,14 @@ things varied one at a time round the tested case (uniform grey 110 of 255, abou
 5. the card's calibrated place offered to the hash search as a third candidate, against a dark band;
 6. finding the card against a picture of the empty station taken at calibration, against a slope and a band.
 
+Sections 7 and 8 (T-0208) draw the station ADR-0013 Amendment 1 decided instead of varying one thing: a dark gap of
+fixed size round the card's calibrated place (what the camera sees past the card's edge, above it), grey pocket wall
+outside the gap, the card off centre by up to the placing tolerance, the picture cropped to the wall's edge plus 2.5 mm.
+
+7. that station, with each way of finding the card;
+8. the alternatives: the card lowered into the pocket's narrow part, a gap that reads grey, a looser tolerance;
+9. that station with walls darker than section 1a's grey (they get a quarter to a third of the card's light).
+
 White-bordered cards are the stand-ins with their border repainted white; their collector line is printed white, so
 it vanishes and fewer of them are confident in every row. Compare white rows with each other, not with black rows.
 
@@ -138,6 +146,81 @@ def photograph(master, rng, bg=110, white_border=False, band_mm=0.0, band_level=
     return cv2.imdecode(buf, cv2.IMREAD_COLOR)
 
 
+# The station of ADR-0013 Amendment 1, at the card plane as the lens sees it (T-0208; `station_geometry.py` derives them)
+GAP_X, GAP_Y = 2.62, 3.37      # mm from a centred card's edge to pocket 19's narrow edge: across, along
+TOL = 1.45                     # mm the card may sit off centre, each way (ICD-01 section 4 + the feed tray's play)
+WALL = 2.5                     # mm of pocket wall kept in the picture outside the gap
+GRID = {"quads": None}         # the calibrated place and its neighbours, a step apart, out to the tolerance
+
+
+def station_photo(master, rng, gap=(GAP_X, GAP_Y), tol=TOL, rot=2.0, gap_level=20, wall=110, white_border=False):
+    """One picture of the station as decided: wall grey outside, a dark gap of fixed size round the card's place,
+    the card anywhere within +-tol and +-rot, its height fixed (scale +-0.5 %). Sets EMPTY and CALIBRATED too."""
+    p = dict(synth.LEVELS["expected"])
+    MH, MW = synth.MH, synth.MW
+    H, W = int(MH * 1.25), int(MW * 1.30)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    gx, gy = gap[0] * PX, gap[1] * PX
+    canvas = np.full((H, W, 3), float(wall), np.float32)
+    x0, x1 = int(round((W - MW) / 2 - gx)), int(round((W + MW) / 2 + gx))
+    y0, y1 = int(round((H - MH) / 2 - gy)), int(round((H + MH) / 2 + gy))
+    canvas[y0:y1, x0:x1] = gap_level
+    card, alpha = card_and_alpha(master, white_border)
+    ang = rng.uniform(-rot, rot) + (180 if rng.random() < 0.5 else 0)
+    m = cv2.getRotationMatrix2D((MW / 2, MH / 2), ang, rng.uniform(0.995, 1.005))
+    m[0, 2] += (W - MW) / 2 + rng.uniform(-tol, tol) * PX
+    m[1, 2] += (H - MH) / 2 + rng.uniform(-tol, tol) * PX
+    wc = cv2.warpAffine(card, m, (W, H), flags=cv2.INTER_LINEAR)
+    wa = cv2.warpAffine(alpha, m, (W, H), flags=cv2.INTER_LINEAR)
+    wa[:y0], wa[y1:], wa[:, :x0], wa[:, x1:] = 0, 0, 0, 0      # the wall's edge hides whatever of the card passes it
+    a = (wa.astype(np.float32) / 255)[..., None]
+    img = canvas * (1 - a) + wc * a
+    if p["glare"] > 0 and rng.random() < 0.7:
+        cx, cy = rng.uniform(0.25, 0.75) * W, rng.uniform(0.2, 0.8) * H
+        g = np.exp(-(((xx - cx) / (W * 0.18)) ** 2 + ((yy - cy) / (H * 0.10)) ** 2))
+        img = img + (255 - img) * (g[..., None] * p["glare"] * rng.uniform(0.5, 1.0))
+    img = img * rng.uniform(1 - p["gain"], 1 + p["gain"])
+    img = img * (1 + rng.uniform(-p["tint"], p["tint"], 3))
+    img = cv2.GaussianBlur(img, (0, 0), rng.uniform(0.3, 1.0) * p["blur"] + 0.01)
+    img = img + rng.normal(0, p["noise"], img.shape)
+    ox, oy = max(0, int(x0 - WALL * PX)), max(0, int(y0 - WALL * PX))      # crop: the gap plus WALL of wall
+    ex, ey = min(W, int(x1 + WALL * PX)), min(H, int(y1 + WALL * PX))
+    img = img[oy:ey, ox:ex]
+    EMPTY["img"] = canvas[oy:ey, ox:ex]
+    nx, ny = (W - MW) / 2 - ox, (H - MH) / 2 - oy
+    nominal = np.array([[nx, ny], [nx + MW, ny], [nx + MW, ny + MH], [nx, ny + MH]], np.float32)
+    CALIBRATED["nominal"] = nominal
+    steps = [s * PX for s in np.linspace(-tol, tol, 5)]
+    GRID["quads"] = [nominal + np.array([dx, dy], np.float32) for dx in steps for dy in steps]
+    img = np.clip(img, 0, 255).astype(np.uint8)
+    ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, p["jpeg"]])
+    return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+
+
+FINDERS = {
+    "as today": lambda ph: _locate(ph),
+    "with the calibrated place": lambda ph: [CALIBRATED["nominal"]] + _locate(ph),
+    "against the empty station": lambda ph: locate_on_difference(ph),
+    "against the empty station, with the calibrated place": lambda ph: [CALIBRATED["nominal"]] + locate_on_difference(ph),
+    "the calibrated place and 24 places round it": lambda ph: list(GRID["quads"]),
+    "against the empty station, with the 25 places": lambda ph: list(GRID["quads"]) + locate_on_difference(ph),
+}
+
+
+def score_station(index, recs, specs, n, seed, finder, **kw):
+    rng = np.random.default_rng(seed)
+    recog.locate = FINDERS[finder]
+    s = dict(n=0, name=0, conf=0, wrong=0)
+    for i in rng.permutation(len(recs))[:n]:
+        r = recs[i]
+        res = index.identify(station_photo(synth.render(**specs[r["id"]]), rng, **kw))
+        s["n"] += 1
+        s["name"] += res.name == r["name"]
+        s["conf"] += bool(res.confident)
+        s["wrong"] += bool(res.confident) and res.card_id != r["id"]
+    return s
+
+
 def score(index, recs, specs, n, seed, calibrated=False, difference=False, **kw):
     rng = np.random.default_rng(seed)
     recog.locate = locate_on_difference if difference else locate_with_calibration if calibrated else _locate
@@ -162,7 +245,7 @@ def line(label, s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
-    ap.add_argument("--sections", type=int, nargs="*", default=[1, 2, 3, 4, 5, 6])
+    ap.add_argument("--sections", type=int, nargs="*", default=[1, 2, 3, 4, 5, 6, 7, 8, 9])
     a = ap.parse_args()
     n_index, n = (400, 20) if a.quick else (2000, 100)
     recs, specs, index, _ = build(n_index, seed=1)
@@ -185,6 +268,12 @@ def main():
         section5(index, recs, specs, n, out, head)
     if 6 in a.sections:
         section6(index, recs, specs, n, out, head)
+    if 7 in a.sections:
+        section7(index, recs, specs, n, out, head)
+    if 8 in a.sections:
+        section8(index, recs, specs, n, out, head)
+    if 9 in a.sections:
+        section9(index, recs, specs, n, out, head)
 
 
 def section1(index, recs, specs, n, out, head):
@@ -254,6 +343,66 @@ def section6(index, recs, specs, n, out, head):
             out(line(f"{label}, {'against the empty station' if diff else 'as today'}",
                      score(index, recs, specs, n, 26, difference=diff, **kw)))
             sys.stdout.flush()
+
+
+def section7(index, recs, specs, n, out, head):
+    out("\n## 7. The station as decided (ADR-0013 Amendment 1): each way of finding the card\n")
+    out(f"A dark gap (20 of 255) of fixed size round the card's calibrated place, {GAP_X} mm a side across and "
+        f"{GAP_Y} mm along; pocket wall at 110 outside it; the card anywhere within ±{TOL} mm each way and ±2°, at "
+        f"one height (scale ±0.5 %); the picture cropped to the gap plus {WALL} mm of wall. \"25 places\": the "
+        "calibrated place and 24 more on a 5 × 5 grid out to the tolerance, all offered to the hash search.\n")
+    out(head)
+    for wb in (False, True):
+        for finder in FINDERS:
+            if wb and finder in ("as today", "with the calibrated place"):
+                continue
+            out(line(f"{'white' if wb else 'black'} border, {finder}",
+                     score_station(index, recs, specs, n, 27, finder, white_border=wb)))
+            sys.stdout.flush()
+
+
+def section8(index, recs, specs, n, out, head):
+    out("\n## 8. The alternatives to section 7's station\n")
+    out("Same picture model. \"Lowered\": the card's face inside pocket 19's narrow part, where the walls are 0.7 mm "
+        "from a centred card and hold it within ±0.7 mm and ±0.9°. \"Gap reads\": the card at travel height, but "
+        "what shows through the gap is lit to that level instead of dark. \"Within\": a looser placing tolerance.\n")
+    out(head)
+    for wb in (False, True):
+        out(line(f"lowered, {'white' if wb else 'black'} border, as today",
+                 score_station(index, recs, specs, n, 28, "as today", gap=(0.7, 0.7), tol=0.7, rot=0.9,
+                               white_border=wb)))
+        sys.stdout.flush()
+    for level in (60, 90, 100, 110):
+        out(line(f"gap reads {level}, black border, as today",
+                 score_station(index, recs, specs, n, 28, "as today", gap_level=level)))
+        sys.stdout.flush()
+    best = "against the empty station, with the 25 places"
+    for tol in (2.0, 2.6):
+        out(line(f"within ±{tol} mm, black border, {best}",
+                 score_station(index, recs, specs, n, 28, best, tol=tol)))
+        sys.stdout.flush()
+    out(line(f"gap reads 60, black border, {best}", score_station(index, recs, specs, n, 28, best, gap_level=60)))
+    out(line(f"wall reads 170, black border, {best}", score_station(index, recs, specs, n, 28, best, wall=170)))
+    sys.stdout.flush()
+
+
+def section9(index, recs, specs, n, out, head):
+    out("\n## 9. Section 7's station with darker walls\n")
+    out("`station_geometry.py`: 19's walls get 0.22 (long walls) to 0.33 (end walls) of the light at the card's "
+        "centre, so a mid-grey print reads about 60 to 85 in the picture and only a white one reaches 110.\n")
+    out(head)
+    best = "against the empty station, with the 25 places"
+    for wall in (80, 60, 30):
+        for wb in (False, True):
+            out(line(f"wall reads {wall}, {'white' if wb else 'black'} border, {best}",
+                     score_station(index, recs, specs, n, 29, best, wall=wall, white_border=wb)))
+            sys.stdout.flush()
+    out(line("wall reads 60, black border, as today", score_station(index, recs, specs, n, 29, "as today", wall=60)))
+    sys.stdout.flush()
+    for tol in (4.0, 6.0):                             # past the gap: the wall's edge hides up to tol - gap of the card
+        out(line(f"wall reads 110, within ±{tol} mm, black border, {best}",
+                 score_station(index, recs, specs, n, 29, best, tol=tol)))
+    sys.stdout.flush()
 
 
 if __name__ == "__main__":
