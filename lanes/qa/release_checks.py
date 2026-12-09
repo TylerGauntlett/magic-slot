@@ -32,7 +32,9 @@ import board  # noqa: E402
 
 # Counts on main when this check was written [measured: this script, 2026-12-09, commit 2cfeb41].
 # A pull request that lowers a count lowers the number here; one that raises it fails.
-BASELINE = {"assumed": 13, "unknown_ids": 1}
+# 16 = the 13 counted by T-0114, one in the register (S-054, T-0102) and two in STYLE.md (T-0116), all three in
+# review beside T-0114 and merged in the same synthesizer run (R-20261209-0523-synth).
+BASELINE = {"assumed": 16, "unknown_ids": 1}
 
 # Tasks that broke the record rules before they were checked, and why (T-0114). Never add a new one to pass CI:
 # fix the task file or write the missing log.
