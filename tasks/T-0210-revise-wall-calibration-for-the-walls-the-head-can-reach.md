@@ -3,13 +3,13 @@ id: T-0210
 title: Revise ICD-03's wall calibration for the walls the head can reach, and test the idle timeout's offset
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-03-motion.md, simulation/klipper/config/machine.cfg, simulation/klipper/test_macros.py, lanes/fw/calibration_sim.py, lanes/fw/findings/T-0210.md, lanes/fw/home_overtravel.py, lanes/fw/findings/T-0129.md]
-claimed_by:
+claimed_by: R-20261209-2313-worker-T-0210
 ---
 
 ## Goal
