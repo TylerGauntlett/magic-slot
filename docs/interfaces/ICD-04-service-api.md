@@ -48,7 +48,7 @@ decision 1); not reachable from outside the home in the MVP (ADR-0011, Q-007).
 | --- | --- | --- | --- |
 | Home | `GET /status` | — | The machine's state, section 2a |
 | Home | `GET /events` | — | Server-sent events: `status` (the whole of 2a), `job_progress` (a job, 2d), `attention` (an item opened or closed, 2b), `review` (the queue's count) — so the page does not poll |
-| Home | `POST /stop` | — | **Stop now**: the firmware's stop (ICD-03 section 3), everything off at once, pump included; a carried card drops and becomes a `loose_card` prompt. Always accepted. It is a software stop and nothing calls it an emergency stop (ADR-0025 decision 4). Afterwards `state` is `fault` with cause `stopped`, until a person answers |
+| Home | `POST /stop` | — | **Stop now**: the firmware's stop (ICD-03 section 3), everything off at once, pump included; a carried card drops and becomes a `loose_card` prompt. Always accepted. It is a software stop, not a hardware one, and screens and guides call it "Stop now" and nothing else (ADR-0025 decision 4). Afterwards `state` is `fault` with cause `stopped`, until a person answers |
 | Add cards | `POST /jobs` | `{kind: "intake"}` | `201 {job_id}`; refused with `busy`, `tray_open`, `needs_attention`, `machine_fault`, `wall_full` or `reject_tray_full` |
 | Retrieve | `POST /jobs/estimate` | `{kind: "retrieve", cards: [{scryfall_id \| name, count}] \| decklist: "<text>", deck_name?}` | `{cards, moves, seconds, unavailable: [...], not_owned: [...], already_on_tray: [...]}`; moves nothing. `unavailable` lists each card with why: `checked_out`, `missing` or `not_retrievable` (in a suspect pocket, with the seconds a check would add). `already_on_tray`: wanted cards already on the retrieved tray, which the job will not move (review of T-0174) |
 | Retrieve | `POST /jobs` | the same body | `201 {job_id}`; refused as intake, and with `retrieved_tray_full` |
@@ -209,7 +209,7 @@ to add (proposed in finding T-0150). The six others are the service's today.
 
 - 2026-12-04, T-0023: first draft.
 - 2026-12-09, T-0150: what the wireframes need. Error table; a second job is refused (`busy`), not queued; `POST
-  /stop` is "Stop now", never an emergency stop, and leaves cause `stopped`; `/status` spelled out (trays with
+  /stop` is "Stop now" and nothing else, and leaves cause `stopped`; `/status` spelled out (trays with
   estimate and `ready_to_empty`, cover loop, `missing`, dim time, version); attention kinds `tray_open`,
   `retrieved_tray_not_empty`, `cover_open` with `where` and `cover`; the loose-card answer is not checked by a touch;
   six fault causes and `stopped`; job `started_at`, `feed_estimate`, `stopped_because` vocabulary,
