@@ -21,7 +21,7 @@ from pathlib import Path
 
 from build123d import Pos, Rot
 
-from . import d2f, nema11, nema17, s016, vslot2020
+from . import coupler_5x8, d2f, khk_ss1_20a, nema11, nema17, s016, t8_nut, t8_screw, vslot2020
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = ROOT / "simulation" / "klipper" / "config" / "machine.cfg"
@@ -39,6 +39,12 @@ MOTORS = {
     "reach_motor": ("S-048", +1, "Y", "stepper_y", "the pulley stands in the beam's band (ADR-0016 Amendment 3, C3)"),
     "track_motor": ("S-047", +1, "X", "stepper_x", "no lane has placed it; shaft up. ADR-0027's 17HS15-1504S1 (39 mm) rides the cart: "
                                                  "the box here is still ADR-0016's 48 mm placeholder in the tower base (T-0171, T-0183)"),
+}
+# Parts that turn with a motor's shaft (T-0151): (model, register row, title, axis, stepper). Each stands on the lift
+# motor's axis in the manifest's box: the model fills its length and sits centred in the box across it.
+TURNING = {
+    "coupler": (coupler_5x8, "S-025", "Flexible coupler 5 mm to 8 mm, Adafruit 1176", "Z", "stepper_z"),
+    "lift_screw": (t8_screw, "S-020", "T8 lead screw, 8 mm lead, 4-start", "Z", "stepper_z"),
 }
 # Which model each motor is: the reach motor is the NEMA 11 of ADR-0016 Amendment 3 (T-0168); the others NEMA 17.
 MOTOR_MODEL = {"reach_motor": (nema11, "NEMA 11 stepper 11HS20-0674S")}
@@ -148,6 +154,30 @@ def dress(parts, instances, solids):
                           "through_mm": None if p is None else [_r(p[0] + lo[0] + m.FLANGE / 2), _r(p[1] + lo[1] + m.FLANGE / 2), 0.0],
                           "source": f"simulation/klipper/config/machine.cfg [{stepper}] rotation_distance"}})
 
+    for name, (m, bom_id, title, axis, stepper) in TURNING.items():
+        part = parts.get(name)
+        if part is None:
+            continue
+        size, env = _size(part), m.ENVELOPE
+        if abs(size[2] - env[2]) > TOL or env[0] > size[0] + TOL or env[1] > size[1] + TOL:
+            raise ValueError(f"{name}: the manifest's box is {size}; the {title} ({env}) must fill its length and fit across it")
+        lo = part["bbox_mm"][0]
+        local = Pos(lo[0] + size[0] / 2, lo[1] + size[1] / 2, lo[2]) * m.build()
+        solids[name] = local
+        if part["fidelity"] == "designed":
+            for inst in by_part[name]:
+                solids["@" + inst["id"]] = Pos(*inst["position_mm"]) * local
+        part.update(mesh=f"meshes/{name}.glb", source=f"cad/bought/{m.__name__.rsplit('.', 1)[1]}.py", bbox_mm=_bbox(local),
+                    model=_model(title, m.__name__.rsplit(".", 1)[1], bom_id, m.EVIDENCE, env, m.COLOUR))
+        part["note"] = part["note"].split("; drawn as its envelope")[0] + f"; drawn as the real part, centred in the room the envelope gives it ({size[0]:g} mm across)"
+        for inst in by_part[name]:
+            p = inst["position_mm"]
+            inst["turns"] = {"with": axis, "mm_per_turn": turn[stepper], "about": [0, 0, 1],
+                             "sense": {"positive_travel": "counter-clockwise", "seen_from": "above",
+                                       "tag": "[assumed] the page's convention, the same as the lift motor's shaft it is coupled to"},
+                             "through_mm": None if p is None else [_r(p[0] + lo[0] + size[0] / 2), _r(p[1] + lo[1] + size[1] / 2), 0.0],
+                             "source": f"simulation/klipper/config/machine.cfg [{stepper}] rotation_distance"}
+
 
 # Models of bought parts that only demo/components.json places (ADR-0026 decision 4, T-0133). Name -> (module, register
 # row, what the page may do with each moving body). Each body is in the model's own frame: the case or coil centred on
@@ -155,6 +185,8 @@ def dress(parts, instances, solids):
 LOOSE = {
     "d2f_01fl": (d2f, "S-015", "Omron D2F-01FL micro switch, hinge lever"),
     "s016_spring": (s016, "S-016", "Lee Spring CI 010D 13 S316 compression spring"),
+    "t8_nut": (t8_nut, "S-021", "T8 anti-backlash nut, brass, ZYLtech HW-SC-ANTB-NUT-P"),
+    "khk_ss1_20a": (khk_ss1_20a, "S-044", "KHK SS1-20A spur gear, module 1, 20 teeth"),
 }
 
 

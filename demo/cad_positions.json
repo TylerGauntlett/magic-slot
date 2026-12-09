@@ -708,11 +708,11 @@
   },
   "coupler": {
    "box": [
-    -102.65,
-    207.5,
+    -101.65,
+    208.5,
     -16.0,
-    -82.65,
-    227.5,
+    -83.65,
+    226.5,
     9.0
    ],
    "fidelity": "designed",
@@ -720,7 +720,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "flexible coupler, motor shaft to lift screw; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "flexible coupler, motor shaft to lift screw; drawn as the real part, centred in the room the envelope gives it (20 mm across)",
    "part": "coupler"
   },
   "display_cable": {
@@ -1115,7 +1115,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "T8 leadscrew beside the mast, level with its top; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "T8 leadscrew beside the mast, level with its top; drawn as the real part, centred in the room the envelope gives it (8 mm across)",
    "part": "lift_screw"
   },
   "lift_wheels_left": {
