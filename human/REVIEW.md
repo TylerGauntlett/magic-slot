@@ -1,6 +1,6 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-09, R-20261209-1642-synth (two merges: the collision check now includes bought parts and the retriever as drawn, and real card images are scored through the simulated camera).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-09, R-20261209-2207-synth (nine merges: the machine counts its own columns in the firmware, the service and the simulation; the trays and their switches are drawn as decided; the screen is in the demo; the bench pages are up to date).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
@@ -10,50 +10,43 @@ Everything else is for you to look at when you like and override if you disagree
    cards lent for a week, calipers), B-004 (measure real cards, about 10 minutes) and B-003 (the tolerance coupon).
    No gate (G4, G5) and no lane report is waiting for you.
 2. **Nothing to order. The design has not reached the point you named** ("fully integration tested and plans
-   finalized"). **The parts lists did not change this run:** no line added, dropped or swapped, no quantity or
-   price changed (`python3 lanes/bom/build_bom.py --changes 9aef9e5` prints "no change"). Totals as before:
-   **all needed lines $944.10**; everything on the page $1,042.16 before shipping (about $220 `[assumed]`,
-   24 sellers) and tax; **the machine itself $893.76** for 47 priced lines, with 22 decided lines still unpriced,
-   so it will rise. This page will say at the top when all fourteen lines of the order point are met.
-3. **The collision check now covers the whole machine as drawn (T-0135; C-701 to C-711).** It moves the
-   retriever's real drawn parts and the bought parts that ride it (63 shapes and a held card) through all 5,663
-   moves of a filing run, against every fixed part, bought parts included (115 obstacles). **It finds seven
-   places where something drawn today is in the way, and none is a surprise:** an old belt and belt wheel that
-   the rack drive replaces (T-0151); the lift's nut, which as sized does not fit its arm and reaches the tower
-   (T-0151, and a question for the mechanics); three tray switches standing where a card comes down onto a tray
-   (T-0182, being redrawn now); and a cable run in the trough the lift motor travels (T-0183). Each is listed
-   with its owner and the check fails on anything else. So the check is green, **and the order point's line
-   "full collision check passes" is still not met** until that list is empty (C-713). All on `[assumed]` part
-   sizes. One thing I did myself: the work was written before the tray springs were removed earlier today, so
-   I brought it up to date before merging (C-710).
-4. **Real cards have been through the simulated camera (T-0160; C-694 to C-700, C-712).** 2,800 simulated
-   photographs of 300 real card images, at three levels of light, focus and tilt: **none was filed confidently
-   under the wrong printing.** The name was right 98 to 100 % of the time; the machine was sure of the exact
-   printing for 46 % at expected conditions and 31 % at harsh ones, so about half would still ask you. Two
-   things move that: glare (31 % with it, 40 % without, which supports the polarising filters already
-   decided) and a tilted card (42 % held flat, 30 % at ±6°). **This is a model of the camera on `[assumed]`
-   figures, with the older lighting arrangement, not photographs of cards:** the bench test B-001 is what
-   measures it. The check that produces it can still pass without having scored anything (T-0221).
-5. **A script prints the order point line by line (T-0138; C-659 to C-668, C-688).** `python3
-   meta/order_point.py` says today: **not reached; 1 line met, 9 not met, 4 to be judged by hand** (section 3 has
-   the table). **Do not rely on the script yet for a "reached":** review found five ways a line could read "met"
-   when it is not (none does today). Closing them is being worked now (T-0215), and I will not say the point is
-   reached from this script until that is merged.
-6. **The card data has a permanent home (T-0209; C-677 to C-683).** The recognition index (102,848 card faces
-   of 101,510 printings, 10.9 MB) is a release on the repository, `index-20261204`, which the Pi will download.
-7. **The photo station's bench stand is drawn (T-0061; C-635 to C-641, C-690), and the simulated machine can be
-   built crooked and calibrate itself (T-0131; C-642 to C-650, C-689).** The stand is three prints (about
-   476 cm³) that hold the camera, the lights and a card as the machine will; **the station inside the machine
-   is still not drawn** (T-0217, after T-0208). Calibration finds every pocket within 0.5 mm in the simulator at
-   the mildest error sizes and reached 0.66 mm at a larger one (T-0216). Simulation says the logic works, not
-   that real touches behave.
-8. **The app's API carries what its screens show (T-0150; C-669 to C-676).** The sketched screens are at
-   `software/app/wireframes.html`. Two choices to look at: the on-screen keyboard's keys are 8.3 × 5.2 mm, ten
-   to a row (C-674), and a second job is refused while one runs, not queued (C-669). Review found ten places
-   the contract disagrees with itself (T-0219).
-9. **The demo's parts point at the parts list (T-0134; C-651 to C-658), and runs that die pick back up
-   (T-0211, ADR-0028; C-684 to C-687, C-691).** Every drawn bought part names the line it is bought on. One
-   run that had died this morning (T-0160) was picked up and finished by the next under the new rule.
+   finalized"): 1 of the 14 order-point lines is met. **The parts lists did not change this run:** no line added,
+   dropped or swapped, no quantity or price changed (`python3 lanes/bom/build_bom.py --changes 959d530` prints
+   "no change"). Totals as before: **all needed lines $944.10**; everything on the page $1,042.16 before shipping
+   (about $220 `[assumed]`, 24 sellers) and tax; **the machine itself $893.76** for 47 priced lines, with 22
+   decided lines still unpriced, so it will rise. Changes announced by this run's work and not yet in the lists:
+   the bench test uses the machine's own vacuum sensor, so the separate one (S-010, $29.95) leaves the bench
+   subset, and a thermometer, a USB-C power meter and two polarising filters join it (T-0231); three M2 grub
+   screws, two M2 screws and two nuts for the tray switches join the machine (T-0205). This page will say at the
+   top when all fourteen lines of the order point are met.
+3. **The machine now counts its own columns, end to end in simulation (your O-5; T-0169, T-0170, T-0177; C-738 to
+   C-772).** After homing, the cart runs to the wall-end switch and works out how many columns are joined
+   (`MEASURE_WALL`: 12, 27 or 42 seconds for two, three or four columns, on stock Klipper). The service takes
+   that count at start-up and whenever the covers close, keeps every card's pocket number when a column is
+   added, and treats the columns beyond one you took off as unconfirmed until you answer or it re-checks them.
+   The whole filing-and-retrieving test suite now runs at two, three and four columns (97 tests). **Pocket
+   numbers changed** to run column by column (trays are 10, 11, 12; the photo station is 7); no pocket moved.
+4. **Three known gaps in that work, merged with follow-ups rather than held (C-790 to C-797).** (a) Until the
+   first count, the firmware assumes three columns, so on a two-column wall, or with a broken wall-end switch,
+   the cart could drive into the end cap: fixed next, top of the firmware queue (T-0223). (b) The cart still
+   arrives at a pocket from either side, which costs 0.94 mm of placing against a 0.75 mm budget (T-0224).
+   (c) In simulation, at an `[assumed]` 0.45 mm of error per joint between columns, self-calibration gives up on
+   5 to 18 of 24 four-column walls; the real joint error is a bench measurement (B-006, being written: T-0230)
+   and the calibration limits are being revisited (T-0210, T-0216, T-0226).
+5. **The trays and the input/output bin are drawn as decided (T-0182; C-778 to C-782).** Magnet and lip, no
+   pop-out; each tray's switch sits in a small printed plug (three more small prints) and is pressed by a grub
+   screw in the tray. The collision check's list of known clashes dropped from seven to four. One thing found
+   and not yet settled: the lift's home switch lever may rub the ceiling on every travel move (T-0228).
+6. **The screen is in the demo (your O-2; T-0145; C-715 to C-720), and its load is in the bench test (T-0146; C-721 to C-727).** The demo shows
+   the screen with its Home page on the glass; the "no screen" note is gone.
+7. **The bench pages match the design again (T-0161, T-0146).** B-002 (pick rig) gained the pump, polarity and
+   firmware checks and three rail readings; B-001's first part describes the stand as drawn and gained a part
+   for recognition with the screen running. Both still wait for bought parts, so for after you order.
+8. **The order-point script can be relied on for a "not reached" and no longer reads "met" by accident
+   (T-0215).** Every line fails closed. Today: **not reached; 1 met, 9 not met, 4 judged by hand** (section 3).
+   A proving run of all gate checks at one commit with the merged script is next (T-0225).
+9. **The recognition contract and the code agree (T-0181).** ICD-06's section on what a reading contains is now
+   a record of what the code does, held by a test.
 10. **Still open for you from earlier runs, none urgent.** Parting two columns needs a 2 mm hex key (C-592).
    The guides have you drill and tap ten M2 holes and solder up to 20 joints, never cut metal (C-559, C-563).
    The Pi's motion software answers only on the Pi itself (C-618) and its install overwrites hand-edited
@@ -77,9 +70,9 @@ Everything else is for you to look at when you like and override if you disagree
    | | What you asked | Where it stands |
    | --- | --- | --- |
    | O-1 | Outside walls held by magnets, quick to take off to reach the bins | **Drawn (T-0124) and in the demo.** The decision matches what was drawn and says **2 kg** may sit on top, not 5 (T-0153). Still to come: the sensor that tells the machine a cover is off (a reed switch; part and places in T-0178, then cad; lids per column and their thickness in T-0188, workable now that the base joint is drawn) and the demo showing a cover lift away (T-0152) |
-   | O-2 | A screen on the machine showing the catalog | Decided (ADR-0025); what it shows is sketched (T-0076). Its wiring is settled (T-0142): it plugs into the Pi's display socket with a 457 mm flat cable and takes power from three header pins; the Pi's supply carries it (about 1.9 A of 3.0 A `[assumed]` loads). The Pi now has a place both cables reach, on a shelf in the first base (T-0089, merged). Its frame is drawn and merged (T-0144). **It is in the parts list now (T-0143): $54.95, with its cable, the converter and the screws, $110.51 in all.** The demo's text still says there is no screen (T-0145); what the screen shows is now in the app's API (T-0150, merged) |
+   | O-2 | A screen on the machine showing the catalog | Decided (ADR-0025); what it shows is sketched (T-0076). Its wiring is settled (T-0142): it plugs into the Pi's display socket with a 457 mm flat cable and takes power from three header pins; the Pi's supply carries it (about 1.9 A of 3.0 A `[assumed]` loads). The Pi now has a place both cables reach, on a shelf in the first base (T-0089, merged). Its frame is drawn and merged (T-0144). **It is in the parts list now (T-0143): $54.95, with its cable, the converter and the screws, $110.51 in all.** **The demo shows it, with its Home page on the glass (T-0145, merged);** what the screen shows is in the app's API (T-0150, merged); its load is in bench test B-001 (T-0146, merged) |
    | O-3 | The top rail must do something; the rails must visibly connect | **Drawn and in the demo (T-0147):** a roller on a cap at the mast's top rides the top rail; both rails sit in drop-in sockets. **The track rail is now drawn in per-column pieces (T-0187);** the top rail follows (T-0188) |
-   | O-4 | Every part as lifelike and functional as possible, at real size | **The seven switches and eight springs are real shapes that move with the machine (T-0133):** levers press, springs shorten. The reach's motor, ball rail, bearings and pulley are real shapes (T-0168). **Every drawn bought part now names its parts-list line (T-0134, merged): 21 of 55 bought parts are real shapes, the rest are still boxes of the right size.** The track's belt drive is next to go (T-0151) |
+   | O-4 | Every part as lifelike and functional as possible, at real size | **The seven switches and eight springs are real shapes that move with the machine (T-0133):** levers press, springs shorten. The reach's motor, ball rail, bearings and pulley are real shapes (T-0168). **Every drawn bought part now names its parts-list line (T-0134, merged): 21 of 55 bought parts are real shapes, the rest are still boxes of the right size.** The track's belt drive is being replaced now (T-0151, in progress) |
 
    I read "no rendering software, no physics engine" (ADR-0017) as still standing, and "considering" and
    "potentially" as decided, since you answered "All 3" (C-140). Say so if either is wrong.
@@ -98,7 +91,7 @@ Everything else is for you to look at when you like and override if you disagree
    base; each column carries its own rail, extended by joining) and R16 (the machine detects the columns and uses
    them) added. **How the design meets it: ADR-0027 (calls C-275 to C-289) and its Amendment 1 (C-331 to C-338).** The track
    motor has a place that fits, and everything the starter must hold is shown to fit in its bases (T-0089, merged;
-   C-388 to C-392). The rack is drawn in every base (T-0167) and **the joint between bases is drawn (T-0187: pins, a snap latch, the contact seat, the rail in pieces)**; the rest of the redraw is T-0188 to T-0192, then the demo shows a column joining (T-0171).
+   C-388 to C-392). The rack is drawn in every base (T-0167) and **the joint between bases is drawn (T-0187: pins, a snap latch, the contact seat, the rail in pieces)**; the rest of the redraw is T-0188 to T-0192, then the demo shows a column joining (T-0171). **The machine detects the columns and uses them in simulation: firmware (T-0169), service (T-0170), the whole suite at two, three and four columns (T-0177); see item 3 and its gaps in item 4.**
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
@@ -142,7 +135,7 @@ Wires and tubes are not checked yet (no decided routes).
 
 Each lane's headline design, in `lanes/<lane>/RECORD.md`. A tick from you in `human/GATES.md` completes a lane; no
 work waits on it. **All twelve are Proposed; you have ticked none, so nothing was unticked.** No lane has finished
-its tasks, so none is at "report ready for final review". No report changed a headline this run.
+its tasks, so none is at "report ready for final review". No report changed a headline this run (pocket numbers changed, T-0177; no pocket moved). Status notes were refreshed in sim, fw, app, cad, demo, qa and vision; the "Tasks done" counts below are from the board (`BOARD.md`) if they differ.
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
@@ -176,8 +169,11 @@ generated from the register (`release/bom/bom.csv`) and kept in step by an autom
 ([`order-01-bench.md`](orders/order-01-bench.md), [`order-02-lift-axis.md`](orders/order-02-lift-axis.md)) point
 to it.
 
-**Changes since the last run (2026-12-09, 16:22 UTC): none.** The register has the same 58 rows and the order page
-is unchanged; `python3 lanes/bom/build_bom.py --changes 9aef9e5` prints "no change".
+**Changes since the last run (2026-12-09, 16:42 UTC): none.** The register has the same 58 rows and the order page
+is unchanged; `python3 lanes/bom/build_bom.py --changes 959d530` prints "no change". Announced and not yet in the
+lists: S-010 out of the bench subset (−$29.95), a thermometer, a USB-C power meter and two polarising filters into
+it (T-0231); three M2 × 6 grub screws, two M2 button-head screws and two M2 nuts into the machine (T-0205).
+**The design has not reached the point you named: 1 of 14 order-point lines met.**
 
 | | Line | Line total | Where |
 | --- | --- | --- | --- |
@@ -250,9 +246,8 @@ its lines can read "met" wrongly under conditions that do not hold today (T-0215
 B-003 and B-005 need calipers; if you have none, they are an optional line of the parts page (S-034).
 
 After you order: **B-001** (recognition) and **B-002** (pick rig, both stages) cite only parts in the priced
-list; the tray magnets are a line now (S-041). **B-001's stand is drawn (T-0061: three prints). It holds the camera, so it is for after you order; the bench
-page's wording still describes the old 110 mm arrangement (T-0161 rewrites it) and three camera dimensions in the
-stand are `[assumed]` until the camera's drawing is read (T-0217).** B-002's tray steps follow
+list; the tray magnets are a line now (S-041). **B-001's stand is drawn (T-0061: three prints) and the bench page now describes it (T-0161). It holds the camera, so it is for after you order; three camera dimensions in the
+stand are `[assumed]` until the camera's drawing is read (T-0217). B-001 Part C (T-0146) measures recognition with the screen running; it needs Part B's photographs, so it is also for after you order. B-002 gained the pump, polarity and firmware checks (T-0161) and three rail readings (step 40, T-0146).** B-002's tray steps follow
 the magnet hold (T-0069): you pull a tray against a magnet instead of pressing a paddle. Neither has a verdict.
 Stage 1 also needs five small printed parts, drawn and merged (T-0060), and assumes
 a soldering iron, a multimeter, a phone charger and a spare USB cable.
@@ -262,7 +257,7 @@ Proposed and not yet written: the lift's stop at home, read from a mark left at 
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. **C-694 to C-714 are new this run; start with C-713 (the collision check is green but its order-point line is not called met), C-710 (I brought T-0135 up to date myself before merging), C-702 and C-703 (which bought parts the check moves and avoids), C-699 (the camera job can pass without scoring) and C-696 (300 cards a level).** C-635 to C-693 came in the run before: start with C-688 (the order-point script merged with known gaps, and not relied on yet), C-674 (keyboard keys 8.3 × 5.2 mm), C-669 (a second job is refused, not queued), C-670 (what "Stop now" leaves behind), C-635 (the bench stand tests both lightings), C-660 (five other lanes' workflows edited)  and C-691 (T-0211 recorded as done without a synthesizer's review). C-599 to C-634 came before that. C-528 to C-598 came in the run before; start with C-592 (parting two columns needs a hex key), C-563 (you tap ten M2 holes), C-528 and C-530 (the photo station), C-548 (the card data is published publicly), C-533 and C-540 (whole packs in the total) and C-596.** Before that, C-501 to C-527; of those start with C-514 (a sentence about ordering bench parts early, added to the phases page), C-505 (where a carried card waits while the machine parks), C-515 and C-516 (how the reach hangs on the lift plate), C-522 (a screw length on an assumed 0.38 mm), and C-523 to C-527 (what this run merged with known gaps, and the dead runs it cleared).** C-469 to C-500 came in on 2026-12-06 (C-469 withdraws the 9.0 mm tray floor of ADR-0016). C-424 to C-468 came in the run before (start with C-439 (you solder the switch wires), C-442 (no stop button, a hole reserved), C-437 (one 4 A fuse), C-438 (a plug-in vacuum sensor), C-432 (a card of unsure printing is filed under the best guess), C-424 (the peel posts bow the card across its short side) and C-463 to C-468 (what that run merged with known gaps)). C-421 (the pick head sent back) is closed: it merged this run. C-379 to C-423 came in the run before (start with C-406 and C-408 (the machine 251 mm deep at the trays; a magnet showing on each tray face), C-413 (an extra card on the retrieved tray goes back by itself), C-389 (the Pi on a shelf in the first base) and C-384 (one pass over every card image at Scryfall)). C-361 (a known fault excused in the tests) is closed by T-0174. C-331 to C-378 came in the run before (start with C-331 and C-333 (the machine 32 mm wider; a new column's top rail placed by hand), C-339 (2 kg on top), C-343 and C-345 (the reach rail and its bar), C-350 (trays read one by one), C-361 (a known fault excused in the tests until fixed) and C-372 (G2 not ticked)). C-298 and C-299 are replaced by C-343 and C-345; C-289 (merged with one part known not to fit) is closed by C-332; C-231 and C-294 (load on top) are restated by C-339. C-275 to C-330 came in the run before (start with C-275 to C-279, C-288, C-302, C-307). C-271 (work sent back) is closed: that work merged this run. C-21 (tray hook) is replaced by C-302; C-18 (one rail swapped for a longer one) and C-25 (bow-tie keys) by C-284 and C-285. C-248 to C-274 came in the run before (start with C-248, C-262, C-263, C-254). C-219 to C-247 came before that (start with C-231, C-225, C-227, C-243, C-221). C-197 to C-218 came before that (C-199, C-200, C-203, C-212). C-126 is replaced by C-219. C-193 (cover sensors) is reopened by C-235. C-195 is corrected by C-206; C-167 and C-168 are replaced by C-204 and C-205. C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107. C-18 (one rail, swapped for a longer one when a bin is added) and C-19 are overtaken by your O-5; T-0155 decides anew.
+rework. **C-715 to C-797 are new this run; start with C-790 (the wall count merged with a known way for the cart to reach the end cap; fixed next, T-0223), C-759 and C-767 (pocket numbers now run by column; one error figure per joint), C-738 (the wall count takes 12 to 42 s so that stock Klipper is kept), C-747 and C-751 (a pocket number names a place on the wall; taking a column off makes the columns beyond it unconfirmed), C-728 (the bench uses the machine's own vacuum sensor), C-721 and C-723 (the screen's memory question answered on your 4 GB Pi; a 300 MB mark), C-784 (an accepted collision fails its order-point line) and C-794 to C-797 (branches the synthesizer brought up to date itself).** C-694 to C-714 came in the run before; start with C-713 (the collision check is green but its order-point line is not called met), C-710 (I brought T-0135 up to date myself before merging), C-702 and C-703 (which bought parts the check moves and avoids), C-699 (the camera job can pass without scoring) and C-696 (300 cards a level).** C-635 to C-693 came in the run before: start with C-688 (the order-point script merged with known gaps, and not relied on yet), C-674 (keyboard keys 8.3 × 5.2 mm), C-669 (a second job is refused, not queued), C-670 (what "Stop now" leaves behind), C-635 (the bench stand tests both lightings), C-660 (five other lanes' workflows edited)  and C-691 (T-0211 recorded as done without a synthesizer's review). C-599 to C-634 came before that. C-528 to C-598 came in the run before; start with C-592 (parting two columns needs a hex key), C-563 (you tap ten M2 holes), C-528 and C-530 (the photo station), C-548 (the card data is published publicly), C-533 and C-540 (whole packs in the total) and C-596.** Before that, C-501 to C-527; of those start with C-514 (a sentence about ordering bench parts early, added to the phases page), C-505 (where a carried card waits while the machine parks), C-515 and C-516 (how the reach hangs on the lift plate), C-522 (a screw length on an assumed 0.38 mm), and C-523 to C-527 (what this run merged with known gaps, and the dead runs it cleared).** C-469 to C-500 came in on 2026-12-06 (C-469 withdraws the 9.0 mm tray floor of ADR-0016). C-424 to C-468 came in the run before (start with C-439 (you solder the switch wires), C-442 (no stop button, a hole reserved), C-437 (one 4 A fuse), C-438 (a plug-in vacuum sensor), C-432 (a card of unsure printing is filed under the best guess), C-424 (the peel posts bow the card across its short side) and C-463 to C-468 (what that run merged with known gaps)). C-421 (the pick head sent back) is closed: it merged this run. C-379 to C-423 came in the run before (start with C-406 and C-408 (the machine 251 mm deep at the trays; a magnet showing on each tray face), C-413 (an extra card on the retrieved tray goes back by itself), C-389 (the Pi on a shelf in the first base) and C-384 (one pass over every card image at Scryfall)). C-361 (a known fault excused in the tests) is closed by T-0174. C-331 to C-378 came in the run before (start with C-331 and C-333 (the machine 32 mm wider; a new column's top rail placed by hand), C-339 (2 kg on top), C-343 and C-345 (the reach rail and its bar), C-350 (trays read one by one), C-361 (a known fault excused in the tests until fixed) and C-372 (G2 not ticked)). C-298 and C-299 are replaced by C-343 and C-345; C-289 (merged with one part known not to fit) is closed by C-332; C-231 and C-294 (load on top) are restated by C-339. C-275 to C-330 came in the run before (start with C-275 to C-279, C-288, C-302, C-307). C-271 (work sent back) is closed: that work merged this run. C-21 (tray hook) is replaced by C-302; C-18 (one rail swapped for a longer one) and C-25 (bow-tie keys) by C-284 and C-285. C-248 to C-274 came in the run before (start with C-248, C-262, C-263, C-254). C-219 to C-247 came before that (start with C-231, C-225, C-227, C-243, C-221). C-197 to C-218 came before that (C-199, C-200, C-203, C-212). C-126 is replaced by C-219. C-193 (cover sensors) is reopened by C-235. C-195 is corrected by C-206; C-167 and C-168 are replaced by C-204 and C-205. C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107. C-18 (one rail, swapped for a longer one when a bin is added) and C-19 are overtaken by your O-5; T-0155 decides anew.
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
@@ -1076,7 +1071,7 @@ front trays (ADR-0015). The demo is the blueprint: geometry-true and checked in 
 
 ## 6. Changes to requirements or architecture
 
-**Neither `docs/REQUIREMENTS.md` nor `docs/ARCHITECTURE.md` changed this run.** The architecture is behind in
+**Neither `docs/REQUIREMENTS.md` nor `docs/ARCHITECTURE.md` changed this run.** Four interface documents did, all still Draft: ICD-01 (one pocket numbering), ICD-03 (`MEASURE_WALL`, two new errors), ICD-04 and ICD-05 (columns), ICD-06 (section 2). The architecture is behind in
 two places, both in T-0200: its line on the photo station (line 175) and its cost section (about $710; the parts
 list says $893.76 and rising).
 
