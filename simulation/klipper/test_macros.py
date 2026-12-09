@@ -356,15 +356,21 @@ def test_limits_match_the_twin_and_the_geometry():
 
 def test_every_pocket_is_reached_at_its_icd01_centre():
     """The lookup is ICD-01 section 2's numbering by column, held to the twin's `Wall.position` for every id at two,
-    three and four columns (T-0177). `cols` is all that changes with the width, as the firmware would be told it."""
-    assert Machine().c["cols"] == 3 * PARAMS["Wall"]().columns
+    three and four columns (T-0177). The firmware at another width is machine.cfg as replay.py rewrites it for a
+    2- or 4-column command stream: `cols` and the track's `position_max`, nothing else."""
+    import tempfile
+    import replay
+    assert Machine().c["cols"] == 3 * PARAMS["Wall"]().columns and replay.machine_cfg_for(3) == (HERE / "config" / "machine.cfg").read_text()
+    n = 0
     for columns in (2, 3, 4):
         wall = PARAMS["Wall"](columns)
-        m = Machine()
-        m.c["cols"] = wall.pocket_cols
-        m.lim["x"] = (0.0, wall.travel_x_mm + 3.0)
-        m.send("HOME")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "machine.cfg"
+            path.write_text(replay.machine_cfg_for(columns))
+            m = Machine(parse_cfg(path))
+        assert m.c["cols"] == wall.pocket_cols and m.lim["x"] == (0.0, wall.travel_x_mm + PARAMS["AXIS_OVERTRAVEL_MM"])
         assert wall.positions == 2 * m.c["cols"] * m.c["levels"]
+        m.send("HOME")
         for pid in range(1, wall.positions + 1):
             col, row, level = wall.position(pid)
             assert pid == 12 * (col // 3) + 6 * level + 3 * row + col % 3 + 1                # ICD-01 section 2
@@ -372,11 +378,16 @@ def test_every_pocket_is_reached_at_its_icd01_centre():
             assert (m.pos["x"], m.pos["y"]) == (73 + 72 * col, 10 + 97 * row), (columns, pid)
             assert abs(m.pos["z"] - (-1.0 - 100 * (m.c["levels"] - 1 - level))) < 1e-9
             assert (m.c["at"], m.c["pocket"], m.c["level"]) == (2, pid, level)
+            n += 1
         expect_refusal(m, "GOTO_POCKET POCKET=%d" % (wall.positions + 1), "E_UNKNOWN_POCKET")
+        expect_refusal(m, "SET_POCKET_OFFSET POCKET=%d DX=0.1" % (wall.positions + 1), "E_UNKNOWN_POCKET")
         m.send("GOTO_STATION")                                                           # the same place at every width
         assert (m.pos["x"], m.pos["y"], m.c["level"]) == (73.0, 10.0, 1)
         m.send("TRAY_RELEASE POCKET=%d" % PARAMS["TRAY_POCKETS"][-1])
         assert (m.pos["x"], m.c["level"]) == (73.0 + 2 * 72 + m.c["tray_dx"], 1)
+        m.send("CAL_TOUCH POCKET=%d DX=0 DY=0" % (wall.positions - 6))                   # the last column's bottom front right pocket
+        assert (m.pos["x"], m.pos["y"]) == (wall.travel_x_mm, 107.0)
+    return n, 0
 
 
 def test_one_filing_cycle_as_icd03_writes_it():

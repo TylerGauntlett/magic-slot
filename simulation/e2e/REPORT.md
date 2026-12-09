@@ -9,10 +9,10 @@ Columns: **Moves, T-0019** is `software/planner_sim/sim.py` planning the same re
 
 | Faults | Job | Moves, run | Moves, T-0019 | Simulated | T-0062, same moves | T-0062, T-0019's plan | Run over plan | Delivered as asked |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| none | one card | 7.4 | 7.4 | 124 s | 124 s | 125 s | -1% | 10 of 10 |
-| none | 12-card list | 86.4 | 79.4 | 1370 s | 1369 s | 1265 s | +8% | 10 of 10 |
-| qa thresholds | one card | 7.3 | 7.4 | 125 s | 122 s | 125 s | -0% | 10 of 10 |
-| qa thresholds | 12-card list | 85.8 | 79.4 | 1384 s | 1356 s | 1264 s | +9% | 10 of 10 |
+| none | one card | 7.4 | 7.4 | 105 s | 105 s | 106 s | -1% | 10 of 10 |
+| none | 12-card list | 86.4 | 79.4 | 1344 s | 1344 s | 1247 s | +8% | 10 of 10 |
+| qa thresholds | one card | 7.3 | 7.4 | 107 s | 104 s | 106 s | +0% | 10 of 10 |
+| qa thresholds | 12-card list | 85.8 | 79.4 | 1360 s | 1332 s | 1247 s | +9% | 10 of 10 |
 
 ## Filing and faults per run
 
@@ -30,11 +30,11 @@ Columns: **Moves, T-0019** is `software/planner_sim/sim.py` planning the same re
 | none | 10 | 69.5 min | 20.9 s | 0 | 0 | 0 | 0 | 0 | 0 | yes |
 | qa thresholds | 1 | 70.4 min | 21.1 s | 5 | 1 | 19 | 0 | 0 | 0 | yes |
 | qa thresholds | 2 | 70.1 min | 21.0 s | 5 | 0 | 19 | 0 | 0 | 0 | yes |
-| qa thresholds | 3 | 70.2 min | 21.1 s | 6 | 4 | 11 | 0 | 0 | 0 | yes |
+| qa thresholds | 3 | 70.1 min | 21.0 s | 6 | 4 | 11 | 0 | 0 | 0 | yes |
 | qa thresholds | 4 | 69.9 min | 21.0 s | 5 | 0 | 14 | 0 | 0 | 0 | yes |
 | qa thresholds | 5 | 70.3 min | 21.1 s | 5 | 2 | 13 | 1 | 1 | 0 | yes |
 | qa thresholds | 6 | 70.4 min | 21.1 s | 12 | 1 | 13 | 0 | 0 | 0 | yes |
-| qa thresholds | 7 | 70.3 min | 21.1 s | 6 | 1 | 17 | 0 | 0 | 0 | yes |
+| qa thresholds | 7 | 70.2 min | 21.1 s | 6 | 1 | 17 | 0 | 0 | 0 | yes |
 | qa thresholds | 8 | 70.0 min | 21.0 s | 5 | 2 | 14 | 1 | 1 | 0 | yes |
 | qa thresholds | 9 | 70.5 min | 21.1 s | 1 | 1 | 20 | 0 | 0 | 0 | yes |
 | qa thresholds | 10 | 70.2 min | 21.0 s | 1 | 0 | 16 | 0 | 0 | 0 | yes |
@@ -43,43 +43,43 @@ Columns: **Moves, T-0019** is `software/planner_sim/sim.py` planning the same re
 
 | Job | Faults | Seed | Cards | Moves, run | Moves, T-0019 | Simulated | T-0062, same moves | T-0062, T-0019's plan | Delivered as asked |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| one card | none | 1 | 1 | 11 | 11 | 208 s | 208 s | 212 s | yes |
-| 12-card list | none | 1 | 12 | 68 | 62 | 1123 s | 1123 s | 1029 s | yes |
-| one card | none | 2 | 1 | 13 | 13 | 257 s | 257 s | 261 s | yes |
-| 12-card list | none | 2 | 12 | 92 | 90 | 1426 s | 1426 s | 1384 s | yes |
-| one card | none | 3 | 1 | 9 | 9 | 151 s | 151 s | 154 s | yes |
-| 12-card list | none | 3 | 12 | 72 | 66 | 1248 s | 1248 s | 1162 s | yes |
-| one card | none | 4 | 1 | 9 | 9 | 151 s | 151 s | 154 s | yes |
-| 12-card list | none | 4 | 12 | 104 | 94 | 1488 s | 1488 s | 1407 s | yes |
-| one card | none | 5 | 1 | 3 | 3 | 55 s | 55 s | 55 s | yes |
-| 12-card list | none | 5 | 12 | 74 | 66 | 1318 s | 1318 s | 1175 s | yes |
+| one card | none | 1 | 1 | 11 | 11 | 186 s | 186 s | 189 s | yes |
+| 12-card list | none | 1 | 12 | 68 | 62 | 953 s | 953 s | 898 s | yes |
+| one card | none | 2 | 1 | 13 | 13 | 136 s | 136 s | 133 s | yes |
+| 12-card list | none | 2 | 12 | 92 | 90 | 1480 s | 1480 s | 1481 s | yes |
+| one card | none | 3 | 1 | 9 | 9 | 141 s | 141 s | 143 s | yes |
+| 12-card list | none | 3 | 12 | 72 | 66 | 1097 s | 1097 s | 1021 s | yes |
+| one card | none | 4 | 1 | 9 | 9 | 141 s | 141 s | 143 s | yes |
+| 12-card list | none | 4 | 12 | 104 | 94 | 1643 s | 1643 s | 1463 s | yes |
+| one card | none | 5 | 1 | 3 | 3 | 32 s | 32 s | 32 s | yes |
+| 12-card list | none | 5 | 12 | 74 | 66 | 1129 s | 1129 s | 972 s | yes |
 | one card | none | 6 | 1 | 3 | 3 | 46 s | 46 s | 46 s | yes |
-| 12-card list | none | 6 | 12 | 72 | 62 | 1095 s | 1095 s | 943 s | yes |
-| one card | none | 7 | 1 | 9 | 9 | 100 s | 100 s | 98 s | yes |
-| 12-card list | none | 7 | 12 | 100 | 92 | 1569 s | 1569 s | 1443 s | yes |
+| 12-card list | none | 6 | 12 | 72 | 62 | 1232 s | 1232 s | 1096 s | yes |
+| one card | none | 7 | 1 | 9 | 9 | 112 s | 112 s | 109 s | yes |
+| 12-card list | none | 7 | 12 | 100 | 92 | 1447 s | 1447 s | 1331 s | yes |
 | one card | none | 8 | 1 | 9 | 9 | 139 s | 139 s | 142 s | yes |
-| 12-card list | none | 8 | 12 | 106 | 96 | 1716 s | 1715 s | 1517 s | yes |
-| one card | none | 9 | 1 | 5 | 5 | 82 s | 82 s | 84 s | yes |
-| 12-card list | none | 9 | 12 | 88 | 84 | 1342 s | 1342 s | 1286 s | yes |
+| 12-card list | none | 8 | 12 | 106 | 96 | 1660 s | 1659 s | 1515 s | yes |
+| one card | none | 9 | 1 | 5 | 5 | 77 s | 77 s | 78 s | yes |
+| 12-card list | none | 9 | 12 | 88 | 84 | 1488 s | 1488 s | 1442 s | yes |
 | one card | none | 10 | 1 | 3 | 3 | 46 s | 46 s | 46 s | yes |
-| 12-card list | none | 10 | 12 | 88 | 82 | 1371 s | 1371 s | 1302 s | yes |
-| one card | qa thresholds | 1 | 1 | 10 | 11 | 203 s | 189 s | 212 s | yes |
-| 12-card list | qa thresholds | 1 | 12 | 68 | 62 | 1146 s | 1125 s | 1024 s | yes |
-| one card | qa thresholds | 2 | 1 | 13 | 13 | 261 s | 257 s | 261 s | yes |
-| 12-card list | qa thresholds | 2 | 12 | 92 | 90 | 1468 s | 1426 s | 1384 s | yes |
-| one card | qa thresholds | 3 | 1 | 9 | 9 | 155 s | 151 s | 154 s | yes |
-| 12-card list | qa thresholds | 3 | 12 | 68 | 66 | 1203 s | 1176 s | 1162 s | yes |
-| one card | qa thresholds | 4 | 1 | 9 | 9 | 151 s | 151 s | 154 s | yes |
-| 12-card list | qa thresholds | 4 | 12 | 104 | 94 | 1526 s | 1488 s | 1407 s | yes |
-| one card | qa thresholds | 5 | 1 | 3 | 3 | 55 s | 55 s | 55 s | yes |
-| 12-card list | qa thresholds | 5 | 12 | 72 | 66 | 1298 s | 1281 s | 1175 s | yes |
+| 12-card list | none | 10 | 12 | 88 | 82 | 1313 s | 1313 s | 1248 s | yes |
+| one card | qa thresholds | 1 | 1 | 10 | 11 | 182 s | 169 s | 189 s | yes |
+| 12-card list | qa thresholds | 1 | 12 | 68 | 62 | 977 s | 956 s | 903 s | yes |
+| one card | qa thresholds | 2 | 1 | 13 | 13 | 140 s | 136 s | 133 s | yes |
+| 12-card list | qa thresholds | 2 | 12 | 92 | 90 | 1522 s | 1480 s | 1481 s | yes |
+| one card | qa thresholds | 3 | 1 | 9 | 9 | 145 s | 141 s | 143 s | yes |
+| 12-card list | qa thresholds | 3 | 12 | 68 | 66 | 1055 s | 1028 s | 1021 s | yes |
+| one card | qa thresholds | 4 | 1 | 9 | 9 | 141 s | 141 s | 143 s | yes |
+| 12-card list | qa thresholds | 4 | 12 | 104 | 94 | 1681 s | 1643 s | 1463 s | yes |
+| one card | qa thresholds | 5 | 1 | 3 | 3 | 32 s | 32 s | 32 s | yes |
+| 12-card list | qa thresholds | 5 | 12 | 72 | 66 | 1125 s | 1108 s | 972 s | yes |
 | one card | qa thresholds | 6 | 1 | 3 | 3 | 46 s | 46 s | 46 s | yes |
-| 12-card list | qa thresholds | 6 | 12 | 75 | 62 | 1144 s | 1128 s | 943 s | yes |
-| one card | qa thresholds | 7 | 1 | 9 | 9 | 100 s | 100 s | 98 s | yes |
-| 12-card list | qa thresholds | 7 | 12 | 99 | 92 | 1582 s | 1553 s | 1443 s | yes |
+| 12-card list | qa thresholds | 6 | 12 | 75 | 62 | 1286 s | 1268 s | 1096 s | yes |
+| one card | qa thresholds | 7 | 1 | 9 | 9 | 112 s | 112 s | 109 s | yes |
+| 12-card list | qa thresholds | 7 | 12 | 99 | 92 | 1458 s | 1429 s | 1331 s | yes |
 | one card | qa thresholds | 8 | 1 | 9 | 9 | 147 s | 139 s | 142 s | yes |
-| 12-card list | qa thresholds | 8 | 12 | 104 | 96 | 1714 s | 1681 s | 1517 s | yes |
-| one card | qa thresholds | 9 | 1 | 5 | 5 | 82 s | 82 s | 84 s | yes |
-| 12-card list | qa thresholds | 9 | 12 | 88 | 84 | 1367 s | 1331 s | 1286 s | yes |
+| 12-card list | qa thresholds | 8 | 12 | 104 | 96 | 1651 s | 1619 s | 1515 s | yes |
+| one card | qa thresholds | 9 | 1 | 5 | 5 | 77 s | 77 s | 78 s | yes |
+| 12-card list | qa thresholds | 9 | 12 | 88 | 84 | 1513 s | 1479 s | 1442 s | yes |
 | one card | qa thresholds | 10 | 1 | 3 | 3 | 46 s | 46 s | 46 s | yes |
-| 12-card list | qa thresholds | 10 | 12 | 88 | 82 | 1392 s | 1371 s | 1302 s | yes |
+| 12-card list | qa thresholds | 10 | 12 | 88 | 82 | 1334 s | 1313 s | 1248 s | yes |
