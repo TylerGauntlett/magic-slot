@@ -2317,7 +2317,7 @@
    "fidelity": "placeholder",
    "kind": "bought",
    "moves_with": null,
-   "note": "the shaft of track_motor: 5 mm, 24 mm out of the mounting face, pointing up; one turn moves the X axis 40 mm (rotation_distance of [stepper_x])",
+   "note": "the shaft of track_motor: 5 mm, 24 mm out of the mounting face, pointing up; one turn moves the X axis 62.61 mm (rotation_distance of [stepper_x])",
    "part": "track_motor_shaft"
   },
   "track_rail": {
