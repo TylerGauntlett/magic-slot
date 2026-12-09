@@ -95,13 +95,11 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
-2026-12-09 at 06:56 UTC, with ten of this run's eleven merges in it (cad build, collision check, page build,
-pictures and deploy green; this run checked the workflow, it did not open the page). The run for the last merge
-(the screen's parts-list lines, which change no shape) was still going when this page was written.
+2026-12-09 at 14:31 UTC with all three of this run's merges in it (cad build, collision check, page build,
+pictures and deploy green; this run checked the workflow, it did not open the page).
 
-**What changed on the page:** the bases now join with pins, a snap latch and a contact seat, and the track rail
-is two pieces with a leaf between them; the eight bow-tie keys are gone. The blueprint is 148 instances of 72
-parts (was 155: the keys left).
+**What changed on the page:** no shape. None of this run's merges moves or adds a part; the numbers panel now
+reads one order, O-003. The blueprint is still 148 instances of 72 parts.
 
 **Where the page is behind the design:**
 
@@ -121,8 +119,8 @@ parts (was 155: the keys left).
   are still labelled "Bin back panel" and no cover is shown coming off (T-0151, T-0152). Most bought parts are
   still plain boxes, and several drawn parts point at old parts-list lines (T-0134).
 
-**Collision check:** green with the base joint in it, on `[assumed]` sizes and on the machine as drawn, not as
-decided. Bought parts are not yet obstacles (T-0135).
+**Collision check:** green, on `[assumed]` sizes and on the machine as drawn, not as decided. Bought parts are not
+yet obstacles, and the lift's home row uses the wrong switch's travel: it should read 0.70 mm, not 0.38 (both T-0135).
 
 ## 2. Lane reports
 
