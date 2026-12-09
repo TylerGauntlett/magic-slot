@@ -82,3 +82,9 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0144: the machine is 268 mm deep at the tower (the screen 21 mm proud), 247 at the bins; the architecture says about 18 (fold into T-0200) → see `lanes/cad/findings/T-0144.md`
 - from T-0139 (own lane, review): merged; ADR-0014 decisions 4 and 8 still speak of orders awaiting approval, the PHASES sentence order, row 10's tag and second test (T-0200 amended); rows 17 and 18 stay with T-0200 → see `lanes/sys/findings/T-0139.md`
 - from T-0168: cad allocates the mast cap's and root block's part numbers (T-0202) and will propose the ADR-0012 rows → see `lanes/cad/findings/T-0168.md`
+- from T-0088: index conflict row 4 (the station) can close once T-0208 lands; ARCHITECTURE line 175 stale (T-0200's amendment)
+- from T-0102: the architecture's about $710 is superseded by the register's $884.27 and rising (T-0200's amendment)
+- from T-0119: PROTOCOL step 5 now names `build_bom.py --changes` (done by the synthesizer this run)
+- from T-0115 (proposed): bring B-001 and B-002, or what a builder needs of them, inside `release/` for the cold read
+- from T-0116 (proposed): `release/MANIFEST.md` rows for the built pages and pictures
+- from T-0108 (proposed): close index conflict 8 after T-0208

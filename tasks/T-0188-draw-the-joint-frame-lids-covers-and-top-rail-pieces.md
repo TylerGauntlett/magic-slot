@@ -36,3 +36,7 @@ The parts that join columns above the bases exist: the L frame at each seam, lid
 - The base joint (T-0187); regrouping the assembly (T-0192)
 
 Created by R-20261206-0922-synth (2026-12-06).
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- From T-0187 (merged): the track rail is cut as `track_rail_pieces()` (543 + 216 mm); cut the top rail the same way and keep that function.

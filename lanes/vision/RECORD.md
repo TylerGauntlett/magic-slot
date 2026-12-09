@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0108. ICD-06 gains section 1a (the station background: matte mid-grey, median 110 to 170) and section 5 (the index is published as a GitHub Release, fetched by the Pi, updated when the user asks). No release exists yet: T-0209, priority 1, before the artifact expires on 2027-03-04. Section 1 still carries the old station and 1a's band limit disagrees with ADR-0013 Amendment 1: T-0208.
+
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 

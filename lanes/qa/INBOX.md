@@ -92,3 +92,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0094, T-0159, T-0144: curl and nut-backlash marks, the board's hole diameter, two coupon shapes: amended into **T-0161** → see `lanes/mech/findings/T-0094.md`
 - from T-0097: `release/MANIFEST.md` records the guides as Draft / Skeleton and says each release check is to become a CI job; the G5 cold read is now 'given only the `release/` folder' (`meta/PHASES.md`) → see `lanes/sys/findings/T-0097.md`
 - from T-0099, T-0122 and T-0168: B-002 gains the cover-loop and Z-probe input readings, motor directions, the lift's top speed at its starting current and a calliper reading of the rail's holes (T-0161 amended) → see `lanes/fw/findings/T-0099.md`
+- from T-0107 (own lane, review): merged; a stale worker claim still holds its lane, a revived stale lock, the cleanup workflow runs before review → T-0211
+- from T-0114 (own lane, review): merged with its baseline raised to 16 at merge; gaps in the tag match and file types, and whether it becomes required (T-0138's amendment)
+- from T-0187: B-006 additions (T-0161's amendment)
+- from T-0115 (proposed): B-001 and B-002 sit outside `release/`, so 'bench first' fails the cold read → sys
+- from T-0116: the cold read uses the built pages; a check that every named picture exists (with the demo page build)

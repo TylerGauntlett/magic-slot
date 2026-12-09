@@ -34,3 +34,8 @@ T-0117 chose the install route (Pi OS Lite, a pinned install script of our own, 
 ## Out of scope
 
 - The setup guide's chapter (T-0162); publishing `firmware.bin` as a release asset (proposed, F4)
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- From T-0116 (docs decision 4): the built guide pages are copied onto the Pi so the app's help link works offline. Add the step, or say in the finding why it waits for the demo lane's page build.
+- From T-0108 (ICD-06 section 5): the install fetches the recognition index from the newest `index-YYYYMMDD` release (T-0209 publishes it) and keeps the previous one.

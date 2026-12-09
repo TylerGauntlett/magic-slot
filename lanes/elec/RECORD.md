@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0088. The photo station is decided (ADR-0013 Amendment 1): pocket 19 over bay 1, the card photographed at travel height, lens 112.8 mm below it, crossed polarisers, the twin's layout unchanged. The lights stay `[assumed]` until B-001. ICD-06's background rule (T-0108) allows less pick head beside the card than this accepts: T-0208 settles it.
+
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 

@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0115 and T-0116. Decision 3 changed in place: the reader solders up to 20 joints and drills and taps ten M2 holes, and never cuts metal. Decision 4 is new: the guides are web pages built in CI, printed from the browser, with a copy on the Pi. The judgment-call table's last row, the Summary and the two lists below still read as before T-0116: T-0206 fixes them. Left: T-0206, T-0207, then T-0162 and T-0172.
+
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 

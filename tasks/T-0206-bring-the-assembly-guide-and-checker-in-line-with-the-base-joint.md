@@ -1,0 +1,36 @@
+---
+id: T-0206
+title: Bring the assembly guide, the docs report and the guide checker in line with this week's merges
+lane: docs
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: []
+needs: none
+outputs: [release/guide/ASSEMBLY.md, release/guide/STYLE.md, lanes/docs/check_guides.py, lanes/docs/test_check_guides.py, lanes/docs/RECORD.md, lanes/docs/findings/T-0206.md]
+claimed_by:
+---
+
+## Goal
+
+Three merges of 2026-12-09 left the guide and its checker behind: the base joint replaced the bow-tie keys (T-0187), the delivery form was decided (T-0116) and review of T-0115 found checker gaps. Fix all three so the guide is true to the drawing and the checker catches what it claims.
+
+## Context
+
+- `lanes/cad/findings/T-0187.md`: pins, snap latch released with a 2 mm hex key, contact seat, leaf; `bin_key` is gone. `ASSEMBLY.md` lines 29, 53, 86-89 and `STYLE.md` 69-72 still list eight `bin_key` and the key step
+- `lanes/docs/findings/T-0115.md`, `lanes/docs/findings/T-0116.md`; reviews in `sync/runs/R-20261209-0523-synth.md`
+- `lanes/qa/release_checks.py` counts `[assumed]` tags under `release/`: lower its baseline if you remove one, never raise it
+
+## Acceptance criteria
+
+- [ ] `ASSEMBLY.md` and `STYLE.md` describe the base joint as drawn (no `bin_key`); "51 shell pieces" at line 22 agrees with the guide's own table.
+- [ ] `check_guides.py --release` fails on `[derived from assumed` as it does on `[assumed`; step references are checked for every number in a list, and a free-form "Repeat 7.1-7.4" is caught or the style forbids it and the checker says so; the backticked-`OPEN` test isolates that form. A test for each.
+- [ ] A check that every part ID in a guide (`S-`, `F-`, `P-`) is a register row or an ADR-0012 number, or a sentence in the finding saying why `release_checks.py` already covers it.
+- [ ] `lanes/docs/RECORD.md`: the judgment-call table's last row no longer says delivery is undecided; Summary, "Free to change", "Would need re-approval" and "Supporting ADRs and findings" name decision 4 and findings T-0115 and T-0116; the stumble-log example uses `A-7.3`.
+- [ ] `python3 lanes/docs/check_guides.py`, `pytest lanes/docs` and `python3 lanes/qa/release_checks.py` pass.
+- [ ] Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- Rewriting chapters 1, 2, 6, 7 and 11 for the column build (after T-0188 and T-0192). Building the pages (demo).

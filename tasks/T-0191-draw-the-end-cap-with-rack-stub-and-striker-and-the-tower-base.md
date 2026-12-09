@@ -36,3 +36,7 @@ Both ends of the wall are drawn as decided. Piece 4 of T-0167's decomposition.
 - What stands in the bases (T-0183); regrouping the assembly (T-0192)
 
 Created by R-20261206-0922-synth (2026-12-06).
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- From T-0187 (merged): the cap base loses its end saddle and stop, keeps x 0 to 12 clear at y 153 to 177, and gets a female joint face. `verify()` now asserts the cap carries no rail. See `lanes/cad/findings/T-0187.md`.

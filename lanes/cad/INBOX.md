@@ -93,3 +93,9 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0122: the firmware uses the same rule line as `verify()` and the sweep (10.75 in the bin's frame, 144.75 in the wall's); nothing to change → see `lanes/fw/findings/T-0122.md`
 - from T-0139: P-012 is given to the docs lane's shell pieces in ADR-0012 and to the mast cap in `cad/assembly.py:208`: allocate (T-0202) → see `lanes/sys/findings/T-0139.md`
 - from T-0168 (own lane, review): merged with nine small defects: counterbore and carriage holes not read, pulley tag without URL, plate bolt heads undrawn and 1 mm into the bins' back plane, ride-together envelopes unchecked, print note, P-026 (T-0202); T-0187 and T-0190 build on the merged reach → see `lanes/cad/findings/T-0168.md`
+- from T-0088: the station is decided; T-0061 is workable, its criterion 2 amended → see `lanes/elec/findings/T-0088.md`
+- from T-0108: grey walls in pocket 19, grey head faces, black bay (T-0061's amendment) → see `lanes/vision/findings/T-0108.md`
+- from T-0187 (own lane, review): merged; two check defects, the 5467 seat's size and retainer, a stale RECORD line (T-0202); the cap base (T-0191); T-0183 workable
+- from T-0102: `cad/bought` gives all three motors `bom_id` S-026; they are S-026, S-047, S-048 now → see `lanes/bom/findings/T-0102.md`
+- from T-0143: the converter S-057 needs a place in the base (T-0183's amendment)
+- (proposed) a slicer run in CI that gives the printed mass (bom needs it for filament)

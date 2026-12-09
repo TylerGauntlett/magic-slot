@@ -3,7 +3,7 @@ id: T-0143
 title: Add the screen to the register: price and stock at two shops, and one alternative from another maker
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

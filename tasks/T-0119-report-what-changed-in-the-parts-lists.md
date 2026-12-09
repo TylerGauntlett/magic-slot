@@ -3,7 +3,7 @@ id: T-0119
 title: Print what changed in the parts lists between two commits, and mark the lines Tyler owns
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
