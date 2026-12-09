@@ -8,7 +8,7 @@ priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0161.md, human/bench/B-001-recognition-bench.md]
+outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0161.md, human/bench/B-001-recognition-bench.md, lanes/qa/release_checks.py]
 claimed_by: R-20261209-1650-worker-T-0161
 ---
 
