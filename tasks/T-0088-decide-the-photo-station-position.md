@@ -9,7 +9,7 @@ model: fable
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0013-camera-and-pi-placement.md, lanes/elec/findings/T-0088.md]
-claimed_by: R-20261206-1105-worker
+claimed_by: R-20261209-0438-worker
 ---
 
 ## Goal
