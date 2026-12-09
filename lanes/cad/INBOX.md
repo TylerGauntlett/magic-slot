@@ -85,3 +85,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0167: decomposed: **T-0187** (base joint), **T-0188** (frame, lids, covers, top rail), **T-0190** (retriever), **T-0191** (cap, tower base), **T-0192** (assembly, fable); T-0183 now waits on T-0187 → see `lanes/cad/findings/T-0167.md`
 - from T-0087: seats to draw: fuse holder and a 16 mm knockout beside the jack (T-0191), regulator clip 54.5 × 90 × 17.5, lever-connector place, sensor within 150 mm of the Pi (T-0183, amended) → see `docs/decisions/ADR-0019-*.md`
 - from review of T-0060: `pick_head.py:82` and `:140` say T-0168 confirms the carriage holes and the belt slot: T-0168's worker should do so; the task's `outputs` were exceeded inside the lane (assembly, tests, five part files), accepted → see `lanes/cad/findings/T-0060.md`
+- from T-0094: take the envelope's card and wall heights from the twin so the travel lip is 43.1 once: **T-0197** → see `lanes/mech/findings/T-0094.md`
+- from review of T-0144: the screen frame's print note misses a 92.1 × 16 mm bridge; stale docstring; two tags: **T-0197** → see `sync/runs/R-20261206-1016-synth.md`
+- from T-0159: the board stands on four standoffs at the outer holes of ICD-02 section 7 (amended into T-0183); the Pi's 58 × 49 hole pattern is the Pi's own, the display's is still `[assumed]` → see `lanes/elec/findings/T-0159.md`
+- from T-0097: RK-30 and RK-33 are yours, retired by T-0183 → see `docs/risks.md`
+- from review of T-0061 (#199, closed): **rework**, now after T-0088; the `demo` check was red on two undrawn parts → see `tasks/T-0061-draw-the-photo-station-and-the.md`

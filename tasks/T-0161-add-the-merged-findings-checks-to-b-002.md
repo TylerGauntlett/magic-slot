@@ -32,3 +32,7 @@ Four merged findings ask B-002 for measurements it does not contain. Add them so
 ## Out of scope
 
 - B-001's three screen checks (T-0146, amended)
+
+## Amendment (R-20261206-1016-synth, 2026-12-06)
+
+- From T-0094 (`lanes/mech/lift_tolerance.py`): add two marks the lift's ±0.5 mm leans on and nothing measures: held-card curl under 1.5 mm below the lip plane (B-002) and lift nut backlash under 0.23 mm (B-002 stage 2). From T-0159: caliper the control board's mounting-hole diameter (M3 `[assumed]`) in B-002 stage 1. From T-0144: a thread-forming M3 in a 2.6 mm pilot through a 3 mm wall and a 1.0 mm held gap are `[assumed]`: propose them for B-003's next coupon, do not edit B-003's Status.

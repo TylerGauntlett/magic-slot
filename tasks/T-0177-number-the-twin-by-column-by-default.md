@@ -40,3 +40,7 @@ T-0163 made the wall width a parameter but left `Twin()` numbered by row, becaus
 - The service's column handling (T-0170)
 
 Created by R-20261206-0334-synth (2026-12-06).
+
+## Amendment (R-20261206-1016-synth, 2026-12-06)
+
+- T-0094 merged: ICD-01 section 3 now names the scratch pockets by column as 2 and 8 while the twin's `ENCLOSED_ROLES` still has 20 and 21 along the wall. Moving them is T-0196, which waits on this task; leave them, but do not build new tests on 20 and 21.
