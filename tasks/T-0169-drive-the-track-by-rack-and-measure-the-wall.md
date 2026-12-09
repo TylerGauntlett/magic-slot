@@ -3,7 +3,7 @@ id: T-0169
 title: Drive the track by the rack and add MEASURE_WALL: rotation distance, limits for four columns, faults, ICD-03
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0071]
@@ -24,11 +24,11 @@ ADR-0027 replaces the track belt with a rack and a riding pinion and has the mac
 
 ## Acceptance criteria
 
-- [ ] X `rotation_distance` 62.61 `[derived]` with the working shown; position limits for 2, 3 and 4 columns chosen from the measured width
-- [ ] `MEASURE_WALL` macro: drives to the striker, reports travel, faults with a named error if the travel fits no whole column count; arrival always from one side
-- [ ] ICD-03 documents the command, its error and the one-sided arrival; the macro checks under real Klipper pass (22 on `main`), with new checks for the above; `sim twin` green
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] X `rotation_distance` 62.61 `[derived]` with the working shown; position limits for 2, 3 and 4 columns chosen from the measured width
+- [x] `MEASURE_WALL` macro: drives to the striker, reports travel, faults with a named error if the travel fits no whole column count; arrival always from one side
+- [x] ICD-03 documents the command, its error and the one-sided arrival; the macro checks under real Klipper pass (22 on `main`), with new checks for the above; `sim twin` green
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
