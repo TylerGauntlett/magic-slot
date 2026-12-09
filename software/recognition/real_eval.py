@@ -681,16 +681,33 @@ def _job(job):
     return key, i, res, t_make, t_id
 
 
-def run_jobs(jobs, workers):
+def run_jobs(jobs, workers, progress_every=200):
+    """Run the photo jobs, `workers` processes at a time, printing progress to stderr so a job that runs out of time
+    still shows how far it got. OpenCV's own thread pool is switched off before the pool forks (a forked child that
+    inherits a started OpenCV pool can hang, and the processes are the parallelism here), and tesseract is held to
+    one thread per call."""
+    cv2.setNumThreads(1)
+    os.environ["OMP_THREAD_LIMIT"] = "1"
+    t0, done, out = time.perf_counter(), 0, []
+
+    def tick():
+        if done % progress_every == 0 or done == len(jobs):
+            print(f"camera: {done}/{len(jobs)} photos, {time.perf_counter() - t0:.0f} s", file=sys.stderr, flush=True)
+
     if workers <= 1:
-        return [_job(j) for j in jobs]
+        for j in jobs:
+            out.append(_job(j)); done += 1; tick()
+        return out
     import multiprocessing
     with multiprocessing.get_context("fork").Pool(workers) as pool:
-        return pool.map(_job, jobs, chunksize=4)
+        for r in pool.imap_unordered(_job, jobs, chunksize=4):
+            out.append(r); done += 1; tick()
+    return out
 
 
 def cmd_camera(a):
     data = pathlib.Path(a.data)
+    cv2.setNumThreads(1)                               # before any OpenCV call: see run_jobs
     sample, stats, extra, _ = load_sample(data, a.extra)
     t = time.perf_counter()
     rows, index, missing, _ = build_index(data, sample)
@@ -842,8 +859,8 @@ def main():
     f = sub.add_parser("fetch"); f.add_argument("--data", required=True); f.set_defaults(fn=cmd_fetch)
     e = sub.add_parser("eval"); e.add_argument("--data", required=True); e.add_argument("--extra", default=None); e.add_argument("--n", type=int, default=1200); e.set_defaults(fn=cmd_eval)
     c = sub.add_parser("camera"); c.add_argument("--data", required=True); c.add_argument("--extra", default=None)
-    c.add_argument("--n", type=int, default=400, help="cards per level, each photographed by both models")
-    c.add_argument("--n-sweep", type=int, default=150, help="cards per tilt point (0 skips the sweep)")
+    c.add_argument("--n", type=int, default=300, help="cards per level, each photographed by both models")
+    c.add_argument("--n-sweep", type=int, default=100, help="cards per tilt point (0 skips the sweep)")
     c.add_argument("--scale", type=float, default=CAMERA_SCALE); c.add_argument("--workers", type=int, default=0)
     c.set_defaults(fn=cmd_camera)
     a = ap.parse_args()
