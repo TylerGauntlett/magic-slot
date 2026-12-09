@@ -3,13 +3,13 @@ id: T-0158
 title: Write the Pi's pinned install script and test it in CI
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/, .github/workflows/, lanes/fw/findings/T-0158.md]
-claimed_by:
+claimed_by: R-20261209-0631-worker-T-0158
 ---
 
 ## Goal
