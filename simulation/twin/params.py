@@ -101,7 +101,7 @@ LEVEL_DZ_MIN_MM = -2.0         # [assumed] ICD-03 sections 1 and 5, machine.cfg 
 LEVEL_DZ_MAX_MM = 0.9          # [derived] same, `_CC.dz_max`: keeps the top level 0.1 mm under the ceiling switch's 1.0 mm trip
 AXIS_OVERTRAVEL_MM = 3.0       # [assumed] ICD-03 section 5: X and Y position_max are the travel plus this (652, 120); CAL_TOUCH refuses
                                # a point past them ("outside the reach")
-IDLE_TIMEOUT_S = 601.0         # [assumed] ICD-03 section 4, machine.cfg [idle_timeout]: park and switch the motors off, never with the pump on
+IDLE_TIMEOUT_S = 600.0         # [assumed] ICD-03 section 4, machine.cfg [idle_timeout]: park and switch the motors off, never with the pump on
 TRAY_BAY_DROP_MM = TRAY_FLOOR_RISE_MM   # [assumed] T-0104: with a tray pulled out the cup lands on the bin floor under it, at a storage
                                # pocket's floor height; the touch reads this far below the tray's own empty floor. Not drawn (cad, T-0069)
 
