@@ -68,7 +68,9 @@
     "follower_bearing_upper": ["follower-bearing-2"],
     "reach_rail": ["reach-rail"],
     "base_umbilical": ["w-loop-track"],
-    "mast_umbilical": ["w-loop-mast"]
+    "mast_umbilical": ["w-loop-mast"],
+    "touch_display": ["touch-display"],
+    "display_cable": ["display-cable"]
   },
   "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope", "photo_station", "photo_station_frame", "photo_station_frame_wide"]
 }

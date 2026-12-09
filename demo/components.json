@@ -1740,6 +1740,69 @@
    "outside": false
   },
   {
+   "id": "touch-display",
+   "bom_id": "S-043",
+   "name": "Touch screen: Raspberry Pi Touch Display 2, 5-inch, upright",
+   "lane": "elec",
+   "category": "electronics",
+   "shape": "box",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://github.com/raspberrypi/documentation/blob/dca9d9cedacc285d6376b89a3079dfea04a304d2/documentation/asciidoc/accessories/touch-display-2/, 2026-12-05] 91.5 x 143.5 mm outline, 16 mm deep (via T-0142); hole pattern, panel thickness and socket place [assumed]; drawn from the model cad/bought/touch_display2.py",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "display-cable"
+   ],
+   "source": "docs/decisions/ADR-0025-screen-on-the-machine.md",
+   "replaced_by": null,
+   "note": "ADR-0025: the machine's screen, on the lift tower's front in a printed frame (cad/parts/screen_frame.py, T-0144). It shows the companion app full screen; on the page its face shows the app's Home as the replay goes (T-0145). Register row S-043.",
+   "outside": false,
+   "cad": {
+    "ref": "instance:touch_display",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "display-cable",
+   "bom_id": "S-056",
+   "name": "Screen cable: 457 mm flat cable, display to the Pi's DSI socket",
+   "lane": "elec",
+   "category": "wiring",
+   "shape": "box",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://www.adafruit.com/products/1731, 2026-12-05] 16 mm wide (via T-0142); 457 mm long (register S-056, Adafruit 1730); route 377 mm with the bends [derived from assumed] (cad/parts/screen_frame.py cable_length())",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "touch-display",
+    "pi"
+   ],
+   "source": "cad/parts/screen_frame.py",
+   "replaced_by": "T-0183 (the Pi's place in base 1)",
+   "note": "cad draws it along its route (T-0144): slot behind the display, down the inside of the tower front left of the well (x -99 to -83), across the tower base, through the side port into base 1, to the Pi. Its click card is cad's piece; the box here is the route's overall box, which is why the overlap and collision checks go by cad's seven pieces (demo/cad_sync.py). Register row S-056.",
+   "outside": false,
+   "cad": {
+    "ref": "instance:display_cable",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
    "id": "sd-card",
    "bom_id": "S-028",
    "name": "microSD card, in the Pi's slot",
@@ -3187,7 +3250,7 @@
  "context": [
   {
    "id": "ui-phone",
-   "name": "Where you use the machine: the web app, on a phone or any browser",
+   "name": "Where else you use the machine: the same web app, on a phone or any browser",
    "shape": "box",
    "size_mm": [
     72,
@@ -3204,8 +3267,8 @@
     0,
     0
    ],
-   "note": "The machine has no screen (ADR-0022 decision 5, docs/ARCHITECTURE.md). The Pi serves the companion app over the home network. This phone is not a part of the machine and is not in the BOM.",
-   "source": "docs/decisions/ADR-0022-demo-lane.md"
+   "note": "The Pi serves the companion app over the home network. On the machine it shows full screen on the touch screen on the lift tower's front (ADR-0025, supersedes ADR-0022 decision 5); the phone or a laptop stays the main way in for decklists, review and export. This phone is not a part of the machine and is not in the BOM.",
+   "source": "docs/decisions/ADR-0025-screen-on-the-machine.md"
   }
  ],
  "known_conflicts": [
@@ -3318,14 +3381,6 @@
   {
    "bom_id": "S-055",
    "reason": "small part: pre-crimped pigtails at the board are not drawn one by one"
-  },
-  {
-   "bom_id": "S-043",
-   "reason": "drawn from cad's assembly, not from this file: cad/assembly.py 'touch_display' (T-0144); T-0145 links the id when it draws the screen"
-  },
-  {
-   "bom_id": "S-056",
-   "reason": "drawn from cad's assembly as 'display_cable' (T-0144), a 377 mm route; T-0145 links the id"
   },
   {
    "bom_id": "S-057",
