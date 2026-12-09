@@ -39,7 +39,7 @@
  "components": [
   {
    "id": "track-rail",
-   "bom_id": null,
+   "bom_id": "S-023",
    "name": "Track rail: 2020 V-slot, 800 mm",
    "lane": "mech",
    "category": "motion",
@@ -59,7 +59,7 @@
    "connects_to": [],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
    "replaced_by": "T-0089 (base layout)",
-   "note": "Y 165 and the base module are ADR-0016's. Its ends lie on end saddles in the tower and cap bases, pushed against the stop in the tower base (ADR-0016 Amendment 2, B5; T-0147).",
+   "note": "Y 165 and the base module are ADR-0016's. Its ends lie on end saddles in the tower and cap bases, pushed against the stop in the tower base (ADR-0016 Amendment 2, B5; T-0147). Cut from S-023's bar (bar 1: track rail 543 + top rail 543 + mast 236). Its section on the page is a generic 2020 V-slot drawn from two other makers' drawings (cad/bought/vslot2020.py), not read from this bar's page.",
    "outside": false,
    "cad": {
     "ref": "instance:track_rail",
@@ -68,7 +68,7 @@
   },
   {
    "id": "top-guide-rail",
-   "bom_id": null,
+   "bom_id": "S-023",
    "name": "Top guide rail: 2020 V-slot, 800 mm, under the lid",
    "lane": "mech",
    "category": "motion",
@@ -91,7 +91,7 @@
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
    "replaced_by": "T-0147 (sockets)",
-   "note": "Drops straight down into a 40 mm socket in each top end segment and onto the mast's roller in its bottom slot; pushed against the stop in the tower's socket (ADR-0016 Amendment 2, B3).",
+   "note": "Drops straight down into a 40 mm socket in each top end segment and onto the mast's roller in its bottom slot; pushed against the stop in the tower's socket (ADR-0016 Amendment 2, B3). Cut from S-023's bar (bar 1: track rail 543 + top rail 543 + mast 236). Its section on the page is a generic 2020 V-slot drawn from two other makers' drawings (cad/bought/vslot2020.py), not read from this bar's page.",
    "outside": false,
    "cad": {
     "ref": "instance:top_guide_rail",
@@ -100,8 +100,8 @@
   },
   {
    "id": "track-motor",
-   "bom_id": "S-026",
-   "name": "Track (X) motor: NEMA 17, 17HS19-2004S1",
+   "bom_id": "S-047",
+   "name": "Track (X) motor: NEMA 17, 17HS15-1504S1",
    "lane": "elec",
    "category": "motion",
    "shape": "box",
@@ -118,12 +118,12 @@
     0
    ],
    "connects_to": [
-    "track-pulley",
+    "track-pinion",
     "w-track-motor"
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0071, T-0089",
-   "note": "ICD-02: fixed in the tower's base. Upright on the rail line, shaft up. The 24 mm shaft ends 5 mm above the base's top face; the tower has no floor, so it clears.",
+   "note": "ADR-0027: the register buys a 17HS15-1504S1 (S-047, 39 mm body) that rides the cart and turns a pinion on the rack. cad still draws its ADR-0016 placeholder: a 48 mm 17HS19-2004S1 body upright in the tower's base (listed under Conflicts; T-0171, T-0183).",
    "outside": false,
    "cad": {
     "ref": "instance:track_motor",
@@ -131,18 +131,18 @@
    }
   },
   {
-   "id": "track-pulley",
-   "bom_id": null,
-   "name": "Track drive pulley: GT2, 20 teeth, 5 mm bore",
+   "id": "track-pinion",
+   "bom_id": "S-044",
+   "name": "Track pinion: KHK SS1-20A, module 1, 20 teeth, 5 mm bore",
    "lane": "mech",
    "category": "motion",
    "shape": "cyl",
    "size_mm": [
-    16,
-    16,
-    16
+    22,
+    22,
+    20
    ],
-   "size_tag": "[assumed] 16 mm long, 16 mm outer diameter: the size of a GT2 20-tooth, 5 mm bore pulley (Adafruit 1251, read by T-0077 at https://www.adafruit.com/product/1251 on 2026-12-05); the machine's pulley has no register row yet, so this is not that part",
+   "size_tag": "[verified: https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976, 2026-12-09] outside diameter 22 mm, face width 10 mm, hub 16 mm across, overall length 20 mm, bore 5 mm (the register row's page)",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -150,12 +150,11 @@
     0
    ],
    "connects_to": [
-    "track-motor",
-    "track-belt"
+    "track-motor"
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0077",
-   "note": "",
+   "replaced_by": "T-0171, T-0183 (the cart's motor seat)",
+   "note": "ADR-0027: on the track motor's shaft, meshing with the printed rack in the bases. Drawn on the shaft of cad's placeholder motor in the tower base until cad seats the motor on the cart, so it meshes with nothing here (listed under Conflicts). Replaces the GT2 drive pulley of the belt drive ADR-0027 retired.",
    "outside": false,
    "cad": {
     "ref": "instance:track_motor",
@@ -167,10 +166,10 @@
     "offset_mm": [
      0,
      0,
-     8
+     10
     ],
     "inside": false,
-    "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
+    "tag": "[assumed] where the part sits in cad's box: on the shaft above the mounting face, this lane's placement (T-0134)."
    }
   },
   {
@@ -483,7 +482,7 @@
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
    "replaced_by": "T-0147",
-   "note": "Y 219 to 239 is ADR-0016's. Foot at -64 in the base trough, top at 172 under the mast cap (T-0147).",
+   "note": "Y 219 to 239 is ADR-0016's. Foot at -64 in the base trough, top at 172 under the mast cap (T-0147). Cut from S-023's bar (bar 1: track rail 543 + top rail 543 + mast 236). Its section on the page is a generic 2020 V-slot drawn from two other makers' drawings (cad/bought/vslot2020.py), not read from this bar's page.",
    "outside": false,
    "cad": {
     "ref": "envelope:mast",
@@ -526,7 +525,7 @@
   },
   {
    "id": "follower-bearing-1",
-   "bom_id": null,
+   "bom_id": "S-054",
    "name": "Roller bearing (lower): MR52ZZ, 2 x 5 x 2.5 mm",
    "shape": "cyl",
    "size_mm": [
@@ -534,13 +533,13 @@
     null,
     null
    ],
-   "size_tag": "[verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05] 5 mm outside, 2 mm bore, 2.5 mm wide, shielded (read by T-0126); drawn from the model cad/bought/mr52zz.py (ADR-0026). No register row yet (T-0102)",
+   "size_tag": "[verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05] 5 mm outside, 2 mm bore, 2.5 mm wide, shielded (read by T-0126); drawn from the model cad/bought/mr52zz.py (ADR-0026). Register row S-054",
    "position_mm": null,
    "connects_to": [
     "follower-pin",
     "top-guide-rail"
    ],
-   "replaced_by": "T-0102 (register row)",
+   "replaced_by": "T-0147",
    "note": "One of two stacked on the pin: a 5 mm roller in the top guide rail's bottom slot, rolling on its rear lip as the track moves; the mast's own lean keeps it there (ADR-0016 Amendment 2, B2).",
    "cad": {
     "ref": "instance:follower_bearing_lower",
@@ -558,7 +557,7 @@
   },
   {
    "id": "follower-bearing-2",
-   "bom_id": null,
+   "bom_id": "S-054",
    "name": "Roller bearing (upper): MR52ZZ, 2 x 5 x 2.5 mm",
    "shape": "cyl",
    "size_mm": [
@@ -566,13 +565,13 @@
     null,
     null
    ],
-   "size_tag": "[verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05] 5 mm outside, 2 mm bore, 2.5 mm wide, shielded (read by T-0126); drawn from the model cad/bought/mr52zz.py (ADR-0026). No register row yet (T-0102)",
+   "size_tag": "[verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05] 5 mm outside, 2 mm bore, 2.5 mm wide, shielded (read by T-0126); drawn from the model cad/bought/mr52zz.py (ADR-0026). Register row S-054",
    "position_mm": null,
    "connects_to": [
     "follower-pin",
     "top-guide-rail"
    ],
-   "replaced_by": "T-0102 (register row)",
+   "replaced_by": "T-0147",
    "note": "One of two stacked on the pin: a 5 mm roller in the top guide rail's bottom slot, rolling on its rear lip as the track moves; the mast's own lean keeps it there (ADR-0016 Amendment 2, B2).",
    "cad": {
     "ref": "instance:follower_bearing_upper",
@@ -993,7 +992,7 @@
   },
   {
    "id": "reach-motor",
-   "bom_id": null,
+   "bom_id": "S-048",
    "name": "Reach (Y) motor: NEMA 11, 11HS20-0674S",
    "lane": "elec",
    "category": "motion",
@@ -1017,7 +1016,7 @@
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
    "replaced_by": "T-0168",
-   "note": "ADR-0016 Amendment 3 (C3): rides the lift beside the plate on the cap side, shaft up, its 16T pulley in the beam's band. No register row yet: S-026 is the NEMA 17 it replaced (bom, T-0102).",
+   "note": "ADR-0016 Amendment 3 (C3): rides the lift beside the plate on the cap side, shaft up, its 16T pulley in the beam's band. Register row S-048 (T-0102).",
    "outside": false,
    "cad": {
     "ref": "envelope:reach motor",
@@ -1026,7 +1025,7 @@
   },
   {
    "id": "reach-pulley",
-   "bom_id": null,
+   "bom_id": "S-052",
    "name": "Reach drive pulley: GT2, 16 teeth, 5 mm bore",
    "lane": "mech",
    "category": "motion",
@@ -1036,7 +1035,7 @@
     null,
     null
    ],
-   "size_tag": "[assumed] 13 mm flanges, 11 mm long: cad/bought/gt2_16t.py (16 teeth, 5 mm bore via ADR-0016 Amendment 3); no register row yet",
+   "size_tag": "[assumed] 13 mm flanges, 11 mm long: cad/bought/gt2_16t.py; 16 teeth, 5 mm bore, for 6 mm belt is register row S-052's part [verified: https://www.zyltech.com/2gt-gt2-timing-belt-pulley-16-teeth/, 2026-12-09] (read by bom, T-0143)",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1058,7 +1057,7 @@
   },
   {
    "id": "reach-idler",
-   "bom_id": null,
+   "bom_id": "S-053",
    "name": "Reach belt idler at the beam tip: two F623ZZ back to back on a 3 mm pin",
    "lane": "mech",
    "category": "motion",
@@ -1068,7 +1067,7 @@
     null,
     null
    ],
-   "size_tag": "[verified: https://www.zoro.com/ezo-ball-bearing-01181in-dia-49-lb-flanged-f623hzzp6mc3srl/i/G2403110, 2026-12-05] 3 x 10 x 4 mm, flange 11.5 x 1.0, two make 8 mm; drawn from cad/bought/f623zz.py. Two more turn the belt at the root (cad draws them)",
+   "size_tag": "[verified: https://www.zoro.com/ezo-ball-bearing-01181in-dia-49-lb-flanged-f623hzzp6mc3srl/i/G2403110, 2026-12-05] 3 x 10 x 4 mm, flange 11.5 x 1.0, two make 8 mm; drawn from cad/bought/f623zz.py. Two more turn the belt at the root (cad draws them); that page is another seller's F623ZZ than register row S-053's (vxb), of the same 3 x 10 x 4 size",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -1090,7 +1089,7 @@
   },
   {
    "id": "beam",
-   "bom_id": null,
+   "bom_id": "S-046",
    "name": "Beam: 3/32 x 1-1/4 in ground O-1 steel flat with an MGN7H rail under it, fixed to the lift carriage by a printed root block",
    "lane": "mech",
    "category": "motion",
@@ -1113,11 +1112,42 @@
    ],
    "source": "docs/decisions/ADR-0016-bin-module-mechanics.md",
    "replaced_by": "T-0168",
-   "note": "Not in the BOM under any id (bom, T-0102).",
+   "note": "Register row S-046: the 18 in bar it is cut from (T-0102).",
    "outside": false,
    "cad": {
     "ref": "instance:beam",
     "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
+   }
+  },
+  {
+   "id": "reach-rail",
+   "bom_id": "S-045",
+   "name": "Reach rail: LDO MGN7H-1R-150, 150 mm MGN7 rail with its H carriage",
+   "lane": "cad",
+   "category": "motion",
+   "shape": "box",
+   "size_mm": [
+    null,
+    null,
+    null
+   ],
+   "size_tag": "[verified: https://west3d.com/products/mgn7h-1r-150-linear-rails-with-carriages, 2026-12-05] 150 mm long; rail 7 x 4.8 mm, carriage 17 x 30.8 mm from HIWIN's MG catalogue p. 88, read by T-0164 (cad/bought/mgn7.py), HIWIN's sizes taken for LDO's rail [assumed]",
+   "position_mm": null,
+   "rotation_deg": [
+    0,
+    0,
+    0
+   ],
+   "connects_to": [
+    "beam"
+   ],
+   "source": "cad/parts/beam_root.py",
+   "replaced_by": "T-0168",
+   "note": "Hung upside down under the beam (ADR-0016 Amendment 3, C1). The manifest draws the rail and the carriage; this entry only ties them to register row S-045.",
+   "outside": false,
+   "cad": {
+    "ref": "instance:reach_rail",
+    "tag": "[assumed] cad's box: the place is cad's, checked by beam_root.verify() (T-0168)"
    }
   },
   {
@@ -1427,82 +1457,6 @@
    }
   },
   {
-   "id": "tray-spring-28-1",
-   "bom_id": "S-016",
-   "name": "Tray eject spring, tray 28",
-   "lane": "mech",
-   "category": "motion",
-   "shape": "cyl",
-   "size_mm": [
-    3.05,
-    3.05,
-    33
-   ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
-   "position_mm": [
-    16,
-    82,
-    106
-   ],
-   "rotation_deg": [
-    90,
-    0,
-    0
-   ],
-   "rides": null,
-   "connects_to": [],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0069",
-   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false,
-   "model": "s016_spring",
-   "moved_by": {
-    "by": "slide",
-    "tray": "28",
-    "fixed_end": -1,
-    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
-   }
-  },
-  {
-   "id": "tray-spring-28-2",
-   "bom_id": "S-016",
-   "name": "Tray eject spring, tray 28",
-   "lane": "mech",
-   "category": "motion",
-   "shape": "cyl",
-   "size_mm": [
-    3.05,
-    3.05,
-    33
-   ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
-   "position_mm": [
-    56,
-    82,
-    106
-   ],
-   "rotation_deg": [
-    90,
-    0,
-    0
-   ],
-   "rides": null,
-   "connects_to": [],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0069",
-   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false,
-   "model": "s016_spring",
-   "moved_by": {
-    "by": "slide",
-    "tray": "28",
-    "fixed_end": -1,
-    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
-   }
-  },
-  {
    "id": "tray-switch-29",
    "bom_id": "S-015",
    "name": "Tray seated switch, tray 29",
@@ -1542,82 +1496,6 @@
    }
   },
   {
-   "id": "tray-spring-29-1",
-   "bom_id": "S-016",
-   "name": "Tray eject spring, tray 29",
-   "lane": "mech",
-   "category": "motion",
-   "shape": "cyl",
-   "size_mm": [
-    3.05,
-    3.05,
-    33
-   ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
-   "position_mm": [
-    88,
-    82,
-    106
-   ],
-   "rotation_deg": [
-    90,
-    0,
-    0
-   ],
-   "rides": null,
-   "connects_to": [],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0069",
-   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false,
-   "model": "s016_spring",
-   "moved_by": {
-    "by": "slide",
-    "tray": "29",
-    "fixed_end": -1,
-    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
-   }
-  },
-  {
-   "id": "tray-spring-29-2",
-   "bom_id": "S-016",
-   "name": "Tray eject spring, tray 29",
-   "lane": "mech",
-   "category": "motion",
-   "shape": "cyl",
-   "size_mm": [
-    3.05,
-    3.05,
-    33
-   ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
-   "position_mm": [
-    128,
-    82,
-    106
-   ],
-   "rotation_deg": [
-    90,
-    0,
-    0
-   ],
-   "rides": null,
-   "connects_to": [],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0069",
-   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false,
-   "model": "s016_spring",
-   "moved_by": {
-    "by": "slide",
-    "tray": "29",
-    "fixed_end": -1,
-    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
-   }
-  },
-  {
    "id": "tray-switch-30",
    "bom_id": "S-015",
    "name": "Tray seated switch, tray 30",
@@ -1654,82 +1532,6 @@
     "by": "slide",
     "tray": "30",
     "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
-   }
-  },
-  {
-   "id": "tray-spring-30-1",
-   "bom_id": "S-016",
-   "name": "Tray eject spring, tray 30",
-   "lane": "mech",
-   "category": "motion",
-   "shape": "cyl",
-   "size_mm": [
-    3.05,
-    3.05,
-    33
-   ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
-   "position_mm": [
-    160,
-    82,
-    106
-   ],
-   "rotation_deg": [
-    90,
-    0,
-    0
-   ],
-   "rides": null,
-   "connects_to": [],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0069",
-   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false,
-   "model": "s016_spring",
-   "moved_by": {
-    "by": "slide",
-    "tray": "30",
-    "fixed_end": -1,
-    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
-   }
-  },
-  {
-   "id": "tray-spring-30-2",
-   "bom_id": "S-016",
-   "name": "Tray eject spring, tray 30",
-   "lane": "mech",
-   "category": "motion",
-   "shape": "cyl",
-   "size_mm": [
-    3.05,
-    3.05,
-    33
-   ],
-   "size_tag": "[verified: https://www.leespring.com/compression-specific/291511, 2026-12-05] 3.05 mm outside diameter, 38.1 mm free, 6.93 mm solid; drawn from the model cad/bought/s016.py (ADR-0026) at 33 mm with the tray home [assumed]; it lengthens with the tray's slide up to free",
-   "position_mm": [
-    200,
-    82,
-    106
-   ],
-   "rotation_deg": [
-    90,
-    0,
-    0
-   ],
-   "rides": null,
-   "connects_to": [],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0069",
-   "note": "ADR-0016: two per tray, the head's spring. bom.csv has two springs in all; the machine as drawn uses eight: quantity gap, sent to bom.",
-   "outside": false,
-   "model": "s016_spring",
-   "moved_by": {
-    "by": "slide",
-    "tray": "30",
-    "fixed_end": -1,
-    "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the spring's front end follows the tray until it reaches its free length"
    }
   },
   {
@@ -2149,17 +1951,17 @@
   },
   {
    "id": "vacuum-sensor",
-   "bom_id": "S-010",
-   "name": "Vacuum sensor, Adafruit MPRLS breakout",
+   "bom_id": "S-049",
+   "name": "Vacuum sensor: SparkFun Qwiic MicroPressure SEN-16476",
    "lane": "elec",
    "category": "pneumatics",
    "shape": "box",
    "size_mm": [
-    17.8,
-    16.7,
-    7.5
+    25.4,
+    25.4,
+    8.0
    ],
-   "size_tag": "[verified: https://www.adafruit.com/products/3965, 2026-12-04] 17.8 x 16.7 x 7.5 mm, port 2.5 mm",
+   "size_tag": "[assumed] 25.4 x 25.4 x 8 mm board: the page's board drawing is an image this session could not read; sensor 5 x 5 mm [verified: https://learn.sparkfun.com/tutorials/sparkfun-qwiic-micropressure-hookup-guide/hardware-overview, 2026-12-09], port for a 2.5 mm tube [verified: https://www.sparkfun.com/sparkfun-qwiic-micropressure-sensor.html, 2026-12-09]",
    "position_mm": [
     120,
     120,
@@ -2178,7 +1980,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0089",
-   "note": "ICD-02: on the Pi's I2C pins, so drawn near the Pi; the tube comes to it.",
+   "note": "ADR-0019: replaces the Adafruit MPRLS breakout (S-010, now bench only); on the Pi's I2C pins through its Qwiic cable (S-050), so drawn near the Pi; the tube comes to it.",
    "outside": false
   },
   {
@@ -2319,9 +2121,9 @@
    "rides": null,
    "tail": null,
    "connects_to": [
-    "track-pulley",
     "track-idler",
-    "cart-plate"
+    "cart-plate",
+    "track-motor"
    ],
    "carries": [],
    "fidelity": "concept",
@@ -3165,8 +2967,8 @@
     ],
     [
      300,
-     188,
-     -62
+     207.5,
+     -58
     ]
    ],
    "closed": false,
@@ -3184,13 +2986,13 @@
   },
   {
    "id": "w-loop-track",
-   "bom_id": null,
+   "bom_id": "S-039",
    "name": "Track loop: cable chain in the base, board to the cart",
    "lane": "elec",
    "category": "wiring",
    "kind": "chain",
    "diameter_mm": 10,
-   "size_tag": "[assumed] 10 mm chain (ADR-0016); no part chosen",
+   "size_tag": "[assumed] its run in cad's placeholder room base_umbilical; register row S-039, 10 x 10 mm inside, R18 [verified: https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met, 2026-12-05]",
    "points_mm": [
     [
      190,
@@ -3198,19 +3000,29 @@
      -54
     ],
     [
-     240,
-     170,
-     -62
+     250,
+     190,
+     -60
     ],
     [
      300,
-     188,
-     -62
+     207.5,
+     -58
     ],
     [
-     5.0,
-     190,
-     -50
+     -2,
+     207.5,
+     -58
+    ],
+    [
+     -2,
+     236,
+     -10
+    ],
+    [
+     -78,
+     235,
+     10
     ]
    ],
    "closed": false,
@@ -3234,38 +3046,51 @@
    ],
    "fidelity": "concept",
    "source": "docs/interfaces/ICD-02-electrical.md",
-   "replaced_by": "T-0071, T-0087",
-   "note": "Lies flat on the base floor between the track rail and the motor trough (Y 188), fixed end mid-wall. Drawn as a line that stretches with the cart, not as a rolling loop. No BOM row for the chain."
+   "replaced_by": "T-0183 (the bases), T-0071",
+   "note": "Points 2 to 3 are the chain, flat in cad's room in the base (y 200 to 215): its fixed end mid-wall, its moving end on the cart just right of the drop bracket. Point 0 to 2 is the feed from the board, point 3 to 5 the riser up the drop bracket's back to the mast loop. Drawn as a line that stretches with the cart, not as a rolling loop. Cut from the 1 m chain S-039 with the mast loop.",
+   "cad": {
+    "ref": "instance:base_umbilical",
+    "points": [
+     2,
+     3
+    ],
+    "tag": "[assumed] the chain from its fixed end mid-wall (point 2) to the cart (point 3) lies in cad's room for it; the feed from the board and the riser up the drop bracket to the mast loop are this lane's placement (T-0134)"
+   }
   },
   {
    "id": "w-loop-mast",
-   "bom_id": null,
+   "bom_id": "S-039",
    "name": "Mast loop: cable chain up the mast, behind the screw",
    "lane": "elec",
    "category": "wiring",
    "kind": "chain",
    "diameter_mm": 10,
-   "size_tag": "[assumed] 10 mm chain, 20 mm radius (ADR-0016)",
+   "size_tag": "[assumed] 20 mm loop radius (ADR-0016); register row S-039, 10 x 10 mm inside, R18 [verified: https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met, 2026-12-05]",
    "points_mm": [
     [
-     5.0,
-     190,
-     -50
-    ],
-    [
-     -21.0,
+     -78,
      235,
-     -40
+     10
     ],
     [
-     -21.0,
-     236,
-     20
+     -107,
+     235,
+     12
     ],
     [
-     -7.0,
-     232,
-     73.0
+     -107,
+     235,
+     55
+    ],
+    [
+     -78,
+     235,
+     70
+    ],
+    [
+     -27,
+     193,
+     96
     ]
    ],
    "closed": false,
@@ -3286,47 +3111,55 @@
     "cup switch pair",
     "vacuum tube (S-011)"
    ],
-   "fidelity": "concept",
+   "fidelity": "designed",
    "source": "docs/interfaces/ICD-02-electrical.md",
-   "replaced_by": "T-0071, T-0068",
-   "note": ""
+   "replaced_by": "T-0071",
+   "note": "Points 0 to 3 are the chain in cad's room behind the screw: fixed on the cart at its foot, its moving end on the lift. Point 3 to 4 is the lead over the lift plate to the beam loop. Cut from the 1 m chain S-039 with the track loop.",
+   "cad": {
+    "ref": "instance:mast_umbilical",
+    "points": [
+     0,
+     3
+    ],
+    "tag": "[assumed] the chain lies in cad's room for it behind the screw (x 40 by y 10); the lead from its moving end over the lift plate to the beam loop (point 3 to 4) is this lane's placement (T-0134)"
+   }
   },
   {
    "id": "w-loop-beam",
-   "bom_id": null,
+   "bom_id": "S-011",
    "name": "Beam loop: cup switch pair and tube along the beam",
    "lane": "elec",
    "category": "wiring",
    "kind": "chain",
    "diameter_mm": 6,
-   "size_tag": "[assumed] inside the 15 mm band (ADR-0016)",
+   "size_tag": "[assumed] the 4 mm tube (S-011) and the cup switch pair lying on the beam's flat, z b + 10.88 to b + 14.88 (ADR-0016 Amendment 3); loop radius 12.5 mm (ADR-0016)",
    "points_mm": [
     [
-     -7.0,
-     232,
-     73.0
+     -27,
+     193,
+     96
     ],
     [
-     -53.0,
-     205,
-     93.0
+     -27,
+     165,
+     96
     ],
     [
-     -53.0,
-     170,
-     95.0
+     -37,
+     157,
+     96
     ],
     [
-     -45.0,
-     160.0,
-     83.0
+     -37,
+     155.5,
+     82
     ]
    ],
    "closed": false,
    "rides": "lift",
    "tail": {
     "rides": "reach",
-    "from": 3
+    "from": 2
    },
    "connects_to": [
     "w-loop-mast",
@@ -3337,10 +3170,18 @@
     "cup switch pair",
     "vacuum tube (S-011)"
    ],
-   "fidelity": "concept",
+   "fidelity": "designed",
    "source": "docs/interfaces/ICD-02-electrical.md",
    "replaced_by": "T-0071, T-0060",
-   "note": ""
+   "note": "Not a chain: the tube and the cup switch pair lie on the beam's flat (ADR-0016 Amendment 3), from the root (point 0) to over the head (point 2), then drop to the fitting. No register row of its own: the tube is S-011.",
+   "cad": {
+    "ref": "envelope:beam band",
+    "points": [
+     0,
+     2
+    ],
+    "tag": "[assumed] the tube lies on the flat inside cad's beam band; the drop from the band to the cup fitting (point 2 to 3) is this lane's placement (T-0134)"
+   }
   }
  ],
  "context": [
@@ -3402,6 +3243,15 @@
    "owner": "bom",
    "task": "T-0086, T-0102",
    "what": "Quantities: the machine as drawn uses 8 springs S-016 (bom.csv: 2), 2 gantry kits S-024 (1) and 7 switches (2 in S-015). Motors, rails, belts, pulleys, idlers, cable chain, the lights regulator, the USB cable and the beam have no BOM row at all."
+  },
+  {
+   "parts": [
+    "track-motor",
+    "track-pinion"
+   ],
+   "owner": "cad, mech",
+   "task": "T-0171, T-0183",
+   "what": "ADR-0027 puts the track motor on the cart, a 17HS15-1504S1 (S-047, 39 mm body) turning a pinion (S-044) on the printed rack. cad still draws ADR-0016's placeholder: a 48 mm 17HS19-2004S1 body upright in the tower's base, where the pinion meshes with nothing."
   }
  ],
  "excluded": [
@@ -3434,10 +3284,6 @@
    "reason": "tool: digital calipers"
   },
   {
-   "bom_id": "S-039",
-   "reason": "drawn as the paths w-loop-track and w-loop-mast, which carry no bom_id yet; the 1 m chain is cut into those two loops (T-0086 proposes linking them to S-039)"
-  },
-  {
    "bom_id": "F-001",
    "reason": "fastener: tee nuts are not drawn one by one"
   },
@@ -3462,48 +3308,12 @@
    "reason": "small part: the 6 x 3 mm magnets in the covers and trays are not drawn one by one (T-0102 added the row)"
   },
   {
-   "bom_id": "S-044",
-   "reason": "drawn without a bom_id yet: the pinion on the track cart (T-0102 added the row; demo links it)"
-  },
-  {
-   "bom_id": "S-045",
-   "reason": "drawn without a bom_id yet: the reach rail on the beam (T-0102 added the row; demo links it)"
-  },
-  {
-   "bom_id": "S-046",
-   "reason": "drawn without a bom_id yet: the beam is the component 'beam' (T-0102 added the row; demo links it)"
-  },
-  {
-   "bom_id": "S-047",
-   "reason": "drawn as 'track-motor' under S-026 until demo relinks it: ADR-0027 gave the track its own 17HS15-1504S1 (T-0102)"
-  },
-  {
-   "bom_id": "S-048",
-   "reason": "drawn as 'reach-motor' under S-026 until demo relinks it: ADR-0016 Amendment 3 gave the reach a NEMA 11 (T-0102)"
-  },
-  {
-   "bom_id": "S-049",
-   "reason": "drawn as 'vacuum-sensor' under S-010 until demo relinks it: ADR-0019 replaced the sensor (T-0102)"
-  },
-  {
    "bom_id": "S-050",
    "reason": "small part: the sensor's 150 mm Qwiic cable is not drawn"
   },
   {
    "bom_id": "S-051",
    "reason": "small part: the joint contacts are not drawn yet (T-0102 added the row)"
-  },
-  {
-   "bom_id": "S-052",
-   "reason": "drawn without a bom_id yet: 'reach-pulley' (T-0102 added the row; demo links it)"
-  },
-  {
-   "bom_id": "S-053",
-   "reason": "drawn without a bom_id yet: the reach idlers (T-0102 added the row; demo links it)"
-  },
-  {
-   "bom_id": "S-054",
-   "reason": "drawn without a bom_id yet: 'follower-bearing-1' and '-2' (T-0102 added the row; demo links it)"
   },
   {
    "bom_id": "S-055",
@@ -3532,6 +3342,10 @@
   {
    "bom_id": "F-006",
    "reason": "fastener: four screws holding the screen frame (T-0144), not drawn"
+  },
+  {
+   "bom_id": "S-010",
+   "reason": "bench part: B-002's Adafruit MPRLS breakout; the machine's sensor is S-049 (ADR-0019), drawn as vacuum-sensor"
   }
  ]
 }

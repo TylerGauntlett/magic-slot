@@ -401,7 +401,7 @@ const CP = DATA.components;
 const CAT_COLORS = { "motion": 0x5b8def, "electronics": 0x49b36b, "power": 0xe0734f, "pneumatics": 0xc77dd8, "light/camera": 0xe8d15a, "switches": 0xf08fb0, "wiring": 0xaab3bf };
 const TWICE = {}, twinsOf = {};
 for (const t of A.stated_twice) if (t.drawn_by === "manifest") { TWICE[t.component] = t; (twinsOf[t.instance] = twinsOf[t.instance] || []).push(t); }
-const moved = t => t.offset_mm.some(v => Math.abs(v) > 0.05);
+const moved = t => t.drawn_by !== "inside" && !t.inside_box && t.offset_mm.some(v => Math.abs(v) > 0.05);   // a piece inside cad's room, or a run in it, is not a second statement (T-0134)
 const catOn = Object.fromEntries(CP.categories.map(c => [c, true]));
 const partMeshes = [], pathMeshes = [], contextMeshes = [], byPart = {};
 // A bought part without a model yet: flat colour by category, an outline on every edge, see-through and dashed while

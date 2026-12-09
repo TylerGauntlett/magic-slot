@@ -44,7 +44,7 @@
   },
   "shell_off_hides_about": "Part names the Shell-off view hides (lids, backs, panes, the tower and the cap); every other printed piece is drawn see-through there. A piece not listed stays visible.",
   "shell_off_hides": ["bin_lid", "bin_back", "bin_window", "bin_tower", "bin_tower_lid", "bin_cap", "bin_cap_lid"],
-  "stated_twice_about": "Manifest instance id -> ids in demo/components.json that are the same bought part (T-0110). Where the component's cad reference is that instance, the manifest draws it and the click card keeps the component's BOM id. Where the component is placed from a retriever envelope (cad/parts/retriever_envelope.py), the component is drawn and the manifest's older placeholder is hidden; if the two cad sources disagree, the page lists it until cad registers the retriever (T-0112).", "stated_twice": {
+  "stated_twice_about": "Manifest instance id -> ids in demo/components.json that name the same bought part (T-0110, T-0134). build.py says which kind each pair is: (1) the component's cad reference is the instance: the manifest draws it and the click card keeps the component's BOM id (drawn_by manifest). (2) The component is a run (a cable chain) whose cad reference is the instance: the manifest draws the room, the run is drawn inside it, and the stated stretch of its points must lie in that room (drawn_by inside). (3) The component is placed from a retriever envelope and the manifest's instance of the same name is hidden (drawn_by component); with its centre inside the instance's box it is one of the pieces cad gives that room (two wheels in one envelope: inside_box). A pair of kind 3 whose centre lies outside the box is a part stated in two places: the page lists it under Conflicts. At T-0134 none is left; how far an outline leaves its room is the misfit check's (the cart plate, 0.95 mm).", "stated_twice": {
     "track_rail": ["track-rail"],
     "top_guide_rail": ["top-guide-rail"],
     "track_motor": ["track-motor"],
@@ -65,7 +65,10 @@
     "lift_wheels_right": ["lift-wheel-2", "lift-wheel-4"],
     "follower_pin": ["follower-pin"],
     "follower_bearing_lower": ["follower-bearing-1"],
-    "follower_bearing_upper": ["follower-bearing-2"]
+    "follower_bearing_upper": ["follower-bearing-2"],
+    "reach_rail": ["reach-rail"],
+    "base_umbilical": ["w-loop-track"],
+    "mast_umbilical": ["w-loop-mast"]
   },
   "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope"]
 }

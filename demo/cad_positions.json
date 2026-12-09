@@ -1983,7 +1983,7 @@
     "X",
     "Z"
    ],
-   "note": "NEMA 11 (11HS20-0674S) riding the lift beside the plate on the cap side, shaft up; drives the head along the beam (ADR-0016 Amendment 3, C3); drawn as its envelope, the box the real part must stay inside [assumed sizes]; shaft up [assumed]: the pulley stands in the beam's band (ADR-0016 Amendment 3, C3); no register row yet: S-026 is the NEMA 17 it replaced (bom, T-0102)",
+   "note": "NEMA 11 (11HS20-0674S) riding the lift beside the plate on the cap side, shaft up; drives the head along the beam (ADR-0016 Amendment 3, C3); drawn as its envelope, the box the real part must stay inside [assumed sizes]; shaft up [assumed]: the pulley stands in the beam's band (ADR-0016 Amendment 3, C3)",
    "part": "reach_motor"
   },
   "reach_motor_mount": {
@@ -2302,7 +2302,7 @@
    "fidelity": "placeholder",
    "kind": "bought",
    "moves_with": null,
-   "note": "NEMA 17 in the tower's base; place not decided, shown clear of everything drawn; shaft up [assumed]: no lane has placed it; shaft up, toward the track belt's height",
+   "note": "NEMA 17 in the tower's base; place not decided, shown clear of everything drawn; shaft up [assumed]: no lane has placed it; shaft up. ADR-0027's 17HS15-1504S1 (39 mm) rides the cart: the box here is still ADR-0016's 48 mm placeholder in the tower base (T-0171, T-0183)",
    "part": "track_motor"
   },
   "track_motor_shaft": {
