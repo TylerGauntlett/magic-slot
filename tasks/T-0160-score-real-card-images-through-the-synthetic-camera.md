@@ -3,13 +3,13 @@ id: T-0160
 title: Score real card images through the synthetic camera
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0157]
 needs: none
 outputs: [software/recognition/, lanes/vision/findings/T-0160.md]
-claimed_by:
+claimed_by: R-20261209-0651-worker-T-0160
 ---
 
 ## Goal
