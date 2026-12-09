@@ -3,7 +3,7 @@ id: T-0108
 title: Decide how a new recognition index reaches the machine, and define the station background
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
