@@ -269,7 +269,7 @@ jobs:
           build = json.load(open("build.json"))
           if stats.get("limit"):
               raise SystemExit(f"plan-stats.json says limit={stats['limit']}: a smoke sample is never published")
-          m = re.search(r"(\d{8})\d*\.json$", stats["bulk_file"])
+          m = re.search(r"-(\d{8})\d{6}\.", stats["bulk_file"])   # default-cards-YYYYMMDDhhmmss.jsonl.gz
           if not m:
               raise SystemExit(f"no date in the Default Cards file name {stats['bulk_file']!r}")
           tag = "index-" + m.group(1)
