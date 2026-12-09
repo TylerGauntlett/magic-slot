@@ -3,7 +3,7 @@ id: T-0114
 title: Run the first release checks in CI: assumed values, unknown part IDs, the register and the guides
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
