@@ -20,7 +20,7 @@ import motion
 import params as P
 import pickplace
 from pickplace import Machine, Stop, T
-from twin import NO_TRIGGER, SAMPLES_EXCEED, KlipperError, MotionError, Twin
+from twin import HOME_NO_TRIGGER, NO_TRIGGER, SAMPLES_EXCEED, KlipperError, MotionError, Twin
 
 A, B, C = 19, 20, 21             # storage pockets on the top level, beside the trays and the station: no level change
 INPUT, OUTPUT, REJECT, S1, S2 = 10, 11, 12, 8, 9      # feed, retrieved and reject trays; scratch (ICD-01 section 3)
@@ -1687,6 +1687,218 @@ def test_no_answer_to_the_confirming_touch_ends_in_fault_with_both_pockets_suspe
     assert m.fault_cleared() is None and m.state == "IDLE"
     m.reverify(B); m.reverify(A)
     assert m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+# ---- the wall's columns (ADR-0027 sections 6 and 7, T-0170; STATE_MACHINE.md section 11) -----------------------------
+
+import wall  # noqa: E402
+
+
+def by_column(columns=3, cards=(), noise=0.0, calibrated=None):
+    """A machine on a wall numbered by column (ADR-0027, ICD-01 section 2), the enclosed layout renumbered for it."""
+    w = P.Wall(columns, "column")
+    twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT, wall=w)
+    feed = w.from_icd01(INPUT)
+    twin.load(feed, list(reversed(cards)))
+    asked = [] if calibrated is None else calibrated
+    m = Machine(twin, calibrate=asked.append)
+    return twin, m, w, feed
+
+
+def placement(m):
+    return dict(m.db.execute("SELECT card_id, pocket_id FROM placement"))
+
+
+def change_wall(twin, m, act):
+    """A person adds or takes a column (ADR-0027 section 3): the retriever parked, the cap off, the cover loop open."""
+    m.add_column()
+    m.cover_opened()
+    out = act()
+    return out, m.cover_closed()
+
+
+def test_start_up_counts_the_columns_and_carries_on_when_they_match():
+    twin, m = setup([])
+    assert m.trace[:2] == [("BOOT", "journal_empty", "WALL"), ("WALL", "wall_counted", "IDLE")]
+    assert m.wall_notice["event"] == "first" and m.wall_known and twin.events[-1][0] == "measure_wall"
+    for n, pockets in ((2, 17), (3, 29), (4, 41)):                # ADR-0027 section 7
+        _, mw, _, _ = by_column(n)
+        status = mw.wall_status()
+        assert status["columns"] == n and status["capacity"]["storage_pockets"] == pockets
+        assert status["capacity"]["cards"] == 100 * pockets and status["capacity"]["planned"] == int(85 * pockets)
+        assert [c["state"] for c in status["column_states"]] == ["ready"] * n
+        assert mw.count_wall()["event"] == "same" and mw.trace[-2:] == [("IDLE", "count_wall", "WALL"), ("WALL", "wall_counted", "IDLE")]
+
+
+def test_the_service_counts_as_the_twin_and_the_adr_do():
+    for travel in [None, 420.0, 427.9, 428.1, 438.0, 448.0, 448.2, 546.0, 654.25, 870.0, 880.5, 1086.0, 1300.0]:
+        try:
+            want = P.columns_from_travel(travel)
+        except ValueError:
+            want = None
+        try:
+            got = wall.columns_from_travel(travel)
+        except wall.WallError:
+            got = None
+        assert got == want, travel
+    assert [wall.pocket_id(c, k, r, lv) for c, k, r, lv in [(0, 0, 0, 0), (1, 2, 1, 1), (3, 2, 1, 1)]] == \
+           [P.Wall(4, "column").pocket_id(3 * c + k, r, lv) for c, k, r, lv in [(0, 0, 0, 0), (1, 2, 1, 1), (3, 2, 1, 1)]]
+
+
+def test_adding_a_column_keeps_every_filed_card_at_its_id():
+    asked = []
+    twin, m, w, feed = by_column(3, ["a", "b", "c"], calibrated=asked)
+    early, late = w.pocket_id(3, 0, 1), w.pocket_id(7, 1, 0)     # column 1 top, column 2 bottom
+    m.intake(early), m.intake(late), m.intake(late)
+    before, ids = placement(m), sorted(p.pocket_id for p in twin.pockets.values())
+    _, notice = change_wall(twin, m, twin.add_column)
+    assert notice["event"] == "more" and notice["added"] == [3] and placement(m) == before
+    assert sorted(p.pocket_id for p in twin.pockets.values())[:len(ids)] == ids    # the twin agrees: nothing renumbered
+    assert asked == [sorted(wall.column_pockets(3) + wall.third_pockets(2))]     # ADR-0027 Amendment 1
+    assert ("WALL", "columns_checked", "IDLE") in m.trace and wall.states(m.db)[3] == "ready" and m.suspect == set()
+    status = m.wall_status()
+    assert status["columns"] == 4 and status["capacity"]["storage_pockets"] == 41 and status["capacity"]["filed"] == 3
+    twin.load(feed, ["d"])
+    assert m.intake(48)["dst"] == 48 and catalog.diff(twin, m.db) == {}
+
+
+def test_a_new_column_that_is_not_bare_leaves_that_pocket_suspect():
+    twin, m, w, _ = by_column(2)
+    def add_with_a_card():
+        twin.add_column()
+        twin.load(30, ["stray"])                                  # column 2, someone's card left in the new bin
+    change_wall(twin, m, add_with_a_card)
+    assert m.suspect == {30} and m.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = 30").fetchone()[0] == "wall_changed"
+    assert wall.states(m.db)[2] == "ready" and m.wall_status()["capacity"]["storage_pockets"] == 29
+
+
+def test_until_a_new_column_is_checked_nothing_is_filed_there():
+    twin, m, w, feed = by_column(2, ["a"])
+    m.add_column()
+    m.cover_opened()
+    twin.add_column()
+    m.must_home = True
+    m.count_wall()                                                # counted, not yet checked (no cover_closed job)
+    assert wall.states(m.db)[2] == "uncalibrated" and 25 in m.unusable
+    with pytest.raises(Stop) as stop:
+        m.intake(25)
+    assert stop.value.kind == "column" and m.trace[-1] == ("IDLE", "refused_column", "IDLE")
+    assert m.wall_status()["capacity"]["storage_pockets"] == 17
+    m.check_columns()
+    assert m.intake(25)["dst"] == 25 and catalog.diff(twin, m.db) == {}
+
+
+def test_a_column_taken_off_keeps_its_cards_as_not_connected_and_takes_them_back():
+    twin, m, w, feed = by_column(3, ["a", "b"])
+    far = w.pocket_id(8, 0, 1)                                    # column 2
+    m.intake(far), m.intake(far)
+    before = placement(m)
+    taken, notice = change_wall(twin, m, twin.remove_column)
+    assert notice["absent"] == [2] and notice["ask_which"] == [] and placement(m) == before   # nothing dropped
+    assert wall.states(m.db)[2] == "absent" and far in m.unusable
+    status = m.wall_status()
+    assert status["columns"] == 2 and status["not_connected"] == 2 and status["capacity"]["storage_pockets"] == 17
+    with pytest.raises(Stop) as stop:
+        m.transfer(far, w.pocket_id(3, 0, 1), force=True)        # not even a forced move
+    assert stop.value.kind == "column" and m.trace[-1] == ("IDLE", "refused_column", "IDLE")
+    _, notice = change_wall(twin, m, lambda: twin.add_column(taken))
+    assert notice["returned"] == [2] and wall.states(m.db)[2] == "ready" and m.suspect == set()
+    assert placement(m) == before and catalog.diff(twin, m.db) == {}
+
+
+def test_a_middle_column_taken_is_asked_for_and_the_catalog_follows():
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    two, three = w.pocket_id(6, 0, 1), w.pocket_id(9, 0, 1)       # same pocket of columns 2 and 3
+    m.intake(two), m.intake(three), m.intake(three)
+    taken, notice = change_wall(twin, m, lambda: twin.remove_column(2))
+    assert notice["absent"] == [3] and notice["ask_which"] == [2, 3]
+    assert set(wall.column_pockets(2)) <= m.suspect and m.wall_status()["ask_which"] == [2, 3]
+    moved = m.column_answer("taken", 2)
+    assert moved == wall.column_pockets(2)
+    assert [r[0] for r in m.db.execute("SELECT reason FROM move_log WHERE kind = 'correction'")] == ["column_shift"] * 4
+    assert m.check_columns() == [] and m.suspect == set()
+    assert catalog.diff(twin, m.db) == {} and m.wall_status()["not_connected"] == 1   # card "a" waits in the absent end
+    change_wall(twin, m, lambda: twin.add_column(taken))         # put back at the right-hand end (ADR-0027 section 3)
+    assert wall.states(m.db)[3] == "ready" and m.suspect == set() and catalog.diff(twin, m.db) == {}
+
+
+def test_a_column_gone_for_good_makes_its_cards_missing_and_its_place_new_again():
+    twin, m, w, feed = by_column(3, ["a"])
+    far = w.pocket_id(8, 1, 0)
+    m.intake(far)
+    change_wall(twin, m, twin.remove_column)
+    gone = m.column_answer("gone")
+    assert len(gone) == 1 and m.db.execute("SELECT reason FROM missing").fetchall() == [("column_gone",)]
+    assert wall.states(m.db)[2] == "gone" and m.wall_status()["columns"] == 2
+    _, notice = change_wall(twin, m, twin.add_column)             # a new, empty column in its place
+    assert notice["added"] == [2] and wall.states(m.db)[2] == "ready" and m.suspect == set()
+
+
+def test_a_column_emptied_by_the_service_comes_off_with_nothing_in_it():
+    twin, m, w, feed = by_column(3, ["a", "b", "c"])
+    far, near = w.pocket_id(8, 0, 1), w.pocket_id(6, 1, 0)        # two pockets of column 2
+    m.intake(far), m.intake(far), m.intake(near)
+    assert m.empty_column(2) == 3 and catalog.diff(twin, m.db) == {}
+    assert all(not m._count(p) for p in wall.column_pockets(2))
+    _, notice = change_wall(twin, m, twin.remove_column)
+    assert notice["absent"] == [2] and m.wall_status()["not_connected"] == 0
+    twin2, m2, w2, _ = by_column(3, ["a"])
+    m2.intake(w2.pocket_id(8, 0, 1))
+    for p in m2.db.execute("SELECT pocket_id FROM pocket WHERE role = 'storage' AND column_no < 2").fetchall():
+        m2._mark(p[0], "height_mismatch")                         # nowhere trusted to put the card
+    with pytest.raises(Stop) as stop:
+        m2.empty_column(2)
+    assert stop.value.kind == "wall_full" and catalog.diff(twin2, m2.db) == {}
+
+def test_a_wall_that_cannot_be_counted_ends_in_fault_until_it_can():
+    twin = Twin(params=P.Params(faults=P.FaultRates()), layout=P.ENCLOSED_LAYOUT)
+    twin.wall_closed = False                                      # the end cap is off: no trip (ADR-0027 section 6)
+    m = Machine(twin)
+    assert m.state == "FAULT" and m.fault == "wall_count" and m.trace[-1] == ("WALL", "wall_count", "FAULT") and m.wall_error
+    twin.wall_closed = True
+    m.fault_cleared()
+    assert m.state == "IDLE" and m.wall_known and m.trace[-1] == ("WALL", "wall_counted", "IDLE")
+    twin.seams_mm[0] = 15.0                                       # a joint 15 mm apart: no whole number of columns
+    m.cover_opened()
+    m.cover_closed()
+    assert m.state == "FAULT" and m.fault == "wall_count" and "whole number" in m.wall_error
+
+
+def test_a_change_of_width_on_a_catalog_numbered_by_row_is_a_fault():
+    twin = Twin(params=P.Params(faults=P.FaultRates()), layout=P.ENCLOSED_LAYOUT, wall=P.Wall(3, "row"))
+    m = Machine(twin)                                             # the twin's default until T-0177, and still offered
+    assert m.state == "IDLE"                                      # at its own width it carries on
+    change_wall(twin, m, twin.remove_column)
+    assert m.state == "FAULT" and m.fault == "wall_count" and "by row" in m.wall_error
+
+
+def test_a_home_or_a_count_that_fails_when_the_cover_closes_ends_in_fault():
+    twin, m, _, _ = by_column(3)
+    m.cover_opened()
+    twin.fail_next("home", HOME_NO_TRIGGER)
+    m.cover_closed()
+    assert m.state == "FAULT" and m.fault == "home_failed" and m.trace[-1] == ("WALL", "home_failed", "FAULT")
+    m.fault_cleared()
+    assert m.state == "IDLE" and m.wall_known
+    m.cover_opened()
+    def no_answer():
+        raise TimeoutError("Moonraker did not answer")
+    twin.measure_wall = no_answer
+    m.cover_closed()
+    assert m.state == "FAULT" and m.fault == "link_lost" and m.trace[-1] == ("WALL", "link_lost", "FAULT")
+
+
+def test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrated():
+    twin, m, _, _ = by_column(2)
+    m.add_column()
+    m.cover_opened()
+    twin.add_column()
+    m.must_home = True
+    m.count_wall()
+    twin.fail_next("goto_pocket", "E_NOT_HOMED")
+    m.check_columns()
+    assert ("WALL", "motion_error", "RECOVER") in m.trace and m.state == "IDLE" and wall.states(m.db)[2] == "uncalibrated"
+    assert m.check_columns() == [] and wall.states(m.db)[2] == "ready"
 
 
 # ---- the document and the model say the same thing ----------------------------------------------------------

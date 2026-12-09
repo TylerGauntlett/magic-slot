@@ -16,6 +16,7 @@ from twin import Twin
 
 ICD_TEXT = catalog.ICD.read_text()
 MODEL_SRC = Path(pickplace.__file__).read_text()
+WALL_SRC = Path(pickplace.__file__).with_name("wall.py").read_text()
 
 
 def icd_db() -> sqlite3.Connection:
@@ -70,9 +71,10 @@ def test_every_cause_the_model_writes_is_in_the_icd_and_the_reverse():
 
 def test_every_correction_reason_the_model_writes_is_listed_in_section_3_3():
     written = set(re.findall(r'"correction", [^)]*?, "(\w+)"', MODEL_SRC)) | set(re.findall(r"'correction', \?, \?, \?, '(\w+)'", MODEL_SRC))
+    written |= set(re.findall(r"'correction'[^'\n]*'(\w+)'", WALL_SRC))   # the wall's two, written by wall.py (T-0170)
     section = ICD_TEXT[ICD_TEXT.index("**Who writes a `correction`.**"):ICD_TEXT.index("Reference replay")]
     listed = set(re.findall(r"^\| `(\w+)` \|", section, re.M)) - {"reason"}
-    assert written == listed == {"double", "dropped", "removed_by_hand", "missing", "reverify", "found"}
+    assert written == listed == {"double", "dropped", "removed_by_hand", "missing", "reverify", "found", "column_shift", "column_gone"}
 
 
 def test_a_missing_card_is_found_again_or_written_off():
