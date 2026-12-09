@@ -3,13 +3,13 @@ id: T-0182
 title: Draw the trays and the input/output bin as ADR-0016 Amendment 4 now places them: lip, magnet seats, hidden switch, grub-screw nose
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/parts/, cad/assembly.py, cad/tests/, demo/, lanes/cad/findings/T-0182.md]
-claimed_by:
+claimed_by: R-20261209-1616-worker-T-0182
 ---
 
 ## Goal
