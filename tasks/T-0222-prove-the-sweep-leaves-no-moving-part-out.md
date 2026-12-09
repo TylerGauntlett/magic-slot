@@ -30,7 +30,7 @@ T-0135 (#239, merged) sweeps the retriever's drawn parts and its bought parts ag
 - [ ] `press()` no longer sweeps a 1.5 mm tray-release press (the pop is gone since T-0165), or the finding says which decision still needs it; agree it with what T-0182 has merged
 - [ ] `collide.json` carries the counts of moving boxes, obstacles (bought parts counted apart) and accepted exceptions with their owner tasks, so `meta/order_point.py` can read OP-6 from the run; say in the finding what qa must change to read it (do not edit `meta/`)
 - [ ] OP-6 stays unmet while `ACCEPTED` is not empty: the sweep's summary says so in one line
-- [ ] `pytest simulation/blueprint` passes and the `collide` job stays under 5 minutes (it took 2 min 59 s on #239); then set its timeout back from 8 to 5 or say why not (`.github/workflows/demo.yml` is not in `outputs`: propose the one line)
+- [ ] `pytest simulation/blueprint` passes and the `collide` job stays under 5 minutes (4 min 44 s on the merged head: sweep 156 s, tests 56 s, set-up the rest; 2 min 59 s on the run before); set its timeout back from 8 to 5 only if the margin is real, or say why not (`.github/workflows/demo.yml` is not in `outputs`: propose the one line)
 - [ ] Every number that matters carries an evidence tag in one of the allowed forms (T-0135 used `[measured locally]`)
 - [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
 
