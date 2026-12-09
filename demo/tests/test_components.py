@@ -93,7 +93,7 @@ def test_the_full_build_of_the_task_is_present():
               "cart-wheel-1", "cart-wheel-4", "lift-wheel-1", "lift-wheel-4"]
     rest = ["board", "pi", "camera", "light-strip-1", "light-strip-2", "pump", "valve", "vacuum-sensor", "cup", "brick",
             "w-mains", "dc-jack", "pi-supply", "x-home-switch", "y-home-switch", "z-home-switch", "cup-switch",
-            "tray-switch-28", "tray-switch-29", "tray-switch-30", "w-loop-track", "w-loop-mast", "w-loop-beam"]
+            "tray-switch-10", "tray-switch-11", "tray-switch-12", "w-loop-track", "w-loop-mast", "w-loop-beam"]
     assert not [i for i in motion + rest if i not in ids]
     # one register row per motor (T-0134): the lift's 17HS19 (S-026), the track's 17HS15 (S-047, ADR-0027), the reach's NEMA 11
     assert [ids[m]["bom_id"] for m in ("lift-motor", "track-motor", "reach-motor")] == ["S-026", "S-047", "S-048"]

@@ -1418,9 +1418,9 @@
    }
   },
   {
-   "id": "tray-switch-28",
+   "id": "tray-switch-10",
    "bom_id": "S-015",
-   "name": "Tray seated switch, tray 28",
+   "name": "Tray seated switch, tray 10",
    "lane": "elec",
    "category": "switches",
    "shape": "box",
@@ -1452,14 +1452,14 @@
    "model": "d2f_01fl",
    "moved_by": {
     "by": "slide",
-    "tray": "28",
+    "tray": "10",
     "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
    }
   },
   {
-   "id": "tray-switch-29",
+   "id": "tray-switch-11",
    "bom_id": "S-015",
-   "name": "Tray seated switch, tray 29",
+   "name": "Tray seated switch, tray 11",
    "lane": "elec",
    "category": "switches",
    "shape": "box",
@@ -1491,14 +1491,14 @@
    "model": "d2f_01fl",
    "moved_by": {
     "by": "slide",
-    "tray": "29",
+    "tray": "11",
     "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
    }
   },
   {
-   "id": "tray-switch-30",
+   "id": "tray-switch-12",
    "bom_id": "S-015",
-   "name": "Tray seated switch, tray 30",
+   "name": "Tray seated switch, tray 12",
    "lane": "elec",
    "category": "switches",
    "shape": "box",
@@ -1530,7 +1530,7 @@
    "model": "d2f_01fl",
    "moved_by": {
     "by": "slide",
-    "tray": "30",
+    "tray": "12",
     "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
    }
   },
@@ -2813,9 +2813,9 @@
    "tail": null,
    "connects_to": [
     "pi",
-    "tray-switch-28",
-    "tray-switch-29",
-    "tray-switch-30"
+    "tray-switch-10",
+    "tray-switch-11",
+    "tray-switch-12"
    ],
    "carries": [],
    "fidelity": "concept",

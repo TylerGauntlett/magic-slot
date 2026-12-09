@@ -170,7 +170,14 @@ SEAM_TOLERANCE_MM = 0.45       # [derived from assumed] what one joint adds to t
                                # touch with a gap of 0 to 0.3 mm (ADR-0027 section 2) and the tooth spacing across a joint is within
                                # +/-0.15 mm (section 1). Print scale does not enter: the rack is printed with its base, so a short base has
                                # short teeth and the step count to its far end is unchanged. B-006 measures both
-RACK_BACKLASH_MM = 0.25        # [assumed] ADR-0027 section 1: the switch is met driving right, the same side as every arrival, so it adds once
+RACK_BACKLASH_MM = 0.45        # [derived from assumed] ADR-0027 Amendment 1 (section 1, "Pinion to rack distance"): drawn in, so that a seam
+                               # 0.15 mm out cannot bind; was 0.25 before T-0177. The switch is met driving right, the same side as every
+                               # arrival, so it adds once to the travel MEASURE_WALL reads
+RACK_BACKLASH_RANGE_MM = (0.20, 0.70)   # [derived from assumed] same row: centre distance +/-0.2 and the riding motor's mount +/-0.14 move it
+                               # +/-0.25 about the drawn value. B-006 (proposed) measures it; test_wall_width.py counts at both ends
+PINION_AHEAD_MM = 85.85        # [derived] ICD-01 section 6, lanes/mech/section_check.py `TM_XC`: the track motor's axis, and the pinion on
+                               # it, is this far to the right of the mast centre (the cup's X). So a bin column's third pocket is
+                               # reached with the pinion already on the next base's rack (ADR-0027 Amendment 1)
 NUMBERINGS = ("column", "row") # "column": ICD-01 section 2 (ADR-0027 section 6), `12 x column + 6 x level + 3 x row + k + 1`: a new column
                                # adds 12 ids at the end and every pocket keeps its own. The machine's only numbering since T-0177.
                                # "row": row by row along the whole wall, what ICD-01 carried before T-0166. Nothing outside
@@ -251,6 +258,15 @@ class Wall:
 
 
 MVP_WALL = Wall()                      # 3 columns, numbered by column: what `Twin()` builds when told nothing
+
+
+def rack_under_pinion(x_mm: float) -> int:
+    """Which rack the pinion is on with the cup at track position `x_mm` (motion frame): 0 is the first column's base,
+    j the base of column j, and the wall's column count the stub in the end cap. The well, and the first two pockets
+    of column j, are on rack j; its third pocket is on rack j + 1 (ADR-0027 Amendment 1: "which rack a pocket is
+    placed from") [derived from PINION_AHEAD_MM]."""
+    x_bin = x_mm - (WELL_TO_FIRST_COLUMN_MM - PITCH_X_MM / 2)        # ICD-01 section 1: the well centre is at X_bin -37
+    return max(0, int((x_bin + PINION_AHEAD_MM) // COLUMN_WIDTH_MM))
 
 
 def columns_from_travel(travel_mm: float | None) -> int:

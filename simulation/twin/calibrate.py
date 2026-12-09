@@ -218,6 +218,8 @@ class Job:
             fitted = sum(p not in trays for p in ids) >= 3
             for p in ids:                 # judgment call (finding T-0131): the bin's fit, not the pocket's own reading,
                 self.rec.offsets[p] = fit(p) if fitted and p not in trays else meas[p]   # since Y rests on one wall
+                if max(map(abs, self.rec.offsets[p])) > P.MAX_POCKET_OFFSET_MM:   # the fit can pass the limit where no reading
+                    raise CalibrationStopped(p, f"the fitted offset {self.rec.offsets[p]} is past +-{P.MAX_POCKET_OFFSET_MM} mm")   # did (T-0177)
             for p in self.station_in(b):
                 self.rec.offsets[p] = fit(p)
                 if max(map(abs, self.rec.offsets[p])) > P.MAX_POCKET_OFFSET_MM:
@@ -315,7 +317,8 @@ def errors(twin: T.Twin, rec: Record) -> dict:
     out = {}
     for p, (dx, dy) in rec.offsets.items():
         mx, my = twin.misplaced.get(p, (0.0, 0.0))
-        out[p] = math.hypot(dx - mx, dy - my)
+        x = P.WELL_TO_FIRST_COLUMN_MM + twin.wall.position(p)[0] * P.PITCH_X_MM + dx
+        out[p] = math.hypot(dx - mx - twin.seam_shift_mm(x), dy - my)   # the cart stops short by what the joints add (T-0177)
     return out
 
 

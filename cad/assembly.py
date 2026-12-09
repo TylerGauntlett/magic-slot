@@ -388,23 +388,25 @@ def _follower(R):
 
 
 def pockets(B, P):
-    """Where each grid position's pile sits, from the drawn bins: numbered as ICD-01 section 2 (level, row, column;
-    row 0 is the rear row). Roles from the enclosed layout. A test holds this against `twin.default_pockets()`."""
-    cols = P.BLOCKS_WIDE * B.NX
+    """Where each grid position's pile sits, from the drawn bins: numbered as ICD-01 section 2, by column
+    (`12 x column + 6 x level + 3 x row + k + 1`, T-0177; row 0 is the rear row), in id order. Roles from the enclosed
+    layout. A test holds this against `twin.default_pockets()`."""
     tray_ids = {pid: i for i, pid in enumerate(P.TRAY_POCKETS)}
-    out, pid = [], 1
-    for level in range(P.BLOCKS_HIGH):
-        for row in range(B.NY):
-            for col in range(cols):
-                on_tray = pid in tray_ids
-                role = "station" if pid in P.STATION_POCKETS else P.ENCLOSED_ROLES.get(pid, "storage")
-                out.append({
-                    "id": pid, "label": f"L{level}-R{row}-C{col}", "role": role, "col": col, "row": row, "level": level,
-                    "centre_mm": [_r((col // B.NX) * B.W + B.POCKET_X[col % B.NX]), _r(B.POCKET_Y[B.NY - 1 - row])],
-                    "floor_z_mm": _r(level * B.H + (B.TRAY_DATUM if on_tray else B.FLOOR)),
-                    "bin": f"bin{col // B.NX}{level}", "tray": f"tray{tray_ids[pid]}" if on_tray else None,
-                })
-                pid += 1
+    out = []
+    for column in range(P.BLOCKS_WIDE):
+        for level in range(P.BLOCKS_HIGH):
+            for row in range(B.NY):
+                for k in range(B.NX):
+                    col = column * B.NX + k
+                    pid = P.BLOCKS_HIGH * B.NX * B.NY * column + B.NX * B.NY * level + B.NX * row + k + 1
+                    on_tray = pid in tray_ids
+                    role = "station" if pid in P.STATION_POCKETS else P.ENCLOSED_ROLES.get(pid, "storage")
+                    out.append({
+                        "id": pid, "label": f"L{level}-R{row}-C{col}", "role": role, "col": col, "row": row, "level": level,
+                        "centre_mm": [_r((col // B.NX) * B.W + B.POCKET_X[col % B.NX]), _r(B.POCKET_Y[B.NY - 1 - row])],
+                        "floor_z_mm": _r(level * B.H + (B.TRAY_DATUM if on_tray else B.FLOOR)),
+                        "bin": f"bin{col // B.NX}{level}", "tray": f"tray{tray_ids[pid]}" if on_tray else None,
+                    })
     return out
 
 

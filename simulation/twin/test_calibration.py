@@ -258,6 +258,43 @@ def test_after_calibration_the_firmware_goes_to_the_true_centres_at_the_true_hei
     assert rec.touches < 500 and t.offsets.keys() >= set(t.pockets)
 
 
+@pytest.mark.parametrize("columns", (2, 3, 4))
+@pytest.mark.parametrize("sign", (-1, 1))
+def test_the_job_takes_the_joints_errors_into_the_offsets_to_within_two_thirds_of_one(columns, sign):
+    """T-0177: every joint at the seam tolerance (0.45 mm, all the same way) on a wall otherwise as drawn. The cup stops
+    short by the joints the pinion has crossed (`Twin.seam_shift_mm`), and the job, which knows nothing of joints,
+    finds it as pocket offsets: after it the firmware goes to every pocket within 0.30 mm, two thirds of one joint's
+    error (0.225, half of it, at three and four columns; 0.29 at two, where the last column's third pocket has no
+    right-hand wall in reach). Not less than half, because the joint is crossed between a bin's second and third
+    pocket columns (inside the second pocket's own walls) and one fit per bin spreads that step over the bin. The
+    offsets it stores add up along the wall: the whole of ADR-0027's joints at four columns is 1.8 of the 3.0 mm
+    `SET_POCKET_OFFSET` takes, before any print error."""
+    seam = sign * P.SEAM_TOLERANCE_MM
+    t = twin(wall=P.Wall(columns))
+    t.seams_mm = [seam] * columns
+    rec = C.calibrate(t)
+    e = C.errors(t, rec)
+    station = t.layout.station[0]
+    worst = max(v for p, v in e.items() if p != station)
+    assert abs(seam) / 2 - 0.01 <= worst <= abs(seam) * 2 / 3 < WORST_MM
+    for p in t.pockets:
+        t.goto_pocket(p)
+        assert math.hypot(*t.xy_error_mm) <= worst + 0.001               # place_error 0: what is left is the calibration's
+    last = t.wall.pocket_id(3 * columns - 1, 0, 0)                       # the last column's third pocket: every joint behind it
+    assert t.offsets[last][0] == pytest.approx(columns * seam, abs=worst)
+    assert P.COLUMNS_MAX * P.SEAM_TOLERANCE_MM == pytest.approx(1.8) and 1.8 < P.MAX_POCKET_OFFSET_MM
+
+
+def test_a_fitted_offset_past_the_limit_stops_the_job_by_name():
+    """A bin's fit can put a pocket past +-3.0 mm where no single reading was (T-0177: joints of 1.1 mm at three columns
+    do it). The job stops as section 6 b step 5 says, naming the pocket; before, SET_POCKET_OFFSET's refusal escaped it."""
+    t = twin()
+    t.seams_mm = [1.1] * 3
+    with pytest.raises(C.CalibrationStopped) as stop:
+        C.calibrate(t)
+    assert stop.value.pocket_id in t.pockets and t.pockets[stop.value.pocket_id].column == 2
+
+
 def test_the_method_needs_the_bin_fit_and_the_lead_ins():
     """The bar must be able to fail: with the offsets left at zero the same walls are millimetres out."""
     t = twin(BASE, seed=1)

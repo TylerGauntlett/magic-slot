@@ -96,7 +96,7 @@ ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {
     **{("held card", f"tray-switch-{t}"): ("T-0182", "demo's concept seated tray switch (the pop of ADR-0016, gone since T-0165) "
                                                      "stands where a held card goes down onto a tray; T-0182 removes it and draws "
                                                      "the hidden switch (the springs went with T-0134)")
-       for t in (28, 29, 30)},
+       for t in (10, 11, 12)},
 }
 
 

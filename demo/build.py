@@ -65,7 +65,7 @@ DECK = [
 NAMES = dict(DECK)
 
 # Where each intake card is filed: some pockets get several so retrieval has to dig.
-FILE_TO = [26, 26, 26, 17, 17, 22, 33, 35, 26, 6]
+FILE_TO = [32, 32, 32, 29, 29, 19, 24, 35, 32, 15]   # ICD-01 section 2's ids, by column (T-0177): the same ten places as before
 RETRIEVE = ["llanowar-elves-m19", "cultivate-m21"]       # the first sits under three cards
 
 

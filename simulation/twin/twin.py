@@ -254,7 +254,11 @@ class Twin:
         self._forced: list[str] = []
         self._next_uid = 1
         self.seams_mm: list[float] = [0.0] * wall.columns   # ground truth: what each column's right-hand joint (the last: to the
-                                                             # cap) adds to the travel to the striker (tests set it; ADR-0027 section 2)
+                                                             # cap) adds, counted in rack teeth, to the travel to anything reached with
+                                                             # the pinion beyond it: the striker, and every pocket placed from a later
+                                                             # rack (`seam_shift_mm`; tests set it; ADR-0027 section 2 and Amendment 1)
+        self.backlash_mm = P.RACK_BACKLASH_MM                # ground truth: the rack's backlash as built (tests set it within
+                                                             # P.RACK_BACKLASH_RANGE_MM); read by MEASURE_WALL only, see `measure_wall`
         self.detached: list[dict] = []    # ground truth: columns taken off, with their cards (`remove_column`)
         self.wall_travel_mm: float | None = None   # what the last MEASURE_WALL read; None before one, or when nothing tripped
         self.state = "ready"              # Moonraker's /printer/info state (ICD-03 section 2): "ready" or "shutdown" (T-0100)
@@ -503,6 +507,12 @@ class Twin:
         self._moves((0.0, self.y_mm, P.BLOCKS_HIGH - 1))      # with the pump on, the travel rule draws the head back first
         self.at, self.at_station, self.over_pocket, self.x_mm, self.level = None, False, False, 0.0, P.BLOCKS_HIGH - 1
 
+    def seam_shift_mm(self, x_mm: float) -> float:
+        """Ground truth: how far short of the commanded track position `x_mm` the cart really stops, because the joints
+        the pinion has crossed to get there each put the next rack's teeth `seams_mm[j]` further on. Nothing at the well
+        or on the first column's first two pockets; joint j from column j's third pocket on (T-0177)."""
+        return sum(self.seams_mm[:P.rack_under_pinion(x_mm)])
+
     def goto_pocket(self, pocket_id: int) -> None:
         """Travel to the travel height above a pocket's calibrated centre (nominal plus its SET_POCKET_OFFSET), by
         way of the well when the pocket is on another level."""
@@ -515,8 +525,9 @@ class Twin:
         self._travel(pocket.xyz[0] + dx, pocket.xyz[1] + dy, pocket.level, pocket_id)
         self.at, self.at_station, self.over_pocket = pocket_id, False, True
         e = self.params.place_error_mm
-        mx, my = self.misplaced.get(pocket_id, (0.0, 0.0))     # the pocket really is here; the head went to nominal + offset
-        self.xy_error_mm = (self.rng.uniform(-e, e) + dx - mx, self.rng.uniform(-e, e) + dy - my)
+        mx, my = self.misplaced.get(pocket_id, (0.0, 0.0))     # the pocket really is here; the head went to nominal + offset,
+        short = self.seam_shift_mm(pocket.xyz[0] + dx)         # less what the joints under the pinion's path took (T-0177)
+        self.xy_error_mm = (self.rng.uniform(-e, e) + dx - mx - short, self.rng.uniform(-e, e) + dy - my)
 
     def goto_station(self) -> None:
         """Hold the cup over the photo station at the picture height (ADR-0013). The station is the grid position
@@ -603,7 +614,7 @@ class Twin:
             return self._probe_failed(TRIGGERED_PRIOR)
         mx, my = self.misplaced.get(pocket_id, (0.0, 0.0))
         inside = pocket.mouth_mm if pocket.lodged else len(pocket.stack) * P.CARD_THICKNESS_MM
-        height, _ = self.built.surface(pocket_id, x - (nx + mx), y - (ny + my), pocket.floor_mm + inside)
+        height, _ = self.built.surface(pocket_id, x - self.seam_shift_mm(x) - (nx + mx), y - (ny + my), pocket.floor_mm + inside)
         hit = round(P.travel_z(pocket.level) - P.LIFT_REACH_ABOVE_LEVEL_MM + height - P.POCKET_FLOOR_MM + self._bin_dz(pocket), 6)
         trips = fault != NO_TRIGGER and not self._draw("no_trigger")
         if trips and hit > start - 1e-9:                 # pressed already where the probe starts
@@ -654,7 +665,7 @@ class Twin:
         The head is drawn home along the beam first and the lift stays at its level. Refused like any travel before
         HOME or with the head down, and with the pump on (`E_CARD_HELD`, as TRAY_RELEASE): the ADR runs it after HOME
         with an empty cup. Ground truth: the striker sits at the wall's nominal travel plus the gap, plus what every
-        joint adds (`seams_mm`) and the rack's backlash, met from the same side every time."""
+        joint adds (`seams_mm`) and the rack's backlash (`backlash_mm`), met from the same side every time."""
         self._command("measure_wall")
         self._need_ready_to_travel()
         if self.pump:
@@ -663,7 +674,7 @@ class Twin:
         self._moves((0.0, 0.0, self.level))                       # to the well, head home: ordinary travel
         self.x_mm, self.y_mm = 0.0, 0.0
         self.at, self.at_station, self.over_pocket = None, False, False
-        truth = (self.wall.striker_travel_mm + sum(self.seams_mm) + P.RACK_BACKLASH_MM) if self.wall_closed else None
+        truth = (self.wall.striker_travel_mm + sum(self.seams_mm) + self.backlash_mm) if self.wall_closed else None
         limit = P.Wall(P.COLUMNS_MAX).striker_travel_mm + P.WALL_SEARCH_MARGIN_MM
         run = truth if truth is not None and truth <= limit else limit
         self._charge("track", M.move_s(dx=run, feed=lim.homing_speed_x) + M.move_s(dx=run))   # out slowly, back at speed
