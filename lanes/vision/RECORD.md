@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261209-1540-synth, 2026-12-09).** Merged: T-0209. **The index is a GitHub Release: `index-20261204`** (asset `index.npz`, 10,854,752 bytes; 102,848 faces of 101,510 printings; format 1, hash version 1), made by the `publish` job of `vision-index.yml`, the only job with `contents: write`. Review downloaded the asset and reproduced the sha256 the job logged; nothing in the workflow deletes or replaces a release; a second dispatch left the tag alone. The tag carries the Default Cards file's date, as ICD-06 section 5 names it. Defects (publish on by default with no gate, token scope, an empty digest passing): T-0185, amended. fw's T-0212 can fetch it now. T-0160 is in progress.
+
 > **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0108. ICD-06 gains section 1a (the station background: matte mid-grey, median 110 to 170) and section 5 (the index is published as a GitHub Release, fetched by the Pi, updated when the user asks). No release exists yet: T-0209, priority 1, before the artifact expires on 2027-03-04. Section 1 still carries the old station and 1a's band limit disagrees with ADR-0013 Amendment 1: T-0208.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make

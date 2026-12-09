@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261209-1540-synth, 2026-12-09).** Merged: T-0134 (the note below is the worker's). Review counted from the built page: 55 bought parts and 22 runs; 35 placed from cad (32 designed, 3 concept); 11 conflicts; 21 models; every `bom_id` matches its register row's description. Stale words it left on the page (a conflict entry naming the deleted tray springs, `w-track-motor` still S-026, two "No BOM row" notes): T-0218. T-0135 (the sweep with bought parts) is in progress.
+
 > **Status note (R-20261209-1450-worker-T-0134, 2026-12-09).** Counts corrected to the page at this commit (the review
 > of T-0110 asked for 28 / 31 / 18; three merges since moved them: the figures below are today's, from `build.py`). The
 > cable chains now lie in the rooms cad gives them, and nothing is stated in two places any more. Every drawn part with a

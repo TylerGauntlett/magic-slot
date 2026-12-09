@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261209-1540-synth, 2026-12-09).** Merged: T-0138 (`python3 meta/order_point.py` prints OP-1 to OP-14: today 1 met, 9 not met, 4 by hand; the hand-started `order point` workflow runs nine gate workflows at one commit on a throwaway branch; `release_checks.py` closes the case, file-type and ID-swap gaps; OP-8 reads met only on three conditions; the cold read's procedure is in this report) and T-0211 (resumable runs, ADR-0028; merged by Tyler through a human-assist session, #232, not reviewed by a synthesizer). **Review of T-0138 found five ways a line can read `met` wrongly (OP-3, OP-4, OP-5, OP-6, OP-8, OP-13) and the kept dispatch path has never run: T-0215, priority 1. The order point is not declared from the script until it merges.** Left: T-0215, T-0146, T-0161.
+
 > **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0107 (the lock: tests in CI, a 2 h window for a worker that never got past its claim, `pick` refuses at the review cap, run ids carry the task id, a heartbeat rule for the synthesizer) and T-0114 (`release checks` on every pull request: assumed values under `release/` at 16, one unknown part ID, task records; OP-8 to OP-11 reported, none met). Left: T-0138, T-0146, T-0161, T-0211.
 
 > **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0113. Three pass marks that could not work are restated (TH-H4 as a ten-touch mean, 0.06 mm; TH-R2b at 25 of 40; TH-H2's band as a three-sample touch, valid after T-0137); TH-H5, TH-J1 and TH-V1 are new; the gate table follows ADR-0023. Two slips in this report were corrected by the synthesizer (a stray table row; the shelf figure now B-005's 0.07 mm).
