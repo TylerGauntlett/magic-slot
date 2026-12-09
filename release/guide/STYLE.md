@@ -124,3 +124,28 @@ Each guide starts with one status line, and it is one of:
 | `Draft` | Steps written from the design; not yet followed on hardware |
 | `Built once` | Followed by Tyler on the first build; stumbles fixed |
 | `Released` | Cold-read passed; no `[assumed]`, no `OPEN`, no unallocated part |
+
+## How the guides reach the reader
+
+Decided in T-0116 (`lanes/docs/RECORD.md`, decision 4). **The Markdown files in this folder are the source; what the
+reader opens is a web page per guide, built from them by CI**, with the pictures in place, published beside the 3D
+demo on the project's site and shipped in the release bundle for reading offline. The same page prints from the
+browser, so there is no separate PDF. The user manual is the same page; the Pi keeps a copy from the release it
+was installed from, and the app's help link opens that copy, so it works with no internet.
+
+What that means when writing a guide and rendering its pictures:
+
+| Subject | Rule | Tag |
+| --- | --- | --- |
+| Markdown | Plain Markdown plus pipe tables (Python-Markdown with its `tables` extension, which ships with the library). No raw HTML, no footnotes, no other extension | tables: [verified: https://python-markdown.github.io/extensions/tables, 2026-12-09, "This extension is included in the standard Markdown library"] |
+| Where a picture goes | Nowhere in the Markdown: the **Picture** field names the file in code type, and the build puts the image under the step's heading, with the field's reason as its alt text. So the Markdown read on GitHub shows no broken image, and pictures are never committed (they are rendered, like the README's) | build rule, chosen here |
+| Picture size | PNG, 1200 × 900 px: a 600 × 450 view rendered at scale 2. Shown at the page's full width on a phone, at most 600 px wide on a laptop, 120 mm wide on paper | [assumed]: chosen here; phones 360 to 430 px wide are taken as the narrow case |
+| Picture weight | At most 250 KB each, so a whole guide loads on a phone signal | [assumed] |
+| Picture content | No words, numbers or arrows drawn in: the step says it. White background; the new part in one colour, everything else grey, from where the builder stands | so a picture never disagrees with its step's text |
+| Links | Only relative links to files inside `release/` (the parts list, the print plan, another guide's chapter). No link into the rest of the repository (the cold read sees only `release/`). Shop links live in `release/bom/bom.csv`, not in a guide | cold read: `lanes/qa/RECORD.md`, decision 3 |
+| Step references | Written as plain text, "step 6.2"; the build turns each into a link to that step (anchor `#step-6-2`). Never a hand-written anchor | build rule, chosen here |
+| Page breaks (print) | A step never splits across pages (CSS `break-inside: avoid` on each step, which "avoids any break (page, column, or region)" inside the box); each chapter starts a new page | [verified: https://developer.mozilla.org/en/docs/Web/CSS/break-inside, stored copy of 2026-12-04, read 2026-12-09] |
+| Commands to type | In a code block alone on its line (rule above); the page gives the block a copy button | build rule, chosen here |
+
+**The first build's stumble log** is kept in `human/bench/` by step number (form in finding T-0116); a stumble is
+fixed in the Markdown, never in the built page.
