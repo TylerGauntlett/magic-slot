@@ -55,3 +55,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0167: T-0171 now waits on T-0192 (the assembly as starter plus add-on); the bases gained a rack curb, nothing moves → see `lanes/cad/findings/T-0167.md`
 - from T-0144: the page draws the screen while its text says 'no screen'; a false 'display_cable in the beam band' line is on the blueprint: amended into **T-0145** (now ready); read the display's mechanical drawing through CI (proposed, in T-0145's amendment) → see `lanes/cad/findings/T-0144.md`
 - from T-0094: ADR-0016's D5 bullet now says the tray switches are hidden in the lintel → see `lanes/mech/findings/T-0094.md`
+- from T-0168: the reach is drawn (155 instances of 72 parts); the placeholder `track_idler` lies 4.0 mm in the NEMA 11's path (T-0151 amended); the page turns the reach shaft by 40 until fw sets 32 (T-0201); `photo_station` and its frame go in `not_machine_parts` when T-0061 merges → see `lanes/cad/findings/T-0168.md`

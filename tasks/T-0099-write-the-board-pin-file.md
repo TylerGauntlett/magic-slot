@@ -3,7 +3,7 @@ id: T-0099
 title: Write the control board's pin file with the lights output, checked in CI
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: [T-0071, T-0072]
 needs: none
