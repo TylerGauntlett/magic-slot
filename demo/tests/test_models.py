@@ -82,11 +82,13 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(tmp_path, open_p
     o = open_page(tmp_path / "index.html")
     page, errors = o.page, o.errors
     assert errors == []
-    drawn = page.evaluate("partMeshes.filter(m => m.userData.model).map(m => [m.userData.comp.id, m.geometry.attributes.position.count / 3, !!m.userData.lever])")
-    assert len(drawn) == 9
-    for cid, tris, lever in drawn:
-        name = "d2f_01fl" if "switch" in cid else "s016_spring"
+    drawn = page.evaluate("partMeshes.filter(m => m.userData.model).map(m => [m.userData.comp.id, m.userData.comp.model, m.geometry.attributes.position.count / 3, !!m.userData.lever])")
+    by = {}
+    for cid, name, tris, lever in drawn:
+        by.setdefault(name, []).append(cid)
         assert tris == lm[name]["bodies"]["body"]["triangles"] and lever == (name == "d2f_01fl"), cid
+    # seven switches, two plunger springs, the T8 nut and the pinion (T-0151)
+    assert {k: len(v) for k, v in by.items()} == {"d2f_01fl": 7, "s016_spring": 2, "t8_nut": 1, "khk_ss1_20a": 1}
 
     def state(i):
         return page.evaluate(f"""(() => {{ go({i}, true); applyPose(to); const out = {{}};

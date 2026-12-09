@@ -205,17 +205,20 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path,
     assert k >= 0, "no frame of the session moves all three axes away from park"
     shafts = [i for i in placed if i.get("turns")]
     assert {i["turns"]["with"] for i in shafts} == {"X", "Y", "Z"}
+    def motor(inst):                     # a shaft's own motor; a coupler or screw, the motor of the shaft it is coupled to (T-0151)
+        return inst["turns"].get("coupled_to", inst["id"])[:-6]
+
     for inst in shafts:
         sense = inst["turns"]["sense"]
         assert sense["positive_travel"] in ("clockwise", "counter-clockwise") and sense["seen_from"] and "[assumed]" in sense["tag"]
         up = page.evaluate(f"""(() => {{ const m = instById['{inst['id']}'], b = new THREE.Box3().setFromObject(m),
-            body = new THREE.Box3().setFromObject(instById['{inst['id'][:-6]}']); return b.max.y > body.max.y; }})()""")
+            body = new THREE.Box3().setFromObject(instById['{motor(inst)}']); return b.max.y > body.max.y; }})()""")
         assert sense["positive_travel"] == ("counter-clockwise" if up else "clockwise"), inst["id"]   # about +z, seen from the tip
     for inst in shafts:
         got = page.evaluate(f"""(() => {{ const m = instById['{inst['id']}'], t = m.userData.inst.turns, dir = AXIS[t.with];
             const d = [to.x - PARK.x, to.y - PARK.y, to.z - PARK.z], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2];
             const want = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 2 * Math.PI * s / t.mm_per_turn);
-            const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()), body = new THREE.Box3().setFromObject(instById['{inst['id'][:-6]}']).getCenter(new THREE.Vector3());
+            const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()), body = new THREE.Box3().setFromObject(instById['{motor(inst)}']).getCenter(new THREE.Vector3());
             return [Math.abs(m.quaternion.dot(want)), c.x - body.x, c.z - body.z, s]; }})()""")
         assert got[0] == pytest.approx(1.0, abs=1e-6) and abs(got[1]) < 0.3 and abs(got[2]) < 0.3, inst["id"]   # still on its motor's axis
         assert abs(got[3]) > 1.0, inst["id"]                                  # its axis has moved in this frame: X, Y and Z alike

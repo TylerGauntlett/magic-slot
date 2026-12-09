@@ -172,7 +172,7 @@ def dress(parts, instances, solids):
         part["note"] = part["note"].split("; drawn as its envelope")[0] + f"; drawn as the real part, centred in the room the envelope gives it ({size[0]:g} mm across)"
         for inst in by_part[name]:
             p = inst["position_mm"]
-            inst["turns"] = {"with": axis, "mm_per_turn": turn[stepper], "about": [0, 0, 1],
+            inst["turns"] = {"with": axis, "mm_per_turn": turn[stepper], "about": [0, 0, 1], "coupled_to": "lift_motor_shaft",
                              "sense": {"positive_travel": "counter-clockwise", "seen_from": "above",
                                        "tag": "[assumed] the page's convention, the same as the lift motor's shaft it is coupled to"},
                              "through_mm": None if p is None else [_r(p[0] + lo[0] + size[0] / 2), _r(p[1] + lo[1] + size[1] / 2), 0.0],
