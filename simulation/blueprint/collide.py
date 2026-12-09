@@ -87,11 +87,11 @@ GUIDED = {            # checked for overlap, but run in the rail's slot by desig
 ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {
     ("drop_bracket", "base_umbilical"): ("T-0183", "cad's base umbilical placeholder lies in the trough the drop bracket and lift motor sweep "
                                                    "(T-0110: 14 mm); T-0183 draws what stands in the bases"),
-    ("lift-nut", "tower1"): ("mech (proposed in finding T-0151)",
+    ("lift-nut", "tower1"): ("T-0151",
                              "S-021 T8 nut (cad/bought/t8_nut.py, 25 mm long [assumed]) on cad's nut arm: along the screw there is "
                              "23.84 mm of room for it (coupler top z 9.0 to the upper tower segment's ledge at z 175.35, less "
                              "141.3 mm of travel and 1.2 mm of homing overshoot), so no seat on the arm clears both; at the top "
-                             "of travel its top reaches the ledge (T-0151)"),
+                             "of travel its top reaches the ledge. mech's fix is proposed in finding T-0151: re-point to its task"),
     **{("held card", f"tray-switch-{t}"): ("T-0182", "demo's concept seated tray switch (the pop of ADR-0016, gone since T-0165) "
                                                      "stands where a held card goes down onto a tray; T-0182 removes it and draws "
                                                      "the hidden switch (the springs went with T-0134)")
