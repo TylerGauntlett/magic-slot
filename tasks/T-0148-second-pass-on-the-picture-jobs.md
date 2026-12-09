@@ -3,13 +3,13 @@ id: T-0148
 title: Second pass on the picture jobs: split render from publish on main, bound the handover, pin actions by commit
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 3
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/demo.yml, .github/workflows/cad.yml, demo/publish_pictures.sh, demo/diff.py, demo/preview.py, lanes/demo/findings/T-0148.md]
-claimed_by:
+claimed_by: R-20261209-2210-worker-T-0148
 ---
 
 ## Goal
