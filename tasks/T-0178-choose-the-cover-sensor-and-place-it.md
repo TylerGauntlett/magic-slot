@@ -3,13 +3,13 @@ id: T-0178
 title: Choose the cover sensor and place it on every cover
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, docs/decisions/ADR-0005-controller-and-power.md, lanes/elec/findings/T-0178.md]
-claimed_by:
+claimed_by: R-20261209-2341-worker-T-0178
 ---
 
 ## Goal
