@@ -12,6 +12,10 @@ name: vision index
 #   - a pull request never downloads from Scryfall: it fetches the index artifact of the run that built it
 #     (INDEX_FROM_RUN, kept 90 days) and re-measures memory and search only. The full pass ran once, in run
 #     47404038115 (T-0074, 2026-12-04). A new pass, or a SMOKE_FACES sample, is `workflow_dispatch` only
+#   - the index's durable home is a GitHub Release, tag index-YYYYMMDD (ICD-06 section 5, T-0108, T-0209): the
+#     `publish` job turns a built index into one, either straight after a full build (full = true) or from the
+#     existing build's artifact (publish_only = true: no Scryfall request at all). It never replaces or deletes a
+#     release: a tag that exists is left as it is, and the previous release stays for one step back
 on:
   pull_request:
     paths: ["software/recognition/full_index.py", "software/recognition/recog.py", ".github/workflows/vision-index.yml"]
@@ -19,6 +23,14 @@ on:
     inputs:
       full:
         description: "Hash every printing (about 100,000 images, about an hour) if no index is cached"
+        type: boolean
+        default: true
+      publish_only:
+        description: "Build nothing: publish the existing build (INDEX_FROM_RUN's artifact) as a release"
+        type: boolean
+        default: false
+      publish:
+        description: "Publish a full build as release index-YYYYMMDD (never a smoke sample; never over an existing tag)"
         type: boolean
         default: true
 permissions:
@@ -31,6 +43,7 @@ env:
   SHARDS: 4
   SMOKE_FACES: 3000
   INDEX_FROM_RUN: "47404038115"     # the run that built the full index (T-0074); its `vision-index` artifact is reused
+  AUDIT_KEY: renumber-audit-v1      # must equal vision-real.yml's: the renumbered-set audit an index is checked under (T-0101)
   DATA: ${{ github.workspace }}/index-data
 jobs:
   remeasure:
@@ -46,8 +59,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Fetch the index the full pass built
+      - name: Fetch the newest index release (ICD-06 section 5)
+        id: rel
+        continue-on-error: true           # no release yet: fall back to the artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+                  --jq '[.[] | select(.tag_name | startswith("index-"))] | sort_by(.tag_name) | last | .tag_name // empty')
+          test -n "$tag"
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p index.npz -p index.json -D "$DATA"
+          echo "from=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag" >> "$GITHUB_OUTPUT"
+      - name: Otherwise fetch the index the full pass built
         id: dl
+        if: steps.rel.outcome != 'success'
         continue-on-error: true           # artifacts expire; then there is nothing to measure, which is not a failure of the change
         uses: actions/download-artifact@v4
         with:
@@ -55,21 +80,22 @@ jobs:
           run-id: ${{ env.INDEX_FROM_RUN }}
           github-token: ${{ github.token }}
           path: ${{ env.DATA }}
-      - name: Say so if the index has expired
-        if: steps.dl.outcome != 'success'
-        run: echo "::warning::The index artifact of run $INDEX_FROM_RUN is gone; re-build it with workflow_dispatch (full = true) and update INDEX_FROM_RUN."
+      - name: Say so if there is no index to measure
+        if: steps.rel.outcome != 'success' && steps.dl.outcome != 'success'
+        run: echo "::warning::No index-* release and the index artifact of run $INDEX_FROM_RUN is gone; re-build with workflow_dispatch (full = true)."
       - name: Measure memory and search
-        if: steps.dl.outcome == 'success'
+        if: steps.rel.outcome == 'success' || steps.dl.outcome == 'success'
         working-directory: software/recognition
+        env:
+          BUILT_BY: ${{ steps.rel.outputs.from || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, env.INDEX_FROM_RUN) }}
         run: |
           pip install -q numpy opencv-python-headless Pillow
-          python3 full_index.py memory --index "$DATA/index.npz" \
-            --built-by "${{ github.server_url }}/${{ github.repository }}/actions/runs/$INDEX_FROM_RUN" | tee "$RUNNER_TEMP/memory.md"
+          python3 full_index.py memory --index "$DATA/index.npz" --built-by "$BUILT_BY" | tee "$RUNNER_TEMP/memory.md"
           cat "$RUNNER_TEMP/memory.md" >> "$GITHUB_STEP_SUMMARY"
-          cat "$DATA/build.json"
+          cat "$DATA/index.json" 2>/dev/null || cat "$DATA/build.json"
   plan:
     name: list every printing
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && !inputs.publish_only
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
@@ -195,3 +221,110 @@ jobs:
             index.npz
             build.json
             plan-stats.json
+  publish:
+    name: publish the index as a release
+    # From this run's full build, or (publish_only) from the existing build's artifact. Never a smoke sample.
+    needs: [plan, report]
+    if: >-
+      always() && github.event_name == 'workflow_dispatch' && inputs.publish &&
+      (inputs.publish_only || (inputs.full && needs.report.result == 'success'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write                   # create the release; nothing else in this workflow can write
+      actions: read                     # read another run's artifact (publish_only)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PUB: ${{ github.workspace }}/publish
+    steps:
+      - name: Fetch the existing build's index (no Scryfall request)
+        if: inputs.publish_only
+        uses: actions/download-artifact@v4
+        with:
+          name: vision-index
+          run-id: ${{ env.INDEX_FROM_RUN }}
+          github-token: ${{ github.token }}
+          path: ${{ env.PUB }}
+      - name: Fetch this run's index
+        if: ${{ !inputs.publish_only }}
+        uses: actions/download-artifact@v4
+        with:
+          name: vision-index
+          path: ${{ env.PUB }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Write the manifest index.json and the release notes (ICD-06 section 5's fields)
+        id: man
+        working-directory: ${{ env.PUB }}
+        env:
+          SOURCE_RUN: ${{ inputs.publish_only && format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, env.INDEX_FROM_RUN) || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+          INDEX_KEY: ${{ env.INDEX_KEY }}
+        run: |
+          pip install -q numpy
+          python3 - <<'PY'
+          import hashlib, json, os, re
+          import numpy as np
+          stats = json.load(open("plan-stats.json"))
+          build = json.load(open("build.json"))
+          if stats.get("limit"):
+              raise SystemExit(f"plan-stats.json says limit={stats['limit']}: a smoke sample is never published")
+          m = re.search(r"-(\d{8})\d{6}\.", stats["bulk_file"])   # default-cards-YYYYMMDDhhmmss.jsonl.gz
+          if not m:
+              raise SystemExit(f"no date in the Default Cards file name {stats['bulk_file']!r}")
+          tag = "index-" + m.group(1)
+          z = np.load("index.npz", allow_pickle=False)
+          records = json.loads(str(z["records"]))
+          faces, hashes = len(records), z["hashes"]
+          if hashes.shape[0] != faces:
+              raise SystemExit(f"{hashes.shape[0]} hashes for {faces} records")
+          if faces != build["hashed"]:
+              raise SystemExit(f"index holds {faces} faces; build.json says {build['hashed']} were hashed")
+          printings = len({r["id"] for r in records})
+          names = len({r["name"] for r in records})
+          sha = hashlib.sha256(open("index.npz", "rb").read()).hexdigest()
+          hv = re.search(r"-v(\d+)$", os.environ["INDEX_KEY"])
+          manifest = {
+              "format": 1,                                   # recog.Index.save today: one JSON string of records
+              "hash_version": int(hv.group(1)) if hv else None,   # INDEX_KEY's -vN, bumped on a change to recog.hash_card
+              "bulk_file": stats["bulk_file"], "bulk_updated_at": stats.get("bulk_updated_at"),
+              "faces": faces, "printings": printings, "names": names,
+              "eligible_faces": stats.get("eligible_faces"), "failed_faces": build.get("failed"),
+              "sha256": sha, "bytes": os.path.getsize("index.npz"),
+              "audit": {"key": os.environ["AUDIT_KEY"],
+                        "result": "not re-run by the publish job; vision-real.yml audits recog.RENUMBERED_SETS under this key"},
+              "built_by_run": build.get("built_by_run") or os.environ["SOURCE_RUN"], "built_on": build.get("built_on"),
+              "published_by_run": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+              "base_release": None,                          # a full build; a monthly refresh names the release it built on
+          }
+          json.dump(manifest, open("index.json", "w"), indent=1)
+          open("notes.md", "w").write(
+              f"Recognition index built from Scryfall's `{stats['bulk_file']}` (Default Cards, updated {stats.get('bulk_updated_at')}).\n\n"
+              f"- **{printings:,} printings** ({faces:,} faces, {names:,} names) of English paper cards; "
+              f"{build.get('failed', 0)} of {stats.get('eligible_faces')} eligible faces could not be fetched\n"
+              f"- `index.npz` sha256 `{sha}` ({os.path.getsize('index.npz'):,} bytes); format {manifest['format']}, hash version {manifest['hash_version']}\n"
+              f"- Built by {manifest['built_by_run']}; published by {manifest['published_by_run']}\n"
+              f"- No images and no rules text: 256-bit hashes, Scryfall ids and the fields that tell printings apart (ICD-06 section 5)\n\n"
+              "The install fetches the newest release it can read and checks `sha256` against `index.json`. Previous releases are kept.\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as o:
+              o.write(f"tag={tag}\nsha={sha}\n")
+          print(json.dumps(manifest, indent=1))
+          PY
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Create the release (an existing tag is left alone; nothing is deleted)
+        working-directory: ${{ env.PUB }}
+        env:
+          TAG: ${{ steps.man.outputs.tag }}
+          SHA: ${{ steps.man.outputs.sha }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --silent 2>/dev/null; then
+            echo "::notice::Release $TAG exists; it is not replaced. A new index needs a newer Default Cards file."
+            exit 0
+          fi
+          gh release create "$TAG" index.npz index.json -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Recognition index $TAG" --notes-file notes.md
+          got=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | select(.name == "index.npz") | .digest')
+          echo "asset digest: $got"
+          if [ -n "$got" ] && [ "$got" != "sha256:$SHA" ]; then
+            echo "::error::the uploaded index.npz reads $got, not sha256:$SHA"; exit 1
+          fi
