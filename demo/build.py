@@ -780,7 +780,12 @@ def cad_box(ref: str, cad: dict):
     kind, _, name = ref.partition(":")
     if kind == "envelope" and name in cad["envelopes"]:
         env = cad["envelopes"][name]
-        return env["box"], env["rides"], "designed"          # drawn in cad/, checked by verify() and the collision sweep
+        # drawn in cad/, checked by verify() and the collision sweep. One place has one word (T-0134, judgment call): where
+        # cad's manifest registers the same room under an instance, its fidelity is the manifest's, so an envelope cad calls
+        # placeholder never makes a part `designed`; sizes inside a designed room may still be [assumed] (the size tag says so)
+        same = [i for i in cad["instances"].values() if i.get("box") and all(abs(a - b) <= TOL_MM for a, b in zip(i["box"], env["box"]))]
+        level = "concept" if any(i["fidelity"] != "designed" for i in same) else "designed"
+        return env["box"], env["rides"], level
     if kind == "instance" and (cad["instances"].get(name) or {}).get("box"):
         inst = cad["instances"][name]
         return inst["box"], RIDE_OF.get(tuple(inst["moves_with"] or ())), "designed" if inst["fidelity"] == "designed" else "concept"

@@ -33,10 +33,10 @@ def comps():
     return json.loads(build.COMPONENTS.read_text())
 
 
-def test_fifteen_switches_and_springs_name_a_model_and_pass():
+def test_seven_switches_and_two_springs_name_a_model_and_pass():
     c = comps()
     named = {e["id"]: e["model"] for e in c["components"] if e.get("model")}
-    assert sorted(named.values()).count("d2f_01fl") == 7 and sorted(named.values()).count("s016_spring") == 8
+    assert sorted(named.values()).count("d2f_01fl") == 7 and sorted(named.values()).count("s016_spring") == 2      # the plunger's; the tray springs went with the pop (T-0134)
     _, problems = build.loose_models(FOLDER, models(), c)
     assert problems == []
 
@@ -83,7 +83,7 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(tmp_path, open_p
     page, errors = o.page, o.errors
     assert errors == []
     drawn = page.evaluate("partMeshes.filter(m => m.userData.model).map(m => [m.userData.comp.id, m.geometry.attributes.position.count / 3, !!m.userData.lever])")
-    assert len(drawn) == 15
+    assert len(drawn) == 9
     for cid, tris, lever in drawn:
         name = "d2f_01fl" if "switch" in cid else "s016_spring"
         assert tris == lm[name]["bodies"]["body"]["triangles"] and lever == (name == "d2f_01fl"), cid
@@ -112,8 +112,6 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(tmp_path, open_p
     assert at_end[f"tray-switch-{out}"] == pytest.approx(free, abs=0.01)
     assert all(at_end[f"tray-switch-{t}"] == pytest.approx(pressed, abs=0.01) for t in ("28", "29", "30") if t != out)
     assert at_travel[f"tray-switch-{out}"] == pytest.approx(pressed, abs=0.01)
-    # plunger springs: 1 mm shorter on a stack (vertical: three's y); tray springs: at free length when their tray is out
+    # plunger springs: 1 mm shorter on a stack (vertical: three's y)
     assert at_travel["plunger-spring-1"][1] - at_touch["plunger-spring-1"][1] == pytest.approx(1.0, abs=0.05)
-    assert at_end[f"tray-spring-{out}-1"][2] == pytest.approx(lm["s016_spring"]["envelope_mm"][2], abs=0.1)
-    assert at_travel[f"tray-spring-{out}-1"][2] == pytest.approx(33.0, abs=0.1)
     assert errors == []

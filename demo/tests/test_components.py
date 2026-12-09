@@ -88,15 +88,22 @@ def test_positions_go_stale_when_the_twin_moves(monkeypatch):
 def test_the_full_build_of_the_task_is_present():
     doc = resolved()
     ids = {e["id"]: e for e in doc["components"] + doc["paths"]}
-    motion = ["track-motor", "lift-motor", "reach-motor", "track-belt", "track-pulley", "track-idler", "track-rail",
+    motion = ["track-motor", "lift-motor", "reach-motor", "track-belt", "track-pinion", "track-idler", "track-rail",
               "lift-screw", "lift-nut", "lift-coupler", "mast-column", "reach-belt", "reach-pulley", "reach-idler",
               "cart-wheel-1", "cart-wheel-4", "lift-wheel-1", "lift-wheel-4"]
     rest = ["board", "pi", "camera", "light-strip-1", "light-strip-2", "pump", "valve", "vacuum-sensor", "cup", "brick",
             "w-mains", "dc-jack", "pi-supply", "x-home-switch", "y-home-switch", "z-home-switch", "cup-switch",
             "tray-switch-28", "tray-switch-29", "tray-switch-30", "w-loop-track", "w-loop-mast", "w-loop-beam"]
     assert not [i for i in motion + rest if i not in ids]
-    assert sum(e.get("bom_id") == "S-026" and "points_mm" not in e for e in ids.values()) == 2      # two NEMA 17 steppers, and
-    assert "NEMA 11" in ids["reach-motor"]["name"]                    # the reach's NEMA 11 (ADR-0016 Amendment 3), no row yet
+    # one register row per motor (T-0134): the lift's 17HS19 (S-026), the track's 17HS15 (S-047, ADR-0027), the reach's NEMA 11
+    assert [ids[m]["bom_id"] for m in ("lift-motor", "track-motor", "reach-motor")] == ["S-026", "S-047", "S-048"]
+    assert sum(e.get("bom_id") == "S-026" and "points_mm" not in e for e in ids.values()) == 1
+    assert "NEMA 11" in ids["reach-motor"]["name"] and "17HS15" in ids["track-motor"]["name"]
+    # the rails and the mast name the bar they are cut from, the chains their chain, the switches their switch (T-0134)
+    assert {ids[i]["bom_id"] for i in ("track-rail", "top-guide-rail", "mast-column")} == {"S-023"}
+    assert {ids[i]["bom_id"] for i in ("w-loop-track", "w-loop-mast")} == {"S-039"}
+    assert {ids[i]["bom_id"] for i in ids if i.endswith("-switch")} == {"S-015"}
+    assert not [i for i in ids if i.startswith("tray-spring")]          # the tray pop is gone (T-0165): so are its springs
     assert ids["lift-motor"]["rides"] == "track" and ids["lift-nut"]["rides"] == "lift" and ids["cup"]["rides"] == "reach"
     assert ids["track-motor"]["rides"] is None and ids["brick"]["outside"]
     assert set(DOC["categories"]) == {"motion", "electronics", "power", "pneumatics", "light/camera", "switches", "wiring"}
@@ -209,7 +216,7 @@ def test_a_stale_snapshot_of_cad_is_caught():
 def tagged(entry_id, tag):
     doc = copy.deepcopy(DOC)
     next(e for e in doc["components"] + doc["paths"] if e["id"] == entry_id)["size_tag"] = tag
-    return build.tag_problems(doc, today="2026-12-05")
+    return build.tag_problems(doc, today="2026-12-09")       # the newest page read in the inventory (T-0134)
 
 
 def test_every_verified_tag_cites_a_page_and_a_date():
@@ -242,3 +249,37 @@ def test_the_counts_follow_the_opening_tag():
     assert stated, "lanes/demo/RECORD.md no longer states the tag counts in the agreed sentence"
     assert [int(g) for g in stated.groups()] == [c["verified"], sum(c.values()), c["assumed"]], \
         "lanes/demo/RECORD.md states other tag counts than demo/components.json has"
+
+
+# ---- the cable loops lie in the rooms cad gives them (T-0134) ----
+
+def test_a_loop_takes_its_place_from_cads_room_and_only_its_stated_stretch_must_lie_in_it():
+    doc = copy.deepcopy(DOC)
+    problems, _ = build.place_from_cad(doc, CAD)
+    assert problems == []
+    runs = {e["id"]: e for e in doc["paths"]}
+    assert runs["w-loop-track"]["fidelity"] == "concept"            # cad's base_umbilical is a placeholder
+    assert runs["w-loop-mast"]["fidelity"] == "designed"            # cad's mast_umbilical is a drawn envelope
+    for rid, stretch in (("w-loop-track", [2, 3]), ("w-loop-mast", [0, 3]), ("w-loop-beam", [0, 2])):
+        assert runs[rid]["cad"]["points"] == stretch
+    moved = copy.deepcopy(DOC)
+    next(e for e in moved["paths"] if e["id"] == "w-loop-mast")["points_mm"][1][1] = 200.0      # out of the room behind the screw
+    assert any("w-loop-mast: points" in p for p in build.place_from_cad(moved, CAD)[0])
+    feed = copy.deepcopy(DOC)
+    next(e for e in feed["paths"] if e["id"] == "w-loop-track")["points_mm"][0][1] = 50.0         # the feed may go anywhere
+    assert build.place_from_cad(feed, CAD)[0] == []
+    bad = copy.deepcopy(DOC)
+    next(e for e in bad["paths"] if e["id"] == "w-loop-beam")["cad"]["points"] = [2, 9]
+    assert any("is not a stretch" in p for p in build.place_from_cad(bad, CAD)[0])
+
+
+def test_an_envelope_cad_registers_as_a_placeholder_does_not_make_a_part_designed():
+    """T-0134 judgment call: one place, one word. A part in a retriever envelope is designed only while the manifest's
+    instance for that same room is designed."""
+    assert build.cad_box("envelope:coupler", CAD)[2] == "designed"
+    cad = copy.deepcopy(CAD)
+    cad["instances"]["coupler"]["fidelity"] = "placeholder"
+    assert build.cad_box("envelope:coupler", cad)[2] == "concept"
+    doc = copy.deepcopy(DOC)
+    build.place_from_cad(doc, cad)
+    assert next(e for e in doc["components"] if e["id"] == "lift-coupler")["fidelity"] == "concept"
