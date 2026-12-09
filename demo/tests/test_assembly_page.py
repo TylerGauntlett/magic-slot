@@ -123,7 +123,7 @@ def test_the_template_holds_no_part_geometry():
 
 
 def test_a_rotated_or_unknown_instance_fails_rather_than_being_drawn_wrong(tmp_path):
-    folder = without(tmp_path, "bin_key")
+    folder = without(tmp_path, "bin_clip")
     doc = json.loads((folder / "assembly.json").read_text())
     doc["instances"][0]["rotation_deg"] = [0, 0, 90]
     doc["instances"][1]["part"] = "nothing"
