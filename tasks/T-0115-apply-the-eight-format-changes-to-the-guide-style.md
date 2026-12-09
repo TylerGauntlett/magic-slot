@@ -3,7 +3,7 @@ id: T-0115
 title: Apply the eight format changes the first real chapters showed, and fix the guide checker
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

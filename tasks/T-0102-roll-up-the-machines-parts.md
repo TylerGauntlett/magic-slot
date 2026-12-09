@@ -3,7 +3,7 @@ id: T-0102
 title: Roll up every part of the finished machine into one total
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: [T-0086]
 needs: none
