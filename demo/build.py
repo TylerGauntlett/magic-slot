@@ -3,7 +3,7 @@
 
 Drives the machine twin (`simulation/twin`) through a scripted session — intake with a photo per card, a search,
 retrieval of a buried card (dig, deliver, restore), one injected missed pick that the controller recovers
-from, and the retrieved tray popped open — and records every twin command as a frame. Nothing is drawn that the
+from, and the retrieved tray pulled open — and records every twin command as a frame. Nothing is drawn that the
 twin did not do (ADR-0017 decision 2.4): `--check` fails on a frame that is not a twin command, a twin signal, a
 person's action on the twin, or the catalog search.
 
@@ -154,7 +154,7 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
 
     rec.phase, rec.note = "intake", "The feed tray is out, hanging off the front edge. You set a stack of cards on it; nothing to reach into"
     twin.load(ctl.input, [pid for pid, _ in reversed(DECK)])     # bottom first, so DECK[0] is on top
-    rec.note = "You push the tray shut; it latches, its switch closes and the machine starts filing"
+    rec.note = "You push the tray shut; its magnets pull it home, its switch closes and the machine starts filing"
     twin.push_tray(ctl.input)
     ids = {}
     for n, (printing, dst) in enumerate(zip([pid for pid, _ in DECK], FILE_TO)):
@@ -183,11 +183,9 @@ def run_session() -> tuple[list[dict], dict, C.Controller]:
         rec.note = (f"Retrieve {NAMES[printing]} from pocket {w['pocket']}: dig {w['above']} onto scratch, deliver to the retrieved tray, restore"
                     if w["above"] else f"Retrieve {NAMES[printing]}: on top of pocket {w['pocket']}, deliver to the retrieved tray")
         ctl.retrieve(ids[printing])
-    rec.note = ("Present the retrieved pile: the head presses the tray's latch release and the eject springs pop the tray "
-                f"{P.TRAY_POP_MM:.0f} mm out of the front face (ADR-0016). A twin command now, but mechanically unproven until "
-                "the bench measures the release force and the pop. In the MVP you press the tray face yourself")
-    ctl.present()
-    rec.note = f"You pull the tray out the rest of its {P.TRAY_EJECT_MM:.0f} mm on its runners: the whole pile is outside the machine"
+    rec.note = (f"Present the retrieved pile: you pull the retrieved tray by its lip. A magnet pair holds it shut (about 600 g "
+                f"to pull [derived, ADR-0016 Amendment 4]); it slides its {P.TRAY_EJECT_MM:.0f} mm out on its runners and the whole "
+                "pile is outside the machine. Nothing pops it: no springs, no release by the head")
     twin.pull_tray(ctl.output)
     rec.phase, rec.note = "done", "Session over: catalog and machine agree; the retrieved pile is waiting on its tray, outside the machine"
     twin.park()
@@ -1162,9 +1160,9 @@ def main() -> int:
             problems.append(f"{len(photos)} photo frames for {len(DECK)} cards")
         if not all(f["station"] and f["lit"] and frames[f["i"] - 2]["op"] == "goto_station" for f in photos):
             problems.append("a photo was taken away from the station, in the dark, or without stopping over the station first")
-        pops = [f for f in frames if f["op"] == "tray_release"]
-        if len(pops) != 1 or pops[0]["slide"] != {str(stats["output"]): P.TRAY_POP_MM}:
-            problems.append("the retrieved tray was not popped by exactly one tray_release command")
+        pulls = [f for f in frames if f["op"] == "pull" and f["slide"].get(str(stats["output"])) == P.TRAY_EJECT_MM]
+        if len(pulls) != 1 or any(f["op"] == "tray_release" for f in frames):
+            problems.append("the retrieved tray was not pulled out by a person exactly once, or the head released a tray (ADR-0016 Amendment 4: no pop)")
         if any(f["slide"] for f in frames if f["op"] in ("touch", "grip", "lift", "release")):
             problems.append("the head worked in a pocket while a tray was open")
         if stats["level_changes"] < 1:

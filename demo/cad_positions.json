@@ -283,6 +283,17 @@
     -8.0
    ],
    "rides": "track"
+  },
+  "z home switch": {
+   "box": [
+    -64.48,
+    180.0,
+    83.115,
+    -52.9,
+    194.0,
+    98.115
+   ],
+   "rides": "lift"
   }
  },
  "frame": "bin frame of ICD-01 as drawn: x along the wall from the left edge of the first storage bin, y from the front of the pocket block toward the back (front face at y = -3), z up from the underside of the bottom bins",
@@ -412,12 +423,12 @@
   },
   "beam_root": {
    "box": [
-    -57.0,
+    -62.88,
     180.0,
     53.115,
     -9.0,
     216.0,
-    91.615
+    96.415
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -1920,6 +1931,51 @@
    "note": "P-003 plunger: the cup and the tube's fitting screw into it; carries the switch ramp, the spring's tube and the two post legs; rises 4 mm, the switch trips at 1 mm",
    "part": "pick_head_plunger"
   },
+  "plug0": {
+   "box": [
+    55.15,
+    -3.0,
+    158.8,
+    68.35,
+    -1.5,
+    165.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_plug"
+  },
+  "plug1": {
+   "box": [
+    127.15,
+    -3.0,
+    158.8,
+    140.35,
+    -1.5,
+    165.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_plug"
+  },
+  "plug2": {
+   "box": [
+    199.15,
+    -3.0,
+    158.8,
+    212.35,
+    -1.5,
+    165.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_plug"
+  },
   "prop": {
    "box": null,
    "fidelity": "designed",
@@ -2438,11 +2494,11 @@
   "tray0": {
    "box": [
     1.15,
-    -3.0,
+    -7.0,
     103.2,
     70.85,
     155.65,
-    141.11
+    167.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -2455,11 +2511,11 @@
   "tray1": {
    "box": [
     73.15,
-    -3.0,
+    -7.0,
     103.2,
     142.85,
     155.65,
-    141.11
+    167.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -2472,11 +2528,11 @@
   "tray2": {
    "box": [
     145.15,
-    -3.0,
+    -7.0,
     103.2,
     214.85,
     155.65,
-    141.11
+    167.0
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -2486,101 +2542,56 @@
    "note": "",
    "part": "bin_tray"
   },
-  "tray_eject_spring00": {
-   "box": null,
-   "fidelity": "placeholder",
+  "tray_nose0": {
+   "box": [
+    62.85,
+    -4.775,
+    161.1,
+    64.45,
+    1.225,
+    162.7
+   ],
+   "fidelity": "designed",
    "kind": "bought",
-   "moves_with": null,
-   "note": "eject spring, two per tray (the head's spring, S-016); no drawn seat yet",
-   "part": "tray_eject_spring"
+   "moves_with": [
+    "TRAY"
+   ],
+   "note": "M2 x 6 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a 1 mm hex key: its point presses the seated switch's lever; set with a 0.25 mm feeler under the lip. Drawn at its 1.6 mm tapping size",
+   "part": "tray_nose"
   },
-  "tray_eject_spring01": {
-   "box": null,
-   "fidelity": "placeholder",
+  "tray_nose1": {
+   "box": [
+    134.85,
+    -4.775,
+    161.1,
+    136.45,
+    1.225,
+    162.7
+   ],
+   "fidelity": "designed",
    "kind": "bought",
-   "moves_with": null,
-   "note": "eject spring, two per tray (the head's spring, S-016); no drawn seat yet",
-   "part": "tray_eject_spring"
+   "moves_with": [
+    "TRAY"
+   ],
+   "note": "M2 x 6 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a 1 mm hex key: its point presses the seated switch's lever; set with a 0.25 mm feeler under the lip. Drawn at its 1.6 mm tapping size",
+   "part": "tray_nose"
   },
-  "tray_eject_spring10": {
-   "box": null,
-   "fidelity": "placeholder",
+  "tray_nose2": {
+   "box": [
+    206.85,
+    -4.775,
+    161.1,
+    208.45,
+    1.225,
+    162.7
+   ],
+   "fidelity": "designed",
    "kind": "bought",
-   "moves_with": null,
-   "note": "eject spring, two per tray (the head's spring, S-016); no drawn seat yet",
-   "part": "tray_eject_spring"
-  },
-  "tray_eject_spring11": {
-   "box": null,
-   "fidelity": "placeholder",
-   "kind": "bought",
-   "moves_with": null,
-   "note": "eject spring, two per tray (the head's spring, S-016); no drawn seat yet",
-   "part": "tray_eject_spring"
-  },
-  "tray_eject_spring20": {
-   "box": null,
-   "fidelity": "placeholder",
-   "kind": "bought",
-   "moves_with": null,
-   "note": "eject spring, two per tray (the head's spring, S-016); no drawn seat yet",
-   "part": "tray_eject_spring"
-  },
-  "tray_eject_spring21": {
-   "box": null,
-   "fidelity": "placeholder",
-   "kind": "bought",
-   "moves_with": null,
-   "note": "eject spring, two per tray (the head's spring, S-016); no drawn seat yet",
-   "part": "tray_eject_spring"
-  },
-  "tray_hook0": {
-   "box": null,
-   "fidelity": "placeholder",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "hook and release paddle at a tray's rear: the seat datum; no drawn seat yet",
-   "part": "tray_hook"
-  },
-  "tray_hook1": {
-   "box": null,
-   "fidelity": "placeholder",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "hook and release paddle at a tray's rear: the seat datum; no drawn seat yet",
-   "part": "tray_hook"
-  },
-  "tray_hook2": {
-   "box": null,
-   "fidelity": "placeholder",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "hook and release paddle at a tray's rear: the seat datum; no drawn seat yet",
-   "part": "tray_hook"
-  },
-  "tray_seated_switch0": {
-   "box": null,
-   "fidelity": "placeholder",
-   "kind": "bought",
-   "moves_with": null,
-   "note": "seated switch at the hook, one per tray (S-015 size [assumed]); no drawn seat yet",
-   "part": "tray_seated_switch"
-  },
-  "tray_seated_switch1": {
-   "box": null,
-   "fidelity": "placeholder",
-   "kind": "bought",
-   "moves_with": null,
-   "note": "seated switch at the hook, one per tray (S-015 size [assumed]); no drawn seat yet",
-   "part": "tray_seated_switch"
-  },
-  "tray_seated_switch2": {
-   "box": null,
-   "fidelity": "placeholder",
-   "kind": "bought",
-   "moves_with": null,
-   "note": "seated switch at the hook, one per tray (S-015 size [assumed]); no drawn seat yet",
-   "part": "tray_seated_switch"
+   "moves_with": [
+    "TRAY"
+   ],
+   "note": "M2 x 6 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a 1 mm hex key: its point presses the seated switch's lever; set with a 0.25 mm feeler under the lip. Drawn at its 1.6 mm tapping size",
+   "part": "tray_nose"
   }
  },
  "reference_pose": {

@@ -1430,13 +1430,9 @@
     6.5
    ],
    "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
-   "position_mm": [
-    66,
-    93.5,
-    107
-   ],
+   "position_mm": null,
    "rotation_deg": [
-    0,
+    90,
     0,
     0
    ],
@@ -1444,16 +1440,30 @@
    "connects_to": [
     "w-trays"
    ],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0069, T-0071",
-   "note": "ADR-0016: one per tray at the hook, in series. No BOM row for these three.",
+   "source": "cad/parts/bin_shell.py seated_switch() (T-0182), placed from its plug's instance",
+   "replaced_by": null,
+   "note": "ADR-0016 Amendment 4 as re-placed by T-0165: in the input/output bin's lintel behind the plug, lever toward the bin face, lugs up a shaft into the lintel's hollow. The M2 grub screw in the tray's lip presses the lever.",
    "outside": false,
    "model": "d2f_01fl",
    "moved_by": {
     "by": "slide",
     "tray": "28",
     "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
+   },
+   "cad": {
+    "ref": "instance:plug0",
+    "at": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "offset_mm": [
+     0,
+     10.05,
+     0
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
    }
   },
   {
@@ -1469,13 +1479,9 @@
     6.5
    ],
    "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
-   "position_mm": [
-    138,
-    93.5,
-    107
-   ],
+   "position_mm": null,
    "rotation_deg": [
-    0,
+    90,
     0,
     0
    ],
@@ -1483,16 +1489,30 @@
    "connects_to": [
     "w-trays"
    ],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0069, T-0071",
-   "note": "ADR-0016: one per tray at the hook, in series. No BOM row for these three.",
+   "source": "cad/parts/bin_shell.py seated_switch() (T-0182), placed from its plug's instance",
+   "replaced_by": null,
+   "note": "ADR-0016 Amendment 4 as re-placed by T-0165: in the input/output bin's lintel behind the plug, lever toward the bin face, lugs up a shaft into the lintel's hollow. The M2 grub screw in the tray's lip presses the lever.",
    "outside": false,
    "model": "d2f_01fl",
    "moved_by": {
     "by": "slide",
     "tray": "29",
     "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
+   },
+   "cad": {
+    "ref": "instance:plug1",
+    "at": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "offset_mm": [
+     0,
+     10.05,
+     0
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
    }
   },
   {
@@ -1508,13 +1528,9 @@
     6.5
    ],
    "size_tag": "[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05] Omron D2F case 12.8 x 5.8 x 6.5 mm (\"12.8×6.5×5.8 (W×H×D)\"); drawn from the model cad/bought/d2f.py (ADR-0026), lever and lugs outside this box",
-   "position_mm": [
-    210,
-    93.5,
-    107
-   ],
+   "position_mm": null,
    "rotation_deg": [
-    0,
+    90,
     0,
     0
    ],
@@ -1522,16 +1538,30 @@
    "connects_to": [
     "w-trays"
    ],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0069, T-0071",
-   "note": "ADR-0016: one per tray at the hook, in series. No BOM row for these three.",
+   "source": "cad/parts/bin_shell.py seated_switch() (T-0182), placed from its plug's instance",
+   "replaced_by": null,
+   "note": "ADR-0016 Amendment 4 as re-placed by T-0165: in the input/output bin's lintel behind the plug, lever toward the bin face, lugs up a shaft into the lintel's hollow. The M2 grub screw in the tray's lip presses the lever.",
    "outside": false,
    "model": "d2f_01fl",
    "moved_by": {
     "by": "slide",
     "tray": "30",
     "tag": "[assumed] read from the twin's frames; the frame's `slide` per tray; the lever is pressed while the tray is home (slide 0), ADR-0016 'Trays'"
+   },
+   "cad": {
+    "ref": "instance:plug2",
+    "at": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "offset_mm": [
+     0,
+     10.05,
+     0
+    ],
+    "inside": false,
+    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
    }
   },
   {

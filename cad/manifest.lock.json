@@ -1,12 +1,12 @@
 {
   "beam_root": {
     "size_mm": [
-      48.0,
+      53.88,
       36.0,
-      38.5
+      43.3
     ],
-    "stl_sha256": "1030f3d194f628c2d28ca192a2a1b3573f4a388deae6647e0258260f4b0c0324",
-    "volume_mm3": 27652.32
+    "stl_sha256": "549c972c22763852b52d84a39f7127b7d06a0d1eebddb00988c1864f6342b163",
+    "volume_mm3": 28406.27
   },
   "bin_back": {
     "size_mm": [
@@ -89,6 +89,15 @@
     "stl_sha256": "f571d5bf81489da8cba02b1cb170f82fdde5e485ab01bb1e6ca5b9e998d8e8fa",
     "volume_mm3": 267537.81
   },
+  "bin_plug": {
+    "size_mm": [
+      13.2,
+      6.2,
+      1.5
+    ],
+    "stl_sha256": "29f8c05c5e9a034d1bb6317eebf1f51552bd082cfcf7962e3b52b63e55f7b5be",
+    "volume_mm3": 99.95
+  },
   "bin_prop": {
     "size_mm": [
       100.0,
@@ -113,8 +122,8 @@
       197.0,
       101.6
     ],
-    "stl_sha256": "e282eb09427869e163eef0d6f23f798848d57477445730e9b0f94fb2871a5627",
-    "volume_mm3": 393102.07
+    "stl_sha256": "6aad1370e78963d6cb4a39a7ebc7aebbb91a8e1eedc9bd7e14fecef173b5da34",
+    "volume_mm3": 437170.86
   },
   "bin_tower": {
     "size_mm": [
@@ -155,11 +164,11 @@
   "bin_tray": {
     "size_mm": [
       69.7,
-      158.65,
-      37.9101
+      162.65,
+      63.8
     ],
-    "stl_sha256": "1a38b1dd7fe74b45d6f6c1baa969124ded5dc0c0192b22ac92d0884b3d849b3e",
-    "volume_mm3": 33530.46
+    "stl_sha256": "c9bae743d8042778162ec88f6022b8b839db6b986606a20b255d8e2d15032a55",
+    "volume_mm3": 51243.99
   },
   "bin_window": {
     "size_mm": [
@@ -275,8 +284,8 @@
       220.88,
       90.0
     ],
-    "stl_sha256": "d9bcc61b537c65efd598e40081178365b3e7a8c3b58422fd7c7aab9c72f75a6b",
-    "volume_mm3": 344620.84
+    "stl_sha256": "76f71aacfa7b96291ad16902e539b4908044dd73580b1c4445df8bafb0133ff8",
+    "volume_mm3": 346135.54
   },
   "sample_tray": {
     "size_mm": [
