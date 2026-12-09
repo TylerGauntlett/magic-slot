@@ -3,7 +3,7 @@ id: T-0161
 title: Add the pump, polarity and firmware checks to the pick-rig bench request
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []

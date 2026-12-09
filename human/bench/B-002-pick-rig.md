@@ -111,7 +111,8 @@ difference between two readings.
 
 Then check the sensor with the driver the machine will use: `pip install --break-system-packages
 adafruit-circuitpython-mprls` and run `python3 -c "import board, adafruit_mprls; print(adafruit_mprls.MPRLS(board.I2C(),
-psi_min=0, psi_max=25).pressure)"`. It prints hectopascals: divide by 10 for kPa. It should agree with `vac.py` within
+psi_min=0, psi_max=25).pressure)"`. It prints hectopascals `[assumed: the driver's documented unit]`: divide by 10
+for kPa. It should agree with `vac.py` within
 about 1 kPa. Whether Adafruit's driver reads the SparkFun board unchanged is `[assumed: same chip and address]`
 (finding T-0087); write down what it printed, or the error.
 
@@ -180,7 +181,8 @@ check again.
 
 35. **The pump holds a card for a night** (TH-P15). When a fault stops the machine with a card on the cup, the pump
     keeps running until you come (finding T-0149): this step finds out whether it can. Run it last, after step 18,
-    on a day you can leave it overnight. Head on the handle resting cup up on the desk, one card on the cup, valve
+    on a day you can leave it overnight. Tape or clamp the handle to the desk's edge so the cup faces **down**
+    with one card held under it, about 20 mm over a folded cloth (cup up, the card would stay without vacuum); valve
     in "grip", pump on, `python3 vac.py | tee hold.log` running. Tape the thermometer's tip to the side of the pump's
     case under a square of tape (and to the valve's, if "grip" is the state with the valve wire on +). Read and write
     down at the start, 15 and 30 min, then every 30 min to 4 h: pump case temperature, valve case temperature if it

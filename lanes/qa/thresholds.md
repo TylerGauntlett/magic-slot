@@ -324,6 +324,14 @@ stage 1 result cannot turn the lift, mast and cart green. A "record only" row ne
 
 ## 10. Edits this page asked of other files
 
+Made by T-0161: B-002's stage 1 sensor (S-049 with S-050 in place of S-010), switch trip setting, tapping, steps 35
+(TH-P15) and 36, the stage 2 board set-up J to P, steps 29b (TH-H6), 37 (TH-H7), 38 (TH-P16) and 39, and their Record
+rows; B-001 part A for the stand as drawn (T-0061), its parts list's order (O-003) and its index (release
+`index-20261204`); check 5 in `lanes/qa/release_checks.py` (`samples_tolerance` = TH-H1). Proposed, not made, outside
+this lane: ICD-03 line 178 "step 29" → "step 29b" (`fw`, T-0210); the rig's Klipper config and cycle script (`fw`);
+S-049 and S-050 into the bench subset and S-010 dropped, and rows for a surface thermometer and the stand's two
+polarisers (`bom`); two coupon shapes for B-003's next print (`cad`, from finding T-0144).
+
 Made by T-0113: B-002 steps 4, 11, 12, 29 and new steps 11b, 33 and 34, its Record tables, the head-geometry push,
 and a travel check of stage 2 against the machine's own lift parts; B-001's TH-R2b cell (≤ 25 of 40). Proposed, not
 made, outside this lane: `lanes/mech/section_check.py` line 183 compares with 0.1525 mm where TH-H1 is 0.15 mm
