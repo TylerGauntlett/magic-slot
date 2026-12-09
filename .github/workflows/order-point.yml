@@ -8,11 +8,13 @@ name: order point
 # runs and cad's manifest from the same commit. The summary of this run is what the synthesizer cites to declare the
 # order point (ADR-0023 decision 5); the artifact keeps it.
 #
+# Dispatch only. A pull_request trigger was tried on T-0138's own pull request (run 48332959327): GitHub's path filter
+# looks at the whole pull request's diff, so every push re-ran the whole gate. To test a change to this file, merge
+# it and dispatch it, or run `python3 meta/order_point.py --test`.
+#
 # GITHUB_TOKEN may dispatch workflows (workflow_dispatch is the exception to "a token's events start no runs").
 # Creating the branch with it starts no push workflow. The branch is deleted at the end, pass or fail.
 on:
-  pull_request:     # proves itself when it changes: the run checks the pull request's merge commit
-    paths: [".github/workflows/order-point.yml"]
   workflow_dispatch:
     inputs:
       ref:
