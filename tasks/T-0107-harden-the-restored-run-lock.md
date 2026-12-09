@@ -3,12 +3,12 @@ id: T-0107
 title: Harden the restored run lock: tests in CI, a live synthesizer is never called stale, leftovers cleared
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [meta/lock.py, meta/test_lock.py, .github/workflows/, meta/PROTOCOL.md, lanes/qa/findings/T-0107.md]
-claimed_by:
+claimed_by: R-20261209-0443-worker
 ---
 
 ## Goal
