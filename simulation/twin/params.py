@@ -42,7 +42,8 @@ REACH_HOME_TO_REAR_ROW_MM = 10.0   # [derived] ICD-01: Y_motion of row 0; the he
 
 # --- reserved pockets (ICD-05 section 3.2: one input, one output, one reject, two scratch) ---------
 # The open wall of ADR-0003, before ADR-0015. No longer the default (T-0092): see DEFAULT_LAYOUT further down.
-DEFAULT_ROLES = {1: "input", 2: "output", 3: "reject", 4: "scratch", 5: "scratch"}  # [assumed] which ids; counts from ICD-05
+DEFAULT_ROLES = {1: "input", 2: "output", 3: "reject", 13: "scratch", 14: "scratch"}  # [assumed] which ids (the bottom rear row's first five,
+                               # numbered by column since T-0177: the same five places as before); counts from ICD-05
 
 
 # --- enclosed bin modules (ADR-0015, Tyler 2026-12-04) ---------------------------------------------
@@ -51,9 +52,11 @@ DEFAULT_ROLES = {1: "input", 2: "output", 3: "reject", 4: "scratch", 5: "scratch
 ENCLOSURE_CORRIDOR_MM = 50.0   # [assumed] ADR-0015, kept by ADR-0016: corridor depth behind the pockets; 194 + 50 = 244 inside, 247 outside as drawn with the 3 mm front face (cad, T-0067) <= 250 (A1)
 ENCLOSURE_SHELL_MM = 3.0       # [assumed] ADR-0015: shell wall
 ENCLOSURE_BASE_MM = 70.0       # [assumed] ADR-0015: base module for pump, valve, controller, supply; ADR-0016 puts the track (X rail, cart) in it
-ENCLOSED_ROLES = {28: "input", 29: "output", 30: "reject", 20: "scratch", 21: "scratch"}  # [assumed] top level, under the lid
-STATION_POCKETS = (19, 1)      # [assumed] ADR-0013 in this layout: open floor behind the feed (19), camera bay below (1)
-TRAY_POCKETS = (28, 29, 30)    # [assumed] ADR-0015 addendum 2: feed, retrieved and reject piles sit on pull-out front trays
+ENCLOSED_ROLES = {10: "input", 11: "output", 12: "reject", 8: "scratch", 9: "scratch"}  # [assumed] top level, under the lid. Ids by column
+                               # (ICD-01 section 2, T-0177): all in column 0, so the same at 2, 3 and 4 columns. ICD-01 section 3 now puts the
+                               # scratch pockets at 2 and 8, one per level: that move is T-0196, not made here
+STATION_POCKETS = (7, 1)       # [assumed] ADR-0013 in this layout: open floor behind the feed (7), camera bay below (1)
+TRAY_POCKETS = (10, 11, 12)    # [assumed] ADR-0015 addendum 2: feed, retrieved and reject piles sit on pull-out front trays
 
 # --- retriever inside the enclosure (ADR-0016, T-0064). Checked by lanes/mech/section_check.py ----------------------
 # The reach axis is a fixed beam from the lift carriage to the front row; the head runs along it. Nothing retracts
@@ -135,7 +138,8 @@ IDENTIFY_S = 3.0               # [assumed] ICD-06: identification on the Pi 4, "
 # --- layouts -----------------------------------------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Layout:
-    """Which grid positions are what. Positions are numbered as ICD-01 section 2 numbers pockets."""
+    """Which grid positions are what. Positions are numbered as ICD-01 section 2 numbers pockets: by column, so a
+    layout whose ids lie in the starter's two columns (every layout in this file) reads the same at every width."""
 
     name: str
     roles: dict                 # pocket_id -> role, for the pockets that are not storage
@@ -167,19 +171,21 @@ SEAM_TOLERANCE_MM = 0.45       # [derived from assumed] what one joint adds to t
                                # +/-0.15 mm (section 1). Print scale does not enter: the rack is printed with its base, so a short base has
                                # short teeth and the step count to its far end is unchanged. B-006 measures both
 RACK_BACKLASH_MM = 0.25        # [assumed] ADR-0027 section 1: the switch is met driving right, the same side as every arrival, so it adds once
-NUMBERINGS = ("row", "column") # "row": ICD-01 section 2 today, row by row along the whole wall (a new column renumbers every pocket);
-                               # "column": ADR-0027 section 6, `12 x column + 6 x level + 3 x row + k + 1` (a new column adds 12 at the end)
+NUMBERINGS = ("column", "row") # "column": ICD-01 section 2 (ADR-0027 section 6), `12 x column + 6 x level + 3 x row + k + 1`: a new column
+                               # adds 12 ids at the end and every pocket keeps its own. The machine's only numbering since T-0177.
+                               # "row": row by row along the whole wall, what ICD-01 carried before T-0166. Nothing outside
+                               # test_wall_width.py builds it; it stays as the comparison that shows why the ADR numbers by column
+                               # (a new column renumbers every pocket and strands the saved offsets)
 
 
 @dataclass(frozen=True)
 class Wall:
-    """How wide the wall is and how its grid positions are numbered (ADR-0027). `Wall()` is today's machine: the MVP,
-    three columns, ICD-01's row numbering, which `machine.cfg` and the service also use. ADR-0027's numbering by column
-    is `Wall(n, "column")`; it becomes the default when ICD-01 section 2 and `machine.cfg` change to it (judgment call,
-    finding T-0163: the ICD wins over the ADR until then, ADR-0021)."""
+    """How wide the wall is and how its grid positions are numbered (ADR-0027). `Wall()` is the MVP: three columns,
+    numbered by column as ICD-01 section 2, `machine.cfg` and the service number them (T-0177). `Wall(n)` is the same
+    machine at 2 or 4 columns; every id it shares with a narrower wall names the same pocket."""
 
     columns: int = BLOCKS_WIDE
-    numbering: str = "row"
+    numbering: str = "column"
 
     def __post_init__(self):
         if not COLUMNS_MIN <= self.columns <= COLUMNS_MAX:
@@ -199,7 +205,7 @@ class Wall:
 
     @property
     def travel_x_mm(self) -> float:
-        """Well centre to the last pocket column's centre (ICD-01 section 4 at three columns): 433, 649, 865 [derived]."""
+        """Well centre to the last pocket column's centre (ICD-01 section 4): 433, 649, 865 [derived]."""
         return WELL_TO_FIRST_COLUMN_MM + (self.pocket_cols - 1) * PITCH_X_MM
 
     @property
@@ -211,9 +217,9 @@ class Wall:
         """The id of the grid position at pocket column `col`, `row` (0 rear), `level` (0 bottom)."""
         if not (0 <= col < self.pocket_cols and 0 <= row < POCKET_ROWS_PER_BLOCK and 0 <= level < BLOCKS_HIGH):
             raise ValueError(f"no position col {col}, row {row}, level {level} in a {self.columns}-column wall")
-        if self.numbering == "row":            # ICD-01: level x (2 x C) + row x C + col + 1
+        if self.numbering == "row":            # before T-0166: level x (2 x C) + row x C + col + 1
             return level * (POCKET_ROWS_PER_BLOCK * self.pocket_cols) + row * self.pocket_cols + col + 1
-        column, k = divmod(col, POCKET_COLS_PER_BLOCK)    # ADR-0027: 12 x column + 6 x level + 3 x row + k + 1
+        column, k = divmod(col, POCKET_COLS_PER_BLOCK)    # ICD-01 section 2: 12 x column + 6 x level + 3 x row + k + 1
         return (POSITIONS_PER_COLUMN * column + POCKET_COLS_PER_BLOCK * POCKET_ROWS_PER_BLOCK * level
                 + POCKET_COLS_PER_BLOCK * row + k + 1)
 
@@ -230,20 +236,21 @@ class Wall:
         return column * POCKET_COLS_PER_BLOCK + k, row, level
 
     def from_icd01(self, pocket_id: int) -> int:
-        """This wall's id for the position ICD-01 section 2 numbers `pocket_id` on the three-column MVP. Every kept
-        position (trays, scratch, station) is in column 0, so it exists at every width (ADR-0027 section 6)."""
-        return self.pocket_id(*MVP_WALL.position(pocket_id))
+        """This wall's id for the position ICD-01 section 2 numbers `pocket_id`. On a wall numbered by column that is
+        `pocket_id` itself, at every width; only the old row numbering moves it."""
+        return self.pocket_id(*Wall(self.columns).position(pocket_id))
 
     def layout(self, layout: Layout) -> Layout:
-        """`layout`, whose ids are ICD-01's on the MVP (every layout in this file), renumbered for this wall."""
-        if self == MVP_WALL:
+        """`layout`, whose ids are ICD-01's (every layout in this file), as this wall numbers it: unchanged unless the
+        wall is numbered by row."""
+        if self.numbering == "column":
             return layout
         move = self.from_icd01
         return Layout(f"{layout.name}, {self.columns} columns by {self.numbering}", {move(k): v for k, v in layout.roles.items()},
                       tuple(move(k) for k in layout.station), tuple(move(k) for k in layout.trays))
 
 
-MVP_WALL = Wall()                      # 3 columns, ICD-01's numbering: what `Twin()` builds when told nothing
+MVP_WALL = Wall()                      # 3 columns, numbered by column: what `Twin()` builds when told nothing
 
 
 def columns_from_travel(travel_mm: float | None) -> int:
