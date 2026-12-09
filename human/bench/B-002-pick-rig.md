@@ -1,10 +1,11 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161 · Status: requested
 
-Stages: stage 1 (hand rig) waits on bought parts (the O-001 list) and on five printed parts that are not drawn yet
-(T-0060). Stage 2 (lift rig) waits on bought parts (the O-002 list, written by T-0086), on its printed parts and on a
-cycle script. Tyler places one order for everything, at the order point (ADR-0023).
+Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
+posts are drawn (T-0060), the test pocket, lip inserts and handle are not. Stage 2 (lift rig) waits on bought parts
+(O-003), on its printed parts and on a cycle script. Tyler places one order for everything, at the order point
+(ADR-0023); the lines this page needs are its bench subset, marked ⚑ in `human/orders/order-03-one-order.md`.
 
 Pass marks come from `lanes/qa/thresholds.md` (the `TH-` numbers); all are `[assumed]` until this test reports.
 Prices, sellers and substitutes for every `S-` part are in `release/bom/bom.csv`, read on 2026-12-04. Design
@@ -24,13 +25,14 @@ storage concept (ADR-0001) depends on the answer. If the answer is no, we switch
 
 IDs: `S-` is a bought part with a row in `release/bom/bom.csv`; `P-` is a printed part.
 
-Delivered by O-001:
+Delivered by O-003 (its bench subset, ⚑):
 
 | Item | ID | Qty | Notes |
 | --- | --- | --- | --- |
 | Bellows suction cup, Schmalz 10.01.06.00086, silicone, M5 thread | S-005 | 2 | One spare. Lip about 10.4 mm across `[assumed: finding T-0022]` |
 | 24 V vacuum pump and 24 V 3-way valve, with harness (Opulo) | S-007 | 1 | Port sizes, connector and wire colours are not published: step 1 records them |
-| Pressure sensor board, Adafruit 3965 (MPRLS), I2C address 0x18 | S-010 | 1 | 2.5 mm port. Its pin header may arrive loose and need soldering `[assumed]` |
+| Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476 (MPRLS), I2C address 0x18 | S-049 | 1 | **The machine's own sensor** (ADR-0019), so the bench tests the part that is built in. Its port takes tube of 2.5 mm inside diameter, as S-011 is `[verified in ADR-0019]`. No soldering |
+| Qwiic to female-socket cable, 4-pin, 150 mm | S-050 | 1 | The sensor to the Pi's pins, no breadboard. S-049 and S-050 are machine lines of O-003 and not yet marked ⚑ (proposed to `bom` by T-0161): if the bench subset is ordered alone before that, add these two lines. The Adafruit board S-010, if it was ordered, does the same job wired by the same pad names, after soldering its header |
 | Polyurethane tube, 4 mm outside, 2.5 mm inside | S-011 | 1 reel | 2.0 m is used |
 | Push-in fitting, M5 thread to 4 mm tube (SMC KQ2H04-M5A) | S-012 | 2 | Screws into the cup. Holding vacuum is `[assumed]`; step 4 shows it |
 | Soft silicone tube, 3 mm inside, 1 m | S-013 | 2 | Sleeves, to join a tube to a port it does not fit |
@@ -40,7 +42,9 @@ Delivered by O-001:
 | Plunger spring, Lee Spring CI 010D 13 S316 (3.05 mm across, 38.1 mm long, 0.07 N/mm) | S-016 | 2 | One spare |
 | 24 V desktop power adapter, Mean Well GST90A24-P1M | S-018 | 1 | Needs a mains cord: a desktop-PC cord, or S-032 if it was ordered |
 | Power jack to screw terminals, 2.5 × 5.5 mm | S-033 | 2 | Takes the adapter's plug and gives two screw terminals. One spare |
-| Control board, SKR Mini E3 V3.0 | S-017 | 1 | **Not used in stage 1.** Leave it in its bag |
+| Control board, SKR Mini E3 V3.0 | S-017 | 1 | **Not powered in stage 1.** Out of its bag only for step 36's calipers |
+| Digital calipers, 0.01 mm | S-034 | 1 | Optional line; any calipers reading 0.01 or 0.02 mm. Steps 18 (travel), 36 and the trip setting in G |
+| Lever connectors, WAGO 221-412 | S-058 | 1 pack | Step 36's pull test only; the machine's joins use the same part |
 
 Already yours:
 
@@ -51,10 +55,14 @@ Already yours:
 | Multimeter with a current range and a continuity beep | |
 | Soldering iron and solder | For the switch's lugs and perhaps the sensor's header `[assumed owned]`. If you have none, say so in Results: nothing else in stage 1 needs it |
 | Kitchen scale reading to 1 g, ruler, phone camera, a desk lamp | |
+| A thermometer that reads a surface: a multimeter's thermocouple if yours has one, or a kitchen probe thermometer | Step 35. **No register row** (proposed to `bom` by T-0161) `[assumed owned]`. Note the room's temperature with the same thermometer |
+| A 1 litre bottle of water and a loop of string | Step 36's pull test (1 kg is about 10 N) |
+| An M5 × 0.8 tap with a tap wrench | The head's two M5 ports are printed undersize (4.2 mm) and cut with the tap before the cup and fitting go in (finding T-0060). **No register row yet**: `bom` T-0205 prices it |
 | 120 unsleeved bulk cards you do not care about: at least 20 visibly curled, 20 new from a pack, 20 well played | Non-foil; note it if any are foil |
 
-Printed (PLA, on the A1). **None of these is drawn yet**; the pick head is task T-0060. The names are this page's
-and may change when `cad` issues its print plan.
+Printed (PLA, on the A1). The head and posts are drawn (T-0060: `cad/parts/pick_head.py`, `pick_head_plunger.py`,
+`pick_head_mount.py`, `peel_post_1.py` to `peel_post_3.py`); the pocket, lip inserts and handle are not. The names are
+this page's and may change when `cad` issues its print plan.
 
 | Item | ID | Notes |
 | --- | --- | --- |
@@ -64,8 +72,8 @@ and may change when `cad` issues its print plan.
 | Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-006 | |
 | Hand handle that holds P-003 | P-007 | Stage 1 only |
 
-Optional lines of O-001 (the comparison cup S-006, pump S-008 and valve S-009; calipers S-034; wire S-035) are not
-needed for stage 1. The comparison parts are used in step 16.
+Optional lines of O-003 (the comparison cup S-006, pump S-008 and valve S-009; wire S-035) are not needed for stage 1.
+The comparison parts are used in step 16.
 
 ### Set up the Pi (once; skip if B-001 already did it)
 
@@ -79,23 +87,33 @@ it in the Imager), power it from the kit's supply and let it finish its first st
 
 Everything here is 24 V or less and safe to touch. Make every connection with the adapter unplugged from the wall.
 
-**A. Sensor to the Pi** (Pi switched off). Four wires, by pin number on the Pi's 40-pin header
-`[assumed: ICD-02; that this board runs from 3.3 V is not confirmed]`:
+**A. Sensor to the Pi** (Pi switched off). Plug S-050's Qwiic end into either socket on S-049 and push its four
+loose sockets onto the Pi's 40-pin header by pin number, as the machine does (ADR-0019; pin 14 is a ground, used in
+the machine because the screen's plug takes pin 6). The sensor runs from 1.8 to 3.6 V `[verified in ADR-0019]`, so
+3.3 V only:
 
-| Sensor pad | Pi pin |
+| Qwiic wire | Pi pin |
 | --- | --- |
-| VIN | 1 (3.3 V) |
-| SDA | 3 |
-| SCL | 5 |
-| GND | 6 |
+| 3.3 V (red) | 1 |
+| SDA (blue) | 3 |
+| SCL (yellow) | 5 |
+| GND (black) | 14 |
 
-Start the Pi and run `i2cdetect -y 1`. It should show `18` in the grid. If it does not, re-check the four wires.
+The colours are the usual Qwiic ones `[assumed]`: if the cable's own label differs, follow the label. Start the Pi
+and run `i2cdetect -y 1`. It should show `18` in the grid. If it does not, re-check the four sockets.
 
-**B. Save this as `vac.py`** on the Pi and run `python3 vac.py`. It prints the pressure five times a second. In open
+**B. Save this as `vac.py`** on the Pi and run `python3 vac.py` (to keep a copy of what it prints, run
+`python3 vac.py | tee run.log`). It prints the pressure five times a second. In open
 air it should read between about 95 and 103 kPa (your local air pressure). If it reads something else, the
 formula in the script is wrong for this sensor `[assumed: written from the sensor's 10 % to 90 % transfer
 function, not checked on hardware]`: write down what it reads and carry on, because every pass mark below is a
 difference between two readings.
+
+Then check the sensor with the driver the machine will use: `pip install --break-system-packages
+adafruit-circuitpython-mprls` and run `python3 -c "import board, adafruit_mprls; print(adafruit_mprls.MPRLS(board.I2C(),
+psi_min=0, psi_max=25).pressure)"`. It prints hectopascals: divide by 10 for kPa. It should agree with `vac.py` within
+about 1 kPa. Whether Adafruit's driver reads the SparkFun board unchanged is `[assumed: same chip and address]`
+(finding T-0087); write down what it printed, or the error.
 
 ```python
 import fcntl, os, time
@@ -119,15 +137,22 @@ fit; if not, cut the plug off and strip 6 mm (the board takes bare wire later an
 **E. Valve**: one wire to −. Leave the other free: touching it to + switches the valve. That is your "release" key.
 
 **F. Air.** Pump inlet → valve → splitter → 2.0 m of S-011 → S-012 → cup. The sensor goes on the splitter's third
-leg. Leave the 2 m tube coiled; do not shorten it (the machine's tube is that long). Use the push-in tee S-014
-where the 4 mm tube fits a port, a barbed tee from S-031 and a sleeve of S-013 where it does not. The S-013
-sleeve may be loose on the sensor's 2.5 mm port `[assumed]`: bind it with thread or a small cable tie.
+leg: a short length of S-011 pushes straight onto S-049's port. Leave the 2 m tube coiled; do not shorten it (the
+machine's tube is that long). Use the push-in tee S-014 where the 4 mm tube fits a port, a barbed tee from S-031 and
+a sleeve of S-013 where it does not.
 
-**G. Switch**: solder two wires to the switch's COM and NC lugs, fit it in the head, and clip the multimeter across
-them on the continuity range. It beeps until the plunger moves about 1 mm, then stops. "The switch trips" below
-means the beep stops.
+**G. Switch**: solder two wires to the switch's COM and NC lugs, fit it on its shelf in the head with its two M2
+screws loose, and clip the multimeter across them on the continuity range. "The switch trips" below means the beep
+stops. **Set the trip** (finding T-0060): the switch sits in two slots and is worked by a 30° ramp on the plunger,
+so 0.58 mm of slot is 1 mm of plunger travel. With the plunger at rest, slide the switch along its slots to the
+place where the beep just stops, then back by 0.6 mm in the direction that brings the beep back, and tighten. Check:
+push the plunger up slowly with the calipers' depth rod against the cup's end and read how far it has moved when
+the beep stops; it should be 0.5 to 1.5 mm, aim 1.0. Write the reading down. If it is outside, move the switch and
+check again.
 
-**H. Head**: fit the spring (S-016) and the cup with its fitting (S-012) in the head, and the head on the handle.
+**H. Head**: cut the plunger's two M5 ports with the M5 tap (they are printed at 4.2 mm), blow the chips out of the
+2.5 mm passage, fit the spring (S-016) and the cup with its fitting (S-012) in the head, and the head on the handle
+(it can hang from the same three M3 screws the plate uses).
 
 ## Stage 1: steps
 
@@ -153,7 +178,34 @@ means the beep stops.
 18. **Head contact force.** Put the kitchen scale under the cup. Press the head down slowly until the switch trips
     and read the scale at that moment. Then press to the end of the plunger travel and read it again. Three times each.
 
-(Step 18 keeps its old number; steps 10 to 17 and 19 on belong to stage 2.)
+35. **The pump holds a card for a night** (TH-P15). When a fault stops the machine with a card on the cup, the pump
+    keeps running until you come (finding T-0149): this step finds out whether it can. Run it last, after step 18,
+    on a day you can leave it overnight. Head on the handle resting cup up on the desk, one card on the cup, valve
+    in "grip", pump on, `python3 vac.py | tee hold.log` running. Tape the thermometer's tip to the side of the pump's
+    case under a square of tape (and to the valve's, if "grip" is the state with the valve wire on +). Read and write
+    down at the start, 15 and 30 min, then every 30 min to 4 h: pump case temperature, valve case temperature if it
+    is powered, the `vac.py` reading, and the room's temperature. At the start and at 4 h, also the pump's current as
+    in step 3. Then leave it running and read once more after at least 10 h from the start: is the card still on the
+    cup, is the pump still running, what does `vac.py` read? Stop at once if anything smells hot, a case passes
+    60 °C, or the reading climbs toward the open-cup value (the card has gone): write down when.
+36. **Parts on the table, with the calipers.** Nothing is powered.
+    (a) The control board (S-017), component side up: the diameter of each of its five mounting holes, and the
+    centre of each from the board's left and bottom edges. The drawing gives (23.39, 67.03), (85.55, 67.23),
+    (5.53, 32.05), (37.34, 29.41), (101.22, 2.56) mm `[verified in ICD-02 section 7]`; the diameter is not on it
+    (M3, about 3.1 mm, `[assumed]`).
+    (b) The board's plug sockets by eye: are the motor (XM, YM, ZAM, ZBM, EM), thermistor (TH0, THB) and fan sockets
+    2.54 mm JST XH, the kind the pigtails S-055 fit? Photograph them with the ruler beside.
+    (c) Pull test: strip one end of a thin wire (the strip clip's lead, S-030, if B-001 is on the same table, or a
+    length of S-035), fold the bare end back on itself as the wiring chapter says for wire under 24 AWG (ADR-0019),
+    push it into one WAGO 221 (S-058) and close the lever. Hang the 1 litre bottle from the wire on the string for
+    10 s. Did it pull out? Three times, with a fresh fold each.
+    (d) Only if `cad`'s T-0202 has not already read them from a drawing (look in `cad/bought/mgn7.py` for a
+    `[verified]` tag on each): the reach rail's (S-045) counterbore depth at one of its screw holes, by the depth
+    rod, and the usable thread depth of one of its carriage's four tapped holes (screw in an M2 screw until it stops
+    by hand and measure how far it went in).
+
+(Step 18 keeps its old number; steps 10 to 17, 19 to 34 and 37 on belong to stage 2. Steps 35 and 36 are stage 1's
+and are numbered after stage 2's so that nothing else moves.)
 
 ## Stage 1: record
 
@@ -168,6 +220,13 @@ means the beep stops.
 | TH-P9 | Singles / doubles / no pick / dropped / did not release, out of 100, for each post and lip combination tried | at least one combination with 0 doubles and 0 drops | |
 | TH-P8 | Card condition after the runs: creases, edge damage, cup or post marks (step 9) | none visible on the 10 most-handled cards beside 10 untouched | |
 | TH-P10 | Scale reading when the switch trips, and at full plunger travel (g, three each) | 30 to 80 g at the trip; at most 150 g at full travel | |
+| — | Switch trip setting (G): plunger travel when the switch trips, by the depth rod (mm) | 0.5 to 1.5 mm, aim 1.0 (finding T-0060) | |
+| — | The driver check (B): what `adafruit_mprls` printed, against `vac.py` (kPa) | record only: within about 1 kPa, or the error | |
+| TH-P15 | Step 35: pump case (and valve case, if powered) temperature at 0, 15, 30 min and every 30 min to 4 h; room temperature; `vac.py`; pump current at 0 and 4 h; after ≥ 10 h: card held, pump running, reading | at 4 h case ≤ 50 °C and rising ≤ 2 °C over the last hour; after 10 h card held, pump running, reading within 5 kPa of the 4 h reading | |
+| — | Step 36 (a): five hole diameters and centres (mm) | record only: `cad` and `mech` set the standoffs from them (M3 `[assumed]`) | |
+| — | Step 36 (b): socket kind, photographed | record only: the pigtails S-055 fit, or what does | |
+| — | Step 36 (c): folded thin wire in a WAGO 221 under 10 N, three times | holds every time (ADR-0019 section 3 `[assumed adequate]`) | |
+| — | Step 36 (d): rail counterbore depth; carriage thread depth (mm), or "read by T-0202" | record only: `cad` checks the M2 × 5 rail screws against them (finding T-0168) | |
 | — | Anything that did not fit or had to be improvised | record only | |
 
 What stage 1 decides: TH-P9 met → the head goes on the lift rig with that post and lip. Not met with any of the nine
@@ -183,7 +242,7 @@ All `[assumed]` unless tagged; each is a starting range for the printed head, to
 | Plunger travel, total | 5 mm | 4 to 6 mm | Room for the head to overrun a stack that is higher than the catalog says |
 | Plunger travel before the switch trips | 1 mm | 0.5 to 1.5 mm | Early enough to stop the lift with travel in hand |
 | Spring preload with the plunger fully down | 0.3 N | 0.2 to 0.4 N | S-016 pressed 4.3 mm (0.07 N/mm × 4.3); fitted length about 33.8 mm `[derived: finding T-0022]` |
-| Push on the stack when the switch trips | about 0.72 N (73 g) | 0.3 to 0.8 N | plunger weight 0.1 N + preload 0.3 N + spring over the 1 mm before the trip 0.07 N + switch up to 0.25 N `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]`; sum `[derived: thresholds_calc.py §13]` |
+| Push on the stack when the switch trips | about 0.75 N (76 g) | 0.3 to 0.8 N | plunger weight 0.1 N (0.115 N as drawn) + preload 0.3 N + spring over the 1 mm before the trip 0.07 N + the switch's 0.25 N `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-01]` through the 30° ramp, 0.27 N `[derived from assumed μ 0.3: finding T-0060]`; was 0.72 N with the bare 0.25 N |
 | Push at full travel | 1.0 N (102 g) | at most 1.5 N | 0.1 + 0.3 + 0.07 × 5 + 0.25 `[derived]` |
 | Spring bore | about 3.5 mm | — | The spring is slender and buckles unless it runs in a bore or on a pin |
 | Peel-post tip set-back behind the relaxed cup lip | 2 mm | 1 to 3 mm (the three P-004 variants) | The cup's 4 mm stroke `[verified: ADR-0002, cup C1]` pulls the card up onto the posts: bow = stroke used − set-back |
@@ -204,8 +263,8 @@ Stage 2 cannot be run from this page alone yet. It needs the bought parts below,
 drives the cycles and writes the log (proposed for `fw`). The steps say what the script must log.
 
 Bought. Every ID below has a row in the register (`release/bom/bom.csv`) with its seller, price, link and the date
-it was read; they are listed in `human/orders/order-02-lift-axis.md` (T-0086, 2026-12-05). The rig uses the
-machine's own lift parts (C-142), so nothing here is bought for the bench alone except the fallback screw:
+it was read; they are lines of O-003 (`human/orders/order-03-one-order.md`; T-0086 first listed them as O-002). The
+rig uses the machine's own lift parts (C-142), so nothing here is bought for the bench alone except the fallback screw:
 
 | Item | ID | Notes |
 | --- | --- | --- |
@@ -222,6 +281,10 @@ machine's own lift parts (C-142), so nothing here is bought for the bench alone 
 | M3 × 16 socket screws, 50 pack | F-004 | Join the printed parts P-008 to P-010 through a captive nut `[assumed: C-220]` |
 | M3 thin hex nuts, 100 pack | F-005 | Captive nuts for F-004: a 5.6 mm hex pocket, 2 mm deep, in the printed part `[assumed: C-220]` |
 | Control board; 24 V adapter | S-017, S-018 | |
+| USB cable, A to Micro-B | S-059 | The Pi to the board. The board's `USB_PWR` jumper stays off (ADR-0005): the board's logic runs from 24 V |
+| microSD card | S-028 | The machine's Pi card. Used first, empty and FAT32, to flash the board (setup J), then written with the Pi's system (setup K). The register has no second card for the board alone (finding T-0117) |
+| Pigtails, 2-pin JST XH-style | S-055 | The valve to FAN0 and the regulator to FAN1, after setup M; the pump goes to HE0's screw terminal |
+| Contact switches: a third S-015 piece | S-015 | For setup P (the wall-end input). The pack has ten |
 | Home switch: a second S-015 piece | S-015 | **On top of the carriage, lever up**, meeting a fixed printed stop at the top of the column (ADR-0020). Not at the bottom, as this page used to say |
 | Comparison cup, pump and valve (optional, step 16) | S-006, S-008, S-009 | The pump and valve need a 5 to 6 V source, not chosen (T-0052) |
 
@@ -258,7 +321,68 @@ the home switch at the top of the column, and a base (P-010). For steps 23 to 25
 bay with runners, lip, magnet pair (two 6 × 3 mm N48 disc magnets; no register row yet, T-0102) and seated switch (an S-015) (`cad/parts/bin_tray.py`, `bin_shell_io.py`).
 
 Also: the Pi running Klipper with the sensor on its I2C pins as in stage 1; calipers reading 0.01 mm (S-034 or your
-own); about 1.5 kg of anything that can be strapped to the carriage.
+own); about 1.5 kg of anything that can be strapped to the carriage; ten sheets of ordinary printer paper (a 1.0 mm
+feeler, about 0.1 mm each `[assumed: 80 g/m² paper]`; measure the stack with the calipers); a lump of modelling clay
+or Blu-Tack (step 29b; **no register row**, `[assumed owned]`).
+
+**Not yet written, needed before stage 2 runs** (proposed to `fw` by T-0161): the rig's Klipper configuration
+(`rig.cfg`: the machine's `[stepper_z]`, `[probe]`, outputs and macros with no X or Y axis, so `G28 Z` and `PROBE_ACCURACY`
+run; the bench-only `[gcode_button]` sections of setup O and P) and the cycle script. On the rig, "`HOME`" below means
+`G28 Z` with the machine's homing values (`simulation/klipper/config/machine.cfg` `[stepper_z]`): the lift's part of
+the machine's `HOME`, which the rig has no X or Y for.
+
+### Set up the board (stage 2, once)
+
+Stage 1 never powers the board; these checks need it powered and running Klipper, so they are here and not in stage
+1 (where T-0099 and T-0159 placed some of them). Make every connection with the adapter unplugged from the wall.
+
+**J. Flash the board** (finding T-0117). Erase S-028 to FAT32 (Raspberry Pi Imager's "Erase" choice does it). Copy
+`firmware.bin` from the newest green `fw-board` run's artifact `card-catalog-board-firmware` onto it, named exactly
+`firmware.bin`. Check it first: `sha256sum firmware.bin` must print `FIRMWARE_SHA256` from
+`release/firmware/versions.env`. Put the card in the board's slot, connect the 24 V adapter through S-033 to the
+board's power input, plug in, wait 30 s, unplug, take the card out. The bootloader renames the file it flashed
+(`FIRMWARE.CUR`) `[assumed: not stated in Klipper's notes for this board]`: write down what the card holds now.
+
+**K. The Pi's system.** Write the Raspberry Pi OS Lite image named in `versions.env` onto S-028 with Raspberry Pi
+Imager, setting a user name, Wi-Fi and SSH in its settings (`release/firmware/README.md` step 1). Boot the Pi from it
+and put a copy of this repository on it. The sensor stays on pins 1, 3, 5 and 14 as in stage 1; `vac.py` and the
+driver check (B) run here too, after `sudo raspi-config nonint do_i2c 0`.
+
+**L. Install, with the flashed board plugged in** (finding T-0158). Board to Pi by S-059; 24 V on. Run
+`release/firmware/install.sh` as the user you set in K. It must print a line beginning
+`board: /dev/serial/by-id/usb-Klipper_stm32g0b1xx_`; if it prints a warning that no board was found instead, check
+the cable and the 24 V and run it again. Then the versions: `curl -s http://127.0.0.1:7125/printer/info` must show
+`"software_version": "v0.14.0-0-gc9559fa"` (the Pi's half) and `curl -s
+'http://127.0.0.1:7125/printer/objects/query?mcu'` must show `"mcu_version": "v0.14.0-0-gc9559fa"` (the board's half)
+`[assumed: Moonraker's documented API, not run against a real board]`. A different board version means J did not
+flash. Then load the rig's configuration (`rig.cfg`) in place of `printer.cfg`'s includes and restart Klipper.
+
+**M. Which lead the outputs switch** (finding T-0052), before the valve, pump or regulator is connected. Nothing on
+HE0, FAN0 or FAN1; 24 V on; Klipper ready. Multimeter on DC volts. For each of HE0 (`pump`), FAN0 (`valve`) and FAN1
+(`lights`): (i) red probe on the output's contact marked +, black probe on the − screw of S-033: write down the
+reading with the output off, then after `SET_PIN PIN=<name> VALUE=1`, then `SET_PIN PIN=<name> VALUE=0`.
+(ii) Both probes across the output's two contacts, the same three readings. Expected: (i) about 24 V in both states
+(+ is fixed at 24 V); (ii) about 0 V off and 24 V on (the board switches the − lead). Only then connect the pump to
+HE0, the valve to FAN0 and (if B-001's strips are on the bench) the regulator to FAN1, + to +. The light strip never
+goes on a fan output directly (finding T-0052).
+
+**N. Motor direction** (finding T-0099). Carriage at mid travel, motor on. `FORCE_MOVE STEPPER=stepper_z DISTANCE=5
+VELOCITY=5`: the carriage must go **up** (Klipper's Z is 0 at the top and negative below, ICD-03 section 5). If it goes
+down, change `dir_pin: Z_DIR` to `dir_pin: !Z_DIR` in `rig.cfg` and write it down: `machine.cfg` takes the same
+change. X and Y cannot be checked here (no motors); Klipper's stock file for this board inverts both and
+`machine.cfg` does not, which the first build checks the same way. That difference is not a pin error.
+
+**O. The cover loop input and its pull-up** (findings T-0099, T-0071). `rig.cfg` reads TH0's pin as a button
+(`[gcode_button cover]`, `pin: ^COVER`). With nothing in the TH0 socket, `QUERY_BUTTON BUTTON=cover`; then with its
+two contacts joined by a short wire, again. Ten times each way, unplugging and replugging the wire. Then, wire out:
+DC volts across the two contacts (expected about 3.3 V); then the meter on its mA range across the two contacts
+(the current a closed loop draws). The pull-up is the volts divided by the current (about 4.7 kΩ, 0.7 mA,
+`[assumed]`: no page read gives it).
+
+**P. The wall-end input** (findings T-0071, T-0099). Wire a spare S-015 normally closed to the Z-probe header: COM to
+its GND contact, NC to the PA1 contact (the header's third pin from the PC14 end, `[verified in ICD-02 section 2]`).
+`rig.cfg` reads it as `[gcode_button wall_end]`, `pin: ^!WALL_END`. `QUERY_BUTTON BUTTON=wall_end` with the lever
+free, then held down: ten times each.
 
 ## Stage 2: steps
 
