@@ -63,9 +63,10 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   drawn as runs. Switch categories on and off (left panel), pull the machine apart with **Exploded**, click any part
   to identify it. A see-through part with a dashed outline is a placeholder this lane placed on judgement; a solid one
   has a position from its owning lane's ADR or ICD. Envelope overlaps and the conflicts the placing turned up are
-  listed on the page, not hidden. The machine has no screen (ADR-0022): a phone on the table stands for the web app.
-  *Out of date:* Tyler asked for a screen on the machine (override O-2, 2026-12-05); the phone and the test that
-  forbids a screen stay until ADR-0025 (T-0125) says what replaces them.
+  listed on the page, not hidden. **The screen (ADR-0025, T-0145):** the touch display on the lift tower's front is
+  drawn from cad's manifest (S-043, its cable S-056), and its glass shows the app's Home, redrawn from each frame of
+  the replay. Any bought part whose model in `cad/bought/` defines a `FACE` gets this; `--check` holds the face to one
+  face of the model's box. A phone on the table stands for the other way in: the same web app in a browser.
   **Evidence tags (T-0111).** Every envelope's `size_tag` opens with its tag. `[verified: <url>, <YYYY-MM-DD>]` means
   that page was read on that date and states the figure for that exact part; a register row is cited by its own
   page and date, never as `release/bom/bom.csv`, an ADR or "by name"; a size borrowed from a similar part is
