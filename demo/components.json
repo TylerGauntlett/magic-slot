@@ -3462,19 +3462,19 @@
    "reason": "drawn from cad's assembly, not from this file: cad/assembly.py 'touch_display' (T-0144); T-0145 links the id when it draws the screen"
   },
   {
-   "bom_id": "S-044",
+   "bom_id": "S-056",
    "reason": "drawn from cad's assembly as 'display_cable' (T-0144), a 377 mm route; T-0145 links the id"
   },
   {
-   "bom_id": "S-045",
+   "bom_id": "S-057",
    "reason": "not yet placed: the lights' 24 V to 5 V converter (DIN-rail case, 54.5 x 17.5 x 90 mm [assumed]) needs a place in the base; mech/elec place it (T-0143 finding)"
   },
   {
-   "bom_id": "S-046",
+   "bom_id": "S-058",
    "reason": "small wiring part: lever connectors inside the base, not drawn"
   },
   {
-   "bom_id": "S-047",
+   "bom_id": "S-059",
    "reason": "cable: USB lead from the Pi to the control board inside the base, not drawn"
   },
   {

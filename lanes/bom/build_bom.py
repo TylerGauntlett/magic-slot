@@ -14,7 +14,7 @@ DATE = "2026-12-04"
 # T-0143 on 2026-12-09, lanes/bom/findings/T-0143.md).
 READ_ON = {i: "2026-12-05" for i in ("S-011", "S-015", "S-020", "S-021", "S-022", "S-023", "S-024", "S-025", "S-026", "S-039",
                                      "F-001", "F-002", "F-003", "F-004", "F-005")}
-READ_ON.update({i: "2026-12-09" for i in ("S-043", "S-044", "S-045", "S-046", "S-047", "F-006")})
+READ_ON.update({i: "2026-12-09" for i in ("S-043", "S-056", "S-057", "S-058", "S-059", "F-006")})
 OUT = pathlib.Path(__file__).resolve().parents[2] / "release" / "bom" / "bom.csv"
 COLS = ["id", "part", "qty", "unit_price_usd", "line_total_usd", "vendor", "vendor_part_no", "url",
         "date_verified", "stock_note", "order", "required", "used_in", "substitute"]
@@ -142,17 +142,17 @@ R = [
   "https://www.pishop.us/product/RPi-Display2-5", "IN STOCK; maker's list price $40 (raspberrypi.com). Tyler owns a 4 GB Pi 4, so ADR-0025's 4 GB fallback is moot for his build; a builder with no Pi buys the 4 GB (S-001's substitute)", "O-002", "yes",
   "machine: screen on the tower front (T-0144 frame)",
   "same panel at SparkFun LCD-29427 $53.95 (stock read only from a page summary: 'Only 4 left') https://www.sparkfun.com/raspberry-pi-touch-display-2-5-portrait.html; other maker: Waveshare 5inch DSI LCD, 800 x 480 capacitive, driver-free on Pi 4, DSI cable 12 cm in box, $39.99 (stock not shown; outline not stated) https://www.waveshare.com/product/raspberry-pi/displays/5inch-dsi-lcd.htm"),
- ("S-044", "Flex cable for Raspberry Pi camera or display, 18 in / 457 mm x 16 mm (T-0142: the boxed cable is for a Pi on the screen's back; the route is 377 mm, T-0144)", 1, "2.50", "Adafruit", "1730",
+ ("S-056", "Flex cable for Raspberry Pi camera or display, 18 in / 457 mm x 16 mm (T-0142: the boxed cable is for a Pi on the screen's back; the route is 377 mm, T-0144)", 1, "2.50", "Adafruit", "1730",
   "https://www.adafruit.com/products/1730", "In stock; 'Order now to ship today'", "O-002", "yes", "machine: screen to the Pi's DSI socket",
   "Adafruit 1731, 610 mm, $2.95 https://www.adafruit.com/products/1731 (price read 2026-12-05 by T-0142)"),
- ("S-045", "DC-DC converter 24 V to 5 V, Mean Well DDR-15G-5: 9-36 V in, 5 V 3 A, 15 W, DIN-rail case, 4000 V isolation (lights' regulator on FAN1, ADR-0012, T-0052)", 1, "26.27", "TRC Electronics", "DDR-15G-5",
+ ("S-057", "DC-DC converter 24 V to 5 V, Mean Well DDR-15G-5: 9-36 V in, 5 V 3 A, 15 W, DIN-rail case, 4000 V isolation (lights' regulator on FAN1, ADR-0012, T-0052)", 1, "26.27", "TRC Electronics", "DDR-15G-5",
   "https://www.trcelectronics.com/products/mean-well-ddr-15g-5", "304 in stock, ready to ship; currency not printed (US seller); terminal type not stated on the page", "O-002", "yes", "machine: 5 V for the light strip",
   "potted 5 V modules with flying leads were all unsuitable on 2026-12-09: Envistia F35J5A4L-ADJ 8-35 V adjustable $9.39 'Sold out'; Super Bright LEDs LVC-12V5 $6.99 but 8-22 V in; DFRobot DFR0884 $8.50 at DigiKey, 24 V maximum (no margin, T-0052), figures from a page summary"),
- ("S-046", "Lever connector, WAGO 221-412, 2-conductor, 24-12 AWG, 10 pack (no-solder joins, T-0052, ADR-0019)", 1, "4.99", "Home Depot", "60343606 (WAGO 221-412/996-010)",
+ ("S-058", "Lever connector, WAGO 221-412, 2-conductor, 24-12 AWG, 10 pack (no-solder joins, T-0052, ADR-0019)", 1, "4.99", "Home Depot", "60343606 (WAGO 221-412/996-010)",
   "https://homedepot.com/p/WAGO-221-412-996-010-2-Wire-Lever-Nuts-Conductor-Compact-Splicing-Connectors-12-24-AWG-10-Pack-60343606/318073007", "no stock wording (page copy of 2026-12-04)", "O-002", "yes",
   "machine: lights' 5 V joins, and spares for the other no-solder joins (T-0071, T-0087)",
   "WAGO 221-412/996-010 clam shell of 10 at Crescent Electric $4.34, 'Available to Order' https://www.crescentelectric.com/product/1060478/lever-nuts-splicing-connector-2-conductor-with-operating-levers-24-12-awg-transparent-housing-clam-shell-of-10-pieces"),
- ("S-047", "USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends (Pi to the SKR Mini E3 V3.0, Micro-B, T-0052; USB_PWR jumper off)", 1, "5.50", "SparkFun", "CAB-15428",
+ ("S-059", "USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends (Pi to the SKR Mini E3 V3.0, Micro-B, T-0052; USB_PWR jumper off)", 1, "5.50", "SparkFun", "CAB-15428",
   "https://sparkfun.com/products/15428", "In stock (from a page summary)", "O-002", "yes", "machine: Pi to control board",
   "Adafruit 592 A to Micro-B 1 m $2.95, 'Out of stock' https://www.adafruit.com/products/592; L-com CSMUAMICB-05M 500 mm $21.63 at DigiKey (summary) https://www.digikey.com/en/products/detail/l-com/CSMUAMICB-05M/21289477"),
  ("F-006", "Thread-forming screw M3-0.5 x 8 mm, pan head, Torx, zinc plated, 100 pack ('often used in plastic'): screen frame to the tower, four (T-0144)", 2, "8.15", "Zoro", "G714476198 (M3C08SDPHTFSZ-100)",
