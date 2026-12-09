@@ -103,13 +103,12 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
-2026-12-09 at 16:07 UTC with all six of this run's merges in it (cad build, collision check, page build,
-pictures and deploy green, run 48342730003; this run checked the workflow, it did not open the page).
+2026-12-09 at 17:30 UTC with both of this run's merges in it (cad build, collision check, page build and deploy
+green, run 48359250237; its picture job was still running when this was written; this run checked the workflow,
+it did not open the page).
 
-**What changed on the page:** no shape moved. The bench stand's three pieces are bench parts and are not drawn in
-the machine. The cable chains now sit in the rooms the CAD gives them; drawn bought parts show their parts-list
-line when clicked; the six tray springs are gone (trays are held by magnets); the motor shafts have a stated
-direction of turn. The blueprint is still 148 instances.
+**What changed on the page:** nothing. Neither merge moved or added a shape; the blueprint is still 148
+instances. What changed is the check behind it (below).
 
 **Where the page is behind the design:**
 
@@ -258,7 +257,7 @@ the magnet hold (T-0069): you pull a tray against a magnet instead of pressing a
 Stage 1 also needs five small printed parts, drawn and merged (T-0060), and assumes
 a soldering iron, a multimeter, a phone charger and a spare USB cable.
 
-Proposed and not yet written: the lift's stop at home, read from a mark left at its highest point, and the install script run with the board plugged in (both T-0161), four wiring checks for B-002 stage 1 (ADR-0019), the head's switch setting, two input readings, the motor directions, the lift's top speed at its starting current and the depth of two holes on the reach rail (all T-0161), a look at the printed rack's teeth in B-006, a magnet pair on a kitchen scale (a small print for B-003's next round; it settles how hard a lid is to lift, T-0153), B-006, the joint between two bases (T-0166; now drawn, so it would also try the snap latch and its hex-key release, the pins and the leaf under the rail, T-0161), rows in B-001 for the photo station as decided (grey background, the strip beside the card, glare through polarisers; T-0208), whether 5.2 mm keyboard keys are usable on the screen (from T-0150), and three more shapes for B-003's coupon: a thin floor under a magnet, a press-fit plug and a grub screw in printed plastic (T-0165).
+Proposed and not yet written: the lift's stop at home, read from a mark left at its highest point, and the install script run with the board plugged in (both T-0161), four wiring checks for B-002 stage 1 (ADR-0019), the head's switch setting, two input readings, the motor directions, the lift's top speed at its starting current and the depth of two holes on the reach rail (all T-0161), a look at the printed rack's teeth in B-006, a magnet pair on a kitchen scale (a small print for B-003's next round; it settles how hard a lid is to lift, T-0153), B-006, the joint between two bases (T-0166; now drawn, so it would also try the snap latch and its hex-key release, the pins and the leaf under the rail, T-0161), rows in B-001 for the photo station as decided (grey background, the strip beside the card, glare through polarisers; T-0208), whether 5.2 mm keyboard keys are usable on the screen (from T-0150), how far a held card tilts on the cup (from T-0160; the model loses 12 points of sure readings at ±6°), and three more shapes for B-003's coupon: a thin floor under a magnet, a press-fit plug and a grub screw in printed plastic (T-0165).
 
 ## 5. Calls you can override
 
