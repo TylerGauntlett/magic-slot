@@ -6,6 +6,11 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (T-0102, 2026-12-09). The machine total is $773.76, past this report's re-approval line of about
+> $600, with 27 decided lines still unpriced** (decision 3). Each register row now says machine, bench only or owned;
+> 13 rows added (S-041, S-044 to S-055); S-026 is one motor, not three; S-023's cut list follows ADR-0027. Decisions 1
+> and 2 below still describe staged buying and approvals: stale since ADR-0023 (one order, at the order point; T-0120).
+
 > **Status note (R-20261205-1624-synth, 2026-12-05).** Merged: T-0136. Three M3 rows (F-003 to F-005), S-011 swapped to a tube sold from stock, the O-001 page matches the register. Register 39 rows; O-001 needed $357.77, O-002 needed $242.17 (F-005 corrected to $4.19 in review). G1 ticked on it.
 
 > **Status note (R-20261205-0802-synth, 2026-12-05).** The lift-axis parts are in the register and listed as O-002 (T-0086): 36 rows; needed lines $340.65 (O-001) and $230.70 (O-002). **This report's staged-buying and approval wording is out of date**: Tyler orders once, at the order point (ADR-0023); T-0120 writes the one order and this report's next refresh rewrites decision 1 and the "waiting" rows. `order-01-bench.md` is behind the register and M3 screws are missing (T-0136).
@@ -19,11 +24,10 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 The bom lane decides what is bought, from whom, and what it costs. It keeps one parts register
 (`lanes/bom/build_bom.py`, which writes `release/bom/bom.csv`) in which every price was read on the seller's page on
-a stated date, and it writes the order proposals you approve. So far it has priced the **bench parts**: order
-proposal **O-001** is **$320.67** in needed parts, at most **$398.74** with every optional line now that you own
-the Pi 4, and is waiting for your approval. **There is no trustworthy total for the finished machine yet**: about
-$380 is accounted for, and the track, belts, fasteners and filament are still unpriced (decision 3). The one thing
-to look at first is decision 3: the machine will cost several times the original spec's $110–160 guess.
+a stated date, and each row says whether it is for the machine, a bench test only, or already yours. **The finished
+machine's parts total is $773.76** from read prices, with 27 decided lines still unpriced and named (decision 3):
+past this report's re-approval line of about $600. The one thing to look at first is decision 3: the machine will
+cost several times the original spec's $110–160 guess.
 
 ## Headline decisions
 
@@ -95,34 +99,32 @@ that is what you read at the bench; T-0066 corrects the ADR.
 
 ### 3. Expected total cost of the MVP
 
-**Chosen:** report a floor made of read prices, and a list of what is not yet priced, rather than a guessed total.
+**Chosen:** one machine total, computed by the register from read prices and bought quantities, with every decided
+part that has no read price named beside it rather than estimated (T-0102).
 
-Cost of the **finished 3 × 2 machine**, parts only, before shipping and sales tax:
+**The machine total is $773.76** in parts, before shipping and sales tax `[derived: python3 lanes/bom/build_bom.py,
+2026-12-09, from rows verified on 2026-12-04 to 2026-12-09]`. **That is past this report's own re-approval line of
+about $600**, before the 27 unpriced lines below are added.
 
-| Block | Amount | How sure |
+| Block | Amount | Tag |
 | --- | --- | --- |
-| Parts in O-001 that stay in the machine: one camera, lights, cup, pump and valve, sensor, tubing, switch, spring, control board, 24 V adapter | **$268 to $284** | `[derived]` from `[verified]` rows: $320.67 less the camera not chosen ($45.05 or $32.95) and the splitter not used ($7.15 or $3.25) |
-| Lift axis and the three motors (order O-002, not yet written) | about **$110** | `[assumed]`. Read so far: four lift rows, $63.88 `[verified: bom.csv, 2026-12-04]`, and motors 3 × $9.62 = $28.86 `[verified: lanes/elec/RECORD.md decision 1, 2026-12-01]`; the mast changed length since (ADR-0016), so some rows will be replaced |
-| Raspberry Pi 4, microSD card, Pi power supply | $0 | You own them (CanaKit 4 GB kit) `[verified: human/orders/order-01-bench.md]`. Bought new they were $103.45 `[verified: bom.csv]` |
-| **Accounted for** | **about $380 to $395** | `[derived]`; about $110 of it `[assumed]` |
-| Track rail (about 750 mm), top guide rail, beam guide, two belts with pulleys and idlers, cable chain, three tray switches, the 24 V to 5 V regulator for the lights, USB cable, fasteners, window panes, labels | **not priced** | No figure given: none of these has a price read on a page. T-0077 looks up the first five |
-| Filament | **not priced** | Under 5.6 kg of PLA, which is what the parts would weigh printed solid `[derived: lanes/cad/RECORD.md decision 3]`; a real figure needs a slicer run |
+| Rows of O-001 whose `use` is machine: one camera, lights, cups, pump and valve, tubing and fittings, switches, springs, control board, 24 V adapter, mains cord, jacks, hook-up wire | $307.43 | `[derived from verified rows]` |
+| Rows of O-002 whose `use` is machine: lift screw, nut, coupler, two 1.5 m bars, two gantry kits, the lift motor, cable chain, fasteners | $215.99 | same |
+| Rows added by T-0102, in no order yet: magnets, pinion, reach rail, beam flat, track and reach motors, plug-in vacuum sensor and its cable, joint contacts, reach pulley and idler bearings, roller bearings, six pigtails | $250.34 | same; 10 of 13 read through CI on 2026-12-09 |
+| **Machine total** | **$773.76** (41 rows) | `[derived]` |
+| Bench only, not in the total: the second camera, the MPRLS sensor ADR-0019 replaced, three comparison parts, the fallback screw, the barbed tees, calipers | $148.40 | `[derived]` |
+| Owned, not in the total: Pi 4, card, supply | $103.45 if bought `[derived]` | Tyler owns a 4 GB Pi 4 |
+| **Not priced (27 lines, named by the script)**: the screen and its cable, regulator, USB cable and screws (T-0143); reed sensors (T-0178); lever connectors, fuse holder and fuses, motor cables, a 5-pin pigtail, jumpers, 18 and 24 AWG wire, labels; the reach belt, pins, M2 screws and set screws, shim; feet, standoffs, grommet, glue, a tap; filament | — | the screen alone was $53.95 when ADR-0025 read it; PLA is $16.99 to $22.99 a kg `[verified: https://us.store.bambulab.com/pages/bambu-filament, 2026-12-09]` and the mass needs a slicer |
 
-So the finished machine costs **at least about $380** in parts, and more once the unpriced lines are read. For
-scale: the original spec guessed $110–160, from memory, for a one-block proof of concept
-(`docs/evidence-audit.md`, claim C-41 there).
+**Why a total with named gaps:** the project rule is that prices are looked up, not recalled. The total now covers
+every part with a read price and says exactly which parts it does not cover; nothing in it is a guess.
 
-**What you are asked to spend now** is less than that and is a separate question: O-001 is $320.67 needed, $5.86
-more if you have no desktop-PC mains cord, and $72.21 of optional lines (a comparison pump, valve and cup $26.31,
-calipers $19.95, hook-up wire $25.95), so **$398.74 at most** `[derived: 320.67 + 5.86 + 72.21]`, plus about $90
-shipping `[assumed]` and tax. About $36 to $52 of the needed lines is bench-only (the second camera and second
-splitter).
+**What it means:** the first build costs at least about $775 in parts; the screen, the wiring sundries and filament
+will plausibly take it past $900 `[assumed]`. For scale: the original spec guessed $110–160 from memory
+(`docs/evidence-audit.md`, C-41). The re-approval line is Tyler's to move; nothing waits on it.
 
-**Why a floor and not a total:** the project rule is that prices are looked up, not recalled. A total that adds
-guesses for a dozen unread lines would look like a number and be none.
-
-**Evidence:** `python3 lanes/bom/build_bom.py` prints the totals; [finding T-0022](findings/T-0022.md);
-`human/orders/order-01-bench.md`. **Judgment call?** Yes (see the table below).
+**Evidence:** `python3 lanes/bom/build_bom.py` prints the total and the unpriced lines; [finding T-0102](findings/T-0102.md);
+`.github/workflows/bom-prices.yml` reads the pages. **Judgment call?** Yes (see the table below).
 
 ## Free to change without re-approval
 
@@ -167,7 +169,7 @@ guesses for a dozen unread lines would look like a number and be none.
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $90 | `[assumed]`; three sellers' rates were read, the rest appear only in the cart |
 | The parts work together | **Not shown here.** That is bench requests B-001 and B-002 |
-| Machine cost of at least about $380 | Arithmetic on the register, with O-002's $110 `[assumed]` |
+| Machine total $773.76 | `build_bom.py` sums the rows whose `use` is machine; 11 rows were read through CI on 2026-12-09, the others carry their earlier read dates; 27 lines unpriced and named |
 
 ## Judgment calls
 
@@ -180,7 +182,8 @@ guesses for a dozen unread lines would look like a number and be none.
 | Head spring (C-55) | Lee Spring, US, $9.21 each, slightly different size | The UK spring first chosen, by export quotation | Two springs and a reprint of the spring seat |
 | Light strip (C-56) | 5 m roll that cuts every 25 mm, from China, 7–12 days | A US strip with no stated colour quality | $13 and a repeat of part of B-001 |
 | Many small parcels | Accept nine sellers for the bench order | Hold the order until lines are consolidated at one or two distributors | A later pass; delays the pump's two-week lead time if done first |
-| **MVP cost stated as a floor** (this report) | "At least about $380", with the unpriced lines named | A single guessed total or range | One paragraph, once T-0077 and T-0086 have read the prices |
+| **One machine total with named gaps** (T-0102) | $773.76 from read prices, 27 unpriced lines named | Estimate the unpriced lines | One list in `build_bom.py` |
+| **Whole packs count** (T-0102) | A pack bought for the machine counts in full (ten F623ZZ for six used, 50 magnets for 38) | Count only the parts used | A column; the total would drop by tens of dollars |
 | **Re-approval threshold of about $600** (this report) | One and a half times today's floor | A lower or higher figure, or none | One number |
 | **Register not edited here** (this report) | The three struck Pi lines still read "if-not-owned" in the register; this report and the order carry your note | Mark them owned now | A few lines; T-0086 edits the register next |
 
