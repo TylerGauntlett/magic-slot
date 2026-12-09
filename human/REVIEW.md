@@ -96,7 +96,9 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. DEMO_STATUS_LINE
+**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
+2026-12-09 at 16:07 UTC with all six of this run's merges in it (cad build, collision check, page build,
+pictures and deploy green, run 48342730003; this run checked the workflow, it did not open the page).
 
 **What changed on the page:** no shape moved. The bench stand's three pieces are bench parts and are not drawn in
 the machine. The cable chains now sit in the rooms the CAD gives them; drawn bought parts show their parts-list
