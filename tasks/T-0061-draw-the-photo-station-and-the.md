@@ -8,7 +8,7 @@ priority: 2
 depends_on: [T-0088]
 needs: none
 outputs: [cad/parts/photo_station.py, cad/parts/photo_station_frame.py, cad/assembly.py, demo/blueprint.json, cad/manifest.lock.json, lanes/cad/findings/T-0061.md]
-claimed_by: R-20261209-0710-worker-T-0061
+claimed_by: R-20261209-1444-worker-T-0061
 ---
 
 ## Goal
