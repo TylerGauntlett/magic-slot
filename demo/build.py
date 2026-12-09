@@ -65,8 +65,8 @@ DECK = [
 NAMES = dict(DECK)
 
 # Where each intake card is filed: some pockets get several so retrieval has to dig.
-FILE_TO = [26, 26, 26, 17, 17, 22, 33, 35, 26, 6]
-# The first sits under three cards. The third is on top of pocket 33, in the front row of the top level, and goes to the
+FILE_TO = [32, 32, 32, 29, 29, 19, 24, 35, 32, 15]   # ICD-01 section 2's ids, by column (T-0177): the same ten places as before
+# The first sits under three cards. The third is on top of pocket 24, in the front row of the top level, and goes to the
 # retrieved tray four columns along: a carried move that starts in the front row and changes column, so the replay shows
 # the travel rule's draw-back to the rear row before the track moves (ADR-0016 Amendment 1, A2; T-0145).
 RETRIEVE = ["llanowar-elves-m19", "cultivate-m21", "arcane-signet-cmr"]

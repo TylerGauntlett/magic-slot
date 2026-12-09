@@ -52,9 +52,9 @@ def test_a_moved_pocket_is_reported(built):
     _, manifest, _ = built
     broken = copy.deepcopy(manifest)
     broken["pockets"][0]["centre_mm"][1] = 48.5          # pocket 1 is in the rear row; this puts it in the front row
-    broken["pockets"][27]["floor_z_mm"] += 1.0           # pocket 28, the feed tray
+    broken["pockets"][9]["floor_z_mm"] += 1.0            # pocket 10, the feed tray (ICD-01 section 2, by column)
     errors = assembly.pocket_errors(broken)
-    assert len(errors) == 2 and errors[0].startswith("pocket 1:") and errors[1].startswith("pocket 28:")
+    assert len(errors) == 2 and errors[0].startswith("pocket 1:") and errors[1].startswith("pocket 10:")
 
 
 def _glb(path):

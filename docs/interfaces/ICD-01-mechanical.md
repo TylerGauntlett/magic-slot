@@ -1,6 +1,6 @@
 # ICD-01: Mechanical — frames, pocket grid, envelopes
 
-Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, and by T-0094, 2026-12-06; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
+Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, by T-0094, 2026-12-06, and by T-0177, 2026-12-09; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
 
 Drafted by `sys` from ADR-0003, ADR-0012, ADR-0013, ADR-0015, ADR-0016 and findings T-0057 and T-0064. Nothing here
 is measured on hardware. Where those documents disagree, this draft picks one value and
@@ -62,14 +62,11 @@ pocket_id = 12 × column + 6 × level + 3 × row + k + 1     starter: 1 to 24; M
 A pocket keeps its number when a column is added: column `N` brings ids `12 N + 1` to `12 N + 12`. ICD-05's
 `pocket_id` is this number. Pocket column `col` below is `3 × column + k`.
 
-**Until the twin, the service and the demo follow (T-0163, T-0170, T-0171), they number along the whole wall**, row by
-row, for a wall `C` pocket columns wide, and `simulation/twin/test_icd.py` holds them to this line:
-
-```
-pocket_id = level × (2 × C) + row × C + col + 1          MVP: C = 9, ids 1 to 36
-```
-
-The task that moves the twin to numbering by column deletes this second formula and the old ids in section 3. Note the twin's constant `FRONT_POCKET_Y_MM` names row 0, which since ADR-0015 is the **rear** row (README, conflict 3).
+This is the only numbering (T-0177): the twin (`simulation/twin/params.py` `Wall`), the firmware's pocket lookup
+(`machine.cfg` `_GOTO`, `CAL_TOUCH`) and the service's fixtures use it, and `simulation/twin/test_icd.py` holds the twin
+to the line above. The formula that counted row by row along the whole wall is gone; an id written before 2026-12-09
+(a finding, an old run log) is in that numbering and names another pocket. Note the twin's constant
+`FRONT_POCKET_Y_MM` names row 0, which since ADR-0015 is the **rear** row (README, conflict 3).
 
 Pocket centre, nominal `[derived]`:
 
@@ -91,9 +88,9 @@ never touched.
 | Position | Pockets | Tag |
 | --- | --- | --- |
 | Input/output bin | The top-left bin | [assumed] twin `ENCLOSED_ROLES` |
-| Feed, retrieved, reject trays | 28, 29, 30 (along-the-wall numbering, MVP; top level, front row, columns 0 to 2). **By column: 10, 11, 12** | [assumed] same; ids by column [derived] |
-| Scratch | 20, 21 (along the wall, what the twin and the service use until they follow). **By column: one per level, 2 (bottom, rear row, middle) and 8 (top, rear row, middle)**; 9 becomes storage. Along the wall these are 2 and 20 | [assumed] ADR-0016; **decided by T-0094** (conflict 9): one per level takes 4,103 level changes in a first deck pull to 129 and 22.0 h to 18.0 h `[computed from assumed: finding T-0082, seed 0]`. The twin's `ENCLOSED_ROLES` follows in lane `sim` |
-| Photo station | 19 has no floor; the camera bay takes 1 below it (along the wall). **By column: 7 and 1** | [assumed] twin `STATION_POCKETS`; position not settled (README, conflict 4) |
+| Feed, retrieved, reject trays | 10, 11, 12 (top level, front row, pocket columns 0 to 2) | [assumed] same; ids [derived] from section 2 |
+| Scratch | 8, 9 (top level, rear row, middle and right: what the twin and the service use until T-0196 moves them). **Decided: one per level, 2 (bottom, rear row, middle) and 8 (top, rear row, middle)**; 9 becomes storage | [assumed] ADR-0016; **decided by T-0094** (conflict 9): one per level takes 4,103 level changes in a first deck pull to 129 and 22.0 h to 18.0 h `[computed from assumed: finding T-0082, seed 0]`. The twin's `ENCLOSED_ROLES` follows in lane `sim` |
+| Photo station | 7 has no floor; the camera bay takes 1 below it | [assumed] twin `STATION_POCKETS`; position not settled (README, conflict 4) |
 | Storage | 29 at the MVP (36 − 5 − 2); in general 12 N − 7: 17, 29, 41 pockets at 2, 3, 4 columns | [derived] |
 | Well (level change, park, home) | In the lift tower, X_bin −37 | [assumed] ADR-0016 |
 
@@ -215,3 +212,6 @@ floor and lift tolerance (T-0094). Each is in [`README.md`](README.md).
   wall; Z conversion from the top switch (ADR-0020); travel height stated once (cup lip 43.1 over the level's
   underside) and the 41.3 / 40.1 mm figures reconciled; **lift tolerance ±0.5 mm at travel height** (was ±2 mm);
   the tray row's stale `qa` note dropped. Conflicts 9, 12, 15, 16, 17 settled (README).
+- 2026-12-09, T-0177: one numbering. The along-the-wall formula and its ids in section 3 are deleted now that the
+  twin, `machine.cfg` and the service's fixtures number by column. Section 3's scratch row states the two pockets in
+  use today (8, 9) beside the decided pair (2, 8) until T-0196 moves the twin.

@@ -16,6 +16,7 @@ from twin import Twin
 
 ICD_TEXT = catalog.ICD.read_text()
 MODEL_SRC = Path(pickplace.__file__).read_text()
+WALL_SRC = Path(pickplace.__file__).with_name("wall.py").read_text()
 
 
 def icd_db() -> sqlite3.Connection:
@@ -70,9 +71,10 @@ def test_every_cause_the_model_writes_is_in_the_icd_and_the_reverse():
 
 def test_every_correction_reason_the_model_writes_is_listed_in_section_3_3():
     written = set(re.findall(r'"correction", [^)]*?, "(\w+)"', MODEL_SRC)) | set(re.findall(r"'correction', \?, \?, \?, '(\w+)'", MODEL_SRC))
+    written |= set(re.findall(r"'correction'[^'\n]*'(\w+)'", WALL_SRC))   # the wall's two, written by wall.py (T-0170)
     section = ICD_TEXT[ICD_TEXT.index("**Who writes a `correction`.**"):ICD_TEXT.index("Reference replay")]
     listed = set(re.findall(r"^\| `(\w+)` \|", section, re.M)) - {"reason"}
-    assert written == listed == {"double", "dropped", "removed_by_hand", "missing", "reverify", "found"}
+    assert written == listed == {"double", "dropped", "removed_by_hand", "missing", "reverify", "found", "column_shift", "column_gone"}
 
 
 def test_a_missing_card_is_found_again_or_written_off():
@@ -125,10 +127,10 @@ def test_the_section_4_queries_run_and_count_a_missing_card():
 def test_the_model_runs_on_the_icds_tables_alone(monkeypatch):
     monkeypatch.setattr(pickplace, "SERVICE_DDL", "")
     twin = Twin()                                                 # the default machine: the enclosed layout since T-0092
-    twin.load(28, ["p1", "p2", "p3"])                             # the feed tray (ICD-01 section 3)
+    twin.load(10, ["p1", "p2", "p3"])                             # the feed tray (ICD-01 section 3)
     machine = pickplace.Machine(twin)
     for _ in range(3):
-        machine.intake(22, alt=23)
+        machine.intake(19, alt=20)
     assert machine.db.execute("SELECT COUNT(*) FROM service_pocket_height").fetchone()[0] >= 1
     assert machine.db.execute("SELECT COUNT(*) FROM service_inflight").fetchone()[0] == 0
     assert catalog.diff(twin, machine.db) == {}

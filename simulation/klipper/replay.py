@@ -19,6 +19,12 @@ replay-only macros of `config/sim-replay.cfg`. A stream fails on any of:
 * `klipper`      anything else Klipper reported (an unknown command, an internal error, a shutdown, a config error),
                  or a stream whose steps Klipper did not all reach.
 
+A stream's second line says how wide its wall is (`; columns: 2`, 3 or 4; none means machine.cfg's own). machine.cfg
+is the MVP's, three columns. For another width the replay loads a copy of the config folder with one setting
+changed and nothing else: `_CC.cols` (three pocket columns a column), which bounds the pocket ids and, before a
+`MEASURE_WALL`, the track's travel. `[stepper_x] position_max` is the four-column striker's at every width (T-0169).
+Until a measured wall also bounds the ids that is how a starter or a four-column machine is configured (T-0177).
+
 Batch mode has no switches, so homing "succeeds" and a probe "trips" at the end of its travel (README); the
 `_SIM_` macros put the state where the twin's switch, mains and clock took it. What a pass proves: every command the
 service sent in the scenario, with its parameters, is one Klipper and machine.cfg accept in that state, with the
@@ -29,6 +35,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -90,6 +97,40 @@ def firmware_commands(path: Path = MACHINE) -> dict[str, set[str]]:
 def initial_variables(path: Path = MACHINE) -> dict[str, str]:
     body = sections(path)["gcode_macro _CC"]
     return dict(re.findall(r"^variable_([a-z_]+):\s*(\S+)", body, re.M))
+
+
+# ---- the firmware at another width (T-0177) ------------------------------------------------------------------------
+
+POCKET_COLS = 3            # [derived] ICD-01 section 2: pocket columns in one bin column
+
+
+def stream_columns(text: str) -> int | None:
+    """The wall width a stream was recorded at (`; columns: N`, written by simulation/e2e/stream.py), or None."""
+    m = re.search(r"^; columns: (\d+)\s*$", text, re.M)
+    return int(m.group(1)) if m else None
+
+
+def machine_cfg_for(columns: int, text: str | None = None) -> str:
+    """machine.cfg's text for a wall of `columns`: `variable_cols` changed, found exactly once, everything else byte
+    for byte. `[stepper_x] position_max` stays: since T-0169 it is the four-column striker's and the macros hold each
+    move to the wall (`wall_columns` once measured, `cols` before). At machine.cfg's own width the text comes back unchanged."""
+    text = MACHINE.read_text() if text is None else text
+    cols = re.findall(r"^variable_cols: (\d+)\s*$", text, re.M)
+    if len(cols) != 1:
+        raise ValueError("machine.cfg: expected one `variable_cols`")
+    if columns == int(cols[0]) // POCKET_COLS:
+        return text
+    return re.sub(r"^variable_cols: \d+\s*$", f"variable_cols: {columns * POCKET_COLS}", text, count=1, flags=re.M)
+
+
+def config_for(columns: int | None, tmp: Path) -> Path:
+    """The config to replay a stream of that width with: the folder's own, or a copy in `tmp` with machine.cfg rewritten."""
+    if columns is None or machine_cfg_for(columns) == MACHINE.read_text():
+        return CONFIG
+    folder = tmp / "config"
+    shutil.copytree(CONFIG.parent, folder)
+    (folder / MACHINE.name).write_text(machine_cfg_for(columns))
+    return folder / CONFIG.name
 
 
 def check_shims() -> list[str]:
@@ -201,7 +242,8 @@ def replay(path: Path, keep: Path | None = None) -> tuple[dict, list[tuple[int, 
         variables = Path("/tmp/card-catalog-variables.cfg")          # printer-batch.cfg's [save_variables] file
         variables.unlink(missing_ok=True)
         serial = Path(tmp) / "out.serial"
-        run = subprocess.run([str(py), str(klippy), str(CONFIG), "-i", str(path), "-o", str(serial), "-v", "-d", str(dic)],
+        config = config_for(stream_columns(text), Path(tmp))
+        run = subprocess.run([str(py), str(klippy), str(config), "-i", str(path), "-o", str(serial), "-v", "-d", str(dic)],
                              capture_output=True, text=True)
         log = run.stdout + run.stderr
         out_bytes = serial.stat().st_size if serial.exists() else 0
@@ -212,7 +254,7 @@ def replay(path: Path, keep: Path | None = None) -> tuple[dict, list[tuple[int, 
     problems = judge(steps, static, per, before, seen)
     if out_bytes == 0 and steps:
         problems.append((0, "klipper", "Klipper wrote nothing for the controller"))
-    summary = {"stream": path.name, "steps": len(steps), "seen": seen,
+    summary = {"stream": path.name, "steps": len(steps), "seen": seen, "columns": stream_columns(text),
                "refused_by_twin": sum(1 for a, _ in steps.values() if a != "ok"),
                "commands": Counter(l.split()[0] for _, l in steps.values()), "controller_bytes": out_bytes}
     return summary, problems
@@ -261,14 +303,16 @@ def main(argv=None) -> int:
             print(f"     step {n}: {kind}: {detail}")
         bad += bool(problems)
     n_cmds = sum(total.values())
+    widths = Counter(s["columns"] for s, _ in rows)
+    print("streams by wall width: " + ", ".join(f"{k or 'as machine.cfg'} columns {v}" for k, v in sorted(widths.items(), key=lambda kv: kv[0] or 0)))
     print(f"{len(rows) - bad} of {len(rows)} streams accepted by Klipper; {n_cmds:,} commands: "
           + ", ".join(f"{k} {v:,}" for k, v in total.most_common()))
     if a.summary:
         with a.summary.open("a") as f:
-            f.write("\n### Command streams through Klipper (T-0175)\n\n| Stream | Commands | Refused by both | Problems |\n"
-                    "| --- | ---: | ---: | --- |\n")
+            f.write("\n### Command streams through Klipper (T-0175)\n\n| Stream | Columns | Commands | Refused by both | Problems |\n"
+                    "| --- | ---: | ---: | ---: | --- |\n")
             for s, problems in rows:
-                f.write(f"| {s['stream']} | {s['steps']} | {s['refused_by_twin']} | "
+                f.write(f"| {s['stream']} | {s['columns'] or 'as machine.cfg'} | {s['steps']} | {s['refused_by_twin']} | "
                         f"{'; '.join(f'{k} at {n}' for n, k, _ in problems[:5]) or 'none'} |\n")
             f.write(f"\n{n_cmds:,} commands: " + ", ".join(f"{k} {v:,}" for k, v in total.most_common()) + "\n")
     return 1 if bad or shims else 0

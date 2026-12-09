@@ -29,7 +29,7 @@ python3 -m pytest simulation/twin
 | `test_icd03_commands.py` | 27 tests of what ICD-03 added in T-0072 and T-0109 (T-0104, T-0140): Z from the top, the second touch, `SAMPLES`, the bounded `TOUCH` and `EXPECT=`, the fast part meeting something higher, Klipper's own errors and the `HOME` they need, `SET_POCKET_OFFSET`, `E_CARD_HELD`, idle |
 | `conftest.py` | Runs every test twice, once under each value of `P.DEFAULT_LAYOUT`, so no test depends on the default |
 | `test_enclosed.py` | 26 tests of the enclosed machine: station, level change, trays, blocked mouth, power loss |
-| `test_wall_width.py` | 47 tests, run twice like the rest: the wall at 2, 3 and 4 columns (T-0163). Numbering by column and by row, the kept positions, `measure_wall` and the count, a column joining or leaving, and a file-and-retrieve run at each width |
+| `test_wall_width.py` | 77 tests, run twice like the rest: the wall at 2, 3 and 4 columns (T-0163, T-0177). Numbering by column (and the old row-by-row count beside it, for comparison only), the kept positions, `measure_wall` and the count at 0.20, 0.45 and 0.70 mm of backlash, which rack each pocket is placed from and what a joint's error does to the pockets beyond it, a column joining or leaving, and a file-and-retrieve run at each width |
 | `test_failures.py` | 30 tests (T-0100): `fail_next` for every `E_` name, a failed `HOME`, the three probe errors on demand, Klipper's guards, a shutdown in four places against `power_loss`'s drop rule, `firmware_restart`, idle on an un-homed machine |
 | `test_icd.py` | 21 tests that read ICD-01 and ICD-03 and fail if the twin's geometry, Z frame, numbers, command names, **each command's parameters** (section 1, T-0140), the `TOUCH` bounds, `E_` names (both ways) or Klipper messages differ from them |
 
@@ -40,7 +40,7 @@ ICD-01 section 2 numbers pockets (1 to 36 for the MVP; row 0 is the rear row).
 
 | Layout | What | Pockets |
 | --- | --- | --- |
-| `P.ENCLOSED_LAYOUT` | The machine of ADR-0015 and ADR-0016, as ICD-01 section 3 reserves it: feed, retrieved and reject trays 28, 29, 30; scratch 20, 21; photo station at position 19 with the camera bay at 1 | 34, of which 29 storage. The two station positions are not pockets: `goto_pocket(19)` is `E_UNKNOWN_POCKET` and the catalog has no row for them |
+| `P.ENCLOSED_LAYOUT` | The machine of ADR-0015 and ADR-0016, as ICD-01 section 3 reserves it: feed, retrieved and reject trays 10, 11, 12; scratch 8, 9; photo station at position 7 with the camera bay at 1 | 34, of which 29 storage. The two station positions are not pockets: `goto_pocket(19)` is `E_UNKNOWN_POCKET` and the catalog has no row for them |
 | `P.OPEN_WALL_LAYOUT` | The open wall of ADR-0003: reserved pockets 1 to 5, no station (the camera sees a held card anywhere), no trays | 36, of which 31 storage |
 
 `Twin(layout=P.ENCLOSED_LAYOUT)` is what the demo, the soak run and every test in this folder use. **`Twin()` with no
@@ -48,15 +48,15 @@ layout still builds the open wall** (`P.DEFAULT_LAYOUT`), only because `software
 `Twin()` and address pockets 1 to 5 by number. This folder no longer cares which it is: the tests pass under either
 default and CI runs them under both. T-0092 moves the service and switches that one line (finding T-0091).
 
-## Wall width (ADR-0027, T-0163)
+## Wall width (ADR-0027, T-0163, T-0177)
 
-`Twin(layout=..., wall=P.Wall(columns, numbering))` builds a wall of 2, 3 or 4 columns (a column is one bin wide,
-216 mm: 12 grid positions). `numbering` is `"row"`, ICD-01 section 2's row-by-row count along the whole wall, or
-`"column"`, ADR-0027's `12 × column + 6 × level + 3 × row + k + 1`, which keeps every id when a column is added.
-**`Twin()` with no wall is the MVP numbered as ICD-01 says** (`P.MVP_WALL`), because ICD-01, `machine.cfg` and the
-service still number by row; switching the default is one line when they change. A layout is always written in
-ICD-01's MVP ids and renumbered for the wall (`Wall.layout`): every kept position is in column 0, so at every width
-the trays are 10, 11, 12, scratch 8, 9 and the station 7 over 1 when numbered by column.
+`Twin(layout=..., wall=P.Wall(columns))` builds a wall of 2, 3 or 4 columns (a column is one bin wide, 216 mm: 12
+grid positions). **Pockets are numbered by column, as ICD-01 section 2 numbers them:**
+`12 × column + 6 × level + 3 × row + k + 1`, so a pocket keeps its id when a column is added. `Twin()` with no wall is
+the MVP, three columns (`P.MVP_WALL`). `machine.cfg`'s lookup and the service's fixtures use the same ids. A layout is
+written in these ids; every kept position is in column 0, so at every width the trays are 10, 11, 12, scratch 8, 9
+(ICD-01 section 3 has decided 2 and 8: T-0196) and the station 7 over 1. `P.Wall(n, "row")` still builds the
+row-by-row numbering the MVP had before T-0177; only `test_wall_width.py` uses it, to show what it cost.
 
 | Wall | Positions | Storage (enclosed) | Track travel to the last column | Travel to the striker |
 | --- | --- | --- | --- | --- |
@@ -67,11 +67,18 @@ the trays are 10, 11, 12, scratch 8, 9 and the station 7 over 1 when numbered by
 - `measure_wall()` is the proposed `MEASURE_WALL` (ADR-0027 section 6; fw T-0169): from the well, out at the track's
   homing speed to the cap's striker and back; returns the travel `T`, or None with the cap off (`wall_closed = False`).
   `P.columns_from_travel(T)` is the ADR's count `N = round((T − 438) / 216) + 2` and raises on its faults. Ground
-  truth: `seams_mm`, what each column's right-hand joint adds, and the rack's backlash.
+  truth: `seams_mm`, what each column's right-hand joint adds, and `backlash_mm`, the rack's backlash (0.45 mm as
+  drawn, ADR-0027 Amendment 1; 0.20 to 0.70).
+- **A joint's error also moves pockets** (T-0177). The pinion is 85.85 mm to the right of the cup, so a column's third
+  pocket is reached with the pinion on the next base's rack (`P.rack_under_pinion`). `seam_shift_mm(x)` is how far
+  short of a commanded track position the cart stops: the sum of `seams_mm` for the joints the pinion has crossed.
+  `goto_pocket` and `cal_touch` apply it, so a stored pocket offset takes it out and the calibration job finds it.
+  One number a joint is the worst case: it is applied to every pocket beyond the joint, as to the striker. A base
+  that sits off together with its own rack would move only the previous column's third pocket.
 - `add_column(column=None)` and `remove_column(column=None)` are a person's acts between runs (ADR-0027 section 3):
   the retriever must be parked and empty; afterwards the twin is not homed. Cards and ground-truth misplacements move
-  with their bins; the firmware's saved offsets stay with their ids, so by row they point at other pockets after a
-  change. A removed column's cards are in `detached`, not lost; `add_column(that)` puts it back on at the right end.
+  with their bins; the firmware's saved offsets stay with their ids (numbered by row they would point at other pockets
+  after a change). A removed column's cards are in `detached`, not lost; `add_column(that)` puts it back on at the right end.
   Columns 0 and 1 are the starter and do not come off.
 
 `Pocket.xyz` is the motion frame of ICD-01 (X from the well centre, Y from the corridor end of the beam, Z in ICD-03's

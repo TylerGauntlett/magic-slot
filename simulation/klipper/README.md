@@ -96,8 +96,14 @@ sending to a real micro-controller" [verified: https://www.klipper3d.org/Debuggi
 The end-to-end suite (`simulation/e2e`) writes, per scenario, every command the real service sent the twin, as
 ICD-03 G-code (`simulation/e2e/stream.py`). `replay.py` runs each stream through Klipper's batch mode with
 `config/printer-e2e.cfg`, which is `printer-batch.cfg` (machine.cfg and the Linux-process pins, as `run.sh` loads
-them) plus the replay-only macros of `config/sim-replay.cfg`. Before each command a `_SIM_STEP` line says what the
-twin answered; replay.py reads the markers back from Klipper's log and fails a stream on:
+them) plus the replay-only macros of `config/sim-replay.cfg`. The suite runs at 2, 3 and 4 columns (T-0177) and a
+stream says its width on its second line (`; columns: 4`); `machine.cfg` is the three-column MVP, so for another
+width replay.py loads a copy of `config/` in which `machine.cfg` has one setting changed and nothing else:
+`variable_cols` (three pocket columns a column); `[stepper_x] position_max` is the four-column striker's at every
+width since T-0169. `test_macros.py`
+holds that rewritten config to the twin for every pocket id. Pocket ids are ICD-01 section 2's, by column. Before each
+command a `_SIM_STEP` line says what the twin answered; replay.py reads the markers back from Klipper's log and fails
+a stream on:
 
 | Kind | What |
 | --- | --- |

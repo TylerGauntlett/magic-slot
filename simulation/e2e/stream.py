@@ -14,6 +14,12 @@ A stream is plain G-code with two kinds of extra line, both from `config/sim-rep
 
 * `_SIM_STEP N=<n> TWIN=<answer>`: before each command, its number and what the twin answered (`ok`, an `E_` name, or
   `-` when the twin's answer cannot be checked by Klipper; see below). replay.py checks Klipper's answer against it.
+* `_SIM_WALL` (T-0170): batch mode has no wall-end switch, so a `MEASURE_WALL` the twin carried out cannot be replayed:
+  its search would run every window and end `E_WALL_COUNT no trip`, and after that full search batch-mode Klipper
+  stops reading the stream about 95 steps later, with no error logged (exit 255; seen in this run, cause not found).
+  It is written as `; not sent`, and `_SIM_WALL` sets `wall_columns` and `wall_travel` from the twin's trip, checked
+  with machine.cfg's own count. The service sends it straight after `HOME`, so the head is already in the well.
+  `MEASURE_WALL` itself runs in `refuse.gcode` (run.sh) and `test_macros.py` (T-0169).
 * `_SIM_TRIP`, `_SIM_PROBE_ERROR`, `_SIM_HOME_FAILED`, `_SIM_RESTART`, `_SIM_IDLE`: batch mode has no switches, no
   mains and no clock, so these put the firmware's state where the twin says the machine went: the cup's switch tripped
   at this height; the probe failed (frame left shifted); homing failed (motors off); power was cut or the firmware
@@ -64,7 +70,7 @@ class Recorder:
 
     def __init__(self, twin):
         object.__setattr__(self, "_twin", twin)
-        object.__setattr__(self, "lines", [HEADER])
+        object.__setattr__(self, "lines", [HEADER, f"; columns: {twin.wall.columns}"])   # replay.py sets the firmware's width from this
         object.__setattr__(self, "steps", 0)
         object.__setattr__(self, "_seen", len(twin.events))
         object.__setattr__(self, "_sigs", {n: inspect.signature(getattr(type(twin), n)) for n in COMMANDS})
@@ -115,6 +121,12 @@ class Recorder:
             injected = len(twin._fail.get(name, [])) < queued
             self._answer(n, name, line, err, injected, was_ready)
             raise
+        if name == "measure_wall":                   # batch mode has no wall-end switch: see _SIM_WALL
+            object.__setattr__(self, "steps", n - 1)
+            self.lines += [f"; not sent: {line} ; batch mode has no wall-end switch (T-0170)",
+                           f"_SIM_WALL TRAVEL={_num(out)} COLUMNS={twin.wall.columns}"]
+            self._events()
+            return out
         self.lines += [f"_SIM_STEP N={n} TWIN=ok", line]
         if name == "touch":
             self.lines.append(f"_SIM_TRIP Z={_num(twin.z_mm)} TOUCH_Z={_num(twin.last_probe_z)}")
