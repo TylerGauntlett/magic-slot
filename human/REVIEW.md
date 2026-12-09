@@ -1,6 +1,6 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-09, R-20261209-0523-synth (eleven merges: the photo station decided, the machine's parts rolled into one total, the base joint drawn, the screen in the parts list, the calibration commands in the firmware, how the card data and the guides reach you decided, and three housekeeping checks).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-09, R-20261209-1415-synth (three merges: every parts list folded into one order page, the lift's stop at the top of its travel worked out, and the script that installs the motion software on the Pi).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
@@ -11,58 +11,48 @@ Everything else is for you to look at when you like and override if you disagree
    No gate (G4, G5) and no lane report is waiting for you.
 2. **Nothing to order. The design has not reached the point you named** ("fully integration tested and plans
    finalized"): twelve of its fourteen lines are unmet (section 3). This page will say at the top when all are met.
-   **The parts lists changed this run** (section 3 has every line): 19 lines added, none dropped, one quantity
-   cut, three lines marked as things you own.
-   - **The machine now has one total: $884.27** for 47 priced lines, before shipping and tax, with **22 decided
-     lines still unpriced** (wire, connectors, small screws and pins, belt, glue, filament), so it will rise. It
-     is past the "about $600" your parts report had named as the line to tell you about (T-0102).
-   - Added: 13 machine parts decided since the lift list was written ($250.34: the reach rail and its steel bar,
-     two motors, the pinion, bearings, the plug-in vacuum sensor, joint contacts, magnets) and 6 lines for the
-     screen and its wiring ($110.51: the screen at $54.95, its cable, the 24 V to 5 V converter, connectors, a
-     USB cable, screws).
-   - Cut: the large motor from 3 to 1 (−$26.18). Your Pi, its card and its supply are marked owned and are in no total.
-   - Bench list **$357.77** (unchanged), lift list **$326.50** (was $242.17), machine parts not yet in a list
-     **$250.34**; all needed lines together **$934.61** (was $599.94).
-3. **Where the photo station sits is decided (T-0088; C-528 to C-531).** It stays where the simulation has it:
-   the pocket above the first base bay, with the camera in the bay looking up. The card is photographed as it
-   passes at travel height, with no extra move, so it costs no time per card. The lens is 112.8 mm below the
-   card and gives 30.7 pixels per mm (31.5 was planned). Glare is handled with crossed polarising film, which
-   only the bench test B-001 can prove. Review recomputed every figure; the earlier attempt's arithmetic error
-   is gone. **One disagreement came out of the same run:** the rule written for the station's background
-   (T-0108) allows at most 1 mm of anything but grey at the card's edge, and this decision leaves up to
-   2.6 × 3.4 mm of the pick head showing. A task settles it (T-0208) before the stand is drawn to it (T-0061,
-   workable again).
-4. **The joint between two bases is drawn (T-0187; C-587 to C-592).** Two pins, a printed snap latch, a seat
-   for the six-pin contact on both faces, a saddle at the seam, and the track rail in two pieces (543 and
-   216 mm) with a leaf that tucks under the next rail. The bow-tie keys are gone. Review broke five of its
-   checks on purpose and each turned red. **One thing you may care about (C-592): adding a column needs no
-   tool, but parting two columns needs a 2 mm hex key** pushed through a small hole at the front. The latch
-   does not pull the faces together, which the column decision had asked for; the bench decides (B-006, not
-   yet written).
-5. **The guides ask more of you than before, and less (T-0115; C-559, C-563).** You never cut metal: the rails
-   are bought cut to length. You solder up to 20 joints (the switch wires, decided earlier) and **drill and
-   tap ten M2 holes** in the steel bar the reach rail hangs from. Your docs report lists soldering and
-   uncommon tools as things you would want to re-approve, so this is here for you; say so if you want a
-   pre-drilled bar or a drill guide instead.
-6. **How the guides and the card data reach you is decided.** The guides are web pages built automatically
-   and published beside the demo, printed from the browser, with a copy on the machine so the screen's help
-   link works offline (T-0116; C-565 to C-570). The card data (the recognition index, 10.8 MB) is published as
-   a download on the project's GitHub page and fetched by the machine; you start an update, it never updates
-   itself (T-0108; C-547 to C-554). Today that data exists only as a build file that expires on 2027-03-04;
-   publishing it properly is the first task in its lane (T-0209).
-7. **The firmware can now be calibrated (T-0128; C-574 to C-579):** two commands, one that touches a wall to
-   find it and one that stores a level's height correction. Writing them showed that the planned way of
-   centring on a pocket, touching opposite walls, cannot be done: the head cannot reach the far wall. The
-   method is redone in T-0210.
-   **Housekeeping:** a dead worker run now frees its place after 2 hours instead of 6 when it never got past
-   its first commit, and a worker will not start when six finished tasks already wait for review (T-0107). A
-   new automatic check fails any change that adds an assumed value or an unknown part number to the release
-   folder (T-0114). Two runs had given the same part numbers to different parts; I renumbered the later ones
-   (C-594).
-   **One setting only you can change, recommended, not urgent (C-212):** make GitHub require a pull request
-   before anything reaches `main`. Repository Settings, Rules, the existing ruleset on `main`: add "Require
-   a pull request before merging" with 0 approvals. If the guides are to be published, GitHub Pages must also
-   be on (Settings, Pages, Source: GitHub Actions); the demo already uses it.
+   **The parts lists changed this run** (section 3 has every line): no line added, none dropped, none swapped;
+   three quantities went up by one as cheap spares (+$9.49); every bought line moved onto one page.
+   - **All needed lines: $944.10** (was $934.61). Everything on the page, optional lines and alternates
+     included: **$1,042.16** (was $1,032.67), before shipping (about $220 `[assumed]`, 24 sellers) and tax.
+   - **The machine itself: $893.76** for 47 priced lines (was $884.27), with **22 decided lines still
+     unpriced**, so it will rise.
+3. **There is one parts page now (T-0120; C-599 to C-608):
+   [`human/orders/order-03-one-order.md`](orders/order-03-one-order.md).** It is built from the parts register
+   by a script and checked on every change, grouped by seller, 55 lines. The two older pages point to it and
+   keep your recorded words. It marks the 35 lines ($631.38) the two bench tests use, in case you ever choose
+   to buy those first, and says which lines each bench test puts at risk. Review checked that nothing on it
+   says approved, placed or ordered, summed it independently, and broke it eight ways to see the check turn red.
+   Three things you may care about: one spare each of three parts under $5 that the bench handles (C-601);
+   six alternates the bench chooses between stay on the list, $98.50 (C-600); and the hand-written cost
+   tables and change history of the two old pages are gone from the pages (they are in the repository's
+   history; C-607).
+4. **The lift's stop at the top of its travel is worked out, and it fits (T-0129; C-609 to C-616).** When the
+   lift finds its home switch the beam has 1.9 mm of room above it. The sums say it stops within 0.20 mm of the
+   switch tripping at the planned speed and keeps at least 0.2 mm clear in the worst case, so no speed or part
+   changes. Every input is from a data sheet or `[assumed]`; the bench measures it (a step added to B-002).
+   Review recomputed every figure and found two things: the highest safe speed is written as 19 mm/s where the
+   exact figure is 18.66 (corrected in T-0210; the planned speed is 10), and the proposed bench step measured
+   after the lift had come to rest, which cannot see the bounce it is meant to catch (T-0161 now asks for a
+   mark left at the highest point).
+5. **The Pi's motion software installs with one command (T-0158; C-617 to C-630).** The script installs fixed
+   versions of Klipper and Moonraker; the automatic check runs it twice on a clean 64-bit ARM Debian 13 (the
+   base of Raspberry Pi OS), then homes the simulated machine through it. It has not run on a real Pi or on
+   the Pi OS image itself (T-0213). Not in it yet: putting the card data and the guide pages on the Pi
+   (T-0212, after the data is published by T-0209), and the catalog service's own install (app, proposed).
+   Two choices to know: the motion software answers only on the Pi itself, with no web page for it (C-618,
+   C-619), and the script overwrites hand edits to its config files, keeping calibration (C-622).
+6. **About seven hours were lost today to runs that stopped.** The synthesizer run at 07:24 UTC stopped on a
+   usage limit before it merged anything, and two worker runs stopped at their first commit. All three were
+   closed at 14:14 UTC and this run did their review. Nothing was lost: the photo station's stand (T-0061) and
+   the simulator's calibration (T-0131) are back in the queue.
+7. **Still open for you from earlier runs, none urgent.** Parting two columns needs a 2 mm hex key (C-592).
+   The guides have you drill and tap ten M2 holes and solder up to 20 joints, never cut metal (C-559, C-563).
+   The photo station's place is decided (C-528 to C-531) and one rule about its background disagrees with it
+   (T-0208). **One setting only you can change, recommended (C-212):** make GitHub require a pull request
+   before anything reaches `main` (repository Settings, Rules, the existing ruleset on `main`: add "Require a
+   pull request before merging" with 0 approvals). If the guides are to be published, GitHub Pages must be on
+   (Settings, Pages, Source: GitHub Actions); the demo already uses it.
 8. **Your four changes of 2026-12-05.** Your words, recorded by the human-assist session R-20261205-0135 after
    you looked at the demo:
 
@@ -138,28 +128,27 @@ decided. Bought parts are not yet obstacles (T-0135).
 
 Each lane's headline design, in `lanes/<lane>/RECORD.md`. A tick from you in `human/GATES.md` completes a lane; no
 work waits on it. **All twelve are Proposed; you have ticked none, so nothing was unticked.** No lane has finished
-its tasks, so none is at "report ready for final review". Two reports changed a headline this run: docs
-(decisions 3 and 4) and bom (decision 3).
+its tasks, so none is at "report ready for final review". One report changed a headline this run: bom
+(decision 1: one order at the order point instead of buying in stages).
 
 | Lane | Tasks done | Report | Reviewed by you |
 | --- | --- | --- | --- |
 | [app](../lanes/app/RECORD.md) | 14 of 18 | Proposed. Nothing merged. A card whose printing is unsure is filed under its best guess and queued for you (T-0085). Look first at C-432, then C-413, C-248 and C-360 | not yet |
-| [bom](../lanes/bom/RECORD.md) | 9 of 11 | Proposed. **One machine total, $884.27 with 22 lines unpriced (T-0102); the screen and its wiring are lines (T-0143); a command prints what changed in the lists between two dates (T-0119).** Decision 3 now says the total is past about $600. Decisions 1 and 2 still describe buying in stages and are rewritten in T-0205. Look first at C-533 (whole packs count), C-540 (a 10-pack of bearings at $39.99 for six used) and C-582 (the converter at $26.27) | not yet |
-| [cad](../lanes/cad/RECORD.md) | 19 of 28 | Proposed. **The base joint is drawn (T-0187).** Next: what stands in the bases (T-0183), the photo station's stand (T-0061), the lids and top rail per column (T-0188), then the add-on column (T-0190 to T-0192). Look first at C-587 and C-592 (the latch and its hex key), C-515, C-516, C-424 | not yet |
+| [bom](../lanes/bom/RECORD.md) | 9 of 12 | Proposed. **Decision 1 rewritten: one order, placed by you once, at the order point; one generated page, O-003 (T-0120).** Machine total $893.76 with 22 lines unpriced (T-0204, T-0205); then fewer sellers (T-0214). Look first at C-601 (spares), C-600 (alternates stay on the list) and C-607 | not yet |
+| [cad](../lanes/cad/RECORD.md) | 19 of 28 | Proposed. Nothing merged. Next: what stands in the bases (T-0183), the photo station's stand (T-0061, back in the queue), the lids and top rail per column (T-0188), then the add-on column (T-0190 to T-0192). Look first at C-587 and C-592 (the latch and its hex key), C-515, C-516, C-424 | not yet |
 | [demo](../lanes/demo/RECORD.md) | 9 of 16 | Proposed. Nothing merged. Decision 1: bought parts drawn as they are (ADR-0026). Look first at C-155 | not yet |
-| [docs](../lanes/docs/RECORD.md) | 5 of 9 | Proposed. **Decision 3 changed: you solder and tap, never cut metal (T-0115). Decision 4 is new: web pages, printed from the browser, a copy on the machine (T-0116).** Look first at C-559, C-563 and C-565 | not yet |
-| [elec](../lanes/elec/RECORD.md) | 9 of 12 | Proposed. **The photo station is decided (T-0088).** The wiring is designed with eight open points (T-0194); the cover sensor is T-0178. Look first at C-528 and C-530 (where the station is; polarisers for glare), then C-439, C-442, C-437 | not yet |
-| [fw](../lanes/fw/RECORD.md) | 10 of 15 | Proposed. **The calibration commands are in (T-0128).** Left: the rack drive, wall measuring and the cover stop (T-0169), the calibration method redone (T-0210), the install script (T-0158), drive figures (T-0201). Look first at C-576 (a level's correction moves a waiting head), C-505, C-509 | not yet |
-| [mech](../lanes/mech/RECORD.md) | 17 of 22 | Proposed. Nothing merged. Left: the lift's clearance at home and the covers in the interface (T-0198), the track motor 0.62 mm further back (T-0189), the wall-end switch (T-0180), the base check (T-0186), the reach against its decision (T-0203). Look first at C-470 and C-472 | not yet |
-| [qa](../lanes/qa/RECORD.md) | 8 of 12 | Proposed. **The run lock is hardened and tested (T-0107); the first release checks run on every change (T-0114).** Look first at decision 1: how often the machine may be silently wrong or need you | not yet |
-| [sim](../lanes/sim/RECORD.md) | 18 of 24 | Proposed. Nothing merged. Left: other wall widths (T-0177), the calibration commands in the simulated machine (T-0131), more refusals (T-0195). Look first at C-450 and decision 2 | not yet |
-| [sys](../lanes/sys/RECORD.md) | 13 of 16 | Proposed. Nothing merged. The architecture's cost figure (about $710) is now behind the parts list's $884.27 (T-0200). Look first at C-514 | not yet |
-| [vision](../lanes/vision/RECORD.md) | 8 of 13 | Proposed. **How the card data reaches the machine and what the station's background is are decided (T-0108).** 53 % of test photos still ask you for the printing (T-0074). Look first at C-548 (the index, built from Scryfall's data, is published publicly), C-549 and C-553 | not yet |
+| [docs](../lanes/docs/RECORD.md) | 5 of 9 | Proposed. Nothing merged. The setup guide's firmware chapter can be written now (T-0162). Look first at C-559, C-563 and C-565 | not yet |
+| [elec](../lanes/elec/RECORD.md) | 9 of 12 | Proposed. Nothing merged. The wiring is designed with eight open points (T-0194); the cover sensor is T-0178. Look first at C-528 and C-530 (where the station is; polarisers for glare), then C-439, C-442, C-437 | not yet |
+| [fw](../lanes/fw/RECORD.md) | 12 of 17 | Proposed. **The install script is written and tested on a clean ARM Debian (T-0158); the lift's stop at home is budgeted and fits (T-0129).** Left: the rack drive, wall measuring and the cover stop (T-0169), the calibration method redone (T-0210), the card data and guides on the Pi (T-0212), the Pi OS image run (T-0213), drive figures (T-0201). Look first at C-618 and C-622, then C-576, C-505 | not yet |
+| [mech](../lanes/mech/RECORD.md) | 17 of 22 | Proposed. Nothing merged. Left: the lift's clearance at home with fw's figures (T-0198), the track motor 0.62 mm further back (T-0189), the wall-end switch (T-0180), the base check (T-0186), the reach against its decision (T-0203). Look first at C-470 and C-472 | not yet |
+| [qa](../lanes/qa/RECORD.md) | 8 of 12 | Proposed. Nothing merged. Look first at decision 1: how often the machine may be silently wrong or need you | not yet |
+| [sim](../lanes/sim/RECORD.md) | 18 of 23 | Proposed. Nothing merged. Left: other wall widths (T-0177), the calibration commands in the simulated machine (T-0131, back in the queue), more refusals (T-0195). Look first at C-450 and decision 2 | not yet |
+| [sys](../lanes/sys/RECORD.md) | 13 of 16 | Proposed. Nothing merged. The architecture's cost figure (about $710) is behind the parts list's $893.76 (T-0200). Look first at C-514 | not yet |
+| [vision](../lanes/vision/RECORD.md) | 8 of 13 | Proposed. Nothing merged. Publishing the card data is first in its queue (T-0209). 53 % of test photos still ask you for the printing (T-0074). Look first at C-548, C-549 and C-553 | not yet |
 
-**Gate G2 (the agents' own) is not met (C-597).** It needs a whole-process simulation passing and the six interface
+**Gate G2 (the agents' own) is not met (C-634).** It needs a whole-process simulation passing and the six interface
 documents frozen. The simulation is green on `main` at one wall width (T-0177). All six interface documents are at
-Draft. This run the motion document gained the calibration commands and the vision document gained two sections;
-the vision document's first section is now behind the station decision (T-0208).
+Draft. This run the motion document gained the bound on the lift's homing speed (T-0129).
 
 **Gate G3 is the order point (C-147).** G4 and G5 are yours and nothing about them is ready.
 
@@ -169,81 +158,66 @@ You said (2026-12-04): "I approve the parts list at this time. I will not order 
 integration tested and plans finalized." and "stop showing awaiting approval". So nothing here asks for approval.
 Each run this section says what changed in the lists and whether the design has reached the point you named.
 
-**Changes since the last run (2026-12-09, 04:10 UTC).** The register (`release/bom/bom.csv`) went from 39 rows to
-58. The pages under `human/orders/` did not change; the one order page is T-0120. The same list is printed by
-`python3 lanes/bom/build_bom.py --changes 8a92058`.
+**The list is one page now: [`human/orders/order-03-one-order.md`](orders/order-03-one-order.md)** (O-003, T-0120),
+generated from the register (`release/bom/bom.csv`) and kept in step by an automatic check. The two older pages
+([`order-01-bench.md`](orders/order-01-bench.md), [`order-02-lift-axis.md`](orders/order-02-lift-axis.md)) point
+to it.
+
+**Changes since the last run (2026-12-09, 05:23 UTC).** The register has the same 58 rows. The same list is
+printed by `python3 lanes/bom/build_bom.py --changes 1935241`.
 
 | | Line | Line total | Where |
 | --- | --- | --- | --- |
-| Added | S-041 magnets 6 × 3 mm, pack of 50 (38 used) | $10.99 | machine, no list yet |
-| Added | S-044 steel pinion KHK SS1-20A (the track drive) | $19.85, read 2026-12-05 | machine, no list yet |
-| Added | S-045 reach rail LDO MGN7H-1R-150 | $20.99 | machine, no list yet |
-| Added | S-046 ground steel bar Starrett 53981 (the reach beam) | $38.11 | machine, no list yet |
-| Added | S-047 track motor 17HS15-1504S1 | $9.13, read 2026-12-05, ships from China | machine, no list yet |
-| Added | S-048 reach motor NEMA 11, 11HS20-0674S | $13.90 from US stock, read 2026-12-05 | machine, no list yet |
-| Added | S-049 vacuum sensor with plugs, SparkFun SEN-16476 | $37.95 | machine, no list yet |
-| Added | S-050 its cable, SparkFun CAB-17261 | $1.95 | machine, no list yet |
-| Added | S-051 joint contacts Adafruit 5467, 3 pairs | $23.85; the page showed 2 in stock | machine, no list yet |
-| Added | S-052 16-tooth pulley | $1.95 | machine, no list yet |
-| Added | S-053 F623ZZ bearings, pack of 10 (6 used) | $39.99 | machine, no list yet |
-| Added | S-054 MR52ZZ bearings, 2 | $19.98 | machine, no list yet |
-| Added | S-055 plug-in pigtails, 6 | $11.70 | machine, no list yet |
-| Added | S-043 Raspberry Pi Touch Display 2, 5-inch (PiShop.us, in stock) | $54.95 | lift list (O-002) |
-| Added | S-056 display cable 457 mm, Adafruit 1730 | $2.50 | O-002 |
-| Added | S-057 24 V to 5 V converter, Mean Well DDR-15G-5 (TRC, 304 in stock) | $26.27 | O-002 |
-| Added | S-058 lever connectors WAGO 221-412, pack of 10 | $4.99, price from a page copy of 2026-12-04 | O-002 |
-| Added | S-059 USB A to Micro-B cable, 0.8 m | $5.50 | O-002 |
-| Added | F-006 M3 × 8 thread-forming screws, two packs of 100 (4 used; sold in pairs) | $16.30 | O-002 |
-| Changed | S-026 large motor: 3 → 1 (the track and reach have their own motors now) | −$26.18 | O-002 |
-| Changed | S-023 aluminium rail: same two bars, same price; cut list now 543 + 543 + 236 and 216 + 216 mm | $0 | O-002 |
-| Changed | S-001, S-028, S-029 (Pi, card, supply): "only if you do not own it" → owned | −$103.45 from the "if not owned" sum | O-001 |
+| Added | none | | |
 | Dropped | none | | |
+| Swapped | none | | |
+| Quantity | S-014: 1 → 2, S-025: 1 → 2, S-030: 2 → 3. One spare each: bench-handled parts at $5 or less a unit from a seller already in the list (C-601) | +$9.49 together | O-003 |
+| Moved | All 55 bought lines: from the bench list (O-001), the lift list (O-002) and "no list yet" onto O-003. No price, seller, link or read date changed | $0 | O-003 |
+| Moved | S-001, S-028, S-029 (your Pi, its card and its supply): out of O-001, shown under "You need to own" | $0, in no total | none |
 
-In effect two swaps: the machine's vacuum sensor is S-049 (S-010 stays for the bench test only), and the reach
-and track motors are S-048 and S-047 instead of two more S-026. All prices above were read on the seller's page
-on 2026-12-09 unless a date is given; three sellers refused the automatic reader and keep their earlier read.
-
-| List | Total before | Total now |
+| Total | Before | Now |
 | --- | --- | --- |
-| **O-001** bench parts (B-001, B-002 stage 1) | $357.77 needed | **$357.77 needed** (unchanged); $72.21 optional; $5.86 only if you do not own it (was $109.31) |
-| **O-002** lift axis, motors, and now the screen and its wiring | $242.17 needed | **$326.50 needed** (−$26.18, +$110.51); $346.49 with the fallback screw; shipping about $60 `[assumed]` |
-| Machine parts decided since, in no list until T-0120 writes the one order | none | **$250.34** |
-| All needed lines | $599.94 | **$934.61** before shipping and tax |
-| **The machine itself** (every line used in the finished machine; bench-only lines, $148.40, left out) | about $710, an incomplete sum | **$884.27 for 47 priced lines; 22 decided lines unpriced**, so not yet a total |
+| All needed lines | $934.61 (O-001 $357.77 + O-002 $326.50 + no list $250.34) | **$944.10**, all in O-003 |
+| Only if you do not own one | $5.86 | $5.86 |
+| Optional lines | $92.20 | $92.20 |
+| Everything on the page | $1,032.67 | **$1,042.16** before shipping (about $220 `[assumed: $10 a paid parcel]`, 24 sellers) and tax |
+| **The machine itself** (every priced line used in the finished machine) | $884.27 for 47 lines | **$893.76 for 47 lines; 22 decided lines unpriced**, so not yet a total |
+| The bench subset (what B-001 and B-002 use; most of it goes into the machine afterwards) | not stated | 35 lines, $631.38, 17 sellers |
 
-**Decided and still unpriced** (none is a line; T-0204 prices the wiring, T-0205 the rest): the cover sensors
-(part not chosen, T-0178); lever connectors beyond the one pack (21 to 25 needed by review's count, T-0194) and
-two 3-way ones; the fuse holder and 4 A fuses; three 2 m motor cables (the listing first chosen is gone); a 5-pin
-pigtail; jumper wires; 18 AWG and high-flex 24 AWG wire; wire labels; about 0.55 m of 6 mm belt for the reach;
-one 2 × 10 mm and three 3 × 10 mm pins; M2 screws for the reach rail and pick head; three M2 grub screws; a strip
-of 0.5 mm steel shim; rubber feet, standoffs and a grommet; glue for the magnet keepers; an M5 tap; filament
-(under 5.6 kg; a slicer run gives the real figure); possibly a second microSD card. Coming later and not yet
-decided as parts: polarising film for the photo station and a spool of grey filament for its pocket (T-0208).
-Still true: S-024 (wheel-and-plate kit) read "Unavailable" and S-020 (lift screw) "on demand" when last read;
-both are re-read in T-0204.
+Prices were read on the sellers' pages between 2026-12-04 and 2026-12-09; none was re-read this run. One line's
+date is newer than its read (S-058, a stored copy of 2026-12-04; T-0204 re-reads it).
+
+**Decided and still unpriced** (none is a line; T-0204 prices the wiring, T-0205 the rest; the page lists them
+under "Not priced yet"): the cover sensors (part not chosen, T-0178); lever connectors beyond the one pack (21 to
+25 needed by review's count, T-0194) and two 3-way ones; the fuse holder and 4 A fuses; three 2 m motor cables;
+a 5-pin pigtail; jumper wires; 18 AWG and high-flex 24 AWG wire; wire labels; about 0.55 m of 6 mm belt for the
+reach; one 2 × 10 mm and three 3 × 10 mm pins; M2 screws for the reach rail and pick head; three M2 grub screws;
+a strip of 0.5 mm steel shim; rubber feet, standoffs and a grommet; glue for the magnet keepers; an M5 tap;
+filament (under 5.6 kg; a slicer run gives the real figure); possibly a second microSD card. Coming later and
+not yet decided as parts: polarising film for the photo station and a spool of grey filament for its pocket
+(T-0208). Still true: S-024 (wheel-and-plate kit) read "Unavailable" and S-020 (lift screw) "on demand" when last
+read; both are re-read in T-0204. One line may leave: the bench's vacuum sensor S-010 ($29.95) if the bench test
+uses the machine's own sensor instead (qa decides in T-0161).
 
 **Has the design reached the point you named? No.** The point (ADR-0023, C-147) is fourteen lines that must all
 hold at one commit:
 
 | | Line | Today |
 | --- | --- | --- |
-| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met: the whole-process test is green with the real motion firmware at one width (T-0177); all six interface documents are at Draft; **the motion document gained the calibration commands (T-0128) and the vision document its background and card-data sections (T-0108)**; the vision document's station rows are behind the decision (T-0208) |
-| OP-2 | Every automatic check green at one commit, the end-to-end run included | not met, closer: **a release check now runs on every change (T-0114)**; no single job yet reports every check at one commit (T-0138) |
-| OP-3 | No part is a box | not met, closer: **the base joint is drawn (T-0187) and the photo station is decided (T-0088)**. Not drawn: the station's stand (T-0061), what stands in the bases (T-0183), the lids and top rail per column (T-0188), the add-on column (T-0190 to T-0192), the trays as re-placed (T-0182), the reach motor's mount (after T-0203); the wall-end switch has no place (T-0180) |
-| OP-4 | Every bought part drawn as the part it is | not met: the count is restated by T-0134, which also links the drawn parts to their new list lines; T-0151 next |
+| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met: the whole-process test is green with the real motion firmware at one width (T-0177); all six interface documents are at Draft |
+| OP-2 | Every automatic check green at one commit, the end-to-end run included | not met: no single job yet reports every check at one commit (T-0138) |
+| OP-3 | No part is a box | not met. Not drawn: the station's stand (T-0061), what stands in the bases (T-0183), the lids and top rail per column (T-0188), the add-on column (T-0190 to T-0192), the trays as re-placed (T-0182), the reach motor's mount (after T-0203); the wall-end switch has no place (T-0180) |
+| OP-4 | Every bought part drawn as the part it is | not met: the count is restated by T-0134; T-0151 next |
 | OP-5 | Every position stated once | not met: the cable loops (T-0134); the travel height is stated twice, 0.015 mm apart (T-0197) |
 | OP-6 | The full collision check, bought parts included | not met (T-0135) |
-| OP-7 | The demo shows everything you asked for | not met: covers (O-1) and the top-rail roller (O-3) are shown; the screen (O-2) is drawn but the page's text says it is absent (T-0145); the wall growing by columns (O-5) is not shown, though the joint it grows by now is |
-| OP-8 | One priced parts list, read within 30 days | not met, closer: **the machine has one sum for the first time, $884.27 (T-0102, T-0143)**; 22 lines unpriced (T-0204, T-0205); the one order page is T-0120 |
+| OP-7 | The demo shows everything you asked for | not met: the screen is drawn but the page's text says it is absent (T-0145); the wall growing by columns (O-5) is not shown |
+| OP-8 | One priced parts list, read within 30 days | not met, closer: **the one page exists and is generated (T-0120)**; 22 lines unpriced (T-0204, T-0205) |
 | OP-9 | Print files and a print plan | not met |
-| OP-10 | Firmware and Pi software at draft in the release folder | not met, started: versions pinned, the board's firmware builds to a fixed file, the pin file is checked; the install script is T-0158 |
-| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | not met, closer: **the assembly guide's format is settled and its checker tightened (T-0115); how the guides are delivered is decided (T-0116)**; one guide drafted, two are outlines (T-0207); the assembly guide still names the old keys (T-0206) |
-| OP-12 | The bench tests can start the day parts arrive | not met: the bench requests need the wiring checks, the head's settings and the station's arrangement added (T-0161, T-0208) |
+| OP-10 | Firmware and Pi software at draft in the release folder | not met, closer: **the firmware's install script is written and passes on a clean ARM Debian in the automatic check (T-0158)**; not yet run in the Pi OS image (T-0213); the catalog service has no install script (app, proposed) |
+| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | not met: one guide drafted, two are outlines (T-0207); the assembly guide still names the old keys (T-0206); the firmware chapter can be written now (T-0162) |
+| OP-12 | The bench tests can start the day parts arrive | not met: the bench requests need the wiring checks, the head's settings, the lift's stop at home and the station's arrangement added, and still name the old lists (T-0161, T-0208) |
 | OP-13 | Every bench result you have sent is used | met (none sent yet) |
-| OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | partly: the risk register has 33 rows; the order lines at risk are not yet beside them |
-
-Details by seller: [`order-01-bench.md`](orders/order-01-bench.md), [`order-02-lift-axis.md`](orders/order-02-lift-axis.md).
-Both pages predate this run's lines; the register is the current list until T-0120 writes the one order page.
+| OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | partly, closer: **the parts page now marks the lines each bench test puts at risk (T-0120)**; they are not yet beside the risk register's 33 rows |
 
 ## 4. Bench work you can do any time (nothing to buy)
 
@@ -257,18 +231,18 @@ Both pages predate this run's lines; the register is the current list until T-01
 - **B-003 — A1 tolerance coupon** (print about 1.3–2 h, then measure): `human/bench/B-003-tolerance-coupon.md`.
   Gives the real clearances for every printed fit.
 
-B-003 and B-005 need calipers; if you have none, they are an optional line of O-001 (S-034).
+B-003 and B-005 need calipers; if you have none, they are an optional line of the parts page (S-034).
 
 After you order: **B-001** (recognition) and **B-002** (pick rig, both stages) cite only parts in the priced
 list; the tray magnets are a line now (S-041). B-002's tray steps follow the magnet hold (T-0069): you pull a tray against a magnet instead of pressing a paddle. Neither has a verdict. Stage 1 also needs five small printed parts, now drawn and merged (T-0060), and assumes
 a soldering iron, a multimeter, a phone charger and a spare USB cable.
 
-Proposed and not yet written: four wiring checks for B-002 stage 1 (ADR-0019), the head's switch setting, two input readings, the motor directions, the lift's top speed at its starting current and the depth of two holes on the reach rail (all T-0161), a look at the printed rack's teeth in B-006, a magnet pair on a kitchen scale (a small print for B-003's next round; it settles how hard a lid is to lift, T-0153), B-006, the joint between two bases (T-0166; now drawn, so it would also try the snap latch and its hex-key release, the pins and the leaf under the rail, T-0161), rows in B-001 for the photo station as decided (grey background, the strip beside the card, glare through polarisers; T-0208), and three more shapes for B-003's coupon: a thin floor under a magnet, a press-fit plug and a grub screw in printed plastic (T-0165).
+Proposed and not yet written: the lift's stop at home, read from a mark left at its highest point, and the install script run with the board plugged in (both T-0161, from this run), four wiring checks for B-002 stage 1 (ADR-0019), the head's switch setting, two input readings, the motor directions, the lift's top speed at its starting current and the depth of two holes on the reach rail (all T-0161), a look at the printed rack's teeth in B-006, a magnet pair on a kitchen scale (a small print for B-003's next round; it settles how hard a lid is to lift, T-0153), B-006, the joint between two bases (T-0166; now drawn, so it would also try the snap latch and its hex-key release, the pins and the leaf under the rail, T-0161), rows in B-001 for the photo station as decided (grey background, the strip beside the card, glare through polarisers; T-0208), and three more shapes for B-003's coupon: a thin floor under a magnet, a press-fit plug and a grub screw in printed plastic (T-0165).
 
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. **C-528 to C-598 are new this run; start with C-592 (parting two columns needs a hex key), C-563 (you tap ten M2 holes), C-528 and C-530 (the photo station), C-548 (the card data is published publicly), C-533 and C-540 (whole packs in the total) and C-596.** Before that, C-501 to C-527; of those start with C-514 (a sentence about ordering bench parts early, added to the phases page), C-505 (where a carried card waits while the machine parks), C-515 and C-516 (how the reach hangs on the lift plate), C-522 (a screw length on an assumed 0.38 mm), and C-523 to C-527 (what this run merged with known gaps, and the dead runs it cleared).** C-469 to C-500 came in on 2026-12-06 (C-469 withdraws the 9.0 mm tray floor of ADR-0016). C-424 to C-468 came in the run before (start with C-439 (you solder the switch wires), C-442 (no stop button, a hole reserved), C-437 (one 4 A fuse), C-438 (a plug-in vacuum sensor), C-432 (a card of unsure printing is filed under the best guess), C-424 (the peel posts bow the card across its short side) and C-463 to C-468 (what that run merged with known gaps)). C-421 (the pick head sent back) is closed: it merged this run. C-379 to C-423 came in the run before (start with C-406 and C-408 (the machine 251 mm deep at the trays; a magnet showing on each tray face), C-413 (an extra card on the retrieved tray goes back by itself), C-389 (the Pi on a shelf in the first base) and C-384 (one pass over every card image at Scryfall)). C-361 (a known fault excused in the tests) is closed by T-0174. C-331 to C-378 came in the run before (start with C-331 and C-333 (the machine 32 mm wider; a new column's top rail placed by hand), C-339 (2 kg on top), C-343 and C-345 (the reach rail and its bar), C-350 (trays read one by one), C-361 (a known fault excused in the tests until fixed) and C-372 (G2 not ticked)). C-298 and C-299 are replaced by C-343 and C-345; C-289 (merged with one part known not to fit) is closed by C-332; C-231 and C-294 (load on top) are restated by C-339. C-275 to C-330 came in the run before (start with C-275 to C-279, C-288, C-302, C-307). C-271 (work sent back) is closed: that work merged this run. C-21 (tray hook) is replaced by C-302; C-18 (one rail swapped for a longer one) and C-25 (bow-tie keys) by C-284 and C-285. C-248 to C-274 came in the run before (start with C-248, C-262, C-263, C-254). C-219 to C-247 came before that (start with C-231, C-225, C-227, C-243, C-221). C-197 to C-218 came before that (C-199, C-200, C-203, C-212). C-126 is replaced by C-219. C-193 (cover sensors) is reopened by C-235. C-195 is corrected by C-206; C-167 and C-168 are replaced by C-204 and C-205. C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107. C-18 (one rail, swapped for a longer one when a bin is added) and C-19 are overtaken by your O-5; T-0155 decides anew.
+rework. **C-599 to C-634 are new this run; start with C-601 (three cheap spares), C-600 (alternates stay on the list), C-607 (the old pages' tables removed), C-618 and C-619 (the motion software answers only on the Pi, no web page), C-622 (the install overwrites hand-edited config) and C-610 (a homing speed below the switch's rated speed).** C-528 to C-598 came in the run before; start with C-592 (parting two columns needs a hex key), C-563 (you tap ten M2 holes), C-528 and C-530 (the photo station), C-548 (the card data is published publicly), C-533 and C-540 (whole packs in the total) and C-596.** Before that, C-501 to C-527; of those start with C-514 (a sentence about ordering bench parts early, added to the phases page), C-505 (where a carried card waits while the machine parks), C-515 and C-516 (how the reach hangs on the lift plate), C-522 (a screw length on an assumed 0.38 mm), and C-523 to C-527 (what this run merged with known gaps, and the dead runs it cleared).** C-469 to C-500 came in on 2026-12-06 (C-469 withdraws the 9.0 mm tray floor of ADR-0016). C-424 to C-468 came in the run before (start with C-439 (you solder the switch wires), C-442 (no stop button, a hole reserved), C-437 (one 4 A fuse), C-438 (a plug-in vacuum sensor), C-432 (a card of unsure printing is filed under the best guess), C-424 (the peel posts bow the card across its short side) and C-463 to C-468 (what that run merged with known gaps)). C-421 (the pick head sent back) is closed: it merged this run. C-379 to C-423 came in the run before (start with C-406 and C-408 (the machine 251 mm deep at the trays; a magnet showing on each tray face), C-413 (an extra card on the retrieved tray goes back by itself), C-389 (the Pi on a shelf in the first base) and C-384 (one pass over every card image at Scryfall)). C-361 (a known fault excused in the tests) is closed by T-0174. C-331 to C-378 came in the run before (start with C-331 and C-333 (the machine 32 mm wider; a new column's top rail placed by hand), C-339 (2 kg on top), C-343 and C-345 (the reach rail and its bar), C-350 (trays read one by one), C-361 (a known fault excused in the tests until fixed) and C-372 (G2 not ticked)). C-298 and C-299 are replaced by C-343 and C-345; C-289 (merged with one part known not to fit) is closed by C-332; C-231 and C-294 (load on top) are restated by C-339. C-275 to C-330 came in the run before (start with C-275 to C-279, C-288, C-302, C-307). C-271 (work sent back) is closed: that work merged this run. C-21 (tray hook) is replaced by C-302; C-18 (one rail swapped for a longer one) and C-25 (bow-tie keys) by C-284 and C-285. C-248 to C-274 came in the run before (start with C-248, C-262, C-263, C-254). C-219 to C-247 came before that (start with C-231, C-225, C-227, C-243, C-221). C-197 to C-218 came before that (C-199, C-200, C-203, C-212). C-126 is replaced by C-219. C-193 (cover sensors) is reopened by C-235. C-195 is corrected by C-206; C-167 and C-168 are replaced by C-204 and C-205. C-122 is replaced by C-147. C-129 is replaced by C-143. C-110 is overridden by you (O-4). C-124 builds on C-69. C-94, C-52 and C-53 are overtaken by C-106 and C-107. C-18 (one rail, swapped for a longer one when a bin is added) and C-19 are overtaken by your O-5; T-0155 decides anew.
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
@@ -447,6 +421,42 @@ rework. **C-528 to C-598 are new this run; start with C-592 (parting two columns
 | **C-596** | Merge the background rule while it disagrees with the station decision (synthesizer, T-0108, T-0088) | Merged both; one task reconciles them (T-0208, strongest model) | Send T-0108 back | A worker session |
 | **C-597** | Tick G2 (synthesizer) | Not ticked: the suite runs at one wall width and all six interface documents are at Draft | Tick on this run's progress | None |
 | **C-598** | Two tasks finished while this run was reviewing (synthesizer, T-0108, T-0128) | Reviewed and merged them in the same run | Leave them for the next run | None |
+| **C-599** | The one order's name (T-0120) | O-003, a new page `order-03-one-order.md`; O-001 and O-002 kept as short pages that point to it | Reuse O-001 for everything, or delete the old pages | Rename one constant and one file |
+| **C-600** | Which lines are alternates (T-0120) | S-003, S-006, S-008, S-009, S-031, S-022, what the bench tests choose between, stay in the order | Leave them out and buy after the bench decides | Drop six lines ($98.50); a second order if the bench picks one |
+| **C-601** | Spares (T-0120) | One spare where a bench-handled unit costs $5 or less and its seller is already in the list: S-014, S-025, S-030 (+$9.49) | No spares beyond packs; or spares on dearer parts (a second pump, $40) | One threshold and three quantities |
+| **C-602** | What "at risk if" covers on the page (T-0120) | The vacuum-head and sensor lines for B-002 stage 1, the lift lines for stage 2, cameras, strip and regulator for B-001 | Mark every machine line at risk of B-002 stage 1 | One table in the script |
+| **C-603** | The bench's vacuum sensor S-010 kept (T-0120) | Kept, because B-002 names it | Use the machine's S-049 on the bench and drop S-010 (−$29.95); qa decides in T-0161 | A bench-page edit |
+| **C-604** | When a price counts as stale (T-0120) | Measured from the register's newest read date, so the page is the same on any day it is built | Measured from today's date (review: the page's sentence promises this; reworded in T-0204) | The page would change daily and its check would fail with no change made |
+| **C-605** | The page's tool list (T-0120) | Read from the assembly guide's table, so a guide edit re-runs the parts check | A copied list in the script | A list; drift between guide and page |
+| **C-606** | Sellers not consolidated (T-0120) | 24 sellers as they stand; its own task (T-0214) | Re-source single lines now | That task |
+| **C-607** | The old pages' hand-written cost tables and change history (T-0120; not listed by the worker) | Removed from the pages; they are in the repository's history | Keep them under the pointer | Restore two sections from history |
+| **C-608** | A fix assigned to another task done here (T-0120; not listed by the worker) | S-015's "used in" text corrected | Leave it to T-0204 | None |
+| **C-609** | The lift's homing speeds (T-0129) | Keep 10 mm/s for the first approach; the interface bounds it | Slow it to 5 mm/s for more margin | One config line; up to 14 s more per homing |
+| **C-610** | Second approach below the switch's rated speed (T-0129) | Keep 2 mm/s (the lever is rated from 5) until the bench compares 2 and 5 | Raise it to 5 mm/s now | One line; saves 1.2 s per homing |
+| **C-611** | Ranges swept (T-0129) | Set-up error 0 to 0.2 mm, ceiling relief 0 to 0.3 mm, lowest vibration mode 15 to 150 Hz, rotor run-on 0 to 2 steps, 1 ms bounce; all `[assumed]` | Wider ranges | Edit one table and re-run |
+| **C-612** | Margin wanted at the worst corner (T-0129) | 0.1 mm | 0 or 0.2 mm (still passes at 10 mm/s, with 0.201) | One constant |
+| **C-613** | How the stop's bounce is modelled (T-0129) | A dead stop rings the lift and beam by speed over frequency | A model of the beam's modes from the CAD | None until the bench measures it; the term is half the worst case |
+| **C-614** | Where the budget lives (T-0129) | A script run by hand, `lanes/fw/home_overtravel.py`, added to the task's outputs; it copies three config values | A test in CI reading the config | Ten lines in another lane's test runner |
+| **C-615** | The bench pass mark proposed (T-0129; not listed by the worker) | Every gap at least 0.4 mm (0.1 wanted plus 0.3 the bins may take) | 0.1 mm on the rig's flat stop | One number in the bench page; qa sets it in T-0161 |
+| **C-616** | What does not enter at home (T-0129; not listed by the worker) | Bin stacking and the lift drive's 0.37 mm of terms are left out of the home budget | Include them | mech confirms or adds them in T-0198 |
+| **C-617** | The catalog service's install (T-0158) | Its own script, run after the firmware's | One script for both | One script calls the other |
+| **C-618** | Who can reach the motion software (T-0158) | Only programs on the Pi itself, no key (remote access is off the MVP, ADR-0011) | Listen on the home network | Two config lines; run the script again |
+| **C-619** | A web page for the motion software (T-0158) | None (no Mainsail or Fluidd) | Mainsail for debugging on the home network | One more install and the network setting above |
+| **C-620** | The motion software's system rights (T-0158) | It cannot reboot the Pi, restart services or update packages | Give it those rights | Run one upstream script |
+| **C-621** | Python package versions (T-0158) | Exact versions in two files, confirmed identical on ARM by the check | The projects' own ranges | Delete one flag |
+| **C-622** | Config files on a re-run (T-0158) | Rewritten from the repository when they differ: hand edits are replaced; calibration is kept in its own file | Refuse to overwrite an edited file | A checksum per file |
+| **C-623** | Where the script reads the config (T-0158) | From `simulation/klipper/config/` in a full copy of the repository | Copy the three files into the release folder | One line and a copy step |
+| **C-624** | What the install is tested on (T-0158) | A clean ARM Debian 13 with systemd, in the automatic check | The Pi OS image itself (T-0213) | That task; this check stays |
+| **C-625** | The simulated board in that test (T-0158) | Klipper writing to a file with the real board's command table | Klipper's Linux controller or a chip simulator | Two arguments |
+| **C-626** | The compiler for the board's firmware (T-0158) | Exact package versions, a plain error if they disappear | Only a message | Remove three version pins |
+| **C-627** | A file owned by another lane edited (T-0158) | The firmware row of `release/MANIFEST.md`, as the task asked | Propose it to sys | None |
+| **C-628** | Who and where the script runs (T-0158; not listed by the worker) | Refuses to run as root; only warns when the system is not Debian 13 | Stop on any other system | One line each |
+| **C-629** | No board plugged in at install (T-0158; not listed by the worker) | Writes a placeholder and finishes without error; run it again with the board | Stop with an error | One line |
+| **C-630** | System packages on the Pi (T-0158; not listed by the worker) | Installed at whatever version Raspberry Pi OS offers that day | Pin each version (T-0213 answers it) | A list of versions to keep current |
+| **C-631** | Merge the install script without the card data and guide pages (synthesizer, T-0158) | Merged: the request reached `main` after the worker's last commit; its own task follows (T-0212) | Send it back | None |
+| **C-632** | A rounded-up figure in the motion interface (synthesizer, T-0129) | Merged with "19 mm/s" in place and a task to write 18 (T-0210); the machine runs at 10 | Correct the interface myself at merge | One number in three places |
+| **C-633** | The dead run's review notes (synthesizer) | Treated as claims: all three pull requests were reviewed again from scratch, each by its own fresh reviewer | Merge two on the dead run's notes | None |
+| **C-634** | Tick G2 (synthesizer) | Not ticked: the suite runs at one wall width and all six interface documents are at Draft | Tick on this run's progress | None |
 | C-379 | Adopt SolidCraft for assemblies and motion studies (T-0056) | Not adopted; build123d keeps every check (ADR-0004 unchanged) | Move assembly checks to SolidCraft in CI | A task to port `demo/collide.py`'s sweep; the probe shows the commands needed. Iteration would be CI-only, about 1 to 2 min a round |
 | C-380 | Keep the `solidcraft` workflow (T-0056) | Kept, pinned to 0.55.0, triggered only by its own files, not required | Delete it with the probe | Deleting it is one commit; keeping it costs nothing until someone edits those files |
 | C-381 | Version tested (T-0056) | 0.55.0 (newest on the day), not T-0012's 0.53.0 | 0.53.0 for continuity | None; the pin is one line |
@@ -883,33 +893,26 @@ front trays (ADR-0015). The demo is the blueprint: geometry-true and checked in 
 
 ## 6. Changes to requirements or architecture
 
-**Neither `docs/REQUIREMENTS.md` nor `docs/ARCHITECTURE.md` changed this run.** The architecture is now behind in
+**Neither `docs/REQUIREMENTS.md` nor `docs/ARCHITECTURE.md` changed this run.** The architecture is behind in
 two places, both in T-0200: its line on the photo station (line 175) and its cost section (about $710; the parts
-list says $884.27 and rising).
+list says $893.76 and rising).
 
 Decisions, interfaces and reports that changed this run:
 
-- **ADR-0013 Amendment 1 (T-0088): where the photo station sits.** The pocket over the first base bay, the card
-  photographed at travel height, lens 112.8 mm below, 30.7 px/mm, crossed polarisers, storage counts unchanged
-  (17 / 29 / 41), no time added per card.
-- **The vision interface (ICD-06, T-0108):** new section 1a, the station's background (one matte mid-grey, at most
-  1 mm of anything else at the card's edge, a 2.5 mm margin); new section 5, how the index is built, published
-  and updated; two rows of section 4 replaced by three (the index is 10.9 MB on disk). Section 1 still carries
-  the station as it was before ADR-0013 Amendment 1, and 1a's 1 mm limit is tighter than that amendment accepts
-  (T-0208).
-- **The motion interface (ICD-03, T-0128):** two commands added, `CAL_TOUCH` and `SET_LEVEL_OFFSET`, with their
-  limits and refusals; sections 2, 3, 3b, 5 and 6 updated. Section 6 (b)'s method cannot run as written (T-0210).
-- **The docs report (`lanes/docs/RECORD.md`):** decision 3, who the guides are for, now includes soldering up to
-  20 joints and drilling and tapping ten M2 holes, and excludes cutting metal (T-0115); decision 4, how the
-  guides reach you, is new (T-0116). Both rest on earlier decisions (ADR-0019, ADR-0016 Amendment 3).
-- **The bom report (`lanes/bom/RECORD.md`):** decision 3 rewritten around the one machine total (T-0102); the
-  sentence "is waiting for your approval" is removed from its introduction.
-- **`meta/PROTOCOL.md` (T-0107 and this run):** a heartbeat rule for runs, a 2-hour window for a worker that
-  never got past its claim, run ids that carry the task id, and the command that prints parts-list changes.
-- **Drawn, no document changed:** the base joint (T-0187) follows ADR-0027 except that its latch is a snap hook
-  that does not pull the faces together (C-587, C-588).
+- **The bom report (`lanes/bom/RECORD.md`, T-0120):** decision 1 changed from buying in stages to one order at
+  the order point, with alternates, a spares rule and how a later supplement would look; "orders are proposals
+  you approve" became "orders are lists". Decision 3's total is $893.76. Report stays Proposed.
+- **The order pages (`human/orders/`, T-0120):** `order-03-one-order.md` is new and generated; `order-01-bench.md`
+  and `order-02-lift-axis.md` are now short pages that point to it. Your two recorded statements are unchanged in
+  them. Their status line reads "PARTS LIST — not ordered; Tyler orders once, at the order point."
+- **The motion interface (ICD-03, T-0129):** the lift's homing row now carries the budget's bound on the first
+  approach speed and names the bench step that checks it. It says 19 mm/s; 18 is right (T-0210).
+- **The fw report (`lanes/fw/RECORD.md`, T-0158):** status text under decision 4 (how the firmware is installed);
+  no headline changed. `release/MANIFEST.md`'s firmware row says the install is tested, "not yet on a real Pi".
 - No bench request changed and no verdict was written on any. No gate was ticked.
-- Still true: the motion, service and catalog interfaces do not know about columns yet (T-0169, T-0170); the
+- Still true: the vision interface's first section is behind the station decision and its 1 mm background rule
+  disagrees with it (T-0208); the motion interface's calibration method (section 6 (b)) cannot run as written
+  (T-0210); the motion, service and catalog interfaces do not know about columns yet (T-0169, T-0170); the
   motion interface still lists a tray-release command nothing needs (fw and sim, proposed); the software's
   hardware definition (ADR-0008) still reads the trays as one signal (app, proposed).
 

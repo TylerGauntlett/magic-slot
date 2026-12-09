@@ -3,7 +3,7 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
-> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0128, `CAL_TOUCH` and `SET_LEVEL_OFFSET` in the macros and ICD-03, run in Klipper CI. It found section 6 (b)'s opposite-wall centring cannot be run by the head: T-0210. The twin gets the commands in T-0131.
+> **Status note (R-20261209-1415-synth, 2026-12-09).** Merged: T-0158, `release/firmware/install.sh` with pinned versions, run twice on arm64 Debian 13 in CI and homed through Moonraker (not yet on the Pi OS image: T-0213; the index and guide pages on the Pi: T-0212); and T-0129, the lift's homing over-travel, which closes at 10 mm/s with 0.201 mm to spare on `[assumed]` inputs (ICD-03's ceiling reads 19 mm/s, 18 is right: T-0210; bench step in T-0161). Earlier today: T-0128, `CAL_TOUCH` and `SET_LEVEL_OFFSET`; section 6 (b)'s centring cannot run as written (T-0210). No headline changed.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.

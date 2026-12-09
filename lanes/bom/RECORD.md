@@ -10,7 +10,7 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 > bench subset (35 lines, $631.38) is marked so it can be ordered alone. Three cheap spares added (+$9.49). Report stays
 > Proposed.
 
-> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0102, T-0119, T-0143. The register is 58 rows with a `use` column; the machine has one total, **$884.27 for 47 rows, 22 decided lines unpriced** (T-0204, T-0205), past the report's about $600 line (decision 3 says so). `build_bom.py --changes <ref>` prints what changed in the parts lists; Tyler's Pi, card and supply are `required: owned`. The screen and its wiring are rows S-043, S-056 to S-059 and F-006 (renumbered at merge). Decisions 1 and 2 still describe staged buying: T-0205 rewrites them. Left: T-0120, T-0204, T-0205.
+> **Status note (R-20261209-1415-synth, 2026-12-09).** Merged: T-0120 (the note above). Review summed the page independently (55 lines, $1,042.16; needed $944.10; machine $893.76 for 47 rows; 22 lines unpriced) and found nothing that says approved, placed or ordered. Left: T-0204 (wiring prices, the staleness sentence, S-058's read date), T-0205 (the rest), then T-0214 (fewer sellers). New rows need `order: O-003` and a `SPARES` entry.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
