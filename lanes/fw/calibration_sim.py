@@ -371,6 +371,24 @@ def check_bin(m: Machine, rec: Record, b, meas: dict, reach: bool) -> dict:
     return {p: d for p, d in meas.items() if d is not None}
 
 
+def measure_agreed(m: Machine, rec: Record, t: int, reach: bool, first=None) -> tuple[float, float] | None:
+    """A pocket with too few neighbours to be checked against a fit (a tray, its own part; the station bin's two
+    scratch pockets) is measured until two readings agree within CHECK_MM, up to RETRIES more, and takes their mean;
+    none agree, the job stops and names it (T-0210: a single misread wall otherwise passes silently, 3.3 mm on a tray
+    at touch sd 0.070 and 1.4 mm on a scratch pocket at 0.100, in 200 builds)."""
+    seen = [first] if first is not None else []
+    for _ in range(RETRIES + 2):
+        measure_walls(m, rec, t, reach)
+        d = centre(rec, t)
+        if d is None:
+            continue
+        for q in seen:
+            if math.hypot(d[0] - q[0], d[1] - q[1]) <= CHECK_MM:
+                return (d[0] + q[0]) / 2, (d[1] + q[1]) / 2
+        seen.append(d)
+    return None
+
+
 def measured_ids(level: int, bc: int, plan: str) -> list[int]:
     """The pockets of a bin the plan measures, the camera bay swapped for the bin's next pocket with a floor (if any)."""
     ids = [pid(level, r, 3 * bc + c) for r, c in PLANS[plan]]
@@ -411,8 +429,13 @@ def calibrate(m: Machine, plan: str, reach: bool = True) -> dict:
         level, bc = b
         if b == bin_of(STATION):
             for t in TRAYS:
-                out[t] = centre(rec, t)
-        meas = check_bin(m, rec, b, {p: centre(rec, p) for p in ids}, reach)
+                first = centre(rec, t)                 # the reading taken with the others, before r_eff was known
+                out[t] = measure_agreed(m, rec, t, reach, first) if reach else first
+        if reach and len(ids) < 4:                     # too few for check_bin's fit test: each must agree with itself
+            meas = {p: measure_agreed(m, rec, p, reach, centre(rec, p)) for p in ids}
+            meas = {p: d for p, d in meas.items() if d is not None} if all(meas.values()) else {}
+        else:
+            meas = check_bin(m, rec, b, {p: centre(rec, p) for p in ids}, reach)
         f = fit_bin(meas, b)
         fitted = reach and len(meas) >= 3
         for r in (0, 1):
