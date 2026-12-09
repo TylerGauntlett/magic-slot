@@ -3,7 +3,7 @@ id: T-0146
 title: Add the screen's load to the recognition bench test, and three rail readings to a no-purchase bench request
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []

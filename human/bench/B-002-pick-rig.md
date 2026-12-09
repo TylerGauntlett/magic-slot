@@ -1,6 +1,6 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; step 35 (rail readings) added by T-0146 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (the O-001 list) and on five printed parts that are not drawn yet
 (T-0060). Stage 2 (lift rig) waits on bought parts (the O-002 list, written by T-0086), on its printed parts and on a
@@ -360,6 +360,17 @@ Added by T-0113:
     pair. The configuration takes it less 20 % `[assumed]`. The track and the reach cannot be timed on this rig; the
     first build times them the same way.
 
+Added by T-0146:
+
+35. **Three readings of the bought rail** (ADR-0016 Amendment 2: the mast's roller runs in the top rail's slot and
+    bears on its lips; `lanes/mech/findings/T-0126.md`, call C-158). Use the S-023 bar's cut end from the column cut,
+    deburred, so the profile can be read end-on. With the calipers, on one of the four slots: (a) the slot's opening,
+    between the two lips' edges, at the cut end and, with the inside jaws, 100 mm in from it; (b) the lip's
+    thickness, from the outer face to the lip's underside; (c) the width of the flat on the lip's edge, above the V-shaped
+    chamfer that leads into the cavity: the roller runs on it (if the edge is rounded with no flat, say so and give
+    the rounding's size by eye against the calipers' jaws). Also (d) the cavity behind the slot, across, if the
+    jaws reach. Photograph the cut end square on with the ruler beside it.
+
 ## Stage 2: record
 
 | ID | Measurement | Pass mark | Result |
@@ -393,6 +404,7 @@ Added by T-0113:
 | TH-Y6 | Step 32: tally of 100 cycles from the tray; unflagged doubles or drops | 0 unflagged; ≤ 2 doubles; ≤ 5 first-try misses; 0 failing after three attempts; 0 dropped; 0 stuck | |
 | — | Step 33: lodged card pressed once: seated / still lodged / worse, out of 20; the same with a held card set down on it | record only: it decides whether the service tries one press before calling you (ADR-0018) | |
 | — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity` and `max_z_accel`, and with them TH-T1 on the twin | |
+| — | Step 35: rail slot opening at the end and 100 mm in; lip thickness; flat at the lip's edge; cavity across (mm); photo | record only: replaces the `[assumed]` slot 6.0, lip 1.8, edge 0.35 and cavity 11 mm in `lanes/mech/section_check.py` part 11, which `mech` re-runs (contact stress on the lip, the rail's room to move on the roller) | |
 | — | Curled, nearly empty and full runs: the same counts out of 100 each | as TH-P1 and TH-P2 above; the rest record only | |
 | — | Pump noise and heat after the 500-cycle run | record only | |
 | — | Comparison arm (step 16): the same counts out of 100 each | record only | |
