@@ -20,6 +20,23 @@ A pull request's task is the first T-nnnn in its title; its lane comes from that
   lock.py stale <pr> <role>      exit 0 if that PR's lock is STALE, 1 if it is live (the run-lock
                                  workflow uses this, so the rule lives in one place)
 
+Resumable runs (ADR-0028). A run that dies (usage cap, timeout) leaves its branch and pull request behind; the next
+run carries on from it instead of starting over.
+  lock.py hold <pr> <run-id>              record <run-id> as the holder of that PR's lock (right after claiming)
+  lock.py mine <pr> <role> --run <id>     as `mine`, and also fail if another run has since taken the PR over
+  lock.py adopt <pr> <role> <run-id>      take over an ORPHANED (or STALE) pull request: relabel it, record the
+                                          new holder, and carry on from its branch and its run log's Resume block
+  lock.py park <pr> <role> <run-id> [why] stop on purpose: label the PR `orphaned` so the next run resumes it now
+  lock.py sweep                           (GitHub Actions, every 30 min) relabel STALE locks `orphaned`; close
+                                          orphans whose task is finished or superseded
+
+An `orphaned` pull request holds nothing: not its lane, not a worker place, not the synthesizer lock. Its task
+stays busy, so `pick` offers it as a resume (`resume=#N`) instead of a fresh claim, and no other run starts the task
+over. A STALE lock is treated the same way before the sweep reaches it. A lock that was passed over cannot come
+back to life by pushing: once relabelled it fails `mine`, and once adopted the old run fails `mine --run` because
+the holder recorded on the PR is the new run. A task orphaned `split_after_orphans` times (meta/limits.json) is
+offered with `split=yes`: the run decomposes it into child tasks instead of a third full attempt.
+
 A lock is STALE after 6 h (worker) or 3 h (synthesizer) without a commit. A lock that never got past its
 claim commit is STALE sooner: 2 h (worker), 1 h (synthesizer). Live runs push a heartbeat commit soon after
 claiming and keep pushing (PROTOCOL), so only a dead run sits on one commit. The synthesizer clears stale
@@ -45,6 +62,9 @@ import board  # noqa: E402
 REPO = "TylerGauntlett/magic-slot"
 LIMITS = json.loads((board.ROOT / "meta" / "limits.json").read_text())
 STALE_HOURS = {"in-progress": 6, "synthesizer": 3}
+ORPHAN = "orphaned"
+SPLIT_AFTER = LIMITS.get("split_after_orphans", 2)
+HOLDER = re.compile(r"^lock-holder: (\S+)", re.M)
 # A run that died straight after taking the lock (one commit on its pull request) is cleared sooner. This is
 # safe only because PROTOCOL has every run push a heartbeat commit within 30 min of claiming (T-0107): before
 # that rule, healthy runs took up to 71 min (synthesizer, #164) and 225 min (worker, #163) to push a second
@@ -58,6 +78,48 @@ def api(path):
     if out.returncode != 0:
         sys.exit(f"lock: cannot reach GitHub ({out.stderr.strip()}); treat the lock as HELD and stop")
     return json.loads(out.stdout)
+
+
+def api_write(method, path, fields=()):
+    """POST/DELETE through gh. Returns True on success; never exits (a failed relabel is reported, not fatal)."""
+    cmd = ["gh", "api", "-X", method, f"repos/{REPO}/{path}"]
+    for k, v in fields:
+        cmd += ["-f", f"{k}={v}"]
+    out = subprocess.run(cmd, capture_output=True, text=True)
+    if out.returncode != 0:
+        print(f"lock: {method} {path} failed: {out.stderr.strip()}", file=sys.stderr)
+    return out.returncode == 0
+
+
+def comment(number, body):
+    return api_write("POST", f"issues/{number}/comments", [("body", body)])
+
+
+def relabel(number, drop, add):
+    if drop:
+        api_write("DELETE", f"issues/{number}/labels/{drop}")
+    return api_write("POST", f"issues/{number}/labels", [("labels[]", add)])
+
+
+def holder(number):
+    """The run id last recorded as holding this PR's lock, or None (claims made before ADR-0028)."""
+    found = None
+    for c in api(f"issues/{number}/comments?per_page=100"):
+        m = HOLDER.search(c.get("body") or "")
+        if m:
+            found = m.group(1)
+    return found
+
+
+def orphan_count(number):
+    """How many times this PR has been orphaned (died or parked)."""
+    events = api(f"issues/{number}/events?per_page=100")
+    return sum(1 for e in events if e.get("event") == "labeled" and (e.get("label") or {}).get("name") == ORPHAN)
+
+
+def role_label_of(pr):
+    """The lock label a PR would carry: synthesizer PRs are titled 'Synthesizer run …'."""
+    return "synthesizer" if pr["title"].lower().startswith("synthesizer") or "synthesizer" in labels(pr) else "in-progress"
 
 
 def open_prs():
@@ -79,19 +141,40 @@ def state():
     if errors:
         sys.exit("lock: task board is invalid; run `python3 meta/board.py validate`")
     prs = open_prs()
-    workers = [p for p in prs if "in-progress" in labels(p)]
-    for p in workers:
+    for p in prs:
         p["_task"] = task_of(p)
         p["_lane"] = tasks.get(p["_task"], {}).get("lane")
+    claimed = [p for p in prs if "in-progress" in labels(p)]
+    # A STALE worker claim holds nothing (T-0211); it is an orphan the sweep has not relabelled yet.
+    stale = [p for p in claimed if is_stale(p, "in-progress")]
+    workers = [p for p in claimed if p not in stale]
+    orphans = [p for p in prs if ORPHAN in labels(p) and role_label_of(p) == "in-progress"] + stale
+    for p in orphans:
+        p["_orphan"] = True
     busy_tasks = {t for p in prs for t in re.findall(r"T-\d{4}", p["title"])}
+    state.orphans = sorted(orphans, key=lambda p: p["number"])
     return tasks, prs, workers, busy_tasks
 
 
-def candidates(tasks, workers, busy_tasks, model=None):
-    """Ready tasks that may start now: not already in a PR, lane not held. One per lane, best first.
-    With model, only tasks of that worker tier (ADR-0024)."""
+def resumable(tasks, orphans):
+    """Orphaned worker PRs whose task is still open on main, oldest first."""
+    return [p for p in orphans if p["_task"] in tasks and tasks[p["_task"]]["status"] in ("todo", "rework", "claimed")]
+
+
+def candidates(tasks, workers, busy_tasks, model=None, orphans=None):
+    """What may start now, one per lane, best first. An orphaned PR in a free lane comes first and blocks fresh
+    tasks in its lane, so its work is resumed rather than abandoned (ADR-0028). Otherwise ready tasks not already
+    in a PR. With model, only tasks of that worker tier (ADR-0024)."""
     held = {p["_lane"] for p in workers}
     out, seen = [], set()
+    for p in resumable(tasks, orphans or []):
+        t = tasks[p["_task"]]
+        if t["lane"] in held or t["lane"] in seen:
+            continue
+        seen.add(t["lane"])  # the lane waits for its orphan, even for a worker of the other tier
+        if model and board.model_of(t) != model:
+            continue
+        out.append(dict(t, _resume=p["number"]))
     for t in board.ready(tasks):
         if model and board.model_of(t) != model:
             continue
@@ -163,19 +246,30 @@ def main():
             print(f"no capacity: {len(review)} pull requests await review and the cap is {LIMITS['review_cap']}")
             return 1
         model = args[args.index("--model") + 1] if "--model" in args else None
-        cands = candidates(tasks, workers, busy_tasks, model)
+        cands = candidates(tasks, workers, busy_tasks, model, state.orphans)
         if not cands:
             print("nothing to pick: no ready task in a free lane" + (f" for model {model}" if model else ""))
             return 1
         want = args[args.index("--lane") + 1] if "--lane" in args else None
         t = next((c for c in cands if c["lane"] == want), cands[0])
-        print(f"{t['id']} {t['lane']} {t['_path']} model={board.model_of(t)}")
+        extra = ""
+        if t.get("_resume"):
+            extra = f" resume=#{t['_resume']}"
+            if orphan_count(t["_resume"]) >= SPLIT_AFTER:
+                extra += " split=yes"
+        print(f"{t['id']} {t['lane']} {t['_path']} model={board.model_of(t)}{extra}")
         print(f"run id: {run_id(t['id'])}")
+        if t.get("_resume"):
+            print(f"resume: `lock.py adopt {t['_resume']} worker <run id>`, check out its branch, read the Resume block"
+                  " of its newest run log, and carry on (PROTOCOL, \"Resuming\")")
         return 0
 
     if cmd == "capacity":
         tasks, prs, workers, busy_tasks = state()
-        cands = candidates(tasks, workers, busy_tasks)[: max(0, cap - len(workers))]
+        cands = candidates(tasks, workers, busy_tasks, orphans=state.orphans)[: max(0, cap - len(workers))]
+        if state.orphans:
+            print("orphaned (resumed before fresh work in their lane):" + "".join(
+                f"\n  {describe(p, 'in-progress')}" for p in state.orphans))
         review = [p for p in prs if "review" in labels(p)]
         synth = [p for p in prs if "synthesizer" in labels(p)]
         print(f"workers running: {len(workers)} of {cap}" + "".join(f"\n  {describe(p, 'in-progress')}" for p in workers))
@@ -188,7 +282,8 @@ def main():
         elif len(review) >= LIMITS["review_cap"] or (review and not cands and not workers):
             print("NEXT: nothing (synthesizer already running)" if live else "NEXT: fire synthesizer")
         elif cands:
-            print("NEXT: fire worker for lanes: " + ", ".join(f"{c['lane']} ({board.model_of(c)})" for c in cands))
+            print("NEXT: fire worker for lanes: " + ", ".join(
+                f"{c['lane']} ({board.model_of(c)})" + (" resume" if c.get("_resume") else "") for c in cands))
         else:
             print("NEXT: nothing")
         return 0
@@ -201,26 +296,37 @@ def main():
         return 1 if len(workers) >= cap else 0
 
     if cmd == "check" and args[1:] == ["synthesizer"]:
-        held = [p for p in open_prs() if "synthesizer" in labels(p)]
-        if not held:
-            print("free: no open 'synthesizer' pull request")
-            return 0
+        prs = open_prs()
+        held = [p for p in prs if "synthesizer" in labels(p)]
         live = [p for p in held if not is_stale(p, "synthesizer")]
         if live:
             print("held by " + describe(live[0], "synthesizer"))
             return 1
-        for p in held:
-            print("free: stale lock " + describe(p, "synthesizer"))
-        print("close first, with a comment, then take the lock: " + " ".join(f"#{p['number']}" for p in held))
+        dead = sorted([p for p in held] + [p for p in prs if ORPHAN in labels(p) and role_label_of(p) == "synthesizer"],
+                      key=lambda p: p["number"])
+        if not dead:
+            print("free: no open 'synthesizer' pull request")
+            return 0
+        for p in dead:
+            print("free: orphaned " + describe(p, "synthesizer"))
+        newest = dead[-1]
+        print(f"adopt #{newest['number']}: `lock.py adopt {newest['number']} synthesizer <run id>` and resume from its run log")
+        if dead[:-1]:
+            print("then close, with a comment: " + " ".join(f"#{p['number']}" for p in dead[:-1]))
         return 0
 
-    if cmd == "mine" and len(args) == 3:
+    if cmd == "mine" and len(args) in (3, 5) and (len(args) == 3 or args[3] == "--run"):
         number, role = int(args[1]), args[2]
+        me_run = args[4] if len(args) == 5 else None
         label = "in-progress" if role == "worker" else "synthesizer"
         # GitHub's issue list can lag a few seconds behind a new label, so retry before giving up.
         for _ in range(4):
             tasks, prs, workers, _ = state()
-            pool = workers if role == "worker" else [p for p in prs if label in labels(p)]
+            if role == "worker":
+                # Your own claim may read STALE (a long step without a push); it is still yours until relabelled.
+                pool = workers + [p for p in state.orphans if "in-progress" in labels(p)]
+            else:
+                pool = [p for p in prs if label in labels(p)]
             me = next((p for p in pool if p["number"] == number), None)
             if me:
                 break
@@ -228,11 +334,13 @@ def main():
         if not me:
             print(f"#{number} does not hold a lock: it is closed or not labelled '{label}'")
             return 1
-        older = [p for p in pool if p["number"] < number]
+        older = [p for p in pool if p["number"] < number and not p.get("_orphan")]
         if role == "synthesizer":
             # A stale older lock no longer holds (the new run should already have closed it).
             rival = next((p for p in older if not is_stale(p, "synthesizer")), None)
         else:
+            # `workers` already leaves out STALE claims (T-0211); an orphan of the same task still wins, so a fresh
+            # claim yields to the PR it should have adopted.
             rival = next((p for p in older if p["_lane"] == me["_lane"] or p["_task"] == me["_task"]), None)
             if not rival and len(older) >= cap:
                 print(f"#{number} is over the cap of {cap} workers")
@@ -242,7 +350,78 @@ def main():
         if rival:
             print(f"#{number} does not hold the lock; #{rival['number']} is older and has the same lane or task")
             return 1
+        if me_run:
+            h = holder(number)
+            if h and h != me_run:
+                print(f"#{number} was taken over by {h}; this run ({me_run}) must push nothing more and stop")
+                return 1
         print(f"#{number} holds the lock" + (f" for lane {me['_lane']}" if role == "worker" else ""))
+        return 0
+
+    if cmd == "hold" and len(args) == 3:
+        number, rid = int(args[1]), args[2]
+        ok = comment(number, f"lock-holder: {rid}\n\nClaimed by {rid}.")
+        print(f"#{number} held by {rid}" if ok else f"#{number}: could not record the holder")
+        return 0 if ok else 1
+
+    if cmd == "adopt" and len(args) == 4:
+        number, role, rid = int(args[1]), args[2], args[3]
+        label = "in-progress" if role == "worker" else "synthesizer"
+        p = next((x for x in open_prs() if x["number"] == number), None)
+        if not p:
+            print(f"#{number} is not open; nothing to adopt")
+            return 1
+        if ORPHAN not in labels(p) and not (label in labels(p) and is_stale(p, label)):
+            print(f"#{number} is neither orphaned nor STALE; it is live and not yours")
+            return 1
+        if ORPHAN in labels(p):
+            api_write("DELETE", f"issues/{number}/labels/{ORPHAN}")
+        else:
+            api_write("POST", f"issues/{number}/labels", [("labels[]", ORPHAN)])  # count the death, then take it
+            api_write("DELETE", f"issues/{number}/labels/{ORPHAN}")
+        relabel(number, None, label)
+        ok = comment(number, f"lock-holder: {rid}\n\nAdopted by {rid}: resuming from the branch and the newest run "
+                              "log's Resume block (ADR-0028). Any earlier holder must push nothing more.")
+        print(f"#{number} adopted by {rid}; now run `lock.py mine {number} {role} --run {rid}`" if ok
+              else f"#{number}: relabelled but could not record the holder; treat as not held")
+        return 0 if ok else 1
+
+    if cmd == "park" and len(args) >= 4:
+        number, role, rid = int(args[1]), args[2], args[3]
+        why = " ".join(args[4:]) or "stopping before the run's budget runs out"
+        label = "in-progress" if role == "worker" else "synthesizer"
+        relabel(number, label, ORPHAN)
+        comment(number, f"Parked by {rid}: {why}. Everything done so far is pushed; the newest run log's Resume block "
+                        "says what is left. The next run adopts this pull request (ADR-0028).")
+        print(f"#{number} parked; it holds nothing now. Stop.")
+        return 0
+
+    if cmd == "sweep":
+        tasks, errors = board.load()
+        prs = open_prs()
+        for p in prs:
+            p["_task"] = task_of(p)
+            for label in ("in-progress", "synthesizer"):
+                if label in labels(p) and is_stale(p, label):
+                    relabel(p["number"], label, ORPHAN)
+                    comment(p["number"], f"Orphaned by the lock sweep: {describe(p, label)}. It holds nothing now; "
+                                         "the next run adopts it and resumes from its branch (ADR-0028).")
+                    print(f"orphaned #{p['number']}")
+                    p["labels"] = [l for l in p["labels"] if l["name"] != label] + [{"name": ORPHAN}]
+        orphans = [p for p in prs if ORPHAN in labels(p)]
+        synth = sorted([p for p in prs if role_label_of(p) == "synthesizer"], key=lambda p: p["number"])
+        for p in orphans:
+            reason = None
+            if role_label_of(p) == "synthesizer":
+                if synth and p["number"] < synth[-1]["number"]:
+                    reason = f"a newer synthesizer run (#{synth[-1]['number']}) exists"
+            elif not errors and p["_task"] in tasks and tasks[p["_task"]]["status"] in ("done", "dropped", "review"):
+                reason = f"{p['_task']} is `{tasks[p['_task']]['status']}` on main"
+            if reason:
+                comment(p["number"], f"Closed by the lock sweep: {reason}. The branch stays for reference.")
+                api_write("PATCH", f"pulls/{p['number']}", [("state", "closed")])
+                print(f"closed orphan #{p['number']}: {reason}")
+        print("sweep done")
         return 0
 
     print(__doc__)
