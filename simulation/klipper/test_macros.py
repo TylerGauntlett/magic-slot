@@ -38,6 +38,9 @@ STRIKE_MAX = 20.0
 sys.path.insert(0, str(ROOT / "simulation" / "twin"))
 import movetime as MT  # noqa: E402
 RULE_LINE = MT.RULE_LINE_Y_MM
+# How far the cart may go past the point where its wall-end lever meets the striker: the track motor is then 2 mm from
+# the cap's wall after 1 mm (ADR-0027 Amendment 1, finding T-0166) [derived from assumed]. MEASURE_WALL must stop inside it.
+WALL_LEVER_OVERTRAVEL = 1.0
 
 
 class Refused(Exception):
@@ -104,6 +107,15 @@ class Machine:
         self.last_probe_z = None                        # Klipper's probe.last_probe_position.z, in the frame of the moment
         self.trace = []                                 # primitive commands, in the order executed
         self.corners = []                               # (x, y, level) after each move that moved X or Y or changed level
+        # The wall's end (ADR-0027 section 6, T-0169): the cart's X at which its wall-end lever meets the cap's striker.
+        # The MVP's three columns by default: 654 nominal plus the rack's backlash, met driving right (params.py).
+        self.striker = PARAMS["Wall"](3).striker_travel_mm + PARAMS["RACK_BACKLASH_MM"]
+        self.wall_switch_dead = False                   # the wall-end switch never closes (a broken wire: `^!` reads open)
+        self.wall_switch_stuck = False                  # it reads pressed wherever the cart is
+        self.cover_open = False                         # the cover loop: a lid, a back cover or the cap off
+        self.cover_opens_after = None                   # open the loop after this many more G1 moves (mid-command)
+        self.info = []                                  # action_respond_info lines
+        self.cover_press = self.env.from_string(self.cfg["gcode_button cover_loop"]["press_gcode"])
 
     # --- geometry of the real thing (ADR-0016, ICD-01), in the motion frame ---
     def ceiling(self, level, well=False):
@@ -151,10 +163,24 @@ class Machine:
             "probe": {"last_probe_position": {"z": self.last_probe_z}},
             "configfile": {"settings": {"stepper_" + a: {"position_min": self.lim[a][0], "position_max": self.lim[a][1]}
                                         for a in "xyz"}},
+            "gcode_button cover_loop": {"state": "PRESSED" if self.cover_open else "RELEASED"},
+            "gcode_button wall_end": {"state": "PRESSED" if self.wall_pressed() else "RELEASED"},
         }
 
+    def wall_pressed(self):
+        if self.wall_switch_stuck:
+            return True
+        return not self.wall_switch_dead and self.phys("x") >= self.striker - 1e-9
+
+    def open_cover(self):
+        """A person opens the loop between commands: the board reports it and Klipper runs press_gcode."""
+        self.cover_open = True
+        for sub in self.render(self.cover_press):
+            self.run(sub)
+
     def render(self, template, params=None):
-        text = template.render(printer=self.printer(), params=params or {}, action_raise_error=raise_error)
+        text = template.render(printer=self.printer(), params=params or {}, action_raise_error=raise_error,
+                               action_respond_info=lambda msg: self.info.append(msg) or "")
         return [ln.strip() for ln in text.splitlines() if ln.strip()]
 
     def send(self, line):
@@ -243,6 +269,10 @@ class Machine:
                         % (what, z, level, self.ceiling(level) - self.c["trip"]))
 
     def move(self, target):
+        if self.cover_opens_after is not None:
+            self.cover_opens_after -= 1
+            if self.cover_opens_after < 0:
+                self.cover_open, self.cover_opens_after = True, None    # the board sees it at once; press_gcode waits
         new = dict(self.pos)
         for a, v in target.items():
             new[a] = v if self.absolute else self.pos[a] + v
@@ -276,6 +306,9 @@ class Machine:
                     raise Crash("lift driven into the ceiling of level %d away from the well" % level)
                 if znew < self.travel(level) - self.c["plunge"] - 2.0 - EPS:
                     raise Crash("head driven through the floor of level %d" % level)
+        if "x" in moving and new["x"] + self.err["x"] > self.striker + WALL_LEVER_OVERTRAVEL + 1e-9:
+            raise Crash("the cart drove %.2f mm past the striker at %.2f: the lever allows %.1f (ADR-0027 Amendment 1)"
+                        % (new["x"] + self.err["x"] - self.striker, self.striker, WALL_LEVER_OVERTRAVEL))
         if moving and ("x" in moving or "y" in moving or lvl0 != lvl1):
             self.corners.append((new["x"] + self.err["x"], new["y"] + self.err["y"], lvl1))
         self.pos = new
@@ -312,6 +345,7 @@ class Machine:
             self.c[k] = 0
         self.c["level"] = self.c["touch_level"] = -1
         self.c["touch_k"] = self.c["touch_z"] = 0.0
+        self.c["wall_columns"] = 0
         true = {a: self.phys(a) for a in "xyz"}
         self.pos = {"x": 0.0, "y": 0.0, "z": 0.0}       # Klipper starts at zero, unhomed
         self.err = true
@@ -335,7 +369,10 @@ def test_limits_match_the_twin_and_the_geometry():
     exec((ROOT / "simulation" / "twin" / "params.py").read_text(), params)
     m, c = Machine(), Machine().c
     over = 3.0
-    assert m.lim["x"] == (0.0, params["TRAVEL_X_ENCLOSED_MM"] + over)
+    four = params["Wall"](4)                           # ADR-0027: one X limit for every width, the widest wall's search
+    assert m.lim["x"] == (0.0, four.striker_travel_mm + c["wall_window"])
+    assert four.travel_x_mm + c["striker_gap"] + c["wall_window"] == 880.0
+    assert c["x_over"] == over == c["max_offset"]       # how far past the wall's last pocket column a move may go
     assert m.lim["y"] == (0.0, params["TRAVEL_Y_BEAM_MM"] + over)
     # ADR-0016: lift travel = one level pitch per extra level + the plunge to an empty pocket's floor
     plunge = (params["POCKET_WALL_TOP_MM"] - 3.0) + params["CARD_CLEARANCE_MM"] + 1.5
@@ -350,14 +387,20 @@ def test_limits_match_the_twin_and_the_geometry():
     assert (c["tray_first"], c["tray_last"]) == (params["TRAY_POCKETS"][0], params["TRAY_POCKETS"][-1])
     assert c["cols"] * c["pitch_x"] - c["pitch_x"] + c["x0"] == params["TRAVEL_X_ENCLOSED_MM"]
     cfg = m.cfg
-    assert (cfg["stepper_x"]["rotation_distance"], cfg["stepper_y"]["rotation_distance"],
-            cfg["stepper_z"]["rotation_distance"]) == ("40", "40", "8"), "ADR-0012: belts and an 8 mm-lead screw"
+    assert (cfg["stepper_y"]["rotation_distance"], cfg["stepper_z"]["rotation_distance"]) == ("40", "8"), \
+        "ADR-0012: a belt and an 8 mm-lead screw (Y becomes 32 in T-0201)"
+    # ADR-0027 section 1: 20 pinion teeth on a rack of 69 teeth in each 216 mm column. T-0169
+    rd = float(cfg["stepper_x"]["rotation_distance"])
+    exact = 20 * (c["pitch_x"] * c["col_pockets"]) / 69
+    assert abs(exact - 62.6087) < 1e-4 and rd == round(exact, 2) == 62.61
+    assert abs(rd - exact) * four.striker_travel_mm / exact < 0.02, "over the widest wall the rounding stays under 0.02 mm"
 
 
 def test_every_pocket_is_reached_at_its_icd01_centre():
     """The lookup is ICD-01 section 2's numbering by column, held to the twin's `Wall.position` for every id at two,
     three and four columns (T-0177). The firmware at another width is machine.cfg as replay.py rewrites it for a
-    2- or 4-column command stream: `cols` and the track's `position_max`, nothing else."""
+    2- or 4-column command stream: `cols`, nothing else. The track's `position_max` is the four-column striker's at
+    every width (T-0169); the macros hold an unmeasured wall to `cols`, which is the twin's travel plus overtravel."""
     import tempfile
     import replay
     assert Machine().c["cols"] == 3 * PARAMS["Wall"]().columns and replay.machine_cfg_for(3) == (HERE / "config" / "machine.cfg").read_text()
@@ -368,7 +411,9 @@ def test_every_pocket_is_reached_at_its_icd01_centre():
             path = Path(tmp) / "machine.cfg"
             path.write_text(replay.machine_cfg_for(columns))
             m = Machine(parse_cfg(path))
-        assert m.c["cols"] == wall.pocket_cols and m.lim["x"] == (0.0, wall.travel_x_mm + PARAMS["AXIS_OVERTRAVEL_MM"])
+        m.striker = wall.striker_travel_mm + PARAMS["RACK_BACKLASH_MM"]                  # the model's wall is that width too (T-0169)
+        assert m.c["cols"] == wall.pocket_cols and m.lim["x"] == Machine().lim["x"]
+        assert m.c["x0"] + m.c["pitch_x"] * (m.c["cols"] - 1) + m.c["x_over"] == wall.travel_x_mm + PARAMS["AXIS_OVERTRAVEL_MM"]
         assert wall.positions == 2 * m.c["cols"] * m.c["levels"]
         m.send("HOME")
         for pid in range(1, wall.positions + 1):
@@ -533,7 +578,7 @@ def expect(m, rng):
 def test_no_sequence_of_commands_breaks_a_rule():
     """Whatever the service sends, in any order, the head never travels low and never changes level outside the well."""
     known = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKET", "E_CARD_HELD", "E_BAD_PARAMETER",
-             "E_REACH_LIMIT", "Probe triggered prior to movement", "No trigger on probe after full movement")
+             "E_REACH_LIMIT", "E_COVER_OPEN", "Probe triggered prior to movement", "No trigger on probe after full movement")
     rng = random.Random(3)
     sent = refused = 0
     for _ in range(300):
@@ -551,7 +596,7 @@ def test_no_sequence_of_commands_breaks_a_rule():
                 "CAL_TOUCH POCKET=%d DX=%.2f DY=%.2f" % (rng.randint(0, 37), rng.uniform(-40, 40), rng.uniform(-50, 50)),
                 "CAL_TOUCH POCKET=%d DX=%.2f DY=%.2f" % (rng.randint(1, 36), rng.uniform(-3, 3), rng.uniform(-3, 3)),
                 "SET_LEVEL_OFFSET LEVEL=%d DZ=%.2f" % (rng.randint(-1, 2), rng.uniform(-3, 2)),
-                "IDLE", "POWER"])
+                "IDLE", "POWER", "MEASURE_WALL", "COVER_OPEN", "COVER_CLOSE"])
             sent += 1
             try:
                 if line.startswith("SET_LEVEL_OFFSET"):
@@ -561,6 +606,10 @@ def test_no_sequence_of_commands_breaks_a_rule():
                         line = "SET_LEVEL_OFFSET LEVEL=%d DZ=%.6f" % (lv, m.level_err[lv])   # a right value, re-sent
                 if line == "POWER":
                     m.power_cut()
+                elif line == "COVER_OPEN":
+                    m.open_cover()
+                elif line == "COVER_CLOSE":
+                    m.cover_open = False
                 elif line == "IDLE":
                     for sub in m.render(m.idle):
                         m.run(sub)
@@ -574,6 +623,7 @@ def test_no_sequence_of_commands_breaks_a_rule():
             if m.homed == {"x", "y", "z"} and m.c["level"] >= 0:
                 assert abs(m.err["z"]) < 1e-9, "homed, yet the firmware's lift height is wrong"
             assert m.c["touch_k"] == 0.0 or m.c["level"] == -1, "a shifted frame that motion commands would trust"
+            assert m.c["wall_columns"] in (0, 3), "MEASURE_WALL miscounted the three-column wall"
     return sent, refused
 
 
@@ -1025,6 +1075,210 @@ def test_smoke_gcode_runs_clean_on_a_calibrated_model():
         if line.split(";")[0].strip():
             m.send(line)
     assert m.in_well() and m.c["at"] == 1
+
+
+
+# ---- T-0169: the rack drive, MEASURE_WALL and the cover loop (ADR-0027 sections 1 and 6, ICD-03) ----------------------
+
+def wall_machine(n, off=0.0):
+    """A homed model of an n-column wall whose striker is met `off` mm from its nominal (seams, backlash, print)."""
+    m = Machine()
+    m.striker = PARAMS["Wall"](n).striker_travel_mm + off
+    m.send("HOME")
+    return m
+
+
+def watch_arrivals(m):
+    """Every X move that took the wall-end lever from open to pressed, as (start, end)."""
+    seen, move = [], m.move
+
+    def watched(target):
+        before, x0 = m.wall_pressed(), m.phys("x")
+        move(target)
+        if not before and m.wall_pressed():
+            seen.append((x0, m.phys("x")))
+    m.move = watched
+    return seen
+
+
+def test_measure_wall_counts_two_three_and_four_columns():
+    """Each width, with the striker anywhere the seams and backlash can put it (ADR-0027: up to 0.45 mm a joint, backlash
+    0.20 to 0.70): the count is right, the travel is the trip to within one step and never short of it, the lever is
+    met moving right in one step, never pushed more than WALL_LEVER_OVERTRAVEL (the model crashes), and the cart ends in
+    the well at travel height, homed."""
+    c = Machine().c
+    sent = 0
+    for n in (2, 3, 4):
+        worst = n * PARAMS["SEAM_TOLERANCE_MM"] + 0.70
+        for off in (-worst, -1.0, 0.0, 0.2, 0.45, 1.3, worst, 9.9, -9.9):
+            m = wall_machine(n, off)
+            arrivals = watch_arrivals(m)
+            m.send("MEASURE_WALL")
+            sent += 1
+            assert m.c["wall_columns"] == n, (n, off, m.c["wall_columns"])
+            t = m.c["wall_travel"]
+            assert m.striker - 1e-9 <= t <= m.striker + c["wall_step"] + 1e-9, (n, off, t, m.striker)
+            assert len(arrivals) == 1 and arrivals[0][1] > arrivals[0][0], "the switch is met moving right, once"
+            assert arrivals[0][1] - arrivals[0][0] <= c["wall_step"] + 1e-9, "met by a step, not by a run"
+            assert (m.phys("x"), m.phys("y")) == (0.0, 0.0) and m.c["at"] == 0 and m.homed == set("xyz")
+            assert abs(m.phys("z") - m.travel(m.c["level"])) < 1e-9
+            assert m.info[-1] == "MEASURE_WALL travel %.2f mm: %d columns" % (t, n)
+    return sent, 0
+
+
+def test_measure_wall_counts_from_anywhere_and_at_either_level():
+    sent = 0
+    for start in ("PARK", "GOTO_POCKET POCKET=9", "GOTO_POCKET POCKET=28", "GOTO_STATION", "CAL_TOUCH POCKET=20 DX=0 DY=0"):
+        m = wall_machine(3, 0.25)
+        m.send(start)
+        m.send("MEASURE_WALL")
+        sent += 2
+        assert m.c["wall_columns"] == 3 and m.phys("x") == 0.0
+        m.send("GOTO_POCKET POCKET=9")                      # and it goes on working
+        sent += 1
+    return sent, 0
+
+
+def test_a_trip_outside_every_window_is_e_wall_count():
+    """The fault ADR-0027 names: the travel fits no whole column count. A striker just short of a window is met by the
+    run to that window (inside the lever's over-travel) and seen pressed at the window's first point."""
+    sent = 0
+    for n in (2, 3, 4):
+        m = wall_machine(n, -10.6)
+        expect_failure(m, "MEASURE_WALL", "E_WALL_COUNT tripped outside every window")
+        sent += 1
+        assert m.c["wall_columns"] == 0 and m.phys("x") == 0.0 and m.homed == set("xyz")
+    return sent, sent
+
+
+def test_no_cap_and_a_stuck_switch_are_e_wall_count():
+    m = wall_machine(4)
+    m.striker = float("inf")                                # the cap is off (the cover loop would have refused first)
+    xs = []
+    move = m.move
+    m.move = lambda t: (move(t), xs.append(m.phys("x")))
+    expect_failure(m, "MEASURE_WALL", "E_WALL_COUNT no trip")
+    assert max(xs) == m.lim["x"][1] == 880.0 and m.phys("x") == 0.0     # searched to the last window's end, then home
+    m = wall_machine(3)
+    m.wall_switch_stuck = True
+    expect_failure(m, "MEASURE_WALL", "E_WALL_COUNT wall-end switch pressed before the cart moved")
+    assert m.phys("x") == 0.0
+    return 2, 2
+
+
+def test_a_dead_switch_with_the_cap_on_meets_the_cap():
+    """What the firmware cannot prevent: with the switch's wire broken (`^!`: it reads open) the search steps on into
+    the cap. The model calls it a crash; the motor stalls at the stepping speed. Finding T-0169 proposes wiring the
+    switch so a broken wire reads pressed, which _WALL_LOOK then refuses before anything moves."""
+    m = wall_machine(2)
+    m.wall_switch_dead = True
+    try:
+        m.send("MEASURE_WALL")
+    except Crash as e:
+        assert "past the striker" in str(e)
+        return 1, 0
+    raise AssertionError("a dead switch did not reach the cap in the model")
+
+
+def test_measure_wall_refusals_move_nothing():
+    m = Machine()
+    expect_refusal(m, "MEASURE_WALL", "E_NOT_HOMED")
+    m.send("HOME")
+    m.send("GRIP")
+    expect_refusal(m, "MEASURE_WALL", "E_CARD_HELD")
+    m.send("RELEASE")
+    m.send("GOTO_POCKET POCKET=20")
+    m.send("TOUCH")
+    expect_refusal(m, "MEASURE_WALL", "E_HEAD_DOWN")
+    m.send("LIFT")
+    m.open_cover()
+    expect_refusal(m, "MEASURE_WALL", "E_COVER_OPEN")
+    return 4, 4
+
+
+def test_the_measured_wall_limits_every_move():
+    """A wall measured at two columns refuses the third column's pockets, which would put the cart on the cap; at three
+    it is the MVP as before. Before any MEASURE_WALL the limit is `cols`' wall (the MVP's three columns): on a
+    two-column wall that drives into the cap, so the service measures after every HOME (ADR-0027 section 6) until the
+    firmware holds an unmeasured wall to the starter (proposed in finding T-0169, with T-0170)."""
+    m = wall_machine(2)
+    try:
+        m.send("GOTO_POCKET POCKET=27")
+        raise AssertionError("an unmeasured two-column wall let the cart reach the MVP's third column")
+    except Crash as e:
+        assert "past the striker" in str(e)
+    m = wall_machine(2)
+    m.send("MEASURE_WALL")
+    assert m.c["wall_columns"] == 2
+    for pocket in (25, 26, 27, 28, 34):                     # pocket columns 6 to 8: column 3 of the MVP, ids by column (T-0177)
+        expect_refusal(m, "GOTO_POCKET POCKET=%d" % pocket, "E_UNKNOWN_POCKET beyond the measured wall")
+    expect_refusal(m, "CAL_TOUCH POCKET=15 DX=27.2 DY=0", "E_BAD_PARAMETER outside the reach")
+    m.send("GOTO_POCKET POCKET=15")
+    m.send("SET_POCKET_OFFSET POCKET=15 DX=3.0 DY=0")
+    m.send("GOTO_POCKET POCKET=15")                          # the last pocket column plus a full offset is allowed
+    assert abs(m.phys("x") - (433.0 + 3.0)) < 1e-9
+    return 9, 6
+
+
+def test_with_the_cover_loop_open_no_move_starts():
+    """ICD-03 section 4: every command that moves a motor refuses E_COVER_OPEN, first, and moves nothing; the ones that
+    move none still work. After it closes, nothing moves until HOME, and the measured wall is forgotten."""
+    m = wall_machine(3)
+    m.send("MEASURE_WALL")
+    m.send("GOTO_POCKET POCKET=8")
+    m.open_cover()
+    assert m.c["wall_columns"] == 0 and m.c["level"] == -1
+    moving = ("HOME", "PARK", "LIFT", "TOUCH", "GOTO_POCKET POCKET=4", "GOTO_STATION", "TRAY_RELEASE POCKET=10",
+              "CAL_TOUCH POCKET=4 DX=0 DY=0", "MEASURE_WALL")
+    for line in moving:
+        expect_refusal(m, line, "E_COVER_OPEN")
+    for line in ("GRIP", "RELEASE", "LIGHTS ON=1", "SET_POCKET_OFFSET POCKET=4 DX=0.1 DY=0.1",
+                 "SET_LEVEL_OFFSET LEVEL=0 DZ=0.1"):
+        before = (dict(m.pos), dict(m.err))
+        m.send(line)
+        assert (m.pos, m.err) == before, line
+    m.cover_open = False
+    expect_refusal(m, "GOTO_POCKET POCKET=4", "E_NOT_HOMED")
+    m.send("HOME")
+    m.send("MEASURE_WALL")
+    m.send("GOTO_POCKET POCKET=4")
+    return len(moving) + 9, len(moving) + 1
+
+
+def test_a_running_move_finishes_then_holds():
+    """The loop opens part-way through a carried GOTO (after its second G1): the command still ends over its pocket,
+    then press_gcode runs and the next command is refused."""
+    m = wall_machine(3)
+    m.send("GOTO_POCKET POCKET=4")
+    m.send("GRIP")
+    m.cover_opens_after = 1
+    m.send("GOTO_POCKET POCKET=23")
+    assert m.cover_open and m.c["pocket"] == 23 and m.c["at"] == 2
+    assert (round(m.phys("x"), 6), round(m.phys("y"), 6)) == (361.0, 107.0)
+    m.open_cover()                                          # Klipper now runs the button's script
+    expect_refusal(m, "TOUCH", "E_COVER_OPEN")
+    assert m.pins["pump"] == 1.0, "the held card stays held"
+    return 3, 1
+
+
+def test_the_cover_loop_opening_mid_search_stops_the_cart_where_it_is():
+    m = wall_machine(4)
+    m.cover_opens_after = 6
+    xs = []
+    move = m.move
+    m.move = lambda t: (move(t), xs.append(m.phys("x")))
+    expect_failure(m, "MEASURE_WALL", "E_COVER_OPEN during MEASURE_WALL")
+    assert m.phys("x") == xs[-1] > 0, "nothing more moved, not even back to the well"
+    assert len(xs) <= 7
+    return 1, 1
+
+
+def test_both_switches_are_on_icd02s_pins():
+    """ICD-02 section 2 (T-0071): the cover loop on `^PA0` (pressed = open), the wall-end switch endstop-style `^!PA1`."""
+    cfg = Machine().cfg
+    assert cfg["gcode_button cover_loop"]["pin"] == "^COVER" and cfg["gcode_button wall_end"]["pin"] == "^!WALL_END"
+    pins = parse_cfg(HERE / "config" / "mcu-skr-mini-e3-v3.cfg")["board_pins"]["aliases"]
+    assert "COVER=PA0" in pins and "WALL_END=PA1" in pins
 
 
 if __name__ == "__main__":

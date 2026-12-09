@@ -1,17 +1,20 @@
 ; Commands the firmware must refuse. Each `; expect:` line is a string and how often Klipper must report it.
-; expect: 5 E_NOT_HOMED
+; Batch mode never closes a switch, so MEASURE_WALL searches all three windows and finds no trip (T-0169).
+; expect: 6 E_NOT_HOMED
 ; expect: 2 E_NOT_AT_POCKET
 ; expect: 3 E_UNKNOWN_POCKET
 ; expect: 3 E_HEAD_DOWN
 ; expect: 8 E_BAD_PARAMETER
 ; expect: 1 E_REACH_LIMIT
-; expect: 2 E_CARD_HELD
+; expect: 3 E_CARD_HELD
+; expect: 1 E_WALL_COUNT no trip
 ; expect: 1 Move out of range
 GOTO_POCKET POCKET=14
 TOUCH
 LIFT
 PARK
 CAL_TOUCH POCKET=14 DX=0 DY=0
+MEASURE_WALL
 HOME
 TOUCH
 GOTO_POCKET POCKET=99
@@ -48,6 +51,10 @@ RELEASE
 CAL_TOUCH POCKET=14 DX=0 DY=0
 TOUCH
 LIFT
-G1 X700
+MEASURE_WALL
+GRIP
+MEASURE_WALL
+RELEASE
+G1 X900
 PARK
 M400

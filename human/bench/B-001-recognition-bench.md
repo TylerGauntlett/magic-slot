@@ -1,11 +1,15 @@
 # B-001: Recognition bench
 
-Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161 · Status: requested
+Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146 · Status: requested
 
 Stages: Part A (picture quality) waits on order O-003 (its bench subset, marked ⚑ in
 `human/orders/order-03-one-order.md`), on the three printed pieces of the stand and on two polarising filters with no
 register row yet. Part B (recognition on the Pi) can use the full card index now: it is published as the GitHub
 release `index-20261204` (finding T-0209).
+Part C (recognition with the machine's screen running) has two halves. Steps 13 to 16 need nothing new: Part B's
+photos, the Pi and any monitor. Steps 17 to 20 need the machine's screen S-043 and its 457 mm cable S-056, which are
+machine lines and not in the bench subset of the order (proposed to `bom` by T-0146), a USB-C current meter that
+has no register row yet (step 20), and B-002 stage 2's rig running beside it (step 19).
 
 Pass marks come from `lanes/qa/thresholds.md` (the `TH-` numbers); all are `[assumed]` until this test reports.
 Prices, sellers and substitutes for every `S-` part are in `release/bom/bom.csv`, read on 2026-12-04. You do not
@@ -135,6 +139,63 @@ of the card, and nothing in Part B may depend on a card's corners or short ends 
 12. Compare each line with your list from step 9. For each card note: the outcome; whether the name is right;
     whether the printing is right; for a `name_only` card, whether the true printing is in its list.
 
+### Part C — recognition with the screen running (ADR-0025)
+
+The machine runs a full-screen browser on the same Pi that identifies cards. This part asks whether the Pi still
+identifies cards in time with the browser open, how much memory is left, and whether a **2 GB** Pi would do. Your
+Pi is the 4 GB one; step 16 makes it behave as a 2 GB board for one run, so no second Pi is needed. It reuses the 100
+photos and `out.jsonl` from Part B: no cards are photographed again.
+
+The app does not exist yet. The browser shows its sketched screens (`software/app/wireframes.html`) as the stand-in
+for the status page, so the memory figures are for a light page and the pass mark keeps room for the real one
+`[assumed]`.
+
+13. **Browser open.** The Pi must run the full Raspberry Pi OS (with desktop), as written in "Set up the Pi", not
+    Lite. If Klipper is already installed on this Pi (B-002 stage 2's setup), leave it running and note that it
+    was: the machine runs both. On the Pi's desktop open a terminal in the repository folder and start the browser full screen at the
+    scale the machine will use (`lanes/app/findings/T-0076.md`):
+    `chromium-browser --kiosk --force-device-scale-factor=2 "file://$PWD/software/app/wireframes.html#boot" &`
+    (on newer images the command is `chromium`). Wait one minute. Leave it open for steps 14 to 16. To close it
+    later: `pkill chromium`.
+14. **Memory log.** In a second terminal (Ctrl+Alt+T opens one over the browser; or log in over SSH), start a log
+    that writes the free memory once a second:
+    `while sleep 1; do echo "$(date +%T) $(grep -E 'MemAvailable|SwapFree' /proc/meminfo | tr -s ' ' | tr '\n' ' ')"; done > mem.log &`
+    Note `free -m` once before going on.
+15. **Identify with the browser open, full 4 GB.** Run Part B's command again on the same photos, with
+    `> out_screen4.jsonl` in place of `> out.jsonl`. Then `kill %1` to stop the log and `mv mem.log mem4.log`. Run `dmesg | grep -i -E "oom|killed process"`
+    and `vcgencmd get_throttled`, and note both outputs. Note whether the browser still shows the page (a grey
+    "Aw, Snap" page means its tab was killed).
+16. **The same as a 2 GB Pi.** Add the line `total_mem=2048` at the end of `/boot/firmware/config.txt` (on older
+    images `/boot/config.txt`; it must be in that file itself, not in a file it includes) and restart. `free -m`
+    should now show a total a little under 2,000 MB. Repeat steps 13 to 15, writing `out_screen2.jsonl` and `mem2.log`.
+    Then **delete that line and restart**, and check `free -m` shows about 3,800 MB again. (The firmware limits the
+    memory the board uses to the number given, in MB `[verified: https://www.raspberrypi.com/documentation/computers/config_txt.html, 2026-12-09, "Memory options", total_mem, read through a summary of the page]`.)
+
+The next four need the screen (S-043) and its 457 mm cable (S-056). Wire the screen as the maker says: the flat
+cable into the Pi's `DISPLAY` socket, the screen's three-pin power plug on header pins 2, 4 and 6, red on pin 2
+(`docs/interfaces/ICD-02-electrical.md` section 3). Connecting the power plug wrongly can damage the screen.
+
+17. **Pin 14 is a ground.** Pi switched off and unplugged, screen's plug removed: with the multimeter on
+    continuity or ohms, touch one probe to header pin 14 and the other to pin 6. Then pin 14 to the metal shell of
+    a USB-A socket. The machine's vacuum sensor takes its ground from pin 14 because the screen's plug covers pin 6
+    (`lanes/elec/findings/T-0142.md`); that pin 14 is a ground is the standard header layout, not read from the
+    maker `[assumed]`.
+18. **The screen on the long cable.** Fit the screen with the 457 mm cable S-056 (not the short one in its box),
+    the cable laid along the route it will take up the tower front, without sharp folds. Start the Pi. Does the
+    desktop appear on the screen, and which way up (the screen stands portrait)? Repeat step 13 on it (the browser now shows on the screen). Tap ten buttons
+    or links on the page: how many react? Run steps 14 and 15 once more with the screen as the only display, writing
+    `out_panel.jsonl` and `mem_panel.log`, and note the outputs as for step 15.
+19. **The screen beside the motors.** Do this while B-002 stage 2 is set up next to it, with the same Pi, during the
+    first ten minutes of its step 28 (the long wear run) or any step that moves the lift continuously. Lay the
+    457 mm cable alongside the motor's leads for at least 200 mm. Leave the page open and watch it: any blanking,
+    flicker, coloured noise, or a tap that appears by itself? Tap ten buttons during the run: how many react?
+    Afterwards, `dmesg | tail -50`: note any line that mentions `dsi`, `drm` or `touch`.
+20. **The Pi's 5 V current.** This needs a USB-C power meter between the Pi's supply and the Pi (one that shows
+    current and its peak; no register row yet, `bom` adds it). With the screen lit, the browser open and the
+    camera running (`rpicam-vid -t 120000 -n -o /dev/null &` in a terminal), run Part B's command on the photos
+    again. Note the meter's highest current and its reading while idle at the desktop with the screen lit. Then
+    `vcgencmd get_throttled`. If you have no meter, note only `get_throttled`; the current stays open.
+
 ## Record
 
 | ID | Measurement | Pass mark | Result |
@@ -153,6 +214,13 @@ of the card, and nothing in Part B may depend on a card's corners or short ends 
 | TH-R2b | B. Cards with outcome `name_only`; the same count among the 40 ordinary recent cards; times the true printing was not in the list | record only of 100; ≤ 25 of 40; never | |
 | TH-R3 | B. Cards with the name right and the printing either right or in the list offered; the same among the 40 ordinary recent cards | ≥ 90 of 100; ≥ 38 of 40 | |
 | TH-R4 | B. Seconds per card for recognition on the Pi 4, mean and slowest | mean ≤ 3 s; slowest ≤ 6 s | |
+| TH-R6 | Step 15, full 4 GB, browser open: seconds per card, mean and slowest; lowest free memory (`MemAvailable` in `mem4.log`, MB); swap used (`SwapFree` before minus its lowest, MB); browser page still there | mean ≤ 3 s; slowest ≤ 6 s; record the rest | |
+| TH-R6 | Step 16, as a 2 GB Pi (`total_mem=2048`), browser open: the same four readings, and any line from the `oom` search | mean ≤ 3 s; slowest ≤ 6 s; lowest free memory **at least 300 MB with Klipper running, 450 MB without it**; no process killed; page still there | |
+| — | Steps 15 and 16: does every line of `out_screen4.jsonl` and `out_screen2.jsonl` give the same outcome and card as `out.jsonl`? | record only (the browser must change only the time) | |
+| TH-E2 | Step 17: pin 14 to pin 6; pin 14 to the USB shell (Ω) | under 1 Ω both | |
+| TH-E2 | Step 18: picture on the 457 mm cable, and which way up; taps that reacted, of 10; step 15's readings again with the screen as display | yes; 10 of 10; as TH-R6's first row | |
+| TH-E2 | Step 19: blanking, flicker, noise or stray taps with the motors running; taps that reacted, of 10; `dsi`, `drm` or `touch` lines in `dmesg` | none; 10 of 10; none | |
+| TH-E2 | Step 20: the Pi's peak 5 V current with screen, browser, camera and recognition running; idle current with the screen lit (A); `get_throttled` | peak **at most 1.9 A**; idle record only; `throttled=0x0` | |
 | — | B. Which groups from step 9 the `none`, `name_only` and wrong answers fall in; the `reason` the software gives | record only (guides rework) | |
 | — | How the strips were powered and joined; anything improvised | record only | |
 
@@ -166,6 +234,24 @@ a camera that reads the collector line worse than the test images did. It is set
 as the test images comes back `name_only` on about 20 of 40 and would fail 20 half the time; at 25 it passes 19 times
 in 20 (T-0113, `lanes/qa/thresholds_calc.py` §12).
 
+**What Part C decides** (TH-R6). The 300 MB of free memory a 2 GB Pi must keep is about what loading the card
+index costs again at its peak (300 MB at peak against 176 MB once loaded, so 124 MB more) plus room for the real app
+page, which will be heavier than the sketches `[derived from: software/recognition/RESULTS-full-index.md, measured
+on a desktop processor, not a Pi; the room for the app is assumed]`. Without Klipper running the mark is 150 MB
+higher, the room Klipper and the machine's service are given `[assumed]`. Reading the two runs together:
+
+| Step 15 (4 GB) | Step 16 (as 2 GB) | Then |
+| --- | --- | --- |
+| passes | passes | The 2 GB Pi is enough; the register's S-001 stays the 2 GB board |
+| passes | fails (memory, a killed process, or time) | **A builder with a 2 GB Pi is told to buy the 4 GB one**: the build guide says so and the register's S-001 becomes the 4 GB board (`bom`) |
+| fails on time | either | Not a memory problem: the Pi is too slow with the browser open. ADR-0025's own fallback applies (a lighter status page on the screen), not a bigger Pi |
+
+TH-E2 checks the three things the screen adds to the wiring (ICD-02 sections 3, 3a and 5): the sensor's ground on
+pin 14, the long flat cable near the motors, and the Pi's supply. 1.9 A is the budget ICD-02 section 3a sets for
+the Pi, the camera, the sensor and the screen with a burst allowance, of the supply's 3.0 A `[derived from partly
+assumed loads: ICD-02 section 3a]`. `get_throttled` reads `0x0` when the Pi has seen no low voltage since it started
+`[assumed: the meaning of its bits is not read from the maker this run]`.
+
 ## Results (Tyler fills in)
 
-Date, numbers, photos if useful, anything that surprised you. Part A and Part B separately.
+Date, numbers, photos if useful, anything that surprised you. Parts A, B and C separately; attach `mem4.log` and `mem2.log`.

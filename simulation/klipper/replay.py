@@ -20,10 +20,10 @@ replay-only macros of `config/sim-replay.cfg`. A stream fails on any of:
                  or a stream whose steps Klipper did not all reach.
 
 A stream's second line says how wide its wall is (`; columns: 2`, 3 or 4; none means machine.cfg's own). machine.cfg
-is the MVP's, three columns. For another width the replay loads a copy of the config folder with the two settings
-machine.cfg's own comment names for growing the wall changed and nothing else: `_CC.cols` (three pocket columns a
-column) and `[stepper_x] position_max` (216 mm a column). Until the firmware counts its columns itself (`MEASURE_WALL`,
-T-0169) that is how a starter or a four-column machine would be configured (T-0177).
+is the MVP's, three columns. For another width the replay loads a copy of the config folder with one setting
+changed and nothing else: `_CC.cols` (three pocket columns a column), which bounds the pocket ids and, before a
+`MEASURE_WALL`, the track's travel. `[stepper_x] position_max` is the four-column striker's at every width (T-0169).
+Until a measured wall also bounds the ids that is how a starter or a four-column machine is configured (T-0177).
 
 Batch mode has no switches, so homing "succeeds" and a probe "trips" at the end of its travel (README); the
 `_SIM_` macros put the state where the twin's switch, mains and clock took it. What a pass proves: every command the
@@ -101,7 +101,6 @@ def initial_variables(path: Path = MACHINE) -> dict[str, str]:
 
 # ---- the firmware at another width (T-0177) ------------------------------------------------------------------------
 
-COLUMN_MM = 216.0          # [derived] ICD-01 section 4: each column adds 216 mm of track (three pockets at 72 mm)
 POCKET_COLS = 3            # [derived] ICD-01 section 2: pocket columns in one bin column
 
 
@@ -112,18 +111,15 @@ def stream_columns(text: str) -> int | None:
 
 
 def machine_cfg_for(columns: int, text: str | None = None) -> str:
-    """machine.cfg's text for a wall of `columns`: `variable_cols` and `[stepper_x] position_max` changed, each found
-    exactly once, everything else byte for byte. At machine.cfg's own width the text comes back unchanged."""
+    """machine.cfg's text for a wall of `columns`: `variable_cols` changed, found exactly once, everything else byte
+    for byte. `[stepper_x] position_max` stays: since T-0169 it is the four-column striker's and the macros hold each
+    move to the wall (`wall_columns` once measured, `cols` before). At machine.cfg's own width the text comes back unchanged."""
     text = MACHINE.read_text() if text is None else text
     cols = re.findall(r"^variable_cols: (\d+)\s*$", text, re.M)
-    x = re.search(r"^\[stepper_x\]\n(?:(?!\[).*\n)*?position_max: ([0-9.]+)\s*$", text, re.M)
-    if len(cols) != 1 or not x:
-        raise ValueError("machine.cfg: expected one `variable_cols` and a `position_max` in [stepper_x]")
-    here = int(cols[0]) // POCKET_COLS
-    if columns == here:
+    if len(cols) != 1:
+        raise ValueError("machine.cfg: expected one `variable_cols`")
+    if columns == int(cols[0]) // POCKET_COLS:
         return text
-    new_max = float(x.group(1)) + COLUMN_MM * (columns - here)
-    text = text[:x.start(1)] + f"{new_max:g}" + text[x.end(1):]
     return re.sub(r"^variable_cols: \d+\s*$", f"variable_cols: {columns * POCKET_COLS}", text, count=1, flags=re.M)
 
 

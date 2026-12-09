@@ -9,10 +9,10 @@ file and that config disagree, the config is wrong: fix it.** What changed in T-
 
 ## What crosses this boundary
 
-The service on the Pi tells the firmware what to do through **eleven named commands**: nine for normal running, one
-for calibration and one for the tray-release upgrade. It learns what happened from the command's result, three
-status values and fixed error names. Section 6 says how the machine is calibrated and proposes two more commands
-for it (`CAL_TOUCH`, `SET_LEVEL_OFFSET`), not yet in the config. Raw G-code is **not** part of the interface: the service never sends `G0`,
+The service on the Pi tells the firmware what to do through **fourteen named commands**: nine for normal running,
+three for calibration (section 6), one that counts the wall's columns (`MEASURE_WALL`, ADR-0027) and one for the
+tray-release upgrade. It learns what happened from the command's result, a few status values (section 2) and fixed
+error names. Raw G-code is **not** part of the interface: the service never sends `G0`,
 `G1` or `G28`, and never sends coordinates.
 
 Transport: Klipper macros, called through Moonraker's `printer.gcode.script`, which returns when the command has
@@ -42,7 +42,20 @@ Units: millimetres, seconds. `POCKET` is the `pocket_id` of ICD-01 section 2.
 | `SET_POCKET_OFFSET` | `POCKET=<id> DX=<mm> DY=<mm>` | Calibration: stores how far the pocket's real centre is from its drawn one. Kept across restarts. At most ±3.0 mm `[assumed]` | Unchanged | `E_UNKNOWN_POCKET`, `E_BAD_PARAMETER` |
 | `CAL_TOUCH` | `POCKET=<id> DX=<mm> DY=<mm>` | Calibration only (section 6). Rises to travel height if down, goes over the pocket's **drawn** centre plus (`DX`, `DY`), its stored offset ignored, and touches once as `TOUCH` does from travel height (find at 20 mm/s with the switch live, rise, measure at 5 mm/s; bounded the same way). The trip height is read as after `TOUCH` (section 2). `DX` within ±36, `DY` within ±48.5 (half a pitch), and the point must lie inside the axes' travel | Down, at the trip. Only `CAL_TOUCH`, `LIFT`, `GOTO_POCKET` and `PARK` may follow (they rise first); a `TOUCH` is refused until a `GOTO_POCKET` | `E_NOT_HOMED`, `E_UNKNOWN_POCKET` (also the photo station, which has no floor), `E_CARD_HELD`, `E_BAD_PARAMETER` (half a pitch; `outside the reach`); Klipper's probe errors (section 3 b) |
 | `SET_LEVEL_OFFSET` | `LEVEL=<n> DZ=<mm>` | Calibration: raises (+) or lowers (−) level `n`'s travel height (0 is the bottom level) and with it every touch's start and bound on that level. Kept across restarts. `DZ` within −2.0 to +0.9 mm | Unchanged, except a head waiting at that level's old travel height is moved to the new one | `E_BAD_PARAMETER` |
+| `MEASURE_WALL` | — | Counts the wall's columns (ADR-0027 section 6, T-0169). Rises to travel height if at the station or after `CAL_TOUCH`, draws the head home along the beam, and drives the cart right until its wall-end switch meets the striker on the end cap; then back to the well. It runs fast to 10 mm short of each width's striker (438, 654, 870 mm for 2, 3, 4 columns) and **steps through the 20 mm window in 0.5 mm steps, reading the switch between steps, always moving right**: the cart stops at most 0.5 mm past the trip `[derived]`. Count `N = round((T − 438) / 216) + 2`. Results in `_CC.wall_columns` and `wall_travel` (section 2). Takes about 12 s at two columns, 27 s at three and 42 s at four: each step waits out Klipper's 0.25 s start-up buffer `[derived from assumed: twin move times plus BUFFER_TIME_START, Klipper v0.14.0 klippy/toolhead.py]`. Send it after every `HOME` that follows start-up or the cover loop closing | In the well at its level's travel height, head home along the beam | `E_COVER_OPEN`, `E_NOT_HOMED`, `E_HEAD_DOWN`, `E_CARD_HELD` (nothing moved); **`E_WALL_COUNT`** after moving: no trip (end cap missing, switch failed), a trip outside every window (fits no whole count) or the switch pressed before the cart moved |
 | `TRAY_RELEASE` | `POCKET=<tray pocket id>` | ADR-0016 upgrade, not used in the MVP (a hand presses the tray face): goes to the tray and presses its latch release by lowering 1.5 mm `[assumed]`, then rises | Up; a `GOTO_POCKET` is needed before the next `TOUCH` | `E_NOT_HOMED`, `E_HEAD_DOWN`, `E_UNKNOWN_POCKET` (not a tray), `E_CARD_HELD` (called after `GRIP` without `RELEASE`) |
+
+**The cover loop** (T-0169, section 4). Every command that moves a motor (`HOME`, `PARK`, `GOTO_POCKET`, `GOTO_STATION`,
+`TOUCH`, `LIFT`, `CAL_TOUCH`, `TRAY_RELEASE`, `MEASURE_WALL`) refuses `E_COVER_OPEN` **before any other check** while the
+loop is open; `GRIP`, `RELEASE`, `LIGHTS`, `SET_POCKET_OFFSET` and `SET_LEVEL_OFFSET` still work (the last stores its
+value and moves nothing, as the head no longer counts as homed).
+
+**The measured wall** (T-0169). After a `MEASURE_WALL`, `GOTO_POCKET` (and every command built on it) refuses
+`E_UNKNOWN_POCKET beyond the measured wall` for a pocket past the wall's last pocket column plus 3.0 mm, and `CAL_TOUCH`
+refuses such a point `outside the reach`. Before one, since start-up or since the cover loop last opened, the limit is
+the configured wall (`_CC.cols`, the MVP's three columns): **on a narrower wall that would drive the cart into the end
+cap**, so the service measures after `HOME` (proposed: the firmware holds an unmeasured wall to the starter, finding T-0169).
+Pockets stay numbered by row (ICD-01 section 2) until T-0177; `MEASURE_WALL` changes no id.
 
 **Held-card reach limit** (T-0109, finding T-0068 item 3). While the pump runs (after `GRIP`, before `RELEASE`) no
 move may put the cup more than 1.2 mm in front of a front-row pocket's calibrated centre, Y_motion 108.2 of the 117 mm
@@ -89,6 +102,9 @@ one touch's noise and costs about 1.6 s a touch `[derived from assumed: lanes/qa
 | Homed axes | `toolhead.homed_axes` | `xyz` when positions can be trusted. Anything less means `HOME` first: after a restart, after a failed `HOME`, and after the firmware has released the motors on idle |
 | Firmware state | Moonraker `/printer/info`: `ready`, `startup`, `error`, `shutdown` | See section 3 |
 | Cup switch now | `QUERY_PROBE` | "triggered" or "open"; lets the service check the cup is free before a move |
+| Column count | `gcode_macro _CC` variables `wall_columns` and `wall_travel` after `MEASURE_WALL` | 2, 3 or 4, and the travel from the well to where the switch was first read pressed, mm (never short of the trip, at most 0.5 mm past it). `wall_columns` is 0 before a `MEASURE_WALL` since start-up and after the cover loop opens |
+| Cover loop | `gcode_button cover_loop` `state`; `QUERY_BUTTON BUTTON=cover_loop` | `PRESSED` = the loop is open (a lid, a back cover or the end cap off, a column apart), `RELEASED` = closed (ICD-02 section 6) |
+| Wall-end switch | `gcode_button wall_end` `state` | `PRESSED` with the cart's lever on the striker. Only `MEASURE_WALL` acts on it |
 
 Vacuum is **not** read through the firmware: the sensor is on the Pi's I2C bus (ICD-02 section 3). Tray switches
 likewise. Do not read `output_pin pump` to learn whether the pump runs: the value lags the command
@@ -99,7 +115,8 @@ likewise. Do not read `output_pin pump` to learn whether the pump runs: the valu
 Three kinds. **Tell a shutdown from the rest by the firmware state, not by text.**
 
 **(a) Refused by a command.** The firmware is still `ready`, nothing has moved, the pump is as it was, a held card
-is still held. Klipper wraps the name: the message reads
+is still held. One exception: `E_WALL_COUNT` comes after `MEASURE_WALL` has moved the cart, which is back in the well
+(or, if the cover loop opened during the search, left where it stopped, with `E_COVER_OPEN`). Klipper wraps the name: the message reads
 
 ```
 Error evaluating 'gcode_macro TOUCH:gcode': gcode.CommandError: E_NOT_AT_POCKET
@@ -118,6 +135,8 @@ internal one (`_GOTO`). A name may be followed by a few words of detail.
 | `E_CARD_HELD` | `TRAY_RELEASE` or `CAL_TOUCH` asked for with the pump running |
 | `E_BAD_PARAMETER` | A parameter is out of its range |
 | `E_REACH_LIMIT` | With a card held, a move would take the cup past the held-card reach limit (section 1) |
+| `E_COVER_OPEN` | A motor would move with the cover loop open (section 4). Checked first. After the loop closes, `E_NOT_HOMED` until `HOME` |
+| `E_WALL_COUNT` | `MEASURE_WALL` found no whole column count: no trip (the end cap is missing or the wall-end switch failed), a trip outside every window, or the switch pressed before the cart moved. The detail words say which. The cart is back in the well and still homed; a person must look |
 
 **(b) Klipper's own command errors.** No `E_` name. The firmware is still `ready` and the pump is as it was, but
 the head **has moved**. These are the ones a named command can produce `[measured: each string found in the pinned
@@ -148,6 +167,8 @@ Emergency stop is Moonraker's `POST /printer/emergency_stop`, never `M112` throu
 | **The carried-card travel rule** (T-0122). **Keyed on the pump** (after `GRIP`, before `RELEASE`): the track moves, and the lift changes level, only with the cup at or behind **Y_motion 10.75**, the rear-row centre (10.0) plus the 0.75 mm placing budget `[assumed]`. `GOTO_POCKET`, `GOTO_STATION` and `PARK` keep it themselves: a cup forward of the line is first drawn back along the beam to the rear-row centre, the track and lift move with Y held, and a target forward of the line is reached last, along the beam. Along one column, or with the pump off, the path is as before (one diagonal). It costs a carried travel between storage pockets **0.63 s on average, 1.35 s at most** `[measured: Klipper v0.14.0 planner clock, simulation/klipper/carry_clock.py, 812 travels, T-0122]` (ADR-0016 Amendment 1 and the twin: 0.64 s, 1.37 s `[derived]`) | ADR-0016 Amendment 1 (finding T-0093): the webs that stiffen an upper bin's front shelf stand between the front pockets, so a card carried sideways along the front row would hit them. **The same line in two frames**: bin y 144.75 (ADR-0016 and cad's `verify()`, finding T-0121: rear-row centre 145.5 **− 0.75**, since bin y grows toward the corridor) is motion Y 10.75 (`movetime.RULE_LINE_Y_MM`: 10.0 **+ 0.75**, since motion Y grows toward the front). The corners are `simulation/twin/movetime.travel_path`'s; `test_macros.py` holds the macros to them |
 | `HOME` raises the lift until its **upward-facing home switch** trips on whatever is above it, steps down 1.0 mm, homes the head along the beam, homes the track into the well, and there raises the lift to the top of the tower, which is its zero | ADR-0020. After a power cut the cup may be inside a pocket (finding T-0059); the first raise is safe because the ceiling it could hit is what the switch feels. **Over-travel budget** (T-0129): Klipper halts a homing move without decelerating, so the lift stops at most **0.20 mm** past the trip at the 10 mm/s first approach and 0.11 mm at the 2 mm/s second `[derived from assumed: lanes/fw/home_overtravel.py; Klipper v0.14.0 endstop sampling verified]`, against the switch's **0.55 mm** over-travel and the **0.9 mm** left over the band at the trip (ADR-0016 Amendment 4 D4). Worst corner of the sweep: 0.35 mm left on the switch, **0.20 mm** on the band. It holds only if the switch is **set from the open side** (raised in its slots until it first trips, never lowered until it releases: that marks the release point and costs up to the lever's 0.5 mm movement differential, leaving −0.30 mm) and the first approach stays at or under **19 mm/s** |
 | After `HOME` fails, after idle and after any restart, nothing moves until `HOME` succeeds | So the lift is always re-homed before a `TOUCH` is trusted after its motor has been off: a lift that sinks 0.5 mm unpowered reads as 1.6 cards (`lanes/qa/thresholds.md` TH-P11) |
+| **The cover loop** (T-0169; ADR-0018, ADR-0027 section 6, ICD-02 sections 2 and 6: `gcode_button cover_loop` on `^PA0`, open = `PRESSED`). **No move starts while it is open**: every command that moves a motor refuses `E_COVER_OPEN` before anything else. A command already running finishes (Klipper plans a macro whole) and the head then holds where it is, motors on, pump as it was. When the loop opens the head counts as not homed and the measured wall as unknown: after it closes nothing moves until `HOME`, then `MEASURE_WALL` | A person's hands may be inside; a column may have been added or taken off (ADR-0027 section 3) |
+| **One-sided arrival on the rack** (ADR-0027 Amendment 1). Backlash between pinion and printed rack is drawn at 0.45 mm (0.20 to 0.70) `[derived from assumed]`. `MEASURE_WALL` meets the switch only moving right, the side every arrival is to come from. **Pockets: required, not yet kept** — `_GOTO` still arrives from either side; the 1 mm overshoot and return when coming from the right changes the twin's path (`movetime.travel_path`) and its clock, so it is its own task (proposed, finding T-0169) | Placing along the wall is 0.24 mm with one-sided arrival and 0.94 mm (over ±0.75) without (ADR-0027 Amendment 1) |
 | After 600 s with no command the head parks (if it is up) and the motors and lights switch off. **Never while the pump runs**: after `GRIP` the motors stay on until `RELEASE` | Klipper de-energises an idle machine (finding T-0015); a card held over an open tray waits for a person with no time limit (finding T-0059) |
 
 ### 5. Starting values
@@ -159,9 +180,11 @@ Z is measured from the lift's home at the top: travel height of level *L* in a w
 
 | Setting | Value | Tag |
 | --- | --- | --- |
-| X, Y `rotation_distance`; steps per mm at 16 microsteps | 40; 80 | [derived] ADR-0003, ADR-0012 |
+| X `rotation_distance`; steps per mm at 16 microsteps | 62.61 (20 pinion teeth × 216 / 69 mm a rack tooth = 62.609); 51.11, 0.0196 mm a microstep | [derived] ADR-0027 section 1 (T-0169). Rounding: 0.018 mm over 870 mm |
+| Y `rotation_distance`; steps per mm | 40; 80 (32 for the NEMA 11's 16-tooth pulley: T-0201) | [derived] ADR-0003, ADR-0012 |
 | Z `rotation_distance`; steps per mm | 8 (fallback screw: 2); 400 (1600) | [derived] ADR-0012 |
-| X `position_max` | 652 = 649 + 3 overtravel | [derived] ICD-01 section 4; overtravel [assumed] |
+| X `position_max` | 880 = 865 (four columns' last pocket column) + 5 (striker) + 10 (`MEASURE_WALL`'s window). One limit for every width; the macros hold a move to the wall: its last pocket column + 3.0 (`_CC.x_over`, 652 at three columns as before) | [derived] ADR-0027 sections 6 and 7 (T-0169); striker gap [assumed] |
+| `MEASURE_WALL` search: window, step, settle, speed | ±10 mm about each striker; 0.5 mm; 20 ms still before each reading; steps at 40 mm/s, runs at 200 mm/s | window [derived: ADR-0027 section 6's 10 mm remainder]; step [derived: half of Amendment 1's "within about 1 mm"]; settle and speed [assumed]; the board polls the switch every 2 ms `[verified: Klipper v0.14.0 klippy/extras/buttons.py QUERY_TIME, read 2026-12-09]` |
 | Y `position_max` | 120 = 117 + 3 overtravel | same |
 | Z `position_max`, `position_min` | 0, −144.3 = −(1.0 trip + 141.3 + 2.0 overtravel) | [derived] ADR-0016, ADR-0020; trip and overtravel [assumed] |
 | Travel heights, MVP | −1.0 (top level), −101.0 (bottom level) | [derived] ADR-0020 |
@@ -176,7 +199,7 @@ Z is measured from the lift's home at the top: travel height of level *L* in a w
 | `max_z_velocity`, `max_z_accel` | 50 mm/s, 300 mm/s² | [assumed] finding T-0015 |
 | Touch speed | 5 mm/s | [assumed] finding T-0015 |
 | Homing speed X, Y; Z first and second approach | 40 mm/s; 10 and 2 mm/s | [assumed]. Z first approach at most 19 mm/s for the over-travel budget (section 4) `[derived from assumed: lanes/fw/home_overtravel.py, T-0129]`. The second approach is under the hinge lever's rated operating speed, 5 to 500 mm/s `[verified: https://docs.rs-online.com/0a7e/0900766b816cba97.pdf, 2026-12-09]`; kept until B-002 step 29 shows whether it chatters (finding T-0129) |
-| Motor run current | 1.0 A (ICD-02 section 2) | [assumed]; in the real board's pin file, which CI does not load |
+| Motor run current | Track X 0.8 A (17HS15-1504S1, 1.5 A rated: about 24 N at the pinion against 5.8 N needed, 0.28 of rated heat at rest; no `hold_current`); reach Y 0.5 A; lift Z 0.31 A | [assumed] (T-0169 for X); in the real board's pin file (`mcu-skr-mini-e3-v3.cfg`), which `fw-board` loads. ICD-02 section 8 to follow (finding T-0169) |
 
 ### 6. Calibration
 
@@ -280,19 +303,20 @@ Nothing here waits on hardware; these values replace the `[assumed]` ones above 
 ## Verification
 
 What checks this file, and how to count it yourself. **Counts are a dated snapshot**: re-run the command beside
-each and compare before quoting one; the CI log of the named job is the current figure. Taken on branch `task/T-0137`
-(merged with `main` 1bcaf94) on 2026-12-05 `[measured: R-20261205-1824-worker-fw, T-0137]`.
+each and compare before quoting one; the CI log of the named job is the current figure. Taken on branch `task/T-0169`
+(from `main` c20aee9) on 2026-12-09 `[measured: R-20261209-2123-worker-T-0169, Klipper v0.14.0 built locally]`.
 
 | Check | CI job (workflow) | Runs when | What it holds | Count, and the command that gives it |
 | --- | --- | --- | --- | --- |
-| Real Klipper loads the config and runs every command once | `batch mode, no Docker` (`sim-klipper`) | a change under `simulation/klipper/` | `simulation/klipper/run.sh`: Klipper v0.14.0 in batch mode runs `smoke.gcode` and reports exactly the refusals listed in `refuse.gcode`. Batch mode has no switches: it proves the commands are accepted, not where the head goes | **17 refusals in 8 blocks**: the sum of the `; expect:` lines in `refuse.gcode` (`grep '^; expect:' simulation/klipper/refuse.gcode`); `run.sh` fails unless exactly that many are logged |
-| The macros on a model of the machine | same job (`run.sh` step 3) | same | `simulation/klipper/test_macros.py` checks section 4 on every move: `HOME` from 2,000 random power cuts, 300 runs of 120 random commands (36,000) with cards lodged in random mouths, every pocket's position, the limits and probe settings against `simulation/twin/params.py`; since T-0137 a cup meeting anything faster than 20 mm/s, or a plain move into anything, is a crash; since T-0122 a track or level move with the pump on and the cup forward of Y 10.75 is a crash | **26 checks** (T-0122, 2026-12-06): `python3 simulation/klipper/test_macros.py` prints `25 checks passed against the model, 1 skipped` (needs `jinja2`); the skipped one, the held-card limit against the CAD, needs `build123d` and runs in its own step of the same job with `CC_REQUIRE_CAD=1` (T-0109); under `pytest` it reports itself skipped |
+| Real Klipper loads the config and runs every command once | `batch mode, no Docker` (`sim-klipper`) | a change under `simulation/klipper/` | `simulation/klipper/run.sh`: Klipper v0.14.0 in batch mode runs `smoke.gcode` and reports exactly the refusals listed in `refuse.gcode`. Batch mode has no switches: it proves the commands are accepted, not where the head goes | **28 refusals of 9 kinds** (`MEASURE_WALL` in batch mode, where no switch ever closes: `E_WALL_COUNT no trip`): the sum of the `; expect:` lines in `refuse.gcode` (`grep '^; expect:' simulation/klipper/refuse.gcode`); `run.sh` fails unless exactly that many are logged |
+| The macros on a model of the machine | same job (`run.sh` step 3) | same | `simulation/klipper/test_macros.py` checks section 4 on every move: `HOME` from 2,000 random power cuts, 300 runs of 120 random commands (36,000) with cards lodged in random mouths, every pocket's position, the limits and probe settings against `simulation/twin/params.py`; since T-0137 a cup meeting anything faster than 20 mm/s, or a plain move into anything, is a crash; since T-0122 a track or level move with the pump on and the cup forward of Y 10.75 is a crash | **46 checks** (T-0169): `python3 simulation/klipper/test_macros.py` prints `45 checks passed against the model, 1 skipped`; since T-0169 the model has the end cap's striker and the cover loop, and a cart pushed more than 1.0 mm past the striker is a crash (needs `jinja2`); the skipped one, the held-card limit against the CAD, needs `build123d` and runs in its own step of the same job with `CC_REQUIRE_CAD=1` (T-0109); under `pytest` it reports itself skipped |
 | Klipper's messages in section 3 still exist | same job (`run.sh` step 4) | same | `simulation/klipper/facts.sh` fails if a message quoted in section 3, or a probe parameter `TOUCH` relies on, is no longer in the pinned Klipper source | **10 messages and 3 source lines**: the two lists at the end of `facts.sh`, one `present:` line each in the job log |
-| The twin speaks this interface | `sim twin` (`sim-twin`) | a change to **this file**, ICD-05, `machine.cfg` or `simulation/twin/` | `simulation/twin/test_icd.py` reads section 1's command names and section 3's error names **from this file's text**; `test_movetime.py` reads section 5's limits and the 300 ms release wait | **332 tests: 330 pass, 2 expected failures** — `python3 -m pytest simulation/twin -q`. Both expected failures are ICD-01's tray floor (one per layout), none is this file's. The twin models the bound, `EXPECT` and the two-step touch (T-0140, T-0137): a touch from travel height is charged as `movetime.touch_travel_s`, and a lodged card is met by the finding probe and read |
-| The service's pick-and-place logic against the twin | `service` (`service`) | a change under `software/service/` or `simulation/twin/`, or to ICD-05 | sequencing, retries and the vacuum check in `software/service/` | **110 tests** — `python3 -m pytest software/service -q`. `software/service/test_icd03.py` fails if a command the service sends, or an error name it recognises, leaves sections 1 and 3 (T-0092, T-0105) |
+| The twin speaks this interface | `sim twin` (`sim-twin`) | a change to **this file**, ICD-05, `machine.cfg` or `simulation/twin/` | `simulation/twin/test_icd.py` reads section 1's command names and section 3's error names **from this file's text**; `test_movetime.py` reads section 5's limits and the 300 ms release wait | **546 tests: 544 pass, 2 skipped** — `python3 -m pytest simulation/twin -q`. The twin models the bound, `EXPECT` and the two-step touch (T-0140, T-0137): a touch from travel height is charged as `movetime.touch_travel_s`, and a lodged card is met by the finding probe and read |
+| The service's pick-and-place logic against the twin | `service` (`service`) | a change under `software/service/` or `simulation/twin/`, or to ICD-05 | sequencing, retries and the vacuum check in `software/service/` | **138 tests** — `python3 -m pytest software/service -q`. `software/service/test_icd03.py` fails if a command the service sends, or an error name it recognises, leaves sections 1 and 3 (T-0092, T-0105) |
 
-The twin implements **all eleven commands** and raises six of the seven `E_` names of section 3 (a); the seventh,
-`E_REACH_LIMIT`, no twin command can produce and `twin.py` lists it as firmware-only [measured: this snapshot, `test_icd.py`].
+The twin implements **all fourteen commands** and raises seven of the nine `E_` names of section 3 (a) (`E_WALL_COUNT`
+from `measure_wall` since T-0169); `E_REACH_LIMIT` no twin command can produce, and the twin has no cover loop, so
+`twin.py` lists both as firmware-only [measured: this snapshot, `test_icd.py`].
 
 Because `sim twin` re-runs on every change to this file and reads its tables, renaming a command or an error here
 turns that check red until the twin follows: drift between this file and the twin cannot pass silently. Drift
@@ -304,11 +328,21 @@ between this file and the **service** is caught for names only, by `software/ser
   forward of Y 10.75, sweeps every pocket to every pocket, the station and `PARK` with the pump on and off against
   `movetime.travel_path`'s corners, and requires the check to catch a macro without the rule; `carry_clock.py`
   (`sim-klipper`) prices 812 carried and 812 empty travels on Klipper's clock against the twin.
-- Not done: anything through Moonraker; the real board's pins; the twin driven by the macro stream; `CAL_TOUCH`
-  and `SET_LEVEL_OFFSET` in the config; calibration in the twin.
+- `MEASURE_WALL` and the cover loop (T-0169): `test_macros.py` counts 2, 3 and 4 columns with the striker anywhere
+  the seams and backlash put it, checks the lever is met moving right by one step and never pushed past 1.0 mm, the
+  three `E_WALL_COUNT` cases, the per-wall X limit, and that with the loop open no move starts, a running one finishes,
+  and nothing moves after until `HOME`. Real Klipper runs the whole search in batch mode (`refuse.gcode`).
+- Not done: anything through Moonraker; the switches on hardware (polarity, the 20 ms settle); the twin's clock for
+  `MEASURE_WALL`'s steps (it charges one run out); the cover loop in the twin; the service sending `MEASURE_WALL` (T-0170).
 - Bench: B-002 stage 2 runs `HOME`, `TOUCH`, `GRIP`, `RELEASE`, `LIFT` on the lift rig; `PROBE_ACCURACY` gives touch repeatability.
 
 ## Change log
+
+- 2026-12-09, T-0169 (`fw`): **the track is driven by the rack** (`rotation_distance` 62.61, `position_max` 880, moves held
+  to the measured wall); **`MEASURE_WALL`** added (section 1) with `_CC.wall_columns` and `wall_travel` (section 2) and
+  **`E_WALL_COUNT`**; **the cover loop** (`gcode_button cover_loop`, **`E_COVER_OPEN`**, section 4); one-sided arrival
+  stated in section 4, kept by `MEASURE_WALL` and not yet by `_GOTO`; track run current 0.8 A. The preamble's command
+  count corrected (fourteen). Twin and service carry both names; checked by `test_macros.py`, `refuse.gcode` and `test_icd.py`.
 
 - 2026-12-09, T-0129 (`fw`): **`HOME`'s over-travel budgeted** in section 4: at most 0.20 mm past the ceiling switch's trip against 0.55 mm on the switch and 0.9 mm over the band; it needs the switch set from the open side and the Z first approach at or under 19 mm/s (section 5's homing row). No value changed.
 

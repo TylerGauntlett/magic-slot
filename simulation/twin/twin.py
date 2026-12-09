@@ -96,7 +96,7 @@ EMERGENCY_STOP = "Shutdown due to webhooks request"
 SHUTDOWN_MESSAGES = (LOST_COMMS, EMERGENCY_STOP)
 # ICD-03 section 3 (a), as a list `fail_next` checks names against; test_icd.py holds it equal to the section
 ERROR_NAMES = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKET", "E_CARD_HELD", "E_BAD_PARAMETER",
-               "E_REACH_LIMIT")
+               "E_REACH_LIMIT", "E_COVER_OPEN", "E_WALL_COUNT")
 # After any of these the firmware's lift frame is still shifted (machine.cfg TOUCH, finding T-0109): every motion command
 # refuses with E_NOT_HOMED until HOME, though Klipper still reports the axes homed.
 # ICD-03 section 3 (a) names that no twin command can produce, each with the reason. test_icd.py excuses only these from
@@ -105,6 +105,9 @@ FIRMWARE_ONLY_ERRORS = {
     "E_REACH_LIMIT": "guards a reach beyond a pocket's calibrated centre with a card held (T-0109). It is checked on the "
                      "extra reach `_GOTO ... DY=` asks for; GOTO_POCKET never asks for any, and CAL_TOUCH, the only "
                      "command that takes one, refuses first with E_CARD_HELD whenever the pump runs (ICD-03 section 1)",
+    "E_COVER_OPEN": "the cover loop (T-0169, machine.cfg gcode_button cover_loop) is not modelled: a person opening a lid "
+                    "or a back cover is not a twin event, and `wall_closed` is the end cap's ground truth for MEASURE_WALL "
+                    "only. Proposed for sim in finding T-0169 (ICD-02 coverage row 'The cover loop')",
 }
 
 
@@ -194,7 +197,7 @@ TRAVEL_COMMANDS = ("park", "goto_pocket", "goto_station", "tray_release", "measu
 COMMANDS = ("home", "park", "goto_pocket", "goto_station", "touch", "grip", "release", "lift", "lights", "set_pocket_offset",
             "tray_release", "measure_wall", "cal_touch", "set_level_offset")
 PROBE_COMMANDS = ("touch", "cal_touch")   # the commands that probe, so can fail with Klipper's probe messages
-PROPOSED_COMMANDS = ("measure_wall",)   # in the twin but not yet in ICD-03 section 1: MEASURE_WALL, ADR-0027 section 6 (fw, T-0169).
+PROPOSED_COMMANDS: tuple = ()   # in the twin but not yet in ICD-03 section 1. MEASURE_WALL went into ICD-03 with T-0169.
                                          # test_icd.py holds the lists together
 
 
@@ -658,11 +661,14 @@ class Twin:
             self.depth_mm = round(self.depth_mm + dz - old, 6)   # the head stays: the same Z_motion against the new travel height
 
     def measure_wall(self) -> float | None:
-        """MEASURE_WALL (proposed, ADR-0027 section 6; not in ICD-03 yet, fw T-0169): from the well, drive the cart right
-        at the track's homing speed until its wall-end switch meets the striker in the end cap, then back to the well.
-        Returns the travel `T` in mm from the well (motion X), what the firmware would report; `params.columns_from_travel`
-        turns it into the count. Returns None when nothing trips within four columns' travel plus 20 mm (no cap): the
-        ADR calls that a fault, and the service raises it, so the twin invents no `E_` name for it.
+        """MEASURE_WALL (ADR-0027 section 6; ICD-03 section 1 since T-0169): from the well, drive the cart right at the
+        track's homing speed until its wall-end switch meets the striker in the end cap, then back to the well. Returns
+        the travel `T` in mm from the well (motion X), what the firmware reports as `_CC.wall_travel`;
+        `params.columns_from_travel` turns it into the count, as the firmware does into `_CC.wall_columns`. When nothing
+        trips within four columns' travel plus 20 mm (no cap), or the travel fits no whole count, it raises the
+        firmware's `E_WALL_COUNT` after the cart is back in the well, `wall_travel_mm` None. The firmware searches in
+        0.5 mm steps within 10 mm of each width's striker (machine.cfg): its travel is the trip to within one step, never
+        short of it; the twin's clock still charges one run out at the homing speed (finding T-0169 proposes the steps).
 
         The head is drawn home along the beam first and the lift stays at its level. Refused like any travel before
         HOME or with the head down, and with the pump on (`E_CARD_HELD`, as TRAY_RELEASE): the ADR runs it after HOME
@@ -682,6 +688,11 @@ class Twin:
         self._charge("track", M.move_s(dx=run, feed=lim.homing_speed_x) + M.move_s(dx=run))   # out slowly, back at speed
         self.events.append(("measure_wall", None, ()))
         self.wall_travel_mm = round(truth, 2) if run == truth else None   # 0.02 mm a microstep on the rack (ADR-0027 section 1)
+        try:
+            P.columns_from_travel(self.wall_travel_mm)
+        except ValueError as e:
+            self.wall_travel_mm = None
+            raise MotionError("E_WALL_COUNT", str(e)) from None
         return self.wall_travel_mm
 
     def touch(self, samples: int = 1, expect: float | None = None) -> float:
