@@ -299,7 +299,7 @@ jobs:
       - name: The base commit's publishing scripts only (not the pull request's)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}     # TEMPORARY T-0148 experiment: base.sha before review
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
           sparse-checkout: |
             demo/diff.py
