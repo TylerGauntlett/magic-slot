@@ -20,10 +20,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Arm toolchain (the version is inside the firmware, so it is part of the pin)
+      - name: Arm toolchain, at the versions in versions.env (the compiler's version is inside the firmware)
         run: |
+          . release/firmware/versions.env
           sudo apt-get update -qq
-          sudo apt-get install -y -qq gcc-arm-none-eabi libnewlib-arm-none-eabi binutils-arm-none-eabi
+          sudo apt-get install -y -qq "gcc-arm-none-eabi=$ARM_GCC_DEB" "libnewlib-arm-none-eabi=$ARM_NEWLIB_DEB" \
+            "binutils-arm-none-eabi=$ARM_BINUTILS_DEB" || {
+            echo "::error::The runner's apt no longer offers the Arm toolchain pinned in versions.env (gcc $ARM_GCC_DEB," \
+              "newlib $ARM_NEWLIB_DEB, binutils $ARM_BINUTILS_DEB). Offered now:"
+            apt-cache madison gcc-arm-none-eabi libnewlib-arm-none-eabi binutils-arm-none-eabi; exit 1; }
           arm-none-eabi-gcc --version | head -1
       - name: Klipper host for batch mode (the simulator's setup)
         run: simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode
