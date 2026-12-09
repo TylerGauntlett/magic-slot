@@ -1,0 +1,39 @@
+---
+id: T-0200
+title: Correct the architecture's cost floor and close the two index rows T-0097 left open
+lane: sys
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [docs/ARCHITECTURE.md, docs/risks.md, docs/interfaces/README.md, lanes/sys/findings/T-0200.md]
+claimed_by:
+---
+
+## Goal
+
+The Cost section added by T-0097 says nothing its sources do not support, until T-0102 gives the machine's real total.
+
+## Context
+
+- `lanes/sys/findings/T-0097.md` and its review (`sync/runs/R-20261206-1016-synth.md`)
+- `docs/ARCHITECTURE.md` lines 110-112: the "floor" is not a lower bound: it counts S-010 (the vacuum sensor T-0087 replaced, $29.95) and bench spares (a second cup, springs). Line 115 lists the replacement sensor as "not priced at all" while `lanes/elec/findings/T-0087.md:26` read $37.95 (not re-read by a reviewer). Line 113: `[verified] where first read: ADR-0025, findings…` is a form the same PR's audit (section 7) calls non-conforming. Line 118 ("re-approval line… already past it"): keep it a statement of fact about the bom report's $600 line; **never word an order as awaiting approval** (Tyler, 2026-12-04)
+- `docs/risks.md` RK-29: `[measured: CI job …]` is not a bench id; use the form the audit allows
+- The widths 634 / 850 / 1,066 are decided figures; the twin and `bin_shell.OUTSIDE` still draw a 50 mm cap (818 mm): say so beside them until T-0191 and T-0177 land
+- `docs/interfaces/README.md` conflicts 17 and 18 are still "Open" though T-0094 and T-0097 did their work: close them or state the remainder
+- T-0139 (in review as #205 when this was written) edits other parts of the same file: build on what has merged
+- This changes `docs/ARCHITECTURE.md`: the synthesizer lists it for Tyler
+
+## Acceptance criteria
+
+- [ ] Every dollar figure in the Cost section is recomputed from `release/bom/bom.csv` and the cited findings, with what is in and out stated, and carries a conforming tag; no line is called a floor unless it is one
+- [ ] The RK-29 tag and the two index rows are corrected
+- [ ] `python3 meta/board.py validate` passes; finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+
+## Out of scope
+
+- Re-reading prices (bom, T-0102); the machine total (T-0120)
+
+Created by R-20261206-1016-synth (2026-12-06).

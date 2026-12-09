@@ -3,12 +3,12 @@ id: T-0097
 title: Add the missing risks, apply the evidence-audit corrections, and state the machine's cost and depth in the architecture
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none
 outputs: [docs/risks.md, docs/ARCHITECTURE.md, docs/evidence-audit.md, docs/interfaces/ICD-06-vision.md, lanes/sys/findings/T-0097.md]
-claimed_by: R-20261206-1003-worker
+claimed_by:
 ---
 
 ## Goal

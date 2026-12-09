@@ -53,3 +53,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0060: the head is in the blueprint (141 instances of 61 parts, 54 meshes); place the cup, fitting, switch and spring from `pick_head.in_place()` / `bought_parts()` and animate the plunger (proposed); `demo/tests/test_assembly_page.py:190-191` types in the 3.0 mm plate and 2.0 mm set-back, and its union tolerance (0.2 mm) has no margin → see `lanes/cad/findings/T-0060.md`
 - from T-0087: the regulator is a named part (Mean Well DDR-15G-5) → see `docs/decisions/ADR-0019-*.md`
 - from T-0167: T-0171 now waits on T-0192 (the assembly as starter plus add-on); the bases gained a rack curb, nothing moves → see `lanes/cad/findings/T-0167.md`
+- from T-0144: the page draws the screen while its text says 'no screen'; a false 'display_cable in the beam band' line is on the blueprint: amended into **T-0145** (now ready); read the display's mechanical drawing through CI (proposed, in T-0145's amendment) → see `lanes/cad/findings/T-0144.md`
+- from T-0094: ADR-0016's D5 bullet now says the tray switches are hidden in the lintel → see `lanes/mech/findings/T-0094.md`
