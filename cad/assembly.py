@@ -54,7 +54,7 @@ def _shell():
 PRINTED = {
     "bin": ("bin_shell", "bin_shell"), "io": ("bin_shell_io", "bin_shell_io"), "back": ("bin_back", "bin_back"),
     "lid": ("bin_lid", "bin_lid"), "base": ("bin_base", "bin_base"), "pane": ("bin_window", "bin_window"),
-    "clip": ("bin_clip", "bin_clip"), "key": ("bin_key", "bin_key"), "tray": ("bin_tray", "bin_tray"),
+    "clip": ("bin_clip", "bin_clip"), "tray": ("bin_tray", "bin_tray"),
     "tower": ("bin_tower", "bin_tower"), "tower_lid": ("bin_tower_lid", "bin_tower_lid"),
     "tower_base": ("bin_tower_base", "bin_tower_base"), "cap": ("bin_cap", "bin_cap"),
     "cap_lid": ("bin_cap_lid", "bin_cap_lid"), "cap_base": ("bin_cap_base", "bin_cap_base"),
@@ -70,7 +70,7 @@ def _module(tag, piece):
         return "tower"
     if piece in ("cap", "cap_top", "cap_lid", "cap_base"):
         return "cap"
-    if piece in ("base", "key"):
+    if piece == "base":
         return "base"
     if piece in ("lid", "keeper_top", "keeper_back"):
         return "lid"                              # the lid plates and the keepers in the top guide rail, which is module "lid"
@@ -430,19 +430,30 @@ def build():
         instances.append({"id": tag, "part": name, "module": _module(tag, piece), "position_mm": [x, y, z],
                           "rotation_deg": [0, 0, 0], "moves_with": ["TRAY"] if piece == "tray" else None})
     # The two bought 2020 rails, drawn as the seats assume them (one slot each): designed, because the fit is checked.
+    # The track rail is in pieces (ADR-0027, T-0187): the starter's 543 mm and one 216 mm piece per add-on column, each
+    # flush with its column's right face. The top guide rail is still one 800 mm length until T-0188 cuts it.
     span = B.top_rail_span()
-    for name, yc, z_slot, up, module, note in (
-            ("track_rail", B.TRACK_Y, -B.BASE_H + B.TRACK_Z0, 1, "base", "2020 rail in the base saddles, against the stop in the tower base; the cart runs on it"),
-            ("top_guide_rail", B.GUIDE_Y, nz * B.H, -1, "lid", "2020 rail dropped into sockets in the top tower and cap segments, "
-                                                                 "steadied by ribs under the lids; the mast's roller runs in its bottom slot")):
-        placed = B.rail_body(span[0], span[1], yc, z_slot, up=up, back_slot=name == "top_guide_rail")
+    rails = []
+    for k, (x0, x1) in enumerate(B.track_rail_pieces()):
+        rails.append(("track_rail" if k == 0 else "track_rail_addon", "track_rail" if k == 0 else f"track_rail_{k + 1}",
+                      x0, x1, B.TRACK_Y, -B.BASE_H + B.TRACK_Z0, 1, "base",
+                      "2020 rail in the base saddles, against the stop in the tower base; the cart runs on it" if k == 0 else
+                      "2020 rail of an add-on column, on its own saddles and the left-hand base's seam saddle; its end touches "
+                      "the piece before it and a leaf at its right-hand seat pushes it toward the tower (ADR-0027)"))
+    rails.append(("top_guide_rail", "top_guide_rail", span[0], span[1], B.GUIDE_Y, nz * B.H, -1, "lid",
+                  "2020 rail dropped into sockets in the top tower and cap segments, steadied by ribs under the lids; the "
+                  "mast's roller runs in its bottom slot"))
+    for name, iid, x0, x1, yc, z_slot, up, module, note in rails:
+        placed = B.rail_body(x0, x1, yc, z_slot, up=up, back_slot=name == "top_guide_rail")
         lo = _bbox(placed)[0]
         local = Pos(-lo[0], -lo[1], -lo[2]) * placed
-        solids[name], solids["@" + name] = local, placed
-        parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
-                       "source": "cad/parts/bin_shell.py rail_body()", "bbox_mm": _bbox(local),
-                       "note": note + f"; {span[1] - span[0]:g} mm drawn, section simplified to the one slot that seats it"}
-        instances.append({"id": name, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
+        solids["@" + iid] = placed
+        if name not in parts:
+            solids[name] = local
+            parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                           "source": "cad/parts/bin_shell.py rail_body()", "bbox_mm": _bbox(local),
+                           "note": note + f"; {x1 - x0:g} mm drawn, section simplified to the one slot that seats it"}
+        instances.append({"id": iid, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": None})
     # The covers' magnets (ADR-0018, T-0124): bought, seated in drawn holes, so designed. One part per direction the
     # disc faces, because the page draws translations only.
@@ -523,10 +534,17 @@ def interferences(manifest, solids):
         bb = _instance_box(manifest, inst)
         solid = solids.get("@" + inst["id"])
         items.append((inst["id"], bb, solid if solid is not None else B.box(bb[0], bb[3], bb[1], bb[4], bb[2], bb[5])))
+    # The leaf at each base's seam saddle is printed standing up and folds flat into its recess under a rail piece lying
+    # over it (ADR-0027, T-0187): drawn standing, it shares volume with the rail by design, and only there.
+    from simulation.twin import params as P
+    leaves = [B.Pos(0, 0, -B.BASE_H) * B.leaf_zone((c + 1) * B.W) for c in range(P.BLOCKS_WIDE)]
     found = []
     for n, (a, ba, sa) in enumerate(items):
         for b, bb, sb in items[n + 1:]:
             if all(ba[i] < bb[i + 3] - 1e-6 and bb[i] < ba[i + 3] - 1e-6 for i in range(3)):
+                if {a[:4], b[:10]} == {"base", "track_rail"} or {b[:4], a[:10]} == {"base", "track_rail"}:
+                    for z in leaves:
+                        sa, sb = (sa - z, sb) if a.startswith("base") else (sa, sb - z)
                 shared = B._common(sa, sb)
                 if shared > EPS_MM3:
                     found.append((a, b, round(shared, 2)))
