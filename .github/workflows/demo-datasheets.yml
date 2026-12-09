@@ -19,6 +19,7 @@ jobs:
       - name: Download and render
         run: |
           mkdir -p out
+          # Omron D2F (read by T-0151; kept so the drawing can be re-read)
           # Omron D2F, Cat. No. B036-E1-08 (cad/bought/d2f.py evidence tag)
           curl -sSL --retry 3 -A "Mozilla/5.0" -o out/d2f.pdf https://www.farnell.com/datasheets/659393.pdf || true
           for f in out/*.pdf; do
@@ -31,7 +32,7 @@ jobs:
           done
           # ZYLtech T8 anti-backlash nut, register S-021: the page carries a drawing only (release/bom/bom.csv)
           mkdir -p out/s021
-          curl -sSL --retry 3 -A "Mozilla/5.0" -o out/s021/page.html https://zyltech.com/8mm-lead-screw-trapezoidal-acme-brass-anti-backlash-nut-t8x8-or-t8x2 || true
+          curl -sSL --retry 3 -A "Mozilla/5.0" -o out/s021/page.html https://www.zyltech.com/8mm-lead-screw-trapezoidal-acme-brass-anti-backlash-nut-t8x8-or-t8x2/ || true
           grep -oE 'https://[^"'"'"' ]+\.(jpe?g|png|webp)' out/s021/page.html | grep -iv 'logo\|icon\|payment' | sed 's/?.*//' | sort -u | head -20 > out/s021/images.txt || true
           cat out/s021/images.txt
           i=0; while read -r u; do i=$((i+1)); curl -sSL --retry 2 -A "Mozilla/5.0" -o "out/s021/img$i.${u##*.}" "$u" || true; done < out/s021/images.txt

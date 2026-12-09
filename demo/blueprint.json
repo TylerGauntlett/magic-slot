@@ -15,8 +15,8 @@
   "part_labels": {
     "bin_shell": "Storage bin: body, pocket floors and walls",
     "bin_shell_io": "Input/output bin front with the three tray openings",
-    "bin_back": "Bin back panel",
-    "bin_lid": "Lid",
+    "bin_back": "Back cover: lifts off its magnets (ADR-0018 Amendment 1)",
+    "bin_lid": "Top cover (lid): lifts off its magnets (ADR-0018 Amendment 1)",
     "bin_window": "Bin window",
     "bin_tray": "Pull-out tray (feed, retrieved, reject)",
     "bin_base": "Base module",
