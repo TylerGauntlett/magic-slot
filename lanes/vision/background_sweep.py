@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """What the camera may see round the card: sweep the background in the synthetic photo (T-0108).
 
-    python3 lanes/vision/background_sweep.py            # about 10 minutes on one CPU
-    python3 lanes/vision/background_sweep.py --quick    # about 2 minutes, smaller sets
+    python3 lanes/vision/background_sweep.py                    # about 60 minutes on one CPU (0.7 s a photo)
+    python3 lanes/vision/background_sweep.py --sections 1 4     # only some sections; the header is printed once
+    python3 lanes/vision/background_sweep.py --quick            # smaller sets, a smoke run
 
 Same stand-in cards, index and "expected" photo level as `software/recognition/evaluate.py` (T-0017), with four
 things varied one at a time round the tested case (uniform grey 110 of 255, about 10 mm of it round the card):
@@ -45,12 +46,23 @@ def card_and_alpha(master, white_border):
     return card, alpha
 
 
+CALIBRATED = {"quad": None}                         # section 5: where calibration says the card is
+_locate = recog.locate
+
+
+def locate_with_calibration(photo_bgr):
+    found = _locate(photo_bgr)
+    return ([CALIBRATED["quad"]] if CALIBRATED["quad"] is not None else []) + found
+
+
 def photograph(master, rng, bg=110, white_border=False, band_mm=0.0, band_level=20, slope=0.0,
-               crop_mm=None, shift_mm=None):
+               crop_mm=None, shift_mm=None, rot_deg=None):
     """synth.photograph's 'expected' level, plus the four variables above."""
     p = dict(synth.LEVELS["expected"])
     if shift_mm is not None:
         p["shift"] = shift_mm
+    if rot_deg is not None:
+        p["rot"] = rot_deg
     MH, MW = synth.MH, synth.MW
     H, W = int(MH * 1.25), int(MW * 1.30)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -83,21 +95,28 @@ def photograph(master, rng, bg=110, white_border=False, band_mm=0.0, band_level=
     img = img * (1 + rng.uniform(-p["tint"], p["tint"], 3))
     img = cv2.GaussianBlur(img, (0, 0), rng.uniform(0.3, 1.0) * p["blur"] + 0.01)
     img = img + rng.normal(0, p["noise"], img.shape)
+    ox = oy = 0
     if crop_mm is not None:                            # keep the nominal card outline plus crop_mm a side
         cx, cy = W / 2, H / 2
         hw, hh = MW / 2 + crop_mm * PX, MH / 2 + crop_mm * PX
-        img = img[max(0, int(cy - hh)):int(cy + hh), max(0, int(cx - hw)):int(cx + hw)]
+        ox, oy = max(0, int(cx - hw)), max(0, int(cy - hh))
+        img = img[oy:int(cy + hh), ox:int(cx + hw)]
+    x0, y0 = (W - MW) / 2 - ox, (H - MH) / 2 - oy       # the nominal place, as a calibration would record it
+    CALIBRATED["nominal"] = np.array([[x0, y0], [x0 + MW, y0], [x0 + MW, y0 + MH], [x0, y0 + MH]], np.float32)
     img = np.clip(img, 0, 255).astype(np.uint8)
     ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, p["jpeg"]])
     return cv2.imdecode(buf, cv2.IMREAD_COLOR)
 
 
-def score(index, recs, specs, n, seed, **kw):
+def score(index, recs, specs, n, seed, calibrated=False, **kw):
     rng = np.random.default_rng(seed)
+    recog.locate = locate_with_calibration if calibrated else _locate
     s = dict(n=0, name=0, conf=0, wrong=0)
     for i in rng.permutation(len(recs))[:n]:
         r = recs[i]
-        res = index.identify(photograph(synth.render(**specs[r["id"]]), rng, **kw))
+        photo = photograph(synth.render(**specs[r["id"]]), rng, **kw)
+        CALIBRATED["quad"] = CALIBRATED["nominal"] if calibrated else None
+        res = index.identify(photo)
         s["n"] += 1
         s["name"] += res.name == r["name"]
         s["conf"] += bool(res.confident)
@@ -113,8 +132,9 @@ def line(label, s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--sections", type=int, nargs="*", default=[1, 2, 3, 4, 5])
     a = ap.parse_args()
-    n_index, n = (400, 60) if a.quick else (2000, 150)
+    n_index, n = (400, 20) if a.quick else (2000, 100)
     recs, specs, index, _ = build(n_index, seed=1)
     out = print
     out("# Background sweep (T-0108)\n")
@@ -123,6 +143,19 @@ def main():
         "Tag for use elsewhere: `[assumed]` (synthetic).\n")
     head = "| Case | Photos | Name right | Confident | Confident and wrong |\n| --- | --- | --- | --- | --- |"
 
+    if 1 in a.sections:
+        section1(index, recs, specs, n, out, head)
+    if 2 in a.sections:
+        section2(index, recs, specs, n, out, head)
+    if 3 in a.sections:
+        section3(index, recs, specs, n, out, head)
+    if 4 in a.sections:
+        section4(index, recs, specs, n, out, head)
+    if 5 in a.sections:
+        section5(index, recs, specs, n, out, head)
+
+
+def section1(index, recs, specs, n, out, head):
     out("## 1. Grey level of a uniform background (0 = black, 255 = white)\n")
     out(head)
     for wb in (False, True):
@@ -131,15 +164,19 @@ def main():
                      score(index, recs, specs, n, 21, bg=bg, white_border=wb)))
             sys.stdout.flush()
 
+
+def section2(index, recs, specs, n, out, head):
     out("\n## 2. A band hugging the card's edge, on background 110\n")
     out(head)
     for level in (20, 230):
         for wb in (False, True):
-            for w in (0.0, 0.5, 1.0, 2.0, 3.0, 5.0):
+            for w in (0.0, 1.0, 2.0, 3.0, 5.0):
                 out(line(f"band {level}, {w} mm, {'white' if wb else 'black'} border",
                          score(index, recs, specs, n, 22, band_mm=w, band_level=level, white_border=wb)))
                 sys.stdout.flush()
 
+
+def section3(index, recs, specs, n, out, head):
     out("\n## 3. Brightness slope across the background, round 110\n")
     out(head)
     for wb in (False, True):
@@ -148,6 +185,8 @@ def main():
                      score(index, recs, specs, n, 23, slope=sl, white_border=wb)))
             sys.stdout.flush()
 
+
+def section4(index, recs, specs, n, out, head):
     out("\n## 4. Background in the picture: card plus m mm a side, card within ±1.5 mm\n")
     out(head)
     for m in (1.5, 2.5, 4.0, 6.0, 9.0):
@@ -157,3 +196,18 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def section5(index, recs, specs, n, out, head):
+    out("\n## 5. The calibrated place as a third candidate: a dark band, card within ±1.5 mm and ±1°\n")
+    out("`recog.locate` returns its two guesses; with calibration it also returns the card's nominal place, as a "
+        "setup step would record it. The hash search keeps whichever candidate is nearest.\n")
+    out(head)
+    for wb in (False, True):
+        for w in (0.0, 3.0, 5.0):
+            for cal in (False, True):
+                out(line(f"band 20, {w} mm, {'white' if wb else 'black'} border, "
+                         f"{'with' if cal else 'without'} the calibrated place",
+                         score(index, recs, specs, n, 25, calibrated=cal, band_mm=w, white_border=wb,
+                               shift_mm=1.5, rot_deg=1.0)))
+                sys.stdout.flush()

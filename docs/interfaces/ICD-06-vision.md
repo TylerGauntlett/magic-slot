@@ -7,8 +7,11 @@ B-001 does that. `vision` owns this file from here on.
 
 ## What crosses this boundary
 
-Two things. **Outward to `mech`, `cad` and `elec`:** the geometry and light the photo station must provide.
-**Inward to `app`:** one function that takes a picture and returns which printing it shows, how sure it is, and why.
+Three things. **Outward to `mech`, `cad` and `elec`:** the geometry, light and background the photo station must
+provide (sections 1 and 1a). **Inward to `app`:** one function that takes a picture and returns which printing it
+shows, how sure it is, and why (sections 2 to 4). **Onto the Pi:** the recognition index, a file built in CI and
+fetched by the install and by an update the user starts (section 5; `docs` writes the user's side in
+`release/guide/SETUP.md` chapter 6).
 
 ## Definition
 
@@ -87,8 +90,29 @@ by the replaced rule:
 | --- | --- | --- |
 | Picture | 2 s or less | [assumed] B-001 A7 |
 | Identification on the Pi 4 | 3 s mean or less | [assumed] B-001 B5; 149 ms measured on x86-64, not a Pi (finding T-0017) |
-| Index | Built off the Pi (CI), shipped as a file: about 3.2 MB of hashes per 100,000 printings plus the record list | [measured on x86-64: finding T-0017] |
-| Index refresh | New sets appear continually; how the Pi gets a new index is open. Today the full index lives only in a CI artifact that expires 2027-03-04 (T-0108) | [assumed]: open |
+| Index on disk | 10.9 MB for 102,848 faces (hashes 3.3 MB of it) | [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47404038115, 2026-12-04] (finding T-0074) |
+| Index in memory, loaded | Format 1: about 103 MB resident (176 MB with the process), peak 300 MB while loading. Format 2 (section 5): 40 MB or less, peak 80 MB or less | format 1 [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47606391664, 2026-12-06]; format 2 limits [assumed], measured by the task that writes it |
+| Index build, delivery, refresh | Section 5 | — |
+
+### 5. The recognition index: where it is built, how it reaches the Pi, how it is updated (T-0108)
+
+The index is the one file recognition needs besides its code: a 256-bit hash of every face of every English paper
+printing in Scryfall's Default Cards, with the fields that tell printings apart (`id`, `name`, `set`,
+`collector_number` and `recog.LINE_FIELDS`). It holds no image and no rules text.
+
+| Question | Decision | Tag |
+| --- | --- | --- |
+| Where it is built | **In GitHub Actions on this repository, never on the Pi.** A first build streams about 100,000 images (10.9 GB) at Scryfall's pace, 48 minutes on four runners; on one connection the 100 ms courtesy pause alone is 2.9 hours; and the renumbered-set audit (T-0101) that keeps `exact` honest runs in CI | build figures [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47404038115, 2026-12-04]; 102,848 × 0.1 s = 2.9 h [derived] |
+| Its durable home | **A GitHub Release of this repository**, tag `index-YYYYMMDD` (the date in the Default Cards file's name), two assets: `index.npz` and its manifest `index.json`. A release file must be under 2 GiB, and there is no limit on a release's total size or bandwidth; GitHub's page on releases says nothing of release files expiring. A workflow artifact, where the index lives today, is kept at most 90 days on a public repository, so the one from run 47404038115 goes on 2027-03-04 | [verified: https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases, 2026-12-09]; [verified: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository, 2026-12-09]; the repository is public [verified: `gh api repos/TylerGauntlett/magic-slot`, 2026-12-09] |
+| The first release | Made **from the artifact of run 47404038115 before 2027-03-04**: no new pass over Scryfall's images. Until it exists, nothing on a Pi can be filled (B-001 part B included) | [derived] |
+| Size | 10.9 MB today, about 106 bytes per face; new printings add well under 1 MB a year | 10.9 MB [verified: run 47404038115 above]; per face [derived]; growth [assumed]: a few thousand faces a year |
+| Format | **Format 2 (decided here, not yet written): columns.** `hashes` (N × 32 bytes), one array per field, `name` as a number into a table of names, plus `format: 2` and `hash_version` inside the file. Format 1 (today's `recog.Index.save`: one JSON string of N records) stays readable, so nothing waits on format 2. Format 2 exists to bring the loaded cost down from about 103 MB to about the file's size, for the Pi that also runs the service and a full-screen browser (T-0125) | format 1 cost [verified: run 47606391664 above]; format 2's saving [assumed] until measured |
+| Manifest `index.json` | `format`, `hash_version`, the Default Cards file name and its `updated_at`, `faces`, `printings`, `sha256` of `index.npz`, the `AUDIT_KEY` it was audited under and the audit's result, the URL of the run that built it, and the release it was built on top of (none for a full build) | [assumed] list; the task that writes the workflow may add fields, not remove these |
+| Delivered at setup | **No step of the user's own.** The software install (`SETUP.md` chapter 2) downloads the newest release whose `format` and `hash_version` the installed software reads, checks the `sha256`, and keeps it in the service's data directory. The setup screen then shows the index's date and printing count. Without internet on the Pi, the same two files are copied in from another computer (USB stick or `scp`) and the service checks them the same way | [assumed] |
+| Updated in CI | A **scheduled workflow on `main`, once a month, and on demand** (`workflow_dispatch`): reads Scryfall's bulk-data listing; if Default Cards is newer than the last release, hashes **only the faces whose id or image address is not in the last index** (a new set is hundreds of images, not 100,000), drops printings no longer in Default Cards, re-runs the renumbered-set audit with `AUDIT_KEY` set to the new file's name, scores the 1,200 test photos against the new index, and **publishes only if the audit passes and none of the test photos is confident and wrong** (TH-R1a, TH-R1b). A full rebuild happens only when `hash_version` changes (a change to `recog.hash_card`) | monthly [assumed]; the gates are TH-R1a/b [assumed in `lanes/qa/thresholds.md`] |
+| Updated on the Pi | **Only when the user asks**, from the app's setup screen ("Card data: date, printings. Check for an update"). Never in the background in the MVP. The service downloads to a new file, checks `sha256`, `format` and `hash_version`, then swaps it in between two cards (never during an identification) and keeps the previous file for one step back. No catalog record is rewritten: a filed card keeps its Scryfall `id` | [assumed]; that Scryfall ids do not change across bulk files is [assumed] |
+| A card newer than the index | Comes back `name_only` (another printing of a name the index holds) or `none` (a new name), **never `exact`**: the printed line names a set or number no candidate in the index prints. It is filed or rejected as section 3 says and fixed on the review screen, or re-run once the index is updated | [assumed] from T-0073's rule; not yet tested (a held-out-set test is proposed in finding T-0108) |
+| Scryfall's terms | The index is a derived recognition aid (hashes, ids and the few fields that tell printings apart), not a copy of Scryfall's data or images; publishing it in a release is a judgment call recorded in finding T-0108. If Scryfall objects, the fallback is that the Pi builds its own index from the bulk file, a one-off of hours at setup | Scryfall's wording [verified in finding T-0074]; reading of it [assumed] |
 
 ## Verification
 
