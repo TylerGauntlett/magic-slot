@@ -98,19 +98,25 @@ def test_the_manifest_covers_the_wall_and_names_axes(built):
         assert inst["moves_with"] is None or all(a in axes for a in inst["moves_with"])
     for name in ("track_rail", "top_guide_rail", "track_cart", "mast", "lift_motor", "lift_screw", "lift_carriage",
                  "reach_motor", "beam", "pick_head", "release_finger", "track_motor", "track_idler", "track_belt",
-                 "mast_umbilical", "base_umbilical", "tray_hook", "tray_eject_spring", "tray_seated_switch"):
+                 "mast_umbilical", "base_umbilical", "bin_plug", "tray_nose"):
         assert name in parts, f"ADR-0016 names {name}; it is not in the manifest"
     moving = {i["part"]: i["moves_with"] for i in manifest["instances"] if i["moves_with"]}
     assert moving["mast"] == ["X"] and moving["beam"] == ["X", "Z"] and moving["pick_head"] == ["X", "Z", "Y"]
-    assert moving["bin_tray"] == ["TRAY"]
+    assert moving["bin_tray"] == ["TRAY"] and moving["tray_nose"] == ["TRAY"]
+    # ADR-0016 Amendment 4 (T-0165, drawn by T-0182): no hook, no eject springs, no unplaced tray parts
+    assert not {"tray_hook", "tray_eject_spring", "tray_seated_switch"} & set(parts)
     # The enclosure's outside is the wall's; the screen stands proud of the tower's front (ADR-0025, T-0144), so it is
     # measured on its own: the machine is that much deeper at the tower and nowhere else.
-    shell = [i for i in assembly.static_instances(manifest) if i["id"] not in SCREEN_IDS]
+    # The trays' lips stand 4 mm proud of the bin face (T-0165, T-0182): the machine is 251 deep over them, measured below.
+    shell = [i for i in assembly.static_instances(manifest) if i["id"] not in SCREEN_IDS and i["module"] != "trays"]
     lo = [min(assembly._instance_box(manifest, i)[k] for i in shell) for k in range(3)]
     hi = [max(assembly._instance_box(manifest, i)[k + 3] for i in shell) for k in range(3)]
     assert [round(h - l, 3) for l, h in zip(lo, hi)] == manifest["wall"]["outside_mm"]
     front = min(assembly._instance_box(manifest, i)[1] for i in assembly.static_instances(manifest))
     assert round(lo[1] - front, 3) == 21.0
+    trays = [assembly._instance_box(manifest, i) for i in assembly.static_instances(manifest) if i["module"] == "trays"]
+    assert round(lo[1] - min(b[1] for b in trays), 3) == 4.0                    # the lips: 251 mm deep over them
+    assert all(b[k] >= lo[k] - 1e-6 and b[k + 3] <= hi[k] + 1e-6 for b in trays for k in (0, 2))
 
 
 def test_export_is_reproducible(built, tmp_path):
@@ -129,7 +135,7 @@ def test_the_retriever_is_its_drawn_envelopes(built):
     inst = {i["id"]: i for i in manifest["instances"]}
     rides = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
     drawn = R.retriever(R.X_WELL, R.b_travel(0), R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM, card=False)
-    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 23
+    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 24
     for env, group, bx in drawn:
         if env in R.FOLLOWER:                                    # drawn as itself (T-0147): see the test below
             continue

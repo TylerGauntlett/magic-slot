@@ -150,8 +150,9 @@ def test_what_per_joint_error_breaks_the_count_at_four_columns():
     twin.seams_mm = [breaks - 0.01] * 4
     assert P.columns_from_travel(twin.measure_wall()) == 4
     twin.seams_mm = [breaks + 0.01] * 4
-    with pytest.raises(ValueError, match="whole number of columns"):
-        P.columns_from_travel(twin.measure_wall())
+    with pytest.raises(T.MotionError, match="whole number of columns") as e:      # the firmware's name (T-0169)
+        twin.measure_wall()
+    assert e.value.code == "E_WALL_COUNT" and twin.wall_travel_mm is None and twin.x_mm == 0.0
     assert breaks > 5 * P.SEAM_TOLERANCE_MM
 
 
@@ -171,7 +172,9 @@ def test_the_formula_at_its_edges():
 def test_no_cap_no_trip():
     twin = homed(3)
     twin.wall_closed = False
-    assert twin.measure_wall() is None and twin.wall_travel_mm is None
+    with pytest.raises(T.MotionError, match="no trip") as e:
+        twin.measure_wall()
+    assert e.value.code == "E_WALL_COUNT" and twin.wall_travel_mm is None
     assert twin.time_by["track"] > T.M.move_s(dx=870, feed=T.M.LIMITS.homing_speed_x)    # it ran the whole search
 
 

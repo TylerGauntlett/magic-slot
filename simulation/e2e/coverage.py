@@ -208,14 +208,14 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("Vacuum sensor read (Pi, I2C)", any_of("read:vacuum_ok"), ""),
         ("Tray seated switches read (Pi GPIO 17 / 27 / 22)", any_of("read:tray_seated"), ""),
         ("A tray opened and closed by a person", any_of("api:tray_opened"), ""),
-        ("The cover loop (`^PA0`, read by Klipper)", any_of("read:cover_closed"), "not in the twin; a cover-loop input is proposed (finding T-0071)"),
-        ("The wall-end switch (`^!PA1`, `MEASURE_WALL`)", any_of("cmd:measure_wall:ok"), "T-0169 adds MEASURE_WALL to ICD-03 and `machine.cfg`"),
+        ("The cover loop (`^PA0`, read by Klipper)", any_of("read:cover_closed"), "in `machine.cfg` and ICD-03 (T-0169), not in the twin (proposed, finding T-0169)"),
+        ("The wall-end switch (`^!PA1`, `MEASURE_WALL`)", any_of("cmd:measure_wall:ok"), "the service does not send `MEASURE_WALL` yet (T-0170)"),
         ("A sensor read that raises (`sensor_failed`)", any_of("fault:sensor_failed"), unit_tests("sensor_failed")),
     ])
     r3 = []
     for n in twin_mod.COMMANDS:
         note = {"tray_release": "going away (ADR-0016 Amendment 4, T-0165)",
-                "measure_wall": "proposed, not in ICD-03 yet (T-0169)"}.get(n, "")
+                "measure_wall": "the service does not send it yet (T-0170)"}.get(n, "")
         r3.append((f"`{n.upper()}` carried out", cmd(n), note))
     r3 += [("`TOUCH SAMPLES=n`", any_of("param:TOUCH:SAMPLES"), "the service never sends it (`pickplace._read_touch`); TH-H2's 0.030 to 0.050 mm band needs it"),
            ("`TOUCH EXPECT=z`", any_of("param:TOUCH:EXPECT"), "the service never sends it (`pickplace._read_touch`, T-0137)")]

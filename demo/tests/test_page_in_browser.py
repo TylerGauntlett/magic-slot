@@ -81,3 +81,14 @@ def test_the_panel_shows_where_the_machine_time_goes(built, open_page):
     assert time_by and [line.split()[0] for line in shown] == list(time_by)
     assert sum(time_by.values()) == pytest.approx(o.page.evaluate("DATA.stats.machine_seconds"), abs=1)
     assert o.errors == []
+
+
+def test_the_tower_screen_follows_the_replay(built, open_page):
+    """The touch display's glass shows the app's Home, redrawn from the frame the replay is on (T-0145)."""
+    o = open_page(built)
+    shot = "(i) => { go(i, true); return screens[0].c.toDataURL(); }"
+    assert o.page.evaluate("screens.length") == 1
+    first, last = o.page.evaluate(shot, 1), o.page.evaluate(shot, o.page.evaluate("F.length - 1"))
+    assert first != last
+    assert o.page.evaluate("screenState(F[F.length - 1]).st[0]") == "Done"
+    assert o.errors == []
