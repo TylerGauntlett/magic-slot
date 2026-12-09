@@ -3,14 +3,14 @@
 The finished product is this folder. A row is done when the asset exists, is generated from the
 listed source, and its check passes. Owned by `sys`; filled in from F3 onward. Each check is meant to become a CI
 job before the row can be done: a check a person runs by hand is a check that stops being run. Today only the
-firmware row's build is in CI (`fw-board`). *Status column refreshed 2026-12-06 by T-0097.*
+firmware row's build and install are in CI (`fw-board`, `fw-pi-install`). *Status column refreshed 2026-12-06 by T-0097.*
 
 | Asset | Path | Source lane | Generated from | Check | Status |
 | --- | --- | --- | --- | --- | --- |
 | Bill of materials | `release/bom/bom.csv` | bom | `lanes/bom/` | every row verified within 30 days; no `[assumed]` | started: 39 rows for the two bench orders, prices read 2026-12-04 and 2026-12-05; no machine total and about 20 decided parts without a row (T-0102) |
 | Printed parts | `release/print/*.3mf` | cad | `cad/` via CI | each part fits 250 mm cube; clean mesh | not started |
 | Print plan | `release/print/print-plan.md` | cad | CI part list | every `P-` ID in BOM appears once | not started |
-| Controller firmware config | `release/firmware/` | fw | `simulation/klipper/config/` and `release/firmware/versions.env`; board firmware built by CI (`fw-board`, T-0117) | loads in simulator; matches ICD-02 pin map | started: versions pinned and the board firmware builds to a pinned hash (T-0117); the Pi install script is T-0158; the match to ICD-02 is unchecked |
+| Controller firmware config | `release/firmware/` | fw | `simulation/klipper/config/` and `release/firmware/` (`versions.env`, `install.sh`); board firmware built by CI (`fw-board`, T-0117); install checked by CI (`fw-pi-install`, T-0158) | loads in simulator; matches ICD-02 pin map; installs on a clean Pi OS | started: versions pinned and the board firmware builds to a pinned hash with a pinned compiler (T-0117, T-0158); `install.sh` installs Klipper, Moonraker, the config and both services on arm64 Debian 13 and `HOME` runs through Moonraker to a simulated board (`fw-pi-install`, T-0158); the pin file is held to ICD-02 by `check_pins.py` (T-0099); not yet on a real Pi or board |
 | Pi software | `release/software/` | app, vision | `software/` | install script runs on clean Pi OS image | not started |
 | Assembly guide | `release/guide/ASSEMBLY.md` | docs | all lanes | every step's part IDs exist in BOM or print plan; cold-read passes | Draft: chapters 1, 6, 7, 8 and 12 of 13 written (T-0106), every fit `[assumed]`; no check in CI |
 | Setup guide | `release/guide/SETUP.md` | docs | fw, app | followed once on real hardware | Skeleton: headings only (T-0021) |
