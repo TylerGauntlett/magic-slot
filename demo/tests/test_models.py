@@ -115,3 +115,42 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(tmp_path, open_p
     # plunger springs: 1 mm shorter on a stack (vertical: three's y)
     assert at_travel["plunger-spring-1"][1] - at_touch["plunger-spring-1"][1] == pytest.approx(1.0, abs=0.05)
     assert errors == []
+
+
+def test_a_click_on_a_lever_names_its_switch(tmp_path, open_page):
+    """A lever is a child of its switch's mesh: a ray that crosses the lever and misses the case names the switch (T-0151)."""
+    subprocess.run([sys.executable, str(build.ROOT / "demo" / "build.py"), "--blueprint", str(FOLDER), "--out", str(tmp_path)],
+                   check=True, capture_output=True)
+    o = open_page(tmp_path / "index.html")
+    got = o.page.evaluate("""(() => {
+      const travel = F.findIndex(f => f.op === "goto_pocket"); go(travel, true); applyPose(to);
+      const out = {};
+      for (const id of ["cup-switch", "z-home-switch", "tray-switch-28"]) {
+        const m = byPart[id], l = m.userData.lever; M.updateMatrixWorld(true);
+        const all = insts.concat(partMeshes, pathMeshes, contextMeshes), was = all.map(x => x.visible);
+        all.forEach(x => { x.visible = x === m; });
+        const lb = new THREE.Box3().setFromObject(l), r = new THREE.Raycaster(), n = 6;
+        let found = null;
+        for (const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]) {
+          const dir = new THREE.Vector3(...d), k = d.findIndex(v => v);
+          for (let i = 1; i < n && !found; i++) for (let j = 1; j < n && !found; j++) {
+            const p = lb.getCenter(new THREE.Vector3()), a = [0, 1, 2].filter(q => q !== k), lo = lb.min.toArray(), hi = lb.max.toArray(), c = p.toArray();
+            c[a[0]] = lo[a[0]] + (hi[a[0]] - lo[a[0]]) * i / n; c[a[1]] = lo[a[1]] + (hi[a[1]] - lo[a[1]]) * j / n;
+            c[k] -= d[k] * 1000; r.set(new THREE.Vector3(...c), dir);
+            if (r.intersectObject(l, false).length && !r.intersectObject(m, false).length) found = r.ray.clone();
+          }
+          if (found) break;
+        }
+        const ray = new THREE.Raycaster(); if (found) ray.ray.copy(found);
+        out[id] = { found: !!found, picked: found ? (pickRay(ray) || {}).userData?.comp?.id || null : null,
+                    old: found ? ray.intersectObjects(all.filter(x => x.visible), false).length : null };
+        show(found ? pickRay(ray) : null);
+        out[id].card = document.getElementById("part").textContent;
+        all.forEach((x, i) => { x.visible = was[i]; });
+      }
+      return out; })()""")
+    assert o.errors == []
+    for cid, r in got.items():
+        assert r["found"], f"{cid}: no ray crosses its lever clear of the case"
+        assert r["old"] == 0, f"{cid}: the test ray hits the case; it would not prove the lever is picked"
+        assert r["picked"] == cid and cid in r["card"], (cid, r)
