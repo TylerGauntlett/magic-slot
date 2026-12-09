@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+"""The order point, line by line (ADR-0023 decision 3; T-0138).
+
+Prints OP-1 to OP-14, each one of:
+  met        the files (and, where given, the CI runs at one commit) show it
+  not met    with the reason
+  by hand    what a person or a cold reader must look at; the script can show only part of it
+
+The synthesizer pastes this into `human/REVIEW.md` section 3 every run ("not reached" and the unmet lines) and
+declares the order point only from a run of the `order point` workflow, whose summary is this output at one commit
+(ADR-0023 decision 5). Run on a laptop or in a session, the CI lines say "by hand" unless `--runs` is given.
+
+  python3 meta/order_point.py                         files only; OP-2 and the CI halves of OP-3 to OP-12 by hand
+  python3 meta/order_point.py --runs runs.json        with the gate's runs at one commit (the workflow writes it)
+  python3 meta/order_point.py --assembly cad/out/blueprint/assembly.json   with cad's manifest (OP-3, OP-4)
+  python3 meta/order_point.py --json out.json         also write the lines as JSON
+  python3 meta/order_point.py --collect SHA BRANCH runs.json   (workflow only) wait for the gate's runs on BRANCH, write runs.json
+  python3 meta/order_point.py --test                  self-test
+
+Exit code: 0 while G2 is not ticked (report only, T-0138). Once G2 is ticked, 1 if any line is `not met`: from then
+on a red line is something to fix, not a forecast. `by hand` never fails.
+"""
+import csv
+import json
+import re
+import subprocess
+import sys
+import time
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "meta"))
+sys.path.insert(0, str(ROOT / "lanes" / "qa"))
+
+MET, NOT, HAND = "met", "not met", "by hand"
+REPO = "TylerGauntlett/magic-slot"
+
+# OP-2's hardware gate (ADR-0023 decision 3, meta/PHASES.md F3) as (label, workflow file, job names that must pass;
+# None = every job that ran). Jobs of a called workflow are named "<caller job> / <job>" by GitHub.
+GATE = [
+    ("board", "board.yml", None),
+    ("cad", "demo.yml", ["cad / build"]),
+    ("sim twin", "sim-twin.yml", None),
+    ("sim-klipper", "sim-klipper.yml", None),
+    ("service", "service.yml", None),
+    ("vision real", "vision-real.yml", None),
+    ("demo build", "demo.yml", ["build"]),
+    ("demo collide", "demo.yml", ["collide"]),
+    ("end-to-end suite (sim e2e)", "sim-e2e.yml", None),
+]
+# Not OP-2, read by OP-10: the firmware's checks in release/MANIFEST.md.
+EXTRA = [
+    ("fw-board", "fw-board.yml", None),
+    ("fw-pi-install", "fw-pi-install.yml", None),
+]
+WORKFLOWS = sorted({w for _, w, _ in GATE + EXTRA})
+
+
+def rel(p):
+    return Path(p).relative_to(ROOT).as_posix()
+
+
+# ---------------------------------------------------------------- the runs at one commit (written by the workflow)
+
+def gh(*args):
+    out = subprocess.run(["gh", "api", *args], capture_output=True, text=True)
+    if out.returncode:
+        raise RuntimeError(out.stderr.strip() or out.stdout.strip())
+    return json.loads(out.stdout) if out.stdout.strip() else None
+
+
+def collect(sha, branch, path, timeout_min=280, poll_s=60):
+    """Wait until every gate workflow dispatched on BRANCH has finished, then write {workflow: run} to PATH."""
+    deadline = time.time() + timeout_min * 60
+    runs = {}
+    while True:
+        for wf in WORKFLOWS:
+            if wf in runs and runs[wf]["status"] == "completed":
+                continue
+            found = gh(f"repos/{REPO}/actions/workflows/{wf}/runs?branch={branch}&event=workflow_dispatch&per_page=5")
+            mine = [r for r in found["workflow_runs"] if r["head_sha"] == sha]
+            if mine:
+                r = mine[0]
+                runs[wf] = {"id": r["id"], "url": r["html_url"], "status": r["status"],
+                            "conclusion": r["conclusion"], "head_sha": r["head_sha"]}
+        done = [wf for wf in WORKFLOWS if runs.get(wf, {}).get("status") == "completed"]
+        print(f"{time.strftime('%H:%M:%S')} {len(done)} of {len(WORKFLOWS)} finished: "
+              + ", ".join(f"{wf}={runs.get(wf, {}).get('conclusion') or runs.get(wf, {}).get('status', 'not started')}"
+                          for wf in WORKFLOWS), flush=True)
+        if len(done) == len(WORKFLOWS) or time.time() > deadline:
+            break
+        time.sleep(poll_s)
+    for wf, r in runs.items():
+        if r["status"] == "completed":
+            jobs = gh(f"repos/{REPO}/actions/runs/{r['id']}/jobs?per_page=100")["jobs"]
+            r["jobs"] = {j["name"]: j["conclusion"] for j in jobs}
+    Path(path).write_text(json.dumps({"sha": sha, "branch": branch, "runs": runs}, indent=1))
+    return runs
+
+
+def gate_result(runs, label, wf, jobs):
+    """(passed, text) for one gate check from runs.json."""
+    r = runs.get(wf)
+    if not r:
+        return False, f"{label}: no run of {wf} at this commit"
+    if r.get("status") != "completed":
+        return False, f"{label}: {wf} did not finish ({r.get('status')}) {r.get('url', '')}"
+    got = r.get("jobs", {})
+    if jobs is None:
+        ran = {n: c for n, c in got.items() if c != "skipped"}
+        ok = r.get("conclusion") == "success" and bool(ran) and all(c == "success" for c in ran.values())
+        why = r.get("conclusion")
+    else:
+        ok = all(got.get(j) == "success" for j in jobs)
+        why = ", ".join(f"{j} {got.get(j, 'missing')}" for j in jobs)
+    return ok, f"{label}: {'green' if ok else 'NOT green'} ({why}) {r.get('url', '')}".rstrip()
+
+
+# ---------------------------------------------------------------- the fourteen lines
+
+def g2_ticked():
+    return bool(re.search(r"^- \[x\] \*\*G2\*\*", (ROOT / "human" / "GATES.md").read_text(), re.M | re.I))
+
+
+def open_conflicts():
+    """Conflict rows of docs/interfaces/README.md whose State starts with Open."""
+    text = (ROOT / "docs" / "interfaces" / "README.md").read_text()
+    sect = text.split("## Conflicts between lanes", 1)[-1].split("\n## ", 1)[0]
+    out = []
+    for line in sect.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 4 and cells[0].isdigit() and re.match(r"(\*\*)?open", cells[3], re.I):
+            out.append(int(cells[0]))
+    return out
+
+
+def op1():
+    rows = open_conflicts()
+    if g2_ticked() and not rows:
+        return MET, "G2 ticked in human/GATES.md; no conflict row open in docs/interfaces/README.md"
+    why = [] if g2_ticked() else ["G2 not ticked in human/GATES.md"]
+    if rows:
+        why.append(f"{len(rows)} conflict rows open in docs/interfaces/README.md ({', '.join(map(str, rows))})")
+    return NOT, "; ".join(why)
+
+
+def op2(runs):
+    if runs is None:
+        return HAND, ("run the `order point` workflow at the commit (Actions, 'order point', Run workflow) and read "
+                      "its summary: " + ", ".join(label for label, _, _ in GATE))
+    results = [gate_result(runs, *g) for g in GATE]
+    bad = [t for ok, t in results if not ok]
+    return (MET if not bad else NOT), "; ".join(bad) if bad else "all green: " + "; ".join(t for _, t in results)
+
+
+def op3(asm):
+    if asm is None:
+        return HAND, ("needs cad's manifest: `python3 cad/build.py`, then --assembly cad/out/blueprint/assembly.json "
+                      "(the workflow does this)")
+    t = asm.get("totals", {})
+    ph = t.get("instances_placeholder")
+    placeholders = sorted({i["part"] for i in asm["instances"]
+                           if asm["parts"].get(i["part"], {}).get("fidelity") == "placeholder"})
+    if ph == 0 and not placeholders:
+        return MET, f"0 of {t.get('instances')} instances not designed yet"
+    return NOT, (f"{ph} of {t.get('instances')} instances not designed yet "
+                 f"({', '.join(placeholders[:8])}{' …' if len(placeholders) > 8 else ''})")
+
+
+def op4(asm, register_ids):
+    if asm is None:
+        return HAND, "needs cad's manifest (as OP-3)"
+    bought = sorted({i["part"] for i in asm["instances"] if asm["parts"].get(i["part"], {}).get("kind") == "bought"})
+    no_model = [p for p in bought if not asm["parts"][p].get("model")]
+    no_row = [p for p in bought if asm["parts"][p].get("model")
+              and (asm["parts"][p]["model"].get("bom_id") or "") not in register_ids]
+    if not no_model and not no_row:
+        return MET, f"all {len(bought)} bought parts have a model and a register row"
+    why = []
+    if no_model:
+        why.append(f"{len(no_model)} of {len(bought)} bought parts have no model ({', '.join(no_model[:6])}"
+                   f"{' …' if len(no_model) > 6 else ''})")
+    if no_row:
+        why.append(f"{len(no_row)} models name no register row ({', '.join(no_row[:6])}{' …' if len(no_row) > 6 else ''})")
+    return NOT, "; ".join(why)
+
+
+def op5():
+    twice = json.loads((ROOT / "demo" / "blueprint.json").read_text()).get("stated_twice") or {}
+    if not twice:
+        return MET, "stated_twice in demo/blueprint.json is empty"
+    return NOT, f"stated_twice in demo/blueprint.json has {len(twice)} entries ({', '.join(list(twice)[:5])} …)"
+
+
+def op6(runs):
+    src = (ROOT / "simulation" / "blueprint" / "collide.py").read_text()
+    envelopes = "retriever_envelope" in src
+    no_bought = "are not obstacles yet" in src
+    why = []
+    if envelopes:
+        why.append("the sweep moves the retriever's envelope boxes (simulation/blueprint/collide.py imports "
+                   "retriever_envelope), not its drawn parts")
+    if no_bought:
+        why.append("bought parts are not obstacles (collide.py's docstring)")
+    if runs is not None:
+        ok, text = gate_result(runs, "collide", "demo.yml", ["collide"])
+        if not ok:
+            why.append(text)
+    if why:
+        return NOT, "; ".join(why)
+    if runs is None:
+        return HAND, "the sweep's source no longer names envelopes; read `collide` at the commit (OP-2's run)"
+    return MET, "collide green on drawn parts with bought parts as obstacles"
+
+
+def op7():
+    """Tasks named in REVIEW.md section 0's override table are done; no report or digest says the blueprint is behind."""
+    import board
+    tasks = board.load()[0]
+    review = (ROOT / "human" / "REVIEW.md").read_text()
+    sect = review.split("## 0.", 1)[-1].split("\n## 1.", 1)[0]
+    named = sorted({t for line in sect.splitlines() if re.match(r"\s*\|\s*O-\d+\s*\|", line)
+                    for t in re.findall(r"T-\d{4}", line)})
+    open_ = [t for t in named if t in tasks and tasks[t].get("status") not in ("done", "dropped")]
+    why = []
+    if open_:
+        why.append(f"{len(open_)} of {len(named)} tasks named in REVIEW.md section 0's override table are not done "
+                   f"({', '.join(open_)})")
+    behind = [rel(p) for p in sorted((ROOT / "lanes").glob("*/RECORD.md"))
+              if re.search(r"not (yet )?shown in the blueprint", p.read_text(), re.I)]
+    if behind:
+        why.append(f"lane reports with a 'not yet shown in the blueprint' note: {', '.join(behind)}")
+    if re.search(r"blueprint is behind", (ROOT / "sync" / "DIGEST.md").read_text(), re.I):
+        why.append("sync/DIGEST.md has a 'blueprint is behind' line")
+    if not named:
+        why.append("no override table found in human/REVIEW.md section 0")
+    return (NOT, "; ".join(why)) if why else (MET, f"all {len(named)} override tasks done; no 'behind' note")
+
+
+def op12(runs):
+    import release_checks as rc
+    known, _ = rc.register()
+    unknown = {}
+    for f in ("B-001-recognition-bench.md", "B-002-pick-rig.md"):
+        p = ROOT / "human" / "bench" / f
+        for n, line in enumerate(p.read_text().splitlines(), 1):
+            for m in rc.PART_ID.finditer(line):
+                pid = f"{m.group(1)}-{m.group(2)}"
+                if pid not in known:
+                    unknown.setdefault(pid, []).append(f"{f}:{n}")
+    why = []
+    if unknown:
+        why.append("B-001/B-002 cite IDs with no register row: " + ", ".join(f"{k} ({v[0]})" for k, v in unknown.items()))
+    # P-003 to P-007: the bench's printed parts. They pass `cad` when cad's run at the commit is green.
+    if runs is not None:
+        ok, text = gate_result(runs, "cad", "demo.yml", ["cad / build"])
+        if not ok:
+            why.append(text)
+    if why:
+        return NOT, "; ".join(why)
+    if runs is None:
+        return HAND, "B-001 and B-002 cite only register rows; P-003 to P-007 pass `cad`: read cad at the commit (OP-2)"
+    return MET, "B-001 and B-002 cite only register rows; cad green at the commit"
+
+
+def op13():
+    waiting, used = [], []
+    for p in sorted((ROOT / "human" / "bench").glob("B-*.md")):
+        head = "\n".join(p.read_text().splitlines()[:6])
+        m = re.search(r"Status:\s*`?([a-z ]+?)`?\s*$", head, re.M | re.I)
+        s = (m.group(1).strip().lower() if m else "")
+        if s in ("results in", "failed"):
+            waiting.append(f"{p.name} ({s})")
+        elif s in ("measured", "passed"):
+            used.append(p.name)
+    if waiting:
+        return NOT, "bench results not yet used: " + ", ".join(waiting)
+    if used:
+        return HAND, (f"{', '.join(used)} have a verdict: check each measured value replaced its [assumed] one "
+                      "(ADR-0021 decision 1.2)")
+    return MET, "no bench result in hand (met emptily)"
+
+
+def op14():
+    review = (ROOT / "human" / "REVIEW.md").read_text()
+    sect = review.split("## 3.", 1)[-1].split("\n## 4.", 1)[0]
+    declared = re.search(r"order point (is )?reached", sect, re.I) and not re.search(r"not reached", sect, re.I)
+    if declared:
+        return HAND, ("a declaration is in human/REVIEW.md section 3: check it lists every open risk whose test needs "
+                      "bought parts (docs/risks.md) and the [assumed] rows of lanes/qa/thresholds.md, with the order lines at risk")
+    return HAND, ("written at declaration (ADR-0023 decision 5): the unproven list is ADR-0023 decision 6; per-line marks "
+                  "in human/orders/order-03-one-order.md. Nothing to check until the other thirteen are met")
+
+
+def lines(runs=None, asm=None):
+    import release_checks as rc
+    known, _ = rc.register()
+    rel_lines = {k: (s, w) for k, s, w in rc.order_point(rc.skeleton_guides(), runs=runs)}
+    out = [("OP-1", "Interfaces frozen; the whole process passes in simulation", *op1()),
+           ("OP-2", "The hardware gate is green at one commit of main", *op2(runs)),
+           ("OP-3", "No part is a box: every instance is designed", *op3(asm)),
+           ("OP-4", "Every bought part is drawn as the part it is", *op4(asm, known)),
+           ("OP-5", "Every position is stated once", *op5()),
+           ("OP-6", "The full clearance sweep passes", *op6(runs)),
+           ("OP-7", "The blueprint shows every headline decision and everything Tyler asked for", *op7()),
+           ("OP-8", "One priced parts list", *rel_lines["OP-8"]),
+           ("OP-9", "Print set and print plan", *rel_lines["OP-9"]),
+           ("OP-10", "Firmware and Pi software at draft in release/", *rel_lines["OP-10"]),
+           ("OP-11", "The three guides cover every part", *rel_lines["OP-11"]),
+           ("OP-12", "The bench tests can start the day the parts arrive", *op12(runs)),
+           ("OP-13", "Every bench result already in hand is used", *op13()),
+           ("OP-14", "What stays unproven is written down for Tyler", *op14())]
+    return out
+
+
+def render(out, sha=None):
+    n = {s: sum(1 for *_, st, _ in out if st == s) for s in (MET, NOT, HAND)}
+    head = f"# Order point (ADR-0023) at {sha or 'the working tree'}, {date.today().isoformat()}"
+    rows = [head, "",
+            f"**{'Reached' if n[NOT] == 0 and n[HAND] == 0 else 'Not reached'}**: {n[MET]} met, {n[NOT]} not met, "
+            f"{n[HAND]} by hand. G2 {'ticked' if g2_ticked() else 'not ticked'}"
+            f"{'' if g2_ticked() else ' (report only: exit 0)'}.", "",
+            "| Line | Must be true | State | Why |", "| --- | --- | --- | --- |"]
+    for op, what, st, why in out:
+        rows.append(f"| {op} | {what} | {'**' + st + '**' if st == NOT else st} | {why.replace('|', '/')} |")
+    if n[NOT] == 0 and n[HAND]:
+        rows += ["", "Every mechanical line is met: the `by hand` lines decide the declaration (ADR-0023 decision 5)."]
+    return "\n".join(rows)
+
+
+def self_test():
+    """The parsers catch what they claim to, on made-up inputs (no network)."""
+    runs = {"runs": {
+        "board.yml": {"status": "completed", "conclusion": "success", "jobs": {"validate task board": "success"}},
+        "demo.yml": {"status": "completed", "conclusion": "failure",
+                     "jobs": {"cad / build": "success", "build": "success", "collide": "failure", "pictures": "skipped"}},
+        "sim-twin.yml": {"status": "in_progress", "conclusion": None},
+    }}["runs"]
+    assert gate_result(runs, "board", "board.yml", None)[0]
+    assert gate_result(runs, "cad", "demo.yml", ["cad / build"])[0]
+    assert not gate_result(runs, "collide", "demo.yml", ["collide"])[0]
+    assert not gate_result(runs, "twin", "sim-twin.yml", None)[0]
+    assert "no run" in gate_result(runs, "service", "service.yml", None)[1]
+    st, why = op2(runs)
+    assert st == NOT and "collide" in why and "service" in why and "board" not in why, why
+    asm = {"totals": {"instances": 3, "instances_placeholder": 1},
+           "instances": [{"part": "a"}, {"part": "b"}, {"part": "c"}],
+           "parts": {"a": {"kind": "bought", "fidelity": "designed", "model": {"bom_id": "S-001"}},
+                     "b": {"kind": "bought", "fidelity": "placeholder"},
+                     "c": {"kind": "printed", "fidelity": "designed"}}}
+    st, why = op3(asm)
+    assert st == NOT and "b" in why
+    st, why = op4(asm, {"S-001"})
+    assert st == NOT and "1 of 2 bought parts have no model (b)" in why, why
+    assert op4(asm, set())[1].count("name no register row") == 1
+    out = lines()
+    assert [o[0] for o in out] == [f"OP-{i}" for i in range(1, 15)]
+    assert all(o[2] in (MET, NOT, HAND) for o in out)
+    print("self-test ok")
+    return 0
+
+
+def main(argv):
+    if "--test" in argv:
+        return self_test()
+    if "--collect" in argv:
+        i = argv.index("--collect")
+        collect(argv[i + 1], argv[i + 2], argv[i + 3])
+        return 0
+    runs = sha = asm = None
+    if "--runs" in argv:
+        doc = json.loads(Path(argv[argv.index("--runs") + 1]).read_text())
+        runs, sha = doc["runs"], doc.get("sha")
+    if "--sha" in argv:
+        sha = argv[argv.index("--sha") + 1]
+    if "--assembly" in argv:
+        p = Path(argv[argv.index("--assembly") + 1])
+        asm = json.loads(p.read_text()) if p.exists() else None
+    out = lines(runs, asm)
+    print(render(out, sha))
+    if "--json" in argv:
+        Path(argv[argv.index("--json") + 1]).write_text(
+            json.dumps([dict(zip(("line", "what", "state", "why"), o)) for o in out], indent=1))
+    if g2_ticked() and any(st == NOT for *_, st, _ in out):
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

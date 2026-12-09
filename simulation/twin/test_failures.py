@@ -14,7 +14,8 @@ from test_icd import ERRORS, ICD03, names, section
 
 STORAGE_LOW = 2           # level 0, rear row, enclosed layout: a storage pocket
 CALL = {"home": (), "park": (), "goto_pocket": (STORAGE_LOW,), "goto_station": (), "touch": (), "grip": (), "release": (),
-        "lift": (), "lights": (True,), "set_pocket_offset": (STORAGE_LOW, 0.1, 0.1), "tray_release": (28,), "measure_wall": ()}
+        "lift": (), "lights": (True,), "set_pocket_offset": (STORAGE_LOW, 0.1, 0.1), "tray_release": (28,), "measure_wall": (),
+        "cal_touch": (STORAGE_LOW, 0.0, 0.0), "set_level_offset": (0, 0.0)}
 
 
 def machine(cards: int = 5) -> T.Twin:

@@ -1,6 +1,10 @@
-"""2020 V-slot aluminium extrusion, as bought (ADR-0026). Register rows S-023 (column), S-036, S-037 (rails).
+"""A generic 2020 V-slot aluminium section (ADR-0026), drawn for the bars the register buys: S-023, 1.5 m bars from
+Printed Solid, cut into the track rails, the top rail and the mast (ADR-0027, C-127).
 
-The section is drawn from what two makers publish, and where they publish nothing it says so. Run this file to
+What this is, and is not (T-0134): the section is drawn from what two OTHER makers publish (Alux, Systeal), because
+those pages give section figures and the register's seller's page was not read for them. It is the 2020 V-slot
+section those two drawings agree on, not a measurement of S-023's bar. That S-023's bar has this section is
+[assumed]; where the two makers' figures disagree (the centre hole) or neither states one, it says so. Run this file to
 print the section's area against the makers' figures: that is the check on the dimensions nobody states.
 """
 from build123d import Circle, Polygon, Pos, Rot, extrude
@@ -19,7 +23,8 @@ CAVITY_WALL = 1.6    # mm of straight cavity wall before it tapers at 45 degrees
 AREA_PUBLISHED = (162.1, 169.0)   # mm2 [verified: ALUX "162,10 [mm2]", SYSTEAL "169", 2026-12-05]
 COLOUR = (0.78, 0.80, 0.82, 1.0)  # clear-anodised aluminium [verified: ALUX "silver-grey anodised", 2026-12-05]
 
-EVIDENCE = (f"outside {SIZE:g} mm, slot {SLOT:g} mm, slot depth {SLOT_DEPTH:g} mm [verified: {ALUX}, 2026-12-05]; "
+EVIDENCE = (f"a generic 2020 V-slot section from two makers' drawings, not read from the register's bar (S-023), which is "
+            f"[assumed] to match: outside {SIZE:g} mm, slot {SLOT:g} mm, slot depth {SLOT_DEPTH:g} mm [verified: {ALUX}, 2026-12-05]; "
             f"centre hole {BORE:g} mm [verified: {SYSTEAL}, 2026-12-05]; V {V_FACE:g} mm at the face, lip {LIP:g} mm, "
             f"cavity {CAVITY:g} mm [assumed]: no page read states them")
 

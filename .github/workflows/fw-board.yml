@@ -8,6 +8,7 @@ on:
   push:
     branches: [main]
     paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/check_pins.py", "docs/interfaces/ICD-02-electrical.md", "simulation/klipper/smoke.gcode", ".github/workflows/fw-board.yml"]
+  workflow_dispatch:   # the order point runs every gate check at one commit (T-0138, order-point.yml)
 permissions:
   contents: read
 jobs:

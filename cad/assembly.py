@@ -577,6 +577,11 @@ def pocket_errors(manifest, tol=1e-6):
 NOT_IN_THE_WALL = {
     "pocket_study": "a study of the pocket's lead-in for bench prints (T-0057), not a piece of the machine",
     "sample_tray": "the toolchain's first sample part (T-0012), not a piece of the machine",
+    "photo_station": "the B-001 card stand (T-0061), drawn to the machine's station (ADR-0013 Amendment 1): in the "
+                     "machine the camera and strip seats are built into bay 1 and position 19 of the input/output bin, "
+                     "which the bin's own drawing carries; the stand is not placed",
+    "photo_station_frame": "the stand's card rest, position 19's mouth as a sleeve (T-0061); not placed, as photo_station",
+    "photo_station_frame_wide": "the stand's card rest for the fallback lighting (T-0061); not placed, as photo_station",
 }
 
 

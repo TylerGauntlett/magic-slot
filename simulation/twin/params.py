@@ -29,6 +29,12 @@ POCKET_MOUTH_MM = round(POCKET_WALL_TOP_MM - POCKET_FLOOR_MM, 1)   # 37.8 [deriv
 TRAY_FLOOR_RISE_MM = 1.8       # [assumed] finding T-0065 (the drawn tray): a tray's pile sits this much above a storage pocket's
                                # floor. ICD-01 section 2 says 6.0 (3 + 4 runner + 2 tray = 9.0 above the underside): open, see finding T-0063
 POCKET_CAPACITY = 100          # [assumed] ICD-05 section 3.2 planning value
+# The lead-in at every pocket's mouth (finding T-0057; ICD-03 section 6 b). Used by as_built.py and CAL_TOUCH (T-0131)
+POCKET_HALF_INSIDE_MM = {"x": 32.45, "y": 45.15}   # [derived] finding T-0057: the pocket's inside below the lead-in, 64.9 x 90.3, halved
+LEAD_IN_WIDTH_MM = 2.5         # [assumed] finding T-0057, ICD-03 section 6 b: the slope's width on each wall (also Params.lead_in_mm)
+LEAD_IN_ANGLE_DEG = 30.0       # [assumed] same: from the vertical, so the slope is 2.5 / tan 30 = 4.33 mm tall
+CUP_LIP_RADIUS_MM = 5.2        # [verified: cad/parts/pick_head.py CUP_LIP_D 10.4, finding T-0022's Schmalz datasheet] the drawn cup's lip;
+                               # as_built.ASSUMED sweeps calibration_sim's 5.5 to 6.5 and test_calibration.py 4.0 to 6.5 (T-0131)
 
 # --- motion frame (ICD-01 section 1): X track from the well centre, Y reach from the corridor end, Z lift ----------
 WELL_TO_FIRST_COLUMN_MM = 73.0 # [derived] ICD-01: X_motion of column 0 = 36 (half a pitch) + 37 (well centre left of the first bin)
@@ -91,6 +97,10 @@ SAMPLES_TOLERANCE_MM = 0.15    # [assumed] ICD-03 section 1, machine.cfg [probe]
 SAMPLES_RETRIES = 1            # [assumed] machine.cfg [probe] samples_tolerance_retries
 SAMPLE_RETRACT_MM = 2.0        # [assumed] machine.cfg [probe] sample_retract_dist: rise between the touches of one TOUCH SAMPLES=n
 MAX_POCKET_OFFSET_MM = 3.0     # [assumed] ICD-03 section 1, machine.cfg `_CC.max_offset`: SET_POCKET_OFFSET refuses more
+LEVEL_DZ_MIN_MM = -2.0         # [assumed] ICD-03 sections 1 and 5, machine.cfg `_CC.dz_min`: SET_LEVEL_OFFSET's lowest DZ
+LEVEL_DZ_MAX_MM = 0.9          # [derived] same, `_CC.dz_max`: keeps the top level 0.1 mm under the ceiling switch's 1.0 mm trip
+AXIS_OVERTRAVEL_MM = 3.0       # [assumed] ICD-03 section 5: X and Y position_max are the travel plus this (652, 120); CAL_TOUCH refuses
+                               # a point past them ("outside the reach")
 IDLE_TIMEOUT_S = 600.0         # [assumed] ICD-03 section 4, machine.cfg [idle_timeout]: park and switch the motors off, never with the pump on
 TRAY_BAY_DROP_MM = TRAY_FLOOR_RISE_MM   # [assumed] T-0104: with a tray pulled out the cup lands on the bin floor under it, at a storage
                                # pocket's floor height; the touch reads this far below the tray's own empty floor. Not drawn (cad, T-0069)

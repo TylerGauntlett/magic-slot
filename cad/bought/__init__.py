@@ -28,16 +28,17 @@ FIRMWARE = ROOT / "simulation" / "klipper" / "config" / "machine.cfg"
 TOL = 0.01          # mm: a model must fill the box the manifest states for its part to this
 
 # Which of the manifest's bought parts is which catalogue part. Lengths and places are the manifest's, never typed here.
-RAILS = {"track_rail": ("x", "S-036"), "track_rail_addon": ("x", "S-036"), "top_guide_rail": ("x", "S-037"), "mast": ("z", "S-023")}
+# All four are cut from register row S-023's 1.5 m bars (ADR-0027, C-127); S-036 and S-037 were released unused (C-142).
+RAILS = {"track_rail": ("x", "S-023"), "track_rail_addon": ("x", "S-023"), "top_guide_rail": ("x", "S-023"), "mast": ("z", "S-023")}
 # Motor: (register row, which way the shaft points in the wall frame, the stepper in machine.cfg that turns it, why that way).
 # The manifest's boxes stand every motor upright and say nothing about its shaft: the directions are lane demo's
 # judgement (finding T-0127). T-0112 seated the lift and reach motors at retriever_envelope.py's envelopes and kept
 # both directions; the track motor waits for T-0089.
 MOTORS = {
     "lift_motor": ("S-026", +1, "Z", "stepper_z", "the leadscrew stands on it (ADR-0016)"),
-    "reach_motor": (None, +1, "Y", "stepper_y", "the pulley stands in the beam's band (ADR-0016 Amendment 3, C3); no register "
-                                                 "row yet: S-026 is the NEMA 17 it replaced (bom, T-0102)"),
-    "track_motor": ("S-026", +1, "X", "stepper_x", "no lane has placed it; shaft up, toward the track belt's height"),
+    "reach_motor": ("S-048", +1, "Y", "stepper_y", "the pulley stands in the beam's band (ADR-0016 Amendment 3, C3)"),
+    "track_motor": ("S-047", +1, "X", "stepper_x", "no lane has placed it; shaft up. ADR-0027's 17HS15-1504S1 (39 mm) rides the cart: "
+                                                 "the box here is still ADR-0016's 48 mm placeholder in the tower base (T-0171, T-0183)"),
 }
 # Which model each motor is: the reach motor is the NEMA 11 of ADR-0016 Amendment 3 (T-0168); the others NEMA 17.
 MOTOR_MODEL = {"reach_motor": (nema11, "NEMA 11 stepper 11HS20-0674S")}
@@ -139,6 +140,11 @@ def dress(parts, instances, solids):
                 "id": inst["id"] + "_shaft", "part": name + "_shaft", "module": inst["module"], "position_mm": p,
                 "rotation_deg": [0, 0, 0], "moves_with": inst["moves_with"],
                 "turns": {"with": axis, "mm_per_turn": turn[stepper], "about": [0, 0, 1],
+                          # which way it turns (T-0134): positive travel turns it about +z, so counter-clockwise seen from a shaft
+                          # pointing up and clockwise seen from one pointing down. Which way the real motor turns for positive
+                          # travel is the firmware's dir_pin and the coil wiring, not modelled [assumed]
+                          "sense": {"positive_travel": "counter-clockwise" if up > 0 else "clockwise", "seen_from": "the shaft's tip",
+                                    "tag": "[assumed] the page's convention; dir_pin and the coil wiring decide the real one"},
                           "through_mm": None if p is None else [_r(p[0] + lo[0] + m.FLANGE / 2), _r(p[1] + lo[1] + m.FLANGE / 2), 0.0],
                           "source": f"simulation/klipper/config/machine.cfg [{stepper}] rotation_distance"}})
 

@@ -81,7 +81,10 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   in the same pull request (the `cad-positions` job, and `--check` against `assembly.json`, fail until someone does).
   **Every other part: edit `components.json`.** A part placed from a manifest instance is drawn by the manifest; one
   placed from a retriever envelope is drawn by the component and the manifest's older placeholder is hidden
-  (`stated_twice` in `blueprint.json` pairs them; where the two cad sources disagree, the page lists it until T-0112).
+  (`stated_twice` in `blueprint.json` pairs them; one centred outside the manifest's box is listed as a conflict). A run
+  (a cable chain) names cad's room for it and, under `cad.points`, the stretch of its points that must lie in that room;
+  the rest is its feed and lead, stated here (T-0134). A part's level is cad's word for its place: in a room the
+  manifest calls placeholder it is concept.
   A part that does not fit the box cad gives it, and a cad placeholder in the path of cad's own retriever envelopes,
   are listed with the conflicts. Everything is in cad's wall frame (247 mm deep, front face at Y −3) at cad's park
   pose; there is no second frame or park pose any more.

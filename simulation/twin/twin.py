@@ -2,11 +2,16 @@
 
 What it is: pockets as ordered stacks, one picker with a suction cup, a contact switch and a vacuum
 sensor, a photo station, three pull-out trays with a seated switch each, and a lift that changes level
-only in the well. It accepts the eleven named commands of ICD-03 section 1 (HOME, PARK, GOTO_POCKET, GOTO_STATION,
-TOUCH [SAMPLES=n], GRIP, RELEASE, LIFT, LIGHTS, SET_POCKET_OFFSET, TRAY_RELEASE), refuses with exactly the `E_`
+only in the well. It accepts the thirteen named commands of ICD-03 section 1 (HOME, PARK, GOTO_POCKET, GOTO_STATION,
+TOUCH [SAMPLES=n], GRIP, RELEASE, LIFT, LIGHTS, SET_POCKET_OFFSET, CAL_TOUCH, SET_LEVEL_OFFSET, TRAY_RELEASE), refuses with exactly the `E_`
 names of section 3 (a), produces two of Klipper's own messages from section 3 (b), and keeps the idle rule of
 section 4 (`wait`). It can inject six faults: a missed pick, a double pick, a jam, a card that stops on a blocked
 mouth but stays on the cup, a tray that does not latch, and a cup switch that never trips. It can also lose power.
+
+Built, not drawn (T-0131): `Twin(build=...)` or `build_with()` puts the wall where a real one is (bins shifted, turned
+and scaled, levels high or low, every pocket wall with a 30-degree lead-in of its own; `as_built.py`), and `CAL_TOUCH`
+touches those lead-ins as ICD-03 section 6 says, so the calibration method can be run against it. Left out, the wall
+is the drawing and nothing touches differently from before.
 
 Z is ICD-03's (T-0104): 0 at the lift's home switch, every working height negative; `z_mm` is where the lift is and
 `last_probe_z` what Klipper's `probe.last_probe_position` would read after a TOUCH. `touch()` still returns the
@@ -34,6 +39,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
+import as_built as B
 import movetime as M
 import params as P
 
@@ -97,8 +103,8 @@ ERROR_NAMES = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKE
 # "every ICD-03 name is raised", and fails if the twin starts raising one.
 FIRMWARE_ONLY_ERRORS = {
     "E_REACH_LIMIT": "guards a reach beyond a pocket's calibrated centre with a card held (T-0109). It is checked on the "
-                     "extra reach `_GOTO ... DY=` asks for; GOTO_POCKET never asks for any, and no twin command takes one "
-                     "(CAL_TOUCH, which would, is proposed in ICD-03 section 6, not yet a command)",
+                     "extra reach `_GOTO ... DY=` asks for; GOTO_POCKET never asks for any, and CAL_TOUCH, the only "
+                     "command that takes one, refuses first with E_CARD_HELD whenever the pump runs (ICD-03 section 1)",
 }
 
 
@@ -182,18 +188,21 @@ def default_pockets(roles: dict[int, str] | None = None, capacity: int = P.POCKE
 
 FAULTS = ("missed", "double", "jam", "blocked", "unseated", "no_trigger")
 _NEW_FAULTS = ("blocked", "unseated", "no_trigger")     # drawn only when their rate is not zero, so older seeded runs keep their random stream
-TRAVEL_COMMANDS = ("park", "goto_pocket", "goto_station", "tray_release", "measure_wall")   # commands that move the track
+TRAVEL_COMMANDS = ("park", "goto_pocket", "goto_station", "tray_release", "measure_wall", "cal_touch")   # commands that move the track
 COMMANDS = ("home", "park", "goto_pocket", "goto_station", "touch", "grip", "release", "lift", "lights", "set_pocket_offset",
-            "tray_release", "measure_wall")
+            "tray_release", "measure_wall", "cal_touch", "set_level_offset")
+PROBE_COMMANDS = ("touch", "cal_touch")   # the commands that probe, so can fail with Klipper's probe messages
 PROPOSED_COMMANDS = ("measure_wall",)   # in the twin but not yet in ICD-03 section 1: MEASURE_WALL, ADR-0027 section 6 (fw, T-0169).
                                          # test_icd.py holds the lists together
 
 
 class Twin:
     def __init__(self, pockets: list[Pocket] | None = None, params: P.Params | None = None, layout: P.Layout | None = None,
-                 wall: P.Wall | None = None, columns: int | None = None):
+                 wall: P.Wall | None = None, columns: int | None = None, build: B.BuildErrors | None = None,
+                 build_seed: int = 0):
         """`wall` (or just `columns`, numbered as `wall` or ICD-01 says) sets the width and numbering (ADR-0027, T-0163);
-        left out, the MVP as ICD-01 numbers it. A `layout` is given in ICD-01's MVP ids and renumbered for the wall."""
+        left out, the MVP as ICD-01 numbers it. A `layout` is given in ICD-01's MVP ids and renumbered for the wall.
+        `build` (T-0131): the wall as built, its errors drawn from `build_seed` (`build_with`); left out, the drawing."""
         self.params = params or P.Params(faults=P.FaultRates())
         wall = wall or P.MVP_WALL
         if columns is not None:
@@ -222,6 +231,9 @@ class Twin:
         self.over_pocket = False          # machine.cfg `_CC.at == 2`: arrived by GOTO_POCKET, so TOUCH is allowed (not after TRAY_RELEASE)
         self.offsets: dict[int, tuple[float, float]] = {}   # SET_POCKET_OFFSET: the firmware's saved variables, kept across restarts
         self.misplaced: dict[int, tuple[float, float]] = {} # ground truth: where a pocket really is against its drawing (tests set it)
+        self.level_dz: dict[int, float] = {}                # SET_LEVEL_OFFSET: the firmware's saved `l<level>_dz`, kept across restarts
+        self.built = B.Built()                              # ground truth: the wall as built (lead-ins, bin heights); the drawing until build_with
+        self.cal_down = False             # machine.cfg `_CC.at == 4`: down at a CAL_TOUCH's trip; the travel commands rise first
         self.last_probe_z: float | None = None   # Z_motion where the switch last tripped (probe.last_probe_position, ICD-03 section 2)
         self.idle_s = 0.0                 # seconds since the last command (ICD-03 section 4)
         self._surface_mm = 0.0            # ground truth: noise-free height of what the cup last came down on, above the floor
@@ -251,6 +263,8 @@ class Twin:
         self._probe_fault: str | None = None    # a probe error queued for the touch in progress
         self._idle_fired = False          # idle_timeout has fired since the last command
         self._check_reach()
+        if build is not None:
+            self.build_with(build, build_seed)
 
     # ---- setup and ground truth (tests only) ---------------------------------------------------
 
@@ -262,6 +276,14 @@ class Twin:
             self._next_uid += 1
         self.pockets[pocket_id].stack.extend(cards)
         return cards
+
+    def build_with(self, errors: B.BuildErrors, seed: int = 0) -> B.Built:
+        """Make the wall the one a person built (T-0131): every bin shifted, turned and scaled, levels high or low, every
+        pocket wall its own lead-in, drawn from `seed` within `errors` (`as_built.py`; `B.ASSUMED` is calibration_sim's
+        range). Sets `misplaced` from it. The firmware knows none of it: its offsets are untouched."""
+        self.built = B.build(self.wall, tuple(self.layout.trays), errors, seed)
+        self.misplaced = dict(self.built.misplaced)
+        return self.built
 
     def stacks(self) -> dict[int, list[int]]:
         """Same shape as ICD-05 `replay()`: pocket_id -> card uids, bottom first. Empty pockets are left out."""
@@ -373,6 +395,9 @@ class Twin:
             for (k, row, level), cards in stacks.items():
                 here[(c * P.POCKET_COLS_PER_BLOCK + k, row, level)].stack = list(cards)
         self.misplaced = moved_misplaced
+        # A changed wall keeps its pockets' places (misplaced, above) and its levels' heights; each bin's own height and its
+        # walls' lead-ins go back to the drawing (judgment call, finding T-0131: build_with again for a fresh build)
+        self.built = B.Built(errors=self.built.errors, lip_r=self.built.lip_r, level_dz=dict(self.built.level_dz))
         self.trays = {wall.pocket_id(*old_wall.position(t)): out for t, out in old_trays.items()}   # trays are in column 0
         self.homed, self.at, self.at_station, self.over_pocket, self.lit = False, None, False, False, False
         self.wall_travel_mm = None
@@ -387,13 +412,14 @@ class Twin:
         - an `E_` name of ICD-03 section 3 (a): refused before anything moves, the pump as it was;
         - `HOME_NO_TRIGGER` or `HOME_STILL_TRIGGERED` (only `home`): Klipper switches the motors off, position unknown,
           not homed; a held card stays on the cup (the pump is not a motor);
-        - `NO_TRIGGER`, `TRIGGERED_PRIOR`, `SAMPLES_EXCEED` (only `touch`): as the natural fault would, frame shifted after;
+        - `NO_TRIGGER`, `TRIGGERED_PRIOR`, `SAMPLES_EXCEED` (only `touch`; the first two also `cal_touch`): as the natural
+          fault would, frame shifted after;
         - `OUT_OF_RANGE`, `MUST_HOME` (travel commands): Klipper's guard, nothing moved, the firmware still ready;
         - `LOST_COMMS` or `EMERGENCY_STOP` (any command): the firmware shuts down during the command (`shutdown`)."""
         if command not in COMMANDS:
             raise ValueError(f"unknown command {command!r}")
         ok = (error in ERROR_NAMES or error in SHUTDOWN_MESSAGES or (error in HOME_MESSAGES and command == "home")
-              or (error in PROBE_MESSAGES and command == "touch") or (error in GUARD_MESSAGES and command in TRAVEL_COMMANDS))
+              or (error in PROBE_MESSAGES and command in PROBE_COMMANDS) or (error in GUARD_MESSAGES and command in TRAVEL_COMMANDS))
         if not ok:
             raise ValueError(f"{command} cannot fail with {error!r}")
         self._fail.setdefault(command, []).append(error)
@@ -465,7 +491,7 @@ class Twin:
         self._charge("home", M.home_s(self.x_mm, self.y_mm, self.depth_mm, P.BLOCKS_HIGH - 1 - self.level))
         self.y_mm, self.depth_mm = 0.0, 0.0
         self.down, self.at, self.at_station, self.homed, self._on_mouth = False, None, False, True, False
-        self.over_pocket, self.probe_locked = False, False
+        self.over_pocket, self.probe_locked, self.cal_down = False, False, False
         self.x_mm, self.level = 0.0, P.BLOCKS_HIGH - 1
 
     def park(self) -> None:
@@ -535,6 +561,89 @@ class Twin:
             raise MotionError("E_BAD_PARAMETER", "offset beyond max_offset")
         self.offsets[pocket_id] = (float(dx), float(dy))
 
+    def cal_touch(self, pocket_id: int, dx: float, dy: float) -> float:
+        """CAL_TOUCH POCKET=<id> DX=<mm> DY=<mm> (ICD-03 sections 1 and 6, machine.cfg; T-0131): calibration only. Rises if
+        down, goes over the pocket's **drawn** centre plus (dx, dy), its stored offset ignored, and touches once as TOUCH
+        does from travel height (find at `touch_fast`, rise `touch_back`, measure), bounded the same way. Returns the trip
+        in ICD-03's Z_motion, as the firmware leaves it in `_CC.touch_z` (also `touch_z` here).
+
+        What it meets is the wall as built (`as_built.py`): the floor or the stack, a lead-in slope (where the switch trips
+        `give` lower) or the land, at the bin's real height, with the touch noise of `Params.touch_noise_mm`.
+
+        Refuses, in machine.cfg's order: `E_NOT_HOMED`; `E_UNKNOWN_POCKET` (not a pocket: the photo station's two grid
+        positions have no floor to touch); `E_CARD_HELD`; `E_BAD_PARAMETER` (beyond half a pitch; outside the axes'
+        travel, "outside the reach"). Leaves the head down at the trip; TOUCH is then refused (`E_NOT_AT_POCKET`) until a
+        GOTO_POCKET; LIFT, another CAL_TOUCH and every travel command rise first. Klipper's probe errors as TOUCH's."""
+        self._command("cal_touch")
+        if not self.homed or self.probe_locked:
+            raise MotionError("E_NOT_HOMED")
+        pocket = self.pockets.get(pocket_id)
+        if pocket is None:
+            raise MotionError("E_UNKNOWN_POCKET", f"{pocket_id}: the photo station has no floor" if pocket_id in self.layout.station
+                              else str(pocket_id))
+        if self.pump:
+            raise MotionError("E_CARD_HELD")
+        if abs(dx) > P.PITCH_X_MM / 2 + 1e-6 or abs(dy) > P.PITCH_Y_MM / 2 + 1e-6:
+            raise MotionError("E_BAD_PARAMETER", "DX or DY beyond half a pitch")
+        nx, ny, _ = pocket.xyz
+        x, y = nx + dx, ny + dy
+        if not (0 <= x <= self.wall.travel_x_mm + P.AXIS_OVERTRAVEL_MM and 0 <= y <= P.TRAVEL_Y_MM + P.AXIS_OVERTRAVEL_MM):
+            raise MotionError("E_BAD_PARAMETER", "outside the reach")
+        if self.down and not self.cal_down:              # down after a TOUCH: machine.cfg sends LIFT (the pump is off: no pick)
+            self._charge("lift", M.lift_s(self.depth_mm))
+            self.down, self.depth_mm, self._on_mouth = False, 0.0, False
+        self._travel(x, y, pocket.level, pocket_id)       # rises first if down at the last CAL_TOUCH (`_moves`)
+        self.at, self.at_station, self.over_pocket, self.cal_down = pocket_id, False, False, True
+        fault, self._probe_fault = self._probe_fault, None
+        lim = M.LIMITS
+        start = self._tz(pocket.level)
+        lo = max(start - lim.plunge - lim.touch_over, P.Z_MIN_MM)
+        if fault == TRIGGERED_PRIOR:                     # the probe refuses at travel height: nothing more moves
+            self.cal_down = False
+            return self._probe_failed(TRIGGERED_PRIOR)
+        mx, my = self.misplaced.get(pocket_id, (0.0, 0.0))
+        inside = pocket.mouth_mm if pocket.lodged else len(pocket.stack) * P.CARD_THICKNESS_MM
+        height, _ = self.built.surface(pocket_id, x - (nx + mx), y - (ny + my), pocket.floor_mm + inside)
+        hit = round(P.travel_z(pocket.level) - P.LIFT_REACH_ABOVE_LEVEL_MM + height - P.POCKET_FLOOR_MM + self._bin_dz(pocket), 6)
+        trips = fault != NO_TRIGGER and not self._draw("no_trigger")
+        if trips and hit > start - 1e-9:                 # pressed already where the probe starts
+            self.cal_down = False
+            return self._probe_failed(TRIGGERED_PRIOR)
+        self.down = True
+        if not trips or hit < lo - 1e-9:
+            self.events.append(("no_trigger", pocket_id, ()))
+            self._charge("touch", M.find_s(start - lo))
+            self.depth_mm = round(start - lo, 6)
+            return self._probe_failed(NO_TRIGGER)
+        self._charge("touch", M.find_s(start - hit))
+        rise = M.touch_rise_mm(start - hit)
+        self._charge("touch", M.move_s(dz=rise) + M.touch_s(rise))
+        self.depth_mm = round(start - hit, 6)
+        self._surface_mm = hit - self._floor_z(pocket)
+        noise = self.params.touch_noise_mm
+        self.last_probe_z = round(hit + (self.rng.gauss(0, noise) if noise else 0.0), 4)
+        self.events.append(("cal_touch", pocket_id, ()))
+        return self.last_probe_z
+
+    def set_level_offset(self, level: int, dz: float) -> None:
+        """SET_LEVEL_OFFSET LEVEL=<n> DZ=<mm> (ICD-03 sections 1 and 5, machine.cfg; T-0131): raise (+) or lower (-) level
+        `n`'s travel height, and with it every touch's start and bound on that level. Kept across restarts, like the
+        pocket offsets. Works before HOME and after a probe error. A head waiting at that level's old travel height (in
+        the well or over a pocket) is moved to the new one; anywhere else on that level it stays where it is."""
+        self._command("set_level_offset")
+        if not 0 <= level < P.BLOCKS_HIGH:
+            raise MotionError("E_BAD_PARAMETER", "LEVEL")
+        if dz < P.LEVEL_DZ_MIN_MM - 1e-6 or dz > P.LEVEL_DZ_MAX_MM + 1e-6:
+            raise MotionError("E_BAD_PARAMETER", "DZ outside dz_min to dz_max")
+        old = self.level_dz.get(level, 0.0)
+        self.level_dz[level] = float(dz)
+        if self.level != level:
+            return
+        if self.homed and not self.probe_locked and not self.down and not self.at_station:
+            self._charge("lift", M.lift_s(abs(dz - old)))   # machine.cfg moves it to the new travel height
+        else:
+            self.depth_mm = round(self.depth_mm + dz - old, 6)   # the head stays: the same Z_motion against the new travel height
+
     def measure_wall(self) -> float | None:
         """MEASURE_WALL (proposed, ADR-0027 section 6; not in ICD-03 yet, fw T-0169): from the well, drive the cart right
         at the track's homing speed until its wall-end switch meets the striker in the end cap, then back to the well.
@@ -590,7 +699,7 @@ class Twin:
         if not 1 <= samples <= P.TOUCH_SAMPLES_MAX:
             raise MotionError("E_BAD_PARAMETER", "SAMPLES")
         pocket, lim = self.pockets[self.at], M.LIMITS
-        tz = P.travel_z(pocket.level)
+        tz = self._tz(pocket.level)                       # with the level's SET_LEVEL_OFFSET (T-0131)
         lo = tz - lim.plunge - lim.touch_over             # the bound: this level's empty storage floor, less the overtravel
         z = self.z_mm
         again = z < tz - 0.01                              # the head is already down: measure only
@@ -600,6 +709,7 @@ class Twin:
             if e < lo or e > tz:
                 raise MotionError("E_BAD_PARAMETER", "EXPECT outside this level's plunge")
             lo = max(lo, e - lim.touch_below)
+        lo = max(lo, P.Z_MIN_MM)                           # never past the lift's end: a bottom level set low (machine.cfg)
         if lo > start - 0.01:
             raise MotionError("E_BAD_PARAMETER", "EXPECT above the head")
         fault, self._probe_fault = self._probe_fault, None   # fail_next: past the refusals, the probe itself fails (T-0100)
@@ -649,7 +759,15 @@ class Twin:
         raise KlipperError(message)
 
     def _set_z(self, pocket: Pocket, z: float) -> None:
-        self.depth_mm = round(P.travel_z(pocket.level) - z, 6)
+        self.depth_mm = round(self._tz(pocket.level) - z, 6)
+
+    def _tz(self, level: int) -> float:
+        """Where the firmware puts `level`'s travel height: the drawing's plus its SET_LEVEL_OFFSET (ICD-03 section 5)."""
+        return round(P.travel_z(level) + self.level_dz.get(level, 0.0), 6)
+
+    def _bin_dz(self, pocket: Pocket) -> float:
+        """Ground truth: how far this pocket's bin (floor and wall tops) sits above the drawing (`as_built.py`)."""
+        return self.built.bin_dz.get((pocket.column, pocket.level), self.built.level_dz.get(pocket.level, 0.0))
 
     def _landing(self, pocket: Pocket) -> float:
         """The cup comes down from travel height: decide what it meets (ground truth), as a height above this pocket's
@@ -712,7 +830,7 @@ class Twin:
         if not self.down:
             return
         pocket = self.pockets[self.at]
-        self.down, self._on_mouth = False, False
+        self.down, self._on_mouth, self.cal_down = False, False, False
         self._charge("lift", M.lift_s(self.depth_mm))
         self.depth_mm = 0.0
         if self.trays.get(pocket.pocket_id, 0.0) >= P.TRAY_EJECT_MM / 2:    # the pile is outside the machine
@@ -742,7 +860,8 @@ class Twin:
         self.idle_s += seconds
         if self.idle_s < P.IDLE_TIMEOUT_S or self.pump or self._idle_fired or self.state != "ready":
             return
-        if self.homed and not self.down and not self.probe_locked:   # machine.cfg parks only a homed head that is up;
+        if self.homed and (not self.down or self.cal_down) and not self.probe_locked:   # machine.cfg parks a homed head that is up
+                                                        # or down at a CAL_TOUCH's trip;
             self.park()                                 # a shifted frame refuses PARK (T-0109). Resets idle_s, as Klipper's own PARK would
         self.lit, self.homed = False, False             # lights off and M84 whether or not it was homed (T-0100: machine.cfg [idle_timeout])
         self.events.append(("idle_off", self.at, ()))
@@ -751,7 +870,7 @@ class Twin:
     @property
     def z_mm(self) -> float:
         """Where the lift is, ICD-03's Z_motion: 0 at the home switch, negative below it."""
-        return round(P.travel_z(self.level) - self.depth_mm, 3)
+        return round(self._tz(self.level) - self.depth_mm, 3)
 
     def _vent(self) -> None:
         self.pump = False
@@ -818,8 +937,10 @@ class Twin:
 
     def _floor_z(self, pocket: Pocket) -> float:
         """Z_motion at which the empty cup trips on this pocket's floor (ICD-03 sections 2 and 5): its level's travel
-        height less the plunge, raised by a tray's floor. Bottom level, storage: -142.3."""
-        return round(P.travel_z(pocket.level) - P.LIFT_REACH_ABOVE_LEVEL_MM + pocket.floor_mm - P.POCKET_FLOOR_MM, 6)
+        height less the plunge, raised by a tray's floor. Bottom level, storage: -142.3. On a built wall (T-0131) it moves
+        with the bin's real height (ground truth); SET_LEVEL_OFFSET moves only the travel height, never the floor."""
+        return round(P.travel_z(pocket.level) - P.LIFT_REACH_ABOVE_LEVEL_MM + pocket.floor_mm - P.POCKET_FLOOR_MM
+                     + self._bin_dz(pocket), 6)
 
     def _command(self, name: str) -> None:
         """Every command: refused in shutdown, resets the idle clock, then any failure `fail_next` queued for it. Klipper
@@ -830,7 +951,7 @@ class Twin:
         queued = self._fail.get(name)
         if queued:
             error = queued.pop(0)
-            if name == "touch" and error in PROBE_MESSAGES:
+            if name in PROBE_COMMANDS and error in PROBE_MESSAGES:
                 self._probe_fault = error      # the touch checks its own refusals first, then fails at the probe
             else:
                 self._inject(name, error)
@@ -852,6 +973,9 @@ class Twin:
         behind `movetime.RULE_LINE_Y_MM` (the travel rule, ADR-0016 Amendment 1). `path` keeps the corners for the
         demo and the collision sweep, which replay them; `carry_track_ys` the cup's Y at every track or lift move made
         with the pump on (ground truth, for the rule's test)."""
+        if self.down:                                    # only after a CAL_TOUCH (`_need_ready_to_travel`): _GOTO rises first
+            self._charge("lift", M.lift_s(self.depth_mm))
+            self.down, self.cal_down, self.depth_mm, self._on_mouth = False, False, 0.0, False
         here = (self.x_mm, self.y_mm, self.level)
         self.path = M.travel_path(here, to, carrying=self.pump)
         for kind, seconds in M.travel_segments(here, to, carrying=self.pump):
@@ -868,7 +992,7 @@ class Twin:
     def _need_ready_to_travel(self) -> None:
         if not self.homed or self.probe_locked:
             raise MotionError("E_NOT_HOMED")
-        if self.down:
+        if self.down and not self.cal_down:              # after a CAL_TOUCH the travel rises by itself (machine.cfg `at` 4)
             raise MotionError("E_HEAD_DOWN", "LIFT before travelling")
 
     def _check_reach(self) -> None:

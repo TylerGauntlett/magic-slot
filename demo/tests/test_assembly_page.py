@@ -194,15 +194,30 @@ def test_the_page_draws_every_placed_instance_and_drops_a_deleted_part(tmp_path,
     assert at["union"][:2] == pytest.approx([cx, cy], abs=0.2)
     assert at["mount"][2] + 3.0 == pytest.approx(lip + build.P.HEAD_DROP_MM, abs=0.02)
     assert at["post"][2] == pytest.approx(lip + 2.0, abs=0.02) and at["union"][2] == pytest.approx(lip + 2.0, abs=0.02)
-    # a motor's shaft has turned by the twin's travel on its axis over the firmware's travel per turn, about its own axis (ADR-0026)
-    for inst in (i for i in placed if i.get("turns")):
+    # a motor's shaft has turned by the twin's travel on its axis over the firmware's travel per turn, about its own axis
+    # (ADR-0026), in the direction it states. Checked in a frame where all three axes are away from park, so a shaft that
+    # never turned cannot pass on X, Y or Z (T-0134)
+    k = page.evaluate("""(() => { for (let i = 0; i < F.length; i++) { go(i, true); applyPose(to);
+        const d = [to.x - PARK.x, to.y - PARK.y, to.z - PARK.z];
+        if (['X', 'Y', 'Z'].every(a => Math.abs(AXIS[a][0] * d[0] + AXIS[a][1] * d[1] + AXIS[a][2] * d[2]) > 1)) return i; }
+        return -1; })()""")
+    assert k >= 0, "no frame of the session moves all three axes away from park"
+    shafts = [i for i in placed if i.get("turns")]
+    assert {i["turns"]["with"] for i in shafts} == {"X", "Y", "Z"}
+    for inst in shafts:
+        sense = inst["turns"]["sense"]
+        assert sense["positive_travel"] in ("clockwise", "counter-clockwise") and sense["seen_from"] and "[assumed]" in sense["tag"]
+        up = page.evaluate(f"""(() => {{ const m = instById['{inst['id']}'], b = new THREE.Box3().setFromObject(m),
+            body = new THREE.Box3().setFromObject(instById['{inst['id'][:-6]}']); return b.max.y > body.max.y; }})()""")
+        assert sense["positive_travel"] == ("counter-clockwise" if up else "clockwise"), inst["id"]   # about +z, seen from the tip
+    for inst in shafts:
         got = page.evaluate(f"""(() => {{ const m = instById['{inst['id']}'], t = m.userData.inst.turns, dir = AXIS[t.with];
             const d = [to.x - PARK.x, to.y - PARK.y, to.z - PARK.z], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2];
             const want = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 2 * Math.PI * s / t.mm_per_turn);
             const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()), body = new THREE.Box3().setFromObject(instById['{inst['id'][:-6]}']).getCenter(new THREE.Vector3());
             return [Math.abs(m.quaternion.dot(want)), c.x - body.x, c.z - body.z, s]; }})()""")
         assert got[0] == pytest.approx(1.0, abs=1e-6) and abs(got[1]) < 0.3 and abs(got[2]) < 0.3, inst["id"]   # still on its motor's axis
-        assert inst["turns"]["with"] != "X" or abs(got[3]) > 1.0                # the track has moved in this frame
+        assert abs(got[3]) > 1.0, inst["id"]                                  # its axis has moved in this frame: X, Y and Z alike
     # the tray the twin ejected is out by the twin's distance, along the manifest's tray axis
     out = page.evaluate("""(() => { go(F.length - 1, true); applyPose(to); const t = trays[DATA.stats.output]; return t.mesh.position.z - t.mesh.userData.home.z; })()""")
     assert out == pytest.approx(build.P.TRAY_EJECT_MM)

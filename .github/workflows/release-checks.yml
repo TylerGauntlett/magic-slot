@@ -51,7 +51,11 @@ jobs:
           if before is None:
               print("no baseline on the base branch yet; nothing to compare")
               raise SystemExit(0)
-          up = {k: (before.get(k), v) for k, v in now.items() if before.get(k) is not None and v > before[k]}
+          def rose(old, new):   # a count may not rise; a set (unknown IDs, T-0138) may not gain a member
+              if isinstance(new, set):
+                  return bool(new - old) if isinstance(old, set) else len(new) > old
+              return new > old
+          up = {k: (before.get(k), v) for k, v in now.items() if before.get(k) is not None and rose(before[k], v)}
           print(f"baseline before {before}, now {now}")
           if up:
               raise SystemExit(f"::error::the release-check baseline rose: {up}; fix the release instead")
