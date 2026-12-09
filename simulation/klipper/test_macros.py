@@ -33,6 +33,11 @@ MOUTH = PARAMS["POCKET_MOUTH_MM"]
 # The fastest the cup may meet anything with its switch live: the fastest touch speed B-002 step 11 tries (TH-H2), so
 # the bench exercises the switch and the lift's stop at it [assumed until B-002] (T-0137).
 STRIKE_MAX = 20.0
+# The carried-card travel rule (ADR-0016 Amendment 1, ICD-03 section 4): with the pump on, the track moves and the lift
+# changes level only with the cup at or behind this motion Y. Taken from the twin, the one statement of the path (T-0123).
+sys.path.insert(0, str(ROOT / "simulation" / "twin"))
+import movetime as MT  # noqa: E402
+RULE_LINE = MT.RULE_LINE_Y_MM
 
 
 class Refused(Exception):
@@ -95,6 +100,7 @@ class Machine:
         self.switch_dead = False                        # the cup switch never trips (stuck open): finding T-0072's case
         self.last_probe_z = None                        # Klipper's probe.last_probe_position.z, in the frame of the moment
         self.trace = []                                 # primitive commands, in the order executed
+        self.corners = []                               # (x, y, level) after each move that moved X or Y or changed level
 
     # --- geometry of the real thing (ADR-0016, ICD-01), in the motion frame ---
     def ceiling(self, level):
@@ -113,6 +119,13 @@ class Machine:
             if self.ceiling(level) - self.c["pitch_z"] < self.phys("z") <= self.ceiling(level) + EPS:
                 return level
         raise Crash("lift outside the mast: z=%.2f" % self.phys("z"))
+
+    def level_at(self, z):
+        """Which level's headroom a physical lift height is in (None outside the mast)."""
+        for level in range(self.c["levels"]):
+            if self.ceiling(level) - self.c["pitch_z"] < z <= self.ceiling(level) + EPS:
+                return level
+        return None
 
     def in_well(self):
         return abs(self.phys("x")) < EPS
@@ -224,6 +237,12 @@ class Machine:
         if "x" in moving or "y" in moving:
             assert "z" not in moving, "a diagonal move in Z: not used, not modelled"
             self.check_sideways("G1 " + str(target))
+        lvl0, lvl1 = self.level_at(self.phys("z")), self.level_at(new["z"] + self.err["z"])
+        if self.pins["pump"] and ("x" in moving or lvl0 != lvl1):
+            y0, y1 = self.phys("y"), new["y"] + self.err["y"]
+            if max(y0, y1) > RULE_LINE + 1e-6:
+                raise Crash("the %s moved with the pump on and the cup at Y %.2f, forward of the rule's line %.2f"
+                            % ("track" if "x" in moving else "lift", max(y0, y1), RULE_LINE))
         if "z" in moving:
             level, znew = self.phys_level(), new["z"] + self.err["z"]
             if self.c["at"] == 2 and znew < self.phys("z"):
@@ -239,6 +258,8 @@ class Machine:
                     raise Crash("lift driven into the ceiling of level %d away from the well" % level)
                 if znew < self.travel(level) - self.c["plunge"] - 2.0 - EPS:
                     raise Crash("head driven through the floor of level %d" % level)
+        if moving and ("x" in moving or "y" in moving or lvl0 != lvl1):
+            self.corners.append((new["x"] + self.err["x"], new["y"] + self.err["y"], lvl1))
         self.pos = new
 
     def probe(self, speed):
@@ -731,6 +752,90 @@ def test_touch_with_a_bad_expect_is_refused_and_moves_nothing():
     m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
     for bad in (5.0, -1.0 + 0.5, floor_of(m, 1) - m.c["touch_over"] - 0.1, -150.0):
         expect_refusal(m, "TOUCH EXPECT=%.2f" % bad, "E_BAD_PARAMETER")
+
+
+# ---- T-0122: the carried-card travel rule ---------------------------------------------------------------------
+
+def where(m):
+    return (m.phys("x"), m.phys("y"), m.phys_level())
+
+
+def path_of(m, line):
+    """The corners one command makes, start first, as movetime.travel_path writes them."""
+    start = where(m)
+    m.corners = []
+    m.send(line)
+    pts = [start] + m.corners
+    return [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
+
+
+def same(a, b):
+    return len(a) == len(b) and all(abs(p - q) < 1e-6 for u, v in zip(a, b) for p, q in zip(u, v))
+
+
+def test_carried_travels_keep_the_rule_and_take_the_twins_corners():
+    """Every pocket to every pocket (station and trays included, 36 x 36), GOTO_STATION and PARK from every pocket,
+    with the pump on and off: the model crashes on any track or level move with a held card forward of the line, and
+    the corners must be movetime.travel_path's (the twin's, T-0123)."""
+    n = 0
+    for pump in (False, True):
+        m = Machine()
+        m.send("HOME")
+        if pump:
+            m.send("GRIP")
+        ids = range(1, 2 * m.c["cols"] * m.c["levels"] + 1)
+        for a in ids:
+            for b in ids:
+                m.send("GOTO_POCKET POCKET=%d" % a)
+                start = where(m)
+                got = path_of(m, "GOTO_POCKET POCKET=%d" % b)
+                want = MT.travel_path(start, where(m), carrying=pump)
+                assert same(got, want), (pump, a, b, got, want)
+                n += 1
+            for cmd in ("GOTO_STATION", "PARK"):
+                m.send("GOTO_POCKET POCKET=%d" % a)
+                start = where(m)
+                got = path_of(m, cmd)
+                end = where(m)
+                if cmd == "PARK":
+                    assert (end[0], end[1], end[2]) == (0.0, start[1], m.c["levels"] - 1), (pump, a, end)
+                assert same(got, MT.travel_path(start, end, carrying=pump)), (pump, a, cmd, got)
+                n += 1
+    return n, 0
+
+
+def test_a_carried_card_is_drawn_back_and_an_empty_head_is_not():
+    m = Machine()
+    for line in ("HOME", "GOTO_POCKET POCKET=10", "GRIP"):
+        m.send(line)
+    assert path_of(m, "GOTO_POCKET POCKET=14") == [(73.0, 107.0, 0), (73.0, 10.0, 0), (361.0, 10.0, 0), (361.0, 107.0, 0)]
+    assert path_of(m, "GOTO_POCKET POCKET=32") == [(361.0, 107.0, 0), (361.0, 10.0, 0), (0.0, 10.0, 0), (0.0, 10.0, 1),
+                                                   (361.0, 10.0, 1), (361.0, 107.0, 1)]
+    assert path_of(m, "PARK") == [(361.0, 107.0, 1), (361.0, 10.0, 1), (0.0, 10.0, 1), (0.0, 107.0, 1)]
+    m.send("RELEASE")
+    m.send("GOTO_POCKET POCKET=14")
+    assert path_of(m, "GOTO_POCKET POCKET=10") == [(361.0, 107.0, 0), (73.0, 107.0, 0)]
+
+
+def test_without_the_rule_a_carried_card_would_cross_the_webs():
+    """The check bites: with the line moved out of reach (rule_slack 1000) the macros carry the card along the front
+    row, and the model must report it."""
+    m = Machine()
+    for line in ("HOME", "GOTO_POCKET POCKET=10", "GRIP"):
+        m.send(line)
+    m.c["rule_slack"] = 1000.0
+    try:
+        m.send("GOTO_POCKET POCKET=14")
+    except Crash as e:
+        assert "forward of the rule's line" in str(e)
+        return
+    raise AssertionError("a card carried along the front row was not caught")
+
+
+def test_the_rule_line_is_the_twins():
+    c = Machine().c
+    assert abs(c["y0"] - MT.REAR_ROW_Y_MM) < 1e-9 and abs(c["rule_slack"] - MT.RULE_SLACK_MM) < 1e-9
+    assert abs(c["y0"] + c["rule_slack"] - RULE_LINE) < 1e-9
 
 
 if __name__ == "__main__":

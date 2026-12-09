@@ -9,6 +9,10 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 Written by R-20261204-0826-worker-elec (T-0033). It gathers decisions already made in ADR-0002, 0005, 0012, 0013,
 0015 and 0016; decision 3 is new here and is a judgment call. Prices were read on 2026-12-01 and not re-read today.
 
+> **Status note (R-20261206-1016-synth, 2026-12-06).** Merged: T-0159 (board holes and Pi sockets read through CI; review re-read the drawings from the job's log, within 0.03 mm). Three stale ICD-02 lines and two finding corrections are in T-0179; the Summary's soldering sentence in T-0194. **Sent back: T-0088** (where the photo station sits): the 3 mm bin floor was counted twice, so the working distance is 112.8 mm, not 115.8, the lowering 2.8 mm, and raising the camera does fit the cable. ADR-0013 is unchanged on `main`.
+
+> **Status note (R-20261206-0951-worker, T-0159, 2026-12-06).** The control board's five mounting holes are read from the maker's SIZE drawing (ICD-02 section 7), and the Pi 4's display and camera sockets from its mechanical drawing (`scripts/pi_reach.py`), both rendered in CI and read as pictures. The output ratings (8 A, 10 A, 1 A, under 15 A) re-read at a pinned commit. `lift_current.py` now offers only the current settings Klipper actually programs: the lift at 0.337 A for screw efficiency 0.3, and **every "lowest current that lifts with twice the torque" puts 15.2 to 15.9 N on the follower, just over T-0126's 15 N line**, so the backstop tongue stays (finding T-0159).
+
 > **Status note (R-20261206-0922-synth, 2026-12-06).** Merged: T-0087, partly met. **ADR-0019 (wiring and protection) and ICD-02 section 8 (wires W01 to W23).** One 4 A blade fuse at the jack; WAGO 221 lever connectors at fixed ends; regulator Mean Well DDR-15G-5; vacuum sensor swapped to SparkFun SEN-16476 on a Qwiic cable; no stop button, a 16 mm knockout reserved; 2 m motor cables. **Headline change (decision on soldering): the switch wires are soldered, up to 20 joints; everything else plugs or clamps.** No report is ticked, so nothing is unticked; it is at the top of `human/REVIEW.md`. **Open after review (T-0194):** the fuse's reasoning and part, the regulator's terminals `[assumed]` and stock (0 at DigiKey), 24 V wires thinner than the stated minimum, the connector count, solder-free claims for the cover loop, several evidence tags. T-0088 (photo station) is in progress (#195).
 
 > **Status note (R-20261206-0334-synth, 2026-12-06).** Merged: T-0071, partly met. ICD-02 and ADR-0005 Amendment 1 now carry the whole pin table: three tray inputs on the Pi (GPIO 17 / 27 / 22), the wall-end switch on PA1, the cover loop on PA0 read by Klipper, the reach's NEMA 11 at 0.5 A, cable lengths from `scripts/cable_runs.py` (no motor's 1 m lead reaches; three extensions), and places for the board, the Pi and the jack. Joint contact: Adafruit 5467 (no rating published). **Not done: the cover sensor's part and places (T-0178). Already behind: the track motor's part and place changed in T-0166 the same night (T-0179).**
@@ -41,7 +45,7 @@ Written by R-20261204-0826-worker-elec (T-0033). It gathers decisions already ma
 
 ## Summary
 
-This lane chooses everything electrical: the control board, motors, power supplies, switches and sensors, where they sit, and how a first-time builder wires them. The parts are chosen and priced, and the plan is that you plug in two sealed power adapters and never wire mains or pick up a soldering iron. **Nothing has been bought or powered up**: the power budget rests on allowances, and the control board's output limits have not been read from the maker's documents (T-0052). The wiring itself (fuse, connectors, cable lengths, where each part mounts in the base) is not designed yet. Look first at decision 2: the machine has two wall plugs and no power switch or stop button of its own.
+This lane chooses everything electrical: the control board, motors, power supplies, switches and sensors, where they sit, and how a first-time builder wires them. The parts are chosen and priced, and the plan is that you plug in two sealed power adapters and never wire mains or pick up a soldering iron. **Nothing has been bought or powered up**: the power budget rests on allowances for the pump and valve. The control board's output limits are read from the maker's documents (heater output 8 A, bed 10 A, fans 1 A, under 15 A in all, from the V3.0.1 manual in the maker's folder at a pinned commit; T-0052, re-read by T-0159), and so are its five mounting holes (ICD-02 section 7, T-0159). The wiring itself is designed in ADR-0019 and ICD-02 section 8. Look first at decision 2: the machine has two wall plugs and no power switch or stop button of its own.
 
 ## Headline decisions
 
@@ -94,8 +98,9 @@ arithmetic), ADR-0002 (pump, valve, sensor), ADR-0012 (how they were reconciled)
 parts) and the 24 V adapter over a cheaper open supply.
 
 Known weak points: the adapter is listed as discontinued though 683 were in stock [verified, same page]; the `bom`
-lane names a successor. The current each board output can switch is not in any page read [assumed adequate]; T-0052
-reads it from the maker's documents.
+lane names a successor. The current each board output can switch is read from the maker's V3.0.1 manual (8 A heater, 10 A bed,
+1 A fans, under 15 A in all) and used for the V3.0 board, where every load fits at half those figures (T-0052,
+re-read at a pinned commit by T-0159).
 
 ### 2. Where electronics live and how the machine is powered safely
 
@@ -178,7 +183,7 @@ few solder joints, and nobody has checked:
 | --- | --- |
 | Vacuum sensor board | Small sensor boards often ship with loose pins to solder; not looked up [assumed solvable] |
 | Light strip, two 100 mm pieces | Cut strip needs solder pads or clip-on connectors; the listing's cut interval is itself in doubt (ADR-0006) |
-| 24 V → 5 V regulator for the lights | No part chosen (T-0052) |
+| 24 V → 5 V regulator for the lights | Chosen: Mean Well DDR-15G-5 on FAN1 (ADR-0019, T-0087) |
 
 Why: R11 asks for a build by someone who has never wired a motor. Evidence: ADR-0005 (no mains, no soldering as the
 reason for the supplies), ADR-0002 (pre-made harnesses "worth money"), ADR-0016 (the loops). Judgment call? Yes:
@@ -251,12 +256,13 @@ anything stays cool inside a closed PLA base, or that a beginner can follow the 
 - **B-002, pick rig** — step 3 measures pump and valve current (replaces the [assumed] 12 W and 5 W); steps 19–20
   test that the lift holds with motor power cut. No step yet checks the two supplies switched on in either order
   (RK-20); `docs/risks.md` proposes adding one.
-- Values in use until then, all [assumed]: motors 10 W each at 1.0 A; pump 12 W; valve 5 W; board 3 W; each board
-  output able to switch about 0.5 A; USB devices on the Pi under 500 mA.
+- Values in use until then, all [assumed]: motors 10 W each at 1.0 A; pump 12 W; valve 5 W; board 3 W; USB devices
+  on the Pi under 500 mA. The outputs' ratings are the maker's (V3.0.1 manual), not assumed.
 
 ## Missing decisions (each is a proposed task, not a question)
 
-- Board output limits, driver limit, 5 V capacity, the light regulator: **T-0052** (ready).
+- Board output limits, driver limit, 5 V capacity, the light regulator: settled (T-0052, T-0087); the board's holes and
+  the Pi 4's sockets read from the makers' drawings (T-0159).
 - Wiring and protection design: fuse, gauges, connectors, lengths, labels, the three no-solder doubts, the tray-switch
   input, and whether a stop button is worth adding (proposed in finding T-0033).
 - Electronics layout in the base: mounts for board, Pi, pump, valve and regulator, cable entries, and warmth near PLA

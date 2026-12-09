@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""The control board's pin file against ICD-02 and the board itself (T-0099).
+
+    python3 simulation/klipper/check_pins.py                       # ICD-02 and the pin files only (no Klipper needed)
+    python3 simulation/klipper/check_pins.py --klipper-cfg K.cfg --dict D.dict
+                                                                   # also against Klipper's own config for the board
+                                                                   # and the board build's data dictionary
+    python3 simulation/klipper/check_pins.py --self-test           # each check must catch its own broken pin file
+
+Exit 0 only if every check holds. What it checks:
+
+ 1. ICD-02 section 2 names each board pin once: no pin in two rows (spares included).
+ 2. Every pin ICD-02 assigns to a job is in the real pin file (`config/mcu-skr-mini-e3-v3.cfg`) once and only once.
+ 3. No pin ICD-02 lists as spare is used, and no alias is on a pin ICD-02 does not list, except a motor socket's own
+    direction and enable pins and the drivers' UART, which ICD-02 leaves implied (taken from Klipper's config, 5).
+ 4. The Linux-process pin file defines the same alias names, and every alias machine.cfg uses is defined.
+ 5. With --klipper-cfg (Klipper's config/generic-bigtreetech-skr-mini-e3-v3.0.cfg at the pinned tag): each motor's
+    step, direction and enable pins, its endstop pin, its driver's UART pins and address are the ones Klipper gives
+    for the socket whose step pin ICD-02 names. Inversion (`!`) is the machine's to choose and is ignored.
+ 6. With --dict (the data dictionary of the board's firmware build): every pin in the pin file exists on the
+    processor. Klipper itself only checks the pins a section uses, so an alias nobody uses yet (COVER, WALL_END
+    until T-0122 and T-0169) would otherwise go unchecked.
+"""
+import argparse
+import os
+import re
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+ICD02 = os.path.join(ROOT, "docs", "interfaces", "ICD-02-electrical.md")
+CFG = os.path.join(HERE, "config")
+REAL = os.path.join(CFG, "mcu-skr-mini-e3-v3.cfg")
+LINUX = os.path.join(CFG, "mcu-linux.cfg")
+MACHINE = os.path.join(CFG, "machine.cfg")
+
+PIN = re.compile(r"\bP[A-F]\d{1,2}\b")
+STEPPERS = ("stepper_x", "stepper_y", "stepper_z", "extruder")
+
+
+def icd02_pins(path):
+    """Section 2's table -> ({pin: function} assigned, {pin: function} spare, [problems])."""
+    text = open(path, encoding="utf-8").read()
+    m = re.search(r"^### 2\..*?$(.*?)^### 3\.", text, re.S | re.M)
+    if not m:
+        return {}, {}, ["ICD-02 has no section 2 table"]
+    used, spare, seen, problems = {}, {}, {}, []
+    for line in m.group(1).splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or cells[0] in ("Function", "---") or set(cells[0]) <= set("- "):
+            continue
+        func = re.sub(r"\*\*|`", "", cells[0]).split(",")[0].split(" (")[0].strip()
+        pins = PIN.findall(cells[2].split("(")[0] if "Spare" not in cells[0] else cells[2])
+        for p in pins:
+            if p in seen:
+                problems.append(f"ICD-02 section 2 names {p} twice: '{seen[p]}' and '{func}'")
+            seen[p] = func
+            (spare if func.lower().startswith("spare") else used)[p] = func
+    return used, spare, problems
+
+
+def read_cfg(path):
+    """A Klipper config file -> {section: {option: value}} (continuation lines joined; comments dropped)."""
+    out, sec, key = {}, None, None
+    for raw in open(path, encoding="utf-8"):
+        line = raw.split("#")[0].rstrip()
+        if not line.strip():
+            continue
+        if line.startswith("["):
+            sec, key = line.strip()[1:-1], None
+            out.setdefault(sec, {})
+        elif line[0].isspace() and key:
+            out[sec][key] += " " + line.strip()
+        elif ":" in line and sec is not None:
+            key, val = line.split(":", 1)
+            key = key.strip()
+            out[sec][key] = val.strip()
+    return out
+
+
+def aliases(cfg):
+    pairs = cfg.get("board_pins", {}).get("aliases", "")
+    out, dup = {}, []
+    for item in pairs.split(","):
+        if "=" in item:
+            name, pin = (s.strip() for s in item.split("=", 1))
+            if name in out:
+                dup.append(name)
+            out[name] = pin
+    return out, dup
+
+
+def bare(pin):
+    return pin.strip().lstrip("^~!").strip()
+
+
+def check(icd=ICD02, real=REAL, linux=LINUX, machine=MACHINE, klipper_cfg=None, dictionary=None):
+    problems = []
+    used, spare, p = icd02_pins(icd)
+    problems += p
+    rcfg = read_cfg(real)
+    ral, dup = aliases(rcfg)
+    problems += [f"{os.path.basename(real)}: alias {n} defined twice" for n in dup]
+    lal, dup = aliases(read_cfg(linux))
+    problems += [f"{os.path.basename(linux)}: alias {n} defined twice" for n in dup]
+
+    # 2. Every assigned ICD-02 pin once and only once among the real aliases.
+    by_pin = {}
+    for name, pin in ral.items():
+        by_pin.setdefault(pin, []).append(name)
+    for pin, names in sorted(by_pin.items()):
+        if len(names) > 1:
+            problems.append(f"pin {pin} is aliased {len(names)} times: {', '.join(names)}")
+    for pin, func in sorted(used.items()):
+        if pin not in by_pin:
+            problems.append(f"ICD-02 assigns {pin} ({func}) but the pin file has no alias on it")
+
+    # 5 (first half). Companion pins from Klipper's own config, keyed by the socket's step pin.
+    companions, tmc_stock = set(), {}
+    if klipper_cfg:
+        k = read_cfg(klipper_cfg)
+        for s in STEPPERS:
+            if s in k:
+                tmc_stock[bare(k[s]["step_pin"])] = (s, k[s], k.get(f"tmc2209 {s}", {}))
+        for step, (s, sec, tmc) in tmc_stock.items():
+            if step not in used:
+                continue
+            companions |= {bare(sec["dir_pin"]), bare(sec["enable_pin"])}
+            companions |= {bare(tmc.get("uart_pin", "")), bare(tmc.get("tx_pin", ""))} - {""}
+    else:
+        # Without Klipper's config: allow the STEP's own DIR and ENABLE aliases and the UART pins, unchecked.
+        for name, pin in ral.items():
+            if re.match(r"[XYZ]_(DIR|ENABLE)$", name):
+                companions.add(pin)
+        for sec, opts in rcfg.items():
+            if sec.startswith("tmc2209"):
+                companions |= {bare(opts.get("uart_pin", "")), bare(opts.get("tx_pin", ""))} - {""}
+
+    # 3. Nothing on a spare pin; nothing on a pin ICD-02 does not list (beyond the companions).
+    for name, pin in sorted(ral.items()):
+        if pin in spare:
+            problems.append(f"alias {name}={pin} is on a pin ICD-02 lists as spare ({spare[pin]})")
+        elif pin not in used and pin not in companions:
+            problems.append(f"alias {name}={pin} is on a pin ICD-02 section 2 does not list")
+    for sec, opts in rcfg.items():
+        for opt in ("uart_pin", "tx_pin"):
+            if opt in opts and bare(opts[opt]) in spare:
+                problems.append(f"[{sec}] {opt} {opts[opt]} is on a pin ICD-02 lists as spare")
+
+    # 4. Same names for both controllers; every name machine.cfg uses is defined.
+    for n in sorted(set(ral) ^ set(lal)):
+        problems.append(f"alias {n} is in only one of the pin files ({'real' if n in ral else 'Linux'})")
+    mtext = open(machine, encoding="utf-8").read()
+    for n in sorted(set(re.findall(r"^\s*(?:\w+_)?pin:\s*[\^~!]*([A-Z][A-Z0-9_]+)\s*$", mtext, re.M))):
+        if n not in ral:
+            problems.append(f"machine.cfg uses pin name {n}, which the real pin file does not define")
+
+    # 5 (second half). Each motor alias is the pin Klipper's config gives for the socket ICD-02 names.
+    if klipper_cfg:
+        for axis, sname in (("X", "stepper_x"), ("Y", "stepper_y"), ("Z", "stepper_z")):
+            step = ral.get(f"{axis}_STEP")
+            if step not in tmc_stock:
+                problems.append(f"{axis}_STEP={step} is no motor socket's step pin in Klipper's config")
+                continue
+            ksec, kopts, ktmc = tmc_stock[step]
+            for opt, alias in (("dir_pin", "DIR"), ("enable_pin", "ENABLE")):
+                if ral.get(f"{axis}_{alias}") != bare(kopts[opt]):
+                    problems.append(f"{axis}_{alias}={ral.get(f'{axis}_{alias}')} but Klipper's [{ksec}] has {opt} {kopts[opt]}")
+            ours = rcfg.get(f"tmc2209 {sname}", {})
+            for opt in ("uart_pin", "tx_pin", "uart_address"):
+                if bare(ours.get(opt, "")) != bare(ktmc.get(opt, "?")):
+                    problems.append(f"[tmc2209 {sname}] {opt} {ours.get(opt)} but Klipper's [tmc2209 {ksec}] has {ktmc.get(opt)}")
+            stop = ral.get(f"{axis}_STOP")
+            kstop = bare(kopts.get("endstop_pin", ""))
+            if ksec != "extruder" and stop != kstop:
+                problems.append(f"{axis}_STOP={stop} but Klipper's [{ksec}] endstop is {kstop}")
+
+    # 6. Every pin exists on the processor the firmware was built for.
+    if dictionary:
+        import json
+        enum = json.load(open(dictionary))["enumerations"]["pin"]
+        valid = set()
+        for name, v in enum.items():
+            if isinstance(v, list):
+                port, start = re.match(r"(\D+)(\d+)$", name).groups()
+                valid |= {f"{port}{int(start) + i}" for i in range(v[1])}
+            else:
+                valid.add(name)
+        pins = set(ral.values())
+        for sec, opts in rcfg.items():
+            pins |= {bare(opts[o]) for o in ("uart_pin", "tx_pin") if o in opts}
+        for pin in sorted(pins):
+            if pin not in valid:
+                problems.append(f"pin {pin} is not a pin of the board's processor (data dictionary)")
+    return problems, used, ral
+
+
+def self_test(args):
+    """Each check must reject its own broken copy of the files; the real files must pass."""
+    base, _, _ = check(klipper_cfg=args.klipper_cfg, dictionary=args.dict)
+    if base:
+        print("self-test: the real files fail, fix them first")
+        return 1
+    real = open(REAL, encoding="utf-8").read()
+    icd = open(ICD02, encoding="utf-8").read()
+    cases = [  # (what, file, old, new, needs, a word the right check's message holds)
+        ("pin missing", "real", "COVER=PA0, ", "", None, "has no alias on it"),
+        ("pin twice", "real", "LIGHTS=PC7", "LIGHTS=PC6", None, "aliased 2 times"),
+        ("spare pin used", "real", "LIGHTS=PC7", "LIGHTS=PB15", None, "lists as spare"),
+        ("pin not in ICD-02", "real", "WALL_END=PA1", "WALL_END=PA2", None, "does not list"),
+        ("unknown pin", "real", "WALL_END=PA1", "WALL_END=PF15, SPARE=PG3", "dict", "not a pin of the board"),
+        ("wrong socket companion", "real", "X_ENABLE=PB14", "X_ENABLE=PB4", "klipper", "Klipper's [stepper_x] has enable_pin"),
+        ("wrong driver address", "real", "uart_address: 2", "uart_address: 3", "klipper", "uart_address"),
+        ("name only in one pin file", "real", "WALL_END=PA1", "WALL_END=PA1, EXTRA=PA1", None, "only one of the pin files"),
+        ("ICD-02 row twice", "icd", "| Spare inputs | THB socket; EXP1 header | PC4;", "| Spare inputs | THB socket; EXP1 header | PC7;", None, "names PC7 twice"),
+    ]
+    bad = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for what, which, old, new, needs, word in cases:
+            if (needs == "dict" and not args.dict) or (needs == "klipper" and not args.klipper_cfg):
+                print(f"skip   {what} (needs --{'dict' if needs == 'dict' else 'klipper-cfg'})")
+                continue
+            src = real if which == "real" else icd
+            if src.count(old) != 1:
+                print(f"FAIL   {what}: cannot find '{old}' once to break")
+                bad = 1
+                continue
+            path = os.path.join(tmp, "broken")
+            open(path, "w", encoding="utf-8").write(src.replace(old, new))
+            kw = {"real": path} if which == "real" else {"icd": path}
+            got, _, _ = check(klipper_cfg=args.klipper_cfg, dictionary=args.dict, **kw)
+            hit = [g for g in got if word in g]
+            print(f"{'caught' if hit else 'FAIL  '} {what}: {hit[0] if hit else (got or ['accepted'])[0]}")
+            bad |= not hit
+    return bad
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--klipper-cfg", help="Klipper's config/generic-bigtreetech-skr-mini-e3-v3.0.cfg at the pinned tag")
+    ap.add_argument("--dict", help="the board firmware build's data dictionary (klipper.dict)")
+    ap.add_argument("--self-test", action="store_true")
+    args = ap.parse_args()
+    if args.self_test:
+        sys.exit(self_test(args))
+    problems, used, ral = check(klipper_cfg=args.klipper_cfg, dictionary=args.dict)
+    for p in problems:
+        print("FAIL:", p)
+    if problems:
+        sys.exit(1)
+    extra = [x for x, y in (("Klipper's config", args.klipper_cfg), ("the data dictionary", args.dict)) if y]
+    print(f"ok: {len(used)} ICD-02 pins each in the pin file once; {len(ral)} aliases"
+          + (f"; checked against {' and '.join(extra)}" if extra else ""))
+
+
+if __name__ == "__main__":
+    main()

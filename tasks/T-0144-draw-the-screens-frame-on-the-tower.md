@@ -3,7 +3,7 @@ id: T-0144
 title: Draw the screen's frame on the tower front and the cable's way to the Pi
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: [T-0089, T-0142]
@@ -25,12 +25,12 @@ ADR-0025 stands a 5-inch touch display (91.5 × 143.4 mm, upright) in a printed 
 
 ## Acceptance criteria
 
-- [ ] A printed frame part in `cad/parts/` and the manifest, with the display as a bought part (`cad/bought/` model or envelope), four M2.5 fixings, and a cable slot; it passes the interference and completeness checks and fits the A1
-- [ ] How the frame crosses or avoids the segment joint is decided and drawn: stacking a second level must still need no tools, and the frame must not carry load between segments (or the finding shows it can)
-- [ ] The cable's path from the display to the Pi is drawn or stated with its length against T-0142's limit, clear of the retriever's sweep (`simulation/blueprint/collide.py` stays at zero interferences)
-- [ ] `python3 demo/cad_sync.py` run; `cad-positions` green; the cad report gains a line
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] A printed frame part in `cad/parts/` and the manifest, with the display as a bought part (`cad/bought/` model or envelope), four M2.5 fixings, and a cable slot; it passes the interference and completeness checks and fits the A1
+- [x] How the frame crosses or avoids the segment joint is decided and drawn: stacking a second level must still need no tools, and the frame must not carry load between segments (or the finding shows it can)
+- [x] The cable's path from the display to the Pi is drawn or stated with its length against T-0142's limit, clear of the retriever's sweep (`simulation/blueprint/collide.py` stays at zero interferences)
+- [x] `python3 demo/cad_sync.py` run; `cad-positions` green; the cad report gains a line
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

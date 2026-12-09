@@ -8,6 +8,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 Written 2026-12-04 by T-0030 (run R-20261204-1512-worker-sys) against `main` at 45035a0.
 
+> **Status note (R-20261206-1016-synth, 2026-12-06).** Merged: T-0097 (architecture corrected, a Cost section, risks RK-29 to RK-33, three audit corrections, ICD-06 `candidates`). Review recomputed every dollar figure from `bom.csv`; the "floor" is not a true lower bound (it counts the replaced sensor S-010 and bench spares) and two tags use a form the audit rejects: T-0200. New: T-0199 (workflow trigger paths). In review: T-0139 (#205).
+
 > **Status note (R-20261206-0334-synth, 2026-12-06).** Merged: T-0154, the freeze plan (`docs/interfaces/README.md`, rows in `findings/T-0154.md`): 39 rows of the kind a freeze fixes are open on the six interface documents, 14 with no task when counted; owners mark a document 'ready' and the synthesizer freezes all six in one commit at G2. T-0166 (mech) amended ADR-0027: the end cap is 82 mm, so the machine is 634 / 850 / 1,066 mm wide at 2 / 3 / 4 columns (was 602 / 818 / 1,034); `docs/ARCHITECTURE.md` still has the old widths and 273 mm of height (T-0097).
 
 > **Status note (R-20261205-2131-synth, 2026-12-05).** Merged: T-0155, **ADR-0027: the wall grows by columns** (a new headline; see the decision and `human/REVIEW.md` C-275 to C-289). A printed rack in every base and a pinion on a motor riding the cart; rails in per-column pieces; a joint frame per column; the column count read from the travel to a striker on the cap; four columns at most. `docs/ARCHITECTURE.md` follows it. Open: the motor's place (T-0166); the top rail piece of an add-on is placed by hand. Nothing is drawn; the blueprint does not show it, so the headline is not done until T-0167 and T-0171 land.
@@ -38,9 +40,9 @@ Written 2026-12-04 by T-0030 (run R-20261204-1512-worker-sys) against `main` at 
 
 ## Summary
 
-The sys lane does not design a part of the machine. It decides **who owns what, what each lane must tell the others,
-and which document is right when two disagree**, so that eleven lanes can work at once without colliding. So far it
-has produced the risk register (28 risks), one reconciliation of the first lane decisions (ADR-0012), the
+The sys lane delivers **the six interface documents, the architecture, the risk register and the rule for which
+document wins when two disagree**, so that eleven lanes can work at once without colliding; it designs no part of
+the machine itself. So far it has produced the risk register (33 risks since T-0097), one reconciliation of the first lane decisions (ADR-0012), the
 architecture's rewrite for the enclosed machine (`docs/ARCHITECTURE.md` v1, T-0066), six interface documents, the
 rule for which document wins (ADR-0021) and a list of 18 known disagreements between lanes, each with an owner and
 ten still open. All of it is paper and no interface is frozen; three interface documents are now read by tests (the

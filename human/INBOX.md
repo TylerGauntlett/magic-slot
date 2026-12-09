@@ -70,3 +70,4 @@ For your information, no answer needed:
   and whether "minutes" covers a first pull of a whole deck, which the simulation puts at hours. Until he answers, do not treat hours-long deck pulls as accepted.
 - 2026-12-01 — G0 packet: all five decisions recorded in `human/GATES.md`; G0 ticked.
 - 2026-12-01 — `docs/ARCHITECTURE.md` gained a Simulation row (new `sim` lane), at Tyler's request.
+- 2026-12-06 — `docs/ARCHITECTURE.md` changed (T-0097, R-20261206-1016-synth): widths 634 / 850 / 1,066 mm; depth as four figures (247 / 250 / 251 / 254); height 275; a Cost section (about $710 in parts for the first build, incomplete, T-0200 corrects it); magnetic lift-off covers and 2 kg on top; trays held by a magnet; capacity compared at 85 %. `meta/PHASES.md`: G5's cold read is now by an agent given only the `release/` folder. Listed in `human/REVIEW.md` section 6.

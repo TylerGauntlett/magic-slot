@@ -4,10 +4,10 @@ name: fw-board
 # The built firmware.bin is uploaded as an artifact; the builder downloads it and never compiles (release/firmware/).
 on:
   pull_request:
-    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/smoke.gcode", ".github/workflows/fw-board.yml"]
+    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/check_pins.py", "docs/interfaces/ICD-02-electrical.md", "simulation/klipper/smoke.gcode", ".github/workflows/fw-board.yml"]
   push:
     branches: [main]
-    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/smoke.gcode", ".github/workflows/fw-board.yml"]
+    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/check_pins.py", "docs/interfaces/ICD-02-electrical.md", "simulation/klipper/smoke.gcode", ".github/workflows/fw-board.yml"]
 permissions:
   contents: read
 jobs:
@@ -29,6 +29,12 @@ jobs:
         run: simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode
       - name: Build firmware.bin, compare with versions.env, load the real board config
         run: release/firmware/build.sh --print
+      - name: Every pin in the pin file exists on the board, once, as ICD-02 assigns it (T-0099)
+        run: |
+          K=simulation/klipper/.work/klipper/config/generic-bigtreetech-skr-mini-e3-v3.0.cfg
+          D=release/firmware/.work/klipper-skr-mini-e3-v3.dict
+          python3 simulation/klipper/check_pins.py --klipper-cfg $K --dict $D
+          python3 simulation/klipper/check_pins.py --klipper-cfg $K --dict $D --self-test
       - uses: actions/upload-artifact@v4
         with:
           name: card-catalog-board-firmware

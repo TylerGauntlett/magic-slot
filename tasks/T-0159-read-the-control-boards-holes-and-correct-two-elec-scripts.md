@@ -3,7 +3,7 @@ id: T-0159
 title: Read the control board's mounting holes through CI and correct the two elec scripts
 lane: elec
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
@@ -23,13 +23,13 @@ T-0052 and T-0142 merged partly met, with the ladder worked honestly: the board'
 
 ## Acceptance criteria
 
-- [ ] The board's SIZE drawing is rendered or parsed in CI and the hole positions read; the two r 1.55 mm cylinders at X 49.85 and 89.85, Y 50.67 in the STEP output (40 mm apart, unexplained in the finding) are identified as holes or not
-- [ ] The 8 A, 10 A, 1 A and "under 15 A" figures are reproducible: the workflow reads the manual they come from again (today they survive only in the annotations of run 145744023238) and the clone is pinned to a commit; the WSF3085 and PL4009 datasheets are read if reachable
-- [ ] `lanes/elec/scripts/lift_current.py:43`: the search no longer includes `vsense` = 0 codes Klipper never picks at low current (`tmc2130.py:150-160`); the finding's table is restated (reviewer: 0.337 A at efficiency 0.3; 15.5 N is over T-0126's 15 N line, not "right at" it); the force at the lowest settable 0.031 A is stated
-- [ ] `lanes/elec/scripts/pi_reach.py:32`: `DSI_LENGTHS` includes 457 and the X >= 30 limit is stated in the script and in ICD-02; the "any quarter turn" wording in the T-0142 finding becomes "at least one"
-- [ ] The Pi 4's socket positions come from its mechanical drawing (through CI if needed), replacing `[assumed]` ones; if demo's T-0111 already reads that drawing, use its result
-- [ ] `lanes/elec/RECORD.md` lines near 25, 78, 160 and 238 no longer say the board's limits are unread
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls; every number tagged
+- [x] The board's SIZE drawing is rendered or parsed in CI and the hole positions read; the two r 1.55 mm cylinders at X 49.85 and 89.85, Y 50.67 in the STEP output (40 mm apart, unexplained in the finding) are identified as holes or not
+- [x] The 8 A, 10 A, 1 A and "under 15 A" figures are reproducible: the workflow reads the manual they come from again (today they survive only in the annotations of run 145744023238) and the clone is pinned to a commit; the WSF3085 and PL4009 datasheets are read if reachable
+- [x] `lanes/elec/scripts/lift_current.py:43`: the search no longer includes `vsense` = 0 codes Klipper never picks at low current (`tmc2130.py:150-160`); the finding's table is restated (reviewer: 0.337 A at efficiency 0.3; 15.5 N is over T-0126's 15 N line, not "right at" it); the force at the lowest settable 0.031 A is stated
+- [x] `lanes/elec/scripts/pi_reach.py:32`: `DSI_LENGTHS` includes 457 and the X >= 30 limit is stated in the script and in ICD-02; the "any quarter turn" wording in the T-0142 finding becomes "at least one"
+- [x] The Pi 4's socket positions come from its mechanical drawing (through CI if needed), replacing `[assumed]` ones; if demo's T-0111 already reads that drawing, use its result
+- [x] `lanes/elec/RECORD.md` lines near 25, 78, 160 and 238 no longer say the board's limits are unread
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls; every number tagged
 
 ## Out of scope
 
