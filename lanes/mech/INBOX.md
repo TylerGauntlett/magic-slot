@@ -97,3 +97,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0061: bay 1's bosses, seats and cable slot come from the stand (T-0217, cad) → see `lanes/cad/findings/T-0061.md`
 - from T-0134: `base_umbilical` lies 14 mm into the drop bracket's and lift motor's path (T-0183 amended) → see `lanes/demo/findings/T-0134.md`
 - from T-0131: `SET_POCKET_OFFSET`'s ±3.0 mm is tight against ±2.5 mm bin shift and ±0.3° turn; a ±2.0 mm placement tolerance is one way out (fw decides in T-0210) → see `lanes/sim/findings/T-0131.md`
+- from T-0160: card tilt on the cup costs confident readings (42 % at ±0° to 30 % at ±6°, 100 cards a point, `[computed from assumed]`, not monotone) and never a wrong one; (proposed) state ±2° as the head's target → see `lanes/vision/findings/T-0160.md`
