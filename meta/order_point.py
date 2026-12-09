@@ -13,9 +13,16 @@ declares the order point only from a run of the `order point` workflow, whose su
   python3 meta/order_point.py                         files only; OP-2 and the CI halves of OP-3 to OP-12 by hand
   python3 meta/order_point.py --runs runs.json        with the gate's runs at one commit (the workflow writes it)
   python3 meta/order_point.py --assembly cad/out/blueprint/assembly.json   with cad's manifest (OP-3, OP-4)
+  python3 meta/order_point.py --collide collide.json  with the sweep's output (OP-6; the workflow takes demo's artifact)
+  python3 meta/order_point.py --off-main              let OP-2 read runs at a commit not on main (never declares)
   python3 meta/order_point.py --json out.json         also write the lines as JSON
-  python3 meta/order_point.py --collect SHA BRANCH runs.json   (workflow only) wait for the gate's runs on BRANCH, write runs.json
+  python3 meta/order_point.py --collect SHA BRANCH runs.json SINCE   (workflow only) wait for the gate's runs on
+                                                      BRANCH created at or after SINCE (UTC, ISO 8601), write runs.json
   python3 meta/order_point.py --test                  self-test
+
+Every line fails closed (T-0215): an input that is missing, empty, renamed or not in a known form reads `not met`
+(or `by hand` where a person must look anyway), never `met`. `--test` holds one case per way a line used to read
+`met` wrongly.
 
 Exit code: 0 while G2 is not ticked (report only, T-0138). Once G2 is ticked, 1 if any line is `not met`: from then
 on a red line is something to fix, not a forecast. `by hand` never fails.
@@ -70,20 +77,38 @@ def gh(*args):
     return json.loads(out.stdout) if out.stdout.strip() else None
 
 
-def collect(sha, branch, path, timeout_min=280, poll_s=60):
-    """Wait until every gate workflow dispatched on BRANCH has finished, then write {workflow: run} to PATH."""
+def pick_run(workflow_runs, sha, branch, since):
+    """The newest run of one workflow on BRANCH at SHA created at or after SINCE (ISO 8601, UTC), or None.
+
+    A run created before SINCE belongs to an earlier order-point run at the same commit (the throwaway branch's name
+    is the same each time), so it is never picked up (T-0215)."""
+    mine = [r for r in workflow_runs
+            if r.get("head_sha") == sha and r.get("head_branch") == branch and (r.get("created_at") or "") >= since]
+    return max(mine, key=lambda r: r["created_at"]) if mine else None
+
+
+def on_main(sha):
+    """True when SHA is the head of main or behind it (GitHub's compare: main is `ahead` of it or `identical`)."""
+    try:
+        return gh(f"repos/{REPO}/compare/{sha}...main")["status"] in ("ahead", "identical")
+    except Exception as e:  # noqa: BLE001  no answer is not "on main"
+        print(f"could not compare {sha} with main: {e}", flush=True)
+        return False
+
+
+def collect(sha, branch, path, since, timeout_min=280, poll_s=60):
+    """Wait until every gate workflow dispatched on BRANCH since SINCE has finished, then write the runs to PATH."""
     deadline = time.time() + timeout_min * 60
     runs = {}
     while True:
         for wf in WORKFLOWS:
             if wf in runs and runs[wf]["status"] == "completed":
                 continue
-            found = gh(f"repos/{REPO}/actions/workflows/{wf}/runs?branch={branch}&event=workflow_dispatch&per_page=5")
-            mine = [r for r in found["workflow_runs"] if r["head_sha"] == sha]
-            if mine:
-                r = mine[0]
-                runs[wf] = {"id": r["id"], "url": r["html_url"], "status": r["status"],
-                            "conclusion": r["conclusion"], "head_sha": r["head_sha"]}
+            found = gh(f"repos/{REPO}/actions/workflows/{wf}/runs?branch={branch}&event=workflow_dispatch&per_page=20")
+            r = pick_run(found["workflow_runs"], sha, branch, since)
+            if r:
+                runs[wf] = {"id": r["id"], "url": r["html_url"], "status": r["status"], "conclusion": r["conclusion"],
+                            "head_sha": r["head_sha"], "created_at": r["created_at"]}
         done = [wf for wf in WORKFLOWS if runs.get(wf, {}).get("status") == "completed"]
         print(f"{time.strftime('%H:%M:%S')} {len(done)} of {len(WORKFLOWS)} finished: "
               + ", ".join(f"{wf}={runs.get(wf, {}).get('conclusion') or runs.get(wf, {}).get('status', 'not started')}"
@@ -95,7 +120,8 @@ def collect(sha, branch, path, timeout_min=280, poll_s=60):
         if r["status"] == "completed":
             jobs = gh(f"repos/{REPO}/actions/runs/{r['id']}/jobs?per_page=100")["jobs"]
             r["jobs"] = {j["name"]: j["conclusion"] for j in jobs}
-    Path(path).write_text(json.dumps({"sha": sha, "branch": branch, "runs": runs}, indent=1))
+    Path(path).write_text(json.dumps({"sha": sha, "branch": branch, "since": since, "on_main": on_main(sha),
+                                      "runs": runs}, indent=1))
     return runs
 
 
@@ -145,36 +171,74 @@ def op1():
     return NOT, "; ".join(why)
 
 
-def op2(runs):
+def op2(runs, on_main=None, off_main=False):
+    """The gate green at one commit, and that commit on main (T-0215: a branch's commit is refused unless
+    --off-main says so, and then the line says so)."""
     if runs is None:
         return HAND, ("run the `order point` workflow at the commit (Actions, 'order point', Run workflow) and read "
                       "its summary: " + ", ".join(label for label, _, _ in GATE))
     results = [gate_result(runs, *g) for g in GATE]
     bad = [t for ok, t in results if not ok]
-    return (MET if not bad else NOT), "; ".join(bad) if bad else "all green: " + "; ".join(t for _, t in results)
+    if on_main is not True and not off_main:
+        bad.insert(0, "the commit is not shown to be on main (runs.json's on_main is "
+                      f"{'absent' if on_main is None else on_main}); --off-main to check a branch")
+    if bad:
+        return NOT, "; ".join(bad)
+    note = "" if on_main is True else " (NOT on main: --off-main given, so this cannot declare the order point)"
+    return (MET if on_main is True else NOT), "all green" + note + ": " + "; ".join(t for _, t in results)
+
+
+def manifest_problems(asm):
+    """Why a manifest cannot be judged (empty, or the fields OP-3 and OP-4 read are missing): [] when it can."""
+    if not isinstance(asm, dict):
+        return ["the manifest is not a JSON object"]
+    inst, parts, tot = asm.get("instances"), asm.get("parts"), asm.get("totals")
+    why = []
+    if not isinstance(inst, list) or not inst:
+        why.append("the manifest has no instances")
+    if not isinstance(parts, dict) or not parts:
+        why.append("the manifest has no parts")
+    if why:
+        return why
+    if not isinstance(tot, dict) or tot.get("instances") != len(inst):
+        why.append(f"totals.instances ({(tot or {}).get('instances') if isinstance(tot, dict) else 'absent'}) "
+                   f"is not the {len(inst)} instances listed")
+    unknown = sorted({str(i.get("part")) for i in inst if not isinstance(i, dict) or i.get("part") not in parts})
+    if unknown:
+        why.append(f"instances of parts the manifest does not describe: {', '.join(unknown[:6])}")
+    nofield = sorted(k for k, v in parts.items() if not isinstance(v, dict) or not v.get("fidelity") or not v.get("kind"))
+    if nofield:
+        why.append(f"parts with no fidelity or kind: {', '.join(nofield[:6])}{' …' if len(nofield) > 6 else ''}")
+    return why
 
 
 def op3(asm):
     if asm is None:
         return HAND, ("needs cad's manifest: `python3 cad/build.py`, then --assembly cad/out/blueprint/assembly.json "
                       "(the workflow does this)")
-    t = asm.get("totals", {})
-    ph = t.get("instances_placeholder")
-    placeholders = sorted({i["part"] for i in asm["instances"]
-                           if asm["parts"].get(i["part"], {}).get("fidelity") == "placeholder"})
-    if ph == 0 and not placeholders:
-        return MET, f"0 of {t.get('instances')} instances not designed yet"
-    return NOT, (f"{ph} of {t.get('instances')} instances not designed yet "
+    bad = manifest_problems(asm)
+    if bad:
+        return NOT, "cannot judge the manifest: " + "; ".join(bad)
+    n = len(asm["instances"])
+    placeholders = sorted({i["part"] for i in asm["instances"] if asm["parts"][i["part"]]["fidelity"] != "designed"})
+    count = sum(1 for i in asm["instances"] if asm["parts"][i["part"]]["fidelity"] != "designed")
+    if not placeholders:
+        return MET, f"all {n} instances designed"
+    return NOT, (f"{count} of {n} instances not designed yet "
                  f"({', '.join(placeholders[:8])}{' …' if len(placeholders) > 8 else ''})")
 
 
 def op4(asm, register_ids):
     if asm is None:
         return HAND, "needs cad's manifest (as OP-3)"
-    bought = sorted({i["part"] for i in asm["instances"] if asm["parts"].get(i["part"], {}).get("kind") == "bought"})
-    no_model = [p for p in bought if not asm["parts"][p].get("model")]
-    no_row = [p for p in bought if asm["parts"][p].get("model")
-              and (asm["parts"][p]["model"].get("bom_id") or "") not in register_ids]
+    bad = manifest_problems(asm)
+    if bad:
+        return NOT, "cannot judge the manifest: " + "; ".join(bad)
+    bought = sorted({i["part"] for i in asm["instances"] if asm["parts"][i["part"]]["kind"] == "bought"})
+    if not bought:
+        return NOT, "the manifest places no bought part (a machine has motors and rails: the manifest is not read right)"
+    no_model = [p for p in bought if not isinstance(asm["parts"][p].get("model"), dict)]
+    no_row = [p for p in bought if p not in no_model and (asm["parts"][p]["model"].get("bom_id") or "") not in register_ids]
     if not no_model and not no_row:
         return MET, f"all {len(bought)} bought parts have a model and a register row"
     why = []
@@ -186,23 +250,60 @@ def op4(asm, register_ids):
     return NOT, "; ".join(why)
 
 
-def op5():
-    twice = json.loads((ROOT / "demo" / "blueprint.json").read_text()).get("stated_twice") or {}
+def op5(path=None):
+    """`stated_twice` must be present and empty: a missing or renamed key is not met (T-0215)."""
+    path = path or ROOT / "demo" / "blueprint.json"
+    try:
+        doc = json.loads(Path(path).read_text())
+    except (OSError, ValueError) as e:
+        return NOT, f"cannot read {rel(path) if Path(path).is_relative_to(ROOT) else path}: {e}"
+    if not isinstance(doc, dict) or "stated_twice" not in doc:
+        return NOT, "demo/blueprint.json has no `stated_twice` key (renamed or removed: nothing to judge)"
+    twice = doc["stated_twice"]
+    if not isinstance(twice, (dict, list)):
+        return NOT, f"`stated_twice` in demo/blueprint.json is a {type(twice).__name__}, not a table"
     if not twice:
         return MET, "stated_twice in demo/blueprint.json is empty"
-    return NOT, f"stated_twice in demo/blueprint.json has {len(twice)} entries ({', '.join(list(twice)[:5])} …)"
+    return NOT, f"stated_twice in demo/blueprint.json has {len(twice)} entries ({', '.join(map(str, list(twice)[:5]))} …)"
 
 
-def op6(runs):
-    src = (ROOT / "simulation" / "blueprint" / "collide.py").read_text()
-    envelopes = "retriever_envelope" in src
-    no_bought = "are not obstacles yet" in src
+# OP-6 reads these fields of the sweep's own output, `collide.json` (the `collide` artifact of demo's run at the
+# commit), never the sweep's source (T-0215). Proposed to demo/sim in lanes/qa/findings/T-0215.md: until the sweep
+# writes them, OP-6 is `not met`.
+COLLIDE_FIELDS = {
+    "drawn_retriever": "true when every moving body is a drawn part or bought model, none an envelope box",
+    "bought_obstacles": "how many bought parts stand as obstacles (must be more than 0)",
+    "interferences": "the interferences found (must be an empty list)",
+    "accepted": "interferences let through as known exceptions (must be an empty list: an exception is not a pass)",
+}
+
+
+def op6(runs, collide=None):
+    """The full sweep, judged from what the sweep wrote: drawn parts moving, bought parts standing, nothing hit."""
+    if collide is None:
+        return NOT, ("no collide.json read (--collide; the workflow takes it from demo's `collide` artifact at the "
+                     "commit): the sweep's output is what OP-6 is judged on")
+    if not isinstance(collide, dict):
+        return NOT, "collide.json is not a JSON object"
     why = []
-    if envelopes:
-        why.append("the sweep moves the retriever's envelope boxes (simulation/blueprint/collide.py imports "
-                   "retriever_envelope), not its drawn parts")
-    if no_bought:
-        why.append("bought parts are not obstacles (collide.py's docstring)")
+    missing = [k for k in COLLIDE_FIELDS if k not in collide]
+    if missing:
+        why.append(f"collide.json has no {', '.join(missing)} (fields proposed by T-0215: the sweep does not say "
+                   "what it moved or what stood)")
+    if "drawn_retriever" in collide and collide["drawn_retriever"] is not True:
+        why.append("the sweep moved envelope boxes, not the retriever's drawn parts (drawn_retriever is "
+                   f"{collide['drawn_retriever']!r})")
+    if "bought_obstacles" in collide:
+        b = collide["bought_obstacles"]
+        if not (isinstance(b, int) and not isinstance(b, bool) and b > 0):
+            why.append(f"bought parts are not obstacles (bought_obstacles is {b!r})")
+    for k in ("interferences", "accepted"):
+        if k in collide:
+            v = collide[k]
+            if not isinstance(v, list):
+                why.append(f"{k} is not a list")
+            elif v:
+                why.append(f"{len(v)} {'interferences' if k == 'interferences' else 'accepted exceptions'} in collide.json")
     if runs is not None:
         ok, text = gate_result(runs, "collide", "demo.yml", ["collide"])
         if not ok:
@@ -210,28 +311,36 @@ def op6(runs):
     if why:
         return NOT, "; ".join(why)
     if runs is None:
-        return HAND, "the sweep's source no longer names envelopes; read `collide` at the commit (OP-2's run)"
-    return MET, "collide green on drawn parts with bought parts as obstacles"
+        return HAND, ("collide.json shows drawn parts swept with bought parts standing and nothing hit; read `collide` "
+                      "at the commit (OP-2's run) to know it is that commit's sweep")
+    return MET, (f"collide green on drawn parts with {collide['bought_obstacles']} bought parts as obstacles, "
+                 f"no interference, no accepted exception")
 
 
-def op7():
-    """Tasks named in REVIEW.md section 0's override table are done; no report or digest says the blueprint is behind."""
+def op7(tasks=None, review=None, records=None, digest=None):
+    """Tasks named in REVIEW.md section 0's override table are done; no report or digest says the blueprint is behind.
+    A named task that is not on the board counts as not done (T-0215)."""
     import board
-    tasks = board.load()[0]
-    review = (ROOT / "human" / "REVIEW.md").read_text()
+    tasks = tasks if tasks is not None else board.load()[0]
+    review = review if review is not None else (ROOT / "human" / "REVIEW.md").read_text()
+    if records is None:
+        records = {rel(p): p.read_text() for p in sorted((ROOT / "lanes").glob("*/RECORD.md"))}
+    digest = digest if digest is not None else (ROOT / "sync" / "DIGEST.md").read_text()
     sect = review.split("## 0.", 1)[-1].split("\n## 1.", 1)[0]
     named = sorted({t for line in sect.splitlines() if re.match(r"\s*\|\s*O-\d+\s*\|", line)
                     for t in re.findall(r"T-\d{4}", line)})
     open_ = [t for t in named if t in tasks and tasks[t].get("status") not in ("done", "dropped")]
+    ghost = [t for t in named if t not in tasks]
     why = []
     if open_:
         why.append(f"{len(open_)} of {len(named)} tasks named in REVIEW.md section 0's override table are not done "
                    f"({', '.join(open_)})")
-    behind = [rel(p) for p in sorted((ROOT / "lanes").glob("*/RECORD.md"))
-              if re.search(r"not (yet )?shown in the blueprint", p.read_text(), re.I)]
+    if ghost:
+        why.append(f"{len(ghost)} tasks named in the override table are not on the board, so not done ({', '.join(ghost)})")
+    behind = [f for f, text in records.items() if re.search(r"not (yet )?shown in the blueprint", text, re.I)]
     if behind:
         why.append(f"lane reports with a 'not yet shown in the blueprint' note: {', '.join(behind)}")
-    if re.search(r"blueprint is behind", (ROOT / "sync" / "DIGEST.md").read_text(), re.I):
+    if re.search(r"blueprint is behind", digest, re.I):
         why.append("sync/DIGEST.md has a 'blueprint is behind' line")
     if not named:
         why.append("no override table found in human/REVIEW.md section 0")
@@ -264,22 +373,47 @@ def op12(runs):
     return MET, "B-001 and B-002 cite only register rows; cad green at the commit"
 
 
-def op13():
-    waiting, used = [], []
-    for p in sorted((ROOT / "human" / "bench").glob("B-*.md")):
-        head = "\n".join(p.read_text().splitlines()[:6])
-        m = re.search(r"Status:\s*`?([a-z ]+?)`?\s*$", head, re.M | re.I)
-        s = (m.group(1).strip().lower() if m else "")
-        if s in ("results in", "failed"):
-            waiting.append(f"{p.name} ({s})")
+BENCH_STATES = ("requested", "passed", "failed", "measured")   # meta/templates and thresholds.md section 9
+STATUS = re.compile(r"(?:^|·)\s*Status:[ \t]*(.*?)[ \t]*$", re.M)
+
+
+def bench_status(text):
+    """(status, problem): the one `Status:` in a bench file's first six lines, exact and known, or why not (T-0215)."""
+    found = STATUS.findall("\n".join(text.splitlines()[:6]))
+    if not found:
+        return None, "no `Status:` in its first six lines"
+    if len(found) > 1:
+        return None, f"{len(found)} `Status:` entries in its first six lines"
+    s = found[0]
+    if s not in BENCH_STATES:
+        return None, f"status {s!r} is not one of {', '.join(BENCH_STATES)}"
+    return s, None
+
+
+def op13(bench_dir=None):
+    files = sorted(Path(bench_dir or ROOT / "human" / "bench").glob("B-*.md"))
+    waiting, used, odd = [], [], []
+    for p in files:
+        s, problem = bench_status(p.read_text())
+        if problem:
+            odd.append(f"{p.name} ({problem})")
+        elif s == "failed":
+            waiting.append(f"{p.name} (failed)")
         elif s in ("measured", "passed"):
             used.append(p.name)
+    why = []
+    if odd:
+        why.append("bench files whose status cannot be read, so may hold an unused result: " + ", ".join(odd))
     if waiting:
-        return NOT, "bench results not yet used: " + ", ".join(waiting)
+        why.append("bench results not yet used: " + ", ".join(waiting))
+    if why:
+        return NOT, "; ".join(why)
+    if not files:
+        return NOT, "no bench file found in human/bench/ (B-001 and B-002 at least are expected)"
     if used:
         return HAND, (f"{', '.join(used)} have a verdict: check each measured value replaced its [assumed] one "
                       "(ADR-0021 decision 1.2)")
-    return MET, "no bench result in hand (met emptily)"
+    return MET, f"all {len(files)} bench files are `requested`: no result in hand (met emptily)"
 
 
 def op14():
@@ -293,16 +427,16 @@ def op14():
                   "in human/orders/order-03-one-order.md. Nothing to check until the other thirteen are met")
 
 
-def lines(runs=None, asm=None):
+def lines(runs=None, asm=None, collide=None, on_main=None, off_main=False):
     import release_checks as rc
     known, _ = rc.register()
-    rel_lines = {k: (s, w) for k, s, w in rc.order_point(rc.skeleton_guides(), runs=runs)}
+    rel_lines = {k: (s, w) for k, s, w in rc.order_point(rc.skeleton_guides(), runs=runs, asm=asm)}
     out = [("OP-1", "Interfaces frozen; the whole process passes in simulation", *op1()),
-           ("OP-2", "The hardware gate is green at one commit of main", *op2(runs)),
+           ("OP-2", "The hardware gate is green at one commit of main", *op2(runs, on_main, off_main)),
            ("OP-3", "No part is a box: every instance is designed", *op3(asm)),
            ("OP-4", "Every bought part is drawn as the part it is", *op4(asm, known)),
            ("OP-5", "Every position is stated once", *op5()),
-           ("OP-6", "The full clearance sweep passes", *op6(runs)),
+           ("OP-6", "The full clearance sweep passes", *op6(runs, collide)),
            ("OP-7", "The blueprint shows every headline decision and everything Tyler asked for", *op7()),
            ("OP-8", "One priced parts list", *rel_lines["OP-8"]),
            ("OP-9", "Print set and print plan", *rel_lines["OP-9"]),
@@ -366,18 +500,21 @@ def main(argv):
         return self_test()
     if "--collect" in argv:
         i = argv.index("--collect")
-        collect(argv[i + 1], argv[i + 2], argv[i + 3])
+        collect(argv[i + 1], argv[i + 2], argv[i + 3], since=argv[i + 4])
         return 0
-    runs = sha = asm = None
+    runs = sha = asm = collide = on_main_ = None
     if "--runs" in argv:
         doc = json.loads(Path(argv[argv.index("--runs") + 1]).read_text())
-        runs, sha = doc["runs"], doc.get("sha")
+        runs, sha, on_main_ = doc["runs"], doc.get("sha"), doc.get("on_main")
     if "--sha" in argv:
         sha = argv[argv.index("--sha") + 1]
     if "--assembly" in argv:
         p = Path(argv[argv.index("--assembly") + 1])
         asm = json.loads(p.read_text()) if p.exists() else None
-    out = lines(runs, asm)
+    if "--collide" in argv:
+        p = Path(argv[argv.index("--collide") + 1])
+        collide = json.loads(p.read_text()) if p.exists() else None
+    out = lines(runs, asm, collide, on_main_, off_main="--off-main" in argv)
     print(render(out, sha))
     if "--json" in argv:
         Path(argv[argv.index("--json") + 1]).write_text(

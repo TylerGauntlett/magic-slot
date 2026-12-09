@@ -21,6 +21,11 @@ on:
         description: "Commit SHA or branch to check (default: the head of main)"
         required: false
         default: main
+      off_main:
+        description: "Allow a commit that is not on main (OP-2 then reads `not met`: a trial, never a declaration)"
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: write   # create and delete the throwaway branch op/<sha12>
   actions: write    # dispatch the gate's workflows; read their runs and artifacts
@@ -55,7 +60,12 @@ jobs:
           gh api -X DELETE "repos/$REPO/git/refs/heads/${{ steps.c.outputs.branch }}" 2>/dev/null || true
           gh api "repos/$REPO/git/refs" -f ref="refs/heads/${{ steps.c.outputs.branch }}" -f sha="${{ steps.c.outputs.sha }}" > /dev/null
       - name: Dispatch every gate workflow on it
+        id: d
         run: |
+          # Runs created before this moment belong to an earlier order-point run at the same commit (same branch name):
+          # collect ignores them (T-0215). Two minutes back allows for the runner's clock; an earlier order-point run's
+          # gate runs started at least twenty minutes before this one could start (the concurrency group).
+          echo "since=$(date -u -d '-2 min' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
           for wf in board.yml demo.yml sim-twin.yml sim-klipper.yml service.yml vision-real.yml sim-e2e.yml \
                     fw-board.yml fw-pi-install.yml; do
             if gh api -X POST "repos/$REPO/actions/workflows/$wf/dispatches" -f ref="${{ steps.c.outputs.branch }}"; then
@@ -67,17 +77,25 @@ jobs:
       - name: Wait for them (polls once a minute)
         run: |
           sleep 30
-          python3 meta/order_point.py --collect "${{ steps.c.outputs.sha }}" "${{ steps.c.outputs.branch }}" runs.json
+          python3 meta/order_point.py --collect "${{ steps.c.outputs.sha }}" "${{ steps.c.outputs.branch }}" runs.json \
+            "${{ steps.d.outputs.since }}"
       - name: cad's manifest from the same commit (demo's cad job built it)
         continue-on-error: true
         run: |
           id="$(python3 -c "import json; print(json.load(open('runs.json'))['runs'].get('demo.yml', {}).get('id', ''))")"
           [ -n "$id" ] && gh run download "$id" -R "$REPO" -n blueprint -D cad/out/blueprint
+      - name: The sweep's output from the same commit (demo's collide job wrote it; OP-6 reads its fields)
+        continue-on-error: true
+        run: |
+          id="$(python3 -c "import json; print(json.load(open('runs.json'))['runs'].get('demo.yml', {}).get('id', ''))")"
+          [ -n "$id" ] && gh run download "$id" -R "$REPO" -n collide -D collide
       - name: OP-1 to OP-14
+        env:
+          OFF_MAIN: ${{ inputs.off_main && '--off-main' || '' }}
         run: |
           set -o pipefail
-          python3 meta/order_point.py --runs runs.json --assembly cad/out/blueprint/assembly.json --json order-point.json \
-            | tee order-point.md
+          python3 meta/order_point.py --runs runs.json --assembly cad/out/blueprint/assembly.json \
+            --collide collide/collide.json --json order-point.json $OFF_MAIN | tee order-point.md
           cat order-point.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -87,6 +105,7 @@ jobs:
             order-point.md
             order-point.json
             runs.json
+            collide/collide.json
       - name: Delete the throwaway branch
         if: always()
         run: gh api -X DELETE "repos/$REPO/git/refs/heads/${{ steps.c.outputs.branch }}" || true
