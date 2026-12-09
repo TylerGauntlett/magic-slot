@@ -3,13 +3,13 @@ id: T-0169
 title: Drive the track by the rack and add MEASURE_WALL: rotation distance, limits for four columns, faults, ICD-03
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0071]
 needs: none
 outputs: [simulation/klipper/config/machine.cfg, simulation/klipper/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0169.md]
-claimed_by:
+claimed_by: R-20261209-2123-worker-T-0169
 ---
 
 ## Goal
