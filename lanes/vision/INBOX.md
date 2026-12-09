@@ -51,3 +51,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0108 (own lane, review): merged; no release exists yet → T-0209 (priority 1); the band limit against the ADR → T-0208
 - from T-0128: the hover height at pocket 19 moves with level 1's offset, +0.9 / −2.0 mm → see `lanes/fw/findings/T-0128.md`
 - (proposed) monthly index refresh with a held-out test, after T-0185; index format 2; the empty-station locate and calibrated crop
+- from T-0158: the install does not fetch the index yet; T-0212 (fw) does, and waits on T-0209's first release → see `lanes/fw/findings/T-0158.md`

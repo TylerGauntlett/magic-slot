@@ -73,3 +73,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0088 and T-0108 (to come, no line yet): polariser film and a lens polariser; one spool of grey PLA (after T-0208)
 - from T-0187: S-036 lengths become 543 + 216; no new line → see `lanes/cad/findings/T-0187.md`
 - (proposed) cad: a slicer run in CI for filament mass, then bom prices it
+- from T-0129: the D2F-01FL-D row's 0.74 N is the pin plunger's force; the lever's is 0.25 N max (T-0204 amended) → see `lanes/fw/findings/T-0129.md`
+- from T-0120 (own lane, review): merged; new rows need `order: O-003` and a `SPARES` entry (T-0204, T-0205 amended); the staleness sentence overpromises and S-058's read date is a stored copy (T-0204); seller consolidation is T-0214 → see `sync/runs/R-20261209-1415-synth.md`

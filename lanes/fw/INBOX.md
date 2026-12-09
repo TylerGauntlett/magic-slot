@@ -80,3 +80,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0128 (own lane, review): merged; section 6 (b) cannot run as written, the idle timeout's offset is untested, two wording fixes → T-0210
 - from T-0116 and T-0108: the install puts the guide pages and the index on the Pi (T-0158's amendment)
 - from T-0088: no new move; the card is photographed at travel height → see `lanes/elec/findings/T-0088.md`
+- from T-0129 (own lane, review): merged; ICD-03's speed ceiling reads 19, the exact figure is 18.66: write 18 (T-0210 amended) → see `sync/runs/R-20261209-1415-synth.md`
+- from T-0158 (own lane, review): merged; the index and guide pages on the Pi are T-0212 (after T-0209); the Pi OS image run and nine small defects are T-0213 → see `sync/runs/R-20261209-1415-synth.md`

@@ -25,8 +25,6 @@ Gates ticked: G0, G1
 
 - `T-0061` [cad] P2 — Draw the photo station and the B-001 card stand
 - `T-0209` [vision] P1 — Publish the recognition index as a GitHub Release before the artifact expires
-- `T-0120` [bom] P2 — Fold every parts list into the one order Tyler places at the order point
-- `T-0129` [fw] P2 — Work out the lift's homing over-travel against the 1.9 mm headroom
 - `T-0131` [sim] P2 — Model calibration in the twin: lead-in slopes, bin placement errors and the two calibration commands
 - `T-0134` [demo] P2 — State the cable loops once, give drawn parts their register IDs, and correct the demo report's counts
 - `T-0135` [demo] P2 — Put bought parts and the retriever's drawn parts into the collision sweep
@@ -35,7 +33,6 @@ Gates ticked: G0, G1
 - `T-0146` [qa] P2 — Add the screen's load to the recognition bench test, and three rail readings to a no-purchase bench request
 - `T-0150` [app] P2 — Bring the service API (ICD-04) up to what the sketched screens show
 - `T-0151` [demo] P2 — Draw the belt drives as they really are, read the switch drawing through CI, and make a clicked lever name its part
-- `T-0158` [fw] P2 — Write the Pi's pinned install script and test it in CI
 - `T-0160` [vision] P2 — Score real card images through the synthetic camera
 - `T-0161` [qa] P2 — Add the pump, polarity and firmware checks to the pick-rig bench request
 - `T-0169` [fw] P2 — Drive the track by the rack and add MEASURE_WALL: rotation distance, limits for four columns, faults, ICD-03
@@ -63,10 +60,12 @@ Gates ticked: G0, G1
 - `T-0211` [qa] P2 — Let `pick` and the run-lock workflow pass over a stale worker claim, and settle the revived lock
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0148` [demo] P3 — Second pass on the picture jobs: split render from publish on main, bound the handover, pin actions by commit
+- `T-0162` [docs] P3 — Write the setup guide's firmware chapter
 - `T-0173` [sys] P3 — Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
 - `T-0186` [mech] P3 — Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions
 - `T-0197` [cad] P3 — State the travel lip once in the reach envelope, and correct the screen frame's print notes and tags
 - `T-0200` [sys] P3 — Correct the architecture's cost floor and close the two index rows T-0097 left open
+- `T-0213` [fw] P3 — Run the install script inside the pinned Pi OS image and close the defects review found
 
 ## F0
 
@@ -179,7 +178,7 @@ Gates ticked: G0, G1
 | [T-0117](tasks/T-0117-choose-the-firmware-install-route.md) | fw | done |  | Choose a firmware install route that needs no compiling, with pinned versions |
 | [T-0118](tasks/T-0118-define-the-order-point.md) | sys | done |  | Define the order point: what "integration tested and plans final" is checked by, and re-plan the phases around one order |
 | [T-0119](tasks/T-0119-report-what-changed-in-the-parts-lists.md) | bom | done |  | Print what changed in the parts lists between two commits, and mark the lines Tyler owns |
-| [T-0120](tasks/T-0120-write-the-one-order.md) | bom | ready |  | Fold every parts list into the one order Tyler places at the order point |
+| [T-0120](tasks/T-0120-write-the-one-order.md) | bom | done |  | Fold every parts list into the one order Tyler places at the order point |
 | [T-0121](tasks/T-0121-draw-the-land-webs-rail-seats-and-prop.md) | cad | done |  | Draw the land webs, the top guide rail's end seats and the assembly prop |
 | [T-0122](tasks/T-0122-put-the-carried-card-travel-rule-in-the-firmware.md) | fw | done |  | Put the carried-card travel rule in the macros and the motion interface |
 | [T-0123](tasks/T-0123-give-the-twin-the-carried-card-travel-rule.md) | sim | done |  | Give the twin and its clock the carried-card travel rule, so the blueprint shows it |
@@ -188,7 +187,7 @@ Gates ticked: G0, G1
 | [T-0126](tasks/T-0126-make-the-top-rail-do-something.md) | mech | done |  | Design what rides the top guide rail and how both rails are joined to the machine (ADR-0016 Amendment 2) |
 | [T-0127](tasks/T-0127-draw-bought-parts-as-they-really-are.md) | demo | done |  | Draw bought parts as they really are: choose the method, do the first family, list the rest |
 | [T-0128](tasks/T-0128-add-the-calibration-commands.md) | fw | done |  | Add the calibration commands CAL_TOUCH and SET_LEVEL_OFFSET to the macros and run them in Klipper CI |
-| [T-0129](tasks/T-0129-budget-the-homing-over-travel.md) | fw | ready |  | Work out the lift's homing over-travel against the 1.9 mm headroom |
+| [T-0129](tasks/T-0129-budget-the-homing-over-travel.md) | fw | done |  | Work out the lift's homing over-travel against the 1.9 mm headroom |
 | [T-0130](tasks/T-0130-delete-the-open-wall-from-the-twin.md) | sim | ready |  | Delete the open wall from the twin once the service has left it |
 | [T-0131](tasks/T-0131-model-calibration-in-the-twin.md) | sim | ready |  | Model calibration in the twin: lead-in slopes, bin placement errors and the two calibration commands |
 | [T-0132](tasks/T-0132-harden-the-blueprint-diff-job.md) | demo | done |  | Keep the write token away from pull-request code in the blueprint-diff job, and prove both picture paths |
@@ -215,11 +214,11 @@ Gates ticked: G0, G1
 | [T-0153](tasks/T-0153-amend-adr-0018-to-the-covers-as-drawn.md) | mech | done |  | Amend ADR-0018 to the covers as drawn, with one honest figure for what may sit on the lid |
 | [T-0156](tasks/T-0156-end-status-read-failures-in-fault.md) | app | done |  | Make a failed status read or a cancelled command end in FAULT |
 | [T-0157](tasks/T-0157-run-the-synthetic-camera-in-ci-and-unmirror-its-light.md) | sim | done |  | Run the synthetic camera's tests in CI and fix its mirrored light map |
-| [T-0158](tasks/T-0158-write-the-pi-install-script-and-test-it-in-ci.md) | fw | ready |  | Write the Pi's pinned install script and test it in CI |
+| [T-0158](tasks/T-0158-write-the-pi-install-script-and-test-it-in-ci.md) | fw | done |  | Write the Pi's pinned install script and test it in CI |
 | [T-0159](tasks/T-0159-read-the-control-boards-holes-and-correct-two-elec-scripts.md) | elec | done |  | Read the control board's mounting holes through CI and correct the two elec scripts |
 | [T-0160](tasks/T-0160-score-real-card-images-through-the-synthetic-camera.md) | vision | ready |  | Score real card images through the synthetic camera |
 | [T-0161](tasks/T-0161-add-the-merged-findings-checks-to-b-002.md) | qa | ready |  | Add the pump, polarity and firmware checks to the pick-rig bench request |
-| [T-0162](tasks/T-0162-write-the-setup-guides-firmware-chapter.md) | docs | todo | waits on T-0158 | Write the setup guide's firmware chapter |
+| [T-0162](tasks/T-0162-write-the-setup-guides-firmware-chapter.md) | docs | ready |  | Write the setup guide's firmware chapter |
 | [T-0163](tasks/T-0163-let-the-twin-run-at-any-wall-width.md) | sim | done |  | Let the twin run a wall of two, three or four columns, numbered by column |
 | [T-0164](tasks/T-0164-correct-amendments-2-and-3-to-what-was-drawn-and-sold.md) | mech | done |  | Correct ADR-0016 Amendments 2 and 3 to what was drawn and what is sold: the 202.6 mm lever and the reach rail |
 | [T-0165](tasks/T-0165-re-place-the-seated-switch-magnet-seats-and-z-home-adjustment.md) | mech | done |  | Re-place the tray's seated switch and magnet seats, give the Z home switch adjustment, and carry the magnet tray hold into the mech report |
@@ -269,6 +268,9 @@ Gates ticked: G0, G1
 | [T-0209](tasks/T-0209-publish-the-recognition-index-as-a-release.md) | vision | ready |  | Publish the recognition index as a GitHub Release before the artifact expires |
 | [T-0210](tasks/T-0210-revise-wall-calibration-for-the-walls-the-head-can-reach.md) | fw | ready |  | Revise ICD-03's wall calibration for the walls the head can reach, and test the idle timeout's offset |
 | [T-0211](tasks/T-0211-let-pick-and-the-workflow-pass-over-a-stale-worker-claim.md) | qa | ready |  | Let `pick` and the run-lock workflow pass over a stale worker claim, and settle the revived lock |
+| [T-0212](tasks/T-0212-put-the-guide-pages-and-the-index-on-the-pi.md) | fw | todo | waits on T-0209 | Have the install put the recognition index and the guide pages on the Pi |
+| [T-0213](tasks/T-0213-run-the-install-in-the-pi-os-image-and-close-its-review-defects.md) | fw | ready |  | Run the install script inside the pinned Pi OS image and close the defects review found |
+| [T-0214](tasks/T-0214-consolidate-the-orders-sellers.md) | bom | todo | waits on T-0204, T-0205 | Bring the one order under 15 sellers without a dearer parts list |
 
 ## F2
 
