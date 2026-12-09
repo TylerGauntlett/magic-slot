@@ -302,7 +302,10 @@ the machine's whole stroke and every step fits:
 | 19 | Mid travel, about 75 mm from either end | Yes |
 | 20 | A full-speed move down from the top, stopped at mid travel: about 75 mm. At 50 mm/s and 300 mm/s² the lift is at full speed after 4.2 mm `[derived: 50² ÷ (2 × 300)]` | Yes: about 70 mm at full speed before the stop |
 | 23 to 25, 31 | The tray floor: about 45 mm below the bin's top edge, as for a pocket (step 26 is withdrawn) | Yes, if P-010 stands the bin so the floor is inside the stroke |
-| 29, 34 | The home switch at the top; full-stroke moves | Yes: 150 mm against the machine's 144.3 |
+| 29, 29b, 34 | The home switch at the top; full-stroke moves | Yes: 150 mm against the machine's 144.3 |
+| 37 | Mid travel, ±5 mm | Yes |
+| 38 | 30 mm above the shuttle's plate, as step 21 | Yes, if P-010 stands the shuttle inside the stroke |
+| 39 | (a) within 30 mm of the bottom, 20 mm moves; (b) the full stroke, as step 34 | Yes |
 
 **If the fallback screw S-022 is fitted** (steps 19 or 20 failed): it is 400 mm against the 240 mm column. Let it
 stand about 160 mm proud above the top bush (an open rig has room; P-010's top bush and the home-switch stop must
@@ -458,6 +461,27 @@ Added by T-0090:
     `SAMPLES=30`. Report the ten averages. Then switch the motors off (`M84`), push the carriage down a few
     millimetres by hand, `HOME`, and take one more average the same way. (One touch per home, as this step used to
     say, cannot pass: touch noise alone spreads ten single touches about 0.09 mm, `lanes/qa/thresholds.md` TH-H4.)
+    29b. **Home over-travel** (TH-H6; finding T-0129; ICD-03 calls this "step 29"). Klipper stops a homing move
+    without slowing down, so the carriage runs on past the switch's trip. This step measures how close it comes to the
+    stop, with a witness that keeps the closest point: a dab of modelling clay squashed by the carriage. (A feeler
+    gauge after the carriage has stopped cannot see it: the lift and its parts spring up past where they settle, and a
+    full `HOME` steps back 1.0 mm before you can measure.)
+    **Set the switch first, from the open side.** Raise the carriage (`G1` moves) until the gap between its top and
+    the printed stop takes the ten-sheet paper stack (about 1.0 mm; write down the stack's measured thickness) with a
+    light drag. Start with the switch low in its slots and raise it until `QUERY_ENDSTOPS` first reports `z:TRIGGERED`;
+    tighten. If you go past, drop it well below and raise it again: never lower it until it releases. Lower the
+    carriage 10 mm and take the paper out.
+    (a) In `rig.cfg` set `homing_retract_dist: 0` and `homing_speed: 10` (one approach, no second) and restart. Put two
+    fresh cones of clay, each about 3 mm tall, on the carriage top: one beside the switch lever, one at the carriage's
+    highest point under the stop. `G28 Z`. Lower the carriage 10 mm, lift each dab off and measure its squashed
+    thickness with the calipers: that is the closest gap. Write down any message Klipper gives and any click or crunch
+    from the switch. Ten times, fresh clay each time.
+    (b) The same ten times with `homing_speed: 20` (the budget's ceiling is 19 mm/s).
+    (c) Back to the machine's values (`homing_speed: 10`, `second_homing_speed: 2`, `homing_retract_dist: 2`) and
+    `HOME` ten times, clay as in (a) each time.
+    (d) Step 29's ten `HOME`s again with `second_homing_speed: 5`: report the spread of the ten averages beside step
+    29's at 2 mm/s. If 5 mm/s is no worse, the second approach goes to 5 mm/s (finding T-0129, judgment call 2).
+    Fail of (a) or (c): `fw` lowers the first approach and this step runs again before any bin is printed for the wall.
 30. **Two supplies, either order** (risk RK-20). (a) Pi on, wait for it to start, then the 24 V adapter: does
     Klipper report ready by itself, and does `HOME` run? (b) Everything off; 24 V first, then the Pi: the same two
     questions. (c) Pi on, 24 V off, USB cable connected, 5 minutes: do the pump, valve or motor do anything, and is
@@ -482,7 +506,36 @@ Added by T-0113:
     of more than 0.05 mm, or a knock or grinding sound, is a missed step. If clean, raise the pair to 75 mm/s and
     500 mm/s², then 100 mm/s and 800 mm/s², and repeat; if not, halve them until clean. Report the fastest clean
     pair. The configuration takes it less 20 % `[assumed]`. The track and the reach cannot be timed on this rig; the
-    first build times them the same way.
+    first build times them the same way. This runs at the configured `run_current`; step 39 (b) asks the same question
+    at the lift's starting current.
+
+Added by T-0161:
+
+37. **Lift nut backlash** (TH-H7; finding T-0094). Carriage with the head, no added load. Pick a target at mid travel.
+    (a) Come to it from 5 mm above (`G1 Z<target+5>` then `G1 Z<target>`), wait 2 s and read base to carriage with the
+    calipers' depth rod at a marked spot. Then from 5 mm below (`G1 Z<target-5>`, `G1 Z<target>`), read again. Ten
+    pairs. Report the ten differences and their mean. (b) At the target, motor on, push the carriage up by hand,
+    firmly but without forcing it, and read the depth rod while pushing: gravity keeps the nut loaded on one side, and
+    this shows the play it hides. Three times.
+38. **How far a held card hangs below the cup** (TH-P16; finding T-0094). Bring the head to 30 mm above the shuttle's
+    flat plate (step 21). Pump off, cup empty: measure from the plate up to the cup's lip with the depth rod (the
+    relaxed lip plane). Then hold a card on the cup (valve in grip, as in a pick) and measure from the plate up to the
+    card's underside at its four corners and the middle of each long edge. Ten new, flat cards, then ten of the
+    visibly curled cards from stage 1. For each card, the largest of (lip reading − card reading) is how far it hangs
+    below the lip plane.
+39. **The lift's current** (finding T-0052; T-0099, T-0122). Strap weight on until carriage, head and load weigh
+    1.1 kg on the scale (the machine's lift load `[assumed: finding T-0052]`). Work low: put a folded towel on the
+    base and keep the carriage within 30 mm of the bottom, because a stalled lift may slide down (step 19).
+    (a) **Lowest current that lifts.** Touch the fixed surface (`PROBE_ACCURACY SAMPLES=10`). `SET_TMC_CURRENT
+    STEPPER=stepper_z CURRENT=0.31`, then move up 20 mm and back down at 10 mm/s (`G1 Z… F600`) three times, and touch
+    again. A change of more than 0.05 mm, a knock or a buzz is a stall. If clean, lower the current by 0.025 A and
+    repeat; stop at the first stall. Report the lowest current that was clean three times out of three, **as Klipper
+    printed it** (the driver has only certain steps: 0.31 A asked is 0.306 A set). `fw` sets the lift's `run_current`
+    to twice this (finding T-0052).
+    (b) **Top speed at the starting current.** Step 34's first pair (50 mm/s, 300 mm/s²) over the full stroke and back,
+    20 times, with this 1.1 kg, at 0.31 A (as `mcu-skr-mini-e3-v3.cfg` stands) and again at 0.337 A (proposed in `fw`
+    T-0201). Touch before and after each as in step 34. Clean or not, for each current. Then `SET_TMC_CURRENT
+    STEPPER=stepper_z CURRENT=0.31` to put it back.
 
 ## Stage 2: record
 
@@ -507,6 +560,8 @@ Added by T-0113:
 | TH-P14 | Step 22: cards landing flat out of 20, at 1.0 / 1.5 / 2.0 / 2.5 mm, each direction | 20 of 20 at 2.0 mm and below, both directions; 2.5 mm is record only | |
 | TH-H3 | Step 27: touch height with two cards on the cup minus with one, 20 pairs (mm) | between 0.20 and 0.40 mm in 20 of 20 | |
 | TH-H4 | Step 29: spread of the ten averages after ten homes (max − min, mm); the average after the pushed-down home | ≤ 0.06 mm. 0.06 to 0.10 mm: passes only with the datum touch after every `HOME` (ICD-03 section 6 (a)). Above 0.10 mm: fail. The eleventh average inside the same spread | |
+| TH-H6 | Step 29b (a) and (c): squashed clay at the lever and at the highest point, ten each (mm); the paper stack's thickness; lever bottomed?; Klipper's messages | every gap ≥ 0.4 mm; the gap at the lever never below the stack's thickness less 0.55 mm; never "still triggered after retract" | |
+| — | Step 29b (b) at 20 mm/s: the same gaps; (d): spread of ten averages at a 5 mm/s second approach against step 29's | record only: (d) decides the second approach speed | |
 | TH-E1 | Step 30 (a) to (d) | (a), (b): ready by itself and `HOME` runs. (c): nothing moves, nothing warm. (d): outputs off | |
 | TH-Y1 | Step 23: tray face position over 30 closings, 50 cards and 100 cards (mm) | every reading within ±0.7 mm of the first; within ±0.3 mm is the design target, noted | |
 | TH-Y3 | Step 23: tray floor height over the same closings (mm) | within ±0.5 mm of the first | |
@@ -517,6 +572,16 @@ Added by T-0113:
 | TH-Y6 | Step 32: tally of 100 cycles from the tray; unflagged doubles or drops | 0 unflagged; ≤ 2 doubles; ≤ 5 first-try misses; 0 failing after three attempts; 0 dropped; 0 stuck | |
 | — | Step 33: lodged card pressed once: seated / still lodged / worse, out of 20; the same with a held card set down on it | record only: it decides whether the service tries one press before calling you (ADR-0018) | |
 | — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity` and `max_z_accel`, and with them TH-T1 on the twin | |
+| TH-H7 | Step 37: ten from-above minus from-below differences and their mean (mm); the hand-push movement, three times (mm) | mean ≤ 0.23 mm, and each hand-push movement ≤ 0.23 mm | |
+| TH-P16 | Step 38: lip-plane reading; each card's largest hang below it, ten flat and ten curled (mm) | ≤ 1.5 mm every card; 1.0 mm is the design figure, noted | |
+| — | Step 39 (a): lowest clean lifting current at 1.1 kg, as Klipper printed it (A) | record only: `fw` sets `run_current` to twice it | |
+| — | Step 39 (b): 50 mm/s and 300 mm/s² clean at 0.306 A? at 0.337 A? | record only: decides the lift's current with (a) (`fw` T-0201) | |
+| — | Setup J: what the card holds after flashing | record only | |
+| — | Setup L: the `board:` line `install.sh` printed; `software_version`; `mcu_version` | both versions `v0.14.0-0-gc9559fa`; the board line names `usb-Klipper_stm32g0b1xx_` | |
+| — | Setup M: for HE0, FAN0, FAN1: + to supply − (off / on); across the contacts (off / on) (V) | + about 24 V in both states; across about 0 V off and 24 V on | |
+| — | Setup N: which way the carriage went; whether `Z_DIR` was inverted | record only | |
+| — | Setup O: `cover` open and joined, ten each; volts open; current closed; pull-up (V, mA, kΩ) | open and joined read differently ten times of ten; the pull-up is record only | |
+| — | Setup P: `wall_end` lever free and held, ten each | the two states read differently ten times of ten | |
 | — | Curled, nearly empty and full runs: the same counts out of 100 each | as TH-P1 and TH-P2 above; the rest record only | |
 | — | Pump noise and heat after the 500-cycle run | record only | |
 | — | Comparison arm (step 16): the same counts out of 100 each | record only | |
@@ -525,7 +590,9 @@ What the marks stand for. The 500 cycles cannot prove the machine's error budget
 below 0.37 %, against a target of 1 in 10,000 `[derived: thresholds.md section 8]`. Passing says "nothing is badly
 wrong; build the MVP", and the MVP's own audited running is the evidence. TH-P2's 2 % of doubles is affordable only
 if TH-H3 passes, because that is what lets the machine notice a double before it lets go. TH-P11 is why the lift
-re-homes after its motor has been off, and TH-H4 is whether that re-homing can be trusted. TH-H5 is whether
+re-homes after its motor has been off, and TH-H4 is whether that re-homing can be trusted. TH-H6 is whether homing
+can be trusted not to crush the switch or hit the bin above; TH-H7 and TH-P16 are the two terms of the lift's ±0.5 mm
+budget at travel height that nothing else measures (`lanes/mech/lift_tolerance.py`). TH-H5 is whether
 calibration by touch works on a sloped wall. Steps 11, 12 and 34 and TH-P7 bring back the numbers that decide
 whether 100 cards can be filed in 30 minutes (TH-T1): on the twin's clock they cannot with the limits as typed
 into the configuration, and can with the two-speed touch (`lanes/qa/thresholds.md` section 3). TH-Y1 at ±0.7 mm leans
