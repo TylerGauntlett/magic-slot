@@ -1076,6 +1076,7 @@ def commit() -> str:
 
 
 def main() -> int:
+    raise SystemExit("TEMPORARY T-0148 experiment: the after build fails on purpose; reverted before review")
     folder = Path(sys.argv[sys.argv.index("--blueprint") + 1]).resolve() if "--blueprint" in sys.argv else ASSEMBLY_DIR
     ensure_assembly(folder)
     frames, stats, _ = run_session()
