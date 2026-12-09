@@ -134,30 +134,31 @@ def names(text: str) -> list[str]:
 ERRORS, STARTING = section(ICD03, "3. Errors"), section(ICD03, "5. Starting values")
 
 
-# In ICD-03 section 1 and machine.cfg since T-0128; the twin models them in T-0131 (sim). Until then this set names
-# them, and the strict expected failure below turns red the day the twin has them, so the set is emptied.
-AWAITING_TWIN = {"cal_touch", "set_level_offset"}
+# CAL_TOUCH and SET_LEVEL_OFFSET came into ICD-03 section 1 with T-0128 and into the twin with T-0131. Nothing awaits
+# the twin now; a command ICD-03 gains before the twin does goes in here, with the task that adds it.
+AWAITING_TWIN: set[str] = set()
 
 
 def test_the_twin_has_every_icd03_command_and_names_its_extras():
     icd = {n.lower() for n in names(section(ICD03, "1. Commands"))}
-    assert len(icd) >= 11
+    assert len(icd) >= 13
     assert AWAITING_TWIN <= icd, "a command awaiting the twin left ICD-03: take it off AWAITING_TWIN"
     lacks = icd - set(T.COMMANDS) - AWAITING_TWIN
     assert not lacks, f"ICD-03 commands the twin lacks: {sorted(lacks)}"
+    assert not AWAITING_TWIN & set(T.COMMANDS), "the twin has a command listed as awaiting it: take it off AWAITING_TWIN"
     assert set(T.COMMANDS) - icd <= set(T.PROPOSED_COMMANDS), "a twin command is neither in ICD-03 nor listed as proposed"
     assert not set(T.PROPOSED_COMMANDS) & icd, "a proposed command is in ICD-03 now: take it off PROPOSED_COMMANDS"
     for name in T.COMMANDS:
         assert callable(getattr(T.Twin, name))
 
 
-@pytest.mark.xfail(strict=True, reason="T-0131 (sim) gives the twin CAL_TOUCH and SET_LEVEL_OFFSET (ICD-03 section 1, T-0128)")
 def test_the_twin_has_the_calibration_commands():
-    assert AWAITING_TWIN <= set(T.COMMANDS)
+    assert {"cal_touch", "set_level_offset"} <= set(T.COMMANDS)
 
 
 # ICD-03 writes a parameter as `NAME=<...>`; the twin's argument for it. `POCKET` is a pocket_id (section 1's preamble).
-ARGUMENT = {"POCKET": "pocket_id", "SAMPLES": "samples", "EXPECT": "expect", "ON": "on", "DX": "dx", "DY": "dy"}
+ARGUMENT = {"POCKET": "pocket_id", "SAMPLES": "samples", "EXPECT": "expect", "ON": "on", "DX": "dx", "DY": "dy",
+            "LEVEL": "level", "DZ": "dz"}
 
 
 def icd03_parameters() -> dict[str, set[str]]:
@@ -246,4 +247,6 @@ def test_the_command_numbers_are_icd03s():
     assert f"rises {P.TOUCH_BACKOFF_MM:g} mm" in commands
     assert f"more than {P.SAMPLES_TOLERANCE_MM:g} mm after one retry" in commands and P.SAMPLES_RETRIES == 1
     assert f"At most ±{P.MAX_POCKET_OFFSET_MM:.1f} mm" in commands
+    assert f"`DZ` within {P.LEVEL_DZ_MIN_MM:.1f} to +{P.LEVEL_DZ_MAX_MM:.1f} mm".replace("-", "−") in commands      # T-0131
+    assert f"`DX` within ±{P.PITCH_X_MM / 2:g}, `DY` within ±{P.PITCH_Y_MM / 2:g} (half a pitch)" in commands
     assert f"After {P.IDLE_TIMEOUT_S:g} s with no command" in section(ICD03, "4. Rules the firmware keeps")
