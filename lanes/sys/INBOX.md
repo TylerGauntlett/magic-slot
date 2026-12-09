@@ -92,3 +92,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0120: OP-8's "the one order is generated from the register" is true now (O-003); the machine sum is $893.76 (T-0200's cost section) → see `lanes/bom/findings/T-0120.md`
 - from T-0138 and T-0150: ADR-0023's OP-10 wording, ADR-0025 decision 4, the ICD-04 rows and `release checks` in the protocol are T-0220
 - from T-0138: OP-7 reads the task IDs in `human/REVIEW.md` section 0's O-n table; the synthesizer keeps that table current → see `lanes/qa/findings/T-0138.md`
+- from T-0181: ADR-0008's `Identification` and `Vision` lines are behind ICD-06 section 2 (proposed, small) → see `lanes/vision/findings/T-0181.md`
+- from T-0215: ADR-0023 needs OP-6's fields and OP-8's exempt rows (T-0220 amended) → see `lanes/qa/findings/T-0215.md`
+- from T-0145: the machine's outside at the tower is 268 deep with the screen frame, not the bins' 247 (T-0200) → see `lanes/demo/findings/T-0145.md`
+- from T-0182: 251 mm over the tray lips is now drawn and checked in `bin_shell.verify()`; 254 to a post → see `lanes/cad/findings/T-0182.md`
+- from T-0177: one numbering now, by column (trays 10, 11, 12; station 7); live documents with old ids are T-0227 (docs) → see `lanes/sim/findings/T-0177.md`

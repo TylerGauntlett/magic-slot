@@ -40,3 +40,7 @@ Created by R-20261206-0922-synth (2026-12-06).
 ## Amendment (R-20261209-0523-synth, 2026-12-09)
 
 - From T-0187 (merged): the track rail is cut as `track_rail_pieces()` (543 + 216 mm); cut the top rail the same way and keep that function.
+
+## Amendment (R-20261209-2207-synth, 2026-12-09)
+
+- **From T-0182 (#242, merged):** the tower's Z home stop (`section_check.py`'s "stop in the tower" row) is still not drawn. Draw it under the tower lid here. T-0228 (mech, after T-0151) may change the lever's figures: use what has merged and say what you assumed → `lanes/cad/findings/T-0182.md`.

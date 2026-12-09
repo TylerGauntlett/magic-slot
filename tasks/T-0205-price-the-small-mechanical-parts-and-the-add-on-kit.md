@@ -44,3 +44,7 @@ Waits on T-0204 because both edit `lanes/bom/build_bom.py`.
 ## Amendment (R-20261209-1540-synth, 2026-12-09)
 
 - From T-0134 (merged): the dowel pins the reach and roller use (3 × 10, 3 × 16 and 2 × 10 mm) are drawn by cad and have no register row, so the page shows no ID for them: add the rows here. Drawn against bought, for information: S-015 seven drawn of ten bought (eight uses with the wall-end switch, two spares); S-016 two drawn, two bought; S-023 two bars; S-039 one chain drawn as two loops.
+
+## Amendment (R-20261209-2207-synth, 2026-12-09)
+
+- **From T-0182 (#242, merged):** register rows wanted, with `order: O-003`, a `SPARES` entry and a looked-up price each: three M2 × 6 cup-point grub screws (ISO 4029; the manifest's `tray_nose`, `bom_id` "none yet"), two M2 button-head screws about 10 mm and two M2 nuts for the Z home cradle. `bin_plug` is a new printed part, three per machine: add it to the print set's count. Tell demo the row ids so `tray_nose` gets its `bom_id` → `lanes/cad/findings/T-0182.md`.
