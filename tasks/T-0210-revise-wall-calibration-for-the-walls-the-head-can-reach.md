@@ -3,7 +3,7 @@ id: T-0210
 title: Revise ICD-03's wall calibration for the walls the head can reach, and test the idle timeout's offset
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
