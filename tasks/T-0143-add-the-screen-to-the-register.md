@@ -3,13 +3,13 @@ id: T-0143
 title: Add the screen to the register: price and stock at two shops, and one alternative from another maker
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, demo/components.json, lanes/bom/findings/T-0143.md]
-claimed_by:
+claimed_by: R-20261209-0505-worker
 ---
 
 ## Goal
