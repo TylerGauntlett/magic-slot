@@ -11,6 +11,37 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
+# ---------------------------------------------------------------- the failure rule (ICD-06 section 2, T-0181)
+
+class CaptureError(Exception):
+    """The picture could not be taken, or what came back is not a picture (ICD-06 section 2, "When it fails").
+
+    This is never an identification. The service stops in FAULT with cause `sensor_failed` (sensor `camera`) and the
+    card still held, as it does for any of the Pi's own sensors (T-0156); it never sends the card to the reject tray.
+    `Vision.identify` raises it for anything the camera raises; `Index.identify` raises it for an input that is not
+    a picture, so a broken frame cannot turn into `outcome: "none"` unseen."""
+
+
+MIN_PICTURE_SIDE = 64               # px; a frame smaller than this is not a photograph of the station [assumed]
+RECOGNITION_FAILED = "recognition failed"   # `reason` prefix when the pipeline raised on a good picture
+
+
+def check_picture(img):
+    """Raise CaptureError unless `img` is a picture recognition can read: an H x W x 3 uint8 (BGR) array, each side
+    at least MIN_PICTURE_SIDE. A dark or empty picture IS a picture (lights off, no card): it identifies as "none"."""
+    if img is None:
+        raise CaptureError("no picture (None)")
+    if not isinstance(img, np.ndarray):
+        raise CaptureError(f"not a picture: {type(img).__name__}")
+    if img.dtype != np.uint8:
+        raise CaptureError(f"not an 8-bit picture: dtype {img.dtype}")
+    if img.ndim != 3 or img.shape[2] != 3:
+        raise CaptureError(f"not a 3-channel colour picture: shape {img.shape}")
+    if min(img.shape[:2]) < MIN_PICTURE_SIDE:
+        raise CaptureError(f"picture too small: {img.shape[1]} x {img.shape[0]} px")
+    return img
+
+
 # Canonical card image: the size of Scryfall's "normal" JPG (488 x 680), so a reference image needs no resampling.
 CANON_W, CANON_H = 488, 680
 HASH_SIDE = 16                      # 16 x 16 low-frequency DCT terms -> 256-bit hash
@@ -254,23 +285,40 @@ class Evidence:
     timings: dict = field(default_factory=dict)
 
 
+# ICD-06 section 2's record, field for field, in its order. `Result.record()` returns exactly these keys; the CLI
+# prints them with `photo` in front; `test_icd06.py` holds this tuple equal to the document's table.
+RECORD_FIELDS = ("outcome", "id", "name", "set", "collector_number", "confident", "name_confident", "confidence",
+                 "reason", "candidates", "hash_distance", "seconds")
+
+
 @dataclass
 class Result:
-    card_id: str = None          # Scryfall card id of the printing (best guess), or None
+    card_id: str = None          # Scryfall card id of the printing (best guess), or None. Record field `id`
     name: str = None
+    set: str = None              # set code of card_id's printing (filled by Index.decide)
+    collector_number: str = None  # its collector number
     confident: bool = False      # the printing is certain. False -> send to the review queue
     name_confident: bool = False  # the card name is certain, whether or not the printing is
     candidates: list = field(default_factory=list)   # ids the printing may be, best first; [card_id] when confident
     confidence: float = 0.0      # 0..1; only a ranking aid, not a probability
     reason: str = ""             # why it was or was not trusted
-    distance: int = None         # hash distance of the chosen printing
+    distance: int = None         # hash distance of the chosen printing. Record field `hash_distance`
     ocr_text: str = ""
-    timings: dict = field(default_factory=dict)
+    timings: dict = field(default_factory=dict)   # seconds per step. Record field `seconds` is their sum
 
     @property
     def outcome(self):
         """ICD-06's word for the result: "exact", "name_only" or "none"."""
         return "exact" if self.confident else "name_only" if self.name_confident else "none"
+
+    def record(self):
+        """ICD-06 section 2's record: plain JSON-ready values under the document's field names (RECORD_FIELDS)."""
+        return {"outcome": self.outcome, "id": self.card_id, "name": self.name, "set": self.set,
+                "collector_number": self.collector_number, "confident": bool(self.confident),
+                "name_confident": bool(self.name_confident), "confidence": float(self.confidence),
+                "reason": self.reason, "candidates": list(self.candidates),
+                "hash_distance": None if self.distance is None else int(self.distance),
+                "seconds": round(float(sum(self.timings.values())), 3)}
 
 
 class Index:
@@ -280,9 +328,11 @@ class Index:
         self.records = records                       # list of dicts: id, name, set, collector_number (+ LINE_FIELDS)
         self.hashes = np.asarray(hashes, dtype=np.uint8).reshape(-1, HASH_BITS // 8)
         self.by_name = {}
+        self.row_of = {}                             # Scryfall id -> its first row (a double-faced card has two)
         self._lines = None                           # row -> PrintedLine, filled on demand
         for i, r in enumerate(records):
             self.by_name.setdefault(r["name"], []).append(i)
+            self.row_of.setdefault(r["id"], i)
 
     def save(self, path):
         np.savez_compressed(path, hashes=self.hashes, records=json.dumps(self.records))
@@ -319,7 +369,17 @@ class Index:
         return ev
 
     def identify(self, photo_bgr, use_ocr=True, rule="honest"):
-        return self.decide(self.measure(photo_bgr, use_ocr), rule)
+        """ICD-06 section 2. Picture in, Result out; `Result.record()` is the document's record.
+
+        Raises CaptureError, and only that, when `photo_bgr` is not a picture (check_picture). For every picture it
+        returns: when unsure, `outcome` "name_only" or "none" with a `reason`; and if the pipeline itself raises on a
+        good picture (a bug, a broken OCR install), "none" with `reason` starting RECOGNITION_FAILED, so the card goes
+        to the reject tray and a person sees why."""
+        check_picture(photo_bgr)
+        try:
+            return self.decide(self.measure(photo_bgr, use_ocr), rule)
+        except Exception as e:                       # not BaseException: a cancellation still reaches the caller
+            return Result(reason=f"{RECOGNITION_FAILED}: {type(e).__name__}: {e}")
 
     def _line(self, j):
         if self._lines is None:
@@ -329,6 +389,14 @@ class Index:
         return self._lines[j]
 
     def decide(self, ev, rule="honest"):
+        """Turn evidence into a Result (see _decide), with the chosen printing's set and collector number filled in."""
+        res = self._decide(ev, rule)
+        if res.card_id is not None and res.card_id in self.row_of:
+            rec = self.records[self.row_of[res.card_id]]
+            res.set, res.collector_number = rec.get("set"), rec.get("collector_number")
+        return res
+
+    def _decide(self, ev, rule="honest"):
         """Turn evidence into a Result.
 
         rule "honest" (T-0073, the default): the hash gives the name; the printing is certain only when the whole
@@ -450,6 +518,28 @@ class Index:
         res.confidence = round(max(0.0, 1 - dist / MAX_NAME_DISTANCE) * (1.0 if sure else 0.5), 3)
         res.reason = why
         return res
+
+
+class Vision:
+    """ADR-0008's `Vision` port, the same on every host: `identify(camera.capture())` with this module's code.
+
+    `camera` is anything with `capture()` returning a frame with an `.image` (simulation/camera's `Frame`) or the
+    picture itself. `identify()` returns ICD-06 section 2's record (a dict). It raises CaptureError when the capture
+    fails: whatever the camera raises (chained as `__cause__`) and whatever it returns that is not a picture. A
+    cancellation (`asyncio.CancelledError`, a BaseException) passes through untouched. Nothing else raises."""
+
+    def __init__(self, camera, index, use_ocr=True, rule="honest"):
+        self.camera, self.index, self.use_ocr, self.rule = camera, index, use_ocr, rule
+
+    def capture(self):
+        try:
+            frame = self.camera.capture()
+        except Exception as e:
+            raise CaptureError(f"camera raised {type(e).__name__}: {e}") from e
+        return check_picture(getattr(frame, "image", frame))
+
+    def identify(self):
+        return self.index.identify(self.capture(), self.use_ocr, self.rule).record()
 
 
 def _open_text(path):
