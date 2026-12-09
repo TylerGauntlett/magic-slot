@@ -3,13 +3,13 @@ id: T-0209
 title: Publish the recognition index as a GitHub Release before the artifact expires
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/vision-index.yml, lanes/vision/findings/T-0209.md]
-claimed_by:
+claimed_by: R-20261209-1444-worker-T-0209
 ---
 
 ## Goal
