@@ -3,13 +3,13 @@ id: T-0215
 title: Make the order-point script fail closed, and prove its dispatch path on main
 lane: qa
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [meta/order_point.py, lanes/qa/release_checks.py, .github/workflows/order-point.yml, lanes/qa/RECORD.md, lanes/qa/findings/T-0215.md]
-claimed_by:
+claimed_by: R-20261209-1623-worker-T-0215
 ---
 
 ## Goal
