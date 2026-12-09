@@ -93,3 +93,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0088: ICD-01 lines 96 and 163 are stale (T-0198's amendment) → see `lanes/elec/findings/T-0088.md`
 - from T-0187: `base_layout.py:51` still names the key ribs (T-0186) → see `lanes/cad/findings/T-0187.md`
 - from T-0115 (proposed): how the three 3 mm pins are pressed; a drill guide or a pre-drilled flat for the ten M2 holes → see `lanes/docs/findings/T-0115.md`
+- from T-0129: home budget closes at 10 mm/s with 0.201 mm margin on mech's assumed set-up error (0.2) and relief (0.3); set the switch from the open side; D4's differential is 0.5 mm (T-0198 amended) → see `lanes/fw/findings/T-0129.md`

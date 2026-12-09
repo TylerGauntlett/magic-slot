@@ -3,7 +3,7 @@ id: T-0158
 title: Write the Pi's pinned install script and test it in CI
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

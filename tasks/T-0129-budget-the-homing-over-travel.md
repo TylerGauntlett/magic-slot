@@ -3,7 +3,7 @@ id: T-0129
 title: Work out the lift's homing over-travel against the 1.9 mm headroom
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

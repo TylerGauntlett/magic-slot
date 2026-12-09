@@ -1,0 +1,35 @@
+---
+id: T-0213
+title: Run the install script inside the pinned Pi OS image and close the defects review found
+lane: fw
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [release/firmware/install.sh, release/firmware/test-install.sh, release/firmware/README.md, release/firmware/versions.env, .github/workflows/fw-pi-install.yml, lanes/fw/findings/T-0213.md]
+claimed_by:
+---
+
+## Goal
+
+`install.sh` is tested in CI on plain Debian 13 arm64 (T-0158). OP-10 says "runs on a clean Pi OS image". Run it in the image itself, and fix what review of #225 found.
+
+## Context
+
+- `lanes/fw/findings/T-0158.md` (proposed task 2: the image mounted in CI and booted with `systemd-nspawn` on the arm64 runner); the review of #225 in `sync/runs/R-20261209-1415-synth.md`
+- Agent sessions cannot reach some download sites; a GitHub Actions runner can (ladder rung 2). Pin the image by its published checksum `[verified: <url>, <date>]`: search for the page, do not compose the URL
+
+## Acceptance criteria
+
+- [ ] A CI job runs `install.sh` twice inside the pinned Raspberry Pi OS Lite (64-bit) image and sends `HOME` through Moonraker, as the existing job does; or the finding shows the ladder was worked and what the Debian job still leaves unproven.
+- [ ] `install.sh:93` no longer discards tracked local edits silently: the local-changes check runs before `checkout --force`, with a test.
+- [ ] `release/firmware/README.md:9` agrees with the script (the helper is built at install, not "on first start").
+- [ ] Each of these is fixed or answered in the finding with a reason: apt packages unversioned (`install.sh:64,75`); pip itself and build dependencies unpinned and no `--require-hashes`; `Requires=network-online.target` on a Pi booted offline (`install.sh:212`); `curl` installed and unused; `debian:trixie` not pinned by digest (`fw-pi-install.yml:33`); `versions.env`'s `[verified: apt-cache madison …]` tags with no URL and the constraint files with no tag.
+- [ ] `lanes/fw/findings/T-0158.md` cites the head commit's job (148107729046: 39.0 s) or says which commit its figures are from.
+- [ ] `release checks` stays green without raising a baseline. Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- The index and guide pages (T-0212). The service's install script (app).

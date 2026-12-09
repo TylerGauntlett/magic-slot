@@ -99,3 +99,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0102: `cad/bought` gives all three motors `bom_id` S-026; they are S-026, S-047, S-048 now → see `lanes/bom/findings/T-0102.md`
 - from T-0143: the converter S-057 needs a place in the base (T-0183's amendment)
 - (proposed) a slicer run in CI that gives the printed mass (bom needs it for filament)
+- from the synthesizer: T-0061's second rework run (#228) died after merging `main` into `task/T-0061`; start from that branch (task amended)

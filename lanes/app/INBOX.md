@@ -85,3 +85,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0128: the calibration job must expect `E_BAD_PARAMETER outside the reach` and feed DZ only from touches; the order of touches changes with T-0210 → see `lanes/fw/findings/T-0128.md`
 - from T-0108 (proposed): an empty-station calibration step and a card-data line on the setup screen; the index comes from a release (ICD-06 section 5) → see `lanes/vision/findings/T-0108.md`
 - from T-0116 (proposed): a help link on every screen to the Pi's copy of the manual → see `lanes/docs/findings/T-0116.md`
+- from T-0158: (proposed) write `release/software/install.sh`, run after the firmware one; it can assume Moonraker on `http://127.0.0.1:7125` with no API key, the socket at `~/printer_data/comms/klippy.sock`, the user in `dialout`; copy the `fw-pi-install` container test → see `lanes/fw/findings/T-0158.md`
