@@ -629,6 +629,11 @@ SOURCES = {"camera": "station camera (T-0042)", "synth": "photo model of T-0058 
 LEVEL_NAMES = ("clean", "expected", "harsh")
 CAMERA_SCALE = 0.5          # half-size frames, 15.75 px/mm: above the 7.6 px/mm of Scryfall's "large" scans
 TILT_SWEEP = (0.0, 2.0, 4.0, 6.0)
+# ADR-0013 Amendment 1 moved the strips in to ±29.9 mm, where their mirror image falls on a flat card, and takes the
+# glare out with crossed polarisers. `simulation/camera` still draws ADR-0006's station (strips ±60 mm, 110 mm) and
+# has no polarisers, so the nearest it can show of the amended station is its own light with the glare lobe off.
+NO_GLARE = "camera, glare off"
+NO_GLARE_LEVELS = ("expected", "harsh")
 
 
 def _station():
@@ -702,6 +707,9 @@ def cmd_camera(a):
     for li, level in enumerate(LEVEL_NAMES):
         for source in SOURCES:
             jobs += [((source, level), int(i), source, level, None, (160, li, int(i))) for i in main_cards]
+    for level in NO_GLARE_LEVELS:
+        li = LEVEL_NAMES.index(level)
+        jobs += [((NO_GLARE, level), int(i), "camera", level, {"glare": 0.0}, (160, li, int(i))) for i in main_cards]
     if a.n_sweep:
         for tilt in TILT_SWEEP:
             jobs += [(("tilt", tilt), int(i), "camera", "expected", {"tilt_deg": tilt}, (161, int(10 * tilt), int(i)))
@@ -752,7 +760,9 @@ def camera_report(tall, groups, make, ident, wrong, info):
         "lights it with the two strips where ADR-0006 puts them (uneven light, glare when the card tilts), defocuses "
         "it by its height error, adds vignetting, white-balance error, sensor noise and JPEG. Frames are "
         f"{int(4608 * info['scale'])} × {int(2592 * info['scale'])} (scale {info['scale']}, "
-        f"{31.5 * info['scale']:.2f} px/mm on the card).")
+        f"{31.5 * info['scale']:.2f} px/mm on the card). This is ADR-0006's station; ADR-0013 Amendment 1 has since "
+        "moved the card to 112.8 mm (30.7 px/mm) and the strips in to ±29.9 mm behind crossed polarisers, which the "
+        "model does not draw yet (see the \"glare off\" rows).")
     out(f"- **{SOURCES['synth']}**: the model `eval` uses (grey background, rotation, blur, a light gradient, a "
         "glare spot, JPEG), about 10.6 px/mm.\n")
     out("**What it is evidence for:** whether the station's light and glare as modelled change recognition of *real* "
@@ -773,15 +783,18 @@ def camera_report(tall, groups, make, ident, wrong, info):
         "Confident and wrong printing | …of which wrong card name | No card found | Make photo, s | Identify, s |\n"
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for level in LEVEL_NAMES:
-        for source in SOURCES:
+        for source in (*SOURCES, NO_GLARE):
             k = (source, level)
             t = tall.get(k)
             if not t:
                 continue
-            out(f"| {level} | {SOURCES[source]} | {t.n} | {pct(t.name, t.n)} | {pct(t.exact, t.n)} | "
+            out(f"| {level} | {SOURCES.get(source, source)} | {t.n} | {pct(t.name, t.n)} | {pct(t.exact, t.n)} | "
                 f"{pct(t.conf, t.n)} | {t.conf_wrong} | {t.conf_wrong_name} | {t.none} | "
                 f"{statistics.mean(make[k]):.2f} | {statistics.mean(ident[k]):.2f} |")
-    out("\n\"Name right\" and \"exact printing right\" count the best guess whether or not it was reported confident. "
+    out(f"\n\"{NO_GLARE}\" is the station camera with the same seed, so the same pose, and its glare lobe set to 0: the "
+        "nearest this model comes to ADR-0013 Amendment 1's crossed polarisers. It keeps ADR-0006's strip places and "
+        "light, and does not model the light the polarisers absorb.\n")
+    out("\"Name right\" and \"exact printing right\" count the best guess whether or not it was reported confident. "
         "\"Confident and wrong printing\" is what would corrupt the catalog (TH-R1a, TH-R1b). Times are per photo in "
         f"one of {info['workers']} worker processes on a CI runner, not a Raspberry Pi.\n")
 

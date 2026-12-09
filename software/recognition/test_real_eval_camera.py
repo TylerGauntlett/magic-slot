@@ -76,6 +76,8 @@ def test_camera_command_end_to_end(fake_data):
     for level in ("clean", "expected", "harsh"):
         for model in real_eval.SOURCES.values():
             assert f"| {level} | {model} | 4 |" in md
+    for level in real_eval.NO_GLARE_LEVELS:
+        assert f"| {level} | {real_eval.NO_GLARE} | 4 |" in md
     for tilt in real_eval.TILT_SWEEP:
         assert f"| {tilt:g}° | 2 |" in md
     assert "## Confident and wrong:" in md
