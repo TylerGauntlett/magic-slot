@@ -51,9 +51,9 @@ table.k td,table.k th{border:1px solid var(--line);padding:4px 8px;text-align:le
 .bar .st{font-size:12px;font-weight:500;padding:2px 8px;border-radius:10px;background:var(--ok-bg);color:var(--ok)}
 .bar .st.w{background:var(--warn-bg);color:var(--warn)}
 .tabs{display:flex;border-top:1px solid var(--line);background:var(--card)}
-.tabs span{flex:1;text-align:center;font-size:11px;padding:8px 0 10px;color:var(--mute)}
+.tabs span{flex:1;text-align:center;font-size:11px;min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
 .tabs span.on{color:var(--acc);font-weight:600}
-.panel .tabs span{font-size:13px;padding:12px 0 14px}
+.panel .tabs span{font-size:13px;min-height:48px}
 .tabs span.stop{color:#fff;background:var(--bad);font-weight:700}
 .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .box.w{border-color:var(--warn);background:var(--warn-bg)}
@@ -81,7 +81,7 @@ table.k td,table.k th{border:1px solid var(--line);padding:4px 8px;text-align:le
 .wall i.t{background:#d9c38a}.wall i.x{background:#b9b6ad}.wall i.s{background:var(--bad);color:#fff}
 .wall i.hl{outline:3px solid var(--warn);outline-offset:0}
 .kb{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:auto}
-.kb b{background:var(--card);border:1px solid var(--line);border-radius:6px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.kb b{background:var(--card);border:1px solid var(--line);border-radius:6px;height:48px;display:flex;align-items:center;justify-content:center;font-weight:500}
 .kb b.w2{grid-column:span 2}.kb b.w4{grid-column:span 4}
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
 .sheet{background:var(--scr);width:100%;border-radius:16px 16px 0 0;padding:14px;display:flex;flex-direction:column;gap:9px}
@@ -105,7 +105,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <tr><th></th><th>Phone (and laptop)</th><th>Machine screen</th></tr>
 <tr><td>What it is</td><td>The web app the Pi serves, in the phone's browser on the home network</td><td>The same web app, full screen in a browser on the Pi, on a Raspberry Pi Touch Display 2, 5-inch, upright <span class="tag">[ADR-0025]</span></td></tr>
 <tr><td>Pixels</td><td>Drawn at 360 × 740 CSS px, a common small phone <span class="tag">[assumed]</span>; the layout is one column and stretches</td><td>720 × 1280 device px <span class="tag">[verified: https://raspberrypi.com/products/touch-display-2, 2026-12-05, via ADR-0025]</span>, shown at a scale of 2, so the page sees 360 × 640 CSS px: <b>the same one-column layout as the phone</b></td></tr>
-<tr><td>Finger size</td><td>Buttons at least 44 CSS px tall</td><td>Buttons at least 48 CSS px = 96 device px = <b>8.3 mm</b> on the glass <span class="tag">[derived: 62.1 mm active width ÷ 720 px, verified via ADR-0025]</span></td></tr>
+<tr><td>Finger size</td><td>Buttons and tab-bar items at least 44 CSS px tall <span class="tag">[measured: this page in headless Chromium, T-0150]</span></td><td>Buttons and tab-bar items at least 48 CSS px tall = 96 device px = <b>8.3 mm</b> on the glass <span class="tag">[derived: 62.1 mm active width ÷ 720 px, verified via ADR-0025; heights measured on this page, T-0150]</span>. <b>Exception: the letter keys</b> are 48 × 30 CSS px, 8.3 × 5.2 mm: ten keys and nine gaps have only 336 CSS px across, so a key cannot be 44 wide <span class="tag">[measured, T-0150]</span></td></tr>
 <tr><td>What it is for</td><td>Everything, and the only way for pasting a decklist, working the review list and exporting a file</td><td>Jobs done standing at the machine: see what it is doing, stop it, add cards, search, retrieve picked cards, answer a prompt. Review and export show a QR code that opens the phone app <span class="tag">[ADR-0025 decision 4]</span></td></tr>
 </table>
 <p class="small">The frames below are drawn at CSS size: the panel frame is the panel's true layout at half its pixel count. Sample data inside a frame (names, counts, times shown as "e.g.") is illustration only.</p>
@@ -113,7 +113,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <nav class="toc">
 <a href="#boot">Boot, kiosk, dimming</a><a href="#home">1 Home</a><a href="#add">2 Add cards</a><a href="#search">3 Search</a>
 <a href="#retrieve">4 Retrieve</a><a href="#decks">5 Decks</a><a href="#review">6 Review</a><a href="#attention">7 Needs attention</a>
-<a href="#export">8 Export and setup</a><a href="#jam">Prompt: jam</a><a href="#loose">Prompt: loose card</a><a href="#tray">Prompt: tray open</a><a href="#cover">Prompt: cover lifted</a><a href="#map">How screens connect</a>
+<a href="#export">8 Export and setup</a><a href="#jam">Prompt: jam</a><a href="#loose">Prompt: loose card</a><a href="#tray">Prompt: tray open</a><a href="#cover">Prompt: cover lifted</a><a href="#states">More states</a><a href="#correct">Correct a card</a><a href="#map">How screens connect</a>
 </nav>
 
 <!-- ================================================================================= BOOT -->
@@ -197,7 +197,8 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="notes">
   <h3>What it shows</h3>
   <ul>
-  <li>One "now" card for the running job, the catalog counts and the three trays. All of it from <code>GET /status</code> and the <code>status</code>/<code>job_progress</code> events (ICD-04): the page never polls.</li>
+  <li>One "now" card for the running job, the catalog counts and the three trays. All of it from <code>GET /status</code> and the <code>status</code>/<code>job_progress</code> events (ICD-04 sections 2a, 2d): the page never polls. "Started 10:42" is the job's <code>started_at</code>; "about 50 left" its <code>feed_estimate</code>; the trays line is <code>trays[]</code>, with <code>cards_estimate</code> for the reject tray.</li>
+  <li>"Pockets not trusted" is <code>pockets.suspect</code>. Zero is worded "no pocket in doubt", never "verified": a card moved by hand is not noticed until the next touch there (ICD-04 section 2a, finding T-0176).</li>
   <li>When the machine waits for a person, a coloured banner sits at the top of <b>every</b> screen, and the machine screen wakes.</li>
   <li><b>Capacity</b> 2,900 cards when every storage pocket is full, about 2,465 at the 85 % the planner aims for <span class="tag">[assumed: 29 pockets × 100 cards, finding T-0030]</span>.</li>
   <li><b>Time left</b> on intake uses 23.2 s a card <span class="tag">[derived from assumed speeds, finding T-0123]</span>; the service sends <code>seconds_left</code>, the app only prints it.</li>
@@ -246,7 +247,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <ul>
   <li><b>Start</b> is <code>POST /jobs {kind:"intake"}</code>. It is greyed with "Shut the … tray" while any tray is out (refused with <code>tray_open</code>, ICD-04), and while another job runs ("One job at a time: retrieving 4 cards").</li>
   <li><b>100 cards in about 39 min</b> at 23.2 s a card <span class="tag">[derived from assumed speeds, finding T-0123]</span>, against Tyler's "about half an hour" (Q-008). The figure is the service's, not the app's.</li>
-  <li><b>"About 50 left"</b> comes from the feed pile's touched height ÷ 0.305 mm a card <span class="tag">[verified: https://mtg.wiki/page/Card, 2026-12-01, via params.py]</span>; it is shown as "about".</li>
+  <li><b>"About 50 left"</b> is the job's <code>feed_estimate</code> (ICD-04 section 2d): the feed pile's touched height ÷ 0.305 mm a card <span class="tag">[verified: https://mtg.wiki/page/Card, 2026-12-01, via params.py]</span>; it is shown as "about".</li>
   <li><b>About half of new cards land in Review</b> <span class="tag">[measured on degraded Scryfall scans, not camera photos: 51.5 %, finding T-0073]</span>. The summary says so plainly so it reads as normal, not as failure (finding T-0017: the review queue is a normal path).</li>
   <li>The machine screen shows the same three steps; it is where this job is most often started, with the stack in hand.</li>
   <li>A card that comes back from a deck is matched to the copy checked out; one that was <i>missing</i> is matched to its old row (ICD-05 3.5, 3.7). The summary lists "returned" separately when there are any.</li>
@@ -291,11 +292,49 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 
   <div class="notes">
   <ul>
-  <li><code>GET /cards?q=</code> returns one row per printing owned, with <code>in_machine</code>, <code>checked_out</code>, <code>not_retrievable</code> (ICD-04); ICD-05's search query also counts <b>missing</b> copies (T-0075).</li>
-  <li>A card filed as <i>name certain, printing one of these</i> shows as "one of N printings (not reviewed)". It can be retrieved by name like any other copy (finding T-0058).</li>
-  <li><b>Machine keyboard: the page's own</b>, letters and the few marks card names use, 44 CSS px keys (8 mm). It needs nothing from the operating system, and it cannot cover the result list by surprise. The system's on-screen keyboard is the alternative (judgment call in the finding).</li>
+  <li><code>GET /cards?q=</code> returns one row per printing owned, with <code>in_machine</code>, <code>checked_out</code>, <code>missing</code>, <code>not_retrievable</code>, <code>printing_sure</code> and <code>printings_possible</code> (ICD-04 section 2; ICD-05 section 4).</li>
+  <li>A card filed as <i>name certain, printing one of these</i> (<code>printing_sure</code> false) shows as "one of N printings (not reviewed)", N being <code>printings_possible</code>. It can be retrieved by name like any other copy (finding T-0058).</li>
+  <li><b>Machine keyboard: the page's own</b>, letters and the few marks card names use. Keys are 48 CSS px tall and 30 wide, 8.3 × 5.2 mm on the glass <span class="tag">[measured on this page, T-0150; derived at 0.0863 mm a device px]</span>: as tall as the buttons, narrower than the 44 px the rest of the page keeps, because ten keys must fit across 336 CSS px. Wider keys would mean fewer than ten to a row (an ABC layout of 7 a row gives 44 px). It needs nothing from the operating system, and it cannot cover the result list by surprise. The system's on-screen keyboard is the alternative (judgment call in the finding).</li>
   <li>Moving nothing: search never starts a move.</li>
   <li>"Add to pull list" carries the card to Retrieve, on both screens.</li>
+  </ul></div>
+</div>
+
+<h3 id="correct">Correcting a card the machine was sure of</h3>
+<div class="row">
+  <div class="dev phone"><div class="cap">Phone · one printing's copies: correcting a card (R4)</div><div class="frame">
+    <div class="bar">Lightning Bolt · M10 146</div>
+    <div class="scr">
+      <div class="small">Your 3 copies of this printing. Tap one to see the machine's photo of it.</div>
+      <div class="box"><div class="li"><span>Copy 1 · in the machine</span><span class="small">identified exactly</span></div>
+        <div class="li"><span>Copy 2 · in the machine</span><span class="small">identified exactly</span></div>
+        <div class="li"><span>Copy 3 · out in e.g. Atraxa</span><span class="small">identified exactly</span></div></div>
+      <div class="box"><b>Copy 2</b>
+        <div class="cands" style="margin-top:6px"><div><div class="ph cardph">machine's photo of copy 2</div><b>this card</b></div><div><div class="ph cardph">M10 146 image (not embedded)</div><b>what the catalog says</b></div></div>
+        <span class="btn s" style="margin-top:8px">Wrong printing or wrong card? Correct it</span>
+      </div>
+    </div>
+    <div class="tabs"><span>Home</span><span>Add</span><span class="on">Search</span><span>Retrieve</span><span>More</span></div>
+  </div></div>
+
+  <div class="dev phone"><div class="cap">Phone · picking the right printing</div><div class="frame">
+    <div class="bar">Correct copy 2</div>
+    <div class="scr">
+      <div class="small">The catalog says <b>Lightning Bolt · M10 146</b>. Which is it really?</div>
+      <div class="inp">lightning bolt 2x2|</div>
+      <div class="box"><div class="li"><span>Lightning Bolt · 2X2 · 117</span><span>›</span></div><div class="li"><span>Lightning Bolt · 2XM · 129</span><span>›</span></div></div>
+      <div class="box"><b>Lightning Bolt · 2X2 · 117</b><div class="ph cardph" style="width:45%;margin:6px auto">2X2 117 image (not embedded)</div>
+        <span class="btn">Yes, copy 2 is this printing</span></div>
+      <div class="small">Nothing moves. The catalog adds your answer; what the machine first thought is kept in the history.</div>
+    </div>
+    <div class="tabs"><span>Home</span><span>Add</span><span class="on">Search</span><span>Retrieve</span><span>More</span></div>
+  </div></div>
+
+  <div class="notes">
+  <ul>
+  <li><b>Correcting a card the machine was sure of</b> (R4; ICD-06 section 3: a confident reading can still be the wrong printing). From a search row, <code>GET /printings/{scryfall_id}/copies</code> lists each copy with where it is and its photo; "Correct it" picks any printing, or another name, and sends <code>POST /cards/{card_id}/identity {scryfall_id}</code>: a <code>source = 'user'</code> row in <code>ident_log</code>, nothing moved, nothing erased (ICD-04, ICD-05 3.4). Review's answers use the same call.</li>
+  <li>The same copies list carries "Write it off" for a missing or checked-out copy, and, from the wall map, "I moved cards in this pocket by hand" (<code>POST /pockets/{id}/suspect</code>).</li>
+  <li>On the machine screen the same flow works with the page keyboard; it is drawn on the phone because the photo comparison reads better there.</li>
   </ul></div>
 </div>
 
@@ -340,7 +379,9 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <li><b>Times the screens quote</b>, from the service: one card about 16 min on average (45 moves <span class="tag">[simulated, finding T-0019]</span> × about 21 s a move <span class="tag">[derived from assumed speeds, finding T-0082]</span>); the first pull of a new 100-card deck about 21 h <span class="tag">[derived from assumed speeds, finding T-0082]</span>. Tyler accepted "overnight" (Q-008); the screen words a job over 8 h as "overnight" and one over 24 h as "more than a day" <span class="tag">[assumed wording]</span>.</li>
   <li>Decklist paste is the phone's (ADR-0025); the machine screen builds a pull list from Search only.</li>
   <li>When the job ends the app asks the person to <b>empty the retrieved tray</b>. On closing, the service touches it: <code>floor</code> means it was emptied and the cards become <code>checkout</code> rows (<code>STATE_MACHINE.md</code> section 8). A partly emptied tray is the "tray" prompt below.</li>
-  <li>Cards in an untrusted pocket appear under "Not in the machine" as "waiting for a check", with the time the check would add.</li>
+  <li>Cards in an untrusted pocket appear under "Not in the machine" as "waiting for a check", with the time the check would add (<code>unavailable</code>, reason <code>not_retrievable</code>).</li>
+  <li>A wanted card already on the retrieved tray is listed as "already in the tray" (<code>already_on_tray</code>) and the job does not count it as brought out (review of T-0174).</li>
+  <li>"Ready: 2 cards in the retrieved tray" is the tray's state <code>ready_to_empty</code> in <code>/status</code>.</li>
   </ul></div>
 </div>
 
@@ -378,7 +419,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="notes">
   <ul>
   <li><code>GET /decks</code>, <code>GET /decks/{id}</code> (ICD-04). A checked-out card is never deleted; it is matched back on intake (ICD-05 3.5).</li>
-  <li><b>Missing cards live here</b>, as "out of the machine" alongside decks. Write-off is a <code>remove</code> with both pockets empty (ICD-05 3.7, finding T-0075). <b>"Found it" is the feed tray</b>: intake reuses the oldest missing row of that printing, so there is no button to press. ICD-04 has no write-off endpoint yet: proposed in the finding.</li>
+  <li><b>Missing cards live here</b>, as "out of the machine" alongside decks. Write-off is a <code>remove</code> with both pockets empty (ICD-05 3.7, finding T-0075). <b>"Found it" is the feed tray</b>: intake reuses the oldest missing row of that printing, so there is no button to press. Write-off is <code>POST /cards/{card_id}/write_off</code>; the missing list comes with <code>GET /decks</code> (ICD-04).</li>
   <li>The same list is on the machine screen; write-off asks first.</li>
   </ul></div>
 </div>
@@ -436,7 +477,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <li><b>Size of the queue</b>: about half of new cards <span class="tag">[measured on degraded scans, 51.5 %, finding T-0073]</span>. Of 605 "printing open" items, 232 had two candidates, 347 three to five, 26 six to twelve, and the true printing was in the list every time <span class="tag">[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47361482695, 2026-12-04, via T-0073]</span>. Two-choice cards are therefore their own fast lane.</li>
   <li><b>Bulk confirm</b> confirms the ticked candidate of every row on the page, one <code>POST</code> per card. The best guess is ticked, never confirmed silently: a page is confirmed only by a tap.</li>
   <li><b>Pictures.</b> "Your card" is the machine's own photo (<code>image_url</code>). Candidates are shown in the real app from Scryfall's image links at view time, the <code>normal</code> size, 488 × 680 <span class="tag">[verified: https://scryfall.com/docs/api/images, 2026-12-05]</span>, full card, never cropped. Scryfall's rules on showing its images were not found on the page read <span class="tag">[assumed: allowed when uncropped and credited; check before T-0085's UI ships]</span>. <b>This page embeds none</b>: placeholders only.</li>
-  <li>"Wrong card" (about 1 in 100 of review items had the name itself unsure: 13 of 1,200 photos <span class="tag">[same CI run]</span>) opens Search to type the name.</li>
+  <li>"Wrong card" (the name itself unsure: 13 of the 618 review items, about 1 in 50 <span class="tag">[same CI run: 1,187 of 1,200 names certain, 618 to review]</span>) opens Search to type the name, then corrects the card with <code>POST /cards/{card_id}/identity</code>.</li>
   <li>On the machine screen Review offers the phone first (QR code), but still works there.</li>
   </ul></div>
 </div>
@@ -447,7 +488,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev phone"><div class="cap">Phone · the list</div><div class="frame">
     <div class="bar">Needs attention <span class="st w">2</span></div>
     <div class="scr">
-      <div class="box w"><b>Card stuck</b> · top level, column 5, back row<br><span class="small">Job paused. Lift the lid over the middle bin.</span> <b>›</b></div>
+      <div class="box w"><b>Card stuck</b> · top level, column 5, back row<br><span class="small">Job paused. Lift the lid over column 2.</span> <b>›</b></div>
       <div class="box"><b>Pocket not trusted</b> · bottom level, column 2, front row<br>
         <span class="small">e.g. 47 cards. Two touches disagreed by more than 0.15 mm. Cards in it show as "not retrievable until checked".</span>
         <div class="two" style="margin-top:6px"><span class="btn s">The pocket is right</span><span class="btn">Check it (about 15 min)</span></div></div>
@@ -469,11 +510,12 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 
   <div class="notes">
   <ul>
-  <li><code>GET /attention</code> lists open prompts of four kinds: <code>jam</code>, <code>loose_card</code>, <code>suspect_pocket</code>, <code>fault</code>; each answer is <code>POST /attention/{id} {choice}</code>, and the service checks it with one touch before carrying on (ICD-04, finding T-0059).</li>
+  <li><code>GET /attention</code> lists open prompts of seven kinds (ICD-04 section 2b): <code>jam</code>, <code>loose_card</code>, <code>suspect_pocket</code>, <code>tray_open</code> (a card held over an open tray), <code>retrieved_tray_not_empty</code>, <code>cover_open</code> and <code>fault</code>. Each carries <code>where</code> (level, bin column, row) and the <code>cover</code> to lift, chosen by the service. Each answer is <code>POST /attention/{id} {choice}</code>; a jam answer is checked with one touch, a loose-card answer is not (nothing to check).</li>
+  <li>"Two touches disagreed" is the item's <code>detail.cause</code> (<code>height_mismatch</code>); each of the seven causes of ICD-05 3.6 has its own sentence.</li>
   <li>A jam and a loose card open as a full-screen prompt (below) on every screen at once, the machine's included. A suspect pocket waits in the list: the planner already works round it.</li>
   <li>"Disagreed by more than 0.15 mm" is TH-H1 <span class="tag">[assumed, lanes/qa/thresholds.md]</span>; the screen says it in words, the number is in the detail view.</li>
   <li>"Check it" starts a <code>reverify</code>; its time is the service's estimate (about 19 min for 60 cards at 12 s a move <span class="tag">[derived from assumed speeds, STATE_MACHINE.md section 6]</span>, longer at today's 21 s a move).</li>
-  <li><code>fault</code> is the state machine's <code>FAULT</code>: the answer is <code>fault_cleared</code>.</li>
+  <li><code>fault</code> is the state machine's <code>FAULT</code>: the answer is <code>fault_cleared</code>. The prompt names the cause (<code>detail.cause</code>, ICD-04 section 2c): this frame is <code>home_failed</code>; <code>switch_failed</code> and <code>link_lost</code> are drawn under "More states".</li>
   </ul></div>
 </div>
 
@@ -493,7 +535,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
         <div class="li"><span>Camera focus</span><span>›</span></div>
         <div class="li"><span>Wall map and pockets</span><span>›</span></div>
         <div class="li"><span>Machine screen: dim after</span><b>5 min</b></div>
-        <div class="li"><span>Software version</span><span class="small">e.g. 0.1.0</span></div></div>
+        <div class="li"><span>Software version</span><span class="small">e.g. 0.1.0 · card data e.g. 2026-12</span></div></div>
     </div>
     <div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div>
   </div></div>
@@ -512,7 +554,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <ul>
   <li>Export: <code>GET /export/moxfield.csv</code>, <code>/export/decklist.txt</code>, optional <code>?deck_id=</code>; any known header variant accepted (call C-06, ADR-0011).</li>
   <li>Calibration is <code>POST /jobs {kind:"calibrate", what}</code>. ICD-04 today names <code>columns | levels | camera_focus</code>; finding T-0098 proposes <code>full | bin | verify | restore | camera_focus</code>. The screen shows one button per kind the service lists, so it follows whichever ICD-04 ends up with. Calibration runs on the phone or the machine, with a cover-on check first.</li>
-  <li>The dim time is the one machine-screen setting.</li>
+  <li>The dim time is the one machine-screen setting: <code>PUT /settings {screen_dim_after_s}</code>, read back in <code>/status</code>. The version line is <code>/status</code> <code>version</code> (service, app, card data).</li>
   </ul></div>
 </div>
 
@@ -525,7 +567,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="scr">
       <div class="box w"><b>A card is stuck in a pocket opening.</b><br>Top level · column 5 · back row</div>
       <div class="wall"><i></i><i></i><i></i><i></i><i class="s hl">!</i><i></i><i class="t">F</i><i class="t">R</i><i class="t">X</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="box"><b>1</b> Lift the <b>lid over the middle bin</b> straight up. It is held by magnets. The machine has stopped and will not move while it is off.</div>
+      <div class="box"><b>1</b> Lift the <b>lid over column 2</b> (the middle one) straight up. It is held by magnets. The machine has stopped and will not move while it is off.</div>
       <div class="box"><b>2</b> Either push the card flat onto the pile, or take it out.</div>
       <div class="box"><b>3</b> Put the lid back.</div>
       <div class="ph" style="height:90px">picture: which lid, from the guide</div>
@@ -552,7 +594,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="scr">
       <div class="box w"><b>A card is stuck in a pocket opening.</b><br>Bottom level · column 8 · front row</div>
       <div class="box"><b>1</b> Turn the machine or pull it forward so you can reach behind it.</div>
-      <div class="box"><b>2</b> Lift off the <b>back cover behind the right-hand bin</b>.</div>
+      <div class="box"><b>2</b> Lift off the <b>back cover behind column 3</b> (the right-hand one).</div>
       <div class="box"><b>3</b> Reach in over the pocket walls (a front-row card is about 15 cm in), push the card onto the pile or take it out.</div>
       <div class="box"><b>4</b> Put the cover back.</div>
       <span class="btn d">Pushed it onto the pile</span><span class="btn d">Took it out</span>
@@ -560,8 +602,8 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 </div>
 <div class="notes"><ul>
 <li>Choices are <code>pushed_in</code> and <code>taken_out</code> (ICD-04). Pushed in: the pending move is logged. Taken out: a catalogued card gets a <code>correction</code> to outside (<code>removed_by_hand</code>). Then one touch; if it disagrees the pocket stays suspect and so does the source (<code>STATE_MACHINE.md</code> section 5).</li>
-<li><b>Top level: the lid; bottom level: a back cover</b> (ADR-0018). The cover is named by bin, "over / behind the left, middle or right-hand bin", one bin per 3 columns <span class="tag">[ICD-01 section 2: 3 pockets across a bin]</span>. Reach from the back: 54 mm to a back-row card's edge, 151 mm to a front-row card's <span class="tag">[derived, ADR-0018]</span>.</li>
-<li><b>The answer buttons wait for the cover loop to close</b>: the service accepts "done" only with every cover on (ADR-0018, proposed to app). Until the cover loop exists (<code>elec</code>, <code>fw</code>, <code>sim</code>) the buttons are live and step 2 is skipped.</li>
+<li><b>Top level: the lid; bottom level: a back cover</b> (ADR-0018). The service names the cover in the prompt's <code>cover</code> field (<code>{kind, column}</code>, ICD-04 section 2b): one lid and one back cover per bin column (ADR-0027). The screen counts columns from 1 at the tower and, at three columns, also says left, middle or right. Reach from the back: 54 mm to a back-row card's edge, 151 mm to a front-row card's <span class="tag">[derived, ADR-0018]</span>.</li>
+<li><b>The answer buttons wait for the cover loop to close</b> (<code>/status</code> <code>covers.closed</code>); an early answer gets <code>409 cover_open</code> (ICD-04). While the service does not read the loop, <code>covers.closed</code> is <code>null</code>, the buttons are live and step 2 is skipped.</li>
 <li>The prompt survives a restart: after power returns the machine homes and shows the same prompt (<code>RECOVER → JAMMED</code>).</li>
 </ul></div>
 
@@ -573,7 +615,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="bar">Card dropped <span class="st w">Paused</span></div>
     <div class="scr">
       <div class="box w"><b>A card fell inside the machine</b> near column 4, between the pockets and the photo station.<br><span class="small">e.g. Sol Ring (C21 263), on its way to a pocket</span></div>
-      <div class="box"><b>1</b> Lift off the <b>back cover behind the middle bin</b>. The retriever's motors are off: you can slide it along by hand.</div>
+      <div class="box"><b>1</b> Lift off the <b>back cover behind column 2</b> (the middle one). The retriever's motors are off: you can slide it along by hand.</div>
       <div class="box"><b>2</b> Look on top of the pocket walls, in the trough along the bottom, and at the foot of the tower.</div>
       <div class="box"><b>3</b> Found it? Put it on the <b>feed tray</b>. It goes back to its own record next time you add cards.</div>
       <div class="box"><b>4</b> Put the cover back.</div>
@@ -624,7 +666,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <div class="notes"><ul>
 <li><code>TRAY_OPEN</code> refuses cycles until all three trays are seated; a tray that did not latch reads open from its switch (<code>STATE_MACHINE.md</code> section 4). Seated means within 0.7 mm <span class="tag">[assumed, ADR-0015]</span>.</li>
 <li>A tray opened while a card is held over it: the head holds with the pump on and asks; no time limit in the MVP (<code>STATE_MACHINE.md</code> section 5).</li>
-<li><b>Partly emptied retrieved tray</b>: height cannot say which cards were taken, so the app asks for all or none (judgment call in the finding). "All back" re-files nothing: the cards stay delivered and the tray is simply full again. The tray prompt is not an ICD-04 attention kind today: proposed in the finding.</li>
+<li><b>Partly emptied retrieved tray</b>: height cannot say which cards were taken, so the app asks for all or none (judgment call in the finding). "All back" re-files nothing: the cards stay delivered and the tray is simply full again. The prompt is the attention kind <code>retrieved_tray_not_empty</code>, choices <code>took_all</code> / <code>put_back</code>; a card held over an open tray is the kind <code>tray_open</code>, which closing the tray answers (ICD-04 section 2b).</li>
 </ul></div>
 
 <!-- ================================================================================= COVER -->
@@ -642,7 +684,64 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     </div></div></div>
 </div>
 <div class="notes"><ul>
-<li>Proposed to <code>app</code> by ADR-0018; it needs the cover loop (<code>elec</code>, <code>fw</code>) and a new row in <code>STATE_MACHINE.md</code> ("cover opened"). Drawn so the flow can be judged; not yet buildable.</li>
+<li>The attention kind <code>cover_open</code>, choices <code>nothing_moved</code> / <code>cards_touched</code> (ICD-04 section 2b). It needs the service to read the cover loop (<code>elec</code>, <code>fw</code>) and a new row in <code>STATE_MACHINE.md</code> ("cover opened"). Drawn so the flow can be judged; not yet buildable.</li>
+</ul></div>
+
+<!-- ================================================================================= STATES -->
+<h2 id="states">More states: stops, ended jobs, full trays, faults, errors</h2>
+<p class="small">States the first sketch did not draw (T-0150). Each names the ICD-04 field it reads.</p>
+<div class="steps">
+  <div class="dev panel"><div class="cap">Machine · after "Stop now"</div><div class="frame">
+    <div class="bar">Card Catalog <span class="st w">Stopped</span></div>
+    <div class="scr">
+      <div class="box b"><b>Stopped.</b> Everything is off, the suction pump too.<br><span class="small">Adding cards was stopped at 10:58.</span></div>
+      <div class="box w"><b>A card was being carried and has dropped.</b> See "A card fell inside the machine" first.</div>
+      <div class="box">When you are ready, the machine finds home and checks the pocket it was working on. Keep the covers on.</div>
+      <span class="btn">Carry on: find home</span>
+      <div class="small">The stopped job does not restart by itself: start it again from Add or Retrieve.</div>
+    </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
+  <div class="dev phone"><div class="cap">Phone · a job stopped after this card, and one that failed</div><div class="frame">
+    <div class="bar">Card Catalog <span class="st">Idle</span></div>
+    <div class="scr">
+      <div class="box"><b>Adding cards: stopped</b> <span class="small">· you pressed "Stop after this card" at 11:03</span>
+        <div class="li"><span>Filed</span><b>e.g. 22</b></div><div class="li"><span>Still on the feed tray</span><b>about 60</b></div>
+        <span class="btn s" style="margin-top:6px">Carry on adding</span></div>
+      <div class="box b"><b>Retrieving 61 cards: ended early</b> <span class="small">· the retrieved tray is full</span>
+        <div class="li"><span>In the retrieved tray</span><b>e.g. 100</b></div><div class="li"><span>Still to bring out</span><b>e.g. 12</b></div>
+        <div class="small">Empty the tray, then start again: only the 12 are fetched.</div></div>
+    </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
+  <div class="dev panel"><div class="cap">Machine · the reject tray or the wall is full</div><div class="frame">
+    <div class="bar">Add cards <span class="st w">Can't start</span></div>
+    <div class="scr">
+      <div class="box w"><b>The reject tray is full</b> <span class="small">(about 100 cards)</span>. Take the cards out, straighten them and put them on the feed tray with your next stack.</div>
+      <span class="btn d">Start adding</span>
+      <div class="box b" style="margin-top:14px"><b>The machine is full.</b> No pocket can take another card. Bring some cards out (Retrieve) or add a column.</div>
+      <div class="small">An intake that fills up on the way stops itself: the card in hand goes to the reject tray, and the summary says why.</div>
+    </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
+  <div class="dev panel"><div class="cap">Machine · fault: the cup's switch</div><div class="frame">
+    <div class="bar">Needs attention <span class="st w">1</span></div>
+    <div class="scr">
+      <div class="box b"><b>The machine stopped itself</b><br>The retriever's touch switch did not work: it touched down and never felt the pile.</div>
+      <div class="box"><b>A card is held on the suction cup.</b> Leave it there: it is set down when the switch works again.</div>
+      <div class="box">Lift the tower's lid. Check that the cup moves up and down freely on its spring and that its wire is plugged in.</div>
+      <span class="btn">I've checked: try again</span>
+      <div class="small">If it fails again the same screen comes back. User guide: "The machine stopped itself".</div>
+    </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
+  <div class="dev panel"><div class="cap">Machine · fault: no answer from the controller</div><div class="frame">
+    <div class="bar">Needs attention <span class="st w">1</span></div>
+    <div class="scr">
+      <div class="box b"><b>The machine's controller is not answering.</b><br>Nothing will move. Whether the last move finished is not known.</div>
+      <div class="box">Check the USB cable between the Pi and the controller board in the base, and that the machine's power switch is on.</div>
+      <span class="btn">It's answering again: carry on</span>
+      <div class="small">The machine finds home and finishes the move it was making from its record. A held card stays held until then.</div>
+    </div><div class="tabs"><span class="on">Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span>More</span></div></div></div>
+</div>
+<div class="notes"><ul>
+<li><b>After Stop now</b>: <code>POST /stop</code> leaves <code>state: "fault"</code>, cause <code>stopped</code>, beside a <code>loose_card</code> item if a card was carried; the job ends <code>failed</code>, <code>stopped_because: "stopped"</code> (ICD-04 sections 2c, 2d). The firmware needs a restart after its stop (ICD-03 section 3 c): the service does it on "Carry on" (T-0184 makes the service handle a firmware shutdown).</li>
+<li><b>Ended jobs</b>: Home keeps the last job's card (<code>last_job</code>, <code>GET /jobs/{id}</code>) until another starts. <code>cancelled</code> reads "stopped", <code>failed</code> reads "ended early" with the <code>stopped_because</code> sentence: <code>wall_full</code>, <code>reject_tray_full</code>, <code>retrieved_tray_full</code>, <code>stopped</code>, <code>fault</code>; <code>unavailable</code> ends <code>finished</code> with a list.</li>
+<li><b>Full</b>: <code>trays[].full</code> greys Start with the reason before anyone presses it; a start that races it gets <code>409 reject_tray_full</code> or <code>wall_full</code>. The wall's capacity by column is T-0170's.</li>
+<li><b>Faults</b> are worded from <code>detail.cause</code>, one frame per cause in the shell (ICD-04 section 2c): <code>home_failed</code> (under Needs attention), <code>switch_failed</code> and <code>link_lost</code> here; <code>recovery_failed</code>, <code>sensor_failed</code> (names the sensor) and <code>stopped</code> follow the same pattern; <code>cancelled</code> is answered by the app itself and never shown.</li>
+<li><b>Left to the app-shell task, not drawn:</b> <code>invalid</code> (the message under the field, nothing moved) and <code>not_found</code> (a toast, "That card or prompt is no longer there", then the list reloaded) as inline errors on every form; <code>busy</code> already shows as the greyed Start; <code>recovery_failed</code> and <code>sensor_failed</code> frames.</li>
 </ul></div>
 
 <!-- ================================================================================= MAP -->
@@ -651,12 +750,12 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <tr><th>Screen</th><th>Phone</th><th>Machine screen</th><th>ICD-04</th></tr>
 <tr><td>Home</td><td>tab</td><td>tab; opens here at boot and after 2 min idle; wall map; Stop now always shown</td><td><code>/status</code>, <code>/events</code>, <code>/stop</code></td></tr>
 <tr><td>Add cards</td><td>tab</td><td>tab</td><td><code>POST /jobs intake</code></td></tr>
-<tr><td>Search</td><td>tab</td><td>tab, page keyboard</td><td><code>/cards?q=</code></td></tr>
+<tr><td>Search</td><td>tab</td><td>tab, page keyboard</td><td><code>/cards?q=</code>, <code>/printings/{id}/copies</code>, <code>POST /cards/{id}/identity</code>, <code>POST /pockets/{id}/suspect</code></td></tr>
 <tr><td>Retrieve</td><td>tab; pull list or decklist</td><td>tab; pull list only</td><td><code>/jobs/estimate</code>, <code>/jobs</code></td></tr>
-<tr><td>Decks (and missing)</td><td>More</td><td>More</td><td><code>/decks</code>; write-off proposed</td></tr>
-<tr><td>Review</td><td>More, with a count badge</td><td>More; offers the phone (QR) first</td><td><code>/review</code></td></tr>
+<tr><td>Decks (and missing)</td><td>More</td><td>More</td><td><code>/decks</code>, <code>POST /cards/{id}/write_off</code></td></tr>
+<tr><td>Review</td><td>More, with a count badge</td><td>More; offers the phone (QR) first</td><td><code>/review</code>, bulk <code>POST /review</code></td></tr>
 <tr><td>Needs attention</td><td>More, and a banner on every screen</td><td>same; jam and loose card take the whole screen</td><td><code>/attention</code></td></tr>
-<tr><td>Export and setup</td><td>More</td><td>setup and wall map only; export on the phone</td><td><code>/export/*</code>, <code>/pockets</code>, <code>POST /jobs calibrate</code></td></tr>
+<tr><td>Export and setup</td><td>More</td><td>setup and wall map only; export on the phone</td><td><code>/export/*</code>, <code>/pockets</code>, <code>POST /jobs calibrate</code>, <code>/settings</code></td></tr>
 </table>
 <p class="small legend">Wall map colours: <span style="background:#3f6db3"></span>fuller <span style="background:#9db7df"></span>emptier <span style="background:#d9c38a"></span>tray <span style="background:#b9b6ad"></span>scratch or photo station <span style="background:#b3261e"></span>not trusted</p>
 </main>

@@ -3,13 +3,13 @@ id: T-0150
 title: Bring the service API (ICD-04) up to what the sketched screens show
 lane: app
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-04-service-api.md, software/app/wireframes.html, lanes/app/findings/T-0150.md]
-claimed_by:
+claimed_by: R-20261209-1505-worker-T-0150
 ---
 
 ## Goal
