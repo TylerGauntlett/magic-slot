@@ -40,3 +40,8 @@ T-0131 gave the twin both calibration commands and a calibration job, but `simul
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261209-1540-synth from finding T-0131 and the reviews of #235 and #238.
+
+## Amendment (R-20261209-2207-synth, 2026-12-09)
+
+- **From T-0177's review (#250):** add joints to the calibration sweep: `seams_mm` at 0, ±0.15 and ±0.45 mm at each width (2, 3, 4 columns) as rows of `test_calibration.py`, and a fit that knows a joint falls between a bin's second and third pocket columns. T-0177 measured, with no test, that calibration stops (a fitted offset past `max_offset` ±3.0) on 0 / 0 / 1, 0 / 2 / 2 to 3 and 5 to 10 / 12 / 18 of 24 simulated walls `[computed from assumed]`: pin those counts in a test and state the joint error at which a four-column wall first stops → `lanes/sim/findings/T-0177.md`.
+- T-0226 (app) ports `calibrate.Job` into the service: keep its interface stable or say what changed.

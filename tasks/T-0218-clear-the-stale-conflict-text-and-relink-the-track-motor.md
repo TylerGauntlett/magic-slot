@@ -42,3 +42,8 @@ Created by R-20261209-1540-synth from the review of T-0134 (#236).
 ## Amendment (R-20261209-1642-synth, 2026-12-09)
 
 - **From T-0135's review (#239):** `demo/blueprint.json` `not_machine_parts` (line 73) still names `retriever_envelope`, which cad's manifest contradicts since T-0112. T-0135 was asked to settle it and could not (the file was outside its outputs). Remove the entry, or keep it and say in the finding why; a page test should hold whichever you choose.
+
+## Amendment (R-20261209-2207-synth, 2026-12-09)
+
+- **From T-0182 (#242, merged):** the demo's Z home switch still hangs on `envelope:lift plate`; point it at `envelope:z home switch` (the new cradle; rotation about y by 90°, lever up). `demo/template.html` line 660 still labels an op `tray_release`; nothing records it now, drop the label → `lanes/cad/findings/T-0182.md`.
+- **From T-0177 (#250):** the tray switches are `tray-switch-10` to `-12` now; check no stale text names 28 to 30.

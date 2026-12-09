@@ -3,7 +3,7 @@ id: T-0170
 title: Let the service count the columns and use them: new, missing and emptied columns, numbering and capacity
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

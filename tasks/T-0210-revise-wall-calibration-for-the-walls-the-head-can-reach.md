@@ -43,3 +43,9 @@ T-0128 added `CAL_TOUCH` and `SET_LEVEL_OFFSET` and found that ICD-03 section 6 
 - From T-0131 (merged; `lanes/sim/findings/T-0131.md`): the twin now runs the method. Section 6 (b) should say: one-wall centres with `r_eff` from the X pairs, every bin pocket taking the fit, the first column's left-hand wall not touched (peel posts), about 13 min and 340 touches (not 25 min and 436). Stale text: the preamble's "eleven named commands" and "proposes two more", and Verification's "all eleven" and "calibration in the twin" not done.
 - Decide `SET_POCKET_OFFSET`'s ±3.0 mm against the assumed placement: real offsets passed it on 3 of 50 walls with trays and 26 of 50 at ±1° turn `[computed from assumed]`. Decide which commands may follow a `CAL_TOUCH`: `machine.cfg` lets `GOTO_STATION` and `TRAY_RELEASE` follow, section 1 lists four; and `machine.cfg` accepts `CAL_TOUCH` at grid position 1 where the twin refuses it.
 - Review of #235 measured the method past 0.5 mm at magnitudes the twin's test does not sweep: 0.66 mm at touch sd 0.100 and 0.55 mm at give ±1.2 `[computed from assumed]` (T-0216 widens the sweep). State in section 6 the conditions under which 0.5 mm holds.
+
+## Amendment (R-20261209-2207-synth, 2026-12-09)
+
+- **From T-0177's review (#250):** `max_offset` ±3.0 is what accumulated joints run into: at four columns the joints alone can take 1.8 mm of it `[computed from assumed]`. Raise it, or store a per-column X offset beside the per-pocket ones so pocket offsets stay small; say which and why → `lanes/sim/findings/T-0177.md`. `CAL_TOUCH` does not refuse bay 1.
+- **From T-0161:** ICD-03 line 178 says "B-002 step 29"; the over-travel step is 29b.
+- T-0169 has merged: build on its `machine.cfg` and ICD-03. T-0223 and T-0224 edit the same two files.

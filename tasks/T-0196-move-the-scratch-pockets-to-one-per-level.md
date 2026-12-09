@@ -35,3 +35,7 @@ The twin, ICD-01 and the service's tests name the same two scratch pockets: by c
 - The planner choosing the scratch pocket by level (app, proposed)
 
 Created by R-20261206-1016-synth (2026-12-06).
+
+## Amendment (R-20261209-2207-synth, 2026-12-09)
+
+- **From T-0177 (#250):** ICD-01's scratch row reads "8, 9 in use … until T-0196" beside the decided 2 and 8; drop that wording when `ENCLOSED_ROLES` moves → `lanes/sim/findings/T-0177.md`.

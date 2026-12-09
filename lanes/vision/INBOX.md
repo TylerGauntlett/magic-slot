@@ -56,3 +56,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0209 (review): the publish job's defaults and token scope go to T-0185 (amended); (proposed) the monthly gated refresh with `audit.result` filled by the job, after T-0185; (proposed, small) bump `download-artifact` and `setup-python` off Node 20
 - from T-0150: `version.index` in ICD-04's `/status` shows the card-data release → see `lanes/app/findings/T-0150.md`
 - from T-0160 (review): the camera job can be green without scoring (no `pipefail`, passes on a cache miss) and five mutations survive its tests: T-0221; (proposed, small) a "station as amended" row in `real_eval.py camera` once sim's camera follows ADR-0013 Amendment 1 → see `lanes/vision/findings/T-0160.md`
+- from T-0181 (own lane, review): merged; ICD-06 section 1 waits on T-0208; the document's path into `vision-real.yml` is in T-0221 (amended) → see `lanes/vision/findings/T-0181.md`
+- from T-0161: B-001 part A has the machine's arrangement first; row A8 is qa's; recognition must not use a card's corners or short ends (the stand hides them); the two polarisers need register rows (T-0231) → see `lanes/qa/findings/T-0161.md`
+- from T-0177: ICD-06 line 53 says "position 19": the station is 7 now (T-0227) → see `lanes/sim/findings/T-0177.md`
