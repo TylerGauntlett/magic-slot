@@ -88,7 +88,7 @@ def test_positions_go_stale_when_the_twin_moves(monkeypatch):
 def test_the_full_build_of_the_task_is_present():
     doc = resolved()
     ids = {e["id"]: e for e in doc["components"] + doc["paths"]}
-    motion = ["track-motor", "lift-motor", "reach-motor", "track-belt", "track-pinion", "track-idler", "track-rail",
+    motion = ["track-motor", "lift-motor", "reach-motor", "track-pinion", "track-rail",
               "lift-screw", "lift-nut", "lift-coupler", "mast-column", "reach-belt", "reach-pulley", "reach-idler",
               "cart-wheel-1", "cart-wheel-4", "lift-wheel-1", "lift-wheel-4"]
     rest = ["board", "pi", "camera", "light-strip-1", "light-strip-2", "pump", "valve", "vacuum-sensor", "cup", "brick",
@@ -185,8 +185,8 @@ def test_a_part_that_does_not_fit_its_cad_box_is_reported():
 
 def test_a_run_cad_places_must_stay_in_cad_s_box():
     doc = copy.deepcopy(DOC)
-    next(e for e in doc["paths"] if e["id"] == "track-belt")["points_mm"][0][2] = -40.0
-    assert any(p.startswith("track-belt: points") for p in problems(doc))
+    next(e for e in doc["paths"] if e["id"] == "reach-belt")["points_mm"][0][2] += 40.0
+    assert any(p.startswith("reach-belt: points") for p in problems(doc))
 
 
 def test_one_frame_and_one_depth():

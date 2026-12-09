@@ -97,7 +97,7 @@ def test_the_manifest_covers_the_wall_and_names_axes(built):
         assert inst["part"] in parts
         assert inst["moves_with"] is None or all(a in axes for a in inst["moves_with"])
     for name in ("track_rail", "top_guide_rail", "track_cart", "mast", "lift_motor", "lift_screw", "lift_carriage",
-                 "reach_motor", "beam", "pick_head", "release_finger", "track_motor", "track_idler", "track_belt",
+                 "reach_motor", "beam", "pick_head", "release_finger", "track_motor",
                  "mast_umbilical", "base_umbilical", "tray_hook", "tray_eject_spring", "tray_seated_switch"):
         assert name in parts, f"ADR-0016 names {name}; it is not in the manifest"
     moving = {i["part"]: i["moves_with"] for i in manifest["instances"] if i["moves_with"]}

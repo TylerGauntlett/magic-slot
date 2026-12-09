@@ -7,9 +7,10 @@ along y), 6.5 mm in z with the plunger and lever on the +z face and the lugs on 
 at the -x end. Frame of the lever: hinge axis along y through the origin, the lever lying along +x from it; the page
 turns it about that axis (positive angles raise the tip, about the model's -y) to the angle the switch's state gives.
 
-The maker's operating figures are measured as a distance from a datum to the lever's tip; the sheet's text does not
-say which datum. This model takes the mounting holes' centre line (z = 0 here), which is Omron's usual practice for
-its basic switches [assumed]. Not drawn because no page read gives them: the lever's roller-less tip bend, the
+The maker's operating figures (OP, FP) are heights of the lever's actuating point A, 10.8 mm along the lever from
+its hinge, above the mounting holes' centre line, which sits 1.5 mm above the case's base: both read from the
+hinge-lever drawing on page 5 of the sheet (rendered on a CI runner, T-0151). The case stays centred on the origin, so
+the datum is at z = HOLE_Z = -1.75 here. Not drawn because no page read gives them: the lever's roller-less tip bend, the
 case's seam and lettering, the lug holes.
 """
 import math
@@ -22,20 +23,21 @@ LENGTH = 12.8        # mm, case along x              [verified: SHEET, 2026-12-0
 HEIGHT = 6.5         # mm, case along z              [verified: SHEET, 2026-12-05] "6.5±0.1"
 DEPTH = 5.8          # mm, case along y              [verified: SHEET, 2026-12-05] "5.8±0.15"
 HOLE_D = 2.0         # mm, two mounting holes        [verified: SHEET, 2026-12-05] "Two, 2-dia. mounting holes"
-HOLE_PITCH = 6.5     # mm between the holes          [assumed] the sheet's text gives no pitch; Omron's D2F family drawing is usually read as 6.5
-HOLE_Z = 0.0         # mm, holes on the case's mid-height  [assumed] see the docstring
+HOLE_PITCH = 6.5     # mm between the holes          [verified: SHEET p. 5 drawing, 2026-12-09] "6.5±0.1", centred on the case (3.15 from each end)
+HOLE_Z = 1.5 - 6.5 / 2   # mm, -1.75: the holes' centres 1.5 above the case's base  [verified: SHEET p. 5 drawing, 2026-12-09] "5" over "1.5" beside the holes; OP and FP are dimensioned to this line
 LEVER_T = 0.3        # mm, stainless lever           [verified: SHEET, 2026-12-05] "t = 0.3", "Stainless-steel lever"
-LEVER_L = 10.8       # mm, hinge to tip              [assumed] the hinge-lever drawing carries a "(10.8)" reference callout whose feature the text does not name
-LEVER_W = 3.0        # mm                            [assumed] an unlabelled "3" on the same drawing
+LEVER_L = 12.8       # mm, hinge to tip              [verified: SHEET p. 5 drawing, 2026-12-09] the "12.8" laid along the lever
+ACT = 10.8           # mm, hinge to the actuating point A, where OP and FP are measured  [verified: same] "(10.8)" (a reference dimension) to the arrow A
+LEVER_W = 3.0        # mm                            [verified: SHEET p. 5 drawing, 2026-12-09] "3" across the lever in the side view
 HINGE_IN = 1.0       # mm, hinge in from the -x end  [assumed] no page read places it
 HINGE_UP = 0.5       # mm, hinge axis above the case top  [assumed]
 PLUNGER = (1.5, 1.5, 0.6)  # mm, the pin under the lever, at the case's centre  [assumed] hidden under the lever when drawn
 OP = 6.8             # mm, datum to tip when it trips    [verified: SHEET, 2026-12-05] "OP 6.8±1.5" (hinge lever)
 FP_MAX = 10.0        # mm, datum to tip at rest, at most [verified: SHEET, 2026-12-05] "FP max. 10"
 OT_MIN = 0.55        # mm of travel past the trip        [verified: SHEET, 2026-12-05] "OT min. 0.55"
-FREE_TIP = 8.0       # mm, datum to tip as drawn at rest     [assumed] between OP and FP max.
+FREE_TIP = 8.0       # mm, datum to A as drawn at rest       [assumed] between OP and FP max. (names kept: "tip" is the point A)
 PRESSED_TIP = OP - OT_MIN   # mm, as drawn pressed: tripped and over-travelled by the least the sheet allows [derived]
-LUG = (0.4, 1.6, 3.5)       # mm (x, y, z) solder lug below the case  [assumed] the sheet's terminal callouts are not assigned in its text
+LUG = (1.6, 0.4, 3.5)       # mm (x, y, z) solder lug below the case  [verified: SHEET p. 5 drawing, 2026-12-09] 3.5 long, 0.4 thick (side view); 1.6 wide [assumed]
 LUG_PITCH = 5.08     # mm                            [verified: SHEET, 2026-12-05] "5.08" between the terminals
 COLOUR = (0.12, 0.12, 0.13, 1.0)        # black case [assumed] the usual finish; the sheet states none
 LEVER_COLOUR = (0.80, 0.81, 0.83, 1.0)  # stainless
@@ -45,15 +47,16 @@ HINGE = (-LENGTH / 2 + HINGE_IN, 0.0, HEIGHT / 2 + HINGE_UP)   # in the switch's
 
 
 def _angle(tip_above_datum):
-    """Degrees the lever stands above the case top for its tip to be this far above the datum."""
-    return round(math.degrees(math.asin((tip_above_datum - HOLE_Z - HINGE[2]) / LEVER_L)), 2)
+    """Degrees the lever stands above the case top for its actuating point A to be this far above the datum."""
+    return round(math.degrees(math.asin((tip_above_datum + HOLE_Z - HINGE[2]) / ACT)), 2)
 
 
 FREE_DEG, PRESSED_DEG = _angle(FREE_TIP), _angle(PRESSED_TIP)
 EVIDENCE = (f"case {LENGTH:g} x {HEIGHT:g} x {DEPTH:g} mm, two {HOLE_D:g} mm holes, stainless lever {LEVER_T:g} mm thick, "
             f"lug pitch {LUG_PITCH:g} mm, OP {OP:g} mm, FP at most {FP_MAX:g} mm, OT at least {OT_MIN:g} mm "
-            f"[verified: {SHEET}, 2026-12-05]; lever {LEVER_L:g} x {LEVER_W:g} mm, hole pitch {HOLE_PITCH:g} mm, the hinge's place, "
-            f"the datum (the holes' centre line), the lugs' size and the rest angle [assumed]. Not drawn: the lever's tip bend, seams, lettering")
+            f"[verified: {SHEET}, 2026-12-05]; lever {LEVER_L:g} x {LEVER_W:g} mm, actuating point {ACT:g} mm from the hinge, hole pitch "
+            f"{HOLE_PITCH:g} mm, holes 1.5 mm above the base and OP/FP measured from their centre line [verified: same, page 5 drawing, 2026-12-09]; "
+            f"the hinge's place, the lugs' width and the rest angle [assumed]. Not drawn: the lever's tip bend, seams, lettering")
 
 
 def body():
@@ -72,7 +75,27 @@ def lever():
     return Box(LEVER_L, LEVER_W, LEVER_T, align=(Align.MIN, Align.CENTER, Align.MIN))
 
 
+def bodies():
+    """The two bodies the page draws (cad/bought/__init__.py `loose()`)."""
+    return {"body": (body(), COLOUR), "lever": (lever(), LEVER_COLOUR)}
+
+
+def moves():
+    """The lever turns about its hinge between its free and pressed angles, as the twin's state says."""
+    return {"lever": {"hinge_mm": [round(v + 0.0, 3) for v in HINGE], "about": [0, -1, 0], "free_deg": FREE_DEG, "pressed_deg": PRESSED_DEG,
+                      "why": f"A {FREE_TIP:g} mm above the datum at rest [assumed], {PRESSED_TIP:g} mm pressed: "
+                             f"OP {OP:g} less OT {OT_MIN:g} [derived from verified]"}}
+
+
+def room_to_stay_free(op=OP):
+    """mm above the case's top that a flat surface over the lever must leave for the switch not to have tripped: the
+    lever's tip touching the surface with A exactly at the operating point `op` (OP is 6.8 +/- 1.5 mm)."""
+    a_over_hinge = op + HOLE_Z - HINGE[2]
+    return round(HINGE_UP + a_over_hinge * LEVER_L / ACT, 2)
+
+
 if __name__ == "__main__":
     bb = body().bounding_box()
     print(f"D2F-01FL: case {ENVELOPE}, body box {[round(v, 2) for v in (bb.size.X, bb.size.Y, bb.size.Z)]}, "
-          f"lever {FREE_DEG} deg at rest, {PRESSED_DEG} deg pressed")
+          f"lever {FREE_DEG} deg at rest, {PRESSED_DEG} deg pressed; room over the case to stay untripped: "
+          f"{room_to_stay_free()} mm at OP {OP:g}, {room_to_stay_free(OP + 1.5)} mm at OP + 1.5, {room_to_stay_free(OP - 1.5)} mm at OP - 1.5")

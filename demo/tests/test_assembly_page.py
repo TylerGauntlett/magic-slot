@@ -40,7 +40,8 @@ def test_the_manifest_loads_clean_and_every_mesh_fills_its_stated_box():
     doc, problems = build.assembly(comps=build.components()[0])
     assert problems == []
     meshed = [p for p in doc["parts"].values() if p["mesh_data"]]
-    assert len(meshed) == doc["totals"]["mesh_files"] and all(p["fidelity"] == "designed" or p.get("model") for p in meshed)
+    bodies = sum(len(m["bodies"]) for m in doc["loose_models"].values())          # the loose models' meshes count too (T-0151)
+    assert len(meshed) + bodies == doc["totals"]["mesh_files"] and all(p["fidelity"] == "designed" or p.get("model") for p in meshed)
     assert all(p["mesh_data"] is None for p in doc["parts"].values() if p["fidelity"] == "placeholder" and not p.get("model"))
 
 

@@ -48,7 +48,6 @@
     "track_rail": ["track-rail"],
     "top_guide_rail": ["top-guide-rail"],
     "track_motor": ["track-motor"],
-    "track_idler": ["track-idler"],
     "track_cart": ["cart-plate"],
     "mast": ["mast-column"],
     "lift_motor": ["lift-motor"],

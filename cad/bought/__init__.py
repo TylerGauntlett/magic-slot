@@ -159,19 +159,18 @@ LOOSE = {
 
 
 def loose():
-    """{name: (model block, {body name: (shape, colour)}, moves)} for every model in LOOSE. `moves` says how its bodies move:
-    a lever turns about its hinge between two angles; a spring is scaled along its axis between its solid and free lengths."""
+    """{name: (model block, {body name: (shape, colour)}, moves)} for every model in LOOSE. Any module may be listed: it
+    gives `bodies()` ({body name: (shape, colour)}, one of them named "body") and, if something on it moves, `moves()`
+    ({body name: how}): a lever turns about its hinge between two angles; a spring is scaled along its axis between its
+    solid and free lengths. A module without `bodies()` is one solid from `build()` (T-0151)."""
     out = {}
     for name, (module, bom_id, title) in LOOSE.items():
-        if module is d2f:
-            bodies = {"body": (d2f.body(), d2f.COLOUR), "lever": (d2f.lever(), d2f.LEVER_COLOUR)}
-            moves = {"lever": {"hinge_mm": [_r(v) for v in d2f.HINGE], "about": [0, -1, 0],
-                               "free_deg": d2f.FREE_DEG, "pressed_deg": d2f.PRESSED_DEG,
-                               "why": f"tip {d2f.FREE_TIP:g} mm above the datum at rest [assumed], {d2f.PRESSED_TIP:g} mm pressed: "
-                                      f"OP {d2f.OP:g} less OT {d2f.OT_MIN:g} [derived from verified]"}}
+        if hasattr(module, "bodies"):
+            bodies = module.bodies()
         else:
-            bodies = {"body": (s016.body(), s016.COLOUR)}
-            moves = {"body": {"axis": [0, 0, 1], "free_mm": s016.FREE, "solid_mm": s016.SOLID,
-                              "why": "scaled along its axis to the length the twin's state gives, between solid and free [verified lengths]"}}
+            bodies = {"body": (module.build(), module.COLOUR)}
+        if "body" not in bodies:
+            raise ValueError(f"{name}: a loose model needs a body named 'body'")
+        moves = module.moves() if hasattr(module, "moves") else {}
         out[name] = (_model(title, module.__name__.rsplit(".", 1)[1], bom_id, module.EVIDENCE, module.ENVELOPE, module.COLOUR), bodies, moves)
     return out
