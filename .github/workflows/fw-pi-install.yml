@@ -1,0 +1,59 @@
+name: fw-pi-install
+# The Pi install script (T-0158): release/firmware/install.sh run as a normal user on arm64 Debian 13 "trixie" (the
+# base of the pinned Raspberry Pi OS Lite) with systemd as PID 1, twice, then HOME and the smoke commands sent through
+# Moonraker to a simulated board (release/firmware/test-install.sh). A native arm64 runner, not QEMU. The container is
+# Debian's own image, not the Pi OS image itself: lanes/fw/findings/T-0158.md lists what that does not prove.
+on:
+  pull_request:
+    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/smoke.gcode", ".github/workflows/fw-pi-install.yml"]
+  push:
+    branches: [main]
+    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/smoke.gcode", ".github/workflows/fw-pi-install.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    name: install.sh on arm64 Debian 13, HOME through Moonraker
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: |
+          sudo apt-get install -y -qq shellcheck > /dev/null
+          shellcheck --version | sed -n 2p
+          shellcheck -x release/firmware/install.sh release/firmware/build.sh
+          shellcheck -x -S warning -P release/firmware release/firmware/test-install.sh
+      - name: A clean Debian 13 arm64 machine with systemd running
+        run: |
+          # What a fresh Pi OS Lite already has that debian:trixie lacks: systemd running, sudo, a user with sudo.
+          # iproute2 (ss) and procps are for the test only. Nothing the install script installs is preinstalled.
+          docker build -t pi-trixie - <<'EOF'
+          FROM debian:trixie
+          RUN apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
+                systemd systemd-sysv dbus sudo ca-certificates iproute2 procps \
+              && rm -rf /var/lib/apt/lists/* \
+              && useradd -m -s /bin/bash -G sudo pi && echo 'pi ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/pi
+          STOPSIGNAL SIGRTMIN+3
+          CMD ["/lib/systemd/systemd"]
+          EOF
+          docker run -d --name pi --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
+            --tmpfs /run --tmpfs /run/lock pi-trixie
+          for i in $(seq 60); do
+            s="$(docker exec pi systemctl is-system-running 2>/dev/null || true)"
+            case "$s" in running|degraded) break;; esac; sleep 1
+          done
+          echo "systemd: $s"; docker exec pi sh -c '. /etc/os-release; echo "$PRETTY_NAME $(uname -m)"; python3 --version 2>&1 || true'
+          docker exec pi apt-get update -q > /dev/null
+          docker cp "$GITHUB_WORKSPACE" pi:/home/pi/magic-slot
+          docker exec pi chown -R pi:pi /home/pi/magic-slot
+      - name: install.sh, first run, as pi
+        run: docker exec -u pi -w /home/pi -e HOME=/home/pi pi bash -c 'time magic-slot/release/firmware/install.sh'
+      - name: Second run, then HOME through Moonraker to a simulated board
+        run: docker exec pi bash /home/pi/magic-slot/release/firmware/test-install.sh
+      - name: Logs
+        if: always()
+        run: |
+          docker exec pi sh -c 'tail -40 /home/pi/printer_data/logs/klippy.log; tail -40 /home/pi/printer_data/logs/moonraker.log' || true
+          docker exec pi journalctl -u klipper -u moonraker --no-pager -n 40 || true
