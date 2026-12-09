@@ -420,6 +420,8 @@ def bound_handover(src: Path, out: Path) -> dict:
         md = fh.read(4 * COMMENT_MAX_CHARS + 4).decode("utf-8", errors="replace")
     budget = [HANDOVER_MAX_BYTES]
     out.mkdir(parents=True, exist_ok=True)
+    for side in ("before", "after"):
+        (out / side).mkdir(exist_ok=True)       # both exist, empty or not: the publishing script copies from both
     pictures = {side: bound_pictures(src / "shots" / side, out / side, budget) for side in ("before", "after")}
     (out / "diff.md").write_text(bound_text(md))
     (out / "diff.json").write_text(json.dumps({"changed": changed}))
