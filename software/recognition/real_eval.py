@@ -339,21 +339,21 @@ def reprint_bucket(n):
     return "1 printing" if n == 1 else "2–5 printings" if n <= 5 else "6–20 printings" if n <= 20 else "more than 20 printings"
 
 
-def cmd_eval(a):
-    data = pathlib.Path(a.data)
+def load_sample(data, extra_dir):
+    """The cached sample with the printing rule's fields merged in. Returns (sample, stats, extra, n_extra)."""
     sample = json.loads((data / "sample.json").read_text())
     stats = json.loads((data / "stats.json").read_text())
-    extra = json.loads(pathlib.Path(a.extra, "extra.json").read_text()) if a.extra else {"cards": {}, "info": None}
+    extra = json.loads(pathlib.Path(extra_dir, "extra.json").read_text()) if extra_dir else {"cards": {}, "info": None}
     n_extra = 0
     for c in sample:                                       # samples cached before T-0073 lack these fields
         if c["id"] in extra["cards"]:
             c.update(extra["cards"][c["id"]])
             n_extra += 1
-    have_fields = sum(1 for c in sample if "promo_types" in c)
-    fetch = json.loads((data / "fetch.json").read_text()) if (data / "fetch.json").exists() else {}
-    out = print
+    return sample, stats, extra, n_extra
 
-    # index: one row per face
+
+def build_index(data, sample):
+    """One index row per face with a usable image. Returns (rows, index, missing, seconds per reference)."""
     rows, hashes, missing, t = [], [], 0, time.perf_counter()
     for c in sample:
         for i in range(len(c["faces"])):
@@ -366,7 +366,18 @@ def cmd_eval(a):
             rows.append(dict(c, face=i, faces=None))
             hashes.append(recog.hash_card(img))
     per_ref = (time.perf_counter() - t) / max(1, len(rows))
-    index = recog.Index(rows, hashes)
+    return rows, recog.Index(rows, hashes), missing, per_ref
+
+
+def cmd_eval(a):
+    data = pathlib.Path(a.data)
+    sample, stats, extra, n_extra = load_sample(data, a.extra)
+    have_fields = sum(1 for c in sample if "promo_types" in c)
+    fetch = json.loads((data / "fetch.json").read_text()) if (data / "fetch.json").exists() else {}
+    out = print
+
+    # index: one row per face
+    rows, index, missing, per_ref = build_index(data, sample)
     rss_index = maxrss_mb()
 
     # how close do different cards sit in hash space?
