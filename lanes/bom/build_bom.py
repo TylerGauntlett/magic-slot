@@ -29,6 +29,8 @@ READ_ON = {i: "2026-12-05" for i in ("S-011", "S-015", "S-020", "S-021", "S-022"
 READ_ON.update({"S-047": "2026-12-05"})
 READ_ON.update({i: "2026-12-09" for i in ("S-023", "S-041", "S-045", "S-046", "S-049", "S-050", "S-051", "S-052", "S-053",
                                           "S-054", "S-055")})
+# T-0143 on 2026-12-09 (the screen and its wiring), lanes/bom/findings/T-0143.md.
+READ_ON.update({i: "2026-12-09" for i in ("S-043", "S-056", "S-057", "S-058", "S-059", "F-006")})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -209,17 +211,34 @@ R = [
  ("S-055", "Female JST XH-style cable, 2-pin, 15 cm (pre-crimped pigtails at the board's 2-pin sockets, ADR-0019 section 3: six)", 6, "1.95", "Pololu", "1164",
   "https://www.pololu.com/product/1164", "page shows 'backorders allowed', stock not shown (read through CI by T-0102)", "none", "yes",
   "machine: board end of switch and fan leads", "Adafruit 4872 2-pin cable matching pair $0.95, In stock (read through CI by T-0102) https://www.adafruit.com/product/4872"),
+ # The machine's screen and its wiring (T-0143; ADR-0025, T-0142, T-0052, T-0144). In O-002 with the machine's other parts until T-0120 folds
+ # both orders into one. Parts lists only: nothing ordered.
+ ("S-043", "Raspberry Pi Touch Display 2, 5-inch portrait, 720 x 1280, capacitive touch, SC1975 (ADR-0025); box: 'Two ribbon cables, GPIO power cable, eight M2.5 mounting screws'", 1, "54.95", "PiShop.us", "1534-2 (SC1975)",
+  "https://www.pishop.us/product/RPi-Display2-5", "IN STOCK; maker's list price $40 (raspberrypi.com). Tyler owns a 4 GB Pi 4, so ADR-0025's 4 GB fallback is moot for his build; a builder with no Pi buys the 4 GB (S-001's substitute)", "O-002", "yes",
+  "machine: screen on the tower front (T-0144 frame)",
+  "same panel at SparkFun LCD-29427 $53.95 (stock read only from a page summary: 'Only 4 left') https://www.sparkfun.com/raspberry-pi-touch-display-2-5-portrait.html; other maker: Waveshare 5inch DSI LCD, 800 x 480 capacitive, driver-free on Pi 4, DSI cable 12 cm in box, $39.99 (stock not shown; outline not stated) https://www.waveshare.com/product/raspberry-pi/displays/5inch-dsi-lcd.htm"),
+ ("S-056", "Flex cable for Raspberry Pi camera or display, 18 in / 457 mm x 16 mm (T-0142: the boxed cable is for a Pi on the screen's back; the route is 377 mm, T-0144)", 1, "2.50", "Adafruit", "1730",
+  "https://www.adafruit.com/products/1730", "In stock; 'Order now to ship today'", "O-002", "yes", "machine: screen to the Pi's DSI socket",
+  "Adafruit 1731, 610 mm, $2.95 https://www.adafruit.com/products/1731 (price read 2026-12-05 by T-0142)"),
+ ("S-057", "DC-DC converter 24 V to 5 V, Mean Well DDR-15G-5: 9-36 V in, 5 V 3 A, 15 W, DIN-rail case, 4000 V isolation (lights' regulator on FAN1, ADR-0012, T-0052)", 1, "26.27", "TRC Electronics", "DDR-15G-5",
+  "https://www.trcelectronics.com/products/mean-well-ddr-15g-5", "304 in stock, ready to ship; currency not printed (US seller); terminal type not stated on the page", "O-002", "yes", "machine: 5 V for the light strip",
+  "potted 5 V modules with flying leads were all unsuitable on 2026-12-09: Envistia F35J5A4L-ADJ 8-35 V adjustable $9.39 'Sold out'; Super Bright LEDs LVC-12V5 $6.99 but 8-22 V in; DFRobot DFR0884 $8.50 at DigiKey, 24 V maximum (no margin, T-0052), figures from a page summary"),
+ ("S-058", "Lever connector, WAGO 221-412, 2-conductor, 24-12 AWG, 10 pack (no-solder joins, T-0052, ADR-0019)", 1, "4.99", "Home Depot", "60343606 (WAGO 221-412/996-010)",
+  "https://homedepot.com/p/WAGO-221-412-996-010-2-Wire-Lever-Nuts-Conductor-Compact-Splicing-Connectors-12-24-AWG-10-Pack-60343606/318073007", "no stock wording (page copy of 2026-12-04)", "O-002", "yes",
+  "machine: lights' 5 V joins, and spares for the other no-solder joins (T-0071, T-0087)",
+  "WAGO 221-412/996-010 clam shell of 10 at Crescent Electric $4.34, 'Available to Order' https://www.crescentelectric.com/product/1060478/lever-nuts-splicing-connector-2-conductor-with-operating-levers-24-12-awg-transparent-housing-clam-shell-of-10-pieces"),
+ ("S-059", "USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends (Pi to the SKR Mini E3 V3.0, Micro-B, T-0052; USB_PWR jumper off)", 1, "5.50", "SparkFun", "CAB-15428",
+  "https://sparkfun.com/products/15428", "In stock (from a page summary)", "O-002", "yes", "machine: Pi to control board",
+  "Adafruit 592 A to Micro-B 1 m $2.95, 'Out of stock' https://www.adafruit.com/products/592; L-com CSMUAMICB-05M 500 mm $21.63 at DigiKey (summary) https://www.digikey.com/en/products/detail/l-com/CSMUAMICB-05M/21289477"),
+ ("F-006", "Thread-forming screw M3-0.5 x 8 mm, pan head, Torx, zinc plated, 100 pack ('often used in plastic'): screen frame to the tower, four (T-0144)", 2, "8.15", "Zoro", "G714476198 (M3C08SDPHTFSZ-100)",
+  "https://www.zoro.com/boltsandnutscom-thread-forming-screw-m3-05-x-8-mm-zinc-plated-pan-head-torx-drive-100-pk-m3c08sdphtfsz-100/i/G714476198", "stock not shown; 'Sold in multiples of 2 pks for $16.30'", "O-002", "yes",
+  "machine: screen frame (4)", "Newport Fasteners M3-1.57 x 8 Torx pan head 'Thread Forming Screws for Plastics', 1000 pack $244.99 https://www.zoro.com/newport-fasteners-m3-157-x-8-mm-zinc-plated-steel-pan-head-torx-drive-1000-pk-612786-1000/i/G615707759/"),
 ]
 
 # Machine parts that are decided but have no row, because no price was read on a seller's page on a known date (T-0102).
 # They are named in the machine total, never estimated. (what, quantity, why there is no row, who closes it)
 UNPRICED = [
-    ("Raspberry Pi Touch Display 2, 5 in (ADR-0025)", "1", "row and price are T-0143's", "T-0143"),
-    ("Display cable 457 mm, Adafruit 1730", "1", "row is T-0143's", "T-0143"),
-    ("24 V to 5 V regulator, Mean Well DDR-15G-5 (ADR-0019)", "1", "row is T-0143's; DigiKey showed 0 in stock, 17 weeks (T-0087)", "T-0143, T-0194"),
-    ("USB-A to Micro-B data cable, 0.5 m (Pi to board)", "1", "row is T-0143's", "T-0143"),
-    ("M3 x 8 thread-forming screws for plastics, pan head (screen frame)", "4", "row is T-0143's", "T-0143"),
-    ("Second microSD card for flashing the board", "0 or 1", "T-0143 checks whether one is needed", "T-0143"),
+    ("Second microSD card for flashing the board", "0 or 1", "T-0143 added no row: the board can be flashed with the Pi's own card first (T-0117); bom decides", "bom"),
     ("Cover reed sensors, S-042 (ADR-0018)", "per T-0178", "part not chosen", "T-0178"),
     ("WAGO 221-412 lever connectors", "21 to 25", "count open (T-0194); Zoro, Future and Online Components refuse the CI runner", "T-0194, then bom"),
     ("WAGO 221-413 lever connectors", "2", "same pages", "bom"),
