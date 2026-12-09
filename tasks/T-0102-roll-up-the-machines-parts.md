@@ -3,12 +3,12 @@ id: T-0102
 title: Roll up every part of the finished machine into one total
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: [T-0086]
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/RECORD.md, lanes/bom/findings/T-0102.md]
-claimed_by:
+claimed_by: R-20261209-0438-worker
 ---
 
 ## Goal
