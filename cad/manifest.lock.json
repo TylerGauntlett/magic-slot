@@ -208,21 +208,30 @@
   },
   "photo_station": {
     "size_mm": [
-      134.8,
+      130.4,
       154.8,
-      125.0
+      137.8
     ],
-    "stl_sha256": "2ec6b4b79f915b81a633eff845c47479021b6f1b7ab15033c1e27195317476a8",
-    "volume_mm3": 247504.28
+    "stl_sha256": "5ddf4ba00ef04e94ce5d36f6e2b03c25dec2fddb9cd5e9db4704a1ce473e688b",
+    "volume_mm3": 288438.64
   },
   "photo_station_frame": {
     "size_mm": [
-      138.6,
+      134.2,
       158.6,
-      8.0
+      44.0
     ],
-    "stl_sha256": "9083aaa5a5452894a0cd81aa0ff1ac7eab1bbba6bcbdf6db38152821116953d7",
-    "volume_mm3": 99567.66
+    "stl_sha256": "881254de20c7022973528a00fb7164dadea428450643f52c93b9a7cdce784a25",
+    "volume_mm3": 123842.64
+  },
+  "photo_station_frame_wide": {
+    "size_mm": [
+      134.2,
+      158.6,
+      8.2
+    ],
+    "stl_sha256": "474bf8f310959be17c18e2a21d9b8d9ad7f5613ebb49f0131ae46415e5248981",
+    "volume_mm3": 64184.59
   },
   "pick_head": {
     "size_mm": [
