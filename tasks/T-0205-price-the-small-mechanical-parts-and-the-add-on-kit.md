@@ -1,0 +1,37 @@
+---
+id: T-0205
+title: Price the small mechanical parts and total the add-on column kit
+lane: bom
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: [T-0204]
+needs: none
+outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/RECORD.md, lanes/bom/findings/T-0205.md]
+claimed_by:
+---
+
+## Goal
+
+The other half of T-0102's unpriced list: pins, shim, M2 screws, grub screws, the M5 tap, rubber feet, standoffs, belt, glue, and a cheaper flat for the reach beam. Also the figure Tyler's O-5 asks for and nobody has: what one more 1 × 2 column costs.
+
+Waits on T-0204 because both edit `lanes/bom/build_bom.py`.
+
+## Context
+
+- `lanes/bom/findings/T-0102.md` (its amendments list in `tasks/T-0102-*.md` says where each part was decided), ADR-0027 + Amendment 1, `lanes/cad/findings/T-0168.md`, `lanes/cad/findings/T-0187.md`
+- `lanes/docs/findings/T-0115.md`: the guide now assumes rails bought cut to length (S-023, S-020) and names tools, magnets, glue and an 800 mm rail with no row
+
+## Acceptance criteria
+
+- [ ] Each mechanical line left in `UNPRICED` has a row with a price read on a page and dated, or stays there with the reason.
+- [ ] A cold-rolled or mild-steel flat for the reach beam is priced beside S-046 ($38.11) and the choice is a judgment call.
+- [ ] Cut-to-length against hand-cut for S-023 and S-020 is decided with prices (the guide says no saw: T-0115), as a judgment call.
+- [ ] The add-on column kit (rail pieces, joint contacts, magnets, printed mass as `[assumed]` until a slicer run) has a total, printed by `build_bom.py` and written into `lanes/bom/RECORD.md`.
+- [ ] `lanes/bom/RECORD.md` decisions 1 and 2 no longer describe buying in stages (one order at the order point, ADR-0023). Nothing is worded as ordered, approved or awaiting approval.
+- [ ] `--check`, the unit tests and `python3 lanes/qa/release_checks.py` pass. Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls, and the parts-list change as `--changes` prints it.
+
+## Out of scope
+
+- Filament mass from a slicer (cad, proposed). The one order page (T-0120).

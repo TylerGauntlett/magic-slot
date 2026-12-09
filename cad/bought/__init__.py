@@ -21,24 +21,30 @@ from pathlib import Path
 
 from build123d import Pos, Rot
 
-from . import d2f, nema17, s016, vslot2020
+from . import d2f, nema11, nema17, s016, vslot2020
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = ROOT / "simulation" / "klipper" / "config" / "machine.cfg"
 TOL = 0.01          # mm: a model must fill the box the manifest states for its part to this
 
 # Which of the manifest's bought parts is which catalogue part. Lengths and places are the manifest's, never typed here.
-RAILS = {"track_rail": ("x", "S-036"), "top_guide_rail": ("x", "S-037"), "mast": ("z", "S-023")}
+RAILS = {"track_rail": ("x", "S-036"), "track_rail_addon": ("x", "S-036"), "top_guide_rail": ("x", "S-037"), "mast": ("z", "S-023")}
 # Motor: (register row, which way the shaft points in the wall frame, the stepper in machine.cfg that turns it, why that way).
 # The manifest's boxes stand every motor upright and say nothing about its shaft: the directions are lane demo's
 # judgement (finding T-0127). T-0112 seated the lift and reach motors at retriever_envelope.py's envelopes and kept
 # both directions; the track motor waits for T-0089.
 MOTORS = {
     "lift_motor": ("S-026", +1, "Z", "stepper_z", "the leadscrew stands on it (ADR-0016)"),
-    "reach_motor": ("S-026", -1, "Y", "stepper_y", "a pulley on an upward shaft would sit under the top guide rail on the "
-                                                    "top level (finding T-0068 item 1); down until T-0055 chooses the reach drive"),
+    "reach_motor": (None, +1, "Y", "stepper_y", "the pulley stands in the beam's band (ADR-0016 Amendment 3, C3); no register "
+                                                 "row yet: S-026 is the NEMA 17 it replaced (bom, T-0102)"),
     "track_motor": ("S-026", +1, "X", "stepper_x", "no lane has placed it; shaft up, toward the track belt's height"),
 }
+# Which model each motor is: the reach motor is the NEMA 11 of ADR-0016 Amendment 3 (T-0168); the others NEMA 17.
+MOTOR_MODEL = {"reach_motor": (nema11, "NEMA 11 stepper 11HS20-0674S")}
+
+
+def motor_model(name):
+    return MOTOR_MODEL.get(name, (nema17, "NEMA 17 stepper 17HS19-2004S1"))
 
 
 def rotation_distance():
@@ -106,33 +112,34 @@ def dress(parts, instances, solids):
         part = parts.get(name)
         if part is None:
             continue
-        if any(abs(a - b) > TOL for a, b in zip(_size(part), nema17.ENVELOPE)):
-            raise ValueError(f"{name}: the manifest's box is {_size(part)}, the motor's body is {nema17.ENVELOPE} upright")
+        m, title = motor_model(name)
+        if any(abs(a - b) > TOL for a, b in zip(_size(part), m.ENVELOPE)):
+            raise ValueError(f"{name}: the manifest's box is {_size(part)}, the motor's body is {m.ENVELOPE} upright")
         lo = part["bbox_mm"][0]
         # the body fills the manifest's box exactly; the mounting face is its top (shaft up) or its bottom (shaft down)
-        face = Pos(lo[0] + nema17.FLANGE / 2, lo[1] + nema17.FLANGE / 2, lo[2] + (nema17.BODY if up > 0 else 0.0))
+        face = Pos(lo[0] + m.FLANGE / 2, lo[1] + m.FLANGE / 2, lo[2] + (m.BODY if up > 0 else 0.0))
         flip = Rot(0, 0, 0) if up > 0 else Rot(180, 0, 0)
-        body, shaft = face * flip * nema17.body(), face * flip * nema17.shaft()
+        body, shaft = face * flip * m.body(), face * flip * m.shaft()
         solids[name], solids[name + "_shaft"] = body, shaft
         direction = "up" if up > 0 else "down"
-        part.update(mesh=f"meshes/{name}.glb", source="cad/bought/nema17.py", bbox_mm=_bbox(body),
-                    model=_model("NEMA 17 stepper 17HS19-2004S1", "nema17", bom_id, nema17.EVIDENCE, nema17.ENVELOPE, nema17.COLOUR,
+        part.update(mesh=f"meshes/{name}.glb", source=f"cad/bought/{m.__name__.rsplit('.', 1)[1]}.py", bbox_mm=_bbox(body),
+                    model=_model(title, m.__name__.rsplit(".", 1)[1], bom_id, m.EVIDENCE, m.ENVELOPE, m.COLOUR,
                                  moving=[name + "_shaft"]))
         part["note"] = part["note"] + f"; shaft {direction} [assumed]: {why}"
         parts[name + "_shaft"] = {
             "kind": "bought", "fidelity": part["fidelity"], "mesh": f"meshes/{name}_shaft.glb", "print_file": None,
-            "source": "cad/bought/nema17.py", "bbox_mm": _bbox(shaft),
-            "note": f"the shaft of {name}: {nema17.SHAFT_D:g} mm, {nema17.SHAFT_L:g} mm out of the mounting face, pointing {direction}; "
+            "source": f"cad/bought/{m.__name__.rsplit('.', 1)[1]}.py", "bbox_mm": _bbox(shaft),
+            "note": f"the shaft of {name}: {m.SHAFT_D:g} mm, {m.SHAFT_L:g} mm out of the mounting face, pointing {direction}; "
                     f"one turn moves the {axis} axis {turn[stepper]:g} mm (rotation_distance of [{stepper}])",
-            "model": _model("NEMA 17 stepper 17HS19-2004S1, shaft", "nema17", bom_id, nema17.EVIDENCE,
-                            (nema17.SHAFT_D, nema17.SHAFT_D, nema17.SHAFT_L - nema17.PILOT_H), nema17.SHAFT_COLOUR)}
+            "model": _model(title + ", shaft", m.__name__.rsplit(".", 1)[1], bom_id, m.EVIDENCE,
+                            (m.SHAFT_D, m.SHAFT_D, m.SHAFT_L - m.PILOT_H), m.SHAFT_COLOUR)}
         for inst in list(by_part[name]):
             p = inst["position_mm"]
             instances.insert(instances.index(inst) + 1, {
                 "id": inst["id"] + "_shaft", "part": name + "_shaft", "module": inst["module"], "position_mm": p,
                 "rotation_deg": [0, 0, 0], "moves_with": inst["moves_with"],
                 "turns": {"with": axis, "mm_per_turn": turn[stepper], "about": [0, 0, 1],
-                          "through_mm": None if p is None else [_r(p[0] + lo[0] + nema17.FLANGE / 2), _r(p[1] + lo[1] + nema17.FLANGE / 2), 0.0],
+                          "through_mm": None if p is None else [_r(p[0] + lo[0] + m.FLANGE / 2), _r(p[1] + lo[1] + m.FLANGE / 2), 0.0],
                           "source": f"simulation/klipper/config/machine.cfg [{stepper}] rotation_distance"}})
 
 

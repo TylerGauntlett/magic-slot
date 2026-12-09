@@ -1,0 +1,277 @@
+"""The beam root block (P-026 proposed), and with it the whole reach guide and drive of ADR-0016 Amendment 3 as corrected by T-0164, drawn as parts (T-0168).
+
+What hangs from the lift carriage and moves the head along the beam:
+
+  beam            3/32 x 1-1/4 in ground O-1 steel flat (bought), y 18.5 to 210, its underside at b + 8.5
+  reach_shim      0.5 mm steel strip between rail and flat (bought, cut to the rail)
+  reach_rail      MGN7H rail, 150 mm, hung upside down at x -4.5 (bought: cad/bought/mgn7.py)
+  reach_carriage  its carriage, face at b; the head is bolted to it and it rides along y with the head
+  beam_root       printed root block (P-026 proposed): two columns up into the band carry the flat from y 180 back;
+                  its body below b stands in front of the lift plate, from y 196, and hooks over the plate's top;
+                  two bosses carry the corner idlers
+  reach_idler_*   three idlers, each two F623ZZ back to back on a 3 mm pin (bought: cad/bought/f623zz.py)
+  reach_pin_*     their pins: the tip's pressed through the flat, the corners' into the root block's bosses
+  reach_pulley    GT2 16T on the NEMA 11's shaft (bought: cad/bought/gt2_16t.py)
+  reach_belt      6 mm GT2 belt, the L-shaped loop: along the beam at x 6.81 and 18.19, round the tip idler, each
+                  strand turned 90 degrees at the root toward the pulley (bought)
+  reach motor     NEMA 11 (cad/bought/nema11.py), placed by its envelope in retriever_envelope.py and dressed by
+                  cad/bought/__init__.py like the other motors
+
+Every place comes from lanes/mech/section_check.py part 13 (through retriever_envelope.py as `S`), which already holds
+the arithmetic; what this file adds is named below with its tag. Frame: retriever_envelope.py's, x from the mast
+centre (the cup's x), y in the bin frame, z above b (the underside of the beam band, the head's top).
+`check()` proves the pieces do not share volume, stay inside the envelopes retriever_envelope.py sweeps through the
+whole machine, and clear the drawn head (pick_head.py) at both ends of the reach.
+"""
+import math
+import sys
+from pathlib import Path
+
+from build123d import Align, Box, Cylinder, Pos, Rot
+
+_HERE = Path(__file__).resolve().parent
+for _p in (_HERE, _HERE.parent):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+import retriever_envelope as R   # noqa: E402
+
+S, B = R.S, R.B
+from bought import dowel, f623zz, gt2_16t, mgn7  # noqa: E402
+
+# --- from section_check.py part 13 (T-0055, T-0164) ---------------------------------------------------------------
+RAIL_X = S.RAIL_X                                    # -4.5 rail centre [assumed design value]
+UNDER_FLAT = S.RG_H + S.RAIL_SHIM                    # 8.5: the flat's underside above b
+FLAT_T, FLAT_W = S.FLAT_T, S.FLAT_W                  # 2.381 x 31.75 [verified via section_check.py]
+FLAT_Y = (S.FLAT_Y0, S.FLAT_Y1)                      # 18.5 to 210
+RAIL_Y0 = S.rail_y0                                  # 22.0: the 150 mm rail's front end [derived]
+ROOT_Y0 = S.ROOT_Y0                                  # 180 [assumed design value]
+COL_L, COL_R = S.ROOT_COL_L, S.ROOT_COL_R            # (-15.9, 4.0) and (9.5, 15.5, 201) [assumed design values]
+TIP, C_OUT, C_IN = S.TIP, S.C_OUT, S.C_IN            # idler centres [derived] section_check.py
+X_IN, X_OUT = S.x_in, S.x_out                        # 6.81, 18.19 the strands along the beam
+IDL_Z0 = S.idl_z0                                    # 0.0: an idler's underside above b
+WASHER = S.IDL_WASHER                                # 0.5 spacer between an idler and what carries it [assumed]
+BELT_T, BELT_W = S.BELT_T, S.BELT_W                  # 1.38 [assumed], 6.0
+BELT_Z = (1.0, 1.0 + BELT_W)                         # b + 1 to b + 7 (Amendment 3, C3)
+MOT = (S.mot_xc, S.mot_yc)                           # (48.6, 210.1) the NEMA 11's axis [derived]
+MOT_FACE = S.R11_FACE                                # -12 [assumed design value]
+PITCH_R = S.PULLEY_PITCH_R                           # 5.093 [derived]
+BOSS_R = S.BOSS_R                                    # 3.0 [assumed design value]
+
+# --- what this file adds, all [assumed design value] unless tagged ---------------------------------------------------
+PLATE_TOP = -10.0      # mm the lift plate's top edge below b: Amendment 3 C2 asks "at most b - 2"; at -10 the root block
+                       # hooks over it with 9 mm of plastic under the inner corner idler, whose boss straddles the plate's
+                       # front face (y 210, review of T-0164). Level with the lift wheels' envelope top
+ROOT_Z0 = -30.0        # the root block's underside: 20 mm of bolting face on the plate's front face below the band
+ROOT_TOP = -1.0        # the block's top under the idlers (they stand on 0.5 mm bosses over it, then the 0.5 spacer)
+ROOT_X = (-20.0, 28.0) # the body below b, across x: past the outer corner idler's boss (x 26.88), 6.5 mm short of the motor
+ROOT_Y_FRONT = 196.0   # nothing of the root lower than b in front of y 196 (Amendment 3, C2)
+SADDLE_X = (-20.0, 20.0)   # the hook over the plate's top edge
+PLATE_Y = R.PLATE_Y    # (210, 216) the lift plate (retriever_envelope.py)
+FLAT_SCREWS = [(-6.0, 186.0), (-6.0, 203.0), (12.5, 190.0)]   # 3 x M3 through the flat into the columns (Amendment 3, C2)
+M3_CLEAR, M3_PILOT = 3.4, 2.5   # mm
+PLATE_BOLTS = [(-12.0, -20.0), (20.0, -20.0)]   # (x, z) 2 x M3 through the block into the plate's front face
+TIP_PIN_L = 10.0       # mm tip idler's pin: from the idler's underside to 0.88 under the flat's top [assumed: size not looked up]
+CORNER_PIN_L = 16.0    # mm corner pins: 8 mm in the idler, 8 into the boss [assumed: size not looked up]
+PIN_D = f623zz.BORE    # 3.0
+RAIL_SCREW_L = 5.0     # mm M2 into the flat from the rail's counterbores: the T-0164 review found M2 x 6 stands ~0.6 mm
+                       # above the flat, where the tube lies. Head at the counterbore's floor (mgn7.CBORE_H [assumed])
+SHAFT_TOP = MOT_FACE + 20.0   # b + 8: the NEMA 11's 20 mm shaft [verified via nema11.py]
+
+_C = (Align.CENTER, Align.CENTER, Align.MIN)
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    return B.box(x0, x1, y0, y1, z0, z1)
+
+
+def flat():
+    f = box(-FLAT_W / 2, FLAT_W / 2, *FLAT_Y, UNDER_FLAT, UNDER_FLAT + FLAT_T)
+    f -= Pos(*TIP, UNDER_FLAT - 0.01) * Cylinder(PIN_D / 2, FLAT_T + 0.02, align=_C)
+    for x, y in FLAT_SCREWS:
+        f -= Pos(x, y, UNDER_FLAT - 0.01) * Cylinder(M3_CLEAR / 2, FLAT_T + 0.02, align=_C)
+    for y in rail_holes():
+        f -= Pos(RAIL_X, y, UNDER_FLAT - 0.01) * Cylinder(1.6 / 2, FLAT_T + 0.02, align=_C)   # M2 tapping drill [assumed]
+    return f
+
+
+def rail_holes():
+    n = int(mgn7.RAIL_L // mgn7.HOLE_PITCH)
+    y0 = RAIL_Y0 + (mgn7.RAIL_L - (n - 1) * mgn7.HOLE_PITCH) / 2
+    return [y0 + k * mgn7.HOLE_PITCH for k in range(n)]
+
+
+def shim():
+    return box(RAIL_X - mgn7.RAIL_W / 2, RAIL_X + mgn7.RAIL_W / 2, RAIL_Y0, RAIL_Y0 + mgn7.RAIL_L, S.RG_H, UNDER_FLAT)
+
+
+def _upside_down(shape):
+    """A catalogue-upright mgn7 body hung under the beam: its foot (z = 0) against the shim at b + 8."""
+    return Pos(RAIL_X, 0, S.RG_H) * (Rot(0, 180, 0) * shape)
+
+
+def rail():
+    return Pos(0, RAIL_Y0, 0) * _upside_down(mgn7.rail())
+
+
+def carriage(cup_y):
+    """The carriage centred on the cup's y (the head is bolted on its centre, pick_head.py)."""
+    return Pos(0, cup_y, 0) * _upside_down(mgn7.carriage())
+
+
+def root_block():
+    c0, c1 = COL_L, COL_R
+    blk = box(*ROOT_X, ROOT_Y_FRONT, PLATE_Y[0], ROOT_Z0, ROOT_TOP)                     # in front of the plate
+    blk += box(*SADDLE_X, PLATE_Y[0], PLATE_Y[1], PLATE_TOP, ROOT_TOP)                   # hooked over its top edge
+    blk += box(c0[0], c0[1], ROOT_Y0, PLATE_Y[0], 0.0, UNDER_FLAT)                       # left column, b and above in front of 196
+    blk += box(c1[0], c1[1], ROOT_Y0, c1[2], 0.0, UNDER_FLAT)                            # right column, ends at y 201
+    blk += box(c0[0], c0[1], ROOT_Y_FRONT, PLATE_Y[0], ROOT_TOP, 0.0)                    # columns joined to the body behind 196
+    blk += box(c1[0], c1[1], ROOT_Y_FRONT, c1[2], ROOT_TOP, 0.0)
+    for cx, cy in (C_OUT, C_IN):                                                         # bosses under the corner idlers
+        blk += Pos(cx, cy, ROOT_TOP) * Cylinder(BOSS_R, IDL_Z0 - WASHER - ROOT_TOP, align=_C)
+        blk -= Pos(cx, cy, IDL_Z0 - CORNER_PIN_L / 2) * Cylinder(PIN_D / 2, CORNER_PIN_L / 2 + 0.01, align=_C)
+    for x, y in FLAT_SCREWS:
+        blk -= Pos(x, y, UNDER_FLAT - 8.0) * Cylinder(M3_PILOT / 2, 8.01, align=_C)
+    for x, z in PLATE_BOLTS:
+        blk -= Pos(x, (ROOT_Y_FRONT + PLATE_Y[0]) / 2, z) * (Rot(90, 0, 0) * Cylinder(M3_CLEAR / 2, PLATE_Y[0] - ROOT_Y_FRONT + 0.02))
+    return blk
+
+
+def idler(at):
+    return Pos(at[0], at[1], IDL_Z0) * f623zz.build()
+
+
+def pin(at, corner):
+    z0 = IDL_Z0 - (CORNER_PIN_L / 2 if corner else 0.0)
+    return Pos(at[0], at[1], z0) * dowel.build(PIN_D, CORNER_PIN_L if corner else TIP_PIN_L)
+
+
+def pulley():
+    """Its teeth b + 1 to b + 7, so its hub's end is at b - 3; the shaft's top (b + 8) is flush with the upper flange."""
+    z0 = BELT_Z[0] - gt2_16t.FLANGE_T - gt2_16t.HUB_H
+    return Pos(*MOT, z0) * gt2_16t.build()
+
+
+def _arc(c, r, quadrants):
+    """A belt's quarter-arcs round centre c at centre-line radius r: quadrants from 0 (+x +y) counter-clockwise."""
+    ring = Pos(c[0], c[1], BELT_Z[0]) * (Cylinder(r + BELT_T / 2, BELT_W, align=_C) - Cylinder(r - BELT_T / 2, BELT_W + 0.02, align=_C).moved(Pos(0, 0, -0.01)))
+    big = r + BELT_T
+    out = None
+    for q in quadrants:
+        sx, sy = (1 if q in (0, 3) else -1), (1 if q in (0, 1) else -1)
+        quad = box(c[0] + min(0, sx * big), c[0] + max(0, sx * big), c[1] + min(0, sy * big), c[1] + max(0, sy * big), BELT_Z[0] - 1, BELT_Z[1] + 1)
+        piece = ring & quad
+        out = piece if out is None else out + piece
+    return out
+
+
+def belt():
+    """The closed L loop as a 1.38 mm ribbon on its centre line (section_check.py's tangents and wraps)."""
+    h = BELT_T / 2
+    off = S.off                                                                   # idler centre to a strand's centre line
+    y_near, y_far = S.y_near, S.y_far
+    b = box(X_IN - h, X_IN + h, TIP[1], C_IN[1], *BELT_Z)                         # inner strand, along the beam
+    b += _arc(C_IN, off, (1,))                                                    # round the inner corner idler, on its teeth
+    b += box(C_IN[0], MOT[0], y_far - h, y_far + h, *BELT_Z)                      # to the pulley's far tangent
+    b += _arc(MOT, PITCH_R, (0, 3))                                               # round the pulley
+    b += box(C_OUT[0], MOT[0], y_near - h, y_near + h, *BELT_Z)                   # back on the near tangent
+    b += _arc(C_OUT, off, (1,))                                                   # round the outer corner idler, on its back
+    b += box(X_OUT - h, X_OUT + h, TIP[1], C_OUT[1], *BELT_Z)                     # outer strand, back to the tip
+    b += _arc(TIP, off, (2, 3))                                                   # round the tip idler
+    return b
+
+
+def belt_length():
+    """The loop's centre-line length, mm [derived]: what to cut or buy."""
+    off = S.off
+    straight = (C_IN[1] - TIP[1]) + (MOT[0] - C_IN[0]) + (MOT[0] - C_OUT[0]) + (C_OUT[1] - TIP[1])
+    return straight + 2 * (math.pi / 2 * off) + math.pi * off + math.pi * PITCH_R
+
+
+def in_place(x, b, cup_y):
+    """{piece: solid} in the wall frame with the mast at x, the lift at b and the cup at cup_y."""
+    pieces = {
+        "beam": flat(), "reach_shim": shim(), "reach_rail": rail(), "beam_root": root_block(),
+        "reach_idler_tip": idler(TIP), "reach_idler_corner_outer": idler(C_OUT), "reach_idler_corner_inner": idler(C_IN),
+        "reach_pin_tip": pin(TIP, False), "reach_pin_corner_outer": pin(C_OUT, True), "reach_pin_corner_inner": pin(C_IN, True),
+        "reach_pulley": pulley(), "reach_belt": belt(), "reach_carriage": carriage(cup_y),
+    }
+    return {k: Pos(x, 0, b) * v for k, v in pieces.items()}
+
+
+RIDES_HEAD = {"reach_carriage"}
+# Pairs that touch or mesh by design: a pin in its bore and its hole, the stack rail/shim/flat/columns, the belt on
+# its idlers and in the pulley's teeth.
+MESH = {("reach_belt", "reach_pulley")}
+
+
+def build():
+    """The root block as it prints: standing on its underside, columns up."""
+    blk = root_block()
+    bb = blk.bounding_box()
+    return Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * blk
+
+
+def check(eps=0.01):
+    """Raise if the drawn reach is not the reach the envelopes and the section check describe. Returns figures."""
+    out = {}
+    b0 = 0.0
+    fronts = (R.HEAD_Y[0], R.HEAD_Y[1])
+    room = None
+    for name in ("beam band", "beam root clamp", "reach drive"):
+        bx = R.BAND_PARTS[name]
+        room = R.solid(bx) if room is None else room + R.solid(bx)
+    for name in ("beam root block", "reach pulley", "reach motor"):
+        room += R.solid(R.LIFT[name])
+    for cup_y in fronts:
+        drawn = in_place(0.0, b0, cup_y)
+        names = sorted(drawn)
+        # 1. nothing shares volume, but what is meant to mesh
+        for i, a in enumerate(names):
+            for bname in names[i + 1:]:
+                if (a, bname) in MESH or (bname, a) in MESH:
+                    continue
+                common = B._common(drawn[a], drawn[bname])
+                assert common < eps, f"{a} and {bname} share {common:.3f} mm3 (cup at y {cup_y})"
+        # 2. inside the envelopes the sweep moves through the machine
+        head_room = R.solid(R.head_box(cup_y, cup_y, -R.HEAD_DROP, 0.0)) + R.solid(R.BEAM)
+        for k, v in drawn.items():
+            where = head_room if k in RIDES_HEAD else room
+            left = B._vol(v - where)
+            assert left < eps, f"{k} stands {left:.2f} mm3 outside its envelopes (cup at y {cup_y})"
+        # 3. the drawn head clears every piece but the strand its clamp grips
+        import pick_head as PH
+        for hk, hv in PH.in_place(0.0, cup_y, b0).items():
+            for k, v in drawn.items():
+                if hk == "pick_head_mount" and k == "reach_belt":
+                    continue
+                common = B._common(hv, v)
+                assert common < eps, f"the head's {hk} and {k} share {common:.3f} mm3 (cup at y {cup_y})"
+        out[f"carriage_y_at_cup_{cup_y:g}"] = round(drawn["reach_carriage"].bounding_box().min.Y, 2)
+    # 4. the pulley meshes: the belt's centre line on its pitch circle and the belt's teeth reach under the tips
+    assert (gt2_16t.TIP_D / 2) > PITCH_R - BELT_T / 2, "the belt does not reach the pulley's teeth"
+    assert abs(gt2_16t.PITCH_D / 2 - PITCH_R) < 1e-6, "the pulley model's pitch differs from section_check.py's"
+    # 5. the screws: an M2 x 5 into the flat stays under its top, where the tube lies (review of T-0164)
+    m2_top = (S.RG_H - (mgn7.RAIL_H - mgn7.CBORE_H)) + RAIL_SCREW_L        # z above b of the screw's tip
+    assert m2_top < UNDER_FLAT + FLAT_T, "the rail's screws stand above the flat"
+    out["m2_screw_tip_below_flat_top_mm"] = round(UNDER_FLAT + FLAT_T - m2_top, 3)
+    out["m2x6_would_stand_above_flat_mm"] = round(m2_top + 1.0 - (UNDER_FLAT + FLAT_T), 3)
+    # 6. pins: the tip's ends inside the idler and the flat; the corner's 8 mm in its boss
+    assert TIP_PIN_L <= UNDER_FLAT + FLAT_T - IDL_Z0 and TIP_PIN_L >= UNDER_FLAT + 0.5 - IDL_Z0, "the tip pin does not sit in the flat"
+    # 7. the plate: under the band by at least Amendment 3's 2 mm, and the inner corner idler's boss over it
+    assert PLATE_TOP <= -2.0
+    boss_y = (C_IN[1] - BOSS_R, C_IN[1] + BOSS_R)
+    out["inner_boss_straddles_plate_face_y"] = [round(v, 2) for v in boss_y]
+    out["plastic_under_inner_idler_over_plate_mm"] = round(ROOT_TOP - PLATE_TOP, 2)
+    # 8. the shaft's top is in the pulley's bore, under its upper flange's top
+    pz1 = BELT_Z[1] + gt2_16t.FLANGE_T
+    assert SHAFT_TOP <= pz1 + 1e-6 and SHAFT_TOP >= BELT_Z[1], "the shaft does not carry the pulley's teeth"
+    out["belt_loop_mm"] = round(belt_length(), 1)
+    rb = root_block()
+    out["root_block_mm"] = [round(v, 2) for v in (rb.bounding_box().size.X, rb.bounding_box().size.Y, rb.bounding_box().size.Z)]
+    out["root_block_cm3"] = round(rb.volume / 1000, 2)
+    return out
+
+
+if __name__ == "__main__":
+    for k, v in check().items():
+        print(f"{k}: {v}")

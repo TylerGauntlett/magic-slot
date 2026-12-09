@@ -6,7 +6,10 @@ task already named in an open pull request. Synthesizer: one open `synthesizer` 
 A pull request's task is the first T-nnnn in its title; its lane comes from that task's file.
 
   lock.py pick [--lane X] [--model M]  the task this run should take (exit 1 if none); prefers lane X if
-                                 free; with --model, only tasks of that tier (opus or fable, ADR-0024)
+                                 free; with --model, only tasks of that tier (opus or fable, ADR-0024).
+                                 Refuses at the worker cap or the review cap. Its second line is the run
+                                 id to use: R-YYYYMMDD-HHMM-worker-T-nnnn, unique because a task is in
+                                 at most one open pull request
   lock.py mine <pr> worker       exit 0 if that PR still holds its lane's lock (run before every push)
   lock.py capacity               what could start now, and what a finishing run should fire next
   lock.py check synthesizer      exit 0 if free, 1 if held; a STALE lock counts as free, and names the
@@ -14,9 +17,13 @@ A pull request's task is the first T-nnnn in its title; its lane comes from that
   lock.py mine <pr> synthesizer  exit 0 if that PR holds the synthesizer lock
   lock.py check worker           summary of worker locks (exit 1 if at the cap)
   lock.py busy                   task ids named in any open pull request, comma-separated
+  lock.py stale <pr> <role>      exit 0 if that PR's lock is STALE, 1 if it is live (the run-lock
+                                 workflow uses this, so the rule lives in one place)
 
-A lock is STALE after 6 h (worker) or 3 h (synthesizer) without a commit; a synthesizer lock that never
-got past its lock commit is STALE after 1 h. The synthesizer clears stale locks of both kinds (PROTOCOL).
+A lock is STALE after 6 h (worker) or 3 h (synthesizer) without a commit. A lock that never got past its
+claim commit is STALE sooner: 2 h (worker), 1 h (synthesizer). Live runs push a heartbeat commit soon after
+claiming and keep pushing (PROTOCOL), so only a dead run sits on one commit. The synthesizer clears stale
+locks of both kinds (PROTOCOL); the run-lock workflow lets a new synthesizer claim stand past a stale one.
 
 `.github/workflows/run-lock.yml` is the backstop and applies the same rules on GitHub. If its runs are
 not green, this script is the only lock: run `mine` before every push.
@@ -38,9 +45,12 @@ import board  # noqa: E402
 REPO = "TylerGauntlett/magic-slot"
 LIMITS = json.loads((board.ROOT / "meta" / "limits.json").read_text())
 STALE_HOURS = {"in-progress": 6, "synthesizer": 3}
-# A synthesizer run that died straight after taking the lock (one commit on its pull request) is cleared
-# sooner: healthy runs have merged within 15 min of opening [measured: PRs #20-#74, 2026-12-04].
-CLAIM_ONLY_STALE_HOURS = {"synthesizer": 1}
+# A run that died straight after taking the lock (one commit on its pull request) is cleared sooner. This is
+# safe only because PROTOCOL has every run push a heartbeat commit within 30 min of claiming (T-0107): before
+# that rule, healthy runs took up to 71 min (synthesizer, #164) and 225 min (worker, #163) to push a second
+# commit [measured: GitHub API, PRs #7-#214, 2026-12-09]. Dead claim-only workers held their lane 6 h or more
+# (#53, #57, #93, #118, #208) [measured: same listing].
+CLAIM_ONLY_STALE_HOURS = {"synthesizer": 1, "in-progress": 2}
 
 
 def api(path):
@@ -119,6 +129,13 @@ def describe(p, label):
     return f"#{p['number']}{lane} \"{p['title']}\" (last commit {idle:.1f} h ago){stale}"
 
 
+def run_id(task, now=None):
+    """A worker's run id. The task id makes it unique: two workers starting in the same minute collided on
+    R-20261205-0126-worker (T-0081 and T-0091), but no two open pull requests share a task."""
+    now = now or datetime.now(timezone.utc)
+    return f"R-{now:%Y%m%d-%H%M}-worker-{task}"
+
+
 def main():
     args = sys.argv[1:]
     cmd = args[0] if args else ""
@@ -128,10 +145,22 @@ def main():
         print(",".join(sorted(state()[3])))
         return 0
 
+    if cmd == "stale" and len(args) == 3:
+        label = "in-progress" if args[2] == "worker" else "synthesizer"
+        idle, commits = last_commit(int(args[1]))
+        limit = stale_after(label, commits)
+        verdict = "STALE" if idle > limit else "live"
+        print(f"#{args[1]} {verdict}: last commit {idle:.1f} h ago, {commits} commit(s), stale after {limit} h")
+        return 0 if idle > limit else 1
+
     if cmd == "pick":
         tasks, prs, workers, busy_tasks = state()
         if len(workers) >= cap:
             print(f"no capacity: {len(workers)} of {cap} workers running")
+            return 1
+        review = [p for p in prs if "review" in labels(p)]
+        if len(review) >= LIMITS["review_cap"]:
+            print(f"no capacity: {len(review)} pull requests await review and the cap is {LIMITS['review_cap']}")
             return 1
         model = args[args.index("--model") + 1] if "--model" in args else None
         cands = candidates(tasks, workers, busy_tasks, model)
@@ -141,6 +170,7 @@ def main():
         want = args[args.index("--lane") + 1] if "--lane" in args else None
         t = next((c for c in cands if c["lane"] == want), cands[0])
         print(f"{t['id']} {t['lane']} {t['_path']} model={board.model_of(t)}")
+        print(f"run id: {run_id(t['id'])}")
         return 0
 
     if cmd == "capacity":

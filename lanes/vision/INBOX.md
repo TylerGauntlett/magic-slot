@@ -42,3 +42,12 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0074: the index lives only in an artifact that expires 2027-03-04 and a pull-request cache; T-0108 chooses a durable home; T-0185 scores 1,500 photos from it → see `lanes/vision/findings/T-0074.md`
 - from T-0101: bump `AUDIT_KEY` and re-run the audit when an index ships from a newer Default Cards file; `RESULTS.md:35` says 688 unknown-line printings, 710 with nine sets (T-0185 regenerates) → see `lanes/vision/findings/T-0101.md`
 - from review of T-0101: 'modern' is decided from the 8 sampled cards, not the set's printings (`renumber_audit.py:260`); the dash-number exclusion at `:127` (keeps `plst` out) is undocumented; OCR newlines break the last table (`:327`); main's first run re-reads with a cold cache and may differ from the committed table (proposed) → see `sync/runs/R-20261206-0448-synth.md`
+- from T-0060: the background behind a card at the station is the station's, not the head's (no backing plate; head printed grey): name it in T-0108 → see `lanes/cad/findings/T-0060.md`
+- from T-0085: ICD-06 says `candidates` are objects of "other printings"; the code returns bare ids with the best guess included; the service accepts both: settle on the code's shape in T-0181 → see `lanes/app/findings/T-0085.md`
+- from T-0097: sys edited ICD-06 (`candidates` accepts both forms, section 3, five Tag cells, threshold names); build T-0181 on it; RK-32 is yours → see `lanes/sys/findings/T-0097.md`
+- from review of T-0088 (closed for rework): the decision to come puts crossed polarisers in a one-pocket station and makes ICD-06's lights row unbuildable; nothing to do until it merges → see `tasks/T-0088-decide-the-photo-station-position.md`
+- from T-0099: the lights output is `LIGHTS=PC7` in the pin file, held to ICD-02 by CI → see `lanes/fw/findings/T-0099.md`
+- from T-0088: the station is decided; ICD-06 section 1, the RECORD's station lines and B-001 part A are stale; ±5 mm cannot be had through one pocket → T-0208 → see `lanes/elec/findings/T-0088.md`
+- from T-0108 (own lane, review): merged; no release exists yet → T-0209 (priority 1); the band limit against the ADR → T-0208
+- from T-0128: the hover height at pocket 19 moves with level 1's offset, +0.9 / −2.0 mm → see `lanes/fw/findings/T-0128.md`
+- (proposed) monthly index refresh with a held-out test, after T-0185; index format 2; the empty-station locate and calibrated crop

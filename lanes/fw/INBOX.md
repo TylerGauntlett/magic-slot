@@ -68,3 +68,15 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0100: two twin strings are `[assumed]` and CI could read them into `facts.sh`: the endstop name in homing's 'No trigger' message, and the reply a command gets in shutdown (proposed) → see `lanes/sim/findings/T-0100.md`
 - from T-0165: drop `TRAY_RELEASE` (`machine.cfg:380`, `test_macros.py:383`, 391, ICD-03 lines 43 and 116) in one PR with the twin (proposed) → see `lanes/mech/findings/T-0165.md`
 - from T-0089: the track motor parks 3 mm under bin 1's printed floor: keep `idle_timeout` and its run current under 1 A `[assumed]` → see `lanes/mech/findings/T-0089.md`
+- from T-0060: the peel posts land first on the outer side walls of the end columns (−3.3 mm), so ICD-03 section 6's 5 mm rule needs another calibration route there, and its "within 14 mm" wording misses diagonal parts (proposed: calibrate the end columns' outer walls and amend section 6; no task while the lane holds five ready) → see `lanes/cad/findings/T-0060.md`
+- from T-0175: any change to `machine.cfg` re-runs `sim e2e` through real Klipper; a new parameter must be read as `params.X` in the macro's own body or the replay calls it unknown; `MEASURE_WALL` is reported as an unknown command until T-0169; T-0177's renumbering must change the twin and `machine.cfg` in one PR → see `lanes/sim/findings/T-0175.md`
+- from T-0087: the vacuum sensor becomes a SparkFun SEN-16476 at I2C 0x18 `[assumed]` if bom confirms; FAN1 into the regulator may need to be full on or off, not PWM (T-0194 answers) → see `docs/decisions/ADR-0019-*.md`
+- from T-0094: the lift's ±0.5 mm is a requirement after `SET_LEVEL_OFFSET` (ICD-03 section 6 d) and holds only with backlash under 0.23 mm; home is not budgeted yet (T-0198, with your T-0129) → see `lanes/mech/findings/T-0094.md`
+- from T-0159: starting lift `run_current` 0.337 A, not 0.31 (Klipper rounds 0.31 to 0.306 A, which still lifts at margin 1.31) (proposed, one line in `machine.cfg`; T-0122's worker if in reach) → see `lanes/elec/findings/T-0159.md`
+- from T-0097: RK-29 is yours, retired only by homing from a cup-down start → see `docs/risks.md`
+- from T-0099 (own lane, review): the checker does not tie alias names to functions (swapped `PUMP`/`LIGHTS` passes) nor read pins used directly in a section; the 0.337 A comment is wrong, the file runs the lift at 0.306 A (T-0201, after T-0169) → see `lanes/fw/findings/T-0099.md`
+- from T-0122 (own lane): merged; the cover loop was not added (T-0169 amended); T-0128 is ready; ICD-03's `GOTO_*` and `HOME` wording and `carry_clock.py`'s copied geometry are in T-0201 → see `lanes/fw/findings/T-0122.md`
+- from T-0168: `[stepper_y] rotation_distance` must be 32 for the 16-tooth pulley, it is 40 (T-0201) → see `lanes/cad/findings/T-0168.md`
+- from T-0128 (own lane, review): merged; section 6 (b) cannot run as written, the idle timeout's offset is untested, two wording fixes → T-0210
+- from T-0116 and T-0108: the install puts the guide pages and the index on the Pi (T-0158's amendment)
+- from T-0088: no new move; the card is photographed at travel height → see `lanes/elec/findings/T-0088.md`

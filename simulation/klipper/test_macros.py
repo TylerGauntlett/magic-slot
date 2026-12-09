@@ -33,6 +33,11 @@ MOUTH = PARAMS["POCKET_MOUTH_MM"]
 # The fastest the cup may meet anything with its switch live: the fastest touch speed B-002 step 11 tries (TH-H2), so
 # the bench exercises the switch and the lift's stop at it [assumed until B-002] (T-0137).
 STRIKE_MAX = 20.0
+# The carried-card travel rule (ADR-0016 Amendment 1, ICD-03 section 4): with the pump on, the track moves and the lift
+# changes level only with the cup at or behind this motion Y. Taken from the twin, the one statement of the path (T-0123).
+sys.path.insert(0, str(ROOT / "simulation" / "twin"))
+import movetime as MT  # noqa: E402
+RULE_LINE = MT.RULE_LINE_Y_MM
 
 
 class Refused(Exception):
@@ -68,8 +73,11 @@ def raise_error(msg):
 class Machine:
     """The firmware's belief (pos, homed) and the physical truth (pos + err), for a wall of `levels` levels."""
 
-    def __init__(self, cfg=None):
+    def __init__(self, cfg=None, level_err=None):
         self.cfg = cfg or parse_cfg(HERE / "config" / "machine.cfg")
+        # How far each level really sits from the drawing, + up (T-0128): what SET_LEVEL_OFFSET is for. The well has
+        # no bins, so its top (the lift's zero) is not moved by it.
+        self.level_err = dict(level_err or {})
         self.env = jinja2.Environment("{%", "%}", "{", "}")      # the delimiters Klipper uses
         self.macros, self.vars = {}, {}
         for sec, opts in self.cfg.items():
@@ -95,24 +103,34 @@ class Machine:
         self.switch_dead = False                        # the cup switch never trips (stuck open): finding T-0072's case
         self.last_probe_z = None                        # Klipper's probe.last_probe_position.z, in the frame of the moment
         self.trace = []                                 # primitive commands, in the order executed
+        self.corners = []                               # (x, y, level) after each move that moved X or Y or changed level
 
     # --- geometry of the real thing (ADR-0016, ICD-01), in the motion frame ---
-    def ceiling(self, level):
-        """Physical Z at which the lift's upward switch trips on a level (the top one trips at 0)."""
-        return -self.c["pitch_z"] * (self.c["levels"] - 1 - level)
+    def ceiling(self, level, well=False):
+        """Physical Z at which the lift's upward switch trips on a level (the top one trips at 0, the tower's top at 0)."""
+        return -self.c["pitch_z"] * (self.c["levels"] - 1 - level) + (0.0 if well else self.level_err.get(level, 0.0))
 
     def travel(self, level):
-        return self.ceiling(level) - self.c["trip"]
+        return self.ceiling(level, self.in_well()) - self.c["trip"]
 
     def phys(self, a):
         return self.pos[a] + self.err[a]
 
     def phys_level(self):
         """Which level's headroom the beam is physically in."""
+        well = self.in_well()                           # in the well the levels are the tower's, as drawn
         for level in range(self.c["levels"]):
-            if self.ceiling(level) - self.c["pitch_z"] < self.phys("z") <= self.ceiling(level) + EPS:
+            if self.ceiling(level, well) - self.c["pitch_z"] < self.phys("z") <= self.ceiling(level, well) + EPS:
                 return level
         raise Crash("lift outside the mast: z=%.2f" % self.phys("z"))
+
+    def level_at(self, z):
+        """Which level's headroom a physical lift height is in (None outside the mast)."""
+        well = self.in_well()
+        for level in range(self.c["levels"]):
+            if self.ceiling(level, well) - self.c["pitch_z"] < z <= self.ceiling(level, well) + EPS:
+                return level
+        return None
 
     def in_well(self):
         return abs(self.phys("x")) < EPS
@@ -131,6 +149,8 @@ class Machine:
             "gcode_macro _CC": dict(self.c),
             "save_variables": {"variables": dict(self.saved)},
             "probe": {"last_probe_position": {"z": self.last_probe_z}},
+            "configfile": {"settings": {"stepper_" + a: {"position_min": self.lim[a][0], "position_max": self.lim[a][1]}
+                                        for a in "xyz"}},
         }
 
     def render(self, template, params=None):
@@ -198,18 +218,29 @@ class Machine:
     def home_axis(self, a):
         if a == "z":
             # Rises until the upward switch trips on whatever is above: the tower top in the well, else this level's ceiling.
-            top = self.ceiling(self.c["levels"] - 1) if self.in_well() else self.ceiling(self.phys_level())
+            top = self.ceiling(self.c["levels"] - 1, well=True) if self.in_well() else self.ceiling(self.phys_level())
             self.err["z"], self.pos["z"] = top, 0.0
         else:
             self.check_sideways("homing " + a)
             self.err[a], self.pos[a] = 0.0, 0.0
         self.homed.add(a)
 
-    def check_sideways(self, what):
-        """ICD-03 section 4: no sideways move with the head below travel height (or above it, into the ceiling)."""
-        z, level = self.phys("z"), self.phys_level()
-        if not (self.travel(level) - EPS <= z <= self.ceiling(level) + EPS):
-            raise Crash("%s with the head at z=%.2f, travel height of level %d is %.2f" % (what, z, level, self.travel(level)))
+    def check_sideways(self, what, x_to=None):
+        """ICD-03 section 4: no sideways move with the head below travel height (or above it, into the ceiling).
+        Inside the well (no bins) only the tower's top limits it; a move that ends in a column is held to that
+        level's real heights, with any `level_err` (T-0128)."""
+        z = self.phys("z")
+        if self.in_well() and (x_to is None or abs(x_to) < EPS):
+            if z > self.ceiling(self.c["levels"] - 1, well=True) + EPS:
+                raise Crash("%s with the head above the tower's top" % what)
+            return
+        level = next((lv for lv in range(self.c["levels"])
+                      if self.ceiling(lv) - self.c["pitch_z"] < z <= self.ceiling(lv) + EPS), None)
+        if level is None:
+            raise Crash("%s with the lift between levels: z=%.2f" % (what, z))
+        if not (self.ceiling(level) - self.c["trip"] - EPS <= z <= self.ceiling(level) + EPS):
+            raise Crash("%s with the head at z=%.2f, travel height of level %d is %.2f"
+                        % (what, z, level, self.ceiling(level) - self.c["trip"]))
 
     def move(self, target):
         new = dict(self.pos)
@@ -223,7 +254,13 @@ class Machine:
                 raise Refused("Move out of range")
         if "x" in moving or "y" in moving:
             assert "z" not in moving, "a diagonal move in Z: not used, not modelled"
-            self.check_sideways("G1 " + str(target))
+            self.check_sideways("G1 " + str(target), new["x"] + self.err["x"])
+        lvl0, lvl1 = self.level_at(self.phys("z")), self.level_at(new["z"] + self.err["z"])
+        if self.pins["pump"] and ("x" in moving or lvl0 != lvl1):
+            y0, y1 = self.phys("y"), new["y"] + self.err["y"]
+            if max(y0, y1) > RULE_LINE + 1e-6:
+                raise Crash("the %s moved with the pump on and the cup at Y %.2f, forward of the rule's line %.2f"
+                            % ("track" if "x" in moving else "lift", max(y0, y1), RULE_LINE))
         if "z" in moving:
             level, znew = self.phys_level(), new["z"] + self.err["z"]
             if self.c["at"] == 2 and znew < self.phys("z"):
@@ -232,13 +269,15 @@ class Machine:
                     raise Crash("a plain move, switch ignored, drove the cup into %s in pocket %d (to z=%.2f, top %.2f)"
                                 % (what, self.c["pocket"], znew, top))
             if self.in_well():
-                if znew > self.ceiling(self.c["levels"] - 1) + EPS:
+                if znew > self.ceiling(self.c["levels"] - 1, well=True) + EPS:
                     raise Crash("lift driven into the top of the tower")
             else:
                 if znew > self.ceiling(level) + EPS:
                     raise Crash("lift driven into the ceiling of level %d away from the well" % level)
                 if znew < self.travel(level) - self.c["plunge"] - 2.0 - EPS:
                     raise Crash("head driven through the floor of level %d" % level)
+        if moving and ("x" in moving or "y" in moving or lvl0 != lvl1):
+            self.corners.append((new["x"] + self.err["x"], new["y"] + self.err["y"], lvl1))
         self.pos = new
 
     def probe(self, speed):
@@ -474,7 +513,8 @@ def test_no_sequence_of_commands_breaks_a_rule():
     rng = random.Random(3)
     sent = refused = 0
     for _ in range(300):
-        m = Machine()
+        m = Machine(level_err={lv: rng.uniform(-2.0, 0.9) for lv in range(2)})
+        m.saved = {"l%d_dz" % lv: e for lv, e in m.level_err.items()}  # calibrated already; a wrong DZ is refused below
         m.surface = {p: rng.uniform(0, 30.5) for p in range(1, 37)}
         m.lodged = {p for p in range(1, 37) if rng.random() < 0.15}      # jams and blocked mouths (T-0137)
         for _ in range(120):
@@ -484,9 +524,17 @@ def test_no_sequence_of_commands_breaks_a_rule():
                 "GOTO_POCKET POCKET=%d" % rng.randint(1, 36), "TRAY_RELEASE POCKET=%d" % rng.randint(26, 31),
                 "SET_POCKET_OFFSET POCKET=%d DX=%.2f DY=%.2f" % (rng.randint(1, 36), rng.uniform(-3.5, 3.5), rng.uniform(-3.5, 3.5)),
                 "TOUCH EXPECT=%.2f" % expect(m, rng), "_GOTO POCKET=%d DY=%.1f AT=2" % (rng.randint(1, 36), rng.uniform(-3, 3)),
+                "CAL_TOUCH POCKET=%d DX=%.2f DY=%.2f" % (rng.randint(0, 37), rng.uniform(-40, 40), rng.uniform(-50, 50)),
+                "CAL_TOUCH POCKET=%d DX=%.2f DY=%.2f" % (rng.randint(1, 36), rng.uniform(-3, 3), rng.uniform(-3, 3)),
+                "SET_LEVEL_OFFSET LEVEL=%d DZ=%.2f" % (rng.randint(-1, 2), rng.uniform(-3, 2)),
                 "IDLE", "POWER"])
             sent += 1
             try:
+                if line.startswith("SET_LEVEL_OFFSET"):
+                    kv = dict(a.split("=") for a in line.split()[1:])
+                    lv = int(kv["LEVEL"])
+                    if lv in m.level_err and m.c["dz_min"] <= float(kv["DZ"]) <= m.c["dz_max"]:
+                        line = "SET_LEVEL_OFFSET LEVEL=%d DZ=%.6f" % (lv, m.level_err[lv])   # a right value, re-sent
                 if line == "POWER":
                     m.power_cut()
                 elif line == "IDLE":
@@ -731,6 +779,228 @@ def test_touch_with_a_bad_expect_is_refused_and_moves_nothing():
     m.send("HOME"); m.send("GOTO_POCKET POCKET=23")
     for bad in (5.0, -1.0 + 0.5, floor_of(m, 1) - m.c["touch_over"] - 0.1, -150.0):
         expect_refusal(m, "TOUCH EXPECT=%.2f" % bad, "E_BAD_PARAMETER")
+
+
+# ---- T-0122: the carried-card travel rule ---------------------------------------------------------------------
+
+def where(m):
+    return (m.phys("x"), m.phys("y"), m.phys_level())
+
+
+def path_of(m, line):
+    """The corners one command makes, start first, as movetime.travel_path writes them."""
+    start = where(m)
+    m.corners = []
+    m.send(line)
+    pts = [start] + m.corners
+    return [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
+
+
+def same(a, b):
+    return len(a) == len(b) and all(abs(p - q) < 1e-6 for u, v in zip(a, b) for p, q in zip(u, v))
+
+
+def test_carried_travels_keep_the_rule_and_take_the_twins_corners():
+    """Every pocket to every pocket (station and trays included, 36 x 36), GOTO_STATION and PARK from every pocket,
+    with the pump on and off: the model crashes on any track or level move with a held card forward of the line, and
+    the corners must be movetime.travel_path's (the twin's, T-0123)."""
+    n = 0
+    for pump in (False, True):
+        m = Machine()
+        m.send("HOME")
+        if pump:
+            m.send("GRIP")
+        ids = range(1, 2 * m.c["cols"] * m.c["levels"] + 1)
+        for a in ids:
+            for b in ids:
+                m.send("GOTO_POCKET POCKET=%d" % a)
+                start = where(m)
+                got = path_of(m, "GOTO_POCKET POCKET=%d" % b)
+                want = MT.travel_path(start, where(m), carrying=pump)
+                assert same(got, want), (pump, a, b, got, want)
+                n += 1
+            for cmd in ("GOTO_STATION", "PARK"):
+                m.send("GOTO_POCKET POCKET=%d" % a)
+                start = where(m)
+                got = path_of(m, cmd)
+                end = where(m)
+                if cmd == "PARK":
+                    assert (end[0], end[1], end[2]) == (0.0, start[1], m.c["levels"] - 1), (pump, a, end)
+                assert same(got, MT.travel_path(start, end, carrying=pump)), (pump, a, cmd, got)
+                n += 1
+    return n, 0
+
+
+def test_a_carried_card_is_drawn_back_and_an_empty_head_is_not():
+    m = Machine()
+    for line in ("HOME", "GOTO_POCKET POCKET=10", "GRIP"):
+        m.send(line)
+    assert path_of(m, "GOTO_POCKET POCKET=14") == [(73.0, 107.0, 0), (73.0, 10.0, 0), (361.0, 10.0, 0), (361.0, 107.0, 0)]
+    assert path_of(m, "GOTO_POCKET POCKET=32") == [(361.0, 107.0, 0), (361.0, 10.0, 0), (0.0, 10.0, 0), (0.0, 10.0, 1),
+                                                   (361.0, 10.0, 1), (361.0, 107.0, 1)]
+    assert path_of(m, "PARK") == [(361.0, 107.0, 1), (361.0, 10.0, 1), (0.0, 10.0, 1), (0.0, 107.0, 1)]
+    m.send("RELEASE")
+    m.send("GOTO_POCKET POCKET=14")
+    assert path_of(m, "GOTO_POCKET POCKET=10") == [(361.0, 107.0, 0), (73.0, 107.0, 0)]
+
+
+def test_without_the_rule_a_carried_card_would_cross_the_webs():
+    """The check bites: with the line moved out of reach (rule_slack 1000) the macros carry the card along the front
+    row, and the model must report it."""
+    m = Machine()
+    for line in ("HOME", "GOTO_POCKET POCKET=10", "GRIP"):
+        m.send(line)
+    m.c["rule_slack"] = 1000.0
+    try:
+        m.send("GOTO_POCKET POCKET=14")
+    except Crash as e:
+        assert "forward of the rule's line" in str(e)
+        return
+    raise AssertionError("a card carried along the front row was not caught")
+
+
+def test_the_rule_line_is_the_twins():
+    c = Machine().c
+    assert abs(c["y0"] - MT.REAR_ROW_Y_MM) < 1e-9 and abs(c["rule_slack"] - MT.RULE_SLACK_MM) < 1e-9
+    assert abs(c["y0"] + c["rule_slack"] - RULE_LINE) < 1e-9
+
+
+# ---- T-0128: CAL_TOUCH and SET_LEVEL_OFFSET (ICD-03 section 6 c) --------------------------------------------
+
+def test_level_offset_limits_are_icd03s():
+    c = Machine().c
+    assert (c["dz_min"], c["dz_max"]) == (-2.0, 0.9)                     # ICD-03 section 6 (c)
+    assert abs(c["dz_max"] - (c["trip"] - 0.1)) < 1e-9, "dz_max keeps the top level 0.1 mm under the switch's trip"
+
+
+def test_cal_touch_touches_at_the_nominal_centre_and_ignores_the_stored_offset():
+    m = Machine()
+    m.surface = {5: 0.0, 23: 6.1}
+    m.send("HOME")
+    m.send("SET_POCKET_OFFSET POCKET=5 DX=1.5 DY=-2.0")
+    m.send("CAL_TOUCH POCKET=5 DX=0 DY=0")
+    assert (m.pos["x"], m.pos["y"]) == (73 + 72 * 4, 10.0), "the drawing's centre, not the stored one"
+    assert abs(m.c["touch_z"] - (-101.0 - 41.3)) < 1e-9 and m.c["at"] == 4
+    assert [sp for sp, _ in m.strikes] == [20.0, 5.0], "TOUCH's own two-speed touch, switch live"
+    expect_refusal(m, "TOUCH", "E_NOT_AT_POCKET")                       # section 6 (c): a TOUCH is refused
+    m.send("CAL_TOUCH POCKET=5 DX=27.2 DY=0")                            # straight on to the next touch: rises first
+    assert m.pos["x"] == 73 + 72 * 4 + 27.2
+    m.send("GOTO_POCKET POCKET=23")                                     # another level: rises, through the well
+    assert (m.pos["x"], m.pos["y"], m.c["at"]) == (73 + 72 * 4, 10.0, 2)
+    m.send("CAL_TOUCH POCKET=23 DX=-36 DY=0")                           # the land beside the pocket (half a pitch)
+    m.send("PARK")
+    assert m.in_well() and m.c["at"] == 1
+    m.send("GOTO_POCKET POCKET=23"); m.send("TOUCH")
+    m.send("CAL_TOUCH POCKET=23 DX=0 DY=0")                             # from down after a TOUCH: LIFT first
+    assert abs(m.c["touch_z"] - (-1.0 - 41.3 + 6.1)) < 1e-9
+    m.send("LIFT")
+    assert abs(m.pos["z"] + 1.0) < 1e-9
+
+
+def test_cal_touch_refusals_move_nothing():
+    m = Machine()
+    expect_refusal(m, "CAL_TOUCH POCKET=5 DX=0 DY=0", "E_NOT_HOMED")
+    m.send("HOME")
+    for bad in ("0", "37", "19"):                                       # 19: the photo station has no floor
+        expect_refusal(m, "CAL_TOUCH POCKET=%s DX=0 DY=0" % bad, "E_UNKNOWN_POCKET")
+    for dx, dy in ((36.1, 0), (-36.1, 0), (0, 48.6), (0, -48.6)):
+        expect_refusal(m, "CAL_TOUCH POCKET=14 DX=%s DY=%s" % (dx, dy), "E_BAD_PARAMETER")
+    # Inside half a pitch, yet past the reach: a rear-row pocket's back wall, a front-row pocket's front wall
+    expect_refusal(m, "CAL_TOUCH POCKET=5 DX=0 DY=-39.9", "E_BAD_PARAMETER outside the reach")
+    expect_refusal(m, "CAL_TOUCH POCKET=14 DX=0 DY=39.9", "E_BAD_PARAMETER outside the reach")
+    m.send("GRIP")
+    expect_refusal(m, "CAL_TOUCH POCKET=5 DX=0 DY=0", "E_CARD_HELD")
+    m.send("RELEASE")
+    m.send("CAL_TOUCH POCKET=14 DX=0 DY=-39.9")                         # the wall the reach does get to
+    m.send("CAL_TOUCH POCKET=5 DX=0 DY=39.9")
+
+
+def test_set_level_offset_refuses_and_keeps_its_values():
+    m = Machine()
+    for line in ("SET_LEVEL_OFFSET LEVEL=2 DZ=0", "SET_LEVEL_OFFSET LEVEL=-1 DZ=0", "SET_LEVEL_OFFSET DZ=0",
+                 "SET_LEVEL_OFFSET LEVEL=0 DZ=0.91", "SET_LEVEL_OFFSET LEVEL=1 DZ=-2.01"):
+        expect_refusal(m, line, "E_BAD_PARAMETER")
+    assert not m.saved
+    m.send("SET_LEVEL_OFFSET LEVEL=0 DZ=-1.25")                         # allowed before HOME: moves nothing
+    m.power_cut()
+    assert m.saved == {"l0_dz": -1.25}, "kept across a restart, as [save_variables] keeps it"
+
+
+def test_a_level_offset_is_used_by_every_travel_height():
+    """A bottom level 1.5 mm low and a top level 0.6 mm high (bins on their shelves): with SET_LEVEL_OFFSET each command
+    that computes a travel height uses the level's real one, and the model finds no rule broken."""
+    err = {0: -1.5, 1: 0.6}
+    m = Machine(level_err=err)
+    m.surface = {14: 0.0, 33: 4.0}
+    m.send("SET_LEVEL_OFFSET LEVEL=0 DZ=-1.5")
+    m.send("SET_LEVEL_OFFSET LEVEL=1 DZ=0.6")
+    m.send("HOME")                                                      # ends at the top level's real travel height
+    assert abs(m.phys("z") - (-1.0 + 0.6)) < 1e-9
+    m.send("GOTO_POCKET POCKET=14")                                     # _GOTO: level change in the well
+    assert abs(m.phys("z") - (-101.0 - 1.5)) < 1e-9
+    m.send("TOUCH")                                                     # TOUCH: start, bound and reading
+    assert abs(m.c["touch_z"] - (-101.0 - 1.5 - 41.3)) < 1e-9
+    m.send("TOUCH")
+    m.send("LIFT")                                                      # LIFT
+    assert abs(m.phys("z") - (-102.5)) < 1e-9
+    m.send("CAL_TOUCH POCKET=14 DX=0 DY=0")
+    m.send("GOTO_STATION")
+    m.send("PARK")                                                      # PARK: back up to the top level's height
+    assert abs(m.phys("z") - (-0.4)) < 1e-9
+    m.send("GOTO_POCKET POCKET=33"); m.send("TOUCH")
+    assert abs(m.c["touch_z"] - (-0.4 - 41.3 + 4.0)) < 1e-9
+    m.send("LIFT")
+    for sub in m.render(m.idle):                                        # the idle timeout parks at the real height
+        m.run(sub)
+    assert m.homed == set() and m.in_well() and abs(m.phys("z") + 0.4) < 1e-9
+
+
+def test_without_the_level_offset_the_same_wall_breaks_a_rule():
+    """The model must see the difference, or the test above proves nothing."""
+    m = Machine(level_err={0: -1.5, 1: 0.0})
+    m.send("HOME")
+    try:
+        m.send("GOTO_POCKET POCKET=14")
+    except Crash:
+        return
+    raise AssertionError("travelling at the drawn height on a level 1.5 mm low went unnoticed")
+
+
+def test_set_level_offset_moves_a_waiting_head_to_the_new_height():
+    m = Machine(level_err={1: 0.5})
+    m.send("HOME")                                                      # at the drawn -1.0 in the well
+    m.send("SET_LEVEL_OFFSET LEVEL=1 DZ=0.5")
+    assert abs(m.pos["z"] + 0.5) < 1e-9
+    m.send("GOTO_POCKET POCKET=33")                                     # not "down": it is at the new travel height
+    m.send("SET_LEVEL_OFFSET LEVEL=0 DZ=-0.3")                          # another level: the head stays
+    assert abs(m.pos["z"] + 0.5) < 1e-9
+
+
+def test_a_bottom_level_set_low_never_probes_past_the_lift_s_end():
+    """DZ -2.0 on the bottom level puts its floor at z_min; TOUCH's bound is held at z_min, not 2.0 mm under it."""
+    m = Machine(level_err={0: -2.0})
+    m.send("SET_LEVEL_OFFSET LEVEL=0 DZ=-2.0")
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=14")
+    m.switch_dead = True
+    try:
+        m.send("TOUCH")
+    except Refused as e:
+        assert str(e).startswith("No trigger")
+    else:
+        raise AssertionError("a dead switch was not reported")
+    assert m.deepest <= 0.0 + 1e-9 and m.pos["z"] >= m.lim["z"][0] - 1e-9
+
+
+def test_smoke_gcode_runs_clean_on_a_calibrated_model():
+    """run.sh needs smoke.gcode accepted line for line by Klipper, which has no walls; the model has them. Every
+    pocket holds a stack, as Klipper's batch-mode probe always trips; the levels sit where smoke.gcode says."""
+    m = Machine(level_err={0: -0.4, 1: 0.3})
+    m.saved = {"l0_dz": -0.4, "l1_dz": 0.3}
+    m.surface = {p: 10.0 for p in range(1, 37)}
+    for line in (HERE / "smoke.gcode").read_text().splitlines():
+        if line.split(";")[0].strip():
+            m.send(line)
+    assert m.in_well() and m.c["at"] == 1
 
 
 if __name__ == "__main__":

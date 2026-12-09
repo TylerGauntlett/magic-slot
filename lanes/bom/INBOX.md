@@ -60,3 +60,16 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0071: joint contact Adafruit 5467 × 3 pairs ($7.95, no rating published), three motor extension leads, about 8.5 m of two-core wire; S-015 8 used → see `lanes/elec/findings/T-0071.md` (T-0102 amended)
 - from T-0165: three M2 x 6 cup-point grub screws, no row, no price (in T-0102) → see `lanes/mech/findings/T-0165.md`
 - from T-0089: pump feet, M2.5 standoffs and screws, a cord grommet: implied by the layout, no row, no price (in T-0102) → see `lanes/mech/findings/T-0089.md`
+- from T-0060 and T-0087: new parts for T-0102 (amended): M5 tap, M2 screws and nuts, two M3 × 16; and ADR-0019's list (sensor swap S-010 → SparkFun SEN-16476, regulator, fuse holder and fuses, lever connectors, pigtails, cables, wire, labels) → see `tasks/T-0102-*.md`
+- from T-0087: read Omron's D2HW datasheet through GitHub Actions from a distributor's mirror and pick a pre-wired NC switch, so the switch wires need no solder (proposed; up to 20 solder joints otherwise) → see `lanes/elec/findings/T-0087.md`
+- from T-0097: the architecture states a parts figure of about $710 for the first build, over this report's $600 line; decision 3 and 'about $380' are stale; `order-02` still lists 3 of S-026 (T-0102, T-0120) → see `lanes/sys/findings/T-0097.md`
+- from T-0144: four M3 × 8 thread-forming screws; the frame about 115 g of PLA: amended into T-0143 → see `lanes/cad/findings/T-0144.md`
+- from T-0168: the reach's bought parts are drawn and none has a row; pins are one 3 × 10 and two 3 × 16, belt about 500 mm open, rail screws M2 × 5, plus three M3 flat screws and two M3 plate bolts (T-0102 amended) → see `lanes/cad/findings/T-0168.md`
+- from T-0102 (own lane, review): merged partly met; 22 lines unpriced, three prices dated 2026-12-05, S-020 and S-024 not re-read → T-0204, T-0205
+- from T-0143 (review): IDs renumbered at merge, S-056 to S-059; no microSD row (T-0204)
+- from T-0119 (review): an unknown `required` value counts in no total without a warning (T-0204); `order-01-bench.md` line 35 is stale (T-0120)
+- from T-0114: S-019 at `human/bench/B-002-pick-rig.md:252` has no row (T-0204)
+- from T-0115: the guide assumes rails bought cut to length and names tools, glue and an 800 mm rail with no row (T-0205) → see `lanes/docs/findings/T-0115.md`
+- from T-0088 and T-0108 (to come, no line yet): polariser film and a lens polariser; one spool of grey PLA (after T-0208)
+- from T-0187: S-036 lengths become 543 + 216; no new line → see `lanes/cad/findings/T-0187.md`
+- (proposed) cad: a slicer run in CI for filament mass, then bom prices it

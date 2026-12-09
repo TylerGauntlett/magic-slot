@@ -3,13 +3,13 @@ id: T-0122
 title: Put the carried-card travel rule in the macros and the motion interface
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/klipper/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0122.md]
-claimed_by:
+claimed_by: R-20261206-1023-worker
 ---
 
 ## Goal

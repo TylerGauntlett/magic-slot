@@ -50,3 +50,14 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0165: the lip is 4 mm to z 67 with a grub screw and a visible magnet; six tray springs and the pop go (`demo/build.py` 183-185, 1118-1120); the switches are hidden in the lintel (cad draws it in T-0182) → see `lanes/mech/findings/T-0165.md`
 - from T-0089: eight parts in `demo/components.json` (pump, valve, tee, board, pi, regulator, vacuum-sensor, dc-jack) stand at old places; T-0183 moves them when the bases are drawn → see `lanes/mech/findings/T-0089.md`
 - from review of T-0060 (#180, sent back): the head will arrive as five instances riding X, Z and Y (cage, plunger, mount, two posts); `test_assembly_page.py:179` assumes one; the rework edits that one assertion → see `tasks/T-0060-draw-the-pick-head-and-peel-post.md` "Rework"
+- from T-0060: the head is in the blueprint (141 instances of 61 parts, 54 meshes); place the cup, fitting, switch and spring from `pick_head.in_place()` / `bought_parts()` and animate the plunger (proposed); `demo/tests/test_assembly_page.py:190-191` types in the 3.0 mm plate and 2.0 mm set-back, and its union tolerance (0.2 mm) has no margin → see `lanes/cad/findings/T-0060.md`
+- from T-0087: the regulator is a named part (Mean Well DDR-15G-5) → see `docs/decisions/ADR-0019-*.md`
+- from T-0167: T-0171 now waits on T-0192 (the assembly as starter plus add-on); the bases gained a rack curb, nothing moves → see `lanes/cad/findings/T-0167.md`
+- from T-0144: the page draws the screen while its text says 'no screen'; a false 'display_cable in the beam band' line is on the blueprint: amended into **T-0145** (now ready); read the display's mechanical drawing through CI (proposed, in T-0145's amendment) → see `lanes/cad/findings/T-0144.md`
+- from T-0094: ADR-0016's D5 bullet now says the tray switches are hidden in the lintel → see `lanes/mech/findings/T-0094.md`
+- from T-0168: the reach is drawn (155 instances of 72 parts); the placeholder `track_idler` lies 4.0 mm in the NEMA 11's path (T-0151 amended); the page turns the reach shaft by 40 until fw sets 32 (T-0201); `photo_station` and its frame go in `not_machine_parts` when T-0061 merges → see `lanes/cad/findings/T-0168.md`
+- from T-0102 and T-0143: relink drawn parts to S-044 to S-054 (T-0134's amendment), S-043 and S-056 (T-0145's amendment)
+- from T-0088 (proposed): move the light strips to x 6.1 / 65.9 and clear the `replaced_by` notes, after T-0208 → see `lanes/elec/findings/T-0088.md`
+- from T-0116 (proposed, two tasks): render the guide pictures to spec (1200 × 900 PNG, at most 250 KB, no words); build the guide pages with print CSS in the `demo` workflow → see `lanes/docs/findings/T-0116.md`
+- from T-0115 (proposed): the first render list is 13 pictures → see `lanes/docs/findings/T-0115.md`
+- from T-0187: labels updated in that PR; the blueprint is 148 instances of 72 parts

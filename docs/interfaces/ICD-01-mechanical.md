@@ -1,6 +1,6 @@
 # ICD-01: Mechanical — frames, pocket grid, envelopes
 
-Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
+Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, and by T-0094, 2026-12-06; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
 
 Drafted by `sys` from ADR-0003, ADR-0012, ADR-0013, ADR-0015, ADR-0016 and findings T-0057 and T-0064. Nothing here
 is measured on hardware. Where those documents disagree, this draft picks one value and
@@ -19,7 +19,7 @@ Two frames, both right-handed, millimetres. **Use the bin frame for parts and th
 
 | Frame | X | Y | Z | Used by |
 | --- | --- | --- | --- | --- |
-| **Bin frame** (ADR-0016) | Along the wall, 0 at the left edge of the first storage bin, increasing to the right. The lift tower is at negative X | 0 at the bins' **front face** (the user's side), increasing to the back; pockets end at 194, the back face is 244 | 0 at the underside of the bottom bins, increasing upward. The base module is at negative Z | `cad`, `mech`, drawings, guides |
+| **Bin frame** (ADR-0016) | Along the wall, 0 at the left edge of the first storage bin, increasing to the right. The lift tower is at negative X | 0 at the **inside of the bins' front wall** (the user's side), increasing to the back; the outside front face is at −3, pockets end at 194, the back panel is 241 to 244 (ADR-0016 Amendment 1) | 0 at the underside of the bottom bins, increasing upward. The base module is at negative Z | `cad`, `mech`, drawings, guides |
 | **Motion frame** (firmware) | Track. 0 at the well centre (home), increasing to the right | Reach. 0 with the head at the **corridor end** of the beam (home), increasing toward the front | Lift. 0 at the lift's home switch, increasing upward | `fw`, `sim`, `app` |
 
 Axis letters are fixed: **X = track, Y = reach, Z = lift** (finding T-0015: `PROBE` moves Z, so Z must be the lift).
@@ -30,7 +30,7 @@ Conversion `[derived]` from the [assumed] sizes in section 2:
 | --- | --- | --- |
 | X_motion | X_bin + 37 | well centre is 37 mm left of the first bin's edge (ADR-0016) |
 | Y_motion | 155.5 − Y_bin | the head travels from Y_bin 155.5 (10 mm behind the rear-row centre) to 38.5 (10 mm in front of the front-row centre) |
-| Z_motion | Z_bin − Z_home | Z_home is set when the lift's home position is drawn; open (README, conflict 6) |
+| Z_motion | b − (100 × (L − 1) + 84.1), for a wall of L levels; b is the underside of the beam band in Z_bin | Z_motion is 0 where the lift's upward home switch trips at the top of the tower (ADR-0020); a level's travel height is 1.0 under the top level's trip, so the top level travels at b = 100 × (L − 1) + 83.1 (section 4) and Z_motion −1.0. Nominal: the switch is set by hand (ADR-0016 Amendment 4, slotted ±1.5) and each level is calibrated |
 
 ### 2. Pocket grid
 
@@ -39,7 +39,7 @@ Conversion `[derived]` from the [assumed] sizes in section 2:
 | Design card, for anything a card goes into | 63.5 × 88.9 mm | [assumed] ADR-0012; B-004 measures |
 | Design card, for anything that must stay inside the card | 63 × 88 mm | [verified: https://mtg.wiki/page/Card, 2026-12-01] via ADR-0012 |
 | Card thickness | 0.3048 mm | [verified: https://mtg.wiki/page/Card, 2026-12-01] via ADR-0003 |
-| Storage bin outside, W × D × H | 216 × 244 × 100 mm | [assumed] ADR-0016 (ADR-0015 had 90 high) |
+| Storage bin outside, W × D × H | 216 × 247 × 100 mm (Y_bin −3 to 244: 3 front wall + 194 pockets + 47 corridor + 3 back panel) | [measured: cad lock, finding T-0067]; ADR-0016 Amendment 1 (was 244, which left out the front wall: conflict 17) |
 | Pockets per bin | 3 across (X) × 2 deep (Y), one layer | [assumed] ADR-0003 |
 | Column pitch (X) | 72 mm | [derived] 216 ÷ 3 |
 | Row pitch (Y) | 97 mm | [derived] 194 ÷ 2 |
@@ -48,7 +48,8 @@ Conversion `[derived]` from the [assumed] sizes in section 2:
 | Pocket floor above the bin's underside | 3.0 mm | [assumed] ADR-0003 |
 | Pocket wall top above the bin's underside | 40.8 mm | [measured: finding T-0057, on the CAD solid] |
 | Pocket capacity | 100 cards (30.5 mm) | [assumed] ICD-05 section 3.2 |
-| Tray pocket floor above the bin's underside | 9.0 mm (3 floor + 4 runner + 2 tray) | [assumed] ADR-0016 |
+| Tray pocket floor above the bin's underside | 4.8 mm (3.0 bin floor + 0.2 gap + 1.6 tray floor): a tray's pile sits **1.8 mm** above a storage floor. One number for the drawn tray and the twin (`TRAY_FLOOR_RISE_MM`) | [measured: cad/parts/bin_shell.py `TRAY_DATUM`, finding T-0065]; was 9.0 from ADR-0016's two-stage runner (3 + 4 + 2), which the drawn tray replaced (conflict 15, T-0094) |
+| Tray mouth: where a card lodged in a tray mouth reads | 36.0 mm above the tray's pile floor (wall top 40.8 − 4.8), against a full tray pile of 30.5 mm; the service's jam threshold for a tray is the midpoint, **33.25 mm**, leaving 2.75 mm each side (a storage pocket: 37.8 and 34.15, 3.65 each side) | [derived] from the rows above; `software/service/pickplace.py` `in_mouth_mm` (finding T-0092) |
 
 **Numbering, by column (ADR-0027, T-0166).** The wall is `N` bin columns wide (2 = the starter, 3 = the MVP, at most
 4). Bin columns `column` count from 0 at the tower; within a bin column the pocket `k` counts 0 to 2 from the left;
@@ -78,9 +79,12 @@ Pocket centre, nominal `[derived]`:
 | Y | 145.5 − 97 × row | 10 + 97 × row |
 | Z of the pocket floor | 100 × level + 3 | — (the head finds the stack by touch) |
 
-Nominal centres are for planning and drawing only. **The machine works from a calibration table** (an offset per
-pocket column, in X and in Y, and per level, recorded on the built machine: ADR-0003, `lanes/app/RECORD.md`), because a 0.2 % print error
-over one bin is already 0.43 mm.
+Nominal centres are for planning and drawing only. **The machine works from a calibration (ICD-03 section 6): each
+pocket's centre is found by touching its lead-in, stored per pocket in the firmware, and each level's travel height
+is corrected from the measured wall tops** (finding T-0098), because a 0.2 % print error over one bin is already
+0.43 mm. The lead-in (2.5 mm at 30°, finding T-0057) is therefore a calibration feature: its angle and its top edge
+do not change without telling `fw`. Every pocket with a floor keeps it, tray pockets included; the station pocket is
+never touched.
 
 ### 3. Reserved positions (all in bin column 0, so the same at 2, 3 and 4 columns)
 
@@ -88,10 +92,29 @@ over one bin is already 0.43 mm.
 | --- | --- | --- |
 | Input/output bin | The top-left bin | [assumed] twin `ENCLOSED_ROLES` |
 | Feed, retrieved, reject trays | 28, 29, 30 (along-the-wall numbering, MVP; top level, front row, columns 0 to 2). **By column: 10, 11, 12** | [assumed] same; ids by column [derived] |
-| Scratch | 20, 21 (along the wall). **By column: 8, 9** | [assumed] same; ADR-0016 asks for one per level instead (README, conflict 9) |
+| Scratch | 20, 21 (along the wall, what the twin and the service use until they follow). **By column: one per level, 2 (bottom, rear row, middle) and 8 (top, rear row, middle)**; 9 becomes storage. Along the wall these are 2 and 20 | [assumed] ADR-0016; **decided by T-0094** (conflict 9): one per level takes 4,103 level changes in a first deck pull to 129 and 22.0 h to 18.0 h `[computed from assumed: finding T-0082, seed 0]`. The twin's `ENCLOSED_ROLES` follows in lane `sim` |
 | Photo station | 19 has no floor; the camera bay takes 1 below it (along the wall). **By column: 7 and 1** | [assumed] twin `STATION_POCKETS`; position not settled (README, conflict 4) |
 | Storage | 29 at the MVP (36 − 5 − 2); in general 12 N − 7: 17, 29, 41 pockets at 2, 3, 4 columns | [derived] |
 | Well (level change, park, home) | In the lift tower, X_bin −37 | [assumed] ADR-0016 |
+
+**Pocket and capacity budget** `[derived from assumed]`: 6 pockets a bin, 100 cards a pocket (section 2), 85 % as
+the planning fill (G0 architecture, build stage 4). Reserved: 3 trays, 2 scratch, 2 station positions (the station
+and the camera bay under it), all in bin column 0, so the count reserved does not change with width.
+
+| Wall (columns × levels) | Positions | Reserved | Storage | Cards full | Cards at 85 % | Against R6 (about 4,000) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 × 2, the starter | 24 | 7 | 17 | 1,700 | 1,445 | — |
+| **3 × 2, the MVP** | 36 | 7 | **29** | **2,900** | **2,465** | 62 % at 85 % |
+| 4 × 2, starter + 2, the widest (ADR-0027) | 48 | 7 | 41 | 4,100 | 3,485 | met only full |
+| 3 × 3, for the record: growing upward is out of scope (O-5, ADR-0027) | 54 | 7 | 47 | 4,700 | 3,995 | 5 short at 85 % |
+
+**One scratch pocket per level does not change the count**: the wall keeps two scratch pockets, one on each level,
+in place of two on the top. A third scratch pocket (one per level and a spare on top) would cost 100 cards at every
+width: 40 storage pockets and **4,000 cards full, 3,400 at 85 % at four columns**, so R6 would be met full by no margin
+at all. So the budget stays at two. A 3-level wall would need a third scratch pocket to keep one per level (46
+storage, 3,910 at 85 %); its numbering would also need `18 × column` in place of `12 × column` (section 2), which is
+one more reason it stays out of scope. RK-25 (capacity) is unchanged by this task: R6 is met at four columns only
+with every pocket full (ADR-0027).
 
 ### 4. Axis travel
 
@@ -99,10 +122,28 @@ over one bin is already 0.43 mm.
 | --- | --- | --- | --- |
 | X track | 649 mm at the MVP; in general **216 N + 1 mm**, well centre to the last pocket column's centre: 433, 649, 865 mm at N = 2, 3, 4. The wall-end switch on the cart meets the cap's striker 5 mm further `[assumed]`, at 216 N + 6, and stops within 1 mm | At the well | [derived] ADR-0016, ADR-0027; `lanes/mech/section_check.py`; was 576 (README, conflict 2) |
 | Y reach | 117 mm (head along the fixed beam) | Corridor end | [derived] ADR-0016; was "about 200" |
-| Z lift | 141.3 mm for two levels; +100 per level | Open | [derived] ADR-0016; was "about 160" |
+| Z lift | 141.3 mm for two levels; +100 per level. Of it, **41.3** is the travel from a level's travel height down to a touch on the last card in a pocket: the cup lip goes from 43.1 to 3.3 (39.8) and on by the switch's 1.5 mm of travel at the trip | At the top: 0 where the upward switch trips (ADR-0020) | [derived] ADR-0016, ADR-0020; `lanes/mech/section_check.py`, `cad/parts/retriever_envelope.py` `B_MIN`; was "about 160" |
 
-Positioning the drive must deliver: place error within **±0.75 mm** in X and Y, lift within **±2 mm** to enter a
-level `[assumed, ADR-0003]`. The pocket mouth captures a card up to 3.0 mm off centre `[measured in CAD: finding T-0057]`.
+**Travel height, stated once.** On level `n` (0 at the bottom) a carrying head travels with its **cup lip 43.1 mm
+above that level's bin underside**: wall top 40.8 + card clearance 2.0 + one card 0.3 `[derived from assumed: section
+2, ADR-0016]`. The underside of the beam band is then at `b = 100 n + 83.1` (lip + head 40.0), its top at
+`100 n + 98.1`, 1.9 mm under the bin above. Every other statement reads this one: the twin's 43.1 and the cad
+envelope's 43.115 (it adds the card as 0.305 and the wall as 40.81) differ by 0.015 mm, which is rounding, not
+geometry; `cad/parts/retriever_envelope.py` should take the twin's constants (proposed to `cad`). ADR-0016's headroom
+table (cup lip 43.1 above the underside, 40.1 above an empty floor) and the twin's lift reach of 41.3 are the same geometry: 40.1 is
+lip to an empty floor, 41.3 is lift travel to a tripped touch on one card (40.1 − 0.3 + 1.5), so they differ by 1.2 mm
+by definition (finding T-0079's "1.2 mm difference" is settled as no difference).
+
+Positioning the drive must deliver: place error within **±0.75 mm** in X and Y `[assumed, ADR-0003]`; **lift within
+±0.5 mm of a level's calibrated travel height** `[derived from assumed: lanes/mech/lift_tolerance.py, T-0094]` (was
+±2 mm, ADR-0003, set against 56.5 mm of headroom: conflict 16). The drive's own terms (zero across homes, the level
+offset's touch, nut backlash, step, 10 K of temperature) sum to 0.37 mm worst case. With ±0.5 the beam band keeps
+1.03 mm to the bin above after the bin's height (TH-C1), its seat and the shelf's sag, and a held card keeps 1.5 mm
+over the wall tops for its own curl and sag. **No clearance grows.** It breaks if the held card's edge hangs more
+than 1.5 mm below the lip plane (B-002), the shelf sags more than 1.18 mm after calibration (B-005), or the nut's
+backlash exceeds 0.23 mm (B-002 stage 2). ±2 mm would have left −0.47 mm at the ceiling. The plunge itself ends on
+the switch, so it needs no lift tolerance. The pocket mouth captures a card up to 3.0 mm off centre `[measured in
+CAD: finding T-0057]`.
 
 ### 5. Envelopes
 
@@ -110,15 +151,17 @@ level `[assumed, ADR-0003]`. The pocket mouth captures a card up to 3.0 mm off c
 | --- | --- | --- |
 | Any printed part | 250 × 250 × 250 mm | CLAUDE.md constraint; CI-enforced (ADR-0004) |
 | Outside width | **120 tower + 216 N + 82 cap: 634, 850, 1,066 mm** at N = 2, 3, 4 (the cap was 50: 602, 818, 1,034) | [derived from assumed] T-0166, `section_check.py` "end cap width needed" |
-| MVP outside, depth and height | 244 × 273 mm (194 + 50; 70 base + 2 × 100 + 3 lid). Depth and height are T-0094's to restate (drawn: 247 and 275); each joint frame's post stands 3 mm proud of the back covers | [derived from assumed] ADR-0016 |
+| Outside depth | **247 mm at the bins** (Y_bin −3 to 244); **250 at a seam post** (each joint frame's post stands 3 mm proud of the back covers, to 247); **251 over the tray lips** (the 4.0 mm lips stand in front of the input/output bin, from −7); **254 lip to post**. The footprint a shelf must hold is 254 | [measured: cad lock, findings T-0067, T-0165]; ADR-0016 Amendments 1 and 4 (was 244: conflict 17) |
+| Outside height | **275 mm** for two levels: 70 base + 2 × 100 + 5 lid; +100 per level | [measured: cad lock, finding T-0124]; ADR-0018 Amendment 1 (was 273 with a 3 mm lid) |
 | Corridor, clear | Y_bin 194 to 241, open bin to bin sideways and vertically | [assumed] ADR-0015, ADR-0016 |
 | Mast and lift carriage | Y_bin 210 to 239; riding parts reach 76.8 mm toward the tower and **107.0 mm toward the cap** along X from the mast centre (the track motor, section 6; was 76.8 each way) | [derived from assumed] ADR-0016, ADR-0027 Amendment 1 |
 | Headroom above the wall tops, per level | 59.2 mm: 2.0 gap + 0.3 card + 40.0 head + 15.0 beam band + 1.9 spare | [derived] ADR-0016 |
 | Pick head | At most 40.0 mm from the relaxed cup lip to the underside of the beam; nothing above the 15 mm band | [assumed] ADR-0016 |
+| Pick head, near the cup | When the cup's switch trips, nothing on the head within 14 mm of the cup axis is lower than 5 mm above the cup lip (peel posts included), or calibration cannot touch the lead-in | [derived from assumed] finding T-0098 |
 | Bins | No rail features; sides open above the wall tops over the full depth, so the beam passes from bin to bin | ADR-0016 |
 | Track | Bought 2020 rail in the base, centre Y_bin 165; a second under the lid guides the mast top. **Both in pieces: 543 mm in the starter (X_bin −111 to 432), 216 mm in each add-on, each ending flush with its column's right face**; ends meet on a wedge rib 12 mm long, step ≤ 0.2 mm, gap ≤ 0.3 mm | [assumed] ADR-0027 section 2; B-006 (proposed) measures the step |
 | Photo station | 125 mm clear below the card face (110 to the lens + 15); view cone 143 × 82 mm at the card; card height repeatable within ±2.5 mm | [derived] ADR-0006, ADR-0013 |
-| Tray | Slides 97 mm out of the front; re-seats within ±0.7 mm (design target ±0.3); front-edge droop at most 1.5 mm with 100 cards | [assumed] ADR-0015, ADR-0016; `qa` proposes ±0.25 and 1.0 in `lanes/qa/thresholds.md` (in review) |
+| Tray | Slides 97 mm out of the front; re-seats within ±0.7 mm (TH-Y1; design target 0.6 mm in total, ±0.3), which holds only if the lead-in passes at 2.0 mm (TH-P14); front-edge droop under 1.5 mm with 100 cards (TH-Y5) | [assumed] ADR-0015, ADR-0016; `lanes/qa/thresholds.md` (conflict 12) |
 | Tube and head cable | 2.0 m; 1.40 m used on a 4 × 3 wall | [derived, loop radii assumed] ADR-0016 |
 
 ### 6. What ADR-0027 adds: the track drive and the pieces of a growing wall
@@ -151,9 +194,10 @@ is drawn yet (`cad`, T-0167). Riding parts are given from the mast centre, + tow
 
 ## Open in this draft
 
-Z home position and how the lift homes safely; photo-station position; scratch pockets per level; the base module's
-internal layout (rail, pump, valve, board, supply, Pi and camera bay share 70 mm); access to a jammed pocket mouth
-and to a card dropped in the corridor. Each is in [`README.md`](README.md).
+Photo-station position (conflict 4, T-0088); the base module's internal layout as drawn (T-0089 placed it, T-0183
+draws it); access to a jammed pocket mouth and a card dropped in the corridor (ADR-0018; the covers are not yet
+listed here). Closed since the first draft: Z home (ADR-0020), scratch pockets (one per level, T-0094), depth, tray
+floor and lift tolerance (T-0094). Each is in [`README.md`](README.md).
 
 ## Change log
 
@@ -163,3 +207,11 @@ and to a card dropped in the corridor. Each is in [`README.md`](README.md).
   motor, pinion, cap stub, joint frame, cable loop, trough keep-out). Still Draft: nothing in section 6 is drawn,
   the twin still numbers along the wall (T-0163), and T-0094's items (depth, height, tray floor, lift tolerance,
   scratch pockets) are untouched.
+- 2026-12-06, T-0094: bin frame's front face at −3 and back panel 241 to 244; bin outside 216 × 247 × 100; outside
+  depth as four figures (247 bins, 250 post, 251 tray lips, 254 lip to post) and height 275 (were 244 and 273);
+  tray floor **4.8 mm**, the drawn tray's (was 9.0), with the tray mouth and its jam threshold; calibration wording
+  per pocket by touch on the lead-in (finding T-0098) and the head's near-cup envelope; scratch pockets one per level,
+  2 and 8 by column (were 8 and 9, both on top); the pocket and capacity budget for 2, 3 and 4 columns and a 3 × 3
+  wall; Z conversion from the top switch (ADR-0020); travel height stated once (cup lip 43.1 over the level's
+  underside) and the 41.3 / 40.1 mm figures reconciled; **lift tolerance ±0.5 mm at travel height** (was ±2 mm);
+  the tray row's stale `qa` note dropped. Conflicts 9, 12, 15, 16, 17 settled (README).

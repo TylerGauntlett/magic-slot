@@ -57,3 +57,14 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0153: the user guide says nothing over 2 kg on top → see ADR-0018 Amendment 1
 - from T-0164: assembly needs ten M2 holes tapped in a 3/32 in flat and three pins pressed → see ADR-0016 Amendment 3
 - from T-0166: a new column's top rail piece and joint frame are placed by hand (T-0172) → see ADR-0027 Amendment 1
+- from T-0087: a wiring chapter from ICD-02 section 8 (W01 to W23, labels by wire ID and socket, trays A, B, C); the promise is now "solder only the switch wires" (up to 20 joints) → see `docs/decisions/ADR-0019-*.md`
+- from T-0167: T-0172 now waits on T-0192 → see `tasks/T-0172-*.md`
+- from T-0144: assembly order for the screen: display into the frame, cable through both slots, then the frame onto the lower tower segment → see `lanes/cad/findings/T-0144.md`
+- from T-0097: the manifest records the guides as Draft / Skeleton → see `lanes/sys/findings/T-0097.md`
+- from T-0168: one more printed piece, the beam root block (27.7 cm³, PLA; number to be allocated by cad's T-0202) → see `lanes/cad/findings/T-0168.md`
+- from T-0139: ADR-0012 starts your shell-piece IDs at P-012, which cad's mast cap also uses; wait for cad's allocation (T-0202); the README no longer says Tyler "approves orders" → see `lanes/sys/findings/T-0139.md`
+- from T-0187: `ASSEMBLY.md` and `STYLE.md` still list eight `bin_key` and the key step (T-0206) → see `lanes/cad/findings/T-0187.md`
+- from T-0108: text for SETUP chapter 6 on the card data (T-0207) → see `lanes/vision/findings/T-0108.md`
+- from T-0143: no second microSD card; flash the board with the Pi's card first (T-0207)
+- from T-0114: a new `[assumed]` under `release/` now fails CI; lower the baseline when you remove one → see `lanes/qa/findings/T-0114.md`
+- (proposed) rewrite chapters 1, 2, 6, 7, 11 after T-0188 and T-0192; chapter 11's magnet sub-steps; chapter 5 after mech

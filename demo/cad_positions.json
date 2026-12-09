@@ -26,15 +26,22 @@
    "envelope": "reach motor",
    "fidelity": "placeholder",
    "instance": "track_idler",
-   "overlap_mm": 3.65,
-   "what": "cad's placeholder track_idler lies in the path of the retriever's reach motor (along the track and the lift) by 3.65 mm"
+   "overlap_mm": 4.0,
+   "what": "cad's placeholder track_idler lies in the path of the retriever's reach motor (along the track and the lift) by 4.0 mm"
+  },
+  {
+   "envelope": "beam band",
+   "fidelity": "designed",
+   "instance": "display_cable",
+   "overlap_mm": 36.195,
+   "what": "cad's designed display_cable lies in the path of the retriever's beam band (along the track and the lift) by 36.195 mm"
   }
  ],
  "envelopes": {
   "beam band": {
    "box": [
     -57.0,
-    18.5,
+    18.12,
     83.115,
     -17.0,
     194.0,
@@ -42,10 +49,21 @@
    ],
    "rides": "lift"
   },
+  "beam root block": {
+   "box": [
+    -57.0,
+    196.0,
+    53.115,
+    -9.0,
+    216.0,
+    83.115
+   ],
+   "rides": "lift"
+  },
   "beam root clamp": {
    "box": [
     -69.5,
-    194.0,
+    193.5,
     83.115,
     -4.5,
     210.0,
@@ -123,10 +141,10 @@
    "box": [
     -69.5,
     210.0,
-    25.115,
+    8.115,
     -4.5,
     216.0,
-    98.115
+    73.115
    ],
    "rides": "lift"
   },
@@ -196,25 +214,47 @@
    ],
    "rides": "track"
   },
+  "reach drive": {
+   "box": [
+    -32.0,
+    196.0,
+    83.115,
+    19.0,
+    217.0,
+    98.115
+   ],
+   "rides": "lift"
+  },
   "reach motor": {
    "box": [
     -2.5,
-    196.35,
-    25.115,
-    39.8,
-    238.65,
-    73.115
+    196.0,
+    20.115,
+    25.7,
+    224.2,
+    71.115
    ],
    "rides": "lift"
   },
   "reach motor mount": {
    "box": [
     -4.5,
-    210.0,
-    25.115,
+    196.0,
+    20.115,
     -2.5,
-    216.0,
-    73.115
+    224.2,
+    71.115
+   ],
+   "rides": "lift"
+  },
+  "reach pulley": {
+   "box": [
+    5.1,
+    203.6,
+    71.115,
+    18.1,
+    216.6,
+    91.115
    ],
    "rides": "lift"
   },
@@ -304,7 +344,7 @@
     0.0,
     -3.0,
     -70.0,
-    216.0,
+    228.0,
     244.0,
     1.6
    ],
@@ -319,7 +359,7 @@
     216.0,
     -3.0,
     -70.0,
-    432.0,
+    444.0,
     244.0,
     1.6
    ],
@@ -334,7 +374,7 @@
     432.0,
     -3.0,
     -70.0,
-    648.0,
+    660.0,
     244.0,
     1.6
    ],
@@ -361,12 +401,12 @@
   },
   "beam": {
    "box": [
-    -57.0,
+    -52.875,
     18.5,
-    83.115,
-    -17.0,
-    194.0,
-    98.115
+    91.615,
+    -21.125,
+    210.0,
+    93.996
    ],
    "fidelity": "designed",
    "kind": "bought",
@@ -374,17 +414,17 @@
     "X",
     "Z"
    ],
-   "note": "fixed beam over the pockets with its guide and the reach belt, inside the 15 mm band (a 40 x 5 steel flat or two 8 mm rods; finding T-0068 item 1 for the drive); drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "the beam: 3/32 x 1-1/4 in (2.381 x 31.75 mm) ground O-1 steel flat, y 18.5 to 210, screwed to the root block from y 180 back; the rail hangs under it (ADR-0016 Amendment 3, C1)",
    "part": "beam"
   },
   "beam_root": {
    "box": [
-    -69.5,
-    194.0,
-    83.115,
-    -4.5,
-    210.0,
-    98.115
+    -57.0,
+    180.0,
+    53.115,
+    -9.0,
+    216.0,
+    91.615
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -392,7 +432,7 @@
     "X",
     "Z"
    ],
-   "note": "clamp joining the beam to the lift plate; the reach belt turns here; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "P-026 (proposed) root block: two columns carry the flat in the band; its body stands in front of the lift plate and hooks over its top; bosses carry the corner idlers",
    "part": "beam_root"
   },
   "bin00": {
@@ -697,6 +737,21 @@
    "note": "flexible coupler, motor shaft to lift screw; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
    "part": "coupler"
   },
+  "display_cable": {
+   "box": [
+    -99.0,
+    -18.0,
+    -28.0,
+    29.0,
+    99.0,
+    78.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "457 mm flat cable, display to the Pi's DSI socket (ICD-02 section 5); drawn along its route: slot, inside of the tower front left of the well, tower base, the side port, the Pi; 377 mm of route with the bends, 80 mm folded in the tower base",
+   "part": "display_cable"
+  },
   "drop_bracket": {
    "box": [
     -113.8,
@@ -945,126 +1000,6 @@
    "note": "",
    "part": "bin_keeper_top"
   },
-  "key00": {
-   "box": [
-    -7.0,
-    0.0,
-    -4.0,
-    7.0,
-    10.0,
-    0.0
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "",
-   "part": "bin_key"
-  },
-  "key01": {
-   "box": [
-    -7.0,
-    110.0,
-    -4.0,
-    7.0,
-    120.0,
-    0.0
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "",
-   "part": "bin_key"
-  },
-  "key10": {
-   "box": [
-    209.0,
-    0.0,
-    -4.0,
-    223.0,
-    10.0,
-    0.0
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "",
-   "part": "bin_key"
-  },
-  "key11": {
-   "box": [
-    209.0,
-    110.0,
-    -4.0,
-    223.0,
-    120.0,
-    0.0
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "",
-   "part": "bin_key"
-  },
-  "key20": {
-   "box": [
-    425.0,
-    0.0,
-    -4.0,
-    439.0,
-    10.0,
-    0.0
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "",
-   "part": "bin_key"
-  },
-  "key21": {
-   "box": [
-    425.0,
-    110.0,
-    -4.0,
-    439.0,
-    120.0,
-    0.0
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "",
-   "part": "bin_key"
-  },
-  "key30": {
-   "box": [
-    641.0,
-    0.0,
-    -4.0,
-    655.0,
-    10.0,
-    0.0
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "",
-   "part": "bin_key"
-  },
-  "key31": {
-   "box": [
-    641.0,
-    110.0,
-    -4.0,
-    655.0,
-    120.0,
-    0.0
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": null,
-   "note": "",
-   "part": "bin_key"
-  },
   "lid0": {
    "box": [
     0.0,
@@ -1114,10 +1049,10 @@
    "box": [
     -69.5,
     210.0,
-    25.115,
+    8.115,
     -4.5,
     216.0,
-    98.115
+    73.115
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -1942,14 +1877,14 @@
    "note": "P-011, assembly prop: stands on the rear pocket walls of a bin and holds the bin above level while its clips go in, then comes out through the corridor; a tool, not in the finished wall",
    "part": "bin_prop"
   },
-  "reach_motor": {
+  "reach_belt": {
    "box": [
-    -2.5,
-    196.35,
-    23.115,
-    39.8,
-    238.65,
-    73.115
+    -30.88,
+    18.12,
+    84.115,
+    17.383,
+    215.883,
+    90.115
    ],
    "fidelity": "designed",
    "kind": "bought",
@@ -1957,17 +1892,108 @@
     "X",
     "Z"
    ],
-   "note": "NEMA 17 riding the lift, right of the mast; drives the head along the beam; drawn as its envelope, the box the real part must stay inside [assumed sizes]; shaft down [assumed]: a pulley on an upward shaft would sit under the top guide rail on the top level (finding T-0068 item 1); down until T-0055 chooses the reach drive",
+   "note": "6 mm GT2 belt, the L-shaped loop: along the beam, round the tip idler, turned 90 degrees at the root by the two corner idlers to the pulley; the head clamps its inner strand",
+   "part": "reach_belt"
+  },
+  "reach_carriage": {
+   "box": [
+    -50.0,
+    140.1,
+    83.115,
+    -33.0,
+    170.9,
+    89.615
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z",
+    "Y"
+   ],
+   "note": "its MGN7H carriage, preload Z1; the head's mount plate is bolted to its face",
+   "part": "reach_carriage"
+  },
+  "reach_idler_corner_inner": {
+   "box": [
+    -30.25,
+    203.753,
+    83.115,
+    -18.75,
+    215.253,
+    91.115
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z"
+   ],
+   "note": "idler: two F623ZZ back to back on a 3 mm pin pressed through the flat",
+   "part": "reach_idler"
+  },
+  "reach_idler_corner_outer": {
+   "box": [
+    -18.87,
+    193.567,
+    83.115,
+    -7.37,
+    205.067,
+    91.115
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z"
+   ],
+   "note": "idler: two F623ZZ back to back on a 3 mm pin pressed through the flat",
+   "part": "reach_idler"
+  },
+  "reach_idler_tip": {
+   "box": [
+    -30.25,
+    18.75,
+    83.115,
+    -18.75,
+    30.25,
+    91.115
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z"
+   ],
+   "note": "idler: two F623ZZ back to back on a 3 mm pin pressed through the flat",
+   "part": "reach_idler"
+  },
+  "reach_motor": {
+   "box": [
+    -2.5,
+    196.0,
+    20.115,
+    25.7,
+    224.2,
+    72.615
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z"
+   ],
+   "note": "NEMA 11 (11HS20-0674S) riding the lift beside the plate on the cap side, shaft up; drives the head along the beam (ADR-0016 Amendment 3, C3); drawn as its envelope, the box the real part must stay inside [assumed sizes]; shaft up [assumed]: the pulley stands in the beam's band (ADR-0016 Amendment 3, C3); no register row yet: S-026 is the NEMA 17 it replaced (bom, T-0102)",
    "part": "reach_motor"
   },
   "reach_motor_mount": {
    "box": [
     -4.5,
-    210.0,
-    25.115,
+    196.0,
+    20.115,
     -2.5,
-    216.0,
-    73.115
+    224.2,
+    71.115
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -1975,17 +2001,17 @@
     "X",
     "Z"
    ],
-   "note": "bracket from the lift plate to the reach motor; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "bracket from the lift plate's side to the reach motor's body (not drawn: T-0168 finding); drawn as its envelope, the box the real part must stay inside [assumed sizes]",
    "part": "reach_motor_mount"
   },
   "reach_motor_shaft": {
    "box": [
-    16.15,
-    215.0,
-    1.115,
-    21.15,
-    220.0,
-    23.115
+    9.1,
+    207.6,
+    72.615,
+    14.1,
+    212.6,
+    91.115
    ],
    "fidelity": "designed",
    "kind": "bought",
@@ -1993,8 +2019,116 @@
     "X",
     "Z"
    ],
-   "note": "the shaft of reach_motor: 5 mm, 24 mm out of the mounting face, pointing down; one turn moves the Y axis 40 mm (rotation_distance of [stepper_y])",
+   "note": "the shaft of reach_motor: 5 mm, 20 mm out of the mounting face, pointing up; one turn moves the Y axis 40 mm (rotation_distance of [stepper_y])",
    "part": "reach_motor_shaft"
+  },
+  "reach_pin_corner_inner": {
+   "box": [
+    -26.0,
+    208.003,
+    75.115,
+    -23.0,
+    211.003,
+    91.115
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z"
+   ],
+   "note": "3 x 16 mm dowel pin: a corner idler's axle, in the root block's boss",
+   "part": "reach_pin_corner"
+  },
+  "reach_pin_corner_outer": {
+   "box": [
+    -14.62,
+    197.817,
+    75.115,
+    -11.62,
+    200.817,
+    91.115
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z"
+   ],
+   "note": "3 x 16 mm dowel pin: a corner idler's axle, in the root block's boss",
+   "part": "reach_pin_corner"
+  },
+  "reach_pin_tip": {
+   "box": [
+    -26.0,
+    23.0,
+    83.115,
+    -23.0,
+    26.0,
+    93.115
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z"
+   ],
+   "note": "3 x 10 mm dowel pin: the tip idler's axle, pressed into the flat",
+   "part": "reach_pin_tip"
+  },
+  "reach_pulley": {
+   "box": [
+    5.1,
+    203.6,
+    80.115,
+    18.1,
+    216.6,
+    91.115
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z"
+   ],
+   "note": "GT2 16-tooth pulley, 5 mm bore, on the NEMA 11's shaft",
+   "part": "reach_pulley"
+  },
+  "reach_rail": {
+   "box": [
+    -45.0,
+    22.0,
+    86.315,
+    -38.0,
+    172.0,
+    91.115
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z"
+   ],
+   "note": "LDO MGN7H-1R-150 rail, 150 mm, hung upside down at x -4.5 from the cup's axis",
+   "part": "reach_rail"
+  },
+  "reach_shim": {
+   "box": [
+    -45.0,
+    22.0,
+    91.115,
+    -38.0,
+    172.0,
+    91.615
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X",
+    "Z"
+   ],
+   "note": "0.5 mm steel shim strip between rail and flat: the idlers' 8.5 mm under the flat",
+   "part": "reach_shim"
   },
   "release_finger": {
    "box": null,
@@ -2003,6 +2137,21 @@
    "moves_with": null,
    "note": "tray release finger 34 mm off the cup centre (upgrade, not the MVP); not on the retriever: a rigid finger there hits the wall between pockets (finding T-0068 item 2, T-0069)",
    "part": "release_finger"
+  },
+  "screen_frame": {
+   "box": [
+    -118.55,
+    -24.0,
+    10.0,
+    -1.45,
+    -3.0,
+    159.1
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "the screen's frame (no P-number yet: T-0106's list is numbering the shell): fixed by four M3 x 8 screws to the lower tower segment only, 1 mm clear of the upper one, so stacking needs no tools and it carries nothing between them",
+   "part": "screen_frame"
   },
   "top_guide_rail": {
    "box": [
@@ -2018,6 +2167,21 @@
    "moves_with": null,
    "note": "2020 rail dropped into sockets in the top tower and cap segments, steadied by ribs under the lids; 800 mm, the real four-slot section",
    "part": "top_guide_rail"
+  },
+  "touch_display": {
+   "box": [
+    -105.75,
+    -24.0,
+    12.8,
+    -14.25,
+    -8.0,
+    156.3
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "Raspberry Pi Touch Display 2, 5-inch, upright (ADR-0025), on four M2.5 screws into the frame",
+   "part": "touch_display"
   },
   "tower0": {
    "box": [
@@ -2054,7 +2218,7 @@
     -120.0,
     -3.0,
     -70.0,
-    0.0,
+    6.0,
     244.0,
     1.6
    ],
@@ -2161,15 +2325,30 @@
     -111.0,
     155.0,
     -31.0,
-    689.0,
+    432.0,
     175.0,
     -11.0
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "2020 rail in the base saddles, against the stop in the tower base; 800 mm, the real four-slot section",
+   "note": "2020 rail in the base saddles, against the stop in the tower base; 543 mm, the real four-slot section",
    "part": "track_rail"
+  },
+  "track_rail_2": {
+   "box": [
+    432.0,
+    155.0,
+    -31.0,
+    648.0,
+    175.0,
+    -11.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "2020 rail of an add-on column, on its own saddles and the left-hand base's seam saddle; 216 mm, the real four-slot section",
+   "part": "track_rail_addon"
   },
   "track_wheels_front": {
    "box": [

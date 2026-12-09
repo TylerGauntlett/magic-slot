@@ -75,3 +75,16 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0056: ADR-0007 cites the wrong SolidCraft address and can record 'run in CI, not adopted' (in T-0173) → see `lanes/cad/findings/T-0056.md`
 - from T-0074: the full index loaded is 176 MB resident on x86 (peak 300 MB); the 2 GB Pi budget (C-01) is not moved; the Pi figure stays `[assumed]` → see `lanes/vision/findings/T-0074.md`
 - from T-0165: the machine is 251 mm deep over the tray lips, 254 lip to post; `docs/ARCHITECTURE.md:77` says 247 (in T-0097) → see `lanes/mech/findings/T-0165.md`
+- from T-0085: README conflict 7's "what remains" and the ICD-05 freeze row are done: mark them in T-0139 → see `lanes/app/findings/T-0085.md`
+- from T-0175 and T-0176: G2 criterion 1 can point at `simulation/e2e/COVERAGE.md` (58 of 94 items) and the `sim e2e` check-run (the name `test` is gone); ICD-02 gained section 8 (wiring table, T-0087) and ICD-05 the name_only tables (T-0085): update the freeze rows of `lanes/sys/findings/T-0154.md` → see `lanes/sim/findings/T-0176.md`
+- from T-0094: conflict 17's remainder and the README's count ('five' lists six) → T-0198, T-0200 → see `lanes/mech/findings/T-0094.md`
+- from review of T-0097: the cost floor is not a floor; two tag forms; conflicts 17, 18 open: **T-0200**; workflow trigger paths: **T-0199**; a repo-wide evidence-tag check (proposed) → see `sync/runs/R-20261206-1016-synth.md`
+- from T-0144: the machine is 268 mm deep at the tower (the screen 21 mm proud), 247 at the bins; the architecture says about 18 (fold into T-0200) → see `lanes/cad/findings/T-0144.md`
+- from T-0139 (own lane, review): merged; ADR-0014 decisions 4 and 8 still speak of orders awaiting approval, the PHASES sentence order, row 10's tag and second test (T-0200 amended); rows 17 and 18 stay with T-0200 → see `lanes/sys/findings/T-0139.md`
+- from T-0168: cad allocates the mast cap's and root block's part numbers (T-0202) and will propose the ADR-0012 rows → see `lanes/cad/findings/T-0168.md`
+- from T-0088: index conflict row 4 (the station) can close once T-0208 lands; ARCHITECTURE line 175 stale (T-0200's amendment)
+- from T-0102: the architecture's about $710 is superseded by the register's $884.27 and rising (T-0200's amendment)
+- from T-0119: PROTOCOL step 5 now names `build_bom.py --changes` (done by the synthesizer this run)
+- from T-0115 (proposed): bring B-001 and B-002, or what a builder needs of them, inside `release/` for the cold read
+- from T-0116 (proposed): `release/MANIFEST.md` rows for the built pages and pictures
+- from T-0108 (proposed): close index conflict 8 after T-0208

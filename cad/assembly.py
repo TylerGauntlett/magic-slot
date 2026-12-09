@@ -54,7 +54,7 @@ def _shell():
 PRINTED = {
     "bin": ("bin_shell", "bin_shell"), "io": ("bin_shell_io", "bin_shell_io"), "back": ("bin_back", "bin_back"),
     "lid": ("bin_lid", "bin_lid"), "base": ("bin_base", "bin_base"), "pane": ("bin_window", "bin_window"),
-    "clip": ("bin_clip", "bin_clip"), "key": ("bin_key", "bin_key"), "tray": ("bin_tray", "bin_tray"),
+    "clip": ("bin_clip", "bin_clip"), "tray": ("bin_tray", "bin_tray"),
     "tower": ("bin_tower", "bin_tower"), "tower_lid": ("bin_tower_lid", "bin_tower_lid"),
     "tower_base": ("bin_tower_base", "bin_tower_base"), "cap": ("bin_cap", "bin_cap"),
     "cap_lid": ("bin_cap_lid", "bin_cap_lid"), "cap_base": ("bin_cap_base", "bin_cap_base"),
@@ -70,7 +70,7 @@ def _module(tag, piece):
         return "tower"
     if piece in ("cap", "cap_top", "cap_lid", "cap_base"):
         return "cap"
-    if piece in ("base", "key"):
+    if piece == "base":
         return "base"
     if piece in ("lid", "keeper_top", "keeper_back"):
         return "lid"                              # the lid plates and the keepers in the top guide rail, which is module "lid"
@@ -179,12 +179,14 @@ RETRIEVER = {
     "lift plate": ("lift_carriage", "printed", "lift plate on V-wheels on the mast's front face"),
     "lift wheels, left": ("lift_wheels_left", "bought", "V-wheels on the mast's left face"),
     "lift wheels, right": ("lift_wheels_right", "bought", "V-wheels on the mast's right face"),
-    "reach motor": ("reach_motor", "bought", "NEMA 17 riding the lift, right of the mast; drives the head along the beam"),
-    "reach motor mount": ("reach_motor_mount", "printed", "bracket from the lift plate to the reach motor"),
+    "reach motor": ("reach_motor", "bought", "NEMA 11 (11HS20-0674S) riding the lift beside the plate on the cap side, shaft up; "
+                                             "drives the head along the beam (ADR-0016 Amendment 3, C3)"),
+    "reach motor mount": ("reach_motor_mount", "printed", "bracket from the lift plate's side to the reach motor's body (not drawn: T-0168 finding)"),
     "lift nut arm": ("lift_nut_arm", "printed", "arm from the lift plate to the T8 nut on the screw"),
-    "beam band": ("beam", "bought", "fixed beam over the pockets with its guide and the reach belt, inside the 15 mm band "
-                                    "(a 40 x 5 steel flat or two 8 mm rods; finding T-0068 item 1 for the drive)"),
-    "beam root clamp": ("beam_root", "printed", "clamp joining the beam to the lift plate; the reach belt turns here"),
+    # the reach guide and drive (ADR-0016 Amendment 3), drawn by parts/beam_root.py (T-0168): these five envelopes are filled
+    # by the drawn pieces in REACH below and get no box of their own
+    "beam band": (None, None, None), "beam root clamp": (None, None, None), "reach drive": (None, None, None),
+    "beam root block": (None, None, None), "reach pulley": (None, None, None),
     "head": ("pick_head", "printed", "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it)"),
 }
 # The head is drawn (T-0060): parts/pick_head.py draws its pieces and checks them inside the envelope "head", which
@@ -199,6 +201,26 @@ HEAD = {
     "peel_post_left": ("peel_post_2", "peel_post_2", "P-004 peel post, the 2 mm variant (1 and 3 mm are the bench's other two)"),
     "peel_post_right": ("peel_post_2", "peel_post_2", None),
 }
+# The reach guide and drive (T-0168): piece in beam_root.in_place() -> (manifest part, kind, bought model module or None, note).
+# Pieces of one shape share a part. The carriage rides with the head; every other piece rides the lift.
+REACH = {
+    "beam": ("beam", "bought", None, "the beam: 3/32 x 1-1/4 in (2.381 x 31.75 mm) ground O-1 steel flat, y 18.5 to 210, screwed to "
+                                     "the root block from y 180 back; the rail hangs under it (ADR-0016 Amendment 3, C1)"),
+    "reach_shim": ("reach_shim", "bought", None, "0.5 mm steel shim strip between rail and flat: the idlers' 8.5 mm under the flat"),
+    "reach_rail": ("reach_rail", "bought", "mgn7", "LDO MGN7H-1R-150 rail, 150 mm, hung upside down at x -4.5 from the cup's axis"),
+    "reach_carriage": ("reach_carriage", "bought", "mgn7", "its MGN7H carriage, preload Z1; the head's mount plate is bolted to its face"),
+    "beam_root": ("beam_root", "printed", None, "P-026 (proposed) root block: two columns carry the flat in the band; its body stands in "
+                                                "front of the lift plate and hooks over its top; bosses carry the corner idlers"),
+    "reach_idler_tip": ("reach_idler", "bought", "f623zz", "idler: two F623ZZ back to back on a 3 mm pin pressed through the flat"),
+    "reach_idler_corner_outer": ("reach_idler", "bought", "f623zz", None),
+    "reach_idler_corner_inner": ("reach_idler", "bought", "f623zz", None),
+    "reach_pin_tip": ("reach_pin_tip", "bought", "dowel", "3 x 10 mm dowel pin: the tip idler's axle, pressed into the flat"),
+    "reach_pin_corner_outer": ("reach_pin_corner", "bought", "dowel", "3 x 16 mm dowel pin: a corner idler's axle, in the root block's boss"),
+    "reach_pin_corner_inner": ("reach_pin_corner", "bought", "dowel", None),
+    "reach_pulley": ("reach_pulley", "bought", "gt2_16t", "GT2 16-tooth pulley, 5 mm bore, on the NEMA 11's shaft"),
+    "reach_belt": ("reach_belt", "bought", None, "6 mm GT2 belt, the L-shaped loop: along the beam, round the tip idler, turned 90 "
+                                                 "degrees at the root by the two corner idlers to the pulley; the head clamps its inner strand"),
+}
 RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
 # What rides the top guide rail (ADR-0016 Amendment 2, drawn by T-0147) is drawn as itself, not as its two envelopes:
 # parts/mast_cap.py draws the printed cap and places the bought pin and bearings; retriever_envelope.verify() holds them
@@ -212,6 +234,42 @@ FOLLOWER = {
                                                              "top guide rail's rear lip (O-3)"),
     "follower_bearing_upper": ("follower_bearing", "bought", None),
 }
+
+
+# The screen on the lift tower's front (ADR-0025, drawn by T-0144): parts/screen_frame.py draws the printed frame, places
+# the display as bought (cad/bought/touch_display2.py) and draws the flat cable's way to the Pi.
+SCREEN = {
+    # piece in screen_frame.in_place(): (manifest part, kind, note)
+    "screen_frame": ("screen_frame", "printed", "the screen's frame (no P-number yet: T-0106's list is numbering the shell): fixed by four M3 x 8 screws to the lower tower segment "
+                                                "only, 1 mm clear of the upper one, so stacking needs no tools and it carries nothing between them"),
+    "touch_display": ("touch_display", "bought", "Raspberry Pi Touch Display 2, 5-inch, upright (ADR-0025), on four M2.5 screws into the frame"),
+    "display_cable": ("display_cable", "bought", "457 mm flat cable, display to the Pi's DSI socket (ICD-02 section 5); drawn along its "
+                                                 "route: slot, inside of the tower front left of the well, tower base, the side port, the Pi"),
+}
+
+
+def _screen():
+    """(parts, instances, solids) of the screen's frame, the display and its cable, where they sit on the tower."""
+    import screen_frame as SF
+    from bought import _model, touch_display2 as TD
+    from build123d import Pos
+    parts, instances, solids = {}, [], {}
+    for piece, placed in SF.in_place().items():
+        name, kind, note = SCREEN[piece]
+        lo = _bbox(placed)[0]
+        local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+        solids[name], solids["@" + piece] = local, placed
+        parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                       "source": "cad/parts/screen_frame.py", "bbox_mm": _bbox(local), "note": note}
+        if kind == "printed":
+            parts[name]["print_file"] = "screen_frame.stl"
+        elif name == "touch_display":
+            parts[name]["model"] = _model("Raspberry Pi Touch Display 2, 5-inch", "touch_display2", None, TD.EVIDENCE, TD.ENVELOPE, TD.COLOUR)
+        else:
+            parts[name]["note"] += f"; {SF.cable_length():.0f} mm of route with the bends, {SF.CABLE_LIMIT - SF.cable_length():.0f} mm folded in the tower base"
+        instances.append({"id": piece, "part": name, "module": "tower", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": None})
+    return parts, instances, solids
 
 
 def _retriever(P):
@@ -231,7 +289,11 @@ def _retriever(P):
         if env == "head":
             _head(bx, parts, instances, solids)
             continue
+        if env == "beam band":
+            _reach(R, bx, cup_y, parts, instances, solids)
         name, kind, note = RETRIEVER[env]
+        if name is None:
+            continue
         lo, hi = [_r(v) for v in (bx[0], bx[2], bx[4])], [_r(v) for v in (bx[1], bx[3], bx[5])]
         size = [_r(h - l) for l, h in zip(lo, hi)]
         solids[name] = _shell().box(0.0, size[0], 0.0, size[1], 0.0, size[2])
@@ -241,6 +303,36 @@ def _retriever(P):
         instances.append({"id": name, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": RIDES[group]})
     return parts, instances, solids
+
+
+def _reach(R, beam_bx, cup_y, parts, instances, solids):
+    """The drawn reach guide and drive (T-0168) where the envelope "beam band" stands: mast at its centre, b at its base."""
+    import beam_root as BR
+    from bought import _model, dowel, f623zz, gt2_16t, mgn7
+    from build123d import Pos
+    x, b = (beam_bx[0] + beam_bx[1]) / 2, beam_bx[4]
+    models = {
+        "mgn7": lambda piece: _model("MGN7H miniature rail and carriage, LDO MGN7H-1R-150 (Z1)", "mgn7", None, mgn7.EVIDENCE,
+                                     mgn7.RAIL_ENVELOPE if piece == "reach_rail" else mgn7.BLOCK_ENVELOPE, mgn7.COLOUR),
+        "f623zz": lambda piece: _model("Idler: two F623ZZ flanged bearings", "f623zz", None, f623zz.EVIDENCE, f623zz.ENVELOPE, f623zz.COLOUR),
+        "gt2_16t": lambda piece: _model("GT2 pulley, 16 teeth, 5 mm bore", "gt2_16t", None, gt2_16t.EVIDENCE, gt2_16t.ENVELOPE, gt2_16t.COLOUR),
+        "dowel": lambda piece: _model("Dowel pin 3 mm, DIN 6325 / ISO 8734A", "dowel", None,
+                                      "3 mm across [verified: the F623ZZ's bore, via f623zz.py]; lengths 10 and 16 mm [assumed]: no page read "
+                                      "(T-0168)", (3.0, 3.0, BR.TIP_PIN_L if "tip" in piece else BR.CORNER_PIN_L), dowel.COLOUR),
+    }
+    for piece, placed in BR.in_place(x, b, cup_y).items():
+        name, kind, module, note = REACH[piece]
+        lo = _bbox(placed)[0]
+        if name not in parts:
+            local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+            solids[name] = local
+            parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb",
+                           "print_file": "beam_root.stl" if kind == "printed" else None,
+                           "source": "cad/parts/beam_root.py", "bbox_mm": _bbox(local), "note": note}
+            if module:
+                parts[name]["model"] = models[module](piece)
+        instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": RIDES["head" if piece in BR.RIDES_HEAD else "lift"]})
 
 
 def _head(bx, parts, instances, solids):
@@ -338,19 +430,30 @@ def build():
         instances.append({"id": tag, "part": name, "module": _module(tag, piece), "position_mm": [x, y, z],
                           "rotation_deg": [0, 0, 0], "moves_with": ["TRAY"] if piece == "tray" else None})
     # The two bought 2020 rails, drawn as the seats assume them (one slot each): designed, because the fit is checked.
+    # The track rail is in pieces (ADR-0027, T-0187): the starter's 543 mm and one 216 mm piece per add-on column, each
+    # flush with its column's right face. The top guide rail is still one 800 mm length until T-0188 cuts it.
     span = B.top_rail_span()
-    for name, yc, z_slot, up, module, note in (
-            ("track_rail", B.TRACK_Y, -B.BASE_H + B.TRACK_Z0, 1, "base", "2020 rail in the base saddles, against the stop in the tower base; the cart runs on it"),
-            ("top_guide_rail", B.GUIDE_Y, nz * B.H, -1, "lid", "2020 rail dropped into sockets in the top tower and cap segments, "
-                                                                 "steadied by ribs under the lids; the mast's roller runs in its bottom slot")):
-        placed = B.rail_body(span[0], span[1], yc, z_slot, up=up, back_slot=name == "top_guide_rail")
+    rails = []
+    for k, (x0, x1) in enumerate(B.track_rail_pieces()):
+        rails.append(("track_rail" if k == 0 else "track_rail_addon", "track_rail" if k == 0 else f"track_rail_{k + 1}",
+                      x0, x1, B.TRACK_Y, -B.BASE_H + B.TRACK_Z0, 1, "base",
+                      "2020 rail in the base saddles, against the stop in the tower base; the cart runs on it" if k == 0 else
+                      "2020 rail of an add-on column, on its own saddles and the left-hand base's seam saddle; its end touches "
+                      "the piece before it and a leaf at its right-hand seat pushes it toward the tower (ADR-0027)"))
+    rails.append(("top_guide_rail", "top_guide_rail", span[0], span[1], B.GUIDE_Y, nz * B.H, -1, "lid",
+                  "2020 rail dropped into sockets in the top tower and cap segments, steadied by ribs under the lids; the "
+                  "mast's roller runs in its bottom slot"))
+    for name, iid, x0, x1, yc, z_slot, up, module, note in rails:
+        placed = B.rail_body(x0, x1, yc, z_slot, up=up, back_slot=name == "top_guide_rail")
         lo = _bbox(placed)[0]
         local = Pos(-lo[0], -lo[1], -lo[2]) * placed
-        solids[name], solids["@" + name] = local, placed
-        parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
-                       "source": "cad/parts/bin_shell.py rail_body()", "bbox_mm": _bbox(local),
-                       "note": note + f"; {span[1] - span[0]:g} mm drawn, section simplified to the one slot that seats it"}
-        instances.append({"id": name, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
+        solids["@" + iid] = placed
+        if name not in parts:
+            solids[name] = local
+            parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                           "source": "cad/parts/bin_shell.py rail_body()", "bbox_mm": _bbox(local),
+                           "note": note + f"; {x1 - x0:g} mm drawn, section simplified to the one slot that seats it"}
+        instances.append({"id": iid, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": None})
     # The covers' magnets (ADR-0018, T-0124): bought, seated in drawn holes, so designed. One part per direction the
     # disc faces, because the page draws translations only.
@@ -377,6 +480,10 @@ def build():
                                  "while its clips go in, then comes out through the corridor; a tool, not in the finished wall"}
     instances.append({"id": "prop", "part": "bin_prop", "module": "tools", "position_mm": None, "rotation_deg": [0, 0, 0],
                       "moves_with": None})
+    s_parts, s_instances, s_solids = _screen()
+    parts.update(s_parts)
+    instances.extend(s_instances)
+    solids.update(s_solids)
     r_parts, r_instances, r_solids = _retriever(P)
     parts.update(r_parts)
     instances.extend(r_instances)
@@ -427,10 +534,17 @@ def interferences(manifest, solids):
         bb = _instance_box(manifest, inst)
         solid = solids.get("@" + inst["id"])
         items.append((inst["id"], bb, solid if solid is not None else B.box(bb[0], bb[3], bb[1], bb[4], bb[2], bb[5])))
+    # The leaf at each base's seam saddle is printed standing up and folds flat into its recess under a rail piece lying
+    # over it (ADR-0027, T-0187): drawn standing, it shares volume with the rail by design, and only there.
+    from simulation.twin import params as P
+    leaves = [B.Pos(0, 0, -B.BASE_H) * B.leaf_zone((c + 1) * B.W) for c in range(P.BLOCKS_WIDE)]
     found = []
     for n, (a, ba, sa) in enumerate(items):
         for b, bb, sb in items[n + 1:]:
             if all(ba[i] < bb[i + 3] - 1e-6 and bb[i] < ba[i + 3] - 1e-6 for i in range(3)):
+                if {a[:4], b[:10]} == {"base", "track_rail"} or {b[:4], a[:10]} == {"base", "track_rail"}:
+                    for z in leaves:
+                        sa, sb = (sa - z, sb) if a.startswith("base") else (sa, sb - z)
                 shared = B._common(sa, sb)
                 if shared > EPS_MM3:
                     found.append((a, b, round(shared, 2)))

@@ -37,3 +37,12 @@ ADR-0023 defines the order point as fourteen lines (OP-1 to OP-14) met at one co
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0802-synth from finding T-0118.
+
+## Amendment (R-20261206-0922-synth, 2026-12-06)
+
+`sim e2e` now builds and runs real Klipper (T-0175) and its check-run is named `sim e2e` (was `test`). It and `collide` run only on their path filters, so "green at one commit" on `main` still needs this task's job or a dispatch. G2's first criterion points here for that.
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- T-0114 is merged: `lanes/qa/release_checks.py` has `order_point()` for OP-8 to OP-11 as a starting point, and the `release checks` workflow runs on every pull request. Known gaps to close here or name: the tag match is case-sensitive, `.yaml`, `.yml`, `.toml` and `.html` are not scanned, unknown IDs are counted as distinct IDs so one can be swapped for another, and four-digit IDs are not seen.
+- Whether `release checks` becomes a required check is part of "every check at one commit": decide it here.

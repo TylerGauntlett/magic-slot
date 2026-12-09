@@ -3,13 +3,13 @@ id: T-0119
 title: Print what changed in the parts lists between two commits, and mark the lines Tyler owns
 lane: bom
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/findings/T-0119.md]
-claimed_by:
+claimed_by: R-20261209-0502-worker
 ---
 
 ## Goal
@@ -25,12 +25,12 @@ Tyler orders once, at the end, and asked to be shown what changed in the parts l
 
 ## Acceptance criteria
 
-- [ ] `python3 lanes/bom/build_bom.py --changes <git ref>` prints, against the register at that ref: lines added, lines dropped, lines whose part, seller, quantity or price changed (old and new), and the old and new totals per order and overall; "no change" when there is none. It reads the old register with `git show`, with no network
-- [ ] A test covers an added, a dropped and a swapped line
-- [ ] S-001, S-028 and S-029 are marked owned in the register and left out of every total; the totals equal the order file's ($320.67 needed, $398.74 at most) or the finding explains the difference
-- [ ] No price is changed without a fresh lookup; nothing is marked ordered or approved
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `python3 lanes/bom/build_bom.py --changes <git ref>` prints, against the register at that ref: lines added, lines dropped, lines whose part, seller, quantity or price changed (old and new), and the old and new totals per order and overall; "no change" when there is none. It reads the old register with `git show`, with no network
+- [x] A test covers an added, a dropped and a swapped line
+- [x] S-001, S-028 and S-029 are marked owned in the register and left out of every total; the totals equal the order file's ($320.67 needed, $398.74 at most) or the finding explains the difference
+- [x] No price is changed without a fresh lookup; nothing is marked ordered or approved
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

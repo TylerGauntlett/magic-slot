@@ -62,9 +62,6 @@ def test_card_thickness_is_icd01s_to_three_places():
     assert round(first_number(row(GRID, "Card thickness")[1]), 3) == P.CARD_THICKNESS_MM    # 0.3048 in the ICD, 0.305 here
 
 
-@pytest.mark.xfail(strict=True, reason="ICD-01 says a tray floor is 9.0 mm above the underside (ADR-0016: 3 + 4 + 2); the drawn tray of "
-                                       "finding T-0065 puts the pile 1.8 mm above a storage floor, 4.8 mm. Open: finding T-0063. "
-                                       "When mech settles it this test passes and the mark must go")
 def test_tray_floor_equals_icd01_section_2():
     tray = next(p for p in ENCLOSED if p.tray)
     assert first_number(row(GRID, "Tray pocket floor")[1]) == tray.floor_mm
@@ -137,14 +134,26 @@ def names(text: str) -> list[str]:
 ERRORS, STARTING = section(ICD03, "3. Errors"), section(ICD03, "5. Starting values")
 
 
+# In ICD-03 section 1 and machine.cfg since T-0128; the twin models them in T-0131 (sim). Until then this set names
+# them, and the strict expected failure below turns red the day the twin has them, so the set is emptied.
+AWAITING_TWIN = {"cal_touch", "set_level_offset"}
+
+
 def test_the_twin_has_every_icd03_command_and_names_its_extras():
     icd = {n.lower() for n in names(section(ICD03, "1. Commands"))}
     assert len(icd) >= 11
-    assert icd <= set(T.COMMANDS), f"ICD-03 commands the twin lacks: {sorted(icd - set(T.COMMANDS))}"
+    assert AWAITING_TWIN <= icd, "a command awaiting the twin left ICD-03: take it off AWAITING_TWIN"
+    lacks = icd - set(T.COMMANDS) - AWAITING_TWIN
+    assert not lacks, f"ICD-03 commands the twin lacks: {sorted(lacks)}"
     assert set(T.COMMANDS) - icd <= set(T.PROPOSED_COMMANDS), "a twin command is neither in ICD-03 nor listed as proposed"
     assert not set(T.PROPOSED_COMMANDS) & icd, "a proposed command is in ICD-03 now: take it off PROPOSED_COMMANDS"
     for name in T.COMMANDS:
         assert callable(getattr(T.Twin, name))
+
+
+@pytest.mark.xfail(strict=True, reason="T-0131 (sim) gives the twin CAL_TOUCH and SET_LEVEL_OFFSET (ICD-03 section 1, T-0128)")
+def test_the_twin_has_the_calibration_commands():
+    assert AWAITING_TWIN <= set(T.COMMANDS)
 
 
 # ICD-03 writes a parameter as `NAME=<...>`; the twin's argument for it. `POCKET` is a pocket_id (section 1's preamble).

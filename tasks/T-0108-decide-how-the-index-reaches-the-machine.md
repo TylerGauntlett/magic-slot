@@ -3,12 +3,12 @@ id: T-0108
 title: Decide how a new recognition index reaches the machine, and define the station background
 lane: vision
 phase: F1
-status: todo
+status: done
 priority: 2
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-06-vision.md, lanes/vision/findings/T-0108.md]
-claimed_by:
+claimed_by: R-20261209-0454-worker-vision
 ---
 
 ## Goal

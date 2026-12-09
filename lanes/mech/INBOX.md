@@ -81,3 +81,15 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0071: ADR-0027 section 4's '+216 mm of lead per column' is not needed inside the loop → see `lanes/elec/findings/T-0071.md`
 - from review of T-0089: `base_layout.py` copies constants, has no saddles and missed the X home channel's clash with the end stop (T-0186) → see `sync/runs/R-20261206-0448-synth.md`
 - from review of T-0165: the switch's lugs and the nose's x place are unchecked; four part-14 rows are true by construction; when T-0151 reads the D2F drawing, put the true OP datum, MD, lever and lug lengths into part 14 (proposed) → see `sync/runs/R-20261206-0448-synth.md`
+- from T-0060: the head is 27 g, not 150 (42 g with the carriage): re-run section_check sections 11 and 13; the carriage hole pattern 12 × 13 is `[assumed]` and disagrees with ADR-0016 Amendment 3's 15 mm; the tube leaves along +x at x 20, the wire hole is at (−12, 17.5) (proposed, fold into T-0186 or T-0094's worker if in reach) → see `lanes/cad/findings/T-0060.md`
+- from T-0167: with full-size rack teeth the track motor's axis must be y 203.62, not 203, for 0.45 mm backlash: **T-0189** → see `lanes/cad/findings/T-0167.md`
+- from T-0087: switch seats are unchanged unless a pre-wired switch replaces the D2F (bom, proposed) → see `lanes/elec/findings/T-0087.md`
+- from review of T-0094: home ceiling not budgeted; T-0093's items; README count; 3 × 3 row: **T-0198** → see `sync/runs/R-20261206-1016-synth.md`
+- from T-0144: the screen cable cannot run up the tower front at y 0 to 10 (a held card comes to y 2.55); it runs at x −99 to −83 and across the tower base at z −21: amended into T-0186 → see `lanes/cad/findings/T-0144.md`
+- from T-0159: board standoffs at the four outer holes; about 19 N on the follower at the lowest lifting current with the 80/139 share (T-0179); amended into T-0186 → see `lanes/elec/findings/T-0159.md`
+- from T-0168: Amendment 3 is out of date in three places (lift plate top b − 10, drive box from y 196, cap ledge trimmed); the belt runs 0.38 mm past the tip line; nothing holds the tip idler on its pin; the lift plate passes through the cart plate envelope at the lowest pick; the motor mount needs a place (T-0203, after T-0180) → see `lanes/cad/findings/T-0168.md`
+- from T-0139: index row 11 is closed with ICD-01 listing the covers as its remainder (T-0198 amended) → see `lanes/sys/findings/T-0139.md`
+- from T-0122: the measured cost of the travel rule is 0.627 s mean on Klipper's clock against your 0.64 s → see `lanes/fw/findings/T-0122.md`
+- from T-0088: ICD-01 lines 96 and 163 are stale (T-0198's amendment) → see `lanes/elec/findings/T-0088.md`
+- from T-0187: `base_layout.py:51` still names the key ribs (T-0186) → see `lanes/cad/findings/T-0187.md`
+- from T-0115 (proposed): how the three 3 mm pins are pressed; a drill guide or a pre-drilled flat for the ten M2 holes → see `lanes/docs/findings/T-0115.md`

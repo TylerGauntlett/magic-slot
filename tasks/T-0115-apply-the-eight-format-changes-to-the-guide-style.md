@@ -3,12 +3,12 @@ id: T-0115
 title: Apply the eight format changes the first real chapters showed, and fix the guide checker
 lane: docs
 phase: F1
-status: todo
+status: done
 priority: 2
 depends_on: []
 needs: none
 outputs: [release/guide/STYLE.md, lanes/docs/check_guides.py, release/guide/ASSEMBLY.md, lanes/docs/RECORD.md, lanes/docs/findings/T-0115.md]
-claimed_by:
+claimed_by: R-20261209-0454-worker
 ---
 
 ## Goal

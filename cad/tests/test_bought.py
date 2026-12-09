@@ -68,14 +68,27 @@ def test_the_manifest_draws_the_models_where_it_already_put_the_parts(manifest):
         part, shaft = parts[name], inst[name + "_shaft"]
         seated = "designed" if name in ("lift_motor", "reach_motor") else "placeholder"   # T-0112 seated the retriever's two
         assert part["fidelity"] == seated and part["mesh"] and part["model"]["moving"] == [name + "_shaft"]
+        m, _ = bought.motor_model(name)                # the reach motor is the NEMA 11 of ADR-0016 Amendment 3 (T-0168)
         lo, hi = part["bbox_mm"]                       # the body still starts at the box's corner: only the pilot stands out of it
-        assert [round(h - l, 3) for l, h in zip(lo, hi)] == [nema17.FLANGE, nema17.FLANGE, nema17.BODY + nema17.PILOT_H]
-        assert (lo[2], hi[2]) == ((0.0, 50.0) if up > 0 else (-2.0, 48.0))
+        assert [round(h - l, 3) for l, h in zip(lo, hi)] == [m.FLANGE, m.FLANGE, m.BODY + m.PILOT_H]
+        assert (lo[2], hi[2]) == ((0.0, m.BODY + m.PILOT_H) if up > 0 else (-m.PILOT_H, m.BODY))
         assert shaft["position_mm"] == inst[name]["position_mm"] and shaft["moves_with"] == inst[name]["moves_with"]
         assert shaft["turns"]["with"] == axis and shaft["turns"]["mm_per_turn"] == turn[stepper] > 0
         x, y, _ = shaft["turns"]["through_mm"]         # the shaft's axis is the middle of the body
-        assert abs(x - inst[name]["position_mm"][0] - nema17.FLANGE / 2) < 1e-6 and abs(y - inst[name]["position_mm"][1] - nema17.FLANGE / 2) < 1e-6
+        assert abs(x - inst[name]["position_mm"][0] - m.FLANGE / 2) < 1e-6 and abs(y - inst[name]["position_mm"][1] - m.FLANGE / 2) < 1e-6
     assert assembly.interferences(doc, solids) == []
+
+
+def test_the_reach_models_have_their_catalogue_sizes():
+    """T-0168: NEMA 11, MGN7H, the F623ZZ idler and the 16T pulley as their pages give them."""
+    from bought import f623zz, gt2_16t, mgn7, nema11
+    assert _size(nema11.body()) == [nema11.FLANGE, nema11.FLANGE, nema11.BODY + nema11.PILOT_H]
+    assert round(nema11.shaft().bounding_box().max.Z, 3) == nema11.SHAFT_L == 20.0
+    assert _size(mgn7.rail()) == [7.0, 150.0, 4.8] and _size(mgn7.carriage()) == [17.0, 30.8, 6.5]
+    assert (mgn7.rail() & mgn7.carriage()).volume < 1e-6                       # the carriage clears its rail
+    assert _size(f623zz.build()) == [11.5, 11.5, 8.0] and _size(gt2_16t.build()) == [13.0, 13.0, 11.0]
+    for m in (nema11, f623zz, gt2_16t, mgn7):
+        assert "[verified:" in m.EVIDENCE and "2026-12-05" in m.EVIDENCE
 
 
 def test_a_model_that_does_not_fit_the_manifests_box_is_refused():
@@ -142,3 +155,10 @@ def test_the_roller_and_its_pin_are_their_datasheet_sizes():
     from build123d import Cylinder
     assert (brg & Cylinder(mr52zz.ID / 2 - 0.01, 10)).volume < 1e-6          # the bore is open: the pin passes through
     assert "[verified:" in mr52zz.EVIDENCE and "[verified:" in dowel.EVIDENCE
+
+
+def test_the_display_has_the_makers_outline():
+    from bought import touch_display2 as TD
+    panel = TD.build()
+    assert panel.is_valid and len(panel.solids()) == 1 and _size(panel) == [TD.WIDTH, TD.DEPTH, TD.HEIGHT]
+    assert len(TD.holes()) == 4 and all(abs(x) < TD.WIDTH / 2 and 0 < z < TD.HEIGHT for x, z in TD.holes())
