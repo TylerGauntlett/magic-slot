@@ -1,0 +1,36 @@
+name: demo-datasheets
+# Reads makers' drawings that agent sessions cannot reach (PROTOCOL self-unblock ladder, rung 2; T-0151).
+# Downloads the PDFs named in the repo's evidence tags, renders every page to PNG and keeps them as an artifact,
+# and prints the text layer with its layout. Not a required check: nothing on the print path depends on it.
+on:
+  pull_request:
+    paths: [".github/workflows/demo-datasheets.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read:
+    name: render datasheet pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null
+      - name: Download and render
+        run: |
+          mkdir -p out
+          # Omron D2F, Cat. No. B036-E1-08 (cad/bought/d2f.py evidence tag)
+          curl -sSL --retry 3 -A "Mozilla/5.0" -o out/d2f.pdf https://www.farnell.com/datasheets/659393.pdf || true
+          for f in out/*.pdf; do
+            [ -s "$f" ] || continue
+            file "$f"; pdfinfo "$f" || true
+            b=$(basename "$f" .pdf)
+            pdftoppm -r 300 -png "$f" "out/$b"
+            pdftotext -layout "$f" "out/$b.txt" && cat "out/$b.txt"
+            pdfimages -list "$f" || true
+          done
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: datasheets
+          path: out/
