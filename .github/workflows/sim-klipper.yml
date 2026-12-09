@@ -43,6 +43,15 @@ jobs:
             -i simulation/klipper/timing.gcode -o $W/timing.serial -v -d $W/klipper/out/klipper.dict > $W/timing.log 2>&1 || true
           grep -vE '^DEBUG:' $W/timing.log | grep -E 'Config error|Internal error|Unknown command|Unhandled exception|Move out of range|shutdown' && exit 1
           cd simulation/twin && python3 check_klipper_clock.py ../klipper/.work/timing.log ../klipper/.work/klipper
+      - name: The carried-card travel rule's cost on Klipper's own clock (T-0122)
+        run: |
+          W=simulation/klipper/.work
+          rm -f /tmp/card-catalog-variables.cfg
+          python3 simulation/klipper/carry_clock.py gcode > $W/carry.gcode
+          $W/venv/bin/python $W/klipper/klippy/klippy.py simulation/klipper/config/printer-timing.cfg \
+            -i $W/carry.gcode -o $W/carry.serial -v -d $W/klipper/out/klipper.dict > $W/carry.log 2>&1
+          grep -vE '^DEBUG:' $W/carry.log | grep -E 'Config error|Internal error|Unknown command|Unhandled exception|Move out of range|shutdown|Error evaluating' && exit 1
+          python3 simulation/klipper/carry_clock.py check $W/carry.log
       - name: Show what Klipper sent to the controller
         if: always()
         run: |
