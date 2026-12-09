@@ -40,7 +40,7 @@ def offers(obj, out):
                 offers(v, out)
 
 
-def read(label, url):
+def read(label, url, want=None):
     status, page = fetch(url)
     print(f"=== {label} {url}\nstatus: {status}  bytes: {len(page)}")
     m = re.search(r"(?is)<title[^>]*>(.*?)</title>", page)
@@ -78,6 +78,13 @@ def read(label, url):
                 keep.append(ctx)
     for k in keep[:25]:
         print("line:", k[:280])
+    if want:  # a third field in the list: a regex for the lines this page must be searched for
+        rx = re.compile(want)
+        hits = [" | ".join(lines[max(0, i - 2): i + 3]) for i, l in enumerate(lines) if rx.search(l)]
+        for h in hits[:15]:
+            print("want:", h[:400])
+        for m in list(rx.finditer(page))[:8]:  # also in the raw page (prices held in scripts)
+            print("raw:", re.sub(r"\s+", " ", page[max(0, m.start() - 150): m.end() + 150]))
     print()
 
 
@@ -86,5 +93,5 @@ if __name__ == "__main__":
     for raw in open(sys.argv[1]):
         raw = raw.strip()
         if raw and not raw.startswith("#"):
-            label, url = raw.split(None, 1)
-            read(label, url)
+            label, url, *want = raw.split(None, 2)
+            read(label, url, want[0] if want else None)
