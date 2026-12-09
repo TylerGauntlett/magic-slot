@@ -28,6 +28,8 @@ jobs:
           python-version: "3.13"
       - name: Check the register and print each order's totals
         run: python3 lanes/bom/build_bom.py --check
+      - name: Test the parts-list change report (T-0119)
+        run: python3 -m unittest lanes/bom/test_build_bom.py -v
       - name: Show that the check fails on a stale bom.csv
         run: |
           sed -i '2s/,1,/,99,/' release/bom/bom.csv
