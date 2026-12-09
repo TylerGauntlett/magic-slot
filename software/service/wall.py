@@ -63,6 +63,11 @@ def pocket_id(column: int, k: int, row: int, level: int) -> int:
     return POSITIONS_PER_COLUMN * column + POCKET_COLS * ROWS * level + POCKET_COLS * row + k + 1
 
 
+def level_of(pocket: int) -> int:
+    """The level (0 bottom) of a pocket numbered by column."""
+    return (pocket - 1) % POSITIONS_PER_COLUMN // (POCKET_COLS * ROWS)
+
+
 def column_pockets(column: int) -> list[int]:
     return [pocket_id(column, k, row, level) for level in range(LEVELS) for row in range(ROWS) for k in range(POCKET_COLS)]
 

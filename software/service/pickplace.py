@@ -359,6 +359,9 @@ class Machine:
             self.wall_error, self.wall_known = motion.text(err), False
             self._fault("wall_count")
             return
+        for c in self.wall_notice["added"]:                      # a new column's floors: the drawing's until calibrated
+            for pocket in set(wall.column_pockets(c)) - set(self.floors.z):
+                self.floors.set(pocket, motion.nominal_floor_z(wall.level_of(pocket), False))
         self.wall_travel, self.wall_known, self.wall_error = travel, True, None
         self._go("IDLE", "wall_counted")
 
