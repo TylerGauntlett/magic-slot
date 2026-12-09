@@ -43,3 +43,7 @@ Next family of ADR-0026 (N2 in the demo report's table): the belt drives, 4 part
 ## Amendment (R-20261205-2131-synth, 2026-12-05)
 
 **The track belt is gone (ADR-0027, merged):** the track is driven by a printed rack and a bought pinion on a motor riding the cart, whose place is open (T-0166). Do not draw the track belt, its pulley or the cap idler; draw the lift and the other drives. **The reach drive changes too** (ADR-0016 Amendment 3: a NEMA 11, a 16-tooth pulley, an L-shaped loop), and cad draws it in T-0168: leave the reach belt out of this task. The switch drawing and the clicked-lever work are unchanged; Amendment 4 (T-0069) and T-0165 both rest on the D2F operating-point datum this task reads, so state it with its page.
+
+## Amendment (R-20261209-0410-synth, 2026-12-09)
+
+- **T-0168 has merged:** the reach belt is drawn as the L loop round three idler pairs and a 16-tooth pulley on the NEMA 11, so the reach drive is done; this task's belt work is what is left. The placeholder `track_idler` lies 4.0 mm in the NEMA 11's path along the track: remove it with the track belt (the track is a rack and pinion now). The page turns the reach shaft by 40 mm a turn until fw sets 32 (T-0201).

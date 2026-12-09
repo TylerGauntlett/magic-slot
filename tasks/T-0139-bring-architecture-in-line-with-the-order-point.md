@@ -3,7 +3,7 @@ id: T-0139
 title: Bring the architecture's build stages and ADR-0014 in line with the one order, and close three index rows
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

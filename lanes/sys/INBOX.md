@@ -80,3 +80,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0094: conflict 17's remainder and the README's count ('five' lists six) → T-0198, T-0200 → see `lanes/mech/findings/T-0094.md`
 - from review of T-0097: the cost floor is not a floor; two tag forms; conflicts 17, 18 open: **T-0200**; workflow trigger paths: **T-0199**; a repo-wide evidence-tag check (proposed) → see `sync/runs/R-20261206-1016-synth.md`
 - from T-0144: the machine is 268 mm deep at the tower (the screen 21 mm proud), 247 at the bins; the architecture says about 18 (fold into T-0200) → see `lanes/cad/findings/T-0144.md`
+- from T-0139 (own lane, review): merged; ADR-0014 decisions 4 and 8 still speak of orders awaiting approval, the PHASES sentence order, row 10's tag and second test (T-0200 amended); rows 17 and 18 stay with T-0200 → see `lanes/sys/findings/T-0139.md`
+- from T-0168: cad allocates the mast cap's and root block's part numbers (T-0202) and will propose the ADR-0012 rows → see `lanes/cad/findings/T-0168.md`
