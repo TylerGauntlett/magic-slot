@@ -3,13 +3,13 @@ id: T-0135
 title: Put bought parts and the retriever's drawn parts into the collision sweep
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0112]
 needs: none
 outputs: [simulation/blueprint/collide.py, simulation/blueprint/test_collide.py, .github/workflows/demo.yml, lanes/demo/findings/T-0135.md]
-claimed_by:
+claimed_by: R-20261209-1507-worker-T-0135
 ---
 
 ## Goal
