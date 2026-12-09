@@ -3,7 +3,7 @@ id: T-0182
 title: Draw the trays and the input/output bin as ADR-0016 Amendment 4 now places them: lip, magnet seats, hidden switch, grub-screw nose
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

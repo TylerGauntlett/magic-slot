@@ -3,7 +3,7 @@ id: T-0215
 title: Make the order-point script fail closed, and prove its dispatch path on main
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []
