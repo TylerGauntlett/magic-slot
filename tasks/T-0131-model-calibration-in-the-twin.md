@@ -3,13 +3,13 @@ id: T-0131
 title: Model calibration in the twin: lead-in slopes, bin placement errors and the two calibration commands
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0128, T-0104]
 needs: none
 outputs: [simulation/twin/, lanes/sim/findings/T-0131.md]
-claimed_by:
+claimed_by: R-20261209-0724-worker-T-0131
 ---
 
 ## Goal
