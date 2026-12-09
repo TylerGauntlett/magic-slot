@@ -8,7 +8,7 @@ priority: 2
 depends_on: [T-0086]
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/RECORD.md, lanes/bom/findings/T-0102.md]
-claimed_by: R-20261209-0438-worker
+claimed_by: R-20261209-0438-worker-T-0102
 ---
 
 ## Goal
