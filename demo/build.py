@@ -428,6 +428,14 @@ def assembly(folder: Path = ASSEMBLY_DIR, comps: dict | None = None) -> tuple[di
         if model and (part["kind"] != "bought" or part["mesh"] is None or not TAG.search(model.get("evidence", ""))
                       or not (ROOT / model.get("file", "?")).is_file()):
             problems.append(f"part {name} has a model block but is not a bought part with a mesh, a source file and tagged dimensions")
+        face = (model or {}).get("face")              # a part that shows something (the screen, T-0145): on one face of its box
+        if face:
+            env, c, n = model["envelope_mm"], face.get("centre_mm", []), face.get("normal", [])
+            on = [k for k in range(3) if n and n[k]]
+            if (len(c) != 3 or len(face.get("size_mm", [])) != 2 or len(on) != 1 or not TAG.search(face.get("evidence", ""))
+                    or abs(c[on[0]] - (0 if n[on[0]] < 0 else env[on[0]])) > TOL_MM
+                    or any(not 0 <= c[k] <= env[k] for k in range(3))):
+                problems.append(f"part {name}: its model's face is not a tagged area on one face of the model's box")
         if model and part.get("mesh_bytes", 0) > MODEL_MAX_BYTES:
             problems.append(f"part {name}: its model's mesh is {part['mesh_bytes']} bytes, over the {MODEL_MAX_BYTES} a bought part may take (ADR-0026 decision 6)")
         if part["mesh"] is None:
