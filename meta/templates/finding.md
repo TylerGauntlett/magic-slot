@@ -1,6 +1,6 @@
 # Finding: T-0000 — title
 
-Run: R-YYYYMMDD-HHMM-worker · Lane: xxx
+Run: R-YYYYMMDD-HHMM-worker-T-nnnn (the run id `lock.py pick` printed) · Lane: xxx
 
 ## Result
 

@@ -12,6 +12,9 @@ name: run lock
 # (`meta/lock.py stale`, read from the default branch) does not hold: PROTOCOL has the new run close it
 # first, and if that close comes after the new claim (or a run on older instructions skips it) the new
 # claim stands (T-0107).
+# A STALE worker claim holds neither its lane nor a worker place either (T-0211, ADR-0028): it is an orphan
+# that `lock-sweep.yml` relabels `orphaned` within 30 min, and the next run adopts it. An orphan still names
+# its task, so a fresh claim of that task is closed: the run should have adopted the orphan.
 # The oldest claim wins; a newer one is closed with a comment naming the holder.
 #
 # `pull_request`, not `pull_request_target`: since 2026-12-04 every `pull_request_target` run of this file
@@ -113,10 +116,18 @@ jobs:
           fi
 
           older=$(jq -c '[.[] | select(.labels | index("in-progress"))]' <<<"$open")
-          count=$(jq length <<<"$older")
+          count=0
+          first=""
           while read -r row; do
             [ -n "$row" ] || continue
             n=$(jq -r .number <<<"$row")
+            # `lock.py stale` exits 0 only for STALE; anything else (live, an old default branch, an API error) holds.
+            if python3 meta/lock.py stale "$n" worker; then
+              echo "#$n is STALE and holds nothing (ADR-0028)"
+              continue
+            fi
+            count=$((count + 1))
+            [ -n "$first" ] || first=$n
             lane=$(lane_of "$(task_of "$(jq -r .title <<<"$row")")")
             if [ -n "$my_lane" ] && [ "$lane" = "$my_lane" ]; then
               refuse "$n" "#$n is an older open \`in-progress\` pull request in lane \`$my_lane\`; one worker per lane"
@@ -124,7 +135,6 @@ jobs:
           done < <(jq -c '.[]' <<<"$older")
 
           if [ "$count" -ge "$max" ]; then
-            first=$(jq -r '.[0].number' <<<"$older")
             refuse "$first" "$count workers are already running and the cap is $max (meta/limits.json)"
           fi
           echo "#$NUMBER holds the lock for lane ${my_lane:-unknown}"

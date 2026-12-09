@@ -3,13 +3,13 @@ id: T-0211
 title: Let `pick` and the run-lock workflow pass over a stale worker claim, and settle the revived lock
 lane: qa
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [meta/lock.py, meta/test_lock.py, .github/workflows/run-lock.yml, meta/PROTOCOL.md, meta/templates/finding.md, lanes/qa/findings/T-0211.md]
-claimed_by:
+outputs: [meta/lock.py, meta/test_lock.py, meta/limits.json, .github/workflows/run-lock.yml, .github/workflows/lock-sweep.yml, .github/workflows/branch-cleanup.yml, meta/PROTOCOL.md, meta/templates/finding.md, docs/decisions/ADR-0028-resumable-runs.md, lanes/qa/findings/T-0211.md]
+claimed_by: R-20261209-1428-assist
 ---
 
 ## Goal
@@ -24,11 +24,15 @@ T-0107 made the workflow tolerate a new synthesizer claim over a STALE one. Work
 
 ## Acceptance criteria
 
-- [ ] `lock.py pick`, `capacity` and `mine` treat a STALE worker claim (6 h, or 2 h on its claim commit alone) as not holding its lane, its task or a worker place; the workflow does the same through `lock.py stale`. Tests for each, with a mutation that turns them red.
-- [ ] A lock that went stale and was passed over cannot become live again by pushing: stated as a rule in `lock.py` (for both roles), tested.
-- [ ] `branch-cleanup.yml` deletes only after merge to `main`, or the finding says why running before review is kept.
-- [ ] PROTOCOL's lock section and step 0 agree with the code in one reading; `meta/templates/finding.md` line 3 shows the run-id form `pick` prints; ADR-0009 and ADR-0010 get a dated line each.
-- [ ] `python3 meta/test_lock.py` and the `board` workflow are green. Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls.
+- [x] `lock.py pick`, `capacity` and `mine` treat a STALE worker claim (6 h, or 2 h on its claim commit alone) as not holding its lane, its task or a worker place; the workflow does the same through `lock.py stale`. Tests for each, with a mutation that turns them red.
+- [x] A lock that went stale and was passed over cannot become live again by pushing: stated as a rule in `lock.py` (for both roles), tested.
+- [x] `branch-cleanup.yml` deletes only after merge to `main`, or the finding says why running before review is kept.
+- [x] PROTOCOL's lock section and step 0 agree with the code in one reading; `meta/templates/finding.md` line 3 shows the run-id form `pick` prints; ADR-0009 and ADR-0010 get a dated line each.
+- [x] `python3 meta/test_lock.py` and the `board` workflow are green. Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls.
+
+## Widened 2026-12-09 (Tyler, human-assist)
+
+Tyler asked for runs that survive usage caps and timeouts and resume on the next run. Done in the same pull request: ADR-0028 (orphan → adopt, Resume block, lock sweep on Actions, park, split after two deaths).
 
 ## Out of scope
 

@@ -61,3 +61,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0116 (proposed, two tasks): render the guide pictures to spec (1200 × 900 PNG, at most 250 KB, no words); build the guide pages with print CSS in the `demo` workflow → see `lanes/docs/findings/T-0116.md`
 - from T-0115 (proposed): the first render list is 13 pictures → see `lanes/docs/findings/T-0115.md`
 - from T-0187: labels updated in that PR; the blueprint is 148 instances of 72 parts
+- from T-0129: `collide.py` `ceiling_b()` uses the cup switch's 1.5 mm for the lift's trip; should be 1.0 + 0.20, home row 0.70 mm (T-0135 amended) → see `lanes/fw/findings/T-0129.md`
+- from T-0120: the numbers panel now reads one order, O-003, and `none` for owned rows; no change needed → see `lanes/bom/findings/T-0120.md`

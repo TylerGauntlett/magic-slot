@@ -3,13 +3,13 @@ id: T-0120
 title: Fold every parts list into the one order Tyler places at the order point
 lane: bom
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0102, T-0118]
 needs: none
 outputs: [human/orders/, lanes/bom/build_bom.py, lanes/bom/RECORD.md, lanes/bom/findings/T-0120.md]
-claimed_by:
+claimed_by: R-20261209-0710-worker-T-0120
 ---
 
 ## Goal
