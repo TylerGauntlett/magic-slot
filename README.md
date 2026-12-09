@@ -33,7 +33,8 @@ datasheets (ADR-0026): the rails and the motors so far, with shafts that turn as
 
 This repo is both the project and the system that builds it. Work is split into lanes and done by short agent
 sessions that coordinate through files here. Agents decide on best judgement and keep going; Tyler reviews the demo
-and the lane reports, approves orders and does the bench work.
+and the lane reports, does the bench work, and places one order for every bought part once the design is
+integration tested and the plans are final (ADR-0023); nothing waits on him before then.
 
 - **Where things stand:** [`sync/DIGEST.md`](sync/DIGEST.md) and [`BOARD.md`](BOARD.md)
 - **Tyler's page:** [`human/REVIEW.md`](human/REVIEW.md), [`human/GATES.md`](human/GATES.md)

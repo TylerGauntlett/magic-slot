@@ -199,14 +199,22 @@ between lanes and who settles each.
 
 ## 5. Build stages (map to phases)
 
-0. **Nothing to buy** (now): measure real cards (B-004); print a tolerance coupon (B-003).
-1. **Recognition bench** (F3, B-001): Pi, camera, lights, software, hand-held cards. No mechanics. Order O-001.
-2. **Pick rig** (F3, B-002). Stage 1: the cup on a hand-held handle, 100 picks (O-001). Stage 2: the head on the
-   real lift over one pocket, 500 cycles (order O-002, not yet written). If a cup cannot lift exactly one card, the
-   fallback is a roller feeder per pocket (ADR-0001, option D), which changes the pockets.
-3. **MVP** (F4): the first build above, as the starter plus one add-on column (R12), so the first build proves
-   the joint, the rails meeting and the column count. Six bins, three bases, the tower and cap, three joint frames,
-   one two-level mast. 29 storage pockets, about 2,900 cards when full **[assumed]**.
+*Rewritten 2026-12-06 by T-0139 to match `meta/PHASES.md` and ADR-0023: one order for every bought part, placed by
+Tyler at the order point (G3); bench tests with bought parts come after it, in F4.*
+
+0. **Nothing to buy** (any time): measure real cards (B-004); print a tolerance coupon (B-003); test the shelf
+   joint (B-005).
+1. **Integrated without hardware** (F3, ends at G3, the order point): every part designed and drawn at its real
+   size, the hardware gate green at one commit, one parts list for the machine and both bench tests with prices
+   under 30 days old, the guides at draft (ADR-0023, OP-1 to OP-14). Nothing is bought before it.
+2. **Order, then bench first** (F4): Tyler places the one order. On delivery, the **recognition bench** (B-001: Pi,
+   camera, lights, software, hand-held cards, no mechanics) and the **pick rig** (B-002 stage 1: the cup on a
+   hand-held handle, 100 picks; stage 2: the head on the real lift over one pocket, 500 cycles). If a cup cannot
+   lift exactly one card, the fallback is a roller feeder per pocket (ADR-0001, option D), which changes the
+   pockets; a redesign that changes bought parts gets a supplementary parts list (ADR-0023 decision 7).
+3. **MVP** (F4, Tyler's G4): the first build above, as the starter plus one add-on column (R12), so the first build
+   proves the joint, the rails meeting and the column count. Six bins, three bases, the tower and cap, three joint
+   frames, one two-level mast. 29 storage pockets, about 2,900 cards when full **[assumed]**.
 4. **Expansion** (after release): a second add-on column brings 41 storage pockets, 4,100 cards full and about
    3,485 at 85 % fill **[derived from assumed]**. The 4,000-card target (R6) is met only with every pocket full;
    a fifth column would need a different cable stowage (ADR-0027 section 4). Growing upward is out of scope (O-5).
