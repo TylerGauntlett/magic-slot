@@ -3,13 +3,13 @@ id: T-0146
 title: Add the screen's load to the recognition bench test, and three rail readings to a no-purchase bench request
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [human/bench/, lanes/qa/thresholds.md, lanes/qa/findings/T-0146.md]
-claimed_by:
+claimed_by: R-20261209-1645-worker-T-0146
 ---
 
 ## Goal
