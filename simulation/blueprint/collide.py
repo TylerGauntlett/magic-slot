@@ -587,8 +587,8 @@ def check(segs: list[Seg], processes: int | None = None) -> Result:
 
         def note(s, j):
             gap, tag = cache[j][1], cache[j][2]
-            if gap is None:
-                return
+            if gap is None or (cache[j][0] and all((body_ident(j[0]), t) in ACCEPTED for t, _ in cache[j][0])):
+                return                                # an accepted exception is listed on its own, not as a clearance
             key = (s.cls, j[0])
             if gap < res.per_envelope.get(key, (math.inf,))[0]:
                 res.per_envelope[key] = (gap, tag, s.label, s.source)
