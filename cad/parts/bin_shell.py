@@ -114,6 +114,8 @@ RAIL_END_GAP = (NX * W + TOWER + CAP - 2 * SHELL - RAIL_LEN) / 2   # 6.0 mm from
 SOCKET_WALL = 2.0             # mm ledge under the rail, web in front of it, pad behind it (B3)
 STOP_T = {"tower": RAIL_END_GAP, "cap": RAIL_END_GAP - 2.0}   # mm stop blocks: the tower end is the datum (rail pushed against it);
                               # the cap's leaves 2.0 mm for a cut 1.5 mm out and for the shell growing 0.36 mm more per 10 K (B3)
+CAP_WEB_X0 = 670.0            # mm (wall frame) the cap socket's front web starts here, not at the socket's inner end: at the
+                              # last column the reach pulley reaches x 667.1 at band height (ADR-0016 Amendment 3, C3; T-0168)
 SNAP_FROM_STOP = (10.0, 30.0) # mm where along a socket the rib and snap stand, measured from the stop's face (B5)
 GUSSET = 16.0                 # mm the tower socket's printing gusset: 45 degrees under the front web, from the outer wall. It ends
                               # 16 mm in, well short of where the lift screw passes (x 23 mm in, z up to 176) with the mast in the well
@@ -384,8 +386,13 @@ def _rail_socket(end):
     x_stop = x_in + STOP_T[end]
     y_f, y_b = GUIDE_Y - RAIL / 2, GUIDE_Y + RAIL / 2   # 219, 239: the rail's front and back faces
     w, top = SOCKET_WALL, H - 2.0                   # web and pad end 2 mm under the lid, which lies on the rail
-    s = box(x_in, x1, y_f - w, Y_BACK, z_r - w, z_r)                    # ledge, bridging 20 mm between web and pad
-    s += box(x_in, x1, y_f - w, y_f, z_r, top)                          # front web
+    if end == "tower":
+        s = box(x_in, x1, y_f - w, Y_BACK, z_r - w, z_r)                # ledge, bridging 20 mm between web and pad
+        s += box(x_in, x1, y_f - w, y_f, z_r, top)                      # front web
+    else:                                                               # the cap's web, and the ledge under it, are shorter:
+        web_x1 = P.BLOCKS_WIDE * W + CAP - CAP_WEB_X0                   # 25 mm from the end wall (Amendment 3, C3)
+        s = box(x_in, x1, y_f, Y_BACK, z_r - w, z_r)
+        s += box(x_in, web_x1, y_f - w, y_f, z_r - w, top)
     s += box(x_in, x1, y_b, Y_BACK, z_r, top)                           # rear pad: the rail's back bears on it
     s += box(x_in, x_stop, y_f, y_b, z_r, top)                          # stop
     for part in _rail_seat(x_stop + SNAP_FROM_STOP[0], x_stop + SNAP_FROM_STOP[1], GUIDE_Y, z_r, up=1):

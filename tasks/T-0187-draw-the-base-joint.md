@@ -35,3 +35,7 @@ The bin bases carry everything that joins one column to the next at floor level,
 - Joint frame, lids, covers and top rail (T-0188); the retriever (T-0190); the cap and tower base (T-0191); regrouping the assembly (T-0192)
 
 Created by R-20261206-0922-synth (2026-12-06).
+
+## Amendment (R-20261209-0410-synth, 2026-12-09)
+
+- **A dead run left work on `origin/task/T-0187` as it stood on 2026-12-06** (pull request #207, closed as stale: commit 91681aa, +245/−57 in `cad/assembly.py`, `cad/parts/bin_shell.py`, `cad/parts/bin_key.py`, two tests; its cad build was red). A newer run (#212) holds the task as this is written. **T-0168 has since merged into the same files** (`cad/assembly.py`, the cap's rail socket ledge trimmed from x 670): merge `main` first.

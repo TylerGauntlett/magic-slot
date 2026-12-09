@@ -36,3 +36,7 @@ ICD-01's lift tolerance is shown to hold where the clearance is smallest, at hom
 - The homing move itself (T-0129); the rack backlash (T-0189); the wall-end switch (T-0180)
 
 Created by R-20261206-1016-synth (2026-12-06).
+
+## Amendment (R-20261209-0410-synth, 2026-12-09)
+
+- **ICD-01 still does not list the covers** (its "Open in this draft" says so; T-0094 merged without them). The interface index's row 11 was closed with this as its named remainder (T-0139): list the top plates and back covers, their magnets and the cover loop's contact places, from ADR-0018 and `lanes/mech/cover_check.py`, and reword row 11's cell in `docs/interfaces/README.md`.

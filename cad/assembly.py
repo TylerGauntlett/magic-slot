@@ -179,12 +179,14 @@ RETRIEVER = {
     "lift plate": ("lift_carriage", "printed", "lift plate on V-wheels on the mast's front face"),
     "lift wheels, left": ("lift_wheels_left", "bought", "V-wheels on the mast's left face"),
     "lift wheels, right": ("lift_wheels_right", "bought", "V-wheels on the mast's right face"),
-    "reach motor": ("reach_motor", "bought", "NEMA 17 riding the lift, right of the mast; drives the head along the beam"),
-    "reach motor mount": ("reach_motor_mount", "printed", "bracket from the lift plate to the reach motor"),
+    "reach motor": ("reach_motor", "bought", "NEMA 11 (11HS20-0674S) riding the lift beside the plate on the cap side, shaft up; "
+                                             "drives the head along the beam (ADR-0016 Amendment 3, C3)"),
+    "reach motor mount": ("reach_motor_mount", "printed", "bracket from the lift plate's side to the reach motor's body (not drawn: T-0168 finding)"),
     "lift nut arm": ("lift_nut_arm", "printed", "arm from the lift plate to the T8 nut on the screw"),
-    "beam band": ("beam", "bought", "fixed beam over the pockets with its guide and the reach belt, inside the 15 mm band "
-                                    "(a 40 x 5 steel flat or two 8 mm rods; finding T-0068 item 1 for the drive)"),
-    "beam root clamp": ("beam_root", "printed", "clamp joining the beam to the lift plate; the reach belt turns here"),
+    # the reach guide and drive (ADR-0016 Amendment 3), drawn by parts/beam_root.py (T-0168): these five envelopes are filled
+    # by the drawn pieces in REACH below and get no box of their own
+    "beam band": (None, None, None), "beam root clamp": (None, None, None), "reach drive": (None, None, None),
+    "beam root block": (None, None, None), "reach pulley": (None, None, None),
     "head": ("pick_head", "printed", "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it)"),
 }
 # The head is drawn (T-0060): parts/pick_head.py draws its pieces and checks them inside the envelope "head", which
@@ -198,6 +200,26 @@ HEAD = {
                         "the carriage and clamps the reach belt's inner strand, both in the band under the flat"),
     "peel_post_left": ("peel_post_2", "peel_post_2", "P-004 peel post, the 2 mm variant (1 and 3 mm are the bench's other two)"),
     "peel_post_right": ("peel_post_2", "peel_post_2", None),
+}
+# The reach guide and drive (T-0168): piece in beam_root.in_place() -> (manifest part, kind, bought model module or None, note).
+# Pieces of one shape share a part. The carriage rides with the head; every other piece rides the lift.
+REACH = {
+    "beam": ("beam", "bought", None, "the beam: 3/32 x 1-1/4 in (2.381 x 31.75 mm) ground O-1 steel flat, y 18.5 to 210, screwed to "
+                                     "the root block from y 180 back; the rail hangs under it (ADR-0016 Amendment 3, C1)"),
+    "reach_shim": ("reach_shim", "bought", None, "0.5 mm steel shim strip between rail and flat: the idlers' 8.5 mm under the flat"),
+    "reach_rail": ("reach_rail", "bought", "mgn7", "LDO MGN7H-1R-150 rail, 150 mm, hung upside down at x -4.5 from the cup's axis"),
+    "reach_carriage": ("reach_carriage", "bought", "mgn7", "its MGN7H carriage, preload Z1; the head's mount plate is bolted to its face"),
+    "beam_root": ("beam_root", "printed", None, "P-026 (proposed) root block: two columns carry the flat in the band; its body stands in "
+                                                "front of the lift plate and hooks over its top; bosses carry the corner idlers"),
+    "reach_idler_tip": ("reach_idler", "bought", "f623zz", "idler: two F623ZZ back to back on a 3 mm pin pressed through the flat"),
+    "reach_idler_corner_outer": ("reach_idler", "bought", "f623zz", None),
+    "reach_idler_corner_inner": ("reach_idler", "bought", "f623zz", None),
+    "reach_pin_tip": ("reach_pin_tip", "bought", "dowel", "3 x 10 mm dowel pin: the tip idler's axle, pressed into the flat"),
+    "reach_pin_corner_outer": ("reach_pin_corner", "bought", "dowel", "3 x 16 mm dowel pin: a corner idler's axle, in the root block's boss"),
+    "reach_pin_corner_inner": ("reach_pin_corner", "bought", "dowel", None),
+    "reach_pulley": ("reach_pulley", "bought", "gt2_16t", "GT2 16-tooth pulley, 5 mm bore, on the NEMA 11's shaft"),
+    "reach_belt": ("reach_belt", "bought", None, "6 mm GT2 belt, the L-shaped loop: along the beam, round the tip idler, turned 90 "
+                                                 "degrees at the root by the two corner idlers to the pulley; the head clamps its inner strand"),
 }
 RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
 # What rides the top guide rail (ADR-0016 Amendment 2, drawn by T-0147) is drawn as itself, not as its two envelopes:
@@ -267,7 +289,11 @@ def _retriever(P):
         if env == "head":
             _head(bx, parts, instances, solids)
             continue
+        if env == "beam band":
+            _reach(R, bx, cup_y, parts, instances, solids)
         name, kind, note = RETRIEVER[env]
+        if name is None:
+            continue
         lo, hi = [_r(v) for v in (bx[0], bx[2], bx[4])], [_r(v) for v in (bx[1], bx[3], bx[5])]
         size = [_r(h - l) for l, h in zip(lo, hi)]
         solids[name] = _shell().box(0.0, size[0], 0.0, size[1], 0.0, size[2])
@@ -277,6 +303,36 @@ def _retriever(P):
         instances.append({"id": name, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": RIDES[group]})
     return parts, instances, solids
+
+
+def _reach(R, beam_bx, cup_y, parts, instances, solids):
+    """The drawn reach guide and drive (T-0168) where the envelope "beam band" stands: mast at its centre, b at its base."""
+    import beam_root as BR
+    from bought import _model, dowel, f623zz, gt2_16t, mgn7
+    from build123d import Pos
+    x, b = (beam_bx[0] + beam_bx[1]) / 2, beam_bx[4]
+    models = {
+        "mgn7": lambda piece: _model("MGN7H miniature rail and carriage, LDO MGN7H-1R-150 (Z1)", "mgn7", None, mgn7.EVIDENCE,
+                                     mgn7.RAIL_ENVELOPE if piece == "reach_rail" else mgn7.BLOCK_ENVELOPE, mgn7.COLOUR),
+        "f623zz": lambda piece: _model("Idler: two F623ZZ flanged bearings", "f623zz", None, f623zz.EVIDENCE, f623zz.ENVELOPE, f623zz.COLOUR),
+        "gt2_16t": lambda piece: _model("GT2 pulley, 16 teeth, 5 mm bore", "gt2_16t", None, gt2_16t.EVIDENCE, gt2_16t.ENVELOPE, gt2_16t.COLOUR),
+        "dowel": lambda piece: _model("Dowel pin 3 mm, DIN 6325 / ISO 8734A", "dowel", None,
+                                      "3 mm across [verified: the F623ZZ's bore, via f623zz.py]; lengths 10 and 16 mm [assumed]: no page read "
+                                      "(T-0168)", (3.0, 3.0, BR.TIP_PIN_L if "tip" in piece else BR.CORNER_PIN_L), dowel.COLOUR),
+    }
+    for piece, placed in BR.in_place(x, b, cup_y).items():
+        name, kind, module, note = REACH[piece]
+        lo = _bbox(placed)[0]
+        if name not in parts:
+            local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+            solids[name] = local
+            parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb",
+                           "print_file": "beam_root.stl" if kind == "printed" else None,
+                           "source": "cad/parts/beam_root.py", "bbox_mm": _bbox(local), "note": note}
+            if module:
+                parts[name]["model"] = models[module](piece)
+        instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": RIDES["head" if piece in BR.RIDES_HEAD else "lift"]})
 
 
 def _head(bx, parts, instances, solids):

@@ -36,3 +36,7 @@ The cart carries its own track drive in the CAD, so the sweep can show it crossi
 - The reach (T-0168); the cap and tower base (T-0191)
 
 Created by R-20261206-0922-synth (2026-12-06).
+
+## Amendment (R-20261209-0410-synth, 2026-12-09)
+
+- **T-0168 has merged:** the reach guide, NEMA 11, pulley, idlers and belt are drawn and the reach envelope replaced (`retriever_envelope` is 129.35 × 220.88 × 90). Build on it. The root block's plate bolts and the lift plate against the cart plate are T-0202 (cad) and T-0203 (mech).

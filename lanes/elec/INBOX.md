@@ -62,3 +62,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0144: the display's socket is drawn at (−60, −18, 70), the cable leaves the tower at x −91; 457 mm has 80 mm spare, 300 mm does not reach → see `lanes/cad/findings/T-0144.md`
 - from T-0097: eight untagged ICD-02 Tag cells (T-0179); RK-31 (no pre-wired switch sought) is yours (T-0194) → see `lanes/sys/findings/T-0097.md`
 - from review of T-0088 (#195, closed): **rework**, model fable: the 3 mm floor counted twice → see `tasks/T-0088-decide-the-photo-station-position.md`
+- from T-0099: ICD-02 section 2 should list dir, enable and UART pins per socket; the lift current is stated three ways (0.31, "per T-0052", 0.337); the Verification line is now `check_pins.py`; any ICD-02 edit re-runs the pin check (T-0179 amended) → see `lanes/fw/findings/T-0099.md`
+- from T-0122: the lift's `run_current` is whatever the pin file says (0.31, which Klipper sets as 0.306 A); top speed at that current is a bench question (T-0161 amended) → see `lanes/fw/findings/T-0122.md`
