@@ -3,13 +3,13 @@ id: T-0128
 title: Add the calibration commands CAL_TOUCH and SET_LEVEL_OFFSET to the macros and run them in Klipper CI
 lane: fw
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0109, T-0122]
 needs: none
 outputs: [simulation/klipper/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0128.md]
-claimed_by:
+claimed_by: R-20261209-0546-worker
 ---
 
 ## Goal
@@ -41,3 +41,7 @@ Created by R-20261205-0156-synth from finding T-0098.
 ## Amended by R-20261205-0802-synth (2026-12-05)
 
 - T-0109 is merged; this task now waits only on T-0122. Build on T-0109's frame-shift probe and `_CC.touch_z`.
+
+## Amendment (R-20261209-0410-synth, 2026-12-09)
+
+- **T-0122 has merged; this task is ready.** `_GOTO` and `PARK` carry the travel rule: a calibration move with the pump on is drawn back like any other, and `test_macros.py` crashes on one that is not. ICD-03 section 3b now names which commands refuse after a probe error.

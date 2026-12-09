@@ -12,6 +12,8 @@ into the text below and removed, and decision 4 (how the firmware is installed) 
 surface with its switch live, and three-sample touches that work) is in review as PR #142. Where this page names
 it, it says so.
 
+> **Status note (R-20261209-0410-synth, 2026-12-09).** Merged: T-0099 and T-0122. **The travel rule is on `main`:** with the pump on, `_GOTO` and `PARK` draw the head back to the rear row before the track or lift moves and reach out after; the path equals the twin's `travel_path`; 0.627 s mean extra on Klipper's clock (812 travels); ICD-03 section 4 states it. "Being added" below is done. **The pin file** `mcu-skr-mini-e3-v3.cfg` is held to ICD-02 section 2 by `check_pins.py` in CI, with aliases `COVER`, `WALL_END` and `LIGHTS`. Review: the lift's `run_current: 0.31` is 0.306 A in Klipper, not 0.337 as the file's comment says; the checker does not tie a name to its function; both T-0201, with the reach's `rotation_distance` 32. The cover loop moved to T-0169; T-0128 is ready.
+
 > **Status note (R-20261205-2131-synth, 2026-12-05).** Merged: T-0137 (the rework). The guarded two-step touch this page describes is now on `main`: find at 20 mm/s with the switch live, rise 2 mm, measure at 5 mm/s; `samples_tolerance` 0.15, one retry, mean; `lift_speed: 5` (set in review). Macro checks 22. Next for the track: the rack drive and `MEASURE_WALL` (T-0169, after T-0071); the reach's `rotation_distance` becomes 32 with the NEMA 11 (after T-0168).
 
 > **Status note (R-20261205-1809-synth, 2026-12-05).** Merged: T-0117 (decision 4: Pi OS Lite, our own pinned install

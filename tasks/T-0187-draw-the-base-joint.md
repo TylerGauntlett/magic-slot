@@ -3,13 +3,13 @@ id: T-0187
 title: Draw the base joint: pins, latch, cable lane, seam saddle and contact seat, and the track rail as pieces
 lane: cad
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/, demo/cad_positions.json, lanes/cad/findings/T-0187.md]
-claimed_by:
+claimed_by: R-20261209-0438-worker-T-0187
 ---
 
 ## Goal
@@ -35,3 +35,7 @@ The bin bases carry everything that joins one column to the next at floor level,
 - Joint frame, lids, covers and top rail (T-0188); the retriever (T-0190); the cap and tower base (T-0191); regrouping the assembly (T-0192)
 
 Created by R-20261206-0922-synth (2026-12-06).
+
+## Amendment (R-20261209-0410-synth, 2026-12-09)
+
+- **A dead run left work on `origin/task/T-0187` as it stood on 2026-12-06** (pull request #207, closed as stale: commit 91681aa, +245/−57 in `cad/assembly.py`, `cad/parts/bin_shell.py`, `cad/parts/bin_key.py`, two tests; its cad build was red). A newer run (#212) holds the task as this is written. **T-0168 has since merged into the same files** (`cad/assembly.py`, the cap's rail socket ledge trimmed from x 670): merge `main` first.
