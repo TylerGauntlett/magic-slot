@@ -1,0 +1,58 @@
+name: release checks
+# The first release checks (T-0114; lanes/qa/RECORD.md decision 3). On every pull request and every push to main, no
+# path filter: they read release/, human/bench/, tasks/, lanes/ and sync/runs/, and finish in seconds.
+#   - lanes/bom/build_bom.py --check   the parts register matches release/bom/bom.csv (also in `bom`, path-filtered)
+#   - lanes/docs/check_guides.py       the guides' step format (T-0115 closes its known gaps)
+#   - lanes/qa/release_checks.py       assumed values and unknown part IDs against a committed baseline; every task
+#                                      at review or done has its finding and run log, run ids unique; OP-8 to OP-11
+# A pull request runs this file as the pull request has it (`pull_request`, T-0078, C-104): a branch can weaken
+# the checks, the baseline or the exceptions in the same diff. Two guards: the step below fails if the baseline
+# rises against the base branch, and the reviewer reads any diff to this file or to release_checks.py.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  release:
+    name: release checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Parts register matches bom.csv
+        run: python3 lanes/bom/build_bom.py --check
+      - name: Guides are in the step format
+        run: python3 lanes/docs/check_guides.py
+      - name: Assumed values, unknown part IDs, task records, order point
+        run: python3 lanes/qa/release_checks.py
+      - name: The release checks catch what they claim to (scratch copy)
+        run: python3 lanes/qa/release_checks.py --test
+      - name: The baseline only goes down
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          def baseline(text):
+              m = re.search(r"^BASELINE = (\{.*\})$", text, re.M)
+              return eval(m.group(1), {}) if m else None
+          now = baseline(open("lanes/qa/release_checks.py").read())
+          old = subprocess.run(["git", "show", f"{os.environ['BASE']}:lanes/qa/release_checks.py"],
+                               capture_output=True, text=True)
+          before = baseline(old.stdout) if old.returncode == 0 else None
+          if before is None:
+              print("no baseline on the base branch yet; nothing to compare")
+              raise SystemExit(0)
+          up = {k: (before.get(k), v) for k, v in now.items() if before.get(k) is not None and v > before[k]}
+          print(f"baseline before {before}, now {now}")
+          if up:
+              raise SystemExit(f"::error::the release-check baseline rose: {up}; fix the release instead")
+          PY
