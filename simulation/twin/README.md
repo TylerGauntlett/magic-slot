@@ -222,7 +222,7 @@ print(c.suspect)                   # pockets the controller no longer trusts
 - Before its first `home()` the twin stands parked on the top level (where PARK and the idle rule leave it).
 - A second touch (`touch()` with the head down) finds the same surface with fresh noise; with the pump on and nothing held it
   does not pick, though a real 3 mm rise with the cup sealed would. The service touches twice before `grip()`, so it never asks.
-- **The wall as built** (T-0131): `Twin(build=build.ASSUMED, build_seed=n)` or `twin.build_with(...)` shifts, turns and
+- **The wall as built** (T-0131): `Twin(build=as_built.ASSUMED, build_seed=n)` or `twin.build_with(...)` shifts, turns and
   scales every bin, raises or lowers each level and bin, and gives every pocket wall its own lead-in and switch "give";
   ground truth in `twin.built` and `twin.misplaced`. Only `cal_touch` reads the lead-ins; `touch` still lands on the
   stack, at the bin's real height. Adding or removing a column keeps the pockets' places but draws their walls again.

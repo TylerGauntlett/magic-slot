@@ -9,7 +9,7 @@ section 4 (`wait`). It can inject six faults: a missed pick, a double pick, a ja
 mouth but stays on the cup, a tray that does not latch, and a cup switch that never trips. It can also lose power.
 
 Built, not drawn (T-0131): `Twin(build=...)` or `build_with()` puts the wall where a real one is (bins shifted, turned
-and scaled, levels high or low, every pocket wall with a 30-degree lead-in of its own; `build.py`), and `CAL_TOUCH`
+and scaled, levels high or low, every pocket wall with a 30-degree lead-in of its own; `as_built.py`), and `CAL_TOUCH`
 touches those lead-ins as ICD-03 section 6 says, so the calibration method can be run against it. Left out, the wall
 is the drawing and nothing touches differently from before.
 
@@ -39,7 +39,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
-import build as B
+import as_built as B
 import movetime as M
 import params as P
 
@@ -279,7 +279,7 @@ class Twin:
 
     def build_with(self, errors: B.BuildErrors, seed: int = 0) -> B.Built:
         """Make the wall the one a person built (T-0131): every bin shifted, turned and scaled, levels high or low, every
-        pocket wall its own lead-in, drawn from `seed` within `errors` (`build.py`; `B.ASSUMED` is calibration_sim's
+        pocket wall its own lead-in, drawn from `seed` within `errors` (`as_built.py`; `B.ASSUMED` is calibration_sim's
         range). Sets `misplaced` from it. The firmware knows none of it: its offsets are untouched."""
         self.built = B.build(self.wall, tuple(self.layout.trays), errors, seed)
         self.misplaced = dict(self.built.misplaced)
@@ -567,7 +567,7 @@ class Twin:
         does from travel height (find at `touch_fast`, rise `touch_back`, measure), bounded the same way. Returns the trip
         in ICD-03's Z_motion, as the firmware leaves it in `_CC.touch_z` (also `touch_z` here).
 
-        What it meets is the wall as built (`build.py`): the floor or the stack, a lead-in slope (where the switch trips
+        What it meets is the wall as built (`as_built.py`): the floor or the stack, a lead-in slope (where the switch trips
         `give` lower) or the land, at the bin's real height, with the touch noise of `Params.touch_noise_mm`.
 
         Refuses, in machine.cfg's order: `E_NOT_HOMED`; `E_UNKNOWN_POCKET` (not a pocket: the photo station's two grid
@@ -766,7 +766,7 @@ class Twin:
         return round(P.travel_z(level) + self.level_dz.get(level, 0.0), 6)
 
     def _bin_dz(self, pocket: Pocket) -> float:
-        """Ground truth: how far this pocket's bin (floor and wall tops) sits above the drawing (`build.py`)."""
+        """Ground truth: how far this pocket's bin (floor and wall tops) sits above the drawing (`as_built.py`)."""
         return self.built.bin_dz.get((pocket.column, pocket.level), self.built.level_dz.get(pocket.level, 0.0))
 
     def _landing(self, pocket: Pocket) -> float:

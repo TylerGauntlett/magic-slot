@@ -32,8 +32,6 @@ import math
 from dataclasses import dataclass, field
 from statistics import median
 
-import numpy as np
-
 import params as P
 import twin as T
 
@@ -261,6 +259,19 @@ class Job:
         return meas
 
 
+def _lstsq3(rows: list, b: list) -> list:
+    """Least squares for three unknowns by the normal equations (the sim twin job installs no numpy)."""
+    m = [[sum(r[i] * r[j] for r in rows) for j in range(3)] + [sum(r[i] * v for r, v in zip(rows, b))] for i in range(3)]
+    for i in range(3):                                  # Gauss-Jordan with partial pivoting
+        k = max(range(i, 3), key=lambda r: abs(m[r][i]))
+        m[i], m[k] = m[k], m[i]
+        for r in range(3):
+            if r != i:
+                f = m[r][i] / m[i][i]
+                m[r] = [a - f * c for a, c in zip(m[r], m[i])]
+    return [m[i][3] / m[i][i] for i in range(3)]
+
+
 def fit_bin(t: T.Twin, meas: dict):
     """Map drawn -> measured for one bin from its measured pockets: least-squares affine from three or more, a shift,
     turn and scale from two, a shift from one. Returns f(pocket_id) -> (dx, dy) for any grid position of the bin."""
@@ -284,13 +295,13 @@ def fit_bin(t: T.Twin, meas: dict):
             w = a * z + c
             return (w - z).real, (w - z).imag
         return two
-    A = np.array([[x, y, 1.0] for x, y, _ in pts])
-    cx, *_ = np.linalg.lstsq(A, np.array([x + d[0] for x, _, d in pts]), rcond=None)
-    cy, *_ = np.linalg.lstsq(A, np.array([y + d[1] for _, y, d in pts]), rcond=None)
+    rows = [(x, y, 1.0) for x, y, _ in pts]
+    cx = _lstsq3(rows, [x + d[0] for x, _, d in pts])
+    cy = _lstsq3(rows, [y + d[1] for _, y, d in pts])
 
     def many(p):
         x, y = drawn(p)
-        return float(cx @ [x, y, 1]) - x, float(cy @ [x, y, 1]) - y
+        return cx[0] * x + cx[1] * y + cx[2] - x, cy[0] * x + cy[1] * y + cy[2] - y
     return many
 
 
