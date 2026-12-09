@@ -164,10 +164,12 @@ class Pocket:
 
 def default_pockets(roles: dict[int, str] | None = None, capacity: int = P.POCKET_CAPACITY,
                     layout: P.Layout | None = None, with_station: bool = False, wall: P.Wall | None = None) -> list[Pocket]:
-    """The MVP wall: 9 columns x 2 rows x 2 levels = 36 grid positions, numbered from 1 as ICD-01 section 2 does.
+    """The MVP wall: 9 columns x 2 rows x 2 levels = 36 grid positions, numbered from 1 as ICD-01 section 2 does
+    (by column since T-0177).
 
     With a `wall` (ADR-0027, T-0163): that many columns (2 to 4: 24, 36 or 48 positions), numbered as it says. The
-    layout's ids are ICD-01's on the MVP and are renumbered for the wall (`Wall.layout`); the list is in id order.
+    layout's ids are ICD-01's, the same at every width (`Wall.layout` renumbers them only for the old row numbering);
+    the list is in id order.
 
     With a `layout`: its roles, its trays, and its two station positions left out, because they are not pockets
     (nothing can be stored or addressed there). `with_station=True` keeps them, with role "station", for drawing.
@@ -201,7 +203,7 @@ class Twin:
                  wall: P.Wall | None = None, columns: int | None = None, build: B.BuildErrors | None = None,
                  build_seed: int = 0):
         """`wall` (or just `columns`, numbered as `wall` or ICD-01 says) sets the width and numbering (ADR-0027, T-0163);
-        left out, the MVP as ICD-01 numbers it. A `layout` is given in ICD-01's MVP ids and renumbered for the wall.
+        left out, the MVP as ICD-01 numbers it, by column. A `layout` is given in ICD-01's ids, the same at every width.
         `build` (T-0131): the wall as built, its errors drawn from `build_seed` (`build_with`); left out, the drawing."""
         self.params = params or P.Params(faults=P.FaultRates())
         wall = wall or P.MVP_WALL
@@ -215,7 +217,7 @@ class Twin:
                 raise ValueError("bare pockets carry their own numbering: give a layout with a wall")
             else:
                 layout = P.Layout("custom", {p.pocket_id: p.role for p in pockets}, trays=tuple(p.pocket_id for p in pockets if p.tray))
-        self._icd01_layout = layout       # as given, in ICD-01's MVP ids: kept so the wall can change between runs
+        self._icd01_layout = layout       # as given, in ICD-01's ids: kept so the wall can change between runs
         self.layout = wall.layout(layout)
         self.pockets: dict[int, Pocket] = {p.pocket_id: p for p in (pockets or default_pockets(layout=layout, wall=wall))}
         self.rng = random.Random(self.params.seed)
@@ -341,7 +343,7 @@ class Twin:
         the cover loop opens, so the twin is not homed after; the service homes and runs `measure_wall`.
 
         The new grid positions get this wall's numbering. By column (ADR-0027) every existing pocket keeps its id and its
-        saved offset; by row (ICD-01 today) every pocket on the wall is renumbered and the firmware's saved offsets, kept
+        saved offset; by row (ICD-01 before T-0166) every pocket on the wall is renumbered and the firmware's saved offsets, kept
         by id, now point at other pockets: the reason the ADR numbers by column."""
         self._person_changes_wall(self.wall.columns + 1)
         new = P.Wall(self.wall.columns + 1, self.wall.numbering)

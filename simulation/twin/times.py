@@ -181,7 +181,7 @@ def main() -> None:
                                     (f"{FILL:.0%} full ({per} a pocket)", per, (0,), "bottom level only")):
         r = intake(n, levels=levels)
         if (n, levels) == (per, (0, 1)):
-            filing_by_row = r
+            filing_mvp = r
         out(f"| {label} | {where} | {clock(r['s'])} | {r['s'] / 100:.1f} s | {'within' if r['s'] <= FILING_TARGET_S else '**over**'} | "
             f"{split(r)} | {clock(r['s'] + r['find_saves_s'])} |\n")
 
@@ -208,14 +208,14 @@ def main() -> None:
         f"firmware did before T-0137. All `[derived from assumed]`.\n")
 
     out(f"\n## At each width of the wall (ADR-0027: a 2 x 2 starter plus up to two 1 x 2 columns)\n\n"
-        f"The same two jobs on walls numbered by column (ADR-0027 section 6), each {FILL:.0%} full ({per} a pocket), filing onto both "
+        f"The same two jobs at each width (pockets numbered by column, ICD-01 section 2), each {FILL:.0%} full ({per} a pocket), filing onto both "
         "levels and the deck pulled with both scratch pockets on the top level, seed 0. Every kept position (trays, scratch, "
         "station) is in column 0 at every width, so a wider wall only adds storage further from the tower. "
         "`MEASURE_WALL` is the proposed count at start-up: out to the cap's striker at the track's homing speed and back.\n\n"
         "| Columns | Storage pockets | Cards at 85 % | Filing 100 | Per card | Deck pull: moves | Deck pull: time | Per move | Level changes | `MEASURE_WALL` |\n"
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
     for n in range(P.COLUMNS_MIN, P.COLUMNS_MAX + 1):
-        wall = P.Wall(n, "column")
+        wall = P.Wall(n)
         f = intake(per, wall=wall)
         d = deck_pull(per, seed=0, wall=wall)
         if n == P.MVP_WALL.columns:
@@ -223,11 +223,15 @@ def main() -> None:
         out(f"| {n} | {d['pockets']} | {d['pockets'] * per} | {clock(f['s'])} | {f['s'] / 100:.1f} s | {d['moves']} | {clock(d['s'])} | "
             f"{d['s'] / d['moves']:.1f} s | {d['well_trips']} | {measure_s(wall):.0f} s |\n")
     (f, d), r = by_column, pulls[0]
-    out(f"\nAt three columns this is the machine of the tables above, numbered by column instead of by row: the same pockets "
-        f"and the same card moves, but both jobs break ties between pockets by id and the cards are loaded in id order, so "
-        f"the work is done in another order. Filing {clock(f['s'])} against {clock(filing_by_row['s'])} by row; the deck pull "
-        f"{clock(d['s'])} and {d['well_trips']} level changes against {clock(r['s'])} and {r['well_trips']}. "
-        "That difference is the planner's tie-break, not the wall. All `[derived from assumed]`.\n")
+    assert (f["s"], d["s"], d["moves"], d["well_trips"]) == (filing_mvp["s"], r["s"], r["moves"], r["well_trips"])   # one numbering, one machine
+    old = P.Wall(P.MVP_WALL.columns, "row")
+    f0, d0 = intake(per, wall=old), deck_pull(per, seed=0, wall=old)
+    out(f"\nThe three-column row is the machine of the tables above. Until T-0177 that machine was numbered row by row along "
+        f"the wall, and the same two jobs read {clock(f0['s'])} for the filing and {clock(d0['s'])} with {d0['well_trips']} level "
+        f"changes for the deck pull ({d0['moves']} moves), against {clock(f['s'])}, {clock(d['s'])} and {d['well_trips']} "
+        f"({d['moves']} moves) now: the same pockets in the same places, but both jobs break ties between pockets by id and "
+        f"the cards are loaded in id order, so the work is done in another order. That difference is the planner's "
+        f"tie-break, not the wall. All `[derived from assumed]`.\n")
 
     out("\n## The limits and waits behind these figures\n\n| Limit | Value (mm, s) | Evidence |\n| --- | --- | --- |\n")
     for name, tag in M.LIMIT_TAGS.items():
