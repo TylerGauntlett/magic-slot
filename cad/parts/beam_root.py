@@ -126,6 +126,7 @@ def root_block():
     blk += box(c1[0], c1[1], ROOT_Y0, c1[2], 0.0, UNDER_FLAT)                            # right column, ends at y 201
     blk += box(c0[0], c0[1], ROOT_Y_FRONT, PLATE_Y[0], ROOT_TOP, 0.0)                    # columns joined to the body behind 196
     blk += box(c1[0], c1[1], ROOT_Y_FRONT, c1[2], ROOT_TOP, 0.0)
+    blk += z_home_cradle()
     for cx, cy in (C_OUT, C_IN):                                                         # bosses under the corner idlers
         blk += Pos(cx, cy, ROOT_TOP) * Cylinder(BOSS_R, IDL_Z0 - WASHER - ROOT_TOP, align=_C)
         blk -= Pos(cx, cy, IDL_Z0 - CORNER_PIN_L / 2) * Cylinder(PIN_D / 2, CORNER_PIN_L / 2 + 0.01, align=_C)
@@ -134,6 +135,35 @@ def root_block():
     for x, z in PLATE_BOLTS:
         blk -= Pos(x, (ROOT_Y_FRONT + PLATE_Y[0]) / 2, z) * (Rot(90, 0, 0) * Cylinder(M3_CLEAR / 2, PLATE_Y[0] - ROOT_Y_FRONT + 0.02))
     return blk
+
+
+# The Z home switch's cradle (ADR-0020; placed by section_check.py part 14, T-0165; drawn by T-0182). The switch lies on its
+# side beside the flat, lever up, holes across x; the cradle is a floor under it from the left column out, and an outboard ear
+# with two upright slots. M2 screws go in from the flat's side (button heads in the 2 mm between the switch and the flat,
+# under the tube loop's leg), through the switch and the slots, into nuts outside the ear: loosen, slide the switch +-1.5 mm
+# in z until it trips 1.0 mm above travel height, tighten (section_check.py "Z home" rows).
+HS_X, HS_Y, HS_MID, HS_SLOT = S.HS_X, S.HS_Y, S.case_mid, S.HS_SLOT    # -23.7..-17.9, 181..193.8, b + 9.1, +-1.5 [section_check.py]
+HS_CASE_LOW = HS_MID - S.SW[1] / 2 - HS_SLOT                         # 4.35: the case's underside at its lowest setting
+HS_EAR_X = (R.ZHOME[0] + R.ZH_NUT, HS_X[0] - R.ZH_CLR)               # -25.9 to -23.8: the ear, outside the switch
+HS_SLOT_W = 2.4                                                      # mm M2 clearance [assumed: pick_head.py M2_CLEAR]
+HS_EAR_TOP = HS_MID + HS_SLOT + HS_SLOT_W / 2 + 1.5                  # 1.5 mm of ear over the slots' tops
+HS_FLOOR_TOP = HS_CASE_LOW - 0.3                                     # under the switch at its lowest setting
+
+
+def z_home_slots():
+    """The two upright slots through the ear, at the D2F's hole pitch along y about the case's centre."""
+    yc = sum(HS_Y) / 2
+    return [box(HS_EAR_X[0] - 0.01, HS_EAR_X[1] + 0.01, y - HS_SLOT_W / 2, y + HS_SLOT_W / 2,
+                HS_MID - HS_SLOT - HS_SLOT_W / 2, HS_MID + HS_SLOT + HS_SLOT_W / 2) for y in (yc - 3.25, yc + 3.25)]
+
+
+def z_home_cradle():
+    y0, y1 = S.ROOT_Y0 + 0.5, R.D
+    c = box(HS_EAR_X[0], COL_L[0], y0, y1, 0.0, HS_FLOOR_TOP)                          # floor, from the left column out
+    c += box(HS_EAR_X[0], HS_EAR_X[1], y0, y1, 0.0, HS_EAR_TOP)                        # ear
+    for slot in z_home_slots():
+        c -= slot
+    return c
 
 
 def idler(at):
@@ -217,7 +247,7 @@ def check(eps=0.01):
     b0 = 0.0
     fronts = (R.HEAD_Y[0], R.HEAD_Y[1])
     room = None
-    for name in ("beam band", "beam root clamp", "reach drive"):
+    for name in ("beam band", "beam root clamp", "reach drive", "z home switch"):
         bx = R.BAND_PARTS[name]
         room = R.solid(bx) if room is None else room + R.solid(bx)
     for name in ("beam root block", "reach pulley", "reach motor"):
@@ -266,6 +296,22 @@ def check(eps=0.01):
     pz1 = BELT_Z[1] + gt2_16t.FLANGE_T
     assert SHAFT_TOP <= pz1 + 1e-6 and SHAFT_TOP >= BELT_Z[1], "the shaft does not carry the pulley's teeth"
     out["belt_loop_mm"] = round(belt_length(), 1)
+    # 9. the Z home switch's cradle: the switch fits between floor, ear and the flat's edge at both ends of its slots, its holes
+    #    always inside the slots, and the button heads in the gap to the flat stay under the tube loop's leg (T-0182)
+    from bought import d2f
+    yc = sum(HS_Y) / 2
+    for dz in (-HS_SLOT, HS_SLOT):
+        case = box(HS_X[0], HS_X[1], HS_Y[0], HS_Y[1], HS_MID + dz - d2f.HEIGHT / 2, HS_MID + dz + d2f.HEIGHT / 2)
+        assert B._common(case, root_block()) < eps and B._common(case, flat()) < eps, f"the Z home switch at {dz:+} mm hits its cradle or the flat"
+        for y in (yc - 3.25, yc + 3.25):
+            hole = Pos(HS_EAR_X[0] - 1.0, y, HS_MID + dz) * (Rot(0, 90, 0) * Cylinder(d2f.HOLE_D / 2, HS_X[1] - HS_EAR_X[0] + 1.0, align=_C))
+            assert B._common(hole, root_block()) < eps, f"a Z home screw at {dz:+} mm is not in its slot"
+    head_x = HS_X[1] + 1.3                                                         # M2 button head 1.3 mm [assumed]
+    assert -FLAT_W / 2 - head_x >= 0.5, "the Z home screws' heads reach the flat's edge"
+    assert -(S.BEND_R["y"] + S.TUBE_OD / 2) - head_x >= S.GAP - 1e-9, "the Z home screws' heads come within 2 mm of the tube loop's leg"
+    out["z_home_heads_to_flat_and_tube_mm"] = [round(-FLAT_W / 2 - head_x, 2), round(-(S.BEND_R["y"] + S.TUBE_OD / 2) - head_x, 2)]
+    out["z_home_cradle_x_mm"] = [round(HS_EAR_X[0], 2), COL_L[0]]
+    out["z_home_slots_z_above_b_mm"] = [round(HS_MID - HS_SLOT - HS_SLOT_W / 2, 2), round(HS_MID + HS_SLOT + HS_SLOT_W / 2, 2)]
     rb = root_block()
     out["root_block_mm"] = [round(v, 2) for v in (rb.bounding_box().size.X, rb.bounding_box().size.Y, rb.bounding_box().size.Z)]
     out["root_block_cm3"] = round(rb.volume / 1000, 2)

@@ -41,13 +41,35 @@ from pathlib import Path
 from build123d import Axis, Box, Plane, Polygon, Pos, Rectangle, SlotOverall, extrude, loft
 
 _HERE = Path(__file__).resolve().parent
-for _p in (_HERE, _HERE.parents[1] / "simulation" / "twin"):
+for _p in (_HERE, _HERE.parent, _HERE.parents[1] / "simulation" / "twin"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 import params as P          # noqa: E402  simulation/twin/params.py: the twin's numbers, the common source
 import pocket_study as PS   # noqa: E402  cad/parts/pocket_study.py: the pocket and its mouth (T-0057)
 import twin as T            # noqa: E402  simulation/twin/twin.py: pocket ids and positions
 import _rack                # noqa: E402  cad/parts/_rack.py: the track rack in every bin base (ADR-0027, T-0167)
+
+_SECTION = _HERE.parents[1] / "lanes" / "mech" / "section_check.py"
+
+
+def section():
+    """lanes/mech/section_check.py, loaded once per process and kept in sys.modules: part 14 places the tray's lip, its magnet
+    seats, the seated switch and its nose (T-0165, T-0182); part 13 the reach (retriever_envelope.py reads it here too).
+    It prints and checks on import: kept quiet, its verdict kept (it raises if any row fails)."""
+    mod = sys.modules.get("mech_section_check")
+    if mod is None:
+        import contextlib
+        import importlib.util
+        import io
+        spec = importlib.util.spec_from_file_location("mech_section_check", _SECTION)
+        mod = importlib.util.module_from_spec(spec)
+        with contextlib.redirect_stdout(io.StringIO()):
+            try:
+                spec.loader.exec_module(mod)
+            except SystemExit as exc:
+                raise AssertionError(f"lanes/mech/section_check.py does not pass: {exc}") from None
+        sys.modules["mech_section_check"] = mod
+    return mod
 
 # --- taken from the twin and the pocket study (change them there, not here) ----------------------------------
 NX, NY = P.POCKET_COLS_PER_BLOCK, P.POCKET_ROWS_PER_BLOCK   # 3 x 2 pockets per bin [assumed] ADR-0003
@@ -454,11 +476,13 @@ def _bay(cx):
     return cut
 
 
-def _lintel():
+def _lintel(io=False):
     """The hollow front beam above the pocket walls: all of a bin that stands higher than its pockets.
 
     It stays in front of the beam tip and above a travelling card, carries the bin above on its flat top, and its
     45 degree underside prints without support. The neck under it (front wall plus MOUTH_Y) is the weak section.
+    In the input/output bin it is solid up to z IO_SOLID_TO (70, ADR-0016 Amendment 4 as re-placed by T-0165): the magnet
+    seats and the seated switches sit in plastic there, and the hollow starts above them.
     """
     rise = LINTEL_Y - MOUTH_Y
     part = box(0, W, 0, MOUTH_Y, WALL_H, NECK_TOP)                                             # neck, flush with the pocket mouths
@@ -467,6 +491,8 @@ def _lintel():
     y1 = LINTEL_Y - LINTEL_SKIN
     hollow = [(0, NECK_TOP + 3.0), (MOUTH_Y + 3.0 - drop, NECK_TOP + 3.0), (y1, NECK_TOP + y1 - MOUTH_Y + drop),
               (y1, H - LINTEL_TOP), (0, H - LINTEL_TOP)]
+    if io:
+        hollow = [(0, section().IO_SOLID_TO), (y1, section().IO_SOLID_TO), (y1, H - LINTEL_TOP), (0, H - LINTEL_TOP)]
     webs = [0.0, PX, 2 * PX, W]                                                                 # ends and pocket lands
     for a, b in zip(webs, webs[1:]):
         part -= prism_x(hollow, a + (LINTEL_WEB / 2 if a else SIDE_T), b - (LINTEL_WEB / 2 if b < W else SIDE_T))
@@ -494,7 +520,7 @@ def build_shell(io=False):
     """One bin: the 3 x 2 pocket block, front wall and lintel; open above the pocket walls behind it. `io` gives the input/output bin."""
     body = box(0, W, -SHELL, D, 0, WALL_H)
     body += box(0, W, -SHELL, 0, WALL_H, H)                                  # front wall
-    body += _lintel()
+    body += _lintel(io)
     for j, cy in enumerate(POCKET_Y):
         for cx in POCKET_X:
             if io and j == 0:
@@ -504,6 +530,8 @@ def build_shell(io=False):
     if io:
         for cx in POCKET_X:
             body -= _bay(cx)
+            for cut in _io_seats(cx):
+                body -= cut
     else:
         body -= extrude(Plane.XZ.offset(SHELL) * Pos(W / 2, WINDOW_Z) * SlotOverall(WINDOW_W, WINDOW_HT), -(PANE_T + 0.1))
         behind = extrude(Plane.XZ.offset(SHELL) * Pos(W / 2, WINDOW_Z) * SlotOverall(WINDOW_W - 2 * SLOT_EDGE, WINDOW_HT - 2 * SLOT_EDGE),
@@ -538,7 +566,73 @@ def build_tray(cx=0.0, slide=0.0):
     t += prism_x([(wall_y0, TRAY_DATUM), (wall_y0 + TRAY_WALL, TRAY_DATUM), (wall_y0 + TRAY_WALL, WALL_H),
                   (wall_y0 + lead, WALL_H), (wall_y0, WALL_H - lead / math.tan(math.radians(PS.LEAD_ANGLE_DEG)))],
                  -half_in, half_in)                                                            # rear wall, shorter lead-in
+    # ADR-0016 Amendment 4 as re-placed by T-0165 and drawn by T-0182: the lip a finger pulls, the magnet that holds the
+    # tray shut, and the boss that carries the M2 grub screw whose point presses the seated switch's lever.
+    S = section()
+    lip_y0 = -SHELL - S.FLANGE_T
+    t += box(-LIP_HALF, LIP_HALF, lip_y0, -SHELL, TRAY_Z0, S.FLANGE_TOP)                       # 4 mm lip to z 67, proud of the bin face
+    t -= _seat("y", 0.0, lip_y0, S.TRAY_MAG_Z, +1)                                             # magnet seat, opened from the lip's front
+    t += _cyl_y(S.press_x, S.sw_zc, -SHELL, S.boss_end, S.BOSS_D / 2)                          # the nose's boss, through the plug's hole
+    t -= _cyl_y(S.press_x, S.sw_zc, lip_y0 - 0.01, S.boss_end + 0.01, TAP_M2 / 2)              # tapped for the M2 grub, from the lip's face
     return Pos(cx, -slide, 0) * t
+
+
+LIP_HALF = BAY_HALF - TRAY_SIDE  # 34.85: the lip across x, the bay's opening less the tray's play [section_check.py part 14]
+TAP_M2 = 1.6                     # mm tapping hole for the M2 grub [assumed]: the screw cuts its own thread in the boss and lip
+
+
+def _io_seats(cx):
+    """What the input/output bin has cut for the tray centred on x = cx, above its opening (ADR-0016 Amendment 4, T-0165,
+    T-0182): the bin's magnet seat opened from the face; the seated switch's pocket, which is also its lever's room and,
+    through the face, the window the switch goes in by (the plug closes it); and the shaft behind the pocket that takes
+    the switch's lugs and leads their wires up into the lintel's hollow at z 70."""
+    S = section()
+    out = [_seat("y", cx, -SHELL, S.TRAY_MAG_Z, +1)]
+    out.append(box(cx + S.pocket_x[0], cx + S.pocket_x[1], -SHELL - 0.01, S.pocket_y1, *S.win))
+    xc = cx + S.sw_x0 + S.SW[0] / 2
+    out.append(box(xc - S.shaft_x, xc + S.shaft_x, S.pocket_y1 - 0.01, S.shaft[0], S.shaft[1], S.IO_SOLID_TO + 0.01))
+    return out
+
+
+def build_plug(cx=0.0):
+    """The press-fit plug that closes a seated switch's window in the bin face once the switch is in (T-0165, T-0182),
+    modelled where it sits for the tray at x = cx. The lever rests on its inner face; the nose's boss passes its hole."""
+    S = section()
+    p = box(cx + S.pocket_x[0], cx + S.pocket_x[1], -SHELL, S.PLUG_IN, *S.win)
+    return p - _cyl_y(cx + S.press_x, S.sw_zc, -SHELL - 0.01, S.PLUG_IN + 0.01, S.PLUG_HOLE / 2)
+
+
+def seated_switch(cx=0.0, slide=0.0):
+    """The seated switch (Omron D2F-01FL, cad/bought/d2f.py) where it sits for the tray at x = cx: (case, lever).
+
+    The case lies with its lever toward the bin face (the model's +z is -y here) and its holes upright. The lever is
+    drawn where the tray puts it: pressed by the nose's point at the nearest setting when the tray is shut (slide 0),
+    or resting on the plug when the tray is out by more than the nose's reach."""
+    from build123d import Rot
+    from bought import d2f
+    S = section()
+    at = Pos(cx + S.sw_x0 + d2f.LENGTH / 2, S.sw_yc, S.sw_zc) * Rot(90, 0, 0)
+    hz, t, u = d2f.HINGE[2], d2f.LEVER_T, S.press_x - S.hinge_x       # heights are above the datum, in the switch's frame (+z = bin -y)
+
+    def solve(f, want):
+        lo, hi = -0.6, 1.2                                           # radians; f rises with the angle over this range
+        for _ in range(60):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if f(mid) < want else (lo, mid)
+        return (lo + hi) / 2
+    a_rest = solve(lambda a: hz + d2f.LEVER_L * math.sin(a) + t * math.cos(a), S.sw_yc - S.PLUG_IN)        # tip's outer edge on the plug
+    a_nose = solve(lambda a: hz + u * math.tan(a) + t / math.cos(a), S.sw_yc - (S.tip_lo - slide))         # outer face on the nose's point
+    a = min(a_rest, a_nose)                                          # the nose only ever pushes the lever toward the case
+    lever = at * Pos(*d2f.HINGE) * Rot(0, -math.degrees(a), 0) * d2f.lever()
+    return at * d2f.body(), lever
+
+
+def nose(cx=0.0, slide=0.0):
+    """The M2 x 6 cup-point grub screw that is the nose, at the nearest setting, drawn at its tapping size (the thread it
+    cuts is the plastic's): where its point touches the lever with the tray shut."""
+    S = section()
+    y1 = S.tip_lo
+    return Pos(0, -slide, 0) * _cyl_y(cx + S.press_x, S.sw_zc, y1 - S.NOSE[1], y1, TAP_M2 / 2)
 
 
 def _seat(axis, x, y, z, sign):
@@ -826,7 +920,7 @@ def wall_assembly():
     nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
     _, io_col, io_level, _, _ = tray_pockets()[0]
     made = {"bin": build_shell(), "io": build_shell(io=True), "back": build_back(), "lid": build_lid(), "base": build_base(),
-            "pane": _pane_in_place(), "clip": build_clip(), "tray": build_tray(),
+            "pane": _pane_in_place(), "clip": build_clip(), "tray": build_tray(), "plug": build_plug(),
             "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear")}
     for name, width in (("tower", TOWER), ("cap", CAP)):
         flip = (lambda s, w=width: _mirror(s, w)) if name == "cap" else (lambda s: s)
@@ -853,6 +947,7 @@ def wall_assembly():
             if is_io:
                 for i, cx in enumerate(POCKET_X):
                     put(f"tray{i}", "tray", c * W + cx, 0, lv * H)
+                    put(f"plug{i}", "plug", c * W + cx, 0, lv * H)
             else:
                 put(f"pane{c}{lv}", "pane", c * W, 0, lv * H)
             if lv:
@@ -1087,6 +1182,51 @@ def _base_joint(at, kind, track):
     last = at[f"base{nx - 1}"]
     assert _vol(last & Pos(0.01, 0, 0) * track) > _vol(last & track) + 1e-6, "the leaf at the end of the line does not touch the rail's end"
     out.update(rail_pieces_mm=[round(b - a, 1) for a, b in pieces], seam_tongue_mm=SEAM_TONGUE, rail_end_x=xe)
+    return out
+
+
+def _tray_hold_checks(io, eps):
+    """ADR-0016 Amendment 4 as re-placed by T-0165, drawn (T-0182): the drawn tray, input/output bin, plug, seated switch
+    and nose do what section_check.py part 14 says, for the tray at the bin's first opening. Returns figures."""
+    from bought import d2f
+    S, cx, out = section(), POCKET_X[0], {}
+    tray, plug = build_tray(cx), build_plug(cx)
+    case, lever = seated_switch(cx)
+    screw = nose(cx)
+    # nothing shares volume: the switch in its pocket and shaft, the lever in its room, the plug in its window, the boss
+    # through the plug, the screw in its tapping hole
+    for a, an, b, bn in ((io, "the bin", case, "the switch"), (io, "the bin", lever, "the lever"), (io, "the bin", plug, "the plug"),
+                         (io, "the bin", tray, "the shut tray"), (plug, "the plug", tray, "the shut tray"), (plug, "the plug", case, "the switch"),
+                         (plug, "the plug", lever, "the pressed lever"), (tray, "the tray", case, "the switch"), (tray, "the tray's boss", lever, "the lever"),
+                         (screw, "the nose", case, "the switch"), (screw, "the nose", tray, "its tray"), (io, "the bin", screw, "the nose")):
+        assert _common(a, b) < eps, f"{an} and {bn} share volume"
+    # the nose's point reaches the lever: it touches the lever's face at the press point (no gap, no overlap)
+    gap = lever.distance_to(screw)
+    assert gap < 0.05, f"the nose's point stands {gap:.3f} mm off the lever"
+    # the lever at rest lies on the plug, and its tip rests on solid plug, not over the hole
+    _, rest = seated_switch(cx, slide=S.FLANGE_T + 10.0)
+    assert _common(rest, plug) < eps and rest.distance_to(plug) < 0.05, "the lever at rest does not rest on the plug"
+    tip_pad = box(cx + S.tip_x - 1.0, cx + S.tip_x, S.PLUG_IN - 0.01, S.PLUG_IN, S.sw_zc - d2f.LEVER_W / 2, S.sw_zc + d2f.LEVER_W / 2)
+    hole = _cyl_y(cx + S.press_x, S.sw_zc, -SHELL - 1.0, 1.0, S.PLUG_HOLE / 2)
+    assert _common(hole, Pos(0, -0.02, 0) * tip_pad) < eps, "the lever's tip rests over the plug's hole"
+    # the tray slides out past the plug without touching it: the boss leaves through the hole
+    for slide in (0.5, 1.5, 3.0):
+        assert _common(build_tray(cx, slide), plug) < eps, f"the tray's boss hits the plug {slide} mm out"
+    # the lip covers the window and the magnet seats face each other, 1.0 mm apart
+    lip = tray & box(cx - W, cx + W, -SHELL - S.FLANGE_T, -SHELL, 0, H)
+    face_win = box(cx + S.pocket_x[0], cx + S.pocket_x[1], -SHELL - 0.5, -SHELL, *S.win)
+    assert _vol(face_win - Pos(0, -0.01, 0) * box(cx - LIP_HALF, cx + LIP_HALF, -SHELL - 0.5, -SHELL + 0.01, TRAY_Z0, S.FLANGE_TOP)) < eps
+    assert _vol(lip) > 0 and abs(lip.bounding_box().max.Z - S.FLANGE_TOP) < 1e-6, "the lip does not reach z 67"
+    mags = _cyl_y(cx, S.TRAY_MAG_Z, -SHELL - S.FLANGE_T + 0.1, -SHELL - (S.FLANGE_T - S.MAG_SEAT[1]), MAG_D / 2)
+    assert _common(mags, tray) < eps, "the lip's magnet does not fit its seat"
+    bin_mag = _cyl_y(cx, S.TRAY_MAG_Z, -SHELL + 0.1, -SHELL + 0.1 + MAG_T, MAG_D / 2)
+    assert _common(bin_mag, io) < eps, "the bin's magnet does not fit its seat"
+    # the wires' way: the lug shaft opens into the hollow of the lintel
+    probe = box(cx + S.sw_x0 + 4.0, cx + S.sw_x0 + 8.0, S.shaft[0] - 1.0, S.shaft[0] - 0.5, S.shaft[1] + 0.5, S.IO_SOLID_TO + 5.0)
+    assert _common(probe, io) < eps, "the lug shaft does not reach the lintel's hollow"
+    out.update(tray_lip_mm=[round(-SHELL - S.FLANGE_T, 2), -SHELL, round(S.FLANGE_TOP, 2)], seated_switch_case_z_mm=[S.sw_z0, round(S.sw_z1, 2)],
+               nose_point_to_lever_mm=round(gap, 3), plug_mm=[round(v, 2) for v in (plug.bounding_box().size.X, plug.bounding_box().size.Y, plug.bounding_box().size.Z)],
+               machine_depth_over_lips_mm=round(OUTSIDE[1] + S.FLANGE_T, 2))
     return out
 
 
@@ -1326,7 +1466,7 @@ def verify():
     for cx in POCKET_X:
         shut, open_ = Pos(cx, 0, 0) * tray, build_tray(cx, EJECT)
         assert _common(io, open_) < eps, "an open tray collides with the bin"
-        assert abs(shut.bounding_box().min.Y + SHELL) < 1e-6, "the tray face is not flush with the bin front"
+        assert abs(shut.bounding_box().min.Y + SHELL + section().FLANGE_T) < 1e-6, "the tray's lip is not 4 mm proud of the bin front"
         pile = box(cx - PS.CARD_W / 2, cx + PS.CARD_W / 2, POCKET_Y[0] - PS.CARD_L / 2, POCKET_Y[0] + PS.CARD_L / 2,
                    TRAY_DATUM, TRAY_DATUM + PILE_H)
         for dx in (-(PS.CLEARANCE - 0.05), PS.CLEARANCE - 0.05):   # a settled pile anywhere inside the pocket's clearance
@@ -1336,7 +1476,10 @@ def verify():
         assert open_.bounding_box().min.Z > 0, "an open tray reaches the bin below"
     assert TRAY_DATUM + PILE_H <= WALL_H - PS.LEAD_H, "100 cards on a tray reach into the lead-in"
     assert POCKET_Y[0] + POCKET_L / 2 - EJECT < -SHELL, "an open tray leaves part of the pile inside the bin"
-    assert tray.bounding_box().max.Z <= WALL_H + 0.5, "the tray stands above the pocket walls, where a held card travels"
+    behind_face = tray & box(-W, W, -SHELL + 1e-3, D, 0, H)
+    assert behind_face.bounding_box().max.Z <= WALL_H + 0.5 or _common(tray, box(-W, W, CARD_Y_MIN - CARD_GAP, D, NECK_TOP - CARD_GAP, H)) < eps, \
+        "the tray stands above the pocket walls, where a held card travels"
+    out.update(_tray_hold_checks(io, eps))
     droop, engaged = droop_mm()
     assert TRAY_Z0 - droop > 1.0, "an open tray can hang to within 1 mm of the bin below"
     out.update(tray_droop_mm=round(droop, 2), tray_lowest_point_mm=round(TRAY_Z0 - droop, 2), runner_engaged_mm=round(engaged, 2),
@@ -1390,6 +1533,7 @@ PIECES = {
     "bin_shell": lambda: _on_plate(build_shell()),
     "bin_shell_io": lambda: _on_plate(build_shell(io=True)),
     "bin_tray": lambda: _on_plate(build_tray()),
+    "bin_plug": lambda: _flat(build_plug()),                       # the switch window's plug: lies on its inner face
     "bin_back": lambda: _on_plate(build_back().rotate(Axis.X, -90)),   # outer face down: bosses and magnet seats face up
     "bin_lid": lambda: _lid_down(build_lid()),
     "bin_base": lambda: _on_plate(build_base()),
@@ -1417,7 +1561,8 @@ def _checked_once():
     import hashlib
     import tempfile
     digest = hashlib.sha256()
-    for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__), _HERE / "screen_frame.py",
+    for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__), _HERE / "screen_frame.py", _SECTION,
+                 _HERE.parent / "bought" / "d2f.py",
                  _HERE.parent / "bought" / "touch_display2.py"):
         digest.update(path.read_bytes())
     marker = Path(tempfile.gettempdir()) / f"magic-slot-bin-shell-{digest.hexdigest()[:20]}.verified"

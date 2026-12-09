@@ -58,7 +58,7 @@ def _load_section():
     return mod
 
 
-S = _load_section()
+S = B.section()           # the same module object bin_shell loaded (or loads now): one import of section_check.py a process
 
 # --- taken from the twin, the section check and the shell (change them there, not here) -----------------------
 NX_BINS, NZ = P.BLOCKS_WIDE, P.BLOCKS_HIGH                   # 3 x 2 bins [assumed] params.py
@@ -177,7 +177,12 @@ DRIVE = (5.0, 56.0, D + GAP, 217.0, 0.0, BAND)  # the drive at band height: belt
                                                 # that sliver is the outer corner idler's flange, inside ROOT; past the plate's
                                                 # edge (x 32.5) nothing stands in front of y 204, and a box to 56 in front of
                                                 # 194 would pass through the first bin's pockets as the lift changes level)
-BAND_PARTS = {"beam band": BEAM, "beam root clamp": ROOT, "reach drive": DRIVE}
+# The Z home switch's cradle on the root block's left column (ADR-0020, placed by T-0165, drawn by T-0182): the switch
+# beside the flat at x -23.7 to -17.9, over the rear row (y 181 to 193.8), and the outboard ear its nuts sit on. In the band,
+# like the beam, so it passes over the pockets as the beam does; 7.5 mm wider than the beam on the tower side.
+ZH_EAR, ZH_NUT, ZH_CLR = 2.0, 1.6, 0.1                                # mm ear, M2 nut [assumed: pick_head.py M2_NUT_T], clearances
+ZHOME = (round(S.HS_X[0] - ZH_CLR - ZH_EAR - ZH_NUT - ZH_CLR, 2), S.ROOT_COL_L[0], S.ROOT_Y0, D, 0.0, BAND)   # x -27.5 to -15.9
+BAND_PARTS = {"beam band": BEAM, "beam root clamp": ROOT, "reach drive": DRIVE, "z home switch": ZHOME}
 HEAD_Y = (ROW_FRONT - OVER, ROW_REAR + OVER)                         # 38.5 to 155.5: where the cup centre can be
 CARD_Y = (ROW_FRONT - PLACE_ERR, ROW_REAR + OVER)                    # with a card held: not in front of the front row (see what-if 4)
 CARD_Y_ALONG = (ROW_REAR - PLACE_ERR, ROW_REAR + OVER)               # travel rule (ADR-0016 Amendment 1): with a card held, the
@@ -295,6 +300,7 @@ FLOORS = {            # the least clearance each envelope may have to anything p
     "beam band": 1.0,         # over the pocket walls with the cup on the last card (ADR-0016 headroom table)
     "beam root clamp": 1.0,   # the same, over the back edge of the pocket block
     "reach drive": 1.0,       # a band part: under the lid by the band's 1.9 less what the lid's bosses take (T-0168)
+    "z home switch": 1.0,     # a band part: over the rear row's walls as the beam is (T-0182)
     "mast umbilical": 1.0,    # ADR-0016 puts it at y 230 to 240, 1 mm from the back panel
 }
 FLOORS["mast cap"] = 2.0                    # its top is 2.2 mm under the rail (section_check.py part 11): the rail may come down 1.9
