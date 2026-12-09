@@ -191,10 +191,9 @@ def icd_rows() -> dict[str, tuple[str, list]]:
     rows = {}
     rows["ICD-01 mechanical"] = ("Frames, pocket grid, reserved positions, travel, the growing wall.", [
         ("Wall of 3 columns", any_of("width:3"), ""),
-        ("Wall of 2 columns", any_of("width:2"), "T-0177 (ADR-0027: G2 wants 2, 3 and 4)"),
-        ("Wall of 4 columns", any_of("width:4"), "T-0177"),
-        ("Pockets numbered by column (ICD-01 section 2)", any_of("numbering:column"), "T-0177; the suite runs the MVP numbered by row, as `machine.cfg` is"),
-        ("Pockets numbered by row (the MVP formula ICD-01 still carries)", any_of("numbering:row"), ""),
+        ("Wall of 2 columns", any_of("width:2"), ""),
+        ("Wall of 4 columns", any_of("width:4"), ""),
+        ("Pockets numbered by column (ICD-01 section 2, the only numbering since T-0177)", any_of("numbering:column"), ""),
         ("A storage pocket visited", any_of("role:storage"), ""),
         ("A scratch pocket visited", any_of("role:scratch"), ""),
         ("The feed tray (input) visited", any_of("role:tray:input"), ""),

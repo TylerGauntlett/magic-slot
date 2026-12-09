@@ -132,8 +132,10 @@ def build(wall: P.Wall, trays: tuple, errors: BuildErrors, seed: int = 0) -> Bui
                                      math.radians(rng.uniform(-e.turn_deg, e.turn_deg)),
                                      1 + rng.uniform(-e.scale, e.scale), 1 + rng.uniform(-e.scale, e.scale))
     exact = _exact_walls()
-    for pid in range(1, wall.positions + 1):
-        col, row, level = wall.position(pid)
+    # Drawn in the order of the places (level, then row, then along the wall), not of the ids: a seed gives the same wall
+    # however it is numbered, and the walls of before T-0177 (numbered in this order) are the walls of after it
+    for col, row, level in sorted((wall.position(i) for i in range(1, wall.positions + 1)), key=lambda c: (c[2], c[1], c[0])):
+        pid = wall.pocket_id(col, row, level)
         column = col // P.POCKET_COLS_PER_BLOCK
         x = P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM
         y = P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM

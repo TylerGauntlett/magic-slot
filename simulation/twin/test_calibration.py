@@ -18,7 +18,7 @@ import twin as T
 
 REPO = Path(__file__).resolve().parents[2]
 WORST_MM = 0.5         # [derived from assumed] T-0131's bar: ICD-03 section 6 b step 5's 0.5 mm, well inside ICD-01's +-0.75
-LOW, HIGH = 5, 23      # storage pockets: level 0 rear row col 4; level 1 rear row col 4 (ICD-01 row numbering)
+LOW, HIGH = 14, 20     # storage pockets: level 0 rear row col 4; level 1 rear row col 4 (ICD-01 section 2, by column)
 
 
 def twin(build=None, seed=0, noise=0.0, layout=P.ENCLOSED_LAYOUT, **kw) -> T.Twin:
@@ -74,18 +74,18 @@ def test_cal_touch_refusals_move_nothing():
     refused("E_NOT_HOMED", t.cal_touch, LOW, 0.0, 0.0)
     t.home()
     before = (t.x_mm, t.y_mm, t.level, t.clock_s)
-    for bad in (0, 37, 19, 1):                                           # 19 and 1: the photo station's grid positions
+    for bad in (0, 37, 7, 1):                                            # 7 and 1: the photo station's grid positions
         refused("E_UNKNOWN_POCKET", t.cal_touch, bad, 0.0, 0.0)
     for dx, dy in ((36.1, 0), (-36.1, 0), (0, 48.6), (0, -48.6)):
-        refused("E_BAD_PARAMETER", t.cal_touch, 14, dx, dy, detail="half a pitch")
+        refused("E_BAD_PARAMETER", t.cal_touch, 17, dx, dy, detail="half a pitch")
     refused("E_BAD_PARAMETER", t.cal_touch, LOW, 0.0, -39.9, detail="outside the reach")   # rear row's back wall
-    refused("E_BAD_PARAMETER", t.cal_touch, 14, 0.0, 39.9, detail="outside the reach")     # front row's front wall
-    refused("E_BAD_PARAMETER", t.cal_touch, 9, 27.2, 0.0, detail="outside the reach")      # last column's right wall
+    refused("E_BAD_PARAMETER", t.cal_touch, 17, 0.0, 39.9, detail="outside the reach")     # front row's front wall
+    refused("E_BAD_PARAMETER", t.cal_touch, 27, 27.2, 0.0, detail="outside the reach")      # last column's right wall
     t.grip()
     refused("E_CARD_HELD", t.cal_touch, LOW, 0.0, 0.0)
     t.release()
     assert (t.x_mm, t.y_mm, t.level) == before[:3]
-    t.cal_touch(14, 0.0, -39.9)                                          # the walls the reach does get to (as test_macros.py)
+    t.cal_touch(17, 0.0, -39.9)                                          # the walls the reach does get to (as test_macros.py)
     t.cal_touch(LOW, 0.0, 39.9)
 
 
@@ -126,7 +126,7 @@ def test_a_level_offset_moves_every_travel_height_and_touch_on_that_level():
     t.set_level_offset(1, 0.6)
     t.home()
     assert t.z_mm == pytest.approx(-1.0 + 0.6)
-    t.goto_pocket(14)
+    t.goto_pocket(17)
     assert t.z_mm == pytest.approx(-101.0 - 1.5)
     t.touch()
     assert t.touch_z == pytest.approx(-101.0 - 1.5 - 41.3)
@@ -157,7 +157,7 @@ def test_a_bottom_level_set_low_never_probes_past_the_lift_s_end():
     t = twin()
     t.set_level_offset(0, -2.0)
     t.home()
-    t.goto_pocket(14)
+    t.goto_pocket(17)
     t.force_next("no_trigger")
     with pytest.raises(T.KlipperError, match="No trigger"):
         t.touch()
@@ -171,7 +171,7 @@ def test_a_twin_built_without_errors_touches_exactly_as_before():
         t.load(LOW, ["a", "b", "c"])
         t.home()
         out = []
-        for p in (LOW, HIGH, 14):
+        for p in (LOW, HIGH, 17):
             t.goto_pocket(p)
             out.append(t.touch())
             out.append(t.touch_z)
@@ -258,6 +258,43 @@ def test_after_calibration_the_firmware_goes_to_the_true_centres_at_the_true_hei
     assert rec.touches < 500 and t.offsets.keys() >= set(t.pockets)
 
 
+@pytest.mark.parametrize("columns", (2, 3, 4))
+@pytest.mark.parametrize("sign", (-1, 1))
+def test_the_job_takes_the_joints_errors_into_the_offsets_to_within_two_thirds_of_one(columns, sign):
+    """T-0177: every joint at the seam tolerance (0.45 mm, all the same way) on a wall otherwise as drawn. The cup stops
+    short by the joints the pinion has crossed (`Twin.seam_shift_mm`), and the job, which knows nothing of joints,
+    finds it as pocket offsets: after it the firmware goes to every pocket within 0.30 mm, two thirds of one joint's
+    error (0.225, half of it, at three and four columns; 0.29 at two, where the last column's third pocket has no
+    right-hand wall in reach). Not less than half, because the joint is crossed between a bin's second and third
+    pocket columns (inside the second pocket's own walls) and one fit per bin spreads that step over the bin. The
+    offsets it stores add up along the wall: the whole of ADR-0027's joints at four columns is 1.8 of the 3.0 mm
+    `SET_POCKET_OFFSET` takes, before any print error."""
+    seam = sign * P.SEAM_TOLERANCE_MM
+    t = twin(wall=P.Wall(columns))
+    t.seams_mm = [seam] * columns
+    rec = C.calibrate(t)
+    e = C.errors(t, rec)
+    station = t.layout.station[0]
+    worst = max(v for p, v in e.items() if p != station)
+    assert abs(seam) / 2 - 0.01 <= worst <= abs(seam) * 2 / 3 < WORST_MM
+    for p in t.pockets:
+        t.goto_pocket(p)
+        assert math.hypot(*t.xy_error_mm) <= worst + 0.001               # place_error 0: what is left is the calibration's
+    last = t.wall.pocket_id(3 * columns - 1, 0, 0)                       # the last column's third pocket: every joint behind it
+    assert t.offsets[last][0] == pytest.approx(columns * seam, abs=worst)
+    assert P.COLUMNS_MAX * P.SEAM_TOLERANCE_MM == pytest.approx(1.8) and 1.8 < P.MAX_POCKET_OFFSET_MM
+
+
+def test_a_fitted_offset_past_the_limit_stops_the_job_by_name():
+    """A bin's fit can put a pocket past +-3.0 mm where no single reading was (T-0177: joints of 1.1 mm at three columns
+    do it). The job stops as section 6 b step 5 says, naming the pocket; before, SET_POCKET_OFFSET's refusal escaped it."""
+    t = twin()
+    t.seams_mm = [1.1] * 3
+    with pytest.raises(C.CalibrationStopped) as stop:
+        C.calibrate(t)
+    assert stop.value.pocket_id in t.pockets and t.pockets[stop.value.pocket_id].column == 2
+
+
 def test_the_method_needs_the_bin_fit_and_the_lead_ins():
     """The bar must be able to fail: with the offsets left at zero the same walls are millimetres out."""
     t = twin(BASE, seed=1)
@@ -302,11 +339,11 @@ def test_the_job_never_touches_a_wall_where_a_peel_post_lands_first():
         touched.append((p, dx, dy))
         return z
     t.cal_touch = spy
-    for p in (10, 18, 5):                                                # first column, last column, an interior one
+    for p in (4, 30, 14):                                               # first column, last column, an interior one
         job.walls(p)
-    assert not [1 for p, dx, _ in touched if p == 10 and dx < -20], "touched the first column's outer wall"
-    assert not [1 for p, dx, _ in touched if p == 18 and dx > 20], "touched the last column's outer wall"
-    assert [1 for p, dx, _ in touched if p == 5 and dx < -20] and [1 for p, dx, _ in touched if p == 5 and dx > 20]
+    assert not [1 for p, dx, _ in touched if p == 4 and dx < -20], "touched the first column's outer wall"
+    assert not [1 for p, dx, _ in touched if p == 30 and dx > 20], "touched the last column's outer wall"
+    assert [1 for p, dx, _ in touched if p == 14 and dx < -20] and [1 for p, dx, _ in touched if p == 14 and dx > 20]
 
 
 def test_cads_scan_agrees_on_which_walls_the_posts_block():

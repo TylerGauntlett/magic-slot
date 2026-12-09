@@ -8,7 +8,7 @@ It uses only the signals the real service will have: touch height, vacuum, the c
 errors, whether the firmware is homed, and the tray switches. Twin ground truth is never read here.
 
 It runs on the enclosed machine of ADR-0015 and ADR-0016 (T-0092): feed, retrieved and reject piles on front trays
-28, 29 and 30, scratch pockets 20 and 21, and a photo station (position 19, camera below) where the camera reads a
+10, 11 and 12, scratch pockets 8 and 9, and a photo station (position 7, camera below) where the camera reads a
 card only with the lights on. Firmware commands are the names of ICD-03 section 1; `test_icd03.py` holds them to it.
 What the firmware says back (error text, the touch height in its negative Z) is read through `motion.py` (T-0105).
 

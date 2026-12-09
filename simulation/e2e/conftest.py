@@ -20,8 +20,7 @@ TIMES: list[dict] = []          # retrieval rows the scenarios record; printed a
 
 @pytest.fixture(params=supported_columns(), ids=lambda n: f"{n}col")
 def columns(request):
-    """The wall width every scenario runs at. ADR-0027: G2 wants each of 2, 3 and 4 columns; the twin builds only
-    today's width until T-0163, and `harness.supported_columns()` grows with it."""
+    """The wall width every scenario runs at: each of ADR-0027's 2, 3 and 4 columns (T-0177)."""
     return request.param
 
 

@@ -9,9 +9,9 @@ from controller import Controller, Fault
 from twin import MotionError, Twin, default_pockets
 
 L = P.ENCLOSED_LAYOUT
-FEED, OUT, REJECT = 28, 29, 30
+FEED, OUT, REJECT = 10, 11, 12
 STATION, BAY = L.station
-LOW, LOW2, HIGH = 6, 7, 26             # storage: two on the bottom level, one on the top level
+LOW, LOW2, HIGH = 15, 25, 32           # storage: two on the bottom level, one on the top level
 
 
 def machine(cards=("a", "b", "c"), **faults):

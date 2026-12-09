@@ -70,7 +70,7 @@ class Recorder:
 
     def __init__(self, twin):
         object.__setattr__(self, "_twin", twin)
-        object.__setattr__(self, "lines", [HEADER])
+        object.__setattr__(self, "lines", [HEADER, f"; columns: {twin.wall.columns}"])   # replay.py sets the firmware's width from this
         object.__setattr__(self, "steps", 0)
         object.__setattr__(self, "_seen", len(twin.events))
         object.__setattr__(self, "_sigs", {n: inspect.signature(getattr(type(twin), n)) for n in COMMANDS})

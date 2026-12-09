@@ -4,8 +4,8 @@ Each test name is cited in the document's tables. Ground truth (`twin.printings(
 only here, to judge the result; the model under test never sees it.
 
 Every test runs on the enclosed machine (ADR-0015, ADR-0016; ICD-01 section 3), which `Twin()` builds since T-0092.
-The pockets are named by ICD-01 numbering; position 19 is the photo station and position 1 the camera bay below it,
-neither a pocket.
+The pockets are named by ICD-01 section 2's numbering, by column (T-0177); position 7 is the photo station and position 1
+the camera bay below it, neither a pocket.
 """
 import asyncio
 import re
@@ -22,9 +22,9 @@ import pickplace
 from pickplace import Machine, Stop, T
 from twin import HOME_NO_TRIGGER, NO_TRIGGER, SAMPLES_EXCEED, KlipperError, MotionError, Twin
 
-A, B, C = 22, 23, 24             # storage pockets on the top level, beside the trays and the station: no level change
-INPUT, OUTPUT, REJECT, S1, S2 = 28, 29, 30, 20, 21   # feed, retrieved and reject trays; scratch (ICD-01 section 3)
-LOW = 6                          # a storage pocket on the bottom level: every visit goes through the well
+A, B, C = 19, 20, 21             # storage pockets on the top level, beside the trays and the station: no level change
+INPUT, OUTPUT, REJECT, S1, S2 = 10, 11, 12, 8, 9      # feed, retrieved and reject trays; scratch (ICD-01 section 3)
+LOW = 15                         # a storage pocket on the bottom level: every visit goes through the well
 
 
 class PowerCut(Exception):

@@ -167,10 +167,12 @@ class Pocket:
 
 def default_pockets(roles: dict[int, str] | None = None, capacity: int = P.POCKET_CAPACITY,
                     layout: P.Layout | None = None, with_station: bool = False, wall: P.Wall | None = None) -> list[Pocket]:
-    """The MVP wall: 9 columns x 2 rows x 2 levels = 36 grid positions, numbered from 1 as ICD-01 section 2 does.
+    """The MVP wall: 9 columns x 2 rows x 2 levels = 36 grid positions, numbered from 1 as ICD-01 section 2 does
+    (by column since T-0177).
 
     With a `wall` (ADR-0027, T-0163): that many columns (2 to 4: 24, 36 or 48 positions), numbered as it says. The
-    layout's ids are ICD-01's on the MVP and are renumbered for the wall (`Wall.layout`); the list is in id order.
+    layout's ids are ICD-01's, the same at every width (`Wall.layout` renumbers them only for the old row numbering);
+    the list is in id order.
 
     With a `layout`: its roles, its trays, and its two station positions left out, because they are not pockets
     (nothing can be stored or addressed there). `with_station=True` keeps them, with role "station", for drawing.
@@ -204,7 +206,7 @@ class Twin:
                  wall: P.Wall | None = None, columns: int | None = None, build: B.BuildErrors | None = None,
                  build_seed: int = 0):
         """`wall` (or just `columns`, numbered as `wall` or ICD-01 says) sets the width and numbering (ADR-0027, T-0163);
-        left out, the MVP as ICD-01 numbers it. A `layout` is given in ICD-01's MVP ids and renumbered for the wall.
+        left out, the MVP as ICD-01 numbers it, by column. A `layout` is given in ICD-01's ids, the same at every width.
         `build` (T-0131): the wall as built, its errors drawn from `build_seed` (`build_with`); left out, the drawing."""
         self.params = params or P.Params(faults=P.FaultRates())
         wall = wall or P.MVP_WALL
@@ -218,7 +220,7 @@ class Twin:
                 raise ValueError("bare pockets carry their own numbering: give a layout with a wall")
             else:
                 layout = P.Layout("custom", {p.pocket_id: p.role for p in pockets}, trays=tuple(p.pocket_id for p in pockets if p.tray))
-        self._icd01_layout = layout       # as given, in ICD-01's MVP ids: kept so the wall can change between runs
+        self._icd01_layout = layout       # as given, in ICD-01's ids: kept so the wall can change between runs
         self.layout = wall.layout(layout)
         self.pockets: dict[int, Pocket] = {p.pocket_id: p for p in (pockets or default_pockets(layout=layout, wall=wall))}
         self.rng = random.Random(self.params.seed)
@@ -257,7 +259,11 @@ class Twin:
         self._forced: list[str] = []
         self._next_uid = 1
         self.seams_mm: list[float] = [0.0] * wall.columns   # ground truth: what each column's right-hand joint (the last: to the
-                                                             # cap) adds to the travel to the striker (tests set it; ADR-0027 section 2)
+                                                             # cap) adds, counted in rack teeth, to the travel to anything reached with
+                                                             # the pinion beyond it: the striker, and every pocket placed from a later
+                                                             # rack (`seam_shift_mm`; tests set it; ADR-0027 section 2 and Amendment 1)
+        self.backlash_mm = P.RACK_BACKLASH_MM                # ground truth: the rack's backlash as built (tests set it within
+                                                             # P.RACK_BACKLASH_RANGE_MM); read by MEASURE_WALL only, see `measure_wall`
         self.detached: list[dict] = []    # ground truth: columns taken off, with their cards (`remove_column`)
         self.wall_travel_mm: float | None = None   # what the last MEASURE_WALL read; None before one, or when nothing tripped
         self.state = "ready"              # Moonraker's /printer/info state (ICD-03 section 2): "ready" or "shutdown" (T-0100)
@@ -340,7 +346,7 @@ class Twin:
         the cover loop opens, so the twin is not homed after; the service homes and runs `measure_wall`.
 
         The new grid positions get this wall's numbering. By column (ADR-0027) every existing pocket keeps its id and its
-        saved offset; by row (ICD-01 today) every pocket on the wall is renumbered and the firmware's saved offsets, kept
+        saved offset; by row (ICD-01 before T-0166) every pocket on the wall is renumbered and the firmware's saved offsets, kept
         by id, now point at other pockets: the reason the ADR numbers by column."""
         self._person_changes_wall(self.wall.columns + 1)
         new = P.Wall(self.wall.columns + 1, self.wall.numbering)
@@ -506,6 +512,12 @@ class Twin:
         self._moves((0.0, self.y_mm, P.BLOCKS_HIGH - 1))      # with the pump on, the travel rule draws the head back first
         self.at, self.at_station, self.over_pocket, self.x_mm, self.level = None, False, False, 0.0, P.BLOCKS_HIGH - 1
 
+    def seam_shift_mm(self, x_mm: float) -> float:
+        """Ground truth: how far short of the commanded track position `x_mm` the cart really stops, because the joints
+        the pinion has crossed to get there each put the next rack's teeth `seams_mm[j]` further on. Nothing at the well
+        or on the first column's first two pockets; joint j from column j's third pocket on (T-0177)."""
+        return sum(self.seams_mm[:P.rack_under_pinion(x_mm)])
+
     def goto_pocket(self, pocket_id: int) -> None:
         """Travel to the travel height above a pocket's calibrated centre (nominal plus its SET_POCKET_OFFSET), by
         way of the well when the pocket is on another level."""
@@ -518,8 +530,9 @@ class Twin:
         self._travel(pocket.xyz[0] + dx, pocket.xyz[1] + dy, pocket.level, pocket_id)
         self.at, self.at_station, self.over_pocket = pocket_id, False, True
         e = self.params.place_error_mm
-        mx, my = self.misplaced.get(pocket_id, (0.0, 0.0))     # the pocket really is here; the head went to nominal + offset
-        self.xy_error_mm = (self.rng.uniform(-e, e) + dx - mx, self.rng.uniform(-e, e) + dy - my)
+        mx, my = self.misplaced.get(pocket_id, (0.0, 0.0))     # the pocket really is here; the head went to nominal + offset,
+        short = self.seam_shift_mm(pocket.xyz[0] + dx)         # less what the joints under the pinion's path took (T-0177)
+        self.xy_error_mm = (self.rng.uniform(-e, e) + dx - mx - short, self.rng.uniform(-e, e) + dy - my)
 
     def goto_station(self) -> None:
         """Hold the cup over the photo station at the picture height (ADR-0013). The station is the grid position
@@ -606,7 +619,7 @@ class Twin:
             return self._probe_failed(TRIGGERED_PRIOR)
         mx, my = self.misplaced.get(pocket_id, (0.0, 0.0))
         inside = pocket.mouth_mm if pocket.lodged else len(pocket.stack) * P.CARD_THICKNESS_MM
-        height, _ = self.built.surface(pocket_id, x - (nx + mx), y - (ny + my), pocket.floor_mm + inside)
+        height, _ = self.built.surface(pocket_id, x - self.seam_shift_mm(x) - (nx + mx), y - (ny + my), pocket.floor_mm + inside)
         hit = round(P.travel_z(pocket.level) - P.LIFT_REACH_ABOVE_LEVEL_MM + height - P.POCKET_FLOOR_MM + self._bin_dz(pocket), 6)
         trips = fault != NO_TRIGGER and not self._draw("no_trigger")
         if trips and hit > start - 1e-9:                 # pressed already where the probe starts
@@ -660,7 +673,7 @@ class Twin:
         The head is drawn home along the beam first and the lift stays at its level. Refused like any travel before
         HOME or with the head down, and with the pump on (`E_CARD_HELD`, as TRAY_RELEASE): the ADR runs it after HOME
         with an empty cup. Ground truth: the striker sits at the wall's nominal travel plus the gap, plus what every
-        joint adds (`seams_mm`) and the rack's backlash, met from the same side every time."""
+        joint adds (`seams_mm`) and the rack's backlash (`backlash_mm`), met from the same side every time."""
         self._command("measure_wall")
         self._need_ready_to_travel()
         if self.pump:
@@ -669,7 +682,7 @@ class Twin:
         self._moves((0.0, 0.0, self.level))                       # to the well, head home: ordinary travel
         self.x_mm, self.y_mm = 0.0, 0.0
         self.at, self.at_station, self.over_pocket = None, False, False
-        truth = (self.wall.striker_travel_mm + sum(self.seams_mm) + P.RACK_BACKLASH_MM) if self.wall_closed else None
+        truth = (self.wall.striker_travel_mm + sum(self.seams_mm) + self.backlash_mm) if self.wall_closed else None
         limit = P.Wall(P.COLUMNS_MAX).striker_travel_mm + P.WALL_SEARCH_MARGIN_MM
         run = truth if truth is not None and truth <= limit else limit
         self._charge("track", M.move_s(dx=run, feed=lim.homing_speed_x) + M.move_s(dx=run))   # out slowly, back at speed

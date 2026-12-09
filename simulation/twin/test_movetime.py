@@ -102,19 +102,19 @@ def test_home_is_timed_from_where_the_head_is():
 
 def test_card_move_s_equals_the_twins_clock_for_an_intake_by_the_station():
     twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=P.ENCLOSED_LAYOUT)
-    twin.load(28, ["a", "b", "c"])
+    twin.load(10, ["a", "b", "c"])
     c = Controller(twin)
     pos = lambda p: (*p.xyz[:2], p.level)
-    feed, dst = twin.pockets[28], twin.pockets[6]
+    feed, dst = twin.pockets[10], twin.pockets[15]
     col, row, level = twin.station_position
     station = (P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM, P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM, level)
     before = twin.clock_s
-    c.intake(6)
+    c.intake(15)
     first = M.card_move_s(pos(feed), pos(dst), 3 * P.CARD_THICKNESS_MM, 0.0, start=(0.0, 0.0, P.BLOCKS_HIGH - 1), station=station,   # HOME ends on the top level
                           src_floor_rise_mm=P.TRAY_FLOOR_RISE_MM)
     assert twin.clock_s - before == pytest.approx(first)
     before = twin.clock_s
-    c.intake(6)
+    c.intake(15)
     second = M.card_move_s(pos(feed), pos(dst), 2 * P.CARD_THICKNESS_MM, P.CARD_THICKNESS_MM, start=pos(dst), station=station,
                            src_floor_rise_mm=P.TRAY_FLOOR_RISE_MM)
     assert twin.clock_s - before == pytest.approx(second)
@@ -124,8 +124,8 @@ def test_card_move_s_equals_the_twins_clock_for_an_intake_by_the_station():
 
 def test_power_loss_drops_the_card_without_charging_a_release():
     twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0))
-    twin.load(6, ["a"]); twin.home()
-    twin.goto_pocket(6); twin.touch(); twin.grip(); twin.lift()
+    twin.load(15, ["a"]); twin.home()
+    twin.goto_pocket(15); twin.touch(); twin.grip(); twin.lift()
     before = twin.clock_s
     twin.power_loss()
     assert twin.clock_s == before and "release" not in twin.time_by
