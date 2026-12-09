@@ -41,7 +41,7 @@ from pathlib import Path
 from build123d import Axis, Box, Plane, Polygon, Pos, Rectangle, SlotOverall, extrude, loft
 
 _HERE = Path(__file__).resolve().parent
-for _p in (_HERE, _HERE.parent, _HERE.parents[1] / "simulation" / "twin"):
+for _p in (_HERE, _HERE.parents[1] / "simulation" / "twin"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 import params as P          # noqa: E402  simulation/twin/params.py: the twin's numbers, the common source
@@ -50,6 +50,15 @@ import twin as T            # noqa: E402  simulation/twin/twin.py: pocket ids an
 import _rack                # noqa: E402  cad/parts/_rack.py: the track rack in every bin base (ADR-0027, T-0167)
 
 _SECTION = _HERE.parents[1] / "lanes" / "mech" / "section_check.py"
+
+
+def _d2f():
+    """cad/bought/d2f.py. cad/ goes on the END of sys.path: put first, its build.py would shadow demo/build.py for callers
+    that import both (simulation/blueprint/collide.py)."""
+    if str(_HERE.parent) not in sys.path:
+        sys.path.append(str(_HERE.parent))
+    from bought import d2f
+    return d2f
 
 
 def section():
@@ -609,7 +618,7 @@ def seated_switch(cx=0.0, slide=0.0):
     drawn where the tray puts it: pressed by the nose's point at the nearest setting when the tray is shut (slide 0),
     or resting on the plug when the tray is out by more than the nose's reach."""
     from build123d import Rot
-    from bought import d2f
+    d2f = _d2f()
     S = section()
     at = Pos(cx + S.sw_x0 + d2f.LENGTH / 2, S.sw_yc, S.sw_zc) * Rot(90, 0, 0)
     hz, t, u = d2f.HINGE[2], d2f.LEVER_T, S.press_x - S.hinge_x       # heights are above the datum, in the switch's frame (+z = bin -y)
@@ -1188,7 +1197,7 @@ def _base_joint(at, kind, track):
 def _tray_hold_checks(io, eps):
     """ADR-0016 Amendment 4 as re-placed by T-0165, drawn (T-0182): the drawn tray, input/output bin, plug, seated switch
     and nose do what section_check.py part 14 says, for the tray at the bin's first opening. Returns figures."""
-    from bought import d2f
+    d2f = _d2f()
     S, cx, out = section(), POCKET_X[0], {}
     tray, plug = build_tray(cx), build_plug(cx)
     case, lever = seated_switch(cx)

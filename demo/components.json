@@ -1463,7 +1463,7 @@
      0
     ],
     "inside": false,
-    "tag": "[derived: lanes/mech/section_check.py part 14] the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
+    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
    }
   },
   {
@@ -1512,7 +1512,7 @@
      0
     ],
     "inside": false,
-    "tag": "[derived: lanes/mech/section_check.py part 14] the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
+    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
    }
   },
   {
@@ -1561,7 +1561,7 @@
      0
     ],
     "inside": false,
-    "tag": "[derived: lanes/mech/section_check.py part 14] the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
+    "tag": "[assumed] where the part sits in cad's box, derived from lanes/mech/section_check.py part 14: the case's centre 10.05 mm behind its plug's centre, on its x and z (T-0182)"
    }
   },
   {
