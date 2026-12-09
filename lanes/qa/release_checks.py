@@ -13,11 +13,13 @@ Reports what stands between `release/` and an honest release, and fails only whe
      broke these rules before the check existed are listed in EXCEPTIONS with the reason.
   4. ADR-0023's order-point lines OP-8 to OP-11: met, not met with the reason, or by hand (`meta/order_point.py`
      prints all fourteen on this, T-0138).
+  5. Ties between a threshold and the firmware (T-0161): `[probe] samples_tolerance` in
+     `simulation/klipper/config/machine.cfg` equals TH-H1 in `lanes/qa/thresholds.md`.
 
 Check 1 fails only when the count rises above BASELINE: lowering it is progress, so lower the baseline in the same
 pull request. Check 2 fails on any unknown ID that is not in BASELINE's set, so one unknown ID cannot be swapped for
 another (T-0138); remove an ID from the set when its row lands. Check 3 fails on any new violation. Check 4 never
-fails: the release is honestly unfinished.
+fails: the release is honestly unfinished. Check 5 fails whenever a tie does not hold.
 
 Matching (T-0138, T-0215): evidence tags in any case (`[Assumed]` counts); part IDs of three to five digits
 (`S-12345`); the text files read are those in TEXT_SUFFIXES, which include YAML, TOML, HTML, XML, G-code, SVG,
@@ -278,6 +280,18 @@ def order_point(guides_skeleton, runs=None, today=None, asm=None, pending=..., b
     return out
 
 
+def ties():
+    """Check 5 (T-0161): values that must equal a threshold. Returns [(name, threshold, config, ok)]."""
+    th = (ROOT / "lanes" / "qa" / "thresholds.md").read_text()
+    cfg = (ROOT / "simulation" / "klipper" / "config" / "machine.cfg").read_text()
+    m_th = re.search(r"^\| TH-H1 \|[^|]*\| \*\*(\d+(?:\.\d+)?) mm\*\*", th, re.M)
+    probe = re.search(r"^\[probe\]\n(.*?)(?=^\[)", cfg, re.M | re.S)
+    m_cfg = probe and re.search(r"^samples_tolerance:\s*(\d+(?:\.\d+)?)\s*$", probe.group(1), re.M)
+    a = float(m_th.group(1)) if m_th else None
+    b = float(m_cfg.group(1)) if m_cfg else None
+    return [("samples_tolerance = TH-H1", a, b, a is not None and b is not None and abs(a - b) < 1e-9)]
+
+
 def skeleton_guides():
     out = []
     for g in ("ASSEMBLY.md", "SETUP.md", "USER_MANUAL.md"):
@@ -321,6 +335,11 @@ def main():
     for line, state, why in order_point(skeleton_guides()):
         print(f"  {line}: {state.upper() if state == NOT else state} — {why}")
 
+    print("\n## 5. Ties between a threshold and the firmware (T-0161)")
+    for name, a, b, ok in ties():
+        print(f"  {'ok' if ok else 'FAIL'}: {name}: thresholds.md {a} mm, machine.cfg {b} mm")
+        failed |= not ok
+
     print("\nresult: " + ("FAIL" if failed else "ok"))
     return 1 if failed else 0
 
@@ -332,7 +351,8 @@ def self_test():
     import tempfile
     real = ROOT
     tmp = Path(tempfile.mkdtemp())
-    for d in ("release", "human/bench", "docs/decisions", "tasks", "lanes", "sync/runs", "meta", "human"):
+    for d in ("release", "human/bench", "docs/decisions", "tasks", "lanes", "sync/runs", "meta", "human",
+              "simulation/klipper/config"):
         if (real / d).exists() and not (tmp / d).exists():
             shutil.copytree(real / d, tmp / d)
     ROOT = tmp
@@ -385,6 +405,11 @@ def self_test():
         (tmp / "sync" / "runs" / "R-20991231-2359-worker-T-9999.md").write_text("x")
         probs = task_records({"T-9999": tasks["T-9999"]})
         assert probs == [], probs
+        # T-0161: the samples_tolerance tie holds now and fails when the firmware drifts from TH-H1
+        assert all(ok for *_, ok in ties()), ties()
+        c = tmp / "simulation" / "klipper" / "config" / "machine.cfg"
+        c.write_text(re.sub(r"(?m)^samples_tolerance:.*$", "samples_tolerance: 0.05", c.read_text()))
+        assert not any(ok for *_, ok in ties()), "a samples_tolerance unlike TH-H1 was not caught"
     finally:
         ROOT = real
         shutil.rmtree(tmp)
