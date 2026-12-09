@@ -93,10 +93,10 @@ ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {
                                                    "(T-0110: 14 mm); T-0183 draws what stands in the bases"),
     ("lift-nut", "tower1"): ("T-0151", "demo's concept T8 nut (S-021, 25 mm long, its body standing 13 mm above cad's 12 mm nut arm "
                                        "and 3.5 mm in front of it) reaches the upper tower segment in the well; T-0151 draws the lift drive"),
-    **{("held card", f"tray-{kind}-{t}{n}"): ("T-0182", "demo's concept tray springs and seated switch (the pop of ADR-0016, gone "
-                                                        "since T-0165) stand where a held card goes down onto a tray; T-0182 removes "
-                                                        "them and draws the hidden switch")
-       for t in (28, 29, 30) for kind, n in (("spring", "-1"), ("spring", "-2"), ("switch", ""))},
+    **{("held card", f"tray-switch-{t}"): ("T-0182", "demo's concept seated tray switch (the pop of ADR-0016, gone since T-0165) "
+                                                     "stands where a held card goes down onto a tray; T-0182 removes it and draws "
+                                                     "the hidden switch (the springs went with T-0134)")
+       for t in (28, 29, 30)},
 }
 
 
