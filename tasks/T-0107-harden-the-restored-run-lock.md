@@ -8,7 +8,7 @@ priority: 2
 depends_on: []
 needs: none
 outputs: [meta/lock.py, meta/test_lock.py, .github/workflows/, meta/PROTOCOL.md, lanes/qa/findings/T-0107.md]
-claimed_by: R-20261209-0443-worker
+claimed_by: R-20261209-0443-worker-T-0107
 ---
 
 ## Goal
