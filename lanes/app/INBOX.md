@@ -82,3 +82,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0094: `test_pickplace.py` names scratch 20 and 21 (moved by T-0196); the tray's 1.8 mm rise is settled; `pickplace.py:40` docstring is stale; the planner can choose the scratch pocket by level (proposed) → see `lanes/mech/findings/T-0094.md`
 - from T-0122: no command, parameter or error changed; a carried travel is 0.63 s slower on average (Klipper's clock, 812 travels, worst 1.35 s) → see `lanes/fw/findings/T-0122.md`
 - from T-0139: ICD-05 section 3.6's 0.15 mm mismatch threshold closes index row 10; `test_icd05.py` holds the service to it → see `lanes/sys/findings/T-0139.md`
+- from T-0128: the calibration job must expect `E_BAD_PARAMETER outside the reach` and feed DZ only from touches; the order of touches changes with T-0210 → see `lanes/fw/findings/T-0128.md`
+- from T-0108 (proposed): an empty-station calibration step and a card-data line on the setup screen; the index comes from a release (ICD-06 section 5) → see `lanes/vision/findings/T-0108.md`
+- from T-0116 (proposed): a help link on every screen to the Pi's copy of the manual → see `lanes/docs/findings/T-0116.md`

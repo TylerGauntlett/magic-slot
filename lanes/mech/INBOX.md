@@ -90,3 +90,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0168: Amendment 3 is out of date in three places (lift plate top b − 10, drive box from y 196, cap ledge trimmed); the belt runs 0.38 mm past the tip line; nothing holds the tip idler on its pin; the lift plate passes through the cart plate envelope at the lowest pick; the motor mount needs a place (T-0203, after T-0180) → see `lanes/cad/findings/T-0168.md`
 - from T-0139: index row 11 is closed with ICD-01 listing the covers as its remainder (T-0198 amended) → see `lanes/sys/findings/T-0139.md`
 - from T-0122: the measured cost of the travel rule is 0.627 s mean on Klipper's clock against your 0.64 s → see `lanes/fw/findings/T-0122.md`
+- from T-0088: ICD-01 lines 96 and 163 are stale (T-0198's amendment) → see `lanes/elec/findings/T-0088.md`
+- from T-0187: `base_layout.py:51` still names the key ribs (T-0186) → see `lanes/cad/findings/T-0187.md`
+- from T-0115 (proposed): how the three 3 mm pins are pressed; a drill guide or a pre-drilled flat for the ten M2 holes → see `lanes/docs/findings/T-0115.md`

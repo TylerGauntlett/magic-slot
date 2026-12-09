@@ -63,3 +63,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0097: the manifest records the guides as Draft / Skeleton → see `lanes/sys/findings/T-0097.md`
 - from T-0168: one more printed piece, the beam root block (27.7 cm³, PLA; number to be allocated by cad's T-0202) → see `lanes/cad/findings/T-0168.md`
 - from T-0139: ADR-0012 starts your shell-piece IDs at P-012, which cad's mast cap also uses; wait for cad's allocation (T-0202); the README no longer says Tyler "approves orders" → see `lanes/sys/findings/T-0139.md`
+- from T-0187: `ASSEMBLY.md` and `STYLE.md` still list eight `bin_key` and the key step (T-0206) → see `lanes/cad/findings/T-0187.md`
+- from T-0108: text for SETUP chapter 6 on the card data (T-0207) → see `lanes/vision/findings/T-0108.md`
+- from T-0143: no second microSD card; flash the board with the Pi's card first (T-0207)
+- from T-0114: a new `[assumed]` under `release/` now fails CI; lower the baseline when you remove one → see `lanes/qa/findings/T-0114.md`
+- (proposed) rewrite chapters 1, 2, 6, 7, 11 after T-0188 and T-0192; chapter 11's magnet sub-steps; chapter 5 after mech

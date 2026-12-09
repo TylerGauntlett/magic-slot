@@ -169,7 +169,8 @@ The synthesizer did not produce the work, so it reviews with fresh eyes.
    human-assist session, never by the worker whose design is tested (`lanes/qa/thresholds.md` section 9).
    **Orders are never shown as "awaiting approval"** (Tyler, 2026-12-04): he orders once, after the whole design is
    integration tested and the plans are final. `human/REVIEW.md` section 3 lists the parts lists and what changed in
-   them since the last run, and says when that point is reached. An order is still never marked as placed or
+   them since the last run, and says when that point is reached. `python3 lanes/bom/build_bom.py --changes <the previous
+   synthesizer's merge commit>` prints the lines added, dropped and changed and the totals (T-0119). An order is still never marked as placed or
    approved without his words under `human/`.
 6. **Rewrite `sync/DIGEST.md`** (replace, don't append — it must stay under ~150 lines), **rewrite `human/REVIEW.md`**
    (same rule: one page, current state only), and run `python3 meta/board.py render`.

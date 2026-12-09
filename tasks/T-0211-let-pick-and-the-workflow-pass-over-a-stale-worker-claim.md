@@ -20,7 +20,7 @@ T-0107 made the workflow tolerate a new synthesizer claim over a STALE one. Work
 
 - `lanes/qa/findings/T-0107.md`; review of #214 in `sync/runs/R-20261209-0523-synth.md`
 - The hole: if new synthesizer B does not close stale A and A then pushes, A reads live again and B is closed on its next push, after both ran. PROTOCOL's "close the stale one first" is still needed though T-0107's new sentence says order no longer matters
-- `branch-cleanup.yml` deletes listed branches on the pull request's own run, before review (C-534 in `human/REVIEW.md`)
+- `branch-cleanup.yml` deletes listed branches on the pull request's own run, before review (C-546 in `human/REVIEW.md`)
 
 ## Acceptance criteria
 
