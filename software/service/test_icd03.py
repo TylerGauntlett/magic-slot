@@ -14,6 +14,7 @@ from pathlib import Path
 
 import motion
 import pickplace
+import twin
 from twin import KlipperError, MotionError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,12 +55,15 @@ def test_every_firmware_command_the_model_sends_is_in_icd03_section_1():
     used = calls(MODEL)
     sent = used - set(SIGNALS)
     assert sent, "found no commands: the pattern no longer matches pickplace.py"
-    assert {c.upper() for c in sent} <= commands, f"not ICD-03 commands: {sorted(c for c in sent if c.upper() not in commands)}"
-    assert {"goto_station", "lights"} <= sent                     # the enclosed machine's two (T-0092)
+    # MEASURE_WALL (ADR-0027 section 6) is sent since T-0170. Until T-0169 puts it in section 1 it may only be a command
+    # the twin lists as proposed; once it is in the ICD, PROPOSED_COMMANDS is empty and this allows nothing more.
+    proposed = {c.upper() for c in twin.PROPOSED_COMMANDS}
+    assert {c.upper() for c in sent} <= commands | proposed, f"not ICD-03 commands: {sorted(c for c in sent if c.upper() not in commands | proposed)}"
+    assert {"goto_station", "lights", "measure_wall", "park"} <= sent  # the enclosed machine's two (T-0092); the wall's (T-0170)
 
 
 def test_every_signal_the_model_reads_has_a_named_source():
-    assert calls(MODEL) - {c.lower() for c in names(section("1. Commands"))} <= set(SIGNALS)
+    assert calls(MODEL) - {c.lower() for c in names(section("1. Commands"))} - set(twin.PROPOSED_COMMANDS) <= set(SIGNALS)
 
 
 def test_every_error_name_the_model_or_its_tests_use_is_in_icd03_section_3():

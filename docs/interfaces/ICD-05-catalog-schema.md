@@ -2,7 +2,8 @@
 
 Status: **Draft** (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
 state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch threshold in 3.6 by T-0092, 2026-12-05;
-`name_only` identifications recorded by T-0085, 2026-12-06: sections 1, 2, 3.4, 3.9, 5). Frozen at G2. Owner: `app`.
+`name_only` identifications recorded by T-0085, 2026-12-06: sections 1, 2, 3.4, 3.9, 5; the wall's columns by T-0170,
+2026-12-09: sections 1, 2, 3.2, 3.3, 3.6, 3.10, 5). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -15,7 +16,8 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Entity | Table | Kind |
 | --- | --- | --- |
 | Printing (Scryfall identifiers) | `printing` | Reference data, reloaded from Scryfall bulk data |
-| Pocket | `pocket` | Configuration, written at setup and when blocks are added |
+| Pocket | `pocket` | Configuration, written at setup and when a column is added (3.10) |
+| Column log | `column_log` | **Append-only source of truth** for which columns of the wall are there (3.10, ADR-0027) |
 | Deck (checkout target) | `deck` | User data |
 | Card instance | `card` | One row per physical card, created at first intake |
 | Move log | `move_log` | **Append-only source of truth** for where cards are |
@@ -24,7 +26,8 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Pocket check log | `pocket_check_log` | **Append-only source of truth** for whether a pocket's recorded stack can be trusted |
 | Ordered position | `placement` | Derived: replay of `move_log` |
 | Checkout | `checkout` (view) | Derived: cards whose last move was a checkout |
-| Pocket state | `pocket_state` (view) | Derived: `ok` or `suspect`, from the latest `pocket_check_log` row |
+| Column state | `column_state` (view) | Derived: `ready`, `uncalibrated`, `absent` or `gone`, from the latest `column_log` row (3.10) |
+| Pocket state | `pocket_state` (view) | Derived: `ok` or `suspect` from the latest `pocket_check_log` row, or its column's `uncalibrated` or `absent` (3.10) |
 | Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
@@ -61,8 +64,24 @@ CREATE TABLE pocket (
   label      TEXT NOT NULL UNIQUE,            -- human name; physical address comes from ICD-01
   role       TEXT NOT NULL CHECK (role IN ('storage','input','output','reject','scratch')),
   capacity   INTEGER NOT NULL CHECK (capacity > 0),
-  enabled    INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1))
+  enabled    INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
+  column_no  INTEGER CHECK (column_no BETWEEN 0 AND 3)   -- ADR-0027 column, 0 at the tower (ICD-01 section 2); NULL in
+                                                         -- rows written before T-0170, filled by the service at start-up
 );
+
+-- Append-only. One row each time the service learns that a column of the wall came, went or was calibrated (3.10).
+CREATE TABLE column_log (
+  seq        INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts         TEXT NOT NULL,
+  column_no  INTEGER NOT NULL CHECK (column_no BETWEEN 0 AND 3),
+  event      TEXT NOT NULL CHECK (event IN ('present','added','calibrated','absent','gone')),
+  travel_mm  REAL,                                     -- MEASURE_WALL's travel behind the count, if a count did it
+  job_id     TEXT
+);
+CREATE TRIGGER column_log_no_update BEFORE UPDATE ON column_log
+  BEGIN SELECT RAISE(ABORT, 'column_log is append-only'); END;
+CREATE TRIGGER column_log_no_delete BEFORE DELETE ON column_log
+  BEGIN SELECT RAISE(ABORT, 'column_log is append-only'); END;
 
 CREATE TABLE deck (
   deck_id  INTEGER PRIMARY KEY,
@@ -140,7 +159,7 @@ CREATE TABLE pocket_check_log (
   event      TEXT NOT NULL CHECK (event IN ('suspect','verified')),
   cause      TEXT NOT NULL,                             -- see 3.6 for what each means
   job_id     TEXT,                                      -- the request during which it happened, if any
-  CHECK ((event = 'suspect'  AND cause IN ('height_mismatch','jam','obstructed','pick_failed','spread','fault','user'))
+  CHECK ((event = 'suspect'  AND cause IN ('height_mismatch','jam','obstructed','pick_failed','spread','fault','user','wall_changed'))
       OR (event = 'verified' AND cause IN ('reverify','resolved','double_confirmed','height_ok','user')))
 );
 CREATE INDEX pocket_check_log_pocket ON pocket_check_log (pocket_id, seq);
@@ -181,12 +200,25 @@ JOIN pocket k ON k.pocket_id = p.pocket_id
 LEFT JOIN card_identity ci ON ci.card_id = p.card_id
 WHERE ci.scryfall_id IS NULL OR k.role = 'reject' OR ci.outcome = 'name_only';
 
--- Derived: whether each pocket's recorded stack can be trusted. A pocket with no check rows is 'ok'.
+-- Derived: each column's state (3.10). A column with no log rows is not listed.
+CREATE VIEW column_state AS
+SELECT l.column_no,
+       CASE l.event WHEN 'present' THEN 'ready' WHEN 'calibrated' THEN 'ready' WHEN 'added' THEN 'uncalibrated'
+                    ELSE l.event END AS state,
+       l.ts AS since
+FROM column_log l
+WHERE l.seq = (SELECT MAX(seq) FROM column_log WHERE column_no = l.column_no);
+
+-- Derived: whether each pocket's recorded stack can be trusted, and whether it can be used at all. A pocket with no
+-- check rows in a ready (or unlogged) column is 'ok'. 'absent' and 'uncalibrated' come from the column (3.10) and
+-- win over the check log; a 'gone' column's pockets read 'absent' too.
 CREATE VIEW pocket_state AS
 SELECT k.pocket_id,
-       CASE WHEN c.event = 'suspect' THEN 'suspect' ELSE 'ok' END AS state,
+       CASE WHEN w.state IN ('absent','gone') THEN 'absent' WHEN w.state = 'uncalibrated' THEN 'uncalibrated'
+            WHEN c.event = 'suspect' THEN 'suspect' ELSE 'ok' END AS state,
        c.cause, c.ts AS since
 FROM pocket k
+LEFT JOIN column_state w ON w.column_no = k.column_no
 LEFT JOIN pocket_check_log c
   ON c.seq = (SELECT MAX(seq) FROM pocket_check_log WHERE pocket_id = k.pocket_id);
 
@@ -250,6 +282,13 @@ CREATE TABLE service_inflight (             -- at most one row: the card cycle i
 - `pocket_id` is the key every other lane uses for a pocket. Its physical address (block, column, row,
   coordinates) belongs to ICD-01; its motion target belongs to ICD-03. This ICD only requires that the
   mapping is one-to-one.
+- **Pocket ids are numbered by column** (ADR-0027 section 6, ICD-01 section 2): `pocket_id = 12 × column + 6 × level
+  + 3 × row + k + 1`, column 0 at the tower. **A column added at the right takes the next twelve ids, and no pocket
+  that already exists changes its id**, so no filed card is renumbered (T-0170; `test_pickplace.py`,
+  `test_adding_a_column_keeps_every_filed_card_at_its_id`). `column_no` is the column of that formula. An id names a
+  position on the wall, not a bin: a column taken off and put back at the right-hand end takes that end's ids (3.10).
+  A catalog still numbered by row (the twin's default until T-0177) works at its width; a change of width with it is a
+  fault.
 - `capacity` is in cards. The planning value is 100 per pocket [assumed] (ARCHITECTURE v0); it is a
   per-row setting, not a constant, so bench results can change it without a schema change.
 - Roles follow ARCHITECTURE v0: one `input`, one `output`, one `reject`, two `scratch`, the rest
@@ -290,6 +329,8 @@ writes exactly these, each identified by `reason`:
 | `missing` | pocket → outside | A re-verify reached the floor and the catalog still listed this card in the pocket |
 | `reverify` | pocket → pocket | A re-verify photographed a card the catalog has in this pocket, but not on top |
 | `found` | outside → pocket, or pocket → pocket | A re-verify photographed a card that the catalog has as missing, or in another suspect pocket |
+| `column_shift` | pocket → pocket, pocket → outside, outside → pocket | A person said a middle column was the one taken off: every card to its right moves one column (12 ids) down, keeping its stack position, and the taken column's cards go to the absent position at the end, by way of outside (3.10) |
+| `column_gone` | pocket → outside | A person confirmed an absent column will not come back: its cards become `missing` (3.7, 3.10) |
 
 A correction by the service is always evidence the machine measured (two touches that agree, or the camera).
 The service never writes one to make a height check pass. `reason` stays descriptive: no rule in this ICD reads
@@ -402,6 +443,7 @@ half a card, owned by `qa` and re-set from B-004's measured thickness, not part 
 | `spread` | A person forced a move out of a suspect pocket without the camera | The destination |
 | `fault` | After a firmware fault or power loss, a recovery touch reads a height the in-flight record cannot explain | Only the pocket whose height is unexplained (table below) |
 | `user` | A person says a pocket was disturbed by hand | That pocket |
+| `wall_changed` | The wall lost a column and a middle one could have been the one taken (every pocket that may have shifted), or a new column's pocket was not bare, or a returned or shifted pocket's first touch disagrees with its cards (3.10) | Those pockets. Cleared by a touch that agrees (`height_ok`) or a person's answer (`user`) |
 
 **After a fault.** A firmware fault or power loss with a card on the cup does **not** by itself make any pocket
 suspect. (The first draft of this section marked both pockets after every fault; a suspect pocket costs a re-verify of about
@@ -495,6 +537,39 @@ the service keeps one row describing the cycle in progress. It is what recovery 
   The cost on the Pi's SD card (a few syncs per card cycle) is not measured [assumed acceptable against a 12 s move].
 - `kind` here is the service's cycle kind (`intake`, `transfer`, `reverify`, `resolve`), not `move_log.kind`.
 
+### 3.10 The wall's columns (`column_log`, `column_state`; ADR-0027, T-0170)
+
+The wall grows and shrinks one column at a time (ADR-0027). The service counts the columns after every `HOME` that
+follows its start or the cover loop closing (`HOME`, then `MEASURE_WALL`, ICD-03), and compares the count with the
+catalog (`software/service/wall.py`, `reconcile`). What it learns is appended to `column_log`.
+
+| `column_log.event` | Written when | `column_state.state` | Its pockets (`pocket_state.state`) |
+| --- | --- | --- | --- |
+| `present` | The first count: every column the `pocket` rows name, taken as calibrated at set-up | `ready` | `ok` / `suspect` |
+| `added` | The count rose. A new column: its twelve `pocket` rows are inserted (`storage`, capacity 100 `[assumed]`). A column put back: its rows and cards were kept | `uncalibrated` | `uncalibrated` |
+| `calibrated` | The service calibrated the column and touched each of its pockets (`Machine.check_columns`) | `ready` | `ok`, or `suspect` (`wall_changed`) where the touch disagreed |
+| `absent` | The count fell. The last columns are taken as the ones removed | `absent` | `absent` |
+| `gone` | A person confirmed an absent column will not come back; its cards became `missing` (`column_gone`) | `gone` | `absent` |
+
+- **Nothing is dropped when a column goes.** Its cards keep their `placement` rows; they are "in a column that is
+  not connected". The planner must not pick from, dig through or file onto an `absent` or `uncalibrated` pocket, and
+  no cycle of any kind is exempt (not a re-verify, not a forced move): the service refuses them. Search shows such a
+  card as not retrievable, with why (ICD-04).
+- **Positions, not bins.** A column has no identity (ADR-0027 section 6). The count falls at the end; when a middle
+  column could have been the one taken (four columns down to three), every pocket that may have shifted is `suspect`
+  (`wall_changed`) and the app asks which. The answer rewrites the catalog with `column_shift` corrections (3.3) so
+  that ids again name positions: the cards of the columns to the right move twelve ids down, and the taken column's
+  cards wait at the absent end, which is where a person puts a column back (ADR-0027 section 3).
+- **A column that comes back** is `uncalibrated` until it has been calibrated and every pocket touched; a touch that
+  disagrees with its cards (count × 0.305 mm, the stored height being forgotten) makes that pocket `suspect`
+  (`wall_changed`). **A new column** is touched for a bare floor; a pocket that is not bare is `suspect` the same way.
+- **Heights and offsets do not survive a change of column.** The service forgets `service_pocket_height` (3.8) for every
+  pocket of a column added, put back or shifted. The firmware keeps its pocket offsets by id across a wall change
+  (`SET_POCKET_OFFSET`, finding T-0163), so the calibration of a new column re-measures them, together with the
+  third pocket column of the column before it, which is placed from the new base's rack (ADR-0027 Amendment 1).
+- **Capacity** (ICD-04 `/status` `wall`) counts storage pockets in `ready` columns: 17, 29 or 41 at two, three or four
+  columns `[derived from assumed: ADR-0027 section 7]`, times `pocket.capacity`.
+
 ## 4. Example queries
 
 All of these were executed against the DDL above with test data (findings T-0018 and T-0075).
@@ -580,7 +655,8 @@ Stable for the rest of F1/F2 unless an ADR says otherwise:
 - Log-is-truth: `move_log` and `ident_log` are append-only; `placement` is their replay.
 - `pocket_id` and `card_id` are integers and never reused; `scryfall_id` is the printing key.
 - Position 0 is the bottom of a pocket; the top card is the highest position.
-- A pocket is `ok` or `suspect` (`pocket_state`); a suspect pocket is not picked from or filed onto, except by a
+- Pocket ids are numbered by column and never change when a column is added (3.2, 3.10).
+- A pocket is `ok` or `suspect` (`pocket_state`), or `uncalibrated` or `absent` with its column (3.10); a suspect pocket is not picked from or filed onto, except by a
   re-verify, the sorting-out of a double pick, or a move a person forces (3.6).
 - Exactly one catalog transaction per card cycle, after the place; nothing in `move_log` at the pick (3.3, 3.9).
 - A card is in a pocket (`placement`), checked out (`checkout`), missing (`missing`), or gone (`remove`).
@@ -595,3 +671,5 @@ Open until G2:
 - Whether `image_ref` captures are kept, and for how long (needs ICD-06 and a storage budget).
 - Full-text search (SQLite FTS5) instead of `LIKE`, if `LIKE` proves slow on the Pi; not measured yet.
 - Pocket address columns, once ICD-01 defines the coordinate system.
+- The `column_log` events and `column_state` names (T-0170): they follow the service's handling of ADR-0027 and may
+  change with the first app screen that shows them. `pocket.column_no` is nullable only for rows written before T-0170.
