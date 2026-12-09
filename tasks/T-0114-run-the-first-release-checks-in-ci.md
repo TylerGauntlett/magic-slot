@@ -3,12 +3,12 @@ id: T-0114
 title: Run the first release checks in CI: assumed values, unknown part IDs, the register and the guides
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 depends_on: []
 needs: none
 outputs: [.github/workflows/, lanes/qa/release_checks.py, lanes/qa/findings/T-0114.md]
-claimed_by:
+claimed_by: R-20261209-0449-worker-T-0114
 ---
 
 ## Goal
