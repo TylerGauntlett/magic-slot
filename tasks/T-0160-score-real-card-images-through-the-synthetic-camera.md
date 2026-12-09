@@ -3,7 +3,7 @@ id: T-0160
 title: Score real card images through the synthetic camera
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0157]

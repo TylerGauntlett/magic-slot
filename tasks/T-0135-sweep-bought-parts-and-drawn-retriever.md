@@ -3,7 +3,7 @@ id: T-0135
 title: Put bought parts and the retriever's drawn parts into the collision sweep
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0112]
