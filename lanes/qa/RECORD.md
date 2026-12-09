@@ -172,7 +172,7 @@ it is.
 | when its files change | Parts fit the printer (250 mm) and match the lock; twin, service, firmware and recognition tests pass | `cad`, `sim twin`, `service`, `sim-klipper`, `vision real` | CI | Yes: twin 242 passed and 2 expected failures, service 80 passed [measured: this session, `python3 -m pytest`, 2026-12-05] |
 | every change | Two runs never work the same lane or task | `run lock` workflow, with `meta/lock.py` first | CI | Yes since T-0078 [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47504996233, 2026-12-05, `success`] |
 | G2 | Interfaces frozen; the whole process passes in simulation | End-to-end suite against the ICDs; the collision sweep of every recorded move; `--check` | CI | Partly: the sweep runs (5,663 moves, no interference); the twin defaults to the enclosed wall (T-0092) but is behind ICD-03's bounded touch (T-0140) |
-| G3, the order point | ADR-0023's lines OP-1 to OP-14 at one commit of `main`: the hardware gate green, every part designed and drawn at its real size, one parts list with prices under 30 days old, the guides at draft, B-001 and B-002 ready to run | Each OP line's own check, listed by the synthesizer in `human/REVIEW.md` section 3; OP-11 is **a narrower cold read**: an agent given only `release/` and this decision finds no step needing a part or tool that is not listed | CI, the synthesizer, a cold reader | Partly: OP-13 met, OP-14 partly, the rest not. **No pass mark here is needed at G3**: all stay `[assumed]` |
+| G3, the order point | ADR-0023's lines OP-1 to OP-14 at one commit of `main`: the hardware gate green, every part designed and drawn at its real size, one parts list with prices under 30 days old, the guides at draft, B-001 and B-002 ready to run | `python3 meta/order_point.py` prints every line as met, not met or by hand; the `order point` workflow runs every gate check at one commit and prints it in its summary, which is what the declaration cites (T-0138). OP-11 is **a narrower cold read**, the procedure below | CI, the synthesizer, a cold reader | The script and workflow exist (T-0138). OP-13 met (emptily); OP-2 and OP-14 by hand; the other eleven not met `[measured: meta/order_point.py, 2026-12-09]`. **No pass mark here is needed at G3**: all stay `[assumed]` |
 | F4, before G4 | Bench first: B-001 and B-002 recorded and passing `thresholds.md`, or each failure closed by a redesign that passed the hardware gate again; measured values replace `[assumed]` ones in the twin | Bench results against `thresholds.md`, recorded in `human/bench/`; the verdict written only by the synthesizer or a human-assist session (ADR-0021) | you measure; the synthesizer compares | No results yet; B-003, B-004 and B-005 can run now |
 | G4 | The MVP works end to end | TH-S1 to TH-S5: three 100-card filing runs, a hand audit of every pocket after 3,000 moves, one deck pull left overnight | you | Proposed for your packet |
 | G5 | Anyone can build it | The five release checks below | CI, a cold reader, you | None exists yet; `release/` holds the parts list and draft guides |
@@ -189,6 +189,30 @@ this report adds is in bold):
    G3, the same reader runs a narrower read, OP-11: only missing parts and tools count.)
 4. Your build at G4 from the draft guide, with every stumble logged in `human/bench/`, and each stumble closed.
 5. The 3D demo matches the release and every lane report is ticked by you and matches what was built.
+
+**The narrower cold read for OP-11, as a procedure (T-0138).** Run once every other line of
+`meta/order_point.py` is met or by hand, at the commit the declaration will cite, and again after any merged change
+under `release/guide/` or `release/bom/` before the declaration.
+
+1. **Who reads.** A fresh agent session that has not written or reviewed any guide (the author of a guide is never
+   its cold reader, decision 3 above). The synthesizer starts it as a worker task in lane `qa`.
+2. **What it is given.** A copy of the `release/` folder at the commit, and this procedure. Nothing else: no other
+   path of the repository, no web. In practice: `git archive <sha> release | tar -x -C /tmp/cold` and the reader
+   opens files only under `/tmp/cold/release`.
+3. **What it reads.** `guide/ASSEMBLY.md`, then `guide/SETUP.md`, then `guide/USER_MANUAL.md`, every step in order.
+   For each step it lists every part (by ID or by name), every tool and every consumable the step needs.
+4. **What it checks, and only this.** Each part named by ID has a row in `bom/bom.csv` or `print/print-plan.md`;
+   each part named only by words matches one row by its description; each tool and consumable is a row or is under
+   "you need to own" in the guide or the print plan. Clarity, order and wording are **not** judged here (that is
+   the full cold read at G5).
+5. **What it writes.** `lanes/qa/cold-read/OP-11-<sha12>.md`: one table row per gap (guide, step, what is needed,
+   why it is not listed), and the count. A step that names something two ways ("M3 screw" and S-0xx for the same
+   part) is not a gap if both lead to the same row.
+6. **Pass.** No gap. A gap is fixed in the guide or the register and the read is run again on the new commit; the
+   synthesizer cites the passing file in G3's evidence line for OP-11.
+
+What the cold read cannot see: a part that the guide never mentions at all but the machine needs. That is OP-8's
+manifest-to-row check and OP-4's, not the reader's.
 
 **One more guard, proposed:** a CI check that fails any pull request ticking a gate, a lane report or an order
 approval without your recorded word under `human/` (first proposed in finding T-0003). Today that rule is kept by
