@@ -3,13 +3,13 @@ id: T-0135
 title: Put bought parts and the retriever's drawn parts into the collision sweep
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0112]
 needs: none
 outputs: [simulation/blueprint/collide.py, simulation/blueprint/test_collide.py, .github/workflows/demo.yml, lanes/demo/findings/T-0135.md]
-claimed_by:
+claimed_by: R-20261209-1507-worker-T-0135
 ---
 
 ## Goal
@@ -23,12 +23,12 @@ The collision sweep (T-0081) moves the retriever's envelopes against printed pie
 
 ## Acceptance criteria
 
-- [ ] The sweep reads moving bodies from cad's manifest (models and shafts included), not `retriever_envelope.py`, or asserts the two equal
-- [ ] Fixed bought parts and manifest placeholders are obstacles; each known conflict fails the job or is listed as an accepted exception with its owner task
-- [ ] A test shows a front-row carry is caught and the replay's frames are clear (with T-0123's rule)
-- [ ] Run time stated; the `collide` job stays under 5 minutes or says why not
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] The sweep reads moving bodies from cad's manifest (models and shafts included), not `retriever_envelope.py`, or asserts the two equal
+- [x] Fixed bought parts and manifest placeholders are obstacles; each known conflict fails the job or is listed as an accepted exception with its owner task
+- [x] A test shows a front-row carry is caught and the replay's frames are clear (with T-0123's rule)
+- [x] Run time stated; the `collide` job stays under 5 minutes or says why not
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

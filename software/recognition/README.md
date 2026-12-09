@@ -20,6 +20,7 @@ of them: that is `RESULTS.md`. Photographs from the machine's own camera are ben
 | `real_eval.py` | Chooses a sample from Scryfall's Default Cards, downloads its images, scores degraded copies, prints `RESULTS.md`. Run by `.github/workflows/vision-real.yml` |
 | `RESULTS.md` | Results on real card images, copied from the linked CI run |
 | `RESULTS-synthetic.md` | Results on stand-in cards (T-0017) |
+| `RESULTS-camera.md` | The real sample photographed by the station camera model (`simulation/camera`) and by `synth.photograph`, per level, plus a tilt sweep (T-0160). Copied from the `station-camera` job's step summary; computed on [assumed] degradation |
 | `test_recog.py` | 17 tests |
 
 Needs Python 3 with `numpy`, `opencv-python` and `Pillow`, and the `tesseract` program with English data
@@ -54,6 +55,7 @@ python3 software/recognition/real_eval.py sample --out DATA      # 1 API request
 python3 software/recognition/real_eval.py fetch  --data DATA      # images of the sample; skips files already there
 python3 software/recognition/real_eval.py annotate --data DATA --out LINES   # promo fields for the sample + a census of every printing
 python3 software/recognition/real_eval.py eval   --data DATA --extra LINES   # prints RESULTS.md
+python3 software/recognition/real_eval.py camera --data DATA --extra LINES   # prints RESULTS-camera.md, about 10 min on 4 cores
 ```
 
 The rules of Scryfall that these commands follow are quoted at the top of `real_eval.py`. In short: image

@@ -38,3 +38,7 @@ Review of T-0134 (#236) found words on the page that its own changes made false.
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261209-1540-synth from the review of T-0134 (#236).
+
+## Amendment (R-20261209-1642-synth, 2026-12-09)
+
+- **From T-0135's review (#239):** `demo/blueprint.json` `not_machine_parts` (line 73) still names `retriever_envelope`, which cad's manifest contradicts since T-0112. T-0135 was asked to settle it and could not (the file was outside its outputs). Remove the entry, or keep it and say in the finding why; a page test should hold whichever you choose.

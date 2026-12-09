@@ -24,6 +24,11 @@ jobs:
       - name: Test the run lock's rules (meta/lock.py; GitHub is faked)
         # T-0107. Needs no network and no token: the tests replace every GitHub call.
         run: python3 meta/test_lock.py
+      - name: The order point's lines fail closed (meta/order_point.py and lanes/qa/release_checks.py)
+        # T-0215: one case per way a line used to read `met` wrongly. No network: the runs are made up.
+        run: |
+          python3 meta/order_point.py --test
+          python3 lanes/qa/release_checks.py --test
       - name: Show that the check fails on a broken task
         # Guards against the validator going soft: break one task in a scratch copy
         # of the repo and require a non-zero exit.

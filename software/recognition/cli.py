@@ -60,19 +60,23 @@ def build_index(a):
 
 
 def identify(a):
+    """One JSON line per photo: `photo` then ICD-06 section 2's record. A photo that cannot be read is a capture
+    failure, not an identification: its line is `photo` and `error` only, and the exit status is 1 at the end."""
     index = recog.Index.load(a.index)
+    failed = 0
     for p in a.photos:
         img = cv2.imread(p)
-        if img is None:
-            print(json.dumps({"photo": p, "error": "cannot read image"}))
+        try:
+            if img is None:
+                raise recog.CaptureError("cannot read image")
+            rec = index.identify(img, use_ocr=not a.no_ocr).record()
+        except recog.CaptureError as e:
+            failed += 1
+            print(json.dumps({"photo": p, "error": f"CaptureError: {e}"}))
             continue
-        r = index.identify(img, use_ocr=not a.no_ocr)
-        rec = next((x for x in index.records if x["id"] == r.card_id), {})
-        print(json.dumps({"photo": p, "outcome": r.outcome, "id": r.card_id, "name": r.name, "set": rec.get("set"),
-                          "collector_number": rec.get("collector_number"), "confident": r.confident,
-                          "name_confident": r.name_confident, "candidates": r.candidates,
-                          "confidence": r.confidence, "reason": r.reason, "hash_distance": r.distance,
-                          "seconds": round(sum(r.timings.values()), 3)}))
+        print(json.dumps({"photo": p, **rec}))
+    if failed:
+        sys.exit(1)
 
 
 def main(argv=None):
