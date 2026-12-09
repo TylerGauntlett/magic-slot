@@ -16,6 +16,7 @@ A bought part that no lane has placed yet is not in the manifest: `demo/componen
 and names its model (ADR-0026 decision 4, T-0133). Those models are listed in LOOSE; `loose()` gives cad/assembly.py
 their bodies, which it writes beside the manifest's meshes and lists under the manifest's `models` key.
 """
+import importlib
 import re
 from pathlib import Path
 
@@ -79,6 +80,9 @@ def _model(name, module, bom_id, evidence, envelope, colour, moving=None):
              "envelope_mm": [_r(v) for v in envelope], "colour": list(colour)}
     if moving:
         block["moving"] = moving
+    face = getattr(importlib.import_module(f"{__name__}.{module}"), "FACE", None)
+    if face:                    # a part that shows something (the screen, T-0145): where, in the frame of its envelope
+        block["face"] = face
     return block
 
 

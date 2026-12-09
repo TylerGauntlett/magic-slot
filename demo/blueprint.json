@@ -9,7 +9,7 @@
     {"path": "release/bom/bom.csv", "kind": "bom", "title": "Bill of materials", "owner": "bom", "consumers": ["docs", "elec", "mech"]}
   ],
   "part_owner_about": "The lane that decides a part. A drawn part is cad's; a part not designed yet is a box from ADR-0016, which is mech's, until cad draws it. Overrides by part name.",
-  "part_owner": {"designed": "cad", "placeholder": "mech", "overrides": {"track_rail": "mech", "track_rail_addon": "mech", "top_guide_rail": "mech", "track_motor": "elec", "lift_motor": "elec", "reach_motor": "elec", "track_motor_shaft": "elec", "lift_motor_shaft": "elec", "reach_motor_shaft": "elec", "tray_seated_switch": "elec"}},
+  "part_owner": {"designed": "cad", "placeholder": "mech", "overrides": {"track_rail": "mech", "track_rail_addon": "mech", "top_guide_rail": "mech", "track_motor": "elec", "lift_motor": "elec", "reach_motor": "elec", "track_motor_shaft": "elec", "lift_motor_shaft": "elec", "reach_motor_shaft": "elec"}},
   "part_bench_about": "Which bench request's pass makes a part proven, by '<kind> <fidelity>'. Only the printed fit coupon exists; no request tests a rail, the cart or anything not designed yet, so those cannot turn proven (finding T-0090).",
   "part_bench": {"printed designed": "B-003"},
   "part_labels": {
@@ -68,7 +68,9 @@
     "follower_bearing_upper": ["follower-bearing-2"],
     "reach_rail": ["reach-rail"],
     "base_umbilical": ["w-loop-track"],
-    "mast_umbilical": ["w-loop-mast"]
+    "mast_umbilical": ["w-loop-mast"],
+    "touch_display": ["touch-display"],
+    "display_cable": ["display-cable"]
   },
   "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope", "photo_station", "photo_station_frame", "photo_station_frame_wide"]
 }

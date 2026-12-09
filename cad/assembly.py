@@ -60,8 +60,10 @@ PRINTED = {
     "cap_lid": ("bin_cap_lid", "bin_cap_lid"), "cap_base": ("bin_cap_base", "bin_cap_base"),
     "tower_top": ("bin_tower_top", "bin_tower_top"), "cap_top": ("bin_cap_top", "bin_cap_top"),
     "keeper_top": ("bin_keeper_top", "bin_keeper"), "keeper_back": ("bin_keeper_back", "bin_keeper"),   # one print, two ways in
+    "plug": ("bin_plug", "bin_plug"),   # closes a seated switch's window in the input/output bin's face (T-0182)
 }
 MAGNET_BOM = "S-041 (proposed to bom by ADR-0018 and T-0124)"
+NOSE_BOM = "none yet: three M2 x 6 cup-point grub screws, proposed to bom by T-0165 and T-0182"
 
 
 def _module(tag, piece):
@@ -76,7 +78,7 @@ def _module(tag, piece):
         return "lid"                              # the lid plates and the keepers in the top guide rail, which is module "lid"
     if piece == "back":
         return "back"                             # one back cover per bin column, base to lid (ADR-0018)
-    if piece == "tray":
+    if piece in ("tray", "plug"):
         return "trays"
     digits = "".join(ch for ch in tag if ch.isdigit())
     return f"bin-c{digits[0]}-l{digits[1]}"       # bin, back, pane and clip of the bin in column c, level l
@@ -134,12 +136,10 @@ def _placeholders(B, P):
                        "bbox_mm": [[0.0, 0.0, 0.0], [_r(h - l) for l, h in zip(lo, hi)]], "note": note}
         instances.append({"id": name, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": moves})
-    # Named by ADR-0016, with no drawn seat yet: listed, not placed.
-    unplaced = [
-        ("tray_hook", "printed", 1, (10.0, 6.0, 8.0), "hook and release paddle at a tray's rear: the seat datum"),
-        ("tray_eject_spring", "bought", 2, (3.1, 38.1, 3.1), "eject spring, two per tray (the head's spring, S-016)"),
-        ("tray_seated_switch", "bought", 1, (20.0, 6.4, 10.0), "seated switch at the hook, one per tray (S-015 size [assumed])"),
-    ]
+    # ADR-0016's hook, eject springs and release went with Amendment 4 (a magnet pair and a lip hold a tray; T-0165): the
+    # seated switches sit in the input/output bin's lintel behind the plugs (drawn by T-0182), and demo/components.json
+    # places each switch from its plug's instance. Nothing of the trays is left unplaced.
+    unplaced = []
     # The arm-release upgrade's finger (ADR-0016): finding T-0068 item 2 showed a rigid finger beside the cup lands on
     # the wall between two pockets, so the retriever does not carry it; T-0069 finds another means. Listed, not placed.
     parts["release_finger"] = {"kind": "printed", "fidelity": "placeholder", "mesh": None, "print_file": None, "source": src,
@@ -187,6 +187,7 @@ RETRIEVER = {
     # by the drawn pieces in REACH below and get no box of their own
     "beam band": (None, None, None), "beam root clamp": (None, None, None), "reach drive": (None, None, None),
     "beam root block": (None, None, None), "reach pulley": (None, None, None),
+    "z home switch": (None, None, None),     # the Z home switch's cradle, drawn on the root block (T-0182); the switch is demo's
     "head": ("pick_head", "printed", "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it)"),
 }
 # The head is drawn (T-0060): parts/pick_head.py draws its pieces and checks them inside the envelope "head", which
@@ -470,6 +471,23 @@ def build():
         solids["@" + tag] = placed
         instances.append({"id": tag, "part": name, "module": _module(holder, hosts[holder]), "position_mm": lo,
                           "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
+    # The trays' noses (ADR-0016 Amendment 4, T-0165; drawn by T-0182): an M2 x 6 cup-point grub screw in each tray's lip and
+    # boss, its point on the seated switch's lever. Bought, in a drawn hole, so designed; drawn at its tapping size.
+    for tray in [i for i in instances if i["part"] == "bin_tray"]:
+        tag, at = tray["id"], tray["position_mm"]
+        k = tag[len("tray"):]
+        screw = Pos(*at) * B.nose()
+        lo = _bbox(screw)[0]
+        if "tray_nose" not in parts:
+            solids["tray_nose"] = Pos(-lo[0], -lo[1], -lo[2]) * screw
+            parts["tray_nose"] = {"kind": "bought", "fidelity": "designed", "mesh": "meshes/tray_nose.glb", "print_file": None,
+                                  "source": "cad/parts/bin_shell.py nose()", "bbox_mm": _bbox(solids["tray_nose"]), "bom_id": NOSE_BOM,
+                                  "note": "M2 x 6 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a "
+                                          "1 mm hex key: its point presses the seated switch's lever; set with a 0.25 mm feeler under the lip. "
+                                          "Drawn at its 1.6 mm tapping size"}
+        solids["@tray_nose" + k] = screw
+        instances.append({"id": "tray_nose" + k, "part": "tray_nose", "module": "trays", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": ["TRAY"], "seated_in": tag})
     # The assembly prop (P-011): a loose tool used while an upper bin is clipped, not part of the finished machine.
     prop = B.build_prop()
     lo = _bbox(prop)[0]
