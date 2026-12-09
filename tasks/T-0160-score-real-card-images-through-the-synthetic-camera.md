@@ -3,13 +3,13 @@ id: T-0160
 title: Score real card images through the synthetic camera
 lane: vision
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0157]
 needs: none
 outputs: [software/recognition/, lanes/vision/findings/T-0160.md]
-claimed_by:
+claimed_by: R-20261209-1512-worker-T-0160
 ---
 
 ## Goal
@@ -23,10 +23,10 @@ The synthetic camera (T-0042) has only ever photographed stand-in cards, because
 
 ## Acceptance criteria
 
-- [ ] `real_eval.py` can photograph each real image through the camera at the three levels and scores name, printing, confident and confident-and-wrong per level, in CI
-- [ ] The result is tagged as computed on `[assumed]` degradation, never as `[measured]`, and the finding says what it is and is not evidence for
-- [ ] Run time stays inside what C-37 accepted, or the job is split and the finding says how
-- [ ] Finding written with Impacts and Proposed next tasks
+- [x] `real_eval.py` can photograph each real image through the camera at the three levels and scores name, printing, confident and confident-and-wrong per level, in CI
+- [x] The result is tagged as computed on `[assumed]` degradation, never as `[measured]`, and the finding says what it is and is not evidence for
+- [x] Run time stays inside what C-37 accepted, or the job is split and the finding says how
+- [x] Finding written with Impacts and Proposed next tasks
 
 ## Out of scope
 
