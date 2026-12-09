@@ -65,9 +65,7 @@ Why: these are the three guides the release bundle already lists (`meta/PHASES.m
 they match three different moments: hands on parts, hands on a keyboard, and daily use months later. A person who
 only uses the machine never opens the first two.
 
-**Not decided, and not decided here:** how the guides reach the reader. Today they are Markdown files read in the
-repository on a phone or laptop; whether the release also needs a printable file, or the user manual shown inside
-the app, has no decision and no task (proposed in finding T-0038).
+How the guides reach the reader is decision 4 (T-0116).
 
 Evidence: `release/guide/STYLE.md` ("The three guides"), finding T-0021. Judgment call? Yes: C-97.
 
@@ -146,6 +144,49 @@ the project says it is for.
 
 Evidence: requirement R11 (`docs/REQUIREMENTS.md`), `release/guide/STYLE.md` ("Who we write for"), ADR-0005,
 `lanes/elec/RECORD.md`. Judgment call? Yes: C-97.
+
+### 4. How the guides reach the reader (T-0116)
+
+Chosen: **one form for all three guides: a web page per guide, built by CI from the Markdown in `release/guide/`,
+with the rendered pictures in place.** It is published beside the 3D demo on the project's site, read on a phone or
+laptop beside the parts, printed from the browser when you want paper, and shipped in the release bundle so it can be
+read with no internet. The user manual is the same page; the Pi keeps the copy from the release it was installed
+from, and the app's help link (on the machine's screen and on your phone) opens it.
+
+```
+ release/guide/*.md ──CI──▶ guide pages + pictures ──▶ project site (beside the demo)
+   (source, reviewed)        (built, never committed)  ──▶ release bundle (offline)  ──▶ the Pi: the app's help link
+                                                        ──▶ the browser's Print (paper)
+```
+
+| Guide | You read it | Where |
+| --- | --- | --- |
+| Assembly | Building, hands busy | Phone or laptop beside the parts; or printed, a step never split across pages |
+| Setup | Typing commands | Laptop; each command in a box with a copy button |
+| User manual | Months later, at the machine | The app's help link, on the machine's screen or your phone, from the Pi's own copy |
+
+What it means for writing and pictures is in `release/guide/STYLE.md`, "How the guides reach the reader": plain
+Markdown plus tables; pictures 1200 × 900 px PNG, at most 250 KB, no words drawn in `[assumed: chosen here]`; links
+only inside `release/`; a step never split across a printed page; each chapter on a new page.
+
+Why: the guides are written once, as Markdown that reviews well in a pull request, and every form is built from that
+one source, so nothing drifts. A web page is what a phone shows best; the browser's Print turns it into paper without a
+second build; pictures are rendered like the README's and not committed. The Markdown on GitHub stays readable by
+itself (a picture is named, not embedded), so nothing breaks while the build does not exist.
+
+**Not built yet.** The build (Python-Markdown and a page template, in the `demo` workflow) is proposed work for
+`demo`; the Pi's copy and the help link are proposed to `fw` (install script, T-0158) and `app`. Until then you read
+the Markdown on GitHub, which is what exists today. Publishing needs GitHub Pages switched on for the repository,
+which only Tyler can do (the demo workflow's deploy step says the same).
+
+| Call | Chosen | Alternative | Cost to switch |
+| --- | --- | --- | --- |
+| Delivery form | Built web pages from the Markdown, printable from the browser, a copy on the Pi | A generated PDF per guide (pandoc in CI); or Markdown on GitHub only | A PDF is one more CI step from the same source; Markdown-only drops the pictures from the reader's view |
+| User manual in the app | A help link to the Pi's copy of the page | The manual rebuilt as app screens | The link is one line; app screens would be a second copy to keep in step |
+| Picture size | 1200 × 900 px PNG, 250 KB at most | Larger, or SVG line drawings | A render setting; SVG would need a different renderer |
+
+Evidence: `release/guide/STYLE.md` (with the sources for the two web facts it relies on), finding T-0116. Judgment
+call? Yes, the three rows above.
 
 ## Free to change without re-approval
 
