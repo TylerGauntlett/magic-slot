@@ -11,6 +11,8 @@ name: order point
 # GITHUB_TOKEN may dispatch workflows (workflow_dispatch is the exception to "a token's events start no runs").
 # Creating the branch with it starts no push workflow. The branch is deleted at the end, pass or fail.
 on:
+  pull_request:     # proves itself when it changes: the run checks the pull request's merge commit
+    paths: [".github/workflows/order-point.yml"]
   workflow_dispatch:
     inputs:
       ref:
@@ -34,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
