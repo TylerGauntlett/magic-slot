@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source of release/bom/bom.csv (T-0022, T-0086, T-0119).
+"""Source of release/bom/bom.csv (T-0022, T-0086, T-0102, T-0119).
 
   python3 lanes/bom/build_bom.py                   rebuild bom.csv and print each order's totals
   python3 lanes/bom/build_bom.py --check           fail if bom.csv does not match this register (CI)
@@ -12,7 +12,8 @@
 is left out of every total (S-001, S-028, S-029: his CanaKit Pi 4 kit, human/orders/order-01-bench.md, "Tyler's notes").
 
 Every row's price was read on the vendor page on its date_verified: DATE, unless the row is in READ_ON.
-A part with no price read on a page does not get a row; it is listed in a bom finding instead.
+A part with no price read on a page does not get a row; it is named in UNPRICED and printed with the machine total.
+The column `use` says machine, bench only or owned (T-0102); the machine total is the sum of the machine rows.
 CI runs --check (.github/workflows/bom.yml), so a register edit without a rebuilt bom.csv fails.
 """
 import argparse, csv, io, subprocess, sys, pathlib
@@ -20,16 +21,34 @@ from collections import defaultdict
 from decimal import Decimal as D
 
 DATE = "2026-12-04"
-# Rows read again, or first read, on a later day (T-0077, T-0086 and T-0136 on 2026-12-05; see lanes/bom/findings/T-0136.md).
-READ_ON = {i: "2026-12-05" for i in ("S-011", "S-015", "S-020", "S-021", "S-022", "S-023", "S-024", "S-025", "S-026", "S-039",
-                                     "F-001", "F-002", "F-003", "F-004", "F-005")}
+# Rows read again, or first read, on a later day (T-0077, T-0086 and T-0136 on 2026-12-05; see lanes/bom/findings/T-0136.md;
+# T-0102 on 2026-12-09 through the bom-prices workflow, lanes/bom/findings/T-0102.md). A row added by T-0102 whose page
+# refuses the CI runner keeps the date of the finding that read it.
+READ_ON = {i: "2026-12-05" for i in ("S-011", "S-015", "S-020", "S-021", "S-022", "S-024", "S-025", "S-026", "S-039",
+                                     "F-001", "F-002", "F-003", "F-004", "F-005", "S-044", "S-048")}
+READ_ON.update({"S-047": "2026-12-05"})
+READ_ON.update({i: "2026-12-09" for i in ("S-023", "S-041", "S-045", "S-046", "S-049", "S-050", "S-051", "S-052", "S-053",
+                                          "S-054", "S-055")})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
 REQUIRED = ("yes", "if-not-owned", "optional", "owned")
 COUNTED = REQUIRED[:3]                 # owned lines are never bought, so no total includes them
 COLS = ["id", "part", "qty", "unit_price_usd", "line_total_usd", "vendor", "vendor_part_no", "url",
-        "date_verified", "stock_note", "order", "required", "used_in", "substitute"]
+        "date_verified", "stock_note", "order", "required", "use", "used_in", "substitute"]
+
+# What each row is for (T-0102). machine: bought for the finished machine (it may also serve a bench test first);
+# bench only: a bench test, a comparison, a fallback or a tool, not in the machine; owned: Tyler has it already.
+# A row not named here is "machine".
+USE = {
+    "S-001": "owned", "S-028": "owned", "S-029": "owned",            # Tyler's CanaKit Pi 4 (4 GB), card and supply
+    "S-003": "bench only",   # B-001 compares two cameras; S-002 is the one drawn in the machine
+    "S-006": "bench only", "S-008": "bench only", "S-009": "bench only",   # B-002 step 16 comparisons (C-03)
+    "S-010": "bench only",   # ADR-0019: the machine's sensor is S-049, which has plugs
+    "S-022": "bench only",   # fallback screw for B-002 stage 2
+    "S-031": "bench only",   # alternative splitter; S-014 is the one drawn
+    "S-034": "bench only",   # calipers, a tool
+}
 
 # id, part, qty, unit price, vendor, vendor pn, url, stock note, order, required, used in, substitute
 R = [
@@ -113,9 +132,9 @@ R = [
   "OpenBuilds 1055-Set $9.99 https://us.openbuilds.com/anti-backlash-nut-block-for-8mm-metric-lead-screw"),
  ("S-022", "T8 leadscrew, 2 mm lead, 400 mm, with nut (fallback if B-002 steps 19-20 fail)", 1, "19.99", "VXB", "",
   "https://vxb.com/products/400mm-long-lead-screw-and-a-nut", "stock not shown; add-to-cart shown; 5-10 business days to process (re-read by T-0136)", "O-002", "optional", "B-002 stage 2 fallback", "none read"),
- ("S-023", "2020 V-slot extrusion, 1.5 m bar, silver; cut by hand: bar 1 = track rail 808 + mast column 240, bar 2 = top guide rail 808 (C-127)", 2, "22.00", "Printed Solid", "V-Rail 2020 1.5 m",
-  "https://www.printedsolid.com/products/v-slot-extrusion", "In stock, 'Last Chance': end-of-life; ships from Delaware", "O-002", "yes",
-  "B-002 stage 2 (column); machine track rail, mast, top guide rail",
+ ("S-023", "2020 V-slot extrusion, 1.5 m bar, silver; cut by hand (ADR-0027): bar 1 = track rail 543 + top rail 543 + mast column 236, bar 2 = the two add-on rails 216 + 216 (C-127)", 2, "22.00", "Printed Solid", "V-Rail 2020 1.5 m",
+  "https://www.printedsolid.com/products/v-slot-extrusion", "In stock, 'Last Chance', title '(EOL)': end-of-life; ships from Delaware (re-read through CI by T-0102)", "O-002", "yes",
+  "B-002 stage 2 (column); machine track rail, mast, top rail, add-on rails",
   "pre-cut, no sawing: Bulk-Man 3D on eBay, 100-1500 mm in 50 mm steps incl. 250 and 800, $16.28/ea, 5 available, ships from China https://ebay.com/itm/125445516093; OpenBuilds cuts V-slot to +/-1 mm in the US (price not read) https://support.openbuilds.com/support/solutions/articles/65000167794-custom-cuts-and-tapping"),
  ("S-024", "V-slot gantry kit 20 mm: plate, 4 solid V-wheel kits, spacers, screws (lift carriage and track cart)", 2, "31.99", "OpenBuilds", "1195-Set",
   "https://us.openbuilds.com/v-slot-gantry-kit-20mm", "Unavailable on three reads (2026-12-04, 2026-12-05 twice); kept, re-read at the order point (C-145, C-221)", "O-002", "yes", "B-002 stage 2 (lift); machine lift carriage and track cart",
@@ -123,9 +142,9 @@ R = [
  ("S-025", "Flexible shaft coupler 5 mm to 8 mm", 1, "4.95", "Adafruit", "1176",
   "https://www.adafruit.com/product/1176", "In stock (re-read by T-0136)", "O-002", "yes", "B-002 stage 2; machine lift",
   "ServoCity clamping coupler $5.99 https://www.robotshop.com/products/servocity-flexible-clamping-shaft-coupler-5mm-8mm"),
- ("S-026", "Stepper motor NEMA 17, StepperOnline 17HS19-2004S1 (59 Ncm, 2 A, 42 x 42 x 48 mm, 5 mm shaft, 1 m cable)", 3, "13.09", "StepperOnline", "17HS19-2004S1",
+ ("S-026", "Stepper motor NEMA 17, StepperOnline 17HS19-2004S1 (59 Ncm, 2 A, 42 x 42 x 48 mm, 5 mm shaft, 1 m cable): the lift only (ADR-0016 Amendment 3 and ADR-0027 gave the reach and the track their own motors, S-048 and S-047)", 1, "13.09", "StepperOnline", "17HS19-2004S1",
   "https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html", "US warehouse 'In stock' 41, China 4699 (re-read by T-0136); price is $9.62 + $3.47 US-stock surcharge; the seller still sells S1, S2 is its separate full-D-cut listing", "O-002", "yes",
-  "B-002 stage 2 (lift, 1); machine track, lift, reach (3)", "none read"),
+  "B-002 stage 2 (lift); machine lift (1)", "none read"),
  ("S-039", "Cable drag chain, 10 x 10 mm inside, 1 m, bend radius R18", 1, "49.93", "VXB", "",
   "https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met", "add-to-cart shown; 5-10 business days to process (read by T-0077)", "O-002", "yes", "machine: track loop and mast loop",
   "Fruugo 10x10 nylon 1 m $30.95 + $15.49 shipping, ships from China, no bend radius stated https://www.fruugo.us/1-meter-nylon-cable-drag-chain-10x10-flexible-carrier-for-smooth-cable-management-cnc-3d-printer/p-459337717"),
@@ -148,13 +167,88 @@ R = [
   "https://zoro.com/zoro-select-thin-hex-nut-m3-050-a2-stainless-steel-not-graded-plain-180-mm-ht-100-pk-m510900300001/i/G1843031", "stock not shown on page", "O-002", "yes",
   "B-002 stage 2 (P-008 to P-010); machine printed mounts",
   "Newport Fasteners M3 DIN 934 full nut, 2.4 mm high, A4, 100 pack $26.99, 104702-PR-100 (read 2026-12-05) https://www.zoro.com/newport-fasteners-hex-nut-m3-05-stainless-steel-not-graded-plain-240-mm-ht-100-pk-104702-pr-100/i/G206310320/"),
+ # Machine parts decided after O-002 (T-0102). Not yet in an order: T-0120 writes the one order.
+ ("S-041", "Disc magnets 6 x 3 mm, N48, pack of 50 (ADR-0018 covers 32, ADR-0016 Amendment 4 trays 6: 38 used)", 1, "10.99", "Apex Magnets", "M6X3MMDI",
+  "https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets", "'In stock' (read through CI by T-0102)", "none", "yes",
+  "machine: covers and trays", "none read"),
+ ("S-044", "Pinion, KHK SS1-20A: module 1, 20 teeth, 5 mm bore, steel (ADR-0027 track drive)", 1, "19.85", "Zoro", "G604669976",
+  "https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976", "stock not shown (read by T-0155); Zoro refuses the CI runner (403), so not re-read", "none", "yes",
+  "machine: track cart", "same gear at IBSPOT $27.21 'In Stock', ships from Japan, $11.99 shipping (read through CI by T-0102, 2026-12-09) https://ibspot.com/products/small-hara-gear-khk-spur-gear-ss1-20a"),
+ ("S-045", "Reach rail, LDO MGN7H-1R-150: 150 mm MGN7 rail with one H carriage (ADR-0016 Amendment 3, T-0164); preload class not named on the page", 1, "20.99", "West3D", "LDO0391",
+  "https://west3d.com/products/mgn7h-1r-150-linear-rails-with-carriages", "'in stock' (read through CI by T-0102); no Z0/Z1 named on the page", "none", "yes",
+  "machine: reach", "PBC Linear MR07-0150-1 $60.68 (plain bearing; read by T-0164, 2026-12-05) https://pbclinear.com/products/mr07-0150-1"),
+ ("S-046", "Beam flat, Starrett 53981: 3/32 x 1-1/4 x 18 in precision ground O-1 tool steel (T-0164)", 1, "38.11", "Mutual Screw", "53981",
+  "https://mutualscrew.com/products/3-32-x-1-1-4-x-18-precision-ground-flat-stock-aisi-o-1-oil-hardened-steel_53981", "InStock in the page data (read through CI by T-0102)", "none", "yes",
+  "machine: reach beam", "a cold-rolled 3/32 in or 2.5 mm mild-steel flat: not priced (proposed in finding T-0102)"),
+ ("S-047", "Stepper motor NEMA 17, StepperOnline 17HS15-1504S1 (45 Ncm, 1.5 A, 42 x 42 x 39 mm, 1 m leads): the track motor (ADR-0027, T-0166); order this exact SKU", 1, "9.13", "StepperOnline", "17HS15-1504S1",
+  "https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1",
+  "'China, in stock, 52'; no US-stock price on the page (read by T-0166); the page sends the CI runner a script challenge, so not re-read", "none", "yes",
+  "machine: track cart", "none read"),
+ ("S-048", "Stepper motor NEMA 11, StepperOnline 11HS20-0674S (12 Ncm, 0.67 A, 28 x 28 x 51 mm): the reach motor (ADR-0016 Amendment 3)", 1, "13.90", "StepperOnline", "11HS20-0674S",
+  "https://omc-stepperonline.com/nema-11-bipolar-1-8deg-12ncm-17oz-in-0-67a-6-2v-28x28x51mm-4-wires.html",
+  "$10.27 + $3.63 from US stock, 23 there (read by T-0055); the page sends the CI runner a script challenge, so not re-read", "none", "yes",
+  "machine: reach", "$10.27 from China stock, same page"),
+ ("S-049", "Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476 (MPRLS0025PA00001A; replaces S-010 in the machine, ADR-0019)", 1, "37.95", "SparkFun", "SEN-16476",
+  "https://www.sparkfun.com/products/16476", "price read through CI by T-0102; stock not readable from the page's static text", "none", "yes",
+  "machine: vacuum line", "none read"),
+ ("S-050", "Qwiic to female-socket cable, 4-pin, 150 mm, SparkFun CAB-17261 (the sensor to the Pi, ADR-0019)", 1, "1.95", "SparkFun", "CAB-17261",
+  "https://www.sparkfun.com/flexible-qwiic-cable-female-jumper-4-pin.html", "price read through CI by T-0102; stock not readable", "none", "yes",
+  "machine: vacuum sensor", "Adafruit 4397 $0.95, out of stock (read by T-0087)"),
+ ("S-051", "Joint contacts, Adafruit 5467 DIY magnetic connector, straight, 6 pins, 2.2 mm pitch; 'comes with two halves' (ADR-0027; one pair per joint, three in the MVP)", 3, "7.95", "Adafruit", "5467",
+  "https://www.adafruit.com/product/5467", "'2 in stock' when read through CI by T-0102: one short of three; no current rating published", "none", "yes",
+  "machine: base joints", "Attend 303D-D080M02 $6.92 at DigiKey (read by T-0071; DigiKey refuses the CI runner) https://www.digikey.com/en/products/detail/attend-technology/303D-D080M02/21650138"),
+ ("S-052", "GT2 pulley, 16 teeth, 5 mm bore, for 6 mm belt (reach drive, ADR-0016 Amendment 3)", 1, "1.95", "ZYLtech", "",
+  "https://www.zyltech.com/2gt-gt2-timing-belt-pulley-16-teeth/", "'In Stock' (read through CI by T-0102)", "none", "yes",
+  "machine: reach motor", "BC Robotics ROB-070 CAD 2.00, In Stock, ships from Canada https://bc-robotics.com/shop/gt2-timing-pulley-16-tooth/"),
+ ("S-053", "Flanged ball bearing F623ZZ, 3 x 10 x 4 mm, pack of 10 (reach idlers: six used, two per idler, T-0164)", 1, "39.99", "VXB", "VXB07Z3CHXT5",
+  "https://vxb.com/products/f623zz-flanged-ball-bearing-3x10x4mm-shielded-chro", "InStock in the page data; the page also prints a $80.00 'sale price' beside 'Regular price $39.99' (read through CI by T-0102)", "none", "yes",
+  "machine: reach idlers", "EZO F623 at Zoro (Zoro refuses the CI runner; price not read) https://www.zoro.com/ezo-ball-bearing-01181in-dia-49-lb-flanged-f623hzzp6mc3srl/i/G2403110"),
+ ("S-054", "Ball bearing MR52ZZ, 2 x 5 x 2.5 mm (top-rail roller, ADR-0016 Amendment 2: two)", 2, "9.99", "VXB", "MR52ZZ-1",
+  "https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded", "InStock in the page data (read through CI by T-0102); sold one per SKU MR52ZZ-1 [assumed from the SKU]", "none", "yes",
+  "machine: top-rail roller", "none read"),
+ ("S-055", "Female JST XH-style cable, 2-pin, 15 cm (pre-crimped pigtails at the board's 2-pin sockets, ADR-0019 section 3: six)", 6, "1.95", "Pololu", "1164",
+  "https://www.pololu.com/product/1164", "page shows 'backorders allowed', stock not shown (read through CI by T-0102)", "none", "yes",
+  "machine: board end of switch and fan leads", "Adafruit 4872 2-pin cable matching pair $0.95, In stock (read through CI by T-0102) https://www.adafruit.com/product/4872"),
 ]
+
+# Machine parts that are decided but have no row, because no price was read on a seller's page on a known date (T-0102).
+# They are named in the machine total, never estimated. (what, quantity, why there is no row, who closes it)
+UNPRICED = [
+    ("Raspberry Pi Touch Display 2, 5 in (ADR-0025)", "1", "row and price are T-0143's", "T-0143"),
+    ("Display cable 457 mm, Adafruit 1730", "1", "row is T-0143's", "T-0143"),
+    ("24 V to 5 V regulator, Mean Well DDR-15G-5 (ADR-0019)", "1", "row is T-0143's; DigiKey showed 0 in stock, 17 weeks (T-0087)", "T-0143, T-0194"),
+    ("USB-A to Micro-B data cable, 0.5 m (Pi to board)", "1", "row is T-0143's", "T-0143"),
+    ("M3 x 8 thread-forming screws for plastics, pan head (screen frame)", "4", "row is T-0143's", "T-0143"),
+    ("Second microSD card for flashing the board", "0 or 1", "T-0143 checks whether one is needed", "T-0143"),
+    ("Cover reed sensors, S-042 (ADR-0018)", "per T-0178", "part not chosen", "T-0178"),
+    ("WAGO 221-412 lever connectors", "21 to 25", "count open (T-0194); Zoro, Future and Online Components refuse the CI runner", "T-0194, then bom"),
+    ("WAGO 221-413 lever connectors", "2", "same pages", "bom"),
+    ("Inline ATO fuse holder, Del City 78325, 18 Ga leads", "1", "price is filled in by a script the runner does not run; T-0087's $1.29 is from a stored copy of unknown date", "bom"),
+    ("4 A ATO fuses, Littelfuse 0287004.U, Del City 78045 (sold 10 minimum)", "3 (one pack of 10)", "same as the holder", "bom"),
+    ("Motor cables, XH2.54 4-pin to 6-pin, 2 m (ADR-0019)", "3", "the listing ADR-0019 cites is gone (HTTP 404, 2026-12-09); no stocked listing found", "bom"),
+    ("JST XH 5-pin pigtail (Z-probe header)", "1", "no listing read", "bom"),
+    ("Jumper wires (ADR-0019)", "6", "no listing read", "bom"),
+    ("Wire 18 AWG, red and black", "1 m each", "no listing read", "bom"),
+    ("Wire 24 AWG stranded high-flex", "about 20 m", "no listing read (Adafruit 2517 read is 26 AWG)", "bom"),
+    ("Wrap-around wire labels (ADR-0019 section 5)", "46 (W01 to W23, both ends)", "no listing read", "bom"),
+    ("GT2 belt, 6 mm, for the reach loop (about 0.55 m, T-0055)", "1", "Adafruit 1184 is 'No longer stocked'; RobotShop and Studica refuse the CI runner", "bom"),
+    ("Dowel pin 2 x 10 mm, DIN 6325 (top-rail roller)", "1", "Zoro refuses the CI runner", "bom"),
+    ("Pins 3 x 10 mm (reach idlers)", "3", "only a box of 400 ($183.63, Aspen) read", "bom"),
+    ("M2 x 6 screws (reach rail, ten) and M2 screws and nuts (pick head, T-0060)", "10 + head's", "Zoro refuses the runner; only boxes of 225 or more read at Aspen", "bom"),
+    ("M2 x 6 cup-point set screws (tray lips, T-0165)", "3", "Zoro refuses the runner; Aspen sells boxes of 1,000 ($46.70)", "bom"),
+    ("Steel shim 0.5 mm, a strip under the reach rail", "about 150 mm", "only 25 m rolls found", "bom"),
+    ("Rubber feet 5 mm (pump), M2.5 standoffs and screws (Pi, sensor), cord grommet (T-0089)", "4 + set + 1", "no listing read", "bom"),
+    ("Glue for twelve printed magnet keepers (T-0124)", "1", "not named yet", "bom"),
+    ("M5 tap (pick head, T-0060)", "1", "a tool; no listing read", "bom"),
+    ("PLA filament", "under 5.6 kg if solid; a slicer gives the real mass", "quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09)", "cad (slicer), then bom"),
+]
+
 
 def rows():
     for (i, part, qty, price, vendor, pn, url, stock, order, req, used, sub) in R:
         yield dict(id=i, part=part, qty=qty, unit_price_usd=price, line_total_usd=str(D(price) * qty), vendor=vendor,
                    vendor_part_no=pn, url=url, date_verified=READ_ON.get(i, DATE), stock_note=stock, order=order, required=req,
-                   used_in=used, substitute=sub)
+                   use=USE.get(i, "machine"), used_in=used, substitute=sub)
 
 def render():
     buf = io.StringIO()
@@ -180,6 +274,11 @@ def totals(rows):
     return t
 
 
+def machine_total():
+    """Read prices times bought quantities of every row whose use is machine (T-0102)."""
+    m = [r for r in rows() if r["use"] == "machine"]
+    return sum(D(r["line_total_usd"]) for r in m), m
+
 def summary():
     rs = list(rows())
     tot = totals(rs)
@@ -196,6 +295,17 @@ def summary():
         for (oo, v), d in sorted(ven.items()):
             if oo == order and any(d[k] for k in COUNTED):
                 print(f"  {v:20} yes {d['yes']:>7}  if-not-owned {d['if-not-owned']:>7}  optional {d['optional']:>7}")
+    total, m = machine_total()
+    by_use = defaultdict(D)
+    for r in rows():
+        by_use[r["use"]] += D(r["line_total_usd"])
+    print(f"\nMACHINE TOTAL {total} USD: {len(m)} rows with use 'machine', read prices x bought quantities, parts only,"
+          f" before shipping and tax")
+    print(f"  of which if-not-owned {sum(D(r['line_total_usd']) for r in m if r['required'] == 'if-not-owned')};"
+          f" bench only {by_use['bench only']}; owned (not counted) {by_use['owned']}")
+    print(f"  NOT IN THE TOTAL: {len(UNPRICED)} decided machine lines with no price read:")
+    for what, qty, why, who in UNPRICED:
+        print(f"   - {what} x {qty}: {why} ({who})")
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -268,7 +378,8 @@ def validate():
     assert len(ids) == len(set(ids)), "duplicate id"
     assert all(r[6].startswith("https://") and D(r[3]) > 0 for r in R)
     assert set(READ_ON) <= set(ids), "READ_ON names a row that does not exist"
-    assert all(r[8] in ("O-001", "O-002") and r[9] in REQUIRED for r in R), "unknown order or required"
+    assert set(USE) <= set(ids) and set(USE.values()) <= {"machine", "bench only", "owned"}, "unknown USE"
+    assert all(r[8] in ("O-001", "O-002", "none") and r[9] in REQUIRED for r in R), "unknown order or required"
 
 
 if __name__ == "__main__":

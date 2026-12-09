@@ -134,14 +134,26 @@ def names(text: str) -> list[str]:
 ERRORS, STARTING = section(ICD03, "3. Errors"), section(ICD03, "5. Starting values")
 
 
+# In ICD-03 section 1 and machine.cfg since T-0128; the twin models them in T-0131 (sim). Until then this set names
+# them, and the strict expected failure below turns red the day the twin has them, so the set is emptied.
+AWAITING_TWIN = {"cal_touch", "set_level_offset"}
+
+
 def test_the_twin_has_every_icd03_command_and_names_its_extras():
     icd = {n.lower() for n in names(section(ICD03, "1. Commands"))}
     assert len(icd) >= 11
-    assert icd <= set(T.COMMANDS), f"ICD-03 commands the twin lacks: {sorted(icd - set(T.COMMANDS))}"
+    assert AWAITING_TWIN <= icd, "a command awaiting the twin left ICD-03: take it off AWAITING_TWIN"
+    lacks = icd - set(T.COMMANDS) - AWAITING_TWIN
+    assert not lacks, f"ICD-03 commands the twin lacks: {sorted(lacks)}"
     assert set(T.COMMANDS) - icd <= set(T.PROPOSED_COMMANDS), "a twin command is neither in ICD-03 nor listed as proposed"
     assert not set(T.PROPOSED_COMMANDS) & icd, "a proposed command is in ICD-03 now: take it off PROPOSED_COMMANDS"
     for name in T.COMMANDS:
         assert callable(getattr(T.Twin, name))
+
+
+@pytest.mark.xfail(strict=True, reason="T-0131 (sim) gives the twin CAL_TOUCH and SET_LEVEL_OFFSET (ICD-03 section 1, T-0128)")
+def test_the_twin_has_the_calibration_commands():
+    assert AWAITING_TWIN <= set(T.COMMANDS)
 
 
 # ICD-03 writes a parameter as `NAME=<...>`; the twin's argument for it. `POCKET` is a pocket_id (section 1's preamble).

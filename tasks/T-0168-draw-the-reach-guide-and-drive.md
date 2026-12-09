@@ -9,7 +9,7 @@ model: opus
 depends_on: [T-0164]
 needs: none
 outputs: [cad/, demo/, lanes/cad/findings/T-0168.md]
-claimed_by: R-20261206-1006-worker
+claimed_by: R-20261206-1006b-worker
 ---
 
 ## Goal

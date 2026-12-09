@@ -3456,6 +3456,58 @@
   {
    "bom_id": "F-005",
    "reason": "fastener: M3 nuts are not drawn one by one"
+  },
+  {
+   "bom_id": "S-041",
+   "reason": "small part: the 6 x 3 mm magnets in the covers and trays are not drawn one by one (T-0102 added the row)"
+  },
+  {
+   "bom_id": "S-044",
+   "reason": "drawn without a bom_id yet: the pinion on the track cart (T-0102 added the row; demo links it)"
+  },
+  {
+   "bom_id": "S-045",
+   "reason": "drawn without a bom_id yet: the reach rail on the beam (T-0102 added the row; demo links it)"
+  },
+  {
+   "bom_id": "S-046",
+   "reason": "drawn without a bom_id yet: the beam is the component 'beam' (T-0102 added the row; demo links it)"
+  },
+  {
+   "bom_id": "S-047",
+   "reason": "drawn as 'track-motor' under S-026 until demo relinks it: ADR-0027 gave the track its own 17HS15-1504S1 (T-0102)"
+  },
+  {
+   "bom_id": "S-048",
+   "reason": "drawn as 'reach-motor' under S-026 until demo relinks it: ADR-0016 Amendment 3 gave the reach a NEMA 11 (T-0102)"
+  },
+  {
+   "bom_id": "S-049",
+   "reason": "drawn as 'vacuum-sensor' under S-010 until demo relinks it: ADR-0019 replaced the sensor (T-0102)"
+  },
+  {
+   "bom_id": "S-050",
+   "reason": "small part: the sensor's 150 mm Qwiic cable is not drawn"
+  },
+  {
+   "bom_id": "S-051",
+   "reason": "small part: the joint contacts are not drawn yet (T-0102 added the row)"
+  },
+  {
+   "bom_id": "S-052",
+   "reason": "drawn without a bom_id yet: 'reach-pulley' (T-0102 added the row; demo links it)"
+  },
+  {
+   "bom_id": "S-053",
+   "reason": "drawn without a bom_id yet: the reach idlers (T-0102 added the row; demo links it)"
+  },
+  {
+   "bom_id": "S-054",
+   "reason": "drawn without a bom_id yet: 'follower-bearing-1' and '-2' (T-0102 added the row; demo links it)"
+  },
+  {
+   "bom_id": "S-055",
+   "reason": "small part: pre-crimped pigtails at the board are not drawn one by one"
   }
  ]
 }
