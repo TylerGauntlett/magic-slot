@@ -41,3 +41,8 @@ Four merged findings ask B-002 for measurements it does not contain. Add them so
 
 - From T-0099's review: B-002 stage 1 reads the cover loop input (PA0, a thermistor socket with about 4.7 kΩ pull-up `[assumed]`) open and closed, and PA1 at the Z-probe header; stage 2 finds the motor directions (stock Klipper inverts X and Y, `machine.cfg` does not) and **whether the lift reaches 50 mm/s at its starting current** (0.306 A as the file stands, 0.337 A proposed: fw T-0201); this top-speed check has no other owner.
 - From T-0168's review: a calliper reading of the MGN7 rail's counterbore depth and the carriage's thread depth, if cad's T-0202 could not read them from a drawing.
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- From T-0187: B-006 (the base joint, still unwritten) should test the snap latch and its 2 mm hex-key release, the pins, the leaf (a 10.5 mm one-sided overhang at about 10 degrees, printability doubtful) and the step at the seam.
+- From T-0088 and T-0108: B-001 part A rows for the machine's arrangement are T-0208's; do not duplicate them here.
