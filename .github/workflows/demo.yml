@@ -84,13 +84,16 @@ jobs:
           name: demo-dist
           path: demo/dist/
           if-no-files-found: error
-  # Prove the replay is possible (ADR-0017 decision 2.2, T-0081): the retriever's envelopes from cad/ swept through
-  # every move of the demo session and every move between the two levels, against cad's printed shell and rails.
-  # Fails on any interference and names the two parts and the move; clearances per move class go to the summary.
+  # Prove the replay is possible (ADR-0017 decision 2.2, T-0081, T-0135): what cad's manifest moves (the drawn reach,
+  # head and follower, the bought models and their shafts) and the bought parts demo/components.json carries on the
+  # retriever, swept through every move of the demo session and every move between the two levels, against every
+  # static part of the manifest (shell, rails, magnets, screen, placeholders) and every fixed bought part the page
+  # places. Fails on any interference that is not an accepted exception with its owner task (collide.py ACCEPTED) and
+  # names the two parts and the move; clearances per move class go to the summary.
   collide:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8     # T-0135: the manifest's ~70 moving boxes and ~120 obstacles; see the step summary for the time
     steps:
       - uses: actions/checkout@v4
         with:
@@ -103,7 +106,9 @@ jobs:
       - run: pip install -r cad/requirements.txt pytest
       - name: Sweep the retriever through every move (fails on interference)
         run: python3 simulation/blueprint/collide.py --json collide.json --summary "$GITHUB_STEP_SUMMARY"
-      - name: The sweep still finds the moves ADR-0016 struck out
+      - name: The sweep still finds the moves ADR-0016 struck out, and the replay is clear
+        env:
+          COLLIDE_JSON: collide.json     # the replay test reads the sweep above instead of sweeping the replay again
         run: python3 -m pytest simulation/blueprint -q
       - uses: actions/upload-artifact@v4
         if: always()
