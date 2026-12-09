@@ -1,0 +1,19 @@
+name: bom prices
+# T-0102, PROTOCOL ladder rung 2. Agent sessions cannot fetch most seller pages unattended. This runner reads the
+# pages listed in lanes/bom/price_urls.txt and prints what each says about price and stock to the job log, which a
+# session reads through the API. It writes nothing, needs no secrets, and is not a required check.
+on:
+  pull_request:
+    paths: [".github/workflows/bom-prices.yml", "lanes/bom/price_urls.txt", "lanes/bom/read_prices.py"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read:
+    name: read seller pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the pages
+        run: python3 lanes/bom/read_prices.py lanes/bom/price_urls.txt
