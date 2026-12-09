@@ -11,10 +11,10 @@ From the feed tray, by way of the photo station, each card onto the shortest sto
 
 | Wall before | Destination | Time for 100 | Per card | Against 30 min | Where the time goes | All touches at 5 mm/s (before T-0137) |
 | --- | --- | --- | --- | --- | --- | --- |
-| empty | both levels | 34 min | 20.4 s | **over** | touch 22%, photo 24%, track 23%, lift 21%, reach 6%, grip 1%, release 1% | 48 min |
+| empty | both levels | 34 min | 20.3 s | **over** | touch 22%, photo 25%, track 23%, lift 21%, reach 6%, grip 1%, release 1% | 48 min |
 | empty | top level only | 28 min | 17.0 s | within | touch 26%, photo 29%, track 26%, lift 10%, reach 6%, grip 2%, release 2% | 42 min |
-| 85% full (85 a pocket) | both levels | 31 min | 18.6 s | **over** | touch 17%, photo 27%, track 25%, lift 21%, reach 7%, grip 2%, release 2% | 39 min |
-| 85% full (85 a pocket) | top level only | 25 min | 15.2 s | within | touch 20%, photo 33%, track 29%, lift 7%, reach 7%, grip 2%, release 2% | 33 min |
+| 85% full (85 a pocket) | both levels | 31 min | 18.4 s | **over** | touch 17%, photo 27%, track 25%, lift 21%, reach 7%, grip 2%, release 2% | 38 min |
+| 85% full (85 a pocket) | top level only | 25 min | 15.1 s | within | touch 20%, photo 33%, track 29%, lift 7%, reach 7%, grip 2%, release 2% | 33 min |
 | 85% full (85 a pocket) | bottom level only | 34 min | 20.5 s | **over** | touch 15%, photo 24%, track 24%, lift 26%, reach 7%, grip 1%, release 1% | 42 min |
 
 ## Pulling a 100-card deck for the first time (Tyler: overnight is fine; call C-42 reads that as 10 hours)
@@ -24,18 +24,18 @@ The card-move count equals `software/planner_sim`'s for the same stacks (asserte
 
 | Scratch pockets | Seed | Card moves | Time | Per move | Against 10 h | Level changes | Where the time goes | All touches at 5 mm/s (before T-0137) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| both on the top level (today) | 0 | 3818 | 14.6 h | 13.7 s | **over** | 4104 | touch 29%, track 36%, lift 28%, reach 3%, grip 2%, release 2% | 22.4 h (**over**) |
-| both on the top level (today) | 1 | 3578 | 14.0 h | 14.1 s | **over** | 4259 | touch 29%, track 35%, lift 29%, reach 3%, grip 2%, release 2% | 21.3 h (**over**) |
-| both on the top level (today) | 2 | 3304 | 12.9 h | 14.1 s | **over** | 3659 | touch 29%, track 37%, lift 28%, reach 3%, grip 2%, release 2% | 19.7 h (**over**) |
-| what-if: one on each level | 0 | 3818 | 10.5 h | 9.9 s | **over** | 130 | touch 41%, track 34%, lift 16%, reach 4%, grip 3%, release 3% | 18.3 h (**over**) |
+| both on the top level (today) | 0 | 3818 | 14.9 h | 14.1 s | **over** | 4380 | touch 29%, track 36%, lift 28%, reach 3%, grip 2%, release 2% | 22.7 h (**over**) |
+| both on the top level (today) | 1 | 3578 | 14.1 h | 14.2 s | **over** | 4279 | touch 29%, track 36%, lift 29%, reach 3%, grip 2%, release 2% | 21.4 h (**over**) |
+| both on the top level (today) | 2 | 3304 | 13.0 h | 14.1 s | **over** | 3798 | touch 29%, track 36%, lift 28%, reach 3%, grip 2%, release 2% | 19.7 h (**over**) |
+| what-if: one on each level | 0 | 3818 | 10.5 h | 9.9 s | **over** | 136 | touch 41%, track 33%, lift 16%, reach 5%, grip 3%, release 3% | 18.3 h (**over**) |
 
-Mean of the three with today's scratch pockets: 3567 moves in 13.8 h, 14.0 s a move. The flat figure this replaces was 12 s a move: 11.9 h.
+Mean of the three with today's scratch pockets: 3567 moves in 14.0 h, 14.1 s a move. The flat figure this replaces was 12 s a move: 11.9 h.
 
 Every `TOUCH` from travel height finds the surface at 20 mm/s with the switch live, rises 2 mm and measures at 5 mm/s (finding T-0137); `EXPECT` changes nothing in these times. The last column is the same job with every touch at 5 mm/s all the way, as the firmware did before T-0137. All `[derived from assumed]`.
 
 ## At each width of the wall (ADR-0027: a 2 x 2 starter plus up to two 1 x 2 columns)
 
-The same two jobs on walls numbered by column (ADR-0027 section 6), each 85% full (85 a pocket), filing onto both levels and the deck pulled with both scratch pockets on the top level, seed 0. Every kept position (trays, scratch, station) is in column 0 at every width, so a wider wall only adds storage further from the tower. `MEASURE_WALL` is the proposed count at start-up: out to the cap's striker at the track's homing speed and back.
+The same two jobs at each width (pockets numbered by column, ICD-01 section 2), each 85% full (85 a pocket), filing onto both levels and the deck pulled with both scratch pockets on the top level, seed 0. Every kept position (trays, scratch, station) is in column 0 at every width, so a wider wall only adds storage further from the tower. `MEASURE_WALL` is the proposed count at start-up: out to the cap's striker at the track's homing speed and back.
 
 | Columns | Storage pockets | Cards at 85 % | Filing 100 | Per card | Deck pull: moves | Deck pull: time | Per move | Level changes | `MEASURE_WALL` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ The same two jobs on walls numbered by column (ADR-0027 section 6), each 85% ful
 | 3 | 29 | 2465 | 31 min | 18.4 s | 3818 | 14.9 h | 14.1 s | 4380 | 20 s |
 | 4 | 41 | 3485 | 32 min | 19.1 s | 4292 | 18.1 h | 15.2 s | 5117 | 26 s |
 
-At three columns this is the machine of the tables above, numbered by column instead of by row: the same pockets and the same card moves, but both jobs break ties between pockets by id and the cards are loaded in id order, so the work is done in another order. Filing 31 min against 31 min by row; the deck pull 14.9 h and 4380 level changes against 14.6 h and 4104. That difference is the planner's tie-break, not the wall. All `[derived from assumed]`.
+The three-column row is the machine of the tables above. Until T-0177 that machine was numbered row by row along the wall, and the same two jobs read 31 min for the filing and 14.6 h with 4104 level changes for the deck pull (3818 moves), against 31 min, 14.9 h and 4380 (3818 moves) now: the same pockets in the same places, but both jobs break ties between pockets by id and the cards are loaded in id order, so the work is done in another order. That difference is the planner's tie-break, not the wall. All `[derived from assumed]`.
 
 ## The limits and waits behind these figures
 
