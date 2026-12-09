@@ -44,8 +44,10 @@ tray pushed shut, tray pulled out), or the catalog search. `build.py --check` fa
 popping the retrieved tray is a twin command but mechanically unproven until the bench measures it.
 
 The session: ten cards on the feed tray are picked, photographed over the photo station and filed
-(one pick is forced to miss, and the controller recovers); the catalog is searched; two cards are retrieved, one of
-them from under three others (dig onto scratch, deliver to output, restore). Moves between the two levels go through
+(one pick is forced to miss, and the controller recovers); the catalog is searched; three cards are retrieved, one of
+them from under three others (dig onto scratch, deliver to output, restore) and one from the front row of the top level,
+so a held card is drawn back to the rear row before the track carries it to the retrieved tray (the travel rule, ADR-0016
+Amendment 1). Moves between the two levels go through
 the well in the lift tower and are charged the detour. Machine time is the twin's clock: every command takes what its
 axis moves cost at the firmware's speed and acceleration limits (T-0082, all `[assumed]` until the bench runs the
 axes), and the Session panel shows where it goes, by kind of command, largest first ("Where it goes": touching piles
