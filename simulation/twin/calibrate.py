@@ -1,0 +1,295 @@
+"""ICD-03 section 6's calibration, run against the twin through its commands (T-0131).
+
+This is what a service calibration job would do (ICD-04 `POST /jobs` kind `calibrate`; proposed to `app` in finding
+T-0131), written against the twin's command API only: `home`, `cal_touch`, `set_pocket_offset`, `set_level_offset`,
+`park`, plus the drawing (ICD-01 section 2, `params.py`). It never reads the twin's ground truth; the tests do, to
+judge it. `lanes/fw/calibration_sim.py` (T-0098) is the same method on its own model; this one runs on the twin, with
+the twin's refusals, the reach's limits and the firmware's frame.
+
+Section 6 (b) as written, with the revision the reach forces (finding T-0128: no row reaches both its Y walls, the last
+column does not reach its right-hand X wall):
+
+1. Wall top: one `CAL_TOUCH` on the land beside the pocket (DX = half a pitch, toward the wall's inside if the other way
+   is out of reach).
+2. Floor: one `CAL_TOUCH` at the drawn centre (also step e's empty floor).
+3. Each wall the reach gets to: step out from the drawn mid-slope start (27.2 mm in X, 39.9 mm in Y) 1.25 mm at a time
+   until a touch lands on the slope, take a second 0.8 mm away, and read where the line through them is 0.5 mm under
+   the wall top.
+4. Centre on an axis = midpoint of its two walls. **Where only one wall is reachable** (every Y, and X in the last
+   column), centre = that wall less the half-width the cup sees, `H_ref - r_eff`: the drawing's half-width at the
+   reference height less the cup's effective radius, which every pocket with both X walls measures (half their span
+   against the drawing; the median of all of them). It is a property of the head, so one number serves the wall.
+5. Per bin, fit the measured pockets to the drawing (shift, turn, scale); re-measure one that sits more than 0.5 mm from
+   the others' fit, or past +-3.0 mm, up to twice. Trays are their own parts: measured, never fitted. The photo station
+   takes its bin's fit.
+6. Level heights from the highest wall top on each level (`SET_LEVEL_OFFSET`), then every offset (`SET_POCKET_OFFSET`).
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from statistics import median
+
+import numpy as np
+
+import params as P
+import twin as T
+
+LEAD_H = P.LEAD_IN_WIDTH_MM / math.tan(math.radians(P.LEAD_IN_ANGLE_DEG))   # 4.33 [derived from assumed]
+CUP_R_DRAWN = 6.5          # [verified via ADR-0002: the 13 mm pad] ICD-03 section 6 b's start points use it: 27.2 and 39.9 mm
+STEP = P.LEAD_IN_WIDTH_MM / 2  # 1.25: half the slope's width, so a step cannot jump it (ICD-03 section 6 b)
+PAIR = 0.8                 # [assumed] ICD-03 section 6 b: the second touch on the slope
+REF_BELOW_TOP = 0.5        # [assumed] same: the wall is read where its slope is this far under the measured wall top
+CHECK_MM = 0.5             # [assumed] same, step 5: a pocket this far from its bin's fit of the others is measured again
+RETRIES = 2                # [assumed] same
+LAND_ABOVE_FLOOR = P.POCKET_WALL_TOP_MM - P.POCKET_FLOOR_MM   # 37.8 [derived] land above an empty storage floor
+
+
+def start(axis: str) -> float:
+    """ICD-03 section 6 b's start: the lip at mid-slope on the drawing. 27.2 (X), 39.9 (Y)."""
+    return P.POCKET_HALF_INSIDE_MM[axis] + P.LEAD_IN_WIDTH_MM / 2 - CUP_R_DRAWN
+
+
+def h_ref(axis: str) -> float:
+    """The drawing's half-width at the reference height, from the centre: where the slope is REF_BELOW_TOP under the top."""
+    return P.POCKET_HALF_INSIDE_MM[axis] + P.LEAD_IN_WIDTH_MM - REF_BELOW_TOP * P.LEAD_IN_WIDTH_MM / LEAD_H
+
+
+class CalibrationStopped(Exception):
+    """Section 6 b step 5: a pocket still wrong after its retries. The job stops and names it."""
+
+    def __init__(self, pocket_id: int, why: str):
+        super().__init__(f"pocket {pocket_id}: {why}")
+        self.pocket_id = pocket_id
+
+
+@dataclass
+class Record:
+    """What the job writes to the service's record (section 6 b step 6), and what it sent to the firmware."""
+
+    tops: dict = field(default_factory=dict)        # pocket -> wall top, Z_motion
+    floors: dict = field(default_factory=dict)      # pocket -> empty floor, Z_motion (step e)
+    walls: dict = field(default_factory=dict)       # pocket -> {(axis, side): reference position from the drawn centre}
+    measured: dict = field(default_factory=dict)    # pocket -> (dx, dy) from its own walls
+    offsets: dict = field(default_factory=dict)     # pocket -> (dx, dy) sent with SET_POCKET_OFFSET
+    level_dz: dict = field(default_factory=dict)    # level -> dz sent with SET_LEVEL_OFFSET
+    r_eff: float = float("nan")                     # the cup's effective radius at the reference height
+    touches: int = 0
+    remeasured: list = field(default_factory=list)
+
+
+class Job:
+    def __init__(self, twin: T.Twin):
+        self.t = twin
+        self.rec = Record()
+
+    # ---- one touch -----------------------------------------------------------------------------------------------
+    def touch(self, pid: int, dx: float, dy: float) -> float | None:
+        """One CAL_TOUCH; None when the point is beyond the reach (E_BAD_PARAMETER: the job just skips it)."""
+        try:
+            z = self.t.cal_touch(pid, dx, dy)
+        except T.MotionError as e:
+            if e.code == "E_BAD_PARAMETER":
+                return None
+            raise
+        self.rec.touches += 1
+        return z
+
+    def land(self, pid: int) -> float:
+        for dx in (P.PITCH_X_MM / 2, -P.PITCH_X_MM / 2):
+            z = self.touch(pid, dx, 0.0)
+            if z is not None:
+                return z
+        raise CalibrationStopped(pid, "no land within the reach")
+
+    @staticmethod
+    def kind(z: float, top: float) -> str:
+        if z < top - LEAD_H - 1.0:
+            return "floor"
+        if z > top - 0.2:
+            return "land"
+        return "slope"
+
+    def edge(self, pid: int, axis: str, side: int, top: float) -> float | None:
+        """Where, from the drawn centre along `axis`, the lip meets this wall REF_BELOW_TOP under the wall top. None if
+        the wall is out of reach or no slope was found."""
+        def at(s):
+            return self.touch(pid, s if axis == "x" else 0.0, s if axis == "y" else 0.0)
+
+        if axis == "x" and self.post_lands(pid, side):
+            return None
+        s = side * start(axis)
+        first = None
+        for _ in range(8):
+            z = at(s)
+            if z is None:
+                return None
+            k = self.kind(z, top)
+            if k == "slope":
+                first = (s, z)
+                break
+            s += side * STEP if k == "floor" else -side * STEP
+        if first is None:
+            return None
+        s1, z1 = first
+        up = (z1 - (top - LEAD_H)) / LEAD_H
+        s2 = s1 - side * PAIR if up > 0.5 else s1 + side * PAIR
+        z2 = at(s2)
+        if z2 is None or self.kind(z2, top) != "slope":
+            s2 = s1 + (s1 - s2)
+            z2 = at(s2)
+            if z2 is None or self.kind(z2, top) != "slope":
+                return None
+        if abs(z2 - z1) < 1e-6:
+            return None
+        return s1 + (top - REF_BELOW_TOP - z1) * (s2 - s1) / (z2 - z1)
+
+    def post_lands(self, pid: int, side: int) -> bool:
+        """The head's peel posts stand on the X axis, 1 to 3 mm behind the lip (cad, finding T-0060). Touching an X wall
+        with no pocket beyond it, a post meets the land before the lip reaches the lead-in: a silent wrong reading, so
+        the job never touches it. Those walls are the outer side walls of the first and last pocket columns, beside the
+        tower and the cap (`cad/parts/pick_head.py` scan_clearance, "x, end wall"; test_calibration.py ties them)."""
+        col = self.t.wall.position(pid)[0]
+        return (side < 0 and col == 0) or (side > 0 and col == self.t.wall.pocket_cols - 1)
+
+    def walls(self, pid: int) -> dict:
+        top = self.land(pid)
+        self.rec.tops[pid] = top
+        self.rec.floors[pid] = self.touch(pid, 0.0, 0.0)
+        found = {(a, s): self.edge(pid, a, s, top) for a in ("x", "y") for s in (-1, 1)}
+        self.rec.walls[pid] = found
+        return found
+
+    def centre(self, pid: int) -> tuple[float, float] | None:
+        """Step 4: the pocket's offset from its drawn centre, from its walls and the cup's effective radius."""
+        w = self.rec.walls[pid]
+        out = []
+        for axis in ("x", "y"):
+            a, b = w[(axis, -1)], w[(axis, 1)]
+            if a is not None and b is not None:
+                out.append((a + b) / 2)
+            elif a is not None or b is not None:
+                side, s = (-1, a) if a is not None else (1, b)
+                out.append(s - side * (h_ref(axis) - self.rec.r_eff))
+            else:
+                return None
+        return out[0], out[1]
+
+    # ---- the job -------------------------------------------------------------------------------------------------
+    def bins(self) -> dict:
+        """(column, level) -> the grid positions of that bin that have a floor, and the station if it is there."""
+        out: dict = {}
+        for p in self.t.pockets.values():
+            out.setdefault((p.column, p.level), []).append(p.pocket_id)
+        return out
+
+    def run(self) -> Record:
+        t = self.t
+        t.home()
+        bins = self.bins()
+        for ids in bins.values():
+            for pid in ids:
+                self.walls(pid)
+        spans = [h_ref("x") - (w[("x", 1)] - w[("x", -1)]) / 2 for w in self.rec.walls.values()
+                 if w[("x", -1)] is not None and w[("x", 1)] is not None]
+        if not spans:
+            raise CalibrationStopped(0, "no pocket gave both X walls: the cup's radius is unknown")
+        self.rec.r_eff = median(spans)
+        trays = set(t.layout.trays)
+        for b, ids in bins.items():
+            meas = {pid: self.centre(pid) for pid in ids}
+            meas = self.check(b, {p: d for p, d in meas.items() if p not in trays}) | {p: meas[p] for p in ids if p in trays}
+            for p, d in meas.items():
+                if d is None or max(map(abs, d)) > P.MAX_POCKET_OFFSET_MM:
+                    raise CalibrationStopped(p, f"offset {d} not found or past +-{P.MAX_POCKET_OFFSET_MM} mm")
+            fit = fit_bin(t, {p: d for p, d in meas.items() if p not in trays})
+            self.rec.measured.update(meas)
+            fitted = sum(p not in trays for p in ids) >= 3
+            for p in ids:                 # judgment call (finding T-0131): the bin's fit, not the pocket's own reading,
+                self.rec.offsets[p] = fit(p) if fitted and p not in trays else meas[p]   # since Y rests on one wall
+            for p in self.station_in(b):
+                self.rec.offsets[p] = fit(p)
+                if max(map(abs, self.rec.offsets[p])) > P.MAX_POCKET_OFFSET_MM:
+                    raise CalibrationStopped(p, f"the station's fitted offset {self.rec.offsets[p]} is past +-{P.MAX_POCKET_OFFSET_MM} mm")
+        # step d: each level's travel height from its highest wall top
+        for level in range(P.BLOCKS_HIGH):
+            tops = [z for p, z in self.rec.tops.items() if t.pockets[p].level == level]
+            nominal = P.travel_z(level) - P.LIFT_REACH_ABOVE_LEVEL_MM + LAND_ABOVE_FLOOR
+            dz = min(max(max(tops) - nominal, P.LEVEL_DZ_MIN_MM), P.LEVEL_DZ_MAX_MM)
+            self.rec.level_dz[level] = round(dz, 3)
+        t.park()
+        for level, dz in self.rec.level_dz.items():
+            t.set_level_offset(level, dz)
+        for p, (dx, dy) in self.rec.offsets.items():
+            t.set_pocket_offset(p, round(dx, 3), round(dy, 3))
+        return self.rec
+
+    def station_in(self, b) -> list[int]:
+        return [s for s in self.t.layout.station[:1]
+                if (self.t.wall.position(s)[0] // P.POCKET_COLS_PER_BLOCK, self.t.wall.position(s)[2]) == b]
+
+    def check(self, b, meas: dict) -> dict:
+        """Step 5: re-measure a pocket whose walls were not found, whose offset is past the limit, or (four or more
+        measured) that sits more than CHECK_MM from the fit of the others; up to RETRIES times."""
+        for _ in range(RETRIES + 1):
+            bad = [p for p, d in meas.items() if d is None or max(map(abs, d)) > P.MAX_POCKET_OFFSET_MM]
+            good = {p: d for p, d in meas.items() if p not in bad}
+            if len(good) >= 4:
+                for p in list(good):
+                    fx, fy = fit_bin(self.t, {q: d for q, d in good.items() if q != p})(p)
+                    if math.hypot(good[p][0] - fx, good[p][1] - fy) > CHECK_MM:
+                        bad.append(p)
+            if not bad:
+                return meas
+            for p in bad:
+                self.rec.remeasured.append(p)
+                self.walls(p)
+                meas[p] = self.centre(p)
+        return meas
+
+
+def fit_bin(t: T.Twin, meas: dict):
+    """Map drawn -> measured for one bin from its measured pockets: least-squares affine from three or more, a shift,
+    turn and scale from two, a shift from one. Returns f(pocket_id) -> (dx, dy) for any grid position of the bin."""
+    def drawn(p):
+        col, row, _ = t.wall.position(p)
+        return P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM, P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM
+
+    pts = [(*drawn(p), d) for p, d in meas.items() if d is not None]
+    if not pts:
+        return lambda p: (0.0, 0.0)
+    if len(pts) == 1:
+        return lambda p: pts[0][2]
+    if len(pts) == 2:
+        (x1, y1, d1), (x2, y2, d2) = pts
+        z1, z2 = complex(x1, y1), complex(x2, y2)
+        a = (complex(x2 + d2[0], y2 + d2[1]) - complex(x1 + d1[0], y1 + d1[1])) / (z2 - z1)
+        c = complex(x1 + d1[0], y1 + d1[1]) - a * z1
+
+        def two(p):
+            z = complex(*drawn(p))
+            w = a * z + c
+            return (w - z).real, (w - z).imag
+        return two
+    A = np.array([[x, y, 1.0] for x, y, _ in pts])
+    cx, *_ = np.linalg.lstsq(A, np.array([x + d[0] for x, _, d in pts]), rcond=None)
+    cy, *_ = np.linalg.lstsq(A, np.array([y + d[1] for _, y, d in pts]), rcond=None)
+
+    def many(p):
+        x, y = drawn(p)
+        return float(cx @ [x, y, 1]) - x, float(cy @ [x, y, 1]) - y
+    return many
+
+
+def calibrate(twin: T.Twin) -> Record:
+    """Run the whole job on `twin` (homes it first; pockets should be empty). Raises CalibrationStopped as step 5 says."""
+    return Job(twin).run()
+
+
+def errors(twin: T.Twin, rec: Record) -> dict:
+    """Ground truth, for tests: how far each pocket's stored centre is from where it really is (mm), keyed by pocket."""
+    out = {}
+    for p, (dx, dy) in rec.offsets.items():
+        mx, my = twin.misplaced.get(p, (0.0, 0.0))
+        out[p] = math.hypot(dx - mx, dy - my)
+    return out

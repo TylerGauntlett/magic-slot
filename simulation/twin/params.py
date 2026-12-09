@@ -33,7 +33,8 @@ POCKET_CAPACITY = 100          # [assumed] ICD-05 section 3.2 planning value
 POCKET_HALF_INSIDE_MM = {"x": 32.45, "y": 45.15}   # [derived] finding T-0057: the pocket's inside below the lead-in, 64.9 x 90.3, halved
 LEAD_IN_WIDTH_MM = 2.5         # [assumed] finding T-0057, ICD-03 section 6 b: the slope's width on each wall (also Params.lead_in_mm)
 LEAD_IN_ANGLE_DEG = 30.0       # [assumed] same: from the vertical, so the slope is 2.5 / tan 30 = 4.33 mm tall
-CUP_LIP_RADIUS_MM = 6.0        # [assumed] the cup's sealing lip: inside the 13 mm pad [verified via ADR-0002]; calibration_sim sweeps 5.5 to 6.5
+CUP_LIP_RADIUS_MM = 5.2        # [verified: cad/parts/pick_head.py CUP_LIP_D 10.4, finding T-0022's Schmalz datasheet] the drawn cup's lip;
+                               # build.ASSUMED sweeps calibration_sim's 5.5 to 6.5 and test_calibration.py 4.0 to 6.5 (T-0131)
 
 # --- motion frame (ICD-01 section 1): X track from the well centre, Y reach from the corridor end, Z lift ----------
 WELL_TO_FIRST_COLUMN_MM = 73.0 # [derived] ICD-01: X_motion of column 0 = 36 (half a pitch) + 37 (well centre left of the first bin)
