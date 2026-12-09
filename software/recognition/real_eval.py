@@ -7,6 +7,9 @@
                                      the printing rule needs (promo, promo_types, variation, set_type) for the sample,
                                      and how the rule groups every eligible printing (T-0073)
   real_eval.py eval   --data DIR     build the index, score degraded copies, print the results as markdown
+  real_eval.py camera --data DIR     the same cards photographed by the station camera model (simulation/camera,
+                                     T-0042) and by synth.photograph at clean / expected / harsh, plus a tilt sweep
+                                     (T-0160); degraded photos exist only in memory
 
 Agent sessions cannot reach Scryfall; a CI runner can (`.github/workflows/vision-real.yml`).
 
@@ -613,6 +616,211 @@ def cmd_eval(a):
         f"that process peaked at {stats['bulk_read_peak_mb']} MB while also keeping a slim record of every eligible printing.")
 
 
+# ---------------------------------------------------------------- camera (T-0160)
+#
+# The same real cards photographed by the station camera model of T-0042 (`simulation/camera`), which places the
+# card at the station's geometry, lights it with ADR-0006's strips (uneven light, glare once the card tilts),
+# defocuses it by its height error and adds sensor noise. Each card is also photographed by `synth.photograph`, the
+# photo model `eval` uses, so the two models are compared on the same cards at the same level.
+# Every degradation value is [assumed] until B-001 fits it: the figures are "computed from [assumed]", never [measured].
+
+CAMERA_DIR = pathlib.Path(__file__).resolve().parents[2] / "simulation" / "camera"
+SOURCES = {"camera": "station camera (T-0042)", "synth": "photo model of T-0058 (`synth.photograph`)"}
+LEVEL_NAMES = ("clean", "expected", "harsh")
+CAMERA_SCALE = 0.5          # half-size frames, 15.75 px/mm: above the 7.6 px/mm of Scryfall's "large" scans
+TILT_SWEEP = (0.0, 2.0, 4.0, 6.0)
+
+
+def _station():
+    if str(CAMERA_DIR) not in sys.path:
+        sys.path.insert(0, str(CAMERA_DIR))
+    import camera
+    return camera
+
+
+def photograph_with(source, large_bgr, level, rng, scale=CAMERA_SCALE, overrides=None):
+    """One test photo of a real card image. `source` is "camera" (the station model, `large_bgr` used as it is)
+    or "synth" (T-0058's model, on the image enlarged to synth's master size as `eval` does)."""
+    if source == "camera":
+        cam = _station()
+        deg = cam.LEVELS[level].replace(**(overrides or {}))
+        img, _ = cam.photograph(large_bgr, deg, rng, scale=scale)
+        return img
+    if overrides:
+        raise ValueError("overrides apply to the station camera only")
+    master = cv2.resize(large_bgr, (synth.MW, synth.MH), interpolation=cv2.INTER_CUBIC)
+    return synth.photograph(master, level, rng)
+
+
+def score_one(index, large_bgr, source, level, seed, scale=CAMERA_SCALE, overrides=None, rule=RULES[0]):
+    """Photograph one card and identify it. Returns (Result, seconds to make the photo, seconds to identify).
+    The photo exists only in memory (C-35)."""
+    rng = np.random.default_rng(seed)
+    t0 = time.perf_counter()
+    photo = photograph_with(source, large_bgr, level, rng, scale=scale, overrides=overrides)
+    t1 = time.perf_counter()
+    res = index.decide(index.measure(photo), rule)
+    res.timings = {}                                   # keep the result small: it crosses a process boundary
+    res.candidates = list(res.candidates)[:13]
+    return res, t1 - t0, time.perf_counter() - t1
+
+
+_WORK = {}                                             # filled before the pool forks; read by _job in each worker
+
+
+def _job(job):
+    key, i, source, level, overrides, seed = job
+    r = _WORK["rows"][i]
+    large = cv2.imread(str(_WORK["data"] / "large" / face_file(r, r["face"])))
+    res, t_make, t_id = score_one(_WORK["index"], large, source, level, seed, _WORK["scale"], overrides)
+    return key, i, res, t_make, t_id
+
+
+def run_jobs(jobs, workers):
+    if workers <= 1:
+        return [_job(j) for j in jobs]
+    import multiprocessing
+    with multiprocessing.get_context("fork").Pool(workers) as pool:
+        return pool.map(_job, jobs, chunksize=4)
+
+
+def cmd_camera(a):
+    data = pathlib.Path(a.data)
+    sample, stats, extra, _ = load_sample(data, a.extra)
+    t = time.perf_counter()
+    rows, index, missing, _ = build_index(data, sample)
+    t_index = time.perf_counter() - t
+    _WORK.update(rows=rows, index=index, data=data, scale=a.scale)
+    workers = a.workers or os.cpu_count() or 1
+
+    # the same cards at every level and under both photo models, so rows differ only in how the photo was made;
+    # each photo's random draw is seeded by (level, card), so a card gets the same pose under a level whatever the
+    # pool's order
+    order = np.random.default_rng(160).permutation(len(rows))
+    main_cards, sweep_cards = order[:min(a.n, len(rows))], order[:min(a.n_sweep, len(rows))]
+    jobs = []
+    for li, level in enumerate(LEVEL_NAMES):
+        for source in SOURCES:
+            jobs += [((source, level), int(i), source, level, None, (160, li, int(i))) for i in main_cards]
+    if a.n_sweep:
+        for tilt in TILT_SWEEP:
+            jobs += [(("tilt", tilt), int(i), "camera", "expected", {"tilt_deg": tilt}, (161, int(10 * tilt), int(i)))
+                     for i in sweep_cards]
+    t = time.perf_counter()
+    results = run_jobs(jobs, workers)
+    wall = time.perf_counter() - t
+
+    tall = collections.defaultdict(Tally)
+    groups = collections.defaultdict(Tally)
+    make, ident = collections.defaultdict(list), collections.defaultdict(list)
+    wrong = collections.defaultdict(list)
+    by_id = {}
+    for x in rows:
+        by_id.setdefault(x["id"], x)
+    for key, i, res, t_make, t_id in results:
+        r = rows[i]
+        tall[key].add(res, r)
+        make[key].append(t_make)
+        ident[key].append(t_id)
+        if key[0] == "camera":
+            groups[(key[1], "stratum: " + r["stratum"])].add(res, r)
+        if res.confident and res.card_id != r["id"]:
+            wrong[key].append((r, by_id.get(res.card_id, {}), res))
+    print(camera_report(tall, groups, make, ident, wrong, dict(
+        rows=len(rows), missing=missing, n=len(main_cards), n_sweep=len(sweep_cards), workers=workers,
+        wall=wall, t_index=t_index, scale=a.scale, bulk_file=stats.get("bulk_file"))))
+
+
+def camera_report(tall, groups, make, ident, wrong, info):
+    """The markdown the `camera` job prints. Kept apart from cmd_camera so a test can render it from stand-ins."""
+    cam = _station()
+    run_url = ""
+    if os.environ.get("GITHUB_RUN_ID"):
+        run_url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+    day = time.strftime('%Y-%m-%d', time.gmtime())
+    tag = f"[computed from assumed: {run_url or 'local run, not CI'}, {day}]"
+    L = []
+    out = L.append
+    out("# Recognition on real cards through the station camera model\n")
+    out("Generated by `software/recognition/real_eval.py camera` in the `vision real` workflow (T-0160). Do not edit by hand.")
+    out(f"Run: {run_url or 'local run, not CI'} · commit `{os.environ.get('GITHUB_SHA', 'unknown')[:10]}`. "
+        f"Every figure below is {tag}: **computed on [assumed] degradation, not [measured]**.\n")
+    out("**What this is.** The cards are real: Scryfall's 672 × 936 \"large\" scans of the `vision real` sample, "
+        f"indexed from their 488 × 680 \"normal\" scans ({info['rows']:,} index rows, {info['missing']} without a usable "
+        "image). Each test photo is made in memory and never kept (C-35), by one of two models:\n")
+    out(f"- **{SOURCES['camera']}**: `simulation/camera` places the card at the station's 110 mm (ADR-0006, ICD-06), "
+        "lights it with the two strips where ADR-0006 puts them (uneven light, glare when the card tilts), defocuses "
+        "it by its height error, adds vignetting, white-balance error, sensor noise and JPEG. Frames are "
+        f"{int(4608 * info['scale'])} × {int(2592 * info['scale'])} (scale {info['scale']}, "
+        f"{31.5 * info['scale']:.2f} px/mm on the card).")
+    out(f"- **{SOURCES['synth']}**: the model `eval` uses (grey background, rotation, blur, a light gradient, a "
+        "glare spot, JPEG), about 10.6 px/mm.\n")
+    out("**What it is evidence for:** whether the station's light and glare as modelled change recognition of *real* "
+        "card designs against the simpler photo model, and how sensitive the result is to card tilt. **What it is "
+        "not evidence for:** accuracy on photographs of physical cards (B-001), the camera's real noise, focus or "
+        "colour, card curl, real glare on foil, or a full index: the index is the sample, which makes name matching "
+        "easier than on the Pi. The detail on the card is capped by the scan (about 7.6 px/mm) in both models, "
+        "below the camera's 31.5 px/mm, which makes reading the collector line harder than at the station.\n")
+    lv = {k: cam.LEVELS[k] for k in LEVEL_NAMES}
+    out("Camera levels (`simulation/camera/camera.py` `LEVELS`, all [assumed]): "
+        + "; ".join(f"**{k}** shift ±{d.shift_mm} mm, height ±{d.height_mm} mm, yaw ±{d.yaw_deg}°, tilt ±{d.tilt_deg}°, "
+                    f"focus error {d.focus_error_mm} mm, glare {d.glare} × white" for k, d in lv.items()) + ".\n")
+
+    out("## Accuracy by level\n")
+    out(f"The same {info['n']:,} cards at every level and under both models; the decision rule is the pipeline's "
+        f"default ({RULE_LABEL[RULES[0]]}).\n")
+    out("| Level | Photo model | Photos | Name right | Exact printing right | Reported confident | "
+        "Confident and wrong printing | …of which wrong card name | No card found | Make photo, s | Identify, s |\n"
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for level in LEVEL_NAMES:
+        for source in SOURCES:
+            k = (source, level)
+            t = tall.get(k)
+            if not t:
+                continue
+            out(f"| {level} | {SOURCES[source]} | {t.n} | {pct(t.name, t.n)} | {pct(t.exact, t.n)} | "
+                f"{pct(t.conf, t.n)} | {t.conf_wrong} | {t.conf_wrong_name} | {t.none} | "
+                f"{statistics.mean(make[k]):.2f} | {statistics.mean(ident[k]):.2f} |")
+    out("\n\"Name right\" and \"exact printing right\" count the best guess whether or not it was reported confident. "
+        "\"Confident and wrong printing\" is what would corrupt the catalog (TH-R1a, TH-R1b). Times are per photo in "
+        f"one of {info['workers']} worker processes on a CI runner, not a Raspberry Pi.\n")
+
+    if any(k[0] == "tilt" for k in tall):
+        out("## Card tilt (station camera, expected level otherwise)\n")
+        out(f"`tilt_deg` is the half-range of a uniform draw per photo about each card axis; glare reaches the card "
+            f"from about 3° (finding T-0042). {info['n_sweep']:,} cards a point.\n")
+        out("| Tilt ± | Photos | Name right | Exact printing right | Reported confident | Confident and wrong printing | No card found |\n"
+            "| --- | --- | --- | --- | --- | --- | --- |")
+        for tilt in TILT_SWEEP:
+            t = tall.get(("tilt", tilt))
+            if t:
+                out(f"| {tilt:g}° | {t.n} | {pct(t.name, t.n)} | {pct(t.exact, t.n)} | {pct(t.conf, t.n)} | "
+                    f"{t.conf_wrong} | {t.none} |")
+        out("")
+
+    if groups:
+        out("## Station camera, by kind of card\n")
+        out("| Level | Group | Photos | Name right | Exact printing right | Reported confident | Confident and wrong printing |\n"
+            "| --- | --- | --- | --- | --- | --- | --- |")
+        for (level, g), t in sorted(groups.items(), key=lambda kv: (LEVEL_NAMES.index(kv[0][0]), kv[0][1])):
+            out(f"| {level} | {g} | {t.n} | {pct(t.name, t.n)} | {pct(t.exact, t.n)} | {pct(t.conf, t.n)} | {t.conf_wrong} |")
+        out("")
+
+    allwrong = [(k, w) for k, ws in wrong.items() for w in ws]
+    out(f"## Confident and wrong: {len(allwrong)}\n")
+    if not allwrong:
+        out("None.")
+    else:
+        out("| Run | True printing | Reported as | Hash distance | Reason | OCR text |\n| --- | --- | --- | --- | --- | --- |")
+        for k, (r, g, res) in allwrong[:40]:
+            txt = " ".join((res.ocr_text or "").split())[:40].replace("|", "/")
+            out(f"| {k[0]} {k[1]} | {r.get('name')} ({r.get('set')} {r.get('collector_number')}) | "
+                f"{g.get('name', '?')} ({g.get('set', '?')} {g.get('collector_number', '?')}) | {res.distance} | {res.reason} | `{txt}` |")
+    out(f"\nIndex built in {info['t_index']:.0f} s; {sum(t.n for t in tall.values()):,} photos scored in "
+        f"{info['wall']:.0f} s on {info['workers']} processes.")
+    return "\n".join(L)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -620,6 +828,11 @@ def main():
     s = sub.add_parser("sample"); s.add_argument("--out", required=True); s.add_argument("--tmp", default="/tmp"); s.set_defaults(fn=cmd_sample)
     f = sub.add_parser("fetch"); f.add_argument("--data", required=True); f.set_defaults(fn=cmd_fetch)
     e = sub.add_parser("eval"); e.add_argument("--data", required=True); e.add_argument("--extra", default=None); e.add_argument("--n", type=int, default=1200); e.set_defaults(fn=cmd_eval)
+    c = sub.add_parser("camera"); c.add_argument("--data", required=True); c.add_argument("--extra", default=None)
+    c.add_argument("--n", type=int, default=400, help="cards per level, each photographed by both models")
+    c.add_argument("--n-sweep", type=int, default=150, help="cards per tilt point (0 skips the sweep)")
+    c.add_argument("--scale", type=float, default=CAMERA_SCALE); c.add_argument("--workers", type=int, default=0)
+    c.set_defaults(fn=cmd_camera)
     a = ap.parse_args()
     a.fn(a)
 
