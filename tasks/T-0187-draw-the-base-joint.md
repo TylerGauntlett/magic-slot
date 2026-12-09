@@ -3,13 +3,13 @@ id: T-0187
 title: Draw the base joint: pins, latch, cable lane, seam saddle and contact seat, and the track rail as pieces
 lane: cad
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/, demo/cad_positions.json, lanes/cad/findings/T-0187.md]
-claimed_by:
+claimed_by: R-20261209-0438-worker-T-0187
 ---
 
 ## Goal

@@ -203,9 +203,10 @@ def test_what_rides_the_top_rail_is_drawn_inside_its_envelopes(built):
         assert z0 - 1e-3 <= box[2] and box[5] <= z1 + 1e-3, iid
     mast = parts["mast"]["bbox_mm"]
     assert abs((mast[1][2] - mast[0][2]) - 236.0) < 1e-3                    # cut for the cap (Amendment 2, B4)
-    for rail in ("track_rail", "top_guide_rail"):
-        lo, hi = parts[rail]["bbox_mm"]
-        assert abs((hi[0] - lo[0]) - 800.0) < 1e-3 and abs(inst[rail]["position_mm"][0] + 111.0) < 1e-3
+    for rail, part, length, x0 in (("track_rail", "track_rail", 543.0, -111.0), ("track_rail_2", "track_rail_addon", 216.0, 432.0),
+                                   ("top_guide_rail", "top_guide_rail", 800.0, -111.0)):   # ADR-0027: the track rail in pieces (T-0187)
+        lo, hi = parts[part]["bbox_mm"]
+        assert abs((hi[0] - lo[0]) - length) < 1e-3 and abs(inst[rail]["position_mm"][0] - x0) < 1e-3
 
 
 def test_the_head_is_drawn_inside_its_envelope(built):
