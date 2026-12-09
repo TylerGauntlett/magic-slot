@@ -1849,7 +1849,9 @@ def test_a_wall_that_cannot_be_counted_ends_in_fault_until_it_can():
 
 
 def test_a_change_of_width_on_a_catalog_numbered_by_row_is_a_fault():
-    twin, m = setup([])                                           # ICD-01's row numbering, the twin's default until T-0177
+    twin = Twin(params=P.Params(faults=P.FaultRates()), layout=P.ENCLOSED_LAYOUT, wall=P.Wall(3, "row"))
+    m = Machine(twin)                                             # the twin's default until T-0177, and still offered
+    assert m.state == "IDLE"                                      # at its own width it carries on
     change_wall(twin, m, twin.remove_column)
     assert m.state == "FAULT" and m.fault == "wall_count" and "by row" in m.wall_error
 
