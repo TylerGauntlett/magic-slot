@@ -3,13 +3,13 @@ id: T-0223
 title: Hold an unmeasured wall to the starter, and stop a dead wall-end switch from driving the cart into the cap
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/klipper/config/machine.cfg, simulation/klipper/test_macros.py, simulation/klipper/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0223.md]
-claimed_by:
+claimed_by: R-20261209-2341-worker-T-0223
 ---
 
 ## Goal
