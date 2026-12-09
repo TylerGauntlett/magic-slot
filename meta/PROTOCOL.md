@@ -46,30 +46,64 @@ is the first `T-nnnn` in its title — keep titles in the form `T-0012: <title>`
 It runs on `pull_request` (opened, reopened, labelled, and every push), from the pull request's merge with `main`.
 Two limits: GitHub starts it only once the pull request has no merge conflict, and a branch cut before T-0078 merged
 is not covered until it merges `main`. So `meta/lock.py` is the first lock and the workflow the backstop; whenever the
-`run lock` check is missing or not green on your pull request, the script is the only lock. The workflow lets a new
-synthesizer claim stand past an older one that `lock.py stale` calls STALE (T-0107), so the order in synthesizer
-step 0 (close the stale lock, then claim) no longer matters for the backstop.
+`run lock` check is missing or not green on your pull request, the script is the only lock. Both the script and the
+workflow treat a STALE claim of either role as holding nothing (T-0107, T-0211).
 
 - **Pick**: `python3 meta/lock.py pick` (add `--lane X` if you were told a lane). It prints the one task you may take
   and, on its second line, the run id to use; or it exits non-zero (no ready task in a free lane, the worker cap, or
   the review cap reached): then stop.
 - **Claim**: push the first commit at once and open a **draft** pull request labelled `in-progress`. Then run
-  `python3 meta/lock.py mine <number> worker`. If it fails, another run claimed the lane or task first: close your
-  draft with one line naming the holder, then `pick` once more; if that gives a different lane, claim it, otherwise stop.
-- **Heartbeat**: a lock that stays on its claim commit is read as a dead run sooner than one with work on it, so a live
-  run pushes a second commit **within 30 min of claiming**: a worker its run log (`sync/runs/<run-id>.md`, a line on
-  what it is doing), a synthesizer its run log with the list of pull requests it will review, *before* it starts
-  reviewing. After that, push at least once an hour (synthesizer) or every two hours (worker): the run log grows a
-  line. Never an empty commit.
-- **Before every push**: `python3 meta/lock.py mine <number> <role>`. If it fails (your PR was closed, lost its
-  label, or an older one appeared), push nothing more and stop.
+  `python3 meta/lock.py hold <number> <run-id>` and `python3 meta/lock.py mine <number> worker --run <run-id>`. If
+  `mine` fails, another run claimed the lane or task first: close your draft with one line naming the holder, then
+  `pick` once more; if that gives a different lane, claim it, otherwise stop.
+- **Checkpoint, don't hoard** (ADR-0028). A run can die at any moment (a usage cap, a timeout) and whatever is not
+  pushed dies with it. Push **within 15 min of claiming**, then after every acceptance criterion you finish and at
+  least every 30 min, whichever comes first. Every push updates the **Resume block** at the top of your run log
+  (below). Never an empty commit; half-finished files are fine on a draft branch.
+- **Before every push**: `python3 meta/lock.py mine <number> <role> --run <run-id>`. If it fails (your PR was closed,
+  lost its label, was orphaned, or another run adopted it), push nothing more and stop.
 - **Release**: workers swap the label `in-progress` → `review` and mark the PR ready. The synthesizer merges its own PR.
-- **Stale**: `lock.py capacity` marks a lock `STALE` after 6 h (worker) or 3 h (synthesizer) without a commit, and
-  sooner when it never got past its claim commit: 2 h (worker), 1 h (synthesizer). `lock.py stale <pr> <role>` gives
-  the verdict for one pull request. Only the synthesizer clears a stale lock, of either kind. A stale synthesizer lock
-  no longer holds: `lock.py check synthesizer` reports free and names it, and the workflow does not close a new claim
-  over it.
+- **Stale**: a lock is `STALE` after 6 h (worker) or 3 h (synthesizer) without a commit, and sooner when it never got
+  past its claim commit: 2 h (worker), 1 h (synthesizer). `lock.py stale <pr> <role>` gives the verdict for one pull
+  request. A STALE lock holds nothing: no lane, no task slot, no worker place, not the synthesizer lock.
+- **Orphaned**: every 30 min `.github/workflows/lock-sweep.yml` relabels STALE locks `orphaned`, and closes orphans
+  whose task is finished on `main` (and older synthesizer orphans behind a newer one). It runs on Actions, so it keeps
+  freeing locks while every Claude run is capped. An orphan keeps its branch and still names its task, so nobody
+  starts that task over: `pick` offers it as `resume=#N` before any fresh task in its lane.
+- **Park** (stop on purpose): past `park_after_min` minutes of work (`meta/limits.json`), finish the step you are on,
+  push with the Resume block filled in, run `python3 meta/lock.py park <number> <role> <run-id> "<why>"`, chain, and
+  stop. Do the same as soon as anything tells you the session is about to end. A parked run loses nothing.
+- **No coming back**: a lock that was orphaned, parked or passed over fails `mine` from then on, and once another run
+  adopts it the recorded holder changes, so the old run fails `mine --run` too. A slow run that wakes up after it was
+  passed over pushes nothing and stops.
 - If GitHub cannot be reached, treat the lock as held.
+
+### Resuming (ADR-0028)
+
+When `pick` prints `resume=#N`, or `lock.py check synthesizer` says `adopt #N`, carry the dead run's work on instead
+of starting fresh:
+
+1. `python3 meta/lock.py adopt <N> <role> <your-run-id>`, then `python3 meta/lock.py mine <N> <role> --run <your-run-id>`.
+2. Check out the pull request's branch (`git fetch origin <branch> && git checkout <branch>`); merge `main` into it if it
+   is behind.
+3. Read the **Resume block** of the newest run log on that branch, then the diff against `main`. Trust pushed files,
+   not the old log's claims: re-run its checks.
+4. Start your own run log (`sync/runs/<your-run-id>.md`) with `Resumes: #N (<old run id>)` and the Resume block, and
+   carry on from "Next". Same task, same branch, same pull request; set `claimed_by` to your run id.
+5. With `split=yes` the task has died at least `split_after_orphans` times (`meta/limits.json`): it is too big for one
+   session. Do not try it a third time. Keep what the branch already has, finish only the smallest piece that stands on
+   its own, write the rest as child tasks (`depends_on` this one where needed), and send it to review.
+
+The **Resume block** is the first thing in every run log and is rewritten on every push:
+
+```
+## Resume
+- Task: T-nnnn · PR #N · branch task/T-nnnn
+- Done: <acceptance criteria met, by number, with the file that shows it>
+- In flight: <what is half-written, and where>
+- Next: <the very next step a cold run should take>
+- Decided: <judgment calls already made, so the next run does not remake them>
+```
 
 GitHub from a session: `gh api repos/TylerGauntlett/magic-slot/pulls -f title=… -f head=… -f base=main -f body=… -F draft=true`;
 labels with `gh api repos/…/issues/<n>/labels -f "labels[]=in-progress"` and `-X DELETE …/labels/in-progress`;
@@ -94,16 +128,18 @@ stops all chaining and leaves only the schedule. If the tools are unavailable, s
 
 1. `git pull`. Read `sync/DIGEST.md`.
 2. **Pick**: `python3 meta/lock.py pick --model <opus|fable>` (your scheduled task's tier; add `--lane X` if this
-   firing named a lane). No task → write nothing, stop.
+   firing named a lane). No task → write nothing, stop. If it prints `resume=#N`, follow "Resuming" above instead of
+   step 3, then continue from step 4.
 3. **Claim**: on branch `task/<id>`, set `status: claimed`, `claimed_by: <run-id>` (the id `pick` printed:
    `R-YYYYMMDD-HHMM-worker-T-nnnn`; the task id keeps two workers starting in the same minute apart),
-   commit, push, and open a draft PR titled `T-0012: <title>` labelled `in-progress`. Confirm with `lock.py mine`.
-   Never push to `main` directly. Within 30 min, push the heartbeat: the first lines of `sync/runs/<run-id>.md`.
+   commit, push, and open a draft PR titled `T-0012: <title>` labelled `in-progress`. Record and confirm it with
+   `lock.py hold` and `lock.py mine … --run <run-id>`. Never push to `main` directly. Within 15 min, push
+   `sync/runs/<run-id>.md` with its Resume block. Note the time: past `park_after_min`, park (see "The run lock").
 4. Stay inside your task's `outputs` and your lane's folder. Other workers are running in other lanes right now;
    if you need a change in another lane's files, propose it in your finding instead of making it.
 5. Read the task, its lane's `LANE.md` and `INBOX.md`, and every file linked in the task's Context.
-6. Do the work on the branch, pushing as you go (at least every two hours) so the commits show the run is alive
-   (lock check before each push).
+6. Do the work on the branch. Checkpoint as "The run lock" says: push after each acceptance criterion and at least
+   every 30 min, Resume block updated, lock check (`mine … --run`) before each push.
    Produce the files listed in `outputs`.
 7. Write a finding: `lanes/<lane>/findings/<id>.md` from `meta/templates/finding.md`. This is how
    other lanes learn what you learned — fill in **Impacts**, **Proposed next tasks** and **Judgment calls** honestly.
@@ -137,13 +173,13 @@ Never stop to ask. Work down this list and use the first rung that gets the task
 
 The synthesizer did not produce the work, so it reviews with fresh eyes.
 
-0. **Lock**: `python3 meta/lock.py check synthesizer`; held → stop. If it reports free past a **stale** lock, first
-   comment on that pull request (what the dead run left: commits, anything worth keeping on its branch), remove its
-   `synthesizer` label and close it; the workflow would otherwise close yours as the newer claim. Then create branch
-   `synth/<run-id>`, push an empty-run log commit, open a draft PR labelled `synthesizer`, confirm with
-   `lock.py mine`. **Before reviewing anything, push the heartbeat**: the run log naming the pull requests you will
-   review. Then add a line and push at least once an hour; a review that runs past an hour on its lock commit alone
-   reads as dead (#164 took 71 min to its second commit) and the next synthesizer would close it.
+0. **Lock**: `python3 meta/lock.py check synthesizer`; held → stop. If it says `adopt #N`, a synthesizer died
+   mid-run: follow "Resuming" (adopt, check out `synth/…`, merge `main` in, read its Resume block; pull requests it
+   already merged are on `main` and need nothing more), and close any older orphans it names with a one-line comment.
+   Otherwise create branch `synth/<run-id>`, push an empty-run log commit, open a draft PR labelled `synthesizer`, and
+   record and confirm it with `lock.py hold` and `lock.py mine … synthesizer --run <run-id>`. **Before reviewing
+   anything, push** the run log whose Resume block lists the pull requests you will review. Then push after each pull
+   request you merge or close (move it to "Done") and at least every 30 min; park past `park_after_min`.
    All bookkeeping below goes on this branch; merge it yourself as the last step (rebase on `main` first).
 1. **Review each open PR labelled `review`** against the task's acceptance criteria and the hard rules in `CLAUDE.md`.
    Do not merge while a required check (`board`, `cad`, `sim-*`, `demo`) is red.
@@ -169,7 +205,8 @@ The synthesizer did not produce the work, so it reviews with fresh eyes.
    human-assist session, never by the worker whose design is tested (`lanes/qa/thresholds.md` section 9).
    **Orders are never shown as "awaiting approval"** (Tyler, 2026-12-04): he orders once, after the whole design is
    integration tested and the plans are final. `human/REVIEW.md` section 3 lists the parts lists and what changed in
-   them since the last run, and says when that point is reached. An order is still never marked as placed or
+   them since the last run, and says when that point is reached. `python3 lanes/bom/build_bom.py --changes <the previous
+   synthesizer's merge commit>` prints the lines added, dropped and changed and the totals (T-0119). An order is still never marked as placed or
    approved without his words under `human/`.
 6. **Rewrite `sync/DIGEST.md`** (replace, don't append — it must stay under ~150 lines), **rewrite `human/REVIEW.md`**
    (same rule: one page, current state only), and run `python3 meta/board.py render`.
@@ -180,8 +217,9 @@ The synthesizer did not produce the work, so it reviews with fresh eyes.
    is met, tick the gate in `human/GATES.md` and write the evidence (one line per criterion, with links) under it.
    Then create the next phase's tasks. G4 and G5 are Tyler's: write their packet into `human/REVIEW.md` and wait.
    Keep the ready queue at 2–4 tasks per lane.
-9. **Stale worker locks**: for each worker `lock.py capacity` marks `STALE`, comment what was found, remove its
-   `in-progress` label and close it; the task is still `todo` on `main`, so it returns to the queue by itself.
+9. **Orphans**: the lock sweep relabels dead workers `orphaned` and the next worker resumes them, so do not close
+   them. Close an orphan only when its work is no longer wanted (the task was dropped or redone); say why in a comment.
+   An orphan listed in `lock.py capacity` for more than a day means its lane's tier never got a run: fire it.
 10. **Demo**: check that the `demo` workflow on `main` is green and the page it published shows the current machine.
     If a merged change made the demo wrong (new geometry, a new step in the process), create a `sim` task to fix it.
 11. **Merge your own PR, then chain**: `python3 meta/lock.py capacity` and act on its `NEXT:` line (see "Chaining").

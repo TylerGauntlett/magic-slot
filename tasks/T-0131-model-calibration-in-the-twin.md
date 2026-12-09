@@ -38,3 +38,7 @@ The twin's pockets are exact, so nothing tests calibration (ICD-03 section 6). G
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261205-0156-synth from finding T-0098.
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- **T-0128 is merged.** Add `CAL_TOUCH` and `SET_LEVEL_OFFSET` to the twin, empty `AWAITING_TWIN` in `simulation/twin/test_icd.py`, remove the strict xfail, and extend the `ARGUMENT` map with LEVEL and DZ. A `CAL_TOUCH` in the end-to-end replay would close a gap the review named. See `lanes/fw/findings/T-0128.md`.

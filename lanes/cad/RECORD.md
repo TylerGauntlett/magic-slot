@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0187, the base joint (two pins, a snap latch released with a 2 mm hex key, a contact seat on both faces, a seam saddle, a leaf under the next rail) and the track rail as 543 + 216 mm; the bow-tie keys are gone, though the line on them further down still says otherwise (T-0202). T-0183 and T-0061 are workable now. Small defects and the contact seat's size: T-0202.
+
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 

@@ -19,3 +19,8 @@ Tier: incremental
 - Parallel workers must stay inside their own task outputs and lane folder; cross-lane changes go through findings.
 - Shared append-only files can conflict at merge; the synthesizer merges in order and rebases.
 - Two runs fired in the same minute can pick the same lane; the newer claim is closed and that run re-picks once.
+
+## Note 2026-12-09 (T-0211, ADR-0028): orphans come before fresh work
+
+`lock.py capacity` lists orphaned pull requests and its `NEXT:` line marks a lane `resume` when its next run should
+adopt one. An orphan blocks fresh tasks in its lane until it is resumed, finished elsewhere, or closed.

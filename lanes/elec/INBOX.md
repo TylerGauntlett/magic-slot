@@ -64,3 +64,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from review of T-0088 (#195, closed): **rework**, model fable: the 3 mm floor counted twice → see `tasks/T-0088-decide-the-photo-station-position.md`
 - from T-0099: ICD-02 section 2 should list dir, enable and UART pins per socket; the lift current is stated three ways (0.31, "per T-0052", 0.337); the Verification line is now `check_pins.py`; any ICD-02 edit re-runs the pin check (T-0179 amended) → see `lanes/fw/findings/T-0099.md`
 - from T-0122: the lift's `run_current` is whatever the pin file says (0.31, which Klipper sets as 0.306 A); top speed at that current is a bench question (T-0161 amended) → see `lanes/fw/findings/T-0122.md`
+- from T-0108: ICD-06 section 1a allows at most 1 mm of anything but background at the card's edge; ADR-0013 Amendment 1 accepts 2.6 × 3.4 mm of pick head: T-0208 (vision, fable) settles it and may amend the ADR → see `lanes/vision/findings/T-0108.md`
+- from T-0088 (own lane, review): light evenness and strip length were not weighed (T-0208); the ADR's cost table calls the Pi board's footprint the shelf (wording, T-0179)
+- from T-0102 and T-0143: second source for the joint contacts; the converter's datasheet (T-0194's amendment)

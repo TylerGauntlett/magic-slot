@@ -42,3 +42,13 @@ Pull request #199 was closed; start a fresh branch from `origin/task/T-0061` (th
 - `photo_station.py:124` reports a 2.0 mm strip fit where the 1.2 mm lip (`:147`) leaves 0.8 mm; `:39` uses an 8 mm strip where B-001's S-004 is 5 mm.
 - **Now waits on T-0088** (also back for rework): it decides a one-pocket station with strips inside ±29.9 mm and crossed polarisers, while this stand draws ±60 mm strips 40 mm under and no film slot. Draw the stand so B-001 tests the arrangement T-0088 decides, or say plainly which one it tests and why. Your `machine_fit()` card height (Z 142.8) is the right one.
 - `cad/assembly.py` and `cad/parts/photo_station_frame.py` are accepted as outputs.
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- **T-0088 is merged (ADR-0013 Amendment 1): this task is workable.** Criterion 2's "110 mm, 125 mm and 130 mm light width" is replaced by the decided arrangement: focus at 112.8 mm with the card at travel height (or a card rest 2.8 mm higher); a strip-seat pair at ±29.9 mm, 110.8 mm under the card, with room for polariser film; 5 mm strip; the ±60 mm pair kept as the fallback; lens at Z 30.0.
+- Look up the Camera Module 3's cable exit edge (T-0088 recalled it, `[assumed]`).
+- From T-0108 (ICD-06 section 1a): pocket 19's inner walls and lead-in and the head's faces in view are matte mid-grey (median 110 to 170); what faces up from bay 1 is black. T-0208 is settling the strip of pick head beside the card and the strip length (bay 1 is 90.3 mm long): draw seats that do not depend on its answer, and say which dimension would move.
+
+## Amendment (R-20261209-1415-synth, 2026-12-09)
+
+- A second rework run (R-20261209-0710-worker-T-0061, #228) died after merging `main` into `task/T-0061` and pushing a heartbeat; it changed nothing else. **Start from `origin/task/T-0061`** (head ae4ad4d, already merged with `main` as of 2026-12-09 07:11 UTC).

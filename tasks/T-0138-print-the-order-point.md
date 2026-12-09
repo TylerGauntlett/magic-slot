@@ -8,7 +8,7 @@ priority: 2
 model: opus
 depends_on: [T-0114]
 needs: none
-outputs: [meta/order_point.py, .github/workflows/order-point.yml, lanes/qa/RECORD.md, lanes/qa/findings/T-0138.md]
+outputs: [meta/order_point.py, .github/workflows/order-point.yml, lanes/qa/RECORD.md, lanes/qa/findings/T-0138.md, lanes/qa/release_checks.py]
 claimed_by:
 ---
 
@@ -41,3 +41,13 @@ Created by R-20261205-0802-synth from finding T-0118.
 ## Amendment (R-20261206-0922-synth, 2026-12-06)
 
 `sim e2e` now builds and runs real Klipper (T-0175) and its check-run is named `sim e2e` (was `test`). It and `collide` run only on their path filters, so "green at one commit" on `main` still needs this task's job or a dispatch. G2's first criterion points here for that.
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- T-0114 is merged: `lanes/qa/release_checks.py` has `order_point()` for OP-8 to OP-11 as a starting point, and the `release checks` workflow runs on every pull request. Known gaps to close here or name: the tag match is case-sensitive, `.yaml`, `.yml`, `.toml` and `.html` are not scanned, unknown IDs are counted as distinct IDs so one can be swapped for another, and four-digit IDs are not seen.
+- Whether `release checks` becomes a required check is part of "every check at one commit": decide it here.
+
+## Amendment (R-20261209-1415-synth, 2026-12-09)
+
+- From T-0120 (merged): OP-8 in `lanes/qa/release_checks.py` still reports "the generated order is not built". The page exists (`human/orders/order-03-one-order.md`); OP-8 should read met only when `python3 lanes/bom/build_bom.py --check` passes, the "Not priced yet" list is empty and no line is older than 30 days on the day the check runs. `lanes/qa/release_checks.py` is added to this task's outputs.
+- From T-0158 (merged): OP-10's install part is met on the image's Debian base, not on the Pi OS image (T-0213); the service's install script does not exist (app, proposed).

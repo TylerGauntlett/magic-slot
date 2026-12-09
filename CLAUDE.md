@@ -29,7 +29,9 @@ session starts cold and gets all context from files here.
   `docs/ARCHITECTURE.md` are listed in `human/REVIEW.md` so he sees them.
 - **Take the run lock first.** One worker per lane (capped in `meta/limits.json`), one synthesizer; the lock is an
   open labelled pull request (`meta/PROTOCOL.md`, "The run lock"). `python3 meta/lock.py pick` tells a worker what it
-  may take; if it gives nothing, stop. Never push to `main` directly. When you finish, chain the next run as the protocol says.
+  may take; if it gives nothing, stop. If it says `resume=#N`, adopt that dead run's pull request and carry on from its
+  branch (ADR-0028). Push after every acceptance criterion, keeping the run log's Resume block current: a run can die
+  at any moment and unpushed work dies with it. Never push to `main` directly. When you finish, chain the next run as the protocol says.
 - **Unattended runs never wait on an approval prompt.** Reach web pages by searching first and fetching URLs the
   search returned or that are already in this repo; do not fetch URLs you composed or recalled. If any action asks
   for approval, skip it, use another route, and note what was skipped in the run log.

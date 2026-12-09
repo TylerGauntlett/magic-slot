@@ -43,3 +43,7 @@ The blueprint still says the machine has no screen (`demo/template.html` lines 1
 - T-0144 merged: `screen_frame`, `touch_display` and `display_cable` are in `assembly.json`, so the page already draws them while `demo/template.html` (lines 166, 471-476, 516) and `demo/components.json` still say "no screen" and `test_no_screen_on_the_machine` still stands. Retire all three.
 - **A false conflict is now on the blueprint:** `demo/cad_positions.json` lists "display_cable lies in the path of the retriever's beam band by 36.195 mm". It comes from the cable's L-shaped bounding box in `demo/cad_sync.py:69-82`; piece by piece all seven cable boxes are clear (review of T-0144). Compare per piece, or exempt runs with a stated reason; the line must go.
 - Proposed with it, take it if it fits the session, otherwise leave it in the inbox: read the display brief's mechanical drawing through CI and replace the `[assumed]` hole pattern, stand-off length and socket position in `cad/bought/touch_display2.py` (its `ACTIVE = (62.0, 110.5)` is tagged verified with no source; ADR-0025 has 62.1 × 110.4).
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- From T-0143: the screen is S-043 and its cable S-056 in the register; replace the two exclusions in `demo/components.json` with linked IDs.

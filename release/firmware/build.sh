@@ -27,7 +27,8 @@ got="$(git -C "$K" rev-parse HEAD)"
 [ "$got" = "$KLIPPER_COMMIT" ] || { echo "FAIL: $KLIPPER_REF is $got, versions.env pins $KLIPPER_COMMIT"; exit 1; }
 
 gcc_v="$(arm-none-eabi-gcc --version | head -1)"
-case "$gcc_v" in *"$ARM_GCC_VERSION"*) ;; *) echo "WARNING: toolchain '$gcc_v' is not $ARM_GCC_VERSION: the hash will differ";; esac
+gcc_ok=1
+case "$gcc_v" in *"$ARM_GCC_VERSION"*) ;; *) gcc_ok=0; echo "WARNING: toolchain '$gcc_v' is not $ARM_GCC_VERSION: the hash will differ";; esac
 # Klipper's build compresses its data dictionary into the firmware with the build Python's zlib, so that library is
 # part of the pin too (a zlib-ng Python gave a file 8 bytes longer). The canonical build is Ubuntu 24.04's own Python.
 BPY="${BUILD_PYTHON:-/usr/bin/python3}"
@@ -45,7 +46,20 @@ ver="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"
 echo "firmware.bin: $(stat -c %s "$WORK/firmware.bin") bytes, sha256 $sum, Klipper $ver, built with $gcc_v and zlib $zlib_v"
 [ "${1:-}" != "--print" ] || echo "FIRMWARE_SHA256=$sum"
 bad=0
-[ "$sum" = "$FIRMWARE_SHA256" ] || { echo "FAIL: sha256 differs from versions.env FIRMWARE_SHA256 ($FIRMWARE_SHA256)"; bad=1; }
+if [ "$sum" != "$FIRMWARE_SHA256" ]; then
+  bad=1
+  echo "FAIL: sha256 differs from versions.env FIRMWARE_SHA256 ($FIRMWARE_SHA256)"
+  # Say plainly which input moved, so a changed runner is not mistaken for a changed firmware (T-0158).
+  if [ "$gcc_ok" = 0 ]; then
+    echo "  Cause: the Arm compiler is '$gcc_v', not the pinned $ARM_GCC_VERSION. Klipper writes the compiler version into"
+    echo "  the file, so the hash moved with the compiler, not with Klipper or the config. Build with the pinned toolchain"
+    echo "  (versions.env ARM_GCC_DEB) or, if the compiler change is meant, update ARM_GCC_VERSION and FIRMWARE_SHA256 together."
+  elif [ "$zlib_v" != "$BUILD_ZLIB_VERSION" ]; then
+    echo "  Cause: the build Python's zlib is $zlib_v, not $BUILD_ZLIB_VERSION; it compresses Klipper's command list into the file."
+  else
+    echo "  The compiler and zlib are the pinned ones, so Klipper, skr-mini-e3-v3.config or the build itself changed the file."
+  fi
+fi
 case "$ver" in "$KLIPPER_REF"-0-g*) ;; *) echo "FAIL: built version $ver is not the pinned tag $KLIPPER_REF"; bad=1;; esac
 
 # The real machine config, as the Pi will load it, against this board's data dictionary in Klipper's batch mode:

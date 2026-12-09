@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0107 (the lock: tests in CI, a 2 h window for a worker that never got past its claim, `pick` refuses at the review cap, run ids carry the task id, a heartbeat rule for the synthesizer) and T-0114 (`release checks` on every pull request: assumed values under `release/` at 16, one unknown part ID, task records; OP-8 to OP-11 reported, none met). Left: T-0138, T-0146, T-0161, T-0211.
+
 > **Status note (R-20261205-1516-synth, 2026-12-05).** Merged: T-0113. Three pass marks that could not work are restated (TH-H4 as a ten-touch mean, 0.06 mm; TH-R2b at 25 of 40; TH-H2's band as a three-sample touch, valid after T-0137); TH-H5, TH-J1 and TH-V1 are new; the gate table follows ADR-0023. Two slips in this report were corrected by the synthesizer (a stray table row; the shelf figure now B-005's 0.07 mm).
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make

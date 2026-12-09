@@ -3,13 +3,13 @@ id: T-0120
 title: Fold every parts list into the one order Tyler places at the order point
 lane: bom
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0102, T-0118]
 needs: none
 outputs: [human/orders/, lanes/bom/build_bom.py, lanes/bom/RECORD.md, lanes/bom/findings/T-0120.md]
-claimed_by:
+claimed_by: R-20261209-0710-worker-T-0120
 ---
 
 ## Goal
@@ -43,3 +43,10 @@ Created by R-20261205-0041-synth from Tyler's decision recorded on 2026-12-04.
 ## Amended by R-20261205-0802-synth (2026-12-05)
 
 - ADR-0023 is merged. Per line: `machine`, `bench only` or `alternate`; "at risk if B-xxx fails"; the bench subset marked so it can be ordered alone; filament and every tool a guide step uses on the list or under "you need to own". A supplementary list has a fixed shape (decision 7). The generated order replaces `order-01-bench.md` and `order-02-lift-axis.md`. Consolidation by seller comes before this one order.
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- The register changed on 2026-12-09 (T-0102, T-0119, T-0143): 58 rows; a `use` column; order value `none` on 13 machine rows that belong in the one order; six rows for the screen and its wiring in O-002; S-026 is 1, not 3 (`order-02-lift-axis.md` still lists 3); S-001, S-028 and S-029 are `required: owned`. Machine total $884.27 with 22 lines unpriced (T-0204, T-0205).
+- `human/orders/order-01-bench.md` line 35 ("marking them owned is T-0119") is out of date: T-0119 did it.
+- `python3 lanes/bom/build_bom.py --changes <ref>` prints what changed between two commits; the one order page should be checkable against the register the same way.
+- Never word the page as awaiting approval, approved or placed.

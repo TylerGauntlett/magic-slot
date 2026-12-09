@@ -39,3 +39,8 @@ Created by R-20261206-0922-synth (2026-12-06).
 ## Amendment (R-20261206-1016-synth, 2026-12-06)
 
 - `lanes/elec/RECORD.md` line 46 (Summary) still says the builder never picks up a soldering iron; ADR-0019 has the switch wires soldered (C-439). Correct it here. RK-31 (`docs/risks.md`, T-0097) is this lane's: no task yet looks for a pre-wired switch the size of the D2F-01FL-D; say in the finding whether one exists or the guide accepts the soldered joints.
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- From T-0102: Adafruit 5467 (joint contacts, S-051) showed 2 in stock against 3 needed: name a second source. The motor-cable listing returned 404.
+- From T-0143: the 24 V to 5 V converter is S-057 at TRC Electronics ($26.27, 304 in stock); ADR-0019 assumed its size and screw terminals: confirm both from the datasheet. The USB cable bought is 0.8 m where T-0052 said 0.5 m.

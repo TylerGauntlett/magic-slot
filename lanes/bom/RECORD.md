@@ -3,6 +3,15 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (T-0120, 2026-12-09).** **Decision 1 is rewritten: one order, placed by you once, at the order point**
+> (ADR-0023), replacing staged orders. O-001 and O-002 are folded into **O-003, the one order**
+> ([`human/orders/order-03-one-order.md`](../../human/orders/order-03-one-order.md)), which `build_bom.py` generates from
+> the register and CI keeps in step. 55 lines from 24 sellers, $1,042.16 in parts; the machine's share $893.76; the
+> bench subset (35 lines, $631.38) is marked so it can be ordered alone. Three cheap spares added (+$9.49). Report stays
+> Proposed.
+
+> **Status note (R-20261209-1415-synth, 2026-12-09).** Merged: T-0120 (the note above). Review summed the page independently (55 lines, $1,042.16; needed $944.10; machine $893.76 for 47 rows; 22 lines unpriced) and found nothing that says approved, placed or ordered. Left: T-0204 (wiring prices, the staleness sentence, S-058's read date), T-0205 (the rest), then T-0214 (fewer sellers). New rows need `order: O-003` and a `SPARES` entry.
+
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
@@ -24,53 +33,51 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 The bom lane decides what is bought, from whom, and what it costs. It keeps one parts register
 (`lanes/bom/build_bom.py`, which writes `release/bom/bom.csv`) in which every price was read on the seller's page on
-a stated date, and each row says whether it is for the machine, a bench test only, or already yours. **The finished
-machine's parts total is $773.76** from read prices, with 27 decided lines still unpriced and named (decision 3):
-past this report's re-approval line of about $600. The one thing to look at first is decision 3: the machine will
-cost several times the original spec's $110–160 guess.
+a stated date, and each row says whether it is for the machine, a bench test only, or already yours. From the
+register it generates **the one order you place, once, at the order point**: every bought part of the machine and of
+the bench tests, by seller (decision 1). **The finished machine's parts total is $893.76** from read prices, with 22
+decided lines still unpriced and named (decision 3): past this report's re-approval line of about $600. The one thing
+to look at first is decision 3: the machine will cost several times the original spec's $110–160 guess.
 
 ## Headline decisions
 
-### 1. Sourcing policy and preferred vendors
+### 1. Sourcing policy and the one order
 
-**Chosen:** buy from US sellers, in stages, and never write down a price nobody read.
+**Chosen:** buy from US sellers, **in one order that you place once, at the order point**, and never write down a
+price nobody read. This replaces "buy in stages" (O-001 for the first bench tests, then O-002 for the lift), because
+you decided on 2026-12-04 to order only after the design is integration tested and the plans are final (ADR-0023).
 
 | Rule | What it means in practice | Source |
 | --- | --- | --- |
 | Ship to the US, 120 V, Type A plug | UK-supplier parts first chosen by other lanes were re-sourced in the US: tube, fitting, switch, 16 mm cup, spring | C-02; [finding T-0022](findings/T-0022.md) |
 | A price is in the register only if it was read on the seller's page | Each row carries its link and the date read. A part whose page could not be read has **no row**; it is listed as unpriced instead of estimated | [finding T-0022](findings/T-0022.md), `build_bom.py` |
-| Every line names a substitute where one was found | 23 of 30 rows have a second seller or equivalent part | `release/bom/bom.csv`, column `substitute` |
+| **One order, generated** | `build_bom.py` writes [`human/orders/order-03-one-order.md`](../../human/orders/order-03-one-order.md) from the register: every bought line by seller with quantity, price, date read, mark, spares and the bench test that puts it at risk. CI fails if the page and the register differ, so the list you order from cannot drift | ADR-0023; [finding T-0120](findings/T-0120.md) |
+| Each line is marked | `machine`, `bench only` or `alternate` (a cheap part the bench chooses between, kept so a bench result needs no second parcel); `if not owned`, `optional`; "at risk if B-xxx fails" | ADR-0023 decisions 6, 7.4 |
+| The bench subset can be ordered alone | Lines B-001 and B-002 use are marked ⚑; if you choose to run the bench tests sooner, that subset is the order and nothing else changes | ADR-0023 decision 5 |
+| Cheap spares where a bench test can break a part | One extra where a unit costs $5 or less and the seller is already in the cart; every line states its spares and why | [finding T-0120](findings/T-0120.md) |
+| Every line names a substitute where one was found | Most rows have a second seller or an equivalent part | `release/bom/bom.csv`, column `substitute` |
 | Prefer a US warehouse with stock shown | For example the control board: $35.95 from Houston, against $52.99 posted from China | row S-017 |
-| Buy only what the next bench test needs | O-001 covers the two first bench tests; the lift axis waits for O-002 | C-41 |
-| Do not buy what you already own | The Pi 4, its card and supply were struck when you said you own a CanaKit kit | `human/orders/order-01-bench.md`, "Tyler's notes" |
-| Orders are proposals | Nothing is ordered by an agent. You approve an order in `human/REVIEW.md` and place it yourself | `CLAUDE.md` |
+| Do not buy what you already own | The Pi 4, its card and supply are `owned` and in no total; your bench things and the guide's tools are under "You need to own" | `human/orders/order-01-bench.md`, "Tyler's notes" |
+| A failed bench test leads to a supplement, never a waiver | `bom` lists only the lines to add, each with what it replaces and what becomes spare, in the fixed shape the order page states; you place it | ADR-0023 decision 7 |
+| Orders are lists | Nothing is ordered by an agent and no page asks for your approval; you order when the order point is declared | `CLAUDE.md`, ADR-0023 |
 
-**Where the parts come from today** (needed lines of O-001; all prices `[verified: row url in release/bom/bom.csv, 2026-12-04]`):
+**Where the parts come from** (the largest carts of O-003; each price `[verified: row url in release/bom/bom.csv,
+its date_verified]`, totals `[derived: build_bom.py]`): SparkFun $169.30, Zoro $132.21, VXB $129.89, Adafruit $79.15,
+Mouser $66.26, OpenBuilds $63.98, PiShop.us $54.95, then 17 more sellers under $45 each. **24 sellers, $1,042.16.**
 
-| Seller | What | Needed total |
-| --- | --- | --- |
-| SparkFun | Both cameras | $78.00 |
-| Zoro | Suction cups, tube, fittings, splitters | $58.31 |
-| Opulo | Vacuum pump and valve set (about 2 weeks' lead time) | $40.00 |
-| Mouser | 24 V adapter, contact switches | $37.94 |
-| ZYLtech | Control board | $35.95 |
-| Adafruit | Vacuum sensor, soft tube | $34.95 |
-| Lee Spring | Head spring | $18.42 |
-| superlightingled (China) | Light strip and its connectors | $15.56 |
-| Parts Express | Power-jack adapters | $1.54 |
-| **Nine sellers** | | **$320.67** `[derived: build_bom.py prints it]` |
-
-**The honest weak point:** nine carts for $320 of parts. No single seller or kit covers the list today, and
-shipping is an allowance of about $90 `[assumed]` ($10 a paid parcel), because only three sellers show a rate
-outside the cart. One line ships from China (the light strip, 7–12 days) because no US strip with the colour
-quality the camera needs and a short cut length was found. A consolidation pass is proposed before the larger
-machine order, not before the bench order.
+**The honest weak point:** 24 carts. Only Zoro and SparkFun show a free-shipping line, and both carts pass it; the
+rest is an allowance of about $220 `[assumed: $10 a paid parcel]`, roughly a fifth of the parts. Eleven sellers carry
+one line each, several under $10. A consolidation pass (moving single lines to a seller already in the cart, with
+the price read there) is proposed before the order point (finding T-0120). One line ships from China (the light
+strip, 7–12 days).
 
 **Why:** a first-time builder should be able to click a link and get the part described; a recalled price or a
-dead listing costs a week. Staging keeps money unspent on parts a bench test may still change.
+dead listing costs a week. One order matches how you decided to buy, and the per-line marks keep the bench-first
+option open without a second list.
 
-**Evidence:** [finding T-0022](findings/T-0022.md); `release/bom/bom.csv`; `human/orders/order-01-bench.md`.
-**Judgment call?** Yes: US sourcing (C-02), staging (C-41), and accepting many small parcels for now.
+**Evidence:** [ADR-0023](../../docs/decisions/ADR-0023-one-order-at-the-order-point.md); [finding T-0120](findings/T-0120.md);
+[finding T-0022](findings/T-0022.md); `release/bom/bom.csv`. **Judgment call?** Yes: US sourcing (C-02), the spares
+rule, which parts are alternates, and accepting many parcels for now (finding T-0120).
 
 ### 2. Part ID scheme
 
@@ -84,7 +91,7 @@ dead listing costs a week. Staging keeps money unspent on parts a bench test may
 | `B-nnn` | A bench request, never a part | the task that writes the request | B-002, the pick rig |
 
 IDs are never reused or renumbered. Things you already own that are not part of the machine (a ruler, test cards)
-get no ID. S-001 to S-035 are allocated; the next free one is **S-036**. The demo draws bought parts from the
+get no ID. S-001 to S-059 and F-001 to F-006 are allocated (S-042 is held for the cover sensors); the next free ones are **S-060** and **F-007** `[verified: lanes/bom/build_bom.py, 2026-12-09]`. The demo draws bought parts from the
 assembly manifest under these same IDs (ADR-0017).
 
 **Why:** before this, the two bench requests used four overlapping schemes and `B-` meant both a bench request and
@@ -102,49 +109,51 @@ that is what you read at the bench; T-0066 corrects the ADR.
 **Chosen:** one machine total, computed by the register from read prices and bought quantities, with every decided
 part that has no read price named beside it rather than estimated (T-0102).
 
-**The machine total is $773.76** in parts, before shipping and sales tax `[derived: python3 lanes/bom/build_bom.py,
+**The machine total is $893.76** in parts, before shipping and sales tax `[derived: python3 lanes/bom/build_bom.py,
 2026-12-09, from rows verified on 2026-12-04 to 2026-12-09]`. **That is past this report's own re-approval line of
-about $600**, before the 27 unpriced lines below are added.
+about $600**, before the 22 unpriced lines below are added.
 
 | Block | Amount | Tag |
 | --- | --- | --- |
-| Rows of O-001 whose `use` is machine: one camera, lights, cups, pump and valve, tubing and fittings, switches, springs, control board, 24 V adapter, mains cord, jacks, hook-up wire | $307.43 | `[derived from verified rows]` |
-| Rows of O-002 whose `use` is machine: lift screw, nut, coupler, two 1.5 m bars, two gantry kits, the lift motor, cable chain, fasteners | $215.99 | same |
-| Rows added by T-0102, in no order yet: magnets, pinion, reach rail, beam flat, track and reach motors, plug-in vacuum sensor and its cable, joint contacts, reach pulley and idler bearings, roller bearings, six pigtails | $250.34 | same; 10 of 13 read through CI on 2026-12-09 |
-| **Machine total** | **$773.76** (41 rows) | `[derived]` |
-| Bench only, not in the total: the second camera, the MPRLS sensor ADR-0019 replaced, three comparison parts, the fallback screw, the barbed tees, calipers | $148.40 | `[derived]` |
-| Owned, not in the total: Pi 4, card, supply | $103.45 if bought `[derived]` | Tyler owns a 4 GB Pi 4 |
-| **Not priced (27 lines, named by the script)**: the screen and its cable, regulator, USB cable and screws (T-0143); reed sensors (T-0178); lever connectors, fuse holder and fuses, motor cables, a 5-pin pigtail, jumpers, 18 and 24 AWG wire, labels; the reach belt, pins, M2 screws and set screws, shim; feet, standoffs, grommet, glue, a tap; filament | — | the screen alone was $53.95 when ADR-0025 read it; PLA is $16.99 to $22.99 a kg `[verified: https://us.store.bambulab.com/pages/bambu-filament, 2026-12-09]` and the mass needs a slicer |
+| **Machine total**: 47 rows whose `use` is machine, the cord (if not owned) and the hook-up wire (optional) among them | **$893.76** | `[derived from verified rows]` |
+| Bench only and alternates, not in the machine total: the second camera, the MPRLS sensor ADR-0019 replaced, three comparison parts, the fallback screw, the barbed tees, calipers | $148.40 | same |
+| **The one order (O-003)**: both of the above | **$1,042.16** over 55 lines | same |
+| Owned, not in any total: Pi 4, card, supply | $103.45 if bought | you own a 4 GB Pi 4 |
+| **Not priced (22 lines, named by the script and on the order page)**: reed sensors (T-0178); lever connectors, fuse holder and fuses, motor cables, a 5-pin pigtail, jumpers, 18 and 24 AWG wire, labels; the reach belt, pins, M2 screws and set screws, shim; feet, standoffs, grommet, glue, a tap; filament; perhaps a second microSD card | — | PLA is $16.99 to $22.99 a kg `[verified: https://us.store.bambulab.com/pages/bambu-filament, 2026-12-09]` and the mass needs a slicer |
 
-**Why a total with named gaps:** the project rule is that prices are looked up, not recalled. The total now covers
+**Why a total with named gaps:** the project rule is that prices are looked up, not recalled. The total covers
 every part with a read price and says exactly which parts it does not cover; nothing in it is a guess.
 
-**What it means:** the first build costs at least about $775 in parts; the screen, the wiring sundries and filament
-will plausibly take it past $900 `[assumed]`. For scale: the original spec guessed $110–160 from memory
-(`docs/evidence-audit.md`, C-41). The re-approval line is Tyler's to move; nothing waits on it.
+**What it means:** the first build costs at least about $895 in parts, plus about $220 of shipping `[assumed]` across
+24 sellers today; the wiring sundries and filament will plausibly take parts past $1,000 `[assumed]`. For scale: the
+original spec guessed $110–160 from memory (`docs/evidence-audit.md`, C-41). The re-approval line is yours to move;
+nothing waits on it.
 
-**Evidence:** `python3 lanes/bom/build_bom.py` prints the total and the unpriced lines; [finding T-0102](findings/T-0102.md);
-`.github/workflows/bom-prices.yml` reads the pages. **Judgment call?** Yes (see the table below).
+**Evidence:** `python3 lanes/bom/build_bom.py` prints the total and the unpriced lines and writes the order page;
+[finding T-0102](findings/T-0102.md); `.github/workflows/bom-prices.yml` reads the pages. **Judgment call?** Yes (see
+the table below).
 
 ## Free to change without re-approval
 
 - Which seller supplies a line, and swapping a part for the substitute named in its row, when the function and
   the fit are unchanged.
 - Prices and stock notes as they move; re-reading a page and changing the date.
-- Adding rows and allocating new `S-` and `F-` IDs; the register's columns and the script that builds it.
+- Adding rows and allocating new `S-` and `F-` IDs; the register's columns and the script that builds it and the
+  order page.
 - Moving lines between sellers to cut the number of parcels.
-- The shipping allowance.
-- What is marked optional or "only if you do not own one", as long as the needed total does not rise.
+- The shipping allowance; the spares rule and which lines carry a spare.
+- What is marked optional, alternate or "only if you do not own one", as long as the needed total does not rise.
 
 ## Would need re-approval
 
 - Shipping to another country or mains standard (re-sources most of the list).
 - Putting a price in the register that was not read on a seller's page.
 - Changing the ID scheme, or renumbering an ID already used in a bench request or the demo.
-- Any order, and any line added to an order after you approved it. Orders are always yours.
+- Buying in more than one planned order, or asking you to order before the order point (ADR-0023). A supplement after
+  a failed bench test is the exception the ADR names.
 - A needed line that cannot be bought by a hobbyist with a card (trade-only, quotation-only, minimum quantities).
-- The accounted-for machine cost passing about **$600** in parts `[assumed threshold]`: one and a half times
-  today's floor, as room for the unpriced lines.
+- The accounted-for machine cost passing about **$600** in parts `[assumed threshold]`. **It has** ($893.76): this
+  report says so at the top, and nothing waits on it.
 
 ## Supporting ADRs and findings
 
@@ -155,47 +164,47 @@ will plausibly take it past $900 `[assumed]`. For scale: the original spec guess
   the parts other lanes chose, which this lane prices
 - [ADR-0016](../../docs/decisions/ADR-0016-bin-module-mechanics.md), "Not verified": the rail, column, screw and
   chain that T-0077 looks up
-- `human/orders/order-01-bench.md` (O-001, with your notes of 2026-12-04); `release/bom/bom.csv`
+- [`human/orders/order-03-one-order.md`](../../human/orders/order-03-one-order.md) (O-003, the one order, generated);
+  `human/orders/order-01-bench.md` (your words and notes of 2026-12-04); `release/bom/bom.csv`
+- [ADR-0023](../../docs/decisions/ADR-0023-one-order-at-the-order-point.md): one order, at the order point; [finding T-0120](findings/T-0120.md)
 - `docs/risks.md` RK-26 (supply); `docs/evidence-audit.md` (the spec's cost guess)
 
 ## What is proven, and how
 
 | Claim | How it was shown |
 | --- | --- |
-| The 30 register rows each have a price, link and stock note read on 2026-12-04 | Read on the seller's page through fetch agents, which relay page text through a summarising model; a price was kept only when the agent reported reading it in the page (finding T-0022) |
-| The totals: $320.67 needed, $72.21 optional, $63.88 lift rows | `python3 lanes/bom/build_bom.py --check`, run for this report on 2026-12-04: the CSV matches its source and the totals print as stated |
-| The CSV always matches its source | **Not enforced.** The check exists but no workflow runs it (T-0086 adds it) |
-| Zoro has the five lines in stock | **Not shown.** Its pages show no stock; the order tells you to check in the cart |
+| Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
+| The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
+| The totals: machine $893.76, the one order $1,042.16, bench subset $631.38 | `python3 lanes/bom/build_bom.py`, run for this report on 2026-12-09 |
+| Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
-| Shipping of about $90 | `[assumed]`; three sellers' rates were read, the rest appear only in the cart |
-| The parts work together | **Not shown here.** That is bench requests B-001 and B-002 |
-| Machine total $773.76 | `build_bom.py` sums the rows whose `use` is machine; 11 rows were read through CI on 2026-12-09, the others carry their earlier read dates; 27 lines unpriced and named |
+| Shipping of about $220 | `[assumed]`; two sellers' free-shipping lines were read, the rest appear only in the cart |
+| The parts work together | **Not shown here.** That is bench requests B-001 and B-002, after the order (ADR-0023 decision 6) |
 
 ## Judgment calls
 
 | Call | Chose | Alternative | Cost to switch |
 | --- | --- | --- | --- |
 | Where parts ship (C-02) | US, 120 V, Type A | UK or EU | Re-source most links and the two power parts |
-| What the first order covers (C-41) | The two first bench tests, plus the board and adapter that run the pump | Also the lift axis and motors now, roughly $110 more | None: it becomes O-002 |
-| Things you may own (C-49) | Listed as "only if you do not own one"; the Pi, card and supply are now struck | Assume owned and leave out | Strike or restore lines |
-| Comparison pump, valve and cup (C-03), calipers (C-08), wire | Optional lines, $72.21 together | Leave out | Strike the lines |
+| **How you buy** (T-0120, replaces C-41) | One order, O-003, at the order point, with the bench subset marked | Staged orders: bench parts first | None: the marked subset is that first order |
+| Things you may own (C-49) | Your Pi, card and supply `owned`; the cord "only if you do not own one" | Assume owned and leave out | Strike or restore lines |
+| **Alternates kept** (T-0120) | Wide camera, comparison cup, pump and valve, barbed tees and the 2 mm-lead screw stay in the order, $52.20 of them needed and the rest optional | Leave them out and buy after the bench decides | A supplement parcel if the bench picks one |
+| **Spares rule** (T-0120) | One spare where a bench-touched unit costs $5 or less and its seller is already in the cart: S-014, S-025, S-030 (+$9.49) | No spares beyond packs, or spares on dearer parts too | One number and three quantities |
 | Head spring (C-55) | Lee Spring, US, $9.21 each, slightly different size | The UK spring first chosen, by export quotation | Two springs and a reprint of the spring seat |
 | Light strip (C-56) | 5 m roll that cuts every 25 mm, from China, 7–12 days | A US strip with no stated colour quality | $13 and a repeat of part of B-001 |
-| Many small parcels | Accept nine sellers for the bench order | Hold the order until lines are consolidated at one or two distributors | A later pass; delays the pump's two-week lead time if done first |
-| **One machine total with named gaps** (T-0102) | $773.76 from read prices, 27 unpriced lines named | Estimate the unpriced lines | One list in `build_bom.py` |
+| Many small parcels | Accept 24 sellers for now, consolidation proposed before the order point | Consolidate first | A later pass |
+| **One machine total with named gaps** (T-0102) | Read prices only, 22 unpriced lines named | Estimate the unpriced lines | One list in `build_bom.py` |
 | **Whole packs count** (T-0102) | A pack bought for the machine counts in full (ten F623ZZ for six used, 50 magnets for 38) | Count only the parts used | A column; the total would drop by tens of dollars |
-| **Re-approval threshold of about $600** (this report) | One and a half times today's floor | A lower or higher figure, or none | One number |
-| **Register not edited here** (this report) | The three struck Pi lines still read "if-not-owned" in the register; this report and the order carry your note | Mark them owned now | A few lines; T-0086 edits the register next |
+| **Re-approval threshold of about $600** (this report) | One and a half times the first floor | A lower or higher figure, or none | One number |
 
 ## Waiting on the physical world
 
 | What | Needs | What it settles | Meanwhile |
 | --- | --- | --- | --- |
-| **O-001** | Your approval in `human/REVIEW.md` section 3, then delivery (pump set about 2 weeks) | Lets B-001 and B-002 stage 1 run | Every lane designs on `[assumed]` values |
-| Zoro stock, SparkFun backorder flags | You, in the cart | Whether five lines need their substitute | Substitutes are named in the rows |
-| Which camera and which splitter stay in the machine | B-001; B-002 step 1 (measure the pump's ports) | $268 or $284 of decision 3 | Both are bought |
-| Contents of the Freenove kit you own | A look in the box, or its parts list | Whether the optional wire set and a 5 V bench source are already covered | `[assumed]` yes; T-0090 and T-0052 confirm |
-| **O-002** (lift axis and motors) | T-0077 then T-0086 to price it; then your approval | Lets B-002 stage 2 run | About $110 `[assumed]` |
+| **The one order, O-003** | The order point (G3, ADR-0023), then you place it; delivery (pump set about 2 weeks) | Lets B-001 and B-002 run, then the build | Every lane designs on `[assumed]` values |
+| Zoro stock, SparkFun backorder flags, S-024 "Unavailable", S-020 "On Demand", S-023 end-of-life | A re-read at the order point, then you, in the cart | Whether those lines need their substitute | Substitutes are named in the rows; listed under "Re-read before ordering" |
+| Which camera and which splitter stay in the machine | B-001; B-002 step 1 (measure the pump's ports) | Which alternates become spares | Both are in the order |
+| Contents of the Freenove kit you own | A look in the box, or its parts list | Whether the optional wire set and a 5 V bench source are already covered | `[assumed]` yes |
 | Filament quantity | A slicer run (proposed in `cad`) | The last large unpriced line | Under 5.6 kg `[derived]` |
 
 This lane needs no bench test of its own.

@@ -8,7 +8,7 @@ priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0161.md]
+outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0161.md, human/bench/B-001-recognition-bench.md]
 claimed_by:
 ---
 
@@ -41,3 +41,14 @@ Four merged findings ask B-002 for measurements it does not contain. Add them so
 
 - From T-0099's review: B-002 stage 1 reads the cover loop input (PA0, a thermistor socket with about 4.7 kΩ pull-up `[assumed]`) open and closed, and PA1 at the Z-probe header; stage 2 finds the motor directions (stock Klipper inverts X and Y, `machine.cfg` does not) and **whether the lift reaches 50 mm/s at its starting current** (0.306 A as the file stands, 0.337 A proposed: fw T-0201); this top-speed check has no other owner.
 - From T-0168's review: a calliper reading of the MGN7 rail's counterbore depth and the carriage's thread depth, if cad's T-0202 could not read them from a drawing.
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- From T-0187: B-006 (the base joint, still unwritten) should test the snap latch and its 2 mm hex-key release, the pins, the leaf (a 10.5 mm one-sided overhang at about 10 degrees, printability doubtful) and the step at the seam.
+- From T-0088 and T-0108: B-001 part A rows for the machine's arrangement are T-0208's; do not duplicate them here.
+
+## Amendment (R-20261209-1415-synth, 2026-12-09)
+
+- **From T-0129 (merged): add TH-H6 "home over-travel" and B-002 stage 2 step 29b** as its finding proposes, with one change review requires: **a feeler gauge after the lift has come to rest cannot see the elastic ring-up (0.106 of the 0.199 mm), and part (c) measures after `HOME` has stepped back 1.0 mm.** Use a peak witness at the stop (a contact foil or a continuity check between band and stop, or a wax or modelling-clay dab read afterwards) for (a) and (c). ICD-03 line 178 says "step 29": name the step once and tell fw (T-0210 corrects the ICD).
+- **From T-0158 (merged): B-002 stage 2's setup runs `release/firmware/install.sh` with the flashed board plugged in.** It must print `board: /dev/serial/by-id/usb-Klipper_stm32g0b1xx_…`, and `HOME` must report `v0.14.0-0-gc9559fa` on both halves.
+- **From T-0120 (merged): B-001 and B-002 say "Delivered by O-001" and "Optional lines of O-001".** They are lines of O-003 now (its bench subset, marked ⚑). Decide whether B-002 uses the machine's sensor S-049 + S-050 in place of S-010 (−$29.95, no header to solder); if so tell bom in the finding (bom drops the line). `human/bench/B-001-recognition-bench.md` is added to this task's outputs.

@@ -3,7 +3,7 @@ id: T-0116
 title: Decide how the guides reach the reader
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 depends_on: []
 needs: none

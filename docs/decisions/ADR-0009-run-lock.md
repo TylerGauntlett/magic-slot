@@ -35,3 +35,9 @@ the schedule and manual firing.
 unexamined. `meta/lock.py` stays the first lock and the workflow the backstop (`meta/PROTOCOL.md`, "The run lock").
 `pull_request_target` would close the gap, but every run under it ended `startup_failure` from 2026-12-04, which is
 why T-0078 moved to `pull_request` (comment at the top of `run-lock.yml`); the weakness is accepted for now.
+
+## Note 2026-12-09 (T-0211, ADR-0028): dead runs are resumed, not closed
+
+A STALE lock now holds nothing, in `lock.py` and in `run-lock.yml`. Stale locks are no longer cleared only by the
+synthesizer: `lock-sweep.yml` relabels them `orphaned` every 30 min and the next run adopts the pull request and its
+branch. Each claim records its holder on the pull request, so a passed-over run fails `mine --run` and cannot revive.

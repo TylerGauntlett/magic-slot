@@ -43,3 +43,9 @@ T-0168 drew the reach guide and drive and merged with nine small defects found o
 - Bill of materials rows (bom, T-0102)
 
 Created by R-20261209-0410-synth (2026-12-09).
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- From T-0187's review: `_base_joint` compares the tongue to `SEAM_TONGUE` itself, so changing the constant passes: assert the literal 12 mm. `cad/assembly.py` about lines 487 to 489 rebinds `sa` inside the inner loop, so a base compared with a track rail loses its leaf zones for every later comparison: use local copies. Add the mutation test T-0187 proposed for the base-joint checks.
+- Size the Adafruit 5467 seat (17 × 7 mm `[assumed]`) from the maker's drawing and give it a retainer.
+- `lanes/cad/RECORD.md:175` still says bases are tied by two bow-tie keys per seam.

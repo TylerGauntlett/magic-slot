@@ -65,3 +65,13 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0097: the architecture states a parts figure of about $710 for the first build, over this report's $600 line; decision 3 and 'about $380' are stale; `order-02` still lists 3 of S-026 (T-0102, T-0120) → see `lanes/sys/findings/T-0097.md`
 - from T-0144: four M3 × 8 thread-forming screws; the frame about 115 g of PLA: amended into T-0143 → see `lanes/cad/findings/T-0144.md`
 - from T-0168: the reach's bought parts are drawn and none has a row; pins are one 3 × 10 and two 3 × 16, belt about 500 mm open, rail screws M2 × 5, plus three M3 flat screws and two M3 plate bolts (T-0102 amended) → see `lanes/cad/findings/T-0168.md`
+- from T-0102 (own lane, review): merged partly met; 22 lines unpriced, three prices dated 2026-12-05, S-020 and S-024 not re-read → T-0204, T-0205
+- from T-0143 (review): IDs renumbered at merge, S-056 to S-059; no microSD row (T-0204)
+- from T-0119 (review): an unknown `required` value counts in no total without a warning (T-0204); `order-01-bench.md` line 35 is stale (T-0120)
+- from T-0114: S-019 at `human/bench/B-002-pick-rig.md:252` has no row (T-0204)
+- from T-0115: the guide assumes rails bought cut to length and names tools, glue and an 800 mm rail with no row (T-0205) → see `lanes/docs/findings/T-0115.md`
+- from T-0088 and T-0108 (to come, no line yet): polariser film and a lens polariser; one spool of grey PLA (after T-0208)
+- from T-0187: S-036 lengths become 543 + 216; no new line → see `lanes/cad/findings/T-0187.md`
+- (proposed) cad: a slicer run in CI for filament mass, then bom prices it
+- from T-0129: the D2F-01FL-D row's 0.74 N is the pin plunger's force; the lever's is 0.25 N max (T-0204 amended) → see `lanes/fw/findings/T-0129.md`
+- from T-0120 (own lane, review): merged; new rows need `order: O-003` and a `SPARES` entry (T-0204, T-0205 amended); the staleness sentence overpromises and S-058's read date is a stored copy (T-0204); seller consolidation is T-0214 → see `sync/runs/R-20261209-1415-synth.md`

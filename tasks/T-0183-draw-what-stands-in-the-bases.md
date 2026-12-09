@@ -45,3 +45,9 @@ T-0167 merged as a decomposition; the bases get their joint (pins, latch, lane, 
 ## Amendment (R-20261206-1016-synth, 2026-12-06)
 
 - Draw the board's standoffs at the four outer holes of ICD-02 section 7 (T-0159), M3 `[assumed]` until B-002's calipers; keep the screen cable's lane free (T-0144: x −99 to −83 in the tower, z −21 across the tower base).
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- **T-0187 is merged: this task is workable.** Use its reserve figures for the bosses, contact frame and latch (`lanes/cad/findings/T-0187.md`).
+- From T-0143: the lights' converter is now a row, S-057 (Mean Well DDR-15G-5, a DIN-rail case, 54.5 × 17.5 × 90 mm `[assumed]`): give it a place in the base.
+- From T-0088: the Pi's cable to the camera is 120.3 to 146.5 mm by route, 149.0 mm available; keep the Pi where `base_layout.py` has it.

@@ -41,3 +41,9 @@ Created by R-20261206-1016-synth (2026-12-06).
 ## Amendment (R-20261209-0410-synth, 2026-12-09)
 
 - **T-0139 has merged** (architecture section 5, the index's rows 10 and 11). From its review, to do here: a dated note on **ADR-0014 decisions 4 and 8** like the one decision 5 now has (they still say an order "is a proposal until Tyler approves it" and list "orders awaiting approval" on his page, against his words of 2026-12-04); in `meta/PHASES.md` lines 7 to 11 move "He may order the bench tests' lines sooner by saying so." after the sentence that names gate G3; row 10 of the index cites `test_icd03.py` too and its `[measured: passes, this session]` becomes a CI job or commit reference. Rows 17 and 18 are still yours.
+
+## Amendment (R-20261209-0523-synth, 2026-12-09)
+
+- T-0088 (merged) makes `docs/ARCHITECTURE.md` line 175 stale: the station is pocket 19 over bay 1, photographed at travel height (ADR-0013 Amendment 1).
+- The Cost section's "about $710" is superseded by the register's machine total: $884.27 for 47 rows, with 22 decided lines unpriced (`python3 lanes/bom/build_bom.py`). State it as a floor that is still rising, not a total.
+- The docs report's reader now solders up to 20 joints and drills and taps ten M2 holes (T-0115): if the architecture names the builder's skills, make it agree.
