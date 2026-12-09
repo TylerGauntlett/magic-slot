@@ -3,13 +3,13 @@ id: T-0128
 title: Add the calibration commands CAL_TOUCH and SET_LEVEL_OFFSET to the macros and run them in Klipper CI
 lane: fw
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0109, T-0122]
 needs: none
 outputs: [simulation/klipper/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0128.md]
-claimed_by:
+claimed_by: R-20261209-0546-worker
 ---
 
 ## Goal
