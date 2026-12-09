@@ -3,7 +3,7 @@ id: T-0120
 title: Fold every parts list into the one order Tyler places at the order point
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0102, T-0118]
