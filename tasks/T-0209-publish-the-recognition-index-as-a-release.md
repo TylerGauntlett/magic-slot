@@ -3,7 +3,7 @@ id: T-0209
 title: Publish the recognition index as a GitHub Release before the artifact expires
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

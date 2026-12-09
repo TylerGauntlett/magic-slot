@@ -3,7 +3,7 @@ id: T-0131
 title: Model calibration in the twin: lead-in slopes, bin placement errors and the two calibration commands
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0128, T-0104]

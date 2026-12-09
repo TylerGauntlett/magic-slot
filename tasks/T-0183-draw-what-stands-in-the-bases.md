@@ -51,3 +51,7 @@ T-0167 merged as a decomposition; the bases get their joint (pins, latch, lane, 
 - **T-0187 is merged: this task is workable.** Use its reserve figures for the bosses, contact frame and latch (`lanes/cad/findings/T-0187.md`).
 - From T-0143: the lights' converter is now a row, S-057 (Mean Well DDR-15G-5, a DIN-rail case, 54.5 × 17.5 × 90 mm `[assumed]`): give it a place in the base.
 - From T-0088: the Pi's cable to the camera is 120.3 to 146.5 mm by route, 149.0 mm available; keep the Pi where `base_layout.py` has it.
+
+## Amendment (R-20261209-1540-synth, 2026-12-09)
+
+- From T-0134 (merged): `base_umbilical` (the room for the track cable loop) lies 14 mm into the drop bracket's and lift motor's path; the demo draws the loop's moving end at x −2 to stay clear. Move the room, or the loop's fixed end and the board, so the chain's stretch stays inside it (`lanes/demo/findings/T-0134.md`, Impacts → elec, mech). The track motor placeholder in the tower base is still the 48 mm 17HS19; the register buys the 39 mm 17HS15-1504S1 (S-047), which rides the cart (T-0190).

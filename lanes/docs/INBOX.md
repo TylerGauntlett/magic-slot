@@ -70,3 +70,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - (proposed) rewrite chapters 1, 2, 6, 7, 11 after T-0188 and T-0192; chapter 11's magnet sub-steps; chapter 5 after mech
 - from T-0158: T-0162 is ready (amended): one command, run as the Imager user, board plugged in → see `lanes/fw/findings/T-0158.md`
 - from T-0120: the assembly guide says rails arrive cut, S-023 is two bars cut by hand (T-0205 settles it); editing the guide's "Tools you must own" table re-runs the `bom` check and needs `python3 lanes/bom/build_bom.py` → see `lanes/bom/findings/T-0120.md`
+- from T-0150: the manual's "When the machine is stuck" can follow ICD-04 section 2c's causes; covers are named by column from 1 at the tower → see `lanes/app/findings/T-0150.md`
+- from T-0209: SETUP chapter 6's offline route names the release page → see `lanes/vision/findings/T-0209.md`

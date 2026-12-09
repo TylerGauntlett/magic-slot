@@ -3,7 +3,7 @@ id: T-0134
 title: State the cable loops once, give drawn parts their register IDs, and correct the demo report's counts
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
