@@ -37,3 +37,7 @@ The Cost section added by T-0097 says nothing its sources do not support, until 
 - Re-reading prices (bom, T-0102); the machine total (T-0120)
 
 Created by R-20261206-1016-synth (2026-12-06).
+
+## Amendment (R-20261209-0410-synth, 2026-12-09)
+
+- **T-0139 has merged** (architecture section 5, the index's rows 10 and 11). From its review, to do here: a dated note on **ADR-0014 decisions 4 and 8** like the one decision 5 now has (they still say an order "is a proposal until Tyler approves it" and list "orders awaiting approval" on his page, against his words of 2026-12-04); in `meta/PHASES.md` lines 7 to 11 move "He may order the bench tests' lines sooner by saying so." after the sentence that names gate G3; row 10 of the index cites `test_icd03.py` too and its `[measured: passes, this session]` becomes a CI job or commit reference. Rows 17 and 18 are still yours.

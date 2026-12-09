@@ -11,6 +11,16 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 > the qa report (a reader who sees only `release/`). "Not asked to compile firmware" is the fw report's rule, not yet
 > in `STYLE.md` (T-0115); the install route is T-0117. How the guides are delivered is T-0116.
 
+> **Status note (T-0115, 2026-12-09).** The format changed where the first chapters bent it: an optional **Way round**
+> field, **Do** held to one sentence of 25 words, a fixed form for the chapter check, the repeat line, the two `OPEN`
+> forms, pictures named before they exist, and markers for bought parts and fasteners with no ID. `check_guides.py`
+> enforces all of it and has its own tests (`python3 -m pytest lanes/docs -q`, 20). `STYLE.md` now states what the
+> reader is asked to do: **solder the switch wires (ADR-0019), drill and tap ten M2 holes (ADR-0016 Amendment 3), never
+> cut metal (C-127 closed: rails, column and screw arrive cut), never compile firmware (fw report, decision 4)**, and
+> the cold-read rule (qa report, decision 3). The assembly guide follows the shell as drawn today (prop, top segments,
+> keepers, back covers on magnets; chapter 12 became chapter 11 and its rail and lid steps are written) and opens with
+> "bench first, then print the wall" and the tools you must own. Decisions 2 and 3 below are updated in place.
+
 Written by R-20261204-1842-worker (T-0038). It gathers decisions already made in `release/guide/STYLE.md` and
 finding T-0021 (calls C-97 and C-102 in `human/REVIEW.md`); it makes no new design decision. Where a decision is
 missing, it says so and names the task that would make it.
@@ -44,7 +54,7 @@ written) cover them, and the assembly guide starts with every part on the table.
 
 | Guide | You are | Chapters today (headings only) | Chapter list taken from |
 | --- | --- | --- | --- |
-| `release/guide/ASSEMBLY.md` | Building | 13, plus "Growing the machine" (adding a bin, adding a level) | The shell's assembly order (finding T-0067), the architecture, ADR-0016 |
+| `release/guide/ASSEMBLY.md` | Building | 12, plus "Growing the machine" (adding a column); a Draft since T-0106, 22 steps in chapters 1, 6, 7 and 11 (T-0115) | The shell's assembly order (finding T-0067), the architecture, ADR-0016 |
 | `release/guide/SETUP.md` | Installing | 8, plus "If setup stops" | `meta/PHASES.md`, the fw and app reports |
 | `release/guide/USER_MANUAL.md` | Using | 12, plus a word list | The eight app screens (app report), the subjects `release/MANIFEST.md` requires |
 
@@ -65,9 +75,7 @@ Why: these are the three guides the release bundle already lists (`meta/PHASES.m
 they match three different moments: hands on parts, hands on a keyboard, and daily use months later. A person who
 only uses the machine never opens the first two.
 
-**Not decided, and not decided here:** how the guides reach the reader. Today they are Markdown files read in the
-repository on a phone or laptop; whether the release also needs a printable file, or the user manual shown inside
-the app, has no decision and no task (proposed in finding T-0038).
+How the guides reach the reader is decision 4 (T-0116).
 
 Evidence: `release/guide/STYLE.md` ("The three guides"), finding T-0021. Judgment call? Yes: C-97.
 
@@ -95,7 +103,9 @@ the remedy are guesses):
 | Every step ends in a check | You find a mistake at the step that made it, not ten steps later | chosen in T-0021; [assumed] to work until the G4 build |
 | "If not" on every step | The step says what to do when the check fails; where nobody knows yet it says `OPEN` and names the task | chosen in T-0021 |
 | Parts by ID, tools listed | Each step names its new parts by their ID in the parts list or print plan (`S-` bought, `P-` printed, `F-` fasteners), with a plain name beside it | ADR-0012; listing parts and tools up front is common practice [verified: https://about.ifixit.com/Tech_Writing/chapter/8, 2026-12-04] |
-| Short chapters | At most 12 steps; each chapter opens with its parts and tools and closes with one check of the whole chapter | 12 is [assumed]: a limit chosen in T-0021, not a tested one |
+| Short chapters | At most 12 steps; each chapter opens with its parts and tools and closes with a paragraph that starts **Chapter check.** | 12 is [assumed]: a limit chosen in T-0021, not a tested one |
+| Short actions (T-0115) | **Do** is one sentence of at most 25 words; how to hold the piece goes in an optional **Way round** field above it | 25 words is the style guide's sentence length, [assumed] to suit a novice |
+| Repeats and holds (T-0115) | A pair of steps repeated on more parts is written once with one fixed line ("Do steps 7.1 to 7.4 twice more for…"); a part that would fall is held by a printed prop where one exists, and the **Warning** names the step that secures it | chosen in T-0115 |
 | Step numbers are addresses | Numbered `chapter.step`. Once your first build starts, a step keeps its number, so a stumble can be logged against it; a later insert becomes 2.3a | chosen in T-0021 (C-102) |
 | Nothing filled in to look finished | Where the design is not settled the guide says `OPEN` and stops. A plausible sentence is worse than a gap | chosen in T-0021 |
 | One name per thing, two directions | The names in the architecture, and no others. "Front" is the side the trays slide out of; "left" is the lift tower's end | chosen in T-0021 (C-102) |
@@ -113,7 +123,7 @@ Pictures:
 
 Each guide carries a status line so nobody mistakes a draft for a tested guide:
 `Skeleton` (headings only) → `Draft` (written from the design) → `Built once` (you followed it; stumbles fixed) →
-`Released` (cold read passed; no `[assumed]`, no `OPEN`, no part without an ID). All three are at `Skeleton`.
+`Released` (cold read passed; no `[assumed]`, no `OPEN`, no part without an ID). The assembly guide is a `Draft`; the other two are at `Skeleton`.
 
 Why: the lane's first question was what keeps a novice from getting lost. The answer chosen is that the reader is
 never more than one action away from a check, and never has to guess what a missing sentence would have said.
@@ -128,8 +138,9 @@ has never worked with belts, gears, motors or displays (requirement R11), buildi
 | The reader | Assumed |
 | --- | --- |
 | Owns and can run | A Bambu Lab A1: can print a supplied file on it |
-| Can use | A screwdriver and a hex key |
-| Is not asked to | Solder, wire mains voltage, or compile firmware by hand |
+| Can use | A screwdriver and a hex key; the full tool list opens the assembly guide ("Tools you must own", T-0115) |
+| Is asked to (T-0115) | Solder up to 20 joints on the contact switches' lugs (ADR-0019 section 6); drill and tap ten M2 holes in the steel beam (ADR-0016 Amendment 3) |
+| Is not asked to | Solder anything else, wire mains voltage, compile firmware (fw report, decision 4), or cut metal (rails, column and screw arrive cut to length; T-0115) |
 | Reads the guide | On a phone or laptop beside the parts |
 | Has | Nobody to ask: the guide is the only help |
 
@@ -137,15 +148,59 @@ Three things under this decision are promises the guides cannot yet keep, and ea
 
 | Promise | What it rests on | Where it is settled |
 | --- | --- | --- |
-| No soldering | The electrical design aims for none, but three parts are in doubt (among them the vacuum sensor board and the cut light strips) | `lanes/elec/RECORD.md` decision 3; T-0087 |
-| No compiling firmware | No ready-to-flash route for the control board exists yet; setup chapter 3 stays empty until one does | fw report (proposed in finding T-0034); no task yet |
-| A complete tool list | Tools are gathered from the steps, and no step is written. A tool you must buy is a bought part and needs an `S-` ID | T-0106 writes the first steps; IDs for tools are proposed work for `bom`, alongside T-0102 |
+| Solder only the switch wires | ADR-0019 narrowed "no soldering" to 20 joints on switch lugs; a pre-wired switch would undo it | ADR-0019 section 6; a `bom` task proposed there |
+| No compiling firmware | **Kept**: the board's firmware is built in CI and copied to a microSD card (T-0117) | fw report, decision 4 |
+| No cutting metal | Rails, column and screw must be bought cut to length; the register still lists hand cuts (S-023, S-020) | `bom` (proposed in finding T-0115) |
+| A complete tool list | Listed at the start of `ASSEMBLY.md` from the decisions; no tool has an `S-` ID yet, and how three pins are pressed is open | `bom`, `mech` (proposed in finding T-0115) |
 
 Why: R11 sets the reader. Assuming less skill costs only more words; assuming more would quietly drop the people
 the project says it is for.
 
 Evidence: requirement R11 (`docs/REQUIREMENTS.md`), `release/guide/STYLE.md` ("Who we write for"), ADR-0005,
 `lanes/elec/RECORD.md`. Judgment call? Yes: C-97.
+
+### 4. How the guides reach the reader (T-0116)
+
+Chosen: **one form for all three guides: a web page per guide, built by CI from the Markdown in `release/guide/`,
+with the rendered pictures in place.** It is published beside the 3D demo on the project's site, read on a phone or
+laptop beside the parts, printed from the browser when you want paper, and shipped in the release bundle so it can be
+read with no internet. The user manual is the same page; the Pi keeps the copy from the release it was installed
+from, and the app's help link (on the machine's screen and on your phone) opens it.
+
+```
+ release/guide/*.md ──CI──▶ guide pages + pictures ──▶ project site (beside the demo)
+   (source, reviewed)        (built, never committed)  ──▶ release bundle (offline)  ──▶ the Pi: the app's help link
+                                                        ──▶ the browser's Print (paper)
+```
+
+| Guide | You read it | Where |
+| --- | --- | --- |
+| Assembly | Building, hands busy | Phone or laptop beside the parts; or printed, a step never split across pages |
+| Setup | Typing commands | Laptop; each command in a box with a copy button |
+| User manual | Months later, at the machine | The app's help link, on the machine's screen or your phone, from the Pi's own copy |
+
+What it means for writing and pictures is in `release/guide/STYLE.md`, "How the guides reach the reader": plain
+Markdown plus tables; pictures 1200 × 900 px PNG, at most 250 KB, no words drawn in `[assumed: chosen here]`; links
+only inside `release/`; a step never split across a printed page; each chapter on a new page.
+
+Why: the guides are written once, as Markdown that reviews well in a pull request, and every form is built from that
+one source, so nothing drifts. A web page is what a phone shows best; the browser's Print turns it into paper without a
+second build; pictures are rendered like the README's and not committed. The Markdown on GitHub stays readable by
+itself (a picture is named, not embedded), so nothing breaks while the build does not exist.
+
+**Not built yet.** The build (Python-Markdown and a page template, in the `demo` workflow) is proposed work for
+`demo`; the Pi's copy and the help link are proposed to `fw` (install script, T-0158) and `app`. Until then you read
+the Markdown on GitHub, which is what exists today. Publishing needs GitHub Pages switched on for the repository,
+which only Tyler can do (the demo workflow's deploy step says the same).
+
+| Call | Chosen | Alternative | Cost to switch |
+| --- | --- | --- | --- |
+| Delivery form | Built web pages from the Markdown, printable from the browser, a copy on the Pi | A generated PDF per guide (pandoc in CI); or Markdown on GitHub only | A PDF is one more CI step from the same source; Markdown-only drops the pictures from the reader's view |
+| User manual in the app | A help link to the Pi's copy of the page | The manual rebuilt as app screens | The link is one line; app screens would be a second copy to keep in step |
+| Picture size | 1200 × 900 px PNG, 250 KB at most | Larger, or SVG line drawings | A render setting; SVG would need a different renderer |
+
+Evidence: `release/guide/STYLE.md` (with the sources for the two web facts it relies on), finding T-0116. Judgment
+call? Yes, the three rows above.
 
 ## Free to change without re-approval
 
@@ -191,7 +246,7 @@ Evidence: requirement R11 (`docs/REQUIREMENTS.md`), `release/guide/STYLE.md` ("W
 
 | Claim | How it was shown | What it does not show |
 | --- | --- | --- |
-| The format can be checked by machine | `python3 lanes/docs/check_guides.py` passes on the four files `[measured: this session]`; T-0021 tried an added sentence, a removed Check field and an unknown part ID, and each failed `[measured: finding T-0021]` | That the checker is run: no CI workflow runs it. Its "starts with a verb" test only checks for a capital letter |
+| The format can be checked by machine | `python3 lanes/docs/check_guides.py` passes on the four files; 20 tests break each rule on a small guide and see it fail (`python3 -m pytest lanes/docs -q`) `[measured: T-0115]` | That the checker is run: no CI workflow runs it (proposed to `qa`). The verb test is a list of allowed verbs, not grammar |
 | The skeletons contain no invented content | The checker allows a skeleton only headings, source comments and a status line; every heading names the file it came from | That the chapter list is right or complete |
 | The release rule is enforceable | `check_guides.py --release` fails today, as it should: on the skeletons, and on the example step's missing part ID and `[assumed]` remedy `[measured: this session]` | — |
 | One action per step, parts and tools up front, is common practice | Two published style guides, read on 2026-12-04 (links in decision 2) | That it is enough for this build |
@@ -217,6 +272,8 @@ All were made in T-0021 and are in `human/REVIEW.md` as C-97 and C-102. This rep
 | C-102: remote access | No section in the setup guide | An "optional, later" heading | One heading |
 | C-102: a checker in the lane folder | `lanes/docs/check_guides.py` | Leave the format unenforced | Delete one file |
 | New: how guides reach the reader | Left as it is (Markdown in the repository) and reported as undecided, with a task proposed | Decide here on a printable file or in-app help | None |
+| T-0115: cutting metal | **No saw in the guide**: rails, column and screw arrive cut to length (C-127's alternative) | A hacksaw and mitre box on the tool list | Two steps and a tool row; `bom` swaps two register rows either way |
+| T-0115: length of a step | **Do** at most 25 words, orientation in a new **Way round** field | Let **Do** run to 40 words | One number in the checker |
 
 ## Waiting on the physical world
 

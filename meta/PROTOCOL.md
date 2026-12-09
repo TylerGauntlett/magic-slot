@@ -46,19 +46,29 @@ is the first `T-nnnn` in its title — keep titles in the form `T-0012: <title>`
 It runs on `pull_request` (opened, reopened, labelled, and every push), from the pull request's merge with `main`.
 Two limits: GitHub starts it only once the pull request has no merge conflict, and a branch cut before T-0078 merged
 is not covered until it merges `main`. So `meta/lock.py` is the first lock and the workflow the backstop; whenever the
-`run lock` check is missing or not green on your pull request, the script is the only lock.
+`run lock` check is missing or not green on your pull request, the script is the only lock. The workflow lets a new
+synthesizer claim stand past an older one that `lock.py stale` calls STALE (T-0107), so the order in synthesizer
+step 0 (close the stale lock, then claim) no longer matters for the backstop.
 
-- **Pick**: `python3 meta/lock.py pick` (add `--lane X` if you were told a lane). It prints the one task you may take,
-  or exits non-zero: then stop.
+- **Pick**: `python3 meta/lock.py pick` (add `--lane X` if you were told a lane). It prints the one task you may take
+  and, on its second line, the run id to use; or it exits non-zero (no ready task in a free lane, the worker cap, or
+  the review cap reached): then stop.
 - **Claim**: push the first commit at once and open a **draft** pull request labelled `in-progress`. Then run
   `python3 meta/lock.py mine <number> worker`. If it fails, another run claimed the lane or task first: close your
   draft with one line naming the holder, then `pick` once more; if that gives a different lane, claim it, otherwise stop.
+- **Heartbeat**: a lock that stays on its claim commit is read as a dead run sooner than one with work on it, so a live
+  run pushes a second commit **within 30 min of claiming**: a worker its run log (`sync/runs/<run-id>.md`, a line on
+  what it is doing), a synthesizer its run log with the list of pull requests it will review, *before* it starts
+  reviewing. After that, push at least once an hour (synthesizer) or every two hours (worker): the run log grows a
+  line. Never an empty commit.
 - **Before every push**: `python3 meta/lock.py mine <number> <role>`. If it fails (your PR was closed, lost its
   label, or an older one appeared), push nothing more and stop.
 - **Release**: workers swap the label `in-progress` → `review` and mark the PR ready. The synthesizer merges its own PR.
 - **Stale**: `lock.py capacity` marks a lock `STALE` after 6 h (worker) or 3 h (synthesizer) without a commit, and
-  a synthesizer lock that never got past its lock commit after 1 h. Only the synthesizer clears a stale lock, of
-  either kind. A stale synthesizer lock no longer holds: `lock.py check synthesizer` reports free and names it.
+  sooner when it never got past its claim commit: 2 h (worker), 1 h (synthesizer). `lock.py stale <pr> <role>` gives
+  the verdict for one pull request. Only the synthesizer clears a stale lock, of either kind. A stale synthesizer lock
+  no longer holds: `lock.py check synthesizer` reports free and names it, and the workflow does not close a new claim
+  over it.
 - If GitHub cannot be reached, treat the lock as held.
 
 GitHub from a session: `gh api repos/TylerGauntlett/magic-slot/pulls -f title=… -f head=… -f base=main -f body=… -F draft=true`;
@@ -85,13 +95,15 @@ stops all chaining and leaves only the schedule. If the tools are unavailable, s
 1. `git pull`. Read `sync/DIGEST.md`.
 2. **Pick**: `python3 meta/lock.py pick --model <opus|fable>` (your scheduled task's tier; add `--lane X` if this
    firing named a lane). No task → write nothing, stop.
-3. **Claim**: on branch `task/<id>`, set `status: claimed`, `claimed_by: <run-id>` (format `R-YYYYMMDD-HHMM-worker`),
+3. **Claim**: on branch `task/<id>`, set `status: claimed`, `claimed_by: <run-id>` (the id `pick` printed:
+   `R-YYYYMMDD-HHMM-worker-T-nnnn`; the task id keeps two workers starting in the same minute apart),
    commit, push, and open a draft PR titled `T-0012: <title>` labelled `in-progress`. Confirm with `lock.py mine`.
-   Never push to `main` directly.
+   Never push to `main` directly. Within 30 min, push the heartbeat: the first lines of `sync/runs/<run-id>.md`.
 4. Stay inside your task's `outputs` and your lane's folder. Other workers are running in other lanes right now;
    if you need a change in another lane's files, propose it in your finding instead of making it.
 5. Read the task, its lane's `LANE.md` and `INBOX.md`, and every file linked in the task's Context.
-6. Do the work on the branch, pushing as you go so the commits show the run is alive (lock check before each push).
+6. Do the work on the branch, pushing as you go (at least every two hours) so the commits show the run is alive
+   (lock check before each push).
    Produce the files listed in `outputs`.
 7. Write a finding: `lanes/<lane>/findings/<id>.md` from `meta/templates/finding.md`. This is how
    other lanes learn what you learned — fill in **Impacts**, **Proposed next tasks** and **Judgment calls** honestly.
@@ -129,8 +141,10 @@ The synthesizer did not produce the work, so it reviews with fresh eyes.
    comment on that pull request (what the dead run left: commits, anything worth keeping on its branch), remove its
    `synthesizer` label and close it; the workflow would otherwise close yours as the newer claim. Then create branch
    `synth/<run-id>`, push an empty-run log commit, open a draft PR labelled `synthesizer`, confirm with
-   `lock.py mine`. All bookkeeping below goes on this branch; merge it yourself as the last step (rebase on `main`
-   first).
+   `lock.py mine`. **Before reviewing anything, push the heartbeat**: the run log naming the pull requests you will
+   review. Then add a line and push at least once an hour; a review that runs past an hour on its lock commit alone
+   reads as dead (#164 took 71 min to its second commit) and the next synthesizer would close it.
+   All bookkeeping below goes on this branch; merge it yourself as the last step (rebase on `main` first).
 1. **Review each open PR labelled `review`** against the task's acceptance criteria and the hard rules in `CLAUDE.md`.
    Do not merge while a required check (`board`, `cad`, `sim-*`, `demo`) is red.
    Merge in task-id order and rebase as needed; workers in different lanes may both have touched shared files

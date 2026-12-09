@@ -20,6 +20,9 @@ jobs:
           python-version: "3.13"
       - name: Validate every task file
         run: python3 meta/board.py validate
+      - name: Test the run lock's rules (meta/lock.py; GitHub is faked)
+        # T-0107. Needs no network and no token: the tests replace every GitHub call.
+        run: python3 meta/test_lock.py
       - name: Show that the check fails on a broken task
         # Guards against the validator going soft: break one task in a scratch copy
         # of the repo and require a non-zero exit.

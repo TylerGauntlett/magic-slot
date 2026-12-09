@@ -1,15 +1,33 @@
 # Guide style: how every step is written
 
-Status: **Proposed** (T-0021, 2026-12-04). Applies to `ASSEMBLY.md`, `SETUP.md` and `USER_MANUAL.md` in this folder.
-`python3 lanes/docs/check_guides.py` checks the rules marked ✔.
+Status: **Proposed** (T-0021, 2026-12-04; changed by T-0115, 2026-12-09). Applies to `ASSEMBLY.md`, `SETUP.md` and
+`USER_MANUAL.md` in this folder. `python3 lanes/docs/check_guides.py` checks the rules marked ✔; its own tests are
+`python3 -m pytest lanes/docs -q`.
 
 ## Who we write for
 
 One reader: a reasonably technical person who has never seen this project and has never worked with belts, gears,
 motors or displays (requirement R11). They own a Bambu Lab A1 and can print a file on it. They can use a
-screwdriver and a hex key. They do not solder and do not wire mains; the electrical design aims for neither, with
-three parts still in doubt (`lanes/elec/RECORD.md`, decision 3). They are building alone, with the guide on a
-phone or laptop beside the parts.
+screwdriver and a hex key. They are building alone, with the guide on a phone or laptop beside the parts, and the
+guide is the only help they have.
+
+What the reader is and is not asked to do:
+
+| Asked to | Not asked to | Source |
+| --- | --- | --- |
+| Solder two wires onto each contact switch: up to 20 joints on open lugs, nothing else | Solder anything else, or crimp | ADR-0019 section 6, which narrowed the elec report's no-solder promise (`lanes/elec/RECORD.md`, decision 3) |
+| Plug in two sealed power adapters | Wire mains | ADR-0005, `lanes/elec/RECORD.md` |
+| Copy one ready-made firmware file to a microSD card and run one script | Compile firmware or choose versions | `lanes/fw/RECORD.md`, decision 4 ("nobody compiles"; a setup step that asks the builder to compile is on its re-approval list) |
+| Drill and tap ten M2 holes in the steel beam | — | ADR-0016 Amendment 3, finding T-0164 |
+| Cut the light strip on its marks with scissors | Cut metal: rails, columns and screws arrive cut to length | ADR-0019; T-0115 (call: no hacksaw) |
+
+Every tool the guides need is listed once, at the start of `ASSEMBLY.md` ("Tools you must own"), and each step names
+the ones it uses.
+
+**The cold read.** A guide is judged by a reader who is given only the `release/` folder and nothing else from this
+repository (`lanes/qa/RECORD.md`, decision 3: release check 3, and OP-11 before the order). So a step may rely only
+on what is in `release/`: a part ID in the parts list or the print plan, a tool in the tool list, a file in
+`release/`. A guide that sends the reader to a file outside `release/` has a gap, and says so with `OPEN`.
 
 ## The three guides
 
@@ -28,13 +46,14 @@ A step is the smallest thing the reader does and can then check. Every step has 
 
 | Field | Rule | Needed in |
 | --- | --- | --- |
-| Heading | `### Step <chapter>.<n> · <title>`; the title starts with a verb ✔ | all |
-| **Parts** | Each new part this step uses: quantity, plain name, ID. Parts already on the machine are not listed. `none` if none ✔ | assembly |
+| Heading | `### Step <chapter>.<n> · <title>`; the title starts with an imperative verb from the checker's list ✔; step n.m sits in chapter n, in order ✔ | all |
+| **Parts** | Each new part this step uses: quantity, plain name, ID or marker (rule 3) ✔. Parts already on the machine are not listed. `none` if none | assembly |
 | **Tools** | Each tool this step uses, or `none` ✔ | assembly, setup |
 | **Screen** | The app screen the step happens on, by its name in the app | user manual |
-| **Picture** | `required (<reason>)` or `none needed`, then the file once it exists | all |
+| **Picture** | `none needed`, or `required (<reason>) — `img/A-6.1.png``, followed by `, not rendered yet` until the file exists ✔ | all |
+| **Way round** | How to hold or turn the piece: which side up, which end first, what faces the front. Only when it matters | when it applies |
 | **Warning** | Only if the step can hurt the reader, the cards or the machine. It comes before **Do** | when it applies |
-| **Do** | **One action.** Say where first, then what, starting with a verb: "At the left end of the rail, slide…" ✔ one **Do** per step | all |
+| **Do** | **One action**, one sentence, at most 25 words ✔. Say where first, then what: "At the left end of the rail, slide…" No "then" ✔ | all |
 | **Check** | What the reader can see, feel or hear when the step went right, without a measuring tool unless one is in **Tools** ✔ | all |
 | **If not** | What to do when the check fails. If nobody knows yet, write `OPEN` and the task that will find out | all |
 
@@ -43,16 +62,30 @@ Rules that make this work:
 1. **One action per step.** If the sentence under **Do** needs "then", it is two steps. The same action repeated on
    identical parts is one step, with the count in the title or the sentence ("press in both keys").
 2. **Every step has a check.** A step whose result cannot be checked is joined to the next one that can.
-3. **Parts are cited by ID** (`S-` bought, `P-` printed, `F-` fasteners; ADR-0012), with the plain name beside it. An
-   assembly step may use only IDs that are in the BOM or the print plan (`release/MANIFEST.md`). ✔ for `S-` IDs today.
-   A printed part with no `P-` ID yet is cited by its CAD file name in code type and marked `P- not allocated`; the
-   checker counts these, and a guide cannot be released with any.
-4. **Chapters are short**: at most 12 steps `[assumed; a limit chosen here, not a tested one]`. Each chapter opens
-   with the parts and tools it needs, gathered from its steps, and ends with one check of the whole chapter.
+3. **Parts are cited by ID** (`S-` bought, `P-` printed, `F-` fasteners; ADR-0012), with the plain name beside it.
+   Every item under **Parts** carries an ID or a marker ✔. An assembly step may use only IDs that are in the BOM or
+   the print plan (`release/MANIFEST.md`); ✔ for `S-` and `F-` IDs today. A part with no ID yet is marked
+   `P- not allocated` (printed: cite its CAD file name in code type), `S- not allocated` (bought) or `F- not allocated`
+   (fastener). The checker counts all three ✔, and a guide cannot be released with any ✔.
+4. **Chapters are short**: at most 12 steps ✔ `[assumed; a limit chosen here, not a tested one]`. In the assembly
+   guide each chapter opens with one line, `Parts for this chapter: … Tools: …`, gathered from its steps ✔. Each
+   chapter with steps ends with a paragraph that starts `**Chapter check.**` after its last step ✔: one check of the
+   whole chapter. Where that check cannot be written yet, a `> OPEN:` line stands in its place ✔. A chapter may have
+   a single step; its chapter check then looks at the machine as a whole, not at the step again.
 5. **Step numbers are addresses.** A stumble in the first build is logged against a step number (`meta/PHASES.md`,
    F4). Once that build starts, a step keeps its number; a new step between 2.3 and 2.4 is 2.3a.
-6. **Nothing is filled in to look finished.** Where the design is not settled, the guide says
-   `> OPEN: <what is missing> → <task>` and stops. A plausible sentence is worse than a gap.
+6. **Nothing is filled in to look finished.** Where the design is not settled, the guide says so in one of two
+   forms, both with an arrow to the task or lane that will settle it ✔:
+   - a whole chapter or part of one: a line `> OPEN: <what is missing> → <task>`, and the chapter stops there;
+   - inside a field, usually **If not**: `` `OPEN`: <what is not known> → <task> ``.
+   A plausible sentence is worse than a gap. The release check finds `OPEN` in either form ✔.
+7. **A step that leaves a part unsupported** says so in **Warning** and names the later step that secures it:
+   "Keep a hand near it until step 7.3 is done" ✔ (the named step must exist and come later). Prefer a printed prop or
+   jig to a hand, so the **Check** can be made with both hands free.
+8. **Two or more steps repeated on further parts** are written once, followed by one line of exactly this form ✔:
+   `Do steps 7.1 to 7.4 twice more for the two other bins.` (`and` for two steps; `once more`, `twice more` or
+   `<n> more times`). It may name only steps above it. Anything more varied is written out.
+9. **Every step a guide mentions exists** ("as in step 6.2", "look for a key standing proud (step 1.4)") ✔.
 
 The first two rules follow common practice for written instructions: "Use a separate step for each instruction",
 start each with an imperative verb, and make sure readers "know where the action should take place before you
@@ -68,8 +101,9 @@ as a draft step looks today. The step number is illustrative. Nothing has been p
 
 - **Parts:** 2 × base key (`bin_key`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (two recesses; which face is up) — no picture yet
-- **Do:** Along the top edge where the two bases you have just set side by side meet, press one key into each bow-tie recess that crosses the joint, by thumb.
+- **Picture:** required (two recesses; where they are) — `img/A-2.2.png`, not rendered yet
+- **Way round:** Either face up: the key is the same both ways.
+- **Do:** Along the top edge where the two bases meet, press a key by thumb into each bow-tie recess that crosses the joint.
 - **Check:** Each key sits level with the top edge of the bases or just below it: a fingernail drawn across does not catch. The two bases no longer slide apart sideways.
 - **If not:** A key that stands proud will lift the bin that goes on top. Take it out and look for strings of plastic in the recess. Do not hammer it. `[assumed remedy; no key has been printed]`
 
@@ -90,15 +124,20 @@ Where the example's facts come from:
   round, a feature that is hidden once the part is in, a cable or tube route, or a connector. Otherwise it needs none.
 - One picture shows one step: the new part highlighted, everything already built in grey, viewed from where the
   builder stands.
-- File name: the guide's letter and the step, `img/A-2.2.png` (`A` assembly, `S` setup, `U` user manual).
-- No picture exists yet. The demo does not draw the real parts until T-0079 and T-0080.
+- File name: the guide's letter and the step, `img/A-2.2.png` (`A` assembly, `S` setup, `U` user manual), in
+  `release/guide/img/`. A step that needs a picture names its file from the day the step is written, with
+  `, not rendered yet` after it, so the demo lane knows what to render ✔. The marker comes off when the file exists ✔.
+- No picture exists yet. CI can render pictures from the real pieces and publish them, as it does the README's
+  (`demo/preview.py`, `demo/publish_pictures.sh`, T-0083).
 
 ## Words
 
 - Speak to the reader: "press", "you will hear". Present tense. Sentences under about 25 words.
 - **One name per thing**, the name used in `docs/ARCHITECTURE.md`: bin, pocket, tray (feed, retrieved, reject), base,
-  lift tower, end cap, lid, back panel, corridor, retriever, track, lift, reach, mast, beam, pick head, cup, photo
-  station. Never a second word for the same thing.
+  lift tower, end cap, lid, back cover, corridor, retriever, track, lift, reach, mast, beam, pick head, cup, photo
+  station; and for pieces: base key, clip, window pane, rail keeper, assembly prop, top guide rail, track rail, lift
+  tower segment (and top lift tower segment), end cap segment (and top end cap segment). Never a second word for the
+  same thing.
 - **Directions**: *front* is the side the trays slide out of; *left* is the lift tower's end; *top* is the lid.
   State them once at the start of each guide and use no others.
 - Millimetres only. A screw is named as its bag is labelled.
@@ -111,7 +150,8 @@ Where the example's facts come from:
 - A draft guide carries the project's evidence tags like any other file: `[verified: <url>, <date>]`,
   `[measured: B-xxx]`, `[assumed]`.
 - A step with an `[assumed]` in it is a draft step. The released guides contain none (`meta/PHASES.md`, F5); the
-  checker's `--release` mode fails on any.
+  checker's `--release` mode fails on any, anywhere in the guide ✔. (This file's worked example stays a draft step and
+  is not held to the release rules.)
 - A guide does not state a time, a force or a count that no bench result or test supports.
 
 ## Status line
@@ -124,3 +164,28 @@ Each guide starts with one status line, and it is one of:
 | `Draft` | Steps written from the design; not yet followed on hardware |
 | `Built once` | Followed by Tyler on the first build; stumbles fixed |
 | `Released` | Cold-read passed; no `[assumed]`, no `OPEN`, no unallocated part |
+
+## How the guides reach the reader
+
+Decided in T-0116 (`lanes/docs/RECORD.md`, decision 4). **The Markdown files in this folder are the source; what the
+reader opens is a web page per guide, built from them by CI**, with the pictures in place, published beside the 3D
+demo on the project's site and shipped in the release bundle for reading offline. The same page prints from the
+browser, so there is no separate PDF. The user manual is the same page; the Pi keeps a copy from the release it
+was installed from, and the app's help link opens that copy, so it works with no internet.
+
+What that means when writing a guide and rendering its pictures:
+
+| Subject | Rule | Tag |
+| --- | --- | --- |
+| Markdown | Plain Markdown plus pipe tables (Python-Markdown with its `tables` extension, which ships with the library). No raw HTML, no footnotes, no other extension | tables: [verified: https://python-markdown.github.io/extensions/tables, 2026-12-09, "This extension is included in the standard Markdown library"] |
+| Where a picture goes | Nowhere in the Markdown: the **Picture** field names the file in code type, and the build puts the image under the step's heading, with the field's reason as its alt text. So the Markdown read on GitHub shows no broken image, and pictures are never committed (they are rendered, like the README's) | build rule, chosen here |
+| Picture size | PNG, 1200 × 900 px: a 600 × 450 view rendered at scale 2. Shown at the page's full width on a phone, at most 600 px wide on a laptop, 120 mm wide on paper | [assumed]: chosen here; phones 360 to 430 px wide are taken as the narrow case |
+| Picture weight | At most 250 KB each, so a whole guide loads on a phone signal | [assumed] |
+| Picture content | No words, numbers or arrows drawn in: the step says it. White background; the new part in one colour, everything else grey, from where the builder stands | so a picture never disagrees with its step's text |
+| Links | Only relative links to files inside `release/` (the parts list, the print plan, another guide's chapter). No link into the rest of the repository (the cold read sees only `release/`). Shop links live in `release/bom/bom.csv`, not in a guide | cold read: `lanes/qa/RECORD.md`, decision 3 |
+| Step references | Written as plain text, "step 6.2"; the build turns each into a link to that step (anchor `#step-6-2`). Never a hand-written anchor | build rule, chosen here |
+| Page breaks (print) | A step never splits across pages (CSS `break-inside: avoid` on each step, which "avoids any break (page, column, or region)" inside the box); each chapter starts a new page | [verified: https://developer.mozilla.org/en/docs/Web/CSS/break-inside, stored copy of 2026-12-04, read 2026-12-09] |
+| Commands to type | In a code block alone on its line (rule above); the page gives the block a copy button | build rule, chosen here |
+
+**The first build's stumble log** is kept in `human/bench/` by step number (form in finding T-0116); a stumble is
+fixed in the Markdown, never in the built page.

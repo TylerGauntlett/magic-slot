@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, 2026-12-04). Chapters 1, 6, 7, 8 and 12 are written from the drawn shell (`cad/parts/bin_shell.py`); nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md`. The chapter order is a first proposal.
+Status: Draft (T-0106, T-0115, 2026-12-09). Chapters 1, 6, 7 and 11 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels. Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall growing one column at a time (ADR-0027: end cap 82 mm, rails and lids cut per column) is being drawn (T-0187 to T-0192); chapters 1, 2, 6, 7 and 11 are rewritten when it is.
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -10,44 +10,74 @@ This guide takes you from a pile of printed and bought parts to a closed machine
 **Directions.** *Front* is the side the trays slide out of. *Left* is the lift tower's end. *Top* is the lid. You
 stand at the front.
 
-**Space.** The finished machine is 818 mm wide, 247 mm deep and 273 mm tall `[measured: python3 cad/parts/bin_shell.py, finding T-0067]`.
-Build it on a flat table where it can stay.
+**Space.** The finished machine is 850 mm wide, up to 254 mm deep and 275 mm tall
+`[derived from assumed: docs/ARCHITECTURE.md, ADR-0027 Amendment 1, finding T-0124]`. Build it on a flat table where
+it can stay. (The drawing still has the end cap 50 mm wide, 818 mm in all; ADR-0027 Amendment 1 makes it 82.)
+
+### Bench first, then print the wall
+<!-- source: docs/decisions/ADR-0023-one-order-at-the-order-point.md, Decision point 5; lanes/sys/findings/T-0118.md -->
+
+Run the two bench tests before you print the wall. B-001 tests the camera and lights; B-002 tests the pick head, the
+pump and the lift on a few small printed parts. If a test fails, the fix costs a bought part, not a week of printing
+the 51 shell pieces `[measured: finding T-0067]`.
+
+> OPEN: the bench procedures B-001 and B-002 live in `human/bench/`, outside `release/`, so a builder holding only this folder cannot run them → `sys`, `qa` (proposed in finding T-0115)
 
 ### What you need on the table
 <!-- source: release/bom/bom.csv, release/print/print-plan.md (does not exist yet) -->
 
-> OPEN: the full list comes from the print plan, which does not exist, and printed pieces have no `P-` IDs yet → `cad` (proposed in finding T-0106)
+> OPEN: the full list comes from the print plan, which does not exist, and most printed pieces have no `P-` ID yet → `cad`, `bom` (proposed in finding T-0106)
 
 Printed pieces used by the chapters written so far, by the name of their file in `cad/parts/`
-`[measured: cad/manifest.lock.json, counts from wall_assembly()]`:
+`[measured: cad/manifest.lock.json; counts from wall_assembly()]`:
 
 | Piece | File name | How many | Looks like |
 | --- | --- | --- | --- |
 | Base | `bin_base` | 3 | An open tub as wide as a bin, with two small pedestals near the back |
 | Lift tower base | `bin_tower_base` | 1 | A narrower tub, 120 mm wide, one pedestal |
-| End cap base | `bin_cap_base` | 1 | The narrowest tub, 50 mm wide |
+| End cap base | `bin_cap_base` | 1 | The narrowest tub |
 | Base key | `bin_key` | 8 | A bow-tie the size of a fingertip |
 | Bin | `bin_shell` | 5 | Six pockets, and a long window opening in its tall front wall |
 | Input/output bin | `bin_shell_io` | 1 | Like a bin, but its front has three openings for trays and no window |
-| Lift tower segment | `bin_tower` | 2 | Three walls in a U, 120 mm wide, no floor |
-| End cap segment | `bin_cap` | 2 | Three walls in a U, 50 mm wide, no floor |
-| Back panel | `bin_back` | 6 | A flat plate as wide as a bin |
+| Lift tower segment | `bin_tower` | 1 | Three walls in a U, 120 mm wide, no floor, with a frame for the screen on its front |
+| Top lift tower segment | `bin_tower_top` | 1 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
+| End cap segment | `bin_cap` | 1 | Three walls in a U, no floor |
+| Top end cap segment | `bin_cap_top` | 1 | Like the end cap segment, with a socket at the back of its top edge |
+| Assembly prop (P-011) | `bin_prop` | 1 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
 | Clip | `bin_clip` | 9 | A tiny tapered bow-tie, smaller than a base key |
 | Window pane | `bin_window` | 5 | A thin strip with round ends |
-| Lid | `bin_lid` | 3 | A flat plate with two small seats underneath, near the back |
-| Lift tower lid | `bin_tower_lid` | 1 | A narrower lid, one seat |
-| End cap lid | `bin_cap_lid` | 1 | The narrowest lid, one seat |
+| Rail keeper | `bin_keeper` | 12 | A small block with a round hole for a magnet |
+| Lid | `bin_lid` | 3 | A flat plate as wide as a bin, with a rib underneath near the back |
+| Lift tower lid | `bin_tower_lid` | 1 | A narrower lid |
+| End cap lid | `bin_cap_lid` | 1 | The narrowest lid |
+| Back cover | `bin_back` | 3 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
 
-### Tools
-<!-- source: gathered from the Tools line of every step -->
+### Tools you must own
+<!-- source: release/guide/STYLE.md "Who we write for"; ADR-0019 section 6; ADR-0016 Amendment 3 (finding T-0164); finding T-0147; finding T-0115 (no cutting) -->
 
-The chapters written so far need no tools.
+Gathered from the decisions the chapters will be written from, not yet from written steps
+`[derived from the decisions named in each row]`. Nothing in this guide is cut with a saw: every rail, column and
+screw arrives cut to length.
+
+| Tool | For | From |
+| --- | --- | --- |
+| A Bambu Lab A1 | Every printed piece | `STYLE.md` |
+| A metric hex key set that includes 0.9 mm | The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws | ADR-0016 Amendment 4 |
+| A small flat screwdriver | The power jacks' screw terminals | ADR-0019 |
+| A soldering iron and solder | Two wires on each contact switch: up to 20 joints on open lugs | ADR-0019 section 6 |
+| A wire stripper | Wire ends for the lever connectors | ADR-0019 section 3 |
+| Scissors | Cutting the light strip on its marks | ADR-0019 section 4 |
+| An M2 tap with a tap wrench, and a drill with the bit the tap names | Ten M2 holes in the steel beam | ADR-0016 Amendment 3, finding T-0164 |
+| A steel ruler, 300 mm or longer | Setting the rail keepers (chapter 11) | finding T-0147 |
+
+> OPEN: how the three 3 mm pins are pressed (into the mast cap and the beam) and with what → `mech` (proposed in finding T-0115)
 
 ### How to read a step
 <!-- source: STYLE.md -->
 
-Each step is one action. **Parts** lists what you pick up for it. **Do** says where, then what. **Check** says how
-you can tell it went right. **If not** says what to do when it did not. Do not go on past a failed check.
+Each step is one action. **Parts** lists what you pick up for it. **Way round**, when it is there, says how to hold
+the piece. **Do** says where, then what. **Check** says how you can tell it went right. **If not** says what to do
+when it did not. Do not go on past a failed check. Each chapter ends with a **Chapter check** of the whole chapter.
 
 ## 1. Bases and keys
 <!-- source: lanes/cad/findings/T-0067.md, Impacts, docs: "bases and keys" first; pieces bin_base, bin_tower_base, bin_cap_base, bin_key -->
@@ -59,7 +89,8 @@ Parts for this chapter: 3 bases, 1 lift tower base, 1 end cap base, 8 base keys.
 - **Parts:** 3 × base (`bin_base`, P- not allocated)
 - **Tools:** none
 - **Picture:** required (which edge is the back) — `img/A-1.1.png`, not rendered yet
-- **Do:** In the middle of the table, set the three bases in a row, open side up, each with its two pedestals toward the back and its sides touching the next base.
+- **Way round:** Open side up, the two pedestals toward the back.
+- **Do:** In the middle of the table, set the three bases in a row, each with its sides touching the next base.
 - **Check:** The front walls make one straight line. At the back, the side walls are cut away, so you can see along one open channel through all three bases.
 - **If not:** If a side wall blocks the channel, that base is back to front. Turn it round.
 
@@ -68,7 +99,8 @@ Parts for this chapter: 3 bases, 1 lift tower base, 1 end cap base, 8 base keys.
 - **Parts:** 1 × lift tower base (`bin_tower_base`, P- not allocated)
 - **Tools:** none
 - **Picture:** required (the side with the cut-away wall faces the bases) — `img/A-1.2.png`, not rendered yet
-- **Do:** At the left end of the row, set the lift tower base against the first base, open side up, with its one whole side wall on the outside.
+- **Way round:** Open side up, its one whole side wall on the outside.
+- **Do:** At the left end of the row, set the lift tower base against the first base.
 - **Check:** The channel along the back now runs into the lift tower base and stops at its outer wall. Its pedestal stands in line with the others.
 - **If not:** If the whole side wall is against the first base, you are holding the end cap base or have it turned round. The lift tower base is the wider of the two end pieces.
 
@@ -77,7 +109,8 @@ Parts for this chapter: 3 bases, 1 lift tower base, 1 end cap base, 8 base keys.
 - **Parts:** 1 × end cap base (`bin_cap_base`, P- not allocated)
 - **Tools:** none
 - **Picture:** none needed
-- **Do:** At the right end of the row, set the end cap base against the last base, open side up, with its whole side wall on the outside.
+- **Way round:** Open side up, its whole side wall on the outside.
+- **Do:** At the right end of the row, set the end cap base against the last base.
 - **Check:** The channel along the back is closed at both ends and open all the way between them.
 - **If not:** Turn the end cap base round so its cut-away side faces the row.
 
@@ -86,225 +119,273 @@ Parts for this chapter: 3 bases, 1 lift tower base, 1 end cap base, 8 base keys.
 - **Parts:** 8 × base key (`bin_key`, P- not allocated)
 - **Tools:** none
 - **Picture:** required (two recesses per joint; where they are) — `img/A-1.4.png`, not rendered yet
-- **Do:** Along the top edge of each joint between two bases, press one key into each of the two bow-tie recesses that cross the joint, by thumb.
+- **Do:** Along the top edge of each joint between two bases, press a key by thumb into each bow-tie recess that crosses the joint.
 - **Check:** Each key sits level with the top edge or just below it: a fingernail drawn across does not catch. No base slides away from its neighbour.
 - **If not:** A key that stands proud will lift the bin that goes on top. Take it out and look for strings of plastic in the recess. Do not hammer it. `[assumed remedy; no key has been printed]`
 
 **Chapter check.** Push the left end of the row along the table: all five pieces move as one. Look along the back
 channel from the left: the eight pedestals stand in one line.
 
-## 2. Track rail
-<!-- source: T-0067: "track rail onto the saddles"; ADR-0016 (rail in the base) -->
+## 2. Track rail and cart
+<!-- source: ADR-0016 Amendment 2, B3 assembly order step 1; ADR-0027 (the rail in pieces, one per column) -->
 
-> OPEN: not written. The base's pedestals are drawn to take the rail, but the rail's part number and slot sizes are not verified → T-0077
+> OPEN: the order is decided (on the bench, slide the cart onto the track rail from its end; lower rail and cart onto the saddles until the snaps click; push the rail against the stop in the tower base), but the rail is being redrawn as one piece per column → T-0187
 
 ## 3. Inside the base: control board, Pi, pump and valve
-<!-- source: docs/ARCHITECTURE.md section 1 (base module) and section 3 (vacuum, control electronics). Mounts are not drawn; whether it fits is T-0089 -->
+<!-- source: lanes/mech/base_layout.py (T-0089); ICD-02 sections 7 and 8; ADR-0019 -->
 
-> OPEN: no mounts are drawn → T-0089, T-0087
+> OPEN: where everything sits is decided (T-0089, T-0159), but the mounts are not drawn in the bases → T-0183
 
-## 4. Retriever: cart, mast and lift
-<!-- source: docs/ARCHITECTURE.md "The retriever" (track cart, one-piece mast, leadscrew lift); T-0068 draws it -->
+## 4. Retriever: mast and lift
+<!-- source: docs/ARCHITECTURE.md "The retriever"; ADR-0016 Amendment 2, B3 step 2 (the mast, with the lift carriage on it and the cap pressed into its top, onto the cart) -->
 
-> OPEN: the retriever is drawn only as boxes (T-0068), not as parts → `mech`, `cad` (no task yet)
+> OPEN: the mast cap is drawn (`mast_cap`, T-0147); the cart, mast and lift carriage are not drawn as parts → `cad` (proposed in finding T-0115)
 
-## 5. Retriever: beam and pick head
-<!-- source: docs/ARCHITECTURE.md "The retriever" (fixed beam, reach axis, cup on a sprung plunger, contact switch); ADR-0002 -->
+## 5. Retriever: beam, reach and pick head
+<!-- source: ADR-0016 Amendment 3 (reach: MGN7H rail on a steel flat, NEMA 11, three idler pairs; T-0168); T-0060 (pick head) -->
 
-> OPEN: not drawn → T-0055, T-0060
+> OPEN: the reach and the pick head are drawn (T-0168, T-0060); the steps, including the ten tapped holes and the pressed pins, are not written → `docs` (proposed in finding T-0115)
 
 ## 6. Bottom level: bins, lift tower and end cap
-<!-- source: T-0067: "bottom bins and tower and cap segments" -->
+<!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3 -->
 
 Parts for this chapter: 3 bins, 1 lift tower segment, 1 end cap segment. Tools: none.
 
-Keep the input/output bin, the one with three tray openings, for chapter 8. It can only go on the top level.
+Keep the input/output bin, the one with three tray openings, for chapter 7. It can only go on the top level.
 
 ### Step 6.1 · Set a bin on each of the three bases
 
 - **Parts:** 3 × bin (`bin_shell`, P- not allocated)
 - **Tools:** none
 - **Picture:** required (window to the front; grooves over the two tongues) — `img/A-6.1.png`, not rendered yet
-- **Do:** On each base, lower a bin, pockets up and window to the front, so the two short grooves under its front wall drop over the two tongues on the base's front wall.
+- **Way round:** Pockets up, window to the front.
+- **Do:** On each base, lower a bin so the two short grooves under its front wall drop over the two tongues on the base's front wall.
 - **Check:** The front of each bin is flush with the front of its base. A bin does not slide left or right, and does not rock when you press down on its middle.
 - **If not:** If it slides, the grooves have missed the tongues: lift the bin and set it down again a little further back or forward. If it rocks, look for a base key standing proud (step 1.4).
 
-### Step 6.2 · Stand a lift tower segment on the lift tower base
+### Step 6.2 · Stand the lift tower segment on the lift tower base
 
 - **Parts:** 1 × lift tower segment (`bin_tower`, P- not allocated)
 - **Tools:** none
 - **Picture:** required (which edge is up; open side toward the bins) — `img/A-6.2.png`, not rendered yet
-- **Do:** On the lift tower base, stand a lift tower segment with its open side toward the bins and its grooved edge down, over the tongues on the base's three walls.
+- **Way round:** Open side toward the bins, grooved edge down, the screen frame on the front.
+- **Do:** On the lift tower base, stand the lift tower segment so its grooves drop over the tongues on the base's three walls.
 - **Check:** Tongues show along the segment's top edge. Its front wall is flush with the front of the first bin, and its outer wall is flush with the outside of the base.
 - **If not:** If the top edge shows grooves instead of tongues, the segment is upside down. Turn it over.
 
-### Step 6.3 · Stand an end cap segment on the end cap base
+### Step 6.3 · Stand the end cap segment on the end cap base
 
 - **Parts:** 1 × end cap segment (`bin_cap`, P- not allocated)
 - **Tools:** none
 - **Picture:** none needed
-- **Do:** On the end cap base, stand an end cap segment with its open side toward the bins and its grooved edge down, over the tongues on the base.
+- **Way round:** Open side toward the bins, grooved edge down.
+- **Do:** On the end cap base, stand the end cap segment so its grooves drop over the tongues on the base.
 - **Check:** Tongues show along its top edge. Its front wall is flush with the front of the last bin.
 - **If not:** Turn it over, as in step 6.2.
 
 **Chapter check.** From the front you see one flat face from the lift tower to the end cap, with three windows.
-From above, the space behind the bins is open from one end wall to the other.
+From above, the space behind the bins is open from one end wall to the other, and the back is open.
 
-## 7. Back panels
-<!-- source: T-0067: "back panels"; lanes/docs/INBOX.md line from T-0064 and T-0065 -->
+## 7. Upper level: bins, clips and top segments
+<!-- source: T-0067: "upper bins, three clips each"; ADR-0016 Amendment 1, A2 ("Standing before it is fastened": the prop) and Amendment 2, B3 step 3; the input/output bin goes on the top level -->
 
-Parts for this chapter: 3 back panels. Tools: none.
+Parts for this chapter: 1 input/output bin, 2 bins, 9 clips, 1 assembly prop, 1 top lift tower segment, 1 top end
+cap segment. Tools: none.
 
-### Step 7.1 · Stand a back panel behind each bottom bin
+An upper bin stands only on a strip along the front of the bin below. Until its three clips are in, the prop holds
+it level. The back of the machine stays open in this chapter: the prop comes out that way.
 
-- **Parts:** 3 × back panel (`bin_back`, P- not allocated)
+### Step 7.1 · Stand the prop across the left-hand bin's rear pockets
+
+- **Parts:** 1 × assembly prop (`bin_prop`, P-011)
 - **Tools:** none
-- **Picture:** required (grooved edge down, on the base's rear wall) — `img/A-7.1.png`, not rendered yet
-- **Warning:** Until the panel above and the lid are on, only two tongues hold a back panel upright. A knock tips it into the machine or off the table.
-- **Do:** On the rear wall of each base, stand a back panel with its grooved edge down, so the two grooves drop over the two tongues.
-- **Check:** Each panel stands upright by itself with tongues along its top edge. The three panels and the rear walls of the lift tower and end cap segments make one flat back.
-- **If not:** If a panel leans or lifts out when touched, the fit is too loose to build on. `OPEN`: no panel has been printed → B-003 measures the fit
+- **Picture:** required (where the prop stands; which way up) — `img/A-7.1.png`, not rendered yet
+- **Way round:** Wide foot down, running left to right, the tall web upright.
+- **Do:** On the bin next to the lift tower, stand the prop on the walls of the rear row of pockets, in the middle.
+- **Check:** The prop stands by itself and does not rock. Its foot rests on pocket walls, not down inside a pocket.
+- **If not:** Move it along until the foot spans the walls between two pockets.
 
-**Chapter check.** The bottom level is closed on four sides and open on top.
-
-## 8. Upper level: bins and clips
-<!-- source: T-0067: "upper bins, three clips each"; the input/output bin goes on the top level -->
-
-Parts for this chapter: 1 input/output bin, 2 bins, 9 clips, 1 lift tower segment, 1 end cap segment, 3 back
-panels. Tools: none.
-
-An upper bin stands only on a strip along the front of the bin below. Until its three clips are in, it tips
-backward if you let go. Finish one bin, with its clips, before you pick up the next.
-
-### Step 8.1 · Set the input/output bin on the left-hand bin
+### Step 7.2 · Set the input/output bin on the prop and the bin below
 
 - **Parts:** 1 × input/output bin (`bin_shell_io`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (which bin; grooves over the tongues on the bin below) — `img/A-8.1.png`, not rendered yet
-- **Warning:** Keep one hand on the bin until step 8.2 is done. Let go and it tips backward into the machine.
-- **Do:** On the bin next to the lift tower, lower the input/output bin, tray openings to the front, so the grooves under its front wall drop over the two tongues on top of the lower bin's front wall.
-- **Check:** With your hand still on it, the two front faces are flush and the upper bin does not slide left or right.
+- **Picture:** required (which bin; grooves over the tongues on the bin below) — `img/A-7.2.png`, not rendered yet
+- **Way round:** Tray openings to the front.
+- **Warning:** The prop holds the bin from below only. A knock from the front tips it backward. Keep a hand near it until step 7.3 is done.
+- **Do:** On the bin with the prop, lower the input/output bin so the grooves under its front wall drop over the two tongues below.
+- **Check:** The two front faces are flush, the upper bin does not slide left or right, and it rests on the prop without rocking.
 - **If not:** Lift it and set it down again until the grooves find the tongues.
 
-### Step 8.2 · Push three clips into the joint under the input/output bin
+### Step 7.3 · Push three clips into the joint under the new bin
 
 - **Parts:** 3 × clip (`bin_clip`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (three small bow-tie slots across the joint; narrow end goes in first) — `img/A-8.2.png`, not rendered yet
-- **Do:** On the front face, where the input/output bin meets the bin below, push a clip narrow end first into each of the three bow-tie slots that cross the joint, by thumb, until it stops.
-- **Check:** Each clip stops a little inside the front face `[assumed: about 1 mm; no clip has been printed]`. Take your hand away: the bin stays. Press down on its back edge: the front does not lift.
-- **If not:** `OPEN`: whether this joint carries a full bin is not known → T-0093, T-0095 (bench request B-005)
+- **Picture:** required (three small bow-tie slots across the joint; narrow end goes in first) — `img/A-7.3.png`, not rendered yet
+- **Way round:** Narrow end first.
+- **Do:** Where the new bin meets the bin below, push a clip by thumb into each of the three front slots until it stops.
+- **Check:** Each clip stops a little inside the front face `[assumed: about 1 mm; no clip has been printed]`.
+- **If not:** A clip that stops proud of the face is in narrow end last. Pull it out with a fingernail and turn it round.
 
-### Step 8.3 · Set a bin on one of the two remaining lower bins
+### Step 7.4 · Pull the prop out through the back
 
-- **Parts:** 1 × bin (`bin_shell`, P- not allocated)
+- **Parts:** none
 - **Tools:** none
 - **Picture:** none needed
-- **Warning:** Keep one hand on the bin until step 8.4 is done.
-- **Do:** On a lower bin that has nothing on it yet, lower a bin, window to the front, so its grooves drop over the two tongues on top of the lower bin's front wall.
-- **Check:** With your hand still on it, the two front faces are flush and the upper bin does not slide left or right.
-- **If not:** Lift it and set it down again until the grooves find the tongues.
+- **Do:** From behind the machine, slide the prop backward off the pocket walls and out of the corridor.
+- **Check:** The upper bin stays level with nothing under its back. Press down on its back edge: the front does not lift.
+- **If not:** `OPEN`: whether the clipped joint carries a full bin is not known → B-005 (T-0095)
 
-### Step 8.4 · Push three clips into the joint under that bin
+Do steps 7.1 to 7.4 twice more for the two other bins, each on a lower bin that has nothing on it yet.
 
-- **Parts:** 3 × clip (`bin_clip`, P- not allocated)
+### Step 7.5 · Stand the top lift tower segment on the lift tower segment
+
+- **Parts:** 1 × top lift tower segment (`bin_tower_top`, P- not allocated)
+- **Tools:** none
+- **Picture:** required (top segment, not a second lower one; socket at the back, on top) — `img/A-7.5.png`, not rendered yet
+- **Way round:** Open side toward the bins, grooved edge down, the socket at the back of the top edge.
+- **Do:** On top of the lift tower segment, stand the top segment so its grooves drop over the tongues.
+- **Check:** The two segments make one flat outer wall. At the back of the top edge, a socket stands open toward the sky.
+- **If not:** If there is no socket on top, you are holding the end cap's top segment or the piece is upside down.
+
+### Step 7.6 · Stand the top end cap segment on the end cap segment
+
+- **Parts:** 1 × top end cap segment (`bin_cap_top`, P- not allocated)
 - **Tools:** none
 - **Picture:** none needed
-- **Do:** On the front face, where the bin you are holding meets the bin below, push a clip narrow end first into each of the three slots that cross the joint, by thumb, until it stops.
-- **Check:** As in step 8.2: the clips stop a little inside the face, the bin stays when you let go, and its front does not lift when you press its back edge.
-- **If not:** `OPEN`: as step 8.2 → T-0093, T-0095
-
-Do steps 8.3 and 8.4 once more for the last bin.
-
-### Step 8.5 · Stand the second lift tower segment on the first
-
-- **Parts:** 1 × lift tower segment (`bin_tower`, P- not allocated)
-- **Tools:** none
-- **Picture:** none needed
-- **Do:** On top of the lift tower segment already in place, stand the second one the same way round, grooved edge down over the tongues.
-- **Check:** The two segments make one flat outer wall, and tongues show along the top.
+- **Way round:** As in step 7.5.
+- **Do:** On top of the end cap segment, stand the top segment so its grooves drop over the tongues.
+- **Check:** The two segments make one flat outer wall, with a socket at the back of the top edge.
 - **If not:** Turn it over, as in step 6.2.
 
-### Step 8.6 · Stand the second end cap segment on the first
+**Chapter check.** The front and both ends are closed to the full height; the back and the top are open. No upper
+bin moves when you press down on its back edge. Seen from the front, the two sockets stand at the same height.
 
-- **Parts:** 1 × end cap segment (`bin_cap`, P- not allocated)
+## 8. Photo station: camera and lights
+<!-- source: ADR-0013, docs/ARCHITECTURE.md section 3. Position decided (7 over 1 by column), heights not (T-0088) -->
+
+> OPEN: the heights are not settled and nothing is drawn → T-0088, T-0061
+
+## 9. Trays and tray switches
+<!-- source: ADR-0016 Amendment 4 (magnet pair, 4 mm lip, no pop); docs/ARCHITECTURE.md (three trays, seated switches) -->
+
+> OPEN: the tray seat of ADR-0016 Amendment 4 is not drawn → T-0182
+
+## 10. Cables and tube
+<!-- source: ADR-0019 (wiring and protection); ICD-02 section 8 (W01 to W23) -->
+
+> OPEN: the wiring is designed (ICD-02 section 8), eight wiring points are open, and the chapter is not written → T-0194
+
+## 11. Window panes, top guide rail, lids and back covers
+<!-- source: ADR-0016 Amendment 2, B3 steps 4 and 5; finding T-0147 "How it goes together"; ADR-0018 and finding T-0124 (covers on magnets); piece bin_window -->
+
+Parts for this chapter: 5 window panes, 12 rail keepers, glue, 1 top guide rail, 3 lids, 1 lift tower lid, 1 end cap
+lid, 3 back covers. Tools: steel ruler.
+
+The covers lift off: lids straight up, back covers by tipping back about their foot (ADR-0018). Magnets hold them;
+grooves, ribs and edges place them.
+
+> OPEN: what holds a window pane. A ledge is drawn for it to be glued to, and no glue is named → `cad`, `bom` (proposed in finding T-0106)
+
+> OPEN: the 32 magnets in the lids, back covers, keepers and top segments: which of each pair goes in first, and the tape trick that sets the second one the right way round (ADR-0018) for each piece → `docs`, after T-0188 settles the lids (proposed in finding T-0115)
+
+### Step 11.1 · Slide six keepers into one slot of the rail
+
+- **Parts:** 6 × rail keeper with its magnet in (`bin_keeper`, P- not allocated)
+- **Tools:** steel ruler
+- **Picture:** required (keeper in the slot; magnet hole facing out of the slot) — `img/A-11.1.png`, not rendered yet
+- **Way round:** Magnet facing the slot's opening. The end you slide them in from is now the rail's tower end.
+- **Do:** From the tower end of the top guide rail, slide six keepers into one slot, each to its distance in the Check.
+- **Check:** Measured from the tower end to the middle of each keeper: 133, 305, 349, 521, 565 and 737 mm `[derived: finding T-0147, 111 + 216 × column + 22 or 194]`.
+- **If not:** A keeper that will not slide is turned the wrong way in the slot. Slide it out and turn it over.
+
+### Step 11.2 · Slide six keepers into the slot beside it
+
+- **Parts:** 6 × rail keeper with its magnet in (`bin_keeper`, P- not allocated)
+- **Tools:** steel ruler
+- **Picture:** none needed
+- **Way round:** As in step 11.1, in the slot at a right angle to the first one. That slot faces the back.
+- **Do:** From the same tower end, slide six keepers into the slot next to the first one, each to its distance in the Check.
+- **Check:** Measured from the tower end: 147, 291, 363, 507, 579 and 723 mm `[derived: finding T-0147, 111 + 216 × column + 36 or 180]`. Two slots are now full and two are empty.
+- **If not:** As in step 11.1.
+
+### Step 11.3 · Glue each of the twelve keepers where it stands
+
+- **Parts:** glue (cyanoacrylate or epoxy, S- not allocated)
 - **Tools:** none
 - **Picture:** none needed
-- **Do:** On top of the end cap segment already in place, stand the second one the same way round, grooved edge down over the tongues.
-- **Check:** The two segments make one flat outer wall, and tongues show along the top.
-- **If not:** Turn it over, as in step 6.2.
+- **Do:** At each keeper, put one drop of glue where the keeper meets the inside of the slot's lip.
+- **Check:** Once the glue has set, no keeper moves when you push it along the slot with a finger.
+- **If not:** Slide a loose one back to its distance and glue it again.
 
-### Step 8.7 · Stand a back panel on each bottom back panel
+### Step 11.4 · Lower the top guide rail into its two sockets
 
-- **Parts:** 3 × back panel (`bin_back`, P- not allocated)
+- **Parts:** 1 × top guide rail (2020 V-slot, 800 mm, S- not allocated)
+- **Tools:** none
+- **Picture:** required (keepers up and to the back; the empty bottom slot takes the roller on the mast) — `img/A-11.4.png`, not rendered yet
+- **Way round:** Top keepers facing up, back keepers facing the back, the tower end at the left, an empty slot underneath.
+- **Do:** Above the two sockets on the top segments, lower the rail straight down until both snaps click.
+- **Check:** Both rail ends lie on their sockets' ledges. Pulled gently upward, the rail does not come out.
+- **If not:** `OPEN`: what the builder does if the roller on the mast top does not enter the bottom slot → T-0187
+
+### Step 11.5 · Push the rail toward the lift tower until it stops
+
+- **Parts:** none
 - **Tools:** none
 - **Picture:** none needed
-- **Warning:** These panels are as loose as the ones below them until the lid is on.
-- **Do:** On top of each bottom back panel, stand a second panel with its grooved edge down over the two tongues.
-- **Check:** The back of the machine is one flat wall, two panels high, with tongues along its top edge.
-- **If not:** `OPEN`: as step 7.1 → B-003
+- **Do:** At the end cap end, push the rail along its length toward the lift tower until it meets the stop.
+- **Check:** At the end cap end a small gap shows between the rail's end and that socket's stop `[derived from assumed: 2.0 mm, ADR-0016 Amendment 2, B3]`.
+- **If not:** If there is no gap at the end cap, the rail is too long for the wall. Lift it out and check its length against the parts list.
 
-**Chapter check.** Front, back and both ends are closed to the full height, and the top is open. The top edge
-shows tongues all the way round. No upper bin moves when you press down on its back edge.
+### Step 11.6 · Lower a lid onto each of the three bin columns
 
-## 9. Photo station: camera and lights
-<!-- source: ADR-0013, docs/ARCHITECTURE.md section 3. Position not settled (T-0088) -->
-
-> OPEN: position not settled, not drawn → T-0088, T-0061
-
-## 10. Trays and tray switches
-<!-- source: ADR-0015 addendum 2; docs/ARCHITECTURE.md (three trays, seated switches); switches T-0071 -->
-
-> OPEN: the tray is drawn; its latch, release and switch are not → T-0069, T-0071
-
-## 11. Cables and tube
-<!-- source: lanes/elec/RECORD.md decision 3 (wiring rules); wiring design is T-0087 -->
-
-> OPEN: not designed → T-0087
-
-## 12. Window panes, lids and top guide rail
-<!-- source: T-0067: "panels, lids with the top rail"; piece bin_window -->
-
-Parts for this chapter: 5 window panes, 3 lids, 1 lift tower lid, 1 end cap lid, 1 top guide rail. Tools: none.
-
-> OPEN: what holds a window pane in its recess. The recess and the pane are drawn with 0.2 mm of room all round `[assumed]`, so a pane does not stay in by itself; the drawing's notes say "glued" and name no glue → `cad` (proposed in finding T-0106). No step is written for the panes.
-
-### Step 12.1 · Lay the five lid pieces upside down in a row
-
-- **Parts:** 3 × lid (`bin_lid`, P- not allocated), 1 × lift tower lid (`bin_tower_lid`, P- not allocated), 1 × end cap lid (`bin_cap_lid`, P- not allocated)
+- **Parts:** 3 × lid (`bin_lid`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (order and which way round, seen upside down) — `img/A-12.1.png`, not rendered yet
-- **Do:** On the table in front of the machine, lay the lid pieces upside down, edges touching, in the order they sit on the machine: lift tower lid at the left, three lids, end cap lid at the right, all with their seats along the same long edge.
-- **Check:** The eight seats stand in one straight line. The row is as long as the machine.
-- **If not:** If a seat is out of line, that piece is turned end for end. Turn it.
+- **Picture:** required (the rib under the lid goes into the rail's top slot) — `img/A-11.6.png`, not rendered yet
+- **Way round:** Rib underneath, at the back.
+- **Do:** Over each bin column, lower a lid straight down so its rib drops into the rail's top slot.
+- **Check:** Each lid lies flat on the bin's front and on the rail, and the magnets pull it down over the last few millimetres.
+- **If not:** A lid that rocks has its rib outside the slot. Lift it straight up and lower it again.
 
-### Step 12.2 · Press the top guide rail into the eight seats
+### Step 11.7 · Lower the lift tower lid onto the lift tower
 
-- **Parts:** 1 × top guide rail (2020 profile, S- not allocated)
+- **Parts:** 1 × lift tower lid (`bin_tower_lid`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (one slot of the rail over the seats; the snap) — `img/A-12.2.png`, not rendered yet
-- **Do:** Along the line of seats, lay the top guide rail with one slot over the seats and press it down at each seat in turn until it snaps.
-- **Check:** At every seat the rail sits down on the lid with no gap, and lifting the rail by hand lifts the lid pieces with it.
-- **If not:** `OPEN`: the rail's slot is drawn 6.2 mm wide with 1.8 mm lips `[assumed]`, and the rail's part number and length are not chosen → T-0077
+- **Picture:** none needed
+- **Do:** Over the top lift tower segment, lower the lift tower lid straight down onto its three walls.
+- **Check:** The lid lies flat and the magnets pull it down.
+- **If not:** Turn it end for end: the magnets only meet one way.
 
-> OPEN: turning the lids and rail over as one piece and lowering them onto the machine. ADR-0016 has the lid pieces and the rail lifted on and off together, with a follower on top of the mast entering the rail's lower slot. Nothing joins one lid piece to the next except the rail's snaps, and the follower is not drawn, so the step cannot be written or checked → `mech`, `cad` (proposed in finding T-0106)
+### Step 11.8 · Lower the end cap lid onto the end cap
 
-> OPEN: the chapter check waits for the step above.
+- **Parts:** 1 × end cap lid (`bin_cap_lid`, P- not allocated)
+- **Tools:** none
+- **Picture:** none needed
+- **Do:** Over the top end cap segment, lower the end cap lid straight down onto its three walls.
+- **Check:** The lid lies flat and the magnets pull it down.
+- **If not:** Turn it end for end, as in step 11.7.
 
-## 13. Check before first power
+### Step 11.9 · Stand a back cover behind each bin column
+
+- **Parts:** 3 × back cover (`bin_back`, P- not allocated)
+- **Tools:** none
+- **Picture:** required (the foot on the base's two rear tongues; the head tips in under the lid's rear lip) — `img/A-11.9.png`, not rendered yet
+- **Way round:** Bosses at the top, facing the machine.
+- **Do:** Behind each bin column, set the cover's foot on the base's two rear tongues and tip its top in against the rail.
+- **Check:** The magnets pull the cover's head onto the rail, and its top edge sits under the lid's rear lip.
+- **If not:** A cover that will not close has its foot off the tongues. Tip it back, reseat the foot and close it again.
+
+**Chapter check.** The machine is closed on all six sides. Lift any lid straight up and set it back: it lands in the
+same place. Tip any back cover open and closed: the rail and the lids do not move.
+
+## 12. Check before first power
 <!-- source: STYLE.md rule 4 (a check closes each chapter); hands over to SETUP.md -->
 
-> OPEN: written last, from the chapter checks.
+> OPEN: written last, from the chapter checks → `docs` (once chapters 2 to 5 and 8 to 10 are written)
 
 ## Growing the machine
-<!-- source: requirement R10; lanes/docs/INBOX.md line from T-0064 and T-0065 -->
+<!-- source: requirement R10; ADR-0027 (the wall grows one 1 × 2 column at a time) and its Amendment 1 -->
 
-### Adding a bin sideways
-<!-- source: docs/decisions/ADR-0016-bin-module-mechanics.md, "Growing the wall" -->
+### Adding a column
+<!-- source: docs/decisions/ADR-0027-wall-grows-by-columns.md; lanes/sys/findings/T-0155.md -->
 
-> OPEN: needs chapters 2, 4 and 12 first.
-
-### Adding a level
-<!-- source: docs/decisions/ADR-0016-bin-module-mechanics.md, "Growing the wall" -->
-
-> OPEN: needs chapters 4 and 12 first.
+> OPEN: needs the column pieces drawn first → T-0172 (after T-0192)

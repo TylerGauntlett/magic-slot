@@ -36,3 +36,7 @@ The end-to-end check exercises the refusals and Klipper errors it now lists as u
 - Other wall widths and column numbering (T-0177); service jobs for park and calibration (app, proposed)
 
 Created by R-20261206-0922-synth (2026-12-06).
+
+## Amendment (R-20261209-0410-synth, 2026-12-09)
+
+- From T-0122's review: no end-to-end scenario asserts the carried-card travel rule (the replay only checks that Klipper accepts the streams; `test_macros.py` and the twin's `test_travel_rule.py` hold it). One scenario that fails if a carried card crosses the track forward of the line would close that.

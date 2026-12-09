@@ -8,14 +8,17 @@ name: run lock
 # (meta/limits.json on the default branch), and never a task that an older open pull
 # request already names. A pull request's task is the first T-nnnn in its title; its lane
 # is read from that task's file on the default branch.
-# Synthesizer (`synthesizer`): one open pull request.
+# Synthesizer (`synthesizer`): one open pull request. An older synthesizer claim that is STALE
+# (`meta/lock.py stale`, read from the default branch) does not hold: PROTOCOL has the new run close it
+# first, and if that close comes after the new claim (or a run on older instructions skips it) the new
+# claim stands (T-0107).
 # The oldest claim wins; a newer one is closed with a comment naming the holder.
 #
 # `pull_request`, not `pull_request_target`: since 2026-12-04 every `pull_request_target` run of this file
 # ended `startup_failure` with no job, while the same header under `pull_request` starts (T-0078). Runs come
 # from this repository's own branches, so the `pull_request` token can still comment and close; a fork's
 # pull request is skipped below. It never checks out the pull request's code: everything it reads comes
-# from the event and the API. `synchronize` re-checks on every push, which also covers a pull request that
+# from the event, the API, and `meta/lock.py` checked out from the default branch. `synchronize` re-checks on every push, which also covers a pull request that
 # was opened with a merge conflict: GitHub starts no `pull_request` workflow until the conflict is gone.
 # `meta/lock.py` stays the first line; this is the backstop.
 on:
@@ -36,6 +39,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Check out the stale rule from the default branch (not the pull request's code)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: |
+            meta
+          persist-credentials: false
       - name: Check this claim against older ones
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,8 +83,15 @@ jobs:
             --jq "[.[] | select(.pull_request) | select(.number < $NUMBER) | {number, title, labels: [.labels[].name]}]")
 
           if grep -qw synthesizer <<<"$my_labels"; then
-            holder=$(jq -r '[.[] | select(.labels | index("synthesizer")) | .number] | min // empty' <<<"$open")
-            [ -z "$holder" ] || refuse "$holder" "#$holder is an older open \`synthesizer\` pull request and holds the lock"
+            # Oldest live older claim wins. `lock.py stale` exits 0 only for a STALE lock; any other exit
+            # (1 = live, 2 = a default branch without the command, an API error) counts as live.
+            for holder in $(jq -r '[.[] | select(.labels | index("synthesizer")) | .number] | sort | .[]' <<<"$open"); do
+              if python3 meta/lock.py stale "$holder" synthesizer; then
+                echo "#$holder is STALE and does not hold the lock; the next synthesizer closes it (PROTOCOL step 0)"
+                continue
+              fi
+              refuse "$holder" "#$holder is an older open \`synthesizer\` pull request and holds the lock"
+            done
             echo "#$NUMBER holds the synthesizer lock"
             exit 0
           fi
