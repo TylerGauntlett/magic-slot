@@ -3,7 +3,7 @@ id: T-0209
 title: Publish the recognition index as a GitHub Release before the artifact expires
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: []
@@ -24,10 +24,10 @@ ICD-06 section 5 (T-0108) decides the index's durable home: a GitHub Release tag
 
 ## Acceptance criteria
 
-- [ ] A workflow job publishes the built index as a release asset under the tag form ICD-06 section 5 names, with its checksum and the build's card count in the release notes; it runs on dispatch and from the existing build, with only the permission it needs.
-- [ ] One release exists on the repository, made by that job, and its asset's checksum equals the artifact's (read both through `gh api`).
-- [ ] The previous release is kept (ICD-06: one step back); nothing deletes releases.
-- [ ] Evidence tags. Finding with Impacts (fw T-0158 and app fetch from this URL), Proposed next tasks and Judgment calls.
+- [x] A workflow job publishes the built index as a release asset under the tag form ICD-06 section 5 names, with its checksum and the build's card count in the release notes; it runs on dispatch and from the existing build, with only the permission it needs.
+- [x] One release exists on the repository, made by that job, and its asset's checksum equals the artifact's (read both through `gh api`).
+- [x] The previous release is kept (ICD-06: one step back); nothing deletes releases.
+- [x] Evidence tags. Finding with Impacts (fw T-0158 and app fetch from this URL), Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
