@@ -3,13 +3,13 @@ id: T-0129
 title: Work out the lift's homing over-travel against the 1.9 mm headroom
 lane: fw
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [lanes/fw/findings/T-0129.md, docs/interfaces/ICD-03-motion.md]
-claimed_by:
+outputs: [lanes/fw/findings/T-0129.md, docs/interfaces/ICD-03-motion.md, lanes/fw/home_overtravel.py]
+claimed_by: R-20261209-0623-worker-T-0129
 ---
 
 ## Goal
@@ -26,12 +26,12 @@ The collision sweep (T-0081) found that after `HOME` trips the ceiling switch th
 
 ## Acceptance criteria
 
-- [ ] The switch's pre-travel, over-travel and movement differential from its datasheet `[verified: url, date]`; the stop distance at each homing speed from the configured acceleration and step timing
-- [ ] A worst-case stack-up against the headroom, swept across the `[assumed]` values, naming the value that breaks it
-- [ ] If it does not close with margin: the cheapest change (slower second approach, a lever, where the switch sits) as a judgment call, with the ICD-03 lines changed and the impact on `HOME` time
-- [ ] A threshold and a B-002 stage 2 step proposed to `qa` in the finding
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] The switch's pre-travel, over-travel and movement differential from its datasheet `[verified: url, date]`; the stop distance at each homing speed from the configured acceleration and step timing
+- [x] A worst-case stack-up against the headroom, swept across the `[assumed]` values, naming the value that breaks it
+- [x] If it does not close with margin: the cheapest change (slower second approach, a lever, where the switch sits) as a judgment call, with the ICD-03 lines changed and the impact on `HOME` time
+- [x] A threshold and a B-002 stage 2 step proposed to `qa` in the finding
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
