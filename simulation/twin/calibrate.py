@@ -6,8 +6,9 @@ T-0131), written against the twin's command API only: `home`, `cal_touch`, `set_
 judge it. `lanes/fw/calibration_sim.py` (T-0098) is the same method on its own model; this one runs on the twin, with
 the twin's refusals, the reach's limits and the firmware's frame.
 
-Section 6 (b) as written, with the revision the reach forces (finding T-0128: no row reaches both its Y walls, the last
-column does not reach its right-hand X wall):
+Section 6 (b) as written, with the revisions the reach and the head force (finding T-0128: no row reaches both its Y
+walls, the last column does not reach its right-hand X wall; finding T-0060: the peel posts land first on the outer
+side walls of the first and last columns, so the first column's left-hand wall is not touched either):
 
 1. Wall top: one `CAL_TOUCH` on the land beside the pocket (DX = half a pitch, toward the wall's inside if the other way
    is out of reach).
@@ -15,13 +16,14 @@ column does not reach its right-hand X wall):
 3. Each wall the reach gets to: step out from the drawn mid-slope start (27.2 mm in X, 39.9 mm in Y) 1.25 mm at a time
    until a touch lands on the slope, take a second 0.8 mm away, and read where the line through them is 0.5 mm under
    the wall top.
-4. Centre on an axis = midpoint of its two walls. **Where only one wall is reachable** (every Y, and X in the last
-   column), centre = that wall less the half-width the cup sees, `H_ref - r_eff`: the drawing's half-width at the
+4. Centre on an axis = midpoint of its two walls. **Where only one wall can be touched** (every Y, and X in the first
+   and last columns), centre = that wall less the half-width the cup sees, `H_ref - r_eff`: the drawing's half-width at the
    reference height less the cup's effective radius, which every pocket with both X walls measures (half their span
    against the drawing; the median of all of them). It is a property of the head, so one number serves the wall.
 5. Per bin, fit the measured pockets to the drawing (shift, turn, scale); re-measure one that sits more than 0.5 mm from
-   the others' fit, or past +-3.0 mm, up to twice. Trays are their own parts: measured, never fitted. The photo station
-   takes its bin's fit.
+   the others' fit, or past +-3.0 mm, up to twice; still wrong, the job stops and names it. **Every pocket of a bin with
+   three or more measured then takes the fit's value**, not its own reading (it averages the one-wall Y reads; finding
+   T-0131). Trays are their own parts: measured, never fitted. The photo station takes its bin's fit.
 6. Level heights from the highest wall top on each level (`SET_LEVEL_OFFSET`), then every offset (`SET_POCKET_OFFSET`).
 """
 from __future__ import annotations
@@ -76,6 +78,7 @@ class Record:
     r_eff: float = float("nan")                     # the cup's effective radius at the reference height
     touches: int = 0
     remeasured: list = field(default_factory=list)
+    probe_errors: list = field(default_factory=list)   # (pocket, dx, dy) of touches that found nothing (floors past the bound)
 
 
 class Job:
@@ -85,9 +88,15 @@ class Job:
 
     # ---- one touch -----------------------------------------------------------------------------------------------
     def touch(self, pid: int, dx: float, dy: float) -> float | None:
-        """One CAL_TOUCH; None when the point is beyond the reach (E_BAD_PARAMETER: the job just skips it)."""
+        """One CAL_TOUCH; None when the point is beyond the reach (E_BAD_PARAMETER: the job just skips it) or the probe
+        failed, -inf (Klipper's "No trigger": a bin so low that its floor is past the touch's bound; ICD-03 section 3 b
+        wants a HOME after it, so the job homes and reads it as "the floor, or lower")."""
         try:
             z = self.t.cal_touch(pid, dx, dy)
+        except T.KlipperError:
+            self.rec.probe_errors.append((pid, dx, dy))
+            self.t.home()
+            return -math.inf              # nothing within the bound: deeper than the floor the bound allows for
         except T.MotionError as e:
             if e.code == "E_BAD_PARAMETER":
                 return None
@@ -103,14 +112,16 @@ class Job:
         raise CalibrationStopped(pid, "no land within the reach")
 
     @staticmethod
-    def kind(z: float, top: float) -> str:
-        if z < top - LEAD_H - 1.0:
+    def kind(z: float, top: float, floor: float | None = None) -> str:
+        """floor, slope or land. Against the pocket's own touched floor where there is one (a steep or shallow lead-in
+        moves the slope's foot; the floor is 33 mm below it), else 1 mm under the drawn slope's foot."""
+        if z < (floor + 1.0 if floor is not None else top - LEAD_H - 1.0):
             return "floor"
         if z > top - 0.2:
             return "land"
         return "slope"
 
-    def edge(self, pid: int, axis: str, side: int, top: float) -> float | None:
+    def edge(self, pid: int, axis: str, side: int, top: float, floor: float | None = None) -> float | None:
         """Where, from the drawn centre along `axis`, the lip meets this wall REF_BELOW_TOP under the wall top. None if
         the wall is out of reach or no slope was found."""
         def at(s):
@@ -124,7 +135,7 @@ class Job:
             z = at(s)
             if z is None:
                 return None
-            k = self.kind(z, top)
+            k = self.kind(z, top, floor)
             if k == "slope":
                 first = (s, z)
                 break
@@ -135,10 +146,10 @@ class Job:
         up = (z1 - (top - LEAD_H)) / LEAD_H
         s2 = s1 - side * PAIR if up > 0.5 else s1 + side * PAIR
         z2 = at(s2)
-        if z2 is None or self.kind(z2, top) != "slope":
+        if z2 is None or self.kind(z2, top, floor) != "slope":
             s2 = s1 + (s1 - s2)
             z2 = at(s2)
-            if z2 is None or self.kind(z2, top) != "slope":
+            if z2 is None or self.kind(z2, top, floor) != "slope":
                 return None
         if abs(z2 - z1) < 1e-6:
             return None
@@ -155,8 +166,10 @@ class Job:
     def walls(self, pid: int) -> dict:
         top = self.land(pid)
         self.rec.tops[pid] = top
-        self.rec.floors[pid] = self.touch(pid, 0.0, 0.0)
-        found = {(a, s): self.edge(pid, a, s, top) for a in ("x", "y") for s in (-1, 1)}
+        floor = self.touch(pid, 0.0, 0.0)
+        floor = None if floor is None or math.isinf(floor) else floor
+        self.rec.floors[pid] = floor
+        found = {(a, s): self.edge(pid, a, s, top, floor) for a in ("x", "y") for s in (-1, 1)}
         self.rec.walls[pid] = found
         return found
 
@@ -293,3 +306,38 @@ def errors(twin: T.Twin, rec: Record) -> dict:
         mx, my = twin.misplaced.get(p, (0.0, 0.0))
         out[p] = math.hypot(dx - mx, dy - my)
     return out
+
+
+# ---- the tables quoted in finding T-0131 ----------------------------------------------------------------------------
+def main(seeds: int = 50) -> None:
+    """`python3 simulation/twin/calibrate.py`: the method on `seeds` built walls per case (test_calibration.py's cases)."""
+    from test_calibration import SWEEPS
+
+    print(f"{'case':<36} {'runs':>4} {'stops':>5} {'median':>7} {'p95':>6} {'max':>6} {'station':>7} {'touches':>7} {'min':>5} {'no trigger':>10}")
+    for case, (errors, noise) in SWEEPS.items():
+        worst, station, touches, minutes, stops, missed = [], [], [], [], 0, 0
+        for seed in range(seeds):
+            t = T.Twin(layout=P.ENCLOSED_LAYOUT, build=errors, build_seed=seed,
+                       params=P.Params(faults=P.FaultRates(), touch_noise_mm=noise, place_error_mm=0.0, seed=seed))
+            try:
+                rec = calibrate(t)
+            except CalibrationStopped:
+                stops += 1
+                continue
+            e = errors_of(t, rec)
+            st = t.layout.station[0]
+            worst.append(max(v for p, v in e.items() if p != st))
+            station.append(e[st])
+            missed += len(rec.probe_errors)
+            touches.append(rec.touches)
+            minutes.append(t.clock_s / 60)
+        worst.sort()
+        n = len(worst)
+        print(f"{case:<36} {seeds:4d} {stops:5d} {worst[n // 2]:7.3f} {worst[int(0.95 * (n - 1))]:6.3f} {worst[-1]:6.3f} "
+              f"{max(station):7.2f} {sum(touches) / n:7.0f} {sum(minutes) / n:5.1f} {missed:10d}")
+
+
+errors_of = errors
+
+if __name__ == "__main__":
+    main()
