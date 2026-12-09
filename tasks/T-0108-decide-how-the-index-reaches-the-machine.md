@@ -8,7 +8,7 @@ priority: 2
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-06-vision.md, lanes/vision/findings/T-0108.md]
-claimed_by: R-20261209-0454-worker
+claimed_by: R-20261209-0454-worker-vision
 ---
 
 ## Goal
