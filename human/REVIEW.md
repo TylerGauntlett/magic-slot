@@ -102,7 +102,38 @@ Everything else is for you to look at when you like and override if you disagree
    motor has a place that fits, and everything the starter must hold is shown to fit in its bases (T-0089, merged;
    C-388 to C-392). The rack is drawn in every base (T-0167) and **the joint between bases is drawn (T-0187: pins, a snap latch, the contact seat, the rail in pieces)**; the rest of the redraw is T-0188 to T-0192, then the demo shows a column joining (T-0171).
 
-@@S1@@
+## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
+
+**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
+2026-12-09 at 06:56 UTC, with ten of this run's eleven merges in it (cad build, collision check, page build,
+pictures and deploy green; this run checked the workflow, it did not open the page). The run for the last merge
+(the screen's parts-list lines, which change no shape) was still going when this page was written.
+
+**What changed on the page:** the bases now join with pins, a snap latch and a contact seat, and the track rail
+is two pieces with a leaf between them; the eight bow-tie keys are gone. The blueprint is 148 instances of 72
+parts (was 155: the keys left).
+
+**Where the page is behind the design:**
+
+- It shows one 3 × 2 machine 818 mm wide with a belt along the wall and a 50 mm end cap. Decided: a 2 × 2 starter
+  plus a column, 850 mm wide, the motor riding the cart on the rack, an 82 mm end cap (T-0188 to T-0192; T-0171
+  then shows a column joining). A leftover belt wheel from the old track drive stands 4 mm in the reach motor's
+  path (T-0151). The reach motor's shaft turns as if the old pulley were fitted (T-0201).
+- The photo station is decided but not drawn: no camera, stand or lights in the first bay, and the light strips
+  shown are at old places (T-0061; the strips move after T-0208).
+- The reach motor's mount is still a box (after T-0203); two bolt heads on its block are not drawn (T-0202).
+- It shows trays that pop out, flush with the bins. Decided: trays held by a magnet, with a lip 4 mm proud
+  (T-0182 draws them).
+- The 24 V plug, the Pi, the pump, the valve, the board, the converter and the vacuum sensor stand at old places;
+  their new ones are decided and drawn by T-0183, workable now.
+- The head's cup, fitting, switch and spring are not on it (demo, proposed).
+- The screen is drawn but described as absent, with one false warning about its cable (T-0145). The back covers
+  are still labelled "Bin back panel" and no cover is shown coming off (T-0151, T-0152). Most bought parts are
+  still plain boxes, and several drawn parts point at old parts-list lines (T-0134).
+
+**Collision check:** green with the base joint in it, on `[assumed]` sizes and on the machine as drawn, not as
+decided. Bought parts are not yet obstacles (T-0135).
+
 ## 2. Lane reports
 
 Each lane's headline design, in `lanes/<lane>/RECORD.md`. A tick from you in `human/GATES.md` completes a lane; no
