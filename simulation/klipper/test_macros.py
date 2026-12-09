@@ -499,6 +499,7 @@ def test_home_is_safe_from_any_position_after_a_power_cut():
         m.power_cut()
         if down:
             m.err["z"] -= rng.uniform(0, 0.5)          # the lift may sink up to 0.5 mm unpowered (TH-P11)
+        m.service_measures = False                      # HOME alone: where it leaves the head
         m.send("HOME")                                  # raises Crash if any move breaks a rule
         assert max(abs(v) for v in m.err.values()) < 1e-9, "after HOME the firmware knows where it is"
         assert (m.phys("x"), m.phys("y"), m.phys("z")) == (0.0, 0.0, -1.0) and m.c["at"] == 1
