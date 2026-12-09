@@ -3,7 +3,7 @@ id: T-0107
 title: Harden the restored run lock: tests in CI, a live synthesizer is never called stale, leftovers cleared
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 depends_on: []
 needs: none
