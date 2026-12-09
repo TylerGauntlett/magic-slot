@@ -3,13 +3,13 @@ id: T-0119
 title: Print what changed in the parts lists between two commits, and mark the lines Tyler owns
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/findings/T-0119.md]
-claimed_by:
+claimed_by: R-20261209-0502-worker
 ---
 
 ## Goal
