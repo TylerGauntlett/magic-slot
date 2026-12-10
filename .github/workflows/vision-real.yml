@@ -10,10 +10,12 @@ name: vision real
 #     and is cached under its own key, so the image cache is not rebuilt
 on:
   pull_request:
-    paths: ["software/recognition/**", "simulation/camera/**", ".github/workflows/vision-real.yml"]
+    paths: ["software/recognition/**", "simulation/camera/**", "docs/interfaces/ICD-06-vision.md",
+            ".github/workflows/vision-real.yml"]
   push:
     branches: [main]
-    paths: ["software/recognition/**", "simulation/camera/**", ".github/workflows/vision-real.yml"]
+    paths: ["software/recognition/**", "simulation/camera/**", "docs/interfaces/ICD-06-vision.md",
+            ".github/workflows/vision-real.yml"]
   workflow_dispatch:
 permissions:
   contents: read

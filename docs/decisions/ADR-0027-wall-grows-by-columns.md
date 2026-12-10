@@ -8,7 +8,7 @@ fixed **joint frame** shows across the top and down the back at every column's r
 **pinion on a motor that rides the cart**, not a belt; one starter serves a wall of **at most four columns**; the end cap is **82 mm wide** (Amendment 1; was 50), so the machine is 634, 850 or 1,066 mm wide.
 The fits, tooth form, latch and contact part are incremental.
 
-Run: R-20261205-1825-worker (T-0155). **Amended by T-0166 (R-20261205-2328-worker): see "Amendment 1" at the end; the track motor, the end cap's width and the outside widths changed.** Amends ADR-0003 (track drive), ADR-0015 (the note "no rail per bin") and
+Run: R-20261205-1825-worker (T-0155). **Amended by T-0166 (R-20261205-2328-worker): see "Amendment 1" at the end; the track motor, the end cap's width and the outside widths changed.** Track motor axis corrected to y 203.62 by T-0189 (Amendment 1 and section 1, in place). Amends ADR-0003 (track drive), ADR-0015 (the note "no rail per bin") and
 ADR-0016 ("Growing the wall", the track row, Amendment 2 parts B3 and B5). Nothing here is measured or drawn.
 Frame: ADR-0016's bin frame (x from the first bin's left edge, y from the front of the pocket block, z from the
 underside of the bottom bins). `N` is the number of bin columns; the starter is `N = 2`, the MVP `N = 3`.
@@ -71,12 +71,12 @@ first". That is where we are. Against ADR-0003's three objections to a printed r
 | A second source | McMaster 2664N485: module 1, **30 teeth**, 5 mm bore, brass, 6 mm face, set screw, $27.89, in stock. Not a drop-in: the motor moves 5 mm and steps per mm change | [verified: https://www.mcmaster.com/product/2664N485/, 2026-12-05] |
 | A plastic pinion (kinder to the rack) | RS PRO 521-7506, acetal, module 1, 20 teeth, 5 mm bore, 6 mm face, £5.84: sold from the UK | [verified: https://uk.rs-online.com/web/p/spur-gears/5217506?gb=s, 2026-12-05] |
 | Rack | Printed in one piece with the base floor: a curb along the trough (about 16 mm high as first written; **13 mm, Amendment 1, row "Rack curb" below**), teeth on its rear face, tooth form in the print's flat plane (no overhang). 69 teeth, face 10 mm | [assumed]; `cad` |
-| Motor | **Amendment 1:** a 39 mm NEMA 17, StepperOnline 17HS15-1504S1 (45 N cm, 1.5 A, shaft 24 mm, 280 g; $9.13, 52 in stock in China, no US price shown), upright on the cart, **shaft down**, beyond the reach motor on the cap side: axis 85.85 mm from the mast centre at y 203, body z −42 to −3. S-026 (48 mm body + 24 mm shaft = 72 mm) cannot stand upright in the 66 mm under the bins, and the rack can only be reached from under them | [verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05]; place [derived], `lanes/mech/section_check.py` |
+| Motor | **Amendment 1:** a 39 mm NEMA 17, StepperOnline 17HS15-1504S1 (45 N cm, 1.5 A, shaft 24 mm, 280 g; $9.13, 52 in stock in China, no US price shown), upright on the cart, **shaft down**, beyond the reach motor on the cap side: axis 85.85 mm from the mast centre at **y 203.62** (T-0189: the rack's pitch line 193 + the pinion's pitch radius 10 + 0.62 to open the 0.45 mm of backlash; was 203, which gives none), body z −42 to −3. S-026 (48 mm body + 24 mm shaft = 72 mm) cannot stand upright in the 66 mm under the bins, and the rack can only be reached from under them | [verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05]; place [derived], `lanes/mech/section_check.py` |
 | Rack curb | **Amendment 1:** y 180 to tooth tips at 194, 13 mm high (z −67 to −54): in front of the corridor, 2.35 mm from the lift motor's sweep | [derived] |
 | Tower and cap width | **Amendment 1: tower unchanged at 120 mm; the cap grows from 50 to 82 mm** and carries a 22-tooth rack stub, because the motor stands 107 mm from the mast centre and the pinion is 56 mm past the last face at the striker | [derived from assumed] |
 | Travel per motor turn | 20 × 3.1304 = 62.61 mm: 51.1 microsteps per mm, **0.020 mm a microstep** (belt: 0.0125) | [derived] |
 | Force at stall | **Amendment 1:** 0.45 N m on a 10 mm radius: 45 N (belt: 93 N). Moving 2.8 kg at the configured 1 m/s² against 3 N of drag `[assumed]` needs 5.8 N; 13.5 N is there at 0.3 of holding torque, 2.3 times | [derived; motor verified above; mass and drag assumed] |
-| Pinion to rack distance | Set by the rail in its saddles against the curb on the same base: ±0.2 mm `[assumed]`, which moves backlash by ±0.15 mm. **Amendment 1:** the motor is 86 mm out from the cart, so wheel play and the mount add ±0.14 mm: ±0.34 mm in all, backlash 0.20 to 0.70 mm around a drawn 0.45 (not 0.25), so that a seam 0.15 mm out cannot bind. If B-006 shows that is too much, the motor goes on a sprung pivot | [derived from assumed] |
+| Pinion to rack distance | Set by the rail in its saddles against the curb on the same base: ±0.2 mm `[assumed]`, which moves backlash by ±0.15 mm. **Amendment 1:** the motor is 86 mm out from the cart, so wheel play and the mount add ±0.14 mm: ±0.34 mm in all, backlash 0.20 to 0.70 mm around a drawn 0.45 (not 0.25), so that a seam 0.15 mm out cannot bind. **The 0.45 is drawn in the centre distance, not the teeth** (T-0189): the rack's teeth are full size and the axis stands 0.45 / (2 tan 20°) = 0.62 mm back from one pitch radius, at y 203.62; the pinion's tips are then 0.87 mm off the rack's roots (0.53 at the closest centre distance). If B-006 shows that is too much, the motor goes on a sprung pivot | [derived from assumed] |
 | What leaves the design | The track belt (about 1.6 m), its pulley, the idler in the cap, the track motor's seat in the tower base, belt tensioning | none of them has a register row yet |
 
 ## 2. The rails
@@ -150,7 +150,7 @@ about 250 × 205 mm, about 20 mm wide `[assumed]`.
 
 | Member | Does | Figure | Tag |
 | --- | --- | --- | --- |
-| Strut, in the lids' 5 mm thickness (z 200 to 205), from a hook over the top bin's front to the rail | Takes the mast's backward push (**1.93 to 3.14 N**: the NEMA 11 reach, the track motor riding the cart at y 203 and the reach's acceleration; Amendment 2, was 1.7 to 2.65) in tension to the bin fronts | The bin fronts give 38.9 µm/N as drawn without webs; with ADR-0016's land webs (5.5 times stiffer) and doubled for creep, **14.1 µm/N: 12.8 µm at the cup for the 0.92 N working change (Amendment 1; 7.7 for the 0.73 N first assumed), against 30 (Amendment 2's one give rule)** | [derived from assumed]. The clip joint and the lintel are not in that figure: **B-005 measures them** |
+| Strut, in the lids' 5 mm thickness (z 200 to 205), from a hook over the top bin's front to the rail | Takes the mast's backward push (**1.94 to 3.15 N**: the NEMA 11 reach, the track motor riding the cart at y 203.62 and the reach's acceleration; Amendment 2, was 1.7 to 2.65; 1.93 to 3.14 at the axis's earlier y 203) in tension to the bin fronts | The bin fronts give 38.9 µm/N as drawn without webs; with ADR-0016's land webs (5.5 times stiffer) and doubled for creep, **14.1 µm/N: 12.8 µm at the cup for the 0.92 N working change (Amendment 1; 7.7 for the 0.73 N first assumed), against 30 (Amendment 2's one give rule)** | [derived from assumed]. The clip joint and the lintel are not in that figure: **B-005 measures them** |
 | Rib under the strut's rear end, in the top slot of both rail ends, with a snap | Holds the two rail ends in line and up | the wedge rib above | [assumed] |
 | Post, standing on the base's rear wall | Carries the weight: about 0.1 kg of rail, the rear edges of two lids, and whatever is put on top | **Amendment 1: 20 × 6 mm, y 241 to 247, so 3 mm proud of the back covers.** It buckles at 133 N with the creep modulus, 2.5 times 5 kg on top; a plain 3 mm strip would carry 17 N | [derived from assumed] `section_check.py` |
 | What breaks it | The clip joint and lintel giving more than 13 µm/N on top of the necks; a lid load the post cannot carry | — | — |
@@ -339,7 +339,7 @@ used for the track at all.**
 | Constraint | Figure | Tag |
 | --- | --- | --- |
 | The rack must be in front of the corridor | The lift motor rides the cart at y 196.35 to 238.65 from z −64, 3 mm over the floor, along every base; the drop bracket, mast foot and cart plate fill the rest of the corridor to 2 mm from the rear wall. A fixed rack fits only between the saddles (y 177) and y 194.35 | [derived: `cad/parts/retriever_envelope.py`] |
-| So the pinion's axis is at y 203.35 or less | and any NEMA 17 on it reaches forward to y 182, under the rear pocket row | [derived] |
+| So the rack's tips are at y 194.35 or less, and the pinion's axis at 203.35 or less **plus the backlash's opening** (T-0189: the bound is on the fixed rack, not the riding axis; at 0.45 mm of backlash the axis is 203.62, inside 203.97) | and any NEMA 17 on it reaches forward to y 182.5, under the rear pocket row | [derived] |
 | Under the bins there is 66 mm | S-026 is 48 + 24 = 72 mm, shaft up or down. Growing the cap (old clause 5) would not have helped | [verified: register S-026]; [derived] |
 | Beside the cart plate the reach motor comes down to z −21.2 | 42.8 mm is left under it: no NEMA 17 with a 24 mm shaft fits there either | [derived: Amendment 3 of ADR-0016] |
 
@@ -408,8 +408,8 @@ T-0167); whether 45 N cm is enough is `[assumed]` until B-002 stage 2 and B-006.
 5. **One give rule** for the top rail, mast and beam (ADR-0016 Amendment 2, ruling T-0164): the repeatable part of a
    give may use all of TH-H2, its scatter half. The joint frame's checks now use it: 13.9 µm against 30, 0.9 µm
    against 15 (were both held to 15).
-6. **The follower's load** with the track motor riding the cart at y 203, 38 mm behind the track rail: **1.93 to
-   3.14 N**, always backward (+0.52 N; was 1.41 to 2.63 with the NEMA 11 and no track motor). The working change is
+6. **The follower's load** with the track motor riding the cart at y 203.62 (T-0189), 38.6 mm behind the track rail: **1.94 to
+   3.15 N** (1.93 to 3.14 N at the axis's earlier y 203), always backward (+0.52 N; was 1.41 to 2.63 with the NEMA 11 and no track motor). The working change is
    unchanged, so no give figure moves.
 
 **Revisit if:** B-006 or B-002 shows the D2F trips at more than 0.25 N or the leaf prints weaker than 20 MPa across its

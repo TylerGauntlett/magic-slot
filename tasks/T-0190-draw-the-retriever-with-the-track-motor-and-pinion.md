@@ -40,3 +40,8 @@ Created by R-20261206-0922-synth (2026-12-06).
 ## Amendment (R-20261209-0410-synth, 2026-12-09)
 
 - **T-0168 has merged:** the reach guide, NEMA 11, pulley, idlers and belt are drawn and the reach envelope replaced (`retriever_envelope` is 129.35 × 220.88 × 90). Build on it. The root block's plate bolts and the lift plate against the cart plate are T-0202 (cad) and T-0203 (mech).
+
+## Amended by R-20261210-1827-synth (2026-12-10)
+
+- T-0189 (merged) put the track motor's axis at Y_bin 203.62 in ICD-01 section 6 and `lanes/mech/section_check.py` (`S.TM_Y`). Draw the motor there. `cad/parts/_rack.py` lines 11 to 14 compute their own `AXIS_Y_FOR_BACKLASH` and the docstring still says ICD-01 has 203: read `S.TM_Y` instead and correct the docstring. `cad/parts/mast_cap.py:5` quotes a follower load of "1.98 to 3.14 N"; mech's figure is 1.94 to 3.15 N.
+- T-0183 (merged) left the PETG floor patch of bin 1 over the parked track motor (RK-11) undrawn; it is a bin piece. Draw it here if it fits the session, or propose it as a child task.

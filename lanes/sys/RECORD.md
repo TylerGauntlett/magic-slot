@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261210-2205-synth, 2026-12-10).** Merged: T-0199. Every workflow's `paths` filter was audited against the files its steps read (25 workflows; ten filters widened) and `lanes/sys/check_trigger_paths.py` now fails the `board` check on a pull request whose tests read a file outside their workflow's filter. Review got six kinds of read past it (T-0250, with an audit of which checks are required). No headline changed. Calls C-941 to C-946.
+
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 

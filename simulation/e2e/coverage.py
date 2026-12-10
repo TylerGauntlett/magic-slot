@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """What the end-to-end suite exercises of each interface document (T-0176). Writes `COVERAGE.md`.
 
-    python3 simulation/e2e/coverage.py            # runs the suite once (about 15 s) and rewrites COVERAGE.md
+    python3 simulation/e2e/coverage.py            # runs the suite once (about a minute) and rewrites COVERAGE.md
     python3 simulation/e2e/coverage.py --check    # the same, but fails if COVERAGE.md is not what it would write
 
 It runs `pytest simulation/e2e` in-process with a plugin that watches, per test, without changing what runs:
 
 * every ICD-03 command the twin received (class-level wrappers on `Twin`), its parameters and how it ended,
-  classified as the service classifies it (`motion.classify`): ok, an `E_` refusal, a Klipper error, no answer;
+  classified as the service classifies it (`motion.classify`): ok, an `E_` refusal, a Klipper error, no answer. A
+  refusal acted out by `fail_next` is kept apart from one the twin's own checks made (only those are compared with
+  Klipper in the replay); a failed HOME is `home_failed`, as the service files it; PARK run by the twin's own idle
+  timeout is not a command and is not counted (T-0195). CI runs the suite only through this script, so its streams
+  are the ones replayed;
 * every status and sensor read through the service's `motion.Link` (ICD-03 section 2, ICD-02);
 * the service's public calls (`Machine.intake`, `retrieve`, `jam_cleared`, …): the functions ICD-04's endpoints
   would call; and its state-machine transitions, `FAULT` causes and recoveries;
@@ -52,6 +56,7 @@ class Collector:
         self.cur = "?"
         self.worlds: list = []
         self.outcomes: dict[str, str] = {}
+        self.firmware_own = 0          # > 0 while the twin's idle timeout runs PARK itself (not a command anyone sent)
 
     def hit(self, key: str) -> None:
         self.facts[key].add(self.cur)
@@ -64,28 +69,49 @@ class Collector:
             real = getattr(twin_mod.Twin, name)
 
             def wrapped(self_, *args, __real=real, __name=name, **kwargs):
+                if col.firmware_own:                    # machine.cfg's [idle_timeout] parking: no command was sent
+                    return __real(self_, *args, **kwargs)
+                params = []                             # counted only for a command carried out (T-0195)
                 if __name == "touch":
                     bound = col_sig(__real, self_, args, kwargs)
                     if bound.get("samples", 1) != 1:
-                        col.hit("param:TOUCH:SAMPLES")
+                        params.append("param:TOUCH:SAMPLES")
                     if bound.get("expect") is not None:
-                        col.hit("param:TOUCH:EXPECT")
+                        params.append("param:TOUCH:EXPECT")
                 if __name == "goto_pocket" and args:
                     p = self_.pockets.get(args[0])
                     if p is not None:
                         col.hit(f"role:{'tray:' + p.role if p.tray else p.role}")
+                queued = len(self_._fail.get(__name, []))
                 try:
                     out = __real(self_, *args, **kwargs)
                 except BaseException as err:
                     kind = motion.classify(err)
                     if isinstance(err, twin_mod.FirmwareShutdown):
                         kind = "shutdown"
+                    elif __name == "home" and isinstance(err, twin_mod.KlipperError):
+                        kind = "home_failed"            # the service files it so (motion.HomeFailed), whatever the phrase
+                    injected = len(self_._fail.get(__name, [])) < queued
+                    if kind.startswith("refused:") and injected:
+                        kind = "injected:" + kind       # fail_next acts a refusal out before the twin's own checks (T-0195)
                     col.hit(f"cmd:{__name}:{kind}")
                     col.hit(f"answer:{kind}")
                     raise
                 col.hit(f"cmd:{__name}:ok")
+                for key in params:
+                    col.hit(key)
                 return out
             setattr(twin_mod.Twin, name, functools.wraps(real)(wrapped))
+
+        real_wait = twin_mod.Twin.wait
+
+        def wait(self_, *args, **kwargs):
+            col.firmware_own += 1
+            try:
+                return real_wait(self_, *args, **kwargs)
+            finally:
+                col.firmware_own -= 1
+        twin_mod.Twin.wait = functools.wraps(real_wait)(wait)
 
         real_get = motion.Link.__getattr__
 
@@ -133,6 +159,8 @@ class Collector:
         self.hit(f"numbering:{t.wall.numbering}")
         if t.misplaced:
             self.hit("misplaced")
+        if t.carry_track_ys:
+            self.hit("rule:carried")
         for kind, *_ in t.events:
             self.hit(f"event:{kind}")
         for prev, signal, state in m.trace:
@@ -176,6 +204,18 @@ def startswith(prefix):
     return lambda f: set().union(*(v for k, v in f.items() if k.startswith(prefix)))
 
 
+def klipper_tests() -> dict[str, str]:
+    """Where the firmware's own refusals are tested without the twin: `refuse.gcode` (run.sh) and `test_macros.py`."""
+    files = [ROOT / "simulation" / "klipper" / f for f in ("refuse.gcode", "test_macros.py")]
+    out = {}
+    for name in motion.ERROR_NAMES:
+        hits = [f"`{f.relative_to(ROOT)}`" for f in files if f.exists() and name in f.read_text()]
+        if hits:
+            out[name] = "Klipper only: " + ", ".join(hits)
+    return out
+
+
+KLIPPER_TESTS = klipper_tests()
 UNIT_TESTS = sorted((ROOT / "software" / "service").glob("test_*.py")) + sorted((ROOT / "simulation" / "twin").glob("test_*.py"))
 
 
@@ -208,19 +248,25 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("Tray seated switches read (Pi GPIO 17 / 27 / 22)", any_of("read:tray_seated"), ""),
         ("A tray opened and closed by a person", any_of("api:tray_opened"), ""),
         ("The cover loop (`^PA0`, read by Klipper)", any_of("read:cover_closed"), "in `machine.cfg` and ICD-03 (T-0169), not in the twin (proposed, finding T-0169)"),
-        ("The wall-end switch (`^!PA1`, `MEASURE_WALL`)", any_of("cmd:measure_wall:ok"), "the service does not send `MEASURE_WALL` yet (T-0170)"),
+        ("The wall-end switch (`^PA1`, normally closed, `MEASURE_WALL`)", any_of("cmd:measure_wall:ok"), ""),
+        ("No striker found: the end cap off (`MEASURE_WALL` refused `E_WALL_COUNT`)", any_of("cmd:measure_wall:refused:E_WALL_COUNT"), ""),
         ("A sensor read that raises (`sensor_failed`)", any_of("fault:sensor_failed"), unit_tests("sensor_failed")),
     ])
     r3 = []
     for n in twin_mod.COMMANDS:
         note = {"tray_release": "going away (ADR-0016 Amendment 4, T-0165)",
-                "measure_wall": "the service does not send it yet (T-0170)"}.get(n, "")
+                "park": "the twin's own idle-timeout park is not counted",
+                "cal_touch": "the service has no calibration job yet; in the replay and sweep: T-0216",
+                "set_level_offset": "the service has no calibration job yet; in the replay and sweep: T-0216"}.get(n, "")
         r3.append((f"`{n.upper()}` carried out", cmd(n), note))
-    r3 += [("`TOUCH SAMPLES=n`", any_of("param:TOUCH:SAMPLES"), "the service never sends it (`pickplace._read_touch`); TH-H2's 0.030 to 0.050 mm band needs it"),
-           ("`TOUCH EXPECT=z`", any_of("param:TOUCH:EXPECT"), "the service never sends it (`pickplace._read_touch`, T-0137)")]
-    for name in motion.ERROR_NAMES:                       # the service never sends a command the firmware should refuse
-        r3.append((f"Refusal `{name}` (section 3 a)", any_of(f"answer:refused:{name}"),
-                   "reached only when injected (twin `fail_next`); " + unit_tests(name)))
+    r3 += [("`TOUCH SAMPLES=n` carried out", any_of("param:TOUCH:SAMPLES"), "refused only (`SAMPLES=0`); the service never sends it (`pickplace._read_touch`); TH-H2's 0.030 to 0.050 mm band needs it"),
+           ("`TOUCH EXPECT=z` carried out", any_of("param:TOUCH:EXPECT"), "refused only (above the head); the service never sends it (`pickplace._read_touch`, T-0137)")]
+    elsewhere = {"E_REACH_LIMIT": "not in the twin (`twin.FIRMWARE_ONLY_ERRORS`: no command the service sends can ask for the extra reach)",
+                 "E_COVER_OPEN": "not in the twin (`twin.FIRMWARE_ONLY_ERRORS`: the cover loop is not modelled)"}
+    for name in motion.ERROR_NAMES:                       # the twin's own check refused it, so the replay compares Klipper's (T-0195)
+        note = elsewhere.get(name, "") + ("; " if name in elsewhere else "") + KLIPPER_TESTS.get(name, "")
+        r3.append((f"Refusal `{name}` (section 3 a) by the twin's own check, Klipper's compared in the replay", any_of(f"answer:refused:{name}"),
+                   (note.strip("; ") or unit_tests(name))))
     phrase = {v: k for k, v in motion.KLIPPER_PHRASES.items()}
     for kind in sorted(set(motion.KLIPPER_PHRASES.values()) | {"home_failed"}):
         r3.append((f"Klipper error `{kind}` (section 3 b)", any_of(f"answer:{kind}"), unit_tests(kind) or unit_tests(phrase.get(kind, kind))))
@@ -231,9 +277,13 @@ def icd_rows() -> dict[str, tuple[str, list]]:
            ("Power cut with a card on the cup", any_of("event:power_loss"), ""),
            ("`firmware_restart`", any_of("event:firmware_restart"), unit_tests("firmware_restart")),
            ("The idle timeout releases the motors (section 4)", any_of("event:idle_off"), ""),
+           ("Carried-card travel rule: the cup at or behind the line on every track or lift move with the pump on "
+            "(ADR-0016 Amendment 1; asserted by `settled`)", any_of("rule:carried"), ""),
            ("Status read `homed`", any_of("read:homed"), ""),
            ("Status read firmware state (`/printer/info`)", any_of("read:state"), ""),
-           ("Status read `_CC.touch_z` (`last_probe_z`)", any_of("read:last_probe_z"), "")]
+           ("Status read `_CC.touch_z` (`last_probe_z`)", any_of("read:last_probe_z"), ""),
+           ("Status read `_CC.wall_columns` (`wall_columns`, T-0235)", any_of("read:wall_columns"),
+            "the twin does not serve it yet: `motion._twin_wall_columns` reads it from the twin's events (finding T-0235)")]
     rows["ICD-03 motion"] = ("Commands, parameters, errors, rules; the commands also go through real Klipper in T-0175's replay.", r3)
     rows["ICD-04 service API"] = ("Not driven through HTTP, by design (finding T-0154: ICD-04 is held by its own contract test, T-0150). "
                                   "Each row is the service function an endpoint would call.", [

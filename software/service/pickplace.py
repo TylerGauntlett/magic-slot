@@ -141,6 +141,7 @@ class Machine:
         self.twin = motion.Link(twin)                            # no answer to a command is a LinkError, never a raw exception (T-0149)
         self.db = db or catalog.new_db(twin.pockets.values())
         self.db.executescript(SERVICE_DDL)
+        self._migrate()
         role = lambda r: [p.pocket_id for p in twin.pockets.values() if p.role == r]
         self.input, self.output, self.reject = role("input")[0], role("output")[0], role("reject")[0]
         self.scratch = role("scratch")
@@ -362,8 +363,8 @@ class Machine:
     def stop(self) -> None:
         """Stop now (ICD-04 `POST /stop`): Moonraker's emergency stop (ICD-03 section 3 c), so pump, valve and lights go
         off and a carried card drops. Always accepted. Waiting (`IDLE`, a tray open, a prompt, `FAULT`) it ends in
-        `FAULT` (`stopped`) at once; in a cycle, the cycle's next command is refused by the stopped firmware and
-        recovery ends in `FAULT` (`stopped`). `fault_cleared` restarts the firmware, homes and runs recovery from the
+        `FAULT` (`stopped`) at once; in a cycle or in any recovery, the next command is refused by the stopped firmware
+        and recovery ends in `FAULT` (`stopped`) without restarting it (T-0235). `fault_cleared` restarts the firmware, homes and runs recovery from the
         journal, which finds the dropped card as after a power cut (STATE_MACHINE.md section 7)."""
         self.stopping = True
         try:
@@ -444,12 +445,22 @@ class Machine:
             return
         self._go("IDLE", "wall_counted")
 
+    def _count_kept(self) -> bool:
+        """Whether the service's count still stands: it does only while the firmware has one too. `_CC.wall_columns`
+        (ICD-03 section 2) reads 0 after any firmware restart and after the cover loop opens, however the service
+        learned of it or whether it learned at all: a restart reported as a dropped link, or one while the service sat
+        idle (T-0235). Then the service forgets its count. A read with no answer raises the `LinkError` as it is."""
+        if self.wall_known and not self.twin.wall_columns:
+            self.wall_known = False
+        return self.wall_known
+
     def _wall_before_move(self, pockets=()) -> None:
         """Recovery, homed, about to move to a pocket: count first if the count was forgotten (a firmware restart,
-        T-0233), since the firmware holds an unmeasured wall to the starter (ICD-03 section 1, T-0223). Raises
-        `WallUncounted` if it cannot be counted, or if one of `pockets` is now in a column that is `absent` or
-        `uncalibrated` (the wall changed while the power was off): either way a person must look."""
-        if not self.wall_known:
+        T-0233, T-0235: read from the firmware, `_count_kept`), since the firmware holds an unmeasured wall to the
+        starter (ICD-03 section 1, T-0223). Raises `WallUncounted` if it cannot be counted, or if one of `pockets` is now
+        in a column that is `absent` or `uncalibrated` (the wall changed while the power was off): either way a person
+        must look."""
+        if not self._count_kept():
             self._measure_wall()
         gone = sorted(p for p in pockets if p is not None and p in self.unusable)
         if gone:
@@ -593,8 +604,16 @@ class Machine:
         raise ValueError(f"no answer {choice!r}")
 
     def wall_status(self) -> dict:
-        """ICD-04 `/status` `wall`."""
-        out = wall.capacity(self.db, self.wall_travel, self.wall_known)
+        """ICD-04 `/status` `wall`. `counted` is false as soon as the firmware reads no count (`_CC.wall_columns` 0: it
+        restarted, T-0235), even before the next cycle makes the service forget its own; a read with no answer reports
+        the service's own. Changes nothing."""
+        known = self.wall_known
+        if known:
+            try:
+                known = bool(self.twin.wall_columns)
+            except motion.LinkError:
+                pass
+        out = wall.capacity(self.db, self.wall_travel, known)
         notice = self.wall_notice or {}
         out["ask_which"] = notice.get("ask_which", []) if any(s == "absent" for s in wall.states(self.db).values()) else []
         return out
@@ -635,6 +654,11 @@ class Machine:
             self._go("TRAY_OPEN", "tray_open")
         if self.state != "IDLE":
             raise Stop("tray_open" if self.state == "TRAY_OPEN" else "busy")
+        try:
+            self._count_kept()                                   # the firmware restarted while we waited (T-0235)
+        except motion.LinkError as err:
+            self._no_answer(err)
+            raise Stop("fault", src)
         if not self.wall_known:                                  # not counted since the cover loop opened, a restart
             self.count_wall(job_id)                              # that ended with a prompt, or a fault: count first
             if self.state != "IDLE":
@@ -844,20 +868,44 @@ class Machine:
         self.db.executemany("INSERT INTO ident_candidate (ident_seq, rank, scryfall_id) VALUES (?, ?, ?)",
                             [(seq, rank, other) for rank, other in enumerate(ids)])
 
+    def _migrate(self) -> None:
+        """`CREATE TABLE IF NOT EXISTS` adds no column to a table that is already there: a database made before T-0085
+        has a `service_inflight` without `candidates` (T-0193). Add what ICD-05 has and the table lacks."""
+        have = {r[1] for r in self.db.execute("PRAGMA table_info(service_inflight)")}
+        if "candidates" not in have:
+            with self.db:
+                self.db.execute("ALTER TABLE service_inflight ADD COLUMN candidates TEXT")
+
     @staticmethod
     def _options(printing, candidates) -> list[str]:
         """The printings a reading allows: the candidate list of a `name_only` reading, else the one printing."""
         return json.loads(candidates) if candidates else [printing]
 
+    def _match(self, ids: list[str], rows_sql: str, params: tuple, order: str):
+        """The best catalogued card a reading allowing `ids` (best first) can be, among `rows_sql`'s rows (a SELECT with
+        a `card_id` column). A card may be any of its `card_option` printings (ICD-05 3.4, T-0193: a `name_only` card is
+        any of its candidates, not only its best guess). Lowest score first, the score being the smallest sum of the two
+        ranks over the printings they share, then `order` (the rule's own preference). Returns the row or None."""
+        reading = ",".join("(?, ?)" for _ in ids)
+        score = (f"(SELECT MIN(o.rank + r.column2) FROM card_option o JOIN (VALUES {reading}) r ON r.column1 = o.scryfall_id "
+                 "WHERE o.card_id = x.card_id)")
+        flat = tuple(v for rank, i in enumerate(ids) for v in (i, rank))
+        return self.db.execute(f"SELECT * FROM (SELECT x.*, {score} AS score FROM ({rows_sql}) x) "
+                               f"WHERE score IS NOT NULL ORDER BY score, {order} LIMIT 1", flat + tuple(params)).fetchone()
+
     def _missing(self, printing, candidates=None) -> int | None:
-        """A catalogued card of this printing (or, for a `name_only` reading, of any of its candidates) that the machine
-        lost track of (last move: a correction to outside)."""
-        ids = self._options(printing, candidates)
-        row = self.db.execute(
-            "SELECT m.card_id FROM move_log m JOIN card_identity ci ON ci.card_id = m.card_id "
-            f"WHERE ci.scryfall_id IN ({','.join('?' * len(ids))}) AND m.kind = 'correction' AND m.to_pocket IS NULL "
-            "AND m.seq = (SELECT MAX(seq) FROM move_log WHERE card_id = m.card_id) ORDER BY m.seq LIMIT 1", ids).fetchone()
+        """A catalogued card this reading can be (`_match`) that the machine lost track of (ICD-05 `missing`: last
+        move a correction to outside); the oldest of the best-scored."""
+        row = self._match(self._options(printing, candidates), "SELECT card_id, lost_seq FROM missing", (), "lost_seq")
         return row and row[0]
+
+    def _settle(self, card_id, printing, confidence, candidates) -> None:
+        """An `exact` reading of a card already catalogued: a `name_only` card is settled by it (ICD-05 3.4, T-0193);
+        an `exact` card gets nothing new. A `name_only` reading never downgrades anything."""
+        if candidates is None and printing is not None:
+            outcome = self.db.execute("SELECT outcome FROM card_identity WHERE card_id = ?", (card_id,)).fetchone()
+            if outcome and outcome[0] == "name_only":
+                self._ident(card_id, printing, confidence)
 
     def _log(self, ctx: dict, delta: int, measured: float | None = None) -> int:
         """One transaction: the move row, the identification, the destination's new height, the cleared journal.
@@ -877,10 +925,7 @@ class Machine:
                 if printing:                                      # a card the machine lost, then (ICD-05 3.5) the oldest open checkout
                     card_id, how = self._missing(printing, candidates), "found"
                     if card_id is None:
-                        ids = self._options(printing, candidates)
-                        row = self.db.execute("SELECT c.card_id FROM checkout c JOIN card_identity ci ON ci.card_id = c.card_id "
-                                              f"WHERE ci.scryfall_id IN ({','.join('?' * len(ids))}) ORDER BY c.out_seq LIMIT 1",
-                                              ids).fetchone()
+                        row = self._match(self._options(printing, candidates), "SELECT card_id, out_seq FROM checkout", (), "out_seq")
                         card_id, how = row and row[0], "return"
                 if card_id is None:
                     card_id = self._new_card(printing, ctx["confidence"], candidates)
@@ -900,26 +945,25 @@ class Machine:
         """Re-verify: the camera saw `printing` come out of `origin`. Decide which catalog card it is (R5: copies are
         interchangeable). A `name_only` reading matches any of its candidates (ICD-05 3.4)."""
         ids = self._options(printing, candidates)
-        among = ",".join("?" * len(ids))
-        believed = self.db.execute(
-            "SELECT p.card_id, p.position FROM placement p JOIN card_identity ci ON ci.card_id = p.card_id "
-            f"WHERE p.pocket_id = ? AND ci.scryfall_id IN ({among}) ORDER BY p.position DESC LIMIT 1", (origin, *ids)).fetchone()
+        believed = self._match(ids, "SELECT card_id, position FROM placement WHERE pocket_id = ?", (origin,), "position DESC")
         if believed:                                              # 1. the catalog already had it in this pocket
             on_top = believed[0] == self._top(origin)
             self._move(believed[0], "transfer" if on_top else "correction", origin, dst, "reverify", job)
+            self._settle(believed[0], printing, confidence, candidates)
             return believed[0]
         card_id = self._missing(printing, candidates)             # 2. a card the machine had lost
         if card_id is not None:
             self._move(card_id, "correction", None, dst, "found", job)
+            self._settle(card_id, printing, confidence, candidates)
             return card_id
         suspects = [p for p in self.suspect if p not in (origin, dst, *self.scratch)]
         if suspects:                                              # 3. believed to be in another doubtful pocket
             marks = ",".join("?" * len(suspects))
-            row = self.db.execute(
-                f"SELECT p.card_id, p.pocket_id FROM placement p JOIN card_identity ci ON ci.card_id = p.card_id "
-                f"WHERE ci.scryfall_id IN ({among}) AND p.pocket_id IN ({marks}) LIMIT 1", (*ids, *suspects)).fetchone()
+            row = self._match(ids, f"SELECT card_id, pocket_id FROM placement WHERE pocket_id IN ({marks})", tuple(suspects),
+                              "pocket_id")
             if row:
                 self._move(row[0], "correction", row[1], dst, "found", job)
+                self._settle(row[0], printing, confidence, candidates)
                 return row[0]
         card_id = self._new_card(printing, confidence, candidates)  # 4. never catalogued
         self._move(card_id, "intake", None, dst, "found", job)
@@ -1129,7 +1173,7 @@ class Machine:
             expect = base if at_dst else j["src_h0"] - T
         self._clear_journal()
         try:
-            if not self.wall_known:                               # JAMMED found after a firmware restart (T-0233)
+            if not self._count_kept():                            # JAMMED found after a firmware restart (T-0233, T-0235)
                 self._ready()
                 self._wall_before_move()
             measured = self._probe(pocket)
@@ -1195,9 +1239,11 @@ class Machine:
         started recovery, so the count is the same whether recovery began from a cycle, a restart or a person (T-0149).
 
         A firmware that is not `ready` (ICD-03 section 3 c) is read first on every pass (T-0184). With `restart` (a person
-        cleared the fault, or the service has just started) it is restarted once, read until `ready`, and recovery goes on
-        with `HOME` owed; otherwise, or if it shuts down again, `FAULT` (`shutdown`, or `stopped` after Stop now): the
-        card has dropped and a person should look before anything moves."""
+        cleared the fault, or the service has just started) a firmware found down on the first read is restarted, read
+        until `ready`, and recovery goes on with `HOME` owed. A firmware that goes down later in the same recovery (a
+        shutdown, or Stop now pressed while recovery runs) is never restarted: `FAULT` (`shutdown`, or `stopped` after
+        Stop now), the card has dropped and a person should look before anything moves (T-0235). Stop now pressed during
+        recovery's last command, with nothing sent after it to be refused, still ends in `FAULT` (`stopped`)."""
         errors = 0 if err is None else 1
         while True:
             kind = motion.classify(err)
@@ -1206,8 +1252,8 @@ class Machine:
                 return None
             try:
                 down = self._firmware_down()
-                if down and restart:
-                    restart = False                               # once: a second shutdown is a person's to look at
+                if down and restart and not self.stopping:
+                    restart = False
                     self._restart()
                     err, kind, down = None, None, False           # what failed before the restart no longer stands
             except motion.LinkError as again:
@@ -1215,14 +1261,20 @@ class Machine:
                 return None
             except motion.NotReady:
                 down = True
-            if down:
+            restart = False                                       # only a firmware found down as recovery begins is restarted:
+            if down:                                              # one that goes down during it (a shutdown, Stop now) is a
+                                                                  # person's to look at (T-0184 call 1, T-0235)
                 self._fault(self._shutdown_cause())
                 return None
             self.must_home = self.must_home or motion.needs_home(kind)
             if errors >= RECOVER_TRIES and kind not in motion.SWITCH_FAILED and kind != "home_failed":
                 break                                             # the same thing keeps failing: a person must look
             try:
-                return self._recover_steps(choose_dst, kind)
+                result = self._recover_steps(choose_dst, kind)
+                if self.stopping and self.state != "FAULT":       # Stop now came during recovery's last command, after
+                    self._fault("stopped")                        # which nothing more was sent to be refused (T-0235)
+                    return None
+                return result
             except motion.HomeFailed:                             # Klipper switched the motors off: a person must look
                 self._fault("home_failed")
                 return None
@@ -1238,8 +1290,6 @@ class Machine:
 
     def _recover_steps(self, choose_dst, kind: str | None) -> dict | None:
         t, j = self.twin, self._inflight()
-        if kind == "other" and not t.homed:                       # a firmware shutdown or restart: Klipper started again
-            self.wall_known = False                               # from machine.cfg and forgot the count (T-0223, T-0233)
         if kind == "home_failed":
             raise motion.HomeFailed(MotionError(None, "HOME"))
         if kind in motion.SWITCH_FAILED:                          # no EXPECT was sent, so the switch has failed (ICD-03 3 b)

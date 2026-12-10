@@ -208,7 +208,8 @@ jobs:
         run: |
           echo "base=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
           echo "sha=$(echo '${{ github.event.pull_request.head.sha }}' | cut -c1-7)" >> "$GITHUB_OUTPUT"
-          if git diff --quiet HEAD^1 HEAD -- cad simulation demo software release/bom lanes/mech/section_check.py meta/board.py; then
+          if git diff --quiet HEAD^1 HEAD -- cad simulation demo software release/bom lanes/mech/section_check.py meta/board.py \
+            lanes/fw/home_overtravel.py lanes/cad/magnet_pull.py; then   # T-0199: collide.py and section_check.py read these
             echo "inputs=false" >> "$GITHUB_OUTPUT"
             printf '%s\n' "<!-- blueprint-diff (T-0083) -->" "### Blueprint change (ADR-0017, T-0083)" "" \
               "**No blueprint change.** This pull request no longer touches anything the blueprint is built from (\`cad/\`, \`simulation/\`, \`demo/\`, \`software/\`, \`release/bom/\`)." > diff.md

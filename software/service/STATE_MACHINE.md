@@ -139,6 +139,7 @@ journal says it is in the air.
 | `IDLE` | `tray_open` | `TRAY_OPEN` | A tray switch opens, or reads open before a cycle (a tray whose latch missed) | Forget that tray pocket's height; refuse cycles | `test_a_tray_open_stops_cycles_and_forgets_that_piles_height`, `test_a_tray_that_did_not_latch_is_read_from_its_switch_and_stops_cycles` |
 | `TRAY_OPEN` | `trays_seated` | `IDLE` | All trays seated again | none | `test_a_tray_open_stops_cycles_and_forgets_that_piles_height` |
 | `IDLE` | `sensor_failed` | `FAULT` | Reading a tray's seated switch before a cycle raised (`motion.SensorError`) | Nothing is sent; no tray can be trusted; the job gets `fault`; the app says which read failed | `test_a_tray_switch_read_that_raises_ends_in_fault` |
+| `IDLE` | `link_lost` | `FAULT` | Reading the firmware's count (`_CC.wall_columns`, ICD-03 section 2) before a cycle got no answer (T-0235) | Nothing is sent; the job gets `fault`; the app says the machine is not answering. `fault_cleared` homes and comes back to `IDLE` | `test_no_answer_to_the_count_read_before_a_cycle_ends_in_link_lost` |
 | `TRAY_OPEN` | `sensor_failed` | `FAULT` | The same, with a tray already read open | As above | `test_a_tray_switch_read_that_raises_with_a_tray_already_open_ends_in_fault` |
 | `IDLE` | `cancelled` | `FAULT` | The job was cancelled while the tray switches were read | Nothing is sent; the cancellation goes on to the caller | `test_a_tray_switch_read_that_raises_ends_in_fault` |
 | `TO_SRC` | `touch_ok` | `GRIP` | Touch is `match` or `unknown`; or `mismatch` on the feed tray (mark the pocket that received its last card, carry on); or any height during `reverify`/`resolve`/forced | Write journal `picking` with the measured height; `GRIP`; `LIFT` | `test_retrieve_digs_delivers_and_restores`, `test_rule3_feed_pile_low_marks_where_its_last_card_went` |
@@ -189,12 +190,12 @@ journal says it is in the air.
 | `RECOVER` | `motion_error` | `RECOVER` | A command of recovery itself failed (a probe while looking for the card), and the firmware answered | Section 7 again from the journal, with this error; at most 3 errors in a row [assumed], counting the one that started recovery | `test_a_refusal_while_recovery_searches_for_the_card_searches_again` |
 | `RECOVER` | `recovery_failed` | `FAULT` | 3 motion errors in a row [assumed], counting the one that started recovery, none of them a failed switch, a failed `HOME` or no answer | Nothing more is sent; a card on the cup stays there, pump on; the journal is kept | `test_recovery_that_keeps_failing_stops_in_fault_with_the_card_held`, `test_three_errors_in_a_row_count_the_one_that_started_recovery` |
 | `RECOVER` | `link_lost` | `FAULT` | A command got no answer (`motion.LinkError`: the service's timeout per command, a dropped Moonraker connection, any exception that is not the firmware's reply), in the cycle that started recovery or in recovery itself; at a restart; after a person cleared a fault too soon | Nothing more is sent; whether the command ran is unknown; a card on the cup stays there, pump on; the journal is kept; the app says the machine is not answering. `fault_cleared` once it answers again runs section 7 from the journal | `test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`, `test_a_restart_with_no_answer_comes_up_in_fault_with_the_journal_kept`, `test_no_answer_to_the_home_after_an_idle_park_ends_in_fault`, `test_any_other_exception_from_a_command_is_no_answer_too`, `test_no_answer_to_the_homed_read_during_intake_ends_in_fault`, `test_no_answer_to_the_touch_height_read_with_a_card_held_ends_in_fault`, `test_no_answer_to_the_touch_after_a_jam_is_cleared_ends_in_fault`, `test_no_answer_to_the_confirming_touch_ends_in_fault_with_both_pockets_suspect` |
-| `RECOVER` | `shutdown` | `FAULT` | The firmware state is not `ready` (ICD-03 section 3 c: `Lost communication with MCU`, a driver fault, an emergency stop the service did not send), read at the top of every recovery pass (T-0184). Recovery entered from a cycle stops here at once; recovery a person started (`fault_cleared`) or a service start restarts it once first and stops here only if it never reads `ready` or shuts down again | Nothing more is sent; the card has dropped (the board's outputs went off); the journal is kept. `fault_cleared`: `firmware_restart`, read the state until `ready`, forget the wall's count (a restart is a start-up, ICD-03 section 1), `HOME`, then the touches of section 7 | `test_a_shutdown_at_any_command_of_filing_or_retrieving_ends_in_fault_and_then_recovers`, `test_firmware_shutdown_while_gripping_finds_the_card_at_its_source`, `test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers`, `test_a_restart_that_never_reads_ready_ends_in_fault_shutdown` |
-| `RECOVER` | `stopped` | `FAULT` | A person pressed Stop now (`stop`, ICD-04 `POST /stop`) during a cycle: the service sent Moonraker's emergency stop, and the cycle's next command was refused | As `shutdown`, with the cause `stopped` | `test_stop_now_ends_in_fault_stopped_and_a_person_carries_on` |
+| `RECOVER` | `shutdown` | `FAULT` | The firmware state is not `ready` (ICD-03 section 3 c: `Lost communication with MCU`, a driver fault, an emergency stop the service did not send), read at the top of every recovery pass (T-0184). Recovery entered from a cycle stops here at once; recovery a person started (`fault_cleared`) or a service start restarts it first if it reads not `ready` at the first read, and stops here if it never reads `ready`, or if it shuts down later in the same recovery: that firmware is never restarted (T-0184's first judgment call, kept since T-0235) | Nothing more is sent; the card has dropped (the board's outputs went off); the journal is kept. `fault_cleared`: `firmware_restart`, read the state until `ready`, forget the wall's count (a restart is a start-up, ICD-03 section 1), `HOME`, then the touches of section 7 | `test_a_shutdown_at_any_command_of_filing_or_retrieving_ends_in_fault_and_then_recovers`, `test_firmware_shutdown_while_gripping_finds_the_card_at_its_source`, `test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers`, `test_a_restart_that_never_reads_ready_ends_in_fault_shutdown`, `test_a_shutdown_during_a_recovery_ends_in_fault_shutdown_with_no_restart` |
+| `RECOVER` | `stopped` | `FAULT` | A person pressed Stop now (`stop`, ICD-04 `POST /stop`) during a cycle or during any recovery (one a person began with `fault_cleared`, or the service's own at start): the service sent Moonraker's emergency stop, and the next command was refused; or recovery's last command had already been sent, and recovery ends here instead of where it would have (T-0235) | As `shutdown`, with the cause `stopped`. No `firmware_restart` and no `HOME` until a person answers, whatever recovery was doing; `fault_cleared` clears `stopping`, so a later shutdown is `shutdown` again | `test_stop_now_ends_in_fault_stopped_and_a_person_carries_on`, `test_stop_now_during_a_recovery_a_person_began_ends_in_fault_stopped_with_no_restart`, `test_stop_now_during_a_recovery_at_service_start_ends_in_fault_stopped_with_no_restart`, `test_stop_now_during_recoverys_last_command_still_ends_in_fault_stopped` |
 | `IDLE` | `stopped` | `FAULT` | Stop now while nothing runs (also from `TRAY_OPEN`, `JAMMED`, `LOOSE` or `FAULT`: the prompt's journal row is kept) | Emergency stop sent; `fault_cleared` restarts, homes and comes back to `IDLE` or to the prompt that was waiting | `test_stop_now_ends_in_fault_stopped_and_a_person_carries_on` |
 | `RECOVER` | `sensor_failed` | `FAULT` | A read of the Pi's own sensors raised (`motion.SensorError`: the vacuum sensor, the camera), in the cycle that started recovery or in recovery itself | As `link_lost`; the app names the sensor (`LinkError.command`). The firmware may be fine, but without the vacuum the service cannot tell whether a card is on the cup, and without the camera it cannot file one | `test_the_camera_raising_at_the_station_with_the_card_held_ends_in_fault`, `test_the_vacuum_read_raising_over_the_destination_ends_in_fault` |
 | `RECOVER` | `cancelled` | `FAULT` | The call was cancelled (`asyncio.CancelledError`, a `BaseException`, which `except Exception` would pass), in a cycle or in recovery | As `link_lost`: whether the command ran is unknown; the journal is kept; then the cancellation goes on to the caller, so the cancelled task ends cancelled. `fault_cleared` resumes from the journal; the app may call it without a person, since nothing physical went wrong | `test_a_cancelled_command_ends_in_fault_and_the_cancellation_reaches_the_caller`, `test_a_cancelled_job_in_an_asyncio_task_ends_cancelled` |
-| `RECOVER` | `wall_count` | `FAULT` | After a firmware restart (a shutdown or a power loss: the firmware state was not homed when recovery began), the count recovery sends before its touches fails as in `WALL`; or a pocket in the journal is in a column the count found `absent` or `uncalibrated` (T-0233) | Nothing more is sent; the journal is kept; `wall_error` holds the plain message. `fault_cleared` re-homes, counts again and runs section 7 from the journal | `test_a_wall_that_cannot_be_counted_after_a_restart_ends_in_fault_with_the_journal_kept`, `test_a_journal_pocket_whose_column_came_off_in_the_dark_ends_in_fault` |
+| `RECOVER` | `wall_count` | `FAULT` | After a firmware restart (`_CC.wall_columns` reads 0 before recovery's touches, however the restart came: a shutdown, a power loss, a restart reported as a dropped link; T-0235), the count recovery sends before its touches fails as in `WALL`; or a pocket in the journal is in a column the count found `absent` or `uncalibrated` (T-0233) | Nothing more is sent; the journal is kept; `wall_error` holds the plain message. `fault_cleared` re-homes, counts again and runs section 7 from the journal | `test_a_wall_that_cannot_be_counted_after_a_restart_ends_in_fault_with_the_journal_kept`, `test_a_journal_pocket_whose_column_came_off_in_the_dark_ends_in_fault` |
 | `FAULT` | `person_repaired` | `RECOVER` | The person says the machine is fixed | Section 7 again, `HOME` first | `test_a_touch_that_never_trips_stops_the_machine_until_a_person_fixes_the_switch`, `test_a_failed_home_stops_until_a_person_clears_it` |
 | `RECOVER` | `card_in_source_mouth` | `JAMMED` | After `HOME`, the source reads `mouth` | Mark the source suspect (`jam`); journal `jammed` | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `RECOVER` | `card_at_source` | `IDLE` | The source reads its height from before the pick | Clear the journal; nothing happened | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
@@ -274,7 +275,11 @@ It needs two empty, trusted pockets: a **holding** pocket and a **spare**. The t
 planner should also keep one storage pocket empty, so that a suspect scratch pocket can itself be re-verified.
 
 1. Run `reverify` cycles from the pocket to the holding pocket until the touch reads `floor`.
-2. For each card the camera sees, decide which catalog card it is. Copies of a printing are interchangeable (R5). First match wins:
+2. For each card the camera sees, decide which catalog card it is. Copies of a printing are interchangeable (R5).
+   "Of that printing" means the reading and the card share a printing: the reading's one printing (`exact`) or any of
+   its candidates (`name_only`), against the card's `card_option` rows (its printing, or any of its candidates if it
+   is `name_only`; ICD-05 3.4, T-0193). Within a step the best-scored card wins (lowest sum of the two ranks, 0 when
+   both best guesses agree), then the step's own order. First step with a match wins:
    1. a card of that printing the catalog has in this pocket → `transfer` if it is the catalog's top card, else `correction`;
    2. a **missing** card of that printing → `correction` from outside;
    3. a card of that printing the catalog has in another suspect pocket → `correction` from that pocket;
@@ -293,8 +298,9 @@ Cost, at the 12 s per move the twin assumes [assumed] plus about 7 s per card fo
 the cards moved back. This is why the cheaper repairs of rules 2 and 6 come first.
 
 A card the camera cannot identify during a re-verify goes to the reject tray as a new, unidentified card, and its
-catalog row in the pocket ends up `missing`. The person resolves both in the review queue. Not tested: the twin's
-camera never fails on a real card.
+catalog row in the pocket ends up `missing`. The person resolves both in the review queue. The same holds for a
+returned card read as `none` at intake: its checkout stays open. The soak's third table (section 9) counts both: they
+are the only duplicates left once matching uses candidates (`test_soak_with_wrong_best_guesses_catalogues_twice_only_cards_read_as_none`).
 
 **A `name_only` reading (T-0085).** The name is certain and the printing is one of a short list (ICD-06 section 3), so
 the card is filed like an `exact` one, never rejected: it goes to storage under its best guess with
@@ -305,6 +311,17 @@ the match keeps the catalogued identity: a `name_only` reading never downgrades 
 (`test_a_name_only_reading_matches_a_catalogued_card_by_any_candidate_and_never_downgrades_it`,
 `test_a_lost_card_read_as_name_only_is_found_and_keeps_its_identity`). The candidates are journalled with the printing,
 so a restart after the photo files the card the same way (`test_a_power_cut_after_a_name_only_photo_keeps_the_candidates`).
+
+**An `exact` reading of a `name_only` card (T-0193).** The other direction: the catalogued card is `name_only` and
+its best guess is wrong, and a later reading is `exact` and among its candidates. It is that card (before T-0193 the
+card was marked `missing` at the floor and a second card created, because only the best guess was compared). The
+`exact` reading then settles the printing: a `source = 'vision'` row with `printing_sure = 1`, so the card leaves the
+review queue, as a card first read `exact` would never have entered it (judgment call, finding T-0193). An `exact`
+reading outside the candidates is a different card. Tests:
+`test_an_exact_reading_among_a_name_only_cards_candidates_is_that_card_and_settles_it` (re-verify),
+`test_a_returned_name_only_card_read_exact_closes_its_checkout` (return), `test_an_exact_reading_prefers_the_card_whose_best_guess_it_is`
+(two lost cards could match; the score picks). A database made before T-0085 gets `service_inflight.candidates`
+added at start-up (`test_a_journal_table_from_before_t0085_gains_its_candidates_column`).
 
 ## 7. Recovery: power loss, firmware fault, service restart
 
@@ -330,7 +347,12 @@ firmware forgets its position. What the service knows is the journal row.
    firmware shut down), recovery sends `firmware_restart` once, reads the state until `ready` (`RESTART_POLLS` reads,
    `RESTART_POLL_S` apart [assumed 30 × 1 s]), owes a `HOME`, forgets the wall's count (a restart is a start-up for it,
    ICD-03 section 1) and goes on below; the error that came before the restart no longer stands. A state that never
-   reads `ready`, or a second shutdown, is `FAULT` (`shutdown`) again. A failed `HOME`, a failed count or
+   reads `ready`, or a second shutdown, is `FAULT` (`shutdown`) again. **Only a firmware found down at the first read
+   of the recovery is restarted** (T-0235): one that goes down later in the same recovery, whether a shutdown or Stop
+   now pressed while recovery runs, ends in `FAULT` (`shutdown` or `stopped`) with no `firmware_restart` and no `HOME`
+   until a person answers. Stop now pressed during recovery's last command, with nothing after it to be refused,
+   still ends in `FAULT` (`stopped`) rather than where recovery would have ended; the journal says where the card
+   was, so `fault_cleared` picks up from there. `stopping` is cleared when a person answers the fault. A failed `HOME`, a failed count or
    `recovery_failed` whose firmware turns out not `ready` is reported as `shutdown` too.
 
    **A card on the cup in `FAULT` is held, pump on, with no time limit** (T-0149, judgment call in its finding). The
@@ -348,14 +370,17 @@ firmware forgets its position. What the service knows is the journal row.
    `HOME` if one is owed (it keeps the card on the cup), `LIFT` and continue the cycle. An intake card that was not yet photographed goes to the station first.
 4. Otherwise (the firmware is `ready` again by step 0: a restart drops a held card) `HOME`, count the wall if its count is not known, and look for
    the card with empty-cup touches. **A firmware restart forgets the count** (T-0223): Klipper starts again from
-   `machine.cfg` and holds an unmeasured wall to the two-column starter, refusing any pocket beyond it. So recovery
-   that meets the firmware not homed after an error that is neither a refusal nor one of Klipper's named messages
-   (`motion.classify` gives `other`: a shutdown) forgets the service's count too, and sends `MEASURE_WALL` after
-   the `HOME` and before the first touch, as at start-up (T-0233). A count that fails ends in `FAULT` (`wall_count`)
+   `machine.cfg` and holds an unmeasured wall to the two-column starter, refusing any pocket beyond it. The service
+   learns this from the firmware itself, not from how it heard of the restart (T-0235): before the touches it reads
+   `_CC.wall_columns` (ICD-03 section 2), which is 0 after any restart (a shutdown, a power loss, a restart reported
+   only as a dropped link) and after the cover loop opens. On 0 it forgets its own count and sends `MEASURE_WALL`
+   after the `HOME` and before the first touch, as at start-up (T-0233). T-0233 told a restart by the error
+   (`motion.classify` `other` with the firmware not homed); that missed a restart seen as `link_lost` and was dropped. A count that fails ends in `FAULT` (`wall_count`)
    with the journal kept; so does a journal pocket in a column the count found `absent` or `uncalibrated`, since the
    wall changed while the power was off with a card on its way there. Step 3 never counts: `MEASURE_WALL` refuses
    with the pump on, and a card still on the cup means the firmware did not restart, so it still has its count.
-   Steps 1 and 2 send only `HOME`; the next cycle, or the touch after a jam is cleared, counts first.
+   Steps 1 and 2 send only `HOME`; the next cycle, or the touch after a jam is cleared, reads the firmware's count
+   and counts first if it is 0.
 
 | Touch | Reading | Conclusion | Catalog |
 | --- | --- | --- | --- |
@@ -475,6 +500,40 @@ is the true printing, so the storage check still compares printings. Queue count
 - "Storage pockets wrong after" leaves out the trays: a `none` card sits on the reject tray with no identity, which
   the catalog-against-twin check counts as a difference although the queue lists it (reported, not wrong).
 
+**A wrong best guess (T-0193).** The same soak at 0.03 mm and CI's rates, with a share of the `name_only` answers
+putting another printing first and the true one second `[assumed: no measurement of how often recognition's best
+guess is right; T-0073 measured only that the true printing is in the list]`. After the retrievals and the doubt
+clearing above, a person takes the retrieved cards and feeds them back (returns), every storage pocket holding cards is
+re-verified (an audit), and any doubt that leaves is cleared again, so every card is read a second time, at the
+station's same rates. 20 seeds. "Phantom missing": rows of ICD-05's `missing` beyond the cards the twin really lost;
+"duplicates": catalogued cards beyond the physical cards that have left the feed tray. "Wrong by candidates" compares
+each storage pocket card for card, a card counting as right when the true printing is any of its `card_option`
+printings. [measured: T-0193 run, `python3 software/service/soak_report.py`, third table; the "before" rows with
+`main`'s `pickplace.py` at 9a25348 and this test file]
+
+| wrong best guess (share of name_only) | cards | name_only with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | suspect after | storage pockets wrong by candidates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 73.60 | 0.15 | 0.10 |
+| 50% | 303.65 | 75.10 | 3.25 | 3.65 | 0.30 | 5.95 | 73.55 | 0.15 | 0.10 |
+| 100% | 303.65 | 151.95 | 3.25 | 3.65 | 0.30 | 5.95 | 72.50 | 0.15 | 0.10 |
+| *before T-0193:* 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 3.80 | 0.15 | 0.10 |
+| *before:* 50% | 338.20 | 75.05 | 35.85 | 38.20 | 2.15 | 5.95 | 1.95 | 0.15 | 0.15 |
+| *before:* 100% | 376.25 | 151.90 | 71.85 | 76.25 | 4.10 | 5.95 | 0.00 | 0.15 | 0.20 |
+
+- **A wrong best guess no longer costs anything in the catalog**: the rows are the same at 0, 50 and 100 %. Before,
+  about one phantom missing card and one duplicate per two wrong-guessed cards (35.85 and 38.20 per run at 50 %),
+  since each was matched by its best guess only. `test_soak_with_wrong_best_guesses_catalogues_twice_only_cards_read_as_none`
+  runs four seeds at 50 % and fails on the old matching.
+- What is left at every rate is the station reading a card `none` the second time (5.95 per run on the reject tray
+  across the whole job, about 1.1 % of some 600 reads): a re-verified card read `none` is a new card on the reject
+  tray and its row ends `missing` (3.25), a returned one leaves its checkout open (0.30). A person resolves both in
+  the review queue (section 6). Duplicates exceed the two by 0.10 per run, and 0.10 storage pockets are wrong, in the
+  2 of 20 runs whose last re-verify could not find two empty, trusted pockets (suspect after 0.15): the soak's own
+  limit, as in the first table, and marked, not silent.
+- "Settled by an exact re-read": about 74 `name_only` cards per run read `exact` the second time and leave the review
+  queue on the spot (judgment call, finding T-0193). Before, only the few found or returned at intake were rewritten.
+- The first two tables are unchanged to the digit: the stand-in draws its wrong guesses on a third random stream.
+
 ## 10. Limits
 
 - Every number is [assumed] except the card thickness. Thresholds belong to T-0020; rates and noise to B-002.
@@ -497,6 +556,7 @@ is the true printing, so the storage check still compares printings. Queue count
   | `tray_seated` | the Pi's GPIO (ICD-02) | `sensor_failed` |
   | `visible_printing` | the camera (ICD-06) | `sensor_failed` |
   | `state` (`/printer/info`), `firmware_restart`, `emergency_stop` | Moonraker (ICD-03 sections 2 and 3 c; T-0184) | `link_lost` |
+  | `wall_columns` (`_CC.wall_columns`) | Moonraker (ICD-03 section 2; T-0235) | `link_lost` |
 
   Not wrapped: `KeyboardInterrupt` and `SystemExit` (the process is ending; the journal makes the restart safe),
   and exceptions from the service's own code and the catalog database, which are bugs, not the machine.
@@ -530,7 +590,10 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   of these has happened since the loop opened (`cover_opened`), a firmware restart, a restart that ended in a prompt,
   or a fault. The firmware forgets its count at every start-up and whenever the loop opens, and until it counts again
   refuses any pocket beyond the starter (ICD-03 section 1 "The measured wall", T-0223), so the service forgets its
-  own at the same moments. `MEASURE_WALL` takes about 12, 31 and 50 s at two, three and four columns
+  own at the same moments. **It reads them from the firmware** (T-0235): before every cycle, before recovery's
+  touches and before the touch after a cleared jam it reads `_CC.wall_columns`, and a 0 means the firmware has
+  restarted since the service counted, whether or not anything told the service (a restart while it sat in `IDLE`,
+  one it saw only as a dropped link). The read is one Moonraker status query; only a 0 costs a count. `MEASURE_WALL` takes about 12, 31 and 50 s at two, three and four columns
   `[derived from assumed: ICD-03 section 1, T-0223]`, so the service does not count before every job.
 - **The count is the service's.** `wall.columns_from_travel` is ADR-0027's formula, the same as the twin's and the
   firmware's (`test_the_service_counts_as_the_twin_and_the_adr_do`). Until T-0169 merges, `MEASURE_WALL` is in the twin

@@ -25,6 +25,8 @@ sys.path.insert(0, str(HERE.parent / "twin"))
 import movetime as M  # noqa: E402
 import params as P  # noqa: E402
 
+sys.path.insert(0, str(HERE))
+
 ONE_MOVE_S = 0.001
 CORNER_S = 0.03
 MEAN_TOL_S = 0.03
@@ -37,10 +39,26 @@ def storage() -> list[int]:
     return sorted(p.pocket_id for p in t.pockets.values() if p.role == "storage")
 
 
-def where(pid: int) -> tuple[float, float, int]:
-    """machine.cfg `_GOTO`'s position of a pocket (motion frame): ICD-01 section 2, test_macros.py checks it."""
-    level, row, col = ((pid - 1) // 6) % 2, ((pid - 1) // 3) % 2, 3 * ((pid - 1) // 12) + (pid - 1) % 3   # by column (T-0177)
-    return (73.0 + 72.0 * col, 10.0 + 97.0 * row, level)
+def geometry(path: Path = HERE / "config" / "machine.cfg") -> dict[str, float]:
+    """`_CC`'s wall figures as machine.cfg states them (T-0201: read, not copied): levels, pockets a column, first
+    pocket and pitch along the track and the beam."""
+    from check_pins import read_cfg
+    cc = read_cfg(str(path))["gcode_macro _CC"]
+    return {k: float(cc["variable_" + k]) for k in ("levels", "col_pockets", "x0", "pitch_x", "y0", "pitch_y")}
+
+
+def where(pid: int, g: dict[str, float] | None = None) -> tuple[float, float, int]:
+    """machine.cfg `_GOTO`'s position of a pocket (motion frame), by its own expressions: ICD-01 section 2's numbering
+    by column (T-0177); test_macros.py checks the macro against the twin for every id."""
+    g = g or GEOMETRY
+    levels, per_col = int(g["levels"]), int(g["col_pockets"])
+    level = ((pid - 1) // (2 * per_col)) % levels
+    row = ((pid - 1) // per_col) % 2
+    col = per_col * ((pid - 1) // (2 * per_col * levels)) + (pid - 1) % per_col
+    return (g["x0"] + g["pitch_x"] * col, g["y0"] + g["pitch_y"] * row, level)
+
+
+GEOMETRY = geometry()
 
 
 def pairs() -> list[tuple[int, int]]:

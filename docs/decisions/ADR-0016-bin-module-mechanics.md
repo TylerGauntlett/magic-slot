@@ -39,7 +39,7 @@ widths, the trays, Amendment 1.
 
 **Restated 2026-12-10 (T-0180).** The cap is 82 mm (ADR-0027 Amendments 1 and 2), not 50, so the MVP is 850 × 247 ×
 275 mm; the overhang toward the cap is 107.0 mm in the base and 62.7 above it, stated once in ICD-01 section 5; the
-follower carries 1.93 to 3.14 N as built (B2); Amendment 2's 0.016 mm cup give is for the one 800 mm rail, and as
+follower carries 1.94 to 3.15 N as built (B2; track motor axis at y 203.62, T-0189); Amendment 2's 0.016 mm cup give is for the one 800 mm rail, and as
 built (rail pieces on joint frames) it is 0.014 mm. Figures below are left as they were found, each with a pointer.
 
 ## Decision in one paragraph
@@ -383,7 +383,7 @@ noise, so it must stay **under half of TH-H2**, the limit the beam's give alread
 | What it is | Two MR52ZZ bearings (2 × 5 × 2.5 mm, shielded) pressed on a 2 × 10 mm steel dowel pin, the pin pressed 5 mm into a printed **mast cap** | bearing size, 190 N dynamic and 60 N static [verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05]; 50 N static on a second maker's page [verified: https://www.zoro.com/ezo-ball-bearing-00787in-dia-11-lb-shielded-smr52zzp6mc3af2/i/G2402255, 2026-12-05]; pin [verified: https://www.zoro.com/i/G3423631/, 2026-12-05] |
 | Which slot, which face | The top guide rail's **downward slot**. The roller bears on the edge of the slot's **rear lip** (y = 232), because the mast always pushes backward | slot 6.0 mm, +0.3 [verified, finding T-0077] |
 | Preload or play | **No preload part.** The mast's own weight, 64 mm behind the track rail, presses the roller on the rear lip. The roller is 5.0 mm in a 6.0 to 6.3 mm slot: 1.0 to 1.3 mm of play, all of it forward, used only if the machine is knocked | [derived] |
-| Load, working | **As built: 1.93 to 3.14 N, always backward** (T-0180: the NEMA 11 reach of Amendment 3 and the track motor riding the cart at y 203, 38 mm behind the track rail, +0.52 N; ADR-0027 Amendment 2). The figures that follow are the first reach motor's, without the track motor: **1.98 to 3.14 N** on the drawn 202.6 mm lever (T-0164; 1.7 to 2.65 N was on 240 mm): 2.12 to 2.99 N from where the head is and whether it is touching (Amendment 1), ±0.15 N from the head starting and stopping along the beam at the configured 1,000 mm/s². It would reverse only above 14 m/s², or if head and beam weighed 2.7 times what is assumed. With Amendment 3's lighter reach motor: 1.41 to 2.63 N (C5) | [derived from assumed masses] |
+| Load, working | **As built: 1.94 to 3.15 N, always backward** (T-0180, T-0189: the NEMA 11 reach of Amendment 3 and the track motor riding the cart at y 203.62, 38.6 mm behind the track rail, +0.52 N; ADR-0027 Amendment 2; 1.93 to 3.14 N at the axis's earlier y 203). The figures that follow are the first reach motor's, without the track motor: **1.98 to 3.14 N** on the drawn 202.6 mm lever (T-0164; 1.7 to 2.65 N was on 240 mm): 2.12 to 2.99 N from where the head is and whether it is touching (Amendment 1), ±0.15 N from the head starting and stopping along the beam at the configured 1,000 mm/s². It would reverse only above 14 m/s², or if head and beam weighed 2.7 times what is assumed. With Amendment 3's lighter reach motor: 1.41 to 2.63 N (C5) | [derived from assumed masses] |
 | Worst head position | Touching a stack in the front row (2.99 N); least with the head at the front row and not touching (2.12 N) | [derived] |
 | Load, lift stalled on a stack with a dead switch | 80 N, more than one bearing's static rating (50 N on Zoro's page, 60 N on VXB's) and about 69 MPa in the pin's printed seat. So the cap carries a **backstop tongue** beside the roller, 0.2 mm behind the roller's contact line: in a crash the pin gives 0.2 mm and the tongue takes the load on the lip | [derived from assumed]; the lift current limit (T-0052) should make this case go away |
 | Height it tolerates | The rail may come **down 1.9 mm** (all the room the beam has under the ceiling) and **up 1.0 mm** with the roller still on the lip and nothing touching. ADR-0018 asks for 1 mm each way | [derived]; slot depth 5.5 mm [verified, finding T-0077]; lip 1.8 mm `[assumed]` |
@@ -481,6 +481,9 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 - `qa`: one bench line when the rail is bought: slot opening, lip thickness and the width of the lip's flat edge.
 
 ## Amendment 3 (2026-12-05, T-0055): the reach guide and drive inside the 15 mm band
+
+> **Corrected 2026-12-10 (T-0203): see C6 at the end of this amendment** (lift plate top b − 10, drive box from y 196,
+> cap ledge trimmed, the tip idler, the cart bridge, the motor mount, and the drawn 27 g head).
 
 > **Review note (synthesizer, R-20261205-2131-synth).** The rail that was priced, PBC Linear MR07, is not the part the text
 > below describes. The seller's own pages give a 24 mm carriage, not 30.8 [verified: https://pbclinear.com/products/mr07c, 2026-12-05],
@@ -599,6 +602,84 @@ Flat and rail are taken as not acting together (lower bound, EI 17 N m²); screw
   cap end (T-0124's lid boss). `fw`: `rotation_distance: 32`. `bom`: rows for the rail (LDO MGN7H-1R-150, not PBC MR07), the 3/32 in flat,
   the shim, motor, pulley, six F623ZZ and three 3 mm pins (not three 16T idlers), belt (T-0164). `sim`/`demo`: the drawn reach motor becomes a NEMA 11.
 
+### C6. Correction (2026-12-10, T-0203): the reach as drawn, the cart bridge, the motor mount, the drawn head
+
+Run: R-20261210-2142-worker-T-0203. Tier: incremental. Every figure is a row of `lanes/mech/section_check.py` (block
+"T-0203" after part 13, and "11 as drawn" after the T-0180 rows), each of which fails if it stops holding; geometry is
+`[derived from assumed design values]` unless tagged. Nothing is measured. Where C1 to C5 disagree with this, this holds.
+Judgment calls: `lanes/mech/findings/T-0203.md`.
+
+**1. Three places the drawing (T-0168) differs from C2, C3 and C5, accepted as drawn.**
+
+| Where | C1 to C5 say | As drawn, and now the decision |
+| --- | --- | --- |
+| Lift plate's top (C2) | at most b − 2 | **b − 10**, level with the lift wheels' envelope; the root block hooks over the top edge (2 × M3 into the plate's front face), with 9 mm of plastic under the inner corner idler, whose boss straddles the plate's face. The belt's root run passes over it at band height as before. `section_check.py` `LIFT_PLATE_TOP` |
+| The drive's band-height box (C5) | x 5 to 56, y 193.5 to 217 | **y 196 to 217.** The 0.43 mm sliver in front of 196 is the outer corner idler's flange, inside cad's root clamp envelope (from y 193.5); a box to x 56 in front of y 194 would cross the first bin as the lift changes level |
+| The cap socket (C3) | front web from x 670 | **web and the ledge under it** from x 670; the ledge alone left the pulley 0.4 mm from it at the last column |
+
+**2. The tip idler.** The belt round it reaches y 18.12, **0.38 mm in front of the beam-tip line** (18.5). Accepted:
+the line exists to keep head and beam behind the lintel, and the belt's back is **2.12 mm behind the lintel** (y 16.0),
+over the 2.0 mm passing rule. cad's beam envelope already starts at the belt. If the lintel or the belt ever takes that
+under 2.0 mm, `TIP` moves to **y 25.13** (belt and flange both behind 18.5); that costs the head clamp 0.63 mm of its
+15.25 mm margin and nothing else. **What keeps the idlers on their pins:** nothing may go below b (the head passes under
+the tip idler; an E-clip needs about 0.6 mm `[assumed]`), so there is no clip and no pin head. In service the belt fills
+the 6.0 mm channel between each idler's flanges and is held in height by the pulley's flanges, so an idler cannot walk
+down its pin; for assembly and a slack belt the bearings' inner races are fixed to the pins with a drop of cylindrical
+retaining compound (a bearing-mount grade, removable with heat). The tip pin is pressed into the flat; the corner pins
+into the root block's bosses; the inner corner idler also sits under the flat's rear end (0.5 mm).
+
+**3. The lift plate against the cart plate (the "bridge" of finding T-0103).** The 65 mm plate reaches **z −33.2** at the
+lowest pick (b 41.8); cad's cart plate envelope is z −8 to −2 from y 133.45 to the mast's back (239), so as one plate
+they meet by 31.2 mm. Cutting the plate down does not work: to clear z −2 it may be at most 31.8 mm tall, too short for
+two rows of 23.9 mm V-wheels. Nor can anything of the cart reach the mast above the carriage's lowest point: the lift
+plate is in front of the mast, its wheels on both sides, the back cover 2 mm behind. So the bridge leaves the path:
+
+| Piece (cart frame, x from the mast) | Where | Why there |
+| --- | --- | --- |
+| Cart plate | x −32.5 to 32.5, **y 133.45 to 208.0**, z −8 to −2 | ends 2.0 mm in front of the lift plate's face (y 210) |
+| Web | x −32.5 to 32.5, **y 198.55 to 208.0** (9.45 mm), z −64 to −8 | 2.0 mm behind the rear track wheels (to y 196.55), 2.0 in front of the lift plate |
+| Foot | x −32.5 to 32.5, y 198.55 to 239, **z −64 to −35.2** | 2.0 mm under the lift plate at the lowest pick; holds the mast's lowest **28.8 mm** in a socket, plus an M5 into the column's end bore |
+| The window | behind y 208, within x ±34.5, nothing of the cart above z −35.2 | its tower-side edge is the lift motor's side (x −34.5); on the cap side the reach motor (down to z −21.2) passes 2.0 mm beside the plate and web, and the track motor's mount passes under it (ADR-0027, z −46 to −42) |
+
+The root block, the lowest riding part in front of y 210 (underside b − 30), stays 13.8 mm over the cart plate; the lift
+wheels 19.0 mm over the foot. All of it lies inside the drop bracket envelope cad already sweeps along the base.
+Consequence: below the follower the mast is held only by this foot, about 27 mm lower than a clamp at the cart plate
+would hold it. The follower carries the mast top (part 11), so this changes only the "without the follower" figure,
+which already does not hold.
+
+**4. Where the reach motor's mount sits.** A **4 mm printed plate on the NEMA 11's face, b − 12 to b − 8**: outline
+x 28.0 to 62.7 (from the mast), y 196.0 to 224.2 where x ≥ 32.5, and y 196.0 to 209.5 where x < 32.5 (there the lift
+plate stands to b − 10 at the same height, so the plate stays in front of its face); a 22.2 mm hole for the pilot at
+(48.6, 210.1); four **countersunk** M2.5 into the face holes at (37.1, 198.6), (37.1, 221.6), (60.1, 198.6), (60.1, 221.6)
+(23 mm square `[assumed: cad/bought/nema11.py]`). Its left end laps onto the **root block, extended to x 32.5 under
+it** (x 28 to 32.5, y 196 to 209.5, z b − 30 to b − 12), held by 2 × M3 countersunk at (30.25, 199.5) and
+(30.25, 206.5) into captured nuts. So the belt's pull closes inside one printed assembly (pulley, motor, mount, root
+block, corner idlers) and does not go through the lift plate. Figures: plate top **2.9 mm** under the sockets' ledge on
+the top level (a socket head would leave 0.4, hence countersunk); 5.0 mm under the pulley's hub; 2.0 mm between the
+block's extension and the motor; bending where it leaves the lap 5.6 MPa for both strands' 30 N `[assumed tension]`
+at b + 4. cad's "reach motor mount" envelope (the 2 mm beside the plate) is no longer needed.
+
+**5. The drawn head (T-0060): 27 g, 42 g with the carriage, not 150 g.** Part 13 and the follower rows use it now:
+
+| Figure | With 150 g | With 27 g + 15 g carriage |
+| --- | --- | --- |
+| Cup droop at the front row (C4) | 0.182 mm | **0.088 mm** |
+| Beam tip over the pocket walls at a pick | 0.77 mm | **0.89 mm** |
+| Root block stiffness that still leaves 0.5 mm | 140 N m/rad | **60 N m/rad** |
+| Rows differ by (calibrated out) | 0.167 mm | **0.076 mm** |
+| Head and carriage hanging (C1) | 1.62 N | **0.41 N**: a 1.5 N touch is 3.7 times it, so a plain carriage would lift at every touch; the preload argument for Z1 is stronger |
+| Torque needed at speed | 3.4 N mm | **2.8 N mm** of 120 |
+| Head plus beam | 0.34 kg | **0.22 kg** |
+| Top guide force, NEMA 11, no track motor (C5) | 1.56 to 2.48 N; 1.41 with acceleration | **2.25 to 3.12 N; 2.21** |
+| **Follower load as built, with the track motor** | 1.93 to 3.14 N (ADR-0027, Amendment 2's table above) | **2.74 to 3.68 N**, always backward |
+| Follower: lip land needed / bedding-in | 0.43 / 0.08 mm | **0.50 / 0.15 mm**, over part 11's 0.1 target |
+
+The bedding-in is the one figure that gets worse. It happens once, before calibration (touch calibration follows it, as
+the table above says); the backstop tongue rides the same bedded lip, so its 0.2 mm gap stays except where it overhangs
+the roller's track at the two ends of travel, where **0.05 mm** is left. cad is asked to stand the tongue 0.3 mm off
+(one constant, `mast_cap.py BACKSTOP`); B-003's calliper on the rail's lip settles the land, `[assumed]` 0.35 mm.
+`lanes/mech/cover_check.py`'s 1.7 N (least follower load) stays on the safe side of 2.74.
+
 ## Amendment 4 (2026-12-05, T-0069): what holds a tray shut and says it is shut; where the lift's home switch sits
 
 > **Review note (synthesizer, R-20261205-2131-synth).** Four things below do not hold as written; **T-0165** re-places them.
@@ -681,17 +762,17 @@ steel flat with the tube loop on it, so the switch stands **beside** the flat:
 | Item | Decision | Tag |
 | --- | --- | --- |
 | Switch | The S-027 switch (an S-015 part), **x −23.7 to −17.9 from the mast** (2 mm left of the flat), **y 181 to 193.8** (over the rear pocket row, in front of the bins' backs), case b + 5.85 to b + 12.35 nominal, lever up; carried by the root block's left column **on two slotted holes, ±1.5 mm in z** (T-0165): set, the case lies between b + 4.35 and b + 13.85 for any OP the sheet allows; the slots run b + 6.6 to b + 11.6 | [derived]; slots [assumed design value] |
-| Trip | Its lever's tip reaches the ceiling when the lift is 1.0 mm above travel height (ADR-0020); 0.9 mm then remains before the band would touch, against OT min 0.55. **Set at assembly** (T-0165): lift at travel height under a bin, a 1.0 mm feeler on the lever's tip, raise the switch in its slots until it trips, tighten. Without the slots a switch at OP + 1.5 reads tripped while travelling and one at OP − 1.5 never trips before the band meets the ceiling (both kept as "does NOT hold" rows) | [derived]; releases 1.0 mm below the trip, MD `[assumed]` under 1 mm |
+| Trip | Its lever's tip reaches the ceiling when the lift is 1.0 mm above travel height (ADR-0020); 0.9 mm then remains before the band would touch, against OT min 0.55. **Set at assembly** (T-0165; T-0198): lift **under column 0's top-level lid**, the band's top 1.9 mm under it (a 1.0 + 0.9 mm feeler stack just drags between them), a 1.0 mm feeler on the lever's tip, raise the switch in its slots until it trips, tighten. **Set it from the open side** (T-0129): switch low, raise until it first trips; if it goes past, drop it well below and raise again. A switch lowered until it releases sits up to the 0.5 mm movement differential high, and the band then meets the ceiling at home. Without the slots a switch at OP + 1.5 reads tripped while travelling and one at OP − 1.5 never trips before the band meets the ceiling (both kept as "does NOT hold" rows). The room left at every trip is in ICD-01 section 4, "The ceiling at home" (T-0198) | [derived]; movement differential **0.5 mm** max `[verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-09, via T-0129]` (was `[assumed]` under 1 mm); releases at most 0.5 mm below the trip |
 | Beam tube loop beside it (T-0165) | The tube's U on the flat drops from R 15 to **R 12.5**: 29.0 mm wide on the 31.75 mm flat, 1.4 mm inside each edge, **3.4 mm from this switch** (at R 15 it was 34 mm wide, off the flat, 0.9 mm from the switch: review of #152). TU0425 is rated to 10 mm, so the margin drops from ×1.5 to ×1.25 | [derived]; S-011 rating [verified, T-0077] |
 | Line it rubs | Under every bin above and under the lids, at y 181 to 194: the floor under a rear pocket and a lid's plain underside; nothing may stand down there | — |
-| Stop in the tower | A **tab, x −61.7 to −54.9, y 180 to 195, its underside in the ceiling plane z 200**, at the end of an arm from the tower's top rail socket (Amendment 2, x −117 to −77, y 217 to 241), lying in a 2 mm recess of the tower lid. On the tower shell, not the lid, so lifting the lid does not move the zero. ADR-0027 removes the cap's sockets, not the tower's: the stop stands (T-0165) | [derived]; 0.9 mm over everything of the lift at the trip |
+| Stop in the tower | A **tab, x −61.7 to −54.9, y 180 to 195, its underside at most in the ceiling plane z 200**, at the end of an arm from the tower's top rail socket (Amendment 2, x −117 to −77, y 217 to 241), lying in a 2 mm recess of the tower lid. On the tower shell, not the lid, so lifting the lid does not move the zero. ADR-0027 removes the cap's sockets, not the tower's: the stop stands (T-0165). **T-0198: the tab hangs on two slots that let it come 1.5 mm down from that plane and no higher, and is set against column 0**: right after the switch is set, with the lift held at that height, the cart goes into the well, the same 1.0 mm feeler goes on the lever's tip, and the tab is lowered onto it until the switch trips (from the open side again), then tightened. Why: in the well the lever meets the tab, but the reach drive (x 5 to 56 from the mast) is under column 0's lid, and nothing ties the top of the tower's stack to column 0's; a tab fixed in the plane fails when the tower stands more than 0.32 mm higher (worst case 1.1 mm `[derived from assumed]`) | [derived]; 0.28 mm left at the reach drive and 0.27 under the tower lid at the worst corner `[derived from assumed: lanes/mech/lift_tolerance.py]` |
 | Envelope | The beam band's box grows on its left over y 180 to 196 to x −24.7 from the mast | `cad` |
 
 ### D5. What this asks of other lanes
 
 - `cad`: the 4.0 mm lip to z 67 with its outward magnet seat and the nose boss; the bin-face magnet seat; the
   input/output lintel solid to z 70; the switch pocket, window and plug; wire path in the lintel (`bin_shell.py` io,
-  `build_tray`); the stop and its arm on `bin_tower_top`, the recess in `bin_tower_lid`; the home switch's slotted seat
+  `build_tray`); the stop and its arm on `bin_tower_top` (the tab on two slots, 1.5 mm down from the ceiling plane and no higher: T-0198), the recess in `bin_tower_lid`; the home switch's slotted seat
   on the root block (with Amendment 3's drawing). The tray's printed face gets taller only in front of the bin face.
   The input/output bin stays one 216 mm bin of three trays in the starter's top level; ADR-0027 does not move it.
 - `elec`: three tray inputs, not one (ICD-02); the wire path through the lintel to the tower.

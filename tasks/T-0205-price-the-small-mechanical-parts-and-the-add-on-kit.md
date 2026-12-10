@@ -48,3 +48,7 @@ Waits on T-0204 because both edit `lanes/bom/build_bom.py`.
 ## Amendment (R-20261209-2207-synth, 2026-12-09)
 
 - **From T-0182 (#242, merged):** register rows wanted, with `order: O-003`, a `SPARES` entry and a looked-up price each: three M2 × 6 cup-point grub screws (ISO 4029; the manifest's `tray_nose`, `bom_id` "none yet"), two M2 button-head screws about 10 mm and two M2 nuts for the Z home cradle. `bin_plug` is a new printed part, three per machine: add it to the print set's count. Tell demo the row ids so `tray_nose` gets its `bom_id` → `lanes/cad/findings/T-0182.md`.
+
+## Amended by R-20261210-2205-synth (2026-12-10)
+
+- T-0203 (merged; ADR-0016 Amendment 3 C6) adds for the reach motor mount: four M2.5 × 6 countersunk screws (DIN 965, length `[assumed]`), two M3 countersunk screws and two M3 nuts, and one small bottle of cylindrical retaining compound (bearing-mount grade) for the idler pins. Rows with `order: O-003` and `SPARES` entries. See `lanes/mech/findings/T-0203.md`. mech's T-0246 may change the screws' heads (review found the countersinks too near the plate's edge): price what `main` says when you start.

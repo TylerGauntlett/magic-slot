@@ -3,13 +3,13 @@ id: T-0195
 title: Make the suite refuse and fail more ways, show Klipper agreeing on the refusals, and catch an unknown command inside a macro
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/e2e/, simulation/klipper/replay.py, simulation/klipper/bad-stream.gcode, .github/workflows/sim-e2e.yml, lanes/sim/findings/T-0195.md]
-claimed_by:
+claimed_by: R-20261210-1758-worker-T-0195
 ---
 
 ## Goal
@@ -25,11 +25,11 @@ The end-to-end check exercises the refusals and Klipper errors it now lists as u
 
 ## Acceptance criteria
 
-- [ ] A stream with an unknown command inside a macro body fails the replay, shown in `bad-stream.gcode` or a second self-test; klippy's return code is checked
-- [ ] At least the remaining `E_` refusals a healthy service can meet and the Klipper errors `home_failed` and a shutdown with `firmware_restart` run in the suite with an asserted outcome; where the twin refuses, the replay shows Klipper refusing the same command for the same reason
-- [ ] `COVERAGE.md` is regenerated, its `home_failed` and PARK rows are right, and the count is stated in the finding; `sim e2e` is green on the pull request
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] A stream with an unknown command inside a macro body fails the replay, shown in `bad-stream.gcode` or a second self-test; klippy's return code is checked
+- [x] At least the remaining `E_` refusals a healthy service can meet and the Klipper errors `home_failed` and a shutdown with `firmware_restart` run in the suite with an asserted outcome; where the twin refuses, the replay shows Klipper refusing the same command for the same reason
+- [x] `COVERAGE.md` is regenerated, its `home_failed` and PARK rows are right, and the count is stated in the finding; `sim e2e` is green on the pull request
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

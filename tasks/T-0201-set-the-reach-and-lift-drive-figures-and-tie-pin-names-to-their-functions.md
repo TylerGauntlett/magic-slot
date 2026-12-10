@@ -3,13 +3,13 @@ id: T-0201
 title: Set the reach's rotation distance and the lift's current as one number, and tie each pin name to its function
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0169]
 needs: none
 outputs: [simulation/klipper/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0201.md]
-claimed_by:
+claimed_by: R-20261210-2115-worker-T-0201
 ---
 
 ## Goal
@@ -28,14 +28,14 @@ Three small things the reviews of T-0099, T-0122 and T-0168 left in the firmware
 
 ## Acceptance criteria
 
-- [ ] `[stepper_y] rotation_distance` is 32 (16-tooth GT2 pulley on the NEMA 11, drawn by T-0168), in `machine.cfg` and wherever the twin or the page read it; the end-to-end replay and `carry_clock.py` stay green
-- [ ] The lift's `run_current` is one number everywhere (pin file, ICD-03 or its pointer to ICD-02, the fw report): the value whose real driver setting is 0.337 A unless elec's T-0179 has stated another; the comment at `mcu-skr-mini-e3-v3.cfg:31` says what Klipper really sets (`run_current: 0.31` gives 0.306 A, not 0.337), computed from Klipper's formula with the source tagged
-- [ ] `check_pins.py` ties each alias name to its ICD-02 function row (swapping `PUMP` and `LIGHTS`, or `COVER` and `WALL_END`, fails) and checks pins used directly in a section of the pin file; a self-test case for each
-- [ ] ICD-03 section 1's `GOTO_POCKET` and `GOTO_STATION` rows point at the travel rule in section 4, section 4 says `HOME` keeps the rule by homing the reach before the track, the change log's "three checks" names them, and the stale "332 tests" line is corrected or removed
-- [ ] `carry_clock.py` reads the column count and pocket pitch from `machine.cfg` instead of copying them
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
-- [ ] (added 2026-12-10) `[tmc2209 stepper_x]` has `hold_current: 0.4` as ICD-02 section 2 states, or the finding says why not and tells elec; the lift's comment in the pin file gives the current Klipper really sets
+- [x] `[stepper_y] rotation_distance` is 32 (16-tooth GT2 pulley on the NEMA 11, drawn by T-0168), in `machine.cfg` and wherever the twin or the page read it; the end-to-end replay and `carry_clock.py` stay green
+- [x] The lift's `run_current` is one number everywhere (pin file, ICD-03 or its pointer to ICD-02, the fw report): the value whose real driver setting is 0.337 A unless elec's T-0179 has stated another; the comment at `mcu-skr-mini-e3-v3.cfg:31` says what Klipper really sets (`run_current: 0.31` gives 0.306 A, not 0.337), computed from Klipper's formula with the source tagged
+- [x] `check_pins.py` ties each alias name to its ICD-02 function row (swapping `PUMP` and `LIGHTS`, or `COVER` and `WALL_END`, fails) and checks pins used directly in a section of the pin file; a self-test case for each
+- [x] ICD-03 section 1's `GOTO_POCKET` and `GOTO_STATION` rows point at the travel rule in section 4, section 4 says `HOME` keeps the rule by homing the reach before the track, the change log's "three checks" names them, and the stale "332 tests" line is corrected or removed
+- [x] `carry_clock.py` reads the column count and pocket pitch from `machine.cfg` instead of copying them
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] (added 2026-12-10) `[tmc2209 stepper_x]` has `hold_current: 0.4` as ICD-02 section 2 states, or the finding says why not and tells elec; the lift's comment in the pin file gives the current Klipper really sets
 
 ## Out of scope
 

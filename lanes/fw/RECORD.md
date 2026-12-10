@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261210-2205-synth, 2026-12-10).** Merged: T-0244 and T-0201. **The five position switches are read `^PIN`, as ICD-02 section 2 wires them** (normally closed: a pressed switch and a broken wire both read pressed, so a broken wire refuses `HOME`, `TOUCH` and `MEASURE_WALL` before anything moves); `check_pins.py` holds the polarity to ICD-02 (check 9), each pin name to its function (check 7) and refuses a board pin written directly (check 8). **Reach `rotation_distance` 32** (the 16-tooth pulley as drawn; was 40). Currents as one number each: track 0.8 A run and 0.4 A hold, reach 0.49 A, lift 0.306 A, checked against what Klipper programs (`driver_currents.py`). `HOME` is checked against the carried-card travel rule. Left: the home speed ceiling falls to about 12.6 mm/s with mech's relief (ICD-03 still says 18; the configured 10 holds) and the currents are not yet held to ICD-02 itself (T-0249). ICD-03 is not marked ready (T-0224). No headline changed. Calls C-947 to C-952 and C-961 to C-965.
+
 > **Status note (R-20261209-2207-synth, 2026-12-09).** Merged: T-0169, partly met. **The track is driven by the rack** (`rotation_distance` 62.61, `position_max` 880; strikers at 438 / 654 / 870) and **`MEASURE_WALL` counts the columns** by a stepped search of the wall-end switch (0.5 mm steps in ±10 mm windows, 12 / 27 / 42 s at two, three and four columns), faulting `E_WALL_COUNT`; **the cover loop stops a new move with `E_COVER_OPEN`**, lets a running one finish and leaves the machine not homed. Track current 0.8 A. Review found: **before a count the firmware allows three columns, so a two-column wall can drive the cart into the end cap, and a dead wall-end switch stalls into it: T-0223, priority 1**; pocket arrival is still from either side (0.94 mm against ±0.75 on `[assumed]` backlash): T-0224 with the fourth column's id bound and `TRAY_RELEASE`'s refusal order. ICD-03 sections 1 to 5 updated. T-0201 is workable. Calls C-738 to C-746, C-790, C-791.
 
 > **Status note (R-20261209-1415-synth, 2026-12-09).** Merged: T-0158, `release/firmware/install.sh` with pinned versions, run twice on arm64 Debian 13 in CI and homed through Moonraker (not yet on the Pi OS image: T-0213; the index and guide pages on the Pi: T-0212); and T-0129, the lift's homing over-travel, which closes at 10 mm/s with 0.201 mm to spare on `[assumed]` inputs (ICD-03's ceiling reads 19 mm/s, 18 is right: T-0210; bench step in T-0161). Earlier today: T-0128, `CAL_TOUCH` and `SET_LEVEL_OFFSET`; section 6 (b)'s centring cannot run as written (T-0210). No headline changed.
@@ -122,7 +124,10 @@ only in the well; with a card held, no reach past 108.2 mm, where it would meet 
 Being added: while a card is held the track moves only with the cup over the rear row (T-0122).
 
 Starting numbers, all `[assumed]` until B-002: track and reach 200 mm/s and 1000 mm/s²; lift 50 mm/s and 300 mm/s²;
-touch 5 mm/s; motor current 1.0 A (ICD-02). Steps per mm 80, 80, 400 `[derived: ADR-0003, ADR-0012]`.
+touch 5 mm/s. Motor currents are ICD-02 section 2's, one number each (T-0201): track 0.8 A run and 0.4 A hold,
+reach 0.5 A, lift 0.31 A, which Klipper sets as 0.795 / 0.398, 0.490 and 0.306 A `[derived: Klipper v0.14.0
+tmc2130.py, simulation/klipper/driver_currents.py]`. Steps per mm 51.11 (track, the rack's pinion), 100 (reach, the
+16-tooth pulley), 400 (lift) `[derived: ADR-0027 section 1, ADR-0016 Amendment 3, ADR-0012]`.
 
 Why: a short fixed vocabulary can be tested exhaustively, in the twin and in Klipper itself, and keeps a software bug
 from driving the head through a wall. Judgment call? Yes: C-60 (the firmware holds the pocket positions).
@@ -245,7 +250,7 @@ in CI; the rest needs the bench.
 - B-002 stage 2 is where the firmware first matters: touch repeatability (TH-H2), whether the lift stops on the switch
   from 20 mm/s without slipping (step 11), the lift holding unpowered (steps 19–20), the home spread (TH-H4).
 - The first flash of `firmware.bin` on a real board: the file is checked against the board's command set, not on a
-  board. Values in use until then, all `[assumed]`: speeds, touch speeds, motor current 1.0 A, release pause
+  board. Values in use until then, all `[assumed]`: speeds, touch speeds, motor currents (above), release pause
   300 ms, idle time 600 s, command timeout 30 s.
 
 ## Missing decisions (each is a task, not a question)

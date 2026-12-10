@@ -20,6 +20,18 @@ Exit 0 only if every check holds. What it checks:
  6. With --dict (the data dictionary of the board's firmware build): every pin in the pin file exists on the
     processor. Klipper itself only checks the pins a section uses, so an alias nobody uses yet (COVER, WALL_END
     until T-0122 and T-0169) would otherwise go unchecked.
+ 7. Each alias name is on the pin of its own ICD-02 row (T-0201): `FUNCTION` below names, for every alias, the row
+    (and for a motor pin, the word before the pin in that row: step, dir or enable). Swapping PUMP and LIGHTS, COVER
+    and WALL_END, or a motor's DIR and ENABLE passes checks 1 to 4 and fails here. A new alias needs a line in
+    `FUNCTION`; a row renamed in ICD-02 fails until `FUNCTION` follows.
+ 8. A board pin written directly in a section rather than through an alias (T-0201), in the real pin file or in
+    machine.cfg, is held to the same rules: never a spare, never a pin ICD-02 does not list, never a pin that has an
+    alias (use the alias). Only the drivers' UART pins may be written directly, in the real pin file. machine.cfg is
+    shared by both controllers, so a board pin there is always refused.
+ 9. Switch polarity (T-0244): where ICD-02 section 2 gives a pin with its modifiers (`^PC0`, `^PA1`: pull-up, and `!`
+    for invert), every machine.cfg line that uses that pin's alias carries the same modifiers, and every such pin is
+    used. ICD-02 wires the switches normally closed and reads them `^PIN`; a `!` there reads each switch pressed at
+    rest and a broken wire as not pressed.
 """
 import argparse
 import os
@@ -36,22 +48,36 @@ LINUX = os.path.join(CFG, "mcu-linux.cfg")
 MACHINE = os.path.join(CFG, "machine.cfg")
 
 PIN = re.compile(r"\bP[A-F]\d{1,2}\b")
+ROLE = re.compile(r"\b(step|dir|enable)\s+(P[A-F]\d{1,2})\b")
 STEPPERS = ("stepper_x", "stepper_y", "stepper_z", "extruder")
 
+# Check 7: each alias name -> (the start of its ICD-02 section 2 row, the pin's role in a motor row or None).
+FUNCTION = {
+    "X_STEP": ("Track X motor", "step"), "X_DIR": ("Track X motor", "dir"), "X_ENABLE": ("Track X motor", "enable"),
+    "Y_STEP": ("Reach Y motor", "step"), "Y_DIR": ("Reach Y motor", "dir"), "Y_ENABLE": ("Reach Y motor", "enable"),
+    "Z_STEP": ("Lift Z motor", "step"), "Z_DIR": ("Lift Z motor", "dir"), "Z_ENABLE": ("Lift Z motor", "enable"),
+    "X_STOP": ("X home switch", None), "Y_STOP": ("Y home switch", None), "Z_STOP": ("Z home switch", None),
+    "PUMP": ("Vacuum pump", None), "VALVE": ("Vent valve", None), "LIGHTS": ("Camera lights", None),
+    "CUP_SWITCH": ("Cup contact switch", None), "COVER": ("Cover loop", None), "WALL_END": ("Wall-end switch", None),
+}
 
-def icd02_pins(path):
-    """Section 2's table -> ({pin: function} assigned, {pin: function} spare, [problems])."""
+
+def icd02_pins(path, roles=None):
+    """Section 2's table -> ({pin: function} assigned, {pin: function} spare, [problems]). If `roles` is a dict, it
+    gains {pin: 'step' | 'dir' | 'enable'} for the pins a motor row names that way."""
     text = open(path, encoding="utf-8").read()
     m = re.search(r"^### 2\..*?$(.*?)^### 3\.", text, re.S | re.M)
     if not m:
         return {}, {}, ["ICD-02 has no section 2 table"]
     used, spare, seen, problems = {}, {}, {}, []
+    roles = {} if roles is None else roles
     for line in m.group(1).splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) < 3 or cells[0] in ("Function", "---") or set(cells[0]) <= set("- "):
             continue
         func = re.sub(r"\*\*|`", "", cells[0]).split(",")[0].split(" (")[0].strip()
         pins = PIN.findall(cells[2].split("(")[0] if "Spare" not in cells[0] else cells[2])
+        roles.update({p: r for r, p in ROLE.findall(cells[2])})
         for p in pins:
             if p in seen:
                 problems.append(f"ICD-02 section 2 names {p} twice: '{seen[p]}' and '{func}'")
@@ -95,9 +121,41 @@ def bare(pin):
     return pin.strip().lstrip("^~!").strip()
 
 
+def icd02_polarity(path):
+    """Section 2's table -> {pin: modifiers} for every row whose Klipper pin cell writes the pin in backticks with its
+    modifiers (`^PC0`). Text after the first "(" is the row's note (a "was `^!PA1`") and is not read."""
+    text = open(path, encoding="utf-8").read()
+    m = re.search(r"^### 2\..*?$(.*?)^### 3\.", text, re.S | re.M)
+    out = {}
+    for line in (m.group(1).splitlines() if m else []):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or cells[0] in ("Function", "---"):
+            continue
+        for mods, pin in re.findall(r"`([\^~!]*)(P[A-F]\d{1,2})`", cells[2].split("(")[0]):
+            out[pin] = mods
+    return out
+
+
+def mods_of(text):
+    return "".join(sorted(text))
+
+
+def direct_pins(cfg):
+    """[(section, option, pin)] for every board pin written in a `*pin` option rather than through an alias."""
+    out = []
+    for sec, opts in cfg.items():
+        if sec == "board_pins":
+            continue
+        for opt, val in opts.items():
+            if opt.endswith("pin") and PIN.fullmatch(bare(val.split(":")[-1])):
+                out.append((sec, opt, bare(val.split(":")[-1])))
+    return out
+
+
 def check(icd=ICD02, real=REAL, linux=LINUX, machine=MACHINE, klipper_cfg=None, dictionary=None):
     problems = []
-    used, spare, p = icd02_pins(icd)
+    roles = {}
+    used, spare, p = icd02_pins(icd, roles)
     problems += p
     rcfg = read_cfg(real)
     ral, dup = aliases(rcfg)
@@ -148,6 +206,35 @@ def check(icd=ICD02, real=REAL, linux=LINUX, machine=MACHINE, klipper_cfg=None, 
             if opt in opts and bare(opts[opt]) in spare:
                 problems.append(f"[{sec}] {opt} {opts[opt]} is on a pin ICD-02 lists as spare")
 
+    # 7. Each name on its own function's pin (T-0201).
+    rows = set(used.values())
+    for name, pin in sorted(ral.items()):
+        if name not in FUNCTION:
+            problems.append(f"alias {name} has no ICD-02 function in check_pins.FUNCTION: add its row")
+            continue
+        func, role = FUNCTION[name]
+        if func not in rows:
+            problems.append(f"alias {name}: ICD-02 section 2 has no row '{func}' (renamed? update check_pins.FUNCTION)")
+        elif pin in used and (used[pin] != func or (role and roles.get(pin) != role)):
+            problems.append(f"alias {name}={pin}, but {pin} is ICD-02's {roles.get(pin, '') + ' pin of ' if pin in roles else ''}"
+                            f"'{used[pin]}', not {name}'s {role + ' pin of ' if role else ''}'{func}'")
+
+    # 8. Board pins written directly in a section (T-0201).
+    aliased = {pin: name for name, pin in ral.items()}
+    for where, cfg in ((os.path.basename(real), rcfg), (os.path.basename(machine), read_cfg(machine))):
+        for sec, opt, pin in direct_pins(cfg):
+            at = f"{where} [{sec}] {opt}: {pin} is used directly"
+            if where == os.path.basename(machine):
+                problems.append(f"{at}; machine.cfg serves both controllers, so it must name an alias")
+            elif pin in spare:
+                problems.append(f"{at} and ICD-02 lists it as spare ({spare[pin]})")
+            elif pin in aliased:
+                problems.append(f"{at} but it has an alias, {aliased[pin]}: use the alias")
+            elif pin not in used and not (opt in ("uart_pin", "tx_pin") and sec.startswith("tmc2209")):
+                problems.append(f"{at} and ICD-02 section 2 does not list it")
+            elif pin in used:
+                problems.append(f"{at}; ICD-02 assigns it ({used[pin]}), so it needs an alias")
+
     # 4. Same names for both controllers; every name machine.cfg uses is defined.
     for n in sorted(set(ral) ^ set(lal)):
         problems.append(f"alias {n} is in only one of the pin files ({'real' if n in ral else 'Linux'})")
@@ -175,6 +262,22 @@ def check(icd=ICD02, real=REAL, linux=LINUX, machine=MACHINE, klipper_cfg=None, 
             kstop = bare(kopts.get("endstop_pin", ""))
             if ksec != "extruder" and stop != kstop:
                 problems.append(f"{axis}_STOP={stop} but Klipper's [{ksec}] endstop is {kstop}")
+
+    # 9. Switch polarity (T-0244): machine.cfg's modifiers on each pin are the ones ICD-02 section 2 writes.
+    pol = icd02_polarity(icd)
+    if not pol:
+        problems.append("ICD-02 section 2 gives no pin with its modifiers (`^PC0`): switch polarity cannot be checked")
+    uses = re.findall(r"^\s*(?:\w+_)?pin:\s*([\^~!]*)([A-Z][A-Z0-9_]+)\s*$", mtext, re.M)
+    seen = set()
+    for mods, name in uses:
+        pin = ral.get(name)
+        if pin in pol:
+            seen.add(pin)
+            if mods_of(mods) != mods_of(pol[pin]):
+                problems.append(f"machine.cfg reads {name} ({pin}) as '{mods}{name}' but ICD-02 section 2 gives "
+                                f"'{pol[pin]}{pin}': switch polarity differs")
+    for pin in sorted(set(pol) - seen):
+        problems.append(f"ICD-02 section 2 gives {pol[pin]}{pin} but machine.cfg uses no alias of {pin}")
 
     # 6. Every pin exists on the processor the firmware was built for.
     if dictionary:
@@ -204,6 +307,7 @@ def self_test(args):
         return 1
     real = open(REAL, encoding="utf-8").read()
     icd = open(ICD02, encoding="utf-8").read()
+    machine = open(MACHINE, encoding="utf-8").read()
     cases = [  # (what, file, old, new, needs, a word the right check's message holds)
         ("pin missing", "real", "COVER=PA0, ", "", None, "has no alias on it"),
         ("pin twice", "real", "LIGHTS=PC7", "LIGHTS=PC6", None, "aliased 2 times"),
@@ -213,7 +317,22 @@ def self_test(args):
         ("wrong socket companion", "real", "X_ENABLE=PB14", "X_ENABLE=PB4", "klipper", "Klipper's [stepper_x] has enable_pin"),
         ("wrong driver address", "real", "uart_address: 2", "uart_address: 3", "klipper", "uart_address"),
         ("name only in one pin file", "real", "WALL_END=PA1", "WALL_END=PA1, EXTRA=PA1", None, "only one of the pin files"),
+        ("switch inverted in machine.cfg", "machine", "endstop_pin: ^X_STOP", "endstop_pin: ^!X_STOP", None, "switch polarity differs"),
+        ("probe inverted in machine.cfg", "machine", "pin: ^CUP_SWITCH", "pin: !^CUP_SWITCH", None, "switch polarity differs"),
+        ("switch polarity changed in ICD-02", "icd", "| `^PC1` |", "| `^!PC1` |", None, "switch polarity differs"),
         ("ICD-02 row twice", "icd", "| Spare inputs | THB socket; EXP1 header | PC4;", "| Spare inputs | THB socket; EXP1 header | PC7;", None, "names PC7 twice"),
+        # 7. Names tied to their functions (T-0201)
+        ("PUMP and LIGHTS swapped", "real", "PUMP=PC8, VALVE=PC6, LIGHTS=PC7", "PUMP=PC7, VALVE=PC6, LIGHTS=PC8", None, "not PUMP's 'Vacuum pump'"),
+        ("COVER and WALL_END swapped", "real", "COVER=PA0, WALL_END=PA1", "COVER=PA1, WALL_END=PA0", None, "not COVER's 'Cover loop'"),
+        ("a motor's DIR and ENABLE swapped", "real", "X_STEP=PB13, X_DIR=PB12, X_ENABLE=PB14", "X_STEP=PB13, X_DIR=PB14, X_ENABLE=PB12", None, "not X_DIR's dir pin"),
+        ("a home switch on another axis", "real", "X_STOP=PC0", "X_STOP=PC1", None, "not X_STOP's 'X home switch'"),
+        ("an alias with no function", "real", "WALL_END=PA1", "WALL_END=PA1, BUZZER=PC9", None, "has no ICD-02 function"),
+        ("an ICD-02 row renamed", "icd", "| Vacuum pump (S-007) |", "| Suction pump (S-007) |", None, "has no row 'Vacuum pump'"),
+        # 8. Pins written directly in a section (T-0201)
+        ("a spare pin used directly", "real", "\n[tmc2209 stepper_x]\n", "\n[output_pin buzzer]\npin: PC9\n\n[tmc2209 stepper_x]\n", None, "lists it as spare"),
+        ("an aliased pin used directly", "real", "\n[tmc2209 stepper_x]\n", "\n[output_pin pump2]\npin: PC8\n\n[tmc2209 stepper_x]\n", None, "use the alias"),
+        ("an unlisted pin used directly", "real", "\n[tmc2209 stepper_x]\n", "\n[output_pin extra]\npin: !PA2\n\n[tmc2209 stepper_x]\n", None, "does not list it"),
+        ("a board pin in machine.cfg", "machine", "pin: PUMP\n", "pin: PC8\n", None, "must name an alias"),
     ]
     bad = 0
     with tempfile.TemporaryDirectory() as tmp:
@@ -221,14 +340,14 @@ def self_test(args):
             if (needs == "dict" and not args.dict) or (needs == "klipper" and not args.klipper_cfg):
                 print(f"skip   {what} (needs --{'dict' if needs == 'dict' else 'klipper-cfg'})")
                 continue
-            src = real if which == "real" else icd
+            src = {"real": real, "icd": icd, "machine": machine}[which]
             if src.count(old) != 1:
                 print(f"FAIL   {what}: cannot find '{old}' once to break")
                 bad = 1
                 continue
-            path = os.path.join(tmp, "broken")
+            path = os.path.join(tmp, os.path.basename({"real": REAL, "icd": ICD02, "machine": MACHINE}[which]))
             open(path, "w", encoding="utf-8").write(src.replace(old, new))
-            kw = {"real": path} if which == "real" else {"icd": path}
+            kw = {which: path}
             got, _, _ = check(klipper_cfg=args.klipper_cfg, dictionary=args.dict, **kw)
             hit = [g for g in got if word in g]
             print(f"{'caught' if hit else 'FAIL  '} {what}: {hit[0] if hit else (got or ['accepted'])[0]}")
@@ -250,7 +369,8 @@ def main():
     if problems:
         sys.exit(1)
     extra = [x for x, y in (("Klipper's config", args.klipper_cfg), ("the data dictionary", args.dict)) if y]
-    print(f"ok: {len(used)} ICD-02 pins each in the pin file once; {len(ral)} aliases"
+    print(f"ok: {len(used)} ICD-02 pins each in the pin file once; {len(ral)} aliases; "
+          f"{len(icd02_polarity(ICD02))} switch pins read with ICD-02's polarity"
           + (f"; checked against {' and '.join(extra)}" if extra else ""))
 
 

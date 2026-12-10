@@ -116,7 +116,8 @@ Job kinds the service also starts by itself, visible through `GET /jobs/{id}`: `
 - **`wall`** (ADR-0027, T-0170; `wall.capacity` in `software/service/wall.py`, `Machine.wall_status`):
   - `columns`: columns on the wall now (2 to 4); `counted` false while the count is unknown (the cover loop opened
     and has not closed, the firmware restarted and the service has not yet counted again (T-0233), or a `wall_count`
-    fault); `travel_mm` the last `MEASURE_WALL` travel, for Setup.
+    fault). The service reads the firmware's own count for it (ICD-03 section 2 `_CC.wall_columns`), so `counted`
+    turns false as soon as the firmware has restarted, even one nobody reported (T-0235); `travel_mm` the last `MEASURE_WALL` travel, for Setup.
   - `column_states`: one per column the catalog knows, from 0 at the tower: `state` is ICD-05's `column_state`:
     `ready`, `uncalibrated` (counted, not yet checked: nothing is filed there), `absent` (in the catalog, not on the
     wall: "not connected"); `gone` columns are left out. The app words columns from 1 ("column 3"), as in 2b.
@@ -167,9 +168,9 @@ says what to look at.
 | `link_lost` | No answer from the controller (a timeout, a dropped connection) | Check the controller's USB cable and power; whether the last command ran is unknown, a held card stays held |
 | `sensor_failed` | A read of the Pi's own sensors failed (`detail.sensor`: `vacuum`, `camera`, `tray_switch`) | Check that sensor's cable |
 | `cancelled` | The service's own call was cancelled; nothing physical went wrong | Nothing: the app may answer `fault_cleared` by itself (`STATE_MACHINE.md` section 8) |
-| `stopped` | A person pressed Stop now (`POST /stop`) | Say when it is safe to go on; `fault_cleared` restarts the controller and homes, and a card that dropped becomes a `loose_card` item then |
-| `shutdown` | The controller shut down by itself (ICD-03 section 3 c: lost contact with its board, a driver fault, an emergency stop from elsewhere), or did not come back after a restart; told by the firmware state (T-0184) | Check the controller's USB cable and power; a card that was carried has dropped. `fault_cleared` restarts the controller, waits for it, homes and looks for the card |
-| `wall_count` | `MEASURE_WALL` found no usable column count (`detail.message`, the service's `wall_error`): the end cap missing or its switch failed, a joint not pushed home (a travel off a whole number of columns), more than four columns, or a change of width on a catalog still numbered by row. Also after a firmware restart (a power cut) when the count before recovery's touches fails, or a card was on its way to a pocket in a column no longer on the wall (T-0233) | Check the cap is on and every column is pushed up against the one before (put back a column taken off while the power was off); `fault_cleared` counts again and finishes the recovery |
+| `stopped` | A person pressed Stop now (`POST /stop`), during a job or during the recovery after an earlier fault or a service start: nothing restarts the controller or homes until a person answers (T-0235) | Say when it is safe to go on; `fault_cleared` restarts the controller and homes, and a card that dropped becomes a `loose_card` item then |
+| `shutdown` | The controller shut down by itself (ICD-03 section 3 c: lost contact with its board, a driver fault, an emergency stop from elsewhere), or did not come back after a restart, or shut down again during the recovery `fault_cleared` started (that one is not restarted for the person: T-0235); told by the firmware state (T-0184) | Check the controller's USB cable and power; a card that was carried has dropped. `fault_cleared` restarts the controller, waits for it, homes and looks for the card |
+| `wall_count` | `MEASURE_WALL` found no usable column count (`detail.message`, the service's `wall_error`): the end cap missing or its switch failed, a joint not pushed home (a travel off a whole number of columns), more than four columns, or a change of width on a catalog still numbered by row. Also after a firmware restart (a power cut, or one seen only as a lost connection: T-0235) when the count before recovery's touches fails, or a card was on its way to a pocket in a column no longer on the wall (T-0233) | Check the cap is on and every column is pushed up against the one before (put back a column taken off while the power was off); `fault_cleared` counts again and finishes the recovery |
 
 All nine are the service's (`wall_count` since T-0170; `stopped` and `shutdown` since T-0184, `Machine.stop` and
 `STATE_MACHINE.md` section 7). `test_pickplace.py` holds this table to every cause the service can end in. A dropped
@@ -249,3 +250,6 @@ beside it (T-0184).
   `column`.
 - 2026-12-10, T-0233: `wall.counted` is also false after a firmware restart until the service counts again; the
   `wall_count` cause also covers a count that fails during recovery from a restart. No field, state or cause added.
+- 2026-12-10, T-0235: `wall.counted` follows the firmware's own count, so a restart nobody reported shows at once;
+  Stop now during a recovery ends in `stopped` with nothing restarted, and a shutdown during the recovery
+  `fault_cleared` started ends in `shutdown`. No field, state or cause added.

@@ -34,3 +34,13 @@ Three merges of 2026-12-09 left the guide and its checker behind: the base joint
 ## Out of scope
 
 - Rewriting chapters 1, 2, 6, 7 and 11 for the column build (after T-0188 and T-0192). Building the pages (demo).
+
+## Amended by R-20261210-1827-synth (2026-12-10)
+
+- T-0183 (merged): `release/guide/ASSEMBLY.md` lines 36 and 89 still say 3 × `bin_base`; the starter is now `bin_base_pi`, `bin_base_board`, one `bin_board_tray` and a `bin_shell_cam` for the first bin (one fewer `bin_shell`). Take the parts list from `cad`'s manifest.
+- T-0194 (merged): the wiring wording: every power wire 18 AWG; solder at the bench only, about 64 joints; a meter check at the jack before the board is connected (ADR-0019 decisions 8 and 9).
+
+## Amended by R-20261210-2205-synth (2026-12-10)
+
+- T-0198 (merged): the Z home switch is set under **column 0's top-level lid, from the open side**, the band's 1.9 mm judged by a 1.0 + 0.9 mm feeler stack; then the slotted stop tab in the well is set with the same feeler (ADR-0016 Amendment 4 D4, ICD-01 section 4). See `lanes/mech/findings/T-0198.md`.
+- T-0203 (merged; ADR-0016 Amendment 3 C6): a drop of retaining compound on each idler pin before the bearings go on; the reach motor goes on its mount before the mount goes on the root block; the mast's lower end goes into the foot's socket with an M5 into its end bore. The bridge and mount are not drawn yet (T-0248): write the steps from the ADR and mark the pictures as to come. See `lanes/mech/findings/T-0203.md`.

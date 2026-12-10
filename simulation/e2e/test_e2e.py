@@ -24,6 +24,7 @@ import random
 import shutil
 from collections import Counter
 
+import movetime as M
 import pytest
 
 from harness import P, THRESHOLD_RATES, World, printings_for, shutdown_in_transit
@@ -33,7 +34,10 @@ from report import storage_cards, uid_of
 SEEDS = (1, 2, 3, 4, 5)
 
 def settled(world: World) -> None:
-    """The verdict holds, then the repair job leaves the catalog equal to the twin with nothing suspect."""
+    """The verdict holds, then the repair job leaves the catalog equal to the twin with nothing suspect. Every track or
+    lift move made with the pump on kept the cup at or behind the travel rule's line (ADR-0016 Amendment 1, T-0195)."""
+    ys = world.twin.carry_track_ys
+    assert max(ys, default=0.0) <= M.RULE_LINE_Y_MM + 1e-9, f"a carried card crossed the track {max(ys) - M.RULE_LINE_Y_MM:.2f} mm forward of the line"
     v = world.verdict()
     assert v.ok, f"undetected: {sorted(v.undetected)} lost: {v.lost}"
     world.repair()

@@ -489,7 +489,7 @@ def verify():
     out["card_in_well_to_first_bin_mm"] = round(card_to_bin, 2)
 
     # 4. What-ifs: collisions this file must keep finding (see the module docstring and the finding).
-    bins = [(tag, s) for tag, piece, s, _ in obstacles if piece in ("bin", "io")]
+    bins = [(tag, s) for tag, piece, s, _ in obstacles if piece in ("bin", "io", "bin_cam")]
     # 4a. ADR-0016's NEMA 17 in the corridor: a pulley, or even the bare shaft, on top of it inside the beam band, on the top
     #     level. Kept as the reason for Amendment 3's NEMA 11 (the drawn one stands in front of the rail).
     mx, my = X_LAST + OVERHANG - MOTOR_SQ / 2, sum(CORR_Y) / 2

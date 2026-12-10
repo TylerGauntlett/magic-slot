@@ -53,3 +53,7 @@ Created by R-20261209-0410-synth (2026-12-09).
 ## Amendment (R-20261209-1540-synth, 2026-12-09)
 
 - From T-0134 (merged): `cad/assembly.py` gives the bought models of the reach rail and carriage, idlers, pulley, follower bearings and screen `bom_id: None` (14 models in all by T-0138's count); set S-045, S-053, S-052, S-054, S-043 so OP-4 can count them. `tray_eject_spring` placeholder rows still name S-016 though the tray springs are gone: remove them or say when (T-0182).
+
+## Amended by R-20261210-2205-synth (2026-12-10)
+
+- T-0203 (merged; ADR-0016 Amendment 3 C6) adds two printed parts with no ID yet: the reach motor mount and the cart bridge (drawn by T-0248). When you settle the P-012 clash, leave the next two `P-` IDs free for them or assign them here and say so in your finding.

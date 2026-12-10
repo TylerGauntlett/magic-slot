@@ -4,7 +4,8 @@
     simulation/klipper/run.sh config/printer-batch.cfg smoke.gcode     # once: fetch and build Klipper in .work/
     python3 -m pytest simulation/e2e                                    # writes simulation/e2e/.streams/*.gcode
     python3 simulation/klipper/replay.py simulation/e2e/.streams/*.gcode
-    python3 simulation/klipper/replay.py --self-test                    # bad-stream.gcode must fail, as it says
+    python3 simulation/klipper/replay.py --self-test                    # bad-stream.gcode must fail, as it says,
+                                                                        # and so must an unknown command inside a macro
 
 Each stream (written by `simulation/e2e/stream.py`) is the G-code the service sent the twin in one scenario, each
 command after a `_SIM_STEP N=<n> TWIN=<answer>` line. This script runs every stream through Klipper's batch mode with
@@ -17,7 +18,8 @@ replay-only macros of `config/sim-replay.cfg`. A stream fails on any of:
 * `command`      a line that is not one of the firmware's commands (machine.cfg's macros not starting with `_`);
 * `range`        Klipper's "Move out of range";
 * `klipper`      anything else Klipper reported (an unknown command, an internal error, a shutdown, a config error),
-                 or a stream whose steps Klipper did not all reach.
+                 a stream whose steps Klipper did not all reach, or klippy exiting non-zero. Klipper answers an unknown
+                 command at INFO, not as an error, and also when it is inside a macro body (T-0195): both are caught.
 
 A stream's second line says how wide its wall is (`; columns: 2`, 3 or 4; none means machine.cfg's own). machine.cfg
 is the MVP's, three columns. For another width the replay loads a copy of the config folder with one setting
@@ -218,6 +220,8 @@ def klipper_errors(log: str) -> tuple[dict[int, list[str]], list[str], int]:
         m = re.match(r"^ERROR:root:Error evaluating '[^']*': gcode\.CommandError: (.*)$", line)
         if m:
             err = m.group(1)
+        elif line.startswith("INFO:root:Unknown command:"):
+            err = line.split(":", 2)[2]                    # Klipper answers an unknown command at INFO, also inside a macro (T-0195)
         elif line.startswith("WARNING:root:Reactor ") and " busy for " in line:
             pass                                           # the host's own timing note (batch mode runs flat out), not an error
         elif line.startswith("WARNING:root:") and not line.startswith("WARNING:root:Error evaluating"):
@@ -254,8 +258,32 @@ def judge(steps, static, per, before, seen) -> list[tuple[int, str, str]]:
     return problems
 
 
-def replay(path: Path, keep: Path | None = None) -> tuple[dict, list[tuple[int, str, str]]]:
-    """Run one stream through Klipper. Returns a summary and the problems (step, kind, detail)."""
+# Batch mode stops at a refused command: `GCodeDispatch._respond_error` requests `error_exit` whenever the input is a
+# file, so klippy goes on only through what it has already read (a few dozen lines) and exits 255 (T-0195; this is
+# why a stream used to stop "about 95 steps" after a refused MEASURE_WALL). A live Klipper behind Moonraker answers
+# the error and carries on. The replay starts klippy with that one exit switched off for command errors; a shutdown
+# still ends the run (`_handle_shutdown` is untouched), and klippy must then exit 0 at the end of the stream.
+GO_ON = """
+import runpy, sys
+klippy = sys.argv[1]
+sys.path.insert(0, klippy.rsplit("/", 1)[0])
+import gcode
+_respond_error = gcode.GCodeDispatch._respond_error
+def respond_error(self, msg):
+    fileinput, self.is_fileinput = self.is_fileinput, False
+    try:
+        _respond_error(self, msg)
+    finally:
+        self.is_fileinput = fileinput
+gcode.GCodeDispatch._respond_error = respond_error
+sys.argv = sys.argv[1:]
+runpy.run_path(klippy, run_name="__main__")
+"""
+
+
+def replay(path: Path, keep: Path | None = None, config: Path | None = None) -> tuple[dict, list[tuple[int, str, str]]]:
+    """Run one stream through Klipper (with `config`, or the one its width asks for). Returns a summary and the
+    problems (step, kind, detail)."""
     text = path.read_text()
     steps, static = parse_stream(text)
     py, klippy, dic = WORK / "venv/bin/python", WORK / "klipper/klippy/klippy.py", WORK / "klipper/out/klipper.dict"
@@ -265,8 +293,8 @@ def replay(path: Path, keep: Path | None = None) -> tuple[dict, list[tuple[int, 
         variables = Path("/tmp/card-catalog-variables.cfg")          # printer-batch.cfg's [save_variables] file
         variables.unlink(missing_ok=True)
         serial = Path(tmp) / "out.serial"
-        config = config_for(stream_columns(text), Path(tmp))
-        run = subprocess.run([str(py), str(klippy), str(config), "-i", str(path), "-o", str(serial), "-v", "-d", str(dic)],
+        config = config or config_for(stream_columns(text), Path(tmp))
+        run = subprocess.run([str(py), "-c", GO_ON, str(klippy), str(config), "-i", str(path), "-o", str(serial), "-v", "-d", str(dic)],
                              capture_output=True, text=True)
         log = run.stdout + run.stderr
         out_bytes = serial.stat().st_size if serial.exists() else 0
@@ -275,6 +303,8 @@ def replay(path: Path, keep: Path | None = None) -> tuple[dict, list[tuple[int, 
         (keep / (path.stem + ".klippy.log")).write_text("\n".join(l for l in log.splitlines() if not l.startswith("DEBUG:")))
     per, before, seen = klipper_errors(log)
     problems = judge(steps, static, per, before, seen)
+    if run.returncode != 0:                                # batch mode exits 0 when it reached the end of the file (T-0195)
+        problems.append((0, "klipper", f"klippy exited with {run.returncode}"))
     if out_bytes == 0 and steps:
         problems.append((0, "klipper", "Klipper wrote nothing for the controller"))
     summary = {"stream": path.name, "steps": len(steps), "seen": seen, "columns": stream_columns(text),
@@ -301,6 +331,41 @@ def self_test(keep: Path | None) -> int:
     return 0 if ok else 1
 
 
+UNKNOWN = "_NO_SUCH_COMMAND"   # the self-test's planted line: no macro or Klipper command has this name
+
+
+def planted_machine_cfg(text: str | None = None) -> str:
+    """machine.cfg with one unknown command planted as the first line of LIGHTS' macro body, nothing else changed."""
+    text = MACHINE.read_text() if text is None else text
+    head = re.search(r"^\[gcode_macro LIGHTS\]\s*$.*?^gcode:\s*$", text, re.M | re.S)
+    if head is None:
+        raise ValueError("machine.cfg: no [gcode_macro LIGHTS] with a gcode: option")
+    return text[:head.end()] + f"\n  {UNKNOWN}" + text[head.end():]
+
+
+def self_test_macro(keep: Path | None) -> int:
+    """An unknown command inside a macro body must fail the replay (T-0195). Klipper answers it at INFO, not as an error,
+    and carries on, so a stream whose every line is a firmware command could pass with a broken macro. Replays a
+    two-step stream against a copy of the config whose LIGHTS macro starts with `_NO_SUCH_COMMAND`: exactly one problem,
+    `klipper` at step 1, naming it; the same stream against the real config must pass."""
+    with tempfile.TemporaryDirectory() as tmp:
+        stream = Path(tmp) / "unknown-in-macro.gcode"
+        stream.write_text("; T-0195 self-test: LIGHTS with an unknown command planted in its body\n"
+                          "_SIM_STEP N=1 TWIN=ok\nLIGHTS ON=1\n_SIM_STEP N=2 TWIN=ok\nLIGHTS ON=0\n")
+        folder = Path(tmp) / "config"
+        shutil.copytree(CONFIG.parent, folder)
+        (folder / MACHINE.name).write_text(planted_machine_cfg())
+        _, planted = replay(stream, keep, folder / CONFIG.name)
+        _, clean = replay(stream, None)
+    for n, kind, detail in planted + clean:
+        print(f"  step {n}: {kind}: {detail}")
+    ok = (not clean and len(planted) == 2 and all(k == "klipper" and UNKNOWN in d for _, k, d in planted)
+          and [n for n, _, _ in planted] == [1, 2])
+    print(f"{'ok' if ok else 'FAIL'}: an unknown command inside LIGHTS failed steps {[n for n, _, _ in planted]} "
+          f"as `klipper` (expected [1, 2]); the real LIGHTS passed with {len(clean)} problems")
+    return 0 if ok else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("streams", nargs="*", type=Path)
@@ -312,7 +377,7 @@ def main(argv=None) -> int:
     for p in shims:
         print(f"FAIL: {p}")
     if a.self_test:
-        return self_test(a.logs) or (1 if shims else 0)
+        return self_test(a.logs) | self_test_macro(a.logs) | (1 if shims else 0)
     if not a.streams:
         ap.error("no streams given")
     rows, bad, n_known, total = [], 0, 0, Counter()

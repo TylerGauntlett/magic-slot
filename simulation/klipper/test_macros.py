@@ -38,6 +38,14 @@ STRIKE_MAX = 20.0
 sys.path.insert(0, str(ROOT / "simulation" / "twin"))
 import movetime as MT  # noqa: E402
 RULE_LINE = MT.RULE_LINE_Y_MM
+# The board's switch inputs and where machine.cfg configures each (ICD-02 section 2, T-0244). Every one is wired
+# normally closed between its input and ground with the controller's pull-up: the input reads high when the contact
+# opens (the switch pressed, or the cover loop open) or when the wire is broken, and Klipper reads TRIGGERED / PRESSED
+# when the input is high, unless the pin carries `!`. The model reads each switch through that wiring, so a pin with
+# the wrong polarity shows up as a refusal at rest or a switch that never trips.
+SWITCH_PINS = {"x": ("stepper_x", "endstop_pin"), "y": ("stepper_y", "endstop_pin"), "z": ("stepper_z", "endstop_pin"),
+               "cup": ("probe", "pin"), "wall": ("gcode_button wall_end", "pin"),
+               "cover": ("gcode_button cover_loop", "pin")}
 # How far the cart may go past the point where its wall-end lever meets the striker: the track motor is then 2 mm from
 # the cap's wall after 1 mm (ADR-0027 Amendment 1, finding T-0166) [derived from assumed]. MEASURE_WALL must stop inside it.
 WALL_LEVER_OVERTRAVEL = 1.0
@@ -98,6 +106,8 @@ class Machine:
         self.lim = {a: (float(self.cfg["stepper_" + a].get("position_min", 0)),
                         float(self.cfg["stepper_" + a]["position_max"])) for a in "xyz"}
         self.c = self.vars["_CC"]
+        self.invert = {k: "!" in self.cfg[sec][opt] for k, (sec, opt) in SWITCH_PINS.items()}
+        self.wire_broken = set()                        # switches (SWITCH_PINS keys) whose wire or plug is open
         self.saved = {}
         self.pins = {"pump": 0.0, "valve": 0.0, "lights": 0.0}
         self.pos = {"x": 0.0, "y": 0.0, "z": 0.0}      # what the firmware believes
@@ -115,8 +125,7 @@ class Machine:
         # The wall's end (ADR-0027 section 6, T-0169): the cart's X at which its wall-end lever meets the cap's striker.
         # The MVP's three columns by default: 654 nominal plus the rack's backlash, met driving right (params.py).
         self.striker = PARAMS["Wall"](3).striker_travel_mm + PARAMS["RACK_BACKLASH_MM"]
-        self.wall_switch_dead = False                   # the wall-end switch never closes (a broken wire: `^!` reads open)
-        self.wall_switch_stuck = False                  # it reads pressed wherever the cart is
+        self.wall_switch_dead = False                   # the wall-end contact never opens (welded, or the lever off)
         self.cover_open = False                         # the cover loop: a lid, a back cover or the cap off
         self.cover_opens_after = None                   # open the loop after this many more G1 moves (mid-command)
         self.info = []                                  # action_respond_info lines
@@ -179,14 +188,18 @@ class Machine:
             "probe": {"last_probe_position": {"z": self.last_probe_z}},
             "configfile": {"settings": {"stepper_" + a: {"position_min": self.lim[a][0], "position_max": self.lim[a][1]}
                                         for a in "xyz"}},
-            "gcode_button cover_loop": {"state": "PRESSED" if self.cover_open else "RELEASED"},
+            "gcode_button cover_loop": {"state": "PRESSED" if self.reads("cover", self.cover_open) else "RELEASED"},
             "gcode_button wall_end": {"state": "PRESSED" if self.wall_pressed() else "RELEASED"},
         }
 
+    def reads(self, switch, pressed):
+        """What Klipper reads from `switch` (True: triggered / PRESSED) when it is physically `pressed`: the normally
+        closed contact opens, or the wire is broken, and the pull-up takes the input high; `!` inverts."""
+        high = pressed or switch in self.wire_broken
+        return high != self.invert[switch]
+
     def wall_pressed(self):
-        if self.wall_switch_stuck:
-            return True
-        return not self.wall_switch_dead and self.phys("x") >= self.striker - 1e-9
+        return self.reads("wall", not self.wall_switch_dead and self.phys("x") >= self.striker - 1e-9)
 
     def open_cover(self):
         """A person opens the loop between commands: the board reports it and Klipper runs press_gcode."""
@@ -263,6 +276,22 @@ class Machine:
 
     # --- primitives, each checking the physical rules ---
     def home_axis(self, a):
+        # Klipper's homing with a switch that reads triggered before it moves: the first move stops at once, the
+        # retract backs off, the second move stops at once too (klippy/extras/homing.py). One that never reads
+        # triggered drives the axis into whatever ends it.
+        if self.reads(a, False):
+            raise Refused("Endstop %s still triggered after retract" % a)
+        if not self.reads(a, True):
+            raise Crash("homing %s: its switch never reads triggered, the axis is driven into its end" % a)
+        # The carried-card travel rule holds for homing too (ICD-03 section 4, T-0201): with the pump on, the track may
+        # home, and the lift may change level by rising to the tower's top in the well, only with the cup behind the
+        # line. A rise that stays in its level (to that level's ceiling, or in the well from the top level) is not a
+        # level change, as in `move`.
+        top = self.c["levels"] - 1
+        changes_level = a == "z" and self.in_well() and self.level_at(self.phys("z")) != top
+        if self.pins["pump"] and (a == "x" or changes_level) and self.phys("y") > RULE_LINE + 1e-6:
+            raise Crash("the %s homed with the pump on and the cup at Y %.2f, forward of the rule's line %.2f"
+                        % ("track" if a == "x" else "lift", self.phys("y"), RULE_LINE))
         if a == "z":
             # Rises until the upward switch trips on whatever is above: the tower top in the well, else this level's ceiling.
             top = self.ceiling(self.c["levels"] - 1, well=True) if self.in_well() else self.ceiling(self.phys_level())
@@ -353,13 +382,14 @@ class Machine:
         level = self.phys_level()
         floor = self.travel(level) - self.c["plunge"]
         top, what = self.obstacle(level)
-        if self.phys("z") <= top + EPS and not self.switch_dead:
+        dead = self.switch_dead or not self.reads("cup", True)
+        if self.reads("cup", False) or (self.phys("z") <= top + EPS and not dead):
             raise Refused("Probe triggered prior to movement")
         end = self.lim["z"][0] + self.err["z"]          # physical end of the probing move
         self.deepest = floor - end                      # how far below the empty floor the probe may go
         if end < floor - self.c["touch_over"] - EPS:
             raise Crash("TOUCH could drive the head %.1f mm below the floor of level %d" % (floor - end, level))
-        if self.switch_dead or top < end - EPS:
+        if dead or top < end - EPS:
             self.pos["z"] = self.lim["z"][0]
             raise Refused("No trigger on probe after full movement")
         if speed > STRIKE_MAX + 1e-9:
@@ -418,8 +448,13 @@ def test_limits_match_the_twin_and_the_geometry():
     assert (c["tray_first"], c["tray_last"]) == (params["TRAY_POCKETS"][0], params["TRAY_POCKETS"][-1])
     assert c["cols"] * c["pitch_x"] - c["pitch_x"] + c["x0"] == params["TRAVEL_X_ENCLOSED_MM"]
     cfg = m.cfg
-    assert (cfg["stepper_y"]["rotation_distance"], cfg["stepper_z"]["rotation_distance"]) == ("40", "8"), \
-        "ADR-0012: a belt and an 8 mm-lead screw (Y becomes 32 in T-0201)"
+    assert cfg["stepper_z"]["rotation_distance"] == "8", "ADR-0012: an 8 mm-lead screw"
+    # ADR-0016 Amendment 3: the reach's GT2 belt on the 16-tooth pulley cad draws (T-0168); one turn is teeth x pitch.
+    # Read from the part's source, not imported: build123d is not needed for this check (T-0201)
+    pulley = (ROOT / "cad" / "bought" / "gt2_16t.py").read_text()
+    teeth, pitch = re.search(r"^TEETH, PITCH = (\d+), ([\d.]+)", pulley, re.M).groups()
+    assert float(cfg["stepper_y"]["rotation_distance"]) == int(teeth) * float(pitch) == 32.0, \
+        "the reach's rotation_distance is the drawn pulley's teeth x the belt's pitch"
     # ADR-0027 section 1: 20 pinion teeth on a rack of 69 teeth in each 216 mm column. T-0169
     rd = float(cfg["stepper_x"]["rotation_distance"])
     exact = 20 * (c["pitch_x"] * c["col_pockets"]) / 69
@@ -503,6 +538,29 @@ def test_home_is_safe_from_any_position_after_a_power_cut():
         m.send("HOME")                                  # raises Crash if any move breaks a rule
         assert max(abs(v) for v in m.err.values()) < 1e-9, "after HOME the firmware knows where it is"
         assert (m.phys("x"), m.phys("y"), m.phys("z")) == (0.0, 0.0, -1.0) and m.c["at"] == 1
+
+
+def test_home_keeps_the_travel_rule_by_homing_the_reach_first():
+    """ICD-03 section 4 (T-0201): HOME with a card held from a front-row pocket draws the cup back by homing the reach
+    before the track; the same HOME with the track homed first is caught."""
+    for order_ok in (True, False):
+        m = Machine()
+        m.send("HOME")
+        for line in ("GOTO_POCKET POCKET=4", "TOUCH", "GRIP", "LIFT"):     # pocket 4: the front row, level 0
+            m.send(line)
+        assert m.phys("y") > RULE_LINE and m.pins["pump"]
+        if not order_ok:
+            text = m.cfg["homing_override"]["gcode"]
+            swapped, n = re.subn(r"G28 Y(\s+)G28 X", r"G28 X\1G28 Y", text)
+            assert n == 1, "homing_override no longer homes Y just before X: update this check"
+            m.homing = m.env.from_string(swapped)
+        try:
+            m.send("HOME")
+        except Crash as e:
+            assert not order_ok and "forward of the rule's line" in str(e), e
+            continue
+        assert order_ok, "homing the track before the reach, with a card held forward of the line, went unnoticed"
+        assert m.pins["pump"] and (m.phys("x"), m.phys("y")) == (0.0, 0.0)
 
 
 def test_the_old_order_would_have_crashed():
@@ -1261,15 +1319,16 @@ def test_no_cap_and_a_stuck_switch_are_e_wall_count():
     expect_failure(m, "MEASURE_WALL", "E_WALL_COUNT no trip")
     assert max(xs) == m.lim["x"][1] == 880.0 and m.phys("x") == 0.0     # searched to the last window's end, then home
     m = wall_machine(3)
-    m.wall_switch_stuck = True
+    m.wire_broken.add("wall")                               # normally closed: a broken wire reads pressed (T-0244)
     expect_failure(m, "MEASURE_WALL", "E_WALL_COUNT wall-end switch pressed before the cart moved")
     assert m.phys("x") == 0.0
     return 2, 2
 
 
 def dead_switch_search(n, off, contact, cfg=None):
-    """MEASURE_WALL on an n-column wall whose striker is `off` mm from nominal, with the wall-end switch's wire broken
-    (`^!`: it reads open, so it never trips) and something hard `contact` mm past where the lever meets the striker.
+    """MEASURE_WALL on an n-column wall whose striker is `off` mm from nominal, with a wall-end switch that never trips
+    (its contact stays closed: welded, or the lever broken off; a broken wire reads pressed since T-0244 and is refused
+    before the cart moves) and something hard `contact` mm past where the lever meets the striker.
     Returns the model after the search."""
     m = Machine(cfg)
     m.service_measures = False
@@ -1282,7 +1341,8 @@ def dead_switch_search(n, off, contact, cfg=None):
 
 
 def test_a_dead_switch_meets_the_cap_no_faster_than_the_search_speed():
-    """T-0223. A broken wire on the wall-end switch reads open, so MEASURE_WALL never sees a trip and searches every
+    """T-0223. A wall-end switch that never trips (contact stuck closed; T-0244 made a broken wire read pressed, which
+    MEASURE_WALL refuses before moving), so MEASURE_WALL never sees a trip and searches every
     window to the last possible striker's (880), ending E_WALL_COUNT no trip. On a shorter wall the cart meets the cap
     on the way. For every width, the striker anywhere in its window and the hard stop anywhere from the switch bottoming
     out to the motor meeting the cap's wall (CAP_CONTACT_MM): the cart meets it no faster than the search speed, every
@@ -1465,11 +1525,76 @@ def test_the_cover_loop_opening_mid_search_stops_the_cart_where_it_is():
 
 
 def test_both_switches_are_on_icd02s_pins():
-    """ICD-02 section 2 (T-0071): the cover loop on `^PA0` (pressed = open), the wall-end switch endstop-style `^!PA1`."""
+    """ICD-02 section 2 (T-0071, T-0244): the cover loop on `^PA0` (pressed = open), the wall-end switch normally closed
+    on `^PA1`, no invert, as the home switches."""
     cfg = Machine().cfg
-    assert cfg["gcode_button cover_loop"]["pin"] == "^COVER" and cfg["gcode_button wall_end"]["pin"] == "^!WALL_END"
+    assert cfg["gcode_button cover_loop"]["pin"] == "^COVER" and cfg["gcode_button wall_end"]["pin"] == "^WALL_END"
     pins = parse_cfg(HERE / "config" / "mcu-skr-mini-e3-v3.cfg")["board_pins"]["aliases"]
     assert "COVER=PA0" in pins and "WALL_END=PA1" in pins
+
+
+def test_the_switches_read_normally_closed_without_inversion():
+    """ICD-02 section 2 and ADR-0019 decision 11 (T-0244): the five switches and the cover loop read `^PIN`, pull-up and
+    no `!`. Then a broken wire on any of them stops what reads it before that part moves: HOME on the axis's switch,
+    TOUCH before the probe moves, MEASURE_WALL before the cart moves. The model reads every switch through its wiring
+    (`reads`), so the same file with `^!` must fail at rest: one case per switch shows it."""
+    cfg = Machine().cfg
+    for sw, (sec, opt) in SWITCH_PINS.items():
+        assert cfg[sec][opt].startswith("^") and "!" not in cfg[sec][opt], (sw, cfg[sec][opt])
+    sent = 0
+    for a in "zyx":                                         # HOME's order: the broken switch's axis refuses
+        m = Machine()
+        m.wire_broken.add(a)
+        expect_failure(m, "HOME", "Endstop %s still triggered after retract" % a)
+        assert a not in m.homed
+        sent += 1
+    m = Machine()
+    m.surface[14] = 30.5
+    m.send("HOME"); m.send("GOTO_POCKET POCKET=14")
+    z = m.phys("z")
+    m.wire_broken.add("cup")
+    expect_failure(m, "TOUCH", "Probe triggered prior to movement")
+    assert m.phys("z") == z and not m.strikes
+    m = wall_machine(3)
+    m.wire_broken.add("wall")
+    expect_failure(m, "MEASURE_WALL", "E_WALL_COUNT wall-end switch pressed before the cart moved")
+    assert m.phys("x") == 0.0
+    m = Machine()
+    m.service_measures = False
+    m.send("HOME")
+    m.wire_broken.add("cover")
+    expect_failure(m, "GOTO_POCKET POCKET=14", "E_COVER_OPEN")
+    sent += 5
+
+    # The old polarity, `^!`: each switch reads pressed at rest. The model must see it, or the checks above prove nothing.
+    text = (HERE / "config" / "machine.cfg").read_text()
+    for sw, (sec, opt) in SWITCH_PINS.items():
+        if sw == "cover":
+            continue
+        old = cfg[sec][opt]
+        broken = dict((s, dict(o)) for s, o in cfg.items())
+        broken[sec][opt] = old.replace("^", "^!")
+        assert ("%s: %s" % (opt, old)) in text
+        m = Machine(broken)
+        m.service_measures = False
+        if sw in "xyz":
+            expect_failure(m, "HOME", "Endstop %s still triggered after retract" % sw)
+            m = Machine(broken)
+            m.wire_broken.add(sw)                           # `^!` and a broken wire: never triggers
+            try:
+                m.send("HOME")
+            except Crash:
+                pass
+            else:
+                raise AssertionError("`^!` on %s with a broken wire was not a crash" % sw)
+        elif sw == "cup":
+            m.send("HOME"); m.send("GOTO_POCKET POCKET=14")
+            expect_failure(m, "TOUCH", "Probe triggered prior to movement")
+        else:
+            m.send("HOME")
+            expect_failure(m, "MEASURE_WALL", "E_WALL_COUNT wall-end switch pressed before the cart moved")
+        sent += 1
+    return sent, sent
 
 
 if __name__ == "__main__":

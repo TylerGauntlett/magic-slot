@@ -3,13 +3,13 @@ id: T-0199
 title: Audit every workflow's trigger paths against the files its checks read
 lane: sys
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/, lanes/sys/findings/T-0199.md]
-claimed_by:
+claimed_by: R-20261210-2034-worker-T-0199
 ---
 
 ## Goal

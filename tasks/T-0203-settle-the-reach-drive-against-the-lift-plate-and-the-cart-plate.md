@@ -3,13 +3,13 @@ id: T-0203
 title: Settle the reach drive as drawn against Amendment 3: tip idler, lift plate against cart plate, and where the motor mounts
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0180]
 needs: none
 outputs: [docs/decisions/ADR-0016-*.md, lanes/mech/section_check.py, lanes/mech/findings/T-0203.md]
-claimed_by:
+claimed_by: R-20261210-2142-worker-T-0203
 ---
 
 ## Goal
@@ -28,13 +28,13 @@ Waits on T-0180 because both edit `section_check.py` and the same decision.
 
 ## Acceptance criteria
 
-- [ ] A dated correction under Amendment 3 for the three points drawn differently: lift plate top at b − 10 (not b − 2) with the root block hooked over it, the drive box from y 196 (not 193.5), the cap socket's ledge trimmed with the web; or a reasoned request to cad to redraw one
-- [ ] The tip idler: either `TIP` moves to y 25.13 in part 13 (the belt then stays behind the beam-tip line; costs 0.63 mm of head-clamp margin) or the 0.38 mm overrun is accepted with the lintel clearance stated; and how the idler is kept on its pin (today nothing holds it) is decided
-- [ ] The lift plate (65 mm, reaching z −33.2 at the lowest pick) against the cart plate envelope (z −8 to −2): shown clear with a drawn cart bridge outline, or the plate is cut down, with the section check failing if they meet
-- [ ] Where a 4 mm face-mount plate for the NEMA 11 can sit (2.9 mm of 6.9 mm remains to the socket ledge), as figures cad can draw from
-- [ ] Sections 11 and 13 use the head's 27 g (T-0060), not 150 g, or say why not
-- [ ] `python3 lanes/mech/section_check.py` passes; every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] A dated correction under Amendment 3 for the three points drawn differently: lift plate top at b − 10 (not b − 2) with the root block hooked over it, the drive box from y 196 (not 193.5), the cap socket's ledge trimmed with the web; or a reasoned request to cad to redraw one
+- [x] The tip idler: either `TIP` moves to y 25.13 in part 13 (the belt then stays behind the beam-tip line; costs 0.63 mm of head-clamp margin) or the 0.38 mm overrun is accepted with the lintel clearance stated; and how the idler is kept on its pin (today nothing holds it) is decided
+- [x] The lift plate (65 mm, reaching z −33.2 at the lowest pick) against the cart plate envelope (z −8 to −2): shown clear with a drawn cart bridge outline, or the plate is cut down, with the section check failing if they meet
+- [x] Where a 4 mm face-mount plate for the NEMA 11 can sit (2.9 mm of 6.9 mm remains to the socket ledge), as figures cad can draw from
+- [x] Sections 11 and 13 use the head's 27 g (T-0060), not 150 g, or say why not
+- [x] `python3 lanes/mech/section_check.py` passes; every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

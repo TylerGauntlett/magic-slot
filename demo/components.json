@@ -1715,9 +1715,9 @@
    ],
    "size_tag": "[assumed] 85 x 56 x 17 mm; the maker's product brief was fetched but its dimension page did not extract",
    "position_mm": [
-    36,
-    72,
-    -55
+    60,
+    98,
+    -36.5
    ],
    "rotation_deg": [
     0,
@@ -1734,9 +1734,9 @@
     "sd-card"
    ],
    "fidelity": "concept",
-   "source": "docs/decisions/ADR-0013-camera-and-pi-placement.md",
-   "replaced_by": "T-0089",
-   "note": "ADR-0013: in the base beside the camera, on the camera's stock 200 mm cable. Exact spot is this task's.",
+   "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "replaced_by": null,
+   "note": "Base 1, rotation 0 (USB end toward base 2, USB-C edge toward the front), on four M2.5 standoffs on the Pi shelf and the deck (T-0183, T-0089).",
    "outside": false
   },
   {
@@ -1849,9 +1849,9 @@
    ],
    "size_tag": "[verified: https://manuals.plus/grobotronics/btt-skr-mini-e3-3d-printer-controller-board-manual, 2026-12-01] (read for ADR-0005) 103.75 x 70.25 mm; 20 mm tall [assumed]",
    "position_mm": [
-    190,
-    72,
-    -54
+    356,
+    45.125,
+    -50
    ],
    "rotation_deg": [
     0,
@@ -1870,28 +1870,28 @@
     "w-x-home"
    ],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0089",
-   "note": "",
+   "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "replaced_by": null,
+   "note": "Base 2's front compartment on a PETG tray (bin_board_tray: four standoffs at its outer holes, ICD-02 section 7), 7 mm over the PLA floor; terminals to the front, POWER end toward the jack (T-0183).",
    "outside": false
   },
   {
    "id": "regulator",
-   "bom_id": null,
-   "name": "24 V to 5 V regulator for the lights (not chosen)",
+   "bom_id": "S-057",
+   "name": "5 V regulator for the lights: Mean Well DDR-15G-5",
    "lane": "elec",
    "category": "power",
    "shape": "box",
    "size_mm": [
-    25,
-    25,
-    10
+    90,
+    54.5,
+    17.5
    ],
-   "size_tag": "[assumed] placeholder",
+   "size_tag": "[assumed] case 90 x 54.5 x 17.5 mm, laid flat, as ADR-0019 reads the maker's listing (DigiKey 5896-DDR-15G-5-ND, read there 2026-12-06)",
    "position_mm": [
-    285,
-    72,
-    -59
+    95,
+    34.25,
+    -56.25
    ],
    "rotation_deg": [
     0,
@@ -1903,9 +1903,9 @@
     "w-lights"
    ],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0052",
-   "note": "ICD-02: regulator not chosen. No BOM row.",
+   "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "replaced_by": null,
+   "note": "Laid flat in base 1's front compartment on two rails, between four corner stops (ADR-0019, T-0183); terminals at its x ends. T-0089's 25 mm box was the unchosen regulator.",
    "outside": false
   },
   {
@@ -1916,15 +1916,15 @@
    "category": "pneumatics",
    "shape": "box",
    "size_mm": [
-    70,
     35,
+    70,
     45
    ],
    "size_tag": "[assumed] the seller's page states no dimensions; B-002 measures the part",
    "position_mm": [
-    420,
-    72,
-    -44.5
+    262.5,
+    41.5,
+    -39.5
    ],
    "rotation_deg": [
     0,
@@ -1937,9 +1937,9 @@
     "w-pump"
    ],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0089",
-   "note": "ADR-0012: pump in the base.",
+   "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "replaced_by": null,
+   "note": "Base 2's front compartment, long side front to back, on four rubber feet standing in collars printed in the floor (T-0183); ports up. Size unmeasured until B-002.",
    "outside": false
   },
   {
@@ -1956,9 +1956,9 @@
    ],
    "size_tag": "[assumed] the seller's page states no dimensions",
    "position_mm": [
-    500,
-    72,
-    -52
+    315,
+    105,
+    -32
    ],
    "rotation_deg": [
     0,
@@ -1972,9 +1972,9 @@
     "w-valve"
    ],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0089",
-   "note": "",
+   "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "replaced_by": null,
+   "note": "On base 2's deck, held by a cable tie through two slots in the deck (T-0183).",
    "outside": false
   },
   {
@@ -1991,9 +1991,9 @@
    ],
    "size_tag": "[assumed] 37 x 25 x 10 mm",
    "position_mm": [
-    500,
-    120,
-    -62
+    372.5,
+    105,
+    -42
    ],
    "rotation_deg": [
     0,
@@ -2007,9 +2007,9 @@
     "t-tee-loop"
    ],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0089, B-002 (which splitter)",
-   "note": "",
+   "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "replaced_by": null,
+   "note": "On base 2's deck, held by a cable tie through two slots (T-0183); 34 mm from the track loop's fixed end at x 425.",
    "outside": false
   },
   {
@@ -2026,9 +2026,9 @@
    ],
    "size_tag": "[assumed] 25.4 x 25.4 x 8 mm board: the page's board drawing is an image this session could not read; sensor 5 x 5 mm [verified: https://learn.sparkfun.com/tutorials/sparkfun-qwiic-micropressure-hookup-guide/hardware-overview, 2026-12-09], port for a 2.5 mm tube [verified: https://www.sparkfun.com/sparkfun-qwiic-micropressure-sensor.html, 2026-12-09]",
    "position_mm": [
-    120,
-    120,
-    -60
+    162.5,
+    107.5,
+    -41
    ],
    "rotation_deg": [
     0,
@@ -2041,27 +2041,27 @@
     "w-i2c"
    ],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0089",
-   "note": "ADR-0019: replaces the Adafruit MPRLS breakout (S-010, now bench only); on the Pi's I2C pins through its Qwiic cable (S-050), so drawn near the Pi; the tube comes to it.",
+   "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "replaced_by": null,
+   "note": "On base 1's deck on two M2.5 bosses 2 mm tall (T-0183), 60 mm from the Pi's I2C pins. ADR-0019: replaces the Adafruit MPRLS breakout (S-010, now bench only).",
    "outside": false
   },
   {
    "id": "dc-jack",
    "bom_id": "S-033",
-   "name": "DC jack 2.5 x 5.5 mm to screw terminals, in the back wall of the end cap's base",
+   "name": "DC jack 2.5 x 5.5 mm to screw terminals, in the tower base's left wall",
    "lane": "elec",
    "category": "power",
    "shape": "box",
    "size_mm": [
-    14,
     38,
+    14,
     12
    ],
    "size_tag": "[assumed] body; barrel 2.5 x 5.5 x 9 mm [verified: https://parts-express.com/2.5-x-5.5mm-Power-Jack-to-Screw-Terminals-335-373, 2026-12-04]",
    "position_mm": [
-    672,
-    224.9,
+    -98,
+    30,
     -45
    ],
    "rotation_deg": [
@@ -2075,9 +2075,9 @@
     "w-24v"
    ],
    "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0087, T-0089",
-   "note": "ADR-0005: the base needs a barrel-jack entry, not a mains inlet. bom.csv has two jacks; one is drawn. In the cap's base because the lift motor sweeps the trough behind every bin; under the reach motor's lowest point (Z -12).",
+   "source": "cad/parts/bin_shell.py (T-0183 draws its seat; place from lanes/mech/base_layout.py, T-0089)",
+   "replaced_by": null,
+   "note": "ADR-0027 Amendment 1 and T-0089: its socket through a 10 mm hole in the tower base's outer wall, the body lying on a cradle along x; the 4 A fuse holder lies in a cradle beside it (ADR-0019), a 16 mm knockout above the cord's grommet waits for a stop button (T-0183).",
    "outside": false
   },
   {
@@ -2325,29 +2325,64 @@
    "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
    "points_mm": [
     [
-     672,
-     205,
+     -79,
+     30,
      -45
     ],
     [
-     672,
-     192,
-     -62
+     -45,
+     22,
+     -60
+    ],
+    [
+     -25,
+     3,
+     -64
+    ],
+    [
+     -8,
+     35,
+     -64
+    ],
+    [
+     10,
+     35,
+     -64
+    ],
+    [
+     20,
+     3,
+     -64
+    ],
+    [
+     205,
+     3,
+     -64
+    ],
+    [
+     212,
+     35,
+     -64
+    ],
+    [
+     222,
+     35,
+     -64
+    ],
+    [
+     232,
+     3,
+     -64
     ],
     [
      300,
-     192,
-     -62
+     3,
+     -64
     ],
     [
-     242,
-     100,
-     -62
-    ],
-    [
-     236,
-     72,
-     -54
+     310,
+     15,
+     -38
     ]
    ],
    "closed": false,
@@ -2360,8 +2395,8 @@
    "carries": [],
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0087",
-   "note": "Fuse and gauge are T-0087's. Runs in front of the motor trough and under the track rail."
+   "replaced_by": null,
+   "note": "Jack, fuse in its cradle beside it, then along the floor wire lane (y 0 to 6) and through the 10 x 6 mm notches in the joint walls to the board's POWER terminals (T-0183)."
   },
   {
    "id": "w-pi-power",
@@ -2389,19 +2424,39 @@
      -64
     ],
     [
-     -123,
-     100,
-     -50
+     -140,
+     52,
+     -45
+    ],
+    [
+     -112,
+     52,
+     -45
     ],
     [
      -60,
-     100,
-     -62
+     45,
+     -60
     ],
     [
-     -6.5,
-     72,
-     -55
+     -8,
+     35,
+     -64
+    ],
+    [
+     10,
+     35,
+     -64
+    ],
+    [
+     28.7,
+     50,
+     -40
+    ],
+    [
+     28.7,
+     68,
+     -38
     ]
    ],
    "closed": false,
@@ -2414,8 +2469,8 @@
    "carries": [],
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0087, T-0089",
-   "note": "Enters through the left side of the tower's base, in front of the track motor; the entry is not designed."
+   "replaced_by": null,
+   "note": "Enters through the grommet slot beside the jack, runs along the front compartments through the joint wall's notch to the Pi's USB-C socket (T-0183)."
   },
   {
    "id": "w-usb",
@@ -2428,19 +2483,29 @@
    "size_tag": "[assumed] USB-A to micro-USB, short",
    "points_mm": [
     [
-     78.5,
+     102.5,
+     91,
+     -36
+    ],
+    [
+     150,
+     92,
+     -22
+    ],
+    [
+     216,
+     90,
+     -20
+    ],
+    [
+     290,
+     88,
+     -22
+    ],
+    [
+     320,
      72,
-     -55
-    ],
-    [
-     100,
-     60,
-     -62
-    ],
-    [
-     138,
-     60,
-     -58
+     -36
     ]
    ],
    "closed": false,
@@ -2454,7 +2519,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0087",
-   "note": "ICD-02 section 3. No BOM row."
+   "note": "From the Pi's USB end through the side-wall port between base 1 and base 2, over the deck wall, to the board."
   },
   {
    "id": "w-csi",
@@ -2467,22 +2532,27 @@
    "size_tag": "[verified: https://raspberrypi.com/products/camera-module-3, 2026-12-04] 200 mm cable, part of S-002; drawn round",
    "points_mm": [
     [
-     36,
+     64,
+     81.5,
+     -28
+    ],
+    [
+     56,
      100,
-     -52
+     -14
     ],
     [
-     36,
-     118,
-     -30
+     49,
+     116.5,
+     -1
     ],
     [
-     36,
-     122,
-     2
+     49,
+     116.5,
+     4
     ],
     [
-     36,
+     40,
      133.5,
      20
     ]
@@ -2497,8 +2567,8 @@
    "carries": [],
    "fidelity": "concept",
    "source": "docs/decisions/ADR-0013-camera-and-pi-placement.md",
-   "replaced_by": "T-0088",
-   "note": "Goes up through the bin's floor; nothing flexes. Path as drawn is about 90 mm."
+   "replaced_by": null,
+   "note": "Up from the Pi's socket through the slot in bay 1's floor (bin_shell_cam, T-0183) to the camera; 120 to 147 mm by route against 150 (T-0088)."
   },
   {
    "id": "w-i2c",
@@ -2511,19 +2581,19 @@
    "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
    "points_mm": [
     [
-     120,
-     120,
-     -60
+     155,
+     107.5,
+     -36
     ],
     [
-     90,
-     110,
-     -63
+     120,
+     118,
+     -25
     ],
     [
-     78,
-     90,
-     -60
+     70,
+     122,
+     -18
     ]
    ],
    "closed": false,
@@ -2550,34 +2620,54 @@
    "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
    "points_mm": [
     [
-     240,
+     310,
      60,
-     -54
+     -38
     ],
     [
-     285,
-     72,
-     -59
+     290,
+     60,
+     -12
     ],
     [
-     285,
-     192,
-     -62
+     216,
+     60,
+     -20
+    ],
+    [
+     150,
+     40,
+     -45
+    ],
+    [
+     141,
+     40,
+     -50
+    ],
+    [
+     145,
+     62,
+     -40
+    ],
+    [
+     140,
+     105,
+     -18
     ],
     [
      60,
-     192,
-     -62
-    ],
-    [
-     36,
-     195,
+     113,
      -10
     ],
     [
+     60,
+     116.5,
+     2
+    ],
+    [
      36,
-     192,
-     30
+     187,
+     20
     ],
     [
      5,
@@ -2603,7 +2693,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0052, T-0087",
-   "note": ""
+   "note": "Board's FAN1 pigtail through the side-wall port to the regulator, then up over the Pi and through the slot in bay 1's floor to the strips (T-0183)."
   },
   {
    "id": "w-pump",
@@ -2616,19 +2706,19 @@
    "size_tag": "[assumed]",
    "points_mm": [
     [
-     240,
-     80,
-     -50
+     320,
+     60,
+     -38
     ],
     [
      300,
-     90,
-     -63
+     60,
+     -20
     ],
     [
-     385,
-     72,
-     -50
+     265,
+     45,
+     -16
     ]
    ],
    "closed": false,
@@ -2655,24 +2745,19 @@
    "size_tag": "[assumed]",
    "points_mm": [
     [
-     240,
-     90,
-     -50
+     340,
+     75,
+     -38
     ],
     [
-     300,
-     105,
-     -63
+     330,
+     82,
+     -30
     ],
     [
-     470,
+     320,
      100,
-     -63
-    ],
-    [
-     480,
-     72,
-     -52
+     -16
     ]
    ],
    "closed": false,
@@ -2743,24 +2828,74 @@
    "size_tag": "[assumed] 22 AWG hook-up wire; gauges not chosen (ICD-02, open)",
    "points_mm": [
     [
-     140,
-     80,
-     -50
+     310,
+     15,
+     -38
     ],
     [
-     100,
-     130,
+     300,
+     3,
      -64
     ],
     [
-     -60,
-     130,
+     232,
+     3,
      -64
     ],
     [
-     -78,
-     138,
-     -42
+     222,
+     35,
+     -64
+    ],
+    [
+     212,
+     35,
+     -64
+    ],
+    [
+     205,
+     3,
+     -64
+    ],
+    [
+     20,
+     3,
+     -64
+    ],
+    [
+     10,
+     35,
+     -64
+    ],
+    [
+     -8,
+     35,
+     -64
+    ],
+    [
+     -25,
+     3,
+     -64
+    ],
+    [
+     -115.5,
+     1.5,
+     -68
+    ],
+    [
+     -115.5,
+     185.5,
+     -68
+    ],
+    [
+     -80,
+     185.5,
+     -68
+    ],
+    [
+     -77.5,
+     186,
+     -24
     ]
    ],
    "closed": false,
@@ -2773,8 +2908,8 @@
    "carries": [],
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0071",
-   "note": ""
+   "replaced_by": null,
+   "note": "Along the floor wire lane and the joint walls' notches to the tower base, then in the 3 x 2 mm groove in its floor along the outer wall and across to the switch, under everything the cart sweeps (T-0183)."
   },
   {
    "id": "w-trays",
@@ -2848,19 +2983,19 @@
    "size_tag": "[verified: https://www.adafruit.com/products/4661, 2026-12-04] (register S-013's source) 5 mm outside diameter",
    "points_mm": [
     [
-     455,
-     72,
-     -44
+     262.5,
+     60,
+     -17
     ],
     [
-     468,
-     72,
-     -48
+     285,
+     90,
+     -14
     ],
     [
-     480,
-     72,
-     -52
+     300,
+     105,
+     -17
     ]
    ],
    "closed": false,
@@ -2887,19 +3022,14 @@
    "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter",
    "points_mm": [
     [
-     500,
-     83,
-     -52
+     335,
+     105,
+     -25
     ],
     [
-     500,
-     100,
-     -60
-    ],
-    [
-     500,
-     107.5,
-     -62
+     350,
+     105,
+     -37
     ]
    ],
    "closed": false,
@@ -2926,19 +3056,34 @@
    "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter",
    "points_mm": [
     [
-     481.5,
-     120,
-     -62
+     354,
+     100,
+     -40
     ],
     [
-     300,
-     118,
-     -64
+     345,
+     88,
+     -35
     ],
     [
-     129,
-     120,
-     -60
+     230,
+     88,
+     -20
+    ],
+    [
+     216,
+     88,
+     -20
+    ],
+    [
+     200,
+     95,
+     -25
+    ],
+    [
+     176,
+     105,
+     -38
     ]
    ],
    "closed": false,
@@ -2965,24 +3110,19 @@
    "size_tag": "[verified: https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/, 2026-12-05] (Zoro Select PU04MAR, register S-011 since T-0136) 4 mm outside diameter; 2.0 m pump to cup (ADR-0002)",
    "points_mm": [
     [
-     518.5,
-     120,
-     -62
+     391,
+     105,
+     -42
     ],
     [
-     530,
-     150,
-     -62
+     410,
+     100,
+     -46
     ],
     [
-     420,
-     188,
-     -62
-    ],
-    [
-     300,
-     207.5,
-     -58
+     425,
+     92.5,
+     -58.5
     ]
    ],
    "closed": false,
@@ -3009,24 +3149,24 @@
    "size_tag": "[assumed] its run in cad's placeholder room base_umbilical; register row S-039, 10 x 10 mm inside, R18 [verified: https://vxb.com/products/cnc-cable-drag-chain-10mm-by-10mm-inner-size-1-met, 2026-12-05]",
    "points_mm": [
     [
-     190,
-     108,
-     -54
+     400,
+     60,
+     -38
     ],
     [
-     250,
-     190,
-     -60
+     420,
+     88,
+     -52
     ],
     [
-     300,
-     207.5,
-     -58
+     425,
+     92.5,
+     -58.5
     ],
     [
-     -2,
-     207.5,
-     -58
+     7,
+     145.5,
+     -58.5
     ],
     [
      -2,
@@ -3061,7 +3201,7 @@
    "fidelity": "concept",
    "source": "docs/interfaces/ICD-02-electrical.md",
    "replaced_by": "T-0183 (the bases), T-0071",
-   "note": "Points 2 to 3 are the chain, flat in cad's room in the base (y 200 to 215): its fixed end mid-wall, its moving end on the cart just right of the drop bracket. Point 0 to 2 is the feed from the board, point 3 to 5 the riser up the drop bracket's back to the mast loop. Drawn as a line that stretches with the cart, not as a rolling loop. Cut from the 1 m chain S-039 with the mast loop.",
+   "note": "Points 2 to 3 are the chain in cad's room for it (base_umbilical: the starter's floor under the decks, y 85 to 153, ADR-0027 section 4): from its fixed end at x 425 on the fixed lane to its moving end on the cart's arm, 44 mm right of the mast at home, on the moving lane. The rolling bend between them (outside at x -70.4 at home) is not drawn. Point 0 to 2 is the feed from the board, point 3 to 5 the riser up the drop bracket's back to the mast loop.",
    "cad": {
     "ref": "instance:base_umbilical",
     "points": [
@@ -3332,10 +3472,6 @@
   {
    "bom_id": "S-055",
    "reason": "small part: pre-crimped pigtails at the board are not drawn one by one"
-  },
-  {
-   "bom_id": "S-057",
-   "reason": "not yet placed: the lights' 24 V to 5 V converter (DIN-rail case, 54.5 x 17.5 x 90 mm [assumed]) needs a place in the base; mech/elec place it (T-0143 finding)"
   },
   {
    "bom_id": "S-058",
