@@ -24,12 +24,13 @@ SHEET = "https://www.farnell.com/datasheets/659393.pdf"   # Omron Cat. No. B036-
 LENGTH = 12.8        # mm, case along x              [verified: SHEET, 2026-12-05] "12.8×6.5×5.8 (W×H×D)", "12.8±0.15"
 HEIGHT = 6.5         # mm, case along z              [verified: SHEET, 2026-12-05] "6.5±0.1"
 DEPTH = 5.8          # mm, case along y              [verified: SHEET, 2026-12-05] "5.8±0.15"
-HOLE_D = 2.0         # mm, two mounting holes        [verified: SHEET, 2026-12-05] "Two, 2-dia. mounting holes"
+HOLE_D = 2.0         # mm, two mounting holes        [verified: SHEET, 2026-12-05] "Two, 2-dia. mounting holes"; the drawing gives the left (hinge-end) hole 2.2 wide by 2 tall: drawn round at 2.0
 HOLE_PITCH = 6.5     # mm between the holes          [verified: SHEET p. 5 drawing, 2026-12-09] "6.5±0.1", centred on the case (3.15 from each end)
 HOLE_Z = 1.5 - 6.5 / 2   # mm, -1.75: the holes' centres 1.5 above the case's base  [verified: SHEET p. 5 drawing, 2026-12-09] "5" over "1.5" beside the holes; OP and FP are dimensioned to this line
 LEVER_T = 0.3        # mm, stainless lever           [verified: SHEET, 2026-12-05] "t = 0.3", "Stainless-steel lever"
 LEVER_L = 12.8       # mm, hinge to tip              [verified: SHEET p. 5 drawing, 2026-12-09] the "12.8" laid along the lever
 HOLE_TO_A = 10.8     # mm, level distance from the left mounting hole's centre to the actuating point A  [verified: SHEET p. 5 drawing, 2026-12-10] "(10.8)", a reference dimension: its left extension line is the hole's centre line, its right one ends at the arrow A on the lever's tip
+A_FROM_END = (LENGTH - HOLE_PITCH) / 2 + HOLE_TO_A   # 13.95 mm: A level from the case's hinge end, 1.15 past its far end  [derived from verified]
 ACT = LEVER_L        # mm, hinge to A along the lever: A is the tip, where OP and FP are measured  [verified: same drawing, 2026-12-10] the OP and FP lines leave the lever's end under the arrow A
 LEVER_W = 3.0        # mm                            [verified: SHEET p. 5 drawing, 2026-12-09] "3" across the lever in the side view
 HINGE_IN = 1.0       # mm, hinge in from the -x end  [assumed] no page read places it
@@ -40,7 +41,9 @@ FP_MAX = 10.0        # mm, datum to tip at rest, at most [verified: SHEET, 2026-
 OT_MIN = 0.55        # mm of travel past the trip        [verified: SHEET, 2026-12-05] "OT min. 0.55"
 FREE_TIP = 8.0       # mm, datum to A as drawn at rest       [assumed] between OP and FP max. (names kept: "tip" is the point A)
 PRESSED_TIP = OP - OT_MIN   # mm, as drawn pressed: tripped and over-travelled by the least the sheet allows [derived]
-LUG = (1.6, 0.4, 3.5)       # mm (x, y, z) solder lug below the case  [verified: SHEET p. 5 drawing, 2026-12-09] 3.5 long, 0.4 thick (side view); 1.6 wide [assumed]
+LUG = (1.6, 0.4, 0.9)       # mm (x, y, z) solder lug below the case  [verified: SHEET p. 4 "Compact Solder Terminals", 2026-12-10] S-015 is the -D
+                            # (compact solder) terminal: 1.6 wide, 0.4 thick, ending 2.4 below the holes' line, so 0.9 below the case's base;
+                            # each has a 0.8 mm hole for the wire (not drawn). Page 5's 3.5 mm lugs are the PCB terminal (T-0151 rework)
 LUG_PITCH = 5.08     # mm                            [verified: SHEET, 2026-12-05] "5.08" between the terminals
 COLOUR = (0.12, 0.12, 0.13, 1.0)        # black case [assumed] the usual finish; the sheet states none
 LEVER_COLOUR = (0.80, 0.81, 0.83, 1.0)  # stainless
