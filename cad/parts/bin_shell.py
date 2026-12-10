@@ -930,10 +930,15 @@ GROMMET = (52.0, 25.0, 8.0, 6.0)   # tower base: y, z, width, height of the Pi c
 KNOCKOUT = (72.0, 25.0, 16.0, 0.6)  # tower base: y, z, diameter, skin left at the outer face (ADR-0019 decision 5)
 FUSE = (55.0, 95.0, 14.0, 30.0, 10.0, 2.0)   # tower frame x0, x1, y0, y1 between the cheeks, cheek height, cheek wall:
                               # Del City 78325 inline holder lying in a cradle [assumed size 40 x 16 x 12; ADR-0019 decision 1]
-XHOME = (3.0, 6.0, 1.2)       # tower frame: the X home pair's channel x 3 to 6 (bin -117 to -114), 3 mm high; its rib
-CAM_SLOT = (40.0, 58.0, 115.0, 117.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, where the
-                              # straight line from the Pi's socket (64, 81.5, -28) to the camera (36, 145.5, 24.25) crosses it:
-                              # 18 x 2 mm for a 16 mm cable [assumed]
+XHOME = (3.0, 6.0, 2.0, 185.5)   # tower frame: the X home pair's groove in the floor, x 3 to 6 (bin -117 to -114), 2 mm deep
+                              # (1 mm of floor left), from the front wall back to y 185.5, then across to the switch: a pair of
+                              # 24 AWG [ADR-0019] lies in it under everything the cart sweeps, which keeps 2 mm over z -64
+XHOME_SWITCH_X = -77.5        # bin x of the X home switch in the tower base [demo/components.json "x-home-switch", T-0110]
+CAM_SLOT = (38.0, 62.0, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, where the
+                              # straight line from the Pi's socket (64, 81.5, -28) to the camera (36, 145.5, 24.25) crosses it;
+                              # 24 x 3 mm: the 16 mm cable and beside it the light strips' two leads [assumed]
+WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level through each facing side wall, in front of
+                              # the trough, for the 24 V pair, the X home pair and the Pi's cord (ICD-02 section 7: 10 x 6 mm in y 20 to 60) [assumed]
 
 
 def _deck(width):
@@ -941,7 +946,9 @@ def _deck(width):
     x0, x1 = DECK_X
     add = [box(x0, x1, DECK_WALL_Y[0], DECK_WALL_Y[1], SHELL, DECK_TOP),
            box(x0, x1, DECK_WALL_Y[1] - 0.01, TROUGH_Y0, DECK_TOP - DECK_T, DECK_TOP)]
-    cut = [box(-0.5, SHELL + 0.01, *LOOP_LANES_Y, SHELL, LOOP_TOP), box(width - SHELL - 0.01, width + 0.5, *LOOP_LANES_Y, SHELL, LOOP_TOP)]
+    cut = []
+    for x0, x1 in ((-0.5, SHELL + 0.01), (width - SHELL - 0.01, width + 0.5)):
+        cut += [box(x0, x1, *LOOP_LANES_Y, SHELL, LOOP_TOP), box(x0, x1, WIRE_NOTCH[0], WIRE_NOTCH[1], SHELL, SHELL + WIRE_NOTCH[2])]
     return add, cut
 
 
@@ -1016,19 +1023,29 @@ def base_fit(which):
         cut.append(_cyl_x(ky, kz, skin, SHELL + 0.5, kd / 2))
         fx0, fx1, fy0, fy1, fh, fw = FUSE
         add += [box(fx0, fx1, fy0 - fw, fy0, SHELL, SHELL + fh), box(fx0, fx1, fy1, fy1 + fw, SHELL, SHELL + fh)]
-        c0, c1, rib = XHOME
-        stop = (TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2)           # the rail's end stop and saddle stand over y 153 to 177
-        for ya, yb in ((6.0, stop[0]), (stop[1], Y_BACK)):
-            add.append(box(c1, c1 + rib, ya, yb, SHELL, SHELL + (c1 - c0)))
-        cut.append(box(c0, c1, stop[0] - 0.5, stop[1] + 0.5, SHELL - 0.01, SHELL + (c1 - c0)))   # the tunnel through its foot
-        a, c = [], [box(TOWER - SHELL - 0.01, TOWER + 0.5, *LOOP_LANES_Y, SHELL, LOOP_TOP)]   # the loop's notch, right face
-        cut += c
+        c0, c1, deep, ys = XHOME
+        cut.append(box(c0, c1, -0.01, ys + 1.5, SHELL - deep, SHELL + 0.01))     # along the outer wall, under the rail's stop
+        cut.append(box(c0, TOWER + XHOME_SWITCH_X + 1.5, ys - 1.5, ys + 1.5, SHELL - deep, SHELL + 0.01))   # across to the switch
+        cut += [box(TOWER - SHELL - 0.01, TOWER + 0.5, *LOOP_LANES_Y, SHELL, LOOP_TOP),      # the loop's notch, right face
+                box(TOWER - SHELL - 0.01, TOWER + 0.5, WIRE_NOTCH[0], WIRE_NOTCH[1], SHELL, SHELL + WIRE_NOTCH[2])]
     return add, cut
 
 
 def _cyl_x(y, z, x0, x1, r):
     from build123d import Cylinder, Rot
     return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, x1 - x0)
+
+
+SAME_KIND = {"base_pi": "base", "base_board": "base", "bin_cam": "bin"}   # pieces T-0183 adds that the checks treat as their kind
+
+
+def left_closures():
+    """What closes the holes T-0183 cuts in the tower base's outer wall, in the bin frame: the jack's socket fills its hole
+    and the Pi cord's grommet its slot (the knockout keeps a 0.6 mm skin until a button goes in)."""
+    y, z, d = JACK
+    gy, gz, gw, gh = GROMMET
+    shift = Pos(-TOWER, 0, -BASE_H)
+    return [shift * _cyl_x(y, z, -0.5, SHELL + 0.5, d / 2), shift * box(-0.5, SHELL + 0.5, gy - gw / 2, gy + gw / 2, gz - gh / 2, gz + gh / 2)]
 
 
 def build_base_fit(which):
@@ -1436,11 +1453,12 @@ def verify():
         "pocket_study and the twin disagree on the pitch"
     wall = wall_assembly()
     at = {tag: solid for tag, _, solid in wall}
-    kind = {tag: piece for tag, piece, _ in wall}
+    raw = {tag: piece for tag, piece, _ in wall}
+    kind = {tag: SAME_KIND.get(piece, piece) for tag, piece in raw.items()}   # the starter's bases and bin00 count as their kind
     nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
     tp = tray_pockets()
     io_tag = f"bin{tp[0][1]}{tp[0][2]}"
-    bin_ = next(s for t, s in at.items() if kind[t] == "bin" and t.endswith("0"))
+    bin_ = next(s for t, s in at.items() if raw[t] == "bin" and t.endswith("0"))
     bin_ = Pos(-bin_.bounding_box().min.X, 0, 0) * bin_
     io = Pos(-tp[0][1] * W, 0, -tp[0][2] * H) * at[io_tag]
     tray = build_tray()
@@ -1484,7 +1502,7 @@ def verify():
              "left": (0, lo[0], lo[0] + SHELL, WALL_DEPTHS), "right": (0, hi[0] - SHELL, hi[0], WALL_DEPTHS),
              "bottom": (2, lo[2], lo[2] + SHELL, WALL_DEPTHS), "top": (2, hi[2] - SHELL, hi[2], WALL_DEPTHS)}
     import screen_frame as SF                                                  # the screen's screws and display close what
-    closed = {"front": SF.front_closures()}                                    # its frame needs cut in the tower's face (T-0144)
+    closed = {"front": SF.front_closures(), "left": left_closures()}                                    # its frame needs cut in the tower's face (T-0144)
     for name, (axis, a, b, depths) in faces.items():
         area = 0.0
         for xa, xb in (zip(cols, cols[1:]) if axis else [(a, b)]):
