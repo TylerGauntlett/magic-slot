@@ -3,13 +3,13 @@ id: T-0244
 title: Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface
 lane: fw
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/klipper/, docs/interfaces/ICD-03-motion.md, release/firmware/, lanes/fw/, lanes/fw/findings/T-0244.md]
-claimed_by:
+claimed_by: R-20261210-2002-worker-T-0244
 ---
 
 ## Goal
@@ -27,12 +27,12 @@ ICD-02 section 2 (T-0194, merged) wires the X, Y and Z home switches, the cup sw
 
 ## Acceptance criteria
 
-- [ ] The five pins read `^` with no `!` in `machine.cfg` and every file generated from it; the comments say which state is pressed and what a broken wire reads
-- [ ] `check_pins.py` fails if a switch pin's polarity differs from ICD-02 section 2 (its self-test shows it catching one)
-- [ ] `pytest simulation/klipper`, `pytest simulation/e2e` and `pytest simulation/twin` pass; the `sim e2e` and `sim-klipper` checks are green with every stream replayed and nothing allow-listed
-- [ ] ICD-03 line 174 and `COVERAGE.md` agree; ICD-03's change log has a line
-- [ ] `lights` has no `pwm: True` (a comment says why: the regulator is switched, not dimmed)
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] The five pins read `^` with no `!` in `machine.cfg` and every file generated from it; the comments say which state is pressed and what a broken wire reads
+- [x] `check_pins.py` fails if a switch pin's polarity differs from ICD-02 section 2 (its self-test shows it catching one)
+- [x] `pytest simulation/klipper`, `pytest simulation/e2e` and `pytest simulation/twin` pass; the `sim e2e` and `sim-klipper` checks are green with every stream replayed and nothing allow-listed
+- [x] ICD-03 line 174 and `COVERAGE.md` agree; ICD-03's change log has a line
+- [x] `lights` has no `pwm: True` (a comment says why: the regulator is switched, not dimmed)
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
