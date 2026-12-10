@@ -127,7 +127,7 @@ def test_a_click_on_a_lever_names_its_switch(tmp_path, open_page):
     got = o.page.evaluate("""(() => {
       const travel = F.findIndex(f => f.op === "goto_pocket"); go(travel, true); applyPose(to);
       const out = {};
-      for (const id of ["cup-switch", "z-home-switch", "tray-switch-28"]) {
+      for (const id of ["cup-switch", "z-home-switch", "tray-switch-10"]) {
         const m = byPart[id], l = m.userData.lever; M.updateMatrixWorld(true);
         const all = insts.concat(partMeshes, pathMeshes, contextMeshes), was = all.map(x => x.visible);
         all.forEach(x => { x.visible = x === m; });

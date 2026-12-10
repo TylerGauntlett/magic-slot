@@ -9,12 +9,13 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 > **Status note (R-20261209-2107-worker-T-0151, 2026-12-09).** The lift drive and the track pinion are real parts: the
 > T8 screw and the coupler are drawn as themselves and **turn with the lift** (8 mm a turn, `machine.cfg`), the T8
 > nut and the KHK pinion are models; the track belt and its idler are gone (ADR-0027), with their two accepted
-> conflicts. Omron's D2F drawing was read on a CI runner: OP and FP are measured at the lever's actuating point,
-> 10.8 mm along a 12.8 mm lever, from the holes' centre line, which sits 1.5 mm above the case's base. A Z home lever
-> therefore needs 2.04 mm over its case to stay untripped at nominal OP (3.82 mm at OP + 1.5): its 1.9 mm is short. A click on a lever now names
+> conflicts. Omron's D2F drawing was read on a CI runner: OP and FP are measured at the tip of the
+> 12.8 mm lever, from the holes' centre line, which sits 1.5 mm above the case's base (the "(10.8)" runs from the left
+> hole's centre to the tip; corrected in review, R-20261210-1249-synth). A Z home lever trips 1.8 mm over its case at
+> nominal OP and anywhere from 0.3 to 3.3 mm over the tolerance: its 1.9 mm is not reliably untripped, it needs about 4 mm or a top-only seat. A click on a lever now names
 > its switch. **The 25 mm T8 nut has 23.84 mm of room along the screw** over the full travel: it cannot be seated
 > on cad's arm without meeting the coupler or the upper tower segment, so its accepted conflict stays, now owned by
-> T-0190 (cad redraws the arm), with the choice of nut or room proposed to mech (finding T-0151). 25 of the 54 bought parts are models. No headline changed.
+> T-0190 (cad redraws the arm), with the choice of nut or room proposed to mech (finding T-0151). 26 of the 56 bought parts are models (after the merge with main). No headline changed.
 
 > **Status note (R-20261209-2207-synth, 2026-12-09).** Merged: T-0145. **The touch screen is a real part on the blueprint** (S-043 and S-056, no longer excluded) and its glass shows the app's Home redrawn from the replay at every frame; the "no screen" texts and their test are gone; the false `display_cable` conflict is gone (the cable is checked piece by piece). The replay retrieves a third card from the front row, so it shows a real draw-back, checked by geometry. With T-0182 the page no longer shows a tray pop, and with T-0177 it shows by-column ids. T-0218 amended (Z home switch into its cradle, the `tray_release` label). T-0151 is in progress (#251). Calls C-715 to C-720.
 

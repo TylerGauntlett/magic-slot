@@ -7,9 +7,11 @@ along y), 6.5 mm in z with the plunger and lever on the +z face and the lugs on 
 at the -x end. Frame of the lever: hinge axis along y through the origin, the lever lying along +x from it; the page
 turns it about that axis (positive angles raise the tip, about the model's -y) to the angle the switch's state gives.
 
-The maker's operating figures (OP, FP) are heights of the lever's actuating point A, 10.8 mm along the lever from
-its hinge, above the mounting holes' centre line, which sits 1.5 mm above the case's base: both read from the
-hinge-lever drawing on page 5 of the sheet (rendered on a CI runner, T-0151). The case stays centred on the origin, so
+The maker's operating figures (OP, FP) are heights of the lever's actuating point A above the mounting holes' centre
+line, which sits 1.5 mm above the case's base. A is the lever's tip: the drawing's "(10.8)" runs level from the left
+mounting hole's centre to A, so A stands 3.15 + 10.8 = 13.95 mm from the case's hinge end, 1.15 mm past its far end.
+All read from the hinge-lever drawing on page 5 of the sheet (rendered on a CI runner, T-0151; the "(10.8)" re-read in
+review, R-20261210-1249-synth: the worker had taken it as a distance along the lever from the hinge). The case stays centred on the origin, so
 the datum is at z = HOLE_Z = -1.75 here. Not drawn because no page read gives them: the lever's roller-less tip bend, the
 case's seam and lettering, the lug holes.
 """
@@ -27,7 +29,8 @@ HOLE_PITCH = 6.5     # mm between the holes          [verified: SHEET p. 5 drawi
 HOLE_Z = 1.5 - 6.5 / 2   # mm, -1.75: the holes' centres 1.5 above the case's base  [verified: SHEET p. 5 drawing, 2026-12-09] "5" over "1.5" beside the holes; OP and FP are dimensioned to this line
 LEVER_T = 0.3        # mm, stainless lever           [verified: SHEET, 2026-12-05] "t = 0.3", "Stainless-steel lever"
 LEVER_L = 12.8       # mm, hinge to tip              [verified: SHEET p. 5 drawing, 2026-12-09] the "12.8" laid along the lever
-ACT = 10.8           # mm, hinge to the actuating point A, where OP and FP are measured  [verified: same] "(10.8)" (a reference dimension) to the arrow A
+HOLE_TO_A = 10.8     # mm, level distance from the left mounting hole's centre to the actuating point A  [verified: SHEET p. 5 drawing, 2026-12-10] "(10.8)", a reference dimension: its left extension line is the hole's centre line, its right one ends at the arrow A on the lever's tip
+ACT = LEVER_L        # mm, hinge to A along the lever: A is the tip, where OP and FP are measured  [verified: same drawing, 2026-12-10] the OP and FP lines leave the lever's end under the arrow A
 LEVER_W = 3.0        # mm                            [verified: SHEET p. 5 drawing, 2026-12-09] "3" across the lever in the side view
 HINGE_IN = 1.0       # mm, hinge in from the -x end  [assumed] no page read places it
 HINGE_UP = 0.5       # mm, hinge axis above the case top  [assumed]
@@ -54,7 +57,7 @@ def _angle(tip_above_datum):
 FREE_DEG, PRESSED_DEG = _angle(FREE_TIP), _angle(PRESSED_TIP)
 EVIDENCE = (f"case {LENGTH:g} x {HEIGHT:g} x {DEPTH:g} mm, two {HOLE_D:g} mm holes, stainless lever {LEVER_T:g} mm thick, "
             f"lug pitch {LUG_PITCH:g} mm, OP {OP:g} mm, FP at most {FP_MAX:g} mm, OT at least {OT_MIN:g} mm "
-            f"[verified: {SHEET}, 2026-12-05]; lever {LEVER_L:g} x {LEVER_W:g} mm, actuating point {ACT:g} mm from the hinge, hole pitch "
+            f"[verified: {SHEET}, 2026-12-05]; lever {LEVER_L:g} x {LEVER_W:g} mm, actuating point A at its tip, {HOLE_TO_A:g} mm level from the left hole's centre, hole pitch "
             f"{HOLE_PITCH:g} mm, holes 1.5 mm above the base and OP/FP measured from their centre line [verified: same, page 5 drawing, 2026-12-09]; "
             f"the hinge's place, the lugs' width and the rest angle [assumed]. Not drawn: the lever's tip bend, seams, lettering")
 
@@ -89,9 +92,10 @@ def moves():
 
 def room_to_stay_free(op=OP):
     """mm above the case's top that a flat surface over the lever must leave for the switch not to have tripped: the
-    lever's tip touching the surface with A exactly at the operating point `op` (OP is 6.8 +/- 1.5 mm)."""
-    a_over_hinge = op + HOLE_Z - HINGE[2]
-    return round(HINGE_UP + a_over_hinge * LEVER_L / ACT, 2)
+    lever's tip (the actuating point A) touching the surface exactly at the operating point `op` (OP is 6.8 +/- 1.5 mm).
+    The case's top is HEIGHT / 2 - HOLE_Z = 5.0 mm above the datum, so this is op - 5.0 whatever the hinge's place:
+    1.8 mm at nominal OP, 3.3 at OP + 1.5, 0.3 at OP - 1.5  [derived from verified: SHEET p. 5 drawing, 2026-12-10]."""
+    return round(op + HOLE_Z - HEIGHT / 2, 2)
 
 
 if __name__ == "__main__":
