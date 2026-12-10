@@ -49,6 +49,8 @@ IN_MOUTH_MM = in_mouth_mm()    # 34.15 mm for a storage pocket [derived: (30.5 +
 PICK_ATTEMPTS = 3              # [assumed] one pick plus two retries, as the reference controller
 RESOLVE_DEPTH = 3              # [assumed] how many times a double pick is chased before the pockets stay suspect
 RECOVER_TRIES = 3              # [assumed] motion errors in a row, counting the one that started recovery, before FAULT (T-0141, T-0149)
+RESTART_POLL_S = 1.0           # [assumed] T-0184: how often the firmware state is read after `firmware_restart`
+RESTART_POLLS = 30             # [assumed] T-0184: reads before giving up, 30 s in all: six times the twin's FIRMWARE_RESTART_S [assumed 5 s]
 
 # State the service keeps across restarts. Defined in ICD-05 since T-0075, so these statements find the tables
 # already there; test_icd05.py fails if this copy differs from the ICD.
@@ -142,7 +144,9 @@ class Machine:
         self.hook = lambda name: None                            # tests interrupt a cycle here (power cut, drop)
         self.floors = motion.FloorTable(twin.pockets.values(), self.trays)   # ICD-03 section 2: Z to height above the floor
         self.must_home = False                                   # a probe error or a not-homed refusal: HOME before anything moves
-        self.fault: str | None = None                            # in FAULT: why (switch_failed, home_failed, recovery_failed, link_lost, sensor_failed, cancelled)
+        self.fault: str | None = None                            # in FAULT: why (switch_failed, home_failed, recovery_failed, link_lost, sensor_failed, cancelled, shutdown, stopped, wall_count)
+        self.stopping = False                                    # a person pressed Stop now (`stop`) and has not yet answered the fault
+        self.pause = lambda seconds: None                        # between state reads after a restart; the twin's restart charges its own time
         self.cancel: BaseException | None = None                 # a cancellation caught on the way to FAULT, raised again to the caller
         self.state, self.trace = "BOOT", []
         self.retries = 0
@@ -307,9 +311,63 @@ class Machine:
     def _fault(self, why: str) -> None:
         """Stop and wait for a person to look at the machine itself (`fault_cleared`). Nothing more is sent; a card on
         the cup stays there with the pump on, with no time limit (STATE_MACHINE.md section 7, T-0149); the journal row,
-        if any, is kept, so recovery can start again from it."""
+        if any, is kept, so recovery can start again from it.
+
+        A failed `HOME`, a failed count or recovery that kept failing may each have been the firmware shutting down under
+        the command (ICD-03 section 3 c: told by the state, not the text), so for those the state is read first, and a
+        firmware that is not `ready` gives `shutdown` (or `stopped` after Stop now) instead (T-0184)."""
+        if why in ("home_failed", "wall_count", "recovery_failed"):
+            try:
+                if self._firmware_down():
+                    why = self._shutdown_cause()
+            except motion.LinkError as err:
+                if isinstance(err, motion.Cancelled):
+                    self.cancel = err.cause
+                why = motion.fault_cause(err)
         self.fault = why
         self._go("FAULT", why)
+
+    # ---- the firmware's shutdown (ICD-03 section 3 c; T-0184) ---------------------------------------------------------
+
+    def _firmware_down(self) -> bool:
+        """The firmware state (`/printer/info`, read through the link) is anything but `ready`: `shutdown` or `error`
+        (needs `firmware_restart`), or `startup`."""
+        return self.twin.state != motion.READY
+
+    def _shutdown_cause(self) -> str:
+        return "stopped" if self.stopping else "shutdown"
+
+    def _restart(self) -> None:
+        """`POST /printer/firmware_restart`, then read the state until it is `ready` (RESTART_POLLS reads, RESTART_POLL_S
+        apart). Raises `motion.NotReady` if it never is. A restart is a start-up: nothing moves until `HOME` (ICD-03
+        section 4), and Klipper has forgotten the wall's count (section 1 `MEASURE_WALL`, T-0223), so the service
+        forgets it too and counts before the next cycle."""
+        self.twin.firmware_restart()
+        self.must_home, self.wall_known = True, False
+        state = self.twin.state
+        for _ in range(RESTART_POLLS):
+            if state == motion.READY:
+                return
+            self.pause(RESTART_POLL_S)
+            state = self.twin.state
+        if state != motion.READY:
+            raise motion.NotReady(state)
+
+    @passes_cancel_on
+    def stop(self) -> None:
+        """Stop now (ICD-04 `POST /stop`): Moonraker's emergency stop (ICD-03 section 3 c), so pump, valve and lights go
+        off and a carried card drops. Always accepted. Waiting (`IDLE`, a tray open, a prompt, `FAULT`) it ends in
+        `FAULT` (`stopped`) at once; in a cycle, the cycle's next command is refused by the stopped firmware and
+        recovery ends in `FAULT` (`stopped`). `fault_cleared` restarts the firmware, homes and runs recovery from the
+        journal, which finds the dropped card as after a power cut (STATE_MACHINE.md section 7)."""
+        self.stopping = True
+        try:
+            self.twin.emergency_stop()
+        except motion.LinkError as err:                          # the stop got no answer: whether it ran is unknown
+            self._no_answer(err)
+            return
+        if self.state in ("IDLE", "TRAY_OPEN", "JAMMED", "LOOSE", "FAULT"):
+            self._fault("stopped")
 
     def _startup(self) -> None:
         """Never raises: whatever the machine is found in, the service comes up in a state a person or a job can act on
@@ -321,19 +379,24 @@ class Machine:
         if self._inflight():
             self._go("RECOVER", "journal_found")
             try:
-                self._recover()
+                self._recover(restart=True)                      # a person who restarts the service wants it to carry on
             except Stop:                                         # a jam or a loose card while finishing the cycle: the
                 pass                                             # state says so, and there is no caller to tell
             if self.state == "IDLE":                             # the wall may have changed while the service was off
                 self.count_wall()
         else:
             try:
+                if self._firmware_down():                        # shut down while the service was off (T-0184)
+                    self._restart()
                 self._home()
             except motion.HomeFailed:
                 self._fault("home_failed")
                 return
             except motion.LinkError as err:                      # Moonraker did not answer (T-0149), or cancelled (T-0156)
                 self._no_answer(err)
+                return
+            except motion.NotReady:
+                self._fault("shutdown")
                 return
             self._go("WALL", "journal_empty")
             self._count_wall()
@@ -1077,16 +1140,16 @@ class Machine:
         jam or a loose card on the way raises `Stop` as in any cycle."""
         if self.state != "FAULT":
             raise Stop("busy")
-        self.fault, self.must_home = None, True
+        self.fault, self.must_home, self.stopping = None, True, False
         self._go("RECOVER", "person_repaired")
-        result = self._recover()
+        result = self._recover(restart=True)                     # a shut-down firmware is restarted: the person has looked
         if self.state == "IDLE" and not self.wall_known:         # after `wall_count`, or a restart that never counted
             self.count_wall()
         return result
 
     # ---- recovery --------------------------------------------------------------------------------------
 
-    def _recover(self, choose_dst=None, err: BaseException | None = None) -> dict | None:
+    def _recover(self, choose_dst=None, err: BaseException | None = None, restart: bool = False) -> dict | None:
         """Entered at startup when the journal holds a cycle, after any motion error (`err`), and when a person has
         cleared a fault. Returns the cycle's result if it could be finished, else None.
 
@@ -1094,12 +1157,31 @@ class Machine:
         the cup) does not escape (T-0141): it is classified and recovery starts again from the journal, which every
         step keeps consistent. A failed `HOME`, a switch that cannot be trusted, no answer from the firmware
         (`link_lost`, T-0149), or RECOVER_TRIES errors in a row end in `FAULT`. The errors in a row include the one that
-        started recovery, so the count is the same whether recovery began from a cycle, a restart or a person (T-0149)."""
+        started recovery, so the count is the same whether recovery began from a cycle, a restart or a person (T-0149).
+
+        A firmware that is not `ready` (ICD-03 section 3 c) is read first on every pass (T-0184). With `restart` (a person
+        cleared the fault, or the service has just started) it is restarted once, read until `ready`, and recovery goes on
+        with `HOME` owed; otherwise, or if it shuts down again, `FAULT` (`shutdown`, or `stopped` after Stop now): the
+        card has dropped and a person should look before anything moves."""
         errors = 0 if err is None else 1
         while True:
             kind = motion.classify(err)
             if kind == "link":                                    # whether the command ran is unknown: a person must look
                 self._no_answer(err)
+                return None
+            try:
+                down = self._firmware_down()
+                if down and restart:
+                    restart = False                               # once: a second shutdown is a person's to look at
+                    self._restart()
+                    err, kind, down = None, None, False           # what failed before the restart no longer stands
+            except motion.LinkError as again:
+                self._no_answer(again)
+                return None
+            except motion.NotReady:
+                down = True
+            if down:
+                self._fault(self._shutdown_cause())
                 return None
             self.must_home = self.must_home or motion.needs_home(kind)
             if errors >= RECOVER_TRIES and kind not in motion.SWITCH_FAILED and kind != "home_failed":
