@@ -363,8 +363,8 @@ class Machine:
     def stop(self) -> None:
         """Stop now (ICD-04 `POST /stop`): Moonraker's emergency stop (ICD-03 section 3 c), so pump, valve and lights go
         off and a carried card drops. Always accepted. Waiting (`IDLE`, a tray open, a prompt, `FAULT`) it ends in
-        `FAULT` (`stopped`) at once; in a cycle, the cycle's next command is refused by the stopped firmware and
-        recovery ends in `FAULT` (`stopped`). `fault_cleared` restarts the firmware, homes and runs recovery from the
+        `FAULT` (`stopped`) at once; in a cycle or in any recovery, the next command is refused by the stopped firmware
+        and recovery ends in `FAULT` (`stopped`) without restarting it (T-0235). `fault_cleared` restarts the firmware, homes and runs recovery from the
         journal, which finds the dropped card as after a power cut (STATE_MACHINE.md section 7)."""
         self.stopping = True
         try:
@@ -445,12 +445,22 @@ class Machine:
             return
         self._go("IDLE", "wall_counted")
 
+    def _count_kept(self) -> bool:
+        """Whether the service's count still stands: it does only while the firmware has one too. `_CC.wall_columns`
+        (ICD-03 section 2) reads 0 after any firmware restart and after the cover loop opens, however the service
+        learned of it or whether it learned at all: a restart reported as a dropped link, or one while the service sat
+        idle (T-0235). Then the service forgets its count. A read with no answer raises the `LinkError` as it is."""
+        if self.wall_known and not self.twin.wall_columns:
+            self.wall_known = False
+        return self.wall_known
+
     def _wall_before_move(self, pockets=()) -> None:
         """Recovery, homed, about to move to a pocket: count first if the count was forgotten (a firmware restart,
-        T-0233), since the firmware holds an unmeasured wall to the starter (ICD-03 section 1, T-0223). Raises
-        `WallUncounted` if it cannot be counted, or if one of `pockets` is now in a column that is `absent` or
-        `uncalibrated` (the wall changed while the power was off): either way a person must look."""
-        if not self.wall_known:
+        T-0233, T-0235: read from the firmware, `_count_kept`), since the firmware holds an unmeasured wall to the
+        starter (ICD-03 section 1, T-0223). Raises `WallUncounted` if it cannot be counted, or if one of `pockets` is now
+        in a column that is `absent` or `uncalibrated` (the wall changed while the power was off): either way a person
+        must look."""
+        if not self._count_kept():
             self._measure_wall()
         gone = sorted(p for p in pockets if p is not None and p in self.unusable)
         if gone:
@@ -594,8 +604,16 @@ class Machine:
         raise ValueError(f"no answer {choice!r}")
 
     def wall_status(self) -> dict:
-        """ICD-04 `/status` `wall`."""
-        out = wall.capacity(self.db, self.wall_travel, self.wall_known)
+        """ICD-04 `/status` `wall`. `counted` is false as soon as the firmware reads no count (`_CC.wall_columns` 0: it
+        restarted, T-0235), even before the next cycle makes the service forget its own; a read with no answer reports
+        the service's own. Changes nothing."""
+        known = self.wall_known
+        if known:
+            try:
+                known = bool(self.twin.wall_columns)
+            except motion.LinkError:
+                pass
+        out = wall.capacity(self.db, self.wall_travel, known)
         notice = self.wall_notice or {}
         out["ask_which"] = notice.get("ask_which", []) if any(s == "absent" for s in wall.states(self.db).values()) else []
         return out
@@ -636,6 +654,11 @@ class Machine:
             self._go("TRAY_OPEN", "tray_open")
         if self.state != "IDLE":
             raise Stop("tray_open" if self.state == "TRAY_OPEN" else "busy")
+        try:
+            self._count_kept()                                   # the firmware restarted while we waited (T-0235)
+        except motion.LinkError as err:
+            self._no_answer(err)
+            raise Stop("fault", src)
         if not self.wall_known:                                  # not counted since the cover loop opened, a restart
             self.count_wall(job_id)                              # that ended with a prompt, or a fault: count first
             if self.state != "IDLE":
@@ -1150,7 +1173,7 @@ class Machine:
             expect = base if at_dst else j["src_h0"] - T
         self._clear_journal()
         try:
-            if not self.wall_known:                               # JAMMED found after a firmware restart (T-0233)
+            if not self._count_kept():                            # JAMMED found after a firmware restart (T-0233, T-0235)
                 self._ready()
                 self._wall_before_move()
             measured = self._probe(pocket)
@@ -1216,9 +1239,11 @@ class Machine:
         started recovery, so the count is the same whether recovery began from a cycle, a restart or a person (T-0149).
 
         A firmware that is not `ready` (ICD-03 section 3 c) is read first on every pass (T-0184). With `restart` (a person
-        cleared the fault, or the service has just started) it is restarted once, read until `ready`, and recovery goes on
-        with `HOME` owed; otherwise, or if it shuts down again, `FAULT` (`shutdown`, or `stopped` after Stop now): the
-        card has dropped and a person should look before anything moves."""
+        cleared the fault, or the service has just started) a firmware found down on the first read is restarted, read
+        until `ready`, and recovery goes on with `HOME` owed. A firmware that goes down later in the same recovery (a
+        shutdown, or Stop now pressed while recovery runs) is never restarted: `FAULT` (`shutdown`, or `stopped` after
+        Stop now), the card has dropped and a person should look before anything moves (T-0235). Stop now pressed during
+        recovery's last command, with nothing sent after it to be refused, still ends in `FAULT` (`stopped`)."""
         errors = 0 if err is None else 1
         while True:
             kind = motion.classify(err)
@@ -1227,8 +1252,8 @@ class Machine:
                 return None
             try:
                 down = self._firmware_down()
-                if down and restart:
-                    restart = False                               # once: a second shutdown is a person's to look at
+                if down and restart and not self.stopping:
+                    restart = False
                     self._restart()
                     err, kind, down = None, None, False           # what failed before the restart no longer stands
             except motion.LinkError as again:
@@ -1236,14 +1261,20 @@ class Machine:
                 return None
             except motion.NotReady:
                 down = True
-            if down:
+            restart = False                                       # only a firmware found down as recovery begins is restarted:
+            if down:                                              # one that goes down during it (a shutdown, Stop now) is a
+                                                                  # person's to look at (T-0184 call 1, T-0235)
                 self._fault(self._shutdown_cause())
                 return None
             self.must_home = self.must_home or motion.needs_home(kind)
             if errors >= RECOVER_TRIES and kind not in motion.SWITCH_FAILED and kind != "home_failed":
                 break                                             # the same thing keeps failing: a person must look
             try:
-                return self._recover_steps(choose_dst, kind)
+                result = self._recover_steps(choose_dst, kind)
+                if self.stopping and self.state != "FAULT":       # Stop now came during recovery's last command, after
+                    self._fault("stopped")                        # which nothing more was sent to be refused (T-0235)
+                    return None
+                return result
             except motion.HomeFailed:                             # Klipper switched the motors off: a person must look
                 self._fault("home_failed")
                 return None
@@ -1259,8 +1290,6 @@ class Machine:
 
     def _recover_steps(self, choose_dst, kind: str | None) -> dict | None:
         t, j = self.twin, self._inflight()
-        if kind == "other" and not t.homed:                       # a firmware shutdown or restart: Klipper started again
-            self.wall_known = False                               # from machine.cfg and forgot the count (T-0223, T-0233)
         if kind == "home_failed":
             raise motion.HomeFailed(MotionError(None, "HOME"))
         if kind in motion.SWITCH_FAILED:                          # no EXPECT was sent, so the switch has failed (ICD-03 3 b)
