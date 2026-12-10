@@ -3,7 +3,7 @@ id: T-0233
 title: Count the wall again after a firmware restart the service recovers from
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

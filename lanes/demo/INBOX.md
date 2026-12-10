@@ -74,3 +74,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0177: `FILE_TO` and the page are in the new ids; tray switches are `tray-switch-10` to `-12` → see `lanes/sim/findings/T-0177.md`
 - from T-0148 (own lane): merged; first run of `pictures` and `pictures-publish` on `main` to be checked; (proposed) strip nested markers in `bound_text`, correct the "nothing written" wording, add a `dependabot.yml` for `github-actions` → see `lanes/demo/findings/T-0148.md`
 - from T-0151 (own lane): sent back as rework (#251 closed): D2F drawing misread, and `bin_shell` shares volume with the read D2F after T-0182; branch `task/T-0151` holds the reviewer's merge and correction → see `tasks/T-0151-draw-the-belt-drives-as-they-are.md`
+- from T-0151: (own lane, merged) `cad/bought/d2f.py:64`'s `EVIDENCE` string still calls the lugs' width `[assumed]` though page 4 was read; the screw's turning is not visible (a marker under 60 kB, proposed); `ACCEPTED` is two entries (T-0183, T-0190) → see `lanes/demo/findings/T-0151.md`
+- from T-0208: the station's strips are at ±29.9 mm (`demo/components.json:1630` draws ±31) with polarisers over strips and lens → see `lanes/vision/findings/T-0208.md`
+- from T-0179: the wall-end switch wires and the track motor's lead run from the loop's arm at +44; no shape changed → see `lanes/elec/findings/T-0179.md`

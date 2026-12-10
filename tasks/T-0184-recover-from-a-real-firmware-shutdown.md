@@ -3,7 +3,7 @@ id: T-0184
 title: Recover from a real firmware shutdown: restart before homing, and test it with the twin's own shutdown instead of a patched one
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0174]
