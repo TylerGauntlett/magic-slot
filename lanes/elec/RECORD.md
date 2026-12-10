@@ -60,7 +60,7 @@ adapter.
 | Job | Part | Price | Tag |
 | --- | --- | --- | --- |
 | Control board, motor drivers built in | BIGTREETECH SKR Mini E3 V3.0 | $44.99 | [verified: https://kb-3d.com/store/controllers-displays-drivers/420-bigtreetech-skr-mini-e3-v30-32-bit-control-board-1639888431041.html, 2026-12-01] |
-| Motors: track, lift, reach | 3 × StepperOnline 17HS19-2004S1 (NEMA 17, comes with a 1 m plug-in lead) | $9.62 each | [verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-01] |
+| Motors: track, lift, reach | **Since T-0166, T-0055 and T-0179:** track StepperOnline 17HS15-1504S1 (39 mm NEMA 17, 1.5 A, riding the cart; run 0.8 A, hold 0.4 A for the bin floor 3 mm above it); lift 17HS19-2004S1 (NEMA 17, 2 A, run 0.31 A); reach 11HS20-0674S (NEMA 11, run 0.5 A). Each on one bought 2 m cable. *First written: 3 × 17HS19-2004S1* | $9.13, $9.62, $10.27 | track [verified: https://www.omc-stepperonline.com/17hs15-1504s-x1.html, series table, 2026-12-10]; lift [verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-01]; reach [verified: https://omc-stepperonline.com/nema-11-bipolar-1-8deg-12ncm-17oz-in-0-67a-6-2v-28x28x51mm-4-wires.html, 2026-12-05, via T-0055] |
 | Machine power | Mean Well GST90A24-P1M adapter: 24 V, 3.75 A, 90 W | $30.80 | [verified: https://www.onlinecomponents.com/en/mean-well/gst90a24p1m-48203268.html, 2026-12-01] |
 | Pi power | Official Raspberry Pi USB-C supply: 5.1 V, 3 A | $16.00 | [verified: https://sparkfun.com/products/15448, 2026-12-01] |
 | **Subtotal, this lane's choices** | | **$120.65** | [derived: 44.99 + 3 × 9.62 + 30.80 + 16.00] |
@@ -259,7 +259,7 @@ anything stays cool inside a closed PLA base, or that a beginner can follow the 
   test that the lift holds with motor power cut. No step yet checks the two supplies switched on in either order
   (RK-20); `docs/risks.md` proposes adding one.
 - Values in use until then, all [assumed]: motors 10 W each at 1.0 A; pump 12 W; valve 5 W; board 3 W; USB devices
-  on the Pi under 500 mA. The outputs' ratings are the maker's (V3.0.1 manual), not assumed.
+  on the Pi under 500 mA. The outputs' ratings are the maker's V3.0.1 manual's, applied to our V3.0 board `[assumed]` the same (T-0179, from the review of T-0159).
 
 ## Missing decisions (each is a proposed task, not a question)
 

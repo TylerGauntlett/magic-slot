@@ -3,7 +3,7 @@ id: T-0179
 title: Bring the electrical interface and the cable lengths in line with the track motor's new place and part
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0178]
