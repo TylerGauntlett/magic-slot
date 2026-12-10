@@ -1,0 +1,167 @@
+"""Refusals and Klipper errors end to end, and the carried-card travel rule (T-0195).
+
+Until T-0195 every command in every recorded stream was one the twin carried out, so the Klipper replay
+(`simulation/klipper/replay.py`) showed only that the firmware accepts what the twin accepts. Each scenario here makes
+the twin refuse a command with an ICD-03 section 3 (a) name, asserts that name and that nothing moved, and leaves the
+command in the scenario's stream as `_SIM_STEP N=<n> TWIN=E_…`. The replay then fails unless Klipper with
+`machine.cfg` refuses the same command with the same name. Afterwards the service files more cards and the catalog is
+checked against the twin, so a refusal is shown to leave the machine and the service usable.
+
+Which refusals a healthy service meets, and which only a wrong command can produce:
+
+* **Met by a healthy service**: `E_NOT_HOMED` (the idle timeout released the motors; a probe failed and left the
+  lift's frame shifted) and `E_WALL_COUNT` (the end cap is off, so `MEASURE_WALL` finds no striker). The service
+  meets `E_WALL_COUNT` itself here, through its own wall count. It never sends a motion command unhomed, so
+  `E_NOT_HOMED` is sent through its link by the harness, as a job would that raced the idle timeout.
+* **Only from a wrong command** (a service bug, or a calibration job's mistake): `E_UNKNOWN_POCKET`,
+  `E_BAD_PARAMETER`, `E_NOT_AT_POCKET`, `E_HEAD_DOWN`, `E_CARD_HELD`. The harness sends each through the service's
+  own `motion.Link`, as a job with that bug would, so the stream holds exactly what Moonraker would have been sent.
+* **Not reachable in the twin**: `E_REACH_LIMIT` and `E_COVER_OPEN` (`twin.FIRMWARE_ONLY_ERRORS` says why). They run
+  only in `simulation/klipper/refuse.gcode` and `test_macros.py`.
+
+Every number here is from the `[assumed]` twin (`simulation/twin/params.py`); nothing is measured on a machine.
+"""
+import pytest
+
+import movetime as M
+from harness import P, World, printings_for
+from pickplace import Stop
+from test_e2e import as_full_as_the_mvp, filed_world, settled
+from twin import MotionError
+
+QUIET = P.FaultRates()          # no random faults: each scenario forces exactly the one it is about
+
+
+def refused(call, *args, **kwargs) -> str:
+    """Send one command through the service's link; it must be refused. Returns the `E_` name."""
+    with pytest.raises(MotionError) as err:
+        call(*args, **kwargs)
+    assert err.value.code, f"refused without an E_ name: {err.value}"
+    return err.value.code
+
+
+def where(twin) -> tuple:
+    """Everything a refusal must leave as it was (ICD-03 section 3 a: refused before anything moves)."""
+    return (twin.x_mm, twin.y_mm, twin.level, twin.down, twin.at, twin.at_station, twin.pump, twin.homed,
+            round(twin.clock_s, 6) if hasattr(twin, "clock_s") else None)
+
+
+def carry_on(world: World, n: int, seed: int) -> None:
+    """The service files `n` more cards after the refusals (homing first if it has to), and the catalog holds."""
+    assert world.file(printings_for(n, seed)) == n
+    settled(world)
+
+
+# ---- refusals only a wrong command produces ------------------------------------------------------------------------
+
+def test_wrong_commands_are_refused_with_the_firmwares_names_and_nothing_moves(columns):
+    """Each wrong command is refused with the name machine.cfg gives it, in machine.cfg's order, and leaves the head,
+    the cup and the pump where they were. The replay checks Klipper refuses each the same way."""
+    world = filed_world(columns, 31, QUIET, cards=as_full_as_the_mvp(20, columns))
+    link, twin = world.m.twin, world.twin
+    beyond = twin.wall.positions + 1                         # no such grid position on this wall
+    pocket = min(world.storage, key=world.m._count)
+    other = max(world.storage, key=world.m._count)
+    link.goto_pocket(pocket)
+    cases = [
+        ("E_UNKNOWN_POCKET", link.goto_pocket, (beyond,), {}),
+        ("E_UNKNOWN_POCKET", link.set_pocket_offset, (beyond, 0.0, 0.0), {}),
+        ("E_BAD_PARAMETER", link.set_pocket_offset, (pocket, P.MAX_POCKET_OFFSET_MM + 1.0, 0.0), {}),
+        ("E_BAD_PARAMETER", link.touch, (), {"samples": 0}),
+        ("E_BAD_PARAMETER", link.touch, (), {"expect": 5.0}),          # above travel height (Z is negative going down)
+    ]
+    for want, call, args, kwargs in cases:
+        before = where(twin)
+        assert refused(call, *args, **kwargs) == want, (call, args, kwargs)
+        assert where(twin) == before
+    assert twin.offsets.get(pocket, (0.0, 0.0)) == (0.0, 0.0)          # the refused offset was not stored
+
+    link.touch()                                             # the head is down on the stack
+    before = where(twin)
+    assert refused(link.goto_pocket, other) == "E_HEAD_DOWN"
+    assert refused(link.goto_station) == "E_HEAD_DOWN"
+    assert where(twin) == before
+    link.lift()
+
+    link.goto_station()                                      # the station has no floor to touch
+    before = where(twin)
+    assert refused(link.touch) == "E_NOT_AT_POCKET"
+    assert where(twin) == before
+
+    link.goto_pocket(pocket)
+    link.grip()                                              # pump on in the air over an empty-handed cup
+    before = where(twin)
+    assert refused(link.measure_wall) == "E_CARD_HELD"
+    assert where(twin) == before
+    link.release()
+    assert not twin.held
+    carry_on(world, 4, 310)
+
+
+# ---- refusals a healthy service meets ------------------------------------------------------------------------------
+
+def test_unhomed_motion_is_refused_after_the_idle_timeout_and_after_a_failed_probe(columns):
+    """The idle timeout released the motors: a move is refused `E_NOT_HOMED`. Homed again, a probe fails (no trigger):
+    the lift's frame stays shifted and every move is refused `E_NOT_HOMED` until `HOME`, though the axes still read homed
+    (machine.cfg, finding T-0109)."""
+    from twin import NO_TRIGGER                              # noqa: PLC0415
+    world = filed_world(columns, 32, QUIET, cards=as_full_as_the_mvp(10, columns))
+    link, twin = world.m.twin, world.twin
+    pocket = min(world.storage, key=world.m._count)
+    twin.wait(P.IDLE_TIMEOUT_S + 1.0)
+    assert not twin.homed
+    assert refused(link.goto_pocket, pocket) == "E_NOT_HOMED"
+    assert refused(link.lift) == "E_NOT_HOMED"
+    link.home()
+    link.goto_pocket(pocket)
+    twin.fail_next("touch", NO_TRIGGER)
+    with pytest.raises(MotionError):
+        link.touch()
+    assert twin.homed and twin.probe_locked
+    before = where(twin)
+    assert refused(link.lift) == "E_NOT_HOMED"
+    assert refused(link.goto_station) == "E_NOT_HOMED"
+    assert where(twin) == before
+    link.home()
+    carry_on(world, 3, 320)
+
+
+def test_a_wall_with_its_end_cap_off_is_refused_and_counted_once_it_is_back(columns):
+    """A person has the end cap off when the service starts. Its `MEASURE_WALL` after `HOME` finds no striker within
+    four columns' travel plus the margin: the firmware refuses `E_WALL_COUNT`, the service stops in `FAULT`
+    (`wall_count`) before any card moves. The cap goes back, the person says so, recovery counts the wall and filing
+    carries on."""
+    world = World(faults=QUIET, seed=33, columns=columns, end_cap=False)
+    assert world.m.state == "FAULT" and world.m.fault == "wall_count" and not world.m.wall_known
+    assert world.twin.wall_travel_mm is None and world.events("measure_wall") == 1
+    world.person.fill_feed(printings_for(3, 330))
+    dst, alt = world.filing_pockets()
+    with pytest.raises(Stop) as stop:                        # no card moves while the wall is uncounted
+        world.m.intake(dst, alt)
+    assert stop.value.kind == "busy" and world.m.state == "FAULT"
+    assert not world.twin.pump and not world.twin.held
+    world.twin.wall_closed = True
+    world.person.attend()
+    assert world.m.state == "IDLE" and world.m.wall_known
+    for _ in range(3):
+        dst, alt = world.filing_pockets()
+        world.m.intake(dst, alt)
+    settled(world)
+
+
+# ---- the carried-card travel rule (T-0195 amendment, from T-0122's review) ------------------------------------------
+
+def test_a_carried_card_never_crosses_the_track_forward_of_the_line(columns):
+    """ADR-0016 Amendment 1: with the pump on, the track and the lift move only with the cup at or behind
+    `movetime.RULE_LINE_Y_MM`. A retrieval digs, delivers and restores across columns and levels with cards on the cup;
+    every track or lift move the twin made with the pump on is checked against the line (`Twin.carry_track_ys`, ground
+    truth). The firmware's path is the same function (`sim-klipper`, finding T-0122)."""
+    world = filed_world(columns, 34, QUIET, cards=as_full_as_the_mvp(150, columns))
+    deep = max(world.storage, key=world.m._count)
+    rows = world.m.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position", (deep,)).fetchall()
+    assert len(rows) >= 3
+    assert world.retrieve(rows[0][0]) is not None                       # the bottom card: everything above it is dug
+    ys = world.twin.carry_track_ys
+    assert len(ys) >= 10, "too few carried moves to show the rule"
+    assert max(ys) <= M.RULE_LINE_Y_MM + 1e-9, f"a carried card crossed the track {max(ys) - M.RULE_LINE_Y_MM:.2f} mm forward of the line"
+    settled(world)
