@@ -1,0 +1,36 @@
+---
+id: T-0234
+title: Add the cover loop to the bench test and correct the lift speed on the pick-rig page
+lane: qa
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: []
+needs: none
+outputs: [human/bench/B-001-recognition-bench.md, human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, simulation/e2e/, lanes/qa/findings/T-0234.md]
+claimed_by:
+---
+
+## Goal
+
+Two merged tasks left the bench pages behind: T-0178 chose the cover sensor (a reed switch whose release distance the maker does not publish) and T-0210 corrected the lift's first homing speed to 18 mm/s.
+
+## Context
+
+- `lanes/elec/findings/T-0178.md` (Impacts on qa): operate 4.5 mm minimum `[verified]`, release taken from the 59020's ratio `[assumed]`; ICD-02 section 6 and its bench row (line 166 says three mated joints; it is four now: tell elec in the finding, do not edit ICD-02)
+- `lanes/fw/findings/T-0210.md` (Impacts on qa): B-002 line 481 still says 19 mm/s; a touch repeatability of 0.050 mm sd on a slope is now the line calibration rests on
+- `lanes/qa/thresholds.md` section 9: a bench verdict is written only by the synthesizer or a human-assist session; `test_thresholds.py` pins some rows to the wording
+
+## Acceptance criteria
+
+- [ ] A bench page has a cover-loop part: each cover lifted and seated, the gap at which the loop opens and closes measured, the loop's resistance with every joint mated; with a threshold row in `thresholds.md` `[assumed]`
+- [ ] B-002 says 18 mm/s wherever the lift's first homing approach is named, and has a line for touch repeatability on a sloped floor against 0.050 mm sd
+- [ ] Both pages keep `Status: requested`; nothing is shown as awaiting approval; any part the new steps need that is not in the register is named for bom in the finding
+- [ ] `python3 meta/board.py validate`, `python3 lanes/qa/release_checks.py` and `simulation/e2e` `test_thresholds.py` pass
+- [ ] Every number that matters carries an evidence tag in one of the allowed forms
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- B-006 (T-0230)

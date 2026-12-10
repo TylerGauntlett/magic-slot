@@ -97,3 +97,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0169: `E_COVER_OPEN` and `E_WALL_COUNT` are in `motion.ERROR_NAMES`; `E_COVER_OPEN` means a person is at the machine, then `E_NOT_HOMED` until `HOME` → see `lanes/fw/findings/T-0169.md`
 - from T-0170 (own lane, review): merged partly met; T-0226 ports the calibration job and closes three gaps (start-up count starts no check, the re-check list, `ask_which` across a restart). Reading the cover loop's edges, and the planner reading the wall from the catalog, are (proposed) → see `lanes/app/findings/T-0170.md`
 - from T-0177: pocket offsets carry the joints' errors, growing along the wall; a pocket's two X walls can be on different racks; `DeckWall(wall=…)` exists for other widths → see `lanes/sim/findings/T-0177.md`
+- from T-0223: after a firmware restart recovered mid-cycle the service does not count the wall again, so third and fourth column pockets are refused: T-0233, priority 1 → see `lanes/fw/findings/T-0223.md`
+- from T-0210: the calibration job's touch order is ICD-03 section 6 (b) steps 1 to 6; keep the cup's radius `r` in the record (T-0226) → see `lanes/fw/findings/T-0210.md`

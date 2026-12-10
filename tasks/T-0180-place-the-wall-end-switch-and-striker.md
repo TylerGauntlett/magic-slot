@@ -3,7 +3,7 @@ id: T-0180
 title: Place the wall-end switch and the cap's striker, and settle three figures two mech decisions state differently
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
