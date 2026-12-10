@@ -3,13 +3,13 @@ id: T-0233
 title: Count the wall again after a firmware restart the service recovers from
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [software/, simulation/e2e/, docs/interfaces/ICD-04-app-api.md, lanes/app/findings/T-0233.md]
-claimed_by:
+claimed_by: R-20261210-1430-worker-T-0233
 ---
 
 ## Goal
