@@ -112,7 +112,7 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(tmp_path, open_p
         assert at_home[s] == pytest.approx(pressed, abs=0.01) and at_travel[s] == pytest.approx(free, abs=0.01), s
     # the output tray is out at the end: its switch is released, the others stay pressed; and it is home in a travel frame
     assert at_end[f"tray-switch-{out}"] == pytest.approx(free, abs=0.01)
-    assert all(at_end[f"tray-switch-{t}"] == pytest.approx(pressed, abs=0.01) for t in ("28", "29", "30") if t != out)
+    assert all(at_end[f"tray-switch-{t}"] == pytest.approx(pressed, abs=0.01) for t in ("10", "11", "12") if t != out)
     assert at_travel[f"tray-switch-{out}"] == pytest.approx(pressed, abs=0.01)
     # plunger springs: 1 mm shorter on a stack (vertical: three's y)
     assert at_travel["plunger-spring-1"][1] - at_touch["plunger-spring-1"][1] == pytest.approx(1.0, abs=0.05)

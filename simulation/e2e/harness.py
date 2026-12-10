@@ -54,12 +54,12 @@ THRESHOLD_RATES = P.FaultRates(
 TOUCH_NOISE_MM = 0.03  # [assumed: lanes/qa/thresholds.md TH-H2 plain pass, 0.030 mm one sigma]; params' 0.05 is the old guess
 FEED_BATCH = 50        # [assumed] cards a person sets on the feed tray at a time (as simulation/twin/soak.py)
 STREAMS: list[Recorder] = []   # the command streams of the Worlds built since conftest last emptied it (T-0175)
-COLUMNS_TODAY = P.BLOCKS_WIDE   # the twin's only width until T-0163 makes it a run-time value (ADR-0027)
+COLUMNS_TODAY = P.BLOCKS_WIDE   # the MVP's width, a `World`'s default; every scenario also runs at the others (T-0177)
 
 
 def supported_columns() -> tuple[int, ...]:
-    """Wall widths the twin can build today. ADR-0027 wants the suite at 2, 3 and 4 columns; T-0163 adds them."""
-    return (COLUMNS_TODAY,)
+    """Wall widths every scenario runs at: ADR-0027's 2 (the starter), 3 (the MVP) and 4 (the widest)."""
+    return tuple(range(P.COLUMNS_MIN, P.COLUMNS_MAX + 1))
 
 
 # ---- the camera, through recognition ----------------------------------------------------------------------------
@@ -203,15 +203,14 @@ class World:
 
     def __init__(self, faults: P.FaultRates = THRESHOLD_RATES, seed: int = 1, noise: float = TOUCH_NOISE_MM,
                  columns: int = COLUMNS_TODAY, camera: StandIns | None = None, camera_level: str = "expected"):
-        if columns not in supported_columns():
-            raise NotImplementedError(f"the twin builds {COLUMNS_TODAY} columns only until T-0163 (ADR-0027)")
         self.columns = columns
-        self.twin = Twin(params=P.Params(faults=faults, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
+        self.wall = P.Wall(columns)                         # ValueError outside 2 to 4 columns (ADR-0027)
+        self.twin = Twin(params=P.Params(faults=faults, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT, wall=self.wall)
         self.eye = None
         if camera is not None:
             self.eye = CameraEye(self.twin, camera, camera_level, seed=seed)
             self.twin.visible_printing = self.eye
-        self.stream = Recorder(self.twin)                   # every command the service sends, as G-code (T-0175)
+        self.stream = Recorder(self.twin)                   # every command the service sends, as G-code (T-0175), headed by the width
         STREAMS.append(self.stream)
         self.m = Machine(self.stream)
         self.person = Person(self)
@@ -334,16 +333,18 @@ def printings_for(n: int, seed: int = 0, names: list[str] | None = None) -> list
     return [rng.choice(pool) for _ in range(n)]
 
 
-def shutdown_in_transit(world: World, after_moves: int = 0, command: str = "goto_pocket") -> dict:
+def shutdown_in_transit(world: World, after_moves: int = 0, command: str = "goto_pocket", to: int | None = None) -> dict:
     """Arrange a firmware shutdown in the middle of a carried move (ICD-03 section 3 c): the next `command`
     (`goto_pocket` or `goto_station`) with a card on the cup, after `after_moves` such moves, loses power in the
-    corridor (the held card falls away from any pocket) and answers with Klipper's shutdown text. Returns a dict that
-    says whether it fired."""
+    corridor (the held card falls away from any pocket) and answers with Klipper's shutdown text. With `to`, only
+    carried moves to that pocket count: the scenario names the leg of the job (to the retrieved tray, back to the
+    source) instead of counting moves, which a missed or double pick on the way would shift (T-0177: the count held at
+    three columns by the seed's luck and not at two). Returns a dict that says whether it fired."""
     twin, real = world.twin, getattr(world.twin, command)
     state = {"fired": False, "seen": 0}
 
     def move(*args):
-        if twin.held and not state["fired"]:
+        if twin.held and not state["fired"] and (to is None or args[:1] == (to,)):
             if state["seen"] >= after_moves:
                 state["fired"] = True
                 twin.at = None                                  # travelling: no pocket under the head

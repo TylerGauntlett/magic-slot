@@ -92,16 +92,16 @@ def test_no_path_ever_moves_the_track_with_a_card_forward_of_the_line(seed):
 
 def test_the_twin_draws_a_held_card_back_and_charges_it():
     twin = enclosed()
-    twin.load(10, ["a"])                                 # front row, bottom level, column 0
+    twin.load(4, ["a"])                                 # front row, bottom level, column 0
     twin.home()
-    twin.goto_pocket(10)
+    twin.goto_pocket(4)
     twin.touch()
     twin.grip()
     twin.lift()
     before, reach_before = twin.clock_s, twin.time_by.get("reach", 0.0)
-    twin.goto_pocket(14)                                  # front row, same level, column 4
-    assert twin.path == [at(twin, 10), (at(twin, 10)[0], REAR, 0), (at(twin, 14)[0], REAR, 0), at(twin, 14)]
-    assert twin.clock_s - before == pytest.approx(M.travel_s(at(twin, 10), at(twin, 14), carrying=True))
+    twin.goto_pocket(17)                                  # front row, same level, column 4
+    assert twin.path == [at(twin, 4), (at(twin, 4)[0], REAR, 0), (at(twin, 17)[0], REAR, 0), at(twin, 17)]
+    assert twin.clock_s - before == pytest.approx(M.travel_s(at(twin, 4), at(twin, 17), carrying=True))
     assert twin.time_by["reach"] - reach_before == pytest.approx(2 * M.move_s(dy=P.PITCH_Y_MM))
     assert twin.carry_track_ys == [REAR]
 
@@ -113,9 +113,9 @@ def test_no_track_motion_with_a_card_held_and_the_head_forward_of_the_rear_row()
     c = Controller(twin)
     ids = []
     twin.load(c.input, [f"card{i}" for i in range(6)])
-    for dst in (10, 14, 6, 15, 15, 33):                  # front and rear rows, both levels
+    for dst in (4, 17, 15, 18, 18, 24):                  # front and rear rows, both levels
         ids.append(c.intake(dst))
-    c.retrieve(ids[3])                                    # under one card in 15: one card dug onto scratch and back
+    c.retrieve(ids[3])                                    # under one card in 18: one card dug onto scratch and back
     c.present()
     assert twin.carry_track_ys, "nothing was carried"
     assert max(twin.carry_track_ys) <= M.RULE_LINE_Y_MM
@@ -124,14 +124,14 @@ def test_no_track_motion_with_a_card_held_and_the_head_forward_of_the_rear_row()
 
 def test_park_with_the_pump_on_draws_back_and_returns():
     twin = enclosed()
-    twin.load(14, ["a"])
+    twin.load(17, ["a"])
     twin.home()
-    twin.goto_pocket(14)
+    twin.goto_pocket(17)
     twin.touch()
     twin.grip()
     twin.lift()
     twin.park()
-    x = at(twin, 14)[0]
+    x = at(twin, 17)[0]
     assert twin.path == [(x, FRONT, 0), (x, REAR, 0), (0.0, REAR, 0), (0.0, REAR, 1), (0.0, FRONT, 1)]
     assert (twin.x_mm, twin.y_mm, twin.level) == (0.0, FRONT, 1)
     assert max(twin.carry_track_ys) <= M.RULE_LINE_Y_MM
@@ -139,17 +139,17 @@ def test_park_with_the_pump_on_draws_back_and_returns():
 
 def test_card_move_s_equals_the_twins_clock_for_a_front_row_filing():
     twin = enclosed()
-    twin.load(28, ["a"])
+    twin.load(10, ["a"])
     c = Controller(twin)
     col, row, level = twin.station_position
     station = (P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM, REAR + row * P.PITCH_Y_MM, level)
-    c.intake(6)                                           # homes first; the next one starts from pocket 6
-    twin.load(28, ["b"])
+    c.intake(15)                                           # homes first; the next one starts from pocket 15
+    twin.load(10, ["b"])
     before = twin.clock_s
-    c.intake(14)                                          # front row, other level: draw-back at the station, reach at the end
-    want = M.card_move_s(at(twin, 28), at(twin, 14), P.CARD_THICKNESS_MM, 0.0, start=at(twin, 6), station=station,
+    c.intake(17)                                          # front row, other level: draw-back at the station, reach at the end
+    want = M.card_move_s(at(twin, 10), at(twin, 17), P.CARD_THICKNESS_MM, 0.0, start=at(twin, 15), station=station,
                          src_floor_rise_mm=P.TRAY_FLOOR_RISE_MM)
     assert twin.clock_s - before == pytest.approx(want)
-    without = want - M.travel_s(station, at(twin, 14), carrying=True) + M.travel_s(station, at(twin, 14))
-    dx = at(twin, 14)[0]                                  # station on the rear row, other level: only the diagonal out of the well splits
+    without = want - M.travel_s(station, at(twin, 17), carrying=True) + M.travel_s(station, at(twin, 17))
+    dx = at(twin, 17)[0]                                  # station on the rear row, other level: only the diagonal out of the well splits
     assert want - without == pytest.approx(M.move_s(dx=dx) + M.move_s(dy=P.PITCH_Y_MM) - M.move_s(dx=dx, dy=P.PITCH_Y_MM))

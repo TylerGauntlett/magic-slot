@@ -68,12 +68,13 @@ def test_tray_floor_equals_icd01_section_2():
 
 
 def test_numbering_is_icd01s_formula():
-    assert "pocket_id = level × (2 × C) + row × C + col + 1" in GRID
-    cols = P.BLOCKS_WIDE * P.POCKET_COLS_PER_BLOCK
+    assert "pocket_id = 12 × column + 6 × level + 3 × row + k + 1" in GRID
+    assert GRID.count("pocket_id =") == 1                # one formula: the along-the-wall one went with T-0177
     every = T.default_pockets(layout=P.ENCLOSED_LAYOUT, with_station=True)
     assert len(every) == 36
     for p in every:
-        assert p.pocket_id == p.level * (2 * cols) + p.row * cols + p.col + 1
+        column, k = divmod(p.col, P.POCKET_COLS_PER_BLOCK)
+        assert p.pocket_id == 12 * column + 6 * p.level + 3 * p.row + k + 1
 
 
 def linear(cell: str) -> tuple[float, float]:

@@ -10,8 +10,8 @@ import params as P
 from twin import NO_TRIGGER, SAMPLES_EXCEED, TRIGGERED_PRIOR, Card, KlipperError, MotionError, Twin
 
 L = P.ENCLOSED_LAYOUT
-FEED, OUT = 28, 29
-LOW, HIGH = 6, 26                       # storage, bottom level and top level
+FEED, OUT = 10, 11
+LOW, HIGH = 15, 32                      # storage, bottom level and top level
 T = P.CARD_THICKNESS_MM
 
 
@@ -194,7 +194,7 @@ def test_set_pocket_offset_refusals():
     refused("E_UNKNOWN_POCKET", t.set_pocket_offset, 37, 0.0, 0.0)
     refused("E_BAD_PARAMETER", t.set_pocket_offset, LOW, P.MAX_POCKET_OFFSET_MM + 0.01, 0.0)
     refused("E_BAD_PARAMETER", t.set_pocket_offset, LOW, 0.0, -P.MAX_POCKET_OFFSET_MM - 0.01)
-    t.set_pocket_offset(19, 0.5, 0.5)                            # the station's grid position: accepted, as machine.cfg does
+    t.set_pocket_offset(7, 0.5, 0.5)                             # the station's grid position: accepted, as machine.cfg does
     assert LOW not in t.offsets
 
 

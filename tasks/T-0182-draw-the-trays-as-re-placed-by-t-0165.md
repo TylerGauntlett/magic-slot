@@ -3,13 +3,13 @@ id: T-0182
 title: Draw the trays and the input/output bin as ADR-0016 Amendment 4 now places them: lip, magnet seats, hidden switch, grub-screw nose
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/parts/, cad/assembly.py, cad/tests/, demo/, lanes/cad/findings/T-0182.md, simulation/blueprint/collide.py]
-claimed_by:
+claimed_by: R-20261209-1616-worker-T-0182
 ---
 
 ## Goal
@@ -25,12 +25,12 @@ T-0165 re-placed the four items of Amendment 4 that failed review, in a section 
 
 ## Acceptance criteria
 
-- [ ] The tray, the input/output bin and the Z home seat build as drawn in T-0165's finding, or the finding says what had to move and `section_check.py` part 14 is changed in the same PR
-- [ ] The four review points above are each closed by geometry or by a stated reason, with a row in a check that can fail
-- [ ] `cad/build.py`, `pytest cad/tests`, the collision sweep and the demo's page tests pass; the blueprint shows a lip, no spring and no pop
-- [ ] No printed part over 250 mm; the three M2 x 6 grub screws and any new bought part are named for bom
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] The tray, the input/output bin and the Z home seat build as drawn in T-0165's finding, or the finding says what had to move and `section_check.py` part 14 is changed in the same PR
+- [x] The four review points above are each closed by geometry or by a stated reason, with a row in a check that can fail
+- [x] `cad/build.py`, `pytest cad/tests`, the collision sweep and the demo's page tests pass; the blueprint shows a lip, no spring and no pop
+- [x] No printed part over 250 mm; the three M2 x 6 grub screws and any new bought part are named for bom
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

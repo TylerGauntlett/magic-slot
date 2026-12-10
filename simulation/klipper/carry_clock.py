@@ -28,7 +28,6 @@ import params as P  # noqa: E402
 ONE_MOVE_S = 0.001
 CORNER_S = 0.03
 MEAN_TOL_S = 0.03
-COLS = 9
 
 
 def storage() -> list[int]:
@@ -40,7 +39,7 @@ def storage() -> list[int]:
 
 def where(pid: int) -> tuple[float, float, int]:
     """machine.cfg `_GOTO`'s position of a pocket (motion frame): ICD-01 section 2, test_macros.py checks it."""
-    level, row, col = (pid - 1) // (2 * COLS), ((pid - 1) // COLS) % 2, (pid - 1) % COLS
+    level, row, col = ((pid - 1) // 6) % 2, ((pid - 1) // 3) % 2, 3 * ((pid - 1) // 12) + (pid - 1) % 3   # by column (T-0177)
     return (73.0 + 72.0 * col, 10.0 + 97.0 * row, level)
 
 

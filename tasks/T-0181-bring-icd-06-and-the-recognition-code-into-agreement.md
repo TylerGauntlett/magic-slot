@@ -3,7 +3,7 @@ id: T-0181
 title: Bring the camera interface (ICD-06) and the recognition code into agreement, with a capture that cannot raise unseen
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

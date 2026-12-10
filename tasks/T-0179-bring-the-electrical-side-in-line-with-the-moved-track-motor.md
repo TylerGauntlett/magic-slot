@@ -58,3 +58,8 @@ From the review of T-0159 (merged partly met) and T-0097, all in ICD-02 and the 
 
 - **From T-0099 (merged), proposed to this task:** ICD-02 section 2 lists each motor socket's dir, enable and driver UART pins, not only step (XM PB12/PB14, YM PB2/PB11, ZAM PC5/PB1, UART PC11, TX PC10, addresses XM 0, YM 2, ZAM 1, EM 3: check each against `simulation/klipper/config/mcu-skr-mini-e3-v3.cfg`, which CI holds to Klipper's own board file); **the lift's run current is one number** (section 2 says "per T-0052", section 8 says 0.31 A, T-0159 proposes 0.337 A; Klipper sets 0.306 A for 0.31); the Verification line "To add at F2: a check that every pin…" becomes `check_pins.py`; the Klipper commit cited for PA0 and PC4 (`f7e0207`) is not the pinned tag (`c9559fa`).
 - `sim-klipper` and `fw-board` now re-run on any ICD-02 edit.
+
+## Amendment (R-20261209-2207-synth, 2026-12-09)
+
+- **From T-0169's review (#252):** ICD-02 section 8 still gives the track motor 1.0 A and names 17HS19-2004S1; the pin file now sets 0.8 A with no hold current on the 17HS15-1504S1. One number in both places → `lanes/fw/findings/T-0169.md`.
+- **From T-0146:** TH-E2 (d) will be the first measurement of section 3a's allowances; name it there.

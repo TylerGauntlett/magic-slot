@@ -106,3 +106,8 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0138: OP-4 reads `parts[*].model.bom_id` in `assembly.json`; a null counts as no register row → see `lanes/qa/findings/T-0138.md`
 - from T-0160: as mech's line: a held card within about ±2° is worth stating as a target for the head → see `lanes/vision/findings/T-0160.md`
 - from T-0135: the `collide` job now reads `cad/assembly.build()` and fails on any conflict not in `simulation/blueprint/collide.py` `ACCEPTED`, **and on a listed conflict that stops happening**: when you remove `track_belt` or `track_idler`, move `base_umbilical` (out of the trough y 196 to 239 under the cart, T-0183) or change the tray switches (T-0182), delete the matching `ACCEPTED` line in the same pull request; merge `main` before release → see `lanes/demo/findings/T-0135.md`
+- from T-0161: T-0144's thread-forming M3 in a 2.6 mm pilot and its 1.0 mm gap are proposed for B-003's next coupon; T-0060's trip-setting sentence may read backwards ("toward the hub"): look at the drawing's direction (proposed) → see `lanes/qa/findings/T-0161.md`
+- from T-0145: a bought-part module may define `FACE`; `_model()` copies it into the manifest → see `lanes/demo/findings/T-0145.md`
+- from T-0182 (own lane, review): merged; the tower's Z home stop is T-0188 (amended); the Z home lever may rub the ceiling at travel height (T-0228, mech, after T-0151) → see `lanes/cad/findings/T-0182.md`
+- from T-0169: keep the joints' latches in the cover loop; the striker must sit within 10 mm of a whole count → see `lanes/fw/findings/T-0169.md`
+- from T-0177: `ENCLOSURE_ENDCAP_MM` stays 50 until T-0191 redraws the cap, with the lock; `pockets()` in the manifest is in id order, by column → see `lanes/sim/findings/T-0177.md`

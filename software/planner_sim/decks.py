@@ -44,7 +44,7 @@ RETURN_POCKETS = 2      # [assumed] T-0019: pockets kept for returned decks
 
 # The one-scratch-pocket-per-level roles the twin's TIMES.md tries as a what-if (simulation/twin/times.py)
 ROLES_TODAY = dict(P.ENCLOSED_ROLES)
-ROLES_SCRATCH_EACH_LEVEL = {**{k: v for k, v in P.ENCLOSED_ROLES.items() if v != "scratch"}, 20: "scratch", 2: "scratch"}
+ROLES_SCRATCH_EACH_LEVEL = {**{k: v for k, v in P.ENCLOSED_ROLES.items() if v != "scratch"}, 8: "scratch", 2: "scratch"}
 
 # A realistic collection [assumed]: no measured collection was available to this task. Copies per name, by the share
 # of names: most cards are single, a sizeable minority come as playsets; basic lands in bulk.
@@ -112,19 +112,18 @@ class Spot:
 
 
 class DeckWall:
-    """The enclosed MVP wall as stacks at places, with a head and a clock."""
+    """The enclosed wall as stacks at places, with a head and a clock: the MVP, or `wall` (2 to 4 columns, T-0177)."""
 
-    def __init__(self, roles: dict[int, str] | None = None, depth: int = P.POCKET_CAPACITY):
+    def __init__(self, roles: dict[int, str] | None = None, depth: int = P.POCKET_CAPACITY, wall: P.Wall | None = None):
         layout = P.Layout("planner", roles or ROLES_TODAY, P.STATION_POCKETS, P.TRAY_POCKETS)
+        wall = wall or P.MVP_WALL
         self.depth = depth
         self.spots: dict[int, Spot] = {}
-        for p in T.default_pockets(layout=layout):
+        for p in T.default_pockets(layout=layout, wall=wall):
             x, y, _ = p.xyz
             self.spots[p.pocket_id] = Spot(p.pocket_id, p.role, p.level, (x, y, p.level),
                                            P.TRAY_FLOOR_RISE_MM if p.tray else 0.0)
-        n = layout.station[0] - 1
-        cols = P.BLOCKS_WIDE * P.POCKET_COLS_PER_BLOCK
-        col, row, level = n % cols, n // cols % P.POCKET_ROWS_PER_BLOCK, n // (cols * P.POCKET_ROWS_PER_BLOCK)
+        col, row, level = wall.position(wall.layout(layout).station[0])    # ICD-01 section 2, numbered by column (T-0177)
         self.station = (P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM, P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM, level)
         self.storage = [s.pid for s in self.spots.values() if s.role == "storage"]
         self.scratch = [s.pid for s in self.spots.values() if s.role == "scratch"]

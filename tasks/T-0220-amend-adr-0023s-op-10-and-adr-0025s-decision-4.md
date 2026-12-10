@@ -38,3 +38,7 @@ Three merged findings propose small edits to files `sys` owns. Make them in one 
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261209-1540-synth from findings T-0138 and T-0150.
+
+## Amendment (R-20261209-2207-synth, 2026-12-09)
+
+- **From T-0215 (#243, merged):** ADR-0023 should also say (a) the four fields OP-6 reads from `collide.json` (`drawn_retriever`, `bought_obstacles`, `interferences`, `accepted`; T-0222 writes them) and (b) which register rows OP-8's "every machine row to an instance" exempts: taken literally it lists 43 machine rows with no instance, most of them fasteners, filament and wire that cad never places → `lanes/qa/findings/T-0215.md`.

@@ -42,6 +42,12 @@ def settled(world: World) -> None:
     assert world.m.state == "IDLE" and world.m._inflight() is None
 
 
+def as_full_as_the_mvp(cards: int, columns: int) -> int:
+    """`cards` on the MVP, scaled to the storage pockets of a wall of `columns` (12 N - 7: 17, 29, 41), so a scenario
+    that needs a pocket several cards deep finds one at every width. 150 cards: 88, 150, 212."""
+    return round(cards * (12 * columns - 7) / 29)
+
+
 def filed_world(columns, seed, faults=THRESHOLD_RATES, cards=200) -> World:
     world = World(faults=faults, seed=seed, columns=columns)
     world.file(printings_for(cards, seed))
@@ -134,7 +140,7 @@ def test_a_double_pick_during_a_retrieval_is_recovered(columns, when):
     """Two cards come up on one of the job's transfers. The service catches the pair one card high where it is set
     down and confirms it at the source (`_confirm_double`): the catalog is right in every case. Delivering exactly
     the wanted card is a second question (below)."""
-    world = filed_world(columns, 6, P.FaultRates(), cards=150)
+    world = filed_world(columns, 6, P.FaultRates(), cards=as_full_as_the_mvp(150, columns))
     card_id, pocket, position = next(c for c in storage_cards(world)
                                      if world.m._count(c[1]) - c[2] - 1 >= 3 and c[2] >= 1)   # 3 above it, 1 below
     above = world.m._count(pocket) - position - 1
@@ -191,12 +197,14 @@ def test_many_double_picks_never_leave_an_unreported_mismatch(columns):
 def test_firmware_shutdown_mid_move_during_a_retrieval(columns, when):
     """The firmware shuts down on the way to the scratch pocket, to the retrieved tray, or back to the source. The card
     on the cup falls into the corridor, `HOME` runs, the catalog says the card left its pocket and is missing."""
-    world = filed_world(columns, 9, THRESHOLD_RATES, cards=150)
+    cards = as_full_as_the_mvp(150, columns)
+    world = filed_world(columns, 9, THRESHOLD_RATES, cards=cards)
     world.repair()
     card_id, pocket, position = next(c for c in storage_cards(world) if world.m._count(c[1]) - c[2] - 1 >= 3)
-    above = world.m._count(pocket) - position - 1
     want = world.m.db.execute("SELECT scryfall_id FROM card_identity WHERE card_id = ?", (card_id,)).fetchone()[0]
-    shot = shutdown_in_transit(world, {"dig": 0, "deliver": above, "restore": above + 1}[when])
+    # The leg by where it goes, not by a count of moves: the dig's first carried move, the first to the retrieved tray,
+    # the first back to the source (a restore; nothing else is carried there during the job)
+    shot = shutdown_in_transit(world, to={"dig": None, "deliver": world.m.output, "restore": pocket}[when])
     world.retrieve(card_id)
     assert shot["fired"] and world.events("power_loss") == 1 and len(world.twin.lost) == 1
     assert world.person.asked.get("loose") == 1 and world.twin.homed   # HOME ran before anything else moved
@@ -209,11 +217,15 @@ def test_firmware_shutdown_mid_move_during_a_retrieval(columns, when):
         assert missing == {want} and out == []                          # the wanted card itself fell: the app says so
     else:
         assert want not in missing and out == [want]
-    assert world.twin.count() == 150
+    assert world.twin.count() == cards
     settled(world)
-    filed = world.file(printings_for(3, 90))                            # and the machine works again
-    assert filed == 3
-    settled(world)
+    # Printings the wall does not hold: a new copy of the fallen card's printing would be taken for that card, found
+    # again (ICD-05 section 3.5), while the fallen card itself still lies in the corridor (seen at four columns, T-0177)
+    after = ["after-the-fault-0", "after-the-fault-1", "after-the-fault-2"]
+    world.file(after)                                                   # and the machine works again
+    stored = Counter(p for pid, s in world.twin.printings().items() if pid in world.storage for p in s)
+    assert [stored[p] for p in after] == [1, 1, 1]                      # all three in storage, in three cycles or in two
+    settled(world)                                                      # (a double at the feed, sorted out on the spot)
 
 
 @pytest.mark.parametrize("command", ["goto_station", "goto_pocket"])

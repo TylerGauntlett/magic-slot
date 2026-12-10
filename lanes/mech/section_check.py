@@ -747,17 +747,45 @@ check("tray hold: pull-out force by a finger on the lip (N)", pull + FRICTION_TR
 check("tray hold: draws a tray home from 2 mm out (N)", pull_home, FRICTION_TRAY * TRAY_KG_FULL * g, pull_home > FRICTION_TRAY * TRAY_KG_FULL * g,
       f"pair at {gap_mag + 2.0:.1f} mm [derived: magnet_pull.py]")
 
-# the seated switch: in the lintel, above its 45 degree underside, lever toward the bin face, fixed; the nose on the tray is adjusted
+# the seated switch: in the lintel, above its 45 degree underside, lever toward the bin face, fixed; the nose on the tray is adjusted.
+# T-0182 drew it and closed the four points the review of T-0165 left (R-20261206-0448): the lugs and their wires (1), the
+# nose's place along x (2), a lever resting over the plug's hole (3); point (4), the tube loop over the tip idler's pin, is
+# in the Z home rows below. What moved: the case 1.0 mm up (room under the lugs), the nose 3.5 mm in from the lever's tip
+# (the tip rests on solid plug), the boss 3.6 across in a 4.4 hole (the tray's side play). Rows marked "T-0165 as placed"
+# keep the placements that do not hold.
+SW_HINGE_IN, SW_HINGE_UP, SW_LEVER_L = 1.0, 0.5, 10.8   # mm [assumed: cad/bought/d2f.py HINGE_IN, HINGE_UP, LEVER_L]
+SW_LUG_L, SW_LUG_W, SW_LUG_PITCH = 3.5, 1.6, 5.08       # mm lug length [assumed], width [assumed] (d2f.py LUG), pitch [verified: d2f.py]
+LUG_RAISE = 1.0                 # mm [assumed design value, T-0182] the case stands this much above the least T-0165 found, so its lugs clear the slope
+LUG_SKIN = 1.2                  # mm [assumed] least plastic round the lug shaft: three 0.4 mm lines; the lintel's 1.6 is kept everywhere else
+LUG_BELOW = 0.3                 # mm [assumed design value] the shaft's floor under the lugs: the wires leave upward, the solder sits on the lugs' faces
+PRESS_IN = 3.5                  # mm [assumed design value, T-0182] the nose presses the lever this far in from its tip, so the tip rests on solid plug
+BOSS_D = 3.6                    # mm [assumed design value, T-0182] boss round the M2 tapping hole (1.6 [assumed]): 1.0 mm wall
+TRAY_PLAY = 0.3                 # mm the tray's play each side in its bay [cad: bin_shell.py TRAY_SIDE]
+PLUG_HOLE = BOSS_D + 2 * (TRAY_PLAY + 0.1)   # 4.4: the boss enters with the tray anywhere in its play, 0.1 to spare
+PLUG_RIM = 0.8                  # mm [assumed] least plastic left round the plug's hole: two lines
+
 sw_yc = PLUG_IN + SW_MD + SW_OP + SW_OP_TOL                          # 7.8: the latest trip still leaves SW_MD to the plug
 case_y0, case_y1 = sw_yc - SW[1] / 2, sw_yc + SW[1] / 2              # 4.55 to 11.05
 pocket_y1 = case_y1 + CLR
-sw_z0 = math.ceil((slope_z(pocket_y1) + CLR + LINTEL_SKIN_IO * math.sqrt(2)) * 10) / 10   # rear-bottom corner a skin above the slope
+sw_z0_least = math.ceil((slope_z(pocket_y1) + CLR + LINTEL_SKIN_IO * math.sqrt(2)) * 10) / 10   # T-0165's: rear-bottom corner a skin above the slope
+sw_z0 = sw_z0_least + LUG_RAISE                                      # 59.0
 sw_z1 = sw_z0 + SW[2]
-win = (sw_z0 - CLR, sw_z1 + CLR)                                    # the window in the bin face the case goes in by, closed by the plug
-trip_lo, trip_hi = sw_yc - SW_OP - SW_OP_TOL, sw_yc - SW_OP + SW_OP_TOL   # where the lever tip trips: -0.5 to 2.5
-tip_lo, tip_hi = trip_lo + TRIP_OUT, trip_hi + TRIP_OUT              # where the nose tip sits with the tray seated
-boss_end = tip_lo - 0.5                                              # the printed boss round the grub stops 0.5 short of the nearest tip
+sw_zc = (sw_z0 + sw_z1) / 2                                          # the case's mid height: lever and lugs are centred on it
+win = (sw_z0 - CLR, sw_z1 + CLR)                                     # the window in the bin face the case goes in by, closed by the plug
 sw_x0 = BAY_HALF_IO - 3.0 - SW[0]                                    # the case's inner end from the tray centre: 19.35
+pocket_x = (sw_x0 - CLR, sw_x0 + SW[0] + CLR)                        # 19.15 to 32.35: pocket, window and plug across x
+hinge_x, hinge_y = sw_x0 + SW_HINGE_IN, case_y0 - SW_HINGE_UP        # 20.35, 4.05: the lever's hinge
+tip_x = hinge_x + SW_LEVER_L                                         # 31.15
+press_x = tip_x - PRESS_IN                                           # 27.65: the nose, the boss and the plug's hole
+ratio = (press_x - hinge_x) / SW_LEVER_L                             # a lever moves this much at the press point for 1 at its tip
+def at_press(y_tip):
+    """Where the lever is at the press point when its tip is at y_tip (a straight lever turning about its hinge)."""
+    return hinge_y - ratio * (hinge_y - y_tip)
+trip_lo, trip_hi = sw_yc - SW_OP - SW_OP_TOL, sw_yc - SW_OP + SW_OP_TOL   # where the lever TIP trips: -0.5 to 2.5
+ptrip_lo, ptrip_hi = at_press(trip_lo), at_press(trip_hi)            # the same, at the press point
+tip_lo, tip_hi = ptrip_lo + TRIP_OUT, ptrip_hi + TRIP_OUT            # where the nose's point sits with the tray seated
+lever_slope = (hinge_y - tip_lo) / (press_x - hinge_x)               # the lever at the nearest setting falls toward its tip by this a mm
+boss_end = tip_lo - lever_slope * BOSS_D / 2 - 0.5                   # the boss stops 0.5 short of the lever under its whole face
 check("seated switch: case to a held card (mm)", to_card(case_y0, case_y1, sw_z0, sw_z1), GAP, to_card(case_y0, case_y1, sw_z0, sw_z1) >= GAP,
       f"case y {case_y0:.2f} to {case_y1:.2f}, z {sw_z0:.1f} to {sw_z1:.1f}: in the lintel, nothing under its underside")
 check("seated switch: pocket, lever space and plug to a held card (mm)", to_card(PLUG_IN, pocket_y1, win[0], win[1]), GAP,
@@ -768,24 +796,60 @@ check("seated switch: plastic between the pocket and the lintel's underside (mm)
       "square to the 45 degree slope, at the pocket's rear-bottom corner")
 check("seated switch: pocket under the closed hollow (mm)", IO_SOLID_TO - win[1], LINTEL_SKIN_IO, IO_SOLID_TO - win[1] >= LINTEL_SKIN_IO)
 check("seated switch: pocket inside the lintel, in front of the beam tip (mm)", LINTEL_Y_IO - pocket_y1, LINTEL_SKIN_IO,
-      LINTEL_Y_IO - pocket_y1 >= LINTEL_SKIN_IO and pocket_y1 < BEAM_TIP_Y, "the lugs and wires go back into the hollow above z 70")
+      LINTEL_Y_IO - pocket_y1 >= LINTEL_SKIN_IO and pocket_y1 < BEAM_TIP_Y, "the lugs go back into their shaft, the wires up it into the hollow at z 70")
+# review point (1): the lugs, and the wires' way out
+lug_y1 = case_y1 + SW_LUG_L                                          # 14.55
+shaft = (lug_y1 + CLR, sw_zc - SW_LUG_W / 2 - LUG_BELOW)             # the shaft's back face and floor: y 14.75, z 60.8
+shaft_x = SW_LUG_PITCH + 0.2 + CLR + 0.1                             # half its width: the outer lugs (0.4 thick [assumed]) and 0.3 each side
+lug_skin_back = LINTEL_Y_IO - shaft[0]
+lug_skin_slope = (shaft[1] - slope_z(shaft[0])) / math.sqrt(2)
+old_lug_bottom = sw_z0_least + SW[2] / 2 - SW_LUG_W / 2
+check("seated switch, T-0165 as placed: the lugs' underside to the lintel's slope (mm)", (old_lug_bottom - slope_z(lug_y1)) / math.sqrt(2), LUG_SKIN,
+      (old_lug_bottom - slope_z(lug_y1)) / math.sqrt(2) < LUG_SKIN, "does NOT hold (review point 1): 0.9 mm under bare lugs, less with solder. Reason the case is 1.0 mm higher")
+check("seated switch: lug shaft to the lintel's back face (mm)", lug_skin_back, LUG_SKIN, lug_skin_back >= LUG_SKIN - 1e-9,
+      f"lugs to y {lug_y1:.2f} [assumed length {SW_LUG_L}]; shaft to y {shaft[0]:.2f}; the beam tip is {BEAM_TIP_Y - LINTEL_Y_IO:.1f} mm further back")
+check("seated switch: lug shaft's floor to the lintel's slope (mm)", lug_skin_slope, LUG_SKIN, lug_skin_slope >= LUG_SKIN - 1e-9,
+      f"floor z {shaft[1]:.1f} at y {shaft[0]:.2f}, square to the slope")
+check("seated switch: lug shaft opens into the hollow (wires' way out, mm of rise)", IO_SOLID_TO - shaft[1], 0.0, IO_SOLID_TO > shaft[1],
+      f"x centre + {sw_x0 + SW[0] / 2 - shaft_x:.2f} to + {sw_x0 + SW[0] / 2 + shaft_x:.2f}, y {pocket_y1:.2f} to {shaft[0]:.2f}, z {shaft[1]:.1f} up to {IO_SOLID_TO:.0f}")
+check("seated switch: case bears on the pocket's back face under the shaft (mm of case face)", shaft[1] - sw_z0, 1.0, shaft[1] - sw_z0 >= 1.0,
+      "the lever's push holds the case back; the full length bears there, and 0.8 mm at each end beside the shaft")
 check("seated switch and magnet side by side on one tray (mm)", sw_x0 - CLR - MAG_SEAT[0] / 2, 3.0, sw_x0 - CLR - MAG_SEAT[0] / 2 >= 3.0)
-check("seated switch: lip covers its window, top edge over it (mm)", FLANGE_TOP - win[1], 2.0, FLANGE_TOP - win[1] >= 2.0,
+check("seated switch: lip covers its window, top edge over it (mm)", FLANGE_TOP - win[1], 2.0, FLANGE_TOP - win[1] >= 2.0 - 1e-9,
       f"window z {win[0]:.1f} to {win[1]:.1f}; lip to z {FLANGE_TOP:.0f} (was 54)")
-check("seated switch: lip covers its window across x (mm)", (BAY_HALF_IO - 0.3) - (BAY_HALF_IO - 3.0 + CLR), 2.0,
-      (BAY_HALF_IO - 0.3) - (BAY_HALF_IO - 3.0 + CLR) >= 2.0)
+check("seated switch: lip covers its window across x (mm)", (BAY_HALF_IO - 0.3) - pocket_x[1], 2.0,
+      (BAY_HALF_IO - 0.3) - pocket_x[1] >= 2.0 - 1e-9)
+# review points (2) and (3): where along x the nose presses, and what the lever rests on
+check("seated switch, T-0165 as placed: the plug's 4.6 mm hole at the lever's tip past the window's edge (mm)", (tip_x + 4.6 / 2) - pocket_x[1], 0.0,
+      tip_x + 4.6 / 2 > pocket_x[1], "does NOT hold (review point 2): the hole breaks out of the plug. Reason the nose moves in")
+check("seated switch, T-0165 as placed: the 3 mm lever's tip at rest over a 4.6 mm hole (mm of tip on solid plug)", tip_x - (tip_x + 4.6 / 2), 1.0,
+      tip_x - (tip_x + 4.6 / 2) < 1.0,
+      "does NOT hold (review point 3): nothing under the tip but the hole. Reason the nose presses 3.5 mm in from the tip")
+check("seated switch: lever tip rests on solid plug beyond its hole (mm)", tip_x - (press_x + PLUG_HOLE / 2), 1.0, tip_x - (press_x + PLUG_HOLE / 2) >= 1.0 - 1e-9,
+      f"tip x centre + {tip_x:.2f}, hole + {press_x - PLUG_HOLE / 2:.2f} to + {press_x + PLUG_HOLE / 2:.2f}")
+check("seated switch: plug's hole inside the window across x (mm of rim)", min(press_x - PLUG_HOLE / 2 - pocket_x[0], pocket_x[1] - press_x - PLUG_HOLE / 2), PLUG_RIM,
+      min(press_x - PLUG_HOLE / 2 - pocket_x[0], pocket_x[1] - press_x - PLUG_HOLE / 2) >= PLUG_RIM)
+check("seated switch: plug's hole inside the window up and down (mm of rim)", min(sw_zc - PLUG_HOLE / 2 - win[0], win[1] - sw_zc - PLUG_HOLE / 2), PLUG_RIM,
+      min(sw_zc - PLUG_HOLE / 2 - win[0], win[1] - sw_zc - PLUG_HOLE / 2) >= PLUG_RIM - 1e-9)
+check("seated switch: boss enters the plug's hole with the tray at either side of its play (mm)", (PLUG_HOLE - BOSS_D) / 2 - TRAY_PLAY, 0.1,
+      (PLUG_HOLE - BOSS_D) / 2 - TRAY_PLAY >= 0.1 - 1e-9)
+check("seated switch: lever pressed at the nose moves this much for 1 at its tip", ratio, 0.5, ratio >= 0.5,
+      f"the nose presses {press_x - hinge_x:.2f} mm from the hinge; trip there at y {ptrip_lo:.2f} to {ptrip_hi:.2f}")
 check("seated switch: lever free to release past the latest trip (mm)", trip_lo - PLUG_IN, SW_MD, trip_lo - PLUG_IN >= SW_MD - 1e-9,
       "the plug's inner face is the lever's rest: it never stands proud of the bin face")
 check("seated switch: lever at rest held by the plug, not its own stop (mm)", sw_yc - SW_FP, PLUG_IN, sw_yc - SW_FP <= PLUG_IN,
       f"FP up to {SW_FP} would put the tip at y {sw_yc - SW_FP:.1f}")
-check("seated switch: lever pressed past its trip when seated (mm)", TRIP_OUT, SW_OT, TRIP_OUT <= SW_OT, "the lip's face is the hard stop, not the lever")
+check("seated switch: lever pressed past its trip when seated, at the tip (mm)", TRIP_OUT / ratio, SW_OT, TRIP_OUT / ratio <= SW_OT,
+      "the lip's face is the hard stop, not the lever")
 check("seated switch: opens before the tray is 0.5 mm out (TH-Y4)", TRIP_OUT, 0.5, TRIP_OUT < 0.5,
       f"set with a 0.25 mm feeler under the lip by turning the nose; M2 pitch 0.4 mm a turn")
 check("seated switch: nose screw reaches the latest trip with thread left (mm)", min(tip_hi, boss_end) - max(tip_hi - NOSE[1], -IO_SHELL - FLANGE_T), MIN_THREAD,
-      min(tip_hi, boss_end) - max(tip_hi - NOSE[1], -IO_SHELL - FLANGE_T) >= MIN_THREAD, f"tip at y {tip_hi:.2f}; boss ends at y {boss_end:.2f}")
+      min(tip_hi, boss_end) - max(tip_hi - NOSE[1], -IO_SHELL - FLANGE_T) >= MIN_THREAD, f"point at y {tip_hi:.2f}; boss ends at y {boss_end:.2f}")
 check("seated switch: nose screw at the nearest setting stays inside the lip (mm)", (tip_lo - NOSE[1]) - (-IO_SHELL - FLANGE_T), 0.0,
-      tip_lo - NOSE[1] >= -IO_SHELL - FLANGE_T, f"tip at y {tip_lo:.2f}; the screw never stands proud of the tray face")
-check("seated switch: boss never touches the lever (mm)", tip_lo - boss_end, 0.5, tip_lo - boss_end >= 0.5 - 1e-9)
+      tip_lo - NOSE[1] >= -IO_SHELL - FLANGE_T, f"point at y {tip_lo:.2f}; the screw never stands proud of the tray face")
+check("seated switch: boss never touches the lever, under its whole face (mm)", tip_lo - lever_slope * BOSS_D / 2 - boss_end, 0.5,
+      tip_lo - lever_slope * BOSS_D / 2 - boss_end >= 0.5 - 1e-9)
+check("seated switch: the nose stands out of its boss at every setting (mm)", tip_lo - boss_end, 0.5, tip_lo - boss_end >= 0.5)
 
 # the lift's home switch (ADR-0020) beside the beam, and its stop in the tower
 FLAT_HALF = 31.75 / 2           # mm half the beam's steel flat: ADR-0016 Amendment 3 (T-0055, PR #152), [verified] there
@@ -820,6 +884,14 @@ check("beam tube loop at R 15 (Amendment 3): gap to the Z home switch (mm)", (FL
 check("beam tube loop: lies on the flat (mm inside each edge)", FLAT_HALF - loop_w(BEND_R["y"]) / 2, 0.0, FLAT_HALF - loop_w(BEND_R["y"]) / 2 >= 0.0,
       f"R {BEND_R['y']}, {loop_w(BEND_R['y']):.1f} mm wide, centred on the flat [assumed design value]")
 check("beam tube loop: gap to the Z home switch (mm)", (FLAT_HALF + 2.0) - loop_w(BEND_R["y"]) / 2, GAP, (FLAT_HALF + 2.0) - loop_w(BEND_R["y"]) / 2 >= GAP)
+# review point (4) of T-0165 (T-0182): the loop's right leg lies over the tip idler's pin at TIP. The pin is pressed up through the
+# flat from the idler and stops under the flat's top, so the tube lies on flat steel with a 3 mm hole under it, and nothing stands up.
+TIP_PIN_L = 10.0                # mm [cad: beam_root.py TIP_PIN_L] the 3 x 10 dowel, from the idler's underside
+leg_x = (BEND_R["y"] - TUBE_OD / 2, BEND_R["y"] + TUBE_OD / 2)     # the right leg across x, centred on the flat
+check("beam tube loop: right leg over the tip idler's pin (mm of overlap in x)", min(leg_x[1], TIP[0] + 1.5) - max(leg_x[0], TIP[0] - 1.5), 0.0,
+      min(leg_x[1], TIP[0] + 1.5) - max(leg_x[0], TIP[0] - 1.5) > 0.0, f"leg x {leg_x[0]:.1f} to {leg_x[1]:.1f}, pin x {TIP[0] - 1.5:.1f} to {TIP[0] + 1.5:.1f}: it is over it, so the pin must not stand up")
+check("beam tube loop: tip idler's pin under the flat's top, where the leg lies (mm)", (under_flat + FLAT_T) - (idl_z0 + TIP_PIN_L), 0.5,
+      (under_flat + FLAT_T) - (idl_z0 + TIP_PIN_L) >= 0.5, "below flush: a pin pressed 0.5 mm proud would lift the tube by its own height; the hole under a 4 mm tube is 3 mm")
 HS_STOP_X = (P.WELL_X_MM + P.PITCH_X_MM / 2) + HS_X[0] - 1.0, (P.WELL_X_MM + P.PITCH_X_MM / 2) + HS_X[1]
 band_top_trip = TOP - P.LID_CLEARANCE_MM + 1.0 + max(0.0, stack - P.BEAM_BAND_MM)   # the beam loop's tube tops out inside the band since T-0164 (was 0.04 over)
 check("Z home stop in the tower: over everything of the lift at the trip (mm)", TOP - band_top_trip, 0.5, TOP - band_top_trip >= 0.5,
@@ -837,7 +909,9 @@ for name, value, limit, verdict, note in rows[_rows_from:]:
 print(f"tray hold: one magnet pair a tray at z {TRAY_MAG_Z}, {gap_mag:.1f} mm apart, {pull:.2f} N; pull-out about "
       f"{(pull + FRICTION_TRAY * TRAY_KG_FULL * g) / g * 1000:.0f} g; lip {FLANGE_T} mm, y {-IO_SHELL - FLANGE_T:.0f} to {-IO_SHELL:.0f}, to z {FLANGE_TOP:.0f}")
 print(f"seated switch: D2F fixed in the lintel, case x centre + {sw_x0:.2f} to + {sw_x0 + SW[0]:.2f}, y {case_y0:.2f} to {case_y1:.2f}, z {sw_z0:.1f} to {sw_z1:.1f}; "
-      f"plug y -3 to {PLUG_IN}; trips with the lever tip at y {trip_lo:.1f} to {trip_hi:.1f}; M2 x 6 grub nose, seated tip y {tip_lo:.2f} to {tip_hi:.2f}, boss to y {boss_end:.2f}")
+      f"lug shaft y {pocket_y1:.2f} to {shaft[0]:.2f}, z {shaft[1]:.1f} to {IO_SOLID_TO:.0f}; window and plug x + {pocket_x[0]:.2f} to + {pocket_x[1]:.2f}, z {win[0]:.1f} to {win[1]:.1f}, "
+      f"plug y -3 to {PLUG_IN}, hole {PLUG_HOLE:.1f} at x + {press_x:.2f}; trips with the lever tip at y {trip_lo:.1f} to {trip_hi:.1f}; "
+      f"M2 x 6 grub nose at x + {press_x:.2f}, z {sw_zc:.1f}, seated point y {tip_lo:.2f} to {tip_hi:.2f}, boss {BOSS_D} across to y {boss_end:.2f}")
 print(f"Z home switch: x {HS_X[0]:.1f} to {HS_X[1]:.1f} from the mast, y {HS_Y[0]:.0f} to {HS_Y[1]:.1f}, case b + {case_mid - SW[1] / 2:.2f} to b + {case_mid + SW[1] / 2:.2f} "
       f"nominal, slotted +-{HS_SLOT}; stop in the tower at x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f} (bin frame), underside in the ceiling plane z {TOP:.0f}")
 # ---- T-0166 (ADR-0027): the wall that grows by columns: riding track motor, pinion, rack, cap, joint frame, cable loop ----
@@ -897,7 +971,11 @@ check("0027 pinion: overall length on the shaft (mm)", PIN_LEN, TM_SHAFT - 2.0, 
 
 # the pinion on rack over the whole travel; the cap carries a rack stub and grows
 STRIKER_GAP = 5.0               # mm [assumed] ADR-0027 section 6: wall-end switch lever to the striker with the mast at the last column
-SW_OVER = 1.0                   # mm [assumed] travel after the wall-end switch trips (D2F overtravel 0.55 min, stopping distance)
+# T-0180: the farthest the cart can ever go past the trip is a hard stop (the track motor's mount on a stop face in the
+# cap), STOP_PAST mm on, set at assembly with a gauge (block "T-0180" below); at the stop the motor's body is still
+# STOP_CLEAR from the cap's inner wall. T-0166 had 1.0 mm of travel after the trip plus GAP 2.0 to the wall: the same 3.0.
+STOP_PAST = 2.5                 # mm [assumed design value] the trip to the hard stop
+STOP_CLEAR = 0.5                # mm [assumed design value] the motor's body to the cap's inner wall with the cart on the hard stop
 HOME_OVER = 3.0                 # mm [assumed] travel left of the well while homing
 MESH_HALF = 2 * RACK_PITCH      # rack wanted each side of the pinion's axis: two teeth
 STUB_TEETH = 22                 # teeth of the rack stub on the cap's base [assumed design value]
@@ -908,18 +986,19 @@ check("0027 pinion on rack at home: axis less two teeth, from the first base's l
       "the tower base needs no rack")
 for n in N_COLS:
     face = n * bin_w
-    pin_far = face - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + TM_XC
-    check(f"0027 pinion on rack at the striker, {n} columns: past the last face (mm)", pin_far + MESH_HALF - face, STUB_L, pin_far + MESH_HALF - face <= STUB_L,
+    pin_far = face - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + TM_XC
+    check(f"0027 pinion on rack at the hard stop, {n} columns: past the last face (mm)", pin_far + MESH_HALF - face, STUB_L, pin_far + MESH_HALF - face <= STUB_L,
           f"on the cap's stub; {STUB_L - (pin_far + MESH_HALF - face):.1f} mm spare")
-    check(f"0027 pinion at the striker, {n} columns, with NO stub on the cap", pin_far - face, 0.0, pin_far - face > 0.0, "runs OFF the rack: reason for the stub")
-cap_need_0027 = TM_X1 - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + GAP + P.ENCLOSURE_SHELL_MM
-check("0027 end cap width needed (mm)", cap_need_0027, CAP_W_0027, cap_need_0027 <= CAP_W_0027 + 1e-9, f"was {P.ENCLOSURE_ENDCAP_MM:.0f}: a HEADLINE change")
+    check(f"0027 pinion at the hard stop, {n} columns, with NO stub on the cap", pin_far - face, 0.0, pin_far - face > 0.0, "runs OFF the rack: reason for the stub")
+cap_need_0027 = TM_X1 - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + STOP_CLEAR + P.ENCLOSURE_SHELL_MM
+check("0027 end cap width needed (mm)", cap_need_0027, CAP_W_0027, cap_need_0027 <= CAP_W_0027 + 1e-9,
+      f"was {P.ENCLOSURE_ENDCAP_MM:.0f}: a HEADLINE change (T-0166). T-0180 keeps 82: the motor stands {STOP_CLEAR} mm off the wall at the hard stop")
 check("0027 end cap: rack stub inside it (mm)", STUB_L, CAP_W_0027 - P.ENCLOSURE_SHELL_MM, STUB_L + GAP <= CAP_W_0027 - P.ENCLOSURE_SHELL_MM)
 check("0027 end cap prints (mm)", CAP_W_0027, 250, CAP_W_0027 <= 250)
 check("0027 tower width needed: unchanged (mm)", tower_need, P.ENCLOSURE_TOWER_MM, tower_need <= P.ENCLOSURE_TOWER_MM, "nothing new rides on the tower side")
 WHEEL_X = 22.5                  # mm [assumed] a wheel's axle from the mast centre along the wall (65 mm plate)
-on_rail = P.PITCH_X_MM / 2 - STRIKER_GAP - SW_OVER - WHEEL_X
-check("0027 cart wheels still on the track rail at the striker: rail left past the axle (mm)", on_rail, 5.0, on_rail >= 5.0, "rails end flush with the last column")
+on_rail = P.PITCH_X_MM / 2 - STRIKER_GAP - STOP_PAST - WHEEL_X
+check("0027 cart wheels still on the track rail at the hard stop: rail left past the axle (mm)", on_rail, 5.0, on_rail >= 5.0, "rails end flush with the last column")
 width_0027 = {n: P.ENCLOSURE_TOWER_MM + n * bin_w + CAP_W_0027 for n in N_COLS}
 travel_0027 = {n: n * bin_w - P.PITCH_X_MM / 2 + well_from_edge for n in N_COLS}
 check("0027 track travel at 3 columns against the twin (mm)", travel_0027[3], P.TRAVEL_X_MM, abs(travel_0027[3] - P.TRAVEL_X_MM) < 0.01)
@@ -980,12 +1059,21 @@ strut_len = MAST_Y                                         # bin front to the ra
 front_give = shelf_mm_per_n / stiffer_used * CREEP         # the bin fronts with land webs, after creep (as ADR-0027 section 2)
 strut_give = strut_len / ((E_PLA / CREEP) * STRUT_T * STRUT_W)
 frame_give = front_give + strut_give
-check("0027 joint frame: cup height change from its give (um)", vary_0027 * frame_give * arm * 1000, TOUCH_SD * 1000 / 2, vary_0027 * frame_give * arm < TOUCH_SD / 2,
-      f"{front_give * 1000:.1f} um/N bin fronts + {strut_give * 1000:.1f} strut; half of TH-H2. The clip joint and lintel are not in it: B-005")
+# One give rule (T-0180), the one ADR-0016 Amendment 2 already states for the mast (ruling T-0164) and part 11 applies:
+# the part of the give that is the same at every visit (rows, the touch force itself) may use all of TH-H2, because
+# touch calibration takes it out; the part that is noise (the trip-force spread TRIP_SCATTER_N) must stay under half.
+# T-0166 held the whole give to half. ADR-0027 replaces the one 800 mm rail of part 11 with pieces on joint frames,
+# so these two rows are the follower's give as it will be built; part 11's rows stay as the record of the 800 mm rail.
 span_starter = bin_w - (rail_x0 + SOCKET_L / 2)            # tower socket's centre to the first frame
 piece_give = max(bin_w, span_starter) ** 3 / (48 * E_ALU * RAIL_I)
-check("0027 top rail between two supports: cup height change (um)", vary_0027 * (frame_give + piece_give) * arm * 1000, TOUCH_SD * 1000 / 2,
-      vary_0027 * (frame_give + piece_give) * arm < TOUCH_SD / 2, f"longest span {max(bin_w, span_starter):.0f} mm, the same at 2, 3 and 4 columns")
+give_0027 = frame_give + piece_give                        # mm per N at the mast top, mid-span of the longest piece
+rep_0027 = vary_0027 * give_0027 * arm
+scat_0027 = TRIP_SCATTER_N * (TRACK_Y - P.FRONT_ROW_Y_BIN_MM) / GUIDE_H * give_0027 * arm
+check("0027 top rail on joint frames: repeatable cup height change (um)", rep_0027 * 1000, TOUCH_SD * 1000, rep_0027 < TOUCH_SD,
+      f"all of TH-H2 (one rule, T-0164 and T-0180); {vary_0027 * frame_give * arm * 1000:.1f} of it the frame ({front_give * 1000:.1f} um/N bin fronts + "
+      f"{strut_give * 1000:.1f} strut), the rest the piece, longest span {max(bin_w, span_starter):.0f} mm; the same at 2, 3 and 4 columns. Clip joint and lintel not in it: B-005")
+check("0027 top rail on joint frames: scatter at a touch (um)", scat_0027 * 1000, TOUCH_SD * 1000 / 2, scat_0027 < TOUCH_SD / 2,
+      f"{TRIP_SCATTER_N} N of trip-force spread; half of TH-H2, as part 11 and the beam (part 13)")
 RAIL_STARTER, RAIL_ADDON = bin_w * 2 - rail_x0, bin_w     # 543 and 216 mm
 check("0027 rail pieces: starter (mm)", RAIL_STARTER, 543.0, abs(RAIL_STARTER - 543.0) < 0.01)
 
@@ -1009,17 +1097,127 @@ check("0027 cable loop at home: bend left of the moving end (mm)", home_move - b
 check("0027 cable loop at home: bend inside the tower base (mm)", bend_home - LOOP_R - wall_x0, LOOP_MARGIN, bend_home - LOOP_R - wall_x0 >= LOOP_MARGIN)
 slide = {}
 for n in N_COLS + (5,):
-    far_move = n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + LOOP_ARM_X
+    far_move = n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + LOOP_ARM_X
     bend_far = loop_bend_x(far_move)
     slide[n] = far_move - bend_far
     if n in N_COLS:
-        check(f"0027 cable loop at the striker, {n} columns: bend short of the fixed end (mm)", LOOP_FIX_X - bend_far, 0.0, bend_far <= LOOP_FIX_X,
+        check(f"0027 cable loop at the hard stop, {n} columns: bend short of the fixed end (mm)", LOOP_FIX_X - bend_far, 0.0, bend_far <= LOOP_FIX_X,
               f"moving run lying in its lane: {slide[n]:.0f} mm")
     else:
         check("0027 cable loop at 5 columns", LOOP_FIX_X - bend_far, 0.0, bend_far > LOOP_FIX_X, "does NOT reach: one starter serves at most four columns")
-chain_lo = max(LOOP_FIX_X - home_move, (4 * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + LOOP_ARM_X) - LOOP_FIX_X) + math.pi * LOOP_R
+chain_lo = max(LOOP_FIX_X - home_move, (4 * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + LOOP_ARM_X) - LOOP_FIX_X) + math.pi * LOOP_R
 chain_hi = LOOP_FIX_X + home_move + math.pi * LOOP_R - 2 * (wall_x0 + LOOP_MARGIN + LOOP_R)
 check("0027 cable loop: 600 mm chain inside the range that serves 2 to 4 columns (mm)", CHAIN_LEN, chain_hi, chain_lo <= CHAIN_LEN <= chain_hi, f"{chain_lo:.0f} to {chain_hi:.0f}")
+
+# ---- T-0180: the wall-end switch on the cart, the striker in the cap, the hard stop ----------------------------------
+# The switch is register row S-015's D2F hinge-lever switch (part 14's constants). It rides BEHIND the track motor, in
+# the trough keep-out that the cart sweeps along every base (ICD-01 section 6), lever toward the cap; nothing fixed in a
+# base stands there. Case on edge: its 6.5 mm (lever side) along x, its 12.8 mm length up z with the lever's hinge at
+# the top, its 5.8 mm (the mounting holes' axis) along y, two M2 screws along y into a web on the motor's mount, in holes
+# slotted along x. The striker is a printed LEAF standing on the cap base's floor: the lever trips on it, and past the
+# lever's guaranteed overtravel (0.55 mm) the leaf bends instead of the lever. The cart can never go further than the
+# HARD STOP, the motor's mount meeting a stop face on the cap base, STOP_PAST after the trip; the switch is set in its
+# slots at assembly so it trips that far before the stop (a 2.5 mm hex key's shank between mount and stop face).
+# x is from the mast centre (+ toward the cap) for the cart, and in the bin frame for the cap's parts at N columns.
+SW_OF_MAX = 0.25                # N the hinge lever's operating force, at most [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-09, via finding T-0129]
+SW_LEVER_T = 0.3                # mm stainless lever [verified: cad/bought/d2f.py LEVER_T]
+LEVER_YIELD = 205.0             # MPa [assumed] 304 stainless annealed, the softest temper it could be; the sheet names no temper
+WE_DATUM_X = 94.0               # mm [assumed design value] the switch's datum (its holes' centre line) from the mast, nominal
+WE_TRIP_X = WE_DATUM_X + SW_OP  # 100.8: where the lever's tip is when it trips, with the mast where the trip is
+WE_Y = 233.0                    # mm [assumed design value] the case's centre across its 5.8 mm, behind the motor
+WE_TOP_Z = -2.0                 # mm the case's top end, GAP under the bins' plane (it runs under the corridor, not the bins)
+WEB_T = 3.0                     # mm [assumed design value] the mount's web the case is screwed to, in front of it
+M2_HEAD = 1.3                   # mm [assumed] a low M2 head standing behind the case
+SET_TOL = 0.2                   # mm [assumed] setting the trip against the hex key (a click on a meter or QUERY_BUTTON)
+LEAF_SEAT_TOL = 0.3             # mm [assumed] leaf face to stop face, both printed in the cap base: taken up by the slots
+LEAF_T, LEAF_B = 2.0, 8.0       # mm [assumed design value] leaf thickness (along x) and width (along y)
+LEAF_TOP = -10.0                # mm [assumed design value] the leaf's top; it stands from the cap base's floor (z -67)
+E_SPREAD = 0.3                  # [assumed] PLA's modulus taken 30 % either side of E_PLA (printing, temperature, material)
+LAYER_MPA = 20.0                # MPa [assumed] PLA across its layers; the leaf stands up, so it bends across them
+RUN_ON = 0.2                    # mm [assumed] margin on the search's stop for the cart's own spring and a late reading
+MW_STEP = 0.5                   # mm MEASURE_WALL's step: it stops at most this far past the trip [derived: finding T-0169, machine.cfg wall_step]
+MW_SPEED = 40.0                 # mm/s its stepping speed [assumed: machine.cfg stepper_x homing_speed]; travel 200 mm/s (f_xy 12000)
+MW_TRAVEL = 200.0
+WE_WIN = P.WALL_REMAINDER_FAULT_MM   # 10: MEASURE_WALL looks for the trip this far either side of each nominal (ICD-03, T-0169)
+
+hinge_z = WE_TOP_Z - SW_HINGE_IN                           # -3: the lever's hinge, at the case's top end
+tip_z = hinge_z - SW_LEVER_L                               # -13.8: the lever's tip, where it meets the leaf
+case_z = (WE_TOP_Z - SW[0], WE_TOP_Z)                      # -14.8 to -2
+case_y = (WE_Y - SW[2] / 2, WE_Y + SW[2] / 2)              # 230.1 to 235.9
+web_y0 = case_y[0] - WEB_T
+leaf_l = tip_z - FLOOR_Z                                   # 53.2: floor to the lever's tip, the leaf's working length
+leaf_i = LEAF_B * LEAF_T ** 3 / 12
+k_nom = 3 * E_PLA * leaf_i / leaf_l ** 3
+k_lo, k_hi = k_nom * (1 - E_SPREAD), k_nom * (1 + E_SPREAD)
+pre_hi = SW_OF_MAX / k_lo                                  # the leaf's bend before the lever trips, at most
+lever_arm = SW_LEVER_L - (SW[0] / 2 - SW_HINGE_IN)         # 5.4: the tip beyond the plunger, where a bottomed lever bends
+lever_w = SW_LEVER_W * SW_LEVER_T ** 2 / 6
+lever_f_max = LEVER_YIELD * lever_w / lever_arm            # tip force that yields an annealed lever
+stop_f = SW_OF_MAX + k_hi * (STOP_PAST + SET_TOL - SW_OT)  # on the lever with the cart on the hard stop: the leaf's push
+room_lo = STOP_PAST - SET_TOL - pre_hi                     # trip to hard stop, least: set late, and the lever later trips at the leaf's least bend
+slot_need = (-SW_OP_TOL - LEAF_SEAT_TOL, SW_OP_TOL + LEAF_SEAT_TOL + pre_hi)   # where the datum must be able to sit, from WE_DATUM_X
+WE_SLOT = 3.0                   # mm [assumed design value] the holes are slotted this far either way along x
+free_tip = WE_DATUM_X + slot_need[1] + SW_FP               # the lever at rest, the switch set furthest toward the cap
+check("T-0180 wall-end switch: behind the track motor (mm)", case_y[0] - WEB_T - (TM_Y + MOTOR_SQ / 2), GAP, web_y0 - (TM_Y + MOTOR_SQ / 2) >= GAP,
+      f"web y {web_y0:.1f} to {case_y[0]:.1f}, case y {case_y[0]:.1f} to {case_y[1]:.1f}")
+check("T-0180 wall-end switch: behind the track motor with its axis at y 203.62 (T-0189) (mm)", web_y0 - (203.62 + MOTOR_SQ / 2), GAP, web_y0 - (203.62 + MOTOR_SQ / 2) >= GAP,
+      "T-0189 may move the motor 0.62 mm back for full-size teeth; this still fits")
+check("T-0180 wall-end switch: screw heads in front of the base's rear wall (mm)", (depth + clear) - (case_y[1] + M2_HEAD), GAP, (depth + clear) - (case_y[1] + M2_HEAD) >= GAP,
+      "the cart's mast foot comes to 239; the switch is at x +88 to +101, beside it")
+check("T-0180 wall-end switch: under the bins' plane, in the trough keep-out (mm)", -case_z[1], GAP, -case_z[1] >= GAP and case_z[0] > -64.0,
+      f"case z {case_z[0]:.1f} to {case_z[1]:.1f}; ICD-01 section 6: nothing fixed behind y 128 above z -64 in any base")
+check("T-0180 wall-end switch: clear of the drop bracket and the reach motor along the wall (mm)", WE_DATUM_X + slot_need[0] - SW[1] / 2 - (mot_x0 + R11_SQ), GAP,
+      WE_DATUM_X + slot_need[0] - SW[1] / 2 - (mot_x0 + R11_SQ) >= GAP and WE_DATUM_X + slot_need[0] - SW[1] / 2 > PLATE / 2 + GAP,
+      "the reach motor is in the corridor above; the drop bracket ends at +32.5")
+check("T-0180 wall-end switch: free lever inside the retriever's overhang (mm)", free_tip, TM_X1, free_tip <= TM_X1 + 1e-9,
+      f"set furthest toward the cap, lever at its free position (FP up to {SW_FP}); the overhang stays {TM_X1:.1f}")
+check("T-0180 wall-end switch: slots take every setting (mm either way)", max(-slot_need[0], slot_need[1]), WE_SLOT, max(-slot_need[0], slot_need[1]) <= WE_SLOT,
+      f"datum from {WE_DATUM_X + slot_need[0]:.1f} to {WE_DATUM_X + slot_need[1]:.1f}: OP +-{SW_OP_TOL}, the leaf +-{LEAF_SEAT_TOL}, the leaf's bend before the trip 0 to {pre_hi:.2f}")
+check("T-0180 a rigid striker: the lever pushed past its overtravel at the hard stop (mm)", STOP_PAST + SET_TOL, SW_OT, STOP_PAST + SET_TOL > SW_OT,
+      "does NOT hold: reason the striker is a leaf")
+check("T-0180 a rigid striker with the stop at the lever's overtravel: room for the search (mm)", SW_OT - SET_TOL, MW_STEP + RUN_ON, SW_OT - SET_TOL < MW_STEP + RUN_ON,
+      "does NOT hold: the lever alone cannot take the search's 0.5 mm step. Reason for the leaf")
+check("T-0180 leaf: stiff enough to trip the lever without bending past the slots' reach (mm at the trip)", pre_hi, WE_SLOT - SW_OP_TOL - LEAF_SEAT_TOL,
+      pre_hi <= WE_SLOT - SW_OP_TOL - LEAF_SEAT_TOL, f"k {k_lo:.2f} to {k_hi:.2f} N/mm (E +-{E_SPREAD * 100:.0f} %); {LEAF_T} x {LEAF_B} mm, {leaf_l:.1f} mm from the floor to the lever's tip")
+check("T-0180 leaf: force on the lever with the cart on the hard stop (N)", stop_f, lever_f_max / 1.2, stop_f <= lever_f_max / 1.2,
+      f"an annealed lever yields at {lever_f_max:.2f} N at its tip ({lever_arm:.1f} mm past the plunger, {SW_LEVER_W} x {SW_LEVER_T} mm); 1.2 on it")
+leaf_mpa = 6 * stop_f * leaf_l / (LEAF_B * LEAF_T ** 2)
+check("T-0180 leaf: stress at the hard stop, across its layers (MPa)", leaf_mpa, LAYER_MPA / 1.5, leaf_mpa <= LAYER_MPA / 1.5,
+      f"only in a fault; in a search it bends at most {pre_hi + MW_STEP:.2f} mm, {6 * (SW_OF_MAX + k_hi * MW_STEP) * leaf_l / (LEAF_B * LEAF_T ** 2):.1f} MPa")
+check("T-0180 room from the trip to the hard stop, least, against the search's stop (mm)", room_lo, MW_STEP + RUN_ON, room_lo >= MW_STEP + RUN_ON,
+      f"{STOP_PAST} set -{SET_TOL} - the leaf's bend before the trip up to {pre_hi:.2f}; MEASURE_WALL stops within {MW_STEP} + {RUN_ON}. STOP DISTANCE fw must keep: {room_lo - RUN_ON:.2f} mm")
+wall_tol = {n: n * P.SEAM_TOLERANCE_MM + lash_hi + SET_TOL + pre_hi for n in N_COLS}
+for n in N_COLS:
+    face = n * bin_w
+    trip_mast = face - P.PITCH_X_MM / 2 + STRIKER_GAP              # the mast at the trip, bin frame
+    leaf_x0 = trip_mast + WE_TRIP_X                                # the leaf's face (lever side), as set
+    leaf_back = leaf_x0 + LEAF_T + pre_hi + STOP_PAST + SET_TOL - SW_OT   # its back, bent as far as it ever goes
+    inner = face + CAP_W_0027 - P.ENCLOSURE_SHELL_MM
+    check(f"T-0180 leaf at {n} columns: in the cap, bent as far as it goes, short of the cap's wall (mm)", inner - leaf_back, GAP,
+          inner - leaf_back >= GAP and leaf_x0 > face, f"face at x {leaf_x0:.1f} ({leaf_x0 - face:.1f} into the cap), wall at {inner:.0f}")
+    check(f"T-0180 striker at {n} columns: the trip against MEASURE_WALL's window (mm)", wall_tol[n], WE_WIN, wall_tol[n] <= WE_WIN - 5.0,
+          f"{n} seams x {P.SEAM_TOLERANCE_MM} + backlash {lash_hi:.2f} + setting {SET_TOL} + leaf {pre_hi:.2f}; 5 mm of the window to spare")
+    check(f"T-0180 hard stop at {n} columns: motor clear of the cap's wall (mm)", inner - (trip_mast + STOP_PAST + TM_X1), STOP_CLEAR,
+          inner - (trip_mast + STOP_PAST + TM_X1) >= STOP_CLEAR - 1e-9, f"stop face at x {trip_mast + STOP_PAST + TM_X1:.1f}, {STOP_CLEAR} proud of the wall")
+check("T-0180 leaf: clear of the track motor and pinion across y (mm)", LEAF_B and (WE_Y - LEAF_B / 2) - (TM_Y + MOTOR_SQ / 2), GAP,
+      (WE_Y - LEAF_B / 2) - (TM_Y + MOTOR_SQ / 2) >= GAP and WE_Y + LEAF_B / 2 <= depth + clear - GAP, f"leaf y {WE_Y - LEAF_B / 2:.0f} to {WE_Y + LEAF_B / 2:.0f}; the rack stub ends at 194")
+check("T-0180 leaf: covers the lever across y (mm each side)", (LEAF_B - SW_LEVER_W) / 2, 1.5, (LEAF_B - SW_LEVER_W) / 2 >= 1.5)
+check("T-0180 leaf: stands over the lever's tip (mm)", LEAF_TOP - tip_z, 2.0, LEAF_TOP - tip_z >= 2.0 and LEAF_TOP <= -GAP)
+STOP_AREA = 8.0 * 8.0           # mm2 [assumed design value] the mount's bumper on the stop face
+check("T-0180 hard stop: the track motor's stall on the stop face (MPa)", TM_NM / (PIN_R / 1000.0) / STOP_AREA, LAYER_MPA / 4,
+      TM_NM / (PIN_R / 1000.0) / STOP_AREA <= LAYER_MPA / 4, f"{TM_NM / (PIN_R / 1000.0):.0f} N at full current on {STOP_AREA:.0f} mm2; the stop is pushed in compression")
+ke = {v: 0.5 * TRACK_KG * (v / 1000.0) ** 2 * 1000 for v in (MW_SPEED, MW_TRAVEL)}
+check("T-0180 hard stop met at the search's speed: energy (mJ)", ke[MW_SPEED], 5.0, ke[MW_SPEED] <= 5.0, "a dead switch or a missing leaf ends here: a stall, steps lost, so HOME after")
+check("T-0180 hard stop met at travel speed: energy (mJ)", ke[MW_TRAVEL], 5.0, ke[MW_TRAVEL] > 5.0,
+      "does NOT hold: the cart must never run at travel speed where the stop can be (fw, T-0223: an unmeasured wall, a dead switch)")
+
+# the follower's load with the track motor riding the cart (T-0164 left it out)
+tm_guide = TM_KG * g * (TM_Y - TRACK_Y) / GUIDE_H          # the motor stands 38 mm behind the track rail: it tips the mast top back
+guide_0027 = {k: v + tm_guide for k, v in guide_new.items()}
+foll_lo, foll_hi = min(guide_0027.values()) - accel_n, max(guide_0027.values()) + accel_n
+check("T-0180 follower load with the track motor, smallest with acceleration (N, backward)", foll_lo, 0.5, foll_lo > 0.5,
+      f"{foll_lo:.2f} to {foll_hi:.2f} N working (was {min(guide_new.values()) - accel_n:.2f} to {max(guide_new.values()) + accel_n:.2f} without it); +{tm_guide:.2f} N everywhere, so the working change is unchanged")
+check("T-0180 follower load with the track motor against one MR52ZZ's rating", foll_hi, BRG_STATIC_N, foll_hi * 10 <= BRG_STATIC_N)
 
 # what may stand in the trough: nothing. The 24 V jack ADR-0027 put on base 2's rear wall is 38 mm deep.
 JACK_DEPTH = 38.0               # mm [assumed] ADR-0027 section 5
@@ -1040,6 +1238,11 @@ print("widths: tower {:.0f} + N x {:.0f} + cap {:.0f}: ".format(P.ENCLOSURE_TOWE
 print(f"joint frame: {FRAME_Y[1] - FRAME_Y[0]:.0f} x {FRAME_Z[1] - FRAME_Z[0]:.0f} mm L, {STRUT_W:.0f} wide; post {POST_W:.0f} x {POST_T:.0f} buckles at {post_buckle_n(POST_T):.0f} N "
       f"(x{post_buckle_n(POST_T) / post_n:.1f} over {TOP_LOAD_KG:.0f} kg, x{post_buckle_n(POST_T) / ((2.0 + 0.432) * g):.1f} over 2 kg); give {frame_give * 1000:.1f} um/N, "
       f"{vary_0027 * frame_give * arm * 1000:.1f} um at the cup for a working change of {vary_0027:.2f} N")
+print(f"wall-end switch (T-0180): D2F on edge behind the track motor, datum x +{WE_DATUM_X:.1f} from the mast (slotted +-{WE_SLOT}), case y {case_y[0]:.1f} to {case_y[1]:.1f}, "
+      f"z {case_z[0]:.1f} to {case_z[1]:.1f}, lever tip z {tip_z:.1f}, trips at x +{WE_TRIP_X:.1f}; leaf {LEAF_T} x {LEAF_B} mm from the cap floor to z {LEAF_TOP:.0f}, k {k_nom:.2f} N/mm; "
+      f"hard stop {STOP_PAST} mm past the trip (set with a 2.5 mm hex key), lever {stop_f:.2f} N there; MEASURE_WALL must stop within {room_lo - RUN_ON:.2f} mm; "
+      + ", ".join(f"{n} columns: trip at travel {strike_0027[n]:.0f} +-{wall_tol[n]:.1f}, leaf face x {n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + WE_TRIP_X:.1f}" for n in N_COLS))
+print(f"follower load with the track motor riding at y {TM_Y:.0f}: {foll_lo:.2f} to {foll_hi:.2f} N, always backward")
 print(f"cable loop: fixed end x {LOOP_FIX_X:.0f}, radius {LOOP_R}, chain {CHAIN_LEN:.0f} mm (works from {chain_lo:.0f} to {chain_hi:.0f}); bend at home reaches x {bend_home - LOOP_R:.0f}; "
       + "moving run in its lane at the striker: " + ", ".join(f"{n} columns {slide[n]:.0f} mm" for n in N_COLS))
 if fails:

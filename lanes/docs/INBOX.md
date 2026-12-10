@@ -72,3 +72,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0120: the assembly guide says rails arrive cut, S-023 is two bars cut by hand (T-0205 settles it); editing the guide's "Tools you must own" table re-runs the `bom` check and needs `python3 lanes/bom/build_bom.py` → see `lanes/bom/findings/T-0120.md`
 - from T-0150: the manual's "When the machine is stuck" can follow ICD-04 section 2c's causes; covers are named by column from 1 at the tower → see `lanes/app/findings/T-0150.md`
 - from T-0209: SETUP chapter 6's offline route names the release page → see `lanes/vision/findings/T-0209.md`
+- from T-0161: the home-switch set-up step should say "from the open side" → see `lanes/qa/findings/T-0161.md`
+- from T-0146: the guide says "a 2 GB Pi is enough" or "buy the 4 GB one" by TH-R6; `[assumed]` 2 GB until B-001 Part C reports → see `lanes/qa/findings/T-0146.md`
+- from T-0170: "Add a column" and "Take a column off" follow ICD-04's `add_column` and `column_missing` items → see `lanes/app/findings/T-0170.md`
+- from T-0177: the old-id sweep of live documents is yours: T-0227 → see `lanes/sim/findings/T-0177.md`

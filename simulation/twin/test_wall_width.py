@@ -1,9 +1,12 @@
 """The wall at two, three and four columns (ADR-0027, T-0163): numbering, the kept positions, MEASURE_WALL and the count,
 a column joining or leaving between runs, and a reduced end-to-end run at each width.
 
-The rest of this folder runs at the default wall (`Wall()`: three columns, ICD-01's numbering). This file is the reduced
-set the task asks for at 2 and 4 columns, and at 3 by column for comparison.
+The rest of this folder runs at the default wall (`Wall()`: three columns, numbered by column as ICD-01 section 2 does
+since T-0177). This file is the reduced set at 2 and 4 columns, and the comparison with the row-by-row numbering the
+MVP had before: the `"row"` option exists only for these tests, to show what numbering by column buys.
 """
+from pathlib import Path
+
 import pytest
 
 import catalog
@@ -11,9 +14,10 @@ import params as P
 import twin as T
 from controller import Controller
 
+P_ROOT = Path(__file__).resolve().parents[2]
 WIDTHS = (2, 3, 4)
-KEPT_ICD01 = (1, 19, 20, 21, 28, 29, 30)       # station bay, station, two scratch, three trays: ICD-01 section 3 on the MVP
-KEPT_BY_COLUMN = (1, 7, 8, 9, 10, 11, 12)      # the same positions numbered by column (ADR-0027 section 6): all in column 0
+KEPT_BY_COLUMN = (1, 7, 8, 9, 10, 11, 12)      # station bay, station, two scratch, three trays: ICD-01 section 3, all in column 0
+KEPT_ALONG_THE_WALL = (1, 19, 20, 21, 28, 29, 30)   # the same positions as the MVP numbered them row by row before T-0177
 STORAGE = {2: 17, 3: 29, 4: 41}                # ADR-0027 section 7
 
 
@@ -30,8 +34,9 @@ def homed(n: int, numbering: str = "column", **kw) -> T.Twin:
 # ---- numbering ---------------------------------------------------------------------------------------------------------
 
 def test_the_default_wall_is_the_mvp_numbered_as_icd01_says():
-    assert P.Wall() == P.MVP_WALL == P.Wall(3, "row") and T.Twin().wall == P.MVP_WALL
-    assert P.MVP_WALL.layout(P.ENCLOSED_LAYOUT) is P.ENCLOSED_LAYOUT          # nothing renumbered at the default
+    assert P.Wall() == P.MVP_WALL == P.Wall(3, "column") and T.Twin().wall == P.MVP_WALL
+    for n in WIDTHS:
+        assert by_column(n).layout(P.ENCLOSED_LAYOUT) is P.ENCLOSED_LAYOUT    # nothing renumbered, at any width
 
 
 @pytest.mark.parametrize("n", WIDTHS)
@@ -46,7 +51,7 @@ def test_numbering_by_column_is_adr0027s_formula(n):
 
 
 @pytest.mark.parametrize("n", WIDTHS)
-def test_numbering_by_row_is_icd01s_formula_at_any_width(n):
+def test_numbering_by_row_is_the_old_along_the_wall_formula_at_any_width(n):
     wall, cols = P.Wall(n, "row"), 3 * n
     for p in T.default_pockets(layout=P.ENCLOSED_LAYOUT, with_station=True, wall=wall):
         assert p.pocket_id == p.level * (2 * cols) + p.row * cols + p.col + 1
@@ -67,11 +72,14 @@ def test_the_kept_positions_are_in_column_0_where_the_adr_puts_them(n):
     layout = wall.layout(P.ENCLOSED_LAYOUT)
     kept = sorted(set(layout.roles) | set(layout.station))
     assert kept == list(KEPT_BY_COLUMN)
-    assert [wall.from_icd01(i) for i in KEPT_ICD01] == list(KEPT_BY_COLUMN)
-    for icd01, here in zip(KEPT_ICD01, KEPT_BY_COLUMN):
-        assert wall.position(here) == P.MVP_WALL.position(icd01)                # the same physical place as on the MVP
+    assert [wall.from_icd01(i) for i in KEPT_BY_COLUMN] == list(KEPT_BY_COLUMN)   # ICD-01's ids are this wall's own
+    old = P.Wall(3, "row")
+    old_layout = old.layout(P.ENCLOSED_LAYOUT)
+    assert [old.from_icd01(i) for i in KEPT_BY_COLUMN] == list(KEPT_ALONG_THE_WALL)
+    for before, here in zip(KEPT_ALONG_THE_WALL, KEPT_BY_COLUMN):
+        assert wall.position(here) == old.position(before)                        # the same physical place as on the MVP before T-0177
         assert wall.position(here)[0] < 3                                         # column 0
-        assert P.ENCLOSED_LAYOUT.roles.get(icd01) == layout.roles.get(here)       # and the same role
+        assert old_layout.roles.get(before) == layout.roles.get(here)             # and the same role
     assert layout.trays == (10, 11, 12) and layout.station == (7, 1)
     pockets = T.default_pockets(layout=P.ENCLOSED_LAYOUT, wall=wall)
     assert sum(p.role == "storage" for p in pockets) == STORAGE[n]
@@ -116,7 +124,7 @@ def test_the_station_is_the_same_place_at_every_width(n):
     assert homed(n).station_position == T.Twin(layout=P.ENCLOSED_LAYOUT).station_position == (0, 0, 1)
 
 
-def test_the_open_wall_layout_renumbers_too():
+def test_the_open_wall_layout_is_the_same_five_places_at_two_columns():
     pockets = T.default_pockets(layout=P.OPEN_WALL_LAYOUT, wall=by_column(2))
     roles = {p.pocket_id: p.role for p in pockets if p.role != "storage"}
     assert roles == {1: "input", 2: "output", 3: "reject", 13: "scratch", 14: "scratch"}    # cols 3 and 4 are in column 1
@@ -124,35 +132,57 @@ def test_the_open_wall_layout_renumbers_too():
 
 # ---- counting the columns (ADR-0027 section 6) -------------------------------------------------------------------------
 
+BACKLASH = (P.RACK_BACKLASH_RANGE_MM[0], P.RACK_BACKLASH_MM, P.RACK_BACKLASH_RANGE_MM[1])   # 0.20, the drawn 0.45, 0.70
+
+
+def test_the_backlash_is_adr0027_amendment_1s():
+    adr = next((P_ROOT / "docs" / "decisions").glob("ADR-0027-*.md")).read_text()
+    assert "backlash 0.20 to 0.70 mm around a drawn 0.45" in adr
+    assert BACKLASH == (0.20, 0.45, 0.70)
+    assert T.Twin(layout=P.ENCLOSED_LAYOUT).backlash_mm == P.RACK_BACKLASH_MM
+
+
+@pytest.mark.parametrize("backlash", BACKLASH)
 @pytest.mark.parametrize("n", WIDTHS)
-def test_measure_wall_reads_the_striker_and_the_formula_counts_it(n):
+def test_measure_wall_reads_the_striker_and_the_formula_counts_it(n, backlash):
     twin = homed(n)
+    twin.backlash_mm = backlash
     t = twin.measure_wall()
-    assert t == pytest.approx(216 * n + 6 + P.RACK_BACKLASH_MM)                 # 438, 654, 870 plus the backlash
+    assert t == pytest.approx(216 * n + 6 + backlash)                           # 438, 654, 870 plus the backlash
     assert P.columns_from_travel(t) == n
     assert (twin.x_mm, twin.y_mm, twin.at) == (0.0, 0.0, None)                  # back in the well
     assert twin.time_by["track"] > 0
 
 
+@pytest.mark.parametrize("backlash", BACKLASH)
 @pytest.mark.parametrize("n", WIDTHS)
 @pytest.mark.parametrize("sign", (-1, 1))
-def test_the_count_holds_with_every_joint_at_the_seam_tolerance(n, sign):
+def test_the_count_holds_with_every_joint_at_the_seam_tolerance(n, sign, backlash):
     twin = homed(n)
+    twin.backlash_mm = backlash
     twin.seams_mm = [sign * P.SEAM_TOLERANCE_MM] * n
     assert P.columns_from_travel(twin.measure_wall()) == n
 
 
-def test_what_per_joint_error_breaks_the_count_at_four_columns():
-    """The value that would break it: every joint off the same way by (10 - backlash) / 4 = 2.44 mm. Five times the
-    tolerance; the count is not what B-006 has to protect."""
-    breaks = (P.WALL_REMAINDER_FAULT_MM - P.RACK_BACKLASH_MM) / 4
+@pytest.mark.parametrize("backlash, breaks_at", ((0.20, 2.45), (0.45, 2.3875), (0.70, 2.325)))
+def test_what_per_joint_error_breaks_the_count_at_four_columns(backlash, breaks_at):
+    """The value that would break it: every joint off the same way by (10 - backlash) / 4. At the drawn 0.45 mm that
+    is 2.39 mm a joint (2.44 at the 0.25 assumed before T-0177), 2.45 at the least backlash and 2.33 at the most:
+    five times the seam tolerance at every backlash in range; the count is not what B-006 has to protect. Joints off
+    the other way break it later, at (10 + backlash) / 4."""
+    breaks = (P.WALL_REMAINDER_FAULT_MM - backlash) / 4
+    assert breaks == pytest.approx(breaks_at)
     twin = homed(4)
+    twin.backlash_mm = backlash
     twin.seams_mm = [breaks - 0.01] * 4
     assert P.columns_from_travel(twin.measure_wall()) == 4
     twin.seams_mm = [breaks + 0.01] * 4
-    with pytest.raises(ValueError, match="whole number of columns"):
-        P.columns_from_travel(twin.measure_wall())
+    with pytest.raises(T.MotionError, match="whole number of columns") as e:      # the firmware's name (T-0169)
+        twin.measure_wall()
+    assert e.value.code == "E_WALL_COUNT" and twin.wall_travel_mm is None and twin.x_mm == 0.0
     assert breaks > 5 * P.SEAM_TOLERANCE_MM
+    twin.seams_mm = [-(P.WALL_REMAINDER_FAULT_MM + backlash) / 4 + 0.01] * 4
+    assert P.columns_from_travel(twin.measure_wall()) == 4
 
 
 def test_the_formula_at_its_edges():
@@ -171,7 +201,9 @@ def test_the_formula_at_its_edges():
 def test_no_cap_no_trip():
     twin = homed(3)
     twin.wall_closed = False
-    assert twin.measure_wall() is None and twin.wall_travel_mm is None
+    with pytest.raises(T.MotionError, match="no trip") as e:
+        twin.measure_wall()
+    assert e.value.code == "E_WALL_COUNT" and twin.wall_travel_mm is None
     assert twin.time_by["track"] > T.M.move_s(dx=870, feed=T.M.LIMITS.homing_speed_x)    # it ran the whole search
 
 
@@ -185,6 +217,104 @@ def test_measure_wall_is_refused_as_travel_is():
     with pytest.raises(T.MotionError) as e:
         twin.measure_wall()
     assert e.value.code == "E_CARD_HELD"
+
+
+# ---- which rack a pocket is placed from, and what a joint's error does to it (ADR-0027 Amendment 1; T-0177) -------------
+
+def exact(n: int) -> T.Twin:
+    """A homed wall of `n` columns that puts the cup exactly where it is told, so `xy_error_mm` is the joints' doing."""
+    return homed(n, params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0, place_error_mm=0.0))
+
+
+@pytest.mark.parametrize("n", WIDTHS)
+def test_each_columns_third_pocket_is_placed_from_the_next_rack(n):
+    """The pinion is 85.85 mm to the right of the cup (ICD-01 section 6), so with the cup over a column's third pocket
+    it is already on the next base's rack, and over the last column's third pocket on the cap's stub."""
+    adr = " ".join(next((P_ROOT / "docs" / "decisions").glob("ADR-0027-*.md")).read_text().split())
+    assert "The third pocket of every bin column is therefore placed from the **next** base's rack" in adr
+    icd = (P_ROOT / "docs" / "interfaces" / "ICD-01-mechanical.md").read_text()
+    assert f"Axis X +{P.PINION_AHEAD_MM}" in icd
+    wall = by_column(n)
+    assert P.rack_under_pinion(0.0) == 0                                        # at the well: the first base's rack
+    for p in T.default_pockets(layout=P.ENCLOSED_LAYOUT, with_station=True, wall=wall):
+        assert P.rack_under_pinion(p.xyz[0]) == p.column + (p.col % 3 == 2), p.pocket_id
+        for off in (-P.MAX_POCKET_OFFSET_MM, P.MAX_POCKET_OFFSET_MM):           # no stored offset changes the rack
+            assert P.rack_under_pinion(p.xyz[0] + off) == P.rack_under_pinion(p.xyz[0])
+    assert P.rack_under_pinion(wall.striker_travel_mm) == n                     # at the striker: the cap's stub
+
+
+@pytest.mark.parametrize("n", WIDTHS)
+def test_a_joints_error_moves_the_x_of_the_pockets_placed_from_the_racks_beyond_it(n):
+    """Acceptance criterion 3. Joint j (column j's right-hand one; the last is the cap's) 0.3 mm long: the cup stops
+    0.3 mm short in X over every pocket reached with the pinion past it, which starts at column j's own third pocket,
+    and nowhere before. Y is untouched."""
+    for j in range(n):
+        twin = exact(n)
+        twin.seams_mm[j] = 0.3
+        moved = set()
+        for pid, p in twin.pockets.items():
+            twin.goto_pocket(pid)
+            beyond = p.column + (p.col % 3 == 2) > j
+            assert twin.xy_error_mm == pytest.approx((-0.3 if beyond else 0.0, 0.0)), (j, pid)
+            if beyond:
+                moved.add(p.col)
+        assert moved == set(range(3 * j + 2, 3 * n))                            # from that column's third pocket column on
+    twin = exact(n)
+    twin.seams_mm = [0.1 * (j + 1) for j in range(n)]                           # joints add up along the wall
+    last = twin.wall.pocket_id(3 * n - 1, 0, 0)
+    twin.goto_pocket(last)
+    assert twin.xy_error_mm[0] == pytest.approx(-sum(twin.seams_mm)) and twin.seam_shift_mm(twin.x_mm) == pytest.approx(sum(twin.seams_mm))
+    twin.goto_pocket(2)                                                         # column 0's second pocket: before every joint
+    assert twin.xy_error_mm == pytest.approx((0.0, 0.0))
+    assert P.columns_from_travel(twin.measure_wall()) == n                      # and the same sum is what MEASURE_WALL reads
+    assert twin.wall_travel_mm == pytest.approx(twin.wall.striker_travel_mm + sum(twin.seams_mm) + twin.backlash_mm, abs=0.006)
+
+
+def test_a_stored_offset_takes_a_joints_error_out_and_a_cal_touch_sees_it():
+    """What recalibrating "that pocket column too" (ADR-0027 Amendment 1) does: the joint's error is one more thing in
+    the pocket's stored offset. CAL_TOUCH, which ignores the stored offset, finds the lead-in 0.3 mm further on."""
+    twin = exact(3)
+    twin.seams_mm[0] = 0.3
+    third, second = 3, 2                                                        # column 0, bottom rear: k = 2 and k = 1
+    twin.set_pocket_offset(third, 0.3, 0.0)
+    twin.goto_pocket(third)
+    assert twin.xy_error_mm == pytest.approx((0.0, 0.0))
+    slope = 27.2 + 0.5                                                          # on the right-hand lead-in of a drawn pocket
+    clean = exact(3)
+    assert twin.cal_touch(third, slope + 0.3, 0.0) == pytest.approx(clean.cal_touch(third, slope, 0.0))
+    assert twin.cal_touch(third, slope, 0.0) < clean.cal_touch(third, slope, 0.0)   # 0.3 mm short: lower on the slope
+    # The joint is crossed inside the second pocket: the pinion reaches the next rack 22.15 mm right of that pocket's
+    # centre (216 - 108 - 85.85), so its left-hand wall is touched from its own rack and its right-hand wall from the
+    # next. A centre taken as the midpoint of the two walls is out by half the joint's error
+    x2 = twin.pockets[second].xyz[0]
+    assert (P.rack_under_pinion(x2 + 22.1), P.rack_under_pinion(x2 + 22.2)) == (0, 1)
+    assert twin.cal_touch(second, -slope, 0.0) == pytest.approx(clean.cal_touch(second, -slope, 0.0))
+    assert twin.cal_touch(second, slope + 0.3, 0.0) == pytest.approx(clean.cal_touch(second, slope, 0.0))
+
+
+def test_a_joint_error_past_the_lead_in_jams_the_third_pocket_and_not_the_second():
+    """What breaks: a joint out by more than the lead-in (2.5 mm) with nothing recalibrated. Five times the tolerance."""
+    twin = exact(3)
+    twin.seams_mm[0] = P.LEAD_IN_WIDTH_MM + 0.1
+    twin.load(14, ["a", "b"])
+    for dst, jams in ((2, False), (3, True)):
+        twin.goto_pocket(14); twin.touch(); twin.grip(); twin.lift()
+        twin.goto_pocket(dst); twin.touch(); twin.release(); twin.lift()
+        assert bool(twin.pockets[dst].lodged) is jams and (twin.events[-1][0] == "jam") is jams
+    assert P.LEAD_IN_WIDTH_MM > 5 * P.SEAM_TOLERANCE_MM
+
+
+def test_adding_a_column_leaves_the_old_cap_joint_under_the_old_last_columns_third_pocket():
+    """Why the ADR recalibrates from the old last column's third pocket column on: that pocket was placed from the cap's
+    stub and is now placed from the new base's rack, across a joint that was just re-made."""
+    twin = exact(2)
+    twin.park()
+    twin.add_column()
+    twin.home()
+    twin.seams_mm[1] = 0.3                                                      # the re-made joint: old last column to the new base
+    for pid, p in twin.pockets.items():
+        twin.goto_pocket(pid)
+        assert (twin.xy_error_mm[0] != 0.0) is (p.col >= 5), pid                # pocket column 5 (column 1's third) and the new column
 
 
 # ---- a column joins or leaves between runs (ADR-0027 sections 3 and 6) ---------------------------------------------------

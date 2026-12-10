@@ -92,10 +92,6 @@ ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {
                              "23.84 mm of room for it (coupler top z 9.0 to the upper tower segment's ledge at z 175.35, less "
                              "141.3 mm of travel and 1.2 mm of homing overshoot), so no seat on the arm clears both; at the top "
                              "of travel its top reaches the ledge. T-0190 redraws the retriever and its arm; the choice of nut or room is proposed to mech in finding T-0151"),
-    **{("held card", f"tray-switch-{t}"): ("T-0182", "demo's concept seated tray switch (the pop of ADR-0016, gone since T-0165) "
-                                                     "stands where a held card goes down onto a tray; T-0182 removes it and draws "
-                                                     "the hidden switch (the springs went with T-0134)")
-       for t in (28, 29, 30)},
 }
 
 

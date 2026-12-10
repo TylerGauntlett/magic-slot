@@ -8,7 +8,7 @@ It uses only the signals the real service will have: touch height, vacuum, the c
 errors, whether the firmware is homed, and the tray switches. Twin ground truth is never read here.
 
 It runs on the enclosed machine of ADR-0015 and ADR-0016 (T-0092): feed, retrieved and reject piles on front trays
-28, 29 and 30, scratch pockets 20 and 21, and a photo station (position 19, camera below) where the camera reads a
+10, 11 and 12, scratch pockets 8 and 9, and a photo station (position 7, camera below) where the camera reads a
 card only with the lights on. Firmware commands are the names of ICD-03 section 1; `test_icd03.py` holds them to it.
 What the firmware says back (error text, the touch height in its negative Z) is read through `motion.py` (T-0105).
 
@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "simulation" / "twi
 import catalog  # noqa: E402  (ICD-05 schema and replay, executed from the ICD's own text)
 import motion  # noqa: E402  (ICD-03 sections 2 and 3: error names, Klipper's messages, the floor table)
 import params as P  # noqa: E402
+import wall  # noqa: E402  (ADR-0027: the wall's columns in the catalog, T-0170)
 from twin import MotionError  # noqa: E402
 
 T = P.CARD_THICKNESS_MM
@@ -102,7 +103,8 @@ def reading(answer) -> tuple[str | None, float | None, str | None]:
 
 class Stop(Exception):
     """A card cycle ended without the planned move. `kind`: input_empty, floor, empty, suspect, tray_open,
-    jam_at_source, missed, jam, loose, fault, busy. After `fault` the state says what next: `IDLE` re-plan, `FAULT`
+    jam_at_source, missed, jam, loose, fault, busy; `column` (a pocket whose column is absent or uncalibrated) and
+    `wall_unknown` (`check_columns` before the wall has been counted; T-0170). After `fault` the state says what next: `IDLE` re-plan, `FAULT`
     a person must look at the machine (`fault_cleared`), `JAMMED` or `LOOSE` as for a jam or a loose card."""
 
     def __init__(self, kind: str, pocket: int | None = None):
@@ -128,7 +130,7 @@ def passes_cancel_on(method):
 
 
 class Machine:
-    def __init__(self, twin, db=None):
+    def __init__(self, twin, db=None, calibrate=None):
         self.twin = motion.Link(twin)                            # no answer to a command is a LinkError, never a raw exception (T-0149)
         self.db = db or catalog.new_db(twin.pockets.values())
         self.db.executescript(SERVICE_DDL)
@@ -144,6 +146,13 @@ class Machine:
         self.cancel: BaseException | None = None                 # a cancellation caught on the way to FAULT, raised again to the caller
         self.state, self.trace = "BOOT", []
         self.retries = 0
+        # The wall (ADR-0027, T-0170; section 11). `calibrate(pockets)` stands in for the calibration job (T-0131, not
+        # in the service yet): it is handed the pocket ids whose X, Y and floor must be measured again.
+        self.calibrate = calibrate or (lambda pockets: None)
+        self.wall_known = False                                  # counted since start, the cover loop closing, or a fault
+        self.wall_travel: float | None = None                    # MEASURE_WALL's last travel, mm
+        self.wall_notice: dict | None = None                     # what the last count changed, for the app (ICD-04 `wall`)
+        self.wall_error: str | None = None                       # FAULT `wall_count`: the plain message
         try:
             self._startup()
         finally:
@@ -306,6 +315,7 @@ class Machine:
         """Never raises: whatever the machine is found in, the service comes up in a state a person or a job can act on
         (T-0141). A cycle the restart cannot finish stops in `JAMMED`, `LOOSE` or `FAULT`, as it would have running."""
         catalog.rebuild_placement(self.db)                       # ICD-05 3.3: the log wins
+        wall.fill_columns(self.db, self.twin.pockets.values())  # ICD-05 3.2: rows written before T-0170 get their column
         for pocket in self.trays:                                # a tray may have been opened while we were off
             self._set_height(pocket, None)
         if self._inflight():
@@ -314,6 +324,8 @@ class Machine:
                 self._recover()
             except Stop:                                         # a jam or a loose card while finishing the cycle: the
                 pass                                             # state says so, and there is no caller to tell
+            if self.state == "IDLE":                             # the wall may have changed while the service was off
+                self.count_wall()
         else:
             try:
                 self._home()
@@ -323,7 +335,177 @@ class Machine:
             except motion.LinkError as err:                      # Moonraker did not answer (T-0149), or cancelled (T-0156)
                 self._no_answer(err)
                 return
-            self._go("IDLE", "journal_empty")
+            self._go("WALL", "journal_empty")
+            self._count_wall()
+
+    # ---- the wall's columns (ADR-0027 section 6, T-0170; STATE_MACHINE.md section 11) ------------------------------
+
+    @property
+    def unusable(self) -> set[int]:
+        """Pockets whose column is `absent` or `uncalibrated` (ICD-05 3.10): no cycle of any kind starts there."""
+        return {r[0] for r in self.db.execute("SELECT pocket_id FROM pocket_state WHERE state IN ('absent', 'uncalibrated')")}
+
+    def _count_wall(self, job_id=None) -> None:
+        """In `WALL`, homed: `MEASURE_WALL`, the count, and the catalog brought into line (`wall.reconcile`). Ends in
+        `IDLE` (`wall_counted`) or `FAULT` (`wall_count`, or the cause of no answer)."""
+        try:
+            travel = self.twin.measure_wall()
+            n = wall.columns_from_travel(travel)
+            self.wall_notice = wall.reconcile(self.db, n, travel, job_id)
+        except motion.LinkError as err:
+            self._no_answer(err)
+            return
+        except (MotionError, wall.WallError) as err:            # the firmware found no count (T-0169), any refusal, or a count it cannot use
+            self.wall_error, self.wall_known = motion.text(err), False
+            self._fault("wall_count")
+            return
+        for c in self.wall_notice["added"]:                      # a new column's floors: the drawing's until calibrated
+            for pocket in set(wall.column_pockets(c)) - set(self.floors.z):
+                self.floors.set(pocket, motion.nominal_floor_z(wall.level_of(pocket), False))
+        self.wall_travel, self.wall_known, self.wall_error = travel, True, None
+        self._go("IDLE", "wall_counted")
+
+    @passes_cancel_on
+    def count_wall(self, job_id=None) -> dict | None:
+        """Count the columns from `IDLE`: `HOME` if the firmware is not homed or must be (after the cover loop
+        closes it always must), then as at start-up. Returns the notice (`wall.reconcile`), or None in `FAULT`."""
+        if self.state != "IDLE":
+            raise Stop("busy")
+        self._go("WALL", "count_wall")
+        try:
+            self._ready()
+        except motion.HomeFailed:
+            self._fault("home_failed")
+            return None
+        except motion.LinkError as err:
+            self._no_answer(err)
+            return None
+        self._count_wall(job_id)
+        return self.wall_notice if self.state == "IDLE" else None
+
+    def cover_opened(self) -> None:
+        """The cover loop opened (ICD-02 `^PA0`, read through Klipper): a person may be adding or taking a column. The
+        firmware forgets where it is (ICD-03, T-0169); the service forgets the count."""
+        self.wall_known = False
+
+    @passes_cancel_on
+    def cover_closed(self, job_id=None) -> dict | None:
+        """The cover loop closed: `HOME`, count, and if columns were added or put back, calibrate and touch them
+        (ADR-0027 section 3, step 6). Returns the count's notice."""
+        self.must_home = True
+        if self.state != "IDLE":
+            return None
+        notice = self.count_wall(job_id)
+        if notice and self.state == "IDLE" and (notice["added"] or notice["returned"]):
+            self.check_columns(job_id, recalibrate=notice["recalibrate"])
+        return notice
+
+    @passes_cancel_on
+    def add_column(self, job_id=None) -> None:
+        """"Add a column" (ADR-0027 section 3, step 1): park in the tower and hold. The person then takes the cap
+        off; `cover_opened` and `cover_closed` do the rest."""
+        if self.state != "IDLE":
+            raise Stop("busy")
+        self._go("WALL", "add_column")
+        try:
+            self._ready()
+            self.twin.park()
+        except motion.HomeFailed:
+            self._fault("home_failed")
+            return
+        except MotionError as err:                               # nothing is in flight: recovery re-homes
+            self._go("RECOVER", "motion_error")
+            self._recover(err=err)
+            return
+        self.wall_known = False
+        self._go("IDLE", "parked")
+
+    @passes_cancel_on
+    def check_columns(self, job_id=None, recalibrate=()) -> list[int]:
+        """Make `uncalibrated` columns usable, and settle pockets doubted for `wall_changed` (ICD-05 3.10). Calibrates the
+        uncalibrated columns' pockets and `recalibrate` (the third pocket column before a new one, ADR-0027 Amendment 1),
+        then touches every pocket to check: a new pocket must be bare, any other must read its cards (count x 0.305 mm,
+        heights having been forgotten), two touches before a disagreement stands (section 1). Returns the pockets left
+        `suspect`."""
+        if self.state != "IDLE":
+            raise Stop("busy")
+        if not self.wall_known:
+            raise Stop("wall_unknown")
+        cols = [c for c, s in wall.states(self.db).items() if s == "uncalibrated"]
+        new = [p for c in cols for p in wall.column_pockets(c)]
+        known = {r[0] for r in self.db.execute("SELECT pocket_id FROM pocket")}
+        new = [p for p in new if p in known]
+        doubted = [r[0] for r in self.db.execute(
+            "SELECT pocket_id FROM pocket_state WHERE state = 'suspect' AND cause = 'wall_changed' ORDER BY pocket_id")]
+        self._go("WALL", "check_columns")
+        if new or recalibrate:
+            self.calibrate(sorted(set(new) | set(recalibrate)))
+        left = []
+        try:
+            for pocket in new + [p for p in doubted if p not in new]:
+                want = self._count(pocket) * T
+                measured = self._probe(pocket)
+                if abs(measured - want) > MISMATCH_MM:           # a first disagreement is not believed
+                    measured = self._probe(pocket)
+                if measured > self._mouth(pocket) or abs(measured - want) > MISMATCH_MM:
+                    left.append(pocket)
+                    continue
+                self._set_height(pocket, measured)
+                if pocket in doubted:
+                    self._verify(pocket, "height_ok")
+        except MotionError as err:                               # nothing in flight: re-home; what is unchecked stays as it is
+            self._go("RECOVER", "motion_error")
+            self._recover(err=err)
+            return sorted(self.suspect | self.unusable)
+        with self.db:
+            for c in cols:
+                wall._log(self.db, c, "calibrated", self.wall_travel, job_id)
+        for pocket in left:
+            self._mark(pocket, "wall_changed", job_id)
+        self._go("IDLE", "columns_checked")
+        return sorted(left)
+
+    @passes_cancel_on
+    def empty_column(self, column: int, job_id=None) -> int:
+        """"Empty a column" (ADR-0027 section 6): move every card in `column`'s storage pockets to free pockets in the
+        other `ready` columns, top card first, nearest the tower first, so the column can come off with nothing in it.
+        Refused with `Stop("wall_full")` before anything moves if the cards do not fit in pockets that are neither
+        suspect nor unusable. The reference job: the planner owns the real choice of pockets. Returns the moves made."""
+        if column < wall.REMOVABLE_FROM or wall.states(self.db).get(column) != "ready":
+            raise ValueError(f"column {column} cannot be emptied to come off")
+        rows = self.db.execute("SELECT pocket_id, capacity, column_no FROM pocket WHERE role = 'storage'").fetchall()
+        doubt = self.suspect | self.unusable
+        mine = [p for p, _, c in rows if c == column and self._count(p)]
+        room = {p: cap - self._count(p) for p, cap, c in rows if c != column and p not in doubt}
+        if sum(r for r in room.values() if r > 0) < sum(self._count(p) for p in mine):
+            raise Stop("wall_full")
+        moves = 0
+        for src in mine:
+            while self._count(src):
+                dst = min(p for p, r in room.items() if r > 0)
+                self.transfer(src, dst, "empty_column", job_id)
+                room[dst] -= 1
+                moves += 1
+        return moves
+
+    def column_answer(self, choice: str, column: int | None = None, job_id=None) -> list[int]:
+        """A person answers the `column_missing` prompt (ICD-04 2b): `put_back` (nothing to do until the count rises),
+        `gone` (the absent columns' cards become missing), or `taken` with the column they took (the catalog follows the
+        columns that shifted). Moves nothing. Returns the cards written off (`gone`) or pockets shifted (`taken`)."""
+        if choice == "put_back":
+            return []
+        if choice == "gone":
+            return wall.column_gone(self.db, job_id)
+        if choice == "taken":
+            return wall.column_taken(self.db, column, job_id)
+        raise ValueError(f"no answer {choice!r}")
+
+    def wall_status(self) -> dict:
+        """ICD-04 `/status` `wall`."""
+        out = wall.capacity(self.db, self.wall_travel, self.wall_known)
+        notice = self.wall_notice or {}
+        out["ask_which"] = notice.get("ask_which", []) if any(s == "absent" for s in wall.states(self.db).values()) else []
+        return out
 
     def tray_opened(self, pocket: int) -> None:
         self.trays_open.add(pocket)
@@ -361,6 +543,14 @@ class Machine:
             self._go("TRAY_OPEN", "tray_open")
         if self.state != "IDLE":
             raise Stop("tray_open" if self.state == "TRAY_OPEN" else "busy")
+        if not self.wall_known:                                  # not counted since the cover loop opened, a restart
+            self.count_wall(job_id)                              # that ended with a prompt, or a fault: count first
+            if self.state != "IDLE":
+                raise Stop("fault", src)
+        blocked = [p for p in (src, dst) if p is not None and p in self.unusable]
+        if blocked:                                              # ICD-05 3.10: no cycle of any kind, forced or not
+            self._go("IDLE", "refused_column")
+            raise Stop("column", blocked[0])
         trusted = force or kind in ("reverify", "resolve")       # reverify and resolve pass the camera, so doubt does not block them
         doubtful = [p for p in (src, dst) if p in self.suspect and p != self.input]
         if doubtful and not trusted:
@@ -889,7 +1079,10 @@ class Machine:
             raise Stop("busy")
         self.fault, self.must_home = None, True
         self._go("RECOVER", "person_repaired")
-        return self._recover()
+        result = self._recover()
+        if self.state == "IDLE" and not self.wall_known:         # after `wall_count`, or a restart that never counted
+            self.count_wall()
+        return result
 
     # ---- recovery --------------------------------------------------------------------------------------
 

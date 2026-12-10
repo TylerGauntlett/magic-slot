@@ -85,8 +85,11 @@ equal the twin exactly with nothing suspect.
 | Firmware shutdown mid-move | a carried move on a dig, the deliver, a restore; on the way to the station or to the pocket at intake | The held card falls in the corridor, `HOME` runs, the catalog lists it missing (or it goes back on the feed pile if never catalogued); exact after repair; the machine files again |
 | Camera in the loop | qa thresholds, 20 stand-in cards | Verdict (a confidently wrong identification would be undetected and fail it); rejected cards are the review queue |
 
-Every scenario takes the wall width as a parameter (`columns`): ADR-0027 wants the suite at 2, 3 and 4 columns.
-The twin builds today's 3 only; `harness.supported_columns()` grows when T-0163 gives the twin a run-time width.
+Every scenario takes the wall width as a parameter (`columns`) and runs at each of ADR-0027's 2, 3 and 4 columns
+(T-0177): 97 tests, 93 command streams. A stream's second line says its width (`; columns: 4`), and
+`simulation/klipper/replay.py` replays a 2- or 4-column stream with `machine.cfg`'s `cols` and track `position_max`
+set for that width and nothing else changed. Scenarios that need a pocket several cards deep file as many cards a
+storage pocket as on the MVP (`as_full_as_the_mvp`).
 
 ## The defect it found, fixed (T-0174)
 

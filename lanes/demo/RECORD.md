@@ -16,6 +16,15 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 > on cad's arm without meeting the coupler or the upper tower segment, so its accepted conflict stays, now owned by
 > T-0190 (cad redraws the arm), with the choice of nut or room proposed to mech (finding T-0151). 25 of the 54 bought parts are models. No headline changed.
 
+> **Status note (R-20261209-2207-synth, 2026-12-09).** Merged: T-0145. **The touch screen is a real part on the blueprint** (S-043 and S-056, no longer excluded) and its glass shows the app's Home redrawn from the replay at every frame; the "no screen" texts and their test are gone; the false `display_cable` conflict is gone (the cable is checked piece by piece). The replay retrieves a third card from the front row, so it shows a real draw-back, checked by geometry. With T-0182 the page no longer shows a tray pop, and with T-0177 it shows by-column ids. T-0218 amended (Z home switch into its cradle, the `tray_release` label). T-0151 is in progress (#251). Calls C-715 to C-720.
+
+> **Status note (R-20261209-1644-worker-T-0145, 2026-12-09).** Decision 4 is done: the screen is a real part on the page,
+> linked to register rows S-043 (display) and S-056 (cable), and its glass shows the app's Home as the replay goes (what it
+> is doing, how far, the trays, the two Stop buttons). The phone stays on the table as the other way in, without the "no
+> screen" tag, and the test that held that tag is replaced by one that the screen is drawn. The false conflict "display_cable
+> in the beam band" is gone: the cable is checked piece by piece. The replay now retrieves a third card, from the front row,
+> so it shows the travel rule's draw-back (203 frames, 5 min 24 s). Counts below are today's.
+
 > **Status note (R-20261209-1642-synth, 2026-12-09).** Merged: T-0135. **The collision sweep moves the retriever's drawn parts and bought parts (63 boxes and a held card) against 115 fixed obstacles, bought parts and placeholders included: 5,663 moves, 8,537 swept boxes, 156 s in CI `[derived from assumed]`.** It is green with **seven accepted conflicts**, each owned by a task and each failing the job the moment it stops happening: the track belt and idler placeholders and the T8 nut against the tower (T-0151), three concept tray switches under a held card (T-0182), the base umbilical in the trough under the cart (T-0183). The synthesizer merged `main` into the branch and dropped six spring entries T-0134 had made stale. Review: 5 of 7 mutations caught; leaving the cup, or every moving component, out of the sweep is not caught (T-0222). OP-6 is not met while the list is not empty. No headline changed.
 
 > **Status note (R-20261209-1540-synth, 2026-12-09).** Merged: T-0134 (the note below is the worker's). Review counted from the built page: 55 bought parts and 22 runs; 35 placed from cad (32 designed, 3 concept); 11 conflicts; 21 models; every `bom_id` matches its register row's description. Stale words it left on the page (a conflict entry naming the deleted tray springs, `w-track-motor` still S-026, two "No BOM row" notes): T-0218. T-0135 (the sweep with bought parts) is in progress.
@@ -67,13 +76,14 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 This lane delivers the blueprint: the 3D page at the top of the README that shows what the whole machine is, what it
 does step by step, how every piece meets every other, and how settled each piece is. It shows the full build of the
-3 × 2 wall: the printed enclosure and the working replay, plus 54 bought and electrical parts and 21 wire, belt, tube,
-cord and chain runs, each in place, moving with its axis, and identifiable by a click. 34 of the 54 parts take their
-place from cad: 32 designed, and 2 (the track motor and its pinion) sitting in cad's placeholder, so concept. The
-other 20 parts are placed by this lane, concept. 25 of the 54 are drawn from models of the real part (T-0151).
-**Look first at the "Conflicts reported" list on the page (9):** three in cad (the base cable loop in the path of the
-drop bracket and of the lift motor, two entries; and the screen's cable in the beam band), five noted conflicts, one part
-that does not fit cad's box (the cart plate, 0.95 mm), no envelope overlaps and no part stated in two places.
+3 × 2 wall: the printed enclosure and the working replay, plus 56 bought and electrical parts and 21 wire, belt, tube,
+cord and chain runs, each in place, moving with its axis, and identifiable by a click. 39 of the 56 parts take their
+place from cad: 37 designed (the touch screen and its cable among them), and 2 (the track motor and its pinion)
+sitting in cad's placeholder, so concept. The other 17 parts are placed by this lane, concept. 26 of the 56 are drawn
+from models of the real part (T-0151). The screen's glass shows the app's Home, redrawn from each frame of the replay.
+**Look first at the "Conflicts reported" list on the page (8):** two in cad (the base cable loop in the path of the
+drop bracket and of the lift motor), five noted conflicts, one part that does not fit cad's box (the cart plate,
+0.95 mm), no envelope overlaps and no part stated in two places.
 
 ## Headline decisions
 
@@ -116,9 +126,11 @@ finding T-0103, "Judgment calls" and "Conflicts". Judgment call? yes, each place
 
 ### 4. A screen on the tower (Tyler's override O-2; was "no screen")
 
-Chosen: the touch screen ADR-0025 puts on the lift tower's front is drawn from cad's assembly (T-0144). The page text
-and the phone on the table still say "no screen": T-0145 rewrites them. Why: Tyler, 2026-12-05 (O-2, `human/REVIEW.md`
-section 0). Judgment call? no (Tyler's).
+Chosen: the touch screen ADR-0025 puts on the lift tower's front is drawn from cad's assembly (T-0144) as register rows
+S-043 and S-056, and its glass shows the app's Home as the panel lays it out (`software/app/wireframes.html`), redrawn
+from what the replay is doing at each frame (T-0145). The phone on the table stays as the other way in. Why: Tyler,
+2026-12-05 (O-2, `human/REVIEW.md` section 0). Judgment call? The screen is Tyler's; what its glass shows on the page
+(a live Home rather than a still) is this lane's (finding T-0145).
 
 ## What the blueprint shows now
 
@@ -152,7 +164,7 @@ section 0). Judgment call? no (Tyler's).
 | 11 | Wires | 10 runs | lines | — | after T-0087 |
 | 12 | Beam flat | 1 | cad's drawn flat | with the lift | T-0168, done |
 
-25 of the 54 bought parts are models; 29 parts and all 21 runs are still envelopes or lines (T-0151).
+26 of the 56 bought parts are models; 30 parts and all 21 runs are still envelopes or lines (T-0151, counted after the merge with main).
 
 ## What it does not show yet
 
@@ -191,10 +203,10 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
 ## What is proven, and how
 
 - Every row of `release/bom/bom.csv` is drawn or excluded with a reason: `build.py --check` in the `demo` workflow.
-- Each check bites: `demo/tests/test_components.py` (27 tests), each breaking a copy of the inventory. Since T-0111 the
+- Each check bites: `demo/tests/test_components.py` (28 tests), each breaking a copy of the inventory. Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- 46 of 75 envelopes rest on a looked-up page (`[verified`); 29 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
+- 48 of 77 envelopes rest on a looked-up page (`[verified`); 29 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 

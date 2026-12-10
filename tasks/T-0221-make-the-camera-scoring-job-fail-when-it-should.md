@@ -39,3 +39,7 @@ T-0160 (#240, merged) scores real card images through the synthetic camera in CI
 - Anything another lane owns: propose it in the finding.
 
 Created by R-20261209-1642-synth from the review of T-0160 (#240).
+
+## Amendment (R-20261209-2207-synth, 2026-12-09)
+
+- **From T-0181 (#244, merged):** add `docs/interfaces/ICD-06-vision.md` to the `paths` of `.github/workflows/vision-real.yml` (or a lighter recognition-test workflow), so a change to the document alone runs `software/recognition/test_icd06.py` → `lanes/vision/findings/T-0181.md`.

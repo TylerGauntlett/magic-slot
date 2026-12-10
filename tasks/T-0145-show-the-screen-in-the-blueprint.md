@@ -3,13 +3,13 @@ id: T-0145
 title: Show the screen in the blueprint and retire the 'no screen' note and its test
 lane: demo
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0144]
 needs: none
 outputs: [demo/, cad/bought/, lanes/demo/RECORD.md, lanes/demo/findings/T-0145.md]
-claimed_by:
+claimed_by: R-20261209-1644-worker-T-0145
 ---
 
 ## Goal
@@ -23,12 +23,12 @@ The blueprint still says the machine has no screen (`demo/template.html` lines 1
 
 ## Acceptance criteria
 
-- [ ] The display is drawn as the real part at its place from cad's manifest; its face shows what the machine is doing in the replay (a still of the app's status is enough)
-- [ ] The 'no screen' note and the test that holds it are replaced by a test that the screen is drawn
-- [ ] The demo session gains one carried move that starts at a front-row pocket and changes column, and `test_travel_rule`'s 'draw-back appears' assertion checks a real draw-back rather than a label
-- [ ] `demo/build.py --check` and `pytest demo/tests` pass; no PNG committed
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] The display is drawn as the real part at its place from cad's manifest; its face shows what the machine is doing in the replay (a still of the app's status is enough)
+- [x] The 'no screen' note and the test that holds it are replaced by a test that the screen is drawn
+- [x] The demo session gains one carried move that starts at a front-row pocket and changes column, and `test_travel_rule`'s 'draw-back appears' assertion checks a real draw-back rather than a label
+- [x] `demo/build.py --check` and `pytest demo/tests` pass; no PNG committed
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

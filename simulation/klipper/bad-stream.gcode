@@ -15,7 +15,7 @@ _SIM_STEP N=2 TWIN=ok
 GOTO_POCKET POCKET=99
 ; disagree: the twin refused it, Klipper carries it out
 _SIM_STEP N=3 TWIN=E_NOT_AT_POCKET
-GOTO_POCKET POCKET=5
+GOTO_POCKET POCKET=14
 ; parameter: Klipper's macros ignore a parameter they do not read; replay.py does not
 _SIM_STEP N=4 TWIN=ok
 TOUCH SPEED=50
