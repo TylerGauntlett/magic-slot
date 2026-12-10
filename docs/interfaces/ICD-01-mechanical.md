@@ -117,7 +117,7 @@ with every pocket full (ADR-0027).
 
 | Axis | Travel | Home | Tag |
 | --- | --- | --- | --- |
-| X track | 649 mm at the MVP; in general **216 N + 1 mm**, well centre to the last pocket column's centre: 433, 649, 865 mm at N = 2, 3, 4. The wall-end switch on the cart meets the cap's striker 5 mm further `[assumed]`, at 216 N + 6, and stops within 1 mm | At the well | [derived] ADR-0016, ADR-0027; `lanes/mech/section_check.py`; was 576 (README, conflict 2) |
+| X track | 649 mm at the MVP; in general **216 N + 1 mm**, well centre to the last pocket column's centre: 433, 649, 865 mm at N = 2, 3, 4. The wall-end switch on the cart trips on the cap's striker 5 mm further `[assumed]`, at 216 N + 6; past the trip the cart has at least 1.18 mm before the hard stop, so `MEASURE_WALL` must stop within **0.98 mm** of the trip (it stops within 0.5) and must never reach the striker's window at travel speed (section 6) | At the well | [derived] ADR-0016, ADR-0027; `lanes/mech/section_check.py`; was 576 (README, conflict 2) |
 | Y reach | 117 mm (head along the fixed beam) | Corridor end | [derived] ADR-0016; was "about 200" |
 | Z lift | 141.3 mm for two levels; +100 per level. Of it, **41.3** is the travel from a level's travel height down to a touch on the last card in a pocket: the cup lip goes from 43.1 to 3.3 (39.8) and on by the switch's 1.5 mm of travel at the trip | At the top: 0 where the upward switch trips (ADR-0020) | [derived] ADR-0016, ADR-0020; `lanes/mech/section_check.py`, `cad/parts/retriever_envelope.py` `B_MIN`; was "about 160" |
 
@@ -151,7 +151,7 @@ CAD: finding T-0057]`.
 | Outside depth | **247 mm at the bins** (Y_bin −3 to 244); **250 at a seam post** (each joint frame's post stands 3 mm proud of the back covers, to 247); **251 over the tray lips** (the 4.0 mm lips stand in front of the input/output bin, from −7); **254 lip to post**. The footprint a shelf must hold is 254 | [measured: cad lock, findings T-0067, T-0165]; ADR-0016 Amendments 1 and 4 (was 244: conflict 17) |
 | Outside height | **275 mm** for two levels: 70 base + 2 × 100 + 5 lid; +100 per level | [measured: cad lock, finding T-0124]; ADR-0018 Amendment 1 (was 273 with a 3 mm lid) |
 | Corridor, clear | Y_bin 194 to 241, open bin to bin sideways and vertically | [assumed] ADR-0015, ADR-0016 |
-| Mast and lift carriage | Y_bin 210 to 239; riding parts reach 76.8 mm toward the tower and **107.0 mm toward the cap** along X from the mast centre (the track motor, section 6; was 76.8 each way) | [derived from assumed] ADR-0016, ADR-0027 Amendment 1 |
+| Mast and lift carriage | Y_bin 210 to 239; riding parts reach, along X from the mast centre, **76.8 mm toward the tower** (the lift motor, in the base) and **toward the cap 107.0 mm below Z_bin −2** (the track motor and the wall-end switch, section 6) **and 62.7 mm above it** (the NEMA 11 reach motor, ADR-0016 Amendment 3 C5). This is the one statement of the overhang; ADR-0016 and ADR-0027 point here | [derived from assumed] ADR-0016, ADR-0027 Amendment 1; `section_check.py` blocks "T-0166" and "T-0180" |
 | Headroom above the wall tops, per level | 59.2 mm: 2.0 gap + 0.3 card + 40.0 head + 15.0 beam band + 1.9 spare | [derived] ADR-0016 |
 | Pick head | At most 40.0 mm from the relaxed cup lip to the underside of the beam; nothing above the 15 mm band | [assumed] ADR-0016 |
 | Pick head, near the cup | When the cup's switch trips, nothing on the head within 14 mm of the cup axis is lower than 5 mm above the cup lip (peel posts included), or calibration cannot touch the lead-in | [derived from assumed] finding T-0098 |
@@ -163,7 +163,7 @@ CAD: finding T-0057]`.
 
 ### 6. What ADR-0027 adds: the track drive and the pieces of a growing wall
 
-All `[assumed design value]` unless tagged, each checked in `lanes/mech/section_check.py` (block "T-0166"); nothing
+All `[assumed design value]` unless tagged, each checked in `lanes/mech/section_check.py` (blocks "T-0166" and "T-0180"); nothing
 is drawn yet (`cad`, T-0167). Riding parts are given from the mast centre, + toward the cap.
 
 | Part | Envelope or rule | Tag |
@@ -174,9 +174,13 @@ is drawn yet (`cad`, T-0167). Riding parts are given from the mast centre, + tow
 | Pinion | KHK SS1-20A on that shaft, teeth Z_bin −65 to −55, hub above; 62.61 mm a turn | [verified: https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976, 2026-12-05, via ADR-0027] |
 | Backlash | 0.45 mm drawn in, 0.20 to 0.70 with the centre distance ±0.34 mm; **every pocket is approached from the same side** (without it the placing budget is not met) | [derived from assumed] |
 | Tooth spacing across a seam | within ±0.15 mm | [assumed] B-006 |
-| Retriever overhang from the mast centre | 76.8 mm toward the tower (unchanged), **107.0 mm toward the cap** (was 76.8) | [derived] |
-| End cap | **82 mm wide** (was 50). Carries the rack stub and the striker; no rail, no socket, no wiring but the cover-loop link | [derived] |
-| Striker and wall-end switch | The cart's switch lever is 5 mm short of the striker with the mast at the last pocket column. Column count `N = round((T − 438) / 216) + 2` for a measured travel `T`; a remainder over ±10 mm is a fault | [assumed] ADR-0027 section 6 |
+| Retriever overhang from the mast centre | As section 5 ("Mast and lift carriage"): 76.8 toward the tower; toward the cap 107.0 below Z_bin −2, 62.7 above | [derived] |
+| End cap | **82 mm wide** (was 50; **confirmed by T-0180, not 84**): 107.0 − 36 + 5 (trip) + 2.5 (to the hard stop) + 0.5 (motor to wall there) + 3 shell. Carries the rack stub, the striker leaf and the stop face; no rail, no socket, no wiring but the cover-loop link | [derived from assumed] |
+| Striker and wall-end switch: the count | The switch **trips** 5 mm past the last pocket column (travel 216 N + 6: 438, 654, 870). Column count `N = round((T − 438) / 216) + 2` for a measured travel `T`; a remainder over ±10 mm is a fault. The trip sits within **±2.9, ±3.4, ±3.8 mm** of its nominal at 2, 3, 4 columns (a joint's 0.45 each, backlash 0.70, setting 0.2, the leaf's bend before the trip up to 1.12), inside the ±10 mm window with 5 mm to spare | [assumed] ADR-0027 section 6; tolerance [derived from assumed] |
+| Wall-end switch (rides the cart) | Register row S-015's D2F hinge-lever switch, **behind the track motor**: on edge, lever toward the cap, hinge at the top. Datum (its holes' centre line) X +94.0 from the mast, in holes **slotted ±3.0 along X**; case Y_bin 230.1 to 235.9, Z_bin −14.8 to −2.0; lever tip at Z_bin −13.8, trips at X +100.8, at rest never past X +107.0. Two M2 screws along Y into a 3 mm web (Y_bin 227.1 to 230.1) on the track motor's mount. Its wires follow the motor's leads to the loop arm. It still fits if T-0189 moves the motor's axis to Y_bin 203.62 | [derived from assumed]; switch [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-09, via T-0129]: OP 6.8 ± 1.5, OT ≥ 0.55, FP ≤ 10, OF ≤ 0.25 N |
+| Striker: a leaf | A printed leaf **2.0 mm (X) × 8 mm (Y_bin 229 to 237)** standing from the cap base's floor (Z_bin −67) to Z_bin −10, its face (lever side) **69.8 mm into the cap** from its joint face with the mast at the trip: X_bin 501.8, 717.8, 933.8 at N = 2, 3, 4. It bends 0.22 to 0.41 N/mm at the lever's tip, so the lever trips with the leaf bent at most 1.12 mm and, past the lever's 0.55 mm of overtravel, the leaf bends instead of the lever: at most 1.14 N on the lever at the hard stop (an annealed lever yields at 1.71). Bent as far as it ever goes it is 3.9 mm short of the cap's wall. Nothing else stands in the cap at Y_bin 227 to 239 below Z_bin −2 | [derived from assumed] PLA modulus ±30 % |
+| Hard stop | The track motor's mount (an 8 × 8 mm bumper level with the motor's far side, X +107.0) meets a **stop face on the cap base 0.5 mm proud of its inner wall**, **2.5 mm after the trip**: the furthest the cart can ever go; the motor's body is then 0.5 mm from the wall. At assembly the switch is slid in its slots until it trips with **a 2.5 mm hex key's shank** between bumper and stop face (±0.2). It takes the track motor's 45 N stall; met at the search's 40 mm/s it is a stall and lost steps (`HOME` after), never at travel speed (56 mJ at 200 mm/s) | [derived from assumed] |
+| Stopping distance for `MEASURE_WALL` | **At most 0.98 mm past the trip** (least room 1.18 mm: 2.5 set − 0.2 setting − 1.12 the leaf's bend before the trip, less 0.2 for the cart's spring). The stepped search stops within 0.5 | [derived from assumed] T-0180; fw finding T-0169 |
 | Joint frame, one per column, at its right edge | One printed L, 249 × 205 mm, 20 mm wide (X): a strut in the lids' thickness (Z_bin 200 to 205, Y_bin −2 to 247) hooked into the top bin's front, on a post 20 × 6 mm (Y_bin 241 to 247) standing on the base's rear wall. Its rib in the top slot joins two top rail pieces | [derived from assumed] |
 | Top rail piece of a column | Snapped to its joint frame before the frame goes on; the two are fitted as one piece, left end first under the rib of the frame before it. **It is not in the column when the base is pushed on; only the track rail joins by itself** | T-0166, judgment call |
 | Cable loop | Flat on the starter's floor: fixed end X_bin 425, fixed run Y_bin 85 to 100, moving run Y_bin 138 to 153, Z_bin −67 to −50, radius 26.5 mm; one 600 mm chain serves N = 2 to 4. Moving end on an arm at X +44. An add-on base keeps the lane Y_bin 138 to 153 clear | [derived from assumed] ADR-0027 section 4 |
@@ -215,3 +219,7 @@ floor and lift tolerance (T-0094). Each is in [`README.md`](README.md).
 - 2026-12-09, T-0177: one numbering. The along-the-wall formula and its ids in section 3 are deleted now that the
   twin, `machine.cfg` and the service's fixtures number by column. Section 3's scratch row states the two pockets in
   use today (8, 9) beside the decided pair (2, 8) until T-0196 moves the twin.
+- 2026-12-10, T-0180: the wall-end switch (behind the track motor, slotted, set with a 2.5 mm hex key), the striker as
+  a printed leaf, the hard stop 2.5 mm past the trip and `MEASURE_WALL`'s stopping distance (0.98 mm) in section 6 and
+  the X row; the cap confirmed at 82 mm; the overhang stated once in section 5 (107.0 below Z_bin −2 on the cap side,
+  62.7 above, 76.8 toward the tower).

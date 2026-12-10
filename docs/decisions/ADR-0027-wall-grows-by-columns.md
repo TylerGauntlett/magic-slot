@@ -128,6 +128,11 @@ rail is in pieces `[derived, `lanes/mech/section_check.py` figures: 70,000 MPa, 
 | 4 | 988 mm | 43.9 µm/N | **24.1 µm** | 15 µm |
 | 5 | 1,204 mm | 79.5 µm/N | **43.5 µm** | 15 µm |
 
+**Amendment 2 (T-0180):** this table used half of TH-H2 for the whole give. The one rule (ADR-0016 Amendment 2,
+ruling T-0164) lets the repeatable part use all of it, 30 µm, and holds the scatter part to half. Read so, a one-piece
+rail holds to four columns and fails at the fifth; the joint frame is chosen all the same, because rail pieces pinned
+end to end have no stiffness and the wall is added to a column at a time.
+
 So a one-piece rail fails at the fourth column, and rail pieces pinned end to end are a chain of hinges with no
 stiffness at all. Something fixed must hold each joint. The mast sweeps the whole corridor and the beam every level,
 so only two places are free at a column seam: above the lids' underside (z ≥ 200) and the plane of the back covers
@@ -145,7 +150,7 @@ about 250 × 205 mm, about 20 mm wide `[assumed]`.
 
 | Member | Does | Figure | Tag |
 | --- | --- | --- | --- |
-| Strut, in the lids' 5 mm thickness (z 200 to 205), from a hook over the top bin's front to the rail | Takes the mast's backward push (1.7 to 2.65 N) in tension to the bin fronts | The bin fronts give 38.9 µm/N as drawn without webs; with ADR-0016's land webs (5.5 times stiffer) and doubled for creep, **14.1 µm/N: 7.7 µm at the cup against 15** | [derived from assumed]. The clip joint and the lintel are not in that figure: **B-005 measures them** |
+| Strut, in the lids' 5 mm thickness (z 200 to 205), from a hook over the top bin's front to the rail | Takes the mast's backward push (**1.93 to 3.14 N**: the NEMA 11 reach, the track motor riding the cart at y 203 and the reach's acceleration; Amendment 2, was 1.7 to 2.65) in tension to the bin fronts | The bin fronts give 38.9 µm/N as drawn without webs; with ADR-0016's land webs (5.5 times stiffer) and doubled for creep, **14.1 µm/N: 12.8 µm at the cup for the 0.92 N working change (Amendment 1; 7.7 for the 0.73 N first assumed), against 30 (Amendment 2's one give rule)** | [derived from assumed]. The clip joint and the lintel are not in that figure: **B-005 measures them** |
 | Rib under the strut's rear end, in the top slot of both rail ends, with a snap | Holds the two rail ends in line and up | the wedge rib above | [assumed] |
 | Post, standing on the base's rear wall | Carries the weight: about 0.1 kg of rail, the rear edges of two lids, and whatever is put on top | **Amendment 1: 20 × 6 mm, y 241 to 247, so 3 mm proud of the back covers.** It buckles at 133 N with the creep modulus, 2.5 times 5 kg on top; a plain 3 mm strip would carry 17 N | [derived from assumed] `section_check.py` |
 | What breaks it | The clip joint and lintel giving more than 13 µm/N on top of the necks; a lid load the post cannot carry | — | — |
@@ -248,9 +253,9 @@ keep-out, the rack curb, the riding track motor, the jack (Amendment 1: on the t
 
 | Item | Decision | Tag |
 | --- | --- | --- |
-| Switch | One more Omron D2F-01FL-D (register S-015, $2.96 at 10) on the right-hand side of the cart; its pair rides the track loop to a spare board input (PA0, PC4 or PA1, ICD-02) | [verified: register S-015, 2026-12-05]; pin is `elec`'s |
-| Striker | A printed tab on the cap base. With the mast at the last column's centre the lever is 5 mm short of it `[assumed]` | `cad` |
-| When | After every `HOME` that follows power-up or the cover loop closing. The cart runs right at the homing speed until the switch trips; travel `T` | proposed to `fw` as a command, `MEASURE_WALL` |
+| Switch | One more Omron D2F-01FL-D (register S-015, $2.96 at 10) on the cart; **Amendment 2: behind the track motor, on its mount, in slotted holes, set at assembly with a 2.5 mm hex key (ICD-01 section 6)**; its pair rides the track loop to a spare board input (PA1, ICD-02) | [verified: register S-015, 2026-12-05]; pin is `elec`'s |
+| Striker | **Amendment 2: a printed leaf on the cap base's floor (2 × 8 mm), which bends so the lever never has to go past its 0.55 mm of overtravel; a stop face on the cap base 2.5 mm past the trip is the furthest the cart can go.** With the mast at the last column's centre the switch trips 5 mm further `[assumed]` | `cad`; ICD-01 section 6 |
+| When | After every `HOME` that follows power-up or the cover loop closing. The cart runs right at the homing speed until the switch trips; travel `T`. **It must stop within 0.98 mm of the trip and never be at travel speed within the striker's window (Amendment 2)** | `MEASURE_WALL` (fw, T-0169: a stepped search that stops within 0.5) |
 | The count | `N = round((T − T₂) / 216) + 2`, where `T₂` is the starter's travel (433 mm plus the 5). A remainder beyond ±10 mm is a fault, not a count | [derived]; a column is 216 mm, a tooth 3.13 |
 | No trip within the travel of four columns plus 20 mm | Fault: the cap is missing or the switch failed. The cover loop should already have refused the move | — |
 | The cover loop through the joints | ADR-0018's loop runs out through one contact of every joint, through each column's lid and back-cover sensors, through the cap's link and back through the other contact. **Cap off or a column apart = loop open = no move.** It says the wall is closed; the travel says how long it is | proposed to `elec` (T-0071) |
@@ -363,7 +368,8 @@ base needs no rack (at home the pinion is 46 mm into base 1). (4) The rack curb 
 - **Joint frame.** One L, 249 × 205 mm, inside the printer's 250 with 1 mm to spare, not split. Post 20 × 6 mm,
   3 mm proud of the back covers (depth 250 mm at a post, 247 elsewhere). Give 15.7 µm/N, 12.8 µm at the cup for
   today's working change of 0.92 N, against 15 (half of TH-H2); 13.9 µm at mid-span. The margin is thin and rests on
-  the land webs and on B-005.
+  the land webs and on B-005. **Amendment 2:** under the one give rule these 13.9 µm are the repeatable part, against
+  30; the scatter part is 0.9 µm against 15.
 - **The top rail piece is placed by hand with its joint frame** (step 4). It cannot ride in with the column: the
   only fixed path to it is the strut at lid height, which goes on after the upper bin. R15's "rail is automatically
   extended" is met by the track rail and the rack, not by the top rail. A judgment call.
@@ -377,3 +383,34 @@ base needs no rack (at home the pinion is 46 mm into base 1). (4) The rack curb 
 **Not settled:** the motor's mount (an extension of the drop bracket under the reach motor, z −46 to −42 at the
 motor's face: `cad`); `retriever_envelope.py` still carries a NEMA 17 reach motor and no track motor (`cad`,
 T-0167); whether 45 N cm is enough is `[assumed]` until B-002 stage 2 and B-006.
+
+## Amendment 2 (T-0180, 2026-12-10): the switch, the striker, the stop; one give rule; the follower's load
+
+**Status:** Proposed (agent decision, ADR-0014). Incremental: no headline figure changes. **The end cap stays 82 mm**
+(not 84). Figures and checks: `lanes/mech/section_check.py` block "T-0180"; envelopes: ICD-01 section 6.
+
+1. **The wall-end switch rides behind the track motor**, the only free place on the cart that the cap can reach and
+   nothing fixed in a base stands in (ICD-01's trough keep-out): Y_bin 230.1 to 235.9, Z_bin −14.8 to −2.0, datum
+   X +94.0 from the mast in holes slotted ±3.0. In the rail's line beside the cart plate (the place first proposed)
+   the switch would ride over the track rail with 7 mm between the rail's top and the bins' plane, gaps included, for
+   a 5.8 mm case and the screws through it; on the motor's far face it leaves 2 mm to the cap wall.
+2. **The striker is a printed leaf**, 2.0 × 8 mm, from the cap base's floor to Z_bin −10. The D2F's hinge lever is
+   guaranteed only 0.55 mm past its trip, and `MEASURE_WALL` steps 0.5 mm: a rigid striker would leave 0.05 mm. The
+   leaf trips the lever (it bends at most 1.12 mm under the lever's 0.25 N) and then bends instead of it: at most
+   1.14 N on the lever at the hard stop, where an annealed lever yields at 1.71.
+3. **A hard stop 2.5 mm past the trip** is the furthest the cart can go: the track motor's mount on a stop face on the
+   cap base, the motor's body 0.5 mm off the wall. The switch is set to it at assembly with a 2.5 mm hex key. So the
+   cap's 82 mm is 107.0 − 36 + 5 + 2.5 + 0.5 + 3 exactly. An 84 mm cap would add room nobody needs.
+4. **Stopping distance:** `MEASURE_WALL` must stop within **0.98 mm** of the trip (it stops within 0.5). The trip sits
+   within ±2.9 / ±3.4 / ±3.8 mm of its nominal at 2 / 3 / 4 columns, inside the ±10 mm window. A dead switch at the
+   search's 40 mm/s ends on the stop (a stall: `HOME` after); **at travel speed it must never be met** (56 mJ), which
+   is what T-0223 must hold for an unmeasured wall.
+5. **One give rule** for the top rail, mast and beam (ADR-0016 Amendment 2, ruling T-0164): the repeatable part of a
+   give may use all of TH-H2, its scatter half. The joint frame's checks now use it: 13.9 µm against 30, 0.9 µm
+   against 15 (were both held to 15).
+6. **The follower's load** with the track motor riding the cart at y 203, 38 mm behind the track rail: **1.93 to
+   3.14 N**, always backward (+0.52 N; was 1.41 to 2.63 with the NEMA 11 and no track motor). The working change is
+   unchanged, so no give figure moves.
+
+**Revisit if:** B-006 or B-002 shows the D2F trips at more than 0.25 N or the leaf prints weaker than 20 MPa across its
+layers; the reach motor moves (clause 5 above), which frees x +34.5 to +76.8 and would bring the switch forward.
