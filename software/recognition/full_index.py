@@ -7,6 +7,9 @@
   full_index.py report --data DIR [--photos N]    measure the index and print the results as markdown
   full_index.py probe  --index FILE               (used by report) load the index in a fresh process: memory, time, search
   full_index.py memory --index FILE [--built-by URL]   only the memory and search table, for an index an earlier run built
+  full_index.py verify --index FILE --manifest JSON   check index.npz against the sha256 in a release's index.json
+  full_index.py score  --index FILE [--manifest JSON] --photos N   score N test photos against a stored index (T-0185):
+                       image addresses from one fresh copy of Default Cards; only the N photos' "large" JPGs are fetched
 
 Agent sessions cannot reach Scryfall; a CI runner can (`.github/workflows/vision-index.yml`).
 
@@ -29,6 +32,7 @@ Scryfall's rules this script follows, read again on 2026-12-04 (quotes in `lanes
 import argparse
 import collections
 import gzip
+import hashlib
 import json
 import os
 import pathlib
@@ -36,6 +40,7 @@ import platform
 import subprocess
 import sys
 import time
+import urllib.parse
 
 import cv2
 import numpy as np
@@ -53,6 +58,17 @@ def run_url():
     if not os.environ.get("GITHUB_RUN_ID"):
         return ""
     return f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+
+
+def is_scryfall_file(url):
+    """True only for an https address on a host under scryfall.io, the file origin Scryfall says is not rate limited.
+    A substring test would pass https://example.com/x.scryfall.io/... (review of T-0074)."""
+    try:
+        u = urllib.parse.urlsplit(url)
+        host, port = (u.hostname or "").lower(), u.port
+    except (AttributeError, TypeError, ValueError):
+        return False
+    return u.scheme == "https" and host.endswith(".scryfall.io") and port in (None, 443)
 
 
 def missing_line_fields(records):
@@ -104,7 +120,7 @@ def load_plan(data):
 
 def fetch_image(session, url):
     """One image, decoded in memory. Returns (image or None, bytes). Exits on HTTP 429."""
-    if ".scryfall.io/" not in url:                      # only the file origin Scryfall says is not rate limited
+    if not is_scryfall_file(url):                       # only the file origin Scryfall says is not rate limited
         return None, 0
     for attempt in range(3):
         try:
@@ -175,7 +191,8 @@ def cmd_merge(a):
     rows, hashes = np.concatenate(rows), np.concatenate(hashes)
     order = np.argsort(rows)
     rows, hashes = rows[order], hashes[order]
-    records = [{**{k: faces[i][k] for k in KEEP}, "face": faces[i]["face"]} for i in rows]
+    # A field the plan lacks stays absent (no KeyError here), so missing_line_fields names the record below.
+    records = [{**{k: faces[i][k] for k in KEEP if k in faces[i]}, "face": faces[i].get("face", 0)} for i in rows]
     bad = missing_line_fields(records)
     if bad:                                              # T-0073: without them the printing rule fails open
         sys.exit(f"{len(bad)} index records lack {recog.LINE_FIELDS}; first: {bad[:5]}. Not writing the index.")
@@ -271,12 +288,10 @@ def nearest_other_name(index):
 
 def label(r):
     tags = ", ".join(r.get("promo_types") or [])
-    return f"{r['name']} ({r['set']} {r['collector_number']}, frame {r['frame']}{', ' + tags if tags else ''}{', back face' if r.get('face') else ''})"
+    return f"{r['name']} ({r['set']} {r['collector_number']}, frame {r.get('frame')}{', ' + tags if tags else ''}{', back face' if r.get('face') else ''})"
 
 
 def cmd_report(a):
-    import requests
-    import synth
     data = pathlib.Path(a.data)
     out = print
     stats = json.loads((data / "plan-stats.json").read_text())
@@ -372,57 +387,185 @@ def cmd_report(a):
 
     if a.photos:
         out("\n## Review rate against the full index\n")
-        out(f"{a.photos:,} faces drawn at random from the index (seed {SEED}), each photographed the way `real_eval.py` does it: "
-            "that printing's \"large\" JPG, fetched into memory, enlarged, placed on a grey background, rotated, blurred, lit "
-            "unevenly and re-compressed (`synth.photograph`, level \"expected\"), then identified against the whole index with "
-            "the T-0073 rule. **Not photographs of physical cards.** The sample index of `RESULTS.md` kept at most 12 "
-            "printings per name; this one keeps all of them. The photo detail is still about 10.6 px per mm: Scryfall's "
-            "largest scan is 745 px wide (about 11.7 px per mm), so the camera's roughly 31 px per mm cannot be tried from this data.\n")
-        s = requests.Session()
-        s.headers.update({"User-Agent": UA, "Accept": "image/jpeg,*/*"})
-        rng = np.random.default_rng(SEED)
-        tall, reasons, wrong, lost, times = collections.defaultdict(real_eval.Tally), collections.Counter(), [], 0, []
-        for j in rng.permutation(n)[:a.photos]:
-            f = faces[rows[j]]
+        summary = score_photos(index, lambda j: faces[rows[j]], a.photos, tag, out)
+        if a.summary:
+            pathlib.Path(a.summary).write_text(json.dumps(summary, indent=1))
+
+
+# ---------------------------------------------------------------- test photos (report and score)
+
+PHOTO_TEXT = ("{n:,} faces drawn at random from the index (seed {seed}), each photographed the way `real_eval.py` does it: "
+              "that printing's \"large\" JPG, fetched into memory, enlarged, placed on a grey background, rotated, blurred, lit "
+              "unevenly and re-compressed (`synth.photograph`, level \"expected\"), then identified against the whole index with "
+              "the T-0073 rule. **Not photographs of physical cards.** The photo detail is about 10.6 px per mm: Scryfall's "
+              "largest scan is 745 px wide (about 11.7 px per mm), so the camera's roughly 31 px per mm cannot be tried from this data.\n")
+FIRST_DRAW = 1200                # T-0074 scored the first 1,200 faces of this seed's permutation
+
+
+def score_photos(index, truth_of_row, photos, tag, out, seed=SEED):
+    """Photograph `photos` faces drawn from the index (a seeded permutation of its rows) and identify each against the
+    whole index. `truth_of_row(j)` gives the truth for row j with its "large" address and `printings_of_name`, or None
+    when no address is known (counted as lost, and no random number is drawn for it). Returns a summary dict.
+    The same seed draws the same faces in the same order for any `photos`, so a larger run contains a smaller one."""
+    import requests
+    import synth
+    n = len(index.records)
+    out(PHOTO_TEXT.format(n=photos, seed=seed))
+    s = requests.Session()
+    s.headers.update({"User-Agent": UA, "Accept": "image/jpeg,*/*"})
+    rng = np.random.default_rng(seed)
+    tall, reasons, wrong, lost, times = collections.defaultdict(real_eval.Tally), collections.Counter(), [], 0, []
+    for k, j in enumerate(rng.permutation(n)[:photos]):
+        f = truth_of_row(int(j))
+        large = None
+        if f is not None:
             large, _ = fetch_image(s, f["large"])
             time.sleep(PAUSE)
-            if large is None:
-                lost += 1
-                continue
-            master = cv2.resize(large, (synth.MW, synth.MH), interpolation=cv2.INTER_CUBIC)
-            photo = synth.photograph(master, "expected", rng)
-            del large, master
-            t = time.perf_counter()
-            res = index.identify(photo)
-            times.append(time.perf_counter() - t)
-            for k in ("all", "reprints: " + real_eval.reprint_bucket(f["printings_of_name"]), "frame: " + str(f["frame"])):
-                tall[k].add(res, f)
-            why = "nearest hash is further than the no-match limit" if (res.reason or "").startswith("nearest hash is") else res.reason
-            reasons[(res.confident, why)] += 1
-            if res.confident and res.card_id != f["id"]:
-                wrong.append((f, res))
-        out(real_eval.HEAD.format("Group"))
-        for k in ["all"] + sorted(k for k in tall if k != "all"):
-            out(tall[k].row(k))
-        t_all = tall["all"]
-        out(f"\n**Sent to review: {t_all.n - t_all.conf} of {t_all.n} ({real_eval.pct(t_all.n - t_all.conf, t_all.n)}).** "
-            f"Confident and wrong printing: **{t_all.conf_wrong}**; confident with the wrong card name: **{t_all.conf_wrong_name}**. "
-            f"{lost} photos could not be made (image not fetched). {tag}\n")
-        out("| Photos | Name reported certain | …of which wrong name | Name certain, printing open | …true printing is in the list | "
-            "List of 2 | 3–5 | 6–12 | more than 12 | Name not certain |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
-        out(f"| {t_all.n} | {t_all.named} | {t_all.named_wrong} | {t_all.named_review} | {t_all.in_cands} | {t_all.sizes['2']} | "
-            f"{t_all.sizes['3–5']} | {t_all.sizes['6–12']} | {t_all.sizes['more than 12']} | {t_all.n - t_all.named} |\n")
-        out("| Reported | Reason | Photos |\n| --- | --- | --- |")
-        for (conf, reason), k in reasons.most_common():
-            out(f"| {'confident' if conf else 'review'} | {reason or '(none)'} | {k} |")
-        if wrong:
-            out("\nConfident and wrong:\n\n| True printing | Reported as | Reason |\n| --- | --- | --- |")
-            by_id = {r["id"]: r for r in index.records}
-            for f, res in wrong[:40]:
-                out(f"| {label(f)} | {label(by_id[res.card_id]) if res.card_id in by_id else '?'} | {res.reason} |")
-        if times:
-            out(f"\nWhole identification against the full index: {1000 * float(np.mean(times)):.0f} ms mean, "
-                f"{1000 * float(np.max(times)):.0f} ms slowest, on the runner (tesseract started per card). {tag}")
+        if large is None:
+            lost += 1
+            continue
+        master = cv2.resize(large, (synth.MW, synth.MH), interpolation=cv2.INTER_CUBIC)
+        photo = synth.photograph(master, "expected", rng)
+        del large, master
+        t = time.perf_counter()
+        res = index.identify(photo)
+        times.append(time.perf_counter() - t)
+        draw = f"draw: photos 1 to {FIRST_DRAW:,} (T-0074's)" if k < FIRST_DRAW else f"draw: photos {FIRST_DRAW + 1:,} on (new)"
+        for g in ("all", draw, "reprints: " + real_eval.reprint_bucket(f["printings_of_name"]), "frame: " + str(f.get("frame"))):
+            tall[g].add(res, f)
+        why = "nearest hash is further than the no-match limit" if (res.reason or "").startswith("nearest hash is") else res.reason
+        reasons[(res.confident, why)] += 1
+        if res.confident and res.card_id != f["id"]:
+            wrong.append((f, res))
+        if k % 250 == 0:
+            print(f"photo {k:,} of {photos:,}", file=sys.stderr, flush=True)
+    out(real_eval.HEAD.format("Group"))
+    for g in ["all"] + sorted(g for g in tall if g != "all"):
+        out(tall[g].row(g))
+    t_all = tall["all"]
+    out(f"\n**Sent to review: {t_all.n - t_all.conf} of {t_all.n} ({real_eval.pct(t_all.n - t_all.conf, t_all.n)}).** "
+        f"Confident and wrong printing: **{t_all.conf_wrong}**; confident with the wrong card name: **{t_all.conf_wrong_name}**. "
+        f"{lost} photos could not be made (no address, or image not fetched). {tag}\n")
+    out("| Photos | Name reported certain | …of which wrong name | Name certain, printing open | …true printing is in the list | "
+        "List of 2 | 3–5 | 6–12 | more than 12 | Name not certain |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    out(f"| {t_all.n} | {t_all.named} | {t_all.named_wrong} | {t_all.named_review} | {t_all.in_cands} | {t_all.sizes['2']} | "
+        f"{t_all.sizes['3–5']} | {t_all.sizes['6–12']} | {t_all.sizes['more than 12']} | {t_all.n - t_all.named} |\n")
+    out("| Reported | Reason | Photos |\n| --- | --- | --- |")
+    for (conf, reason), k in reasons.most_common():
+        out(f"| {'confident' if conf else 'review'} | {reason or '(none)'} | {k} |")
+    if wrong:
+        out("\nConfident and wrong:\n\n| True printing | Reported as | Reason |\n| --- | --- | --- |")
+        by_id = {r["id"]: r for r in index.records}
+        for f, res in wrong[:40]:
+            out(f"| {label(f)} | {label(by_id[res.card_id]) if res.card_id in by_id else '?'} | {res.reason} |")
+    if times:
+        out(f"\nWhole identification against the full index: {1000 * float(np.mean(times)):.0f} ms mean, "
+            f"{1000 * float(np.max(times)):.0f} ms slowest, on the runner (tesseract started per card). {tag}")
+    return {"requested": photos, "scored": t_all.n, "lost": lost, "seed": seed, "confident": t_all.conf,
+            "confident_wrong_printing": t_all.conf_wrong, "confident_wrong_name": t_all.conf_wrong_name,
+            "name_certain_wrong": t_all.named_wrong, "review": t_all.n - t_all.conf, "none": t_all.none,
+            "true_printing_in_list": t_all.in_cands, "name_certain_printing_open": t_all.named_review}
+
+
+def ci_mark(summary, need=1500):
+    """TH-R1a and TH-R1b's CI marks (lanes/qa/thresholds.md section 6): none wrong in at least `need` photos."""
+    enough = summary["scored"] >= need
+    return {"TH-R1a": enough and summary["confident_wrong_name"] == 0 and summary["name_certain_wrong"] == 0,
+            "TH-R1b": enough and summary["confident_wrong_printing"] == 0}
+
+
+# ---------------------------------------------------------------- verify and score: a stored index, no new image pass
+
+def sha256_of(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_index(index_path, manifest_path):
+    """The manifest's sha256 against the file. Returns the manifest; exits on a mismatch or a manifest without one."""
+    man = json.loads(pathlib.Path(manifest_path).read_text())
+    want = (man.get("sha256") or "").lower()
+    if len(want) != 64:
+        sys.exit(f"{manifest_path} has no sha256 for index.npz")
+    got = sha256_of(index_path)
+    if got != want:
+        sys.exit(f"{index_path} is sha256 {got}; {manifest_path} says {want}. Not using it.")
+    return man
+
+
+def cmd_verify(a):
+    man = verify_index(a.index, a.manifest)
+    print(f"index.npz matches index.json: sha256 {man['sha256']}, {man.get('faces')} faces, built from {man.get('bulk_file')}")
+
+
+def addresses(cards):
+    """(id, face) -> that face's "large" address, from slimmed Default Cards records (real_eval.slim)."""
+    return {(c["id"], i): f["large"] for c in cards for i, f in enumerate(c["faces"])}
+
+
+def truth_rows(records, large_of):
+    """A truth function for score_photos over index records: printings_of_name counted in the index itself (every
+    printing is in it, so this is the count the build's plan used), the address from `large_of`."""
+    n_print = collections.Counter()
+    seen = set()
+    for r in records:
+        if r["id"] not in seen:
+            seen.add(r["id"])
+            n_print[r["name"]] += 1
+
+    def truth(j):
+        r = records[j]
+        url = large_of.get((r["id"], r.get("face", 0)))
+        return None if url is None else {**r, "large": url, "printings_of_name": n_print[r["name"]]}
+    return truth
+
+
+def cmd_score(a):
+    man = verify_index(a.index, a.manifest) if a.manifest else {}
+    index = recog.Index.load(a.index)
+    bad = missing_line_fields(index.records)
+    if bad:
+        sys.exit(f"{len(bad)} index records lack {recog.LINE_FIELDS}")
+    entry, uri, bulk, t_dl = real_eval.download_bulk(a.tmp)     # the one api.scryfall.com request
+    cards = [c for c in (real_eval.slim(x) for x in recog.read_bulk(str(bulk))) if c]
+    bulk.unlink()
+    large_of = addresses(cards)
+    del cards
+    ids = {r["id"] for r in index.records}
+    no_addr = sum(1 for r in index.records if (r["id"], r.get("face", 0)) not in large_of)
+    url = run_url()
+    tag = f"[verified: {url or 'local run'}, {time.strftime('%Y-%m-%d', time.gmtime())}]"
+    out = print
+    out("# Recognition prototype — test photos scored against the stored full index\n")
+    out("Generated by `software/recognition/full_index.py score` in the `vision-index` workflow (T-0185). Do not edit by hand.")
+    out(f"Run: {url or 'local run, not CI'} · commit `{os.environ.get('GITHUB_SHA', 'unknown')[:10]}`. Every figure is from that run: {tag}.\n")
+    out("**No new image pass.** The index is the stored one, checked against its manifest; nothing was hashed again. "
+        "The only images fetched are the test photos' own \"large\" JPGs, one per photo, each made into a photo in memory "
+        "and dropped. Their addresses come from one fresh copy of Default Cards (one request to `api.scryfall.com`, "
+        "the bulk-data listing), because the index holds no addresses.\n")
+    out("| | | Tag |\n| --- | --- | --- |")
+    out(f"| Index | {a.built_by or a.index}: {len(index.records):,} faces of {len(ids):,} printings; "
+        f"built from `{man.get('bulk_file', 'unknown')}`; sha256 `{man.get('sha256', 'not checked')}` "
+        f"{'matches its manifest' if man else '(no manifest given)'} | {tag} |")
+    out(f"| Addresses | `{uri.rsplit('/', 1)[-1]}` (updated {entry.get('updated_at')}), read in {t_dl:.0f} s; "
+        f"{no_addr:,} index faces have no address in it (printing dropped or re-imaged since the index was built) | {tag} |\n")
+    out("## Review rate against the full index\n")
+    summary = score_photos(index, truth_rows(index.records, large_of), a.photos, tag, out)
+    marks = ci_mark(summary, a.need)
+    out(f"\n## The CI marks (`lanes/qa/thresholds.md` section 6)\n")
+    out("| Threshold | CI mark | This run | Met | Tag |\n| --- | --- | --- | --- | --- |")
+    out(f"| TH-R1a wrong name reported as certain | 0 in at least {a.need:,} | {summary['confident_wrong_name']} confident, "
+        f"{summary['name_certain_wrong']} name-certain, in {summary['scored']:,} | **{'met' if marks['TH-R1a'] else 'not met'}** | {tag} |")
+    out(f"| TH-R1b wrong printing reported as `exact`, on the full-size index | 0 in at least {a.need:,} | "
+        f"{summary['confident_wrong_printing']} in {summary['scored']:,} | **{'met' if marks['TH-R1b'] else 'not met'}** | {tag} |")
+    out("\nThe photos are degraded Scryfall scans, not photographs of cards: B-001 keeps its own marks.")
+    summary.update({"marks": marks, "need": a.need, "index_sha256": man.get("sha256"), "address_file": uri.rsplit("/", 1)[-1],
+                    "index_faces_without_address": no_addr, "run": url})
+    if a.summary:
+        pathlib.Path(a.summary).write_text(json.dumps(summary, indent=1))
 
 
 def main():
@@ -431,9 +574,14 @@ def main():
     p = sub.add_parser("plan"); p.add_argument("--out", required=True); p.add_argument("--tmp", default="/tmp"); p.add_argument("--limit", type=int, default=0); p.set_defaults(fn=cmd_plan)
     b = sub.add_parser("build"); b.add_argument("--data", required=True); b.add_argument("--shard", type=int, required=True); b.add_argument("--of", type=int, required=True); b.set_defaults(fn=cmd_build)
     m = sub.add_parser("merge"); m.add_argument("--data", required=True); m.add_argument("--shards", required=True); m.set_defaults(fn=cmd_merge)
-    r = sub.add_parser("report"); r.add_argument("--data", required=True); r.add_argument("--photos", type=int, default=0); r.set_defaults(fn=cmd_report)
+    r = sub.add_parser("report"); r.add_argument("--data", required=True); r.add_argument("--photos", type=int, default=0); r.add_argument("--summary", default=""); r.set_defaults(fn=cmd_report)
     q = sub.add_parser("probe"); q.add_argument("--index", required=True); q.set_defaults(fn=cmd_probe)
     y = sub.add_parser("memory"); y.add_argument("--index", required=True); y.add_argument("--built-by", default=""); y.set_defaults(fn=cmd_memory)
+    v = sub.add_parser("verify"); v.add_argument("--index", required=True); v.add_argument("--manifest", required=True); v.set_defaults(fn=cmd_verify)
+    c = sub.add_parser("score"); c.add_argument("--index", required=True); c.add_argument("--manifest", default="")
+    c.add_argument("--photos", type=int, default=1500); c.add_argument("--need", type=int, default=1500)
+    c.add_argument("--tmp", default="/tmp"); c.add_argument("--built-by", default=""); c.add_argument("--summary", default="")
+    c.set_defaults(fn=cmd_score)
     a = ap.parse_args()
     a.fn(a)
 
