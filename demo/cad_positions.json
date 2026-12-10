@@ -2112,7 +2112,7 @@
     "X",
     "Z"
    ],
-   "note": "the shaft of reach_motor: 5 mm, 20 mm out of the mounting face, pointing up; one turn moves the Y axis 40 mm (rotation_distance of [stepper_y])",
+   "note": "the shaft of reach_motor: 5 mm, 20 mm out of the mounting face, pointing up; one turn moves the Y axis 32 mm (rotation_distance of [stepper_y])",
    "part": "reach_motor_shaft"
   },
   "reach_pin_corner_inner": {

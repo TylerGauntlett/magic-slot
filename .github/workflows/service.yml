@@ -3,10 +3,12 @@ name: service
 # software/service/STATE_MACHINE.md and the model list the same transitions. Standard library plus pytest.
 on:
   pull_request:
-    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", ".github/workflows/service.yml"]
+    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py",
+            ".github/workflows/service.yml"]
   push:
     branches: [main]
-    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", ".github/workflows/service.yml"]
+    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py",
+            ".github/workflows/service.yml"]
   workflow_dispatch:   # the order point runs every gate check at one commit (T-0138, order-point.yml)
 permissions:
   contents: read

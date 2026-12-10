@@ -86,3 +86,7 @@ echo "ok: every refusal in refuse.gcode was reported, and nothing else went wron
 
 # 4. The Klipper documentation and source lines this config relies on; fails if a relied-on message has changed.
 "$HERE/facts.sh" "$K"
+
+# 5. The motor currents Klipper programs from the real pin file, against what its comment says (T-0201).
+"$WORK/venv/bin/python" "$HERE/driver_currents.py" "$K"
+"$WORK/venv/bin/python" "$HERE/driver_currents.py" "$K" --self-test
