@@ -20,6 +20,9 @@ of them: that is `RESULTS.md`. Photographs from the machine's own camera are ben
 | `real_eval.py` | Chooses a sample from Scryfall's Default Cards, downloads its images, scores degraded copies, prints `RESULTS.md`. Run by `.github/workflows/vision-real.yml` |
 | `RESULTS.md` | Results on real card images, copied from the linked CI run |
 | `RESULTS-synthetic.md` | Results on stand-in cards (T-0017) |
+| `full_index.py` | The full-size index of every printing (T-0074) and the photo score against a stored one (T-0185). Run by `.github/workflows/vision-index.yml` |
+| `RESULTS-full-index.md` | The full index's build, name collisions, memory and search (T-0074) |
+| `RESULTS-full-index-photos.md` | 1,500 test photos against the release `index-20261204`, with TH-R1a and TH-R1b's CI marks (T-0185) |
 | `RESULTS-camera.md` | The real sample photographed by the station camera model (`simulation/camera`) and by `synth.photograph`, per level, plus a tilt sweep (T-0160). Copied from the `station-camera` job's step summary; computed on [assumed] degradation |
 | `test_recog.py` | 17 tests |
 
@@ -57,6 +60,12 @@ python3 software/recognition/real_eval.py annotate --data DATA --out LINES   # p
 python3 software/recognition/real_eval.py eval   --data DATA --extra LINES   # prints RESULTS.md
 python3 software/recognition/real_eval.py camera --data DATA --extra LINES   # prints RESULTS-camera.md, about 10 min on 4 cores
 ```
+
+The full-size index is the `vision index` workflow's (`full_index.py`). Started by hand it does nothing to
+Scryfall unless told to: `action` = `measure` (the default) checks the newest `index-*` release against its
+`index.json` sha256 and measures memory and search; `score` also scores test photos (`photos`, default 1,500) and is
+red unless TH-R1a and TH-R1b's CI marks are met; only `rebuild-smoke` and `rebuild-full` hash Scryfall's images, and
+only `rebuild-full` with `publish` = true, past the photo gate, makes a release. A pull request only measures.
 
 The rules of Scryfall that these commands follow are quoted at the top of `real_eval.py`. In short: image
 addresses come from the bulk file, not from the card API; files come from `*.scryfall.io`; everything is cached;
