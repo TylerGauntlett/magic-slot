@@ -1,8 +1,9 @@
 ; Commands the firmware must refuse. Each `; expect:` line is a string and how often Klipper must report it.
-; Batch mode never closes a switch, so MEASURE_WALL searches all three windows and finds no trip (T-0169).
+; Batch mode never closes a switch, so MEASURE_WALL searches all three windows and finds no trip (T-0169), then goes
+; back by HOME; the wall stays unmeasured, so a third-column pocket is beyond the starter (T-0223).
 ; expect: 6 E_NOT_HOMED
 ; expect: 2 E_NOT_AT_POCKET
-; expect: 3 E_UNKNOWN_POCKET
+; expect: 4 E_UNKNOWN_POCKET
 ; expect: 3 E_HEAD_DOWN
 ; expect: 8 E_BAD_PARAMETER
 ; expect: 1 E_REACH_LIMIT
@@ -52,6 +53,7 @@ CAL_TOUCH POCKET=14 DX=0 DY=0
 TOUCH
 LIFT
 MEASURE_WALL
+GOTO_POCKET POCKET=27
 GRIP
 MEASURE_WALL
 RELEASE
