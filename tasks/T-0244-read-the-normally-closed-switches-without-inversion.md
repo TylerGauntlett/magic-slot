@@ -3,13 +3,13 @@ id: T-0244
 title: Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/klipper/, docs/interfaces/ICD-03-motion.md, release/firmware/, lanes/fw/, lanes/fw/findings/T-0244.md]
-claimed_by:
+claimed_by: R-20261210-2002-worker-T-0244
 ---
 
 ## Goal
