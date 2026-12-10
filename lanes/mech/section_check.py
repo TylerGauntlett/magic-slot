@@ -939,7 +939,11 @@ RACK_TIP_Y = 194.0              # mm [assumed design value] tooth tips, on the c
 CURB_Y0 = 180.0                 # mm [assumed design value] the curb's front face
 CURB_TOP = FLOOR_Z + FLOOR_GAP + PIN_FACE + 2.0           # -54: curb 13 mm high; teeth from the floor to the top, 12 mm for a 10 mm pinion
 PITCH_LINE_Y = RACK_TIP_Y - MODULE                        # 193
-TM_Y = PITCH_LINE_Y + PIN_R                               # 203: the motor's and pinion's axis
+PRESSURE_DEG = 20.0             # degrees: standard basic rack, the KHK SS series' form [assumed] (cad draws the rack to it, T-0167)
+BACKLASH_NOM = 0.45             # mm [assumed design value] drawn into the centre distance; was "about 0.25" in ADR-0027
+TM_Y0 = PITCH_LINE_Y + PIN_R                              # 203: the axis for full-size teeth with NO backlash (ICD-01's figure before T-0189)
+CENTRE_OPEN = BACKLASH_NOM / (2 * math.tan(math.radians(PRESSURE_DEG)))   # 0.62: the centre distance opened to give that backlash
+TM_Y = TM_Y0 + CENTRE_OPEN                                # 203.62: the motor's and pinion's axis (T-0189; cad/parts/_rack.py AXIS_Y_FOR_BACKLASH)
 TM_X0 = mot_x0 + R11_SQ + GAP                             # 64.7: the motor's near side, 2 mm past the reach motor (Amendment 3)
 TM_XC = TM_X0 + MOTOR_SQ / 2                              # 85.85: axis, from the mast centre
 TM_X1 = TM_X0 + MOTOR_SQ                                  # 107.0: the retriever's new overhang on the cap side (was 76.8)
@@ -952,7 +956,12 @@ check("0027 track motor: body + shaft upright under the bins (mm)", TM_LEN + TM_
       f"17HS15-1504S1; top at z {TM_TOP_Z:.0f}, {-TM_TOP_Z:.0f} mm under the bins")
 check("0027 track motor: S-026 (48 mm) upright under the bins", MOTOR_LEN + TM_SHAFT, under_bins, MOTOR_LEN + TM_SHAFT > under_bins,
       "does NOT fit, on any side of the mast: reason the track motor is the 39 mm one")
-axis_y_max = LIFT_MOTOR_Y[0] - GAP + PIN_R - MODULE       # 203.35: furthest back the axis can be with the rack clear of the lift motor
+# The lift motor bounds the RACK, which is fixed (tips at y 194.35 or less), not the riding axis: the axis is the rack's
+# pitch line + the pitch radius + the backlash's opening. ADR-0027 Amendment 1 wrote this bound as "axis 203.35 or less"
+# with no backlash; T-0189 restates it on the rack. Furthest back the axis could be, at this backlash:
+axis_y_max = LIFT_MOTOR_Y[0] - GAP - MODULE + PIN_R + CENTRE_OPEN   # 203.97
+check("0027 track motor's axis: inside the bound the lift motor sets on the rack (mm)", axis_y_max - TM_Y, 0.0, axis_y_max - TM_Y >= -1e-9,
+      f"axis y {TM_Y:.2f}; rack tips at {RACK_TIP_Y:.0f} may go back to {LIFT_MOTOR_Y[0] - GAP:.2f}")
 check("0027 track motor: could its body stand wholly in the corridor (front face behind y 194)", axis_y_max - MOTOR_SQ / 2, depth, axis_y_max - MOTOR_SQ / 2 < depth,
       "does NOT: any NEMA 17 on this pinion reaches under the bins, so its height is limited there. Growing the cap alone (ADR-0027 clause 5) could not fix S-026")
 check("0027 track motor: room under the reach motor at the lowest pick (mm)", mot_bottom - GAP - TM_TIP_Z, TM_LEN + TM_SHAFT, mot_bottom - GAP - TM_TIP_Z < TM_LEN + TM_SHAFT,
@@ -1020,17 +1029,28 @@ WHEEL_PLAY = 0.05               # mm [assumed] play at one wheel row
 WHEEL_SPAN_X = 2 * WHEEL_X      # 45 mm between the wheel rows along the wall
 yaw_give = WHEEL_PLAY * TM_XC / WHEEL_SPAN_X              # the cart turning in its wheel play, seen at the pinion
 arm_len = TM_XC - PLATE / 2                               # 53.35: the motor's mount reaching out from the cart
-sep_n = need_x * math.tan(math.radians(20))               # the mesh pushing pinion and rack apart
+sep_n = need_x * math.tan(math.radians(PRESSURE_DEG))              # the mesh pushing pinion and rack apart
 arm_give = sep_n * arm_len ** 3 / (3 * (E_PLA / CREEP) * (6 * 15 ** 3 / 12))   # a printed 15 x 6 mm arm as the worst mount [assumed]
 centre_err = CENTRE_TOL + yaw_give + arm_give
-BACKLASH_NOM = 0.45             # mm [assumed design value] drawn into the centre distance; was "about 0.25" in ADR-0027
-lash_swing = 2 * math.tan(math.radians(20)) * centre_err
+lash_swing = 2 * math.tan(math.radians(PRESSURE_DEG)) * centre_err
 lash_lo, lash_hi = BACKLASH_NOM - lash_swing, BACKLASH_NOM + lash_swing
 pitch_drift = 2 * (math.pi * MODULE - RACK_PITCH)         # the rack is 0.36 % short of the pinion's pitch: over two teeth in mesh
 check("0027 mesh across a seam: least backlash against the seam's tooth-spacing error (mm)", lash_lo, SEAM_TOL + pitch_drift, lash_lo >= SEAM_TOL + pitch_drift,
       f"so the pinion cannot bind at a seam {SEAM_TOL} mm out; backlash {lash_lo:.2f} to {lash_hi:.2f} (centre distance +-{centre_err:.2f})")
 ARRIVE_REPEAT = 0.05            # mm [assumed] repeatability when always arriving from the same side
 place_x = step_x + ARRIVE_REPEAT + SEAM_TOL + pitch_drift
+# T-0189: the drawn backlash comes from the axis, and only from it (cad draws full-size teeth: thinning them by 0.45
+# leaves 0.39 mm tips, under one line of a 0.4 mm nozzle). Check the axis gives it, the pinion's tips clear the rack's
+# roots at the closest centre distance, and the old axis y 203 would bind.
+lash_drawn = 2 * (TM_Y - TM_Y0) * math.tan(math.radians(PRESSURE_DEG))
+check("T-0189 mesh: backlash given by the drawn axis (mm)", lash_drawn, BACKLASH_NOM, abs(lash_drawn - BACKLASH_NOM) < 1e-6,
+      f"axis y {TM_Y:.2f} = pitch line {PITCH_LINE_Y:.0f} + {PIN_R:.0f} + {CENTRE_OPEN:.2f}")
+tip_clear = (TM_Y - centre_err - PIN_OD / 2) - (RACK_TIP_Y - 2.25 * MODULE)
+check("T-0189 mesh: pinion tips over the rack's roots at the closest centre distance (mm)", tip_clear, 0.25 * MODULE, tip_clear >= 0.25 * MODULE,
+      f"{(TM_Y - PIN_OD / 2) - (RACK_TIP_Y - 2.25 * MODULE):.2f} nominal; the standard 0.25 m clearance")
+lash_old = 2 * math.tan(math.radians(PRESSURE_DEG)) * (-centre_err)
+check("T-0189 mesh with the axis at y 203 (no backlash drawn): least backlash (mm)", lash_old, SEAM_TOL + pitch_drift, lash_old < SEAM_TOL + pitch_drift,
+      "does NOT hold: the pinion jams at the closest centre distance. Reason the axis is 203.62")
 check("0027 placing along the wall, one-sided arrival, a seam re-made and not recalibrated (mm)", place_x, 0.75, place_x <= 0.75,
       "inside ICD-01's +-0.75")
 check("0027 placing along the wall WITHOUT one-sided arrival (mm)", place_x + lash_hi, 0.75, place_x + lash_hi > 0.75,
@@ -1160,8 +1180,6 @@ WE_SLOT = 3.0                   # mm [assumed design value] the holes are slotte
 free_tip = WE_DATUM_X + slot_need[1] + SW_FP               # the lever at rest, the switch set furthest toward the cap
 check("T-0180 wall-end switch: behind the track motor (mm)", case_y[0] - WEB_T - (TM_Y + MOTOR_SQ / 2), GAP, web_y0 - (TM_Y + MOTOR_SQ / 2) >= GAP,
       f"web y {web_y0:.1f} to {case_y[0]:.1f}, case y {case_y[0]:.1f} to {case_y[1]:.1f}")
-check("T-0180 wall-end switch: behind the track motor with its axis at y 203.62 (T-0189) (mm)", web_y0 - (203.62 + MOTOR_SQ / 2), GAP, web_y0 - (203.62 + MOTOR_SQ / 2) >= GAP,
-      "T-0189 may move the motor 0.62 mm back for full-size teeth; this still fits")
 check("T-0180 wall-end switch: screw heads in front of the base's rear wall (mm)", (depth + clear) - (case_y[1] + M2_HEAD), GAP, (depth + clear) - (case_y[1] + M2_HEAD) >= GAP,
       "the cart's mast foot comes to 239; the switch is at x +88 to +101, beside it")
 check("T-0180 wall-end switch: under the bins' plane, in the trough keep-out (mm)", -case_z[1], GAP, -case_z[1] >= GAP and case_z[0] > -64.0,
@@ -1228,7 +1246,7 @@ check("0027 a 38 mm jack on a base's rear wall, behind the cart", JACK_DEPTH, be
 print()
 for name, value, limit, verdict, note in rows[_rows_0027:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
-print(f"ADR-0027 track drive: 17HS15-1504S1 (39 mm) upright, shaft down, axis x +{TM_XC:.2f} from the mast, y {TM_Y:.0f}; body x +{TM_X0:.1f} to +{TM_X1:.1f}, "
+print(f"ADR-0027 track drive: 17HS15-1504S1 (39 mm) upright, shaft down, axis x +{TM_XC:.2f} from the mast, y {TM_Y:.2f} (backlash {BACKLASH_NOM}); body x +{TM_X0:.1f} to +{TM_X1:.1f}, "
       f"y {TM_Y - MOTOR_SQ / 2:.2f} to {TM_Y + MOTOR_SQ / 2:.2f}, z {TM_FACE_Z:.0f} to {TM_TOP_Z:.0f}; shaft end z {TM_TIP_Z:.0f}; pinion teeth z {TM_TIP_Z + 1:.0f} to {TM_TIP_Z + 1 + PIN_FACE:.0f}")
 print(f"rack: {RACK_TEETH} teeth in {bin_w:.0f} mm, pitch {RACK_PITCH:.4f} ({(1 - RACK_PITCH / (math.pi * MODULE)) * 100:.2f} % under the pinion's); curb y {CURB_Y0:.0f} to the tips at {RACK_TIP_Y:.0f}, "
       f"pitch line y {PITCH_LINE_Y:.0f}, z {FLOOR_Z:.0f} to {CURB_TOP:.0f}; cap stub {STUB_TEETH} teeth = {STUB_L:.1f} mm; rotation_distance {rot_dist_x:.2f}, {step_x * 1000:.1f} um a microstep")
@@ -1242,7 +1260,7 @@ print(f"wall-end switch (T-0180): D2F on edge behind the track motor, datum x +{
       f"z {case_z[0]:.1f} to {case_z[1]:.1f}, lever tip z {tip_z:.1f}, trips at x +{WE_TRIP_X:.1f}; leaf {LEAF_T} x {LEAF_B} mm from the cap floor to z {LEAF_TOP:.0f}, k {k_nom:.2f} N/mm; "
       f"hard stop {STOP_PAST} mm past the trip (set with a 2.5 mm hex key), lever {stop_f:.2f} N there; MEASURE_WALL must stop within {room_lo - RUN_ON:.2f} mm; "
       + ", ".join(f"{n} columns: trip at travel {strike_0027[n]:.0f} +-{wall_tol[n]:.1f}, leaf face x {n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + WE_TRIP_X:.1f}" for n in N_COLS))
-print(f"follower load with the track motor riding at y {TM_Y:.0f}: {foll_lo:.2f} to {foll_hi:.2f} N, always backward")
+print(f"follower load with the track motor riding at y {TM_Y:.2f}: {foll_lo:.2f} to {foll_hi:.2f} N, always backward")
 print(f"cable loop: fixed end x {LOOP_FIX_X:.0f}, radius {LOOP_R}, chain {CHAIN_LEN:.0f} mm (works from {chain_lo:.0f} to {chain_hi:.0f}); bend at home reaches x {bend_home - LOOP_R:.0f}; "
       + "moving run in its lane at the striker: " + ", ".join(f"{n} columns {slide[n]:.0f} mm" for n in N_COLS))
 if fails:
