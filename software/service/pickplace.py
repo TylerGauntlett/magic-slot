@@ -362,8 +362,8 @@ class Machine:
     def stop(self) -> None:
         """Stop now (ICD-04 `POST /stop`): Moonraker's emergency stop (ICD-03 section 3 c), so pump, valve and lights go
         off and a carried card drops. Always accepted. Waiting (`IDLE`, a tray open, a prompt, `FAULT`) it ends in
-        `FAULT` (`stopped`) at once; in a cycle, the cycle's next command is refused by the stopped firmware and
-        recovery ends in `FAULT` (`stopped`). `fault_cleared` restarts the firmware, homes and runs recovery from the
+        `FAULT` (`stopped`) at once; in a cycle or in any recovery, the next command is refused by the stopped firmware
+        and recovery ends in `FAULT` (`stopped`) without restarting it (T-0235). `fault_cleared` restarts the firmware, homes and runs recovery from the
         journal, which finds the dropped card as after a power cut (STATE_MACHINE.md section 7)."""
         self.stopping = True
         try:
