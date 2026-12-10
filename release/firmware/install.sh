@@ -302,13 +302,14 @@ sha() { sha256sum "$1" | cut -d' ' -f1; }
 fetch_pinned() {
   local name="$1" url="$2" want="$3" dest="$4" f
   for f in "$INCOMING"/*; do
-    if [ -f "$f" ] && [ "$(sha "$f")" = "$want" ]; then cp "$f" "$dest"; say "$name: taken from $f"; return 0; fi
+    if [ -f "$f" ] && [ "$(sha "$f")" = "$want" ]; then cp "$f" "$dest"; say "$name: taken from $f"; got_from+=("$INCOMING"); return 0; fi
   done
   [ "$net" = 1 ] || return 1
   if ! curl -fsSL --retry 3 --connect-timeout 15 --max-time 600 -o "$dest" "$url"; then
     say "WARNING: $name: could not download $url"; return 1
   fi
   [ "$(sha "$dest")" = "$want" ] || die "$name from $url has SHA256 $(sha "$dest"), versions.env pins $want; nothing was replaced"
+  got_from+=("release")
 }
 mkdir -p "$IDX" "$INCOMING"
 index_ok() {  # index_ok DIR: DIR holds the pinned pair
@@ -320,12 +321,16 @@ if index_ok "$IDX"; then
 else
   stage="$CC/.staging-index"
   rm -rf "$stage"; mkdir -p "$stage"
-  from=""
+  from=""; got_from=()
   if index_ok "$IDX/previous"; then
     cp "$IDX/previous/index.npz" "$IDX/previous/index.json" "$stage/"; from="$IDX/previous"
   elif fetch_pinned index.json "$RELEASES/$INDEX_TAG/index.json" "$INDEX_JSON_SHA256" "$stage/index.json" &&
        fetch_pinned index.npz "$RELEASES/$INDEX_TAG/index.npz" "$INDEX_SHA256" "$stage/index.npz"; then
-    from="release $INDEX_TAG"
+    case " ${got_from[*]} " in
+      *" release "*"$INCOMING"*|*"$INCOMING"*" release "*) from="the release on GitHub and $INCOMING";;
+      *" release "*) from="the release on GitHub";;
+      *) from="$INCOMING";;
+    esac
   fi
   if [ -z "$from" ]; then
     rm -rf "$stage"
@@ -347,7 +352,7 @@ else
     chmod 0644 "$stage/index.npz" "$stage/index.json"
     mv "$stage/index.json" "$IDX/index.json"; mv "$stage/index.npz" "$IDX/index.npz"
     rm -rf "$stage"
-    say "index: installed $INDEX_TAG ($printings printings) from $from into $IDX$( [ ! -d "$IDX/previous" ] || echo "; the one it replaced is in $IDX/previous" )"
+    say "index: installed $INDEX_TAG ($printings printings) into $IDX, from $from$( [ ! -d "$IDX/previous" ] || echo "; the one it replaced is in $IDX/previous" )"
   fi
 fi
 

@@ -69,7 +69,7 @@ if [ "${1:-}" = offline ]; then
   install -o "$U" -g "$U" -m 0644 /root/saved/index.json "$CC/incoming/manifest (1).json"
   run_install
   [ "$rc" -eq 0 ] && ok "exit 0 once the files are in incoming/" || fail "exit $rc, want 0"
-  index_is "$IDX" "$INDEX_SHA256" "$INDEX_JSON_SHA256" && ok "the pinned index installed from incoming/" || fail "index not installed from incoming/"
+  index_is "$IDX" "$INDEX_SHA256" "$INDEX_JSON_SHA256" && echo "$out" | grep -q "from $CC/incoming$" && ok "the pinned index installed from incoming/" || fail "index not installed from incoming/"
   run_install
   [ "$rc" -eq 0 ] && echo "$out" | grep -q "index: unchanged ($INDEX_TAG)" && ok "a further offline run: index unchanged, exit 0" || fail "further offline run: exit $rc"
   [ "$bad" -eq 0 ] && echo "PASS: offline" || echo "FAILED"
@@ -84,7 +84,11 @@ if wait_for 60 curl -fsS "$API/server/info"; then
   info="$(curl -fsS "$API/server/info")"
   echo "$info" | jq_py "'klippy_connected', d['result']['klippy_connected'], 'state', d['result']['klippy_state']"
   [ "$(echo "$info" | jq_py "d['result']['klippy_connected']")" = True ] && ok "Moonraker is connected to Klipper's socket" || fail "Moonraker is not connected to Klipper"
-  msg="$(curl -fsS "$API/printer/info" | jq_py "d['result']['state'] + ': ' + d['result']['state_message'].splitlines()[0]" || true)"
+  # Moonraker can report itself connected a moment before it answers printer/info (T-0138's race, run 48333205755):
+  # ask until it gives a state, as section 4 does.
+  klipper_state() { curl -fsS "$API/printer/info" | jq_py "d['result']['state'] + ': ' + d['result']['state_message'].splitlines()[0]"; }
+  wait_for 60 klipper_state || true
+  msg="$(klipper_state || true)"
   echo "Klipper: $msg"
   case "$msg" in error:*|startup:*) ok "with no board, Klipper reports it (state ${msg%%:*})";; *) fail "Klipper state with no board: $msg";; esac
 else
@@ -203,7 +207,7 @@ echo "-- 6c. a new pin: the old index goes to previous/"
 install -o "$U" -g "$U" -m 0644 "$F/index.json" "$CC/incoming/index.json"
 set_pins "INDEX_TAG=index-29991231" "INDEX_SHA256=$FX_NPZ" "INDEX_JSON_SHA256=$FX_JSON"
 run_install
-[ "$rc" -eq 0 ] && echo "$out" | grep -q 'index: installed index-29991231' && ok "new pin installed from incoming/: exit 0" || fail "new pin: exit $rc"
+[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: installed index-29991231 .* from $CC/incoming;" && ok "new pin installed from incoming/: exit 0" || fail "new pin: exit $rc"
 index_is "$IDX" "$FX_NPZ" "$FX_JSON" && ok "current = the new pin" || fail "current is not the new pin"
 index_is "$IDX/previous" "$REAL_NPZ" "$REAL_JSON" && ok "previous = $INDEX_TAG" || fail "previous does not hold $INDEX_TAG"
 rm -f "$CC/incoming/"*
@@ -211,7 +215,7 @@ rm -f "$CC/incoming/"*
 echo "-- 6d. back to the real pin: taken from previous/, no download"
 cp /root/versions.env.orig "$VENV"
 run_install
-[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: installed $INDEX_TAG .* from $IDX/previous" && ok "back to $INDEX_TAG from previous/: exit 0" || fail "back to the pin: exit $rc"
+[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: installed $INDEX_TAG .* from $IDX/previous;" && ok "back to $INDEX_TAG from previous/: exit 0" || fail "back to the pin: exit $rc"
 index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && index_is "$IDX/previous" "$FX_NPZ" "$FX_JSON" && ok "current = $INDEX_TAG, previous = the stand-in" || fail "current/previous wrong after going back"
 run_install
 [ "$rc" -eq 0 ] && echo "$out" | grep -q "index: unchanged ($INDEX_TAG)" && ok "and once more: unchanged" || fail "after going back, a further run: exit $rc"
