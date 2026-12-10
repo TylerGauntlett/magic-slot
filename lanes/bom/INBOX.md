@@ -82,3 +82,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0161 and T-0146: the bench subset (S-049, S-050 in; S-010 out; S-043, S-056; a thermometer, a USB-C meter, two polarisers) is T-0231 → see `lanes/qa/findings/T-0161.md`
 - from T-0182: grub screws, two M2 screws and nuts, `bin_plug` × 3 printed (T-0205 amended) → see `lanes/cad/findings/T-0182.md`
 - from T-0178: S-042 ten Littelfuse 59010 (about $96.29), S-041 38 to 46 of 50 (about 56 at four columns), S-051 3 to 4, 28 AWG wire, heat-shrink: T-0232 → see `lanes/elec/findings/T-0178.md`
+- from T-0179: three 2,000 mm motor cables (XH2.54 4-pin to 6-pin; needs 1,150, 1,200 and 1,600 mm) have no register row, and the motors' 1 m leads leave the plan: in T-0204's wiring lines; switch pairs are 50 to 200 mm longer, the X home pair 1,300 mm → see `lanes/elec/findings/T-0179.md`
+- from T-0208: three lines to come for the photo station: polarising film for the strips, a lens polariser, a matte mid-grey spool (T-0236) → see `lanes/vision/findings/T-0208.md`

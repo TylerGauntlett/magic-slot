@@ -3,7 +3,7 @@ id: T-0208
 title: Specify the photo station's lights under one pocket and bring ICD-06 section 1 in line with ADR-0013 Amendment 1
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 2
 model: fable
 depends_on: []

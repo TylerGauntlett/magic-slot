@@ -100,3 +100,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0148: (proposed) pin actions by commit in the workflows that hold write tokens (`run-lock`, `lock-sweep`, `order-point`, `branch-cleanup`, `vision-index`), then the rest → see `lanes/demo/findings/T-0148.md`
 - from T-0180: `lanes/sys/RECORD.md:200` still says 818 × 247 × 273; ADR-0025 line 106 and ADR-0015 lines 42 and 50 still say 273; ICD-01 section 5 is now the one statement (T-0200 takes it) → see `lanes/mech/findings/T-0180.md`
 - from T-0178: ICD-02 section 6 is ready to freeze once the seats are drawn → see `lanes/elec/findings/T-0178.md`
+- from T-0208: README conflict rows 4 and 8 can close; vision marks ICD-06 "ready to freeze" while "How the card is found" is not in the code (T-0237) → see `lanes/vision/findings/T-0208.md`
+- from T-0185: `vision-index.yml` and `demo-datasheets.yml` use `@vN` action tags; the index's publish job holds a job-wide write token (with the pin-by-commit proposal already here) → see `lanes/vision/findings/T-0185.md`
+- from T-0151: `branch-cleanup.yml` gained thirteen `datasheets/<run>` names; `datasheets/latest` stays, force-pushed by `demo-datasheets.yml`'s publish job → see `lanes/demo/findings/T-0151.md`

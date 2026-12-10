@@ -1,0 +1,41 @@
+---
+id: T-0239
+title: Give the photo station's new bench rows thresholds, and add the restart time and the floor temperature over the track motor
+lane: qa
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [human/bench/B-001-recognition-bench.md, human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, simulation/e2e/, lanes/qa/findings/T-0239.md]
+claimed_by:
+---
+
+## Goal
+
+Three merged tasks left lines for the bench pages: T-0208 added B-001 steps 7c and 7d and rows A9 to A11 with no `TH-` row, T-0184 waits an `[assumed]` 30 s for the controller to restart, and T-0179 holds the track motor at 0.4 A under a printed floor.
+
+## Context
+
+- `lanes/vision/findings/T-0208.md`, `lanes/app/findings/T-0184.md`, `lanes/elec/findings/T-0179.md` (each: Impacts on qa)
+- `lanes/elec/track_current.py`: 0.73 W standing, 46 °C worst case computed; elec proposes a 45 °C mark, 1 °C under its own model: choose the mark and say why
+- `lanes/qa/thresholds.md` section 9: a bench verdict is written only by the synthesizer or a human-assist session; `test_thresholds.py` pins some rows to the wording
+- T-0234 edits the same two bench pages: if it is in an open pull request, build on its branch's text or keep to separate sections
+
+## Acceptance criteria
+
+- [ ] `TH-` rows for A9 to A11, and A3 restated as 1.45 mm, all `[assumed]` and tied to ICD-06 section 1 and 1a
+- [ ] A bench step that times `FIRMWARE_RESTART` to `ready` on the real board, with a threshold against the service's 30 s wait
+- [ ] A bench step for the bin floor's temperature over the standing track motor after 30 min at 0.4 A, with its mark
+- [ ] Both pages keep `Status: requested`; nothing is shown as awaiting approval; a tool the steps need that is not in the register (a thermometer is announced in T-0231) is named for bom in the finding
+- [ ] `python3 meta/board.py validate`, `python3 lanes/qa/release_checks.py` and `test_thresholds.py` pass
+- [ ] Every number that matters carries an evidence tag in one of the allowed forms
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+
+## Out of scope
+
+- B-006 (T-0230)
+- The cover loop (T-0234)
+
+Created by R-20261210-1539-synth (2026-12-10).
