@@ -9,7 +9,7 @@ model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, docs/decisions/ADR-0005-controller-and-power.md, lanes/elec/findings/T-0178.md]
-claimed_by: R-20261209-2341-worker-T-0178
+claimed_by: R-20261210-0648-worker-T-0178
 ---
 
 ## Goal
