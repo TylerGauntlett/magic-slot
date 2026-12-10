@@ -128,7 +128,8 @@ that `_SIM_RESTART` sets each variable to machine.cfg's starting value. No servi
 | A passing replay proves | It does not prove |
 | --- | --- |
 | Every command the service sent in every scenario, with its parameters, is one machine.cfg has and accepts in the state the twin was in, and Klipper planned every move inside the travel limits | Anything batch mode cannot show (the table above): switches, the probe, steps, real time, Moonraker |
-| The twin's refusals and Klipper's agree on every command the twin refused (none in today's scenarios; `bad-stream.gcode` exercises the check) | Commands the suite never sends: today `PARK`, `TOUCH SAMPLES/EXPECT`, `SET_POCKET_OFFSET` and `TRAY_RELEASE` are never in a stream (T-0176) |
+| The twin's refusals and Klipper's agree on every command the twin refused: 42 refusals of `E_NOT_HOMED`, `E_HEAD_DOWN`, `E_NOT_AT_POCKET`, `E_UNKNOWN_POCKET`, `E_CARD_HELD`, `E_BAD_PARAMETER` and `E_WALL_COUNT` (T-0195, `simulation/e2e/test_refusals.py`); every step after a refusal is replayed too (replay.py switches off batch mode's exit on a command error) | Refusals the twin cannot raise (`E_REACH_LIMIT`, `E_COVER_OPEN`: only `refuse.gcode` and `test_macros.py`); commands never carried out in a stream: `TOUCH SAMPLES/EXPECT` (only refused), `CAL_TOUCH`, `SET_LEVEL_OFFSET` (T-0216), `TRAY_RELEASE` |
+| An unknown command anywhere, a macro body included, fails the stream (Klipper reports it only at INFO; `--self-test` plants one in `LIGHTS`) | |
 | Two mutations are caught: `held_y_max` 50 (E_REACH_LIMIT on a carried move) and `plunge` 38 (the twin trips below Klipper's bound) [measured: T-0175 session] | That the twin's state after a fault is the firmware's: the shims assume it |
 
 ## CI
