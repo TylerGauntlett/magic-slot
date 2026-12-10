@@ -6,7 +6,6 @@
 """
 import argparse
 import platform
-import resource
 import statistics
 import sys
 import time
@@ -127,7 +126,8 @@ def main():
     per_search = (time.perf_counter() - t) / 20
     out(f"| One hash search against {big_n:,} reference hashes (random data) | {1000 * per_search:.1f} ms | |")
     out(f"\nIndex size for {big_n:,} printings: {big_n * recog.HASH_BITS // 8 / 1e6:.1f} MB of hashes, plus the record list.")
-    out(f"Peak memory of this whole run: {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024:.0f} MB "
+    from real_eval import maxrss_mb           # VmHWM, not ru_maxrss, which carries a parent's peak over (T-0185)
+    out(f"Peak memory of this whole run: {maxrss_mb():.0f} MB "
         "(includes OpenCV, the card drawing code and the 100,000-row table).")
 
 

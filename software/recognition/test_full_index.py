@@ -185,3 +185,17 @@ def test_a_larger_draw_contains_the_smaller_one(stand_in, monkeypatch):
     seen.clear()
     full_index.score_photos(index, truth, 9, "[t]", lambda *_: None)
     assert seen[:5] == small
+
+
+# ---------------------------------------------------------------- memory figures (real_eval.maxrss_mb)
+
+def test_peak_memory_is_the_childs_own_not_the_parents():
+    """ru_maxrss carries a parent's peak across fork and exec (T-0074); maxrss_mb must not."""
+    import pathlib
+    import subprocess
+    import sys
+    big = np.ones(300 * 2 ** 20 // 8)                       # 300 MB, touched, in this (parent) process
+    child = float(subprocess.run([sys.executable, "-c", "import real_eval; print(real_eval.maxrss_mb())"],
+                                 cwd=pathlib.Path(__file__).parent, capture_output=True, text=True, check=True).stdout)
+    assert big.sum() > 0
+    assert child < 250, f"child reported {child:.0f} MB: the parent's 300 MB leaked into its figure"

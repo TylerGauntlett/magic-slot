@@ -58,6 +58,15 @@ PAUSE = 0.05                                               # seconds between ima
 
 
 def maxrss_mb():
+    """Peak resident size of this process in MB: VmHWM from /proc/self/status, which starts afresh when the program
+    starts. getrusage's ru_maxrss carries the parent's peak across fork and exec (T-0074 read a parent's 435 MB that
+    way), so it is only the fallback where there is no /proc (T-0185)."""
+    try:
+        for line in pathlib.Path("/proc/self/status").read_text().splitlines():
+            if line.startswith("VmHWM:"):
+                return int(line.split()[1]) / 1024
+    except OSError:
+        pass
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
 
 
