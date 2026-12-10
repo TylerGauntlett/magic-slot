@@ -6,12 +6,16 @@ on:
   pull_request:
     paths: [".github/workflows/demo-datasheets.yml"]
   workflow_dispatch:
+# The job that installs packages and runs downloaded files has a read-only token; only the publish job, which installs
+# nothing and runs no downloaded code, can write, and it writes one branch (T-0151 rework, review of #251).
 permissions:
-  contents: write   # pushes the rendered pages to a throwaway branch: agent sessions cannot fetch artifacts (blob host blocked)
+  contents: read
 jobs:
   read:
     name: render datasheet pages
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     timeout-minutes: 10
     steps:
       - name: Tools
@@ -44,14 +48,30 @@ jobs:
           PY
           rm -f out/s021/page.html
           ls -la out out/s021
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: datasheets
           path: out/
-      - name: Push the pages to a throwaway branch (datasheets/<run>), never main
+  publish:
+    name: push the pages to datasheets/latest
+    needs: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write   # agent sessions cannot fetch artifacts (blob host blocked), so the pages go to one branch, never main
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: datasheets
+          path: out
+      - name: Force-push the pages to datasheets/latest (one branch, replaced each run, so they do not pile up)
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
         run: |
           cd out && rm -f *.pdf
-          git init -q && git checkout -q -b "datasheets/${{ github.run_id }}"
+          git init -q && git checkout -q -b datasheets/latest
           git config user.name ci && git config user.email ci@example.invalid
-          git add -A && git commit -qm "rendered datasheet pages, run ${{ github.run_id }}"
-          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "datasheets/${{ github.run_id }}"
+          git add -A && git commit -qm "rendered datasheet pages, run $RUN"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}" datasheets/latest
