@@ -99,7 +99,10 @@ Everything else is for you to look at when you like and override if you disagree
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
-**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. DEMO_STATUS_LINE
+**https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
+2026-12-10 at 19:42 UTC with all six of this run's merges in it (cad build, collision check, page build, deploy
+and pictures green, run 48627779918). This run checked the workflow; it could not open the page (the session's
+page reader refused the address).
 
 **What changed on the page (T-0183):** the starter's two bases now show what stands in them at its drawn place:
 the Pi on its shelf, the control board on its tray, the pump, the valve, the regulator, the fuse and the power
