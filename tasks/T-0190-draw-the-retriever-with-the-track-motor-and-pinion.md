@@ -3,13 +3,13 @@ id: T-0190
 title: Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0189]
 needs: none
 outputs: [cad/retriever_envelope.py, cad/, demo/cad_positions.json, lanes/cad/findings/T-0190.md]
-claimed_by:
+claimed_by: R-20261210-2334-worker-T-0190
 ---
 
 ## Goal
