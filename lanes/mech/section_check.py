@@ -971,7 +971,11 @@ check("0027 pinion: overall length on the shaft (mm)", PIN_LEN, TM_SHAFT - 2.0, 
 
 # the pinion on rack over the whole travel; the cap carries a rack stub and grows
 STRIKER_GAP = 5.0               # mm [assumed] ADR-0027 section 6: wall-end switch lever to the striker with the mast at the last column
-SW_OVER = 1.0                   # mm [assumed] travel after the wall-end switch trips (D2F overtravel 0.55 min, stopping distance)
+# T-0180: the farthest the cart can ever go past the trip is a hard stop (the track motor's mount on a stop face in the
+# cap), STOP_PAST mm on, set at assembly with a gauge (block "T-0180" below); at the stop the motor's body is still
+# STOP_CLEAR from the cap's inner wall. T-0166 had 1.0 mm of travel after the trip plus GAP 2.0 to the wall: the same 3.0.
+STOP_PAST = 2.5                 # mm [assumed design value] the trip to the hard stop
+STOP_CLEAR = 0.5                # mm [assumed design value] the motor's body to the cap's inner wall with the cart on the hard stop
 HOME_OVER = 3.0                 # mm [assumed] travel left of the well while homing
 MESH_HALF = 2 * RACK_PITCH      # rack wanted each side of the pinion's axis: two teeth
 STUB_TEETH = 22                 # teeth of the rack stub on the cap's base [assumed design value]
@@ -982,18 +986,19 @@ check("0027 pinion on rack at home: axis less two teeth, from the first base's l
       "the tower base needs no rack")
 for n in N_COLS:
     face = n * bin_w
-    pin_far = face - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + TM_XC
-    check(f"0027 pinion on rack at the striker, {n} columns: past the last face (mm)", pin_far + MESH_HALF - face, STUB_L, pin_far + MESH_HALF - face <= STUB_L,
+    pin_far = face - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + TM_XC
+    check(f"0027 pinion on rack at the hard stop, {n} columns: past the last face (mm)", pin_far + MESH_HALF - face, STUB_L, pin_far + MESH_HALF - face <= STUB_L,
           f"on the cap's stub; {STUB_L - (pin_far + MESH_HALF - face):.1f} mm spare")
-    check(f"0027 pinion at the striker, {n} columns, with NO stub on the cap", pin_far - face, 0.0, pin_far - face > 0.0, "runs OFF the rack: reason for the stub")
-cap_need_0027 = TM_X1 - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + GAP + P.ENCLOSURE_SHELL_MM
-check("0027 end cap width needed (mm)", cap_need_0027, CAP_W_0027, cap_need_0027 <= CAP_W_0027 + 1e-9, f"was {P.ENCLOSURE_ENDCAP_MM:.0f}: a HEADLINE change")
+    check(f"0027 pinion at the hard stop, {n} columns, with NO stub on the cap", pin_far - face, 0.0, pin_far - face > 0.0, "runs OFF the rack: reason for the stub")
+cap_need_0027 = TM_X1 - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + STOP_CLEAR + P.ENCLOSURE_SHELL_MM
+check("0027 end cap width needed (mm)", cap_need_0027, CAP_W_0027, cap_need_0027 <= CAP_W_0027 + 1e-9,
+      f"was {P.ENCLOSURE_ENDCAP_MM:.0f}: a HEADLINE change (T-0166). T-0180 keeps 82: the motor stands {STOP_CLEAR} mm off the wall at the hard stop")
 check("0027 end cap: rack stub inside it (mm)", STUB_L, CAP_W_0027 - P.ENCLOSURE_SHELL_MM, STUB_L + GAP <= CAP_W_0027 - P.ENCLOSURE_SHELL_MM)
 check("0027 end cap prints (mm)", CAP_W_0027, 250, CAP_W_0027 <= 250)
 check("0027 tower width needed: unchanged (mm)", tower_need, P.ENCLOSURE_TOWER_MM, tower_need <= P.ENCLOSURE_TOWER_MM, "nothing new rides on the tower side")
 WHEEL_X = 22.5                  # mm [assumed] a wheel's axle from the mast centre along the wall (65 mm plate)
-on_rail = P.PITCH_X_MM / 2 - STRIKER_GAP - SW_OVER - WHEEL_X
-check("0027 cart wheels still on the track rail at the striker: rail left past the axle (mm)", on_rail, 5.0, on_rail >= 5.0, "rails end flush with the last column")
+on_rail = P.PITCH_X_MM / 2 - STRIKER_GAP - STOP_PAST - WHEEL_X
+check("0027 cart wheels still on the track rail at the hard stop: rail left past the axle (mm)", on_rail, 5.0, on_rail >= 5.0, "rails end flush with the last column")
 width_0027 = {n: P.ENCLOSURE_TOWER_MM + n * bin_w + CAP_W_0027 for n in N_COLS}
 travel_0027 = {n: n * bin_w - P.PITCH_X_MM / 2 + well_from_edge for n in N_COLS}
 check("0027 track travel at 3 columns against the twin (mm)", travel_0027[3], P.TRAVEL_X_MM, abs(travel_0027[3] - P.TRAVEL_X_MM) < 0.01)
@@ -1054,12 +1059,21 @@ strut_len = MAST_Y                                         # bin front to the ra
 front_give = shelf_mm_per_n / stiffer_used * CREEP         # the bin fronts with land webs, after creep (as ADR-0027 section 2)
 strut_give = strut_len / ((E_PLA / CREEP) * STRUT_T * STRUT_W)
 frame_give = front_give + strut_give
-check("0027 joint frame: cup height change from its give (um)", vary_0027 * frame_give * arm * 1000, TOUCH_SD * 1000 / 2, vary_0027 * frame_give * arm < TOUCH_SD / 2,
-      f"{front_give * 1000:.1f} um/N bin fronts + {strut_give * 1000:.1f} strut; half of TH-H2. The clip joint and lintel are not in it: B-005")
+# One give rule (T-0180), the one ADR-0016 Amendment 2 already states for the mast (ruling T-0164) and part 11 applies:
+# the part of the give that is the same at every visit (rows, the touch force itself) may use all of TH-H2, because
+# touch calibration takes it out; the part that is noise (the trip-force spread TRIP_SCATTER_N) must stay under half.
+# T-0166 held the whole give to half. ADR-0027 replaces the one 800 mm rail of part 11 with pieces on joint frames,
+# so these two rows are the follower's give as it will be built; part 11's rows stay as the record of the 800 mm rail.
 span_starter = bin_w - (rail_x0 + SOCKET_L / 2)            # tower socket's centre to the first frame
 piece_give = max(bin_w, span_starter) ** 3 / (48 * E_ALU * RAIL_I)
-check("0027 top rail between two supports: cup height change (um)", vary_0027 * (frame_give + piece_give) * arm * 1000, TOUCH_SD * 1000 / 2,
-      vary_0027 * (frame_give + piece_give) * arm < TOUCH_SD / 2, f"longest span {max(bin_w, span_starter):.0f} mm, the same at 2, 3 and 4 columns")
+give_0027 = frame_give + piece_give                        # mm per N at the mast top, mid-span of the longest piece
+rep_0027 = vary_0027 * give_0027 * arm
+scat_0027 = TRIP_SCATTER_N * (TRACK_Y - P.FRONT_ROW_Y_BIN_MM) / GUIDE_H * give_0027 * arm
+check("0027 top rail on joint frames: repeatable cup height change (um)", rep_0027 * 1000, TOUCH_SD * 1000, rep_0027 < TOUCH_SD,
+      f"all of TH-H2 (one rule, T-0164 and T-0180); {vary_0027 * frame_give * arm * 1000:.1f} of it the frame ({front_give * 1000:.1f} um/N bin fronts + "
+      f"{strut_give * 1000:.1f} strut), the rest the piece, longest span {max(bin_w, span_starter):.0f} mm; the same at 2, 3 and 4 columns. Clip joint and lintel not in it: B-005")
+check("0027 top rail on joint frames: scatter at a touch (um)", scat_0027 * 1000, TOUCH_SD * 1000 / 2, scat_0027 < TOUCH_SD / 2,
+      f"{TRIP_SCATTER_N} N of trip-force spread; half of TH-H2, as part 11 and the beam (part 13)")
 RAIL_STARTER, RAIL_ADDON = bin_w * 2 - rail_x0, bin_w     # 543 and 216 mm
 check("0027 rail pieces: starter (mm)", RAIL_STARTER, 543.0, abs(RAIL_STARTER - 543.0) < 0.01)
 
@@ -1083,17 +1097,127 @@ check("0027 cable loop at home: bend left of the moving end (mm)", home_move - b
 check("0027 cable loop at home: bend inside the tower base (mm)", bend_home - LOOP_R - wall_x0, LOOP_MARGIN, bend_home - LOOP_R - wall_x0 >= LOOP_MARGIN)
 slide = {}
 for n in N_COLS + (5,):
-    far_move = n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + LOOP_ARM_X
+    far_move = n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + LOOP_ARM_X
     bend_far = loop_bend_x(far_move)
     slide[n] = far_move - bend_far
     if n in N_COLS:
-        check(f"0027 cable loop at the striker, {n} columns: bend short of the fixed end (mm)", LOOP_FIX_X - bend_far, 0.0, bend_far <= LOOP_FIX_X,
+        check(f"0027 cable loop at the hard stop, {n} columns: bend short of the fixed end (mm)", LOOP_FIX_X - bend_far, 0.0, bend_far <= LOOP_FIX_X,
               f"moving run lying in its lane: {slide[n]:.0f} mm")
     else:
         check("0027 cable loop at 5 columns", LOOP_FIX_X - bend_far, 0.0, bend_far > LOOP_FIX_X, "does NOT reach: one starter serves at most four columns")
-chain_lo = max(LOOP_FIX_X - home_move, (4 * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + SW_OVER + LOOP_ARM_X) - LOOP_FIX_X) + math.pi * LOOP_R
+chain_lo = max(LOOP_FIX_X - home_move, (4 * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + STOP_PAST + LOOP_ARM_X) - LOOP_FIX_X) + math.pi * LOOP_R
 chain_hi = LOOP_FIX_X + home_move + math.pi * LOOP_R - 2 * (wall_x0 + LOOP_MARGIN + LOOP_R)
 check("0027 cable loop: 600 mm chain inside the range that serves 2 to 4 columns (mm)", CHAIN_LEN, chain_hi, chain_lo <= CHAIN_LEN <= chain_hi, f"{chain_lo:.0f} to {chain_hi:.0f}")
+
+# ---- T-0180: the wall-end switch on the cart, the striker in the cap, the hard stop ----------------------------------
+# The switch is register row S-015's D2F hinge-lever switch (part 14's constants). It rides BEHIND the track motor, in
+# the trough keep-out that the cart sweeps along every base (ICD-01 section 6), lever toward the cap; nothing fixed in a
+# base stands there. Case on edge: its 6.5 mm (lever side) along x, its 12.8 mm length up z with the lever's hinge at
+# the top, its 5.8 mm (the mounting holes' axis) along y, two M2 screws along y into a web on the motor's mount, in holes
+# slotted along x. The striker is a printed LEAF standing on the cap base's floor: the lever trips on it, and past the
+# lever's guaranteed overtravel (0.55 mm) the leaf bends instead of the lever. The cart can never go further than the
+# HARD STOP, the motor's mount meeting a stop face on the cap base, STOP_PAST after the trip; the switch is set in its
+# slots at assembly so it trips that far before the stop (a 2.5 mm hex key's shank between mount and stop face).
+# x is from the mast centre (+ toward the cap) for the cart, and in the bin frame for the cap's parts at N columns.
+SW_OF_MAX = 0.25                # N the hinge lever's operating force, at most [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-09, via finding T-0129]
+SW_LEVER_T = 0.3                # mm stainless lever [verified: cad/bought/d2f.py LEVER_T]
+LEVER_YIELD = 205.0             # MPa [assumed] 304 stainless annealed, the softest temper it could be; the sheet names no temper
+WE_DATUM_X = 94.0               # mm [assumed design value] the switch's datum (its holes' centre line) from the mast, nominal
+WE_TRIP_X = WE_DATUM_X + SW_OP  # 100.8: where the lever's tip is when it trips, with the mast where the trip is
+WE_Y = 233.0                    # mm [assumed design value] the case's centre across its 5.8 mm, behind the motor
+WE_TOP_Z = -2.0                 # mm the case's top end, GAP under the bins' plane (it runs under the corridor, not the bins)
+WEB_T = 3.0                     # mm [assumed design value] the mount's web the case is screwed to, in front of it
+M2_HEAD = 1.3                   # mm [assumed] a low M2 head standing behind the case
+SET_TOL = 0.2                   # mm [assumed] setting the trip against the hex key (a click on a meter or QUERY_BUTTON)
+LEAF_SEAT_TOL = 0.3             # mm [assumed] leaf face to stop face, both printed in the cap base: taken up by the slots
+LEAF_T, LEAF_B = 2.0, 8.0       # mm [assumed design value] leaf thickness (along x) and width (along y)
+LEAF_TOP = -10.0                # mm [assumed design value] the leaf's top; it stands from the cap base's floor (z -67)
+E_SPREAD = 0.3                  # [assumed] PLA's modulus taken 30 % either side of E_PLA (printing, temperature, material)
+LAYER_MPA = 20.0                # MPa [assumed] PLA across its layers; the leaf stands up, so it bends across them
+RUN_ON = 0.2                    # mm [assumed] margin on the search's stop for the cart's own spring and a late reading
+MW_STEP = 0.5                   # mm MEASURE_WALL's step: it stops at most this far past the trip [derived: finding T-0169, machine.cfg wall_step]
+MW_SPEED = 40.0                 # mm/s its stepping speed [assumed: machine.cfg stepper_x homing_speed]; travel 200 mm/s (f_xy 12000)
+MW_TRAVEL = 200.0
+WE_WIN = P.WALL_REMAINDER_FAULT_MM   # 10: MEASURE_WALL looks for the trip this far either side of each nominal (ICD-03, T-0169)
+
+hinge_z = WE_TOP_Z - SW_HINGE_IN                           # -3: the lever's hinge, at the case's top end
+tip_z = hinge_z - SW_LEVER_L                               # -13.8: the lever's tip, where it meets the leaf
+case_z = (WE_TOP_Z - SW[0], WE_TOP_Z)                      # -14.8 to -2
+case_y = (WE_Y - SW[2] / 2, WE_Y + SW[2] / 2)              # 230.1 to 235.9
+web_y0 = case_y[0] - WEB_T
+leaf_l = tip_z - FLOOR_Z                                   # 53.2: floor to the lever's tip, the leaf's working length
+leaf_i = LEAF_B * LEAF_T ** 3 / 12
+k_nom = 3 * E_PLA * leaf_i / leaf_l ** 3
+k_lo, k_hi = k_nom * (1 - E_SPREAD), k_nom * (1 + E_SPREAD)
+pre_hi = SW_OF_MAX / k_lo                                  # the leaf's bend before the lever trips, at most
+lever_arm = SW_LEVER_L - (SW[0] / 2 - SW_HINGE_IN)         # 5.4: the tip beyond the plunger, where a bottomed lever bends
+lever_w = SW_LEVER_W * SW_LEVER_T ** 2 / 6
+lever_f_max = LEVER_YIELD * lever_w / lever_arm            # tip force that yields an annealed lever
+stop_f = SW_OF_MAX + k_hi * (STOP_PAST + SET_TOL - SW_OT)  # on the lever with the cart on the hard stop: the leaf's push
+room_lo = STOP_PAST - SET_TOL - pre_hi                     # trip to hard stop, least: set late, and the lever later trips at the leaf's least bend
+slot_need = (-SW_OP_TOL - LEAF_SEAT_TOL, SW_OP_TOL + LEAF_SEAT_TOL + pre_hi)   # where the datum must be able to sit, from WE_DATUM_X
+WE_SLOT = 3.0                   # mm [assumed design value] the holes are slotted this far either way along x
+free_tip = WE_DATUM_X + slot_need[1] + SW_FP               # the lever at rest, the switch set furthest toward the cap
+check("T-0180 wall-end switch: behind the track motor (mm)", case_y[0] - WEB_T - (TM_Y + MOTOR_SQ / 2), GAP, web_y0 - (TM_Y + MOTOR_SQ / 2) >= GAP,
+      f"web y {web_y0:.1f} to {case_y[0]:.1f}, case y {case_y[0]:.1f} to {case_y[1]:.1f}")
+check("T-0180 wall-end switch: behind the track motor with its axis at y 203.62 (T-0189) (mm)", web_y0 - (203.62 + MOTOR_SQ / 2), GAP, web_y0 - (203.62 + MOTOR_SQ / 2) >= GAP,
+      "T-0189 may move the motor 0.62 mm back for full-size teeth; this still fits")
+check("T-0180 wall-end switch: screw heads in front of the base's rear wall (mm)", (depth + clear) - (case_y[1] + M2_HEAD), GAP, (depth + clear) - (case_y[1] + M2_HEAD) >= GAP,
+      "the cart's mast foot comes to 239; the switch is at x +88 to +101, beside it")
+check("T-0180 wall-end switch: under the bins' plane, in the trough keep-out (mm)", -case_z[1], GAP, -case_z[1] >= GAP and case_z[0] > -64.0,
+      f"case z {case_z[0]:.1f} to {case_z[1]:.1f}; ICD-01 section 6: nothing fixed behind y 128 above z -64 in any base")
+check("T-0180 wall-end switch: clear of the drop bracket and the reach motor along the wall (mm)", WE_DATUM_X + slot_need[0] - SW[1] / 2 - (mot_x0 + R11_SQ), GAP,
+      WE_DATUM_X + slot_need[0] - SW[1] / 2 - (mot_x0 + R11_SQ) >= GAP and WE_DATUM_X + slot_need[0] - SW[1] / 2 > PLATE / 2 + GAP,
+      "the reach motor is in the corridor above; the drop bracket ends at +32.5")
+check("T-0180 wall-end switch: free lever inside the retriever's overhang (mm)", free_tip, TM_X1, free_tip <= TM_X1 + 1e-9,
+      f"set furthest toward the cap, lever at its free position (FP up to {SW_FP}); the overhang stays {TM_X1:.1f}")
+check("T-0180 wall-end switch: slots take every setting (mm either way)", max(-slot_need[0], slot_need[1]), WE_SLOT, max(-slot_need[0], slot_need[1]) <= WE_SLOT,
+      f"datum from {WE_DATUM_X + slot_need[0]:.1f} to {WE_DATUM_X + slot_need[1]:.1f}: OP +-{SW_OP_TOL}, the leaf +-{LEAF_SEAT_TOL}, the leaf's bend before the trip 0 to {pre_hi:.2f}")
+check("T-0180 a rigid striker: the lever pushed past its overtravel at the hard stop (mm)", STOP_PAST + SET_TOL, SW_OT, STOP_PAST + SET_TOL > SW_OT,
+      "does NOT hold: reason the striker is a leaf")
+check("T-0180 a rigid striker with the stop at the lever's overtravel: room for the search (mm)", SW_OT - SET_TOL, MW_STEP + RUN_ON, SW_OT - SET_TOL < MW_STEP + RUN_ON,
+      "does NOT hold: the lever alone cannot take the search's 0.5 mm step. Reason for the leaf")
+check("T-0180 leaf: stiff enough to trip the lever without bending past the slots' reach (mm at the trip)", pre_hi, WE_SLOT - SW_OP_TOL - LEAF_SEAT_TOL,
+      pre_hi <= WE_SLOT - SW_OP_TOL - LEAF_SEAT_TOL, f"k {k_lo:.2f} to {k_hi:.2f} N/mm (E +-{E_SPREAD * 100:.0f} %); {LEAF_T} x {LEAF_B} mm, {leaf_l:.1f} mm from the floor to the lever's tip")
+check("T-0180 leaf: force on the lever with the cart on the hard stop (N)", stop_f, lever_f_max / 1.2, stop_f <= lever_f_max / 1.2,
+      f"an annealed lever yields at {lever_f_max:.2f} N at its tip ({lever_arm:.1f} mm past the plunger, {SW_LEVER_W} x {SW_LEVER_T} mm); 1.2 on it")
+leaf_mpa = 6 * stop_f * leaf_l / (LEAF_B * LEAF_T ** 2)
+check("T-0180 leaf: stress at the hard stop, across its layers (MPa)", leaf_mpa, LAYER_MPA / 1.5, leaf_mpa <= LAYER_MPA / 1.5,
+      f"only in a fault; in a search it bends at most {pre_hi + MW_STEP:.2f} mm, {6 * (SW_OF_MAX + k_hi * MW_STEP) * leaf_l / (LEAF_B * LEAF_T ** 2):.1f} MPa")
+check("T-0180 room from the trip to the hard stop, least, against the search's stop (mm)", room_lo, MW_STEP + RUN_ON, room_lo >= MW_STEP + RUN_ON,
+      f"{STOP_PAST} set -{SET_TOL} - the leaf's bend before the trip up to {pre_hi:.2f}; MEASURE_WALL stops within {MW_STEP} + {RUN_ON}. STOP DISTANCE fw must keep: {room_lo - RUN_ON:.2f} mm")
+wall_tol = {n: n * P.SEAM_TOLERANCE_MM + lash_hi + SET_TOL + pre_hi for n in N_COLS}
+for n in N_COLS:
+    face = n * bin_w
+    trip_mast = face - P.PITCH_X_MM / 2 + STRIKER_GAP              # the mast at the trip, bin frame
+    leaf_x0 = trip_mast + WE_TRIP_X                                # the leaf's face (lever side), as set
+    leaf_back = leaf_x0 + LEAF_T + pre_hi + STOP_PAST + SET_TOL - SW_OT   # its back, bent as far as it ever goes
+    inner = face + CAP_W_0027 - P.ENCLOSURE_SHELL_MM
+    check(f"T-0180 leaf at {n} columns: in the cap, bent as far as it goes, short of the cap's wall (mm)", inner - leaf_back, GAP,
+          inner - leaf_back >= GAP and leaf_x0 > face, f"face at x {leaf_x0:.1f} ({leaf_x0 - face:.1f} into the cap), wall at {inner:.0f}")
+    check(f"T-0180 striker at {n} columns: the trip against MEASURE_WALL's window (mm)", wall_tol[n], WE_WIN, wall_tol[n] <= WE_WIN - 5.0,
+          f"{n} seams x {P.SEAM_TOLERANCE_MM} + backlash {lash_hi:.2f} + setting {SET_TOL} + leaf {pre_hi:.2f}; 5 mm of the window to spare")
+    check(f"T-0180 hard stop at {n} columns: motor clear of the cap's wall (mm)", inner - (trip_mast + STOP_PAST + TM_X1), STOP_CLEAR,
+          inner - (trip_mast + STOP_PAST + TM_X1) >= STOP_CLEAR - 1e-9, f"stop face at x {trip_mast + STOP_PAST + TM_X1:.1f}, {STOP_CLEAR} proud of the wall")
+check("T-0180 leaf: clear of the track motor and pinion across y (mm)", LEAF_B and (WE_Y - LEAF_B / 2) - (TM_Y + MOTOR_SQ / 2), GAP,
+      (WE_Y - LEAF_B / 2) - (TM_Y + MOTOR_SQ / 2) >= GAP and WE_Y + LEAF_B / 2 <= depth + clear - GAP, f"leaf y {WE_Y - LEAF_B / 2:.0f} to {WE_Y + LEAF_B / 2:.0f}; the rack stub ends at 194")
+check("T-0180 leaf: covers the lever across y (mm each side)", (LEAF_B - SW_LEVER_W) / 2, 1.5, (LEAF_B - SW_LEVER_W) / 2 >= 1.5)
+check("T-0180 leaf: stands over the lever's tip (mm)", LEAF_TOP - tip_z, 2.0, LEAF_TOP - tip_z >= 2.0 and LEAF_TOP <= -GAP)
+STOP_AREA = 8.0 * 8.0           # mm2 [assumed design value] the mount's bumper on the stop face
+check("T-0180 hard stop: the track motor's stall on the stop face (MPa)", TM_NM / (PIN_R / 1000.0) / STOP_AREA, LAYER_MPA / 4,
+      TM_NM / (PIN_R / 1000.0) / STOP_AREA <= LAYER_MPA / 4, f"{TM_NM / (PIN_R / 1000.0):.0f} N at full current on {STOP_AREA:.0f} mm2; the stop is pushed in compression")
+ke = {v: 0.5 * TRACK_KG * (v / 1000.0) ** 2 * 1000 for v in (MW_SPEED, MW_TRAVEL)}
+check("T-0180 hard stop met at the search's speed: energy (mJ)", ke[MW_SPEED], 5.0, ke[MW_SPEED] <= 5.0, "a dead switch or a missing leaf ends here: a stall, steps lost, so HOME after")
+check("T-0180 hard stop met at travel speed: energy (mJ)", ke[MW_TRAVEL], 5.0, ke[MW_TRAVEL] > 5.0,
+      "does NOT hold: the cart must never run at travel speed where the stop can be (fw, T-0223: an unmeasured wall, a dead switch)")
+
+# the follower's load with the track motor riding the cart (T-0164 left it out)
+tm_guide = TM_KG * g * (TM_Y - TRACK_Y) / GUIDE_H          # the motor stands 38 mm behind the track rail: it tips the mast top back
+guide_0027 = {k: v + tm_guide for k, v in guide_new.items()}
+foll_lo, foll_hi = min(guide_0027.values()) - accel_n, max(guide_0027.values()) + accel_n
+check("T-0180 follower load with the track motor, smallest with acceleration (N, backward)", foll_lo, 0.5, foll_lo > 0.5,
+      f"{foll_lo:.2f} to {foll_hi:.2f} N working (was {min(guide_new.values()) - accel_n:.2f} to {max(guide_new.values()) + accel_n:.2f} without it); +{tm_guide:.2f} N everywhere, so the working change is unchanged")
+check("T-0180 follower load with the track motor against one MR52ZZ's rating", foll_hi, BRG_STATIC_N, foll_hi * 10 <= BRG_STATIC_N)
 
 # what may stand in the trough: nothing. The 24 V jack ADR-0027 put on base 2's rear wall is 38 mm deep.
 JACK_DEPTH = 38.0               # mm [assumed] ADR-0027 section 5
@@ -1114,6 +1238,11 @@ print("widths: tower {:.0f} + N x {:.0f} + cap {:.0f}: ".format(P.ENCLOSURE_TOWE
 print(f"joint frame: {FRAME_Y[1] - FRAME_Y[0]:.0f} x {FRAME_Z[1] - FRAME_Z[0]:.0f} mm L, {STRUT_W:.0f} wide; post {POST_W:.0f} x {POST_T:.0f} buckles at {post_buckle_n(POST_T):.0f} N "
       f"(x{post_buckle_n(POST_T) / post_n:.1f} over {TOP_LOAD_KG:.0f} kg, x{post_buckle_n(POST_T) / ((2.0 + 0.432) * g):.1f} over 2 kg); give {frame_give * 1000:.1f} um/N, "
       f"{vary_0027 * frame_give * arm * 1000:.1f} um at the cup for a working change of {vary_0027:.2f} N")
+print(f"wall-end switch (T-0180): D2F on edge behind the track motor, datum x +{WE_DATUM_X:.1f} from the mast (slotted +-{WE_SLOT}), case y {case_y[0]:.1f} to {case_y[1]:.1f}, "
+      f"z {case_z[0]:.1f} to {case_z[1]:.1f}, lever tip z {tip_z:.1f}, trips at x +{WE_TRIP_X:.1f}; leaf {LEAF_T} x {LEAF_B} mm from the cap floor to z {LEAF_TOP:.0f}, k {k_nom:.2f} N/mm; "
+      f"hard stop {STOP_PAST} mm past the trip (set with a 2.5 mm hex key), lever {stop_f:.2f} N there; MEASURE_WALL must stop within {room_lo - RUN_ON:.2f} mm; "
+      + ", ".join(f"{n} columns: trip at travel {strike_0027[n]:.0f} +-{wall_tol[n]:.1f}, leaf face x {n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + WE_TRIP_X:.1f}" for n in N_COLS))
+print(f"follower load with the track motor riding at y {TM_Y:.0f}: {foll_lo:.2f} to {foll_hi:.2f} N, always backward")
 print(f"cable loop: fixed end x {LOOP_FIX_X:.0f}, radius {LOOP_R}, chain {CHAIN_LEN:.0f} mm (works from {chain_lo:.0f} to {chain_hi:.0f}); bend at home reaches x {bend_home - LOOP_R:.0f}; "
       + "moving run in its lane at the striker: " + ", ".join(f"{n} columns {slide[n]:.0f} mm" for n in N_COLS))
 if fails:
