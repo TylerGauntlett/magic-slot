@@ -11,7 +11,9 @@ keepers, the other covers' pairs and sensing magnets, the trays, the joint conta
 
 Part: Littelfuse 59010-1-T-02-F, 3.0 mm x 9.0 mm, normally open, sensitivity T (10-15 AT), activate distance 4.9 mm
 average with Littelfuse's 57020 actuator [verified: https://datasheet.chipsmall.com/59010-1-S-01-D/223622.pdf,
-59010 datasheet rev. 09/16/16, read 2026-12-09]. Sensing magnet: the covers' own 6 x 3 mm N48 disc (S-041).
+59010 datasheet rev. 09/16/16, read 2026-12-09; the same 4.9 mm "Average" in rev. 02/08/19:
+https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, read 2026-12-10]. Leads
+300 mm, 30 AWG PTFE. $9.629 each at 10, 345 in stock [verified: DigiKey 59010-1-T-02-F-ND, 2026-12-10]. Sensing magnet: the covers' own 6 x 3 mm N48 disc (S-041).
 
 Model. A reed closes on the magnetic potential difference between its two ends: the ampere-turns a coil test gives
 it are exactly that. So every magnet is a cylinder of surface charge +-M on its end faces (as lanes/cad/magnet_pull.py),

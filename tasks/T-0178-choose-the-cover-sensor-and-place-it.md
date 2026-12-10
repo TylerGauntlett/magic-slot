@@ -3,7 +3,7 @@ id: T-0178
 title: Choose the cover sensor and place it on every cover
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -24,12 +24,12 @@ T-0071 settled the pins, the tray inputs, the cable lengths and the cover loop's
 
 ## Acceptance criteria
 
-- [ ] One sensor part and one sensing magnet chosen, with operate and release distance read from the maker's page, price and stock read
-- [ ] A place for the sensor and magnet on each cover (five lids, three back covers; and per add-on column), each shown not to be switched by the holding magnets next to it, with the working
-- [ ] The wire's path from each sensor to the loop, past the keepers, with lengths added to `lanes/elec/scripts/cable_runs.py`
-- [ ] What cad must draw (seats) and what bom must add, as exact figures
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] One sensor part and one sensing magnet chosen, with operate and release distance read from the maker's page, price and stock read
+- [x] A place for the sensor and magnet on each cover (five lids, three back covers; and per add-on column), each shown not to be switched by the holding magnets next to it, with the working
+- [x] The wire's path from each sensor to the loop, past the keepers, with lengths added to `lanes/elec/scripts/cable_runs.py`
+- [x] What cad must draw (seats) and what bom must add, as exact figures
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
