@@ -1,6 +1,6 @@
 # ICD-01: Mechanical — frames, pocket grid, envelopes
 
-Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, by T-0094, 2026-12-06, and by T-0177, 2026-12-09; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
+Status: Draft (T-0023, 2026-12-04; amended by T-0166, 2026-12-05, for ADR-0027, by T-0094, 2026-12-06, by T-0177, 2026-12-09, by T-0180, 2026-12-10, and by T-0198, 2026-12-10; frozen at G2) · Owner lane: `mech` · Consumer lanes: `cad`, `fw`, `sim`, `app`, `elec`, `vision`, `docs`
 
 Drafted by `sys` from ADR-0003, ADR-0012, ADR-0013, ADR-0015, ADR-0016 and findings T-0057 and T-0064. Nothing here
 is measured on hardware. Where those documents disagree, this draft picks one value and
@@ -30,7 +30,7 @@ Conversion `[derived]` from the [assumed] sizes in section 2:
 | --- | --- | --- |
 | X_motion | X_bin + 37 | well centre is 37 mm left of the first bin's edge (ADR-0016) |
 | Y_motion | 155.5 − Y_bin | the head travels from Y_bin 155.5 (10 mm behind the rear-row centre) to 38.5 (10 mm in front of the front-row centre) |
-| Z_motion | b − (100 × (L − 1) + 84.1), for a wall of L levels; b is the underside of the beam band in Z_bin | Z_motion is 0 where the lift's upward home switch trips at the top of the tower (ADR-0020); a level's travel height is 1.0 under the top level's trip, so the top level travels at b = 100 × (L − 1) + 83.1 (section 4) and Z_motion −1.0. Nominal: the switch is set by hand (ADR-0016 Amendment 4, slotted ±1.5) and each level is calibrated |
+| Z_motion | b − (100 × (L − 1) + 84.1), for a wall of L levels; b is the underside of the beam band in Z_bin | Z_motion is 0 where the lift's upward home switch trips at the top of the tower (ADR-0020); a level's travel height is 1.0 under the top level's trip, so the top level travels at b = 100 × (L − 1) + 83.1 (section 4) and Z_motion −1.0. Nominal: the switch is set by hand (ADR-0016 Amendment 4, slotted ±1.5), the tower's stop is set level with column 0's lid (section 4, "The ceiling at home"), and each level is calibrated |
 
 ### 2. Pocket grid
 
@@ -90,7 +90,7 @@ never touched.
 | Input/output bin | The top-left bin | [assumed] twin `ENCLOSED_ROLES` |
 | Feed, retrieved, reject trays | 10, 11, 12 (top level, front row, pocket columns 0 to 2) | [assumed] same; ids [derived] from section 2 |
 | Scratch | 8, 9 (top level, rear row, middle and right: what the twin and the service use until T-0196 moves them). **Decided: one per level, 2 (bottom, rear row, middle) and 8 (top, rear row, middle)**; 9 becomes storage | [assumed] ADR-0016; **decided by T-0094** (conflict 9): one per level takes 4,103 level changes in a first deck pull to 129 and 22.0 h to 18.0 h `[computed from assumed: finding T-0082, seed 0]`. The twin's `ENCLOSED_ROLES` follows in lane `sim` |
-| Photo station | 7 has no floor; the camera bay takes 1 below it | [assumed] twin `STATION_POCKETS`; position not settled (README, conflict 4) |
+| Photo station | **7**, the camera in bay **1** under it (7: column 0, level 1, rear row, left, in the input/output bin, with pocket walls and no floor; the card is photographed **held at travel height** over it; the camera looks up from the bottom-level pocket below) | [decided: ADR-0013 Amendment 1, T-0088]; the twin's `STATION_POCKETS` (README, conflict 4) |
 | Storage | 29 at the MVP (36 − 5 − 2); in general 12 N − 7: 17, 29, 41 pockets at 2, 3, 4 columns | [derived] |
 | Well (level change, park, home) | In the lift tower, X_bin −37 | [assumed] ADR-0016 |
 
@@ -103,13 +103,13 @@ and the camera bay under it), all in bin column 0, so the count reserved does no
 | 2 × 2, the starter | 24 | 7 | 17 | 1,700 | 1,445 | — |
 | **3 × 2, the MVP** | 36 | 7 | **29** | **2,900** | **2,465** | 62 % at 85 % |
 | 4 × 2, starter + 2, the widest (ADR-0027) | 48 | 7 | 41 | 4,100 | 3,485 | met only full |
-| 3 × 3, for the record: growing upward is out of scope (O-5, ADR-0027) | 54 | 7 | 47 | 4,700 | 3,995 | 5 short at 85 % |
+| 3 × 3, for the record: growing upward is out of scope (O-5, ADR-0027) | 54 | 8 (a third scratch pocket, one per level) | 46 | 4,600 | 3,910 | 90 short at 85 % |
 
 **One scratch pocket per level does not change the count**: the wall keeps two scratch pockets, one on each level,
 in place of two on the top. A third scratch pocket (one per level and a spare on top) would cost 100 cards at every
 width: 40 storage pockets and **4,000 cards full, 3,400 at 85 % at four columns**, so R6 would be met full by no margin
 at all. So the budget stays at two. A 3-level wall would need a third scratch pocket to keep one per level (46
-storage, 3,910 at 85 %); its numbering would also need `18 × column` in place of `12 × column` (section 2), which is
+storage, 3,910 at 85 %, the row above; T-0198 brought the row in line with this sentence, it read 47 and 3,995); its numbering would also need `18 × column` in place of `12 × column` (section 2), which is
 one more reason it stays out of scope. RK-25 (capacity) is unchanged by this task: R6 is met at four columns only
 with every pocket full (ADR-0027).
 
@@ -140,13 +140,39 @@ over the wall tops for its own curl and sag. **No clearance grows.** It breaks i
 than 1.5 mm below the lip plane (B-002), the shelf sags more than 1.18 mm after calibration (B-005), or the nut's
 backlash exceeds 0.23 mm (B-002 stage 2). ±2 mm would have left −0.47 mm at the ceiling. The plunge itself ends on
 the switch, so it needs no lift tolerance. The pocket mouth captures a card up to 3.0 mm off centre `[measured in
-CAD: finding T-0057]`.
+CAD: finding T-0057]`. On the top level the ceiling is a lid, which sags under a load put on top: section 5's lid row
+says what that allows.
+
+**The ceiling at home** (T-0198, `python3 lanes/mech/lift_tolerance.py`, which takes the stop distance from
+`lanes/fw/home_overtravel.py`, T-0129: one set of figures for both lanes). `HOME` trips the lift's upward switch twice:
+first wherever the cart is (the lever meets the floor of the bin above, or a lid on the top level), then in the well
+(the lever meets the stop tab under the tower lid). At a trip the band's top is **0.9 mm** under what the lever meets
+(ADR-0016 Amendment 4 D4). Taken from it, worst case `[derived from assumed]`:
+
+| Trip | Set-up | Relief | Stop past the trip | Left (0.1 wanted) | Breaks when |
+| --- | --- | --- | --- | --- | --- |
+| Under a bin above | 0.18 | 0.37: floor not flat 0.10, bin tilted 0.07, floor full against empty 0.15, beam roll 0.05 | 0.20 at 10 mm/s | **0.15** | relief over 0.52, or set-up over 0.33 |
+| Under a lid, nothing on top | 0.18 | 0.27: lid not flat 0.10, tilted 0.08, roll 0.05, own weight 0.05 | 0.20 | **0.25** | a load on the lid's middle over the lid row's figure (section 5) |
+| In the well, under the tower lid | 0.18 | 0.25: tab's top end 0.10 above the lid, lid not flat 0.10, roll 0.05 | 0.20 | **0.27** | — |
+| In the well, the reach drive under **column 0's** lid (x_bin up to +19) | 0.18 | 0.24: tab set against column 0, 0.14; lid not flat 0.10 | 0.20 | **0.28** | the tab not set against column 0: a fixed tab leaves **−0.68** when the tower's stack stands 1.1 mm higher than column 0's (worst case; 0.33 root-sum-square) and closes only up to 0.32 |
+
+- **Set-up, 0.18 mm** (fw assumed 0 to 0.2: confirmed): band 1.9 under the lid judged by a feeler stack 0.05; the 1.0
+  mm feeler 0.02; slot screws as they tighten 0.10; 10 K on the lever's root 0.01, all `[assumed]`. Done **under
+  column 0's top-level lid, from the open side** (ADR-0016 Amendment 4 D4, T-0129).
+- **Relief under a bin, 0.37 mm** replaces fw's assumed 0 to 0.3; fw's worst corner keeps 0.13 mm with it.
+- **None of the lift drive's terms in this section's tolerance applies at home**: the trip is where the lever meets
+  the ceiling, wherever the screw is; zero spread, the offset's touch and the screw's expansion move travel heights
+  from the zero, not the trip. Backlash would add only if the carriage left the nut's lower flank when stopped dead:
+  it decelerates at most 0.96 g (10 mm/s at fw's stiffest mode, 150 Hz), under 1 g; it would above 156 Hz.
+- **The tower's stop is slotted, down only, and set against column 0** (decided by T-0198; ADR-0016 Amendment 4 D4):
+  nothing ties the top of the tower's stack to column 0's, and in the well the reach drive is under column 0's lid
+  while the lever is under the tab. See section 5's stop row.
 
 ### 5. Envelopes
 
 | Part | Must stay inside | Tag |
 | --- | --- | --- |
-| Any printed part | 250 × 250 × 250 mm | CLAUDE.md constraint; CI-enforced (ADR-0004) |
+| Any printed part | 250 × 250 × 250 mm | [assumed] design limit, Tyler's constraint in CLAUDE.md (Bambu Lab A1, 256 mm build volume; design to 250); CI-enforced (ADR-0004) |
 | Outside width | **120 tower + 216 N + 82 cap: 634, 850, 1,066 mm** at N = 2, 3, 4 (the cap was 50: 602, 818, 1,034) | [derived from assumed] T-0166, `section_check.py` "end cap width needed" |
 | Outside depth | **247 mm at the bins** (Y_bin −3 to 244); **250 at a seam post** (each joint frame's post stands 3 mm proud of the back covers, to 247); **251 over the tray lips** (the 4.0 mm lips stand in front of the input/output bin, from −7); **254 lip to post**. The footprint a shelf must hold is 254 | [measured: cad lock, findings T-0067, T-0165]; ADR-0016 Amendments 1 and 4 (was 244: conflict 17) |
 | Outside height | **275 mm** for two levels: 70 base + 2 × 100 + 5 lid; +100 per level | [measured: cad lock, finding T-0124]; ADR-0018 Amendment 1 (was 273 with a 3 mm lid) |
@@ -155,9 +181,13 @@ CAD: finding T-0057]`.
 | Headroom above the wall tops, per level | 59.2 mm: 2.0 gap + 0.3 card + 40.0 head + 15.0 beam band + 1.9 spare | [derived] ADR-0016 |
 | Pick head | At most 40.0 mm from the relaxed cup lip to the underside of the beam; nothing above the 15 mm band | [assumed] ADR-0016 |
 | Pick head, near the cup | When the cup's switch trips, nothing on the head within 14 mm of the cup axis is lower than 5 mm above the cup lip (peel posts included), or calibration cannot touch the lead-in | [derived from assumed] finding T-0098 |
-| Bins | No rail features; sides open above the wall tops over the full depth, so the beam passes from bin to bin | ADR-0016 |
+| Bins | No rail features; sides open above the wall tops over the full depth, so the beam passes from bin to bin | [assumed] ADR-0016 |
+| Land webs (an upper bin's front shelf) | A **3.0 mm web on each land between front pockets** (bin x 72 and 144; not at the bin's ends), from the wall top up into the lintel, Y_bin 0.85 to 16.0. A card carried sideways along the front row would hit them: hence **the carried-card travel rule**, which is ICD-03's (section 4: with the pump on, the track moves and the lift changes level only with the cup at or behind Y_bin 144.75, Y_motion 10.75) | [assumed] ADR-0016 Amendment 1 (finding T-0093); place [derived: `cad/parts/bin_shell.py` `LAND_WEB_X`, `MOUTH_Y`, `LINTEL_Y`] |
+| Beam and head, forward | **Nothing of the beam or the head comes forward of Y_bin 18.5** (front-row centre less the reach's 10 mm and half the head); the lintel and the webs end at 16.0, 2.5 mm short | [derived: `cad/parts/bin_shell.py` `BEAM_TIP_Y`, `LINTEL_Y`; finding T-0093] |
 | Track | Bought 2020 rail in the base, centre Y_bin 165; a second under the lid guides the mast top. **Both in pieces: 543 mm in the starter (X_bin −111 to 432), 216 mm in each add-on, each ending flush with its column's right face**; ends meet on a wedge rib 12 mm long, step ≤ 0.2 mm, gap ≤ 0.3 mm | [assumed] ADR-0027 section 2; B-006 (proposed) measures the step |
-| Photo station | 125 mm clear below the card face (110 to the lens + 15); view cone 143 × 82 mm at the card; card height repeatable within ±2.5 mm | [derived] ADR-0006, ADR-0013 |
+| Photo station | Card face at travel height over pocket 7, **Z_bin 142.8**; camera lens face **Z_bin 30.0** in bay 1, **112.8 mm** under the card; 125 mm clear below the card face (Z_bin 17.8 to 142.8); everything of the station below bay 1's wall top (Z_bin 40.8), clear of the cup's lip at 43.1. Card height repeatable within the lift's ±0.5 mm against ±2.5 asked. The field of view is ICD-06's (section 1) | [derived from assumed] ADR-0013 Amendment 1 (T-0088); ICD-06 section 1 |
+| The lift's stop in the tower | A tab, x_bin −61.7 to −54.9, Y_bin 180 to 195, on an arm from the tower's top rail socket, its underside **at most** in the ceiling plane Z_bin 200: **on two slots that let it come down 1.5 mm and no higher** (Z_bin 200 to 198.5). Set at assembly against column 0 (ADR-0016 Amendment 4 D4): lift held where the switch was set under column 0's top lid, cart into the well, the 1.0 mm feeler on the lever, the tab lowered onto it until the switch trips, tightened. Nothing else over the band in the well stands lower than the tab | [assumed design value] T-0198; budget [derived from assumed: `lanes/mech/lift_tolerance.py`] |
+| Lid, under a load on top | The lift's budget on the top level (travel, and both home trips under a lid) allows, on a 196 mm lid's middle `[derived from assumed: lift_tolerance.py, PLA at 1,500 MPa]`: **5 mm lid 0.51 kg, 6 mm 0.96, 7 mm 1.56, 8 mm 2.33**. The figure ADR-0018 Amendment 1 quotes (2 kg) counted the 1.9 mm without the lift's ±0.5 or home, and **holds only for a lid of 8 mm or more** (one-way plate; a lid carried on its sides too would do better). The quoted load must not exceed the drawn lid's figure here | [derived from assumed] T-0198; the thickness is cad's (T-0188) |
 | Tray | Slides 97 mm out of the front; re-seats within ±0.7 mm (TH-Y1; design target 0.6 mm in total, ±0.3), which holds only if the lead-in passes at 2.0 mm (TH-P14); front-edge droop under 1.5 mm with 100 cards (TH-Y5) | [assumed] ADR-0015, ADR-0016; `lanes/qa/thresholds.md` (conflict 12) |
 | Tube and head cable | 2.0 m; 1.40 m used on a 4 × 3 wall | [derived, loop radii assumed] ADR-0016 |
 
@@ -170,21 +200,44 @@ is drawn yet (`cad`, T-0167). Riding parts are given from the mast centre, + tow
 | --- | --- | --- |
 | Rack, one per base | A curb on the trough floor, Y_bin 180 to tooth tips at **194.0**, Z_bin −67 to −54; teeth on the rear face, module 1, **69 teeth in 216 mm** (pitch 3.1304 mm), pitch line Y_bin 193; ends at each face in the middle of a tooth gap. The tower base has none | [derived] ADR-0027 section 1 |
 | Rack stub, on the end cap's base | 22 teeth (68.9 mm) from the cap's joint face; the pinion is on it whenever the mast is right of the last column's middle pocket | [derived] |
-| Track motor (rides the cart) | StepperOnline 17HS15-1504S1, 42 × 42 × **39** mm, shaft down. Axis X +85.85, Y_bin 203; body X +64.7 to +107.0, Y_bin 181.85 to 224.15, Z_bin −42 to −3; shaft end at −66 | [verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05] size; place [derived] |
+| Track motor (rides the cart) | StepperOnline 17HS15-1504S1, 42 × 42 × **39** mm, shaft down. Axis X +85.85, **Y_bin 203.62** (T-0189: rack pitch line 193 + pinion pitch radius 10 + 0.62 for the backlash below; 203 gives none); body X +64.7 to +107.0, Y_bin 182.47 to 224.77, Z_bin −42 to −3; shaft end at −66 | [verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05] size; place [derived] |
 | Pinion | KHK SS1-20A on that shaft, teeth Z_bin −65 to −55, hub above; 62.61 mm a turn | [verified: https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976, 2026-12-05, via ADR-0027] |
-| Backlash | 0.45 mm drawn in, 0.20 to 0.70 with the centre distance ±0.34 mm; **every pocket is approached from the same side** (without it the placing budget is not met) | [derived from assumed] |
+| Backlash | 0.45 mm drawn in **the centre distance, not the teeth** (rack teeth full size, 20° basic rack `[assumed]`; the axis 0.45 / (2 tan 20°) = 0.62 mm past one pitch radius; pinion tips 0.87 mm off the rack's roots, 0.53 at the closest), 0.20 to 0.70 with the centre distance ±0.34 mm; **every pocket is approached from the same side** (without it the placing budget is not met) | [derived from assumed] |
 | Tooth spacing across a seam | within ±0.15 mm | [assumed] B-006 |
 | Retriever overhang from the mast centre | As section 5 ("Mast and lift carriage"): 76.8 toward the tower; toward the cap 107.0 below Z_bin −2, 62.7 above | [derived] |
 | End cap | **82 mm wide** (was 50; **confirmed by T-0180, not 84**): 107.0 − 36 + 5 (trip) + 2.5 (to the hard stop) + 0.5 (motor to wall there) + 3 shell. Carries the rack stub, the striker leaf and the stop face; no rail, no socket, no wiring but the cover-loop link | [derived from assumed] |
 | Striker and wall-end switch: the count | The switch **trips** 5 mm past the last pocket column (travel 216 N + 6: 438, 654, 870). Column count `N = round((T − 438) / 216) + 2` for a measured travel `T`; a remainder over ±10 mm is a fault. The trip sits within **±2.9, ±3.4, ±3.8 mm** of its nominal at 2, 3, 4 columns (a joint's 0.45 each, backlash 0.70, setting 0.2, the leaf's bend before the trip up to 1.12), inside the ±10 mm window with 5 mm to spare | [assumed] ADR-0027 section 6; tolerance [derived from assumed] |
-| Wall-end switch (rides the cart) | Register row S-015's D2F hinge-lever switch, **behind the track motor**: on edge, lever toward the cap, hinge at the top. Datum (its holes' centre line) X +94.0 from the mast, in holes **slotted ±3.0 along X**; case Y_bin 230.1 to 235.9, Z_bin −14.8 to −2.0; lever tip at Z_bin −13.8, trips at X +100.8, at rest never past X +107.0. Two M2 screws along Y into a 3 mm web (Y_bin 227.1 to 230.1) on the track motor's mount. Its wires follow the motor's leads to the loop arm. It still fits if T-0189 moves the motor's axis to Y_bin 203.62 | [derived from assumed]; switch [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-09, via T-0129]: OP 6.8 ± 1.5, OT ≥ 0.55, FP ≤ 10, OF ≤ 0.25 N |
+| Wall-end switch (rides the cart) | Register row S-015's D2F hinge-lever switch, **behind the track motor**: on edge, lever toward the cap, hinge at the top. Datum (its holes' centre line) X +94.0 from the mast, in holes **slotted ±3.0 along X**; case Y_bin 230.1 to 235.9, Z_bin −14.8 to −2.0; lever tip at Z_bin −13.8, trips at X +100.8, at rest never past X +107.0. Two M2 screws along Y into a 3 mm web (Y_bin 227.1 to 230.1) on the track motor's mount. Its wires follow the motor's leads to the loop arm. 2.33 mm behind the motor's body with its axis at Y_bin 203.62 (T-0189) | [derived from assumed]; switch [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-09, via T-0129]: OP 6.8 ± 1.5, OT ≥ 0.55, FP ≤ 10, OF ≤ 0.25 N |
 | Striker: a leaf | A printed leaf **2.0 mm (X) × 8 mm (Y_bin 229 to 237)** standing from the cap base's floor (Z_bin −67) to Z_bin −10, its face (lever side) **69.8 mm into the cap** from its joint face with the mast at the trip: X_bin 501.8, 717.8, 933.8 at N = 2, 3, 4. It bends 0.22 to 0.41 N/mm at the lever's tip, so the lever trips with the leaf bent at most 1.12 mm and, past the lever's 0.55 mm of overtravel, the leaf bends instead of the lever: at most 1.14 N on the lever at the hard stop (an annealed lever yields at 1.71). Bent as far as it ever goes it is 3.9 mm short of the cap's wall. Nothing else stands in the cap at Y_bin 227 to 239 below Z_bin −2 | [derived from assumed] PLA modulus ±30 % |
 | Hard stop | The track motor's mount (an 8 × 8 mm bumper level with the motor's far side, X +107.0) meets a **stop face on the cap base 0.5 mm proud of its inner wall**, **2.5 mm after the trip**: the furthest the cart can ever go; the motor's body is then 0.5 mm from the wall. At assembly the switch is slid in its slots until it trips with **a 2.5 mm hex key's shank** between bumper and stop face (±0.2). It takes the track motor's 45 N stall; met at the search's 40 mm/s it is a stall and lost steps (`HOME` after), never at travel speed (56 mJ at 200 mm/s) | [derived from assumed] |
 | Stopping distance for `MEASURE_WALL` | **At most 0.98 mm past the trip** (least room 1.18 mm: 2.5 set − 0.2 setting − 1.12 the leaf's bend before the trip, less 0.2 for the cart's spring). The stepped search stops within 0.5 | [derived from assumed] T-0180; fw finding T-0169 |
 | Joint frame, one per column, at its right edge | One printed L, 249 × 205 mm, 20 mm wide (X): a strut in the lids' thickness (Z_bin 200 to 205, Y_bin −2 to 247) hooked into the top bin's front, on a post 20 × 6 mm (Y_bin 241 to 247) standing on the base's rear wall. Its rib in the top slot joins two top rail pieces | [derived from assumed] |
-| Top rail piece of a column | Snapped to its joint frame before the frame goes on; the two are fitted as one piece, left end first under the rib of the frame before it. **It is not in the column when the base is pushed on; only the track rail joins by itself** | T-0166, judgment call |
+| Top rail piece of a column | Snapped to its joint frame before the frame goes on; the two are fitted as one piece, left end first under the rib of the frame before it. **It is not in the column when the base is pushed on; only the track rail joins by itself** | [assumed design value] T-0166, judgment call |
 | Cable loop | Flat on the starter's floor: fixed end X_bin 425, fixed run Y_bin 85 to 100, moving run Y_bin 138 to 153, Z_bin −67 to −50, radius 26.5 mm; one 600 mm chain serves N = 2 to 4. Moving end on an arm at X +44. An add-on base keeps the lane Y_bin 138 to 153 clear | [derived from assumed] ADR-0027 section 4 |
 | Trough keep-out | **Nothing fixed stands in a base behind Y_bin 128 above Z_bin −64, except the rail, its saddles, the rack curb and the loop's lane.** The cart, lift motor and mast foot sweep to 2 mm from the rear wall | [derived] `cad/parts/retriever_envelope.py` |
+
+### 7. Covers (ADR-0018 and its Amendment 1, ADR-0027; T-0198)
+
+What the user lifts off, with the machine powered, to reach a jam or a dropped card (`JAMMED`, `LOOSE`). Covers
+carry only themselves; grooves, ribs and edges locate them, gravity seats them, magnets retain them. Figures as drawn
+today `[measured in CAD: finding T-0124]` unless tagged; T-0188 redraws the lids per column for ADR-0027.
+
+| Cover | Count (MVP) | Rests on | Held by | Sensor (the cover loop, ICD-02 section 6) | Tag |
+| --- | --- | --- | --- | --- | --- |
+| Lid over a bin column | 3 (one per column; **196 mm wide** between joint frames once T-0188 draws ADR-0027) | Front edge on the top bin's front; rear edge on the top rail, on the rib in its top slot | Two 6 × 3 mm N48 magnet pairs at the rear, partners in a keeper in the rail's top slot, 2.1 mm apart: 2.76 N a pair `[assumed: cad model]` | Reed in a pocket in the top bin's lintel, centre (x0 + 176, 8, 198.3); its magnet in the lid's underside at (x0 + 180.5, 8) | plate 5 mm, 332 g (216 mm lid); load: section 5 |
+| Back cover | 3 (one per column, 216 × 200 × 3) | Its foot in the groove along the base's rear wall; 1.0 mm under the lid, whose lip overlaps it 2.5 mm | Two pairs at its head, partners in a keeper in the rail's rear slot | Reed in the rail's rear slot, centre (x0 + 108, 235.6, 190); magnet in the cover's boss at (x0 + 112.5, 240.6, 190) | 159 g; butt joints with a 0.4 mm slit |
+| Tower lid | 1 | The top edges of the tower segment's three walls | Two pairs on a boss, 1.0 mm apart | Reed in a corner boss behind the front wall, 8.5 mm in from the outer face, y 4.5; magnet 4.5 mm further in | 182 g; lifting it does not move the lift's stop (on the shell, section 5) |
+| Cap lid | 1 | The cap segment's three walls | Two pairs, as the tower lid | As the tower lid | 76 g |
+
+- **Taking one off**: straight up (lids) or top edge back, then up (back covers); the lid plate takes 8.8 N, the
+  tower lid 12.1, the cap lid 11.1, a back cover 5.5 at its head, all under the 15 N mark `[derived from assumed:
+  ADR-0018 Amendment 1]`. The machine may stand under a shelf: no cover tilts or hooks.
+- **Reach** through an opening, from the back face: 54, 151 and 196 mm `[derived: lanes/mech/cover_check.py]`.
+- **The loop**: one input (`^PA0`), every cover's reed and every column joint in series; a cover off stops every move
+  (`E_COVER_OPEN`). Reed places and keep-outs (no magnet within 10 mm of a reed's end but its own) are ICD-02
+  section 6's `[derived: lanes/elec/scripts/cover_sensor.py, T-0178]`.
+- **Not allowed**: a magnet or keeper in a face a load passes through (bin fronts, clip joints, rail end seats,
+  saddles); anything proud of a back cover's inner face except at its head (the mast's cable loop passes 1.0 mm away).
 
 ## Verification
 
@@ -195,10 +248,12 @@ is drawn yet (`cad`, T-0167). Riding parts are given from the mast centre, + tow
 
 ## Open in this draft
 
-Photo-station position (conflict 4, T-0088); the base module's internal layout as drawn (T-0089 placed it, T-0183
-draws it); access to a jammed pocket mouth and a card dropped in the corridor (ADR-0018; the covers are not yet
-listed here). Closed since the first draft: Z home (ADR-0020), scratch pockets (one per level, T-0094), depth, tray
-floor and lift tolerance (T-0094). Each is in [`README.md`](README.md).
+The photo station inside the bin is not drawn (T-0217); the twin still uses scratch pockets 8 and 9 (T-0196); the
+lid thickness and the load on top (section 5, T-0188); the Z home lever against the ceiling (T-0228); the bin
+placement tolerance the joints give (proposed by fw, T-0210). Closed since the first draft: Z home (ADR-0020) and its
+ceiling (T-0198), scratch pockets (one per level, T-0094), depth, tray floor and lift tolerance (T-0094), the photo
+station's place (T-0088), the base's layout (drawn by T-0183), the covers (section 7, T-0198). Each is in
+[`README.md`](README.md).
 
 ## Change log
 
@@ -223,3 +278,9 @@ floor and lift tolerance (T-0094). Each is in [`README.md`](README.md).
   a printed leaf, the hard stop 2.5 mm past the trip and `MEASURE_WALL`'s stopping distance (0.98 mm) in section 6 and
   the X row; the cap confirmed at 82 mm; the overhang stated once in section 5 (107.0 below Z_bin −2 on the cap side,
   62.7 above, 76.8 toward the tower).
+- 2026-12-10, T-0198: **the ceiling at home** budgeted at all three trips (section 4); the tower's stop slotted down
+  only and set against column 0 (section 5; a fixed stop fails when the tower's stack stands over 0.32 mm higher than
+  column 0's); what a lid may carry under the lift's budget (section 5: 2 kg needs an 8 mm lid; the drawn 5 mm carries
+  0.51 kg); the covers listed (new section 7); T-0093's land webs and the beam's forward limit (section 5; the travel
+  rule stays in ICD-03); the photo station as ADR-0013 Amendment 1 decided (sections 3 and 5); the 3 × 3 row
+  corrected to 46 pockets and 3,910 cards; three rows tagged.

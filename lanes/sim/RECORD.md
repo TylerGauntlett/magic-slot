@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261210-1827-synth, 2026-12-10).** Merged: T-0195. The end-to-end suite is 124 tests; real Klipper replays 120 of 120 streams and refuses the same 42 commands (seven `E_` names) the twin refuses; an unknown command inside a macro fails the replay; `COVERAGE.md` 78 of 103 after T-0235. Not exercised end to end: `E_REACH_LIMIT`, `E_COVER_OPEN`. The twin has no `wall_columns` (T-0245). No headline changed. Calls C-920 to C-923.
+
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 

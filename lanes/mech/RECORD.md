@@ -3,13 +3,15 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261210-1827-synth, 2026-12-10).** Merged: T-0189. The rack's 0.45 mm backlash (0.20 to 0.70) is taken in the centre distance: the track motor's axis is y 203.62 in ICD-01 section 6, ADR-0027 and `section_check.py`. Lines 12 and 176 of this report still say "y 203" and a follower load of 1.93 to 3.14 N (now 1.94 to 3.15 N): T-0198. No headline changed. Calls C-903 to C-905.
+
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
 > **Status note (T-0180, 2026-12-10, worker; for the synthesizer to keep or fold).** The wall-end switch rides behind the
 > track motor, the striker is a printed leaf that bends once the switch has tripped, and a stop face 2.5 mm further is the
 > furthest the cart can go; **the end cap stays 82 mm (not 84): no headline change.** One give rule for the top rail
-> (repeatable part all of TH-H2, scatter half); the follower carries 1.93 to 3.14 N with the track motor; the overhang
+> (repeatable part all of TH-H2, scatter half); the follower carries 1.94 to 3.15 N with the track motor (axis y 203.62, T-0189); the overhang
 > (76.8 toward the tower; toward the cap 107.0 in the base, 62.7 above) and the 275 mm height are stated once, in ICD-01
 > section 5. ADR-0027 Amendment 2.
 
@@ -173,7 +175,7 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | Pocket positions | 36; 29 for storage after trays, scratch and the photo station | ADR-0013, ADR-0015 |
 | Extra time to change level | about 2.5 s on average; 0.7 s when filing from the feed tray | [derived]; track speed 200 mm/s [assumed] |
 | What carries an upper bin | The front 19 mm of the bin below: a shelf, stiffened by a web on each land between front pockets. A full bin's rear row sits 0.04 mm lower than an empty one's | [derived from assumed PLA]; B-005 measures it |
-| What holds the mast upright | A roller on the mast's cap (two 5 mm ball bearings on a pin) runs in the top rail's slot. It carries 1.93 to 3.14 N, always backward, as built (the NEMA 11 reach and the track motor riding the cart: T-0180); without it the cup's height would change 0.065 mm between rows, with it 0.014 mm on the joint frames (0.016 on the one 800 mm rail drawn today), repeatable and calibrated out (limit all of TH-H2; its scatter, 0.001 mm, under half: ruling T-0164) | [derived from assumed masses and wheel stiffness], ADR-0016 Amendment 2; bearing and pin sizes [verified there] |
+| What holds the mast upright | A roller on the mast's cap (two 5 mm ball bearings on a pin) runs in the top rail's slot. It carries 1.94 to 3.15 N, always backward, as built (the NEMA 11 reach and the track motor riding the cart: T-0180); without it the cup's height would change 0.065 mm between rows, with it 0.014 mm on the joint frames (0.016 on the one 800 mm rail drawn today), repeatable and calibrated out (limit all of TH-H2; its scatter, 0.001 mm, under half: ruling T-0164) | [derived from assumed masses and wheel stiffness], ADR-0016 Amendment 2; bearing and pin sizes [verified there] |
 | What the head runs on | A 150 mm MGN7H steel ball rail with a preloaded (Z1) carriage, hung under a 3/32 × 1-1/4 in steel flat; a 6 mm belt in an L loop round three idlers of two F623ZZ each. Not the plain-bearing PBC MR07 first priced: its 25 to 51 µm of clearance would move the touch height by up to 0.051 mm (T-0164) | price, flat, bearings [verified, ADR-0016 Amendment 3]; the rail's sizes are HIWIN's and its Z1 preload a second seller's: for the priced part `[assumed]`; shim `[assumed]`; that the plain carriage lifts is `[assumed]`, B-002 measures it |
 | How the rails are joined | **ADR-0027:** both rails are in pieces, 543 mm in the starter and 216 mm per added column, each flush with its column; ends meet on a wedge rib, sprung toward the tower's stop. (Drawn today, before ADR-0027: two 800 mm rails in sockets at the tower and the cap.) No rail load passes through a cover | [derived], ADR-0016 Amendment 2; fits `[assumed]` until B-003 |
 | Something heavy on top | **2 kg, anywhere on top, long term** (was "5 kg clears"). At a lid's centre the 5 mm plate sags onto the beam's path at 2.3 kg; on its rear edge the rail sags until the lid rests on the back covers at 3.5 kg. A 7 mm lid would carry about 5 kg at the cost of 2 mm of height, cheapest when the lids are redrawn for ADR-0027 | [derived from assumed PLA stiffness after creep], ADR-0018 Amendment 1, `cover_check.py` reading the drawn lid |

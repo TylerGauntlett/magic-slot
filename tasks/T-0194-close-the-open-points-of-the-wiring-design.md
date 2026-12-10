@@ -3,13 +3,13 @@ id: T-0194
 title: Close the wiring design's open points: fuse part and curve, regulator terminals and stock, small-wire gauge, connector count
 lane: elec
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0019-*.md, docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0194.md]
-claimed_by:
+claimed_by: R-20261210-1748-worker-T-0194
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ ADR-0019 (T-0087, merged partly met) says only what a datasheet or a seller's pa
 
 ## Acceptance criteria
 
-- [ ] Each of the eight points is fixed in ADR-0019 or ICD-02, or answered in the finding with its evidence
-- [ ] Every price and stock figure in ADR-0019 is tagged with the page and the date it was really read, or marked `[assumed]`
-- [ ] `python3 meta/board.py validate` passes; new or changed parts are listed in the finding for bom (T-0102)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Each of the eight points is fixed in ADR-0019 or ICD-02, or answered in the finding with its evidence
+- [x] Every price and stock figure in ADR-0019 is tagged with the page and the date it was really read, or marked `[assumed]`
+- [x] `python3 meta/board.py validate` passes; new or changed parts are listed in the finding for bom (T-0102)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

@@ -3,13 +3,13 @@ id: T-0193
 title: Match an exact reading against a catalogued name-only card's candidates, and soak with a wrong best guess
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0193.md]
-claimed_by:
+claimed_by: R-20261210-1725-worker-T-0193
 ---
 
 ## Goal

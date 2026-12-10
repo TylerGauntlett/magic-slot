@@ -32,7 +32,10 @@ PLATE = 65.0                    # [assumed] gantry plate width, ADR-0003
 WHEEL_OD, WHEEL_OFF = 23.9, 9.6 # [assumed] V-wheel diameter and centre distance from the rail face
 GAP = 2.0                       # [assumed] smallest gap allowed between two things that pass each other
 E_STEEL, E_PLA = 200_000, 3_000 # MPa [assumed] textbook values
-HEAD_KG = 0.15                  # [assumed] ADR-0003: head carriage, cup, hose
+HEAD_KG = 0.15                  # [assumed] ADR-0003: head carriage, cup, hose. Kept for parts 3 to 12, the record of the decisions taken on
+                                # it; the machine as drawn uses HEAD_DRAWN_KG (part 13, the T-0180 follower block, "11 as drawn")
+HEAD_DRAWN_KG = 0.027           # [measured in CAD: cad/parts/pick_head.py, finding T-0060] the drawn head with every bought part on it,
+                                # without the MGN7H carriage (RG_BLOCK_KG, 15 g); T-0203 puts it into parts 11 and 13
 SPRING_RATE = 0.06              # N/mm [verified: RS 821-251 page, 2026-12-01, by T-0054]
 SPRING_FITTED = 24.1            # mm compression when the tray is shut: 34.1 free - 10 fitted [verified free length; fitted assumed]
 FRICTION = 0.3                  # [assumed] printed tray on printed runners
@@ -505,7 +508,7 @@ check("reach: the old stack with the 1/8 in flat and an 8.0 mm rail (T-0055)", R
       "does NOT fit: passed before only by reading 0.31 in as 7.87 mm. Reason for the 3/32 in flat")
 # a touch pushes the cup up by TOUCH_N; the head and carriage weigh w_head. With running clearance the carriage crosses it
 # when the push nears the weight, so where it ends up at the trip is not repeatable. Preload has no clearance to cross.
-w_hang = (HEAD_KG + RG_BLOCK_KG) * g
+w_hang = (HEAD_DRAWN_KG + RG_BLOCK_KG) * g                       # T-0203: the drawn head, 0.41 N (was 1.62 N with 150 g)
 check("reach: carriage play crossed at a touch, preloaded ball carriage (um)", RG_PLAY * 1000 + TOUCH_N / RG_K_Z1, TOUCH_SD * 1000 / 2,
       RG_PLAY * 1000 + TOUCH_N / RG_K_Z1 <= TOUCH_SD * 1000 / 2, f"Z1, {RG_K_Z1:.0f} N/um: {TOUCH_N / RG_K_Z1 * 1000:.0f} nm at {TOUCH_N} N")
 check("reach: the same with the PBC MR07 plain carriage hung upside down (um)", PBC_PLAY[1] * 1000, TOUCH_SD * 1000,
@@ -530,7 +533,7 @@ EI_HI = E_STEEL * (i_flat + a_flat * (FLAT_T / 2 - zc) ** 2 + i_rail + a_rail * 
 L_FREE = ROOT_Y0 - BEAM_TIP_Y                                    # 161.5
 flat_kg = FLAT_W * FLAT_T * (FLAT_Y1 - FLAT_Y0) * 7.85e-6
 q = (FLAT_W * FLAT_T * 7.85e-3 + RG_RAIL_G_MM * RG_RAIL_L / L_FREE) * g / 1000       # N/mm along the free length
-w_head = (HEAD_KG + RG_BLOCK_KG) * g
+w_head = (HEAD_DRAWN_KG + RG_BLOCK_KG) * g                       # T-0203: the drawn head and the carriage, 42 g
 
 
 def beam_drop(y_load, y_at, ei, k_root, load=w_head):
@@ -582,7 +585,7 @@ check("reach drive: pulley clear of the cap socket's shortened front web at the 
       WEB_CAP_X0 - x_last >= GAP, f"web from x {WEB_CAP_X0:.0f} (was 655): needs Amendment 3")
 wrap_teeth = 16 * 175 / 360
 check("reach drive: teeth in mesh on the 16T pulley (about 175 degrees of wrap)", wrap_teeth, 6, wrap_teeth >= 6)
-need_nm = (RAIL_DRAG_N + (HEAD_KG + RG_BLOCK_KG) * REACH_ACCEL / 1000.0) * PULLEY_PD / 2 / 1000
+need_nm = (RAIL_DRAG_N + (HEAD_DRAWN_KG + RG_BLOCK_KG) * REACH_ACCEL / 1000.0) * PULLEY_PD / 2 / 1000
 check("reach drive: torque margin at speed", R11_NM * SPEED_TORQUE / need_nm, 3.0, R11_NM * SPEED_TORQUE / need_nm >= 3.0,
       f"needs {need_nm * 1000:.1f} N mm")
 rot_dist = 16 * 2.0
@@ -635,16 +638,104 @@ check("idler: belt load against one F623ZZ's static rating", idl_load, IDL_STATI
 
 # what the new parts do to the top guide force (Amendment 2) and the head-plus-beam budget
 beam_kg_new = flat_kg + RG_RAIL_G_MM * RG_RAIL_L / 1000 + 0.03            # + belt, idlers, clamp [assumed]
-check("reach: head plus beam under 1.1 kg (Amendment 2)", HEAD_KG + RG_BLOCK_KG + beam_kg_new, 1.1, HEAD_KG + RG_BLOCK_KG + beam_kg_new < 1.1)
+check("reach: head plus beam under 1.1 kg (Amendment 2)", HEAD_DRAWN_KG + RG_BLOCK_KG + beam_kg_new, 1.1, HEAD_DRAWN_KG + RG_BLOCK_KG + beam_kg_new < 1.1)
 mast_new = (MAST_GROUP_KG - MOTOR_KG + R11_KG) * g                       # the reach motor drops from 0.39 to 0.19 kg
 guide_new = {}
 for label, head_y, touch in (("rear", P.REAR_ROW_Y_BIN_MM, 0.0), ("front", P.FRONT_ROW_Y_BIN_MM, 0.0),
                              ("front touch", P.FRONT_ROW_Y_BIN_MM, TOUCH_N), ("rear touch", P.REAR_ROW_Y_BIN_MM, TOUCH_N)):
     moment = mast_new * (MAST_Y - TRACK_Y) - w_head * (TRACK_Y - head_y) - beam_kg_new * g * (TRACK_Y - beam_y) + touch * (TRACK_Y - head_y)
     guide_new[label] = moment / GUIDE_H
-g_lo_new = min(guide_new.values()) - accel_n
+accel_drawn = (HEAD_DRAWN_KG + RG_BLOCK_KG) * REACH_ACCEL / 1000.0 * beam_h / GUIDE_H   # T-0203: the drawn head and carriage starting or stopping
+g_lo_new = min(guide_new.values()) - accel_drawn
 check("top guide force with the NEMA 11 and the new beam, smallest with acceleration (N, backward)", g_lo_new, 0.5, g_lo_new > 0.5,
       "the roller stays on the rear lip (Amendment 2, B2)")
+
+# ---- T-0203: the reach as drawn by T-0168 against Amendment 3 ---------------------------------------------------------
+# (a) The tip idler. T-0168 drew it where TIP puts it, by its flange; the belt round it reaches 0.38 mm in front of the
+# beam-tip line. Accepted (T-0203): it is 2.1 mm behind the lintel, which is what the line protects. Moving TIP to the
+# alternative below costs one constant here, a rebuild of beam_root.py and its lock entries.
+LUG_Y0 = 7.0                    # mm [assumed design value, cad/parts/pick_head.py LUG_Y] belt clamp's front, head frame, from the cup
+belt_front = TIP[1] - off - BELT_T / 2                              # 18.12
+TIP_ALT = (TIP[0], BEAM_TIP_Y + off + BELT_T / 2 + 0.25)            # 25.13: belt and flange both behind the line
+clamp_margin = lambda tip_y: cup_y0 + LUG_Y0 - (tip_y + fl_r)       # noqa: E731  pick_head.py "clamp_behind_tip_idler_mm"
+check("T-0203 tip idler: belt round it in front of the beam-tip line, accepted (mm)", BEAM_TIP_Y - belt_front, 0.5, BEAM_TIP_Y - belt_front <= 0.5,
+      f"the belt's back at y {belt_front:.2f}; cad's beam band envelope already starts there (T-0168)")
+check("T-0203 tip idler: belt round it behind the lintel's back (mm)", belt_front - LINTEL_Y, GAP, belt_front - LINTEL_Y >= GAP - 1e-9,
+      f"lintel to y {LINTEL_Y}; if this ever fails, TIP goes to y {TIP_ALT[1]:.2f}")
+check("T-0203 tip idler at y 25.13 instead: head clamp's margin (mm)", clamp_margin(TIP_ALT[1]), GAP, clamp_margin(TIP_ALT[1]) >= GAP,
+      f"{clamp_margin(TIP[1]):.2f} as drawn, {clamp_margin(TIP_ALT[1]):.2f} moved: the move is free for the head; only cad's rebuild costs")
+# (b) What keeps the idlers on their pins. Nothing may go below b (the head passes under the tip idler), so a clip or a
+# pin's head under the idler does not fit; the belt itself fills the 6.0 mm channel between the flanges and is held in
+# height by the pulley's flanges, so in service an idler cannot walk down its pin. For assembly and a slack belt the inner
+# races are fixed to the pin with a drop of cylindrical retaining compound; the inner corner idler is also under the flat.
+CLIP_T = 0.6                    # mm [assumed] an E-clip for a 3 mm shaft (DIN 6799 size 2.3), not looked up
+check("T-0203 tip idler: room below b for a clip or a pin's head (mm)", idl_z0, CLIP_T, idl_z0 < CLIP_T,
+      "does NOT fit: reason the races are bonded to the pin")
+check("T-0203 idlers: the belt fills the channel between the flanges (mm of play)", (ch[1] - ch[0]) - BELT_W, 0.5, (ch[1] - ch[0]) - BELT_W <= 0.5,
+      "the belt holds each idler in height in service; retaining compound holds it at assembly")
+
+# (c) The lift plate against the cart plate. The 65 mm plate, its top at b - 10 (T-0168), comes down to z -33.2 at the
+# lowest pick; the cart plate envelope is z -8 to -2 from y 133 to the mast's back. The cart cannot reach the mast
+# above the carriage's lowest point: the lift plate is in front of the mast, the wheels on both its sides and the back
+# cover 2 mm behind it. So the bridge leaves the carriage's path: the cart plate ends 2 mm in front of the lift plate;
+# a web hangs from its rear edge to the foot in the trough; the foot runs back under the carriage's lowest point and
+# holds the mast's lower end in a socket. Behind y 208 nothing of the cart is above the socket within x +-34.5.
+LIFT_PLATE_TOP = -10.0          # mm [assumed design value] the lift plate's top below b: T-0168 (Amendment 3 said at most b - 2)
+LIFT_PLATE_Y0 = MAST_Y - RAIL / 2 - 3.0 - 6.0                       # 210: the plate's front face (3 mm spacers, 6 mm plate, part 4)
+LIFT_WHEEL_Z0 = -(MOTOR_LEN + 10.0)                                 # -58: the lift wheels' envelope bottom from b (cad retriever_envelope.py)
+CART_PLATE_Z = (-8.0, -2.0)     # [derived: cad/parts/retriever_envelope.py CART_Z] 3 mm over the track rail's top (-11), 6 mm thick
+TRACK_WHEEL_Y1 = TRACK_Y + RAIL / 2 + WHEEL_OFF + WHEEL_OD / 2      # 196.55: the rear track wheels' back
+MAST_FOOT_Z = -trough + 3.0                                         # -64
+lift_low = b_low + LIFT_PLATE_TOP - PLATE                           # -33.2
+wheels_low = b_low + LIFT_WHEEL_Z0                                  # -16.2
+BRIDGE_WEB_Y = (TRACK_WHEEL_Y1 + GAP, LIFT_PLATE_Y0 - GAP)         # 198.55 to 208: the web, and where the cart plate ends
+BRIDGE_X = (-PLATE / 2, PLATE / 2)                                  # the web as wide as the cart plate
+FOOT_TOP = lift_low - GAP                                           # -35.2: the foot's top behind the web
+WINDOW_HALF = PLATE / 2 + GAP                                       # 34.5: no cart part above FOOT_TOP behind y 208 within this
+check("T-0203 cart plate as one envelope, against the lift plate at the lowest pick (mm)", lift_low - CART_PLATE_Z[1], GAP, lift_low - CART_PLATE_Z[1] < GAP,
+      f"does NOT hold: the plate reaches z {lift_low:.1f} through the cart plate's z {CART_PLATE_Z[0]:.0f} to {CART_PLATE_Z[1]:.0f} at y {LIFT_PLATE_Y0:.0f} to 216 (T-0168). Reason for the bridge below")
+check("T-0203 cart bridge: cart plate's rear edge and web in front of the lift plate (mm)", LIFT_PLATE_Y0 - BRIDGE_WEB_Y[1], GAP, LIFT_PLATE_Y0 - BRIDGE_WEB_Y[1] >= GAP - 1e-9)
+check("T-0203 cart bridge: web behind the rear track wheels (mm)", BRIDGE_WEB_Y[0] - TRACK_WHEEL_Y1, GAP, BRIDGE_WEB_Y[0] - TRACK_WHEEL_Y1 >= GAP - 1e-9)
+check("T-0203 cart bridge: web thickness (mm)", BRIDGE_WEB_Y[1] - BRIDGE_WEB_Y[0], 6.0, BRIDGE_WEB_Y[1] - BRIDGE_WEB_Y[0] >= 6.0, "at least the cart plate's 6 mm")
+check("T-0203 cart bridge: lift plate over the foot at the lowest pick (mm)", lift_low - FOOT_TOP, GAP, lift_low - FOOT_TOP >= GAP - 1e-9)
+check("T-0203 cart bridge: lift wheels over the foot at the lowest pick (mm)", wheels_low - FOOT_TOP, GAP, wheels_low - FOOT_TOP >= GAP)
+check("T-0203 cart bridge: the mast's lower end held in the foot (mm)", FOOT_TOP - MAST_FOOT_Z, RAIL, FOOT_TOP - MAST_FOOT_Z >= RAIL,
+      f"z {MAST_FOOT_Z:.0f} to {FOOT_TOP:.1f}; at least one section's width [assumed rule], plus the M5 into the column's end bore")
+check("T-0203 cart bridge: root block over the cart plate at the lowest pick (mm)", b_low - 30.0 - CART_PLATE_Z[1], GAP, b_low - 30.0 - CART_PLATE_Z[1] >= GAP,
+      "the root block (underside b - 30, cad beam_root.py ROOT_Z0) is the lowest thing in front of y 210")
+check("T-0203 cart bridge: reach motor beside the cart plate and web (mm, x)", mot_x0 - BRIDGE_X[1], GAP, mot_x0 - BRIDGE_X[1] >= GAP - 1e-9,
+      f"it comes down to z {mot_bottom:.1f}, beside them; the track motor's mount passes under it (ADR-0027: z -46 to -42)")
+check("T-0203 cart bridge: the window's edge on the tower side is the lift motor's side (mm, x)", -WINDOW_HALF - (-half + MOTOR_SQ), 0.0,
+      abs(-WINDOW_HALF - (-half + MOTOR_SQ)) < 0.05, "cart parts both; nothing of the cart is added between them")
+
+# (d) Where the reach motor's mount sits. The NEMA 11's face holes are on top, round the pilot, under the pulley's hub. A
+# 4 mm plate lies on the face; it reaches toward the mast in front of the lift plate (which stands to b - 10 at x <= 32.5)
+# and laps onto an extension of the root block (x 28 to 32.5), so the belt's pull closes through one printed assembly:
+# pulley, motor, mount, root block, corner idlers. Screws countersunk: the top level leaves no room for heads.
+MOUNT_T = 4.0                   # mm [assumed design value] printed PETG plate
+MOUNT_LAP = (28.0, 32.5, 196.0, LIFT_PLATE_Y0 - 0.5)   # mm [assumed design value] x0, x1, y0, y1 of the lap on the root block's extension
+                                # (x 28 is the drawn block's side, beam_root.py ROOT_X; y 196 its front)
+R11_HOLE = 23.0                 # mm [assumed: cad/bought/nema11.py] M2.5 face holes on a 23 mm square
+R11_PILOT_D = 22.0              # mm [assumed: cad/bought/nema11.py] pilot boss on the face
+HEAD_M25_SHCS = 2.5             # mm [assumed] ISO 4762 M2.5 socket head height
+HUB_BOTTOM = 1.0 - 1.0 - 3.0    # b - 3: teeth from b + 1, flange 1 and hub 3 mm under them [assumed: cad/bought/gt2_16t.py]
+mount_top = R11_FACE + MOUNT_T                                      # b - 8
+check("T-0203 reach motor mount: plate's top under the sockets' ledge, top level (mm)", (RAIL_Z0 - 2.0) - (face_top + MOUNT_T), GAP,
+      (RAIL_Z0 - 2.0) - (face_top + MOUNT_T) >= GAP - 1e-9, f"2.9 of the face's 6.9; the motor reaches under the cap socket at the last column")
+check("T-0203 reach motor mount: a socket-head M2.5 on it, under the ledge (mm)", (RAIL_Z0 - 2.0) - (face_top + MOUNT_T + HEAD_M25_SHCS), GAP,
+      (RAIL_Z0 - 2.0) - (face_top + MOUNT_T + HEAD_M25_SHCS) < GAP, "does NOT fit: reason every mount screw is countersunk, flush")
+check("T-0203 reach motor mount: under the pulley's hub (mm)", HUB_BOTTOM - mount_top, GAP, HUB_BOTTOM - mount_top >= GAP - 1e-9)
+check("T-0203 reach motor mount: the lap in front of the lift plate's face (mm, y)", LIFT_PLATE_Y0 - MOUNT_LAP[3], 0.0, LIFT_PLATE_Y0 - MOUNT_LAP[3] > 0.0,
+      f"the plate stands to b{LIFT_PLATE_TOP:+.0f} and the mount is b{R11_FACE:+.0f} to b{mount_top:+.0f}: they share height, so the lap stays in front of it")
+check("T-0203 reach motor mount: root block's extension beside the motor (mm, x)", mot_x0 - MOUNT_LAP[1], GAP, mot_x0 - MOUNT_LAP[1] >= GAP - 1e-9)
+check("T-0203 reach motor mount: lap clear of the outer corner idler's pin (mm, x)", MOUNT_LAP[0] - (C_OUT[0] + IDL_BORE / 2), 0.5,
+      MOUNT_LAP[0] - (C_OUT[0] + IDL_BORE / 2) >= 0.5, "the corner pins end at b - 8, the lap's top")
+mount_mpa = 2 * BELT_TENSION_N * ((1.0 + BELT_W / 2) - (R11_FACE + MOUNT_T / 2)) / (R11_SQ * MOUNT_T ** 2 / 6)
+check("T-0203 reach motor mount: bending where it leaves the lap, both strands' pull (MPa)", mount_mpa, 10.0, mount_mpa <= 10.0,
+      f"{2 * BELT_TENSION_N:.0f} N at b + 4, {1.0 + BELT_W / 2 - (R11_FACE + MOUNT_T / 2):.0f} mm over the plate's middle, across the face's {R11_SQ} mm; PLA or PETG, sustained [assumed limit]")
+mount_holes = [(round(mot_xc + sx * R11_HOLE / 2, 2), round(mot_yc + sy * R11_HOLE / 2, 2)) for sx in (-1, 1) for sy in (-1, 1)]
+check("T-0203 reach motor mount: a face hole's edge distance to the plate's edge (mm)", R11_SQ / 2 - R11_HOLE / 2 - 2.7 / 2, 1.0,
+      R11_SQ / 2 - R11_HOLE / 2 - 2.7 / 2 >= 1.0, "M2.5 clearance 2.7 [assumed]")
 
 print()
 for name, value, limit, verdict, note in rows[_rows_13:]:
@@ -658,7 +749,15 @@ print(f"droop, head at the front row: cup {droop_cup:.3f} mm, beam tip {droop_ti
       f"front-row touch of {TOUCH_N} N lifts the cup {up_touch * 1000:.0f} um; rows differ by {(droop_cup - droop_rear) * 1000:.0f} um (taken out by touch calibration)")
 print(f"reach drive: NEMA 11 at x +{mot_xc:.1f}, y {mot_yc:.1f}, face b{R11_FACE:+.0f}; 16T pulley to y {pul_y1:.1f} ({MAST_Y - RAIL / 2 - pul_y1:.1f} mm from the top rail); "
       f"rotation_distance {rot_dist:.0f}; torque need {need_nm * 1000:.1f} N mm of {R11_NM * 1000:.0f}; motor bottom at z {mot_bottom:.1f} at the lowest pick")
-print(f"top guide force with it: {min(guide_new.values()):.2f} to {max(guide_new.values()):.2f} N (was {g_lo:.2f} to {g_hi:.2f}); head plus beam {HEAD_KG + RG_BLOCK_KG + beam_kg_new:.2f} kg")
+print(f"top guide force with it: {min(guide_new.values()):.2f} to {max(guide_new.values()):.2f} N (was {g_lo:.2f} to {g_hi:.2f}); head plus beam {HEAD_DRAWN_KG + RG_BLOCK_KG + beam_kg_new:.2f} kg")
+print(f"T-0203 cart bridge: cart plate x {BRIDGE_X[0]} to {BRIDGE_X[1]}, y {TRACK_Y - RAIL / 2 - WHEEL_OFF - WHEEL_OD / 2:.2f} to {BRIDGE_WEB_Y[1]:.1f}, z {CART_PLATE_Z[0]:.0f} to {CART_PLATE_Z[1]:.0f}; "
+      f"web y {BRIDGE_WEB_Y[0]:.2f} to {BRIDGE_WEB_Y[1]:.1f}, z {MAST_FOOT_Z:.0f} to {CART_PLATE_Z[0]:.0f}; foot y {BRIDGE_WEB_Y[0]:.2f} to {MAST_Y + RAIL / 2:.0f}, z {MAST_FOOT_Z:.0f} to {FOOT_TOP:.1f}, "
+      f"holding the mast's lowest {FOOT_TOP - MAST_FOOT_Z:.1f} mm; nothing of the cart above z {FOOT_TOP:.1f} behind y {BRIDGE_WEB_Y[1]:.0f} within x +-{WINDOW_HALF}; lift plate down to z {lift_low:.1f}")
+print(f"T-0203 reach motor mount: {MOUNT_T} mm plate on the NEMA 11's face, b{R11_FACE:+.0f} to b{mount_top:+.0f}; outline x {MOUNT_LAP[0]} to {mot_x0 + R11_SQ:.1f}, "
+      f"y {mot_yc - R11_SQ / 2:.1f} to {mot_yc + R11_SQ / 2:.1f} for x >= {MOUNT_LAP[1]}, y {MOUNT_LAP[2]:.0f} to {MOUNT_LAP[3]:.1f} for x < {MOUNT_LAP[1]}; pilot hole {R11_PILOT_D + 0.2:.1f} at ({mot_xc:.1f}, {mot_yc:.1f}); "
+      f"M2.5 countersunk at {mount_holes}; lap on the root block extended to x {MOUNT_LAP[1]} (z b-30 to b-12), 2 x M3 countersunk at x {sum(MOUNT_LAP[:2]) / 2:.2f}, y 199.5 and 206.5")
+print(f"T-0203 tip idler: drawn at y {TIP[1]:.2f}, belt to y {belt_front:.2f} ({BEAM_TIP_Y - belt_front:.2f} past the tip line, {belt_front - LINTEL_Y:.2f} from the lintel), accepted; "
+      f"races fixed to the pins with retaining compound")
 
 # ---- T-0069 (Amendment 4), re-placed by T-0165: what holds a tray shut and tells the service it is shut; the lift's home switch
 # Frame: the input/output bin's own (cad/parts/bin_shell.py): x across the bin, y from the front of the pocket block
@@ -939,7 +1038,11 @@ RACK_TIP_Y = 194.0              # mm [assumed design value] tooth tips, on the c
 CURB_Y0 = 180.0                 # mm [assumed design value] the curb's front face
 CURB_TOP = FLOOR_Z + FLOOR_GAP + PIN_FACE + 2.0           # -54: curb 13 mm high; teeth from the floor to the top, 12 mm for a 10 mm pinion
 PITCH_LINE_Y = RACK_TIP_Y - MODULE                        # 193
-TM_Y = PITCH_LINE_Y + PIN_R                               # 203: the motor's and pinion's axis
+PRESSURE_DEG = 20.0             # degrees: standard basic rack, the KHK SS series' form [assumed] (cad draws the rack to it, T-0167)
+BACKLASH_NOM = 0.45             # mm [assumed design value] drawn into the centre distance; was "about 0.25" in ADR-0027
+TM_Y0 = PITCH_LINE_Y + PIN_R                              # 203: the axis for full-size teeth with NO backlash (ICD-01's figure before T-0189)
+CENTRE_OPEN = BACKLASH_NOM / (2 * math.tan(math.radians(PRESSURE_DEG)))   # 0.62: the centre distance opened to give that backlash
+TM_Y = TM_Y0 + CENTRE_OPEN                                # 203.62: the motor's and pinion's axis (T-0189; cad/parts/_rack.py AXIS_Y_FOR_BACKLASH)
 TM_X0 = mot_x0 + R11_SQ + GAP                             # 64.7: the motor's near side, 2 mm past the reach motor (Amendment 3)
 TM_XC = TM_X0 + MOTOR_SQ / 2                              # 85.85: axis, from the mast centre
 TM_X1 = TM_X0 + MOTOR_SQ                                  # 107.0: the retriever's new overhang on the cap side (was 76.8)
@@ -952,7 +1055,12 @@ check("0027 track motor: body + shaft upright under the bins (mm)", TM_LEN + TM_
       f"17HS15-1504S1; top at z {TM_TOP_Z:.0f}, {-TM_TOP_Z:.0f} mm under the bins")
 check("0027 track motor: S-026 (48 mm) upright under the bins", MOTOR_LEN + TM_SHAFT, under_bins, MOTOR_LEN + TM_SHAFT > under_bins,
       "does NOT fit, on any side of the mast: reason the track motor is the 39 mm one")
-axis_y_max = LIFT_MOTOR_Y[0] - GAP + PIN_R - MODULE       # 203.35: furthest back the axis can be with the rack clear of the lift motor
+# The lift motor bounds the RACK, which is fixed (tips at y 194.35 or less), not the riding axis: the axis is the rack's
+# pitch line + the pitch radius + the backlash's opening. ADR-0027 Amendment 1 wrote this bound as "axis 203.35 or less"
+# with no backlash; T-0189 restates it on the rack. Furthest back the axis could be, at this backlash:
+axis_y_max = LIFT_MOTOR_Y[0] - GAP - MODULE + PIN_R + CENTRE_OPEN   # 203.97
+check("0027 track motor's axis: inside the bound the lift motor sets on the rack (mm)", axis_y_max - TM_Y, 0.0, axis_y_max - TM_Y >= -1e-9,
+      f"axis y {TM_Y:.2f}; rack tips at {RACK_TIP_Y:.0f} may go back to {LIFT_MOTOR_Y[0] - GAP:.2f}")
 check("0027 track motor: could its body stand wholly in the corridor (front face behind y 194)", axis_y_max - MOTOR_SQ / 2, depth, axis_y_max - MOTOR_SQ / 2 < depth,
       "does NOT: any NEMA 17 on this pinion reaches under the bins, so its height is limited there. Growing the cap alone (ADR-0027 clause 5) could not fix S-026")
 check("0027 track motor: room under the reach motor at the lowest pick (mm)", mot_bottom - GAP - TM_TIP_Z, TM_LEN + TM_SHAFT, mot_bottom - GAP - TM_TIP_Z < TM_LEN + TM_SHAFT,
@@ -960,7 +1068,7 @@ check("0027 track motor: room under the reach motor at the lowest pick (mm)", mo
 check("0027 track motor: clear of the reach motor along the wall (mm)", TM_X0 - (mot_x0 + R11_SQ), GAP, TM_X0 - (mot_x0 + R11_SQ) >= GAP - 1e-9)
 check("0027 track motor: clear of the track rail's saddles (mm)", TM_Y - MOTOR_SQ / 2 - SADDLE_Y1, GAP, TM_Y - MOTOR_SQ / 2 - SADDLE_Y1 >= GAP)
 check("0027 track motor: clear of the back cover (mm)", (depth + clear) - (TM_Y + MOTOR_SQ / 2), GAP, (depth + clear) - (TM_Y + MOTOR_SQ / 2) >= GAP)
-check("0027 track motor: top under the bins (mm)", -TM_TOP_Z, GAP, -TM_TOP_Z >= GAP, "it is under the rear pocket row from y 181.9 to 194")
+check("0027 track motor: top under the bins (mm)", -TM_TOP_Z, GAP, -TM_TOP_Z >= GAP, f"it is under the rear pocket row from y {TM_Y - MOTOR_SQ / 2:.2f} to 194")
 check("0027 rack curb: tooth tips clear of the lift motor's sweep (mm)", LIFT_MOTOR_Y[0] - RACK_TIP_Y, GAP, LIFT_MOTOR_Y[0] - RACK_TIP_Y >= GAP,
       "the curb is in front of the corridor, where only the wheels pass above it")
 check("0027 rack curb: top under the cart's rear wheels (mm)", WHEEL_Z0 - CURB_TOP, GAP, WHEEL_Z0 - CURB_TOP >= GAP)
@@ -1020,17 +1128,28 @@ WHEEL_PLAY = 0.05               # mm [assumed] play at one wheel row
 WHEEL_SPAN_X = 2 * WHEEL_X      # 45 mm between the wheel rows along the wall
 yaw_give = WHEEL_PLAY * TM_XC / WHEEL_SPAN_X              # the cart turning in its wheel play, seen at the pinion
 arm_len = TM_XC - PLATE / 2                               # 53.35: the motor's mount reaching out from the cart
-sep_n = need_x * math.tan(math.radians(20))               # the mesh pushing pinion and rack apart
+sep_n = need_x * math.tan(math.radians(PRESSURE_DEG))              # the mesh pushing pinion and rack apart
 arm_give = sep_n * arm_len ** 3 / (3 * (E_PLA / CREEP) * (6 * 15 ** 3 / 12))   # a printed 15 x 6 mm arm as the worst mount [assumed]
 centre_err = CENTRE_TOL + yaw_give + arm_give
-BACKLASH_NOM = 0.45             # mm [assumed design value] drawn into the centre distance; was "about 0.25" in ADR-0027
-lash_swing = 2 * math.tan(math.radians(20)) * centre_err
+lash_swing = 2 * math.tan(math.radians(PRESSURE_DEG)) * centre_err
 lash_lo, lash_hi = BACKLASH_NOM - lash_swing, BACKLASH_NOM + lash_swing
 pitch_drift = 2 * (math.pi * MODULE - RACK_PITCH)         # the rack is 0.36 % short of the pinion's pitch: over two teeth in mesh
 check("0027 mesh across a seam: least backlash against the seam's tooth-spacing error (mm)", lash_lo, SEAM_TOL + pitch_drift, lash_lo >= SEAM_TOL + pitch_drift,
       f"so the pinion cannot bind at a seam {SEAM_TOL} mm out; backlash {lash_lo:.2f} to {lash_hi:.2f} (centre distance +-{centre_err:.2f})")
 ARRIVE_REPEAT = 0.05            # mm [assumed] repeatability when always arriving from the same side
 place_x = step_x + ARRIVE_REPEAT + SEAM_TOL + pitch_drift
+# T-0189: the drawn backlash comes from the axis, and only from it (cad draws full-size teeth: thinning them by 0.45
+# leaves 0.39 mm tips, under one line of a 0.4 mm nozzle). Check the axis gives it, the pinion's tips clear the rack's
+# roots at the closest centre distance, and the old axis y 203 would bind.
+lash_drawn = 2 * (TM_Y - TM_Y0) * math.tan(math.radians(PRESSURE_DEG))
+check("T-0189 mesh: backlash given by the drawn axis (mm)", lash_drawn, BACKLASH_NOM, abs(lash_drawn - BACKLASH_NOM) < 1e-6,
+      f"axis y {TM_Y:.2f} = pitch line {PITCH_LINE_Y:.0f} + {PIN_R:.0f} + {CENTRE_OPEN:.2f}")
+tip_clear = (TM_Y - centre_err - PIN_OD / 2) - (RACK_TIP_Y - 2.25 * MODULE)
+check("T-0189 mesh: pinion tips over the rack's roots at the closest centre distance (mm)", tip_clear, 0.25 * MODULE, tip_clear >= 0.25 * MODULE,
+      f"{(TM_Y - PIN_OD / 2) - (RACK_TIP_Y - 2.25 * MODULE):.2f} nominal; the standard 0.25 m clearance")
+lash_old = 2 * math.tan(math.radians(PRESSURE_DEG)) * (-centre_err)
+check("T-0189 mesh with the axis at y 203 (no backlash drawn): least backlash (mm)", lash_old, SEAM_TOL + pitch_drift, lash_old < SEAM_TOL + pitch_drift,
+      "does NOT hold: the pinion jams at the closest centre distance. Reason the axis is 203.62")
 check("0027 placing along the wall, one-sided arrival, a seam re-made and not recalibrated (mm)", place_x, 0.75, place_x <= 0.75,
       "inside ICD-01's +-0.75")
 check("0027 placing along the wall WITHOUT one-sided arrival (mm)", place_x + lash_hi, 0.75, place_x + lash_hi > 0.75,
@@ -1160,8 +1279,6 @@ WE_SLOT = 3.0                   # mm [assumed design value] the holes are slotte
 free_tip = WE_DATUM_X + slot_need[1] + SW_FP               # the lever at rest, the switch set furthest toward the cap
 check("T-0180 wall-end switch: behind the track motor (mm)", case_y[0] - WEB_T - (TM_Y + MOTOR_SQ / 2), GAP, web_y0 - (TM_Y + MOTOR_SQ / 2) >= GAP,
       f"web y {web_y0:.1f} to {case_y[0]:.1f}, case y {case_y[0]:.1f} to {case_y[1]:.1f}")
-check("T-0180 wall-end switch: behind the track motor with its axis at y 203.62 (T-0189) (mm)", web_y0 - (203.62 + MOTOR_SQ / 2), GAP, web_y0 - (203.62 + MOTOR_SQ / 2) >= GAP,
-      "T-0189 may move the motor 0.62 mm back for full-size teeth; this still fits")
 check("T-0180 wall-end switch: screw heads in front of the base's rear wall (mm)", (depth + clear) - (case_y[1] + M2_HEAD), GAP, (depth + clear) - (case_y[1] + M2_HEAD) >= GAP,
       "the cart's mast foot comes to 239; the switch is at x +88 to +101, beside it")
 check("T-0180 wall-end switch: under the bins' plane, in the trough keep-out (mm)", -case_z[1], GAP, -case_z[1] >= GAP and case_z[0] > -64.0,
@@ -1214,10 +1331,23 @@ check("T-0180 hard stop met at travel speed: energy (mJ)", ke[MW_TRAVEL], 5.0, k
 # the follower's load with the track motor riding the cart (T-0164 left it out)
 tm_guide = TM_KG * g * (TM_Y - TRACK_Y) / GUIDE_H          # the motor stands 38 mm behind the track rail: it tips the mast top back
 guide_0027 = {k: v + tm_guide for k, v in guide_new.items()}
-foll_lo, foll_hi = min(guide_0027.values()) - accel_n, max(guide_0027.values()) + accel_n
+foll_lo, foll_hi = min(guide_0027.values()) - accel_drawn, max(guide_0027.values()) + accel_drawn   # T-0203: drawn head
 check("T-0180 follower load with the track motor, smallest with acceleration (N, backward)", foll_lo, 0.5, foll_lo > 0.5,
-      f"{foll_lo:.2f} to {foll_hi:.2f} N working (was {min(guide_new.values()) - accel_n:.2f} to {max(guide_new.values()) + accel_n:.2f} without it); +{tm_guide:.2f} N everywhere, so the working change is unchanged")
+      f"{foll_lo:.2f} to {foll_hi:.2f} N working (was {min(guide_new.values()) - accel_drawn:.2f} to {max(guide_new.values()) + accel_drawn:.2f} without it); +{tm_guide:.2f} N everywhere, so the working change is unchanged")
 check("T-0180 follower load with the track motor against one MR52ZZ's rating", foll_hi, BRG_STATIC_N, foll_hi * 10 <= BRG_STATIC_N)
+# T-0203: part 11's load rows again for the machine as drawn: the 27 g head (T-0060) and its carriage, the NEMA 11 reach,
+# the new beam and the riding track motor. A lighter head pushes the mast top back harder, so these are the larger loads.
+land_min_drawn = foll_hi * E_STAR / (math.pi * BRG_OD / 2) / (1.6 * ALU_YIELD) ** 2
+bed_in_drawn = max(0.0, land_min_drawn - LIP_LAND)
+BACKSTOP = 0.2                  # mm [assumed design value, cad/parts/mast_cap.py BACKSTOP] the tongue's rear face in front of the lip
+check("11 as drawn (T-0203): roller on the slot lip, bedding-in, the part 11 target of 0.1 (mm)", bed_in_drawn, 0.1, bed_in_drawn > 0.1,
+      f"does NOT hold: a land of {land_min_drawn:.2f} mm carries {foll_hi:.2f} N (part 11 had {work_n:.2f} N with 150 g and no track motor). Once, before calibration; see the next row")
+check("11 as drawn (T-0203): bedding-in against the backstop tongue's gap, at the travel's ends (mm)", bed_in_drawn, BACKSTOP, bed_in_drawn <= BACKSTOP - 0.04,
+      f"the tongue rides the lip the roller has bedded, so its gap stays {BACKSTOP} except where it overhangs the roller's track at the "
+      f"two ends of travel: {BACKSTOP - bed_in_drawn:.2f} mm left there. cad: BACKSTOP 0.3 restores 0.15 (proposed, T-0203); B-003 measures the land")
+check("11 as drawn (T-0203): pin's printed seat, working (MPa)", pin_seat_mpa(foll_hi), 5.0, pin_seat_mpa(foll_hi) <= 5.0, "PLA, sustained [assumed limit]")
+check("11 as drawn (T-0203): smallest load against what cover_check.py takes (N)", foll_lo, 1.7, foll_lo >= 1.7,
+      "lanes/mech/cover_check.py FOLLOWER_LOAD_N copies 1.7 as the least the follower carries: still on the safe side")
 
 # what may stand in the trough: nothing. The 24 V jack ADR-0027 put on base 2's rear wall is 38 mm deep.
 JACK_DEPTH = 38.0               # mm [assumed] ADR-0027 section 5
@@ -1228,7 +1358,7 @@ check("0027 a 38 mm jack on a base's rear wall, behind the cart", JACK_DEPTH, be
 print()
 for name, value, limit, verdict, note in rows[_rows_0027:]:
     print(f"{name:<92}{value:9.2f}{limit:9.2f}  {verdict}" + (f"  ({note})" if note else ""))
-print(f"ADR-0027 track drive: 17HS15-1504S1 (39 mm) upright, shaft down, axis x +{TM_XC:.2f} from the mast, y {TM_Y:.0f}; body x +{TM_X0:.1f} to +{TM_X1:.1f}, "
+print(f"ADR-0027 track drive: 17HS15-1504S1 (39 mm) upright, shaft down, axis x +{TM_XC:.2f} from the mast, y {TM_Y:.2f} (backlash {BACKLASH_NOM}); body x +{TM_X0:.1f} to +{TM_X1:.1f}, "
       f"y {TM_Y - MOTOR_SQ / 2:.2f} to {TM_Y + MOTOR_SQ / 2:.2f}, z {TM_FACE_Z:.0f} to {TM_TOP_Z:.0f}; shaft end z {TM_TIP_Z:.0f}; pinion teeth z {TM_TIP_Z + 1:.0f} to {TM_TIP_Z + 1 + PIN_FACE:.0f}")
 print(f"rack: {RACK_TEETH} teeth in {bin_w:.0f} mm, pitch {RACK_PITCH:.4f} ({(1 - RACK_PITCH / (math.pi * MODULE)) * 100:.2f} % under the pinion's); curb y {CURB_Y0:.0f} to the tips at {RACK_TIP_Y:.0f}, "
       f"pitch line y {PITCH_LINE_Y:.0f}, z {FLOOR_Z:.0f} to {CURB_TOP:.0f}; cap stub {STUB_TEETH} teeth = {STUB_L:.1f} mm; rotation_distance {rot_dist_x:.2f}, {step_x * 1000:.1f} um a microstep")
@@ -1242,7 +1372,7 @@ print(f"wall-end switch (T-0180): D2F on edge behind the track motor, datum x +{
       f"z {case_z[0]:.1f} to {case_z[1]:.1f}, lever tip z {tip_z:.1f}, trips at x +{WE_TRIP_X:.1f}; leaf {LEAF_T} x {LEAF_B} mm from the cap floor to z {LEAF_TOP:.0f}, k {k_nom:.2f} N/mm; "
       f"hard stop {STOP_PAST} mm past the trip (set with a 2.5 mm hex key), lever {stop_f:.2f} N there; MEASURE_WALL must stop within {room_lo - RUN_ON:.2f} mm; "
       + ", ".join(f"{n} columns: trip at travel {strike_0027[n]:.0f} +-{wall_tol[n]:.1f}, leaf face x {n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + WE_TRIP_X:.1f}" for n in N_COLS))
-print(f"follower load with the track motor riding at y {TM_Y:.0f}: {foll_lo:.2f} to {foll_hi:.2f} N, always backward")
+print(f"follower load with the track motor riding at y {TM_Y:.2f}: {foll_lo:.2f} to {foll_hi:.2f} N, always backward")
 print(f"cable loop: fixed end x {LOOP_FIX_X:.0f}, radius {LOOP_R}, chain {CHAIN_LEN:.0f} mm (works from {chain_lo:.0f} to {chain_hi:.0f}); bend at home reaches x {bend_home - LOOP_R:.0f}; "
       + "moving run in its lane at the striker: " + ", ".join(f"{n} columns {slide[n]:.0f} mm" for n in N_COLS))
 if fails:

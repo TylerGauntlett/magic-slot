@@ -21,7 +21,8 @@ name: vision index
 #   - a pull request never downloads from Scryfall
 on:
   pull_request:
-    paths: ["software/recognition/full_index.py", "software/recognition/recog.py", ".github/workflows/vision-index.yml"]
+    paths: ["software/recognition/full_index.py", "software/recognition/recog.py", "software/recognition/real_eval.py", "software/recognition/synth.py", "simulation/camera/camera.py",
+            ".github/workflows/vision-index.yml"]
   workflow_dispatch:
     inputs:
       action:

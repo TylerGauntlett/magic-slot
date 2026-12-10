@@ -613,6 +613,77 @@ def test_a_lost_card_read_as_name_only_is_found_and_keeps_its_identity():
     assert identity(m, a)[:2] == ("a", "exact") and catalog.diff(twin, m.db) == {}
 
 
+# ---- an exact reading against a catalogued name_only card (T-0193) ----------------------------------------------
+
+def name_only_b(best="b-promo"):
+    """`b` filed into A as name_only with a wrong best guess (`b-promo`), its true printing among the candidates."""
+    twin, m = setup(["b"])
+    real = twin.visible_printing
+    icd06(twin, best=best)
+    card = m.intake(A)["card_id"]
+    twin.visible_printing = real                                  # from here the station reads exact
+    return twin, m, card
+
+
+def test_an_exact_reading_among_a_name_only_cards_candidates_is_that_card_and_settles_it():
+    """The review's probe (T-0193): true `b` filed name_only with best guess `b-promo`; a re-verify reads exact `b`.
+    Before the fix card 1 was marked missing and a card 2 created. Now it is card 1, and the exact reading settles its
+    printing (a vision row, printing_sure 1), so it leaves the review queue (judgment call, finding T-0193)."""
+    twin, m, card = name_only_b()
+    assert identity(m, card)[:2] == ("b-promo", "name_only")
+    m._mark(A, "user")
+    assert m.reverify(A) == 1
+    assert m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 1
+    assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
+    assert identity(m, card)[:2] == ("b", "exact") and catalog.diff(twin, m.db) == {}
+    assert m.db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0] == 0
+    assert m.db.execute("SELECT source FROM ident_log WHERE card_id = ? ORDER BY seq DESC", (card,)).fetchone()[0] == "vision"
+
+
+def test_a_returned_name_only_card_read_exact_closes_its_checkout():
+    """The checkout half of the probe: a name_only card checked out and fed back reads exact `b`; it is a return of
+    that card (the checkout closes), not a new card."""
+    twin, m, card = name_only_b()
+    m.retrieve(card)
+    assert twin.printings()[m.output] == ["b"]
+    with m.db:
+        m._move(card, "checkout", m.output, None, "taken")
+    catalog.rebuild_placement(m.db)
+    twin.load(INPUT, [twin.pockets[m.output].stack.pop().printing])
+    assert m.intake(B)["card_id"] == card
+    assert m.db.execute("SELECT COUNT(*) FROM checkout").fetchone()[0] == 0
+    assert m.db.execute("SELECT reason FROM move_log ORDER BY seq DESC").fetchone()[0] == "return"
+    assert identity(m, card)[:2] == ("b", "exact") and catalog.diff(twin, m.db) == {}
+
+
+def test_an_exact_reading_prefers_the_card_whose_best_guess_it_is():
+    """Two catalogued cards could be `b`: an exact `b` and a name_only card whose candidates include `b` (best guess
+    `b-promo`). Both lost; an exact `b` comes in. It is the exact card (score 0), not the first row that matches."""
+    twin, m, nb = name_only_b()
+    twin.load(INPUT, ["b"])
+    eb = m.intake(A)["card_id"]
+    with m.db:
+        m._move(nb, "correction", A, None, "dropped")             # the name_only card first: it is the older missing card
+        m._move(eb, "correction", A, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.load(INPUT, [twin.pockets[A].stack.pop().printing])
+    assert m.intake(B)["card_id"] == eb
+    assert identity(m, nb)[:2] == ("b-promo", "name_only")
+
+
+def test_a_journal_table_from_before_t0085_gains_its_candidates_column():
+    """`CREATE TABLE IF NOT EXISTS` adds no column to a database that already has the table: the service adds it."""
+    twin = Twin(params=P.Params(faults=P.FaultRates()), layout=P.ENCLOSED_LAYOUT)
+    db = catalog.new_db(twin.pockets.values())
+    db.execute("DROP TABLE service_inflight")
+    old = pickplace.SERVICE_DDL.replace("  candidates  TEXT,                         -- ICD-06 'name_only': JSON list of printing ids, best first; NULL otherwise\n", "")
+    assert old != pickplace.SERVICE_DDL
+    db.executescript(old)
+    assert "candidates" not in [r[1] for r in db.execute("PRAGMA table_info(service_inflight)")]
+    Machine(twin, db)
+    assert "candidates" in [r[1] for r in db.execute("PRAGMA table_info(service_inflight)")]
+
+
 def test_service_restart_with_the_card_still_on_the_cup_finishes_the_move():
     twin, m = filed(["a", "b"])
     def crash(name):
@@ -972,7 +1043,7 @@ def test_the_mouth_threshold_separates_a_full_pile_from_a_lodged_card_on_trays_t
 
 # ---- everything at once ----------------------------------------------------------------------------------
 
-def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None):
+def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, reread=False):
     """As simulation/twin/soak.py, driven by this state machine: a person clears every jam and the planner
     stand-in files only onto pockets that are not suspect. Then every suspect pocket is re-verified.
 
@@ -980,17 +1051,27 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None):
     rates, on its own random stream (the twin's faults draw the same as without it). Its `name_only` best guess is the
     true printing, with one other candidate, so the catalog-against-twin check still compares printings; a wrong
     best guess is a printing for the person to pick, not a card in the wrong place. `m.queue_after_filing` counts
-    `review_queue` by outcome once filing ends, and `m.filed` the cards catalogued then (T-0085)."""
+    `review_queue` by outcome once filing ends, and `m.filed` the cards catalogued then (T-0085).
+
+    `wrong` (T-0193): the share of `name_only` answers whose best guess is not the true printing (the true one is
+    second in the list), drawn on a third random stream so that `wrong=0` changes nothing. Then a later `exact` read
+    of that card (a re-verify, a found card) has to match it by its candidates: `option_diff` and `ledger` check it.
+    `reread`: once the rest is done, the person takes the retrieved cards (checkout) and feeds them back (returns), then
+    every storage pocket holding cards is re-verified (an audit), so every card is photographed a second time."""
     twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
     if reader is not None:
         import random  # noqa: PLC0415
         rng, oracle, (p_name, p_none) = random.Random(1000 + seed), twin.visible_printing, reader
+        guess = random.Random(2000 + seed)
         def station():
             seen, draw = oracle(), rng.random()
             if seen is None or draw < p_none:
                 return {"outcome": "none", "id": None, "candidates": []}
             if draw < p_none + p_name:
-                return {"outcome": "name_only", "id": seen, "confidence": 0.5, "candidates": [seen, seen + "-other"]}
+                ids = [seen, seen + "-other"]
+                if wrong and guess.random() < wrong:
+                    ids.reverse()                                 # the best guess is the other printing
+                return {"outcome": "name_only", "id": ids[0], "confidence": 0.5, "candidates": ids}
             return {"outcome": "exact", "id": seen, "confidence": 0.9, "candidates": [seen]}
         twin.visible_printing = station
     m = Machine(twin)
@@ -1027,18 +1108,86 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None):
         attempt(lambda: m.retrieve(card_id))
     wrong_unmarked = set(catalog.diff(twin, m.db)) - m.suspect
     marked = len(m.suspect)
-    for _ in range(6):                                            # a re-verify can itself fault; go round again
-        for pocket in sorted(m.suspect - {INPUT}):
-            for _ in range(3):                                    # a jam interrupts it; the person clears it and it carries on
+
+    def clear_doubt():
+        for _ in range(6):                                        # a re-verify can itself fault; go round again
+            for pocket in sorted(m.suspect - {INPUT}):
+                for _ in range(3):                                # a jam interrupts it; the person clears it and it carries on
+                    free = [p for p in (S1, S2, *reserve) if p != pocket and p not in m.suspect and m._count(p) == 0]
+                    if len(free) < 2 or pocket not in m.suspect:
+                        break
+                    try:
+                        m.reverify(pocket, hold=free[0], spare=free[1])
+                        break
+                    except Stop:
+                        person()
+    clear_doubt()
+    if reread:
+        back = [c for (c,) in m.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position DESC", (OUTPUT,))]
+        m.tray_opened(OUTPUT)
+        with m.db:
+            for c in back:
+                m._move(c, "checkout", OUTPUT, None, "taken")
+        catalog.rebuild_placement(m.db)
+        returned = [card.printing for card in twin.pockets[OUTPUT].stack]
+        twin.pockets[OUTPUT].stack.clear()
+        m.tray_closed(OUTPUT)
+        m.tray_opened(INPUT)
+        twin.load(INPUT, returned)
+        m.tray_closed(INPUT)
+        guard = 0
+        while twin.pockets[INPUT].stack and guard < 100:
+            guard += 1
+            attempt(lambda: m.intake(*pick_pockets()))
+        for pocket in storage:
+            for _ in range(3):
                 free = [p for p in (S1, S2, *reserve) if p != pocket and p not in m.suspect and m._count(p) == 0]
-                if len(free) < 2 or pocket not in m.suspect:
+                if not m._count(pocket) or len(free) < 2:
                     break
                 try:
                     m.reverify(pocket, hold=free[0], spare=free[1])
                     break
                 except Stop:
                     person()
+        clear_doubt()                                             # what the re-reads themselves left in doubt
     return twin, m, wrong_unmarked, marked
+
+
+def option_diff(twin, db) -> dict:
+    """`catalog.diff`, except that a card matches the true printing when it is any of the card's `card_option` printings
+    (a `name_only` card with a wrong best guess is a printing for a person to pick, not a card in the wrong place)."""
+    options: dict[int, set] = {}
+    for card_id, printing in db.execute("SELECT card_id, scryfall_id FROM card_option"):
+        options.setdefault(card_id, set()).add(printing)
+    truth, out = twin.printings(), {}
+    for pocket_id, stack in catalog.replay(db).items():
+        pocket = twin.pockets[pocket_id]
+        if pocket.role == "input":
+            continue
+        t = truth.get(pocket_id, [])
+        if len(stack) != len(t) or any(p not in options.get(c, {None}) for c, p in zip(stack, t)):
+            out[pocket_id] = (stack, t)
+    for pocket_id, t in truth.items():
+        if t and twin.pockets[pocket_id].role != "input" and pocket_id not in catalog.replay(db):
+            out[pocket_id] = ([], t)
+    return out
+
+
+def ledger(twin, m) -> dict:
+    """Cards the catalog has against cards there are (T-0193). `phantom_missing`: rows in ICD-05's `missing` view beyond
+    the cards the twin really lost; `duplicates`: catalogued cards beyond the physical cards that have left the feed
+    tray (each was catalogued once); `open_checkouts`: checkouts never closed by a return; `none_on_reject`: cards with
+    no identity on the reject tray. A card read a second time as `none` cannot be matched to anything: a returned one
+    leaves its checkout open, a re-verified one leaves its catalog row `missing` when the floor is reached, and either
+    is a second card on the reject tray until a person names it in the review queue. So with the matching right,
+    `duplicates == phantom_missing + open_checkouts <= none_on_reject`; `queued`: `review_queue` at the end."""
+    q = lambda sql: m.db.execute(sql).fetchone()[0]
+    physical = twin.count() - len(twin.pockets[INPUT].stack)        # count() includes held and lost cards
+    return dict(phantom_missing=q("SELECT COUNT(*) FROM missing") - len(twin.lost),
+                duplicates=q("SELECT COUNT(*) FROM card") - physical,
+                open_checkouts=q("SELECT COUNT(*) FROM checkout"),
+                none_on_reject=q(f"SELECT COUNT(*) FROM review_queue WHERE pocket_id = {m.reject} AND outcome = 'none'"),
+                queued=q("SELECT COUNT(*) FROM review_queue"))
 
 
 @pytest.mark.parametrize("seed", range(8))
@@ -1062,6 +1211,18 @@ def test_soak_with_name_only_readings_files_them_and_lists_them_for_review():
     on_tray = m.db.execute("SELECT COUNT(*) FROM placement p JOIN card_identity i ON i.card_id = p.card_id "
                            "WHERE p.pocket_id = ? AND i.outcome = 'name_only'", (REJECT,)).fetchone()[0]
     assert on_tray == 0 and wrong_unmarked == set()
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_soak_with_wrong_best_guesses_catalogues_twice_only_cards_read_as_none(seed):
+    """T-0193: half the `name_only` best guesses are wrong [assumed]. Every pocket ends right by candidates, and every
+    card catalogued twice is a card the station could not read at all the second time (`none`, on the reject tray for
+    a person; its first row stays missing or checked out until the person names it), never a wrong best guess."""
+    twin, m, _, _ = soak(seed, cards=150, retrievals=6, noise=0.03, reader=(0.504, 0.011), wrong=0.5, reread=True)
+    assert twin.count() == 150 and not twin.lost
+    assert m.suspect == set() and set(option_diff(twin, m.db)) <= {REJECT}
+    book = ledger(twin, m)
+    assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"] <= book["none_on_reject"]
 
 
 # ---- every motion error during recovery, start-up and restart ends in FAULT (task T-0141) -----------------------
@@ -1900,9 +2061,11 @@ SHUTDOWN = "Shutdown: Lost communication with MCU 'mcu'"           # Klipper's t
 def holds_the_starter(twin):
     """Make the twin do what machine.cfg does since T-0223 and the twin does not yet (sim, proposed): until a
     `MEASURE_WALL` has counted the wall since the firmware started, a pocket beyond the two-column starter is refused.
-    A power loss or a shutdown restarts the firmware, which forgets the count. Returns the log of what was sent."""
+    A power loss or a `firmware_restart` restarts the firmware, which forgets the count (and `_CC.wall_columns` reads
+    0: `motion._twin_wall_columns`, T-0235). Returns the log of what was sent."""
     starter = set(wall.column_pockets(0)) | set(wall.column_pockets(1))
     real_goto, real_measure, real_loss = twin.goto_pocket, twin.measure_wall, twin.power_loss
+    real_restart = twin.firmware_restart
     fw = {"counted": False, "log": []}
 
     def goto_pocket(pocket):
@@ -1922,7 +2085,13 @@ def holds_the_starter(twin):
         fw["counted"] = False
         real_loss()
 
+    def firmware_restart():
+        fw["log"].append(("power_loss", None))                    # the same start-up for the count (ICD-03 section 1)
+        fw["counted"] = False
+        real_restart()
+
     twin.goto_pocket, twin.measure_wall, twin.power_loss = goto_pocket, measure_wall, power_loss
+    twin.firmware_restart = firmware_restart
     return fw
 
 
@@ -1984,7 +2153,8 @@ def test_a_shutdown_with_nothing_in_flight_counts_before_the_next_cycle():
     twin.goto_pocket = shut
     with pytest.raises(Stop):
         m.transfer(FAR, FAR2)
-    assert m.trace[-1] == ("RECOVER", "nothing_in_flight", "IDLE") and not m.wall_known   # HOME only: no pocket visited
+    assert m.trace[-1] == ("RECOVER", "nothing_in_flight", "IDLE") and twin.wall_columns == 0   # HOME only: no pocket
+                                                                  # visited; the firmware has forgotten, the service reads it next
     m.transfer(FAR, FAR2)                                         # the next cycle counts first (section 11)
     assert counted_before_beyond(fw) and m.wall_known and catalog.diff(twin, m.db) == {}
 
@@ -2065,6 +2235,198 @@ def test_a_jam_waiting_through_a_power_cut_counts_the_wall_before_its_touch(cap_
         twin.wall_closed = True
         m2.fault_cleared()
         assert m2.state == "IDLE" and m2.wall_known
+
+
+# ---- every route a firmware restart can take (T-0235; ICD-03 section 2 `_CC.wall_columns`) ------------------------------
+
+def test_a_restart_seen_as_a_dropped_link_counts_before_any_pocket_beyond_the_starter():
+    """Gap 1 of T-0233: the board restarts under a command and Moonraker drops the connection meanwhile, so the service
+    sees no answer (`link_lost`), not a shutdown. When the person says it is fixed, the firmware is `ready` again but has
+    forgotten its count: `_CC.wall_columns` reads 0, so recovery counts after its `HOME` and before its first touch."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    link = Link(twin)
+    def hook(name):
+        if name == "carrying":
+            m.hook = lambda name: None
+            cut_power(twin, "corridor")                           # the board restarts; the card falls in the corridor
+            link.drop(ConnectionResetError("websocket closed"))
+    m.hook = hook
+    with pytest.raises(Stop) as stop:
+        m.transfer(FAR, FAR2)
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "link_lost"
+    assert twin.state == "ready" and twin.wall_columns == 0
+    link.up()
+    m.fault_cleared()
+    assert m.state == "LOOSE" and counted_before_beyond(fw), (m.trace[-3:], fw["log"][-6:])
+    assert [c for c, _ in fw["log"]].count("measure_wall") == 2 and m.wall_known
+    assert ("RECOVER", "recovery_failed", "FAULT") not in m.trace
+    m.loose_resolved()
+    m.tray_opened(feed)
+    twin.load(feed, [twin.lost.pop().printing])
+    m.tray_closed(feed)
+    m.intake(FAR2)
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set() and twin.count() == 3
+
+
+@pytest.mark.parametrize("how", ["power_loss", "firmware_restart"])
+def test_a_restart_while_idle_counts_before_the_next_cycle_goes_beyond_the_starter(how):
+    """Gap 2 of T-0233: the firmware restarts while the service waits in `IDLE` and nothing is reported (a brown-out
+    of the board alone, or a restart made by hand from Mainsail). The next cycle reads `_CC.wall_columns` 0 before it
+    starts, so it homes and counts first; nothing is refused and the service never thinks it knows a count it lost."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    assert m.wall_status()["counted"]
+    getattr(twin, how)()
+    assert m.state == "IDLE" and m.wall_known                     # the service has not heard,
+    assert not m.wall_status()["counted"]                         # but /status reads the firmware and says so at once
+    m.transfer(FAR, FAR2)
+    assert counted_before_beyond(fw), fw["log"][-6:]
+    assert m.state == "IDLE" and m.wall_known and m.trace[-1][2] == "IDLE"
+    assert ("WALL", "wall_counted", "IDLE") in m.trace[-12:] and not any(s[1] == "motion_error" for s in m.trace[-12:])
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_no_answer_to_the_count_read_before_a_cycle_ends_in_link_lost():
+    """`_CC.wall_columns` is read through the link like `homed` (T-0235): no answer is `link_lost`, nothing moves."""
+    twin, m = filed(["a", "b"])
+    real = pickplace.motion.Twin.wall_columns
+    try:
+        pickplace.motion.Twin.wall_columns = property(lambda t: (_ for _ in ()).throw(TimeoutError("no answer")))
+        with pytest.raises(Stop) as stop:
+            m.transfer(A, B)
+    finally:
+        pickplace.motion.Twin.wall_columns = real
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "link_lost"
+    settle(twin, m)
+    m.transfer(A, B)
+    assert catalog.diff(twin, m.db) == {}
+
+
+def stop_now_at(twin, m, command, after=0):
+    """A person presses Stop now just as the service sends `command` (the `after`+1-th time from now): `m.stop()` runs,
+    the firmware shuts down, and the command is refused by it, as Klipper refuses anything in `shutdown`. `m` may be a
+    dict whose "m" is filled in later (a `Machine` still starting up)."""
+    real, seen = twin._command, [0]
+    def pressed(name):
+        if name == command:
+            if seen[0] == after:
+                twin._command = real
+                (m["m"] if isinstance(m, dict) else m).stop()
+            seen[0] += 1
+        real(name)
+    twin._command = pressed
+
+
+def link_lost_with_the_card_held():
+    """A filed machine in `FAULT` (`link_lost`) with a card on the cup, the link back up: the next `fault_cleared`
+    starts a recovery with the firmware `ready` (so nothing to restart at its first read)."""
+    twin, m = filed(["a", "b"])
+    link = Link(twin)
+    m.hook = lambda name: link.drop(ConnectionResetError("websocket closed")) if name == "carrying" else None
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    m.hook = lambda name: None
+    link.up()
+    assert m.state == "FAULT" and m.fault == "link_lost" and twin.held and twin.state == "ready"
+    return twin, m
+
+
+@pytest.mark.parametrize("command", ["goto_pocket", "touch", "home"])
+def test_stop_now_during_a_recovery_a_person_began_ends_in_fault_stopped_with_no_restart(command):
+    """Gap 3 of T-0184: Stop now pressed while `fault_cleared`'s recovery runs. The firmware was `ready` when recovery
+    began, so nothing may restart it: `FAULT` (`stopped`), and no `firmware_restart` and no `HOME` is sent until a person
+    answers. Answering clears `stopping`, so a later real shutdown is `shutdown`, not `stopped`."""
+    twin, m = link_lost_with_the_card_held()
+    if command == "home":                                         # recovery homes first only when it must
+        m.must_home = True
+    log = sent(twin)
+    stop_now_at(twin, m, command)
+    assert m.fault_cleared() is None
+    assert m.state == "FAULT" and m.fault == "stopped" and m.stopping, m.trace[-3:]
+    assert "RESTART" not in log and log[-1] == command, log                # nothing at all after the stopped command
+    assert twin.state == "shutdown" and not twin.held
+    n = len(log)
+    m.fault_cleared()                                             # the person answers: restart, HOME first, then recovery
+    assert not m.stopping and log[n] == "RESTART" and first_move(log[n + 1:]) == "home"
+    settle(twin, m)
+    assert catalog.diff(twin, m.db) == {}
+    src = next(p for p in (A, B) if twin.printings().get(p))
+    twin.fail_next("goto_pocket", LOST_COMMS)                     # a real shutdown, later: not Stop now
+    with pytest.raises(Stop):
+        m.transfer(src, C)
+    assert m.state == "FAULT" and m.fault == "shutdown"
+
+
+def test_stop_now_during_a_recovery_at_service_start_ends_in_fault_stopped_with_no_restart(monkeypatch):
+    """The other recovery that may restart the firmware: the one the service runs when it starts and finds a cycle in
+    the journal. Stop now pressed during its touches ends in `FAULT` (`stopped`): no restart, no `HOME` after the stop."""
+    twin, m = filed(["a", "b"])
+    cut_at(m, twin, "carrying", "corridor")
+    with pytest.raises(PowerCut):
+        m.transfer(A, B)
+    holder = {}
+    real_startup = Machine._startup
+    def startup(self):
+        holder["m"] = self
+        real_startup(self)
+    monkeypatch.setattr(Machine, "_startup", startup)
+    log = sent(twin)
+    stop_now_at(twin, holder, "touch")
+    m2 = Machine(twin, m.db)
+    assert m2.state == "FAULT" and m2.fault == "stopped" and m2.stopping, m2.trace[-3:]
+    assert "RESTART" not in log and log[-1] == "touch" and twin.state == "shutdown"
+    n = len(log)
+    m2.fault_cleared()
+    assert not m2.stopping and log[n] == "RESTART" and first_move(log[n + 1:]) == "home"
+    settle(twin, m2)
+    assert catalog.diff(twin, m2.db) == {}
+
+
+def test_a_shutdown_during_a_recovery_ends_in_fault_shutdown_with_no_restart():
+    """T-0184's first judgment call: a second shutdown is a person's to look at. A recovery begun by `fault_cleared`
+    with the firmware `ready` that meets a shutdown is not restarted: `FAULT` (`shutdown`)."""
+    twin, m = link_lost_with_the_card_held()
+    log = sent(twin)
+    twin.fail_next("goto_pocket", LOST_COMMS)
+    assert m.fault_cleared() is None
+    assert m.state == "FAULT" and m.fault == "shutdown" and "RESTART" not in log and log[-1] == "goto_pocket"
+    n = len(log)
+    m.fault_cleared()
+    assert log[n] == "RESTART" and first_move(log[n + 1:]) == "home"
+    settle(twin, m)
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_stop_now_during_recoverys_last_command_still_ends_in_fault_stopped():
+    """Stop now pressed during the last command recovery sends (the lift after the touch that finds the card at its
+    destination), with nothing sent after it to be refused: recovery still ends in `FAULT` (`stopped`), not `IDLE`."""
+    twin, m = filed(["a", "b"])
+    m.hook = lambda name: twin.fail_next("lift", LOST_COMMS) if name == "released" else None
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    m.hook = lambda name: None
+    assert m.state == "FAULT" and m.fault == "shutdown"
+    real, lifts, log = twin.lift, [], sent(twin)
+    def lift(*args, **kwargs):
+        out = real(*args, **kwargs)
+        lifts.append(out)
+        if len(lifts) == 2:                                       # the lift after the destination's touch: recovery's last
+            m.stop()                                              # command, done before the stop lands
+        return out
+    twin.lift = lift
+    m.fault_cleared()
+    twin.lift = real
+    assert log[-2:] == ["touch", "lift"] and log.count("RESTART") == 1   # nothing was sent after the stop to be refused
+    assert m.state == "FAULT" and m.fault == "stopped", m.trace[-3:]
+    settle(twin, m)
+    assert catalog.diff(twin, m.db) == {} and not m.stopping
 
 
 # ---- a real firmware shutdown, from the twin (ICD-03 section 3 c; T-0184) -----------------------------------------------

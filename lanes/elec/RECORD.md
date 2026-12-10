@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261210-1827-synth, 2026-12-10).** Merged: T-0194. **Headline decision 3 below ("No soldering and no crimping") no longer holds as written:** ADR-0019 as revised has soldering at the bench only, about 64 joints (the switch leads), and lever connectors everywhere else; every power wire is 18 AWG behind one 4 A fuse; the five position switches are wired normally closed. The decision's text, its "would need re-review" line and its alternatives row are rewritten by T-0243. The report was not ticked, so nothing is unticked; the change is listed in `human/REVIEW.md` section 0 item 3 and call C-917. The firmware still reads the switches inverted (fw, T-0244).
+
 > **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0088. The photo station is decided (ADR-0013 Amendment 1): pocket 19 over bay 1, the card photographed at travel height, lens 112.8 mm below it, crossed polarisers, the twin's layout unchanged. The lights stay `[assumed]` until B-001. ICD-06's background rule (T-0108) allows less pick head beside the card than this accepts: T-0208 settles it.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
@@ -47,7 +49,7 @@ Written by R-20261204-0826-worker-elec (T-0033). It gathers decisions already ma
 
 ## Summary
 
-This lane chooses everything electrical: the control board, motors, power supplies, switches and sensors, where they sit, and how a first-time builder wires them. The parts are chosen and priced, and the plan is that you plug in two sealed power adapters and never wire mains or pick up a soldering iron. **Nothing has been bought or powered up**: the power budget rests on allowances for the pump and valve. The control board's output limits are read from the maker's documents (heater output 8 A, bed 10 A, fans 1 A, under 15 A in all, from the V3.0.1 manual in the maker's folder at a pinned commit; T-0052, re-read by T-0159), and so are its five mounting holes (ICD-02 section 7, T-0159). The wiring itself is designed in ADR-0019 and ICD-02 section 8. Look first at decision 2: the machine has two wall plugs and no power switch or stop button of its own.
+This lane chooses everything electrical: the control board, motors, power supplies, switches and sensors, where they sit, and how a first-time builder wires them. The parts are chosen and priced, and the plan is that you plug in two sealed power adapters and never wire mains. **You do pick up a soldering iron, at the bench, for parts' own lugs and leads only**: the eight contact switches, the eight cover reeds and the joint contacts, about 64 joints in all; every power wire and every connection at the board and the Pi is a plug or a lever connector (ADR-0019 decision 6, corrected by T-0194; this line said "never pick up a soldering iron" until then). **Nothing has been bought or powered up**: the power budget rests on allowances for the pump and valve. The control board's output limits are read from the maker's documents (heater output 8 A, bed 10 A, fans 1 A, under 15 A in all, from the V3.0.1 manual in the maker's folder at a pinned commit; T-0052, re-read by T-0159), and so are its five mounting holes (ICD-02 section 7, T-0159). The wiring itself is designed in ADR-0019 and ICD-02 section 8. Look first at decision 2: the machine has two wall plugs and no power switch or stop button of its own.
 
 ## Headline decisions
 

@@ -3,13 +3,13 @@ id: T-0183
 title: Draw what stands in the bases: deck, Pi shelf, mounts, the plug and cord holes, the X home channel and the camera cable slot
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0187]
 needs: none
 outputs: [cad/parts/, cad/assembly.py, cad/tests/, demo/components.json, lanes/cad/findings/T-0183.md, simulation/blueprint/collide.py]
-claimed_by:
+claimed_by: R-20261210-1500-worker-T-0183
 ---
 
 ## Goal

@@ -5,10 +5,12 @@ name: sim camera
 # reads (`visible_printing`) and to the recognition code it feeds.
 on:
   pull_request:
-    paths: ["simulation/camera/**", "simulation/twin/**", "software/recognition/**", ".github/workflows/sim-camera.yml"]
+    paths: ["simulation/camera/**", "simulation/twin/**", "software/recognition/**", "simulation/klipper/config/machine.cfg",
+            ".github/workflows/sim-camera.yml"]
   push:
     branches: [main]
-    paths: ["simulation/camera/**", "simulation/twin/**", "software/recognition/**", ".github/workflows/sim-camera.yml"]
+    paths: ["simulation/camera/**", "simulation/twin/**", "software/recognition/**", "simulation/klipper/config/machine.cfg",
+            ".github/workflows/sim-camera.yml"]
 permissions:
   contents: read
 jobs:

@@ -60,6 +60,8 @@ PRINTED = {
     "cap_lid": ("bin_cap_lid", "bin_cap_lid"), "cap_base": ("bin_cap_base", "bin_cap_base"),
     "tower_top": ("bin_tower_top", "bin_tower_top"), "cap_top": ("bin_cap_top", "bin_cap_top"),
     "keeper_top": ("bin_keeper_top", "bin_keeper"), "keeper_back": ("bin_keeper_back", "bin_keeper"),   # one print, two ways in
+    "base_pi": ("bin_base_pi", "bin_base_pi"), "base_board": ("bin_base_board", "bin_base_board"),   # the starter's (T-0183)
+    "board_tray": ("bin_board_tray", "bin_board_tray"), "bin_cam": ("bin_shell_cam", "bin_shell_cam"),
     "plug": ("bin_plug", "bin_plug"),   # closes a seated switch's window in the input/output bin's face (T-0182)
 }
 MAGNET_BOM = "S-041 (proposed to bom by ADR-0018 and T-0124)"
@@ -72,7 +74,7 @@ def _module(tag, piece):
         return "tower"
     if piece in ("cap", "cap_top", "cap_lid", "cap_base"):
         return "cap"
-    if piece == "base":
+    if piece in ("base", "base_pi", "base_board", "board_tray"):
         return "base"
     if piece in ("lid", "keeper_top", "keeper_back"):
         return "lid"                              # the lid plates and the keepers in the top guide rail, which is module "lid"
@@ -123,8 +125,12 @@ def _placeholders(B, P):
         ("track_motor", "bought", "tower", None, (-113.0, 110.0, -62.0, -113.0 + NEMA17, 110.0 + NEMA17, -62.0 + MOTOR_L),
          "NEMA 17 in the tower's base; place not decided, shown clear of everything drawn"),
         # the track belt and its idler went with ADR-0027 (a printed rack and a bought pinion): removed by T-0151
-        ("base_umbilical", "bought", "base", None, (span[0], 200.0, -66.0, span[1], 215.0, -50.0),
-         "rolling loop of tube and cables along the track, flat in the trough"),
+        # ADR-0027 section 4 (T-0183): the track loop lies flat on the starter's floor between its two lanes, fixed run
+        # y 85 to 100, moving run y 138 to 153, 17 mm high; from the bend's outside at home (x -70.4, base_layout.py) to the
+        # fixed end at x 425. Under the decks; through the notches in the starter's facing side walls. At three and four
+        # columns the moving run also slides along the add-on bases' lane y 138 to 153, which is the open trough.
+        ("base_umbilical", "bought", "base", None, (-70.4, B.LOOP_LANES_Y[0], -B.BASE_H + B.SHELL, 425.0, 153.0, -B.BASE_H + B.LOOP_TOP - 1.0),
+         "rolling loop of tube and cables, flat on the starter's floor under the decks (ADR-0027 section 4): its room"),
     ]
     parts, instances = {}, []
     for name, kind, module, moves, b, note in rows:
@@ -462,7 +468,8 @@ def build():
             solids[name] = local
             parts[name] = {"kind": "printed", "fidelity": "designed", "mesh": f"meshes/{name}.glb",
                            "print_file": f"{stem}.stl", "source": "cad/parts/bin_shell.py", "bbox_mm": _bbox(local),
-                           "note": "clear pane: print in clear PETG or cut from 1.5 mm sheet" if piece == "pane" else ""}
+                           "note": "clear pane: print in clear PETG or cut from 1.5 mm sheet" if piece == "pane" else
+                           "print in PETG (RK-11): the control board's tray and standoffs, 7 mm over the PLA floor" if piece == "board_tray" else ""}
         solids["@" + tag] = placed
         instances.append({"id": tag, "part": name, "module": _module(tag, piece), "position_mm": [x, y, z],
                           "rotation_deg": [0, 0, 0], "moves_with": ["TRAY"] if piece == "tray" else None})

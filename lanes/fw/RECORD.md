@@ -122,7 +122,10 @@ only in the well; with a card held, no reach past 108.2 mm, where it would meet 
 Being added: while a card is held the track moves only with the cup over the rear row (T-0122).
 
 Starting numbers, all `[assumed]` until B-002: track and reach 200 mm/s and 1000 mm/s²; lift 50 mm/s and 300 mm/s²;
-touch 5 mm/s; motor current 1.0 A (ICD-02). Steps per mm 80, 80, 400 `[derived: ADR-0003, ADR-0012]`.
+touch 5 mm/s. Motor currents are ICD-02 section 2's, one number each (T-0201): track 0.8 A run and 0.4 A hold,
+reach 0.5 A, lift 0.31 A, which Klipper sets as 0.795 / 0.398, 0.490 and 0.306 A `[derived: Klipper v0.14.0
+tmc2130.py, simulation/klipper/driver_currents.py]`. Steps per mm 51.11 (track, the rack's pinion), 100 (reach, the
+16-tooth pulley), 400 (lift) `[derived: ADR-0027 section 1, ADR-0016 Amendment 3, ADR-0012]`.
 
 Why: a short fixed vocabulary can be tested exhaustively, in the twin and in Klipper itself, and keeps a software bug
 from driving the head through a wall. Judgment call? Yes: C-60 (the firmware holds the pocket positions).
@@ -245,7 +248,7 @@ in CI; the rest needs the bench.
 - B-002 stage 2 is where the firmware first matters: touch repeatability (TH-H2), whether the lift stops on the switch
   from 20 mm/s without slipping (step 11), the lift holding unpowered (steps 19–20), the home spread (TH-H4).
 - The first flash of `firmware.bin` on a real board: the file is checked against the board's command set, not on a
-  board. Values in use until then, all `[assumed]`: speeds, touch speeds, motor current 1.0 A, release pause
+  board. Values in use until then, all `[assumed]`: speeds, touch speeds, motor currents (above), release pause
   300 ms, idle time 600 s, command timeout 30 s.
 
 ## Missing decisions (each is a task, not a question)

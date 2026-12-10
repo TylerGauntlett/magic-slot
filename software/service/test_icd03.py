@@ -32,6 +32,7 @@ SIGNALS = {
     "last_probe_z": "ICD-03 section 2: `gcode_macro _CC` variable `touch_z` after `TOUCH`, negative Z (T-0109)",
     "pockets": "ICD-01 section 3: which pocket is which (the model reads roles, levels and trays: the floor table's seed)",
     "state": "ICD-03 section 2: Moonraker `/printer/info` state (`ready`, `startup`, `error`, `shutdown`); T-0184",
+    "wall_columns": "ICD-03 section 2: `gcode_macro _CC` variable `wall_columns`, 0 after any restart and after the cover loop opens; T-0235",
 }
 
 # Moonraker's own endpoints the model calls: not firmware commands, each named in ICD-03 section 3 (c) (T-0184).
@@ -145,7 +146,7 @@ def test_what_the_link_wraps_and_the_cause_each_ends_in():
     the tray switches and the camera are the Pi's own (ICD-03 section 2: "Vacuum is not read through the firmware").
     A cancelled call is its own cause. All are `link` to the state machine, which never needs a `HOME` for them."""
     from twin import COMMANDS
-    assert motion.READS_LINKED == {"homed", "last_probe_z", "state"}
+    assert motion.READS_LINKED == {"homed", "last_probe_z", "state", "wall_columns"}   # T-0235: the count
     assert motion.ENDPOINTS_LINKED == {"firmware_restart", "emergency_stop"}          # T-0184
     assert motion.SENSORS == {"vacuum_ok", "tray_seated", "visible_printing"}
     assert motion.LINKED == set(COMMANDS) | motion.READS_LINKED | motion.ENDPOINTS_LINKED | motion.SENSORS

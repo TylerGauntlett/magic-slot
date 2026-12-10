@@ -44,3 +44,27 @@ for label, reader in (("CI on scans", (0.504, 0.011)), ("qa targets", (0.25, 0.0
     print(f"| {label} | {reader[0]:.1%} | {reader[1]:.1%} | {tot['filed'] / SEEDS:.1f} | {per100('name'):.1f} | "
           f"{per100('none'):.1f} | {per100('name') + per100('none'):.1f} | {tot['rej']} | {tot['sa'] / SEEDS:.2f} | "
           f"{tot['wa'] / SEEDS:.2f} |")
+
+# A wrong best guess (T-0193): the same soak at the CI rates, with a share of the name_only answers putting another
+# printing first [assumed: no measurement of how often the best guess is right]. Then the person returns the retrieved
+# cards and every storage pocket is re-verified, so every card is read a second time. "Phantom missing" is a card the
+# catalog calls missing that the machine still holds, "duplicates" catalogued cards beyond the physical cards. Both
+# should be no more than the cards the station read as `none` the second time (a person names them in review).
+print()
+print("| wrong best guess (share of name_only) | cards | name_only with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | suspect after | storage pockets wrong by candidates |")
+print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+for wrong in (0.0, 0.5, 1.0):
+    tot = Counter()
+    for seed in range(SEEDS):
+        twin, m, unmarked, marked = t.soak(seed, noise=0.03, reader=(0.504, 0.011), wrong=wrong, reread=True)
+        book = t.ledger(twin, m)
+        storage = {p.pocket_id for p in twin.pockets.values() if p.role == "storage"}
+        q = lambda sql: m.db.execute(sql).fetchone()[0]
+        tot.update(cards=q("SELECT COUNT(*) FROM card"), pm=book["phantom_missing"], dup=book["duplicates"],
+                   oc=book["open_checkouts"], nr=book["none_on_reject"], sa=len(m.suspect), wa=len(set(t.option_diff(twin, m.db)) & storage),
+                   wg=q("SELECT COUNT(DISTINCT i.card_id) FROM ident_log i JOIN ident_candidate c ON c.ident_seq = i.seq "
+                        "AND c.rank = 1 WHERE i.printing_sure = 0 AND i.scryfall_id LIKE '%-other'"),
+                   settled=q("SELECT COUNT(*) FROM ident_log a JOIN ident_log b ON b.card_id = a.card_id AND b.seq > a.seq "
+                             "WHERE a.printing_sure = 0 AND b.printing_sure = 1 AND b.source = 'vision' "
+                             "AND NOT EXISTS (SELECT 1 FROM ident_log c WHERE c.card_id = a.card_id AND c.seq > a.seq AND c.seq < b.seq)"))
+    print(f"| {wrong:.0%} | " + " | ".join(f"{tot[k] / SEEDS:.2f}" for k in ("cards", "wg", "pm", "dup", "oc", "nr", "settled", "sa", "wa")) + " |")

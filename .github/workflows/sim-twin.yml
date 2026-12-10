@@ -2,10 +2,12 @@ name: sim twin
 # Unit tests for the machine twin and its ICD-05 consistency check (T-0041). Standard library plus pytest.
 on:
   pull_request:
-    paths: ["simulation/twin/**", "simulation/klipper/config/machine.cfg", "docs/interfaces/ICD-01-mechanical.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/sim-twin.yml"]
+    paths: ["simulation/twin/**", "simulation/klipper/config/machine.cfg", "docs/interfaces/ICD-01-mechanical.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-05-catalog-schema.md", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "software/planner_sim/**", "lanes/qa/thresholds_calc.py", "cad/parts/pick_head.py", "cad/parts/pocket_study.py",
+            ".github/workflows/sim-twin.yml"]
   push:
     branches: [main]
-    paths: ["simulation/twin/**", "simulation/klipper/config/machine.cfg", "docs/interfaces/ICD-01-mechanical.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-05-catalog-schema.md", ".github/workflows/sim-twin.yml"]
+    paths: ["simulation/twin/**", "simulation/klipper/config/machine.cfg", "docs/interfaces/ICD-01-mechanical.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-05-catalog-schema.md", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "software/planner_sim/**", "lanes/qa/thresholds_calc.py", "cad/parts/pick_head.py", "cad/parts/pocket_study.py",
+            ".github/workflows/sim-twin.yml"]
   workflow_dispatch:   # the order point runs every gate check at one commit (T-0138, order-point.yml)
 permissions:
   contents: read

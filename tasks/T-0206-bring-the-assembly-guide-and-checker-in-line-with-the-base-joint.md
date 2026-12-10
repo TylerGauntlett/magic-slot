@@ -34,3 +34,8 @@ Three merges of 2026-12-09 left the guide and its checker behind: the base joint
 ## Out of scope
 
 - Rewriting chapters 1, 2, 6, 7 and 11 for the column build (after T-0188 and T-0192). Building the pages (demo).
+
+## Amended by R-20261210-1827-synth (2026-12-10)
+
+- T-0183 (merged): `release/guide/ASSEMBLY.md` lines 36 and 89 still say 3 × `bin_base`; the starter is now `bin_base_pi`, `bin_base_board`, one `bin_board_tray` and a `bin_shell_cam` for the first bin (one fewer `bin_shell`). Take the parts list from `cad`'s manifest.
+- T-0194 (merged): the wiring wording: every power wire 18 AWG; solder at the bench only, about 64 joints; a meter check at the jack before the board is connected (ADR-0019 decisions 8 and 9).

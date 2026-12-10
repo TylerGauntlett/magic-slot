@@ -103,3 +103,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0208: README conflict rows 4 and 8 can close; vision marks ICD-06 "ready to freeze" while "How the card is found" is not in the code (T-0237) → see `lanes/vision/findings/T-0208.md`
 - from T-0185: `vision-index.yml` and `demo-datasheets.yml` use `@vN` action tags; the index's publish job holds a job-wide write token (with the pin-by-commit proposal already here) → see `lanes/vision/findings/T-0185.md`
 - from T-0151: `branch-cleanup.yml` gained thirteen `datasheets/<run>` names; `datasheets/latest` stays, force-pushed by `demo-datasheets.yml`'s publish job → see `lanes/demo/findings/T-0151.md`
+- from T-0193: ICD-05's freeze row for T-0193 can close → see `lanes/app/findings/T-0193.md`
+- from T-0194: `docs/risks.md` RK-31 can record the D2HW answer once mech gives it; ICD-02 section 2 and the firmware disagree on switch polarity until T-0244 → see `lanes/elec/findings/T-0194.md`

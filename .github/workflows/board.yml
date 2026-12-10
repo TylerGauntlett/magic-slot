@@ -1,7 +1,8 @@
 name: board
 # Validates the task board (T-0003): every file in tasks/ must parse and pass
 # `python3 meta/board.py validate`, so a malformed task cannot merge. No path filter:
-# the check also reads lanes/ and human/GATES.md, and it finishes in seconds.
+# the check also reads lanes/ and human/GATES.md, and it finishes in seconds. Since T-0199 it also checks every
+# other workflow's `paths` filter against the files that workflow's steps read (lanes/sys/check_trigger_paths.py).
 on:
   pull_request:
   push:
@@ -29,6 +30,13 @@ jobs:
         run: |
           python3 meta/order_point.py --test
           python3 lanes/qa/release_checks.py --test
+      - name: Every path-filtered workflow triggers on the files its steps read (T-0199)
+        # A test that reads a document its workflow does not trigger on stays green without running when only the
+        # document changes. Static (nothing is run); the self-test drops a path from a filter and requires a gap.
+        run: |
+          pip install --quiet pyyaml==6.0.3
+          python3 lanes/sys/check_trigger_paths.py
+          python3 lanes/sys/check_trigger_paths.py --self-test
       - name: Show that the check fails on a broken task
         # Guards against the validator going soft: break one task in a scratch copy
         # of the repo and require a non-zero exit.
