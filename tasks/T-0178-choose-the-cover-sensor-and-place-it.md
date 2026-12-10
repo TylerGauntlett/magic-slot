@@ -3,7 +3,7 @@ id: T-0178
 title: Choose the cover sensor and place it on every cover
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

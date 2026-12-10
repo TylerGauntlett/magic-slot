@@ -81,3 +81,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0215: OP-8 lists 28 bought parts that map to no register row → see `lanes/qa/findings/T-0215.md`
 - from T-0161 and T-0146: the bench subset (S-049, S-050 in; S-010 out; S-043, S-056; a thermometer, a USB-C meter, two polarisers) is T-0231 → see `lanes/qa/findings/T-0161.md`
 - from T-0182: grub screws, two M2 screws and nuts, `bin_plug` × 3 printed (T-0205 amended) → see `lanes/cad/findings/T-0182.md`
+- from T-0178: S-042 ten Littelfuse 59010 (about $96.29), S-041 38 to 46 of 50 (about 56 at four columns), S-051 3 to 4, 28 AWG wire, heat-shrink: T-0232 → see `lanes/elec/findings/T-0178.md`
