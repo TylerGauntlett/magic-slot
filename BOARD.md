@@ -23,14 +23,10 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0235` [app] P1 — Forget the wall count on every route a firmware restart can take, and keep Stop now from being restarted by a recovery
+- `T-0244` [fw] P1 — Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface
 - `T-0152` [demo] P2 — Show the magnetic covers coming off in the blueprint
-- `T-0183` [cad] P2 — Draw what stands in the bases: deck, Pi shelf, mounts, the plug and cord holes, the X home channel and the camera cable slot
 - `T-0188` [cad] P2 — Draw the joint frame, 196 mm lids and back covers and the top rail as pieces, and pick the lid thickness
-- `T-0189` [mech] P2 — Put the rack's 0.45 mm backlash into ICD-01 section 6 and the section check: track motor axis at y 203.62
-- `T-0193` [app] P2 — Match an exact reading against a catalogued name-only card's candidates, and soak with a wrong best guess
-- `T-0194` [elec] P2 — Close the wiring design's open points: fuse part and curve, regulator terminals and stock, small-wire gauge, connector count
-- `T-0195` [sim] P2 — Make the suite refuse and fail more ways, show Klipper agreeing on the refusals, and catch an unknown command inside a macro
+- `T-0190` [cad] P2 — Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107
 - `T-0198` [mech] P2 — Budget the lift's ceiling clearance at home in ICD-01, and close what T-0094 left
 - `T-0199` [sys] P2 — Audit every workflow's trigger paths against the files its checks read
 - `T-0201` [fw] P2 — Set the reach's rotation distance and the lift's current as one number, and tie each pin name to its function
@@ -53,6 +49,10 @@ Gates ticked: G0, G1
 - `T-0234` [qa] P2 — Add the cover loop to the bench test and correct the lift speed on the pick-rig page
 - `T-0236` [bom] P2 — Add the photo station's polarising film, lens polariser and grey filament to the parts register
 - `T-0237` [vision] P2 — Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure
+- `T-0241` [app] P2 — Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess
+- `T-0242` [app] P2 — Read the firmware's count before `check_columns`, and after a silent restart inside a cycle
+- `T-0243` [elec] P2 — Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019
+- `T-0245` [sim] P2 — Serve `wall_columns` from the twin, hold the starter until `measure_wall`, and forget the count on a restart
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0162` [docs] P3 — Write the setup guide's firmware chapter
 - `T-0173` [sys] P3 — Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
@@ -241,19 +241,19 @@ Gates ticked: G0, G1
 | [T-0180](tasks/T-0180-place-the-wall-end-switch-and-striker.md) | mech | done |  | Place the wall-end switch and the cap's striker, and settle three figures two mech decisions state differently |
 | [T-0181](tasks/T-0181-bring-icd-06-and-the-recognition-code-into-agreement.md) | vision | done |  | Bring the camera interface (ICD-06) and the recognition code into agreement, with a capture that cannot raise unseen |
 | [T-0182](tasks/T-0182-draw-the-trays-as-re-placed-by-t-0165.md) | cad | done |  | Draw the trays and the input/output bin as ADR-0016 Amendment 4 now places them: lip, magnet seats, hidden switch, grub-screw nose |
-| [T-0183](tasks/T-0183-draw-what-stands-in-the-bases.md) | cad | ready |  | Draw what stands in the bases: deck, Pi shelf, mounts, the plug and cord holes, the X home channel and the camera cable slot |
+| [T-0183](tasks/T-0183-draw-what-stands-in-the-bases.md) | cad | done |  | Draw what stands in the bases: deck, Pi shelf, mounts, the plug and cord holes, the X home channel and the camera cable slot |
 | [T-0184](tasks/T-0184-recover-from-a-real-firmware-shutdown.md) | app | done |  | Recover from a real firmware shutdown: restart before homing, and test it with the twin's own shutdown instead of a patched one |
 | [T-0185](tasks/T-0185-score-1500-photos-on-the-full-index.md) | vision | done |  | Score at least 1,500 photos against the stored full index without a new image pass, and make the index workflow safe to start |
 | [T-0186](tasks/T-0186-tie-the-base-layout-to-the-section-check.md) | mech | ready |  | Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions |
 | [T-0187](tasks/T-0187-draw-the-base-joint.md) | cad | done |  | Draw the base joint: pins, latch, cable lane, seam saddle and contact seat, and the track rail as pieces |
 | [T-0188](tasks/T-0188-draw-the-joint-frame-lids-covers-and-top-rail-pieces.md) | cad | ready |  | Draw the joint frame, 196 mm lids and back covers and the top rail as pieces, and pick the lid thickness |
-| [T-0189](tasks/T-0189-put-the-rack-backlash-into-icd-01-and-the-section-check.md) | mech | ready |  | Put the rack's 0.45 mm backlash into ICD-01 section 6 and the section check: track motor axis at y 203.62 |
-| [T-0190](tasks/T-0190-draw-the-retriever-with-the-track-motor-and-pinion.md) | cad | todo | waits on T-0189 | Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107 |
+| [T-0189](tasks/T-0189-put-the-rack-backlash-into-icd-01-and-the-section-check.md) | mech | done |  | Put the rack's 0.45 mm backlash into ICD-01 section 6 and the section check: track motor axis at y 203.62 |
+| [T-0190](tasks/T-0190-draw-the-retriever-with-the-track-motor-and-pinion.md) | cad | ready |  | Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107 |
 | [T-0191](tasks/T-0191-draw-the-end-cap-with-rack-stub-and-striker-and-the-tower-base.md) | cad | todo | waits on T-0190 | Draw the 82 mm end cap with the rack stub and striker, and the tower base with the jack and no track motor seat |
 | [T-0192](tasks/T-0192-build-the-assembly-as-a-starter-plus-one-add-on.md) | cad | todo | waits on T-0188, T-0190, T-0191 | Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline |
-| [T-0193](tasks/T-0193-match-an-exact-reading-against-name-only-cards.md) | app | ready |  | Match an exact reading against a catalogued name-only card's candidates, and soak with a wrong best guess |
-| [T-0194](tasks/T-0194-close-the-open-points-of-the-wiring-design.md) | elec | ready |  | Close the wiring design's open points: fuse part and curve, regulator terminals and stock, small-wire gauge, connector count |
-| [T-0195](tasks/T-0195-agree-refusals-on-real-streams-and-catch-unknown-commands-in-the-replay.md) | sim | ready |  | Make the suite refuse and fail more ways, show Klipper agreeing on the refusals, and catch an unknown command inside a macro |
+| [T-0193](tasks/T-0193-match-an-exact-reading-against-name-only-cards.md) | app | done |  | Match an exact reading against a catalogued name-only card's candidates, and soak with a wrong best guess |
+| [T-0194](tasks/T-0194-close-the-open-points-of-the-wiring-design.md) | elec | done |  | Close the wiring design's open points: fuse part and curve, regulator terminals and stock, small-wire gauge, connector count |
+| [T-0195](tasks/T-0195-agree-refusals-on-real-streams-and-catch-unknown-commands-in-the-replay.md) | sim | done |  | Make the suite refuse and fail more ways, show Klipper agreeing on the refusals, and catch an unknown command inside a macro |
 | [T-0196](tasks/T-0196-move-the-scratch-pockets-to-one-per-level.md) | sim | ready |  | Move the twin's scratch pockets to one per level, with ICD-01 section 3 and the service's tests |
 | [T-0197](tasks/T-0197-state-the-travel-lip-once-and-correct-the-screen-frames-print-notes.md) | cad | ready |  | State the travel lip once in the reach envelope, and correct the screen frame's print notes and tags |
 | [T-0198](tasks/T-0198-budget-the-ceiling-at-home-in-icd-01.md) | mech | ready |  | Budget the lift's ceiling clearance at home in ICD-01, and close what T-0094 left |
@@ -293,12 +293,17 @@ Gates ticked: G0, G1
 | [T-0232](tasks/T-0232-add-the-cover-sensor-to-the-parts-register.md) | bom | ready |  | Add the cover sensor and what it brings to the parts register |
 | [T-0233](tasks/T-0233-count-the-wall-again-after-a-firmware-restart.md) | app | done |  | Count the wall again after a firmware restart the service recovers from |
 | [T-0234](tasks/T-0234-bring-the-bench-pages-in-line-with-the-cover-loop-and-the-lift-speed.md) | qa | ready |  | Add the cover loop to the bench test and correct the lift speed on the pick-rig page |
-| [T-0235](tasks/T-0235-forget-the-count-on-every-restart-and-keep-stop-now-stopped.md) | app | ready |  | Forget the wall count on every route a firmware restart can take, and keep Stop now from being restarted by a recovery |
+| [T-0235](tasks/T-0235-forget-the-count-on-every-restart-and-keep-stop-now-stopped.md) | app | done |  | Forget the wall count on every route a firmware restart can take, and keep Stop now from being restarted by a recovery |
 | [T-0236](tasks/T-0236-add-the-photo-stations-film-polariser-and-grey-filament.md) | bom | ready |  | Add the photo station's polarising film, lens polariser and grey filament to the parts register |
 | [T-0237](tasks/T-0237-find-the-card-in-the-station-picture-in-recog.md) | vision | ready |  | Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure |
 | [T-0238](tasks/T-0238-refresh-the-index-monthly-behind-both-gates.md) | vision | ready |  | Refresh the recognition index on a schedule behind the photo gate and the audit gate |
 | [T-0239](tasks/T-0239-give-the-new-bench-rows-thresholds.md) | qa | ready |  | Give the photo station's new bench rows thresholds, and add the restart time and the floor temperature over the track motor |
 | [T-0240](tasks/T-0240-bring-icd-02-in-line-with-the-stations-lights.md) | elec | ready |  | Bring the electrical interface in line with the photo station's lights and close what review left in T-0179 |
+| [T-0241](tasks/T-0241-prefer-an-exact-card-when-an-exact-reading-ties.md) | app | ready |  | Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess |
+| [T-0242](tasks/T-0242-count-before-check-columns-and-after-a-silent-restart-in-a-cycle.md) | app | ready |  | Read the firmware's count before `check_columns`, and after a silent restart inside a cycle |
+| [T-0243](tasks/T-0243-bring-icd-02-section-7-in-line-with-the-drawn-bases.md) | elec | ready |  | Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019 |
+| [T-0244](tasks/T-0244-read-the-normally-closed-switches-without-inversion.md) | fw | ready |  | Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface |
+| [T-0245](tasks/T-0245-serve-wall-columns-from-the-twin-and-hold-the-starter-until-a-count.md) | sim | ready |  | Serve `wall_columns` from the twin, hold the starter until `measure_wall`, and forget the count on a restart |
 
 ## F2
 
