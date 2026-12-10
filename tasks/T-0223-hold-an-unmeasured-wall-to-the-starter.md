@@ -3,7 +3,7 @@ id: T-0223
 title: Hold an unmeasured wall to the starter, and stop a dead wall-end switch from driving the cart into the cap
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: []
