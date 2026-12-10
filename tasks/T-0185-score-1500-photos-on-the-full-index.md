@@ -3,7 +3,7 @@ id: T-0185
 title: Score at least 1,500 photos against the stored full index without a new image pass, and make the index workflow safe to start
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
