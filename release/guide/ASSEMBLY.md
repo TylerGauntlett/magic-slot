@@ -1,6 +1,6 @@
 # Assembly guide
 
-Status: Draft (T-0106, T-0115, 2026-12-09). Chapters 1, 6, 7 and 11 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels. Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall growing one column at a time (ADR-0027: end cap 82 mm, rails and lids cut per column) is being drawn (T-0187 to T-0192); chapters 1, 2, 6, 7 and 11 are rewritten when it is.
+Status: Draft (T-0106, T-0115, T-0206, 2026-12-10). Chapters 1, 6, 7 and 11 are written from the shell as drawn (`cad/parts/bin_shell.py`): three bin columns, two levels, the bases joined by pins and a snap latch (T-0187). Nothing has been printed, so every fit is `[assumed]`. The other chapters are open. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. The wall growing one column at a time (ADR-0027: end cap 82 mm, rails and lids cut per column) is being drawn (T-0187 to T-0192); chapters 1, 2, 6, 7 and 11 are rewritten when it is.
 
 ## Before you start
 <!-- source: STYLE.md (reader, directions, how to read a step); release/MANIFEST.md "How the pieces combine" steps 1-3 -->
@@ -19,7 +19,7 @@ it can stay. (The drawing still has the end cap 50 mm wide, 818 mm in all; ADR-0
 
 Run the two bench tests before you print the wall. B-001 tests the camera and lights; B-002 tests the pick head, the
 pump and the lift on a few small printed parts. If a test fails, the fix costs a bought part, not a week of printing
-the 51 shell pieces `[measured: finding T-0067]`.
+the wall's printed pieces (50 in the table below) `[derived: the table's counts]`.
 
 > OPEN: the bench procedures B-001 and B-002 live in `human/bench/`, outside `release/`, so a builder holding only this folder cannot run them → `sys`, `qa` (proposed in finding T-0115)
 
@@ -29,22 +29,24 @@ the 51 shell pieces `[measured: finding T-0067]`.
 > OPEN: the full list comes from the print plan, which does not exist, and most printed pieces have no `P-` ID yet → `cad`, `bom` (proposed in finding T-0106)
 
 Printed pieces used by the chapters written so far, by the name of their file in `cad/parts/`
-`[measured: cad/manifest.lock.json; counts from wall_assembly()]`:
+`[derived: counts from wall_assembly() in cad/parts/bin_shell.py, as listed in demo/cad_positions.json; check_guides.py compares them]`:
 
 | Piece | File name | How many | Looks like |
 | --- | --- | --- | --- |
-| Base | `bin_base` | 3 | An open tub as wide as a bin, with two small pedestals near the back |
-| Lift tower base | `bin_tower_base` | 1 | A narrower tub, 120 mm wide, one pedestal |
-| End cap base | `bin_cap_base` | 1 | The narrowest tub |
-| Base key | `bin_key` | 8 | A bow-tie the size of a fingertip |
-| Bin | `bin_shell` | 5 | Six pockets, and a long window opening in its tall front wall |
+| Pi base | `bin_base_pi` | 1 | An open tub as wide as a bin, with a raised deck across its middle, four short posts for the Pi, and two holes in its left wall |
+| Board base | `bin_base_board` | 1 | Like the Pi base, with four round collars on its floor and no posts |
+| Base | `bin_base` | 1 | Like the Pi base, with a flat floor: no deck, no posts, no collars |
+| Lift tower base | `bin_tower_base` | 1 | A narrower tub, 120 mm wide, one pedestal, a round hole in its outer wall, two pins on its right-hand wall |
+| End cap base | `bin_cap_base` | 1 | The narrowest tub, two holes in its left wall |
+| Camera bin | `bin_shell_cam` | 1 | Like a bin, with a narrow slot through the floor of one pocket |
+| Bin | `bin_shell` | 4 | Six pockets, and a long window opening in its tall front wall |
 | Input/output bin | `bin_shell_io` | 1 | Like a bin, but its front has three openings for trays and no window |
 | Lift tower segment | `bin_tower` | 1 | Three walls in a U, 120 mm wide, no floor, with a frame for the screen on its front |
 | Top lift tower segment | `bin_tower_top` | 1 | Like the lift tower segment, with an open-topped socket at the back of its top edge |
 | End cap segment | `bin_cap` | 1 | Three walls in a U, no floor |
 | Top end cap segment | `bin_cap_top` | 1 | Like the end cap segment, with a socket at the back of its top edge |
 | Assembly prop (P-011) | `bin_prop` | 1 | An upside-down T, 100 mm long and 59 mm tall: a tool, not part of the machine |
-| Clip | `bin_clip` | 9 | A tiny tapered bow-tie, smaller than a base key |
+| Clip | `bin_clip` | 9 | A tiny tapered bow-tie the size of a fingertip |
 | Window pane | `bin_window` | 5 | A thin strip with round ends |
 | Rail keeper | `bin_keeper` | 12 | A small block with a round hole for a magnet |
 | Lid | `bin_lid` | 3 | A flat plate as wide as a bin, with a rib underneath near the back |
@@ -53,7 +55,7 @@ Printed pieces used by the chapters written so far, by the name of their file in
 | Back cover | `bin_back` | 3 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
 
 ### Tools you must own
-<!-- source: release/guide/STYLE.md "Who we write for"; ADR-0019 section 6; ADR-0016 Amendment 3 (finding T-0164); finding T-0147; finding T-0115 (no cutting) -->
+<!-- source: release/guide/STYLE.md "Who we write for"; ADR-0019 section 6 and decision 8; ADR-0016 Amendment 3 (finding T-0164) and Amendment 4 (D3, D4); finding T-0147; finding T-0115 (no cutting); finding T-0187 (the 2 mm release) -->
 
 Gathered from the decisions the chapters will be written from, not yet from written steps
 `[derived from the decisions named in each row]`. Nothing in this guide is cut with a saw: every rail, column and
@@ -62,9 +64,11 @@ screw arrives cut to length.
 | Tool | For | From |
 | --- | --- | --- |
 | A Bambu Lab A1 | Every printed piece | `STYLE.md` |
-| A metric hex key set that includes 0.9 mm | The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws | ADR-0016 Amendment 4 |
+| A metric hex key set that includes 0.9 mm and 2 mm | The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws; 2 mm to part two bases (chapter 1) | ADR-0016 Amendment 4, finding T-0187 |
 | A small flat screwdriver | The power jacks' screw terminals | ADR-0019 |
-| A soldering iron and solder | Two wires on each contact switch: up to 20 joints on open lugs | ADR-0019 section 6 |
+| A soldering iron and solder | The leads of the switches and other parts that have no plug: about 64 joints, all at the bench before the part goes into the machine | ADR-0019 section 6 |
+| A multimeter | The check at the power jack, before the control board is connected: +24 V on the red wire | ADR-0019 decision 8 |
+| Feeler gauges, 0.25 mm, 0.9 mm and 1.0 mm | Setting the tray switches, the lift's home switch and its stop | ADR-0016 Amendment 4, D3 and D4 |
 | A wire stripper | Wire ends for the lever connectors | ADR-0019 section 3 |
 | Scissors | Cutting the light strip on its marks | ADR-0019 section 4 |
 | An M2 tap with a tap wrench, and a drill with the bit the tap names | Ten M2 holes in the steel beam | ADR-0016 Amendment 3, finding T-0164 |
@@ -79,52 +83,71 @@ Each step is one action. **Parts** lists what you pick up for it. **Way round**,
 the piece. **Do** says where, then what. **Check** says how you can tell it went right. **If not** says what to do
 when it did not. Do not go on past a failed check. Each chapter ends with a **Chapter check** of the whole chapter.
 
-## 1. Bases and keys
-<!-- source: lanes/cad/findings/T-0067.md, Impacts, docs: "bases and keys" first; pieces bin_base, bin_tower_base, bin_cap_base, bin_key -->
+## 1. Bases and their joints
+<!-- source: lanes/cad/findings/T-0187.md (the base joint: pins, snap latch, release hole; male at a base's right face); lanes/cad/findings/T-0183.md (the starter's bases bin_base_pi and bin_base_board); pieces bin_tower_base, bin_base_pi, bin_base_board, bin_base, bin_cap_base -->
 
-Parts for this chapter: 3 bases, 1 lift tower base, 1 end cap base, 8 base keys. Tools: none.
+Parts for this chapter: 1 lift tower base, 1 Pi base, 1 board base, 1 base, 1 end cap base. Tools: 2 mm hex key
+(only to part two bases).
 
-### Step 1.1 · Set the three bases side by side
+Every joint between two bases is the same. The piece on the left has two tapered pins and a small hooked arm, the
+latch, on its right-hand wall. The piece on the right has two holes and a slot for them in its left-hand wall, and a
+small round hole low in its front wall: that hole is how the latch is released. So the row is built from the left.
 
-- **Parts:** 3 × base (`bin_base`, P- not allocated)
-- **Tools:** none
-- **Picture:** required (which edge is the back) — `img/A-1.1.png`, not rendered yet
-- **Way round:** Open side up, the two pedestals toward the back.
-- **Do:** In the middle of the table, set the three bases in a row, each with its sides touching the next base.
-- **Check:** The front walls make one straight line. At the back, the side walls are cut away, so you can see along one open channel through all three bases.
-- **If not:** If a side wall blocks the channel, that base is back to front. Turn it round.
+> OPEN: each joint has two seats for the halves of a magnetic contact (Adafruit 5467); how a half is held in its seat is not drawn, and the step that fits them is not written → `cad` (proposed in finding T-0187)
 
-### Step 1.2 · Add the lift tower base at the left end
+### Step 1.1 · Set the lift tower base at the left end of the table
 
 - **Parts:** 1 × lift tower base (`bin_tower_base`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (the side with the cut-away wall faces the bases) — `img/A-1.2.png`, not rendered yet
-- **Way round:** Open side up, its one whole side wall on the outside.
-- **Do:** At the left end of the row, set the lift tower base against the first base.
-- **Check:** The channel along the back now runs into the lift tower base and stops at its outer wall. Its pedestal stands in line with the others.
-- **If not:** If the whole side wall is against the first base, you are holding the end cap base or have it turned round. The lift tower base is the wider of the two end pieces.
+- **Picture:** required (pins and latch on the right-hand wall; the round hole in the outer wall) — `img/A-1.1.png`, not rendered yet
+- **Way round:** Open side up, its whole outer wall with the round hole on the left, the pedestal toward the back.
+- **Do:** At the left end of the table, set the lift tower base down with room on its right for the four other bases.
+- **Check:** Two tapered pins and a small hooked arm stand out of its right-hand wall.
+- **If not:** If the pins point left, turn the base round. If there are no pins, you are holding the end cap base: the lift tower base is the wider of the two end pieces.
 
-### Step 1.3 · Add the end cap base at the right end
+### Step 1.2 · Push the Pi base onto the lift tower base's pins
+
+- **Parts:** 1 × Pi base (`bin_base_pi`, P- not allocated)
+- **Tools:** none
+- **Picture:** required (which base is the Pi base; the two holes face the pins) — `img/A-1.2.png`, not rendered yet
+- **Way round:** Open side up, the pedestals toward the back, the wall with two holes toward the lift tower base.
+- **Do:** From the right, slide the Pi base along the table onto the two pins until the latch clicks.
+- **Check:** The two front walls make one straight line with no gap at the joint, and a pull by hand does not part them.
+- **If not:** If the latch does not click, look for strings of plastic on the pins and in their holes. To part the two bases, press a 2 mm hex key into the small hole low in the front of the right-hand base and pull. `[assumed remedy; no joint has been printed]`
+
+### Step 1.3 · Push the board base onto the Pi base's pins
+
+- **Parts:** 1 × board base (`bin_base_board`, P- not allocated)
+- **Tools:** none
+- **Picture:** none needed
+- **Way round:** As in step 1.2: the four round collars on its floor toward the front.
+- **Do:** From the right, slide the board base along the table onto the Pi base's two pins until the latch clicks.
+- **Check:** As in step 1.2: one straight front, no gap, and the joint holds when pulled.
+- **If not:** As in step 1.2.
+
+### Step 1.4 · Push the base onto the board base's pins
+
+- **Parts:** 1 × base (`bin_base`, P- not allocated)
+- **Tools:** none
+- **Picture:** none needed
+- **Way round:** As in step 1.2.
+- **Do:** From the right, slide the base along the table onto the board base's two pins until the latch clicks.
+- **Check:** As in step 1.2: one straight front, no gap, and the joint holds when pulled.
+- **If not:** As in step 1.2.
+
+### Step 1.5 · Push the end cap base onto the last base's pins
 
 - **Parts:** 1 × end cap base (`bin_cap_base`, P- not allocated)
 - **Tools:** none
 - **Picture:** none needed
 - **Way round:** Open side up, its whole side wall on the outside.
-- **Do:** At the right end of the row, set the end cap base against the last base.
-- **Check:** The channel along the back is closed at both ends and open all the way between them.
-- **If not:** Turn the end cap base round so its cut-away side faces the row.
+- **Do:** From the right, slide the end cap base along the table onto the last base's two pins until the latch clicks.
+- **Check:** At the back, one open channel runs through all five pieces and is closed at both ends.
+- **If not:** If the end cap base will not go onto the pins, turn it round so the wall with two holes faces the row.
 
-### Step 1.4 · Press two keys into each of the four joints
-
-- **Parts:** 8 × base key (`bin_key`, P- not allocated)
-- **Tools:** none
-- **Picture:** required (two recesses per joint; where they are) — `img/A-1.4.png`, not rendered yet
-- **Do:** Along the top edge of each joint between two bases, press a key by thumb into each bow-tie recess that crosses the joint.
-- **Check:** Each key sits level with the top edge or just below it: a fingernail drawn across does not catch. No base slides away from its neighbour.
-- **If not:** A key that stands proud will lift the bin that goes on top. Take it out and look for strings of plastic in the recess. Do not hammer it. `[assumed remedy; no key has been printed]`
-
-**Chapter check.** Push the left end of the row along the table: all five pieces move as one. Look along the back
-channel from the left: the eight pedestals stand in one line.
+**Chapter check.** Push the left end of the row along the table: all five pieces move as one. At each of the four
+joints the front is one straight line with no gap, and a small round hole shows low in the front of the right-hand
+piece.
 
 ## 2. Track rail and cart
 <!-- source: ADR-0016 Amendment 2, B3 assembly order step 1; ADR-0027 (the rail in pieces, one per column) -->
@@ -139,29 +162,33 @@ channel from the left: the eight pedestals stand in one line.
 ## 4. Retriever: mast and lift
 <!-- source: docs/ARCHITECTURE.md "The retriever"; ADR-0016 Amendment 2, B3 step 2 (the mast, with the lift carriage on it and the cap pressed into its top, onto the cart) -->
 
-> OPEN: the mast cap is drawn (`mast_cap`, T-0147); the cart, mast and lift carriage are not drawn as parts → `cad` (proposed in finding T-0115)
+> OPEN: the mast cap is drawn (`mast_cap`, T-0147); the cart bridge, mast and lift carriage are not drawn as parts → T-0248
+
+> OPEN: decided and to be written as steps once T-0248 draws the cart bridge (ADR-0016 Amendment 3 C6): the mast's lower end goes into the bridge foot's socket, held by an M5 screw into the end bore of the mast → `docs` (proposed in finding T-0206)
+
+> OPEN: decided (ADR-0016 Amendment 4 D4, ICD-01 section 4): the lift's home switch is set under column 0's top-level lid, so after chapter 11. With a 1.0 + 0.9 mm feeler stack just dragging between the lift's band and the lid, a 1.0 mm feeler on the lever's tip, the switch is raised in its slots from below until it trips (from the open side: if it goes past, drop it well below and raise it again). The slotted stop tab in the well is then lowered onto the same feeler until the switch trips. Where these steps go, and how the trip is seen, are not written → `docs` (proposed in finding T-0206)
 
 ## 5. Retriever: beam, reach and pick head
 <!-- source: ADR-0016 Amendment 3 (reach: MGN7H rail on a steel flat, NEMA 11, three idler pairs; T-0168); T-0060 (pick head) -->
 
-> OPEN: the reach and the pick head are drawn (T-0168, T-0060); the steps, including the ten tapped holes and the pressed pins, are not written → `docs` (proposed in finding T-0115)
+> OPEN: the reach and the pick head are drawn (T-0168, T-0060); the steps, including the ten tapped holes and the pressed pins, are not written. Decided for them (ADR-0016 Amendment 3 C6): a drop of retaining compound on each idler pin before its bearings go on; the reach motor goes onto its mount before the mount goes onto the beam root block (the mount is drawn by T-0248) → `docs` (proposed in finding T-0206)
 
 ## 6. Bottom level: bins, lift tower and end cap
-<!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3 -->
+<!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3; finding T-0183 (bin_shell_cam on column 0, level 0) -->
 
-Parts for this chapter: 3 bins, 1 lift tower segment, 1 end cap segment. Tools: none.
+Parts for this chapter: 1 camera bin, 2 bins, 1 lift tower segment, 1 end cap segment. Tools: none.
 
 Keep the input/output bin, the one with three tray openings, for chapter 7. It can only go on the top level.
 
 ### Step 6.1 · Set a bin on each of the three bases
 
-- **Parts:** 3 × bin (`bin_shell`, P- not allocated)
+- **Parts:** 1 × camera bin (`bin_shell_cam`, P- not allocated), 2 × bin (`bin_shell`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (window to the front; grooves over the two tongues) — `img/A-6.1.png`, not rendered yet
-- **Way round:** Pockets up, window to the front.
+- **Picture:** required (window to the front; grooves over the two tongues; the camera bin next to the lift tower) — `img/A-6.1.png`, not rendered yet
+- **Way round:** Pockets up, window to the front. The camera bin, the one with a slot through a pocket's floor, goes on the Pi base, next to the lift tower.
 - **Do:** On each base, lower a bin so the two short grooves under its front wall drop over the two tongues on the base's front wall.
 - **Check:** The front of each bin is flush with the front of its base. A bin does not slide left or right, and does not rock when you press down on its middle.
-- **If not:** If it slides, the grooves have missed the tongues: lift the bin and set it down again a little further back or forward. If it rocks, look for a base key standing proud (step 1.4).
+- **If not:** If it slides, the grooves have missed the tongues: lift the bin and set it down again a little further back or forward. If it rocks, look for a joint below it that is not pushed fully home (step 1.2).
 
 ### Step 6.2 · Stand the lift tower segment on the lift tower base
 
@@ -273,7 +300,7 @@ bin moves when you press down on its back edge. Seen from the front, the two soc
 ## 10. Cables and tube
 <!-- source: ADR-0019 (wiring and protection); ICD-02 section 8 (W01 to W23) -->
 
-> OPEN: the wiring is designed (ICD-02 section 8), eight wiring points are open, and the chapter is not written → T-0194
+> OPEN: the wiring is designed (ICD-02 section 8; ADR-0019 decisions 8 and 9, T-0194) and the chapter is not written. Decided for it: every power wire is 18 AWG; every soldered joint, about 64, is made at the bench before the part goes into the machine; the jack, fuse and power run are wired with the board end free, and a meter on the two free ends reads +24 V on red before they go into the board's `POWER IN` → `docs` (proposed in finding T-0206)
 
 ## 11. Window panes, top guide rail, lids and back covers
 <!-- source: ADR-0016 Amendment 2, B3 steps 4 and 5; finding T-0147 "How it goes together"; ADR-0018 and finding T-0124 (covers on magnets); piece bin_window -->
