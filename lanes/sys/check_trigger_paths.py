@@ -14,8 +14,9 @@ How a read is found (static; nothing is run):
 
 * Entry points are the tokens of each job's `run:` text that name a tracked file or folder (`pytest simulation/twin`,
   `python3 lanes/bom/build_bom.py`, `run.sh cfg gcode`), also after a `cd <dir>` on the same line. A folder means
-  every `.py` file under it (what pytest collects). Jobs whose `if:` names only other events are skipped.
-* From each Python file: its imports, resolved against its own folder and every folder any visited file puts on
+  the `test_*.py`, `*_test.py` and `conftest.py` files under it (what pytest collects). Jobs whose `if:` names only
+  other events are skipped. A shell script called only with arguments is read up to `[ "$#" -eq 0 ] || exit 0`.
+* From each Python file: its imports (and `importorskip`), resolved against its own folder and every folder any visited file puts on
   `sys.path`; `importlib.import_module("x")`; and every path it spells out in string constants, whole
   (`"docs/interfaces/ICD-04-service-api.md"`) or in pieces (`ROOT / "docs" / "decisions"`, `os.path.join(ROOT,
   "docs", ...)`), including `.glob("ADR-0027-*.md")` on such a path. Docstrings and strings with spaces are ignored.
@@ -46,15 +47,10 @@ WORKFLOWS = ROOT / ".github" / "workflows"
 # check to stay green without running.
 ALLOWED = {
     ("solidcraft.yml", "cad/**"):
-        "a probe of a CAD tool (T-0183): it exports two parts to try the tool on, it checks nothing of cad's; cad's own "
+        "a probe of a CAD tool (T-0183): it exports two parts to try the tool on and checks nothing of cad's; cad's own "
         "workflow checks the parts. Re-running a 10-minute probe on every part change would test nothing new",
-    ("sim-twin.yml", "cad/bought/**"):
-        "read only under build123d, which this workflow does not install: the one test that needs it skips here "
-        "(`test_cads_scan_agrees_on_which_walls_the_posts_block`), and `cad` runs the same scan in `verify()`",
-    ("sim-pi-parity.yml", "cad/bought/**"):
-        "as sim-twin.yml: Debian's packages have no build123d, so the cad-backed test skips",
-    ("sim-twin.yml", "cad/parts/_rack.py"): "imported by pick_head.py only under build123d (see cad/bought/**)",
-    ("sim-pi-parity.yml", "cad/parts/_rack.py"): "imported by pick_head.py only under build123d (see cad/bought/**)",
+    ("cad.yml", "docs/decisions/ADR-0016-bin-module-mechanics.md"):
+        "cad/assembly.py writes this path into the manifest as a source label (`src = ...`); it never opens it",
     ("fw-board.yml", "simulation/klipper/facts.sh"):
         "run.sh calls it only after a failure, to print Klipper's facts; `|| true`, so it cannot change the result",
     ("sim-e2e.yml", "simulation/klipper/facts.sh"):
@@ -378,7 +374,8 @@ def reads(wf: dict) -> set[str]:
             followed.add(item)
             if item.endswith("/"):           # a folder handed to pytest or python: what it collects
                 syspath.add(item[:-1])
-                add([f for f in FILES if f.startswith(item) and f.endswith(".py")], item, True)
+                add([f for f in FILES if f.startswith(item) and re.search(r"/(test_[^/]*|[^/]*_test|conftest)\.py$", f)],
+                    item, True)                      # what pytest collects; the rest is reached by import
                 continue
             here = str(Path(item).parent)
             if item.endswith(".py"):

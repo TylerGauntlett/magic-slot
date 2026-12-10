@@ -16,13 +16,15 @@ on:
     paths: ["simulation/e2e/**", "simulation/twin/**", "simulation/camera/**", "simulation/klipper/config/**",
             "simulation/klipper/replay.py", "simulation/klipper/run.sh", "simulation/klipper/bad-stream.gcode",
             "software/service/**", "software/recognition/**", "software/planner_sim/**",
-            "docs/interfaces/ICD-0*.md", "lanes/qa/thresholds.md", ".github/workflows/sim-e2e.yml"]
+            "docs/interfaces/ICD-0*.md", "lanes/qa/thresholds.md", "simulation/klipper/smoke.gcode", "simulation/klipper/refuse.gcode", "simulation/klipper/test_macros.py",
+            ".github/workflows/sim-e2e.yml"]
   push:
     branches: [main]
     paths: ["simulation/e2e/**", "simulation/twin/**", "simulation/camera/**", "simulation/klipper/config/**",
             "simulation/klipper/replay.py", "simulation/klipper/run.sh", "simulation/klipper/bad-stream.gcode",
             "software/service/**", "software/recognition/**", "software/planner_sim/**",
-            "docs/interfaces/ICD-0*.md", "lanes/qa/thresholds.md", ".github/workflows/sim-e2e.yml"]
+            "docs/interfaces/ICD-0*.md", "lanes/qa/thresholds.md", "simulation/klipper/smoke.gcode", "simulation/klipper/refuse.gcode", "simulation/klipper/test_macros.py",
+            ".github/workflows/sim-e2e.yml"]
   workflow_dispatch:
 permissions:
   contents: read

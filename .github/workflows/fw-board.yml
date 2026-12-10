@@ -4,10 +4,12 @@ name: fw-board
 # The built firmware.bin is uploaded as an artifact; the builder downloads it and never compiles (release/firmware/).
 on:
   pull_request:
-    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/check_pins.py", "docs/interfaces/ICD-02-electrical.md", "simulation/klipper/smoke.gcode", ".github/workflows/fw-board.yml"]
+    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/check_pins.py", "docs/interfaces/ICD-02-electrical.md", "simulation/klipper/smoke.gcode", "simulation/klipper/run.sh",
+            ".github/workflows/fw-board.yml"]
   push:
     branches: [main]
-    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/check_pins.py", "docs/interfaces/ICD-02-electrical.md", "simulation/klipper/smoke.gcode", ".github/workflows/fw-board.yml"]
+    paths: ["release/firmware/**", "simulation/klipper/config/**", "simulation/klipper/check_pins.py", "docs/interfaces/ICD-02-electrical.md", "simulation/klipper/smoke.gcode", "simulation/klipper/run.sh",
+            ".github/workflows/fw-board.yml"]
   workflow_dispatch:   # the order point runs every gate check at one commit (T-0138, order-point.yml)
 permissions:
   contents: read
