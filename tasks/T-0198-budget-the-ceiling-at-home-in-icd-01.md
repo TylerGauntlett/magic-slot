@@ -3,7 +3,7 @@ id: T-0198
 title: Budget the lift's ceiling clearance at home in ICD-01, and close what T-0094 left
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -26,10 +26,10 @@ ICD-01's lift tolerance is shown to hold where the clearance is smallest, at hom
 
 ## Acceptance criteria
 
-- [ ] `lift_tolerance.py` computes the ceiling clearance at home with every term tagged, and ICD-01 states the result and the value that would break it; if it does not hold, the cheapest change is decided and recorded
-- [ ] T-0093's items are in ICD-01 or dismissed with a reason; the README count, the 3 × 3 row and the two untagged rows are corrected
-- [ ] `pytest simulation/twin` passes (`test_icd.py` reads ICD-01); ICD-01 stays Draft
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] `lift_tolerance.py` computes the ceiling clearance at home with every term tagged, and ICD-01 states the result and the value that would break it; if it does not hold, the cheapest change is decided and recorded
+- [x] T-0093's items are in ICD-01 or dismissed with a reason; the README count, the 3 × 3 row and the two untagged rows are corrected
+- [x] `pytest simulation/twin` passes (`test_icd.py` reads ICD-01); ICD-01 stays Draft
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
