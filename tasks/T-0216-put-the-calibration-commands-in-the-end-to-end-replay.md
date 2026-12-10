@@ -3,13 +3,13 @@ id: T-0216
 title: Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/e2e/, simulation/twin/test_calibration.py, simulation/twin/calibrate.py, lanes/sim/findings/T-0216.md]
-claimed_by:
+claimed_by: R-20261210-2342-worker-T-0216
 ---
 
 ## Goal
