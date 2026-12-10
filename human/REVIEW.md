@@ -107,40 +107,37 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
-2026-12-09 at 17:30 UTC with both of this run's merges in it (cad build, collision check, page build and deploy
-green, run 48359250237; its picture job was still running when this was written; this run checked the workflow,
-it did not open the page).
+2026-12-10 at 16:19 UTC with five of this run's six merges in it (cad build, collision check, page build, deploy
+and pictures green, run 48588686432; the sixth merge, T-0233, changes no shape). This run checked the workflow; it
+could not open the page (the session's page reader refused the address).
 
-**What changed on the page:** nothing. Neither merge moved or added a shape; the blueprint is still 148
-instances. What changed is the check behind it (below).
+**What changed on the page (T-0151):** the lift now shows its real drive: a lead screw, the coupler joining it to
+the motor, and the nut on the arm. The track's pinion is a real gear. The leftover belt and belt wheel of the old
+track drive are gone. The micro-switches have the shape and lever of the maker's drawing, and clicking a lever
+names its switch. The back covers are labelled as covers.
 
 **Where the page is behind the design:**
 
-- It shows one 3 × 2 machine 818 mm wide with a belt along the wall and a 50 mm end cap. Decided: a 2 × 2 starter
-  plus a column, 850 mm wide, the motor riding the cart on the rack, an 82 mm end cap (T-0188 to T-0192; T-0171
-  then shows a column joining). The track motor shown is the old longer one, standing in the tower base, with
-  its pinion meshing with nothing there (a listed conflict; T-0190, T-0218). A leftover belt wheel from the old
-  track drive stands 4 mm in the reach motor's path (T-0151). The reach motor's shaft turns as if the old pulley
-  were fitted (T-0201).
-- **The photo station is decided and its bench stand is drawn, but nothing of it is in the machine on the
-  page:** no camera or lights in the first bay, and the light strips shown are at old places (T-0217, after
-  T-0208).
+- It shows one 3 × 2 machine 818 mm wide with a 50 mm end cap. Decided: a 2 × 2 starter plus a column, 850 mm
+  wide, the motor riding the cart on the rack, an 82 mm end cap with a spring leaf and stop for the wall-end
+  switch (T-0188 to T-0192; T-0171 then shows a column joining). The track motor shown is the old longer one,
+  standing in the tower base (T-0190, T-0218). The reach motor's shaft turns as if the old pulley were fitted
+  (T-0201). The lift's nut overlaps the tower (a listed conflict, T-0190) and is drawn 1.2 mm longer than its
+  space (mech, proposed).
+- **The photo station is specified, and its bench stand is drawn, but nothing of it is in the machine on the
+  page:** no camera or lights in the first bay, and the light strips shown are at old places (T-0217, workable
+  now).
 - The reach motor's mount is still a box (after T-0203); two bolt heads on its block are not drawn (T-0202).
-- It shows trays that pop out, flush with the bins. Decided: trays held by a magnet, with a lip 4 mm proud
-  (T-0182 draws them).
 - The 24 V plug, the Pi, the pump, the valve, the board, the converter and the vacuum sensor stand at old places;
-  their new ones are decided and drawn by T-0183. The room for the track's cable chain overlaps the lift
-  motor's bracket by 14 mm (T-0183).
-- The head's cup, fitting, switch and spring are not on it (demo, proposed).
-- The screen is drawn but described as absent, with one false warning about its cable (T-0145). The back covers
-  are still labelled "Bin back panel" and no cover is shown coming off (T-0151, T-0152). 34 of 55 bought parts
-  are still plain boxes of the right size. One entry in the page's Conflicts list is stale (T-0218).
+  their new ones are being drawn now (T-0183).
+- The cover sensors, their magnets and the wall-end switch are not drawn (cad, proposed). No cover is shown
+  coming off (T-0152).
+- The head's cup, fitting, switch and spring are not on it (demo, proposed). 30 of 56 bought parts are still
+  plain boxes of the right size. One entry in the page's Conflicts list is stale (T-0218).
 
-**Collision check:** green with seven listed conflicts (T-0135), on `[assumed]` sizes and on the machine as
-drawn, not as decided: the old track belt and its wheel (T-0151), the lift's nut against the tower (T-0151),
-three tray switches under a held card (T-0182) and the base's cable run under the cart (T-0183). Bought parts
-are obstacles now and the lift's stop at home uses the firmware's own figures (1.2 mm over travel height).
-Wires and tubes are not checked yet (no decided routes).
+**Collision check:** green with two listed conflicts (was four on `main`), on `[assumed]` sizes and on the machine
+as drawn, not as decided: the lift's nut against the tower (T-0190) and the base's cable run under the cart
+(T-0183). 5,669 moves, no other contact. Wires and tubes are not checked yet.
 
 ## 2. Lane reports
 
