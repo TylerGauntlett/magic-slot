@@ -3,13 +3,13 @@ id: T-0195
 title: Make the suite refuse and fail more ways, show Klipper agreeing on the refusals, and catch an unknown command inside a macro
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/e2e/, simulation/klipper/replay.py, simulation/klipper/bad-stream.gcode, .github/workflows/sim-e2e.yml, lanes/sim/findings/T-0195.md]
-claimed_by:
+claimed_by: R-20261210-1758-worker-T-0195
 ---
 
 ## Goal
