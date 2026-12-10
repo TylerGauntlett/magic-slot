@@ -211,3 +211,35 @@ base 1, and the 24 V jack and the Pi's cord through the tower base's left end wa
   `[tmc2209 stepper_y] run_current: 0.5`.
 - `app`, `sim`: the `Inputs` port gives three tray bits.
 - `cad`: places in ICD-02 section 7; two wire notches; the joint contact's seat.
+
+## Amendment 2 (T-0178, 2026-12-10): the cover sensor
+
+Run R-20261209-2341-worker-T-0178, finished by R-20261210-0648-worker-T-0178. ICD-02 section 6 carries the figures;
+this is the choice and why.
+
+- **Part: Littelfuse 59010-1-T-02-F**, a 3 × 9 mm over-moulded reed with 300 mm leads, normally open, class T
+  (10–15 AT, 4.9 mm average with the 57020 actuator). Eight for the MVP (2N + 2), ten bought: $96.29, 345 in stock
+  `[verified: DigiKey, 2026-12-10]`. Chosen because it is the smallest sealed reed whose maker publishes both the AT
+  class and an activate distance, so the magnetic check rests on maker's figures, and because its body needs only a
+  3 mm hole: it fits in the lintel, the rail's slot and an end module's corner boss without moving anything already
+  drawn. A bare glass reed is a third of the price and breaks in a printed pocket; a cheaper insulated reed (SparkFun
+  COM-10601, $3.50, 20–25 AT, 16 mm long) has no published distance and needs longer seats: a judgment call in
+  `lanes/elec/findings/T-0178.md`.
+- **Sensing magnet: the covers' own 6 × 3 mm N48 disc (S-041)**, one per cover, over one end of its reed. ADR-0018
+  Amendment 1 showed a reed beside a holding pair can never open; this magnet leaves with its cover. No new part.
+- **Places**: away from every pair and keeper, checked by `lanes/elec/scripts/cover_sensor.py` (every reed closes at
+  three times its class's AT with the cover 1 mm off and 0.5 mm high; opens with every other magnet summed under half
+  its lowest release; 19 walls).
+- **Loop**: a ring through every joint, the tower and the cap as its two end links, one harness per bin column, the
+  board breaking the return leg in base 1. Contacts at every joint (N + 1, was N), out on the two outer pins and return
+  on the two middle ones so a half cannot be fitted backwards. 28 AWG fixed wire, 12.8 m for three columns
+  (`cable_runs.py`).
+
+### Consequences
+
+- `bom`: S-042 = 10 × 59010-1-T-02-F at $9.629; S-041 38 → 46 used of 50; S-051 (Adafruit 5467) 3 → 4 pairs for the
+  MVP, 5 at four columns; 28 AWG stranded hook-up wire, 13 m for three columns plus 3.4 m per add-on; heat-shrink for
+  16 splices (each reed's two leads, once each). How wires meet the contact halves is unchanged (T-0194's).
+- `cad`: the seats in ICD-02 section 6 (lintel pocket, rail-slot holder, corner bosses, a magnet seat in each cover)
+  and the wire channels (floor groove at x0 + 210, the base rear wall, the joint frame's post and strut).
+- `qa`: B-001 or the first build: each cover lifted 10 mm opens the loop; each cover seated 1 mm off still closes it.
