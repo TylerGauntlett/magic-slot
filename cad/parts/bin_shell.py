@@ -894,6 +894,209 @@ def build_base(width=W, end=None):
     return b
 
 
+# --- what stands in the bases (T-0183, from T-0089's layout in lanes/mech/base_layout.py) ---------------------------
+# The layout's frame is the bin frame. A base piece is drawn with its floor's underside at z = 0 and its left face at
+# x = 0 (the tower base: its outer wall at x = 0), so z_piece = z_bin + BASE_H and x_piece = x_bin - its offset.
+# "base 1" and "base 2" in T-0089 are the bases under columns 0 and 1 here (base0, base1); an add-on column's base
+# (base2 onward) keeps the plain `bin_base`: ADR-0027 section 4 leaves it empty but for the loop's moving lane.
+FIT_RESERVE = 12.0            # mm kept clear along every face that meets another base, in front of the trough [assumed] T-0089
+DECK_T = 2.0                  # mm deck, Pi shelf [assumed design value] T-0089
+DECK_TOP = 23.0               # base frame: bin z -47, 20 mm over the inside floor (ADR-0027 section 4) [derived from assumed]
+DECK_WALL_Y = (83.0, 85.0)    # mm the wall that carries the deck's front edge, floor to deck [assumed design value] T-0089
+DECK_X = (SHELL + FIT_RESERVE, W - SHELL - FIT_RESERVE)       # 15 to 201: deck and deck wall stop short of the joint reserve
+LOOP_LANES_Y = (85.0, TROUGH_Y0)  # mm the loop's notch through the facing side walls in front of the trough (y 85 to 128;
+                                  # behind 128 the trough is open already) [assumed] ADR-0027 section 4
+LOOP_TOP = 21.0               # base frame: the notch's top is the deck's underside; the chain is 17 mm on the 3 mm floor [derived]
+PI_SHELF = (15.0, 110.0, 64.0, DECK_WALL_Y[0])   # x0, x1, y0, y1 in base 1 [T-0089 had y0 60: 64 leaves the regulator
+                                                 # its 54.5 mm in front of it; the Pi's front holes are at y 73.5]
+PI_HOLES = [(21.0, 73.5), (79.0, 73.5), (21.0, 122.5), (79.0, 122.5)]   # bin x, y: the Pi 4's 58 x 49 holes 3.5 mm in from
+                              # its SD-card end and its long edges, body x 17.5 to 102.5, y 70 to 126, rotation 0 (T-0089)
+                              # [verified: the Pi's own pattern, finding T-0159]
+PI_STANDOFF = (6.0, 2.0, 2.2)  # mm boss diameter, height, pilot for an M2.5 thread-forming screw [assumed]
+SENSOR_C = (162.5, 107.5)     # bin x, y: the vacuum sensor's centre on base 1's deck [derived: T-0089]
+SENSOR_HOLES = 20.32          # mm a 1 x 1 in Qwiic board's corner holes, 0.1 in from each edge: two on a diagonal [assumed]
+SENSOR_BOSS = (5.0, 2.0, 2.2) # mm diameter, height, M2.5 pilot [assumed]
+REG_BODY = (50.0, 140.0, 7.0, 61.5)   # bin x0, x1, y0, y1: the 5 V regulator (Mean Well DDR-15G-5, 90 x 54.5 x 17.5 mm
+                              # [verified via ADR-0019: DigiKey, 2026-12-06]) laid flat, terminals at its x ends (ADR-0019, S-057)
+REG_FEET = 2.0                # mm two rails it lies on: air under it (RK-11, T-0089's 2 mm)
+REG_STOP = (3.0, 10.0, 0.3)   # mm a corner stop's arm, height, clearance to the case [assumed]
+LEVER_CELL = (12.2, 21.0, 8.0, 1.6)   # mm one WAGO 221-413's cell (width, depth, wall height) and the comb's wall
+                              # [assumed: the 221 series' 20.2 mm length, 11.6 mm width read loosely from the ADR-0019 sheet]
+LEVER_RACKS = {"pi": (152.0, 30.0, 3, 0), "board": (238.0, 94.0, 3, 1)}   # bin x0, y0, cells, on the deck (1) or the floor (0) [assumed design value]
+BOARD_AT = (304.125, 10.0)    # bin x, y of the control board's corner at its POWER end and terminal edge: long side along x,
+                              # terminals and endstop sockets to the front, power toward the jack [derived: T-0089 body box]
+BOARD_HOLES = [(23.39, 67.03), (85.55, 67.23), (5.53, 32.05), (101.22, 2.56)]   # the four outer holes, from that corner
+                              # [verified: ICD-02 section 7, the maker's SIZE drawing read in CI, T-0159]
+BOARD_UNDER = 7.0             # mm the board's underside above the PLA floor (RK-11, T-0089) [assumed least gap]
+TRAY_RECT = (302.0, 410.0, 8.0, 82.0)          # bin x0, x1, y0, y1 of the PETG board tray's plate [assumed design value]
+TRAY_T = 2.0                  # mm plate
+TRAY_STANDOFF = (7.0, 2.6)    # mm standoff diameter; pilot for an M3 thread-forming screw (as T-0144's frame) [assumed]
+TRAY_SCREWS = [(306.5, 70.0), (406.5, 70.0)]   # bin x, y: two M3 x 6 thread-forming screws hold the tray to the floor [assumed]
+TRAY_SCREW = (3.4, 2.6, 2.5)  # mm clearance in the tray, pilot in the floor, pilot depth (0.5 mm of floor left) [assumed]
+PUMP_FEET = [(250.0, 13.5), (275.0, 13.5), (250.0, 69.5), (275.0, 69.5)]   # bin x, y: rubber feet under the pump's corners;
+                              # the pump body x 245 to 280, y 6.5 to 76.5 [assumed, B-002 measures]
+FOOT_SEAT = (10.4, 14.0, 1.5) # mm collar inside and outside diameter, height: a 10 mm rubber foot stands in it [assumed]
+STRAPS = [((295.0, 335.0), (94.0, 116.0)), ((354.0, 391.0), (92.5, 117.5))]   # valve, tee bodies on base 2's deck [derived: T-0089]
+STRAP_SLOT = (3.0, 12.0, 4.0)  # mm a cable-tie slot through the deck (x, y), its gap to the body [assumed]
+JACK = (30.0, 25.0, 10.0)     # tower base: y, z of the jack's barrel through the outer wall, hole diameter [assumed: the
+                              # S-033 adapter's socket end, gripped by the wall; the body behind is 38 x 14 x 12, T-0089]
+JACK_BODY = (3.0, 41.0, 23.0, 37.0, 19.0, 31.0)   # tower frame x0, x1, y0, y1, z0, z1: bin (-117, -79, 23, 37, -51, -39) [derived: T-0089]
+GROMMET = (52.0, 25.0, 8.0, 6.0)   # tower base: y, z, width, height of the Pi cord's slot [assumed] T-0089
+KNOCKOUT = (72.0, 25.0, 16.0, 0.6)  # tower base: y, z, diameter, skin left at the outer face (ADR-0019 decision 5); place [assumed]
+FUSE = (55.0, 95.0, 14.0, 30.0, 10.0, 2.0)   # tower frame x0, x1, y0, y1 between the cheeks, cheek height, cheek wall:
+                              # Del City 78325 inline holder lying in a cradle [assumed size 40 x 16 x 12; ADR-0019 decision 1]
+XHOME = (3.0, 6.0, 2.0, 185.5)   # tower frame: the X home pair's groove in the floor, x 3 to 6 (bin -117 to -114), 2 mm deep
+                              # (1 mm of floor left), from the front wall back to y 185.5, then across to the switch: a pair of
+                              # 24 AWG [ADR-0019] lies in it under everything the cart sweeps, which keeps 2 mm over z -64
+XHOME_SWITCH_X = -77.5        # bin x of the X home switch in the tower base [demo/components.json "x-home-switch", T-0110]
+CAM_SLOT = (38.0, 62.0, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, where the
+                              # straight line from the Pi's socket (64, 81.5, -28) to the camera (36, 145.5, 24.25) crosses it;
+                              # 24 x 3 mm: the 16 mm cable and beside it the light strips' two leads [assumed]
+WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level through each facing side wall, in front of
+                              # the trough, for the 24 V pair, the X home pair and the Pi's cord (ICD-02 section 7: 10 x 6 mm in y 20 to 60) [assumed]
+
+
+def _deck(width):
+    """The deck over the loop's fixed lane, its wall, and the loop's notch through each facing side wall (base frame)."""
+    x0, x1 = DECK_X
+    add = [box(x0, x1, DECK_WALL_Y[0], DECK_WALL_Y[1], SHELL, DECK_TOP),
+           box(x0, x1, DECK_WALL_Y[1] - 0.01, TROUGH_Y0, DECK_TOP - DECK_T, DECK_TOP)]
+    cut = []
+    for x0, x1 in ((-0.5, SHELL + 0.01), (width - SHELL - 0.01, width + 0.5)):
+        cut += [box(x0, x1, *LOOP_LANES_Y, SHELL, LOOP_TOP), box(x0, x1, WIRE_NOTCH[0], WIRE_NOTCH[1], SHELL, SHELL + WIRE_NOTCH[2])]
+    return add, cut
+
+
+def _boss(x, y, z0, d, h, pilot, through=0.0):
+    """A round boss standing on z0, with a pilot down through it and `through` mm into what it stands on."""
+    return _cyl_z(x, y, z0, z0 + h, d / 2), _cyl_z(x, y, z0 - through - 0.01, z0 + h + 0.01, pilot / 2)
+
+
+def _lever_rack(x0, y0, cells, z0):
+    """A comb of open cells for WAGO 221 lever connectors, standing on z0 (ADR-0019 decision 3)."""
+    cw, cd, ch, t = LEVER_CELL
+    rack = box(x0, x0 + cells * (cw + t) + t, y0, y0 + t, z0, z0 + ch) + box(x0, x0 + cells * (cw + t) + t, y0 + cd + t, y0 + cd + 2 * t, z0, z0 + ch)
+    for k in range(cells + 1):
+        rack += box(x0 + k * (cw + t), x0 + k * (cw + t) + t, y0, y0 + cd + 2 * t, z0, z0 + ch)
+    return rack
+
+
+def base_fit(which):
+    """What T-0183 adds to a base, in that base's frame: (added solids, cut solids). `which`: "pi" (base 1, under
+    column 0), "board" (base 2, under column 1) or "tower"."""
+    add, cut = [], []
+    if which in ("pi", "board"):
+        ox = 0.0 if which == "pi" else W                                   # the base's left face in the bin frame
+        a, c = _deck(W)
+        add += a
+        cut += c
+        rx, ry, cells, on_deck = LEVER_RACKS[which]
+        add.append(_lever_rack(rx - ox, ry, cells, DECK_TOP if on_deck else SHELL))
+    if which == "pi":
+        x0, x1, y0, y1 = PI_SHELF
+        add.append(box(x0, x1, y0, y1 + 0.01, DECK_TOP - DECK_T, DECK_TOP))
+        for x, y in PI_HOLES:
+            b, p = _boss(x, y, DECK_TOP, *PI_STANDOFF, through=DECK_T)
+            add.append(b)
+            cut.append(p)
+        h = SENSOR_HOLES / 2
+        for sx, sy in ((-h, -h), (h, h)):
+            b, p = _boss(SENSOR_C[0] + sx, SENSOR_C[1] + sy, DECK_TOP, *SENSOR_BOSS, through=DECK_T)
+            add.append(b)
+            cut.append(p)
+        rx0, rx1, ry0, ry1 = REG_BODY
+        for y in (ry0 + 4.0, ry1 - 8.0):                                  # two rails under the case, 4 mm wide
+            add.append(box(rx0 + 5.0, rx1 - 5.0, y, y + 4.0, SHELL, SHELL + REG_FEET))
+        arm, hgt, gap = REG_STOP
+        for cx, sx in ((rx0 - gap, -1), (rx1 + gap, 1)):                  # a bar beside each end of the case, at its corners
+            for cy, sy in ((ry0 - gap, -1), (ry1 + gap, 1)):
+                add.append(box(*sorted((cx, cx + sx * arm)), *sorted((cy + max(sy, 0) * arm, cy - sy * 3 * arm)), SHELL, SHELL + hgt))
+                if sy > 0:                                                 # and behind it; in front is the floor wire lane
+                    add.append(box(*sorted((cx + sx * arm, cx - sx * 3 * arm)), cy, cy + arm, SHELL, SHELL + hgt))
+    if which == "board":
+        for x, y in TRAY_SCREWS:
+            cut.append(_cyl_z(x - W, y, SHELL - TRAY_SCREW[2], SHELL + 0.01, TRAY_SCREW[1] / 2))
+        d_in, d_out, h = FOOT_SEAT
+        for x, y in PUMP_FEET:
+            add.append(_cyl_z(x - W, y, SHELL, SHELL + h, d_out / 2))
+            cut.append(_cyl_z(x - W, y, SHELL + 0.01, SHELL + h + 0.01, d_in / 2))
+        sw, sl, gap = STRAP_SLOT
+        for (bx0, bx1), (by0, by1) in STRAPS:
+            yc = (by0 + by1) / 2
+            for x in (bx0 - gap - sw, bx1 + gap):
+                cut.append(box(x - W, x - W + sw, yc - sl / 2, yc + sl / 2, DECK_TOP - DECK_T - 0.01, DECK_TOP + 0.01))
+    if which == "tower":
+        y, z, d = JACK
+        cut.append(_cyl_x(y, z, -0.5, SHELL + 0.5, d / 2))
+        x0, x1, y0, y1, z0, z1 = JACK_BODY
+        add.append(box(x0 + 5.0, x1, y0, y1, SHELL, z0))                 # the jack's body lies on this block, behind the channel
+        for ya, yb in ((y0 - 2.0, y0), (y1, y1 + 2.0)):
+            add.append(box(x0 + 5.0, x1, ya, yb, SHELL, (z0 + z1) / 2))
+        gy, gz, gw, gh = GROMMET
+        cut.append(box(-0.5, SHELL + 0.5, gy - gw / 2, gy + gw / 2, gz - gh / 2, gz + gh / 2))
+        ky, kz, kd, skin = KNOCKOUT
+        cut.append(_cyl_x(ky, kz, skin, SHELL + 0.5, kd / 2))
+        fx0, fx1, fy0, fy1, fh, fw = FUSE
+        add += [box(fx0, fx1, fy0 - fw, fy0, SHELL, SHELL + fh), box(fx0, fx1, fy1, fy1 + fw, SHELL, SHELL + fh)]
+        c0, c1, deep, ys = XHOME
+        cut.append(box(c0, c1, -0.01, ys + 1.5, SHELL - deep, SHELL + 0.01))     # along the outer wall, under the rail's stop
+        cut.append(box(c0, TOWER + XHOME_SWITCH_X + 1.5, ys - 1.5, ys + 1.5, SHELL - deep, SHELL + 0.01))   # across to the switch
+        cut += [box(TOWER - SHELL - 0.01, TOWER + 0.5, *LOOP_LANES_Y, SHELL, LOOP_TOP),      # the loop's notch, right face
+                box(TOWER - SHELL - 0.01, TOWER + 0.5, WIRE_NOTCH[0], WIRE_NOTCH[1], SHELL, SHELL + WIRE_NOTCH[2])]
+    return add, cut
+
+
+def _cyl_x(y, z, x0, x1, r):
+    from build123d import Cylinder, Rot
+    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, x1 - x0)
+
+
+SAME_KIND = {"base_pi": "base", "base_board": "base", "bin_cam": "bin"}   # pieces T-0183 adds that the checks treat as their kind
+
+
+def left_closures():
+    """What closes the holes T-0183 cuts in the tower base's outer wall, in the bin frame: the jack's socket fills its hole
+    and the Pi cord's grommet its slot (the knockout keeps a 0.6 mm skin until a button goes in)."""
+    y, z, d = JACK
+    gy, gz, gw, gh = GROMMET
+    shift = Pos(-TOWER, 0, -BASE_H)
+    return [shift * _cyl_x(y, z, -0.5, SHELL + 0.5, d / 2), shift * box(-0.5, SHELL + 0.5, gy - gw / 2, gy + gw / 2, gz - gh / 2, gz + gh / 2)]
+
+
+def build_base_fit(which):
+    """A starter base with what stands in it: "pi" (base0), "board" (base1) or "tower"."""
+    b = build_base(TOWER, end="tower") if which == "tower" else build_base()
+    add, cut = base_fit(which)
+    for a in add:
+        b += a
+    for c in cut:
+        b -= c
+    return b
+
+
+def build_board_tray():
+    """The control board's PETG tray (RK-11): a plate with four standoffs at the board's outer holes and two screw holes.
+    Modelled in its own frame: the plate's corner at TRAY_RECT's (x0, y0) is the origin, its underside z = 0."""
+    x0, x1, y0, y1 = TRAY_RECT
+    t = box(0, x1 - x0, 0, y1 - y0, 0, TRAY_T)
+    d, pilot = TRAY_STANDOFF
+    for hx, hy in BOARD_HOLES:
+        x, y = BOARD_AT[0] + hx - x0, BOARD_AT[1] + hy - y0
+        t += _cyl_z(x, y, 0, BOARD_UNDER, d / 2)
+        t -= _cyl_z(x, y, -0.01, BOARD_UNDER + 0.01, pilot / 2)
+    for x, y in TRAY_SCREWS:
+        t -= _cyl_z(x - x0, y - y0, -0.01, TRAY_T + 0.01, TRAY_SCREW[0] / 2)
+    return t
+
+
+def build_shell_cam():
+    """Bin 1 of level 0 (bin00): a storage bin whose rear pocket in column 0 is bay 1, the camera's (ADR-0013 Amendment 1,
+    T-0088). Here it differs only by the slot for the camera's flat cable through that bay's floor; T-0217 draws the
+    station's seats in it."""
+    x0, x1, y0, y1 = CAM_SLOT
+    return build_shell() - box(x0, x1, y0, y1, -0.5, FLOOR + 0.5)
+
+
 def build_end(width, top=False, end="tower", screen=False):
     """One level of an end module (drawn as the tower: outer wall at x = 0): front, outer and rear wall in one piece.
 
@@ -945,20 +1148,24 @@ def wall_assembly():
     _, io_col, io_level, _, _ = tray_pockets()[0]
     made = {"bin": build_shell(), "io": build_shell(io=True), "back": build_back(), "lid": build_lid(), "base": build_base(),
             "pane": _pane_in_place(), "clip": build_clip(), "tray": build_tray(), "plug": build_plug(),
-            "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear")}
+            "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear"),
+            "base_pi": build_base_fit("pi"), "base_board": build_base_fit("board"), "board_tray": build_board_tray(),
+            "bin_cam": build_shell_cam()}
     for name, width in (("tower", TOWER), ("cap", CAP)):
         flip = (lambda s, w=width: _mirror(s, w)) if name == "cap" else (lambda s: s)
         made[name] = flip(build_end(width, screen=name == "tower"))
         made[name + "_top"] = flip(build_end(width, top=True, end=name))
         made[name + "_lid"] = flip(build_lid(width, end=True))
-        made[name + "_base"] = flip(build_base(width, end=name))
+        made[name + "_base"] = build_base_fit("tower") if name == "tower" else flip(build_base(width, end=name))
     out = []
 
     def put(tag, piece, x, y, z):
         out.append((tag, piece, Pos(x, y, z) * made[piece]))
 
     for c in range(nx):
-        put(f"base{c}", "base", c * W, 0, -BASE_H)
+        put(f"base{c}", {0: "base_pi", 1: "base_board"}.get(c, "base"), c * W, 0, -BASE_H)   # the starter's two (T-0183)
+        if c == 1:
+            put("board_tray", "board_tray", TRAY_RECT[0], TRAY_RECT[2], SHELL - BASE_H)
         put(f"lid{c}", "lid", c * W, 0, nz * H)
         put(f"back{c}", "back", c * W, 0, 0)
         for i, x in enumerate(LID_MAG_X):
@@ -967,7 +1174,7 @@ def wall_assembly():
             put(f"keeper_back{c}{i}", "keeper_back", c * W + x, 0, 0)
         for lv in range(nz):
             is_io = (c, lv) == (io_col, io_level)
-            put(f"bin{c}{lv}", "io" if is_io else "bin", c * W, 0, lv * H)
+            put(f"bin{c}{lv}", "io" if is_io else "bin_cam" if (c, lv) == (0, 0) else "bin", c * W, 0, lv * H)
             if is_io:
                 for i, cx in enumerate(POCKET_X):
                     put(f"tray{i}", "tray", c * W + cx, 0, lv * H)
@@ -1262,11 +1469,12 @@ def verify():
         "pocket_study and the twin disagree on the pitch"
     wall = wall_assembly()
     at = {tag: solid for tag, _, solid in wall}
-    kind = {tag: piece for tag, piece, _ in wall}
+    raw = {tag: piece for tag, piece, _ in wall}
+    kind = {tag: SAME_KIND.get(piece, piece) for tag, piece in raw.items()}   # the starter's bases and bin00 count as their kind
     nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
     tp = tray_pockets()
     io_tag = f"bin{tp[0][1]}{tp[0][2]}"
-    bin_ = next(s for t, s in at.items() if kind[t] == "bin" and t.endswith("0"))
+    bin_ = next(s for t, s in at.items() if raw[t] == "bin" and t.endswith("0"))
     bin_ = Pos(-bin_.bounding_box().min.X, 0, 0) * bin_
     io = Pos(-tp[0][1] * W, 0, -tp[0][2] * H) * at[io_tag]
     tray = build_tray()
@@ -1310,7 +1518,7 @@ def verify():
              "left": (0, lo[0], lo[0] + SHELL, WALL_DEPTHS), "right": (0, hi[0] - SHELL, hi[0], WALL_DEPTHS),
              "bottom": (2, lo[2], lo[2] + SHELL, WALL_DEPTHS), "top": (2, hi[2] - SHELL, hi[2], WALL_DEPTHS)}
     import screen_frame as SF                                                  # the screen's screws and display close what
-    closed = {"front": SF.front_closures()}                                    # its frame needs cut in the tower's face (T-0144)
+    closed = {"front": SF.front_closures(), "left": left_closures()}                                    # its frame needs cut in the tower's face (T-0144)
     for name, (axis, a, b, depths) in faces.items():
         area = 0.0
         for xa, xb in (zip(cols, cols[1:]) if axis else [(a, b)]):
@@ -1575,7 +1783,11 @@ PIECES = {
     "bin_tower": lambda: _on_plate(build_end(TOWER, screen=True)),    # the lower segment: carries the screen's frame (T-0144)
     "bin_tower_top": lambda: _on_plate(build_end(TOWER, top=True, end="tower")),
     "bin_tower_lid": lambda: _lid_down(build_lid(TOWER, end=True)),
-    "bin_tower_base": lambda: _on_plate(build_base(TOWER, end="tower")),
+    "bin_tower_base": lambda: _on_plate(build_base_fit("tower")),
+    "bin_base_pi": lambda: _on_plate(build_base_fit("pi")),         # base1 of T-0089: deck, Pi shelf, sensor, regulator (T-0183)
+    "bin_base_board": lambda: _on_plate(build_base_fit("board")),   # base2 of T-0089: deck, tray screws, pump feet, straps
+    "bin_board_tray": lambda: _on_plate(build_board_tray()),        # PETG (RK-11): the control board's standoffs
+    "bin_shell_cam": lambda: _on_plate(build_shell_cam()),          # bin00: the camera cable's slot through bay 1's floor
     "bin_cap": lambda: _on_plate(_mirror(build_end(CAP), CAP)),
     "bin_cap_top": lambda: _on_plate(_mirror(build_end(CAP, top=True, end="cap"), CAP)),
     "bin_keeper": lambda: _on_plate(build_keeper()),               # hole up

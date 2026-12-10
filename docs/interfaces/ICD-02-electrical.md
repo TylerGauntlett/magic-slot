@@ -1,6 +1,6 @@
 # ICD-02: Electrical — supplies, channels, signals, cables
 
-Status: Draft (T-0023, 2026-12-04; screen added by T-0142, 2026-12-05; ADR-0027 inputs and loops by T-0071, 2026-12-06; wiring table, fuse and sizes by T-0087 (ADR-0019), 2026-12-06; the track motor's new part and place, the T-0089 places and every lead length by T-0179, 2026-12-10; frozen at G2) · Owner lane: `elec` · Consumer lanes: `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim`
+Status: Draft (T-0023, 2026-12-04; screen added by T-0142, 2026-12-05; ADR-0027 inputs and loops by T-0071, 2026-12-06; wiring table, fuse and sizes by T-0087 (ADR-0019), 2026-12-06; switch polarity, fuse curve and wire sizes revised by T-0194, 2026-12-10; the track motor's new part and place, the T-0089 places and every lead length by T-0179, 2026-12-10; frozen at G2) · Owner lane: `elec` · Consumer lanes: `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim`
 
 Drafted by `sys` from ADR-0005, ADR-0012, ADR-0013 and ADR-0016. Nothing here has been wired. `elec` owns this file
 from here on. Part IDs follow ADR-0012.
@@ -41,19 +41,28 @@ in the pin file**; Klipper programs the nearest setting its TMC2209 arithmetic a
 | Spare motor channel | EM | step PB3, dir PB4, enable PD1; driver address 3 | — | spare |
 | Vacuum pump (S-007) | E0 heater | PC8 | 24 V, 12 W allowed | [assumed]; B-002 step 3 measures |
 | Vent valve (S-007) | FAN0 | PC6 | 24 V, 5 W allowed | [assumed]; same |
-| Camera lights (S-004) | FAN1 | PC7 | 5 V strip, about 1.6 W, through a 24 V → 5 V regulator | [derived] ADR-0006, ADR-0012; regulator not chosen (T-0052) |
+| Camera lights (S-004) | FAN1 | PC7 | 5 V strip, about 1.6 W (T-0208 makes it 1.2 W: T-0240), through the 24 V → 5 V regulator Mean Well DDR-15G-5 (S-057); **on/off only, never PWM** (ADR-0019 decision 10) | [derived] ADR-0006, ADR-0012; regulator ADR-0019 decision 4 |
 | Spare outputs | HB bed, FAN2 | PC9, PB15 | — | spare |
-| X home switch (S-015), fixed in the tower base at the well (X −77.5, Y 186, Z −20); wire fixed in the tower base's floor channel (section 7), no loop | X-STOP | PC0 | — | [assumed] position from T-0110 |
-| Y home switch (S-015), on the beam root clamp; rides the lift | Y-STOP | PC1 | — | [assumed], same |
-| Z home switch (S-015), beside the beam's steel flat; rides the lift (ADR-0020, ADR-0016 Amendment 4) | Z-STOP | PC2 | — | [assumed] position from T-0069 |
-| Cup contact switch (S-015), wired normally closed | Z-probe header, pins 1 (PC14) and 2 (GND) | PC14 | about 1 mA | header order "PC14, GND, PA1, PWR (5V+), GND", top to bottom [verified: https://tickets.th3dstudio.com/help-guides/article/skr-e3-mini-v3-0v3-0-1-pinout, 2026-12-06]; normally closed from B-002 |
-| **Wall-end switch** (S-015, the eighth of ten: cup, three home, three trays, this one), **behind the track motor** (ADR-0027 Amendment 2, ICD-01 section 6: datum X +94.0, Y_bin 230.1 to 235.9, Z_bin −14.8 to −2.0); meets the cap's striker leaf; its wires follow the motor's leads to the loop arm; wired normally closed like the home switches | Z-probe header, pins 3 (PA1, the "servo signal") and 5 (GND); same 5-pin plug as the cup switch | `^!PA1` (pull-up, as the home switches) | — | PA1 on that header [verified: same page, 2026-12-06]; that PA1 reaches the header with no buffer or series part `[assumed]`; B-002 stage 1 checks it reads a switch. Fallback if not: EXP1_1 (PB5) |
+| X home switch (S-015), fixed in the tower base at the well (X −77.5, Y 186, Z −20); wire fixed in the tower base's floor channel (section 7), no loop; normally closed | X-STOP | `^PC0` | about 0.1 mA | [assumed] position from T-0110; polarity above |
+| Y home switch (S-015), on the beam root clamp; rides the lift; normally closed | Y-STOP | `^PC1` | about 0.1 mA | [assumed], same |
+| Z home switch (S-015), beside the beam's steel flat; rides the lift (ADR-0020, ADR-0016 Amendment 4); normally closed | Z-STOP | `^PC2` | about 0.1 mA | [assumed] position from T-0069 |
+| Cup contact switch (S-015), wired normally closed | Z-probe header, pins 1 (PC14) and 2 (GND) | `^PC14` | about 0.1 mA `[assumed]` (was "about 1 mA", unsourced) | header order "PC14, GND, PA1, PWR (5V+), GND", top to bottom [verified: https://tickets.th3dstudio.com/help-guides/article/skr-e3-mini-v3-0v3-0-1-pinout, 2026-12-06]; normally closed from B-002 |
+| **Wall-end switch** (S-015, the eighth of ten: cup, three home, three trays, this one), **behind the track motor** (ADR-0027 Amendment 2, ICD-01 section 6: datum X +94.0, Y_bin 230.1 to 235.9, Z_bin −14.8 to −2.0); meets the cap's striker leaf; its wires follow the motor's leads to the loop arm; wired normally closed like the home switches | Z-probe header, pins 3 (PA1, the "servo signal") and 5 (GND); same 5-pin plug as the cup switch | **`^PA1`** (pull-up, no invert, as the home switches; was `^!PA1`, which read a broken wire as "not pressed": T-0169, T-0194) | about 0.1 mA | PA1 on that header [verified: same page, 2026-12-06]; that PA1 reaches the header with no buffer or series part `[assumed]`; B-002 stage 1 checks it reads a switch. Fallback if not: EXP1_1 (PB5) |
 | **Cover loop** (section 6): every cover sensor and every joint in series; closed = all covers on and the wall joined | TH0 thermistor socket, two pins | `^PA0` | about 0.7 mA through the loop at 3.3 V | PA0 is TH0's pin [verified: Klipper config/generic-bigtreetech-skr-mini-e3-v3.0.cfg, `sensor_pin: PA0`, at the pinned tag v0.14.0 `c9559fa` via T-0099, 2026-12-06; first read at f7e0207 by T-0071]; the socket's pull-up of about 4.7 kΩ to 3.3 V and its filter capacitor `[assumed]` (usual for a thermistor input; T-0052 did not read their values) |
 | Spare inputs | THB socket; EXP1 header | PC4; EXP1_1 PB5, EXP1_2 PA15, EXP1_3 PA9, EXP1_5 PA10, EXP1_6 PB9, EXP1_7 PB8, EXP1_8 PD6 (EXP1_9 GND, EXP1_10 5 V) | — | PC4 [verified: same Klipper config at `c9559fa`, `sensor_pin: PC4`, 2026-12-06]; EXP1 aliases [verified: same config, `[board_pins]`, 2026-12-06]. The Neopixel port's pin is no longer listed: no page read gives it |
 
 The four TMC2209 drivers share one UART: `uart_pin` and `tx_pin` are the two pins of that bus, given in the pin file's
 `[tmc2209]` sections rather than as aliases, so they are written here and not as a table row (`check_pins.py` asks an
 alias for every pin in the table) [same Klipper config, `c9559fa`].
+
+**Switch polarity (ADR-0019 decision 11, T-0194).** Every switch on the board is wired on its common and normally-closed
+lugs between the input and ground, and is configured with a pull-up and **no** invert: `^PC0`, `^PC1`, `^PC2`, `^PC14`,
+`^PA1`, as Klipper's stock config for this board writes its end stops [verified: Klipper v0.14.0 `c9559fa`
+`config/generic-bigtreetech-skr-mini-e3-v3.0.cfg` `endstop_pin: ^PC0`, and `klippy/mcu.py` lines 388 and 411: triggered
+when the pin reads high, read 2026-12-10]. At rest the input reads low; **pressed, or with a broken wire or a lost
+plug, it reads triggered**. The cover loop is `^PA0` the same way (high = open). `machine.cfg`'s `^!` on these five
+pins is the opposite and goes to `fw`. The current through a closed switch is about 0.07 to 0.1 mA (the controller's
+pull-up, 30 to 50 kΩ `[assumed]`), under the D2F-01's 1 mA reference minimum (ADR-0019 decision 9).
 
 Pump, valve and lights go **off** on any firmware shutdown (`shutdown_value: 0`, finding T-0015). A card on the cup is then dropped: that is the designed behaviour and ICD-05 section 3.6 and the service state machine handle it.
 
@@ -239,7 +248,7 @@ guide's wiring step is "match the label to the socket". Sizes, connectors and th
 lead, joined to the run by a WAGO 221 lever connector at a fixed end; no lever connector rides in a cable chain.
 Board plug styles are `[assumed]` JST-XH 2.54 (B-002 stage 1 confirms by eye before anything is cut).
 
-**Rules that sit above the table:** nothing is soldered except the switch wires (ADR-0019 decision 6); **the light
+**Rules that sit above the table:** nothing is soldered except parts' own lugs and leads, at the bench: the switches, the reeds and the joint contacts, about 64 joints (ADR-0019 decision 6); every power wire cut is **18 AWG** (decision 2); a lever connector sits only where the wire is clamped on both sides, never in a chain (decision 3); the `W01` ends are checked with a meter, +24 V on red, before they go into the board (decision 8); **the light
 strip never goes on a fan output** — FAN1 feeds the regulator, the regulator feeds the strip; nothing but the Pi's own
 loads is powered from the Pi; pins 2, 4 and 6 of the Pi's header are the screen's plug and nothing else's; every lead
 is wired with both plugs out of the wall.
@@ -248,7 +257,7 @@ is wired with both plugs out of the wall.
 
 | Label | From | To | Wire | Current | Connector each end | Length | Tag |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `W01 24V` | 24 V adapter S-018, barrel plug | Jack adapter S-033 (tower base, left end wall) → **fuse F1, 4 A ATO** in an inline holder → board `POWER IN` | 18 AWG red (+) / black (−) | about 1.9 A; at most 5.6 A before the adapter hiccups | barrel plug; jack's screw terminals; holder leads into the jack's + terminal and a 221-412; screw terminals at the board | **0.95 m cut** (T-0179; was 0.75, section 7) | current [derived from assumed loads] T-0052; trip [verified: GST90A datasheet, ADR-0019] |
+| `W01 24V` | 24 V adapter S-018, barrel plug | Jack adapter S-033 (tower base, left end wall; terminals labelled + and −) → **fuse F1, Littelfuse 0287004, 4 A ATO** in the Del City 78325 holder → board `POWER IN` | 18 AWG red (+) / black (−) | about 1.9 A; at most 5.6 A before the adapter hiccups; the fuse opens over 8 A in 5 s, not reliably below 5.4 A (ADR-0019 decision 1) | barrel plug; jack's screw terminals; holder leads into the jack's + terminal and a 221-412; screw terminals at the board | **0.95 m cut** (T-0179; was 0.75, section 7) | current [derived from assumed loads] T-0052; trip [verified: GST90A datasheet]; fuse curve [verified: Littelfuse 287/257 tables, ADR-0019 decision 1] |
 | `W02 PI-5V` | Pi supply S-029 | Pi USB-C | supply's own cord | up to 3.0 A (budget 1.9 A, section 3a) | USB-C | as supplied | [derived from partly assumed loads] section 3a |
 
 **Motors** (bought 2 m cables, XH 4-pin at the board, 6-pin at the motor; slack coiled at the board end; all three
@@ -264,32 +273,32 @@ through the track loop)
 
 | Label | Board socket | Load | Wire | Current | Connector | Tag |
 | --- | --- | --- | --- | --- | --- | --- |
-| `W06 E0` | E0 heater, screw terminals | Pump (S-007), its own leads, lengthened if short with 22 AWG through two 221-412s | 22 AWG | 0.50 A | screw terminals | [assumed] 12 W; B-002 step 3 |
-| `W07 FAN0` | FAN0 | Valve (S-007) | 22 AWG | 0.21 A | 2-pin pigtail + two 221-412 | [assumed] 5 W; same |
-| `W08 FAN1` | FAN1 | Regulator **Mean Well DDR-15G-5**, input terminals | 22 AWG | 0.08 A at 24 V | 2-pin pigtail; regulator's screw terminals | [derived] T-0052 |
-| `W09 5V-LIGHT` | Regulator output +V / −V | Two light-strip pieces (S-004) by their clip connectors S-030 | 22 AWG to two 221-413s, then the clips' own 15 cm leads | 0.32 A at 5 V | screw terminals; 221-413; clip | [derived] ADR-0012 |
+| `W06 E0` | E0 heater, screw terminals | Pump (S-007), its own leads, lengthened if short with 18 AWG through two 221-412s | 18 AWG | 0.50 A | screw terminals | [assumed] 12 W; B-002 step 3 |
+| `W07 FAN0` | FAN0 | Valve (S-007) | 26 AWG pigtail (150 mm), then 18 AWG | 0.21 A; the output is rated 1 A | 2-pin pigtail + two 221-412 | [assumed] 5 W; same; pigtail gauge [verified: Pololu 1164, ADR-0019 decision 2] |
+| `W08 FAN1` | FAN1, **on/off only** | Regulator **Mean Well DDR-15G-5** (S-057), input screw terminals | 26 AWG pigtail (150 mm), then 18 AWG | 0.08 A at 24 V | 2-pin pigtail + two 221-412; regulator's screw terminals (AWG 18 to 14) | [derived] T-0052; terminals [verified: Mean Well DDR manual, ADR-0019 decision 4] |
+| `W09 5V-LIGHT` | Regulator output +V / −V | Two light-strip pieces (S-004) by their clip connectors S-030 | 18 AWG to two 221-413s, then the clips' own 15 cm leads | 0.32 A at 5 V (0.24 A since T-0208: T-0240) | screw terminals; 221-413; clip | [derived] ADR-0012 |
 
-**Board inputs** (24 AWG high-flex pairs; each switch's two wires soldered to its lugs, ADR-0019 decision 6)
+**Board inputs** (24 AWG high-flex pairs; each switch's two wires soldered to its C and NC lugs, ADR-0019 decisions 6 and 11; the 2-pin and 5-pin pigtails joined to the pairs by 221-412s at the board's fixed end)
 
 | Label | Board socket, pin | Switch, contact | Through | Length | Current | Tag |
 | --- | --- | --- | --- | --- | --- | --- |
-| `W10 XSTOP` | X-STOP, PC0 | X home, normally closed | fixed: tower base floor channel, then the floor wire lane (section 7) | 1,300 mm | about 1 mA | section 4 [derived from assumed] |
+| `W10 XSTOP` | X-STOP, `^PC0` | X home, normally closed | fixed: tower base floor channel, then the floor wire lane (section 7) | 1,300 mm | about 0.1 mA `[assumed]` | section 4 [derived from assumed] |
 | `W11 YSTOP` | Y-STOP, PC1 | Y home, normally closed | track, mast | 1,550 mm | same | [derived from assumed] section 4 |
 | `W12 ZSTOP` | Z-STOP, PC2 | Z home, normally closed | track, mast | 1,600 mm | same | [derived from assumed] section 4 |
 | `W13 PROBE-CUP` | Z-probe header pins 1 (PC14) and 2 (GND); one 5-pin pigtail shared with `W14` | Cup switch, normally closed | track, mast, beam | 1,800 mm | same | [derived from assumed] section 4; pins section 2 |
-| `W14 PROBE-END` | Z-probe header pins 3 (PA1) and 5 (GND), same 5-pin pigtail | Wall-end switch, normally closed, behind the track motor | track; on the cart along the motor's leads | 1,250 mm | same | [derived from assumed] section 4; pins section 2 |
+| `W14 PROBE-END` | Z-probe header pins 3 (`^PA1`) and 5 (GND), same 5-pin pigtail | Wall-end switch, normally closed, behind the track motor | track; on the cart along the motor's leads | 1,250 mm | same | [derived from assumed] section 4; pins section 2 |
 | `W15 TH0-COVER` | TH0, PA0 | Cover loop: sensors and joint contacts in series (section 6) | fixed, base 1 only: the board to the right and left contact zones of base 1 (28 AWG, 250 and 350 mm cut) | 600 mm in two wires (T-0179; was 650) | about 0.7 mA | [derived from assumed] section 6, `cable_runs.py` |
 
 **Pi** (fixed; nothing moves)
 
 | Label | Pi connection | To | Cable | Current | Tag |
 | --- | --- | --- | --- | --- | --- |
-| `W16 USB` | USB-A | Board Micro-B | 0.5 m USB data cable; board's `USB_PWR` jumper **off** | data only | [assumed] T-0052 |
+| `W16 USB` | USB-A | Board Micro-B | **0.8 m** USB data cable (S-059, SparkFun CAB-15428), slack coiled in base 1; board's `USB_PWR` jumper **off** | data only | cable [verified: register S-059, T-0143, 2026-12-09]; jumper [assumed] T-0052 |
 | `W17 CSI` | CSI socket | Camera S-002 | camera's own flat cable, at most 150 mm | — | [assumed] section 5 |
 | `W18 DSI` | DSI socket (`DISPLAY`) | Screen | 457 mm flat cable | — | length [verified: https://www.adafruit.com/products/2087, 2026-12-05]; fit `[assumed]`, section 5 |
 | `W19 SCREEN-5V` | Header pins **2 (red, 5 V), 4 (covered, unused), 6 (black, GND)** | Screen socket J1 | the maker's three-pin cable, as supplied | 0.28 A | [verified: https://github.com/raspberrypi/documentation/blob/dca9d9cedacc285d6376b89a3079dfea04a304d2/documentation/asciidoc/accessories/touch-display-2/, 2026-12-05], section 3 |
-| `W20 SENSOR` | Header pins **1 (red, 3.3 V), 3 (blue, SDA), 5 (yellow, SCL), 14 (black, GND)** | Vacuum sensor, **SparkFun Qwiic MicroPressure SEN-16476** (proposed to replace S-010, ADR-0019 decision 4) | Qwiic to female-socket cable CAB-17261, 150 mm, four separate sockets; no join | small `[assumed]` | parts [verified: https://www.sparkfun.com/products/16476, 2026-12-06, via ADR-0019 decision 4]; the sensor sits within 150 mm of the header `[assumed]` |
-| `W21 TRAY-A` | Header pins **11 (GPIO 17)** and **9 (GND)** | Tray seated switch, first tray (section 3), closed when home | female-socket jumper wires, folded into two 221-412s, then a 24 AWG pair, 0.45–0.6 m | under 0.1 mA (Pi pull-up, about 50 kΩ `[assumed]`) | pins [verified: gpiozero 2.0.1 `gpiozero/pins/data.py` `PI4_J8`, 2026-12-06], section 3 |
+| `W20 SENSOR` | Header pins **1 (red, 3.3 V), 3 (blue, SDA), 5 (yellow, SCL), 14 (black, GND)** | Vacuum sensor, **SparkFun Qwiic MicroPressure SEN-16476** (S-049, replaces S-010 in the machine) | Qwiic to female-socket cable CAB-17261 (S-050), 150 mm, four separate sockets; no join | small `[assumed]` | parts [verified: register S-049 and S-050, read through CI by T-0102, 2026-12-09]; the sensor sits within 150 mm of the header `[assumed]` |
+| `W21 TRAY-A` | Header pins **11 (GPIO 17)** and **9 (GND)** | Tray seated switch, first tray (section 3), closed when home | female-socket jumper wires, folded into two 221-412s, then a 24 AWG pair, 0.45–0.6 m | under 0.1 mA (Pi pull-up, about 50 kΩ `[assumed]`), below the D2F-01's 1 mA reference minimum: accepted, bench-tested (ADR-0019 decision 9) | pins [verified: gpiozero 2.0.1 `gpiozero/pins/data.py` `PI4_J8`, 2026-12-06], section 3 |
 | `W22 TRAY-B` | Pins **13 (GPIO 27)** and **20 (GND)** | Second tray | same | same | same as `W21` |
 | `W23 TRAY-C` | Pins **15 (GPIO 22)** and **25 (GND)** | Third tray | same | same | same as `W21` |
 
@@ -312,7 +321,7 @@ C tray 12 (reject)**, by pocket column, as section 3.
 
 ## Open in this draft
 
-Settled by T-0087 (ADR-0019, section 8): the regulator (Mean Well DDR-15G-5 on FAN1), the fuse, wire sizes and connectors; the sensor's 3.3 V (SparkFun's board takes 1.8–3.6 V). Still open: the board's plug styles (XH 2.54 `[assumed]`, B-002 stage 1); whether the motors' leads detach at the motor; the switches' solder lugs (ADR-0019 decision 6); the mains cord (unpriced, ADR-0005).
+Settled by T-0087 (ADR-0019, section 8) and closed by T-0194: the regulator (Mean Well DDR-15G-5 on FAN1, on/off; terminals, protections and two sellers read), the fuse (Littelfuse 0287004, 4 A; what it protects), wire sizes (18 AWG for power, 24 AWG signals, the thin bought leads named), connectors and their count (23 to 33 lever connectors), switch polarity (`^PIN`, normally closed), the polarity check at the jack; the sensor's 3.3 V (SparkFun's board takes 1.8–3.6 V). Still open: the board's plug styles (XH 2.54 `[assumed]`, B-002 stage 1) and a 5-pin pigtail; whether the motors' leads detach at the motor, and the motor cables' flex life `[assumed]`; whether the D2F contacts stay clean at under 0.1 mA (B-002 stage 1, ADR-0019 decision 9); the board's power input taken as unprotected against reversal `[assumed]`; the controller's pull-up value; the mains cord (unpriced, ADR-0005).
 The screen socket's height (T-0144 draws it at Z 70 `[assumed]`); the camera's current; the board's hole diameter.
 The cover sensor seats are not drawn (T-0178 proposes them to `cad`); the reed's release distance is not published. Whether PA1 reaches the
 Z-probe header unbuffered, and the TH0 socket's pull-up and filter values (B-002 stage 1). The three 2 m motor cables
@@ -339,3 +348,7 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
   (one Pi height); section 4 regenerated (loop arm at +44, wall-end switch behind the motor, beam loop R 12.5), with
   the three 2 m motor cables; `W01`, `W10`, `W15` lengths; section 5's limit X ≥ 31 and its 300 mm sentence; TH-E2 (d)
   named in 3a; four mated joints in section 6's bench line.
+- 2026-12-10, T-0194: switch polarity in section 2 (normally closed, `^PIN`; the wall end `^PA1`, was `^!PA1`); input
+  currents about 0.1 mA, not 1 mA; section 8: the fuse named with its curve, every power run 18 AWG (22 AWG dropped),
+  the 26 AWG pigtails, the solder rule restated (parts' own lugs and leads, about 64 joints), the join rule, the meter
+  check, the 0.8 m USB cable, the sensor's register rows; FAN1 on/off only; open list updated.

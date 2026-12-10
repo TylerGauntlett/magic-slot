@@ -199,13 +199,16 @@ class Person:
 
 
 class World:
-    """One machine, one service, one person. `faults` and `seed` set the twin; `camera` puts recognition in the loop."""
+    """One machine, one service, one person. `faults` and `seed` set the twin; `camera` puts recognition in the loop;
+    `end_cap=False` starts the service with the wall's end cap off, so its first wall count is refused."""
 
     def __init__(self, faults: P.FaultRates = THRESHOLD_RATES, seed: int = 1, noise: float = TOUCH_NOISE_MM,
-                 columns: int = COLUMNS_TODAY, camera: StandIns | None = None, camera_level: str = "expected"):
+                 columns: int = COLUMNS_TODAY, camera: StandIns | None = None, camera_level: str = "expected",
+                 end_cap: bool = True):
         self.columns = columns
         self.wall = P.Wall(columns)                         # ValueError outside 2 to 4 columns (ADR-0027)
         self.twin = Twin(params=P.Params(faults=faults, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT, wall=self.wall)
+        self.twin.wall_closed = end_cap                     # False: a person has the end cap off as the service starts (T-0195)
         self.eye = None
         if camera is not None:
             self.eye = CameraEye(self.twin, camera, camera_level, seed=seed)

@@ -275,7 +275,11 @@ It needs two empty, trusted pockets: a **holding** pocket and a **spare**. The t
 planner should also keep one storage pocket empty, so that a suspect scratch pocket can itself be re-verified.
 
 1. Run `reverify` cycles from the pocket to the holding pocket until the touch reads `floor`.
-2. For each card the camera sees, decide which catalog card it is. Copies of a printing are interchangeable (R5). First match wins:
+2. For each card the camera sees, decide which catalog card it is. Copies of a printing are interchangeable (R5).
+   "Of that printing" means the reading and the card share a printing: the reading's one printing (`exact`) or any of
+   its candidates (`name_only`), against the card's `card_option` rows (its printing, or any of its candidates if it
+   is `name_only`; ICD-05 3.4, T-0193). Within a step the best-scored card wins (lowest sum of the two ranks, 0 when
+   both best guesses agree), then the step's own order. First step with a match wins:
    1. a card of that printing the catalog has in this pocket → `transfer` if it is the catalog's top card, else `correction`;
    2. a **missing** card of that printing → `correction` from outside;
    3. a card of that printing the catalog has in another suspect pocket → `correction` from that pocket;
@@ -294,8 +298,9 @@ Cost, at the 12 s per move the twin assumes [assumed] plus about 7 s per card fo
 the cards moved back. This is why the cheaper repairs of rules 2 and 6 come first.
 
 A card the camera cannot identify during a re-verify goes to the reject tray as a new, unidentified card, and its
-catalog row in the pocket ends up `missing`. The person resolves both in the review queue. Not tested: the twin's
-camera never fails on a real card.
+catalog row in the pocket ends up `missing`. The person resolves both in the review queue. The same holds for a
+returned card read as `none` at intake: its checkout stays open. The soak's third table (section 9) counts both: they
+are the only duplicates left once matching uses candidates (`test_soak_with_wrong_best_guesses_catalogues_twice_only_cards_read_as_none`).
 
 **A `name_only` reading (T-0085).** The name is certain and the printing is one of a short list (ICD-06 section 3), so
 the card is filed like an `exact` one, never rejected: it goes to storage under its best guess with
@@ -306,6 +311,17 @@ the match keeps the catalogued identity: a `name_only` reading never downgrades 
 (`test_a_name_only_reading_matches_a_catalogued_card_by_any_candidate_and_never_downgrades_it`,
 `test_a_lost_card_read_as_name_only_is_found_and_keeps_its_identity`). The candidates are journalled with the printing,
 so a restart after the photo files the card the same way (`test_a_power_cut_after_a_name_only_photo_keeps_the_candidates`).
+
+**An `exact` reading of a `name_only` card (T-0193).** The other direction: the catalogued card is `name_only` and
+its best guess is wrong, and a later reading is `exact` and among its candidates. It is that card (before T-0193 the
+card was marked `missing` at the floor and a second card created, because only the best guess was compared). The
+`exact` reading then settles the printing: a `source = 'vision'` row with `printing_sure = 1`, so the card leaves the
+review queue, as a card first read `exact` would never have entered it (judgment call, finding T-0193). An `exact`
+reading outside the candidates is a different card. Tests:
+`test_an_exact_reading_among_a_name_only_cards_candidates_is_that_card_and_settles_it` (re-verify),
+`test_a_returned_name_only_card_read_exact_closes_its_checkout` (return), `test_an_exact_reading_prefers_the_card_whose_best_guess_it_is`
+(two lost cards could match; the score picks). A database made before T-0085 gets `service_inflight.candidates`
+added at start-up (`test_a_journal_table_from_before_t0085_gains_its_candidates_column`).
 
 ## 7. Recovery: power loss, firmware fault, service restart
 
@@ -483,6 +499,40 @@ is the true printing, so the storage check still compares printings. Queue count
   100 cards at 50 % (TH-R2b), the queue is time spent later in the app; the cards are findable by name meanwhile.
 - "Storage pockets wrong after" leaves out the trays: a `none` card sits on the reject tray with no identity, which
   the catalog-against-twin check counts as a difference although the queue lists it (reported, not wrong).
+
+**A wrong best guess (T-0193).** The same soak at 0.03 mm and CI's rates, with a share of the `name_only` answers
+putting another printing first and the true one second `[assumed: no measurement of how often recognition's best
+guess is right; T-0073 measured only that the true printing is in the list]`. After the retrievals and the doubt
+clearing above, a person takes the retrieved cards and feeds them back (returns), every storage pocket holding cards is
+re-verified (an audit), and any doubt that leaves is cleared again, so every card is read a second time, at the
+station's same rates. 20 seeds. "Phantom missing": rows of ICD-05's `missing` beyond the cards the twin really lost;
+"duplicates": catalogued cards beyond the physical cards that have left the feed tray. "Wrong by candidates" compares
+each storage pocket card for card, a card counting as right when the true printing is any of its `card_option`
+printings. [measured: T-0193 run, `python3 software/service/soak_report.py`, third table; the "before" rows with
+`main`'s `pickplace.py` at 9a25348 and this test file]
+
+| wrong best guess (share of name_only) | cards | name_only with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | suspect after | storage pockets wrong by candidates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 73.60 | 0.15 | 0.10 |
+| 50% | 303.65 | 75.10 | 3.25 | 3.65 | 0.30 | 5.95 | 73.55 | 0.15 | 0.10 |
+| 100% | 303.65 | 151.95 | 3.25 | 3.65 | 0.30 | 5.95 | 72.50 | 0.15 | 0.10 |
+| *before T-0193:* 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 3.80 | 0.15 | 0.10 |
+| *before:* 50% | 338.20 | 75.05 | 35.85 | 38.20 | 2.15 | 5.95 | 1.95 | 0.15 | 0.15 |
+| *before:* 100% | 376.25 | 151.90 | 71.85 | 76.25 | 4.10 | 5.95 | 0.00 | 0.15 | 0.20 |
+
+- **A wrong best guess no longer costs anything in the catalog**: the rows are the same at 0, 50 and 100 %. Before,
+  about one phantom missing card and one duplicate per two wrong-guessed cards (35.85 and 38.20 per run at 50 %),
+  since each was matched by its best guess only. `test_soak_with_wrong_best_guesses_catalogues_twice_only_cards_read_as_none`
+  runs four seeds at 50 % and fails on the old matching.
+- What is left at every rate is the station reading a card `none` the second time (5.95 per run on the reject tray
+  across the whole job, about 1.1 % of some 600 reads): a re-verified card read `none` is a new card on the reject
+  tray and its row ends `missing` (3.25), a returned one leaves its checkout open (0.30). A person resolves both in
+  the review queue (section 6). Duplicates exceed the two by 0.10 per run, and 0.10 storage pockets are wrong, in the
+  2 of 20 runs whose last re-verify could not find two empty, trusted pockets (suspect after 0.15): the soak's own
+  limit, as in the first table, and marked, not silent.
+- "Settled by an exact re-read": about 74 `name_only` cards per run read `exact` the second time and leave the review
+  queue on the spot (judgment call, finding T-0193). Before, only the few found or returned at intake were rewritten.
+- The first two tables are unchanged to the digit: the stand-in draws its wrong guesses on a third random stream.
 
 ## 10. Limits
 
