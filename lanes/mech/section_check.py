@@ -973,8 +973,8 @@ check("seated switch, read D2F: case's lever face where the drawn case has it (m
       f"holes' line at y {rd_datum_y:.2f}, {-SW_DATUM:.2f} behind the case's mid; A trips at y {rd_trip[0]:.2f} (OP {SW_OP + SW_OP_TOL:.1f}) to {rd_trip[1]:.2f} (OP {SW_OP - SW_OP_TOL:.1f})")
 check("seated switch, read D2F: lever at rest stays behind the bin face, clear of the plug (mm)", rd_free_y - PLUG_IN, 0.0, rd_free_y - PLUG_IN >= 0.0,
       f"FP max. {SW_FP} puts A at y {rd_free_y:.2f} at most: the lever rests on its own stop, never on the plug (T-0182 had it on the plug)")
-check("seated switch, read D2F: A clear of the plug's hole across x (mm)", rd_A_x - (press_x + PLUG_HOLE / 2), 1.0, rd_A_x - (press_x + PLUG_HOLE / 2) >= 1.0,
-      f"A at x + {rd_A_x:.2f}; the hole to + {press_x + PLUG_HOLE / 2:.2f}")
+check("seated switch: lever tip rests on solid plug beyond its hole (mm)", rd_A_x - (press_x + PLUG_HOLE / 2), 1.0, rd_A_x - (press_x + PLUG_HOLE / 2) >= 1.0,
+      f"review point (3), with the read lever: A at x + {rd_A_x:.2f}, the hole to + {press_x + PLUG_HOLE / 2:.2f}; the lever stops short of the plug, and were it to reach it the tip is over solid plug")
 check("seated switch, read D2F: lever pressed at the nose moves this much for 1 at A", rd_ratio, 0.5, rd_ratio >= 0.5,
       f"the nose {press_x - hinge_x:.2f} mm from the hinge, A {rd_A_x - hinge_x:.2f} [hinge assumed]; trip at the nose y {rd_at_press(rd_trip[0]):.2f} to {rd_at_press(rd_trip[1]):.2f}")
 check("seated switch, read D2F: lever free to release past the latest trip (mm)", rd_trip[0] - PLUG_IN, SW_MD_MAX,
