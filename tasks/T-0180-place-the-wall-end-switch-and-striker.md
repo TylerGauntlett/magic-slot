@@ -3,13 +3,13 @@ id: T-0180
 title: Place the wall-end switch and the cap's striker, and settle three figures two mech decisions state differently
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/section_check.py, docs/interfaces/ICD-01-mechanical.md, docs/decisions/ADR-0027-wall-grows-by-columns.md, docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/RECORD.md, lanes/mech/findings/T-0180.md]
-claimed_by:
+claimed_by: R-20261210-0656-worker-T-0180
 ---
 
 ## Goal
