@@ -149,7 +149,7 @@ Same picture model. "Lowered": the card's face inside position 7's narrow part, 
 
 ## 9. Section 7's station with darker walls
 
-`station_geometry.py`: position 7's walls get 0.22 (long walls) to 0.33 (end walls) of the light at the card's centre, so a mid-grey print reads about 60 to 85 in the picture and only a white one reaches 110.
+`station_geometry.py`: position 7's walls get 0.22 (long walls) to 0.33 (end walls) of the light at the card's centre, so a mid-grey print reads about 60 to 86 in the picture and only a white one reaches 110.
 
 | Case | Photos | Name right | Confident | Confident and wrong |
 | --- | --- | --- | --- | --- |

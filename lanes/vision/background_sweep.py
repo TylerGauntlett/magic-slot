@@ -389,7 +389,7 @@ def section8(index, recs, specs, n, out, head):
 def section9(index, recs, specs, n, out, head):
     out("\n## 9. Section 7's station with darker walls\n")
     out("`station_geometry.py`: position 7's walls get 0.22 (long walls) to 0.33 (end walls) of the light at the card's "
-        "centre, so a mid-grey print reads about 60 to 85 in the picture and only a white one reaches 110.\n")
+        "centre, so a mid-grey print reads about 60 to 86 in the picture and only a white one reaches 110.\n")
     out(head)
     best = "against the empty station, with the 25 places"
     for wall in (80, 60, 30):

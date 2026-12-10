@@ -142,6 +142,14 @@ def main():
         print(f"| {length:.1f} mm{' (does not cut: 25 mm steps)' if length % CUT else ''} | {e.min() / e.max():.3f} | "
               f"{where} | {e[0, 0] / c:.3f} | {lw.mean() / c:.3f} ({lw.min() / c:.3f} to {lw.max() / c:.3f}) | "
               f"{ew.mean() / c:.3f} ({ew.min() / c:.3f} to {ew.max() / c:.3f}) |")
+    # what the walls read in the picture: sRGB-like 2.2 gamma, a card's white (reflecting 0.85) at the centre exposed to 230
+    lw, _ = wall_light(75.0, True)
+    ew, _ = wall_light(75.0, False)
+    c = (lambda e: e[e.shape[0] // 2, e.shape[1] // 2])(card_light(75.0))
+    level = lambda light, refl: 255 * ((230 / 255) ** 2.2 * light * refl / 0.85) ** (1 / 2.2)
+    print("walls in the picture, card white at 230 [assumed: gamma 2.2, card white reflects 0.85, grey print 0.2 to 0.3, white print 0.85]: "
+          f"mid-grey {level(lw.mean() / c, 0.2):.0f} to {level(ew.mean() / c, 0.3):.0f}, "
+          f"white {level(lw.mean() / c, 0.85):.0f} to {level(ew.mean() / c, 0.85):.0f}")
     print(f"longest piece that fits bay 1 ({BAY_L:.1f} mm) at {CUT:.0f} mm cuts: {CUT * math.floor(BAY_L / CUT):.0f} mm")
     ok &= rows[75.0] >= 0.70                           # B-001 A6 asks for no visible band: within about half a stop
     # the value that breaks it: the strip height at which the 75 mm pair falls under 0.70
