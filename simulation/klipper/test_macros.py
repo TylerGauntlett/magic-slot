@@ -283,6 +283,15 @@ class Machine:
             raise Refused("Endstop %s still triggered after retract" % a)
         if not self.reads(a, True):
             raise Crash("homing %s: its switch never reads triggered, the axis is driven into its end" % a)
+        # The carried-card travel rule holds for homing too (ICD-03 section 4, T-0201): with the pump on, the track may
+        # home, and the lift may change level by rising to the tower's top in the well, only with the cup behind the
+        # line. A rise that stays in its level (to that level's ceiling, or in the well from the top level) is not a
+        # level change, as in `move`.
+        top = self.c["levels"] - 1
+        changes_level = a == "z" and self.in_well() and self.level_at(self.phys("z")) != top
+        if self.pins["pump"] and (a == "x" or changes_level) and self.phys("y") > RULE_LINE + 1e-6:
+            raise Crash("the %s homed with the pump on and the cup at Y %.2f, forward of the rule's line %.2f"
+                        % ("track" if a == "x" else "lift", self.phys("y"), RULE_LINE))
         if a == "z":
             # Rises until the upward switch trips on whatever is above: the tower top in the well, else this level's ceiling.
             top = self.ceiling(self.c["levels"] - 1, well=True) if self.in_well() else self.ceiling(self.phys_level())
@@ -439,8 +448,13 @@ def test_limits_match_the_twin_and_the_geometry():
     assert (c["tray_first"], c["tray_last"]) == (params["TRAY_POCKETS"][0], params["TRAY_POCKETS"][-1])
     assert c["cols"] * c["pitch_x"] - c["pitch_x"] + c["x0"] == params["TRAVEL_X_ENCLOSED_MM"]
     cfg = m.cfg
-    assert (cfg["stepper_y"]["rotation_distance"], cfg["stepper_z"]["rotation_distance"]) == ("40", "8"), \
-        "ADR-0012: a belt and an 8 mm-lead screw (Y becomes 32 in T-0201)"
+    assert cfg["stepper_z"]["rotation_distance"] == "8", "ADR-0012: an 8 mm-lead screw"
+    # ADR-0016 Amendment 3: the reach's GT2 belt on the 16-tooth pulley cad draws (T-0168); one turn is teeth x pitch.
+    # Read from the part's source, not imported: build123d is not needed for this check (T-0201)
+    pulley = (ROOT / "cad" / "bought" / "gt2_16t.py").read_text()
+    teeth, pitch = re.search(r"^TEETH, PITCH = (\d+), ([\d.]+)", pulley, re.M).groups()
+    assert float(cfg["stepper_y"]["rotation_distance"]) == int(teeth) * float(pitch) == 32.0, \
+        "the reach's rotation_distance is the drawn pulley's teeth x the belt's pitch"
     # ADR-0027 section 1: 20 pinion teeth on a rack of 69 teeth in each 216 mm column. T-0169
     rd = float(cfg["stepper_x"]["rotation_distance"])
     exact = 20 * (c["pitch_x"] * c["col_pockets"]) / 69
@@ -524,6 +538,29 @@ def test_home_is_safe_from_any_position_after_a_power_cut():
         m.send("HOME")                                  # raises Crash if any move breaks a rule
         assert max(abs(v) for v in m.err.values()) < 1e-9, "after HOME the firmware knows where it is"
         assert (m.phys("x"), m.phys("y"), m.phys("z")) == (0.0, 0.0, -1.0) and m.c["at"] == 1
+
+
+def test_home_keeps_the_travel_rule_by_homing_the_reach_first():
+    """ICD-03 section 4 (T-0201): HOME with a card held from a front-row pocket draws the cup back by homing the reach
+    before the track; the same HOME with the track homed first is caught."""
+    for order_ok in (True, False):
+        m = Machine()
+        m.send("HOME")
+        for line in ("GOTO_POCKET POCKET=4", "TOUCH", "GRIP", "LIFT"):     # pocket 4: the front row, level 0
+            m.send(line)
+        assert m.phys("y") > RULE_LINE and m.pins["pump"]
+        if not order_ok:
+            text = m.cfg["homing_override"]["gcode"]
+            swapped, n = re.subn(r"G28 Y(\s+)G28 X", r"G28 X\1G28 Y", text)
+            assert n == 1, "homing_override no longer homes Y just before X: update this check"
+            m.homing = m.env.from_string(swapped)
+        try:
+            m.send("HOME")
+        except Crash as e:
+            assert not order_ok and "forward of the rule's line" in str(e), e
+            continue
+        assert order_ok, "homing the track before the reach, with a card held forward of the line, went unnoticed"
+        assert m.pins["pump"] and (m.phys("x"), m.phys("y")) == (0.0, 0.0)
 
 
 def test_the_old_order_would_have_crashed():
