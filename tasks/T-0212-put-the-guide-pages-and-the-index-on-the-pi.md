@@ -3,7 +3,7 @@ id: T-0212
 title: Have the install put the recognition index and the guide pages on the Pi
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0209]
@@ -25,11 +25,11 @@ T-0158's install script (merged) sets up Klipper and Moonraker. Its amendment of
 
 ## Acceptance criteria
 
-- [ ] The install fetches the index from a pinned release tag in `versions.env` (checksum checked), keeps the previous index beside it, and never fetches a newer one by itself. Run twice in the `fw-pi-install` job: the second run changes nothing.
-- [ ] A machine with no network at install time ends in a stated, recoverable state (what the script prints, what the user runs later).
-- [ ] The guide pages: either the install copies the built pages to a stated path the service can serve, tested in CI, or the finding says why this waits for the page build and names the task that will do it.
-- [ ] `release/firmware/README.md` says how the repository copy reaches the Pi (review found it does not).
-- [ ] Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls.
+- [x] The install fetches the index from a pinned release tag in `versions.env` (checksum checked), keeps the previous index beside it, and never fetches a newer one by itself. Run twice in the `fw-pi-install` job: the second run changes nothing.
+- [x] A machine with no network at install time ends in a stated, recoverable state (what the script prints, what the user runs later).
+- [x] The guide pages: either the install copies the built pages to a stated path the service can serve, tested in CI, or the finding says why this waits for the page build and names the task that will do it.
+- [x] `release/firmware/README.md` says how the repository copy reaches the Pi (review found it does not).
+- [x] Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
