@@ -3,7 +3,7 @@ id: T-0193
 title: Match an exact reading against a catalogued name-only card's candidates, and soak with a wrong best guess
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []

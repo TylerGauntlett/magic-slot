@@ -491,6 +491,40 @@ is the true printing, so the storage check still compares printings. Queue count
 - "Storage pockets wrong after" leaves out the trays: a `none` card sits on the reject tray with no identity, which
   the catalog-against-twin check counts as a difference although the queue lists it (reported, not wrong).
 
+**A wrong best guess (T-0193).** The same soak at 0.03 mm and CI's rates, with a share of the `name_only` answers
+putting another printing first and the true one second `[assumed: no measurement of how often recognition's best
+guess is right; T-0073 measured only that the true printing is in the list]`. After the retrievals and the doubt
+clearing above, a person takes the retrieved cards and feeds them back (returns), every storage pocket holding cards is
+re-verified (an audit), and any doubt that leaves is cleared again, so every card is read a second time, at the
+station's same rates. 20 seeds. "Phantom missing": rows of ICD-05's `missing` beyond the cards the twin really lost;
+"duplicates": catalogued cards beyond the physical cards that have left the feed tray. "Wrong by candidates" compares
+each storage pocket card for card, a card counting as right when the true printing is any of its `card_option`
+printings. [measured: T-0193 run, `python3 software/service/soak_report.py`, third table; the "before" rows with
+`main`'s `pickplace.py` at 9a25348 and this test file]
+
+| wrong best guess (share of name_only) | cards | name_only with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | suspect after | storage pockets wrong by candidates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 73.60 | 0.15 | 0.10 |
+| 50% | 303.65 | 75.10 | 3.25 | 3.65 | 0.30 | 5.95 | 73.55 | 0.15 | 0.10 |
+| 100% | 303.65 | 151.95 | 3.25 | 3.65 | 0.30 | 5.95 | 72.50 | 0.15 | 0.10 |
+| *before T-0193:* 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 3.80 | 0.15 | 0.10 |
+| *before:* 50% | 338.20 | 75.05 | 35.85 | 38.20 | 2.15 | 5.95 | 1.95 | 0.15 | 0.15 |
+| *before:* 100% | 376.25 | 151.90 | 71.85 | 76.25 | 4.10 | 5.95 | 0.00 | 0.15 | 0.20 |
+
+- **A wrong best guess no longer costs anything in the catalog**: the rows are the same at 0, 50 and 100 %. Before,
+  about one phantom missing card and one duplicate per two wrong-guessed cards (35.85 and 38.20 per run at 50 %),
+  since each was matched by its best guess only. `test_soak_with_wrong_best_guesses_catalogues_twice_only_cards_read_as_none`
+  runs four seeds at 50 % and fails on the old matching.
+- What is left at every rate is the station reading a card `none` the second time (5.95 per run on the reject tray
+  across the whole job, about 1.1 % of some 600 reads): a re-verified card read `none` is a new card on the reject
+  tray and its row ends `missing` (3.25), a returned one leaves its checkout open (0.30). A person resolves both in
+  the review queue (section 6). Duplicates exceed the two by 0.10 per run, and 0.10 storage pockets are wrong, in the
+  2 of 20 runs whose last re-verify could not find two empty, trusted pockets (suspect after 0.15): the soak's own
+  limit, as in the first table, and marked, not silent.
+- "Settled by an exact re-read": about 74 `name_only` cards per run read `exact` the second time and leave the review
+  queue on the spot (judgment call, finding T-0193). Before, only the few found or returned at intake were rewritten.
+- The first two tables are unchanged to the digit: the stand-in draws its wrong guesses on a third random stream.
+
 ## 10. Limits
 
 - Every number is [assumed] except the card thickness. Thresholds belong to T-0020; rates and noise to B-002.

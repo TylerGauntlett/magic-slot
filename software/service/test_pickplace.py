@@ -1108,17 +1108,20 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
         attempt(lambda: m.retrieve(card_id))
     wrong_unmarked = set(catalog.diff(twin, m.db)) - m.suspect
     marked = len(m.suspect)
-    for _ in range(6):                                            # a re-verify can itself fault; go round again
-        for pocket in sorted(m.suspect - {INPUT}):
-            for _ in range(3):                                    # a jam interrupts it; the person clears it and it carries on
-                free = [p for p in (S1, S2, *reserve) if p != pocket and p not in m.suspect and m._count(p) == 0]
-                if len(free) < 2 or pocket not in m.suspect:
-                    break
-                try:
-                    m.reverify(pocket, hold=free[0], spare=free[1])
-                    break
-                except Stop:
-                    person()
+
+    def clear_doubt():
+        for _ in range(6):                                        # a re-verify can itself fault; go round again
+            for pocket in sorted(m.suspect - {INPUT}):
+                for _ in range(3):                                # a jam interrupts it; the person clears it and it carries on
+                    free = [p for p in (S1, S2, *reserve) if p != pocket and p not in m.suspect and m._count(p) == 0]
+                    if len(free) < 2 or pocket not in m.suspect:
+                        break
+                    try:
+                        m.reverify(pocket, hold=free[0], spare=free[1])
+                        break
+                    except Stop:
+                        person()
+    clear_doubt()
     if reread:
         back = [c for (c,) in m.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position DESC", (OUTPUT,))]
         m.tray_opened(OUTPUT)
@@ -1146,6 +1149,7 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
                     break
                 except Stop:
                     person()
+        clear_doubt()                                             # what the re-reads themselves left in doubt
     return twin, m, wrong_unmarked, marked
 
 
