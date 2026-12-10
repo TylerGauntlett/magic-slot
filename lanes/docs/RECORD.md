@@ -3,7 +3,13 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
-> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0115 and T-0116. Decision 3 changed in place: the reader solders up to 20 joints and drills and taps ten M2 holes, and never cuts metal. Decision 4 is new: the guides are web pages built in CI, printed from the browser, with a copy on the Pi. The judgment-call table's last row, the Summary and the two lists below still read as before T-0116: T-0206 fixes them. Left: T-0206, T-0207, then T-0162 and T-0172.
+> **Status note (T-0206, 2026-12-10).** The Summary, the lists, the worked example and the judgment-call table now
+> carry decision 4 (T-0116) and T-0115's changes. The assembly guide follows the base joint as drawn (T-0187: pins and a
+> snap latch, no bow-tie keys) and the starter's own bases (T-0183); decision 3's soldering is now about 64 joints, all
+> at the bench (ADR-0019, T-0194), with a meter check at the jack. The checker gained four rules (finding T-0206).
+> No headline decision changed.
+
+> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0115 and T-0116. Decision 3 changed in place: the reader solders up to 20 joints and drills and taps ten M2 holes, and never cuts metal. Decision 4 is new: the guides are web pages built in CI, printed from the browser, with a copy on the Pi.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
@@ -30,12 +36,17 @@ missing, it says so and names the task that would make it.
 ## Summary
 
 This lane delivers the three guides a first-time builder follows: one to assemble the machine, one to set it up and
-one to use it. What exists today is the **format** every step will be written in, one worked example step, and the
-three guides as chapter headings only: **no step of any guide has been written**, and no picture exists. The
-format is checked by a script, so a guide that breaks it fails. Look first at decision 3: the guides assume you
-never solder and never wire mains, and that promise rests on three electrical parts nobody has yet confirmed come
-ready to plug in. The guides are proven only when you build the machine from them (gate G4) and a reader with no
-knowledge of the project reads them cold (gate G5); nothing before that can show a novice will not get lost.
+one to use it (decision 1). Every step has the same fields and ends in a check you can make with your eyes, hands or
+ears (decision 2), and a script fails any guide that breaks the format. The reader is a technical first-timer who
+owns the printer and common hand tools, solders about 64 joints at the bench, drills and taps ten holes, and never
+cuts metal, wires mains or compiles firmware (decision 3). The guides reach you as web pages built by CI from the
+Markdown, beside the 3D demo, printable from the browser, with the user manual also on the Pi behind the app's help
+link (decision 4; not built yet).
+
+Today the assembly guide is a **Draft** with 23 steps in chapters 1, 6, 7 and 11, written from the shell as drawn;
+nothing has been printed, so every fit in it is `[assumed]`, and the other chapters say `OPEN` and name what they wait
+for. The setup guide and user manual are headings only. No picture exists. The guides are proven only when you build
+the machine from them (gate G4) and a reader with no knowledge of the project reads them cold (gate G5).
 
 ## Headline decisions
 
@@ -56,7 +67,7 @@ written) cover them, and the assembly guide starts with every part on the table.
 
 | Guide | You are | Chapters today (headings only) | Chapter list taken from |
 | --- | --- | --- | --- |
-| `release/guide/ASSEMBLY.md` | Building | 12, plus "Growing the machine" (adding a column); a Draft since T-0106, 22 steps in chapters 1, 6, 7 and 11 (T-0115) | The shell's assembly order (finding T-0067), the architecture, ADR-0016 |
+| `release/guide/ASSEMBLY.md` | Building | 12, plus "Growing the machine" (adding a column); a Draft since T-0106, 23 steps in chapters 1, 6, 7 and 11 (T-0206) | The shell's assembly order (finding T-0067), the architecture, ADR-0016 |
 | `release/guide/SETUP.md` | Installing | 8, plus "If setup stops" | `meta/PHASES.md`, the fw and app reports |
 | `release/guide/USER_MANUAL.md` | Using | 12, plus a word list | The eight app screens (app report), the subjects `release/MANIFEST.md` requires |
 
@@ -66,7 +77,7 @@ Rules that go with it:
 
 - A guide never sends you to another guide in the middle of a chapter.
 - The user manual's chapters 2 to 9 are the app's eight screens, in the app's order. A renamed screen renames a chapter.
-- The assembly order as proposed is: bases and keys, track rail, the electronics and pump in the base, the
+- The assembly order as proposed is: bases and their joints, track rail, the electronics and pump in the base, the
   retriever, then the bins built up around it, back panels, upper level, photo station, trays, cables and tube,
   panes and lids, and a check before first power. **This order is a first proposal**: where the retriever and the
   electronics go in relative to the bins is not settled, and mech and cad may know better now that the retriever's
@@ -87,17 +98,18 @@ Chosen: **every step is one action followed by a check you can make with your ey
 has the same fields in the same order.** A picture appears only where a step could be done wrong without one, and
 every picture is generated by a script from the 3D model, never drawn by hand.
 
-A step as it looks today (the one worked example, from the drawn shell; nothing has been printed, so the fit and
-the remedy are guesses):
+A step as it looks today (`STYLE.md`'s worked example, from the drawn base joint; nothing has been printed, so the fit
+and the remedy are guesses):
 
-> ### Step 2.2 · Press both keys into the joint between two bases
+> ### Step 2.2 · Push the next base onto the pins of the one before it
 >
-> - **Parts:** 2 × base key (`bin_key`, P- not allocated)
+> - **Parts:** 1 × base (`bin_base`, P- not allocated)
 > - **Tools:** none
-> - **Picture:** required (two recesses; which face is up) — no picture yet
-> - **Do:** Along the top edge where the two bases you have just set side by side meet, press one key into each bow-tie recess that crosses the joint, by thumb.
-> - **Check:** Each key sits level with the top edge of the bases or just below it: a fingernail drawn across does not catch. The two bases no longer slide apart sideways.
-> - **If not:** A key that stands proud will lift the bin that goes on top. Take it out and look for strings of plastic in the recess. Do not hammer it. `[assumed remedy; no key has been printed]`
+> - **Picture:** required (the two holes face the pins; where the latch is) — `img/A-2.2.png`, not rendered yet
+> - **Way round:** Open side up, the pedestals toward the back, the wall with two holes toward the row.
+> - **Do:** From the right, slide the base along the table onto the two pins until the latch clicks.
+> - **Check:** The two front walls make one straight line with no gap at the joint, and a pull by hand does not part them.
+> - **If not:** If the latch does not click, look for strings of plastic on the pins and in their holes. To part the two bases, press a 2 mm hex key into the small hole low in the front of the right-hand base and pull. `[assumed remedy; no joint has been printed]`
 
 | Rule | What it means for you | Tag |
 | --- | --- | --- |
@@ -141,7 +153,7 @@ has never worked with belts, gears, motors or displays (requirement R11), buildi
 | --- | --- |
 | Owns and can run | A Bambu Lab A1: can print a supplied file on it |
 | Can use | A screwdriver and a hex key; the full tool list opens the assembly guide ("Tools you must own", T-0115) |
-| Is asked to (T-0115) | Solder up to 20 joints on the contact switches' lugs (ADR-0019 section 6); drill and tap ten M2 holes in the steel beam (ADR-0016 Amendment 3) |
+| Is asked to (T-0115, T-0206) | Solder about 64 joints, all at the bench before a part goes into the machine (ADR-0019 section 6, T-0194); check the power jack with a meter before the board is connected (ADR-0019 decision 8); drill and tap ten M2 holes in the steel beam (ADR-0016 Amendment 3); set three switches with feeler gauges (ADR-0016 Amendment 4) |
 | Is not asked to | Solder anything else, wire mains voltage, compile firmware (fw report, decision 4), or cut metal (rails, column and screw arrive cut to length; T-0115) |
 | Reads the guide | On a phone or laptop beside the parts |
 | Has | Nobody to ask: the guide is the only help |
@@ -150,7 +162,7 @@ Three things under this decision are promises the guides cannot yet keep, and ea
 
 | Promise | What it rests on | Where it is settled |
 | --- | --- | --- |
-| Solder only the switch wires | ADR-0019 narrowed "no soldering" to 20 joints on switch lugs; a pre-wired switch would undo it | ADR-0019 section 6; a `bom` task proposed there |
+| Solder only at the bench | ADR-0019 counts about 64 joints on parts with no plug, all made before the part goes in; a part bought with leads would cut the count | ADR-0019 section 6 (T-0194) |
 | No compiling firmware | **Kept**: the board's firmware is built in CI and copied to a microSD card (T-0117) | fw report, decision 4 |
 | No cutting metal | Rails, column and screw must be bought cut to length; the register still lists hand cuts (S-023, S-020) | `bom` (proposed in finding T-0115) |
 | A complete tool list | Listed at the start of `ASSEMBLY.md` from the decisions; no tool has an `S-` ID yet, and how three pins are pressed is open | `bom`, `mech` (proposed in finding T-0115) |
@@ -212,6 +224,7 @@ call? Yes, the three rows above.
 - The 12-step chapter limit, the sentence-length guide and other wording rules in `STYLE.md`.
 - The fields of a step, as long as each step still has exactly one action, a check and an "if not".
 - What `check_guides.py` tests and where it runs.
+- How the built pages look (decision 4): the page template, picture size and weight, the print layout.
 - The word list and the names of things, as long as they follow `docs/ARCHITECTURE.md`.
 - All step text, at any time before a guide is `Released`.
 - Step numbers, until your first build starts. After that only inserts (2.3a).
@@ -226,6 +239,8 @@ call? Yes, the three rows above.
 - Hand-drawn pictures or photographs as the main illustrations in place of generated ones.
 - Releasing a guide with `[assumed]`, `OPEN` or a part without an ID in it.
 - Requiring anything other than the guide to finish the build (a video, a forum, a call).
+- A different delivery form (decision 4): a PDF or app screens in place of the built web page, or a guide that cannot
+  be read without the internet.
 
 ## Supporting ADRs and findings
 
@@ -233,6 +248,11 @@ call? Yes, the three rows above.
   no ADR of its own: the format constrains only this lane's files.
 - [Finding T-0021](findings/T-0021.md): how the format was chosen, the sources, eleven judgment calls.
 - [Finding T-0038](findings/T-0038.md): this report's own notes, what is missing, and proposed tasks.
+- [Finding T-0115](findings/T-0115.md): where the first chapters bent the format, and the eight changes made.
+- [Finding T-0116](findings/T-0116.md): decision 4, how the guides reach the reader, and the stumble-log form.
+- [Finding T-0206](findings/T-0206.md): the guide brought to the base joint, and the checker's four new rules.
+- [`release/guide/STYLE.md`](../../release/guide/STYLE.md), "How the guides reach the reader": decision 4 as
+  rules for writing and rendering.
 - [`lanes/docs/check_guides.py`](check_guides.py): the checker.
 - The three skeletons: [`ASSEMBLY.md`](../../release/guide/ASSEMBLY.md), [`SETUP.md`](../../release/guide/SETUP.md),
   [`USER_MANUAL.md`](../../release/guide/USER_MANUAL.md).
@@ -248,7 +268,7 @@ call? Yes, the three rows above.
 
 | Claim | How it was shown | What it does not show |
 | --- | --- | --- |
-| The format can be checked by machine | `python3 lanes/docs/check_guides.py` passes on the four files; 20 tests break each rule on a small guide and see it fail (`python3 -m pytest lanes/docs -q`) `[measured: T-0115]` | That the checker is run: no CI workflow runs it (proposed to `qa`). The verb test is a list of allowed verbs, not grammar |
+| The format can be checked by machine | `python3 lanes/docs/check_guides.py` passes on the four files and runs in CI (`release-checks` workflow); 25 tests break each rule on a small guide and see it fail (`python3 -m pytest lanes/docs -q`) `[measured: T-0206]` | That the checker's own tests run: CI does not run them (proposed in finding T-0206). The verb test is a list of allowed verbs, not grammar |
 | The skeletons contain no invented content | The checker allows a skeleton only headings, source comments and a status line; every heading names the file it came from | That the chapter list is right or complete |
 | The release rule is enforceable | `check_guides.py --release` fails today, as it should: on the skeletons, and on the example step's missing part ID and `[assumed]` remedy `[measured: this session]` | — |
 | One action per step, parts and tools up front, is common practice | Two published style guides, read on 2026-12-04 (links in decision 2) | That it is enough for this build |
@@ -260,12 +280,12 @@ is tested only at G4 and G5.
 
 ## Judgment calls
 
-All were made in T-0021 and are in `human/REVIEW.md` as C-97 and C-102. This report adds one (the last row).
+The C-97 and C-102 rows were made in T-0021 and are in `human/REVIEW.md`; the later rows name their task.
 
 | Call | Chosen | Alternative | Cost to switch |
 | --- | --- | --- | --- |
 | C-97: how many guides | Three; ordering and printing stay in the parts list and print plan | One long guide; a fourth "print guide" | Moving headings; nothing is written yet |
-| C-97: assumed skill | Runs the A1, uses a screwdriver and a hex key; no soldering, no mains | Assume soldering | Wording; elec's no-solder plan decides it |
+| C-97: assumed skill | Runs the A1, uses a screwdriver and a hex key; no mains. Soldering came in later (decision 3, T-0115, T-0194) | Assume no soldering | Wording; a part bought with leads removes joints |
 | C-97: pictures | Generated from CAD and the demo; only where a step can go wrong | Hand drawings or photos; a picture on every step | None yet; later, a longer render list |
 | C-97: chapter length | At most 12 steps | No limit | One number |
 | C-97: assembly order | Bases and rail first, the retriever next, bins built around it | Shell first, mechanics lowered in | Reordering headings, until steps are written |
@@ -273,7 +293,7 @@ All were made in T-0021 and are in `human/REVIEW.md` as C-97 and C-102. This rep
 | C-102: directions | Front is the tray side, left is the lift tower's end | "Tower side / cap side" | Wording |
 | C-102: remote access | No section in the setup guide | An "optional, later" heading | One heading |
 | C-102: a checker in the lane folder | `lanes/docs/check_guides.py` | Leave the format unenforced | Delete one file |
-| New: how guides reach the reader | Left as it is (Markdown in the repository) and reported as undecided, with a task proposed | Decide here on a printable file or in-app help | None |
+| T-0116: how guides reach the reader | **Decided (decision 4)**: web pages built by CI from the Markdown, printed from the browser, a copy on the Pi behind the app's help link | A generated PDF per guide; or Markdown on GitHub only | A PDF is one more CI step from the same source |
 | T-0115: cutting metal | **No saw in the guide**: rails, column and screw arrive cut to length (C-127's alternative) | A hacksaw and mitre box on the tool list | Two steps and a tool row; `bom` swaps two register rows either way |
 | T-0115: length of a step | **Do** at most 25 words, orientation in a new **Way round** field | Let **Do** run to 40 words | One number in the checker |
 
@@ -281,12 +301,13 @@ All were made in T-0021 and are in `human/REVIEW.md` as C-97 and C-102. This rep
 
 - **Nothing blocks this lane's writing.** Guides are written from the design as drawn, with `[assumed]` and `OPEN`
   marking what is not known.
-- **B-003** (tolerance coupon, runnable now, nothing to buy) decides whether printed fits such as the keys go in by
-  thumb. Until then every "press in by hand" and its remedy is `[assumed]`.
+- **B-003** (tolerance coupon, runnable now, nothing to buy) decides whether printed fits such as the base
+  joint's pins go in by hand. Until then every "press in by hand" and its remedy is `[assumed]`.
 - **Your first build (gate G4)** is the lane's real test: you build the 3 × 2 machine from the draft guides and log
-  each stumble against a step number in `human/bench/`. That turns `Draft` into `Built once` and supplies the
+  each stumble against a step address, such as `A-7.3` (the assembly guide, step 7.3), in
+  `human/bench/BUILD-1-stumbles.md` (the form is in finding T-0116). That turns `Draft` into `Built once` and supplies the
   photographs. It needs the full order, not only O-001.
 - **The cold read (gate G5)**: a reader with no project context finds no blocking gap. How that read is run is not
   yet designed (it belongs to F5).
-- `[assumed]` values in use until then: 12 steps per chapter; a screwdriver and a hex key as the whole tool list;
-  no soldering.
+- `[assumed]` values in use until then: 12 steps per chapter; 25 words for **Do**; every printed fit in chapters 1, 6,
+  7 and 11.
