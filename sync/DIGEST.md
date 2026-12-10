@@ -45,7 +45,7 @@ Each line points at where the figures live; read that file, do not copy figures 
 - Baseline: stacked-pocket wall, one suction picker (ADR-0001). MVP: a 2 × 2 starter plus one column. Speeds (Q-008):
   100 cards filed in about 30 min; an overnight first pull. Remote access off the MVP (ADR-0011).
 - CAD: build123d 0.13.0 (ADR-0004); CI rejects a part over 250 mm, drift from the lock, an unlisted part file.
-  `cad/build.py` takes 4 to 10 minutes.
+  **`cad / build` takes 11 to 15 minutes in CI since 2026-12-10; its limit is 25 (C-969; why it slowed: cad, proposed).**
 - **Form (ADR-0015, ADR-0018 + Amendment 1, ADR-0025):** enclosed stackable bins, trays out the front, top and back
   lift off on magnets, a touch screen on the tower front (frame T-0144: 21 mm proud, 268 mm deep at the tower).
 - **ICD-01 as drawn (T-0094):** tray floor 4.8; depth 247 / 250 / 251 / 254; 275 tall; lift ±0.5 mm at a calibrated
@@ -128,7 +128,7 @@ Each line points at where the figures live; read that file, do not copy figures 
   gate; no audit gate or schedule yet (T-0238). Real cards through the synthetic camera (T-0160): 0 of 2,800
   confident and wrong, on the old station; the job passes on a cache miss (T-0221).
 - **Pass thresholds** (`lanes/qa/thresholds.md`, all `[assumed]`). Simulation is evidence for logic and geometry,
-  never contact. Judgment calls up to C-968 are in `human/REVIEW.md`.
+  never contact. Judgment calls up to C-969 are in `human/REVIEW.md`.
 - **Guides (T-0115, T-0116):** step format in `release/guide/STYLE.md`; the reader solders at the bench (about 64
   joints since T-0194) and taps M2, never cuts metal. `ASSEMBLY.md` is behind the base joint, the base pieces and
   the wiring wording (T-0206).
@@ -188,7 +188,7 @@ Each line points at where the figures live; read that file, do not copy figures 
 - **T-0244 (fw):** see Electrical. Merged after T-0201; the synthesizer merged `main` into its branch, kept both
   sides in four files, renumbered its check to 9 and re-ran CI (C-966).
 - New tasks **T-0246, T-0247 (mech), T-0248 (cad, waits on T-0246 and T-0190), T-0249 (fw), T-0250 (sys)**.
-  Amended: T-0188, T-0202, T-0205, T-0206, T-0234, T-0240. Calls C-934 to C-968. No gate ticked. Parts lists
+  Amended: T-0188, T-0202, T-0205, T-0206, T-0234, T-0240. Calls C-934 to C-969. No gate ticked. Parts lists
   unchanged (`--changes c06ba41f`: no change).
 - Not done this run: the published demo page was not opened (see the run log); `human/REVIEW.md` sections 1, 4
   and 5 were edited, not rewritten (the page is far over one page: sys, proposed); this digest was edited
@@ -267,7 +267,7 @@ evidence-tag check; shorten `human/REVIEW.md` section 5.
   pull request is re-run with `rerun-failed-jobs`.
 - Agent sessions cannot reach third-party GitHub, Scryfall, the Pages API or some vendors; **CI can** (ladder
   rung 2). Pin build123d 0.13.0.
-- **Numbers:** next free ADR-0029. Next bench request B-006 (reserved). Next task **T-0251**. Next call **C-969**
+- **Numbers:** next free ADR-0029. Next bench request B-006 (reserved). Next task **T-0251**. Next call **C-970**
   (workers: do not number calls). Next `S-` ID **S-060** (S-042 reserved for the cover sensor), `F-` **F-007**,
   `P-` P-012, risk RK-34. Take IDs last, just before release, and check open pull requests.
 - **Runs die silently:** push early; write the run log as you go; release as the last push. One fresh reviewer per

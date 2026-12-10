@@ -270,7 +270,7 @@ Proposed and not yet written: the lift's stop at home, read from a mark left at 
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. **C-934 to C-968 are new this run; start with C-939 (what a lid may carry: about 0.5 kg at 5 mm, or 8 mm lids for 2 kg), C-934 (the lift's stop tab is set by hand at assembly), C-955 (a printed bridge under the mast instead of a longer cart plate), C-954 (idler bearings held with retaining compound), C-947 (the track motor held at half current when still).** C-893 to C-933 were new last run.
+rework. **C-934 to C-969 are new this run; start with C-939 (what a lid may carry: about 0.5 kg at 5 mm, or 8 mm lids for 2 kg), C-934 (the lift's stop tab is set by hand at assembly), C-955 (a printed bridge under the mast instead of a longer cart plate), C-954 (idler bearings held with retaining compound), C-947 (the track motor held at half current when still).** C-893 to C-933 were new last run.
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
@@ -819,6 +819,7 @@ rework. **C-934 to C-968 are new this run; start with C-939 (what a lid may carr
 | **C-966** | Join T-0244 with T-0201 (synthesizer) | Both edit the same four firmware files; T-0201 merged first, then `main` was merged into T-0244's branch with both sides kept (reach steps 32 with the un-inverted switch; the polarity check renumbered 9) and its checks re-run green before merging | Close T-0244 as rework and have a worker redo it | None |
 | **C-967** | Merging T-0201 and T-0203 after earlier merges (synthesizer) | Merged without a second CI round: each merged cleanly with `main`, and the board, trigger-path, section and simulator checks passed on the merged tree in a scratch copy | Push `main` into each branch and wait for CI each time (about 15 minutes each) | None; `main`'s own checks run on every merge |
 | **C-968** | Tick G2 (synthesizer) | Not ticked: all six interface documents are at Draft and the one-commit proving run is T-0225 | None: the criteria are not met | — |
+| **C-969** | The drawing build's time limit in CI (synthesizer) | Raised from 15 to 25 minutes: the build now takes 11 to 15 and was cut off three times today, once on `main`, which also stopped the demo page from publishing | Leave it and re-run cut-off builds by hand; or find what slowed the build first (proposed to cad) | One number in one workflow file |
 | C-379 | Adopt SolidCraft for assemblies and motion studies (T-0056) | Not adopted; build123d keeps every check (ADR-0004 unchanged) | Move assembly checks to SolidCraft in CI | A task to port `demo/collide.py`'s sweep; the probe shows the commands needed. Iteration would be CI-only, about 1 to 2 min a round |
 | C-380 | Keep the `solidcraft` workflow (T-0056) | Kept, pinned to 0.55.0, triggered only by its own files, not required | Delete it with the probe | Deleting it is one commit; keeping it costs nothing until someone edits those files |
 | C-381 | Version tested (T-0056) | 0.55.0 (newest on the day), not T-0012's 0.53.0 | 0.53.0 for continuity | None; the pin is one line |
