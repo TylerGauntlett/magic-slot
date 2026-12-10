@@ -184,6 +184,15 @@ SELECT i.card_id, i.scryfall_id, i.source, i.confidence, i.seq AS ident_seq,
 FROM ident_log i
 WHERE i.seq = (SELECT MAX(seq) FROM ident_log WHERE card_id = i.card_id);
 
+-- Derived: every printing a catalogued card may be (T-0193), for matching a photographed card to it (3.4).
+-- rank 0 is the card's own scryfall_id; a 'name_only' card adds the rest of its ident_candidate rows. 'none' has none.
+CREATE VIEW card_option AS
+SELECT ci.card_id, ci.scryfall_id, 0 AS rank FROM card_identity ci WHERE ci.scryfall_id IS NOT NULL
+UNION
+SELECT ci.card_id, c.scryfall_id, c.rank FROM card_identity ci
+JOIN ident_candidate c ON c.ident_seq = ci.ident_seq AND c.rank > 0
+WHERE ci.outcome = 'name_only';
+
 -- Derived: cards currently checked out, and to which deck.
 CREATE VIEW checkout AS
 SELECT m.card_id, m.deck_id, m.seq AS out_seq, m.ts AS out_ts
@@ -397,8 +406,15 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   `source = 'user'`, `printing_sure = 1`, and the card leaves the queue. Picking one of the candidates is the expected
   answer; any other printing is allowed (the person holds the card).
 - **Matching a photographed card to a catalogued one** (re-verify, a found or returned card, 3.5, 3.7) uses the whole
-  candidate list of a `name_only` reading, not only the best guess. When it matches a card, the card keeps its
-  catalog identity: a `name_only` reading never downgrades an earlier `exact` one, so no row is appended for it.
+  candidate list of a `name_only` reading, not only the best guess, **and every printing the catalogued card may be
+  (`card_option`: its own printing, plus its candidates if it is `name_only`; T-0193)**. A reading and a card match
+  when they share a printing. When several cards match, the one with the lowest *score* wins, the score being the
+  smallest sum of the two ranks over the shared printings (0 = both best guesses agree); ties go to the rule's own
+  order (oldest missing card, oldest checkout, top of the pocket). When it matches a card, the card keeps its catalog
+  identity: a `name_only` reading never downgrades an earlier `exact` one, so no row is appended for it. **An `exact`
+  reading that matches a `name_only` card settles it**: a `source = 'vision'` row with `printing_sure = 1` for the
+  printing read, and the card leaves `review_queue` (T-0193). An `exact` reading outside a `name_only` card's
+  candidates does not match it.
 
 ### 3.5 Checkout and return
 

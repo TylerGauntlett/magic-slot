@@ -613,6 +613,77 @@ def test_a_lost_card_read_as_name_only_is_found_and_keeps_its_identity():
     assert identity(m, a)[:2] == ("a", "exact") and catalog.diff(twin, m.db) == {}
 
 
+# ---- an exact reading against a catalogued name_only card (T-0193) ----------------------------------------------
+
+def name_only_b(best="b-promo"):
+    """`b` filed into A as name_only with a wrong best guess (`b-promo`), its true printing among the candidates."""
+    twin, m = setup(["b"])
+    real = twin.visible_printing
+    icd06(twin, best=best)
+    card = m.intake(A)["card_id"]
+    twin.visible_printing = real                                  # from here the station reads exact
+    return twin, m, card
+
+
+def test_an_exact_reading_among_a_name_only_cards_candidates_is_that_card_and_settles_it():
+    """The review's probe (T-0193): true `b` filed name_only with best guess `b-promo`; a re-verify reads exact `b`.
+    Before the fix card 1 was marked missing and a card 2 created. Now it is card 1, and the exact reading settles its
+    printing (a vision row, printing_sure 1), so it leaves the review queue (judgment call, finding T-0193)."""
+    twin, m, card = name_only_b()
+    assert identity(m, card)[:2] == ("b-promo", "name_only")
+    m._mark(A, "user")
+    assert m.reverify(A) == 1
+    assert m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 1
+    assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
+    assert identity(m, card)[:2] == ("b", "exact") and catalog.diff(twin, m.db) == {}
+    assert m.db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0] == 0
+    assert m.db.execute("SELECT source FROM ident_log WHERE card_id = ? ORDER BY seq DESC", (card,)).fetchone()[0] == "vision"
+
+
+def test_a_returned_name_only_card_read_exact_closes_its_checkout():
+    """The checkout half of the probe: a name_only card checked out and fed back reads exact `b`; it is a return of
+    that card (the checkout closes), not a new card."""
+    twin, m, card = name_only_b()
+    m.retrieve(card)
+    assert twin.printings()[m.output] == ["b"]
+    with m.db:
+        m._move(card, "checkout", m.output, None, "taken")
+    catalog.rebuild_placement(m.db)
+    twin.load(INPUT, [twin.pockets[m.output].stack.pop().printing])
+    assert m.intake(B)["card_id"] == card
+    assert m.db.execute("SELECT COUNT(*) FROM checkout").fetchone()[0] == 0
+    assert m.db.execute("SELECT reason FROM move_log ORDER BY seq DESC").fetchone()[0] == "return"
+    assert identity(m, card)[:2] == ("b", "exact") and catalog.diff(twin, m.db) == {}
+
+
+def test_an_exact_reading_prefers_the_card_whose_best_guess_it_is():
+    """Two catalogued cards could be `b`: an exact `b` and a name_only card whose candidates include `b` (best guess
+    `b-promo`). Both lost; an exact `b` comes in. It is the exact card (score 0), not the first row that matches."""
+    twin, m, nb = name_only_b()
+    twin.load(INPUT, ["b"])
+    eb = m.intake(A)["card_id"]
+    with m.db:
+        m._move(nb, "correction", A, None, "dropped")             # the name_only card first: it is the older missing card
+        m._move(eb, "correction", A, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.load(INPUT, [twin.pockets[A].stack.pop().printing])
+    assert m.intake(B)["card_id"] == eb
+    assert identity(m, nb)[:2] == ("b-promo", "name_only")
+
+
+def test_a_journal_table_from_before_t0085_gains_its_candidates_column():
+    """`CREATE TABLE IF NOT EXISTS` adds no column to a database that already has the table: the service adds it."""
+    twin = Twin(params=P.Params(faults=P.FaultRates()), layout=P.ENCLOSED_LAYOUT)
+    db = catalog.new_db(twin.pockets.values())
+    db.execute("DROP TABLE service_inflight")
+    old = pickplace.SERVICE_DDL.replace("  candidates  TEXT,                         -- ICD-06 'name_only': JSON list of printing ids, best first; NULL otherwise\n", "")
+    assert old != pickplace.SERVICE_DDL
+    db.executescript(old)
+    assert "candidates" not in [r[1] for r in db.execute("PRAGMA table_info(service_inflight)")]
+    Machine(twin, db)
+    assert "candidates" in [r[1] for r in db.execute("PRAGMA table_info(service_inflight)")]
+
+
 def test_service_restart_with_the_card_still_on_the_cup_finishes_the_move():
     twin, m = filed(["a", "b"])
     def crash(name):
