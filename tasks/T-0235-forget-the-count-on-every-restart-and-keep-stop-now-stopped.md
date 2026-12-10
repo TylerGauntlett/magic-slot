@@ -3,7 +3,7 @@ id: T-0235
 title: Forget the wall count on every route a firmware restart can take, and keep Stop now from being restarted by a recovery
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

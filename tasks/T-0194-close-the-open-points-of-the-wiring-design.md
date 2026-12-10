@@ -3,7 +3,7 @@ id: T-0194
 title: Close the wiring design's open points: fuse part and curve, regulator terminals and stock, small-wire gauge, connector count
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

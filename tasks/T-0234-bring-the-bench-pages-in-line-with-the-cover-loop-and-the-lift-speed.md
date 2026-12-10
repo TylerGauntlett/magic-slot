@@ -34,3 +34,7 @@ Two merged tasks left the bench pages behind: T-0178 chose the cover sensor (a r
 ## Out of scope
 
 - B-006 (T-0230)
+
+## Amended by R-20261210-1827-synth (2026-12-10)
+
+- From review of T-0194 (merged): `human/bench/B-002-pick-rig.md` line 389's `rig.cfg` has `^!WALL_END`; ICD-02 section 2 now reads the normally-closed switches without inversion (fw changes the firmware in T-0244). Correct the page's line with it. ADR-0019 decisions 8 and 9 ask B-002 stage 1 for a meter check at the jack and 1,000 presses of one switch on a board input at about 0.1 mA with no missed or extra transition; add them here if they fit, or propose them (the page keeps `Status: requested`; no verdict).

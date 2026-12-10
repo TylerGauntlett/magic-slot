@@ -38,3 +38,7 @@ T-0208 (merged) set the station's lights at two 75 mm strips, 1.2 W and 0.24 A; 
 - `hold_current` in the pin file (fw, T-0201)
 
 Created by R-20261210-1539-synth (2026-12-10).
+
+## Amended by R-20261210-1827-synth (2026-12-10)
+
+- From review of T-0194 (merged), same documents: `docs/decisions/ADR-0005-controller-and-power.md` line 212 still says `^!PA1` (ICD-02 section 2 now reads the wall-end switch as `^PA1`, normally closed); ICD-02 section 8's intro (about line 248) still says joins sit "at a fixed end", against ADR-0019's new rule that a join may sit clamped on a moving body past the chain's clamp. T-0194 left pointers ("1.2 W: T-0240") on ICD-02 rows 44 and 279: replace them with the figures.
