@@ -122,8 +122,8 @@
     "w-track-motor"
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0071, T-0089",
-   "note": "ADR-0027: the register buys a 17HS15-1504S1 (S-047, 39 mm body) that rides the cart and turns a pinion on the rack. cad still draws its ADR-0016 placeholder: a 48 mm 17HS19-2004S1 body upright in the tower's base (listed under Conflicts; T-0171, T-0183).",
+   "replaced_by": "T-0190",
+   "note": "ADR-0027 Amendment 1: a 17HS15-1504S1 (S-047, 39 mm body) riding the cart, shaft down under the rear pocket row, turning the pinion on the rack in the bases. cad draws it there with its mount (cad/parts/track_motor_mount.py, T-0190).",
    "outside": false,
    "cad": {
     "ref": "instance:track_motor",
@@ -153,25 +153,14 @@
     "track-motor"
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0171, T-0183 (the cart's motor seat)",
-   "note": "ADR-0027: on the track motor's shaft, meshing with the printed rack in the bases. Drawn on the shaft of cad's placeholder motor in the tower base until cad seats the motor on the cart, so it meshes with nothing here (listed under Conflicts). Replaces the GT2 drive pulley of the belt drive ADR-0027 retired.",
+   "replaced_by": "T-0190",
+   "note": "ADR-0027: on the track motor's shaft, hub up, meshing with the printed rack in the bases at 0.45 mm of backlash (axis y 203.62, ICD-01 section 6). cad draws and places it (cad/parts/track_motor_mount.py, T-0190). Replaces the GT2 drive pulley of the belt drive ADR-0027 retired.",
    "outside": false,
    "cad": {
-    "ref": "instance:track_motor",
-    "at": [
-     0.5,
-     0.5,
-     1
-    ],
-    "offset_mm": [
-     0,
-     0,
-     10
-    ],
-    "inside": false,
-    "tag": "[assumed] where the part sits in cad's box: on the shaft above the mounting face, this lane's placement (T-0134)."
+    "ref": "instance:track_pinion",
+    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
    },
-   "model": "khk_ss1_20a"
+   "model": null
   },
   {
    "id": "cart-plate",
@@ -2775,13 +2764,13 @@
   },
   {
    "id": "w-track-motor",
-   "bom_id": "S-026",
+   "bom_id": "S-047",
    "name": "Track motor cable",
    "lane": "elec",
    "category": "wiring",
    "kind": "wire",
    "diameter_mm": 4,
-   "size_tag": "[verified: https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html, 2026-12-04] the motor comes with a 1 m cable",
+   "size_tag": "[verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05, via lanes/mech/section_check.py] the motor comes with a 1 m cable (the page's title)",
    "points_mm": [
     [
      140,
@@ -2794,14 +2783,19 @@
      -63
     ],
     [
-     -60,
+     48.85,
      125,
      -63
     ],
     [
-     -94.85,
-     142,
-     -55
+     48.85,
+     180,
+     -50
+    ],
+    [
+     48.85,
+     182.47,
+     -40
     ]
    ],
    "closed": false,
@@ -2815,7 +2809,7 @@
    "fidelity": "concept",
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0071, T-0087",
-   "note": ""
+   "note": "Drawn to the motor's front face (its connector faces front, finding T-0179 [assumed]) with the retriever parked in the well; the real cable rides the track loop (ADR-0027 section 4) and moves with the cart (T-0190)."
   },
   {
    "id": "w-x-home",
@@ -3192,6 +3186,7 @@
     "w-loop-mast"
    ],
    "carries": [
+    "track motor cable",
     "lift motor cable",
     "reach motor cable",
     "Y and Z home switch wires",
@@ -3383,29 +3378,12 @@
   },
   {
    "parts": [
-    "track-motor"
-   ],
-   "owner": "elec, cad",
-   "task": "T-0071, T-0089",
-   "what": "cad places the track motor as a placeholder ('place not decided'): upright in the tower's base, Z -62 to -14, Y 110 to 152. Its pulley ends 2 mm above the base's top face, inside the tower, which has no floor. cad's belt placeholder runs at Y 178 to 184, 26 mm behind the motor: the belt needs a turn, or the motor moves onto the belt line."
-  },
-  {
-   "parts": [
     "tray-spring-28-1",
     "plunger-spring-1"
    ],
    "owner": "bom",
    "task": "T-0086, T-0102",
    "what": "Quantities: the machine as drawn uses 8 springs S-016 (bom.csv: 2), 2 gantry kits S-024 (1) and 7 switches (2 in S-015). Motors, rails, belts, pulleys, idlers, cable chain, the lights regulator, the USB cable and the beam have no BOM row at all."
-  },
-  {
-   "parts": [
-    "track-motor",
-    "track-pinion"
-   ],
-   "owner": "cad, mech",
-   "task": "T-0171, T-0183",
-   "what": "ADR-0027 puts the track motor on the cart, a 17HS15-1504S1 (S-047, 39 mm body) turning a pinion (S-044) on the printed rack. cad still draws ADR-0016's placeholder: a 48 mm 17HS19-2004S1 body upright in the tower's base, where the pinion meshes with nothing."
   }
  ],
  "excluded": [

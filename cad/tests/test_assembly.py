@@ -28,18 +28,20 @@ def test_no_two_static_instances_interfere(built):
 
 
 def test_an_interference_is_reported(built):
-    """Move the track motor's box into the first base's floor: the check must name both."""
+    """Move the track loop's box (a placeholder) into the bases' floor: the check must name the pair. (It used the track
+    motor's placeholder until T-0190 put the motor on the cart.)"""
     _, manifest, solids = built
     broken = copy.deepcopy(manifest)
-    motor = next(i for i in broken["instances"] if i["id"] == "track_motor")
-    motor["position_mm"] = [50.0, 20.0, -70.0]
-    assert [(a, b) for a, b, _ in assembly.interferences(broken, solids)] == [("base0", "track_motor")]
+    loop = next(i for i in broken["instances"] if i["id"] == "base_umbilical")
+    loop["position_mm"] = [50.0, 20.0, -70.0]
+    pairs = [(a, b) for a, b, _ in assembly.interferences(broken, solids)]
+    assert ("base0", "base_umbilical") in pairs and all("base_umbilical" in p for p in pairs)
     lid = next(i for i in broken["instances"] if i["id"] == "lid1")      # and a designed part against a designed part
     lid["position_mm"][2] -= 2.0
     solids = dict(solids)
     from build123d import Pos
     solids["@lid1"] = Pos(0, 0, -2.0) * solids["@lid1"]
-    assert any("lid1" in (a, b) and "track_motor" not in (a, b) for a, b, _ in assembly.interferences(broken, solids))
+    assert any("lid1" in (a, b) and "base_umbilical" not in (a, b) for a, b, _ in assembly.interferences(broken, solids))
 
 
 def test_pockets_agree_with_the_twin(built):
@@ -97,7 +99,7 @@ def test_the_manifest_covers_the_wall_and_names_axes(built):
         assert inst["part"] in parts
         assert inst["moves_with"] is None or all(a in axes for a in inst["moves_with"])
     for name in ("track_rail", "top_guide_rail", "track_cart", "mast", "lift_motor", "lift_screw", "lift_carriage",
-                 "reach_motor", "beam", "pick_head", "release_finger", "track_motor",
+                 "reach_motor", "beam", "pick_head", "release_finger", "track_motor", "track_pinion", "track_motor_mount",
                  "mast_umbilical", "base_umbilical", "bin_plug", "tray_nose"):
         assert name in parts, f"ADR-0016 names {name}; it is not in the manifest"
     moving = {i["part"]: i["moves_with"] for i in manifest["instances"] if i["moves_with"]}
@@ -269,3 +271,22 @@ def test_the_screen_hangs_on_the_lower_tower_segment_only(built):
 
 
 SCREEN_IDS = ("screen_frame", "touch_display", "display_cable")
+
+
+def test_the_track_drive_rides_the_cart_and_meshes(built):
+    """ADR-0027 Amendment 1 (T-0190): the track motor, its pinion and mount ride the cart, the motor's shaft points down
+    and the pinion turns with it, on the axis ICD-01 section 6 states, over the rack."""
+    _, manifest, _ = built
+    by_id = {i["id"]: i for i in manifest["instances"]}
+    for name in ("track_motor", "track_motor_shaft", "track_pinion", "track_motor_mount"):
+        assert by_id[name]["module"] == "retriever" and by_id[name]["moves_with"] == ["X"], name
+    assert manifest["parts"]["track_motor"]["model"]["file"] == "cad/bought/nema17_39.py"
+    assert manifest["parts"]["track_pinion"]["model"]["bom_id"] == "S-044"
+    assert manifest["parts"]["track_motor_mount"]["print_file"] == "track_motor_mount.stl"
+    shaft, pinion = by_id["track_motor_shaft"]["turns"], by_id["track_pinion"]["turns"]
+    assert pinion["coupled_to"] == "track_motor_shaft" and pinion["mm_per_turn"] == shaft["mm_per_turn"]
+    assert pinion["through_mm"][:2] == shaft["through_mm"][:2]
+    import track_motor_mount as TM
+    assert abs(pinion["through_mm"][1] - TM.S.TM_Y) < 1e-3                     # y 203.62
+    assert "down" in manifest["parts"]["track_motor_shaft"]["note"]
+    assert "track_motor" not in [i["id"] for i in manifest["instances"] if i["module"] == "tower"]

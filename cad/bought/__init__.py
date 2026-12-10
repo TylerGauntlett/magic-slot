@@ -22,7 +22,7 @@ from pathlib import Path
 
 from build123d import Pos, Rot
 
-from . import coupler_5x8, d2f, khk_ss1_20a, nema11, nema17, s016, t8_nut, t8_screw, vslot2020
+from . import coupler_5x8, d2f, khk_ss1_20a, nema11, nema17, nema17_39, s016, t8_nut, t8_screw, vslot2020
 
 ROOT = Path(__file__).resolve().parents[2]
 FIRMWARE = ROOT / "simulation" / "klipper" / "config" / "machine.cfg"
@@ -34,12 +34,12 @@ RAILS = {"track_rail": ("x", "S-023"), "track_rail_addon": ("x", "S-023"), "top_
 # Motor: (register row, which way the shaft points in the wall frame, the stepper in machine.cfg that turns it, why that way).
 # The manifest's boxes stand every motor upright and say nothing about its shaft: the directions are lane demo's
 # judgement (finding T-0127). T-0112 seated the lift and reach motors at retriever_envelope.py's envelopes and kept
-# both directions; the track motor waits for T-0089.
+# both directions; T-0190 seated the track motor on the cart, shaft down (ADR-0027 Amendment 1).
 MOTORS = {
     "lift_motor": ("S-026", +1, "Z", "stepper_z", "the leadscrew stands on it (ADR-0016)"),
     "reach_motor": ("S-048", +1, "Y", "stepper_y", "the pulley stands in the beam's band (ADR-0016 Amendment 3, C3)"),
-    "track_motor": ("S-047", +1, "X", "stepper_x", "no lane has placed it; shaft up. ADR-0027's 17HS15-1504S1 (39 mm) rides the cart: "
-                                                 "the box here is still ADR-0016's 48 mm placeholder in the tower base (T-0171, T-0183)"),
+    "track_motor": ("S-047", -1, "X", "stepper_x", "the pinion on its shaft meshes with the rack on the trough floor below "
+                                                 "(ADR-0027 Amendment 1, ICD-01 section 6; cad/parts/track_motor_mount.py)"),
 }
 # Parts that turn with a motor's shaft (T-0151): (model, register row, title, axis, stepper). Each stands on the lift
 # motor's axis in the manifest's box: the model fills its length and sits centred in the box across it.
@@ -47,8 +47,9 @@ TURNING = {
     "coupler": (coupler_5x8, "S-025", "Flexible coupler 5 mm to 8 mm, Adafruit 1176", "Z", "stepper_z"),
     "lift_screw": (t8_screw, "S-020", "T8 lead screw, 8 mm lead, 4-start", "Z", "stepper_z"),
 }
-# Which model each motor is: the reach motor is the NEMA 11 of ADR-0016 Amendment 3 (T-0168); the others NEMA 17.
-MOTOR_MODEL = {"reach_motor": (nema11, "NEMA 11 stepper 11HS20-0674S")}
+# Which model each motor is: the reach motor is the NEMA 11 of ADR-0016 Amendment 3 (T-0168); the track motor the 39 mm
+# NEMA 17 of ADR-0027 Amendment 1 (T-0190); the lift motor the 48 mm NEMA 17.
+MOTOR_MODEL = {"reach_motor": (nema11, "NEMA 11 stepper 11HS20-0674S"), "track_motor": (nema17_39, "NEMA 17 stepper 17HS15-1504S1")}
 
 
 def motor_model(name):
