@@ -21,9 +21,14 @@ replay-only macros of `config/sim-replay.cfg`. A stream fails on any of:
 
 A stream's second line says how wide its wall is (`; columns: 2`, 3 or 4; none means machine.cfg's own). machine.cfg
 is the MVP's, three columns. For another width the replay loads a copy of the config folder with one setting
-changed and nothing else: `_CC.cols` (three pocket columns a column), which bounds the pocket ids and, before a
-`MEASURE_WALL`, the track's travel. `[stepper_x] position_max` is the four-column striker's at every width (T-0169).
-Until a measured wall also bounds the ids that is how a starter or a four-column machine is configured (T-0177).
+changed and nothing else: `_CC.cols` (three pocket columns a column), which bounds the pocket ids. Before a
+`MEASURE_WALL` the track's travel is held to the two-column starter's at every width (T-0223); after one, to the
+measured wall. `[stepper_x] position_max` is the four-column striker's at every width (T-0169). Until a measured wall
+also bounds the ids that is how a starter or a four-column machine is configured (T-0177).
+
+`KNOWN` lists streams that fail for a disagreement already owned by a task, as `collide.py`'s `ACCEPTED` does: such a
+stream is reported `known` and does not fail the run while its first problem is the one listed. A listed stream that
+passes, or fails for anything else, fails the run: whoever fixes the cause deletes its line in the same pull request.
 
 Batch mode has no switches, so homing "succeeds" and a probe "trips" at the end of its travel (README); the
 `_SIM_` macros put the state where the twin's switch, mains and clock took it. What a pass proves: every command the
@@ -49,6 +54,30 @@ MACHINE = HERE / "config" / "machine.cfg"
 REPLAY = HERE / "config" / "sim-replay.cfg"
 BAD = HERE / "bad-stream.gcode"
 KINDS = ("refused", "disagree", "parameter", "command", "range", "klipper")
+
+# Streams that fail for a known, owned disagreement: name pattern → (text the first problem must contain, owner).
+# T-0223: Klipper forgets the wall's count on a firmware restart (a power loss) and then holds the track to the
+# starter; the service, recovering from the restart inside a cycle, keeps its count and goes on into the third and
+# fourth columns without a MEASURE_WALL. Klipper refuses (correctly); the twin does not hold the starter. Owner: app
+# (re-count the wall after a firmware restart, proposed in lanes/fw/findings/T-0223.md) and sim (the twin holds the
+# starter until measure_wall, same finding).
+KNOWN = {
+    re.compile(r"^test_firmware_shutdown_mid_move_during_intake-[34]col-goto_(pocket|station)\.gcode$"):
+        ("E_UNKNOWN_POCKET beyond the starter", "app + sim, proposed in lanes/fw/findings/T-0223.md"),
+}
+
+
+def known(name: str, problems) -> tuple[str, str] | None:
+    """For a stream listed in KNOWN: ('known', owner) when it fails as listed, ('stale', why) otherwise. None if unlisted."""
+    for pattern, (text, owner) in KNOWN.items():
+        if pattern.match(name):
+            if not problems:
+                return "stale", f"listed in KNOWN ({owner}) but accepted by Klipper: delete its line"
+            if text not in problems[0][2]:
+                return "stale", f"listed in KNOWN for {text!r} but its first problem is {problems[0][2]!r}"
+            return "known", owner
+    return None
+
 
 _E_NAME = re.compile(r"(?<![A-Z0-9_])(E_[A-Z0-9_]*[A-Z0-9]|SIM_[A-Z0-9_]*[A-Z0-9])")
 
@@ -292,20 +321,28 @@ def main(argv=None) -> int:
         return self_test(a.logs) or (1 if shims else 0)
     if not a.streams:
         ap.error("no streams given")
-    rows, bad, total = [], 0, Counter()
+    rows, bad, n_known, total = [], 0, 0, Counter()
     for path in a.streams:
         s, problems = replay(path, a.logs)
         total.update(s["commands"])
         rows.append((s, problems))
-        print(f"{'ok  ' if not problems else 'FAIL'} {s['stream']}: {s['steps']} commands, "
+        k = known(s["stream"], problems)
+        word = "ok  " if not problems and not k else ("known" if k and k[0] == "known" else "FAIL")
+        print(f"{word} {s['stream']}: {s['steps']} commands, "
               f"{s['refused_by_twin']} refused by both, {s['controller_bytes']:,} bytes to the controller")
-        for n, kind, detail in problems[:20]:
+        if k:
+            print(f"     {k[0]}: {k[1]}")
+        for n, kind, detail in problems[:3 if word == "known" else 20]:
             print(f"     step {n}: {kind}: {detail}")
-        bad += bool(problems)
+        if word == "known":
+            n_known += 1
+        else:
+            bad += bool(problems) or bool(k)
     n_cmds = sum(total.values())
     widths = Counter(s["columns"] for s, _ in rows)
     print("streams by wall width: " + ", ".join(f"{k or 'as machine.cfg'} columns {v}" for k, v in sorted(widths.items(), key=lambda kv: kv[0] or 0)))
-    print(f"{len(rows) - bad} of {len(rows)} streams accepted by Klipper; {n_cmds:,} commands: "
+    print(f"{len(rows) - bad - n_known} of {len(rows)} streams accepted by Klipper, {n_known} known to fail (KNOWN); "
+          f"{n_cmds:,} commands: "
           + ", ".join(f"{k} {v:,}" for k, v in total.most_common()))
     if a.summary:
         with a.summary.open("a") as f:

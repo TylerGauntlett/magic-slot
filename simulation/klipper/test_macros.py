@@ -1074,6 +1074,7 @@ def test_without_the_level_offset_the_same_wall_breaks_a_rule():
 
 def test_set_level_offset_moves_a_waiting_head_to_the_new_height():
     m = Machine(level_err={1: 0.5})
+    m.service_measures = False      # no count before the offset: the level sits 0.5 high and nothing has said so yet
     m.send("HOME")                                                      # at the drawn -1.0 in the well
     m.send("SET_LEVEL_OFFSET LEVEL=1 DZ=0.5")
     assert abs(m.pos["z"] + 0.5) < 1e-9
