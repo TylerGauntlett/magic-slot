@@ -9,7 +9,7 @@ model: opus
 depends_on: []
 needs: none
 outputs: [simulation/klipper/config/machine.cfg, simulation/klipper/test_macros.py, simulation/klipper/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0223.md]
-claimed_by: R-20261209-2341-worker-T-0223
+claimed_by: R-20261210-0623-worker-T-0223
 ---
 
 ## Goal
