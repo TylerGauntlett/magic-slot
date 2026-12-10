@@ -3,13 +3,13 @@ id: T-0188
 title: Draw the joint frame, 196 mm lids and back covers and the top rail as pieces, and pick the lid thickness
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0187]
 needs: none
 outputs: [cad/, demo/cad_positions.json, docs/decisions/ADR-0018-*.md, lanes/mech/cover_check.py, lanes/cad/findings/T-0188.md]
-claimed_by:
+claimed_by: R-20261210-1649-worker-T-0188
 ---
 
 ## Goal
