@@ -3,7 +3,7 @@ id: T-0184
 title: Recover from a real firmware shutdown: restart before homing, and test it with the twin's own shutdown instead of a patched one
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0174]
@@ -25,12 +25,12 @@ Since T-0100 the twin can enter a real shutdown: the card is dropped, nothing is
 
 ## Acceptance criteria
 
-- [ ] Recovery from a shutdown calls the restart, waits for `ready`, then homes; a test using `fail_next(..., T.LOST_COMMS)` at each step of filing and retrieving ends in FAULT and then recovers, with the catalog matching the twin
-- [ ] A failed `HOME` (`fail_next("home", ...)`) ends in `home_failed` without any patching
-- [ ] `state`, `firmware_restart` and `emergency_stop` go through the link and a failure on them is `link_lost`
-- [ ] `pytest software` and `simulation/e2e` stay green; if ICD-03 or ICD-04 must say more about restart, the line is proposed to its owner or changed with its text test in the same PR
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Recovery from a shutdown calls the restart, waits for `ready`, then homes; a test using `fail_next(..., T.LOST_COMMS)` at each step of filing and retrieving ends in FAULT and then recovers, with the catalog matching the twin
+- [x] A failed `HOME` (`fail_next("home", ...)`) ends in `home_failed` without any patching
+- [x] `state`, `firmware_restart` and `emergency_stop` go through the link and a failure on them is `link_lost`
+- [x] `pytest software` and `simulation/e2e` stay green; if ICD-03 or ICD-04 must say more about restart, the line is proposed to its owner or changed with its text test in the same PR
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
