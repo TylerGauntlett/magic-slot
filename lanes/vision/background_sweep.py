@@ -147,7 +147,7 @@ def photograph(master, rng, bg=110, white_border=False, band_mm=0.0, band_level=
 
 
 # The station of ADR-0013 Amendment 1, at the card plane as the lens sees it (T-0208; `station_geometry.py` derives them)
-GAP_X, GAP_Y = 2.62, 3.37      # mm from a centred card's edge to pocket 19's narrow edge: across, along
+GAP_X, GAP_Y = 2.62, 3.37      # mm from a centred card's edge to position 7's narrow edge: across, along (2.63, 3.38 to two places; the rows were run at these)
 TOL = 1.45                     # mm the card may sit off centre, each way (ICD-01 section 4 + the feed tray's play)
 WALL = 2.5                     # mm of pocket wall kept in the picture outside the gap
 GRID = {"quads": None}         # the calibrated place and its neighbours, a step apart, out to the tolerance
@@ -363,7 +363,7 @@ def section7(index, recs, specs, n, out, head):
 
 def section8(index, recs, specs, n, out, head):
     out("\n## 8. The alternatives to section 7's station\n")
-    out("Same picture model. \"Lowered\": the card's face inside pocket 19's narrow part, where the walls are 0.7 mm "
+    out("Same picture model. \"Lowered\": the card's face inside position 7's narrow part, where the walls are 0.7 mm "
         "from a centred card and hold it within ±0.7 mm and ±0.9°. \"Gap reads\": the card at travel height, but "
         "what shows through the gap is lit to that level instead of dark. \"Within\": a looser placing tolerance.\n")
     out(head)
@@ -388,7 +388,7 @@ def section8(index, recs, specs, n, out, head):
 
 def section9(index, recs, specs, n, out, head):
     out("\n## 9. Section 7's station with darker walls\n")
-    out("`station_geometry.py`: 19's walls get 0.22 (long walls) to 0.33 (end walls) of the light at the card's "
+    out("`station_geometry.py`: position 7's walls get 0.22 (long walls) to 0.33 (end walls) of the light at the card's "
         "centre, so a mid-grey print reads about 60 to 85 in the picture and only a white one reaches 110.\n")
     out(head)
     best = "against the empty station, with the 25 places"

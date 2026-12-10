@@ -38,7 +38,7 @@ LENS_Z = 30.0                                        # lens face [derived] ADR-0
 LEVEL1 = P.PITCH_Z_MM                                # 100: underside of level 1
 WALL_TOP = LEVEL1 + P.POCKET_WALL_TOP_MM             # 140.8
 CARD_Z = WALL_TOP + P.CARD_CLEARANCE_MM              # 142.8 [derived from assumed]
-THROAT_Z = WALL_TOP - LEAD_IN / math.tan(math.radians(LEAD_DEG))   # 136.47: where 19's narrow part ends
+THROAT_Z = WALL_TOP - LEAD_IN / math.tan(math.radians(LEAD_DEG))   # 136.47: where the station pocket's (position 7's) narrow part ends
 D = CARD_Z - LENS_Z                                  # 112.8 lens to card
 TOL = 1.45                                           # mm off centre, each way: 0.75 placing budget + 0.7 in the feed tray (ADR-0013 Amendment 1)
 WINDOW_WALL = 2.5                                    # mm of wall kept outside the gap (ICD-06 section 1a)
@@ -52,7 +52,7 @@ F_PX_PER_MM_AT_110 = 31.5                            # ADR-0006
 
 
 def gap(card_z=CARD_Z, throat_z=THROAT_Z, lens_z=LENS_Z):
-    """(across, along) mm between a centred card's edge and 19's narrow edge, at the card plane, seen from the lens."""
+    """(across, along) mm between a centred card's edge and position 7's narrow edge, at the card plane, seen from the lens."""
     k = (card_z - lens_z) / (throat_z - lens_z)
     return POCKET_W / 2 * k - CARD_W / 2, POCKET_L / 2 * k - CARD_L / 2
 
@@ -82,7 +82,7 @@ def card_light(length):
 
 
 def wall_light(length, long_wall=True):
-    """Mean light on the part of 19's wall the window shows (its top, just under the narrow edge), same units."""
+    """Mean light on the part of position 7's wall the window shows (its top, just under the narrow edge), same units."""
     gx, gy = gap()
     half = (POCKET_W / 2, CARD_W / 2 + gx) if long_wall else (POCKET_L / 2, CARD_L / 2 + gy)
     z_low = LENS_Z + half[0] * D / (half[1] + WINDOW_WALL)            # the wall height seen at the window's outer edge
@@ -98,7 +98,7 @@ def main():
     global STRIP_Z
     ok = True
     gx, gy = gap()
-    print(f"card {CARD_W} x {CARD_L}; pocket 19 opening {POCKET_W:.1f} x {POCKET_L:.1f}; narrow edge at Z {THROAT_Z:.2f}; "
+    print(f"card {CARD_W} x {CARD_L}; position 7 (the station pocket) opening {POCKET_W:.1f} x {POCKET_L:.1f}; narrow edge at Z {THROAT_Z:.2f}; "
           f"card face Z {CARD_Z:.1f}; lens Z {LENS_Z:.1f}; lens to card {D:.1f} mm; {F_PX_PER_MM_AT_110 * 110 / D:.1f} px/mm")
     print("\n## The gap round the card (at the card plane, from the lens)")
     print(f"centred card: {gx:.2f} mm across, {gy:.2f} mm along, each side")
@@ -119,7 +119,7 @@ def main():
         print(f"offset {dz:+.1f}: lens to card {D + dz:.1f} mm, {F_PX_PER_MM_AT_110 * 110 / (D + dz):.2f} px/mm, "
               f"focus {1000 / (D + dz):.2f} dioptres, gap {g[0]:.2f} x {g[1]:.2f}")
         ok &= D + dz >= 100.0 and g[0] > TOL
-    print("\n## Lowering the card into 19's narrow part instead")
+    print("\n## Lowering the card into position 7's narrow part instead")
     down = CARD_Z - THROAT_Z
     print(f"down {down:.2f} mm or more: {2 * movetime.move_s(dz=down):.2f} s a card, "
           f"{2 * movetime.move_s(dz=down) * 100 / 60:.1f} min per 100; walls {CLEAR} mm from a centred card, the card "
