@@ -18,7 +18,7 @@ CI runs --check (.github/workflows/bom.yml), so a register edit without a rebuil
 """
 import argparse, csv, io, subprocess, sys, pathlib
 from collections import defaultdict
-from decimal import Decimal as D
+from decimal import Decimal as D, ROUND_HALF_UP
 
 DATE = "2026-12-04"
 # Rows read again, or first read, on a later day (T-0077, T-0086 and T-0136 on 2026-12-05; see lanes/bom/findings/T-0136.md;
@@ -30,7 +30,11 @@ READ_ON.update({"S-047": "2026-12-05"})
 READ_ON.update({i: "2026-12-09" for i in ("S-023", "S-041", "S-045", "S-046", "S-049", "S-050", "S-051", "S-052", "S-053",
                                           "S-054", "S-055")})
 # T-0143 on 2026-12-09 (the screen and its wiring), lanes/bom/findings/T-0143.md.
-READ_ON.update({i: "2026-12-09" for i in ("S-043", "S-056", "S-057", "S-058", "S-059", "F-006")})
+READ_ON.update({i: "2026-12-09" for i in ("S-043", "S-056", "S-057", "S-059", "F-006")})
+# T-0204 on 2026-12-10: the wiring lines and the re-reads (lanes/bom/findings/T-0204.md). A page read through a stored
+# copy of unknown date carries the day it was read and says so in its stock note.
+READ_ON.update({i: "2026-12-10" for i in ("S-020", "S-044", "S-048", "S-058", "S-060", "S-061", "S-062", "S-063", "S-064",
+                                          "S-065", "S-066", "S-067", "S-068", "S-069")})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -50,6 +54,7 @@ USE = {
     "S-022": "bench only",   # fallback screw for B-002 stage 2
     "S-031": "bench only",   # alternative splitter; S-014 is the one drawn
     "S-034": "bench only",   # calipers, a tool
+    "S-035": "bench only",   # T-0194 dropped 22 AWG from the machine; B-002 still wires its bench switch with it (T-0204)
 }
 
 # id, part, qty, unit price, vendor, vendor pn, url, stock note, order, required, used in, substitute
@@ -96,7 +101,7 @@ R = [
   "https://www.zoro.com/motormite-hard-vacuum-tubing-connector-assortment-47328-47328/i/G9327426/", "stock not shown on page", "O-003", "yes", "B-002",
   "Eldon James T0-2-BN 1/8 in tee 10-pack $11.29 https://www.zoro.com/eldon-james-tee-nylon-barbed18in-pk10-t0-2-bn/i/G0455217"),
  ("S-015", "Contact switch, Omron/Aratas D2F-01FL-D (hinge lever, gold contacts, solder lugs)", 10, "2.96", "Mouser", "653-D2F-01FLD",
-  "https://www.mouser.com/ProductDetail/Omron-Electronics/D2F-01FL-D?qs=u4%252BeTlRBLCTNsINgPCvsPQ%3D%3D", "282 in stock, can ship immediately (read by T-0077); $2.96 is the 10-off price, $3.57 at 1", "O-003", "yes",
+  "https://www.mouser.com/ProductDetail/Omron-Electronics/D2F-01FL-D?qs=u4%252BeTlRBLCTNsINgPCvsPQ%3D%3D", "282 in stock, can ship immediately (read by T-0077); $2.96 is the 10-off price, $3.57 at 1; the hinge lever operates at 0.25 N max (Omron D2F data sheet): the 0.74 N finding T-0077 took from Mouser is the pin plunger's (T-0129)", "O-003", "yes",
   "B-002 (cup, Z home); machine: cup, X, Y and Z home, three tray switches, wall end (8, T-0071); 2 spares",
   "Newark 89C4452 $3.75, 693 in stock https://www.newark.com/omron-electronic-components/d2f-01fl-d/microswitch-lever-spdt-0-1a-250vdc/dp/89C4452"),
  ("S-016", "Plunger spring, Lee Spring CI 010D 13 S316: 3.05 mm OD, 38.1 mm free, 0.4 lb/in (0.07 N/mm), 316 stainless", 2, "9.21", "Lee Spring", "CI 010D 13 S316",
@@ -122,11 +127,11 @@ R = [
   "https://www.dfrobot.com/product-2373.html", "in stock (page metadata only)", "O-003", "optional", "B-002 step 16", "none"),
  ("S-034", "Digital calipers 150 mm, 0.01 mm resolution (C-08)", 1, "19.95", "SparkFun", "TOL-10997",
   "https://www.sparkfun.com/6-digital-calipers.html", "page shows both in stock and backorder", "O-003", "optional", "B-003; B-004; B-002", "any 150 mm calipers reading 0.01 or 0.02 mm"),
- ("S-035", "Hook-up wire, 22 AWG stranded, six 25 ft spools", 1, "25.95", "SparkFun", "PRT-11375",
+ ("S-035", "Hook-up wire, 22 AWG stranded, six 25 ft spools (bench wiring only: the machine uses no 22 AWG since T-0194)", 1, "25.95", "SparkFun", "PRT-11375",
   "https://www.sparkfun.com/hook-up-wire-assortment-stranded-22-awg.html", "page shows both in stock and backorder", "O-003", "optional", "B-002", "any thin stranded wire already owned"),
  # Lift axis and motors (T-0086; listed as O-002 until T-0120), for B-002 stage 2 and the machine (ADR-0016).
  ("S-020", "T8 lead screw, 8 mm lead (4-start, 2 mm pitch), 200 mm, stainless, no nut; trimmed to 182 mm for the machine (ADR-0016)", 1, "7.99", "RobotShop", "RB-Sct-2402 (ServoCity 3501-0804-0200)",
-  "https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length", "On Demand: 'not normally stocked', ordered from the supplier; checkout open, no returns on On Demand items (re-read by T-0136)", "O-003", "yes",
+  "https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length", "'In stock, 4 units' (re-read 2026-12-10 by T-0204, stock from a page summary; T-0136 read 'On Demand' on 2026-12-05); 'Price includes Tariffs (in USA)'", "O-003", "yes",
   "B-002 stage 2; machine lift",
   "250 mm RB-Sct-2329 $8.99 On Demand https://www.robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-250mm-length; 400 mm RB-Sct-2183 $11.99 On Demand https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-400mm-length"),
  ("S-021", "Anti-backlash nut, brass, T8x8 (the T8x2 option only with S-022)", 1, "6.95", "ZYLtech", "HW-SC-ANTB-NUT-P",
@@ -139,7 +144,7 @@ R = [
   "B-002 stage 2 (column); machine track rail, mast, top rail, add-on rails",
   "pre-cut, no sawing: Bulk-Man 3D on eBay, 100-1500 mm in 50 mm steps incl. 250 and 800, $16.28/ea, 5 available, ships from China https://ebay.com/itm/125445516093; OpenBuilds cuts V-slot to +/-1 mm in the US (price not read) https://support.openbuilds.com/support/solutions/articles/65000167794-custom-cuts-and-tapping"),
  ("S-024", "V-slot gantry kit 20 mm: plate, 4 solid V-wheel kits, spacers, screws (lift carriage and track cart)", 2, "31.99", "OpenBuilds", "1195-Set",
-  "https://us.openbuilds.com/v-slot-gantry-kit-20mm", "Unavailable on three reads (2026-12-04, 2026-12-05 twice); kept, re-read at the order point (C-145, C-221)", "O-003", "yes", "B-002 stage 2 (lift); machine lift carriage and track cart",
+  "https://us.openbuilds.com/v-slot-gantry-kit-20mm", "Unavailable on four reads (2026-12-04, 2026-12-05 twice; again 2026-12-10 through a stored copy of unknown date, T-0204; the CI runner cannot resolve the host); kept, re-read at the order point (C-145, C-221, T-0204)", "O-003", "yes", "B-002 stage 2 (lift); machine lift carriage and track cart",
   "3D Printing Canada/USA gantry plate with 24 mm POM V-wheels RM-PRCA-1GP $32.95 (currency not stated on the .ca page), 'In stock (3 units)', a plate with wheels, not a kit (read 2026-12-05) https://ca.robotshop.com/products/3d-printing-canada-usa-3d-printing-canada-openbuilds-v-slot-gantry-plate-2020-extrusion-with-24mm-pom-v-wheels"),
  ("S-025", "Flexible shaft coupler 5 mm to 8 mm", 2, "4.95", "Adafruit", "1176",
   "https://www.adafruit.com/product/1176", "In stock (re-read by T-0136)", "O-003", "yes", "B-002 stage 2; machine lift",
@@ -174,21 +179,21 @@ R = [
   "https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets", "'In stock' (read through CI by T-0102)", "O-003", "yes",
   "machine: covers and trays", "none read"),
  ("S-044", "Pinion, KHK SS1-20A: module 1, 20 teeth, 5 mm bore, steel (ADR-0027 track drive)", 1, "19.85", "Zoro", "G604669976",
-  "https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976", "stock not shown (read by T-0155); Zoro refuses the CI runner (403), so not re-read", "O-003", "yes",
+  "https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976", "$19.85 /ea, no stock wording on the page (re-read 2026-12-10 by T-0204 from a search result; Zoro refuses the CI runner)", "O-003", "yes",
   "machine: track cart", "same gear at IBSPOT $27.21 'In Stock', ships from Japan, $11.99 shipping (read through CI by T-0102, 2026-12-09) https://ibspot.com/products/small-hara-gear-khk-spur-gear-ss1-20a"),
  ("S-045", "Reach rail, LDO MGN7H-1R-150: 150 mm MGN7 rail with one H carriage (ADR-0016 Amendment 3, T-0164); preload class not named on the page", 1, "20.99", "West3D", "LDO0391",
   "https://west3d.com/products/mgn7h-1r-150-linear-rails-with-carriages", "'in stock' (read through CI by T-0102); no Z0/Z1 named on the page", "O-003", "yes",
   "machine: reach", "PBC Linear MR07-0150-1 $60.68 (plain bearing; read by T-0164, 2026-12-05) https://pbclinear.com/products/mr07-0150-1"),
  ("S-046", "Beam flat, Starrett 53981: 3/32 x 1-1/4 x 18 in precision ground O-1 tool steel (T-0164)", 1, "38.11", "Mutual Screw", "53981",
   "https://mutualscrew.com/products/3-32-x-1-1-4-x-18-precision-ground-flat-stock-aisi-o-1-oil-hardened-steel_53981", "InStock in the page data (read through CI by T-0102)", "O-003", "yes",
-  "machine: reach beam", "a cold-rolled 3/32 in or 2.5 mm mild-steel flat: not priced (proposed in finding T-0102)"),
+  "machine: reach beam", "a cold-rolled 3/32 in or 2.5 mm mild-steel flat: not priced (T-0205 prices it)"),
  ("S-047", "Stepper motor NEMA 17, StepperOnline 17HS15-1504S1 (45 Ncm, 1.5 A, 42 x 42 x 39 mm, 1 m leads): the track motor (ADR-0027, T-0166); order this exact SKU", 1, "9.13", "StepperOnline", "17HS15-1504S1",
   "https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1",
-  "'China, in stock, 52'; no US-stock price on the page (read by T-0166); the page sends the CI runner a script challenge, so not re-read", "O-003", "yes",
+  "'China, in stock, 52'; no US-stock price on the page (read by T-0166); not re-read: the page refuses the CI runner and this run's reader. The seller's 17HS15-1504S-X1 listing (45 Ncm, 1.5 A, 42 x 42 x 40 mm, 1 m pin connector) shows the same $9.13, US 'Backorder' 0, China 3871 (stored copy of 2026-12-09, read by T-0204): check at the order point whether it is this motor's new name", "O-003", "yes",
   "machine: track cart", "none read"),
  ("S-048", "Stepper motor NEMA 11, StepperOnline 11HS20-0674S (12 Ncm, 0.67 A, 28 x 28 x 51 mm): the reach motor (ADR-0016 Amendment 3)", 1, "13.90", "StepperOnline", "11HS20-0674S",
   "https://omc-stepperonline.com/nema-11-bipolar-1-8deg-12ncm-17oz-in-0-67a-6-2v-28x28x51mm-4-wires.html",
-  "$10.27 + $3.63 from US stock, 23 there (read by T-0055); the page sends the CI runner a script challenge, so not re-read", "O-003", "yes",
+  "$10.27 + $3.63 from US stock: 'United States In stock Stock: 23 Local stock +$3.63', China 299 (re-read 2026-12-10 by T-0204; the CI runner gets a script challenge)", "O-003", "yes",
   "machine: reach", "$10.27 from China stock, same page"),
  ("S-049", "Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476 (MPRLS0025PA00001A; replaces S-010 in the machine, ADR-0019)", 1, "37.95", "SparkFun", "SEN-16476",
   "https://www.sparkfun.com/products/16476", "price read through CI by T-0102; stock not readable from the page's static text", "O-003", "yes",
@@ -196,9 +201,9 @@ R = [
  ("S-050", "Qwiic to female-socket cable, 4-pin, 150 mm, SparkFun CAB-17261 (the sensor to the Pi, ADR-0019)", 1, "1.95", "SparkFun", "CAB-17261",
   "https://www.sparkfun.com/flexible-qwiic-cable-female-jumper-4-pin.html", "price read through CI by T-0102; stock not readable", "O-003", "yes",
   "machine: vacuum sensor", "Adafruit 4397 $0.95, out of stock (read by T-0087)"),
- ("S-051", "Joint contacts, Adafruit 5467 DIY magnetic connector, straight, 6 pins, 2.2 mm pitch; 'comes with two halves' (ADR-0027; one pair per joint, three in the MVP)", 3, "7.95", "Adafruit", "5467",
-  "https://www.adafruit.com/product/5467", "'2 in stock' when read through CI by T-0102: one short of three; no current rating published", "O-003", "yes",
-  "machine: base joints", "Attend 303D-D080M02 $6.92 at DigiKey (read by T-0071; DigiKey refuses the CI runner) https://www.digikey.com/en/products/detail/attend-technology/303D-D080M02/21650138"),
+ ("S-051", "Joint contacts, Adafruit 5467 DIY magnetic connector, straight, 6 pins, 2.2 mm pitch; 'comes with two halves' (ADR-0027; one pair at every joint, the tower's included: N + 1, four in the MVP, ICD-02 section 6)", 4, "7.95", "Adafruit", "5467",
+  "https://www.adafruit.com/product/5467", "'2 in stock' when read through CI by T-0102: two short of four; no current rating published; DigiKey 0 in stock, 1 expected 2027-03-01 (page summary, 2026-12-10)", "O-003", "yes",
+  "machine: base joints", "same pair at The Pi Hut ADA5467 GBP 7.70, 'Only 4 units left' (stock from a page summary, read 2026-12-10 by T-0204; ships from the UK) https://thepihut.com/products/diy-magnetic-connector-straight-6-contact-pins-2-2mm-pitch; Attend 303D-D080M02 $6.92 at DigiKey (read by T-0071; DigiKey refuses the CI runner) https://www.digikey.com/en/products/detail/attend-technology/303D-D080M02/21650138"),
  ("S-052", "GT2 pulley, 16 teeth, 5 mm bore, for 6 mm belt (reach drive, ADR-0016 Amendment 3)", 1, "1.95", "ZYLtech", "",
   "https://www.zyltech.com/2gt-gt2-timing-belt-pulley-16-teeth/", "'In Stock' (read through CI by T-0102)", "O-003", "yes",
   "machine: reach motor", "BC Robotics ROB-070 CAD 2.00, In Stock, ships from Canada https://bc-robotics.com/shop/gt2-timing-pulley-16-tooth/"),
@@ -220,42 +225,63 @@ R = [
   "https://www.adafruit.com/products/1730", "In stock; 'Order now to ship today'", "O-003", "yes", "machine: screen to the Pi's DSI socket",
   "Adafruit 1731, 610 mm, $2.95 https://www.adafruit.com/products/1731 (price read 2026-12-05 by T-0142)"),
  ("S-057", "DC-DC converter 24 V to 5 V, Mean Well DDR-15G-5: 9-36 V in, 5 V 3 A, 15 W, DIN-rail case, 4000 V isolation (lights' regulator on FAN1, ADR-0012, T-0052)", 1, "26.27", "TRC Electronics", "DDR-15G-5",
-  "https://www.trcelectronics.com/products/mean-well-ddr-15g-5", "304 in stock, ready to ship; currency not printed (US seller); terminal type not stated on the page", "O-003", "yes", "machine: 5 V for the light strip",
+  "https://www.trcelectronics.com/products/mean-well-ddr-15g-5", "304 in stock, ready to ship; currency not printed (US seller); screw terminals, AWG 18 to 14 (Mean Well manual, ADR-0019)", "O-003", "yes", "machine: 5 V for the light strip",
   "potted 5 V modules with flying leads were all unsuitable on 2026-12-09: Envistia F35J5A4L-ADJ 8-35 V adjustable $9.39 'Sold out'; Super Bright LEDs LVC-12V5 $6.99 but 8-22 V in; DFRobot DFR0884 $8.50 at DigiKey, 24 V maximum (no margin, T-0052), figures from a page summary"),
- ("S-058", "Lever connector, WAGO 221-412, 2-conductor, 24-12 AWG, 10 pack (no-solder joins, T-0052, ADR-0019)", 1, "4.99", "Home Depot", "60343606 (WAGO 221-412/996-010)",
-  "https://homedepot.com/p/WAGO-221-412-996-010-2-Wire-Lever-Nuts-Conductor-Compact-Splicing-Connectors-12-24-AWG-10-Pack-60343606/318073007", "no stock wording (page copy of 2026-12-04)", "O-003", "yes",
-  "machine: lights' 5 V joins, and spares for the other no-solder joins (T-0071, T-0087)",
-  "WAGO 221-412/996-010 clam shell of 10 at Crescent Electric $4.34, 'Available to Order' https://www.crescentelectric.com/product/1060478/lever-nuts-splicing-connector-2-conductor-with-operating-levers-24-12-awg-transparent-housing-clam-shell-of-10-pieces"),
+ ("S-058", "Lever connector, WAGO 221-412, 2-conductor, 24-12 AWG, 4 mm2 (no-solder joins, ADR-0019 section 3: 23 always, 33 at most)", 30, "0.463", "Del City", "907051 (WAGO 221-412)",
+  "https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-2-conductor/", "'IN STOCK' through CI on 2026-12-10; price per piece, '(1 MIN)', from a stored copy of unknown date read the same day (T-0204); the stored copy said 'Call for Stock Availability'", "O-003", "yes",
+  "machine: every no-solder join but the lights' (ADR-0019 section 3)",
+  "WAGO 221-412K007-000 10-piece at Home Depot $7.47 ('75¢ /unit', stored copy of 2026-12-09, read 2026-12-10) https://www.homedepot.com/p/334552890; same 10 pk at Zoro G121729399 $9.59 https://www.zoro.com/wago-2-port-lever-wire-connector-10-pk-221-412k007-000/i/G121729399/"),
  ("S-059", "USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends (Pi to the SKR Mini E3 V3.0, Micro-B, T-0052; USB_PWR jumper off)", 1, "5.50", "SparkFun", "CAB-15428",
   "https://sparkfun.com/products/15428", "In stock (from a page summary)", "O-003", "yes", "machine: Pi to control board",
   "Adafruit 592 A to Micro-B 1 m $2.95, 'Out of stock' https://www.adafruit.com/products/592; L-com CSMUAMICB-05M 500 mm $21.63 at DigiKey (summary) https://www.digikey.com/en/products/detail/l-com/CSMUAMICB-05M/21289477"),
  ("F-006", "Thread-forming screw M3-0.5 x 8 mm, pan head, Torx, zinc plated, 100 pack ('often used in plastic'): screen frame to the tower, four (T-0144)", 2, "8.15", "Zoro", "G714476198 (M3C08SDPHTFSZ-100)",
   "https://www.zoro.com/boltsandnutscom-thread-forming-screw-m3-05-x-8-mm-zinc-plated-pan-head-torx-drive-100-pk-m3c08sdphtfsz-100/i/G714476198", "stock not shown; 'Sold in multiples of 2 pks for $16.30'", "O-003", "yes",
   "machine: screen frame (4)", "Newport Fasteners M3-1.57 x 8 Torx pan head 'Thread Forming Screws for Plastics', 1000 pack $244.99 https://www.zoro.com/newport-fasteners-m3-157-x-8-mm-zinc-plated-steel-pan-head-torx-drive-1000-pk-612786-1000/i/G615707759/"),
+ # The machine's wiring (T-0204; ADR-0019 as revised by T-0194, ICD-02 section 8).
+ ("S-060", "Lever connector, WAGO 221-413, 3-conductor, 24-12 AWG, 4 mm2 (W09: the regulator's output to the two strip clips, ADR-0019)", 3, "0.573", "Del City", "907061 (WAGO 221-413)",
+  "https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-3-conductor/", "'IN STOCK', '(1 MIN)' (price from a stored copy of unknown date, read 2026-12-10; stock also read through CI the same day)", "O-003", "yes",
+  "machine: lights' 5 V joins (2)", "WAGO 221-413 50-box at Home Depot $18.62 ('37¢ /unit', stored copy of 2026-12-10) https://www.homedepot.com/p/WAGO-3-Wire-Lever-Nut-50-Box-60267606/318072947"),
+ ("S-061", "Inline ATO/ATC fuse holder, Del City 78325: black with red 18 Ga leads, 10 A, 32 V (ADR-0019 decision 1; lead length not stated)", 1, "1.294", "Del City", "78325",
+  "https://www.delcity.net/store/fuses-fuse-accessories/holders-circuit-taps/atc-ato-blade/inline-without-led/78325/", "'IN STOCK', '(1 MIN)'; $1.294 at 1 (read 2026-12-10; stock also through CI)", "O-003", "yes",
+  "machine: 24 V positive lead at the jack (W01)", "Del City 78324, the same holder with 20 Ga leads, 5 A: too small for the 18 AWG runs, not a substitute; none read"),
+ ("S-062", "ATO blade fuse 4 A 32 V, pink, Littelfuse 0287004.U (287 series, ADR-0019 decision 1), sold in tens", 10, "0.265", "Del City", "78045 (Littelfuse 0287004.U)",
+  "https://www.delcity.net/store/fuses-fuse-accessories/taps/ato-atc/blade-atc-ato/78045/", "'IN STOCK'; 'Order in Multiples Of 10EA', $0.265 each at 10+ (read 2026-12-10; stock also through CI)", "O-003", "yes",
+  "machine: the fuse (1) and two spares (ADR-0019)", "Littelfuse 0287004.PXCN, the same fuse in Littelfuse's pack numbering: 4 A, 32 V (RS 787-4158, Farnell 2137126; US price not read)"),
+ ("S-063", "Pre-crimped JST XH-style 5-pin cable, single-ended, 200 mm, UL1007 24 AWG, BXCONN XH5P-24AWG-200-A1T (the Z-probe header's pigtail, W13 + W14, ADR-0019)", 5, "0.1746", "LCSC", "C53413417",
+  "https://www.lcsc.com/product-detail/C53413417.html", "'InStock', 65 (read through CI 2026-12-10); minimum order not read: 5 bought as LCSC's sibling listing C47018671 sells in fives [assumed]; ships from China", "O-003", "yes",
+  "machine: board's Z-probe header to the cup and wall-end pairs", "hanxia HX XHB2.54-5P DT 200 mm 24 AWG single-ended, LCSC C47018671, $0.1573 at 5+, 60 in stock (read through CI 2026-12-10; XHB is JST's locking variant, fit on the board's XH header [assumed]) https://www.lcsc.com/product-detail/C47018671.html"),
+ ("S-064", "Stepper motor cables, 4 pcs, 2 m, XH2.54 4-pin to 6-pin, white female terminals (ADR-0019: one per motor, three used)", 1, "27.70", "Newegg (TongHeQiaoShop)", "9SIC3ATKMB3225",
+  "https://www.newegg.com/p/2VH-02UF-00084", "no stock wording; marketplace seller, 'Shipped by TongHeQiaoShop'; the title calls the 6-pin end 'XH2.0' while the motors' socket is a 2.0 mm 6-pin [assumed PH-style] (read 2026-12-10; Newegg refuses the CI runner)", "O-003", "yes",
+  "machine: lift, track and reach motors to the board", "same 4 pcs 2 m cable at Newegg seller PISKEKAT $29.66 https://www.newegg.com/p/0PY-012A-002J8; partsbuilt's 1 m PH6 to XH2.54 cable (price not read) https://partsbuilt.com/cable-stepper-motor-ph-to-xh2-54-4-pin-1-meter"),
+ ("S-065", "Female/female jumper wires, 20 x 150 mm, 28 AWG (7 x 36 AWG): socket jumpers at the Pi to the tray pairs (W21 to W23, six used, one end cut and folded into a 221-412)", 1, "1.95", "Adafruit", "1950",
+  "https://www.adafruit.com/products/1950", "'In stock' (read through CI 2026-12-10)", "O-003", "yes",
+  "machine: Pi header to the tray switch pairs", "Adafruit 266, 40 x 150 mm F/F https://adafruit.com/products/266 (price not read); the Freenove kit's jumpers Tyler owns (B-001)"),
+ ("S-066", "Silicone wire 18 AWG, red, 3 m, Lynxmotion AWG18-RED-3M (every 24 V positive run, ADR-0019 decision 2: about 3 m)", 2, "2.38", "RobotShop", "RB-Gog-57",
+  "https://www.robotshop.com/products/red-silicon-wire-awg18-3m", "'In stock, 4 units' (stock from a page summary); USD in the page metadata; strand count not stated (read 2026-12-10; RobotShop refuses the CI runner)", "O-003", "yes",
+  "machine: 24 V positive runs and the regulator's 5 V output", "Remington Industries 18UL1429STRRED25, 25 ft, 19/30 strand, $28.15 at Zoro G407452669 https://zoro.com/remington-industries-18-awg-gauge-ul1429-stranded-hook-up-wire-150v-00660-diameter-red-25-ft-length-18ul1429strred25/i/G407452669"),
+ ("S-067", "Silicone wire 18 AWG, black, 3 m, Lynxmotion AWG18-BLACK-3M (every 24 V negative run, ADR-0019 decision 2: about 3 m)", 2, "2.34", "RobotShop", "RB-Gog-51",
+  "https://www.robotshop.com/products/black-silicon-wire-awg18-3m", "'In stock, 63 units' (stock from a page summary); USD in the page metadata; strand count not stated (read 2026-12-10)", "O-003", "yes",
+  "machine: 24 V negative runs and the regulator's 5 V output", "Consolidated 18 AWG stranded black 25 ft, 16 x 30, $6.98 at Parts Express 101-720 (stored copy of unknown date, read 2026-12-10) https://parts-express.com/Consolidated-Stranded-18-AWG-Hook-Up-Wire-25-ft.-Black-UL-Ra-101-720"),
+ ("S-068", "Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, 1.51 mm OD (switch and signal pairs, fixed or moving, ADR-0019 decision 2: about 20 m)", 7, "1.45", "RobotShop", "RB-Gog-52",
+  "https://www.robotshop.com/products/black-silicon-wire-awg24-3m", "'In stock, 52 units' (stock from a page summary); USD in the page metadata; 'Price includes Tariffs (in USA)'; strand count not stated (read 2026-12-10)", "O-003", "yes",
+  "machine: switch and signal pairs (labels carry the meaning, so one colour)", "Pololu 2630 / 2632, 24 AWG black / red, 60 ft, UL1007, 11 strands (not fine-strand), $10.95 each, no stock wording (read 2026-12-10) https://www.pololu.com/product/2630; SparkFun's silicone 24 AWG PRT-13077 is retired (404 through CI, 2026-12-10)"),
+ ("S-069", "Self-laminating wrap-around cable labels, US Letter sheets for a laser printer, 25 sheets / 800 labels, Mr-Label LA500070 (ADR-0019 section 5: 46 labels, W01 to W23 at both ends)", 1, "34.29", "eBay (Mr-Label)", "item 144401842492 (MPN LA500070)",
+  "https://ebay.com/itm/144401842492", "'5 available', 'Located in: Tulsa, Oklahoma'; free 2-4 day US shipping; label size not printed on the listing (stored copy of unknown date, read 2026-12-10)", "O-003", "yes",
+  "machine: both ends of every lead", "Brady LAT-48-361-1 LaserTab self-laminating, 1 x 0.5 in, 9 sheets, $74.59 at Zoro G008583274 https://www.zoro.com/brady-lasertab-self-lam-polyester-lbls-1-in-h-x-05-in-w-white-clear-9pk-lat-48-361-1/i/G008583274/"),
 ]
 
 # Machine parts that are decided but have no row, because no price was read on a seller's page on a known date (T-0102).
 # They are named in the machine total, never estimated. (what, quantity, why there is no row, who closes it)
 UNPRICED = [
-    ("Second microSD card for flashing the board", "0 or 1", "T-0143 added no row: the board can be flashed with the Pi's own card first (T-0117); bom decides", "bom"),
     ("Cover reed sensors, S-042 (ADR-0018)", "per T-0178", "part not chosen", "T-0178"),
-    ("WAGO 221-412 lever connectors", "21 to 25", "count open (T-0194); Zoro, Future and Online Components refuse the CI runner", "T-0194, then bom"),
-    ("WAGO 221-413 lever connectors", "2", "same pages", "bom"),
-    ("Inline ATO fuse holder, Del City 78325, 18 Ga leads", "1", "price is filled in by a script the runner does not run; T-0087's $1.29 is from a stored copy of unknown date", "bom"),
-    ("4 A ATO fuses, Littelfuse 0287004.U, Del City 78045 (sold 10 minimum)", "3 (one pack of 10)", "same as the holder", "bom"),
-    ("Motor cables, XH2.54 4-pin to 6-pin, 2 m (ADR-0019)", "3", "the listing ADR-0019 cites is gone (HTTP 404, 2026-12-09); no stocked listing found", "bom"),
-    ("JST XH 5-pin pigtail (Z-probe header)", "1", "no listing read", "bom"),
-    ("Jumper wires (ADR-0019)", "6", "no listing read", "bom"),
-    ("Wire 18 AWG, red and black", "1 m each", "no listing read", "bom"),
-    ("Wire 24 AWG stranded high-flex", "about 20 m", "no listing read (Adafruit 2517 read is 26 AWG)", "bom"),
-    ("Wrap-around wire labels (ADR-0019 section 5)", "46 (W01 to W23, both ends)", "no listing read", "bom"),
+    ("Cord grommet, tower base left wall (T-0089)", "1", "cad's hole is an 8 x 6 mm slot; the grommets read on 2026-12-10 fit a round 1/4 in hole (Quickcable 120126-2010 at Zoro, $2.55 a 10 pack, sold in fours; Sailrite 126959, $1.70 a 5 pack, 'Available: 111'); cad to make the hole round, then bom", "cad, then bom"),
     ("GT2 belt, 6 mm, for the reach loop (about 0.55 m, T-0055)", "1", "Adafruit 1184 is 'No longer stocked'; RobotShop and Studica refuse the CI runner", "bom"),
     ("Dowel pin 2 x 10 mm, DIN 6325 (top-rail roller)", "1", "Zoro refuses the CI runner", "bom"),
     ("Pins 3 x 10 mm (reach idlers)", "3", "only a box of 400 ($183.63, Aspen) read", "bom"),
     ("M2 x 6 screws (reach rail, ten) and M2 screws and nuts (pick head, T-0060)", "10 + head's", "Zoro refuses the runner; only boxes of 225 or more read at Aspen", "bom"),
     ("M2 x 6 cup-point set screws (tray lips, T-0165)", "3", "Zoro refuses the runner; Aspen sells boxes of 1,000 ($46.70)", "bom"),
     ("Steel shim 0.5 mm, a strip under the reach rail", "about 150 mm", "only 25 m rolls found", "bom"),
-    ("Rubber feet 5 mm (pump), M2.5 standoffs and screws (Pi, sensor), cord grommet (T-0089)", "4 + set + 1", "no listing read", "bom"),
+    ("Rubber feet 5 mm (pump), M2.5 standoffs and screws (Pi, sensor) (T-0089)", "4 + set", "no listing read", "T-0205"),
     ("Glue for twelve printed magnet keepers (T-0124)", "1", "not named yet", "bom"),
     ("M5 tap (pick head, T-0060)", "1", "a tool; no listing read", "bom"),
     ("PLA filament", "under 5.6 kg if solid; a slicer gives the real mass", "quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09)", "cad (slicer), then bom"),
@@ -264,7 +290,7 @@ UNPRICED = [
 
 def rows():
     for (i, part, qty, price, vendor, pn, url, stock, order, req, used, sub) in R:
-        yield dict(id=i, part=part, qty=qty, unit_price_usd=price, line_total_usd=str(D(price) * qty), vendor=vendor,
+        yield dict(id=i, part=part, qty=qty, unit_price_usd=price, line_total_usd=str((D(price) * qty).quantize(D("0.01"), ROUND_HALF_UP)), vendor=vendor,
                    vendor_part_no=pn, url=url, date_verified=READ_ON.get(i, DATE), stock_note=stock, order=order, required=req,
                    use=USE.get(i, "machine"), used_in=used, substitute=sub)
 
@@ -292,6 +318,22 @@ def totals(rows):
     return t
 
 
+USES = ("machine", "bench only", "owned")       # every use the summary prints a total for
+
+
+def uncounted(rows):
+    """Warnings for rows whose `required` or `use` value no total counts (T-0204). A known `owned` line is left out
+    on purpose and is not warned about; an unknown value would silently drop the row from every total."""
+    out = []
+    for r in rows:
+        if r.get("required") not in REQUIRED:
+            out.append(f"WARNING: {r.get('id')} has required={r.get('required')!r}, counted in no total "
+                       f"(known: {', '.join(REQUIRED)})")
+        if r.get("use") not in USES:
+            out.append(f"WARNING: {r.get('id')} has use={r.get('use')!r}, counted in no total (known: {', '.join(USES)})")
+    return out
+
+
 def machine_total():
     """Read prices times bought quantities of every row whose use is machine (T-0102)."""
     m = [r for r in rows() if r["use"] == "machine"]
@@ -299,6 +341,8 @@ def machine_total():
 
 def summary():
     rs = list(rows())
+    for warning in uncounted(rs):
+        print(warning, file=sys.stderr)
     tot = totals(rs)
     owned = defaultdict(D)
     ven = defaultdict(lambda: defaultdict(D))
@@ -383,7 +427,10 @@ def register_at(ref):
 
 def report(ref, to=None):
     new = register_at(to) if to else parse(render())
-    lines = changes(register_at(ref), new)
+    old = register_at(ref)
+    for warning in uncounted(old) + uncounted(new):
+        print(warning, file=sys.stderr)
+    lines = changes(old, new)
     head = f"parts lists: {ref} -> {to or 'this register'}"
     print(head + (": no change" if not lines else ""))
     for line in lines:
@@ -469,7 +516,7 @@ SPARES = {
     "S-048": "1 used; none spare ($13.90)",
     "S-049": "1 used; none spare: on the bench it is S-010's spare",
     "S-050": "1 used; none spare (machine only, not on the bench)",
-    "S-051": "3 pairs used; none spare, and the seller showed 2 in stock",
+    "S-051": "4 pairs used (N + 1, ICD-02); none spare, and the seller showed 2 in stock",
     "S-052": "1 used; none spare (machine only)",
     "S-053": "pack of 10, 6 used: 4 spare",
     "S-054": "2 used; none spare ($9.99 each)",
@@ -477,7 +524,17 @@ SPARES = {
     "S-043": "1 used; none spare ($54.95)",
     "S-056": "1 used; none spare (machine only)",
     "S-057": "1 used; none spare ($26.27)",
-    "S-058": "10 pack; how many joins is open (T-0194)",
+    "S-058": "23 always used, 33 at most (both motor leads fixed and the pump's leads short, ADR-0019): 7 spare at 23",
+    "S-060": "2 used; **1 spare added by T-0204**: $0.57 in the Del City cart already",
+    "S-061": "1 used; none spare ($1.29)",
+    "S-062": "sold in tens: 1 used, 9 spare (ADR-0019 wants two)",
+    "S-063": "1 used; 4 spare (sold in fives [assumed])",
+    "S-064": "pack of 4, 3 used: 1 spare",
+    "S-065": "20 jumpers, 6 used: 14 spare",
+    "S-066": "6 m for about 3 m of red runs: the second roll is the spare",
+    "S-067": "6 m for about 3 m of black runs: the second roll is the spare",
+    "S-068": "21 m for about 20 m of signal runs [derived from assumed: ADR-0019]: about 1 m spare",
+    "S-069": "800 labels, 46 used: the sheets are their own spare",
     "S-059": "1 used; none spare",
     "F-006": "two packs of 100 (sold in pairs), 4 used",
 }
@@ -492,7 +549,20 @@ RECHECK = {
     "S-035": "the page showed both 'In stock' and 'Backorder'",
     "S-007": "about 2 weeks' lead time",
     "S-005": "Zoro shows no stock on its pages: check this line and every Zoro line in the cart",
+    "S-047": "this exact page refuses both readers (T-0204); the seller's 17HS15-1504S-X1 listing showed US 'Backorder' on 2026-12-09",
+    "S-058": "price per piece from a stored copy of unknown date; the copy said 'Call for Stock Availability', CI read 'IN STOCK'",
+    "S-060": "price from a stored copy of unknown date",
+    "S-063": "minimum order and shipping from China not read; one line from this seller",
+    "S-064": "a marketplace seller with no stock wording; check the 6-pin end fits the motors' socket (ADR-0019 assumes a detachable 6-pin socket)",
+    "S-066": "the seller showed 4 units; 2 are needed",
+    "S-069": "label size is not printed on the listing; a stored copy of unknown date",
 }
+
+# Decided not to buy (T-0204): lines someone asked about that the order leaves out, and why.
+NOT_BOUGHT = [
+    ("Second microSD card for flashing the board", "none: the board is flashed with the Pi's own card first (T-0117); "
+     "T-0143 added no row and T-0204 decided none is bought"),
+]
 
 # Things the bench requests say are already yours (B-001 and B-002, "Already yours"). Not bought, no ID.
 BENCH_OWN = [
@@ -609,8 +679,10 @@ def order_page():
       "Until then agents change, add and drop lines as the design moves, and each change is shown to Tyler as a change "
       "to this list, never as a request.")
     w(f"- **Prices were read between {oldest} and {newest}**, each on the seller's page; each line's link and read "
-      f"date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The list goes stale on {stale_on}** "
-      f"({STALE_DAYS} days after the oldest read); lines past that are listed under \"Re-read before ordering\".")
+      f"date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes "
+      f"{STALE_DAYS} days on {stale_on}**: from that day every line read more than {STALE_DAYS} days before the order "
+      "is re-read before ordering (ADR-0023, OP-8); \"Re-read before ordering\" below lists the lines already more than "
+      f"{STALE_DAYS} days older than the newest read.")
     w(f"- **{len(UNPRICED)} decided machine lines have no read price yet** (\"Not priced yet\", below): every total "
       "here is a floor. OP-8 of ADR-0023 is not met until they have rows.")
     w("- Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).")
@@ -698,6 +770,11 @@ def order_page():
     w("| --- | --- | --- | --- |")
     for what, qty, why, who in UNPRICED:
         w(f"| {what} | {qty} | {why} | {who} |")
+    w("")
+    w("## Decided not to buy")
+    w("")
+    for what, why in NOT_BOUGHT:
+        w(f"- {what}: {why}")
     w("")
     w("## You need to own")
     w("")
