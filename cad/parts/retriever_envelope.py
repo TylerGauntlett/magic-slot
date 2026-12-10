@@ -396,8 +396,7 @@ def verify():
         assert B._common(Pos(0, 0.05, 0) * f, top_rail) > eps, "the follower does not bear on the slot's rear lip"
         assert B._common(Pos(0, -(S.SLOT_W - S.BRG_OD) + 0.05, 0) * f, top_rail) < eps, "the follower has less play forward than the slot gives"
     lv = (NZ - 1) * H
-    sockets = [("tower socket", Pos(-B.TOWER, 0, lv) * B._rail_socket("tower")),
-               ("cap socket", Pos(NX_BINS * B.W, 0, lv) * B._mirror(B._rail_socket("cap"), B.CAP))]
+    sockets = [("tower socket", Pos(-B.TOWER, 0, lv) * B._rail_socket("tower"))]   # the cap's went with ADR-0027 (T-0188)
     foll = solid(_span(FOLLOWER["top follower"], X_WELL, X_LAST))
     out["follower_to_sockets_mm"] = {t: round(foll.distance_to(s), 2) for t, s in sockets}
     assert min(out["follower_to_sockets_mm"].values()) >= 20.0, "the follower comes within 20 mm of a socket (section_check.py part 12)"
