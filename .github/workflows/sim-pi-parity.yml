@@ -6,11 +6,13 @@ name: sim pi parity
 on:
   pull_request:
     paths: ["software/service/**", "software/recognition/**", "simulation/twin/**", "simulation/camera/**",
-            "simulation/pi/**", "simulation/e2e/**", "software/planner_sim/**", ".github/workflows/sim-pi-parity.yml"]
+            "simulation/pi/**", "simulation/e2e/**", "software/planner_sim/**", "docs/interfaces/ICD-0*.md", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "lanes/qa/thresholds.md", "lanes/qa/thresholds_calc.py", "simulation/klipper/config/machine.cfg", "cad/parts/pick_head.py", "cad/parts/pocket_study.py",
+            ".github/workflows/sim-pi-parity.yml"]
   push:
     branches: [main]
     paths: ["software/service/**", "software/recognition/**", "simulation/twin/**", "simulation/camera/**",
-            "simulation/pi/**", "simulation/e2e/**", "software/planner_sim/**", ".github/workflows/sim-pi-parity.yml"]
+            "simulation/pi/**", "simulation/e2e/**", "software/planner_sim/**", "docs/interfaces/ICD-0*.md", "docs/decisions/ADR-0027-wall-grows-by-columns.md", "lanes/qa/thresholds.md", "lanes/qa/thresholds_calc.py", "simulation/klipper/config/machine.cfg", "cad/parts/pick_head.py", "cad/parts/pocket_study.py",
+            ".github/workflows/sim-pi-parity.yml"]
   workflow_dispatch:
 permissions:
   contents: read

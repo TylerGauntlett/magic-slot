@@ -2,10 +2,12 @@ name: sim-klipper
 # Runs the real Klipper against the sample machine config with no hardware (T-0040, ADR-0007).
 on:
   pull_request:
-    paths: ["simulation/klipper/**", "docs/interfaces/ICD-02-electrical.md", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", "simulation/twin/params.py", "cad/parts/**", "lanes/mech/section_check.py", ".github/workflows/sim-klipper.yml"]
+    paths: ["simulation/klipper/**", "docs/interfaces/ICD-02-electrical.md", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", "simulation/twin/params.py", "cad/parts/**", "lanes/mech/section_check.py", "simulation/twin/twin.py", "simulation/twin/as_built.py", "cad/bought/**", "cad/requirements.txt", "lanes/cad/magnet_pull.py",
+            ".github/workflows/sim-klipper.yml"]
   push:
     branches: [main]
-    paths: ["simulation/klipper/**", "docs/interfaces/ICD-02-electrical.md", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", "simulation/twin/params.py", "cad/parts/**", "lanes/mech/section_check.py", ".github/workflows/sim-klipper.yml"]
+    paths: ["simulation/klipper/**", "docs/interfaces/ICD-02-electrical.md", "simulation/twin/movetime.py", "simulation/twin/check_klipper_clock.py", "simulation/twin/params.py", "cad/parts/**", "lanes/mech/section_check.py", "simulation/twin/twin.py", "simulation/twin/as_built.py", "cad/bought/**", "cad/requirements.txt", "lanes/cad/magnet_pull.py",
+            ".github/workflows/sim-klipper.yml"]
   workflow_dispatch:   # the order point runs every gate check at one commit (T-0138, order-point.yml)
 permissions:
   contents: read
