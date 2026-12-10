@@ -104,26 +104,29 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. Last published from `main` on
-2026-12-10 at 19:42 UTC with all six of this run's merges in it (cad build, collision check, page build, deploy
-and pictures green, run 48627779918). This run checked the workflow; it could not open the page (the session's
-page reader refused the address).
+2026-12-10 at 19:42 UTC (run 48627779918), **before this run's five merges**. The publishing run for this run's
+merges had not finished when this page was written: the drawing build in CI now takes 11 to 15 minutes and was cut
+off at its 15-minute limit on the fourth merge, which stops the page from publishing; the limit is 25 minutes from
+the fifth merge on (C-969). The next synthesizer run checks that it published. This run could not open the page
+(the session's page reader refuses the address).
 
-**What changed on the page (T-0183):** the starter's two bases now show what stands in them at its drawn place:
-the Pi on its shelf, the control board on its tray, the pump, the valve, the regulator, the fuse and the power
-socket. The cable run under the cart sits in its own room and no longer crosses the cart.
+**What changes on the page with this run's merges:** only the reach motor's shaft, which now turns at the rate
+of the pulley really fitted (T-0201). Nothing else merged this run changed a drawn shape: the cart bridge and the
+reach motor's mount are decided (T-0203) and not drawn yet (T-0248).
 
 **Where the page is behind the design:**
 
 - It shows one 3 × 2 machine 818 mm wide with a 50 mm end cap. Decided: a 2 × 2 starter plus a column, 850 mm
   wide, the motor riding the cart on the rack, an 82 mm end cap with a spring leaf and stop for the wall-end
   switch (T-0188, in progress, to T-0192; T-0171 then shows a column joining). The track motor shown is the old
-  longer one, standing in the tower base (T-0190, workable now; T-0218). The reach motor's shaft turns as if the
-  old pulley were fitted (T-0201). The lift's nut overlaps the tower (the one listed conflict, T-0190) and is
+  longer one, standing in the tower base (T-0190, workable now; T-0218). **The cart plate and the bracket under the mast are the old ones: decided to become a shorter
+  plate with a printed bridge (T-0203; drawn by T-0248).** The lift's nut overlaps the tower (the one listed conflict, T-0190) and is
   drawn 1.2 mm longer than its space (mech, proposed).
 - **The photo station is specified, and its bench stand is drawn, but nothing of it is in the machine on the
   page:** no camera or lights in the first bay, and the light strips shown are at old places (T-0217). The first
   bin now has the slot its camera cable will use (T-0183).
-- The reach motor's mount is still a box (after T-0203); two bolt heads on its block are not drawn (T-0202).
+- The reach motor's mount is still a box (decided in T-0203, drawn by T-0248); two bolt heads on its block are not
+  drawn (T-0202). The lift's stop tab has no slots yet and the lids are 5 mm (T-0188).
 - The four new base pieces have no label when clicked (T-0218). The cable loop under the cart is drawn as a
   straight run, not a rolling bend (demo, proposed).
 - The cover sensors, their magnets and the wall-end switch are not drawn (cad, proposed). No cover is shown
