@@ -418,8 +418,13 @@ def test_limits_match_the_twin_and_the_geometry():
     assert (c["tray_first"], c["tray_last"]) == (params["TRAY_POCKETS"][0], params["TRAY_POCKETS"][-1])
     assert c["cols"] * c["pitch_x"] - c["pitch_x"] + c["x0"] == params["TRAVEL_X_ENCLOSED_MM"]
     cfg = m.cfg
-    assert (cfg["stepper_y"]["rotation_distance"], cfg["stepper_z"]["rotation_distance"]) == ("40", "8"), \
-        "ADR-0012: a belt and an 8 mm-lead screw (Y becomes 32 in T-0201)"
+    assert cfg["stepper_z"]["rotation_distance"] == "8", "ADR-0012: an 8 mm-lead screw"
+    # ADR-0016 Amendment 3: the reach's GT2 belt on the 16-tooth pulley cad draws (T-0168); one turn is teeth x pitch.
+    # Read from the part's source, not imported: build123d is not needed for this check (T-0201)
+    pulley = (ROOT / "cad" / "bought" / "gt2_16t.py").read_text()
+    teeth, pitch = re.search(r"^TEETH, PITCH = (\d+), ([\d.]+)", pulley, re.M).groups()
+    assert float(cfg["stepper_y"]["rotation_distance"]) == int(teeth) * float(pitch) == 32.0, \
+        "the reach's rotation_distance is the drawn pulley's teeth x the belt's pitch"
     # ADR-0027 section 1: 20 pinion teeth on a rack of 69 teeth in each 216 mm column. T-0169
     rd = float(cfg["stepper_x"]["rotation_distance"])
     exact = 20 * (c["pitch_x"] * c["col_pockets"]) / 69
