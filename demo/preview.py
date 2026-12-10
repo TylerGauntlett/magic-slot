@@ -36,14 +36,17 @@ SHOTS = [  # file, shell mode, frame expression
 
 def find_three(three_dir: Path | None = None) -> Path | None:
     """The local three@0.128.0 to serve instead of the CDN, or None to use the CDN."""
-    for cand in (three_dir, os.environ.get("THREE_DIR"), HERE / "node_modules" / "three"):
+    # A place the caller named (--three-dir or $THREE_DIR) must hold the package: a wrong one stops here rather than
+    # quietly falling through to demo/node_modules or the CDN (T-0148; `Path(p) is p` is false, which let it through).
+    for cand, named in ((three_dir, "--three-dir"), (os.environ.get("THREE_DIR"), "$THREE_DIR"),
+                        (HERE / "node_modules" / "three", None)):
         if not cand:
             continue
         cand = Path(cand)
         if all((cand / rel).is_file() for rel in CDN.values()):
             return cand.resolve()
-        if cand is three_dir or str(cand) == os.environ.get("THREE_DIR"):
-            raise SystemExit(f"preview: {cand} is not a three@0.128.0 package (no {' or '.join(CDN.values())}); "
+        if named:
+            raise SystemExit(f"preview: {named} {cand} is not a three@0.128.0 package (no {' or '.join(CDN.values())}); "
                              "run `npm ci --prefix demo` or point --three-dir at node_modules/three")
     return None
 

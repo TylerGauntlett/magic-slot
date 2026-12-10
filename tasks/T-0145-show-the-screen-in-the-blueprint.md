@@ -3,7 +3,7 @@ id: T-0145
 title: Show the screen in the blueprint and retire the 'no screen' note and its test
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0144]

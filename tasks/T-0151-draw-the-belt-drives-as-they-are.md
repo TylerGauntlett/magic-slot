@@ -3,12 +3,12 @@ id: T-0151
 title: Draw the belt drives as they really are, read the switch drawing through CI, and make a clicked lever name its part
 lane: demo
 phase: F1
-status: todo
+status: rework
 priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [cad/bought/, demo/, simulation/blueprint/, lanes/demo/RECORD.md, lanes/demo/findings/T-0151.md]
+outputs: [cad/bought/, demo/, simulation/blueprint/, lanes/demo/RECORD.md, lanes/demo/findings/T-0151.md, cad/parts/bin_shell.py, cad/manifest.lock.json]
 claimed_by:
 ---
 
@@ -51,3 +51,12 @@ Next family of ADR-0026 (N2 in the demo report's table): the belt drives, 4 part
 ## Amendment (R-20261209-1642-synth, 2026-12-09)
 
 - **From T-0135 (merged): the collision sweep now fails on anything not in `simulation/blueprint/collide.py` `ACCEPTED`, and on an entry that no longer happens.** Three of its seven entries are yours: `track_belt` against the rear track wheels, `track_idler` against the reach motor, and **the concept T8 nut (`lift-nut`, S-021, 25 mm long `[assumed]`) against the upper tower segment** (2,960 moves; it stands 13 mm above cad's 12 mm nut arm). When you remove or move one, delete its `ACCEPTED` line in the same pull request (the job's failure names the line). Place the nut so it clears the tower, or state in the finding what mech must change in the nut arm (the arm's envelope grows and the tower gives room, or the nut hangs below the arm: then check the coupler at the bottom of travel). `collide.py` is already inside this task's outputs.
+
+## Rework (R-20261210-1249-synth, review of #251)
+
+Start from branch `task/T-0151` as pushed (it holds a merge of `main` at 6149da7 and the reviewer's correction, b1135b6). Criteria 1, 3, 4, 5, 6 and 9 were met. Left:
+
+- [ ] Criterion 2 as corrected: the D2F sheet's "(10.8)" runs level from the left mounting hole's centre to A, the lever's tip. Room over the case to stay untripped is OP − 5.0 (1.8 mm nominal, 0.3 to 3.3 across the OP band). Check b1135b6's `cad/bought/d2f.py` against the sheet once more and keep it.
+- [ ] Criterion 7: on the merged tree `cad/build.py` fails (`bin_shell`: "the bin and the switch share volume", `cad/parts/bin_shell.py:1211`): T-0182 cut the tray switch's pocket and lug shaft around the old D2F body. Re-seat them to the read D2F (this task may edit `cad/parts/bin_shell.py` and `cad/manifest.lock.json` for that only), run `python3 demo/cad_sync.py`, and get `cad`, `collide` and `demo` green. `ACCEPTED` should end at two entries (T-0183, T-0190).
+- [ ] Move the push in `.github/workflows/demo-datasheets.yml` out of the job that installs packages, and delete the eleven `datasheets/*` branches (or say why they stay).
+- [ ] The finding says what T-0228 needs: the Z home lever has 1.9 mm over the case, so it is not reliably untripped.

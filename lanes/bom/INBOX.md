@@ -78,3 +78,7 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0061: the stand is three prints, about 476 cm³ (box black, rests mid-grey); film and a lens polariser when vision names them → see `lanes/cad/findings/T-0061.md`
 - from T-0134: drawn against bought counts; the dowel pins have no row (T-0205 amended) → see `lanes/demo/findings/T-0134.md`
 - from T-0138: OP-8 reads met only when `build_bom.py --check` passes, "Not priced yet" is empty, every row has a substitute and no read is over 30 days old → see `lanes/qa/findings/T-0138.md`
+- from T-0215: OP-8 lists 28 bought parts that map to no register row → see `lanes/qa/findings/T-0215.md`
+- from T-0161 and T-0146: the bench subset (S-049, S-050 in; S-010 out; S-043, S-056; a thermometer, a USB-C meter, two polarisers) is T-0231 → see `lanes/qa/findings/T-0161.md`
+- from T-0182: grub screws, two M2 screws and nuts, `bin_plug` × 3 printed (T-0205 amended) → see `lanes/cad/findings/T-0182.md`
+- from T-0178: S-042 ten Littelfuse 59010 (about $96.29), S-041 38 to 46 of 50 (about 56 at four columns), S-051 3 to 4, 28 AWG wire, heat-shrink: T-0232 → see `lanes/elec/findings/T-0178.md`

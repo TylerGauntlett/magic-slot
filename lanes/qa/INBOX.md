@@ -106,3 +106,14 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0211 (merged by Tyler's human-assist session): (proposed) measure park-and-resume after two weeks of run logs; (proposed) `board.py validate` warns on a run log without a Resume block → see `lanes/qa/findings/T-0211.md`
 - from T-0160: 2,800 more photos of real cards, 0 confident and wrong, now through the station camera model (TH-R1a, TH-R1b, RK-14), on `[assumed]` degradation; (proposed) B-002 records the held card's tilt → see `lanes/vision/findings/T-0160.md`
 - from T-0135 (merged while T-0215 is in progress): `meta/order_point.py`'s OP-6 reason ("the sweep moves the retriever's envelope boxes… imports retriever_envelope") is now false: the sweep moves the drawn parts and still imports `retriever_envelope` to cut them. OP-6 is still not met: seven accepted conflicts in `ACCEPTED`. Read it from `ACCEPTED` being empty and, once T-0222 lands, from `collide.json`'s counts → see `lanes/demo/findings/T-0135.md`
+- from T-0181: B-001 step 11's CLI exits 1 if any photo could not be read → see `lanes/vision/findings/T-0181.md`
+- from T-0215 (own lane, review): merged partly met; the proving run with the merged script is T-0225 → see `lanes/qa/findings/T-0215.md`
+- from T-0161 (own lane, review): merged; B-006 is T-0230; T-0164's carriage lift and idler-pin hold and T-0165's TH-Y7 restatement are still outside B-002 (proposed, small) → see `lanes/qa/findings/T-0161.md`
+- from T-0145: the demo's replay now carries a card from the front row, so the rule-line test sees a real draw-back (part of T-0195's wish) → see `lanes/demo/findings/T-0145.md`
+- from T-0169: `refuse.gcode` has 28 refusals with `MEASURE_WALL`; ICD-03's Verification counts re-taken → see `lanes/fw/findings/T-0169.md`
+- from T-0170: TH-H1 (0.15 mm) against count × 0.305 mm on a full pocket may make a returned pocket `suspect` (cheap, never wrong) → see `lanes/app/findings/T-0170.md`
+- from T-0177: TH-H4's text names an old pocket id (T-0227); B-006 should measure base gap and tooth spacing apart (T-0230) → see `lanes/sim/findings/T-0177.md`
+- from T-0178: a cover-loop open/close line for the bench with a threshold row (T-0234) → see `lanes/elec/findings/T-0178.md`
+- from T-0210: B-002 line 481 still says 19 mm/s (18); touch sd 0.050 mm on a slope is the line calibration rests on (T-0234) → see `lanes/fw/findings/T-0210.md`
+- from T-0180: B-006 should measure the wall-end switch's force and the leaf's strength (T-0230, if not yet merged; else proposed) → see `lanes/mech/findings/T-0180.md`
+- from T-0223: `refuse.gcode` is 29 refusals; OP-6's accepted list would be two entries once T-0151's rework merges → see `lanes/fw/findings/T-0223.md`

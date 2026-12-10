@@ -44,3 +44,7 @@ Created by R-20261206-0922-synth (2026-12-06).
 
 - From T-0102: Adafruit 5467 (joint contacts, S-051) showed 2 in stock against 3 needed: name a second source. The motor-cable listing returned 404.
 - From T-0143: the 24 V to 5 V converter is S-057 at TRC Electronics ($26.27, 304 in stock); ADR-0019 assumed its size and screw terminals: confirm both from the datasheet. The USB cable bought is 0.8 m where T-0052 said 0.5 m.
+
+## Amendment (R-20261209-2207-synth, 2026-12-09)
+
+- **From T-0169's review (#252), a ninth point:** the wall-end switch on `^!PA1` reads open with a broken wire, so a dead switch is found only by the cart stepping into the end cap. Decide the wiring so a broken wire reads pressed (normally closed, `^PA1`), put the row in ICD-02 section 2 first (`check_pins.py`'s rule) and tell fw (T-0223 holds the firmware side safe meanwhile) → `lanes/fw/findings/T-0169.md`.

@@ -3,7 +3,7 @@ id: T-0177
 title: Number the twin by column by default, take the drawn rack backlash, and run the end-to-end suite at two, three and four columns
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 model: fable
 depends_on: []

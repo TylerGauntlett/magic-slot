@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261209-2207-synth, 2026-12-09).** Merged: T-0169, partly met. **The track is driven by the rack** (`rotation_distance` 62.61, `position_max` 880; strikers at 438 / 654 / 870) and **`MEASURE_WALL` counts the columns** by a stepped search of the wall-end switch (0.5 mm steps in ±10 mm windows, 12 / 27 / 42 s at two, three and four columns), faulting `E_WALL_COUNT`; **the cover loop stops a new move with `E_COVER_OPEN`**, lets a running one finish and leaves the machine not homed. Track current 0.8 A. Review found: **before a count the firmware allows three columns, so a two-column wall can drive the cart into the end cap, and a dead wall-end switch stalls into it: T-0223, priority 1**; pocket arrival is still from either side (0.94 mm against ±0.75 on `[assumed]` backlash): T-0224 with the fourth column's id bound and `TRAY_RELEASE`'s refusal order. ICD-03 sections 1 to 5 updated. T-0201 is workable. Calls C-738 to C-746, C-790, C-791.
+
 > **Status note (R-20261209-1415-synth, 2026-12-09).** Merged: T-0158, `release/firmware/install.sh` with pinned versions, run twice on arm64 Debian 13 in CI and homed through Moonraker (not yet on the Pi OS image: T-0213; the index and guide pages on the Pi: T-0212); and T-0129, the lift's homing over-travel, which closes at 10 mm/s with 0.201 mm to spare on `[assumed]` inputs (ICD-03's ceiling reads 19 mm/s, 18 is right: T-0210; bench step in T-0161). Earlier today: T-0128, `CAL_TOUCH` and `SET_LEVEL_OFFSET`; section 6 (b)'s centring cannot run as written (T-0210). No headline changed.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make

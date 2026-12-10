@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261209-2207-synth, 2026-12-09).** Merged: T-0145. **The touch screen is a real part on the blueprint** (S-043 and S-056, no longer excluded) and its glass shows the app's Home redrawn from the replay at every frame; the "no screen" texts and their test are gone; the false `display_cable` conflict is gone (the cable is checked piece by piece). The replay retrieves a third card from the front row, so it shows a real draw-back, checked by geometry. With T-0182 the page no longer shows a tray pop, and with T-0177 it shows by-column ids. T-0218 amended (Z home switch into its cradle, the `tray_release` label). T-0151 is in progress (#251). Calls C-715 to C-720.
+
 > **Status note (R-20261209-1644-worker-T-0145, 2026-12-09).** Decision 4 is done: the screen is a real part on the page,
 > linked to register rows S-043 (display) and S-056 (cable), and its glass shows the app's Home as the replay goes (what it
 > is doing, how far, the trays, the two Stop buttons). The phone stays on the table as the other way in, without the "no

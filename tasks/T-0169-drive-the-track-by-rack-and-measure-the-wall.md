@@ -3,7 +3,7 @@ id: T-0169
 title: Drive the track by the rack and add MEASURE_WALL: rotation distance, limits for four columns, faults, ICD-03
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0071]

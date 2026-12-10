@@ -3,13 +3,13 @@ id: T-0180
 title: Place the wall-end switch and the cap's striker, and settle three figures two mech decisions state differently
 lane: mech
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/section_check.py, docs/interfaces/ICD-01-mechanical.md, docs/decisions/ADR-0027-wall-grows-by-columns.md, docs/decisions/ADR-0016-bin-module-mechanics.md, lanes/mech/RECORD.md, lanes/mech/findings/T-0180.md]
-claimed_by:
+claimed_by: R-20261210-0656-worker-T-0180
 ---
 
 ## Goal
@@ -27,12 +27,12 @@ T-0166 found the riding track motor a place but gave the wall-end switch and the
 
 ## Acceptance criteria
 
-- [ ] Switch and striker have positions and envelopes in `section_check.py` (checks that can fail) and in ICD-01 section 6, at 2, 3 and 4 columns
-- [ ] One give rule in both sets of checks; the follower load restated with the track motor; ADR-0027 line 148 follows
-- [ ] The stopping distance for `MEASURE_WALL` stated; the cap width confirmed or changed (a width change is a headline figure: say so at the top of the report)
-- [ ] The overhang and the 275 mm height stated once and the same in ADR-0016, ICD-01 and the report
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Switch and striker have positions and envelopes in `section_check.py` (checks that can fail) and in ICD-01 section 6, at 2, 3 and 4 columns
+- [x] One give rule in both sets of checks; the follower load restated with the track motor; ADR-0027 line 148 follows
+- [x] The stopping distance for `MEASURE_WALL` stated; the cap width confirmed or changed (a width change is a headline figure: say so at the top of the report)
+- [x] The overhang and the 275 mm height stated once and the same in ADR-0016, ICD-01 and the report
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

@@ -1,9 +1,9 @@
 # Digest
 
-Rewritten by the synthesizer every run. Last update: 2026-12-09, run R-20261209-1642-synth. **Two merges:** T-0135
-(the collision sweep with bought parts and the drawn retriever) and T-0160 (real card images through the synthetic
-camera, in CI). Nothing was sent back. No human input since the last run. Three workers were running throughout
-(T-0182 cad #242, T-0215 qa #243, T-0181 vision #244).
+Rewritten by the synthesizer every run. Last update: 2026-12-10, run R-20261210-1249-synth (#260). **Five merges:**
+T-0148, T-0178 (partly), T-0180, T-0210, T-0223 (partly, after a fix by the synthesizer). **One sent back:** T-0151
+(rework; #251 closed, its branch holds the reviewer's merge and correction). No human input since the last run.
+No worker was running; #256 (T-0208, vision) is an orphan for a fable worker to resume.
 
 ## Where we are
 
@@ -15,14 +15,14 @@ waits on Tyler except to spend money and do bench work. G1–G3 are agent gates.
 1. *The end-to-end suite passes against the ICDs, with the collision sweep, at one commit.* The suite
    (`simulation/e2e`) is 35 scenarios, no expected failure; **real Klipper v0.14.0 replays every command stream with
    `machine.cfg` (T-0175)**, 31 of 31 streams, 44,384 commands, **with the travel rule in the macros (T-0122)**;
-   `COVERAGE.md` says what it covers, 58 of 94 items (T-0176). Left: three columns only and row numbering (**T-0177, fable**); refusals
+   `COVERAGE.md` says what it covers, 58 of 94 items (T-0176). **The suite runs at two, three and four columns and numbers by column (T-0177): 97 tests, Klipper replays each width.** Left: refusals
    agree only on a bad stream and most `E_` refusals are unexercised (T-0195); the calibration commands are in the twin
-   (T-0131) but not in the replay (**T-0216**); "at one commit": **the `order point` workflow does it by dispatch
-   (T-0138); a run on `main` at 9aef9e5 exists (48348441330, started by T-0215's worker): the synthesizer declares nothing from it until T-0215 merges**.
+   (T-0131) but not in the replay (**T-0216**, now also with joints); pockets are reached from either side (**T-0224**); `MEASURE_WALL` is not replayed through Klipper in the suite (batch Klipper has no switch: T-0229); "at one commit": **the `order point` workflow does it by dispatch
+   (T-0138) and every line of the script now fails closed (T-0215); run 48348441330 at 9aef9e5 was green on nine gate workflows with the older script; the proving run with the merged script is T-0225**.
 2. *All six ICDs at Frozen.* All Draft. Freeze plan: `docs/interfaces/README.md` with the rows in
    `lanes/sys/findings/T-0154.md` (39 open when counted; T-0094 closed ICD-01 rows 9, 12, 15, 16, 17; **T-0139 closed index rows 10 and 11, five
    open: 2, 4, 5, 8, 18**; ICD-03 gained the travel rule (T-0122) and **the calibration commands (T-0128)**; **ICD-06 gained sections 1a and 5 (T-0108), and its section 1 is behind ADR-0013 Amendment 1: T-0208**). **Owners mark a document "ready"; the synthesizer freezes all six in one commit at G2.** Order: ICD-01
-   (T-0180, T-0189, T-0198 (now also the covers), T-0177, T-0196), ICD-02 (T-0178, T-0179, T-0194), ICD-03 (T-0169, T-0201, T-0210; **T-0129 added the bound on the lift's first homing speed: it reads 19 mm/s, 18 is right, T-0210**), ICD-06 (T-0181, T-0208), ICD-05 (T-0193, T-0170), ICD-04 (**rewritten by T-0150; T-0219 closes ten defects and writes its OpenAPI file**, T-0170).
+   (T-0180, T-0189, T-0198 (now also the covers), T-0196; **T-0177 done: section 2 is one formula, section 3 in the new ids**), ICD-02 (T-0178, T-0179, T-0194), ICD-03 (**T-0169 done: `MEASURE_WALL`, `E_COVER_OPEN`, `E_WALL_COUNT`, X values**; T-0201, T-0210, **T-0223, T-0224**; **T-0129 added the bound on the lift's first homing speed: it reads 19 mm/s, 18 is right, T-0210**), ICD-06 (**T-0181 done: section 2 is the code's record, held by `test_icd06.py`; seven of its eight rows closed**; T-0208), ICD-05 (T-0193; **T-0170 done: 3.2, 3.10**), ICD-04 (**rewritten by T-0150; T-0170 added 2a `wall`, `add_column`, `column_missing`; T-0219 closes ten defects and writes its OpenAPI file**; T-0226).
 
 **Phases (ADR-0023, `meta/PHASES.md`).** F3 ends at **G3 = the order point**: OP-1 to OP-14 met at one commit of
 `main`. F4 is "order, bench, build" (Tyler's G4). Order-point work sits in F1 tasks; do not re-phase or re-create it.
@@ -32,10 +32,10 @@ waits on Tyler except to spend money and do bench work. G1–G3 are agent gates.
 | | Override | State |
 | --- | --- | --- |
 | O-1 | Outside walls held by magnets | Drawn (T-0124); ADR-0018 Amendment 1: top load 2 kg. Left: cover sensor (T-0178, then cad seats), the page showing covers come off (T-0152), lids one per column and their thickness (T-0188, ready) |
-| O-2 | A screen showing the catalog | ADR-0025; wired (T-0142); **frame drawn (T-0144): lower tower segment, four M3 thread-forming screws, 21 mm proud, cable lane x −99 to −83**. **In the register (T-0143): S-043, S-056 to S-059, F-006.** **What it shows is in ICD-04 (T-0150).** Left: T-0145 (demo), T-0146 (qa) |
+| O-2 | A screen showing the catalog | ADR-0025; wired (T-0142); **frame drawn (T-0144): lower tower segment, four M3 thread-forming screws, 21 mm proud, cable lane x −99 to −83**. **In the register (T-0143): S-043, S-056 to S-059, F-006.** **What it shows is in ICD-04 (T-0150).** **Shown in the blueprint with a live Home on the glass (T-0145); its load is in the bench test (T-0146: B-001 Part C, TH-R6, TH-E2).** Left: bench results only |
 | O-3 | The top rail must do something | Drawn (T-0147). ADR-0027 cuts the rails per column: **track rail in pieces (T-0187)**, top rail T-0188 |
-| O-4 | Every component lifelike, real dimensions | ADR-0026. 21 of 57 bought parts were models; **T-0168 added four models (NEMA 11, MGN7, F623ZZ, GT2 16T)**, **restated by T-0134: 21 of 55 are models, every one names its register row**; T-0151 next |
-| O-5 | The wall grows one 1 × 2 column at a time | ADR-0027 + Amendment 1; the bases' contents fit (T-0089). The rack is in every base (T-0167). **The base joint is drawn (T-0187).** The rest: T-0188, T-0190, T-0191, **T-0192** (starter plus add-on), then T-0171; T-0183 ready |
+| O-4 | Every component lifelike, real dimensions | ADR-0026. 21 of 57 bought parts were models; **T-0168 added four models (NEMA 11, MGN7, F623ZZ, GT2 16T)**, **restated by T-0134: 21 of 55 are models, every one names its register row**; T-0151 in progress (#251) |
+| O-5 | The wall grows one 1 × 2 column at a time | ADR-0027 + Amendment 1; the bases' contents fit (T-0089). The rack is in every base (T-0167). **The base joint is drawn (T-0187).** **The firmware counts the wall (T-0169), the service uses the count (T-0170), the suite runs at 2, 3 and 4 columns (T-0177).** The rest: T-0188, T-0190, T-0191, **T-0192** (starter plus add-on), then T-0171; T-0183 ready |
 
 ## What is settled
 
@@ -56,17 +56,17 @@ Each line points at where the figures live; read that file, do not copy figures 
   mast, level pitch 100 mm, a roller follower in the top rail. Held card: the track moves only with the cup at or
   behind bin y 144.75; in the CAD checks, the twin and **the firmware (T-0122: `_GOTO` and `PARK` draw back, no refusal; line `y0 + rule_slack` 10.75 in the bin's frame; 0.627 s mean on Klipper's clock).** Reach (Amendment 3):
   MGN7H ball rail, NEMA 11, three idler pairs; **drawn (T-0168): `beam_root` block hooked over the lift plate (top at b − 10), loop 472.4 mm; Amendment 3 is out of date in three places and the lift plate crosses the cart plate envelope at the lowest pick (T-0203); fixings, hole depths and part numbers T-0202.** Trays (Amendment 4, `section_check.py` part 14):
-  magnet pair and a 4 mm lip, no pop; not drawn (T-0182).
+  magnet pair and a 4 mm lip, no pop; **drawn (T-0182): the seated switch sits in a printed `bin_plug` (three), an M2 grub-screw nose presses 3.5 mm in from the lever tip, switch raised 1.0 mm, Z home cradle on the root block; 251 over the lips is checked. The Z home lever may rub the ceiling at travel height (b + 19.1 against b + 16.9): T-0228.**
 - **The growing wall (ADR-0027 + Amendment 1, ICD-01 sections 2, 3, 6):** printed rack in every base (drawn), a pinion
   on a 17HS15-1504S1 riding the cart; `rotation_distance` 62.61; **motor axis must be y 203.62, not ICD-01's 203
-  (T-0189)**; end cap 82 mm; widths 634 / 850 / 1,066. Numbering by column: trays 10, 11, 12; station 7 over bay 1.
+  (T-0189)**; end cap 82 mm; widths 634 / 850 / 1,066. Numbering by column: trays 10, 11, 12; station 7 over bay 1, **now in the twin, ICD-01, `machine.cfg` and the service (T-0177); `[stepper_x]` has `rotation_distance` 62.61 and `position_max` 880 (T-0169).**
 - **The bases (T-0089, `lanes/mech/base_layout.py`):** everything fits at 70 mm; Pi on a shelf at (60, 98) in base 1;
   board in base 2 on four posts at its outer holes (T-0159, ICD-02 section 7). Not drawn: T-0183 (after T-0187).
 - **Electrical (ICD-02, ADR-0005 Amendment 1, ADR-0019):** trays Pi GPIO 17 / 27 / 22; wall end `^!PA1`; cover loop
-  `^PA0`; **pin file `simulation/klipper/config/mcu-skr-mini-e3-v3.cfg` held to ICD-02 section 2 by `check_pins.py` (T-0099; aliases `COVER`, `WALL_END`, `LIGHTS=PC7`; a new pin needs an ICD-02 row first)**; wires W01 to W23 in section 8; one 4 A fuse; the switch wires are soldered, nothing else; **eight wiring
-  points open (T-0194)**; stale lines 133, 141, 170 (T-0179). Lift `run_current` is 0.31 in the pin file, which Klipper sets as 0.306 A; 0.337 A proposed (T-0159): one number by T-0179 and T-0201.
+  `^PA0`; **pin file `simulation/klipper/config/mcu-skr-mini-e3-v3.cfg` held to ICD-02 section 2 by `check_pins.py` (T-0099; aliases `COVER`, `WALL_END`, `LIGHTS=PC7`; a new pin needs an ICD-02 row first)**; wires W01 to W23 in section 8; one 4 A fuse; the switch wires are soldered, nothing else; **nine wiring
+  points open (T-0194; the ninth: the wall-end switch wired normally closed)**; track `run_current` is 0.8 A in the pin file against ICD-02 section 8's 1.0 A and old motor name (T-0179); stale lines 133, 141, 170 (T-0179). Lift `run_current` is 0.31 in the pin file, which Klipper sets as 0.306 A; 0.337 A proposed (T-0159): one number by T-0179 and T-0201.
 - **Pick head (T-0060):** cage, sprung plunger, mount plate, peel posts on x; 27 g.
-- **Photo station (ADR-0013 Amendment 1, T-0088):** pocket 19 over bay 1 (the twin's layout); card photographed at
+- **Photo station (ADR-0013 Amendment 1, T-0088):** the station over bay 1 (id 7 by column; "19" is the old id and ICD-06 line 53 still says it: T-0227); card photographed at
   travel height Z 142.8, lens Z 30.0, 112.8 mm, 30.7 px/mm; crossed polarisers `[assumed]` until B-001; strips at
   ±29.9 mm; storage 17 / 29 / 41; no time added. **Background (ICD-06 section 1a, T-0108):** matte mid-grey, median
   110 to 170, at most 1 mm of anything else at the card's edge: **the ADR leaves 2.6 × 3.4 mm of pick head there;
@@ -83,12 +83,12 @@ Each line points at where the figures live; read that file, do not copy figures 
   one generated page, O-003: `human/orders/order-03-one-order.md` (T-0120); never edit it by hand.** **Today: OP-13
   met (emptily), OP-14 partly, OP-1 to OP-12 unmet** (OP-6, OP-8 and OP-10 closer).
 - **Firmware:** `CAL_TOUCH` and `SET_LEVEL_OFFSET` are in the macros and ICD-03 (T-0128; DX ±36, DY ±48.5, DZ −2.0 to +0.9);
-  **ICD-03 section 6 (b)'s opposite-wall centring cannot run (T-0210).** Stock Klipper and Moonraker; any fault switches everything off and needs `HOME`; versions pinned in
+  **ICD-03 section 6 (b)'s opposite-wall centring cannot run (T-0210).** **`MEASURE_WALL` (T-0169): a stepped search on stock Klipper, 12 / 27 / 42 s at 2 / 3 / 4 columns, faults `E_WALL_COUNT`; the cover loop opening gives `E_COVER_OPEN` and un-homes. Before a count the macros allow the two-column starter only and the count creeps at 40 mm/s between windows (T-0223, merged: 12 / 31 / 50 s; see "What happened this run" for what is left). Pocket arrival is from either side, 0.94 mm against ±0.75: T-0224.** Stock Klipper and Moonraker; any fault switches everything off and needs `HOME`; versions pinned in
   `release/firmware/versions.env`. **`release/firmware/install.sh` (T-0158): pinned Klipper and Moonraker, Moonraker on
   127.0.0.1 with no key, no web interface, config rewritten from `simulation/klipper/config/`; CI job `fw-pi-install` runs it
   twice on arm64 Debian 13 and homes through Moonraker. Not on the Pi OS image (T-0213); no index or guide pages yet
   (T-0212); the service's install script is app's (proposed).**
-- **Service:** `pytest software` 191. A `name_only` reading is filed under its best guess and queued (T-0085); an
+- **Service:** `pytest software` 227. **It counts the columns after the start-up `HOME` and when the covers close, keeps pocket ids stable when a column is added, counts capacity on ready columns only, and holds columns beyond a removed one suspect (T-0170, `STATE_MACHINE.md` section 11); calibration is a stand-in that does nothing, a column found at start-up stays `uncalibrated`, and `ask_which` is lost on restart (T-0226).** A `name_only` reading is filed under its best guess and queued (T-0085); an
   exact reading is not yet matched against its candidates (T-0193). **ICD-04 (T-0150) names more than the service does: no stop path (`stopped`), no retrieved-tray states, no cover-loop read, no write-off rows (proposed; T-0184 amended).** `Machine.retrieve` chooses every move from the
   catalog as it stands (T-0174, `STATE_MACHINE.md` section 8). The service fakes shutdowns (T-0184).
 - **Recognition:** full index built in CI (T-0074): 102,848 faces, 0 of 1,200 confident and wrong, 53.0 % to review
@@ -100,33 +100,31 @@ Each line points at where the figures live; read that file, do not copy figures 
   (40 % with glare off); tilt ±6° costs 12 points; all `[computed from assumed]` on a 3,478-face sample and the
   ADR-0006 station, not ADR-0013 Amendment 1's. The job passes on a cache miss and without `pipefail` (T-0221).**
 - **Pass thresholds** (`lanes/qa/thresholds.md`, all `[assumed]`). Simulation is evidence for logic and geometry,
-  never contact. Judgment calls C-01 to C-598 are in `human/REVIEW.md`.
+  never contact. Judgment calls up to C-841 are in `human/REVIEW.md`.
 - **Guides (T-0115, T-0116):** step format fixed in `release/guide/STYLE.md` (Do is one sentence of 25 words, optional
   Way round, pictures named not embedded); the reader solders and taps M2, never cuts metal; delivered as CI-built
   web pages with a copy on the Pi (nothing built yet; demo, proposed). `ASSEMBLY.md` still names `bin_key` (T-0206).
 
 ## Built and checked
 
-- **Blueprint:** 148 instances (T-0187: the base joint; `bin_key` gone); the three stand pieces are `not_machine_parts`. **Demo inventory (T-0134): 55 bought parts, 22 runs, 21 models, 11 conflicts; every drawn bought part has its `bom_id`; `known_conflicts[3]` and `w-track-motor` are stale (T-0218).** **`demo/cad_positions.json` carries a
-  false "display_cable in the beam band" line (T-0145).** A PR that moves a cad part must run
-  `python3 demo/cad_sync.py`. Page tests: 57 in `demo/tests`; **CI runs them with a browser
+- **Blueprint:** 148 instances (T-0187: the base joint; `bin_key` gone); the three stand pieces are `not_machine_parts`. **Demo inventory (T-0134): 55 bought parts, 22 runs, 21 models, 11 conflicts; every drawn bought part has its `bom_id`; `known_conflicts[3]` and `w-track-motor` are stale (T-0218).** **The screen is in the blueprint (T-0145); T-0182 added `bin_plug` ×3 and removed the `tray_seated_switch` placeholder (re-read the instance count from `demo/blueprint.json`).** A PR that moves a cad part must run
+  `python3 demo/cad_sync.py`. Page tests: 62 in `demo/tests`; **CI runs them with a browser
   (`DEMO_BROWSER_REQUIRED=1`): run them so before pushing** (`npm ci --prefix demo` first). Never commit PNGs.
 - **Collision sweep (T-0135):** moving bodies are read from `cad/assembly.build()` plus the riding parts of
   `demo/components.json` (63 boxes and a held card); obstacles are every static instance, placeholder and fixed
-  component (115); 5,663 moves, 156 s, job 4 min 44 s (timeout 8). **`ACCEPTED` in `simulation/blueprint/collide.py`
-  lists seven known conflicts with owner tasks (T-0151: `track_belt`, `track_idler`, `lift-nut` against `tower1`;
-  T-0182: three `tray-switch-*` under a held card; T-0183: `base_umbilical`). The job fails on any other conflict
+  component (115); 5,669 moves, about 156 s, job 4 min 44 s (timeout 8). **`ACCEPTED` in `simulation/blueprint/collide.py`
+  lists four known conflicts with owner tasks (T-0151: `track_belt`, `track_idler`, `lift-nut` against `tower1`;
+  T-0183: `base_umbilical`; the three tray-switch lines went with T-0182). The job fails on any other conflict
   AND on a listed one that stops happening: whoever removes or moves the part deletes its line in the same pull
   request.** `LIFT_TRIP` 1.199 from `machine.cfg` and `home_overtravel.py`. Gaps: a riding component left out of
   `moving()` fails no test; `collide.json` has no counts for OP-6 (T-0222). Wires and tubes are not swept.
-- **End-to-end suite:** 35 passed, 0 xfailed; 31 command streams, all accepted by Klipper in CI; 10 of 10
+- **End-to-end suite:** 97 passed at two, three and four columns (T-0177), 0 xfailed; `COVERAGE.md` 62 of 97; 31 command streams at three columns, all accepted by Klipper in CI (the other widths replay with `variable_cols` rewritten); every stream starts `HOME` then `MEASURE_WALL`, which the stream writes as `; not sent` plus a `_SIM_WALL` shim (T-0170); 10 of 10
   twelve-card lists delivered `[computed from assumed]`. Workflow and check-run `sim e2e` (builds Klipper), also in
   `sim pi parity`. A new firmware parameter must be read as `params.X` in its macro or the replay calls it unknown.
-  `test_macros.py` (26 checks) crashes on any pump-on track move forward of the rule line. `sim-klipper` and `fw-board` re-run on ICD-02 edits.
+  `test_macros.py` (twin and klipper suites together: 666 passed) crashes on any pump-on track move forward of the rule line. `sim-klipper` and `fw-board` re-run on ICD-02 edits.
   `test_thresholds.py` pins TH-P2, TH-P3, TH-H2 and the stop target to `thresholds.md`'s wording.
-- **Twin:** 542 pass, 0 xfail. **`as_built.py` builds bins with shift, turn and scale errors; `cal_touch`, `set_level_offset`; `calibrate.Job` holds 0.5 mm over 11 cases at the mildest magnitudes only (T-0131; 0.66 mm at touch sd 0.100: T-0216). It reads `pocket_study.py` and `pick_head.py` constants by name.** `fail_next(command, error)` injects any ICD-03 error; `shutdown()`,
-  `emergency_stop()`, `firmware_restart()` and a `state` (T-0100). `Twin()` is still the MVP numbered by row
-  (T-0177). `RACK_BACKLASH_MM` 0.25 and `ENCLOSURE_ENDCAP_MM` 50 are behind Amendment 1. `test_icd.py` reads ICD-01
+- **Twin:** 616 pass at T-0177's head, 0 xfail. **`Twin()` numbers by column by default; `Wall(n, "row")` is kept for five tests. `RACK_BACKLASH_MM` 0.45 (0.20 and 0.70 counted); `seam_shift_mm` moves every pocket beyond a joint; at ±0.45 mm a joint `[assumed]` calibration stops on 5 to 18 of 24 four-column walls (no test yet: T-0216).** **`as_built.py` builds bins with shift, turn and scale errors; `cal_touch`, `set_level_offset`; `calibrate.Job` holds 0.5 mm over 11 cases at the mildest magnitudes only (T-0131; 0.66 mm at touch sd 0.100: T-0216). It reads `pocket_study.py` and `pick_head.py` constants by name.** `fail_next(command, error)` injects any ICD-03 error; `shutdown()`,
+  `emergency_stop()`, `firmware_restart()` and a `state` (T-0100). `ENCLOSURE_ENDCAP_MM` 50 is behind Amendment 1 (82: T-0191). `test_icd.py` reads ICD-01
   and ICD-03: change document and twin together.
 - **BOM register: 58 rows.** Columns `use` (machine / bench only / owned) and `required`
   (yes / if-not-owned / optional / owned). **Every bought row is `order: O-003`; owned rows are `none` (T-0120). A new
@@ -136,11 +134,10 @@ Each line points at where the figures live; read that file, do not copy figures 
   lines, $631.38; 22 lines in `UNPRICED`** (T-0204 wiring, T-0205 the rest; T-0214 sellers). `python3 lanes/bom/build_bom.py
   --changes <ref> [to]` prints lines added, dropped and changed with totals: the synthesizer uses it for
   `human/REVIEW.md` section 3. `bom-prices.yml` reads seller pages in CI; Zoro, StepperOnline and DigiKey refuse it.
-- **Order point (T-0138):** `python3 meta/order_point.py` prints OP-1 to OP-14 (today 1 met, 9 not met, 4 by hand;
+- **Order point (T-0138):** `python3 meta/order_point.py` prints OP-1 to OP-14 (today 1 met (OP-13, emptily), 9 not met, 4 by hand;
   exit 0 until G2 is ticked); the `order point` workflow (dispatch only) points `op/<sha12>` at a commit and
   dispatches nine gate workflows there: **keep `workflow_dispatch:` in `board`, `demo`, `sim-twin`, `sim-klipper`,
-  `sim-e2e`, `service`, `vision-real`, `fw-board`, `fw-pi-install`.** **OP-3, OP-4, OP-5, OP-6, OP-8 and OP-13 can read
-  `met` wrongly (T-0215, in progress): the synthesizer declares nothing from the script until it merges. OP-6's printed reason is stale since T-0135 (it tests an import); OP-6 stays unmet while `ACCEPTED` is not empty (C-713).** OP-7 reads
+  `sim-e2e`, `service`, `vision-real`, `fw-board`, `fw-pi-install`.** **Every line fails closed and `board` runs the script's `--test` (T-0215); the proving run with the merged script is T-0225. OP-8 read literally lists 43 machine rows with no instance (T-0220). OP-6's printed reason is stale since T-0135 (it tests an import); OP-6 stays unmet while `ACCEPTED` is not empty (C-713).** OP-7 reads
   the task IDs in `human/REVIEW.md` section 0's O-n table.
 - **`release checks` (T-0114, T-0138; every pull request, not yet required: T-0220):** `lanes/qa/release_checks.py` fails on more
   than 16 `[assumed]` tags under `release/`, more than 1 unknown part ID (S-019), or a task at review or done without
@@ -152,34 +149,56 @@ Each line points at where the figures live; read that file, do not copy figures 
 
 ## What happened this run
 
-- Two PRs reviewed, each by a fresh reviewer session; both merged with required checks green. **#239 (T-0135) was
-  red on its merge with `main`** (six spring exceptions T-0134 had made stale): the synthesizer merged `main` into
-  its branch, dropped them, and merged at 38f5f22 once green (C-710). Its amendment point on `not_machine_parts`
-  was not done: T-0218 (amended). Every defect: `sync/runs/R-20261209-1642-synth.md`.
-- New tasks **T-0221 (vision)** and **T-0222 (demo)**; amendments to T-0151, T-0182, T-0183, T-0218. Calls C-694
-  to C-714. No gate ticked. Parts lists unchanged.
+- Five PRs merged, one closed as rework, each reviewed by a fresh reviewer session; required checks green at merge.
+- **T-0223 (fw, the end-cap defect):** an unmeasured wall is held to the two-column starter (`wall_min`), the count
+  is forgotten at start-up, firmware restart and loop-open (not on every `HOME`), `MEASURE_WALL` runs between
+  windows at 40 mm/s and returns by `HOME` after no trip; **12 / 31 / 50 s** now. `refuse.gcode` 29 refusals;
+  `test_macros.py` 52 checks. The synthesizer added a counted wall to `printer-timing.cfg` (batch Klipper cannot
+  count) and merged `main` in. **Left:** four firmware-restart streams are in `replay.py` `KNOWN` until the service
+  counts again (**T-0233, app, priority 1**); a dead switch reading open still pushes stalled about 40 s at up to
+  40 mm/s; `_WALL_VERDICT` accepts a striker 10 mm short while moves run to 436 / 652 / 868 (fw, proposed); the
+  twin does not hold the starter (sim, proposed).
+- **T-0180 (mech):** wall-end switch behind the track motor; the cap carries a printed leaf and a hard stop 2.5 mm
+  past the trip (trip at X 438 / 654 / 870; stop 440.5 / 656.5 / 872.5, inside `position_max` 880); stopping room
+  0.98 mm against fw's 0.5 mm step; cap stays 82; ICD-01 section 5 is the one statement of 275 and the overhang;
+  ADR-0027 Amendment 2 (Proposed); follower load 1.93 to 3.14 N. Not drawn (cad, proposed).
+- **T-0178 (elec):** cover sensor Littelfuse 59010, 2N+2 a wall (8 at three columns), in one loop on `^PA0` through
+  N+1 contact pairs; ICD-02 section 6 rewritten, ADR-0005 Amendment 2; `lanes/elec/scripts/cover_sensor.py` (not
+  in CI). Release distance unpublished, `[assumed]`. Rows for bom: **T-0232**. Seats: cad, proposed.
+- **T-0210 (fw):** ICD-03 section 6 (b) rewritten (one Y wall a pocket, X walls in the first and last columns, levels
+  before floors; 360 touches, 12 min, 0.29 mm p95 `[computed from assumed]`); `max_offset` ±3.0 kept, so bins must
+  sit within ±2.5 mm, ±0.3°; HOME's first approach 18 mm/s; `CAL_TOUCH` refuses the camera bay.
+- **T-0148 (demo):** `pictures` is read-only with a separate `pictures-publish`; the handover is bounded in
+  `demo/diff.py`; actions pinned by commit in `demo.yml` and `cad.yml`.
+- **T-0151 (demo), rework:** the D2F sheet's "(10.8)" is hole centre to lever tip; room to stay untripped is
+  OP − 5.0 (1.8 nominal, 0.3 to 3.3). With the read body, `bin_shell` fails ("the bin and the switch share volume"):
+  the rework re-seats T-0182's pocket. `ACCEPTED` stays at four entries on `main` until it merges (then two).
+- New tasks **T-0232 (bom), T-0233 (app, priority 1), T-0234 (qa)**; T-0228 amended; T-0151 has a Rework section.
+  Calls C-798 to C-841. No gate ticked. Parts lists unchanged (`--changes 8f7bc72`: no change).
+- Not done this run: the lane report notes in `RECORD.md` were not refreshed by the synthesizer (mech, elec and
+  fw tasks wrote their own); `human/REVIEW.md` sections 1 and 2's table were not rewritten.
 
 ## Ready queue
 
 | Lane | Ready |
 | --- | --- |
-| app | T-0170, T-0184, T-0193, **T-0219** |
-| bom | T-0204. Waiting: T-0205 (on T-0204), T-0214 (on T-0204, T-0205) |
-| cad | T-0183, T-0188, T-0197, T-0202; **T-0182 in progress (#242)**. Waiting: T-0190 (on T-0189), T-0191, T-0192 (fable), **T-0217** (on T-0208) |
-| demo | T-0145, T-0148, T-0151, T-0218, **T-0222**. Waiting: T-0152, T-0171 (on T-0192) |
-| docs | T-0206, T-0162. Waiting: T-0207 (on T-0206), T-0172 (on T-0192) |
-| elec | T-0178, T-0194. Waiting: T-0179 (on T-0178) |
-| fw | T-0169, T-0210, T-0213, **T-0212 (now ready)**. Waiting: T-0201 (on T-0169) |
-| mech | T-0180, T-0186, T-0189, T-0198. Waiting: T-0203 (on T-0180) |
-| qa | T-0146, T-0161; **T-0215 (priority 1) in progress (#243)** |
-| sim | **T-0177 (fable)**, T-0130, T-0195, **T-0216**. Waiting: T-0196 (on T-0177) |
-| sys | T-0173, T-0199, T-0200, **T-0220** |
-| vision | **T-0208 (fable)**, T-0185, **T-0221**; T-0181 in progress (#244) |
+| app | **T-0233 (priority 1)**, T-0184, T-0193, T-0219, T-0226 (five: T-0233 closes T-0223's gap) |
+| bom | T-0204, T-0231, **T-0232**. Waiting: T-0205 (on T-0204), T-0214 |
+| cad | T-0183, T-0188, T-0197, T-0202. Waiting: T-0190 (on T-0189), T-0191, T-0192 (fable), T-0217 (on T-0208) |
+| demo | **T-0151 (rework, picked first)**, T-0218, T-0222. Waiting: T-0152, T-0171 (on T-0192) |
+| docs | T-0206, T-0162, T-0227. Waiting: T-0207 (on T-0206), T-0172 (on T-0192) |
+| elec | T-0194, **T-0179** (was waiting on T-0178) |
+| fw | T-0201, T-0212, T-0213, **T-0224** (was waiting on T-0223) |
+| mech | T-0186, T-0189, T-0198, **T-0203** (was waiting on T-0180). Waiting: T-0228 (on T-0151) |
+| qa | T-0225, T-0230, **T-0234** |
+| sim | T-0195, T-0216, T-0130, T-0196. Waiting: T-0229 (on T-0224) |
+| sys | T-0173, T-0199, T-0200, T-0220 |
+| vision | T-0208 (fable; **orphan #256, resume**), T-0185, T-0221 |
 
 `lock.py capacity` is the live view.
 
 Lanes at 4 or more ready: **create no task there until they drain.** Proposals not yet tasks are the lines marked
-(proposed) in each lane's `INBOX.md`; the largest: **app: the app shell against a fake ICD-04 server; the service's stop path, retrieved-tray states and cover-loop read; a calibration job ported from `simulation/twin/calibrate.Job`; vision: the monthly gated refresh (after T-0185); demo: cable chains as rolling loops; sim: level offsets before floor touches, and `verify`; qa: a TH row for calibration, park-and-resume measured after two weeks** (all from the run before); **sim: the synthetic camera as a `Station` at ADR-0013 Amendment 1 (after T-0208), then vision's "station as amended" row; demo: sweep the wire and tube runs (after T-0179, T-0194); mech: ±2° held-card tilt as the head's target (from this run)**; **app: `release/software/install.sh`, run after the firmware's, tested in the `fw-pi-install` kind of container (from T-0158)**; fw + sim drop `TRAY_RELEASE` / `tray_release` / `TRAY_POP_MM` and
+(proposed) in each lane's `INBOX.md`; the largest: **from R-20261210-1249: cad: the cover-sensor seats and wire channels (T-0178), the cap's leaf, stop face, switch web and bumper (T-0180); fw: cap `x_max` by `wall_travel` or narrow the count's short side, lower X current or StallGuard during `MEASURE_WALL`, a shared measured-wall shim for batch timing, the DZ limits in `calibration_sim.py`; sim: the twin holds the starter until `measure_wall`, `calibrate.py` in line with ICD-03 section 6 (b); sys: pin actions by commit in the write-token workflows; demo: nested markers in `bound_text`, a `dependabot.yml`; mech: fit the lift nut (25 mm `[assumed]` in 23.84 mm of room), state the bin placement tolerance. From the run before: fw: `rig.cfg` and the 500-cycle script for B-002 stage 2, `firmware.bin` as a durable release asset, a batch-Klipper stall after a full no-trip search; sim: a TwinCamera failure switch with a `sensor_failed` scenario; app: read the cover loop's edges, the planner reads the wall from the catalog; mech + sim: split a joint's error into base gap and tooth spacing in ICD-01 section 6; demo: attention prompts on the glass; cad: a B-003 coupon for the M3 thread-forming screw; elec: the fuse soak at first build. Earlier: app: the app shell against a fake ICD-04 server; the service's stop path, retrieved-tray states and cover-loop read; a calibration job ported from `simulation/twin/calibrate.Job`; vision: the monthly gated refresh (after T-0185); demo: cable chains as rolling loops; sim: level offsets before floor touches, and `verify`; qa: a TH row for calibration, park-and-resume measured after two weeks** (all from the run before); **sim: the synthetic camera as a `Station` at ADR-0013 Amendment 1 (after T-0208), then vision's "station as amended" row; demo: sweep the wire and tube runs (after T-0179, T-0194); mech: ±2° held-card tilt as the head's target (from this run)**; **app: `release/software/install.sh`, run after the firmware's, tested in the `fw-pi-install` kind of container (from T-0158)**; fw + sim drop `TRAY_RELEASE` / `tray_release` / `TRAY_POP_MM` and
 ICD-03 lines 43 and 116 in one PR; app: a deck pull that digs once per pocket, ADR-0008 to three tray bits; qa: TH-Y7
 restated, B-006; fw: calibrating the end columns' outer walls with peel posts fitted, with ICD-03 section 6; app: the review
 screen, park and calibration jobs; bom: a pre-wired switch; sim: `CameraEye` passing name_only, `spread` and
@@ -191,7 +210,7 @@ mech: pressing the 3 mm pins, a drill guide for the M2 holes.
 
 ## Waiting on the physical world (nothing else waits)
 
-- **Runnable now, nothing to buy: B-003, B-004, B-005** (B-001 to B-005 all `Status: requested`; B-006 reserved, not written; proposed for B-002: four wiring checks and the head's switch setting, T-0161). B-001 and B-002 need bought parts; Tyler orders once, at
+- **Runnable now, nothing to buy: B-003, B-004, B-005** (B-001 to B-005 all `Status: requested`; B-006 is being written by T-0230; B-002 gained the pump, polarity and firmware checks (T-0161) and three rail readings (T-0146); B-001 gained Part C, the screen's load (T-0146)). B-001 and B-002 need bought parts; Tyler orders once, at
   the order point. **Never show an order as "awaiting approval"**: `human/REVIEW.md` section 3 lists what changed
   in the parts lists since the last run (compare `release/bom/bom.csv` and `human/orders/` with the previous
   synthesizer's merge commit) and the unmet OP lines.
@@ -211,19 +230,21 @@ mech: pressing the 3 mm pins, a drill guide for the M2 holes.
   twin's `calibrate.py` (runs; the one to write up). `machine.cfg` lets `GOTO_STATION` and `TRAY_RELEASE` follow a
   `CAL_TOUCH` and accepts one at grid position 1; ICD-03 and the twin differ on each. `max_offset` ±3.0 is tight.
 - **ICD-04 against the rest (T-0219):** `covers.closed` ignores that ICD-02's loop also opens at a column joint or the
-  end cap; intake `rejected` against ICD-06's `none`; `busy` is per cycle in `pickplace.py`. T-0170 edits ICD-04 too. T-0181 and T-0208 both edit ICD-06; T-0169 and T-0210 both edit `machine.cfg` and ICD-03.
+  end cap; intake `rejected` against ICD-06's `none`; `busy` is per cycle in `pickplace.py`. After T-0170 ICD-04 still names more than the service does (`add_column`, `column_missing`, `wall_changing`, `not_connected` have no API layer; cover-loop edges unread).
 - **The lift near home: T-0129 (fw, merged) set the figures; T-0198 (mech) takes them into ICD-01** and confirms the two
   mech values fw assumed. `collide.py` uses fw's figures now (T-0135).
-- **The bench pages still name O-001 and O-002**, and B-001 part A describes the old 110 mm stand (both T-0161).
 - **The reach as drawn against Amendment 3 (T-0203):** three points differ; lift plate through the cart plate envelope at the lowest pick; `[stepper_y] rotation_distance` is 40, needs 32 (T-0201); P-012 claimed by the mast cap and by ADR-0012's shell pieces (T-0202).
 - **`check_pins.py` does not tie a name to its function** (swapped `PUMP`/`LIGHTS` passes) until T-0201.
-- **Wall-end switch and striker have no place (T-0180);** two give rules; follower load without the track motor.
-- **T-0182 (#242, in progress) will hit the sweep's stale-exception guard** if it moves or removes the tray switches without deleting their three `ACCEPTED` lines (amended on `main`; the job's failure names the line). `press()` in `collide.py` still sweeps a 1.5 mm tray-release press (T-0222).
+- **Wall-end switch and striker are placed (T-0180, merged) but not drawn** (cad, proposed); losing values remain in `cad/parts/mast_cap.py:5`, `lanes/sys/RECORD.md:200`, ADR-0025 line 106, ADR-0015 lines 42 and 50 (T-0200).
+- `press()` in `collide.py` still sweeps a 1.5 mm tray-release press (T-0222).
 - **`simulation/camera` is behind ADR-0013 Amendment 1** (110 mm, old strips, no polarisers): every camera figure of T-0042 and T-0160 is for the old station (sim, proposed, after T-0208). A change under `simulation/camera/` now runs all of `vision real` (about 12 min).
-- **Tray pop is gone but still in** the twin, `machine.cfg:380`, ICD-03 lines 43 and 116 and `demo/build.py`
-  183-185, 1118-1120: remove in one fw + sim PR, the demo with T-0182.
-- **Two numberings until T-0177:** twin default, service fixtures and `machine.cfg` use rows. T-0177, T-0169
-  and T-0128 touch the same twin, ICD-03 and `machine.cfg`: build on what has merged.
+- **Tray pop is gone from the drawing and the page (T-0182) but still in** the twin, `machine.cfg`, ICD-03 lines 43 and 116 and one `tray_release` label in `demo/template.html` (T-0218): remove in one fw + sim PR.
+- **One numbering now (T-0177); old ids remain** in ICD-03 line 193, ICD-06 line 53, the interfaces README, ADR-0005 / 0013 / 0016, B-001, TH-H4 and `lanes/fw/calibration_sim.py:46` (T-0227).
+- **The cart and the end cap after T-0223:** no travel-speed contact; a dead switch reading open still stalls on the stop about 40 s; a striker over about 2 mm short is accepted (fw, proposed); the service does not count after a mid-cycle firmware restart (T-0233); elec's normally-closed wiring is T-0194.
+- **Calibration against joints:** `max_offset` ±3.0 against up to 1.8 mm of joints at four columns; stops on 5 to 18 of 24 walls at ±0.45 `[assumed]` (T-0210, T-0216, T-0226, B-006 by T-0230). Mech has not said whether a base sits off with its rack or only the teeth are off; that decides small against large.
+- **Wall count, three statements:** the firmware's `_CC.wall_columns`, the service's own count from travel, the twin's formula; a test holds the service to the twin only. Twin clock 13 / 20 / 26 s against the firmware's 12 / 27 / 42 s (T-0229). `_GOTO`'s id bound uses `c.cols`, so a measured four-column wall still needs `cols` rewritten (T-0224).
+- **T-0223, T-0224, T-0210 and T-0201 all edit `machine.cfg` and ICD-03;** T-0224 also edits the twin and `TIMES.md`.
+- **Z home lever:** the D2F as read needs about 4 mm of room over its case and has 1.9 (T-0228, amended; waits on T-0151's rework). **The tray switch pocket (T-0182) does not fit the D2F as read** (T-0151 rework).
 - **The head (T-0060, merged):** posts break ICD-03 section 6's 5 mm rule at the end columns' outer walls (fw,
   proposed); the carriage hole pattern is `[assumed]` and T-0168 did not confirm it (T-0202);
   mech's sections 11 and 13 still use 150 g.
@@ -232,10 +253,11 @@ mech: pressing the 3 mm pins, a drill guide for the M2 holes.
   the trays (T-0182), the bases (T-0183), the screen's text (T-0145), the photo station, the head's bought parts.
 - **`sim pi parity` and `sim e2e` run only on their path filters:** not required checks; "green at one commit" needs
   the `order point` workflow (T-0138; T-0215 proves it on `main`). The `solidcraft` workflow is not a required check either.
+- **`fw-pi-install` is flaky:** failed on `main` at 99be6f6, and again on #257's head b8e7949 (Moonraker asked `/printer/info` while Klippy was restarting: 503, connection reset); a re-run decided it. fw takes it with T-0213.
 - Agent sessions cannot reach third-party GitHub, Scryfall, the Pages API or some vendors; **CI can** (ladder
   rung 2). `cad/build.py` takes about 4 minutes; pin build123d 0.13.0.
 - **Numbers:** next free ADR-0029. Next bench request B-006 (reserved). Next task
-  **T-0223**. Next call **C-715** (workers: do not number calls). Next `S-` ID **S-060** (S-042 reserved for the cover
+  **T-0235**. Next call **C-842** (workers: do not number calls). Next `S-` ID **S-060** (S-042 reserved for the cover
   sensor), `F-` **F-007**, `P-` P-012, risk RK-34. **Two runs took the same S- IDs this run: take IDs last, just before
   release, and check open pull requests.**
 - **Run ids now carry the task id** (`pick` prints it); use it for the run log, `claimed_by` and the finding.
@@ -245,5 +267,6 @@ mech: pressing the 3 mm pins, a drill guide for the M2 holes.
   under `.claude/`**); check `git branch --show-current` before committing. `blueprint-diff` is not required (C-328).
 
 ## Lane reports
-All twelve at Proposed, none ticked by Tyler, none complete. Notes this run: demo, vision.
+All twelve at Proposed, none ticked by Tyler, none complete. Notes this run: mech and elec, by their own tasks (T-0180 added a headline-table row for the wall-end switch and stop; no headline figure changed).
+A task set `done` before its pull request is on the branch fails `release checks` (seen this run).
 No headline changed. No headline changed in a ticked report (none is ticked).

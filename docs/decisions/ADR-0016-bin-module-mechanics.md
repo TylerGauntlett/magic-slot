@@ -37,6 +37,11 @@ cap; and the whole of **"Growing the wall"** below ("A level" is out of scope, "
 section 3). Unchanged: the tower, the fixed beam, the mast, the follower, the tower's sockets, the tower and cap
 widths, the trays, Amendment 1.
 
+**Restated 2026-12-10 (T-0180).** The cap is 82 mm (ADR-0027 Amendments 1 and 2), not 50, so the MVP is 850 × 247 ×
+275 mm; the overhang toward the cap is 107.0 mm in the base and 62.7 above it, stated once in ICD-01 section 5; the
+follower carries 1.93 to 3.14 N as built (B2); Amendment 2's 0.016 mm cup give is for the one 800 mm rail, and as
+built (rail pieces on joint frames) it is 0.014 mm. Figures below are left as they were found, each with a pointer.
+
 ## Decision in one paragraph
 
 The 50 mm corridor stays, but it holds only the **mast**. A rigid arm cannot retract into it and a held card cannot
@@ -108,8 +113,8 @@ overhangs both ends of the bins. That is why there are end modules, whatever els
 | Quantity | Value | Working |
 | --- | --- | --- |
 | Lift tower width | 120 mm | well centre 37 mm left of the first bin (card edge 5.2 mm from the bin's side) + 76.8 + 2 + 3 shell = 118.8 |
-| End cap width | 50 mm | 76.8 − 36 + 2 + 3 = 45.8 |
-| MVP outside | **818 × 247 × 273 mm** (was 244, Amendment 1) | 120 + 3 × 216 + 50; 3 + 194 + 47 + 3; 70 base + 2 × 100 + 3 lid |
+| End cap width | 50 mm (**82 mm since ADR-0027 Amendment 1, confirmed by its Amendment 2**: the track motor rides the cart 107.0 mm toward the cap) | 76.8 − 36 + 2 + 3 = 45.8 |
+| MVP outside | **818 × 247 × 273 mm** (was 244, Amendment 1). **Now 850 × 247 × 275 (T-0180): the 82 mm cap (ADR-0027 Amendment 1) and the 5 mm lid (ADR-0018 Amendment 1); ICD-01 section 5 is the one statement** | 120 + 3 × 216 + 50; 3 + 194 + 47 + 3; 70 base + 2 × 100 + 3 lid (now + 82 cap, + 5 lid) |
 | Track travel | 649 mm (was 576) | well centre to last column centre |
 | Track rail | 714 mm under the cart; 812 mm available inside the shell | an **800 mm** rail (Amendment 2; was "a 750 mm rail", drawn 808 by T-0121) |
 
@@ -245,7 +250,7 @@ above disagree, the amendment holds; the numbers above are corrected in place an
 
 | Was | Is | Why |
 | --- | --- | --- |
-| Outside depth 244 mm | **247 mm** = 3 front wall + 194 pockets + 47 corridor + 3 back panel. MVP outside 818 × 247 × 273 mm; tower and cap segments 247 deep | The first sum left out the front wall. The back panel stands inside the 50 mm, so the corridor is 47 mm clear, as every stack-up above already assumed |
+| Outside depth 244 mm | **247 mm** = 3 front wall + 194 pockets + 47 corridor + 3 back panel. MVP outside 818 × 247 × 273 mm (now 850 × 247 × 275: ICD-01 section 5); tower and cap segments 247 deep | The first sum left out the front wall. The back panel stands inside the 50 mm, so the corridor is 47 mm clear, as every stack-up above already assumed |
 | "Y from the bin's front face (0)" | Y = 0 is the front of the pocket block. The outside front face is at −3, the back panel's inner face at 241, the outside back at 244 | Pocket positions are unchanged |
 | Bin sides "open above the pocket walls over the full depth" | Open **behind a 16 mm front lintel**: each bin keeps a hollow beam behind its front wall, from 45.1 mm above its underside to its top | It is the only place a bin can touch the one above (A2) |
 | (not stated) | **Head and beam stay behind y = 18.5 mm** at every height; nothing on the head may pass under a lintel | 2.5 mm behind the lintel's back. Binds T-0055 (beam) and T-0060 (head) |
@@ -352,7 +357,7 @@ tipping front to back, and the head moving along the beam, or pressing on a stac
 | --- | --- | --- |
 | Mast top free (nothing in the top rail) | **0.065 mm**, against the 0.030 mm asked of a touch (TH-H2). 0.014 mm of it is the column itself bending, so no wheel however stiff brings it under half of TH-H2 | [derived]; wheel stiffness 1,000 N/mm `[assumed]`, on no page |
 | The same with 0.05 mm of play at one wheel row | 0.29 mm more, and not repeatable | [derived] |
-| Mast top held by the follower in the top rail | **0.016 mm**, 4.0 times less, and the same at every visit to a pocket, so calibration by touch takes it out; of it, **0.001 mm** is scatter (0.1 N spread in the cup spring's trip force `[assumed]`) | [derived] on the drawn 202.6 mm lever (T-0147, restated by T-0164); rail second moment 6,531 mm⁴ `[verified, finding T-0077]`, supports 772 mm apart |
+| Mast top held by the follower in the top rail | **0.016 mm**, 4.0 times less, and the same at every visit to a pocket, so calibration by touch takes it out; of it, **0.001 mm** is scatter (0.1 N spread in the cup spring's trip force `[assumed]`) | [derived] on the drawn 202.6 mm lever (T-0147, restated by T-0164); rail second moment 6,531 mm⁴ `[verified, finding T-0077]`, supports 772 mm apart. **This is the one 800 mm rail, which ADR-0027 replaces with pieces on joint frames: as built the repeatable part is 0.014 mm and the scatter 0.001 mm (ADR-0027 Amendment 2, `section_check.py` "0027 top rail on joint frames")** |
 
 Free, the mast top would also lean about 0.31 mm backward `[derived from assumed]` and move with every wheel
 adjustment. Held, the wheels' play is always taken up the same way.
@@ -378,7 +383,7 @@ noise, so it must stay **under half of TH-H2**, the limit the beam's give alread
 | What it is | Two MR52ZZ bearings (2 × 5 × 2.5 mm, shielded) pressed on a 2 × 10 mm steel dowel pin, the pin pressed 5 mm into a printed **mast cap** | bearing size, 190 N dynamic and 60 N static [verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05]; 50 N static on a second maker's page [verified: https://www.zoro.com/ezo-ball-bearing-00787in-dia-11-lb-shielded-smr52zzp6mc3af2/i/G2402255, 2026-12-05]; pin [verified: https://www.zoro.com/i/G3423631/, 2026-12-05] |
 | Which slot, which face | The top guide rail's **downward slot**. The roller bears on the edge of the slot's **rear lip** (y = 232), because the mast always pushes backward | slot 6.0 mm, +0.3 [verified, finding T-0077] |
 | Preload or play | **No preload part.** The mast's own weight, 64 mm behind the track rail, presses the roller on the rear lip. The roller is 5.0 mm in a 6.0 to 6.3 mm slot: 1.0 to 1.3 mm of play, all of it forward, used only if the machine is knocked | [derived] |
-| Load, working | **1.98 to 3.14 N, always backward** on the drawn 202.6 mm lever (T-0164; 1.7 to 2.65 N was on 240 mm): 2.12 to 2.99 N from where the head is and whether it is touching (Amendment 1), ±0.15 N from the head starting and stopping along the beam at the configured 1,000 mm/s². It would reverse only above 14 m/s², or if head and beam weighed 2.7 times what is assumed. With Amendment 3's lighter reach motor: 1.41 to 2.63 N (C5) | [derived from assumed masses] |
+| Load, working | **As built: 1.93 to 3.14 N, always backward** (T-0180: the NEMA 11 reach of Amendment 3 and the track motor riding the cart at y 203, 38 mm behind the track rail, +0.52 N; ADR-0027 Amendment 2). The figures that follow are the first reach motor's, without the track motor: **1.98 to 3.14 N** on the drawn 202.6 mm lever (T-0164; 1.7 to 2.65 N was on 240 mm): 2.12 to 2.99 N from where the head is and whether it is touching (Amendment 1), ±0.15 N from the head starting and stopping along the beam at the configured 1,000 mm/s². It would reverse only above 14 m/s², or if head and beam weighed 2.7 times what is assumed. With Amendment 3's lighter reach motor: 1.41 to 2.63 N (C5) | [derived from assumed masses] |
 | Worst head position | Touching a stack in the front row (2.99 N); least with the head at the front row and not touching (2.12 N) | [derived] |
 | Load, lift stalled on a stack with a dead switch | 80 N, more than one bearing's static rating (50 N on Zoro's page, 60 N on VXB's) and about 69 MPa in the pin's printed seat. So the cap carries a **backstop tongue** beside the roller, 0.2 mm behind the roller's contact line: in a crash the pin gives 0.2 mm and the tongue takes the load on the lip | [derived from assumed]; the lift current limit (T-0052) should make this case go away |
 | Height it tolerates | The rail may come **down 1.9 mm** (all the room the beam has under the ceiling) and **up 1.0 mm** with the roller still on the lip and nothing touching. ADR-0018 asks for 1 mm each way | [derived]; slot depth 5.5 mm [verified, finding T-0077]; lip 1.8 mm `[assumed]` |
@@ -584,7 +589,9 @@ Flat and rail are taken as not acting together (lower bound, EI 17 N m²); screw
 - Head plus beam 0.34 kg, under Amendment 2's 1.1 kg. The lighter reach motor lowers the top guide's push to
   **1.56 to 2.48 N** (1.41 N with the head accelerating; T-0164, on the drawn 202.6 mm lever), still over the 0.5 N
   that keeps the roller on the rear lip.
-- The retriever overhangs the mast by 62.7 mm on the cap side now (was 76.8); the cap is not narrowed (judgment call).
+- Above the base the retriever overhangs the mast by 62.7 mm on the cap side now (was 76.8). In the base the track motor and the
+  wall-end switch reach 107.0 mm (ADR-0027 Amendments 1 and 2), so the cap is 82 mm. The overhang is stated once, in ICD-01
+  section 5 (T-0180).
 - The lift screw stays where it is, trimmed to 182 mm: moving it to y ≤ 211 is T-0089's, which places the lift motor.
 - ADR-0005's "one NEMA 17 per axis" no longer holds for the reach; the driver is the same.
 - `cad`: replace the `reach motor` and `reach motor mount` envelopes, add the drive's band-height box (x 5 to 56,
