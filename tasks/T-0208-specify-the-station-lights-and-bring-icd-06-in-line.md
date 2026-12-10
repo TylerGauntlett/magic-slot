@@ -3,7 +3,7 @@ id: T-0208
 title: Specify the photo station's lights under one pocket and bring ICD-06 section 1 in line with ADR-0013 Amendment 1
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: fable
 depends_on: []
@@ -25,11 +25,11 @@ Two merges of 2026-12-09 disagree. ADR-0013 Amendment 1 (T-0088) puts the statio
 
 ## Acceptance criteria
 
-- [ ] One decision, with numbers, between: lowering the card into the pocket (ADR-0013 says none; +0.39 s per card and a firmware step), software that finds the card against an empty-station picture (unwritten; 89 % confident on stand-ins), or a changed band limit. Recorded as a judgment call with the cost to switch; if it changes ADR-0013 Amendment 1, write Amendment 2 there and say so in the finding's Impacts for elec.
-- [ ] ICD-06 section 1 rows carry the decided figures (112.8 mm, 30.7 px/mm, strip position and length, crossed polarisers, card tolerance as a number, where the station is); section 1a's window row names the tolerance; the card size is ICD-01's.
-- [ ] Strip length and light evenness are stated for bay 1, by calculation or by the sweep, with the value that would break it.
-- [ ] `lanes/vision/RECORD.md` lines on the station agree; B-001 part A gains the rows for the machine's arrangement (background grey level, the band, polariser glare). No verdict is written on B-001.
-- [ ] Evidence tags. Finding with Impacts (cad T-0061, elec, fw, app, bom: polariser film and a grey spool are lines to come), Proposed next tasks and Judgment calls.
+- [x] One decision, with numbers, between: lowering the card into the pocket (ADR-0013 says none; +0.39 s per card and a firmware step), software that finds the card against an empty-station picture (unwritten; 89 % confident on stand-ins), or a changed band limit. Recorded as a judgment call with the cost to switch; if it changes ADR-0013 Amendment 1, write Amendment 2 there and say so in the finding's Impacts for elec.
+- [x] ICD-06 section 1 rows carry the decided figures (112.8 mm, 30.7 px/mm, strip position and length, crossed polarisers, card tolerance as a number, where the station is); section 1a's window row names the tolerance; the card size is ICD-01's.
+- [x] Strip length and light evenness are stated for bay 1, by calculation or by the sweep, with the value that would break it.
+- [x] `lanes/vision/RECORD.md` lines on the station agree; B-001 part A gains the rows for the machine's arrangement (background grey level, the band, polariser glare). No verdict is written on B-001.
+- [x] Evidence tags. Finding with Impacts (cad T-0061, elec, fw, app, bom: polariser film and a grey spool are lines to come), Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
