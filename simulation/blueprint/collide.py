@@ -85,8 +85,6 @@ GUIDED = {            # checked for overlap, but run in the rail's slot by desig
 # id); value: (owner task, what). An interference not named here fails the sweep; an entry that no longer happens fails
 # too, so the list cannot outlive its conflict.
 ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {
-    ("drop_bracket", "base_umbilical"): ("T-0183", "cad's base umbilical placeholder lies in the trough the drop bracket and lift motor sweep "
-                                                   "(T-0110: 14 mm); T-0183 draws what stands in the bases"),
     ("lift-nut", "tower1"): ("T-0190",
                              "S-021 T8 nut (cad/bought/t8_nut.py, 25 mm long [assumed]) on cad's nut arm: along the screw there is "
                              "23.84 mm of room for it (coupler top z 9.0 to the upper tower segment's ledge at z 175.35, less "

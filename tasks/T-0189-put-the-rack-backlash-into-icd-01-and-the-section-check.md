@@ -3,13 +3,13 @@ id: T-0189
 title: Put the rack's 0.45 mm backlash into ICD-01 section 6 and the section check: track motor axis at y 203.62
 lane: mech
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-01-mechanical.md, lanes/mech/section_check.py, docs/decisions/ADR-0027-*.md, lanes/mech/findings/T-0189.md]
-claimed_by:
+claimed_by: R-20261210-1531-worker-T-0189
 ---
 
 ## Goal
@@ -24,10 +24,10 @@ ICD-01 and `section_check.py` give the track motor's axis where the drawn rack n
 
 ## Acceptance criteria
 
-- [ ] ICD-01 section 6, ADR-0027 Amendment 1 and `section_check.py` state one axis position and one backlash figure, or the finding says why 203 stands and what cad must change
-- [ ] `lanes/mech/section_check.py` and `python3 cad/build.py` pass; `simulation/twin/tests/test_icd.py` passes
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] ICD-01 section 6, ADR-0027 Amendment 1 and `section_check.py` state one axis position and one backlash figure, or the finding says why 203 stands and what cad must change
+- [x] `lanes/mech/section_check.py` and `python3 cad/build.py` pass; `simulation/twin/tests/test_icd.py` passes
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 

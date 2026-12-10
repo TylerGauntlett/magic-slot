@@ -3,7 +3,8 @@
 Status: **Draft** (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
 state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch threshold in 3.6 by T-0092, 2026-12-05;
 `name_only` identifications recorded by T-0085, 2026-12-06: sections 1, 2, 3.4, 3.9, 5; the wall's columns by T-0170,
-2026-12-09: sections 1, 2, 3.2, 3.3, 3.6, 3.10, 5). Frozen at G2. Owner: `app`.
+2026-12-09: sections 1, 2, 3.2, 3.3, 3.6, 3.10, 5; matching against a `name_only` card's candidates by T-0193,
+2026-12-10: sections 1, 2, 3.4, 3.9). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -28,6 +29,7 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Checkout | `checkout` (view) | Derived: cards whose last move was a checkout |
 | Column state | `column_state` (view) | Derived: `ready`, `uncalibrated`, `absent` or `gone`, from the latest `column_log` row (3.10) |
 | Pocket state | `pocket_state` (view) | Derived: `ok` or `suspect` from the latest `pocket_check_log` row, or its column's `uncalibrated` or `absent` (3.10) |
+| Card options | `card_option` (view) | Derived: every printing a catalogued card may be, ranked, for matching a reading to it (3.4) |
 | Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
@@ -183,6 +185,15 @@ SELECT i.card_id, i.scryfall_id, i.source, i.confidence, i.seq AS ident_seq,
        CASE WHEN i.scryfall_id IS NULL THEN 'none' WHEN i.printing_sure = 1 THEN 'exact' ELSE 'name_only' END AS outcome
 FROM ident_log i
 WHERE i.seq = (SELECT MAX(seq) FROM ident_log WHERE card_id = i.card_id);
+
+-- Derived: every printing a catalogued card may be (T-0193), for matching a photographed card to it (3.4).
+-- rank 0 is the card's own scryfall_id; a 'name_only' card adds the rest of its ident_candidate rows. 'none' has none.
+CREATE VIEW card_option AS
+SELECT ci.card_id, ci.scryfall_id, 0 AS rank FROM card_identity ci WHERE ci.scryfall_id IS NOT NULL
+UNION
+SELECT ci.card_id, c.scryfall_id, c.rank FROM card_identity ci
+JOIN ident_candidate c ON c.ident_seq = ci.ident_seq AND c.rank > 0
+WHERE ci.outcome = 'name_only';
 
 -- Derived: cards currently checked out, and to which deck.
 CREATE VIEW checkout AS
@@ -397,8 +408,15 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   `source = 'user'`, `printing_sure = 1`, and the card leaves the queue. Picking one of the candidates is the expected
   answer; any other printing is allowed (the person holds the card).
 - **Matching a photographed card to a catalogued one** (re-verify, a found or returned card, 3.5, 3.7) uses the whole
-  candidate list of a `name_only` reading, not only the best guess. When it matches a card, the card keeps its
-  catalog identity: a `name_only` reading never downgrades an earlier `exact` one, so no row is appended for it.
+  candidate list of a `name_only` reading, not only the best guess, **and every printing the catalogued card may be
+  (`card_option`: its own printing, plus its candidates if it is `name_only`; T-0193)**. A reading and a card match
+  when they share a printing. When several cards match, the one with the lowest *score* wins, the score being the
+  smallest sum of the two ranks over the shared printings (0 = both best guesses agree); ties go to the rule's own
+  order (oldest missing card, oldest checkout, top of the pocket). When it matches a card, the card keeps its catalog
+  identity: a `name_only` reading never downgrades an earlier `exact` one, so no row is appended for it. **An `exact`
+  reading that matches a `name_only` card settles it**: a `source = 'vision'` row with `printing_sure = 1` for the
+  printing read, and the card leaves `review_queue` (T-0193). An `exact` reading outside a `name_only` card's
+  candidates does not match it.
 
 ### 3.5 Checkout and return
 
@@ -536,6 +554,9 @@ the service keeps one row describing the cycle in progress. It is what recovery 
   [verified: https://www.sqlite.org/pragma.html, 2026-12-04, as summarised by the fetch tool; wording not checked verbatim].
   The cost on the Pi's SD card (a few syncs per card cycle) is not measured [assumed acceptable against a 12 s move].
 - `kind` here is the service's cycle kind (`intake`, `transfer`, `reverify`, `resolve`), not `move_log.kind`.
+- A database made before a column was added to this table (`candidates`, T-0085) keeps its old table, since the
+  service creates it with `CREATE TABLE IF NOT EXISTS`; the service adds any missing column at start-up
+  (`ALTER TABLE … ADD COLUMN`, T-0193). The same applies to any column added here later.
 
 ### 3.10 The wall's columns (`column_log`, `column_state`; ADR-0027, T-0170)
 

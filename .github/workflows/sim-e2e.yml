@@ -7,8 +7,10 @@ name: sim e2e
 # Since T-0175 Klipper is in the loop: each scenario writes the G-code it sent (simulation/e2e/stream.py), and the
 # streams are replayed through the real Klipper in batch mode with simulation/klipper/config/machine.cfg
 # (simulation/klipper/replay.py). Any command Klipper refuses that the twin carried out, a different refusal, a
-# parameter the firmware does not read, a command it does not have, or a move out of range fails the job. A
-# deliberately bad stream (simulation/klipper/bad-stream.gcode) must be failed for exactly what it says first.
+# parameter the firmware does not read, a command it does not have (also inside a macro), a move out of range, or
+# klippy exiting non-zero fails the job. Since T-0195 the streams hold refusals: where the twin refused, Klipper must
+# refuse the same command with the same E_ name. A deliberately bad stream (simulation/klipper/bad-stream.gcode) and a
+# macro with an unknown command planted in it must be failed for exactly what they say first.
 on:
   pull_request:
     paths: ["simulation/e2e/**", "simulation/twin/**", "simulation/camera/**", "simulation/klipper/config/**",
@@ -38,22 +40,22 @@ jobs:
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr fonts-dejavu-core
           pip install -q numpy opencv-python-headless Pillow pytest
-      - name: End-to-end scenarios (no skips allowed); each writes its command stream
+      - name: End-to-end scenarios (no skips allowed), each writing its command stream; COVERAGE.md current (T-0176)
+        # One run of the suite does both: coverage.py runs pytest in-process with a watching plugin (T-0195; it used to
+        # run the suite a second time).
         shell: bash
         run: |
           set -o pipefail
           rm -rf simulation/e2e/.streams
-          python3 -m pytest simulation/e2e -q -rsx -p no:cacheprovider | tee pytest.out
+          python3 simulation/e2e/coverage.py --check | tee pytest.out
           if grep -q "skipped" pytest.out; then echo "FAIL: a scenario was skipped"; exit 1; fi
           n=$(ls simulation/e2e/.streams/*.gcode | wc -l); echo "$n command streams written"
           [ "$n" -gt 0 ] || { echo "FAIL: no command stream written"; exit 1; }
-      - name: COVERAGE.md says what the suite covers of each ICD, and is current (T-0176)
-        run: python3 simulation/e2e/coverage.py --check
       - name: Retrieval times beside the predictions
         run: python3 simulation/e2e/report.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Klipper (pinned tag, Linux-process build, batch mode); the smoke file must run clean
         run: simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode
-      - name: A deliberately bad stream is failed for exactly what it says
+      - name: A deliberately bad stream is failed for exactly what it says, and so is an unknown command inside a macro
         run: python3 simulation/klipper/replay.py --self-test
       - name: Every scenario's command stream through Klipper with machine.cfg
         run: python3 simulation/klipper/replay.py simulation/e2e/.streams/*.gcode --logs klipper-logs --summary "$GITHUB_STEP_SUMMARY"

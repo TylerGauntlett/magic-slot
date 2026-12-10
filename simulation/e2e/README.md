@@ -23,12 +23,15 @@ the job summary) and on arm64 Debian trixie in `sim pi parity` (`simulation/pi/p
 Every scenario writes the G-code it sent, one file per `World`, to `.streams/<test>.gcode` (`stream.py`; not
 committed; `E2E_STREAM_DIR` moves it). `simulation/klipper/replay.py` runs each file through the real Klipper in batch
 mode with `machine.cfg` unchanged, and fails on any command Klipper refuses that the twin carried out, a different
-refusal, a parameter the firmware does not read, a command it does not have, or a move out of range:
+refusal, a parameter the firmware does not read, a command it does not have (also inside a macro body, which Klipper
+reports only at INFO), a move out of range, or klippy exiting non-zero. Since T-0195 the streams hold 42 refusals of
+seven `E_` names (`test_refusals.py`), each refused by Klipper with the same name. Batch mode stops a few dozen lines
+after any command error when its input is a file; replay.py switches that exit off, as a live Klipper carries on:
 
 ```
 simulation/klipper/run.sh simulation/klipper/config/printer-batch.cfg simulation/klipper/smoke.gcode   # once, about 20 s
-python3 simulation/klipper/replay.py simulation/e2e/.streams/*.gcode                                  # about 70 s
-python3 simulation/klipper/replay.py --self-test       # bad-stream.gcode must be failed for what it says
+python3 simulation/klipper/replay.py simulation/e2e/.streams/*.gcode                                  # about 5 min
+python3 simulation/klipper/replay.py --self-test       # bad-stream.gcode and a planted unknown command must be failed
 ```
 
 Batch mode has no switches, mains or clock, so after a `TOUCH` the head is put where the twin's switch tripped, and
@@ -43,6 +46,7 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 | `predict.py` | `Snapshot`: what T-0019's ordering model and T-0062's priced clock predict for the same request on the same wall |
 | `test_e2e.py` | The scenarios |
 | `test_paths.py` | Paths the first scenarios never took (T-0176): a real suspect pocket three ways and the repair, two more suspect causes, an `E_` refusal, `FAULT` and recovery three ways, `PARK`, the idle timeout, `SET_POCKET_OFFSET` |
+| `test_refusals.py` | Refusals and Klipper's agreement (T-0195): every `E_` the twin can raise, through the service's link or met by the service (the end cap off: `E_WALL_COUNT`); the carried-card travel rule, and a planner that breaks it failing `settled` |
 | `test_thresholds.py` | `THRESHOLD_RATES` and `TOUCH_NOISE_MM` read back from `lanes/qa/thresholds.md` |
 | `coverage.py`, `COVERAGE.md` | What the suite exercises of each ICD, item by item, from one watched run; CI fails if `COVERAGE.md` is stale |
 | `report.py`, `REPORT.md` | Filing 200 cards, one card and a 12-card list over 10 seeds, with and without faults, beside the predictions |
@@ -111,7 +115,9 @@ mouth, a double inside a re-verify). `COVERAGE.md` lists what each ICD gets from
 
 - The camera scenario uses 30 synthetic stand-in printings, not Scryfall images; recognition counts differ by
   library version (18 against 19 of 20 exact, trixie against pip, finding T-0043), so only the verdict is asserted.
-- Tray-unseated faults and most refusals and Klipper errors run only in unit tests (`COVERAGE.md`). The idle timeout,
+- Tray-unseated faults and most Klipper errors run only in unit tests (`COVERAGE.md`). `E_REACH_LIMIT` and
+  `E_COVER_OPEN` are not in the twin, so only `simulation/klipper` tests them. Five refusals are sent by the harness
+  through the service's link, not by the service: it never sends those wrong commands itself. The idle timeout,
   a blocked mouth and a failed cup switch have one forced scenario each (`test_paths.py`), not a rate.
 - The planner is a stand-in. Lane `app`'s real planner (copy choice, relocate digs, T-0062) is not written as a job
   the service runs; `REPORT.md`'s "T-0019's plan" column prices what it would do.
