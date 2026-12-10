@@ -3,7 +3,7 @@ id: T-0244
 title: Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

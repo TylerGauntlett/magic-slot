@@ -23,7 +23,6 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0244` [fw] P1 — Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface
 - `T-0152` [demo] P2 — Show the magnetic covers coming off in the blueprint
 - `T-0188` [cad] P2 — Draw the joint frame, 196 mm lids and back covers and the top rail as pieces, and pick the lid thickness
 - `T-0190` [cad] P2 — Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107
@@ -302,7 +301,7 @@ Gates ticked: G0, G1
 | [T-0241](tasks/T-0241-prefer-an-exact-card-when-an-exact-reading-ties.md) | app | ready |  | Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess |
 | [T-0242](tasks/T-0242-count-before-check-columns-and-after-a-silent-restart-in-a-cycle.md) | app | ready |  | Read the firmware's count before `check_columns`, and after a silent restart inside a cycle |
 | [T-0243](tasks/T-0243-bring-icd-02-section-7-in-line-with-the-drawn-bases.md) | elec | ready |  | Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019 |
-| [T-0244](tasks/T-0244-read-the-normally-closed-switches-without-inversion.md) | fw | ready |  | Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface |
+| [T-0244](tasks/T-0244-read-the-normally-closed-switches-without-inversion.md) | fw | done |  | Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface |
 | [T-0245](tasks/T-0245-serve-wall-columns-from-the-twin-and-hold-the-starter-until-a-count.md) | sim | ready |  | Serve `wall_columns` from the twin, hold the starter until `measure_wall`, and forget the count on a restart |
 | [T-0246](tasks/T-0246-close-what-review-left-in-the-reach-mount-and-the-cart-bridge.md) | mech | ready |  | Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere |
 | [T-0247](tasks/T-0247-budget-the-tower-standing-low-and-state-the-bin-placement-tolerance.md) | mech | ready |  | Budget the tower standing lower than column 0 at home, and state the bin placement tolerance the joints give in ICD-01 section 6 |

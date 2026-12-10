@@ -2,8 +2,9 @@
 
 Rewritten by the synthesizer every run. Last update: 2026-12-10, run R-20261210-2205-synth (#282). **Five merges:**
 T-0198 (mech), T-0199 (sys), T-0201 (fw), T-0203 (mech), T-0244 (fw; `main` merged into its branch by the
-synthesizer, four conflicts with T-0201). None sent back. No human input since the last run. In progress, not
-reviewed: #270 (T-0152, demo), #271 (T-0188, cad), #281 (T-0204, bom).
+synthesizer, four conflicts with T-0201). None sent back. No human input since the last run. In progress: #270 (T-0152, demo),
+#271 (T-0188, cad; STALE at this run's end, to be resumed). **Arrived for review during this run and not reviewed:
+#281 (T-0204, bom), #283 (T-0228, mech).**
 
 ## Where we are
 
@@ -199,13 +200,13 @@ Each line points at where the figures live; read that file, do not copy figures 
 | Lane | Ready |
 | --- | --- |
 | app | T-0241, T-0242, T-0219, T-0226 |
-| bom | T-0204 (in progress, #281), T-0231, T-0232, T-0236. Waiting: T-0205 (on T-0204; amended), T-0214 |
-| cad | T-0188 (in progress, #271; amended), T-0190, T-0202 (amended), T-0217, T-0197. Waiting: T-0191, T-0192 (fable), **T-0248 (on T-0246, T-0190)** |
+| bom | T-0204 (in review, #281), T-0231, T-0232, T-0236. Waiting: T-0205 (on T-0204; amended), T-0214 |
+| cad | T-0188 (#271, to be resumed; amended), T-0190, T-0202 (amended), T-0217, T-0197. Waiting: T-0191, T-0192 (fable), **T-0248 (on T-0246, T-0190)** |
 | demo | T-0152 (in progress, #270), T-0218, T-0222. Waiting: T-0171 (on T-0192) |
 | docs | T-0206 (amended), T-0162, T-0227. Waiting: T-0207 (on T-0206), T-0172 (on T-0192) |
 | elec | T-0240 (amended), T-0243 |
 | fw | T-0212, T-0224, **T-0249**, T-0213 |
-| mech | **T-0246**, T-0228, **T-0247**, T-0186 |
+| mech | **T-0246**, T-0228 (in review, #283), **T-0247**, T-0186 |
 | qa | T-0225, T-0230, T-0234 (amended), T-0239 |
 | sim | T-0216, T-0245, T-0130, T-0196. Waiting: T-0229 (on T-0224) |
 | sys | T-0173, T-0200, T-0220, **T-0250** |

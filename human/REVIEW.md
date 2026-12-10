@@ -15,8 +15,8 @@ Everything else is for you to look at when you like and override if you disagree
    "no change"). Totals as before: **all needed lines $944.10**; everything on the page $1,042.16 before shipping
    (about $220 `[assumed]`, 24 sellers) and tax; **the machine itself $893.76** for 47 priced lines, with 22
    decided lines still unpriced, so it will rise. **Announced this run and not yet in the lists (section 3):** six
-   small screws, two nuts and a bottle of bearing retaining compound for the reach (T-0203). The wiring lines are
-   being priced now (T-0204, in progress). This page will say at the top when all fourteen lines of the order
+   small screws, two nuts and a bottle of bearing retaining compound for the reach (T-0203). The wiring lines have
+   been priced and wait for review (T-0204, arrived as this run ended; not in the lists until it merges). This page will say at the top when all fourteen lines of the order
    point are met.
 3. **What may sit on top of the machine is in question: 2 kg may become about 0.5 kg, or the lids 3 mm thicker
    (T-0198, merged; C-939).** The covers decision said 2 kg may be put on the lids. That figure let a loaded lid
@@ -179,7 +179,7 @@ to it.
 is unchanged; `python3 lanes/bom/build_bom.py --changes c06ba41f` prints "no change". Announced and not yet in the
 lists: **new this run, for the reach (T-0203; bom takes them in T-0205):** four M2.5 × 6 countersunk screws, two M3
 countersunk screws and two M3 nuts for the reach motor's mount, and one small bottle of bearing retaining compound;
-no price read; the screws' heads may change (T-0246). **From last run, being priced now (T-0204, in progress):**
+no price read; the screws' heads may change (T-0246). **From last run, priced by T-0204, which arrived for review as this run ended and is not merged:**
 lever connectors S-058 from one pack to three (30), two 3-way lever connectors, three 4 A blade fuses and their
 holder, 18 AWG wire in red and black at about 3 m each (was 1 m each), about 20 m of high-flex 24 AWG; the 22 AWG
 wire assortment S-035 ($25.95) is no longer used and is likely to leave; the camera-cable pair S-051 needs a second
