@@ -969,7 +969,7 @@ check("0027 track motor: room under the reach motor at the lowest pick (mm)", mo
 check("0027 track motor: clear of the reach motor along the wall (mm)", TM_X0 - (mot_x0 + R11_SQ), GAP, TM_X0 - (mot_x0 + R11_SQ) >= GAP - 1e-9)
 check("0027 track motor: clear of the track rail's saddles (mm)", TM_Y - MOTOR_SQ / 2 - SADDLE_Y1, GAP, TM_Y - MOTOR_SQ / 2 - SADDLE_Y1 >= GAP)
 check("0027 track motor: clear of the back cover (mm)", (depth + clear) - (TM_Y + MOTOR_SQ / 2), GAP, (depth + clear) - (TM_Y + MOTOR_SQ / 2) >= GAP)
-check("0027 track motor: top under the bins (mm)", -TM_TOP_Z, GAP, -TM_TOP_Z >= GAP, "it is under the rear pocket row from y 181.9 to 194")
+check("0027 track motor: top under the bins (mm)", -TM_TOP_Z, GAP, -TM_TOP_Z >= GAP, f"it is under the rear pocket row from y {TM_Y - MOTOR_SQ / 2:.2f} to 194")
 check("0027 rack curb: tooth tips clear of the lift motor's sweep (mm)", LIFT_MOTOR_Y[0] - RACK_TIP_Y, GAP, LIFT_MOTOR_Y[0] - RACK_TIP_Y >= GAP,
       "the curb is in front of the corridor, where only the wheels pass above it")
 check("0027 rack curb: top under the cart's rear wheels (mm)", WHEEL_Z0 - CURB_TOP, GAP, WHEEL_Z0 - CURB_TOP >= GAP)
