@@ -3,7 +3,7 @@ id: T-0199
 title: Audit every workflow's trigger paths against the files its checks read
 lane: sys
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

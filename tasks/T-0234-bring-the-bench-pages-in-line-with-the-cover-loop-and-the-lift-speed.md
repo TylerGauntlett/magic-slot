@@ -38,3 +38,8 @@ Two merged tasks left the bench pages behind: T-0178 chose the cover sensor (a r
 ## Amended by R-20261210-1827-synth (2026-12-10)
 
 - From review of T-0194 (merged): `human/bench/B-002-pick-rig.md` line 389's `rig.cfg` has `^!WALL_END`; ICD-02 section 2 now reads the normally-closed switches without inversion (fw changes the firmware in T-0244). Correct the page's line with it. ADR-0019 decisions 8 and 9 ask B-002 stage 1 for a meter check at the jack and 1,000 presses of one switch on a board input at about 0.1 mA with no missed or extra transition; add them here if they fit, or propose them (the page keeps `Status: requested`; no verdict).
+
+## Amended by R-20261210-2205-synth (2026-12-10)
+
+- T-0244 (merged): the firmware now reads the five position switches `^PIN`. B-002's `rig.cfg` (line 389) should read `pin: ^WALL_END`, and every switch on the rig the same way. Add a stage-1 check: with the plug pulled, `QUERY_BUTTON BUTTON=wall_end` reads `PRESSED` (lever off the striker `RELEASED`, on it `PRESSED`); it shows the switch is wired on its normally-closed lug. See `lanes/fw/findings/T-0244.md`.
+- T-0198 (merged): B-002's set-up step should say: set the Z home switch under column 0's top lid, from the open side, then the stop tab in the well with the same feeler. See `lanes/mech/findings/T-0198.md`.

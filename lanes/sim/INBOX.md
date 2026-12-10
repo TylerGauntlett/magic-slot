@@ -105,3 +105,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0193: `simulation/twin/catalog.diff` compares best guesses only and should compare by `card_option` (proposed) → see `lanes/app/findings/T-0193.md`
 - from T-0195: (own lane, merged) left: the cover loop in the twin (`E_COVER_OPEN`), end-to-end scenarios for `triggered_prior` and `endstop_stuck` (both proposed); `E_REACH_LIMIT` and `E_COVER_OPEN` are Klipper-only tests → see `lanes/sim/findings/T-0195.md`
 - from T-0235: the twin lacks `wall_columns`; the service patches a stand-in onto `Twin` (T-0245) → see `lanes/app/findings/T-0235.md`
+- from T-0244: the macro model now reads switches through the wiring (high when pressed or the wire is broken); a twin fault "switch wire broken" (each of the five reads pressed at rest) is (proposed), low priority → see `lanes/fw/findings/T-0244.md`
+- from T-0199: `sim twin`, `sim pi parity` and `sim e2e` now also run on ICD-04, ICD-06, ADR-0027, `lanes/qa/thresholds*`, `cad/parts/pick_head.py` and the klipper files listed; an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
+- from T-0201: none to do: the twin works in mm and does not read the reach's step rate → see `lanes/fw/findings/T-0201.md`
