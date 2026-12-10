@@ -603,8 +603,16 @@ class Machine:
         raise ValueError(f"no answer {choice!r}")
 
     def wall_status(self) -> dict:
-        """ICD-04 `/status` `wall`."""
-        out = wall.capacity(self.db, self.wall_travel, self.wall_known)
+        """ICD-04 `/status` `wall`. `counted` is false as soon as the firmware reads no count (`_CC.wall_columns` 0: it
+        restarted, T-0235), even before the next cycle makes the service forget its own; a read with no answer reports
+        the service's own. Changes nothing."""
+        known = self.wall_known
+        if known:
+            try:
+                known = bool(self.twin.wall_columns)
+            except motion.LinkError:
+                pass
+        out = wall.capacity(self.db, self.wall_travel, known)
         notice = self.wall_notice or {}
         out["ask_which"] = notice.get("ask_which", []) if any(s == "absent" for s in wall.states(self.db).values()) else []
         return out

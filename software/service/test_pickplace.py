@@ -2121,8 +2121,10 @@ def test_a_restart_while_idle_counts_before_the_next_cycle_goes_beyond_the_start
     m.must_home = True
     m.count_wall()
     m.intake(FAR), m.intake(FAR)
+    assert m.wall_status()["counted"]
     getattr(twin, how)()
-    assert m.state == "IDLE" and m.wall_known                     # the service has not heard
+    assert m.state == "IDLE" and m.wall_known                     # the service has not heard,
+    assert not m.wall_status()["counted"]                         # but /status reads the firmware and says so at once
     m.transfer(FAR, FAR2)
     assert counted_before_beyond(fw), fw["log"][-6:]
     assert m.state == "IDLE" and m.wall_known and m.trace[-1][2] == "IDLE"
