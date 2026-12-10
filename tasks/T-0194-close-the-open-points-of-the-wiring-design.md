@@ -3,13 +3,13 @@ id: T-0194
 title: Close the wiring design's open points: fuse part and curve, regulator terminals and stock, small-wire gauge, connector count
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0019-*.md, docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0194.md]
-claimed_by:
+claimed_by: R-20261210-1748-worker-T-0194
 ---
 
 ## Goal
