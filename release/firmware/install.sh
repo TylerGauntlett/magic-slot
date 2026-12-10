@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the machine's firmware host half on a Raspberry Pi 4 running Raspberry Pi OS Lite (T-0158; step 3 of the
+# Install the machine's firmware host half on a Raspberry Pi 4 running Raspberry Pi OS Lite (T-0158; step 4 of the
 # route in release/firmware/README.md). Run it from a copy of this repository, as the Pi's normal user (the one set in
 # Raspberry Pi Imager), not as root:
 #
@@ -118,7 +118,7 @@ fi
 if id -nG | tr ' ' '\n' | grep -qx dialout; then :; else sudo usermod -aG dialout "$(id -un)"; say "added $(id -un) to dialout"; fi
 
 # 2. Source at the pinned commit. A clone of the tag (not of a bare commit) keeps the tag, so Klipper reports
-# "v0.14.0-0-gc9559fa", the same version string the board firmware carries (README step 4).
+# "v0.14.0-0-gc9559fa", the same version string the board firmware carries (README step 5).
 checkout() {  # checkout DIR URL REF COMMIT -> sets changed=1 if the tree moved
   local dir="$1" url="$2" ref="$3" commit="$4" got
   changed=0
@@ -336,8 +336,9 @@ else
       die "index.json of $INDEX_TAG cannot be read"
     read -r j_sha j_fmt j_hv printings <<< "$meta"
     [ "$j_sha" = "$INDEX_SHA256" ] || die "index.json names index.npz $j_sha, versions.env pins $INDEX_SHA256"
-    [ "$j_fmt" = "$INDEX_FORMAT" ] && [ "$j_hv" = "$INDEX_HASH_VERSION" ] ||
+    if [ "$j_fmt" != "$INDEX_FORMAT" ] || [ "$j_hv" != "$INDEX_HASH_VERSION" ]; then
       die "index $INDEX_TAG is format $j_fmt, hash version $j_hv; this software reads format $INDEX_FORMAT, hash version $INDEX_HASH_VERSION"
+    fi
     if [ -f "$IDX/index.npz" ] || [ -f "$IDX/index.json" ]; then
       rm -rf "$IDX/previous.new"; mkdir "$IDX/previous.new"
       for f in index.npz index.json; do [ ! -f "$IDX/$f" ] || mv "$IDX/$f" "$IDX/previous.new/$f"; done
@@ -358,7 +359,7 @@ if [ -z "${GUIDE_TAG:-}" ]; then
 elif [ -f "$GUIDE/.release" ] && [ "$(cat "$GUIDE/.release")" = "$GUIDE_TAG $GUIDE_SHA256" ]; then
   say "guide pages: unchanged ($GUIDE_TAG)"
 else
-  [ -n "${GUIDE_SHA256:-}" ] && [ -n "${GUIDE_ASSET:-}" ] || die "versions.env sets GUIDE_TAG but not GUIDE_ASSET and GUIDE_SHA256"
+  if [ -z "${GUIDE_SHA256:-}" ] || [ -z "${GUIDE_ASSET:-}" ]; then die "versions.env sets GUIDE_TAG but not GUIDE_ASSET and GUIDE_SHA256"; fi
   stage="$CC/.staging-guide"
   rm -rf "$stage"; mkdir -p "$stage/pages"
   if fetch_pinned "$GUIDE_ASSET" "$RELEASES/$GUIDE_TAG/$GUIDE_ASSET" "$GUIDE_SHA256" "$stage/$GUIDE_ASSET"; then
