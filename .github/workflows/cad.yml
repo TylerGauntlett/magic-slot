@@ -20,7 +20,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25     # was 15: the build takes 11 to 15 min since 2026-12-10 and three runs that day were cancelled at the limit (R-20261210-2205-synth, C-969)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
