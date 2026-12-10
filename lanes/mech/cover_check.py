@@ -7,7 +7,7 @@ Tags: [v] verified by lookup (source in ADR-0018), [a] assumed, [d] derived, [ca
 T-0126: the rail span, the sizes of a back cover, the ceiling room, the rows and the reach slot are no longer typed
 here; they come from the drawn shell, so the figures move when `cad` moves a seat.
 T-0153: the covers' weights, the pair gap, the pull and the load figure come from the drawn covers too
-(`bin_shell.build_lid()`, `lid_load_kg()`, `lanes/cad/magnet_pull.py`); this script states ONE load figure, 2 kg.
+(`bin_shell.build_lid()`, `lid_load_kg()`, `lanes/cad/magnet_pull.py`); this script states ONE load figure: 0.45 kg since T-0188 (the lift's budget, ICD-01 section 5).
 """
 import importlib.util
 import math
@@ -70,52 +70,48 @@ print("to take off: " + "; ".join(f"{k} {v:.1f} N" for k, v in lift.items()) + f
 assert all(v < MAX_LIFT_N for v in lift.values()), "a cover should come off with one hand"
 assert abs(lift["lid plate"] - 8.8) < 0.15, "ADR-0018's amendment quotes 8.8 N for the lid plate"
 
-# --- what may be put on top: ONE figure (T-0153), from cad's lid_load_kg() on the drawn machine ---
-# Two limits, both after the socket ledge printing 0.2 mm low (seat drop) and the rail's sag under the lids alone:
-#   centre of a lid, mid-wall: the 5 mm plate sags (PLA at half stiffness, creep) and its rear support comes down with
-#     the rail, until the plate meets the beam band, 1.9 mm below it;
-#   rear edge of a lid, mid-wall: all of the load goes into the top guide rail, which sags between its sockets until
-#     the lid lands on the back covers' heads, 1.0 mm below it. (The beam still has room there: the cover gap closes first.)
+# --- what may be put on top: ONE figure (T-0153; T-0188 for the lift's budget), from cad's lid_load_kg() ---
+# The room over the beam band (1.9 mm) is not all the lid's to sag into: the lift sits +-0.5 mm about its travel height
+# and both of HOME's trips meet a lid (ICD-01 section 5, T-0198). lanes/mech/lift_tolerance.py holds that budget for
+# ADR-0027's 196 mm lid on a rail held at every seam; lid_load_kg() takes the smallest of its three limits ("lift_kg").
+# The rear-edge limit (the rail sagging between its sockets until a lid lands on the back covers' heads) is still the
+# drawn 772 mm span's until the joint frames are drawn; it is far above the lift's limit either way.
+LT = B._lift_tolerance()
 L = B.lid_load_kg()
-LOAD_LIMIT_KG = 2.0           # THE figure ADR-0018 quotes: anywhere on top, long term. Rounded down from the smaller limit
+LOAD_LIMIT_KG = 0.45          # THE figure ADR-0018 quotes: anywhere on top, long term. Rounded down from the lift's limit
+                              # (0.51 kg at a lid's middle; review's sweep of where the load stands gives 0.49 anywhere)
 CEILING_ROOM = P.LID_CLEARANCE_MM   # 1.9 mm between beam band and ceiling at travel height [cad: the twin's value]
 FOLLOWER_DOWN = 1.9                 # mm the rail may come down on the mast's follower [d] section_check.py part 11
-print(f"load on top, as drawn: centre of a lid {L['centre_kg']:.2f} kg, rear edge {L['rear_edge_kg']:.2f} kg "
-      f"(rail span {L['span_mm']:.0f} mm, {L['rail_mm_per_kg']:.3f} mm/kg; plate {L['plate_mm_per_kg']:.2f} mm/kg; seat drop {B.LEDGE_TOL} mm)")
-print(f"THE FIGURE: {LOAD_LIMIT_KG:.0f} kg anywhere on top; margin x{L['kg'] / LOAD_LIMIT_KG:.2f} at a lid's centre, x{L['rear_edge_kg'] / LOAD_LIMIT_KG:.2f} on its rear edge")
-assert L["kg"] >= LOAD_LIMIT_KG and L["kg"] == L["centre_kg"], "the lid no longer carries the figure ADR-0018 quotes, or the limit moved to the rear edge"
-assert L["rear_edge_kg"] < 5.0 and L["centre_kg"] < 5.0, "ADR-0018's first claim (5 kg anywhere clears) would hold again: say so"
-# what would break the figure
-plate_per_kg, plate_own, room = B.lid_sag()
-e_long = B.E_PLA / 2
-budget = room - B.LEDGE_TOL / 2 - L["rail_own_mm"] / 2 - LOAD_LIMIT_KG * L["rail_mm_per_kg"] / 4      # what the plate may sag in all
-e_break = e_long * (LOAD_LIMIT_KG * plate_per_kg + plate_own) / budget
-ledge_break = 2 * (room - plate_own - L["rail_own_mm"] / 2 - LOAD_LIMIT_KG * (plate_per_kg + L["rail_mm_per_kg"] / 4))
-print(f"breaks if: PLA's long-term modulus is under {e_break:.0f} MPa ({e_long:.0f} taken, half of {B.E_PLA:.0f}); or the rail's seats sit "
-      f"{ledge_break:.1f} mm low ({B.LEDGE_TOL} taken); or the room over the beam is under {room - (budget - LOAD_LIMIT_KG * plate_per_kg - plate_own):.2f} mm ({room} taken)")
-assert e_break < e_long and ledge_break > B.LEDGE_TOL
+print(f"load on top, as drawn ({B.LID_T:g} mm lid): the lift's budget {L['lift_kg']:.2f} kg at a lid's middle "
+      f"(travel, home under a lid, home in the well: {', '.join(f'{v:.2f}' for v in LT.lid_limit_kg(B.LID_T))}); "
+      f"rear edge {L['rear_edge_kg']:.2f} kg (rail span {L['span_mm']:.0f} mm); "
+      f"the plate alone with all 1.9 mm, as Amendment 1 counted: {L['centre_kg']:.2f} kg")
+print(f"THE FIGURE: {LOAD_LIMIT_KG:g} kg anywhere on top; margin x{L['kg'] / LOAD_LIMIT_KG:.2f} on the lift's budget, "
+      f"x{L['rear_edge_kg'] / LOAD_LIMIT_KG:.1f} on the rear edge")
+assert L["kg"] >= LOAD_LIMIT_KG and L["kg"] == L["lift_kg"], "the lid no longer carries the figure ADR-0018 quotes, or the limit moved to the rear edge"
+assert LOAD_LIMIT_KG >= 0.85 * L["kg"], "the quoted figure is far under what the lift allows: raise it"
+# what would break the figure: the long-term modulus at which the lift's budget no longer carries it
+e_long = LT.E_LONG
+lo, hi = 100.0, e_long
+for _ in range(40):
+    mid = (lo + hi) / 2
+    LT.E_LONG = mid
+    if min(LT.lid_limit_kg(B.LID_T)) >= LOAD_LIMIT_KG:
+        hi = mid
+    else:
+        lo = mid
+LT.E_LONG = e_long
+e_break = hi
+print(f"breaks if: PLA's long-term modulus is under {e_break:.0f} MPa ({e_long:.0f} taken); or anything in the lift's "
+      f"budget (lanes/mech/lift_tolerance.py) grows by more than the margin above")
+assert e_break < e_long
 assert FOLLOWER_DOWN >= CEILING_ROOM
 
-
-def centre_kg(lid_t, lid_w=B.W, rail_per_kg=L["rail_mm_per_kg"], rail_own=L["rail_own_mm"]):
-    """lid_load_kg()'s centre limit for another plate thickness, lid width or rail support: the same arithmetic, scaled."""
-    k = (B.LID_T / lid_t) ** 3
-    return (room - B.LEDGE_TOL / 2 - plate_own * k * lid_t / B.LID_T - rail_own / 2) / (plate_per_kg * k * B.W / lid_w + rail_per_kg / 4)
-
-
-# the cost of stiffening, should 2 kg be too little for a machine things get put on
+# the cost of more: a thicker lid, the same budget (ICD-01 section 5's lid row)
 for t in (6.0, 7.0, 8.0):
-    print(f"what-if, lid {t:.0f} mm thick: centre {centre_kg(t):.1f} kg (rear edge still {L['rear_edge_kg']:.1f} kg until the rail is held per column); "
+    print(f"what-if, lid {t:.0f} mm thick: {min(LT.lid_limit_kg(t)):.2f} kg; "
           f"lid {lid_g * t / B.LID_T:.0f} g, {lid_n * t / B.LID_T + 2 * pair_n:.1f} N to lift, machine {B.OUTSIDE[2] - B.LID_T + t:.0f} mm tall")
-assert centre_kg(B.LID_T) == L["centre_kg"] or abs(centre_kg(B.LID_T) - L["centre_kg"]) < 1e-9
-# what ADR-0027 will change (not drawn; T-0166 in review, T-0167 draws it): lids 196 mm wide between joint frames, the
-# rail held at every column seam (216 mm apart), so the rail's sag all but vanishes and the plate alone limits the centre.
-SEAM_SPAN, LID_W_0027 = B.W, B.W - 20.0
-rail_216 = G * SEAM_SPAN ** 3 / (48 * B.E_ALU * B.RAIL_I)
-c_0027 = centre_kg(B.LID_T, LID_W_0027, rail_216, 0.0)
-print(f"after ADR-0027 (not drawn): rail {rail_216 * 1000:.1f} um/kg between seams; a 196 mm lid's centre {c_0027:.2f} kg: the figure stays {LOAD_LIMIT_KG:.0f} kg; "
-      f"the rear edge is then limited by the joint frame's post, not the rail")
-assert c_0027 >= LOAD_LIMIT_KG
+assert min(LT.lid_limit_kg(8.0)) >= 2.0 > min(LT.lid_limit_kg(7.0)), "ADR-0018 Amendment 2 says 2 kg needs an 8 mm lid"
 
 # --- reach ---
 Y_BACK_OUT, CARD_L = B.Y_BACK + B.SHELL, B.PS.CARD_L                 # 244 [cad]; 88.9 design card [a]

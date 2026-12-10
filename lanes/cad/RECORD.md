@@ -160,7 +160,7 @@ back covers (tilt the top back about the foot, lift off). Everything else carrie
 | Back cover | Stands on the base's rear wall, on two tongues; two bosses at its head bear on the rail's back face, with magnets opposite keepers in the rail's rear slot; stops 1.0 mm under the lid, so the lid never lands on it; 5.5 N to pull off | [measured in CAD]; force [derived from assumed] |
 | Tower and cap lids | Lie on their segment's walls; partners in a boss on the outer wall, 1.0 mm apart; about 12 N to lift | [derived from assumed] |
 | Seams between back covers | Plain butt joints with a 0.4 mm slit: an overlap would trap one neighbour | [measured in CAD] |
-| What may stand on a lid | 2.7 kg at its middle, long term, before it touches the beam below (lids are 5 mm thick for this and for the magnets) | [derived from assumed PLA stiffness] |
+| What may stand on a lid | **0.45 kg anywhere on top, long term** (T-0188, ADR-0018 Amendment 2): the lift's ±0.5 mm and HOME's trips under a lid share the 1.9 mm of room with the lid's sag. Lids stay 5 mm (275 mm tall); 8 mm would carry 2 kg for 3 mm of height | [derived from assumed PLA stiffness and the lift's budget, `lanes/mech/lift_tolerance.py`] |
 | A cover off | A sensor loop stops motion (ADR-0018); its seat waits on elec choosing the sensor: next to a fixed magnet a reed is always closed (finding T-0124) | — |
 
 Why: it is what you asked for; the changes are the smallest that make it buildable. Evidence: findings T-0065,
@@ -299,7 +299,7 @@ calculation on assumed plastic. Only a print can show that.
 | --- | --- | --- | --- |
 | Filament (C-09) | PLA; PETG only where heat matters | All PETG | Reprint; no design change |
 | Rear wall | One back cover per column, base to lid (ADR-0018 made it so; T-0124 drew it) | A panel per bin (needs something fixed half way up, which the mast's sweep forbids) | One part; bins unchanged |
-| Lid thickness (T-0124) | 5 mm: holds a magnet from below, takes 2.7 kg on top; 275 mm tall | 3 mm with thinner magnets, about 0.5 kg on top | One constant; reprint five lids |
+| Lid thickness (T-0124, kept by T-0188) | 5 mm: holds a magnet from below, takes 0.45 kg on top under the lift's budget; 275 mm tall | 3 mm with thinner magnets, about 0.5 kg on top | One constant; reprint five lids |
 | Cover magnets (T-0124) | Partners behind the rail slot's lips, 2.1 mm apart (2.8 N a pair) | Partner in the slot opening, magnet on steel | Keeper and two constants |
 | Back cover seams (T-0124) | Butt joints, 0.4 mm slit | Overlaps (trap a neighbour); a fixed stile at each seam | A few lines |
 | Bin sides | Open above the pockets, as ADR-0016 needs | None with a fixed beam | — |
