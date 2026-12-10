@@ -3,7 +3,7 @@ id: T-0148
 title: Second pass on the picture jobs: split render from publish on main, bound the handover, pin actions by commit
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 3
 model: opus
 depends_on: []

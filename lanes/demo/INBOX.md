@@ -72,3 +72,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0145 (own lane, review): merged; reading the Touch Display 2 drawing through CI and showing attention prompts on the glass are (proposed) → see `lanes/demo/findings/T-0145.md`
 - from T-0182: Z home switch into its cradle, drop the `tray_release` label (T-0218 amended); tray switches are placed from `instance:plugN` → see `lanes/cad/findings/T-0182.md`
 - from T-0177: `FILE_TO` and the page are in the new ids; tray switches are `tray-switch-10` to `-12` → see `lanes/sim/findings/T-0177.md`
+- from T-0148 (own lane): merged; first run of `pictures` and `pictures-publish` on `main` to be checked; (proposed) strip nested markers in `bound_text`, correct the "nothing written" wording, add a `dependabot.yml` for `github-actions` → see `lanes/demo/findings/T-0148.md`
+- from T-0151 (own lane): sent back as rework (#251 closed): D2F drawing misread, and `bin_shell` shares volume with the read D2F after T-0182; branch `task/T-0151` holds the reviewer's merge and correction → see `tasks/T-0151-draw-the-belt-drives-as-they-are.md`

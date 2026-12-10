@@ -103,3 +103,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0182: part 14's seated-switch block is rewritten; the Z home lever against the ceiling is T-0228 (after T-0151) → see `lanes/cad/findings/T-0182.md`
 - from T-0169: the wall search assumes the striker within 10 mm of a whole count (T-0180) → see `lanes/fw/findings/T-0169.md`
 - from T-0177: split a joint's error into the gap between bases and the tooth spacing across it, in ICD-01 section 6 (proposed, with sim); B-006 measures both (T-0230) → see `lanes/sim/findings/T-0177.md`
+- from T-0210: (proposed) state the bin placement tolerance (±2.5 mm, ±0.3°) in ICD-01 or report what the joints give (T-0198 or T-0189) → see `lanes/fw/findings/T-0210.md`
+- from T-0151 (rework): the Z home lever has 1.9 mm over the case against a trip at 1.8 nominal (0.3 to 3.3): T-0228 amended; the lift nut's `[assumed]` 25 mm has 23.84 mm of room along the screw (proposed: fit the nut, then amend T-0190) → see `tasks/T-0228-*.md`
+- from T-0180 (own lane): merged. ADR-0027 line 153 pairs 14.1 µm/N with a 12.8 µm that comes from 15.7 µm/N; two cosmetic rows in `section_check.py`; under the new give rule a one-piece rail would pass at four columns (the ADR keeps the joint frame on other grounds) → see `lanes/mech/findings/T-0180.md`

@@ -34,3 +34,7 @@ T-0182 (#242, merged) found while drawing that the Z home switch's lever may res
 
 - Drawing the change (cad)
 - The tower's Z home stop (T-0188, amended)
+
+## Amended (R-20261210-1249-synth)
+
+T-0151 went back for rework; its reviewer read the D2F sheet (page 5): the lever tip A is 10.8 mm level from the left hole's centre, and the room over the case to stay untripped is OP − 5.0, so 1.8 mm nominal and 0.3 to 3.3 across the OP band. The Z home lever has 1.9 mm: not reliably untripped. It needs about 4 mm or a seat that touches only at the top. `section_check.py` part 14 still has `SW_LEVER_L = 10.8` (line 756). The figures are in `cad/bought/d2f.py` on branch `task/T-0151` (b1135b6) until that task merges.
