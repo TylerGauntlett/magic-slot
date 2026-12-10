@@ -3,7 +3,7 @@ id: T-0204
 title: Price the machine's wiring lines and re-read the rows whose pages refused CI
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
