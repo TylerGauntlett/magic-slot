@@ -23,7 +23,6 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0233` [app] P1 — Count the wall again after a firmware restart the service recovers from
 - `T-0235` [app] P1 — Forget the wall count on every route a firmware restart can take, and keep Stop now from being restarted by a recovery
 - `T-0152` [demo] P2 — Show the magnetic covers coming off in the blueprint
 - `T-0183` [cad] P2 — Draw what stands in the bases: deck, Pi shelf, mounts, the plug and cord holes, the X home channel and the camera cable slot
@@ -292,7 +291,7 @@ Gates ticked: G0, G1
 | [T-0230](tasks/T-0230-write-bench-request-b-006-for-the-base-joint.md) | qa | ready |  | Write bench request B-006 for the base joint and the rack across it |
 | [T-0231](tasks/T-0231-bring-the-bench-subset-in-line-with-the-bench-pages.md) | bom | ready |  | Bring the order page's bench subset in line with what the bench pages now use |
 | [T-0232](tasks/T-0232-add-the-cover-sensor-to-the-parts-register.md) | bom | ready |  | Add the cover sensor and what it brings to the parts register |
-| [T-0233](tasks/T-0233-count-the-wall-again-after-a-firmware-restart.md) | app | ready |  | Count the wall again after a firmware restart the service recovers from |
+| [T-0233](tasks/T-0233-count-the-wall-again-after-a-firmware-restart.md) | app | done |  | Count the wall again after a firmware restart the service recovers from |
 | [T-0234](tasks/T-0234-bring-the-bench-pages-in-line-with-the-cover-loop-and-the-lift-speed.md) | qa | ready |  | Add the cover loop to the bench test and correct the lift speed on the pick-rig page |
 | [T-0235](tasks/T-0235-forget-the-count-on-every-restart-and-keep-stop-now-stopped.md) | app | ready |  | Forget the wall count on every route a firmware restart can take, and keep Stop now from being restarted by a recovery |
 | [T-0236](tasks/T-0236-add-the-photo-stations-film-polariser-and-grey-filament.md) | bom | ready |  | Add the photo station's polarising film, lens polariser and grey filament to the parts register |
