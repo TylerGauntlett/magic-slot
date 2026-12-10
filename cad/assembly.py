@@ -122,10 +122,7 @@ def _placeholders(B, P):
         # name, kind, module, moves, box, note
         ("track_motor", "bought", "tower", None, (-113.0, 110.0, -62.0, -113.0 + NEMA17, 110.0 + NEMA17, -62.0 + MOTOR_L),
          "NEMA 17 in the tower's base; place not decided, shown clear of everything drawn"),
-        ("track_idler", "bought", "cap", None, (nx * B.W + 7.0, 180.0, -40.0, nx * B.W + 42.0, 200.0, -11.0),
-         "belt idler in the end cap's base; place not decided"),
-        ("track_belt", "bought", "base", None, (-113.0 + NEMA17, 178.0, -30.0, nx * B.W + 7.0, 184.0, -15.0),
-         "6 mm GT2 loop beside the track rail, from the motor's side of the tower to the idler"),
+        # the track belt and its idler went with ADR-0027 (a printed rack and a bought pinion): removed by T-0151
         ("base_umbilical", "bought", "base", None, (span[0], 200.0, -66.0, span[1], 215.0, -50.0),
          "rolling loop of tube and cables along the track, flat in the trough"),
     ]
@@ -693,7 +690,9 @@ def export(out, check=False):
                           "instances_designed": fidelity.count("designed"),
                           "instances_placeholder": fidelity.count("placeholder"),
                           "instances_not_placed": len(manifest["instances"]) - len(placed),
-                          "mesh_files": sum(1 for p in manifest["parts"].values() if p["mesh"]),
+                          # every mesh written: the parts' and the loose models' bodies (T-0151)
+                          "mesh_files": sum(1 for p in manifest["parts"].values() if p["mesh"])
+                                        + sum(len(m["bodies"]) for m in manifest["models"].values()),
                           "mesh_bytes": total, "triangles": triangles}
     (out / "assembly.json").write_text(json.dumps(manifest, indent=1) + "\n")
     problems = missing_parts(manifest)

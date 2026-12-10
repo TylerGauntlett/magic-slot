@@ -1,6 +1,6 @@
 # B-001: Recognition bench
 
-Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146 · Status: requested
+Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146; steps 7c and 7d and rows A9 to A11 (the walls, the gap and the glare, ICD-06 section 1a) added by T-0208 · Status: requested
 
 Stages: Part A (picture quality) waits on order O-003 (its bench subset, marked ⚑ in
 `human/orders/order-03-one-order.md`), on the three printed pieces of the stand and on two polarising filters with no
@@ -111,6 +111,17 @@ of the card, and nothing in Part B may depend on a card's corners or short ends 
    film off the strips and the polariser off the lens and take `nofilm.jpg` with `--metadata nofilm.json`. Write
    down `ExposureTime` and `AnalogueGain` from each file (the camera sets them itself) `[assumed: rpicam-still's
    metadata option]`. Put both filters back.
+   7c. **The walls, the gap and the empty station** (ICD-06 section 1a: what the camera sees round the card). Read
+   `ExposureTime` and `AnalogueGain` in `film.json`. With both filters on and the stand covered, take three pictures
+   at exactly that exposure, by adding `--shutter <ExposureTime> --gain <AnalogueGain>` to step 7's command
+   `[verified: https://www.raspberrypi.com/documentation/computers/camera_software.html, 2026-12-10: --shutter is in
+   microseconds, --gain sets the gain]`: `walls_card.jpg` with the ordinary card lying centred; `walls_off.jpg` with
+   the same card pushed as far as it will go toward one long side and one short end; `empty.jpg` with **no card**.
+   On the stand the camera sees the cover you put over it through the gap round the card; in the machine it sees
+   the underside of the pick head.
+   7d. **The glare with the polarisers crossed and not.** Put the foil card in place (or your shiniest card) and
+   take `crossed.jpg`. Turn the lens polariser a quarter turn, take `parallel.jpg`, then turn it back until the
+   reflection is darkest again.
 8. **The fallback arrangement** (ADR-0006). Take the two 75 mm strips out of the seats and lay the two 100 mm strips
    on the ledges, 60 mm either side and 40 mm under the card, with the diffuser and no film; lens polariser off.
    Swap `photo_station_frame` for `photo_station_frame_wide`. Same camera. Repeat steps 3 to 7.
@@ -208,6 +219,9 @@ cable into the Pi's `DISPLAY` socket, the screen's three-pin power plug on heade
 | TH-R5 | A6. Evenness: is one side or the corners visibly darker? | no visible band or dark corner | |
 | TH-R4 | A7. Seconds per picture, mean of ten | ≤ 2 s | |
 | — | A8. Step 7b: `ExposureTime` (µs) and `AnalogueGain` with both films and without them | record only: what crossed polarisers cost in light, which `vision` sets the station's fixed exposure from (ADR-0013 Amendment 1) | |
+| — | A9. The walls (step 7c). In `walls_card.jpg`: is the frame's grey wall in view on all four sides of the card, and is it darker than the card's border, about the same, or lighter? Attach `walls_card.jpg`, `walls_off.jpg` and `empty.jpg` | record only. `vision` reads the wall's grey level from the files: required 30 to 200 of 255, expected about 60 to 86 where a card's white reads 230 `[assumed: ICD-06 section 1a]` | |
+| — | A10. The gap (step 7c). In `walls_card.jpg`: the width in mm of the strip between the card's edge and the wall, at the middle of each of the four sides (pixels there ÷ A2's pixels per mm). In `walls_off.jpg`: is every edge of the card still in view, apart from the corner tabs? | expected 2.6 mm at the long sides and 3.4 mm at the short ends, each within 0.5 mm `[derived: ICD-06 section 1a]`; every edge in view | |
+| — | A11. The polarisers (step 7d). In `crossed.jpg` and in `parallel.jpg`: is there a bright stripe along the card (a strip's mirror image), and how far is it from the card's long centre line, in mm? | none in `crossed.jpg`; in `parallel.jpg` expected about 15 mm either side of the centre line `[derived: ADR-0013 Amendment 1]`; foil: record what you see | |
 | TH-R1a | B. Cards given the **wrong name** with outcome `exact` or `name_only` | 0 of 100 | |
 | TH-R1b | B. Cards with outcome `exact` and the **wrong printing**; the same count among the twins of step 9 | 0 of 100; 0 among the twins | |
 | TH-R2a | B. Cards with outcome `none`; the same count among the 40 ordinary recent cards | ≤ 10 of 100; ≤ 2 of 40 | |

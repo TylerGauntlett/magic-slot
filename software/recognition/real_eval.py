@@ -58,6 +58,15 @@ PAUSE = 0.05                                               # seconds between ima
 
 
 def maxrss_mb():
+    """Peak resident size of this process in MB: VmHWM from /proc/self/status, which starts afresh when the program
+    starts. getrusage's ru_maxrss carries the parent's peak across fork and exec (T-0074 read a parent's 435 MB that
+    way), so it is only the fallback where there is no /proc (T-0185)."""
+    try:
+        for line in pathlib.Path("/proc/self/status").read_text().splitlines():
+            if line.startswith("VmHWM:"):
+                return int(line.split()[1]) / 1024
+    except OSError:
+        pass
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
 
 
@@ -448,6 +457,12 @@ def cmd_eval(a):
         "index holds a sample, not all printings — both make these figures optimistic for name matching. The photo "
         "detail is about 10.6 px per mm against about 31 planned for the camera (ADR-0006), which is pessimistic for "
         "reading the collector line. Results on drawn stand-in cards (T-0017) are in `RESULTS-synthetic.md`.\n")
+    # Figures from other runs, each with its own tag (kept here so a regeneration keeps the pointer: T-0185).
+    out("**Full-size index (T-0074, T-0185):** every one of the 102,848 printed faces hashed, with no cap on printings per "
+        "name: `RESULTS-full-index.md` [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47404038115, 2026-12-04]. "
+        "Against it, as published in the release `index-20261204`, 786 of 1,500 test photos (52.4 %) go to review and none "
+        "is confident and wrong, by name or printing: `RESULTS-full-index-photos.md` "
+        "[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/48576770395, 2026-12-10].\n")
 
     out("## What Scryfall's Default Cards file holds\n")
     out(f"File `{stats['bulk_file']}` (listed under `{stats['bulk_uri_field']}`, updated {stats['bulk_updated_at']}): "

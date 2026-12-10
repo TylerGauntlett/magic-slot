@@ -31,6 +31,13 @@ SIGNALS = {
     "homed": "ICD-03 section 2: `toolhead.homed_axes`",
     "last_probe_z": "ICD-03 section 2: `gcode_macro _CC` variable `touch_z` after `TOUCH`, negative Z (T-0109)",
     "pockets": "ICD-01 section 3: which pocket is which (the model reads roles, levels and trays: the floor table's seed)",
+    "state": "ICD-03 section 2: Moonraker `/printer/info` state (`ready`, `startup`, `error`, `shutdown`); T-0184",
+}
+
+# Moonraker's own endpoints the model calls: not firmware commands, each named in ICD-03 section 3 (c) (T-0184).
+ENDPOINTS = {
+    "firmware_restart": "POST /printer/firmware_restart",
+    "emergency_stop": "POST /printer/emergency_stop",
 }
 
 
@@ -53,7 +60,7 @@ def test_every_firmware_command_the_model_sends_is_in_icd03_section_1():
     commands = names(section("1. Commands"))
     assert {"GOTO_POCKET", "GOTO_STATION", "TOUCH", "GRIP", "RELEASE", "LIFT", "LIGHTS", "HOME"} <= commands
     used = calls(MODEL)
-    sent = used - set(SIGNALS)
+    sent = used - set(SIGNALS) - set(ENDPOINTS)
     assert sent, "found no commands: the pattern no longer matches pickplace.py"
     # MEASURE_WALL (ADR-0027 section 6) is sent since T-0170. Until T-0169 puts it in section 1 it may only be a command
     # the twin lists as proposed; once it is in the ICD, PROPOSED_COMMANDS is empty and this allows nothing more.
@@ -63,7 +70,17 @@ def test_every_firmware_command_the_model_sends_is_in_icd03_section_1():
 
 
 def test_every_signal_the_model_reads_has_a_named_source():
-    assert calls(MODEL) - {c.lower() for c in names(section("1. Commands"))} - set(twin.PROPOSED_COMMANDS) <= set(SIGNALS)
+    assert calls(MODEL) - {c.lower() for c in names(section("1. Commands"))} - set(twin.PROPOSED_COMMANDS) <= set(SIGNALS) | set(ENDPOINTS)
+
+
+def test_the_shutdown_endpoints_and_states_the_model_uses_are_icd03s():
+    """T-0184: the model restarts a shut-down firmware and stops it with Moonraker's endpoints, and reads the four
+    states of section 2; each is in the ICD's text, so renaming one there turns this red."""
+    errors = section("3. Errors")
+    for name, endpoint in ENDPOINTS.items():
+        assert f"self.twin.{name}()" in MODEL and endpoint in errors, name
+    states = re.search(r"Firmware state \| Moonraker `/printer/info`: ([^|]*)\|", ICD03).group(1)
+    assert set(re.findall(r"`([a-z]+)`", states)) == set(motion.FIRMWARE_STATES) and motion.READY in motion.FIRMWARE_STATES
 
 
 def test_every_error_name_the_model_or_its_tests_use_is_in_icd03_section_3():
@@ -128,11 +145,14 @@ def test_what_the_link_wraps_and_the_cause_each_ends_in():
     the tray switches and the camera are the Pi's own (ICD-03 section 2: "Vacuum is not read through the firmware").
     A cancelled call is its own cause. All are `link` to the state machine, which never needs a `HOME` for them."""
     from twin import COMMANDS
-    assert motion.READS_LINKED == {"homed", "last_probe_z"}
+    assert motion.READS_LINKED == {"homed", "last_probe_z", "state"}
+    assert motion.ENDPOINTS_LINKED == {"firmware_restart", "emergency_stop"}          # T-0184
     assert motion.SENSORS == {"vacuum_ok", "tray_seated", "visible_printing"}
-    assert motion.LINKED == set(COMMANDS) | motion.READS_LINKED | motion.SENSORS
-    assert not motion.SENSORS & (set(COMMANDS) | motion.READS_LINKED)
+    assert motion.LINKED == set(COMMANDS) | motion.READS_LINKED | motion.ENDPOINTS_LINKED | motion.SENSORS
+    assert not motion.SENSORS & (set(COMMANDS) | motion.READS_LINKED | motion.ENDPOINTS_LINKED)
     for name, cause, expected in [("homed", TimeoutError(), "link_lost"), ("touch", OSError(), "link_lost"),
+                                  ("state", TimeoutError(), "link_lost"), ("firmware_restart", OSError(), "link_lost"),
+                                  ("emergency_stop", ConnectionError(), "link_lost"),
                                   ("vacuum_ok", OSError(), "sensor_failed"), ("visible_printing", RuntimeError(), "sensor_failed"),
                                   ("goto_pocket", asyncio.CancelledError(), "cancelled"),
                                   ("tray_seated", asyncio.CancelledError(), "cancelled")]:
@@ -162,3 +182,30 @@ def test_the_link_wraps_a_status_value_as_it_is_read():
     else:
         raise AssertionError("vacuum_ok did not raise")
     assert link.pockets == {}                                     # anything else is the twin's, unwrapped
+
+
+def test_the_link_wraps_the_firmware_state_and_the_shutdown_endpoints():
+    """T-0184: the state read, `firmware_restart` and `emergency_stop` go through the link: no answer is `link_lost`,
+    and a `MotionError` (the firmware's own answer) passes through as it is."""
+    class Twin:
+        @property
+        def state(self):
+            raise TimeoutError("no answer from Moonraker in 30 s")
+        def firmware_restart(self):
+            raise ConnectionError("Moonraker went away")
+        def emergency_stop(self):
+            raise MotionError(None, "Shutdown due to webhooks request")
+    link = motion.Link(Twin())
+    for call in (lambda: link.state, link.firmware_restart):
+        try:
+            call()
+        except motion.LinkError as err:
+            assert motion.fault_cause(err) == "link_lost" and err.command in ("state", "firmware_restart")
+        else:
+            raise AssertionError("no LinkError")
+    try:
+        link.emergency_stop()
+    except motion.LinkError:
+        raise AssertionError("the firmware's answer is not a lost link")
+    except MotionError:
+        pass

@@ -3,13 +3,13 @@ id: T-0151
 title: Draw the belt drives as they really are, read the switch drawing through CI, and make a clicked lever name its part
 lane: demo
 phase: F1
-status: rework
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/bought/, demo/, simulation/blueprint/, lanes/demo/RECORD.md, lanes/demo/findings/T-0151.md, cad/parts/bin_shell.py, cad/manifest.lock.json]
-claimed_by:
+claimed_by: R-20261210-1430-worker-T-0151
 ---
 
 ## Goal

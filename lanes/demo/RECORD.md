@@ -6,6 +6,17 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261209-2107-worker-T-0151, 2026-12-09).** The lift drive and the track pinion are real parts: the
+> T8 screw and the coupler are drawn as themselves and **turn with the lift** (8 mm a turn, `machine.cfg`), the T8
+> nut and the KHK pinion are models; the track belt and its idler are gone (ADR-0027), with their two accepted
+> conflicts. Omron's D2F drawing was read on a CI runner: OP and FP are measured at the tip of the
+> 12.8 mm lever, from the holes' centre line, which sits 1.5 mm above the case's base (the "(10.8)" runs from the left
+> hole's centre to the tip; corrected in review, R-20261210-1249-synth). A Z home lever trips 1.8 mm over its case at
+> nominal OP and anywhere from 0.3 to 3.3 mm over the tolerance: its 1.9 mm is not reliably untripped, it needs about 4 mm or a top-only seat. A click on a lever now names
+> its switch. **The 25 mm T8 nut has 23.84 mm of room along the screw** over the full travel: it cannot be seated
+> on cad's arm without meeting the coupler or the upper tower segment, so its accepted conflict stays, now owned by
+> T-0190 (cad redraws the arm), with the choice of nut or room proposed to mech (finding T-0151). 26 of the 56 bought parts are models (after the merge with main). Rework (R-20261210-1430-worker-T-0151): the switches are the compact-solder (-D) terminal, so their lugs stand 0.9 mm below the case, not 3.5; the tray switch's pocket, window and plug run 1.15 mm further out for the lever's tip and its lug shaft is 1.2 mm wider; with the read datum the tray nose's drawn range does not trip every switch, which is mech's to redo (section_check part 14). No headline changed.
+
 > **Status note (R-20261209-2207-synth, 2026-12-09).** Merged: T-0145. **The touch screen is a real part on the blueprint** (S-043 and S-056, no longer excluded) and its glass shows the app's Home redrawn from the replay at every frame; the "no screen" texts and their test are gone; the false `display_cable` conflict is gone (the cable is checked piece by piece). The replay retrieves a third card from the front row, so it shows a real draw-back, checked by geometry. With T-0182 the page no longer shows a tray pop, and with T-0177 it shows by-column ids. T-0218 amended (Z home switch into its cradle, the `tray_release` label). T-0151 is in progress (#251). Calls C-715 to C-720.
 
 > **Status note (R-20261209-1644-worker-T-0145, 2026-12-09).** Decision 4 is done: the screen is a real part on the page,
@@ -66,14 +77,14 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 
 This lane delivers the blueprint: the 3D page at the top of the README that shows what the whole machine is, what it
 does step by step, how every piece meets every other, and how settled each piece is. It shows the full build of the
-3 × 2 wall: the printed enclosure and the working replay, plus 57 bought and electrical parts and 22 belt, wire, tube,
-cord and chain runs, each in place, moving with its axis, and identifiable by a click. 37 of the 57 parts take their
-place from cad: 34 designed (the touch screen and its cable among them), and 3 (the track motor, its pinion and the
-track idler) sitting in cad's placeholders, so concept. The other 20 parts are placed by this lane, concept. 22 of the
-57 are drawn from models of the real part. The screen's glass shows the app's Home, redrawn from each frame of the replay.
-**Look first at the "Conflicts reported" list on the page (10):** four in cad (three placeholders in the retriever's
-path: the track belt, the base cable loop and the track idler), five noted conflicts, one part that does not fit cad's
-box (the cart plate, 0.95 mm), no envelope overlaps and no part stated in two places.
+3 × 2 wall: the printed enclosure and the working replay, plus 56 bought and electrical parts and 21 wire, belt, tube,
+cord and chain runs, each in place, moving with its axis, and identifiable by a click. 39 of the 56 parts take their
+place from cad: 37 designed (the touch screen and its cable among them), and 2 (the track motor and its pinion)
+sitting in cad's placeholder, so concept. The other 17 parts are placed by this lane, concept. 26 of the 56 are drawn
+from models of the real part (T-0151). The screen's glass shows the app's Home, redrawn from each frame of the replay.
+**Look first at the "Conflicts reported" list on the page (8):** two in cad (the base cable loop in the path of the
+drop bracket and of the lift motor), five noted conflicts, one part that does not fit cad's box (the cart plate,
+0.95 mm), no envelope overlaps and no part stated in two places.
 
 ## Headline decisions
 
@@ -125,7 +136,7 @@ from what the replay is doing at each frame (T-0145). The phone on the table sta
 ## What the blueprint shows now
 
 - The twin's replay of filing and retrieval, unchanged, with the enclosure Closed, X-ray or off.
-- Motion: the three steppers, track rail and top guide rail, the track belt with its drive pulley and idler, the cart
+- Motion: the three steppers, track rail and top guide rail, the cart
   plate and its four wheels, the mast column, lift motor, coupler, leadscrew and nut, the lift carriage plate and its
   four wheels, the beam with its MGN7H rail, the reach motor, pulley, idler and belt, the track pinion, and the head's two springs.
 - Electronics, power, pneumatics, camera: control board, Pi and its card, camera, two light strips with their leads,
@@ -144,9 +155,9 @@ from what the replay is doing at each frame (T-0145). The phone on the table sta
 | 1 | Micro switches | 7 (X, Y, Z home, cup, 3 tray seated; S-015) | **models** (`d2f`): case, holes, lugs, lever | lever: `down` (cup), tray `slide` 0 (trays), HOME frame (home switches) | T-0133, done |
 | 2 | Springs | 2 (plunger; S-016) | **models** (`s016`): 25.48 coils | length: −1 mm on `down` | T-0133, done |
 | 3 | Reach drive and roller | 6 (reach rail, pulley, tip idler, roller pin, two roller bearings) | **models** (`mgn7`, `gt2_16t`, `f623zz`, `dowel`, `mr52zz`) | with the lift and reach | T-0168, T-0147, done |
-| 4 | Track drive | 2 parts (pinion, idler), 1 run (belt, retired by ADR-0027) | envelopes | — | T-0151, T-0171 |
+| 4 | Track drive | 1 part (pinion, S-044); belt and idler removed (ADR-0027) | **model** (`khk_ss1_20a`) | — (its motor's seat on the cart is T-0171's) | T-0151, done |
 | 5 | V-wheel gantries | 10 | envelopes | — | N3 |
-| 6 | Leadscrew | 3 | envelopes | — | N3 |
+| 6 | Leadscrew | 3 (screw S-020, coupler S-025, nut S-021) | **models** (`t8_screw`, `coupler_5x8`, `t8_nut`) | screw and coupler turn with the lift, 8 mm a turn | T-0151, done |
 | 7 | Pneumatics | 6 parts, 4 runs | envelopes | — | N4 |
 | 8 | Boards, camera, light | 10 | envelopes | lights lit (already) | N5 |
 | 9 | Power outside | 2 parts, 3 runs | envelopes | — | N5 |
@@ -154,7 +165,7 @@ from what the replay is doing at each frame (T-0145). The phone on the table sta
 | 11 | Wires | 10 runs | lines | — | after T-0087 |
 | 12 | Beam flat | 1 | cad's drawn flat | with the lift | T-0168, done |
 
-21 of the 55 bought parts are models; 34 parts and all 22 runs are still envelopes or lines.
+26 of the 56 bought parts are models; 30 parts and all 21 runs are still envelopes or lines (T-0151, counted after the merge with main).
 
 ## What it does not show yet
 
@@ -165,7 +176,7 @@ from what the replay is doing at each frame (T-0145). The phone on the table sta
 - Collisions with the bought parts: T-0081 sweeps every move against cad's printed shell and rails (no interference,
   smallest clearance 0.2 mm, a held card past the separator lip); the bought parts and cad's placeholders are not
   obstacles in it yet (proposed in finding T-0110, where three placeholders are found in the retriever's path).
-- Belts and the screw turning; cable loops as rolling loops (they are drawn as lines that stretch).
+- Belts moving with their pulleys (the screw turns since T-0151); cable loops as rolling loops (they are drawn as lines that stretch).
 - Switch states the twin does not carry: the home switches are pressed in the HOME frame only, and how far past the trip
   the plunger went is not in the frames (sim, N8).
 - One position per bought part: done by T-0110 (decision 2); the manifest's older retriever placeholders still differ from
@@ -196,7 +207,7 @@ BOM coverage check or the conflicts list; moving the positions out of the repo's
 - Each check bites: `demo/tests/test_components.py` (28 tests), each breaking a copy of the inventory. Since T-0111 the
   `demo` workflow runs every test in `demo/tests`, including the page in headless Chromium: no console error, and a
   real click on a bought part and on a printed piece identifies it.
-- 48 of 79 envelopes rest on a looked-up page (`[verified`); 31 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
+- 48 of 77 envelopes rest on a looked-up page (`[verified`); 29 are `[assumed]` (T-0111: every `[verified]` tag now cites the page and the date, and a test holds this sentence to the file). No position is proven: nothing has been built.
 
 ## Judgment calls
 

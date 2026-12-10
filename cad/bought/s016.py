@@ -87,8 +87,19 @@ def body():
     return Mesh(verts, tris)
 
 
+def moves():
+    """The coil is scaled along its axis to the length the twin's state gives (cad/bought/__init__.py `loose()`)."""
+    return {"body": {"axis": [0, 0, 1], "free_mm": FREE, "solid_mm": SOLID,
+                     "why": "scaled along its axis to the length the twin's state gives, between solid and free [verified lengths]"}}
+
+
+def bodies():
+    return {"body": (body(), COLOUR)}
+
+
 if __name__ == "__main__":
     m = body()
     bb = m.bounding_box()
     print(f"S-016: {len(m.verts)} vertices, {len(m.tris)} triangles, about {12 * len(m.verts) + 12 * len(m.tris)} bytes; "
           f"box {[round(getattr(bb.max, a) - getattr(bb.min, a), 3) for a in 'XYZ']}")
+

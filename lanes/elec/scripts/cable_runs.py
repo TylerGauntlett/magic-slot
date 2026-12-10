@@ -22,15 +22,22 @@ the same in every bin base, plus the tower's and the cap's lid sensor and the bo
 import math
 
 # --- fixed points -----------------------------------------------------------------------------------------------
-BOARD = (360.0, 41.0, -54.0)         # proposed here: base 2 front compartment, long side along X (ADR-0027 sec. 5)
+BOARD = (356.0, 45.1, -50.0)         # T-0089 (lanes/mech/findings/T-0089.md): base 2 front, on 7 mm standoffs; was
+                                     # (360, 41, -54), which entered the wire lane and stood 3 mm over the floor
 TRACK_FIXED = (425.0, 92.0, -62.0)   # ADR-0027 sec. 4: fixed end at the starter's right edge x 425, lane y 85-100
 TRACK_CHAIN = 600.0                  # ADR-0027 sec. 4: "Use 600 mm" [derived there]; serves N = 2, 3, 4 unchanged
 
 # --- points on the cart, relative to the mast (dx from the mast's X) -------------------------------------------
-TRACK_MOVING = (0.0, 145.0, -62.0)    # moving run in the trough's front lane y 138-153 (ADR-0027 sec. 4)
-LIFT_MOTOR = (-33.0, 217.6, -49.0)    # beside the mast on the screw side; connector at the body's lower end
-TRACK_MOTOR = (55.65, 217.6, -1.0)    # ADR-0027: x + 55.65, upright, shaft down, body z -49 to -1: lead leaves the top
-WALL_END = (70.0, 150.0, -55.0)       # ADR-0027 sec. 6: on the right-hand side of the cart
+TRACK_MOVING = (44.0, 145.0, -62.0)   # ADR-0027 Amendment 1, ICD-01 sec. 6: the loop's moving end on an arm at X +44,
+                                      # moving run in the trough's front lane y 138-153 (was at the mast, dx 0)
+LIFT_MOTOR = (-33.0, 217.6, -49.0)    # beside the mast on the screw side; connector at the body's lower end [assumed]
+TRACK_MOTOR = (85.85, 181.85, -8.0)   # ADR-0027 Amendment 1, ICD-01 sec. 6: 17HS15-1504S1, axis X +85.85, y 203, shaft
+                                      # down, body y 181.85-224.15, z -42 to -3. Its pin connector sits on the body's
+                                      # top end; taken on the front face (toward the loop arm), 5 mm down [assumed: cad
+                                      # orients it]. Was (55.65, 217.6, -1) with the 17HS19-2004S1
+WALL_END = (94.0, 233.0, -8.4)        # ADR-0027 Amendment 2 / ICD-01 sec. 6 (T-0180): behind the track motor, datum
+                                      # X +94.0, case y 230.1-235.9, z -14.8 to -2.0 (centre taken); its wires follow the
+                                      # motor's leads to the loop arm. Was (70, 150, -55), inside the motor's span
 MAST_FIXED = (10.0, 235.0, -40.0)     # foot of the mast loop on the cart, behind the screw (ADR-0016: y 230-240)
 
 # --- the mast loop: vertical, fixed end on the cart, moving end on the lift carriage ----------------------------
@@ -40,7 +47,7 @@ MAST_R = 20.0            # ICD-02 sec. 4 / ADR-0016: 10 mm chain, 20 mm radius
 # --- the beam loop: horizontal along the beam, fixed end at the root, moving end on the head --------------------
 BEAM_ROOT_Y = 200.0      # beam root clamp y 194-210 (ADR-0016 table)
 CUP_Y_MIN = 155.5 - 117.0  # reference pose cup Y 155.5 at the home end; reach travel 117 mm (twin TRAVEL_Y_MM)
-BEAM_R = 15.0            # ADR-0016: 15 mm beam loop
+BEAM_R = 12.5            # T-0165 (lanes/mech/findings/T-0165.md): the beam tube loop is R 12.5 (ADR-0016 had 15)
 
 # --- on the lift carriage, from the mast loop's clamp ----------------------------------------------------------
 CARRIAGE_TO = {"reach motor": 80.0, "Y home switch": 60.0, "Z home switch": 100.0, "beam loop root": 50.0}
@@ -69,7 +76,9 @@ def runs(f):
     out = [
         ("track motor X", base + [("cart to motor", free(TRACK_MOVING, TRACK_MOTOR, f))]),
         ("lift motor Z", base + [("cart to motor", free(TRACK_MOVING, LIFT_MOTOR, f))]),
-        ("wall-end switch", base + [("cart to switch", free(TRACK_MOVING, WALL_END, f))]),
+        # T-0180: the switch's wires follow the track motor's leads from the loop arm, then on to the switch
+        ("wall-end switch", base + [("cart to motor", free(TRACK_MOVING, TRACK_MOTOR, f)),
+                                    ("motor to switch", free(TRACK_MOTOR, WALL_END, f))]),
         ("reach motor Y", up + [("carriage to motor", CARRIAGE_TO["reach motor"] * f / 1.3)]),
         ("Y home switch", up + [("carriage to switch", CARRIAGE_TO["Y home switch"] * f / 1.3)]),
         ("Z home switch", up + [("carriage to switch", CARRIAGE_TO["Z home switch"] * f / 1.3)]),
@@ -117,7 +126,7 @@ def cover_loop_runs(f, ncols=3, board_col=1):
         out.append((f"col{c} link: lid reed to back reed", _path([lid] + to_lid[::-1][1:] + [down[-1]] + to_back, f) - 2 * SPLICE))
         out.append((f"col{c} out: back reed to right contact", _path(to_back[::-1] + down[::-1] + [cr], f) - SPLICE))
         if c == board_col:                       # the return leg is broken here into the board's lead W15
-            board = (360.0, 41.0, -54.0)         # BOARD above
+            board = BOARD
             out.append((f"col{c} W15 return in: right contact to board", _path([cr, board], f)))
             out.append((f"col{c} W15 return out: board to left contact", _path([board, cl], f)))
         else:
@@ -130,6 +139,23 @@ def cover_loop_runs(f, ncols=3, board_col=1):
         for leg in ("out", "return"):
             out.append((f"{name} lid reed {leg}", _path([con] + corner + [reed], f) - SPLICE))
     return out
+
+
+# --- fixed runs on the base floor (T-0089): the 24 V pair and the X home pair --------------------------------------
+JACK = (-98.0, 30.0, -45.0)          # T-0089: jack body centre, panel hole in the tower base's left wall at x -120
+X_HOME = (-77.5, 186.0, -20.0)       # ICD-02 sec. 2, T-0110: the X home switch in the tower base at the well
+X_CHANNEL_X = -115.5                 # T-0089: groove in the tower base floor along the outer wall, x -117 to -114,
+X_CHANNEL_Z = -65.5                  # z -67 to -64; out into the front compartment at y < 6
+LANE_Y, LANE_Z = 3.0, -65.5          # T-0089: the floor wire lane, y 0 to 6, through the side-wall notches
+
+
+def fixed_runs(f):
+    """(name, mm, points) for the fixed board-to-part wires that T-0089 routes, at routing factor f."""
+    up = (BOARD[0], LANE_Y, LANE_Z)
+    x_home = [X_HOME, (X_HOME[0], X_HOME[1], X_CHANNEL_Z), (X_CHANNEL_X, X_HOME[1], X_CHANNEL_Z),
+              (X_CHANNEL_X, LANE_Y, X_CHANNEL_Z), up, BOARD]
+    jack = [JACK, (JACK[0], LANE_Y, JACK[2]), (JACK[0], LANE_Y, LANE_Z), up, BOARD]
+    return [("X home pair (W10)", _path(x_home, f)), ("24 V pair (W01)", _path(jack, f))]
 
 
 def cover_loop_summary(ncols=3):
@@ -147,7 +173,7 @@ def main():
           f" + pi x {MAST_R:.0f} + 2 x {CLAMP:.0f} = {m:.0f} mm")
     b = (BEAM_ROOT_Y - CUP_Y_MIN) + math.pi * BEAM_R + 2 * CLAMP
     print(f"  beam loop   span {BEAM_ROOT_Y:.0f} - {CUP_Y_MIN:.1f} = {BEAM_ROOT_Y - CUP_Y_MIN:.1f}"
-          f" + pi x {BEAM_R:.0f} + 2 x {CLAMP:.0f} = {b:.0f} mm")
+          f" + pi x {BEAM_R:.1f} + 2 x {CLAMP:.0f} = {b:.0f} mm")
     print()
     table = {f: runs(f) for f in ROUTE_FACTORS}
     print(f"{'wire':18s}" + "".join(f"  x{f:<5}" for f in ROUTE_FACTORS) + "  buy/cut (worst + 100 mm, to 50 mm up)")
@@ -160,6 +186,12 @@ def main():
     for name, segs in table[1.3]:
         print(f"  {name:16s} " + " + ".join(f"{s} {mm:.0f}" for s, mm in segs)
               + f" = {sum(mm for _, mm in segs):.0f} mm")
+    print()
+    print("Fixed runs (T-0089 routes), cut at the worst factor + 100 mm, to 50 mm up:")
+    for i, (name, _) in enumerate(fixed_runs(1.3)):
+        vals = [fixed_runs(f)[i][1] for f in ROUTE_FACTORS]
+        buy = math.ceil((max(vals) + END_ALLOWANCE) / 50.0) * 50
+        print(f"  {name:18s}" + "".join(f"  {v:6.0f}" for v in vals) + f"  {buy:6d} mm")
     print()
     print("Cover loop (T-0178), fixed 28 AWG single wires, cut at the worst factor + 100 mm, to 50 mm up:")
     rows, total = cover_loop_summary(3)

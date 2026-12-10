@@ -8,6 +8,9 @@ which T-0033 drafts for Tyler; this ADR is the evidence for it. One point differ
 
 Reconciled by ADR-0012 (2026-12-01): lift motor, vacuum sensor wiring, light voltage. Edits are marked "ADR-0012".
 
+> **Amended 2026-12-10 (T-0179), see "Amendment 3" at the end:** the track motor is the 17HS15-1504S1 (1.5 A),
+> run 0.8 A and held at 0.4 A; every motor lead is one 2 m cable; the board, Pi and jack sit where T-0089 placed them.
+>
 > **Amended 2026-12-06 (T-0071), see "Amendment 1" at the end:** the track motor rides the cart (ADR-0027), the
 > reach motor is a NEMA 11 (T-0055), and the board and Pi gain five inputs: three tray switches (on the Pi), the
 > wall-end switch and the cover loop (on the board). The board still has room: one driver, two switched outputs and
@@ -158,7 +161,7 @@ jack). ICD-02 carries the detail; this is the count and the reasons.
 
 | Signal | Where | Pin | Tag |
 | --- | --- | --- | --- |
-| Track X motor (17HS19-2004S1, rides the cart) | XM | PB13 / PB12 / PB14 | pins [verified: Klipper `config/generic-bigtreetech-skr-mini-e3-v3.0.cfg`, commit f7e0207, read 2026-12-06] |
+| Track X motor (rides the cart; **17HS15-1504S1 since Amendment 3**, first written 17HS19-2004S1) | XM | PB13 / PB12 / PB14 | pins [verified: Klipper `config/generic-bigtreetech-skr-mini-e3-v3.0.cfg`, commit f7e0207, read 2026-12-06] |
 | Reach Y motor (11HS20-0674S, rides the lift), **0.5 A run proposed** | YM | PB10 / PB2 / PB11 | same; motor [verified in finding T-0055]; current [assumed] |
 | Lift Z motor (17HS19-2004S1, rides the cart) | ZAM | PB0 / PC5 / PB1 | same |
 | Spare driver | EM | PB3 / PB4 / PD1 | same |
@@ -172,7 +175,7 @@ jack). ICD-02 carries the detail; this is the count and the reasons.
 | **Cover loop** (new) | TH0 socket | PA0 | Klipper config above (`sensor_pin: PA0`) |
 | Spare inputs | THB; EXP1 | PC4; PB5, PA15, PA9, PA10, PB9, PB8, PD6 | Klipper config above |
 | Vacuum sensor | Pi I2C, pins 1, 3, 5, 14 | — | ICD-02 section 3 |
-| **Tray 28, 29, 30 seated** (new; was one series loop) | Pi GPIO 17, 27, 22 (pins 11, 13, 15), grounds 9, 20, 25 | — | [verified: gpiozero 2.0.1 `pins/data.py` `PI4_J8`, 2026-12-06] |
+| **Tray 10, 11, 12 seated** (new; was one series loop; ids by pocket column, ICD-01 section 3, T-0179: was "28, 29, 30") | Pi GPIO 17, 27, 22 (pins 11, 13, 15), grounds 9, 20, 25 | — | [verified: gpiozero 2.0.1 `pins/data.py` `PI4_J8`, 2026-12-06] |
 
 Used: 3 of 4 drivers, 3 of 5 switched outputs, 6 of the 14 board inputs named here (X, Y, Z, cup, wall end, cover), and
 on the Pi 13 header pins of 40. **Spare: one driver, two outputs (one of them the 10 A bed output), eight board
@@ -223,7 +226,8 @@ this is the choice and why.
   class and an activate distance, so the magnetic check rests on maker's figures, and because its body needs only a
   3 mm hole: it fits in the lintel, the rail's slot and an end module's corner boss without moving anything already
   drawn. A bare glass reed is a third of the price and breaks in a printed pocket; a cheaper insulated reed (SparkFun
-  COM-10601, $3.50, 20–25 AT, 16 mm long) has no published distance and needs longer seats: a judgment call in
+  COM-10601, $3.50 [verified: https://www.sparkfun.com/reed-switch-insulated.html, 2026-12-10], 20–25 AT, 16 mm long
+  [verified: same page's specification, read through a page summary, 2026-12-10]) has no published distance and needs longer seats: a judgment call in
   `lanes/elec/findings/T-0178.md`.
 - **Sensing magnet: the covers' own 6 × 3 mm N48 disc (S-041)**, one per cover, over one end of its reed. ADR-0018
   Amendment 1 showed a reed beside a holding pair can never open; this magnet leaves with its cover. No new part.
@@ -243,3 +247,57 @@ this is the choice and why.
 - `cad`: the seats in ICD-02 section 6 (lintel pocket, rail-slot holder, corner bosses, a magnet seat in each cover)
   and the wire channels (floor groove at x0 + 210, the base rear wall, the joint frame's post and strut).
 - `qa`: B-001 or the first build: each cover lifted 10 mm opens the loop; each cover seated 1 mm off still closes it.
+
+## Amendment 3 (T-0179, 2026-12-10): the track motor's part, current and place; the lead lengths
+
+Run R-20261210-1450-worker-T-0179. Amendment 1 and ICD-02 were written beside T-0166, which changed the track motor
+(ADR-0027 Amendment 1). This brings the electrical side to it, and to T-0089's layout and T-0180's switch. ICD-02
+sections 2, 4, 7 and 8 carry the detail.
+
+| Item | Decision | Tag |
+| --- | --- | --- |
+| Track motor | **StepperOnline 17HS15-1504S1 (S-047)**: 45 N cm, 1.5 A rated, 2.3 Ω, 39 mm body, upright on the cart, shaft down, axis X +85.85 from the mast at Y_bin 203, top face Z_bin −3: 3 mm under the bins' printed floor. Socket XM, unchanged | motor [verified: https://www.omc-stepperonline.com/17hs15-1504s-x1.html, series table row "17HS15-1504S1", stored copy 2026-12-09, read 2026-12-10]; place [derived: ADR-0027 Amendment 1] |
+| Run current | **0.8 A RMS** (Klipper programs 0.795 A): 53 % of rated; 23.9 N at the pinion against 5.8 N needed (4.1 times); at most 33.8 N on the cap's hard stop if it is ever driven into it (45 N at full current) | [assumed] current (T-0169's, kept); force [derived from assumed: `lanes/elec/scripts/track_current.py`] |
+| **Hold current** | **0.4 A RMS** (Klipper programs 0.398 A): 11.9 N standing, 0.73 W | [assumed]; heat [derived from assumed] below |
+| Lift run current, one number | **0.31 A RMS**; Klipper programs 0.306 A (cs 9). T-0159's 0.337 A is cs 10, the next setting up, and is not used | [derived: `lift_current.py` `configured()`] |
+| Motor leads | **One bought 2,000 mm cable per motor** (ADR-0019 decision 3), slack coiled at the board: track needs 1,150 mm, lift 1,200, reach 1,600 | [derived from assumed: `cable_runs.py`] |
+
+**Why a hold current, against Klipper's advice.** Klipper's own documentation says "If unsure, prefer to not specify
+a `hold_current`", because changing the current can move the motor through its detent forces, and because few
+printer moves leave a motor still long enough for it to matter [verified: https://www.klipper3d.org/TMC_Drivers.html,
+section "Prefer to not specify a hold_current", 2026-12-10]. Here both reasons go the other way:
+
+- **The track motor stands still most of a session.** Every pick and place is lift and reach moves with the track
+  holding, and it holds wherever the head is serving, under a PLA bin floor 3 mm above it. Held at the run current it
+  makes 2.91 W. With the usual catalogue rise of 80 K at rated current `[assumed: not published for this SKU]`, that
+  is 22 K in free air and up to 45 K enclosed under the bin (the sweep takes the thermal resistance ×1 to ×2): a case
+  at up to **80 °C in a 35 °C room**, well past where PLA softens (about 55 °C `[assumed]`). At 0.4 A it makes
+  0.73 W: at most 11 K, **46 °C** in the same room. The motor itself is class B, 130 °C [verified: same StepperOnline
+  page, "Insulation Class: B 130°C", 2026-12-10]; it is the floor above that sets the limit (RK-11).
+- **The shift is small against the budget.** With a detent torque of about 5 % of holding `[assumed]`, the rotor
+  sits 0.018 mm off its commanded microstep at 0.795 A and 0.037 mm at 0.398 A: the step between the two is
+  0.019 mm, under one microstep (0.0196 mm), against ±0.75 mm for placing. Every pocket is still approached from the
+  same side (ADR-0027 Amendment 1).
+- The idle timeout (`machine.cfg`, 600 s, then `M84`) bounds the hold between sessions; it does not help within one,
+  where the gaps between commands are shorter.
+
+T-0089 already prints the floor patch over the parked motor in PETG (about 70 °C `[assumed]`). The hold current is
+for every other place the cart stands, which is under PLA.
+
+**What `fw` writes** (proposed; `simulation/klipper/config/mcu-skr-mini-e3-v3.cfg` is `fw`'s file):
+`[tmc2209 stepper_x] run_current: 0.8` (as now) and **`hold_current: 0.4`**; the comment there that the lift's
+"nearest real setting is 0.337 A" becomes 0.306 A (cs 9). Reach and lift keep no hold current: the reach is a NEMA 11
+at 0.5 A on the lift carriage, far above the bins' floor, and the lift runs at 0.31 A of its 2.0 A rating, (0.31 / 2)²
+= 2.4 % of its rated heat [derived], against the track's 28 % at 0.8 A.
+
+**Revisit if:** B-002 stage 2 or the first build measures the bin floor over the standing track motor above 45 °C at
+0.4 A (PETG there, or lower the hold to 0.3 A: 9.2 N, 0.43 W); or a position check after a long hold shows more than
+0.05 mm of shift (drop the hold current and print the trough's floor in PETG).
+
+### Consequences
+
+- `fw`: `hold_current: 0.4` on `stepper_x`; the lift comment's 0.337 → 0.306 A.
+- `bom`: three 2,000 mm motor cables, XH2.54 4-pin to the motor's 6-pin socket (no register row yet); the
+  17HS19-2004S1's and the 17HS15-1504S1's own 1 m leads are not used.
+- `cad`: which face of the track motor its connector faces (ICD-02 section 4 assumes the front, toward the loop's
+  arm); the X home floor channel's jog round the rail end stop.
