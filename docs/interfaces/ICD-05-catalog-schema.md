@@ -3,7 +3,8 @@
 Status: **Draft** (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-0012; amended for the pick-and-place
 state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch threshold in 3.6 by T-0092, 2026-12-05;
 `name_only` identifications recorded by T-0085, 2026-12-06: sections 1, 2, 3.4, 3.9, 5; the wall's columns by T-0170,
-2026-12-09: sections 1, 2, 3.2, 3.3, 3.6, 3.10, 5). Frozen at G2. Owner: `app`.
+2026-12-09: sections 1, 2, 3.2, 3.3, 3.6, 3.10, 5; matching against a `name_only` card's candidates by T-0193,
+2026-12-10: sections 1, 2, 3.4, 3.9). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -28,6 +29,7 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Checkout | `checkout` (view) | Derived: cards whose last move was a checkout |
 | Column state | `column_state` (view) | Derived: `ready`, `uncalibrated`, `absent` or `gone`, from the latest `column_log` row (3.10) |
 | Pocket state | `pocket_state` (view) | Derived: `ok` or `suspect` from the latest `pocket_check_log` row, or its column's `uncalibrated` or `absent` (3.10) |
+| Card options | `card_option` (view) | Derived: every printing a catalogued card may be, ranked, for matching a reading to it (3.4) |
 | Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
@@ -552,6 +554,9 @@ the service keeps one row describing the cycle in progress. It is what recovery 
   [verified: https://www.sqlite.org/pragma.html, 2026-12-04, as summarised by the fetch tool; wording not checked verbatim].
   The cost on the Pi's SD card (a few syncs per card cycle) is not measured [assumed acceptable against a 12 s move].
 - `kind` here is the service's cycle kind (`intake`, `transfer`, `reverify`, `resolve`), not `move_log.kind`.
+- A database made before a column was added to this table (`candidates`, T-0085) keeps its old table, since the
+  service creates it with `CREATE TABLE IF NOT EXISTS`; the service adds any missing column at start-up
+  (`ALTER TABLE … ADD COLUMN`, T-0193). The same applies to any column added here later.
 
 ### 3.10 The wall's columns (`column_log`, `column_state`; ADR-0027, T-0170)
 

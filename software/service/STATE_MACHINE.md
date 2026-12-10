@@ -274,7 +274,11 @@ It needs two empty, trusted pockets: a **holding** pocket and a **spare**. The t
 planner should also keep one storage pocket empty, so that a suspect scratch pocket can itself be re-verified.
 
 1. Run `reverify` cycles from the pocket to the holding pocket until the touch reads `floor`.
-2. For each card the camera sees, decide which catalog card it is. Copies of a printing are interchangeable (R5). First match wins:
+2. For each card the camera sees, decide which catalog card it is. Copies of a printing are interchangeable (R5).
+   "Of that printing" means the reading and the card share a printing: the reading's one printing (`exact`) or any of
+   its candidates (`name_only`), against the card's `card_option` rows (its printing, or any of its candidates if it
+   is `name_only`; ICD-05 3.4, T-0193). Within a step the best-scored card wins (lowest sum of the two ranks, 0 when
+   both best guesses agree), then the step's own order. First step with a match wins:
    1. a card of that printing the catalog has in this pocket → `transfer` if it is the catalog's top card, else `correction`;
    2. a **missing** card of that printing → `correction` from outside;
    3. a card of that printing the catalog has in another suspect pocket → `correction` from that pocket;
@@ -293,8 +297,9 @@ Cost, at the 12 s per move the twin assumes [assumed] plus about 7 s per card fo
 the cards moved back. This is why the cheaper repairs of rules 2 and 6 come first.
 
 A card the camera cannot identify during a re-verify goes to the reject tray as a new, unidentified card, and its
-catalog row in the pocket ends up `missing`. The person resolves both in the review queue. Not tested: the twin's
-camera never fails on a real card.
+catalog row in the pocket ends up `missing`. The person resolves both in the review queue. The same holds for a
+returned card read as `none` at intake: its checkout stays open. The soak's third table (section 9) counts both: they
+are the only duplicates left once matching uses candidates (`test_soak_with_wrong_best_guesses_catalogues_twice_only_cards_read_as_none`).
 
 **A `name_only` reading (T-0085).** The name is certain and the printing is one of a short list (ICD-06 section 3), so
 the card is filed like an `exact` one, never rejected: it goes to storage under its best guess with
@@ -305,6 +310,17 @@ the match keeps the catalogued identity: a `name_only` reading never downgrades 
 (`test_a_name_only_reading_matches_a_catalogued_card_by_any_candidate_and_never_downgrades_it`,
 `test_a_lost_card_read_as_name_only_is_found_and_keeps_its_identity`). The candidates are journalled with the printing,
 so a restart after the photo files the card the same way (`test_a_power_cut_after_a_name_only_photo_keeps_the_candidates`).
+
+**An `exact` reading of a `name_only` card (T-0193).** The other direction: the catalogued card is `name_only` and
+its best guess is wrong, and a later reading is `exact` and among its candidates. It is that card (before T-0193 the
+card was marked `missing` at the floor and a second card created, because only the best guess was compared). The
+`exact` reading then settles the printing: a `source = 'vision'` row with `printing_sure = 1`, so the card leaves the
+review queue, as a card first read `exact` would never have entered it (judgment call, finding T-0193). An `exact`
+reading outside the candidates is a different card. Tests:
+`test_an_exact_reading_among_a_name_only_cards_candidates_is_that_card_and_settles_it` (re-verify),
+`test_a_returned_name_only_card_read_exact_closes_its_checkout` (return), `test_an_exact_reading_prefers_the_card_whose_best_guess_it_is`
+(two lost cards could match; the score picks). A database made before T-0085 gets `service_inflight.candidates`
+added at start-up (`test_a_journal_table_from_before_t0085_gains_its_candidates_column`).
 
 ## 7. Recovery: power loss, firmware fault, service restart
 

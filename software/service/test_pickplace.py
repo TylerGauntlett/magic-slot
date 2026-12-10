@@ -1043,7 +1043,7 @@ def test_the_mouth_threshold_separates_a_full_pile_from_a_lodged_card_on_trays_t
 
 # ---- everything at once ----------------------------------------------------------------------------------
 
-def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None):
+def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, reread=False):
     """As simulation/twin/soak.py, driven by this state machine: a person clears every jam and the planner
     stand-in files only onto pockets that are not suspect. Then every suspect pocket is re-verified.
 
@@ -1051,17 +1051,27 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None):
     rates, on its own random stream (the twin's faults draw the same as without it). Its `name_only` best guess is the
     true printing, with one other candidate, so the catalog-against-twin check still compares printings; a wrong
     best guess is a printing for the person to pick, not a card in the wrong place. `m.queue_after_filing` counts
-    `review_queue` by outcome once filing ends, and `m.filed` the cards catalogued then (T-0085)."""
+    `review_queue` by outcome once filing ends, and `m.filed` the cards catalogued then (T-0085).
+
+    `wrong` (T-0193): the share of `name_only` answers whose best guess is not the true printing (the true one is
+    second in the list), drawn on a third random stream so that `wrong=0` changes nothing. Then a later `exact` read
+    of that card (a re-verify, a found card) has to match it by its candidates: `option_diff` and `ledger` check it.
+    `reread`: once the rest is done, the person takes the retrieved cards (checkout) and feeds them back (returns), then
+    every storage pocket holding cards is re-verified (an audit), so every card is photographed a second time."""
     twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
     if reader is not None:
         import random  # noqa: PLC0415
         rng, oracle, (p_name, p_none) = random.Random(1000 + seed), twin.visible_printing, reader
+        guess = random.Random(2000 + seed)
         def station():
             seen, draw = oracle(), rng.random()
             if seen is None or draw < p_none:
                 return {"outcome": "none", "id": None, "candidates": []}
             if draw < p_none + p_name:
-                return {"outcome": "name_only", "id": seen, "confidence": 0.5, "candidates": [seen, seen + "-other"]}
+                ids = [seen, seen + "-other"]
+                if wrong and guess.random() < wrong:
+                    ids.reverse()                                 # the best guess is the other printing
+                return {"outcome": "name_only", "id": ids[0], "confidence": 0.5, "candidates": ids}
             return {"outcome": "exact", "id": seen, "confidence": 0.9, "candidates": [seen]}
         twin.visible_printing = station
     m = Machine(twin)
@@ -1109,7 +1119,71 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None):
                     break
                 except Stop:
                     person()
+    if reread:
+        back = [c for (c,) in m.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position DESC", (OUTPUT,))]
+        m.tray_opened(OUTPUT)
+        with m.db:
+            for c in back:
+                m._move(c, "checkout", OUTPUT, None, "taken")
+        catalog.rebuild_placement(m.db)
+        returned = [card.printing for card in twin.pockets[OUTPUT].stack]
+        twin.pockets[OUTPUT].stack.clear()
+        m.tray_closed(OUTPUT)
+        m.tray_opened(INPUT)
+        twin.load(INPUT, returned)
+        m.tray_closed(INPUT)
+        guard = 0
+        while twin.pockets[INPUT].stack and guard < 100:
+            guard += 1
+            attempt(lambda: m.intake(*pick_pockets()))
+        for pocket in storage:
+            for _ in range(3):
+                free = [p for p in (S1, S2, *reserve) if p != pocket and p not in m.suspect and m._count(p) == 0]
+                if not m._count(pocket) or len(free) < 2:
+                    break
+                try:
+                    m.reverify(pocket, hold=free[0], spare=free[1])
+                    break
+                except Stop:
+                    person()
     return twin, m, wrong_unmarked, marked
+
+
+def option_diff(twin, db) -> dict:
+    """`catalog.diff`, except that a card matches the true printing when it is any of the card's `card_option` printings
+    (a `name_only` card with a wrong best guess is a printing for a person to pick, not a card in the wrong place)."""
+    options: dict[int, set] = {}
+    for card_id, printing in db.execute("SELECT card_id, scryfall_id FROM card_option"):
+        options.setdefault(card_id, set()).add(printing)
+    truth, out = twin.printings(), {}
+    for pocket_id, stack in catalog.replay(db).items():
+        pocket = twin.pockets[pocket_id]
+        if pocket.role == "input":
+            continue
+        t = truth.get(pocket_id, [])
+        if len(stack) != len(t) or any(p not in options.get(c, {None}) for c, p in zip(stack, t)):
+            out[pocket_id] = (stack, t)
+    for pocket_id, t in truth.items():
+        if t and twin.pockets[pocket_id].role != "input" and pocket_id not in catalog.replay(db):
+            out[pocket_id] = ([], t)
+    return out
+
+
+def ledger(twin, m) -> dict:
+    """Cards the catalog has against cards there are (T-0193). `phantom_missing`: rows in ICD-05's `missing` view beyond
+    the cards the twin really lost; `duplicates`: catalogued cards beyond the physical cards that have left the feed
+    tray (each was catalogued once); `open_checkouts`: checkouts never closed by a return; `none_on_reject`: cards with
+    no identity on the reject tray. A card read a second time as `none` cannot be matched to anything: a returned one
+    leaves its checkout open, a re-verified one leaves its catalog row `missing` when the floor is reached, and either
+    is a second card on the reject tray until a person names it in the review queue. So with the matching right,
+    `duplicates == phantom_missing + open_checkouts <= none_on_reject`; `queued`: `review_queue` at the end."""
+    q = lambda sql: m.db.execute(sql).fetchone()[0]
+    physical = twin.count() - len(twin.pockets[INPUT].stack)        # count() includes held and lost cards
+    return dict(phantom_missing=q("SELECT COUNT(*) FROM missing") - len(twin.lost),
+                duplicates=q("SELECT COUNT(*) FROM card") - physical,
+                open_checkouts=q("SELECT COUNT(*) FROM checkout"),
+                none_on_reject=q(f"SELECT COUNT(*) FROM review_queue WHERE pocket_id = {m.reject} AND outcome = 'none'"),
+                queued=q("SELECT COUNT(*) FROM review_queue"))
 
 
 @pytest.mark.parametrize("seed", range(8))
@@ -1133,6 +1207,18 @@ def test_soak_with_name_only_readings_files_them_and_lists_them_for_review():
     on_tray = m.db.execute("SELECT COUNT(*) FROM placement p JOIN card_identity i ON i.card_id = p.card_id "
                            "WHERE p.pocket_id = ? AND i.outcome = 'name_only'", (REJECT,)).fetchone()[0]
     assert on_tray == 0 and wrong_unmarked == set()
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_soak_with_wrong_best_guesses_catalogues_twice_only_cards_read_as_none(seed):
+    """T-0193: half the `name_only` best guesses are wrong [assumed]. Every pocket ends right by candidates, and every
+    card catalogued twice is a card the station could not read at all the second time (`none`, on the reject tray for
+    a person; its first row stays missing or checked out until the person names it), never a wrong best guess."""
+    twin, m, _, _ = soak(seed, cards=150, retrievals=6, noise=0.03, reader=(0.504, 0.011), wrong=0.5, reread=True)
+    assert twin.count() == 150 and not twin.lost
+    assert m.suspect == set() and set(option_diff(twin, m.db)) <= {REJECT}
+    book = ledger(twin, m)
+    assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"] <= book["none_on_reject"]
 
 
 # ---- every motion error during recovery, start-up and restart ends in FAULT (task T-0141) -----------------------
