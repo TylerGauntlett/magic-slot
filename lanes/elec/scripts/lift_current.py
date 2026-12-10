@@ -2,7 +2,8 @@
 """Lift motor current: the window between lifting the head reliably and not crushing a stack (T-0052, corrected T-0159).
 
 A stalled lift (cup switch failed, or the follower jammed on the top rail) pushes with whatever torque the motor
-current gives. T-0093 found 139 N at the cup and T-0126 67 N on the follower at the motor's full 59 N cm. This
+current gives. T-0093 found 139 N at the cup and T-0164 (ADR-0016 Amendment 2, correcting T-0126's 67) 80 N on the
+follower at the motor's full 59 N cm. This
 lists, for each current Klipper can set on this board's TMC2209, the torque, whether the lift still raises its load
 with margin, and the force at a stall. Inputs are tagged where they are defined; run:
 
@@ -53,7 +54,8 @@ RATED = 2.0                # A per phase [verified, ADR-0005]
 LEAD = 0.008               # m per turn, T8 screw (ADR-0003)
 MASS = 1.1                 # kg the lift raises: head, beam, reach motor, plate [assumed] T-0126 ("under 1.1 kg")
 G = 9.81
-FOLLOWER_SHARE = 67 / 139  # follower load per unit cup force at a top-rail stall [derived from T-0126, T-0093]
+FOLLOWER_SHARE = 80 / 139  # follower load per unit cup force at a top-rail stall [derived from T-0164 (ADR-0016
+                           # Amendment 2: 80 N, not T-0126's 67) and T-0093 (139 N)]; T-0179
 FOLLOWER_LIMIT = 15.0      # N, keeps the backstop tongue a spare (T-0126)
 LIFT_MARGIN = 2.0          # torque available / torque to hold the load still [assumed]: acceleration, speed, friction
 
@@ -112,5 +114,18 @@ def main():
         print(f"  {i:.3f} A at eta {eta}: lift force / weight {lift_ratio:.2f}; follower at a stall {FOLLOWER_SHARE*up:.1f} N")
 
 
+def configured(run_current=0.31):
+    """What Klipper programs for the pin file's lift run_current (ICD-02 section 2, one number), and what it does."""
+    i, cs, vs = klipper_choice(run_current)
+    print(f"Configured: run_current {run_current} -> Klipper programs {i:.3f} A (cs {cs}, vsense {int(vs)})")
+    for eta in (0.2, 0.3, 0.4):
+        up = axial(torque(i, "high"), eta)
+        print(f"  eta {eta}: lift force / weight {axial(torque(i, 'low'), eta) / (MASS * G):.2f}; follower at a "
+              f"stall {FOLLOWER_SHARE * up:.1f} N ({'within' if FOLLOWER_SHARE * up <= FOLLOWER_LIMIT else 'over'} "
+              f"{FOLLOWER_LIMIT:.0f} N)")
+
+
 if __name__ == "__main__":
     main()
+    print()
+    configured()

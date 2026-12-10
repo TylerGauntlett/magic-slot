@@ -3,13 +3,13 @@ id: T-0185
 title: Score at least 1,500 photos against the stored full index without a new image pass, and make the index workflow safe to start
 lane: vision
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [.github/workflows/vision-index.yml, software/recognition/full_index.py, software/recognition/, lanes/vision/findings/T-0185.md]
-claimed_by:
+claimed_by: R-20261210-1503-worker-T-0185
 ---
 
 ## Goal

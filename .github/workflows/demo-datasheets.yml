@@ -1,0 +1,77 @@
+name: demo-datasheets
+# Reads makers' drawings that agent sessions cannot reach (PROTOCOL self-unblock ladder, rung 2; T-0151).
+# Downloads the PDFs named in the repo's evidence tags, renders every page to PNG and keeps them as an artifact,
+# and prints the text layer with its layout. Not a required check: nothing on the print path depends on it.
+on:
+  pull_request:
+    paths: [".github/workflows/demo-datasheets.yml"]
+  workflow_dispatch:
+# The job that installs packages and runs downloaded files has a read-only token; only the publish job, which installs
+# nothing and runs no downloaded code, can write, and it writes one branch (T-0151 rework, review of #251).
+permissions:
+  contents: read
+jobs:
+  read:
+    name: render datasheet pages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils > /dev/null
+      - name: Download and render
+        run: |
+          mkdir -p out
+          # Omron D2F, Cat. No. B036-E1-08 (cad/bought/d2f.py evidence tag)
+          curl -sSL --retry 3 -A "Mozilla/5.0" -o out/d2f.pdf https://www.farnell.com/datasheets/659393.pdf || true
+          for f in out/*.pdf; do
+            [ -s "$f" ] || continue
+            file "$f"; pdfinfo "$f" || true
+            b=$(basename "$f" .pdf)
+            pdftoppm -r 200 -png "$f" "out/$b"
+            pdftotext -layout "$f" "out/$b.txt" && cat "out/$b.txt"
+            pdfimages -list "$f" || true
+          done
+          # ZYLtech T8 anti-backlash nut, register S-021: the page carries a drawing only (release/bom/bom.csv)
+          mkdir -p out/s021
+          curl -sSL --retry 3 -A "Mozilla/5.0" -o out/s021/page.html https://www.zyltech.com/8mm-lead-screw-trapezoidal-acme-brass-anti-backlash-nut-t8x8-or-t8x2/ || true
+          grep -oE 'https://[^"'"'"' ]+\.(jpe?g|png|webp)' out/s021/page.html | grep -iv 'logo\|icon\|payment' | sed 's/?.*//' | sort -u | head -20 > out/s021/images.txt || true
+          cat out/s021/images.txt
+          i=0; while read -r u; do i=$((i+1)); curl -sSL --retry 2 -A "Mozilla/5.0" -o "out/s021/img$i.${u##*.}" "$u" || true; done < out/s021/images.txt
+          python3 - <<'PY' || true
+          import html, re
+          t = open("out/s021/page.html", encoding="utf-8", errors="replace").read()
+          t = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", t, flags=re.S)
+          t = html.unescape(re.sub(r"<[^>]+>", " ", t))
+          open("out/s021/page.txt", "w").write(re.sub(r"\s+", " ", t))
+          PY
+          rm -f out/s021/page.html
+          ls -la out out/s021
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: datasheets
+          path: out/
+  publish:
+    name: push the pages to datasheets/latest
+    needs: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write   # agent sessions cannot fetch artifacts (blob host blocked), so the pages go to one branch, never main
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: datasheets
+          path: out
+      - name: Force-push the pages to datasheets/latest (one branch, replaced each run, so they do not pile up)
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+        run: |
+          cd out && rm -f *.pdf
+          git init -q && git checkout -q -b datasheets/latest
+          git config user.name ci && git config user.email ci@example.invalid
+          git add -A && git commit -qm "rendered datasheet pages, run $RUN"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${REPO}" datasheets/latest

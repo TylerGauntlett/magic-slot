@@ -142,7 +142,7 @@
     22,
     20
    ],
-   "size_tag": "[verified: https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976, 2026-12-09] outside diameter 22 mm, face width 10 mm, hub 16 mm across, overall length 20 mm, bore 5 mm (the register row's page)",
+   "size_tag": "[verified: https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976, 2026-12-09] outside diameter 22 mm, face width 10 mm, hub 16 mm across, overall length 20 mm, bore 5 mm (the register row's page); drawn from the model cad/bought/khk_ss1_20a.py (ADR-0026)",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -170,38 +170,8 @@
     ],
     "inside": false,
     "tag": "[assumed] where the part sits in cad's box: on the shaft above the mounting face, this lane's placement (T-0134)."
-   }
-  },
-  {
-   "id": "track-idler",
-   "bom_id": null,
-   "name": "Track belt idler: GT2, 20 teeth, in the end cap's base",
-   "lane": "mech",
-   "category": "motion",
-   "shape": "cyl",
-   "size_mm": [
-    18,
-    18,
-    9
-   ],
-   "size_tag": "[assumed] 18 mm flange, 9 mm tall",
-   "position_mm": null,
-   "rotation_deg": [
-    0,
-    0,
-    0
-   ],
-   "connects_to": [
-    "track-belt"
-   ],
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0077",
-   "note": "ADR-0016: the idler sits at the cap end. It overhangs the rail's end from above; 2 mm from the cap's inside wall.",
-   "outside": false,
-   "cad": {
-    "ref": "instance:track_idler",
-    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
-   }
+   },
+   "model": "khk_ss1_20a"
   },
   {
    "id": "cart-plate",
@@ -224,8 +194,7 @@
    ],
    "connects_to": [
     "track-rail",
-    "mast-column",
-    "track-belt"
+    "mast-column"
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0068",
@@ -959,7 +928,7 @@
     22,
     25
    ],
-   "size_tag": "[assumed] 22 mm flange, 25 mm long; the seller's page gives a drawing only (44 g)",
+   "size_tag": "[assumed] 22 mm flange, 25 mm long: drawn from the model cad/bought/t8_nut.py (ADR-0026); the seller's drawing could not be read (T-0151), its weight and material are read from that page",
    "position_mm": null,
    "rotation_deg": [
     0,
@@ -988,7 +957,8 @@
     ],
     "inside": false,
     "tag": "[assumed] where the part sits in cad's box: this lane's placement (T-0110)."
-   }
+   },
+   "model": "t8_nut"
   },
   {
    "id": "reach-motor",
@@ -2179,55 +2149,6 @@
   }
  ],
  "paths": [
-  {
-   "id": "track-belt",
-   "bom_id": null,
-   "name": "Track belt: GT2, 6 mm, closed loop about 1.6 m",
-   "lane": "mech",
-   "category": "motion",
-   "kind": "belt",
-   "diameter_mm": 6,
-   "size_tag": "[assumed] GT2 6 mm (ADR-0003); length derived from the pulley centres",
-   "points_mm": [
-    [
-     -70.7,
-     179,
-     -22.5
-    ],
-    [
-     655,
-     179,
-     -22.5
-    ],
-    [
-     655,
-     183,
-     -22.5
-    ],
-    [
-     -70.7,
-     183,
-     -22.5
-    ]
-   ],
-   "closed": true,
-   "rides": null,
-   "tail": null,
-   "connects_to": [
-    "track-idler",
-    "cart-plate",
-    "track-motor"
-   ],
-   "carries": [],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0077",
-   "note": "Runs flat above the rail, under the bins' floor. The cart clamps one strand; the strands do not move sideways, so the loop is drawn still while the cart moves. Laid inside cad's track_belt placeholder (T-0110).",
-   "cad": {
-    "ref": "instance:track_belt",
-    "tag": "[assumed] cad's box, centred: the position is cad's (an [assumed] envelope or placeholder until a bench result)"
-   }
-  },
   {
    "id": "reach-belt",
    "bom_id": null,

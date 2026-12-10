@@ -597,17 +597,32 @@ def _io_seats(cx):
     the switch's lugs and leads their wires up into the lintel's hollow at z 70."""
     S = section()
     out = [_seat("y", cx, -SHELL, S.TRAY_MAG_Z, +1)]
-    out.append(box(cx + S.pocket_x[0], cx + S.pocket_x[1], -SHELL - 0.01, S.pocket_y1, *S.win))
+    (px0, px1), shaft_x = _switch_room()
+    out.append(box(cx + px0, cx + px1, -SHELL - 0.01, S.pocket_y1, *S.win))
     xc = cx + S.sw_x0 + S.SW[0] / 2
-    out.append(box(xc - S.shaft_x, xc + S.shaft_x, S.pocket_y1 - 0.01, S.shaft[0], S.shaft[1], S.IO_SOLID_TO + 0.01))
+    out.append(box(xc - shaft_x, xc + shaft_x, S.pocket_y1 - 0.01, S.shaft[0], S.shaft[1], S.IO_SOLID_TO + 0.01))
     return out
+
+
+def _switch_room():
+    """Where the read D2F needs more room than section_check.py part 14 (lever 10.8, lugs 0.4 across) gives it (T-0151
+    rework): (pocket_x, shaft half-width). The lever's actuating point A lies 1.15 mm past the case's far end (the sheet's
+    "(10.8)" from the hinge-end hole) and the lever is 12.8 long from a hinge 1.0 in [assumed], so the pocket, its window
+    and the plug run to whichever reaches further, plus the pocket clearance. The compact solder lugs are 1.6 wide across
+    x at 5.08 pitch, so the shaft takes the outer lugs' edges and 0.3 each side, as mech's 0.4 mm lugs had."""
+    S, d2f = section(), _d2f()
+    reach = max(d2f.HINGE_IN + d2f.LEVER_L, d2f.A_FROM_END)
+    pocket = (S.pocket_x[0], max(S.pocket_x[1], round(S.sw_x0 + reach + S.CLR, 2)))
+    shaft_x = max(S.shaft_x, d2f.LUG_PITCH + d2f.LUG[0] / 2 + S.CLR + 0.1)
+    return pocket, shaft_x
 
 
 def build_plug(cx=0.0):
     """The press-fit plug that closes a seated switch's window in the bin face once the switch is in (T-0165, T-0182),
     modelled where it sits for the tray at x = cx. The lever rests on its inner face; the nose's boss passes its hole."""
     S = section()
-    p = box(cx + S.pocket_x[0], cx + S.pocket_x[1], -SHELL, S.PLUG_IN, *S.win)
+    (px0, px1), _ = _switch_room()
+    p = box(cx + px0, cx + px1, -SHELL, S.PLUG_IN, *S.win)
     return p - _cyl_y(cx + S.press_x, S.sw_zc, -SHELL - 0.01, S.PLUG_IN + 0.01, S.PLUG_HOLE / 2)
 
 
@@ -1223,7 +1238,8 @@ def _tray_hold_checks(io, eps):
         assert _common(build_tray(cx, slide), plug) < eps, f"the tray's boss hits the plug {slide} mm out"
     # the lip covers the window and the magnet seats face each other, 1.0 mm apart
     lip = tray & box(cx - W, cx + W, -SHELL - S.FLANGE_T, -SHELL, 0, H)
-    face_win = box(cx + S.pocket_x[0], cx + S.pocket_x[1], -SHELL - 0.5, -SHELL, *S.win)
+    (px0, px1), _ = _switch_room()
+    face_win = box(cx + px0, cx + px1, -SHELL - 0.5, -SHELL, *S.win)
     assert _vol(face_win - Pos(0, -0.01, 0) * box(cx - LIP_HALF, cx + LIP_HALF, -SHELL - 0.5, -SHELL + 0.01, TRAY_Z0, S.FLANGE_TOP)) < eps
     assert _vol(lip) > 0 and abs(lip.bounding_box().max.Z - S.FLANGE_TOP) < 1e-6, "the lip does not reach z 67"
     mags = _cyl_y(cx, S.TRAY_MAG_Z, -SHELL - S.FLANGE_T + 0.1, -SHELL - (S.FLANGE_T - S.MAG_SEAT[1]), MAG_D / 2)

@@ -167,11 +167,14 @@ says what to look at.
 | `link_lost` | No answer from the controller (a timeout, a dropped connection) | Check the controller's USB cable and power; whether the last command ran is unknown, a held card stays held |
 | `sensor_failed` | A read of the Pi's own sensors failed (`detail.sensor`: `vacuum`, `camera`, `tray_switch`) | Check that sensor's cable |
 | `cancelled` | The service's own call was cancelled; nothing physical went wrong | Nothing: the app may answer `fault_cleared` by itself (`STATE_MACHINE.md` section 8) |
-| `stopped` | A person pressed Stop now (`POST /stop`) | Say when it is safe to go on; a dropped card is a `loose_card` item beside it |
+| `stopped` | A person pressed Stop now (`POST /stop`) | Say when it is safe to go on; `fault_cleared` restarts the controller and homes, and a card that dropped becomes a `loose_card` item then |
+| `shutdown` | The controller shut down by itself (ICD-03 section 3 c: lost contact with its board, a driver fault, an emergency stop from elsewhere), or did not come back after a restart; told by the firmware state (T-0184) | Check the controller's USB cable and power; a card that was carried has dropped. `fault_cleared` restarts the controller, waits for it, homes and looks for the card |
 | `wall_count` | `MEASURE_WALL` found no usable column count (`detail.message`, the service's `wall_error`): the end cap missing or its switch failed, a joint not pushed home (a travel off a whole number of columns), more than four columns, or a change of width on a catalog still numbered by row. Also after a firmware restart (a power cut) when the count before recovery's touches fails, or a card was on its way to a pocket in a column no longer on the wall (T-0233) | Check the cap is on and every column is pushed up against the one before (put back a column taken off while the power was off); `fault_cleared` counts again and finishes the recovery |
 
-`stopped` is new with this draft: the service has no `stop` path yet, so it is the app shell's and the service's
-to add (proposed in finding T-0150). The seven others are the service's today (`wall_count` since T-0170).
+All nine are the service's (`wall_count` since T-0170; `stopped` and `shutdown` since T-0184, `Machine.stop` and
+`STATE_MACHINE.md` section 7). `test_pickplace.py` holds this table to every cause the service can end in. A dropped
+card is found by the recovery `fault_cleared` runs, so its `loose_card` item comes after the fault is answered, not
+beside it (T-0184).
 
 ### 2d. A job (`GET /jobs/{job_id}`, `job_progress` events)
 
@@ -238,6 +241,8 @@ to add (proposed in finding T-0150). The seven others are the service's today (`
   six fault causes and `stopped`; job `started_at`, `feed_estimate`, `stopped_because` vocabulary,
   `already_on_tray`; search `missing` and "one of N printings"; copies of a printing; correcting any card (R4);
   write-off; bulk review; a person marking a pocket disturbed; settings. `image_url` renamed `photo_url`.
+- 2026-12-10, T-0184: fault cause `shutdown`; `stopped` is the service's (`Machine.stop`), and its dropped card's
+  `loose_card` item follows `fault_cleared` rather than standing beside the fault.
 - 2026-12-09, T-0170: the wall's columns (ADR-0027): `/status` `wall` with capacity and column states; `GET /pockets`
   states `uncalibrated` and `absent`; jobs `add_column`, `check_columns`, `empty_column`; items `add_column`,
   `column_missing`; fault cause `wall_count`; error `wall_changing`; `not_connected` in search and estimates; job end
