@@ -123,3 +123,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0185: TH-R1a and TH-R1b's CI marks are met on the full index: `thresholds.md` section 6 can cite run 48576770395 (1,500 photos, 0 confident and wrong, 52.4 % to review) → see `lanes/vision/findings/T-0185.md`
 - from T-0208: B-001 gained steps 7c, 7d and rows A9 to A11 with no `TH-` number; A3's 5 mm becomes 1.45 mm (T-0239) → see `lanes/vision/findings/T-0208.md`
 - from T-0233: the three- and four-column restart streams replay through Klipper now: 93 of 93 → see `lanes/app/findings/T-0233.md`
+- from T-0193: TH-R2b's review-queue load is a first-intake figure only; cards leave the queue as they are re-read → see `lanes/app/findings/T-0193.md`
+- from T-0194: B-002 stage 1 wants a meter check at the jack, 1,000 presses of one D2F at about 0.1 mA, a pull test on a folded 26 AWG join, and FAN1 switching the regulator 100 times in B-001; `rig.cfg` has `^!WALL_END` (T-0234 amended; the rest proposed) → see `lanes/elec/findings/T-0194.md`
+- from T-0195: G2's first criterion now rests on refusals as well as accepted commands: 42 refusals of seven names agreed by Klipper → see `lanes/sim/findings/T-0195.md`

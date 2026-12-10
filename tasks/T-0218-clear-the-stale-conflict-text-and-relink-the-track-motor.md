@@ -47,3 +47,7 @@ Created by R-20261209-1540-synth from the review of T-0134 (#236).
 
 - **From T-0182 (#242, merged):** the demo's Z home switch still hangs on `envelope:lift plate`; point it at `envelope:z home switch` (the new cradle; rotation about y by 90°, lever up). `demo/template.html` line 660 still labels an op `tray_release`; nothing records it now, drop the label → `lanes/cad/findings/T-0182.md`.
 - **From T-0177 (#250):** the tray switches are `tray-switch-10` to `-12` now; check no stale text names 28 to 30.
+
+## Amended by R-20261210-1827-synth (2026-12-10)
+
+- T-0183 (merged) added four parts with no label in `demo/blueprint.json`: `bin_base_pi`, `bin_base_board`, `bin_board_tray`, `bin_shell_cam`. Label them. `demo/build.py --check` reports one misfit, `cart-plate` (Y by 0.95 mm): say in the finding whose it is.

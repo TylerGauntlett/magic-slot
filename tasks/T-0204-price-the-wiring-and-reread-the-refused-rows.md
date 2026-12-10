@@ -42,3 +42,8 @@ T-0102 gave the machine one total ($884.27 with T-0143's rows) and named 22 deci
 - The page says the list "goes stale on 2027-01-03 … lines past that are listed", but staleness is measured from the newest read (C-604), so an unchanged page lists none after that date: reword the sentence so it is true on any day.
 - From T-0129: Mouser's "operating force 0.74 N" on the D2F-01FL-D row (T-0077) is the pin plunger's figure; the hinge-lever switch is 0.25 N max. Correct the row's note when the switch rows are re-read.
 - Nothing on the page may say approved, placed, ordered or awaiting approval.
+
+## Amended by R-20261210-1827-synth (2026-12-10)
+
+- T-0194 (merged) changed what the wiring needs (`lanes/elec/findings/T-0194.md`, Impacts on bom): fuse Littelfuse 0287004 × 3 (resolve the orderable part number; the unpriced line says 0287004.U) and holder Del City 78325; 18 AWG red and black about 3 m each (replaces 1 m each of 18 AWG and 2 m of 22 AWG); 24 AWG high-flex about 20 m; S-058 WAGO 221-412 from 1 pack to 3 (30); 221-413 × 2; S-035 (the 22 AWG assortment, $25.95) is now unused: drop or swap it; S-051 needs a second seller and the count reconciled (ADR-0019 counts four pairs, the register 3); S-057's note can read "screw terminals (Mean Well manual)"; the 5-pin pigtail and the motor cables are still unfound.
+- T-0183 (merged) asks for rows: the PETG for `bin_board_tray`, M3 and M2.5 thread-forming screws, cable ties, four rubber feet (`lanes/cad/findings/T-0183.md`). If this does not fit one session, propose a child task for them.
