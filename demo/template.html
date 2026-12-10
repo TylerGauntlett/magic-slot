@@ -639,7 +639,14 @@ const ray = new THREE.Raycaster();
 function pick(cx, cy) {
   const r = renderer.domElement.getBoundingClientRect();
   ray.setFromCamera({ x: (cx - r.left) / r.width * 2 - 1, y: -(cy - r.top) / r.height * 2 + 1 }, camera);
-  const hits = ray.intersectObjects(insts.concat(partMeshes, pathMeshes, contextMeshes).filter(m => m.visible), false);
+  return pickRay(ray);
+}
+function pickRay(ray) {
+  const roots = insts.concat(partMeshes, pathMeshes, contextMeshes).filter(m => m.visible), owners = new Set(roots);
+  // recursive, so a moving child body (a switch's lever) is hit too; each hit names the part it belongs to (T-0151).
+  // Edge lines are children as well: only meshes count, and a run's tube is its own mesh.
+  const ownerOf = o => { while (o && !owners.has(o)) o = o.parent; return o; };
+  const hits = ray.intersectObjects(roots, true).filter(h => h.object.isMesh && h.object.visible).map(h => ({ ...h, object: ownerOf(h.object) })).filter(h => h.object);
   const inside = shellMode !== "closed" && hits.find(h => !h.object.userData.shell);     // through the see-through pieces: what is inside first
   return inside ? inside.object : hits.length ? hits[0].object : null;
 }

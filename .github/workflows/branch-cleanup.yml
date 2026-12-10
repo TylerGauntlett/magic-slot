@@ -10,6 +10,19 @@ name: branch cleanup
 # `git push origin <sha>:refs/heads/<name>` while GitHub still holds the commit):
 #   test/lock-dummy         6de346a45acbb2051fe1d21f536306e68d267db2  "lock test (to be closed)"
 #   test/lock-dummy-T-0078  3d6b8ce5cde77888b86c1677e6df97414e74bb7f  "lock test for T-0078 (to be closed)"
+#   datasheets/48405963884  02c72c5692f0a672412d1f11c5e811c2e9510b32  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48406027207  829337b72819ce19803ce7453e2070e1caa0efd7  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48406890766  a2f62bd156318fac97a12808c2d6e36bdc6cc3a9  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48407201526  9b41619bb0032810ab0c0685db522dc792314769  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48407374611  2ef1c5309b1d68fc12d1167d998acdbad17c4638  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48408253782  54cb16d12932da76e79e60775bdfb51cf3e7d55e  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48409991120  d959cb4a91636e3dd7129c0cb78835be5ed90428  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48410753561  91c6e3e6ef26d1bd86cbd39c50e18d45b9455333  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48410932062  7d64edfb8d9278e98f82be3909394b54c38649e9  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48412170768  79e90a8be67f3dfd1334534dc129b0a020c0f919  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48413683189  cfd4ba273c6654bc2ada7e3347dadb962f00c269  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48568743034  830e87ba27a9d2cee70b257ae5502f45529640d7  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
+#   datasheets/48571031642  26caf15c1d2181413f2667fba3c997ea04297c59  rendered datasheet pages (T-0151; the workflow now force-pushes datasheets/latest)
 on:
   push:
     branches: [main]
@@ -30,6 +43,19 @@ jobs:
       BRANCHES: |
         test/lock-dummy
         test/lock-dummy-T-0078
+        datasheets/48405963884
+        datasheets/48406027207
+        datasheets/48406890766
+        datasheets/48407201526
+        datasheets/48407374611
+        datasheets/48408253782
+        datasheets/48409991120
+        datasheets/48410753561
+        datasheets/48410932062
+        datasheets/48412170768
+        datasheets/48413683189
+        datasheets/48568743034
+        datasheets/48571031642
     steps:
       - name: Delete each listed branch that still exists
         run: |

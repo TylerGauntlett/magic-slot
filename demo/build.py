@@ -792,7 +792,14 @@ def cad_box(ref: str, cad: dict):
         # drawn in cad/, checked by verify() and the collision sweep. One place has one word (T-0134, judgment call): where
         # cad's manifest registers the same room under an instance, its fidelity is the manifest's, so an envelope cad calls
         # placeholder never makes a part `designed`; sizes inside a designed room may still be [assumed] (the size tag says so)
-        same = [i for i in cad["instances"].values() if i.get("box") and all(abs(a - b) <= TOL_MM for a, b in zip(i["box"], env["box"]))]
+        # The same room: the instance's box is the envelope's, or (a bought part drawn as its real outline inside the room,
+        # T-0151: the coupler) lies inside it on the same centre
+        def same_room(box):
+            if all(abs(a - b) <= TOL_MM for a, b in zip(box, env["box"])):
+                return True
+            inside = all(box[k] >= env["box"][k] - TOL_MM and box[k + 3] <= env["box"][k + 3] + TOL_MM for k in range(3))
+            return inside and all(abs((box[k] + box[k + 3]) - (env["box"][k] + env["box"][k + 3])) <= 2 * TOL_MM for k in range(3))
+        same = [i for i in cad["instances"].values() if i.get("box") and same_room(i["box"])]
         level = "concept" if any(i["fidelity"] != "designed" for i in same) else "designed"
         return env["box"], env["rides"], level
     if kind == "instance" and (cad["instances"].get(name) or {}).get("box"):
