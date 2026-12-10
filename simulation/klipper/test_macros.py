@@ -263,6 +263,11 @@ class Machine:
 
     # --- primitives, each checking the physical rules ---
     def home_axis(self, a):
+        # The carried-card travel rule holds for homing too (ICD-03 section 4, T-0201): with the pump on, the track may
+        # home, and the lift may rise to the tower's top in the well (a level change), only with the cup behind the line.
+        if self.pins["pump"] and (a == "x" or (a == "z" and self.in_well())) and self.phys("y") > RULE_LINE + 1e-6:
+            raise Crash("the %s homed with the pump on and the cup at Y %.2f, forward of the rule's line %.2f"
+                        % ("track" if a == "x" else "lift", self.phys("y"), RULE_LINE))
         if a == "z":
             # Rises until the upward switch trips on whatever is above: the tower top in the well, else this level's ceiling.
             top = self.ceiling(self.c["levels"] - 1, well=True) if self.in_well() else self.ceiling(self.phys_level())
@@ -508,6 +513,29 @@ def test_home_is_safe_from_any_position_after_a_power_cut():
         m.send("HOME")                                  # raises Crash if any move breaks a rule
         assert max(abs(v) for v in m.err.values()) < 1e-9, "after HOME the firmware knows where it is"
         assert (m.phys("x"), m.phys("y"), m.phys("z")) == (0.0, 0.0, -1.0) and m.c["at"] == 1
+
+
+def test_home_keeps_the_travel_rule_by_homing_the_reach_first():
+    """ICD-03 section 4 (T-0201): HOME with a card held from a front-row pocket draws the cup back by homing the reach
+    before the track; the same HOME with the track homed first is caught."""
+    for order_ok in (True, False):
+        m = Machine()
+        m.send("HOME")
+        for line in ("GOTO_POCKET POCKET=4", "TOUCH", "GRIP", "LIFT"):     # pocket 4: the front row, level 0
+            m.send(line)
+        assert m.phys("y") > RULE_LINE and m.pins["pump"]
+        if not order_ok:
+            text = m.cfg["homing_override"]["gcode"]
+            swapped, n = re.subn(r"G28 Y(\s+)G28 X", r"G28 X\1G28 Y", text)
+            assert n == 1, "homing_override no longer homes Y just before X: update this check"
+            m.homing = m.env.from_string(swapped)
+        try:
+            m.send("HOME")
+        except Crash as e:
+            assert not order_ok and "forward of the rule's line" in str(e), e
+            continue
+        assert order_ok, "homing the track before the reach, with a card held forward of the line, went unnoticed"
+        assert m.pins["pump"] and (m.phys("x"), m.phys("y")) == (0.0, 0.0)
 
 
 def test_the_old_order_would_have_crashed():
