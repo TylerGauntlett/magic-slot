@@ -3,7 +3,7 @@ id: T-0151
 title: Draw the belt drives as they really are, read the switch drawing through CI, and make a clicked lever name its part
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
