@@ -85,12 +85,11 @@ GUIDED = {            # checked for overlap, but run in the rail's slot by desig
 # id); value: (owner task, what). An interference not named here fails the sweep; an entry that no longer happens fails
 # too, so the list cannot outlive its conflict.
 ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {
-    ("track_wheels_rear", "track_belt"): ("T-0151", "cad's track belt placeholder lies in the rear track wheels' path (T-0110: 6 mm); the track "
-                                                    "is a rack and pinion now (ADR-0027): the placeholder goes"),
-    ("reach_motor", "track_idler"): ("T-0151", "cad's track idler placeholder in the end cap's base lies in the NEMA 11's path at the last "
-                                               "column, lift low (T-0168: 4 mm); it goes with the track belt"),
-    ("lift-nut", "tower1"): ("T-0151", "demo's concept T8 nut (S-021, 25 mm long, its body standing 13 mm above cad's 12 mm nut arm "
-                                       "and 3.5 mm in front of it) reaches the upper tower segment in the well; T-0151 draws the lift drive"),
+    ("lift-nut", "tower1"): ("T-0190",
+                             "S-021 T8 nut (cad/bought/t8_nut.py, 25 mm long [assumed]) on cad's nut arm: along the screw there is "
+                             "23.84 mm of room for it (coupler top z 9.0 to the upper tower segment's ledge at z 175.35, less "
+                             "141.3 mm of travel and 1.2 mm of homing overshoot), so no seat on the arm clears both; at the top "
+                             "of travel its top reaches the ledge. T-0190 redraws the retriever and its arm; the choice of nut or room is proposed to mech in finding T-0151"),
 }
 
 

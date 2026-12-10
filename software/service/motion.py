@@ -19,6 +19,9 @@ Three things the state machine (`pickplace.py`) needs from ICD-03 and must not g
    the Pi's own sensors (vacuum on I2C, the tray switches, the camera) raise `SensorError`, and a cancelled call
    (`asyncio.CancelledError`, a `BaseException`) raises `Cancelled`. All three are `LinkError`s, so every path that
    catches one catches the others; `fault_cause()` gives the `FAULT` cause each ends in.
+5. **When the firmware has shut down** (ICD-03 section 3 c; T-0184). The state (`/printer/info`: `ready`, `startup`,
+   `error`, `shutdown`) is read through the link like `homed`, and so are Moonraker's `firmware_restart` and
+   `emergency_stop`: a call to any of them that gets no answer is a `LinkError` (`link_lost`), never a raw exception.
 
 `test_icd03.py` holds `ERROR_NAMES` equal to section 3 (a) and every phrase in `KLIPPER_PHRASES` to a row of 3 (b).
 The twin (`simulation/twin`) stands in for Moonraker: its `MotionError` text carries the `E_` name as the firmware's
@@ -91,12 +94,29 @@ class Cancelled(LinkError):
 
 
 # What the service asks Moonraker for (ICD-03 sections 1 and 2): every firmware command (the twin's list, which
-# test_icd.py holds to section 1) and the two status reads, `toolhead.homed_axes` and `_CC.touch_z`.
+# test_icd.py holds to section 1), the three status reads, `toolhead.homed_axes`, `_CC.touch_z` and the firmware state
+# (`/printer/info`), and Moonraker's two endpoints for a shutdown (section 3 c): `POST /printer/firmware_restart` and
+# `POST /printer/emergency_stop` (T-0184).
 COMMANDS_LINKED = frozenset(COMMANDS)
-READS_LINKED = frozenset({"homed", "last_probe_z"})
+READS_LINKED = frozenset({"homed", "last_probe_z", "state"})
+ENDPOINTS_LINKED = frozenset({"firmware_restart", "emergency_stop"})
 # What the service reads from the Pi itself, not through the firmware (ICD-03 section 2, ICD-02 section 3; ICD-06).
 SENSORS = frozenset({"vacuum_ok", "tray_seated", "visible_printing"})
-LINKED = COMMANDS_LINKED | READS_LINKED | SENSORS
+LINKED = COMMANDS_LINKED | READS_LINKED | ENDPOINTS_LINKED | SENSORS
+
+# ICD-03 section 2: the firmware states `/printer/info` reports. Only `ready` takes commands; `startup` is on its way
+# there (after a restart), `error` and `shutdown` need `firmware_restart` (section 3 c).
+READY = "ready"
+FIRMWARE_STATES = ("ready", "startup", "error", "shutdown")
+
+
+class NotReady(MotionError):
+    """`firmware_restart` was sent but the firmware did not read `ready` within the service's wait (T-0184): the board
+    did not come back (a USB cable out, the controller without power). A person must look (`FAULT`, `shutdown`)."""
+
+    def __init__(self, state: str):
+        super().__init__(None, f"firmware still {state!r} after firmware_restart")
+        self.state = state
 
 
 def fault_cause(err: LinkError) -> str:

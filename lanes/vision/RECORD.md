@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (T-0208, R-20261210-1430-worker-T-0208, 2026-12-10; in review).** Decision 1 below is rewritten for the station ADR-0013 Amendment 1 decided: 112.8 mm, 30.7 pixels per mm, two 75 mm strips 29.9 mm either side behind crossed polarisers, card within ±1.45 mm. **The card is not lowered for its picture; the software will find it from its calibrated place and a picture of the empty station** (99 % of stand-ins confident against 8 % today and 88 % with the card lowered, `[assumed]`, synthetic). ICD-06 sections 1 and 1a carry the figures and the document is marked ready to freeze. The headline (a fixed camera looking up, one look per card) is unchanged; its distance and lighting changed.
+
 > **Status note (R-20261209-2207-synth, 2026-12-09).** Merged: T-0181. **ICD-06 section 2 is the record the code returns, field for field**, held by `software/recognition/test_icd06.py`; one failure rule (unsure is an answer; a failed capture raises `recog.CaptureError` and ends in `FAULT`; a pipeline error on a good picture is `none` with `recognition failed:`). Seven of T-0154's eight ICD-06 rows are closed; **section 1 waits on T-0208**, so the document is not yet ready to freeze. T-0221 amended (the document's path into `vision-real.yml`). Calls C-773 to C-777.
 
 > **Status note (R-20261209-1642-synth, 2026-12-09).** Merged: T-0160. **Real card images now go through the synthetic station camera in CI (`real_eval.py camera`, job `station-camera` of `vision real`): 300 cards a level under two photo models, glare-off rows and a tilt sweep, 2,800 photos, 0 confident and wrong; station camera name right 99.3 / 100.0 / 97.7 %, printing 88.0 / 88.0 / 79.7 %, confident 46.3 / 46.3 / 31.0 % at clean / expected / harsh `[computed from assumed: https://github.com/TylerGauntlett/magic-slot/actions/runs/48344315018, 2026-12-09]`.** Computed on `[assumed]` degradation against a 3,478-face sample index and the older station arrangement: not evidence for photographs of physical cards (B-001). Review matched `RESULTS-camera.md` to the job log line for line; the job can pass without scoring and five test mutations survive (T-0221). No headline changed.
@@ -40,59 +42,70 @@ assumed, and it is the main cost of this design as it stands.
 
 ### 1. Camera and lighting
 
-Chosen: **a Raspberry Pi Camera Module 3 (standard lens) fixed in a photo station, looking up at the face of the
-card while the pick head holds it, 110 mm away, lit by two diffused LED strips.** The camera does not ride on the
-moving parts. Each card is photographed **once, when it is filed**; a card moved later is not looked at again
-unless the machine deliberately carries it to the station (call C-07).
+Chosen: **a Raspberry Pi Camera Module 3 (standard lens) fixed in a photo station inside the wall, looking up at the
+face of the card while the pick head holds it, 112.8 mm away, lit by two LED strips beside the camera behind crossed
+polarisers.** The station is one column of two positions in the input/output bin: the card is held over position 7
+(walls, no floor) and the camera sits in bay 1 below it (ADR-0013 Amendment 1). The camera does not ride on the
+moving parts. Each card is photographed **once, when it is filed**, on its way from the feed tray, with no extra
+move; a card moved later is not looked at again unless the machine deliberately carries it to the station (call C-07).
 
-Seen from the end of the card (across its short side):
+Seen from the end of the card (across its short side; heights are Z in the bin's frame):
 
 ```
-        pick head and beam: what the camera sees behind the card (not yet defined, see below)
-     ──────────────┬──────────────
-                   │ suction cup
-     ══════════════╧══════════════   card, face down                      ─┬─        ─┬─
-                                                                           │ 40 mm    │
-     ▒▒ strip + diffuser                     ▒▒ strip + diffuser          ─┴─         │ 110 mm
-      │◀───── 60 mm ─────▶│◀───── 60 mm ─────▶│                                       │
-                          ▼                                                           │
-                       [ lens ]   camera, looking up                                 ─┴─
-                       board and mount, 15 mm            125 mm clear below the card in all
-     ░░░░░░░░░░░░░░░ matte black shroud all round, room light kept out ░░░░░░░░░░░░░░░
+          pick head: seen past the card's edge through a gap of 2.6 mm (3.4 mm at the card's ends)
+     ───────────┬───────────
+                │ suction cup
+     ═══════════╧═══════════     card, face down, held at travel height            Z 142.8  ─┬─
+    ▓                       ▓    position 7: walls, no floor, matte mid-grey        Z 140.8   │
+    ▓                       ▓    (what the camera sees round the card)                        │
+    ▓◀────── 64.9 mm ──────▶▓                                                       Z 100     │ 112.8 mm
+                                 level 0's headroom: the beam and head pass here              │
+    ░                       ░                                                       Z 40.8    │
+    ░  ▒▒               ▒▒  ░    two 75 mm strips, 29.9 mm either side, face up     Z 32.0    │
+    ░  diffuser + film      ░    under a diffuser and polarising film                         │
+    ░        [ lens ]       ░    camera, lens up, a polariser over it turned 90°    Z 30.0  ─┴─
+    ░░░░░░░░░░░░░░░░░░░░░░░░░    bay 1, matte black inside; covers keep room light out
 ```
 
 | Quantity | Value | Tag |
 | --- | --- | --- |
 | Camera | Camera Module 3, standard lens (part S-002): 4608 × 2592 pixels, focuses from 10 cm, sees 66° × 41° | [verified: https://cdn.sparkfun.com/assets/c/b/3/a/1/Camera_Module_3_Product_Brief.pdf, 2026-12-01] |
 | Price | $32.95, in stock | [verified: https://www.sparkfun.com/raspberry-pi-camera-module-3.html, 2026-12-04] (`release/bom/bom.csv`) |
-| Lens to card face | 110 mm; the whole card needs at least 100 mm with this lens | [derived] from the datasheet angles, ADR-0006 |
-| Clear depth below the card | 125 mm (110 mm plus 15 mm for board and mount) | [derived] ADR-0013; the 15 mm is [assumed] |
-| What the camera sees at the card | 143 × 82 mm, about 31.5 pixels per mm | [derived] ADR-0006 |
-| Where the card may be | Within 5 mm of centre; within ±2.5 mm of the same height every time | [assumed] ADR-0006; the height figure rests on an [assumed] blur limit |
-| Focus | Set once per machine at setup and stored; never hunted per picture | [verified: https://www.raspberrypi.com/documentation/accessories/camera-software.html, 2026-12-01] for how it is set; the value (about 9.1) is [derived] |
-| Lights | Two 100 mm pieces of 5 V white LED strip (S-004: 4000 K, colour rendering above 90), along the card's long edges, 60 mm either side of the lens and 40 mm below the card, behind a diffuser | positions [derived] from mirror geometry, ADR-0006; strip $12.98 for a 5 m roll [verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04] (`release/bom/bom.csv`) |
-| Fallback camera | Camera Module 3 Wide (S-003) at 60 mm, 75 mm clear depth, strips at 65 mm; $45.05 | [verified: https://www.sparkfun.com/raspberry-pi-camera-module-3-wide-angle.html, 2026-12-04] (`release/bom/bom.csv`); distances [derived] ADR-0006 |
+| Lens to card face | 112.8 mm (110.8 to 113.7 once level 1's height is calibrated); the lens focuses from 100 mm | [derived] ADR-0013 Amendment 1; ICD-06 section 1 |
+| Clear depth below the card | 125 mm, all of it inside the column | [derived] ADR-0013 Amendment 1 |
+| What the camera sees at the card | 146.6 × 84.1 mm, about 30.7 pixels per mm; of that the card and a window 5.1 mm (sides) and 5.9 mm (ends) round it are used | [derived] ADR-0013 Amendment 1; `lanes/vision/station_geometry.py` |
+| Where the card may be | Within 1.45 mm of centre each way (the pocket's wall hides an edge beyond 2.6 mm across, 3.4 mm along); within ±0.5 mm of the same height every time, of ±2.5 mm allowed | [derived from assumed] ADR-0013 Amendment 1, ICD-01 section 4; the ±2.5 mm rests on an [assumed] blur limit |
+| Focus | Set once per machine at setup and stored; never hunted per picture | [verified: https://www.raspberrypi.com/documentation/accessories/camera-software.html, 2026-12-01] for how it is set; the value (about 8.9) is [derived] |
+| Lights | Two 75 mm pieces of 5 V white LED strip (S-004: 4000 K, colour rendering above 90), along the card's long edges, 29.9 mm either side of the lens, 110.8 mm below the card, inside bay 1; 1.2 W. Over each a diffuser and a polarising film; over the lens a polariser turned 90° to them | positions [derived] ADR-0013 Amendment 1 and the drawn seats (finding T-0061); length and evenness (darkest corner 0.73 of the brightest) [derived from assumed] `station_geometry.py`; strip $12.98 for a 5 m roll [verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04] (`release/bom/bom.csv`); the films have no parts row yet |
+| Why polarisers | Under one pocket no strip position keeps its mirror image off a glossy card: each strip shows 15 mm from the card's centre. Crossed polarisers remove a mirror image wherever the strips are. Unknown until B-001: how much light they cost (about five sixths `[assumed]`) and how foil cards look through them | [derived] ADR-0013 Amendment 1; the films' effect [assumed] |
+| Round the card in the picture | Position 7's matte mid-grey walls and, between them and the card, a gap through which the underside of the pick head shows. The software finds the card from its calibrated place and from a picture of the empty station taken at setup, so neither the gap nor the walls' brightness matters: 99 % of drawn stand-in cards confident, against 8 % with the software as it is today | [assumed: `BACKGROUND-SWEEP.md` section 7, synthetic]; ICD-06 section 1a; the software is not written yet (finding T-0208) |
+| Fallback camera | Camera Module 3 Wide (S-003) at 60 mm; $45.05. It has no place in the one-pocket station; it is tried on the bench only if the standard lens fails | [verified: https://www.sparkfun.com/raspberry-pi-camera-module-3-wide-angle.html, 2026-12-04] (`release/bom/bom.csv`); distances [derived] ADR-0006 |
 
 Why: it is the official camera for the Pi you own and stays in production until at least January 2030
-`[verified: product brief above, 2026-12-01]`; the standard lens bends the picture least; a glossy card is a
-mirror, so the lights sit where their reflection falls off the card. The camera is fixed because a camera riding
-the lift would need a 1.4 m flexing cable that its own sellers call marginal, and 125 mm of shroud hanging under
-the head (ADR-0013). B-001 buys both lenses and decides between them on measurements.
+`[verified: product brief above, 2026-12-01]`; the standard lens bends the picture least. The camera is fixed because a
+camera riding the lift would need a 1.4 m flexing cable that its own sellers call marginal, and 125 mm of shroud
+hanging under the head (ADR-0013). It is inside the wall, under one pocket, because that place adds no travel to
+filing a card and the Pi's own 150 mm cable reaches it; the price is that the lights cannot sit where their
+reflection misses the card, which the polarisers are there to remove. If B-001 shows they do not, the fallback is a
+station two pockets wide with the strips 60 mm out, at a cost of two more positions (ADR-0013 Amendment 1).
 
 What fixing the camera costs: two of the wall's 36 positions (29 are left for storage), and no second look at a
 card after it is filed. Stack height is the check on every later move; the camera is how a suspect pocket is
 re-checked.
 
-**Three things about the station are not settled, and this report does not settle them:**
+**Settled since the first version of this report** (T-0088, T-0108, T-0208): where the station is, what is round
+the card in the picture, and how the lights fit under one pocket. **Still open:**
 
 | Open | State | Where it is decided |
 | --- | --- | --- |
-| Where the station is | Three documents name three places. The twin and the demo have it under a floorless position behind the feed tray, camera in the position below (positions 19 and 1). ADR-0013 has it in the base; ADR-0016 suggests the foot of the lift well, which would give two storage pockets back | T-0088 (`elec`), before `cad` draws it (T-0061) |
-| What is behind the card | A matte black background cost 6.3 points of name accuracy (99.8 % to 93.5 %) `[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47361482695, 2026-12-04]` on test images. The surface above the held card should be mid-grey and reach 5 mm past the card `[assumed]`; the pick-head drawing task (T-0060) carries it, but nobody has checked what else is in view there (the beam, the underside of a bin) | T-0060, T-0061; proposed task in finding T-0035 |
-| How the lights are wired | Cut strip needs clip-on leads (S-030, two at $1.29) or solder; the 24 V to 5 V regulator is unchosen | T-0052 (`elec`) |
+| Whether crossed polarisers remove the glare, what exposure they need, and how foil cards look | `[assumed]` to work; no source was looked up and no picture taken | B-001 part A (A5, A8, A11) |
+| The software that finds the card from its calibrated place and the empty-station picture | Measured on drawn stand-ins only; not in the recognition code | Proposed task in finding T-0208 |
+| The station drawn in the bin, and the two films as parts | The bench stand is drawn (T-0061); the bin's station is T-0217 (`cad`); the films have no parts row (`bom`, proposed) | T-0217; finding T-0208 |
+| How the lights are wired | Cut strip needs clip-on leads (S-030, two at $1.29) or solder | ICD-02 (`elec`) |
 
-Evidence: ADR-0006, ADR-0013, finding T-0016, ICD-06 section 1. Judgment call? Yes: C-07 (fixed camera, one look
-per card), and the choice of the standard lens before any bench result.
+Evidence: ADR-0006, ADR-0013 and its Amendment 1, findings T-0016, T-0088, T-0108 and T-0208, ICD-06 sections 1 and 1a.
+Judgment call? Yes: C-07 (fixed camera, one look per card), the choice of the standard lens before any bench
+result, and T-0208's (the card is not lowered for its picture; the software finds it instead).
 
 ### 2. Recognition method and its accuracy target
 
@@ -228,7 +241,7 @@ Yes: C-45.
 ## Supporting ADRs and findings
 
 - [ADR-0006](../../docs/decisions/ADR-0006-camera.md): camera, lens, distance, lighting geometry, with the working.
-- [ADR-0013](../../docs/decisions/ADR-0013-camera-and-pi-placement.md): fixed photo station, one look per card; its position is being re-decided in T-0088.
+- [ADR-0013](../../docs/decisions/ADR-0013-camera-and-pi-placement.md): fixed photo station, one look per card; Amendment 1 puts it over bay 1 with the card at travel height (T-0088).
 - [ADR-0012](../../docs/decisions/ADR-0012-f1-reconciliation.md): lights are 5 V from the 24 V rail, switched by the control board.
 - [ADR-0015](../../docs/decisions/ADR-0015-enclosed-modular-bins.md), [ADR-0016](../../docs/decisions/ADR-0016-bin-module-mechanics.md): the enclosed machine the station must fit in.
 - [ICD-06](../../docs/interfaces/ICD-06-vision.md): the contract, owned by this lane. Its section 3 still quotes the earlier run's figures (T-0097 updates it).
@@ -245,7 +258,7 @@ Yes: C-45.
 | Claim | How it was shown | What it does not show |
 | --- | --- | --- |
 | A whole card fits in focus at 100 mm or more with the standard lens | Worked from datasheet angles `[verified: product brief, 2026-12-01]`, ADR-0006 | Sharpness of the small print, glare, a curled card: B-001 part A |
-| Lights 60 mm from the lens do not mirror into it | Mirror geometry `[derived]`, ADR-0006 | Real cards are not flat mirrors: B-001 A5 |
+| Under one pocket every strip position mirrors onto a glossy card, 15 mm from its centre with the strips as drawn | Mirror geometry `[derived]`, ADR-0006's rule in ADR-0013 Amendment 1 | Whether crossed polarisers remove it, and what foil cards do: B-001 A5, A11 |
 | Card name right 99.8 %; never sure of a wrong name | CI workflow `vision-real`, 1,200 and 2,800 degraded Scryfall scans `[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47361482695, 2026-12-04]` | Photographs; a full-size index, where look-alike names come closer (T-0074) |
 | Never sure of a wrong printing: 0 of 2,800 | Same run | Sets whose printed numbers are not the database's and are not yet listed (T-0101); photographs |
 | The true printing is always in the list offered: 605 of 605 | Same run | Names with more than 12 printings (T-0074) |
@@ -272,7 +285,9 @@ Each is in `human/REVIEW.md` under the same number, except the last two, which a
 | C-01: Pi memory | Sized for a 2 GB Pi 4 | Assume 4 or 8 GB | None |
 | C-36: which cards it files | English paper cards; no tokens, art cards, oversized cards | Include them | Rebuild the index and sample |
 | C-35: Scryfall's "do not distort or blur" rule | Read as a rule about showing images; degraded test copies exist only in memory in CI | Test on clean copies only | None |
-| New: standard lens before any bench result | Standard lens at 110 mm as the design; Wide bought too and kept as fallback | Design around the Wide lens (50 mm less depth) | $45.05 is already in O-001; the station's depth and strip positions change (T-0061) |
+| New: standard lens before any bench result | Standard lens at 112.8 mm as the design; Wide bought too and kept as fallback | Design around the Wide lens (50 mm less depth) | $45.05 is already in O-001; the station's depth and strip positions change (T-0061) |
+| New (T-0208): the gap round the card in the picture | The card stays at travel height; the software finds it from its calibrated place and an empty-station picture | Lower the card 6.3 mm into the pocket for the picture: 0.58 s a card, about 1 min per 100, and the card rubs the pocket's mouth on most cards | A firmware step, the twin and ICD-03; nothing printed |
+| New (T-0208): colour of the walls round the card | The machine's matte mid-grey, as ADR-0013 Amendment 1 says; it reads dark (about 60 to 86 of 255) because little light reaches the walls | White walls (about 117 to 138) | A spool and a reprint of one bin's pocket walls |
 | New: this report states the 51.5 % against the 5 to 10 % target and leaves both standing | Report the gap; propose the `qa` task that resolves it | Loosen the rule here, or rewrite the threshold here | None |
 
 ## Waiting on the physical world
@@ -285,6 +300,7 @@ Each is in `human/REVIEW.md` under the same number, except the last two, which a
   parts list and pass table still describe the earlier parts and thresholds (T-0090 brings them up to date); it
   should include stamped-twin pairs and a card from The List.
 - **B-004** (measure real cards, runnable now, nothing to buy) fixes the card size and curl the station is drawn for.
-- `[assumed]` values in use until then: card 63.5 × 88.9 mm; off-centre by up to 5 mm; height within ±2.5 mm;
+- `[assumed]` values in use until then: card 63.5 × 88.9 mm; off-centre by up to 1.45 mm; height within ±2.5 mm;
+  crossed polarisers remove the strips' reflection;
   2 s per picture; 3 s mean per identification on the Pi; every accuracy and review figure in decision 2 as it
   applies to photographs.

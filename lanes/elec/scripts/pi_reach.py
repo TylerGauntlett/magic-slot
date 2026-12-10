@@ -45,9 +45,10 @@ ROUTE_FACTORS = (1.15, 1.3, 1.45)  # routed length / straight line: folds, walls
 # Where the Pi may stand at all: in base 1, not the tower base (x < 0 is the tower's base, which holds the jack, the
 # X home channel and the track motor's sweep; ICD-02 section 7, T-0089). Base 1's left inner wall is at x 3; the
 # board turned with its long side along y is 56 mm across, so its centre cannot come nearer than 3 + 28 = 31 mm,
-# rounded down to the 2.5 mm grid: X >= 30. [derived] (T-0159: T-0142 used this limit without stating it.)
-X_MIN = 30.0
-BOX = (30.0, 80.0, 95.0, 190.0)   # ICD-02 section 5's box (T-0142): X min, X max, Y min, Y max
+# X >= 31 [derived] (T-0159: T-0142 used this limit without stating it). T-0179: it was rounded down to 30, the
+# wrong way for a limit; it is 31 now, so the first grid point that counts is 32.5.
+X_MIN = 31.0
+BOX = (31.0, 80.0, 95.0, 190.0)   # ICD-02 section 5's box (T-0142; X min 31 by T-0179): X min, X max, Y min, Y max
 
 XS = [x * 2.5 for x in range(-46, 85)]    # -115 .. 210
 YS = [y * 2.5 for y in range(10, 89)]     # 25 .. 220

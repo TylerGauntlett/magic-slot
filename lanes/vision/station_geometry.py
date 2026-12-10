@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""The photo station of ADR-0013 Amendment 1 in numbers: what the camera sees round the card, and how evenly two
+strips in bay 1 light it (T-0208).
+
+    python3 lanes/vision/station_geometry.py          # prints the tables ICD-06 section 1 and 1a quote; exits 1 if a check fails
+
+Inputs are read from the files that own them (`cad/parts/pocket_study.py` is not importable without build123d, so
+its four constants are parsed as text and checked against the twin's). Everything printed is [derived] from those
+inputs; the light figures are [derived from assumed]: bare Lambertian line sources, no diffuser, no light bounced
+off the walls, the model `simulation/camera/camera.py` uses. B-001 part A measures the real station.
+"""
+import math
+import os
+import re
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..", "..")
+sys.path.insert(0, os.path.join(ROOT, "simulation", "twin"))
+import movetime  # noqa: E402
+import params as P  # noqa: E402
+
+
+def _const(name):
+    src = open(os.path.join(ROOT, "cad", "parts", "pocket_study.py")).read()
+    return [float(v) for v in re.search(rf"^{name} *= *([0-9.]+)(?:, *([0-9.]+))?", src, re.M).groups() if v]
+
+
+CARD_W, CARD_L = _const("CARD_W, CARD_L")            # 63.5 x 88.9: ICD-01's card
+CLEAR, = _const("CLEARANCE")                         # 0.7 a side
+LEAD_IN, = _const("LEAD_IN")                         # 2.5
+LEAD_DEG, = _const("LEAD_ANGLE_DEG")                 # 30
+POCKET_W, POCKET_L = CARD_W + 2 * CLEAR, CARD_L + 2 * CLEAR     # 64.9 x 90.3
+
+LENS_Z = 30.0                                        # lens face [derived] ADR-0013 Amendment 1 (demo/components.json "camera")
+LEVEL1 = P.PITCH_Z_MM                                # 100: underside of level 1
+WALL_TOP = LEVEL1 + P.POCKET_WALL_TOP_MM             # 140.8
+CARD_Z = WALL_TOP + P.CARD_CLEARANCE_MM              # 142.8 [derived from assumed]
+THROAT_Z = WALL_TOP - LEAD_IN / math.tan(math.radians(LEAD_DEG))   # 136.47: where the station pocket's (position 7's) narrow part ends
+D = CARD_Z - LENS_Z                                  # 112.8 lens to card
+TOL = 1.45                                           # mm off centre, each way: 0.75 placing budget + 0.7 in the feed tray (ADR-0013 Amendment 1)
+WINDOW_WALL = 2.5                                    # mm of wall kept outside the gap (ICD-06 section 1a)
+STRIP_X = 29.9                                       # strip centre from the axis (cad T-0061: 29.7 to 29.9)
+STRIP_Z = 32.0                                       # strip face (cad T-0061)
+STRIP_W = 5.0                                        # S-004
+BAY_L = POCKET_L                                     # bay 1's length, 90.3
+CUT = 25.0                                           # S-004 cuts every 25 mm
+OFFSETS = (-2.0, 0.0, 0.9)                           # level 1's calibrated offset range (ICD-03 SET_LEVEL_OFFSET DZ, fw T-0128)
+F_PX_PER_MM_AT_110 = 31.5                            # ADR-0006
+
+
+def gap(card_z=CARD_Z, throat_z=THROAT_Z, lens_z=LENS_Z):
+    """(across, along) mm between a centred card's edge and position 7's narrow edge, at the card plane, seen from the lens."""
+    k = (card_z - lens_z) / (throat_z - lens_z)
+    return POCKET_W / 2 * k - CARD_W / 2, POCKET_L / 2 * k - CARD_L / 2
+
+
+def strip_points(length, n_len=61, n_wid=3):
+    ys = np.linspace(-length / 2, length / 2, n_len)
+    xs = np.linspace(-STRIP_W / 2, STRIP_W / 2, n_wid)
+    return np.array([(sx * STRIP_X + x, y, STRIP_Z) for sx in (-1, 1) for x in xs for y in ys])
+
+
+def irradiance(pts, normal, length, strips=(-1, 1)):
+    """Light arriving at each point (N x 3) on a face with unit `normal`, from Lambertian strips facing +z."""
+    s = strip_points(length)
+    s = s[np.isin(np.sign(s[:, 0]), strips)]
+    v = s[None, :, :] - pts[:, None, :]
+    r = np.linalg.norm(v, axis=-1)
+    cos_face = np.clip((v @ np.asarray(normal, float)) / r, 0, None)
+    cos_strip = np.clip(-v[..., 2] / r, 0, None)
+    return (cos_face * cos_strip / r ** 2).sum(axis=1) / len(s) * 2    # per unit of strip, both strips = 2
+
+
+def card_light(length):
+    xs, ys = np.linspace(-CARD_W / 2, CARD_W / 2, 33), np.linspace(-CARD_L / 2, CARD_L / 2, 45)
+    g = np.array([(x, y, CARD_Z) for y in ys for x in xs])
+    e = irradiance(g, (0, 0, -1), length).reshape(len(ys), len(xs))
+    return e
+
+
+def wall_light(length, long_wall=True):
+    """Mean light on the part of position 7's wall the window shows (its top, just under the narrow edge), same units."""
+    gx, gy = gap()
+    half = (POCKET_W / 2, CARD_W / 2 + gx) if long_wall else (POCKET_L / 2, CARD_L / 2 + gy)
+    z_low = LENS_Z + half[0] * D / (half[1] + WINDOW_WALL)            # the wall height seen at the window's outer edge
+    zs = np.linspace(z_low, THROAT_Z, 9)
+    if long_wall:
+        pts = np.array([(POCKET_W / 2, y, z) for z in zs for y in np.linspace(-POCKET_L / 2, POCKET_L / 2, 31)])
+        return irradiance(pts, (-1, 0, 0), length), z_low
+    pts = np.array([(x, POCKET_L / 2, z) for z in zs for x in np.linspace(-POCKET_W / 2, POCKET_W / 2, 31)])
+    return irradiance(pts, (0, -1, 0), length), z_low
+
+
+def main():
+    global STRIP_Z
+    ok = True
+    gx, gy = gap()
+    print(f"card {CARD_W} x {CARD_L}; position 7 (the station pocket) opening {POCKET_W:.1f} x {POCKET_L:.1f}; narrow edge at Z {THROAT_Z:.2f}; "
+          f"card face Z {CARD_Z:.1f}; lens Z {LENS_Z:.1f}; lens to card {D:.1f} mm; {F_PX_PER_MM_AT_110 * 110 / D:.1f} px/mm")
+    print("\n## The gap round the card (at the card plane, from the lens)")
+    print(f"centred card: {gx:.2f} mm across, {gy:.2f} mm along, each side")
+    print(f"card off centre by the tolerance {TOL}: {gx - TOL:.2f} to {gx + TOL:.2f} across, {gy - TOL:.2f} to {gy + TOL:.2f} along")
+    print(f"off centre allowed before an edge is hidden: {gx:.2f} across, {gy:.2f} along; spare over the tolerance "
+          f"{gx - TOL:.2f} and {gy - TOL:.2f}")
+    ok &= gx > TOL and gy > TOL
+    wx, wy = CARD_W / 2 + gx + WINDOW_WALL, CARD_L / 2 + gy + WINDOW_WALL
+    fx, fy = 84.1 / 2, 146.6 / 2
+    print(f"window (gap + {WINDOW_WALL} mm of wall): {2 * wx:.1f} x {2 * wy:.1f} mm at the card plane = card + "
+          f"{gx + WINDOW_WALL:.2f} across, + {gy + WINDOW_WALL:.2f} along; field {2 * fx} x {2 * fy}")
+    ok &= wx < fx and wy < fy
+    print(f"ICD-06's old window (card + tolerance + 2.5 = {TOL + 2.5:.2f} a side) would hold {TOL + 2.5 - gx:.2f} mm of "
+          f"wall across and {TOL + 2.5 - gy:.2f} along: mostly gap")
+    print("\n## Level 1's calibrated offset (the bin, its walls and the travel height move together; the lens does not)")
+    for dz in OFFSETS:
+        g = gap(CARD_Z + dz, THROAT_Z + dz)
+        print(f"offset {dz:+.1f}: lens to card {D + dz:.1f} mm, {F_PX_PER_MM_AT_110 * 110 / (D + dz):.2f} px/mm, "
+              f"focus {1000 / (D + dz):.2f} dioptres, gap {g[0]:.2f} x {g[1]:.2f}")
+        ok &= D + dz >= 100.0 and g[0] > TOL
+    print("\n## Lowering the card into position 7's narrow part instead")
+    down = CARD_Z - THROAT_Z
+    print(f"down {down:.2f} mm or more: {2 * movetime.move_s(dz=down):.2f} s a card, "
+          f"{2 * movetime.move_s(dz=down) * 100 / 60:.1f} min per 100; walls {CLEAR} mm from a centred card, the card "
+          f"up to {TOL} off centre: it meets the lead-in whenever it is more than {CLEAR} off, "
+          f"{100 * (1 - (CLEAR / TOL) ** 2):.0f} % of cards if the error is uniform each way")
+    print("\n## Light from two strips at x = +-%.1f, Z %.1f (%.1f mm under the card)" % (STRIP_X, STRIP_Z, CARD_Z - STRIP_Z))
+    h = CARD_Z - STRIP_Z
+    print(f"each strip's mirror image on a glossy card: {STRIP_X * D / (D + h):.1f} mm from the centre (on the card: polarisers)")
+    print("| Strip length | Darkest / brightest on the card | Where darkest | Corner / centre | Long wall / card centre | End wall / card centre |")
+    print("| --- | --- | --- | --- | --- | --- |")
+    rows = {}
+    for length in (25.0, 50.0, 75.0, BAY_L):
+        e = card_light(length)
+        c = e[e.shape[0] // 2, e.shape[1] // 2]
+        iy, ix = np.unravel_index(np.argmin(e), e.shape)
+        where = ("corner" if ix in (0, e.shape[1] - 1) else "end middle") if iy in (0, e.shape[0] - 1) else "side"
+        lw, zl = wall_light(length, True)
+        ew, _ = wall_light(length, False)
+        rows[length] = e.min() / e.max()
+        print(f"| {length:.1f} mm{' (does not cut: 25 mm steps)' if length % CUT else ''} | {e.min() / e.max():.3f} | "
+              f"{where} | {e[0, 0] / c:.3f} | {lw.mean() / c:.3f} ({lw.min() / c:.3f} to {lw.max() / c:.3f}) | "
+              f"{ew.mean() / c:.3f} ({ew.min() / c:.3f} to {ew.max() / c:.3f}) |")
+    # what the walls read in the picture: sRGB-like 2.2 gamma, a card's white (reflecting 0.85) at the centre exposed to 230
+    lw, _ = wall_light(75.0, True)
+    ew, _ = wall_light(75.0, False)
+    c = (lambda e: e[e.shape[0] // 2, e.shape[1] // 2])(card_light(75.0))
+    level = lambda light, refl: 255 * ((230 / 255) ** 2.2 * light * refl / 0.85) ** (1 / 2.2)
+    print("walls in the picture, card white at 230 [assumed: gamma 2.2, card white reflects 0.85, grey print 0.2 to 0.3, white print 0.85]: "
+          f"mid-grey {level(lw.mean() / c, 0.2):.0f} to {level(ew.mean() / c, 0.3):.0f}, "
+          f"white {level(lw.mean() / c, 0.85):.0f} to {level(ew.mean() / c, 0.85):.0f}")
+    print(f"longest piece that fits bay 1 ({BAY_L:.1f} mm) at {CUT:.0f} mm cuts: {CUT * math.floor(BAY_L / CUT):.0f} mm")
+    ok &= rows[75.0] >= 0.70                           # B-001 A6 asks for no visible band: within about half a stop
+    # the value that breaks it: the strip height at which the 75 mm pair falls under 0.70
+    z0 = STRIP_Z
+    for z in np.arange(z0, CARD_Z - 20, 2.0):
+        STRIP_Z = float(z)
+        if (lambda e: e.min() / e.max())(card_light(75.0)) < 0.70:
+            print(f"evenness of the 75 mm pair falls under 0.70 when the strips are nearer than {CARD_Z - z:.0f} mm to the "
+                  f"card (they are {CARD_Z - z0:.1f}; ADR-0006's 40 mm gave 0.37)")
+            break
+    STRIP_Z = z0
+    print(f"power: 2 x 75 mm at 8 W/m = {2 * 0.075 * 8:.1f} W (budget 5 W, ADR-0005)")
+    print("\nchecks:", "ok" if ok else "FAILED")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

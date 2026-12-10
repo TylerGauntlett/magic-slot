@@ -3,13 +3,13 @@ id: T-0179
 title: Bring the electrical interface and the cable lengths in line with the track motor's new place and part
 lane: elec
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0178]
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, docs/decisions/ADR-0005-controller-and-power.md, lanes/elec/scripts/cable_runs.py, lanes/elec/scripts/lift_current.py, lanes/elec/findings/T-0179.md]
-claimed_by:
+claimed_by: R-20261210-1450-worker-T-0179
 ---
 
 ## Goal
