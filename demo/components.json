@@ -2770,7 +2770,7 @@
    "category": "wiring",
    "kind": "wire",
    "diameter_mm": 4,
-   "size_tag": "[verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05, via lanes/mech/section_check.py] the motor comes with a 1 m cable (the page's title)",
+   "size_tag": "[verified: https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-63-74oz-in-1-5a-42x42x39mm-4-wires-w-1m-cable-connector-17hs15-1504s1, 2026-12-05] the motor comes with a 1 m cable (the page's title; read for lanes/mech/section_check.py)",
    "points_mm": [
     [
      140,

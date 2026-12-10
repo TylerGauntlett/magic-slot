@@ -137,7 +137,7 @@ def test_the_retriever_is_its_drawn_envelopes(built):
     inst = {i["id"]: i for i in manifest["instances"]}
     rides = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
     drawn = R.retriever(R.X_WELL, R.b_travel(0), R.ROW_REAR + P.REACH_HOME_TO_REAR_ROW_MM, card=False)
-    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 24
+    assert len(drawn) == len(assembly.RETRIEVER) + len(R.FOLLOWER) == 27   # 24 + the track drive (T-0190)
     for env, group, bx in drawn:
         if env in R.FOLLOWER:                                    # drawn as itself (T-0147): see the test below
             continue
