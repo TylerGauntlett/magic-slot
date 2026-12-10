@@ -2061,9 +2061,11 @@ SHUTDOWN = "Shutdown: Lost communication with MCU 'mcu'"           # Klipper's t
 def holds_the_starter(twin):
     """Make the twin do what machine.cfg does since T-0223 and the twin does not yet (sim, proposed): until a
     `MEASURE_WALL` has counted the wall since the firmware started, a pocket beyond the two-column starter is refused.
-    A power loss or a shutdown restarts the firmware, which forgets the count. Returns the log of what was sent."""
+    A power loss or a `firmware_restart` restarts the firmware, which forgets the count (and `_CC.wall_columns` reads
+    0: `motion._twin_wall_columns`, T-0235). Returns the log of what was sent."""
     starter = set(wall.column_pockets(0)) | set(wall.column_pockets(1))
     real_goto, real_measure, real_loss = twin.goto_pocket, twin.measure_wall, twin.power_loss
+    real_restart = twin.firmware_restart
     fw = {"counted": False, "log": []}
 
     def goto_pocket(pocket):
@@ -2083,7 +2085,13 @@ def holds_the_starter(twin):
         fw["counted"] = False
         real_loss()
 
+    def firmware_restart():
+        fw["log"].append(("power_loss", None))                    # the same start-up for the count (ICD-03 section 1)
+        fw["counted"] = False
+        real_restart()
+
     twin.goto_pocket, twin.measure_wall, twin.power_loss = goto_pocket, measure_wall, power_loss
+    twin.firmware_restart = firmware_restart
     return fw
 
 
@@ -2145,7 +2153,8 @@ def test_a_shutdown_with_nothing_in_flight_counts_before_the_next_cycle():
     twin.goto_pocket = shut
     with pytest.raises(Stop):
         m.transfer(FAR, FAR2)
-    assert m.trace[-1] == ("RECOVER", "nothing_in_flight", "IDLE") and not m.wall_known   # HOME only: no pocket visited
+    assert m.trace[-1] == ("RECOVER", "nothing_in_flight", "IDLE") and twin.wall_columns == 0   # HOME only: no pocket
+                                                                  # visited; the firmware has forgotten, the service reads it next
     m.transfer(FAR, FAR2)                                         # the next cycle counts first (section 11)
     assert counted_before_beyond(fw) and m.wall_known and catalog.diff(twin, m.db) == {}
 
@@ -2226,6 +2235,198 @@ def test_a_jam_waiting_through_a_power_cut_counts_the_wall_before_its_touch(cap_
         twin.wall_closed = True
         m2.fault_cleared()
         assert m2.state == "IDLE" and m2.wall_known
+
+
+# ---- every route a firmware restart can take (T-0235; ICD-03 section 2 `_CC.wall_columns`) ------------------------------
+
+def test_a_restart_seen_as_a_dropped_link_counts_before_any_pocket_beyond_the_starter():
+    """Gap 1 of T-0233: the board restarts under a command and Moonraker drops the connection meanwhile, so the service
+    sees no answer (`link_lost`), not a shutdown. When the person says it is fixed, the firmware is `ready` again but has
+    forgotten its count: `_CC.wall_columns` reads 0, so recovery counts after its `HOME` and before its first touch."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    link = Link(twin)
+    def hook(name):
+        if name == "carrying":
+            m.hook = lambda name: None
+            cut_power(twin, "corridor")                           # the board restarts; the card falls in the corridor
+            link.drop(ConnectionResetError("websocket closed"))
+    m.hook = hook
+    with pytest.raises(Stop) as stop:
+        m.transfer(FAR, FAR2)
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "link_lost"
+    assert twin.state == "ready" and twin.wall_columns == 0
+    link.up()
+    m.fault_cleared()
+    assert m.state == "LOOSE" and counted_before_beyond(fw), (m.trace[-3:], fw["log"][-6:])
+    assert [c for c, _ in fw["log"]].count("measure_wall") == 2 and m.wall_known
+    assert ("RECOVER", "recovery_failed", "FAULT") not in m.trace
+    m.loose_resolved()
+    m.tray_opened(feed)
+    twin.load(feed, [twin.lost.pop().printing])
+    m.tray_closed(feed)
+    m.intake(FAR2)
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set() and twin.count() == 3
+
+
+@pytest.mark.parametrize("how", ["power_loss", "firmware_restart"])
+def test_a_restart_while_idle_counts_before_the_next_cycle_goes_beyond_the_starter(how):
+    """Gap 2 of T-0233: the firmware restarts while the service waits in `IDLE` and nothing is reported (a brown-out
+    of the board alone, or a restart made by hand from Mainsail). The next cycle reads `_CC.wall_columns` 0 before it
+    starts, so it homes and counts first; nothing is refused and the service never thinks it knows a count it lost."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    assert m.wall_status()["counted"]
+    getattr(twin, how)()
+    assert m.state == "IDLE" and m.wall_known                     # the service has not heard,
+    assert not m.wall_status()["counted"]                         # but /status reads the firmware and says so at once
+    m.transfer(FAR, FAR2)
+    assert counted_before_beyond(fw), fw["log"][-6:]
+    assert m.state == "IDLE" and m.wall_known and m.trace[-1][2] == "IDLE"
+    assert ("WALL", "wall_counted", "IDLE") in m.trace[-12:] and not any(s[1] == "motion_error" for s in m.trace[-12:])
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_no_answer_to_the_count_read_before_a_cycle_ends_in_link_lost():
+    """`_CC.wall_columns` is read through the link like `homed` (T-0235): no answer is `link_lost`, nothing moves."""
+    twin, m = filed(["a", "b"])
+    real = pickplace.motion.Twin.wall_columns
+    try:
+        pickplace.motion.Twin.wall_columns = property(lambda t: (_ for _ in ()).throw(TimeoutError("no answer")))
+        with pytest.raises(Stop) as stop:
+            m.transfer(A, B)
+    finally:
+        pickplace.motion.Twin.wall_columns = real
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "link_lost"
+    settle(twin, m)
+    m.transfer(A, B)
+    assert catalog.diff(twin, m.db) == {}
+
+
+def stop_now_at(twin, m, command, after=0):
+    """A person presses Stop now just as the service sends `command` (the `after`+1-th time from now): `m.stop()` runs,
+    the firmware shuts down, and the command is refused by it, as Klipper refuses anything in `shutdown`. `m` may be a
+    dict whose "m" is filled in later (a `Machine` still starting up)."""
+    real, seen = twin._command, [0]
+    def pressed(name):
+        if name == command:
+            if seen[0] == after:
+                twin._command = real
+                (m["m"] if isinstance(m, dict) else m).stop()
+            seen[0] += 1
+        real(name)
+    twin._command = pressed
+
+
+def link_lost_with_the_card_held():
+    """A filed machine in `FAULT` (`link_lost`) with a card on the cup, the link back up: the next `fault_cleared`
+    starts a recovery with the firmware `ready` (so nothing to restart at its first read)."""
+    twin, m = filed(["a", "b"])
+    link = Link(twin)
+    m.hook = lambda name: link.drop(ConnectionResetError("websocket closed")) if name == "carrying" else None
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    m.hook = lambda name: None
+    link.up()
+    assert m.state == "FAULT" and m.fault == "link_lost" and twin.held and twin.state == "ready"
+    return twin, m
+
+
+@pytest.mark.parametrize("command", ["goto_pocket", "touch", "home"])
+def test_stop_now_during_a_recovery_a_person_began_ends_in_fault_stopped_with_no_restart(command):
+    """Gap 3 of T-0184: Stop now pressed while `fault_cleared`'s recovery runs. The firmware was `ready` when recovery
+    began, so nothing may restart it: `FAULT` (`stopped`), and no `firmware_restart` and no `HOME` is sent until a person
+    answers. Answering clears `stopping`, so a later real shutdown is `shutdown`, not `stopped`."""
+    twin, m = link_lost_with_the_card_held()
+    if command == "home":                                         # recovery homes first only when it must
+        m.must_home = True
+    log = sent(twin)
+    stop_now_at(twin, m, command)
+    assert m.fault_cleared() is None
+    assert m.state == "FAULT" and m.fault == "stopped" and m.stopping, m.trace[-3:]
+    assert "RESTART" not in log and log[-1] == command, log                # nothing at all after the stopped command
+    assert twin.state == "shutdown" and not twin.held
+    n = len(log)
+    m.fault_cleared()                                             # the person answers: restart, HOME first, then recovery
+    assert not m.stopping and log[n] == "RESTART" and first_move(log[n + 1:]) == "home"
+    settle(twin, m)
+    assert catalog.diff(twin, m.db) == {}
+    src = next(p for p in (A, B) if twin.printings().get(p))
+    twin.fail_next("goto_pocket", LOST_COMMS)                     # a real shutdown, later: not Stop now
+    with pytest.raises(Stop):
+        m.transfer(src, C)
+    assert m.state == "FAULT" and m.fault == "shutdown"
+
+
+def test_stop_now_during_a_recovery_at_service_start_ends_in_fault_stopped_with_no_restart(monkeypatch):
+    """The other recovery that may restart the firmware: the one the service runs when it starts and finds a cycle in
+    the journal. Stop now pressed during its touches ends in `FAULT` (`stopped`): no restart, no `HOME` after the stop."""
+    twin, m = filed(["a", "b"])
+    cut_at(m, twin, "carrying", "corridor")
+    with pytest.raises(PowerCut):
+        m.transfer(A, B)
+    holder = {}
+    real_startup = Machine._startup
+    def startup(self):
+        holder["m"] = self
+        real_startup(self)
+    monkeypatch.setattr(Machine, "_startup", startup)
+    log = sent(twin)
+    stop_now_at(twin, holder, "touch")
+    m2 = Machine(twin, m.db)
+    assert m2.state == "FAULT" and m2.fault == "stopped" and m2.stopping, m2.trace[-3:]
+    assert "RESTART" not in log and log[-1] == "touch" and twin.state == "shutdown"
+    n = len(log)
+    m2.fault_cleared()
+    assert not m2.stopping and log[n] == "RESTART" and first_move(log[n + 1:]) == "home"
+    settle(twin, m2)
+    assert catalog.diff(twin, m2.db) == {}
+
+
+def test_a_shutdown_during_a_recovery_ends_in_fault_shutdown_with_no_restart():
+    """T-0184's first judgment call: a second shutdown is a person's to look at. A recovery begun by `fault_cleared`
+    with the firmware `ready` that meets a shutdown is not restarted: `FAULT` (`shutdown`)."""
+    twin, m = link_lost_with_the_card_held()
+    log = sent(twin)
+    twin.fail_next("goto_pocket", LOST_COMMS)
+    assert m.fault_cleared() is None
+    assert m.state == "FAULT" and m.fault == "shutdown" and "RESTART" not in log and log[-1] == "goto_pocket"
+    n = len(log)
+    m.fault_cleared()
+    assert log[n] == "RESTART" and first_move(log[n + 1:]) == "home"
+    settle(twin, m)
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_stop_now_during_recoverys_last_command_still_ends_in_fault_stopped():
+    """Stop now pressed during the last command recovery sends (the lift after the touch that finds the card at its
+    destination), with nothing sent after it to be refused: recovery still ends in `FAULT` (`stopped`), not `IDLE`."""
+    twin, m = filed(["a", "b"])
+    m.hook = lambda name: twin.fail_next("lift", LOST_COMMS) if name == "released" else None
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    m.hook = lambda name: None
+    assert m.state == "FAULT" and m.fault == "shutdown"
+    real, lifts, log = twin.lift, [], sent(twin)
+    def lift(*args, **kwargs):
+        out = real(*args, **kwargs)
+        lifts.append(out)
+        if len(lifts) == 2:                                       # the lift after the destination's touch: recovery's last
+            m.stop()                                              # command, done before the stop lands
+        return out
+    twin.lift = lift
+    m.fault_cleared()
+    twin.lift = real
+    assert log[-2:] == ["touch", "lift"] and log.count("RESTART") == 1   # nothing was sent after the stop to be refused
+    assert m.state == "FAULT" and m.fault == "stopped", m.trace[-3:]
+    settle(twin, m)
+    assert catalog.diff(twin, m.db) == {} and not m.stopping
 
 
 # ---- a real firmware shutdown, from the twin (ICD-03 section 3 c; T-0184) -----------------------------------------------
