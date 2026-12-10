@@ -341,7 +341,7 @@ for (const c of COVERS) {
   const sum = w.reduce((s, v) => s + v, 0);
   off.page = { poses, cum: w.reduce((a, v) => a.concat(a[a.length - 1] + v / sum), [0]) };
   coverK[c.userData.inst.id] = 0;
-  for (const m of insts) if (m === c || m.userData.inst.seated_in === c.userData.inst.id) m.userData.off = c.userData.inst;
+  for (const m of insts) if (m === c || m.userData.inst.seated_in === c.userData.inst.id) { m.userData.off = c.userData.inst; m.userData.homeQ = m.quaternion.clone(); }
 }
 function coverPose(off, k) {                    // [tilt_deg, lift_mm, back_mm] at k along the poses
   const { poses, cum } = off.page;
@@ -358,8 +358,8 @@ function placeOff(m) {                          // turn about the hinge line, th
     coverQ.setFromAxisAngle(v3(off.comes_off.tilt_about).normalize(), tilt * Math.PI / 180);
     coverH.copy(v3([0, ...off.comes_off.hinge_yz_mm])).add(m.position.clone().sub(m.userData.home)); coverH.x = m.position.x;
     m.position.sub(coverH).applyQuaternion(coverQ).add(coverH);
-    m.quaternion.copy(coverQ);
-  } else m.quaternion.identity();
+    m.quaternion.copy(coverQ).multiply(m.userData.homeQ);
+  } else m.quaternion.copy(m.userData.homeQ);
   m.position.add(v3([0, back, lift]));
 }
 const COVER_NAME = { lid: "lid plate", tower_lid: "tower lid", cap_lid: "cap lid", back: "back cover" };
@@ -367,7 +367,7 @@ const coverWhat = c => { const off = c.userData.inst.comes_off, h = off.hinge_yz
   return h ? `top pulled back ${Math.max(...off.poses.map(p => p[0]))}° about the outer edge of its foot, lifted ${last[1]} mm off the base's tongues, carried back`
     : `lifted straight up, ${last[1]} mm clear of the wall`; };
 const coverHeld = c => { const id = c.userData.inst.id, n = A.instances.filter(i => i.seated_in === id).length, off = c.userData.inst.comes_off;
-  return `${n} magnets (${n / 2} pairs with partners on the fixed side); ${off.take_off_n} N to take off <span class="tag">${esc(off.take_off_evidence)}</span>`; };
+  return `${n} magnets seated in it, each pulling on a partner on the fixed side (${n} pairs, ${n * 2} magnets); ${off.take_off_n} N to take off <span class="tag">${esc(off.take_off_evidence)}</span>`; };
 const coverKey = document.getElementById("coverkey"), coversBtn = document.getElementById("coversBtn");
 const fixingText = () => CF ? `The ${CF.covers} covers (lids and back covers) come off by hand, each alone with the others in place: ` +
   `${CF.magnets} magnets, ⌀${CF.magnet_mm[0]} × ${CF.magnet_mm[1]} mm <span class="tag">${esc(CF.magnet_evidence)}</span>, ${CF.pairs_per_cover} pairs to a cover, hold them; ` +
