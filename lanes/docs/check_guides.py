@@ -19,14 +19,21 @@ Rules checked (STYLE.md marks each with a tick):
   * in a guide with numbered chapters (`## 6. Title`), step n.m sits in chapter n, steps are numbered in order, a
     chapter has at most MAX_STEPS steps, and a chapter with steps opens with its parts and tools (assembly) and ends
     with `**Chapter check.**` or a `> OPEN:` after its last step;
-  * every "step n.n" the guide mentions exists in it; a Warning's "until step n.n" names a later step;
+  * every "step n.n" the guide mentions exists in it, every number of a list included ("steps 1.2, 1.3 and 1.4");
+    a Warning's "until step n.n" names a later step;
+  * a range of steps is written with "to": a dash between two step numbers, or "repeat" before a step number, is an
+    error (T-0206);
   * a repeat line has exactly the form `Do steps 7.1 to 7.4 twice more for <what>.` (or `and`, `once more`, `<n> more
     times`) and names earlier steps;
+  * the assembly guide's table of printed pieces gives the counts the drawn wall has (demo/cad_positions.json); a
+    difference is a warning, since cad changes the wall in its own pull requests (T-0206);
   * STYLE.md contains at least one well-formed step (the worked example).
-With --release: no `[assumed`, no `OPEN` and no unallocated part anywhere in the three guides, and no skeleton.
+With --release: no assumption tag (`[assumed`, `[derived from assumed`, any `[... assumed ...]`), no `OPEN` and no
+unallocated part anywhere in the three guides, and no skeleton.
 Exit status 1 on any error. Standard library only.
 """
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -59,7 +66,16 @@ MARKER = re.compile(r"\b([SPF])- not allocated\b")
 FIELD_OPEN = re.compile(r"`OPEN`: \S.* → \S")
 CHAPTER_OPEN = re.compile(r"^> OPEN: \S.* → \S")
 PICTURE = re.compile(r"^required \((.+)\) — `img/([ASU])-(\d+\.\d+[a-z]?)\.png`(, not rendered yet)?$")
-STEP_REF = re.compile(r"\b[Ss]teps? (\d+\.\d+[a-z]?)((?:,? (?:and|or|to) | ?, ?)(\d+\.\d+[a-z]?))?")
+NUM = r"\d+\.\d+[a-z]?"
+# "step 6.2", "steps 1.2, 1.3 and 1.4", "steps 7.1 to 7.4", "steps 7.1-7.4": every number of the list (T-0206)
+STEP_REF = re.compile(rf"\b[Ss]teps? ({NUM}(?:(?:,? (?:and|or|to) |, ?| ?[-–] ?){NUM})*)")
+STEP_NUM = re.compile(NUM)
+DASH_RANGE = re.compile(rf"\b({NUM}) ?[-–] ?({NUM})\b")
+REPEAT_WORD = re.compile(rf"\b[Rr]epeat(?:s|ed|ing)?\b[^.]*?\b{NUM}\b")
+# The release rule's assumption tags: the same pattern lanes/qa/release_checks.py counts (T-0206)
+ASSUMED = re.compile(r"\[[^\]\n]*\bassumed\b", re.I)
+POSITIONS = ROOT / "demo" / "cad_positions.json"
+TABLE_ROW = re.compile(r"^\| [^|]+ \| `(bin_\w+|mast_cap|beam_root|screen_frame)` \| (\d+) \|")
 REPEAT = re.compile(r"^Do steps? (\d+\.\d+[a-z]?)(?: (?:and|to) (\d+\.\d+[a-z]?))? (once more|twice more|\w+ more times) for .+\.$")
 
 
@@ -227,9 +243,15 @@ def check_structure(name, lines, sts, errors):
         if STEP.match(line):
             continue
         for m in STEP_REF.finditer(line):
-            for ref in (m.group(1), m.group(3)):
-                if ref and ref not in nums:
+            for ref in STEP_NUM.findall(m.group(1)):
+                if ref not in nums:
                     errors.append(f"{name}:{i}: mentions step {ref}, which does not exist")
+        for m in DASH_RANGE.finditer(line):
+            said_step = re.search(r"\b(?:[Ss]teps?|[Rr]epeat\w*)\b[^.]*$", line[:m.start()])
+            if said_step or (m.group(1) in nums and m.group(2) in nums):
+                errors.append(f"{name}:{i}: write a range of steps as 'steps {m.group(1)} to {m.group(2)}', not with a dash")
+        if REPEAT_WORD.search(line):
+            errors.append(f"{name}:{i}: a repeat is written 'Do steps 7.1 to 7.4 once more for <what>.' (STYLE.md rule 8)")
         s = line.strip()
         if s.startswith("> OPEN") and not CHAPTER_OPEN.match(s):
             errors.append(f"{name}:{i}: write a chapter-level gap as '> OPEN: <what> → <task>'")
@@ -267,11 +289,38 @@ def check_text(name, text, ids, release=False):
         check_structure(name, lines, sts, errors)
         if release:
             for i, line in enumerate(lines, 1):
-                if "[assumed" in line or re.search(r"\bOPEN\b", line):
+                if ASSUMED.search(line) or re.search(r"\bOPEN\b", line):
                     errors.append(f"{name}:{i}: a released guide carries no [assumed] and no OPEN")
     if name == "STYLE.md" and not sts:
         errors.append("STYLE.md: no worked example step found")
     return errors, warnings, len(sts), counts, skeleton
+
+
+def drawn_counts(path=POSITIONS):
+    """Printed pieces of the drawn wall by file name, from demo/cad_positions.json; {} if it is not there.
+    The two keeper instances (`bin_keeper_top`, `bin_keeper_back`) are one printed piece, `bin_keeper`."""
+    if not path.exists():
+        return {}
+    counts = {}
+    for inst in json.loads(path.read_text())["instances"].values():
+        if inst.get("kind") != "printed":
+            continue
+        part = re.sub(r"^bin_keeper_\w+$", "bin_keeper", inst["part"])
+        counts[part] = counts.get(part, 0) + 1
+    return counts
+
+
+def check_parts_table(text, drawn):
+    """Warnings where a row of the assembly guide's printed-pieces table disagrees with the drawn wall (T-0206)."""
+    out = []
+    if not drawn:
+        return out
+    for i, line in enumerate(text.splitlines(), 1):
+        m = TABLE_ROW.match(line)
+        if m and drawn.get(m.group(1), 0) != int(m.group(2)):
+            out.append(f"ASSEMBLY.md:{i}: the table lists {m.group(2)} × `{m.group(1)}`; "
+                       f"the drawn wall has {drawn.get(m.group(1), 0)} (demo/cad_positions.json)")
+    return out
 
 
 def main(argv=None):
@@ -286,6 +335,8 @@ def main(argv=None):
         e, w, n, counts, skeleton = check_text(name, path.read_text(), ids, release and name != "STYLE.md")
         errors += e
         warnings += w
+        if name == "ASSEMBLY.md":
+            warnings += check_parts_table(path.read_text(), drawn_counts())
         marks = ", ".join(f"{v} × {k}- not allocated" for k, v in counts.items() if v)
         print(f"{name}: {'skeleton, ' if skeleton else ''}{n} step(s){'; ' + marks if marks else ''}")
     for w in warnings:

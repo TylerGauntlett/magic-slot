@@ -60,7 +60,7 @@ A step is the smallest thing the reader does and can then check. Every step has 
 Rules that make this work:
 
 1. **One action per step.** If the sentence under **Do** needs "then", it is two steps. The same action repeated on
-   identical parts is one step, with the count in the title or the sentence ("press in both keys").
+   identical parts is one step, with the count in the title or the sentence ("push in all three clips").
 2. **Every step has a check.** A step whose result cannot be checked is joined to the next one that can.
 3. **Parts are cited by ID** (`S-` bought, `P-` printed, `F-` fasteners; ADR-0012), with the plain name beside it.
    Every item under **Parts** carries an ID or a marker ✔. An assembly step may use only IDs that are in the BOM or
@@ -84,8 +84,11 @@ Rules that make this work:
    jig to a hand, so the **Check** can be made with both hands free.
 8. **Two or more steps repeated on further parts** are written once, followed by one line of exactly this form ✔:
    `Do steps 7.1 to 7.4 twice more for the two other bins.` (`and` for two steps; `once more`, `twice more` or
-   `<n> more times`). It may name only steps above it. Anything more varied is written out.
-9. **Every step a guide mentions exists** ("as in step 6.2", "look for a key standing proud (step 1.4)") ✔.
+   `<n> more times`). It may name only steps above it. Anything more varied is written out. No other form of repeat
+   is allowed: "Repeat 7.1-7.4" fails the checker ✔.
+9. **Every step a guide mentions exists** ("as in step 6.2", "steps 1.2, 1.3 and 1.4") ✔, every number of a list
+   included ✔. A range of steps is written with "to" ("steps 7.1 to 7.4"), never with a dash; a dash between two
+   step numbers, or "repeat" followed by a step number, is an error ✔: a repeat is the line of rule 8.
 
 The first two rules follow common practice for written instructions: "Use a separate step for each instruction",
 start each with an imperative verb, and make sure readers "know where the action should take place before you
@@ -94,27 +97,26 @@ and list tools, parts and materials up front [verified: https://about.ifixit.com
 
 ## Worked example
 
-This is a real step for the drawn shell (`cad/parts/bin_shell.py`, finding `lanes/cad/findings/T-0067.md`), written
-as a draft step looks today. The step number is illustrative. Nothing has been printed, so the fit is a guess.
+This is a real step for the drawn base joint (`cad/parts/bin_shell.py`, finding `lanes/cad/findings/T-0187.md`),
+written as a draft step looks today. The step number is illustrative. Nothing has been printed, so the fit is a guess.
 
-### Step 2.2 · Press both keys into the joint between two bases
+### Step 2.2 · Push the next base onto the pins of the one before it
 
-- **Parts:** 2 × base key (`bin_key`, P- not allocated)
+- **Parts:** 1 × base (`bin_base`, P- not allocated)
 - **Tools:** none
-- **Picture:** required (two recesses; where they are) — `img/A-2.2.png`, not rendered yet
-- **Way round:** Either face up: the key is the same both ways.
-- **Do:** Along the top edge where the two bases meet, press a key by thumb into each bow-tie recess that crosses the joint.
-- **Check:** Each key sits level with the top edge of the bases or just below it: a fingernail drawn across does not catch. The two bases no longer slide apart sideways.
-- **If not:** A key that stands proud will lift the bin that goes on top. Take it out and look for strings of plastic in the recess. Do not hammer it. `[assumed remedy; no key has been printed]`
+- **Picture:** required (the two holes face the pins; where the latch is) — `img/A-2.2.png`, not rendered yet
+- **Way round:** Open side up, the pedestals toward the back, the wall with two holes toward the row.
+- **Do:** From the right, slide the base along the table onto the two pins until the latch clicks.
+- **Check:** The two front walls make one straight line with no gap at the joint, and a pull by hand does not part them.
+- **If not:** If the latch does not click, look for strings of plastic on the pins and in their holes. To part the two bases, press a 2 mm hex key into the small hole low in the front of the right-hand base and pull. `[assumed remedy; no joint has been printed]`
 
 Where the example's facts come from:
 
 | Fact | Tag | Source |
 | --- | --- | --- |
-| Two keys per joint, one near the front and one about half-way back (5 mm and 115 mm behind the pocket block's front) | [derived from CAD] | `KEY_Y` in `cad/parts/bin_shell.py` |
-| The key is 14 × 10 × 4 mm | [measured: `python3 cad/build.py`, finding T-0067] | piece table in the finding |
-| The recess is cut down from the top edge of the base's side wall, 4.2 mm deep, so a 4 mm key sits level with the top or up to 0.2 mm below it | [derived from CAD] | `build_base()`, `KEY_T` |
-| The key goes in by thumb: 0.2 mm clearance per side | [assumed] | `KEY_FIT`; bench request B-003 measures what this printer holds |
+| Two pins on the left-hand base's right face, tapered 6.0 to 4.0 mm and standing 6 mm out, one near the front and one about half-way back (22 and 112 mm behind the pocket block's front) | [derived from CAD] | `_base_joint()` in `cad/parts/bin_shell.py`; finding T-0187 |
+| A printed latch arm next to the front wall hooks the inside of the right-hand base's wall; a 2 mm hex key through a 2.5 mm hole in that base's front wall pushes it free | [derived from CAD] | finding T-0187, "Latch" row |
+| The pins slide in by hand: 0.2 mm clearance per side in their holes | [assumed] | finding T-0187; bench request B-003 measures what this printer holds |
 
 ## Pictures
 
@@ -135,8 +137,9 @@ Where the example's facts come from:
 - Speak to the reader: "press", "you will hear". Present tense. Sentences under about 25 words.
 - **One name per thing**, the name used in `docs/ARCHITECTURE.md`: bin, pocket, tray (feed, retrieved, reject), base,
   lift tower, end cap, lid, back cover, corridor, retriever, track, lift, reach, mast, beam, pick head, cup, photo
-  station; and for pieces: base key, clip, window pane, rail keeper, assembly prop, top guide rail, track rail, lift
-  tower segment (and top lift tower segment), end cap segment (and top end cap segment). Never a second word for the
+  station; and for pieces: clip, window pane, rail keeper, assembly prop, top guide rail, track rail, lift
+  tower segment (and top lift tower segment), end cap segment (and top end cap segment); and for the joint between
+  two bases: pin, latch, release hole. Never a second word for the
   same thing.
 - **Directions**: *front* is the side the trays slide out of; *left* is the lift tower's end; *top* is the lid.
   State them once at the start of each guide and use no others.
