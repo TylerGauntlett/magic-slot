@@ -385,6 +385,43 @@ def _follower(R):
     return parts, instances, solids
 
 
+def _covers_off(B, instances, hosts):
+    """Give every cover instance its way off (`comes_off`, T-0152) and return what holds the covers, for the manifest.
+
+    The poses are bin_shell.COVER_OFF, the ones its verify() checks with every other piece in place; the force is
+    lanes/cad/magnet_pull.py's. Nothing here is a number of its own."""
+    sys.path.insert(0, str(HERE.parent / "lanes" / "cad"))
+    import magnet_pull as MP
+    force = MP.take_off_n()
+    by_piece = {"lid": "lid plate", "tower_lid": "tower lid", "cap_lid": "cap lid", "back": "back cover (pulled back at its head)"}
+    tag = "[derived from assumed: lanes/cad/magnet_pull.py, N48 Br 1.38 T assumed, scaled to the seller's 10.1 N at contact]"
+    n = 0
+    for inst in instances:
+        piece = hosts.get(inst["id"])
+        if piece not in B.COVER_OFF:
+            continue
+        poses = B.COVER_OFF[piece]
+        inst["comes_off"] = {
+            "poses": [[_r(a), _r(up), _r(back)] for a, up, back in poses],
+            "pose_is": "[tilt_deg, lift_mm, back_mm] from where it sits: turned tilt_deg about the hinge (head toward +y), "
+                       "then moved up and toward the back",
+            "hinge_yz_mm": [_r(v) for v in B.COVER_HINGE] if any(p[0] for p in poses) else None,
+            "tilt_about": [-1, 0, 0],
+            "piece": piece,
+            "take_off_n": round(force[by_piece[piece]], 1),
+            "take_off_evidence": tag,
+            "checked": "[measured in CAD: cad/parts/bin_shell.py verify() section 3b, every pose clear of every other piece]",
+        }
+        n += 1
+    magnets = len(B.cover_magnets())
+    return {"covers": n, "magnets": magnets, "magnet_mm": [_r(B.MAG_D), _r(B.MAG_T)],
+            "magnet_evidence": "[verified: https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets, 2026-12-05]",
+            "pairs_per_cover": magnets // 2 // n if n else 0, "max_take_off_n": MP.MAX_LIFT_N,
+            "max_take_off_evidence": "[assumed] ADR-0018: a cover comes off by hand under this",
+            "about": "ADR-0018 and Tyler's override O-1: lids and back covers lift off, held by magnet pairs; grooves, the lid's "
+                     "rib and lip and the rail's back face locate them (cad finding T-0124)"}
+
+
 def pockets(B, P):
     """Where each grid position's pile sits, from the drawn bins: numbered as ICD-01 section 2, by column
     (`12 x column + 6 x level + 3 x row + k + 1`, T-0177; row 0 is the rear row), in id order. Roles from the enclosed
@@ -510,6 +547,7 @@ def build():
     instances.extend(ph_instances)
     import bought                                    # ADR-0026: a bought part with a model in cad/bought is drawn as it really is
     bought.dress(parts, instances, solids)
+    cover_fixing = _covers_off(B, instances, hosts)  # each cover's way off and what holds it (ADR-0018, T-0152)
     manifest = {
         "schema": SCHEMA,
         "units": "mm",
@@ -525,6 +563,7 @@ def build():
         "parts": dict(sorted(parts.items())),
         "instances": instances,
         "pockets": pockets(B, P),
+        "cover_fixing": cover_fixing,
     }
     return manifest, solids
 
