@@ -3,13 +3,13 @@ id: T-0235
 title: Forget the wall count on every route a firmware restart can take, and keep Stop now from being restarted by a recovery
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-04-service-api.md, simulation/e2e/, lanes/app/findings/T-0235.md]
-claimed_by:
+claimed_by: R-20261210-1649-worker-T-0235
 ---
 
 ## Goal
