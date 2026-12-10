@@ -20,7 +20,7 @@ import motion
 import params as P
 import pickplace
 from pickplace import Machine, Stop, T
-from twin import HOME_NO_TRIGGER, NO_TRIGGER, SAMPLES_EXCEED, KlipperError, MotionError, Twin
+from twin import EMERGENCY_STOP, HOME_NO_TRIGGER, LOST_COMMS, NO_TRIGGER, SAMPLES_EXCEED, KlipperError, MotionError, Twin
 
 A, B, C = 19, 20, 21             # storage pockets on the top level, beside the trays and the station: no level change
 INPUT, OUTPUT, REJECT, S1, S2 = 10, 11, 12, 8, 9      # feed, retrieved and reject trays; scratch (ICD-01 section 3)
@@ -636,15 +636,16 @@ def test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers():
     twin.goto_pocket = flaky
     m.transfer(A, B)                                              # refused once while carrying; the card never left the cup
     assert catalog.diff(twin, m.db) == {} and m.suspect == set()
-    def shutdown(pocket):
-        twin.goto_pocket = real
-        cut_power(twin, "corridor")
-        raise MotionError("shutdown")
-    m.hook = lambda name: setattr(twin, "goto_pocket", shutdown) if name == "carrying" else None
-    with pytest.raises(Stop) as stop:
+    m.hook = lambda name: twin.fail_next("goto_pocket", LOST_COMMS) if name == "carrying" else None
+    with pytest.raises(Stop) as stop:                              # the twin's own shutdown, in the travel: the card is lost
         m.transfer(A, B)
-    assert stop.value.kind == "fault" and m.state == "LOOSE"
-    assert catalog.diff(twin, m.db) == {}
+    m.hook = lambda name: None
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "shutdown"
+    assert m.trace[-1] == ("RECOVER", "shutdown", "FAULT") and twin.state == "shutdown" and m._inflight()
+    assert m.fault_cleared() is None                              # a person looks; recovery restarts, homes, looks for it
+    assert twin.state == "ready" and m.state == "LOOSE" and len(twin.lost) == 1
+    m.loose_resolved()
+    assert m.state == "IDLE" and catalog.diff(twin, m.db) == {}
 
 
 def test_motion_error_before_anything_is_gripped_just_rehomes():
@@ -751,16 +752,14 @@ def test_a_forced_move_that_finds_the_floor_stops_with_empty():
 
 def test_firmware_shutdown_while_gripping_finds_the_card_at_its_source():
     twin, m = filed(["a", "b"])
-    real = twin.lift
-    def shutdown():
-        twin.lift = real
-        twin.power_loss()                                         # ICD-03 section 3c: pump off, position lost
-        raise MotionError("shutdown")
-    m.hook = lambda name: setattr(twin, "lift", shutdown) if name == "gripped" else None
-    with pytest.raises(Stop) as stop:
+    m.hook = lambda name: twin.fail_next("lift", LOST_COMMS) if name == "gripped" else None
+    with pytest.raises(Stop) as stop:                              # ICD-03 section 3 c: pump off, position lost
         m.transfer(A, B)
     assert stop.value.kind == "fault" and ("GRIP", "motion_error", "RECOVER") in m.trace
-    assert m.state == "IDLE" and m.trace[-1] == ("RECOVER", "card_at_source", "IDLE")
+    assert m.state == "FAULT" and m.fault == "shutdown" and not twin.held
+    assert m.fault_cleared() is None
+    assert m.state == "IDLE" and ("RECOVER", "card_at_source", "IDLE") in m.trace
+    assert m.trace[-1] == ("WALL", "wall_counted", "IDLE")         # a firmware restart is a start-up: count again (ICD-03)
     assert catalog.diff(twin, m.db) == {} and m.suspect == set()
     m.hook = lambda name: None
     m.transfer(A, B)
@@ -927,11 +926,7 @@ def test_a_switch_that_fails_with_a_card_held_keeps_the_card_until_it_is_fixed()
 def test_a_failed_home_stops_until_a_person_clears_it():
     twin, m = filed(["a", "b"])
     twin.wait(P.IDLE_TIMEOUT_S + 1)
-    real = twin.home
-    def fails():                                                  # ICD-03 section 3 b: Klipper switches the motors off
-        twin.home = real
-        raise KlipperError("No trigger on z after full movement")
-    twin.home = fails
+    twin.fail_next("home", HOME_NO_TRIGGER)                       # the twin's own failed HOME (T-0184): nothing patched
     with pytest.raises(Stop) as stop:
         m.transfer(A, B)
     assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "home_failed"
@@ -1081,11 +1076,7 @@ def broken_switch(twin):
 
 
 def home_fails_once(twin):
-    real = twin.home
-    def fails():                                                  # ICD-03 section 3 b: Klipper switches the motors off
-        twin.home = real
-        raise KlipperError("No trigger on z after full movement")
-    twin.home = fails
+    twin.fail_next("home", HOME_NO_TRIGGER)                       # ICD-03 section 3 b: Klipper switches the motors off
 
 
 def held_in_fault():
@@ -1899,6 +1890,216 @@ def test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrate
     m.check_columns()
     assert ("WALL", "motion_error", "RECOVER") in m.trace and m.state == "IDLE" and wall.states(m.db)[2] == "uncalibrated"
     assert m.check_columns() == [] and wall.states(m.db)[2] == "ready"
+
+
+# ---- a real firmware shutdown, from the twin (ICD-03 section 3 c; T-0184) -----------------------------------------------
+
+class Log(list):
+    inject = None
+
+
+def sent(twin):
+    """Record every firmware command the twin carries out (its `_command`, which each command calls first) and every
+    `firmware_restart`, in order. `log.inject = (n, error)` makes the n-th command from now fail with the twin's own
+    `fail_next`: nothing in the service is patched."""
+    log = Log()
+    real_command, real_restart = twin._command, twin.firmware_restart
+    def command(name):
+        if log.inject and log.inject[0] == len(log):
+            twin.fail_next(name, log.inject[1])
+            log.inject = None
+        log.append(name)
+        real_command(name)
+    def restart():
+        log.append("RESTART")
+        real_restart()
+    twin._command, twin.firmware_restart = command, restart
+    return log
+
+
+def first_move(log):
+    """The first command after a restart that moves a motor (`RELEASE` and `LIGHTS` only switch outputs)."""
+    return next(c for c in log if c not in ("release", "lights", "grip"))
+
+
+def settle(twin, m):
+    """A person answers whatever the machine asks until it is `IDLE`: says a fault is fixed, pushes a lodged card in,
+    looks for a lost one."""
+    for _ in range(6):
+        try:
+            if m.state == "FAULT":
+                m.fault_cleared()
+            elif m.state == "JAMMED":
+                twin.clear_jam(m._inflight()["at_pocket"], "top")
+                m.jam_cleared("top")
+            elif m.state == "LOOSE":
+                m.loose_resolved()
+        except Stop:
+            pass
+        if m.state == "IDLE":
+            return
+    raise AssertionError(f"not settled: {m.state} {m.trace[-3:]}")
+
+
+def filing():
+    twin, m = setup(["a", "b"])
+    return twin, m, lambda: m.intake(A)
+
+
+def retrieving():
+    twin, m = filed(["a", "b", "c"])                              # `a` at the bottom of A: the job digs two cards first
+    card = m.db.execute("SELECT card_id FROM card_identity WHERE scryfall_id = 'a'").fetchone()[0]
+    return twin, m, lambda: m.retrieve(card)
+
+
+@pytest.mark.parametrize("job", [filing, retrieving])
+def test_a_shutdown_at_any_command_of_filing_or_retrieving_ends_in_fault_and_then_recovers(job):
+    """The twin's own shutdown (`fail_next(command, LOST_COMMS)`) at every command a filing or a retrieval sends, in
+    turn. Each ends in `FAULT` (`shutdown`) with nothing more sent; the person says it is fixed and recovery restarts
+    the firmware, reads it `ready`, homes before anything else, and looks for the card (STATE_MACHINE.md section 7).
+    After the prompts the catalog matches the machine, and the job run again finishes."""
+    twin, m, run = job()
+    log = sent(twin)
+    run()
+    steps = len(log)
+    assert steps > 8 and "RESTART" not in log
+    for n in range(steps):
+        twin, m, run = job()
+        log = sent(twin)
+        log.inject = (n, LOST_COMMS)
+        with pytest.raises(Stop) as stop:
+            run()
+        shut = len(log)                                           # nothing is sent after the command that shut down
+        assert stop.value.kind == "fault", n
+        assert m.state == "FAULT" and m.fault == "shutdown" and twin.state == "shutdown", (n, m.trace[-2:])
+        assert not twin.held and not twin.pump
+        settle(twin, m)
+        assert log[shut] == "RESTART" and first_move(log[shut + 1:]) == "home", (n, log[shut:shut + 3])
+        assert log.count("RESTART") == 1 and twin.state == "ready"
+        assert catalog.diff(twin, m.db) == {}, n
+        try:
+            run()                                                 # the machine works again; a lost card stays lost
+        except Stop as again:
+            assert again.kind in ("empty", "input_empty"), (n, again.kind)
+        assert catalog.diff(twin, m.db) == {}, n
+
+
+def test_a_shutdown_found_at_start_up_is_restarted_before_home():
+    """The service starts with the firmware already shut down (it shut down while the service was off): a person who
+    starts the service wants it to carry on (section 10), so start-up restarts it, reads `ready`, then homes."""
+    twin, m = filed(["a"])
+    twin.shutdown(LOST_COMMS)
+    log = sent(twin)
+    m2 = Machine(twin, m.db)
+    assert m2.state == "IDLE" and log[0] == "RESTART" and first_move(log[1:]) == "home" and twin.state == "ready"
+    assert ("BOOT", "journal_empty", "WALL") in m2.trace and m2.wall_known
+    twin.shutdown(LOST_COMMS)                                     # again, and this time the board does not come back
+    real = twin.firmware_restart
+    def stays_down():
+        real()
+        twin.state = "error"
+    twin.firmware_restart = stays_down
+    m3 = Machine(twin, m.db)                                      # does not raise
+    assert m3.state == "FAULT" and m3.fault == "shutdown" and m3.trace == [("BOOT", "shutdown", "FAULT")]
+    twin.firmware_restart = real
+    assert m3.fault_cleared() is None and m3.state == "IDLE" and twin.homed
+
+
+def test_a_restart_that_never_reads_ready_ends_in_fault_shutdown():
+    """`firmware_restart` was sent, but the state stays `startup` (the board did not come back): after RESTART_POLLS
+    reads the service stops in `FAULT` (`shutdown`) without sending a command; it waits between reads."""
+    twin, m = filed(["a", "b"])
+    m.hook = lambda name: twin.fail_next("goto_pocket", LOST_COMMS) if name == "carrying" else None
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    m.hook = lambda name: None
+    real = twin.firmware_restart
+    def stays_in_startup():
+        real()
+        twin.state = "startup"
+    twin.firmware_restart = stays_in_startup
+    waits = []
+    m.pause = waits.append
+    log = sent(twin)
+    assert m.fault_cleared() is None
+    assert m.state == "FAULT" and m.fault == "shutdown" and m.trace[-1] == ("RECOVER", "shutdown", "FAULT")
+    assert log == ["RESTART"] and waits == [pickplace.RESTART_POLL_S] * pickplace.RESTART_POLLS
+    twin.firmware_restart = real                                  # it comes back
+    settle(twin, m)
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_no_answer_to_the_restart_or_the_state_read_ends_in_link_lost():
+    """`firmware_restart` and the state read go through the link (T-0184): no answer is `link_lost`, as for a command."""
+    twin, m = filed(["a", "b"])
+    m.hook = lambda name: twin.fail_next("lift", LOST_COMMS) if name == "gripped" else None
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    m.hook = lambda name: None
+    real = twin.firmware_restart
+    def no_answer():
+        raise TimeoutError("Moonraker did not answer in 30 s")
+    twin.firmware_restart = no_answer
+    assert m.fault_cleared() is None
+    assert m.state == "FAULT" and m.fault == "link_lost" and m.trace[-1] == ("RECOVER", "link_lost", "FAULT")
+    twin.firmware_restart = real
+    settle(twin, m)
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_a_shutdown_under_home_or_the_count_is_shutdown_not_home_failed():
+    """A `HOME` or a `MEASURE_WALL` that the firmware answers by shutting down is not a failed `HOME` or a failed count:
+    the state says `shutdown` (ICD-03 section 3 c), and that is the cause (T-0184)."""
+    twin, m = filed(["a"])
+    m.cover_opened()
+    twin.fail_next("home", LOST_COMMS)
+    m.cover_closed()
+    assert m.state == "FAULT" and m.fault == "shutdown" and m.trace[-1] == ("WALL", "shutdown", "FAULT")
+    settle(twin, m)
+    assert m.wall_known and twin.state == "ready"
+    m.cover_opened()
+    twin.fail_next("measure_wall", LOST_COMMS)
+    m.cover_closed()
+    assert m.state == "FAULT" and m.fault == "shutdown"
+    settle(twin, m)
+    m.transfer(A, B)
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_stop_now_ends_in_fault_stopped_and_a_person_carries_on():
+    """ICD-04 `POST /stop`: Moonraker's emergency stop. In a cycle the next command is refused and recovery ends in
+    `FAULT` (`stopped`), not `shutdown`; while idle it is `FAULT` (`stopped`) at once. `fault_cleared` restarts, homes
+    and finds the card that dropped."""
+    twin, m = filed(["a", "b"])
+    m.hook = lambda name: m.stop() if name == "carrying" else None
+    with pytest.raises(Stop) as stop:
+        m.transfer(A, B)
+    m.hook = lambda name: None
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "stopped"
+    assert m.trace[-1] == ("RECOVER", "stopped", "FAULT") and twin.shutdown_message == EMERGENCY_STOP
+    settle(twin, m)
+    assert catalog.diff(twin, m.db) == {} and not m.stopping
+    m.stop()                                                      # idle: at once
+    assert m.state == "FAULT" and m.fault == "stopped" and m.trace[-1] == ("IDLE", "stopped", "FAULT")
+    log = sent(twin)
+    assert m.fault_cleared() is None and m.state == "IDLE" and log[0] == "RESTART" and first_move(log[1:]) == "home"
+    m.transfer(A, B)
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_a_failed_home_from_the_twin_ends_in_home_failed():
+    """`fail_next("home", HOME_NO_TRIGGER)`: Klipper's own failed `HOME` (ICD-03 section 3 b), firmware still `ready`.
+    Nothing patched: `home_failed`, and no restart is sent for it (T-0184)."""
+    twin, m = filed(["a", "b"])
+    m.must_home = True
+    twin.fail_next("home", HOME_NO_TRIGGER)
+    log = sent(twin)
+    with pytest.raises(Stop):
+        m.transfer(A, B)
+    assert m.state == "FAULT" and m.fault == "home_failed" and twin.state == "ready" and "RESTART" not in log
+    settle(twin, m)
+    m.transfer(A, B)
+    assert catalog.diff(twin, m.db) == {} and "RESTART" not in log
 
 
 # ---- the document and the model say the same thing ----------------------------------------------------------
