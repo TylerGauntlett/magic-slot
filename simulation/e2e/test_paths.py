@@ -19,7 +19,7 @@ from harness import P, World, printings_for
 from pickplace import PICK_ATTEMPTS, Stop
 from report import storage_cards
 from test_e2e import filed_world, settled
-from twin import HOME_NO_TRIGGER, NO_TRIGGER
+from twin import HOME_NO_TRIGGER, LOST_COMMS, NO_TRIGGER
 
 QUIET = P.FaultRates()          # no random faults: each scenario forces exactly the one it is about
 
@@ -141,6 +141,49 @@ def test_a_fault_with_a_card_on_the_cup_is_recovered_after_a_person_looks(column
     settled(world)
     assert world.m.db.execute("SELECT COUNT(*) FROM placement").fetchone()[0] == 21
 
+
+@pytest.mark.parametrize("where", [("gripped", "lift"), ("carrying", "goto_station"), ("over_dst", "touch"),
+                                   ("photographed", "stop")], ids=["grip", "travel", "place", "stop_now"])
+def test_a_firmware_shutdown_mid_cycle_ends_in_fault_and_a_restart_recovers(columns, where):
+    """The firmware shuts down under a command of an intake (the twin's own `fail_next(command, LOST_COMMS)`, ICD-03
+    section 3 c), or a person presses Stop now (`Machine.stop`, ICD-04 `POST /stop`): the pump stops and the card
+    drops. The service reads the state, stops in `FAULT` (`shutdown` or `stopped`) with nothing more sent; a person says
+    it is fixed; recovery sends `firmware_restart`, reads `ready`, homes and looks for the card (T-0184). The catalog
+    then equals the twin and filing goes on."""
+    world = filed_world(columns, 27, QUIET, cards=20)
+    world.person.fill_feed(printings_for(3, 270))
+    twin, point, command = world.twin, *where
+
+    def hook(name):
+        if name == point:
+            world.m.hook = lambda name: None
+            if command == "stop":
+                world.m.stop()
+            else:
+                twin.fail_next(command, LOST_COMMS)
+
+    world.m.hook = hook
+    # Into the two-column starter: recovery touches the destination before the wall is counted again, and Klipper
+    # holds an uncounted wall to the starter (ICD-03, T-0223). Counting first inside recovery is T-0233's.
+    dst = min((p for p in world.storage if p < 24 and p not in world.m.suspect), key=lambda p: (world.m._count(p), p))
+    with pytest.raises(Stop) as stop:
+        world.m.intake(dst, None)
+    cause = "stopped" if command == "stop" else "shutdown"
+    assert stop.value.kind == "fault" and world.m.state == "FAULT" and world.m.fault == cause
+    assert twin.state == "shutdown" and not twin.held and world.m._inflight() is not None
+    world.person.attend()
+    assert world.m.state == "IDLE" and twin.state == "ready" and world.events("firmware_restart") == 1
+    assert ("FAULT", "person_repaired", "RECOVER") in world.m.trace
+    for _ in range(10):                                              # what is left on the feed pile
+        dst, alt = world.filing_pockets()
+        try:
+            world.m.intake(dst, alt)
+        except Stop as again:
+            if again.kind == "input_empty":
+                break
+            world.person.attend()
+    assert not twin.pockets[world.m.input].stack
+    settled(world)
 
 # ---- PARK, the idle timeout, SET_POCKET_OFFSET -----------------------------------------------------------------------
 

@@ -41,7 +41,7 @@ import pickplace  # noqa: E402
 import twin as twin_mod  # noqa: E402
 
 API = ("intake", "transfer", "retrieve", "reverify", "jam_cleared", "loose_resolved", "fault_cleared",
-       "tray_opened", "tray_closed")
+       "tray_opened", "tray_closed", "stop")
 
 
 class Collector:
@@ -224,14 +224,15 @@ def icd_rows() -> dict[str, tuple[str, list]]:
     phrase = {v: k for k, v in motion.KLIPPER_PHRASES.items()}
     for kind in sorted(set(motion.KLIPPER_PHRASES.values()) | {"home_failed"}):
         r3.append((f"Klipper error `{kind}` (section 3 b)", any_of(f"answer:{kind}"), unit_tests(kind) or unit_tests(phrase.get(kind, kind))))
-    for cause in ("switch_failed", "home_failed", "recovery_failed", "link_lost", "sensor_failed", "cancelled"):
+    for cause in ("switch_failed", "home_failed", "recovery_failed", "link_lost", "sensor_failed", "cancelled", "shutdown", "stopped"):
         r3.append((f"`FAULT` with cause `{cause}`, then a person clears it", any_of(f"fault:{cause}"), unit_tests(cause)))
     r3 += [("A firmware shutdown reported by the firmware state (section 3 c)", any_of("answer:shutdown", "event:shutdown"),
-            "the suite's shutdowns are power cuts (`shutdown_in_transit`). " + unit_tests("LOST_COMMS")),
+            "`test_a_firmware_shutdown_mid_cycle_ends_in_fault_and_a_restart_recovers` (T-0184). " + unit_tests("LOST_COMMS")),
            ("Power cut with a card on the cup", any_of("event:power_loss"), ""),
            ("`firmware_restart`", any_of("event:firmware_restart"), unit_tests("firmware_restart")),
            ("The idle timeout releases the motors (section 4)", any_of("event:idle_off"), ""),
            ("Status read `homed`", any_of("read:homed"), ""),
+           ("Status read firmware state (`/printer/info`)", any_of("read:state"), ""),
            ("Status read `_CC.touch_z` (`last_probe_z`)", any_of("read:last_probe_z"), "")]
     rows["ICD-03 motion"] = ("Commands, parameters, errors, rules; the commands also go through real Klipper in T-0175's replay.", r3)
     rows["ICD-04 service API"] = ("Not driven through HTTP, by design (finding T-0154: ICD-04 is held by its own contract test, T-0150). "
@@ -243,7 +244,7 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("`POST /attention` loose card → `Machine.loose_resolved`", any_of("api:loose_resolved"), ""),
         ("`POST /attention` fault → `Machine.fault_cleared`", any_of("api:fault_cleared"), ""),
         ("`POST /jobs` calibrate → `SET_POCKET_OFFSET`", cmd("set_pocket_offset"), "the service has no calibration job; the harness sends it through the service's link"),
-        ("`POST /stop` (emergency stop)", any_of("event:emergency_stop"), unit_tests("emergency_stop")),
+        ("`POST /stop` (emergency stop) → `Machine.stop`", any_of("api:stop"), unit_tests("emergency_stop")),
         ("`GET /status`, `/events`, `/cards`, `/decks`, `/review`, `/pockets`, exports", lambda f: set(), "T-0150 (contract test)"),
     ])
     app_writes = {"checkout": "the app writes it when a person takes the retrieved tray (3.5); no service function yet",

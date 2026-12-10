@@ -2102,6 +2102,18 @@ def test_a_failed_home_from_the_twin_ends_in_home_failed():
     assert catalog.diff(twin, m.db) == {} and "RESTART" not in log
 
 
+def test_every_fault_cause_the_service_ends_in_is_a_row_of_icd04_section_2c():
+    """ICD-04 section 2c names each `fault` cause the app shows; the service ends in exactly those (T-0184)."""
+    icd = (Path(__file__).resolve().parents[2] / "docs/interfaces/ICD-04-service-api.md").read_text()
+    table = icd.split("### 2c. Fault causes")[1].split("### 2d.")[0]
+    listed = set(re.findall(r"^\| `([a-z_]+)` \|", table, re.M)) - {"cause"}          # less the header
+    model = (Path(__file__).parent / "pickplace.py").read_text()
+    used = set(re.findall(r'_fault\("([a-z_]+)"\)|_go\("FAULT", "([a-z_]+)"\)|"([a-z_]+)" if self\.stopping else "([a-z_]+)"', model))
+    used = {c for group in used for c in group if c}
+    used |= {motion.fault_cause(e("x", OSError())) for e in (motion.LinkError, motion.SensorError, motion.Cancelled)}
+    assert {"shutdown", "stopped", "link_lost", "home_failed"} <= used
+    assert used == listed, f"in the service only: {sorted(used - listed)}; in ICD-04 only: {sorted(listed - used)}"
+
 # ---- the document and the model say the same thing ----------------------------------------------------------
 
 def spec_rows():
