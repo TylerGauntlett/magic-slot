@@ -56,15 +56,9 @@ BAD = HERE / "bad-stream.gcode"
 KINDS = ("refused", "disagree", "parameter", "command", "range", "klipper")
 
 # Streams that fail for a known, owned disagreement: name pattern → (text the first problem must contain, owner).
-# T-0223: Klipper forgets the wall's count on a firmware restart (a power loss) and then holds the track to the
-# starter; the service, recovering from the restart inside a cycle, keeps its count and goes on into the third and
-# fourth columns without a MEASURE_WALL. Klipper refuses (correctly); the twin does not hold the starter. Owner: app
-# (re-count the wall after a firmware restart, proposed in lanes/fw/findings/T-0223.md) and sim (the twin holds the
-# starter until measure_wall, same finding).
-KNOWN = {
-    re.compile(r"^test_firmware_shutdown_mid_move_during_intake-[34]col-goto_(pocket|station)\.gcode$"):
-        ("E_UNKNOWN_POCKET beyond the starter", "app + sim, proposed in lanes/fw/findings/T-0223.md"),
-}
+# Empty since T-0233: the four firmware-restart streams of T-0223 pass now that the service counts the wall again after
+# a restart it recovers from.
+KNOWN: dict = {}
 
 
 def known(name: str, problems) -> tuple[str, str] | None:

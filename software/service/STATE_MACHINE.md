@@ -1,6 +1,6 @@
 # The service's pick-and-place state machine
 
-Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149; so do a failed status or sensor read and a cancelled call since T-0156; counts the wall's columns and uses them since T-0170, section 11). Owner: `app`. Incremental tier: detail under the app lane's headline
+Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149; so do a failed status or sensor read and a cancelled call since T-0156; counts the wall's columns and uses them since T-0170, section 11; counts again after a firmware restart since T-0233, sections 7 and 11). Owner: `app`. Incremental tier: detail under the app lane's headline
 decisions, reviewed by the synthesizer.
 
 The firmware can move, grip and touch, but it cannot decide anything from what it has just measured (finding
@@ -175,6 +175,7 @@ journal says it is in the air.
 | `JAMMED` | `person_cleared` | `IDLE` | The person says what they did, a touch of the pocket agrees, and the pocket was suspect only for this incident (`jam`, or `obstructed` on a blocked reject tray) | Section 5, jam | `test_jam_waits_for_a_person_then_logs_the_move`, `test_jam_cleared_by_taking_the_card_out`, `test_reject_tray_blocked_as_well_waits_for_a_person` |
 | `JAMMED` | `person_cleared_unverified` | `IDLE` | The touch does not agree | The catalog is written as the person said; the pocket stays suspect and the source is marked too | `test_jam_cleared_wrongly_leaves_the_pocket_suspect`, `test_double_pick_that_then_jams_marks_the_source_as_well` |
 | `JAMMED` | `motion_error` | `RECOVER` | The confirming touch failed | Section 7; the pocket stays suspect | `test_motion_error_during_the_touch_after_a_jam_leaves_the_pocket_suspect` |
+| `JAMMED` | `wall_count` | `FAULT` | The jam waited through a firmware restart, so the wall's count was forgotten, and the count before the confirming touch fails as in `WALL` (T-0233) | The catalog is written as the person said and the journal is cleared; the pocket stays suspect; `wall_error` holds the plain message. `fault_cleared` re-homes and counts again | `test_a_jam_waiting_through_a_power_cut_counts_the_wall_before_its_touch` |
 | `LOOSE` | `person_confirmed` | `IDLE` | The person has looked for the card | Clear the journal; `HOME` | `test_a_card_dropped_in_transit_is_noticed_before_the_place` |
 | `LOOSE` | `home_failed` | `FAULT` | The person has looked for the card, and the `HOME` after it fails | The journal stays cleared (the answer is kept); nothing more is sent | `test_a_home_that_fails_after_a_loose_card_is_confirmed_ends_in_fault` |
 | `LOOSE` | `link_lost` | `FAULT` | The person has looked for the card, and the `HOME` after it gets no answer | The journal stays cleared (the answer is kept); nothing more is sent | `test_no_answer_to_the_home_after_a_loose_card_is_confirmed_ends_in_fault` |
@@ -193,6 +194,7 @@ journal says it is in the air.
 | `IDLE` | `stopped` | `FAULT` | Stop now while nothing runs (also from `TRAY_OPEN`, `JAMMED`, `LOOSE` or `FAULT`: the prompt's journal row is kept) | Emergency stop sent; `fault_cleared` restarts, homes and comes back to `IDLE` or to the prompt that was waiting | `test_stop_now_ends_in_fault_stopped_and_a_person_carries_on` |
 | `RECOVER` | `sensor_failed` | `FAULT` | A read of the Pi's own sensors raised (`motion.SensorError`: the vacuum sensor, the camera), in the cycle that started recovery or in recovery itself | As `link_lost`; the app names the sensor (`LinkError.command`). The firmware may be fine, but without the vacuum the service cannot tell whether a card is on the cup, and without the camera it cannot file one | `test_the_camera_raising_at_the_station_with_the_card_held_ends_in_fault`, `test_the_vacuum_read_raising_over_the_destination_ends_in_fault` |
 | `RECOVER` | `cancelled` | `FAULT` | The call was cancelled (`asyncio.CancelledError`, a `BaseException`, which `except Exception` would pass), in a cycle or in recovery | As `link_lost`: whether the command ran is unknown; the journal is kept; then the cancellation goes on to the caller, so the cancelled task ends cancelled. `fault_cleared` resumes from the journal; the app may call it without a person, since nothing physical went wrong | `test_a_cancelled_command_ends_in_fault_and_the_cancellation_reaches_the_caller`, `test_a_cancelled_job_in_an_asyncio_task_ends_cancelled` |
+| `RECOVER` | `wall_count` | `FAULT` | After a firmware restart (a shutdown or a power loss: the firmware state was not homed when recovery began), the count recovery sends before its touches fails as in `WALL`; or a pocket in the journal is in a column the count found `absent` or `uncalibrated` (T-0233) | Nothing more is sent; the journal is kept; `wall_error` holds the plain message. `fault_cleared` re-homes, counts again and runs section 7 from the journal | `test_a_wall_that_cannot_be_counted_after_a_restart_ends_in_fault_with_the_journal_kept`, `test_a_journal_pocket_whose_column_came_off_in_the_dark_ends_in_fault` |
 | `FAULT` | `person_repaired` | `RECOVER` | The person says the machine is fixed | Section 7 again, `HOME` first | `test_a_touch_that_never_trips_stops_the_machine_until_a_person_fixes_the_switch`, `test_a_failed_home_stops_until_a_person_clears_it` |
 | `RECOVER` | `card_in_source_mouth` | `JAMMED` | After `HOME`, the source reads `mouth` | Mark the source suspect (`jam`); journal `jammed` | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
 | `RECOVER` | `card_at_source` | `IDLE` | The source reads its height from before the pick | Clear the journal; nothing happened | `test_power_loss_at_any_point_ends_consistent_after_the_prompts` |
@@ -344,7 +346,16 @@ firmware forgets its position. What the service knows is the journal row.
 2. If the phase is `jammed` or `loose`: `HOME` and show the same prompt again.
 3. If the firmware is still homed (or only owes a `HOME`) and the vacuum is present, the card is still on the cup:
    `HOME` if one is owed (it keeps the card on the cup), `LIFT` and continue the cycle. An intake card that was not yet photographed goes to the station first.
-4. Otherwise (the firmware is `ready` again by step 0: a restart drops a held card) `HOME`, and look for the card with empty-cup touches:
+4. Otherwise (the firmware is `ready` again by step 0: a restart drops a held card) `HOME`, count the wall if its count is not known, and look for
+   the card with empty-cup touches. **A firmware restart forgets the count** (T-0223): Klipper starts again from
+   `machine.cfg` and holds an unmeasured wall to the two-column starter, refusing any pocket beyond it. So recovery
+   that meets the firmware not homed after an error that is neither a refusal nor one of Klipper's named messages
+   (`motion.classify` gives `other`: a shutdown) forgets the service's count too, and sends `MEASURE_WALL` after
+   the `HOME` and before the first touch, as at start-up (T-0233). A count that fails ends in `FAULT` (`wall_count`)
+   with the journal kept; so does a journal pocket in a column the count found `absent` or `uncalibrated`, since the
+   wall changed while the power was off with a card on its way there. Step 3 never counts: `MEASURE_WALL` refuses
+   with the pump on, and a card still on the cup means the firmware did not restart, so it still has its count.
+   Steps 1 and 2 send only `HOME`; the next cycle, or the touch after a jam is cleared, counts first.
 
 | Touch | Reading | Conclusion | Catalog |
 | --- | --- | --- | --- |
@@ -514,9 +525,13 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
 | Count above four, or a bad remainder | `WALL` → `FAULT` (`wall_count`) with a plain message; `fault_cleared` counts again | `test_a_wall_that_cannot_be_counted_ends_in_fault_until_it_can` |
 
 - **When the count runs.** After the start-up `HOME`; when the cover loop closes (`cover_closed`; the firmware is not
-  homed again until `HOME`, ICD-03 as proposed by T-0169); before a job's first cycle if neither has happened since the
-  loop opened (`cover_opened`), a restart that ended in a prompt, or a fault. `MEASURE_WALL` takes 12 to 42 s
-  `[derived from assumed: ICD-03 as proposed by T-0169]`, so the service does not count before every job.
+  homed again until `HOME`, ICD-03 section 1); in recovery after a firmware restart, before its first touch
+  (section 7, step 4; T-0233); before a job's first cycle, and before the touch that confirms a cleared jam, if none
+  of these has happened since the loop opened (`cover_opened`), a firmware restart, a restart that ended in a prompt,
+  or a fault. The firmware forgets its count at every start-up and whenever the loop opens, and until it counts again
+  refuses any pocket beyond the starter (ICD-03 section 1 "The measured wall", T-0223), so the service forgets its
+  own at the same moments. `MEASURE_WALL` takes about 12, 31 and 50 s at two, three and four columns
+  `[derived from assumed: ICD-03 section 1, T-0223]`, so the service does not count before every job.
 - **The count is the service's.** `wall.columns_from_travel` is ADR-0027's formula, the same as the twin's and the
   firmware's (`test_the_service_counts_as_the_twin_and_the_adr_do`). Until T-0169 merges, `MEASURE_WALL` is in the twin
   as a proposed command, and the twin returns no travel where the firmware will refuse with a name: both end in
