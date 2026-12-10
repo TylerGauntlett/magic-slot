@@ -1901,30 +1901,6 @@ def test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrate
     assert m.check_columns() == [] and wall.states(m.db)[2] == "ready"
 
 
-# ---- the document and the model say the same thing ----------------------------------------------------------
-
-def spec_rows():
-    text = (Path(__file__).parent / "STATE_MACHINE.md").read_text()
-    rows = re.findall(r"^\| *`([A-Z_]+)` *\| *`([a-z_0-9]+)` *\| *`([A-Z_]+)` *\|.*\| *([^|]*?) *\|$", text, re.M)
-    return {(a, s, b): how for a, s, b, how in rows}
-
-
-def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():
-    rows = spec_rows()
-    assert len(rows) > 30
-    seen = set(pickplace.SEEN)
-    assert seen, "run the whole file: this test reads what the others did"
-    assert seen - set(rows) == set(), "the model took a transition the document does not list"
-    unexercised = {step for step, how in rows.items() if "not exercised" in how}
-    if len(seen) > 30:                                            # only meaningful when the whole file ran
-        assert set(rows) - seen == unexercised, "a documented transition was never taken, or is wrongly marked"
-    known = Path(__file__).read_text() + (Path(__file__).resolve().parents[2] / "simulation/twin/test_controller.py").read_text()
-    cited = set(re.findall(r"`(test_\w+)`", (Path(__file__).parent / "STATE_MACHINE.md").read_text()))
-    assert len(cited) > 25
-    for name in cited:                                            # every test the document cites exists
-        assert f"def {name}(" in known, name
-
-
 # ---- the count after a firmware restart (T-0233; ICD-03 section 1 "The measured wall", T-0223) -----------------------
 
 SHUTDOWN = "Shutdown: Lost communication with MCU 'mcu'"           # Klipper's text (ICD-03 section 3 c); classified `other`
@@ -1983,7 +1959,7 @@ FAR, FAR2 = 31, 34              # column 2, top level: beyond the starter (wall.
 
 
 @pytest.mark.parametrize("columns", [3, 4])
-def test_a_firmware_restart_recovered_in_a_cycle_counts_the_wall_before_any_pocket_beyond_the_starter(columns):
+def test_a_shutdown_recovered_in_a_cycle_counts_the_wall_before_any_pocket_beyond_the_starter(columns):
     twin, m, w, feed = by_column(columns, ["a", "b", "c"])
     fw = holds_the_starter(twin)
     m.must_home = True                                            # the wrapper's firmware starts uncounted: count again
@@ -2003,7 +1979,7 @@ def test_a_firmware_restart_recovered_in_a_cycle_counts_the_wall_before_any_pock
     assert catalog.diff(twin, m.db) == {} and m.suspect == set() and twin.count() == 3
 
 
-def test_a_firmware_restart_with_nothing_in_flight_counts_before_the_next_cycle():
+def test_a_shutdown_with_nothing_in_flight_counts_before_the_next_cycle():
     twin, m, w, feed = by_column(3, ["a", "b", "c"])
     fw = holds_the_starter(twin)
     m.must_home = True
@@ -2022,7 +1998,7 @@ def test_a_firmware_restart_with_nothing_in_flight_counts_before_the_next_cycle(
     assert counted_before_beyond(fw) and m.wall_known and catalog.diff(twin, m.db) == {}
 
 
-def test_a_service_and_firmware_restart_with_a_journal_beyond_the_starter_counts_before_its_touches():
+def test_a_power_cut_that_restarts_the_service_with_a_journal_beyond_the_starter_counts_before_its_touches():
     twin, m, w, feed = by_column(4, ["a", "b"])
     fw = holds_the_starter(twin)
     m.must_home = True
@@ -2071,3 +2047,54 @@ def test_a_journal_pocket_whose_column_came_off_in_the_dark_ends_in_fault():
     m2 = Machine(twin, m.db)
     assert m2.state == "FAULT" and m2.fault == "wall_count" and f"Pocket {FAR}" in m2.wall_error
     assert m2._inflight() is not None and wall.states(m2.db)[2] == "absent"
+
+
+@pytest.mark.parametrize("cap_on", [True, False])
+def test_a_jam_waiting_through_a_power_cut_counts_the_wall_before_its_touch(cap_on):
+    twin, m, w, feed = by_column(3, ["a", "b"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    twin.force_next("jam")
+    with pytest.raises(Stop):
+        m.transfer(FAR, FAR2)
+    assert m.state == "JAMMED"
+    twin.power_loss()                                             # the power goes while the machine waits for a person
+    m2 = Machine(twin, m.db)
+    assert m2.state == "JAMMED" and not m2.wall_known             # HOME only: the prompt is shown again (section 7, 2)
+    twin.clear_jam(FAR2, "top")
+    twin.wall_closed = cap_on
+    m2.jam_cleared("top")
+    if cap_on:
+        assert m2.state == "IDLE" and counted_before_beyond(fw) and m2.suspect == set() and catalog.diff(twin, m2.db) == {}
+    else:                                                         # the person's answer is kept; the touch waits for a count
+        assert m2.trace[-1] == ("JAMMED", "wall_count", "FAULT") and counted_before_beyond(fw)
+        assert catalog.diff(twin, m2.db) == {} and m2._inflight() is None
+        twin.wall_closed = True
+        m2.fault_cleared()
+        assert m2.state == "IDLE" and m2.wall_known
+
+
+# ---- the document and the model say the same thing ----------------------------------------------------------
+
+def spec_rows():
+    text = (Path(__file__).parent / "STATE_MACHINE.md").read_text()
+    rows = re.findall(r"^\| *`([A-Z_]+)` *\| *`([a-z_0-9]+)` *\| *`([A-Z_]+)` *\|.*\| *([^|]*?) *\|$", text, re.M)
+    return {(a, s, b): how for a, s, b, how in rows}
+
+
+def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():
+    rows = spec_rows()
+    assert len(rows) > 30
+    seen = set(pickplace.SEEN)
+    assert seen, "run the whole file: this test reads what the others did"
+    assert seen - set(rows) == set(), "the model took a transition the document does not list"
+    unexercised = {step for step, how in rows.items() if "not exercised" in how}
+    if len(seen) > 30:                                            # only meaningful when the whole file ran
+        assert set(rows) - seen == unexercised, "a documented transition was never taken, or is wrongly marked"
+    known = Path(__file__).read_text() + (Path(__file__).resolve().parents[2] / "simulation/twin/test_controller.py").read_text()
+    cited = set(re.findall(r"`(test_\w+)`", (Path(__file__).parent / "STATE_MACHINE.md").read_text()))
+    assert len(cited) > 25
+    for name in cited:                                            # every test the document cites exists
+        assert f"def {name}(" in known, name

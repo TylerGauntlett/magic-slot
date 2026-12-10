@@ -115,7 +115,8 @@ Job kinds the service also starts by itself, visible through `GET /jobs/{id}`: `
   "verified" from it.
 - **`wall`** (ADR-0027, T-0170; `wall.capacity` in `software/service/wall.py`, `Machine.wall_status`):
   - `columns`: columns on the wall now (2 to 4); `counted` false while the count is unknown (the cover loop opened
-    and has not closed, or a `wall_count` fault); `travel_mm` the last `MEASURE_WALL` travel, for Setup.
+    and has not closed, the firmware restarted and the service has not yet counted again (T-0233), or a `wall_count`
+    fault); `travel_mm` the last `MEASURE_WALL` travel, for Setup.
   - `column_states`: one per column the catalog knows, from 0 at the tower: `state` is ICD-05's `column_state`:
     `ready`, `uncalibrated` (counted, not yet checked: nothing is filed there), `absent` (in the catalog, not on the
     wall: "not connected"); `gone` columns are left out. The app words columns from 1 ("column 3"), as in 2b.
@@ -167,7 +168,7 @@ says what to look at.
 | `sensor_failed` | A read of the Pi's own sensors failed (`detail.sensor`: `vacuum`, `camera`, `tray_switch`) | Check that sensor's cable |
 | `cancelled` | The service's own call was cancelled; nothing physical went wrong | Nothing: the app may answer `fault_cleared` by itself (`STATE_MACHINE.md` section 8) |
 | `stopped` | A person pressed Stop now (`POST /stop`) | Say when it is safe to go on; a dropped card is a `loose_card` item beside it |
-| `wall_count` | `MEASURE_WALL` found no usable column count (`detail.message`, the service's `wall_error`): the end cap missing or its switch failed, a joint not pushed home (a travel off a whole number of columns), more than four columns, or a change of width on a catalog still numbered by row | Check the cap is on and every column is pushed up against the one before; `fault_cleared` counts again |
+| `wall_count` | `MEASURE_WALL` found no usable column count (`detail.message`, the service's `wall_error`): the end cap missing or its switch failed, a joint not pushed home (a travel off a whole number of columns), more than four columns, or a change of width on a catalog still numbered by row. Also after a firmware restart (a power cut) when the count before recovery's touches fails, or a card was on its way to a pocket in a column no longer on the wall (T-0233) | Check the cap is on and every column is pushed up against the one before (put back a column taken off while the power was off); `fault_cleared` counts again and finishes the recovery |
 
 `stopped` is new with this draft: the service has no `stop` path yet, so it is the app shell's and the service's
 to add (proposed in finding T-0150). The seven others are the service's today (`wall_count` since T-0170).
@@ -241,3 +242,5 @@ to add (proposed in finding T-0150). The seven others are the service's today (`
   states `uncalibrated` and `absent`; jobs `add_column`, `check_columns`, `empty_column`; items `add_column`,
   `column_missing`; fault cause `wall_count`; error `wall_changing`; `not_connected` in search and estimates; job end
   `column`.
+- 2026-12-10, T-0233: `wall.counted` is also false after a firmware restart until the service counts again; the
+  `wall_count` cause also covers a count that fails during recovery from a restart. No field, state or cause added.
