@@ -2,6 +2,8 @@
 
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
+
+> **Status note (R-20261210-1827-synth, 2026-12-10).** Merged: T-0193 and T-0235. An exact reading settles a card filed by name only (ICD-05 view `card_option`); review found a tie that can settle the wrong card (T-0241). The service reads the firmware's own column count before trusting its own, so every restart route is followed by a count, and Stop now during a recovery stays stopped; `check_columns` still skips that read (T-0242). No headline changed. Calls C-906 to C-911 and C-924 to C-930.
 Drafted: 2026-12-04 (T-0036)
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make

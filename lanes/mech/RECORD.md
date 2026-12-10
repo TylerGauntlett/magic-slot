@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261210-1827-synth, 2026-12-10).** Merged: T-0189. The rack's 0.45 mm backlash (0.20 to 0.70) is taken in the centre distance: the track motor's axis is y 203.62 in ICD-01 section 6, ADR-0027 and `section_check.py`. Lines 12 and 176 of this report still say "y 203" and a follower load of 1.93 to 3.14 N (now 1.94 to 3.15 N): T-0198. No headline changed. Calls C-903 to C-905.
+
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 

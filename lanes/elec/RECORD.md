@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261210-1827-synth, 2026-12-10).** Merged: T-0194. **Headline decision 3 below ("No soldering and no crimping") no longer holds as written:** ADR-0019 as revised has soldering at the bench only, about 64 joints (the switch leads), and lever connectors everywhere else; every power wire is 18 AWG behind one 4 A fuse; the five position switches are wired normally closed. The decision's text, its "would need re-review" line and its alternatives row are rewritten by T-0243. The report was not ticked, so nothing is unticked; the change is listed in `human/REVIEW.md` section 0 item 3 and call C-917. The firmware still reads the switches inverted (fw, T-0244).
+
 > **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0088. The photo station is decided (ADR-0013 Amendment 1): pocket 19 over bay 1, the card photographed at travel height, lens 112.8 mm below it, crossed polarisers, the twin's layout unchanged. The lights stay `[assumed]` until B-001. ICD-06's background rule (T-0108) allows less pick head beside the card than this accepts: T-0208 settles it.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
