@@ -3,13 +3,13 @@ id: T-0212
 title: Have the install put the recognition index and the guide pages on the Pi
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0209]
 needs: none
 outputs: [release/firmware/install.sh, release/firmware/test-install.sh, release/firmware/README.md, release/firmware/versions.env, .github/workflows/fw-pi-install.yml, lanes/fw/findings/T-0212.md]
-claimed_by:
+claimed_by: R-20261210-2332-worker-T-0212
 ---
 
 ## Goal
