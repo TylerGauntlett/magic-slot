@@ -8,6 +8,15 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (T-0228, 2026-12-10, worker; for the synthesizer to keep or fold).** The D2F read off Omron's drawing is
+> now in `section_check.py` part 14. **No headline changes.** Three things a person building it would notice: the lift's
+> home switch **rides the ceiling** at travel height (a light stainless lever, at most 0.25 N, never tripped there), so
+> the strip of ceiling it rides (Y_bin 178.8 to 181, every bin, lid, rib and the tower's tab) has 1 mm lead-ins on its
+> edges; the switch fitted there is **the one of the four with the highest OP** (it must be at least 5.9 mm); the tray
+> switch's nose is an **M2 × 8** grub screw (was M2 × 6), set with a **0.15 mm** feeler (was 0.25). ICD-01 section 5,
+> finding [T-0228](findings/T-0228.md). The wall-end leaf (T-0180) was sized for the 10.8 mm lever and puts 1.26 N on
+> the read one against 1.02 allowed: rework proposed.
+
 > **Status note (T-0180, 2026-12-10, worker; for the synthesizer to keep or fold).** The wall-end switch rides behind the
 > track motor, the striker is a printed leaf that bends once the switch has tripped, and a stop face 2.5 mm further is the
 > furthest the cart can go; **the end cap stays 82 mm (not 84): no headline change.** One give rule for the top rail
@@ -251,6 +260,7 @@ card is 63.5 mm wide where the space is 47 mm [derived]. So:
 | Trays | Full 97 mm travel on two-stage runners; held by one magnet pair, pulled by a lip; no pop (Amendment 4) | 70 mm travel on one stage; bought push latch; powered full eject | Reprint trays and the bin front |
 | Tray lip (T-0165) | Stands 4 mm proud of the bin face: 251 mm deep over the lips | Flush lip: impossible without moving the pocket block back 4 mm (3 mm wall and a 0.85 mm neck behind the face), which makes every bin 4 mm deeper | Reprint the input/output bin and trays |
 | Seated switch setting (T-0165) | Switch fixed in the lintel; a grub screw in the lip sets the trip from the front | Slotted switch: its screws would be reached only from under the lintel with the tray out | Reprint the lip and bin front |
+| Z home lever at travel height (T-0228) | Rides the ceiling, pressed but never tripped; lead-ins on every edge it crosses | A printed keeper holding it down: must hold the tip within 0.5 mm of each switch's own trip, set by hand | A keeper and its set-up step; the lead-ins stay harmless |
 | Pump and valve | 24 V pair | 5 to 6 V hobby pair, about $28 cheaper, needs a second supply rail | Two parts and a regulator |
 | Design card | 63.5 × 88.9 mm until measured | 63 × 88 mm | Pocket constants; no reprint if changed before printing |
 | What carries an upper bin (T-0093) | The front shelf cad drew, plus webs on the pocket lands and a rule that a carried card crosses the wall only over the rear row | The shelf as drawn: no rule, but a filling bin reads as a miscount | One function in the CAD, three lines of firmware; free until bins are printed |
