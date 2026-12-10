@@ -1917,7 +1917,7 @@
     54.5,
     17.5
    ],
-   "size_tag": "[assumed] case 90 x 54.5 x 17.5 mm as ADR-0019 reads DigiKey's listing [verified there: https://www.digikey.com.br/en/products/detail/mean-well-usa-inc/DDR-15G-5/8681195, 2026-12-06]",
+   "size_tag": "[assumed] case 90 x 54.5 x 17.5 mm, laid flat, as ADR-0019 reads the maker's listing (DigiKey 5896-DDR-15G-5-ND, read there 2026-12-06)",
    "position_mm": [
     95,
     34.25,
@@ -3551,10 +3551,6 @@
   {
    "bom_id": "S-055",
    "reason": "small part: pre-crimped pigtails at the board are not drawn one by one"
-  },
-  {
-   "bom_id": "S-057",
-   "reason": "not yet placed: the lights' 24 V to 5 V converter (DIN-rail case, 54.5 x 17.5 x 90 mm [assumed]) needs a place in the base; mech/elec place it (T-0143 finding)"
   },
   {
    "bom_id": "S-058",
