@@ -1,7 +1,7 @@
 """ICD-03 section 6's calibration, run against the twin through its commands (T-0131).
 
 This is what a service calibration job would do (ICD-04 `POST /jobs` kind `calibrate`; proposed to `app` in finding
-T-0131), written against the twin's command API only: `home`, `cal_touch`, `set_pocket_offset`, `set_level_offset`,
+T-0131), written against the twin's command API only: `home`, `measure_wall`, `cal_touch`, `set_pocket_offset`, `set_level_offset`,
 `park`, plus the drawing (ICD-01 section 2, `params.py`). It never reads the twin's ground truth; the tests do, to
 judge it. `lanes/fw/calibration_sim.py` (T-0098) is the same method on its own model; this one runs on the twin, with
 the twin's refusals, the reach's limits and the firmware's frame.
@@ -197,6 +197,7 @@ class Job:
     def run(self) -> Record:
         t = self.t
         t.home()
+        t.measure_wall()       # T-0216: machine.cfg holds CAL_TOUCH to the starter's two columns until the wall is counted
         bins = self.bins()
         for ids in bins.values():
             for pid in ids:

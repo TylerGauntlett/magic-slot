@@ -200,14 +200,17 @@ class Person:
 
 class World:
     """One machine, one service, one person. `faults` and `seed` set the twin; `camera` puts recognition in the loop;
-    `end_cap=False` starts the service with the wall's end cap off, so its first wall count is refused."""
+    `end_cap=False` starts the service with the wall's end cap off, so its first wall count is refused. `build` (an
+    `as_built.BuildErrors`) builds the wall off its drawing, seeded by `build_seed`; such a wall needs calibrating
+    (`calibrate`) before the service files into it (T-0216)."""
 
     def __init__(self, faults: P.FaultRates = THRESHOLD_RATES, seed: int = 1, noise: float = TOUCH_NOISE_MM,
                  columns: int = COLUMNS_TODAY, camera: StandIns | None = None, camera_level: str = "expected",
-                 end_cap: bool = True):
+                 end_cap: bool = True, build=None, build_seed: int = 0):
         self.columns = columns
         self.wall = P.Wall(columns)                         # ValueError outside 2 to 4 columns (ADR-0027)
-        self.twin = Twin(params=P.Params(faults=faults, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT, wall=self.wall)
+        self.twin = Twin(params=P.Params(faults=faults, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT, wall=self.wall,
+                         build=build, build_seed=build_seed)
         self.twin.wall_closed = end_cap                     # False: a person has the end cap off as the service starts (T-0195)
         self.eye = None
         if camera is not None:
@@ -317,6 +320,22 @@ class World:
         """`SET_POCKET_OFFSET` through the service's own link, as the calibration job would once it has measured a
         pocket's real centre (ICD-03 section 6). The firmware keeps it across restarts."""
         self.m.twin.set_pocket_offset(pocket, dx, dy)
+
+    def calibrate(self):
+        """ICD-03 section 6's calibration through the service's own link, as its calibration job would send it (T-0216;
+        the service's own job is T-0226): `simulation/twin/calibrate.Job`, which reads the wall only through `HOME`,
+        `MEASURE_WALL`, `CAL_TOUCH`, `PARK`, `SET_LEVEL_OFFSET` and `SET_POCKET_OFFSET`. Returns its `Record`; raises
+        `CalibrationStopped` as step 5 says. Every command goes into the scenario's stream and through Klipper.
+
+        The floors it touched go into the service's floor table (ICD-03 section 2; section 6 a, row e), as the service's
+        job will store them: without them the service reads a bin built 0.8 mm high as a card on its floor. A floor
+        past CAL_TOUCH's bound (None) keeps the drawing's."""
+        import calibrate  # noqa: PLC0415  (simulation/twin is on the path)
+        rec = calibrate.Job(self.m.twin).run()
+        for pocket, z in rec.floors.items():
+            if z is not None:
+                self.m.floors.set(pocket, z)
+        return rec
 
     # ---- judging ---------------------------------------------------------------------------------------
 
