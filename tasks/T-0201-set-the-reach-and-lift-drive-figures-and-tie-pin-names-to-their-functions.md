@@ -3,7 +3,7 @@ id: T-0201
 title: Set the reach's rotation distance and the lift's current as one number, and tie each pin name to its function
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0169]
