@@ -9,7 +9,7 @@ model: opus
 depends_on: [T-0187]
 needs: none
 outputs: [cad/, demo/cad_positions.json, docs/decisions/ADR-0018-*.md, lanes/mech/cover_check.py, lanes/cad/findings/T-0188.md]
-claimed_by: R-20261210-1649-worker-T-0188
+claimed_by: R-20261210-2324-worker-T-0188
 ---
 
 ## Goal
