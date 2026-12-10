@@ -203,7 +203,7 @@ Z is measured from the lift's home at the top: travel height of level *L* in a w
 | `max_z_velocity`, `max_z_accel` | 50 mm/s, 300 mm/s² | [assumed] finding T-0015 |
 | Touch speed | 5 mm/s | [assumed] finding T-0015 |
 | Homing speed X, Y; Z first and second approach | 40 mm/s; 10 and 2 mm/s | [assumed]. Z first approach at most 18 mm/s for the over-travel budget (section 4) `[derived from assumed: lanes/fw/home_overtravel.py, T-0129]`. The second approach is under the hinge lever's rated operating speed, 5 to 500 mm/s `[verified: https://docs.rs-online.com/0a7e/0900766b816cba97.pdf, 2026-12-09]`; kept until B-002 step 29b (d) shows whether it chatters (finding T-0129; TH-H6) |
-| Motor run current | Track X 0.8 A (17HS15-1504S1, 1.5 A rated: about 24 N at the pinion against 5.8 N needed, 0.28 of rated heat at rest; no `hold_current`); reach Y 0.5 A; lift Z 0.31 A | [assumed] (T-0169 for X); in the real board's pin file (`mcu-skr-mini-e3-v3.cfg`), which `fw-board` loads. ICD-02 section 8 to follow (finding T-0169) |
+| Motor run and hold current | ICD-02 section 2 states them (elec); `fw` writes them in the real board's pin file (`mcu-skr-mini-e3-v3.cfg`), which `fw-board` loads. Track X run 0.8 A, **hold 0.4 A** (T-0179); reach Y 0.5 A; lift Z 0.31 A; no hold current on Y and Z. Klipper sets 0.795 / 0.398, 0.490 and 0.306 A | values [assumed] until B-002 stage 2; what Klipper sets [derived: Klipper v0.14.0 `c9559fa` `klippy/extras/tmc2130.py` `TMCCurrentHelper._calc_current`, run on the pin file by `simulation/klipper/driver_currents.py` (`run.sh` step 5), T-0201] |
 
 ### 6. Calibration
 

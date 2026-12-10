@@ -264,8 +264,12 @@ class Machine:
     # --- primitives, each checking the physical rules ---
     def home_axis(self, a):
         # The carried-card travel rule holds for homing too (ICD-03 section 4, T-0201): with the pump on, the track may
-        # home, and the lift may rise to the tower's top in the well (a level change), only with the cup behind the line.
-        if self.pins["pump"] and (a == "x" or (a == "z" and self.in_well())) and self.phys("y") > RULE_LINE + 1e-6:
+        # home, and the lift may change level by rising to the tower's top in the well, only with the cup behind the
+        # line. A rise that stays in its level (to that level's ceiling, or in the well from the top level) is not a
+        # level change, as in `move`.
+        top = self.c["levels"] - 1
+        changes_level = a == "z" and self.in_well() and self.level_at(self.phys("z")) != top
+        if self.pins["pump"] and (a == "x" or changes_level) and self.phys("y") > RULE_LINE + 1e-6:
             raise Crash("the %s homed with the pump on and the cup at Y %.2f, forward of the rule's line %.2f"
                         % ("track" if a == "x" else "lift", self.phys("y"), RULE_LINE))
         if a == "z":
