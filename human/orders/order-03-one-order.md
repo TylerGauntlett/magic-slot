@@ -241,7 +241,7 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-063 | [Pre-crimped JST XH-style 5-pin cable, single-ended, 200 mm, …](https://www.lcsc.com/product-detail/C53413417.html) | C53413417 | 5 | $0.17 | $0.87 | 2026-12-10 | machine | — | 1 used; 4 spare (sold in fives [assumed]) | — |
+| S-063 | [Pre-crimped JST XH-style 5-pin cable, single-ended, 200 mm, …](https://www.lcsc.com/product-detail/C53413417.html) | C53413417 | 5 | $0.17 | $0.87 | 2026-12-10 | machine | — | 1 used; 4 spare (bought in fives, minimum not read) | — |
 
 ## Re-read before ordering
 
