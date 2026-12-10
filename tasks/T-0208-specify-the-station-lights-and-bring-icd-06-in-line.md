@@ -9,7 +9,7 @@ model: fable
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-06-vision.md, lanes/vision/RECORD.md, human/bench/B-001-*.md, lanes/vision/findings/T-0208.md]
-claimed_by: R-20261209-2335-worker-T-0208
+claimed_by: R-20261210-1430-worker-T-0208
 ---
 
 ## Goal
