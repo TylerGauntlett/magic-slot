@@ -35,7 +35,7 @@ Signals the Pi and the board read; supplies and cables are not simulated.
 | Tray seated switches read (Pi GPIO 17 / 27 / 22) | yes | `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[2col]`, `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[3col]`, `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[4col]` and 117 more |
 | A tray opened and closed by a person | yes | `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[2col]`, `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[3col]`, `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[4col]` and 117 more |
 | The cover loop (`^PA0`, read by Klipper) | **no** | in `machine.cfg` and ICD-03 (T-0169), not in the twin (proposed, finding T-0169) |
-| The wall-end switch (`^!PA1`, `MEASURE_WALL`) | yes | `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[2col]`, `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[3col]`, `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[4col]` and 117 more |
+| The wall-end switch (`^PA1`, normally closed, `MEASURE_WALL`) | yes | `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[2col]`, `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[3col]`, `test_a_double_pick_at_intake_is_sorted_out_on_the_spot[4col]` and 117 more |
 | No striker found: the end cap off (`MEASURE_WALL` refused `E_WALL_COUNT`) | yes | `test_a_wall_with_its_end_cap_off_is_refused_and_counted_once_it_is_back[2col]`, `test_a_wall_with_its_end_cap_off_is_refused_and_counted_once_it_is_back[3col]`, `test_a_wall_with_its_end_cap_off_is_refused_and_counted_once_it_is_back[4col]` |
 | A sensor read that raises (`sensor_failed`) | **no** | unit tests only: `software/service/test_icd03.py`, `software/service/test_pickplace.py` |
 
