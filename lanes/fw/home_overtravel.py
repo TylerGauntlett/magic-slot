@@ -126,7 +126,9 @@ def report() -> bool:
     print(f"  ceiling relief {breaking_value('relief', v):.3f} mm (range {RANGES['relief']})")
     print(f"  lowest mode    {breaking_value('mode_hz', v):.1f} Hz (range {RANGES['mode_hz']})")
     print(f"  rotor run-on   {breaking_value('rotor_steps', v):.1f} full steps (range {RANGES['rotor_steps']}; a slip is 4)")
-    print(f"  first-approach speed keeping {MARGIN_WANTED} mm at the worst corner: up to {max_speed():.0f} mm/s")
+    vmax = max_speed()   # rounded DOWN: 18.66 rounds to 19, where the margin is 0.096 mm, under the 0.1 wanted (T-0210)
+    print(f"  first-approach speed keeping {MARGIN_WANTED} mm at the worst corner: up to {math.floor(vmax):d} mm/s "
+          f"({vmax:.2f})")
     for lo_hi, sp in (("below", SPEEDS["second approach"]),):
         if sp < LEVER_SPEED[0]:
             print(f"  note: the second approach ({sp:g} mm/s) is {lo_hi} the lever's rated {LEVER_SPEED[0]}-{LEVER_SPEED[1]} mm/s")

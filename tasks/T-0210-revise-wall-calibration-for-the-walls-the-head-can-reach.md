@@ -3,13 +3,13 @@ id: T-0210
 title: Revise ICD-03's wall calibration for the walls the head can reach, and test the idle timeout's offset
 lane: fw
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-03-motion.md, simulation/klipper/config/machine.cfg, simulation/klipper/test_macros.py, lanes/fw/calibration_sim.py, lanes/fw/findings/T-0210.md, lanes/fw/home_overtravel.py, lanes/fw/findings/T-0129.md]
-claimed_by:
+claimed_by: R-20261209-2313-worker-T-0210
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ T-0128 added `CAL_TOUCH` and `SET_LEVEL_OFFSET` and found that ICD-03 section 6 
 
 ## Acceptance criteria
 
-- [ ] Section 6 (b) describes a sequence using only reachable walls, per column position (first, middle, last), with the peel posts fitted; `calibration_sim.py` is re-run for it and the X, Y and Z accuracy restated with tags.
-- [ ] A check in `test_macros.py` fails when the idle timeout parks without the level offset (today only the word-for-word match with `_SIM_IDLE` guards it).
-- [ ] The ICD-03 rows say what `SET_LEVEL_OFFSET` does to a head waiting low (`at` 0: the next `GOTO_POCKET` refuses `E_HEAD_DOWN` until `LIFT`) and which commands may follow `CAL_TOUCH` (`GOTO_STATION` and `TRAY_RELEASE` also work).
-- [ ] `pytest simulation/klipper`, `pytest simulation/twin`, `sim-klipper` and `sim e2e` in CI are green.
-- [ ] Evidence tags. Finding with Impacts (app: the calibration job's order of touches; vision: the station's hover height moves with level 1's offset), Proposed next tasks and Judgment calls.
+- [x] Section 6 (b) describes a sequence using only reachable walls, per column position (first, middle, last), with the peel posts fitted; `calibration_sim.py` is re-run for it and the X, Y and Z accuracy restated with tags.
+- [x] A check in `test_macros.py` fails when the idle timeout parks without the level offset (today only the word-for-word match with `_SIM_IDLE` guards it).
+- [x] The ICD-03 rows say what `SET_LEVEL_OFFSET` does to a head waiting low (`at` 0: the next `GOTO_POCKET` refuses `E_HEAD_DOWN` until `LIFT`) and which commands may follow `CAL_TOUCH` (`GOTO_STATION` and `TRAY_RELEASE` also work).
+- [x] `pytest simulation/klipper`, `pytest simulation/twin`, `sim-klipper` and `sim e2e` in CI are green.
+- [x] Evidence tags. Finding with Impacts (app: the calibration job's order of touches; vision: the station's hover height moves with level 1's offset), Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
