@@ -166,7 +166,7 @@ def test_score_photos_scores_every_drawn_face_and_counts_the_lost(stand_in, monk
     monkeypatch.setattr(full_index, "fetch_image", lambda s, url: (masters[url].copy(), 1))
     large_of = {(r["id"], 0): r["id"] for r in index.records[1:]}            # row 0 has no address
     lines = []
-    summary = full_index.score_photos(index, full_index.truth_rows(index.records, large_of), 12, "[t]", lines.append)
+    summary = full_index.score_photos(index, full_index.truth_rows(index.records, large_of), 12, "[t]", lines.append, session=object())
     assert summary["requested"] == 12 and summary["lost"] == 1 and summary["scored"] == 11
     assert summary["confident_wrong_printing"] == 0 and summary["confident_wrong_name"] == 0
     text = "\n".join(lines)
@@ -180,10 +180,10 @@ def test_a_larger_draw_contains_the_smaller_one(stand_in, monkeypatch):
     monkeypatch.setattr(full_index, "PAUSE", 0)
     monkeypatch.setattr(full_index, "fetch_image", lambda s, url: (seen.append(url), (None, 0))[1])
     truth = full_index.truth_rows(index.records, {(r["id"], 0): r["id"] for r in index.records})
-    full_index.score_photos(index, truth, 5, "[t]", lambda *_: None)
+    full_index.score_photos(index, truth, 5, "[t]", lambda *_: None, session=object())
     small = list(seen)
     seen.clear()
-    full_index.score_photos(index, truth, 9, "[t]", lambda *_: None)
+    full_index.score_photos(index, truth, 9, "[t]", lambda *_: None, session=object())
     assert seen[:5] == small
 
 

@@ -402,17 +402,19 @@ PHOTO_TEXT = ("{n:,} faces drawn at random from the index (seed {seed}), each ph
 FIRST_DRAW = 1200                # T-0074 scored the first 1,200 faces of this seed's permutation
 
 
-def score_photos(index, truth_of_row, photos, tag, out, seed=SEED):
+def score_photos(index, truth_of_row, photos, tag, out, seed=SEED, session=None):
     """Photograph `photos` faces drawn from the index (a seeded permutation of its rows) and identify each against the
     whole index. `truth_of_row(j)` gives the truth for row j with its "large" address and `printings_of_name`, or None
     when no address is known (counted as lost, and no random number is drawn for it). Returns a summary dict.
     The same seed draws the same faces in the same order for any `photos`, so a larger run contains a smaller one."""
-    import requests
     import synth
     n = len(index.records)
     out(PHOTO_TEXT.format(n=photos, seed=seed))
-    s = requests.Session()
-    s.headers.update({"User-Agent": UA, "Accept": "image/jpeg,*/*"})
+    s = session
+    if s is None:
+        import requests
+        s = requests.Session()
+        s.headers.update({"User-Agent": UA, "Accept": "image/jpeg,*/*"})
     rng = np.random.default_rng(seed)
     tall, reasons, wrong, lost, times = collections.defaultdict(real_eval.Tally), collections.Counter(), [], 0, []
     for k, j in enumerate(rng.permutation(n)[:photos]):
