@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Publish blueprint pictures to the `blueprint-pictures` branch (T-0083), and prune it (T-0132). Used only by the
-# `demo` workflow, and only in a step that is given the write token (never in a step that runs pull-request code).
+# `demo` workflow, and only in a step that is given the write token (never in a job that runs pull-request code,
+# installs packages or starts a browser; what it publishes has been bounded by `demo/diff.py` first, T-0148).
 #
 #   demo/publish_pictures.sh DEST SRC_DIR [SRC_DIR ...]
 #       Copies the files of each SRC_DIR into DEST/<basename of SRC_DIR>/ (or straight into DEST when one SRC_DIR is
 #       given with a trailing slash), commits and pushes.
-#   demo/publish_pictures.sh --prune [OPEN_PR_NUMBER ...]
+#   demo/publish_pictures.sh --prune OPEN_PR_NUMBER [...]
 #       Deletes every pr/<n>/ folder whose <n> is not in the list (the caller passes the open pull requests), keeps
 #       main/ and everything else, and replaces the branch with one commit of what is left (so deleted pictures stop
 #       taking space). The push names the commit it replaces, so a picture published meanwhile is never lost: the
-#       prune starts again instead.
+#       prune starts again instead. An empty list prunes nothing (T-0148): it is far more likely a failed listing than
+#       a repository with no open pull request, and pruning on it would delete every open pull request's pictures.
 #
 # The branch holds pictures only and has no history in common with main, so nothing here can touch main. Retries when
 # another run pushed first. Needs GITHUB_TOKEN and GITHUB_REPOSITORY, or PICTURES_REMOTE (any git URL; tests use a
@@ -28,6 +30,7 @@ bot=(-c user.name="github-actions[bot]" -c user.email="41898282+github-actions[b
 prune() {
   local -A keep=()
   local n kept="$*"
+  if [[ $# -eq 0 ]]; then echo "prune: no open pull request listed; nothing pruned"; exit 0; fi
   for n in "$@"; do
     [[ $n =~ ^[0-9]+$ ]] || { echo "prune: '$n' is not a pull request number" >&2; exit 2; }
     keep[$n]=1
