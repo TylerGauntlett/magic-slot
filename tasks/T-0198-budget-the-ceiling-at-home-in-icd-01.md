@@ -3,13 +3,13 @@ id: T-0198
 title: Budget the lift's ceiling clearance at home in ICD-01, and close what T-0094 left
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-01-mechanical.md, docs/interfaces/README.md, lanes/mech/lift_tolerance.py, lanes/mech/findings/T-0198.md, docs/decisions/ADR-0016-bin-module-mechanics.md]
-claimed_by:
+claimed_by: R-20261210-2018-worker-T-0198
 ---
 
 ## Goal
