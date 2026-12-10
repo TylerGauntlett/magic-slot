@@ -552,7 +552,7 @@ def cmd_score(a):
     out(f"| Index | {a.built_by or a.index}: {len(index.records):,} faces of {len(ids):,} printings; "
         f"built from `{man.get('bulk_file', 'unknown')}`; sha256 `{man.get('sha256', 'not checked')}` "
         f"{'matches its manifest' if man else '(no manifest given)'} | {tag} |")
-    out(f"| Addresses | `{uri.rsplit('/', 1)[-1]}` (updated {entry.get('updated_at')}), read in {t_dl:.0f} s; "
+    out(f"| Addresses | `{uri.rsplit('/', 1)[-1]}` (updated {entry.get('updated_at')}), downloaded in {t_dl:.1f} s; "
         f"{no_addr:,} index faces have no address in it (printing dropped or re-imaged since the index was built) | {tag} |\n")
     out("## Review rate against the full index\n")
     summary = score_photos(index, truth_rows(index.records, large_of), a.photos, tag, out)

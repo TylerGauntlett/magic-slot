@@ -457,6 +457,12 @@ def cmd_eval(a):
         "index holds a sample, not all printings — both make these figures optimistic for name matching. The photo "
         "detail is about 10.6 px per mm against about 31 planned for the camera (ADR-0006), which is pessimistic for "
         "reading the collector line. Results on drawn stand-in cards (T-0017) are in `RESULTS-synthetic.md`.\n")
+    # Figures from other runs, each with its own tag (kept here so a regeneration keeps the pointer: T-0185).
+    out("**Full-size index (T-0074, T-0185):** every one of the 102,848 printed faces hashed, with no cap on printings per "
+        "name: `RESULTS-full-index.md` [verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47404038115, 2026-12-04]. "
+        "Against it, as published in the release `index-20261204`, 786 of 1,500 test photos (52.4 %) go to review and none "
+        "is confident and wrong, by name or printing: `RESULTS-full-index-photos.md` "
+        "[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/48576770395, 2026-12-10].\n")
 
     out("## What Scryfall's Default Cards file holds\n")
     out(f"File `{stats['bulk_file']}` (listed under `{stats['bulk_uri_field']}`, updated {stats['bulk_updated_at']}): "
