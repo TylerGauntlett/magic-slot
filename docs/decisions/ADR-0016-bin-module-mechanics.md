@@ -482,6 +482,9 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 
 ## Amendment 3 (2026-12-05, T-0055): the reach guide and drive inside the 15 mm band
 
+> **Corrected 2026-12-10 (T-0203): see C6 at the end of this amendment** (lift plate top b − 10, drive box from y 196,
+> cap ledge trimmed, the tip idler, the cart bridge, the motor mount, and the drawn 27 g head).
+
 > **Review note (synthesizer, R-20261205-2131-synth).** The rail that was priced, PBC Linear MR07, is not the part the text
 > below describes. The seller's own pages give a 24 mm carriage, not 30.8 [verified: https://pbclinear.com/products/mr07c, 2026-12-05],
 > and a rail 6.1 mm tall weighing 50 g per 500 mm, so aluminium, not steel
@@ -598,6 +601,84 @@ Flat and rail are taken as not acting together (lower bound, EI 17 N m²); screw
   y 193.5 to 217, the corner idlers now included), the plate's top at b − 2, the web at x 670, keep x 646 to 668, y 196 to 217, above z 183 clear at the
   cap end (T-0124's lid boss). `fw`: `rotation_distance: 32`. `bom`: rows for the rail (LDO MGN7H-1R-150, not PBC MR07), the 3/32 in flat,
   the shim, motor, pulley, six F623ZZ and three 3 mm pins (not three 16T idlers), belt (T-0164). `sim`/`demo`: the drawn reach motor becomes a NEMA 11.
+
+### C6. Correction (2026-12-10, T-0203): the reach as drawn, the cart bridge, the motor mount, the drawn head
+
+Run: R-20261210-2142-worker-T-0203. Tier: incremental. Every figure is a row of `lanes/mech/section_check.py` (block
+"T-0203" after part 13, and "11 as drawn" after the T-0180 rows), each of which fails if it stops holding; geometry is
+`[derived from assumed design values]` unless tagged. Nothing is measured. Where C1 to C5 disagree with this, this holds.
+Judgment calls: `lanes/mech/findings/T-0203.md`.
+
+**1. Three places the drawing (T-0168) differs from C2, C3 and C5, accepted as drawn.**
+
+| Where | C1 to C5 say | As drawn, and now the decision |
+| --- | --- | --- |
+| Lift plate's top (C2) | at most b − 2 | **b − 10**, level with the lift wheels' envelope; the root block hooks over the top edge (2 × M3 into the plate's front face), with 9 mm of plastic under the inner corner idler, whose boss straddles the plate's face. The belt's root run passes over it at band height as before. `section_check.py` `LIFT_PLATE_TOP` |
+| The drive's band-height box (C5) | x 5 to 56, y 193.5 to 217 | **y 196 to 217.** The 0.43 mm sliver in front of 196 is the outer corner idler's flange, inside cad's root clamp envelope (from y 193.5); a box to x 56 in front of y 194 would cross the first bin as the lift changes level |
+| The cap socket (C3) | front web from x 670 | **web and the ledge under it** from x 670; the ledge alone left the pulley 0.4 mm from it at the last column |
+
+**2. The tip idler.** The belt round it reaches y 18.12, **0.38 mm in front of the beam-tip line** (18.5). Accepted:
+the line exists to keep head and beam behind the lintel, and the belt's back is **2.12 mm behind the lintel** (y 16.0),
+over the 2.0 mm passing rule. cad's beam envelope already starts at the belt. If the lintel or the belt ever takes that
+under 2.0 mm, `TIP` moves to **y 25.13** (belt and flange both behind 18.5); that costs the head clamp 0.63 mm of its
+15.25 mm margin and nothing else. **What keeps the idlers on their pins:** nothing may go below b (the head passes under
+the tip idler; an E-clip needs about 0.6 mm `[assumed]`), so there is no clip and no pin head. In service the belt fills
+the 6.0 mm channel between each idler's flanges and is held in height by the pulley's flanges, so an idler cannot walk
+down its pin; for assembly and a slack belt the bearings' inner races are fixed to the pins with a drop of cylindrical
+retaining compound (a bearing-mount grade, removable with heat). The tip pin is pressed into the flat; the corner pins
+into the root block's bosses; the inner corner idler also sits under the flat's rear end (0.5 mm).
+
+**3. The lift plate against the cart plate (the "bridge" of finding T-0103).** The 65 mm plate reaches **z −33.2** at the
+lowest pick (b 41.8); cad's cart plate envelope is z −8 to −2 from y 133.45 to the mast's back (239), so as one plate
+they meet by 31.2 mm. Cutting the plate down does not work: to clear z −2 it may be at most 31.8 mm tall, too short for
+two rows of 23.9 mm V-wheels. Nor can anything of the cart reach the mast above the carriage's lowest point: the lift
+plate is in front of the mast, its wheels on both sides, the back cover 2 mm behind. So the bridge leaves the path:
+
+| Piece (cart frame, x from the mast) | Where | Why there |
+| --- | --- | --- |
+| Cart plate | x −32.5 to 32.5, **y 133.45 to 208.0**, z −8 to −2 | ends 2.0 mm in front of the lift plate's face (y 210) |
+| Web | x −32.5 to 32.5, **y 198.55 to 208.0** (9.45 mm), z −64 to −8 | 2.0 mm behind the rear track wheels (to y 196.55), 2.0 in front of the lift plate |
+| Foot | x −32.5 to 32.5, y 198.55 to 239, **z −64 to −35.2** | 2.0 mm under the lift plate at the lowest pick; holds the mast's lowest **28.8 mm** in a socket, plus an M5 into the column's end bore |
+| The window | behind y 208, within x ±34.5, nothing of the cart above z −35.2 | its tower-side edge is the lift motor's side (x −34.5); on the cap side the reach motor (down to z −21.2) passes 2.0 mm beside the plate and web, and the track motor's mount passes under it (ADR-0027, z −46 to −42) |
+
+The root block, the lowest riding part in front of y 210 (underside b − 30), stays 13.8 mm over the cart plate; the lift
+wheels 19.0 mm over the foot. All of it lies inside the drop bracket envelope cad already sweeps along the base.
+Consequence: below the follower the mast is held only by this foot, about 27 mm lower than a clamp at the cart plate
+would hold it. The follower carries the mast top (part 11), so this changes only the "without the follower" figure,
+which already does not hold.
+
+**4. Where the reach motor's mount sits.** A **4 mm printed plate on the NEMA 11's face, b − 12 to b − 8**: outline
+x 28.0 to 62.7 (from the mast), y 196.0 to 224.2 where x ≥ 32.5, and y 196.0 to 209.5 where x < 32.5 (there the lift
+plate stands to b − 10 at the same height, so the plate stays in front of its face); a 22.2 mm hole for the pilot at
+(48.6, 210.1); four **countersunk** M2.5 into the face holes at (37.1, 198.6), (37.1, 221.6), (60.1, 198.6), (60.1, 221.6)
+(23 mm square `[assumed: cad/bought/nema11.py]`). Its left end laps onto the **root block, extended to x 32.5 under
+it** (x 28 to 32.5, y 196 to 209.5, z b − 30 to b − 12), held by 2 × M3 countersunk at (30.25, 199.5) and
+(30.25, 206.5) into captured nuts. So the belt's pull closes inside one printed assembly (pulley, motor, mount, root
+block, corner idlers) and does not go through the lift plate. Figures: plate top **2.9 mm** under the sockets' ledge on
+the top level (a socket head would leave 0.4, hence countersunk); 5.0 mm under the pulley's hub; 2.0 mm between the
+block's extension and the motor; bending where it leaves the lap 5.6 MPa for both strands' 30 N `[assumed tension]`
+at b + 4. cad's "reach motor mount" envelope (the 2 mm beside the plate) is no longer needed.
+
+**5. The drawn head (T-0060): 27 g, 42 g with the carriage, not 150 g.** Part 13 and the follower rows use it now:
+
+| Figure | With 150 g | With 27 g + 15 g carriage |
+| --- | --- | --- |
+| Cup droop at the front row (C4) | 0.182 mm | **0.088 mm** |
+| Beam tip over the pocket walls at a pick | 0.77 mm | **0.89 mm** |
+| Root block stiffness that still leaves 0.5 mm | 140 N m/rad | **60 N m/rad** |
+| Rows differ by (calibrated out) | 0.167 mm | **0.076 mm** |
+| Head and carriage hanging (C1) | 1.62 N | **0.41 N**: a 1.5 N touch is 3.7 times it, so a plain carriage would lift at every touch; the preload argument for Z1 is stronger |
+| Torque needed at speed | 3.4 N mm | **2.8 N mm** of 120 |
+| Head plus beam | 0.34 kg | **0.22 kg** |
+| Top guide force, NEMA 11, no track motor (C5) | 1.56 to 2.48 N; 1.41 with acceleration | **2.25 to 3.12 N; 2.21** |
+| **Follower load as built, with the track motor** | 1.93 to 3.14 N (ADR-0027, Amendment 2's table above) | **2.74 to 3.68 N**, always backward |
+| Follower: lip land needed / bedding-in | 0.43 / 0.08 mm | **0.50 / 0.15 mm**, over part 11's 0.1 target |
+
+The bedding-in is the one figure that gets worse. It happens once, before calibration (touch calibration follows it, as
+the table above says); the backstop tongue rides the same bedded lip, so its 0.2 mm gap stays except where it overhangs
+the roller's track at the two ends of travel, where **0.05 mm** is left. cad is asked to stand the tongue 0.3 mm off
+(one constant, `mast_cap.py BACKSTOP`); B-003's calliper on the rail's lip settles the land, `[assumed]` 0.35 mm.
+`lanes/mech/cover_check.py`'s 1.7 N (least follower load) stays on the safe side of 2.74.
 
 ## Amendment 4 (2026-12-05, T-0069): what holds a tray shut and says it is shut; where the lift's home switch sits
 
