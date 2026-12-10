@@ -8,10 +8,10 @@ What it is, in retriever_envelope.py's frame (x from the mast centre, + toward t
                      under the rear pocket row; placed by its envelope and dressed by cad/bought/__init__.py
   track_pinion       KHK SS1-20A (cad/bought/khk_ss1_20a.py) on the shaft, teeth z -65 to -55, hub above to -45;
                      meshes with the rack `_rack.py` draws on every base's trough floor (pitch line y 193)
-  track_motor_mount  printed (no P-number yet: T-0202 allocates): a 6 mm plate under the motor's face, the motor on
+  track_motor_mount  printed (no P-number yet: T-0202 allocates): an 8 mm plate under the motor's face, the motor on
                      four M3 screws from below in counterbores, a 25 mm hole round the pilot that the pinion passes
-                     through; and an arm from the plate back to the drop bracket's cap-side face (x 32.5), 14 mm deep,
-                     kept under the lift plate's lowest reach so the lift can come down past it
+                     through; and an arm from the plate back to the drop bracket's cap-side face (x 32.5), as deep,
+                     under the lift plate's lowest reach so the lift comes down past it
 
 Every place comes from lanes/mech/section_check.py block "T-0166" and T-0189 (through retriever_envelope.py as `S`);
 the rack from `_rack.py`. What this file adds is named below with its tag. `check()` proves: the pinion meshes with
@@ -44,14 +44,14 @@ PIN_TEETH_Z = (PIN_Z[0], PIN_Z[0] + S.PIN_FACE)  # -65 to -55
 GAP = S.GAP                               # 2.0 passing gap [assumed]
 
 # --- what this file adds [assumed design value] unless tagged -----------------------------------------------------
-PLATE_T = 6.0           # mm the plate under the motor's face: z -48 to -42
 HOLE_R = 12.5           # mm the hole round the pilot (22) and the pinion (22 across): 1.5 mm round the pinion's tips
 M3_CLEAR, M3_HEAD_D, M3_HEAD_H = 3.4, 6.5, 3.2   # mm clearance hole, counterbore for an M3 socket head (5.5 x 3 [assumed])
 ARM_X0 = R.PLATE / 2                      # 32.5: the drop bracket's cap-side face (the envelope; T-0248 draws the bracket)
 ARM_Y0 = R.CART["drop bracket"][2]        # 196.35: the drop bracket's front, so the arm lands on it over its whole width
-PLATE_Z0 = FACE_Z - PLATE_T               # -48
-ARM_Z0 = R.CART["track motor mount"][4]   # -56: the arm, 14 mm deep (retriever_envelope.py TM_MOUNT_DEPTH; section_check.py's worst case is 15 x 6)
+PLATE_T = FACE_Z - R.CART["track motor mount"][4]   # 8 mm, plate and arm alike (retriever_envelope.py TM_MOUNT_DEPTH): z -50 to -42
+ARM_Z0 = FACE_Z - PLATE_T                 # -50; the arm is 28.4 mm wide across the mesh's push (section_check.py's worst case is 15 x 6)
 MOT_Y = (AXIS_Y - SQ / 2, AXIS_Y + SQ / 2)   # 182.47 to 224.77
+PLATE_Z0 = ARM_Z0
 # Fixings to the drop bracket are not drawn: the bracket is an envelope until T-0248 draws the cart bridge (ADR-0016 C6).
 
 

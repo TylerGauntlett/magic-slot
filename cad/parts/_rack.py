@@ -6,12 +6,11 @@ Every figure comes from `lanes/mech/section_check.py` block "T-0166", read here,
 top is z = SHELL = 3, which is z_bin -67).
 
 What this file decides (T-0167 judgment calls):
-  * **Teeth are full size.** Tooth thickness at the pitch line is half the rack's own pitch (1.565 mm). Section_check
-    says the 0.45 mm of backlash is "drawn into the centre distance", but ICD-01 puts the pitch line at y 193 and the
-    pinion's axis at y 203, exactly one pitch radius: no backlash at all. Drawing the 0.45 into the teeth instead
-    would leave tips 0.39 mm wide, under one line of a 0.4 mm nozzle. So the rack is drawn to ICD-01 and the backlash
-    stays where section_check says, in the centre distance: **the motor's axis belongs at y 203.62**, not 203
-    (`AXIS_Y_FOR_BACKLASH`; the mount is a later piece of T-0167, and `mech` is told).
+  * **Teeth are full size.** Tooth thickness at the pitch line is half the rack's own pitch (1.565 mm). The 0.45 mm of
+    backlash is in the centre distance, as section_check.py has it: drawing it into the teeth instead would leave tips
+    0.39 mm wide, under one line of a 0.4 mm nozzle. ICD-01 section 6 puts the motor's axis at y 203.62 (T-0189), the
+    pitch line + the pitch radius + 0.62 mm; this file reads it as `S.TM_Y` and checks it gives that backlash. The
+    mount that holds the axis there is `track_motor_mount.py` (T-0190).
   * Pressure angle 20 degrees, addendum 1.0 m, dedendum 1.25 m: the standard basic rack of a module-1 spur gear
     [assumed: KHK's SS series is cut to the standard 20 degree rack; the page read gives module, teeth and sizes only].
   * The curb runs the full 216 mm and each end is the middle of a tooth gap, so two bases meet gap to gap.
@@ -53,7 +52,9 @@ ADDENDUM, DEDENDUM = 1.0 * MODULE, 1.25 * MODULE
 ROOT_Y = PITCH_Y - DEDENDUM           # 191.75
 THICKNESS = PITCH / 2                 # 1.565 mm at the pitch line: full size, no backlash in the teeth
 BACKLASH = S.BACKLASH_NOM             # 0.45 mm, in the centre distance
-AXIS_Y_FOR_BACKLASH = PITCH_Y + S.PIN_R + BACKLASH / (2 * math.tan(math.radians(PRESSURE_DEG)))   # 203.62
+AXIS_Y_FOR_BACKLASH = S.TM_Y          # 203.62: ICD-01 section 6, section_check.py (T-0189)
+assert abs(AXIS_Y_FOR_BACKLASH - (PITCH_Y + S.PIN_R + BACKLASH / (2 * math.tan(math.radians(PRESSURE_DEG))))) < 1e-9, \
+    "section_check.py's track motor axis does not give its own backlash on this rack"
 
 
 def tooth_half_width(y):

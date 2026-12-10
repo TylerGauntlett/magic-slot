@@ -105,7 +105,7 @@ CHAIN_W = 40.0        # mm room for the umbilical loop along the wall: two 20 mm
 PULLEY_D, SHAFT_D = 16.0, 5.0  # mm flange of a 20-tooth GT2 pulley [assumed, not looked up]; NEMA 17 shaft [assumed]
 FINGER = (34.0, 4.0)  # mm tray release finger: off the cup centre along the wall (ADR-0016), and its width [assumed]
 TAB_T0065 = 6.0       # mm the tray's rear push tab of T-0065 stood this far above the pocket walls (finding T-0065)
-TM_MOUNT_DEPTH = 14.0  # mm the track motor's mount below the motor's face: its arm to the drop bracket (T-0190)
+TM_MOUNT_DEPTH = 8.0   # mm the track motor's mount below the motor's face, plate and arm (T-0190): 4 mm over the rack's curb
 
 # --- derived ----------------------------------------------------------------------------------------------------
 COL_X = [B.PX / 2 + i * B.PX for i in range(NX_BINS * B.NX)]          # nine pocket columns
@@ -311,6 +311,7 @@ FLOORS = {            # the least clearance each envelope may have to anything p
     "z home switch": 1.0,     # a band part: over the rear row's walls as the beam is (T-0182)
     "mast umbilical": 1.0,    # ADR-0016 puts it at y 230 to 240, 1 mm from the back panel
 }
+FLOORS["track pinion"] = 0.25 * S.MODULE   # its tips over the rack's roots: the standard tip clearance (T-0190; 0.87 drawn)
 FLOORS["mast cap"] = 2.0                    # its top is 2.2 mm under the rail (section_check.py part 11): the rail may come down 1.9
 FLOOR_DEFAULT = S.GAP     # 2.0: everything else that passes something
 
@@ -356,6 +357,14 @@ def verify():
     top_rail, track_rail = rail(MAST_Y, NZ * H, -1), rail(TRACK_Y, TRACK_TOP - RAIL, 1)
     obstacles += [("top guide rail", "rail", top_rail, B._bb(top_rail)), ("track rail", "rail", track_rail, B._bb(track_rail))]
     runs_on = {"track wheels, front": "track rail", "track wheels, rear": "track rail"}   # wheels touch their rail by design
+    # The pinion meshes with the rack on every base's trough floor (T-0190): against a base it is checked with the band of
+    # the teeth (rack roots to tips) taken out; parts/track_motor_mount.py checks the mesh itself.
+    mesh_band = B.box(-1e4, 1e4, S.PITCH_LINE_Y - 1.25 * S.MODULE - 1e-3, S.RACK_TIP_Y + 1e-3, S.FLOOR_Z - 1.0, S.CURB_TOP + 1e-3)
+    bases = ("base", "base_pi", "base_board")
+    # The drawn end cap is still ADR-0016's 50 mm (`B.CAP`); ADR-0027 makes it 82 for the track drive's 107 mm overhang,
+    # and T-0191 draws it. Until then the track drive is checked against the cap only in 4f below, which keeps finding the
+    # conflict and holds the 82 mm by arithmetic.
+    cap_pieces = ("cap_base", "cap", "cap_top", "cap_lid")
 
     # 1. Zero overlap, with and without a held card, everywhere; and the smallest clearance of each envelope.
     closest = {}                                  # envelope name -> (clearance, where, piece)
@@ -370,7 +379,16 @@ def verify():
             for tag, piece, s, sb in obstacles:
                 if runs_on.get(name) == tag or not _near(bb, sb, NEAR):
                     continue
+                if name in TRACK_DRIVE and piece in cap_pieces and B.CAP < S.CAP_W_0027:
+                    continue
                 checked += 1
+                if name == "track pinion" and piece in bases:
+                    rest = body - mesh_band
+                    assert B._common(rest, s) < eps, f"{name} hits {tag} outside the rack's teeth ({where})"
+                    gap = rest.distance_to(s - mesh_band)
+                    if gap < closest.get(name, (1e9,))[0]:
+                        closest[name] = (gap, where + ", outside the teeth", tag)
+                    continue
                 if _near(bb, sb):
                     assert B._common(body, s) < eps, f"{name} hits {tag} ({where}{', card held' if card else ''})"
                 if where.startswith("down and up") and name != "beam band":
@@ -483,15 +501,21 @@ def verify():
     left = min(bx[0] for bx in list(CART.values()) + list(LIFT.values()))
     right = max(bx[1] for bx in list(CART.values()) + list(LIFT.values()))
     left_above_base = min(min(bx[0] for bx in LIFT.values()), min(bx[0] for n, bx in CART.items() if bx[5] > 0))
-    assert abs(-left - OVERHANG) < 1e-6 and right <= OVERHANG + 1e-6, "the drawn retriever is not 76.8 mm to the left and at most that to the right"
-    assert abs(right - (S.mot_xc + S.R11_SQ / 2)) < 1e-6, "the right overhang is not the NEMA 11's (ADR-0016 Amendment 3, C5: 62.7)"
+    assert abs(-left - OVERHANG) < 1e-6, "the drawn retriever is not 76.8 mm to the left"
+    assert abs(right - S.TM_X1) < 1e-6, "the right overhang is not the track motor's (ADR-0027 Amendment 1: 107)"
+    right_lift = max(bx[1] for bx in LIFT.values())
+    assert abs(right_lift - (S.mot_xc + S.R11_SQ / 2)) < 1e-6, "the lift's right overhang is not the NEMA 11's (ADR-0016 Amendment 3, C5: 62.7)"
     tower_need = -(X_WELL + left) + GAP + SHELL
     cap_need = X_LAST + right - NX_BINS * B.W + GAP + SHELL
-    assert tower_need <= B.TOWER + 1e-6 and cap_need <= B.CAP + 1e-6, "an end module is too narrow for the retriever"
+    assert tower_need <= B.TOWER + 1e-6, "the tower is too narrow for the retriever"
+    # ADR-0027's 82 mm cap holds the track drive at the hard stop (section_check.py: the striker 5 mm past the last column,
+    # the stop 2.5 mm past the trip, 0.5 mm to the cap's inner wall); the cap drawn now is checked in 4f.
+    assert S.cap_need_0027 <= S.CAP_W_0027 + 1e-6, "ADR-0027's end cap is too narrow for the track drive"
     out["overhang_mm"] = {"left, in the base (lift motor)": round(-left, 2), "left, above the base (umbilical, nut arm)": round(-left_above_base, 2),
-                          "right (reach motor, NEMA 11)": round(right, 2)}
+                          "right, in the base (track motor, ADR-0027)": round(right, 2), "right, on the lift (reach motor, NEMA 11)": round(right_lift, 2)}
     out["tower_width_mm"] = {"drawn": B.TOWER, "needed": round(tower_need, 1), "spare": round(B.TOWER - tower_need, 1)}
-    out["cap_width_mm"] = {"drawn": B.CAP, "needed": round(cap_need, 1), "spare": round(B.CAP - cap_need, 1)}
+    out["cap_width_mm"] = {"drawn": B.CAP, "needed at the last column": round(cap_need, 1),
+                           "ADR-0027 (to the hard stop)": S.CAP_W_0027, "needed to the hard stop": round(S.cap_need_0027, 1)}
     card_to_bin = -(X_WELL + CARD_W / 2 + PLACE_ERR)
     assert card_to_bin >= GAP, "a held card in the well is too close to the first bin"
     out["card_in_well_to_first_bin_mm"] = round(card_to_bin, 2)
@@ -527,6 +551,20 @@ def verify():
     import beam_root as reach_drive
     out["reach_drive"] = reach_drive.check()
 
+    # 4f. The track drive (T-0190): drawn inside its envelopes, meshing at the stated backlash, clear of the lift; and
+    #     against the end cap as drawn. While the cap is ADR-0016's 50 mm (T-0191 draws ADR-0027's 82), the motor and its
+    #     mount run into it at the last column: this file keeps finding that, so T-0191 must remove this check.
+    import track_motor_mount as TD
+    out["track_drive"] = TD.check()
+    if B.CAP < S.CAP_W_0027:
+        cap = [(tag, s) for tag, piece, s, _ in obstacles if piece in cap_pieces]
+        hits = sorted({f"{n} / {tag}" for n in TRACK_DRIVE for tag, s in cap if B._common(solid(_shift(CART[n], X_LAST)), s) > eps})
+        assert hits, "what-if 6: the track drive now clears the drawn 50 mm cap at the last column; T-0191 removes this check"
+        out["track_drive_into_the_50_mm_cap_at_the_last_column"] = hits
+    else:
+        for n in TRACK_DRIVE:
+            assert all(B._common(solid(_span(CART[n], X_WELL, X_LAST)), s) < eps for tag, piece, s, _ in obstacles if piece in cap_pieces)
+
     # 5. The envelope CI locks is one solid and fits the printer's limit like any part.
     part = build_envelope()
     size = part.bounding_box().size
@@ -554,7 +592,8 @@ def _checked_once():
     for path in (Path(__file__), Path(B.__file__), Path(PS.__file__), Path(P.__file__), Path(B.T.__file__), _SECTION,
                  _HERE / "mast_cap.py", _HERE.parent / "bought" / "mr52zz.py", _HERE.parent / "bought" / "dowel.py",
                  _HERE.parent / "bought" / "vslot2020.py", _HERE / "beam_root.py", _HERE / "pick_head.py",
-                 *[_HERE.parent / "bought" / f"{m}.py" for m in ("mgn7", "f623zz", "gt2_16t", "nema11")]):
+                 _HERE / "track_motor_mount.py", _HERE / "_rack.py",
+                 *[_HERE.parent / "bought" / f"{m}.py" for m in ("mgn7", "f623zz", "gt2_16t", "nema11", "nema17", "nema17_39", "khk_ss1_20a")]):
         digest.update(path.read_bytes())
     marker = Path(tempfile.gettempdir()) / f"magic-slot-retriever-{digest.hexdigest()[:20]}.verified"
     if not marker.exists():
