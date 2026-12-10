@@ -3,7 +3,7 @@ id: T-0183
 title: Draw what stands in the bases: deck, Pi shelf, mounts, the plug and cord holes, the X home channel and the camera cable slot
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0187]

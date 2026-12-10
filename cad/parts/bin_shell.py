@@ -891,14 +891,14 @@ DECK_WALL_Y = (83.0, 85.0)    # mm the wall that carries the deck's front edge, 
 DECK_X = (SHELL + FIT_RESERVE, W - SHELL - FIT_RESERVE)       # 15 to 201: deck and deck wall stop short of the joint reserve
 LOOP_LANES_Y = (85.0, TROUGH_Y0)  # mm the loop's notch through the facing side walls in front of the trough (y 85 to 128;
                                   # behind 128 the trough is open already) [assumed] ADR-0027 section 4
-LOOP_TOP = 21.0               # base frame: the notch's top is the deck's underside; the chain is 17 mm on the 3 mm floor
+LOOP_TOP = 21.0               # base frame: the notch's top is the deck's underside; the chain is 17 mm on the 3 mm floor [derived]
 PI_SHELF = (15.0, 110.0, 64.0, DECK_WALL_Y[0])   # x0, x1, y0, y1 in base 1 [T-0089 had y0 60: 64 leaves the regulator
                                                  # its 54.5 mm in front of it; the Pi's front holes are at y 73.5]
 PI_HOLES = [(21.0, 73.5), (79.0, 73.5), (21.0, 122.5), (79.0, 122.5)]   # bin x, y: the Pi 4's 58 x 49 holes 3.5 mm in from
                               # its SD-card end and its long edges, body x 17.5 to 102.5, y 70 to 126, rotation 0 (T-0089)
                               # [verified: the Pi's own pattern, finding T-0159]
 PI_STANDOFF = (6.0, 2.0, 2.2)  # mm boss diameter, height, pilot for an M2.5 thread-forming screw [assumed]
-SENSOR_C = (162.5, 107.5)     # bin x, y: the vacuum sensor's centre on base 1's deck (T-0089)
+SENSOR_C = (162.5, 107.5)     # bin x, y: the vacuum sensor's centre on base 1's deck [derived: T-0089]
 SENSOR_HOLES = 20.32          # mm a 1 x 1 in Qwiic board's corner holes, 0.1 in from each edge: two on a diagonal [assumed]
 SENSOR_BOSS = (5.0, 2.0, 2.2) # mm diameter, height, M2.5 pilot [assumed]
 REG_BODY = (50.0, 140.0, 7.0, 61.5)   # bin x0, x1, y0, y1: the 5 V regulator (Mean Well DDR-15G-5, 90 x 54.5 x 17.5 mm
@@ -907,27 +907,27 @@ REG_FEET = 2.0                # mm two rails it lies on: air under it (RK-11, T-
 REG_STOP = (3.0, 10.0, 0.3)   # mm a corner stop's arm, height, clearance to the case [assumed]
 LEVER_CELL = (12.2, 21.0, 8.0, 1.6)   # mm one WAGO 221-413's cell (width, depth, wall height) and the comb's wall
                               # [assumed: the 221 series' 20.2 mm length, 11.6 mm width read loosely from the ADR-0019 sheet]
-LEVER_RACKS = {"pi": (152.0, 30.0, 3, 0), "board": (238.0, 94.0, 3, 1)}   # bin x0, y0, cells, on the deck (1) or the floor (0)
+LEVER_RACKS = {"pi": (152.0, 30.0, 3, 0), "board": (238.0, 94.0, 3, 1)}   # bin x0, y0, cells, on the deck (1) or the floor (0) [assumed design value]
 BOARD_AT = (304.125, 10.0)    # bin x, y of the control board's corner at its POWER end and terminal edge: long side along x,
-                              # terminals and endstop sockets to the front, power toward the jack (T-0089 body box)
+                              # terminals and endstop sockets to the front, power toward the jack [derived: T-0089 body box]
 BOARD_HOLES = [(23.39, 67.03), (85.55, 67.23), (5.53, 32.05), (101.22, 2.56)]   # the four outer holes, from that corner
                               # [verified: ICD-02 section 7, the maker's SIZE drawing read in CI, T-0159]
 BOARD_UNDER = 7.0             # mm the board's underside above the PLA floor (RK-11, T-0089) [assumed least gap]
-TRAY_RECT = (302.0, 410.0, 8.0, 82.0)          # bin x0, x1, y0, y1 of the PETG board tray's plate
+TRAY_RECT = (302.0, 410.0, 8.0, 82.0)          # bin x0, x1, y0, y1 of the PETG board tray's plate [assumed design value]
 TRAY_T = 2.0                  # mm plate
 TRAY_STANDOFF = (7.0, 2.6)    # mm standoff diameter; pilot for an M3 thread-forming screw (as T-0144's frame) [assumed]
-TRAY_SCREWS = [(306.5, 70.0), (406.5, 70.0)]   # bin x, y: two M3 x 6 thread-forming screws hold the tray to the floor
+TRAY_SCREWS = [(306.5, 70.0), (406.5, 70.0)]   # bin x, y: two M3 x 6 thread-forming screws hold the tray to the floor [assumed]
 TRAY_SCREW = (3.4, 2.6, 2.5)  # mm clearance in the tray, pilot in the floor, pilot depth (0.5 mm of floor left) [assumed]
 PUMP_FEET = [(250.0, 13.5), (275.0, 13.5), (250.0, 69.5), (275.0, 69.5)]   # bin x, y: rubber feet under the pump's corners;
                               # the pump body x 245 to 280, y 6.5 to 76.5 [assumed, B-002 measures]
 FOOT_SEAT = (10.4, 14.0, 1.5) # mm collar inside and outside diameter, height: a 10 mm rubber foot stands in it [assumed]
-STRAPS = [((295.0, 335.0), (94.0, 116.0)), ((354.0, 391.0), (92.5, 117.5))]   # valve, tee bodies on base 2's deck (T-0089)
+STRAPS = [((295.0, 335.0), (94.0, 116.0)), ((354.0, 391.0), (92.5, 117.5))]   # valve, tee bodies on base 2's deck [derived: T-0089]
 STRAP_SLOT = (3.0, 12.0, 4.0)  # mm a cable-tie slot through the deck (x, y), its gap to the body [assumed]
 JACK = (30.0, 25.0, 10.0)     # tower base: y, z of the jack's barrel through the outer wall, hole diameter [assumed: the
                               # S-033 adapter's socket end, gripped by the wall; the body behind is 38 x 14 x 12, T-0089]
-JACK_BODY = (3.0, 41.0, 23.0, 37.0, 19.0, 31.0)   # tower frame x0, x1, y0, y1, z0, z1: bin (-117, -79, 23, 37, -51, -39)
-GROMMET = (52.0, 25.0, 8.0, 6.0)   # tower base: y, z, width, height of the Pi cord's slot (T-0089)
-KNOCKOUT = (72.0, 25.0, 16.0, 0.6)  # tower base: y, z, diameter, skin left at the outer face (ADR-0019 decision 5)
+JACK_BODY = (3.0, 41.0, 23.0, 37.0, 19.0, 31.0)   # tower frame x0, x1, y0, y1, z0, z1: bin (-117, -79, 23, 37, -51, -39) [derived: T-0089]
+GROMMET = (52.0, 25.0, 8.0, 6.0)   # tower base: y, z, width, height of the Pi cord's slot [assumed] T-0089
+KNOCKOUT = (72.0, 25.0, 16.0, 0.6)  # tower base: y, z, diameter, skin left at the outer face (ADR-0019 decision 5); place [assumed]
 FUSE = (55.0, 95.0, 14.0, 30.0, 10.0, 2.0)   # tower frame x0, x1, y0, y1 between the cheeks, cheek height, cheek wall:
                               # Del City 78325 inline holder lying in a cradle [assumed size 40 x 16 x 12; ADR-0019 decision 1]
 XHOME = (3.0, 6.0, 2.0, 185.5)   # tower frame: the X home pair's groove in the floor, x 3 to 6 (bin -117 to -114), 2 mm deep
