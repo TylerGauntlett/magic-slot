@@ -97,3 +97,87 @@ def test_page_marks_the_tightest_move(tmp_path):
     assert got["tightest"]["frame"] == 1 and got["interferences"] == 0
     assert build.clearance(tmp_path / "missing.json") is None
     assert "TIGHT.frame" in (ROOT / "demo" / "template.html").read_text()
+
+
+# ---- T-0148: a failed after build still gets a comment; the handover is bounded ------------------------------------------
+def test_a_failed_after_build_still_gets_a_comment(tmp_path):
+    edit = lambda s: s.replace("CARD_CLEARANCE_MM = 2.0 ", "CARD_CLEARANCE_MM = 1.5 ", 1)
+    a, b = tree(tmp_path, "a", TRACE, COLLIDE), tree(tmp_path, "b", TRACE, COLLIDE, edit)
+    (b.dist / "trace.json").unlink()                                   # the after build made nothing
+    args = SimpleNamespace(before_root=a.root, after_root=b.root, before_dist=a.dist, after_dist=b.dist,
+                           before_collide=None, after_collide=None, before_sha="aaaaaaa", after_sha="bbbbbbb",
+                           pictures=None, pictures_url=None, after_failed="cad: failure, build: skipped")
+    md, res = diff.report(args)
+    assert res == {"changed": True, "what": ["build failed", "shared numbers"]}
+    assert "failed** (cad: failure, build: skipped)" in md and "| `CARD_CLEARANCE_MM` | `2.0` | `1.5` |" in md
+    (b.root / "simulation" / "twin" / "params.py").write_text("raise ValueError('broken on purpose')\n")
+    md, res = diff.report(args)
+    assert res["what"] == ["build failed"] and "does not load: `ValueError: broken on purpose`" in md
+
+
+PNG = diff.PNG_MAGIC + b"\0" * 100
+
+
+def handover(tmp: Path, md: str = "### hi", changed=True, extra: dict | None = None) -> Path:
+    h = tmp / "handover"
+    (h / "shots" / "before").mkdir(parents=True)
+    (h / "shots" / "after").mkdir(parents=True)
+    (h / "diff.md").write_text(md)
+    (h / "diff.json").write_text(json.dumps({"changed": changed, "what": ["x"]}))
+    for side in ("before", "after"):
+        for name, _ in diff.PICTURES:
+            (h / "shots" / side / name).write_bytes(PNG)
+    for rel, data in (extra or {}).items():
+        (h / rel).parent.mkdir(parents=True, exist_ok=True)
+        (h / rel).write_bytes(data)
+    return h
+
+
+def test_handover_keeps_the_fixed_names_only(tmp_path):
+    h = handover(tmp_path, extra={"shots/after/evil.png": PNG, "shots/other/preview-xray.png": PNG, "run.sh": b"echo"})
+    got = diff.bound_handover(h, tmp_path / "out")
+    assert got["changed"] is True and got["pictures"] == 4
+    assert got["ignored"] == ["run.sh", "shots/after/evil.png", "shots/other/preview-xray.png"]
+    assert sorted(p.name for p in (tmp_path / "out" / "after").iterdir()) == sorted(n for n, _ in diff.PICTURES)
+    assert json.loads((tmp_path / "out" / "diff.json").read_text()) == {"changed": True}
+
+
+def test_handover_text_is_marked_capped_and_cannot_ping(tmp_path):
+    md = diff.MARKER + "\n@tylergauntlett look " + "x" * (diff.COMMENT_MAX_CHARS + 500)
+    diff.bound_handover(handover(tmp_path, md), tmp_path / "out")
+    body = (tmp_path / "out" / "diff.md").read_text()
+    assert body.startswith(diff.MARKER + "\n" + diff.UNTRUSTED_NOTE) and body.count(diff.MARKER) == 1
+    assert "@tylergauntlett" not in body and "@​tylergauntlett" in body
+    assert len(body) < diff.COMMENT_MAX_CHARS + 1000 and "cut at 60,000 characters" in body
+
+
+def test_handover_refuses_out_of_bounds(tmp_path):
+    import pytest
+    cases = {
+        "big picture": {"shots/after/preview-xray.png": diff.PNG_MAGIC + b"\0" * diff.PICTURE_MAX_BYTES},
+        "not a png": {"shots/before/preview-closed.png": b"<html>"},
+    }
+    for i, (why, extra) in enumerate(cases.items()):
+        with pytest.raises(diff.HandoverError):
+            diff.bound_handover(handover(tmp_path / str(i), extra=extra), tmp_path / str(i) / "out")
+    with pytest.raises(diff.HandoverError, match="true or false"):
+        diff.bound_handover(handover(tmp_path / "s", changed="yes"), tmp_path / "s" / "out")
+    h = handover(tmp_path / "l")
+    (h / "shots" / "after" / "preview-closed.png").unlink()
+    (h / "shots" / "after" / "preview-closed.png").symlink_to("/etc/passwd")
+    with pytest.raises(diff.HandoverError, match="regular file"):
+        diff.bound_handover(h, tmp_path / "l" / "out")
+    budget = [150]                                                     # the total cap, on a small scale
+    (tmp_path / "t").mkdir()
+    for name, _ in diff.PICTURES:
+        (tmp_path / "t" / name).write_bytes(PNG)
+    with pytest.raises(diff.HandoverError, match="past"):
+        diff.bound_pictures(tmp_path / "t", tmp_path / "t" / "out", budget)
+
+
+def test_handover_cli_exit_codes(tmp_path):
+    assert diff.main(["--handover", str(handover(tmp_path)), "--out", str(tmp_path / "out")]) == 0
+    bad = handover(tmp_path / "b", extra={"shots/before/preview-closed.png": b"nope"})
+    assert diff.main(["--handover", str(bad), "--out", str(tmp_path / "b" / "out")]) == 3
+    assert diff.main(["--bound-pictures", str(tmp_path / "handover" / "shots" / "after"), "--out", str(tmp_path / "m")]) == 0
+    assert diff.main(["--bound-pictures", str(tmp_path / "nothing"), "--out", str(tmp_path / "m2")]) == 3
