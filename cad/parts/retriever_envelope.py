@@ -105,6 +105,7 @@ CHAIN_W = 40.0        # mm room for the umbilical loop along the wall: two 20 mm
 PULLEY_D, SHAFT_D = 16.0, 5.0  # mm flange of a 20-tooth GT2 pulley [assumed, not looked up]; NEMA 17 shaft [assumed]
 FINGER = (34.0, 4.0)  # mm tray release finger: off the cup centre along the wall (ADR-0016), and its width [assumed]
 TAB_T0065 = 6.0       # mm the tray's rear push tab of T-0065 stood this far above the pocket walls (finding T-0065)
+TM_MOUNT_DEPTH = 14.0  # mm the track motor's mount below the motor's face: its arm to the drop bracket (T-0190)
 
 # --- derived ----------------------------------------------------------------------------------------------------
 COL_X = [B.PX / 2 + i * B.PX for i in range(NX_BINS * B.NX)]          # nine pocket columns
@@ -140,7 +141,14 @@ CART = {
     "lift screw":           (SCREW_X - SCREW_D / 2, SCREW_X + SCREW_D / 2, sum(CORR_Y) / 2 - SCREW_D / 2, sum(CORR_Y) / 2 + SCREW_D / 2, SCREW_Z0, SCREW_Z1),
     "mast":                 (-RAIL / 2, RAIL / 2, MAST_Y - RAIL / 2, MAST_Y + RAIL / 2, MAST_Z0, MAST_Z1),
     "mast umbilical":       (SCREW_X - CHAIN_W / 2, SCREW_X + CHAIN_W / 2, *CHAIN_Y, MAST_Z0 + MOTOR_LEN + COUPLER_L, PASS_Z1),
+    # The track drive riding the cart (ADR-0027 Amendment 1, ICD-01 section 6; drawn by parts/track_motor_mount.py, T-0190):
+    # the 17HS15-1504S1 shaft down under the rear pocket row, beyond the reach motor on the cap side; the pinion on its
+    # shaft, meshing with the rack on the trough floor; the printed mount from the drop bracket's cap-side face.
+    "track motor":          (S.TM_X0, S.TM_X1, S.TM_Y - MOTOR_SQ / 2, S.TM_Y + MOTOR_SQ / 2, S.TM_FACE_Z, S.TM_TOP_Z),
+    "track pinion":         (S.TM_XC - S.PIN_OD / 2, S.TM_XC + S.PIN_OD / 2, S.TM_Y - S.PIN_OD / 2, S.TM_Y + S.PIN_OD / 2, S.TM_TIP_Z, S.TM_FACE_Z),
+    "track motor mount":    (PLATE / 2, S.TM_X1, S.TM_Y - MOTOR_SQ / 2, S.TM_Y + MOTOR_SQ / 2, S.TM_FACE_Z - TM_MOUNT_DEPTH, S.TM_FACE_Z),
 }
+TRACK_DRIVE = ("track motor", "track pinion", "track motor mount")
 # What rides the top guide rail (ADR-0016 Amendment 2, B2 and B5): a printed cap on the column's top (parts/mast_cap.py)
 # and, standing on it, a roller of two MR52ZZ bearings on a pin, beside a backstop tongue. "top follower" is the part in
 # the rail's bottom slot: it touches the slot's rear lip (y = 232) by design and nothing else. The drawn cap, pin and
