@@ -1923,3 +1923,151 @@ def test_every_transition_the_model_takes_is_in_the_document_and_the_reverse():
     assert len(cited) > 25
     for name in cited:                                            # every test the document cites exists
         assert f"def {name}(" in known, name
+
+
+# ---- the count after a firmware restart (T-0233; ICD-03 section 1 "The measured wall", T-0223) -----------------------
+
+SHUTDOWN = "Shutdown: Lost communication with MCU 'mcu'"           # Klipper's text (ICD-03 section 3 c); classified `other`
+
+
+def holds_the_starter(twin):
+    """Make the twin do what machine.cfg does since T-0223 and the twin does not yet (sim, proposed): until a
+    `MEASURE_WALL` has counted the wall since the firmware started, a pocket beyond the two-column starter is refused.
+    A power loss or a shutdown restarts the firmware, which forgets the count. Returns the log of what was sent."""
+    starter = set(wall.column_pockets(0)) | set(wall.column_pockets(1))
+    real_goto, real_measure, real_loss = twin.goto_pocket, twin.measure_wall, twin.power_loss
+    fw = {"counted": False, "log": []}
+
+    def goto_pocket(pocket):
+        fw["log"].append(("goto_pocket", pocket))
+        if pocket not in starter and not fw["counted"]:
+            raise MotionError("E_UNKNOWN_POCKET beyond the starter: the wall is not measured, MEASURE_WALL first")
+        return real_goto(pocket)
+
+    def measure_wall():
+        fw["log"].append(("measure_wall", None))
+        travel = real_measure()
+        fw["counted"] = travel is not None
+        return travel
+
+    def power_loss():
+        fw["log"].append(("power_loss", None))
+        fw["counted"] = False
+        real_loss()
+
+    twin.goto_pocket, twin.measure_wall, twin.power_loss = goto_pocket, measure_wall, power_loss
+    return fw
+
+
+def counted_before_beyond(fw):
+    """Since the last power loss, `MEASURE_WALL` came before any move to a pocket beyond the starter."""
+    starter = set(wall.column_pockets(0)) | set(wall.column_pockets(1))
+    after = fw["log"][max(i for i, e in enumerate(fw["log"]) if e[0] == "power_loss"):]
+    first_far = next((i for i, (c, p) in enumerate(after) if c == "goto_pocket" and p not in starter), None)
+    first_count = next((i for i, (c, _) in enumerate(after) if c == "measure_wall"), None)
+    return first_far is None or (first_count is not None and first_count < first_far)
+
+
+def shutdown_at(m, twin, point):
+    """In the cycle, at `point`: mains goes with the head between pockets, and Klipper answers with its shutdown text
+    (as `simulation/e2e/harness.shutdown_in_transit`). The service carries on running: it recovers inside the cycle."""
+    def hook(name):
+        if name == point:
+            m.hook = lambda name: None
+            cut_power(twin, "corridor")
+            raise MotionError(None, SHUTDOWN)
+    m.hook = hook
+
+
+FAR, FAR2 = 31, 34              # column 2, top level: beyond the starter (wall.column_pockets(2))
+
+
+@pytest.mark.parametrize("columns", [3, 4])
+def test_a_firmware_restart_recovered_in_a_cycle_counts_the_wall_before_any_pocket_beyond_the_starter(columns):
+    twin, m, w, feed = by_column(columns, ["a", "b", "c"])
+    fw = holds_the_starter(twin)
+    m.must_home = True                                            # the wrapper's firmware starts uncounted: count again
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    shutdown_at(m, twin, "carrying")
+    with pytest.raises(Stop) as stop:
+        m.transfer(FAR, FAR2)                                     # the card falls in the corridor: a loose card
+    assert stop.value.kind == "fault" and m.state == "LOOSE", m.trace[-4:]
+    assert counted_before_beyond(fw) and ("measure_wall", None) in fw["log"][-6:]
+    assert m.wall_known and m.fault is None
+    m.loose_resolved()
+    m.tray_opened(feed)                                           # the person puts it back on the feed pile
+    twin.load(feed, [twin.lost.pop().printing])
+    m.tray_closed(feed)
+    m.intake(FAR2)
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set() and twin.count() == 3
+
+
+def test_a_firmware_restart_with_nothing_in_flight_counts_before_the_next_cycle():
+    twin, m, w, feed = by_column(3, ["a", "b", "c"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    goto = twin.goto_pocket
+    def shut(pocket):                                             # on the way to the source, nothing gripped yet
+        twin.goto_pocket = goto
+        cut_power(twin, "corridor")
+        raise MotionError(None, SHUTDOWN)
+    twin.goto_pocket = shut
+    with pytest.raises(Stop):
+        m.transfer(FAR, FAR2)
+    assert m.trace[-1] == ("RECOVER", "nothing_in_flight", "IDLE") and not m.wall_known   # HOME only: no pocket visited
+    m.transfer(FAR, FAR2)                                         # the next cycle counts first (section 11)
+    assert counted_before_beyond(fw) and m.wall_known and catalog.diff(twin, m.db) == {}
+
+
+def test_a_service_and_firmware_restart_with_a_journal_beyond_the_starter_counts_before_its_touches():
+    twin, m, w, feed = by_column(4, ["a", "b"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    cut_at(m, twin, "lifted", "corridor")
+    with pytest.raises(PowerCut):
+        m.transfer(FAR, FAR2)
+    m2 = Machine(twin, m.db)                                      # power returns: both start again; the journal is found
+    assert m2.state == "LOOSE" and counted_before_beyond(fw)
+    assert [c for c, _ in fw["log"]].count("measure_wall") == 2   # once in recovery, not again after it
+    m2.loose_resolved()
+    assert m2.state == "IDLE" and catalog.diff(twin, m2.db) == {}
+
+
+def test_a_wall_that_cannot_be_counted_after_a_restart_ends_in_fault_with_the_journal_kept():
+    twin, m, w, feed = by_column(3, ["a", "b"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    shutdown_at(m, twin, "carrying")
+    twin.wall_closed = False                                      # the cap knocked off in the dark: no trip
+    with pytest.raises(Stop):
+        m.transfer(FAR, FAR2)
+    assert m.state == "FAULT" and m.fault == "wall_count" and m.wall_error and m._inflight() is not None
+    assert m.trace[-1] == ("RECOVER", "wall_count", "FAULT") and counted_before_beyond(fw)
+    twin.wall_closed = True                                       # a person puts the cap back and says so
+    m.fault_cleared()
+    assert m.state == "LOOSE" and m.wall_known and counted_before_beyond(fw)
+    m.loose_resolved()
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_a_journal_pocket_whose_column_came_off_in_the_dark_ends_in_fault():
+    twin, m, w, feed = by_column(3, ["a", "b"])
+    holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(A), m.intake(A)
+    cut_at(m, twin, "carrying", "corridor")
+    with pytest.raises(PowerCut):
+        m.transfer(A, FAR)
+    twin.x_mm = 0.0                                               # the power is off: someone pushes the cart into the
+    twin.remove_column()                                          # tower and takes column 2 away
+    m2 = Machine(twin, m.db)
+    assert m2.state == "FAULT" and m2.fault == "wall_count" and f"Pocket {FAR}" in m2.wall_error
+    assert m2._inflight() is not None and wall.states(m2.db)[2] == "absent"

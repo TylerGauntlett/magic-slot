@@ -129,6 +129,11 @@ def passes_cancel_on(method):
     return entry
 
 
+class WallUncounted(Exception):
+    """Recovery needed the wall's count and could not have it (the firmware found no count, a count the service cannot use, or a
+    journal pocket in a column no longer usable): `FAULT` (`wall_count`), journal kept (T-0233)."""
+
+
 class Machine:
     def __init__(self, twin, db=None, calibrate=None):
         self.twin = motion.Link(twin)                            # no answer to a command is a LinkError, never a raw exception (T-0149)
@@ -324,8 +329,8 @@ class Machine:
                 self._recover()
             except Stop:                                         # a jam or a loose card while finishing the cycle: the
                 pass                                             # state says so, and there is no caller to tell
-            if self.state == "IDLE":                             # the wall may have changed while the service was off
-                self.count_wall()
+            if self.state == "IDLE" and not self.wall_known:     # the wall may have changed while the service was off;
+                self.count_wall()                                # recovery counted already if it moved to a pocket
         else:
             try:
                 self._home()
@@ -345,25 +350,49 @@ class Machine:
         """Pockets whose column is `absent` or `uncalibrated` (ICD-05 3.10): no cycle of any kind starts there."""
         return {r[0] for r in self.db.execute("SELECT pocket_id FROM pocket_state WHERE state IN ('absent', 'uncalibrated')")}
 
-    def _count_wall(self, job_id=None) -> None:
-        """In `WALL`, homed: `MEASURE_WALL`, the count, and the catalog brought into line (`wall.reconcile`). Ends in
-        `IDLE` (`wall_counted`) or `FAULT` (`wall_count`, or the cause of no answer)."""
+    def _measure_wall(self, job_id=None) -> None:
+        """Homed: `MEASURE_WALL`, the count, and the catalog brought into line (`wall.reconcile`). Changes no state.
+        A count the firmware refused or the service cannot use raises `WallUncounted` (the plain message kept in
+        `wall_error`); no answer raises the `LinkError` as it is."""
         try:
             travel = self.twin.measure_wall()
             n = wall.columns_from_travel(travel)
             self.wall_notice = wall.reconcile(self.db, n, travel, job_id)
-        except motion.LinkError as err:
-            self._no_answer(err)
-            return
+        except motion.LinkError:
+            raise
         except (MotionError, wall.WallError) as err:            # the firmware found no count (T-0169), any refusal, or a count it cannot use
             self.wall_error, self.wall_known = motion.text(err), False
-            self._fault("wall_count")
-            return
+            raise WallUncounted(self.wall_error) from err
         for c in self.wall_notice["added"]:                      # a new column's floors: the drawing's until calibrated
             for pocket in set(wall.column_pockets(c)) - set(self.floors.z):
                 self.floors.set(pocket, motion.nominal_floor_z(wall.level_of(pocket), False))
         self.wall_travel, self.wall_known, self.wall_error = travel, True, None
+
+    def _count_wall(self, job_id=None) -> None:
+        """In `WALL`, homed: `_measure_wall`. Ends in `IDLE` (`wall_counted`) or `FAULT` (`wall_count`, or the cause of
+        no answer)."""
+        try:
+            self._measure_wall(job_id)
+        except motion.LinkError as err:
+            self._no_answer(err)
+            return
+        except WallUncounted:
+            self._fault("wall_count")
+            return
         self._go("IDLE", "wall_counted")
+
+    def _wall_before_move(self, pockets=()) -> None:
+        """Recovery, homed, about to move to a pocket: count first if the count was forgotten (a firmware restart,
+        T-0233), since the firmware holds an unmeasured wall to the starter (ICD-03 section 1, T-0223). Raises
+        `WallUncounted` if it cannot be counted, or if one of `pockets` is now in a column that is `absent` or
+        `uncalibrated` (the wall changed while the power was off): either way a person must look."""
+        if not self.wall_known:
+            self._measure_wall()
+        gone = sorted(p for p in pockets if p is not None and p in self.unusable)
+        if gone:
+            self.wall_error = (f"Pocket {gone[0]} is in a column that is not on the wall or not calibrated since the "
+                               "power came back, and a card was on its way there: put the column back, or empty it")
+            raise WallUncounted(self.wall_error)
 
     @passes_cancel_on
     def count_wall(self, job_id=None) -> dict | None:
@@ -1037,7 +1066,13 @@ class Machine:
             expect = base if at_dst else j["src_h0"] - T
         self._clear_journal()
         try:
+            if not self.wall_known:                               # JAMMED found after a firmware restart (T-0233)
+                self._ready()
+                self._wall_before_move()
             measured = self._probe(pocket)
+        except WallUncounted:                                     # no count, as at start-up; the catalog is already written
+            self._fault("wall_count")
+            return
         except MotionError as err:                                # the catalog is already written; the pocket stays suspect
             self._go("RECOVER", "motion_error")
             self._recover(err=err)
@@ -1109,6 +1144,9 @@ class Machine:
             except motion.HomeFailed:                             # Klipper switched the motors off: a person must look
                 self._fault("home_failed")
                 return None
+            except WallUncounted:                                 # no count, as at start-up; the journal is kept (T-0233)
+                self._fault("wall_count")
+                return None
             except MotionError as again:                          # from a probe, or from the cycle being finished
                 err, errors = again, errors + 1
                 if motion.classify(again) != "link":              # no answer goes straight to FAULT (top of the loop)
@@ -1118,6 +1156,8 @@ class Machine:
 
     def _recover_steps(self, choose_dst, kind: str | None) -> dict | None:
         t, j = self.twin, self._inflight()
+        if kind == "other" and not t.homed:                       # a firmware shutdown or restart: Klipper started again
+            self.wall_known = False                               # from machine.cfg and forgot the count (T-0223, T-0233)
         if kind == "home_failed":
             raise motion.HomeFailed(MotionError(None, "HOME"))
         if kind in motion.SWITCH_FAILED:                          # no EXPECT was sent, so the switch has failed (ICD-03 3 b)
@@ -1137,6 +1177,8 @@ class Machine:
         src, dst, h0 = j["src"], j["dst"], j["src_h0"]
         if (t.homed or self.must_home) and t.vacuum_ok():         # the firmware is up and the card is still on the cup
             self._ready()                                         # HOME after a probe error; the card stays on the cup
+            # No count here: the pump is on (MEASURE_WALL refuses a held card), and a card still held means the firmware
+            # did not restart, so it still has its count even when this service has just started (T-0233).
             t.lift()
             if j["phase"] == "picking":
                 self._set_height(src, h0 - T)
@@ -1145,6 +1187,7 @@ class Machine:
             return self._deliver(ctx)
         t.release()                                               # pump and valve are off anyway; make the outputs agree
         self._home()
+        self._wall_before_move([src, dst])                        # the touches below may be beyond the starter (T-0233)
         near = lambda a, b: b is not None and abs(a - b) <= MISMATCH_MM
         at_src = self._probe(src)
         if at_src > self._mouth(src):                                  # it fell back onto its own pocket and lodged
