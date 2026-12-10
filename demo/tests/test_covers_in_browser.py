@@ -59,11 +59,14 @@ def set_k(o, cid, k):
     o.page.evaluate("([id, k]) => { coverK[id] = k; applyPose(pose); }", [cid, k])
 
 
-def test_there_are_eight_covers_held_by_32_magnets(built, open_page):  # noqa: F811
+def test_every_cover_is_played_and_held_by_its_magnets(built, open_page):  # noqa: F811
+    """Today eight covers and 32 magnets (cad finding T-0124); the count follows the manifest, so a cad change that
+    cuts the lids into more pieces (T-0188) changes the page without touching this test."""
     o = open_page(built)
-    assert o.page.evaluate("COVERS.length") == 8 == len(covers())
+    n = len(covers())
+    assert n >= 8 and o.page.evaluate("COVERS.length") == n
     cf = manifest()["cover_fixing"]
-    assert (cf["covers"], cf["magnets"], cf["magnet_mm"], cf["pairs_per_cover"]) == (8, 32, [6.0, 3.0], 2)
+    assert (cf["covers"], cf["magnets"], cf["magnet_mm"], cf["pairs_per_cover"]) == (n, 4 * n, [6.0, 3.0], 2)
     for c in covers():
         assert sum(1 for i in manifest()["instances"] if i.get("seated_in") == c["id"]) == 2, c["id"]
         assert c["comes_off"]["take_off_n"] < cf["max_take_off_n"], c["id"]
@@ -112,14 +115,14 @@ def test_each_cover_goes_where_cads_path_puts_it(built, open_page, which):  # no
 
 
 def test_the_control_takes_each_off_and_puts_it_back(built, open_page):  # noqa: F811
-    """`Covers off` walks all eight covers in turn: each is off (and only it) while its turn holds, back on after; the
+    """`Covers off` walks every cover in turn: each is off (and only it) while its turn holds, back on after; the
     key names what holds them, with tags; the button stops it and nothing is left off."""
     o = open_page(built)
     at_rest(o)
     o.page.click("#coversBtn")
     assert o.page.is_visible("#coverkey")
-    key = o.page.inner_text("#coverkey")
-    assert "32 magnets" in key and "6 × 3 mm" in key and "[verified:" in key and "[assumed]" in key and " N " in key
+    key, cf = o.page.inner_text("#coverkey"), manifest()["cover_fixing"]
+    assert f"{cf['magnets']} magnets" in key and "6 × 3 mm" in key and "[verified:" in key and "[assumed]" in key and " N " in key
     # Step the control by hand, with made-up times, so the test does not wait the real 30 s.
     seen = o.page.evaluate("""() => {
       const seen = [], s = speed();
