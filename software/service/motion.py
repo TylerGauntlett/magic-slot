@@ -22,6 +22,10 @@ Three things the state machine (`pickplace.py`) needs from ICD-03 and must not g
 5. **When the firmware has shut down** (ICD-03 section 3 c; T-0184). The state (`/printer/info`: `ready`, `startup`,
    `error`, `shutdown`) is read through the link like `homed`, and so are Moonraker's `firmware_restart` and
    `emergency_stop`: a call to any of them that gets no answer is a `LinkError` (`link_lost`), never a raw exception.
+6. **Whether the firmware still has the wall's count** (ICD-03 section 2 `_CC.wall_columns`; T-0235). It reads 0 after
+   any firmware restart (a power loss, `Lost communication with MCU`, `firmware_restart`, however the service heard of
+   it) and after the cover loop opens; the service reads it before every cycle and before recovery's touches, and
+   forgets its own count when it reads 0. Read through the link like `homed`.
 
 `test_icd03.py` holds `ERROR_NAMES` equal to section 3 (a) and every phrase in `KLIPPER_PHRASES` to a row of 3 (b).
 The twin (`simulation/twin`) stands in for Moonraker: its `MotionError` text carries the `E_` name as the firmware's
@@ -37,7 +41,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "simulation" / "twin"))
 
 import params as P  # noqa: E402
-from twin import COMMANDS, MotionError  # noqa: E402
+from twin import COMMANDS, MotionError, Twin  # noqa: E402
 
 # ICD-03 section 3 (a): every name a named command refuses with. Nothing moved; the pump is as it was.
 ERROR_NAMES = ("E_NOT_HOMED", "E_HEAD_DOWN", "E_NOT_AT_POCKET", "E_UNKNOWN_POCKET", "E_CARD_HELD",
@@ -94,11 +98,11 @@ class Cancelled(LinkError):
 
 
 # What the service asks Moonraker for (ICD-03 sections 1 and 2): every firmware command (the twin's list, which
-# test_icd.py holds to section 1), the three status reads, `toolhead.homed_axes`, `_CC.touch_z` and the firmware state
-# (`/printer/info`), and Moonraker's two endpoints for a shutdown (section 3 c): `POST /printer/firmware_restart` and
+# test_icd.py holds to section 1), the four status reads, `toolhead.homed_axes`, `_CC.touch_z`, `_CC.wall_columns`
+# (T-0235) and the firmware state (`/printer/info`), and Moonraker's two endpoints for a shutdown (section 3 c): `POST /printer/firmware_restart` and
 # `POST /printer/emergency_stop` (T-0184).
 COMMANDS_LINKED = frozenset(COMMANDS)
-READS_LINKED = frozenset({"homed", "last_probe_z", "state"})
+READS_LINKED = frozenset({"homed", "last_probe_z", "state", "wall_columns"})
 ENDPOINTS_LINKED = frozenset({"firmware_restart", "emergency_stop"})
 # What the service reads from the Pi itself, not through the firmware (ICD-03 section 2, ICD-02 section 3; ICD-06).
 SENSORS = frozenset({"vacuum_ok", "tray_seated", "visible_printing"})
@@ -108,6 +112,27 @@ LINKED = COMMANDS_LINKED | READS_LINKED | ENDPOINTS_LINKED | SENSORS
 # there (after a restart), `error` and `shutdown` need `firmware_restart` (section 3 c).
 READY = "ready"
 FIRMWARE_STATES = ("ready", "startup", "error", "shutdown")
+
+
+# ---- a stand-in for `_CC.wall_columns` until the twin serves it (sim, proposed in finding T-0235) ----------------------
+
+FORGETS_THE_COUNT = ("power_loss", "firmware_restart", "wall_changed")   # twin events after which Klipper reads 0
+
+
+def _twin_wall_columns(twin) -> int:
+    """What `_CC.wall_columns` would read on the twin (ICD-03 section 2): the count from the last `measure_wall` if
+    nothing has restarted the firmware or changed the wall since, else 0. Read from the twin's own event log, so the twin
+    itself is not changed; a twin that serves `wall_columns` itself replaces this (the `hasattr` below)."""
+    for kind, _, _ in reversed(twin.events):
+        if kind in FORGETS_THE_COUNT:
+            return 0
+        if kind == "measure_wall":
+            return P.columns_from_travel(twin.wall_travel_mm) if twin.wall_travel_mm is not None else 0
+    return 0
+
+
+if not hasattr(Twin, "wall_columns"):
+    Twin.wall_columns = property(_twin_wall_columns)
 
 
 class NotReady(MotionError):
