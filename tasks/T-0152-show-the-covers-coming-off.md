@@ -9,7 +9,7 @@ model: opus
 depends_on: [T-0151]
 needs: none
 outputs: [demo/, lanes/demo/findings/T-0152.md]
-claimed_by: R-20261210-1649-worker-T-0152
+claimed_by: R-20261210-2259-worker-T-0152
 ---
 
 ## Goal
