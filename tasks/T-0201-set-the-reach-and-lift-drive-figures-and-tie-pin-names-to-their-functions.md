@@ -3,13 +3,13 @@ id: T-0201
 title: Set the reach's rotation distance and the lift's current as one number, and tie each pin name to its function
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0169]
 needs: none
 outputs: [simulation/klipper/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0201.md]
-claimed_by:
+claimed_by: R-20261210-2115-worker-T-0201
 ---
 
 ## Goal
