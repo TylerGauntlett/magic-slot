@@ -15,8 +15,9 @@ A stream is plain G-code with two kinds of extra line, both from `config/sim-rep
 * `_SIM_STEP N=<n> TWIN=<answer>`: before each command, its number and what the twin answered (`ok` or an `E_` name).
   replay.py checks Klipper's answer against it. A command whose answer Klipper cannot check is not sent (see below).
 * `_SIM_WALL` (T-0170): batch mode has no wall-end switch, so a `MEASURE_WALL` the twin carried out cannot be replayed:
-  its search would run every window and end `E_WALL_COUNT no trip`, and after that full search batch-mode Klipper
-  stops reading the stream about 95 steps later, with no error logged (exit 255; seen in this run, cause not found).
+  its search would run every window and end `E_WALL_COUNT no trip`, a refusal where the twin carried it out. (Batch
+  mode also used to stop a few dozen lines after that refusal, exit 255: Klipper requests `error_exit` on any command
+  error when its input is a file. The replay now switches that off; T-0195, replay.py `GO_ON`.)
   It is written as `; not sent`, and `_SIM_WALL` sets `wall_columns` and `wall_travel` from the twin's trip, checked
   with machine.cfg's own count. The service sends it straight after `HOME`, so the head is already in the well.
   `MEASURE_WALL` itself runs in `refuse.gcode` (run.sh) and `test_macros.py` (T-0169).

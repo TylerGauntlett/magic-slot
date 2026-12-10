@@ -165,3 +165,17 @@ def test_a_carried_card_never_crosses_the_track_forward_of_the_line(columns):
     assert len(ys) >= 10, "too few carried moves to show the rule"
     assert max(ys) <= M.RULE_LINE_Y_MM + 1e-9, f"a carried card crossed the track {max(ys) - M.RULE_LINE_Y_MM:.2f} mm forward of the line"
     settled(world)
+
+
+def test_the_travel_rule_check_fails_a_path_that_breaks_the_rule(columns, monkeypatch):
+    """The check in `settled` is not vacuous: with the twin's path planner told to ignore the pump (as a firmware that
+    forgot the rule would move), the same retrieval carries a card across the track forward of the line, and the check
+    fails. Only the path's corners change; the clock is the planner's as before."""
+    real = M.travel_path
+    monkeypatch.setattr(M, "travel_path", lambda a, b, carrying=False: real(a, b, carrying=False))
+    world = filed_world(columns, 34, QUIET, cards=as_full_as_the_mvp(150, columns))
+    deep = max(world.storage, key=world.m._count)
+    bottom = world.m.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position", (deep,)).fetchone()[0]
+    world.retrieve(bottom)
+    with pytest.raises(AssertionError, match="forward of the line"):
+        settled(world)
