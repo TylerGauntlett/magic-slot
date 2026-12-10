@@ -3,7 +3,7 @@ id: T-0189
 title: Put the rack's 0.45 mm backlash into ICD-01 section 6 and the section check: track motor axis at y 203.62
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
