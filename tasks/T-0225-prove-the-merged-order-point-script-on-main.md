@@ -3,7 +3,7 @@ id: T-0225
 title: Dispatch the order point on main with the merged script and record what it proves
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
