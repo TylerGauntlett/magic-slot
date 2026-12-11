@@ -14,13 +14,16 @@ A stream is plain G-code with two kinds of extra line, both from `config/sim-rep
 
 * `_SIM_STEP N=<n> TWIN=<answer>`: before each command, its number and what the twin answered (`ok` or an `E_` name).
   replay.py checks Klipper's answer against it. A command whose answer Klipper cannot check is not sent (see below).
-* `_SIM_WALL` (T-0170): batch mode has no wall-end switch, so a `MEASURE_WALL` the twin carried out cannot be replayed:
-  its search would run every window and end `E_WALL_COUNT no trip`, a refusal where the twin carried it out. (Batch
-  mode also used to stop a few dozen lines after that refusal, exit 255: Klipper requests `error_exit` on any command
-  error when its input is a file. The replay now switches that off; T-0195, replay.py `GO_ON`.)
-  It is written as `; not sent`, and `_SIM_WALL` sets `wall_columns` and `wall_travel` from the twin's trip, checked
-  with machine.cfg's own count. The service sends it straight after `HOME`, so the head is already in the well.
-  `MEASURE_WALL` itself runs in `refuse.gcode` (run.sh) and `test_macros.py` (T-0169).
+* `MEASURE_WALL` is sent and runs for real (T-0229; T-0170 to T-0228 wrote it `; not sent`). Batch mode has no
+  wall-end switch, so `_SIM_STRIKER X=<mm>` before it puts the twin's striker (nominal, joints and backlash:
+  `Twin.striker_mm`; `X=0` with the cap off) where replay.py's switch shim reads it, and machine.cfg's own search finds
+  it step by step. `_SIM_CLOCK` before and after it (`PLANNED=` the twin's queued seconds, `MOVES=` its pieces) lets
+  replay.py hold Klipper's planner clock to the twin's; `_SIM_COUNTED` after an accepted one checks machine.cfg counted
+  the twin's travel and columns.
+* `_SIM_BUTTON BUTTON=cover_loop STATE=1` and `STATE=0` (T-0229): where the twin's cover loop opened and closed (a
+  person at a lid or the end cap, `Twin.open_cover`, `add_column`, `remove_column`). machine.cfg's own press_gcode runs.
+  A cover opened during a `MEASURE_WALL` (`open_cover(during=...)`) stops the search part way; batch mode reads the
+  loop only between commands, so that `MEASURE_WALL` is written `; not sent` and the opening follows it.
 * `_SIM_TRIP`, `_SIM_PROBE_ERROR`, `_SIM_HOME_FAILED`, `_SIM_RESTART`, `_SIM_IDLE`: batch mode has no switches, no
   mains and no clock, so these put the firmware's state where the twin says the machine went: the cup's switch tripped
   at this height; the probe failed (frame left shifted); homing failed (motors off); power was cut or the firmware
@@ -110,6 +113,8 @@ class Recorder:
         for kind, *_ in twin.events[self._seen:]:
             if kind in ("power_loss", "shutdown", "firmware_restart"):
                 self.lines.append(f"_SIM_RESTART ; {kind}")
+            elif kind in ("cover_opened", "cover_closed"):
+                self.lines.append(f"_SIM_BUTTON BUTTON=cover_loop STATE={1 if kind == 'cover_opened' else 0} ; {kind}")
             elif kind == "idle_off":
                 self.lines.append("_SIM_IDLE ; the idle timeout fired")
         object.__setattr__(self, "_seen", len(twin.events))
@@ -130,10 +135,11 @@ class Recorder:
             injected = len(twin._fail.get(name, [])) < queued
             self._answer(n, name, line, err, injected, was_ready)
             raise
-        if name == "measure_wall":                   # batch mode has no wall-end switch: see _SIM_WALL
-            object.__setattr__(self, "steps", n - 1)
-            self.lines += [f"; not sent: {line} ; batch mode has no wall-end switch (T-0170)",
-                           f"_SIM_WALL TRAVEL={_num(out)} COLUMNS={twin.wall.columns}"]
+        if name == "measure_wall":                   # T-0229: sent, the striker and the clock around it
+            plan = twin.last_wall_plan
+            self.lines += self._striker() + [f"_SIM_STEP N={n} TWIN=ok", line,
+                                             f"_SIM_CLOCK PLANNED={plan.klipper_s:.6f} MOVES={len(plan.blocks)}",
+                                             f"_SIM_COUNTED TRAVEL={_num(out)} COLUMNS={twin.wall_columns}"]
             self._events()
             return out
         self.lines += [f"_SIM_STEP N={n} TWIN=ok", line]
@@ -142,9 +148,22 @@ class Recorder:
         self._events()
         return out
 
+    def _striker(self, clock: bool = True) -> list[str]:
+        """Before a MEASURE_WALL: the twin's striker for the switch shim, and the clock before the search."""
+        x = self._twin.striker_mm
+        return [f"_SIM_STRIKER X={_num(x) if x is not None else 0}"] + (["_SIM_CLOCK"] if clock else [])
+
     def _answer(self, n: int, name: str, line: str, err: BaseException, injected: bool, was_ready: bool) -> None:
         """Write a command the twin did not carry out, and the shim for the state it left."""
         msg = str(getattr(err, "message", None) or err)
+        if name == "measure_wall" and getattr(err, "code", None) == "E_COVER_OPEN" and any(
+                e[0] == "cover_opened" for e in self._twin.events[self._seen:]):
+            self.lines.append(f"; not sent: {line} ; the cover loop opened during the search, which batch mode cannot "
+                              f"replay (it reads the loop only between commands): {msg}")
+            self._events()
+            return
+        if name == "measure_wall" and was_ready and not injected and isinstance(err, MotionError) and getattr(err, "code", None):
+            self.lines += self._striker(clock=False)  # refused: the same switch, so Klipper refuses it the same way; no clock
         probe = name in PROBES and isinstance(err, KlipperError) and msg in PROBE_MESSAGES
         home = name == "home" and isinstance(err, KlipperError) and msg in HOME_MESSAGES
         if not was_ready or isinstance(err, FirmwareShutdown) or (injected and not (probe or home)):

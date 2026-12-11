@@ -45,13 +45,13 @@ Every `TOUCH` from travel height finds the surface at 20 mm/s with the switch li
 
 ## At each width of the wall (ADR-0027: a 2 x 2 starter plus up to two 1 x 2 columns)
 
-The same two jobs at each width (pockets numbered by column, ICD-01 section 2), each 85% full (85 a pocket), filing onto both levels and the deck pulled with both scratch pockets on the top level, seed 0. Every kept position (trays, scratch, station) is in column 0 at every width, so a wider wall only adds storage further from the tower. `MEASURE_WALL` is the proposed count at start-up: out to the cap's striker at the track's homing speed and back.
+The same two jobs at each width (pockets numbered by column, ICD-01 section 2), each 85% full (85 a pocket), filing onto both levels and the deck pulled with both scratch pockets on the top level, seed 0. Every kept position (trays, scratch, station) is in column 0 at every width, so a wider wall only adds storage further from the tower. `MEASURE_WALL` is the count after start-up and after the cover loop closes, as machine.cfg's stepped search runs it with the drawn 0.45 mm backlash: runs between 20 mm windows, 0.5 mm steps, each move and each 20 ms settle restarted after an M400 (Klipper's 0.25 s start-up buffer and M400's 0.1 s poll; `movetime.measure_wall_plan`, T-0229).
 
 | Columns | Storage pockets | Cards at 85 % | Filing 100 | Per card | Deck pull: moves | Deck pull: time | Per move | Level changes | `MEASURE_WALL` |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2 | 17 | 1445 | 30 min | 17.7 s | 2404 | 9.1 h | 13.6 s | 3129 | 13 s |
-| 3 | 29 | 2465 | 31 min | 18.5 s | 3818 | 14.9 h | 14.1 s | 4380 | 20 s |
-| 4 | 41 | 3485 | 32 min | 19.1 s | 4292 | 18.1 h | 15.2 s | 5117 | 26 s |
+| 2 | 17 | 1445 | 30 min | 17.7 s | 2404 | 9.1 h | 13.6 s | 3129 | 18 s |
+| 3 | 29 | 2465 | 31 min | 18.5 s | 3818 | 14.9 h | 14.1 s | 4380 | 49 s |
+| 4 | 41 | 3485 | 32 min | 19.1 s | 4292 | 18.1 h | 15.2 s | 5117 | 80 s |
 
 The three-column row is the machine of the tables above. Until T-0177 that machine was numbered row by row along the wall, and the same two jobs read 31 min for the filing and 14.6 h with 4104 level changes for the deck pull (3818 moves), against 31 min, 14.9 h and 4380 (3818 moves) now: the same pockets in the same places, but both jobs break ties between pockets by id and the cards are loaded in id order, so the work is done in another order. That difference is the planner's tie-break, not the wall. All `[derived from assumed]`.
 
