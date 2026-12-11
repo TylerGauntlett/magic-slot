@@ -3,13 +3,13 @@ id: T-0236
 title: Add the photo station's polarising film, lens polariser and grey filament to the parts register
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/bom/, lanes/bom/, human/orders/order-03-one-order.md, lanes/bom/findings/T-0236.md]
-claimed_by:
+claimed_by: R-20261211-1115-worker-T-0236
 ---
 
 ## Goal
