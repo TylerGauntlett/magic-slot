@@ -2210,6 +2210,206 @@ def test_the_question_which_column_was_taken_survives_a_restart():
     assert m3.wall_status()["ask_which"] == [] and Machine(twin3, db=m3.db).wall_status()["ask_which"] == []
 
 
+# ---- the calibration job's floors, levels, stops and faults (ICD-05 3.11; T-0265) ---------------------------------
+
+import math  # noqa: E402
+
+
+def fail_at(twin, command, after, error):
+    """The twin's own `fail_next(command, error)` armed just before the `after`+1-th `command` from now: nothing in the
+    service is patched."""
+    real, seen = twin._command, [0]
+    def armed(name):
+        if name == command:
+            if seen[0] == after:
+                twin._command = real
+                twin.fail_next(command, error)
+            seen[0] += 1
+        real(name)
+    twin._command = armed
+
+
+def new_column_bins(twin, m):
+    """A person adds a column with the service running: parked, cover loop open, the column on, nothing counted yet."""
+    m.add_column()
+    m.cover_opened()
+    twin.add_column()
+
+
+def test_the_floor_a_calibration_keeps_is_the_rule_icd05_states():
+    """ICD-05 3.11, the schema comment on `floor_z` and `Machine.floor_from` state one rule (T-0265). Review of #300
+    measured an occupied third pocket's floor go from -141.7936 to -141.7378 when a column was added: the land's own
+    scatter had become the floor. It now stays as it was, to the digit, and moves only with a land moved further than
+    TH-H1 (a bin taken off and seated again), at the depth the record gives."""
+    twin, m, w, _ = by_column(2, ["a", "b", "c"], noise=0.030, build=BUILT, seed=1)
+    m.calibrate_wall()
+    p = next(q for q in wall.third_pockets(1) if twin.pockets[q].role == "storage")
+    for _ in range(3):
+        m.intake(p)
+    before = m.calibration_record()
+    new_column_bins(twin, m)
+    m.cover_closed()
+    after = m.calibration_record()
+    assert wall.states(m.db)[2] == "ready" and p in [q for q in wall.third_pockets(1)]
+    assert after["tops"][p] != before["tops"][p]                  # touched again: the land's scatter, under TH-H1
+    assert abs(after["tops"][p] - before["tops"][p]) <= pickplace.MISMATCH_MM
+    assert after["floors"][p] == before["floors"][p] == m.floors.z[p]           # rule 2: stays as it was
+    assert Machine(twin, db=m.db).floors.z[p] == before["floors"][p]           # and across a restart
+    top, floor, drawn = -100.0, -137.85, round(-100.0 - CAL.LAND_ABOVE_FLOOR, 4)
+    empty = next(q for q in wall.column_pockets(0) if q in twin.pockets and twin.pockets[q].role == "storage" and not m._count(q))
+    rules = [
+        (empty, top, drawn + 0.10, None, drawn + 0.10),           # 1: empty, touched within TH-H1 of the land: the touch
+        (empty, top, drawn + 0.305, None, drawn),                 # 1 fails (a card left in it), nothing earlier: 3
+        (empty, top, None, None, drawn),                          # "No trigger", nothing earlier: 3
+        (p, top, drawn, None, drawn),                             # cards in it, nothing earlier: 3, whatever the touch read
+        (p, top + 0.10, None, (top, floor), floor),               # cards in it, land within TH-H1: 2, as it was
+        (p, top + 0.40, None, (top, floor), round(floor + 0.40, 4)),   # land moved 0.4 mm: 2, the floor moves with it
+        (empty, top - 0.40, None, (top, floor), round(floor - 0.40, 4)),  # "No trigger" in an empty pocket: 2 as well
+        (p, None, None, (top, floor), None),                      # no land: 4, the record's row is left as it is
+    ]
+    for pocket, t, touched, earlier, want in rules:
+        assert m.floor_from(pocket, t, touched, earlier) == pytest.approx(want, abs=1e-9) if want is not None else \
+            m.floor_from(pocket, t, touched, earlier) is None, (pocket, t, touched, earlier)
+
+
+def test_the_level_record_is_written_as_each_level_is_sent_so_a_later_partial_run_cannot_lower_it():
+    """ICD-05 3.11: `service_level_cal` is written when a job sends `SET_LEVEL_OFFSET`, not when the job ends (T-0265).
+    Stop now pressed as the second level is sent: the first is held by the firmware and by the record, the second by
+    neither; `FAULT` (`stopped`), no restart until a person answers. A partial run afterwards never sends a level lower
+    than the firmware holds. Before T-0265 the record here was `{}`."""
+    twin, m, w, _ = by_column(2, noise=0.030, build=BUILT, seed=1)
+    log = sent(twin)
+    stop_now_at(twin, m, "set_level_offset", after=1)
+    assert m.calibrate_wall() is None
+    assert m.state == "FAULT" and m.fault == "stopped" and "RESTART" not in log and log[-1] == "set_level_offset"
+    held = dict(twin.level_dz)
+    assert list(held) == [0] and m.calibration_record()["level_dz"] == held
+    assert Machine(twin, db=m.db).calibration_record()["level_dz"] == held  # kept, not only in memory (a new service reads it)
+    settle(twin, m)
+    assert m.state == "IDLE" and "RESTART" in log
+    for column in (0, 1):                                          # each bottom bin alone: its own tops only
+        m.calibrate_wall(pockets=[q for q in wall.column_pockets(column) if wall.level_of(q) == 0])
+        assert m.trace[-1] == ("WALL", "calibrated", "IDLE"), m.calibration_error
+        assert twin.level_dz[0] >= held[0] and m.calibration_record()["level_dz"][0] == twin.level_dz[0]
+
+
+@pytest.mark.parametrize("how, cause", [("shutdown", "shutdown"), ("stop", "stopped")])
+def test_a_shutdown_or_stop_now_in_a_columns_calibration_ends_in_fault_and_fault_cleared_checks_it_again(how, cause):
+    """The real job, not a stand-in (T-0265): the firmware shuts down, or a person presses Stop now, on the tenth
+    `CAL_TOUCH` of a new column's check. `FAULT` with that cause, nothing sent after the refused touch, the column
+    `uncalibrated`. A person's `fault_cleared` restarts the firmware, homes, counts the wall again (a restart forgets the
+    count) and checks the column again, whole, by itself."""
+    asked = []
+    twin, m, _, _ = by_column(2, calibrated=asked)
+    want = sorted(wall.column_pockets(2) + wall.third_pockets(1))
+    new_column_bins(twin, m)
+    log = sent(twin)
+    if how == "stop":
+        stop_now_at(twin, m, "cal_touch", after=9)
+    else:
+        fail_at(twin, "cal_touch", 9, LOST_COMMS)
+    m.cover_closed()
+    assert m.state == "FAULT" and m.fault == cause and asked == [want], m.trace[-3:]
+    assert log.count("cal_touch") == 10 and log[-1] == "cal_touch" and "RESTART" not in log
+    assert wall.states(m.db)[2] == "uncalibrated" and set(wall.column_pockets(2)) <= m.unusable
+    n = len(log)
+    assert m.fault_cleared() is None
+    assert log[n] == "RESTART" and first_move(log[n + 1:]) == "home" and "measure_wall" in log[n:]
+    assert asked == [want, want] and wall.states(m.db)[2] == "ready" and m.state == "IDLE" and m.unusable == set()
+
+
+def test_no_trigger_on_a_calibrations_first_touch_homes_measures_again_and_finishes():
+    """Klipper's "No trigger" (ICD-03 section 3 b) on the job's very first `CAL_TOUCH`, the first wall top: the job
+    sends `HOME` straight after it, reads the touch as "the floor, or lower", and the bin's check (step 5) measures that
+    pocket again. The job finishes with every pocket within 0.5 mm and no top or floor left infinite (T-0265)."""
+    twin, m, w, _ = by_column(2, noise=0.030, build=BUILT, seed=0)
+    log = sent(twin)
+    twin.fail_next("cal_touch", NO_TRIGGER)
+    rec = m.calibrate_wall()
+    assert m.trace[-2:] == [("IDLE", "calibrate", "WALL"), ("WALL", "calibrated", "IDLE")], m.calibration_error
+    first = log.index("cal_touch")
+    assert log[first:first + 3] == ["cal_touch", "home", "cal_touch"]
+    assert worst(twin) <= WORST_MM
+    assert all(math.isfinite(z) for z in rec["tops"].values()) and all(math.isfinite(z) for z in rec["floors"].values())
+    assert {k: round(v, 3) for k, v in twin.level_dz.items()} == rec["level_dz"]
+
+
+def test_a_refusal_in_a_columns_calibration_rehomes_to_idle_and_leaves_it_uncalibrated():
+    """A `CAL_TOUCH` the firmware refuses (`E_NOT_HOMED`, ICD-03 section 3 a) in the real job: recovery re-homes and
+    the service is `IDLE`, the column `uncalibrated` and nothing filed there; no count follows, so nothing starts the
+    check again by itself until the next count or the app asks (T-0265)."""
+    asked = []
+    twin, m, _, _ = by_column(2, calibrated=asked)
+    want = sorted(wall.column_pockets(2) + wall.third_pockets(1))
+    new_column_bins(twin, m)
+    log = sent(twin)
+    fail_at(twin, "cal_touch", 4, "E_NOT_HOMED")
+    m.cover_closed()
+    assert ("WALL", "motion_error", "RECOVER") in m.trace and m.state == "IDLE" and asked == [want]
+    i = log.index("cal_touch")
+    assert log[i:].count("cal_touch") == 5 and "home" in log[i:] and "RESTART" not in log
+    assert wall.states(m.db)[2] == "uncalibrated" and m.check_stops == 0
+    assert m.check_columns() == [] and asked == [want, want] and wall.states(m.db)[2] == "ready"
+
+
+def test_a_tray_is_read_four_times_at_most_and_the_last_reading_counts():
+    """ICD-03 section 6 step 5 (T-0210): a tray is read twice, then up to twice more until two readings agree within
+    0.5 mm, and takes their mean. Four readings in all: the fourth is checked like the others before the job stops
+    (T-0265; it used to take a fifth and never look at it)."""
+    import calibration
+    assert calibration.TRAY_READS == 4
+    twin, m = setup([])
+    def job(readings):
+        j = calibration.Job(m.twin)
+        it = iter(readings)
+        j.walls = lambda pid: None
+        j.centre = lambda pid: next(it)
+        return j, it
+    j, it = job([(1.0, 0.0), (2.0, 0.0), (2.4, 0.0), (9.0, 9.0)])
+    assert j.tray(INPUT, (0.0, 0.0)) == pytest.approx((2.2, 0.0)) and next(it) == (9.0, 9.0)    # third and fourth agree
+    j, it = job([(1.0, 0.0), (2.0, 0.0), (3.0, 0.0), (9.0, 9.0)])
+    with pytest.raises(calibration.CalibrationStopped) as stop:
+        j.tray(INPUT, (0.0, 0.0))
+    assert "no two of 4 readings" in str(stop.value) and next(it) == (9.0, 9.0)             # never read a fifth
+    j, _ = job([None, (0.3, 0.0)])
+    assert j.tray(INPUT, (0.0, 0.0)) == pytest.approx((0.15, 0.0))                          # a reading that found nothing
+
+
+def test_a_check_whose_calibration_keeps_stopping_is_tried_twice_then_waits_for_a_person():
+    """A new column's bins seated 3.5 mm off, past `SET_POCKET_OFFSET`'s +-3.0 mm: the real job stops (ICD-03 section 6
+    step 5). The check is started by itself at most CHECK_TRIES (2) times in a row, the first try and one more; after
+    that no count starts it, not a job's first cycle either, and the column waits for a person with
+    `calibration_error` saying why. A person's own `check_columns` always runs; one that finishes gives the tries back.
+    A service restart gives them back too (T-0265)."""
+    assert pickplace.CHECK_TRIES == 2
+    asked = []
+    twin, m, w, feed = by_column(2, ["a"], calibrated=asked)
+    new_column_bins(twin, m)
+    for p in wall.column_pockets(2):
+        twin.misplaced[p] = (3.5, 0.0)
+    m.cover_closed()                                              # try 1
+    assert m.trace[-1] == ("WALL", "calibration_stopped", "IDLE") and len(asked) == 1 and m.check_stops == 1
+    m.must_home = True
+    m.count_wall()                                                # try 2
+    assert len(asked) == 2 and m.check_stops == 2 and "past +-3.0 mm" in m.calibration_error
+    m.must_home = True
+    m.count_wall()                                                # not again
+    m.must_home = True
+    m.intake(next(q for q in wall.column_pockets(1) if q in twin.pockets and twin.pockets[q].role == "storage"))
+                                                                  # a job's first cycle counts: not again either
+    assert len(asked) == 2 and wall.states(m.db)[2] == "uncalibrated" and m.calibration_error
+    m2 = Machine(twin, db=m.db)                                   # a restart: one more pair of tries, then quiet
+    m2.must_home = True
+    m2.count_wall()
+    m2.must_home = True
+    m2.count_wall()
+    assert m2.check_stops == 2 and wall.states(m2.db)[2] == "uncalibrated"
+    for p in wall.column_pockets(2):
+        twin.misplaced[p] = (0.9, -0.6)                            # a person seats the bins properly
+    m2.check_columns()                                            # and asks: it runs whatever the count of stops
+    assert wall.states(m2.db)[2] == "ready" and m2.check_stops == 0 and m2.calibration_error is None
+
+
 # ---- the count after a firmware restart (T-0233; ICD-03 section 1 "The measured wall", T-0223) -----------------------
 
 SHUTDOWN = "Shutdown: Lost communication with MCU 'mcu'"           # Klipper's text (ICD-03 section 3 c); classified `other`
