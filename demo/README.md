@@ -60,8 +60,9 @@ every part by how settled it is (concept, designed, proven), and clicking a part
   [`components.json`](components.json): one entry per part instance with its BOM id, owning lane, category, envelope
   (evidence-tagged), position, the axis it rides, what it connects to and how settled it is. Motors, cart, mast, screw
   and nut, beam, pulleys and the head's parts move with the replay; belts, wires, tube and the three cable loops are
-  drawn as runs. Switch categories on and off (left panel), pull the machine apart with **Exploded**, click any part
-  to identify it. A see-through part with a dashed outline is a placeholder this lane placed on judgement; a solid one
+  drawn as runs. Switch categories on and off (left panel), pull the machine apart with **Exploded**, take each
+  magnetic cover off and put it back with **Covers off** (the poses cad's `bin_shell.py` checks, carried in the
+  manifest as each cover's `comes_off`; T-0152), click any part to identify it. A see-through part with a dashed outline is a placeholder this lane placed on judgement; a solid one
   has a position from its owning lane's ADR or ICD. Envelope overlaps and the conflicts the placing turned up are
   listed on the page, not hidden. **The screen (ADR-0025, T-0145):** the touch display on the lift tower's front is
   drawn from cad's manifest (S-043, its cable S-056), and its glass shows the app's Home, redrawn from each frame of

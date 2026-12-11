@@ -33,6 +33,13 @@ def covers():
     return [i for i in manifest()["instances"] if "comes_off" in i]
 
 
+def rest_box(c):
+    """Where a cover sits, from the manifest alone: its instance's place plus its part's drawn box (instances carry no
+    rotation, so the box is the part's box moved)."""
+    lo, hi = manifest()["parts"][c["part"]]["bbox_mm"]
+    return [[p + v for p, v in zip(c["position_mm"], lo)], [p + v for p, v in zip(c["position_mm"], hi)]]
+
+
 def expected_box(box, pose, hinge):
     """The drawn box of a cover at one pose: turned about the hinge line (along x) so its head goes toward +y, then
     lifted and moved back. A box's turned corners bound the turned part, and for these flat plates they touch it."""
@@ -81,7 +88,10 @@ def test_each_cover_goes_where_cads_path_puts_it(built, open_page, which):  # no
     at_rest(o)
     A = manifest()
     for c in covers():
-        off, box0 = c["comes_off"], o.page.evaluate(BOX, c["id"])
+        off, box0 = c["comes_off"], rest_box(c)
+        at0 = o.page.evaluate(BOX, c["id"])         # the page puts it where the manifest does before it moves
+        for g, w in zip(sum(at0, []), sum(box0, [])):
+            assert g == pytest.approx(w, abs=0.05), f"{c['id']} at rest: page {at0}, manifest {box0}"
         if which == "last":
             i = len(off["poses"])
         else:
@@ -123,8 +133,11 @@ def test_the_control_takes_each_off_and_puts_it_back(built, open_page):  # noqa:
     assert o.page.is_visible("#coverkey")
     key, cf = o.page.inner_text("#coverkey"), manifest()["cover_fixing"]
     assert f"{cf['magnets']} magnets" in key and "6 × 3 mm" in key and "[verified:" in key and "[assumed]" in key and " N " in key
-    # Step the control by hand, with made-up times, so the test does not wait the real 30 s.
+    # Step the control by hand, with made-up times, so the test does not wait the real 30 s. The page's own loop has
+    # been stepping it at the real pace since the click (seconds, under software rendering), so start the run again
+    # from the first cover inside this one synchronous call, where that loop cannot run between steps.
     seen = o.page.evaluate("""() => {
+      coversShow(false); coversShow(true);
       const seen = [], s = speed();
       let now = coverRun.t0;
       while (coverRun) {
