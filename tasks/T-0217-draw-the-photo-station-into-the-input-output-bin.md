@@ -3,13 +3,13 @@ id: T-0217
 title: Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0208]
 needs: none
 outputs: [cad/parts/, cad/assembly.py, cad/manifest.lock.json, demo/blueprint.json, demo/cad_positions.json, lanes/cad/findings/T-0217.md]
-claimed_by:
+claimed_by: R-20261211-0857-worker-T-0217
 ---
 
 ## Goal
