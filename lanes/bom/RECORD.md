@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261211-0948-synth, 2026-12-11).** Merged: T-0232. The cover sensor (S-042, ten Littelfuse 59010 from DigiKey), its wire (S-077) and heat-shrink (S-080) are in the register: 90 rows, 87 order lines, 30 sellers, machine total $1,229.98 for 76 rows, three lines unpriced. S-042's US price is the 2026-12-10 read and is listed to re-read before ordering.
+
 > **Status note (R-20261211-0846-synth, 2026-12-11).** Merged: T-0205 and T-0231. Register 87 rows; O-003 84 lines at 29 sellers; needed lines $1,173.82, optional $141.70, everything on the page $1,321.38; the machine itself $1,118.79 for 73 rows with 4 lines unpriced; bench subset 40 lines, $737.37; one more column as a kit $33.59 of the order or $63.93 alone. Review left S-055, S-058, S-059 and S-075 outside the bench subset, a magnet share that needs a second pack at four columns, stale S-041, S-020 and shipping text, and the cut-to-order rail price unread (T-0266). Next free `S-` ID is S-080 (S-077 unused). Report stays Proposed.
 
 > **Status note (T-0231, R-20261211-0840-worker-T-0231, 2026-12-11; in review).** The bench subset now matches the
