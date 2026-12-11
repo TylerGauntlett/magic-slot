@@ -3,7 +3,7 @@ id: T-0190
 title: Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0189]
@@ -26,10 +26,10 @@ The cart carries its own track drive in the CAD, so the sweep can show it crossi
 
 ## Acceptance criteria
 
-- [ ] Track motor, pinion and mount are in the manifest as real shapes (ADR-0026) and in `retriever_envelope`; the pinion meshes with `_rack.py`'s rack at the stated backlash, asserted in the part file
-- [ ] `python3 cad/build.py`, `pytest cad/tests`, the demo check and the collision sweep pass (the sweep reads `retriever_envelope`); `demo/cad_sync.py --check` matches
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] Track motor, pinion and mount are in the manifest as real shapes (ADR-0026) and in `retriever_envelope`; the pinion meshes with `_rack.py`'s rack at the stated backlash, asserted in the part file
+- [x] `python3 cad/build.py`, `pytest cad/tests`, the demo check and the collision sweep pass (the sweep reads `retriever_envelope`); `demo/cad_sync.py --check` matches
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
