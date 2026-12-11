@@ -1846,15 +1846,24 @@ def test_no_answer_to_the_confirming_touch_ends_in_fault_with_both_pockets_suspe
 import wall  # noqa: E402
 
 
-def by_column(columns=3, cards=(), noise=0.0, calibrated=None):
-    """A machine on a wall numbered by column (ADR-0027, ICD-01 section 2), the enclosed layout renumbered for it."""
+def by_column(columns=3, cards=(), noise=0.0, calibrated=None, build=None, seed=0):
+    """A machine on a wall numbered by column (ADR-0027, ICD-01 section 2), the enclosed layout renumbered for it. The
+    service's own calibration job runs (T-0226); `calibrated`, a list, is given the pockets of each job."""
     w = P.Wall(columns, "column")
-    twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT, wall=w)
+    twin = Twin(params=P.Params(faults=P.FaultRates(), touch_noise_mm=noise, seed=seed), layout=P.ENCLOSED_LAYOUT, wall=w,
+                build=build, build_seed=seed)
     feed = w.from_icd01(INPUT)
     twin.load(feed, list(reversed(cards)))
-    asked = [] if calibrated is None else calibrated
-    m = Machine(twin, calibrate=asked.append)
+    m = Machine(twin)
+    watch(m, [] if calibrated is None else calibrated)
     return twin, m, w, feed
+
+
+def watch(m, asked):
+    """Record the pockets of every calibration job `m` runs, and run it."""
+    job = m.calibrate
+    m.calibrate = lambda pockets: (asked.append(list(pockets)), job(pockets))[1]
+    return asked
 
 
 def placement(m):
@@ -1930,12 +1939,18 @@ def test_until_a_new_column_is_checked_nothing_is_filed_there():
     m.cover_opened()
     twin.add_column()
     m.must_home = True
-    m.count_wall()                                                # counted, not yet checked (no cover_closed job)
+    job = m.calibrate
+    def stops(pockets):
+        raise pickplace.calibration.CalibrationStopped(25, "no land within the reach")
+    m.calibrate = stops                                           # the check starts by itself and its calibration stops
+    m.count_wall()
+    assert m.trace[-1] == ("WALL", "calibration_stopped", "IDLE") and "pocket 25" in m.wall_status()["calibration_error"]
     assert wall.states(m.db)[2] == "uncalibrated" and 25 in m.unusable
     with pytest.raises(Stop) as stop:
         m.intake(25)
     assert stop.value.kind == "column" and m.trace[-1] == ("IDLE", "refused_column", "IDLE")
     assert m.wall_status()["capacity"]["storage_pockets"] == 17
+    m.calibrate = job
     m.check_columns()
     assert m.intake(25)["dst"] == 25 and catalog.diff(twin, m.db) == {}
 
@@ -1965,10 +1980,10 @@ def test_a_middle_column_taken_is_asked_for_and_the_catalog_follows():
     taken, notice = change_wall(twin, m, lambda: twin.remove_column(2))
     assert notice["absent"] == [3] and notice["ask_which"] == [2, 3]
     assert set(wall.column_pockets(2)) <= m.suspect and m.wall_status()["ask_which"] == [2, 3]
-    moved = m.column_answer("taken", 2)
-    assert moved == wall.column_pockets(2)
+    moved = m.column_answer("taken", 2)                           # ICD-04 2b: the shifted pockets are touched at once
+    assert moved == wall.column_pockets(2) and ("IDLE", "check_columns", "WALL") in m.trace[-4:]
     assert [r[0] for r in m.db.execute("SELECT reason FROM move_log WHERE kind = 'correction'")] == ["column_shift"] * 4
-    assert m.check_columns() == [] and m.suspect == set()
+    assert m.suspect == set() and m.check_columns() == [] and m.wall_status()["ask_which"] == []
     assert catalog.diff(twin, m.db) == {} and m.wall_status()["not_connected"] == 1   # card "a" waits in the absent end
     change_wall(twin, m, lambda: twin.add_column(taken))         # put back at the right-hand end (ADR-0027 section 3)
     assert wall.states(m.db)[3] == "ready" and m.suspect == set() and catalog.diff(twin, m.db) == {}
@@ -2041,16 +2056,35 @@ def test_a_home_or_a_count_that_fails_when_the_cover_closes_ends_in_fault():
 
 
 def test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrated():
-    twin, m, _, _ = by_column(2)
+    """T-0226: the pockets to calibrate again (the new column's and the third pocket column before it, ADR-0027
+    Amendment 1) are read from the catalog each time the check runs. Before, only `cover_closed` passed the third
+    pocket column on, so a second check after a refusal, a re-home or a restart calibrated the new column alone."""
+    asked = []
+    twin, m, _, _ = by_column(2, calibrated=asked)
+    want = sorted(wall.column_pockets(2) + wall.third_pockets(1))
     m.add_column()
     m.cover_opened()
     twin.add_column()
-    m.must_home = True
-    m.count_wall()
-    twin.fail_next("goto_pocket", "E_NOT_HOMED")
-    m.check_columns()
-    assert ("WALL", "motion_error", "RECOVER") in m.trace and m.state == "IDLE" and wall.states(m.db)[2] == "uncalibrated"
-    assert m.check_columns() == [] and wall.states(m.db)[2] == "ready"
+    twin.fail_next("goto_pocket", "E_NOT_HOMED")                  # the first touch after the calibration is refused
+    m.cover_closed()
+    assert asked == [want] and ("WALL", "motion_error", "RECOVER") in m.trace
+    assert m.state == "IDLE" and wall.states(m.db)[2] == "uncalibrated"
+    assert m.check_columns() == [] and asked == [want, want] and wall.states(m.db)[2] == "ready"
+    twin2, m2, _, _ = by_column(2, calibrated=asked)              # the same, with the service restarted in between
+    m2.add_column()
+    m2.cover_opened()
+    twin2.add_column()
+    twin2.fail_next("goto_pocket", "E_NOT_HOMED")
+    m2.cover_closed()
+    assert wall.states(m2.db)[2] == "uncalibrated"
+    restarted = []
+
+    class Seen(Machine):
+        def _calibrate(self, pockets):
+            restarted.append(list(pockets))
+            super()._calibrate(pockets)
+    m3 = Seen(twin2, db=m2.db)                                    # start-up counts and checks the column by itself
+    assert restarted == [want] and wall.states(m3.db)[2] == "ready" and m3.state == "IDLE"
 
 
 # ---- the count after a firmware restart (T-0233; ICD-03 section 1 "The measured wall", T-0223) -----------------------
