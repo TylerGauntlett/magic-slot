@@ -12,7 +12,7 @@ draws it could do it. Both sides come from cad's assembly manifest (`cad/assembl
     envelope (a motor's pilot ring). A box inside another box of the same motion is dropped. The held card is not a
     part of the machine: it is taken from `retriever_envelope.retriever()`;
   * **what stands**: every static manifest instance (51 printed pieces, the rails in their pieces, the cover magnets,
-    the screen, frame and cable, and the placeholders: track motor and shaft, track idler, track belt, base umbilical)
+    the screen, frame and cable, and the placeholders: the base umbilical; the track motor rides the cart since T-0190)
     as its drawn solid, or its box if it has none; and every fixed bought part `demo/components.json` places on its own
     (Pi, board, pump, valve, camera, light strips, tray switches ...) as its box.
 
