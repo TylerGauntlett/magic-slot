@@ -278,6 +278,26 @@ COLLIDE_FIELDS = {
 }
 
 
+def collide_rows(key, rows):
+    """One reason for a non-empty `interferences` or `accepted` list, grouped by what met what.
+
+    The sweep writes one row per sampled move segment, so one accepted exception showed as "2960 accepted exceptions"
+    in run 48686220295 (T-0225). The line's state does not change; only the count it gives is of distinct pairs."""
+    pairs = {}
+    for r in rows:
+        if isinstance(r, dict):
+            k = (str(r.get("envelope", "?")), str(r.get("part", "?")), str(r.get("owner", "")))
+        else:
+            k = ("?", "?", "")
+        pairs[k] = pairs.get(k, 0) + 1
+    word = "interference" if key == "interferences" else "accepted exception"
+    shown = ", ".join(f"{e} × {p}" + (f" (owner {o})" if o else "") + f": {n} rows"
+                      for (e, p, o), n in sorted(pairs.items(), key=lambda kv: -kv[1])[:5])
+    more = f" …" if len(pairs) > 5 else ""
+    return (f"{len(pairs)} {word}{'' if len(pairs) == 1 else 's'} in collide.json over {len(rows)} sampled "
+            f"rows ({shown}{more})")
+
+
 def op6(runs, collide=None):
     """The full sweep, judged from what the sweep wrote: drawn parts moving, bought parts standing, nothing hit."""
     if collide is None:
@@ -303,7 +323,7 @@ def op6(runs, collide=None):
             if not isinstance(v, list):
                 why.append(f"{k} is not a list")
             elif v:
-                why.append(f"{len(v)} {'interferences' if k == 'interferences' else 'accepted exceptions'} in collide.json")
+                why.append(collide_rows(k, v))
     if runs is not None:
         ok, text = gate_result(runs, "collide", "demo.yml", ["collide"])
         if not ok:
@@ -488,6 +508,80 @@ def self_test():
     st, why = op4(asm, {"S-001"})
     assert st == NOT and "1 of 2 bought parts have no model (b)" in why, why
     assert op4(asm, set())[1].count("name no register row") == 1
+    # T-0225: the fail-closed cases T-0215's finding describes, which its merge (#243) did not carry.
+    import tempfile
+    green = {wf: {"status": "completed", "conclusion": "success", "url": "u",
+                  "jobs": {"validate task board": "success", "cad / build": "success", "build": "success",
+                           "collide": "success"}} for wf in WORKFLOWS}
+    # collect's `since`: only runs on the branch at the SHA created at or after it, the newest of those
+    wr = [{"id": 1, "head_sha": "s", "head_branch": "op/s", "created_at": "2026-12-11T00:50:00Z"},
+          {"id": 2, "head_sha": "s", "head_branch": "op/s", "created_at": "2026-12-11T00:59:13Z"},
+          {"id": 3, "head_sha": "s", "head_branch": "op/s", "created_at": "2026-12-11T01:00:00Z"},
+          {"id": 4, "head_sha": "t", "head_branch": "op/s", "created_at": "2026-12-11T01:05:00Z"},
+          {"id": 5, "head_sha": "s", "head_branch": "main", "created_at": "2026-12-11T01:06:00Z"}]
+    assert pick_run(wr, "s", "op/s", "2026-12-11T00:56:26Z")["id"] == 3
+    assert pick_run(wr, "s", "op/s", "2026-12-11T01:01:00Z") is None
+    # OP-2: all green but not shown on main is not met; --off-main says so and is still not met
+    assert op2(green, on_main=True)[0] == MET
+    for om in (None, False):
+        st, why = op2(green, on_main=om)
+        assert st == NOT and "not shown to be on main" in why, why
+    st, why = op2(green, on_main=False, off_main=True)
+    assert st == NOT and "NOT on main" in why, why
+    # OP-3 and OP-4: a manifest that cannot be judged
+    for bad in ([], {}, {"instances": [], "parts": {"a": {}}},
+                {"totals": {"instances": 2}, "instances": [{"part": "a"}], "parts": {"a": {"kind": "bought", "fidelity": "designed"}}},
+                {"totals": {"instances": 1}, "instances": [{"part": "z"}], "parts": {"a": {"kind": "bought", "fidelity": "designed"}}},
+                {"totals": {"instances": 1}, "instances": [{"part": "a"}], "parts": {"a": {"kind": "bought"}}}):
+        assert op3(bad)[0] == NOT and op4(bad, {"S-001"})[0] == NOT, bad
+    assert op3(None)[0] == HAND and op4(None, set())[0] == HAND
+    printed_only = {"totals": {"instances": 1}, "instances": [{"part": "c"}],
+                    "parts": {"c": {"kind": "printed", "fidelity": "designed"}}}
+    assert op3(printed_only)[0] == MET and op4(printed_only, set())[0] == NOT   # 0 of 0 bought is not met
+    assert op3({**asm, "parts": {**asm["parts"], "b": {"kind": "bought", "fidelity": "Designed"}}})[0] == NOT
+    # OP-5: stated_twice missing, not a table, or the file unreadable
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "blueprint.json"
+        for text, want in (('{"stated_twice": {}}', MET), ('{"stated_once": {}}', NOT), ('{"stated_twice": 3}', NOT),
+                           ('{"stated_twice": ["mast"]}', NOT), ('not json', NOT)):
+            p.write_text(text)
+            assert op5(p)[0] == want, text
+        assert op5(Path(d) / "absent.json")[0] == NOT
+    # OP-6: judged only from collide.json's four fields; an accepted exception is not a pass
+    good = {"drawn_retriever": True, "bought_obstacles": 12, "interferences": [], "accepted": []}
+    assert op6(green, good)[0] == MET and op6(None, good)[0] == HAND
+    assert op6(green, None)[0] == NOT and op6(green, [good])[0] == NOT
+    for k in good:
+        assert op6(green, {f: v for f, v in good.items() if f != k})[0] == NOT, k
+    for k, v in (("drawn_retriever", "true"), ("drawn_retriever", 1), ("bought_obstacles", 0),
+                 ("bought_obstacles", True), ("bought_obstacles", "12"), ("interferences", {}), ("accepted", None)):
+        assert op6(green, {**good, k: v})[0] == NOT, (k, v)
+    red = {**green, "demo.yml": {**green["demo.yml"], "jobs": {**green["demo.yml"]["jobs"], "collide": "failure"}}}
+    assert op6(red, good)[0] == NOT
+    # ... and a long `accepted` list from one exception is counted as one pair (run 48686220295 said "2960")
+    rows = [{"envelope": "lift-nut", "part": "tower1", "owner": "T-0190", "move": str(i)} for i in range(2960)]
+    st, why = op6(green, {**good, "accepted": rows})
+    assert st == NOT and "1 accepted exception in collide.json over 2960 sampled rows" in why, why
+    assert "lift-nut × tower1 (owner T-0190)" in why, why
+    rows2 = rows[:3] + [{"envelope": "cup", "part": "wall", "move": "x"}, "junk"]
+    assert collide_rows("interferences", rows2).startswith("3 interferences in collide.json over 5 sampled rows")
+    # OP-13: one exact status in the first six lines, or not met
+    for text, want in (("# B\nStatus: requested\n", "requested"), ("Owner: x · Status: passed\n", "passed")):
+        assert bench_status(text) == (want, None), text
+    for text in ("# B\n", "Status: results in\n", "**Status:** passed\n", "Status: Requested\n",
+                 "Status: passed (2026-12-01)\n", "1\n2\n3\n4\n5\n6\nStatus: requested\n",
+                 "Status: requested\nStatus: passed\n"):
+        assert bench_status(text)[0] is None, text
+    with tempfile.TemporaryDirectory() as d:
+        assert op13(d)[0] == NOT                                  # an empty human/bench/
+        (Path(d) / "B-001-x.md").write_text("# B-001\nStatus: requested\n")
+        assert op13(d)[0] == MET
+        (Path(d) / "B-002-y.md").write_text("# B-002\nStatus: failed\n")
+        assert op13(d)[0] == NOT
+        (Path(d) / "B-002-y.md").write_text("# B-002\nStatus: measured\n")
+        assert op13(d)[0] == HAND
+        (Path(d) / "B-002-y.md").write_text("# B-002\n**Status:** passed\n")
+        assert op13(d)[0] == NOT
     out = lines()
     assert [o[0] for o in out] == [f"OP-{i}" for i in range(1, 15)]
     assert all(o[2] in (MET, NOT, HAND) for o in out)
