@@ -88,7 +88,8 @@ def _model(name, module, bom_id, evidence, envelope, colour, moving=None):
     if moving:
         block["moving"] = moving
     face = getattr(importlib.import_module(f"{__name__}.{module}"), "FACE", None)
-    if face:                    # a part that shows something (the screen, T-0145): where, in the frame of its envelope
+    if isinstance(face, dict):  # a part that shows something (the screen, T-0145): where, in the frame of its envelope
+                                # (a gear's FACE is its face width, a number: not this; T-0190)
         block["face"] = face
     return block
 

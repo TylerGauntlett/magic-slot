@@ -139,7 +139,7 @@ def test_the_panel_lists_the_manifests_parts_and_nothing_typed():
     assert problems == []
     assert {p["id"] for p in panel["parts"]} == set(doc["parts"])
     levels = {p["id"]: p["level"] for p in panel["parts"]}
-    assert levels["bin_shell"] == levels["mast"] == "designed" and levels["track_motor"] == "concept"   # T-0112 seated the mast
+    assert levels["bin_shell"] == levels["mast"] == "designed" and levels["track_motor"] == "designed"   # T-0112 seated the mast, T-0190 the track motor
     assert not [p["id"] for p in panel["parts"] if p["kind"] == "bought" and p["bench"]]     # no bench request tests a bought part (T-0090)
     assert panel["undrawn_cad_parts"] == []
 

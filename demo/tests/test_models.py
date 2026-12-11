@@ -87,8 +87,8 @@ def test_the_page_draws_the_models_and_moves_them_by_the_frames(tmp_path, open_p
     for cid, name, tris, lever in drawn:
         by.setdefault(name, []).append(cid)
         assert tris == lm[name]["bodies"]["body"]["triangles"] and lever == (name == "d2f_01fl"), cid
-    # seven switches, two plunger springs, the T8 nut and the pinion (T-0151)
-    assert {k: len(v) for k, v in by.items()} == {"d2f_01fl": 7, "s016_spring": 2, "t8_nut": 1, "khk_ss1_20a": 1}
+    # seven switches, two plunger springs and the T8 nut (T-0151); the pinion is cad's own instance since T-0190
+    assert {k: len(v) for k, v in by.items()} == {"d2f_01fl": 7, "s016_spring": 2, "t8_nut": 1}
 
     def state(i):
         return page.evaluate(f"""(() => {{ go({i}, true); applyPose(to); const out = {{}};
