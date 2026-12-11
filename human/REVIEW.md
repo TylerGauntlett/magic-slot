@@ -227,7 +227,7 @@ little filament (T-0190, T-0251); three `bin_plug` prints are not in the print c
 5 mm (section 0 item 9), so the filament figure does not rise for them. Tools the guides ask you to own, not
 lines: a multimeter, feeler gauges, and now a hacksaw, a mitre box, a file and snips (T-0257).
 
-Prices were read on the sellers' pages between 2026-12-04 and 2026-12-10. The oldest read passes 30 days on
+Prices were read on the sellers' pages between 2026-12-04 and 2026-12-11. The oldest read passes 30 days on
 2027-01-03; from then every line older than 30 days is re-read before ordering.
 
 **Decided and still unpriced, four lines** (the page lists them under "Not priced yet"): the cover sensors
