@@ -3,13 +3,13 @@ id: T-0241
 title: Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-05-catalog.md, lanes/app/findings/T-0241.md]
-claimed_by:
+claimed_by: R-20261211-1126-worker-T-0241
 ---
 
 ## Goal
