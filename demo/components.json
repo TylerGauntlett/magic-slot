@@ -3566,6 +3566,18 @@
   {
    "bom_id": "S-076",
    "reason": "small part: cable ties are not drawn (T-0205 added the row)"
+  },
+  {
+   "bom_id": "S-042",
+   "reason": "small part: the 3 x 9 mm cover reed sensors sit inside printed seats cad has not drawn yet (ICD-02 section 6); not drawn one by one (T-0232 added the row)"
+  },
+  {
+   "bom_id": "S-077",
+   "reason": "wire: 28 AWG cover-loop runs, not drawn one by one (T-0232 added the row)"
+  },
+  {
+   "bom_id": "S-078",
+   "reason": "consumable: heat-shrink over the reed splices, not drawn (T-0232 added the row)"
   }
  ]
 }
