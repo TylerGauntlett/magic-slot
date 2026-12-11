@@ -55,7 +55,10 @@ def test_offsets_and_touches_past_the_starter_before_a_count_and_past_a_counted_
         assert answer(link.cal_touch, p, 0.0, 0.0) == ("E_UNKNOWN_POCKET", NOT_MEASURED), p
     assert answer(link.cal_touch, LARGEST + 1, 0.0, 0.0) == ("E_UNKNOWN_POCKET", "")
     assert where(twin) == before                          # nothing moved
-
+    near = min(p for p in world.storage if twin.pockets[p].column < P.COLUMNS_MIN)
+    link.goto_pocket(near)                                # the starter is reached uncounted (and the replay's MEASURE_WALL
+    link.park()                                           # clock starts from a move, not straight after SAVE_VARIABLE:
+                                                          # see finding T-0264, "Surprises")
     link.measure_wall()
     assert twin.wall_columns == columns
 

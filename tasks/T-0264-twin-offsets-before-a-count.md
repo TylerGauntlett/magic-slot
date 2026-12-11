@@ -3,7 +3,7 @@ id: T-0264
 title: Make the twin and the firmware agree on SET_POCKET_OFFSET before a wall count, and tidy the calibration pins
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: [T-0224, T-0245, T-0259]
@@ -25,10 +25,10 @@ No command is answered differently by the twin and the firmware before `MEASURE_
 
 ## Acceptance criteria
 
-- [ ] An e2e stream sends `SET_POCKET_OFFSET` and `CAL_TOUCH` beyond the starter before a count and beyond a measured wall; twin and Klipper replay give the same answer, name and text.
-- [ ] The pins read 0.706 and 1.021; the station's bar has a last-holds and first-fails pair on the touch axis too, `[computed from assumed]`.
-- [ ] `coverage.py`'s ICD-04 line says what the test holds; `COVERAGE.md` regenerated.
-- [ ] `pytest simulation/twin simulation/e2e` pass; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] An e2e stream sends `SET_POCKET_OFFSET` and `CAL_TOUCH` beyond the starter before a count and beyond a measured wall; twin and Klipper replay give the same answer, name and text.
+- [x] The pins read 0.706 and 1.021; the station's bar has a last-holds and first-fails pair on the touch axis too, `[computed from assumed]`.
+- [x] `coverage.py`'s ICD-04 line says what the test holds; `COVERAGE.md` regenerated.
+- [x] `pytest simulation/twin simulation/e2e` pass; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
