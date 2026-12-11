@@ -105,7 +105,7 @@ def test_the_full_build_of_the_task_is_present():
     assert {ids[i]["bom_id"] for i in ids if i.endswith("-switch")} == {"S-015"}
     assert not [i for i in ids if i.startswith("tray-spring")]          # the tray pop is gone (T-0165): so are its springs
     assert ids["lift-motor"]["rides"] == "track" and ids["lift-nut"]["rides"] == "lift" and ids["cup"]["rides"] == "reach"
-    assert ids["track-motor"]["rides"] is None and ids["brick"]["outside"]
+    assert ids["track-motor"]["rides"] == "track" and ids["brick"]["outside"]          # on the cart since T-0190 (ADR-0027)
     assert set(DOC["categories"]) == {"motion", "electronics", "power", "pneumatics", "light/camera", "switches", "wiring"}
     assert {e["category"] for e in ids.values()} == set(DOC["categories"])
 

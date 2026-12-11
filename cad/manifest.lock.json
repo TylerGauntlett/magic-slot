@@ -340,5 +340,14 @@
     ],
     "stl_sha256": "679996575e7ef1bb448de4865c43ca83dcb6ab8a94277617e8413078ff1ea562",
     "volume_mm3": 92423.36
+  },
+  "track_motor_mount": {
+    "size_mm": [
+      74.5,
+      42.3,
+      8.0
+    ],
+    "stl_sha256": "24e64c21d3f70a5ffcc9e8cbe11221fd8ce98488d3c730ed5781121b8ed815b0",
+    "volume_mm3": 17108.79
   }
 }

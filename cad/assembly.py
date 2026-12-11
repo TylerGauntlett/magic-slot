@@ -122,8 +122,7 @@ def _placeholders(B, P):
     src = "docs/decisions/ADR-0016-bin-module-mechanics.md"
     rows = [
         # name, kind, module, moves, box, note
-        ("track_motor", "bought", "tower", None, (-113.0, 110.0, -62.0, -113.0 + NEMA17, 110.0 + NEMA17, -62.0 + MOTOR_L),
-         "NEMA 17 in the tower's base; place not decided, shown clear of everything drawn"),
+        # the track motor rides the cart (ADR-0027 Amendment 1): drawn by parts/track_motor_mount.py with the retriever (T-0190)
         # the track belt and its idler went with ADR-0027 (a printed rack and a bought pinion): removed by T-0151
         # ADR-0027 section 4 (T-0183): the track loop lies flat on the starter's floor between its two lanes, fixed run
         # y 85 to 100, moving run y 138 to 153, 17 mm high; from the bend's outside at home (x -70.4, base_layout.py) to the
@@ -191,6 +190,11 @@ RETRIEVER = {
     "beam band": (None, None, None), "beam root clamp": (None, None, None), "reach drive": (None, None, None),
     "beam root block": (None, None, None), "reach pulley": (None, None, None),
     "z home switch": (None, None, None),     # the Z home switch's cradle, drawn on the root block (T-0182); the switch is demo's
+    # the track drive riding the cart (ADR-0027 Amendment 1, T-0190): the motor is dressed as bought by cad/bought; the
+    # pinion and the printed mount are drawn by parts/track_motor_mount.py (TRACK below) and get no box of their own
+    "track motor": ("track_motor", "bought", "17HS15-1504S1 riding the cart, shaft down, under the rear pocket row beyond the reach motor; "
+                                             "turns the pinion on the rack in the bases (ADR-0027 Amendment 1, ICD-01 section 6)"),
+    "track pinion": (None, None, None), "track motor mount": (None, None, None),
     "head": ("pick_head", "printed", "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it)"),
 }
 # The head is drawn (T-0060): parts/pick_head.py draws its pieces and checks them inside the envelope "head", which
@@ -224,6 +228,13 @@ REACH = {
     "reach_pulley": ("reach_pulley", "bought", "gt2_16t", "GT2 16-tooth pulley, 5 mm bore, on the NEMA 11's shaft"),
     "reach_belt": ("reach_belt", "bought", None, "6 mm GT2 belt, the L-shaped loop: along the beam, round the tip idler, turned 90 "
                                                  "degrees at the root by the two corner idlers to the pulley; the head clamps its inner strand"),
+}
+# The track drive (T-0190): piece in track_motor_mount.in_place() -> (manifest part, kind, note).
+TRACK = {
+    "track_motor_mount": ("track_motor_mount", "printed", "track motor mount (no P-number yet: T-0202): an 8 mm plate under the motor's face, "
+                                                          "four M3 from below in counterbores, and an arm to the drop bracket's cap-side face"),
+    "track_pinion": ("track_pinion", "bought", "KHK SS1-20A, module 1, 20 teeth, on the track motor's shaft, hub up; meshes with the rack "
+                                               "in every base at 0.45 mm of backlash (axis y 203.62, ICD-01 section 6)"),
 }
 RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
 # What rides the top guide rail (ADR-0016 Amendment 2, drawn by T-0147) is drawn as itself, not as its two envelopes:
@@ -295,6 +306,8 @@ def _retriever(P):
             continue
         if env == "beam band":
             _reach(R, bx, cup_y, parts, instances, solids)
+        if env == "track motor mount":
+            _track(bx, parts, instances, solids)
         name, kind, note = RETRIEVER[env]
         if name is None:
             continue
@@ -337,6 +350,31 @@ def _reach(R, beam_bx, cup_y, parts, instances, solids):
                 parts[name]["model"] = models[module](piece)
         instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": RIDES["head" if piece in BR.RIDES_HEAD else "lift"]})
+
+
+def _track(mount_bx, parts, instances, solids):
+    """The drawn track drive (T-0190) where the envelope "track motor mount" stands: the mast at its x less the arm's start."""
+    import track_motor_mount as TM
+    from bought import _model, khk_ss1_20a as KHK, rotation_distance
+    from build123d import Pos
+    x = mount_bx[0] - TM.ARM_X0
+    for piece, placed in TM.in_place(x).items():
+        name, kind, note = TRACK[piece]
+        lo = _bbox(placed)[0]
+        local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+        solids[name] = local
+        parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb",
+                       "print_file": "track_motor_mount.stl" if kind == "printed" else None,
+                       "source": "cad/parts/track_motor_mount.py", "bbox_mm": _bbox(local), "note": note}
+        inst = {"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": RIDES["cart"]}
+        if piece == "track_pinion":
+            parts[name]["model"] = _model("KHK SS1-20A spur gear, module 1, 20 teeth", "khk_ss1_20a", "S-044", KHK.EVIDENCE, KHK.ENVELOPE, KHK.COLOUR)
+            inst["turns"] = {"with": "X", "mm_per_turn": rotation_distance()["stepper_x"], "about": [0, 0, 1], "coupled_to": "track_motor_shaft",
+                             "sense": {"positive_travel": "clockwise", "seen_from": "the shaft's tip",
+                                       "tag": "[assumed] the page's convention, the same as the track motor's shaft it is on"},
+                             "through_mm": [_r(x + TM.AXIS_X), _r(TM.AXIS_Y), 0.0],
+                             "source": "simulation/klipper/config/machine.cfg [stepper_x] rotation_distance"}
+        instances.append(inst)
 
 
 def _head(bx, parts, instances, solids):

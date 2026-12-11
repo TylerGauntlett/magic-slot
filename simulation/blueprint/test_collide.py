@@ -222,8 +222,8 @@ def test_every_static_part_and_placeholder_is_an_obstacle():
     ids = {o[0] for o in C.obstacles()}
     static = {i["id"] for i in assembly.static_instances(m)}
     assert static <= ids, sorted(static - ids)
-    assert {"track_motor", "track_motor_shaft", "base_umbilical", "top_guide_rail",
-            "track_rail", "screen_frame", "touch_display"} <= ids
+    assert {"base_umbilical", "top_guide_rail", "track_rail", "screen_frame", "touch_display"} <= ids
+    assert not {"track_motor", "track_motor_shaft", "track_pinion", "track_motor_mount"} & ids   # they ride the cart (T-0190)
     fixed = {e["id"] for e in C.placed_components()["components"] if not e.get("rides") and not e.get("cad")}
     assert fixed and fixed <= ids, sorted(fixed - ids)
     assert {"pi", "board", "pump", "valve", "camera"} <= ids
