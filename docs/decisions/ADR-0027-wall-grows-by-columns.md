@@ -1,6 +1,7 @@
 # ADR-0027: The wall grows one 1 × 2 column at a time: a rack in every base, rails in column lengths, a frame at every joint
 
 Status: Proposed
+Note 2026-12-11 (T-0227): the station pockets "19 and 1" are in the old row-by-row numbering; by column (ICD-01 section 2, this ADR's own proposal) they are 7 and 1. The decision is unchanged.
 Lanes affected: mech, cad, elec, fw, app, sim, bom, demo, docs, qa, vision
 Tier: **headline**. It realises Tyler's override O-5 of 2026-12-05 (requirements R10, R12, R15, R16) and changes what
 he sees, buys and handles: the machine is a **starter** (lift tower plus two columns) and **add-on columns**; a narrow

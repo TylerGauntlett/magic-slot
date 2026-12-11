@@ -3,6 +3,7 @@
 Status: Proposed. **Amended 2026-12-09 (T-0088): the station is the twin's — the card is photographed held at travel
 height over the floorless position 19 (by column: 7) in the input/output bin, the camera in bay 1 directly below, 112.8 mm
 from the card. See "Amendment 1" at the end; where it differs from the text above, the amendment wins.**
+Note 2026-12-11 (T-0227): pocket ids here are in the old row-by-row numbering; by column (ICD-01 section 2) 19 is 7, 20 is 8, 1 and 2 stay, feed tray 28 is 10. The decision is unchanged.
 Lanes affected: elec, mech, vision, cad, fw, app, sim, bom, qa
 Tier: **headline**. This proposes decision 2 of `lanes/elec/RECORD.md` ("Where electronics live") and changes
 what two other records will say: where the camera is (vision record, decision 1) and what the wall and plinth
