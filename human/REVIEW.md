@@ -116,10 +116,10 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The page is published from
-`main` by the `demo` workflow; its last finished run was green (commit f21180c, 2026-12-11 07:57 UTC) and carries
-everything merged up to last run: the covers coming off, the track motor riding the cart, the reach's sunk bolt
-heads, the cart passing a pocket by 1 mm to arrive moving right. The run for this run's merges was queued when this
-page was written. This run could not open the page (the session's page reader refuses the address).
+`main` by the `demo` workflow; its last finished run was green (commit 4609706, 2026-12-11 08:56 UTC, after this
+run's first three merges) and carries everything from last run: the covers coming off, the track motor riding the
+cart, the reach's sunk bolt heads, the cart passing a pocket by 1 mm to arrive moving right. The run for this run's
+last two merges (48754921014) was queued when this page was written. This run could not open the page (the session's page reader refuses the address).
 
 **What changes on the page with this run's merges: nothing you would see.** No part moved or changed shape. The
 page's parts data gained the new parts-list lines (two drawn parts now name their line: the follower pin and the
@@ -237,7 +237,7 @@ was decided against (C-983, C-1089).
 
 **Has the design reached the point you named? No.** The point (ADR-0023, C-147) is fourteen lines that must all
 hold at one commit. The "Script" column is what `python3 meta/order_point.py` printed on this run's tree
-(1 met, 8 not met, 5 it leaves to a person or to the hand-started job). The hand-started job has run once on
+(1 met, 7 not met, 6 it leaves to a person or to the hand-started job). The hand-started job has run once on
 `main` (T-0225: run 48686220295 at commit bb880b3, two runs ago): 3 met (OP-2, OP-12, OP-13), 10 not met,
 1 by hand (OP-14). **OP-2 would not be met today: the whole-process check is red on `main`.** It reports; it declares nothing.
 
@@ -253,7 +253,7 @@ hold at one commit. The "Script" column is what `python3 meta/order_point.py` pr
 | OP-8 | One priced parts list, read within 30 days | not met | **4 lines unpriced (was 12)**: the cover sensors (T-0232), the grommet, PLA and PETG by mass; sixteen Zoro prices rest on a session's read, not the automatic reader's |
 | OP-9 | Print files and a print plan | not met | no print plan |
 | OP-10 | Firmware and Pi software at draft in the release folder | not met | the firmware's install passes on a clean ARM Debian; its CI test failed in the recorded run on a start-up race in the test (T-0213); three review defects in the script (T-0256); not yet run in the Pi OS image (T-0213); the guide pages have no published archive (T-0262); the catalog service has no install script (app, proposed) |
-| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | not met | the assembly guide is drafted and now wrong about cutting (T-0257); **the setup guide and the user manual have their first chapters (T-0207, merged)**, with review's defects and the fault entries to come (T-0267) and the setup guide's chapters 2 to 4 unwritten (T-0162) |
+| OP-11 | The three guides cover every part; a cold read finds no missing part or tool | by hand | the assembly guide is drafted and now wrong about cutting (T-0257); **the setup guide and the user manual have their first chapters (T-0207, merged)**, with review's defects and the fault entries to come (T-0267) and the setup guide's chapters 2 to 4 unwritten (T-0162) |
 | OP-12 | The bench tests can start the day parts arrive | by hand | met in the recorded run; since then the bench subset gained the film and the meter (T-0231) but three lines the pick-rig page names are outside it (T-0266); the photo station's rows have no thresholds yet (T-0239); the cover loop is T-0234 |
 | OP-13 | Every bench result you have sent is used | met | none sent yet |
 | OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand | partly: the parts page marks the lines each bench test puts at risk (T-0120); written in full when the other thirteen are met |
@@ -289,7 +289,7 @@ Proposed and not yet written: the lift's stop at home, read from a mark left at 
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. **C-1022 to C-1076 are new this run; start with C-1046 (lifting a cover unasked makes the machine re-check every pocket holding cards), C-1039 (the joint's contact halves are held with a drop of glue), C-1051 (every pocket is approached moving right, passing it by 1 mm when coming from the right), C-1024 (the demo takes the covers off one at a time), C-1068 (the photo station's 1.0 mm placing bar is kept, not raised).** C-970 to C-1021 were new last run (start there with C-970, C-1001, C-991).
+rework. **C-1077 to C-1125 are new this run; start with C-1078 (you cut the two rails and trim the lift screw by hand), C-1089 (one microSD card is flashed into the board and then rewritten for the Pi), C-1092 (the only hard stop is pulling the 24 V plug), C-1102 (a new column is checked with no button pressed), C-1103 (a stopped check returns to idle and retries), C-1114 and C-1115 (a $14.59 film pack serves as both polarisers), C-1079 (most small parts from one seller).** C-1022 to C-1076 were new last run (start there with C-1046, C-1039, C-1051).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
@@ -946,6 +946,55 @@ rework. **C-1022 to C-1076 are new this run; start with C-1046 (lifting a cover 
 | **C-1074** | Gate G2 (synthesizer) | Not ticked: the one-commit run is now recorded (T-0225) and the whole-process test passes, but all six interface documents are at Draft, four conflict rows are open and the collision list is not empty | Tick it on the simulation alone | None |
 | **C-1075** | The track gear's tooth overlap at the far tolerance (synthesizer) | Left as a proposal in mech's inbox, because mech already has four tasks ready | A fifth mech task now | None; it becomes a task when the queue drains |
 | **C-1076** | The covers pull request's conflict with `main` (synthesizer) | Resolved on its branch by keeping the branch's task file (in review, claimed); no code was in conflict | Close it and have a worker rebase | None |
+| **C-1077** | Reach beam flat (criterion 2) (T-0205) | Keep S-046, Starrett 53981 ground O-1, 3/32 in, $38.11 | 1018 cold-finished 1/8 × 1-1/4 × 12 in, $18.98 for the pair Zoro sells: 0.8 mm thicker, which T-0164 found the band cannot take; no 3/32 in mild flat was found at a read price | One row, if a 3/32 in mild flat is found; the 1/8 in bar also costs 0.8 mm of band |
+| **C-1078** | Rails and the lift screw (criterion 3) (T-0205) | Cut by hand: the rails from two 1.5 m bars ($44.00), as ADR-0027 planned, and S-020 ($7.99, 200 mm) trimmed to 182 mm; no seller read sells a 182 mm 8 mm-lead screw (ServoCity's lengths at RobotShop are 200, 250, 400 mm, in S-020's row) | Cut to order at OpenBuilds (±1 mm, price not readable), or redraw the rails to 50 mm stock steps (eBay, China) | One row and a re-read; the guide's tools table |
+| **C-1079** | Where the small parts come from (T-0205) | Zoro for 15 of 17 rows: one cart already past its $50 free-shipping line, one parcel | The cheapest page per part across several sellers | Re-read a few pages; each row names a substitute |
+| **C-1080** | Pack sizes (T-0205) | The smallest pack read, except where a larger one was cheaper per pack (the 6 × 100 in shim roll at $12.15 over two 6 × 25 in pieces at $13.19) | Exact counts from a seller who sells singles (Aspen sells boxes of hundreds) | None: quantities only |
+| **C-1081** | Socket heads for the Z home cradle and the cage (T-0205) | One M2 × 10 SHCS pack for five screws | Button heads for the cradle and an M2 × 12 for the cage (no small pack read: $19.39 for 50 M2 × 12) | A second pack, a few dollars |
+| **C-1082** | M3 × 14 countersunk for the motor mount's lap (T-0205) | 14 mm, F-013 | 12 or 16 mm (both read, in the row) | A $2.39 pack |
+| **C-1083** | Rubber feet (T-0205) | Adafruit 550, about 8 × 4 mm, two packs (one spare), in a 10.4 mm collar drawn for 10 × 5 feet | Feet read at exactly 10 × 5 mm (none read) | $1 and cad's collar size |
+| **C-1084** | Glue (T-0205) | Cyanoacrylate gel, two tubes, for the magnet keepers and seats | Epoxy (slower, fills gaps) | One row |
+| **C-1085** | The M5 tap's use (T-0205) | `bench only` (a tool, like the calipers), in the order but not the machine total | `machine` | One word; the machine total moves by $8.69 |
+| **C-1086** | Add-on kit figures (T-0205) | Two figures: the share of the one order ($33.59) and bought alone in whole packs ($63.93); printed mass at 0.35 of solid `[assumed]` | One figure | Two constants in `build_bom.py` |
+| **C-1087** | PETG (T-0205) | Stays unpriced (with PLA) until a page shows its price | Price from memory or from a sold-out listing | One row |
+| **C-1088** | Where the board flash goes (T-0207) | SETUP chapter 1, before the Pi's card is written, with an `OPEN` on reaching the slot | Put it in the assembly guide before the bin over the board goes on | Move seven steps between guides; nothing in them changes |
+| **C-1089** | One card or two (T-0207) | One card: the Pi's own, erased, flashed into the board, then rewritten for the Pi (T-0143) | Ask the builder for a spare card | A line in "What you need" and a bom row if a card is found in stock |
+| **C-1090** | How the card is erased (T-0207) | Raspberry Pi Imager's Erase, the same tool chapter 2 uses | The computer's own format tool (different on every system) | One step's wording |
+| **C-1091** | The step check for the flash itself (T-0207) | None claimed on the board; the chapter's check is the version match after the install | Claim the file is renamed `FIRMWARE.CUR` after a flash (common lore, not on the page read) | A field's text once `fw` says what the board shows |
+| **C-1092** | What to call the hard stop (T-0207) | "Pull the 24 V plug at the left end of the lift tower", the only stop that cuts power; Stop now is a software stop | Leave power out of the manual | Words only; a stop button (ADR-0019's reserved knockout) would add one row |
+| **C-1093** | Tray count and timings (T-0207) | Not stated; the screen's own estimate is pointed to, and the figures are `OPEN` against B-002 | Quote the [assumed] 100 cards and 39 minutes | One line each once B-002 measures |
+| **C-1094** | Steps written in the user manual before the app exists (T-0207) | Written from the wireframe's screens and ICD-04's names, with the status line saying button names may change | Leave every screen chapter `OPEN` until the app shell is built | Rename buttons in the steps when the app is built |
+| **C-1095** | Card-data update (T-0207) | In chapter 10 (Maintenance), not a new chapter, so T-0172's chapter numbers do not move | A chapter of its own | Renumbering |
+| **C-1096** | Who counts before a calibration (C-1017) (T-0226) | The service: its count (`HOME`, `MEASURE_WALL`) must have run before any job (`check_columns` refuses `wall_unknown`; `calibrate_wall` counts first), and the job sends neither | The job sends `HOME` and `MEASURE_WALL` itself, as the twin's does | Two lines at the top of `Job.run` |
+| **C-1097** | How to port (T-0226) | Subclass the twin's `calibrate.Job` and reuse its touches, geometry and fit; override the parts the service does differently | Copy the 300 lines into the service | A copy is a file move; the subclass keeps one method that sim sweeps |
+| **C-1098** | The floor a calibration keeps (C-1018 and new) (T-0226) | The touched floor if the catalog says the pocket is empty and it lies within 0.15 mm of the land less 37.8 mm; otherwise the land less 37.8 mm. A floor past `CAL_TOUCH`'s bound becomes the land's too, not the drawing's | Keep every touched floor (hides a stray card), or keep the drawing's when in doubt (wrong on a built bin by its build error) | One function, `Machine.floor_from` |
+| **C-1099** | Levels on a partial run (T-0226) | Raised only: the highest of this run's tops and the record's, never below the record or the drawing's 0 | Set each level from the tops this run touched | One `max` in `Job.levels` |
+| **C-1100** | The station on a partial run (T-0226) | Left alone: it is fitted only when its whole bin is measured | Refit it from whichever of its bin's pockets were touched | One line, `station_in` |
+| **C-1101** | Tray reads (T-0226) | Read until two agree within 0.5 mm, up to twice more, then the mean (ICD-03 section 6, T-0210); costs about 25 touches a full run | One reading, as the twin's job | One method |
+| **C-1102** | When the check starts by itself (T-0226) | After any count that leaves a column `uncalibrated`, read from the catalog (added, put back, or a check cut short), and after a `taken` answer | Only after a count whose notice added or returned a column | One condition in `_check_new` |
+| **C-1103** | A calibration that stops (T-0226) | The columns stay `uncalibrated`, the state returns to `IDLE` (`calibration_stopped`), and the next count tries again | `FAULT`, so a person must look | One transition |
+| **C-1104** | The mark that a person answered "which column" (T-0226) | A second `absent` row for the absent column in `column_log` (no schema change); "put it back" writes nothing and the question stays | A new `column_log` event, or a service table | A `CHECK` change in ICD-05 and the view |
+| **C-1105** | A shifted column's offsets (T-0226) | Unchanged: touched, not calibrated again (as T-0170) | Recalibrate it | Proposed above |
+| **C-1106** | How the app learns of a stopped calibration (T-0226) | Left open in ICD-04, kept in `Machine.calibration_error`, so `openapi.yaml` and ICD-04 stay equal | Add a `wall.calibration_error` field now in ICD-04 alone (breaks the contract test) | A field in both files |
+| **C-1107** | Labelled old ids in the ICDs ("was Tray 28 / 29 / 30", "ADR-0013 Amendment 1 calls it 19") (T-0227) | Removed. The ADRs' dated notes carry the mapping, so an ICD reader meets one numbering | Keep them as labelled aliases and exempt them from the check | Two parentheticals and an exemption list |
+| **C-1108** | `calibration_sim.py`: move or retire (T-0227) | Moved to the new ids. Whether it agrees with the twin or retires is an open acceptance criterion of T-0260 (fw), and TH-H5, B-002 and ICD-03 still cite it | Retire it here and rewrite TH-H5, B-002:559 and six ICD-03 places to cite `simulation/twin/calibrate.py` | T-0260 can still retire it; nothing here makes that harder |
+| **C-1109** | How `calibration_sim.py` draws its random errors after renumbering (T-0227) | In place order (`PLACES`), as T-0177 did in the twin, so every seed builds the same wall and every quoted figure (findings T-0098, T-0210; ICD-03 section 6; TH-H5) stands | Draw in id order and re-quote the tables | One line and a re-run |
+| **C-1110** | Where the check lives (T-0227) | A sixth section of `lanes/qa/release_checks.py`, qa's file, because the task's criterion names it and its workflow already runs on every pull request with no path filter | A docs-lane script plus a new workflow step (`pytest lanes/docs` is not in CI) | Move about 60 lines; add one workflow step |
+| **C-1111** | Where the check gets the roles (T-0227) | From `machine.cfg` (station, bay, trays, wall size) and the twin's `ENCLOSED_ROLES` (scratch), plus the decided 2 and 8 written in the check with an ICD-01 tag | Write every id as a constant in the check | Constants would let a document and the firmware drift together unnoticed |
+| **C-1112** | What counts as a live document (T-0227) | The task's list: ICDs, interfaces README, bench pages, `thresholds.md`, Markdown under `release/`. ADRs, findings, run logs and lane records are not read | Also the lane records (`lanes/*/RECORD.md`) | Two false positives to allow (Impacts, qa) |
+| **C-1113** | A storage id that may be old (ICD-03 and TH-H4's "pocket 20", README's "positions 19 and 1") (T-0227) | Corrected by hand. The check does not try to catch these, because 19 and 20 are valid storage ids by column | A list of "suspicious" ids (19, 20, 21, 28 to 30) that always fails | That list would also fail every honest mention of those storage pockets |
+| **C-1114** | Which film (T-0231) | Zoro PLF030, two 3 × 3 in squares, $14.59: Zoro is already in the cart and over its free-shipping line | Edmund 29-494, 100 × 100 mm XP42-40, stated linear with a crossed spec, $47.75, a new seller | One row; +$33.16 and one more parcel |
+| **C-1115** | The lens polariser (T-0231) | A piece cut from the same pack | A glass linear polariser in a mount (a new row, more money, a holder redesign) | One row if B-001 shows the film piece blurs or flares |
+| **C-1116** | S-010 (T-0231) | Kept as `optional`, used in no bench test (a spare for S-049 that needs soldering) | Delete the row (and its demo exclusion and references) | None: one word to delete it later |
+| **C-1117** | The thermometer (T-0231) | Listed as owned (a multimeter thermocouple or kitchen probe), not bought | A bought row | One row |
+| **C-1118** | The USB-C meter (T-0231) | `optional`, bench only: B-001 step 20 works without it (records `get_throttled` only) | `yes` | One word; $19.55 |
+| **C-1119** | Spares on S-050 and S-056 (T-0231) | One each, by T-0120's cheap-spare rule now that they are bench-touched (+$4.45) | None spare | Two quantities |
+| **C-1120** | A red check inherited from `main` (synthesizer) | `sim e2e` is red on `main` itself since last run. A pull request that changes nothing under `simulation/` or `release/firmware/`, and whose replay fails on the same two streams with the same counts as `main`, was merged with that check red (#300, #301) | Hold every pull request that triggers `sim e2e` until `main` is green, as the protocol's rule reads literally | None; if a merged change turns out to matter to the replay it shows when T-0264 turns the check green |
+| **C-1121** | A one-line CI gap in the calibration pull request (synthesizer) | Pushed the fix to its branch myself (two cad files added to `service.yml`'s path lists, exactly what the trigger-path check asked for), waited for the check and merged | Close it for rework and spend a worker run on one line | None |
+| **C-1122** | The joint bench request B-006 (synthesizer) | Sent back, not merged: every criterion was met on paper, but it had you print a base the machine does not use and strap across the latch | Merge it with a warning at its top and a follow-up task | None; the branch is kept and the next qa run corrects it |
+| **C-1123** | The bench-subset pull request against the small-parts one (synthesizer) | Merged `main` into its branch myself, kept both sets of rows and regenerated the register and the order page from them; totals re-added by a reviewer and by the script | Close it and have a worker rebase | None |
+| **C-1124** | Gate G2 (synthesizer) | Not ticked, and further away than last run: the whole-process check is red on `main`, all six interface documents are at Draft, four conflict rows are open, the collision list is not empty | — | — |
+| **C-1125** | The catalog document's floor rule against the code (synthesizer) | Merged T-0226 with the contradiction in ICD-05 3.11 and made its correction the first app task (T-0265, priority 1), because the code follows the recorded call and no document is frozen yet | Hold the pull request until the paragraph is corrected | None |
 | C-379 | Adopt SolidCraft for assemblies and motion studies (T-0056) | Not adopted; build123d keeps every check (ADR-0004 unchanged) | Move assembly checks to SolidCraft in CI | A task to port `demo/collide.py`'s sweep; the probe shows the commands needed. Iteration would be CI-only, about 1 to 2 min a round |
 | C-380 | Keep the `solidcraft` workflow (T-0056) | Kept, pinned to 0.55.0, triggered only by its own files, not required | Delete it with the probe | Deleting it is one commit; keeping it costs nothing until someone edits those files |
 | C-381 | Version tested (T-0056) | 0.55.0 (newest on the day), not T-0012's 0.53.0 | 0.53.0 for continuity | None; the pin is one line |
@@ -1384,33 +1433,39 @@ front trays (ADR-0015). The demo is the blueprint: geometry-true and checked in 
 
 **Neither `docs/REQUIREMENTS.md` nor `docs/ARCHITECTURE.md` changed this run.** The architecture is still behind in
 three places, all in T-0200: line 40 says the lids carry about 2 kg (decided: 0.45 kg); its line on the photo
-station (line 175); and its cost section (about $710; the parts list says $974.72 and rising).
+station (line 175); and its cost section (about $710; the parts list says $1,118.79 and rising).
 
 Decisions, interfaces and reports that changed this run:
 
-- **The motion interface ICD-03 (still Draft; T-0224):** sections 1 and 4 carry the one-sided arrival (pass a
-  target on the left by 1.0 mm and come back), pocket ids 1 to 48 held to the measured wall, and the tray-release
-  command checking the cover first.
-- **The app's interface ICD-04 (still Draft, not marked ready; T-0219):** sections 1 to 2d rewritten: a
-  `cover_open` error, why a job faulted, whole-number levels and rows, five fields renamed; stated a second time
-  as `software/app/openapi.yaml`.
-- **No ADR changed.** Two older lines still call the mast cap "P-012 proposed" (ADR-0016 line 453 and the cad
-  report line 35); the part-number table in ADR-0012 lacks P-027 to P-030 (sys, proposed).
-- **Workflow files:** `service` now also runs the tests under `software/app/` (T-0219). A temporary workflow that
-  fetched two connector drawings was added and removed inside T-0202. No permission or secret changed.
-- **The order-point script** (`meta/order_point.py`, T-0225) counts collision exceptions by pair and gained
-  fail-closed self-tests.
-- **Bench pages:** none changed. No verdict was written; every bench request is still `requested`.
-- **Reports:** a part-number table and two rows in the cad report; the order-point row of the qa report; status
-  notes on app, cad, demo, fw, qa and sim. No headline changed. No gate was ticked.
-- Still true from last run: ADR-0018 Amendment 2 has one wrong figure and two lines quoting 2 kg (T-0251); the
-  mechanical interface and the mech report quote 2 kg in four lines (T-0247); four lines of ADR-0016 give the
-  home switch's earlier figures (T-0255); the vision interface is behind the install as built (T-0258); the
+- **The app's interface ICD-04 (still Draft; T-0226):** prose only: the calibration runs by itself after a count
+  that leaves a column unmeasured. Its machine-readable copy did not need to change. How the app learns that a
+  calibration stopped is left open (C-1106).
+- **The catalog's interface ICD-05 (still Draft; T-0226):** section 3.11 added: what a calibration stores (offsets,
+  floors, levels) and how the "which column was taken" answer is recorded. **One paragraph contradicts the code
+  on which floor is kept for an occupied pocket; the code is the decided rule (T-0265).**
+- **ICD-02, ICD-03, ICD-06 and the interfaces' index (T-0227):** pocket ids corrected to the by-column numbering
+  (station 7, trays 10 to 12, "pocket 20" → 8); no other content changed.
+- **ADR-0013, ADR-0016, ADR-0027:** one dated line each saying their pocket ids are in the old numbering and
+  where the mapping is. No decision changed.
+- **Workflow files:** `bom` reads five more seller pages (T-0205); `service` also runs when two cad files change
+  that its tests reach through the simulator's calibration (added by this run on review). No permission or
+  secret changed.
+- **`release checks` gained a sixth check (T-0227):** an old pocket id in a live document fails a pull request.
+  Review found it catches only the plainest wordings (qa, proposed).
+- **Bench pages:** B-001 one id corrected. No verdict was written; B-001 to B-005 are `requested`. B-006 is not on
+  `main` (sent back).
+- **Guides:** `release/guide/SETUP.md` and `USER_MANUAL.md` gained their first chapters (T-0207).
+- **Reports:** status notes in the bom report (decisions 1 to 3 restated as one order; the add-on kit table). No
+  gate was ticked.
+- Still true from earlier runs: ADR-0018 Amendment 2 has one wrong figure and two lines quoting 2 kg (T-0251);
+  the mechanical interface and the mech report quote 2 kg in four lines (T-0247); four lines of ADR-0016 give
+  the home switch's earlier figures (T-0255); the vision interface is behind the install as built (T-0258); the
   motion interface still lists a tray-release command nothing needs (fw and sim, proposed); the software's
   hardware definition (ADR-0008) still reads the trays as one signal (app, proposed); the electrical interface
   carries the station lights' old power and the old switch reading as text (T-0240) and describes the bases as
   planned, not as drawn (T-0243); the vision interface gives the camera's field as 146.6 × 84.1 mm where its own
-  scale gives 150.0 × 84.4 (T-0237). Proposed and not yet made: ADR-0023's OP-10 wording and ADR-0025's
+  scale gives 150.0 × 84.4 (T-0237); two lines still call the mast cap "P-012 proposed" and ADR-0012's table
+  lacks P-027 to P-030 (sys, proposed). Proposed and not yet made: ADR-0023's OP-10 wording and ADR-0025's
   decision 4 (both T-0220).
 
 Still open from earlier runs, each with an owner:

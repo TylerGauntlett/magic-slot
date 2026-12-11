@@ -184,7 +184,7 @@ Each line points at where the figures live; read that file, do not copy figures 
   stale S-041, S-020 and shipping text; cut-to-order price unread. `--changes <ref>` prints what changed (now
   `use` too): the synthesizer uses it for `human/REVIEW.md` section 3. Zoro, StepperOnline, DigiKey, Home Depot,
   Parts Express and Newegg refuse the CI reader.
-- **Order point (T-0138, T-0225):** `python3 meta/order_point.py` prints OP-1 to OP-14 (1 met, 8 not met, 5 by hand); **the dispatched run 48686220295 at bb880b3 printed 3 met (OP-2, OP-12, OP-13), 10 not met, 1 by hand; eight of nine workflows green, `fw-pi-install` red on the Moonraker race in `test-install.sh` section 1 (T-0213, amended). OP-6 counts exceptions by pair; `--test` is fail-closed.** The
+- **Order point (T-0138, T-0225):** `python3 meta/order_point.py` prints OP-1 to OP-14 (1 met, 7 not met, 6 by hand: OP-11 is by hand now that three guides have steps); **the dispatched run 48686220295 at bb880b3 printed 3 met (OP-2, OP-12, OP-13), 10 not met, 1 by hand; eight of nine workflows green, `fw-pi-install` red on the Moonraker race in `test-install.sh` section 1 (T-0213, amended). OP-6 counts exceptions by pair; `--test` is fail-closed.** The
   `order point` workflow (dispatch only) dispatches nine gate workflows at one commit: **OP-2 would fail today (`sim e2e`).** **Keep `workflow_dispatch:`
   in `board`, `demo`, `sim-twin`, `sim-klipper`, `sim-e2e`, `service`, `vision-real`, `fw-board`,
   `fw-pi-install`.** OP-7 reads the task IDs in `human/REVIEW.md` section 0's O-n table. OP-6 stays unmet while
