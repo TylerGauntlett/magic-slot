@@ -3,13 +3,13 @@ id: T-0206
 title: Bring the assembly guide, the docs report and the guide checker in line with this week's merges
 lane: docs
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/guide/ASSEMBLY.md, release/guide/STYLE.md, lanes/docs/check_guides.py, lanes/docs/test_check_guides.py, lanes/docs/RECORD.md, lanes/docs/findings/T-0206.md]
-claimed_by:
+claimed_by: R-20261210-2324-worker-T-0206
 ---
 
 ## Goal

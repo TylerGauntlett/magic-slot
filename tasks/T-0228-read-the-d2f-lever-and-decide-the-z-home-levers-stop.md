@@ -3,13 +3,13 @@ id: T-0228
 title: Read the D2F lever off its drawing and decide whether the Z home lever needs a stop
 lane: mech
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0151]
 needs: none
 outputs: [lanes/mech/section_check.py, lanes/mech/RECORD.md, docs/interfaces/ICD-01-mechanical.md, lanes/mech/findings/T-0228.md]
-claimed_by:
+claimed_by: R-20261210-2223-worker-T-0228
 ---
 
 ## Goal

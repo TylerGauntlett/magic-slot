@@ -3,13 +3,13 @@ id: T-0204
 title: Price the machine's wiring lines and re-read the rows whose pages refused CI
 lane: bom
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/findings/T-0204.md, human/orders/order-03-one-order.md]
-claimed_by:
+claimed_by: R-20261210-2157-worker-T-0204
 ---
 
 ## Goal

@@ -3488,6 +3488,46 @@
   {
    "bom_id": "S-010",
    "reason": "bench part: B-002's Adafruit MPRLS breakout; the machine's sensor is S-049 (ADR-0019), drawn as vacuum-sensor"
+  },
+  {
+   "bom_id": "S-060",
+   "reason": "small wiring part: 3-way lever connectors for the lights' 5 V joins inside base 1, not drawn (T-0204 added the row)"
+  },
+  {
+   "bom_id": "S-061",
+   "reason": "small wiring part: the inline fuse holder in the tower base, not drawn (T-0204 added the row)"
+  },
+  {
+   "bom_id": "S-062",
+   "reason": "small wiring part: blade fuses, not drawn (T-0204 added the row)"
+  },
+  {
+   "bom_id": "S-063",
+   "reason": "small wiring part: the board's 5-pin pigtail, not drawn (T-0204 added the row)"
+  },
+  {
+   "bom_id": "S-064",
+   "reason": "cable: motor cables, not drawn one by one (T-0204 added the row)"
+  },
+  {
+   "bom_id": "S-065",
+   "reason": "small wiring part: socket jumpers at the Pi, not drawn (T-0204 added the row)"
+  },
+  {
+   "bom_id": "S-066",
+   "reason": "wire: 18 AWG red runs, not drawn one by one (T-0204 added the row)"
+  },
+  {
+   "bom_id": "S-067",
+   "reason": "wire: 18 AWG black runs, not drawn one by one (T-0204 added the row)"
+  },
+  {
+   "bom_id": "S-068",
+   "reason": "wire: 24 AWG signal runs, not drawn one by one (T-0204 added the row)"
+  },
+  {
+   "bom_id": "S-069",
+   "reason": "consumable: wire labels, not drawn (T-0204 added the row)"
   }
  ]
 }

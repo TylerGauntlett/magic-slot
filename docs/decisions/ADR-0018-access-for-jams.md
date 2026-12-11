@@ -11,7 +11,7 @@ Arithmetic: `python3 lanes/mech/cover_check.py`, which fails if a figure here st
 
 **Amended 2026-12-05 (T-0153): see "Amendment 1: the covers as drawn" at the end.** The covers are drawn (T-0124) and
 differ from the text below. Figures it replaces are marked **[superseded: Amendment 1]** where they stand; the one
-figure for a load on top is **2 kg**, not 5.
+figure for a load on top is **0.45 kg** (Amendment 2, T-0188), not 5 and not Amendment 1's 2.
 
 **Corrected 2026-12-05 (T-0126, after the review of this ADR):** the top-load figures used a 700 mm rail span; the
 seats are drawn 792 mm apart. The script now reads the span from `cad/parts/bin_shell.py` and runs in CI. Changed
@@ -239,9 +239,9 @@ cad's pull model (`lanes/cad/magnet_pull.py`) and fails if a figure here moves. 
 | Cover sensor | A reed switch beside one magnet of each cover, on the fixed side, in a 30 × 8 × 8 mm seat | **Cannot work as written.** With pairs, the fixed-side magnet is always there, so a reed beside it never opens; and no 30 × 8 × 8 mm body fits near a cover's magnet (slots 3.5 mm deep under the lips, 2.0 mm behind the rail). The loop stands; **the sensor, its magnet and its seat are `elec`'s to choose in T-0071**, then `cad` draws the seat. cad's suggestion: a third, sensing magnet in each cover and a small reed or Hall part in a holder in the rail's slot | finding T-0124; out of this task's scope |
 | Magnets | 32 of a pack of 50 | Unchanged: 32 drawn | [measured in CAD] `cover_magnets()` |
 
-### What may be put on top: 2 kg
+### What may be put on top: 2 kg **[superseded: Amendment 2, 0.45 kg]**
 
-**One figure: 2 kg, anywhere on top, left there for months** `[derived from assumed]`. It replaces "5 kg anywhere on
+**One figure: 2 kg, anywhere on top, left there for months** `[derived from assumed]` **[superseded: Amendment 2]**. It replaces "5 kg anywhere on
 top still clears", which counted only the rail and no lid.
 
 | Where the load stands | What gives | Limit | Stops at |
@@ -293,3 +293,41 @@ no more than 5.8 N a pair at 2.1 mm (a lid plate then still comes off under 15 N
   pass near.
 - "The rail may come down 1.9 mm on the follower" stands, but the lid's 1.0 mm gap over the back covers closes first.
 - `ICD-01` still says 273 mm (T-0094).
+
+## Amendment 2 (T-0188, R-20261210-2324-worker, 2026-12-10): the lid stays 5 mm, and what it carries is 0.45 kg
+
+Tier: **headline figure** (Tyler sees what may stand on the machine); the lid's thickness and the machine's height do
+not change. Arithmetic: `python3 lanes/mech/cover_check.py`, which takes the figure from `bin_shell.lid_load_kg()`, which
+takes it from mech's `lanes/mech/lift_tolerance.py` (ICD-01 section 5's lid row). Nothing is measured.
+
+**What was wrong with 2 kg.** Amendment 1 let a loaded lid sag into the whole 1.9 mm between the beam's band and the lid.
+That room is not the lid's alone: the lift sits ±0.5 mm about its calibrated travel height, and both of `HOME`'s
+first-approach trips meet a lid on the top level, with 0.9 mm of room at the trip (ICD-01 sections 4 and 5, T-0198).
+With that budget a 196 mm lid (ADR-0027) on a rail held at every seam carries, at its middle `[derived from assumed:
+lift_tolerance.py, PLA at 1,500 MPa]`:
+
+| Lid | Travel | Home under a lid | Home in the well | Allowed | Lid | To lift | Machine |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **5 mm (drawn, kept)** | 1.30 kg | **0.51 kg** | 0.57 kg | **0.51 kg** | 332 g | 8.8 N | **275 mm** |
+| 6 mm | 2.34 | 0.96 | 0.98 | 0.96 | 398 g | 9.4 N | 276 mm |
+| 7 mm | 3.80 | 1.60 | 1.56 | 1.56 | 464 g | 10.1 N | 277 mm |
+| 8 mm | 5.76 | 2.47 | 2.33 | 2.33 | 531 g | 10.7 N | 278 mm |
+
+**Decision: the lid stays 5 mm and the quoted figure is 0.45 kg, anywhere on top, left there for months**
+`[derived from assumed]`, rounded down from 0.51 at a lid's middle and the review's 0.49 anywhere (T-0198). The rear
+edge (rail into the back covers' heads) allows 3.5 kg on today's 772 mm span and more once the joint frames hold the
+rail at every seam; it is not the limit. **What breaks it:** PLA's long-term modulus under about 1,370 MPa (1,500
+taken), or anything in the lift's budget growing by more than 0.06 mm.
+
+**Why 5 mm, a judgment call.** It is the cheapest to reverse: 275 mm is the height in ICD-01, the twin, the blueprint
+and the guides, and the lid is 332 g as weighed in every magnet and pull figure. A thicker lid changes all of them for a
+figure nobody has asked for yet: the machine is a closed box whose top is a cover that comes off for jams, not a shelf.
+0.45 kg is a deck box or a phone, not a full 800-card box (about 1.5 kg) or a monitor. **Should Tyler want things
+stacked on top**, 8 mm carries 2 kg for 3 mm of height and about 200 g more plastic a lid: one constant (`LID_T` in
+`cad/parts/bin_shell.py`, `LID_T_DRAWN` in `lift_tolerance.py`), and the height in ICD-01, the twin's lid figures and
+`cover_check.py`'s two asserts. A lid also carried along its sides by the joint frames' struts would do better than a
+one-way plate; it needs a ledge on each strut under the lid's edge and was not drawn.
+
+**What happens over the figure:** nothing breaks at once. The lid sags onto the beam's band at the top level's travel
+height, or `HOME`'s first trip under a lid comes too late; the lift stalls or a touch reads wrong. The app's and
+guide's wording: "Do not stand anything heavier than about 450 g on top" (`docs`, proposed).

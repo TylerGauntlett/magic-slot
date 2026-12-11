@@ -119,11 +119,36 @@ def test_open_forms():
     bad("> OPEN: not drawn → T-0187", "> OPEN: not drawn", "'> OPEN: <what> → <task>'")
 
 
-def test_release_finds_backticked_open_and_assumed_anywhere():
-    errors, _, _ = run(GOOD.replace("1 × board (S-001)", "1 × board (S-001)").replace(
-        "(`bin_base`, P- not allocated)", "(`bin_base`, S-001)"), release=True)
-    assert any("`OPEN`" in e or "OPEN" in e for e in errors)
-    bad("Both bases move as one", "Both bases move as one `[assumed]`", "no [assumed]", release=True)
+def clean():
+    """GOOD with nothing --release objects to: no OPEN of either form, no marker, no tag (T-0206)."""
+    text = GOOD[:GOOD.index("## 2. Rail")].replace("(`bin_base`, P- not allocated)", "(S-001)")
+    text = text.replace("`OPEN`: no board has been fitted → B-003", "Press harder.")
+    assert run(text, release=True)[0] == []
+    return text
+
+
+def release_errors_on(old, new):
+    text = clean()
+    assert old in text, old
+    return run(text.replace(old, new), release=True)[0]
+
+
+def test_release_finds_backticked_open_alone():
+    """Only the field-level `OPEN` is in the guide, so the error can come from nothing else (T-0206)."""
+    errors = release_errors_on("Press harder.", "`OPEN`: no board has been fitted → B-003")
+    assert len(errors) == 1 and "no [assumed] and no OPEN" in errors[0], errors
+
+
+def test_release_finds_assumed_anywhere():
+    errors = release_errors_on("Both bases move as one", "Both bases move as one `[assumed]`")
+    assert len(errors) == 1 and "no [assumed]" in errors[0], errors
+
+
+def test_release_finds_derived_from_assumed():
+    """T-0115's review: `[derived from assumed: …]` passed --release. It rests on an assumption, so it fails (T-0206)."""
+    errors = release_errors_on("Both bases move as one", "Both bases move as one `[derived from assumed: ADR-0016]`")
+    assert len(errors) == 1 and "no [assumed]" in errors[0], errors
+    assert release_errors_on("Both bases move as one", "Both bases move as one `[derived: CAD]`") == []
 
 
 def test_chapter_check_and_parts_line():
@@ -145,6 +170,39 @@ def test_at_most_twelve_steps():
 def test_mentioned_steps_exist_and_warnings_look_forward():
     bad("as in step 1.1.", "as in step 1.7.", "mentions step 1.7")
     bad("until step 1.2 is done", "until step 1.1 is done", "not later")
+
+
+def test_every_number_of_a_step_list_is_checked():
+    """T-0115's review: only the first two numbers of a list were looked up (T-0206)."""
+    errors, _, _ = run(GOOD.replace("as in step 1.1.", "as in steps 1.1, 1.2 and 1.1."))
+    assert errors == []
+    bad("as in step 1.1.", "as in steps 1.1, 1.2 and 1.7.", "mentions step 1.7")
+    bad("as in step 1.1.", "as in steps 1.1, 1.8 and 1.2.", "mentions step 1.8")
+    bad("as in step 1.1.", "as in steps 1.1, 1.2, 1.9 or 1.1.", "mentions step 1.9")
+
+
+def test_dash_ranges_and_free_form_repeats_fail():
+    """A repeat is the fixed line of STYLE.md rule 8; 'Repeat 1.1-1.2' and 'steps 1.1-1.2' fail (T-0206)."""
+    line = "Do steps 1.1 and 1.2 once more for the other row."
+    bad(line, "Repeat 1.1-1.2 for the other row.", "not with a dash")
+    bad(line, "Repeat 1.1-1.2 for the other row.", "STYLE.md rule 8")
+    bad(line, "Repeat 1.1–1.9 for the other row.", "STYLE.md rule 8")
+    bad(line, "Repeat steps 1.1 and 1.2 for the other row.", "STYLE.md rule 8")
+    bad("as in step 1.1.", "as in steps 1.1-1.2.", "not with a dash")
+    bad("as in step 1.1.", "as in steps 1.1-1.7.", "mentions step 1.7")
+    errors, _, _ = run(GOOD.replace("It does not move.", "It does not move more than 0.5-1.0 mm."))
+    assert errors == []  # a dash between two measurements is not a step range
+
+
+def test_parts_table_agrees_with_the_drawn_wall():
+    """The assembly guide's table of printed pieces against demo/cad_positions.json (T-0206)."""
+    table = "| Bin | `bin_shell` | 4 | Six pockets |\n| Rail keeper | `bin_keeper` | 12 | A small block |\n"
+    assert cg.check_parts_table(table, {"bin_shell": 4, "bin_keeper": 12}) == []
+    warns = cg.check_parts_table(table, {"bin_shell": 5, "bin_keeper": 12})
+    assert len(warns) == 1 and "4 × `bin_shell`" in warns[0] and "has 5" in warns[0]
+    drawn = cg.drawn_counts()
+    assert drawn.get("bin_keeper") == 12 and "bin_keeper_top" not in drawn  # top and back keepers are one piece
+    assert cg.check_parts_table((cg.GUIDE / "ASSEMBLY.md").read_text(), drawn) == []
 
 
 def test_repeat_line_form():
