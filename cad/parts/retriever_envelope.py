@@ -360,11 +360,8 @@ def verify():
     # The pinion meshes with the rack on every base's trough floor (T-0190): against a base it is checked with the band of
     # the teeth (rack roots to tips) taken out; parts/track_motor_mount.py checks the mesh itself.
     mesh_band = B.box(-1e4, 1e4, S.PITCH_LINE_Y - 1.25 * S.MODULE - 1e-3, S.RACK_TIP_Y + 1e-3, S.FLOOR_Z - 1.0, S.CURB_TOP + 1e-3)
-    bases = ("base", "base_pi", "base_board")
-    # The drawn end cap is still ADR-0016's 50 mm (`B.CAP`); ADR-0027 makes it 82 for the track drive's 107 mm overhang,
-    # and T-0191 draws it. Until then the track drive is checked against the cap only in 4f below, which keeps finding the
-    # conflict and holds the 82 mm by arithmetic.
-    cap_pieces = ("cap_base", "cap", "cap_top", "cap_lid")
+    bases = ("base", "base_pi", "base_board", "cap_base")   # the cap's base carries the rack's 22-tooth stub (T-0191)
+    cap_pieces = ("cap_base", "cap", "cap_top", "cap_lid")   # ADR-0027's 82 mm cap (T-0191): checked like any piece, and in 4f to the hard stop
 
     # 1. Zero overlap, with and without a held card, everywhere; and the smallest clearance of each envelope.
     closest = {}                                  # envelope name -> (clearance, where, piece)
@@ -378,8 +375,6 @@ def verify():
             body, bb = solid(bx), _bbt(bx)
             for tag, piece, s, sb in obstacles:
                 if runs_on.get(name) == tag or not _near(bb, sb, NEAR):
-                    continue
-                if name in TRACK_DRIVE and piece in cap_pieces and B.CAP < S.CAP_W_0027:
                     continue
                 checked += 1
                 if name == "track pinion" and piece in bases:
@@ -551,19 +546,27 @@ def verify():
     import beam_root as reach_drive
     out["reach_drive"] = reach_drive.check()
 
-    # 4f. The track drive (T-0190): drawn inside its envelopes, meshing at the stated backlash, clear of the lift; and
-    #     against the end cap as drawn. While the cap is ADR-0016's 50 mm (T-0191 draws ADR-0027's 82), the motor and its
-    #     mount run into it at the last column: this file keeps finding that, so T-0191 must remove this check.
+    # 4f. The track drive (T-0190): drawn inside its envelopes, meshing at the stated backlash, clear of the lift; and in
+    #     ADR-0027's 82 mm cap (T-0191) the whole cart, swept on past the last column through the striker's trip to the
+    #     hard stop (ICD-01 section 6), clears every cap piece, the pinion outside the stub's teeth; at the hard stop the
+    #     mount's far side meets the cap base's stop face, and the motor stands STOP_CLEAR off the cap's inner wall.
     import track_motor_mount as TD
     out["track_drive"] = TD.check()
-    if B.CAP < S.CAP_W_0027:
-        cap = [(tag, s) for tag, piece, s, _ in obstacles if piece in cap_pieces]
-        hits = sorted({f"{n} / {tag}" for n in TRACK_DRIVE for tag, s in cap if B._common(solid(_shift(CART[n], X_LAST)), s) > eps})
-        assert hits, "what-if 6: the track drive now clears the drawn 50 mm cap at the last column; T-0191 removes this check"
-        out["track_drive_into_the_50_mm_cap_at_the_last_column"] = hits
-    else:
-        for n in TRACK_DRIVE:
-            assert all(B._common(solid(_span(CART[n], X_WELL, X_LAST)), s) < eps for tag, piece, s, _ in obstacles if piece in cap_pieces)
+    x_stop = X_LAST + S.STRIKER_GAP + S.STOP_PAST
+    cap = [(tag, piece, s) for tag, piece, s, _ in obstacles if piece in cap_pieces]
+    for n, bx in CART.items():
+        body = solid(_span(bx, X_LAST, x_stop))
+        for tag, piece, s in cap:
+            if n == "track pinion" and piece == "cap_base":
+                body, s = body - mesh_band, s - mesh_band
+            assert B._common(body, s) < eps, f"{n} hits {tag} between the last column and the hard stop"
+    mount_far = solid(_shift(CART["track motor mount"], x_stop))
+    cap_base = next(s for tag, piece, s in cap if piece == "cap_base")
+    assert B._common(Pos(0.01, 0, 0) * mount_far, cap_base) > 1e-4, "at the hard stop the motor's mount does not meet the cap base's stop face"
+    inner = NX_BINS * B.W + B.CAP - SHELL
+    out["cap_at_the_hard_stop_mm"] = {"mast x": round(x_stop, 2), "motor to the cap's inner wall": round(inner - (x_stop + S.TM_X1), 2),
+                                      "cap drawn": B.CAP}
+    assert abs(inner - (x_stop + S.TM_X1) - S.STOP_CLEAR) < 1e-6, "the motor is not STOP_CLEAR off the cap's wall at the hard stop"
 
     # 5. The envelope CI locks is one solid and fits the printer's limit like any part.
     part = build_envelope()
