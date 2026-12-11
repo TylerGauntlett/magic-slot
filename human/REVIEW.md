@@ -259,7 +259,7 @@ its lines can read "met" wrongly under conditions that do not hold today (T-0215
 | OP-9 | Print files and a print plan | not met | no print plan |
 | OP-10 | Firmware and Pi software at draft in the release folder | not met | the firmware's install passes on a clean ARM Debian and now places the card data from the published release (T-0212); three review defects in it (T-0256); not yet run in the Pi OS image (T-0213); the guide pages have no published archive (demo, proposed); the catalog service has no install script (app, proposed) |
 | OP-11 | The three guides cover every part; a cold read finds no missing part or tool | not met | one guide drafted and brought in line with the base joint and the wiring (T-0206); what review left (T-0257); two are outlines (T-0207, workable now) |
-| OP-12 | The bench tests can start the day parts arrive | by hand | one bench page cites a part with no line (S-019); the photo station's rows are in (T-0208) without thresholds yet (T-0239); the cover loop is T-0234 |
+| OP-12 | The bench tests can start the day parts arrive | by hand | the bench pages cite only lines of the list now (the S-019 mention is retired, T-0204); the photo station's rows are in (T-0208) without thresholds yet (T-0239); the cover loop is T-0234 |
 | OP-13 | Every bench result you have sent is used | met | none sent yet |
 | OP-14 | What stays unproven is written down for you, with the order lines each item puts at risk | by hand | partly: the parts page marks the lines each bench test puts at risk (T-0120); written in full when the other thirteen are met |
 

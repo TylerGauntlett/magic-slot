@@ -24,12 +24,10 @@ Gates ticked: G0, G1
 ## Ready
 
 - `T-0152` [demo] P2 — Show the magnetic covers coming off in the blueprint
-- `T-0188` [cad] P2 — Draw the joint frame, 196 mm lids and back covers and the top rail as pieces, and pick the lid thickness
 - `T-0190` [cad] P2 — Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107
 - `T-0202` [cad] P2 — Read the rail's and carriage's holes through CI, and correct the reach drive's fixings, tags and print note
-- `T-0204` [bom] P2 — Price the machine's wiring lines and re-read the rows whose pages refused CI
-- `T-0206` [docs] P2 — Bring the assembly guide, the docs report and the guide checker in line with this week's merges
-- `T-0212` [fw] P2 — Have the install put the recognition index and the guide pages on the Pi
+- `T-0205` [bom] P2 — Price the small mechanical parts and total the add-on column kit
+- `T-0207` [docs] P2 — Draft the setup and user-manual chapters that the decisions already allow
 - `T-0216` [sim] P2 — Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper
 - `T-0217` [cad] P2 — Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor
 - `T-0219` [app] P2 — Close ICD-04's review defects and write its OpenAPI file, checked in CI
@@ -37,7 +35,6 @@ Gates ticked: G0, G1
 - `T-0225` [qa] P2 — Dispatch the order point on main with the merged script and record what it proves
 - `T-0226` [app] P2 — Port the calibration job into the service and close the three gaps in how a changed wall is checked
 - `T-0227` [docs] P2 — Sweep the live documents for pocket ids in the old by-row numbering
-- `T-0228` [mech] P2 — Read the D2F lever off its drawing and decide whether the Z home lever needs a stop
 - `T-0230` [qa] P2 — Write bench request B-006 for the base joint and the rack across it
 - `T-0231` [bom] P2 — Bring the order page's bench subset in line with what the bench pages now use
 - `T-0232` [bom] P2 — Add the cover sensor and what it brings to the parts register
@@ -50,6 +47,11 @@ Gates ticked: G0, G1
 - `T-0245` [sim] P2 — Serve `wall_columns` from the twin, hold the starter until `measure_wall`, and forget the count on a restart
 - `T-0246` [mech] P2 — Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere
 - `T-0249` [fw] P2 — Re-run the home over-travel budget with mech's 0.37 mm relief, restate ICD-03's speed ceiling, and hold the driver currents to ICD-02
+- `T-0251` [cad] P2 — Draw the joint frame and narrow the lids and back covers to fit between its ribs
+- `T-0255` [mech] P2 — Close what review left in the Z home ride and re-size the wall-end leaf for the lever as read
+- `T-0256` [fw] P2 — Close the install script's review defects: the archive check, a re-run over a newer index, and the swap
+- `T-0257` [docs] P2 — Close what review left in the assembly guide: the soldering rule, the tray row, stale pointers and a two-way parts check
+- `T-0258` [vision] P2 — Write where the installed index and guide pages live, and how they arrive, into ICD-06 section 5
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0162` [docs] P3 — Write the setup guide's firmware chapter
 - `T-0173` [sys] P3 — Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
@@ -245,11 +247,11 @@ Gates ticked: G0, G1
 | [T-0185](tasks/T-0185-score-1500-photos-on-the-full-index.md) | vision | done |  | Score at least 1,500 photos against the stored full index without a new image pass, and make the index workflow safe to start |
 | [T-0186](tasks/T-0186-tie-the-base-layout-to-the-section-check.md) | mech | ready |  | Tie the base layout check to its sources: shared constants, the rail saddles, the X home switch and the Pi's real socket positions |
 | [T-0187](tasks/T-0187-draw-the-base-joint.md) | cad | done |  | Draw the base joint: pins, latch, cable lane, seam saddle and contact seat, and the track rail as pieces |
-| [T-0188](tasks/T-0188-draw-the-joint-frame-lids-covers-and-top-rail-pieces.md) | cad | ready |  | Draw the joint frame, 196 mm lids and back covers and the top rail as pieces, and pick the lid thickness |
+| [T-0188](tasks/T-0188-draw-the-joint-frame-lids-covers-and-top-rail-pieces.md) | cad | done |  | Draw the joint frame, 196 mm lids and back covers and the top rail as pieces, and pick the lid thickness |
 | [T-0189](tasks/T-0189-put-the-rack-backlash-into-icd-01-and-the-section-check.md) | mech | done |  | Put the rack's 0.45 mm backlash into ICD-01 section 6 and the section check: track motor axis at y 203.62 |
 | [T-0190](tasks/T-0190-draw-the-retriever-with-the-track-motor-and-pinion.md) | cad | ready |  | Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107 |
 | [T-0191](tasks/T-0191-draw-the-end-cap-with-rack-stub-and-striker-and-the-tower-base.md) | cad | todo | waits on T-0190 | Draw the 82 mm end cap with the rack stub and striker, and the tower base with the jack and no track motor seat |
-| [T-0192](tasks/T-0192-build-the-assembly-as-a-starter-plus-one-add-on.md) | cad | todo | waits on T-0188, T-0190, T-0191 | Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline |
+| [T-0192](tasks/T-0192-build-the-assembly-as-a-starter-plus-one-add-on.md) | cad | todo | waits on T-0190, T-0191, T-0251, T-0252 | Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline |
 | [T-0193](tasks/T-0193-match-an-exact-reading-against-name-only-cards.md) | app | done |  | Match an exact reading against a catalogued name-only card's candidates, and soak with a wrong best guess |
 | [T-0194](tasks/T-0194-close-the-open-points-of-the-wiring-design.md) | elec | done |  | Close the wiring design's open points: fuse part and curve, regulator terminals and stock, small-wire gauge, connector count |
 | [T-0195](tasks/T-0195-agree-refusals-on-real-streams-and-catch-unknown-commands-in-the-replay.md) | sim | done |  | Make the suite refuse and fail more ways, show Klipper agreeing on the refusals, and catch an unknown command inside a macro |
@@ -261,17 +263,17 @@ Gates ticked: G0, G1
 | [T-0201](tasks/T-0201-set-the-reach-and-lift-drive-figures-and-tie-pin-names-to-their-functions.md) | fw | done |  | Set the reach's rotation distance and the lift's current as one number, and tie each pin name to its function |
 | [T-0202](tasks/T-0202-read-the-rails-holes-and-correct-the-reach-drives-fixings.md) | cad | ready |  | Read the rail's and carriage's holes through CI, and correct the reach drive's fixings, tags and print note |
 | [T-0203](tasks/T-0203-settle-the-reach-drive-against-the-lift-plate-and-the-cart-plate.md) | mech | done |  | Settle the reach drive as drawn against Amendment 3: tip idler, lift plate against cart plate, and where the motor mounts |
-| [T-0204](tasks/T-0204-price-the-wiring-and-reread-the-refused-rows.md) | bom | ready |  | Price the machine's wiring lines and re-read the rows whose pages refused CI |
-| [T-0205](tasks/T-0205-price-the-small-mechanical-parts-and-the-add-on-kit.md) | bom | todo | waits on T-0204 | Price the small mechanical parts and total the add-on column kit |
-| [T-0206](tasks/T-0206-bring-the-assembly-guide-and-checker-in-line-with-the-base-joint.md) | docs | ready |  | Bring the assembly guide, the docs report and the guide checker in line with this week's merges |
-| [T-0207](tasks/T-0207-draft-the-setup-and-user-manual-chapters-the-decisions-allow.md) | docs | todo | waits on T-0206 | Draft the setup and user-manual chapters that the decisions already allow |
+| [T-0204](tasks/T-0204-price-the-wiring-and-reread-the-refused-rows.md) | bom | done |  | Price the machine's wiring lines and re-read the rows whose pages refused CI |
+| [T-0205](tasks/T-0205-price-the-small-mechanical-parts-and-the-add-on-kit.md) | bom | ready |  | Price the small mechanical parts and total the add-on column kit |
+| [T-0206](tasks/T-0206-bring-the-assembly-guide-and-checker-in-line-with-the-base-joint.md) | docs | done |  | Bring the assembly guide, the docs report and the guide checker in line with this week's merges |
+| [T-0207](tasks/T-0207-draft-the-setup-and-user-manual-chapters-the-decisions-allow.md) | docs | ready |  | Draft the setup and user-manual chapters that the decisions already allow |
 | [T-0208](tasks/T-0208-specify-the-station-lights-and-bring-icd-06-in-line.md) | vision | done |  | Specify the photo station's lights under one pocket and bring ICD-06 section 1 in line with ADR-0013 Amendment 1 |
 | [T-0209](tasks/T-0209-publish-the-recognition-index-as-a-release.md) | vision | done |  | Publish the recognition index as a GitHub Release before the artifact expires |
 | [T-0210](tasks/T-0210-revise-wall-calibration-for-the-walls-the-head-can-reach.md) | fw | done |  | Revise ICD-03's wall calibration for the walls the head can reach, and test the idle timeout's offset |
 | [T-0211](tasks/T-0211-let-pick-and-the-workflow-pass-over-a-stale-worker-claim.md) | qa | done |  | Let `pick` and the run-lock workflow pass over a stale worker claim, and settle the revived lock |
-| [T-0212](tasks/T-0212-put-the-guide-pages-and-the-index-on-the-pi.md) | fw | ready |  | Have the install put the recognition index and the guide pages on the Pi |
+| [T-0212](tasks/T-0212-put-the-guide-pages-and-the-index-on-the-pi.md) | fw | done |  | Have the install put the recognition index and the guide pages on the Pi |
 | [T-0213](tasks/T-0213-run-the-install-in-the-pi-os-image-and-close-its-review-defects.md) | fw | ready |  | Run the install script inside the pinned Pi OS image and close the defects review found |
-| [T-0214](tasks/T-0214-consolidate-the-orders-sellers.md) | bom | todo | waits on T-0204, T-0205 | Bring the one order under 15 sellers without a dearer parts list |
+| [T-0214](tasks/T-0214-consolidate-the-orders-sellers.md) | bom | todo | waits on T-0205 | Bring the one order under 15 sellers without a dearer parts list |
 | [T-0215](tasks/T-0215-make-the-order-point-script-fail-closed.md) | qa | done |  | Make the order-point script fail closed, and prove its dispatch path on main |
 | [T-0216](tasks/T-0216-put-the-calibration-commands-in-the-end-to-end-replay.md) | sim | ready |  | Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper |
 | [T-0217](tasks/T-0217-draw-the-photo-station-into-the-input-output-bin.md) | cad | ready |  | Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor |
@@ -285,7 +287,7 @@ Gates ticked: G0, G1
 | [T-0225](tasks/T-0225-prove-the-merged-order-point-script-on-main.md) | qa | ready |  | Dispatch the order point on main with the merged script and record what it proves |
 | [T-0226](tasks/T-0226-port-the-calibration-job-into-the-service.md) | app | ready |  | Port the calibration job into the service and close the three gaps in how a changed wall is checked |
 | [T-0227](tasks/T-0227-sweep-the-live-documents-for-by-row-pocket-ids.md) | docs | ready |  | Sweep the live documents for pocket ids in the old by-row numbering |
-| [T-0228](tasks/T-0228-read-the-d2f-lever-and-decide-the-z-home-levers-stop.md) | mech | ready |  | Read the D2F lever off its drawing and decide whether the Z home lever needs a stop |
+| [T-0228](tasks/T-0228-read-the-d2f-lever-and-decide-the-z-home-levers-stop.md) | mech | done |  | Read the D2F lever off its drawing and decide whether the Z home lever needs a stop |
 | [T-0229](tasks/T-0229-charge-measure-wall-as-the-firmware-runs-it.md) | sim | todo | waits on T-0224 | Charge MEASURE_WALL as the firmware runs it, model the cover loop in the twin, and add and remove a column end to end |
 | [T-0230](tasks/T-0230-write-bench-request-b-006-for-the-base-joint.md) | qa | ready |  | Write bench request B-006 for the base joint and the rack across it |
 | [T-0231](tasks/T-0231-bring-the-bench-subset-in-line-with-the-bench-pages.md) | bom | ready |  | Bring the order page's bench subset in line with what the bench pages now use |
@@ -308,6 +310,14 @@ Gates ticked: G0, G1
 | [T-0248](tasks/T-0248-draw-the-cart-bridge-and-the-reach-motor-mount.md) | cad | todo | waits on T-0246, T-0190 | Draw the cart bridge and the reach motor mount from ADR-0016 Amendment 3 C6, and check the lift against the cart at the lowest pick |
 | [T-0249](tasks/T-0249-rerun-the-home-budget-with-mechs-relief-and-hold-currents-to-icd-02.md) | fw | ready |  | Re-run the home over-travel budget with mech's 0.37 mm relief, restate ICD-03's speed ceiling, and hold the driver currents to ICD-02 |
 | [T-0250](tasks/T-0250-make-the-trigger-path-checker-see-what-review-got-past-it.md) | sys | ready |  | Make the trigger-path checker see what review got past it, say what it cannot see, and audit which workflows are required |
+| [T-0251](tasks/T-0251-draw-the-joint-frame-and-narrow-the-lids-and-back-covers.md) | cad | ready |  | Draw the joint frame and narrow the lids and back covers to fit between its ribs |
+| [T-0252](tasks/T-0252-cut-the-top-rail-into-pieces-and-take-the-caps-sockets-away.md) | cad | todo | waits on T-0251 | Cut the top rail into 543 + 216 mm pieces on the frames' ribs and take the cap's two sockets away |
+| [T-0253](tasks/T-0253-draw-the-lifts-stop-tab-and-the-lead-ins-along-the-z-home-line.md) | cad | todo | waits on T-0251 | Draw the lift's stop tab under the tower lid and the lead-ins along the Z home line |
+| [T-0254](tasks/T-0254-seat-both-d2f-switches-as-the-datasheet-reads.md) | cad | todo | waits on T-0253 | Seat both D2F switches as the datasheet reads: the Z home case and the tray nose |
+| [T-0255](tasks/T-0255-close-what-review-left-in-the-z-home-ride-and-resize-the-wall-end-leaf.md) | mech | ready |  | Close what review left in the Z home ride and re-size the wall-end leaf for the lever as read |
+| [T-0256](tasks/T-0256-close-the-install-scripts-review-defects.md) | fw | ready |  | Close the install script's review defects: the archive check, a re-run over a newer index, and the swap |
+| [T-0257](tasks/T-0257-close-what-review-left-in-the-assembly-guide.md) | docs | ready |  | Close what review left in the assembly guide: the soldering rule, the tray row, stale pointers and a two-way parts check |
+| [T-0258](tasks/T-0258-write-the-installed-index-and-its-delivery-into-icd-06.md) | vision | ready |  | Write where the installed index and guide pages live, and how they arrive, into ICD-06 section 5 |
 
 ## F2
 
