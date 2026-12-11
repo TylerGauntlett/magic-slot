@@ -3,7 +3,7 @@ id: T-0259
 title: Pin what review left open in the calibration sweep: the station's 1.0 mm bar and the figures past the limits
 lane: sim
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -27,10 +27,10 @@ The calibration tests fail when the method gets worse anywhere review looked, no
 
 ## Acceptance criteria
 
-- [ ] The station's bar has a pinned last-holds and first-fails pair over at least 48 walls, or a changed bar with the reason; the finding tells qa the figure.
-- [ ] The failing side of `LIMITS` holds each figure within a stated band, and a planted 10 % worsening of the method fails it.
-- [ ] The 0.5 mm bar is judged on the offsets the twin holds after the job, so skipping `set_pocket_offset` fails the bar itself (plant it).
-- [ ] `pytest simulation/twin` and `pytest simulation/e2e` pass; the default twin is unchanged. Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The station's bar has a pinned last-holds and first-fails pair over at least 48 walls, or a changed bar with the reason; the finding tells qa the figure.
+- [x] The failing side of `LIMITS` holds each figure within a stated band, and a planted 10 % worsening of the method fails it.
+- [x] The 0.5 mm bar is judged on the offsets the twin holds after the job, so skipping `set_pocket_offset` fails the bar itself (plant it).
+- [x] `pytest simulation/twin` and `pytest simulation/e2e` pass; the default twin is unchanged. Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
