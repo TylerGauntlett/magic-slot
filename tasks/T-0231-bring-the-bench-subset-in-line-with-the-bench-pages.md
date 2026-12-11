@@ -3,13 +3,13 @@ id: T-0231
 title: Bring the order page's bench subset in line with what the bench pages now use
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, human/orders/order-03-one-order.md, lanes/bom/RECORD.md, lanes/bom/findings/T-0231.md]
-claimed_by:
+claimed_by: R-20261211-0840-worker-T-0231
 ---
 
 ## Goal
