@@ -1,4 +1,4 @@
-"""The beam root block (P-026 proposed), and with it the whole reach guide and drive of ADR-0016 Amendment 3 as corrected by T-0164, drawn as parts (T-0168).
+"""The beam root block (P-028; T-0202), and with it the whole reach guide and drive of ADR-0016 Amendment 3 as corrected by T-0164, drawn as parts (T-0168).
 
 What hangs from the lift carriage and moves the head along the beam:
 
@@ -6,7 +6,7 @@ What hangs from the lift carriage and moves the head along the beam:
   reach_shim      0.5 mm steel strip between rail and flat (bought, cut to the rail)
   reach_rail      MGN7H rail, 150 mm, hung upside down at x -4.5 (bought: cad/bought/mgn7.py)
   reach_carriage  its carriage, face at b; the head is bolted to it and it rides along y with the head
-  beam_root       printed root block (P-026 proposed): two columns up into the band carry the flat from y 180 back;
+  beam_root       printed root block (P-028): two columns up into the band carry the flat from y 180 back;
                   its body below b stands in front of the lift plate, from y 196, and hooks over the plate's top;
                   two bosses carry the corner idlers
   reach_idler_*   three idlers, each two F623ZZ back to back on a 3 mm pin (bought: cad/bought/f623zz.py)
@@ -70,11 +70,16 @@ PLATE_Y = R.PLATE_Y    # (210, 216) the lift plate (retriever_envelope.py)
 FLAT_SCREWS = [(-6.0, 186.0), (-6.0, 203.0), (12.5, 190.0)]   # 3 x M3 through the flat into the columns (Amendment 3, C2)
 M3_CLEAR, M3_PILOT = 3.4, 2.5   # mm
 PLATE_BOLTS = [(-12.0, -20.0), (20.0, -20.0)]   # (x, z) 2 x M3 through the block into the plate's front face
+M3_HEAD_D, M3_HEAD_H = 5.5, 3.0   # mm ISO 4762 M3 socket head [assumed] standard sizes, not looked up
+BOLT_CBORE = (6.2, 3.5)           # mm counterbore for a plate bolt's head, from the block's front face (y 196): the head's face
+                                  # sits 0.5 mm behind it, so nothing stands forward of y 196, where the bins' backs (y 194) pass
+                                  # as the lift moves (T-0202). The bolt is 3.5 mm shorter than with the head on the face
 TIP_PIN_L = 10.0       # mm tip idler's pin: from the idler's underside to 0.88 under the flat's top [assumed: size not looked up]
 CORNER_PIN_L = 16.0    # mm corner pins: 8 mm in the idler, 8 into the boss [assumed: size not looked up]
 PIN_D = f623zz.BORE    # 3.0
-RAIL_SCREW_L = 5.0     # mm M2 into the flat from the rail's counterbores: the T-0164 review found M2 x 6 stands ~0.6 mm
-                       # above the flat, where the tube lies. Head at the counterbore's floor (mgn7.CBORE_H [assumed])
+RAIL_SCREW_L = 5.0     # mm M2 into the flat from the rail's counterbores: the catalogue's M2 x 6 (mgn7.RAIL_BOLT) stands 0.62 mm
+                       # above the flat, where the tube lies. Head on the counterbore's floor, 2.3 deep [verified: mgn7.CBORE_H]
+M2_HEAD_D, M2_HEAD_H = 3.8, 2.0   # mm ISO 4762 M2 socket head [assumed] standard sizes, as pick_head.py
 SHAFT_TOP = MOT_FACE + 20.0   # b + 8: the NEMA 11's 20 mm shaft [verified via nema11.py]
 
 _C = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -134,7 +139,17 @@ def root_block():
         blk -= Pos(x, y, UNDER_FLAT - 8.0) * Cylinder(M3_PILOT / 2, 8.01, align=_C)
     for x, z in PLATE_BOLTS:
         blk -= Pos(x, (ROOT_Y_FRONT + PLATE_Y[0]) / 2, z) * (Rot(90, 0, 0) * Cylinder(M3_CLEAR / 2, PLATE_Y[0] - ROOT_Y_FRONT + 0.02))
+        blk -= Pos(x, ROOT_Y_FRONT - 0.01, z) * (Rot(-90, 0, 0) * Cylinder(BOLT_CBORE[0] / 2, BOLT_CBORE[1] + 0.01, align=_C))
     return blk
+
+
+def plate_bolt_heads():
+    """The two M3 heads on their counterbores' floors (block frame, z from b): what check() keeps out of the bins' plane."""
+    heads = None
+    for x, z in PLATE_BOLTS:
+        h = Pos(x, ROOT_Y_FRONT + BOLT_CBORE[1] - M3_HEAD_H, z) * (Rot(-90, 0, 0) * Cylinder(M3_HEAD_D / 2, M3_HEAD_H, align=_C))
+        heads = h if heads is None else heads + h
+    return heads
 
 
 # The Z home switch's cradle (ADR-0020; placed by section_check.py part 14, T-0165; drawn by T-0182). The switch lies on its
@@ -229,13 +244,33 @@ def in_place(x, b, cup_y):
 
 
 RIDES_HEAD = {"reach_carriage"}
-# Pairs that touch or mesh by design: a pin in its bore and its hole, the stack rail/shim/flat/columns, the belt on
-# its idlers and in the pulley's teeth.
+# The one pair check() lets share volume: the belt's ribbon is drawn on its pitch line, so it runs into the pulley's teeth.
+# Everything else that touches by design (a pin in its bore, the stack rail/shim/flat/columns, the belt on its idlers'
+# faces) is drawn face to face and shares no volume, so it needs no entry here.
 MESH = {("reach_belt", "reach_pulley")}
 
 
+PRINT_NOTE = ("Print standing on its underside (the face at b - 30), columns up, in PLA. Supports from the build plate are "
+              "needed under three faces no orientation avoids: the saddle hook (40 x 6 mm, 20 mm up; its underside bears on the "
+              "lift plate's top edge, so clean it flat), and the two columns' fronts with the Z home cradle (y 180 to 196, "
+              "30 mm up). The 2.4 mm slot tops in the cradle's ear bridge without them.")
+SUPPORTED = 3   # the faces PRINT_NOTE names: check() fails if the drawing gains or loses one
+
+
+def overhangs(min_width=3.0):
+    """Downward faces above the bed in print orientation, wider than a bridge (min_width) both ways: [(area, bbox)]."""
+    blk = build()
+    out = []
+    for f in blk.faces():
+        if f.normal_at(f.center()).Z < -0.7 and f.center().Z > 0.01:
+            bb = f.bounding_box()
+            if min(bb.size.X, bb.size.Y) > min_width:
+                out.append((round(f.area, 1), [round(v, 1) for v in (bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, bb.min.Z)]))
+    return out
+
+
 def build():
-    """The root block as it prints: standing on its underside, columns up."""
+    """The root block as it prints: standing on its underside, columns up (PRINT_NOTE: supports under three faces)."""
     blk = root_block()
     bb = blk.bounding_box()
     return Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * blk
@@ -285,6 +320,12 @@ def check(eps=0.01):
     assert m2_top < UNDER_FLAT + FLAT_T, "the rail's screws stand above the flat"
     out["m2_screw_tip_below_flat_top_mm"] = round(UNDER_FLAT + FLAT_T - m2_top, 3)
     out["m2x6_would_stand_above_flat_mm"] = round(m2_top + 1.0 - (UNDER_FLAT + FLAT_T), 3)
+    thread_in_flat = m2_top - UNDER_FLAT
+    assert thread_in_flat >= 1.5, "an M2 rail screw has under 1.5 mm of thread in the flat"
+    out["m2_thread_in_flat_mm"] = round(thread_in_flat, 3)
+    # its head sinks in the counterbore, under the rail's top face (which faces down, toward the carriage's channel)
+    assert M2_HEAD_D < mgn7.CBORE_D and M2_HEAD_H <= mgn7.CBORE_H - 0.2, "the rail screws' heads stand out of their counterbores"
+    out["m2_head_below_rail_face_mm"] = round(mgn7.CBORE_H - M2_HEAD_H, 2)
     # 6. pins: the tip's ends inside the idler and the flat; the corner's 8 mm in its boss
     assert TIP_PIN_L <= UNDER_FLAT + FLAT_T - IDL_Z0 and TIP_PIN_L >= UNDER_FLAT + 0.5 - IDL_Z0, "the tip pin does not sit in the flat"
     # 7. the plate: under the band by at least Amendment 3's 2 mm, and the inner corner idler's boss over it
@@ -312,6 +353,20 @@ def check(eps=0.01):
     out["z_home_heads_to_flat_and_tube_mm"] = [round(-FLAT_W / 2 - head_x, 2), round(-(S.BEND_R["y"] + S.TUBE_OD / 2) - head_x, 2)]
     out["z_home_cradle_x_mm"] = [round(HS_EAR_X[0], 2), COL_L[0]]
     out["z_home_slots_z_above_b_mm"] = [round(HS_MID - HS_SLOT - HS_SLOT_W / 2, 2), round(HS_MID + HS_SLOT + HS_SLOT_W / 2, 2)]
+    # 10. the plate bolts' heads sit in their counterbores, behind y 196, and never cross the bins' back plane (y 194) at any
+    #     lift height: the block moves only in z with the lift, so this is checked at both ends of the lift's travel (T-0202)
+    heads = plate_bolt_heads()
+    assert B._common(heads, root_block()) < eps, "a plate bolt's head does not fit its counterbore"
+    for b in (R.B_MIN, R.B_MAX):
+        hb = Pos(0, 0, b) * heads
+        bins = box(-1000.0, 1000.0, -1000.0, R.D, b - 100.0, b + 100.0)            # everything in front of the bins' backs
+        assert B._common(hb, bins) < eps, f"a plate bolt's head enters the bins' plane (y {R.D:g}) at b {b:.1f}"
+        assert hb.bounding_box().min.Y >= ROOT_Y_FRONT - 1e-6, f"a plate bolt's head stands forward of y {ROOT_Y_FRONT:g}"
+    out["plate_bolt_heads_front_y"] = round(heads.bounding_box().min.Y, 2)
+    # 11. the print note names every face that needs support (T-0202)
+    oh = overhangs()
+    assert len(oh) == SUPPORTED, f"the root block has {len(oh)} faces to support in print, PRINT_NOTE names {SUPPORTED}: {oh}"
+    out["print_supported_faces_mm2"] = [a for a, _ in oh]
     rb = root_block()
     out["root_block_mm"] = [round(v, 2) for v in (rb.bounding_box().size.X, rb.bounding_box().size.Y, rb.bounding_box().size.Z)]
     out["root_block_cm3"] = round(rb.volume / 1000, 2)

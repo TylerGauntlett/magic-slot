@@ -6,7 +6,8 @@ read from `simulation/klipper/config/machine.cfg`, the file the real Klipper loa
 and any planner price a move with the numbers the machine would run at.
 
     move_s(dx, dy, dz)        one straight move, stop to stop: THE function. Everything below is sums of it
-    travel_path(a, b, carrying)   the corners of a GOTO: level change in the well, the carried-card rule (T-0123)
+    travel_path(a, b, carrying)   the corners of a GOTO: level change in the well, the carried-card rule (T-0123),
+                              one-sided arrival on the rack (T-0224)
     travel_s(a, b, carrying)  GOTO_POCKET / GOTO_STATION / PARK from position a to b
     touch_s(drop), touch_travel_s(drop), find_s(drop), lift_s(rise), grip_s(), release_s(), photo_s(), press_s(), home_s(...)
     card_move_s(...)          one card picked and placed, for a planner that has no twin
@@ -81,6 +82,7 @@ class Limits:
     touch_fast: float            # _CC touch_fast: TOUCH from travel height finds the surface at this speed, switch live (T-0137)
     touch_back: float            # _CC touch_back: then rises this much (never above travel height) and measures at touch_speed
     touch_below: float           # _CC touch_below: TOUCH EXPECT= probes at most this far below EXPECT
+    arrive_over: float           # _CC arrive_over: a pocket left of the cart is passed by this much and come back to (T-0224)
 
 
 # Where each limit comes from. "config" = read from machine.cfg at import; "default" = Klipper's own default,
@@ -113,6 +115,7 @@ LIMIT_TAGS = {
     "touch_fast": "[assumed] finding T-0137 via ICD-03 section 5: the fastest touch speed B-002 step 11 tries; machine.cfg _CC",
     "touch_back": "[assumed] finding T-0137 via ICD-03 section 5: equal to [probe] sample_retract_dist; machine.cfg _CC",
     "touch_below": "[assumed] finding T-0109 via ICD-03 section 5 (16 cards); machine.cfg _CC",
+    "arrive_over": "[derived from assumed] finding T-0224: longer than the rack's most backlash, 0.70 (params.RACK_BACKLASH_RANGE_MM); ADR-0027 Amendment 1's 1 mm; machine.cfg _CC",
 }
 
 KLIPPER_DEFAULT_CRUISE_RATIO = 0.5      # see LIMIT_TAGS["minimum_cruise_ratio"]
@@ -143,7 +146,8 @@ def limits(path: Path = MACHINE_CFG) -> Limits:
         second_homing_speed_ratio_xy=KLIPPER_DEFAULT_SECOND_HOMING,
         release_dwell=g4("RELEASE"), press_depth=float(cc["tray_press"]), press_speed=float(press.group(1)) / 60,
         press_dwell=g4("TRAY_RELEASE"), trip=float(cc["trip"]), plunge=float(cc["plunge"]), pitch_z=float(cc["pitch_z"]),
-        touch_over=float(cc["touch_over"]), touch_fast=float(cc["touch_fast"]), touch_back=float(cc["touch_back"]), touch_below=float(cc["touch_below"]))
+        touch_over=float(cc["touch_over"]), touch_fast=float(cc["touch_fast"]), touch_back=float(cc["touch_back"]), touch_below=float(cc["touch_below"]),
+        arrive_over=float(cc["arrive_over"]))
 
 
 LIMITS = limits()
@@ -191,12 +195,21 @@ RULE_SLACK_MM = 0.75                                  # [assumed] ADR-0003 placi
 RULE_LINE_Y_MM = REAR_ROW_Y_MM + RULE_SLACK_MM
 
 
-def travel_path(a: Position, b: Position, carrying: bool = False) -> list[Position]:
+ARRIVE_EPS_MM = 0.000001     # _GOTO's test for "left of the cart": `x < x_from - 0.000001`, the same here
+
+
+def travel_path(a: Position, b: Position, carrying: bool = False, *, over: float | None = None) -> list[Position]:
     """The corners of one GOTO from `a` to `b` at travel height, `a` first and `b` last, as machine.cfg's `_GOTO`
     makes it. A level change goes by way of the well: track to x = 0, lift, then out (ADR-0016). With `carrying`
     (the pump on) and the track or lift about to move, the head first draws back to the rear row if it is forward of
     RULE_LINE_Y_MM, the track and lift move with Y held, and a target forward of the line is reached last, along the
-    beam. Without `carrying`, or with neither the column nor the level changing, it is the path it always was."""
+    beam. Without `carrying`, or with neither the column nor the level changing, it is the path it always was.
+
+    One-sided arrival (ADR-0027 Amendment 1, T-0224): the last track move to any target off the well is to the right.
+    A target left of where the track move starts is passed by `over` (the firmware's `arrive_over`, 1 mm) and come
+    back to: on the diagonal, or before the reach goes out when the travel rule holds the head back. `over=0` is the
+    path before T-0224. The well itself (PARK, MEASURE_WALL's return) is reached moving left, as before."""
+    over = LIMITS.arrive_over if over is None else over
     (x0, y0, l0), (x1, y1, l1) = a, b
     pts: list[Position] = [a]
     ruled = carrying and (x1 != x0 or l1 != l0)
@@ -208,20 +221,26 @@ def travel_path(a: Position, b: Position, carrying: bool = False) -> list[Positi
             pts.append((0.0, y0, l0))
         pts.append((0.0, y0, l1))
         x0 = 0.0
+    back = over > 0 and x1 > 0.0 and x1 < x0 - ARRIVE_EPS_MM
     if ruled and y1 > RULE_LINE_Y_MM:
         if x1 != x0:
+            if back:
+                pts.append((x1 - over, y0, l1))
             pts.append((x1, y0, l1))
         x0 = x1
+    elif back:
+        pts.append((x1 - over, y1, l1))
     if (x1, y1) != (x0, y0) or pts[-1] != b:
         pts.append(b)
     return [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
 
 
-def travel_segments(a: Position, b: Position, lim: Limits = LIMITS, carrying: bool = False) -> list[tuple[str, float]]:
+def travel_segments(a: Position, b: Position, lim: Limits = LIMITS, carrying: bool = False,
+                     over: float | None = None) -> list[tuple[str, float]]:
     """The straight moves of one GOTO from `a` to `b`, as (axis, seconds): consecutive corners of `travel_path`.
     A move named "track" or "reach" by its larger component; "lift" for a level change in the well."""
     out = []
-    pts = travel_path(a, b, carrying)
+    pts = travel_path(a, b, carrying, over=lim.arrive_over if over is None else over)
     for (x0, y0, l0), (x1, y1, l1) in zip(pts, pts[1:]):
         if l1 != l0:
             out.append(("lift", move_s(dz=abs(l1 - l0) * lim.pitch_z, lim=lim)))
@@ -230,8 +249,8 @@ def travel_segments(a: Position, b: Position, lim: Limits = LIMITS, carrying: bo
     return out
 
 
-def travel_s(a: Position, b: Position, lim: Limits = LIMITS, carrying: bool = False) -> float:
-    return sum(s for _, s in travel_segments(a, b, lim, carrying))
+def travel_s(a: Position, b: Position, lim: Limits = LIMITS, carrying: bool = False, over: float | None = None) -> float:
+    return sum(s for _, s in travel_segments(a, b, lim, carrying, over))
 
 
 def touch_s(drop_mm: float, lim: Limits = LIMITS) -> float:

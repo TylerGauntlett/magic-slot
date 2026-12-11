@@ -1,13 +1,14 @@
 name: service
 # The pick-and-place state machine (T-0059): its executable model against the machine twin, and the check that
-# software/service/STATE_MACHINE.md and the model list the same transitions. Standard library plus pytest.
+# software/service/STATE_MACHINE.md and the model list the same transitions; and ICD-04 against its OpenAPI file
+# (T-0219: software/app/test_icd04_openapi.py). Standard library plus pytest and PyYAML.
 on:
   pull_request:
-    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py",
+    paths: ["software/service/**", "software/app/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py",
             ".github/workflows/service.yml"]
   push:
     branches: [main]
-    paths: ["software/service/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py",
+    paths: ["software/service/**", "software/app/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py",
             ".github/workflows/service.yml"]
   workflow_dispatch:   # the order point runs every gate check at one commit (T-0138, order-point.yml)
 permissions:
@@ -21,5 +22,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install pytest
+      - run: pip install pytest pyyaml
       - run: python3 -m pytest software/service -q
+      - run: python3 -m pytest software/app -q

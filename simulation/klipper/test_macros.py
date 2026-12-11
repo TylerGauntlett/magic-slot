@@ -1005,7 +1005,7 @@ def test_a_carried_card_is_drawn_back_and_an_empty_head_is_not():
     assert path_of(m, "PARK") == [(361.0, 107.0, 1), (361.0, 10.0, 1), (0.0, 10.0, 1), (0.0, 107.0, 1)]
     m.send("RELEASE")
     m.send("GOTO_POCKET POCKET=17")
-    assert path_of(m, "GOTO_POCKET POCKET=4") == [(361.0, 107.0, 0), (73.0, 107.0, 0)]
+    assert path_of(m, "GOTO_POCKET POCKET=4") == [(361.0, 107.0, 0), (72.0, 107.0, 0), (73.0, 107.0, 0)]   # one-sided (T-0224)
 
 
 def test_without_the_rule_a_carried_card_would_cross_the_webs():
@@ -1414,7 +1414,7 @@ def test_the_measured_wall_limits_every_move():
     """Before a MEASURE_WALL (start-up, or the cover loop opened) every X move is held to the two-column starter, the
     shortest wall there is, whatever the wall really is (T-0223): a two-column wall can no longer reach its cap. After
     one, the measured wall: at two columns the third column's pockets are refused; at three and four they are reached.
-    (The fourth column's ids are still refused by `cols`' id bound: T-0224.)"""
+    The fourth column's ids (37 to 48) follow the measured wall too (T-0224): `test_the_fourth_columns_ids_...`."""
     sent = refused = 0
     third = (25, 26, 27, 28, 34)                            # pocket columns 6 to 8: column 3, ids by column (T-0177)
     for n in (2, 3, 4):
@@ -1423,7 +1423,7 @@ def test_the_measured_wall_limits_every_move():
         for pocket in third:
             expect_refusal(m, "GOTO_POCKET POCKET=%d" % pocket, "E_UNKNOWN_POCKET beyond the starter")
         expect_refusal(m, "CAL_TOUCH POCKET=15 DX=27.2 DY=0", "E_BAD_PARAMETER outside the reach")
-        expect_refusal(m, "CAL_TOUCH POCKET=25 DX=0 DY=0", "E_BAD_PARAMETER outside the reach")
+        expect_refusal(m, "CAL_TOUCH POCKET=25 DX=0 DY=0", "E_UNKNOWN_POCKET beyond the starter")
         m.send("GOTO_POCKET POCKET=15")                     # the starter's last pocket column is reached
         m.send("SET_POCKET_OFFSET POCKET=15 DX=3.0 DY=0")
         m.send("GOTO_POCKET POCKET=15")                     # plus a full offset: 2 mm short of the striker
@@ -1483,6 +1483,12 @@ def test_with_the_cover_loop_open_no_move_starts():
               "CAL_TOUCH POCKET=4 DX=0 DY=0", "MEASURE_WALL")
     for line in moving:
         expect_refusal(m, line, "E_COVER_OPEN")
+    # Checked before anything else (review of T-0169, defect 4; T-0224): TRAY_RELEASE with a card held or a pocket that
+    # is not a tray still answers E_COVER_OPEN, as GOTO_POCKET with an unknown id does.
+    m.send("GRIP")
+    for line in ("TRAY_RELEASE POCKET=10", "TRAY_RELEASE POCKET=4", "GOTO_POCKET POCKET=99", "CAL_TOUCH POCKET=99 DX=0 DY=0"):
+        expect_refusal(m, line, "E_COVER_OPEN")
+    m.send("RELEASE")
     for line in ("GRIP", "RELEASE", "LIGHTS ON=1", "SET_POCKET_OFFSET POCKET=4 DX=0.1 DY=0.1",
                  "SET_LEVEL_OFFSET LEVEL=0 DZ=0.1"):
         before = (dict(m.pos), dict(m.err))
@@ -1493,7 +1499,7 @@ def test_with_the_cover_loop_open_no_move_starts():
     m.send("HOME")
     m.send("MEASURE_WALL")
     m.send("GOTO_POCKET POCKET=4")
-    return len(moving) + 9, len(moving) + 1
+    return len(moving) + 15, len(moving) + 5
 
 
 def test_a_running_move_finishes_then_holds():
@@ -1595,6 +1601,127 @@ def test_the_switches_read_normally_closed_without_inversion():
             expect_failure(m, "MEASURE_WALL", "E_WALL_COUNT wall-end switch pressed before the cart moved")
         sent += 1
     return sent, sent
+
+
+
+# ---- T-0224: one-sided arrival on the rack, the fourth column's ids --------------------------------------------------
+
+def track_moves(pts):
+    """The track moves among a path's corners, as (from x, to x)."""
+    return [(a[0], b[0]) for a, b in zip(pts, pts[1:]) if abs(b[0] - a[0]) > 1e-9]
+
+
+def test_every_pocket_is_arrived_at_moving_right():
+    """ADR-0027 Amendment 1 (T-0224): the last track move into a pocket is to the right, whichever side the cart came
+    from, with the pump on and off, so the rack's backlash is the same at every arrival. A pocket left of the cart is
+    passed by `arrive_over` and come back to; one to its right is reached directly; the well is reached moving left.
+    Every pocket to every pocket on the measured four-column wall (48 x 48), the station and CAL_TOUCH included, and
+    the corners stay the twin's (`movetime.travel_path`)."""
+    n = 0
+    over = Machine().c["arrive_over"]
+    for pump in (False, True):
+        m = wall_machine(4)
+        m.send("MEASURE_WALL")
+        if pump:
+            m.send("GRIP")
+        ids = range(1, 2 * 3 * 4 * m.c["levels"] + 1)
+        for a in ids:
+            for b in ids:
+                m.send("GOTO_POCKET POCKET=%d" % a)
+                start = where(m)
+                got = path_of(m, "GOTO_POCKET POCKET=%d" % b)
+                moves = track_moves(got)
+                assert not moves or moves[-1][1] > moves[-1][0], (pump, a, b, got)
+                left = got[-1][0] < start[0] - 1e-6 and start[2] == got[-1][2]
+                assert left == any(abs(x1 - (got[-1][0] - over)) < 1e-9 for _, x1 in moves), (pump, a, b, got)
+                assert same(got, MT.travel_path(start, where(m), carrying=pump)), (pump, a, b, got)
+                n += 1
+            m.send("GOTO_POCKET POCKET=%d" % a)
+            moves = track_moves(path_of(m, "GOTO_STATION"))
+            assert not moves or moves[-1][1] > moves[-1][0], (pump, a, "station")
+            moves = track_moves(path_of(m, "PARK"))
+            assert not moves or moves[-1][1] < moves[-1][0], (pump, a, "park")       # the well: no overshoot into the tower
+            n += 2
+        if not pump:
+            for a, x in ((16, 269.0), (4, 53.0)):               # CAL_TOUCH at DX -20 from the far side: ends moving right
+                m.send("GOTO_POCKET POCKET=42")
+                moves = track_moves(path_of(m, "CAL_TOUCH POCKET=%d DX=-20.0 DY=0" % a))
+                assert moves[-1] == (x - over, x) and abs(m.phys("x") - x) < 1e-9, (a, moves)
+                m.send("LIFT")
+                n += 2
+    return n, 0
+
+
+def test_a_pocket_reached_from_each_side_ends_moving_right():
+    """The macro test the task asks for: pocket 16 (column 1's first pocket column, x 289, front row, bottom level) from
+    the well side (pocket 4, x 73) and from the far side (pocket 42, x 865), empty and with a card held. From the left: one move, ending right.
+    From the right: past it to 288, then back to 289. With a card held and the target in the front row, the return is
+    made before the reach goes out, behind the rule's line."""
+    m = wall_machine(4)
+    m.send("MEASURE_WALL")
+    over = m.c["arrive_over"]
+    m.send("GOTO_POCKET POCKET=4")
+    assert track_moves(path_of(m, "GOTO_POCKET POCKET=16")) == [(73.0, 289.0)]
+    m.send("GOTO_POCKET POCKET=42")
+    assert track_moves(path_of(m, "GOTO_POCKET POCKET=16")) == [(865.0, 289.0 - over), (289.0 - over, 289.0)]
+    m.send("GOTO_POCKET POCKET=42")                             # front row, x 865
+    m.send("GRIP")
+    got = path_of(m, "GOTO_POCKET POCKET=16")                   # front row, x 289
+    assert got == [(865.0, 107.0, 0), (865.0, 10.0, 0), (288.0, 10.0, 0), (289.0, 10.0, 0), (289.0, 107.0, 0)], got
+    m.send("RELEASE")
+    return 6, 0
+
+
+def test_without_one_sided_arrival_the_check_fails():
+    """The check bites: with `arrive_over` 0 (the macro of before T-0224) a pocket left of the cart is reached moving
+    left, and the twin's paths of before T-0224 (`over=0`) are what the macro makes."""
+    m = wall_machine(4)
+    m.send("MEASURE_WALL")
+    m.c["arrive_over"] = 0.0
+    m.send("GOTO_POCKET POCKET=42")
+    start = where(m)
+    got = path_of(m, "GOTO_POCKET POCKET=16")
+    assert track_moves(got) == [(865.0, 289.0)], got
+    assert same(got, MT.travel_path(start, where(m), over=0.0))
+    return 2, 0
+
+
+def test_arrive_over_takes_up_the_most_backlash():
+    """`arrive_over` is the twin's (movetime reads it from this file) and longer than the rack's most backlash, 0.70 mm
+    (params.RACK_BACKLASH_RANGE_MM; ADR-0027 Amendment 1), so the return move always turns the pinion through it."""
+    c = Machine().c
+    assert c["arrive_over"] == MT.LIMITS.arrive_over == 1.0
+    assert c["arrive_over"] > PARAMS["RACK_BACKLASH_RANGE_MM"][1]
+
+
+def test_the_fourth_columns_ids_follow_the_measured_wall():
+    """Review of T-0169, defect 7 (T-0224): the id bound followed `cols` (the MVP's nine pocket columns), so a measured
+    four-column wall refused its fourth column's ids. Now every id of a four-column wall is a pocket id and the X limit
+    holds it to the measured wall: on four columns 37 to 48 are reached, calibrated and given offsets, 49 is not a
+    pocket; on three, 37 is "beyond the measured wall"; before a MEASURE_WALL, "beyond the starter"."""
+    sent = refused = 0
+    m = wall_machine(4)
+    expect_refusal(m, "GOTO_POCKET POCKET=40", "E_UNKNOWN_POCKET beyond the starter")
+    expect_refusal(m, "GOTO_POCKET POCKET=49", "E_UNKNOWN_POCKET")
+    m.send("MEASURE_WALL")
+    for pid in range(37, 49):
+        m.send("GOTO_POCKET POCKET=%d" % pid)
+        assert abs(m.phys("x") - (m.c["x0"] + m.c["pitch_x"] * (9 + (pid - 1) % 3))) < 1e-9, pid
+    m.send("SET_POCKET_OFFSET POCKET=48 DX=1.0 DY=-1.0")
+    m.send("GOTO_POCKET POCKET=48")
+    assert abs(m.phys("x") - 866.0) < 1e-9
+    m.send("CAL_TOUCH POCKET=37 DX=0 DY=0")
+    m.send("LIFT")
+    for line in ("GOTO_POCKET POCKET=49", "SET_POCKET_OFFSET POCKET=49 DX=0 DY=0", "CAL_TOUCH POCKET=49 DX=0 DY=0"):
+        expect_refusal(m, line, "E_UNKNOWN_POCKET")
+    sent += 2 + 1 + 12 + 4 + 3
+    refused += 2 + 3
+    m = wall_machine(3)
+    m.send("MEASURE_WALL")
+    expect_refusal(m, "GOTO_POCKET POCKET=37", "E_UNKNOWN_POCKET beyond the measured wall")
+    expect_refusal(m, "CAL_TOUCH POCKET=37 DX=0 DY=0", "E_UNKNOWN_POCKET beyond the measured wall")
+    m.send("GOTO_POCKET POCKET=36")
+    return sent + 4, refused + 2
 
 
 if __name__ == "__main__":

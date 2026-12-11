@@ -3,13 +3,13 @@ id: T-0224
 title: Arrive at every pocket from one side, in the firmware and the twin together
 lane: fw
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0223]
 needs: none
 outputs: [simulation/klipper/config/machine.cfg, simulation/klipper/, simulation/twin/, simulation/e2e/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0224.md]
-claimed_by:
+claimed_by: R-20261211-0030-worker-T-0224
 ---
 
 ## Goal
@@ -25,13 +25,13 @@ The child task T-0169 split off (its acceptance criterion 2, partly met): `_GOTO
 
 ## Acceptance criteria
 
-- [ ] `_GOTO` overshoots and comes back when the target is approached from the far side (1 mm unless the finding shows another figure), under the held-card travel rule of T-0122; a macro test shows the final approach direction for a pocket reached from each side
-- [ ] The twin's `travel_path` and its clock make the same move, backlash acts only on what one-sided arrival leaves, and `TIMES.md` is regenerated; say what it costs per 100 cards filed against Q-008's 30 minutes
-- [ ] `_GOTO`'s id bound follows the measured wall: on a measured four-column wall the fourth column's ids are accepted (review defect 7: it used `c.cols`)
-- [ ] `TRAY_RELEASE` checks `E_COVER_OPEN` first, as ICD-03 says (review defect 4), or ICD-03 is changed to the order the macro uses, with the reason
-- [ ] `sim e2e` passes at 2, 3 and 4 columns with Klipper replaying every stream; ICD-03 carries the rule
-- [ ] Every number that matters carries an evidence tag in one of the allowed forms
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `_GOTO` overshoots and comes back when the target is approached from the far side (1 mm unless the finding shows another figure), under the held-card travel rule of T-0122; a macro test shows the final approach direction for a pocket reached from each side
+- [x] The twin's `travel_path` and its clock make the same move, backlash acts only on what one-sided arrival leaves, and `TIMES.md` is regenerated; say what it costs per 100 cards filed against Q-008's 30 minutes
+- [x] `_GOTO`'s id bound follows the measured wall: on a measured four-column wall the fourth column's ids are accepted (review defect 7: it used `c.cols`)
+- [x] `TRAY_RELEASE` checks `E_COVER_OPEN` first, as ICD-03 says (review defect 4), or ICD-03 is changed to the order the macro uses, with the reason
+- [x] `sim e2e` passes at 2, 3 and 4 columns with Klipper replaying every stream; ICD-03 carries the rule
+- [x] Every number that matters carries an evidence tag in one of the allowed forms
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

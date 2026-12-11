@@ -12,7 +12,7 @@ draws it could do it. Both sides come from cad's assembly manifest (`cad/assembl
     envelope (a motor's pilot ring). A box inside another box of the same motion is dropped. The held card is not a
     part of the machine: it is taken from `retriever_envelope.retriever()`;
   * **what stands**: every static manifest instance (51 printed pieces, the rails in their pieces, the cover magnets,
-    the screen, frame and cable, and the placeholders: track motor and shaft, track idler, track belt, base umbilical)
+    the screen, frame and cable, and the placeholders: the base umbilical; the track motor rides the cart since T-0190)
     as its drawn solid, or its box if it has none; and every fixed bought part `demo/components.json` places on its own
     (Pi, board, pump, valve, camera, light strips, tray switches ...) as its box.
 
@@ -75,21 +75,33 @@ RUNS_ON = {           # not checked at all against these: they roll on them (as 
     "cart-wheel-1": ("track_rail", "track_rail_addon"), "cart-wheel-2": ("track_rail", "track_rail_addon"),
     "cart-wheel-3": ("track_rail", "track_rail_addon"), "cart-wheel-4": ("track_rail", "track_rail_addon"),
     "follower_bearing_lower": ("top_guide_rail",), "follower_bearing_upper": ("top_guide_rail",),   # roll on its rear lip (O-3)
+    # the track pinion meshes with the rack on every base's trough floor (T-0190): retriever_envelope.verify() checks it
+    # against the bases with the band of the teeth taken out, and track_motor_mount.mesh() checks the mesh itself
+    "track_pinion": ("bin_base", "bin_base_pi", "bin_base_board"),
+    "track-pinion": ("bin_base", "bin_base_pi", "bin_base_board"),     # demo/components.json's entry, placed on cad's instance
     "follower-bearing-1": ("top_guide_rail",), "follower-bearing-2": ("top_guide_rail",),
 }
 GUIDED = {            # checked for overlap, but run in the rail's slot by design: no clearance reported
     "mast_cap": ("top_guide_rail",), "follower_pin": ("top_guide_rail",), "follower-pin": ("top_guide_rail",),
 }
 
+_CAP_0027 = ("The track drive rides the cart with a 107 mm overhang on the cap side (ADR-0027 Amendment 1, drawn by T-0190); at "
+             "the last column it reaches x 719, past the drawn 50 mm cap's inner wall (x 695). ADR-0027 makes the cap 82 mm, which "
+             "retriever_envelope.verify() holds by arithmetic; T-0191 draws it and removes these lines")
 # Interferences that are known, owned and not this lane's to clear (T-0135 criterion 2). Key: (moving body id, obstacle
 # id); value: (owner task, what). An interference not named here fails the sweep; an entry that no longer happens fails
 # too, so the list cannot outlive its conflict.
 ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {
-    ("lift-nut", "tower1"): ("T-0190",
+    ("track_motor", "cap_base"): ("T-0191", _CAP_0027),
+    ("track_motor_shaft", "cap_base"): ("T-0191", _CAP_0027),
+    ("track_motor_mount", "cap_base"): ("T-0191", _CAP_0027),
+    ("track-pinion", "cap_base"): ("T-0191", _CAP_0027),
+    ("lift-nut", "tower1"): ("T-0248",
                              "S-021 T8 nut (cad/bought/t8_nut.py, 25 mm long [assumed]) on cad's nut arm: along the screw there is "
                              "23.84 mm of room for it (coupler top z 9.0 to the upper tower segment's ledge at z 175.35, less "
                              "141.3 mm of travel and 1.2 mm of homing overshoot), so no seat on the arm clears both; at the top "
-                             "of travel its top reaches the ledge. T-0190 redraws the retriever and its arm; the choice of nut or room is proposed to mech in finding T-0151"),
+                             "of travel its top reaches the ledge. T-0190 drew the track drive and left the lift as it was; T-0248 draws what carries the lift motor (the "
+                             "cart bridge, ADR-0016 C6), which sets the coupler's height and so this room; the choice of nut or room is proposed to mech in finding T-0151"),
 }
 
 
@@ -175,6 +187,8 @@ def segs_along(cls: str, label: str, path: list[tuple[float, float, int]], card:
             out.append(Seg(cls, label, a, b, card, source=source))
         elif xa == xb:
             out.append(Seg("travel", f"{label}: head back to the rear row (travel rule)" if yb > ya else f"{label}: head forward", a, b, card, source=source))
+        elif n > 0 and path[n - 1][0] > xa < xb and abs(xb - xa - M.LIMITS.arrive_over) < 1e-6:
+            out.append(Seg("travel", f"{label}: back from 1 mm past (one-sided arrival)", a, b, card, source=source))
         else:
             out.append(Seg("travel", f"{label}: to the well" if abs(xb - R.X_WELL) < 1e-9 else f"{label}: along the rear row (travel rule)", a, b, card, source=source))
     return out

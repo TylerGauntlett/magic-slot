@@ -184,7 +184,7 @@ front edge down. No screws, no tools.
 | How it grows | Joint | Tag |
 | --- | --- | --- |
 | Upward | The bin above sits on the lintel, located by two tongues, held down by three wedge clips (about 75 N of pull between them with every pocket full). A 3 mm web on each land between front pockets ties the thin neck under the lintel to the lintel. A loose printed prop (P-011) holds the bin level while its clips go in | [derived from assumed]; not printed. B-005 tests it |
-| Sideways | Bins touch; neighbouring bases are tied by two printed bow-tie keys per seam. Pocket spacing stays 72 mm across bins. Take off the cap, add base, bins, panels and lid, put the cap back | [assumed] |
+| Sideways | Bins touch; neighbouring bases join at each seam by two tapered pins and a snap latch, with a contact half on each face and a seam saddle under the next track rail piece (ADR-0027, T-0187; the bow-tie keys are gone). Pocket spacing stays 72 mm across bins. Take off the cap, add base, bins, panels and lid, put the cap back | [assumed] |
 | Corridor | A back cover behind each new column, on the base's rear wall and held to the top guide rail by magnets; it goes on last. A third level makes it 300 mm: an extension is joined to it for good (ADR-0018) | [assumed] |
 | The two bought rails | The track rail drops onto two saddles in each base and lines the bases up. The top guide rail (808 mm) lies on two end seats, in the top tower and top cap segments, keyed into its rear slot; the mast pushes it back against them. Ribs under each lid piece only steady it | slot sizes of the rail [assumed], not looked up |
 
@@ -219,7 +219,7 @@ station (T-0061) add more.
 | Back cover (one per column) | 3 | 129 cm³ |
 | Lid | 3 | 268 cm³ |
 | Base | 3 | 346 cm³ |
-| Base key | 8 | 0.4 cm³ |
+| Base key (gone since T-0187: the bases join by pins and a latch; this table is not yet recounted) | 0 | — |
 | Window pane (clear) | 5 | 7 cm³ |
 | Wedge clip | 9 | 0.1 cm³ |
 | Tower segment (lower) | 1 | 144 cm³ |
@@ -240,6 +240,20 @@ printing, not hours `[assumed]`.
 
 Why: PLA is the A1's default and the easiest to print accurately. Evidence: `human/REVIEW.md` C-09; findings T-0065,
 T-0067. Judgment call? Yes (C-09).
+
+**Printed-part numbers (T-0202).** ADR-0012's `P-` table ends at P-011 and moves the docs lane's fifteen proposed
+shell-piece IDs (finding `lanes/docs/findings/T-0106.md`) up by one, to **P-012 to P-026**. The mast cap had taken P-012
+and the root block P-026, so both clashed. Allocation, proposed to `sys` for ADR-0012's table:
+
+| ID | Part | Drawn in |
+| --- | --- | --- |
+| P-012 to P-026 | Kept for the docs lane's fifteen shell pieces, as ADR-0012 says; `cad` maps them piece by piece when the shell list is recounted (the base key is gone, the seam pieces changed) | `cad/parts/bin_shell.py` |
+| P-027 | Mast cap (was "P-012 proposed") | `cad/parts/mast_cap.py` |
+| P-028 | Beam root block (was "P-026 proposed") | `cad/parts/beam_root.py` |
+| P-029 | Reach motor mount (ADR-0016 Amendment 3 C6; not drawn yet) | T-0248 |
+| P-030 | Cart bridge (ADR-0016 Amendment 3 C6; not drawn yet) | T-0248 |
+
+Next free: **P-031**.
 
 ## Free to change without re-approval
 

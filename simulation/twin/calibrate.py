@@ -371,10 +371,18 @@ def calibrate(twin: T.Twin) -> Record:
     return Job(twin).run()
 
 
-def errors(twin: T.Twin, rec: Record) -> dict:
-    """Ground truth, for tests: how far each pocket's stored centre is from where it really is (mm), keyed by pocket."""
+def errors(twin: T.Twin, rec: Record | None = None, offsets: dict | None = None) -> dict:
+    """Ground truth, for tests: how far each pocket's centre is from where it really is (mm), keyed by pocket: every
+    pocket with a floor and the photo station.
+
+    T-0259: judged on the offsets **the twin holds** after the job (`Twin.offsets`, what `SET_POCKET_OFFSET` stored; a
+    pocket the firmware holds nothing for goes to its drawn centre), not on what the job's record says it sent. So a job
+    that skips `SET_POCKET_OFFSET` fails the bar itself. `rec` is kept for callers that pass it and is not read.
+    `offsets` (pocket -> (dx, dy)) judges a set the twin was never told instead, for comparing methods."""
+    held = twin.offsets if offsets is None else offsets
     out = {}
-    for p, (dx, dy) in rec.offsets.items():
+    for p in sorted(set(twin.pockets) | set(twin.layout.station[:1])):
+        dx, dy = held.get(p, (0.0, 0.0))
         mx, my = twin.misplaced.get(p, (0.0, 0.0))
         x = P.WELL_TO_FIRST_COLUMN_MM + twin.wall.position(p)[0] * P.PITCH_X_MM + dx
         out[p] = math.hypot(dx - mx - twin.seam_shift_mm(x), dy - my)   # the cart stops short by what the joints add (T-0177)

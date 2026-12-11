@@ -84,6 +84,13 @@ def table():
     return contact, scale, rows
 
 
+def take_off_n(scale=None):
+    """Force in N to take each cover of COVERS off by hand: its two pairs, and its weight if it is lifted with them."""
+    scale = scale if scale is not None else table()[1]
+    return {cover: 2 * pair_pull(GAPS_DRAWN[pair]) * scale + (grams / 1000 * 9.81 if lifted else 0.0)
+            for cover, (pair, grams, lifted) in COVERS.items()}
+
+
 def main():
     contact, scale, rows = table()
     print(f"model at {NEAR_MM} mm: {contact:.1f} N against the seller's {SELLER_PULL_N} N on steel; every figure below is "
@@ -98,8 +105,8 @@ def main():
         quarter = held / 4                                   # ADR-0018's own margin: a quarter, for skin, tolerance and glue
         print(f"{what}: gap {gap} mm, {held:.2f} N a pair; a quarter of that {quarter:.2f} N; needs {NEED_N[what]} N")
         ok &= quarter > NEED_N[what]
-    for cover, (pair, grams, lifted) in COVERS.items():
-        force = 2 * pair_pull(GAPS_DRAWN[pair]) * scale + (grams / 1000 * 9.81 if lifted else 0.0)
+    for cover, force in take_off_n(scale).items():
+        lifted = COVERS[cover][2]
         print(f"{cover}: {force:.1f} N to take off (two pairs{' and its weight' if lifted else ''}); at most {MAX_LIFT_N} N")
         ok &= force < MAX_LIFT_N
     if not ok:

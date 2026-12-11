@@ -1,8 +1,9 @@
-"""The mast cap (P-012 proposed): what rides the top guide rail (ADR-0016 Amendment 2, B2 and B5; drawn by T-0147).
+"""The mast cap (P-027; T-0202 moved it off P-012, the docs lane's first shell piece): what rides the top guide rail (ADR-0016 Amendment 2, B2 and B5; drawn by T-0147).
 
 A printed cap pressed onto the top of the mast's 2020 column. It carries a 2 x 10 mm steel pin, and on the pin two
 MR52ZZ bearings (2 x 5 x 2.5 mm) stacked into a 5 mm roller that stands in the top guide rail's downward slot and bears
-on the slot's rear lip. Nothing preloads it: the mast always leans backward (1.98 to 3.14 N, section_check.py part 11).
+on the slot's rear lip. Nothing preloads it: the mast always leans backward (2.74 to 3.68 N with the
+track motor riding the cart, section_check.py T-0180 and T-0203; 1.98 to 3.14 N without it, part 11).
 Beside the roller a backstop tongue stands 0.2 mm in front of the lip, so in a crash the pin gives 0.2 mm and the
 tongue takes the load. Two T-shaped prongs slide into the column's front and rear slots from its end, a firm push fit;
 the left and right slots are left free for the lift wheels.

@@ -212,11 +212,26 @@ LATCH_Y, LATCH_Z = (2.0, 4.0), (30.0, 42.0)   # mm the latch arm across (it flex
 LATCH_BARB = 1.8              # mm the barb stands out of the arm toward the front: what it hooks behind the wall [assumed]
 LATCH_FLAT, LATCH_RAMP = 1.5, 1.5   # mm along x: the barb's full-height catch, then its lead-in ramp
 LATCH_HOLE_D = 2.5            # mm release hole through the front wall, in front of the barb: a 2 mm hex key pushes it back
-CONTACT_YZ = (68.5, 24.0)     # mm centre of the contact half's seat on a joint face (y, z), below the side port
-CONTACT = (17.0, 7.0)         # mm the seat's opening (y, z) for one Adafruit 5467 half [assumed]: its pitch is 2.2 mm x 6
-                              # pins [verified: https://www.adafruit.com/product/5467, 2026-12-06]; no size is published
+CONTACT_YZ = (67.0, 24.0)     # mm centre of the contact half's seat on a joint face (y, z), below the side port; at y 67 its
+                              # frame (to y 83.9) keeps out of the loop's notch (y 85 up, z to 20) (T-0202)
+# One half of an Adafruit 5467 (6 pins at 2.2 mm), read off the maker's two drawings (T-0202; fetched through CI, the
+# session could not reach them): https://cdn-shop.adafruit.com/product-files/5467/magcon+2.2mm+M_v2.jpg (plug, MG0622F)
+# and https://cdn-shop.adafruit.com/product-files/5467/magcon+2.2mm+F_v2.jpg (socket, MG0n22M), linked from
+# https://www.adafruit.com/product/5467. Racetracks, length along y: flange n x 2.2 + 16.2 by 8.00 (plug), n x 2.2 + 15.7
+# by 7.50 (socket); nose n x 2.2 + 14.2 by 6.00, n x 2.2 + 13.7 by 5.50 [verified: those drawings, 2026-12-11].
+# Flange thickness and how far the nose stands in front of it are read from the side views' unlabelled chains
+# (plug 1.00 and 2.20, socket 1.20 and 1.00) [assumed: our reading of the side views]; behind the flange [assumed] the
+# body is the nose's size. Pull above 500 g and 80 g a pin at 1.0 mm [verified: same drawings].
+CONTACT_HALF = {   # (flange y, flange z, flange thickness, nose y, nose z, nose in front of the flange) mm
+    "plug":   (6 * 2.2 + 16.2, 8.00, 1.00, 6 * 2.2 + 14.2, 6.00, 2.20),   # on the male face (the left-hand base's right face)
+    "socket": (6 * 2.2 + 15.7, 7.50, 1.20, 6 * 2.2 + 13.7, 5.50, 1.00),   # on the female face, its pins sprung
+}
 CONTACT_FIT = 0.2             # mm per side
 CONTACT_DEPTH = 7.0           # mm from the face: the wall and a 4 mm frame round the half; open behind for its wires
+# How the half is held: pushed in from the face, nose out and flush with the face, its flange on a step at the nose's
+# length plus the flange's thickness. The step takes the six pins' springs (6 x 80 g, about 4.7 N, always on while the
+# faces are closed), which push each half into its base. Pulling the bases apart pulls each half out with the magnets'
+# 500 g: a drop of CA glue on the flange's back holds that [assumed]; B-006 can try it dry first.
 SEAM_SADDLE_L = 20.0          # mm the seam saddle under the right-hand end of a base's rail piece
 SEAM_TONGUE = 12.0            # mm how far the seam saddle and its wedge rib project past the base's right face (ADR-0027)
 WEDGE_TOP = 3.0               # mm the wedge rib's top width; its foot is the slot opening, so the lips sit on its flanks
@@ -250,6 +265,19 @@ RAIL_ZC = NZ * H - RAIL / 2                       # 190: the top guide rail's ce
 RAIL_BACK = GUIDE_Y + RAIL / 2                    # 239: the rail's back face
 POCKET_X = [PX / 2 + i * PX for i in range(NX)]   # pocket centres across a bin
 POCKET_Y = [FRONT_ROW_Y + j * PY for j in range(NY)]   # front row first
+
+# How each cover comes off (ADR-0018, Tyler's O-1), stated once: poses from where it sits, in order, each (tilt_deg,
+# lift_mm, back_mm). A pose turns the cover back about COVER_HINGE by tilt_deg (its head toward +y), then moves it lift_mm
+# up and back_mm toward the back (`cover_moved()`). verify() section 3b checks every pose of every cover with all other
+# pieces in place; cad/assembly.py writes them into the manifest as the cover's `comes_off`, and the blueprint plays them
+# (T-0152). A lid lifts straight up and clear of the wall. A back cover's top is pulled back until its head is 26 mm out
+# (7.5 degrees), then it is lifted off the base's tongues and carried away backward.
+COVER_HINGE = (Y_BACK + SHELL, 0.0)               # (y, z) of the line along x a back cover tilts about: the outer edge of its foot
+LID_OFF = ((0.0, 0.5, 0.0), (0.0, 2.0, 0.0), (0.0, 5.0, 0.0), (0.0, 40.0, 0.0), (0.0, 120.0, 0.0))
+BACK_OFF = ((1.0, 0.0, 0.0), (2.5, 0.0, 0.0), (5.0, 0.0, 0.0), (7.5, 0.0, 0.0),
+            (7.5, TONGUE_H + GROOVE_EXTRA + 0.5, 0.0), (7.5, TONGUE_H + GROOVE_EXTRA + 0.5, 40.0),
+            (7.5, TONGUE_H + GROOVE_EXTRA + 0.5, 120.0))
+COVER_OFF = {"lid": LID_OFF, "tower_lid": LID_OFF, "cap_lid": LID_OFF, "back": BACK_OFF}   # by piece name in wall_assembly()
 
 
 # --- small helpers --------------------------------------------------------------------------------------------
@@ -777,7 +805,7 @@ def _joint_male(xf, s):
     add.append(xbox(lambda v: v, xi, tip, y0, y1, *LATCH_Z))
     barb = [(xo, y0), (xo, y0 - LATCH_BARB), (xo - s * LATCH_FLAT, y0 - LATCH_BARB), (tip, y0)]
     add.append(extrude(Plane.XY.offset(LATCH_Z[0]) * Polygon(*_ccw(barb), align=None), LATCH_Z[1] - LATCH_Z[0]))
-    cut += _contact_seat(xf, s)
+    cut += _contact_seat(xf, s, "plug")
     return add, cut
 
 
@@ -797,21 +825,28 @@ def _joint_female(xf, s):
                     LATCH_Z[0] - 0.5, LATCH_Z[1] + 0.5))
     xh = xf + s * (SHELL + LATCH_FLAT / 2 + 0.5)                           # in front of the barb's catch
     cut.append(_cyl_y(xh, sum(LATCH_Z) / 2, -SHELL - 0.5, 0.5, LATCH_HOLE_D / 2))
-    cut += _contact_seat(xf, s)
+    cut += _contact_seat(xf, s, "socket")
     return add, cut
 
 
-def _contact_seat(xf, s):
-    """A pocket through a joint wall and a frame inside it for one half of an Adafruit 5467 (ICD-02 section 7), its face
-    flush with the base's face; open behind for the two wires of the cover loop."""
+def _contact_seat(xf, s, half):
+    """A seat through a joint wall and the frame behind it for one half of an Adafruit 5467 (ICD-02 section 7): a
+    racetrack the flange's size from the face to the step its flange bears on, so the nose is flush with the face, then
+    one the body's size through the rest, open behind for the cover loop's two wires (T-0202)."""
     y, z = CONTACT_YZ
-    hy, hz = CONTACT[0] / 2 + CONTACT_FIT, CONTACT[1] / 2 + CONTACT_FIT
-    return [xbox(lambda v: xf + s * v, -0.5, CONTACT_DEPTH + 0.5, y - hy, y + hy, z - hz, z + hz)]
+    fy, fz, ft, ny, nz, nf = CONTACT_HALF[half]
+    step = nf + ft
+    out = [xbox(lambda v: xf + s * v, -0.5, step, y - fy / 2 - CONTACT_FIT, y + fy / 2 + CONTACT_FIT,
+                z - fz / 2 - CONTACT_FIT, z + fz / 2 + CONTACT_FIT)]
+    out.append(xbox(lambda v: xf + s * v, step - 0.01, CONTACT_DEPTH + 0.5, y - ny / 2 - CONTACT_FIT, y + ny / 2 + CONTACT_FIT,
+                    z - nz / 2 - CONTACT_FIT, z + nz / 2 + CONTACT_FIT))
+    return out
 
 
 def contact_frame(xf, s):
     y, z = CONTACT_YZ
-    hy, hz = CONTACT[0] / 2 + CONTACT_FIT + 2.0, CONTACT[1] / 2 + CONTACT_FIT + 2.0
+    fy, fz = max(h[0] for h in CONTACT_HALF.values()), max(h[1] for h in CONTACT_HALF.values())
+    hy, hz = fy / 2 + CONTACT_FIT + 2.0, fz / 2 + CONTACT_FIT + 2.0
     return xbox(lambda v: xf + s * v, SHELL - 0.01, CONTACT_DEPTH, y - hy, y + hy, z - hz, z + hz)
 
 
@@ -1221,6 +1256,14 @@ def cover_magnets():
     return out
 
 
+def cover_moved(shape, pose):
+    """A cover (as it sits in wall_assembly()) at one pose of its way off: see COVER_OFF."""
+    tilt, lift, back = pose
+    if tilt:
+        shape = shape.rotate(Axis((0, *COVER_HINGE), (1, 0, 0)), -tilt)
+    return Pos(0, back, lift) * shape
+
+
 def cover_pairs():
     """(cover's magnet, partner, gap between their faces in mm) for every pair, measured on the placed solids."""
     mags = cover_magnets()
@@ -1418,7 +1461,7 @@ def _base_joint(at, kind, track):
         c = round(x0 / W)
         left = at[f"base{c - 1}"]
         tongue = left & box(x0, x0 + SEAM_TONGUE, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + WEDGE_H)
-        assert abs(tongue.bounding_box().max.X - (x0 + SEAM_TONGUE)) < 1e-3, f"the seam saddle under x {x0:g} does not project {SEAM_TONGUE} mm"
+        assert abs(tongue.bounding_box().max.X - (x0 + 12.0)) < 1e-3, f"the seam saddle under x {x0:g} does not project 12 mm (ADR-0027)"
         piece = rail_body(x0, x1, TRACK_Y, -BASE_H + TRACK_Z0, up=1)
         under = box(x0, x0 + SEAM_TONGUE, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 2)
         assert _vol((Pos(0, 0, -0.01) * piece) & left & under) > 1e-4, f"the rail piece from x {x0:g} does not lie on its tongue"
@@ -1652,16 +1695,17 @@ def verify():
         assert _common(s, Pos(0, 0, -COVER_TOP_GAP - 0.01) * at[t.replace("back", "lid")]) > eps, \
             f"{t} is not exactly {COVER_TOP_GAP} mm under the lid"
         assert _common(s, Pos(0, 0, -COVER_TOP_GAP + 0.01) * at[t.replace("back", "lid")]) < eps, f"{t} is closer than {COVER_TOP_GAP} mm to the lid"
-    # Any one cover comes off with the others in place: a lid lifted straight up, a back cover tilted back about the
-    # outer edge of its foot (its head 26 mm out at 7.5 degrees), each step clear of every other piece.
-    from build123d import Axis as _Axis
+    # Any one cover comes off with the others in place, by the poses of COVER_OFF (the path the blueprint plays, T-0152): a
+    # lid lifted straight up, a back cover tilted back about the outer edge of its foot (its head 26 mm out at 7.5 degrees),
+    # lifted off its tongues and carried back, each pose clear of every other piece.
     for t in lids + [t for t in at if kind[t] in ("tower_lid", "cap_lid")] + backs:
+        moved = [cover_moved(at[t], pose) for pose in COVER_OFF[kind[t]]]
         if kind[t] == "back":
-            hinge = _Axis((0, Y_BACK + SHELL, 0), (1, 0, 0))
-            moved = [at[t].rotate(hinge, -a) for a in (1.0, 2.5, 5.0, 7.5)]
-            assert _bb(moved[-1])[4] > _bb(at[t])[4] + 20, "the tilt test turns the cover the wrong way"
+            tilted = cover_moved(at[t], next(p for p in COVER_OFF["back"] if p[0] == 7.5))
+            assert _bb(tilted)[4] > _bb(at[t])[4] + 20, "the tilt test turns the cover the wrong way"
+            assert _bb(moved[-1])[1] > _bb(at[t])[4], "a back cover's last pose is not clear behind the wall"
         else:
-            moved = [Pos(0, 0, dz) * at[t] for dz in (0.5, 2.0, 5.0)]
+            assert _bb(moved[-1])[2] > max(b[5] for o, b in boxes.items() if o != t), "a lid's last pose is not clear above the wall"
         for m in moved:
             mb = _bb(m)
             for o, so in at.items():

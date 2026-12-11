@@ -64,7 +64,8 @@ def test_a_card_carried_along_the_front_row_is_caught(what_ifs):
 def test_the_same_carry_under_the_rule_is_clear_and_goes_by_the_rear_row(what_ifs):
     segs, res = what_ifs
     ruled = [s for s in segs if s.label.startswith("ruled")]
-    assert [s.label.split(": ", 2)[-1] for s in ruled[:-1]] == ["head back to the rear row (travel rule)", "along the rear row (travel rule)"]
+    assert [s.label.split(": ", 2)[-1] for s in ruled[:-1]] == ["head back to the rear row (travel rule)", "along the rear row (travel rule)",
+                                                                "back from 1 mm past (one-sided arrival)"]   # T-0224: column 4 to 1 arrives moving right
     assert all(s.a.y == s.b.y == C.R.ROW_REAR for s in ruled if s.a.x != s.b.x)
     assert not [s for s, *_ in res.interferences if s.label.startswith("ruled")]
 
@@ -221,8 +222,8 @@ def test_every_static_part_and_placeholder_is_an_obstacle():
     ids = {o[0] for o in C.obstacles()}
     static = {i["id"] for i in assembly.static_instances(m)}
     assert static <= ids, sorted(static - ids)
-    assert {"track_motor", "track_motor_shaft", "base_umbilical", "top_guide_rail",
-            "track_rail", "screen_frame", "touch_display"} <= ids
+    assert {"base_umbilical", "top_guide_rail", "track_rail", "screen_frame", "touch_display"} <= ids
+    assert not {"track_motor", "track_motor_shaft", "track_pinion", "track_motor_mount"} & ids   # they ride the cart (T-0190)
     fixed = {e["id"] for e in C.placed_components()["components"] if not e.get("rides") and not e.get("cad")}
     assert fixed and fixed <= ids, sorted(fixed - ids)
     assert {"pi", "board", "pump", "valve", "camera"} <= ids

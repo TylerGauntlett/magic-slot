@@ -233,6 +233,39 @@
    ],
    "rides": "track"
   },
+  "track motor": {
+   "box": [
+    27.7,
+    182.468,
+    -42.0,
+    70.0,
+    224.768,
+    -3.0
+   ],
+   "rides": "track"
+  },
+  "track motor mount": {
+   "box": [
+    -4.5,
+    182.468,
+    -50.0,
+    70.0,
+    224.768,
+    -42.0
+   ],
+   "rides": "track"
+  },
+  "track pinion": {
+   "box": [
+    37.85,
+    192.618,
+    -66.0,
+    59.85,
+    214.618,
+    -42.0
+   ],
+   "rides": "track"
+  },
   "track wheels, front": {
    "box": [
     -69.5,
@@ -407,7 +440,7 @@
     "X",
     "Z"
    ],
-   "note": "P-026 (proposed) root block: two columns carry the flat in the band; its body stands in front of the lift plate and hooks over its top; bosses carry the corner idlers",
+   "note": "P-028 root block: two columns carry the flat in the band; its body stands in front of the lift plate and hooks over its top; bosses carry the corner idlers. Print standing on its underside (the face at b - 30), columns up, in PLA. Supports from the build plate are needed under three faces no orientation avoids: the saddle hook (40 x 6 mm, 20 mm up; its underside bears on the lift plate's top edge, so clean it flat), and the two columns' fronts with the Z home cradle (y 180 to 196, 30 mm up). The 2.4 mm slot tops in the cradle's ear bridge without them.",
    "part": "beam_root"
   },
   "bin00": {
@@ -1727,7 +1760,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "P-012 (proposed), mast cap: pressed onto the column's top by two prongs in its front and rear slots; carries the roller's pin and a backstop tongue 0.2 mm in front of the rail's rear lip (O-3)",
+   "note": "P-027, mast cap: pressed onto the column's top by two prongs in its front and rear slots; carries the roller's pin and a backstop tongue 0.2 mm in front of the rail's rear lip (O-3)",
    "part": "mast_cap"
   },
   "mast_umbilical": {
@@ -2355,33 +2388,71 @@
   },
   "track_motor": {
    "box": [
-    -113.0,
-    110.0,
-    -62.0,
-    -70.7,
-    152.3,
-    -12.0
+    27.7,
+    182.468,
+    -44.0,
+    70.0,
+    224.768,
+    -3.0
    ],
-   "fidelity": "placeholder",
+   "fidelity": "designed",
    "kind": "bought",
-   "moves_with": null,
-   "note": "NEMA 17 in the tower's base; place not decided, shown clear of everything drawn; shaft up [assumed]: no lane has placed it; shaft up. ADR-0027's 17HS15-1504S1 (39 mm) rides the cart: the box here is still ADR-0016's 48 mm placeholder in the tower base (T-0171, T-0183)",
+   "moves_with": [
+    "X"
+   ],
+   "note": "17HS15-1504S1 riding the cart, shaft down, under the rear pocket row beyond the reach motor; turns the pinion on the rack in the bases (ADR-0027 Amendment 1, ICD-01 section 6); drawn as its envelope, the box the real part must stay inside [assumed sizes]; shaft down [assumed]: the pinion on its shaft meshes with the rack on the trough floor below (ADR-0027 Amendment 1, ICD-01 section 6; cad/parts/track_motor_mount.py)",
    "part": "track_motor"
+  },
+  "track_motor_mount": {
+   "box": [
+    -4.5,
+    182.468,
+    -50.0,
+    70.0,
+    224.768,
+    -42.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": [
+    "X"
+   ],
+   "note": "track motor mount (no P-number yet: T-0202): an 8 mm plate under the motor's face, four M3 from below in counterbores, and an arm to the drop bracket's cap-side face",
+   "part": "track_motor_mount"
   },
   "track_motor_shaft": {
    "box": [
-    -94.35,
-    128.65,
-    -12.0,
-    -89.35,
-    133.65,
-    10.0
+    46.35,
+    201.118,
+    -66.0,
+    51.35,
+    206.118,
+    -44.0
    ],
-   "fidelity": "placeholder",
+   "fidelity": "designed",
    "kind": "bought",
-   "moves_with": null,
-   "note": "the shaft of track_motor: 5 mm, 24 mm out of the mounting face, pointing up; one turn moves the X axis 62.61 mm (rotation_distance of [stepper_x])",
+   "moves_with": [
+    "X"
+   ],
+   "note": "the shaft of track_motor: 5 mm, 24 mm out of the mounting face, pointing down; one turn moves the X axis 62.61 mm (rotation_distance of [stepper_x])",
    "part": "track_motor_shaft"
+  },
+  "track_pinion": {
+   "box": [
+    37.859,
+    192.627,
+    -65.0,
+    59.841,
+    214.609,
+    -45.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": [
+    "X"
+   ],
+   "note": "KHK SS1-20A, module 1, 20 teeth, on the track motor's shaft, hub up; meshes with the rack in every base at 0.45 mm of backlash (axis y 203.62, ICD-01 section 6)",
+   "part": "track_pinion"
   },
   "track_rail": {
    "box": [

@@ -1,5 +1,6 @@
 """Bought parts as they really are (ADR-0026, T-0127): each model has the sizes its datasheet states, the manifest
 draws it in the box it already stated, and a model that does not fit that box is refused."""
+import re
 import sys
 from pathlib import Path
 
@@ -66,7 +67,7 @@ def test_the_manifest_draws_the_models_where_it_already_put_the_parts(manifest):
     turn = bought.rotation_distance()
     for name, (_, up, axis, stepper, _) in bought.MOTORS.items():
         part, shaft = parts[name], inst[name + "_shaft"]
-        seated = "designed" if name in ("lift_motor", "reach_motor") else "placeholder"   # T-0112 seated the retriever's two
+        seated = "designed"                            # T-0112 seated the lift and reach motors, T-0190 the track motor on the cart
         assert part["fidelity"] == seated and part["mesh"] and part["model"]["moving"] == [name + "_shaft"]
         m, _ = bought.motor_model(name)                # the reach motor is the NEMA 11 of ADR-0016 Amendment 3 (T-0168)
         lo, hi = part["bbox_mm"]                       # the body still starts at the box's corner: only the pilot stands out of it
@@ -88,7 +89,32 @@ def test_the_reach_models_have_their_catalogue_sizes():
     assert (mgn7.rail() & mgn7.carriage()).volume < 1e-6                       # the carriage clears its rail
     assert _size(f623zz.build()) == [11.5, 11.5, 8.0] and _size(gt2_16t.build()) == [13.0, 13.0, 11.0]
     for m in (nema11, f623zz, gt2_16t, mgn7):
-        assert "[verified:" in m.EVIDENCE and "2026-12-05" in m.EVIDENCE
+        assert "[verified:" in m.EVIDENCE and re.search(r"2026-12-(05|11)", m.EVIDENCE)
+
+
+def test_every_verified_tag_in_a_bought_model_names_its_page():
+    """T-0202: a `[verified:` tag carries the URL it was read from, in the model's EVIDENCE and in its source's comments.
+    A name the module binds to a URL (CAT, URL) counts, and so does "same" after a tag that named one."""
+    import importlib
+    import pkgutil
+
+    def bad_tags(text, urls):
+        out, seen = [], False
+        for tag in re.findall(r"\[verified:([^\]]*)\]", text):
+            t = tag.strip().lstrip("{")
+            named = re.match(r"https?://", t) or any(re.match(rf"{u}\b", t) for u in urls)
+            if not (named or (seen and re.match(r"same\b", t))):
+                out.append(tag)
+            seen = seen or bool(named)
+        return out
+
+    assert bad_tags("[verified: 2026-12-05]", set()) and bad_tags("[verified: CAT p. 1]", set())   # the rule bites
+    assert not bad_tags("[verified: https://a.b, 2026-12-05] [verified: same]", set())
+    for info in pkgutil.iter_modules(bought.__path__):
+        m = importlib.import_module(f"bought.{info.name}")
+        urls = {k for k, v in vars(m).items() if isinstance(v, str) and re.match(r"https?://", v)}
+        assert not bad_tags(getattr(m, "EVIDENCE", ""), set()), f"{info.name}.EVIDENCE: {bad_tags(m.EVIDENCE, set())}"
+        assert not bad_tags(Path(m.__file__).read_text(), urls), f"{info.name}.py: {bad_tags(Path(m.__file__).read_text(), urls)}"
 
 
 def test_a_model_that_does_not_fit_the_manifests_box_is_refused():

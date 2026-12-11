@@ -122,8 +122,7 @@ def _placeholders(B, P):
     src = "docs/decisions/ADR-0016-bin-module-mechanics.md"
     rows = [
         # name, kind, module, moves, box, note
-        ("track_motor", "bought", "tower", None, (-113.0, 110.0, -62.0, -113.0 + NEMA17, 110.0 + NEMA17, -62.0 + MOTOR_L),
-         "NEMA 17 in the tower's base; place not decided, shown clear of everything drawn"),
+        # the track motor rides the cart (ADR-0027 Amendment 1): drawn by parts/track_motor_mount.py with the retriever (T-0190)
         # the track belt and its idler went with ADR-0027 (a printed rack and a bought pinion): removed by T-0151
         # ADR-0027 section 4 (T-0183): the track loop lies flat on the starter's floor between its two lanes, fixed run
         # y 85 to 100, moving run y 138 to 153, 17 mm high; from the bend's outside at home (x -70.4, base_layout.py) to the
@@ -191,6 +190,11 @@ RETRIEVER = {
     "beam band": (None, None, None), "beam root clamp": (None, None, None), "reach drive": (None, None, None),
     "beam root block": (None, None, None), "reach pulley": (None, None, None),
     "z home switch": (None, None, None),     # the Z home switch's cradle, drawn on the root block (T-0182); the switch is demo's
+    # the track drive riding the cart (ADR-0027 Amendment 1, T-0190): the motor is dressed as bought by cad/bought; the
+    # pinion and the printed mount are drawn by parts/track_motor_mount.py (TRACK below) and get no box of their own
+    "track motor": ("track_motor", "bought", "17HS15-1504S1 riding the cart, shaft down, under the rear pocket row beyond the reach motor; "
+                                             "turns the pinion on the rack in the bases (ADR-0027 Amendment 1, ICD-01 section 6)"),
+    "track pinion": (None, None, None), "track motor mount": (None, None, None),
     "head": ("pick_head", "printed", "head carriage, plunger and suction cup: 40 mm from cup lip to the beam (T-0060 draws it)"),
 }
 # The head is drawn (T-0060): parts/pick_head.py draws its pieces and checks them inside the envelope "head", which
@@ -213,7 +217,7 @@ REACH = {
     "reach_shim": ("reach_shim", "bought", None, "0.5 mm steel shim strip between rail and flat: the idlers' 8.5 mm under the flat"),
     "reach_rail": ("reach_rail", "bought", "mgn7", "LDO MGN7H-1R-150 rail, 150 mm, hung upside down at x -4.5 from the cup's axis"),
     "reach_carriage": ("reach_carriage", "bought", "mgn7", "its MGN7H carriage, preload Z1; the head's mount plate is bolted to its face"),
-    "beam_root": ("beam_root", "printed", None, "P-026 (proposed) root block: two columns carry the flat in the band; its body stands in "
+    "beam_root": ("beam_root", "printed", None, "P-028 root block: two columns carry the flat in the band; its body stands in "
                                                 "front of the lift plate and hooks over its top; bosses carry the corner idlers"),
     "reach_idler_tip": ("reach_idler", "bought", "f623zz", "idler: two F623ZZ back to back on a 3 mm pin pressed through the flat"),
     "reach_idler_corner_outer": ("reach_idler", "bought", "f623zz", None),
@@ -225,13 +229,20 @@ REACH = {
     "reach_belt": ("reach_belt", "bought", None, "6 mm GT2 belt, the L-shaped loop: along the beam, round the tip idler, turned 90 "
                                                  "degrees at the root by the two corner idlers to the pulley; the head clamps its inner strand"),
 }
+# The track drive (T-0190): piece in track_motor_mount.in_place() -> (manifest part, kind, note).
+TRACK = {
+    "track_motor_mount": ("track_motor_mount", "printed", "track motor mount (no P-number yet: T-0202): an 8 mm plate under the motor's face, "
+                                                          "four M3 from below in counterbores, and an arm to the drop bracket's cap-side face"),
+    "track_pinion": ("track_pinion", "bought", "KHK SS1-20A, module 1, 20 teeth, on the track motor's shaft, hub up; meshes with the rack "
+                                               "in every base at 0.45 mm of backlash (axis y 203.62, ICD-01 section 6)"),
+}
 RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
 # What rides the top guide rail (ADR-0016 Amendment 2, drawn by T-0147) is drawn as itself, not as its two envelopes:
 # parts/mast_cap.py draws the printed cap and places the bought pin and bearings; retriever_envelope.verify() holds them
 # inside the envelopes "mast cap" and "top follower" and on the rail's rear lip.
 FOLLOWER = {
     # piece in mast_cap.in_place(): (manifest part, kind, note)
-    "mast_cap": ("mast_cap", "printed", "P-012 (proposed), mast cap: pressed onto the column's top by two prongs in its front and rear slots; "
+    "mast_cap": ("mast_cap", "printed", "P-027, mast cap: pressed onto the column's top by two prongs in its front and rear slots; "
                                        "carries the roller's pin and a backstop tongue 0.2 mm in front of the rail's rear lip (O-3)"),
     "follower_pin": ("follower_pin", "bought", "2 x 10 mm steel dowel pin, pressed 5 mm into the mast cap: the roller's axle"),
     "follower_bearing_lower": ("follower_bearing", "bought", "MR52ZZ bearing, one of two stacked on the pin: the roller that runs on the "
@@ -268,7 +279,7 @@ def _screen():
         if kind == "printed":
             parts[name]["print_file"] = "screen_frame.stl"
         elif name == "touch_display":
-            parts[name]["model"] = _model("Raspberry Pi Touch Display 2, 5-inch", "touch_display2", None, TD.EVIDENCE, TD.ENVELOPE, TD.COLOUR)
+            parts[name]["model"] = _model("Raspberry Pi Touch Display 2, 5-inch", "touch_display2", "S-043", TD.EVIDENCE, TD.ENVELOPE, TD.COLOUR)
         else:
             parts[name]["note"] += f"; {SF.cable_length():.0f} mm of route with the bends, {SF.CABLE_LIMIT - SF.cable_length():.0f} mm folded in the tower base"
         instances.append({"id": piece, "part": name, "module": "tower", "position_mm": lo, "rotation_deg": [0, 0, 0],
@@ -295,6 +306,8 @@ def _retriever(P):
             continue
         if env == "beam band":
             _reach(R, bx, cup_y, parts, instances, solids)
+        if env == "track motor mount":
+            _track(bx, parts, instances, solids)
         name, kind, note = RETRIEVER[env]
         if name is None:
             continue
@@ -316,10 +329,10 @@ def _reach(R, beam_bx, cup_y, parts, instances, solids):
     from build123d import Pos
     x, b = (beam_bx[0] + beam_bx[1]) / 2, beam_bx[4]
     models = {
-        "mgn7": lambda piece: _model("MGN7H miniature rail and carriage, LDO MGN7H-1R-150 (Z1)", "mgn7", None, mgn7.EVIDENCE,
+        "mgn7": lambda piece: _model("MGN7H miniature rail and carriage, LDO MGN7H-1R-150 (Z1)", "mgn7", "S-045", mgn7.EVIDENCE,
                                      mgn7.RAIL_ENVELOPE if piece == "reach_rail" else mgn7.BLOCK_ENVELOPE, mgn7.COLOUR),
-        "f623zz": lambda piece: _model("Idler: two F623ZZ flanged bearings", "f623zz", None, f623zz.EVIDENCE, f623zz.ENVELOPE, f623zz.COLOUR),
-        "gt2_16t": lambda piece: _model("GT2 pulley, 16 teeth, 5 mm bore", "gt2_16t", None, gt2_16t.EVIDENCE, gt2_16t.ENVELOPE, gt2_16t.COLOUR),
+        "f623zz": lambda piece: _model("Idler: two F623ZZ flanged bearings", "f623zz", "S-053", f623zz.EVIDENCE, f623zz.ENVELOPE, f623zz.COLOUR),
+        "gt2_16t": lambda piece: _model("GT2 pulley, 16 teeth, 5 mm bore", "gt2_16t", "S-052", gt2_16t.EVIDENCE, gt2_16t.ENVELOPE, gt2_16t.COLOUR),
         "dowel": lambda piece: _model("Dowel pin 3 mm, DIN 6325 / ISO 8734A", "dowel", None,
                                       "3 mm across [verified: the F623ZZ's bore, via f623zz.py]; lengths 10 and 16 mm [assumed]: no page read "
                                       "(T-0168)", (3.0, 3.0, BR.TIP_PIN_L if "tip" in piece else BR.CORNER_PIN_L), dowel.COLOUR),
@@ -332,11 +345,37 @@ def _reach(R, beam_bx, cup_y, parts, instances, solids):
             solids[name] = local
             parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb",
                            "print_file": "beam_root.stl" if kind == "printed" else None,
-                           "source": "cad/parts/beam_root.py", "bbox_mm": _bbox(local), "note": note}
+                           "source": "cad/parts/beam_root.py", "bbox_mm": _bbox(local),
+                           "note": note + (". " + BR.PRINT_NOTE if kind == "printed" else "")}
             if module:
                 parts[name]["model"] = models[module](piece)
         instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": RIDES["head" if piece in BR.RIDES_HEAD else "lift"]})
+
+
+def _track(mount_bx, parts, instances, solids):
+    """The drawn track drive (T-0190) where the envelope "track motor mount" stands: the mast at its x less the arm's start."""
+    import track_motor_mount as TM
+    from bought import _model, khk_ss1_20a as KHK, rotation_distance
+    from build123d import Pos
+    x = mount_bx[0] - TM.ARM_X0
+    for piece, placed in TM.in_place(x).items():
+        name, kind, note = TRACK[piece]
+        lo = _bbox(placed)[0]
+        local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+        solids[name] = local
+        parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb",
+                       "print_file": "track_motor_mount.stl" if kind == "printed" else None,
+                       "source": "cad/parts/track_motor_mount.py", "bbox_mm": _bbox(local), "note": note}
+        inst = {"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0], "moves_with": RIDES["cart"]}
+        if piece == "track_pinion":
+            parts[name]["model"] = _model("KHK SS1-20A spur gear, module 1, 20 teeth", "khk_ss1_20a", "S-044", KHK.EVIDENCE, KHK.ENVELOPE, KHK.COLOUR)
+            inst["turns"] = {"with": "X", "mm_per_turn": rotation_distance()["stepper_x"], "about": [0, 0, 1], "coupled_to": "track_motor_shaft",
+                             "sense": {"positive_travel": "clockwise", "seen_from": "the shaft's tip",
+                                       "tag": "[assumed] the page's convention, the same as the track motor's shaft it is on"},
+                             "through_mm": [_r(x + TM.AXIS_X), _r(TM.AXIS_Y), 0.0],
+                             "source": "simulation/klipper/config/machine.cfg [stepper_x] rotation_distance"}
+        instances.append(inst)
 
 
 def _head(bx, parts, instances, solids):
@@ -385,10 +424,47 @@ def _follower(R):
             elif name == "follower_pin":
                 parts[name]["model"] = _model("Dowel pin 2 x 10 mm, DIN 6325 / ISO 8734A", "dowel", None, dowel.EVIDENCE, dowel.ENVELOPE, dowel.COLOUR)
             else:
-                parts[name]["model"] = _model("MR52ZZ miniature ball bearing", "mr52zz", None, mr52zz.EVIDENCE, mr52zz.ENVELOPE, mr52zz.COLOUR)
+                parts[name]["model"] = _model("MR52ZZ miniature ball bearing", "mr52zz", "S-054", mr52zz.EVIDENCE, mr52zz.ENVELOPE, mr52zz.COLOUR)
         instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": ["X"]})
     return parts, instances, solids
+
+
+def _covers_off(B, instances, hosts):
+    """Give every cover instance its way off (`comes_off`, T-0152) and return what holds the covers, for the manifest.
+
+    The poses are bin_shell.COVER_OFF, the ones its verify() checks with every other piece in place; the force is
+    lanes/cad/magnet_pull.py's. Nothing here is a number of its own."""
+    sys.path.insert(0, str(HERE.parent / "lanes" / "cad"))
+    import magnet_pull as MP
+    force = MP.take_off_n()
+    by_piece = {"lid": "lid plate", "tower_lid": "tower lid", "cap_lid": "cap lid", "back": "back cover (pulled back at its head)"}
+    tag = "[derived from assumed: lanes/cad/magnet_pull.py, N48 Br 1.38 T assumed, scaled to the seller's 10.1 N at contact]"
+    n = 0
+    for inst in instances:
+        piece = hosts.get(inst["id"])
+        if piece not in B.COVER_OFF:
+            continue
+        poses = B.COVER_OFF[piece]
+        inst["comes_off"] = {
+            "poses": [[_r(a), _r(up), _r(back)] for a, up, back in poses],
+            "pose_is": "[tilt_deg, lift_mm, back_mm] from where it sits: turned tilt_deg about the hinge (head toward +y), "
+                       "then moved up and toward the back",
+            "hinge_yz_mm": [_r(v) for v in B.COVER_HINGE] if any(p[0] for p in poses) else None,
+            "tilt_about": [-1, 0, 0],
+            "piece": piece,
+            "take_off_n": round(force[by_piece[piece]], 1),
+            "take_off_evidence": tag,
+            "checked": "[measured in CAD: cad/parts/bin_shell.py verify() section 3b, every pose clear of every other piece]",
+        }
+        n += 1
+    magnets = len(B.cover_magnets())
+    return {"covers": n, "magnets": magnets, "magnet_mm": [_r(B.MAG_D), _r(B.MAG_T)],
+            "magnet_evidence": "[verified: https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets, 2026-12-05]",
+            "pairs_per_cover": magnets // 2 // n if n else 0, "max_take_off_n": MP.MAX_LIFT_N,
+            "max_take_off_evidence": "[assumed] ADR-0018: a cover comes off by hand under this",
+            "about": "ADR-0018 and Tyler's override O-1: lids and back covers lift off, held by magnet pairs; grooves, the lid's "
+                     "rib and lip and the rail's back face locate them (cad finding T-0124)"}
 
 
 def pockets(B, P):
@@ -517,6 +593,7 @@ def build():
     instances.extend(ph_instances)
     import bought                                    # ADR-0026: a bought part with a model in cad/bought is drawn as it really is
     bought.dress(parts, instances, solids)
+    cover_fixing = _covers_off(B, instances, hosts)  # each cover's way off and what holds it (ADR-0018, T-0152)
     manifest = {
         "schema": SCHEMA,
         "units": "mm",
@@ -532,6 +609,7 @@ def build():
         "parts": dict(sorted(parts.items())),
         "instances": instances,
         "pockets": pockets(B, P),
+        "cover_fixing": cover_fixing,
     }
     return manifest, solids
 
@@ -566,10 +644,11 @@ def interferences(manifest, solids):
     for n, (a, ba, sa) in enumerate(items):
         for b, bb, sb in items[n + 1:]:
             if all(ba[i] < bb[i + 3] - 1e-6 and bb[i] < ba[i + 3] - 1e-6 for i in range(3)):
+                ca, cb = sa, sb                                       # copies: the leaf zones come off for this pair only (T-0202)
                 if {a[:4], b[:10]} == {"base", "track_rail"} or {b[:4], a[:10]} == {"base", "track_rail"}:
                     for z in leaves:
-                        sa, sb = (sa - z, sb) if a.startswith("base") else (sa, sb - z)
-                shared = B._common(sa, sb)
+                        ca, cb = (ca - z, cb) if a.startswith("base") else (ca, cb - z)
+                shared = B._common(ca, cb)
                 if shared > EPS_MM3:
                     found.append((a, b, round(shared, 2)))
     return found

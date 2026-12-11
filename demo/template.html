@@ -88,6 +88,7 @@
   .bp-num .tag { display: block; color: var(--dim); font-size: 11px; }
   .bp-num .v { font-variant-numeric: tabular-nums; }
   .part a { color: var(--accent); }
+  #coverkey { position: absolute; z-index: 2; left: 14px; top: 12px; max-width: 420px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.6; display: none; }
   #fidkey { position: absolute; z-index: 2; right: 14px; top: 12px; background: rgba(16,19,23,.92); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.7; display: none; }
   #hud { position: absolute; z-index: 2; left: 14px; bottom: 12px; color: var(--dim); font-size: 12px; pointer-events: none; }
   #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .25s; }
@@ -99,7 +100,7 @@
   <header>
     <h1>Card Catalog — the whole process in 3D</h1>
     <span class="meta" id="meta"></span>
-    <div class="tabs"><button data-shell="closed">Closed</button><button data-shell="xray">X-ray</button><button data-shell="open">Shell off</button><button id="explodeBtn" style="margin-left:10px">Exploded</button><button id="fidBtn" style="margin-left:10px" title="Colour every part by how settled it is">Fidelity</button><button id="lanesBtn">Blueprint</button></div>
+    <div class="tabs"><button data-shell="closed">Closed</button><button data-shell="xray">X-ray</button><button data-shell="open">Shell off</button><button id="explodeBtn" style="margin-left:10px">Exploded</button><button id="coversBtn" style="margin-left:10px" title="Take each magnetic cover off and put it back, one at a time, by the way cad checks it comes off">Covers off</button><button id="fidBtn" style="margin-left:10px" title="Colour every part by how settled it is">Fidelity</button><button id="lanesBtn">Blueprint</button></div>
   </header>
 
   <aside class="left">
@@ -124,7 +125,7 @@
     <p class="note" id="catsNote"></p>
   </aside>
 
-  <div id="stage"><div id="flash"></div><div id="fidkey"></div><div id="hud">Closed / X-ray / Shell off / Exploded (top right) · drag to orbit · scroll to zoom · right-drag to pan · click any part to see what it is, who owns it and how settled it is · hatched = not designed yet</div></div>
+  <div id="stage"><div id="flash"></div><div id="fidkey"></div><div id="coverkey"></div><div id="hud">Closed / X-ray / Shell off / Exploded / Covers off (top right) · drag to orbit · scroll to zoom · right-drag to pan · click any part to see what it is, who owns it and how settled it is · hatched = not designed yet</div></div>
 
   <aside class="right">
     <h2>Part (click one in the picture)</h2>
@@ -327,6 +328,77 @@ for (const inst of A.instances) {
     ex: rides.length ? new THREE.Vector3(0, EXPLODE.level0, 0) : exFor(c, inst.position_mm[2] + hi[2], inst.module) };
   M.add(mesh); insts.push(mesh); instById[inst.id] = mesh;
 }
+// ---- the covers coming off (ADR-0018, Tyler's O-1; T-0152). Each cover carries its way off in the manifest
+// (`comes_off`): poses cad's verify() checks with every other piece in place. The page only plays them, one cover at a
+// time, and moves the magnets seated in a cover with it. Nothing about the path is stated here.
+const CF = A.cover_fixing || null;
+const COVERS = insts.filter(m => m.userData.inst.comes_off);
+const coverK = {};                              // how far along its way off each cover is: 0 on, 1 at its last pose
+for (const c of COVERS) {
+  const off = c.userData.inst.comes_off, [lo, hi] = c.userData.part.bbox_mm, tall = hi[2] - lo[2];
+  const poses = [[0, 0, 0]].concat(off.poses);  // weigh each step by how far the cover's far edge moves in it
+  const w = poses.slice(1).map((p, i) => Math.max(Math.abs(p[0] - poses[i][0]) * Math.PI / 180 * tall, Math.abs(p[1] - poses[i][1]), Math.abs(p[2] - poses[i][2]), 0.5));
+  const sum = w.reduce((s, v) => s + v, 0);
+  off.page = { poses, cum: w.reduce((a, v) => a.concat(a[a.length - 1] + v / sum), [0]) };
+  coverK[c.userData.inst.id] = 0;
+  for (const m of insts) if (m === c || m.userData.inst.seated_in === c.userData.inst.id) { m.userData.off = c.userData.inst; m.userData.homeQ = m.quaternion.clone(); }
+}
+function coverPose(off, k) {                    // [tilt_deg, lift_mm, back_mm] at k along the poses
+  const { poses, cum } = off.page;
+  if (k <= 0) return poses[0];
+  for (let i = 1; i < poses.length; i++) if (k <= cum[i] || i === poses.length - 1) {
+    const f = Math.min(1, (k - cum[i - 1]) / (cum[i] - cum[i - 1] || 1));
+    return poses[i].map((v, j) => poses[i - 1][j] + (v - poses[i - 1][j]) * f);
+  }
+}
+const coverQ = new THREE.Quaternion(), coverH = new THREE.Vector3();
+function placeOff(m) {                          // turn about the hinge line, then lift and carry back (bin_shell.cover_moved)
+  const off = m.userData.off, [tilt, lift, back] = coverPose(off.comes_off, coverK[off.id]);
+  if (off.comes_off.hinge_yz_mm && tilt) {
+    coverQ.setFromAxisAngle(v3(off.comes_off.tilt_about).normalize(), tilt * Math.PI / 180);
+    coverH.copy(v3([0, ...off.comes_off.hinge_yz_mm])).add(m.position.clone().sub(m.userData.home)); coverH.x = m.position.x;
+    m.position.sub(coverH).applyQuaternion(coverQ).add(coverH);
+    m.quaternion.copy(coverQ).multiply(m.userData.homeQ);
+  } else m.quaternion.copy(m.userData.homeQ);
+  m.position.add(v3([0, back, lift]));
+}
+const COVER_NAME = { lid: "lid plate", tower_lid: "tower lid", cap_lid: "cap lid", back: "back cover" };
+const coverWhat = c => { const off = c.userData.inst.comes_off, h = off.hinge_yz_mm, last = off.poses[off.poses.length - 1];
+  return h ? `top pulled back ${Math.max(...off.poses.map(p => p[0]))}° about the outer edge of its foot, lifted ${last[1]} mm off the base's tongues, carried back`
+    : `lifted straight up, ${last[1]} mm clear of the wall`; };
+const coverHeld = c => { const id = c.userData.inst.id, n = A.instances.filter(i => i.seated_in === id).length, off = c.userData.inst.comes_off;
+  return `${n} magnets seated in it, each pulling on a partner on the fixed side (${n} pairs, ${n * 2} magnets); ${off.take_off_n} N to take off <span class="tag">${esc(off.take_off_evidence)}</span>`; };
+const coverKey = document.getElementById("coverkey"), coversBtn = document.getElementById("coversBtn");
+const fixingText = () => CF ? `The ${CF.covers} covers (lids and back covers) come off by hand, each alone with the others in place: ` +
+  `${CF.magnets} magnets, ⌀${CF.magnet_mm[0]} × ${CF.magnet_mm[1]} mm <span class="tag">${esc(CF.magnet_evidence)}</span>, ${CF.pairs_per_cover} pairs to a cover, hold them; ` +
+  `grooves, the lid's rib and lip and the rail's back face locate them. Taking one off takes ${Math.min(...COVERS.map(c => c.userData.inst.comes_off.take_off_n))} to ` +
+  `${Math.max(...COVERS.map(c => c.userData.inst.comes_off.take_off_n))} N <span class="tag">${esc(COVERS[0] ? COVERS[0].userData.inst.comes_off.take_off_evidence : "")}</span>, ` +
+  `under the ${CF.max_take_off_n} N a hand may need <span class="tag">${esc(CF.max_take_off_evidence)}</span>.` : "";
+let coverRun = null;                            // { i: which cover, t0 } while the covers are shown coming off
+const COVER_MS = { off: 1800, hold: 700, on: 1300 };
+function coversShow(on) {
+  coverRun = on && COVERS.length ? { i: 0, t0: performance.now() } : null;
+  if (on && shellMode === "open") setShell("closed");          // Shell off hides the covers: show them
+  coversBtn.classList.toggle("on", !!coverRun); coversBtn.textContent = coverRun ? "■ Covers" : "Covers off";
+  coverKey.style.display = coverRun ? "block" : "none";
+  if (!coverRun) for (const id in coverK) coverK[id] = 0;
+}
+coversBtn.onclick = () => coversShow(!coverRun);
+if (!COVERS.length) coversBtn.disabled = true;
+function coversStep(now) {                      // one cover at a time: off, a moment off, back on; then the next
+  if (!coverRun) return;
+  const c = COVERS[coverRun.i], id = c.userData.inst.id, s = speed(), t = (now - coverRun.t0) * s;
+  const ease = k => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  coverK[id] = t < COVER_MS.off ? ease(t / COVER_MS.off) : t < COVER_MS.off + COVER_MS.hold ? 1 : ease(Math.max(0, 1 - (t - COVER_MS.off - COVER_MS.hold) / COVER_MS.on));
+  coverKey.innerHTML = `<b>Covers off</b> · ${coverRun.i + 1} of ${COVERS.length}: the ${COVER_NAME[c.userData.inst.comes_off.piece] || "cover"} <code>${esc(id)}</code><br>` +
+    `${t < COVER_MS.off + COVER_MS.hold ? "Off" : "Back on"}: ${coverWhat(c)}.<br>Held by ${coverHeld(c)}.<br><span class="note">${fixingText()} ` +
+    `Every pose of the way off is checked clear of every other piece <span class="tag">${esc(c.userData.inst.comes_off.checked)}</span>.</span>`;
+  if (t >= COVER_MS.off + COVER_MS.hold + COVER_MS.on) {
+    coverK[id] = 0;
+    if (++coverRun.i >= COVERS.length) coversShow(false); else coverRun.t0 = now;
+  }
+}
+
 // ---- what a screen shows (ADR-0025, T-0145): a part whose model has a face gets the app's Home on it, at the face's
 // place and size from cad/bought, drawn as the panel lays it out (720 x 1280 at a page scale of 2: 360 x 640 CSS px,
 // software/app/wireframes.html). Redrawn on every frame from what the replay is doing; illustration, not the app's code.
@@ -570,7 +642,8 @@ const nHatched = insts.filter(m => m.userData.ph).length;
 document.getElementById("asmNote").innerHTML = `${insts.length - nHatched} pieces are drawn from cad's own meshes (<code>${esc(A.folder)}</code>: ${T_.mesh_files} meshes, ${T_.triangles} triangles), each where the assembly manifest puts it. ` +
   `<b>Hatched amber boxes marked “not designed yet”</b> (${nHatched}) are parts nobody has drawn: a box from ADR-0016's numbers, never a part. ` +
   (Object.keys(unplaced).length ? `Listed in the manifest without a place, so not drawn: ${Object.entries(unplaced).map(([k, n]) => `${esc(k.replace(/_/g, " "))} × ${n}`).join(", ")}. ` : "") +
-  `Take a part out of the manifest and it leaves this picture.`;
+  `Take a part out of the manifest and it leaves this picture.` +
+  (CF ? `<br><br><b>Covers.</b> ${fixingText()} <b>Covers off</b> (top right) takes each off and puts it back, by the poses cad checks.` : "");
 const explodeBtn = document.getElementById("explodeBtn");
 let explodeK = 0, explodeTo = 0;
 explodeBtn.onclick = () => { explodeTo = explodeTo ? 0 : 1; explodeBtn.classList.toggle("on", !!explodeTo); };
@@ -623,6 +696,7 @@ function show(obj) {
       ["Source", `<a href="${p.url}" target="_blank" rel="noopener">${esc(u.part.source)}</a>`]]
       .concat(boms.length ? [["BOM id", boms.map(c => `${c.bom_id} <span class="note">(${BOM_TEXT[c.bom]})</span>`).join(", ")]] : model ? [["BOM id", esc(model.bom_id)]] : [])
       .concat(model ? [["Shape", `${esc(model.name)}, from the maker's figures`], ["Place", u.part.fidelity === "designed" ? "seat drawn and checked in cad/" : "not designed yet: the room ADR-0016 gives it"]] : [])
+      .concat(i.comes_off ? [["Comes off", `${coverWhat(obj)}; ${coverHeld(obj)}`]] : [])
       .concat(i.turns ? [["Turns", `once for every ${i.turns.mm_per_turn} mm of ${esc(A.axes[i.turns.with].what.split(":")[0])} travel`]] : [])
       .concat([["Proven when", p.bench ? `${p.bench} passes (now: ${esc(p.bench_status || "not requested")})` : "no bench request tests it yet"]]);
     partEl.innerHTML = `<b>${esc(p.label)}</b><span class="fid ${u.ph ? "" : "designed"}">${u.ph ? "not designed yet" : p.level}</span>` +
@@ -677,6 +751,7 @@ function applyPose(p) {                         // every instance moves by the c
   for (const m of insts) {
     const u = m.userData; m.position.copy(u.home).addScaledVector(u.ex, k);
     for (const a of u.rides) { const dir = AXIS[a], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2]; m.position.add(tmp.copy(v3(dir)).multiplyScalar(s)); }
+    if (u.off) placeOff(m);                     // a cover on its way off, and the magnets seated in it (T-0152)
     if (u.turn) {                               // the twin's travel on the axis, over the firmware's travel per turn: nothing else turns a shaft
       const t = u.inst.turns, dir = AXIS[t.with], s = d[0] * dir[0] + d[1] * dir[1] + d[2] * dir[2];
       m.quaternion.setFromAxisAngle(u.turn.axis, 2 * Math.PI * s / t.mm_per_turn);
@@ -796,6 +871,7 @@ function loop(now) {
   pose = along(from, to, e, via);
   if (explodeK !== explodeTo) explodeK = Math.abs(explodeTo - explodeK) < 0.01 ? explodeTo : explodeK + (explodeTo - explodeK) * 0.12;
   for (const id in trays) { const t = trays[id]; t.slide += (t.target - t.slide) * Math.min(1, 0.07 * speed()); }
+  coversStep(now);
   applyPose(pose);
   if (playing && k >= 1) { if (idx < F.length - 1) go(idx + 1); else { playing = false; playBtn.textContent = "▶ Replay"; } }
   controls.update();

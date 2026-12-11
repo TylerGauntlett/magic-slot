@@ -114,27 +114,6 @@ READY = "ready"
 FIRMWARE_STATES = ("ready", "startup", "error", "shutdown")
 
 
-# ---- a stand-in for `_CC.wall_columns` until the twin serves it (sim, proposed in finding T-0235) ----------------------
-
-FORGETS_THE_COUNT = ("power_loss", "firmware_restart", "wall_changed")   # twin events after which Klipper reads 0
-
-
-def _twin_wall_columns(twin) -> int:
-    """What `_CC.wall_columns` would read on the twin (ICD-03 section 2): the count from the last `measure_wall` if
-    nothing has restarted the firmware or changed the wall since, else 0. Read from the twin's own event log, so the twin
-    itself is not changed; a twin that serves `wall_columns` itself replaces this (the `hasattr` below)."""
-    for kind, _, _ in reversed(twin.events):
-        if kind in FORGETS_THE_COUNT:
-            return 0
-        if kind == "measure_wall":
-            return P.columns_from_travel(twin.wall_travel_mm) if twin.wall_travel_mm is not None else 0
-    return 0
-
-
-if not hasattr(Twin, "wall_columns"):
-    Twin.wall_columns = property(_twin_wall_columns)
-
-
 class NotReady(MotionError):
     """`firmware_restart` was sent but the firmware did not read `ready` within the service's wait (T-0184): the board
     did not come back (a USB cable out, the controller without power). A person must look (`FAULT`, `shutdown`)."""

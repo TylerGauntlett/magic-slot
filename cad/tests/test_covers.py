@@ -74,3 +74,51 @@ def test_the_rails_stand_in_sockets_that_fail_when_broken(wall):
                                 ledge - B.GUSSET, ledge)) > 10.0
     L = B.lid_load_kg()
     assert L["kg"] == L["lift_kg"] < L["centre_kg"] < 2.5                       # T-0188: the lift's budget, not the full 1.9 mm (ICD-01 section 5)
+
+
+def test_the_base_joint_checks_fail_when_broken(wall):
+    """T-0187's proposal, T-0202: bin_shell._base_joint() must fail with the pins cut off, a 11 mm tongue, or no leaf."""
+    at = {t: s for t, _, s in wall}
+    kind = {t: k for t, k, _ in wall}
+    track = B.track_rail_body()
+    B._base_joint(at, kind, track)                                             # as drawn: passes
+    W, H0 = B.W, B.BASE_H
+    no_pins = dict(at)
+    for y, z in B.PIN_YZ:
+        no_pins["base0"] = no_pins["base0"] - B.box(W, W + 20, y - 4, y + 4, z - H0 - 4, z - H0 + 4)
+    with pytest.raises(AssertionError, match="pins of base0"):
+        B._base_joint(no_pins, kind, track)
+    x0 = B.track_rail_pieces()[1][0]
+    left = f"base{round(x0 / W) - 1}"
+    short = dict(at)
+    short[left] = at[left] - B.box(x0 + 11.0, x0 + 13.0, B.TRACK_Y - B.SADDLE_W, B.TRACK_Y + B.SADDLE_W, -H0, -H0 + B.TRACK_Z0 + 5)
+    with pytest.raises(AssertionError, match="does not project 12"):
+        B._base_joint(short, kind, track)
+    xe = B.track_rail_pieces()[-1][1]
+    last = f"base{B.P.BLOCKS_WIDE - 1}"
+    no_leaf = dict(at)
+    no_leaf[last] = at[last] - B.Pos(0, 0, -H0) * B.leaf_zone(xe)
+    with pytest.raises(AssertionError, match="leaf at the end of the line"):
+        B._base_joint(no_leaf, kind, track)
+
+
+def test_each_contact_half_sits_on_a_step_with_its_nose_flush(wall):
+    """T-0202: the Adafruit 5467 seats are the maker's size; each half's flange bears on a step at its nose's length plus
+    its thickness behind the face, so its nose is flush with the face and the pins' springs cannot push it in."""
+    at = {t: s for t, _, s in wall}
+    y, z = B.CONTACT_YZ
+    for base, xf, s, half in (("base0", B.W, -1, "plug"), ("base1", B.W, 1, "socket")):
+        fy, fz, ft, ny, nz, nf = B.CONTACT_HALF[half]
+        step = nf + ft
+        # a thin slice of the ring between the nose's outline and the flange's, just in front of and just behind the step
+        ring_y = (y + ny / 2 + B.CONTACT_FIT + 0.1, y + fy / 2 - 0.1)
+        for depth, full in ((step - 0.3, False), (step + 0.3, True)):
+            x0 = xf + s * (depth - 0.1)
+            x1 = xf + s * (depth + 0.1)
+            probe = B.box(min(x0, x1), max(x0, x1), ring_y[0], ring_y[1], z - 1.0 - B.BASE_H, z + 1.0 - B.BASE_H)
+            v = B._vol(at[base] & probe)
+            assert (v > 0.9 * probe.volume) if full else (v < 1e-6), f"{half} seat in {base}: at depth {depth:.1f} the ring is {v:.3f} mm3"
+        # the face's opening takes the flange with its fit
+        face = B.box(min(xf, xf + s * 0.2), max(xf, xf + s * 0.2), y - fy / 2, y + fy / 2, z - fz / 2 - B.BASE_H, z + fz / 2 - B.BASE_H)
+        assert B._vol(at[base] & face) < 1e-6, f"the {half} flange does not enter the face of {base}"
+    assert B.CONTACT_HALF["plug"][0] == pytest.approx(29.4) and B.CONTACT_HALF["socket"][1] == 7.5   # the drawings' figures

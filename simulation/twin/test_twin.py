@@ -22,7 +22,7 @@ def quiet(**faults):
 def loaded(n=3, **faults):
     t = quiet(**faults)
     t.load(A, [f"p{i}" for i in range(n)])
-    t.home()
+    t.home(); t.measure_wall()    # counted, as the service does after HOME: else the firmware holds moves to the starter (T-0245)
     return t
 
 
@@ -125,8 +125,8 @@ def test_stacks_have_the_shape_of_icd05_replay():
 
 def test_time_is_what_the_commands_take_and_time_by_adds_up_to_the_clock():
     t = loaded(3)
-    home = t.clock_s
-    assert home == pytest.approx(M.home_s(levels_below_top=0))                # the twin starts parked on the top level (ICD-03 PARK)
+    home = t.clock_s                                                          # HOME, then MEASURE_WALL (T-0245)
+    assert t.time_by["home"] == pytest.approx(M.home_s(levels_below_top=0))   # the twin starts parked on the top level (ICD-03 PARK)
     pick(t, A); place(t, B)
     a, b = t.pockets[A], t.pockets[B]
     card = M.card_move_s((*a.xyz[:2], a.level), (*b.xyz[:2], b.level), 3 * T, 0.0, start=(0.0, 0.0, P.BLOCKS_HIGH - 1))   # HOME ends on the top level
@@ -138,7 +138,7 @@ def test_time_is_what_the_commands_take_and_time_by_adds_up_to_the_clock():
 def test_cards_are_conserved_whatever_happens():
     t = Twin(params=P.Params(faults=P.FaultRates(missed=0.2, double=0.2, jam=0.2), seed=3), layout=L)
     t.load(A, [f"p{i}" for i in range(60)])
-    t.home()
+    t.home(); t.measure_wall()
     for i in range(200):
         pick(t, A if i % 2 == 0 else B)
         place(t, B if i % 2 == 0 else A)
@@ -238,7 +238,7 @@ def test_clearing_a_jam_by_hand():
 
 def test_placing_into_a_full_pocket_jams():
     t = Twin(default_pockets(capacity=2, layout=L), P.Params(faults=P.FaultRates(), touch_noise_mm=0.0), layout=L)
-    t.load(A, ["a", "b"]); t.load(B, ["x", "y"]); t.home()
+    t.load(A, ["a", "b"]); t.load(B, ["x", "y"]); t.home(); t.measure_wall()
     pick(t, A)
     assert place(t, B) == P.POCKET_MOUTH_MM
     assert len(t.pockets[B].lodged) == 1
@@ -246,7 +246,7 @@ def test_placing_into_a_full_pocket_jams():
 
 def test_position_error_beyond_the_lead_in_jams():
     t = Twin(params=P.Params(faults=P.FaultRates(), place_error_mm=10.0, lead_in_mm=0.01, touch_noise_mm=0.0), layout=L)
-    t.load(A, ["a"]); t.home()
+    t.load(A, ["a"]); t.home(); t.measure_wall()
     pick(t, A); place(t, B)
     assert t.events[-1][0] == "jam"
 
