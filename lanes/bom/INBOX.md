@@ -94,3 +94,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0190, T-0202: one new printed part and four M3 × 8; rail and carriage screws are M2 × 5; S-052 against the pulley cad draws (T-0205, amended) → see `lanes/cad/findings/T-0202.md`
 - from T-0225: 23 bought parts map to no register row; 50 machine rows map to no instance → see `lanes/qa/findings/T-0225.md`
 - from the synthesizer (R-20261211-0846-synth): reviews of T-0205 and T-0231 left S-055, S-058, S-059 and S-075 out of the bench subset, a magnet share that needs a second pack, stale S-041, S-020 and shipping lines, the next free `S-` ID, and the cut-to-order price unread (T-0266); T-0236 keeps only the grey spool (amended) → see `sync/runs/R-20261211-0846-synth.md`
+- from T-0217: four M2 screws for the camera have no register row; the polariser holder is a print still to come (with T-0236 or T-0266) → see `lanes/cad/findings/T-0217.md`
+- from T-0191: the 82 mm cap adds about 103 cm³ of PLA to the print count → see `lanes/cad/findings/T-0191.md`
+- from T-0232 (review): heat-shrink is S-080, next free S-081; the kit's S-042 line and the day-old US price are in T-0266 (amended) → see `lanes/bom/findings/T-0232.md`

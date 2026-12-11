@@ -8,7 +8,7 @@ priority: 1
 model: opus
 depends_on: []
 needs: none
-outputs: [cad/, demo/cad_positions.json, docs/decisions/ADR-0013-photo-station.md, docs/interfaces/, lanes/cad/findings/T-0269.md]
+outputs: [cad/, demo/cad_positions.json, docs/decisions/ADR-0013-camera-and-pi-placement.md, docs/interfaces/, lanes/cad/findings/T-0269.md]
 claimed_by:
 ---
 

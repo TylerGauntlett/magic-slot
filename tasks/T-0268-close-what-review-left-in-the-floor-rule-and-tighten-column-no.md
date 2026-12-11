@@ -8,7 +8,7 @@ priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [software/service/, docs/interfaces/ICD-05-catalog.md, lanes/app/findings/T-0268.md]
+outputs: [software/service/, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0268.md]
 claimed_by:
 ---
 
