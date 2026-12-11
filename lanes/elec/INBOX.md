@@ -89,3 +89,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0228: three M2 × 8 grub screws at the tray lips; no change to wiring → see `lanes/mech/findings/T-0228.md`
 - from T-0190: the track motor's connector face is at y 182.47 over the curb; its cable must route forward clear of the pinion → see `lanes/cad/findings/T-0190.md`
 - from T-0219: the cover prompt lists a joint, the end cap and a broken wire as other causes of an open loop; reorder if the bench shows joints open it often → see `lanes/app/findings/T-0219.md`
+- from T-0227: `lanes/elec/RECORD.md:8` still says "pocket 19 over bay 1"; by column the station is 7. Fix in your next edit (T-0240 or T-0243) → see `lanes/docs/findings/T-0227.md`

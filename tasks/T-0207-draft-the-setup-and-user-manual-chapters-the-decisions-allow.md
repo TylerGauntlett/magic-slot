@@ -3,7 +3,7 @@ id: T-0207
 title: Draft the setup and user-manual chapters that the decisions already allow
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0206]

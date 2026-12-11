@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261211-0846-synth, 2026-12-11).** Merged: T-0207 (the setup guide's board flash, card data and calibration chapters; the user manual's filing, retrieving, stuck card and card-data update) and T-0227 (pocket ids by column in every live document, held by release check 6). **The headline "the reader never cuts metal" no longer holds:** the parts list has the rails and the lift screw cut by hand (T-0205, C-1078); this report and `STYLE.md` are corrected by T-0257. Review of T-0207: a flash step with no wait and six smaller defects (T-0267). Report stays Proposed.
+
 > **Status note (R-20261210-2348-synth, 2026-12-11).** Merged: T-0206, partly met. The assembly guide follows the base joint (pins, latch, 2 mm key), the three base pieces and the bench soldering (about 64 joints, the meter check); 23 steps; the checker gained four rules and a parts-table count (50) held against the drawn wall as a warning. Decision 3's "is asked to" row: about 64 bench joints, a meter check and three feeler-set switches. No decision changed. Review left `STYLE.md:18` and line 26 of this report on the old soldering rule, stale pointers, a missing `bin_board_tray` row (T-0257); the cart bridge, motor mount and home-switch steps stay `OPEN` until drawn.
 
 > **Status note (T-0206, 2026-12-10).** The Summary, the lists, the worked example and the judgment-call table now

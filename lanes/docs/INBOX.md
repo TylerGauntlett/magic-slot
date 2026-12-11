@@ -89,3 +89,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from the synthesizer (R-20261210-2348-synth): review of T-0206 left `STYLE.md:18`, `RECORD.md:26`, stale pointers, the `bin_board_tray` row and a one-way parts check (T-0257); steps for chapters 4 and 5 after T-0248 (proposed) → see `sync/runs/R-20261210-2348-synth.md`
 - from T-0202: part numbers P-012 to P-026 stay docs'; cad took P-027 to P-030; next free P-031 → see `lanes/cad/findings/T-0202.md`
 - from T-0219: ICD-04's fields were renamed; read names from `software/app/openapi.yaml` → see `lanes/app/findings/T-0219.md`
+- from T-0205: `ASSEMBLY.md:61` "Nothing in this guide is cut with a saw" is now false: rails and the lift screw are cut by hand; tools M5 tap, hacksaw, mitre box, snips; pins F-014 to F-016 (T-0257, amended) → see `lanes/bom/findings/T-0205.md`
+- from the synthesizer (R-20261211-0846-synth): review of T-0207 left a flash step with no wait, an assumed hold time stated as fact, a checksum refusal the install does not make, and the lid's 0.45 kg unsaid (T-0267); T-0162 now writes chapters 2 to 4 (amended) → see `sync/runs/R-20261211-0846-synth.md`
+- from T-0226: the guides can say a new column is checked by itself after any start; a stopped check is tried again at the next count → see `lanes/app/findings/T-0226.md`

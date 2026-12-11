@@ -25,6 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "simulation" / "twin"))
 
+import calibration  # noqa: E402  (ICD-03 section 6: the calibration job, T-0226)
 import catalog  # noqa: E402  (ICD-05 schema and replay, executed from the ICD's own text)
 import motion  # noqa: E402  (ICD-03 sections 2 and 3: error names, Klipper's messages, the floor table)
 import params as P  # noqa: E402
@@ -76,6 +77,25 @@ CREATE TABLE IF NOT EXISTS service_inflight (  -- at most one row: the card cycl
   src_h0      REAL,                         -- source height at the touch before the pick
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
   ts          TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS service_pocket_cal (  -- the calibration job's record, one row per grid position (3.11)
+  pocket_id  INTEGER PRIMARY KEY,           -- ICD-01 position: a pocket, or the photo station (no `pocket` row)
+  dx         REAL,                          -- sent with SET_POCKET_OFFSET, mm
+  dy         REAL,
+  top_z      REAL,                          -- wall top beside it, Z_motion
+  floor_z    REAL,                          -- empty floor, Z_motion; NULL: never touched empty (the drawing's stands)
+  ts         TEXT NOT NULL,
+  job_id     TEXT
+);
+CREATE TABLE IF NOT EXISTS service_level_cal (   -- SET_LEVEL_OFFSET as last sent (3.11)
+  level      INTEGER PRIMARY KEY,
+  dz         REAL NOT NULL,
+  ts         TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS service_cup_cal (     -- the cup's effective radius at the reference height (3.11)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  r_eff      REAL NOT NULL,
+  ts         TEXT NOT NULL
 );
 """
 
@@ -156,9 +176,11 @@ class Machine:
         self.cancel: BaseException | None = None                 # a cancellation caught on the way to FAULT, raised again to the caller
         self.state, self.trace = "BOOT", []
         self.retries = 0
-        # The wall (ADR-0027, T-0170; section 11). `calibrate(pockets)` stands in for the calibration job (T-0131, not
-        # in the service yet): it is handed the pocket ids whose X, Y and floor must be measured again.
-        self.calibrate = calibrate or (lambda pockets: None)
+        self._own_floors()                                       # what calibration touched (ICD-05 3.11) replaces the drawing's
+        # The wall (ADR-0027, T-0170; section 11). `calibrate(pockets)` is the calibration job (`calibration.py`,
+        # T-0226) on the pocket ids whose X, Y and floor must be measured again; a test may hand in its own.
+        self.calibrate = calibrate or self._calibrate
+        self.calibration_error: str | None = None                # the last job's stop: the pocket and why (ICD-04: open)
         self.wall_known = False                                  # counted since start, the cover loop closing, or a fault
         self.wall_travel: float | None = None                    # MEASURE_WALL's last travel, mm
         self.wall_notice: dict | None = None                     # what the last count changed, for the app (ICD-04 `wall`)
@@ -406,6 +428,7 @@ class Machine:
                 return
             self._go("WALL", "journal_empty")
             self._count_wall()
+            self._check_new()                                    # a column found at start-up is checked at once (T-0226)
 
     # ---- the wall's columns (ADR-0027 section 6, T-0170; STATE_MACHINE.md section 11) ------------------------------
 
@@ -484,7 +507,9 @@ class Machine:
             self._no_answer(err)
             return None
         self._count_wall(job_id)
-        return self.wall_notice if self.state == "IDLE" else None
+        notice = self.wall_notice if self.state == "IDLE" else None
+        self._check_new(job_id)                                  # a column added or put back is checked at once (T-0226)
+        return notice
 
     def cover_opened(self) -> None:
         """The cover loop opened (ICD-02 `^PA0`, read through Klipper): a person may be adding or taking a column. The
@@ -498,10 +523,7 @@ class Machine:
         self.must_home = True
         if self.state != "IDLE":
             return None
-        notice = self.count_wall(job_id)
-        if notice and self.state == "IDLE" and (notice["added"] or notice["returned"]):
-            self.check_columns(job_id, recalibrate=notice["recalibrate"])
-        return notice
+        return self.count_wall(job_id)                           # which checks a column added or put back
 
     @passes_cancel_on
     def add_column(self, job_id=None) -> None:
@@ -523,13 +545,22 @@ class Machine:
         self.wall_known = False
         self._go("IDLE", "parked")
 
+    def _check_new(self, job_id=None) -> None:
+        """After a count, in `IDLE`: any `uncalibrated` column starts `check_columns` by itself (ICD-04: "after a count
+        that added or brought back a column"; T-0226). Read from the catalog, so a check a refusal or a restart cut
+        short starts again at the next count."""
+        if self.state == "IDLE" and self.wall_known and "uncalibrated" in wall.states(self.db).values():
+            self.check_columns(job_id)
+
     @passes_cancel_on
     def check_columns(self, job_id=None, recalibrate=()) -> list[int]:
         """Make `uncalibrated` columns usable, and settle pockets doubted for `wall_changed` (ICD-05 3.10). Calibrates the
-        uncalibrated columns' pockets and `recalibrate` (the third pocket column before a new one, ADR-0027 Amendment 1),
-        then touches every pocket to check: a new pocket must be bare, any other must read its cards (count x 0.305 mm,
-        heights having been forgotten), two touches before a disagreement stands (section 1). Returns the pockets left
-        `suspect`."""
+        uncalibrated columns' pockets and the third pocket column before each (ADR-0027 Amendment 1), both read from the
+        catalog every time it runs (`wall.to_recalibrate`, T-0226), with any `recalibrate` given; then touches every
+        pocket to check: a new pocket must be bare, any other must read its cards (count x 0.305 mm, heights having
+        been forgotten), two touches before a disagreement stands (section 1). A calibration that stops (ICD-03
+        section 6 step 5) leaves the columns `uncalibrated` and says why in `calibration_error`. Returns the pockets
+        left `suspect` (and, after a stop or a motion error, those still unusable)."""
         if self.state != "IDLE":
             raise Stop("busy")
         if not self.wall_known:
@@ -538,13 +569,16 @@ class Machine:
         new = [p for c in cols for p in wall.column_pockets(c)]
         known = {r[0] for r in self.db.execute("SELECT pocket_id FROM pocket")}
         new = [p for p in new if p in known]
+        again = sorted(set(wall.to_recalibrate(self.db)) | set(recalibrate))
         doubted = [r[0] for r in self.db.execute(
             "SELECT pocket_id FROM pocket_state WHERE state = 'suspect' AND cause = 'wall_changed' ORDER BY pocket_id")]
         self._go("WALL", "check_columns")
-        if new or recalibrate:
-            self.calibrate(sorted(set(new) | set(recalibrate)))
         left = []
         try:
+            if new or again:
+                self._ready()
+                self._job_id = job_id
+                self.calibrate(sorted(set(new) | set(again)))
             for pocket in new + [p for p in doubted if p not in new]:
                 want = self._count(pocket) * T
                 measured = self._probe(pocket)
@@ -556,6 +590,13 @@ class Machine:
                 self._set_height(pocket, measured)
                 if pocket in doubted:
                     self._verify(pocket, "height_ok")
+        except calibration.CalibrationStopped as err:            # step 5: a pocket still wrong; nothing is in flight
+            self.calibration_error = str(err)
+            self._go("IDLE", "calibration_stopped")
+            return sorted(self.suspect | self.unusable)
+        except motion.HomeFailed:
+            self._fault("home_failed")
+            return sorted(self.suspect | self.unusable)
         except MotionError as err:                               # nothing in flight: re-home; what is unchecked stays as it is
             self._go("RECOVER", "motion_error")
             self._recover(err=err)
@@ -567,6 +608,102 @@ class Machine:
             self._mark(pocket, "wall_changed", job_id)
         self._go("IDLE", "columns_checked")
         return sorted(left)
+
+    # ---- calibration (ICD-03 section 6; ICD-04 `calibrate`; T-0226) ------------------------------------------------
+
+    def _calibrate(self, pockets) -> None:
+        """The calibration job on `pockets` (`calibration.Job`), homed, the wall counted. Writes the record (ICD-05
+        3.11) and takes each touched empty floor into the floor table. Raises `calibration.CalibrationStopped` or the
+        motion error as it came."""
+        rec = calibration.run(self.twin, pockets, self.calibration_record())
+        self._keep(rec, getattr(self, "_job_id", None))
+
+    def calibration_record(self) -> dict:
+        """What the service holds from earlier calibrations (ICD-05 3.11): `r_eff`, `tops`, `level_dz`, `offsets`,
+        `floors` (touched empty floors only). ICD-04 `GET /calibration` (proposed) answers with it."""
+        r = self.db.execute("SELECT r_eff FROM service_cup_cal").fetchone()
+        rows = self.db.execute("SELECT pocket_id, dx, dy, top_z, floor_z FROM service_pocket_cal").fetchall()
+        return {"r_eff": r[0] if r else None,
+                "tops": {p: t for p, _, _, t, _ in rows if t is not None},
+                "offsets": {p: (dx, dy) for p, dx, dy, _, _ in rows if dx is not None},
+                "floors": {p: f for p, _, _, _, f in rows if f is not None},
+                "level_dz": dict(self.db.execute("SELECT level, dz FROM service_level_cal"))}
+
+    def floor_from(self, pocket: int, top: float | None, touched: float | None) -> float | None:
+        """The floor to keep for a storage or scratch pocket from one job's two touches beside and in it (ICD-03
+        section 6 rows c and e). The land and the floor are one print, `LAND_ABOVE_FLOOR` (37.8 mm) apart on the
+        drawing, so the touched floor is the floor only if the catalog says the pocket is empty and it lies no more
+        than TH-H1 (0.15 mm) above the land less that depth: a card left in a new bin reads 0.305 mm high and would
+        otherwise become the floor its own check is measured from (T-0226). Otherwise (cards in it, a touch that met
+        something, or "No trigger" past `CAL_TOUCH`'s bound: None, T-0216, C-1018) the floor is taken from the land.
+        None when the land was not touched either: the earlier figure, or the drawing's, stands."""
+        if top is None:
+            return None
+        from_land = round(top - calibration.C.LAND_ABOVE_FLOOR, 4)   # [derived from assumed: the drawing's 37.8 mm]
+        if touched is not None and not self._count(pocket) and touched <= from_land + MISMATCH_MM:
+            return touched
+        return from_land
+
+    def _keep(self, rec, job_id=None) -> None:
+        """Write a job's record (ICD-05 3.11) and take each kept floor into the floor table (`floor_from`). Trays
+        re-take their baseline at every seating (ICD-05 3.8), so their floors are not kept."""
+        ts = now()
+        roles = dict(self.db.execute("SELECT pocket_id, role FROM pocket"))
+        with self.db:
+            for p in sorted(set(rec.offsets) | set(rec.tops)):
+                dx, dy = rec.offsets.get(p, (None, None))
+                floor = None
+                if roles.get(p) in ("storage", "scratch"):
+                    floor = self.floor_from(p, rec.tops.get(p), rec.floors.get(p))
+                self.db.execute(
+                    "INSERT INTO service_pocket_cal (pocket_id, dx, dy, top_z, floor_z, ts, job_id) VALUES (?, ?, ?, ?, ?, ?, ?) "
+                    "ON CONFLICT (pocket_id) DO UPDATE SET dx = COALESCE(excluded.dx, dx), dy = COALESCE(excluded.dy, dy), "
+                    "top_z = COALESCE(excluded.top_z, top_z), floor_z = COALESCE(excluded.floor_z, floor_z), "
+                    "ts = excluded.ts, job_id = excluded.job_id",
+                    (p, dx, dy, rec.tops.get(p), floor, ts, job_id))
+                if floor is not None:
+                    self.floors.set(p, floor)
+            for level, dz in rec.level_dz.items():
+                self.db.execute("INSERT OR REPLACE INTO service_level_cal (level, dz, ts) VALUES (?, ?, ?)", (level, dz, ts))
+            if rec.r_eff == rec.r_eff:                           # not NaN
+                self.db.execute("INSERT OR REPLACE INTO service_cup_cal (one, r_eff, ts) VALUES (1, ?, ?)", (rec.r_eff, ts))
+
+    def _own_floors(self) -> None:
+        """At start: every floor calibration touched empty replaces the drawing's in the floor table (ICD-03 section 2)."""
+        for pocket, floor in self.db.execute("SELECT pocket_id, floor_z FROM service_pocket_cal WHERE floor_z IS NOT NULL"):
+            if pocket in self.floors.z:
+                self.floors.set(pocket, floor)
+
+    @passes_cancel_on
+    def calibrate_wall(self, pockets=None, job_id=None) -> dict | None:
+        """ICD-04 `POST /jobs` kind `calibrate`: `what` `full` (every pocket, `pockets` None) or `bin` (that bin's
+        pockets). From `IDLE`, with the wall counted (counted first if not). Ends in `IDLE` (`calibrated`, the record
+        returned), `IDLE` (`calibration_stopped`, None, `calibration_error` says which pocket), or as recovery does."""
+        if self.state != "IDLE":
+            raise Stop("busy")
+        if not self.wall_known:
+            self.count_wall(job_id)
+            if self.state != "IDLE":
+                return None
+        self._go("WALL", "calibrate")
+        try:
+            self._ready()
+            self._job_id = job_id
+            self.calibrate(pockets)                              # None: the whole wall, levels set from their own tops
+        except calibration.CalibrationStopped as err:
+            self.calibration_error = str(err)
+            self._go("IDLE", "calibration_stopped")
+            return None
+        except motion.HomeFailed:
+            self._fault("home_failed")
+            return None
+        except MotionError as err:
+            self._go("RECOVER", "motion_error")
+            self._recover(err=err)
+            return None
+        self.calibration_error = None
+        self._go("IDLE", "calibrated")
+        return self.calibration_record()
 
     @passes_cancel_on
     def empty_column(self, column: int, job_id=None) -> int:
@@ -599,8 +736,11 @@ class Machine:
             return []
         if choice == "gone":
             return wall.column_gone(self.db, job_id)
-        if choice == "taken":
-            return wall.column_taken(self.db, column, job_id)
+        if choice == "taken":                                    # ICD-04 2b: then a check touches the shifted pockets
+            moved = wall.column_taken(self.db, column, job_id)
+            if self.state == "IDLE" and self.wall_known and self.suspect:
+                self.check_columns(job_id)
+            return moved
         raise ValueError(f"no answer {choice!r}")
 
     def wall_status(self) -> dict:
@@ -614,8 +754,7 @@ class Machine:
             except motion.LinkError:
                 pass
         out = wall.capacity(self.db, self.wall_travel, known)
-        notice = self.wall_notice or {}
-        out["ask_which"] = notice.get("ask_which", []) if any(s == "absent" for s in wall.states(self.db).values()) else []
+        out["ask_which"] = wall.ask_which(self.db)               # from the catalog: survives a restart (T-0226)
         return out
 
     def tray_opened(self, pocket: int) -> None:
