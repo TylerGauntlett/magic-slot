@@ -4,11 +4,11 @@ name: service
 # (T-0219: software/app/test_icd04_openapi.py). Standard library plus pytest and PyYAML.
 on:
   pull_request:
-    paths: ["software/service/**", "software/app/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py",
+    paths: ["software/service/**", "software/app/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py", "cad/parts/pick_head.py", "cad/parts/pocket_study.py",
             ".github/workflows/service.yml"]
   push:
     branches: [main]
-    paths: ["software/service/**", "software/app/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py",
+    paths: ["software/service/**", "software/app/**", "simulation/twin/**", "docs/interfaces/ICD-05-catalog-schema.md", "docs/interfaces/ICD-03-motion.md", "docs/interfaces/ICD-04-service-api.md", "simulation/klipper/config/machine.cfg", "lanes/qa/thresholds_calc.py", "cad/parts/pick_head.py", "cad/parts/pocket_study.py",
             ".github/workflows/service.yml"]
   workflow_dispatch:   # the order point runs every gate check at one commit (T-0138, order-point.yml)
 permissions:

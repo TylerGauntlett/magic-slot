@@ -49,7 +49,7 @@ def test_the_models_service_tables_are_the_icds():
     own = sqlite3.connect(":memory:")
     own.execute("CREATE TABLE pocket (pocket_id INTEGER PRIMARY KEY)")
     own.executescript(pickplace.SERVICE_DDL)
-    for table in ("service_pocket_height", "service_inflight"):
+    for table in ("service_pocket_height", "service_inflight", "service_pocket_cal", "service_level_cal", "service_cup_cal"):
         assert columns(icd, table) == columns(own, table), table
     checks = lambda text: sorted(re.findall(r"(\w+)\s+TEXT NOT NULL CHECK \(\w+ IN \(([^)]*)\)\)", text))
     block = catalog._block("sql")
