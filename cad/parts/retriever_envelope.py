@@ -281,12 +281,17 @@ def sweeps(card):
 
 
 def pockets():
-    """Every place the cup goes down: 36 grid positions, three of them trays. `surface` is where the bottom card lies."""
+    """Every place the cup goes down: 36 grid positions less the photo station's two, three of them trays. `surface` is where
+    the bottom card lies. The station's positions are not pockets: the twin has none to address there and the cup never
+    goes down into them (ADR-0013 Amendment 1); bay 1 holds the camera and strip seats (T-0217)."""
     trays = {(c * B.NX + i, lv) for _, c, lv, i, _ in B.tray_pockets()}
+    station = {(c * B.NX + i, lv, "front" if j == 0 else "rear") for c, lv, i, j in B.station_pockets()}
     out = []
     for lv in range(NZ):
         for col, x in enumerate(COL_X):
             for row, y in (("front", ROW_FRONT), ("rear", ROW_REAR)):
+                if (col, lv, row) in station:
+                    continue
                 tray = row == "front" and (col, lv) in trays
                 out.append({"name": f"{'tray' if tray else 'pocket'} column {col}, {row} row, level {lv}", "level": lv, "x": x, "y": y,
                             "tray": tray, "surface": lv * H + (B.TRAY_DATUM if tray else FLOOR)})
