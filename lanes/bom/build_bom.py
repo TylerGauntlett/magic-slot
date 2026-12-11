@@ -38,6 +38,8 @@ READ_ON.update({i: "2026-12-10" for i in ("S-020", "S-044", "S-048", "S-058", "S
 # T-0205 on 2026-12-11: the small mechanical parts and S-047's re-read (lanes/bom/findings/T-0205.md).
 READ_ON.update({i: "2026-12-11" for i in ("F-007", "F-008", "F-009", "F-010", "F-011", "F-012", "F-013", "F-014", "F-015",
                                           "F-016", "S-070", "S-071", "S-072", "S-073", "S-074", "S-075", "S-076")})
+# T-0231 on 2026-12-11: the bench subset's two new lines (lanes/bom/findings/T-0231.md).
+READ_ON.update({i: "2026-12-11" for i in ("S-078", "S-079")})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -53,7 +55,8 @@ USE = {
     "S-001": "owned", "S-028": "owned", "S-029": "owned",            # Tyler's CanaKit Pi 4 (4 GB), card and supply
     "S-003": "bench only",   # B-001 compares two cameras; S-002 is the one drawn in the machine
     "S-006": "bench only", "S-008": "bench only", "S-009": "bench only",   # B-002 step 16 comparisons (C-03)
-    "S-010": "bench only",   # ADR-0019: the machine's sensor is S-049, which has plugs
+    "S-010": "bench only",   # ADR-0019: the machine's sensor is S-049, which has plugs; B-002 uses S-049 too (T-0161, T-0231)
+    "S-079": "bench only",   # B-001 step 20's USB-C meter, a tool (T-0146, T-0231)
     "S-022": "bench only",   # fallback screw for B-002 stage 2
     "S-031": "bench only",   # alternative splitter; S-014 is the one drawn
     "S-034": "bench only",   # calipers, a tool
@@ -88,7 +91,9 @@ R = [
  ("S-007", "24 V vacuum pump and 24 V 3-way valve, harnessed (Opulo LumenPnP set)", 1, "40.00", "Opulo", "",
   "https://www.opulo.io/products/vacuum-pump-and-valve-set", "estimated 2 week lead time", "O-003", "yes", "B-002", "none chosen (ADR-0002)"),
  ("S-010", "Pressure sensor breakout, MPRLS 0-25 psi absolute, I2C", 1, "29.95", "Adafruit", "3965",
-  "https://www.adafruit.com/products/3965", "65 in stock", "O-003", "yes", "B-002", "same part at Mouser 485-3965 (USD price not read)"),
+  "https://www.adafruit.com/products/3965", "65 in stock", "O-003", "optional",
+  "no bench test since T-0161 (the rig uses S-049 with S-050); kept as an optional spare sensor that needs a soldered header (T-0231)",
+  "same part at Mouser 485-3965 (USD price not read)"),
  ("S-011", "Polyurethane tube 4 mm OD x 2.5 mm ID, 100 ft, red, Zoro Select PU04MAR (bend radius 1/4 in; vacuum rating 28 in Hg; Shore A 98; C-126, C-219)", 1, "28.59", "Zoro", "G0334485",
   "https://www.zoro.com/zoro-select-tubing-poly-4mm-od-200-psi-red-pu04mar/i/G0334485/", "stock not shown on page; add-to-cart seller (read by T-0136)", "O-003", "yes", "B-002; machine vacuum line",
   "SMC TU0425G4-20, 20 m, $11.47 at Motion 04576996, but quote-only ('This product requires a Quote Request', read 2026-12-05) https://www.motion.com/products/sku/04576996; not Zoro 1PBR3 (rated 15.9 mm bend radius, 'Not Rated for Vacuum')"),
@@ -201,10 +206,10 @@ R = [
   "machine: reach", "$10.27 from China stock, same page"),
  ("S-049", "Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476 (MPRLS0025PA00001A; replaces S-010 in the machine, ADR-0019)", 1, "37.95", "SparkFun", "SEN-16476",
   "https://www.sparkfun.com/products/16476", "price read through CI by T-0102; stock not readable from the page's static text", "O-003", "yes",
-  "machine: vacuum line", "none read"),
- ("S-050", "Qwiic to female-socket cable, 4-pin, 150 mm, SparkFun CAB-17261 (the sensor to the Pi, ADR-0019)", 1, "1.95", "SparkFun", "CAB-17261",
+  "B-002 stage 1 (T-0161); machine: vacuum line", "none read"),
+ ("S-050", "Qwiic to female-socket cable, 4-pin, 150 mm, SparkFun CAB-17261 (the sensor to the Pi, ADR-0019)", 2, "1.95", "SparkFun", "CAB-17261",
   "https://www.sparkfun.com/flexible-qwiic-cable-female-jumper-4-pin.html", "price read through CI by T-0102; stock not readable", "O-003", "yes",
-  "machine: vacuum sensor", "Adafruit 4397 $0.95, out of stock (read by T-0087)"),
+  "B-002 stage 1 (T-0161); machine: vacuum sensor", "Adafruit 4397 $0.95, out of stock (read by T-0087)"),
  ("S-051", "Joint contacts, Adafruit 5467 DIY magnetic connector, straight, 6 pins, 2.2 mm pitch; 'comes with two halves' (ADR-0027; one pair at every joint, the tower's included: N + 1, four in the MVP, ICD-02 section 6)", 4, "7.95", "Adafruit", "5467",
   "https://www.adafruit.com/product/5467", "'2 in stock' when read through CI by T-0102: two short of four; no current rating published; DigiKey 0 in stock, 1 expected 2027-03-01 (page summary, 2026-12-10)", "O-003", "yes",
   "machine: base joints", "same pair at The Pi Hut ADA5467 GBP 7.70, 'Only 4 units left' (stock from a page summary, read 2026-12-10 by T-0204; ships from the UK) https://thepihut.com/products/diy-magnetic-connector-straight-6-contact-pins-2-2mm-pitch; Attend 303D-D080M02 $6.92 at DigiKey (read by T-0071; DigiKey refuses the CI runner) https://www.digikey.com/en/products/detail/attend-technology/303D-D080M02/21650138"),
@@ -223,10 +228,10 @@ R = [
  # The machine's screen and its wiring (T-0143; ADR-0025, T-0142, T-0052, T-0144).
  ("S-043", "Raspberry Pi Touch Display 2, 5-inch portrait, 720 x 1280, capacitive touch, SC1975 (ADR-0025); box: 'Two ribbon cables, GPIO power cable, eight M2.5 mounting screws'", 1, "54.95", "PiShop.us", "1534-2 (SC1975)",
   "https://www.pishop.us/product/RPi-Display2-5", "IN STOCK; maker's list price $40 (raspberrypi.com). Tyler owns a 4 GB Pi 4, so ADR-0025's 4 GB fallback is moot for his build; a builder with no Pi buys the 4 GB (S-001's substitute)", "O-003", "yes",
-  "machine: screen on the tower front (T-0144 frame)",
+  "B-001 Part C steps 17-20 (T-0146); machine: screen on the tower front (T-0144 frame)",
   "same panel at SparkFun LCD-29427 $53.95 (stock read only from a page summary: 'Only 4 left') https://www.sparkfun.com/raspberry-pi-touch-display-2-5-portrait.html; other maker: Waveshare 5inch DSI LCD, 800 x 480 capacitive, driver-free on Pi 4, DSI cable 12 cm in box, $39.99 (stock not shown; outline not stated) https://www.waveshare.com/product/raspberry-pi/displays/5inch-dsi-lcd.htm"),
- ("S-056", "Flex cable for Raspberry Pi camera or display, 18 in / 457 mm x 16 mm (T-0142: the boxed cable is for a Pi on the screen's back; the route is 377 mm, T-0144)", 1, "2.50", "Adafruit", "1730",
-  "https://www.adafruit.com/products/1730", "In stock; 'Order now to ship today'", "O-003", "yes", "machine: screen to the Pi's DSI socket",
+ ("S-056", "Flex cable for Raspberry Pi camera or display, 18 in / 457 mm x 16 mm (T-0142: the boxed cable is for a Pi on the screen's back; the route is 377 mm, T-0144)", 2, "2.50", "Adafruit", "1730",
+  "https://www.adafruit.com/products/1730", "In stock; 'Order now to ship today'", "O-003", "yes", "B-001 Part C steps 18-19 (T-0146); machine: screen to the Pi's DSI socket",
   "Adafruit 1731, 610 mm, $2.95 https://www.adafruit.com/products/1731 (price read 2026-12-05 by T-0142)"),
  ("S-057", "DC-DC converter 24 V to 5 V, Mean Well DDR-15G-5: 9-36 V in, 5 V 3 A, 15 W, DIN-rail case, 4000 V isolation (lights' regulator on FAN1, ADR-0012, T-0052)", 1, "26.27", "TRC Electronics", "DDR-15G-5",
   "https://www.trcelectronics.com/products/mean-well-ddr-15g-5", "304 in stock, ready to ship; currency not printed (US seller); screw terminals, AWG 18 to 14 (Mean Well manual, ADR-0019)", "O-003", "yes", "machine: 5 V for the light strip",
@@ -326,6 +331,14 @@ R = [
  ("S-076", "Cable ties, 4 in long, 3/32 in wide, 18 lb, black UV-resistant nylon 6/6, 100 pack, Gardner Bender 46-104UVB: the valve and the tee through their 3 x 12 mm deck slots (T-0183)", 1, "3.75", "Zoro", "G4879826 (Gardner Bender 46-104UVB)",
   "https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/", "no stock wording on the page", "O-003", "yes",
   "machine: valve and tee (4)", "Monoprice 5755, 4 in, 100 pack $0.83 but sold in nines ($7.47), width not stated https://www.zoro.com/monoprice-cable-tie-4-in-l-black-nylon-18-lb-strength-100-pk-5755/i/G8788766/"),
+ # The photo station's polarisers and B-001's power meter (T-0231; T-0208, T-0146).
+ ("S-078", "Polarising film, two 3 x 3 in (76 mm) squares, United Scientific PLF030 (crossed polarisers, ADR-0013 Amendment 1: two 5 x 75 mm strips cut from one square for the strips' seats, a lens piece from the other; 'linear' not stated by the seller)", 1, "14.59", "Zoro", "G6394343 (MFR PLF030)",
+  "https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/", "price read 2026-12-11; stock not shown on page; listed '$7.30/ea', pack of 2", "O-003", "yes",
+  "B-001 Part A (steps 7, 7b, 7d); machine: photo station, over both strips and the lens",
+  "Edmund Optics 29-494, 100 x 100 mm linear polarising film XP42-40, 0.40 mm, crossed transmission < 0.004 %, $47.75, '2 In Stock' (read 2026-12-11 through a page summary) https://www.edmundoptics.com/p/100-x-100mm-linear-polarizing-film-xp42-40/52988/"),
+ ("S-079", "USB-C inline power meter with OLED, Adafruit 6271 Mini OLED USB C Power Analyzer: volts, amps, watts, mAh, and records the maximum current (4-30 V, 0-12 A)", 1, "19.55", "Jameco", "2884231 (Adafruit 6271)",
+  "https://www.jameco.com/z/6271-Adafruit-Industries-Mini-OLED-USB-C-Power-Analyzer_2884231.html", "'338 ship on Dec. 28' (read 2026-12-11; not in stock that day); peak-current record and ranges read on Core Electronics' page for the same product", "O-003", "optional",
+  "B-001 Part C step 20 (the Pi's peak 5 V current)", "any USB-C inline meter that records peak current; without one B-001 step 20 records only get_throttled"),
 ]
 
 # Machine parts that are decided but have no row, because no price was read on a seller's page on a known date (T-0102).
@@ -574,7 +587,7 @@ ALTERNATE = {
 # The bench test whose failure would make the line wrong (ADR-0023 decision 6). Lines not named are not put at risk by
 # a single bench result. A failure of B-002 stage 1 (the concept, ADR-0001) puts more than these at risk.
 AT_RISK = {}
-AT_RISK.update({i: "B-001" for i in ("S-002", "S-003", "S-004", "S-030", "S-057")})
+AT_RISK.update({i: "B-001" for i in ("S-002", "S-003", "S-004", "S-030", "S-057", "S-078")})
 AT_RISK.update({i: "B-002 stage 1" for i in ("S-005", "S-006", "S-007", "S-008", "S-009", "S-010", "S-011", "S-012",
                                              "S-013", "S-014", "S-016", "S-031", "S-049", "S-050")})
 AT_RISK.update({i: "B-002 stage 2" for i in ("S-020", "S-021", "S-022", "S-024", "S-025", "S-026")})
@@ -587,7 +600,7 @@ SPARES = {
     "S-030": "2 used (one per strip); **1 spare added by T-0120**: $1.29, clips crack, and the seller ships from China in 7-12 days",
     "S-005": "1 used; 1 spare: the cup is the part B-002 wears",
     "S-007": "1 used; none spare ($40, about 2 weeks' lead time): a failed pump is a supplement",
-    "S-010": "1 used; none spare: S-049 is the same sensor chip with plugs and is in this order",
+    "S-010": "none used since T-0161; optional: a spare for S-049 (the same sensor chip), if one is wanted",
     "S-011": "100 ft, about 2 m used: the reel is its own spare",
     "S-012": "1 used (the cup); 1 spare",
     "S-013": "2 m for short sleeves: its own spare",
@@ -621,15 +634,17 @@ SPARES = {
     "S-046": "one 18 in (457 mm) bar; the offcut is the spare",
     "S-047": "1 used; none spare ($9.13)",
     "S-048": "1 used; none spare ($13.90)",
-    "S-049": "1 used; none spare: on the bench it is S-010's spare",
-    "S-050": "1 used; none spare (machine only, not on the bench)",
+    "S-049": "1 used (B-002 stage 1, then the machine); none spare ($37.95): S-010, optional, is the same chip",
+    "S-050": "1 used (B-002 stage 1, then the machine); **1 spare added by T-0231**: $1.95, now bench-touched, SparkFun already in the cart",
     "S-051": "4 pairs used (N + 1, ICD-02); none spare, and the seller showed 2 in stock",
     "S-052": "1 used; none spare (machine only)",
     "S-053": "pack of 10, 6 used: 4 spare",
     "S-054": "2 used; none spare ($9.99 each)",
     "S-055": "6 used; none spare (machine only)",
-    "S-043": "1 used; none spare ($54.95)",
-    "S-056": "1 used; none spare (machine only)",
+    "S-043": "1 used (B-001 Part C, then the machine); none spare ($54.95)",
+    "S-056": "1 used (B-001 Part C, then the machine); **1 spare added by T-0231**: $2.50, a flex cable now bench-touched, Adafruit already in the cart",
+    "S-078": "two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare",
+    "S-079": "1 used; none spare (a tool)",
     "S-057": "1 used; none spare ($26.27)",
     "S-058": "23 always used, 33 at most (both motor leads fixed and the pump's leads short, ADR-0019): 7 spare at 23",
     "S-060": "2 used; **1 spare added by T-0204**: $0.57 in the Del City cart already",
@@ -680,6 +695,8 @@ RECHECK = {
     "S-064": "a marketplace seller with no stock wording; check the 6-pin end fits the motors' socket (ADR-0019 assumes a detachable 6-pin socket)",
     "S-066": "the seller showed 4 units; 2 are needed",
     "S-069": "label size is not printed on the listing; a stored copy of unknown date",
+    "S-079": "'338 ship on Dec. 28' on 2026-12-11: not in stock that day",
+    "S-078": "no stock wording on Zoro's page, and 'linear' is not stated: B-001 A11 shows it",
 }
 
 # Decided not to buy (T-0204): lines someone asked about that the order leaves out, and why.
@@ -693,6 +710,7 @@ BENCH_OWN = [
     ("Breadboard, jumper wires, GPIO extension board and ribbon (your Freenove kit)", "B-001, B-002"),
     ("A phone charger and a spare USB cable you can cut (5 V for the strips on the bench)", "B-001"),
     ("Multimeter with a current range and a continuity beep", "B-001, B-002"),
+    ("A thermometer that reads a surface: a multimeter's thermocouple, or a kitchen probe thermometer (T-0231: not bought)", "B-002 step 35"),
     ("Ruler with millimetre marks; kitchen scale reading 1 g; phone camera; desk lamp", "B-001, B-002"),
     ("Test cards: 100 chosen for B-001; 120 unsleeved bulk cards for B-002", "B-001, B-002"),
     ("About 1.5 kg of anything that can be strapped to the carriage", "B-002 stage 2"),

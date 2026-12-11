@@ -26,7 +26,7 @@ POCKET_COLS = 3                 # [derived] ADR-0027: one bin is three pockets w
 ROWS, LEVELS = 2, 2             # [derived] ICD-01 section 2
 COLUMN_MM = 216.0               # [derived] ADR-0027 section 7: each column adds 216 mm of travel (3 x 72 mm pitch)
 STARTER_STRIKER_MM = 438.0      # [derived from assumed] ADR-0027 section 6: the starter's travel 433 mm plus the 5 mm striker gap
-REMAINDER_MM = 10.0             # [derived] ADR-0027 section 6: further than this from a whole number of columns is a fault
+REMAINDER_MM = 10.0             # [assumed] ADR-0027 section 6, B-006 (joints not measured): further than this from a whole number of columns is a fault
 COLUMNS_MIN, COLUMNS_MAX = 2, 4 # [assumed] the 2 x 2 starter; [derived from assumed] one starter's cable loop serves four (ADR-0027 s4)
 REMOVABLE_FROM = 2              # columns 0 and 1 are the starter (tower, input/output bin) and never come off
 POCKET_CAPACITY = 100           # [assumed] ICD-05 3.2: the planning value for a new pocket row
@@ -76,6 +76,19 @@ def third_pockets(column: int) -> list[int]:
     """The four pockets of `column`'s third pocket column (k = 2). They are placed from the next base's rack, or the
     cap's stub for the last column (ADR-0027 Amendment 1), so they are recalibrated when a column is added after them."""
     return [pocket_id(column, 2, row, level) for level in range(LEVELS) for row in range(ROWS)]
+
+
+def to_recalibrate(db) -> list[int]:
+    """The pockets of other columns that a check of the `uncalibrated` columns must calibrate again, read from the
+    catalog each time (T-0226), so a refusal, a re-home or a restart part way through cannot lose them: for each
+    uncalibrated column, the third pocket column of the column before it, if that one is not itself uncalibrated (it
+    is placed from the new base's rack, ADR-0027 Amendment 1)."""
+    st = states(db)
+    out = []
+    for c, s in sorted(st.items()):
+        if s == "uncalibrated" and c >= 1 and st.get(c - 1) != "uncalibrated":
+            out += third_pockets(c - 1)
+    return sorted(out)
 
 
 # ---- what the catalog knows ------------------------------------------------------------------------------------------
@@ -146,7 +159,6 @@ def reconcile(db, measured: int, travel: float | None = None, job_id=None) -> di
                 _log(db, c, "present", travel, job_id)
         st = states(db)
         present = [c for c, s in st.items() if s in ("ready", "uncalibrated")]
-        absent = [c for c, s in st.items() if s == "absent"]
         have = len(present)
         notice = {"event": "first" if first else "same", "columns": measured, "added": [], "returned": [],
                   "absent": [], "ask_which": [], "recalibrate": []}
@@ -182,8 +194,33 @@ def reconcile(db, measured: int, travel: float | None = None, job_id=None) -> di
             shifted = [p for c in range(REMOVABLE_FROM, measured) for p in column_pockets(c)]
             _suspect(db, shifted, "wall_changed", job_id)
             _forget_heights(db, shifted)
-        del absent
         return notice
+
+
+def ask_which(db) -> list[int]:
+    """The columns the app offers when it asks "which column did you take?" (ICD-04 `wall.ask_which`), read from the
+    catalog alone, so the question survives a restart (T-0226). Asked while all of these hold:
+
+    - a column is `absent`, and more columns could have been the one taken than are absent (four down to three);
+    - a pocket of the present columns that could have shifted is still `suspect` (`wall_changed`), as `reconcile` left
+      it: a touch that agreed with every one of them settles it as well;
+    - nobody has answered: `column_taken` appends a second `absent` row to the absent column's log, so the log ending
+      in one `absent` row (the count's) means the question is open. "Put it back" leaves it open; "gone" closes it."""
+    st = states(db)
+    absent = sorted(c for c, s in st.items() if s == "absent")
+    if not absent:
+        return []
+    end = max(absent)
+    candidates = list(range(REMOVABLE_FROM, end + 1))
+    if len(candidates) <= len(absent):
+        return []
+    tail = [e for (e,) in db.execute("SELECT event FROM column_log WHERE column_no = ? ORDER BY seq DESC LIMIT 2", (end,))]
+    if tail == ["absent", "absent"]:
+        return []
+    doubted = {r[0] for r in db.execute("SELECT pocket_id FROM pocket_state WHERE state = 'suspect' AND cause = 'wall_changed'")}
+    if not any(p in doubted for c in range(REMOVABLE_FROM, min(absent)) for p in column_pockets(c)):
+        return []
+    return candidates
 
 
 def column_taken(db, taken: int, job_id=None) -> list[int]:
@@ -206,9 +243,8 @@ def column_taken(db, taken: int, job_id=None) -> list[int]:
         doubted = {r[0] for r in db.execute("SELECT pocket_id FROM pocket_state WHERE state = 'suspect' AND cause = 'wall_changed'")}
         db.executemany("INSERT INTO pocket_check_log (ts, pocket_id, event, cause, job_id) VALUES (?, ?, 'verified', 'user', ?)",
                        [(ts, p, job_id) for p in settled if p in doubted])
-        if taken == end:
-            db.executemany("INSERT INTO pocket_check_log (ts, pocket_id, event, cause, job_id) VALUES (?, ?, 'verified', 'user', ?)",
-                           [(ts, p, job_id) for c in range(taken, end) for p in column_pockets(c) if p in doubted])
+        _log(db, end, "absent", None, job_id)              # the answer: the question is closed (`ask_which`)
+        if taken == end:                                   # the last column was the one taken: nothing shifted
             return []
         stash = _cards(db, column_pockets(taken))
         move = "INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, reason, job_id) VALUES (?, ?, 'correction', ?, ?, 'column_shift', ?)"

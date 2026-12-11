@@ -15,24 +15,24 @@
 
 | Kind of line | Lines | Parts total |
 | --- | --- | --- |
-| Machine: in the finished machine (most also serve a bench test first) | 71 | $1,093.89 |
-| Bench only: used by a bench test or as a tool, not in the machine | 2 | $38.64 |
+| Machine: in the finished machine (most also serve a bench test first) | 72 | $1,112.93 |
+| Bench only: used by a bench test or as a tool, not in the machine | 1 | $8.69 |
 | Alternates the bench chooses between (ADR-0023 decision 7.4) | 2 | $52.20 |
 | Only if you do not own one | 1 | $5.86 |
-| Optional | 6 | $92.20 |
-| **Everything in this order** | **82** | **$1,282.79** `[derived: build_bom.py, the sum of the lines below]` |
-| Shipping | 28 sellers, 2 of them free at these carts (SparkFun, Zoro) | about $260.00 `[assumed: $10.00 a paid parcel]` |
+| Optional | 8 | $141.70 |
+| **Everything in this order** | **84** | **$1,321.38** `[derived: build_bom.py, the sum of the lines below]` |
+| Shipping | 29 sellers, 2 of them free at these carts (SparkFun, Zoro) | about $270.00 `[assumed: $10.00 a paid parcel]` |
 | Sales tax | | not included |
 | Already yours, not bought | 3 | $103.45 if bought |
 | Not priced yet | 4 | not in any total |
 
-The machine total the register prints (`use` machine, including the cord and wire set) is **$1,099.75** over 72 rows `[derived: build_bom.py]`.
+The machine total the register prints (`use` machine, including the cord and wire set) is **$1,118.79** over 73 rows `[derived: build_bom.py]`.
 
 ## The bench subset: what to order alone to run B-001 and B-002 first
 
 ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lines are that order and nothing else changes. They are marked **⚑** in the tables below. Most of them also go into the machine afterwards.
 
-**35 lines, $631.38, from 17 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-002, F-003, F-004, F-005, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-010, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035.
+**40 lines, $737.37, from 19 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-002, F-003, F-004, F-005, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-043, S-049, S-050, S-056, S-078, S-079.
 
 ## How to read a line
 
@@ -43,7 +43,7 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 
 ## By seller (one cart each)
 
-### Zoro — $249.04, 26 lines · ships free at $50.00 [verified: zoro.com product pages, 2026-12-04] (after sign-in): met
+### Zoro — $263.63, 27 lines · ships free at $50.00 [verified: zoro.com product pages, 2026-12-04] (after sign-in): met
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -73,8 +73,9 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 | S-074 | [Retaining compound, Loctite 641](https://www.zoro.com/loctite-retaining-compound-641-1700-psi-10ml-233546/i/G6219927) | G6219927 (Loctite 233546) | 1 | $38.69 | $38.69 | 2026-12-11 | machine | — | 10 ml for three drops: its own spare | — |
 | S-075 | [Hand tap M5 x 0.8, HSS, 4-flute taper](https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100) | G1857100 (Drill America T/AT5X.8) | 1 | $8.69 | $8.69 | 2026-12-11 | bench only | — | a tool; none spare | — |
 | S-076 | [Cable ties, 4 in long, 3/32 in wide, 18 lb, black …](https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/) | G4879826 (Gardner Bender 46-104UVB) | 1 | $3.75 | $3.75 | 2026-12-11 | machine | — | pack of 100, 4 used | — |
+| S-078 | [Polarising film, two 3 x 3 in](https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/) | G6394343 (MFR PLF030) | 1 | $14.59 | $14.59 | 2026-12-11 | machine | ⚑ B-001 | two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare | B-001 |
 
-### SparkFun — $169.30, 7 lines · ships free at $100.00 [verified: https://www.sparkfun.com/shipping-policy, 2026-12-04] (contiguous US): met
+### SparkFun — $171.25, 7 lines · ships free at $100.00 [verified: https://www.sparkfun.com/shipping-policy, 2026-12-04] (contiguous US): met
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -82,8 +83,8 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 | S-003 | [Raspberry Pi Camera Module 3 Wide](https://www.sparkfun.com/raspberry-pi-camera-module-3-wide-angle.html) | SEN-21332 | 1 | $45.05 | $45.05 | 2026-12-04 | alternate | ⚑ B-001 | alternate to S-002: on the bench each camera is the other's spare | B-001 |
 | S-034 | [Digital calipers 150 mm, 0.01 mm resolution](https://www.sparkfun.com/6-digital-calipers.html) | TOL-10997 | 1 | $19.95 | $19.95 | 2026-12-04 | bench only, optional | ⚑ B-002, B-003, B-004 | a tool; none spare | — |
 | S-035 | [Hook-up wire, 22 AWG stranded, six 25 ft spools](https://www.sparkfun.com/hook-up-wire-assortment-stranded-22-awg.html) | PRT-11375 | 1 | $25.95 | $25.95 | 2026-12-04 | bench only, optional | ⚑ B-002 | six 25 ft spools: their own spare | — |
-| S-049 | [Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476](https://www.sparkfun.com/products/16476) | SEN-16476 | 1 | $37.95 | $37.95 | 2026-12-09 | machine | — | 1 used; none spare: on the bench it is S-010's spare | B-002 stage 1 |
-| S-050 | [Qwiic to female-socket cable, 4-pin, 150 mm, SparkFun CAB-17261](https://www.sparkfun.com/flexible-qwiic-cable-female-jumper-4-pin.html) | CAB-17261 | 1 | $1.95 | $1.95 | 2026-12-09 | machine | — | 1 used; none spare (machine only, not on the bench) | B-002 stage 1 |
+| S-049 | [Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476](https://www.sparkfun.com/products/16476) | SEN-16476 | 1 | $37.95 | $37.95 | 2026-12-09 | machine | ⚑ B-002 | 1 used (B-002 stage 1, then the machine); none spare ($37.95): S-010, optional, is the same chip | B-002 stage 1 |
+| S-050 | [Qwiic to female-socket cable, 4-pin, 150 mm, SparkFun CAB-17261](https://www.sparkfun.com/flexible-qwiic-cable-female-jumper-4-pin.html) | CAB-17261 | 2 | $1.95 | $3.90 | 2026-12-09 | machine | ⚑ B-002 | 1 used (B-002 stage 1, then the machine); **1 spare added by T-0231**: $1.95, now bench-touched, SparkFun already in the cart | B-002 stage 1 |
 | S-059 | [USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends](https://sparkfun.com/products/15428) | CAB-15428 | 1 | $5.50 | $5.50 | 2026-12-09 | machine | — | 1 used; none spare | — |
 
 ### VXB — $129.89, 4 lines
@@ -95,16 +96,16 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 | S-053 | [Flanged ball bearing F623ZZ, 3 x 10 x 4 mm, pack of 10](https://vxb.com/products/f623zz-flanged-ball-bearing-3x10x4mm-shielded-chro) | VXB07Z3CHXT5 | 1 | $39.99 | $39.99 | 2026-12-09 | machine | — | pack of 10, 6 used: 4 spare | — |
 | S-054 | [Ball bearing MR52ZZ, 2 x 5 x 2.5 mm](https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded) | MR52ZZ-1 | 2 | $9.99 | $19.98 | 2026-12-09 | machine | — | 2 used; none spare ($9.99 each) | — |
 
-### Adafruit — $90.95, 8 lines
+### Adafruit — $93.45, 8 lines
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-008 | [Comparison pump, 4.5 V, ZR370-02PM](https://www.adafruit.com/product/4699) | 4699 | 1 | $7.95 | $7.95 | 2026-12-04 | alternate, optional | ⚑ B-002 | comparison only; none spare | B-002 stage 1 |
-| S-010 | [Pressure sensor breakout, MPRLS 0-25 psi absolute, I2C](https://www.adafruit.com/products/3965) | 3965 | 1 | $29.95 | $29.95 | 2026-12-04 | bench only | ⚑ B-002 | 1 used; none spare: S-049 is the same sensor chip with plugs and is in this order | B-002 stage 1 |
+| S-010 | [Pressure sensor breakout, MPRLS 0-25 psi absolute, I2C](https://www.adafruit.com/products/3965) | 3965 | 1 | $29.95 | $29.95 | 2026-12-04 | bench only, optional | — | none used since T-0161; optional: a spare for S-049 (the same sensor chip), if one is wanted | B-002 stage 1 |
 | S-013 | [Silicone tube 3 mm ID x 5 mm OD, 1 m](https://www.adafruit.com/products/4661) | 4661 | 2 | $2.50 | $5.00 | 2026-12-04 | machine | ⚑ B-002 | 2 m for short sleeves: its own spare | B-002 stage 1 |
 | S-025 | [Flexible shaft coupler 5 mm to 8 mm](https://www.adafruit.com/product/1176) | 1176 | 2 | $4.95 | $9.90 | 2026-12-05 | machine | ⚑ B-002 | 1 used; **1 spare added by T-0120**: $4.95 in the Adafruit cart already; a flexible coupler is what a stalled lift cracks [assumed] | B-002 stage 2 |
 | S-051 | [Joint contacts, Adafruit 5467 DIY magnetic connector, …](https://www.adafruit.com/product/5467) | 5467 | 4 | $7.95 | $31.80 | 2026-12-09 | machine | — | 4 pairs used (N + 1, ICD-02); none spare, and the seller showed 2 in stock | — |
-| S-056 | [Flex cable for Raspberry Pi camera or display, 18 in / 457 …](https://www.adafruit.com/products/1730) | 1730 | 1 | $2.50 | $2.50 | 2026-12-09 | machine | — | 1 used; none spare (machine only) | — |
+| S-056 | [Flex cable for Raspberry Pi camera or display, 18 in / 457 …](https://www.adafruit.com/products/1730) | 1730 | 2 | $2.50 | $5.00 | 2026-12-09 | machine | ⚑ B-001 | 1 used (B-001 Part C, then the machine); **1 spare added by T-0231**: $2.50, a flex cable now bench-touched, Adafruit already in the cart | — |
 | S-065 | [Female/female jumper wires, 20 x 150 mm, 28 AWG](https://www.adafruit.com/products/1950) | 1950 | 1 | $1.95 | $1.95 | 2026-12-10 | machine | — | 20 jumpers, 6 used: 14 spare | — |
 | S-072 | [Rubber bumper feet, pack of 4, about 8 mm across and 4 mm …](https://www.adafruit.com/products/550) | 550 | 2 | $0.95 | $1.90 | 2026-12-11 | machine | — | 4 used; **1 spare pack added by T-0205**: $0.95 in the Adafruit cart already | — |
 
@@ -126,7 +127,7 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-043 | [Raspberry Pi Touch Display 2, 5-inch portrait, 720 x 1280, …](https://www.pishop.us/product/RPi-Display2-5) | 1534-2 (SC1975) | 1 | $54.95 | $54.95 | 2026-12-09 | machine | — | 1 used; none spare ($54.95) | — |
+| S-043 | [Raspberry Pi Touch Display 2, 5-inch portrait, 720 x 1280, …](https://www.pishop.us/product/RPi-Display2-5) | 1534-2 (SC1975) | 1 | $54.95 | $54.95 | 2026-12-09 | machine | ⚑ B-001 | 1 used (B-001 Part C, then the machine); none spare ($54.95) | — |
 
 ### ZYLtech — $44.85, 3 lines
 
@@ -203,6 +204,12 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 | S-060 | [Lever connector, WAGO 221-413, 3-conductor, 24-12 AWG, 4 mm2](https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-3-conductor/) | 907061 (WAGO 221-413) | 3 | $0.573 | $1.72 | 2026-12-10 | machine | — | 2 used; **1 spare added by T-0204**: $0.57 in the Del City cart already | — |
 | S-061 | [Inline ATO/ATC fuse holder, Del City 78325](https://www.delcity.net/store/fuses-fuse-accessories/holders-circuit-taps/atc-ato-blade/inline-without-led/78325/) | 78325 | 1 | $1.294 | $1.29 | 2026-12-10 | machine | — | 1 used; none spare ($1.29) | — |
 | S-062 | [ATO blade fuse 4 A 32 V, pink, Littelfuse 0287004.U](https://www.delcity.net/store/fuses-fuse-accessories/taps/ato-atc/blade-atc-ato/78045/) | 78045 (Littelfuse 0287004.U) | 10 | $0.265 | $2.65 | 2026-12-10 | machine | — | sold in tens: 1 used, 9 spare (ADR-0019 wants two) | — |
+
+### Jameco — $19.55, 1 line
+
+| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-079 | [USB-C inline power meter with OLED, Adafruit 6271 Mini OLED …](https://www.jameco.com/z/6271-Adafruit-Industries-Mini-OLED-USB-C-Power-Analyzer_2884231.html) | 2884231 (Adafruit 6271) | 1 | $19.55 | $19.55 | 2026-12-11 | bench only, optional | ⚑ B-001 | 1 used; none spare (a tool) | — |
 
 ### Lee Spring — $18.42, 1 line
 
@@ -286,6 +293,8 @@ Re-read for stock or lead time whatever its date:
 - **S-064**: a marketplace seller with no stock wording; check the 6-pin end fits the motors' socket (ADR-0019 assumes a detachable 6-pin socket)
 - **S-066**: the seller showed 4 units; 2 are needed
 - **S-069**: label size is not printed on the listing; a stored copy of unknown date
+- **S-078**: no stock wording on Zoro's page, and 'linear' is not stated: B-001 A11 shows it
+- **S-079**: '338 ship on Dec. 28' on 2026-12-11: not in stock that day
 
 ## Not priced yet (decided, no row)
 
@@ -332,6 +341,7 @@ A tool the guide names that is to be bought (calipers S-034; the M5 tap and glue
 - Breadboard, jumper wires, GPIO extension board and ribbon (your Freenove kit) (B-001, B-002)
 - A phone charger and a spare USB cable you can cut (5 V for the strips on the bench) (B-001)
 - Multimeter with a current range and a continuity beep (B-001, B-002)
+- A thermometer that reads a surface: a multimeter's thermocouple, or a kitchen probe thermometer (T-0231: not bought) (B-002 step 35)
 - Ruler with millimetre marks; kitchen scale reading 1 g; phone camera; desk lamp (B-001, B-002)
 - Test cards: 100 chosen for B-001; 120 unsleeved bulk cards for B-002 (B-001, B-002)
 - About 1.5 kg of anything that can be strapped to the carriage (B-002 stage 2)

@@ -3459,7 +3459,7 @@
   },
   {
    "bom_id": "S-010",
-   "reason": "bench part: B-002's Adafruit MPRLS breakout; the machine's sensor is S-049 (ADR-0019), drawn as vacuum-sensor"
+   "reason": "spare part: the Adafruit MPRLS breakout, optional since T-0231 (B-002 uses S-049 since T-0161); the machine's sensor is S-049 (ADR-0019), drawn as vacuum-sensor"
   },
   {
    "bom_id": "S-060",
@@ -3560,6 +3560,14 @@
   {
    "bom_id": "S-076",
    "reason": "small part: cable ties are not drawn (T-0205 added the row)"
+  },
+  {
+   "bom_id": "S-078",
+   "reason": "thin film: the polarising film over the photo station's strips and lens, not drawn (T-0231 added the row)"
+  },
+  {
+   "bom_id": "S-079",
+   "reason": "tool: USB-C power meter for B-001 step 20 (T-0231 added the row)"
   }
  ]
 }

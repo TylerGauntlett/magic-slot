@@ -47,3 +47,7 @@ Two merged tasks left the bench pages behind: T-0178 chose the cover sensor (a r
 ## Amended by R-20261210-2348-synth (2026-12-11)
 
 - From T-0228 (merged; `lanes/mech/findings/T-0228.md`): B-002 stage 1 gains (a) sorting the four D2F switches by operating position (feeler or height gauge) and fitting the highest as the Z home switch, which needs OP of 5.9 mm or more with no allowance for the measurement: say what to do if none of the four reaches it; (b) a ride test: the Z home lever pressed up to 3.1 mm rides a printed strip sideways across a seam with a 1.0 mm × 45° lead-in. The datasheet gives the switch's figures for a push along its normal direction only, so this is contact physics and needs the bench; (c) the tray switch set with a 0.15 mm feeler (TH-Y4), not 0.25. `human/bench/B-002-pick-rig.md:493` still says M2 × 6 and 0.25.
+
+## Amendment (R-20261211-0846-synth, 2026-12-11)
+
+- From T-0231 (merged): B-001 (header, line 61, step 20) and B-002 (lines 35, 58) still say the polarising film and the USB-C meter are "not yet" in the list or have "no register row". They are S-078 (film; the lens piece is cut from the same pack, C-1115) and S-079 (meter, optional). Name them. T-0239 edits the same two pages.

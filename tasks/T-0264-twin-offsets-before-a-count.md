@@ -4,7 +4,7 @@ title: Make the twin and the firmware agree on SET_POCKET_OFFSET before a wall c
 lane: sim
 phase: F1
 status: todo
-priority: 2
+priority: 1
 model: opus
 depends_on: [T-0224, T-0245, T-0259]
 needs: none
@@ -35,3 +35,9 @@ No command is answered differently by the twin and the firmware before `MEASURE_
 - A random "No trigger" during calibration, `E_HEAD_DOWN` after `TRAY_RELEASE`, level offsets from land touches (sim, proposed).
 
 Created by R-20261211-0624-synth (2026-12-11).
+
+## Amendment (R-20261211-0846-synth, 2026-12-11)
+
+- **`sim e2e` is red on `main` because of this, since f064774d (T-0245 merged beside T-0224): priority 1.** The Klipper replay fails `test_a_restarted_firmware_holds_every_move_to_the_starter_until_the_wall_is_counted_again` at three and four columns: `CAL_TOUCH POCKET=25` (and 36, 48) is refused by the twin as `E_BAD_PARAMETER` and by Klipper as `E_UNKNOWN_POCKET beyond the starter: the wall is not measured, MEASURE_WALL first` (run 48740312668, 124 of 126 streams accepted). The local suite does not show it: only the `sim e2e` workflow replays through Klipper. Make the twin give the firmware's name and text. T-0229 (in progress in this lane when this was written) has "`sim e2e` passes" as a criterion and may fix it first: read `main` before you start and keep what is left.
+- Also (review of #301): `simulation/twin/README.md:44` says `goto_pocket(19)` is `E_UNKNOWN_POCKET`; by column 7 and 1 are refused and 19 succeeds. `lanes/sim/RECORD.md:23` still says "default still numbered by row".
+- Proposed by T-0226's review, do it here if it is one move: `simulation/twin/calibrate.py:395` imports `SWEEPS` from its own test file, which is why the service's workflow had to list two cad files; move `SWEEPS` out of the test file.

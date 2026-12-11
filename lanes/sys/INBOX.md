@@ -113,3 +113,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0188: `.github/workflows/cad.yml` and `sim-klipper.yml` gained two trigger paths each (the trigger-path check asked for them) → see `lanes/cad/findings/T-0188.md`
 - from T-0216: `sim-e2e.yml` gained two trigger paths, not mentioned in the finding; no permission changed → see `lanes/sim/findings/T-0216.md`
 - from T-0202: (proposed) add P-027 to P-030 to ADR-0012's table and fix ADR-0016:453 ("P-012 proposed") → see `lanes/cad/findings/T-0202.md`
+- from T-0207: `release/MANIFEST.md` calls both guides "Skeleton" (T-0267) → see `lanes/docs/findings/T-0207.md`
+- from the synthesizer (R-20261211-0846-synth): main went red on `sim e2e` because the last run merged on local suites that do not replay through Klipper; `sim e2e` is not a required check and runs only on its path filter (T-0250 audits which checks are required) → see `sync/runs/R-20261211-0846-synth.md`
