@@ -407,7 +407,7 @@
     "X",
     "Z"
    ],
-   "note": "P-026 (proposed) root block: two columns carry the flat in the band; its body stands in front of the lift plate and hooks over its top; bosses carry the corner idlers",
+   "note": "P-028 root block: two columns carry the flat in the band; its body stands in front of the lift plate and hooks over its top; bosses carry the corner idlers. Print standing on its underside (the face at b - 30), columns up, in PLA. Supports from the build plate are needed under three faces no orientation avoids: the saddle hook (40 x 6 mm, 20 mm up; its underside bears on the lift plate's top edge, so clean it flat), and the two columns' fronts with the Z home cradle (y 180 to 196, 30 mm up). The 2.4 mm slot tops in the cradle's ear bridge without them.",
    "part": "beam_root"
   },
   "bin00": {
@@ -1727,7 +1727,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "P-012 (proposed), mast cap: pressed onto the column's top by two prongs in its front and rear slots; carries the roller's pin and a backstop tongue 0.2 mm in front of the rail's rear lip (O-3)",
+   "note": "P-027, mast cap: pressed onto the column's top by two prongs in its front and rear slots; carries the roller's pin and a backstop tongue 0.2 mm in front of the rail's rear lip (O-3)",
    "part": "mast_cap"
   },
   "mast_umbilical": {
