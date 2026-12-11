@@ -567,10 +567,11 @@ def interferences(manifest, solids):
     for n, (a, ba, sa) in enumerate(items):
         for b, bb, sb in items[n + 1:]:
             if all(ba[i] < bb[i + 3] - 1e-6 and bb[i] < ba[i + 3] - 1e-6 for i in range(3)):
+                ca, cb = sa, sb                                       # copies: the leaf zones come off for this pair only (T-0202)
                 if {a[:4], b[:10]} == {"base", "track_rail"} or {b[:4], a[:10]} == {"base", "track_rail"}:
                     for z in leaves:
-                        sa, sb = (sa - z, sb) if a.startswith("base") else (sa, sb - z)
-                shared = B._common(sa, sb)
+                        ca, cb = (ca - z, cb) if a.startswith("base") else (ca, cb - z)
+                shared = B._common(ca, cb)
                 if shared > EPS_MM3:
                     found.append((a, b, round(shared, 2)))
     return found

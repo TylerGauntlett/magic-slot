@@ -1418,7 +1418,7 @@ def _base_joint(at, kind, track):
         c = round(x0 / W)
         left = at[f"base{c - 1}"]
         tongue = left & box(x0, x0 + SEAM_TONGUE, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + WEDGE_H)
-        assert abs(tongue.bounding_box().max.X - (x0 + SEAM_TONGUE)) < 1e-3, f"the seam saddle under x {x0:g} does not project {SEAM_TONGUE} mm"
+        assert abs(tongue.bounding_box().max.X - (x0 + 12.0)) < 1e-3, f"the seam saddle under x {x0:g} does not project 12 mm (ADR-0027)"
         piece = rail_body(x0, x1, TRACK_Y, -BASE_H + TRACK_Z0, up=1)
         under = box(x0, x0 + SEAM_TONGUE, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 2)
         assert _vol((Pos(0, 0, -0.01) * piece) & left & under) > 1e-4, f"the rail piece from x {x0:g} does not lie on its tongue"
