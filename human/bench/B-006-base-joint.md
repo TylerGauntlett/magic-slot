@@ -417,7 +417,9 @@ Why these lines:
 - **TH-J2c, 0.30 mm; TH-J2d, ±0.10 mm.** Just inside where the twin's calibration starts to stop more four-column
   walls than it does with perfect joints (0.35 and 0.12 mm, table above). The two halves are read apart because
   ADR-0027's 0.45 mm for both together is 18 of 24 stopped walls if it is all tooth spacing and 3 to 6 if it is all
-  gap. At two and three columns the same marks hold with room `[computed from assumed: --columns 3]`.
+  gap. At three columns the marks sit right at the edge rather than inside it: tooth spacing starts to stop at
+  0.12 mm (1 of 24, from 0) and base gap at 0.30 mm (2 of 24) `[computed from assumed: --columns 3]`, so a
+  reading at either mark is a near miss for `sim` to re-run on the measured figures, not a pass with room.
 - **What a fail means.** TH-J2c failing points at the latch (draw it in, C-588). TH-J2d failing does not condemn the
   joint: it says `max_offset` ±3.0 mm or a per-column offset (fw, finding T-0177) must change before a fourth column.
 - **TH-J2e and TH-J2i, 0.20 mm.** T-0155's rail step `[assumed]`; for the tip line it is about 0.15 mm of backlash,
