@@ -3,13 +3,13 @@ id: T-0207
 title: Draft the setup and user-manual chapters that the decisions already allow
 lane: docs
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0206]
 needs: none
 outputs: [release/guide/SETUP.md, release/guide/USER_MANUAL.md, lanes/docs/findings/T-0207.md]
-claimed_by:
+claimed_by: R-20261211-0758-worker-T-0207
 ---
 
 ## Goal
@@ -27,9 +27,9 @@ Waits on T-0206 (same checker and style file).
 
 ## Acceptance criteria
 
-- [ ] SETUP has drafted chapters for flashing the board, the card data (index) and calibration; USER_MANUAL has filing, retrieving, clearing a jam (which cover, and that Stop on the screen is not an emergency stop) and updating the card data. Anything undecided is an `OPEN` line naming its task.
-- [ ] `python3 lanes/docs/check_guides.py` passes; `python3 lanes/qa/release_checks.py` passes (a new `[assumed]` under `release/` fails it: state values as `OPEN` or cite the source instead).
-- [ ] Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls.
+- [x] SETUP has drafted chapters for flashing the board, the card data (index) and calibration; USER_MANUAL has filing, retrieving, clearing a jam (which cover, and that Stop on the screen is not an emergency stop) and updating the card data. Anything undecided is an `OPEN` line naming its task.
+- [x] `python3 lanes/docs/check_guides.py` passes; `python3 lanes/qa/release_checks.py` passes (a new `[assumed]` under `release/` fails it: state values as `OPEN` or cite the source instead).
+- [x] Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
