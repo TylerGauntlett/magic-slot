@@ -689,7 +689,7 @@ class Machine:
         try:
             self._ready()
             self._job_id = job_id
-            self.calibrate(pockets if pockets is not None else sorted(self.twin.pockets))
+            self.calibrate(pockets)                              # None: the whole wall, levels set from their own tops
         except calibration.CalibrationStopped as err:
             self.calibration_error = str(err)
             self._go("IDLE", "calibration_stopped")

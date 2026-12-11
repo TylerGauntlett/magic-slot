@@ -124,6 +124,8 @@ journal says it is in the air.
 | `WALL` | `cancelled` | `FAULT` | The task counting the wall was cancelled | As `BOOT`'s; not exercised (the path is `_no_answer`, the same as `link_lost`) | not exercised |
 | `WALL` | `parked` | `IDLE` | "Add a column" (ADR-0027 section 3 step 1): parked in the tower, motors holding | Forget the count: the person takes the cap off next | `test_adding_a_column_keeps_every_filed_card_at_its_id` |
 | `WALL` | `columns_checked` | `IDLE` | Every pocket of the uncalibrated columns, and every pocket doubted for `wall_changed`, has been touched | Log `calibrated` for those columns; a pocket whose touch disagreed twice becomes `suspect` (`wall_changed`); one that agreed is `verified` (`height_ok`) | `test_adding_a_column_keeps_every_filed_card_at_its_id`, `test_a_new_column_that_is_not_bare_leaves_that_pocket_suspect`, `test_a_middle_column_taken_is_asked_for_and_the_catalog_follows` |
+| `WALL` | `calibration_stopped` | `IDLE` | The calibration job stopped (ICD-03 section 6 step 5): a pocket still wrong after its re-reads, an offset past ±3.0 mm, no land within reach, or no radius for the cup. Nothing is in flight | `calibration_error` names the pocket and why (ICD-04 `wall`); the columns stay `uncalibrated`, so nothing is filed there; the next count, or the app, starts the check again (`wall.to_recalibrate` rereads what to calibrate) | `test_until_a_new_column_is_checked_nothing_is_filed_there` |
+| `WALL` | `calibrated` | `IDLE` | A calibration job asked for by the app (ICD-04 `calibrate`, `what` `full` or `bin`) finished | The record written (ICD-05 3.11): offsets sent with `SET_POCKET_OFFSET`, level heights with `SET_LEVEL_OFFSET`, wall tops, the cup's radius, and every floor touched empty taken into the floor table | `test_the_service_calibrates_a_built_wall_through_its_motion_port` |
 | `WALL` | `motion_error` | `RECOVER` | A command of the check or of parking failed; nothing is in flight | Section 7 (re-home); the column stays `uncalibrated`, doubted pockets stay doubted | `test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrated` |
 | `BOOT` | `home_failed` | `FAULT` | Service start, no cycle recorded, and `HOME` fails | Nothing more is sent; the app asks a person to look | `test_a_home_that_fails_at_start_up_ends_in_fault` |
 | `BOOT` | `link_lost` | `FAULT` | Service start, no cycle recorded, and `HOME` gets no answer (a timeout, a dropped connection) | Nothing more is sent; the app says the machine is not answering | `test_no_answer_to_the_home_at_start_up_ends_in_fault` |
@@ -133,7 +135,8 @@ journal says it is in the air.
 | `IDLE` | `start` | `TO_SRC` | A job asks for a cycle; all trays seated; neither pocket suspect (or the cycle is a `reverify`/`resolve`, or forced by a person) | `HOME` first if the firmware is not homed (idle release) or a probe error is pending; `GOTO_POCKET src`, `TOUCH` | `test_intake_ends_when_the_feed_pile_is_empty`, `test_a_job_after_an_idle_park_sends_home_first` |
 | `IDLE` | `count_wall` | `WALL` | The cover loop closed (`cover_closed`), a job starts with the wall not counted since the loop opened, a restart, or a fault, or the app asks | `HOME` if not homed or after the loop closed; `MEASURE_WALL` | `test_start_up_counts_the_columns_and_carries_on_when_they_match`, `test_a_column_taken_off_keeps_its_cards_as_not_connected_and_takes_them_back` |
 | `IDLE` | `add_column` | `WALL` | A person asks to add a column | `HOME` if needed; `PARK` | `test_adding_a_column_keeps_every_filed_card_at_its_id` |
-| `IDLE` | `check_columns` | `WALL` | After a count that added or brought back columns (`cover_closed` does it), or the app asks | The calibration stand-in for the new pockets and the third pocket column before them (ADR-0027 Amendment 1); `GOTO_POCKET`, `TOUCH`, `LIFT` on each pocket to check | `test_adding_a_column_keeps_every_filed_card_at_its_id`, `test_until_a_new_column_is_checked_nothing_is_filed_there` |
+| `IDLE` | `check_columns` | `WALL` | After any count that finds a column `uncalibrated` (added, put back, or a check cut short): the start-up count, a job's first cycle, the cover loop closing, `fault_cleared`; after a person answers which column was taken; or the app asks (T-0226) | The calibration job (`calibration.py`) on the uncalibrated columns' pockets and the third pocket column before each (ADR-0027 Amendment 1), both read from the catalog each time (`wall.to_recalibrate`); `GOTO_POCKET`, `TOUCH`, `LIFT` on each pocket to check | `test_adding_a_column_keeps_every_filed_card_at_its_id`, `test_until_a_new_column_is_checked_nothing_is_filed_there`, `test_a_column_found_at_start_up_is_checked_by_itself`, `test_a_column_found_at_a_jobs_first_cycle_is_checked_before_the_cycle`, `test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrated` |
+| `IDLE` | `calibrate` | `WALL` | The app asks for a calibration (ICD-04 `calibrate`): the whole wall, or one bin. The wall is counted first if it is not | `HOME` if needed; the calibration job (ICD-03 section 6): wall tops, `SET_LEVEL_OFFSET`, floors, walls, the fit, `PARK`, `SET_POCKET_OFFSET` | `test_the_service_calibrates_a_built_wall_through_its_motion_port` |
 | `IDLE` | `refused_column` | `IDLE` | Source or destination is in an `absent` or `uncalibrated` column (ICD-05 3.10). No kind of cycle is exempt, a forced one included | Refuse; the job gets `column` | `test_until_a_new_column_is_checked_nothing_is_filed_there`, `test_a_column_taken_off_keeps_its_cards_as_not_connected_and_takes_them_back` |
 | `IDLE` | `refused_suspect` | `IDLE` | Source or destination is suspect | Refuse; the job gets `suspect` | `test_rule4_a_suspect_pocket_is_not_picked_from_or_filed_onto` |
 | `IDLE` | `tray_open` | `TRAY_OPEN` | A tray switch opens, or reads open before a cycle (a tray whose latch missed) | Forget that tray pocket's height; refuse cycles | `test_a_tray_open_stops_cycles_and_forgets_that_piles_height`, `test_a_tray_that_did_not_latch_is_read_from_its_switch_and_stops_cycles` |
@@ -564,7 +567,7 @@ printings. [measured: T-0193 run, `python3 software/service/soak_report.py`, thi
   cover loop of ADR-0018 exists, no recovery move starts while a cover is off, which is what keeps a restart from
   moving the machine with a person's hand inside; until then, a person who restarts the service is taken to want it
   to carry on.
-- The floor table is the drawings' until the calibration job (T-0131) measures each floor; a floor that is off moves
+- The floor table is the drawings' until the calibration job (T-0226) measures each floor (ICD-05 3.11); a floor that is off moves
   every height in that pocket alike, so touch-against-touch comparisons are unaffected and only the empty-floor
   (`floor`) class and the never-touched estimate (count × t) see it.
 - Three states of the world are indistinguishable by height and are treated alike: a double pick, a card someone
@@ -599,9 +602,15 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   firmware's (`test_the_service_counts_as_the_twin_and_the_adr_do`). Until T-0169 merges, `MEASURE_WALL` is in the twin
   as a proposed command, and the twin returns no travel where the firmware will refuse with a name: both end in
   `wall_count`.
-- **Calibration is a stand-in.** The service has no calibration job yet (T-0131's `Job` is the twin's). `Machine` is
-  given `calibrate(pockets)`, called with the pocket ids to measure again: a new column's twelve and the four of the
-  column before it whose third pocket column runs on the new base's rack (ADR-0027 Amendment 1). The firmware keeps
-  pocket offsets by id across a wall change (finding T-0163); that call is where they are cleared or measured again.
+- **Calibration** (T-0226) is the service's job, `calibration.py`, ported from the twin's `calibrate.Job`: it measures
+  a new or returned column's twelve pockets and the four of the column before it whose third pocket column runs on the
+  new base's rack (ADR-0027 Amendment 1), keeps the cup's radius when its own pockets give none, and never lowers a
+  level. The firmware keeps pocket offsets by id across a wall change (finding T-0163); this job is where they are
+  measured again. A touched floor becomes the pocket's floor only if the catalog says it is empty and it lies within
+  0.15 mm of the land beside it less the drawn 37.8 mm; otherwise the floor is taken from the land, so a card left in
+  a new bin is found by the bare-floor touch, not mistaken for the floor (`test_a_card_left_in_a_new_bin_is_not_taken_for_its_floor`).
+- **What survives a restart.** Which pockets the check calibrates, and whether the app asks which column was taken,
+  are read from the catalog each time (ICD-05 3.10), never held in memory: `test_a_refusal_while_checking_a_new_column_rehomes_and_leaves_it_uncalibrated`,
+  `test_the_question_which_column_was_taken_survives_a_restart`.
 - **A catalog numbered by row** (the twin's default until T-0177) counts and carries on, but any change of width is
   a `wall_count` fault, since new ids would collide.
