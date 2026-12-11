@@ -35,3 +35,8 @@ wago412-delcity https://www.delcity.net/store/wire-connectors-quick-splices/wago
 wago412-hd https://www.homedepot.com/p/334552890 (?i)(\$\s?\d|stock|unavailable|pickup|delivery)
 jumper-ff-adafruit https://www.adafruit.com/products/1950 (?i)(stock|\$\s?\d)
 gantry-openbuilds https://us.openbuilds.com/v-slot-gantry-kit-20mm (?i)(unavailable|in stock|out of stock|\$\s?\d)
+# T-0205 (2026-12-11): small mechanical parts. Every URL came from a search result this run.
+petg-bambu https://us.store.bambulab.com/collections/petg (?i)(PETG|\$\s?\d)
+belt-servocity https://www.servocity.com/2mm-pitch-gt2-timing-belt-6mm-width-5-meter-cut-length/ (?i)(\$\s?\d|stock|backorder|3426)
+feet-adafruit https://www.adafruit.com/products/550 (?i)(stock|\$\s?\d|mm)
+pulley16-zyl-t0205 https://www.zyltech.com/2gt-gt2-timing-belt-pulley-16-teeth/ (?i)(\$\s?\d|stock|bore|width|flange|diameter|mm)

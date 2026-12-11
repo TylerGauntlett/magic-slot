@@ -15,6 +15,11 @@ Reports what stands between `release/` and an honest release, and fails only whe
      prints all fourteen on this, T-0138).
   5. Ties between a threshold and the firmware (T-0161): `[probe] samples_tolerance` in
      `simulation/klipper/config/machine.cfg` equals TH-H1 in `lanes/qa/thresholds.md`.
+  6. Pocket ids in the live documents (T-0227): the ICDs, the interfaces README, the bench pages, `thresholds.md` and
+     the Markdown under `release/` name pockets by column (ICD-01 section 2). A pocket id past the largest wall a
+     starter serves, a station, bay or tray named by an id that is not the firmware's (`machine.cfg`), or a scratch
+     pocket that is neither decided (ICD-01 section 3) nor the twin's (`simulation/twin/params.py`) fails. ADRs,
+     findings and run logs are history and are not read (ADR-0021). Check 6 has no baseline: nothing on `main` fails it.
 
 Check 1 fails only when the count rises above BASELINE: lowering it is progress, so lower the baseline in the same
 pull request. Check 2 fails on any unknown ID that is not in BASELINE's set, so one unknown ID cannot be swapped for
@@ -292,6 +297,56 @@ def ties():
     return [("samples_tolerance = TH-H1", a, b, a is not None and b is not None and abs(a - b) < 1e-9)]
 
 
+# ---- check 6: pocket ids in the live documents (T-0227) ----------------------------------------------------------
+# What is read: the documents a builder or a lane reads as current. ADRs carry a dated note instead (ADR-0021).
+LIVE_DOCS = ("docs/interfaces/*.md", "human/bench/*.md", "lanes/qa/thresholds.md", "release/**/*.md")
+DECIDED_SCRATCH = {2, 8}   # one scratch pocket a level, by column [derived: ICD-01 section 3, T-0094]
+# One id: digits, perhaps in bold, that are not a measurement (no decimal, no unit after them).
+_N = (r"\**(\d{1,3})(?!\d)\**(?![\d.,]\d)"
+      r"(?!\s*(?:mm|cm|°|%|s\b|min\b|h\b|×|x\b|times|cards?\b|kg|g\b|N\b|px|in\b|A\b|V\b|W\b))")
+_LIST = _N + r"(?:\s*(?:,|and|or|to|–|/)\s*" + _N.replace("(\\d{1,3})", "\\d{1,3}") + r")*"
+ID_RULES = (   # (rule, pattern, the role whose ids it may name)
+    ("pocket", re.compile(r"\bpocket(?:s| ids?)?\s+" + _LIST, re.I), "wall"),
+    ("tray", re.compile(r"\btrays?\s+" + _LIST, re.I), "trays"),
+    ("scratch", re.compile(r"\bscratch pockets?\s+" + _LIST, re.I), "scratch"),
+    ("bay", re.compile(r"\b(?:camera )?bay\s+" + _N, re.I), "bay"),
+    # `station` also inside a name (`photo_station_frame`), and up to 80 characters on within the sentence
+    ("station", re.compile(r"station[^.;]{0,80}?\b(?:pocket|position|over)\s+" + _N, re.I), "station"),
+    # the old row-by-row numbering's own label ("19 along the wall", "2 and 20 along the wall"): no id may carry it
+    ("old numbering", re.compile(r"\b(\d{1,2})(?:\s*(?:,|and)\s*\d{1,2})*\s+along the wall\b", re.I), "none"),
+)
+
+
+def pocket_roles():
+    """The ids each role may have, from the firmware's config and the twin: {role: set of ids}."""
+    cfg = (ROOT / "simulation" / "klipper" / "config" / "machine.cfg").read_text()
+    v = {k: int(n) for k, n in re.findall(r"(?m)^variable_(\w+):\s*(\d+)\s*$", cfg)}
+    params = (ROOT / "simulation" / "twin" / "params.py").read_text()
+    m = re.search(r"(?m)^ENCLOSED_ROLES\s*=\s*(\{[^}]*\})", params)
+    twin_scratch = {k for k, r in eval(m.group(1), {}).items() if r == "scratch"} if m else set()
+    return {"wall": set(range(1, v["wall_max"] * v["col_pockets"] * 2 * v["levels"] + 1)),
+            "trays": set(range(v["tray_first"], v["tray_last"] + 1)),
+            "scratch": DECIDED_SCRATCH | twin_scratch,
+            "bay": {v["bay_pocket"]}, "station": {v["station_pocket"]}, "none": set()}
+
+
+def pocket_ids():
+    """Check 6. Returns [(file:line, rule, ids, allowed)] for each match that names an id outside its role.
+    A range "a to b" is judged by its two ends."""
+    roles, out = pocket_roles(), []
+    files = sorted({f for g in LIVE_DOCS for f in ROOT.glob(g) if f.is_file()})
+    for f in files:
+        for n, line in enumerate(f.read_text(errors="replace").splitlines(), 1):
+            for name, rx, role in ID_RULES:
+                for m in rx.finditer(line):
+                    tail = line[m.start(1):m.end()]
+                    ids = [int(i) for i in re.findall(r"(?<![\d.])\d{1,3}(?![\d.]\d)", tail)]
+                    bad = [i for i in ids if i not in roles[role]]
+                    if bad:
+                        out.append((f"{f.relative_to(ROOT)}:{n}", name, bad, sorted(roles[role])))
+    return out
+
+
 def skeleton_guides():
     out = []
     for g in ("ASSEMBLY.md", "SETUP.md", "USER_MANUAL.md"):
@@ -340,6 +395,18 @@ def main():
         print(f"  {'ok' if ok else 'FAIL'}: {name}: thresholds.md {a} mm, machine.cfg {b} mm")
         failed |= not ok
 
+    print("\n## 6. Pocket ids in the live documents, by column (T-0227; ICD-01 section 2)")
+    roles = pocket_roles()
+    print(f"  from machine.cfg and the twin: ids 1 to {max(roles['wall'])}, station {sorted(roles['station'])}, "
+          f"bay {sorted(roles['bay'])}, trays {sorted(roles['trays'])}, scratch {sorted(roles['scratch'])}")
+    bad = pocket_ids()
+    for where, name, ids, allowed in bad:
+        span = (f"1 to {allowed[-1]}" if name == "pocket" else ", ".join(map(str, allowed)) if allowed
+                else "none: write the id by column")
+        print(f"  FAIL: {where}: {name} {', '.join(map(str, ids))} (allowed {span})")
+    print(f"  {len(bad)} wrong")
+    failed |= bool(bad)
+
     print("\nresult: " + ("FAIL" if failed else "ok"))
     return 1 if failed else 0
 
@@ -352,9 +419,11 @@ def self_test():
     real = ROOT
     tmp = Path(tempfile.mkdtemp())
     for d in ("release", "human/bench", "docs/decisions", "tasks", "lanes", "sync/runs", "meta", "human",
-              "simulation/klipper/config"):
+              "simulation/klipper/config", "docs/interfaces"):
         if (real / d).exists() and not (tmp / d).exists():
             shutil.copytree(real / d, tmp / d)
+    (tmp / "simulation" / "twin").mkdir(parents=True, exist_ok=True)
+    shutil.copy(real / "simulation" / "twin" / "params.py", tmp / "simulation" / "twin" / "params.py")
     ROOT = tmp
     try:
         base_a, base_u = len(assumed_values()), len(unknown_ids()[0])
@@ -410,6 +479,34 @@ def self_test():
         c = tmp / "simulation" / "klipper" / "config" / "machine.cfg"
         c.write_text(re.sub(r"(?m)^samples_tolerance:.*$", "samples_tolerance: 0.05", c.read_text()))
         assert not any(ok for *_, ok in ties()), "a samples_tolerance unlike TH-H1 was not caught"
+        # T-0227: pocket ids by column. Each planted line must be caught, by the rule named; the clean ones never
+        assert pocket_ids() == [], pocket_ids()
+        planted = {
+            "The card is held at the station over pocket 19.": "station",
+            "Lay the card on the `photo_station_frame`, the same opening as the machine's pocket 20.": "station",
+            "Feed tray 28 is pulled out first.": "tray",
+            "The retrieved and reject trays 29 and 30.": "tray",
+            "Scratch pockets 20 and 21 hold the dig.": "scratch",
+            "The camera bay 2 has no floor.": "bay",
+            "A four-column wall has pocket ids 1 to 49.": "pocket",
+            "Touch the land beside pocket 60.": "pocket",
+            "Over 7 (19 along the wall).": "old numbering",
+        }
+        clean = ("Shut the tray 30 times with 50 cards on it.", "Pocket 3 drops flat; pocket 65.3 mm wide.",
+                 "Trays 10, 11 and 12 by pocket column; the station over pocket 7, bay 1.",
+                 "Scratch pockets 2 and 8; the twin uses 8 and 9.", "Ids 1 to 48 are pocket ids.",
+                 "Tray 10 seated; tray 12 at 0.5 mm.")
+        doc = tmp / "human" / "bench" / "B-999-ids.md"
+        for line, rule in planted.items():
+            doc.write_text(line + "\n")
+            assert [r for _, r, *_ in pocket_ids()] == [rule], (line, pocket_ids())
+        doc.write_text("\n".join(clean) + "\n")
+        assert pocket_ids() == [], pocket_ids()
+        # the roles follow the firmware: a station moved in machine.cfg makes every document naming the old one wrong
+        c.write_text(re.sub(r"(?m)^variable_station_pocket:.*$", "variable_station_pocket: 4", c.read_text()))
+        moved = pocket_ids()
+        assert {(r, tuple(i)) for _, r, i, _ in moved} == {("station", (7,))}, moved
+        assert any(w.startswith("human/bench/B-999-ids.md") for w, *_ in moved), moved
     finally:
         ROOT = real
         shutil.rmtree(tmp)

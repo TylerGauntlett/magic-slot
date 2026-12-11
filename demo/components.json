@@ -449,7 +449,7 @@
   },
   {
    "id": "follower-pin",
-   "bom_id": null,
+   "bom_id": "F-016",
    "name": "Roller pin: steel dowel pin 2 x 10 mm, DIN 6325",
    "shape": "cyl",
    "size_mm": [
@@ -2140,7 +2140,7 @@
  "paths": [
   {
    "id": "reach-belt",
-   "bom_id": null,
+   "bom_id": "S-070",
    "name": "Reach belt: GT2, 6 mm, the L-shaped closed loop, about 0.47 m",
    "lane": "mech",
    "category": "motion",
@@ -3506,6 +3506,66 @@
   {
    "bom_id": "S-069",
    "reason": "consumable: wire labels, not drawn (T-0204 added the row)"
+  },
+  {
+   "bom_id": "F-007",
+   "reason": "fastener: M2 screws are not drawn one by one (T-0205 added the row)"
+  },
+  {
+   "bom_id": "F-008",
+   "reason": "fastener: M2 screws are not drawn one by one (T-0205 added the row)"
+  },
+  {
+   "bom_id": "F-009",
+   "reason": "fastener: M2 nuts are not drawn one by one (T-0205 added the row)"
+  },
+  {
+   "bom_id": "F-010",
+   "reason": "fastener: the tray noses' M2 x 8 grub screws are cad's tray_nose instances, not drawn in this list (T-0205 added the row)"
+  },
+  {
+   "bom_id": "F-011",
+   "reason": "fastener: M2.5 screws are not drawn one by one (T-0205 added the row)"
+  },
+  {
+   "bom_id": "F-012",
+   "reason": "fastener: M2.5 screws are not drawn one by one (T-0205 added the row)"
+  },
+  {
+   "bom_id": "F-013",
+   "reason": "fastener: M3 screws are not drawn one by one (T-0205 added the row)"
+  },
+  {
+   "bom_id": "F-014",
+   "reason": "small part: the reach's 3 x 10 pin is cad's instance, not drawn in this list (T-0205 added the row)"
+  },
+  {
+   "bom_id": "F-015",
+   "reason": "small part: the reach's 3 x 16 pins are cad's instances, not drawn in this list (T-0205 added the row)"
+  },
+  {
+   "bom_id": "S-071",
+   "reason": "small part: the 0.5 mm shim strip under the reach rail is cad's instance, not drawn in this list (T-0205 added the row)"
+  },
+  {
+   "bom_id": "S-072",
+   "reason": "small part: the pump's rubber feet are not drawn (T-0205 added the row)"
+  },
+  {
+   "bom_id": "S-073",
+   "reason": "consumable: glue"
+  },
+  {
+   "bom_id": "S-074",
+   "reason": "consumable: retaining compound"
+  },
+  {
+   "bom_id": "S-075",
+   "reason": "tool: M5 tap"
+  },
+  {
+   "bom_id": "S-076",
+   "reason": "small part: cable ties are not drawn (T-0205 added the row)"
   },
   {
    "bom_id": "S-078",
