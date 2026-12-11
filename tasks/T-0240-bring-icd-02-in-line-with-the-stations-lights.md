@@ -47,3 +47,7 @@ Created by R-20261210-1539-synth (2026-12-10).
 
 - T-0244 (merged): `machine.cfg` reads the five switches `^PIN`. `docs/interfaces/ICD-02-electrical.md:63` and ADR-0019 lines 286 to 288 ("`machine.cfg` today has `^!`") are now history: make them past tense. ADR-0005 line 212 was already yours. See `lanes/fw/findings/T-0244.md`.
 - T-0201 (merged): the pin file carries the track's `hold_current: 0.4` as ICD-02 section 2 states, and the lift's 0.31 A request is the 0.306 A Klipper sets. Klipper's documentation advises against a hold current; fw kept elec's figure and estimates the creep at 0.02 to 0.04 mm `[derived from assumed]`. If you keep 0.4 A, say why in ICD-02 beside the row (heat under bin 1's floor, T-0179). `docs/interfaces/README.md:57` still says motor current is closed at 1.0 A: correct it. See `lanes/fw/findings/T-0201.md`.
+
+## Amended by R-20261210-2348-synth (2026-12-11)
+
+- From T-0204 (merged): three wiring rows carry facts ICD-02 section 8 does not state: S-068's strand count (24 AWG silicone; section 8 asks for high-flex), S-061's lead length, and S-064's 6-pin plug fitting the motors `[assumed]`. State what section 8 requires of each so bom can check the rows; one colour of 24 AWG was bought (black; C-976), so section 8's "two colours" either stands and bom swaps rolls, or goes.

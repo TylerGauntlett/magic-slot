@@ -64,3 +64,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0185: (own lane, merged) left: ICD-06 line 165 says 1,200 test photos (1,500 now) and does not name the `action` input (T-0237); the monthly refresh with the audit gate (T-0238); `[derived]` is not one of the three evidence tags → see `lanes/vision/findings/T-0185.md`
 - from T-0193: the best guess matters less to the catalog now; the candidate list must always hold the true printing; measuring how often the best guess is right is (proposed) → see `lanes/app/findings/T-0193.md`
 - from T-0199: `vision-real` and `vision-index` filters widened to the files their steps read; an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
+- from T-0212: ICD-06 section 5 (line 177) differs from what is built: a pinned index release placed by the firmware install (T-0258) → see `lanes/fw/findings/T-0212.md`

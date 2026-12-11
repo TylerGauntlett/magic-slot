@@ -108,3 +108,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0235: (own lane, merged) review found `check_columns` trusts the old count after an idle restart, and a silent restart in mid-cycle costs one refused move (T-0242) → see `lanes/app/findings/T-0235.md`
 - from T-0244: none to do: a broken switch wire shows as a failed `HOME`, `Probe triggered prior to movement` or `E_WALL_COUNT`, names the service already handles → see `lanes/fw/findings/T-0244.md`
 - from T-0199: `service` now also runs on the interface and threshold files its tests read; an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
+- from T-0212: the index is at `~/card-catalog/index/` and the guide pages at `~/card-catalog/guide/` (may be missing); the service should read them there, never fetch at install, and keep `previous/` (proposed; ICD-06 wording is T-0258) → see `lanes/fw/findings/T-0212.md`
+- from T-0188: the app's wording for what may stand on the machine is "about 450 g" → see `lanes/cad/findings/T-0188.md`

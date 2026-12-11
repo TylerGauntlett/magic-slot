@@ -1,0 +1,40 @@
+---
+id: T-0257
+title: Close what review left in the assembly guide: the soldering rule, the tray row, stale pointers and a two-way parts check
+lane: docs
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: []
+needs: none
+outputs: [release/guide/, lanes/docs/, lanes/docs/findings/T-0257.md]
+claimed_by:
+---
+
+## Goal
+
+The assembly guide, its style page and the docs report say one thing about soldering and parts, and the checker notices a drawn piece the guide forgot.
+
+## Context
+
+- `sync/runs/R-20261210-2348-synth.md` (review of #284) and `lanes/docs/findings/T-0206.md`.
+- `release/guide/STYLE.md:18` still says "up to 20 joints on open lugs, nothing else" against `ASSEMBLY.md:69` (about 64 joints at the bench, ADR-0019 section 6); `lanes/docs/RECORD.md:26` (decision 3's headline) still says "solder the switch wires".
+- `ASSEMBLY.md:160` says the mounts are "not drawn → T-0183" (merged); lines 155 and 355 point at merged T-0187; line 183 "each of the three bases" (there are five pieces across three kinds); `bin_board_tray` is missing from the parts table though the wall has one.
+- Chapter 10 has the 18 AWG, the joint count and the meter check, but not the normally-closed switch wiring (ADR-0019 decision 11, T-0244) or the lever connectors (S-058, S-060).
+- `check_parts_table` is one-way: a drawn piece missing from the table is silent, and a deleted row too. `pytest lanes/docs` is not run in CI.
+- Chapters 4, 5 and 10 `OPEN` lines carry numbers with ADR citations and no bracket tags. T-0188: what may stand on the lids is 0.45 kg (say "about 450 g").
+- Not for this task: the steps for the cart bridge, the reach motor mount and the lift's home switch wait for the drawing (T-0248, T-0253, T-0254); keep their `OPEN` lines current.
+
+## Acceptance criteria
+
+- [ ] `STYLE.md`, `ASSEMBLY.md` and `RECORD.md` state the same soldering rule and count, each pointing at ADR-0019.
+- [ ] The stale pointers are gone; `bin_board_tray` is in the parts table and the table's total is re-counted; chapter 10 has the normally-closed wiring and the lever connectors as steps or `OPEN` lines with their parts-list lines.
+- [ ] `check_guides.py` reports a drawn printed piece missing from the table and a table row with no drawn piece (as a warning or an error: decide, and say why); a planted missing row is caught by its self-test.
+- [ ] `python3 lanes/docs/check_guides.py`, `pytest lanes/docs` and `python3 lanes/qa/release_checks.py` pass (`[assumed]` under `release/` stays at 16 or fewer). Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- Writing chapters 4 and 5's steps. Running the docs tests in CI (qa, proposed). The setup guide (T-0162, T-0207).
+
+Created by R-20261210-2348-synth (2026-12-11).

@@ -3,7 +3,7 @@ id: T-0228
 title: Read the D2F lever off its drawing and decide whether the Z home lever needs a stop
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0151]

@@ -38,3 +38,7 @@ claimed_by:
 
 - From T-0138 (merged): `test-install.sh` asks Moonraker for Klipper's state before Moonraker has connected after the second install (run 48333205755): wait until it reports connected, as the HOME step does.
 - `fw-pi-install.yml` and `fw-board.yml` are now dispatched by the `order point` workflow: keep their `workflow_dispatch:` trigger.
+
+## Amended by R-20261210-2348-synth (2026-12-11)
+
+- T-0212 (merged) fixed the Moonraker race in `test-install.sh` section 1 (a 60 s wait): drop that item. The install now also places the recognition index (`~/card-catalog/index/`) and, once pinned, the guide pages: the Pi OS image run covers steps 6 and 7 too. The shell defects review found are T-0256; if it has merged, run on its result.

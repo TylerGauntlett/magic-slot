@@ -3,7 +3,7 @@ id: T-0188
 title: Draw the joint frame, 196 mm lids and back covers and the top rail as pieces, and pick the lid thickness
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0187]

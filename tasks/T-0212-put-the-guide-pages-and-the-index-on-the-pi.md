@@ -3,7 +3,7 @@ id: T-0212
 title: Have the install put the recognition index and the guide pages on the Pi
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0209]
