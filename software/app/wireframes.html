@@ -71,6 +71,8 @@ table.k td,table.k th{border:1px solid var(--line);padding:4px 8px;text-align:le
 .inp{border:1.5px solid var(--line);border-radius:10px;padding:10px;color:var(--mute);background:var(--card)}
 .li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .li:last-child{border-bottom:0}
+.li.tap{min-height:44px;align-items:center;padding:4px 0}
+.panel .li.tap{min-height:48px}
 .ph{background:repeating-linear-gradient(45deg,var(--hatch) 0 6px,transparent 6px 12px);border:1px dashed var(--mute);border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;color:var(--mute);padding:4px}
 .cardph{aspect-ratio:488/680}
 .cands{display:flex;gap:6px}.cands>div{flex:1;display:flex;flex-direction:column;gap:3px;font-size:11px;text-align:center}
@@ -105,7 +107,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <tr><th></th><th>Phone (and laptop)</th><th>Machine screen</th></tr>
 <tr><td>What it is</td><td>The web app the Pi serves, in the phone's browser on the home network</td><td>The same web app, full screen in a browser on the Pi, on a Raspberry Pi Touch Display 2, 5-inch, upright <span class="tag">[ADR-0025]</span></td></tr>
 <tr><td>Pixels</td><td>Drawn at 360 × 740 CSS px, a common small phone <span class="tag">[assumed]</span>; the layout is one column and stretches</td><td>720 × 1280 device px <span class="tag">[verified: https://raspberrypi.com/products/touch-display-2, 2026-12-05, via ADR-0025]</span>, shown at a scale of 2, so the page sees 360 × 640 CSS px: <b>the same one-column layout as the phone</b></td></tr>
-<tr><td>Finger size</td><td>Buttons and tab-bar items at least 44 CSS px tall <span class="tag">[measured: this page in headless Chromium, T-0150]</span></td><td>Buttons and tab-bar items at least 48 CSS px tall = 96 device px = <b>8.3 mm</b> on the glass <span class="tag">[derived: 62.1 mm active width ÷ 720 px, verified via ADR-0025; heights measured on this page, T-0150]</span>. <b>Exception: the letter keys</b> are 48 × 30 CSS px, 8.3 × 5.2 mm: ten keys and nine gaps have only 336 CSS px across, so a key cannot be 44 wide <span class="tag">[measured, T-0150]</span></td></tr>
+<tr><td>Finger size</td><td>Buttons, tab-bar items and list rows that do something when tapped (marked ›, → or ✕, and search, copy and deck rows) at least 44 CSS px tall <span class="tag">[measured: this page in headless Chromium, T-0219]</span>. Rows that only show a number are not tap targets and stay about 34 px</td><td>Buttons, tab-bar items and tappable list rows at least 48 CSS px tall = 96 device px = <b>8.3 mm</b> on the glass <span class="tag">[derived: 62.1 mm active width ÷ 720 px, verified via ADR-0025; heights measured on this page, T-0150, rows T-0219]</span>. <b>Exception: the letter keys</b> are 48 × 30 CSS px, 8.3 × 5.2 mm: ten keys and nine gaps have only 336 CSS px across, so a key cannot be 44 wide <span class="tag">[measured, T-0150]</span></td></tr>
 <tr><td>What it is for</td><td>Everything, and the only way for pasting a decklist, working the review list and exporting a file</td><td>Jobs done standing at the machine: see what it is doing, stop it, add cards, search, retrieve picked cards, answer a prompt. Review and export show a QR code that opens the phone app <span class="tag">[ADR-0025 decision 4]</span></td></tr>
 </table>
 <p class="small">The frames below are drawn at CSS size: the panel frame is the panel's true layout at half its pixel count. Sample data inside a frame (names, counts, times shown as "e.g.") is illustration only.</p>
@@ -160,8 +162,8 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
       <div class="box"><b>In the machine</b>
         <div class="li"><span>Cards stored</span><b>e.g. 1,284 of 2,900</b></div>
         <div class="li"><span>Out in decks</span><b>e.g. 98</b></div>
-        <div class="li"><span>Waiting for review</span><b>e.g. 212 →</b></div>
-        <div class="li"><span>Pockets not trusted</span><b>e.g. 1 →</b></div>
+        <div class="li tap"><span>Waiting for review</span><b>e.g. 212 →</b></div>
+        <div class="li tap"><span>Pockets not trusted</span><b>e.g. 1 →</b></div>
       </div>
       <div class="box"><b>Trays</b>
         <div class="li"><span>Feed · Retrieved · Reject</span><b>all shut</b></div>
@@ -175,7 +177,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev panel"><div class="cap">Machine · Home, waiting for a person</div><div class="frame">
     <div class="bar">Card Catalog <span class="st w">Needs you</span></div>
     <div class="scr">
-      <div class="box w"><b>A card is stuck</b><br>Top level, column 5, back row. Tap to see what to do.</div>
+      <div class="box w"><b>A card is stuck</b><br>Top level, column 2, right-hand pocket, back row. Tap to see what to do.</div>
       <div class="box"><b>Retrieving 4 cards</b> <span class="small">· paused</span>
         <div class="prog" style="margin:6px 0"><i style="width:50%"></i></div>
         <div class="small">2 of 4 in the retrieved tray. Carries on after the stuck card is cleared.</div>
@@ -207,7 +209,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <h3>Two ways to stop</h3>
   <ul>
   <li><b>Stop after this card</b> (<code>POST /jobs/{id}/cancel</code>): the card in the air is set down and a dig in progress is finished or undone. The everyday stop.</li>
-  <li><b>Stop now</b> (<code>POST /stop</code>, the firmware's stop): everything off at once, pump included, so a card being carried drops and becomes a loose-card prompt. It needs a 1 s press-and-hold <span class="tag">[assumed]</span> so a brush of the panel cannot trigger it. On the phone it sits in the ⋯ menu; on the machine it is always on Home.</li>
+  <li><b>Stop now</b> (<code>POST /stop</code>, the firmware's stop): everything off at once, pump included, so a card being carried drops and becomes a loose-card prompt. It needs a 1 s press-and-hold <span class="tag">[assumed: T-0150; ICD-04 <code>POST /stop</code>]</span> so a brush of the panel cannot trigger it. On the phone it sits in the ⋯ menu; on the machine it is always on Home.</li>
   <li>Neither is a hardware emergency stop and no screen calls it one <span class="tag">[ADR-0025 decision 4]</span>.</li>
   </ul></div>
 </div>
@@ -235,7 +237,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
       <div class="box g"><span class="big">e.g. 81 cards filed</span><br><span class="small">the feed tray is empty · took 32 min</span></div>
       <div class="box"><div class="li"><span>Identified exactly</span><b>e.g. 39</b></div>
       <div class="li"><span>Filed, printing to pick (Review)</span><b>e.g. 40</b></div>
-      <div class="li"><span>In the reject tray (not read)</span><b>e.g. 2</b></div></div>
+      <div class="li"><span>In the reject tray</span><b>e.g. 2</b></div></div>
       <div class="box w"><b>2 cards in the reject tray.</b> Take them out, straighten them, and put them on the feed tray with your next stack.</div>
       <span class="btn s">Review the 40 on your phone</span>
       <span class="btn">Add more cards</span>
@@ -245,6 +247,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 
   <div class="notes">
   <ul>
+  <li><b>The summary</b> counts the job's <code>results</code> (ICD-04 section 2d): "identified exactly" and "printing to pick" by <code>outcome</code> (ICD-06's own <code>exact</code> and <code>name_only</code>), "in the reject tray" by <code>placed: "reject_tray"</code>. That is nearly always a card read as <code>none</code>, but a card that was read and whose pocket's mouth was blocked twice goes there too, so the line does not say "not read".</li>
   <li><b>Start</b> is <code>POST /jobs {kind:"intake"}</code>. It is greyed with "Shut the … tray" while any tray is out (refused with <code>tray_open</code>, ICD-04), and while another job runs ("One job at a time: retrieving 4 cards").</li>
   <li><b>100 cards in about 39 min</b> at 23.2 s a card <span class="tag">[derived from assumed speeds, finding T-0123]</span>, against Tyler's "about half an hour" (Q-008). The figure is the service's, not the app's.</li>
   <li><b>"About 50 left"</b> is the job's <code>feed_estimate</code> (ICD-04 section 2d): the feed pile's touched height ÷ 0.305 mm a card <span class="tag">[verified: https://mtg.wiki/page/Card, 2026-12-01, via params.py]</span>; it is shown as "about".</li>
@@ -262,10 +265,10 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="scr">
       <div class="inp">lightning bo|</div>
       <div class="box"><b>Lightning Bolt</b>
-        <div class="li"><span>M10 · 146</span><span>2 in · 1 out</span></div>
-        <div class="li"><span>2X2 · 117</span><span>1 in</span></div>
-        <div class="li"><span>one of 3 printings <span class="small">(not reviewed)</span></span><span>1 in</span></div>
-        <div class="li"><span>STA · 42</span><span>0 in · <span style="color:var(--warn)">1 missing</span></span></div>
+        <div class="li tap"><span>M10 · 146</span><span>2 in · 1 out</span></div>
+        <div class="li tap"><span>2X2 · 117</span><span>1 in</span></div>
+        <div class="li tap"><span>one of 3 printings <span class="small">(not reviewed)</span></span><span>1 in</span></div>
+        <div class="li tap"><span>STA · 42</span><span>0 in · <span style="color:var(--warn)">1 missing</span></span></div>
         <span class="btn s" style="margin-top:6px">Add 1 to pull list</span>
       </div>
       <div class="box"><b>Lightning Bolt // …</b> <span class="small">no other matches</span></div>
@@ -279,7 +282,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="bar">Search</div>
     <div class="scr">
       <div class="inp">COUNTERSP|</div>
-      <div class="box"><div class="li"><b>Counterspell</b><span>4 in</span></div><div class="li"><b>Counterspell</b> <span class="small">MH2 · 267</span><span>1 in</span></div></div>
+      <div class="box"><div class="li tap"><b>Counterspell</b><span>4 in</span></div><div class="li tap"><b>Counterspell</b> <span class="small">MH2 · 267</span><span>1 in</span></div></div>
       <div class="kb">
         <b>Q</b><b>W</b><b>E</b><b>R</b><b>T</b><b>Y</b><b>U</b><b>I</b><b>O</b><b>P</b>
         <b>A</b><b>S</b><b>D</b><b>F</b><b>G</b><b>H</b><b>J</b><b>K</b><b>L</b><b>'</b>
@@ -306,9 +309,9 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="bar">Lightning Bolt · M10 146</div>
     <div class="scr">
       <div class="small">Your 3 copies of this printing. Tap one to see the machine's photo of it.</div>
-      <div class="box"><div class="li"><span>Copy 1 · in the machine</span><span class="small">identified exactly</span></div>
-        <div class="li"><span>Copy 2 · in the machine</span><span class="small">identified exactly</span></div>
-        <div class="li"><span>Copy 3 · out in e.g. Atraxa</span><span class="small">identified exactly</span></div></div>
+      <div class="box"><div class="li tap"><span>Copy 1 · in the machine</span><span class="small">identified exactly</span></div>
+        <div class="li tap"><span>Copy 2 · in the machine</span><span class="small">identified exactly</span></div>
+        <div class="li tap"><span>Copy 3 · out in e.g. Atraxa</span><span class="small">identified exactly</span></div></div>
       <div class="box"><b>Copy 2</b>
         <div class="cands" style="margin-top:6px"><div><div class="ph cardph">machine's photo of copy 2</div><b>this card</b></div><div><div class="ph cardph">M10 146 image (not embedded)</div><b>what the catalog says</b></div></div>
         <span class="btn s" style="margin-top:8px">Wrong printing or wrong card? Correct it</span>
@@ -322,7 +325,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
     <div class="scr">
       <div class="small">The catalog says <b>Lightning Bolt · M10 146</b>. Which is it really?</div>
       <div class="inp">lightning bolt 2x2|</div>
-      <div class="box"><div class="li"><span>Lightning Bolt · 2X2 · 117</span><span>›</span></div><div class="li"><span>Lightning Bolt · 2XM · 129</span><span>›</span></div></div>
+      <div class="box"><div class="li tap"><span>Lightning Bolt · 2X2 · 117</span><span>›</span></div><div class="li tap"><span>Lightning Bolt · 2XM · 129</span><span>›</span></div></div>
       <div class="box"><b>Lightning Bolt · 2X2 · 117</b><div class="ph cardph" style="width:45%;margin:6px auto">2X2 117 image (not embedded)</div>
         <span class="btn">Yes, copy 2 is this printing</span></div>
       <div class="small">Nothing moves. The catalog adds your answer; what the machine first thought is kept in the history.</div>
@@ -351,8 +354,8 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
         <div class="li"><span>Cards to bring out</span><b>e.g. 61</b></div>
         <div class="li"><span>Card moves (digging included)</span><b>e.g. 1,940</b></div>
         <div class="li"><span>Time</span><b>about 11 h: overnight</b></div>
-        <div class="li"><span>Not in the machine (out in decks)</span><b>e.g. 3 ›</b></div>
-        <div class="li"><span>Not owned</span><b>e.g. 35 ›</b></div>
+        <div class="li tap"><span>Not in the machine (out in decks)</span><b>e.g. 3 ›</b></div>
+        <div class="li tap"><span>Not owned</span><b>e.g. 35 ›</b></div>
       </div>
       <span class="btn">Start: bring out 61 cards</span>
       <div class="small">The retrieved tray holds the cards; the machine tells you when it is ready to pull.</div>
@@ -363,7 +366,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev panel"><div class="cap">Machine · pull list from Search, then done</div><div class="frame">
     <div class="bar">Retrieve</div>
     <div class="scr">
-      <div class="box"><div class="li"><span>Lightning Bolt · M10 · 146</span><span>✕</span></div><div class="li"><span>Counterspell</span><span>✕</span></div></div>
+      <div class="box"><div class="li tap"><span>Lightning Bolt · M10 · 146</span><span>✕</span></div><div class="li tap"><span>Counterspell</span><span>✕</span></div></div>
       <div class="box"><div class="li"><span>Card moves</span><b>e.g. 70</b></div><div class="li"><span>Time</span><b>about 25 min</b></div></div>
       <span class="btn">Start: bring out 2 cards</span>
       <div class="small">To paste a decklist, use your phone: scan the code under More → Phone.</div>
@@ -473,10 +476,10 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 
   <div class="notes">
   <ul>
-  <li><code>GET /review</code> gives <code>{card_id, image_url, guess?, reason, candidates}</code>; <code>candidates</code> is a list of Scryfall ids, best guess first (finding T-0073). <code>POST /review/{card_id}</code> appends a user row to <code>ident_log</code>: nothing is erased.</li>
+  <li><code>GET /review</code> gives <code>{count, items}</code>, each item <code>{card_id, photo_url, outcome, reason, guess?, candidates}</code> (<code>ReviewItem</code>, ICD-04 section 2.1); <code>candidates</code> is a list of Scryfall ids, best guess first (finding T-0073). One answer is <code>POST /cards/{card_id}/identity {scryfall_id}</code>; a page is <code>POST /review {answers}</code>. Each appends a user row to <code>ident_log</code>: nothing is erased.</li>
   <li><b>Size of the queue</b>: about half of new cards <span class="tag">[measured on degraded scans, 51.5 %, finding T-0073]</span>. Of 605 "printing open" items, 232 had two candidates, 347 three to five, 26 six to twelve, and the true printing was in the list every time <span class="tag">[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/47361482695, 2026-12-04, via T-0073]</span>. Two-choice cards are therefore their own fast lane.</li>
-  <li><b>Bulk confirm</b> confirms the ticked candidate of every row on the page, one <code>POST</code> per card. The best guess is ticked, never confirmed silently: a page is confirmed only by a tap.</li>
-  <li><b>Pictures.</b> "Your card" is the machine's own photo (<code>image_url</code>). Candidates are shown in the real app from Scryfall's image links at view time, the <code>normal</code> size, 488 × 680 <span class="tag">[verified: https://scryfall.com/docs/api/images, 2026-12-05]</span>, full card, never cropped. Scryfall's rules on showing its images were not found on the page read <span class="tag">[assumed: allowed when uncropped and credited; check before T-0085's UI ships]</span>. <b>This page embeds none</b>: placeholders only.</li>
+  <li><b>Bulk confirm</b> confirms the ticked candidate of every row on the page in one <code>POST /review</code>, one identity row per card, all or none. The best guess is ticked, never confirmed silently: a page is confirmed only by a tap.</li>
+  <li><b>Pictures.</b> "Your card" is the machine's own photo (<code>photo_url</code>). Candidates are shown in the real app from Scryfall's image links at view time, the <code>normal</code> size, 488 × 680 <span class="tag">[verified: https://scryfall.com/docs/api/images, 2026-12-05]</span>, full card, never cropped. Scryfall's rules on showing its images were not found on the page read <span class="tag">[assumed: allowed when uncropped and credited; check before T-0085's UI ships]</span>. <b>This page embeds none</b>: placeholders only.</li>
   <li>"Wrong card" (the name itself unsure: 13 of the 618 review items, about 1 in 50 <span class="tag">[same CI run: 1,187 of 1,200 names certain, 618 to review]</span>) opens Search to type the name, then corrects the card with <code>POST /cards/{card_id}/identity</code>.</li>
   <li>On the machine screen Review offers the phone first (QR code), but still works there.</li>
   </ul></div>
@@ -488,7 +491,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev phone"><div class="cap">Phone · the list</div><div class="frame">
     <div class="bar">Needs attention <span class="st w">2</span></div>
     <div class="scr">
-      <div class="box w"><b>Card stuck</b> · top level, column 5, back row<br><span class="small">Job paused. Lift the lid over column 2.</span> <b>›</b></div>
+      <div class="box w"><b>Card stuck</b> · top level, column 2, right-hand pocket, back row<br><span class="small">Job paused. Lift the lid over column 2.</span> <b>›</b></div>
       <div class="box"><b>Pocket not trusted</b> · bottom level, column 2, front row<br>
         <span class="small">e.g. 47 cards. Two touches disagreed by more than 0.15 mm. Cards in it show as "not retrievable until checked".</span>
         <div class="two" style="margin-top:6px"><span class="btn s">The pocket is right</span><span class="btn">Check it (about 15 min)</span></div></div>
@@ -510,8 +513,8 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 
   <div class="notes">
   <ul>
-  <li><code>GET /attention</code> lists open prompts of seven kinds (ICD-04 section 2b): <code>jam</code>, <code>loose_card</code>, <code>suspect_pocket</code>, <code>tray_open</code> (a card held over an open tray), <code>retrieved_tray_not_empty</code>, <code>cover_open</code> and <code>fault</code>. Each carries <code>where</code> (level, bin column, row) and the <code>cover</code> to lift, chosen by the service. Each answer is <code>POST /attention/{id} {choice}</code>; a jam answer is checked with one touch, a loose-card answer is not (nothing to check).</li>
-  <li>"Two touches disagreed" is the item's <code>detail.cause</code> (<code>height_mismatch</code>); each of the seven causes of ICD-05 3.6 has its own sentence.</li>
+  <li><code>GET /attention</code> lists open prompts of nine kinds (ICD-04 section 2b): <code>jam</code>, <code>loose_card</code>, <code>suspect_pocket</code>, <code>tray_open</code> (a card held over an open tray), <code>retrieved_tray_not_empty</code>, <code>cover_open</code>, <code>add_column</code>, <code>column_missing</code> and <code>fault</code>. Each carries <code>where</code> (ICD-01's integers: <code>column</code> from 0, <code>k</code>, <code>level</code> 0 bottom or 1 top, <code>row</code> 0 rear or 1 front; the screen words them, columns from 1) and the <code>cover</code> to lift, chosen by the service. Each answer is <code>POST /attention/{id} {choice}</code>; a jam answer is checked with one touch, a loose-card answer is not (nothing to check).</li>
+  <li>"Two touches disagreed" is the item's <code>detail.cause</code> (<code>height_mismatch</code>); each of the eight causes of ICD-05 3.6 has its own sentence.</li>
   <li>A jam and a loose card open as a full-screen prompt (below) on every screen at once, the machine's included. A suspect pocket waits in the list: the planner already works round it.</li>
   <li>"Disagreed by more than 0.15 mm" is TH-H1 <span class="tag">[assumed, lanes/qa/thresholds.md]</span>; the screen says it in words, the number is in the detail view.</li>
   <li>"Check it" starts a <code>reverify</code>; its time is the service's estimate (about 19 min for 60 cards at 12 s a move <span class="tag">[derived from assumed speeds, STATE_MACHINE.md section 6]</span>, longer at today's 21 s a move).</li>
@@ -531,10 +534,10 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
         <span class="btn s" style="margin-top:6px">One deck… </span>
         <div class="small" style="margin-top:4px">Cards with an unreviewed printing are exported by name only (e.g. 212). Import the file on moxfield.com yourself; the machine never logs in.</div></div>
       <div class="box"><b>Setup</b>
-        <div class="li"><span>Calibrate columns and levels</span><span>›</span></div>
-        <div class="li"><span>Camera focus</span><span>›</span></div>
-        <div class="li"><span>Wall map and pockets</span><span>›</span></div>
-        <div class="li"><span>Machine screen: dim after</span><b>5 min</b></div>
+        <div class="li tap"><span>Calibrate columns and levels</span><span>›</span></div>
+        <div class="li tap"><span>Camera focus</span><span>›</span></div>
+        <div class="li tap"><span>Wall map and pockets</span><span>›</span></div>
+        <div class="li tap"><span>Machine screen: dim after</span><b>5 min</b></div>
         <div class="li"><span>Software version</span><span class="small">e.g. 0.1.0 · card data e.g. 2026-12</span></div></div>
     </div>
     <div class="tabs"><span>Home</span><span>Add</span><span>Search</span><span>Retrieve</span><span class="on">More</span></div>
@@ -543,7 +546,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev panel"><div class="cap">Machine · More menu</div><div class="frame">
     <div class="bar">More</div>
     <div class="scr">
-      <div class="box"><div class="li"><span>Decks and missing cards</span><span>›</span></div><div class="li"><span>Review</span><span>e.g. 212 ›</span></div><div class="li"><span>Needs attention</span><span>0 ›</span></div><div class="li"><span>Calibrate (first-time setup)</span><span>›</span></div><div class="li"><span>Wall map and pockets</span><span>›</span></div></div>
+      <div class="box"><div class="li tap"><span>Decks and missing cards</span><span>›</span></div><div class="li tap"><span>Review</span><span>e.g. 212 ›</span></div><div class="li tap"><span>Needs attention</span><span>0 ›</span></div><div class="li tap"><span>Calibrate (first-time setup)</span><span>›</span></div><div class="li tap"><span>Wall map and pockets</span><span>›</span></div></div>
       <div class="box" style="display:flex;gap:12px;align-items:center"><div class="qr"></div><div><b>Phone</b><br><span class="small">Scan to open this app on your phone: paste decklists, review, export.</span></div></div>
       <div class="small">Export is on the phone only: a file has nowhere to go on this screen.</div>
     </div>
@@ -565,7 +568,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev panel"><div class="cap">1 · What and where</div><div class="frame">
     <div class="bar">Card stuck <span class="st w">Paused</span></div>
     <div class="scr">
-      <div class="box w"><b>A card is stuck in a pocket opening.</b><br>Top level · column 5 · back row</div>
+      <div class="box w"><b>A card is stuck in a pocket opening.</b><br>Top level · column 2 · right-hand pocket · back row</div>
       <div class="wall"><i></i><i></i><i></i><i></i><i class="s hl">!</i><i></i><i class="t">F</i><i class="t">R</i><i class="t">X</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="box"><b>1</b> Lift the <b>lid over column 2</b> (the middle one) straight up. It is held by magnets. The machine has stopped and will not move while it is off.</div>
       <div class="box"><b>2</b> Either push the card flat onto the pile, or take it out.</div>
@@ -578,7 +581,8 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
       <div class="box">What did you do with the card?</div>
       <span class="btn d">Pushed it onto the pile</span>
       <span class="btn d">Took it out</span>
-      <div class="box w">Put the lid back first. The buttons work once every cover is on.</div>
+      <div class="box w">Put the lid back first. The buttons work once the machine sees every cover on.</div>
+      <div class="box small"><b>If it is on and this stays:</b> "Still open. Check that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before."</div>
     </div></div></div>
   <div class="dev panel"><div class="cap">3 · Answered, checking</div><div class="frame">
     <div class="bar">Card stuck <span class="st">Checking</span></div>
@@ -592,7 +596,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
   <div class="dev phone"><div class="cap">Phone · bottom-level jam</div><div class="frame">
     <div class="bar">Card stuck <span class="st w">Paused</span></div>
     <div class="scr">
-      <div class="box w"><b>A card is stuck in a pocket opening.</b><br>Bottom level · column 8 · front row</div>
+      <div class="box w"><b>A card is stuck in a pocket opening.</b><br>Bottom level · column 3 · right-hand pocket · front row</div>
       <div class="box"><b>1</b> Turn the machine or pull it forward so you can reach behind it.</div>
       <div class="box"><b>2</b> Lift off the <b>back cover behind column 3</b> (the right-hand one).</div>
       <div class="box"><b>3</b> Reach in over the pocket walls (a front-row card is about 15 cm in), push the card onto the pile or take it out.</div>
@@ -604,6 +608,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 <li>Choices are <code>pushed_in</code> and <code>taken_out</code> (ICD-04). Pushed in: the pending move is logged. Taken out: a catalogued card gets a <code>correction</code> to outside (<code>removed_by_hand</code>). Then one touch; if it disagrees the pocket stays suspect and so does the source (<code>STATE_MACHINE.md</code> section 5).</li>
 <li><b>Top level: the lid; bottom level: a back cover</b> (ADR-0018). The service names the cover in the prompt's <code>cover</code> field (<code>{kind, column}</code>, ICD-04 section 2b): one lid and one back cover per bin column (ADR-0027). The screen counts columns from 1 at the tower and, at three columns, also says left, middle or right. Reach from the back: 54 mm to a back-row card's edge, 151 mm to a front-row card's <span class="tag">[derived, ADR-0018]</span>.</li>
 <li><b>The answer buttons wait for the cover loop to close</b> (<code>/status</code> <code>covers.closed</code>); an early answer gets <code>409 cover_open</code> (ICD-04). While the service does not read the loop, <code>covers.closed</code> is <code>null</code>, the buttons are live and step 2 is skipped.</li>
+<li><b>The loop is not only the covers</b>: it runs through every lid and back cover, every column joint and the end cap on one pair of wires, so it also opens for a joint pulled apart, the cap off or a broken wire, and cannot say which (ICD-02 section 6). So when the person says the cover is back and the loop stays open, the prompt says "Still open" and names the joints and the end cap (ICD-04 section 2a). The same line follows every "put it back" step: jam, loose card, cover lifted, add a column.</li>
 <li>The prompt survives a restart: after power returns the machine homes and shows the same prompt (<code>RECOVER → JAMMED</code>).</li>
 </ul></div>
 
@@ -665,7 +670,7 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
 </div>
 <div class="notes"><ul>
 <li><code>TRAY_OPEN</code> refuses cycles until all three trays are seated; a tray that did not latch reads open from its switch (<code>STATE_MACHINE.md</code> section 4). Seated means within 0.7 mm <span class="tag">[assumed, ADR-0015]</span>.</li>
-<li>A tray opened while a card is held over it: the head holds with the pump on and asks; no time limit in the MVP (<code>STATE_MACHINE.md</code> section 5).</li>
+<li>A tray opened while a card is held over it: the head holds with the pump on and asks; no time limit in the MVP (<code>STATE_MACHINE.md</code> section 4, "Specified here but not in the model").</li>
 <li><b>Partly emptied retrieved tray</b>: height cannot say which cards were taken, so the app asks for all or none (judgment call in the finding). "All back" re-files nothing: the cards stay delivered and the tray is simply full again. The prompt is the attention kind <code>retrieved_tray_not_empty</code>, choices <code>took_all</code> / <code>put_back</code>; a card held over an open tray is the kind <code>tray_open</code>, which closing the tray answers (ICD-04 section 2b).</li>
 </ul></div>
 
@@ -680,11 +685,11 @@ visual design. Task T-0076; finding <code>lanes/app/findings/T-0076.md</code>.</
       <div class="box" style="margin-top:16px"><b>Once it's on:</b> did you move, add or take out any card?</div>
       <span class="btn">No, nothing</span>
       <span class="btn s">Yes, I touched some cards</span>
-      <div class="small">Either way the machine touches every pocket under the lifted cover before trusting them. "Yes" also marks them for a check.</div>
+      <div class="small">Either way the machine touches every pocket that holds cards before trusting them: it cannot tell which cover was lifted. "Yes" also marks them for a check.</div>
     </div></div></div>
 </div>
 <div class="notes"><ul>
-<li>The attention kind <code>cover_open</code>, choices <code>nothing_moved</code> / <code>cards_touched</code> (ICD-04 section 2b). It needs the service to read the cover loop (<code>elec</code>, <code>fw</code>) and a new row in <code>STATE_MACHINE.md</code> ("cover opened"). Drawn so the flow can be judged; not yet buildable.</li>
+<li>The attention kind <code>cover_open</code>, choices <code>nothing_moved</code> / <code>cards_touched</code>, detail <code>{opened_at}</code> (ICD-04 section 2b). The loop is one input, so the service cannot say which cover came off (nor whether it was a cover at all: 2a); it touches every storage pocket holding cards <span class="tag">[assumed: T-0219, judgment call]</span>. It needs the service to read the cover loop (<code>elec</code>, <code>fw</code>) and a new row in <code>STATE_MACHINE.md</code> ("cover opened"). Drawn so the flow can be judged; not yet buildable.</li>
 </ul></div>
 
 <!-- ================================================================================= STATES -->
