@@ -3,7 +3,7 @@ id: T-0234
 title: Add the cover loop to the bench test and correct the lift speed on the pick-rig page
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -24,12 +24,12 @@ Two merged tasks left the bench pages behind: T-0178 chose the cover sensor (a r
 
 ## Acceptance criteria
 
-- [ ] A bench page has a cover-loop part: each cover lifted and seated, the gap at which the loop opens and closes measured, the loop's resistance with every joint mated; with a threshold row in `thresholds.md` `[assumed]`
-- [ ] B-002 says 18 mm/s wherever the lift's first homing approach is named, and has a line for touch repeatability on a sloped floor against 0.050 mm sd
-- [ ] Both pages keep `Status: requested`; nothing is shown as awaiting approval; any part the new steps need that is not in the register is named for bom in the finding
-- [ ] `python3 meta/board.py validate`, `python3 lanes/qa/release_checks.py` and `simulation/e2e` `test_thresholds.py` pass
-- [ ] Every number that matters carries an evidence tag in one of the allowed forms
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] A bench page has a cover-loop part: each cover lifted and seated, the gap at which the loop opens and closes measured, the loop's resistance with every joint mated; with a threshold row in `thresholds.md` `[assumed]`
+- [x] B-002 says 18 mm/s wherever the lift's first homing approach is named, and has a line for touch repeatability on a sloped floor against 0.050 mm sd
+- [x] Both pages keep `Status: requested`; nothing is shown as awaiting approval; any part the new steps need that is not in the register is named for bom in the finding
+- [x] `python3 meta/board.py validate`, `python3 lanes/qa/release_checks.py` and `simulation/e2e` `test_thresholds.py` pass
+- [x] Every number that matters carries an evidence tag in one of the allowed forms
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

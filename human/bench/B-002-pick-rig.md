@@ -219,11 +219,10 @@ Added by T-0234 (finding T-0228; ADR-0016 D4):
     beep stops; read (L). Three times; write down each. (c) Open the jaws until the moving jaw just touches the tip
     with the lever free; read (F). OP is L − C + 5.0 mm (the lever face is 5.0 mm over the holes' line `[verified:
     same datasheet, in finding T-0228]`), so OP ≥ 5.9 means L − C ≥ 0.9 mm. Fit the switch with the **highest** OP as
-    the lift's home switch in stage 2. If none reaches
-    5.9 mm, fit the highest anyway (the rig's flat stop has room for it), write it down in Results, and stop before
+    the lift's home switch in stage 2. If none reaches 5.9 mm, fit the highest anyway (the rig's flat stop has room for it), write it down in Results, and stop before
     any bin is printed for the wall: `mech` and `fw` then choose between another switch and a lower band.
 42. **The home lever rides a seam** (finding T-0228). On the machine, the home switch's lever is pressed up against
-    the bins' undersides at travel height, up to 3.1 mm, never as far as its trip, and drags along them as the cart
+    the bins' undersides at travel height, up to 3.1 mm `[derived from verified: finding T-0228]`, never as far as its trip, and drags along them as the cart
     moves, across the seam between two bins. The maker gives the lever's figures for a push along its normal
     direction only, so a sideways ride is for the bench. Take the switch step 41 chose. Stand it on the table, lever
     up, between two stacks of cards; lay the ride strip's two bars end to end across the stacks, lead-ins facing each
