@@ -15,24 +15,24 @@
 
 | Kind of line | Lines | Parts total |
 | --- | --- | --- |
-| Machine: in the finished machine (most also serve a bench test first) | 75 | $1,224.12 |
+| Machine: in the finished machine (most also serve a bench test first) | 76 | $1,246.06 |
 | Bench only: used by a bench test or as a tool, not in the machine | 1 | $8.69 |
 | Alternates the bench chooses between (ADR-0023 decision 7.4) | 2 | $52.20 |
 | Only if you do not own one | 1 | $5.86 |
 | Optional | 8 | $141.70 |
-| **Everything in this order** | **87** | **$1,432.57** `[derived: build_bom.py, the sum of the lines below]` |
-| Shipping | 30 sellers, 2 of them free at these carts (SparkFun, Zoro) | about $280.00 `[assumed: $10.00 a paid parcel]` |
+| **Everything in this order** | **88** | **$1,454.51** `[derived: build_bom.py, the sum of the lines below]` |
+| Shipping | 31 sellers, 2 of them free at these carts (SparkFun, Zoro) | about $290.00 `[assumed: $10.00 a paid parcel]` |
 | Sales tax | | not included |
 | Already yours, not bought | 3 | $103.45 if bought |
 | Not priced yet | 3 | not in any total |
 
-The machine total the register prints (`use` machine, including the cord and wire set) is **$1,229.98** over 76 rows `[derived: build_bom.py]`.
+The machine total the register prints (`use` machine, including the cord and wire set) is **$1,251.92** over 77 rows `[derived: build_bom.py]`.
 
 ## The bench subset: what to order alone to run B-001 and B-002 first
 
 ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lines are that order and nothing else changes. They are marked **⚑** in the tables below. Most of them also go into the machine afterwards.
 
-**40 lines, $737.37, from 19 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-002, F-003, F-004, F-005, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-043, S-049, S-050, S-056, S-078, S-079.
+**41 lines, $759.31, from 20 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-002, F-003, F-004, F-005, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-043, S-049, S-050, S-056, S-078, S-079, S-081.
 
 ## How to read a line
 
@@ -197,6 +197,12 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-057 | [DC-DC converter 24 V to 5 V, Mean Well DDR-15G-5](https://www.trcelectronics.com/products/mean-well-ddr-15g-5) | DDR-15G-5 | 1 | $26.27 | $26.27 | 2026-12-09 | machine | — | 1 used; none spare ($26.27) | B-001 |
 
+### U.S. Plastic — $21.94, 1 line
+
+| ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg cardboard …](https://www.usplastic.com/catalog/item.aspx?itemid=151741) | 86929 (PolyTerra Fossil Gray, 1.75 mm) | 1 | $21.94 | $21.94 | 2026-12-11 | machine | ⚑ B-001 | one 1 kg spool for at most about 300 g printed (687 cm3 solid at fill 0.35 [assumed]; 851 g if solid): the rest is the spare | — |
+
 ### Pololu — $21.65, 2 lines
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
@@ -305,6 +311,7 @@ Re-read for stock or lead time whatever its date:
 - **S-077**: the page shows no stock count, only 'InStock' in its data
 - **S-078**: no stock wording on Zoro's page, and 'linear' is not stated: B-001 A11 shows it
 - **S-079**: '338 ship on Dec. 28' on 2026-12-11: not in stock that day
+- **S-081**: U.S. Plastic is a seller with this one line: if T-0214 consolidates sellers, Zoro's Creality matte grey (the substitute, $31.69) keeps it in the Zoro cart
 
 ## Not priced yet (decided, no row)
 
@@ -313,7 +320,7 @@ Each becomes a line of this page when a price is read on a seller's page; none i
 | What | Quantity | Why no row | Who closes it |
 | --- | --- | --- | --- |
 | Cord grommet, tower base left wall (T-0089) | 1 | cad's hole is an 8 x 6 mm slot; the grommets read on 2026-12-10 fit a round 1/4 in hole (Quickcable 120126-2010 at Zoro, $2.55 a 10 pack, sold in fours; Sailrite 126959, $1.70 a 5 pack, 'Available: 111'); cad to make the hole round, then bom | cad, then bom |
-| PLA filament | under 5.6 kg if solid; a slicer gives the real mass | quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09) | cad (slicer), then bom |
+| PLA filament other than the grey (S-081 is the matte mid-grey spool) | under 5.6 kg if solid; a slicer gives the real mass | quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09) | cad (slicer), then bom |
 | PETG filament, one 1 kg spool (the board tray, 16.6 cm3, T-0183; the reach motor mount, about 2 cm3, T-0203; RK-11) | 1 | no price read: Bambu Lab's US store showed PETG HF 'Sold Out' and its PETG Basic price split across page elements (CI, 2026-12-11); MatterHackers' Bambu PETG pages render no price to a reader | bom, with the slicer run |
 
 ## Decided not to buy
