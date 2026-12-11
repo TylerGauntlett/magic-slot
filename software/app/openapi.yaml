@@ -1,0 +1,802 @@
+# ICD-04, the service API between the web app and the service on the Pi, machine-readable (T-0219).
+#
+# The same contract as docs/interfaces/ICD-04-service-api.md, which is the one people read. Edit both together:
+# software/app/test_icd04_openapi.py fails CI when an endpoint, a query parameter, a field, an error code, an
+# endpoint's errors or an enumerated value is in one and not the other, or when one field name has two JSON types.
+# No route exists yet (ICD-04 is Draft): every name here is [assumed] until the app shell is built against it.
+#
+# Conventions of this file:
+# - Every object of the ICD is a schema under components/schemas with the same name.
+# - Each operation lists the ICD's error codes it may answer in `x-errors`; `x-error-codes` maps each code to its
+#   HTTP status, and every status an operation's codes use is in its `responses` with the `Error` body.
+openapi: 3.1.0
+info:
+  title: Card Catalog service API (ICD-04)
+  version: 0.1.0-draft
+  description: >-
+    JSON over HTTP on the home network, served by the Raspberry Pi with the app. Two clients at once: a phone or
+    laptop, and the machine's own touch screen. No accounts; not reachable from outside the home (ADR-0011).
+servers:
+  - url: /api/v1
+paths:
+  /status:
+    get:
+      operationId: getStatus
+      summary: The machine's state (ICD-04 section 2a)
+      x-errors: []
+      responses:
+        "200":
+          description: The machine's state
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Status"}
+  /events:
+    get:
+      operationId: getEvents
+      summary: Server-sent events (status, job_progress, attention, review)
+      x-errors: []
+      responses:
+        "200":
+          description: One event per change; the event name says which object its data is
+          content:
+            text/event-stream:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Status"
+                  - $ref: "#/components/schemas/Job"
+                  - $ref: "#/components/schemas/AttentionItem"
+                  - $ref: "#/components/schemas/ReviewCount"
+  /stop:
+    post:
+      operationId: stopNow
+      summary: Stop now (the firmware's stop; always accepted)
+      x-errors: []
+      responses:
+        "202":
+          description: Sent; the machine ends in fault with cause stopped
+  /jobs:
+    post:
+      operationId: startJob
+      summary: Start a job (ICD-04 section 2.1)
+      x-errors: [invalid, busy, tray_open, cover_open, needs_attention, machine_fault, wall_changing, wall_full,
+                 reject_tray_full, retrieved_tray_full]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/JobRequest"}
+      responses:
+        "201":
+          description: Started
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/JobCreated"}
+        "400": {$ref: "#/components/responses/Error"}
+        "409": {$ref: "#/components/responses/Error"}
+    get:
+      operationId: listJobs
+      summary: The most recent jobs, newest first
+      x-errors: [invalid]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+      responses:
+        "200":
+          description: Jobs
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/JobList"}
+        "400": {$ref: "#/components/responses/Error"}
+  /jobs/estimate:
+    post:
+      operationId: estimateJob
+      summary: What a retrieval would do; moves nothing
+      x-errors: [invalid]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/JobRequest"}
+      responses:
+        "200":
+          description: The estimate
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Estimate"}
+        "400": {$ref: "#/components/responses/Error"}
+  /jobs/{job_id}:
+    parameters:
+      - {name: job_id, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: getJob
+      summary: One job, running or ended (ICD-04 section 2d)
+      x-errors: [not_found]
+      responses:
+        "200":
+          description: The job
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Job"}
+        "404": {$ref: "#/components/responses/Error"}
+  /jobs/{job_id}/cancel:
+    parameters:
+      - {name: job_id, in: path, required: true, schema: {type: string}}
+    post:
+      operationId: cancelJob
+      summary: Stop after this card
+      x-errors: [not_found]
+      responses:
+        "202":
+          description: The job, which ends cancelled after the current card
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Job"}
+        "404": {$ref: "#/components/responses/Error"}
+  /cards:
+    get:
+      operationId: searchCards
+      summary: One row per printing owned
+      x-errors: [invalid]
+      parameters:
+        - {name: q, in: query, required: true, schema: {type: string, minLength: 1}}
+      responses:
+        "200":
+          description: Rows
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SearchResult"}
+        "400": {$ref: "#/components/responses/Error"}
+  /printings/{scryfall_id}/copies:
+    parameters:
+      - {name: scryfall_id, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: listCopies
+      summary: Every copy of one printing
+      x-errors: [not_found]
+      responses:
+        "200":
+          description: Copies
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CopyList"}
+        "404": {$ref: "#/components/responses/Error"}
+  /cards/{card_id}/identity:
+    parameters:
+      - {name: card_id, in: path, required: true, schema: {type: integer}}
+    post:
+      operationId: correctCard
+      summary: Correct a card (R4); appends a user row to ident_log
+      x-errors: [not_found, invalid]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/IdentityRequest"}
+      responses:
+        "200":
+          description: The card's new identity
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Identity"}
+        "400": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+  /cards/{card_id}/write_off:
+    parameters:
+      - {name: card_id, in: path, required: true, schema: {type: integer}}
+    post:
+      operationId: writeOffCard
+      summary: Write off a missing or checked-out card
+      x-errors: [not_found, invalid]
+      responses:
+        "200":
+          description: Written off
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/WriteOff"}
+        "400": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+  /decks:
+    get:
+      operationId: listDecks
+      summary: Decks with their checked-out cards, and the missing cards
+      x-errors: []
+      responses:
+        "200":
+          description: Decks
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/DeckList"}
+  /decks/{deck_id}:
+    parameters:
+      - {name: deck_id, in: path, required: true, schema: {type: integer}}
+    get:
+      operationId: getDeck
+      summary: One deck and its copies
+      x-errors: [not_found]
+      responses:
+        "200":
+          description: The deck
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Deck"}
+        "404": {$ref: "#/components/responses/Error"}
+  /review:
+    get:
+      operationId: getReview
+      summary: The review queue
+      x-errors: [invalid]
+      parameters:
+        - {name: outcome, in: query, required: false, schema: {type: string, enum: [name_only, none]}}
+        - {name: candidates, in: query, required: false, schema: {type: integer, enum: [2]}}
+      responses:
+        "200":
+          description: The queue
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ReviewQueue"}
+        "400": {$ref: "#/components/responses/Error"}
+    post:
+      operationId: confirmReview
+      summary: Bulk confirm, in one transaction
+      x-errors: [invalid, not_found]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReviewAnswers"}
+      responses:
+        "200":
+          description: The queue's new count
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ReviewCount"}
+        "400": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+  /attention:
+    get:
+      operationId: listAttention
+      summary: Open prompts (ICD-04 section 2b)
+      x-errors: []
+      responses:
+        "200":
+          description: Open items
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AttentionList"}
+  /attention/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    post:
+      operationId: answerAttention
+      summary: Answer a prompt
+      x-errors: [not_found, invalid, cover_open, busy]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Answer"}
+      responses:
+        "202":
+          description: The item, closed or kept open while its check runs
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AttentionItem"}
+        "400": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+        "409": {$ref: "#/components/responses/Error"}
+  /pockets/{pocket_id}/suspect:
+    parameters:
+      - {name: pocket_id, in: path, required: true, schema: {type: integer}}
+    post:
+      operationId: markPocketSuspect
+      summary: A person says a pocket was disturbed
+      x-errors: [not_found, invalid]
+      responses:
+        "200":
+          description: The pocket, now suspect
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PocketRow"}
+        "400": {$ref: "#/components/responses/Error"}
+        "404": {$ref: "#/components/responses/Error"}
+  /pockets:
+    get:
+      operationId: listPockets
+      summary: Every pocket, for the wall map
+      x-errors: []
+      responses:
+        "200":
+          description: Pockets
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PocketList"}
+  /export/moxfield.csv:
+    get:
+      operationId: exportMoxfield
+      summary: The collection, or one deck, as a Moxfield CSV
+      x-errors: [not_found]
+      parameters:
+        - {name: deck_id, in: query, required: false, schema: {type: integer}}
+      responses:
+        "200":
+          description: A file
+          content:
+            text/csv:
+              schema: {type: string}
+        "404": {$ref: "#/components/responses/Error"}
+  /export/decklist.txt:
+    get:
+      operationId: exportDecklist
+      summary: The collection, or one deck, as a plain decklist
+      x-errors: [not_found]
+      parameters:
+        - {name: deck_id, in: query, required: false, schema: {type: integer}}
+      responses:
+        "200":
+          description: A file
+          content:
+            text/plain:
+              schema: {type: string}
+        "404": {$ref: "#/components/responses/Error"}
+  /settings:
+    get:
+      operationId: getSettings
+      summary: The machine screen's one setting
+      x-errors: []
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Settings"}
+    put:
+      operationId: putSettings
+      summary: Set it
+      x-errors: [invalid]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Settings"}
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Settings"}
+        "400": {$ref: "#/components/responses/Error"}
+
+components:
+  x-error-codes:
+    invalid: 400
+    not_found: 404
+    busy: 409
+    tray_open: 409
+    cover_open: 409
+    needs_attention: 409
+    machine_fault: 409
+    wall_full: 409
+    wall_changing: 409
+    reject_tray_full: 409
+    retrieved_tray_full: 409
+  responses:
+    Error:
+      description: Refused; `error` is one of x-error-codes
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Error"}
+  schemas:
+    FaultCause:
+      type: string
+      enum: [switch_failed, home_failed, recovery_failed, link_lost, sensor_failed, cancelled, stopped, shutdown,
+             wall_count]
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          enum: [invalid, not_found, busy, tray_open, cover_open, needs_attention, machine_fault, wall_full,
+                 wall_changing, reject_tray_full, retrieved_tray_full]
+        message: {type: string, description: For a person}
+        detail: {type: object, additionalProperties: true}
+
+    # ---- section 2a ------------------------------------------------------------------------------------------
+    Status:
+      type: object
+      required: [state, counts, trays, covers, pockets, wall, screen_dim_after_s, version]
+      properties:
+        state: {type: string, enum: [starting, idle, running, waiting_for_person, tray_open, fault]}
+        fault_cause: {$ref: "#/components/schemas/FaultCause"}
+        job:
+          oneOf: [{$ref: "#/components/schemas/Job"}, {type: "null"}]
+        last_job:
+          oneOf:
+            - type: object
+              properties:
+                job_id: {type: string}
+                kind: {type: string}
+                state: {type: string}
+                ended_at: {type: string, format: date-time}
+            - {type: "null"}
+        counts:
+          type: object
+          properties:
+            stored: {type: integer}
+            checked_out: {type: integer}
+            missing: {type: integer}
+            review: {type: integer}
+            attention: {type: integer}
+        trays:
+          type: array
+          items: {$ref: "#/components/schemas/Tray"}
+        covers:
+          type: object
+          properties:
+            closed: {type: [boolean, "null"], description: "null until the service reads the cover loop"}
+            opened_at: {type: string, format: date-time}
+        pockets:
+          type: object
+          properties:
+            storage: {type: integer}
+            suspect: {type: integer}
+        wall: {$ref: "#/components/schemas/Wall"}
+        screen_dim_after_s: {type: integer}
+        version:
+          type: object
+          properties:
+            service: {type: string}
+            app: {type: string}
+            index: {type: string}
+    Tray:
+      type: object
+      properties:
+        tray: {type: string, enum: [feed, retrieved, reject]}
+        pocket_id: {type: integer}
+        seated: {type: boolean}
+        cards_estimate: {type: [integer, "null"]}
+        full: {type: boolean}
+        state: {type: string, enum: [empty, holding, ready_to_empty, open]}
+    Wall:
+      type: object
+      properties:
+        columns: {type: integer, minimum: 2, maximum: 4}
+        counted: {type: boolean}
+        travel_mm: {type: [number, "null"]}
+        column_states:
+          type: array
+          items:
+            type: object
+            properties:
+              column: {type: integer}
+              state: {type: string, enum: [ready, uncalibrated, absent]}
+              storage_pockets: {type: integer}
+              capacity: {type: integer, description: "this column's cards at pocket.capacity each"}
+              cards: {type: integer}
+        capacity:
+          type: object
+          properties:
+            storage_pockets: {type: integer}
+            cards: {type: integer}
+            planned: {type: integer}
+            filed: {type: integer}
+            free: {type: integer}
+        not_connected: {type: integer}
+        ask_which:
+          type: array
+          items: {type: integer}
+
+    # ---- section 2b ------------------------------------------------------------------------------------------
+    AttentionItem:
+      type: object
+      required: [id, kind, opened_at, choices, detail]
+      properties:
+        id: {type: string}
+        kind:
+          type: string
+          enum: [jam, loose_card, suspect_pocket, tray_open, retrieved_tray_not_empty, cover_open, add_column,
+                 column_missing, fault]
+        opened_at: {type: string, format: date-time}
+        closed_at: {type: string, format: date-time}
+        job_id: {type: string}
+        where: {$ref: "#/components/schemas/Where"}
+        cover: {$ref: "#/components/schemas/Cover"}
+        choices:
+          type: array
+          items:
+            type: string
+            enum: [pushed_in, taken_out, looked, pocket_is_right, reverify, took_all, put_back, nothing_moved,
+                   cards_touched, gone, taken, fault_cleared]
+        detail: {$ref: "#/components/schemas/AttentionDetail"}
+    Where:
+      type: object
+      description: ICD-01 section 2's integers
+      properties:
+        pocket_id: {type: integer}
+        column: {type: integer}
+        k: {type: integer, minimum: 0, maximum: 2}
+        level: {type: integer, minimum: 0, maximum: 1, description: "0 bottom, 1 top"}
+        row: {type: integer, minimum: 0, maximum: 1, description: "0 rear, 1 front"}
+        near: {type: boolean}
+    Cover:
+      type: object
+      properties:
+        kind: {type: string, enum: [lid, back]}
+        column: {type: integer}
+    AttentionDetail:
+      type: object
+      description: The fields of ICD-04 section 2b's last column; an item carries only its own kind's
+      properties:
+        card: {type: integer, description: card_id}
+        cause: {type: string}
+        cards: {type: integer}
+        reverify_seconds: {type: number}
+        tray: {type: string, enum: [feed, retrieved, reject]}
+        holding_card: {type: boolean}
+        cards_estimate: {type: [integer, "null"]}
+        job_id: {type: string}
+        opened_at: {type: string, format: date-time}
+        steps:
+          type: array
+          items: {type: string, enum: [cap, base, bins, frame, lid]}
+        absent:
+          type: array
+          items: {type: integer}
+        ask_which:
+          type: array
+          items: {type: integer}
+        card_held: {type: boolean}
+        sensor: {type: string, enum: [vacuum, camera, tray_switch]}
+
+    # ---- section 2d ------------------------------------------------------------------------------------------
+    Job:
+      type: object
+      required: [job_id, kind, state, started_at, done, results]
+      properties:
+        job_id: {type: string}
+        kind:
+          type: string
+          enum: [intake, retrieve, calibrate, add_column, check_columns, empty_column, reverify, resolve]
+        state: {type: string, enum: [running, waiting_for_person, finished, cancelled, failed]}
+        started_at: {type: string, format: date-time}
+        ended_at: {type: string, format: date-time}
+        done: {type: integer}
+        total: {type: [integer, "null"]}
+        seconds_left: {type: number}
+        feed_estimate: {type: [integer, "null"]}
+        results:
+          type: array
+          items: {$ref: "#/components/schemas/JobResult"}
+        stopped_because:
+          type: string
+          enum: [input_empty, delivered, cancelled, stopped, wall_full, column, reject_tray_full,
+                 retrieved_tray_full, fault, unavailable]
+        fault_cause: {$ref: "#/components/schemas/FaultCause"}
+    JobResult:
+      type: object
+      properties:
+        card_id: {type: integer}
+        scryfall_id: {type: string}
+        outcome:
+          type: string
+          enum: [exact, name_only, none, delivered, already_on_tray, unavailable]
+        placed: {type: string, enum: [pocket, reject_tray]}
+        pocket_id: {type: integer}
+        column: {type: integer}
+        state: {type: string}
+
+    # ---- section 2.1 -----------------------------------------------------------------------------------------
+    JobRequest:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string, enum: [intake, retrieve, calibrate, add_column, check_columns, empty_column]}
+        wanted:
+          type: array
+          items:
+            type: object
+            required: [count]
+            properties:
+              scryfall_id: {type: string}
+              name: {type: string}
+              count: {type: integer, minimum: 1}
+        decklist: {type: string}
+        deck_name: {type: string}
+        what: {type: string, enum: [columns, levels, camera_focus]}
+        column: {type: integer, minimum: 2}
+    JobCreated:
+      type: object
+      properties:
+        job_id: {type: string}
+    JobList:
+      type: object
+      properties:
+        jobs:
+          type: array
+          items: {$ref: "#/components/schemas/Job"}
+    Estimate:
+      type: object
+      properties:
+        cards: {type: integer}
+        moves: {type: integer}
+        seconds: {type: number}
+        unavailable:
+          type: array
+          items: {$ref: "#/components/schemas/Unavailable"}
+        not_owned:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              count: {type: integer}
+        already_on_tray:
+          type: array
+          items:
+            type: object
+            properties:
+              card_id: {type: integer}
+              scryfall_id: {type: string}
+    Unavailable:
+      type: object
+      properties:
+        scryfall_id: {type: string}
+        name: {type: string}
+        count: {type: integer}
+        reason: {type: string, enum: [checked_out, missing, not_retrievable, not_connected]}
+        check_seconds: {type: number}
+    SearchResult:
+      type: object
+      properties:
+        rows:
+          type: array
+          items: {$ref: "#/components/schemas/SearchRow"}
+    SearchRow:
+      type: object
+      properties:
+        scryfall_id: {type: string}
+        name: {type: string}
+        set: {type: string}
+        collector_number: {type: string}
+        in_machine: {type: integer}
+        checked_out: {type: integer}
+        missing: {type: integer}
+        not_retrievable: {type: integer}
+        not_connected: {type: integer}
+        printing_sure: {type: boolean}
+        printings_possible: {type: integer}
+    CopyList:
+      type: object
+      properties:
+        copies:
+          type: array
+          items: {$ref: "#/components/schemas/Copy"}
+    Copy:
+      type: object
+      properties:
+        card_id: {type: integer}
+        place: {type: string, enum: [pocket, checked_out, missing, retrieved_tray]}
+        pocket_id: {type: integer}
+        deck_id: {type: integer}
+        outcome: {type: string}
+        photo_url: {type: string}
+    IdentityRequest:
+      type: object
+      required: [scryfall_id]
+      properties:
+        scryfall_id: {type: string}
+    Identity:
+      type: object
+      properties:
+        card_id: {type: integer}
+        scryfall_id: {type: string}
+        name: {type: string}
+        printing_sure: {type: boolean}
+        source: {type: string}
+    WriteOff:
+      type: object
+      properties:
+        card_id: {type: integer}
+        written_off_at: {type: string, format: date-time}
+    DeckList:
+      type: object
+      properties:
+        decks:
+          type: array
+          items: {$ref: "#/components/schemas/DeckSummary"}
+        missing_cards:
+          type: array
+          items: {$ref: "#/components/schemas/MissingCard"}
+    DeckSummary:
+      type: object
+      properties:
+        deck_id: {type: [integer, "null"], description: "null for cards checked out with no deck"}
+        name: {type: string}
+        cards: {type: integer}
+        out_since: {type: string, format: date-time}
+    Deck:
+      type: object
+      properties:
+        deck_id: {type: integer}
+        name: {type: string}
+        out_since: {type: string, format: date-time}
+        copies:
+          type: array
+          items: {$ref: "#/components/schemas/Copy"}
+    MissingCard:
+      type: object
+      properties:
+        card_id: {type: integer}
+        scryfall_id: {type: string}
+        name: {type: string}
+        last_pocket: {type: integer}
+        lost_at: {type: string, format: date-time}
+    ReviewQueue:
+      type: object
+      properties:
+        count: {type: integer}
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/ReviewItem"}
+    ReviewItem:
+      type: object
+      properties:
+        card_id: {type: integer}
+        photo_url: {type: string}
+        outcome: {type: string, enum: [name_only, none]}
+        reason: {type: string}
+        guess: {type: string, description: scryfall_id of the best guess}
+        candidates:
+          type: array
+          items: {type: string}
+    ReviewAnswers:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            type: object
+            properties:
+              card_id: {type: integer}
+              scryfall_id: {type: string}
+    ReviewCount:
+      type: object
+      properties:
+        count: {type: integer}
+    AttentionList:
+      type: object
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/AttentionItem"}
+    Answer:
+      type: object
+      required: [choice]
+      properties:
+        choice: {type: string}
+        column: {type: integer}
+    PocketList:
+      type: object
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/PocketRow"}
+    PocketRow:
+      type: object
+      properties:
+        pocket_id: {type: integer}
+        role: {type: string, enum: [storage, input, output, reject, scratch]}
+        column: {type: integer}
+        k: {type: integer, minimum: 0, maximum: 2}
+        level: {type: integer, minimum: 0, maximum: 1, description: "0 bottom, 1 top"}
+        row: {type: integer, minimum: 0, maximum: 1, description: "0 rear, 1 front"}
+        count: {type: integer}
+        state: {type: string, enum: [ok, suspect, uncalibrated, absent]}
+        cause: {type: string}
+    Settings:
+      type: object
+      required: [screen_dim_after_s]
+      properties:
+        screen_dim_after_s: {type: integer, minimum: 30, maximum: 3600, default: 300}
