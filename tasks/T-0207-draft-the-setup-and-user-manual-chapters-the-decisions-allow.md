@@ -3,13 +3,13 @@ id: T-0207
 title: Draft the setup and user-manual chapters that the decisions already allow
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0206]
 needs: none
 outputs: [release/guide/SETUP.md, release/guide/USER_MANUAL.md, lanes/docs/findings/T-0207.md]
-claimed_by:
+claimed_by: R-20261211-0758-worker-T-0207
 ---
 
 ## Goal
