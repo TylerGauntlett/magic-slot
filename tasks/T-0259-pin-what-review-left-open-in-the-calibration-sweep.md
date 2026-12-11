@@ -3,13 +3,13 @@ id: T-0259
 title: Pin what review left open in the calibration sweep: the station's 1.0 mm bar and the figures past the limits
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/twin/test_calibration.py, simulation/twin/calibrate.py, lanes/sim/findings/T-0259.md]
-claimed_by:
+claimed_by: R-20261211-0114-worker-T-0259
 ---
 
 ## Goal
