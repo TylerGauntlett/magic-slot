@@ -1944,7 +1944,7 @@ def test_until_a_new_column_is_checked_nothing_is_filed_there():
         raise pickplace.calibration.CalibrationStopped(25, "no land within the reach")
     m.calibrate = stops                                           # the check starts by itself and its calibration stops
     m.count_wall()
-    assert m.trace[-1] == ("WALL", "calibration_stopped", "IDLE") and "pocket 25" in m.wall_status()["calibration_error"]
+    assert m.trace[-1] == ("WALL", "calibration_stopped", "IDLE") and "pocket 25" in m.calibration_error
     assert wall.states(m.db)[2] == "uncalibrated" and 25 in m.unusable
     with pytest.raises(Stop) as stop:
         m.intake(25)

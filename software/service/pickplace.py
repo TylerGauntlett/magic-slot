@@ -180,7 +180,7 @@ class Machine:
         # The wall (ADR-0027, T-0170; section 11). `calibrate(pockets)` is the calibration job (`calibration.py`,
         # T-0226) on the pocket ids whose X, Y and floor must be measured again; a test may hand in its own.
         self.calibrate = calibrate or self._calibrate
-        self.calibration_error: str | None = None                # the last job's stop, for the app: the pocket and why
+        self.calibration_error: str | None = None                # the last job's stop: the pocket and why (ICD-04: open)
         self.wall_known = False                                  # counted since start, the cover loop closing, or a fault
         self.wall_travel: float | None = None                    # MEASURE_WALL's last travel, mm
         self.wall_notice: dict | None = None                     # what the last count changed, for the app (ICD-04 `wall`)
@@ -755,7 +755,6 @@ class Machine:
                 pass
         out = wall.capacity(self.db, self.wall_travel, known)
         out["ask_which"] = wall.ask_which(self.db)               # from the catalog: survives a restart (T-0226)
-        out["calibration_error"] = self.calibration_error
         return out
 
     def tray_opened(self, pocket: int) -> None:
