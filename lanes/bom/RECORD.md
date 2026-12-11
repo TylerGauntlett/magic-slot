@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261210-2348-synth, 2026-12-11).** Merged: T-0204, partly met. **Ten wiring rows added (S-060 to S-069); register 68 rows; O-003 65 lines at 27 sellers; needed lines $1,051.01, everything on the page $1,149.07; the machine $974.72 for 56 priced rows; 12 decided lines unpriced (was 22).** S-058 moved from one Home Depot pack to 30 pieces at Del City; S-051 from 3 to 4; S-035 is bench only. Review confirmed six prices in the CI reader's log and could not check eight read by the session reader alone; S-047 was not re-read; three generated re-read lines are stale (all T-0205). The machine total is past this report's earlier re-approval lines; decision 1 (one order at the order point) stands.
+
 > **Status note (T-0120, 2026-12-09).** **Decision 1 is rewritten: one order, placed by you once, at the order point**
 > (ADR-0023), replacing staged orders. O-001 and O-002 are folded into **O-003, the one order**
 > ([`human/orders/order-03-one-order.md`](../../human/orders/order-03-one-order.md)), which `build_bom.py` generates from
