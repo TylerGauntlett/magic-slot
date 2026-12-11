@@ -70,6 +70,10 @@ PLATE_Y = R.PLATE_Y    # (210, 216) the lift plate (retriever_envelope.py)
 FLAT_SCREWS = [(-6.0, 186.0), (-6.0, 203.0), (12.5, 190.0)]   # 3 x M3 through the flat into the columns (Amendment 3, C2)
 M3_CLEAR, M3_PILOT = 3.4, 2.5   # mm
 PLATE_BOLTS = [(-12.0, -20.0), (20.0, -20.0)]   # (x, z) 2 x M3 through the block into the plate's front face
+M3_HEAD_D, M3_HEAD_H = 5.5, 3.0   # mm ISO 4762 M3 socket head [assumed] standard sizes, not looked up
+BOLT_CBORE = (6.2, 3.5)           # mm counterbore for a plate bolt's head, from the block's front face (y 196): the head's face
+                                  # sits 0.5 mm behind it, so nothing stands forward of y 196, where the bins' backs (y 194) pass
+                                  # as the lift moves (T-0202). The bolt is 3.5 mm shorter than with the head on the face
 TIP_PIN_L = 10.0       # mm tip idler's pin: from the idler's underside to 0.88 under the flat's top [assumed: size not looked up]
 CORNER_PIN_L = 16.0    # mm corner pins: 8 mm in the idler, 8 into the boss [assumed: size not looked up]
 PIN_D = f623zz.BORE    # 3.0
@@ -135,7 +139,17 @@ def root_block():
         blk -= Pos(x, y, UNDER_FLAT - 8.0) * Cylinder(M3_PILOT / 2, 8.01, align=_C)
     for x, z in PLATE_BOLTS:
         blk -= Pos(x, (ROOT_Y_FRONT + PLATE_Y[0]) / 2, z) * (Rot(90, 0, 0) * Cylinder(M3_CLEAR / 2, PLATE_Y[0] - ROOT_Y_FRONT + 0.02))
+        blk -= Pos(x, ROOT_Y_FRONT - 0.01, z) * (Rot(-90, 0, 0) * Cylinder(BOLT_CBORE[0] / 2, BOLT_CBORE[1] + 0.01, align=_C))
     return blk
+
+
+def plate_bolt_heads():
+    """The two M3 heads on their counterbores' floors (block frame, z from b): what check() keeps out of the bins' plane."""
+    heads = None
+    for x, z in PLATE_BOLTS:
+        h = Pos(x, ROOT_Y_FRONT + BOLT_CBORE[1] - M3_HEAD_H, z) * (Rot(-90, 0, 0) * Cylinder(M3_HEAD_D / 2, M3_HEAD_H, align=_C))
+        heads = h if heads is None else heads + h
+    return heads
 
 
 # The Z home switch's cradle (ADR-0020; placed by section_check.py part 14, T-0165; drawn by T-0182). The switch lies on its
@@ -319,6 +333,16 @@ def check(eps=0.01):
     out["z_home_heads_to_flat_and_tube_mm"] = [round(-FLAT_W / 2 - head_x, 2), round(-(S.BEND_R["y"] + S.TUBE_OD / 2) - head_x, 2)]
     out["z_home_cradle_x_mm"] = [round(HS_EAR_X[0], 2), COL_L[0]]
     out["z_home_slots_z_above_b_mm"] = [round(HS_MID - HS_SLOT - HS_SLOT_W / 2, 2), round(HS_MID + HS_SLOT + HS_SLOT_W / 2, 2)]
+    # 10. the plate bolts' heads sit in their counterbores, behind y 196, and never cross the bins' back plane (y 194) at any
+    #     lift height: the block moves only in z with the lift, so this is checked at both ends of the lift's travel (T-0202)
+    heads = plate_bolt_heads()
+    assert B._common(heads, root_block()) < eps, "a plate bolt's head does not fit its counterbore"
+    for b in (R.B_MIN, R.B_MAX):
+        hb = Pos(0, 0, b) * heads
+        bins = box(-1000.0, 1000.0, -1000.0, R.D, b - 100.0, b + 100.0)            # everything in front of the bins' backs
+        assert B._common(hb, bins) < eps, f"a plate bolt's head enters the bins' plane (y {R.D:g}) at b {b:.1f}"
+        assert hb.bounding_box().min.Y >= ROOT_Y_FRONT - 1e-6, f"a plate bolt's head stands forward of y {ROOT_Y_FRONT:g}"
+    out["plate_bolt_heads_front_y"] = round(heads.bounding_box().min.Y, 2)
     rb = root_block()
     out["root_block_mm"] = [round(v, 2) for v in (rb.bounding_box().size.X, rb.bounding_box().size.Y, rb.bounding_box().size.Z)]
     out["root_block_cm3"] = round(rb.volume / 1000, 2)
