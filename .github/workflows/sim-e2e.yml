@@ -17,6 +17,7 @@ on:
             "simulation/klipper/replay.py", "simulation/klipper/run.sh", "simulation/klipper/bad-stream.gcode",
             "software/service/**", "software/recognition/**", "software/planner_sim/**",
             "docs/interfaces/ICD-0*.md", "lanes/qa/thresholds.md", "simulation/klipper/smoke.gcode", "simulation/klipper/refuse.gcode", "simulation/klipper/test_macros.py",
+            "cad/parts/pick_head.py", "cad/parts/pocket_study.py",
             ".github/workflows/sim-e2e.yml"]
   push:
     branches: [main]
@@ -24,6 +25,7 @@ on:
             "simulation/klipper/replay.py", "simulation/klipper/run.sh", "simulation/klipper/bad-stream.gcode",
             "software/service/**", "software/recognition/**", "software/planner_sim/**",
             "docs/interfaces/ICD-0*.md", "lanes/qa/thresholds.md", "simulation/klipper/smoke.gcode", "simulation/klipper/refuse.gcode", "simulation/klipper/test_macros.py",
+            "cad/parts/pick_head.py", "cad/parts/pocket_study.py",
             ".github/workflows/sim-e2e.yml"]
   workflow_dispatch:
 permissions:

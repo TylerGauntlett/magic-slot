@@ -1,7 +1,7 @@
 """ICD-03 section 6's calibration, run against the twin through its commands (T-0131).
 
 This is what a service calibration job would do (ICD-04 `POST /jobs` kind `calibrate`; proposed to `app` in finding
-T-0131), written against the twin's command API only: `home`, `cal_touch`, `set_pocket_offset`, `set_level_offset`,
+T-0131), written against the twin's command API only: `home`, `measure_wall`, `cal_touch`, `set_pocket_offset`, `set_level_offset`,
 `park`, plus the drawing (ICD-01 section 2, `params.py`). It never reads the twin's ground truth; the tests do, to
 judge it. `lanes/fw/calibration_sim.py` (T-0098) is the same method on its own model; this one runs on the twin, with
 the twin's refusals, the reach's limits and the firmware's frame.
@@ -55,6 +55,18 @@ def h_ref(axis: str) -> float:
     return P.POCKET_HALF_INSIDE_MM[axis] + P.LEAD_IN_WIDTH_MM - REF_BELOW_TOP * P.LEAD_IN_WIDTH_MM / LEAD_H
 
 
+def drawn_x(t, pid: int, dx: float = 0.0) -> float:
+    """The track position CAL_TOUCH or GOTO_POCKET commands for a pocket's drawn centre plus `dx` (motion X)."""
+    return P.WELL_TO_FIRST_COLUMN_MM + t.wall.position(pid)[0] * P.PITCH_X_MM + dx
+
+
+def rack(t, pid: int, dx: float = 0.0) -> int:
+    """The rack the pinion is on there, from the drawing (`params.rack_under_pinion`; ADR-0027 Amendment 1). A joint's
+    error moves everything placed from the racks beyond it (finding T-0177), so the job must know which rack each of
+    its readings was taken from. It knows this from the drawing alone, never from the twin's `seams_mm`."""
+    return P.rack_under_pinion(drawn_x(t, pid, dx))
+
+
 class CalibrationStopped(Exception):
     """Section 6 b step 5: a pocket still wrong after its retries. The job stops and names it."""
 
@@ -83,6 +95,7 @@ class Job:
     def __init__(self, twin: T.Twin):
         self.t = twin
         self.rec = Record()
+        self.far: dict = {}      # pocket -> X offset from its right-hand wall alone, where a joint splits its walls (T-0216)
 
     # ---- one touch -----------------------------------------------------------------------------------------------
     def touch(self, pid: int, dx: float, dy: float) -> float | None:
@@ -177,6 +190,14 @@ class Job:
         out = []
         for axis in ("x", "y"):
             a, b = w[(axis, -1)], w[(axis, 1)]
+            self.far.pop(pid, None) if axis == "x" else None
+            if axis == "x" and a is not None and b is not None and self.split(pid):
+                # T-0216: a joint is crossed between this pocket's X walls (the second pocket of a column, finding
+                # T-0177). Its centre is placed from the rack of its left-hand wall, so that wall gives its reading;
+                # the midpoint would carry half the joint's error into a pocket that has none of it. The right-hand
+                # wall, read from the next rack, is kept apart (`far`) for the bin's fit, which takes the joint's step.
+                self.far[pid] = b - (h_ref(axis) - self.rec.r_eff)
+                b = None
             if a is not None and b is not None:
                 out.append((a + b) / 2)
             elif a is not None or b is not None:
@@ -185,6 +206,10 @@ class Job:
             else:
                 return None
         return out[0], out[1]
+
+    def split(self, pid: int) -> bool:
+        """A joint lies between this pocket's two X walls: the touches on them are made from different racks."""
+        return rack(self.t, pid, -start("x")) != rack(self.t, pid, start("x"))
 
     # ---- the job -------------------------------------------------------------------------------------------------
     def bins(self) -> dict:
@@ -197,15 +222,20 @@ class Job:
     def run(self) -> Record:
         t = self.t
         t.home()
+        t.measure_wall()       # T-0216: machine.cfg holds CAL_TOUCH to the starter's two columns until the wall is counted
         bins = self.bins()
         for ids in bins.values():
             for pid in ids:
                 self.walls(pid)
-        spans = [h_ref("x") - (w[("x", 1)] - w[("x", -1)]) / 2 for w in self.rec.walls.values()
-                 if w[("x", -1)] is not None and w[("x", 1)] is not None]
+        spans = {p: h_ref("x") - (w[("x", 1)] - w[("x", -1)]) / 2 for p, w in self.rec.walls.items()
+                 if w[("x", -1)] is not None and w[("x", 1)] is not None}
         if not spans:
             raise CalibrationStopped(0, "no pocket gave both X walls: the cup's radius is unknown")
-        self.rec.r_eff = median(spans)
+        whole = [v for p, v in spans.items() if not self.split(p)]
+        split = [v for p, v in spans.items() if self.split(p)]
+        if whole and split and abs(median(split) - median(whole)) > STEP_TAKEN_MM / 2:
+            spans = dict(enumerate(whole))   # T-0216: a joint between a pocket's walls takes half of it off r_eff: the
+        self.rec.r_eff = median(spans.values())   # second pockets' spans are left out only when they show one
         trays = set(t.layout.trays)
         for b, ids in bins.items():
             meas = {pid: self.centre(pid) for pid in ids}
@@ -213,7 +243,7 @@ class Job:
             for p, d in meas.items():
                 if d is None or max(map(abs, d)) > P.MAX_POCKET_OFFSET_MM:
                     raise CalibrationStopped(p, f"offset {d} not found or past +-{P.MAX_POCKET_OFFSET_MM} mm")
-            fit = fit_bin(t, {p: d for p, d in meas.items() if p not in trays})
+            fit = fit_bin(t, {p: d for p, d in meas.items() if p not in trays}, self.far)
             self.rec.measured.update(meas)
             fitted = sum(p not in trays for p in ids) >= 3
             for p in ids:                 # judgment call (finding T-0131): the bin's fit, not the pocket's own reading,
@@ -249,7 +279,7 @@ class Job:
             good = {p: d for p, d in meas.items() if p not in bad}
             if len(good) >= 4:
                 for p in list(good):
-                    fx, fy = fit_bin(self.t, {q: d for q, d in good.items() if q != p})(p)
+                    fx, fy = fit_bin(self.t, {q: d for q, d in good.items() if q != p}, self.far)(p)
                     if math.hypot(good[p][0] - fx, good[p][1] - fy) > CHECK_MM:
                         bad.append(p)
             if not bad:
@@ -261,29 +291,51 @@ class Job:
         return meas
 
 
-def _lstsq3(rows: list, b: list) -> list:
-    """Least squares for three unknowns by the normal equations (the sim twin job installs no numpy)."""
-    m = [[sum(r[i] * r[j] for r in rows) for j in range(3)] + [sum(r[i] * v for r, v in zip(rows, b))] for i in range(3)]
-    for i in range(3):                                  # Gauss-Jordan with partial pivoting
-        k = max(range(i, 3), key=lambda r: abs(m[r][i]))
+def _lstsq(rows: list, b: list) -> list:
+    """Least squares for any number of unknowns by the normal equations (the sim twin job installs no numpy)."""
+    n = len(rows[0])
+    m = [[sum(r[i] * r[j] for r in rows) for j in range(n)] + [sum(r[i] * v for r, v in zip(rows, b))] for i in range(n)]
+    for i in range(n):                                  # Gauss-Jordan with partial pivoting
+        k = max(range(i, n), key=lambda r: abs(m[r][i]))
         m[i], m[k] = m[k], m[i]
-        for r in range(3):
+        for r in range(n):
             if r != i:
                 f = m[r][i] / m[i][i]
                 m[r] = [a - f * c for a, c in zip(m[r], m[i])]
-    return [m[i][3] / m[i][i] for i in range(3)]
+    return [m[i][n] / m[i][i] for i in range(n)]
 
 
-def fit_bin(t: T.Twin, meas: dict):
+STEP_MIN = 5    # [assumed] X readings (pocket centres and split pockets' right-hand walls) a bin needs before its fit also
+                # takes a joint's step: four unknowns in X, and one spare
+STEP_TAKEN_MM = 0.2   # [assumed] a fitted step smaller than this is left out (the bin is fitted as before T-0216): the
+                      # extra unknown costs more than a small joint error, at print and touch noise (finding T-0216)
+
+
+def fit_bin(t: T.Twin, meas: dict, far: dict | None = None, joints: bool = True):
     """Map drawn -> measured for one bin from its measured pockets: least-squares affine from three or more, a shift,
-    turn and scale from two, a shift from one. Returns f(pocket_id) -> (dx, dy) for any grid position of the bin."""
+    turn and scale from two, a shift from one. Returns f(pocket_id) -> (dx, dy) for any grid position of the bin.
+
+    T-0216: where the bin's pockets are placed from two racks (a joint is crossed inside its second pocket column,
+    finding T-0177) and five or more are measured, X also takes a step: every pocket placed from the later rack is
+    moved by one more unknown, the joint's error. Without it the affine fit spreads the step over the bin and leaves up
+    to two thirds of it on its pockets. Y has no step: a joint is along the track. `far` (pocket -> X offset read from
+    its right-hand wall alone, on the later rack: `Job.far`) adds those readings to the X fit as observations of the
+    step; a pocket in `meas` that is split so is read from its left-hand wall."""
+    far = {p: v for p, v in (far or {}).items() if p in meas and meas[p] is not None}
+
     def drawn(p):
         col, row, _ = t.wall.position(p)
         return P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM, P.REACH_HOME_TO_REAR_ROW_MM + row * P.PITCH_Y_MM
 
-    pts = [(*drawn(p), d) for p, d in meas.items() if d is not None]
-    if not pts:
+    ids = [p for p, d in meas.items() if d is not None]
+    if not ids:
         return lambda p: (0.0, 0.0)
+    first = min(rack(t, p) for p in ids)
+    later = [rack(t, p) > first for p in ids]
+    step = joints and len(ids) >= 3 and len(ids) + len(far) >= STEP_MIN and (any(later) or far) and not all(later)
+    if not step:                # too few readings for the step: a split pocket gives its midpoint, as before T-0216, so
+        meas = {p: ((meas[p][0] + far[p]) / 2, meas[p][1]) if p in far else meas[p] for p in ids}   # the fit stays linear
+    pts = [(*drawn(p), meas[p]) for p in ids]
     if len(pts) == 1:
         return lambda p: pts[0][2]
     if len(pts) == 2:
@@ -298,12 +350,19 @@ def fit_bin(t: T.Twin, meas: dict):
             return (w - z).real, (w - z).imag
         return two
     rows = [(x, y, 1.0) for x, y, _ in pts]
-    cx = _lstsq3(rows, [x + d[0] for x, _, d in pts])
-    cy = _lstsq3(rows, [y + d[1] for _, y, d in pts])
+    cy = _lstsq(rows, [y + d[1] for _, y, d in pts])
+    if step:
+        xs = [r + (1.0 if k else 0.0,) for r, k in zip(rows, later)] + [(*drawn(p), 1.0, 1.0) for p in far]
+        cx = _lstsq(xs, [x + d[0] for x, _, d in pts] + [drawn(p)[0] + v for p, v in far.items()])
+        if abs(cx[3]) < STEP_TAKEN_MM:   # no joint error worth an unknown: the affine fit on midpoints, as before T-0216
+            return fit_bin(t, meas, far, joints=False)
+    else:
+        cx = _lstsq(rows, [x + d[0] for x, _, d in pts]) + [0.0]
 
     def many(p):
         x, y = drawn(p)
-        return cx[0] * x + cx[1] * y + cx[2] - x, cy[0] * x + cy[1] * y + cy[2] - y
+        jump = cx[3] if rack(t, p) > first else 0.0
+        return cx[0] * x + cx[1] * y + cx[2] + jump - x, cy[0] * x + cy[1] * y + cy[2] - y
     return many
 
 
