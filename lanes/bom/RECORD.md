@@ -3,6 +3,13 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (T-0231, R-20261211-0840-worker-T-0231, 2026-12-11; in review).** The bench subset now matches the
+> bench pages: S-049 and S-050 in for B-002 (S-010 optional, in no bench test), S-043 and S-056 in for B-001 Part C, and
+> two new rows, S-078 polarising film (both strips and the lens, $14.59, Zoro) and S-079 a USB-C power meter (optional,
+> $19.55, Jameco); the thermometer is listed as one you own. **Bench subset 40 lines, $737.37, 19 sellers (was 35,
+> $631.38, 17); needed lines $1,173.82 (was $1,184.73 after T-0205); everything $1,321.38 (was $1,282.79); the machine $1,118.79 for 73
+> rows (was $1,099.75 for 72).** No headline changed. Finding `findings/T-0231.md`.
+
 > **Status note (T-0205, 2026-12-11).** **The small mechanical parts are priced: 17 rows (F-007 to F-016, S-070 to S-076), so 4 decided lines are unpriced, not 12** (the reed sensors, T-0232; the cord grommet, after cad; PLA and PETG, after a slicer). **The machine is $1,099.75 for 72 priced rows** (was $974.72); the one order is 82 lines at 28 sellers, $1,282.79, needed lines $1,184.73. **One more 1 × 2 column costs $33.59 at the one order's prices, or $63.93 bought alone** in whole packs, without its two reed sensors and cover-loop wire (decision 3). Kept: the ground O-1 flat for the reach beam (no 3/32 in mild flat was found at a read price) and cutting the 1.5 m bars by hand (no US seller cuts 543, 236 and 216 mm at a read price), both judgment calls in [finding T-0205](findings/T-0205.md). Decision 1 still reads as one order at the order point.
 
 > **Status note (R-20261210-2348-synth, 2026-12-11).** Merged: T-0204, partly met. **Ten wiring rows added (S-060 to S-069); register 68 rows; O-003 65 lines at 27 sellers; needed lines $1,051.01, everything on the page $1,149.07; the machine $974.72 for 56 priced rows; 12 decided lines unpriced (was 22).** S-058 moved from one Home Depot pack to 30 pieces at Del City; S-051 from 3 to 4; S-035 is bench only. Review confirmed six prices in the CI reader's log and could not check eight read by the session reader alone; S-047 was not re-read; three generated re-read lines are stale (all T-0205). The machine total is past this report's earlier re-approval lines; decision 1 (one order at the order point) stands.
@@ -193,7 +200,7 @@ the table below).
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $1,099.75, the one order $1,282.79, bench subset $631.38, add-on column $33.59 / $63.93 | `python3 lanes/bom/build_bom.py`, run for this report on 2026-12-11 |
+| The totals: machine $1,118.79, the one order $1,321.38 (needed $1,173.82), bench subset $737.37, add-on column $33.59 / $63.93 | `python3 lanes/bom/build_bom.py`, run on T-0231 over T-0205 on 2026-12-11 |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $220 | `[assumed]`; two sellers' free-shipping lines were read, the rest appear only in the cart |
