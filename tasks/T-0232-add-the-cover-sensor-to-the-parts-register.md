@@ -3,7 +3,7 @@ id: T-0232
 title: Add the cover sensor and what it brings to the parts register
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
