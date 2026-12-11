@@ -3,13 +3,13 @@ id: T-0230
 title: Write bench request B-006 for the base joint and the rack across it
 lane: qa
 phase: F1
-status: review
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [human/bench/B-006-base-joint.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0230.md]
-claimed_by: R-20261211-0829-worker-T-0230
+claimed_by: R-20261211-0917-worker-T-0230
 ---
 
 ## Goal
