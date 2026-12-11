@@ -120,7 +120,7 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The page is published from
-`main` by the `demo` workflow. Its last finished run was green (commit 706077d, 2026-12-11 10:23 UTC, after the end cap merged), so the published page shows the 850 mm wall. The run that adds the photo station (48767770359, at commit f186b7c) was in progress when this page was written. This run could not open the page (the session's page reader refuses the address).
+`main` by the `demo` workflow. Its last run was green and published (run 48767984352 at commit f7d94f3, 2026-12-11 about 11:13 UTC, after all six of this run's merges), so the page carries the 850 mm wall with its end cap and the photo station in bay 1. This run could not open the page (the session's page reader refuses the address).
 
 **What changes on the page with this run's merges:** the wall is 850 mm wide with the 82 mm end cap, its rack
 stub, spring leaf and stop (T-0191); bay 1 holds the camera, its lens and the two light strips, and the photo
