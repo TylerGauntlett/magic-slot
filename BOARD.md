@@ -25,11 +25,8 @@ Gates ticked: G0, G1
 
 - `T-0230` [qa] P2 — Write bench request B-006 for the base joint and the rack across it
 - `T-0264` [sim] P1 — Make the twin and the firmware agree on SET_POCKET_OFFSET before a wall count, and tidy the calibration pins
-- `T-0265` [app] P1 — Make ICD-05 3.11 say what the service keeps for a floor, write the level record when it is sent, and test the calibration job's stop and fault paths
-- `T-0191` [cad] P2 — Draw the 82 mm end cap with the rack stub and striker, and the tower base with the jack and no track motor seat
-- `T-0217` [cad] P2 — Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor
-- `T-0229` [sim] P2 — Charge MEASURE_WALL as the firmware runs it, model the cover loop in the twin, and add and remove a column end to end
-- `T-0232` [bom] P2 — Add the cover sensor and what it brings to the parts register
+- `T-0269` [cad] P1 — Route the photo station's camera cable in front of y 128, clear of the cart, and bring ADR-0013 and ICD-06 in line with the drawn bosses
+- `T-0273` [qa] P1 — Close what review left in bench request B-006 before Tyler prints from it
 - `T-0234` [qa] P2 — Add the cover loop to the bench test and correct the lift speed on the pick-rig page
 - `T-0236` [bom] P2 — Add the photo station's polarising film, lens polariser and grey filament to the parts register
 - `T-0237` [vision] P2 — Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure
@@ -48,6 +45,9 @@ Gates ticked: G0, G1
 - `T-0263` [fw] P2 — Give _GOTO one threshold for the travel rule and the overshoot, and drop _CC.cols with its replay rewrite
 - `T-0266` [bom] P2 — Mark every bought part the pick-rig bench names for the bench subset, correct the magnet share and three stale lines, and read the cut-to-length rail price
 - `T-0267` [docs] P2 — Close what review left in the setup guide and the user manual, and write the loose-card steps and the fault entries
+- `T-0268` [app] P2 — Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures
+- `T-0270` [cad] P2 — Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought
+- `T-0271` [demo] P2 — Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0162` [docs] P3 — Write the setup guide's firmware chapter
 - `T-0173` [sys] P3 — Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
@@ -247,8 +247,8 @@ Gates ticked: G0, G1
 | [T-0188](tasks/T-0188-draw-the-joint-frame-lids-covers-and-top-rail-pieces.md) | cad | done |  | Draw the joint frame, 196 mm lids and back covers and the top rail as pieces, and pick the lid thickness |
 | [T-0189](tasks/T-0189-put-the-rack-backlash-into-icd-01-and-the-section-check.md) | mech | done |  | Put the rack's 0.45 mm backlash into ICD-01 section 6 and the section check: track motor axis at y 203.62 |
 | [T-0190](tasks/T-0190-draw-the-retriever-with-the-track-motor-and-pinion.md) | cad | done |  | Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107 |
-| [T-0191](tasks/T-0191-draw-the-end-cap-with-rack-stub-and-striker-and-the-tower-base.md) | cad | ready |  | Draw the 82 mm end cap with the rack stub and striker, and the tower base with the jack and no track motor seat |
-| [T-0192](tasks/T-0192-build-the-assembly-as-a-starter-plus-one-add-on.md) | cad | todo | waits on T-0191, T-0251, T-0252 | Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline |
+| [T-0191](tasks/T-0191-draw-the-end-cap-with-rack-stub-and-striker-and-the-tower-base.md) | cad | done |  | Draw the 82 mm end cap with the rack stub and striker, and the tower base with the jack and no track motor seat |
+| [T-0192](tasks/T-0192-build-the-assembly-as-a-starter-plus-one-add-on.md) | cad | todo | waits on T-0251, T-0252 | Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline |
 | [T-0193](tasks/T-0193-match-an-exact-reading-against-name-only-cards.md) | app | done |  | Match an exact reading against a catalogued name-only card's candidates, and soak with a wrong best guess |
 | [T-0194](tasks/T-0194-close-the-open-points-of-the-wiring-design.md) | elec | done |  | Close the wiring design's open points: fuse part and curve, regulator terminals and stock, small-wire gauge, connector count |
 | [T-0195](tasks/T-0195-agree-refusals-on-real-streams-and-catch-unknown-commands-in-the-replay.md) | sim | done |  | Make the suite refuse and fail more ways, show Klipper agreeing on the refusals, and catch an unknown command inside a macro |
@@ -273,7 +273,7 @@ Gates ticked: G0, G1
 | [T-0214](tasks/T-0214-consolidate-the-orders-sellers.md) | bom | ready |  | Bring the one order under 15 sellers without a dearer parts list |
 | [T-0215](tasks/T-0215-make-the-order-point-script-fail-closed.md) | qa | done |  | Make the order-point script fail closed, and prove its dispatch path on main |
 | [T-0216](tasks/T-0216-put-the-calibration-commands-in-the-end-to-end-replay.md) | sim | done |  | Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper |
-| [T-0217](tasks/T-0217-draw-the-photo-station-into-the-input-output-bin.md) | cad | ready |  | Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor |
+| [T-0217](tasks/T-0217-draw-the-photo-station-into-the-input-output-bin.md) | cad | done |  | Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor |
 | [T-0218](tasks/T-0218-clear-the-stale-conflict-text-and-relink-the-track-motor.md) | demo | ready |  | Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys |
 | [T-0219](tasks/T-0219-close-icd-04s-review-defects-and-write-its-openapi-file.md) | app | done |  | Close ICD-04's review defects and write its OpenAPI file, checked in CI |
 | [T-0220](tasks/T-0220-amend-adr-0023s-op-10-and-adr-0025s-decision-4.md) | sys | ready |  | Amend ADR-0023's OP-10 wording and ADR-0025's decision 4, close ICD-04's rows in the freeze plan, and name `release checks` in the protocol |
@@ -285,10 +285,10 @@ Gates ticked: G0, G1
 | [T-0226](tasks/T-0226-port-the-calibration-job-into-the-service.md) | app | done |  | Port the calibration job into the service and close the three gaps in how a changed wall is checked |
 | [T-0227](tasks/T-0227-sweep-the-live-documents-for-by-row-pocket-ids.md) | docs | done |  | Sweep the live documents for pocket ids in the old by-row numbering |
 | [T-0228](tasks/T-0228-read-the-d2f-lever-and-decide-the-z-home-levers-stop.md) | mech | done |  | Read the D2F lever off its drawing and decide whether the Z home lever needs a stop |
-| [T-0229](tasks/T-0229-charge-measure-wall-as-the-firmware-runs-it.md) | sim | ready |  | Charge MEASURE_WALL as the firmware runs it, model the cover loop in the twin, and add and remove a column end to end |
+| [T-0229](tasks/T-0229-charge-measure-wall-as-the-firmware-runs-it.md) | sim | done |  | Charge MEASURE_WALL as the firmware runs it, model the cover loop in the twin, and add and remove a column end to end |
 | [T-0230](tasks/T-0230-write-bench-request-b-006-for-the-base-joint.md) | qa | ready |  | Write bench request B-006 for the base joint and the rack across it |
 | [T-0231](tasks/T-0231-bring-the-bench-subset-in-line-with-the-bench-pages.md) | bom | done |  | Bring the order page's bench subset in line with what the bench pages now use |
-| [T-0232](tasks/T-0232-add-the-cover-sensor-to-the-parts-register.md) | bom | ready |  | Add the cover sensor and what it brings to the parts register |
+| [T-0232](tasks/T-0232-add-the-cover-sensor-to-the-parts-register.md) | bom | done |  | Add the cover sensor and what it brings to the parts register |
 | [T-0233](tasks/T-0233-count-the-wall-again-after-a-firmware-restart.md) | app | done |  | Count the wall again after a firmware restart the service recovers from |
 | [T-0234](tasks/T-0234-bring-the-bench-pages-in-line-with-the-cover-loop-and-the-lift-speed.md) | qa | ready |  | Add the cover loop to the bench test and correct the lift speed on the pick-rig page |
 | [T-0235](tasks/T-0235-forget-the-count-on-every-restart-and-keep-stop-now-stopped.md) | app | done |  | Forget the wall count on every route a firmware restart can take, and keep Stop now from being restarted by a recovery |
@@ -321,9 +321,15 @@ Gates ticked: G0, G1
 | [T-0262](tasks/T-0262-publish-the-guide-pages.md) | demo | ready |  | Build the guide pages in CI and publish them as an archive the install can pin |
 | [T-0263](tasks/T-0263-one-threshold-and-drop-cols.md) | fw | ready |  | Give _GOTO one threshold for the travel rule and the overshoot, and drop _CC.cols with its replay rewrite |
 | [T-0264](tasks/T-0264-twin-offsets-before-a-count.md) | sim | ready |  | Make the twin and the firmware agree on SET_POCKET_OFFSET before a wall count, and tidy the calibration pins |
-| [T-0265](tasks/T-0265-close-what-review-left-in-the-services-calibration.md) | app | ready |  | Make ICD-05 3.11 say what the service keeps for a floor, write the level record when it is sent, and test the calibration job's stop and fault paths |
+| [T-0265](tasks/T-0265-close-what-review-left-in-the-services-calibration.md) | app | done |  | Make ICD-05 3.11 say what the service keeps for a floor, write the level record when it is sent, and test the calibration job's stop and fault paths |
 | [T-0266](tasks/T-0266-close-what-review-left-in-the-parts-register.md) | bom | ready |  | Mark every bought part the pick-rig bench names for the bench subset, correct the magnet share and three stale lines, and read the cut-to-length rail price |
 | [T-0267](tasks/T-0267-close-what-review-left-in-the-setup-and-user-guides.md) | docs | ready |  | Close what review left in the setup guide and the user manual, and write the loose-card steps and the fault entries |
+| [T-0268](tasks/T-0268-close-what-review-left-in-the-floor-rule-and-tighten-column-no.md) | app | ready |  | Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures |
+| [T-0269](tasks/T-0269-route-the-stations-camera-cable-where-the-decision-puts-it.md) | cad | ready |  | Route the photo station's camera cable in front of y 128, clear of the cart, and bring ADR-0013 and ICD-06 in line with the drawn bosses |
+| [T-0270](tasks/T-0270-draw-the-cover-sensor-seats-and-their-wire-channels.md) | cad | ready |  | Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought |
+| [T-0271](tasks/T-0271-clear-the-false-path-notes-and-the-stale-cap-words-on-the-page.md) | demo | ready |  | Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page |
+| [T-0272](tasks/T-0272-bring-the-camera-cable-and-the-cover-loop-wire-into-icd-02.md) | elec | todo | waits on T-0269 | Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register |
+| [T-0273](tasks/T-0273-close-what-review-left-in-b-006.md) | qa | ready |  | Close what review left in bench request B-006 before Tyler prints from it |
 
 ## F2
 
