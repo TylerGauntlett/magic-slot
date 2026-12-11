@@ -208,13 +208,14 @@ def _camera(img, p, rng, gain, tint):
 
 
 def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=110, outside=60, level="expected",
-                  margin=1.6):
+                  margin=1.6, frame=None):
     """(photo, empty, nominal): one picture of a card held in the station, a picture of the empty station taken with
     the same camera settings (own noise; the photo's brightness varies by the level's gain, the empty one's does
     not), and the card's nominal outline in the frame. The card is anywhere within +-tol_mm each way and +-rot_deg,
-    either way up; the wall's edge hides whatever of it passes the gap. Frame: the card plus `margin` times itself."""
+    either way up; the wall's edge hides whatever of it passes the gap. Frame: the card plus `margin` times itself,
+    or `frame` = (height, width) px."""
     p = dict(LEVELS[level])
-    H, W = int(MH * margin), int(MW * margin * 1.05)
+    H, W = frame if frame else (int(MH * margin), int(MW * margin * 1.05))
     gap_px = (STATION_GAP_MM[0] * PX_PER_MM, STATION_GAP_MM[1] * PX_PER_MM)
     canvas, (x0, y0, x1, y1) = _station_canvas(H, W, gap_px, STATION_WALL_MM * PX_PER_MM, gap_level, wall, outside)
     r = int(2.5 * PX_PER_MM)

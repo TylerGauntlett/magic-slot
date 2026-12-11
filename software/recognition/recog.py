@@ -93,8 +93,15 @@ def hash_card(canon_bgr):
 
 
 def hamming(h, table):
-    """Hamming distance from one hash (32 bytes) to every row of a table (N x 32 bytes)."""
+    """Hamming distance from one hash (32 bytes) to every row of a table (N x 32 bytes). numpy 2 counts bits in
+    64-bit words, about three times faster on the full index (T-0237); older numpy uses a byte table. Same values."""
+    if _BITWISE_COUNT and table.flags.c_contiguous and table.shape[1] % 8 == 0:
+        h = np.ascontiguousarray(h, np.uint8)
+        return np.bitwise_count(table.view(np.uint64) ^ h.view(np.uint64)).sum(axis=1, dtype=np.uint16)
     return _POPCOUNT[np.bitwise_xor(table, h)].sum(axis=1)
+
+
+_BITWISE_COUNT = hasattr(np, "bitwise_count")
 
 
 def locate(photo_bgr):
@@ -490,9 +497,16 @@ class Index:
         import time
         t0 = time.perf_counter()
         ev = Evidence()
+        small, f = None, 1.0
         if station is not None:
             photo_bgr = station.crop(photo_bgr)
             quads = station.candidates(photo_bgr)
+            # Hash from a copy shrunk once to about the canonical card's size: 54 outlines warped from a 30 px/mm
+            # picture cost 9 ms each, from the copy under 1 ms (T-0237). OCR still reads the full picture.
+            short = min(np.linalg.norm(station.place[1] - station.place[0]), np.linalg.norm(station.place[3] - station.place[0]))
+            f = min(1.0, 1.5 * CANON_W / max(1.0, short))
+            if f < 1.0:
+                small = cv2.resize(photo_bgr, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
         else:
             quads = locate(photo_bgr)
         t1 = time.perf_counter()
@@ -502,7 +516,8 @@ class Index:
         best = None                                   # (distance, row, quad, flip, all distances)
         for q in quads:
             for flip in (False, True):
-                d = hamming(hash_card(warp(photo_bgr, q, flip)), self.hashes)
+                src = photo_bgr if small is None else small
+                d = hamming(hash_card(warp(src, q * f, flip)), self.hashes)
                 i = int(np.argmin(d))
                 if best is None or d[i] < best[0]:
                     best = (int(d[i]), i, q, flip, d)

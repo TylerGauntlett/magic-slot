@@ -48,7 +48,19 @@ STRIP_W = 5.0                                        # S-004
 BAY_L = POCKET_L                                     # bay 1's length, 90.3
 CUT = 25.0                                           # S-004 cuts every 25 mm
 OFFSETS = (-2.0, 0.0, 0.9)                           # level 1's calibrated offset range (ICD-03 SET_LEVEL_OFFSET DZ, fw T-0128)
-F_PX_PER_MM_AT_110 = 31.5                            # ADR-0006
+SENSOR_PX = (4608, 2592)                             # Camera Module 3, long x short side (ADR-0006)
+VFOV_DEG = 41.0                                      # its vertical (short-side) field, standard lens (ADR-0006)
+
+
+def px_per_mm(d):
+    """Pixels per mm at the card plane, `d` mm from the lens: focal length from the 41 deg field, square pixels (T-0237).
+    31.5 at 110 mm, ADR-0006's figure."""
+    return SENSOR_PX[1] / (2 * d * math.tan(math.radians(VFOV_DEG / 2)))
+
+
+def field(d):
+    """(long, short) mm the sensor sees at the card plane: both sides from one px/mm, since the pixels are square."""
+    return SENSOR_PX[0] / px_per_mm(d), SENSOR_PX[1] / px_per_mm(d)
 
 
 def gap(card_z=CARD_Z, throat_z=THROAT_Z, lens_z=LENS_Z):
@@ -99,7 +111,7 @@ def main():
     ok = True
     gx, gy = gap()
     print(f"card {CARD_W} x {CARD_L}; position 7 (the station pocket) opening {POCKET_W:.1f} x {POCKET_L:.1f}; narrow edge at Z {THROAT_Z:.2f}; "
-          f"card face Z {CARD_Z:.1f}; lens Z {LENS_Z:.1f}; lens to card {D:.1f} mm; {F_PX_PER_MM_AT_110 * 110 / D:.1f} px/mm")
+          f"card face Z {CARD_Z:.1f}; lens Z {LENS_Z:.1f}; lens to card {D:.1f} mm; {px_per_mm(D):.2f} px/mm")
     print("\n## The gap round the card (at the card plane, from the lens)")
     print(f"centred card: {gx:.2f} mm across, {gy:.2f} mm along, each side")
     print(f"card off centre by the tolerance {TOL}: {gx - TOL:.2f} to {gx + TOL:.2f} across, {gy - TOL:.2f} to {gy + TOL:.2f} along")
@@ -107,16 +119,16 @@ def main():
           f"{gx - TOL:.2f} and {gy - TOL:.2f}")
     ok &= gx > TOL and gy > TOL
     wx, wy = CARD_W / 2 + gx + WINDOW_WALL, CARD_L / 2 + gy + WINDOW_WALL
-    fx, fy = 84.1 / 2, 146.6 / 2
+    fy, fx = (v / 2 for v in field(D))                # card's long side along the sensor's long side
     print(f"window (gap + {WINDOW_WALL} mm of wall): {2 * wx:.1f} x {2 * wy:.1f} mm at the card plane = card + "
-          f"{gx + WINDOW_WALL:.2f} across, + {gy + WINDOW_WALL:.2f} along; field {2 * fx} x {2 * fy}")
+          f"{gx + WINDOW_WALL:.2f} across, + {gy + WINDOW_WALL:.2f} along; field {2 * fy:.1f} x {2 * fx:.1f} (long x short)")
     ok &= wx < fx and wy < fy
     print(f"ICD-06's old window (card + tolerance + 2.5 = {TOL + 2.5:.2f} a side) would hold {TOL + 2.5 - gx:.2f} mm of "
           f"wall across and {TOL + 2.5 - gy:.2f} along: mostly gap")
     print("\n## Level 1's calibrated offset (the bin, its walls and the travel height move together; the lens does not)")
     for dz in OFFSETS:
         g = gap(CARD_Z + dz, THROAT_Z + dz)
-        print(f"offset {dz:+.1f}: lens to card {D + dz:.1f} mm, {F_PX_PER_MM_AT_110 * 110 / (D + dz):.2f} px/mm, "
+        print(f"offset {dz:+.1f}: lens to card {D + dz:.1f} mm, {px_per_mm(D + dz):.2f} px/mm, "
               f"focus {1000 / (D + dz):.2f} dioptres, gap {g[0]:.2f} x {g[1]:.2f}")
         ok &= D + dz >= 100.0 and g[0] > TOL
     print("\n## Lowering the card into position 7's narrow part instead")
