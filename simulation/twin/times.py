@@ -55,10 +55,13 @@ SCRATCH_EACH_LEVEL = P.Layout("enclosed, one scratch pocket on each level",
                               P.STATION_POCKETS, P.TRAY_POCKETS)
 
 
-def machine(per_pocket: int, seed: int = 0, layout: P.Layout = P.ENCLOSED_LAYOUT, wall: P.Wall = P.MVP_WALL):
+def machine(per_pocket: int, seed: int = 0, layout: P.Layout = P.ENCLOSED_LAYOUT, wall: P.Wall = P.MVP_WALL,
+            over: float | None = None):
     """An enclosed wall (the MVP unless `wall` says otherwise) with `per_pocket` cards already in every storage pocket
-    and a catalog that knows them."""
+    and a catalog that knows them. `over` replaces the firmware's one-sided arrival (`arrive_over`; 0: none, T-0224)."""
     twin = TimedTwin(params=P.Params(faults=P.FaultRates(), seed=seed, touch_noise_mm=0.0), layout=layout, wall=wall)
+    if over is not None:
+        twin.arrive_over_mm = over
     c = Controller(twin)
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
     now = datetime.now(timezone.utc).isoformat()
@@ -90,9 +93,10 @@ def since(twin, mark) -> dict:
             "touches": len(drops), "find_saves_s": slow - two}
 
 
-def intake(per_pocket: int, cards: int = 100, levels: tuple = (0, 1), wall: P.Wall = P.MVP_WALL) -> dict:
+def intake(per_pocket: int, cards: int = 100, levels: tuple = (0, 1), wall: P.Wall = P.MVP_WALL,
+           over: float | None = None) -> dict:
     """File `cards` cards from the feed tray, each onto the shortest storage pocket of `levels` (the planner's "balanced")."""
-    twin, c, storage = machine(per_pocket, wall=wall)
+    twin, c, storage = machine(per_pocket, wall=wall, over=over)
     storage = [p for p in storage if twin.pockets[p].level in levels]
     twin.load(c.input, [f"new-{i}" for i in range(cards)])
     mark = snapshot(twin)
@@ -102,10 +106,11 @@ def intake(per_pocket: int, cards: int = 100, levels: tuple = (0, 1), wall: P.Wa
     return {**since(twin, mark), "moves": cards, "well_trips": twin.well_trips}
 
 
-def deck_pull(per_pocket: int, size: int = 100, seed: int = 0, layout: P.Layout = P.ENCLOSED_LAYOUT, wall: P.Wall = P.MVP_WALL) -> dict:
+def deck_pull(per_pocket: int, size: int = 100, seed: int = 0, layout: P.Layout = P.ENCLOSED_LAYOUT, wall: P.Wall = P.MVP_WALL,
+              over: float | None = None) -> dict:
     """Pull `size` cards chosen at random, in the planner's restore order, and check the move count against the planner.
     Cards in the way are parked on the scratch pocket of the source's own level when the layout has one."""
-    twin, c, storage = machine(per_pocket, seed, layout, wall)
+    twin, c, storage = machine(per_pocket, seed, layout, wall, over)
     uid_to_card = {}                                        # twin uid -> catalog card_id (both number from 1 in load order)
     for pocket_id in storage:
         ids = [r[0] for r in c.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position", (pocket_id,))]
@@ -184,6 +189,16 @@ def main() -> None:
             filing_mvp = r
         out(f"| {label} | {where} | {clock(r['s'])} | {r['s'] / 100:.1f} s | {'within' if r['s'] <= FILING_TARGET_S else '**over**'} | "
             f"{split(r)} | {clock(r['s'] + r['find_saves_s'])} |\n")
+
+    out(f"\n**One-sided arrival on the rack** (ADR-0027 Amendment 1, T-0224): a pocket left of the cart is passed by "
+        f"{M.LIMITS.arrive_over:g} mm and come back to, so that the last track move into every pocket is to the right. "
+        "What it costs, filing 100 cards onto both levels of the wall 85% full, at each width:\n\n"
+        "| Columns | Filing 100 | Without one-sided arrival | Cost per 100 cards | Share of Q-008's 30 min |\n"
+        "| --- | --- | --- | --- | --- |\n")
+    for n in range(P.COLUMNS_MIN, P.COLUMNS_MAX + 1):
+        a, b = intake(per, wall=P.Wall(n)), intake(per, wall=P.Wall(n), over=0.0)
+        out(f"| {n} | {a['s']:.0f} s | {b['s']:.0f} s | {a['s'] - b['s']:.1f} s | {(a['s'] - b['s']) / FILING_TARGET_S:.2%} |\n")
+    out("\nEach leftward arrival adds one 1 mm move, stop to stop, and 1 mm to the move before it. `[derived from assumed]`\n")
 
     out(f"\n## Pulling a 100-card deck for the first time (Tyler: overnight is fine; call C-42 reads that as 10 hours)\n\n"
         f"100 cards chosen at random from a wall {FILL:.0%} full ({per} cards in each of 29 pockets, {29 * per} in all), restore order.\n"
