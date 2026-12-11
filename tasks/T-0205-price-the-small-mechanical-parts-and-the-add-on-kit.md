@@ -3,7 +3,7 @@ id: T-0205
 title: Price the small mechanical parts and total the add-on column kit
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0204]
@@ -25,12 +25,12 @@ Waits on T-0204 because both edit `lanes/bom/build_bom.py`.
 
 ## Acceptance criteria
 
-- [ ] Each mechanical line left in `UNPRICED` has a row with a price read on a page and dated, or stays there with the reason.
-- [ ] A cold-rolled or mild-steel flat for the reach beam is priced beside S-046 ($38.11) and the choice is a judgment call.
-- [ ] Cut-to-length against hand-cut for S-023 and S-020 is decided with prices (the guide says no saw: T-0115), as a judgment call.
-- [ ] The add-on column kit (rail pieces, joint contacts, magnets, printed mass as `[assumed]` until a slicer run) has a total, printed by `build_bom.py` and written into `lanes/bom/RECORD.md`.
-- [ ] `lanes/bom/RECORD.md` decisions 1 and 2 no longer describe buying in stages (one order at the order point, ADR-0023). Nothing is worded as ordered, approved or awaiting approval.
-- [ ] `--check`, the unit tests and `python3 lanes/qa/release_checks.py` pass. Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls, and the parts-list change as `--changes` prints it.
+- [x] Each mechanical line left in `UNPRICED` has a row with a price read on a page and dated, or stays there with the reason.
+- [x] A cold-rolled or mild-steel flat for the reach beam is priced beside S-046 ($38.11) and the choice is a judgment call.
+- [x] Cut-to-length against hand-cut for S-023 and S-020 is decided with prices (the guide says no saw: T-0115), as a judgment call.
+- [x] The add-on column kit (rail pieces, joint contacts, magnets, printed mass as `[assumed]` until a slicer run) has a total, printed by `build_bom.py` and written into `lanes/bom/RECORD.md`.
+- [x] `lanes/bom/RECORD.md` decisions 1 and 2 no longer describe buying in stages (one order at the order point, ADR-0023). Nothing is worded as ordered, approved or awaiting approval.
+- [x] `--check`, the unit tests and `python3 lanes/qa/release_checks.py` pass. Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls, and the parts-list change as `--changes` prints it.
 
 ## Out of scope
 
