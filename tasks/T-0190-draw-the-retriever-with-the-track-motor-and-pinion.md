@@ -3,7 +3,7 @@ id: T-0190
 title: Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0189]

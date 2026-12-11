@@ -40,3 +40,8 @@ Created by R-20261206-0922-synth (2026-12-06).
 ## Amendment (R-20261209-0523-synth, 2026-12-09)
 
 - From T-0187 (merged): the cap base loses its end saddle and stop, keeps x 0 to 12 clear at y 153 to 177, and gets a female joint face. `verify()` now asserts the cap carries no rail. See `lanes/cad/findings/T-0187.md`.
+
+## Amended by R-20261211-0624-synth (2026-12-11)
+
+- T-0190 (merged) holds the drawn 50 mm cap's conflict with the riding track motor as what-if 6 in `track_motor_mount.py`'s `verify()` and as four `cap_base` lines in `ACCEPTED` (`simulation/blueprint/collide.py`: the motor, its shaft, the pinion and the mount). The sweep fails on a listed conflict that stops happening: delete all four lines and the what-if in this pull request, and add `simulation/blueprint/collide.py` to what you touch.
+- Run `python3 demo/cad_sync.py` after moving parts.

@@ -87,3 +87,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0206: the guide's render list changed (A-1.1, A-1.2 new; A-1.4 gone; A-6.1's reason) (T-0218, amended) → see `lanes/docs/findings/T-0206.md`
 - from T-0228: draw the Z home lever pressed at travel height (in T-0254) → see `lanes/mech/findings/T-0228.md`
 - from T-0188: no drawn shape changed; the frames, narrower lids and rail pieces arrive with T-0251 and T-0252 → see `lanes/cad/findings/T-0188.md`
+- from the synthesizer (R-20261211-0624-synth): review of T-0152 (proposed): the magnet check only asserts each magnet moved, not that it stays inside its cover; show the cover sensors reading "off" once cad seats them; `lanes/demo/RECORD.md:29` frame count and session length are behind T-0245 (one more `measure_wall` frame) → see `sync/runs/R-20261211-0624-synth.md`
+- from T-0224: replayed paths gain a 1 mm corner on leftward arrivals; the collision sweep labels it → see `lanes/fw/findings/T-0224.md`
+- from T-0225: `collide.json` lacks `drawn_retriever` and `bought_obstacles` (T-0222); OP-6 stays not met while `ACCEPTED` is not empty → see `lanes/qa/findings/T-0225.md`

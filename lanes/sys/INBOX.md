@@ -112,3 +112,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0204: OP-8 not met (12 lines unpriced); machine total $974.72 against the architecture's about $710 (T-0200, amended) → see `lanes/bom/findings/T-0204.md`
 - from T-0188: `.github/workflows/cad.yml` and `sim-klipper.yml` gained two trigger paths each (the trigger-path check asked for them) → see `lanes/cad/findings/T-0188.md`
 - from T-0216: `sim-e2e.yml` gained two trigger paths, not mentioned in the finding; no permission changed → see `lanes/sim/findings/T-0216.md`
+- from T-0202: (proposed) add P-027 to P-030 to ADR-0012's table and fix ADR-0016:453 ("P-012 proposed") → see `lanes/cad/findings/T-0202.md`

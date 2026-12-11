@@ -42,3 +42,7 @@ claimed_by:
 ## Amended by R-20261210-2348-synth (2026-12-11)
 
 - T-0212 (merged) fixed the Moonraker race in `test-install.sh` section 1 (a 60 s wait): drop that item. The install now also places the recognition index (`~/card-catalog/index/`) and, once pinned, the guide pages: the Pi OS image run covers steps 6 and 7 too. The shell defects review found are T-0256; if it has merged, run on its result.
+
+## Amended by R-20261211-0624-synth (2026-12-11)
+
+- T-0225's order-point run (48686220295) had `fw-pi-install` red (run 48686348883): section 1 of `release/firmware/test-install.sh` reads `klippy_connected` once, 0.66 s after Moonraker started. Two of the last three runs failed this way, and OP-10 reads not met from the race alone. Wait for `klippy_connected` (with a limit) in section 1, then show three green dispatches in a row.

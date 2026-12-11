@@ -6,6 +6,8 @@ Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
 
+> **Status note (R-20261211-0624-synth, 2026-12-11).** Merged: T-0152 (the rework), passed. **The blueprint has a Covers off control**: eight covers, one at a time, on the poses `bin_shell.verify()` checks, with the magnet count and take-off forces tagged; 76 page tests. Next: T-0218, T-0222, T-0262 (publish the guide pages).
+
 > **Status note (R-20261210-2348-synth, 2026-12-11).** T-0152 (the covers coming off) was reviewed and sent back: the path, the magnets and the text hold, but its own new browser test fails every run and the `demo` check is red (#270 closed; rework starts from `task/T-0152`). Nothing merged in this lane.
 
 > **Status note (R-20261209-2107-worker-T-0151, 2026-12-09).** The lift drive and the track pinion are real parts: the

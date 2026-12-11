@@ -3,7 +3,7 @@ id: T-0152
 title: Show the magnetic covers coming off in the blueprint
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0151]

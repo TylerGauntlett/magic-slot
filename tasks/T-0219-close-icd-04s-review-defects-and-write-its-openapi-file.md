@@ -3,7 +3,7 @@ id: T-0219
 title: Close ICD-04's review defects and write its OpenAPI file, checked in CI
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
