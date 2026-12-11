@@ -217,7 +217,7 @@ REACH = {
     "reach_shim": ("reach_shim", "bought", None, "0.5 mm steel shim strip between rail and flat: the idlers' 8.5 mm under the flat"),
     "reach_rail": ("reach_rail", "bought", "mgn7", "LDO MGN7H-1R-150 rail, 150 mm, hung upside down at x -4.5 from the cup's axis"),
     "reach_carriage": ("reach_carriage", "bought", "mgn7", "its MGN7H carriage, preload Z1; the head's mount plate is bolted to its face"),
-    "beam_root": ("beam_root", "printed", None, "P-026 (proposed) root block: two columns carry the flat in the band; its body stands in "
+    "beam_root": ("beam_root", "printed", None, "P-028 root block: two columns carry the flat in the band; its body stands in "
                                                 "front of the lift plate and hooks over its top; bosses carry the corner idlers"),
     "reach_idler_tip": ("reach_idler", "bought", "f623zz", "idler: two F623ZZ back to back on a 3 mm pin pressed through the flat"),
     "reach_idler_corner_outer": ("reach_idler", "bought", "f623zz", None),
@@ -242,7 +242,7 @@ RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
 # inside the envelopes "mast cap" and "top follower" and on the rail's rear lip.
 FOLLOWER = {
     # piece in mast_cap.in_place(): (manifest part, kind, note)
-    "mast_cap": ("mast_cap", "printed", "P-012 (proposed), mast cap: pressed onto the column's top by two prongs in its front and rear slots; "
+    "mast_cap": ("mast_cap", "printed", "P-027, mast cap: pressed onto the column's top by two prongs in its front and rear slots; "
                                        "carries the roller's pin and a backstop tongue 0.2 mm in front of the rail's rear lip (O-3)"),
     "follower_pin": ("follower_pin", "bought", "2 x 10 mm steel dowel pin, pressed 5 mm into the mast cap: the roller's axle"),
     "follower_bearing_lower": ("follower_bearing", "bought", "MR52ZZ bearing, one of two stacked on the pin: the roller that runs on the "
@@ -279,7 +279,7 @@ def _screen():
         if kind == "printed":
             parts[name]["print_file"] = "screen_frame.stl"
         elif name == "touch_display":
-            parts[name]["model"] = _model("Raspberry Pi Touch Display 2, 5-inch", "touch_display2", None, TD.EVIDENCE, TD.ENVELOPE, TD.COLOUR)
+            parts[name]["model"] = _model("Raspberry Pi Touch Display 2, 5-inch", "touch_display2", "S-043", TD.EVIDENCE, TD.ENVELOPE, TD.COLOUR)
         else:
             parts[name]["note"] += f"; {SF.cable_length():.0f} mm of route with the bends, {SF.CABLE_LIMIT - SF.cable_length():.0f} mm folded in the tower base"
         instances.append({"id": piece, "part": name, "module": "tower", "position_mm": lo, "rotation_deg": [0, 0, 0],
@@ -329,10 +329,10 @@ def _reach(R, beam_bx, cup_y, parts, instances, solids):
     from build123d import Pos
     x, b = (beam_bx[0] + beam_bx[1]) / 2, beam_bx[4]
     models = {
-        "mgn7": lambda piece: _model("MGN7H miniature rail and carriage, LDO MGN7H-1R-150 (Z1)", "mgn7", None, mgn7.EVIDENCE,
+        "mgn7": lambda piece: _model("MGN7H miniature rail and carriage, LDO MGN7H-1R-150 (Z1)", "mgn7", "S-045", mgn7.EVIDENCE,
                                      mgn7.RAIL_ENVELOPE if piece == "reach_rail" else mgn7.BLOCK_ENVELOPE, mgn7.COLOUR),
-        "f623zz": lambda piece: _model("Idler: two F623ZZ flanged bearings", "f623zz", None, f623zz.EVIDENCE, f623zz.ENVELOPE, f623zz.COLOUR),
-        "gt2_16t": lambda piece: _model("GT2 pulley, 16 teeth, 5 mm bore", "gt2_16t", None, gt2_16t.EVIDENCE, gt2_16t.ENVELOPE, gt2_16t.COLOUR),
+        "f623zz": lambda piece: _model("Idler: two F623ZZ flanged bearings", "f623zz", "S-053", f623zz.EVIDENCE, f623zz.ENVELOPE, f623zz.COLOUR),
+        "gt2_16t": lambda piece: _model("GT2 pulley, 16 teeth, 5 mm bore", "gt2_16t", "S-052", gt2_16t.EVIDENCE, gt2_16t.ENVELOPE, gt2_16t.COLOUR),
         "dowel": lambda piece: _model("Dowel pin 3 mm, DIN 6325 / ISO 8734A", "dowel", None,
                                       "3 mm across [verified: the F623ZZ's bore, via f623zz.py]; lengths 10 and 16 mm [assumed]: no page read "
                                       "(T-0168)", (3.0, 3.0, BR.TIP_PIN_L if "tip" in piece else BR.CORNER_PIN_L), dowel.COLOUR),
@@ -345,7 +345,8 @@ def _reach(R, beam_bx, cup_y, parts, instances, solids):
             solids[name] = local
             parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb",
                            "print_file": "beam_root.stl" if kind == "printed" else None,
-                           "source": "cad/parts/beam_root.py", "bbox_mm": _bbox(local), "note": note}
+                           "source": "cad/parts/beam_root.py", "bbox_mm": _bbox(local),
+                           "note": note + (". " + BR.PRINT_NOTE if kind == "printed" else "")}
             if module:
                 parts[name]["model"] = models[module](piece)
         instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
@@ -423,7 +424,7 @@ def _follower(R):
             elif name == "follower_pin":
                 parts[name]["model"] = _model("Dowel pin 2 x 10 mm, DIN 6325 / ISO 8734A", "dowel", None, dowel.EVIDENCE, dowel.ENVELOPE, dowel.COLOUR)
             else:
-                parts[name]["model"] = _model("MR52ZZ miniature ball bearing", "mr52zz", None, mr52zz.EVIDENCE, mr52zz.ENVELOPE, mr52zz.COLOUR)
+                parts[name]["model"] = _model("MR52ZZ miniature ball bearing", "mr52zz", "S-054", mr52zz.EVIDENCE, mr52zz.ENVELOPE, mr52zz.COLOUR)
         instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
                           "moves_with": ["X"]})
     return parts, instances, solids
@@ -643,10 +644,11 @@ def interferences(manifest, solids):
     for n, (a, ba, sa) in enumerate(items):
         for b, bb, sb in items[n + 1:]:
             if all(ba[i] < bb[i + 3] - 1e-6 and bb[i] < ba[i + 3] - 1e-6 for i in range(3)):
+                ca, cb = sa, sb                                       # copies: the leaf zones come off for this pair only (T-0202)
                 if {a[:4], b[:10]} == {"base", "track_rail"} or {b[:4], a[:10]} == {"base", "track_rail"}:
                     for z in leaves:
-                        sa, sb = (sa - z, sb) if a.startswith("base") else (sa, sb - z)
-                shared = B._common(sa, sb)
+                        ca, cb = (ca - z, cb) if a.startswith("base") else (ca, cb - z)
+                shared = B._common(ca, cb)
                 if shared > EPS_MM3:
                     found.append((a, b, round(shared, 2)))
     return found
