@@ -3,13 +3,13 @@ id: T-0224
 title: Arrive at every pocket from one side, in the firmware and the twin together
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0223]
 needs: none
 outputs: [simulation/klipper/config/machine.cfg, simulation/klipper/, simulation/twin/, simulation/e2e/, docs/interfaces/ICD-03-motion.md, lanes/fw/findings/T-0224.md]
-claimed_by:
+claimed_by: R-20261211-0030-worker-T-0224
 ---
 
 ## Goal
