@@ -27,7 +27,7 @@ DATE = "2026-12-04"
 READ_ON = {i: "2026-12-05" for i in ("S-011", "S-015", "S-020", "S-021", "S-022", "S-024", "S-025", "S-026", "S-039",
                                      "F-001", "F-002", "F-003", "F-004", "F-005", "S-044", "S-048")}
 READ_ON.update({"S-047": "2026-12-11"})
-READ_ON.update({i: "2026-12-09" for i in ("S-023", "S-041", "S-045", "S-046", "S-049", "S-050", "S-051", "S-052", "S-053",
+READ_ON.update({i: "2026-12-09" for i in ("S-023", "S-045", "S-046", "S-049", "S-050", "S-051", "S-052", "S-053",
                                           "S-054", "S-055")})
 # T-0143 on 2026-12-09 (the screen and its wiring), lanes/bom/findings/T-0143.md.
 READ_ON.update({i: "2026-12-09" for i in ("S-043", "S-056", "S-057", "S-059", "F-006")})
@@ -38,6 +38,10 @@ READ_ON.update({i: "2026-12-10" for i in ("S-020", "S-044", "S-048", "S-058", "S
 # T-0205 on 2026-12-11: the small mechanical parts and S-047's re-read (lanes/bom/findings/T-0205.md).
 READ_ON.update({i: "2026-12-11" for i in ("F-007", "F-008", "F-009", "F-010", "F-011", "F-012", "F-013", "F-014", "F-015",
                                           "F-016", "S-070", "S-071", "S-072", "S-073", "S-074", "S-075", "S-076")})
+# T-0232 on 2026-12-11: the cover loop (lanes/bom/findings/T-0232.md). S-042's US price is T-0178's DigiKey read of
+# 2026-12-10: DigiKey's US page refuses both readers, and its stock was read again on DigiKey's Canadian page.
+READ_ON.update({"S-042": "2026-12-10"})
+READ_ON.update({i: "2026-12-11" for i in ("S-041", "S-077", "S-078")})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -179,9 +183,9 @@ R = [
   "B-002 stage 2 (P-008 to P-010); machine printed mounts",
   "Newport Fasteners M3 DIN 934 full nut, 2.4 mm high, A4, 100 pack $26.99, 104702-PR-100 (read 2026-12-05) https://www.zoro.com/newport-fasteners-hex-nut-m3-05-stainless-steel-not-graded-plain-240-mm-ht-100-pk-104702-pr-100/i/G206310320/"),
  # Machine parts decided after O-002 (T-0102).
- ("S-041", "Disc magnets 6 x 3 mm, N48, pack of 50 (ADR-0018 covers 32, ADR-0016 Amendment 4 trays 6: 38 used)", 1, "10.99", "Apex Magnets", "M6X3MMDI",
-  "https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets", "'In stock' (read through CI by T-0102)", "O-003", "yes",
-  "machine: covers and trays", "none read"),
+ ("S-041", "Disc magnets 6 x 3 mm, N48, pack of 50 (ADR-0018 covers 32, ADR-0016 Amendment 4 trays 6, ADR-0005 Amendment 2 one sensing magnet per cover 8: 46 used at three columns; 56 at four, a second pack)", 1, "10.99", "Apex Magnets", "M6X3MMDI",
+  "https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets", "'In stock' (read through CI 2026-12-11 by T-0232; 10+ packs $10.66 each)", "O-003", "yes",
+  "machine: covers, trays and the cover sensors", "none read"),
  ("S-044", "Pinion, KHK SS1-20A: module 1, 20 teeth, 5 mm bore, steel (ADR-0027 track drive)", 1, "19.85", "Zoro", "G604669976",
   "https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976", "$19.85 /ea, no stock wording on the page (re-read 2026-12-10 by T-0204 from a search result; Zoro refuses the CI runner)", "O-003", "yes",
   "machine: track cart", "same gear at IBSPOT $27.21 'In Stock', ships from Japan, $11.99 shipping (read through CI by T-0102, 2026-12-09) https://ibspot.com/products/small-hara-gear-khk-spur-gear-ss1-20a"),
@@ -326,12 +330,22 @@ R = [
  ("S-076", "Cable ties, 4 in long, 3/32 in wide, 18 lb, black UV-resistant nylon 6/6, 100 pack, Gardner Bender 46-104UVB: the valve and the tee through their 3 x 12 mm deck slots (T-0183)", 1, "3.75", "Zoro", "G4879826 (Gardner Bender 46-104UVB)",
   "https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/", "no stock wording on the page", "O-003", "yes",
   "machine: valve and tee (4)", "Monoprice 5755, 4 in, 100 pack $0.83 but sold in nines ($7.47), width not stated https://www.zoro.com/monoprice-cable-tie-4-in-l-black-nylon-18-lb-strength-100-pk-5755/i/G8788766/"),
+ # The cover loop (ADR-0005 Amendment 2, ICD-02 section 6; T-0232).
+ ("S-042", "Cover reed sensor, Littelfuse 59010-1-T-02-F: 3 x 9 mm over-moulded reed, normally open, class T (10-15 AT), 300 mm of 30 AWG PTFE leads, untinned (ADR-0005 Amendment 2: one per cover, 2N + 2 = 8 in the MVP, two spare)", 10, "9.629", "DigiKey", "59010-1-T-02-F-ND",
+  "https://www.digikey.com/en/products/detail/littelfuse-inc/59010-1-T-02-F/59010-1-T-02-F-ND/1237229",
+  "$9.629 each at 10, $11.03 at 1, 345 in stock (US page, read 2026-12-10 by T-0178); on 2026-12-11 the US page refused the session and the CI runner, and DigiKey's Canadian page showed 'In-Stock: 345', CAD 14.494 each at 10, minimum 1, factory lead time 31 weeks (read through a page summary by T-0232)", "O-003", "yes",
+  "machine: cover loop, one per lid and back cover", "LCSC C17300566, the same part, $13.1543, 6 in stock: four short (read through CI 2026-12-11) https://www.lcsc.com/product-detail/C17300566.html; SparkFun COM-10601 insulated reed $3.50 (read through CI 2026-12-11; 20-25 AT, 16 mm long, no distance published: re-run lanes/elec/scripts/cover_sensor.py and lengthen four seat types first) https://www.sparkfun.com/reed-switch-insulated.html; not Future Electronics (0 in stock, minimum 500, 31 weeks, read 2026-12-11)"),
+ ("S-077", "Stranded hook-up wire, 28 AWG, black, 90 ft (27 m) spool, Pololu 2610 (PCX): 7 x 0.127 mm strands, 1.2 mm OD, UL 1007 (the cover loop, ICD-02 section 6: 12.75 m at three columns, 16.1 m at four)", 1, "9.95", "Pololu", "2610",
+  "https://www.pololu.com/product/2610", "'InStock' in the page data, no count shown (read through CI 2026-12-11); specification from the page's table (read 2026-12-11)", "O-003", "yes",
+  "machine: cover loop wires (W15 and the 17 loop wires)", "Remington Industries 28UL1429STRBLA100, 28 AWG, 100 ft, at Zoro (price not read) https://zoro.com/remington-industries-28-awg-gauge-ul1429-stranded-hook-up-wire-150v-00360-diameter-black-100-ft-length-28ul1429strbla100/i/G807454041"),
+ ("S-078", "Heat-shrink pack, Adafruit 344: four 6 in pieces each of 3/32, 1/8, 3/16, 1/4, 3/8 and 1/2 in, 2:1 polyolefin (the 3/32 in over the reeds' 16 lead splices, ICD-02 section 6)", 1, "4.95", "Adafruit", "344",
+  "https://www.adafruit.com/products/344", "'65 in stock' (read through CI 2026-12-11)", "O-003", "yes",
+  "machine: cover loop splices", "Adafruit 4559, 280 pre-cut 45 mm pieces, 2 to 12 mm, $9.95, 'In stock' (read through CI 2026-12-11) https://www.adafruit.com/product/4559"),
 ]
 
 # Machine parts that are decided but have no row, because no price was read on a seller's page on a known date (T-0102).
 # They are named in the machine total, never estimated. (what, quantity, why there is no row, who closes it)
 UNPRICED = [
-    ("Cover reed sensors, S-042 (ADR-0018)", "per T-0178", "T-0178 chose ten Littelfuse 59010; no row yet", "T-0232"),
     ("Cord grommet, tower base left wall (T-0089)", "1", "cad's hole is an 8 x 6 mm slot; the grommets read on 2026-12-10 fit a round 1/4 in hole (Quickcable 120126-2010 at Zoro, $2.55 a 10 pack, sold in fours; Sailrite 126959, $1.70 a 5 pack, 'Available: 111'); cad to make the hole round, then bom", "cad, then bom"),
     ("PLA filament", "under 5.6 kg if solid; a slicer gives the real mass", "quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09)", "cad (slicer), then bom"),
     ("PETG filament, one 1 kg spool (the board tray, 16.6 cm3, T-0183; the reach motor mount, about 2 cm3, T-0203; RK-11)", "1", "no price read: Bambu Lab's US store showed PETG HF 'Sold Out' and its PETG Basic price split across page elements (CI, 2026-12-11); MatterHackers' Bambu PETG pages render no price to a reader", "bom, with the slicer run"),
@@ -397,16 +411,19 @@ ADDON_BOUGHT = [
     ("S-023", D("432"), D("1500"), "two rail pieces, track 216 + top 216 mm, of a 1,500 mm bar (ADR-0027)"),
     ("S-051", D("1"), D("1"), "one joint contact pair: one per joint, N + 1 (ICD-02 section 6)"),
     ("S-041", D("10"), D("50"), "ten magnets: 46 used at three columns, 56 at four (finding T-0178)"),
+    ("S-042", D("2"), D("1"), "two reed sensors, the column's lid and back cover (ADR-0005 Amendment 2): the one order's two spares"),
+    ("S-077", D("3.35"), D("27.4"), "3.35 m of 28 AWG loop wire (ICD-02 section 6) of a 27.4 m spool"),
 ]
 # (cad part, pieces per column, why) [derived: lanes/cad/RECORD.md decision 3's per-MVP counts over three columns]
+# A part whose price for a column bought alone is not its row's price (a quantity break), read on the row's page.
+ALONE_UNIT = {"S-042": D("11.03")}   # [verified: DigiKey 59010-1-T-02-F-ND, $11.03 at 1, 2026-12-10, finding T-0178]
 ADDON_PRINTED = [
     ("bin_shell", 2, "two storage bins"), ("bin_base", 1, "the plain base"), ("bin_lid", 1, "the lid"),
     ("bin_back", 1, "the back cover"), ("bin_window", 2, "a window per bin"), ("bin_clip", 3, "three wedge clips"),
     ("bin_keeper", 4, "four magnet keepers"),
 ]
 ADDON_NOT_PRICED = [
-    "two reed sensors (the column's lid and back cover, ADR-0027 section 5): S-042 has no row yet (T-0232)",
-    "about 3.4 m of 28 AWG wire for the cover loop (finding T-0178): no row yet (T-0232)",
+    "four heat-shrink sleeves (S-078): the one order's pack has them over",
     "the joint frame and the column's tray, if it has one: not drawn yet (T-0251, T-0192), so not in the printed mass",
 ]
 
@@ -420,7 +437,7 @@ def addon_kit():
         r = by_id[i]
         pack = D(r["unit_price_usd"])
         s = (pack * qty / of).quantize(D("0.01"), ROUND_HALF_UP)
-        a = pack * math.ceil(qty / of)
+        a = (ALONE_UNIT.get(i, pack) * math.ceil(qty / of)).quantize(D("0.01"), ROUND_HALF_UP)
         share, alone = share + s, alone + a
         lines.append(f"{i}  {why}: ${s} of ${pack}; ${a} bought alone")
     vol = json.loads(MANIFEST.read_text())
@@ -615,7 +632,10 @@ SPARES = {
     "F-003": "pack of 50; 12 at the motor mounts (the track motor's 4 into its printed mount, T-0190, drawn M3 x 8 [assumed], take these M3 x 10, T-0205)",
     "F-004": "pack of 50; count from cad",
     "F-005": "pack of 100; count from cad (2 more for the reach motor mount's lap, T-0203)",
-    "S-041": "pack of 50, 38 used: 12 spare",
+    "S-041": "pack of 50, 46 used (32 cover pairs, 6 tray pairs, 8 sensing): 4 spare; a fourth column needs 56, so the add-on kit carries a second pack",
+    "S-042": "8 used (2N + 2); 2 spare, which is one add-on column's pair: ten is the price break ($96.29; eight at $11.03 would be $88.24)",
+    "S-077": "27.4 m for 12.75 m at three columns: 14.6 m over, enough for a fifth column (19.45 m)",
+    "S-078": "24 in of 3/32 in for 16 sleeves of about 20 mm (320 mm): the other sizes are spare",
     "S-044": "1 used; none spare ($19.85)",
     "S-045": "1 used; none spare ($20.99)",
     "S-046": "one 18 in (457 mm) bar; the offcut is the spare",
@@ -669,6 +689,8 @@ RECHECK = {
     "S-020": "'In stock, 4 units' on 2026-12-10 after 'On Demand' on 2026-12-05: stock moves",
     "S-023": "end-of-life ('Last Chance'); cut by hand (T-0205): if OpenBuilds' cut-to-order price can be read by then, buying the five pieces cut is the swap",
     "S-051": "the seller showed 2 in stock; 4 are needed",
+    "S-042": "DigiKey's US page refuses both readers: the US price is the 2026-12-10 read; on 2026-12-11 only the Canadian page's stock (345) and CAD price could be read",
+    "S-077": "the page shows no stock count, only 'InStock' in its data",
     "S-034": "the page showed both 'In stock' and 'Backorder'",
     "S-035": "the page showed both 'In stock' and 'Backorder'",
     "S-007": "about 2 weeks' lead time",
