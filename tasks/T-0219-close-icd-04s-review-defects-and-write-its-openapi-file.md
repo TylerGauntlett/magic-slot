@@ -3,13 +3,13 @@ id: T-0219
 title: Close ICD-04's review defects and write its OpenAPI file, checked in CI
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-04-service-api.md, software/app/openapi.yaml, software/app/wireframes.html, .github/workflows/service.yml, lanes/app/findings/T-0219.md]
-claimed_by:
+claimed_by: R-20261211-0023-worker-T-0219
 ---
 
 ## Goal
