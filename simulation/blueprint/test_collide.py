@@ -64,7 +64,8 @@ def test_a_card_carried_along_the_front_row_is_caught(what_ifs):
 def test_the_same_carry_under_the_rule_is_clear_and_goes_by_the_rear_row(what_ifs):
     segs, res = what_ifs
     ruled = [s for s in segs if s.label.startswith("ruled")]
-    assert [s.label.split(": ", 2)[-1] for s in ruled[:-1]] == ["head back to the rear row (travel rule)", "along the rear row (travel rule)"]
+    assert [s.label.split(": ", 2)[-1] for s in ruled[:-1]] == ["head back to the rear row (travel rule)", "along the rear row (travel rule)",
+                                                                "back from 1 mm past (one-sided arrival)"]   # T-0224: column 4 to 1 arrives moving right
     assert all(s.a.y == s.b.y == C.R.ROW_REAR for s in ruled if s.a.x != s.b.x)
     assert not [s for s, *_ in res.interferences if s.label.startswith("ruled")]
 

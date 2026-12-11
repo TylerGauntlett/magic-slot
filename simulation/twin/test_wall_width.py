@@ -432,3 +432,54 @@ def test_file_and_retrieve_at_every_width(n, numbering):
     assert moves == 5 and catalog.diff(twin, c.db) == {}
     assert twin.pockets[c.output].stack[-1].printing == "card-4"   # intake takes the top of the input pile first
     assert twin.count() == 6
+
+
+# ---- one-sided arrival on the rack (ADR-0027 Amendment 1; T-0224) ---------------------------------------------------
+
+def _storage_ids(twin: T.Twin) -> list[int]:
+    return sorted(p.pocket_id for p in twin.pockets.values() if p.role == "storage")
+
+
+@pytest.mark.parametrize("backlash", BACKLASH)
+@pytest.mark.parametrize("n", WIDTHS)
+def test_backlash_acts_only_on_what_one_sided_arrival_leaves(n, backlash):
+    """Every storage pocket reached from every other, at each width and across the backlash's range: with the
+    firmware's one-sided arrival (`arrive_over` 1 mm) the cart's last track move into a pocket is to the right, the
+    side every calibration and MEASURE_WALL meet the rack from, so the backlash leaves nothing at any pocket. With
+    `arrive_over_mm` 0 (the paths of before T-0224) every pocket reached from its right is off by the whole backlash,
+    to the right, and those from its left by nothing: placing along the wall would carry it (ADR-0027 Amendment 1:
+    0.94 mm against the ±0.75 mm budget without one-sided arrival, 0.24 with it)."""
+    for over, worst in ((None, 0.0), (0.0, backlash)):
+        twin = exact(n)
+        twin.backlash_mm = backlash
+        if over is not None:
+            twin.arrive_over_mm = over
+        seen = set()
+        ids = _storage_ids(twin)
+        for a in ids:
+            for b in ids:
+                if a == b:
+                    continue
+                twin.goto_pocket(a)
+                xa, a_level, lag = twin.x_mm, twin.level, twin.xy_error_mm[0] + twin.seam_shift_mm(twin.x_mm)
+                twin.goto_pocket(b)
+                err = twin.xy_error_mm[0] + twin.seam_shift_mm(twin.x_mm)      # the joints' share is not the backlash's
+                moves = [(u[0], v[0]) for u, v in zip(twin.path, twin.path[1:]) if v[0] != u[0]]
+                if moves:                                                      # the track moved: its last move's side
+                    lag = worst if moves[-1][1] < moves[-1][0] else 0.0        # decides; otherwise the cart keeps its lag
+                    assert (moves[-1][1] < moves[-1][0]) is (over == 0.0 and moves[-1][1] < xa and twin.level == a_level)
+                assert err == pytest.approx(lag, abs=1e-9), (over, a, b, err)
+                seen.add(round(err, 9))
+        assert seen == ({0.0} if over is None else {0.0, round(backlash, 9)})
+
+
+def test_the_twin_arrives_as_the_firmware_does():
+    """The twin's head keeps `arrive_over` from machine.cfg (through movetime), and a pocket left of the cart is
+    reached by passing it 1 mm and coming back: its last track move is to the right, on the twin's clock too."""
+    twin = exact(3)
+    assert twin.arrive_over_mm == T.M.LIMITS.arrive_over == 1.0
+    twin.goto_pocket(15)                                 # x 433
+    twin.goto_pocket(3)                                  # x 217, same level and row
+    xs = [p[0] for p in twin.path]
+    assert xs == [433.0, 216.0, 217.0] and twin.x_dir == 1
+    assert T.M.travel_s((433.0, 10.0, 1), (217.0, 10.0, 1)) > T.M.travel_s((433.0, 10.0, 1), (217.0, 10.0, 1), over=0.0)
