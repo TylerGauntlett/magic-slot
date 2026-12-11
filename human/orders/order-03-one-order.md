@@ -301,9 +301,11 @@ Not bought in this order.
 **Tools the assembly guide asks for** (`release/guide/ASSEMBLY.md`, "Tools you must own"; read by this script, so the list follows the guide):
 
 - A Bambu Lab A1: Every printed piece
-- A metric hex key set that includes 0.9 mm: The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws
+- A metric hex key set that includes 0.9 mm and 2 mm: The screws, named as their bags are labelled; 0.9 mm for the tray switch's M2 grub screws; 2 mm to part two bases (chapter 1)
 - A small flat screwdriver: The power jacks' screw terminals
-- A soldering iron and solder: Two wires on each contact switch: up to 20 joints on open lugs
+- A soldering iron and solder: The leads of the switches and other parts that have no plug: about 64 joints, all at the bench before the part goes into the machine
+- A multimeter: The check at the power jack, before the control board is connected: +24 V on the red wire
+- Feeler gauges, 0.25 mm, 0.9 mm and 1.0 mm: Setting the tray switches, the lift's home switch and its stop
 - A wire stripper: Wire ends for the lever connectors
 - Scissors: Cutting the light strip on its marks
 - An M2 tap with a tap wrench, and a drill with the bit the tap names: Ten M2 holes in the steel beam
