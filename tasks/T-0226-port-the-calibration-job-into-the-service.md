@@ -3,13 +3,13 @@ id: T-0226
 title: Port the calibration job into the service and close the three gaps in how a changed wall is checked
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0170]
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-04-service-api.md, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0226.md]
-claimed_by:
+claimed_by: R-20261211-0806-worker-T-0226
 ---
 
 ## Goal
