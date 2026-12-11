@@ -3,7 +3,7 @@ id: T-0224
 title: Arrive at every pocket from one side, in the firmware and the twin together
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0223]

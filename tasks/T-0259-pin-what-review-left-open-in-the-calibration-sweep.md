@@ -3,7 +3,7 @@ id: T-0259
 title: Pin what review left open in the calibration sweep: the station's 1.0 mm bar and the figures past the limits
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

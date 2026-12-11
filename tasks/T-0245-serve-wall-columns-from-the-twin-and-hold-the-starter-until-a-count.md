@@ -3,7 +3,7 @@ id: T-0245
 title: Serve `wall_columns` from the twin, hold the starter until `measure_wall`, and forget the count on a restart
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

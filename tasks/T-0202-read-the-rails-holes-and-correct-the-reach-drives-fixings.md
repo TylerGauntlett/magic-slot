@@ -3,7 +3,7 @@ id: T-0202
 title: Read the rail's and carriage's holes through CI, and correct the reach drive's fixings, tags and print note
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
