@@ -38,7 +38,7 @@ def test_a_wall_built_off_its_drawing_is_calibrated_through_klipper_and_then_fil
     assert any(max(map(abs, m)) > 1.0 for m in t.misplaced.values()), "the build must be off its drawing"
     rec = world.calibrate()
 
-    errors = C.errors(t, rec)
+    errors = C.errors(t)                     # what the twin holds after the job (T-0259; `rec` is not read: T-0264)
     station = t.layout.station[0]
     worst = max(v for p, v in errors.items() if p != station)
     assert worst <= WORST_MM, f"worst pocket {worst:.3f} mm from its true centre"
@@ -55,7 +55,7 @@ def test_a_wall_built_off_its_drawing_is_calibrated_through_klipper_and_then_fil
     for i, line in enumerate(lines):
         if line.startswith("CAL_TOUCH "):
             sent += 1
-            if lines[i - 1].endswith("TWIN=E_BAD_PARAMETER"):   # a wall out of the reach: the job tries it and skips it,
+            if " TWIN=E_BAD_PARAMETER " in lines[i - 1] + " ":   # a wall out of the reach: the job tries it and skips it,
                 refused += 1                                     # and Klipper must refuse it with the same name
             else:                                                # carried out: followed by where the twin's switch tripped
                 assert lines[i + 1].startswith(("_SIM_TRIP ", "_SIM_PROBE_ERROR")), (line, lines[i + 1])

@@ -31,7 +31,7 @@ python3 -m pytest simulation/twin
 | `test_enclosed.py` | 26 tests of the enclosed machine: station, level change, trays, blocked mouth, power loss |
 | `test_wall_width.py` | 77 tests, run twice like the rest: the wall at 2, 3 and 4 columns (T-0163, T-0177). Numbering by column (and the old row-by-row count beside it, for comparison only), the kept positions, `measure_wall` and the count at 0.20, 0.45 and 0.70 mm of backlash, which rack each pocket is placed from and what a joint's error does to the pockets beyond it, a column joining or leaving, and a file-and-retrieve run at each width |
 | `test_cover_loop.py` | T-0229: the cover loop (`E_COVER_OPEN` first on the nine motor commands, a running command finishes, not homed after, opened during `MEASURE_WALL`), `MEASURE_WALL`'s plan and clock, `catalog.new_db`'s `column_no` |
-| `test_wall_count.py` | 15 tests, run twice like the rest (T-0245): `wall_columns` (machine.cfg's `_CC.wall_columns`) is 0 until `measure_wall` counts and after a power loss, a `firmware_restart`, a column joining or leaving and a refused count; until then `goto_pocket` (`E_UNKNOWN_POCKET`) and `cal_touch` (`E_UNKNOWN_POCKET`, as machine.cfg since T-0224; T-0229) are held to the starter's two columns (`x_max`) |
+| `test_wall_count.py` | 15 tests, run twice like the rest (T-0245): `wall_columns` (machine.cfg's `_CC.wall_columns`) is 0 until `measure_wall` counts and after a power loss, a `firmware_restart`, a column joining or leaving and a refused count; until then `goto_pocket` (`E_UNKNOWN_POCKET`) and `cal_touch` (`E_UNKNOWN_POCKET`, as machine.cfg since T-0224; T-0229) are held to the starter's two columns (`x_max`), while `set_pocket_offset` takes every id up to 48 (T-0264) |
 | `test_failures.py` | 30 tests (T-0100): `fail_next` for every `E_` name, a failed `HOME`, the three probe errors on demand, Klipper's guards, a shutdown in four places against `power_loss`'s drop rule, `firmware_restart`, idle on an un-homed machine |
 | `test_icd.py` | 21 tests that read ICD-01 and ICD-03 and fail if the twin's geometry, Z frame, numbers, command names, **each command's parameters** (section 1, T-0140), the `TOUCH` bounds, `E_` names (both ways) or Klipper messages differ from them |
 
@@ -42,7 +42,7 @@ ICD-01 section 2 numbers pockets (1 to 36 for the MVP; row 0 is the rear row).
 
 | Layout | What | Pockets |
 | --- | --- | --- |
-| `P.ENCLOSED_LAYOUT` | The machine of ADR-0015 and ADR-0016, as ICD-01 section 3 reserves it: feed, retrieved and reject trays 10, 11, 12; scratch 8, 9; photo station at position 7 with the camera bay at 1 | 34, of which 29 storage. The two station positions are not pockets: `goto_pocket(19)` is `E_UNKNOWN_POCKET` and the catalog has no row for them |
+| `P.ENCLOSED_LAYOUT` | The machine of ADR-0015 and ADR-0016, as ICD-01 section 3 reserves it: feed, retrieved and reject trays 10, 11, 12; scratch 8, 9; photo station at position 7 with the camera bay at 1 | 34, of which 29 storage. The two station positions are not pockets: `goto_pocket(7)` and `goto_pocket(1)` are `E_UNKNOWN_POCKET` and the catalog has no row for them (by column, ICD-01 section 2: 19 is a pocket of column 1, T-0264) |
 | `P.OPEN_WALL_LAYOUT` | The open wall of ADR-0003: reserved pockets 1 to 5, no station (the camera sees a held card anywhere), no trays | 36, of which 31 storage |
 
 `Twin(layout=P.ENCLOSED_LAYOUT)` is what the demo, the soak run and every test in this folder use. **`Twin()` with no

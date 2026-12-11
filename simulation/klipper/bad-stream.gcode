@@ -3,6 +3,7 @@
 ; expect: 1 klipper
 ; expect: 1 refused
 ; expect: 1 disagree
+; expect: 1 text
 ; expect: 1 parameter
 ; expect: 2 command
 ; expect: 1 range
@@ -28,12 +29,15 @@ FORCE_MOVE STEPPER=stepper_x DISTANCE=1 VELOCITY=10
 ; command and range: raw G-code, and a move past the end of the track
 _SIM_STEP N=7 TWIN=ok
 G1 X9999 F6000
-; no problem: both refuse with the same name
-_SIM_STEP N=8 TWIN=E_UNKNOWN_POCKET
+; no problem: both refuse with the same name and the same text (bare: machine.cfg says nothing after it)
+_SIM_STEP N=8 TWIN=E_UNKNOWN_POCKET ; text:
+GOTO_POCKET POCKET=99
+; text: the same name, another text (the twin used to add the id; T-0264)
+_SIM_STEP N=9 TWIN=E_UNKNOWN_POCKET ; text: 99
 GOTO_POCKET POCKET=99
 ; clock: a MEASURE_WALL whose planned time is not what Klipper planned (the striker as at two columns, T-0229)
 _SIM_STRIKER X=438.45
 _SIM_CLOCK
-_SIM_STEP N=9 TWIN=ok
+_SIM_STEP N=10 TWIN=ok
 MEASURE_WALL
 _SIM_CLOCK PLANNED=1 MOVES=1

@@ -51,6 +51,7 @@ class MotionError(Exception):
     def __init__(self, code: str | None, detail: str = ""):
         super().__init__(f"{code}: {detail}" if code and detail else (code or detail))
         self.code = code
+        self.detail = detail          # the text after the name, as machine.cfg's `action_raise_error` gives it (T-0264)
 
 
 class KlipperError(MotionError):
@@ -610,7 +611,7 @@ class Twin:
         self._need_ready_to_travel()
         pocket = self.pockets.get(pocket_id)
         if pocket is None:
-            raise MotionError("E_UNKNOWN_POCKET", str(pocket_id))
+            self._not_on_this_wall(pocket_id, self.offsets.get(pocket_id, (0.0, 0.0))[0])
         dx, dy = self.offsets.get(pocket_id, (0.0, 0.0))
         self._need_on_the_wall(pocket.xyz[0] + dx)
         self._travel(pocket.xyz[0] + dx, pocket.xyz[1] + dy, pocket.level, pocket_id)
@@ -658,10 +659,13 @@ class Twin:
     def set_pocket_offset(self, pocket_id: int, dx: float, dy: float) -> None:
         """SET_POCKET_OFFSET POCKET=<id> DX=<mm> DY=<mm>: store how far a pocket's real centre is from its drawn one
         (ICD-03 section 6). Kept across a power loss, as the firmware's saved variables are. Moves nothing. Like
-        machine.cfg it takes any grid position, the station's included."""
+        machine.cfg it takes any grid position, the station's included, and moves nothing, so it holds no id to the reach:
+        it takes the ids of the counted wall (`wall_columns`), and before a count those of the largest wall a starter
+        serves (`COLUMNS_MAX`, ids 1 to 48), whatever this twin's own wall is (machine.cfg since T-0224; T-0264). Its
+        `E_UNKNOWN_POCKET` has no text, as machine.cfg's."""
         self._command("set_pocket_offset")
-        if not 1 <= pocket_id <= self.wall.positions:
-            raise MotionError("E_UNKNOWN_POCKET", str(pocket_id))
+        if not 1 <= pocket_id <= (self._wall_columns or P.COLUMNS_MAX) * P.POSITIONS_PER_COLUMN:
+            raise MotionError("E_UNKNOWN_POCKET")
         if abs(dx) > P.MAX_POCKET_OFFSET_MM or abs(dy) > P.MAX_POCKET_OFFSET_MM:
             raise MotionError("E_BAD_PARAMETER", "offset beyond max_offset")
         self.offsets[pocket_id] = (float(dx), float(dy))
@@ -686,8 +690,9 @@ class Twin:
             raise MotionError("E_NOT_HOMED")
         pocket = self.pockets.get(pocket_id)
         if pocket is None:
-            raise MotionError("E_UNKNOWN_POCKET", f"{pocket_id}: the photo station has no floor" if pocket_id in self.layout.station
-                              else str(pocket_id))
+            if pocket_id in self.layout.station:          # the station bare; the camera bay under it with machine.cfg's text
+                raise MotionError("E_UNKNOWN_POCKET", "the camera bay has no floor" if pocket_id == self.layout.station[-1] else "")
+            self._not_on_this_wall(pocket_id)
         self._need_on_the_wall(pocket.xyz[0])            # a pocket beyond the counted wall, or the starter's (machine.cfg, T-0224)
         if self.pump:
             raise MotionError("E_CARD_HELD")
@@ -847,7 +852,7 @@ class Twin:
         if not self.homed or self.probe_locked:
             raise MotionError("E_NOT_HOMED")
         if not self.over_pocket:
-            raise MotionError("E_NOT_AT_POCKET", "the station has no floor" if self.at_station else "")
+            raise MotionError("E_NOT_AT_POCKET")      # at the station too (it has no floor): bare, as machine.cfg (T-0264)
         if not 1 <= samples <= P.TOUCH_SAMPLES_MAX:
             raise MotionError("E_BAD_PARAMETER", "SAMPLES")
         pocket, lim = self.pockets[self.at], M.LIMITS
@@ -1145,6 +1150,21 @@ class Twin:
         if pocket_id not in self.trays:
             raise ValueError(f"pocket {pocket_id} is not a tray in layout {self.layout.name!r}")
 
+    def _not_on_this_wall(self, pocket_id: int, dx: float = 0.0) -> None:
+        """An id that is no pocket of this twin's wall, sent to GOTO_POCKET or CAL_TOUCH: refused as machine.cfg refuses it
+        (T-0264). The firmware takes every id of the largest wall a starter serves (1 to 48, by column) and holds it to
+        the wall by X, so an id past the largest is a bare `E_UNKNOWN_POCKET` and one inside it but past this wall gets
+        `_need_on_the_wall`'s text. Always raises."""
+        largest = P.Wall(P.COLUMNS_MAX, self.wall.numbering)
+        if self.wall.numbering != "column":                       # the old by-row numbering: no firmware numbers so
+            raise MotionError("E_UNKNOWN_POCKET", str(pocket_id))
+        if not 1 <= pocket_id <= largest.positions:
+            raise MotionError("E_UNKNOWN_POCKET")
+        col = largest.position(pocket_id)[0]
+        self._need_on_the_wall(P.WELL_TO_FIRST_COLUMN_MM + col * P.PITCH_X_MM + dx)
+        raise MotionError("E_UNKNOWN_POCKET", str(pocket_id))    # inside the counted wall yet not a pocket here: a twin
+                                                                  # whose wall is narrower than its own count
+
     def _need_on_the_wall(self, x_mm: float) -> None:
         """machine.cfg `_GOTO` (T-0223): a pocket past `x_max` is refused, with the firmware's own two texts."""
         if x_mm > self.x_max + 1e-6:
@@ -1155,7 +1175,7 @@ class Twin:
         if not self.homed or self.probe_locked:
             raise MotionError("E_NOT_HOMED")
         if self.down and not self.cal_down:              # after a CAL_TOUCH the travel rises by itself (machine.cfg `at` 4)
-            raise MotionError("E_HEAD_DOWN", "LIFT before travelling")
+            raise MotionError("E_HEAD_DOWN")          # LIFT before travelling; bare, as machine.cfg (T-0264)
 
     def _check_reach(self) -> None:
         for p in self.pockets.values():
