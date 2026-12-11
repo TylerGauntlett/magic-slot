@@ -14,6 +14,8 @@ replay-only macros of `config/sim-replay.cfg`. A stream fails on any of:
 
 * `refused`      Klipper refused a command the twin carried out;
 * `disagree`     both refused, with different `E_` names, or the twin refused and Klipper carried it out;
+* `text`         both refused with the same name, and the twin's text after it (`; text:` on its `_SIM_STEP`) is not
+                 machine.cfg's (T-0264): a bare name must be bare in both;
 * `parameter`    a parameter the firmware's macro does not read (Klipper itself ignores unknown macro parameters);
 * `command`      a line that is not one of the firmware's commands (machine.cfg's macros not starting with `_`);
 * `range`        Klipper's "Move out of range";
@@ -60,7 +62,7 @@ CONFIG = HERE / "config" / "printer-e2e.cfg"
 MACHINE = HERE / "config" / "machine.cfg"
 REPLAY = HERE / "config" / "sim-replay.cfg"
 BAD = HERE / "bad-stream.gcode"
-KINDS = ("refused", "disagree", "parameter", "command", "range", "klipper", "clock")
+KINDS = ("refused", "disagree", "text", "parameter", "command", "range", "klipper", "clock")
 
 # The twin's clock against Klipper's planner for each MEASURE_WALL (T-0229): the moves and dwells the twin queued
 # (`_SIM_CLOCK PLANNED=`) against how far Klipper's print_time moved. As simulation/twin/check_klipper_clock.py holds
@@ -186,19 +188,27 @@ def check_shims() -> list[str]:
 
 # ---- one stream ----------------------------------------------------------------------------------------------
 
+TEXTS: dict[int, str] = {}     # step -> the twin's refusal text, from the last parse_stream (T-0264)
+
+
 def parse_stream(text: str) -> tuple[dict[int, tuple[str, str]], list[tuple[int, str, str]]]:
-    """Steps (n → (twin's answer, the command line)) and the static problems: (step, kind, detail)."""
+    """Steps (n → (twin's answer, the command line)) and the static problems: (step, kind, detail). The twin's text for
+    each refusal that carries one (`; text:` on its `_SIM_STEP`, T-0264) is left in `TEXTS`."""
     known = firmware_commands()
     steps: dict[int, tuple[str, str]] = {}
     problems = []
+    TEXTS.clear()
     step, answer = 0, "ok"
     for raw in text.splitlines():
-        line = raw.split(";", 1)[0].strip()
+        line, _, comment = raw.partition(";")
+        line = line.strip()
         if not line:
             continue
         m = re.match(r"^_SIM_STEP N=(\d+) TWIN=(\S+)$", line)
         if m:
             step, answer = int(m.group(1)), m.group(2)
+            if comment.strip().startswith("text:"):
+                TEXTS[step] = comment.strip()[len("text:"):].strip()
             continue
         if line.startswith("_SIM_"):
             continue
@@ -275,7 +285,8 @@ def clock_problems(log: str) -> tuple[list[tuple[int, str, str]], list[float]]:
     return problems, diffs
 
 
-def judge(steps, static, per, before, seen) -> list[tuple[int, str, str]]:
+def judge(steps, static, per, before, seen, texts=None) -> list[tuple[int, str, str]]:
+    texts = TEXTS if texts is None else texts
     problems = list(static)
     for e in before:
         problems.append((0, "klipper", e))
@@ -293,6 +304,8 @@ def judge(steps, static, per, before, seen) -> list[tuple[int, str, str]]:
             problems.append((n, "disagree", f"{line}: the twin refused {answer}, Klipper carried it out"))
         elif names[:1] != [answer] or len(errs) > 1:
             problems.append((n, "disagree", f"{line}: the twin refused {answer}, Klipper said {errs!r}"))
+        elif n in texts and errs[0].split(answer, 1)[-1].strip() != texts[n]:
+            problems.append((n, "text", f"{line}: the twin refused {answer} {texts[n]!r}, Klipper said {errs[0]!r}"))
     for n in sorted(set(per) - set(steps)):
         problems.append((n, "klipper", f"after step {n} (a _SIM_ macro): {per[n]!r}"))
     if seen != len(steps):

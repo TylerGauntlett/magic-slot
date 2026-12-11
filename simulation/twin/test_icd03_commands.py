@@ -191,7 +191,8 @@ def test_set_pocket_offset_moves_the_goto_and_survives_a_power_loss():
 def test_set_pocket_offset_refusals():
     t = Twin(params=P.Params(faults=P.FaultRates()), layout=L)   # needs no HOME: it moves nothing
     refused("E_UNKNOWN_POCKET", t.set_pocket_offset, 0, 0.0, 0.0)
-    refused("E_UNKNOWN_POCKET", t.set_pocket_offset, 37, 0.0, 0.0)
+    refused("E_UNKNOWN_POCKET", t.set_pocket_offset, 49, 0.0, 0.0)  # past the largest wall a starter serves (T-0264)
+    t.set_pocket_offset(37, 0.0, 0.0)                            # before a count: every id of the largest wall, as machine.cfg
     refused("E_BAD_PARAMETER", t.set_pocket_offset, LOW, P.MAX_POCKET_OFFSET_MM + 0.01, 0.0)
     refused("E_BAD_PARAMETER", t.set_pocket_offset, LOW, 0.0, -P.MAX_POCKET_OFFSET_MM - 0.01)
     t.set_pocket_offset(7, 0.5, 0.5)                             # the station's grid position: accepted, as machine.cfg does

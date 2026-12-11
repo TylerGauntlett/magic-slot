@@ -23,7 +23,7 @@ the job summary) and on arm64 Debian trixie in `sim pi parity` (`simulation/pi/p
 Every scenario writes the G-code it sent, one file per `World`, to `.streams/<test>.gcode` (`stream.py`; not
 committed; `E2E_STREAM_DIR` moves it). `simulation/klipper/replay.py` runs each file through the real Klipper in batch
 mode with `machine.cfg` unchanged, and fails on any command Klipper refuses that the twin carried out, a different
-refusal, a parameter the firmware does not read, a command it does not have (also inside a macro body, which Klipper
+refusal (its name, or since T-0264 its text after the name), a parameter the firmware does not read, a command it does not have (also inside a macro body, which Klipper
 reports only at INFO), a move out of range, or klippy exiting non-zero. Since T-0195 the streams hold 42 refusals of
 seven `E_` names (`test_refusals.py`), each refused by Klipper with the same name. Batch mode stops a few dozen lines
 after any command error when its input is a file; replay.py switches that exit off, as a live Klipper carries on:
@@ -47,6 +47,7 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 | `test_e2e.py` | The scenarios |
 | `test_paths.py` | Paths the first scenarios never took (T-0176): a real suspect pocket three ways and the repair, two more suspect causes, an `E_` refusal, `FAULT` and recovery three ways, `PARK`, the idle timeout, `SET_POCKET_OFFSET` |
 | `test_refusals.py` | Refusals and Klipper's agreement (T-0195): every `E_` the twin can raise, through the service's link or met by the service (the end cap off: `E_WALL_COUNT`; a cover opened: `E_COVER_OPEN`, T-0229); the carried-card travel rule, and a planner that breaks it failing `settled` |
+| `test_offsets_before_a_count.py` | T-0264: `SET_POCKET_OFFSET` and `CAL_TOUCH` past the starter before a count and past a counted wall; the replay holds Klipper to each answer's name and text |
 | `test_wall_changes.py` | T-0229: at four columns, a column added mid-collection and a middle column taken off and put back; every card still found, one retrieved from every column |
 | `test_thresholds.py` | `THRESHOLD_RATES` and `TOUCH_NOISE_MM` read back from `lanes/qa/thresholds.md` |
 | `coverage.py`, `COVERAGE.md` | What the suite exercises of each ICD, item by item, from one watched run; CI fails if `COVERAGE.md` is stale |
