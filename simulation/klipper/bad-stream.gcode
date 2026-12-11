@@ -6,6 +6,7 @@
 ; expect: 1 parameter
 ; expect: 2 command
 ; expect: 1 range
+; expect: 1 clock
 ; klipper: an error outside any command (a replay macro run before anything is homed)
 _SIM_TRIP Z=0 TOUCH_Z=0
 _SIM_STEP N=1 TWIN=ok
@@ -30,3 +31,9 @@ G1 X9999 F6000
 ; no problem: both refuse with the same name
 _SIM_STEP N=8 TWIN=E_UNKNOWN_POCKET
 GOTO_POCKET POCKET=99
+; clock: a MEASURE_WALL whose planned time is not what Klipper planned (the striker as at two columns, T-0229)
+_SIM_STRIKER X=438.45
+_SIM_CLOCK
+_SIM_STEP N=9 TWIN=ok
+MEASURE_WALL
+_SIM_CLOCK PLANNED=1 MOVES=1
