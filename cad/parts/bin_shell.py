@@ -1316,8 +1316,23 @@ def lid_load_kg():
     plate_per_kg, plate_own, room = lid_sag()
     rear = (COVER_TOP_GAP - LEDGE_TOL - rail_own) / rail_per_kg
     centre = (room - LEDGE_TOL / 2 - plate_own - rail_own / 2) / (plate_per_kg + rail_per_kg / 4)
-    return {"kg": min(rear, centre), "rear_edge_kg": rear, "centre_kg": centre, "span_mm": span,
+    # T-0188: the lift's budget. The 1.9 mm room is not all the lid's: the lift sits +-0.5 mm about its travel height and
+    # both home trips meet a lid (ICD-01 section 5, T-0198). mech's lanes/mech/lift_tolerance.py holds that budget for
+    # ADR-0027's 196 mm lid; the figure to quote is the smallest of its three limits at the drawn thickness.
+    lift = min(_lift_tolerance().lid_limit_kg(LID_T))
+    return {"kg": min(rear, lift), "lift_kg": lift, "rear_edge_kg": rear, "centre_kg": centre, "span_mm": span,
             "rail_mm_per_kg": rail_per_kg, "rail_own_mm": rail_own, "plate_mm_per_kg": plate_per_kg}
+
+
+def _lift_tolerance():
+    """lanes/mech/lift_tolerance.py (stdlib only): the lift's budget at travel height and at both home trips."""
+    import importlib.util
+    path = _HERE.parents[1] / "lanes" / "mech" / "lift_tolerance.py"
+    spec = importlib.util.spec_from_file_location("lift_tolerance", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.LID_T_DRAWN == LID_T, "lanes/mech/lift_tolerance.py budgets another lid thickness than the one drawn"
+    return mod
 
 
 def neck_second_moment(bin_solid, webs=True, slab=0.02):

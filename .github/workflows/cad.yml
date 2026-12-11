@@ -7,11 +7,11 @@ on:
   workflow_call:
   workflow_dispatch:
   pull_request:
-    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/mech/cover_check.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/cad/magnet_pull.py", "demo/components.json",
+    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/cad/magnet_pull.py", "demo/components.json",
             ".github/workflows/cad.yml"]
   push:
     branches: [main]
-    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/mech/cover_check.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/cad/magnet_pull.py", "demo/components.json",
+    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/cad/magnet_pull.py", "demo/components.json",
             ".github/workflows/cad.yml"]
 permissions:
   contents: read
