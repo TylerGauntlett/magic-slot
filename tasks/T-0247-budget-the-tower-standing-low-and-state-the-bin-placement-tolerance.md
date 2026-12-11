@@ -36,3 +36,8 @@ ICD-01 carries the two figures T-0198 left out: what happens at home when the to
 - The lid's thickness (cad, T-0188).
 
 Created by R-20261210-2205-synth (2026-12-10).
+
+## Amended by R-20261210-2348-synth (2026-12-11)
+
+- T-0188 (merged) decided the lid: 5 mm, 0.45 kg anywhere on top (ADR-0018 Amendment 2, `cover_check.py` `LOAD_LIMIT_KG`). Bring mech's files in line while in them: `lanes/mech/lift_tolerance.py:157` (`TOP_LOAD_KG = 2.0`, and the line it prints), `docs/interfaces/ICD-01-mechanical.md:190` and `:283` (still say ADR-0018 quotes 2 kg), `lanes/mech/RECORD.md:183` and `:264`. ADR-0018 Amendment 2's "what breaks it" says the home margin may grow 0.06 mm; review recomputed 0.016 mm of slack at 0.45 kg (a home margin of 0.12 instead of 0.10 gives 0.44 kg): check and say which, in the finding (the ADR is cad's: T-0251 corrects it).
+- `cad/parts/bin_shell.py` now imports `lift_tolerance.py`: keep the names it reads.

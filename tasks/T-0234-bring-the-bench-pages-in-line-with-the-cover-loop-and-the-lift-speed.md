@@ -43,3 +43,7 @@ Two merged tasks left the bench pages behind: T-0178 chose the cover sensor (a r
 
 - T-0244 (merged): the firmware now reads the five position switches `^PIN`. B-002's `rig.cfg` (line 389) should read `pin: ^WALL_END`, and every switch on the rig the same way. Add a stage-1 check: with the plug pulled, `QUERY_BUTTON BUTTON=wall_end` reads `PRESSED` (lever off the striker `RELEASED`, on it `PRESSED`); it shows the switch is wired on its normally-closed lug. See `lanes/fw/findings/T-0244.md`.
 - T-0198 (merged): B-002's set-up step should say: set the Z home switch under column 0's top lid, from the open side, then the stop tab in the well with the same feeler. See `lanes/mech/findings/T-0198.md`.
+
+## Amended by R-20261210-2348-synth (2026-12-11)
+
+- From T-0228 (merged; `lanes/mech/findings/T-0228.md`): B-002 stage 1 gains (a) sorting the four D2F switches by operating position (feeler or height gauge) and fitting the highest as the Z home switch, which needs OP of 5.9 mm or more with no allowance for the measurement: say what to do if none of the four reaches it; (b) a ride test: the Z home lever pressed up to 3.1 mm rides a printed strip sideways across a seam with a 1.0 mm × 45° lead-in. The datasheet gives the switch's figures for a push along its normal direction only, so this is contact physics and needs the bench; (c) the tray switch set with a 0.15 mm feeler (TH-Y4), not 0.25. `human/bench/B-002-pick-rig.md:493` still says M2 × 6 and 0.25.

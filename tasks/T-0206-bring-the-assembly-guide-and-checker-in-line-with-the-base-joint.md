@@ -3,7 +3,7 @@ id: T-0206
 title: Bring the assembly guide, the docs report and the guide checker in line with this week's merges
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

@@ -38,3 +38,7 @@ T-0170 (#253, merged, partly met) lets the service count the columns, but its ca
 
 - Reading the cover loop's edges from the firmware (app, proposed)
 - The planner reading the wall from the catalog (app, proposed)
+
+## Amended by R-20261210-2348-synth (2026-12-11)
+
+- From T-0216 (merged; `lanes/sim/findings/T-0216.md`): `calibrate.Job.run` now sends `MEASURE_WALL` after its `HOME` (decide whether the service's homing helper should instead, C-1017); `fit_bin(…, far, joints)` and `Job.far` are new; store touched floors in the floor table (otherwise 7 to 27 pockets are marked suspect `[computed from assumed]`) and decide a rule for `None` floors (a floor past `CAL_TOUCH`'s bound keeps the drawing's figure, C-1018).

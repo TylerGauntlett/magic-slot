@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 1
 model: fable
-depends_on: [T-0187, T-0188, T-0190, T-0191]
+depends_on: [T-0187, T-0190, T-0191, T-0251, T-0252]
 needs: none
 outputs: [cad/assembly.py, cad/, demo/cad_positions.json, lanes/cad/RECORD.md, lanes/cad/findings/T-0192.md]
 claimed_by:
@@ -36,3 +36,7 @@ The blueprint shows a 2 × 2 starter with one 1 × 2 column joined to it instead
 - The demo's story of a column joining (T-0171); coupons for the joint bench test
 
 Created by R-20261206-0922-synth (2026-12-06).
+
+## Amended by R-20261210-2348-synth (2026-12-11)
+
+- T-0188 merged with the lid decision only; its drawing is T-0251 (joint frame, lids and back covers) and T-0252 (top rail in pieces, cap sockets). `depends_on` now names them instead of T-0188.
