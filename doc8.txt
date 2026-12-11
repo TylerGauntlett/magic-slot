@@ -1,0 +1,75 @@
+                                                                Properties                                                   Value    Unit                             Tol.
+
+                                                                Pins                                                            15    N/A
+                                                        L
+             S                                              D   Pitch Total                                                     15    N/A
+
+                                                                Pitch                      P                                1.000     mm                              ±0.02
+
+    W                                                           Length                     L                              200.000     mm                              ±1.00
+
+                                                                Width                      W                               16.000     mm                              ±0.10
+                 Detail A                                       Margin                     M                                1.000     mm                              ±0.10
+
+             S                                              D   Conductor Width 15 Pin     Cw                               0.700     mm                              ±0.02
+                   Detail C
+                                                                Conductor Thickness        Ct                               0.027     mm                              ±0.01
+             D                                              S
+
+                                                                Support Tape Length        D                                6.300     mm                              ±0.50
+
+                                                                Strip Length 15 Pin        S                                5.000     mm                              ±0.50
+
+                                                                Contact Header Thickness   Ht                               0.309     mm                              ±0.05
+
+                                                        L       Insulation Thickness       Ft                               0.055     mm                              ±0.03
+             D                                              S
+
+
+
+
+    W
+
+
+
+
+                                  Detail A Scale 4:1
+
+                              S
+
+             M
+
+
+
+
+                                              Cw
+
+
+
+
+                                              P
+
+
+
+
+W
+
+
+
+
+                                                                                                               DO NOT SCALE DRAWING                    REVISION   1
+                                                                                                TITLE:
+                                  Detail C Scale 10:1
+                                                                                                         Raspberry Pi Camera Cable Standard – Standard 200mm
+        Ct         Ht                              Ft
+
+
+
+
+                                                                                                                     Raspberry Pi Ltd                                  A3
+                                       D
+
+
+
+                                                                                                SCALE:1:1                                    SHEET 1 OF 1
+

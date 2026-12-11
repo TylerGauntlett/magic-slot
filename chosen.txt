@@ -1,0 +1,14 @@
+https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-008153-DS-1-camera-module-3-standard-mechanical-drawing.pdf
+https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-008155-DS-1-camera-module-3-wide-mechanical-drawing.pdf
+https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-008969-SD-3-Raspberry%20Pi%20Camera%20Module%203%20Reference%20Schematic.pdf
+https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-009992-DS-1-camera-module-3-sensor-assembly-standard-normalfov-datasheet.pdf
+https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-009993-DS-1-camera-module-3-sensor-assembly-noir-normalfov-datasheet.pdf
+https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-009994-DS-1-camera-module-3-sensor-assembly-noir-widefov-datasheet.pdf
+https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-009995-DS-1-camera-module-3-sensor-assembly-standard-widefov-datasheet.pdf
+https://pip-assets.raspberrypi.com/categories/786-raspberry-pi-camera-module-3/documents/RP-008146-DS-1-standard-camera-cable-200mm-reference-drawing.pdf
+https://pip-assets.raspberrypi.com/categories/786-raspberry-pi-camera-module-3/documents/RP-008151-DS-1-camera-module-3-product-brief.pdf
+https://pip-assets.raspberrypi.com/categories/786-raspberry-pi-camera-module-3/documents/RP-008156-DS-7-picamera2-manual.pdf
+https://pip-assets.raspberrypi.com/categories/786-raspberry-pi-camera-module-3/documents/RP-009789-MM-1-Camera%20Module%203%20Sensor%20Assembly%20Product%20Brief.pdf
+https://cdn.sparkfun.com/assets/c/b/3/a/1/Camera_Module_3_Product_Brief.pdf
+https://datasheets.raspberrypi.com/camera/sensor-assembly-product-brief.pdf
+https://static.rapidonline.com/pdf/21-0365_v1.pdf
