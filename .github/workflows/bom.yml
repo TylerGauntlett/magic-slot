@@ -3,7 +3,7 @@ name: bom
 # built by lanes/bom/build_bom.py and must match it, so a price or quantity edited in one and not the other cannot
 # merge. The script also asserts unique IDs, https links, a price on every row, one order (O-003; owned rows: none), a
 # known `required` value and a spares line on every bought row. The order page lists the assembly guide's tools, so a
-# change to that guide re-runs this check. demo.yml checks every row is drawn or excluded.
+# change to that guide re-runs this check; the add-on column kit reads cad's manifest volumes (T-0205). demo.yml checks every row is drawn or excluded.
 on:
   pull_request:
     paths:
@@ -11,6 +11,7 @@ on:
       - "release/bom/**"
       - "human/orders/**"
       - "release/guide/ASSEMBLY.md"
+      - "cad/manifest.lock.json"
       - ".github/workflows/bom.yml"
   push:
     branches: [main]
@@ -19,6 +20,7 @@ on:
       - "release/bom/**"
       - "human/orders/**"
       - "release/guide/ASSEMBLY.md"
+      - "cad/manifest.lock.json"
       - ".github/workflows/bom.yml"
 permissions:
   contents: read
