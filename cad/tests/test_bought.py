@@ -66,7 +66,7 @@ def test_the_manifest_draws_the_models_where_it_already_put_the_parts(manifest):
     turn = bought.rotation_distance()
     for name, (_, up, axis, stepper, _) in bought.MOTORS.items():
         part, shaft = parts[name], inst[name + "_shaft"]
-        seated = "designed" if name in ("lift_motor", "reach_motor") else "placeholder"   # T-0112 seated the retriever's two
+        seated = "designed"                            # T-0112 seated the lift and reach motors, T-0190 the track motor on the cart
         assert part["fidelity"] == seated and part["mesh"] and part["model"]["moving"] == [name + "_shaft"]
         m, _ = bought.motor_model(name)                # the reach motor is the NEMA 11 of ADR-0016 Amendment 3 (T-0168)
         lo, hi = part["bbox_mm"]                       # the body still starts at the box's corner: only the pilot stands out of it

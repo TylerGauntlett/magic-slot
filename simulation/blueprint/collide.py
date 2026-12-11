@@ -78,16 +78,24 @@ RUNS_ON = {           # not checked at all against these: they roll on them (as 
     # the track pinion meshes with the rack on every base's trough floor (T-0190): retriever_envelope.verify() checks it
     # against the bases with the band of the teeth taken out, and track_motor_mount.mesh() checks the mesh itself
     "track_pinion": ("bin_base", "bin_base_pi", "bin_base_board"),
+    "track-pinion": ("bin_base", "bin_base_pi", "bin_base_board"),     # demo/components.json's entry, placed on cad's instance
     "follower-bearing-1": ("top_guide_rail",), "follower-bearing-2": ("top_guide_rail",),
 }
 GUIDED = {            # checked for overlap, but run in the rail's slot by design: no clearance reported
     "mast_cap": ("top_guide_rail",), "follower_pin": ("top_guide_rail",), "follower-pin": ("top_guide_rail",),
 }
 
+_CAP_0027 = ("The track drive rides the cart with a 107 mm overhang on the cap side (ADR-0027 Amendment 1, drawn by T-0190); at "
+             "the last column it reaches x 719, past the drawn 50 mm cap's inner wall (x 695). ADR-0027 makes the cap 82 mm, which "
+             "retriever_envelope.verify() holds by arithmetic; T-0191 draws it and removes these lines")
 # Interferences that are known, owned and not this lane's to clear (T-0135 criterion 2). Key: (moving body id, obstacle
 # id); value: (owner task, what). An interference not named here fails the sweep; an entry that no longer happens fails
 # too, so the list cannot outlive its conflict.
 ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {
+    ("track_motor", "cap_base"): ("T-0191", _CAP_0027),
+    ("track_motor_shaft", "cap_base"): ("T-0191", _CAP_0027),
+    ("track_motor_mount", "cap_base"): ("T-0191", _CAP_0027),
+    ("track-pinion", "cap_base"): ("T-0191", _CAP_0027),
     ("lift-nut", "tower1"): ("T-0248",
                              "S-021 T8 nut (cad/bought/t8_nut.py, 25 mm long [assumed]) on cad's nut arm: along the screw there is "
                              "23.84 mm of room for it (coupler top z 9.0 to the upper tower segment's ledge at z 175.35, less "
