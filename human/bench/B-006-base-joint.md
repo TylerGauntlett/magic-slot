@@ -64,7 +64,7 @@ first build).
 | Calipers that read 0.01 or 0.02 mm, with a depth rod | S-034 | owned, or bought | A, B, C | Already the calipers line of O-003 (C-08). Nothing new to order. Repeatability about ±0.02 mm `[assumed]` |
 | Metric hex key, 2 mm | — | owned | A | In the assembly guide's tool list (`release/guide/ASSEMBLY.md`, "Tools you must own") |
 | One sheet of printer paper | — | owned | A | A 0.1 mm feeler `[assumed: 80 g/m² paper]` |
-| A strap, or a trouser belt, at least 1.2 m | — | owned | A | Pulls the two bases tight end to end, round the top band of their walls only (step 2.5) |
+| A strap, or a trouser belt, at least 1.5 m | — | owned | A | Pulls the two bases tight end to end, round the top band of their walls only (step 2.5) |
 | A book or wood block, at least 15 mm thick and about 100 × 15 mm or more on its face | — | owned | A | The **pad**: stands between the strap and base B's right-hand face so the strap never touches the latch arm, pins or rail tongue that stand out of that face (up to 12 mm) |
 | Kitchen scale reading to 1 g | — | owned | B, C | |
 | Multimeter with a resistance range | — | owned | B | As B-002 |
