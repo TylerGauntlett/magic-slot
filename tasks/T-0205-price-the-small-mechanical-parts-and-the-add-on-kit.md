@@ -3,13 +3,13 @@ id: T-0205
 title: Price the small mechanical parts and total the add-on column kit
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0204]
 needs: none
 outputs: [lanes/bom/build_bom.py, release/bom/bom.csv, lanes/bom/RECORD.md, lanes/bom/findings/T-0205.md, human/orders/order-03-one-order.md]
-claimed_by:
+claimed_by: R-20261211-0757-worker-T-0205
 ---
 
 ## Goal
