@@ -3,13 +3,13 @@ id: T-0202
 title: Read the rail's and carriage's holes through CI, and correct the reach drive's fixings, tags and print note
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/, demo/cad_positions.json, lanes/cad/findings/T-0202.md]
-claimed_by:
+claimed_by: R-20261211-0031-worker-T-0202
 ---
 
 ## Goal
