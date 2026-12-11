@@ -1,6 +1,6 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-11, R-20261210-2348-synth (six merges: the lids stay 5 mm and may carry 0.45 kg, not 2 kg; the wiring is priced; the assembly guide follows the base joint and the bench soldering; the install puts the card data on the Pi; the lift's home switch lever is read off its datasheet and rides the ceiling; calibration now runs through the real motion firmware in simulation. One sent back: the demo's "covers off" control, whose own test fails).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-11, R-20261211-0624-synth (eight merges, none sent back: the demo shows the covers coming off; the track motor is drawn riding the cart; every pocket is approached from the same side; the reach's screws and part numbers are corrected; the app's interface has a machine-readable copy checked in CI; the simulator forgets its column count as the firmware does; the calibration tests are pinned; and the first run of every gate check at one commit is recorded).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
@@ -9,65 +9,73 @@ Everything else is for you to look at when you like and override if you disagree
 1. **Bench work you can do now, nothing to buy** (section 4): B-005 (the shelf joint: one overnight print, 200
    cards lent for a week, calipers), B-004 (measure real cards, about 10 minutes) and B-003 (the tolerance coupon).
    No gate (G4, G5) and no lane report is waiting for you.
-2. **A figure you would notice changed: only 0.45 kg may stand on top of the machine, not 2 kg (T-0188, merged;
-   C-970, C-971).** The question raised here last run is decided. The lids stay 5 mm and the machine 275 mm tall.
-   A loaded lid sags into the 1.9 mm of room above the lift, and that room is shared with the lift's own ±0.5 mm
-   and the moments in homing when its switch meets a lid; worked out together, a 5 mm lid carries 0.51 kg at its
-   middle and 0.49 kg anywhere, quoted as 0.45. **The alternative is 8 mm lids: 2 kg on top, the machine 278 mm
-   tall, about 200 g more plastic a lid; or 6 mm: about 0.9 kg at 276 mm.** Nothing is printed, so switching now
-   costs two constants and a few documents. If you want to put things on top of it, say so beside C-970. The cad
-   report's headline follows (section 2); it was not ticked, so nothing was unticked.
-3. **The parts lists changed: the wiring is priced (T-0204, merged; section 3).** Ten lines added, none dropped,
-   one swapped to another seller, one quantity raised. **All needed lines $1,051.01 (was $944.10); everything on
-   the page $1,149.07 before shipping (about $250 `[assumed]`, 27 sellers) and tax; the machine itself $974.72
-   for 56 priced lines, with 12 decided lines still unpriced (was 22), so it will still rise.** **The design has
-   not reached the point you named** ("fully integration tested and plans finalized"): 1 of the 14 order-point
-   lines is met. This page will say at the top when all fourteen are.
-4. **The drawing T-0188 was to do is not done; it is now four smaller tasks.** T-0188 died twice as one task and
-   came back with the lid decision only (C-972, C-1011). The joint frames and one-column lids and back covers
-   (T-0251), the top rail in per-column pieces (T-0252), the lift's stop tab (T-0253) and the two switch seats
-   (T-0254) are separate cad tasks, the first workable now. The wall growing by columns (your O-5) waits on them.
-5. **The lift's home switch: its lever will rub along the ceiling instead of being given room (T-0228, merged;
-   C-1001 to C-1009).** Read off the maker's drawing, the lever stands up to 4.1 mm above where it trips and
-   there is 1.0 mm of room, so at travel height it is held pressed by up to 3.1 mm (at a quarter of a newton or
-   less) and slides along the underside of the bins and lids, tripping only on the tower's tab. Small chamfers
-   are added wherever it crosses an edge. **This is unproven until tried:** the datasheet covers a straight
-   push, not sliding sideways, so it is a bench test in B-002 once you have the switches (T-0234). The
-   alternative was a small hand-set keeper holding the lever down (C-1001). Also from the same reading: the
-   switch with the highest trip point of the four you buy goes on the lift (C-1003), and the tray switches are
-   set with a 0.15 mm feeler instead of 0.25 (C-1006).
-6. **The install now puts the card data on the Pi (T-0212, merged; C-991 to C-1000).** One script fetches the
-   recognition index (about 11 MB) from this repository's release, checks it against two checksums written in
-   the repository, and keeps the one before. With no network it either stops before changing anything or
-   finishes and tells you which file to copy in. **Review found three defects in the script, none reachable
-   today, all to fix before it runs on your Pi (T-0256):** a safety check on the guide archive can be bypassed
-   by a large archive (the guide archive does not exist yet), a second run puts back the pinned index over a
-   newer one, and an interruption at the wrong moment can lose the kept copy.
-7. **The assembly guide follows the design again (T-0206, merged; C-985 to C-990).** The base joint with its
-   pins and latch, the three kinds of base, and wiring that is soldered at the bench only (about 64 joints, with
-   a meter check). You will need a multimeter and feeler gauges (C-988). The steps for the pieces not drawn yet
-   are marked open in the guide. The style page still states the old soldering rule (T-0257).
-8. **Sent back: the demo's "Covers off" control (T-0152).** The covers lift off along the path the drawing
-   proves and the magnets go with them, but the test written for the control fails every time, so the demo's
-   check is red and it was not merged (C-1010). The page does not show it yet.
-8a. **Calibration now runs through the real motion firmware in simulation (T-0216, merged; C-1015 to C-1021).**
-   The machine finds each pocket by touch; that procedure is now part of the whole-process test at two, three and
-   four columns. In simulation it places every pocket within 0.5 mm as long as a touch repeats within 0.07 mm and
-   the two sides of a pocket give within 0.9 mm of each other; past that it does not, and the tests now say so.
-   All of this is on `[assumed]` figures until the pick rig is on your bench (B-002). **One thing to know:** at
-   four columns the calibration stops when a joint between bins is out by 0.75 mm or more.
-9. **Gate G2 is not ticked (C-1013).** The whole-process simulation is green; all six interface documents are
-   still at Draft, four conflict rows are open in the freeze plan, and the proving run of every gate check at one
-   commit is still to do (T-0225).
-10. **Still open for you from earlier runs, none urgent.** Parting two columns needs a 2 mm hex key (C-592).
-   The guides have you drill and tap ten M2 holes and solder at the bench, never cut metal (C-559, C-563).
-   The Pi's motion software answers only on the Pi itself (C-618) and its install overwrites hand-edited
-   config (C-622). The card is found in its photo by software that is not written yet (C-875, T-0237). The
-   lift's stop tab is set by hand at assembly (C-934). The track motor is held at half current when still
-   (C-947). **One setting only you can change, recommended (C-212):** make GitHub require a pull request
-   before anything reaches `main` (repository Settings, Rules, the existing ruleset on `main`: add "Require a
-   pull request before merging" with 0 approvals). If the guides are to be published, GitHub Pages must be on
-   (Settings, Pages, Source: GitHub Actions); the demo already uses it.
+2. **The parts lists did not change this run** (section 3): no line added, dropped or swapped; all needed lines
+   $1,051.01, everything on the page $1,149.07 before shipping and tax, the machine itself $974.72 for 56 priced
+   lines with 12 decided lines still unpriced. Announced by this run's merges and not lines yet: the reach's
+   fourteen rail and carriage screws are M2 × 5, not M2 × 6; one more small printed part (the track motor's
+   mount) and four M3 × 8 screws. **The design has not reached the point you named** ("fully integration
+   tested and plans finalized"): the first recorded run of the order-point job found 3 of its 14 lines met
+   (item 6). This page will say at the top when all fourteen are.
+3. **The demo now shows the covers coming off (T-0152, merged; C-1022 to C-1026).** A "Covers off" control lifts
+   each of the eight covers away and puts it back, one at a time, along the path the drawing proves, magnets
+   with it, and the page states the 32 magnets (6 × 3 mm) and the pull to take a cover off: 5.5 to 12.1 N
+   against a 15 N limit, both `[assumed]` until a magnet pair is on a scale. This closes the part of your O-1
+   sent back last run. Still to come for O-1: the cover sensors' seats and the one-column lids (T-0251).
+4. **The track motor is drawn where it was decided: riding the cart, its gear on the rack in the bases
+   (T-0190, merged; C-1027 to C-1032).** A short motor hangs shaft-down from a printed plate 74.5 × 42.3 × 8 mm;
+   the gear meshes with the rack with 0.45 mm of play, checked in the drawing; the old motor standing in the
+   tower base is gone. **Two things to know.** The end cap is still drawn 50 mm wide, and at the last column the
+   motor runs into it; the decided 82 mm cap clears it and is the next cad task (T-0191), so the collision
+   check now lists five known conflicts instead of one (four are this one, the fifth is the lift's nut against
+   the tower). And review found the gear's teeth overlap enough at the designed spacing (1.16) but not at the
+   far end of the allowed spacing error (0.82: one tooth lets go before the next takes up); mech has it as a
+   proposal, not yet a task (C-1075).
+5. **Every pocket is now approached from the same side (T-0224, merged; C-1051 to C-1057).** The rack and gear
+   have play, so a pocket reached from the left and from the right could differ by up to 0.94 mm against a
+   ±0.75 mm allowance. The cart now always finishes moving right: when a pocket lies to its left it passes it
+   by 1 mm and comes back. Placing along the wall becomes 0.24 mm. It costs about 2.7 seconds per 100 cards
+   filed at three columns. A four-column wall now reaches its fourth column without a config edit. All on
+   `[assumed]` play (0.20 to 0.70 mm) until the rack is printed.
+6. **The first recorded run of every gate check at one commit (T-0225, merged; C-1058 to C-1062).** The
+   order-point job ran on `main` at commit bb880b3 (run 48686220295): eight of the nine workflows it starts
+   were green; the ninth, the Pi install test, failed on a known start-up race in the test itself (the test
+   asks too soon whether the motion software is connected; T-0213 fixes it). The job's own count: 3 lines met
+   (every gate check green at one commit; the bench tests can start when parts arrive; no bench result
+   unused), 10 not met, 1 written only at the end. It is a report, not a declaration, and `main` has moved
+   since. **Gate G2 is not ticked (C-1074):** the whole-process simulation is green and now shown at one
+   commit, but all six interface documents are at Draft, four conflict rows are open in the freeze plan, and
+   the collision list is not empty.
+7. **The app's interface has a machine-readable copy, checked in CI (T-0219, merged; C-1041 to C-1050).** Ten
+   review defects in the document are closed; 24 endpoints and 11 error codes are written a second time as an
+   OpenAPI file and 14 tests fail when the two drift. Fields were renamed while nothing reads them yet (C-1044).
+   **One behaviour you would notice (C-1046):** if a cover is lifted when the machine did not ask for it, the
+   machine treats every pocket holding cards as touched and re-checks them, because the cover loop cannot say
+   which cover came off. The alternative is to ask you which cover you lifted. The document stays Draft; what
+   it still leaves open is one task (T-0261).
+8. **The reach's small fixings are corrected against the maker's catalogue (T-0202, merged; C-1033 to C-1040).**
+   Rail and carriage screws are M2 × 5 (the catalogue's M2 × 6 would stand proud or bottom out); two bolt heads
+   are sunk into the printed block so they clear the bins; the contact halves at each joint sit on a printed
+   step and are held with **a drop of CA glue** (C-1039; the alternative is a printed keeper); the mast cap and
+   root block are parts P-027 and P-028. Six places where the lift's parts still pass through the cart's at
+   the lowest pick are now failing-on-purpose tests until the bracket is redrawn (T-0248).
+9. **Simulation (T-0245, T-0259, merged; C-1063 to C-1072).** The simulator now forgets the column count
+   whenever the real controller would and holds the machine to the two-column starter until it has counted,
+   so the service is tested against the real behaviour, not a stand-in. The calibration tests now fail if the
+   method gets 10 % worse anywhere, and they pin where the photo station's 1.0 mm placing stops holding: at a
+   pocket print error of 0.15 mm (it holds at 0.14). All `[computed from assumed]`.
+10. **Still open for you from earlier runs, none urgent.** Only 0.45 kg may stand on top of the machine, not
+   2 kg (C-970: 8 mm lids would carry 2 kg at 278 mm tall; nothing is printed, say so if you want it). The
+   lift's home switch lever rides the ceiling, unproven until tried on the bench (C-1001, T-0234). The install's
+   three review defects are fixed before it runs on your Pi (T-0256). Parting two columns needs a 2 mm hex
+   key (C-592). The guides have you drill and tap ten M2 holes and solder about 64 joints at the bench, never
+   cut metal (C-559, C-563, C-988: you need a multimeter and feeler gauges). The Pi's motion software answers
+   only on the Pi itself (C-618) and its install overwrites hand-edited config (C-622). The card is found in
+   its photo by software that is not written yet (C-875, T-0237). The lift's stop tab is set by hand at
+   assembly (C-934). The track motor is held at half current when still (C-947). **One setting only you can
+   change, recommended (C-212):** make GitHub require a pull request before anything reaches `main`
+   (repository Settings, Rules, the existing ruleset on `main`: add "Require a pull request before merging"
+   with 0 approvals). If the guides are to be published, GitHub Pages must be on (Settings, Pages, Source:
+   GitHub Actions); the demo already uses it.
 11. **Your four changes of 2026-12-05.** Your words, recorded by the human-assist session R-20261205-0135 after
    you looked at the demo:
 
@@ -83,7 +91,7 @@ Everything else is for you to look at when you like and override if you disagree
 
    | | What you asked | Where it stands |
    | --- | --- | --- |
-   | O-1 | Outside walls held by magnets, quick to take off to reach the bins | **Drawn (T-0124) and in the demo.** The decision matches what was drawn and says **2 kg** may sit on top, not 5 (T-0153). **What may stand on top is 0.45 kg, not the 2 kg first written (T-0188; item 2).** Still to come: the sensor that tells the machine a cover is off (a reed switch, chosen in T-0178; its seats are for cad), the lids one column wide between joint frames (T-0251), and the demo showing a cover lift away (T-0152, sent back this run for a failing test) |
+   | O-1 | Outside walls held by magnets, quick to take off to reach the bins | **Drawn (T-0124) and in the demo.** The decision matches what was drawn and says **2 kg** may sit on top, not 5 (T-0153). **What may stand on top is 0.45 kg, not the 2 kg first written (T-0188; item 2).** Still to come: the sensor that tells the machine a cover is off (a reed switch, chosen in T-0178; its seats are for cad), the lids one column wide between joint frames (T-0251), and the lids one column wide. **The demo shows each cover lifting away and going back (T-0152, merged this run)** |
    | O-2 | A screen on the machine showing the catalog | Decided (ADR-0025); what it shows is sketched (T-0076). Its wiring is settled (T-0142): it plugs into the Pi's display socket with a 457 mm flat cable and takes power from three header pins; the Pi's supply carries it (about 1.9 A of 3.0 A `[assumed]` loads). The Pi now has a place both cables reach, on a shelf in the first base (T-0089, merged). Its frame is drawn and merged (T-0144). **It is in the parts list now (T-0143): $54.95, with its cable, the converter and the screws, $110.51 in all.** **The demo shows it, with its Home page on the glass (T-0145, merged);** what the screen shows is in the app's API (T-0150, merged); its load is in bench test B-001 (T-0146, merged) |
    | O-3 | The top rail must do something; the rails must visibly connect | **Drawn and in the demo (T-0147):** a roller on a cap at the mast's top rides the top rail; both rails sit in drop-in sockets. **The track rail is now drawn in per-column pieces (T-0187);** the top rail follows (T-0251, then T-0252) |
    | O-4 | Every part as lifelike and functional as possible, at real size | **The seven switches and eight springs are real shapes that move with the machine (T-0133):** levers press, springs shorten. The reach's motor, ball rail, bearings and pulley are real shapes (T-0168). **Every drawn bought part now names its parts-list line (T-0134, merged): 21 of 55 bought parts are real shapes, the rest are still boxes of the right size.** **The lift's screw, coupler and nut and the track's pinion are real shapes now, and the micro-switch follows its datasheet (T-0151, merged): 26 of 56 bought parts are real shapes** |
@@ -105,7 +113,7 @@ Everything else is for you to look at when you like and override if you disagree
    base; each column carries its own rail, extended by joining) and R16 (the machine detects the columns and uses
    them) added. **How the design meets it: ADR-0027 (calls C-275 to C-289) and its Amendment 1 (C-331 to C-338).** The track
    motor has a place that fits, and everything the starter must hold is shown to fit in its bases (T-0089, merged;
-   C-388 to C-392). The rack is drawn in every base (T-0167) and **the joint between bases is drawn (T-0187: pins, a snap latch, the contact seat, the rail in pieces)**; the rest of the redraw is T-0251 to T-0253, T-0190 (in progress), T-0191 and T-0192, then the demo shows a column joining (T-0171). **The machine detects the columns and uses them in simulation: firmware (T-0169), service (T-0170), the whole suite at two, three and four columns (T-0177); the count now survives every kind of controller restart (T-0235); what stands in the starter's bases is drawn (T-0183).**
+   C-388 to C-392). The rack is drawn in every base (T-0167) and **the joint between bases is drawn (T-0187: pins, a snap latch, the contact seat, the rail in pieces)**; **the track motor rides the cart on the rack (T-0190, merged this run)**; the rest of the redraw is T-0251 to T-0253, T-0191 and T-0192, then the demo shows a column joining (T-0171). **The machine detects the columns and uses them in simulation: firmware (T-0169), service (T-0170), the whole suite at two, three and four columns (T-0177); the count now survives every kind of controller restart (T-0235); what stands in the starter's bases is drawn (T-0183).**
 
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
@@ -897,6 +905,61 @@ rework. **C-970 to C-1021 are new this run; start with C-970 (5 mm lids carrying
 | **C-1019** | The scenario's wall (T-0216) | `ASSUMED` with wall-top sd 0.8, build seed 55, no random faults | `ASSUMED` alone (no "No trigger" ever reached Klipper) | Two constants |
 | **C-1020** | The share of walls allowed to stop (T-0216) | No cap. Each stop must name a pocket truly within 0.3 mm of the limit (1.0 for the station), and at least 4 walls must finish | Half (before), or a fixed count per case | One function in the test |
 | **C-1021** | What the bar's limits are (T-0216) | The last magnitude that holds and the first that fails, over 48 walls, pinned as a pair | Assert only that the bar holds where it does | Two pairs in `LIMITS` |
+| **C-1022** | Where the way off is stated (T-0152) | In cad (`bin_shell.COVER_OFF`), the same poses verify() checks, carried to the page through the manifest. This edits cad files a demo task does not list | Copy the poses into `demo/` (the path stated twice, which the criterion forbids), or propose the cad change and leave the page waiting | Small. The cad additions are constants and one helper; moving them is one PR |
+| **C-1023** | How far a cover goes once free (T-0152) | Lid 120 mm up; back cover 120 mm back after lifting 2.4 mm (tongue 1.6 + groove 0.3 + 0.5) | Stop at the first clear pose (5 mm), which is hard to see on the page | One tuple in `bin_shell.py` |
+| **C-1024** | How the control plays (T-0152) | One cover at a time, in manifest order: 1.8 s off, 0.7 s held, 1.3 s back, scaled by the page's speed slider; it switches Shell off back to Closed so the covers can be seen | All at once, or picked by click | Page-only |
+| **C-1025** | Back covers' tilt (T-0152) | 7.5° (head 26 mm out), the angle verify() already used | A larger tilt | One tuple; verify() re-checks it |
+| **C-1026** | How the control test steps the run (rework) (T-0152) | Restart the run inside one synchronous `evaluate` and step it with made-up times | Pause the page's frame loop from the test, or wait the real ~30 s | Test-only |
+| **C-1027** | Where the mount holds the motor (T-0190) | An 8 mm printed plate under the face, screws from below in counterbores; the arm the same depth, 28.4 mm wide across the mesh's push | A clamp round the motor's body from above; a deeper arm (14 mm was tried: its envelope box met the rack's curb) | One part file; the envelope's depth (`TM_MOUNT_DEPTH`) |
+| **C-1028** | Pinion's way up (T-0190) | Hub up toward the motor, teeth down at z −65 to −55, as section_check.py states | Hub down (teeth higher, off the rack's face) | None while section_check.py says so |
+| **C-1029** | The drawn 50 mm cap (T-0190) | Leave it to T-0191 and hold its conflict as a what-if in `verify()` and three accepted exceptions in `collide.py`, with the 82 mm proved by arithmetic | Widen the cap here (a twin change, `params.py ENCLOSURE_ENDCAP_MM`, and T-0191's scope) | T-0191 deletes the what-if and the three exceptions in its pull request |
+| **C-1030** | The pinion's place in the blueprint (T-0190) | cad's instance `track_pinion`; `components.json` refers to it (demo's file, edited so the page keeps building) | Leave `components.json` placing a second pinion on top of the motor | None |
+| **C-1031** | `mast_cap.py`'s follower load quote (T-0190) | 2.74 to 3.68 N, what section_check.py prints now with the track motor riding (T-0180, T-0203) | 1.94 to 3.15 N, as the task's amendment says (ADR-0016's figure before the motor rode the cart) | A docstring |
+| **C-1032** | Lift nut conflict's owner in `collide.py` (T-0190) | T-0248 (draws what carries the lift motor) | A new mech task for nut or room | One line |
+| **C-1033** | Rail screws (T-0202) | M2 × 5 (2.0 mm in the flat, 0.38 under its top) | The catalogue's M2 × 6 (stands 0.62 above the flat, where the tube lies) or a thicker flat | One BOM line |
+| **C-1034** | Carriage screws (T-0202) | M2 × 5 (2.0 of 2.5 mm thread) | A 2.5 mm plate with M2 × 4 (thinner plate) | One BOM line; plate thickness is one constant |
+| **C-1035** | Plate bolt heads (T-0202) | Counterbored 3.5 mm into the block | Button heads (1.65 mm) on the face, still 0.35 short of 194 | Reprint the 28 cm³ block |
+| **C-1036** | Root block's print (T-0202) | On its underside, with supports under three faces | A split block or a chamfered saddle (it bears on the plate's top, so a chamfer loses the bearing) | Reprint; or redraw the saddle |
+| **C-1037** | Part numbers (T-0202) | P-012 to P-026 stay docs'; mast cap P-027, root block P-028, motor mount P-029, cart bridge P-030 | Give the cap and block numbers inside docs' range and move docs up | Text only, before release |
+| **C-1038** | Known interferences (T-0202) | Strict xfail per pair, deleted by the run that clears it | One failing test (red CI until T-0248) | None |
+| **C-1039** | Contact half retainer (T-0202) | A step under the flange (takes the pins' push) and a drop of CA glue against the magnets' pull | A printed keeper behind the half, or a snap | Reprint a base; or add a keeper part |
+| **C-1040** | "same" in a tag (T-0202) | Allowed after a tag that names a URL | Every tag repeats its URL | Rewrite seven tags in d2f.py and khk_ss1_20a.py |
+| **C-1041** | How the document is made testable (T-0219) | Objects named once as `Name = {...}` blocks; the test reads those and the endpoint table | Generate the document's tables from the YAML | Low: the test's reader is about 100 lines; generation would replace it |
+| **C-1042** | `level` and `row` (T-0219) | ICD-01's integers (0 bottom / 1 top, 0 rear / 1 front), worded by the app | Strings `"top"` / `"rear"` everywhere | Low until the app shell exists: two fields and the words on the jam screen |
+| **C-1043** | Intake result (T-0219) | ICD-06's `outcome` plus a new `placed` | Keep `rejected` as an outcome and note how it differs from `none` | Low: one field, no code reads it yet |
+| **C-1044** | Renames for one type a name (T-0219) | `wanted`, `place`, `missing_cards`, `items`, `rows` | Leave the clashes and list them as exceptions | Low now (no route, no client); high after the app shell ships |
+| **C-1045** | `capacity` keeps two types (T-0219) | Allowed as the only exception (a number per column, an object for the wall), because `wall.py` already returns it that way | Rename the per-column field (`cards_capacity`) in `wall.py` and the ICD | One field in `wall.py` and its tests |
+| **C-1046** | What an unasked `cover_open` touches (T-0219) | Every storage pocket that holds cards, because the loop cannot say which cover came off `[assumed]` | Ask the person which cover they lifted, then touch only those pockets | Medium: one more question on the prompt and a choice with a column |
+| **C-1047** | `busy` with no job, during `BOOT` / `RECOVER` (T-0219) | `busy` with `detail.job` null, shown as "Starting up" | A new code `starting` | Low: one row of the error table |
+| **C-1048** | Settings bounds (T-0219) | 30 to 3,600 s `[assumed]` | No bounds | None |
+| **C-1049** | `GET /jobs` limit (T-0219) | 1 to 100, default 20 `[assumed]` | No limit | None |
+| **C-1050** | Where the test lives (T-0219) | `software/app/test_icd04_openapi.py`, run by workflow `service` (a step added). The file is not in the task's `outputs`, but it is in the lane's own folder | A new workflow `app.yml` | Low: move one step |
+| **C-1051** | Which side every arrival comes from (T-0224) | Moving right (+X), the side `MEASURE_WALL` meets its switch from and the direction of every move out of the well | Moving left | Sign of one line in `_GOTO` and `travel_path`; calibration redone |
+| **C-1052** | Overshoot length (T-0224) | 1.0 mm (the task's figure; Amendment 1's) | 0.8 mm (just over the 0.70 most backlash) | One number, `_CC.arrive_over` |
+| **C-1053** | Overshoot on the diagonal (T-0224) | `G1 X{x−1} Y{y}` then `G1 X{x}`: the reach moves with the first leg | A pure X return after reaching Y first | Two lines in `_GOTO` and `travel_path` |
+| **C-1054** | Id range (T-0224) | 1 to 48 (a four-column wall) are pocket ids to `GOTO_POCKET` and `CAL_TOUCH`; the X limit says "beyond the measured wall" or "beyond the starter" | Bound ids by the measured wall itself (then a 3-column wall answers plain `E_UNKNOWN_POCKET` for 40 and ICD-03's "beyond the measured wall" text is never reached) | One line per macro |
+| **C-1055** | `SET_POCKET_OFFSET` ids (T-0224) | The measured wall's; before a count, up to 48 | Refuse beyond the starter before a count | One line |
+| **C-1056** | `CAL_TOUCH` at a pocket beyond the wall (T-0224) | `E_UNKNOWN_POCKET` with the wall words (as `GOTO_POCKET` and the twin); `outside the reach` stays for a `DX` that takes a known pocket past it | Keep `E_BAD_PARAMETER outside the reach` (T-0223's) | One block in `CAL_TOUCH`, one ICD line |
+| **C-1057** | `TRAY_RELEASE` order (T-0224) | Macro changed to ICD-03's cover-first | ICD changed to the macro's order | Three lines |
+| **C-1058** | fw-pi-install's red (T-0225) | Proposed to fw (T-0213); `test-install.sh` not edited | Add the one-line wait here | None: a one-line change either way. Editing it here would cross lanes into a file T-0213 owns |
+| **C-1059** | OP-6's count (T-0225) | Group rows by (envelope, part, owner) and say how many sampled rows they span | Leave the raw row count; or make the sweep write distinct exceptions (demo's file) | One function. The state never depended on the count |
+| **C-1060** | A second dispatch with `off_main=true` (T-0225) | Not run: `--test` covers the logic, and a full gate run takes about 25 min of CI | Run it now, on this branch | One dispatch whenever wanted (proposed above) |
+| **C-1061** | Missing T-0215 tests (T-0225) | Written here, from T-0215's own list of cases | Send them back as a new task to T-0215's lane (also qa) | None |
+| **C-1062** | RECORD.md (T-0225) | Changed only the G3 row's state cell; no status note at the top | A worker note at the top | None; the synthesizer writes the status notes |
+| **C-1063** | A `shutdown` alone keeps the count until `firmware_restart` (T-0245) | Keep it (Klipper keeps its variables while shut down; only the restart resets them). The service never reads the count before it restarts | Zero it at the shutdown | One line in `Twin.shutdown`. The stream's `_SIM_RESTART` is written at the shutdown either way |
+| **C-1064** | `power_loss` zeroes the count at once (T-0245) | Zero it at once (the board and the Pi lose power, so Klipper starts again with mains) | Zero it only at the next command | None worth noting |
+| **C-1065** | The twin's `Controller` (demo, times, soak) counts after `HOME` (T-0245) | `measure_wall` in `Controller.__init__`. The demo shows the count, as the real machine does | Give the twin a test-only "already counted" switch so nothing changes for the demo | Moderate: the demo would hide a real step, and the switch would be a second way into the twin's state |
+| **C-1066** | Twin tests that are not about the count (T-0245) | Their helpers call `home()` and then `measure_wall()`, as the service does | A conftest fixture that pre-counts every twin | Small: one helper per file |
+| **C-1067** | `cal_touch` beyond the starter (T-0245) | `E_BAD_PARAMETER outside the reach` (machine.cfg's `CAL_TOUCH` bound), not `E_UNKNOWN_POCKET` | — (this follows the firmware, so it is not really a choice) | None |
+| **C-1068** | The station's bar (T-0259) | Keep 1.0 mm. Pin where it stops holding (pocket print sd 0.14 holds, 0.15 fails) and leave the 0.15 sweep row unjudged on the station | Raise the bar to 1.1 mm so every row holds (the station's view needs far less) | Two constants and one set in the test |
+| **C-1069** | The band on the failing side (T-0259) | ±5 % of each figure, both ways. A method that gets better also fails, and the pair must then move | One-sided: fail only when worse | One function |
+| **C-1070** | What "10 % worse" means for the plant (T-0259) | Every stored offset sits 1.1× as far from the truth as the job computed (`worse_by`) | Perturb a method constant, such as `r_eff` or `REF_BELOW_TOP`. That does not scale every error evenly | One plant function |
+| **C-1071** | Walls per sweep case (T-0259) | 48 for all 19 (test file 17 s → 34 s) | 16 by default, 48 only for the limits. That is how the station's breach went unseen | One constant |
+| **C-1072** | `errors()`'s signature (T-0259) | `errors(twin, rec=None, offsets=None)`, with `rec` ignored | Drop `rec` and edit the e2e caller (outside this task's outputs) | One line in each caller |
+| **C-1073** | How the eight were checked before merging (synthesizer) | One tree with all eight branches joined to `main`, every suite run on it locally (drawing build, page tests with a browser, collision sweep, twin, end to end, service), then merged in task order | Bring each branch up to date and wait for its own CI before the next merge (about 15 minutes each for the three drawing changes) | None; `main`'s own checks ran after the merges, and a squash can be reverted |
+| **C-1074** | Gate G2 (synthesizer) | Not ticked: the one-commit run is now recorded (T-0225) and the whole-process test passes, but all six interface documents are at Draft, four conflict rows are open and the collision list is not empty | Tick it on the simulation alone | None |
+| **C-1075** | The track gear's tooth overlap at the far tolerance (synthesizer) | Left as a proposal in mech's inbox, because mech already has four tasks ready | A fifth mech task now | None; it becomes a task when the queue drains |
+| **C-1076** | The covers pull request's conflict with `main` (synthesizer) | Resolved on its branch by keeping the branch's task file (in review, claimed); no code was in conflict | Close it and have a worker rebase | None |
 | C-379 | Adopt SolidCraft for assemblies and motion studies (T-0056) | Not adopted; build123d keeps every check (ADR-0004 unchanged) | Move assembly checks to SolidCraft in CI | A task to port `demo/collide.py`'s sweep; the probe shows the commands needed. Iteration would be CI-only, about 1 to 2 min a round |
 | C-380 | Keep the `solidcraft` workflow (T-0056) | Kept, pinned to 0.55.0, triggered only by its own files, not required | Delete it with the probe | Deleting it is one commit; keeping it costs nothing until someone edits those files |
 | C-381 | Version tested (T-0056) | 0.55.0 (newest on the day), not T-0012's 0.53.0 | 0.53.0 for continuity | None; the pin is one line |
