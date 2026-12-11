@@ -73,6 +73,7 @@ def test_cal_touch_refusals_move_nothing():
     t = twin()
     refused("E_NOT_HOMED", t.cal_touch, LOW, 0.0, 0.0)
     t.home()
+    t.measure_wall()                                                     # pocket 27 is beyond the starter: count the wall (T-0229)
     before = (t.x_mm, t.y_mm, t.level, t.clock_s)
     for bad in (0, 37, 7, 1):                                            # 7 and 1: the photo station's grid positions
         refused("E_UNKNOWN_POCKET", t.cal_touch, bad, 0.0, 0.0)

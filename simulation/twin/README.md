@@ -30,7 +30,8 @@ python3 -m pytest simulation/twin
 | `conftest.py` | Runs every test twice, once under each value of `P.DEFAULT_LAYOUT`, so no test depends on the default |
 | `test_enclosed.py` | 26 tests of the enclosed machine: station, level change, trays, blocked mouth, power loss |
 | `test_wall_width.py` | 77 tests, run twice like the rest: the wall at 2, 3 and 4 columns (T-0163, T-0177). Numbering by column (and the old row-by-row count beside it, for comparison only), the kept positions, `measure_wall` and the count at 0.20, 0.45 and 0.70 mm of backlash, which rack each pocket is placed from and what a joint's error does to the pockets beyond it, a column joining or leaving, and a file-and-retrieve run at each width |
-| `test_wall_count.py` | 15 tests, run twice like the rest (T-0245): `wall_columns` (machine.cfg's `_CC.wall_columns`) is 0 until `measure_wall` counts and after a power loss, a `firmware_restart`, a column joining or leaving and a refused count; until then `goto_pocket` (`E_UNKNOWN_POCKET`) and `cal_touch` (`E_BAD_PARAMETER`, "outside the reach") are held to the starter's two columns (`x_max`) |
+| `test_cover_loop.py` | T-0229: the cover loop (`E_COVER_OPEN` first on the nine motor commands, a running command finishes, not homed after, opened during `MEASURE_WALL`), `MEASURE_WALL`'s plan and clock, `catalog.new_db`'s `column_no` |
+| `test_wall_count.py` | 15 tests, run twice like the rest (T-0245): `wall_columns` (machine.cfg's `_CC.wall_columns`) is 0 until `measure_wall` counts and after a power loss, a `firmware_restart`, a column joining or leaving and a refused count; until then `goto_pocket` (`E_UNKNOWN_POCKET`) and `cal_touch` (`E_UNKNOWN_POCKET`, as machine.cfg since T-0224; T-0229) are held to the starter's two columns (`x_max`) |
 | `test_failures.py` | 30 tests (T-0100): `fail_next` for every `E_` name, a failed `HOME`, the three probe errors on demand, Klipper's guards, a shutdown in four places against `power_loss`'s drop rule, `firmware_restart`, idle on an un-homed machine |
 | `test_icd.py` | 21 tests that read ICD-01 and ICD-03 and fail if the twin's geometry, Z frame, numbers, command names, **each command's parameters** (section 1, T-0140), the `TOUCH` bounds, `E_` names (both ways) or Klipper messages differ from them |
 
@@ -65,11 +66,19 @@ row-by-row numbering the MVP had before T-0177; only `test_wall_width.py` uses i
 | 3 columns (the MVP) | 36 | 29 | 649 mm | 654 mm |
 | 4 columns (the most one starter serves) | 48 | 41 | 865 mm | 870 mm |
 
-- `measure_wall()` is the proposed `MEASURE_WALL` (ADR-0027 section 6; fw T-0169): from the well, out at the track's
-  homing speed to the cap's striker and back; returns the travel `T`, or None with the cap off (`wall_closed = False`).
-  `P.columns_from_travel(T)` is the ADR's count `N = round((T − 438) / 216) + 2` and raises on its faults. Ground
-  truth: `seams_mm`, what each column's right-hand joint adds, and `backlash_mm`, the rack's backlash (0.45 mm as
-  drawn, ADR-0027 Amendment 1; 0.20 to 0.70).
+- `measure_wall()` is machine.cfg's `MEASURE_WALL` (ADR-0027 section 6; fw T-0169, T-0223), timed as it runs since
+  T-0229: Z to travel height, the head home, then a run to 10 mm short of each width's striker and 0.5 mm steps through
+  its window, a 20 ms settle after every move, each piece restarted after an M400 (`movetime.measure_wall_plan`; about
+  18 / 49 / 80 s at 2 / 3 / 4 columns). Returns the travel `T` the firmware reports, the first 0.5 mm grid point at or
+  past the trip, or refuses `E_WALL_COUNT` with machine.cfg's texts (no trip with the cap off, `wall_closed = False`;
+  a trip outside every window). `P.columns_from_travel(T)` is the ADR's count `N = round((T − 438) / 216) + 2`. Ground
+  truth: `striker_mm`, from `seams_mm` (what each column's right-hand joint adds) and `backlash_mm` (0.45 mm as drawn,
+  ADR-0027 Amendment 1; 0.20 to 0.70). `last_wall_plan` keeps the search; the replay holds its planned part to Klipper.
+- **The cover loop** (T-0229; ICD-03 section 1). `open_cover()` is a person lifting a lid, a back cover or the end
+  cap, between commands: every motor command (`COVER_COMMANDS`) then refuses `E_COVER_OPEN` first, the head holds,
+  and it counts as not homed with the wall uncounted; `close_cover()`, then `home()` and `measure_wall()`.
+  `open_cover(during="measure_wall")` stops the next search after its run out. `add_column` and `remove_column` open
+  and close it.
 - **The count is the firmware's** (T-0245). `wall_columns` reads what machine.cfg's `_CC.wall_columns` would: 0 at
   start-up and after any restart (`power_loss`, `firmware_restart`; a `shutdown` keeps it until the restart), after the
   cover loop opens (`add_column`, `remove_column`) and from the start of a `measure_wall` until it counts. While it is

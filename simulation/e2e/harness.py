@@ -235,7 +235,7 @@ class World:
         """Where the next card goes: the trusted storage pocket with fewest cards (balanced, T-0019), and the next one
         as the planner's spare for sorting out a double on the spot."""
         m = self.m
-        ok = sorted((p for p in self.storage if p not in m.suspect and m._count(p) < P.POCKET_CAPACITY),
+        ok = sorted((p for p in self.storage if p not in m.suspect and p not in m.unusable and m._count(p) < P.POCKET_CAPACITY),
                     key=lambda p: (m._count(p), p))
         if not ok:
             raise RuntimeError("no trusted storage pocket with room")
@@ -309,6 +309,22 @@ class World:
                 if stop.kind == "suspect":
                     self.repair()
         raise RuntimeError(f"card {card_id} not retrieved")
+
+    # ---- the wall grows or shrinks while the collection is in it (ADR-0027 section 3; T-0229) ----------------
+
+    def change_wall(self, act):
+        """A person adds or takes off a column as the app guides (ADR-0027 section 3): "Add a column" parks the retriever
+        and holds; the person takes the end cap off (the cover loop opens: `cover_opened`), does `act` on the twin
+        (`add_column`, `remove_column`), puts the cap back (the loop closes), and the service homes, counts, and checks
+        any column added or put back (`cover_closed`). Returns what `act` returned and the count's notice. The cover
+        loop's edges are in the stream as `_SIM_BUTTON` lines, so Klipper's own press_gcode runs in the replay."""
+        self.m.add_column()
+        self.m.cover_opened()
+        out = act()
+        notice = self.m.cover_closed()
+        self.person.attend()
+        self.storage = sorted(p.pocket_id for p in self.twin.pockets.values() if p.role == "storage")
+        return out, notice
 
     # ---- what a park job and a calibration job would send (lane app has neither yet; T-0176) ----------------
 
