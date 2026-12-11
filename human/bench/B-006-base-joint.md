@@ -102,7 +102,8 @@ that faces down more steeply than 45 degrees above the plate) `[derived: cad/par
   supports on (tree, auto), with a support blocker over the base's right-hand end (the pins, the latch arm, the seam
   saddle and its leaf), so that the preview shows support under the deck and the two notches and nowhere else
   `[assumed: Bambu Studio's support and support-blocker tools]`.
-- **The end cap base (Part B): nothing.** The striker leaf stands straight up; the stop face is 0.5 mm proud.
+- **The end cap base (Part B): nothing.** The striker leaf stands straight up and the stop face is 0.5 mm proud;
+  the rest is the same short ledges and bridges as inside the plain base.
 
 Print time: **not sliced**; no slicer runs in an agent session. Up to about 11 to 19 hours a base if printed solid
 `[assumed: 391.7 and 412.4 cm³ at 6 to 10 mm³/s]`, less with the stock infill. Step 1.1 records the real figure.
@@ -285,7 +286,7 @@ is a step of 0.20 mm or more `[assumed: 80 g/m² paper, 0.1 mm a sheet]`.
 - **If not:** A gap that grew with use says the catch or the window wears: record both figures for `cad`.
 
 **Chapter check.** The two bases stand latched as one, sit flat on the table without rocking (press each corner),
-and every reading of chapter 2 is written down. Leave them latched for Part B.
+and every reading of chapter 2 is written down. Leave them latched; Part B starts by parting them.
 
 ## 3. With parts from the order (Part B)
 
