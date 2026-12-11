@@ -3,13 +3,13 @@ id: T-0237
 title: Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure
 lane: vision
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/recognition/, docs/interfaces/ICD-06-vision.md, lanes/vision/, lanes/vision/findings/T-0237.md]
-claimed_by:
+claimed_by: R-20261211-1119-worker-T-0237
 ---
 
 ## Goal
