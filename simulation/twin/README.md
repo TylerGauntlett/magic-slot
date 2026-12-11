@@ -30,6 +30,7 @@ python3 -m pytest simulation/twin
 | `conftest.py` | Runs every test twice, once under each value of `P.DEFAULT_LAYOUT`, so no test depends on the default |
 | `test_enclosed.py` | 26 tests of the enclosed machine: station, level change, trays, blocked mouth, power loss |
 | `test_wall_width.py` | 77 tests, run twice like the rest: the wall at 2, 3 and 4 columns (T-0163, T-0177). Numbering by column (and the old row-by-row count beside it, for comparison only), the kept positions, `measure_wall` and the count at 0.20, 0.45 and 0.70 mm of backlash, which rack each pocket is placed from and what a joint's error does to the pockets beyond it, a column joining or leaving, and a file-and-retrieve run at each width |
+| `test_wall_count.py` | 15 tests, run twice like the rest (T-0245): `wall_columns` (machine.cfg's `_CC.wall_columns`) is 0 until `measure_wall` counts and after a power loss, a `firmware_restart`, a column joining or leaving and a refused count; until then `goto_pocket` (`E_UNKNOWN_POCKET`) and `cal_touch` (`E_BAD_PARAMETER`, "outside the reach") are held to the starter's two columns (`x_max`) |
 | `test_failures.py` | 30 tests (T-0100): `fail_next` for every `E_` name, a failed `HOME`, the three probe errors on demand, Klipper's guards, a shutdown in four places against `power_loss`'s drop rule, `firmware_restart`, idle on an un-homed machine |
 | `test_icd.py` | 21 tests that read ICD-01 and ICD-03 and fail if the twin's geometry, Z frame, numbers, command names, **each command's parameters** (section 1, T-0140), the `TOUCH` bounds, `E_` names (both ways) or Klipper messages differ from them |
 
@@ -69,6 +70,12 @@ row-by-row numbering the MVP had before T-0177; only `test_wall_width.py` uses i
   `P.columns_from_travel(T)` is the ADR's count `N = round((T − 438) / 216) + 2` and raises on its faults. Ground
   truth: `seams_mm`, what each column's right-hand joint adds, and `backlash_mm`, the rack's backlash (0.45 mm as
   drawn, ADR-0027 Amendment 1; 0.20 to 0.70).
+- **The count is the firmware's** (T-0245). `wall_columns` reads what machine.cfg's `_CC.wall_columns` would: 0 at
+  start-up and after any restart (`power_loss`, `firmware_restart`; a `shutdown` keeps it until the restart), after the
+  cover loop opens (`add_column`, `remove_column`) and from the start of a `measure_wall` until it counts. While it is
+  0, `goto_pocket` and `cal_touch` are bounded to the starter's two columns, as machine.cfg's `_GOTO` and `CAL_TOUCH`
+  are (`x_max`: last pocket column + 3 mm). So HOME and then `measure_wall`, as the service and the twin's own
+  `Controller` do, before going past pocket column 5.
 - **A joint's error also moves pockets** (T-0177). The pinion is 85.85 mm to the right of the cup, so a column's third
   pocket is reached with the pinion on the next base's rack (`P.rack_under_pinion`). `seam_shift_mm(x)` is how far
   short of a commanded track position the cart stops: the sum of `seams_mm` for the joints the pinion has crossed.
