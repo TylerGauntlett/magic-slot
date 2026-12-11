@@ -121,7 +121,25 @@ class OrderPage(unittest.TestCase):
         finally:
             b.rows = real
         self.assertIn(f"{rs[3]['id']} (2026-10-01)", page.split("## Re-read before ordering")[1].split("##")[0])
-        self.assertIn("goes stale on 2026-10-31", page)
+        self.assertIn("passes 30 days on 2026-10-31", page)
+        self.assertNotIn("goes stale on", page, "T-0204: the old sentence promised a list it did not keep")
+
+    def test_unknown_required_or_use_is_warned(self):
+        rs = [dict(r) for r in b.rows()]
+        self.assertEqual(b.uncounted(rs), [], "the register itself has no uncounted value")
+        before = b.totals(rs)["overall"]["all"]
+        i = next(n for n, r in enumerate(rs) if r["required"] == "yes")
+        rs[i]["required"], rs[i + 1]["use"] = "maybe", "spare"
+        w = b.uncounted(rs)
+        self.assertEqual(len(w), 2)
+        self.assertIn(rs[i]["id"], w[0]); self.assertIn("'maybe'", w[0])
+        self.assertIn(rs[i + 1]["id"], w[1]); self.assertIn("'spare'", w[1])
+        self.assertLess(b.totals(rs)["overall"]["all"], before, "the warned row really is in no total")
+
+    def test_not_bought_lines_are_on_the_page(self):
+        page = b.order_page()
+        self.assertIn("## Decided not to buy", page)
+        self.assertIn("Second microSD card", page.split("## Decided not to buy")[1].split("##")[0])
 
     def test_guide_tools_are_read(self):
         tools = [t for t, _ in b.guide_tools()]

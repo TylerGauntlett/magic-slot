@@ -43,8 +43,8 @@ import board  # noqa: E402
 # A pull request that lowers a count lowers the number here; one that raises it fails.
 # 16 = the 13 counted by T-0114, one in the register (S-054, T-0102) and two in STYLE.md (T-0116), all three in
 # review beside T-0114 and merged in the same synthesizer run (R-20261209-0523-synth).
-# T-0138: unknown IDs are a set, not a count. S-019 is the retired spring B-002 names as "not used" (T-0114).
-BASELINE = {"assumed": 16, "unknown_ids": {"S-019"}}
+# T-0138: unknown IDs are a set, not a count. T-0204 retired the last one (S-019, B-002 no longer names it).
+BASELINE = {"assumed": 16, "unknown_ids": set()}
 
 # Tasks that broke the record rules before they were checked, and why (T-0114). Never add a new one to pass CI:
 # fix the task file or write the missing log.
