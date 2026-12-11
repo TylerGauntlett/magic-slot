@@ -159,12 +159,25 @@ def test_the_jack_grommet_knockout_and_x_home_groove_are_in_the_tower_base(piece
         "something stands over the groove that the plain tower base does not have"
 
 
-def test_the_camera_cable_slot_is_on_the_line_from_the_pi_to_the_camera():
-    sock, cam = (64.0, 81.5, -28.0), COMPONENTS["camera"]["position_mm"]
-    t = -sock[2] / (cam[2] - sock[2])
-    x, y = sock[0] + t * (cam[0] - sock[0]), sock[1] + t * (cam[1] - sock[1])
+def test_the_camera_cable_reaches_the_slot_in_front_of_y_128():
+    """T-0217: the cable leaves the camera's socket (RP-008153: on the board's back, +x edge), drops through a slot beside
+    the board, runs in a groove under bay 1's floor to CAM_SLOT, in front of y 128 (ADR-0013 Amendment 1), and goes down
+    there into the base. Every cut is open; the route to the Pi's socket fits the camera's 150 mm (ICD-02)."""
+    import math
+    import photo_station as PH
+    sock = (64.0, 81.5, -28.0)
+    cx, cy = B.bay_1()
     x0, x1, y0, y1 = B.CAM_SLOT
-    assert x0 < x < x1 and y0 - 2.0 < y < y1 + 2.0
+    assert y1 < 128.0 and cx - PH.OPEN_X < x0 and x1 <= cx + PH.BAY_RAIL_IN and cy - PH.OPEN_Y < y0
     shell = B.build_shell_cam()
     assert B._vol(shell & B.box(x0 + 0.5, x1 - 0.5, y0 + 0.2, y1 - 0.2, 0, B.FLOOR)) < 1e-6
+    sx = cx + PH.CABLE_SLOT_X
+    assert B._vol(shell & B.box(sx + 0.2, sx + PH.CABLE_SLOT[0] - 0.2, cy - 9.8, cy + 9.8, 0, B.FLOOR)) < 1e-6   # the drop
+    g0, g1 = cx + PH.BAY_GROOVE_X[0], cx + PH.BAY_GROOVE_X[1]
+    assert B._vol(shell & B.box(g0 + 0.2, g1 - 0.2, y0 + 0.2, cy + 9.8, 0, PH.BAY_GROOVE_T - 0.1)) < 1e-6        # the groove
+    assert B._vol(shell & B.box(g0 + 0.2, g1 - 0.2, y1 + 1, cy + 9.8, PH.BAY_GROOVE_T + 0.1, B.FLOOR)) > 0          # floor over it
+    mid = cx + sum(PH.BAY_GROOVE_X) / 2
+    edge = cx + PH.CAM_EDGE_X
+    route = (sx - edge + 2.0) + 20.0 + (cy - (y0 + y1) / 2) + 1.45 * math.dist((mid, (y0 + y1) / 2, 0.0), sock) + 16.0
+    assert route < 150.0, route
     assert x1 - x0 >= 16.0 + 2 * 3.0                                               # the 16 mm cable and two leads
