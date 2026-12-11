@@ -91,3 +91,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0224: replayed paths gain a 1 mm corner on leftward arrivals; the collision sweep labels it → see `lanes/fw/findings/T-0224.md`
 - from T-0225: `collide.json` lacks `drawn_retriever` and `bought_obstacles` (T-0222); OP-6 stays not met while `ACCEPTED` is not empty → see `lanes/qa/findings/T-0225.md`
 - from T-0205, T-0231: `demo/components.json` gained 17 exclusions and two `bom_id`s (follower pin → F-016, reach belt → S-070); a new bought row must be drawn or excluded or `demo/build.py --check` fails → see `lanes/bom/findings/T-0205.md`
+- from T-0217: `demo/cad_positions.json` now lists four conflicts for the station that the collision sweep does not find (**T-0271**); the station's three entries come from cad; the strip leads are still concept boxes → see `lanes/cad/findings/T-0217.md`
+- from T-0191: positions resynced; `demo/components.json:52,81` and `demo/build.py:243,757` still say 6 mm and `endcap: 50` (**T-0271**) → see `lanes/cad/findings/T-0191.md`
+- from T-0230: `bin_base` could map to B-006 once it reports → see `lanes/qa/findings/T-0230.md`

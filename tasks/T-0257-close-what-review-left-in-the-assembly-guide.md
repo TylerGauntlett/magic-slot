@@ -42,3 +42,7 @@ Created by R-20261210-2348-synth (2026-12-11).
 ## Amendment (R-20261211-0846-synth, 2026-12-11)
 
 - **The guide's "Nothing in this guide is cut with a saw" (`release/guide/ASSEMBLY.md:61`) is false since T-0205:** the two rails are cut by hand from 1.5 m bars and the lift screw S-020 is trimmed from 200 to 182 mm (C-1078). Add the tools (hacksaw, mitre box, a file, snips for the shim, the M5 tap S-075) to the tools table and a cutting step or an `OPEN` line for each cut, with the lengths read from cad; correct C-559's sentence in `STYLE.md` and `lanes/docs/RECORD.md` to match. The pin sizes are F-014 to F-016.
+
+## Amendment (synthesizer R-20261211-0948-synth, 2026-12-11)
+
+- [ ] `release/guide/ASSEMBLY.md` line 15 still says the drawing is a 50 mm cap and 818 mm: T-0191 (merged) draws the 82 mm cap and 850 mm.

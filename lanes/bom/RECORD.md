@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261211-0948-synth, 2026-12-11).** Merged: T-0232. The cover sensor (S-042, ten Littelfuse 59010 from DigiKey), its wire (S-077) and heat-shrink (S-080) are in the register: 90 rows, 87 order lines, 30 sellers, machine total $1,229.98 for 76 rows, three lines unpriced. S-042's US price is the 2026-12-10 read and is listed to re-read before ordering.
+
 > **Status note (T-0232, 2026-12-11).** **The cover loop is in the register: S-042 (ten Littelfuse 59010 reeds,
 > DigiKey, $96.29), S-077 (28 AWG wire, Pololu, $9.95) and S-080 (heat-shrink, Adafruit, $4.95); S-041 now counts the
 > eight sensing magnets (46 of its 50).** The machine is **$1,229.98 for 76 rows** (was $1,118.79 after T-0231); the one order is

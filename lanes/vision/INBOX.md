@@ -67,3 +67,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0212: ICD-06 section 5 (line 177) differs from what is built: a pinned index release placed by the firmware install (T-0258) → see `lanes/fw/findings/T-0212.md`
 - from T-0231: the lens polariser is film cut from S-078, "linear" `[assumed]`; B-001 A11 decides whether film is good enough → see `lanes/bom/findings/T-0231.md`
 - from T-0207: must a stack of cards be all one way up? The user manual has it `OPEN` (proposed) → see `lanes/docs/findings/T-0207.md`
+- from T-0217: the strip seat allows a centre up to 29.95 (ICD-06 says ±29.9: proposed edit, with T-0237 or T-0258); the lens is 6.15 mm off the board's hole pattern; ADR-0013 Amendment 1 and ICD-06 section 1 still say 15.5 mm bosses (T-0269 corrects both); B-001's stand must be printed from the merged files → see `lanes/cad/findings/T-0217.md`

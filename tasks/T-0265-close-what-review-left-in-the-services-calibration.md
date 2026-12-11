@@ -3,7 +3,7 @@ id: T-0265
 title: Make ICD-05 3.11 say what the service keeps for a floor, write the level record when it is sent, and test the calibration job's stop and fault paths
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0226]

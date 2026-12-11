@@ -124,3 +124,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0224: placing along the wall is 0.24 mm one-sided, not 0.94; backlash now matters only to calibration → see `lanes/fw/findings/T-0224.md`
 - from T-0205: S-020 is trimmed from 200 to 182 mm by hand; using it at 200 mm would save the cut (proposed, low value); the beam flat stays ground O-1 3/32 in (C-1077) → see `lanes/bom/findings/T-0205.md`
 - from T-0207: is the board's microSD slot reachable in the closed machine (proposed, with cad) → see `lanes/docs/findings/T-0207.md`
+- from T-0191: put `rail_x0` on the tower datum in `section_check.py` part 12 (the twin cannot move its cap to 82 until then), and give the cap's stop face a y and z in ICD-01 section 6 (drawn on the motor axis, y 199.6 to 207.6, z −50 to −42) (proposed; mech has four ready, so not a task yet; T-0247 and T-0255 edit ICD-01) → see `lanes/cad/findings/T-0191.md`
+- from T-0217: OP-3 can count the photo station as drawn; its camera cable runs under the bay floor in the cart's path until T-0269 → see `lanes/cad/findings/T-0217.md`
+- from T-0230: B-006 is on `main`; the twin and ICD-01 section 6 still carry one number a joint where the bench reads a gap and a step separately → see `lanes/qa/findings/T-0230.md`

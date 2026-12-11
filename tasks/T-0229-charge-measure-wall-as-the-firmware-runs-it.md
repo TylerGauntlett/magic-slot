@@ -3,7 +3,7 @@ id: T-0229
 title: Charge MEASURE_WALL as the firmware runs it, model the cover loop in the twin, and add and remove a column end to end
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0224]

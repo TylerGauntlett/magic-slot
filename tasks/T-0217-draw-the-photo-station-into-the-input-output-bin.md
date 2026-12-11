@@ -3,7 +3,7 @@ id: T-0217
 title: Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0208]
