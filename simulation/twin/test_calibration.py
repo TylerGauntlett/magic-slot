@@ -220,18 +220,27 @@ SWEEPS = {
     "print scale +-0.5 %": (replace(BASE, scale=0.005), 0.030),
     "trays seated +-0.7 (TH-Y1)": (B.ASSUMED, 0.030),
 }
-# Walls a case is run on. More where most walls stop, so that at least MIN_FINISHED are judged against the bar.
-SEEDS = {"assumed": range(24), "bin shift +-3.5 (past the limit)": range(48), "bin turn +-1.0 deg": range(24)}
+# Walls a case is run on: 48 each (T-0259; review of #287 found the station's bar passed only because a case ran 16).
+# The calibration of one wall takes about 20 ms in the twin, so every case is judged over as many walls as `LIMITS`.
+SEEDS = 48
 MIN_FINISHED = 4       # [assumed] the bar is judged on at least this many finished walls in every case
-NEAR_MM = 0.3          # a stop names a touched pocket truly within this of the limit: its own reading's error (max 0.30
-                       # at the assumed unknowns, finding T-0131) can carry it past
-NEAR_STATION_MM = 1.0  # the station is fitted, never touched: its own bar (below) is 1.0 mm, so a stop naming it is the
-                       # method working when it truly sits within that of the limit
+NEAR_MM = 0.3          # [derived from assumed: finding T-0131, a touched pocket's own reading is off by at most 0.30 mm at
+                       # the assumed unknowns] a stop names a touched pocket truly within this of the limit: its reading's
+                       # error can carry it past
+STATION_MM = 1.0       # [assumed] the station's bar: it is fitted, never touched, and its view needs far less (ICD-03
+                       # section 6 j: the card is found by software in the picture; ICD-01's height budget is +-2.5 mm)
+NEAR_STATION_MM = STATION_MM   # [assumed] a stop naming the station is the method working when the station truly sits
+                               # within its own bar of the limit: its fitted value can be off by that much
+# The one row of SWEEPS whose station passes STATION_MM: pocket print sd 0.15 holds the 0.5 mm bar but its station
+# reaches 1.022 mm on 2 of 46 walls. It is the station's pinned first-fails magnitude (`STATION_LIMIT`), held there.
+STATION_PAST = {"pocket print error sd 0.15"}
 
 
-def calibrated(errors, noise, seed, columns=3, seams=0.0):
+def calibrated(errors, noise, seed, columns=3, seams=0.0, plant=None):
     t = twin(errors, seed=seed, noise=noise, wall=P.Wall(columns))
     t.seams_mm = [seams] * columns
+    if plant:
+        plant(t)
     try:
         rec = C.calibrate(t)
     except C.CalibrationStopped as e:
@@ -245,15 +254,36 @@ def true_offset(t, p):
     return mx + t.seam_shift_mm(C.drawn_x(t, p)), my
 
 
-def judge(errors, noise, seeds, columns=3, seams=0.0):
+def worse_by(k):
+    """A plant (T-0259): the method made `k` times worse. Every offset the job stores is `k` times as far from the
+    pocket's true one as the job worked out, so every pocket's error, the worst and the station's grow by that factor.
+    Clamped to SET_POCKET_OFFSET's limit so the firmware never refuses it."""
+    def plant(t):
+        real = t.set_pocket_offset
+
+        def sent(p, dx, dy):
+            tx, ty = true_offset(t, p)
+            lim = P.MAX_POCKET_OFFSET_MM
+            real(p, *(max(-lim, min(lim, v + k * (d - v))) for d, v in ((dx, tx), (dy, ty))))
+        t.set_pocket_offset = sent
+    return plant
+
+
+def skip_offsets(t):
+    """A plant (T-0259, review of #287): the job never tells the firmware its offsets."""
+    t.set_pocket_offset = lambda p, dx, dy: None
+
+
+def judge(errors, noise, seeds, columns=3, seams=0.0, station_mm=STATION_MM, plant=None):
     """Run the job on each seed's wall. The 0.5 mm bar is asserted on each finished wall FIRST, before anything else
-    (review of #235: a mutation used to trip the station's 1.0 mm assert before the bar). Every stop must name a
-    pocket that truly sits at the +-3.0 mm SET_POCKET_OFFSET can store, or within NEAR_MM of it (NEAR_STATION_MM for
-    the station): a stop is then the method working (section 6 b step 5), not a share of walls allowed to fail.
-    Returns (worst over the finished walls, the seeds it stopped on, finished)."""
+    (review of #235: a mutation used to trip the station's 1.0 mm assert before the bar), on the offsets the twin holds
+    after the job (`calibrate.errors`, T-0259). Every stop must name a pocket that truly sits at the +-3.0 mm
+    SET_POCKET_OFFSET can store, or within NEAR_MM of it (NEAR_STATION_MM for the station): a stop is then the method
+    working (section 6 b step 5), not a share of walls allowed to fail. `station_mm` None leaves the station unjudged
+    (the one case pinned past its bar). Returns (worst over the finished walls, the seeds it stopped on, finished)."""
     worst, stops, finished = 0.0, [], 0
     for seed in seeds:
-        t, rec, stop = calibrated(errors, noise, seed, columns, seams)
+        t, rec, stop = calibrated(errors, noise, seed, columns, seams, plant)
         station = t.layout.station[0]
         if stop:
             near = NEAR_STATION_MM if stop.pocket_id == station else NEAR_MM
@@ -261,10 +291,11 @@ def judge(errors, noise, seeds, columns=3, seams=0.0):
             assert max(map(abs, true)) > P.MAX_POCKET_OFFSET_MM - near, f"seed {seed}: stopped on {stop} with the pocket really at {true}"
             stops.append(seed)
             continue
-        e = C.errors(t, rec)
+        e = C.errors(t)
         w = max(v for p, v in e.items() if p != station)
         assert w <= WORST_MM, f"seed {seed}: worst pocket {w:.3f} mm from its true centre"
-        assert e[station] < 1.0, "the station is fitted, not touched; its view needs far less (ICD-03 section 6)"
+        if station_mm is not None:
+            assert e[station] < station_mm, f"seed {seed}: the station {e[station]:.3f} mm off; it is fitted, not touched, and its view needs far less (ICD-03 section 6)"
         worst, finished = max(worst, w), finished + 1
     return worst, stops, finished
 
@@ -272,16 +303,49 @@ def judge(errors, noise, seeds, columns=3, seams=0.0):
 @pytest.mark.parametrize("case", SWEEPS)
 def test_the_section_6_method_finds_every_pocket_within_half_a_millimetre(case):
     errors, noise = SWEEPS[case]
-    worst, stops, finished = judge(errors, noise, SEEDS.get(case, range(16)))
+    station_mm = None if case in STATION_PAST else STATION_MM
+    worst, stops, finished = judge(errors, noise, range(SEEDS), station_mm=station_mm)
     assert finished >= MIN_FINISHED, f"{case}: only {finished} walls finished ({len(stops)} stopped): the bar is judged on too few"
 
 
+def test_a_job_that_never_stores_its_offsets_fails_the_bar_itself():
+    """Review of #287: the bar judged the job's record, so skipping SET_POCKET_OFFSET passed it. It is judged on what
+    the twin holds (T-0259); planted here, the 0.5 mm bar is what fails, not a later check."""
+    with pytest.raises(AssertionError, match="worst pocket"):
+        judge(BASE, 0.030, range(4), plant=skip_offsets)
+
+
 # Where the bar stops holding (review of #235 measured 0.66 mm at touch sd 0.100 and 0.55 at give +-1.2). Over 48
-# walls each: the last magnitude that holds 0.5 mm and the first that does not [computed from assumed].
-LIMITS = {
-    "touch sd": ((BASE, 0.070), (BASE, 0.080)),
-    "bellows give unequal": ((replace(BASE, give_diff_mm=0.9), 0.030), (replace(BASE, give_diff_mm=1.2), 0.030)),
+# walls each: the last magnitude that holds 0.5 mm and the first that does not [computed from assumed]. The failing
+# side is held to its figure (T-0259): the worst finished wall over the 48, within BAND of it either way. Worse than
+# that and the method got worse; better, and the pair should move.
+BAND = 0.05            # [assumed] +-5 % of the figure: a method 10 % worse (or better) leaves it; seeds are fixed, so the
+                       # figure itself is reproducible to the digit
+LIMITS = {   # unknown -> (last magnitude that holds, first that fails, the failing side's worst mm)
+    "touch sd": ((BASE, 0.070), (BASE, 0.080), 0.552),
+    "bellows give unequal": ((replace(BASE, give_diff_mm=0.9), 0.030), (replace(BASE, give_diff_mm=1.2), 0.030), 0.553),
 }
+PAST = {     # a magnitude well past the limit, its worst mm (review of #235 measured 0.66 on its own walls)
+    "touch sd 0.100": ((BASE, 0.100), 0.707),
+}
+
+
+def failing_side(case, plant=None):
+    """(worst pocket over the finished walls, walls over the 0.5 mm bar, station's worst) over 48 walls."""
+    errors, noise = case
+    worst, over, station = 0.0, 0, 0.0
+    for seed in range(48):
+        t, rec, stop = calibrated(errors, noise, seed, plant=plant)
+        if rec is not None:
+            e = C.errors(t)
+            s = t.layout.station[0]
+            w = max(v for p, v in e.items() if p != s)
+            worst, over, station = max(worst, w), over + (w > WORST_MM), max(station, e[s])
+    return worst, over, station
+
+
+def in_band(value, figure):
+    return abs(value - figure) <= BAND * figure
 
 
 @pytest.mark.parametrize("unknown", LIMITS)
@@ -289,16 +353,47 @@ def test_the_magnitude_at_which_the_bar_stops_holding_is_pinned(unknown):
     """Touch sd: holds at 0.070 mm (TH-H2's fail line is 0.050), fails at 0.080 (worst 0.55 mm, 2 of 45 finished walls
     over the bar). Unequal give: holds at +-0.9 mm, fails at +-1.2 (worst 0.55, 3 of 47). Both told to fw (T-0210) and
     qa in finding T-0216. If the method improves, move the pair."""
-    (good, good_noise), (bad, bad_noise) = LIMITS[unknown]
-    worst, _, finished = judge(good, good_noise, range(48))
+    good, bad, figure = LIMITS[unknown]
+    worst, _, finished = judge(*good, range(48))
     assert worst <= WORST_MM and finished >= 40
-    over = 0
-    for seed in range(48):
-        t, rec, stop = calibrated(bad, bad_noise, seed)
-        if rec is not None:
-            e = C.errors(t, rec)
-            over += max(v for p, v in e.items() if p != t.layout.station[0]) > WORST_MM
+    worst, over, _ = failing_side(bad)
     assert over >= 1, f"{unknown}: the bar held on all 48 walls at the magnitude pinned as its limit"
+    assert in_band(worst, figure), f"{unknown}: worst {worst:.3f} mm at the failing magnitude, pinned {figure} +-{BAND:.0%}"
+
+
+@pytest.mark.parametrize("magnitude", PAST)
+def test_the_bar_past_its_limit_is_held_to_its_figure(magnitude):
+    case, figure = PAST[magnitude]
+    worst, over, _ = failing_side(case)
+    assert over >= 1 and in_band(worst, figure), f"{magnitude}: worst {worst:.3f} mm, pinned {figure} +-{BAND:.0%}"
+
+
+# The station's bar (T-0259). It is fitted from its bin, so its error grows with what the fit cannot see: each pocket's
+# own print error. Over 48 walls: pocket print sd 0.14 holds STATION_MM (worst 0.970), 0.15 fails (1.022, on 2 of 46
+# finished walls) [computed from assumed]. Every other row of SWEEPS keeps the station under 0.81 mm over 48 walls.
+STATION_LIMIT = ((replace(BASE, pocket_sd=0.14), 0.030), (replace(BASE, pocket_sd=0.15), 0.030), 1.022)
+
+
+def test_the_magnitude_at_which_the_stations_bar_stops_holding_is_pinned():
+    good, bad, figure = STATION_LIMIT
+    worst, _, finished = judge(*good, range(48))                         # the station asserted on every finished wall
+    assert finished >= 40
+    _, _, station = failing_side(bad)
+    assert station >= STATION_MM, "the station held its bar at the magnitude pinned as its limit: move the pair"
+    assert in_band(station, figure), f"the station's worst {station:.3f} mm at pocket print sd 0.15, pinned {figure} +-{BAND:.0%}"
+
+
+PINNED = {f"limit {k}": (v[1], v[2], 0) for k, v in LIMITS.items()} | {k: (v[0], v[1], 0) for k, v in PAST.items()} \
+    | {"station": (STATION_LIMIT[1], STATION_LIMIT[2], 2)}
+
+
+@pytest.mark.parametrize("figure", PINNED)
+def test_a_method_ten_percent_worse_leaves_every_pinned_figure(figure):
+    """The bands catch a worsening of the method, not only a bar that starts holding (T-0259): planted, the job's
+    every error 10 % larger takes each failing-side figure out of its band."""
+    case, pinned, which = PINNED[figure]
+    value = failing_side(case, plant=worse_by(1.10))[which]
+    assert not in_band(value, pinned) and value > pinned, f"{figure}: {value:.3f} mm with the method 10 % worse, pinned {pinned}"
 
 
 # T-0177's amendment: every joint off the same way, at each width, on walls built at the assumed errors. The stop
@@ -348,7 +443,7 @@ def test_the_job_takes_each_joints_step_into_the_offsets(columns, sign):
     t = twin(wall=P.Wall(columns))
     t.seams_mm = [seam] * columns
     rec = C.calibrate(t)
-    e = C.errors(t, rec)
+    e = C.errors(t)
     assert max(e.values()) <= 0.01, {p: round(v, 3) for p, v in e.items() if v > 0.01}
     for p in t.pockets:
         t.goto_pocket(p)
@@ -412,9 +507,8 @@ def test_every_pocket_of_a_fitted_bin_takes_the_fit_not_its_own_reading():
                 for p in own:
                     assert rec.offsets[p] == pytest.approx(fit(p)), f"pocket {p} stores {rec.offsets[p]}, not its bin's fit"
         station = t.layout.station[0]
-        fitted_total += max(v for p, v in C.errors(t, rec).items() if p != station)
-        own_rec = replace(rec, offsets={p: rec.measured[p] for p in rec.measured})
-        own_total += max(C.errors(t, own_rec).values())
+        fitted_total += max(v for p, v in C.errors(t).items() if p != station)
+        own_total += max(v for p, v in C.errors(t, offsets=rec.measured).items() if p in rec.measured)
     assert fitted_total < own_total, (fitted_total, own_total)
 
 
