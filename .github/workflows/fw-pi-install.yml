@@ -1,7 +1,8 @@
 name: fw-pi-install
 # The Pi install script (T-0158): release/firmware/install.sh run as a normal user on arm64 Debian 13 "trixie" (the
 # base of the pinned Raspberry Pi OS Lite) with systemd as PID 1, twice, then HOME and the smoke commands sent through
-# Moonraker to a simulated board (release/firmware/test-install.sh). A native arm64 runner, not QEMU. The container is
+# Moonraker to a simulated board (release/firmware/test-install.sh), the recognition index and guide pages (T-0212), and
+# two runs with no network: an installed machine and a fresh one. A native arm64 runner, not QEMU. The container is
 # Debian's own image, not the Pi OS image itself: lanes/fw/findings/T-0158.md lists what that does not prove.
 on:
   pull_request:
@@ -50,8 +51,26 @@ jobs:
           docker exec pi chown -R pi:pi /home/pi/magic-slot
       - name: install.sh, first run, as pi
         run: docker exec -u pi -w /home/pi -e HOME=/home/pi pi bash -c 'time magic-slot/release/firmware/install.sh'
-      - name: Second run, then HOME through Moonraker to a simulated board
+      - name: Second run, then HOME through Moonraker to a simulated board, the index and the guide pages
         run: docker exec pi bash /home/pi/magic-slot/release/firmware/test-install.sh
+      - name: No network, installed machine (T-0212)
+        run: |
+          docker network disconnect bridge pi
+          docker exec pi bash /home/pi/magic-slot/release/firmware/test-install.sh offline
+          docker network connect bridge pi
+      - name: No network, fresh machine, changes nothing and exits 2 (T-0212)
+        run: |
+          set +e
+          out="$(docker run --rm --network none -u pi -w /home/pi -e HOME=/home/pi \
+            -v "$GITHUB_WORKSPACE:/home/pi/magic-slot:ro" pi-trixie \
+            bash -c 'magic-slot/release/firmware/install.sh; rc=$?; echo "rc=$rc"; ls -A /home/pi | tr "\n" " "; echo' 2>&1)"
+          set -e
+          echo "$out"
+          echo "$out" | grep -q '^rc=2$' || { echo "FAIL: want exit 2"; exit 1; }
+          echo "$out" | grep -q 'Nothing was changed' || { echo "FAIL: no 'Nothing was changed'"; exit 1; }
+          echo "$out" | grep -q 'run magic-slot/release/firmware/install.sh again' || { echo "FAIL: does not say what to run"; exit 1; }
+          if echo "$out" | tail -1 | grep -Eq 'klipper|moonraker|printer_data|card-catalog'; then echo "FAIL: something was made in /home/pi"; exit 1; fi
+          echo "ok: a fresh machine with no network: exit 2, nothing made, the rerun command printed"
       - name: Logs
         if: always()
         run: |

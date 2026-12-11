@@ -248,7 +248,7 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("Tray seated switches read (Pi GPIO 17 / 27 / 22)", any_of("read:tray_seated"), ""),
         ("A tray opened and closed by a person", any_of("api:tray_opened"), ""),
         ("The cover loop (`^PA0`, read by Klipper)", any_of("read:cover_closed"), "in `machine.cfg` and ICD-03 (T-0169), not in the twin (proposed, finding T-0169)"),
-        ("The wall-end switch (`^!PA1`, `MEASURE_WALL`)", any_of("cmd:measure_wall:ok"), ""),
+        ("The wall-end switch (`^PA1`, normally closed, `MEASURE_WALL`)", any_of("cmd:measure_wall:ok"), ""),
         ("No striker found: the end cap off (`MEASURE_WALL` refused `E_WALL_COUNT`)", any_of("cmd:measure_wall:refused:E_WALL_COUNT"), ""),
         ("A sensor read that raises (`sensor_failed`)", any_of("fault:sensor_failed"), unit_tests("sensor_failed")),
     ])

@@ -105,3 +105,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0151: `branch-cleanup.yml` gained thirteen `datasheets/<run>` names; `datasheets/latest` stays, force-pushed by `demo-datasheets.yml`'s publish job → see `lanes/demo/findings/T-0151.md`
 - from T-0193: ICD-05's freeze row for T-0193 can close → see `lanes/app/findings/T-0193.md`
 - from T-0194: `docs/risks.md` RK-31 can record the D2HW answer once mech gives it; ICD-02 section 2 and the firmware disagree on switch polarity until T-0244 → see `lanes/elec/findings/T-0194.md`
+- from T-0199: (own lane, merged) the checker misses a path held in a variable or f-string, `.iterdir()`, dotted and relative imports, a `cd` on an earlier line, `working-directory:`, `python3 -c` and `paths-ignore`; `board` now needs PyPI for PyYAML; which workflows are required checks is not audited (T-0250) → see `lanes/sys/findings/T-0199.md`
+- from T-0201: `docs/interfaces/README.md:57` says motor current is closed at 1.0 A; ICD-02 gives 0.8 / 0.4, 0.49 and 0.306 A (elec, T-0240 amended) → see `lanes/fw/findings/T-0201.md`
+- from the synthesizer (R-20261210-2205-synth): `cad.yml`'s build limit raised from 15 to 25 min (C-969); a cancelled `cad / build` on `main` cancels the `demo` deploy with it, and nothing re-runs it (proposed: a note in the protocol, or a retry) → see `sync/runs/R-20261210-2205-synth.md`

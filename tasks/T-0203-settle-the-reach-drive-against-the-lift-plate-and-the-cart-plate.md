@@ -3,7 +3,7 @@ id: T-0203
 title: Settle the reach drive as drawn against Amendment 3: tip idler, lift plate against cart plate, and where the motor mounts
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0180]

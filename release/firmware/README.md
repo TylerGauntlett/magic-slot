@@ -7,6 +7,7 @@ machine by copying a file someone else built.
 | --- | --- | --- | --- |
 | Klipper's controller half (`firmware.bin`) | the SKR Mini E3 V3.0 board | one file, copied to a microSD card | CI, `fw-board` workflow, from `versions.env` and `skr-mini-e3-v3.config` |
 | Klipper's host half, Moonraker, the machine config | the Raspberry Pi 4 | Raspberry Pi OS Lite, then `install.sh`, which fetches the pinned versions | the Pi itself, by the script (Klipper's host compiles a small helper library on first start; nobody types a build command) |
+| The recognition index, the guide pages | the Raspberry Pi 4, for the Card Catalog service | `install.sh` downloads them from this repository's releases, pinned in `versions.env` | CI: `vision-index` builds and publishes the index (ICD-06 section 5); the guide pages are not built yet |
 
 ## The route, in outline (the setup guide turns this into steps)
 
@@ -17,8 +18,19 @@ machine by copying a file someone else built.
    `firmware.bin`. Put it in the board's slot, power the board, wait, power off, take the card out. Klipper's own
    instructions for this board flash it this way [verified: Klipper v0.14.0 config/generic-bigtreetech-skr-mini-e3-v3.0.cfg,
    2026-12-05]. The board keeps the firmware; it is never flashed again unless `KLIPPER_REF` changes.
-3. **Install.** On the Pi, as the user set in Imager (not root), from a copy of this repository:
-   `release/firmware/install.sh`. It installs Klipper at `KLIPPER_COMMIT` and Moonraker at `MOONRAKER_COMMIT`, each
+3. **Copy this repository to the Pi.** Log in to the Pi (keyboard and screen, or `ssh <user>@<hostname>.local` with
+   the names set in Imager) and, as that user:
+
+   ```
+   sudo apt-get update && sudo apt-get install -y git
+   git clone --depth 1 https://github.com/TylerGauntlett/magic-slot ~/magic-slot
+   ```
+
+   The repository is public, so no account or key is needed. The clone takes `main` (there is no release tag of the
+   software yet; when there is, the setup guide adds `--branch <tag>`). `fw-pi-install` checks that this clone gives a
+   runnable `install.sh`. A Pi with no internet cannot install at all (Klipper, Moonraker and their packages are
+   downloaded), so copying the folder from another computer saves nothing: connect the Pi first.
+4. **Install.** On the Pi, as the user set in Imager (not root): `~/magic-slot/release/firmware/install.sh`. It installs Klipper at `KLIPPER_COMMIT` and Moonraker at `MOONRAKER_COMMIT`, each
    in its own Python environment held to `pip-constraints-*.txt`, copies `printer.cfg`, `machine.cfg` and the pin
    file from `simulation/klipper/config/` to `~/printer_data/config/`, writes the board's
    `/dev/serial/by-id/usb-Klipper_stm32g0b1xx_…` name into the pin file, writes `moonraker.conf` (the Pi's own
@@ -27,18 +39,36 @@ machine by copying a file someone else built.
    already in place is rewritten, and a service restarts only when something it runs changed. The calibration file
    (`card-catalog-variables.cfg`) is never touched. Updates are off: a version changes only when this file changes
    and the script runs again. The Card Catalog service is installed after this, by its own script (`release/software/`).
-4. **Check.** `HOME` from the app. The host and the board must report the same Klipper version
+
+   The same run puts two things there for the service (T-0212), which reads them where they are and does not fetch
+   them again:
+
+   | What | Where on the Pi | From | Checked |
+   | --- | --- | --- | --- |
+   | Recognition index (`index.npz`, `index.json`) | `~/card-catalog/index/`; the one it replaced in `~/card-catalog/index/previous/` | release `INDEX_TAG` (`index-20261204`), never a newer one by itself | both files' SHA256 as pinned; `index.json` names that `index.npz` and format `INDEX_FORMAT`, hash version `INDEX_HASH_VERSION` |
+   | Guide pages (`index.html` and the rest) | `~/card-catalog/guide/`, served by the service for its help link | asset `GUIDE_ASSET` of release `GUIDE_TAG`; none is published yet, so the script says so and skips it | the archive's SHA256 as pinned; only plain files and folders inside its own folder |
+
+   A newer index comes only from the app's "Check for an update", on your say (ICD-06 section 5), or from a new
+   `INDEX_TAG` here and the script run again; either way the index it replaces is kept one step back.
+
+   **If it stops for the network.** Exit 2: no network before anything was installed; nothing was changed; connect
+   the Pi and run it again. Exit 3: everything is installed except the index or the guide pages, which could not be
+   downloaded; the last lines (`NOT DONE: …`) say which. Either run the script again once the Pi is online, or download
+   the files from the release page it names on another computer, copy them into `~/card-catalog/incoming/` (USB stick
+   or `scp`; the file names do not matter, the checksum decides) and run it again. Until the index is there the machine
+   cannot identify cards.
+5. **Check.** `HOME` from the app. The host and the board must report the same Klipper version
    (`v0.14.0-0-gc9559fa`); a mismatch means step 2 was skipped.
 
 ## Files
 
 | File | What |
 | --- | --- |
-| `versions.env` | Every pinned version, each with its evidence: Klipper, Moonraker, the Pi OS image and its SHA256, the Arm toolchain, and the firmware's SHA256 |
+| `versions.env` | Every pinned version, each with its evidence: Klipper, Moonraker, the Pi OS image and its SHA256, the Arm toolchain, the firmware's SHA256, the index release and its two SHA256s, the guide release (empty) |
 | `skr-mini-e3-v3.config` | Klipper's build options for the board (six lines; `make olddefconfig` fills in the rest) |
-| `install.sh` | Step 3 on the Pi: Klipper, Moonraker, the machine config and both services, every version from `versions.env` (T-0158) |
+| `install.sh` | Step 4 on the Pi: Klipper, Moonraker, the machine config and both services (T-0158), the index and the guide pages (T-0212), every version from `versions.env` |
 | `pip-constraints-klipper.txt`, `pip-constraints-moonraker.txt` | The exact Python packages in each environment; `install.sh` installs nothing else |
-| `test-install.sh` | CI's check of `install.sh` (workflow `fw-pi-install`): run twice on arm64 Debian 13 with systemd, then `HOME` and `smoke.gcode` through Moonraker to a simulated board |
+| `test-install.sh` | CI's check of `install.sh` (workflow `fw-pi-install`): run twice on arm64 Debian 13 with systemd, then `HOME` and `smoke.gcode` through Moonraker to a simulated board; the index (wrong checksum and format refused, a pin change keeping the old one), a stand-in guide archive, and runs with no network |
 | `build.sh` | Builds `firmware.bin`, fails unless its SHA256 is `FIRMWARE_SHA256`, then loads the real board's pin file and `machine.cfg` against the board's own data dictionary and runs `smoke.gcode` in batch mode; a wrong pin name must be rejected |
 
 `firmware.bin` itself is not committed: CI uploads it as the artifact `card-catalog-board-firmware`. The file

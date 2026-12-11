@@ -317,7 +317,7 @@ steps/mm at 16 microsteps). The same motor speed then moves the lift a quarter a
 375 rpm, which on the 2 mm lead is 12.5 mm/s `[derived]`. Repeat steps 19, 20, 29 and 34 with it, and re-time
 filing on the twin (`simulation/twin/times.py` with the new `max_z_velocity`) before TH-T1 is judged.
 
-The short alternative spring this page used to list (S-019) has no seller and is not used.
+The short alternative spring this page used to list has no seller and is not used (its retired ID is no longer named, T-0204).
 
 Printed, not drawn yet: a bracket from the head to the carriage (P-008); a shuttle that holds two P-005 pockets side
 by side, slides by hand between two stops, and takes snap-in spacers that shift the second pocket by 1.0, 1.5, 2.0

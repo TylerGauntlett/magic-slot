@@ -1,0 +1,38 @@
+---
+id: T-0247
+title: Budget the tower standing lower than column 0 at home, and state the bin placement tolerance the joints give in ICD-01 section 6
+lane: mech
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [docs/interfaces/ICD-01-mechanical.md, lanes/mech/lift_tolerance.py, lanes/mech/findings/T-0247.md]
+claimed_by:
+---
+
+## Goal
+
+ICD-01 carries the two figures T-0198 left out: what happens at home when the tower's stack stands lower than column 0's, and how far a joined bin may sit from its nominal place, so fw's calibration bounds have a mechanical statement to stand on.
+
+## Context
+
+- `lanes/mech/findings/T-0198.md` and its review in `sync/runs/R-20261210-2205-synth.md`: the finding says the tower standing low "costs nothing", but it is not budgeted. The lift's zero drops by up to 1.1 mm (worst case, ±0.1 mm per piece and seat `[assumed]`) against `dz_max` 0.9 (`simulation/klipper/config/machine.cfg`); past about 1.0 mm the lever would meet the tab's side on the X move into the well.
+- fw's T-0210 proposal: bin placement ±2.5 mm, ±0.3° for the calibration's `max_offset` ±3.0 against up to 1.8 mm of joints at four columns (`lanes/fw/findings/T-0210.md`; the digest's watch list, "Calibration, three statements").
+- `lanes/mech/lift_tolerance.py` `home_report()`; ICD-01 sections 4 and 6; the base joint (T-0187) and B-006 (T-0230, being written).
+- sim's T-0196 also edits ICD-01 (section 3): merge `main` before you push. `simulation/twin/test_icd.py` reads ICD-01: run `pytest simulation/twin`.
+
+## Acceptance criteria
+
+- [ ] `lift_tolerance.py` reports the tower-low case with every term tagged, and exits non-zero if it does not close; ICD-01 section 4 gives the result and the value that breaks it. If it does not close, the cheapest change is chosen and recorded (a judgment call), with what it asks of fw or cad written as Impacts.
+- [ ] ICD-01 section 6 states the placement tolerance of a joined bin in x, y, z and rotation, derived from the joint as drawn (pins, latch, seat), each term tagged, and says which bench request measures it.
+- [ ] ICD-01 stays Draft; `docs/interfaces/README.md` rows touched are updated; `pytest simulation/twin` passes.
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- Changing `machine.cfg` or ICD-03 (propose it to fw).
+- The lid's thickness (cad, T-0188).
+
+Created by R-20261210-2205-synth (2026-12-10).

@@ -7,11 +7,11 @@ on:
   workflow_call:
   workflow_dispatch:
   pull_request:
-    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/mech/cover_check.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/cad/magnet_pull.py", "demo/components.json",
+    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/cad/magnet_pull.py", "demo/components.json",
             ".github/workflows/cad.yml"]
   push:
     branches: [main]
-    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/mech/cover_check.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/cad/magnet_pull.py", "demo/components.json",
+    paths: ["cad/**", "simulation/twin/params.py", "simulation/twin/twin.py", "lanes/mech/section_check.py", "lanes/mech/cover_check.py", "lanes/mech/lift_tolerance.py", "lanes/fw/home_overtravel.py", "simulation/twin/as_built.py", "simulation/twin/movetime.py", "simulation/klipper/config/machine.cfg", "lanes/mech/base_layout.py", "lanes/elec/scripts/pi_reach.py", "lanes/cad/magnet_pull.py", "demo/components.json",
             ".github/workflows/cad.yml"]
 permissions:
   contents: read
@@ -20,7 +20,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25     # was 15: the build takes 11 to 15 min since 2026-12-10 and three runs that day were cancelled at the limit (R-20261210-2205-synth, C-969)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:

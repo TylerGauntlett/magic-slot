@@ -28,6 +28,10 @@ Exit 0 only if every check holds. What it checks:
     machine.cfg, is held to the same rules: never a spare, never a pin ICD-02 does not list, never a pin that has an
     alias (use the alias). Only the drivers' UART pins may be written directly, in the real pin file. machine.cfg is
     shared by both controllers, so a board pin there is always refused.
+ 9. Switch polarity (T-0244): where ICD-02 section 2 gives a pin with its modifiers (`^PC0`, `^PA1`: pull-up, and `!`
+    for invert), every machine.cfg line that uses that pin's alias carries the same modifiers, and every such pin is
+    used. ICD-02 wires the switches normally closed and reads them `^PIN`; a `!` there reads each switch pressed at
+    rest and a broken wire as not pressed.
 """
 import argparse
 import os
@@ -115,6 +119,25 @@ def aliases(cfg):
 
 def bare(pin):
     return pin.strip().lstrip("^~!").strip()
+
+
+def icd02_polarity(path):
+    """Section 2's table -> {pin: modifiers} for every row whose Klipper pin cell writes the pin in backticks with its
+    modifiers (`^PC0`). Text after the first "(" is the row's note (a "was `^!PA1`") and is not read."""
+    text = open(path, encoding="utf-8").read()
+    m = re.search(r"^### 2\..*?$(.*?)^### 3\.", text, re.S | re.M)
+    out = {}
+    for line in (m.group(1).splitlines() if m else []):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or cells[0] in ("Function", "---"):
+            continue
+        for mods, pin in re.findall(r"`([\^~!]*)(P[A-F]\d{1,2})`", cells[2].split("(")[0]):
+            out[pin] = mods
+    return out
+
+
+def mods_of(text):
+    return "".join(sorted(text))
 
 
 def direct_pins(cfg):
@@ -240,6 +263,22 @@ def check(icd=ICD02, real=REAL, linux=LINUX, machine=MACHINE, klipper_cfg=None, 
             if ksec != "extruder" and stop != kstop:
                 problems.append(f"{axis}_STOP={stop} but Klipper's [{ksec}] endstop is {kstop}")
 
+    # 9. Switch polarity (T-0244): machine.cfg's modifiers on each pin are the ones ICD-02 section 2 writes.
+    pol = icd02_polarity(icd)
+    if not pol:
+        problems.append("ICD-02 section 2 gives no pin with its modifiers (`^PC0`): switch polarity cannot be checked")
+    uses = re.findall(r"^\s*(?:\w+_)?pin:\s*([\^~!]*)([A-Z][A-Z0-9_]+)\s*$", mtext, re.M)
+    seen = set()
+    for mods, name in uses:
+        pin = ral.get(name)
+        if pin in pol:
+            seen.add(pin)
+            if mods_of(mods) != mods_of(pol[pin]):
+                problems.append(f"machine.cfg reads {name} ({pin}) as '{mods}{name}' but ICD-02 section 2 gives "
+                                f"'{pol[pin]}{pin}': switch polarity differs")
+    for pin in sorted(set(pol) - seen):
+        problems.append(f"ICD-02 section 2 gives {pol[pin]}{pin} but machine.cfg uses no alias of {pin}")
+
     # 6. Every pin exists on the processor the firmware was built for.
     if dictionary:
         import json
@@ -278,6 +317,9 @@ def self_test(args):
         ("wrong socket companion", "real", "X_ENABLE=PB14", "X_ENABLE=PB4", "klipper", "Klipper's [stepper_x] has enable_pin"),
         ("wrong driver address", "real", "uart_address: 2", "uart_address: 3", "klipper", "uart_address"),
         ("name only in one pin file", "real", "WALL_END=PA1", "WALL_END=PA1, EXTRA=PA1", None, "only one of the pin files"),
+        ("switch inverted in machine.cfg", "machine", "endstop_pin: ^X_STOP", "endstop_pin: ^!X_STOP", None, "switch polarity differs"),
+        ("probe inverted in machine.cfg", "machine", "pin: ^CUP_SWITCH", "pin: !^CUP_SWITCH", None, "switch polarity differs"),
+        ("switch polarity changed in ICD-02", "icd", "| `^PC1` |", "| `^!PC1` |", None, "switch polarity differs"),
         ("ICD-02 row twice", "icd", "| Spare inputs | THB socket; EXP1 header | PC4;", "| Spare inputs | THB socket; EXP1 header | PC7;", None, "names PC7 twice"),
         # 7. Names tied to their functions (T-0201)
         ("PUMP and LIGHTS swapped", "real", "PUMP=PC8, VALVE=PC6, LIGHTS=PC7", "PUMP=PC7, VALVE=PC6, LIGHTS=PC8", None, "not PUMP's 'Vacuum pump'"),
@@ -327,7 +369,8 @@ def main():
     if problems:
         sys.exit(1)
     extra = [x for x, y in (("Klipper's config", args.klipper_cfg), ("the data dictionary", args.dict)) if y]
-    print(f"ok: {len(used)} ICD-02 pins each in the pin file once; {len(ral)} aliases"
+    print(f"ok: {len(used)} ICD-02 pins each in the pin file once; {len(ral)} aliases; "
+          f"{len(icd02_polarity(ICD02))} switch pins read with ICD-02's polarity"
           + (f"; checked against {' and '.join(extra)}" if extra else ""))
 
 

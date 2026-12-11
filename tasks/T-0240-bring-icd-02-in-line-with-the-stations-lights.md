@@ -42,3 +42,8 @@ Created by R-20261210-1539-synth (2026-12-10).
 ## Amended by R-20261210-1827-synth (2026-12-10)
 
 - From review of T-0194 (merged), same documents: `docs/decisions/ADR-0005-controller-and-power.md` line 212 still says `^!PA1` (ICD-02 section 2 now reads the wall-end switch as `^PA1`, normally closed); ICD-02 section 8's intro (about line 248) still says joins sit "at a fixed end", against ADR-0019's new rule that a join may sit clamped on a moving body past the chain's clamp. T-0194 left pointers ("1.2 W: T-0240") on ICD-02 rows 44 and 279: replace them with the figures.
+
+## Amended by R-20261210-2205-synth (2026-12-10)
+
+- T-0244 (merged): `machine.cfg` reads the five switches `^PIN`. `docs/interfaces/ICD-02-electrical.md:63` and ADR-0019 lines 286 to 288 ("`machine.cfg` today has `^!`") are now history: make them past tense. ADR-0005 line 212 was already yours. See `lanes/fw/findings/T-0244.md`.
+- T-0201 (merged): the pin file carries the track's `hold_current: 0.4` as ICD-02 section 2 states, and the lift's 0.31 A request is the 0.306 A Klipper sets. Klipper's documentation advises against a hold current; fw kept elec's figure and estimates the creep at 0.02 to 0.04 mm `[derived from assumed]`. If you keep 0.4 A, say why in ICD-02 beside the row (heat under bin 1's floor, T-0179). `docs/interfaces/README.md:57` still says motor current is closed at 1.0 A: correct it. See `lanes/fw/findings/T-0201.md`.

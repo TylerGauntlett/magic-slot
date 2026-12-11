@@ -72,4 +72,5 @@ def test_the_rails_stand_in_sockets_that_fail_when_broken(wall):
         assert B._vol(s & B.box(-B.TOWER + B.SHELL, B.P.BLOCKS_WIDE * B.W + B.CAP - B.SHELL, B.GUIDE_Y - B.RAIL / 2, B.Y_BACK, ledge - 30, ledge)) < 1e-3
     assert B._vol(tower & B.box(-B.TOWER, -B.TOWER + 40, B.GUIDE_Y - B.RAIL / 2 - B.SOCKET_WALL, B.GUIDE_Y - B.RAIL / 2,
                                 ledge - B.GUSSET, ledge)) > 10.0
-    assert B.lid_load_kg()["kg"] < 2.5                                          # the figure T-0153 puts in ADR-0018
+    L = B.lid_load_kg()
+    assert L["kg"] == L["lift_kg"] < L["centre_kg"] < 2.5                       # T-0188: the lift's budget, not the full 1.9 mm (ICD-01 section 5)

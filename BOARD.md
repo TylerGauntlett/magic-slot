@@ -23,15 +23,10 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0244` [fw] P1 — Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface
 - `T-0152` [demo] P2 — Show the magnetic covers coming off in the blueprint
 - `T-0188` [cad] P2 — Draw the joint frame, 196 mm lids and back covers and the top rail as pieces, and pick the lid thickness
 - `T-0190` [cad] P2 — Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107
-- `T-0198` [mech] P2 — Budget the lift's ceiling clearance at home in ICD-01, and close what T-0094 left
-- `T-0199` [sys] P2 — Audit every workflow's trigger paths against the files its checks read
-- `T-0201` [fw] P2 — Set the reach's rotation distance and the lift's current as one number, and tie each pin name to its function
 - `T-0202` [cad] P2 — Read the rail's and carriage's holes through CI, and correct the reach drive's fixings, tags and print note
-- `T-0203` [mech] P2 — Settle the reach drive as drawn against Amendment 3: tip idler, lift plate against cart plate, and where the motor mounts
 - `T-0204` [bom] P2 — Price the machine's wiring lines and re-read the rows whose pages refused CI
 - `T-0206` [docs] P2 — Bring the assembly guide, the docs report and the guide checker in line with this week's merges
 - `T-0212` [fw] P2 — Have the install put the recognition index and the guide pages on the Pi
@@ -53,6 +48,8 @@ Gates ticked: G0, G1
 - `T-0242` [app] P2 — Read the firmware's count before `check_columns`, and after a silent restart inside a cycle
 - `T-0243` [elec] P2 — Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019
 - `T-0245` [sim] P2 — Serve `wall_columns` from the twin, hold the starter until `measure_wall`, and forget the count on a restart
+- `T-0246` [mech] P2 — Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere
+- `T-0249` [fw] P2 — Re-run the home over-travel budget with mech's 0.37 mm relief, restate ICD-03's speed ceiling, and hold the driver currents to ICD-02
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0162` [docs] P3 — Write the setup guide's firmware chapter
 - `T-0173` [sys] P3 — Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
@@ -68,6 +65,8 @@ Gates ticked: G0, G1
 - `T-0238` [vision] P3 — Refresh the recognition index on a schedule behind the photo gate and the audit gate
 - `T-0239` [qa] P3 — Give the photo station's new bench rows thresholds, and add the restart time and the floor temperature over the track motor
 - `T-0240` [elec] P3 — Bring the electrical interface in line with the photo station's lights and close what review left in T-0179
+- `T-0247` [mech] P3 — Budget the tower standing lower than column 0 at home, and state the bin placement tolerance the joints give in ICD-01 section 6
+- `T-0250` [sys] P3 — Make the trigger-path checker see what review got past it, say what it cannot see, and audit which workflows are required
 
 ## F0
 
@@ -256,12 +255,12 @@ Gates ticked: G0, G1
 | [T-0195](tasks/T-0195-agree-refusals-on-real-streams-and-catch-unknown-commands-in-the-replay.md) | sim | done |  | Make the suite refuse and fail more ways, show Klipper agreeing on the refusals, and catch an unknown command inside a macro |
 | [T-0196](tasks/T-0196-move-the-scratch-pockets-to-one-per-level.md) | sim | ready |  | Move the twin's scratch pockets to one per level, with ICD-01 section 3 and the service's tests |
 | [T-0197](tasks/T-0197-state-the-travel-lip-once-and-correct-the-screen-frames-print-notes.md) | cad | ready |  | State the travel lip once in the reach envelope, and correct the screen frame's print notes and tags |
-| [T-0198](tasks/T-0198-budget-the-ceiling-at-home-in-icd-01.md) | mech | ready |  | Budget the lift's ceiling clearance at home in ICD-01, and close what T-0094 left |
-| [T-0199](tasks/T-0199-audit-every-workflows-trigger-paths.md) | sys | ready |  | Audit every workflow's trigger paths against the files its checks read |
+| [T-0198](tasks/T-0198-budget-the-ceiling-at-home-in-icd-01.md) | mech | done |  | Budget the lift's ceiling clearance at home in ICD-01, and close what T-0094 left |
+| [T-0199](tasks/T-0199-audit-every-workflows-trigger-paths.md) | sys | done |  | Audit every workflow's trigger paths against the files its checks read |
 | [T-0200](tasks/T-0200-correct-the-architectures-cost-floor.md) | sys | ready |  | Correct the architecture's cost floor and close the two index rows T-0097 left open |
-| [T-0201](tasks/T-0201-set-the-reach-and-lift-drive-figures-and-tie-pin-names-to-their-functions.md) | fw | ready |  | Set the reach's rotation distance and the lift's current as one number, and tie each pin name to its function |
+| [T-0201](tasks/T-0201-set-the-reach-and-lift-drive-figures-and-tie-pin-names-to-their-functions.md) | fw | done |  | Set the reach's rotation distance and the lift's current as one number, and tie each pin name to its function |
 | [T-0202](tasks/T-0202-read-the-rails-holes-and-correct-the-reach-drives-fixings.md) | cad | ready |  | Read the rail's and carriage's holes through CI, and correct the reach drive's fixings, tags and print note |
-| [T-0203](tasks/T-0203-settle-the-reach-drive-against-the-lift-plate-and-the-cart-plate.md) | mech | ready |  | Settle the reach drive as drawn against Amendment 3: tip idler, lift plate against cart plate, and where the motor mounts |
+| [T-0203](tasks/T-0203-settle-the-reach-drive-against-the-lift-plate-and-the-cart-plate.md) | mech | done |  | Settle the reach drive as drawn against Amendment 3: tip idler, lift plate against cart plate, and where the motor mounts |
 | [T-0204](tasks/T-0204-price-the-wiring-and-reread-the-refused-rows.md) | bom | ready |  | Price the machine's wiring lines and re-read the rows whose pages refused CI |
 | [T-0205](tasks/T-0205-price-the-small-mechanical-parts-and-the-add-on-kit.md) | bom | todo | waits on T-0204 | Price the small mechanical parts and total the add-on column kit |
 | [T-0206](tasks/T-0206-bring-the-assembly-guide-and-checker-in-line-with-the-base-joint.md) | docs | ready |  | Bring the assembly guide, the docs report and the guide checker in line with this week's merges |
@@ -302,8 +301,13 @@ Gates ticked: G0, G1
 | [T-0241](tasks/T-0241-prefer-an-exact-card-when-an-exact-reading-ties.md) | app | ready |  | Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess |
 | [T-0242](tasks/T-0242-count-before-check-columns-and-after-a-silent-restart-in-a-cycle.md) | app | ready |  | Read the firmware's count before `check_columns`, and after a silent restart inside a cycle |
 | [T-0243](tasks/T-0243-bring-icd-02-section-7-in-line-with-the-drawn-bases.md) | elec | ready |  | Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019 |
-| [T-0244](tasks/T-0244-read-the-normally-closed-switches-without-inversion.md) | fw | ready |  | Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface |
+| [T-0244](tasks/T-0244-read-the-normally-closed-switches-without-inversion.md) | fw | done |  | Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface |
 | [T-0245](tasks/T-0245-serve-wall-columns-from-the-twin-and-hold-the-starter-until-a-count.md) | sim | ready |  | Serve `wall_columns` from the twin, hold the starter until `measure_wall`, and forget the count on a restart |
+| [T-0246](tasks/T-0246-close-what-review-left-in-the-reach-mount-and-the-cart-bridge.md) | mech | ready |  | Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere |
+| [T-0247](tasks/T-0247-budget-the-tower-standing-low-and-state-the-bin-placement-tolerance.md) | mech | ready |  | Budget the tower standing lower than column 0 at home, and state the bin placement tolerance the joints give in ICD-01 section 6 |
+| [T-0248](tasks/T-0248-draw-the-cart-bridge-and-the-reach-motor-mount.md) | cad | todo | waits on T-0246, T-0190 | Draw the cart bridge and the reach motor mount from ADR-0016 Amendment 3 C6, and check the lift against the cart at the lowest pick |
+| [T-0249](tasks/T-0249-rerun-the-home-budget-with-mechs-relief-and-hold-currents-to-icd-02.md) | fw | ready |  | Re-run the home over-travel budget with mech's 0.37 mm relief, restate ICD-03's speed ceiling, and hold the driver currents to ICD-02 |
+| [T-0250](tasks/T-0250-make-the-trigger-path-checker-see-what-review-got-past-it.md) | sys | ready |  | Make the trigger-path checker see what review got past it, say what it cannot see, and audit which workflows are required |
 
 ## F2
 
