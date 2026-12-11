@@ -23,7 +23,6 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0230` [qa] P2 — Write bench request B-006 for the base joint and the rack across it
 - `T-0264` [sim] P1 — Make the twin and the firmware agree on SET_POCKET_OFFSET before a wall count, and tidy the calibration pins
 - `T-0269` [cad] P1 — Route the photo station's camera cable in front of y 128, clear of the cart, and bring ADR-0013 and ICD-06 in line with the drawn bosses
 - `T-0273` [qa] P1 — Close what review left in bench request B-006 before Tyler prints from it
@@ -286,7 +285,7 @@ Gates ticked: G0, G1
 | [T-0227](tasks/T-0227-sweep-the-live-documents-for-by-row-pocket-ids.md) | docs | done |  | Sweep the live documents for pocket ids in the old by-row numbering |
 | [T-0228](tasks/T-0228-read-the-d2f-lever-and-decide-the-z-home-levers-stop.md) | mech | done |  | Read the D2F lever off its drawing and decide whether the Z home lever needs a stop |
 | [T-0229](tasks/T-0229-charge-measure-wall-as-the-firmware-runs-it.md) | sim | done |  | Charge MEASURE_WALL as the firmware runs it, model the cover loop in the twin, and add and remove a column end to end |
-| [T-0230](tasks/T-0230-write-bench-request-b-006-for-the-base-joint.md) | qa | ready |  | Write bench request B-006 for the base joint and the rack across it |
+| [T-0230](tasks/T-0230-write-bench-request-b-006-for-the-base-joint.md) | qa | done |  | Write bench request B-006 for the base joint and the rack across it |
 | [T-0231](tasks/T-0231-bring-the-bench-subset-in-line-with-the-bench-pages.md) | bom | done |  | Bring the order page's bench subset in line with what the bench pages now use |
 | [T-0232](tasks/T-0232-add-the-cover-sensor-to-the-parts-register.md) | bom | done |  | Add the cover sensor and what it brings to the parts register |
 | [T-0233](tasks/T-0233-count-the-wall-again-after-a-firmware-restart.md) | app | done |  | Count the wall again after a firmware restart the service recovers from |

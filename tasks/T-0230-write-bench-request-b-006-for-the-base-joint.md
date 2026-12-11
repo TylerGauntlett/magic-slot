@@ -3,7 +3,7 @@ id: T-0230
 title: Write bench request B-006 for the base joint and the rack across it
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
