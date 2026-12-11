@@ -100,3 +100,25 @@ def test_the_base_joint_checks_fail_when_broken(wall):
     no_leaf[last] = at[last] - B.Pos(0, 0, -H0) * B.leaf_zone(xe)
     with pytest.raises(AssertionError, match="leaf at the end of the line"):
         B._base_joint(no_leaf, kind, track)
+
+
+def test_each_contact_half_sits_on_a_step_with_its_nose_flush(wall):
+    """T-0202: the Adafruit 5467 seats are the maker's size; each half's flange bears on a step at its nose's length plus
+    its thickness behind the face, so its nose is flush with the face and the pins' springs cannot push it in."""
+    at = {t: s for t, _, s in wall}
+    y, z = B.CONTACT_YZ
+    for base, xf, s, half in (("base0", B.W, -1, "plug"), ("base1", B.W, 1, "socket")):
+        fy, fz, ft, ny, nz, nf = B.CONTACT_HALF[half]
+        step = nf + ft
+        # a thin slice of the ring between the nose's outline and the flange's, just in front of and just behind the step
+        ring_y = (y + ny / 2 + B.CONTACT_FIT + 0.1, y + fy / 2 - 0.1)
+        for depth, full in ((step - 0.3, False), (step + 0.3, True)):
+            x0 = xf + s * (depth - 0.1)
+            x1 = xf + s * (depth + 0.1)
+            probe = B.box(min(x0, x1), max(x0, x1), ring_y[0], ring_y[1], z - 1.0 - B.BASE_H, z + 1.0 - B.BASE_H)
+            v = B._vol(at[base] & probe)
+            assert (v > 0.9 * probe.volume) if full else (v < 1e-6), f"{half} seat in {base}: at depth {depth:.1f} the ring is {v:.3f} mm3"
+        # the face's opening takes the flange with its fit
+        face = B.box(min(xf, xf + s * 0.2), max(xf, xf + s * 0.2), y - fy / 2, y + fy / 2, z - fz / 2 - B.BASE_H, z + fz / 2 - B.BASE_H)
+        assert B._vol(at[base] & face) < 1e-6, f"the {half} flange does not enter the face of {base}"
+    assert B.CONTACT_HALF["plug"][0] == pytest.approx(29.4) and B.CONTACT_HALF["socket"][1] == 7.5   # the drawings' figures
