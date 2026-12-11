@@ -2028,7 +2028,7 @@ def test_a_wall_that_cannot_be_counted_ends_in_fault_until_it_can():
     twin.seams_mm[0] = 15.0                                       # a joint 15 mm apart: no whole number of columns
     m.cover_opened()
     m.cover_closed()
-    assert m.state == "FAULT" and m.fault == "wall_count" and "whole number" in m.wall_error
+    assert m.state == "FAULT" and m.fault == "wall_count" and "whole column count" in m.wall_error   # the firmware's words (T-0229)
 
 
 def test_a_change_of_width_on_a_catalog_numbered_by_row_is_a_fault():
