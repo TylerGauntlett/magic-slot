@@ -175,6 +175,8 @@ def segs_along(cls: str, label: str, path: list[tuple[float, float, int]], card:
             out.append(Seg(cls, label, a, b, card, source=source))
         elif xa == xb:
             out.append(Seg("travel", f"{label}: head back to the rear row (travel rule)" if yb > ya else f"{label}: head forward", a, b, card, source=source))
+        elif n > 0 and path[n - 1][0] > xa < xb and abs(xb - xa - M.LIMITS.arrive_over) < 1e-6:
+            out.append(Seg("travel", f"{label}: back from 1 mm past (one-sided arrival)", a, b, card, source=source))
         else:
             out.append(Seg("travel", f"{label}: to the well" if abs(xb - R.X_WELL) < 1e-9 else f"{label}: along the rear row (travel rule)", a, b, card, source=source))
     return out
