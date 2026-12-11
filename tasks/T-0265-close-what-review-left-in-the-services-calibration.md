@@ -3,13 +3,13 @@ id: T-0265
 title: Make ICD-05 3.11 say what the service keeps for a floor, write the level record when it is sent, and test the calibration job's stop and fault paths
 lane: app
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: [T-0226]
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0265.md]
-claimed_by:
+claimed_by: R-20261211-0936-worker-T-0265
 ---
 
 ## Goal
@@ -27,11 +27,11 @@ ICD-05 section 3.11 and the service agree on which floor a calibration keeps and
 
 ## Acceptance criteria
 
-- [ ] ICD-05 3.11, the schema comment on `floor_z` and `Machine.floor_from` state one rule; a test fails if an occupied pocket's kept floor departs from it.
-- [ ] The level record is written when the offsets are sent (or 3.11 says when it is, and a partial run after a stopped full run cannot lower a level the firmware holds); a test shows it.
-- [ ] `Job.tray` reads as its docstring says; the last reading is checked before it raises.
-- [ ] Tests drive the real job through a shutdown, a probe error on the first touch, a refusal and Stop now, and state how many times a stopping calibration is retried before a person is asked.
-- [ ] `pytest software` and `pytest simulation/e2e` pass; `software/app/test_icd04_openapi.py` still passes; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] ICD-05 3.11, the schema comment on `floor_z` and `Machine.floor_from` state one rule; a test fails if an occupied pocket's kept floor departs from it.
+- [x] The level record is written when the offsets are sent (or 3.11 says when it is, and a partial run after a stopped full run cannot lower a level the firmware holds); a test shows it.
+- [x] `Job.tray` reads as its docstring says; the last reading is checked before it raises.
+- [x] Tests drive the real job through a shutdown, a probe error on the first touch, a refusal and Stop now, and state how many times a stopping calibration is retried before a person is asked.
+- [x] `pytest software` and `pytest simulation/e2e` pass; `software/app/test_icd04_openapi.py` still passes; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
