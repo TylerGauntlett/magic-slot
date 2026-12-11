@@ -40,7 +40,9 @@
     "reach_pin_tip": "Tip idler pin: 3 x 10 mm dowel (bought)", "reach_pin_corner": "Corner idler pin: 3 x 16 mm dowel (bought)",
     "reach_pulley": "Reach pulley: GT2 16 teeth (bought)", "reach_belt": "Reach belt: GT2 6 mm, L-shaped loop (bought)",
     "mast_cap": "Mast cap: carries the roller in the top guide rail", "follower_pin": "Roller pin: 2 x 10 mm dowel (bought)",
-    "follower_bearing": "Roller bearing: MR52ZZ (bought)"
+    "follower_bearing": "Roller bearing: MR52ZZ (bought)",
+    "camera": "Camera Module 3 in bay 1, on four bosses (bought)", "camera_lens": "Camera lens and holder, 112.8 mm under the card (bought, part of the camera)",
+    "light_strip": "Light strip: 75 mm of 5 mm COB LED in a seat channel (bought)"
   },
   "shell_off_hides_about": "Part names the Shell-off view hides (lids, backs, panes, the tower and the cap); every other printed piece is drawn see-through there. A piece not listed stays visible.",
   "shell_off_hides": ["bin_lid", "bin_back", "bin_window", "bin_tower", "bin_tower_lid", "bin_cap", "bin_cap_lid"],
@@ -69,6 +71,9 @@
     "base_umbilical": ["w-loop-track"],
     "mast_umbilical": ["w-loop-mast"],
     "touch_display": ["touch-display"],
+    "camera": ["camera"],
+    "light_strip0": ["light-strip-1"],
+    "light_strip1": ["light-strip-2"],
     "display_cable": ["display-cable"]
   },
   "not_machine_parts": ["pocket_study", "sample_tray", "retriever_envelope", "photo_station", "photo_station_frame", "photo_station_frame_wide"]

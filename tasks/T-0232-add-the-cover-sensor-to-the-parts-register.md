@@ -3,13 +3,13 @@ id: T-0232
 title: Add the cover sensor and what it brings to the parts register
 lane: bom
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/bom/bom.csv, lanes/bom/build_bom.py, human/orders/order-03-one-order.md, lanes/bom/RECORD.md, lanes/bom/findings/T-0232.md]
-claimed_by:
+claimed_by: R-20261211-0905-worker-T-0232
 ---
 
 ## Goal
