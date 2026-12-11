@@ -3,13 +3,13 @@ id: T-0225
 title: Dispatch the order point on main with the merged script and record what it proves
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/qa/findings/T-0225.md, lanes/qa/RECORD.md, meta/order_point.py, .github/workflows/order-point.yml]
-claimed_by:
+claimed_by: R-20261211-0057-worker-T-0225
 ---
 
 ## Goal
