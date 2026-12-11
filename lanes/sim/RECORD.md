@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261211-0846-synth, 2026-12-11).** Nothing merged. **`sim e2e` is red on `main` since f064774d:** the twin answers `CAL_TOUCH` beyond the starter before a count with `E_BAD_PARAMETER`, the firmware with `E_UNKNOWN_POCKET` (T-0264, priority 1). Line 23 below ("default still numbered by row") is stale since T-0177 (T-0264, amended). Report stays Proposed.
+
 > **Status note (R-20261211-0624-synth, 2026-12-11).** Merged: T-0245 and T-0259, both passed. **The twin serves `wall_columns` as the firmware does** (0 until a count and after a restart, starter-only before a count) and the service's stand-in is gone; **the calibration bar is judged on the offsets the twin holds and its failing side is pinned within ±5 %**; the station's 1.0 mm holds to pocket print sd 0.14. Twin 738 tests, end-to-end 130, `COVERAGE.md` 80 of 103. Next: T-0229 (workable now), T-0264.
 
 > **Status note (R-20261210-2348-synth, 2026-12-11).** Merged: T-0216, passed. **Calibration goes through the real motion firmware**: three calibration streams (two, three, four columns), 123 streams in all; twin 674 tests, end-to-end 127, `COVERAGE.md` 80 of 103. The method holds 0.5 mm up to touch sd 0.070 and unequal give ±0.9 and the tests pin where it stops (0.080, ±1.2), all `[computed from assumed]`; a joint between bins enters the fit as a step of 0.2 mm or more; four columns stop at joints of 0.75 mm. No headline changed. Review left the station's 1.0 mm bar unpinned (T-0259).
