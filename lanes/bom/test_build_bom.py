@@ -145,6 +145,30 @@ class OrderPage(unittest.TestCase):
         tools = [t for t, _ in b.guide_tools()]
         self.assertTrue(any("soldering iron" in t.lower() for t in tools), tools)
 
+    def test_unit_price_printed_as_read(self):
+        """T-0205: a sub-cent price is shown as the seller printed it, not rounded to the cent."""
+        self.assertEqual(b._unit("0.463"), "$0.463")
+        self.assertEqual(b._unit("0.1746"), "$0.1746")
+        self.assertEqual(b._unit("2.50"), "$2.50")
+        self.assertEqual(b._unit("1234.5"), "$1,234.50")
+        self.assertIn("| 30 | $0.463 | $13.89 |", self.page)
+
+    def test_use_change_is_reported(self):
+        """T-0205: a row moving in or out of the machine is a change, though no order total moves."""
+        old = [dict(row("S-035", "Wire", 1, "25.95", "SparkFun"), use="machine")]
+        new = [dict(row("S-035", "Wire", 1, "25.95", "SparkFun"), use="bench only")]
+        self.assertIn("changed  S-035  use: machine -> bench only", b.changes(old, new))
+
+    def test_addon_kit(self):
+        """T-0205: one more column costs the share of the bought rows plus the printed mass; alone it buys whole packs."""
+        lines, share, alone, grams = b.addon_kit()
+        self.assertEqual(len(lines), len(b.ADDON_BOUGHT) + 1)
+        self.assertGreater(grams, 0)
+        self.assertGreater(alone, share)
+        by_id = {r["id"]: r for r in b.rows()}
+        whole = sum(b.D(by_id[i]["unit_price_usd"]) for i, *_ in b.ADDON_BOUGHT) + b.PLA_PER_KG
+        self.assertEqual(alone, whole, "every pack is one pack for one column")
+
 
 if __name__ == "__main__":
     unittest.main()
