@@ -183,7 +183,7 @@ def test_a_restarted_firmware_holds_every_move_to_the_starter_until_the_wall_is_
             with pytest.raises(MotionError) as err:
                 link.goto_pocket(pocket)
             assert err.value.code == "E_UNKNOWN_POCKET" and NOT_MEASURED in str(err.value)
-            assert refused(link.cal_touch, pocket, 0.0, 0.0) == "E_BAD_PARAMETER"   # CAL_TOUCH: "outside the reach"
+            assert refused(link.cal_touch, pocket, 0.0, 0.0) == "E_UNKNOWN_POCKET"  # CAL_TOUCH as GOTO_POCKET (machine.cfg since T-0224; twin T-0229)
             assert where(twin) == before
         link.goto_pocket(near)                                              # the starter is reached uncounted
         assert twin.at == near

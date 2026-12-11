@@ -17,6 +17,8 @@ replay-only macros of `config/sim-replay.cfg`. A stream fails on any of:
 * `parameter`    a parameter the firmware's macro does not read (Klipper itself ignores unknown macro parameters);
 * `command`      a line that is not one of the firmware's commands (machine.cfg's macros not starting with `_`);
 * `range`        Klipper's "Move out of range";
+* `clock`        a `MEASURE_WALL` whose planned time in Klipper (toolhead.print_time) is not the twin's
+                 (`_SIM_CLOCK PLANNED=`, T-0229) within 1 ms a queued piece, the one corner 30 ms;
 * `klipper`      anything else Klipper reported (an unknown command, an internal error, a shutdown, a config error),
                  a stream whose steps Klipper did not all reach, or klippy exiting non-zero. Klipper answers an unknown
                  command at INFO, not as an error, and also when it is inside a macro body (T-0195): both are caught.
@@ -33,7 +35,10 @@ stream is reported `known` and does not fail the run while its first problem is 
 passes, or fails for anything else, fails the run: whoever fixes the cause deletes its line in the same pull request.
 
 Batch mode has no switches, so homing "succeeds" and a probe "trips" at the end of its travel (README); the
-`_SIM_` macros put the state where the twin's switch, mains and clock took it. What a pass proves: every command the
+`_SIM_` macros put the state where the twin's switch, mains and clock took it. Two switches are given a state (T-0229,
+`GO_ON`): the wall-end switch reads pressed at and past the twin's striker (`_SIM_STRIKER`), so `MEASURE_WALL` runs its
+real search, and any `gcode_button` can be set with `_SIM_BUTTON`, which runs its own press or release script (the
+cover loop a person opens). What a pass proves: every command the
 service sent in the scenario, with its parameters, is one Klipper and machine.cfg accept in that state, with the
 same refusals as the twin, and Klipper could plan every move inside the travel limits.
 """
