@@ -40,7 +40,7 @@ COLOUR = (0.10, 0.35, 0.20, 1.0)       # green board [assumed]
 LENS_COLOUR = (0.06, 0.06, 0.07, 1.0)  # black holder and barrel [assumed]
 
 # Derived in the model's frame (lens axis at x = y = 0, board back z = 0)
-DEPTH = OVERALL - SOCKET_T                   # 8.55: board back to lens face [derived]
+DEPTH = OVERALL - SOCKET_T                   # 8.55: board back to lens face (11.3 - 2.75) [verified: DRAWING, 2026-12-11]
 FAR_X = -LENS_FROM_FAR                       # -14.4: the far edge
 EDGE_X = BOARD_X - LENS_FROM_FAR             # 9.462: the socket's edge, toward which the cable leaves
 HOLE_X = tuple(FAR_X + r for r in HOLE_ROWS)  # -12.4, 0.1

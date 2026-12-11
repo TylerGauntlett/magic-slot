@@ -11,7 +11,7 @@ PAGE = "https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powe
 
 WIDTH = 5.0          # mm                    [verified: PAGE, 2026-12-04] "5mm" wide (register S-004's source, via release/bom/bom.csv)
 CUT = 25.0           # mm cut pitch           [verified: PAGE, 2026-12-04] "cut every 25 mm" (register S-004)
-LENGTH = 3 * CUT     # 75 mm: the longest whole cut that fits bay 1's 90.3 mm [derived] ICD-06 section 1
+LENGTH = 3 * CUT     # 75 mm: the longest whole cut that fits bay 1's 90.3 mm [assumed] (chosen in ICD-06 section 1, T-0208)
 THICK = 2.0          # mm board, tape and phosphor together [assumed] (photo_station.STRIP_T; no page read states it)
 LINE_W = 3.0         # mm the yellow phosphor line across [assumed]
 LINE_T = 0.6         # mm of THICK that is the phosphor line [assumed]

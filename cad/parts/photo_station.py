@@ -44,60 +44,61 @@ from simulation.twin import params as _P  # noqa: E402  level pitch, wall top, c
 
 # --- where the machine holds the card and the camera (ADR-0013 Amendment 1) ------------------------------------------
 LEVEL1_Z = _P.PITCH_Z_MM                     # 100.0 level 1's underside [assumed] ADR-0016
-CARD_Z = LEVEL1_Z + _P.POCKET_WALL_TOP_MM + _P.CARD_CLEARANCE_MM   # 142.8 card face at travel height [derived] T-0088
-LENS_Z = 30.0                                # lens face [derived] ADR-0013 Amendment 1 (demo/components.json "camera")
-LENS_TO_CARD = CARD_Z - LENS_Z               # 112.8 [derived]; ADR-0006's 110 is met by focus, not by moving (T-0088)
+CARD_Z = LEVEL1_Z + _P.POCKET_WALL_TOP_MM + _P.CARD_CLEARANCE_MM   # 142.8 card face at travel height [assumed] (derived) T-0088
+LENS_Z = 30.0                                # lens face [assumed] (derived) ADR-0013 Amendment 1 (demo/components.json "camera")
+LENS_TO_CARD = CARD_Z - LENS_Z               # 112.8 [assumed] (derived); ADR-0006's 110 is met by focus, not by moving (T-0088)
 BAY_WALL_TOP = _P.POCKET_WALL_TOP_MM         # 40.8 bay 1's wall top: everything of the station stays below it
-CLEAR_NEED = 125.0                           # mm clear, dark height below the card face [derived] ADR-0006
+CLEAR_NEED = 125.0                           # mm clear, dark height below the card face [assumed] (derived) ADR-0006
 
 # --- the pocket mouth the camera looks through (position 7, from pocket_study) -------------------------------------
-OPEN_X, OPEN_Y = _pocket.POCKET_W / 2, _pocket.POCKET_L / 2       # 32.45, 45.15 half-opening [derived] T-0057
+OPEN_X, OPEN_Y = _pocket.POCKET_W / 2, _pocket.POCKET_L / 2       # 32.45, 45.15 half-opening [assumed] (derived) T-0057
 LEAD_IN = _pocket.LEAD_IN                    # 2.5 a side [assumed] T-0057
 THROAT_Z = LEVEL1_Z + _pocket.THROAT_Z       # 136.48 foot of the lead-in
 MOUTH_Z = LEVEL1_Z + _pocket.HEIGHT          # 140.81 wall top (40.8 in params, rounded)
 
 # --- what the camera sees (ADR-0006 figures scaled by 112.8 / 110, T-0088) ------------------------------------------
-VIEW = (82.0 * LENS_TO_CARD / 110.0, 143.0 * LENS_TO_CARD / 110.0)   # 84.1 x 146.6 mm at the card [derived]
-CARD = (63.5, 88.9)          # mm card, x by y: the larger published size [verified in ADR-0006]
+VIEW = (82.0 * LENS_TO_CARD / 110.0, 143.0 * LENS_TO_CARD / 110.0)   # 84.1 x 146.6 mm at the card [assumed] (derived)
+CARD = (63.5, 88.9)          # mm card, x by y: the larger published size [assumed] (ADR-0006's figure)
 CARD_CORNER_R = 3.18         # mm card corner radius, 1/8 in [assumed]
 SKEW = 5.0                   # mm ADR-0006's allowance for a card off centre, used by the fallback's glare rule
 
 # --- the camera: Camera Module 3, standard lens (cad/bought/camera_module3.py, read from the maker's drawing) ------------
-CAM_BOARD = (_CM.BOARD_X, _CM.BOARD_Y)       # 23.862 x 25.0 mm board, x by y [verified in camera_module3.py: RP-008153]
+CAM_BOARD = (_CM.BOARD_X, _CM.BOARD_Y)       # 23.862 x 25.0 mm board, x by y
+                             # [verified: https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-008153-DS-1-camera-module-3-standard-mechanical-drawing.pdf, 2026-12-11] (cad/bought/camera_module3.py)
                              # the 25 mm edge carries the cable's socket and runs along y, like the sensor's long side
-CAM_H = _CM.DEPTH            # 8.55 mm board back to lens face [derived in camera_module3.py from RP-008153: 11.3 - 2.75];
+CAM_H = _CM.DEPTH            # 8.55 mm board back to lens face [verified: same] (11.3 - 2.75, camera_module3.DEPTH);
                              # T-0061 took the brief's 11.5, which is the depth over the socket on the board's back
-CAM_HOLES = _CM.HOLES        # 12.5 x 21.0 mm hole spacing, x by y [verified in camera_module3.py: RP-008153]
-CAM_HOLE_D = _CM.HOLE_D      # 2.2 mm [verified in camera_module3.py: RP-008153]
+CAM_HOLES = _CM.HOLES        # 12.5 x 21.0 mm hole spacing, x by y [verified: same]
+CAM_HOLE_D = _CM.HOLE_D      # 2.2 mm [verified: same]
 LENS_OFFSET = _CM.LENS_OFFSET   # (6.15, 0) lens axis from the hole pattern's centre, toward the socket's edge
-                             # [verified in camera_module3.py: RP-008153, 14.4 from the far edge, rows at 2.0 and 14.5]
+                             # [verified: same] 14.4 from the far edge, rows at 2.0 and 14.5
 CAM_EDGE_X = _CM.EDGE_X      # 9.462: the socket's edge of the board, +x of the lens axis
 FLOOR_T = 3.0                # mm floor: bay 1's floor top is Z 3.0 (ICD-01 section 2)
-STANDOFF = LENS_Z - CAM_H - FLOOR_T          # 18.45 bosses: the board's back at Z 21.45, the socket's back at 18.7 [derived]
+STANDOFF = LENS_Z - CAM_H - FLOOR_T          # 18.45 bosses: the board's back at Z 21.45, the socket's back at 18.7 [assumed] (derived)
 BOSS_D, PILOT_D = 5.0, 1.8   # mm boss, and its pilot for an M2 self-tapping screw [assumed]
 # Cable exit: the socket stands on the board's back along the 25 mm edge 9.462 mm from the lens axis (RP-008153's side
 # view), so with the sensor's long side along y the cable leaves toward +x. T-0061's spare -y slot is dropped.
-CABLE_W = 16.0               # mm camera flat cable width [verified in elec T-0142]
+CABLE_W = 16.0               # mm camera flat cable width [verified: https://pip-assets.raspberrypi.com/categories/786-raspberry-pi-camera-module-3/documents/RP-008146-DS-1-standard-camera-cable-200mm-reference-drawing.pdf, 2026-12-11] "16.000"
 CABLE_SLOT = (4.0, 20.0)     # mm floor slot, x by y, beside the board's +x edge
 CABLE_SLOT_X = CAM_EDGE_X + 2.0              # 11.46 its near edge
 GROOVE_T = 1.5               # mm the cable's groove under the floor, out to the box's side, so the box stands flat
 
 # --- the machine's lights (ADR-0013 Amendment 1): seats that do not depend on T-0208's strip length ------------------
-STRIP_W, STRIP_T = 5.0, 2.0  # mm S-004, 5 mm wide [verified in B-001's parts list]; 2.0 thick [assumed]
+STRIP_W, STRIP_T = 5.0, 2.0  # mm S-004, 5 mm wide [verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04]; 2.0 thick [assumed]
 DIFFUSER_T = 1.0             # mm P-002 diffuser [assumed]
 FILM_T = 0.3                 # mm polarising film [assumed]; vision names the film (T-0088 proposed task)
-STRIP_X_MAX = 29.9           # mm the farthest a strip's centre may be from the axis [derived] T-0088
+STRIP_X_MAX = 29.9           # mm the farthest a strip's centre may be from the axis [assumed] (derived) T-0088
 SEAT_FIT = 0.1               # mm strip to channel, per side [assumed]
 SEAT_OUT = STRIP_X_MAX + STRIP_W / 2         # 32.4 channel's outer face: a strip pushed out is centred at 29.9
 SEAT_IN = SEAT_OUT - STRIP_W - 2 * SEAT_FIT  # 27.2 channel's inner face: a strip pushed in is centred at 29.7
-STRIP_FACE_Z = CARD_Z - 110.8                # 32.0 strip face, 110.8 under the card [derived] T-0088
+STRIP_FACE_Z = CARD_Z - 110.8                # 32.0 strip face, 110.8 under the card [assumed] (derived) T-0088
 SEAT_FLOOR_Z = STRIP_FACE_Z - STRIP_T        # 30.0
 SEAT_DEPTH = 4.0             # mm channel depth: strip, diffuser, film, 0.7 mm spare
 SEAT_LIP = 1.2               # mm each lip
 SEAT_Y = OPEN_Y              # 45.15 the seats run bay 1's whole length, open at both ends: any strip up to 90.3 fits
 
 # --- the fallback's lights (ADR-0006): two strips 60 mm out, 40 mm under the card -----------------------------------
-FB_OFFSET, FB_BELOW = 60.0, 40.0             # mm [derived] ADR-0006
+FB_OFFSET, FB_BELOW = 60.0, 40.0             # mm [assumed] (derived) ADR-0006
 FB_FIT = 0.3                 # mm strip to channel, per side [assumed]
 FB_STRIP_L = 100.0           # mm B-001's two 100 mm pieces
 FB_LIP, FB_LIP_T = 4.0, 1.2  # mm lip height (strip, diffuser, film, spare) and thickness
@@ -350,10 +351,10 @@ def machine_match():
 # Bay 1 is a storage-bin pocket (cad/parts/bin_shell.py `build_shell_cam`), so its walls, floor (Z 0 to 3.0) and wall top
 # (40.8) are the bin's; what this adds to it is the stand's own floor furniture, at the same heights. Position 7 is the
 # input/output bin's rear pocket in column 0 with its floor cut away to the throat (`station_floor_cut`).
-BAY_SEAT_OUT = OPEN_X        # 32.45: the channel's outer face is bay 1's own wall (no outer lip, finding T-0061) [derived]
-BAY_SEAT_IN = SEAT_IN        # 27.2: the inner face, as in the stand [derived]
+BAY_SEAT_OUT = OPEN_X        # 32.45: the channel's outer face is bay 1's own wall (no outer lip, finding T-0061) [assumed] (derived)
+BAY_SEAT_IN = SEAT_IN        # 27.2: the inner face, as in the stand [assumed] (derived)
 BAY_RAIL_IN = BAY_SEAT_IN - SEAT_LIP          # 26.0: the rail's inner face
-BAY_STRIP_L = 75.0           # mm each strip: three 25 mm cuts of S-004 [derived] ICD-06 section 1 (T-0208)
+BAY_STRIP_L = 75.0           # mm each strip: three 25 mm cuts of S-004 [assumed] (derived) ICD-06 section 1 (T-0208)
 BAY_STRIP_X = (BAY_SEAT_IN + STRIP_W / 2, BAY_SEAT_OUT - STRIP_W / 2)   # 29.7 to 29.95: where a strip's centre can lie
 BAY_STRIP_DRAWN = STRIP_X_MAX                 # 29.9: the strips are drawn where ICD-06 section 1 puts them
 
