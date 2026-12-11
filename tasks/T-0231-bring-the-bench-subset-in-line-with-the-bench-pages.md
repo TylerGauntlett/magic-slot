@@ -3,7 +3,7 @@ id: T-0231
 title: Bring the order page's bench subset in line with what the bench pages now use
 lane: bom
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -24,12 +24,12 @@ T-0161 and T-0146 (both merged) changed what B-001 and B-002 use. Make the regis
 
 ## Acceptance criteria
 
-- [ ] S-049 and S-050 are in B-002's bench subset and S-010 is dropped from it (or kept as `optional` with the reason); S-043 and S-056 are in B-001 Part C's subset
-- [ ] Rows, each `[verified: url, date]` for price and stock: a surface thermometer (B-002 step 35) or a line under what the builder must own; a USB-C inline meter that shows peak current (B-001 step 20); the stand's polarising film and lens polariser (agree the part with vision's T-0208 if merged, else `[assumed]` and say so)
-- [ ] `python3 lanes/bom/build_bom.py --check` passes; the finding gives the bench subset's lines and total before and after
-- [ ] `python3 lanes/qa/release_checks.py` passes
-- [ ] Every number that matters carries an evidence tag in one of the allowed forms
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] S-049 and S-050 are in B-002's bench subset and S-010 is dropped from it (or kept as `optional` with the reason); S-043 and S-056 are in B-001 Part C's subset
+- [x] Rows, each `[verified: url, date]` for price and stock: a surface thermometer (B-002 step 35) or a line under what the builder must own; a USB-C inline meter that shows peak current (B-001 step 20); the stand's polarising film and lens polariser (agree the part with vision's T-0208 if merged, else `[assumed]` and say so)
+- [x] `python3 lanes/bom/build_bom.py --check` passes; the finding gives the bench subset's lines and total before and after
+- [x] `python3 lanes/qa/release_checks.py` passes
+- [x] Every number that matters carries an evidence tag in one of the allowed forms
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

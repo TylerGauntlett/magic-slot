@@ -3,6 +3,13 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (T-0231, R-20261211-0840-worker-T-0231, 2026-12-11; in review).** The bench subset now matches the
+> bench pages: S-049 and S-050 in for B-002 (S-010 optional, in no bench test), S-043 and S-056 in for B-001 Part C, and
+> two new rows, S-078 polarising film (both strips and the lens, $14.59, Zoro) and S-079 a USB-C power meter (optional,
+> $19.55, Jameco); the thermometer is listed as one you own. **Bench subset 40 lines, $737.37, 19 sellers (was 35,
+> $631.38, 17); needed lines $1,040.10 (was $1,051.01); everything $1,187.66; the machine $993.76 for 57 rows (was
+> $974.72 for 56).** No headline changed. Finding `findings/T-0231.md`.
+
 > **Status note (R-20261210-2348-synth, 2026-12-11).** Merged: T-0204, partly met. **Ten wiring rows added (S-060 to S-069); register 68 rows; O-003 65 lines at 27 sellers; needed lines $1,051.01, everything on the page $1,149.07; the machine $974.72 for 56 priced rows; 12 decided lines unpriced (was 22).** S-058 moved from one Home Depot pack to 30 pieces at Del City; S-051 from 3 to 4; S-035 is bench only. Review confirmed six prices in the CI reader's log and could not check eight read by the session reader alone; S-047 was not re-read; three generated re-read lines are stale (all T-0205). The machine total is past this report's earlier re-approval lines; decision 1 (one order at the order point) stands.
 
 > **Status note (T-0120, 2026-12-09).** **Decision 1 is rewritten: one order, placed by you once, at the order point**
@@ -177,7 +184,7 @@ the table below).
 | --- | --- |
 | Each register row has a price, link and stock note read on its stated date | Read on the seller's page through fetch agents or the `bom-prices` workflow; a price was kept only when it was read in the page (findings T-0022, T-0102) |
 | The CSV and the order page always match the register | `build_bom.py --check` in `.github/workflows/bom.yml` on every change to the register, the order pages or the assembly guide; tests in `lanes/bom/test_build_bom.py` |
-| The totals: machine $893.76, the one order $1,042.16, bench subset $631.38 | `python3 lanes/bom/build_bom.py`, run for this report on 2026-12-09 |
+| The totals: machine $993.76, the one order $1,187.66 (needed $1,040.10), bench subset $737.37 | `python3 lanes/bom/build_bom.py`, run by T-0231 on 2026-12-11 |
 | Zoro has its lines in stock | **Not shown.** Its pages show no stock; the order page lists it under "Re-read before ordering" |
 | The fitting S-012 holds vacuum; the jack S-033 has a 2.5 mm pin | `[assumed]` from the listings; substitutes with stated ratings are in the rows |
 | Shipping of about $220 | `[assumed]`; two sellers' free-shipping lines were read, the rest appear only in the cart |
