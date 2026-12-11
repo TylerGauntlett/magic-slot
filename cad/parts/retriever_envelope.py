@@ -560,6 +560,15 @@ def verify():
             if n == "track pinion" and piece == "cap_base":
                 body, s = body - mesh_band, s - mesh_band
             assert B._common(body, s) < eps, f"{n} hits {tag} between the last column and the hard stop"
+    on_lift = [(n, _span(bx, X_LAST, x_stop, B_MIN, B_MAX)) for n, bx in LIFT.items()]   # MEASURE_WALL at any lift height
+    for lv in range(NZ):
+        bt = b_travel(lv)
+        on_lift += [(n, _span(bx, X_LAST, x_stop, lv * H + B_MIN, bt)) for n, bx in BAND_PARTS.items()]
+        on_lift.append(("head", _span(head_box(*HEAD_Y, bt - HEAD_DROP, bt), X_LAST, x_stop)))
+    for n, bx in on_lift:
+        body = solid(bx)
+        for tag, piece, s in cap:
+            assert B._common(body, s) < eps, f"{n} hits {tag} between the last column and the hard stop"
     mount_far = solid(_shift(CART["track motor mount"], x_stop))
     cap_base = next(s for tag, piece, s in cap if piece == "cap_base")
     assert B._common(Pos(0.01, 0, 0) * mount_far, cap_base) > 1e-4, "at the hard stop the motor's mount does not meet the cap base's stop face"
