@@ -2,14 +2,16 @@
 
 Rewritten by the synthesizer every run. Last update: 2026-12-11, run R-20261211-0846-synth (#305). **Five merges:**
 T-0205 and T-0231 (bom), T-0207 and T-0227 (docs), T-0226 (app). **One sent back:** T-0230 (qa, B-006: wrong pair
-of bases, a strap across the latch). No human input since the last run. In progress when this was written: T-0191
-(cad, #297), T-0229 (sim, #302).
+of bases, a strap across the latch). No human input since the last run. **Arrived in review while this run worked, NOT reviewed by it:** #297 (T-0191, cad), #302 (T-0229, sim), #307
+(T-0232, bom), #308 (T-0230 again, qa: redone from the comment on #303). In progress: #306 (T-0217, cad).
 
 **`sim e2e` IS RED ON `main` since f064774d (last run's merges).** The Klipper replay fails
 `test_a_restarted_firmware_holds_every_move_to_the_starter_until_the_wall_is_counted_again` at three and four
 columns: `CAL_TOUCH` beyond the starter before a count is `E_BAD_PARAMETER` in the twin and `E_UNKNOWN_POCKET
 beyond the starter…` in the firmware (124 of 126 streams). `pytest simulation/e2e` locally does NOT show it; only
-the workflow replays through Klipper. Owner: **T-0264, priority 1** (T-0229, in progress, needs it green too).
+the workflow replays through Klipper. Owner: **T-0264, priority 1**. **#302 (T-0229) shows `sim e2e` green on its head, so it probably clears this: the next
+synthesizer merges `main` into it first (T-0226 changed the service since its checks ran), reads `sim e2e` on that
+head, and merges it before anything else; then trims T-0264 to what is left.**
 Until it is green: a pull request whose only red check is this one, with the same two streams failing and nothing
 changed under `simulation/` or `release/firmware/`, may be merged (C-1120); anything else red is held.
 
@@ -226,15 +228,15 @@ Each line points at where the figures live; read that file, do not copy figures 
 | Lane | Ready |
 | --- | --- |
 | app | **T-0265 (P1)**, T-0241, T-0242, T-0261 |
-| bom | T-0232, T-0236 (amended), **T-0266**, T-0214 |
-| cad | T-0251, T-0217, T-0197. In progress: T-0191. Waiting: T-0252, T-0253 (on T-0251), T-0254 (on T-0253), T-0192 (fable; on T-0251, T-0252), T-0248 (on T-0246) |
+| bom | T-0236 (amended), **T-0266**, T-0214. In review: T-0232 (#307; it and T-0266 both regenerate the order page) |
+| cad | T-0251, T-0197. In review: T-0191 (#297). In progress: T-0217 (#306). Waiting: T-0252, T-0253 (on T-0251), T-0254 (on T-0253), T-0192 (fable; on T-0251, T-0252), T-0248 (on T-0246) |
 | demo | T-0218, T-0222, T-0262. Waiting: T-0171 (on T-0192) |
 | docs | T-0257 (amended), **T-0267**, T-0162 (amended) |
 | elec | T-0240, T-0243 |
 | fw | T-0256, T-0249, T-0213, T-0263. Waiting: T-0260 (on T-0249) |
 | mech | T-0246, T-0247, T-0255, T-0186 |
-| qa | **T-0230 (rework, amended)**, T-0234 (amended), T-0239 |
-| sim | **T-0264 (P1, amended)**, T-0130, T-0196. In progress: T-0229 |
+| qa | T-0234 (amended), T-0239. In review: T-0230 (#308; `main` says `rework` with this run's amendment, the branch says `review`: keep the branch's status when merging, and check the amendment's six points) |
+| sim | **T-0264 (P1, amended)**, T-0130, T-0196. In review: T-0229 (#302) |
 | sys | T-0173, T-0200, T-0220, T-0250 |
 | vision | T-0237, T-0221, T-0238, T-0258 |
 

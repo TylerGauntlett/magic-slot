@@ -11,7 +11,8 @@ Everything else is for you to look at when you like and override if you disagree
    **B-006 (two bases joined, the rack across the seam) was written this run and sent back, so it is not for you
    yet:** it asked you to print two plain bases as "columns 0 and 1", but the machine has only one plain base, so
    one print of about half a kilo and up to 18 hours would have been spare, and one step put a strap across the
-   latch (T-0230, rework; C-1122). No gate (G4, G5) and no lane report is waiting for you.
+   latch (T-0230; C-1122). A corrected page was already back in review when this was written (#308); the next
+   run reads it. No gate (G4, G5) and no lane report is waiting for you.
 2. **The parts lists changed this run** (section 3): **19 lines added, none dropped, none swapped; one line moved
    from needed to optional and two quantities went from 1 to 2.** All needed lines $1,051.01 → **$1,173.82**;
    everything on the page $1,149.07 → **$1,321.38** before shipping and tax; the machine itself $974.72 for 56
@@ -23,8 +24,8 @@ Everything else is for you to look at when you like and override if you disagree
    pocket beyond the two-column starter before the wall is counted, the simulator refuses with one error name
    and the firmware with another. Nothing moves differently; the names differ, and the test is strict about
    that on purpose. Last run merged on local test runs that do not include the firmware replay, which is how it
-   got through. It is the top task in sim's queue (T-0264, priority 1) and the sim task running now (T-0229)
-   has to clear it to finish. This run merged five pull requests that touch nothing the failing test reads.
+   got through. It is the top task in sim's queue (T-0264, priority 1). A sim pull request that arrived while this run
+   worked (T-0229, #302) shows the check green and is the next run's first review. This run merged five pull requests that touch nothing the failing test reads.
    **Gate G2 is not ticked.**
 4. **You will cut metal after all (T-0205, merged; C-1078).** No seller read sells the two track and top rails
    or the lift screw at the drawn lengths, so the parts list has you cut the rails from two 1.5 m bars and trim
@@ -165,8 +166,8 @@ were refreshed for the five lanes this run touched (app, bom, docs, qa, sim).
 | [elec](../lanes/elec/RECORD.md) | 12 of 14 | Proposed. Merged last run: the wiring design's open points (T-0194). Headline 3 changed: soldering at the bench, about 64 joints. Left: the station's lights in the wiring document (T-0240), the bases as drawn and the report's decision text (T-0243). Look first at C-917, C-912, then C-857, C-528 | not yet |
 | [fw](../lanes/fw/RECORD.md) | 19 of 24 | Proposed. **Merged this run: every pocket approached from one side (T-0224).** Next: the install's three review defects (T-0256), the home speed ceiling with mech's figures (T-0249), the Pi OS image run and the install test's start-up race (T-0213), one threshold in the move macro (T-0263). Look first at C-1051 (arrive moving right), C-1052, then C-991, C-947, C-618 and C-622 | not yet |
 | [mech](../lanes/mech/RECORD.md) | 22 of 26 | Proposed. Merged last run: the lift's home switch as its datasheet reads (T-0228). Left: what review found in it and the wall-end leaf (T-0255), the reach mount and bridge (T-0246), the tower standing low and the 0.45 kg in mech's files (T-0247), the base check against the drawn bases (T-0186). Look first at C-1001, C-1003, then C-934, C-955 | not yet |
-| [qa](../lanes/qa/RECORD.md) | 14 of 17 | Proposed. **Sent back this run: the joint bench request B-006 (T-0230): it asked for the wrong pair of bases and one step could break the latch.** Next: B-006 again (first in the queue), the cover loop and the film and meter lines in the bench pages (T-0234), thresholds for the station's bench rows (T-0239). Look first at C-688, C-659, then decision 1: how often the machine may be silently wrong or need you | not yet |
-| [sim](../lanes/sim/RECORD.md) | 24 of 28 | Proposed. Nothing merged this run. **The whole-process test is red on `main`: the simulator and the firmware give different error names before the wall is counted (T-0264, first in the queue).** Running now: the wall count charged as the firmware runs it and the cover loop in the simulator (T-0229). Then the scratch pockets by column (T-0196). Look first at C-1068, C-1065, then C-1015, C-920 | not yet |
+| [qa](../lanes/qa/RECORD.md) | 14 of 17 | Proposed. **Sent back this run: the joint bench request B-006 (T-0230): it asked for the wrong pair of bases and one step could break the latch.** B-006 was redone at once and is back in review (#308). Next: the cover loop and the film and meter lines in the bench pages (T-0234), thresholds for the station's bench rows (T-0239). Look first at C-688, C-659, then decision 1: how often the machine may be silently wrong or need you | not yet |
+| [sim](../lanes/sim/RECORD.md) | 24 of 28 | Proposed. Nothing merged this run. **The whole-process test is red on `main`: the simulator and the firmware give different error names before the wall is counted (T-0264, first in the queue).** In review: the wall count charged as the firmware runs it and the cover loop in the simulator (T-0229), which shows that test green. Then the scratch pockets by column (T-0196). Look first at C-1068, C-1065, then C-1015, C-920 | not yet |
 | [sys](../lanes/sys/RECORD.md) | 14 of 18 | Proposed. Merged last run: every check's trigger audited and held by a new check (T-0199). Next: what review got past that check and which checks are required (T-0250); the architecture's cost figure (about $710) is behind the parts list's $893.76 (T-0200). Look first at C-946, C-514 | not yet |
 | [vision](../lanes/vision/RECORD.md) | 13 of 17 | Proposed. Nothing merged. Next: the card-finding software (T-0237), the index's delivery written into the interface as built (T-0258), a scheduled index refresh behind two gates (T-0238), a camera job that fails when it should (T-0221). Look first at C-875, then C-699, C-696 | not yet |
 
@@ -275,7 +276,7 @@ B-003 and B-005 need calipers; if you have none, they are an optional line of th
 **Not yet: B-006, the joint between two bases.** Written this run and sent back (T-0230): it will ask for two base
 prints you keep (the board base and the plain base, columns 1 and 2), calipers, a 2 mm hex key and a sheet of
 paper, about 2 hours of your time after the prints, nothing bought for its first part. Do not print from the
-draft on the closed pull request.
+draft on the closed pull request; a corrected page is in review (#308).
 
 After you order: **B-001** (recognition) and **B-002** (pick rig, both stages) cite only parts in the priced
 list; the tray magnets are a line now (S-041). **B-001's stand is drawn (T-0061: three prints) and the bench page now describes it (T-0161). It holds the camera, so it is for after you order; three camera dimensions in the
