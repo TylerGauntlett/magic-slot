@@ -3,13 +3,13 @@ id: T-0229
 title: Charge MEASURE_WALL as the firmware runs it, model the cover loop in the twin, and add and remove a column end to end
 lane: sim
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0224]
 needs: none
 outputs: [simulation/twin/, simulation/e2e/, lanes/sim/findings/T-0229.md]
-claimed_by:
+claimed_by: R-20261211-0825-worker-T-0229
 ---
 
 ## Goal
@@ -24,13 +24,13 @@ After T-0169 and T-0170 the firmware and the service count the wall and react to
 
 ## Acceptance criteria
 
-- [ ] The twin's clock charges `MEASURE_WALL` as the macro runs it (runs between windows, 0.5 mm steps, the buffer each); twin and Klipper replay agree within a stated tolerance at 2, 3 and 4 columns
-- [ ] The twin models the cover loop: opening it gives `E_COVER_OPEN` to a new move, lets a running move finish and leaves the machine not homed, as ICD-03 says
-- [ ] `catalog.new_db` writes `pocket.column_no`; ICD-05 3.2's nullable column is proposed to app for tightening
-- [ ] Two end-to-end scenarios at four columns: a column added mid-collection, and a middle column taken off and put back; every filed card is still found
-- [ ] `COVERAGE.md` regenerated; `sim e2e` passes
-- [ ] Every number that matters carries an evidence tag in one of the allowed forms
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] The twin's clock charges `MEASURE_WALL` as the macro runs it (runs between windows, 0.5 mm steps, the buffer each); twin and Klipper replay agree within a stated tolerance at 2, 3 and 4 columns
+- [x] The twin models the cover loop: opening it gives `E_COVER_OPEN` to a new move, lets a running move finish and leaves the machine not homed, as ICD-03 says
+- [x] `catalog.new_db` writes `pocket.column_no`; ICD-05 3.2's nullable column is proposed to app for tightening
+- [x] Two end-to-end scenarios at four columns: a column added mid-collection, and a middle column taken off and put back; every filed card is still found
+- [x] `COVERAGE.md` regenerated; `sim e2e` passes
+- [x] Every number that matters carries an evidence tag in one of the allowed forms
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

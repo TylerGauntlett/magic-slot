@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 import catalog
+import movetime as M
 import params as P
 import twin as T
 from controller import Controller
@@ -156,7 +157,8 @@ def test_measure_wall_reads_the_striker_and_the_formula_counts_it(n, backlash):
     twin = homed(n)
     twin.backlash_mm = backlash
     t = twin.measure_wall()
-    assert t == pytest.approx(216 * n + 6 + backlash)                           # 438, 654, 870 plus the backlash
+    trip = 216 * n + 6 + backlash                                               # 438, 654, 870 plus the backlash
+    assert trip - 1e-6 <= t < trip + 0.5 and (t * 2) == round(t * 2)                   # on the 0.5 mm step grid, at most one step past (T-0229)
     assert P.columns_from_travel(t) == n
     assert (twin.x_mm, twin.y_mm, twin.at) == (0.0, 0.0, None)                  # back in the well
     assert twin.time_by["track"] > 0
@@ -185,7 +187,7 @@ def test_what_per_joint_error_breaks_the_count_at_four_columns(backlash, breaks_
     twin.seams_mm = [breaks - 0.01] * 4
     assert P.columns_from_travel(twin.measure_wall()) == 4
     twin.seams_mm = [breaks + 0.01] * 4
-    with pytest.raises(T.MotionError, match="whole number of columns") as e:      # the firmware's name (T-0169)
+    with pytest.raises(T.MotionError, match="no trip") as e:      # past the last window: the firmware's words (T-0169, T-0229)
         twin.measure_wall()
     assert e.value.code == "E_WALL_COUNT" and twin.wall_travel_mm is None and twin.x_mm == 0.0
     assert breaks > 5 * P.SEAM_TOLERANCE_MM
@@ -275,7 +277,8 @@ def test_a_joints_error_moves_the_x_of_the_pockets_placed_from_the_racks_beyond_
     twin.goto_pocket(2)                                                         # column 0's second pocket: before every joint
     assert twin.xy_error_mm == pytest.approx((0.0, 0.0))
     assert P.columns_from_travel(twin.measure_wall()) == n                      # and the same sum is what MEASURE_WALL reads
-    assert twin.wall_travel_mm == pytest.approx(twin.wall.striker_travel_mm + sum(twin.seams_mm) + twin.backlash_mm, abs=0.006)
+    trip = twin.wall.striker_travel_mm + sum(twin.seams_mm) + twin.backlash_mm
+    assert trip - 1e-6 <= twin.wall_travel_mm < trip + M.WALL_SEARCH.step                  # the first step at or past the trip (T-0229)
 
 
 def test_a_stored_offset_takes_a_joints_error_out_and_a_cal_touch_sees_it():

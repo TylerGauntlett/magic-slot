@@ -3,13 +3,13 @@ id: T-0191
 title: Draw the 82 mm end cap with the rack stub and striker, and the tower base with the jack and no track motor seat
 lane: cad
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0187, T-0190, T-0180]
 needs: none
 outputs: [cad/, demo/cad_positions.json, lanes/cad/findings/T-0191.md]
-claimed_by:
+claimed_by: R-20261211-0757-worker-T-0191
 ---
 
 ## Goal
@@ -26,10 +26,10 @@ Both ends of the wall are drawn as decided. Piece 4 of T-0167's decomposition.
 
 ## Acceptance criteria
 
-- [ ] End cap 82 mm with stub and striker and without rail sockets; tower base without the track motor's seat, with the jack, the fuse holder's place (ADR-0019) and room for the X home channel; in the manifest, each printed part ≤ 250 mm
-- [ ] `python3 cad/build.py`, `pytest cad/tests`, the demo check and the collision sweep pass; `demo/cad_sync.py --check` matches
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] End cap 82 mm with stub and striker and without rail sockets; tower base without the track motor's seat, with the jack, the fuse holder's place (ADR-0019) and room for the X home channel; in the manifest, each printed part ≤ 250 mm
+- [x] `python3 cad/build.py`, `pytest cad/tests`, the demo check and the collision sweep pass; `demo/cad_sync.py --check` matches
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
