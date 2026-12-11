@@ -3,13 +3,13 @@ id: T-0227
 title: Sweep the live documents for pocket ids in the old by-row numbering
 lane: docs
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0177]
 needs: none
 outputs: [docs/interfaces/, docs/decisions/, human/bench/, lanes/qa/thresholds.md, lanes/fw/calibration_sim.py, lanes/docs/findings/T-0227.md]
-claimed_by:
+claimed_by: R-20261211-0815-worker-T-0227
 ---
 
 ## Goal

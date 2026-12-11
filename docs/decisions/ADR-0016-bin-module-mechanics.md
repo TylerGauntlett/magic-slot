@@ -1,6 +1,7 @@
 # ADR-0016: Mechanics of the enclosed bin module: fixed beam, lift tower, track in the base
 
 Status: Proposed
+Note 2026-12-11 (T-0227): the station pockets "19 and 1" are in the old row-by-row numbering; by column (ICD-01 section 2) they are 7 and 1. The decision is unchanged.
 Lanes affected: mech, cad, sim, elec, fw, app, vision, bom, docs
 Tier: **headline** for three things Tyler would see: a slim **lift tower** at the left end and an **end cap** at the
 right, bins **100 mm** tall instead of 90, and a retriever that **releases** a tray instead of pushing it out. The

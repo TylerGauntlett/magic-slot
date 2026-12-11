@@ -51,7 +51,7 @@ WALL_TOP = 40.8                                        # above the bin's undersi
 FLOOR = 3.0                                            # [assumed] ICD-01
 LIP_ABOVE_TOP = MT.LIMITS.plunge - (WALL_TOP - FLOOR)  # lip at travel height above the wall top: 41.3 - 37.8 = 3.5
 CUP_R = 6.5                                            # 13 mm pad [verified via ADR-0002]; the real sealing lip is smaller
-STATION, TRAYS, SCRATCH = 19, (28, 29, 30), (20, 21)   # [assumed] ICD-01 section 3
+STATION, TRAYS, SCRATCH = 7, (10, 11, 12), (8, 9)      # by column [assumed] ICD-01 section 3 (T-0177; were 19, 28-30, 20-21)
 BAY = 1                                                # the camera bay under the station: no floor [assumed] ICD-01 section 3
 X_MAX = X0 + PX * (COLS - 1) + 3.0                     # 652: last pocket column + x_over [derived] machine.cfg, ICD-03 s5
 Y_MAX = 120.0                                          # Y position_max [derived] ICD-03 section 5
@@ -61,16 +61,32 @@ OFFSET_LIMIT = 3.0                                     # SET_POCKET_OFFSET limit
 
 
 def pid(level: int, row: int, col: int) -> int:
-    return level * 2 * COLS + row * COLS + col + 1
+    """Pocket id by column, ICD-01 section 2: 12 x bin column + 6 x level + 3 x row + k + 1, `col` = 3 x bin column + k
+    (T-0227; this model numbered row by row before T-0177)."""
+    bc, k = divmod(col, 3)
+    return 2 * 3 * LEVELS * bc + 2 * 3 * level + 3 * row + k + 1
+
+
+def where(p: int) -> tuple[int, int, int]:
+    """(level, row, pocket column) of pocket id `p`: the inverse of `pid`."""
+    bc, rest = divmod(p - 1, 2 * 3 * LEVELS)
+    level, rest = divmod(rest, 2 * 3)
+    row, k = divmod(rest, 3)
+    return level, row, 3 * bc + k
+
+
+# Pockets in place order (level, row, pocket column), the order this model has always drawn each pocket's errors in:
+# a seed builds the same wall under either numbering, so every figure quoted from it stands (T-0227).
+PLACES = [pid(level, row, col) for level in range(LEVELS) for row in (0, 1) for col in range(COLS)]
 
 
 def nominal(p: int) -> tuple[float, float, int]:
-    level, row, col = (p - 1) // (2 * COLS), ((p - 1) // COLS) % 2, (p - 1) % COLS
+    level, row, col = where(p)
     return X0 + PX * col + 0.0, Y0 + PY * row, level
 
 
 def bin_of(p: int) -> tuple[int, int]:
-    level, col = (p - 1) // (2 * COLS), (p - 1) % COLS
+    level, _, col = where(p)
     return level, col // 3
 
 
@@ -127,7 +143,7 @@ class Machine:
                 self.bins[(level, bc)] = (rng.uniform(-u.shift_mm, u.shift_mm), rng.uniform(-u.shift_mm, u.shift_mm),
                                           math.radians(rng.uniform(-u.turn_deg, u.turn_deg)), sx, sy)
         self.pockets = {}
-        for p in range(1, 2 * COLS * LEVELS + 1):
+        for p in PLACES:
             x, y, _ = nominal(p)
             b = bin_of(p)
             bx, by = bin_centre(b)
@@ -200,7 +216,7 @@ def post_lands(p: int, ax: str, side: int) -> bool:
     """The peel posts stand on the X axis 1 to 3 mm behind the lip (cad, finding T-0060). At an X wall with no pocket
     beyond it (the first column's left-hand wall, the last column's right-hand wall) a post meets the land before the
     lip reaches the lead-in: a wrong reading that looks right, so that wall is never touched."""
-    col = (p - 1) % COLS
+    col = where(p)[2]
     return ax == "x" and ((side < 0 and col == 0) or (side > 0 and col == COLS - 1))
 
 
