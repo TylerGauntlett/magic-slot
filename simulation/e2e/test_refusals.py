@@ -16,8 +16,10 @@ Which refusals a healthy service meets, and which only a wrong command can produ
 * **Only from a wrong command** (a service bug, or a calibration job's mistake): `E_UNKNOWN_POCKET`,
   `E_BAD_PARAMETER`, `E_NOT_AT_POCKET`, `E_HEAD_DOWN`, `E_CARD_HELD`. The harness sends each through the service's
   own `motion.Link`, as a job with that bug would, so the stream holds exactly what Moonraker would have been sent.
-* **Not reachable in the twin**: `E_REACH_LIMIT` and `E_COVER_OPEN` (`twin.FIRMWARE_ONLY_ERRORS` says why). They run
-  only in `simulation/klipper/refuse.gcode` and `test_macros.py`.
+* **Met when a person opens a cover**: `E_COVER_OPEN` (T-0229: the twin has the cover loop; the replay opens Klipper's
+  with `_SIM_BUTTON`). Every motor command refuses it first; after the loop closes, `E_NOT_HOMED` until `HOME`.
+* **Not reachable in the twin**: `E_REACH_LIMIT` (`twin.FIRMWARE_ONLY_ERRORS` says why). It runs only in
+  `simulation/klipper/refuse.gcode` and `test_macros.py`.
 
 Every number here is from the `[assumed]` twin (`simulation/twin/params.py`); nothing is measured on a machine.
 """
@@ -201,6 +203,33 @@ def test_a_restarted_firmware_holds_every_move_to_the_starter_until_the_wall_is_
 
 
 # ---- the carried-card travel rule (T-0195 amendment, from T-0122's review) ------------------------------------------
+
+def test_an_open_cover_refuses_every_motor_command_first_and_the_service_homes_and_counts_after(columns):
+    """A person lifts a lid while the head is over a pocket (T-0229; ICD-03 section 1 "The cover loop"). Every command
+    that moves a motor is refused `E_COVER_OPEN` before anything else, the head stays, the lights still answer. The lid
+    goes back: `E_NOT_HOMED` until the service's `cover_closed` homes and counts the wall again; filing carries on. The
+    replay opens and closes Klipper's own loop at the same points, so machine.cfg refuses each the same way."""
+    world = filed_world(columns, 34, QUIET, cards=as_full_as_the_mvp(10, columns))
+    link, twin = world.m.twin, world.twin
+    pocket = max((p for p in world.storage if world.m._count(p)), key=lambda p: twin.pockets[p].xyz[0])
+    link.goto_pocket(pocket)
+    twin.open_cover()
+    world.m.cover_opened()
+    before = where(twin)
+    for name, args in (("home", ()), ("park", ()), ("goto_pocket", (pocket,)), ("goto_station", ()), ("touch", ()),
+                       ("lift", ()), ("cal_touch", (pocket, 0.0, 0.0)), ("tray_release", (world.m.output,)),
+                       ("measure_wall", ())):
+        assert refused(getattr(link, name), *args) == "E_COVER_OPEN", name
+    assert where(twin) == before and twin.wall_columns == 0
+    link.lights(True)
+    link.lights(False)
+    twin.close_cover()
+    assert refused(link.goto_pocket, pocket) == "E_NOT_HOMED"
+    world.m.cover_closed()
+    assert world.m.state == "IDLE" and world.m.wall_known and twin.wall_columns == columns and twin.x_mm == 0.0
+    assert "_SIM_BUTTON BUTTON=cover_loop STATE=1" in world.stream.text()
+    carry_on(world, 4, 340)
+
 
 def test_a_carried_card_never_crosses_the_track_forward_of_the_line(columns):
     """ADR-0016 Amendment 1: with the pump on, the track and the lift move only with the cup at or behind
