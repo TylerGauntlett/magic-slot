@@ -3,13 +3,13 @@ id: T-0234
 title: Add the cover loop to the bench test and correct the lift speed on the pick-rig page
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [human/bench/B-001-recognition-bench.md, human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, simulation/e2e/, lanes/qa/findings/T-0234.md]
-claimed_by:
+claimed_by: R-20261211-0947-worker-T-0234
 ---
 
 ## Goal
