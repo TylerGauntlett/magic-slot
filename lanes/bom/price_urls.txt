@@ -48,3 +48,4 @@ wire28-pololu https://www.pololu.com/product/2610 (?i)(\$\s?\d|stock|price|feet|
 shrink-ada344 https://www.adafruit.com/products/344 (?i)(\$\s?\d|stock|diameter|pieces)
 shrink-ada4559 https://www.adafruit.com/product/4559 (?i)(\$\s?\d|stock|diameter|pieces)
 magnet-apex https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets (?i)(\$\s?\d|stock|pack|quantity)
+reed-lcsc https://www.lcsc.com/product-detail/C17300566.html (?i)(\$\s?\d|stock|price|min|multiple)
