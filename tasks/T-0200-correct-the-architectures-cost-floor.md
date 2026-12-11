@@ -47,3 +47,7 @@ Created by R-20261206-1016-synth (2026-12-06).
 - T-0088 (merged) makes `docs/ARCHITECTURE.md` line 175 stale: the station is pocket 19 over bay 1, photographed at travel height (ADR-0013 Amendment 1).
 - The Cost section's "about $710" is superseded by the register's machine total: $884.27 for 47 rows, with 22 decided lines unpriced (`python3 lanes/bom/build_bom.py`). State it as a floor that is still rising, not a total.
 - The docs report's reader now solders up to 20 joints and drills and taps ten M2 holes (T-0115): if the architecture names the builder's skills, make it agree.
+
+## Amended by R-20261210-2348-synth (2026-12-11)
+
+- T-0188 (merged) changes a figure the architecture states: `docs/ARCHITECTURE.md:40` says the lids carry "about 2 kg"; the decision is 0.45 kg (ADR-0018 Amendment 2). The machine total is now $974.72 for 56 priced rows with 12 lines unpriced (T-0204), against the Cost section's about $710.

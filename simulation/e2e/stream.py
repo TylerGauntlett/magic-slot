@@ -25,13 +25,14 @@ A stream is plain G-code with two kinds of extra line, both from `config/sim-rep
   mains and no clock, so these put the firmware's state where the twin says the machine went: the cup's switch tripped
   at this height; the probe failed (frame left shifted); homing failed (motors off); power was cut or the firmware
   shut down and restarted (outputs off, state forgotten, motors off); the idle timeout fired. Each is the state
-  machine.cfg's own code leaves in that case, written as the variables and `M84` it would leave.
+  machine.cfg's own code leaves in that case, written as the variables and `M84` it would leave. `CAL_TOUCH` (T-0216)
+  ends in machine.cfg's own `TOUCH`, so it is followed by `_SIM_TRIP` or `_SIM_PROBE_ERROR` exactly as `TOUCH` is.
 
 A command the twin answered without checking it (a failure queued with `fail_next`, which the twin acts out before its
 own refusals; any command while the firmware is shut down) is written as a comment, `; not sent: …`: Klipper would
 have checked it, the twin did not, so there is nothing to compare. Two injected failures are the exception: a probe
 error on TOUCH and a homing error on HOME (T-0195) happen after every refusal has passed (HOME has none), so the
-command is sent and `_SIM_PROBE_ERROR` or `_SIM_HOME_FAILED` follows it.
+command is sent and `_SIM_PROBE_ERROR` or `_SIM_HOME_FAILED` follows it. The same holds for a probe error on CAL_TOUCH.
 """
 from __future__ import annotations
 
@@ -39,6 +40,7 @@ import inspect
 from pathlib import Path
 
 from twin import (COMMANDS, HOME_MESSAGES, PROBE_MESSAGES, FirmwareShutdown, KlipperError, MotionError)
+from twin import PROBE_COMMANDS as PROBES   # TOUCH and CAL_TOUCH: each is followed by _SIM_TRIP or _SIM_PROBE_ERROR
 
 HEADER = "; Card Catalog end-to-end command stream (T-0175). Replay: simulation/klipper/replay.py"
 
@@ -65,6 +67,10 @@ def gcode(name: str, bound: inspect.BoundArguments) -> str:
         return f"LIGHTS ON={1 if a['on'] else 0}"
     if name == "set_pocket_offset":
         return f"SET_POCKET_OFFSET POCKET={int(a['pocket_id'])} DX={_num(a['dx'])} DY={_num(a['dy'])}"
+    if name == "cal_touch":                       # T-0216: calibration's touch (ICD-03 sections 1 and 6)
+        return f"CAL_TOUCH POCKET={int(a['pocket_id'])} DX={_num(a['dx'])} DY={_num(a['dy'])}"
+    if name == "set_level_offset":
+        return f"SET_LEVEL_OFFSET LEVEL={int(a['level'])} DZ={_num(a['dz'])}"
     raise ValueError(f"no G-code for {name}")
 
 
@@ -131,7 +137,7 @@ class Recorder:
             self._events()
             return out
         self.lines += [f"_SIM_STEP N={n} TWIN=ok", line]
-        if name == "touch":
+        if name in PROBES:                          # CAL_TOUCH ends in machine.cfg's own TOUCH (T-0216)
             self.lines.append(f"_SIM_TRIP Z={_num(twin.z_mm)} TOUCH_Z={_num(twin.last_probe_z)}")
         self._events()
         return out
@@ -139,7 +145,7 @@ class Recorder:
     def _answer(self, n: int, name: str, line: str, err: BaseException, injected: bool, was_ready: bool) -> None:
         """Write a command the twin did not carry out, and the shim for the state it left."""
         msg = str(getattr(err, "message", None) or err)
-        probe = name == "touch" and isinstance(err, KlipperError) and msg in PROBE_MESSAGES
+        probe = name in PROBES and isinstance(err, KlipperError) and msg in PROBE_MESSAGES
         home = name == "home" and isinstance(err, KlipperError) and msg in HOME_MESSAGES
         if not was_ready or isinstance(err, FirmwareShutdown) or (injected and not (probe or home)):
             self.lines.append(f"; not sent: {line} ; the twin answered without checking it: {msg}")

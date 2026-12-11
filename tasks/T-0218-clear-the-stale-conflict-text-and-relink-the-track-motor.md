@@ -51,3 +51,8 @@ Created by R-20261209-1540-synth from the review of T-0134 (#236).
 ## Amended by R-20261210-1827-synth (2026-12-10)
 
 - T-0183 (merged) added four parts with no label in `demo/blueprint.json`: `bin_base_pi`, `bin_base_board`, `bin_board_tray`, `bin_shell_cam`. Label them. `demo/build.py --check` reports one misfit, `cart-plate` (Y by 0.95 mm): say in the finding whose it is.
+
+## Amended by R-20261210-2348-synth (2026-12-11)
+
+- From T-0204 (merged): five drawn wires in `demo/components.json` still name S-035 (22 AWG, now bench only). Point them at S-066, S-067 (18 AWG red and black) and S-068 (24 AWG) by what each wire is in ICD-02 section 8; ten new rows were added to the page's exclusions and need no shape.
+- From T-0206 (merged): the guide's render list changed: A-1.1 and A-1.2 are new content, A-1.4 is gone, A-6.1's reason changed.

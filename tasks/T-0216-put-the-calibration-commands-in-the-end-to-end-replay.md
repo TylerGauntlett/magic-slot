@@ -3,13 +3,13 @@ id: T-0216
 title: Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper
 lane: sim
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/e2e/, simulation/twin/test_calibration.py, simulation/twin/calibrate.py, lanes/sim/findings/T-0216.md]
-claimed_by:
+claimed_by: R-20261210-2342-worker-T-0216
 ---
 
 ## Goal
@@ -25,13 +25,13 @@ T-0131 gave the twin both calibration commands and a calibration job, but `simul
 
 ## Acceptance criteria
 
-- [ ] `stream.py` writes `CAL_TOUCH` and `SET_LEVEL_OFFSET`; one scenario runs `calibrate.Job` on a twin built with errors and Klipper accepts every command of it in `sim e2e`; `COVERAGE.md` shows both commands covered
-- [ ] The sweep in `test_calibration.py` includes `calibration_sim.py`'s harder magnitudes and its shift ±3.5 case. Review measured 0.66 mm at touch sd 0.100 and 0.55 mm at give ±1.2 `[computed from assumed]`: either the method holds 0.5 mm there, or the test pins the magnitude at which it stops holding and the finding says so to `fw` (T-0210) and `qa`
-- [ ] The 0.5 mm bar is asserted before, or independently of, the station's 1.0 mm assert (`:233`), so a mutation trips the bar itself; the share of walls allowed to stop (`:240`, half) is justified or lowered; the bin-fit judgment call has a test that fails when the fit is removed
-- [ ] `coverage.py:247` and `COVERAGE.md:101` call `POST /stop` "Stop now", not "(emergency stop)" (ADR-0025); `coverage.py:248` no longer says a contract test comes from T-0150 (it is T-0219's)
-- [ ] Twin, end-to-end and service suites pass; the default twin is unchanged
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `stream.py` writes `CAL_TOUCH` and `SET_LEVEL_OFFSET`; one scenario runs `calibrate.Job` on a twin built with errors and Klipper accepts every command of it in `sim e2e`; `COVERAGE.md` shows both commands covered
+- [x] The sweep in `test_calibration.py` includes `calibration_sim.py`'s harder magnitudes and its shift ±3.5 case. Review measured 0.66 mm at touch sd 0.100 and 0.55 mm at give ±1.2 `[computed from assumed]`: either the method holds 0.5 mm there, or the test pins the magnitude at which it stops holding and the finding says so to `fw` (T-0210) and `qa`
+- [x] The 0.5 mm bar is asserted before, or independently of, the station's 1.0 mm assert (`:233`), so a mutation trips the bar itself; the share of walls allowed to stop (`:240`, half) is justified or lowered; the bin-fit judgment call has a test that fails when the fit is removed
+- [x] `coverage.py:247` and `COVERAGE.md:101` call `POST /stop` "Stop now", not "(emergency stop)" (ADR-0025); `coverage.py:248` no longer says a contract test comes from T-0150 (it is T-0219's)
+- [x] Twin, end-to-end and service suites pass; the default twin is unchanged
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

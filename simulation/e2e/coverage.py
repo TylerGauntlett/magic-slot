@@ -256,8 +256,8 @@ def icd_rows() -> dict[str, tuple[str, list]]:
     for n in twin_mod.COMMANDS:
         note = {"tray_release": "going away (ADR-0016 Amendment 4, T-0165)",
                 "park": "the twin's own idle-timeout park is not counted",
-                "cal_touch": "the service has no calibration job yet; in the replay and sweep: T-0216",
-                "set_level_offset": "the service has no calibration job yet; in the replay and sweep: T-0216"}.get(n, "")
+                "cal_touch": "sent by `simulation/twin/calibrate.Job` through the service's link (the service's own job is T-0226)",
+                "set_level_offset": "sent by `simulation/twin/calibrate.Job` through the service's link (the service's own job is T-0226)"}.get(n, "")
         r3.append((f"`{n.upper()}` carried out", cmd(n), note))
     r3 += [("`TOUCH SAMPLES=n` carried out", any_of("param:TOUCH:SAMPLES"), "refused only (`SAMPLES=0`); the service never sends it (`pickplace._read_touch`); TH-H2's 0.030 to 0.050 mm band needs it"),
            ("`TOUCH EXPECT=z` carried out", any_of("param:TOUCH:EXPECT"), "refused only (above the head); the service never sends it (`pickplace._read_touch`, T-0137)")]
@@ -285,7 +285,7 @@ def icd_rows() -> dict[str, tuple[str, list]]:
            ("Status read `_CC.wall_columns` (`wall_columns`, T-0235)", any_of("read:wall_columns"),
             "the twin does not serve it yet: `motion._twin_wall_columns` reads it from the twin's events (finding T-0235)")]
     rows["ICD-03 motion"] = ("Commands, parameters, errors, rules; the commands also go through real Klipper in T-0175's replay.", r3)
-    rows["ICD-04 service API"] = ("Not driven through HTTP, by design (finding T-0154: ICD-04 is held by its own contract test, T-0150). "
+    rows["ICD-04 service API"] = ("Not driven through HTTP, by design (finding T-0154: ICD-04 is held by its own contract test, T-0219). "
                                   "Each row is the service function an endpoint would call.", [
         ("`POST /jobs` intake → `Machine.intake`", any_of("api:intake"), ""),
         ("`POST /jobs` retrieve → `Machine.retrieve`", any_of("api:retrieve"), ""),
@@ -293,9 +293,10 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("`POST /attention` jam → `Machine.jam_cleared`", any_of("api:jam_cleared"), ""),
         ("`POST /attention` loose card → `Machine.loose_resolved`", any_of("api:loose_resolved"), ""),
         ("`POST /attention` fault → `Machine.fault_cleared`", any_of("api:fault_cleared"), ""),
-        ("`POST /jobs` calibrate → `SET_POCKET_OFFSET`", cmd("set_pocket_offset"), "the service has no calibration job; the harness sends it through the service's link"),
-        ("`POST /stop` (emergency stop) → `Machine.stop`", any_of("api:stop"), unit_tests("emergency_stop")),
-        ("`GET /status`, `/events`, `/cards`, `/decks`, `/review`, `/pockets`, exports", lambda f: set(), "T-0150 (contract test)"),
+        ("`POST /jobs` calibrate → `CAL_TOUCH`, `SET_LEVEL_OFFSET`, `SET_POCKET_OFFSET`", lambda f: cmd("cal_touch")(f) & cmd("set_level_offset")(f) & cmd("set_pocket_offset")(f),
+         "the service has no calibration job (T-0226); `World.calibrate` runs `simulation/twin/calibrate.Job` through the service's link"),
+        ("`POST /stop` (Stop now, ADR-0025) → `Machine.stop`", any_of("api:stop"), unit_tests("emergency_stop")),
+        ("`GET /status`, `/events`, `/cards`, `/decks`, `/review`, `/pockets`, exports", lambda f: set(), "ICD-04's contract test (T-0219)"),
     ])
     app_writes = {"checkout": "the app writes it when a person takes the retrieved tray (3.5); no service function yet",
                   "remove": "a write-off a person makes in the app; no service function"}

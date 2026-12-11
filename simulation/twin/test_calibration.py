@@ -196,25 +196,42 @@ def test_a_built_wall_moves_its_pockets_and_its_floors():
 
 # calibration_sim.py's sweeps (main(), section 2), each one unknown pushed and the rest at ASSUMED. Two more: the cup as
 # cad draws it (lip 10.4 mm) and the trays seated off their bins (TH-Y1), which ICD-03 section 6 g leaves to the job.
+# T-0216 adds the rest of calibration_sim's magnitudes (review of #235: the sweep held each unknown at its first one).
+# Every row here holds the bar; the two where it stops holding are pinned in `LIMITS` below.
 BASE = replace(B.ASSUMED, tray_mm=0.0)
 SWEEPS = {
     "assumed": (BASE, 0.030),
     "touch sd 0.050 (TH-H2 fail line)": (BASE, 0.050),
+    "touch sd 0.060": (BASE, 0.060),
+    "touch sd 0.070": (BASE, 0.070),
     "bellows give unequal +-0.3": (replace(BASE, give_diff_mm=0.3), 0.030),
+    "bellows give unequal +-0.6": (replace(BASE, give_diff_mm=0.6), 0.030),
+    "bellows give unequal +-0.9": (replace(BASE, give_diff_mm=0.9), 0.030),
+    "bellows give 0 to 0.6": (replace(BASE, give_mm=(0.0, 0.6)), 0.030),
     "lip radius 4.0 to 6.5": (replace(BASE, lip_r=(4.0, 6.5)), 0.030),
     "the drawn cup, lip 5.2": (replace(BASE, lip_r=(P.CUP_LIP_RADIUS_MM, P.CUP_LIP_RADIUS_MM)), 0.030),
     "wall tops sd 0.8 (sagging shelf)": (replace(BASE, top_sd=0.8), 0.030),
     "slope angle sd 5 deg": (replace(BASE, angle_sd_deg=5.0), 0.030),
     "pocket print error sd 0.15": (replace(BASE, pocket_sd=0.15), 0.030),
+    "bin shift +-2.0": (replace(BASE, shift_mm=2.0), 0.030),
+    "bin shift +-3.5 (past the limit)": (replace(BASE, shift_mm=3.5), 0.030),
+    "bin turn +-0.5 deg": (replace(BASE, turn_deg=0.5), 0.030),
     "bin turn +-1.0 deg": (replace(BASE, turn_deg=1.0), 0.030),
     "print scale +-0.5 %": (replace(BASE, scale=0.005), 0.030),
     "trays seated +-0.7 (TH-Y1)": (B.ASSUMED, 0.030),
 }
-SEEDS = {"assumed": range(24)}
+# Walls a case is run on. More where most walls stop, so that at least MIN_FINISHED are judged against the bar.
+SEEDS = {"assumed": range(24), "bin shift +-3.5 (past the limit)": range(48), "bin turn +-1.0 deg": range(24)}
+MIN_FINISHED = 4       # [assumed] the bar is judged on at least this many finished walls in every case
+NEAR_MM = 0.3          # a stop names a touched pocket truly within this of the limit: its own reading's error (max 0.30
+                       # at the assumed unknowns, finding T-0131) can carry it past
+NEAR_STATION_MM = 1.0  # the station is fitted, never touched: its own bar (below) is 1.0 mm, so a stop naming it is the
+                       # method working when it truly sits within that of the limit
 
 
-def calibrated(errors, noise, seed):
-    t = twin(errors, seed=seed, noise=noise)
+def calibrated(errors, noise, seed, columns=3, seams=0.0):
+    t = twin(errors, seed=seed, noise=noise, wall=P.Wall(columns))
+    t.seams_mm = [seams] * columns
     try:
         rec = C.calibrate(t)
     except C.CalibrationStopped as e:
@@ -222,26 +239,84 @@ def calibrated(errors, noise, seed):
     return t, rec, None
 
 
+def true_offset(t, p):
+    """Ground truth: where pocket `p` really is against its drawing, with what the joints the pinion crossed add."""
+    mx, my = t.misplaced.get(p, (0.0, 0.0))
+    return mx + t.seam_shift_mm(C.drawn_x(t, p)), my
+
+
+def judge(errors, noise, seeds, columns=3, seams=0.0):
+    """Run the job on each seed's wall. The 0.5 mm bar is asserted on each finished wall FIRST, before anything else
+    (review of #235: a mutation used to trip the station's 1.0 mm assert before the bar). Every stop must name a
+    pocket that truly sits at the +-3.0 mm SET_POCKET_OFFSET can store, or within NEAR_MM of it (NEAR_STATION_MM for
+    the station): a stop is then the method working (section 6 b step 5), not a share of walls allowed to fail.
+    Returns (worst over the finished walls, the seeds it stopped on, finished)."""
+    worst, stops, finished = 0.0, [], 0
+    for seed in seeds:
+        t, rec, stop = calibrated(errors, noise, seed, columns, seams)
+        station = t.layout.station[0]
+        if stop:
+            near = NEAR_STATION_MM if stop.pocket_id == station else NEAR_MM
+            true = true_offset(t, stop.pocket_id)
+            assert max(map(abs, true)) > P.MAX_POCKET_OFFSET_MM - near, f"seed {seed}: stopped on {stop} with the pocket really at {true}"
+            stops.append(seed)
+            continue
+        e = C.errors(t, rec)
+        w = max(v for p, v in e.items() if p != station)
+        assert w <= WORST_MM, f"seed {seed}: worst pocket {w:.3f} mm from its true centre"
+        assert e[station] < 1.0, "the station is fitted, not touched; its view needs far less (ICD-03 section 6)"
+        worst, finished = max(worst, w), finished + 1
+    return worst, stops, finished
+
+
 @pytest.mark.parametrize("case", SWEEPS)
 def test_the_section_6_method_finds_every_pocket_within_half_a_millimetre(case):
     errors, noise = SWEEPS[case]
-    worst, stops = 0.0, []
-    for seed in SEEDS.get(case, range(8)):
-        t, rec, stop = calibrated(errors, noise, seed)
-        if stop:
-            stops.append((seed, stop))
-            continue
-        e = C.errors(t, rec)
-        station = t.layout.station[0]
-        worst = max(worst, max(v for p, v in e.items() if p != station))
-        assert e[station] < 1.0, "the station is fitted, not touched; its view needs far less (ICD-03 section 6)"
-    for seed, stop in stops:   # a stop is the method working (section 6 b step 5) only where a pocket really is past the
-        t = twin(errors, seed=seed, noise=noise)                         # +-3.0 mm SET_POCKET_OFFSET can store
-        true = t.misplaced[stop.pocket_id]
-        assert max(map(abs, true)) > P.MAX_POCKET_OFFSET_MM - 0.3, f"seed {seed}: stopped on {stop} with the pocket really at {true}"
-    runs = len(SEEDS.get(case, range(8)))
-    assert len(stops) <= runs // 2, f"{case}: the job stopped on {len(stops)} of {runs} walls"
-    assert worst <= WORST_MM, f"{case}: worst pocket {worst:.3f} mm from its true centre"
+    worst, stops, finished = judge(errors, noise, SEEDS.get(case, range(16)))
+    assert finished >= MIN_FINISHED, f"{case}: only {finished} walls finished ({len(stops)} stopped): the bar is judged on too few"
+
+
+# Where the bar stops holding (review of #235 measured 0.66 mm at touch sd 0.100 and 0.55 at give +-1.2). Over 48
+# walls each: the last magnitude that holds 0.5 mm and the first that does not [computed from assumed].
+LIMITS = {
+    "touch sd": ((BASE, 0.070), (BASE, 0.080)),
+    "bellows give unequal": ((replace(BASE, give_diff_mm=0.9), 0.030), (replace(BASE, give_diff_mm=1.2), 0.030)),
+}
+
+
+@pytest.mark.parametrize("unknown", LIMITS)
+def test_the_magnitude_at_which_the_bar_stops_holding_is_pinned(unknown):
+    """Touch sd: holds at 0.070 mm (TH-H2's fail line is 0.050), fails at 0.080 (worst 0.55 mm, 2 of 45 finished walls
+    over the bar). Unequal give: holds at +-0.9 mm, fails at +-1.2 (worst 0.55, 3 of 47). Both told to fw (T-0210) and
+    qa in finding T-0216. If the method improves, move the pair."""
+    (good, good_noise), (bad, bad_noise) = LIMITS[unknown]
+    worst, _, finished = judge(good, good_noise, range(48))
+    assert worst <= WORST_MM and finished >= 40
+    over = 0
+    for seed in range(48):
+        t, rec, stop = calibrated(bad, bad_noise, seed)
+        if rec is not None:
+            e = C.errors(t, rec)
+            over += max(v for p, v in e.items() if p != t.layout.station[0]) > WORST_MM
+    assert over >= 1, f"{unknown}: the bar held on all 48 walls at the magnitude pinned as its limit"
+
+
+# T-0177's amendment: every joint off the same way, at each width, on walls built at the assumed errors. The stop
+# counts (of 24 walls) are pinned: a stop is a pocket truly past +-3.0 mm once the joints are added, so they grow
+# with the joints and the width [computed from assumed]. T-0177 measured 0 / 0 / 1, 0 / 2 / 2-3, 5-10 / 12 / 18 with
+# the affine fit; the joint-aware fit (T-0216) stops on as many, and where it finishes it holds the bar (worst 0.36 mm
+# against the affine fit's 0.49 at +-0.45, over 48 walls a case).
+JOINT_STOPS = {   # (columns, joint mm) -> walls of 24 the job stops on
+    (2, 0.0): 0, (2, 0.15): 0, (2, -0.15): 0, (2, 0.45): 8, (2, -0.45): 4,
+    (3, 0.0): 0, (3, 0.15): 3, (3, -0.15): 2, (3, 0.45): 12, (3, -0.45): 10,
+    (4, 0.0): 1, (4, 0.15): 3, (4, -0.15): 2, (4, 0.45): 18, (4, -0.45): 18,
+}
+
+
+@pytest.mark.parametrize("columns, seam", JOINT_STOPS)
+def test_joints_on_built_walls_hold_the_bar_and_stop_where_a_pocket_is_past_the_limit(columns, seam):
+    worst, stops, finished = judge(BASE, 0.030, range(24), columns, seam)
+    assert len(stops) == JOINT_STOPS[(columns, seam)], f"{columns} columns, joints {seam}: stopped on {len(stops)} of 24"
 
 
 def test_after_calibration_the_firmware_goes_to_the_true_centres_at_the_true_heights():
@@ -260,29 +335,42 @@ def test_after_calibration_the_firmware_goes_to_the_true_centres_at_the_true_hei
 
 @pytest.mark.parametrize("columns", (2, 3, 4))
 @pytest.mark.parametrize("sign", (-1, 1))
-def test_the_job_takes_the_joints_errors_into_the_offsets_to_within_two_thirds_of_one(columns, sign):
-    """T-0177: every joint at the seam tolerance (0.45 mm, all the same way) on a wall otherwise as drawn. The cup stops
-    short by the joints the pinion has crossed (`Twin.seam_shift_mm`), and the job, which knows nothing of joints,
-    finds it as pocket offsets: after it the firmware goes to every pocket within 0.30 mm, two thirds of one joint's
-    error (0.225, half of it, at three and four columns; 0.29 at two, where the last column's third pocket has no
-    right-hand wall in reach). Not less than half, because the joint is crossed between a bin's second and third
-    pocket columns (inside the second pocket's own walls) and one fit per bin spreads that step over the bin. The
-    offsets it stores add up along the wall: the whole of ADR-0027's joints at four columns is 1.8 of the 3.0 mm
-    `SET_POCKET_OFFSET` takes, before any print error."""
+def test_the_job_takes_each_joints_step_into_the_offsets(columns, sign):
+    """T-0177, T-0216: every joint at the seam tolerance (0.45 mm, all the same way) on a wall otherwise as drawn. The
+    cup stops short by the joints the pinion has crossed (`Twin.seam_shift_mm`). The job knows from the drawing alone
+    (`params.rack_under_pinion`) which rack each of its readings and each pocket's centre is on: the second pocket of
+    a column is read from its left-hand wall, its right-hand wall is a reading of the joint, and each bin's fit takes
+    the joint as a step. After it the firmware goes to every pocket, and the station, within 0.01 mm. With the affine
+    fit of T-0131 the worst was 0.225 to 0.29 mm, two thirds of a joint, and the station was wrong by a whole joint
+    once its bin's second pocket stopped giving a midpoint. The offsets add up along the wall: the whole of ADR-0027's
+    joints at four columns is 1.8 of the 3.0 mm `SET_POCKET_OFFSET` takes, before any print error."""
     seam = sign * P.SEAM_TOLERANCE_MM
     t = twin(wall=P.Wall(columns))
     t.seams_mm = [seam] * columns
     rec = C.calibrate(t)
     e = C.errors(t, rec)
-    station = t.layout.station[0]
-    worst = max(v for p, v in e.items() if p != station)
-    assert abs(seam) / 2 - 0.01 <= worst <= abs(seam) * 2 / 3 < WORST_MM
+    assert max(e.values()) <= 0.01, {p: round(v, 3) for p, v in e.items() if v > 0.01}
     for p in t.pockets:
         t.goto_pocket(p)
-        assert math.hypot(*t.xy_error_mm) <= worst + 0.001               # place_error 0: what is left is the calibration's
+        assert math.hypot(*t.xy_error_mm) <= 0.01                         # place_error 0: what is left is the calibration's
     last = t.wall.pocket_id(3 * columns - 1, 0, 0)                       # the last column's third pocket: every joint behind it
-    assert t.offsets[last][0] == pytest.approx(columns * seam, abs=worst)
+    assert t.offsets[last][0] == pytest.approx(columns * seam, abs=0.01)
     assert P.COLUMNS_MAX * P.SEAM_TOLERANCE_MM == pytest.approx(1.8) and 1.8 < P.MAX_POCKET_OFFSET_MM
+
+
+def test_a_four_column_wall_as_drawn_first_stops_at_joints_of_three_quarters_of_a_millimetre():
+    """T-0177's question: the joint error at which a four-column wall first stops. On a wall otherwise as drawn, every
+    joint the same way: 0.75 mm, a quarter of SET_POCKET_OFFSET's 3.0 (the last pocket is behind four joints), 1.67
+    times ADR-0027's 0.45 tolerance. Any bin placement error comes off that margin (on built walls, JOINT_STOPS)."""
+    for seam in (0.74, -0.74):
+        t = twin(wall=P.Wall(4))
+        t.seams_mm = [seam] * 4
+        C.calibrate(t)
+    for seam in (0.76, -0.76):
+        t = twin(wall=P.Wall(4))
+        t.seams_mm = [seam] * 4
+        with pytest.raises(C.CalibrationStopped):
+            C.calibrate(t)
 
 
 def test_a_fitted_offset_past_the_limit_stops_the_job_by_name():
@@ -300,6 +388,34 @@ def test_the_method_needs_the_bin_fit_and_the_lead_ins():
     t = twin(BASE, seed=1)
     worst = max(math.hypot(*m) for p, m in t.misplaced.items() if p in t.pockets)
     assert worst > 1.0
+
+
+def test_every_pocket_of_a_fitted_bin_takes_the_fit_not_its_own_reading():
+    """T-0131's judgment call: in a bin with three or more measured pockets, each stores the bin's fit, not its own
+    reading (its Y rests on one wall and carries that wall's give, which the fit over six pockets averages out). Fails
+    if the fit is removed: the stored offsets must be the fit's, and over the same walls the fit must do better than
+    the pockets' own readings would have (worst pocket, summed over 16 walls with unequal give +-0.6)."""
+    errors = replace(BASE, give_diff_mm=0.6)
+    fitted_total, own_total = 0.0, 0.0
+    for seed in range(16):
+        t = twin(errors, seed=seed, noise=0.030)
+        job = C.Job(t)
+        try:
+            rec = job.run()
+        except C.CalibrationStopped:
+            continue
+        trays = set(t.layout.trays)
+        for b, ids in job.bins().items():
+            own = {p: rec.measured[p] for p in ids if p not in trays}
+            if len(own) >= 3:
+                fit = C.fit_bin(t, own, job.far)
+                for p in own:
+                    assert rec.offsets[p] == pytest.approx(fit(p)), f"pocket {p} stores {rec.offsets[p]}, not its bin's fit"
+        station = t.layout.station[0]
+        fitted_total += max(v for p, v in C.errors(t, rec).items() if p != station)
+        own_rec = replace(rec, offsets={p: rec.measured[p] for p in rec.measured})
+        own_total += max(C.errors(t, own_rec).values())
+    assert fitted_total < own_total, (fitted_total, own_total)
 
 
 # ---- the head-shape rule (acceptance criterion 3) ---------------------------------------------------------------
