@@ -172,7 +172,7 @@ def test_the_travel_rule_check_fails_a_path_that_breaks_the_rule(columns, monkey
     forgot the rule would move), the same retrieval carries a card across the track forward of the line, and the check
     fails. Only the path's corners change; the clock is the planner's as before."""
     real = M.travel_path
-    monkeypatch.setattr(M, "travel_path", lambda a, b, carrying=False: real(a, b, carrying=False))
+    monkeypatch.setattr(M, "travel_path", lambda a, b, carrying=False, **kw: real(a, b, carrying=False, **kw))
     world = filed_world(columns, 34, QUIET, cards=as_full_as_the_mvp(150, columns))
     deep = max(world.storage, key=world.m._count)
     bottom = world.m.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position", (deep,)).fetchone()[0]

@@ -263,7 +263,11 @@ class Twin:
                                                              # the pinion beyond it: the striker, and every pocket placed from a later
                                                              # rack (`seam_shift_mm`; tests set it; ADR-0027 section 2 and Amendment 1)
         self.backlash_mm = P.RACK_BACKLASH_MM                # ground truth: the rack's backlash as built (tests set it within
-                                                             # P.RACK_BACKLASH_RANGE_MM); read by MEASURE_WALL only, see `measure_wall`
+                                                             # P.RACK_BACKLASH_RANGE_MM); read by MEASURE_WALL (`measure_wall`) and by
+                                                             # an arrival made moving left (`backlash_lag_mm`, T-0224)
+        self.x_dir = -1                   # ground truth: the direction of the track's last move (+1 right, -1 left; homing ends left)
+        self.arrive_over_mm = M.LIMITS.arrive_over   # the firmware's one-sided arrival (machine.cfg `arrive_over`, T-0224);
+                                                     # 0 makes the paths of before T-0224, for the tests that show what it buys
         self.detached: list[dict] = []    # ground truth: columns taken off, with their cards (`remove_column`)
         self.wall_travel_mm: float | None = None   # what the last MEASURE_WALL read; None before one, or when nothing tripped
         self.state = "ready"              # Moonraker's /printer/info state (ICD-03 section 2): "ready" or "shutdown" (T-0100)
@@ -500,6 +504,7 @@ class Twin:
         self._charge("home", M.home_s(self.x_mm, self.y_mm, self.depth_mm, P.BLOCKS_HIGH - 1 - self.level))
         self.y_mm, self.depth_mm = 0.0, 0.0
         self.down, self.at, self.at_station, self.homed, self._on_mouth = False, None, False, True, False
+        self.x_dir = -1                                # the track homes into the well moving left
         self.over_pocket, self.probe_locked, self.cal_down = False, False, False
         self.x_mm, self.level = 0.0, P.BLOCKS_HIGH - 1
 
@@ -518,6 +523,15 @@ class Twin:
         or on the first column's first two pockets; joint j from column j's third pocket on (T-0177)."""
         return sum(self.seams_mm[:P.rack_under_pinion(x_mm)])
 
+    def backlash_lag_mm(self) -> float:
+        """Ground truth: how far right of where a rightward arrival would put it the cart stands, because its last track
+        move was to the left and the pinion turned through the rack's backlash before the cart followed. Every
+        calibration (CAL_TOUCH) and MEASURE_WALL meet the rack moving right, so a rightward arrival is the reference and
+        its constant share of the backlash is in the stored offsets; with one-sided arrival (T-0224) every pocket is
+        reached moving right and this is 0. It is `backlash_mm` only when `arrive_over_mm` is 0 and the pocket was left
+        of the cart."""
+        return self.backlash_mm if self.x_dir < 0 else 0.0
+
     def goto_pocket(self, pocket_id: int) -> None:
         """Travel to the travel height above a pocket's calibrated centre (nominal plus its SET_POCKET_OFFSET), by
         way of the well when the pocket is on another level."""
@@ -531,8 +545,9 @@ class Twin:
         self.at, self.at_station, self.over_pocket = pocket_id, False, True
         e = self.params.place_error_mm
         mx, my = self.misplaced.get(pocket_id, (0.0, 0.0))     # the pocket really is here; the head went to nominal + offset,
-        short = self.seam_shift_mm(pocket.xyz[0] + dx)         # less what the joints under the pinion's path took (T-0177)
-        self.xy_error_mm = (self.rng.uniform(-e, e) + dx - mx - short, self.rng.uniform(-e, e) + dy - my)
+        short = self.seam_shift_mm(pocket.xyz[0] + dx)         # less what the joints under the pinion's path took (T-0177),
+        lag = self.backlash_lag_mm()                           # plus the backlash if it came moving left (none since T-0224)
+        self.xy_error_mm = (self.rng.uniform(-e, e) + dx - mx - short + lag, self.rng.uniform(-e, e) + dy - my)
 
     def goto_station(self) -> None:
         """Hold the cup over the photo station at the picture height (ADR-0013). The station is the grid position
@@ -619,7 +634,8 @@ class Twin:
             return self._probe_failed(TRIGGERED_PRIOR)
         mx, my = self.misplaced.get(pocket_id, (0.0, 0.0))
         inside = pocket.mouth_mm if pocket.lodged else len(pocket.stack) * P.CARD_THICKNESS_MM
-        height, _ = self.built.surface(pocket_id, x - self.seam_shift_mm(x) - (nx + mx), y - (ny + my), pocket.floor_mm + inside)
+        x_true = x - self.seam_shift_mm(x) + self.backlash_lag_mm()
+        height, _ = self.built.surface(pocket_id, x_true - (nx + mx), y - (ny + my), pocket.floor_mm + inside)
         hit = round(P.travel_z(pocket.level) - P.LIFT_REACH_ABOVE_LEVEL_MM + height - P.POCKET_FLOOR_MM + self._bin_dz(pocket), 6)
         trips = fault != NO_TRIGGER and not self._draw("no_trigger")
         if trips and hit > start - 1e-9:                 # pressed already where the probe starts
@@ -686,6 +702,7 @@ class Twin:
         limit = P.Wall(P.COLUMNS_MAX).striker_travel_mm + P.WALL_SEARCH_MARGIN_MM
         run = truth if truth is not None and truth <= limit else limit
         self._charge("track", M.move_s(dx=run, feed=lim.homing_speed_x) + M.move_s(dx=run))   # out slowly, back at speed
+        self.x_dir = -1                                           # back to the well: the last track move is to the left
         self.events.append(("measure_wall", None, ()))
         self.wall_travel_mm = round(truth, 2) if run == truth else None   # 0.02 mm a microstep on the rack (ADR-0027 section 1)
         try:
@@ -1001,9 +1018,12 @@ class Twin:
             self._charge("lift", M.lift_s(self.depth_mm))
             self.down, self.cal_down, self.depth_mm, self._on_mouth = False, False, 0.0, False
         here = (self.x_mm, self.y_mm, self.level)
-        self.path = M.travel_path(here, to, carrying=self.pump)
-        for kind, seconds in M.travel_segments(here, to, carrying=self.pump):
+        self.path = M.travel_path(here, to, carrying=self.pump, over=self.arrive_over_mm)
+        for kind, seconds in M.travel_segments(here, to, carrying=self.pump, over=self.arrive_over_mm):
             self._charge(kind, seconds)
+        for (x0, _, _), (x1, _, _) in zip(self.path, self.path[1:]):
+            if x1 != x0:
+                self.x_dir = 1 if x1 > x0 else -1
         if self.pump:
             for (x0, y0, l0), (x1, y1, l1) in zip(self.path, self.path[1:]):
                 if x1 != x0 or l1 != l0:
