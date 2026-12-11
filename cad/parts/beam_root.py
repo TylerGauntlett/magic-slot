@@ -73,8 +73,9 @@ PLATE_BOLTS = [(-12.0, -20.0), (20.0, -20.0)]   # (x, z) 2 x M3 through the bloc
 TIP_PIN_L = 10.0       # mm tip idler's pin: from the idler's underside to 0.88 under the flat's top [assumed: size not looked up]
 CORNER_PIN_L = 16.0    # mm corner pins: 8 mm in the idler, 8 into the boss [assumed: size not looked up]
 PIN_D = f623zz.BORE    # 3.0
-RAIL_SCREW_L = 5.0     # mm M2 into the flat from the rail's counterbores: the T-0164 review found M2 x 6 stands ~0.6 mm
-                       # above the flat, where the tube lies. Head at the counterbore's floor (mgn7.CBORE_H [assumed])
+RAIL_SCREW_L = 5.0     # mm M2 into the flat from the rail's counterbores: the catalogue's M2 x 6 (mgn7.RAIL_BOLT) stands 0.62 mm
+                       # above the flat, where the tube lies. Head on the counterbore's floor, 2.3 deep [verified: mgn7.CBORE_H]
+M2_HEAD_D, M2_HEAD_H = 3.8, 2.0   # mm ISO 4762 M2 socket head [assumed] standard sizes, as pick_head.py
 SHAFT_TOP = MOT_FACE + 20.0   # b + 8: the NEMA 11's 20 mm shaft [verified via nema11.py]
 
 _C = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -285,6 +286,12 @@ def check(eps=0.01):
     assert m2_top < UNDER_FLAT + FLAT_T, "the rail's screws stand above the flat"
     out["m2_screw_tip_below_flat_top_mm"] = round(UNDER_FLAT + FLAT_T - m2_top, 3)
     out["m2x6_would_stand_above_flat_mm"] = round(m2_top + 1.0 - (UNDER_FLAT + FLAT_T), 3)
+    thread_in_flat = m2_top - UNDER_FLAT
+    assert thread_in_flat >= 1.5, "an M2 rail screw has under 1.5 mm of thread in the flat"
+    out["m2_thread_in_flat_mm"] = round(thread_in_flat, 3)
+    # its head sinks in the counterbore, under the rail's top face (which faces down, toward the carriage's channel)
+    assert M2_HEAD_D < mgn7.CBORE_D and M2_HEAD_H <= mgn7.CBORE_H - 0.2, "the rail screws' heads stand out of their counterbores"
+    out["m2_head_below_rail_face_mm"] = round(mgn7.CBORE_H - M2_HEAD_H, 2)
     # 6. pins: the tip's ends inside the idler and the flat; the corner's 8 mm in its boss
     assert TIP_PIN_L <= UNDER_FLAT + FLAT_T - IDL_Z0 and TIP_PIN_L >= UNDER_FLAT + 0.5 - IDL_Z0, "the tip pin does not sit in the flat"
     # 7. the plate: under the band by at least Amendment 3's 2 mm, and the inner corner idler's boss over it

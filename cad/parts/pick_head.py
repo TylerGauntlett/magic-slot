@@ -42,7 +42,7 @@ for _p in (_HERE, _HERE.parent):                     # cad/parts, and cad/ for t
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 import retriever_envelope as R   # noqa: E402  the head's envelope, the section check (R.S)
-from bought import d2f, s016     # noqa: E402  the switch and the spring as bought (ADR-0026)
+from bought import d2f, mgn7, s016   # noqa: E402  the switch, the carriage and the spring as bought (ADR-0026)
 
 S = R.S
 
@@ -77,9 +77,10 @@ M2_CLEAR, M2_HEAD_D, M2_HEAD_H = 2.4, 3.8, 2.0   # mm ISO 4762 M2 [assumed] stan
 M2_NUT_AF, M2_NUT_T = 4.0, 1.6                   # mm ISO 4032 M2 nut [assumed]
 M3_CLEAR, M3_HEAD_D = 3.4, 5.5                   # mm [assumed]
 M3_NUT_AF, M3_NUT_POCKET = 5.6, 2.0              # mm thin nut pocket (finding T-0136, C-220) [assumed]
-CAR_HOLES = [(RAIL_X + sx * 6.0, sy * 6.5) for sx in (-1, 1) for sy in (-1, 1)]
-# ^ the carriage's four M2 holes, 12 across x by 13 along y round its centre [assumed]: HIWIN's MGN7H drawing as usually
-#   read (B = 12, C = 13); ADR-0016 Amendment 3 writes "M2 holes at 15 mm", which neither figure is. T-0168 confirms.
+CAR_HOLES = [(RAIL_X + sx * mgn7.CAR_B / 2, sy * mgn7.CAR_C / 2) for sx in (-1, 1) for sy in (-1, 1)]
+# ^ the carriage's four M2 holes, B 12 across x by C 13 along y round its centre, M2 x 2.5 deep [verified: mgn7.CAT p. 88,
+#   2026-12-11] (T-0202). ADR-0016 Amendment 3's "M2 holes at 15 mm" is the rail's pitch, not the carriage's.
+CAR_SCREW_L = 5.0    # mm M2 x 5 up through the 3 mm plate: 2.0 mm into the carriage's 2.5 of thread. M2 x 6 (T-0060) bottomed out
 
 # --- B-002 "Head geometry" (all [assumed] there; the range is what cad may use) --------------------------------------
 TRAVEL = 4.0         # mm total plunger travel, to the hard stop      range 4 to 6: the fitting under b caps it (above)
@@ -141,7 +142,7 @@ CLAMP_SLOT = 1.0                       # mm: the strand pressed in teeth first [
 WIRE_HOLE = (-12.0, 17.5, 3.0)         # wire exit through the plate beside the switch's lugs, outside the carriage
 PLA_G_CM3 = 1.24                       # g/cm3 solid PLA [assumed]; a print with infill weighs less
 MU_RAMP = 0.3                          # PLA on the stainless lever [assumed]
-HARDWARE_G = 1.0 + 0.3 + 3 * 0.35 + 2 * 1.3 + 4 * 0.3   # switch, spring, 3 M2 + nuts, 2 M3 x 16 + nuts, 4 M2 into the carriage [assumed] g
+HARDWARE_G = 1.0 + 0.3 + 3 * 0.35 + 2 * 1.3 + 4 * 0.3   # switch, spring, 3 M2 + nuts, 2 M3 x 16 + nuts, 4 M2 x 5 into the carriage [assumed] g
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -529,6 +530,11 @@ def verify():
     head_g = printed_g + CUP_G + FIT_G + HARDWARE_G
     out.update(head_g_printed_solid=round(printed_g, 1), head_g_with_bought=round(head_g, 1))
     assert head_g + S.RG_BLOCK_KG * 1000 <= S.HEAD_KG * 1000, "heavier than section_check.py's HEAD_KG"
+    # 8. the carriage screws (T-0202): they bite in the carriage's thread and stop short of its end, from the catalogue
+    into = CAR_SCREW_L - (HEAD_DROP - CAGE_TOP)
+    assert 1.5 <= into <= mgn7.CAR_THREAD_L - 0.3, f"an M2 x {CAR_SCREW_L:g} goes {into:.2f} mm into the carriage's {mgn7.CAR_THREAD_L} of thread"
+    assert all(abs(abs(x - RAIL_X) - mgn7.CAR_B / 2) < 1e-9 and abs(abs(y) - mgn7.CAR_C / 2) < 1e-9 for x, y in CAR_HOLES)
+    out.update(carriage_screw_into_thread_mm=round(into, 2), carriage_thread_left_mm=round(mgn7.CAR_THREAD_L - into, 2))
     return out
 
 
