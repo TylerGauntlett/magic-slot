@@ -1,7 +1,7 @@
 """The photo station as B-001's card stand (P-001), drawn to the machine's station (T-0061; ADR-0006, ADR-0013 Amendment 1).
 
 ADR-0013 Amendment 1 (T-0088) settled the station: the card is photographed held at travel height over the floorless
-position 19, with the camera in bay 1 directly below, its lens face at Z 30.0, 112.8 mm under the card; the lights are
+position 7 (19 in the old by-row numbering), with the camera in bay 1 directly below, its lens face at Z 30.0, 112.8 mm under the card; the lights are
 two 5 mm strips centred at most 29.9 mm either side of the axis, below bay 1's wall top, behind crossed polarisers;
 ADR-0006's strips 60 mm out and 40 mm under the card are the fallback (a two-pocket station). This stand reproduces
 that arrangement so the bench measures what the machine has, and keeps the fallback so B-001 can test both.
@@ -9,15 +9,15 @@ that arrangement so the bench measures what the machine has, and keeps the fallb
 Three printed pieces:
 
 - `photo_station`: the box, matte black, open-topped. Its underside is bay 1's underside, so every height below is
-  the machine's own Z (ICD-01 section 2, cad's bin frame). In it: the camera on four bosses 15.5 mm tall (lens face
-  Z 30.0); the machine's strip seats, two channels centred 29.8 to 29.9 mm either side of the axis with the strip
+  the machine's own Z (ICD-01 section 2, cad's bin frame). In it: the camera on four bosses 18.45 mm tall (lens face
+  Z 30.0); the machine's strip seats, two channels centring a strip 29.7 to 29.9 mm either side of the axis with the strip
   face at Z 32.0 (110.8 mm under the card) and room above the strip for a diffuser and polarising film; the
   fallback's two ledges, 60 mm out, strip face 40 mm under the card; the camera cable out through a slot in the floor,
   as in the machine (ADR-0013 Amendment 1, "Cable route").
 - `photo_station_frame`: the machine's card rest, mid-grey. A plate on the box's wall tops and, hanging from it, a
-  sleeve that is position 19's mouth: the 64.9 x 90.3 mm throat from Z 100 up to Z 136.5, the 2.5 mm lead-in to the
+  sleeve that is position 7's mouth: the 64.9 x 90.3 mm throat from Z 100 up to Z 136.5, the 2.5 mm lead-in to the
   wall top at Z 140.8, and above it the card face down at travel height, Z 142.8, on four small corner tabs. Seen
-  from the lens, the card is surrounded by what surrounds it in the machine (T-0108: 19's walls mid-grey).
+  from the lens, the card is surrounded by what surrounds it in the machine (T-0108: position 7's walls mid-grey).
 - `photo_station_frame_wide`: the fallback's card rest, for the two-pocket station: a plate with a window wide
   enough for the 60 mm strips' light, the card on two end ledges at the same Z 142.8.
 
@@ -37,6 +37,9 @@ for _p in (_HERE, _HERE.parent.parent):
         sys.path.insert(0, str(_p))
 
 import pocket_study as _pocket  # noqa: E402  the pocket's mouth, one source (T-0057)
+if str(_HERE.parent) not in sys.path:
+    sys.path.append(str(_HERE.parent))   # cad/ last, so its build.py never shadows another (see bin_shell._d2f)
+from bought import camera_module3 as _CM  # noqa: E402  the camera as the maker draws it (T-0217)
 from simulation.twin import params as _P  # noqa: E402  level pitch, wall top, card clearance
 
 # --- where the machine holds the card and the camera (ADR-0013 Amendment 1) ------------------------------------------
@@ -47,7 +50,7 @@ LENS_TO_CARD = CARD_Z - LENS_Z               # 112.8 [derived]; ADR-0006's 110 i
 BAY_WALL_TOP = _P.POCKET_WALL_TOP_MM         # 40.8 bay 1's wall top: everything of the station stays below it
 CLEAR_NEED = 125.0                           # mm clear, dark height below the card face [derived] ADR-0006
 
-# --- the pocket mouth the camera looks through (position 19, from pocket_study) -------------------------------------
+# --- the pocket mouth the camera looks through (position 7, from pocket_study) -------------------------------------
 OPEN_X, OPEN_Y = _pocket.POCKET_W / 2, _pocket.POCKET_L / 2       # 32.45, 45.15 half-opening [derived] T-0057
 LEAD_IN = _pocket.LEAD_IN                    # 2.5 a side [assumed] T-0057
 THROAT_Z = LEVEL1_Z + _pocket.THROAT_Z       # 136.48 foot of the lead-in
@@ -59,24 +62,24 @@ CARD = (63.5, 88.9)          # mm card, x by y: the larger published size [verif
 CARD_CORNER_R = 3.18         # mm card corner radius, 1/8 in [assumed]
 SKEW = 5.0                   # mm ADR-0006's allowance for a card off centre, used by the fallback's glare rule
 
-# --- the camera: Camera Module 3, standard lens ---------------------------------------------------------------------
-CAM_BOARD = (24.0, 25.0)     # mm board, x by y [verified: https://cdn.sparkfun.com/assets/c/b/3/a/1/Camera_Module_3_Product_Brief.pdf, 2026-12-06] "25 x 24 x 11.5mm"
-                             # the 25 mm edge, which carries the cable socket [assumed], runs along y (below)
-CAM_H = 11.5                 # mm board back to lens face [verified: same brief]
-CAM_HOLES = (12.5, 21.0)     # mm hole spacing, x by y [assumed]: the brief says only "the same as for Camera Module 2"
-CAM_HOLE_D = 2.2             # mm "ø2.2" on the brief's drawing, unlabelled [verified, weak]
-LENS_OFFSET = (0.0, 0.0)     # mm lens axis from the board centre [assumed]; B-001 records it
+# --- the camera: Camera Module 3, standard lens (cad/bought/camera_module3.py, read from the maker's drawing) ------------
+CAM_BOARD = (_CM.BOARD_X, _CM.BOARD_Y)       # 23.862 x 25.0 mm board, x by y [verified in camera_module3.py: RP-008153]
+                             # the 25 mm edge carries the cable's socket and runs along y, like the sensor's long side
+CAM_H = _CM.DEPTH            # 8.55 mm board back to lens face [derived in camera_module3.py from RP-008153: 11.3 - 2.75];
+                             # T-0061 took the brief's 11.5, which is the depth over the socket on the board's back
+CAM_HOLES = _CM.HOLES        # 12.5 x 21.0 mm hole spacing, x by y [verified in camera_module3.py: RP-008153]
+CAM_HOLE_D = _CM.HOLE_D      # 2.2 mm [verified in camera_module3.py: RP-008153]
+LENS_OFFSET = _CM.LENS_OFFSET   # (6.15, 0) lens axis from the hole pattern's centre, toward the socket's edge
+                             # [verified in camera_module3.py: RP-008153, 14.4 from the far edge, rows at 2.0 and 14.5]
+CAM_EDGE_X = _CM.EDGE_X      # 9.462: the socket's edge of the board, +x of the lens axis
 FLOOR_T = 3.0                # mm floor: bay 1's floor top is Z 3.0 (ICD-01 section 2)
-STANDOFF = LENS_Z - CAM_H - FLOOR_T          # 15.5 bosses: the board's back at Z 18.5 [derived] T-0088
+STANDOFF = LENS_Z - CAM_H - FLOOR_T          # 18.45 bosses: the board's back at Z 21.45, the socket's back at 18.7 [derived]
 BOSS_D, PILOT_D = 5.0, 1.8   # mm boss, and its pilot for an M2 self-tapping screw [assumed]
-# Cable exit: the socket is taken to be on the edge parallel to the sensor's long side, so with the sensor's long side
-# along y the cable leaves toward +x [assumed: recalled (a Pi camera gives a landscape picture with its cable at the
-# bottom); not stated in text in the brief or the Camera Module 3 documentation page, read 2026-12-09]. A second
-# slot on -y takes the cable if that is wrong: see CABLE_SLOT_ALT.
+# Cable exit: the socket stands on the board's back along the 25 mm edge 9.462 mm from the lens axis (RP-008153's side
+# view), so with the sensor's long side along y the cable leaves toward +x. T-0061's spare -y slot is dropped.
 CABLE_W = 16.0               # mm camera flat cable width [verified in elec T-0142]
 CABLE_SLOT = (4.0, 20.0)     # mm floor slot, x by y, beside the board's +x edge
-CABLE_SLOT_X = CAM_BOARD[0] / 2 + 2.0        # 14.0 its near edge
-CABLE_SLOT_ALT = (20.0, 4.0)                 # the same slot beside the board's -y edge, in case the socket is there
+CABLE_SLOT_X = CAM_EDGE_X + 2.0              # 11.46 its near edge
 GROOVE_T = 1.5               # mm the cable's groove under the floor, out to the box's side, so the box stands flat
 
 # --- the machine's lights (ADR-0013 Amendment 1): seats that do not depend on T-0208's strip length ------------------
@@ -175,14 +178,16 @@ def checks():
         ("strip width, mm (S-004: 5)", STRIP_W, STRIP_W == 5.0),
         ("machine seat: strip centre pushed out, mm from axis (<= 29.9)", SEAT_OUT - STRIP_W / 2,
          SEAT_OUT - STRIP_W / 2 <= STRIP_X_MAX + 1e-9),
-        ("machine seat: strip centre pushed in, mm from axis", SEAT_IN + STRIP_W / 2, SEAT_IN + STRIP_W / 2 > 0),
-        ("machine seat: strip fits its channel, mm to spare", (SEAT_OUT - SEAT_IN) - STRIP_W, SEAT_OUT - SEAT_IN > STRIP_W),
+        ("machine seat: strip centre pushed in, mm from axis (finding T-0061: 29.7)", SEAT_IN + STRIP_W / 2,
+         abs(SEAT_IN + STRIP_W / 2 - 29.7) < 1e-9),
+        ("machine seat: strip's play in its channel, mm (finding T-0061: 0.2)", (SEAT_OUT - SEAT_IN) - STRIP_W,
+         abs((SEAT_OUT - SEAT_IN) - STRIP_W - 0.2) < 1e-9),
         ("machine seat: strip face under the card, mm (110.8)", CARD_Z - STRIP_FACE_Z, abs(CARD_Z - STRIP_FACE_Z - 110.8) < 1e-9),
-        ("machine seat: room left for film over strip and diffuser, mm", SEAT_DEPTH - STRIP_T - DIFFUSER_T - FILM_T,
-         SEAT_DEPTH - STRIP_T - DIFFUSER_T - FILM_T > 0),
+        ("machine seat: room left for film over strip and diffuser, mm (finding T-0061: 0.7)", SEAT_DEPTH - STRIP_T - DIFFUSER_T - FILM_T,
+         abs(SEAT_DEPTH - STRIP_T - DIFFUSER_T - FILM_T - 0.7) < 1e-9),
         ("machine seat: lip top below bay 1's wall top (40.8), mm to spare", BAY_WALL_TOP - (SEAT_FLOOR_Z + SEAT_DEPTH),
          SEAT_FLOOR_Z + SEAT_DEPTH < BAY_WALL_TOP),
-        ("machine seat: channel inside 19's opening (32.45), mm to spare", OPEN_X - SEAT_OUT, SEAT_OUT <= OPEN_X),
+        ("machine seat: channel inside position 7's opening (32.45), mm to spare", OPEN_X - SEAT_OUT, SEAT_OUT <= OPEN_X),
         ("machine seat: inner lip outside the view cone at its top, mm to spare",
          (SEAT_IN - SEAT_LIP) - cone_half(SEAT_FLOOR_Z + SEAT_DEPTH, VIEW[0] / 2),
          SEAT_IN - SEAT_LIP > cone_half(SEAT_FLOOR_Z + SEAT_DEPTH, VIEW[0] / 2)),
@@ -196,15 +201,15 @@ def checks():
          (fb_in - FB_LIP_T) - cone_half(FB_LEDGE_TOP + FB_LIP, VIEW[0] / 2),
          fb_in - FB_LIP_T > cone_half(FB_LEDGE_TOP + FB_LIP, VIEW[0] / 2)),
         ("fallback: light width across both ledges, mm (>= 125: 2 x 60 + a 5 mm strip)", INNER_X, INNER_X >= 125.0),
-        ("card may sit off centre across before the throat hides an edge, mm (T-0088: 2.6)", ax, ax > 0),
-        ("card may sit off centre along before the throat hides an edge, mm (T-0088: 3.4)", ay, ay > 0),
+        ("card may sit off centre across before the throat hides an edge, mm (finding T-0061: 2.63)", ax, round(ax, 2) == 2.63),
+        ("card may sit off centre along before the throat hides an edge, mm (finding T-0061: 3.38)", ay, round(ay, 2) == 3.38),
         ("card recess holds the card within that, across, mm", CARD_FIT, CARD_FIT < ax),
         ("card face hidden by each corner tab, mm2", tab_hidden_mm2(), tab_hidden_mm2() < 10.0),
         ("box end walls outside the view at the wall top, mm to spare", INNER_Y / 2 - cone_half(WALL_TOP, VIEW[1] / 2),
          INNER_Y / 2 > cone_half(WALL_TOP, VIEW[1] / 2)),
         ("camera cable slot clear of the board and of the seats' rail, mm",
-         min(CABLE_SLOT_X - CAM_BOARD[0] / 2, SEAT_IN - SEAT_LIP - CABLE_SLOT_X - CABLE_SLOT[0]),
-         CABLE_SLOT_X > CAM_BOARD[0] / 2 and CABLE_SLOT_X + CABLE_SLOT[0] < SEAT_IN - SEAT_LIP),
+         min(CABLE_SLOT_X - CAM_EDGE_X, SEAT_IN - SEAT_LIP - CABLE_SLOT_X - CABLE_SLOT[0]),
+         CABLE_SLOT_X > CAM_EDGE_X and CABLE_SLOT_X + CABLE_SLOT[0] < SEAT_IN - SEAT_LIP),
         ("camera cable slot longer than the cable is wide, mm to spare", CABLE_SLOT[1] - CABLE_W, CABLE_SLOT[1] > CABLE_W),
     ]
     bad = [r for r in rows if not r[2]]
@@ -214,6 +219,7 @@ def checks():
     assert abs(LENS_Z - 30.0) < 1e-9 and abs(LENS_TO_CARD - 112.8) < 1e-9
     assert SEAT_OUT - STRIP_W / 2 <= 29.9 + 1e-9 and abs(CARD_Z - STRIP_FACE_Z - 110.8) < 1e-9 and STRIP_W == 5.0
     assert abs(FB_OFFSET - 60.0) < 1e-9 and abs(CARD_Z - FB_FACE_Z - 40.0) < 1e-9
+    bay_checks()                 # the same station built into the machine (T-0217)
     return rows
 
 
@@ -253,15 +259,11 @@ def shroud():
     for x, y in cam_holes():
         b += Pos(x, y, FLOOR_T - 0.01) * Cylinder(BOSS_D / 2, STANDOFF + 0.01, align=(_C, _C, _MIN))
         b -= Pos(x, y, FLOOR_T - 1.0) * Cylinder(PILOT_D / 2, STANDOFF + 1.01, align=(_C, _C, _MIN))
-    # camera cable: down through the floor beside the board (+x, or -y if the socket is on that edge), then out to
+    # camera cable: down through the floor beside the board's +x edge (its socket's edge, RP-008153), then out to
     # the box's side in a groove under the floor, so the box stands flat on the bench
     sx, sy = CABLE_SLOT
     b -= box(CABLE_SLOT_X, CABLE_SLOT_X + sx, -sy / 2, sy / 2, -1, FLOOR_T + 1)
     b -= box(CABLE_SLOT_X, ox + 1, -sy / 2, sy / 2, -1, GROOVE_T)
-    ax_, ay_ = CABLE_SLOT_ALT
-    y_alt = -(CAM_BOARD[1] / 2 + 2.0)
-    b -= box(-ax_ / 2, ax_ / 2, y_alt - ay_, y_alt, -1, FLOOR_T + 1)
-    b -= box(-ax_ / 2, ax_ / 2, -oy - 1, y_alt, -1, GROOVE_T)
     # strip leads out through the -y wall: the machine's pair low, beside the seats; the fallback's above its ledges
     for x, z in ((SEAT_OUT - STRIP_W / 2, FLOOR_T + LEAD_HOLE / 2 + 2.0), (FB_OFFSET, FB_LEDGE_TOP + LEAD_HOLE / 2 + 0.5)):
         for s in (-1, 1):
@@ -288,7 +290,7 @@ def _print_pose(p):
 
 
 def frame(in_place=False):
-    """The machine's card rest: plate, position 19's mouth as a sleeve, the card on four corner tabs at Z 142.8."""
+    """The machine's card rest: plate, position 7's mouth as a sleeve, the card on four corner tabs at Z 142.8."""
     gx, gy = OPEN_X + LEAD_IN, OPEN_Y + LEAD_IN                 # the mouth at the wall top: 34.95 x 47.65
     rx, ry = CARD[0] / 2 + CARD_FIT, CARD[1] / 2 + CARD_FIT     # the card's recess
     p = _plate(rx, ry)
@@ -330,17 +332,17 @@ def frame_wide(in_place=False):
 def machine_match():
     """The stand against ADR-0013 Amendment 1, row by row: (what, stand, machine)."""
     return [
-        ("lens face", f"Z {FLOOR_T + STANDOFF + CAM_H:.1f} on {STANDOFF:.1f} mm bosses", "Z 30.0, bosses 15.5 mm on bay 1's floor"),
+        ("lens face", f"Z {FLOOR_T + STANDOFF + CAM_H:.1f} on {STANDOFF:.2f} mm bosses", f"Z 30.0, bosses {STANDOFF:.2f} mm on bay 1's floor"),
         ("card face", f"Z {CARD_Z:.1f}, face down on four corner tabs", "Z 142.8, held by the cup at travel height"),
-        ("round the card", f"19's mouth: throat {2 * OPEN_X:.1f} x {2 * OPEN_Y:.1f} from Z {LEVEL1_Z:.0f} to {THROAT_Z:.2f}, "
+        ("round the card", f"position 7's mouth: throat {2 * OPEN_X:.1f} x {2 * OPEN_Y:.1f} from Z {LEVEL1_Z:.0f} to {THROAT_Z:.2f}, "
                            f"lead-in to Z {MOUTH_Z:.2f}", "the same, plus the pick head above and beside the card"),
         ("lights", f"channels {SEAT_IN:.1f} to {SEAT_OUT:.1f} mm out, strip face Z {STRIP_FACE_Z:.1f}, "
                    f"{SEAT_DEPTH - STRIP_T - DIFFUSER_T - FILM_T:.1f} mm spare over strip, diffuser, film",
          "strips centred at most 29.9 mm out, below Z 40.8"),
-        ("camera cable", "down through the floor beside the board's +x edge (or -y), out under the floor",
-         "down through bay 1's floor in front of y 128"),
+        ("camera cable", "down through the floor beside the board's +x edge, out under the floor",
+         "down through bay 1's floor beside the board, forward in a groove under it, into the base in front of y 128"),
         ("fallback lights", f"ledges {FB_OFFSET:.0f} mm out, strip face Z {FB_FACE_Z:.1f}, with frame_wide",
-         "two-pocket station (19 and 20 floorless)"),
+         "two-pocket station (7 and 8 floorless)"),
     ]
 
 
@@ -356,12 +358,19 @@ BAY_STRIP_X = (BAY_SEAT_IN + STRIP_W / 2, BAY_SEAT_OUT - STRIP_W / 2)   # 29.7 t
 BAY_STRIP_DRAWN = STRIP_X_MAX                 # 29.9: the strips are drawn where ICD-06 section 1 puts them
 
 
-def bay_furniture(cx, cy):
+BAY_GROOVE_X = (6.0, 26.0)   # mm from the lens axis: the cable's groove under bay 1's floor, 20 wide for the 16 mm cable lying flat
+BAY_GROOVE_T = 1.5           # mm deep: 1.5 mm of floor left over it [assumed]
+
+
+def bay_furniture(cx, cy, groove_to_y):
     """What bay 1 gains, in the bin frame, for the pocket centred at (cx, cy): (adds, cuts).
 
     Adds: two seat rails along the bay's long walls, each a 1.2 mm inner lip with the bay wall as its outer face, the
     channel floor at Z 30.0 (strip face Z 32.0, 110.8 mm under the card), 0.7 mm spare over strip, diffuser and film; four
-    camera bosses 15.5 mm tall from the bay floor (lens face Z 30.0). Cuts: the bosses' pilot holes."""
+    camera bosses 18.45 mm tall from the bay floor (lens face Z 30.0). Cuts: the bosses' pilot holes; the camera cable's
+    slot through the floor beside the board's socket edge, as in the stand; and a groove in the floor's underside that
+    takes the cable, folded flat, forward to y `groove_to_y`, where the bin's own slot lets it down into the base in front
+    of y 128 (ADR-0013 Amendment 1, ADR-0027 Amendment 1)."""
     from build123d import Cylinder
     adds, cuts = [], []
     for s in (-1, 1):
@@ -372,6 +381,9 @@ def bay_furniture(cx, cy):
     for x, y in cam_holes():
         adds.append(Pos(cx + x, cy + y, FLOOR_T - 0.01) * Cylinder(BOSS_D / 2, STANDOFF + 0.01, align=(_C, _C, _MIN)))
         cuts.append(Pos(cx + x, cy + y, FLOOR_T + 1.0) * Cylinder(PILOT_D / 2, STANDOFF + 0.01, align=(_C, _C, _MIN)))
+    sx, sy = CABLE_SLOT
+    cuts.append(box(cx + CABLE_SLOT_X, cx + CABLE_SLOT_X + sx, cy - sy / 2, cy + sy / 2, -0.5, FLOOR_T + 0.5))
+    cuts.append(box(cx + BAY_GROOVE_X[0], cx + BAY_GROOVE_X[1], groove_to_y, cy + sy / 2, -0.5, BAY_GROOVE_T))
     return adds, cuts
 
 
@@ -382,7 +394,7 @@ def station_floor_cut(cx, cy, floor=FLOOR_T):
 
 def camera_at(cx, cy):
     """(x, y, z) of the camera model's origin in the bin frame: the lens axis on the bay's centre, the board's back on the
-    bosses (Z 18.5). See cad/bought/camera_module3.py for the model's frame."""
+    bosses (Z 21.45). See cad/bought/camera_module3.py for the model's frame."""
     return (cx, cy, FLOOR_T + STANDOFF)
 
 
@@ -408,6 +420,17 @@ def bay_checks():
     assert BAY_STRIP_L < 2 * OPEN_Y and BAY_STRIP_L % 25.0 == 0
     assert SEAT_FLOOR_Z + SEAT_DEPTH < THROAT_Z - LEVEL1_Z        # the rails stand in the bay's straight walls
     assert abs(BAY_RAIL_IN - 26.0) < 1e-9 and BAY_RAIL_IN - cone_half(SEAT_FLOOR_Z + SEAT_DEPTH, VIEW[0] / 2) > 20.0
+    # the camera as RP-008153 draws it: bosses under its holes, its socket clear of them and of the floor
+    hole_x = sorted({round(x, 3) for x, _ in cam_holes()})
+    assert hole_x == [round(v, 3) for v in sorted(_CM.HOLE_X)], (hole_x, _CM.HOLE_X)
+    assert abs(STANDOFF - 18.45) < 1e-9 and abs(CAM_H - 8.55) < 1e-9
+    sock_lo = _CM.EDGE_X - _CM.SOCKET_X
+    assert sock_lo - max(x for x, _ in cam_holes()) - BOSS_D / 2 > 1.0          # 1.15 mm: the socket misses the bosses
+    assert FLOOR_T + STANDOFF - _CM.SOCKET_T - FLOOR_T > 15.0                    # 15.7 mm under the socket to the bay floor
+    assert CABLE_SLOT_X - _CM.EDGE_X == 2.0 and CABLE_SLOT_X + CABLE_SLOT[0] < BAY_GROOVE_X[1] < BAY_RAIL_IN + 0.01
+    assert BAY_GROOVE_X[1] - BAY_GROOVE_X[0] > CABLE_W + 2.0
+    rows += [("bay: bosses, mm tall (lens face Z 30.0)", STANDOFF), ("bay: camera holes at x, mm from the axis", hole_x),
+             ("bay: socket to the nearest boss, mm", round(sock_lo - max(x for x, _ in cam_holes()) - BOSS_D / 2, 3))]
     return rows
 
 

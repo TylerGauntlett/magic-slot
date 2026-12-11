@@ -403,6 +403,49 @@ def _head(bx, parts, instances, solids):
                        "note": f"P-004 peel post, the {stem[-1]} mm variant for bench B-002; not fitted (the wall carries the 2 mm one)"}
 
 
+def _station(B):
+    """(parts, instances, solids) of the photo station's bought parts where cad/parts/photo_station.py seats them in bay 1
+    (T-0217): the camera with its lens on four bosses, the two 75 mm strips in their channels. Bought, in drawn seats, so
+    designed. The camera's lens is part of S-002 and of its model (a body of its own, so the page can tell it apart)."""
+    import photo_station as PH
+    from bought import _model, camera_module3 as CM, cob_strip as CS
+    from build123d import Pos
+    parts, instances, solids = {}, [], {}
+    cx, cy = B.bay_1()
+    cam = Pos(*PH.camera_at(cx, cy))
+    placed = {"camera": cam * CM.board(), "camera_lens": cam * CM.lens()}
+    for i, at in enumerate(PH.strips_at(cx, cy)):
+        placed[f"light_strip{i}"] = Pos(*at) * CS.build()
+    rows = {
+        "camera": ("camera", _model("Raspberry Pi Camera Module 3, standard lens: board", "camera_module3", "S-002", CM.EVIDENCE,
+                                    CM.ENVELOPE, CM.COLOUR),
+                   "Camera Module 3 (S-002) on four M2 self-tapping screws into bay 1's bosses, lens up, its flat cable leaving the "
+                   "board's +x edge and folding forward along the bay floor to the slot in front of y 128 (ADR-0013 Amendment 1)"),
+        "camera_lens": ("camera_lens", _model("Raspberry Pi Camera Module 3, standard lens: lens and its holder", "camera_module3", "S-002",
+                                              CM.EVIDENCE, CM.LENS_ENVELOPE, CM.LENS_COLOUR),
+                        "the camera's lens and holder (part of S-002): lens face at Z 30.0, 112.8 mm under the held card; a linear "
+                        "polariser sits over it (ICD-06 section 1; its holder is not drawn yet)"),
+    }
+    for i in range(2):
+        rows[f"light_strip{i}"] = ("light_strip", _model("5 V COB LED strip, 5 mm, 75 mm cut", "cob_strip", "S-004", CS.EVIDENCE,
+                                                        CS.ENVELOPE, CS.COLOUR),
+                                   "75 mm of S-004 face up in a seat channel in bay 1, centred 29.9 mm either side of the lens axis "
+                                   "(the channel allows 29.7 to 29.95), face at Z 32.0; a diffuser and a polarising film lie over it")
+    for iid, solid in placed.items():
+        name, model, note = rows[iid]
+        lo = _bbox(solid)[0]
+        if name not in parts:
+            local = Pos(-lo[0], -lo[1], -lo[2]) * solid
+            solids[name] = local
+            parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                           "source": "cad/parts/photo_station.py", "bbox_mm": _bbox(local), "note": note, "model": model,
+                           "bom_id": model["bom_id"]}
+        solids["@" + iid] = solid
+        instances.append({"id": iid, "part": name, "module": "bin-c0-l0", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": None, "seated_in": "bin00"})
+    return parts, instances, solids
+
+
 def _follower(R):
     """(parts, instances, solids) of the mast cap, its pin and its two bearings, with the mast in the well (the reference
     pose). They ride the track. A bearing rolls on the rail's rear lip, once per 15.7 mm of travel; it is not given a
@@ -584,6 +627,10 @@ def build():
     parts.update(s_parts)
     instances.extend(s_instances)
     solids.update(s_solids)
+    st_parts, st_instances, st_solids = _station(B)
+    parts.update(st_parts)
+    instances.extend(st_instances)
+    solids.update(st_solids)
     r_parts, r_instances, r_solids = _retriever(P)
     parts.update(r_parts)
     instances.extend(r_instances)
@@ -681,9 +728,9 @@ NOT_IN_THE_WALL = {
     "pocket_study": "a study of the pocket's lead-in for bench prints (T-0057), not a piece of the machine",
     "sample_tray": "the toolchain's first sample part (T-0012), not a piece of the machine",
     "photo_station": "the B-001 card stand (T-0061), drawn to the machine's station (ADR-0013 Amendment 1): in the "
-                     "machine the camera and strip seats are built into bay 1 and position 19 of the input/output bin, "
-                     "which the bin's own drawing carries; the stand is not placed",
-    "photo_station_frame": "the stand's card rest, position 19's mouth as a sleeve (T-0061); not placed, as photo_station",
+                     "machine its seats and bosses are built into bay 1 (bin00) and position 7 of the input/output bin has "
+                     "no floor (T-0217), from this file's functions; the stand itself is not placed",
+    "photo_station_frame": "the stand's card rest, position 7's mouth as a sleeve (T-0061); not placed, as photo_station",
     "photo_station_frame_wide": "the stand's card rest for the fallback lighting (T-0061); not placed, as photo_station",
 }
 
