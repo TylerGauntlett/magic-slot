@@ -420,7 +420,9 @@ def _station(B):
         "camera": ("camera", _model("Raspberry Pi Camera Module 3, standard lens: board", "camera_module3", "S-002", CM.EVIDENCE,
                                     CM.ENVELOPE, CM.COLOUR),
                    "Camera Module 3 (S-002) on four M2 self-tapping screws into bay 1's bosses, lens up, its flat cable leaving the "
-                   "board's +x edge and folding forward along the bay floor to the slot in front of y 128 (ADR-0013 Amendment 1)"),
+                   "board's +x edge, dropping beside the board onto the top of bay 1's floor, running forward on it beside a guide "
+                   "rib and going down only through the bin's slot at y 115 to 118, in front of y 128: nothing of it is under the "
+                   "floor, where the cart passes (ADR-0013 Amendment 2, T-0269)"),
         "camera_lens": ("camera_lens", _model("Raspberry Pi Camera Module 3, standard lens: lens and its holder", "camera_module3", "S-002",
                                               CM.EVIDENCE, CM.LENS_ENVELOPE, CM.LENS_COLOUR),
                         "the camera's lens and holder (part of S-002): lens face at Z 30.0, 112.8 mm under the held card; a linear "
