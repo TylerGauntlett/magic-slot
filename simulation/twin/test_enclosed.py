@@ -17,7 +17,7 @@ LOW, LOW2, HIGH = 15, 25, 32           # storage: two on the bottom level, one o
 def machine(cards=("a", "b", "c"), **faults):
     t = Twin(params=P.Params(faults=P.FaultRates(**faults), touch_noise_mm=0.0), layout=L)
     t.load(FEED, list(cards))
-    t.home()
+    t.home(); t.measure_wall()    # counted, as the service does after HOME (T-0245)
     return t
 
 

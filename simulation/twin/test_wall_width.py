@@ -31,6 +31,14 @@ def homed(n: int, numbering: str = "column", **kw) -> T.Twin:
     return twin
 
 
+def counted(n: int, numbering: str = "column", **kw) -> T.Twin:
+    """Homed and counted, as the service leaves it (ADR-0027 section 6): until MEASURE_WALL the firmware holds every move
+    to the starter's two columns (T-0223, T-0245)."""
+    twin = homed(n, numbering, **kw)
+    twin.measure_wall()
+    return twin
+
+
 # ---- numbering ---------------------------------------------------------------------------------------------------------
 
 def test_the_default_wall_is_the_mvp_numbered_as_icd01_says():
@@ -89,7 +97,7 @@ def test_the_kept_positions_are_in_column_0_where_the_adr_puts_them(n):
 @pytest.mark.parametrize("n", WIDTHS)
 def test_every_pocket_is_inside_the_axis_travel_and_the_last_ends_it(n):
     wall = by_column(n)
-    twin = homed(n)
+    twin = counted(n)
     assert max(p.xyz[0] for p in twin.pockets.values()) == wall.travel_x_mm == 1 + 216 * n     # 433, 649, 865
     assert wall.travel_x_mm == P.TRAVEL_X_MM + 216 * (n - 3)
     for pocket_id in twin.pockets:
@@ -223,7 +231,7 @@ def test_measure_wall_is_refused_as_travel_is():
 
 def exact(n: int) -> T.Twin:
     """A homed wall of `n` columns that puts the cup exactly where it is told, so `xy_error_mm` is the joints' doing."""
-    return homed(n, params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0, place_error_mm=0.0))
+    return counted(n, params=P.Params(faults=P.FaultRates(), touch_noise_mm=0.0, place_error_mm=0.0))
 
 
 @pytest.mark.parametrize("n", WIDTHS)
@@ -310,7 +318,7 @@ def test_adding_a_column_leaves_the_old_cap_joint_under_the_old_last_columns_thi
     twin = exact(2)
     twin.park()
     twin.add_column()
-    twin.home()
+    twin.home(); twin.measure_wall()
     twin.seams_mm[1] = 0.3                                                      # the re-made joint: old last column to the new base
     for pid, p in twin.pockets.items():
         twin.goto_pocket(pid)
@@ -320,7 +328,7 @@ def test_adding_a_column_leaves_the_old_cap_joint_under_the_old_last_columns_thi
 # ---- a column joins or leaves between runs (ADR-0027 sections 3 and 6) ---------------------------------------------------
 
 def filled(n: int, numbering: str = "column") -> T.Twin:
-    twin = homed(n, numbering)
+    twin = counted(n, numbering)
     for p in twin.pockets.values():
         if p.role == "storage":
             twin.load(p.pocket_id, [f"{p.col}-{p.row}-{p.level}-{i}" for i in range(2)])

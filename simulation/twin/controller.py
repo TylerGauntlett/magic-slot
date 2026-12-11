@@ -53,6 +53,7 @@ class Controller:
         role = lambda r: [p.pocket_id for p in twin.pockets.values() if p.role == r]
         self.input, self.output, self.scratch = role("input")[0], role("output")[0], role("scratch")
         twin.home()
+        twin.measure_wall()        # ADR-0027 section 6: count after HOME, or machine.cfg holds every move to the starter (T-0245)
 
     # ---- jobs ----------------------------------------------------------------------------------
 
