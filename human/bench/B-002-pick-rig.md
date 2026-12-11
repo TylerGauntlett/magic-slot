@@ -1,6 +1,6 @@
 # B-002: Pick rig — does one suction cup lift exactly one card?
 
-Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146 · Status: requested
+Requested by: T-0010, extended by T-0054, brought into line with O-001 and the thresholds by T-0090; stage 2's parts brought to the register by R-20261205-0802-synth; steps 11b, 33, 34, the leak-down and the travel check added by T-0113; M3 fasteners added by T-0136; the pump hold, the board checks, the trip setting, steps 29b and 35 to 39 and the bench's sensor (S-049) added by T-0161; step 40 (rail readings) added by T-0146; the switch sort (41), the ride test (42), the cover loop (43, 44), the meter check at the jack, the low-current press count and the 18 mm/s ceiling added by T-0234 · Status: requested
 
 Stages: stage 1 (hand rig) waits on bought parts (O-003, the one order) and on printed parts: the pick head and its
 posts are drawn (T-0060), the test pocket, lip inserts and handle are not. Stage 2 (lift rig) waits on bought parts
@@ -32,13 +32,13 @@ Delivered by O-003 (its bench subset, ⚑):
 | Bellows suction cup, Schmalz 10.01.06.00086, silicone, M5 thread | S-005 | 2 | One spare. Lip about 10.4 mm across `[assumed: finding T-0022]` |
 | 24 V vacuum pump and 24 V 3-way valve, with harness (Opulo) | S-007 | 1 | Port sizes, connector and wire colours are not published: step 1 records them |
 | Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476 (MPRLS), I2C address 0x18 | S-049 | 1 | **The machine's own sensor** (ADR-0019), so the bench tests the part that is built in. Its port takes tube of 2.5 mm inside diameter, as S-011 is `[verified in ADR-0019]`. No soldering |
-| Qwiic to female-socket cable, 4-pin, 150 mm | S-050 | 1 | The sensor to the Pi's pins, no breadboard. S-049 and S-050 are machine lines of O-003 and not yet marked ⚑ (proposed to `bom` by T-0161): if the bench subset is ordered alone before that, add these two lines. The Adafruit board S-010, if it was ordered, does the same job wired by the same pad names, after soldering its header |
+| Qwiic to female-socket cable, 4-pin, 150 mm | S-050 | 1 | The sensor to the Pi's pins, no breadboard. S-049 and S-050 are machine lines of O-003, both in the bench subset (⚑) since T-0231. The Adafruit board S-010, if it was ordered, does the same job wired by the same pad names, after soldering its header |
 | Polyurethane tube, 4 mm outside, 2.5 mm inside | S-011 | 1 reel | 2.0 m is used |
 | Push-in fitting, M5 thread to 4 mm tube (SMC KQ2H04-M5A) | S-012 | 2 | Screws into the cup. Holding vacuum is `[assumed]`; step 4 shows it |
 | Soft silicone tube, 3 mm inside, 1 m | S-013 | 2 | Sleeves, to join a tube to a port it does not fit |
 | Push-in tee for 4 mm tube (SMC KQ2T04-00A) | S-014 | 1 | The splitter, if the pump and valve ports take the 4 mm tube |
 | Barbed tee assortment (Motormite 47328) | S-031 | 1 | The splitter, if the ports need soft tube instead |
-| Contact switch, Omron D2F-01FL-D, solder lugs | S-015 | 2 | One for the head now; one for the lift's home switch in stage 2 |
+| Contact switch, Omron D2F-01FL-D, solder lugs | S-015 | 2 | One for the head now; one for the lift's home switch in stage 2. Step 41 first sorts the whole pack of ten by where each one trips, and the stage 2 home switch is the one it picks |
 | Plunger spring, Lee Spring CI 010D 13 S316 (3.05 mm across, 38.1 mm long, 0.07 N/mm) | S-016 | 2 | One spare |
 | 24 V desktop power adapter, Mean Well GST90A24-P1M | S-018 | 1 | Needs a mains cord: a desktop-PC cord, or S-032 if it was ordered |
 | Power jack to screw terminals, 2.5 × 5.5 mm | S-033 | 2 | Takes the adapter's plug and gives two screw terminals. One spare |
@@ -55,7 +55,7 @@ Already yours:
 | Multimeter with a current range and a continuity beep | |
 | Soldering iron and solder | For the switch's lugs and perhaps the sensor's header `[assumed owned]`. If you have none, say so in Results: nothing else in stage 1 needs it |
 | Kitchen scale reading to 1 g, ruler, phone camera, a desk lamp | |
-| A thermometer that reads a surface: a multimeter's thermocouple if yours has one, or a kitchen probe thermometer | Step 35. **No register row** (proposed to `bom` by T-0161) `[assumed owned]`. Note the room's temperature with the same thermometer |
+| A thermometer that reads a surface: a multimeter's thermocouple if yours has one, or a kitchen probe thermometer | Step 35. Not bought: the order page lists it under what you already own (T-0231) `[assumed owned]`. Note the room's temperature with the same thermometer |
 | A 1 litre bottle of water and a loop of string | Step 36's pull test (1 kg is about 10 N) |
 | An M5 × 0.8 tap with a tap wrench | The head's two M5 ports are printed undersize (4.2 mm) and cut with the tap before the cup and fitting go in (finding T-0060). **No register row yet**: `bom` T-0205 prices it |
 | 120 unsleeved bulk cards you do not care about: at least 20 visibly curled, 20 new from a pack, 20 well played | Non-foil; note it if any are foil |
@@ -71,6 +71,7 @@ this page's and may change when `cad` issues its print plan.
 | Test pocket for a stack of 100 cards (63.5 × 88.9 mm design card), open top | P-005 | Print 2 |
 | Pocket-mouth lip inserts, 3 variants: none, 0.5 mm and 1.0 mm overhang | P-006 | |
 | Hand handle that holds P-003 | P-007 | Stage 1 only |
+| Ride strip for step 42: two printed bars, each about 100 × 10 × 3 mm, with a 1.0 mm × 45° lead-in along both edges of one end face (finding T-0228) | — | **Not drawn, no P- number yet** (proposed to `cad` by T-0234). Until it is, file the lead-in on two offcuts of any flat print and measure it with the calipers |
 
 Optional lines of O-003 (the comparison cup S-006, pump S-008 and valve S-009; wire S-035) are not needed for stage 1.
 The comparison parts are used in step 16.
@@ -206,8 +207,35 @@ check again.
     rod, and the usable thread depth of one of its carriage's four tapped holes (screw in an M2 screw until it stops
     by hand and measure how far it went in).
 
-(Step 18 keeps its old number; steps 10 to 17, 19 to 34 and 37 on belong to stage 2. Steps 35 and 36 are stage 1's
-and are numbered after stage 2's so that nothing else moves.)
+Added by T-0234 (finding T-0228; ADR-0016 D4):
+
+41. **Sort the switches by where they trip.** The D2F's operating position (OP, the lever tip's height over the line
+    through its two mounting holes when it clicks) is 6.8 ± 1.5 mm `[verified: https://www.farnell.com/datasheets/659393.pdf,
+    2026-12-10, in finding T-0228]`, and the lift's home switch needs **OP of 5.9 mm or more**: below it, the case's
+    top comes closer to the ceiling at the trip than the over-travel budget allows `[derived from verified: finding
+    T-0228]`. For each of the ten switches in the S-015 pack, numbered with a marker: (a) measure the case from its
+    base to its lever face with the calipers (C). (b) Clip the meter across COM and NC on continuity (it beeps). Put
+    the case's base on the calipers' fixed outside jaw and close the moving jaw slowly onto the lever's tip until the
+    beep stops; read (L). Three times; write down each. (c) Open the jaws until the moving jaw just touches the tip
+    with the lever free; read (F). OP is L − C + 5.0 mm (the lever face is 5.0 mm over the holes' line `[verified:
+    same datasheet, in finding T-0228]`), so OP ≥ 5.9 means L − C ≥ 0.9 mm. Fit the switch with the **highest** OP as
+    the lift's home switch in stage 2. If none reaches
+    5.9 mm, fit the highest anyway (the rig's flat stop has room for it), write it down in Results, and stop before
+    any bin is printed for the wall: `mech` and `fw` then choose between another switch and a lower band.
+42. **The home lever rides a seam** (finding T-0228). On the machine, the home switch's lever is pressed up against
+    the bins' undersides at travel height, up to 3.1 mm, never as far as its trip, and drags along them as the cart
+    moves, across the seam between two bins. The maker gives the lever's figures for a push along its normal
+    direction only, so a sideways ride is for the bench. Take the switch step 41 chose. Stand it on the table, lever
+    up, between two stacks of cards; lay the ride strip's two bars end to end across the stacks, lead-ins facing each
+    other with a 1 mm gap, over the lever. Adjust the stacks until the bars press the lever to **1.0 mm short of its
+    trip**: the stacks' height over the table is L + 1.0 from step 41, measured with the calipers (if F − L is under
+    1.0 mm, use F − 0.2 and write that down). Meter on continuity. Slide the bars
+    by hand along the stacks so the lever crosses the seam, 500 times one way and 500 the other. Then raise one bar
+    with one sheet of paper (a step of about 0.1 mm `[assumed]`), and 100 more each way. Count any catch (the bar
+    stops or jumps), any beep change (the switch tripped), and measure F again at the end.
+
+(Step 18 keeps its old number; steps 10 to 17, 19 to 34, 37 to 40, 43 and 44 belong to stage 2. Steps 35, 36, 41 and
+42 are stage 1's and are numbered after stage 2's so that nothing else moves.)
 
 ## Stage 1: record
 
@@ -229,6 +257,8 @@ and are numbered after stage 2's so that nothing else moves.)
 | — | Step 36 (b): socket kind, photographed | record only: the pigtails S-055 fit, or what does | |
 | — | Step 36 (c): folded thin wire in a WAGO 221 under 10 N, three times | holds every time (ADR-0019 section 3 `[assumed adequate]`) | |
 | — | Step 36 (d): rail counterbore depth; carriage thread depth (mm), or "read by T-0202" | record only: `cad` checks the M2 × 5 rail screws against them (finding T-0168) | |
+| — | Step 41: for each of the ten switches, C, three readings of L, F (mm); OP = L − C + 5.0; which one is the home switch | the home switch's OP ≥ 5.9 mm (finding T-0228 `[derived from verified]`); the rest record only | |
+| — | Step 42: catches and trips in 500 + 500 passes over the seam, and 100 + 100 over the 0.1 mm step; F before and after (mm); the stacks' height used | no catch and no trip in any pass; F within 0.1 mm of step 41's `[assumed]` | |
 | — | Anything that did not fit or had to be improvised | record only | |
 
 What stage 1 decides: TH-P9 met → the head goes on the lift rig with that post and lip. Not met with any of the nine
@@ -323,7 +353,17 @@ Printed, not drawn yet: a bracket from the head to the carriage (P-008); a shutt
 by side, slides by hand between two stops, and takes snap-in spacers that shift the second pocket by 1.0, 1.5, 2.0
 and 2.5 mm (P-009; the second pocket carries the lead-in from T-0057); motor mount, nut mount, top bush, a stop for
 the home switch at the top of the column, and a base (P-010). For steps 23 to 25, 31 and 32: one printed tray in its
-bay with runners, lip, magnet pair (two 6 × 3 mm N48 disc magnets; no register row yet, T-0102) and seated switch (an S-015) (`cad/parts/bin_tray.py`, `bin_shell_io.py`).
+bay with runners, lip, magnet pair (two 6 × 3 mm N48 disc magnets, from the S-041 pack) and seated switch (an S-015)
+pressed by the tray's nose, an **M2 × 8** cup-point grub screw (ISO 4029; was M2 × 6, finding T-0228; **no register
+row yet**, named for `bom` by T-0234) (`cad/parts/bin_tray.py`, `bin_shell_io.py`). A 0.15 mm feeler blade for step 31
+(not bought; the assembly guide's tool list names 0.25, 0.9 and 1.0 mm, finding T-0234 asks for 0.15 to be added).
+
+For steps 43 and 44 (the cover loop, ICD-02 section 6): the machine's **eight cover reeds**, Littelfuse
+59010-1-T-02-F (chosen by T-0178, **no register row yet**: `bom` adds it), each with its 300 mm leads; **eight
+magnets from the S-041 pack**, the covers' own sensing magnets, used loose; the **four S-051 contact pairs** (the
+machine's own, N + 1 for three columns); about 2 m of any thin hook-up wire for the bench (the loop's 28 AWG wire has
+no register row yet; its resistance at the machine's lengths is computed, not measured here); the 120 bulk cards as
+spacers.
 
 Also: the Pi running Klipper with the sensor on its I2C pins as in stage 1; calipers reading 0.01 mm (S-034 or your
 own); about 1.5 kg of anything that can be strapped to the carriage; ten sheets of ordinary printer paper (a 1.0 mm
@@ -344,8 +384,12 @@ Stage 1 never powers the board; these checks need it powered and running Klipper
 **J. Flash the board** (finding T-0117). Erase S-028 to FAT32 (Raspberry Pi Imager's "Erase" choice does it). Copy
 `firmware.bin` from the newest green `fw-board` run's artifact `card-catalog-board-firmware` onto it, named exactly
 `firmware.bin`. Check it first: `sha256sum firmware.bin` must print `FIRMWARE_SHA256` from
-`release/firmware/versions.env`. Put the card in the board's slot, connect the 24 V adapter through S-033 to the
-board's power input, plug in, wait 30 s, unplug, take the card out. The bootloader renames the file it flashed
+`release/firmware/versions.env`. Put the card in the board's slot. **First the meter check at the jack** (ADR-0019
+decision 8: the board's power input is taken as unprotected against a reversed supply `[assumed]`): wire S-033's
+two screw terminals to the red and black wires that will go to the board, and leave their board ends free. Plug in
+the adapter, touch the meter (DC volts) to the two free ends, red probe on the red wire: it must read **+24 V**, not
+−24 V. Unplug. Only then put the two ends into the board's power input, red to +. Plug in, wait 30 s, unplug, take
+the card out. The bootloader renames the file it flashed
 (`FIRMWARE.CUR`) `[assumed: not stated in Klipper's notes for this board]`: write down what the card holds now.
 
 **K. The Pi's system.** Write the Raspberry Pi OS Lite image named in `versions.env` onto S-028 with Raspberry Pi
@@ -384,10 +428,33 @@ DC volts across the two contacts (expected about 3.3 V); then the meter on its m
 (the current a closed loop draws). The pull-up is the volts divided by the current (about 4.7 kΩ, 0.7 mA,
 `[assumed]`: no page read gives it).
 
-**P. The wall-end input** (findings T-0071, T-0099). Wire a spare S-015 normally closed to the Z-probe header: COM to
-its GND contact, NC to the PA1 contact (the header's third pin from the PC14 end, `[verified in ICD-02 section 2]`).
-`rig.cfg` reads it as `[gcode_button wall_end]`, `pin: ^!WALL_END`. `QUERY_BUTTON BUTTON=wall_end` with the lever
-free, then held down: ten times each.
+**P. The wall-end input** (findings T-0071, T-0099, T-0244). Wire a spare S-015 normally closed to the Z-probe header:
+COM to its GND contact, NC to the PA1 contact (the header's third pin from the PC14 end, `[verified in ICD-02 section
+2]`). `rig.cfg` reads it as `[gcode_button wall_end]`, `pin: ^WALL_END`, with no `!`: since T-0244 the firmware reads
+every switch on the machine `^PIN` (ICD-02 section 2), and so does every switch on the rig, the home switch included.
+(a) `QUERY_BUTTON BUTTON=wall_end` with the lever free (off the striker), then held down (on it): ten times each.
+Expected `RELEASED` free and `PRESSED` held. Then pull the plug off the header and ask once more: expected
+`PRESSED`, as a broken wire must read. If free reads `PRESSED` and held `RELEASED`, the wire is on the switch's
+normally-open lug: move it to NC and start again.
+(b) **1,000 presses at the input's own current** (ADR-0019 decision 9: the D2F's gold contacts are rated down to
+"1 mA at 5 VDC" and the board's pull-up passes about 0.07 to 0.1 mA `[assumed: 30 to 50 kΩ]`). Add a counter to
+`rig.cfg` (`[assumed]`: written for this page, not run on Klipper):
+
+```
+[gcode_macro PRESSES]
+variable_down: 0
+variable_up: 0
+gcode:
+  {action_respond_info("presses %d, releases %d" % (down, up))}
+```
+
+and in `[gcode_button wall_end]`:
+`press_gcode: SET_GCODE_VARIABLE MACRO=PRESSES VARIABLE=down VALUE={printer["gcode_macro PRESSES"].down + 1}` and
+`release_gcode: SET_GCODE_VARIABLE MACRO=PRESSES VARIABLE=up VALUE={printer["gcode_macro PRESSES"].up + 1}`.
+Restart. Press the lever all the way and let it go, at about one press a second, in ten rounds of 100 counted by
+hand; type `PRESSES` after each round. Each round should add exactly 100 to both counts: write down any round that
+does not, and by how much. 1,000 presses take about 20 minutes. If the counts slip, ADR-0019's fix is a 3.3 kΩ
+resistor from 3.3 V to the input (1 mA): fit one at the header and run the ten rounds again.
 
 ## Stage 2: steps
 
@@ -472,13 +539,18 @@ Added by T-0090:
     the printed stop takes the ten-sheet paper stack (about 1.0 mm; write down the stack's measured thickness) with a
     light drag. Start with the switch low in its slots and raise it until `QUERY_ENDSTOPS` first reports `z:TRIGGERED`;
     tighten. If you go past, drop it well below and raise it again: never lower it until it releases. Lower the
-    carriage 10 mm and take the paper out.
+    carriage 10 mm and take the paper out. (The rig's printed stop stands in for the machine's ceiling. On the
+    machine the same setting is made **under column 0's top-level lid, from the open side**, judging the band's
+    1.9 mm with a 1.0 + 0.9 mm feeler stack; then the stop tab in the well is set against column 0 with the same
+    stack, ADR-0016 D4 and finding T-0198. The assembly guide carries that; this step only proves the method.)
     (a) In `rig.cfg` set `homing_retract_dist: 0` and `homing_speed: 10` (one approach, no second) and restart. Put two
     fresh cones of clay, each about 3 mm tall, on the carriage top: one beside the switch lever, one at the carriage's
     highest point under the stop. `G28 Z`. Lower the carriage 10 mm, lift each dab off and measure its squashed
     thickness with the calipers: that is the closest gap. Write down any message Klipper gives and any click or crunch
     from the switch. Ten times, fresh clay each time.
-    (b) The same ten times with `homing_speed: 20` (the budget's ceiling is 19 mm/s).
+    (b) The same ten times with `homing_speed: 20`. This is past the budget's ceiling on purpose: the lift's first
+    homing approach may be at most **18 mm/s** (18.66, rounded down; ICD-03 section 4 `[derived from assumed:
+    lanes/fw/home_overtravel.py, finding T-0210]`), and (b) shows how much room is left beyond it.
     (c) Back to the machine's values (`homing_speed: 10`, `second_homing_speed: 2`, `homing_retract_dist: 2`) and
     `HOME` ten times, clay as in (a) each time.
     (d) Step 29's ten `HOME`s again with `second_homing_speed: 5`: report the spread of the ten averages beside step
@@ -490,8 +562,11 @@ Added by T-0090:
     any part of the board warm to the touch? (d) 24 V on, Pi off: do the outputs stay off?
 31. **Tray play and switch.** With the tray seated, push its front left and right and measure the movement. Then
     pull it out slowly and note, with the depth rod, how far out it is when the seated switch changes. First set
-    the switch (ADR-0016 Amendment 4, D3): slide a 0.25 mm feeler (or two layers of printer paper) between the lip
-    and the bin face, move the switch in its slotted holes until it just opens, tighten, remove the feeler.
+    the switch (ADR-0016 Amendment 4, D3; finding T-0228): slide a **0.15 mm** feeler between the lip and the bin
+    face, move the switch in its slotted holes until it just opens, tighten, remove the feeler. Not 0.25 mm: at the
+    switch's worst movement differential that leaves it closed until the tray is 0.53 mm out, past TH-Y4's 0.5
+    `[derived from verified: finding T-0228]`. With no 0.15 mm blade, use one sheet of printer paper (about 0.1 mm)
+    and write down that you did.
 32. **Picking from a tray.** 100 pick-and-place cycles with the tray as the source pocket, opening and shutting the
     tray by hand every 10 cycles. Tally as in step 7, and count by hand as in step 13.
 
@@ -550,13 +625,46 @@ Added by T-0146:
     the rounding's size by eye against the calipers' jaws). Also (d) the cavity behind the slot, across, if the
     jaws reach. Photograph the cut end square on with the ruler beside it.
 
+Added by T-0234 (the cover loop: ADR-0018, ICD-02 section 6, finding T-0178). Every cover of the machine carries a
+magnet over one end of a reed in the wall; all eight reeds and the four joint contacts are one ring on the board's
+`cover` input, which reads closed (`RELEASED`) only while every cover is on and every column joined. The reed's
+release distance is not published, so these two steps measure what the design rests on. Keep every reed at least
+50 mm from any magnet but its own while you work, the contacts' included `[assumed: ICD-02 section 6 keeps 10 mm]`.
+
+43. **Where each reed closes and opens** (TH-V2 (a) to (c)). Tape one reed flat on the table, its leads to the meter
+    on continuity. Mark its body 4.5 mm from the middle toward one end: the covers carry their magnet over that point.
+    Lay about ten cards either side of the reed so their top is level with the reed's top, and build a stack of cards
+    across the three, so the stack lies flat on the reed. One S-041 magnet goes flat on top of the stack, its centre
+    over the mark (its axis toward the reed, as in a cover). The gap is the stack's thickness over the reed: measure
+    it with the calipers each time; do not count cards (a card is about 0.3 mm `[assumed]`; B-004 measures it).
+    (a) **Coming down**: start with about 25 mm of stack (the meter silent) and take cards off, a few at a time and
+    then one at a time, until it beeps. Measure: the closing gap. (b) **Going up**: add cards one at a time until the
+    beep stops. Measure: the opening gap. Three times each way, then once each way with the magnet turned over.
+    (c) **Seated out of place**: a stack of about 0.8 mm (the drawn 0.3 mm gap, 0.5 mm high, ICD-02 section 6), the
+    magnet's centre moved 1 mm along the reed each way, then 1 mm across it each way: does it beep every time?
+    Do (a) to (c) for each of the eight reeds with its own magnet; number the reeds and keep each with its magnet.
+    (d) **How fast the board sees it.** Wire one reed to TH0 in place of setup O's short wire, and give `rig.cfg`'s
+    `[gcode_button cover]` the line `press_gcode: {action_respond_info("cover open")}` `[assumed: written for this
+    page]`. Magnet on a 0.8 mm stack: `QUERY_BUTTON BUTTON=cover` reads `RELEASED`. Lift the magnet straight up and
+    away in one movement, ten times: does "cover open" appear in the console within about half a second, by eye?
+44. **The loop through four joints** (TH-V2 (d); ICD-02 section 6's bench row). Solder each S-051 half as ICD-02
+    says: the out leg on pins 1 and 6 joined, the return on pins 3 and 4 joined, 2 and 5 left free. Lay the eight
+    reeds out with short wires in the MVP's ring, left to right: the tower's lid reed joins joint 1's out pins to its
+    return pins; each of the three columns runs its out leg from its left joint through its lid reed and its back
+    reed to its right joint, and its return leg straight through; the cap's lid reed joins joint 4's out pins to its
+    return pins; break the return leg in column 1 for the two ends that go to the board. Close every reed with its
+    magnet on a 0.8 mm stack. (a) Meter on its lowest ohms range across the two ends: the loop's resistance. Then
+    part and re-mate each of the four joints 20 times, measuring the loop after every mate; write down the highest
+    reading for each joint. (b) Wire the two ends to TH0: `QUERY_BUTTON BUTTON=cover` reads `RELEASED`; part each
+    joint in turn and lift each magnet in turn: `PRESSED` every time, and `RELEASED` again when it is put back.
+
 ## Stage 2: record
 
 | ID | Measurement | Pass mark | Result |
 | --- | --- | --- | --- |
 | TH-H2 | Step 11: standard deviation of 50 touch heights at 5 mm/s, cup empty; with one card on the cup (mm) | ≤ 0.030 mm each. 0.030 to 0.050 mm: passes only if every touch is a three-sample touch and the firmware accepts one at that noise (since T-0137 it refuses 0.7 % of them at 0.050 mm, `[derived from assumed]`). Above 0.050 mm: fail | |
 | — | Step 11: standard deviation at 10 mm/s and at 20 mm/s, cup empty (mm) | record only: the fastest that meets TH-H2 becomes the touch speed | |
-| TH-H5 | Step 11b: standard deviation of 30 touches on each lead-in slope (mm); difference of the two walls' means (mm); did the cup slide | ≤ 0.050 mm each. 0.050 to 0.070 mm: passes only if `lanes/fw/calibration_sim.py` at those values leaves no pocket over 0.5 mm in 200 builds. Above 0.070 mm: fail. The difference is record only | |
+| TH-H5 | Step 11b: standard deviation of 30 touches on each lead-in slope (mm); difference of the two walls' means (mm); did the cup slide | ≤ 0.050 mm each: **0.050 mm is the line calibration rests on** (finding T-0210: worst pocket 0.457 mm of 200 builds at 0.050, 0.531 at 0.070 `[derived from assumed]`). 0.050 to 0.070 mm: passes only if `lanes/fw/calibration_sim.py` at the measured sd and give leaves no pocket over 0.5 mm in 200 builds. Above 0.070 mm: fail. The difference is record only | |
 | — | Step 12: largest distance between where a touch tripped and where it was expected (mm) | record only: how far the service's expectation is off. It no longer sets a firmware value (T-0137 removed `touch_margin`) | |
 | TH-P1 | Doubles or drops **not flagged** by the sensor or the touch height (hand count against the log) | 0 in the 500 cycles and 0 in the 300 condition cycles (steps 14, 15) | |
 | TH-P2 | Double picks, all, flagged or not | ≤ 10 in 500; ≤ 2 in each 100-cycle condition run | |
@@ -581,7 +689,7 @@ Added by T-0146:
 | TH-Y7 | Step 24: pull-out force at the lip (g) at 0, 50, 100 cards; pulls itself home from 2 mm, out of 10 | **pass mark being restated by `qa` for ADR-0016 Amendment 4** (proposed: 200 to 1,000 g; 10 of 10). The old marks (release under 150 g, pop at least 10 mm, 20 of 20 by the head) no longer apply | |
 | TH-Y5 | Step 25: front-edge droop fully out with 100 cards (mm); shuts without lifting | under 1.5 mm; yes | |
 | TH-Y2 | Step 31: sideways play when seated (mm) | within ±0.25 mm | |
-| TH-Y4 | Step 31: how far out the tray is when the switch changes (mm) | changes before 0.5 mm | |
+| TH-Y4 | Step 31: how far out the tray is when the switch changes (mm); the feeler it was set with | changes before 0.5 mm, set with the 0.15 mm feeler | |
 | TH-Y6 | Step 32: tally of 100 cycles from the tray; unflagged doubles or drops | 0 unflagged; ≤ 2 doubles; ≤ 5 first-try misses; 0 failing after three attempts; 0 dropped; 0 stuck | |
 | — | Step 33: lodged card pressed once: seated / still lodged / worse, out of 20; the same with a held card set down on it | record only: it decides whether the service tries one press before calling you (ADR-0018) | |
 | — | Step 34: fastest clean lift speed and acceleration (mm/s, mm/s²), 0.8 kg | record only: sets `max_z_velocity` and `max_z_accel`, and with them TH-T1 on the twin | |
@@ -589,13 +697,18 @@ Added by T-0146:
 | TH-P16 | Step 38: lip-plane reading; each card's largest hang below it, ten flat and ten curled (mm) | ≤ 1.5 mm every card; 1.0 mm is the design figure, noted | |
 | — | Step 39 (a): lowest clean lifting current at 1.1 kg, as Klipper printed it (A) | record only: `fw` sets `run_current` to twice it | |
 | — | Step 39 (b): 50 mm/s and 300 mm/s² clean at 0.306 A? at 0.337 A? | record only: decides the lift's current with (a) (`fw` T-0201) | |
-| — | Setup J: what the card holds after flashing | record only | |
+| — | Setup J: the meter at the free ends before the board (V, sign); what the card holds after flashing | **+24 V on red** before the ends go into the board (ADR-0019 decision 8); the card record only | |
 | — | Setup L: the `board:` line `install.sh` printed; `software_version`; `mcu_version` | both versions `v0.14.0-0-gc9559fa`; the board line names `usb-Klipper_stm32g0b1xx_` | |
 | — | Setup M: for HE0, FAN0, FAN1: + to supply − (off / on); across the contacts (off / on) (V) | + about 24 V in both states; across about 0 V off and 24 V on | |
 | — | Setup N: which way the carriage went; whether `Z_DIR` was inverted | record only | |
 | — | Setup O: `cover` open and joined, ten each; volts open; current closed; pull-up (V, mA, kΩ) | open and joined read differently ten times of ten; the pull-up is record only | |
-| — | Setup P: `wall_end` lever free and held, ten each | the two states read differently ten times of ten | |
+| — | Setup P (a): `wall_end` lever free and held, ten each; plug pulled | `RELEASED` free and `PRESSED` held, ten times of ten; `PRESSED` with the plug pulled (finding T-0244) | |
+| — | Setup P (b): the ten rounds' `PRESSES` counts; whether the 3.3 kΩ resistor was fitted | every round adds exactly 100 presses and 100 releases (ADR-0019 decision 9, `[assumed]` threshold) | |
 | — | Step 40: rail slot opening at the end and 100 mm in; lip thickness; flat at the lip's edge; cavity across (mm); photo | record only: replaces the `[assumed]` slot 6.0, lip 1.8, edge 0.35 and cavity 11 mm in `lanes/mech/section_check.py` part 11, which `mech` re-runs (contact stress on the lip, the rail's room to move on the roller) | |
+| TH-V2 | Step 43 (a), (b): for each of the eight reeds, the closing gap and the opening gap, three each and once turned over (mm) | every opening gap **≤ 10 mm** (a cover lifted 10 mm is seen); every closing gap ≥ 0.8 mm | |
+| TH-V2 | Step 43 (c): each reed at 0.8 mm with its magnet 1 mm off along and across, four ways | closed every time | |
+| TH-V2 | Step 43 (d): "cover open" after a lift, ten times | within about 0.5 s every time | |
+| TH-V2 | Step 44: loop resistance through eight reeds and four mated joints (Ω), highest after 20 mates of each joint; `cover` with each joint parted and each magnet lifted | **under 100 Ω** every reading; `PRESSED` for every part and lift, `RELEASED` when whole | |
 | — | Curled, nearly empty and full runs: the same counts out of 100 each | as TH-P1 and TH-P2 above; the rest record only | |
 | — | Pump noise and heat after the 500-cycle run | record only | |
 | — | Comparison arm (step 16): the same counts out of 100 each | record only | |
@@ -607,7 +720,9 @@ if TH-H3 passes, because that is what lets the machine notice a double before it
 re-homes after its motor has been off, and TH-H4 is whether that re-homing can be trusted. TH-H6 is whether homing
 can be trusted not to crush the switch or hit the bin above; TH-H7 and TH-P16 are the two terms of the lift's ±0.5 mm
 budget at travel height that nothing else measures (`lanes/mech/lift_tolerance.py`). TH-H5 is whether
-calibration by touch works on a sloped wall. Steps 11, 12 and 34 and TH-P7 bring back the numbers that decide
+calibration by touch works on a sloped wall. TH-V2 is whether the machine can tell that a cover is off: the reed's
+release is not published, and the model of it puts the opening gap anywhere from about 7 to 15 mm (finding T-0234),
+so it is the one row of this page the design may well miss. Steps 11, 12 and 34 and TH-P7 bring back the numbers that decide
 whether 100 cards can be filed in 30 minutes (TH-T1): on the twin's clock they cannot with the limits as typed
 into the configuration, and can with the two-speed touch (`lanes/qa/thresholds.md` section 3). TH-Y1 at ±0.7 mm leans
 on TH-P14 passing at 2.0 mm.
