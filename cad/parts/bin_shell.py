@@ -558,11 +558,15 @@ def build_shell(io=False):
     body = box(0, W, -SHELL, D, 0, WALL_H)
     body += box(0, W, -SHELL, 0, WALL_H, H)                                  # front wall
     body += _lintel(io)
+    station = station_in_io() if io else None
     for j, cy in enumerate(POCKET_Y):
-        for cx in POCKET_X:
+        for i, cx in enumerate(POCKET_X):
             if io and j == 0:
                 continue
             body -= Pos(cx, cy, 0) * PS._cavity()
+            if station == (i, j):                    # position 7: no floor, and no separator lip (it stores nothing; T-0217)
+                body -= _station().station_floor_cut(cx, cy, FLOOR)
+                continue
             body += (Pos(cx, cy, 0) * PS._lip()) & box(0, W, 0, D, 0, WALL_H)
     if io:
         for cx in POCKET_X:
@@ -1129,7 +1133,46 @@ def build_shell_cam():
     T-0088). Here it differs only by the slot for the camera's flat cable through that bay's floor; T-0217 draws the
     station's seats in it."""
     x0, x1, y0, y1 = CAM_SLOT
-    return build_shell() - box(x0, x1, y0, y1, -0.5, FLOOR + 0.5)
+    b = build_shell()
+    cx, cy = bay_1()
+    adds, cuts = _station().bay_furniture(cx, cy)
+    for a in adds:
+        b += a
+    for c in cuts:
+        b -= c
+    return b - box(x0, x1, y0, y1, -0.5, FLOOR + 0.5)
+
+
+def _station():
+    """cad/parts/photo_station.py: the station's seats, bosses and floorless pocket (T-0217)."""
+    import photo_station
+    return photo_station
+
+
+def station_pockets():
+    """The twin's station as ((bin column, level, pocket column, j) of position 7, the same of bay 1), where j indexes
+    POCKET_Y (0 the front row; the twin's row 0 is the rear row)."""
+    by_id = {p.pocket_id: p for p in T.default_pockets(P.ENCLOSED_ROLES)}
+    out = []
+    for k in P.STATION_POCKETS:
+        g = by_id[k]                        # bare roles: all 36 positions, the station's two included
+        out.append((g.col // NX, g.level, g.col % NX, NY - 1 - g.row))
+    return tuple(out)
+
+
+def station_in_io():
+    """(pocket column, j) of position 7 inside the input/output bin, which must hold it, in its rear row."""
+    (c, lv, i, j), _ = station_pockets()
+    _, io_col, io_level, _, _ = tray_pockets()[0]
+    assert (c, lv) == (io_col, io_level) and j == NY - 1, "position 7 is not a rear pocket of the input/output bin"
+    return (i, j)
+
+
+def bay_1():
+    """(x, y) of bay 1's centre in its bin (bin00): the pocket under position 7."""
+    _, (c, lv, i, j) = station_pockets()
+    assert (c, lv) == (0, 0), "bay 1 is not in bin00, the bin with the camera's slot"
+    return POCKET_X[i], POCKET_Y[j]
 
 
 def build_end(width, top=False, end="tower", screen=False):
@@ -1866,6 +1909,7 @@ def _checked_once():
     import tempfile
     digest = hashlib.sha256()
     for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__), _HERE / "screen_frame.py", _SECTION,
+                 _HERE / "photo_station.py",
                  _HERE.parent / "bought" / "d2f.py",
                  _HERE.parent / "bought" / "touch_display2.py"):
         digest.update(path.read_bytes())

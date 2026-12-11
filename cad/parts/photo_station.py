@@ -344,6 +344,73 @@ def machine_match():
     ]
 
 
+# --- the station in the machine (T-0217): bay 1 in bin00, position 7 above it in the input/output bin --------------------
+# Bay 1 is a storage-bin pocket (cad/parts/bin_shell.py `build_shell_cam`), so its walls, floor (Z 0 to 3.0) and wall top
+# (40.8) are the bin's; what this adds to it is the stand's own floor furniture, at the same heights. Position 7 is the
+# input/output bin's rear pocket in column 0 with its floor cut away to the throat (`station_floor_cut`).
+BAY_SEAT_OUT = OPEN_X        # 32.45: the channel's outer face is bay 1's own wall (no outer lip, finding T-0061) [derived]
+BAY_SEAT_IN = SEAT_IN        # 27.2: the inner face, as in the stand [derived]
+BAY_RAIL_IN = BAY_SEAT_IN - SEAT_LIP          # 26.0: the rail's inner face
+BAY_STRIP_L = 75.0           # mm each strip: three 25 mm cuts of S-004 [derived] ICD-06 section 1 (T-0208)
+BAY_STRIP_X = (BAY_SEAT_IN + STRIP_W / 2, BAY_SEAT_OUT - STRIP_W / 2)   # 29.7 to 29.95: where a strip's centre can lie
+BAY_STRIP_DRAWN = STRIP_X_MAX                 # 29.9: the strips are drawn where ICD-06 section 1 puts them
+
+
+def bay_furniture(cx, cy):
+    """What bay 1 gains, in the bin frame, for the pocket centred at (cx, cy): (adds, cuts).
+
+    Adds: two seat rails along the bay's long walls, each a 1.2 mm inner lip with the bay wall as its outer face, the
+    channel floor at Z 30.0 (strip face Z 32.0, 110.8 mm under the card), 0.7 mm spare over strip, diffuser and film; four
+    camera bosses 15.5 mm tall from the bay floor (lens face Z 30.0). Cuts: the bosses' pilot holes."""
+    from build123d import Cylinder
+    adds, cuts = [], []
+    for s in (-1, 1):
+        lo, hi = sorted((s * BAY_RAIL_IN, s * (BAY_SEAT_OUT + 0.01)))
+        rail = box(cx + lo, cx + hi, cy - OPEN_Y - 0.01, cy + OPEN_Y + 0.01, FLOOR_T - 0.01, SEAT_FLOOR_Z + SEAT_DEPTH)
+        clo, chi = sorted((s * BAY_SEAT_IN, s * (BAY_SEAT_OUT + 0.02)))
+        adds.append(rail - box(cx + clo, cx + chi, cy - OPEN_Y - 1, cy + OPEN_Y + 1, SEAT_FLOOR_Z, SEAT_FLOOR_Z + SEAT_DEPTH + 1))
+    for x, y in cam_holes():
+        adds.append(Pos(cx + x, cy + y, FLOOR_T - 0.01) * Cylinder(BOSS_D / 2, STANDOFF + 0.01, align=(_C, _C, _MIN)))
+        cuts.append(Pos(cx + x, cy + y, FLOOR_T + 1.0) * Cylinder(PILOT_D / 2, STANDOFF + 0.01, align=(_C, _C, _MIN)))
+    return adds, cuts
+
+
+def station_floor_cut(cx, cy, floor=FLOOR_T):
+    """Position 7's floor, cut away to the pocket's own throat (64.9 x 90.3), for the pocket centred at (cx, cy)."""
+    return box(cx - OPEN_X, cx + OPEN_X, cy - OPEN_Y, cy + OPEN_Y, -0.5, floor + 0.01)
+
+
+def camera_at(cx, cy):
+    """(x, y, z) of the camera model's origin in the bin frame: the lens axis on the bay's centre, the board's back on the
+    bosses (Z 18.5). See cad/bought/camera_module3.py for the model's frame."""
+    return (cx, cy, FLOOR_T + STANDOFF)
+
+
+def strips_at(cx, cy):
+    """[(x0, y0, z0)] of the two strips' low corners in the bin frame: centred along the bay, 29.9 mm either side, on the
+    channel floor."""
+    return [(cx + s * BAY_STRIP_DRAWN - STRIP_W / 2, cy - BAY_STRIP_L / 2, SEAT_FLOOR_Z) for s in (-1, 1)]
+
+
+def bay_checks():
+    """The machine station's figures, asserted (T-0217). Rows (name, value)."""
+    lo, hi = BAY_STRIP_X
+    rows = [
+        ("bay: channel, mm from the axis", (BAY_SEAT_IN, BAY_SEAT_OUT)),
+        ("bay: a strip's centre can lie, mm from the axis", (round(lo, 3), round(hi, 3))),
+        ("bay: strips drawn at, mm from the axis", BAY_STRIP_DRAWN),
+        ("bay: strip length, mm, against the bay's 90.3", BAY_STRIP_L),
+        ("bay: rail top Z, against the throat's foot 36.48", SEAT_FLOOR_Z + SEAT_DEPTH),
+        ("bay: inner lip to the view cone at its top, mm", round((BAY_RAIL_IN) - cone_half(SEAT_FLOOR_Z + SEAT_DEPTH, VIEW[0] / 2), 3)),
+    ]
+    assert abs(lo - 29.7) < 1e-9 and abs(hi - 29.95) < 1e-9, (lo, hi)
+    assert lo <= BAY_STRIP_DRAWN <= hi
+    assert BAY_STRIP_L < 2 * OPEN_Y and BAY_STRIP_L % 25.0 == 0
+    assert SEAT_FLOOR_Z + SEAT_DEPTH < THROAT_Z - LEVEL1_Z        # the rails stand in the bay's straight walls
+    assert abs(BAY_RAIL_IN - 26.0) < 1e-9 and BAY_RAIL_IN - cone_half(SEAT_FLOOR_Z + SEAT_DEPTH, VIEW[0] / 2) > 20.0
+    return rows
+
+
 def build():
     """The box, as it prints."""
     checks()
