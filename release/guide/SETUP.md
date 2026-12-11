@@ -187,7 +187,7 @@ again if the check fails. Adding a column calibrates the new column by itself.
 
 - **Tools:** none
 - **Picture:** none needed
-- **Do:** Pull each of the three trays out by the lip along the top of its face, empty it, and push it back in.
+- **Do:** Empty each of the three trays, pulling it out by the lip along the top of its face, and leave it pushed fully in.
 - **Check:** Each tray is back flush with the bin front, and the app's **Home** shows all three trays shut.
 - **If not:** If a tray shows open, pull it out and push it in again until the magnet holds it.
 
