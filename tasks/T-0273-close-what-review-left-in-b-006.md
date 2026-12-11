@@ -3,13 +3,13 @@ id: T-0273
 title: Close what review left in bench request B-006 before Tyler prints from it
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [human/bench/B-006-base-joint.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0273.md]
-claimed_by:
+claimed_by: R-20261211-1115-worker-T-0273
 ---
 
 ## Goal
