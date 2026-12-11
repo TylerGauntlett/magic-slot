@@ -3,7 +3,7 @@ id: T-0227
 title: Sweep the live documents for pocket ids in the old by-row numbering
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0177]
