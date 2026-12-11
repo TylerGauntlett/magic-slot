@@ -4,7 +4,8 @@ Status: **Draft** (T-0018, 2026-12-01; pocket check log added by T-0050, ADR-001
 state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch threshold in 3.6 by T-0092, 2026-12-05;
 `name_only` identifications recorded by T-0085, 2026-12-06: sections 1, 2, 3.4, 3.9, 5; the wall's columns by T-0170,
 2026-12-09: sections 1, 2, 3.2, 3.3, 3.6, 3.10, 5; matching against a `name_only` card's candidates by T-0193,
-2026-12-10: sections 1, 2, 3.4, 3.9). Frozen at G2. Owner: `app`.
+2026-12-10: sections 1, 2, 3.4, 3.9; the calibration record and the wall questions read from the catalog by T-0226,
+2026-12-11: sections 1, 2, 3.10, 3.11, 5). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -30,6 +31,7 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Column state | `column_state` (view) | Derived: `ready`, `uncalibrated`, `absent` or `gone`, from the latest `column_log` row (3.10) |
 | Pocket state | `pocket_state` (view) | Derived: `ok` or `suspect` from the latest `pocket_check_log` row, or its column's `uncalibrated` or `absent` (3.10) |
 | Card options | `card_option` (view) | Derived: every printing a catalogued card may be, ranked, for matching a reading to it (3.4) |
+| Calibration record | `service_pocket_cal`, `service_level_cal`, `service_cup_cal` | Service working state: what the calibration job learnt (3.11) |
 | Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
@@ -262,6 +264,25 @@ CREATE TABLE service_inflight (             -- at most one row: the card cycle i
   src_h0      REAL,                         -- source height at the touch before the pick
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
   ts          TEXT NOT NULL
+);
+CREATE TABLE service_pocket_cal (           -- the calibration job's record, one row per grid position (3.11)
+  pocket_id  INTEGER PRIMARY KEY,           -- ICD-01 position: a pocket, or the photo station (no `pocket` row)
+  dx         REAL,                          -- sent with SET_POCKET_OFFSET, mm
+  dy         REAL,
+  top_z      REAL,                          -- wall top beside it, Z_motion
+  floor_z    REAL,                          -- empty floor, Z_motion; NULL: never touched empty (the drawing's stands)
+  ts         TEXT NOT NULL,
+  job_id     TEXT
+);
+CREATE TABLE service_level_cal (            -- SET_LEVEL_OFFSET as last sent (3.11)
+  level      INTEGER PRIMARY KEY,
+  dz         REAL NOT NULL,
+  ts         TEXT NOT NULL
+);
+CREATE TABLE service_cup_cal (              -- the cup's effective radius at the reference height (3.11)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  r_eff      REAL NOT NULL,
+  ts         TEXT NOT NULL
 );
 ```
 
@@ -590,6 +611,36 @@ catalog (`software/service/wall.py`, `reconcile`). What it learns is appended to
   third pocket column of the column before it, which is placed from the new base's rack (ADR-0027 Amendment 1).
 - **Capacity** (ICD-04 `/status` `wall`) counts storage pockets in `ready` columns: 17, 29 or 41 at two, three or four
   columns `[derived from assumed: ADR-0027 section 7]`, times `pocket.capacity`.
+- **Which column was taken** is read from the catalog, not held in memory (T-0226): the app asks while a column is
+  `absent`, more columns could have been the one taken than are absent, and a pocket of the present columns that
+  could have shifted is still `suspect` (`wall_changed`). The person's answer (`taken`) appends a second `absent` row
+  for the absent column, with no travel; a log that ends in one `absent` row is a question still open
+  (`wall.ask_which`). "Put it back" writes nothing and leaves it open; "gone" closes it.
+- **What is checked again** is read from the catalog each time the check runs (`wall.to_recalibrate`, T-0226): the
+  pockets of every `uncalibrated` column, and the third pocket column of the column before each. A check cut short by
+  a refusal, a re-home or a restart starts again, whole, at the next count.
+
+### 3.11 The calibration record (`service_pocket_cal`, `service_level_cal`, `service_cup_cal`; T-0226)
+
+What the calibration job (ICD-03 section 6; `software/service/calibration.py`) learnt, kept by the service so that a
+partial calibration can build on it and the firmware's values can be sent again if its variables file is lost
+(ICD-03 section 6, "Restore"). Working state like 3.8: rows are updated in place, nothing is replayed.
+
+| Table | Row | Written | Read |
+| --- | --- | --- | --- |
+| `service_pocket_cal` | One per grid position calibrated: `dx`, `dy` as sent with `SET_POCKET_OFFSET`; `top_z` the land beside it; `floor_z` its empty floor | After every job, for the positions it measured; a column left out keeps its row | `floor_z` seeds the floor table at start-up in place of the drawing's (ICD-03 section 2); `top_z` and the level rows decide a partial job's level heights |
+| `service_level_cal` | One per level: `dz` as last sent with `SET_LEVEL_OFFSET` | When a job sends it | A partial job never lowers a level below it |
+| `service_cup_cal` | The cup's effective radius `r` at the reference height (T-0210: kept in the record) | When a job measured a pocket with both X walls | A job whose pockets give no `r` (one bin again) uses it |
+
+- **A floor is kept only where the pocket was empty.** ICD-03 section 6 row e: one touch at the drawn centre of an
+  **empty** storage or scratch pocket. A pocket the catalog says holds cards (a column put back, the third pocket
+  column of the column before a new one) touches its stack, not its floor; its `floor_z` stays as it was (NULL: the
+  drawing's). Once a pocket holds cards its check is touch against touch (3.8) anyway. Trays are not kept: their
+  baseline is re-taken at every seating (3.8).
+- **A floor past `CAL_TOUCH`'s bound** (Klipper's "No trigger"; the job homes and goes on, T-0216) is not a floor: the
+  earlier figure, or the drawing's, stands `[judgment call, C-1018]`.
+- Positions, not bins, as in 3.10: when a middle column is taken and the catalog shifts its cards (`column_shift`),
+  these rows do not move; the shifted pockets are touched by `check_columns`, not calibrated again (open, below).
 
 ## 4. Example queries
 
@@ -692,5 +743,9 @@ Open until G2:
 - Whether `image_ref` captures are kept, and for how long (needs ICD-06 and a storage budget).
 - Full-text search (SQLite FTS5) instead of `LIKE`, if `LIKE` proves slow on the Pi; not measured yet.
 - Pocket address columns, once ICD-01 defines the coordinate system.
+- The three calibration tables (3.11, T-0226): the service's working state; their columns may follow the calibration
+  job (T-0098's `verify` and `restore`, the tray agreement reads) without an ADR. Whether the columns to the right of
+  a middle column taken off should be calibrated again, not only touched: their bins moved one place along the wall
+  and the firmware's offsets are by id.
 - The `column_log` events and `column_state` names (T-0170): they follow the service's handling of ADR-0027 and may
   change with the first app screen that shows them. `pocket.column_no` is nullable only for rows written before T-0170.

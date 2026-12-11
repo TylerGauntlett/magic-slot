@@ -220,7 +220,7 @@ kind `calibrate`); the firmware only moves and touches.
 
 | | Quantity | Per | Found by | Kept in, written by | Repeated when |
 | --- | --- | --- | --- | --- | --- |
-| a | Lift zero | machine | `HOME`'s ceiling switch (ADR-0020) | not kept; found by every `HOME` | every `HOME`. If B-002 puts the home spread in TH-H4's middle band (0.06 to 0.10 mm), the service also touches the land beside pocket 20 after each `HOME` and subtracts the change from that pocket's calibration reading (about 3 s `[assumed]`) |
+| a | Lift zero | machine | `HOME`'s ceiling switch (ADR-0020) | not kept; found by every `HOME` | every `HOME`. If B-002 puts the home spread in TH-H4's middle band (0.06 to 0.10 mm), the service also touches the land beside pocket 8 after each `HOME` and subtracts the change from that pocket's calibration reading (about 3 s `[assumed]`) |
 | b | Pocket centre, X and Y | every pocket with a floor; the station from its bin's fit (b-method below) | touching the lead-in slopes of the walls the head can reach (one Y wall; one or both X walls), then the bin's fit | firmware saved variables `p<id>_dx`, `p<id>_dy`, written by the service with `SET_POCKET_OFFSET` (C-60 kept) | first build; a bin taken off or a level re-stacked (that bin only); a failed verify (c) |
 | c | Wall top | bin | one touch on the land beside a pocket | service database | with b. Sets d |
 | d | Level travel height | level | highest wall top on the level (c) against nominal | firmware saved variable `l<level>_dz`, written with `SET_LEVEL_OFFSET` (proposed) | with b |
