@@ -2,9 +2,13 @@
 
 Requested by: T-0230 · Status: requested
 
-**Part A needs nothing bought: it is runnable now.** Two prints of the machine's own bin base (the first two columns
-of the wall, so nothing is wasted if they pass), calipers, a 2 mm hex key, a sheet of paper, a strap or belt and a
-short length of the filament you print with. (No calipers? Part A waits for S-034, already the calipers line of
+Stages: Part A (chapters 1 and 2) can run now and waits only on the two prints; Part B (chapter 3) waits on O-003, the
+one order, and steps 3.6 to 3.8 also on T-0191's cap base; Part C (chapter 4) waits on the first build. None has run.
+
+**Part A needs nothing bought: it is runnable now.** Two prints of the machine's own bin bases, the board base and
+the plain base (columns 1 and 2 of the wall, joined as the machine joins them, so nothing is wasted if they pass),
+calipers, a 2 mm hex key, a sheet of paper, a strap or belt, a book or wood block at least 15 mm thick, and a short
+length of the filament you print with. (No calipers? Part A waits for S-034, already the calipers line of
 O-003.) About 2 hours of hands-on time after the prints. **Part B** uses parts
 already on the one order (O-003) and nothing more. **Part C** is a short list for the first build, when the cart,
 board and firmware exist.
@@ -53,17 +57,19 @@ first build).
 
 | Item | ID | Printed or bought | Part | Notes |
 | --- | --- | --- | --- | --- |
-| Bin base, two | P- not allocated (`bin_base`) | printed | A | The machine's own part: 228 × 247 × 71.6 mm, 391.7 cm³ of solid model `[measured: cad/manifest.lock.json]`. These become columns 0 and 1 of the wall if they pass |
-| PLA filament, up to about 1 kg | — | owned | A | 2 × 391.7 cm³ × 1.24 g/cm³ `[assumed]` = 971 g if printed solid; walls and infill take less. Use the filament the machine will be printed in |
+| Board base, one | P- not allocated (`bin_base_board`) | printed | A | The machine's own part, column 1 of the wall: 228 × 247 × 71.6 mm, 412.4 cm³ of solid model `[derived: cad/manifest.lock.json]`. It is **base A** below |
+| Base, one | P- not allocated (`bin_base`) | printed | A | The machine's own part, column 2 of the wall: 228 × 247 × 71.6 mm, 391.7 cm³ of solid model `[derived: cad/manifest.lock.json]`. It is **base B** below. The joint between the two is the track rail's real seam (finding T-0187), so both become the machine's columns 1 and 2 if they pass |
+| PLA filament, up to about 1 kg | — | owned | A | (412.4 + 391.7) cm³ × 1.24 g/cm³ `[assumed]` = 997 g if printed solid; walls and infill take less. Use the filament the machine will be printed in |
 | Two 30 mm pieces of that filament (1.75 mm), cut side by side from one spool | — | owned | A | The **rods**: laid in two tooth gaps, the calipers measure over them. Any two identical round rods 1.5 to 2.0 mm will do `[assumed]` |
 | Calipers that read 0.01 or 0.02 mm, with a depth rod | S-034 | owned, or bought | A, B, C | Already the calipers line of O-003 (C-08). Nothing new to order. Repeatability about ±0.02 mm `[assumed]` |
 | Metric hex key, 2 mm | — | owned | A | In the assembly guide's tool list (`release/guide/ASSEMBLY.md`, "Tools you must own") |
 | One sheet of printer paper | — | owned | A | A 0.1 mm feeler `[assumed: 80 g/m² paper]` |
-| A strap, or a trouser belt, at least 1 m | — | owned | A | Pulls the two bases tight end to end |
+| A strap, or a trouser belt, at least 1.2 m | — | owned | A | Pulls the two bases tight end to end, round the top band of their walls only (step 2.5) |
+| A book or wood block, at least 15 mm thick and about 100 × 15 mm or more on its face | — | owned | A | The **pad**: stands between the strap and base B's right-hand face so the strap never touches the latch arm, pins or rail tongue that stand out of that face (up to 12 mm) |
 | Kitchen scale reading to 1 g | — | owned | B, C | |
 | Multimeter with a resistance range | — | owned | B | As B-002 |
 | Joint contacts, Adafruit 5467, one pair | S-051 | bought (O-003) | B | One of the four pairs the machine uses |
-| 2020 V-slot rail: the track rail's 543 mm piece and one 216 mm add-on piece, or two offcuts of 100 mm or more | S-023 | bought (O-003) | B | Cut as the BOM's cut list says |
+| 2020 V-slot rail: one 216 mm add-on piece of the track rail, and the 543 mm piece or any offcut of 100 mm or more | S-023 | bought (O-003) | B | Cut as the BOM's cut list says. The right-hand piece in step 3.4 must be the 216 mm one: its right end has to reach base B's leaf |
 | Pinion, KHK SS1-20A | S-044 | bought (O-003) | B, C | |
 | Track motor, 17HS15-1504S1 | S-047 | bought (O-003) | B, C | In Part B only a handle for the pinion; not powered |
 | Contact switch D2F-01FL-D, one | S-015 | bought (O-003) | B | One of the ten (two are spares) |
@@ -71,28 +77,31 @@ first build).
 | The first build: cart on its rail, board flashed, firmware running | — | — | C | `release/guide/ASSEMBLY.md` and `SETUP.md` |
 
 Print files: open the repository on GitHub → **Actions** → **cad** → the newest run on `main` → **Artifacts** →
-`print-files`; `bin_base` is in it as `.3mf` and `.stl`. Or build them: `python3 cad/build.py` (setup in
-`cad/README.md`).
+`print-files`; `bin_base_board` and `bin_base` are in it as `.3mf` and `.stl`. Or build them: `python3 cad/build.py`
+(setup in `cad/README.md`).
 
-Print time: **not sliced**; no slicer runs in an agent session. Up to about 11 to 18 hours a base if printed solid
-`[assumed: 391.7 cm³ at 6 to 10 mm³/s]`, less with the stock infill. Step 1.1 records the real figure.
+Print time: **not sliced**; no slicer runs in an agent session. Up to about 11 to 19 hours a base if printed solid
+`[assumed: 391.7 and 412.4 cm³ at 6 to 10 mm³/s]`, less with the stock infill. Step 1.1 records the real figure.
 
 Names used below. Lay the two bases side by side as they stand in the machine, fronts towards you. **Base A** is the
-left one: its right-hand face carries the two pins and the latch arm. **Base B** is the right one: its left-hand face
-has the two sockets and the latch's window, and its front wall has the small release hole low down near that face.
-The **rack** is the row of teeth along the floor of each base's trough. The **joint gap** is the tooth gap the seam
-runs through (each rack ends in half a gap, so two ends make one gap). Gaps are counted from it: gap −5 is the fifth
-gap to its left, on base A; gap +5 the fifth to its right, on base B.
+board base, on the left: its right-hand face carries the two pins and the latch arm, and the rail tongue with its
+leaf. **Base B** is the plain base, on the right: its left-hand face has the two sockets and the latch's window, and
+its front wall has the small release hole low down near that face. Base B's right-hand face carries pins, a latch arm
+and a tongue of its own, for the next column; nothing in this request joins to them, and they must not be pressed on.
+The **rack** is the row of teeth on the low curb along the floor of each base's trough. Its teeth face backward,
+towards the back of the base, so each tooth gap is a short upright groove in the curb's back face, 13 mm tall. The
+**joint gap** is the tooth gap the seam runs through (each rack ends in half a gap, so two ends make one gap). Gaps are
+counted from it: gap −5 is the fifth gap to its left, on base A; gap +5 the fifth to its right, on base B.
 
 ## Steps
 
 ## 1. Print and look (Part A, runnable now)
 
-Parts for this chapter: 2 × P- not allocated (`bin_base`). Tools: calipers S-034.
+Parts for this chapter: 1 × P- not allocated (`bin_base_board`), 1 × P- not allocated (`bin_base`). Tools: calipers S-034.
 
-### Step 1.1 · Print the two bin bases
+### Step 1.1 · Print the board base and the plain base
 
-- **Parts:** 2 × bin base P- not allocated (`bin_base`)
+- **Parts:** 1 × board base P- not allocated (`bin_base_board`), 1 × base P- not allocated (`bin_base`)
 - **Tools:** the printer and its PLA (owned)
 - **Picture:** none needed
 - **Way round:** as the print file has them: do not rotate or flip; the rack's teeth print flat, as in the machine
@@ -105,7 +114,7 @@ Parts for this chapter: 2 × P- not allocated (`bin_base`). Tools: calipers S-03
 - **Parts:** none
 - **Tools:** calipers S-034
 - **Picture:** none needed
-- **Way round:** the leaf is the thin strip on the saddle at base A's right-hand end, under where the rail's front lip will lie
+- **Way round:** the leaf is the thin strip on the seam saddle at each base's right-hand end, under where the rail's front lip will lie
 - **Do:** On each base, measure how far the leaf's tip stands above the saddle's top with the depth rod, three times.
 - **Check:** The leaf is a free strip, not fused to its recess, and stands at least 1.0 mm above the saddle (drawn 1.5 mm). Pass mark: **TH-J2g**.
 - **If not:** Record the height and photograph it. A leaf printed shut or drooped flat is a fail of TH-J2g: `cad` redraws it (finding T-0187 doubted the 10.5 mm one-sided bridge).
@@ -124,19 +133,21 @@ Parts for this chapter: 2 × P- not allocated (`bin_base`). Tools: calipers S-03
 - **Parts:** none
 - **Tools:** the two rods (owned filament)
 - **Picture:** none needed
-- **Do:** At each end of each rack, press one rod into each of the ten gaps nearest the end with a fingertip.
-- **Check:** The rod sits down in every gap and touches both flanks; no tooth tip is missing, split or blobbed. Photograph one end close up. Pass mark: **TH-J2f** (a). The roots will print rounded (0.66 mm gap): record only.
+- **Way round:** the rod upright, pushed forward into the groove with a fingertip from behind the rack
+- **Do:** At each end of each rack, stand one rod in each of the ten gaps nearest the end.
+- **Check:** The rod goes in to the bottom of every groove, stands upright, and touches both flanks; no tooth tip is missing, split or blobbed. Photograph one end close up. Pass mark: **TH-J2f** (a). The roots will print rounded (0.66 mm gap): record only.
 - **If not:** Record which gaps the rod does not enter and why (a filled root, a strand). A gap that will not take the rod is a fail of TH-J2f: `cad` looks at the tooth form (C-447).
 
 **Chapter check.** Two whole bases, each with a free leaf and a rack whose end gaps all take a rod.
 
 ## 2. The joint and the rack across it (Part A, runnable now)
 
-Parts for this chapter: the two bases from chapter 1; two rods; a sheet of paper; a strap. Tools: calipers S-034, 2 mm hex key.
+Parts for this chapter: the two bases from chapter 1; two rods; a sheet of paper; a strap and the pad. Tools: calipers S-034, 2 mm hex key.
 
 How to read **over the rods** (used in steps 2.2, 2.4, 2.6 and 2.11): stand both rods upright in the two gaps named,
-press each one down into its gap with a fingertip, close the calipers' outside jaws gently on the outer sides of the
-two rods at the height of the tooth tips, read, take the calipers off. Three readings each time; write down all
+each one resting on the trough floor, and pinch each forward into its groove with a fingertip from behind the rack, so
+it touches both flanks. Close the calipers' outside jaws gently on the outer sides of the two rods level with the top
+of the curb, the same height every time, read, take the calipers off. Three readings each time; write down all
 three. The number is about 33 mm `[derived: 10 pitches of 3.1304 mm plus a rod]`; only the differences matter.
 
 ### Step 2.1 · Measure the two rods
@@ -176,14 +187,15 @@ three. The number is about 33 mm `[derived: 10 pitches of 3.1304 mm plus a rod]`
 - **Check:** Three readings: **M_L**, within 0.03 mm of each other. Pass mark: none yet (step 2.6 uses it).
 - **If not:** Re-seat the rods and read again.
 
-### Step 2.5 · Pull a strap tight around both bases end to end
+### Step 2.5 · Pull a strap tight round the top of both bases, end to end
 
 - **Parts:** none
-- **Tools:** a strap or belt (owned); a sheet of paper
+- **Tools:** a strap or belt (owned); the pad (a book or block at least 15 mm thick, owned); a sheet of paper
 - **Picture:** none needed
-- **Do:** Around the two bases lengthwise, pull the strap tight so it presses the two outer end faces towards each other.
-- **Check:** The edge of the paper slid along the seam on the front, back and top enters it nowhere: the faces meet. Pass mark: **TH-J2a**.
-- **If not:** Record where the paper enters. Faces that will not meet under the strap fail TH-J2a: something stands proud on a face (a pin boss, a seam on the print). Photograph it for `cad`.
+- **Way round:** the strap runs lengthwise round the top band of the walls only, no lower than 55 mm above the table: on base B's right-hand face the latch arm, pins and rail tongue for the next column stand out up to 12 mm between 30 and 51 mm up `[derived: cad/parts/bin_shell.py, PIN_YZ, LATCH_Z, SEAM_TONGUE]`. Stand the pad flat against base B's right-hand face, its bottom edge no lower than 55 mm up, so the strap bears on the pad and never on that face. Base A's left-hand face is flat (sockets only): the strap may bear on it directly
+- **Do:** Pull the strap tight so it presses the two outer end faces towards each other.
+- **Check:** Nothing on base B's right-hand face is touched by the strap or the pad, and the edge of the paper slid along the seam on the front, back and top enters it nowhere: the faces meet. Pass mark: **TH-J2a**.
+- **If not:** Record where the paper enters. If the strap rides down, take it off and press the two outer end faces together with two flat hands above the pins instead, with a helper reading the calipers in step 2.6. Faces that will not meet fail TH-J2a: something stands proud on a face (a pin boss, a seam on the print). Photograph it for `cad`.
 
 ### Step 2.6 · Measure across the joint, strapped
 
@@ -264,7 +276,7 @@ Parts for this chapter: S-051, S-023, S-044, S-047, S-015; P- not allocated (`bi
 - **Tools:** multimeter, 2 mm hex key
 - **Picture:** none needed
 - **Do:** With the bases latched, read the resistance from each pin's back on base A to the same pin's back on base B.
-- **Check:** Six readings, each **under 33 Ω**. Pass mark: **TH-J2j** (b).
+- **Check:** Six readings, each **under 25 Ω**. Pass mark: **TH-J2j** (b).
 - **If not:** Record which pin and its reading. Re-seat the halves once and read again before recording a fail.
 
 ### Step 3.3 · Push the bases together and part them twenty times
@@ -273,18 +285,18 @@ Parts for this chapter: S-051, S-023, S-044, S-047, S-015; P- not allocated (`bi
 - **Tools:** multimeter, 2 mm hex key
 - **Picture:** none needed
 - **Do:** Part the bases with the key and join them again twenty times, reading pins 1 and 6 through the joint each time.
-- **Check:** All forty readings **under 33 Ω**, and neither half is pulled out of its seat when the bases part. Pass mark: **TH-J2j** (b, c).
+- **Check:** All forty readings **under 25 Ω**, and neither half is pulled out of its seat when the bases part. Pass mark: **TH-J2j** (b, c).
 - **If not:** Record the cycle and the reading. A half that comes out with the other base fails TH-J2j (c): `cad` adds a retainer (proposed in finding T-0187).
 
 ### Step 3.4 · Lay the two rail pieces over the seam
 
-- **Parts:** 2 rail pieces S-023 (the 543 mm and a 216 mm piece or two offcuts of 100 mm and more)
+- **Parts:** 2 rail pieces S-023 (the 216 mm add-on piece, and the 543 mm piece or an offcut of 100 mm or more)
 - **Tools:** calipers S-034
 - **Picture:** none needed
-- **Way round:** the right-hand piece lies on base A's seam-saddle tongue, its left end over the leaf
-- **Do:** On the saddles of the two latched bases, lay the two rail pieces end to end across the seam, as the machine has them.
-- **Check:** The step between the two rails' tops at their meeting ends, by the depth rod, is **≤ 0.20 mm**; record whether the two ends touch. Pass mark: **TH-J2i**.
-- **If not:** Record the step and which piece sits high. Ends that stand apart with the leaf under them say the leaf does not push (TH-J2g passed or not): record the gap for `mech`.
+- **Way round:** as the machine has them (finding T-0187): the left-hand piece on base A's saddles, its right end at the seam; the 216 mm piece on base A's seam-saddle tongue and base B's saddles, its left end over base A's leaf and its right end against base B's leaf, which stands up on base B's own seam saddle at the far right
+- **Do:** Lay the two rail pieces end to end across the seam, pressing the 216 mm piece's left end down over base A's leaf.
+- **Check:** Base A's leaf folds flat into its recess under the 216 mm piece, which lies on the saddle and not on the leaf; base B's leaf stands against the 216 mm piece's right end and pushes it left until the two pieces' ends touch; the step between the two rails' tops at their meeting ends, by the depth rod, is **≤ 0.20 mm**. Pass mark: **TH-J2i**; whether the ends touch: record only.
+- **If not:** Record the step and which piece sits high. A piece that rides up on base A's leaf says the leaf does not fold into its recess: `cad`. Ends that stand apart say base B's leaf, the last leaf in the line and the only one that pushes, does not push hard enough: record the gap and step 1.2's height for that leaf, for `mech`.
 
 ### Step 3.5 · Push the pinion along the rack across the joint
 
@@ -322,7 +334,7 @@ Parts for this chapter: S-051, S-023, S-044, S-047, S-015; P- not allocated (`bi
 - **Check:** No crack, white mark or split layer at its root, and it springs back straight. Pass mark: **TH-J2k** (c).
 - **If not:** Record the cycle and where it marked: the leaf is near its limit across the layers (11.4 of 13.3 MPa at the stop `[derived from assumed: finding T-0180]`).
 
-**Chapter check.** The two bases latched with their contacts reading under 33 Ω, the rails lying flush across the
+**Chapter check.** The two bases latched with their contacts reading under 25 Ω, the rails lying flush across the
 seam, and the pinion rolling over the joint; the striker leaf whole after twenty stops.
 
 ## 4. On the first build (Part C)
@@ -336,7 +348,8 @@ Parts for this chapter: the first build, nothing more. Tools: calipers S-034, ki
 - **Parts:** none
 - **Tools:** calipers S-034
 - **Picture:** none needed
-- **Do:** With the track motor holding, rock the cart by hand over base 0, base 1 and the joint, reading its play with the depth rod.
+- **Way round:** over column 1's base, column 2's base and the joint between them
+- **Do:** With the track motor holding, rock the cart by hand at each place, reading its play with the depth rod.
 - **Check:** Three readings at each place; every one **0.20 to 0.70 mm** (drawn 0.45 `[derived from assumed: ADR-0027 Amendment 1]`). Pass mark: **TH-J2h**.
 - **If not:** Record the three places' figures: `mech` re-sets the motor's axis (ICD-01 section 6).
 
@@ -401,12 +414,12 @@ this request (`thresholds.md` section 9).
 | g20 = M_L20 − M_P (2.11) | **TH-J2c: ≤ 0.30 mm** | |
 | g + s, against the 2.39 mm a joint that breaks the wall count at four columns (`REMAINDER_MM` 10 mm, T-0170) | record only | |
 | 5467 half seats dry and stays tipped; body, flange and nose sizes (3.1) | **TH-J2j (a)** | |
-| Six pins through the joint (3.2); pins 1 and 6 over 20 cycles, halves stay seated (3.3) | **TH-J2j (b, c): each < 33 Ω**; 20 of 20 | |
+| Six pins through the joint (3.2); pins 1 and 6 over 20 cycles, halves stay seated (3.3) | **TH-J2j (b, c): each < 25 Ω**; 20 of 20 | |
 | Rail step at the seam; do the ends touch (3.4) | **TH-J2i: ≤ 0.20 mm**; ends: record only | |
 | Pinion across the joint, 10 of 10 (3.5) | **TH-J2f (b)** | |
 | D2F lever force at the click (3.6) | **TH-J2k (a): ≤ 25 g** | |
 | Striker leaf k; force ÷ k (3.7); twenty stops (3.8) | **TH-J2k (b): ≤ 1.12 mm**; (c) no crack | |
-| Backlash over base 0, base 1, the joint (4.1) | **TH-J2h: 0.20 to 0.70 mm** | |
+| Backlash over columns 1 and 2 and their joint (4.1) | **TH-J2h: 0.20 to 0.70 mm** | |
 | Drag force (4.2) | record only (3 N assumed) | |
 | `MEASURE_WALL` ×5: counts, remainders, stop past the trip (4.3) | **TH-J2l (a)**: counts right, spread ≤ 0.5 mm | |
 | After 1,000 passes (4.4) | **TH-J2l (b)**: no error, within 0.5 mm, no wear | |
@@ -424,7 +437,8 @@ Why these lines:
   joint: it says `max_offset` ±3.0 mm or a per-column offset (fw, finding T-0177) must change before a fourth column.
 - **TH-J2e and TH-J2i, 0.20 mm.** T-0155's rail step `[assumed]`; for the tip line it is about 0.15 mm of backlash,
   inside TH-J2h's range.
-- **TH-J2j, 33 Ω.** T-0071's 100 Ω for the loop through three mated joints `[assumed threshold]`, a third each.
+- **TH-J2j, 25 Ω.** T-0071's 100 Ω for the loop `[assumed threshold]`, shared by the four mated joints of the MVP
+  wall (finding T-0187: four joints on the drawn wall), a quarter each.
 - **TH-J2k, 25 g and 1.12 mm.** The D2F data sheet's 0.25 N `[verified: finding T-0180]` and the room T-0180 found
   between the trip and the stop `[derived from assumed]`.
 - **TH-J2h, 0.20 to 0.70 mm.** ADR-0027 Amendment 1's range for the centre distance's tolerance `[derived from
