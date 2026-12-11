@@ -203,6 +203,7 @@ SWEEPS = {
     "assumed": (BASE, 0.030),
     "touch sd 0.050 (TH-H2 fail line)": (BASE, 0.050),
     "touch sd 0.060": (BASE, 0.060),
+    "touch sd 0.070": (BASE, 0.070),
     "bellows give unequal +-0.3": (replace(BASE, give_diff_mm=0.3), 0.030),
     "bellows give unequal +-0.6": (replace(BASE, give_diff_mm=0.6), 0.030),
     "bellows give unequal +-0.9": (replace(BASE, give_diff_mm=0.9), 0.030),
@@ -278,15 +279,16 @@ def test_the_section_6_method_finds_every_pocket_within_half_a_millimetre(case):
 # Where the bar stops holding (review of #235 measured 0.66 mm at touch sd 0.100 and 0.55 at give +-1.2). Over 48
 # walls each: the last magnitude that holds 0.5 mm and the first that does not [computed from assumed].
 LIMITS = {
-    "touch sd": ((BASE, 0.060), (BASE, 0.070)),
+    "touch sd": ((BASE, 0.070), (BASE, 0.080)),
     "bellows give unequal": ((replace(BASE, give_diff_mm=0.9), 0.030), (replace(BASE, give_diff_mm=1.2), 0.030)),
 }
 
 
 @pytest.mark.parametrize("unknown", LIMITS)
 def test_the_magnitude_at_which_the_bar_stops_holding_is_pinned(unknown):
-    """Touch sd: holds at 0.060 mm (TH-H2's fail line is 0.050), fails at 0.070. Unequal give: holds at +-0.9 mm, fails
-    at +-1.2. Both told to fw (T-0210) and qa in finding T-0216. If the method improves, move the pair."""
+    """Touch sd: holds at 0.070 mm (TH-H2's fail line is 0.050), fails at 0.080 (worst 0.55 mm, 2 of 45 finished walls
+    over the bar). Unequal give: holds at +-0.9 mm, fails at +-1.2 (worst 0.55, 3 of 47). Both told to fw (T-0210) and
+    qa in finding T-0216. If the method improves, move the pair."""
     (good, good_noise), (bad, bad_noise) = LIMITS[unknown]
     worst, _, finished = judge(good, good_noise, range(48))
     assert worst <= WORST_MM and finished >= 40
@@ -306,7 +308,7 @@ def test_the_magnitude_at_which_the_bar_stops_holding_is_pinned(unknown):
 # against the affine fit's 0.49 at +-0.45, over 48 walls a case).
 JOINT_STOPS = {   # (columns, joint mm) -> walls of 24 the job stops on
     (2, 0.0): 0, (2, 0.15): 0, (2, -0.15): 0, (2, 0.45): 8, (2, -0.45): 4,
-    (3, 0.0): 0, (3, 0.15): 2, (3, -0.15): 2, (3, 0.45): 12, (3, -0.45): 10,
+    (3, 0.0): 0, (3, 0.15): 3, (3, -0.15): 2, (3, 0.45): 12, (3, -0.45): 10,
     (4, 0.0): 1, (4, 0.15): 3, (4, -0.15): 2, (4, 0.45): 18, (4, -0.45): 18,
 }
 

@@ -227,11 +227,15 @@ class Job:
         for ids in bins.values():
             for pid in ids:
                 self.walls(pid)
-        spans = [h_ref("x") - (w[("x", 1)] - w[("x", -1)]) / 2 for p, w in self.rec.walls.items()
-                 if w[("x", -1)] is not None and w[("x", 1)] is not None and not self.split(p)]   # a joint between them adds to the span
+        spans = {p: h_ref("x") - (w[("x", 1)] - w[("x", -1)]) / 2 for p, w in self.rec.walls.items()
+                 if w[("x", -1)] is not None and w[("x", 1)] is not None}
         if not spans:
             raise CalibrationStopped(0, "no pocket gave both X walls: the cup's radius is unknown")
-        self.rec.r_eff = median(spans)
+        whole = [v for p, v in spans.items() if not self.split(p)]
+        split = [v for p, v in spans.items() if self.split(p)]
+        if whole and split and abs(median(split) - median(whole)) > STEP_TAKEN_MM / 2:
+            spans = dict(enumerate(whole))   # T-0216: a joint between a pocket's walls takes half of it off r_eff: the
+        self.rec.r_eff = median(spans.values())   # second pockets' spans are left out only when they show one
         trays = set(t.layout.trays)
         for b, ids in bins.items():
             meas = {pid: self.centre(pid) for pid in ids}
@@ -303,9 +307,11 @@ def _lstsq(rows: list, b: list) -> list:
 
 STEP_MIN = 5    # [assumed] X readings (pocket centres and split pockets' right-hand walls) a bin needs before its fit also
                 # takes a joint's step: four unknowns in X, and one spare
+STEP_TAKEN_MM = 0.2   # [assumed] a fitted step smaller than this is left out (the bin is fitted as before T-0216): the
+                      # extra unknown costs more than a small joint error, at print and touch noise (finding T-0216)
 
 
-def fit_bin(t: T.Twin, meas: dict, far: dict | None = None):
+def fit_bin(t: T.Twin, meas: dict, far: dict | None = None, joints: bool = True):
     """Map drawn -> measured for one bin from its measured pockets: least-squares affine from three or more, a shift,
     turn and scale from two, a shift from one. Returns f(pocket_id) -> (dx, dy) for any grid position of the bin.
 
@@ -326,7 +332,7 @@ def fit_bin(t: T.Twin, meas: dict, far: dict | None = None):
         return lambda p: (0.0, 0.0)
     first = min(rack(t, p) for p in ids)
     later = [rack(t, p) > first for p in ids]
-    step = len(ids) >= 3 and len(ids) + len(far) >= STEP_MIN and (any(later) or far) and not all(later)
+    step = joints and len(ids) >= 3 and len(ids) + len(far) >= STEP_MIN and (any(later) or far) and not all(later)
     if not step:                # too few readings for the step: a split pocket gives its midpoint, as before T-0216, so
         meas = {p: ((meas[p][0] + far[p]) / 2, meas[p][1]) if p in far else meas[p] for p in ids}   # the fit stays linear
     pts = [(*drawn(p), meas[p]) for p in ids]
@@ -348,6 +354,8 @@ def fit_bin(t: T.Twin, meas: dict, far: dict | None = None):
     if step:
         xs = [r + (1.0 if k else 0.0,) for r, k in zip(rows, later)] + [(*drawn(p), 1.0, 1.0) for p in far]
         cx = _lstsq(xs, [x + d[0] for x, _, d in pts] + [drawn(p)[0] + v for p, v in far.items()])
+        if abs(cx[3]) < STEP_TAKEN_MM:   # no joint error worth an unknown: the affine fit on midpoints, as before T-0216
+            return fit_bin(t, meas, far, joints=False)
     else:
         cx = _lstsq(rows, [x + d[0] for x, _, d in pts]) + [0.0]
 
