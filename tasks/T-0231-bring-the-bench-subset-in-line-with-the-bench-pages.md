@@ -3,7 +3,7 @@ id: T-0231
 title: Bring the order page's bench subset in line with what the bench pages now use
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

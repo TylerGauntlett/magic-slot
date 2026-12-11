@@ -3,7 +3,7 @@ id: T-0226
 title: Port the calibration job into the service and close the three gaps in how a changed wall is checked
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0170]

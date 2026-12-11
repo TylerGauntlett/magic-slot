@@ -3,7 +3,7 @@ id: T-0205
 title: Price the small mechanical parts and total the add-on column kit
 lane: bom
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0204]
