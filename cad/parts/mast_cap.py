@@ -1,4 +1,4 @@
-"""The mast cap (P-012 proposed): what rides the top guide rail (ADR-0016 Amendment 2, B2 and B5; drawn by T-0147).
+"""The mast cap (P-027; T-0202 moved it off P-012, the docs lane's first shell piece): what rides the top guide rail (ADR-0016 Amendment 2, B2 and B5; drawn by T-0147).
 
 A printed cap pressed onto the top of the mast's 2020 column. It carries a 2 x 10 mm steel pin, and on the pin two
 MR52ZZ bearings (2 x 5 x 2.5 mm) stacked into a 5 mm roller that stands in the top guide rail's downward slot and bears

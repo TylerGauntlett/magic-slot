@@ -1,4 +1,4 @@
-"""The beam root block (P-026 proposed), and with it the whole reach guide and drive of ADR-0016 Amendment 3 as corrected by T-0164, drawn as parts (T-0168).
+"""The beam root block (P-028; T-0202), and with it the whole reach guide and drive of ADR-0016 Amendment 3 as corrected by T-0164, drawn as parts (T-0168).
 
 What hangs from the lift carriage and moves the head along the beam:
 
@@ -6,7 +6,7 @@ What hangs from the lift carriage and moves the head along the beam:
   reach_shim      0.5 mm steel strip between rail and flat (bought, cut to the rail)
   reach_rail      MGN7H rail, 150 mm, hung upside down at x -4.5 (bought: cad/bought/mgn7.py)
   reach_carriage  its carriage, face at b; the head is bolted to it and it rides along y with the head
-  beam_root       printed root block (P-026 proposed): two columns up into the band carry the flat from y 180 back;
+  beam_root       printed root block (P-028): two columns up into the band carry the flat from y 180 back;
                   its body below b stands in front of the lift plate, from y 196, and hooks over the plate's top;
                   two bosses carry the corner idlers
   reach_idler_*   three idlers, each two F623ZZ back to back on a 3 mm pin (bought: cad/bought/f623zz.py)
@@ -244,13 +244,33 @@ def in_place(x, b, cup_y):
 
 
 RIDES_HEAD = {"reach_carriage"}
-# Pairs that touch or mesh by design: a pin in its bore and its hole, the stack rail/shim/flat/columns, the belt on
-# its idlers and in the pulley's teeth.
+# The one pair check() lets share volume: the belt's ribbon is drawn on its pitch line, so it runs into the pulley's teeth.
+# Everything else that touches by design (a pin in its bore, the stack rail/shim/flat/columns, the belt on its idlers'
+# faces) is drawn face to face and shares no volume, so it needs no entry here.
 MESH = {("reach_belt", "reach_pulley")}
 
 
+PRINT_NOTE = ("Print standing on its underside (the face at b - 30), columns up, in PLA. Supports from the build plate are "
+              "needed under three faces no orientation avoids: the saddle hook (40 x 6 mm, 20 mm up; its underside bears on the "
+              "lift plate's top edge, so clean it flat), and the two columns' fronts with the Z home cradle (y 180 to 196, "
+              "30 mm up). The 2.4 mm slot tops in the cradle's ear bridge without them.")
+SUPPORTED = 3   # the faces PRINT_NOTE names: check() fails if the drawing gains or loses one
+
+
+def overhangs(min_width=3.0):
+    """Downward faces above the bed in print orientation, wider than a bridge (min_width) both ways: [(area, bbox)]."""
+    blk = build()
+    out = []
+    for f in blk.faces():
+        if f.normal_at(f.center()).Z < -0.7 and f.center().Z > 0.01:
+            bb = f.bounding_box()
+            if min(bb.size.X, bb.size.Y) > min_width:
+                out.append((round(f.area, 1), [round(v, 1) for v in (bb.min.X, bb.max.X, bb.min.Y, bb.max.Y, bb.min.Z)]))
+    return out
+
+
 def build():
-    """The root block as it prints: standing on its underside, columns up."""
+    """The root block as it prints: standing on its underside, columns up (PRINT_NOTE: supports under three faces)."""
     blk = root_block()
     bb = blk.bounding_box()
     return Pos(-bb.center().X, -bb.center().Y, -bb.min.Z) * blk
@@ -343,6 +363,10 @@ def check(eps=0.01):
         assert B._common(hb, bins) < eps, f"a plate bolt's head enters the bins' plane (y {R.D:g}) at b {b:.1f}"
         assert hb.bounding_box().min.Y >= ROOT_Y_FRONT - 1e-6, f"a plate bolt's head stands forward of y {ROOT_Y_FRONT:g}"
     out["plate_bolt_heads_front_y"] = round(heads.bounding_box().min.Y, 2)
+    # 11. the print note names every face that needs support (T-0202)
+    oh = overhangs()
+    assert len(oh) == SUPPORTED, f"the root block has {len(oh)} faces to support in print, PRINT_NOTE names {SUPPORTED}: {oh}"
+    out["print_supported_faces_mm2"] = [a for a, _ in oh]
     rb = root_block()
     out["root_block_mm"] = [round(v, 2) for v in (rb.bounding_box().size.X, rb.bounding_box().size.Y, rb.bounding_box().size.Z)]
     out["root_block_cm3"] = round(rb.volume / 1000, 2)
