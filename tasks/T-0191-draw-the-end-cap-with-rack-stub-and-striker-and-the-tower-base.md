@@ -3,13 +3,13 @@ id: T-0191
 title: Draw the 82 mm end cap with the rack stub and striker, and the tower base with the jack and no track motor seat
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0187, T-0190, T-0180]
 needs: none
 outputs: [cad/, demo/cad_positions.json, lanes/cad/findings/T-0191.md]
-claimed_by:
+claimed_by: R-20261211-0757-worker-T-0191
 ---
 
 ## Goal
