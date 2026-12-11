@@ -3,7 +3,7 @@ id: T-0230
 title: Write bench request B-006 for the base joint and the rack across it
 lane: qa
 phase: F1
-status: todo
+status: rework
 priority: 2
 model: opus
 depends_on: []
@@ -36,3 +36,7 @@ Six findings point at a bench request for the base joint that is reserved but un
 
 - Changing any design figure
 - B-002 and B-001
+
+## Amendment (R-20261211-0846-synth, 2026-12-11)
+
+- **Sent back by review (#303, closed).** Start a fresh branch from `task/T-0230`; everything on it stands except what follows. (1) The page asks for two `bin_base` prints as "columns 0 and 1": the machine has one plain `bin_base`, at column 2; columns 0 and 1 are `bin_base_pi` and `bin_base_board`. Ask for `bin_base_board` + `bin_base` (columns 1 and 2, the real rail seam at x 432) and recompute volume, mass and time. (2) Step 2.5's strap bears on the latch arm, pins and tongue of base B: say where it may bear, or squeeze by hand. (3) The rack teeth face backward: the rods stand in vertical grooves and are pinched in. (4) Step 3.4's "If not" contradicts T-0187 (a leaf under a rail folds flat). (5) TH-J2j: four joints, 25 Ω, not three and 33 Ω. (6) Add the `Stages:` line of `thresholds.md` section 9; `[measured: cad/manifest.lock.json]` is not an allowed tag form. The gap and spacing split in the twin is already proposed by T-0177: do not propose it again.

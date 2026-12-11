@@ -65,3 +65,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0193: the best guess matters less to the catalog now; the candidate list must always hold the true printing; measuring how often the best guess is right is (proposed) → see `lanes/app/findings/T-0193.md`
 - from T-0199: `vision-real` and `vision-index` filters widened to the files their steps read; an unlisted read fails `board` → see `lanes/sys/findings/T-0199.md`
 - from T-0212: ICD-06 section 5 (line 177) differs from what is built: a pinned index release placed by the firmware install (T-0258) → see `lanes/fw/findings/T-0212.md`
+- from T-0231: the lens polariser is film cut from S-078, "linear" `[assumed]`; B-001 A11 decides whether film is good enough → see `lanes/bom/findings/T-0231.md`
+- from T-0207: must a stack of cards be all one way up? The user manual has it `OPEN` (proposed) → see `lanes/docs/findings/T-0207.md`
