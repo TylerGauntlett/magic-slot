@@ -283,7 +283,9 @@ def icd_rows() -> dict[str, tuple[str, list]]:
            ("Status read firmware state (`/printer/info`)", any_of("read:state"), ""),
            ("Status read `_CC.touch_z` (`last_probe_z`)", any_of("read:last_probe_z"), ""),
            ("Status read `_CC.wall_columns` (`wall_columns`, T-0235)", any_of("read:wall_columns"),
-            "the twin does not serve it yet: `motion._twin_wall_columns` reads it from the twin's events (finding T-0235)")]
+            "the twin serves it (`Twin.wall_columns`, T-0245): 0 until `MEASURE_WALL` and after any restart, the starter "
+            "held till then; `test_a_restarted_firmware_holds_every_move_to_the_starter_until_the_wall_is_counted_again` "
+            "replays the refusal through Klipper; also `simulation/twin/test_wall_count.py`")]
     rows["ICD-03 motion"] = ("Commands, parameters, errors, rules; the commands also go through real Klipper in T-0175's replay.", r3)
     rows["ICD-04 service API"] = ("Not driven through HTTP, by design (finding T-0154: ICD-04 is held by its own contract test, T-0219). "
                                   "Each row is the service function an endpoint would call.", [

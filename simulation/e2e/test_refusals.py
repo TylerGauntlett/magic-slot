@@ -149,6 +149,57 @@ def test_a_wall_with_its_end_cap_off_is_refused_and_counted_once_it_is_back(colu
     settled(world)
 
 
+
+# ---- the wall's count after a restart (T-0245; machine.cfg since T-0223, ICD-03 section 2 `_CC.wall_columns`) ---------
+
+NOT_MEASURED = "beyond the starter: the wall is not measured, MEASURE_WALL first"   # machine.cfg `_GOTO`'s own text
+
+
+def test_a_restarted_firmware_holds_every_move_to_the_starter_until_the_wall_is_counted_again(columns):
+    """machine.cfg forgets `_CC.wall_columns` whenever Klipper starts again (a power cut, `FIRMWARE_RESTART`) and then
+    holds `GOTO_POCKET` and `CAL_TOUCH` to the two-column starter's wall until `MEASURE_WALL` counts it. After each kind
+    of restart the harness sends, through the service's own link, a move to a pocket past the starter before the count:
+    the twin refuses it with machine.cfg's name and nothing moves, and the replay holds Klipper to the same refusal on
+    the same line (`_SIM_RESTART` puts Klipper where the twin went). A starter pocket is reached meanwhile; after
+    `MEASURE_WALL` the far pocket is too. Then the service, which reads the count as 0, counts the wall itself before
+    its next cycle and files on. On a two-column wall the starter is the whole wall: nothing is past it."""
+    world = filed_world(columns, 35, QUIET, cards=as_full_as_the_mvp(20, columns))
+    link, twin = world.m.twin, world.twin
+    assert twin.wall_columns == columns
+    near = min(p for p in world.storage if twin.pockets[p].column < P.COLUMNS_MIN)
+    far = [p for p in world.storage if twin.pockets[p].column >= P.COLUMNS_MIN]
+    assert bool(far) is (columns > P.COLUMNS_MIN)
+    counts = world.events("measure_wall")
+
+    for restart in (twin.power_loss, link.firmware_restart):
+        restart()
+        assert twin.wall_columns == 0 and not twin.homed
+        link.home()
+        assert twin.wall_columns == 0                                       # HOME does not count
+        for pocket in far[:1] + far[-1:]:
+            before = where(twin)
+            with pytest.raises(MotionError) as err:
+                link.goto_pocket(pocket)
+            assert err.value.code == "E_UNKNOWN_POCKET" and NOT_MEASURED in str(err.value)
+            assert refused(link.cal_touch, pocket, 0.0, 0.0) == "E_BAD_PARAMETER"   # CAL_TOUCH: "outside the reach"
+            assert where(twin) == before
+        link.goto_pocket(near)                                              # the starter is reached uncounted
+        assert twin.at == near
+        link.park()
+
+    link.measure_wall()
+    assert twin.wall_columns == columns
+    for pocket in far[:1] + far[-1:]:
+        link.goto_pocket(pocket)
+        assert twin.at == pocket
+    link.park()
+
+    twin.power_loss()                                                       # and once more, for the service to meet
+    assert twin.wall_columns == 0
+    carry_on(world, 4, 350)
+    assert twin.wall_columns == columns and world.events("measure_wall") >= counts + 2
+
+
 # ---- the carried-card travel rule (T-0195 amendment, from T-0122's review) ------------------------------------------
 
 def test_a_carried_card_never_crosses_the_track_forward_of_the_line(columns):

@@ -270,6 +270,7 @@ class Twin:
                                                      # 0 makes the paths of before T-0224, for the tests that show what it buys
         self.detached: list[dict] = []    # ground truth: columns taken off, with their cards (`remove_column`)
         self.wall_travel_mm: float | None = None   # what the last MEASURE_WALL read; None before one, or when nothing tripped
+        self._wall_columns = 0            # machine.cfg `_CC.wall_columns` (ICD-03 section 2): see `wall_columns` (T-0245)
         self.state = "ready"              # Moonraker's /printer/info state (ICD-03 section 2): "ready" or "shutdown" (T-0100)
         self.shutdown_message: str | None = None
         self._fail: dict[str, list[str]] = {}   # fail_next: queued failures per command
@@ -413,9 +414,28 @@ class Twin:
         self.built = B.Built(errors=self.built.errors, lip_r=self.built.lip_r, level_dz=dict(self.built.level_dz))
         self.trays = {wall.pocket_id(*old_wall.position(t)): out for t, out in old_trays.items()}   # trays are in column 0
         self.homed, self.at, self.at_station, self.over_pocket, self.lit = False, None, False, False, False
-        self.wall_travel_mm = None
+        self.wall_travel_mm, self._wall_columns = None, 0   # the cover loop opened: machine.cfg forgets the count
         self.events.append(("wall_changed", None, ()))
         self._check_reach()
+
+    # ---- the firmware's count of the wall (ICD-03 section 2 `_CC.wall_columns`; machine.cfg since T-0223; T-0245) -----
+
+    @property
+    def wall_columns(self) -> int:
+        """What `_CC.wall_columns` reads: the column count the last `measure_wall` found since the firmware started, else
+        0. It is 0 at start-up, after `power_loss` and `firmware_restart` (Klipper starts again with every `_CC` variable
+        at its config value; a `shutdown` keeps it until the restart), after the cover loop opens (`add_column`,
+        `remove_column`: machine.cfg's `cover_loop` press_gcode), and from the start of a `measure_wall` until it counts,
+        so a refused count leaves 0. While it is 0, `goto_pocket` and `cal_touch` are held to the two-column starter's
+        wall (`x_max`), as machine.cfg's `_GOTO` and `CAL_TOUCH` are."""
+        return self._wall_columns
+
+    @property
+    def x_max(self) -> float:
+        """machine.cfg's bound on X for `_GOTO` and `CAL_TOUCH` (T-0223): the last pocket column of the counted wall, or of
+        the starter's (`wall_min`, 2 columns) before a count, plus `x_over` (`AXIS_OVERTRAVEL_MM`, 3 mm)."""
+        wc = self._wall_columns or P.COLUMNS_MIN
+        return P.WELL_TO_FIRST_COLUMN_MM + P.PITCH_X_MM * (wc * P.POCKET_COLS_PER_BLOCK - 1) + P.AXIS_OVERTRAVEL_MM
 
     # ---- failures on demand and the firmware's shutdown (T-0100; ICD-03 section 3) ------------------------------------
 
@@ -465,6 +485,7 @@ class Twin:
         self.state, self.shutdown_message = "ready", None
         self.lit, self.homed, self.probe_locked, self.over_pocket, self.idle_s = False, False, False, False, 0.0
         self._idle_fired = False
+        self._wall_columns = 0                         # Klipper starts again: `_CC.wall_columns` at its config value (T-0245)
         self._charge("restart", P.FIRMWARE_RESTART_S)
         self.events.append(("firmware_restart", None, ()))
 
@@ -491,6 +512,7 @@ class Twin:
         self.events.append(("power_loss", self.at, tuple(c.uid for c in self.held)))
         self._vent()
         self.lit, self.homed, self.probe_locked = False, False, False
+        self._wall_columns = 0                         # the firmware starts again with mains: the count is gone (T-0245)
 
     # ---- motion commands -----------------------------------------------------------------------
     # Each refuses in the order machine.cfg checks, so the `E_` name a service sees for a doubly wrong call is the
@@ -541,6 +563,7 @@ class Twin:
         if pocket is None:
             raise MotionError("E_UNKNOWN_POCKET", str(pocket_id))
         dx, dy = self.offsets.get(pocket_id, (0.0, 0.0))
+        self._need_on_the_wall(pocket.xyz[0] + dx)
         self._travel(pocket.xyz[0] + dx, pocket.xyz[1] + dy, pocket.level, pocket_id)
         self.at, self.at_station, self.over_pocket = pocket_id, False, True
         e = self.params.place_error_mm
@@ -618,7 +641,7 @@ class Twin:
             raise MotionError("E_BAD_PARAMETER", "DX or DY beyond half a pitch")
         nx, ny, _ = pocket.xyz
         x, y = nx + dx, ny + dy
-        if not (0 <= x <= self.wall.travel_x_mm + P.AXIS_OVERTRAVEL_MM and 0 <= y <= P.TRAVEL_Y_MM + P.AXIS_OVERTRAVEL_MM):
+        if not (0 <= x <= self.x_max + 1e-6 and 0 <= y <= P.TRAVEL_Y_MM + P.AXIS_OVERTRAVEL_MM):   # T-0245: the counted wall
             raise MotionError("E_BAD_PARAMETER", "outside the reach")
         if self.down and not self.cal_down:              # down after a TOUCH: machine.cfg sends LIFT (the pump is off: no pick)
             self._charge("lift", M.lift_s(self.depth_mm))
@@ -694,6 +717,7 @@ class Twin:
         self._need_ready_to_travel()
         if self.pump:
             raise MotionError("E_CARD_HELD")
+        self._wall_columns = 0                                    # machine.cfg zeroes the count before it searches (T-0245)
         lim = M.LIMITS
         self._moves((0.0, 0.0, self.level))                       # to the well, head home: ordinary travel
         self.x_mm, self.y_mm = 0.0, 0.0
@@ -710,6 +734,7 @@ class Twin:
         except ValueError as e:
             self.wall_travel_mm = None
             raise MotionError("E_WALL_COUNT", str(e)) from None
+        self._wall_columns = P.columns_from_travel(self.wall_travel_mm)
         return self.wall_travel_mm
 
     def touch(self, samples: int = 1, expect: float | None = None) -> float:
@@ -1032,6 +1057,12 @@ class Twin:
     def _need_tray(self, pocket_id: int) -> None:
         if pocket_id not in self.trays:
             raise ValueError(f"pocket {pocket_id} is not a tray in layout {self.layout.name!r}")
+
+    def _need_on_the_wall(self, x_mm: float) -> None:
+        """machine.cfg `_GOTO` (T-0223): a pocket past `x_max` is refused, with the firmware's own two texts."""
+        if x_mm > self.x_max + 1e-6:
+            raise MotionError("E_UNKNOWN_POCKET", "beyond the measured wall" if self._wall_columns
+                              else "beyond the starter: the wall is not measured, MEASURE_WALL first")
 
     def _need_ready_to_travel(self) -> None:
         if not self.homed or self.probe_locked:

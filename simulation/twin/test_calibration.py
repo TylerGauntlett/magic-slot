@@ -446,7 +446,7 @@ def test_the_job_never_touches_a_wall_where_a_peel_post_lands_first():
     """cad's scan_clearance (finding T-0060) finds the posts, on the head's x axis, land on the outer side walls of the
     first and last pocket columns before the lip reaches the lead-in. The job must leave those walls alone."""
     t = twin()
-    t.home()
+    t.home(); t.measure_wall()                                          # else CAL_TOUCH is held to the starter (T-0245)
     job = C.Job(t)
     touched = []
     real = t.cal_touch

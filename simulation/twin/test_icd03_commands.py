@@ -18,7 +18,7 @@ T = P.CARD_THICKNESS_MM
 def machine(noise=0.0, place_error=0.0, **faults):
     t = Twin(params=P.Params(faults=P.FaultRates(**faults), touch_noise_mm=noise, place_error_mm=place_error, seed=1), layout=L)
     t.load(LOW, ["a", "b", "c"])
-    t.home()
+    t.home(); t.measure_wall()    # counted, as the service does after HOME (T-0245)
     return t
 
 

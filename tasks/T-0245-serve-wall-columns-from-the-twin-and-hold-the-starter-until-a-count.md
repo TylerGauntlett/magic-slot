@@ -3,13 +3,13 @@ id: T-0245
 title: Serve `wall_columns` from the twin, hold the starter until `measure_wall`, and forget the count on a restart
 lane: sim
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/twin/, simulation/e2e/, software/service/motion.py, lanes/sim/findings/T-0245.md]
-claimed_by:
+claimed_by: R-20261211-0036-worker-T-0245
 ---
 
 ## Goal
@@ -26,11 +26,11 @@ The firmware allows only the two-column starter until `MEASURE_WALL` has run and
 
 ## Acceptance criteria
 
-- [ ] `Twin` serves `wall_columns` (0 before a count and after `power_loss`, `firmware_restart` and `shutdown` then restart; the measured count after `measure_wall`)
-- [ ] A move to a pocket beyond the starter before a count is refused by the twin with the firmware's own error name; a test shows the twin and Klipper refusing the same stream
-- [ ] The stand-in in `software/service/motion.py` is gone and `pytest software` passes unchanged otherwise
-- [ ] `pytest simulation/twin` and `pytest simulation/e2e` pass; `COVERAGE.md` is current; `sim e2e` replays every stream with nothing allow-listed
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `Twin` serves `wall_columns` (0 before a count and after `power_loss`, `firmware_restart` and `shutdown` then restart; the measured count after `measure_wall`)
+- [x] A move to a pocket beyond the starter before a count is refused by the twin with the firmware's own error name; a test shows the twin and Klipper refusing the same stream
+- [x] The stand-in in `software/service/motion.py` is gone and `pytest software` passes unchanged otherwise
+- [x] `pytest simulation/twin` and `pytest simulation/e2e` pass; `COVERAGE.md` is current; `sim e2e` replays every stream with nothing allow-listed
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
