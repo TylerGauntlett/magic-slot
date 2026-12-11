@@ -110,3 +110,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0201: none to do: the twin works in mm and does not read the reach's step rate → see `lanes/fw/findings/T-0201.md`
 - from T-0188: the twin's lid figures are unchanged (5 mm, 275 mm tall) → see `lanes/cad/findings/T-0188.md`
 - from T-0228: the Z home lever is pressed at travel height and trips only on the tab; the twin models neither (no change asked) → see `lanes/mech/findings/T-0228.md`
+- from the synthesizer (R-20261210-2348-synth): review of T-0216 left the station's bar unpinned, the failing side of `LIMITS` loose and the bar blind to a skipped `set_pocket_offset` (T-0259); proposed and not tasks: a random "No trigger" during calibration, `E_HEAD_DOWN` after `TRAY_RELEASE` + `SET_LEVEL_OFFSET`, level offsets from land touches → see `lanes/sim/findings/T-0216.md`
+- from T-0216: `.github/workflows/sim-e2e.yml` gained two cad paths (the trigger-path check asked for them) → see `lanes/sim/findings/T-0216.md`

@@ -28,7 +28,6 @@ Gates ticked: G0, G1
 - `T-0202` [cad] P2 — Read the rail's and carriage's holes through CI, and correct the reach drive's fixings, tags and print note
 - `T-0205` [bom] P2 — Price the small mechanical parts and total the add-on column kit
 - `T-0207` [docs] P2 — Draft the setup and user-manual chapters that the decisions already allow
-- `T-0216` [sim] P2 — Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper
 - `T-0217` [cad] P2 — Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor
 - `T-0219` [app] P2 — Close ICD-04's review defects and write its OpenAPI file, checked in CI
 - `T-0224` [fw] P2 — Arrive at every pocket from one side, in the firmware and the twin together
@@ -52,6 +51,7 @@ Gates ticked: G0, G1
 - `T-0256` [fw] P2 — Close the install script's review defects: the archive check, a re-run over a newer index, and the swap
 - `T-0257` [docs] P2 — Close what review left in the assembly guide: the soldering rule, the tray row, stale pointers and a two-way parts check
 - `T-0258` [vision] P2 — Write where the installed index and guide pages live, and how they arrive, into ICD-06 section 5
+- `T-0259` [sim] P2 — Pin what review left open in the calibration sweep: the station's 1.0 mm bar and the figures past the limits
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0162` [docs] P3 — Write the setup guide's firmware chapter
 - `T-0173` [sys] P3 — Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
@@ -275,7 +275,7 @@ Gates ticked: G0, G1
 | [T-0213](tasks/T-0213-run-the-install-in-the-pi-os-image-and-close-its-review-defects.md) | fw | ready |  | Run the install script inside the pinned Pi OS image and close the defects review found |
 | [T-0214](tasks/T-0214-consolidate-the-orders-sellers.md) | bom | todo | waits on T-0205 | Bring the one order under 15 sellers without a dearer parts list |
 | [T-0215](tasks/T-0215-make-the-order-point-script-fail-closed.md) | qa | done |  | Make the order-point script fail closed, and prove its dispatch path on main |
-| [T-0216](tasks/T-0216-put-the-calibration-commands-in-the-end-to-end-replay.md) | sim | ready |  | Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper |
+| [T-0216](tasks/T-0216-put-the-calibration-commands-in-the-end-to-end-replay.md) | sim | done |  | Put CAL_TOUCH and SET_LEVEL_OFFSET in the end-to-end stream and replay one calibration in Klipper |
 | [T-0217](tasks/T-0217-draw-the-photo-station-into-the-input-output-bin.md) | cad | ready |  | Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor |
 | [T-0218](tasks/T-0218-clear-the-stale-conflict-text-and-relink-the-track-motor.md) | demo | ready |  | Clear the demo's stale conflict text and point the track motor's wire and model at the motor the register buys |
 | [T-0219](tasks/T-0219-close-icd-04s-review-defects-and-write-its-openapi-file.md) | app | ready |  | Close ICD-04's review defects and write its OpenAPI file, checked in CI |
@@ -318,6 +318,8 @@ Gates ticked: G0, G1
 | [T-0256](tasks/T-0256-close-the-install-scripts-review-defects.md) | fw | ready |  | Close the install script's review defects: the archive check, a re-run over a newer index, and the swap |
 | [T-0257](tasks/T-0257-close-what-review-left-in-the-assembly-guide.md) | docs | ready |  | Close what review left in the assembly guide: the soldering rule, the tray row, stale pointers and a two-way parts check |
 | [T-0258](tasks/T-0258-write-the-installed-index-and-its-delivery-into-icd-06.md) | vision | ready |  | Write where the installed index and guide pages live, and how they arrive, into ICD-06 section 5 |
+| [T-0259](tasks/T-0259-pin-what-review-left-open-in-the-calibration-sweep.md) | sim | ready |  | Pin what review left open in the calibration sweep: the station's 1.0 mm bar and the figures past the limits |
+| [T-0260](tasks/T-0260-rewrite-icd-03-section-6b-as-the-calibration-that-runs.md) | fw | todo | waits on T-0249 | Rewrite ICD-03 section 6 (b) as the calibration the twin runs and Klipper replays |
 
 ## F2
 

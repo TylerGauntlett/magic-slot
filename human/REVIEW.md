@@ -1,6 +1,6 @@
 # Review — Tyler's one page
 
-Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-11, R-20261210-2348-synth (five merges: the lids stay 5 mm and may carry 0.45 kg, not 2 kg; the wiring is priced; the assembly guide follows the base joint and the bench soldering; the install puts the card data on the Pi; the lift's home switch lever is read off its datasheet and rides the ceiling. One sent back: the demo's "covers off" control, whose own test fails).
+Rewritten by the synthesizer every run (ADR-0014). Last update: 2026-12-11, R-20261210-2348-synth (six merges: the lids stay 5 mm and may carry 0.45 kg, not 2 kg; the wiring is priced; the assembly guide follows the base joint and the bench soldering; the install puts the card data on the Pi; the lift's home switch lever is read off its datasheet and rides the ceiling; calibration now runs through the real motion firmware in simulation. One sent back: the demo's "covers off" control, whose own test fails).
 **Nothing in the project waits on you** except spending money (section 3) and work only hands can do (section 4).
 Everything else is for you to look at when you like and override if you disagree.
 
@@ -50,6 +50,12 @@ Everything else is for you to look at when you like and override if you disagree
 8. **Sent back: the demo's "Covers off" control (T-0152).** The covers lift off along the path the drawing
    proves and the magnets go with them, but the test written for the control fails every time, so the demo's
    check is red and it was not merged (C-1010). The page does not show it yet.
+8a. **Calibration now runs through the real motion firmware in simulation (T-0216, merged; C-1015 to C-1021).**
+   The machine finds each pocket by touch; that procedure is now part of the whole-process test at two, three and
+   four columns. In simulation it places every pocket within 0.5 mm as long as a touch repeats within 0.07 mm and
+   the two sides of a pocket give within 0.9 mm of each other; past that it does not, and the tests now say so.
+   All of this is on `[assumed]` figures until the pick rig is on your bench (B-002). **One thing to know:** at
+   four columns the calibration stops when a joint between bins is out by 0.75 mm or more.
 9. **Gate G2 is not ticked (C-1013).** The whole-process simulation is green; all six interface documents are
    still at Draft, four conflict rows are open in the freeze plan, and the proving run of every gate check at one
    commit is still to do (T-0225).
@@ -140,7 +146,7 @@ Each lane's headline design, in `lanes/<lane>/RECORD.md`. A tick from you in `hu
 work waits on it. **All twelve are Proposed; you have ticked none, so nothing was unticked.** No lane has finished
 its tasks, so none is at "report ready for final review". **One headline changed this run: the cad report's top
 load is 0.45 kg, not 2 kg (T-0188; section 0 item 2).** The docs report's third decision now asks about 64 bench
-joints of you, following the electrical report's change of last run. Rows below were refreshed for the six lanes
+joints of you, following the electrical report's change of last run. Rows below were refreshed for the seven lanes
 this run touched.
 
 | Lane | Tasks done | Report | Reviewed by you |
@@ -154,7 +160,7 @@ this run touched.
 | [fw](../lanes/fw/RECORD.md) | 18 of 22 | Proposed. **Merged this run: the card data and guide pages placed by the install (T-0212).** Next: the install's three review defects (T-0256), the home speed ceiling with mech's figures (T-0249), arriving at every pocket from one side (T-0224), the Pi OS image run (T-0213). Look first at C-991 (the index is pinned, not the newest), C-993, then C-947, C-618 and C-622 | not yet |
 | [mech](../lanes/mech/RECORD.md) | 22 of 27 | Proposed. **Merged this run: the lift's home switch as its datasheet reads (T-0228).** Left: what review found in it and the wall-end leaf (T-0255), the reach mount and bridge (T-0246), the tower standing low and the 0.45 kg in mech's files (T-0247), the base check against the drawn bases (T-0186). Look first at C-1001, C-1003, then C-934, C-955 | not yet |
 | [qa](../lanes/qa/RECORD.md) | 13 of 17 | Proposed. Nothing merged. Next: the one-commit proving run (T-0225), the joint bench request B-006 (T-0230), the cover loop and new bench rows (T-0234, T-0239). Look first at C-688, C-659, then decision 1: how often the machine may be silently wrong or need you | not yet |
-| [sim](../lanes/sim/RECORD.md) | 21 of 26 | Proposed. **Merged this run: refusals in the whole-process test, agreed by the real motion firmware (T-0195).** Left: calibration through the real firmware and a wider sweep (T-0216), the simulator forgetting its count as the firmware does (T-0245). Look first at C-920, then C-643, C-450 | not yet |
+| [sim](../lanes/sim/RECORD.md) | 22 of 27 | Proposed. **Merged this run: calibration through the real motion firmware and a sweep that pins where it stops holding (T-0216).** Left: what review left in that sweep (T-0259), the simulator forgetting its count as the firmware does (T-0245). Look first at C-1015, then C-920, C-643, C-450 | not yet |
 | [sys](../lanes/sys/RECORD.md) | 14 of 18 | Proposed. **Merged this run: every check's trigger audited and held by a new check (T-0199).** Next: what review got past that check and which checks are required (T-0250); the architecture's cost figure (about $710) is behind the parts list's $893.76 (T-0200). Look first at C-946, C-514 | not yet |
 | [vision](../lanes/vision/RECORD.md) | 13 of 17 | Proposed. Nothing merged. Next: the card-finding software (T-0237), the index's delivery written into the interface as built (T-0258), a scheduled index refresh behind two gates (T-0238), a camera job that fails when it should (T-0221). Look first at C-875, then C-699, C-696 | not yet |
 
@@ -248,7 +254,7 @@ its lines can read "met" wrongly under conditions that do not hold today (T-0215
 
 | | Line | Script | Today |
 | --- | --- | --- | --- |
-| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met | G2 is not ticked: the whole-process test is green with the real motion firmware at two, three and four columns, all 120 streams, refusals included (T-0195); all six interface documents are at Draft; four conflict rows open in the freeze plan (2, 5, 8, 18); the wiring document and the firmware now agree on switch polarity (T-0244) |
+| OP-1 | Interfaces frozen and the whole process passing in simulation (gate G2) | not met | G2 is not ticked: the whole-process test is green with the real motion firmware at two, three and four columns, all 123 streams, refusals and calibration included (T-0195, T-0216); all six interface documents are at Draft; four conflict rows open in the freeze plan (2, 5, 8, 18) |
 | OP-2 | Every automatic check green at one commit, the end-to-end run included | by hand | the job that shows it exists (T-0138) and fails closed (T-0215); the proving run on `main` is T-0225. I declare nothing from it until that is recorded |
 | OP-3 | No part is a box | by hand | not met. Not drawn: the joint frames, one-column lids and top rail pieces (T-0251, T-0252), the stop tab (T-0253), the add-on column (T-0190 in progress, T-0191, T-0192), the station in the machine (T-0217), the cart bridge and reach motor mount (T-0248, after T-0246), the wall-end switch's leaf and stop and the cover-sensor seats (cad, proposed) |
 | OP-4 | Every bought part drawn as the part it is | by hand | not met: 26 of 56 are real shapes (T-0151); 14 drawn models do not yet name their line in the CAD's own list (T-0202) |
@@ -289,7 +295,7 @@ Proposed and not yet written: the lift's stop at home, read from a mark left at 
 ## 5. Calls you can override
 
 Agents decided these instead of asking. To override, write your choice beside one; the synthesizer turns it into
-rework. **C-970 to C-1014 are new this run; start with C-970 (5 mm lids carrying 0.45 kg, or 8 mm lids for 2 kg), C-1001 (the lift's switch lever rides the ceiling instead of having a keeper), C-1003 (the highest-tripping switch of the four goes on the lift), C-991 (the Pi takes a pinned card index, not the newest), C-974 (a kit reading "Unavailable" stays on the list).** C-934 to C-969 were new last run.
+rework. **C-970 to C-1021 are new this run; start with C-970 (5 mm lids carrying 0.45 kg, or 8 mm lids for 2 kg), C-1001 (the lift's switch lever rides the ceiling instead of having a keeper), C-1003 (the highest-tripping switch of the four goes on the lift), C-991 (the Pi takes a pinned card index, not the newest), C-974 (a kit reading "Unavailable" stays on the list).** C-934 to C-969 were new last run.
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
@@ -884,6 +890,13 @@ rework. **C-970 to C-1014 are new this run; start with C-970 (5 mm lids carrying
 | **C-1012** | Merge four partly met tasks with follow-ups (synthesizer) | T-0204 (one row not re-read, stale generated lines: T-0205), T-0206 (amendments carried as open lines, the style page behind: T-0257), T-0212 (three script defects, none reachable while no guide archive is pinned: T-0256), T-0228 (margins without the ceiling's variation, an assumed hinge, a sliding contact unproven: T-0255 and the bench, T-0234). The last three were merged on local checks of the tree joined with `main`, without a second CI round, as C-967 | Hold each open until whole | None; T-0256 must merge before the install is run on a real Pi |
 | **C-1013** | Tick G2 (synthesizer) | Not ticked: all six interface documents are at Draft, four freeze-plan rows are open and the one-commit proving run is T-0225 | None: the criteria are not met | — |
 | **C-1014** | Order of the new cad tasks (synthesizer) | The stop tab (T-0253) waits on the joint frames (T-0251) and the switch seats (T-0254) on the tab, though T-0188's finding calls the tab independent: all three edit `bin_shell.py`, T-0228 moved the tab after that finding was written, and the lane's queue was already full | Make all three workable at once | Delete two `depends_on` entries |
+| **C-1015** | How a joint enters the bin fit (T-0216) | A step at the drawn joint, from the second pocket's right-hand wall, taken only when ≥ 0.2 mm | Affine fit as before (joints at ±0.45 leave 0.37–0.49 mm); always take the step (walls with no joint error up to 0.07 mm worse) | One function in `calibrate.py`; the joint tests re-pin |
+| **C-1016** | `STEP_TAKEN_MM`, `STEP_MIN` (T-0216) | 0.2 mm, 5 readings `[assumed]` | 0.15 or 0.3 (0.3 lets joints at ±0.45 back up to median 0.27) | Two constants |
+| **C-1017** | Who sends `MEASURE_WALL` before calibrating (T-0216) | `Job.run`, after its `HOME` | The service's homing helper (as for filing); T-0226 may move it | One line |
+| **C-1018** | Floors past CAL_TOUCH's bound in the service's table (T-0216) | Keep the drawing's | Mark the pocket unusable until a bench fix | One loop in `World.calibrate` |
+| **C-1019** | The scenario's wall (T-0216) | `ASSUMED` with wall-top sd 0.8, build seed 55, no random faults | `ASSUMED` alone (no "No trigger" ever reached Klipper) | Two constants |
+| **C-1020** | The share of walls allowed to stop (T-0216) | No cap. Each stop must name a pocket truly within 0.3 mm of the limit (1.0 for the station), and at least 4 walls must finish | Half (before), or a fixed count per case | One function in the test |
+| **C-1021** | What the bar's limits are (T-0216) | The last magnitude that holds and the first that fails, over 48 walls, pinned as a pair | Assert only that the bar holds where it does | Two pairs in `LIMITS` |
 | C-379 | Adopt SolidCraft for assemblies and motion studies (T-0056) | Not adopted; build123d keeps every check (ADR-0004 unchanged) | Move assembly checks to SolidCraft in CI | A task to port `demo/collide.py`'s sweep; the probe shows the commands needed. Iteration would be CI-only, about 1 to 2 min a round |
 | C-380 | Keep the `solidcraft` workflow (T-0056) | Kept, pinned to 0.55.0, triggered only by its own files, not required | Delete it with the probe | Deleting it is one commit; keeping it costs nothing until someone edits those files |
 | C-381 | Version tested (T-0056) | 0.55.0 (newest on the day), not T-0012's 0.53.0 | 0.53.0 for continuity | None; the pin is one line |
@@ -1340,7 +1353,7 @@ Decisions, interfaces and reports that changed this run:
 - **Bench pages:** one line of B-002 changed (T-0204: which wire the bench uses). No verdict was written; every
   bench request is still `requested`.
 - **Reports:** the cad report's headline (top load 0.45 kg); the docs report's summary and what it asks of you
-  (about 64 bench joints); status notes on bom, cad, demo, docs, fw and mech. No gate was ticked.
+  (about 64 bench joints); status notes on bom, cad, demo, docs, fw, mech and sim. No gate was ticked.
 - Still true: the motion interface still lists a tray-release command nothing needs (fw and sim, proposed); the
   software's hardware definition (ADR-0008) still reads the trays as one signal (app, proposed); the electrical
   interface carries the station lights' old power and the old switch reading as text (T-0240) and describes the
