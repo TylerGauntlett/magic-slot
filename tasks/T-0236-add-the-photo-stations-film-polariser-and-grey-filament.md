@@ -38,3 +38,7 @@ T-0208 (merged) specified the photo station's lights: two 75 mm strips under cro
 - The cover sensors (T-0232)
 
 Created by R-20261210-1539-synth (2026-12-10).
+
+## Amendment (R-20261211-0846-synth, 2026-12-11)
+
+- **T-0231 added the polarising film (S-078, two 3 × 3 in squares; the lens polariser is a piece cut from it).** Do not add them again: only the matte mid-grey filament spool is left for this task. If B-001's rows want a stated-linear film, the substitute is in S-078's row.

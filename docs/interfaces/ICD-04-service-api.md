@@ -151,9 +151,9 @@ Settings        = {screen_dim_after_s}
   | --- | --- | --- | --- |
   | `intake` | — | `busy`, `tray_open`, `cover_open`, `needs_attention`, `machine_fault`, `wall_changing`, `wall_full`, `reject_tray_full` | Reads and files every card on the feed tray; ends `input_empty` |
   | `retrieve` | `wanted` (each a `scryfall_id` or a `name`, and a `count` of 1 or more) or `decklist` (text, parsed by the service: open, below), `deck_name` optional | as intake, without `wall_full` and `reject_tray_full`, with `retrieved_tray_full` | Brings the cards out to the retrieved tray; the estimate first, always (`POST /jobs/estimate`, the same body) |
-  | `calibrate` | `what`: `columns`, `levels` or `camera_focus` in this draft; the calibration job's task (T-0226) replaces them with T-0098's `full`, `bin`, `verify`, `restore`, `camera_focus` and adds `GET /calibration` | as intake, without `wall_full` and `reject_tray_full` | Calibration |
+  | `calibrate` | `what`: `columns`, `levels` or `camera_focus` in this draft. The service model (T-0226, `Machine.calibrate_wall`) runs T-0098's `full` (every pocket with a floor, the station from its bin's fit, both levels) and `bin` (one bin's pockets; the cup's radius and the levels' heights are kept from the record, a level only ever raised); `verify`, `restore` and `camera_focus` are not in it yet | as intake, without `wall_full` and `reject_tray_full` | ICD-03 section 6 through the service's motion port (`software/service/calibration.py`). It needs the wall counted, and counts first if it is not. It ends with the record of ICD-05 3.11, or stopped, naming the pocket (section 6 step 5) |
   | `add_column` | — | as calibrate | "Add a column" (ADR-0027 section 3): the retriever parks in the tower and holds; an `add_column` item (2b) says what to do; the job waits for the cover loop to close, then counts, calibrates and touches the new column (`STATE_MACHINE.md` section 11) and ends with the new `wall` |
-  | `check_columns` | — | as calibrate | Calibrates and touches every `uncalibrated` column and every pocket doubted for `wall_changed`. The service starts it by itself after a count that added or brought back a column |
+  | `check_columns` | — | as calibrate | Calibrates and touches every `uncalibrated` column and every pocket doubted for `wall_changed`. What it calibrates (the uncalibrated columns and the third pocket column before each, ADR-0027 Amendment 1) is read from the catalog each time it runs. The service starts it by itself after any count that finds a column `uncalibrated` (the start-up count, a job's first cycle, the cover loop closing, after a fault; T-0226), and after a `column_missing` answer `taken` |
   | `empty_column` | `column`: 2 or more (the starter does not come off) and `ready` | as calibrate, and `wall_full` before anything moves when its cards do not fit | "Empty a column" (ADR-0027 section 6): moves the column's cards to free pockets in the other ready columns (`Machine.empty_column`, the reference choice of pockets); the job ends saying the column can come off |
 
 - **`Estimate`**: `unavailable` lists each card that cannot be brought out, with why: `checked_out`, `missing`,
@@ -230,7 +230,9 @@ Wall = {columns, counted, travel_mm, column_states: [{column, state, storage_poc
     pocket]`); `planned` is 85 % of `cards`, the fill the architecture plans for `[assumed]`; `filed` the cards in
     them; `free` = `cards` − `filed`. A suspect pocket stays in: doubt is temporary.
   - `not_connected`: cards in `absent` columns. `ask_which`: when a middle column could have been the one taken
-    off, the columns the person may name (the `column_missing` item, 2b); empty otherwise.
+    off, the columns the person may name (the `column_missing` item, 2b); empty otherwise. Read from the catalog
+    (ICD-05 3.10), so a restart between the question and the answer asks it again; empty once a person answered
+    `taken` (T-0226).
 - **`version`**: `service` and `app` are the release's version strings; `index` is the card-data release the
   recogniser uses (ICD-06 section 5, finding T-0108). Shown under Setup.
 
@@ -355,9 +357,11 @@ JobResult = {card_id?, scryfall_id?, outcome?, placed?, pocket_id?, column?, sta
 
 ## Open in this draft
 
-- Calibration: T-0098's `what` values and `GET /calibration` (`lanes/fw/findings/T-0098.md`), with the calibration job.
-- The calibration inside `add_column` and `check_columns` is a stand-in in the service model until the calibration job
-  exists (T-0131 proposed it).
+- Calibration: the `what` values `full` and `bin` in place of `columns` and `levels` (`openapi.yaml` too); `verify`
+  and `restore` (ICD-03 section 6), not in the service model yet; `GET /calibration` answering the record of ICD-05 3.11
+  (`Machine.calibration_record`: `r_eff`, `tops`, `offsets`, `floors`, `level_dz`); and how the app hears that a
+  calibration stopped, with the pocket (the model keeps `calibration_error`; a job end `calibration_stopped` is the
+  likely shape). The service model has run the real job inside `add_column` and `check_columns` since T-0226.
 - Whether the app or the service parses a pasted decklist; image storage and `photo_url` lifetime (ICD-05 section 5);
   any authentication if remote access returns (ADR-0011).
 - Reading the cover loop in the service (`covers.closed`, `cover_open`) and a `STATE_MACHINE.md` row for it; which
@@ -398,3 +402,8 @@ JobResult = {card_id?, scryfall_id?, outcome?, placed?, pocket_id?, column?, sta
   field has one type: a retrieval's `cards` → `wanted`, `GET /decks` `missing` → `missing_cards`, `GET /pockets`
   `pockets` → `items`, search rows in `rows`. Objects named and written once (`Status`, `Job`, ...); the same
   contract as `software/app/openapi.yaml`, held to it by `software/app/test_icd04_openapi.py`.
+- 2026-12-11, T-0226: the calibration job is the service's (`calibration.py`), no longer a stand-in: `calibrate`'s
+  row says what the model runs (`full`, `bin`); `check_columns` starts after any count that finds an `uncalibrated`
+  column and after a `taken` answer, and reads what to calibrate from the catalog; `wall.ask_which` is read from the
+  catalog and survives a restart. No field, state, cause or error added; `what`'s vocabulary and `GET /calibration`
+  stay open.
