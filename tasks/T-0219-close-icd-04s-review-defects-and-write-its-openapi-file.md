@@ -3,7 +3,7 @@ id: T-0219
 title: Close ICD-04's review defects and write its OpenAPI file, checked in CI
 lane: app
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -24,14 +24,14 @@ T-0150 brought ICD-04 up to the screens. Review of #238 found the contract disag
 
 ## Acceptance criteria
 
-- [ ] `409 cover_open` is in the error table; `detail.cause` (line 179) refers to a field the job object has; `level` / `row` have one type in the attention item and `/pockets`; the tray rule cites `STATE_MACHINE.md` section 4; the intake result `rejected` agrees with ICD-06's `none` or the difference is stated
-- [ ] `covers.closed` and the "put the cover back" prompt say what else opens the loop (a column joint, the end cap, a broken wire: ICD-02 section 6)
-- [ ] Every endpoint has method, path, request, response body and its own errors, including `POST /stop`, write-off, `/pockets/{id}/suspect` and `PUT /settings`; `busy` is stated at the job level and squared with `pickplace.py`'s per-cycle refusal
-- [ ] The wireframe no longer says `image_url` or `POST /review/{card_id}` (lines 476, 479); the page's tap-target claim covers list rows (34 to 35 px today) or they are made taller; "three times" (ICD line 146) and the 1 s hold carry tags
-- [ ] `software/app/openapi.yaml` states every endpoint, and a CI test fails when an endpoint, field or error code is in one of the document and the file and not the other
-- [ ] ICD-04 stays at Draft; the finding says which of T-0154's ICD-04 rows are still open and whether the document is ready to freeze
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `409 cover_open` is in the error table; `detail.cause` (line 179) refers to a field the job object has; `level` / `row` have one type in the attention item and `/pockets`; the tray rule cites `STATE_MACHINE.md` section 4; the intake result `rejected` agrees with ICD-06's `none` or the difference is stated
+- [x] `covers.closed` and the "put the cover back" prompt say what else opens the loop (a column joint, the end cap, a broken wire: ICD-02 section 6)
+- [x] Every endpoint has method, path, request, response body and its own errors, including `POST /stop`, write-off, `/pockets/{id}/suspect` and `PUT /settings`; `busy` is stated at the job level and squared with `pickplace.py`'s per-cycle refusal
+- [x] The wireframe no longer says `image_url` or `POST /review/{card_id}` (lines 476, 479); the page's tap-target claim covers list rows (34 to 35 px today) or they are made taller; "three times" (ICD line 146) and the 1 s hold carry tags
+- [x] `software/app/openapi.yaml` states every endpoint, and a CI test fails when an endpoint, field or error code is in one of the document and the file and not the other
+- [x] ICD-04 stays at Draft; the finding says which of T-0154's ICD-04 rows are still open and whether the document is ready to freeze
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
