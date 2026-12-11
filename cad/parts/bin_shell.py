@@ -85,7 +85,11 @@ NX, NY = P.POCKET_COLS_PER_BLOCK, P.POCKET_ROWS_PER_BLOCK   # 3 x 2 pockets per 
 PX, PY, H = P.PITCH_X_MM, P.PITCH_Y_MM, P.PITCH_Z_MM       # 72 x 97 x 100 mm pitch [assumed] ADR-0003, level pitch ADR-0016
 W, D = NX * PX, NY * PY                                    # 216 x 194 mm pocket block [derived]
 CORRIDOR = P.ENCLOSURE_CORRIDOR_MM                         # 50 mm [assumed] ADR-0015, kept by ADR-0016; includes the back panel
-TOWER, CAP = P.ENCLOSURE_TOWER_MM, P.ENCLOSURE_ENDCAP_MM   # 120 and 50 mm end modules [assumed] ADR-0016
+TOWER = P.ENCLOSURE_TOWER_MM                               # 120 mm lift tower [assumed] ADR-0016
+CAP = _rack.S.CAP_W_0027                                   # 82 mm end cap [assumed design value] ADR-0027 Amendments 1 and 2,
+                              # ICD-01 section 6, read from section_check.py. The twin's ENCLOSURE_ENDCAP_MM is still ADR-0016's 50:
+                              # its change (and section_check.py part 12's centred 800 mm rail) is proposed to sim and mech (T-0191);
+                              # cad/tests/test_end_cap.py holds this against ICD-01's figure
 CARD_GAP, CARD_T = P.CARD_CLEARANCE_MM, P.CARD_THICKNESS_MM  # 2.0 mm under a travelling card [assumed]; 0.305 mm card [verified, params.py]
 SHELL = P.ENCLOSURE_SHELL_MM                               # 3 mm front wall, back panel, lid, base walls [assumed]
 BASE_H = P.ENCLOSURE_BASE_MM                               # 70 mm base module [assumed] ADR-0015
@@ -141,12 +145,15 @@ SADDLE_L, SADDLE_W = 20.0, 24.0   # mm saddle pedestal
 RAIL_LEN = 800.0              # mm both rails [assumed design value] ADR-0016 Amendment 2, B4; a length sold pre-cut (finding T-0077)
 END_SEAT_L = 40.0             # mm a top-rail socket along the wall, from the end module's inner wall face (B3); was a 20 mm seat (T-0121)
 END_SEAT_Z0 = 2.0             # mm a socket's ledge keeps above the top of the screw and the umbilical (z = 176): [derived] retriever_envelope.py
-RAIL_END_GAP = (NX * W + TOWER + CAP - 2 * SHELL - RAIL_LEN) / 2   # 6.0 mm from each rail end to the inner face of the end wall [derived]
+RAIL_END_GAP = 6.0            # mm from the top rail's tower end to the tower's inner wall: the datum (ADR-0016 Amendment 2, B3;
+                              # derived as the 800 mm rail centred in the 50 mm cap's wall, kept when the cap became 82, T-0191)
 SOCKET_WALL = 2.0             # mm ledge under the rail, web in front of it, pad behind it (B3)
 STOP_T = {"tower": RAIL_END_GAP, "cap": RAIL_END_GAP - 2.0}   # mm stop blocks: the tower end is the datum (rail pushed against it);
                               # the cap's leaves 2.0 mm for a cut 1.5 mm out and for the shell growing 0.36 mm more per 10 K (B3)
 CAP_WEB_X0 = 670.0            # mm (wall frame) the cap socket's front web starts here, not at the socket's inner end: at the
                               # last column the reach pulley reaches x 667.1 at band height (ADR-0016 Amendment 3, C3; T-0168)
+CAP_RAIL_GAP = NX * W + CAP - SHELL - (-TOWER + SHELL + RAIL_END_GAP + RAIL_LEN)   # 38 mm: the rail's cap end to the 82 mm cap's
+                              # inner wall. The cap's top socket stands that far in, where the rail ends, until T-0252 takes it away
 SNAP_FROM_STOP = (10.0, 30.0) # mm where along a socket the rib and snap stand, measured from the stop's face (B5)
 GUSSET = 16.0                 # mm the tower socket's printing gusset: 45 degrees under the front web, from the outer wall. It ends
                               # 16 mm in, well short of where the lift screw passes (x 23 mm in, z up to 176) with the mast in the well
@@ -400,8 +407,10 @@ def rail_body(x0, x1, yc, z_slot, up=1, back_slot=False, far_slot=False):
 
 
 def top_rail_span():
-    """Where both rails lie along the wall: RAIL_LEN long, RAIL_END_GAP from the inner face of each end wall (x -111 to 689)."""
-    return -TOWER + SHELL + RAIL_END_GAP, P.BLOCKS_WIDE * W + CAP - SHELL - RAIL_END_GAP
+    """Where the top guide rail lies along the wall: RAIL_LEN long from RAIL_END_GAP inside the tower's inner wall (x -111 to
+    689); its cap end is CAP_RAIL_GAP short of the cap's inner wall (T-0191)."""
+    x0 = -TOWER + SHELL + RAIL_END_GAP
+    return x0, x0 + RAIL_LEN
 
 
 def top_rail_body():
@@ -441,7 +450,8 @@ def _rail_socket(end):
     the tower's socket has a printing gusset at 45 degrees from the outer wall, which ends well before the lift screw.
     """
     z_r = H - RAIL                                  # 80: the rail's underside on the ledge
-    x_in, x1 = SHELL, SHELL + END_SEAT_L
+    x_in = SHELL + (0.0 if end == "tower" else CAP_RAIL_GAP - RAIL_END_GAP)   # the cap's stands where the rail ends (T-0191)
+    x1 = x_in + END_SEAT_L
     x_stop = x_in + STOP_T[end]
     y_f, y_b = GUIDE_Y - RAIL / 2, GUIDE_Y + RAIL / 2   # 219, 239: the rail's front and back faces
     w, top = SOCKET_WALL, H - 2.0                   # web and pad end 2 mm under the lid, which lies on the rail
@@ -449,7 +459,7 @@ def _rail_socket(end):
         s = box(x_in, x1, y_f - w, Y_BACK, z_r - w, z_r)                # ledge, bridging 20 mm between web and pad
         s += box(x_in, x1, y_f - w, y_f, z_r, top)                      # front web
     else:                                                               # the cap's web, and the ledge under it, are shorter:
-        web_x1 = P.BLOCKS_WIDE * W + CAP - CAP_WEB_X0                   # 25 mm from the end wall (Amendment 3, C3)
+        web_x1 = P.BLOCKS_WIDE * W + CAP - CAP_WEB_X0                   # the web starts at wall x 670 (Amendment 3, C3)
         s = box(x_in, x1, y_f, Y_BACK, z_r - w, z_r)
         s += box(x_in, web_x1, y_f - w, y_f, z_r - w, top)
     s += box(x_in, x1, y_b, Y_BACK, z_r, top)                           # rear pad: the rail's back bears on it
@@ -889,6 +899,35 @@ def leaf_zone(xf):
     return box(xf - 1.0, xf + LEAF_L + 0.5, LEAF_Y[0], LEAF_Y[1], TRACK_Z0 - LEAF_RECESS, TRACK_Z0 + LEAF_RISE)
 
 
+# --- the end cap's base (ADR-0027 Amendments 1 and 2, ICD-01 section 6; T-0191) ---------------------------------------
+# Every figure is section_check.py's (blocks "T-0166" and "T-0180", through _rack.S), never retyped. `u` is the distance
+# into the cap from its joint face (bin x = nx * W + u); the base is drawn as the tower (outer wall at x = 0), so x = CAP - u.
+_S = _rack.S
+STUB_TEETH = _S.STUB_TEETH                                    # 22 teeth, 68.9 mm [assumed design value] ICD-01 section 6
+STUB_L = STUB_TEETH * _rack.PITCH
+TRIP_U = -PX / 2 + _S.STRIKER_GAP                             # -31: the mast at the trip, from the cap's joint face
+LEAF_U = TRIP_U + _S.WE_TRIP_X                                # 69.8: the leaf's lever-side face [derived from assumed] ICD-01 section 6
+STRIKER = (LEAF_U, LEAF_U + _S.LEAF_T, _S.WE_Y - _S.LEAF_B / 2, _S.WE_Y + _S.LEAF_B / 2, _S.FLOOR_Z, _S.LEAF_TOP)   # u0, u1, y0, y1, z0, z1 (bin z):
+                                                              # 2.0 x 8 mm, y 229 to 237, floor (-67) to -10 [assumed design value] T-0180
+STOP_U = TRIP_U + _S.STOP_PAST + _S.TM_X1                     # 78.5: the stop face, 2.5 mm past the trip, where the mount's far side is
+STOP_SIDE = math.sqrt(_S.STOP_AREA)                           # 8 mm square [assumed design value] T-0180; ICD-01 gives it no y or z:
+STOP_FACE = (STOP_U, CAP - SHELL + 0.01, _S.TM_Y - STOP_SIDE / 2, _S.TM_Y + STOP_SIDE / 2, _S.TM_FACE_Z - STOP_SIDE, _S.TM_FACE_Z)
+                                                              # centred on the motor's axis, level with the mount's 8 mm plate (z -50 to -42),
+                                                              # whose far edge at +107 is the bumper (T-0191 judgment call)
+STRIKER_CLEAR = (227.0, 239.0, -2.0)                          # y0, y1, z top: nothing else in the cap there (ICD-01 section 6)
+
+
+def cap_fit(width=None):
+    """What the cap base carries in the trough (tower frame, base z): the rack stub from the joint face, the striker leaf
+    standing from the floor, and the stop face on the inner wall. No rail, no saddle, no stop for the rail (T-0187)."""
+    width = CAP if width is None else width
+    u0, u1, y0, y1, z0, z1 = STRIKER
+    s0, s1, sy0, sy1, sz0, sz1 = STOP_FACE
+    return [Pos(width - STUB_L, 0, 0) * _rack.rack(teeth=STUB_TEETH, base_h=BASE_H, shell=SHELL),
+            box(width - u1, width - u0, y0, y1, SHELL - 0.01, z1 + BASE_H),
+            box(width - s1, width - s0, sy0, sy1, sz0 + BASE_H, sz1 + BASE_H)]
+
+
 def build_base(width=W, end=None):
     """Base module: a tub under one bin and its corridor, or under an end module (drawn as the tower: outer wall at x = 0).
 
@@ -919,8 +958,11 @@ def build_base(width=W, end=None):
         b += box(x - SADDLE_L / 2, x + SADDLE_L / 2, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, SHELL, TRACK_Z0)
         for part in _rail_seat(x - SADDLE_L / 2, x + SADDLE_L / 2, TRACK_Y, TRACK_Z0):
             b += part
-    if end:
+    if end == "tower":
         b += _end_saddle(end)
+    elif end == "cap":
+        for part in cap_fit(width):                                         # stub, striker leaf, stop face (T-0191)
+            b += part
     else:
         b += _seam_saddle(width)
         b += _rack.rack(base_h=BASE_H, shell=SHELL)                        # the track's rack curb (ADR-0027, T-0167)
@@ -1474,6 +1516,60 @@ def _base_joint(at, kind, track):
     return out
 
 
+def _cap_checks(at, kind):
+    """The end cap as ADR-0027 Amendments 1 and 2 and ICD-01 section 6 have it (T-0191): 82 mm wide; no saddle and no rail in
+    its base; the rack stub carrying on the rack's pitch from the last base; the striker leaf and the stop face where
+    section_check.py puts them; nothing else at y 227 to 239 below z -2; and the base's joint face clear for the last
+    base's tongue and leaf (x 0 to 12 into the cap, y 153 to 177, T-0187)."""
+    eps, out = 1e-3, {}
+    nx, face = P.BLOCKS_WIDE, P.BLOCKS_WIDE * W
+    cap = at["cap_base"]
+    assert abs(CAP - _S.CAP_W_0027) < 1e-9 and abs(_S.cap_need_0027 - CAP) < 1e-6, "the cap is not ADR-0027's 82 mm, or 82 is no longer what the drive needs"
+    inner = face + CAP - SHELL
+    assert abs(inner - (face + STOP_U) - _S.STOP_CLEAR) < 1e-9, "the stop face is not 0.5 mm proud of the cap's inner wall"
+    # the stub: 22 teeth, gap to gap with the last base's rack, so the pinion rolls across the joint on one pitch
+    z = (_rack.FLOOR_Z_BIN + 0.5, _rack.CURB_Z1_BIN - 0.5)
+    tip = lambda x0, x1, part: _vol(part & box(x0, x1, _rack.ROOT_Y + 0.1, _rack.TIP_Y - 0.1, *z))
+    for k in range(STUB_TEETH):
+        xc = face + (k + 0.5) * _rack.PITCH
+        assert tip(xc - 0.2, xc + 0.2, cap) > 1e-3, f"no stub tooth at x {xc:.2f}"
+        assert tip(xc + _rack.PITCH / 2 - 0.1, xc + _rack.PITCH / 2 + 0.1, cap) < eps, f"the stub's gap at x {xc + _rack.PITCH / 2:.2f} is filled"
+    last = face - 0.5 * _rack.PITCH
+    assert tip(last - 0.2, last + 0.2, at[f"base{nx - 1}"]) > 1e-3, "the last base's rack does not end a half pitch before the cap"
+    stub_end = face + STUB_L
+    assert tip(stub_end + 0.1, inner, cap) < eps, "the cap has teeth past its 22-tooth stub"
+    pin_x = face - PX / 2 + _S.STRIKER_GAP + _S.STOP_PAST + _S.TM_XC   # the pinion's axis with the cart on the hard stop
+    assert stub_end - pin_x >= _S.MESH_HALF, "under two teeth of the stub ahead of the pinion's axis at the hard stop (section_check.py MESH_HALF)"
+    # the striker leaf and the stop face
+    u0, u1, y0, y1, z0, z1 = STRIKER
+    leaf_box = box(face + u0, face + u1, y0, y1, z0 + 0.01, z1)
+    assert abs(_vol(cap & leaf_box) - _vol(leaf_box)) < eps, "the striker leaf is not where ICD-01 section 6 puts it"
+    for dx in (-0.02, 0.02):
+        assert _vol(cap & box(face + (u0 if dx < 0 else u1) + dx - 0.01, face + (u0 if dx < 0 else u1) + dx + 0.01, y0, y1, z0 + 0.5, z1 - 0.5)) < eps, \
+            "the leaf is not free on both faces: it must bend"
+    assert _vol(cap & box(face + u0, face + u1, y0, y1, z1, z1 + 1.0)) < eps, "something stands on the leaf's top"
+    s0, _, sy0, sy1, sz0, sz1 = STOP_FACE
+    assert _vol(cap & box(face + s0, inner, sy0, sy1, sz0, sz1)) > 0.99 * (inner - face - s0) * (sy1 - sy0) * (sz1 - sz0), "no stop face"
+    assert _vol(cap & box(face + s0 - 0.01, face + s0, sy0, sy1, sz0, sz1)) < eps, "the stop face is not where the mount stops"
+    back = _rack.S.WE_Y + _S.LEAF_B / 2
+    keep = box(face, inner, STRIKER_CLEAR[0], STRIKER_CLEAR[1], -BASE_H + SHELL, STRIKER_CLEAR[2])
+    for t, sld in at.items():
+        inside = sld & keep if kind[t].startswith("cap") else None
+        if inside is not None and _vol(inside) > eps:
+            assert _vol(inside - box(face + u0, face + u1, y0, y1, z0 - 0.1, z1)) < eps, f"{t} stands at y 227 to 239 below z -2, where only the leaf may be"
+    # the joint face: the last base's tongue and leaf have x 0 to 12 into the cap at y 153 to 177 (T-0187)
+    tongue = box(face, face + SEAM_TONGUE, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H + SHELL + 0.01, 0)
+    assert _vol(cap & tongue) < eps, "the cap base stands where the last base's seam saddle and leaf project"
+    assert _vol(cap & box(face, inner, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H + SHELL + 0.01, -BASE_H + TRACK_Z0 + 0.5)) < eps, \
+        "the cap base still has a saddle or a stop for the track rail"
+    out.update(cap_width_mm=CAP, cap_stub_teeth=STUB_TEETH, cap_stub_mm=round(STUB_L, 2),
+               cap_stub_past_two_teeth_at_hard_stop_mm=round(stub_end - pin_x - _S.MESH_HALF, 2),
+               cap_leaf_face_x=round(face + u0, 2), cap_leaf_face_into_cap_mm=round(u0, 2),
+               cap_stop_face_x=round(face + s0, 2), cap_leaf_back_to_rear_wall_mm=round(Y_BACK - back, 2),
+               cap_top_socket_from_inner_wall_mm=CAP_RAIL_GAP - RAIL_END_GAP)
+    return out
+
+
 def _tray_hold_checks(io, eps):
     """ADR-0016 Amendment 4 as re-placed by T-0165, drawn (T-0182): the drawn tray, input/output bin, plug, seated switch
     and nose do what section_check.py part 14 says, for the tray at the bin's first opening. Returns figures."""
@@ -1640,7 +1736,7 @@ def verify():
     out["corridor_clear_mm"] = (round(span[1] - span[0], 1), Y_BACK - D, nz * H)
     out["beam_tip_to_lintel_mm"] = round(BEAM_TIP_Y - LINTEL_Y, 2)
     out["card_top_to_lintel_underside_mm"] = round(NECK_TOP - (WALL_H + CARD_GAP + CARD_T), 2)
-    saddles = sum({"base": len(SADDLE_X) + 1, "tower_base": 2, "cap_base": 1}[kind[t]] for t in at if kind[t].endswith("base"))
+    saddles = sum({"base": len(SADDLE_X) + 1, "tower_base": 2, "cap_base": 0}[kind[t]] for t in at if kind[t].endswith("base"))
     out["rail_saddles"] = saddles
     # Both rails drop into sockets at the two ends (ADR-0016 Amendment 2, B3): the top guide rail into one in each top end
     # segment, the track rail onto an end saddle with a stop in each end base. Nothing else carries the top guide rail.
@@ -1667,9 +1763,9 @@ def verify():
     assert _common(at["tower_base"], track) < eps and _vol(at["tower_base"] & Pos(0, 0, -0.01) * track) > 1e-4, \
         "the track rail does not sit on the tower base's end saddle"
     assert _vol(at["tower_base"] & Pos(-0.01, 0, 0) * track) > 1e-4, "the track rail does not touch the tower base's stop (the datum)"
-    # ADR-0027: the track rail is in pieces, each ending flush with its column, and the cap carries none of it. The cap
-    # base's end saddle and stop are T-0191's to remove; until then they stand clear of the rail's end.
+    # ADR-0027: the track rail is in pieces, each ending flush with its column, and the cap carries none of it (T-0191).
     assert _vol(at["cap_base"] & Pos(0, 0, -0.5) * track) < eps, "the cap base still carries the track rail"
+    out.update(_cap_checks(at, kind))
     out.update(_base_joint(at, kind, track))
     boss_gap = (GUIDE_Y - RAIL / 2 - SOCKET_WALL) - END_BOSS[1][1]
     assert boss_gap >= 0.5, "the lid magnets' boss runs into the socket's front web"
