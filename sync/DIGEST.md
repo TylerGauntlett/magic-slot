@@ -3,7 +3,8 @@
 Rewritten by the synthesizer every run. Last update: 2026-12-11, run R-20261210-2348-synth (#288). **Six merges:** T-0216 (sim, passed) and five partly
 met with follow-ups: T-0188 (cad), T-0204 (bom), T-0206 (docs), T-0212 (fw), T-0228 (mech). **One sent back:**
 T-0152 (demo, #270 closed: its own browser test fails; rework starts from branch `task/T-0152`). No human input
-since the last run. In progress: #286 (T-0190, cad), #289 (T-0152, demo: the rework, already claimed from the branch).
+since the last run. In progress: #291 (T-0224, fw), #292 (T-0202, cad). **Arrived for review during this run and not reviewed: #286
+(T-0190, cad), #289 (T-0152, demo: the rework, claimed from the branch before `main` said `rework`), #290 (T-0219, app).**
 
 ## Where we are
 
@@ -199,13 +200,13 @@ Each line points at where the figures live; read that file, do not copy figures 
 
 | Lane | Ready |
 | --- | --- |
-| app | T-0241, T-0242, T-0219, T-0226 |
+| app | T-0219 (in review, #290), T-0241, T-0242, T-0226 (amended) |
 | bom | **T-0205 (amended)**, T-0231, T-0232, T-0236. Waiting: T-0214 |
-| cad | T-0190 (in progress, #286), **T-0251**, T-0202, T-0217, T-0197. Waiting: **T-0252, T-0253 (on T-0251), T-0254 (on T-0253)**, T-0191, T-0192 (fable; on T-0251, T-0252), T-0248 (on T-0246, T-0190) |
-| demo | **T-0152 (rework, in progress, #289)**, T-0218 (amended), T-0222. Waiting: T-0171 (on T-0192) |
+| cad | T-0190 (in review, #286), T-0202 (in progress, #292), **T-0251**, T-0217, T-0197. Waiting: **T-0252, T-0253 (on T-0251), T-0254 (on T-0253)**, T-0191, T-0192 (fable; on T-0251, T-0252), T-0248 (on T-0246, T-0190) |
+| demo | **T-0152 (rework, in review, #289)**, T-0218 (amended), T-0222. Waiting: T-0171 (on T-0192) |
 | docs | **T-0257**, T-0162, T-0227, **T-0207** |
 | elec | T-0240 (amended), T-0243 |
-| fw | **T-0256**, T-0224, T-0249, T-0213 (amended). Waiting: **T-0260 (on T-0249)** |
+| fw | T-0224 (in progress, #291), **T-0256**, T-0249, T-0213 (amended). Waiting: **T-0260 (on T-0249)** |
 | mech | T-0246, T-0247 (amended), **T-0255**, T-0186 |
 | qa | T-0225, T-0230, T-0234 (amended), T-0239 |
 | sim | T-0245, **T-0259**, T-0130, T-0196. Waiting: T-0229 (on T-0224) |
