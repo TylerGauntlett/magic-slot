@@ -3,13 +3,13 @@ id: T-0245
 title: Serve `wall_columns` from the twin, hold the starter until `measure_wall`, and forget the count on a restart
 lane: sim
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [simulation/twin/, simulation/e2e/, software/service/motion.py, lanes/sim/findings/T-0245.md]
-claimed_by:
+claimed_by: R-20261211-0036-worker-T-0245
 ---
 
 ## Goal
