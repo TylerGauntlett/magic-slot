@@ -130,6 +130,145 @@ def locate(photo_bgr):
     return out
 
 
+def locate_on_difference(photo_bgr, empty_bgr, max_side=1000):
+    """`locate`'s rule run on |photo - empty station|, the empty picture scaled to the photo's brightness (ICD-06
+    section 1a, "How the card is found", (b)). Both pictures are the same size. The difference is found on a copy at
+    most `max_side` px on its long side and the outlines scaled back, so a 30 px/mm photograph costs what a small one
+    does. Returns `locate`'s two candidates, or [] when nothing in the window differs from the empty station."""
+    g = cv2.cvtColor(photo_bgr, cv2.COLOR_BGR2GRAY)
+    e = cv2.cvtColor(empty_bgr, cv2.COLOR_BGR2GRAY)
+    f = min(1.0, max_side / max(g.shape))
+    if f < 1.0:
+        g = cv2.resize(g, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+        e = cv2.resize(e, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+    g, e = g.astype(np.float32), e.astype(np.float32)
+    h, w = g.shape
+    k = max(8, min(h, w) // 40)
+    corners = ((slice(0, k), slice(0, k)), (slice(0, k), slice(-k, None)), (slice(-k, None), slice(0, k)),
+               (slice(-k, None), slice(-k, None)))
+    gain = float(np.median([g[c].mean() / max(1.0, e[c].mean()) for c in corners]))
+    d = np.clip(np.abs(g - gain * e), 0, 255).astype(np.uint8)
+    return [q / f for q in locate(cv2.cvtColor(d, cv2.COLOR_GRAY2BGR))]
+
+
+# ---------------------------------------------------------------- the station calibration (ICD-06 section 1a, T-0237)
+
+CARD_MM = (63.5, 88.9)              # the larger design card, short x long (ICD-06 section 1) [assumed] until B-004
+STATION_TOLERANCE_MM = 1.45         # the card sits within this of its calibrated place, each way (ICD-06 section 1)
+STATION_MARGIN_MM = (5.13, 5.88)    # window round the calibrated place: gap + 2.5 mm of wall, across x along
+STATION_GRID = 5                    # 5 x 5 card outlines, out to the tolerance each way, offered to the hash search
+CALIBRATION_FORMAT = 1
+# What a calibration record holds, in the order ICD-06 section 1a's "The station calibration record" table lists
+# them; `test_icd06.py` holds the two equal. `settings` keys the service fills at calibration and compares before use.
+CALIBRATION_FIELDS = ("format", "frame", "window", "place", "tolerance_px", "grid", "empty", "settings")
+CALIBRATION_SETTINGS = ("taken_at", "px_per_mm", "exposure_us", "gain", "lens_position", "level_offset_mm")
+
+
+def _quad_from_rect(cx, cy, w, h, ang):
+    return _portrait(cv2.boxPoints(((cx, cy), (w, h), ang)))
+
+
+@dataclass
+class StationCalibration:
+    """Where the card sits in the station's picture and what the station looks like without it (ICD-06 section 1a).
+
+    frame         (height, width) of the camera picture the calibration was taken from
+    window        (x, y, width, height) px in that picture: the card's place plus STATION_MARGIN_MM (gap + wall)
+    place         the card's calibrated outline, 4 x 2 px in window coordinates, `_portrait` order
+    tolerance_px  how far the card may sit off `place`, each way (STATION_TOLERANCE_MM at the station's px/mm)
+    grid          outlines per side of the grid offered to the hash search (5: 25 places)
+    empty         the window of a picture of the station with the head parked there and no card (uint8 BGR)
+    settings      what the picture was taken with (CALIBRATION_SETTINGS); the service retakes the calibration when
+                  any of them changes, recog only reads `px_per_mm`
+    """
+    frame: tuple
+    window: tuple
+    place: np.ndarray
+    tolerance_px: float
+    empty: np.ndarray
+    grid: int = STATION_GRID
+    settings: dict = field(default_factory=dict)
+    format: int = CALIBRATION_FORMAT
+
+    def __post_init__(self):
+        self.frame = tuple(int(v) for v in self.frame)
+        self.window = tuple(int(v) for v in self.window)
+        self.place = np.asarray(self.place, np.float32).reshape(4, 2)
+        x, y, w, h = self.window
+        if self.empty.shape[:2] != (h, w):
+            raise ValueError(f"empty picture is {self.empty.shape[1]} x {self.empty.shape[0]}, window {w} x {h}")
+
+    # ---- use
+    def crop(self, picture):
+        """The window of a picture as captured. A picture already cut to the window passes as it is. Any other size
+        means the camera's mode changed since calibration: CaptureError (the service stops; retake the calibration),
+        never an identification of the wrong part of the picture."""
+        x, y, w, h = self.window
+        if picture.shape[:2] == self.frame:
+            return picture[y:y + h, x:x + w]
+        if picture.shape[:2] == (h, w):
+            return picture
+        raise CaptureError(f"picture is {picture.shape[1]} x {picture.shape[0]} px; the station calibration was taken "
+                           f"at {self.frame[1]} x {self.frame[0]}: retake the calibration")
+
+    def places(self):
+        """(a): the calibrated place and the places round it, a grid out to the tolerance each way."""
+        steps = np.linspace(-self.tolerance_px, self.tolerance_px, self.grid) if self.grid > 1 else [0.0]
+        return [self.place + np.array([dx, dy], np.float32) for dx in steps for dy in steps]
+
+    def candidates(self, window_bgr):
+        """Every outline the hash search tries: (a) the grid of places, then (b) what differs from the empty station."""
+        return self.places() + locate_on_difference(window_bgr, self.empty)
+
+    # ---- storage
+    def save(self, path):
+        np.savez_compressed(path, format=self.format, frame=np.array(self.frame), window=np.array(self.window),
+                            place=self.place, tolerance_px=self.tolerance_px, grid=self.grid, empty=self.empty,
+                            settings=json.dumps(self.settings))
+
+    @classmethod
+    def load(cls, path):
+        z = np.load(path, allow_pickle=False)
+        if int(z["format"]) != CALIBRATION_FORMAT:
+            raise ValueError(f"station calibration format {int(z['format'])}; this code reads {CALIBRATION_FORMAT}")
+        return cls(tuple(z["frame"]), tuple(z["window"]), z["place"], float(z["tolerance_px"]), z["empty"],
+                   int(z["grid"]), json.loads(str(z["settings"])))
+
+
+def calibrate(empty, with_card, px_per_mm, tolerance_mm=STATION_TOLERANCE_MM, margin_mm=STATION_MARGIN_MM,
+              grid=STATION_GRID, settings=None):
+    """Make a StationCalibration from pictures as captured: `empty`, the station with the head parked and no card,
+    and `with_card`, one or more pictures of a card held there (any card; three or more, picked up afresh each time,
+    give a place in the middle of where cards hang). The place is the card's size at `px_per_mm`, centred and turned
+    as the median of where the difference from `empty` puts each card. Raises ValueError if a card is not found."""
+    check_picture(empty)
+    H, W = empty.shape[:2]
+    cw, ch = CARD_MM[0] * px_per_mm, CARD_MM[1] * px_per_mm
+    found = []
+    for pic in with_card:
+        check_picture(pic)
+        if pic.shape != empty.shape:
+            raise ValueError("pictures with a card must be the size of the empty one")
+        quads = locate_on_difference(pic, empty)
+        if not quads:
+            raise ValueError("no card found against the empty station")
+        (cx, cy), (rw, rh), ang = cv2.minAreaRect(quads[0])
+        if rw > rh:                                   # describe the rectangle with its long side as height
+            ang -= 90
+        ang = (ang + 90) % 180 - 90
+        found.append((cx, cy, ang))
+    cx, cy, ang = (float(np.median([f[i] for f in found])) for i in range(3))
+    place = _quad_from_rect(cx, cy, cw, ch, ang)
+    outer = _quad_from_rect(cx, cy, cw + 2 * margin_mm[0] * px_per_mm, ch + 2 * margin_mm[1] * px_per_mm, ang)
+    x0, y0 = np.floor(outer.min(axis=0)).astype(int)
+    x1, y1 = np.ceil(outer.max(axis=0)).astype(int)
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+    s = dict(settings or {})
+    s["px_per_mm"] = float(px_per_mm)
+    return StationCalibration((H, W), (x0, y0, x1 - x0, y1 - y0), place - np.array([x0, y0], np.float32),
+                              tolerance_mm * px_per_mm, empty[y0:y1, x0:x1].copy(), grid, s)
+
+
 def _portrait(box):
     """Order 4 corner points clockwise starting top-left, with the long side vertical."""
     box = np.array(box, dtype=np.float32)
@@ -342,12 +481,20 @@ class Index:
         z = np.load(path, allow_pickle=False)
         return cls(json.loads(str(z["records"])), z["hashes"])
 
-    def measure(self, photo_bgr, use_ocr=True):
-        """Find the card, hash it, search the index and (optionally) read the collector line. No decision."""
+    def measure(self, photo_bgr, use_ocr=True, station=None):
+        """Find the card, hash it, search the index and (optionally) read the collector line. No decision.
+
+        With a `station` (StationCalibration) the picture is cut to its window and the card is looked for at the
+        calibrated places and against the empty station (ICD-06 section 1a); without one, `locate` on the whole
+        picture, as for a scan or a picture with plain background round the card."""
         import time
         t0 = time.perf_counter()
         ev = Evidence()
-        quads = locate(photo_bgr)
+        if station is not None:
+            photo_bgr = station.crop(photo_bgr)
+            quads = station.candidates(photo_bgr)
+        else:
+            quads = locate(photo_bgr)
         t1 = time.perf_counter()
         ev.timings["locate"] = t1 - t0
         if not quads:
@@ -368,16 +515,20 @@ class Index:
         ev.timings["ocr"] = time.perf_counter() - t2
         return ev
 
-    def identify(self, photo_bgr, use_ocr=True, rule="honest"):
-        """ICD-06 section 2. Picture in, Result out; `Result.record()` is the document's record.
+    def identify(self, photo_bgr, use_ocr=True, rule="honest", station=None):
+        """ICD-06 section 2. Picture in, Result out; `Result.record()` is the document's record. On the machine,
+        `station` is the stored StationCalibration (ICD-06 section 1a); a picture of another size than the one it was
+        taken at raises CaptureError, as a failed capture does.
 
         Raises CaptureError, and only that, when `photo_bgr` is not a picture (check_picture). For every picture it
         returns: when unsure, `outcome` "name_only" or "none" with a `reason`; and if the pipeline itself raises on a
         good picture (a bug, a broken OCR install), "none" with `reason` starting RECOGNITION_FAILED, so the card goes
         to the reject tray and a person sees why."""
         check_picture(photo_bgr)
+        if station is not None:
+            station.crop(photo_bgr)                   # a size mismatch is a CaptureError, not "recognition failed"
         try:
-            return self.decide(self.measure(photo_bgr, use_ocr), rule)
+            return self.decide(self.measure(photo_bgr, use_ocr, station), rule)
         except Exception as e:                       # not BaseException: a cancellation still reaches the caller
             return Result(reason=f"{RECOGNITION_FAILED}: {type(e).__name__}: {e}")
 
@@ -528,8 +679,9 @@ class Vision:
     fails: whatever the camera raises (chained as `__cause__`) and whatever it returns that is not a picture. A
     cancellation (`asyncio.CancelledError`, a BaseException) passes through untouched. Nothing else raises."""
 
-    def __init__(self, camera, index, use_ocr=True, rule="honest"):
+    def __init__(self, camera, index, use_ocr=True, rule="honest", station=None):
         self.camera, self.index, self.use_ocr, self.rule = camera, index, use_ocr, rule
+        self.station = station                       # StationCalibration, or None (no calibration: `locate`)
 
     def capture(self):
         try:
@@ -539,7 +691,7 @@ class Vision:
         return check_picture(getattr(frame, "image", frame))
 
     def identify(self):
-        return self.index.identify(self.capture(), self.use_ocr, self.rule).record()
+        return self.index.identify(self.capture(), self.use_ocr, self.rule, self.station).record()
 
 
 def _open_text(path):

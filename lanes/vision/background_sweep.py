@@ -147,7 +147,7 @@ def photograph(master, rng, bg=110, white_border=False, band_mm=0.0, band_level=
 
 
 # The station of ADR-0013 Amendment 1, at the card plane as the lens sees it (T-0208; `station_geometry.py` derives them)
-GAP_X, GAP_Y = 2.62, 3.37      # mm from a centred card's edge to position 7's narrow edge: across, along (2.63, 3.38 to two places; the rows were run at these)
+GAP_X, GAP_Y = 2.63, 3.38      # mm from a centred card's edge to position 7's narrow edge: across, along (sections 8 and 9 were run at 2.62, 3.37, T-0208)
 TOL = 1.45                     # mm the card may sit off centre, each way (ICD-01 section 4 + the feed tray's play)
 WALL = 2.5                     # mm of pocket wall kept in the picture outside the gap
 GRID = {"quads": None}         # the calibrated place and its neighbours, a step apart, out to the tolerance
@@ -205,15 +205,25 @@ FINDERS = {
     "the calibrated place and 24 places round it": lambda ph: list(GRID["quads"]),
     "against the empty station, with the 25 places": lambda ph: list(GRID["quads"]) + locate_on_difference(ph),
 }
+RECOG_STATION = "recog with a station calibration (T-0237)"   # the same method as the line above, as `recog` does it
+
+
+def recog_station():
+    """The calibration `recog.StationCalibration` would hold for this picture: it is already cut to the window, the
+    card's place is the nominal one, the empty picture is EMPTY."""
+    e = np.clip(EMPTY["img"], 0, 255).astype(np.uint8)
+    h, w = e.shape[:2]
+    return recog.StationCalibration((h, w), (0, 0, w, h), CALIBRATED["nominal"], TOL * PX, e)
 
 
 def score_station(index, recs, specs, n, seed, finder, **kw):
     rng = np.random.default_rng(seed)
-    recog.locate = FINDERS[finder]
+    recog.locate = _locate if finder == RECOG_STATION else FINDERS[finder]
     s = dict(n=0, name=0, conf=0, wrong=0)
     for i in rng.permutation(len(recs))[:n]:
         r = recs[i]
-        res = index.identify(station_photo(synth.render(**specs[r["id"]]), rng, **kw))
+        photo = station_photo(synth.render(**specs[r["id"]]), rng, **kw)
+        res = index.identify(photo, station=recog_station()) if finder == RECOG_STATION else index.identify(photo)
         s["n"] += 1
         s["name"] += res.name == r["name"]
         s["conf"] += bool(res.confident)
@@ -353,7 +363,7 @@ def section7(index, recs, specs, n, out, head):
         "calibrated place and 24 more on a 5 × 5 grid out to the tolerance, all offered to the hash search.\n")
     out(head)
     for wb in (False, True):
-        for finder in FINDERS:
+        for finder in list(FINDERS) + [RECOG_STATION]:
             if wb and finder in ("as today", "with the calibrated place"):
                 continue
             out(line(f"{'white' if wb else 'black'} border, {finder}",
