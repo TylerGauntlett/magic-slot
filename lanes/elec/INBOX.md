@@ -87,3 +87,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0244: the firmware now reads the five switches `^PIN` as ICD-02 section 2 wires them and `check_pins.py` fails CI if the two part; `ICD-02:63` and ADR-0019 lines 286 to 288 ("`machine.cfg` today has `^!`") are history (T-0240 amended) → see `lanes/fw/findings/T-0244.md`
 - from T-0204: S-068's strand count, S-061's lead length and S-064's 6-pin fit are unstated or `[assumed]`; one colour of 24 AWG was bought (T-0240, amended) → see `lanes/bom/findings/T-0204.md`
 - from T-0228: three M2 × 8 grub screws at the tray lips; no change to wiring → see `lanes/mech/findings/T-0228.md`
+- from T-0190: the track motor's connector face is at y 182.47 over the curb; its cable must route forward clear of the pinion → see `lanes/cad/findings/T-0190.md`
+- from T-0219: the cover prompt lists a joint, the end cap and a broken wire as other causes of an open loop; reorder if the bench shows joints open it often → see `lanes/app/findings/T-0219.md`

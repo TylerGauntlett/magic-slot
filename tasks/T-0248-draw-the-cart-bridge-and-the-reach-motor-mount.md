@@ -38,3 +38,11 @@ The retriever on the blueprint is the one ADR-0016 Amendment 3 C6 decides: the c
 - The add-on column (T-0191, T-0192).
 
 Created by R-20261210-2205-synth (2026-12-10).
+
+## Amended by R-20261211-0624-synth (2026-12-11)
+
+- T-0190 (merged) made this task the owner of the `lift-nut` against `tower1` line in `ACCEPTED` (`simulation/blueprint/collide.py`): clear it and delete the line here, or say in the finding who must.
+- T-0190's `track_motor_mount` arm lands on the drop bracket's face at x 32.5 with no fixings drawn: draw them on the cart bridge and check the arm's sag under the motor (0.28 kg `[assumed]`).
+- T-0202 (merged) holds six lift-against-cart interferences at the lowest pick as strict xfails in `cad/tests/test_reach.py` (2,340 to 9,826 mm³); C6's cut clears only the cart-plate pairs. Each xfail is deleted by the change that clears it. Review: an xfail there is also satisfied by a `KeyError` if an envelope is renamed; make it name the assertion.
+- Part numbers: motor mount P-029, cart bridge P-030 (reserved by T-0202 in `lanes/cad/RECORD.md`).
+- Review of #286: the pinion's hub stands 5 mm up inside the mount's 25 mm hole; check the set screw's position against the shaft flat and that a hex key reaches it, and notch the plate if it does not.
