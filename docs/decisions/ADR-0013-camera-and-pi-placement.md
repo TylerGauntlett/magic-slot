@@ -3,6 +3,8 @@
 Status: Proposed. **Amended 2026-12-09 (T-0088): the station is the twin's — the card is photographed held at travel
 height over the floorless position 19 (by column: 7) in the input/output bin, the camera in bay 1 directly below, 112.8 mm
 from the card. See "Amendment 1" at the end; where it differs from the text above, the amendment wins.**
+**Amended 2026-12-11 (T-0269): the camera's mount and cable route as drawn — bosses 18.45 mm, not 15.5; the lens 6.15 mm
+off the hole pattern; the cable on top of bay 1's floor to the slot, never under it. See "Amendment 2" at the end.**
 Note 2026-12-11 (T-0227): pocket ids here are in the old row-by-row numbering; by column (ICD-01 section 2) 19 is 7, 20 is 8, 1 and 2 stay, feed tray 28 is 10. The decision is unchanged.
 Lanes affected: elec, mech, vision, cad, fw, app, sim, bom, qa
 Tier: **headline**. This proposes decision 2 of `lanes/elec/RECORD.md` ("Where electronics live") and changes
@@ -264,3 +266,38 @@ figure.
   sees round the card: mid-grey, not black (T-0058).
 - `fw`: `GOTO_STATION` is column 0's X, the rear row, level 1's travel height. No lowering.
 - Fallback B (camera on the carriage) is unchanged and still the answer if Tyler wants every moved card re-read.
+
+## Amendment 2 (T-0269, R-20261211-1115-worker-T-0269, 2026-12-11): the camera's mount and cable as drawn
+
+Amendment 1 stands; its rows are history and are not edited. Where this differs from Amendment 1, this wins.
+
+### Why
+
+T-0217 drew the station into bin00 (`cad/parts/photo_station.py` `bay_furniture()`, `cad/parts/bin_shell.py`
+`build_shell_cam()`) from the camera maker's mechanical drawing RP-008153, which Amendment 1 had not read. Two of
+Amendment 1's figures came from the product brief's 11.5 mm depth, and the cable was drawn somewhere Amendment 1 said it
+must not go.
+
+### Decision
+
+| What | Amendment 1 | As drawn (this amendment) | Tag |
+| --- | --- | --- | --- |
+| Camera depth | 11.5 mm board back to lens face (brief) | **8.55 mm**: 11.3 lens tip to the socket's back, less the 2.75 mm socket standing behind the board | [verified: https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-008153-DS-1-camera-module-3-standard-mechanical-drawing.pdf, 2026-12-11] |
+| Bosses, from bay 1's floor top (Z 3.0) | 15.5 mm | **18.45 mm**, four, under the board's four 2.2 mm holes (12.5 × 21.0 mm pattern), M2 self-tapping screws | [derived] 30.0 − 8.55 − 3.0 |
+| Board's back | Z 18.5 | **Z 21.45**; the cable socket's back, the camera's lowest point, at **Z 18.7** (socket 2.75 deep, 5.71 wide, 19.61 long along the board's 25 mm edge) | [verified: RP-008153, 2026-12-11] socket; Z [derived] |
+| Lens face | Z 30.0, 112.8 mm under the card | **unchanged**: Z 30.0, 112.8 mm | [derived] Amendment 1 |
+| Lens axis on the board | on the hole pattern's centre (not stated) | **6.15 mm off the hole pattern's centre, toward the socket's edge (+x)**; the lens axis is on bay 1's centre, the holes are not | [verified: RP-008153] 14.4 from the far edge, hole rows at 2.0 and 14.5 |
+| 125 mm clear below the card face | Z 17.8 to 142.8; board's back at Z 18.5 | Z 17.8 to 142.8; the camera's lowest point (the socket) at Z 18.7, **0.9 mm** inside | [derived]; asserted in `photo_station.checks()` |
+| Cable route | through a slot in the bin floor in front of y 128 | **On top of bay 1's floor, never in or under it.** From the socket at the board's +x edge the 16 mm cable drops beside the board, folds flat onto the floor and runs forward in a 20 mm lane between a 1.2 × 1.5 mm guide rib and the strip rail's inner face, then goes down through the bin's one slot, `CAM_SLOT` (x 38 to 62, **y 115 to 118**), into the base. Socket to the slot's underside: about 56 mm | [derived] `photo_station.cable_route()`; the fold into 1.5 mm of height and the tape holding it flat [assumed] until B-001 |
+| Why on top | — | The cart plate passes 2 mm under bin00 (z −8 to −2) from y **133.45** back (`retriever_envelope.CART`). T-0217 had the cable drop through the floor at y 135.5 to 155.5 into an open groove under it, above the cart. Bay 1 itself is under position 7, which the retriever never enters, so nothing moves inside the bay | [derived]; `photo_station.cable_route_checks()` runs in every build of `bin_shell_cam` and fails if any piece of the route is in or under the floor behind y 128 or goes down anywhere but the slot; `cad/tests/test_base_fit.py` asserts bay 1's floor is whole behind y 128 |
+
+### Consequences
+
+- `vision`: ICD-06 section 1 now states the bosses, the board's place, the socket's Z and the strip seat's 29.7 to
+  29.95 mm range as drawn. Nothing optical changes: the lens is where Amendment 1 put it.
+- `bench` (B-001): the stand (P-001) keeps its own cable groove under its floor so it stands flat on the bench; it has
+  no cart under it. Its bosses are 18.45 mm.
+- `elec` (ICD-02 section 5, `lanes/elec/scripts/pi_reach.py`, T-0272): the cable's way to the Pi is the route above plus
+  the base's own run from the slot to the Pi's socket; about 56 mm in the bay, against 150 mm.
+- `cad`: `bin_shell_cam` and its lock entry change (a rib added, the floor slot and groove gone); the stand does not.
+

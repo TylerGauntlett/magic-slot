@@ -35,7 +35,7 @@ BARREL_D = 5.75      # mm the lens barrel                            [verified: 
 OVERALL = 11.3       # mm lens tip to the back of the socket          [verified: DRAWING, 2026-12-11] "11.3"; the brief says 11.5
 SOCKET_T = 2.75      # mm the socket behind the board's back          [verified: DRAWING, 2026-12-11] "2.75"
 SOCKET_X = 5.71      # mm the socket's band in from its edge          [verified: DRAWING, 2026-12-11] "5.71"
-SOCKET_Y = 20.0      # mm the socket along the edge                   [assumed] not dimensioned on the drawing
+SOCKET_Y = 19.61     # mm the socket along the edge                   [verified: DRAWING, 2026-12-11] "19.61", the view from the socket's edge (T-0269)
 COLOUR = (0.10, 0.35, 0.20, 1.0)       # green board [assumed]
 LENS_COLOUR = (0.06, 0.06, 0.07, 1.0)  # black holder and barrel [assumed]
 
@@ -55,8 +55,8 @@ EVIDENCE = (f"board {BOARD_Y:g} x {BOARD_X:g} x {BOARD_T:g} mm; holes {HOLE_D:g}
             f"rows {HOLE_ROWS[0]:g} and {HOLE_ROWS[1]:g} mm from the edge without the socket; lens axis {LENS_FROM_FAR:g} mm from "
             f"that edge, centred along it; holder {HOLDER:g} mm square, {HOLDER_H:g} high, barrel {BARREL_D:g} mm; lens tip "
             f"{TIP_TO_BASE:g} mm over the holder's base, {OVERALL:g} mm over the back of the socket, which stands {SOCKET_T:g} mm "
-            f"behind the board along its other edge, {SOCKET_X:g} mm in [verified: {DRAWING}, 2026-12-11]; overall "
-            f"25 x 24 x 11.5 mm [verified: {BRIEF}, 2026-12-06]; the socket {SOCKET_Y:g} mm long [assumed]. Not drawn: "
+            f"behind the board along its other edge, {SOCKET_X:g} mm in, {SOCKET_Y:g} mm long [verified: {DRAWING}, 2026-12-11]; overall "
+            f"25 x 24 x 11.5 mm [verified: {BRIEF}, 2026-12-06]. Not drawn: "
             "components, the sensor's flex")
 
 _MIN = (Align.MIN, Align.MIN, Align.MIN)

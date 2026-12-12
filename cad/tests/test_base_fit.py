@@ -160,24 +160,48 @@ def test_the_jack_grommet_knockout_and_x_home_groove_are_in_the_tower_base(piece
 
 
 def test_the_camera_cable_reaches_the_slot_in_front_of_y_128():
-    """T-0217: the cable leaves the camera's socket (RP-008153: on the board's back, +x edge), drops through a slot beside
-    the board, runs in a groove under bay 1's floor to CAM_SLOT, in front of y 128 (ADR-0013 Amendment 1), and goes down
-    there into the base. Every cut is open; the route to the Pi's socket fits the camera's 150 mm (ICD-02)."""
+    """T-0217, T-0269: the cable leaves the camera's socket (RP-008153: on the board's back, +x edge), drops beside the
+    board onto bay 1's floor and runs forward ON TOP of it to CAM_SLOT, in front of y 128 (ADR-0013 Amendments 1 and 2),
+    and goes down there into the base. The cart plate passes 2 mm under bin00 behind y 133.45, so bay 1's floor behind
+    y 128 must be whole: no slot, no groove. The route to the Pi's socket fits the camera's 150 mm (ICD-02)."""
     import math
     import photo_station as PH
+    import retriever_envelope as RE
     sock = (64.0, 81.5, -28.0)
     cx, cy = B.bay_1()
     x0, x1, y0, y1 = B.CAM_SLOT
-    assert y1 < 128.0 and cx - PH.OPEN_X < x0 and x1 <= cx + PH.BAY_RAIL_IN and cy - PH.OPEN_Y < y0
+    cart_front = min(v[2] for v in RE.CART.values())
+    assert y1 < 128.0 < cart_front and cx - PH.OPEN_X < x0 and x1 <= cx + PH.BAY_RAIL_IN and cy - PH.OPEN_Y < y0
     shell = B.build_shell_cam()
-    assert B._vol(shell & B.box(x0 + 0.5, x1 - 0.5, y0 + 0.2, y1 - 0.2, 0, B.FLOOR)) < 1e-6
-    sx = cx + PH.CABLE_SLOT_X
-    assert B._vol(shell & B.box(sx + 0.2, sx + PH.CABLE_SLOT[0] - 0.2, cy - 9.8, cy + 9.8, 0, B.FLOOR)) < 1e-6   # the drop
-    g0, g1 = cx + PH.BAY_GROOVE_X[0], cx + PH.BAY_GROOVE_X[1]
-    assert B._vol(shell & B.box(g0 + 0.2, g1 - 0.2, y0 + 0.2, cy + 9.8, 0, PH.BAY_GROOVE_T - 0.1)) < 1e-6        # the groove
-    assert B._vol(shell & B.box(g0 + 0.2, g1 - 0.2, y1 + 1, cy + 9.8, PH.BAY_GROOVE_T + 0.1, B.FLOOR)) > 0          # floor over it
-    mid = cx + sum(PH.BAY_GROOVE_X) / 2
-    edge = cx + PH.CAM_EDGE_X
-    route = (sx - edge + 2.0) + 20.0 + (cy - (y0 + y1) / 2) + 1.45 * math.dist((mid, (y0 + y1) / 2, 0.0), sock) + 16.0
+    assert B._vol(shell & B.box(x0 + 0.5, x1 - 0.5, y0 + 0.2, y1 - 0.2, 0, B.FLOOR)) < 1e-6        # the slot is open
+    # Bay 1's floor from y 128 to the bay's back wall is whole: its full volume, to a part in a million.
+    behind = B.box(cx - PH.OPEN_X + 0.1, cx + PH.OPEN_X - 0.1, 128.0, cy + PH.OPEN_Y - 0.1, 0, B.FLOOR)
+    full = (2 * PH.OPEN_X - 0.2) * (cy + PH.OPEN_Y - 0.1 - 128.0) * B.FLOOR
+    assert B._vol(shell & behind) == pytest.approx(full, rel=1e-6), "something is cut in or under bay 1's floor behind y 128"
+    # ... and so is the floor between the slot and y 128, and in front of the slot
+    for ya, yb in ((y1 + 0.1, 128.0), (cy - PH.OPEN_Y + 0.1, y0 - 0.1)):
+        v = (2 * PH.OPEN_X - 0.2) * (yb - ya) * B.FLOOR
+        assert B._vol(shell & B.box(cx - PH.OPEN_X + 0.1, cx + PH.OPEN_X - 0.1, ya, yb, 0, B.FLOOR)) == pytest.approx(v, rel=1e-6)
+    # The route as drawn, checked (the same check runs in build_shell_cam): on the floor top until the slot
+    rows = PH.cable_route_checks(cx, cy, B.CAM_SLOT, cart_front)
+    pts = PH.cable_route(cx, cy, B.CAM_SLOT)
+    assert all(z >= B.FLOOR - 1e-9 for _, y, z in pts if y > y1)
+    # A route put back under the floor behind y 128 fails the check
+    bad = list(pts)
+    bad[3] = (bad[3][0], bad[3][1], 0.75)
+    bad[4] = (bad[4][0], bad[4][1], 0.75)
+    orig = PH.cable_route
+    try:
+        PH.cable_route = lambda *a: bad
+        with pytest.raises(AssertionError):
+            PH.cable_route_checks(cx, cy, B.CAM_SLOT, cart_front)
+    finally:
+        PH.cable_route = orig
+    # the guide rib stands on the floor top along the lane, and the lane is empty of everything else
+    rx = cx + PH.BAY_CABLE_X[0]
+    assert B._vol(shell & B.box(rx - PH.BAY_RIB[0] + 0.1, rx - 0.1, y1 + 1, cy, B.FLOOR + 0.1, B.FLOOR + PH.BAY_RIB[1] - 0.1)) > 0
+    assert B._vol(shell & B.box(rx + 0.1, cx + PH.BAY_CABLE_X[1] - 0.1, y1, cy + 10, B.FLOOR + 0.01, PH.SOCKET_MID_Z - 2.0)) < 1e-6
+    route = sum(math.dist(a, b) for a, b in zip(pts, pts[1:])) + 16.0 + 1.45 * math.dist(pts[-1], sock)
     assert route < 150.0, route
     assert x1 - x0 >= 16.0 + 2 * 3.0                                               # the 16 mm cable and two leads
+    assert rows[0][1] < 60.0
