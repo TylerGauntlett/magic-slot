@@ -589,7 +589,7 @@
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "Camera Module 3 (S-002) on four M2 self-tapping screws into bay 1's bosses, lens up, its flat cable leaving the board's +x edge and folding forward along the bay floor to the slot in front of y 128 (ADR-0013 Amendment 1)",
+   "note": "Camera Module 3 (S-002) on four M2 self-tapping screws into bay 1's bosses, lens up, its flat cable leaving the board's +x edge, dropping beside the board onto the top of bay 1's floor, running forward on it beside a guide rib and going down only through the bin's slot at y 115 to 118, in front of y 128: nothing of it is under the floor, where the cart passes (ADR-0013 Amendment 2, T-0269)",
    "part": "camera"
   },
   "camera_lens": {
