@@ -9,7 +9,7 @@ model: opus
 depends_on: []
 needs: none
 outputs: [cad/, demo/cad_positions.json, docs/decisions/ADR-0013-camera-and-pi-placement.md, docs/interfaces/, lanes/cad/findings/T-0269.md]
-claimed_by: R-20261211-1115-worker-T-0269
+claimed_by: R-20261212-1417-worker-T-0269
 ---
 
 ## Goal
