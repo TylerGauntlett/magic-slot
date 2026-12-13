@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261213-1623-synth, 2026-12-13).** Merged: T-0257, after review corrected the machine's depth (271 mm front to back as drawn, not 247) and the parts table (the bridge and mount as drawn). **Decision 3 changed, a headline: the builder cuts the rails, the mast and the lift screw by hand** (hacksaw and mitre box); listed in `human/REVIEW.md` (C-1315). The parts table lists every printed piece and is checked both ways against the drawing. Next: the bridge, mast and mount steps and the tags review questioned (T-0292, after T-0286); the setup and user guides (T-0267, T-0162).
+
 > **Status note (T-0257, 2026-12-13).** **Decision 3 changed in place: the reader now cuts metal by hand.** Four rail
 > pieces and the mast are cut from two 1.5 m bars, the lift screw is trimmed from 200 to 182 mm, and a shim strip is
 > snipped, with a hacksaw, a mitre box, a file and tin snips (T-0205, C-1078); the assembly guide lists the cuts with
