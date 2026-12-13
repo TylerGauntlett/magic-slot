@@ -194,15 +194,49 @@ def test_dash_ranges_and_free_form_repeats_fail():
     assert errors == []  # a dash between two measurements is not a step range
 
 
+HEAD = "| Piece | File name | How many | Looks like |\n| --- | --- | --- | --- |\n"
+
+
 def test_parts_table_agrees_with_the_drawn_wall():
     """The assembly guide's table of printed pieces against demo/cad_positions.json (T-0206)."""
-    table = "| Bin | `bin_shell` | 4 | Six pockets |\n| Rail keeper | `bin_keeper` | 12 | A small block |\n"
+    table = HEAD + "| Bin | `bin_shell` | 4 | Six pockets |\n| Rail keeper | `bin_keeper` | 12 | A small block |\n"
     assert cg.check_parts_table(table, {"bin_shell": 4, "bin_keeper": 12}) == []
     warns = cg.check_parts_table(table, {"bin_shell": 5, "bin_keeper": 12})
     assert len(warns) == 1 and "4 × `bin_shell`" in warns[0] and "has 5" in warns[0]
     drawn = cg.drawn_counts()
     assert drawn.get("bin_keeper") == 12 and "bin_keeper_top" not in drawn  # top and back keepers are one piece
+    assert "release_finger" not in drawn  # a placeholder, off the MVP: nobody prints it (T-0257)
     assert cg.check_parts_table((cg.GUIDE / "ASSEMBLY.md").read_text(), drawn) == []
+
+
+def test_parts_table_is_checked_both_ways():
+    """A drawn piece with no row (a deleted row) and a row with no drawn piece are both reported (T-0257)."""
+    real = (cg.GUIDE / "ASSEMBLY.md").read_text()
+    drawn = cg.drawn_counts()
+    rows, total = cg.parts_table(real)
+    assert "bin_board_tray" in rows and total is not None
+    # plant a missing row: delete the board tray's
+    planted = "\n".join(l for l in real.splitlines() if "`bin_board_tray`" not in l)
+    out = cg.check_parts_table(planted, drawn)
+    assert any("`bin_board_tray`" in w and "no row" in w for w in out)
+    assert any("'In all'" in w for w in out)  # the total no longer adds up either
+    # a row for a piece the machine does not have
+    extra = HEAD + "| Key | `bin_key` | 8 | A bow-tie |\n"
+    assert any("`bin_key`" in w and "does not have" in w for w in cg.check_parts_table(extra, {"bin_shell": 4}))
+    # a total that does not add up
+    bad_total = HEAD + "| Bin | `bin_shell` | 4 | Six pockets |\n| **In all** | | **5** | |\n"
+    assert any("'In all' says 5" in w for w in cg.check_parts_table(bad_total, {"bin_shell": 4}))
+    assert cg.check_parts_table(bad_total.replace("**5**", "**4**"), {"bin_shell": 4}) == []
+
+
+def test_parts_table_is_an_error_at_release(monkeypatch, capsys):
+    """Draft mode warns; --release fails on a table that disagrees with the drawing (T-0257)."""
+    drawn = dict(cg.drawn_counts(), not_in_the_table=1)
+    monkeypatch.setattr(cg, "drawn_counts", lambda path=None: drawn)
+    assert cg.main([]) == 0
+    assert "warning: ASSEMBLY.md: the drawn machine has 1 × `not_in_the_table`" in capsys.readouterr().out
+    cg.main(["--release"])
+    assert "ERROR: ASSEMBLY.md: the drawn machine has 1 × `not_in_the_table`" in capsys.readouterr().out
 
 
 def test_repeat_line_form():
