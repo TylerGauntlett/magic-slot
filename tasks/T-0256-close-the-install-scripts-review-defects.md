@@ -3,7 +3,7 @@ id: T-0256
 title: Close the install script's review defects: the archive check, a re-run over a newer index, and the swap
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

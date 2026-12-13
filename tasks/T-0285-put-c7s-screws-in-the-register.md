@@ -33,3 +33,8 @@ T-0246 (merged, #324) replaced the reach motor mount's lap joint (ADR-0016 Amend
 ## Out of scope
 
 - Drawing the mount and bridge (T-0248); fewer sellers (T-0214)
+
+## Amended by the synthesizer (R-20261213-1623-synth, 2026-12-13)
+
+T-0248 drew C7 and changed the fasteners (`lanes/cad/findings/T-0248.md`): add 2 × M5 × 20 and 2 M5 T-nuts (the mast, in place of the end-bore M5, which goes), 2 × M3 × 16 and 2 M3 nuts (the track motor mount's lug). Wait for T-0286 only if it has not merged and changes the mast's fixing; otherwise price what is drawn.
+Also from review of T-0257: the order page's footer still lists the M5 tap under "Not priced yet" though S-075 is priced; the shim strip is 150 × 8 in the register's text and 150 × 7 in cad (`mgn7.py`).
