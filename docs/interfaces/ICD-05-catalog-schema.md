@@ -6,7 +6,9 @@ state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch
 2026-12-09: sections 1, 2, 3.2, 3.3, 3.6, 3.10, 5; matching against a `name_only` card's candidates by T-0193,
 2026-12-10: sections 1, 2, 3.4, 3.9; the calibration record and the wall questions read from the catalog by T-0226,
 2026-12-11: sections 1, 2, 3.10, 3.11, 5; one rule for the floor kept, and the level record written when sent, by
-T-0265, 2026-12-11: sections 2, 3.11). Frozen at G2. Owner: `app`.
+T-0265, 2026-12-11: sections 2, 3.11; an `exact` reading matched to `exact` cards of its printing before any
+`name_only` card, and 3.9's start-up column check stated as the code has it, by T-0241, 2026-12-13: sections 3.4,
+3.9). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -439,6 +441,14 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   reading that matches a `name_only` card settles it**: a `source = 'vision'` row with `printing_sure = 1` for the
   printing read, and the card leaves `review_queue` (T-0193). An `exact` reading outside a `name_only` card's
   candidates does not match it.
+- **An `exact` reading goes to an `exact` card of that printing first (T-0241).** A settle is for good, and a
+  `name_only` card whose best guess is the printing read scores 0 just as an `exact` card of it does. So an `exact`
+  reading is matched in two passes: first against only the cards whose `card_identity` is `exact` with that
+  `scryfall_id`, through every step of the rule (re-verify: the pocket it came from, missing cards, other suspect
+  pockets; a card fed in: missing cards, then open checkouts); then, only if that found none, against every card
+  through the same steps, `name_only` cards included, settling the one it finds. An `exact` card of the printing that
+  is checked out therefore wins over an older missing `name_only` card that could be it. A `name_only` reading
+  settles nothing and is matched in one pass.
 
 ### 3.5 Checkout and return
 
@@ -577,8 +587,9 @@ the service keeps one row describing the cycle in progress. It is what recovery 
   The cost on the Pi's SD card (a few syncs per card cycle) is not measured [assumed acceptable against a 12 s move].
 - `kind` here is the service's cycle kind (`intake`, `transfer`, `reverify`, `resolve`), not `move_log.kind`.
 - A database made before a column was added to this table (`candidates`, T-0085) keeps its old table, since the
-  service creates it with `CREATE TABLE IF NOT EXISTS`; the service adds any missing column at start-up
-  (`ALTER TABLE … ADD COLUMN`, T-0193). The same applies to any column added here later.
+  service creates it with `CREATE TABLE IF NOT EXISTS`; at start-up the service adds `candidates` if it is missing
+  (`ALTER TABLE … ADD COLUMN`, T-0193), the only column added since the table was first written. A column added here
+  later needs its own line in the service's start-up check (`Machine._migrate`) in the same change (T-0241).
 
 ### 3.10 The wall's columns (`column_log`, `column_state`; ADR-0027, T-0170)
 

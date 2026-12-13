@@ -323,10 +323,26 @@ its best guess is wrong, and a later reading is `exact` and among its candidates
 card was marked `missing` at the floor and a second card created, because only the best guess was compared). The
 `exact` reading then settles the printing: a `source = 'vision'` row with `printing_sure = 1`, so the card leaves the
 review queue, as a card first read `exact` would never have entered it (judgment call, finding T-0193). An `exact`
-reading outside the candidates is a different card. Tests:
+reading outside the candidates is a different card
+(`test_an_exact_reading_outside_a_name_only_cards_candidates_is_a_different_card`). Tests:
 `test_an_exact_reading_among_a_name_only_cards_candidates_is_that_card_and_settles_it` (re-verify),
-`test_a_returned_name_only_card_read_exact_closes_its_checkout` (return), `test_an_exact_reading_prefers_the_card_whose_best_guess_it_is`
-(two lost cards could match; the score picks). A database made before T-0085 gets `service_inflight.candidates`
+`test_a_returned_name_only_card_read_exact_closes_its_checkout` (return).
+
+**Exact cards first (T-0241).** A settle is for good, so an `exact` reading must not settle a `name_only` card while
+an `exact` card of that printing is the card it really is. Score alone cannot tell them apart: a `name_only` card
+whose (wrong) best guess is the printing read scores 0, as the exact card does, and the rule's own order (oldest
+missing first, missing before checkouts) then picked whichever came first. So an `exact` reading is matched in two
+passes. The first goes through every step of the rule (re-verify: this pocket, missing, other suspect pockets;
+intake: missing, then checkouts) with only the cards whose identity is already `exact` as that printing; the second,
+only when the first found none, goes through the same steps with every card, `name_only` ones included, and settles
+what it finds. A `name_only` reading settles nothing and keeps one pass. Tests:
+`test_an_exact_reading_goes_to_the_exact_card_of_that_printing_before_a_name_only_card` (intake, with the exact
+card missing and with it checked out),
+`test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in_the_pocket` (re-verify) and
+`test_an_exact_reading_prefers_an_exact_card_over_a_name_only_card_whose_best_guess_it_is` (both best guesses agree;
+fails on the code before T-0193 too). What is left: a `name_only` card can still be settled wrongly when its wrong
+best guess is read `exact` and no exact card of that printing is catalogued (the true copy was never filed, or was
+filed `name_only` too); section 9's fourth table counts it. A database made before T-0085 gets `service_inflight.candidates`
 added at start-up (`test_a_journal_table_from_before_t0085_gains_its_candidates_column`).
 
 ## 7. Recovery: power loss, firmware fault, service restart
@@ -514,14 +530,17 @@ re-verified (an audit), and any doubt that leaves is cleared again, so every car
 station's same rates. 20 seeds. "Phantom missing": rows of ICD-05's `missing` beyond the cards the twin really lost;
 "duplicates": catalogued cards beyond the physical cards that have left the feed tray. "Wrong by candidates" compares
 each storage pocket card for card, a card counting as right when the true printing is any of its `card_option`
-printings. [measured: T-0193 run, `python3 software/service/soak_report.py`, third table; the "before" rows with
-`main`'s `pickplace.py` at 9a25348 and this test file]
+printings. [measured: T-0241 run R-20261213-0720, `python3 software/service/soak_report.py`, third table; the
+"before T-0193" rows from the T-0193 run with `main`'s `pickplace.py` at 9a25348]
 
 | wrong best guess (share of name_only) | cards | name_only with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | suspect after | storage pockets wrong by candidates |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 73.60 | 0.15 | 0.10 |
-| 50% | 303.65 | 75.10 | 3.25 | 3.65 | 0.30 | 5.95 | 73.55 | 0.15 | 0.10 |
-| 100% | 303.65 | 151.95 | 3.25 | 3.65 | 0.30 | 5.95 | 72.50 | 0.15 | 0.10 |
+| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 72.65 | 0.15 | 0.10 |
+| 50% | 303.65 | 75.10 | 3.30 | 3.65 | 0.30 | 5.95 | 72.85 | 0.15 | 0.10 |
+| 100% | 303.65 | 151.95 | 3.30 | 3.65 | 0.30 | 5.95 | 71.90 | 0.15 | 0.10 |
+| *T-0193's code:* 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 73.60 | 0.15 | 0.10 |
+| *T-0193's code:* 50% | 303.65 | 75.10 | 3.25 | 3.65 | 0.30 | 5.95 | 73.55 | 0.15 | 0.10 |
+| *T-0193's code:* 100% | 303.65 | 151.95 | 3.25 | 3.65 | 0.30 | 5.95 | 72.50 | 0.15 | 0.10 |
 | *before T-0193:* 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 3.80 | 0.15 | 0.10 |
 | *before:* 50% | 338.20 | 75.05 | 35.85 | 38.20 | 2.15 | 5.95 | 1.95 | 0.15 | 0.15 |
 | *before:* 100% | 376.25 | 151.90 | 71.85 | 76.25 | 4.10 | 5.95 | 0.00 | 0.15 | 0.20 |
@@ -539,6 +558,39 @@ printings. [measured: T-0193 run, `python3 software/service/soak_report.py`, thi
 - "Settled by an exact re-read": about 74 `name_only` cards per run read `exact` the second time and leave the review
   queue on the spot (judgment call, finding T-0193). Before, only the few found or returned at intake were rewritten.
 - The first two tables are unchanged to the digit: the stand-in draws its wrong guesses on a third random stream.
+- **Exact cards first (T-0241, section 6) changes the third table a little**: about one `name_only` card per run is
+  no longer settled (72.65 against 73.60 at 0 %), because its exact reading went to an exact copy of the same printing
+  instead; the card stays in the review queue for a person, which costs a click and is never wrong. One run in 20 that
+  had a duplicate with no row left behind for it now leaves that row `missing` (phantom missing 3.30 against 3.25,
+  duplicates unchanged): the duplicate is no longer silent.
+
+**A wrong best guess that is a printing in the wall (T-0241).** In the third table the other printing ("-other") never
+exists, so an exact copy of the wrong guess is never lost or out when the card comes back. Here it does: the two
+printings of a name are both in the wall (`soak(physical=True)`: p0 with p1, p2 with p3, ...), so a wrong best guess is
+a printing other cards really are. Same soak, 20 seeds; the wrong-guess column counts readings, not cards.
+[measured: T-0241 run R-20261213-0720, `python3 software/service/soak_report.py`, fourth table; wrong-guess rates
+[assumed]]
+
+| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | suspect after | storage pockets wrong by candidates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 0.15 | 0.10 |
+| 50% | 304.25 | 148.20 | 3.90 | 4.25 | 0.30 | 5.95 | 0.15 | 1.30 |
+| 100% | 304.45 | 296.95 | 4.10 | 4.45 | 0.30 | 5.95 | 0.15 | 1.85 |
+
+- With T-0193's code the same table reads 3.25 / 3.85 / 4.05 phantom missing and the same duplicates, open checkouts
+  and wrong pockets [measured: T-0241 run, `main`'s `pickplace.py` swapped in]; per seed at 0 %, T-0193's code left
+  one duplicate with no row `missing` or checked out for it (seed 7) and now it does
+  (`test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger` checks `duplicates =
+  phantom missing + open checkouts` on four seeds at 50 %). At 0 % the exact-first pass chose an exact card over a
+  `name_only` copy in 8 of 20 runs, and changed the ledger in one (seed 7); the harmful tie needs the exact copy lost
+  or out at the moment its printing comes back, which the soak rarely makes. The tests in section 6 make it directly.
+- **What is left is a different defect, not a settle**: about 0.6 phantom missing cards, 0.6 duplicates and 1.2 wrong
+  storage pockets per run at 50 % beyond the 0 % row. A `name_only` reading in a re-verify whose wrong best guess is an
+  exact card believed in the same pocket takes that card (score 0, against 1 for its true card there); the true copy
+  of that printing, read `exact` next, then finds its card gone and becomes a new card, and the name_only reading's
+  own card goes `missing` at the floor. Nothing is settled wrongly (a `name_only` reading settles nothing), but the
+  catalog is wrong until a person resolves the review queue. Closing it needs the re-verify to match the whole
+  pocket's readings at the floor rather than one at a time (app, proposed in finding T-0241).
 
 ## 10. Limits
 

@@ -1104,23 +1104,48 @@ class Machine:
         """The printings a reading allows: the candidate list of a `name_only` reading, else the one printing."""
         return json.loads(candidates) if candidates else [printing]
 
-    def _match(self, ids: list[str], rows_sql: str, params: tuple, order: str):
+    @staticmethod
+    def _passes(printing, candidates) -> tuple:
+        """The order in which a reading is matched (ICD-05 3.4, T-0241). An `exact` reading is first matched only against
+        cards already `exact` as that printing, through every step of its rule; only if none of them is there is it
+        matched against everything, `name_only` cards included (which it then settles). So an exact reading never
+        settles a `name_only` card while an exact card of that printing is waiting to be found or returned. A `name_only`
+        reading settles nothing and has one pass."""
+        return (printing, None) if candidates is None and printing is not None else (None,)
+
+    def _match(self, ids: list[str], rows_sql: str, params: tuple, order: str, sure: str | None = None):
         """The best catalogued card a reading allowing `ids` (best first) can be, among `rows_sql`'s rows (a SELECT with
         a `card_id` column). A card may be any of its `card_option` printings (ICD-05 3.4, T-0193: a `name_only` card is
         any of its candidates, not only its best guess). Lowest score first, the score being the smallest sum of the two
-        ranks over the printings they share, then `order` (the rule's own preference). Returns the row or None."""
+        ranks over the printings they share, then `order` (the rule's own preference). With `sure`, only cards whose
+        identity is `exact` as that printing count (`_passes`, T-0241). Returns the row or None."""
         reading = ",".join("(?, ?)" for _ in ids)
         score = (f"(SELECT MIN(o.rank + r.column2) FROM card_option o JOIN (VALUES {reading}) r ON r.column1 = o.scryfall_id "
                  "WHERE o.card_id = x.card_id)")
         flat = tuple(v for rank, i in enumerate(ids) for v in (i, rank))
+        only = ("AND card_id IN (SELECT card_id FROM card_identity WHERE outcome = 'exact' AND scryfall_id = ?) "
+                if sure is not None else "")
         return self.db.execute(f"SELECT * FROM (SELECT x.*, {score} AS score FROM ({rows_sql}) x) "
-                               f"WHERE score IS NOT NULL ORDER BY score, {order} LIMIT 1", flat + tuple(params)).fetchone()
+                               f"WHERE score IS NOT NULL {only}ORDER BY score, {order} LIMIT 1",
+                               flat + tuple(params) + ((sure,) if sure is not None else ())).fetchone()
 
-    def _missing(self, printing, candidates=None) -> int | None:
+    def _missing(self, printing, candidates=None, sure=None) -> int | None:
         """A catalogued card this reading can be (`_match`) that the machine lost track of (ICD-05 `missing`: last
         move a correction to outside); the oldest of the best-scored."""
-        row = self._match(self._options(printing, candidates), "SELECT card_id, lost_seq FROM missing", (), "lost_seq")
+        row = self._match(self._options(printing, candidates), "SELECT card_id, lost_seq FROM missing", (), "lost_seq", sure)
         return row and row[0]
+
+    def _known(self, printing, candidates) -> tuple:
+        """Intake (ICD-05 3.5, 3.7): the card a reading is, if catalogued and out of the wall: a missing card, then the
+        oldest open checkout, in `_passes` order. Returns (card_id, reason) or (None, None)."""
+        for sure in self._passes(printing, candidates):
+            card_id = self._missing(printing, candidates, sure)
+            if card_id is not None:
+                return card_id, "found"
+            row = self._match(self._options(printing, candidates), "SELECT card_id, out_seq FROM checkout", (), "out_seq", sure)
+            if row:
+                return row[0], "return"
+        return None, None
 
     def _settle(self, card_id, printing, confidence, candidates) -> None:
         """An `exact` reading of a card already catalogued: a `name_only` card is settled by it (ICD-05 3.4, T-0193);
@@ -1146,10 +1171,7 @@ class Machine:
             elif kind == "intake" or (kind == "resolve" and ctx["origin"] is None) or printing is None:
                 card_id = how = None
                 if printing:                                      # a card the machine lost, then (ICD-05 3.5) the oldest open checkout
-                    card_id, how = self._missing(printing, candidates), "found"
-                    if card_id is None:
-                        row = self._match(self._options(printing, candidates), "SELECT card_id, out_seq FROM checkout", (), "out_seq")
-                        card_id, how = row and row[0], "return"
+                    card_id, how = self._known(printing, candidates)
                 if card_id is None:
                     card_id = self._new_card(printing, ctx["confidence"], candidates)
                     how = ctx["reason"] or ("file" if printing else "reject")
@@ -1168,26 +1190,28 @@ class Machine:
         """Re-verify: the camera saw `printing` come out of `origin`. Decide which catalog card it is (R5: copies are
         interchangeable). A `name_only` reading matches any of its candidates (ICD-05 3.4)."""
         ids = self._options(printing, candidates)
-        believed = self._match(ids, "SELECT card_id, position FROM placement WHERE pocket_id = ?", (origin,), "position DESC")
-        if believed:                                              # 1. the catalog already had it in this pocket
-            on_top = believed[0] == self._top(origin)
-            self._move(believed[0], "transfer" if on_top else "correction", origin, dst, "reverify", job)
-            self._settle(believed[0], printing, confidence, candidates)
-            return believed[0]
-        card_id = self._missing(printing, candidates)             # 2. a card the machine had lost
-        if card_id is not None:
-            self._move(card_id, "correction", None, dst, "found", job)
-            self._settle(card_id, printing, confidence, candidates)
-            return card_id
-        suspects = [p for p in self.suspect if p not in (origin, dst, *self.scratch)]
-        if suspects:                                              # 3. believed to be in another doubtful pocket
-            marks = ",".join("?" * len(suspects))
-            row = self._match(ids, f"SELECT card_id, pocket_id FROM placement WHERE pocket_id IN ({marks})", tuple(suspects),
-                              "pocket_id")
-            if row:
-                self._move(row[0], "correction", row[1], dst, "found", job)
-                self._settle(row[0], printing, confidence, candidates)
-                return row[0]
+        for sure in self._passes(printing, candidates):           # an exact reading: exact cards of it first (T-0241)
+            believed = self._match(ids, "SELECT card_id, position FROM placement WHERE pocket_id = ?", (origin,),
+                                   "position DESC", sure)
+            if believed:                                          # 1. the catalog already had it in this pocket
+                on_top = believed[0] == self._top(origin)
+                self._move(believed[0], "transfer" if on_top else "correction", origin, dst, "reverify", job)
+                self._settle(believed[0], printing, confidence, candidates)
+                return believed[0]
+            card_id = self._missing(printing, candidates, sure)   # 2. a card the machine had lost
+            if card_id is not None:
+                self._move(card_id, "correction", None, dst, "found", job)
+                self._settle(card_id, printing, confidence, candidates)
+                return card_id
+            suspects = [p for p in self.suspect if p not in (origin, dst, *self.scratch)]
+            if suspects:                                          # 3. believed to be in another doubtful pocket
+                marks = ",".join("?" * len(suspects))
+                row = self._match(ids, f"SELECT card_id, pocket_id FROM placement WHERE pocket_id IN ({marks})", tuple(suspects),
+                                  "pocket_id", sure)
+                if row:
+                    self._move(row[0], "correction", row[1], dst, "found", job)
+                    self._settle(row[0], printing, confidence, candidates)
+                    return row[0]
         card_id = self._new_card(printing, confidence, candidates)  # 4. never catalogued
         self._move(card_id, "intake", None, dst, "found", job)
         return card_id
