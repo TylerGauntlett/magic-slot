@@ -3,7 +3,7 @@ id: T-0248
 title: Draw the cart bridge and the reach motor mount from ADR-0016 Amendment 3 C7, and check the lift against the cart at the lowest pick
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0246, T-0190]
@@ -26,11 +26,11 @@ The retriever on the blueprint is the one ADR-0016 Amendment 3 C6 decides: the c
 
 ## Acceptance criteria
 
-- [ ] The cart plate, web, foot (with the mast's socket) and the reach motor mount are drawn as parts or envelopes at C6's figures, read from `section_check.py`'s constants; nothing in `retriever_envelope.py` or `mast_cap.py` disagrees with C6.
-- [ ] A test under `cad/tests/` fails if a lift envelope meets a cart envelope at the lowest pick (B_MIN), and fails on the old geometry (cart plate to y 239).
-- [ ] `BACKSTOP` is 0.3; the 20-tooth flange is gone.
-- [ ] `cad/build.py`, `simulation/blueprint/collide.py`, `python3 demo/cad_sync.py --check` and the page tests pass; every printed part fits 250 mm; the blueprint shows the bridge and mount.
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The cart plate, web, foot (with the mast's socket) and the reach motor mount are drawn as parts or envelopes at C6's figures, read from `section_check.py`'s constants; nothing in `retriever_envelope.py` or `mast_cap.py` disagrees with C6.
+- [x] A test under `cad/tests/` fails if a lift envelope meets a cart envelope at the lowest pick (B_MIN), and fails on the old geometry (cart plate to y 239).
+- [x] `BACKSTOP` is 0.3; the 20-tooth flange is gone.
+- [x] `cad/build.py`, `simulation/blueprint/collide.py`, `python3 demo/cad_sync.py --check` and the page tests pass; every printed part fits 250 mm; the blueprint shows the bridge and mount.
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -51,7 +51,7 @@ Created by R-20261210-2205-synth (2026-12-10).
 
 T-0246 (merged, #324) replaced ADR-0016 Amendment 3's C6 with **C7** (`docs/decisions/ADR-0016-bin-module-mechanics.md`, `lanes/mech/findings/T-0246.md` Impacts: cad; constants in `lanes/mech/section_check.py`). Where this task's text cites C6, `S.MOUNT_LAP` or a cart plate to y 208, read C7 instead:
 
-- [ ] The reach motor mount is drawn as C7 says: one print, a flange screwed along x to the root block's side face (do **not** extend the root block); `beam_root.py` gains two M2.5 clearance holes and two nut slots. The bridge is one print (ledge, tongue, web up to z +8, foot, shelf on the lift motor's face, rib). Constants are imported from `section_check.py`, not copied.
-- [ ] `pick_head.py` asserts the head's mass against `S.HEAD_DRAWN_KG` (plus a gram), not `S.HEAD_KG`, so the 27 g has one source the drawing checks.
-- [ ] Review of #324 found the web raised to z +8 and the rib are new swept volume along the track that only the root block is checked against: the collision sweep covers them once drawn (say what it found). Check every envelope above z −2 in front of y 196 for the bought cart plate's wheel axle screw heads.
+- [x] The reach motor mount is drawn as C7 says: one print, a flange screwed along x to the root block's side face (do **not** extend the root block); `beam_root.py` gains two M2.5 clearance holes and two nut slots. The bridge is one print (ledge, tongue, web up to z +8, foot, shelf on the lift motor's face, rib). Constants are imported from `section_check.py`, not copied.
+- [x] `pick_head.py` asserts the head's mass against `S.HEAD_DRAWN_KG` (plus a gram), not `S.HEAD_KG`, so the 27 g has one source the drawing checks.
+- [x] Review of #324 found the web raised to z +8 and the rib are new swept volume along the track that only the root block is checked against: the collision sweep covers them once drawn (say what it found). Check every envelope above z −2 in front of y 196 for the bought cart plate's wheel axle screw heads.
 - Mind: the finding's assembly order is wrong (the motor covers the flange's screw heads; the flange goes on first). mech corrects C7 in T-0286; draw the parts, do not copy the order.
