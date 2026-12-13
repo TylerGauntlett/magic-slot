@@ -3,9 +3,18 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261213-0739-worker-T-0243, 2026-12-13). Headline decision 3 changed.** It said "no soldering and
+> no crimping"; it now says what ADR-0019 decides since T-0194: **solder at the bench only, on parts' own lugs and
+> leads, about 64 joints** (eight switches, eight reeds, the joint contacts); every other connection a plug, a screw
+> terminal or a lever connector; no crimping. Why: the switches have solder lugs and no wire-lead version that fits
+> their seats (ADR-0019 decision 6), and the cover loop (T-0178, T-0187) added reeds and contacts that have only leads
+> or pins. Its "would need re-approval" line and its alternatives row are rewritten to match. The report was not
+> ticked, so nothing is unticked. Decision 1's "not settled" paragraph now points at the drawn bases (T-0183, ICD-02
+> section 7).
+
 > **Status note (R-20261210-1827-synth, 2026-12-10).** Merged: T-0194. **Headline decision 3 below ("No soldering and no crimping") no longer holds as written:** ADR-0019 as revised has soldering at the bench only, about 64 joints (the switch leads), and lever connectors everywhere else; every power wire is 18 AWG behind one 4 A fuse; the five position switches are wired normally closed. The decision's text, its "would need re-review" line and its alternatives row are rewritten by T-0243. The report was not ticked, so nothing is unticked; the change is listed in `human/REVIEW.md` section 0 item 3 and call C-917. The firmware still reads the switches inverted (fw, T-0244).
 
-> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0088. The photo station is decided (ADR-0013 Amendment 1): pocket 19 over bay 1, the card photographed at travel height, lens 112.8 mm below it, crossed polarisers, the twin's layout unchanged. The lights stay `[assumed]` until B-001. ICD-06's background rule (T-0108) allows less pick head beside the card than this accepts: T-0208 settles it.
+> **Status note (R-20261209-0523-synth, 2026-12-09).** Merged: T-0088. The photo station is decided (ADR-0013 Amendment 1): pocket 7 (by column, T-0227; it was called 19 then) over bay 1, the card photographed at travel height, lens 112.8 mm below it, crossed polarisers, the twin's layout unchanged. The lights stay `[assumed]` until B-001. ICD-06's background rule (T-0108) allows less pick head beside the card than this accepts: T-0208 settles it.
 
 The lane's headline design and where it stands, written for Tyler to review after the fact (ADR-0014). Agents make
 these decisions on best judgement and keep building; detail lives in ADRs and findings — link them, don't repeat them.
@@ -160,38 +169,39 @@ camera also avoids a 1.4 m moving camera cable that sellers warn against (ADR-00
 ADR-0016, finding T-0053. Judgment call? Yes: C-05 (two plugs), C-07 (camera fixed, cards identified once), and
 no stop button.
 
-Not settled: exactly where in the base each part mounts, and where the two power leads enter. The printed base has
-no board mounts and no hole for the power plug yet (finding T-0065). ADR-0016 also notes the camera could move to
+Where each part mounts is drawn (T-0183): the board on a PETG tray in base 2, the Pi, the regulator and the vacuum
+sensor in base 1, the jack, the fuse holder and the Pi's cord in the tower base's left wall; ICD-02 section 7 names
+each seat in `cad/parts/bin_shell.py` and says what the wiring needs of it. Not settled until the bench: the seats'
+sizes for the pump, the valve and the fuse holder (`[assumed]`, B-002). ADR-0016 also notes the camera could move to
 the foot of the lift tower and give back two pockets; nobody has decided that, and it would not change this picture.
 
 ### 3. Wiring approach a beginner can follow
 
-Chosen: **plugs and screw terminals only, one table to follow, labels that match it.** No ADR covers this yet; these
-five rules are this report's proposal, drawn from choices the parts already imply.
+Chosen: **plugs, screw terminals and lever connectors, one table to follow, labels that match it, and a soldering
+iron only at the bench for parts' own lugs and leads.** ADR-0019 decides it (revised by T-0194); the wiring table is
+ICD-02 section 8. Changed on 2026-12-13 by T-0243 (status note above): until then rule 1 read "no soldering and no
+crimping".
 
-1. **No soldering and no crimping.** Motors come with plug-in leads and the pump and valve with leads attached
-   (verified above); the 24 V adapter ends in a round plug that goes into a screw-terminal socket.
-2. **One wiring table.** A single page says which lead goes to which named socket on the board (`XM`, `FAN0`, …).
-   It becomes interface document ICD-02 (task T-0023), and the assembly guide and the firmware both read from it.
+1. **Solder only at the bench, only parts' own lugs and leads: about 64 joints** (ADR-0019 decision 6): the eight
+   D2F switches' lugs (16), the eight cover reeds' leads to their runs (16) and the joint contacts' pins (about 32,
+   four pins on each of eight halves) `[derived: ADR-0019 decision 6, MVP counts]`. Each part is soldered before it
+   goes into its seat, never inside the machine. **No crimping**: the board's plugs come as pre-crimped pigtails.
+   **Everything else is solder-free**: every power connection, every connection at the board and the Pi, and every
+   join between a part's run and its plug, which is a **WAGO 221 lever connector** (23 to 33 of them, ADR-0019
+   decision 3) at a fixed end or clamped on a moving body, never inside a cable chain.
+2. **One wiring table.** ICD-02 section 8 says which lead goes to which named socket on the board (`XM`, `FAN0`, …);
+   the assembly guide and the firmware both read from it.
 3. **Every lead is labelled at both ends** with the socket name from that table before it goes into the machine.
-4. **Moving wires travel in cable chain, in three loops**, beside the air tube: along the track in the base, up the
-   mast in the corridor, and along the reach beam (ADR-0016). At most 16 conductors flex: two motors at 4 wires and
-   up to four switches at 2 [derived from ADR-0016's layout; switch positions assumed]. One 2.0 m head lead covers
-   the MVP and a 3 × 3 wall [derived in ADR-0002 from assumed segments].
-5. **Low voltage is wired with the power unplugged, and the guide says so at every step.**
+4. **Moving wires travel in cable chain, in three loops** (track, mast, beam; ADR-0027, ICD-02 section 4); the
+   three motors on bought 2 m cables.
+5. **Low voltage is wired with the power unplugged, and the guide says so at every step**; the 24 V ends are checked
+   with a meter before they go into the board (ADR-0019 decision 8).
 
-Three places where rule 1 is **not yet shown to hold** — each may need a pre-wired variant, a clip connector, or a
-few solder joints, and nobody has checked:
-
-| Part | Doubt |
-| --- | --- |
-| Vacuum sensor board | Small sensor boards often ship with loose pins to solder; not looked up [assumed solvable] |
-| Light strip, two 100 mm pieces | Cut strip needs solder pads or clip-on connectors; the listing's cut interval is itself in doubt (ADR-0006) |
-| 24 V → 5 V regulator for the lights | Chosen: Mean Well DDR-15G-5 on FAN1 (ADR-0019, T-0087) |
-
-Why: R11 asks for a build by someone who has never wired a motor. Evidence: ADR-0005 (no mains, no soldering as the
-reason for the supplies), ADR-0002 (pre-made harnesses "worth money"), ADR-0016 (the loops). Judgment call? Yes:
-all five rules.
+The three doubts this report listed are settled: the vacuum sensor became a plug-in SparkFun board on a Qwiic cable,
+the light strips take clip connectors, and the regulator is the Mean Well DDR-15G-5 with screw terminals (ADR-0019).
+Why: R11 asks for a build by someone who has never wired a motor; solder joints on loose parts at a bench are the
+easiest kind, and no wire-lead version of the switches fits their seats (the D2HW needs three times the force,
+ADR-0019 decision 6). Judgment call? Yes: the solder promise narrowed (C-917), and all five rules.
 
 ## Free to change without re-approval
 
@@ -207,7 +217,8 @@ all five rules.
 
 - The builder having to wire mains voltage, or mains entering the machine's shell.
 - One wall plug instead of two, or the reverse once ticked (it changes parts, cost and a wiring step).
-- Soldering becoming a required step for more than the three doubtful parts listed under decision 3.
+- Soldering inside the machine, soldering anything but parts' own lugs and leads, or the bench joints growing well past
+  about 64 (decision 3); any crimping by the builder.
 - A different control board family or different firmware, or a machine voltage other than 24 V.
 - Electronics other than motors and switches riding on the retriever (camera, Pi, pump, sensor).
 - The parts in decision 1's table costing more than about $240 in total (a quarter over today's $190.60) [assumed threshold].
@@ -249,7 +260,7 @@ anything stays cool inside a closed PLA base, or that a beginner can follow the 
 | Control board | SKR Mini E3 V3.0, drivers built in | SKR Pico ($39.85) or Manta E3EZ ($55.99 plus drivers) | New pin table and firmware file; wiring similar |
 | Camera and Pi (C-07) | Fixed in the base; each card photographed once at intake | Camera riding the lift on an extender pair | About £14 and a heavier carriage (ADR-0013) |
 | Stopping the machine | Pull the 24 V plug; no stop button or power switch | A latching stop button or inline switch on the 24 V lead | One bought part and one hole in the base |
-| Wiring rules (decision 3) | No solder, one table, labelled leads, cable chain | Soldered joints where cheaper; loose looms | Guide wording and a few parts |
+| Wiring rules (decision 3) | Solder at the bench on parts' own lugs and leads only (about 64 joints), lever connectors for every join, one table, labelled leads, cable chain | No solder at all: pre-wired D2HW switches (0.75 N against 0.25 N, new seats) and a crimped or wire-lead joint contact (none found); or soldered joins throughout, fewer lever connectors | Pre-wired: new switch seats and part rows; solder throughout: about 23 to 33 lever connectors fewer and a harder guide |
 | Report approval notice | Not added to `human/INBOX.md`, which ADR-0014 retired; the synthesizer lists this report in `human/REVIEW.md` | Append to the archived inbox as the task's older wording says | One line |
 
 ## Waiting on the physical world
@@ -267,8 +278,7 @@ anything stays cool inside a closed PLA base, or that a beginner can follow the 
 
 - Board output limits, driver limit, 5 V capacity, the light regulator: settled (T-0052, T-0087); the board's holes and
   the Pi 4's sockets read from the makers' drawings (T-0159).
-- Wiring and protection design: fuse, gauges, connectors, lengths, labels, the three no-solder doubts, the tray-switch
-  input, and whether a stop button is worth adding (proposed in finding T-0033).
-- Electronics layout in the base: mounts for board, Pi, pump, valve and regulator, cable entries, and warmth near PLA
-  (proposed in finding T-0033).
+- Wiring and protection design: settled in ADR-0019 and ICD-02 section 8 (T-0087, T-0194).
+- Electronics layout in the base: drawn by T-0183; ICD-02 section 7 points at each seat (T-0243). Open: lever-connector
+  cells (six drawn, 23 to 33 connectors) and warmth near PLA (RK-11, the bench).
 - Pin map as an interface document, ICD-02: **T-0023**.
