@@ -312,9 +312,10 @@ FIRST_X0 = {"lid": 0.0, "back": COVER_SEAM}   # the starter's first column has n
 # pressed, whatever is above it (the next level's bin floors, or the lids, frames and the tower lid at the top). Every
 # x-facing underside edge across the strip it rides (Y_bin 178.8 to 181) is led in at 45 degrees: 1.0 mm where the lever
 # comes from a neighbouring lid or strut, 4.7 mm (its free rise and the ceiling's worst) under the bins' floors, where it
-# comes out of an open gap wider than 2 mm (the well, position 7's floorless pocket, and the seams those lead-ins make). `zhome_line.py` walks the lever along the line and holds all of it. In the well, at the
-# top, the lever meets the stop: a tab under the tower lid at the end of an arm screwed to the tower socket's web on two
-# vertical slots, so it comes down 1.5 mm from the ceiling plane and no higher, set at assembly against column 0.
+# comes out of an open gap wider than 2 mm (the well, position 7's floorless pocket, and the seams those lead-ins make).
+# `_zhome_line.py` walks the lever along the line and holds all of it. In the well, at the top, the lever meets the stop:
+# a tab under the tower lid at the end of an arm screwed to the tower socket's web on two vertical slots, so it comes
+# down 1.5 mm from the ceiling plane and no higher, set at assembly against column 0.
 _ZS = _rack.S                 # lanes/mech/section_check.py (its constants only)
 ZH_Y = (_ZS.ZH_LINE[0] - 0.5, _ZS.ZH_LINE[1] + 0.5)   # 178.3 to 181.5: a lead-in runs 0.5 mm past the strip each side [assumed design value]
 ZH_LEAD = _ZS.ZH_LEAD         # 1.0 mm [assumed design value, T-0228]: more than the 0.82 two neighbouring ceilings can differ

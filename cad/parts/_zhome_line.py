@@ -16,7 +16,7 @@ ZH_STACK, 1.55 mm, the most a ceiling comes nearer the lever than drawn), so an 
 the drawing is flush. Gaps along the line (nothing within the free rise) wider than ZH_GAP_MAX (2 mm)
 must be closed on both sides by ZH_FAR lead-ins: the free rise and the most the ceiling comes nearer than drawn, 4.7 mm.
 
-`python3 cad/parts/zhome_line.py` prints the walk's figures. Frame: the bin frame of ICD-01 (bin_shell.py).
+`python3 cad/parts/_zhome_line.py` prints the walk's figures. Frame: the bin frame of ICD-01 (bin_shell.py).
 """
 import functools
 import math

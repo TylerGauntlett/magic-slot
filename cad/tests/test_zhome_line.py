@@ -9,7 +9,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "parts"))
 import bin_shell as B  # noqa: E402
-import zhome_line as Z  # noqa: E402
+import _zhome_line as Z  # noqa: E402
 
 S = B.section()
 
