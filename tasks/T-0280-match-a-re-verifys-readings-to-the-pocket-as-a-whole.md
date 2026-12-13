@@ -3,13 +3,13 @@ id: T-0280
 title: Match a re-verify's readings to the pocket's cards as a whole, count wrong settles in the soak, and correct what the state machine document says is left
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0280.md]
-claimed_by:
+claimed_by: R-20261213-1537-worker-T-0280
 ---
 
 ## Goal
