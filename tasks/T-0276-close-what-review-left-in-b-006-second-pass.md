@@ -3,7 +3,7 @@ id: T-0276
 title: Close what the second review left in bench request B-006: the support settings, two wrong heights and the leaf's measurements
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

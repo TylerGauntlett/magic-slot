@@ -1,0 +1,34 @@
+---
+id: T-0284
+title: Bring the cover-loop wire's lengths in the parts register and the order page in line with ICD-02
+lane: bom
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [release/bom/, lanes/bom/, human/orders/order-03-one-order.md, lanes/bom/findings/T-0284.md]
+claimed_by:
+---
+
+## Goal
+
+T-0243 (merged, #322) re-measured the cover loop's wire along the drawn bases: 12.90 m at three columns, 16.3 m at four and 3.40 m for each added column (ICD-02 section 6, `lanes/elec/scripts/cable_runs.py`). The register and the generated order page still say 12.75, 16.1 and 3.35 m.
+
+## Context
+
+- `lanes/elec/findings/T-0243.md` (Impacts: bom), ICD-02 section 6 "Wire" row
+- Stale at review: `release/bom/bom.csv:90` (S-077), `lanes/bom/build_bom.py:353, 435, 657`, `human/orders/order-03-one-order.md:211` (generated: run `python3 lanes/bom/build_bom.py`, never edit it by hand)
+- Nothing is bought differently: the 27.4 m spool covers a fifth column (about 19.7 m `[derived]`).
+- T-0266 and T-0214 also edit `build_bom.py`: merge `main` first if either has merged.
+
+## Acceptance criteria
+
+- [ ] S-077's text and the three `build_bom.py` lines carry ICD-02's figures, each traced to `cable_runs.py`'s output in the finding; the order page is regenerated; `python3 lanes/bom/build_bom.py --check` exits 0 and the bom tests pass.
+- [ ] `python3 lanes/bom/build_bom.py --changes <main before this task>` shows no line added, dropped or swapped and no total changed; the finding quotes it.
+- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- What four reviews left in the register (T-0266); fewer sellers (T-0214)
