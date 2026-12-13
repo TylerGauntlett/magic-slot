@@ -3,7 +3,7 @@ id: T-0234
 title: Add the cover loop to the bench test and correct the lift speed on the pick-rig page
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
