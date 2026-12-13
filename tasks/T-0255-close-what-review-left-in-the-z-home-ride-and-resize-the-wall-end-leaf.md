@@ -3,7 +3,7 @@ id: T-0255
 title: Close what review left in the Z home ride and re-size the wall-end leaf for the lever as read
 lane: mech
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -26,11 +26,11 @@ The Z home lever's "rides the ceiling and never trips" holds with everything tha
 
 ## Acceptance criteria
 
-- [ ] `section_check.py`'s ride row counts every term that moves the ceiling (or the fw statement is cited), and fails when one is planted past its limit; ICD-01 section 4 gives the same margin.
-- [ ] The hinge sweep is in `section_check.py` with the breaking value named; the OP floor has a stated measuring allowance or the bench step that replaces it is named for T-0234.
-- [ ] The wall-end leaf satisfies every T-0180 row with the read lever (force at the hard stop under the lever's limit), or the finding says what must move and proposes the cad task.
-- [ ] The stale lines in (2), (5) and (6) are corrected; tags are in allowed forms.
-- [ ] `python3 lanes/mech/section_check.py`, `lanes/mech/lift_tolerance.py` and `pytest simulation/twin` pass. Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `section_check.py`'s ride row counts every term that moves the ceiling (or the fw statement is cited), and fails when one is planted past its limit; ICD-01 section 4 gives the same margin.
+- [x] The hinge sweep is in `section_check.py` with the breaking value named; the OP floor has a stated measuring allowance or the bench step that replaces it is named for T-0234.
+- [x] The wall-end leaf satisfies every T-0180 row with the read lever (force at the hard stop under the lever's limit), or the finding says what must move and proposes the cad task.
+- [x] The stale lines in (2), (5) and (6) are corrected; tags are in allowed forms.
+- [x] `python3 lanes/mech/section_check.py`, `lanes/mech/lift_tolerance.py` and `pytest simulation/twin` pass. Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
