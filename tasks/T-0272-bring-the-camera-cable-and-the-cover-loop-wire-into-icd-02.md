@@ -3,13 +3,13 @@ id: T-0272
 title: Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0269]
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, lanes/elec/, lanes/elec/findings/T-0272.md]
-claimed_by:
+claimed_by: R-20261213-0849-worker-T-0272
 ---
 
 ## Goal
