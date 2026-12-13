@@ -1,15 +1,15 @@
 # B-001: Recognition bench
 
-Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146; steps 7c and 7d and rows A9 to A11 (the walls, the gap and the glare, ICD-06 section 1a) added by T-0208 · Status: requested
+Requested by: T-0016, brought into line with O-001 and the thresholds by T-0090; TH-R2b's 40-card mark corrected by T-0113; part A brought to the stand as drawn, O-003 and the index's release by T-0161; Part C (the screen running) added by T-0146; steps 7c and 7d and rows A9 to A11 (the walls, the gap and the glare, ICD-06 section 1a) added by T-0208; the film and the meter named by their register rows by T-0234 · Status: requested
 
 Stages: Part A (picture quality) waits on order O-003 (its bench subset, marked ⚑ in
-`human/orders/order-03-one-order.md`), on the three printed pieces of the stand and on two polarising filters with no
-register row yet. Part B (recognition on the Pi) can use the full card index now: it is published as the GitHub
+`human/orders/order-03-one-order.md`), on the three printed pieces of the stand and on the polarising film S-078 (both polarisers are cut from its
+two squares; a line of the bench subset, ⚑). Part B (recognition on the Pi) can use the full card index now: it is published as the GitHub
 release `index-20261204` (finding T-0209).
 Part C (recognition with the machine's screen running) has two halves. Steps 13 to 16 need nothing new: Part B's
-photos, the Pi and any monitor. Steps 17 to 20 need the machine's screen S-043 and its 457 mm cable S-056, which are
-machine lines and not in the bench subset of the order (proposed to `bom` by T-0146), a USB-C current meter that
-has no register row yet (step 20), and B-002 stage 2's rig running beside it (step 19).
+photos, the Pi and any monitor. Steps 17 to 20 need the machine's screen S-043 and its 457 mm cable S-056 (machine lines, both in the
+bench subset, ⚑, since T-0231), the USB-C power meter S-079 (step 20; an optional line), and B-002 stage 2's rig
+running beside it (step 19).
 
 Pass marks come from `lanes/qa/thresholds.md` (the `TH-` numbers); all are `[assumed]` until this test reports.
 Prices, sellers and substitutes for every `S-` part are in `release/bom/bom.csv`, read on 2026-12-04. You do not
@@ -58,7 +58,7 @@ Printed or improvised:
 | --- | --- | --- |
 | Card stand | P-001 | **Drawn** (`cad/parts/photo_station.py`, finding T-0061): three prints, about 476 cm³ of PLA. `photo_station_box` (black): the camera on four bosses with its lens face 112.8 mm under the card, the machine's two strip seats (channels either side of the axis, 110.8 mm under the card), and the fallback's ledges (60 mm out, 40 mm under the card). `photo_station_frame` (mid-grey): the card rest, the same opening as the machine's pocket 7, so the camera sees round the card what it sees in the machine; the card lies face down on four corner tabs. `photo_station_frame_wide` (mid-grey): the fallback's rest, which holds the card by ledges at its short ends |
 | Diffuser | P-002 | Thin white print, baking paper or frosted tape over each strip |
-| Polarising film over the strips, and a linear polariser over the lens | — | ADR-0013 Amendment 1: turned 90° to each other they take the strips' mirror image off the card. **No register row yet**: `vision` names them and `bom` prices them (finding T-0061). Without them, run the machine arrangement anyway and say so in Results: A5 then shows the glare the films are there to remove |
+| Polarising film over the strips, and a linear polariser over the lens | S-078 | ADR-0013 Amendment 1: turned 90° to each other they take the strips' mirror image off the card. Both are cut from S-078's two 76 mm squares: two 5 × 75 mm strips for the strips' seats and a lens piece from the same pack (finding T-0231). That the film is linear is `[assumed]`: step 7d (A11) shows it at once. Without them, run the machine arrangement anyway and say so in Results: A5 then shows the glare the films are there to remove |
 
 ### Set up the Pi (once)
 
@@ -202,7 +202,7 @@ cable into the Pi's `DISPLAY` socket, the screen's three-pin power plug on heade
     flicker, coloured noise, or a tap that appears by itself? Tap ten buttons during the run: how many react?
     Afterwards, `dmesg | tail -50`: note any line that mentions `dsi`, `drm` or `touch`.
 20. **The Pi's 5 V current.** This needs a USB-C power meter between the Pi's supply and the Pi (one that shows
-    current and its peak; no register row yet, `bom` adds it). With the screen lit, the browser open and the
+    current and its peak: S-079, an optional line of the bench subset). With the screen lit, the browser open and the
     camera running (`rpicam-vid -t 120000 -n -o /dev/null &` in a terminal), run Part B's command on the photos
     again. Note the meter's highest current and its reading while idle at the desktop with the screen lit. Then
     `vcgencmd get_throttled`. If you have no meter, note only `get_throttled`; the current stays open.
