@@ -177,3 +177,69 @@ def photograph(master_bgr, level, rng, background=110, upside_down=None):
     img = np.clip(img, 0, 255).astype(np.uint8)
     ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, p["jpeg"]])
     return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+
+
+# The photo station of ICD-06 section 1a (T-0237), drawn as the camera sees it at the card plane: a dark gap of fixed
+# size round the card's calibrated place, position 7's wall outside it, and past the wall's outer edge whatever else
+# the field holds (here a darker grey). Same picture model as `lanes/vision/background_sweep.py`'s station_photo
+# (T-0208), but the whole frame is returned, uncropped, with the station's empty picture taken the same way.
+STATION_GAP_MM = (2.63, 3.38)          # gap round a centred card, across x along [derived] lanes/vision/station_geometry.py
+STATION_WALL_MM = 6.0                  # wall drawn beyond the gap; the window keeps 2.5 mm of it
+
+
+def _station_canvas(H, W, gap_px, wall_px, gap_level, wall, outside):
+    canvas = np.full((H, W, 3), float(outside), np.float32)
+    cx, cy = W / 2, H / 2
+    ox, oy = MW / 2 + gap_px[0] + wall_px, MH / 2 + gap_px[1] + wall_px
+    canvas[int(cy - oy):int(cy + oy), int(cx - ox):int(cx + ox)] = wall
+    ix, iy = MW / 2 + gap_px[0], MH / 2 + gap_px[1]
+    canvas[int(round(cy - iy)):int(round(cy + iy)), int(round(cx - ix)):int(round(cx + ix))] = gap_level
+    return canvas, (int(round(cx - ix)), int(round(cy - iy)), int(round(cx + ix)), int(round(cy + iy)))
+
+
+def _camera(img, p, rng, gain, tint):
+    img = img * gain * (1 + tint)
+    if p["blur"] > 0:
+        img = cv2.GaussianBlur(img, (0, 0), rng.uniform(0.3, 1.0) * p["blur"] + 0.01)
+    img = img + rng.normal(0, p["noise"], img.shape)
+    img = np.clip(img, 0, 255).astype(np.uint8)
+    ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, p["jpeg"]])
+    return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+
+
+def station_photo(master_bgr, rng, tol_mm=1.45, rot_deg=2.0, gap_level=20, wall=110, outside=60, level="expected",
+                  margin=1.6, frame=None):
+    """(photo, empty, nominal): one picture of a card held in the station, a picture of the empty station taken with
+    the same camera settings (own noise; the photo's brightness varies by the level's gain, the empty one's does
+    not), and the card's nominal outline in the frame. The card is anywhere within +-tol_mm each way and +-rot_deg,
+    either way up; the wall's edge hides whatever of it passes the gap. Frame: the card plus `margin` times itself,
+    or `frame` = (height, width) px."""
+    p = dict(LEVELS[level])
+    H, W = frame if frame else (int(MH * margin), int(MW * margin * 1.05))
+    gap_px = (STATION_GAP_MM[0] * PX_PER_MM, STATION_GAP_MM[1] * PX_PER_MM)
+    canvas, (x0, y0, x1, y1) = _station_canvas(H, W, gap_px, STATION_WALL_MM * PX_PER_MM, gap_level, wall, outside)
+    r = int(2.5 * PX_PER_MM)
+    alpha = np.zeros((MH, MW), np.uint8)
+    cv2.rectangle(alpha, (r, 0), (MW - r, MH), 255, -1)
+    cv2.rectangle(alpha, (0, r), (MW, MH - r), 255, -1)
+    for c in ((r, r), (MW - r, r), (r, MH - r), (MW - r, MH - r)):
+        cv2.circle(alpha, c, r, 255, -1)
+    ang = rng.uniform(-rot_deg, rot_deg) + (180 if rng.random() < 0.5 else 0)
+    m = cv2.getRotationMatrix2D((MW / 2, MH / 2), ang, rng.uniform(0.995, 1.005))
+    m[0, 2] += (W - MW) / 2 + rng.uniform(-tol_mm, tol_mm) * PX_PER_MM
+    m[1, 2] += (H - MH) / 2 + rng.uniform(-tol_mm, tol_mm) * PX_PER_MM
+    wc = cv2.warpAffine(master_bgr, m, (W, H), flags=cv2.INTER_LINEAR)
+    wa = cv2.warpAffine(alpha, m, (W, H), flags=cv2.INTER_LINEAR)
+    wa[:y0], wa[y1:], wa[:, :x0], wa[:, x1:] = 0, 0, 0, 0
+    a = (wa.astype(np.float32) / 255)[..., None]
+    img = canvas * (1 - a) + wc * a
+    if p["glare"] > 0 and rng.random() < 0.7:
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        gx, gy = rng.uniform(0.35, 0.65) * W, rng.uniform(0.3, 0.7) * H
+        g = np.exp(-(((xx - gx) / (W * 0.12)) ** 2 + ((yy - gy) / (H * 0.07)) ** 2))
+        img = img + (255 - img) * (g[..., None] * p["glare"] * rng.uniform(0.5, 1.0))
+    photo = _camera(img, p, rng, rng.uniform(1 - p["gain"], 1 + p["gain"]), rng.uniform(-p["tint"], p["tint"], 3))
+    empty = _camera(canvas.copy(), p, rng, 1.0, 0.0)
+    nx, ny = (W - MW) / 2, (H - MH) / 2
+    nominal = np.array([[nx, ny], [nx + MW, ny], [nx + MW, ny + MH], [nx, ny + MH]], np.float32)
+    return photo, empty, nominal
