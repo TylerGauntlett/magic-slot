@@ -151,6 +151,7 @@ journal says it is in the air.
 | `TO_SRC` | `touch_floor_input` | `IDLE` | `floor` on the feed tray | `LIFT`; job gets `input_empty`. **This is how intake ends** | `test_intake_ends_when_the_feed_pile_is_empty` |
 | `TO_SRC` | `touch_floor_reverify` | `IDLE` | `floor` during `reverify` | `LIFT`; the pocket has been emptied (section 6) | `test_reverify_corrects_a_pocket_and_clears_it` |
 | `TO_SRC` | `touch_floor_empty` | `IDLE` | `floor` where the catalog also has no card, or during `resolve`/forced | `LIFT`; job gets `empty` | `test_a_forced_move_that_finds_the_floor_stops_with_empty` |
+| `TO_SRC` | `wall_count` | `FAULT` | The move to a source beyond the starter read `_CC.wall_columns` 0 (the firmware restarted since the cycle began, and nothing reported it), and the count that followed gave nothing the service can use (T-0242) | Nothing is in flight and nothing more is sent; as `WALL`'s `wall_count`. `fault_cleared` homes and counts | `test_a_silent_restart_before_the_grip_with_no_count_to_be_had_ends_in_fault_wall_count` |
 | `TO_SRC` | `motion_error` | `RECOVER` | A command failed (the first `HOME` included) | Section 7 | `test_motion_error_before_anything_is_gripped_just_rehomes`, `test_a_failed_home_stops_until_a_person_clears_it` |
 | `GRIP` | `vacuum_ok` | `CARRY` | Vacuum present after `LIFT` | Lower the source's stored height by one card; journal `carrying` | `test_retrieve_digs_delivers_and_restores` |
 | `GRIP` | `no_vacuum_retry` | `TO_SRC` | No vacuum; fewer than 3 attempts [assumed] | `RELEASE`; `TOUCH` again | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket` |
@@ -170,11 +171,13 @@ journal says it is in the air.
 | `TO_DST` | `touch_mouth_card_held` | `TO_DST` | `mouth`, card still on the cup, first time | `LIFT`; approach again (a fresh `GOTO_POCKET` re-centres the head) | `test_a_blocked_mouth_is_tried_again_and_the_card_placed` |
 | `TO_DST` | `divert_to_reject` | `TO_DST` | `mouth`, card still held, second time | Mark the destination suspect (`obstructed`); the destination becomes the reject tray | `test_a_mouth_blocked_twice_diverts_the_card_to_the_reject_tray` |
 | `TO_DST` | `reject_blocked` | `JAMMED` | The reject tray is blocked as well | Mark it suspect (`obstructed`); lower, `RELEASE`, `LIFT`; journal `jammed` | `test_reject_tray_blocked_as_well_waits_for_a_person` |
+| `TO_DST` | `count_lost` | `RECOVER` | About to send `GOTO_POCKET` to a destination beyond the starter with a card on the cup, `_CC.wall_columns` reads 0: the firmware restarted (or the cover loop opened) since the last read, so the pump stopped and the card fell (T-0242) | Nothing is sent (`CountLost`); section 7 from the journal: `RELEASE`, `HOME`, count, then the touches | `test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse` |
 | `TO_DST` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers`, `test_a_probe_error_with_the_card_held_homes_then_finishes_the_move` |
 | `IDLE` | `one_high_after_transfer` | `CONFIRM` | A `transfer` between two trusted pockets was placed one card high | `GOTO_POCKET src`, `TOUCH`, `LIFT` | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_confirms_double` | `IDLE` | The source reads two cards lower than before the pick | Write a `correction` moving the next card of the source to just under the moved card; append `verified` (`double_confirmed`) for both pockets | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_denies_double` | `IDLE` | The source reads exactly one card lower | Append `verified` (`height_ok`) for the source; the destination stays suspect | `test_rule2_one_high_but_the_source_disagrees_leaves_the_destination_suspect` |
 | `CONFIRM` | `source_unclear` | `IDLE` | Anything else | Both stay suspect | `test_rule2_one_high_but_the_source_disagrees_leaves_the_destination_suspect` |
+| `CONFIRM` | `wall_count` | `FAULT` | The confirming touch is beyond the starter, the firmware read no count (a silent restart since the place) and the count then failed (T-0242) | Nothing is in flight; both stay suspect; as `WALL`'s `wall_count`. Not exercised: the path is `_to_pocket` → `WallUncounted`, as `TO_SRC`'s row | not exercised |
 | `CONFIRM` | `motion_error` | `RECOVER` | A command failed | Section 7; both stay suspect | `test_motion_error_during_the_confirming_touch_leaves_both_pockets_suspect` |
 | `JAMMED` | `person_cleared` | `IDLE` | The person says what they did, a touch of the pocket agrees, and the pocket was suspect only for this incident (`jam`, or `obstructed` on a blocked reject tray) | Section 5, jam | `test_jam_waits_for_a_person_then_logs_the_move`, `test_jam_cleared_by_taking_the_card_out`, `test_reject_tray_blocked_as_well_waits_for_a_person` |
 | `JAMMED` | `person_cleared_unverified` | `IDLE` | The touch does not agree | The catalog is written as the person said; the pocket stays suspect and the source is marked too | `test_jam_cleared_wrongly_leaves_the_pocket_suspect`, `test_double_pick_that_then_jams_marks_the_source_as_well` |
@@ -398,8 +401,8 @@ firmware forgets its position. What the service knows is the journal row.
    with the journal kept; so does a journal pocket in a column the count found `absent` or `uncalibrated`, since the
    wall changed while the power was off with a card on its way there. Step 3 never counts: `MEASURE_WALL` refuses
    with the pump on, and a card still on the cup means the firmware did not restart, so it still has its count.
-   Steps 1 and 2 send only `HOME`; the next cycle, or the touch after a jam is cleared, reads the firmware's count
-   and counts first if it is 0.
+   Steps 1 and 2 send only `HOME`; the next move to a pocket beyond the starter (`_to_pocket`, T-0242) reads the
+   firmware's count and counts first if it is 0.
 
 | Touch | Reading | Conclusion | Catalog |
 | --- | --- | --- | --- |
@@ -648,7 +651,15 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   own at the same moments. **It reads them from the firmware** (T-0235): before every cycle, before recovery's
   touches and before the touch after a cleared jam it reads `_CC.wall_columns`, and a 0 means the firmware has
   restarted since the service counted, whether or not anything told the service (a restart while it sat in `IDLE`,
-  one it saw only as a dropped link). The read is one Moonraker status query; only a 0 costs a count. `MEASURE_WALL` takes about 12, 31 and 50 s at two, three and four columns
+  one it saw only as a dropped link). **And before every `GOTO_POCKET` beyond the starter** (T-0242): the service
+  sends that command from one place, `_to_pocket` (the pick's source, the destination, and every empty-cup touch of
+  recovery, `check_columns`, a confirming touch and a cleared jam), which reads `_CC.wall_columns` first. With nothing
+  on the cup a 0 is counted there and then (`HOME` if owed, `MEASURE_WALL`) and the job goes on; with a card on the
+  cup nothing is sent (`TO_DST` → `RECOVER`, `count_lost`), since only a restart or the loop opening zeroes the count
+  and either has already dropped the card. `check_columns` reads it as it starts and counts first on a 0, so the
+  pockets it touches are read from the catalog after the count. The window left is between that read and the command
+  itself; a restart inside it costs one refusal, which recovery handles as before. The read is one Moonraker status
+  query; only a 0 costs a count. `MEASURE_WALL` takes about 12, 31 and 50 s at two, three and four columns
   `[derived from assumed: ICD-03 section 1, T-0223]`, so the service does not count before every job.
 - **The count is the service's.** `wall.columns_from_travel` is ADR-0027's formula, the same as the twin's and the
   firmware's (`test_the_service_counts_as_the_twin_and_the_adr_do`). Until T-0169 merges, `MEASURE_WALL` is in the twin
