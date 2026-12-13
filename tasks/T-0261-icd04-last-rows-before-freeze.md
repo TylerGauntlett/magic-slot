@@ -3,13 +3,13 @@ id: T-0261
 title: Decide what ICD-04 still leaves open before its freeze: decklist parsing, photo lifetime and the cover loop's row in the state machine
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0219]
 needs: none
 outputs: [docs/interfaces/ICD-04-service-api.md, software/app/openapi.yaml, software/app/test_icd04_openapi.py, software/service/STATE_MACHINE.md, lanes/app/findings/T-0261.md]
-claimed_by:
+claimed_by: R-20261213-1756-worker-T-0261
 ---
 
 ## Goal
