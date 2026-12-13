@@ -3,13 +3,13 @@ id: T-0255
 title: Close what review left in the Z home ride and re-size the wall-end leaf for the lever as read
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/mech/section_check.py, lanes/mech/lift_tolerance.py, docs/interfaces/ICD-01-mechanical.md, docs/decisions/ADR-0016-*.md, lanes/mech/RECORD.md, lanes/mech/findings/T-0255.md]
-claimed_by:
+claimed_by: R-20261213-0816-worker-T-0255
 ---
 
 ## Goal
