@@ -3190,14 +3190,14 @@
    "fidelity": "concept",
    "source": "docs/interfaces/ICD-02-electrical.md",
    "replaced_by": "T-0183 (the bases), T-0071",
-   "note": "Points 2 to 3 are the chain in cad's room for it (base_umbilical: the starter's floor under the decks, y 85 to 153, ADR-0027 section 4): from its fixed end at x 425 on the fixed lane to its moving end on the cart's arm, 44 mm right of the mast at home, on the moving lane. The rolling bend between them (outside at x -70.4 at home) is not drawn. Point 0 to 2 is the feed from the board, point 3 to 5 the riser up the drop bracket's back to the mast loop.",
+   "note": "Points 2 to 3 are the chain in cad's room for it (base_umbilical: the starter's floor under the decks, y 85 to 153, ADR-0027 section 4): from its fixed end at x 425 on the fixed lane to its moving end on the cart's arm, 44 mm right of the mast at home, on the moving lane. The rolling bend between them (outside at x -70.4 at home) is not drawn. Point 0 to 2 is the feed from the board, point 3 to 5 the riser up the cart bridge's foot (T-0248) to the mast loop.",
    "cad": {
     "ref": "instance:base_umbilical",
     "points": [
      2,
      3
     ],
-    "tag": "[assumed] the chain from its fixed end mid-wall (point 2) to the cart (point 3) lies in cad's room for it; the feed from the board and the riser up the drop bracket to the mast loop are this lane's placement (T-0134)"
+    "tag": "[assumed] the chain from its fixed end mid-wall (point 2) to the cart (point 3) lies in cad's room for it; the feed from the board and the riser up the cart bridge (T-0248) to the mast loop are this lane's placement (T-0134)"
    }
   },
   {
