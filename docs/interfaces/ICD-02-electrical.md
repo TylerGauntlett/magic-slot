@@ -71,7 +71,7 @@ Pump, valve and lights go **off** on any firmware shutdown (`shutdown_value: 0`,
 | Signal | Pi connection | Detail | Tag |
 | --- | --- | --- | --- |
 | Control board | USB (Pi USB-A to the board's micro-USB) | Klipper serial | [assumed] ADR-0005 (the board's USB serial is Klipper's usual link) |
-| Camera (S-002) | CSI socket, stock 15-pin cable | Cable path at most 150 mm; nothing flexes | [assumed] ADR-0013 |
+| Camera (S-002) | CSI socket, the camera's own 15-way flat cable, **200 mm** | **Route at most 190 mm** (the 200 mm cable less 10 mm kept slack to plug both ends; was 150 mm, "the shorter of the two published stock lengths", ADR-0013); nothing flexes. As routed today 165 to 182 mm (section 5) | 200 mm [verified: https://pip-assets.raspberrypi.com/categories/786-raspberry-pi-camera-module-3/documents/RP-008146-DS-1-standard-camera-cable-200mm-reference-drawing.pdf, 2026-12-11, T-0217]; slack [assumed] |
 | Vacuum sensor (S-010, MPRLS; **proposed: SparkFun SEN-16476 on a Qwiic to socket cable, no solder**, ADR-0019 decision 4, row `W20`) | I2C bus 1: pin 1 (3.3 V), pin 3 (SDA), pin 5 (SCL), **pin 14 (GND)**; address 0x18 | Read by the service, not by Klipper. Ground moved from pin 6 by T-0142: the screen's power plug covers pins 2, 4 and 6 | address [verified in ADR-0002]; 3.3 V logic compatibility [assumed] ADR-0012; pin 14 is a ground on the 40-pin header [verified: gpiozero 2.0.1 `gpiozero/pins/data.py` `PI4_J8`, 2026-12-06] (was `[assumed]`: the maker's pinout is a picture) |
 | Touch screen, picture and touch (Raspberry Pi Touch Display 2, 5-inch, ADR-0025; register row to come, T-0143) | The DSI socket, labelled `DISPLAY` on a Pi 4; a 15-way to 15-way flat cable, metal contacts towards the Ethernet and USB-A ports | Touch travels in the same flat cable ("DSI Connector (carries video and touch data)"), so I2C bus 1 on the header is untouched. A Pi 4 has one display socket and one camera socket, so the camera keeps its own | [verified: docs source above, 2026-12-05]; one DSI and one CSI port [verified: https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008344-DS-2-raspberry-pi-4-product-brief.pdf, 2026-12-05] ("2-lane MIPI DSI display port", "2-lane MIPI CSI camera port") |
 | Touch screen, power | The maker's three-pin GPIO power cable, in one plug: **pin 2 red (5 V), pin 4 covered and unused, pin 6 black (GND)**; the small end goes to socket `J1` on the screen | Plugged as supplied, never re-pinned. Pins 2, 4 and 6 are the screen's and nothing else's. "Connecting the power cable incorrectly can damage the display" | [verified: docs source above, 2026-12-05] ("the red cable connecting to pin 2 (top-right), and the black cable (ground) connecting to pin 6"; "the three-pin end of the GPIO power cable") |
@@ -159,7 +159,7 @@ then along the floor wire lane and through the two wire notches to the board: 1,
 
 | Run | Cable | Routed length allowed | Tag |
 | --- | --- | --- | --- |
-| Pi CSI to camera (S-002) | Camera's own cable | at most 150 mm, as section 3 | [assumed] ADR-0013 |
+| Pi CSI to camera (S-002) | Camera's own cable, 200 mm (RP-008146) | at most 190 mm, as section 3 | 200 mm [verified: section 3]; 10 mm slack [assumed] |
 | Pi DSI to the screen on the tower front | **A bought 15-way, 16 mm wide flat cable, 457 mm (18 in)**, sold "for Raspberry Pi Camera or Display" | at most 457 mm | sold in 50 mm to 2 m, 457 mm at $2.50 [verified: https://www.adafruit.com/products/2087, 2026-12-05]; stock of the 457 mm option not read `[assumed]`; that it carries the Touch Display 2 cleanly at this length `[assumed]`: Adafruit documents it only as a replacement for "the stock 150mm long flex cable from a ... Raspberry Pi Display", and B-001 checks it |
 
 The flat cable in the screen's box will not do: its length is published nowhere (maker's brief, documentation and
@@ -167,22 +167,45 @@ launch post read), and the maker's own words are that it is for a Pi mounted on 
 to mount your device to the display, you might need a longer FFC cable" [verified: docs source above, 2026-12-05].
 Here the Pi must sit near the camera in the base, so a longer cable is part of the build.
 
-**The box.** With the camera's 150 mm and the screen's 457 mm, the Pi's centre must lie in **X 31 to 80, Y 95 to
-190, board flat in base 1** (cad's wall frame: front face Y −3, tower X −120 to 0), in at least one quarter turn of
-the board (T-0159: "whichever way suits" overstated it). **X ≥ 31 is a limit of its own, not a result of the sweep:**
-the Pi stays in base 1, out of the tower base, and base 1's inner wall at X 3 plus half the board's 56 mm width puts
-its centre at X 31 or more (T-0179: this was rounded to 30, the wrong way for a limit; `pi_reach.py` now holds 31). Every grid point of the box works at every routing factor and screen height swept, with
-the sockets where the Pi 4's mechanical drawing puts them (DSI 4 mm from the SD-card edge and 28 mm up from the
-HDMI edge; CSI at 46.5 and 11.5) and the cables leaving at Z −28, the top of the Pi on T-0089's shelf (body Z −45 to −28; T-0159, T-0089). That holds across a routing allowance of 1.15 to 1.45 times the straight line plus 10 mm at each socket, and
-for the screen's socket anywhere from Z 50 to Z 120 on the tower front at X −60 [derived:
-`lanes/elec/scripts/pi_reach.py`, with the camera where `demo/components.json` draws it, X 36, Y 145.5, Z 24.25].
-T-0089's place (X 60, Y 98, rotation 0) works in every case.
-**Where it is drawn today (X 36, Y 72) the camera's 150 mm fails at the larger routing allowances: the Pi moves
-back.** The camera's cable, not the screen's, sets the box; if T-0088 moves the photo station, re-run the script.
-With a 300 mm cable the places that work at every routing factor and screen height shrink to **X 32.5 to 52.5, Y 70
-to 115 (112 grid points)**, almost all outside the box, and T-0089's place is not among them (T-0179's re-run; the
-sentence here before said "fails outright at the 1.45 allowance", which `pi_reach.py` no longer finds); the supplied
-cable, if it is about 200 mm `[assumed]`, cannot reach from any spot that also suits the camera.
+**The camera cable's route and length (T-0272).** Inside bin00 the route is cad's (`photo_station.cable_route()`,
+ADR-0013 Amendment 2): from the camera's socket edge it drops onto bay 1's floor top, runs forward in its lane and goes
+down through `CAM_SLOT`, **55.61 mm** to the floor's underside at (52, 116.5, 0). Below the floor nothing is drawn: the
+cable goes straight down, forward along y over the Pi, takes a 45° crease fold to turn along x, and goes down into the
+CSI socket, which leaves it at **z −38.0** (the Pi on its 2 mm standoffs on the deck, a 1.5 mm board `[assumed]`, the
+socket 5.5 mm tall `[verified: RP-008343, T-0159]`; it was taken at the board's top face, z −28, 10 mm high). With the
+Pi where cad's `PI_HOLES` put it (centre (60, 98), rotation 0, camera socket at (64, 81.5)) that run is 38.0 down +
+35.0 forward + 12.0 across = **85.0 mm**. Adding 4 mm inside each socket and 16 mm for the two crease folds `[assumed,
+as T-0269]`, the cable uses:
+
+| Slack factor on the run below the floor `[assumed]` | Used | Spare of 200 mm | Limit 190 mm |
+| --- | --- | --- | --- |
+| 1.0 (taut) | 164.6 mm | 35.4 mm | met |
+| 1.1 | 173.1 mm | 26.9 mm | met |
+| 1.2 (a loop to plug it) | 181.6 mm | 18.4 mm | met |
+
+[derived from assumed: `python3 lanes/elec/scripts/pi_reach.py`; `--test` holds the recorded 55.61 mm to cad's route and
+the worst case under 190 mm]. **The old 150 mm limit is not met by any of these, nor was it by T-0269's own straight-line
+figures once the socket ends are counted** (125.0 / 131.9 / 138.9 mm at factors 1.15 / 1.3 / 1.45, to the board's top face,
+with no socket ends): the 150 mm came from ADR-0013's "shorter of the two published stock lengths", and the camera
+bought and drawn, the Camera Module 3, comes with 200 mm. No other cable is needed. The bends: no maker's bend radius
+for this cable was found; a comparable 1 mm pitch flat cable is qualified "folded manually at +180° over a 4.00mm
+(.157") radius" [verified: Molex Premo-Flex, https://www.digikey.at/en/htmldatasheets/production/1640662/0/0/1/0982660435,
+2026-12-13], so the route keeps every bend at 4 mm radius or more `[assumed for RP-008146]` and its crease folds are made
+once, at assembly; B-001 shows whether the cable takes them (T-0274 draws the route as a part).
+
+**The box.** The camera's socket may be at most **92.0 mm** from the slot's foot by that right-angle route at the worst
+slack factor, which is **dx + dy ≤ 54.0 mm in plan** from (52, 116.5) at z −38.0; the Pi as drawn uses 47.0. With the
+screen's 457 mm as well (routing allowance 1.15 to 1.45 times the straight line plus 10 mm a socket, the screen's
+socket anywhere from Z 50 to 120 on the tower front at X −60), the Pi's centre may be anywhere on the swept grid in
+**X 32.5 to 120, Y 47.5 to 185, board flat in base 1, X ≥ 31**, in at least one quarter turn (1,242 grid points;
+the region is a diamond about the slot, not a rectangle: the script tests a place exactly). **X ≥ 31 is a limit of its
+own, not a result of the sweep:** the Pi stays in base 1, out of the tower base, and base 1's inner wall at X 3 plus
+half the board's 56 mm width puts its centre at X 31 or more (T-0179). **The drawn place (60, 98), rotation 0, works in
+every case.** (The box before T-0272, X 31 to 80, Y 95 to 190, was set by a straight line from the camera and a 150 mm
+limit; it no longer applies.) With a 300 mm screen cable the places that work at every routing factor and screen height
+shrink to **X 32.5 to 47.5, Y 60 to 92.5 (50 grid points)**, and the drawn place is not among them; the supplied
+cable, if it is about 200 mm `[assumed]`, cannot reach from any spot that also suits the camera. If the photo station,
+`CAM_SLOT`, the Pi or the screen moves, re-run the script.
 
 ### 6. The cover loop (ADR-0018, ADR-0027 section 6)
 
@@ -206,6 +229,7 @@ board's pull-up holds the input high, and the loop pulls it to ground only while
 | Joint contact | **Adafruit 5467**, a magnetic 6-pogo-pin connector, 2.2 mm pitch, sold as a matching pair ("Comes with two halves"), $7.95, 5 in stock. **The out leg uses the two outer pins (1 and 6) joined, the return leg the two middle pins (3 and 4) joined; 2 and 5 are spare** for ADR-0027's identity line. The assignment is the same seen from either face, so a half cannot be fitted the wrong way round, and each leg has two contacts in parallel (T-0178; was pins 1 and 2). **One pair at every joint, the tower's included: N + 1, four for the MVP, five at most** (T-0187 draws a seat on every joint face; was 3) | [verified: https://www.adafruit.com/product/5467, 2026-12-06]; current rating not stated on Adafruit's, Core Electronics' or DigiKey's page (all read 2026-12-06): **[assumed] adequate at 0.7 mA**, and the dry-circuit question goes to the bench |
 | Second source | Attend 303D-D080M02, 2-position magnetic spring contact, through hole, $6.92, 211 in stock. Whether one part number is both halves was not stated | [verified: https://www.digikey.com/en/products/detail/attend-technology/303D-D080M02/21650138, 2026-12-06]; mating half [assumed] |
 | Wire (T-0178) | Fixed **28 AWG stranded single wires**, each reed's own leads cut to 60 mm and soldered to them under heat-shrink (a switch's wires, ADR-0019 decision 6). Per bin column: contact zone → groove under the base floor at x0 + 210 → up the base's rear wall and the joint frame's post behind the back cover (y 245.5) → along the frame's strut at lid height to the front → the lid reed; the back reed's leads run along the rail's slot to the post. Lengths by `cable_runs.py` (`cover_loop_runs()`, worst factor 1.45 + 100 mm): **17 wires, 12.90 m for three columns; 3.40 m (four wires) per add-on; 16.3 m at four columns** (T-0243: cad's contact seat moved to y 67, which the script now reads from `bin_shell.py` `CONTACT_YZ`, and each back-reed lead rounds up to 950 mm; was 12.75, 3.35 and 16.1 m. T-0179: the board's new place shortens `W15` by 50 mm) | [derived from assumed route]; channels in the joint frame and the floor groove are proposed to `cad` |
+| Channels (T-0272) | **One channel per run, as wide as the wires sharing it lying side by side: 1.2 mm a wire plus 0.6 mm, 1.5 mm deep.** By `cable_runs.py` `cover_loop_runs()` the runs carry **two** wires: the floor groove at x0 + 210 (out to the lid, back reed to the right contact), the strut (out to the lid, lid to back reed), the rail's slot (lid to back reed, back reed to right contact), the contact zone (out and return); and the **post three** for its top 11 mm (z 190 to 201), where the script takes the back reed's lead up to the strut and down again with the other two. So every channel is **3.0 × 1.5 mm**, the floor groove leaving 1.5 mm of the 3 mm floor, and the post's is **4.2 × 1.5 mm** its whole height (one size, cheaper than a step); the board's column adds `W15` beside its return only where the two legs part (`W15`'s own way). The 1.5 mm groove T-0178 proposed took one wire. The splices (each reed's leads to the loop wire, under 3/32 in heat-shrink) sit at the reed seats, not in a channel `[assumed]` | wire 1.2 mm over its insulation [verified: https://www.pololu.com/product/2610, 2026-12-11, T-0232, register S-077]; 0.6 mm of clearance and the depth [assumed] (print tolerance); wire count [derived: `cable_runs.py`]; proposed to `cad` (T-0270 draws the channels) |
 | Firmware | `[gcode_button cover_loop]` on `^PA0`; no move starts while it reads high (ADR-0018, proposed to `fw`) | [assumed] proposed to `fw` |
 | Bench | Loop resistance through the MVP's four mated joints (N + 1, the tower's included; was "three"), 20 mate cycles each, stays under 100 Ω; the input reads high within 0.5 s of any cover lifting **14 mm** (the row above; was 10 mm) | proposed to `qa`, threshold [assumed] |
 
@@ -222,7 +246,7 @@ no fixed wire runs in the loop's lanes or through the loop's notch.
 | Part | Drawn by (bin_shell.py) · component | What the wiring needs of it | Tag |
 | --- | --- | --- | --- |
 | Control board (S-017) | `BOARD_AT`, `BOARD_HOLES`, `BOARD_UNDER`; on the PETG tray `bin_board_tray` (`TRAY_*`), base 2 (`bin_base_board`), front compartment · `board` | **POWER end toward the jack (−x), the terminal and endstop-socket edge to the front**, so `W01` and every input pair arrive from the floor wire lane without crossing the board. Four standoffs at the outer holes (below), the underside `BOARD_UNDER` over the PLA floor (RK-11). Base 2 is nearest the track loop's fixed end, so the moving leads' fixed run is short (section 4) | orientation and tray [judgment call: T-0183]; holes [verified: below]; gap [assumed] |
-| Raspberry Pi 4 (S-001) | `PI_SHELF`, `PI_HOLES`, `PI_STANDOFF`; base 1 (`bin_base_pi`) · `pi` | **Rotation 0**: USB and Ethernet end toward base 2 (+x), USB-C edge to the front, GPIO header at the back. Must lie inside section 5's box. `pi_reach.py` checks the place (60, 98) it copies from T-0089, which is the body centre cad's `PI_HOLES` give (body 85 mm from 3.5 mm before the first hole column) and `components.json` `pi` states; reading it from cad instead is T-0272's | box [derived: `pi_reach.py`, re-run 2026-12-13]; seat [assumed] |
+| Raspberry Pi 4 (S-001) | `PI_SHELF`, `PI_HOLES`, `PI_STANDOFF`; base 1 (`bin_base_pi`) · `pi` | **Rotation 0**: USB and Ethernet end toward base 2 (+x), USB-C edge to the front, GPIO header at the back. Must lie inside section 5's box. `pi_reach.py` reads the place from cad's `PI_HOLES` (centre (60, 98): body 85 mm from 3.5 mm before the first hole column, T-0272) and checks both cables from it | box [derived: `pi_reach.py`, re-run 2026-12-13, T-0272]; seat [assumed] |
 | 5 V regulator (S-057) | `REG_BODY`, `REG_FEET`, `REG_STOP`; base 1's front compartment, laid flat · `regulator` | Terminals at its two x ends: input (`W08`) from the lane at its left end, output (`W09`) to the two 221-413s. **No corner stop in front**: the floor wire lane passes in front of it | size via ADR-0019; seat [assumed] |
 | Vacuum sensor (S-049) | `SENSOR_C`, `SENSOR_HOLES`, `SENSOR_BOSS`; base 1's deck · `vacuum-sensor` | Within the 150 mm of `W20`'s cable from the Pi's header | [assumed], as section 8 |
 | 24 V jack adapter (S-033) | `JACK` (the 10 mm hole), `JACK_BODY` (its cradle); tower base's left (outer) wall · `dc-jack` | Barrel out through the hole (no panel nut: the wall grips the socket end), screw terminals at the body's inner end. The left end never changes as columns are added | hole [assumed] |
@@ -233,7 +257,7 @@ no fixed wire runs in the loop's lanes or through the loop's notch.
 | Wire notches | `WIRE_NOTCH`: 10 × 6 mm at floor level through every facing side wall of the starter, **at y 30 to 40**: inside the y 20 to 60 band this section gave before T-0179, not on the y 0 to 6 lane T-0179 wrote, which cad did not take up | Tower base / base 1: `W01`, `W10`, the Pi's cord and the three tray pairs (about 31 mm² of wire in 60 `[derived from assumed outer diameters: 18 AWG 2.2, 24 AWG 1.3, cord 4 mm]`). Base 1 / base 2: `W01`, `W10`. Each pair leaves the floor wire lane `FIT_RESERVE` before the wall, crosses at y 35 and returns to the lane after it | [derived: `cable_runs.py` `fixed_runs()`] |
 | Floor wire lane | y 0 to 6 along the front wall of the tower base and both bases: in front of the regulator, the pump's collars (`PUMP_FEET`) and the board's tray (`TRAY_RECT`), all drawn from y 6.5 or more | `W01` and `W10` lie in it between the notches | [derived from the drawing] |
 | X home pair (`W10`) | `XHOME`, `XHOME_SWITCH_X`: a 3 × 2 mm groove **in** the tower base's floor (1 mm of floor under it) along the outer wall, under the rail's end stop, then across to the switch | **The two 24 AWG wires lie side by side, untwisted**: a twisted pair is about 2.6 mm tall in a 2 mm groove `[assumed outer diameter]`. Tape or glue them in before the cart goes on; the cart passes 2 mm over the floor | [derived: T-0183's first build: a rib on the floor met the drop bracket] |
-| Camera cable (`W17`) | `CAM_SLOT` in `bin_shell_cam` (bay 1's floor); route `cad/parts/photo_station.py` `cable_route()` | The 16 mm flat cable and, beside it, the light strips' two leads (`W09`). Its length against the 150 mm cable: `pi_reach.py` (T-0272) | slot [assumed] |
+| Camera cable (`W17`) | `CAM_SLOT` in `bin_shell_cam` (bay 1's floor); route `cad/parts/photo_station.py` `cable_route()` | The 16 mm flat cable and, beside it, the light strips' two leads (`W09`). From the slot's foot the cable goes down, forward over the Pi and across to its CSI socket: 165 to 182 mm of the 200 mm cable in all (section 5) | slot [assumed]; length [derived from assumed: `pi_reach.py`, T-0272] |
 | Pump, valve, tee (S-007, S-014) | `PUMP_FEET` (rubber feet in collars), `STRAPS` (cable-tie slots in base 2's deck) · `pump`, `valve`, `tee` | `W06` and `W07` from the board's E0 and FAN0 run along base 2's front compartment; nothing crosses a notch | [assumed] B-002 measures the parts |
 | Tray switch wires (`W21` to `W23`) | the lintel's hollow (T-0165) and the IO bin's lintel (T-0069), down the tower's fixed inner wall | Into the tower base, through the tower base / base 1 notch to the Pi's header; about 0.45 to 0.6 m a pair. No loop: trays and bins do not move with the retriever | [derived from assumed] |
 
@@ -317,7 +341,7 @@ through the track loop)
 | Label | Pi connection | To | Cable | Current | Tag |
 | --- | --- | --- | --- | --- | --- |
 | `W16 USB` | USB-A | Board Micro-B | **0.8 m** USB data cable (S-059, SparkFun CAB-15428), slack coiled in base 1; board's `USB_PWR` jumper **off** | data only | cable [verified: register S-059, T-0143, 2026-12-09]; jumper [assumed] T-0052 |
-| `W17 CSI` | CSI socket | Camera S-002 | camera's own flat cable, at most 150 mm | — | [assumed] section 5 |
+| `W17 CSI` | CSI socket | Camera S-002 | camera's own 200 mm flat cable; route at most 190 mm, 165 to 182 mm as routed | — | 200 mm [verified] section 3; route [derived from assumed] section 5 |
 | `W18 DSI` | DSI socket (`DISPLAY`) | Screen | 457 mm flat cable | — | length [verified: https://www.adafruit.com/products/2087, 2026-12-05]; fit `[assumed]`, section 5 |
 | `W19 SCREEN-5V` | Header pins **2 (red, 5 V), 4 (covered, unused), 6 (black, GND)** | Screen socket J1 | the maker's three-pin cable, as supplied | 0.28 A | [verified: https://github.com/raspberrypi/documentation/blob/dca9d9cedacc285d6376b89a3079dfea04a304d2/documentation/asciidoc/accessories/touch-display-2/, 2026-12-05], section 3 |
 | `W20 SENSOR` | Header pins **1 (red, 3.3 V), 3 (blue, SDA), 5 (yellow, SCL), 14 (black, GND)** | Vacuum sensor, **SparkFun Qwiic MicroPressure SEN-16476** (S-049, replaces S-010 in the machine) | Qwiic to female-socket cable CAB-17261 (S-050), 150 mm, four separate sockets; no join | small `[assumed]` | parts [verified: register S-049 and S-050, read through CI by T-0102, 2026-12-09]; the sensor sits within 150 mm of the header `[assumed]` |
@@ -335,7 +359,8 @@ C tray 12 (reject)**, by pocket column, as section 3.
 - Bench: B-002 step 3 (pump and valve current), B-001 (lights), B-002 stage 2 (motor, switch and probe wiring on the lift rig).
 - Bench, screen (to add to B-001, T-0146): the screen shows the desktop and answers touch on the 457 mm cable with the
   motors running; current on the Pi's supply with the screen lit and recognition running.
-- `python3 lanes/elec/scripts/pi_reach.py`: re-run whenever the photo station, the Pi or the screen moves.
+- `python3 lanes/elec/scripts/pi_reach.py` (`--test` in CI, proposed by T-0272; needs build123d to read cad's route):
+  re-run whenever the photo station, `CAM_SLOT`, the Pi or the screen moves.
 - `python3 simulation/klipper/check_pins.py` (T-0099; CI `sim-klipper` and `fw-board`, re-run on any edit of this
   file): every pin section 2 assigns is aliased in the pin file once and only once, no spare is used, each motor's
   dir and enable pins are Klipper's for its socket.
@@ -366,6 +391,10 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
   one 4 A fuse at the jack; the regulator named; the vacuum sensor proposed as SparkFun SEN-16476 (no solder).
 - 2026-12-06, T-0159: section 5 states the X ≥ 30 limit and "at least one quarter turn"; the Pi 4's socket positions
   from its mechanical drawing; section 7 gains the control board's five mounting holes from the maker's SIZE drawing.
+- 2026-12-13, T-0272: the camera cable is the 200 mm one S-002 ships with, route at most 190 mm (was 150 mm); measured
+  along cad's drawn route in bin00 plus a right-angle run under the floor to the CSI socket at z −38 (was a straight line
+  to z −28): 165 to 182 mm (sections 3, 5, 7, 8). Section 5's box restated from that route. The Pi's place is read from
+  cad's `PI_HOLES`. Section 6 sizes the loop's channels for the wires each run carries: 3.0 × 1.5 mm, the post 4.2 × 1.5 (was 1.5 mm).
 - 2026-12-13, T-0275: section 6 states the lift that opens a reed, 14 mm (10 mm holds only for the stronger half of the
   pull-in range), and moves the lids' sensing magnets 1.5 mm toward the reed's centre and 0.8 mm up into the lid.
   `cover_sensor.py` now reads `bin_shell.py` and runs in CI `cad`.

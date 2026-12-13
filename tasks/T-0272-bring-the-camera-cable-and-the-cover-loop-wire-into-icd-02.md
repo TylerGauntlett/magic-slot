@@ -3,13 +3,13 @@ id: T-0272
 title: Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register
 lane: elec
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: [T-0269]
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, lanes/elec/, lanes/elec/findings/T-0272.md]
-claimed_by:
+claimed_by: R-20261213-0849-worker-T-0272
 ---
 
 ## Goal
@@ -23,10 +23,10 @@ Two drawn or bought facts are ahead of the electrical interface. The camera's 20
 
 ## Acceptance criteria
 
-- [ ] `pi_reach.py` measures the camera cable along the route as drawn after T-0269 and the result, with its slack, is in ICD-02; if 200 mm does not reach with slack, the finding proposes the cable to bom.
-- [ ] ICD-02 section 6 states a groove that takes the wires sharing it, or one wire a groove, with the wire's size tagged.
-- [ ] `check_pins.py` and the `elec` checks pass; this task merges `main` first if T-0240 or T-0243 has edited ICD-02.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `pi_reach.py` measures the camera cable along the route as drawn after T-0269 and the result, with its slack, is in ICD-02; if 200 mm does not reach with slack, the finding proposes the cable to bom.
+- [x] ICD-02 section 6 states a groove that takes the wires sharing it, or one wire a groove, with the wire's size tagged.
+- [x] `check_pins.py` and the `elec` checks pass; this task merges `main` first if T-0240 or T-0243 has edited ICD-02.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -38,5 +38,5 @@ T-0269 is merged (#313). From its review:
 
 - The script is at `lanes/elec/scripts/pi_reach.py` (not `lanes/elec/pi_reach.py`); line 31 still measures a straight line from the camera.
 - The route to wire to is `photo_station.cable_route()`: the bay run is 55.61 mm from the socket's edge to the floor's underside at (52, 116.5, 0); from there to the Pi's socket at (64, 81.5, −28) review got 125.0 / 131.9 / 138.9 mm in all at routing factors 1.15 / 1.3 / 1.45, with 16 mm of fold allowance `[assumed]`, against the 150 mm limit and the 200 mm cable. Re-derive, do not copy.
-- [ ] ADR-0013 Amendment 2 (line 299) cites "ICD-02 section 5" for the 150 mm limit and `pi_reach.py:40` says section 3: the finding says which is right (T-0274 corrects the ADR).
+- [x] ADR-0013 Amendment 2 (line 299) cites "ICD-02 section 5" for the 150 mm limit and `pi_reach.py:40` says section 3: the finding says which is right (T-0274 corrects the ADR).
 - T-0274 (cad) looks up the flat cable's bend limit; if this task runs first, look it up here and tag it.
