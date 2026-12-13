@@ -3,7 +3,7 @@ id: T-0273
 title: Close what review left in bench request B-006 before Tyler prints from it
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []
