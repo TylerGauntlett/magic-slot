@@ -10,8 +10,9 @@ What it is, in retriever_envelope.py's frame (x from the mast centre, + toward t
                      meshes with the rack `_rack.py` draws on every base's trough floor (pitch line y 193)
   track_motor_mount  printed (no P-number yet: T-0202 allocates): an 8 mm plate under the motor's face, the motor on
                      four M3 screws from below in counterbores, a 25 mm hole round the pilot that the pinion passes
-                     through; and an arm from the plate back to the drop bracket's cap-side face (x 32.5), as deep,
-                     under the lift plate's lowest reach so the lift comes down past it
+                     through; and an arm from the plate back to the cart bridge's cap-side face (x 32.5), as deep,
+                     under the lift plate's lowest reach so the lift comes down past it. The arm lies on the
+                     bridge's lug (cart_bridge.py, T-0248) and two M3 go down through it into nuts in the lug
 
 Every place comes from lanes/mech/section_check.py block "T-0166" and T-0189 (through retriever_envelope.py as `S`);
 the rack from `_rack.py`. What this file adds is named below with its tag. `check()` proves: the pinion meshes with
@@ -46,13 +47,16 @@ GAP = S.GAP                               # 2.0 passing gap [assumed]
 # --- what this file adds [assumed design value] unless tagged -----------------------------------------------------
 HOLE_R = 12.5           # mm the hole round the pilot (22) and the pinion (22 across): 1.5 mm round the pinion's tips
 M3_CLEAR, M3_HEAD_D, M3_HEAD_H = 3.4, 6.5, 3.2   # mm clearance hole, counterbore for an M3 socket head (5.5 x 3 [assumed])
-ARM_X0 = R.PLATE / 2                      # 32.5: the drop bracket's cap-side face (the envelope; T-0248 draws the bracket)
-ARM_Y0 = R.CART["drop bracket"][2]        # 196.35: the drop bracket's front, so the arm lands on it over its whole width
+ARM_X0 = R.PLATE / 2                      # 32.5: the cart bridge's cap-side face (P-030, parts/cart_bridge.py, T-0248)
+ARM_Y0 = R.CORR_Y[0]                      # 196.35: as T-0190 drew it; the bridge's web and lug start at 198.55 behind it
 PLATE_T = FACE_Z - R.CART["track motor mount"][4]   # 8 mm, plate and arm alike (retriever_envelope.py TM_MOUNT_DEPTH): z -50 to -42
 ARM_Z0 = FACE_Z - PLATE_T                 # -50; the arm is 28.4 mm wide across the mesh's push (section_check.py's worst case is 15 x 6)
 MOT_Y = (AXIS_Y - SQ / 2, AXIS_Y + SQ / 2)   # 182.47 to 224.77
 PLATE_Z0 = ARM_Z0
-# Fixings to the drop bracket are not drawn: the bracket is an envelope until T-0248 draws the cart bridge (ADR-0016 C6).
+# Fixings to the cart bridge (T-0248): two M3 x 16 ISO 4762 down through the arm into nuts in the bridge's lug, whose top
+# is the arm's underside (retriever_envelope.py "cart bridge, lug"). Heads stand on the arm's top: nothing is over it
+# there but the reach motor, 20.8 mm up at the lowest pick.
+ARM_SCREWS = [(39.5, 205.0), (39.5, 218.0)]   # mm [assumed design value] (x, y) with the mast at 0: mid-lug in x, 13 mm apart
 
 
 
@@ -62,6 +66,8 @@ def mount():
     arm = B.box(ARM_X0, MOT_X[0], ARM_Y0, MOT_Y[1], ARM_Z0, FACE_Z)
     m = plate + arm
     m -= Pos(AXIS_X, AXIS_Y, PLATE_Z0 - 1) * Cylinder(HOLE_R, PLATE_T + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    for at in ARM_SCREWS:
+        m -= Pos(*at, PLATE_Z0 - 1) * Cylinder(M3_CLEAR / 2, PLATE_T + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
     for sx in (-1, 1):
         for sy in (-1, 1):
             at = (AXIS_X + sx * M.HOLE_PITCH / 2, AXIS_Y + sy * M.HOLE_PITCH / 2)
@@ -155,13 +161,13 @@ def check():
     clear = {}
     for n in ("track wheels, rear", "lift motor", "mast", "cart plate"):
         clear[n] = round(m.distance_to(env[n]), 2)
-    for n in ("lift plate", "reach motor", "reach motor mount", "lift wheels, right", "beam root block"):
+    for n in ("lift plate", "reach motor", "reach motor mount", "reach motor mount, flange", "lift wheels, right", "beam root block"):
         low = B.box(*R._shift(R.LIFT[n], 0.0, R.B_MIN))
         clear[n + " (lowest pick)"] = round(min(m.distance_to(low), body.distance_to(low)), 2)
     clear["rack curb (mount)"] = round(PLATE_Z0 - RK.CURB_Z1_BIN, 2)
     tight = {k: v for k, v in clear.items() if v < GAP - 1e-6}
     assert not tight, f"the track drive comes within {GAP} mm of {tight}"
-    assert m.distance_to(env["drop bracket"]) < 1e-6, "the arm does not reach the drop bracket's face"
+    assert m.distance_to(env["cart bridge, foot"]) < 1e-6 and m.distance_to(env["cart bridge, lug"]) < 1e-6, "the arm does not reach the bridge's face and lug"
     out["clearance_mm"] = clear
     out["pinion_hub_to_plate_hole_mm"] = round(HOLE_R - KHK.HUB_D / 2, 2)
     out["pinion_to_plate_underside_mm"] = round(PLATE_Z0 - PIN_TEETH_Z[1], 2)

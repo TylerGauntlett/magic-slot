@@ -102,7 +102,7 @@ COUPLER_D = 20.0      # mm [assumed] 5 to 8 mm flexible coupler
 WHEEL_T = 10.2        # mm V-wheel thickness [assumed, not looked up]
 CAP_HALF = 8.0        # mm half of the mast cap and its follower along the wall (ADR-0016 Amendment 2, B5: x X +/- 8)
 CHAIN_W = 40.0        # mm room for the umbilical loop along the wall: two 20 mm radii (section_check.py BEND_R["z"])
-PULLEY_D, SHAFT_D = 16.0, 5.0  # mm flange of a 20-tooth GT2 pulley [assumed, not looked up]; NEMA 17 shaft [assumed]
+PULLEY_D, SHAFT_D = 2 * S.PULLEY_FLANGE_R, 5.0   # mm the 16-tooth pulley's flange (13, section_check.py [assumed]); NEMA 17 shaft [assumed]
 FINGER = (34.0, 4.0)  # mm tray release finger: off the cup centre along the wall (ADR-0016), and its width [assumed]
 TAB_T0065 = 6.0       # mm the tray's rear push tab of T-0065 stood this far above the pocket walls (finding T-0065)
 TM_MOUNT_DEPTH = 8.0   # mm the track motor's mount below the motor's face, plate and arm (T-0190): 4 mm over the rack's curb
@@ -130,11 +130,24 @@ B_MAX = b_travel(NZ - 1)                                             # 183.1
 
 # Envelopes. x is measured from the mast centre, which is also the cup's x. Left is toward the tower.
 # Fixed to the cart (z is absolute):
+# The cart bridge (P-030, ADR-0016 Amendment 3 C7, drawn by parts/cart_bridge.py, T-0248) replaces the drop bracket: the
+# bought plate ends at y 197.5 (65 mm on the track rail's centre) and the bridge grips its rear edge (ledge over, tongue
+# under), rises as a web 2 mm in front of the lift plate, holds the mast in a foot under the lift's lowest reach and the
+# lift motor under a shelf. Each piece is a box of its own so the window behind y 208 (C6 item 3) stays open for the lift.
+BRIDGE_Y0, BRIDGE_Y1 = S.BRIDGE_WEB_Y                                # 198.55 to 208: the web
+TM_ARM_Y1 = S.TM_Y + MOTOR_SQ / 2                                    # 224.77: the track motor mount's arm, the lug's length
+LUG = (PLATE / 2 + 14.0, -62.0)                                      # mm [assumed design value] the lug under that arm: to x 46.5, down to z -62
 CART = {
-    "cart plate":           (-PLATE / 2, PLATE / 2, TRACK_Y - RAIL / 2 - WHEEL_REACH, MAST_Y + RAIL / 2, *CART_Z),
+    "cart plate":           (-PLATE / 2, PLATE / 2, S.CART_PLATE_Y1 - PLATE, S.CART_PLATE_Y1, *CART_Z),   # bought, 65 x 65, y 132.5 to 197.5
     "track wheels, front":  (-PLATE / 2, PLATE / 2, TRACK_Y - RAIL / 2 - WHEEL_REACH, TRACK_Y - RAIL / 2, TRACK_TOP - RAIL / 2 - WHEEL_T / 2, CART_Z[0]),
     "track wheels, rear":   (-PLATE / 2, PLATE / 2, TRACK_Y + RAIL / 2, TRACK_Y + RAIL / 2 + WHEEL_REACH, TRACK_TOP - RAIL / 2 - WHEEL_T / 2, CART_Z[0]),
-    "drop bracket":         (-OVERHANG, PLATE / 2, CORR_Y[0], MAST_Y + RAIL / 2, MAST_Z0, CART_Z[0]),   # carries mast foot and lift motor in the trough
+    "cart bridge, ledge":   (-PLATE / 2, PLATE / 2, S.LEDGE_Y0, BRIDGE_Y0, CART_Z[1], S.WEB_TOP),       # on the plate's last 1.5 mm
+    "cart bridge, tongue":  (-S.BR_TONGUE[0], S.BR_TONGUE[0], S.BR_TONGUE[1], BRIDGE_Y0, S.BR_TONGUE[2], CART_Z[0]),   # under it, between the rear wheels
+    "cart bridge, web":     (-PLATE / 2, PLATE / 2, BRIDGE_Y0, BRIDGE_Y1, MAST_Z0, S.WEB_TOP),
+    "cart bridge, foot":    (-PLATE / 2, PLATE / 2, BRIDGE_Y0, MAST_Y + RAIL / 2, MAST_Z0, S.FOOT_TOP),    # the mast's socket, under the lift
+    "cart bridge, shelf":   (-OVERHANG, -S.WINDOW_HALF, *CORR_Y, S.LM_FACE_Z, S.LM_FACE_Z + S.SHELF_T),     # on the lift motor's face
+    "cart bridge, rib":     (-OVERHANG, -PLATE / 2, *S.RIB_Y, S.LM_FACE_Z, S.WEB_TOP),                     # the shelf's front, up to the web's top
+    "cart bridge, lug":     (PLATE / 2, LUG[0], BRIDGE_Y0, TM_ARM_Y1, LUG[1], S.TM_FACE_Z - TM_MOUNT_DEPTH),   # under the track motor mount's arm
     "lift motor":           (-OVERHANG, -OVERHANG + MOTOR_SQ, *CORR_Y, MAST_Z0, MAST_Z0 + MOTOR_LEN),
     "coupler":              (SCREW_X - COUPLER_D / 2, SCREW_X + COUPLER_D / 2, sum(CORR_Y) / 2 - COUPLER_D / 2, sum(CORR_Y) / 2 + COUPLER_D / 2,
                              MAST_Z0 + MOTOR_LEN, MAST_Z0 + MOTOR_LEN + COUPLER_L),
@@ -143,7 +156,7 @@ CART = {
     "mast umbilical":       (SCREW_X - CHAIN_W / 2, SCREW_X + CHAIN_W / 2, *CHAIN_Y, MAST_Z0 + MOTOR_LEN + COUPLER_L, PASS_Z1),
     # The track drive riding the cart (ADR-0027 Amendment 1, ICD-01 section 6; drawn by parts/track_motor_mount.py, T-0190):
     # the 17HS15-1504S1 shaft down under the rear pocket row, beyond the reach motor on the cap side; the pinion on its
-    # shaft, meshing with the rack on the trough floor; the printed mount from the drop bracket's cap-side face.
+    # shaft, meshing with the rack on the trough floor; the printed mount from the cart bridge's cap-side face (x 32.5).
     "track motor":          (S.TM_X0, S.TM_X1, S.TM_Y - MOTOR_SQ / 2, S.TM_Y + MOTOR_SQ / 2, S.TM_FACE_Z, S.TM_TOP_Z),
     "track pinion":         (S.TM_XC - S.PIN_OD / 2, S.TM_XC + S.PIN_OD / 2, S.TM_Y - S.PIN_OD / 2, S.TM_Y + S.PIN_OD / 2, S.TM_TIP_Z, S.TM_FACE_Z),
     "track motor mount":    (PLATE / 2, S.TM_X1, S.TM_Y - MOTOR_SQ / 2, S.TM_Y + MOTOR_SQ / 2, S.TM_FACE_Z - TM_MOUNT_DEPTH, S.TM_FACE_Z),
@@ -167,10 +180,13 @@ LIFT = {
     "lift wheels, left":    (-RAIL / 2 - WHEEL_REACH, -RAIL / 2, PLATE_Y[1], MAST_Y + RAIL / 2, -MOTOR_LEN - 10.0, -10.0),
     "lift wheels, right":   (RAIL / 2, RAIL / 2 + WHEEL_REACH, PLATE_Y[1], MAST_Y + RAIL / 2, -MOTOR_LEN - 10.0, -10.0),
     "reach motor":          (R11[0] - R11[2] / 2, R11[0] + R11[2] / 2, R11[1] - R11[2] / 2, R11[1] + R11[2] / 2, R11[4] - R11[3], R11[4]),
-    "reach motor mount":    (PLATE / 2, R11[0] - R11[2] / 2, R11[1] - R11[2] / 2, R11[1] + R11[2] / 2, R11[4] - R11[3], R11[4]),
+    # the reach motor mount (P-029, C7 item 1, parts/reach_motor_mount.py): a plate on the motor's face and a flange down
+    # the root block's side face; the root block is not extended
+    "reach motor mount":    (S.MOUNT_LAP[1], S.MOUNT_X1, S.MOUNT_LAP[2], S.MOUNT_Y1, S.R11_FACE, S.mount_top),
+    "reach motor mount, flange": (S.MOUNT_LAP[0], S.MOUNT_LAP[1], S.MOUNT_LAP[2], S.MOUNT_LAP[3], S.FLANGE_Z0, S.mount_top),
     "reach pulley":         (R11[0] - S.PULLEY_FLANGE_R, R11[0] + S.PULLEY_FLANGE_R, R11[1] - S.PULLEY_FLANGE_R, R11[1] + S.PULLEY_FLANGE_R,
                              R11[4], 1.0 + S.BELT_W + 1.0),          # shaft, hub and pulley, from the motor's face to b + 8
-    "beam root block":      (-20.0, 28.0, 196.0, PLATE_Y[1], -30.0, 0.0),   # the root's body below b: behind y 196 (Amendment 3, C2)
+    "beam root block":      (-20.0, S.MOUNT_LAP[0], 196.0, PLATE_Y[1], S.FLANGE_Z0, 0.0),   # the root's body below b: behind y 196 (Amendment 3, C2)
     "lift nut arm":         (SCREW_X - NUT_FLANGE / 2, -PLATE / 2, PLATE_Y[0], sum(CORR_Y) / 2 + NUT_FLANGE / 2, -NUT_BELOW, -NUT_BELOW + NUT_ARM_T),
 }
 # The beam over the pockets and its root (z from b). Both stay inside a level's headroom except in the well: the root
