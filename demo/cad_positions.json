@@ -336,7 +336,7 @@
     0.2,
     239.0,
     0.0,
-    215.8,
+    205.8,
     244.0,
     199.0
    ],
@@ -344,14 +344,14 @@
    "kind": "printed",
    "moves_with": null,
    "note": "",
-   "part": "bin_back"
+   "part": "bin_back_first"
   },
   "back1": {
    "box": [
-    216.2,
+    226.2,
     239.0,
     0.0,
-    431.8,
+    421.8,
     244.0,
     199.0
    ],
@@ -363,10 +363,10 @@
   },
   "back2": {
    "box": [
-    432.2,
+    442.2,
     239.0,
     0.0,
-    647.8,
+    637.8,
     244.0,
     199.0
    ],
@@ -654,7 +654,7 @@
   },
   "cap_lid": {
    "box": [
-    648.0,
+    658.2,
     -3.0,
     198.5,
     730.0,
@@ -960,6 +960,51 @@
    "note": "2 x 10 mm steel dowel pin, pressed 5 mm into the mast cap: the roller's axle",
    "part": "follower_pin"
   },
+  "frame0": {
+   "box": [
+    206.0,
+    -2.0,
+    0.0,
+    226.0,
+    247.0,
+    205.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_frame"
+  },
+  "frame1": {
+   "box": [
+    422.0,
+    -2.0,
+    0.0,
+    442.0,
+    247.0,
+    205.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_frame"
+  },
+  "frame2": {
+   "box": [
+    638.0,
+    -2.0,
+    0.0,
+    658.0,
+    247.0,
+    205.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_frame"
+  },
   "keeper_back00": {
    "box": [
     30.0,
@@ -1145,7 +1190,7 @@
     0.0,
     -3.0,
     196.5,
-    216.0,
+    205.8,
     244.0,
     205.0
    ],
@@ -1153,14 +1198,14 @@
    "kind": "printed",
    "moves_with": null,
    "note": "",
-   "part": "bin_lid"
+   "part": "bin_lid_first"
   },
   "lid1": {
    "box": [
-    216.0,
+    226.2,
     -3.0,
     196.5,
-    432.0,
+    421.8,
     244.0,
     205.0
    ],
@@ -1172,10 +1217,10 @@
   },
   "lid2": {
    "box": [
-    432.0,
+    442.2,
     -3.0,
     196.5,
-    648.0,
+    637.8,
     244.0,
     205.0
    ],

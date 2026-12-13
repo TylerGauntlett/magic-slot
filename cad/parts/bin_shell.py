@@ -284,7 +284,28 @@ LID_OFF = ((0.0, 0.5, 0.0), (0.0, 2.0, 0.0), (0.0, 5.0, 0.0), (0.0, 40.0, 0.0), 
 BACK_OFF = ((1.0, 0.0, 0.0), (2.5, 0.0, 0.0), (5.0, 0.0, 0.0), (7.5, 0.0, 0.0),
             (7.5, TONGUE_H + GROOVE_EXTRA + 0.5, 0.0), (7.5, TONGUE_H + GROOVE_EXTRA + 0.5, 40.0),
             (7.5, TONGUE_H + GROOVE_EXTRA + 0.5, 120.0))
-COVER_OFF = {"lid": LID_OFF, "tower_lid": LID_OFF, "cap_lid": LID_OFF, "back": BACK_OFF}   # by piece name in wall_assembly()
+COVER_OFF = {"lid": LID_OFF, "lid_first": LID_OFF, "tower_lid": LID_OFF, "cap_lid": LID_OFF,
+             "back": BACK_OFF, "back_first": BACK_OFF}   # by piece name in wall_assembly()
+
+# The joint frame (ADR-0027 section 2 and Amendment 1, drawn by T-0251): one at every bin column's right edge, centred on
+# the seam, the last one against the cap. An L printed flat: a strut in the lids' plane from the bin fronts to the rail,
+# a post in the back covers' plane standing on the two bases' rear walls, 3 mm proud of the covers. The lids and back
+# covers of a column lie between two frames (the starter's first column between the tower and a frame), so a column is
+# added without replacing a cover (O-5). The strut takes the mast's backward push in tension to the top bins' fronts
+# through a tab at each end: down through a slot in the lintel's top plate, bearing on the slot's rear face.
+FRAME_HALF = 10.0             # mm half the frame's width along the wall [assumed] ADR-0027 ("about 20 mm wide")
+FRAME_Y0 = -2.0               # mm the strut's front end: 1 mm behind the bins' face, so the L is 249 long (ADR-0027 Amendment 1)
+POST_T = 6.0                  # mm the post's depth: y 241 to 247, 3 mm proud of the back covers (ADR-0027 Amendment 1)
+FRAME_Y1 = Y_BACK + POST_T    # 247
+SLOT_X = (2.0, FRAME_HALF + COVER_SEAM)   # mm the hook's slot through a bin's lintel top plate, in from each end of the bin:
+                              # 2 to 10.2, all under the strut (the lid starts at 10.2); the lintel's end web is 0 to 1.05
+SLOT_Y = (LINTEL_Y - LINTEL_SKIN - 4.0, LINTEL_Y - LINTEL_SKIN)   # 10.4 to 14.4: its rear face is the hollow's rear wall
+TAB_FIT, TAB_T, TAB_DOWN = 0.2, 3.0, 6.0   # mm the tab's play at the slot's inner end, its thickness along y, how far it
+                              # reaches down from the strut: through the 4 mm plate and 2 mm down the lintel's rear wall
+                              # [assumed]. Flush with the frame's face at its outer end; its inner edge slopes at 45 degrees,
+                              # so the frame prints flat without support under either tab
+COVER_X = (FRAME_HALF + COVER_SEAM, W - FRAME_HALF - COVER_SEAM)   # 10.2 to 205.8: a lid or back cover between two frames
+FIRST_X0 = {"lid": 0.0, "back": COVER_SEAM}   # the starter's first column has no frame at the tower: its covers start here
 
 
 # --- small helpers --------------------------------------------------------------------------------------------
@@ -332,9 +353,10 @@ BIN_FRONT_RUNS = [("x", seg, -SHELL / 2) for seg in FRONT_TONGUE_X]          # a
 PANEL_RUNS = [("x", seg, Y_BACK + SHELL / 2) for seg in PANEL_TONGUE_X]      # a back panel on a panel or on a base
 
 
-def _end_runs(width):
-    """Tongue runs on the U-shaped wall of an end module, drawn as the tower: outer wall at x = 0."""
-    xs = (12.0, width - 8.0)
+def _end_runs(width, framed=False):
+    """Tongue runs on the U-shaped wall of an end module, drawn as the tower: outer wall at x = 0. `framed`: the cap, whose
+    joint face has the last joint frame on it (T-0251): its front and rear runs stop clear of the strut and the post."""
+    xs = (12.0, width - 8.0 - (FRAME_HALF if framed else 0.0))
     return [("x", xs, -SHELL / 2), ("x", xs, Y_BACK + SHELL / 2), ("y", (20.0, 110.0), SHELL / 2), ("y", (130.0, 220.0), SHELL / 2)]
 
 
@@ -595,6 +617,8 @@ def build_shell(io=False):
         body -= g
     for c in _clip_slots(H, "down") + _clip_slots(0, "up"):
         body -= c
+    for x in (SLOT_X, (W - SLOT_X[1], W - SLOT_X[0])):                       # the joint frames' hooks (T-0251)
+        body -= box(*x, *SLOT_Y, H - LINTEL_TOP - 0.01, H + 0.01)
     return body
 
 
@@ -720,15 +744,16 @@ def _cyl_y(x, z, y0, y1, r):
     return Pos(x, (y0 + y1) / 2, z) * Rot(90, 0, 0) * Cylinder(r, y1 - y0)
 
 
-def build_back():
+def build_back(first=False):
     """Back cover (ADR-0018): the whole rear wall of one bin column, base to lid, lifted off by hand.
 
     Its foot stands on the base's rear wall, on the two tongues that held the old back panels; nothing else carries it.
     At its head two bosses bear on the top guide rail's back face and hold the two magnets that pull it there, opposite
     partners in keepers inside the rail's rear slot. It stops COVER_TOP_GAP under the lid, whose rear lip overlaps it on
     the inside. Off: pull the top back, lift it off the tongues. Modelled where the cover of column 0 stands.
+    Between joint frames (ADR-0027, T-0251) it spans COVER_X; the starter's `first` column's starts at the tower.
     """
-    p = box(COVER_SEAM, W - COVER_SEAM, Y_BACK, Y_BACK + SHELL, 0, COVER_TOP)
+    p = box(FIRST_X0["back"] if first else COVER_X[0], COVER_X[1], Y_BACK, Y_BACK + SHELL, 0, COVER_TOP)
     for g in _grooves(PANEL_RUNS, 0):
         p -= g
     for x in BACK_MAG_X:
@@ -762,7 +787,37 @@ def keeper_in_place(slot):
     return Pos(0, RAIL_BACK - RAIL_LIP - KEEPER_CLEAR - KEEPER[2], RAIL_ZC) * Rot(-90, 0, 0) * k
 
 
-def build_lid(width=W, end=False):
+def _tab(side):
+    """One hook tab under the strut (frame frame: seam at x = 0, strut underside at z = 0), `side` -1 or +1."""
+    x_in, x_out = SLOT_X[0] + TAB_FIT, FRAME_HALF
+    pts = [(side * x_in, 0.0), (side * x_out, 0.0), (side * x_out, -TAB_DOWN), (side * (x_in + TAB_DOWN), -TAB_DOWN)]
+    return prism_y(_ccw(pts), SLOT_Y[1] - TAB_T, SLOT_Y[1])
+
+
+def build_frame():
+    """The joint frame (ADR-0027 section 2 and Amendment 1, T-0251), modelled as it sits: the seam at x = 0, the strut's
+    underside (the lids' plane, z 200) at z = 0, y as the wall.
+
+    Strut: FRAME_HALF either side of the seam, LID_T thick, from FRAME_Y0 to the back of the post; it lies on the two top
+    bins' fronts and on the top guide rail. Post: POST_T deep in the back covers' plane, standing on the two bases' rear
+    walls. Hook: a tab under the strut's front end at each side of the seam, down through the slot in each top bin's
+    lintel plate (SLOT_X, SLOT_Y); the mast's backward push pulls the strut back, and the tabs bear on the slots' rear
+    faces (y 14.4), which are the hollow lintel's rear wall. Over the cap the right tab hangs free in the cap's room,
+    in front of the beam tip (ADR-0027: the same piece at every joint). Holds no magnet: it is not a cover.
+    """
+    f = box(-FRAME_HALF, FRAME_HALF, FRAME_Y0, FRAME_Y1, 0, LID_T)
+    f += box(-FRAME_HALF, FRAME_HALF, Y_BACK, FRAME_Y1, -NZ * H, 0)
+    for side in (-1, 1):
+        f += _tab(side)
+    return f
+
+
+def frame_x():
+    """The seams that carry a joint frame: every bin column's right edge, the last one against the cap."""
+    return [(c + 1) * W for c in range(P.BLOCKS_WIDE)]
+
+
+def build_lid(width=W, end=False, first=False, framed=False):
     """A lid plate over one bin and its corridor (or over an end module). Modelled as it sits: underside at z = 0.
 
     A cover (ADR-0018): it lifts straight up. A bin's lid lies on the bin's front at the front and on the top guide
@@ -770,9 +825,14 @@ def build_lid(width=W, end=False):
     the lid across, a lip behind the rail overlaps the back covers' heads, and two magnets over the rail's top slot
     pull it down onto partners in keepers under the slot's lips. An end module's lid lies on its segment's three walls
     and on the rail, located by the walls' tongues; its two magnets sit over a boss on the outer wall (`build_end`).
+
+    Between joint frames (ADR-0027, T-0251): a bin's lid spans COVER_X of its column, the starter's `first` column's from
+    the tower (x 0) to the frame; the cap's (`framed`) stops COVER_SEAM short of the last frame's strut.
     """
-    lid = box(0, width, -SHELL, Y_BACK + SHELL, 0, LID_T)
-    for g in _grooves(_end_runs(width) if end else BIN_FRONT_RUNS, 0):
+    x0, x1 = (0.0, width - FRAME_HALF - COVER_SEAM if framed else width) if end else \
+        (FIRST_X0["lid"] if first else COVER_X[0], COVER_X[1])
+    lid = box(x0, x1, -SHELL, Y_BACK + SHELL, 0, LID_T)
+    for g in _grooves(_end_runs(width, framed) if end else BIN_FRONT_RUNS, 0):
         lid -= g
     for xa in ([width / 2 - 10] if end else [x - 10 for x in SADDLE_X]):
         for part in _rail_seat(xa, xa + 20, GUIDE_Y, 0, up=-1, snap=False):   # steadies the rail; the sockets carry it
@@ -781,7 +841,7 @@ def build_lid(width=W, end=False):
         for y in END_MAG[1]:
             lid -= _seat("z", END_MAG[0], y, 0, +1)
     else:
-        lid += box(0, width, LIP_Y0, LIP_Y0 + LIP_T, -LIP_H, 0)
+        lid += box(x0, x1, LIP_Y0, LIP_Y0 + LIP_T, -LIP_H, 0)
         for x in LID_MAG_X:
             lid -= _seat("z", x, GUIDE_Y, 0, +1)
     return lid
@@ -970,7 +1030,7 @@ def build_base(width=W, end=None):
     else:
         b += _seam_saddle(width)
         b += _rack.rack(base_h=BASE_H, shell=SHELL)                        # the track's rack curb (ADR-0027, T-0167)
-    for t in _tongues(_end_runs(width) if end else BIN_FRONT_RUNS + PANEL_RUNS, BASE_H):
+    for t in _tongues(_end_runs(width, end == "cap") if end else BIN_FRONT_RUNS + PANEL_RUNS, BASE_H):
         b += t
     return b
 
@@ -1134,7 +1194,7 @@ def _cyl_x(y, z, x0, x1, r):
     return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(r, x1 - x0)
 
 
-SAME_KIND = {"base_pi": "base", "base_board": "base", "bin_cam": "bin"}   # pieces T-0183 adds that the checks treat as their kind
+SAME_KIND = {"base_pi": "base", "base_board": "base", "bin_cam": "bin", "lid_first": "lid", "back_first": "back"}   # pieces T-0183 adds that the checks treat as their kind
 
 
 def left_closures():
@@ -1222,7 +1282,7 @@ def bay_1():
     return POCKET_X[i], POCKET_Y[j]
 
 
-def build_end(width, top=False, end="tower", screen=False):
+def build_end(width, top=False, end="tower", screen=False, framed=False):
     """One level of an end module (drawn as the tower: outer wall at x = 0): front, outer and rear wall in one piece.
 
     No floor and no top: the tower is the shaft the retriever changes level in (ADR-0016), and the cap is the room
@@ -1231,13 +1291,17 @@ def build_end(width, top=False, end="tower", screen=False):
     stop); a lower segment cannot, because the umbilical (tower) and the reach motor (cap) pass that corner below
     z = 176. The top segment also carries the boss with the partners of its lid's magnets, 1 mm in front of the
     socket's front web (ADR-0018). The lower tower segment (`screen`) carries the screen's frame (T-0144,
-    `parts/screen_frame.py`): four pilot holes for its screws and the cable slot through its face.
+    `parts/screen_frame.py`): four pilot holes for its screws and the cable slot through its face. A `framed` segment
+    (the cap's, T-0251) has the last joint frame on its joint face: its rear wall is notched for the post, and its tongue
+    runs stop clear of the strut and the post.
     """
     s = box(0, width, -SHELL, 0, 0, H) + box(0, SHELL, -SHELL, Y_BACK + SHELL, 0, H) + box(0, width, Y_BACK, Y_BACK + SHELL, 0, H)
-    for t in _tongues(_end_runs(width), H):
+    for t in _tongues(_end_runs(width, framed), H):
         s += t
-    for g in _grooves(_end_runs(width), 0):
+    for g in _grooves(_end_runs(width, framed), 0):
         s -= g
+    if framed:
+        s -= box(width - FRAME_HALF - COVER_SEAM, width + 1, Y_BACK - 0.01, Y_BACK + SHELL + 1, -1, H + 1)   # the post
     if top:
         s += _rail_socket(end)
         s += _end_boss()
@@ -1272,15 +1336,16 @@ def wall_assembly():
     nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
     _, io_col, io_level, _, _ = tray_pockets()[0]
     made = {"bin": build_shell(), "io": build_shell(io=True), "back": build_back(), "lid": build_lid(), "base": build_base(),
+            "back_first": build_back(first=True), "lid_first": build_lid(first=True), "frame": build_frame(),
             "pane": _pane_in_place(), "clip": build_clip(), "tray": build_tray(), "plug": build_plug(),
             "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear"),
             "base_pi": build_base_fit("pi"), "base_board": build_base_fit("board"), "board_tray": build_board_tray(),
             "bin_cam": build_shell_cam()}
     for name, width in (("tower", TOWER), ("cap", CAP)):
         flip = (lambda s, w=width: _mirror(s, w)) if name == "cap" else (lambda s: s)
-        made[name] = flip(build_end(width, screen=name == "tower"))
-        made[name + "_top"] = flip(build_end(width, top=True, end=name))
-        made[name + "_lid"] = flip(build_lid(width, end=True))
+        made[name] = flip(build_end(width, screen=name == "tower", framed=name == "cap"))
+        made[name + "_top"] = flip(build_end(width, top=True, end=name, framed=name == "cap"))
+        made[name + "_lid"] = flip(build_lid(width, end=True, framed=name == "cap"))
         made[name + "_base"] = build_base_fit("tower") if name == "tower" else flip(build_base(width, end=name))
     out = []
 
@@ -1291,8 +1356,9 @@ def wall_assembly():
         put(f"base{c}", {0: "base_pi", 1: "base_board"}.get(c, "base"), c * W, 0, -BASE_H)   # the starter's two (T-0183)
         if c == 1:
             put("board_tray", "board_tray", TRAY_RECT[0], TRAY_RECT[2], SHELL - BASE_H)
-        put(f"lid{c}", "lid", c * W, 0, nz * H)
-        put(f"back{c}", "back", c * W, 0, 0)
+        put(f"lid{c}", "lid_first" if c == 0 else "lid", c * W, 0, nz * H)
+        put(f"back{c}", "back_first" if c == 0 else "back", c * W, 0, 0)
+        put(f"frame{c}", "frame", (c + 1) * W, 0, nz * H)
         for i, x in enumerate(LID_MAG_X):
             put(f"keeper_top{c}{i}", "keeper_top", c * W + x, 0, 0)
         for i, x in enumerate(BACK_MAG_X):
@@ -1664,6 +1730,78 @@ def _tray_hold_checks(io, eps):
     return out
 
 
+def covers_come_off(at, kind, eps=1e-3):
+    """ADR-0018 / T-0152: any one cover comes off with every other piece in place (the joint frames among them), by the
+    poses of COVER_OFF: a lid lifted straight up, a back cover tilted back about the outer edge of its foot (its head
+    26 mm out at 7.5 degrees), lifted off its tongues and carried back, each pose clear of every other piece."""
+    boxes = {t: _bb(s) for t, s in at.items()}
+    covers = [t for t in at if kind[t] in ("lid", "tower_lid", "cap_lid", "back")]
+    for t in covers:
+        moved = [cover_moved(at[t], pose) for pose in COVER_OFF[kind[t]]]
+        if kind[t] == "back":
+            tilted = cover_moved(at[t], next(p for p in COVER_OFF["back"] if p[0] == 7.5))
+            assert _bb(tilted)[4] > _bb(at[t])[4] + 20, "the tilt test turns the cover the wrong way"
+            assert _bb(moved[-1])[1] > _bb(at[t])[4], "a back cover's last pose is not clear behind the wall"
+        else:
+            assert _bb(moved[-1])[2] > max(b[5] for o, b in boxes.items() if o != t), "a lid's last pose is not clear above the wall"
+        for m in moved:
+            mb = _bb(m)
+            for o, so in at.items():
+                if o != t and _touch(mb, boxes[o]):
+                    assert _common(so, m) < eps, f"{o} is in the way of {t} coming off"
+    return len(covers)
+
+
+def covers_between_frames(at, kind):
+    """ADR-0027 / O-5 (T-0251): every bin column's lid and back cover lies between its two joint frames (the first
+    column's between the tower and its frame), COVER_SEAM clear of each strut or post, so adding a column replaces no
+    cover. Returns {cover: (x0, x1)}."""
+    seams = frame_x()
+    frames = sorted((t for t in at if kind[t] == "frame"), key=lambda t: _bb(at[t])[0])
+    assert [round((_bb(at[t])[0] + _bb(at[t])[3]) / 2, 6) for t in frames] == seams, "not one joint frame at every column's right edge"
+    out = {}
+    for c in range(P.BLOCKS_WIDE):
+        lo = c * W + (0.0 if c == 0 else FRAME_HALF + COVER_SEAM)
+        hi = (c + 1) * W - FRAME_HALF - COVER_SEAM
+        for t in (f"lid{c}", f"back{c}"):
+            b = _bb(at[t])
+            assert b[0] >= lo - 1e-6 and b[3] <= hi + 1e-6, f"{t} spans x {b[0]:.1f} to {b[3]:.1f}: wider than its column between frames"
+            for f in frames:
+                assert _common(at[t], at[f]) < 1e-3, f"{t} runs into {f}"
+            out[t] = (round(b[0], 2), round(b[3], 2))
+    return out
+
+
+def _frame_checks(at, kind, top_rail, eps=1e-3):
+    """The joint frames (ADR-0027 section 2, T-0251): where they stand, what they lie on, and the hook."""
+    frames = sorted((t for t in at if kind[t] == "frame"), key=lambda t: _bb(at[t])[0])
+    widths = covers_between_frames(at, kind)
+    nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
+    _sz = PIECES["bin_frame"]().bounding_box().size
+    printed = sorted((_sz.X, _sz.Y, _sz.Z))
+    assert printed[-1] <= 250.0 and printed[0] <= FRAME_HALF * 2 + 1e-6, f"the joint frame does not print flat on the A1: {printed}"
+    tension = {}
+    for c, t in enumerate(frames):
+        f = at[t]
+        assert _vol(f & Pos(0, 0, 0.01) * top_rail) > 1e-4, f"{t}'s strut does not lie on the top guide rail"
+        below = [f"base{c}", f"base{c + 1}" if c + 1 < nx else "cap_base"]
+        for b in below:
+            assert _vol(f & Pos(0, 0, 0.01) * at[b]) > 1e-4, f"{t}'s post does not stand on {b}'s rear wall"
+        tops = [f"bin{c}{nz - 1}"] + ([f"bin{c + 1}{nz - 1}"] if c + 1 < nx else [])
+        for b in tops:
+            assert _vol(f & Pos(0, 0, 0.01) * at[b]) > 1e-4, f"{t}'s strut does not lie on {b}'s front"
+            # the hook: pulled back by the mast's push, the tab bears on the slot's rear face at once (no play backward),
+            # and has room forward
+            assert _vol(Pos(0, 0.01, 0) * f & at[b]) > 1e-4, f"{t}'s tab does not bear on the rear face of {b}'s slot"
+            assert _common(Pos(0, -(SLOT_Y[1] - SLOT_Y[0] - TAB_T) + 0.01, 0) * f, at[b]) < eps, f"{t}'s tab has no room in {b}'s slot"
+            tension[t] = tension.get(t, 0) + 1
+    tab = _tab(1)
+    area = _vol(tab & box(-50, 50, SLOT_Y[1] - 0.05, SLOT_Y[1], -50, 50)) / 0.05
+    return dict(joint_frames=len(frames), joint_frame_printed_mm=tuple(round(v, 1) for v in printed),
+                joint_frame_g=round(PIECES["bin_frame"]().volume / 1000 * PLA_G_CM3),
+                hook_tabs_bearing=tension, hook_tab_bearing_mm2=round(area, 1), cover_x_mm=widths)
+
+
 def verify():
     """Raise AssertionError if the pieces do not do what T-0065 and T-0067 ask. Returns the numbers for the findings."""
     eps = 1e-3
@@ -1698,7 +1836,7 @@ def verify():
     # 2. Its outside size, and that it is closed on all six sides.
     #    The trays' lips stand FLANGE_T proud of the bin face (T-0165, drawn by T-0182): the enclosure is OUTSIDE, and the
     #    machine is that much deeper over the lips. No printed part is over 250 mm: the lip is the tray's, not a bin's.
-    shell_boxes = {t: b for t, b in boxes.items() if kind[t] not in ("tray", "plug")}
+    shell_boxes = {t: b for t, b in boxes.items() if kind[t] not in ("tray", "plug", "frame")}   # the posts stand 3 mm proud
     lo = [min(b[i] for b in shell_boxes.values()) for i in range(3)]
     hi = [max(b[i + 3] for b in shell_boxes.values()) for i in range(3)]
     size = tuple(round(hi[i] - lo[i], 3) for i in range(3))
@@ -1708,6 +1846,9 @@ def verify():
         "the machine is not 251 mm deep over the trays' lips"
     assert all(b[k] >= lo[k] - 1e-6 and b[k + 3] <= hi[k] + 1e-6 for t, b in boxes.items() if kind[t] in ("tray", "plug") for k in (0, 2))
     out["machine_depth_over_lips_mm"] = round(hi[1] - lips, 3)
+    posts = max(b[4] for t, b in boxes.items() if kind[t] == "frame")
+    assert abs(posts - lips - (OUTSIDE[1] + section().FLANGE_T + POST_T - SHELL)) < 1e-6, "the joint frames' posts are not 3 mm proud"
+    out["machine_depth_lip_to_post_mm"] = round(posts - lips, 3)                # ICD-01: 254, the footprint a shelf must hold
     assert abs(lo[0] + TOWER) < 1e-6 and abs(lo[1] + SHELL) < 1e-6 and abs(lo[2] + BASE_H) < 1e-6, "the wall is not where ICD-01's bin frame puts it"
     assert max(size[1], W, TOWER, CAP, H + TONGUE_H, BASE_H + TONGUE_H) <= 250.0, "a module is too big for the printer"
     out["outside_mm"] = size
@@ -1842,19 +1983,8 @@ def verify():
     # Any one cover comes off with the others in place, by the poses of COVER_OFF (the path the blueprint plays, T-0152): a
     # lid lifted straight up, a back cover tilted back about the outer edge of its foot (its head 26 mm out at 7.5 degrees),
     # lifted off its tongues and carried back, each pose clear of every other piece.
-    for t in lids + [t for t in at if kind[t] in ("tower_lid", "cap_lid")] + backs:
-        moved = [cover_moved(at[t], pose) for pose in COVER_OFF[kind[t]]]
-        if kind[t] == "back":
-            tilted = cover_moved(at[t], next(p for p in COVER_OFF["back"] if p[0] == 7.5))
-            assert _bb(tilted)[4] > _bb(at[t])[4] + 20, "the tilt test turns the cover the wrong way"
-            assert _bb(moved[-1])[1] > _bb(at[t])[4], "a back cover's last pose is not clear behind the wall"
-        else:
-            assert _bb(moved[-1])[2] > max(b[5] for o, b in boxes.items() if o != t), "a lid's last pose is not clear above the wall"
-        for m in moved:
-            mb = _bb(m)
-            for o, so in at.items():
-                if o != t and _touch(mb, boxes[o]):
-                    assert _common(so, m) < eps, f"{o} is in the way of {t} coming off"
+    covers_come_off(at, kind)
+    out.update(_frame_checks(at, kind, top_rail))
     mags = cover_magnets()
     assert len(mags) == 32, "ADR-0018 has 32 magnets in the MVP: two pairs on each of eight covers"
     for name, _, holder, s in mags:
@@ -1877,7 +2007,8 @@ def verify():
                lid_sag_per_kg_at_centre_half_modulus_mm=round(sag_kg, 3), lid_sag_own_weight_half_modulus_mm=round(sag_self, 3),
                lid_load_limit_kg=round(lid_load_kg()["kg"], 1),
                lid_load_kg={k: round(v, 3) for k, v in lid_load_kg().items()},
-               cover_masses_g={k: round(PIECES[k]().volume / 1000 * PLA_G_CM3) for k in ("bin_lid", "bin_back", "bin_tower_lid", "bin_cap_lid")})
+               cover_masses_g={k: round(PIECES[k]().volume / 1000 * PLA_G_CM3)
+                               for k in ("bin_lid", "bin_lid_first", "bin_back", "bin_back_first", "bin_tower_lid", "bin_cap_lid")})
 
     # 4. Standing on a lintel: where the bin above is held, and how far its back edge hangs.
     assert tp[0][2] == nz - 1, "the input/output bin is not on the top level: its cut-away front cannot carry a bin above"
@@ -1979,7 +2110,10 @@ PIECES = {
     "bin_tray": lambda: _on_plate(build_tray()),
     "bin_plug": lambda: _flat(build_plug()),                       # the switch window's plug: lies on its inner face
     "bin_back": lambda: _on_plate(build_back().rotate(Axis.X, -90)),   # outer face down: bosses and magnet seats face up
-    "bin_lid": lambda: _lid_down(build_lid()),
+    "bin_lid": lambda: _lid_down(build_lid()),                     # an add-on column's: between two joint frames
+    "bin_lid_first": lambda: _lid_down(build_lid(first=True)),     # the starter's first column: from the tower to a frame
+    "bin_back_first": lambda: _on_plate(build_back(first=True).rotate(Axis.X, -90)),
+    "bin_frame": lambda: _on_plate(build_frame().rotate(Axis.Y, 90)),   # P-031: lies on a side face, the L flat (ADR-0027)
     "bin_base": lambda: _on_plate(build_base()),
     "bin_window": lambda: _on_plate(build_window()),
     "bin_clip": lambda: _flat(build_clip()),                       # stands on its big end; layers cross the pull
@@ -1991,11 +2125,11 @@ PIECES = {
     "bin_base_board": lambda: _on_plate(build_base_fit("board")),   # base2 of T-0089: deck, tray screws, pump feet, straps
     "bin_board_tray": lambda: _on_plate(build_board_tray()),        # PETG (RK-11): the control board's standoffs
     "bin_shell_cam": lambda: _on_plate(build_shell_cam()),          # bin00: the camera cable's slot through bay 1's floor
-    "bin_cap": lambda: _on_plate(_mirror(build_end(CAP), CAP)),
-    "bin_cap_top": lambda: _on_plate(_mirror(build_end(CAP, top=True, end="cap"), CAP)),
+    "bin_cap": lambda: _on_plate(_mirror(build_end(CAP, framed=True), CAP)),
+    "bin_cap_top": lambda: _on_plate(_mirror(build_end(CAP, top=True, end="cap", framed=True), CAP)),
     "bin_keeper": lambda: _on_plate(build_keeper()),               # hole up
     "bin_prop": lambda: _on_plate(build_prop()),                   # P-011, a loose tool; stands on its foot
-    "bin_cap_lid": lambda: _lid_down(_mirror(build_lid(CAP, end=True), CAP)),
+    "bin_cap_lid": lambda: _lid_down(_mirror(build_lid(CAP, end=True, framed=True), CAP)),
     "bin_cap_base": lambda: _on_plate(_mirror(build_base(CAP, end="cap"), CAP)),
 }
 

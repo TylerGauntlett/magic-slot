@@ -29,14 +29,21 @@ def grams(solid):
     return solid.volume / 1000.0 * PLA_G_CM3
 
 
-lid_g, back_g = grams(B.build_lid()), grams(B.build_back())          # [cad] 332 g and 159 g as drawn by T-0124
-tower_lid_g, cap_lid_g = grams(B.build_lid(B.TOWER, end=True)), grams(B.build_lid(B.CAP, end=True))
+# T-0251: lids and back covers lie between joint frames (ADR-0027): an add-on column's are 195.6 mm wide, the starter's
+# first column's 205.8 (from the tower to the first frame). The heavier, the first column's, is the one every figure
+# below uses: it needs the most to lift and tips the most.
+lid_add_g, back_add_g = grams(B.build_lid()), grams(B.build_back())                  # [cad] 300 g and 145 g (T-0251)
+lid_g, back_g = grams(B.build_lid(first=True)), grams(B.build_back(first=True))      # [cad] 316 g and 152 g (T-0251)
+tower_lid_g, cap_lid_g = grams(B.build_lid(B.TOWER, end=True)), grams(B.build_lid(B.CAP, end=True, framed=True))
 lid_n, back_n = lid_g / 1000 * G, back_g / 1000 * G
-BACK_W, BACK_H = B.W, P.BLOCKS_HIGH * B.H                 # 216 x 200: one cover per column, base top to lid [cad]
-print(f"as drawn: lid plate {B.LID_T:.0f} mm, {lid_g:.0f} g = {lid_n:.2f} N; back cover {back_g:.0f} g = {back_n:.2f} N; "
-      f"tower lid {tower_lid_g:.0f} g, cap lid {cap_lid_g:.0f} g; machine {B.OUTSIDE[2]:.0f} mm tall")
+_bk = B.build_back(first=True).bounding_box()
+BACK_W, BACK_H = _bk.size.X, _bk.size.Z                    # 205.6 x 199: one cover per column, base top to under the lid [cad]
+print(f"as drawn: lid plate {B.LID_T:.0f} mm, {lid_g:.0f} g ({lid_add_g:.0f} g an add-on's) = {lid_n:.2f} N; back cover "
+      f"{back_g:.0f} g ({back_add_g:.0f} g) = {back_n:.2f} N; tower lid {tower_lid_g:.0f} g, cap lid {cap_lid_g:.0f} g; "
+      f"machine {B.OUTSIDE[2]:.0f} mm tall")
 assert max(BACK_W, BACK_H) <= 250
-assert B.LID_T == 5.0 and 325 <= lid_g <= 340, "the lid ADR-0018's amendment quotes (5 mm, 332 g) has changed"
+assert lid_add_g < lid_g and back_add_g < back_g
+assert B.LID_T == 5.0 and 310 <= lid_g <= 320, "the lid ADR-0018's Amendment 2 quotes (5 mm, 316 g since T-0251) has changed"
 assert B.OUTSIDE[2] == 275.0, "ADR-0018's amendment says the machine is 275 mm tall"
 
 # --- magnets: gaps as drawn, pull from cad's model. The pull is [a] until a magnet-pair coupon is pulled on a scale ---
@@ -68,7 +75,7 @@ lift = {"lid plate": lid_n + 2 * pair_n, "tower lid": tower_lid_g / 1000 * G + 2
         "cap lid": cap_lid_g / 1000 * G + 2 * pair_end_n, "back cover (pulled back at its head)": 2 * pair_n}
 print("to take off: " + "; ".join(f"{k} {v:.1f} N" for k, v in lift.items()) + f" (limit {MAX_LIFT_N:.0f} N); the lid reads {lift['lid plate'] / G * 1000:.0f} g on a scale")
 assert all(v < MAX_LIFT_N for v in lift.values()), "a cover should come off with one hand"
-assert abs(lift["lid plate"] - 8.8) < 0.15, "ADR-0018's amendment quotes 8.8 N for the lid plate"
+assert abs(lift["lid plate"] - 8.6) < 0.15, "ADR-0018's Amendment 2 quotes 8.6 N for the lid plate (8.8 before T-0251)"
 
 # --- what may be put on top: ONE figure (T-0153; T-0188 for the lift's budget), from cad's lid_load_kg() ---
 # The room over the beam band (1.9 mm) is not all the lid's to sag into: the lift sits +-0.5 mm about its travel height
@@ -102,9 +109,22 @@ for _ in range(40):
         lo = mid
 LT.E_LONG = e_long
 e_break = hi
+# and the home trips' slack: how far the margin kept at the worst corner (lift_tolerance MARGIN_WANTED, 0.10 mm) may grow
+# before the figure no longer holds (review of T-0188: Amendment 2 said 0.06 mm; it is this)
+m0 = LT.MARGIN_WANTED
+lo, hi = m0, m0 + 1.0
+for _ in range(40):
+    mid = (lo + hi) / 2
+    if min(LT.lid_limit_kg(B.LID_T, margin_home=mid)) >= LOAD_LIMIT_KG:
+        lo = mid
+    else:
+        hi = mid
+slack = lo - m0
 print(f"breaks if: PLA's long-term modulus is under {e_break:.0f} MPa ({e_long:.0f} taken); or anything in the lift's "
-      f"budget (lanes/mech/lift_tolerance.py) grows by more than the margin above")
+      f"budget (lanes/mech/lift_tolerance.py) grows by more than {slack:.3f} mm (the home margin {m0:.2f} -> {lo:.3f}; "
+      f"at {m0 + 0.02:.2f} the lift allows {min(LT.lid_limit_kg(B.LID_T, margin_home=m0 + 0.02)):.2f} kg)")
 assert e_break < e_long
+assert 0.010 < slack < 0.025, "ADR-0018 Amendment 2 says the lift's budget may grow by about 0.016 mm"
 assert FOLLOWER_DOWN >= CEILING_ROOM
 
 # the cost of more: a thicker lid, the same budget (ICD-01 section 5's lid row)

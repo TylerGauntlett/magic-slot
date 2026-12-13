@@ -217,7 +217,8 @@ tower or cap wall or under the cup, and a broken shelf.
 
 ## Amendment 1 (T-0153, R-20261205-2357-worker, 2026-12-05): the covers as drawn, and one figure for a load on top
 
-Tier: incremental, except the load figure, which Tyler would notice: **2 kg, where this ADR said 5.** The decision
+Tier: incremental, except the load figure, which Tyler would notice: **2 kg, where this ADR said 5.** **[superseded:
+Amendment 2, 0.45 kg]** The decision
 itself stands: eight covers, two magnet pairs each, nothing else comes off, no cover carries load, one sensed loop.
 `cad` drew the covers in T-0124 and the rail sockets in T-0147; this amendment brings the text to the drawing.
 Arithmetic: `python3 lanes/mech/cover_check.py`, which now reads the drawn covers (`cad/parts/bin_shell.py`) and
@@ -248,7 +249,7 @@ top still clears", which counted only the rail and no lid.
 | --- | --- | --- | --- |
 | Centre of a lid, mid-wall | The 5 mm plate sags 0.67 mm per kg between the bin front and the rail (222.5 mm; PLA at 1,500 MPa, half its short-term stiffness, for creep); its rear support comes down with the rail (772 mm between socket centres, 0.209 mm per kg at mid-span, a quarter of it counts here); the rail's seats may print 0.2 mm low; the plate sags 0.12 mm under itself | **2.28 kg** | The plate meets the beam's band, 1.9 mm under it |
 | Rear edge of a lid, mid-wall | All of the load goes into the rail; seat drop 0.2 mm; 0.06 mm under the lids alone | **3.52 kg** | The lid lands on the back covers' heads, 1.0 mm under it, and the covers start to carry: the rule "no cover carries load" is what breaks first, not the beam's room |
-| Quoted | The smaller, rounded down | **2 kg** | margin 1.14 at the centre, 1.76 at the rear edge |
+| Quoted | The smaller, rounded down | **2 kg** **[superseded: Amendment 2, 0.45 kg]** | margin 1.14 at the centre, 1.76 at the rear edge |
 
 **What would break it** `[derived]`: PLA's long-term modulus under 1,315 MPa (1,500 taken); the rail's seats 0.6 mm
 low (0.2 taken, B-003); the room over the beam under 1.70 mm (1.9 taken); a lid thinner than drawn. Over the limit
@@ -317,7 +318,16 @@ lift_tolerance.py, PLA at 1,500 MPa]`:
 `[derived from assumed]`, rounded down from 0.51 at a lid's middle and the review's 0.49 anywhere (T-0198). The rear
 edge (rail into the back covers' heads) allows 3.5 kg on today's 772 mm span and more once the joint frames hold the
 rail at every seam; it is not the limit. **What breaks it:** PLA's long-term modulus under about 1,370 MPa (1,500
-taken), or anything in the lift's budget growing by more than 0.06 mm.
+taken), or anything in the lift's budget growing by more than **0.016 mm** (the home margin kept at the worst corner
+going from 0.10 to 0.116 mm; at 0.12 the lift allows 0.44 kg) `[derived from assumed: cover_check.py, which now
+bisects it]`. *Corrected by T-0251: this line said 0.06 mm; review of T-0188 recomputed 0.016 and `cover_check.py`
+gives the same and asserts it.*
+
+**T-0251 (the joint frames drawn): the lids are now 195.6 mm wide between frames, 205.8 in the starter's first
+column** (from the tower to the first frame), the back covers 195.6 and 205.6. The heavier first-column lid weighs
+**316 g and takes 8.6 N to lift** (the table's 332 g and 8.8 N were the 216 mm lid's); an add-on's weighs 300 g
+`[measured in CAD: cad/manifest.lock.json, PLA 1.24 g/cm3 assumed]`. The figure stays 0.45 kg: `lift_tolerance.py`
+already budgeted a 196 mm lid, and the rail's span is still 772 mm until T-0252 cuts it into pieces on the frames.
 
 **Why 5 mm, a judgment call.** It is the cheapest to reverse: 275 mm is the height in ICD-01, the twin, the blueprint
 and the guides, and the lid is 332 g as weighed in every magnet and pull figure. A thicker lid changes all of them for a
