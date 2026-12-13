@@ -192,7 +192,7 @@ R = [
  # Machine parts decided after O-002 (T-0102).
  ("S-041", "Disc magnets 6 x 3 mm, N48, pack of 50 (ADR-0018 covers 32, ADR-0016 Amendment 4 trays 6, ADR-0005 Amendment 2 one sensing magnet per cover 8: 46 used at three columns; 56 at four, a second pack)", 1, "10.99", "Apex Magnets", "M6X3MMDI",
   "https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets", "'In stock' (read through CI 2026-12-11 by T-0232; 10+ packs $10.66 each)", "O-003", "yes",
-  "machine: covers, trays and the cover sensors", "none read"),
+  "B-002 steps 23-25 and 31-32 (a tray pair) and 43-44 (eight sensing magnets, loose); machine: covers, trays and the cover sensors", "none read"),
  ("S-044", "Pinion, KHK SS1-20A: module 1, 20 teeth, 5 mm bore, steel (ADR-0027 track drive)", 1, "19.85", "Zoro", "G604669976",
   "https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976", "$19.85 /ea, no stock wording on the page (re-read 2026-12-10 by T-0204 from a search result; Zoro refuses the CI runner)", "O-003", "yes",
   "machine: track cart", "same gear at IBSPOT $27.21 'In Stock', ships from Japan, $11.99 shipping (read through CI by T-0102, 2026-12-09) https://ibspot.com/products/small-hara-gear-khk-spur-gear-ss1-20a"),
@@ -218,7 +218,7 @@ R = [
   "B-002 stage 1 (T-0161); machine: vacuum sensor", "Adafruit 4397 $0.95, out of stock (read by T-0087)"),
  ("S-051", "Joint contacts, Adafruit 5467 DIY magnetic connector, straight, 6 pins, 2.2 mm pitch; 'comes with two halves' (ADR-0027; one pair at every joint, the tower's included: N + 1, four in the MVP, ICD-02 section 6)", 4, "7.95", "Adafruit", "5467",
   "https://www.adafruit.com/product/5467", "'2 in stock' when read through CI by T-0102: two short of four; no current rating published; DigiKey 0 in stock, 1 expected 2027-03-01 (page summary, 2026-12-10)", "O-003", "yes",
-  "machine: base joints", "same pair at The Pi Hut ADA5467 GBP 7.70, 'Only 4 units left' (stock from a page summary, read 2026-12-10 by T-0204; ships from the UK) https://thepihut.com/products/diy-magnetic-connector-straight-6-contact-pins-2-2mm-pitch; Attend 303D-D080M02 $6.92 at DigiKey (read by T-0071; DigiKey refuses the CI runner) https://www.digikey.com/en/products/detail/attend-technology/303D-D080M02/21650138"),
+  "B-002 step 44 (the four pairs, joined so they still go into the machine); machine: base joints", "same pair at The Pi Hut ADA5467 GBP 7.70, 'Only 4 units left' (stock from a page summary, read 2026-12-10 by T-0204; ships from the UK) https://thepihut.com/products/diy-magnetic-connector-straight-6-contact-pins-2-2mm-pitch; Attend 303D-D080M02 $6.92 at DigiKey (read by T-0071; DigiKey refuses the CI runner) https://www.digikey.com/en/products/detail/attend-technology/303D-D080M02/21650138"),
  ("S-052", "GT2 pulley, 16 teeth, 5 mm bore, for 6 mm belt (reach drive, ADR-0016 Amendment 3)", 1, "1.95", "ZYLtech", "",
   "https://www.zyltech.com/2gt-gt2-timing-belt-pulley-16-teeth/", "'In Stock' (read through CI by T-0102; the runner got a script challenge on 2026-12-11); the listing's flange and hub sizes are not read, and cad's model (cad/bought/gt2_16t.py) takes its overall 15 x 11 x 11 mm from Solarbotics 14400, the substitute (T-0205)", "O-003", "yes",
   "machine: reach motor", "BC Robotics ROB-070 CAD 2.00, In Stock, ships from Canada https://bc-robotics.com/shop/gt2-timing-pulley-16-tooth/; Solarbotics 14400, the part cad draws: 16T GT2, 5 mm bore, 7 mm tooth width, two M3 set screws, '1.5 x 1.1 x 1.1 cm', CAD 8.39, 'In stock (can be backordered)' (read 2026-12-11) https://www.solarbotics.com/product/14400/"),
@@ -230,7 +230,7 @@ R = [
   "machine: top-rail roller", "none read"),
  ("S-055", "Female JST XH-style cable, 2-pin, 15 cm (pre-crimped pigtails at the board's 2-pin sockets, ADR-0019 section 3: six)", 6, "1.95", "Pololu", "1164",
   "https://www.pololu.com/product/1164", "page shows 'backorders allowed', stock not shown (read through CI by T-0102)", "O-003", "yes",
-  "machine: board end of switch and fan leads", "Adafruit 4872 2-pin cable matching pair $0.95, In stock (read through CI by T-0102) https://www.adafruit.com/product/4872"),
+  "B-002 stage 2 (setup M: the valve to FAN0, the regulator to FAN1); machine: board end of switch and fan leads", "Adafruit 4872 2-pin cable matching pair $0.95, In stock (read through CI by T-0102) https://www.adafruit.com/product/4872"),
  # The machine's screen and its wiring (T-0143; ADR-0025, T-0142, T-0052, T-0144).
  ("S-043", "Raspberry Pi Touch Display 2, 5-inch portrait, 720 x 1280, capacitive touch, SC1975 (ADR-0025); box: 'Two ribbon cables, GPIO power cable, eight M2.5 mounting screws'", 1, "54.95", "PiShop.us", "1534-2 (SC1975)",
   "https://www.pishop.us/product/RPi-Display2-5", "IN STOCK; maker's list price $40 (raspberrypi.com). Tyler owns a 4 GB Pi 4, so ADR-0025's 4 GB fallback is moot for his build; a builder with no Pi buys the 4 GB (S-001's substitute)", "O-003", "yes",
@@ -244,10 +244,10 @@ R = [
   "potted 5 V modules with flying leads were all unsuitable on 2026-12-09: Envistia F35J5A4L-ADJ 8-35 V adjustable $9.39 'Sold out'; Super Bright LEDs LVC-12V5 $6.99 but 8-22 V in; DFRobot DFR0884 $8.50 at DigiKey, 24 V maximum (no margin, T-0052), figures from a page summary"),
  ("S-058", "Lever connector, WAGO 221-412, 2-conductor, 24-12 AWG, 4 mm2 (no-solder joins, ADR-0019 section 3: 23 always, 33 at most)", 30, "0.463", "Del City", "907051 (WAGO 221-412)",
   "https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-2-conductor/", "'IN STOCK' through CI on 2026-12-10; price per piece, '(1 MIN)', from a stored copy of unknown date read the same day (T-0204); the stored copy said 'Call for Stock Availability'", "O-003", "yes",
-  "machine: every no-solder join but the lights' (ADR-0019 section 3)",
+  "B-002 step 36 (the pull test); machine: every no-solder join but the lights' (ADR-0019 section 3)",
   "WAGO 221-412K007-000 10-piece at Home Depot $7.47 ('75¢ /unit', stored copy of 2026-12-09, read 2026-12-10) https://www.homedepot.com/p/334552890; same 10 pk at Zoro G121729399 $9.59 https://www.zoro.com/wago-2-port-lever-wire-connector-10-pk-221-412k007-000/i/G121729399/"),
  ("S-059", "USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends (Pi to the SKR Mini E3 V3.0, Micro-B, T-0052; USB_PWR jumper off)", 1, "5.50", "SparkFun", "CAB-15428",
-  "https://sparkfun.com/products/15428", "In stock (from a page summary)", "O-003", "yes", "machine: Pi to control board",
+  "https://sparkfun.com/products/15428", "In stock (from a page summary)", "O-003", "yes", "B-002 stage 2 (setup L); machine: Pi to control board",
   "Adafruit 592 A to Micro-B 1 m $2.95, 'Out of stock' https://www.adafruit.com/products/592; L-com CSMUAMICB-05M 500 mm $21.63 at DigiKey (summary) https://www.digikey.com/en/products/detail/l-com/CSMUAMICB-05M/21289477"),
  ("F-006", "Thread-forming screw M3-0.5 x 8 mm, pan head, Torx, zinc plated, 100 pack ('often used in plastic'): screen frame to the tower, four (T-0144)", 2, "8.15", "Zoro", "G714476198 (M3C08SDPHTFSZ-100)",
   "https://www.zoro.com/boltsandnutscom-thread-forming-screw-m3-05-x-8-mm-zinc-plated-pan-head-torx-drive-100-pk-m3c08sdphtfsz-100/i/G714476198", "stock not shown; 'Sold in multiples of 2 pks for $16.30'", "O-003", "yes",
@@ -297,7 +297,7 @@ R = [
   "machine: pick head (3), Z home cradle (2)", "none read"),
  ("F-010", "Socket set screw M2 x 0.4 x 8 mm, cup point (ISO 4029 / DIN 916), 100 pack: the tray noses that press the hidden switches (M2 x 8, T-0228)", 1, "10.79", "Zoro", "G9977091 (Zoro Select M51260.020.0008)",
   "https://www.zoro.com/zoro-select-set-screw-m2-x-040mm-8mm-l-pk100-m512600200008/i/G9977091", "no stock wording on the page; material not named in the page's title", "O-003", "yes",
-  "machine: tray noses (3)", "Newport Fasteners 878208-100, DIN 916 M2 x 8 A2-70, 100 pack $125.99 https://www.zoro.com/newport-fasteners-socket-set-screw-cup-point-din-916-m2-04-x-8mm-stainless-steel-a2-70-hex-socket-100pk-878208-100/i/G206333961/"),
+  "B-002 step 31 (the tray's nose); machine: tray noses (3)", "Newport Fasteners 878208-100, DIN 916 M2 x 8 A2-70, 100 pack $125.99 https://www.zoro.com/newport-fasteners-socket-set-screw-cup-point-din-916-m2-04-x-8mm-stainless-steel-a2-70-hex-socket-100pk-878208-100/i/G206333961/"),
  ("F-011", "Phillips flat (countersunk) machine screw M2.5 x 0.45 x 6 mm, 18-8 stainless, 100 pack (DIN 965 form): the reach motor to its printed mount (T-0203)", 1, "4.49", "Zoro", "G9903750 (Zoro Select M51300.025.0006)",
   "https://www.zoro.com/zoro-select-m25-045-x-6-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250006/i/G9903750/", "no stock wording on the page", "O-003", "yes",
   "machine: reach motor mount (4)", "Aspen Fasteners M2.5 x 6 DIN 7991 hex-socket flat head, A4 (price not read) https://www.aspenfasteners.com/m2-5-0-45-x-6mm-din-7991-iso-10642-metric-flat-head-socket-cap-screws-a4-stainless-steel/"),
@@ -333,7 +333,7 @@ R = [
   "machine: reach idler pins (3)", "the same 10 ml bottle from Farnell 1370135 (price not read in USD) https://il.farnell.com/loctite/641-10ml/loctite-641-bearing-10ml-bottle/dp/1370135"),
  ("S-075", "Hand tap M5 x 0.8, HSS, 4-flute taper (tap drill 4.2 mm), Drill America T/AT5X.8: cuts the M5 threads in the printed plunger's ports (T-0060); a tool", 1, "8.69", "Zoro", "G1857100 (Drill America T/AT5X.8)",
   "https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100", "no stock wording on the page", "O-003", "yes",
-  "tool: M5 ports of the pick head plunger", "Kodiak 5510945 M5 x 0.8 HSS hand tap $10.15 https://www.zoro.com/kodiak-cutting-tools-m5x08-high-speed-steel-standard-hand-tap-metric-5510945/i/G8575159/"),
+  "B-002 (the head's two M5 ports, before the cup and fitting); tool: M5 ports of the pick head plunger", "Kodiak 5510945 M5 x 0.8 HSS hand tap $10.15 https://www.zoro.com/kodiak-cutting-tools-m5x08-high-speed-steel-standard-hand-tap-metric-5510945/i/G8575159/"),
  ("S-076", "Cable ties, 4 in long, 3/32 in wide, 18 lb, black UV-resistant nylon 6/6, 100 pack, Gardner Bender 46-104UVB: the valve and the tee through their 3 x 12 mm deck slots (T-0183)", 1, "3.75", "Zoro", "G4879826 (Gardner Bender 46-104UVB)",
   "https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/", "no stock wording on the page", "O-003", "yes",
   "machine: valve and tee (4)", "Monoprice 5755, 4 in, 100 pack $0.83 but sold in nines ($7.47), width not stated https://www.zoro.com/monoprice-cable-tie-4-in-l-black-nylon-18-lb-strength-100-pk-5755/i/G8788766/"),
@@ -349,10 +349,10 @@ R = [
  ("S-042", "Cover reed sensor, Littelfuse 59010-1-T-02-F: 3 x 9 mm over-moulded reed, normally open, class T (10-15 AT), 300 mm of 30 AWG PTFE leads, untinned (ADR-0005 Amendment 2: one per cover, 2N + 2 = 8 in the MVP, two spare)", 10, "9.629", "DigiKey", "59010-1-T-02-F-ND",
   "https://www.digikey.com/en/products/detail/littelfuse-inc/59010-1-T-02-F/59010-1-T-02-F-ND/1237229",
   "$9.629 each at 10, $11.03 at 1, 345 in stock (US page, read 2026-12-10 by T-0178); on 2026-12-11 the US page refused the session and the CI runner, and DigiKey's Canadian page showed 'In-Stock: 345', CAD 14.494 each at 10, minimum 1, factory lead time 31 weeks (read through a page summary by T-0232)", "O-003", "yes",
-  "machine: cover loop, one per lid and back cover", "LCSC C17300566, the same part, $13.1543, 6 in stock: four short (read through CI 2026-12-11) https://www.lcsc.com/product-detail/C17300566.html; SparkFun COM-10601 insulated reed $3.50 (read through CI 2026-12-11; 20-25 AT, 16 mm long, no distance published: re-run lanes/elec/scripts/cover_sensor.py and lengthen four seat types first) https://www.sparkfun.com/reed-switch-insulated.html; not Future Electronics (0 in stock, minimum 500, 31 weeks, read 2026-12-11)"),
+  "B-002 steps 43-44 (the eight reeds, then into the machine); machine: cover loop, one per lid and back cover", "LCSC C17300566, the same part, $13.1543, 6 in stock: four short (read through CI 2026-12-11) https://www.lcsc.com/product-detail/C17300566.html; SparkFun COM-10601 insulated reed $3.50 (read through CI 2026-12-11; 20-25 AT, 16 mm long, no distance published: re-run lanes/elec/scripts/cover_sensor.py and lengthen four seat types first) https://www.sparkfun.com/reed-switch-insulated.html; not Future Electronics (0 in stock, minimum 500, 31 weeks, read 2026-12-11)"),
  ("S-077", "Stranded hook-up wire, 28 AWG, black, 90 ft (27 m) spool, Pololu 2610 (PCX): 7 x 0.127 mm strands, 1.2 mm OD, UL 1007 (the cover loop, ICD-02 section 6: 12.75 m at three columns, 16.1 m at four)", 1, "9.95", "Pololu", "2610",
   "https://www.pololu.com/product/2610", "'InStock' in the page data, no count shown (read through CI 2026-12-11); specification from the page's table (read 2026-12-11)", "O-003", "yes",
-  "machine: the cover loop's wires (ICD-02 section 6, W15)", "Remington Industries 28UL1429STRBLA100, 28 AWG, 100 ft, at Zoro (price not read) https://zoro.com/remington-industries-28-awg-gauge-ul1429-stranded-hook-up-wire-150v-00360-diameter-black-100-ft-length-28ul1429strbla100/i/G807454041"),
+  "B-002 steps 43-44 (about 2 m, or thin wire you own); machine: the cover loop's wires (ICD-02 section 6, W15)", "Remington Industries 28UL1429STRBLA100, 28 AWG, 100 ft, at Zoro (price not read) https://zoro.com/remington-industries-28-awg-gauge-ul1429-stranded-hook-up-wire-150v-00360-diameter-black-100-ft-length-28ul1429strbla100/i/G807454041"),
  ("S-080", "Heat-shrink pack, Adafruit 344: four 6 in pieces each of 3/32, 1/8, 3/16, 1/4, 3/8 and 1/2 in, 2:1 polyolefin (the 3/32 in over the reeds' 16 lead splices, ICD-02 section 6)", 1, "4.95", "Adafruit", "344",
   "https://www.adafruit.com/products/344", "'65 in stock' (read through CI 2026-12-11)", "O-003", "yes",
   "machine: cover loop splices", "Adafruit 4559, 280 pre-cut 45 mm pieces, 2 to 12 mm, $9.95, 'In stock' (read through CI 2026-12-11) https://www.adafruit.com/product/4559"),
@@ -426,13 +426,26 @@ MANIFEST = ROOT / "cad" / "manifest.lock.json"
 PLA_PER_KG = D("22.99")      # [verified: https://us.store.bambulab.com/pages/bambu-filament, 2026-12-09] PLA Basic, 1 kg
 PLA_DENSITY = D("1.24")      # g/cm3 [assumed], as lanes/cad/RECORD.md
 PRINT_FILL = D("0.35")       # printed mass / solid mass [assumed: walls and 15 % infill; a slicer replaces it]
-# (register id, quantity per column, what of the row's pack that is, why) [derived from the cited decision]
+# The magnets (S-041, 6 x 3 mm, 50 a pack), counted per place [derived from the cited decision; T-0266]:
+MAG_COVER_PAIRS = 2                  # two magnet pairs hold each cover (ADR-0018 "How a cover is held")
+MAG_COVERS_MVP = 8                   # a back cover and a lid plate per column, the tower lid, the cap lid (ADR-0018 table: 8)
+MAG_TRAYS_MVP = 3                    # one magnet pair per tray (ADR-0016 Amendment 4 D2), three trays
+MAG_SENSING_PER_COVER = 1            # one sensing magnet per cover over its reed, 2N + 2 (ADR-0005 Amendment 2)
+MAG_PACK = 50
+MAG_USED = 2 * MAG_COVER_PAIRS * MAG_COVERS_MVP + 2 * MAG_TRAYS_MVP + MAG_SENSING_PER_COVER * MAG_COVERS_MVP   # 46
+MAG_PER_COLUMN = (2 * MAG_COVER_PAIRS + MAG_SENSING_PER_COVER) * 2   # its lid plate and back cover: 10 (no tray: T-0192)
+# (register id, quantity per column, what one unit of the row's price buys, unit word, how many the one order already
+# uses or None, why). With a count already used, the column's share is the whole packs it adds beyond the one order's
+# (S-041: 46 + 10 = 56 is over a pack of 50, so a second pack); without, it is the pro-rata share of what is bought.
 ADDON_BOUGHT = [
-    ("S-023", D("432"), D("1500"), "two rail pieces, track 216 + top 216 mm, of a 1,500 mm bar (ADR-0027)"),
-    ("S-051", D("1"), D("1"), "one joint contact pair: one per joint, N + 1 (ICD-02 section 6)"),
-    ("S-041", D("10"), D("50"), "ten magnets: 46 used at three columns, 56 at four (finding T-0178)"),
-    ("S-042", D("2"), D("1"), "two reed sensors, the column's lid and back cover (ADR-0005 Amendment 2): the one order's two spares"),
-    ("S-077", D("3.35"), D("27.4"), "3.35 m of 28 AWG loop wire (ICD-02 section 6) of a 27.4 m spool"),
+    ("S-023", D("432"), D("1500"), "mm", None, "two rail pieces, track 216 + top 216 mm, of a 1,500 mm bar (ADR-0027)"),
+    ("S-051", D("1"), D("1"), "pair", None, "one joint contact pair: one per joint, N + 1 (ICD-02 section 6)"),
+    ("S-041", D(MAG_PER_COLUMN), D(MAG_PACK), "magnet", D(MAG_USED),
+     f"{MAG_PER_COLUMN} magnets, 8 holding the column's lid and back cover and 2 sensing: {MAG_USED} used at three columns, "
+     f"{MAG_USED + MAG_PER_COLUMN} at four [derived: ADR-0018, ADR-0005 Amendment 2; T-0178], over the one order's pack of {MAG_PACK}"),
+    ("S-042", D("2"), D("1"), "reed", None, "two reed sensors, the column's lid and back cover (ADR-0005 Amendment 2): the one order's "
+     "two spares are this pair, so the one order already holds a fourth column's reeds"),
+    ("S-077", D("3.35"), D("27.4"), "m", None, "3.35 m of 28 AWG loop wire (ICD-02 section 6) of a 27.4 m spool"),
 ]
 # (cad part, pieces per column, why) [derived: lanes/cad/RECORD.md decision 3's per-MVP counts over three columns]
 # A part whose price for a column bought alone is not its row's price (a quantity break), read on the row's page.
@@ -440,11 +453,12 @@ ALONE_UNIT = {"S-042": D("11.03")}   # [verified: DigiKey 59010-1-T-02-F-ND, $11
 ADDON_PRINTED = [
     ("bin_shell", 2, "two storage bins"), ("bin_base", 1, "the plain base"), ("bin_lid", 1, "the lid"),
     ("bin_back", 1, "the back cover"), ("bin_window", 2, "a window per bin"), ("bin_clip", 3, "three wedge clips"),
-    ("bin_keeper", 4, "four magnet keepers"),
+    ("bin_keeper", 4, "four magnet keepers"), ("bin_frame", 1, "the joint frame (P-031, T-0251)"),
 ]
 ADDON_NOT_PRICED = [
     "four heat-shrink sleeves (S-080): the one order's pack has them over",
-    "the joint frame and the column's tray, if it has one: not drawn yet (T-0251, T-0192), so not in the printed mass",
+    "the column's tray, if it has one: whether an add-on column has one is T-0192's, so not in the printed mass, nor its "
+    "magnet pair (two more magnets: 58, still two packs)",
 ]
 
 
@@ -453,13 +467,19 @@ def addon_kit():
     import json, math
     by_id = {r["id"]: r for r in rows()}
     lines, share, alone = [], D(0), D(0)
-    for i, qty, of, why in ADDON_BOUGHT:
+    for i, qty, of, unit, used, why in ADDON_BOUGHT:
         r = by_id[i]
         pack = D(r["unit_price_usd"])
-        s = (pack * qty / of).quantize(D("0.01"), ROUND_HALF_UP)
+        if used is None:
+            s = (pack * qty / of).quantize(D("0.01"), ROUND_HALF_UP)
+            how = (f"{qty:g} at {_unit(pack)} each" if of == 1 else f"{qty:g} {unit} of a {of:g} {unit} {_unit(pack)} row")
+        else:
+            more = math.ceil((used + qty) / of) - math.ceil(used / of)
+            s = (pack * more).quantize(D("0.01"), ROUND_HALF_UP)
+            how = f"{more} more pack{'s' if more != 1 else ''} of {of:g} at {_unit(pack)}"
         a = (ALONE_UNIT.get(i, pack) * math.ceil(qty / of)).quantize(D("0.01"), ROUND_HALF_UP)
         share, alone = share + s, alone + a
-        lines.append(f"{i}  {why}: ${s} of ${pack}; ${a} bought alone")
+        lines.append(f"{i}  {why}: {how} = ${s}; ${a} bought alone")
     vol = json.loads(MANIFEST.read_text())
     cm3 = sum(D(str(vol[p]["volume_mm3"])) * n for p, n, _ in ADDON_PRINTED) / 1000
     grams = (cm3 * PLA_DENSITY * PRINT_FILL).quantize(D("1"))
@@ -499,7 +519,8 @@ def summary():
     print(f"\nMACHINE TOTAL {total} USD: {len(m)} rows with use 'machine', read prices x bought quantities, parts only,"
           f" before shipping and tax")
     print(f"  of which if-not-owned {sum(D(r['line_total_usd']) for r in m if r['required'] == 'if-not-owned')};"
-          f" bench only {by_use['bench only']}; owned (not counted) {by_use['owned']}")
+          f" use 'bench only' {by_use['bench only']} (every row whose use is bench only, alternates and optional ones"
+          f" included; the order page's 'Bench only' line leaves those out); owned (not counted) {by_use['owned']}")
     print(f"  NOT IN THE TOTAL: {len(UNPRICED)} decided machine lines with no price read:")
     for what, qty, why, who in UNPRICED:
         print(f"   - {what} x {qty}: {why} ({who})")
@@ -612,7 +633,7 @@ ALTERNATE = {
 # a single bench result. A failure of B-002 stage 1 (the concept, ADR-0001) puts more than these at risk.
 AT_RISK = {}
 AT_RISK.update({i: "B-001" for i in ("S-002", "S-003", "S-004", "S-030", "S-057", "S-078")})
-AT_RISK.update({i: "B-002 stage 1" for i in ("S-005", "S-006", "S-007", "S-008", "S-009", "S-010", "S-011", "S-012",
+AT_RISK.update({i: "B-002 stage 1" for i in ("S-005", "S-006", "S-007", "S-008", "S-009", "S-011", "S-012",
                                              "S-013", "S-014", "S-016", "S-031", "S-049", "S-050")})
 AT_RISK.update({i: "B-002 stage 2" for i in ("S-020", "S-021", "S-022", "S-024", "S-025", "S-026")})
 
@@ -639,7 +660,7 @@ SPARES = {
     "S-006": "comparison only; none spare", "S-008": "comparison only; none spare", "S-009": "comparison only; none spare",
     "S-034": "a tool; none spare",
     "S-035": "six 25 ft spools: their own spare",
-    "S-020": "1 used, trimmed to 182 mm; none spare ($7.99, On Demand): S-022 is the fallback screw",
+    "S-020": "1 used, trimmed to 182 mm; none spare ($7.99; 'In stock, 4 units' on 2026-12-10): S-022 is the fallback screw",
     "S-021": "1 used; none spare ($6.95)",
     "S-022": "fallback; none spare",
     "S-023": "two 1.5 m bars, 1,754 mm of cuts: about 1.2 m of offcut [derived: the cut list in the part name]",
@@ -652,7 +673,7 @@ SPARES = {
     "F-003": "pack of 50; 12 at the motor mounts (the track motor's 4 into its printed mount, T-0190, drawn M3 x 8 [assumed], take these M3 x 10, T-0205)",
     "F-004": "pack of 50; count from cad",
     "F-005": "pack of 100; count from cad (2 more for the reach motor mount's lap, T-0203)",
-    "S-041": "pack of 50, 46 used (32 cover pairs, 6 tray pairs, 8 sensing): 4 spare; a fourth column needs 56, so the add-on kit carries a second pack",
+    "S-041": "pack of 50, 46 used at three columns (32 in the eight covers' 16 pairs, 6 in the three trays' pairs, 8 sensing; T-0178): 4 spare. A fourth column adds 10 (its lid and back cover: 8 in four pairs, 2 sensing) for 56, more than a pack, so the add-on kit buys a second pack [derived: ADR-0018, ADR-0005 Amendment 2]",
     "S-042": "8 used (2N + 2); 2 spare, which is one add-on column's pair: ten is the price break ($96.29; eight at $11.03 would be $88.24)",
     "S-077": "27.4 m for 12.75 m at three columns: 14.6 m over, enough for a fifth column (19.45 m)",
     "S-080": "24 in of 3/32 in for 16 sleeves of about 20 mm (320 mm): the other sizes are spare",
@@ -730,6 +751,17 @@ RECHECK = {
     "S-078": "no stock wording on Zoro's page, and 'linear' is not stated: B-001 A11 shows it",
 }
 
+# Sellers whose pages refuse the CI reader (`lanes/bom/price_urls.txt`, its header; the rows' stock notes), so their
+# rows were read by an agent session only and no CI log keeps the read (T-0266).
+SESSION_ONLY = {
+    "Zoro": "answers the CI runner with 403; its pages show no stock wording",
+    "DigiKey": "refuses the CI runner and, since 2026-12-11, sessions too (S-042)",
+    "RobotShop": "answers the CI runner with a script challenge",
+    "StepperOnline": "answers the CI runner with a script challenge",
+    "Newegg (TongHeQiaoShop)": "refuses the CI runner",
+    "OpenBuilds": "its hosts do not resolve from the CI runner",
+}
+
 # Decided not to buy (T-0204): lines someone asked about that the order leaves out, and why.
 NOT_BOUGHT = [
     ("Second microSD card for flashing the board", "none: the board is flashed with the Pi's own card first (T-0117); "
@@ -745,6 +777,7 @@ BENCH_OWN = [
     ("Ruler with millimetre marks; kitchen scale reading 1 g; phone camera; desk lamp", "B-001, B-002"),
     ("Test cards: 100 chosen for B-001; 120 unsleeved bulk cards for B-002", "B-001, B-002"),
     ("About 1.5 kg of anything that can be strapped to the carriage", "B-002 stage 2"),
+    ("A 0.15 mm feeler blade (the guide's set names 0.25, 0.9 and 1.0 mm; T-0228, T-0234)", "B-002 step 31"),
 ]
 
 TYLER = [
@@ -797,6 +830,48 @@ def kind(r):
 
 def in_bench_subset(r):
     return bool({"B-001", "B-002"} & set(_benches(r["used_in"])))
+
+
+# Bought rows a bench page names without buying them for the bench (T-0266). Every other bought ID that B-001 or B-002
+# cites is in the bench subset or owned: bench_gaps() fails --check otherwise.
+BENCH_PAGES = ("B-001", "B-002")
+BENCH_MENTIONED = {
+    "S-010": "B-002 names it only as the sensor that does S-049's job 'if it was ordered'; optional, out of the subset since T-0161",
+    "S-045": "B-002 step 36 (d) measures the reach rail only if cad has not read it from a drawing: "
+             "`cad/bought/mgn7.py` reads its counterbore [verified: CAT p. 88, 2026-12-11], so the step does not run",
+    "S-080": "B-002 says the machine's heat-shrink is not used on the bench (its joints are cut off)",
+}
+
+
+def bench_cited():
+    """{bench: set of S-/F- ids its page names}, read from human/bench/B-00n-*.md."""
+    import re
+    out = {}
+    for b in BENCH_PAGES:
+        pages = sorted((ROOT / "human" / "bench").glob(f"{b}-*.md"))
+        out[b] = set(re.findall(r"\b[SF]-0\d\d\b", "".join(p.read_text() for p in pages)))
+    return out
+
+
+def bench_gaps():
+    """Messages for bought ids a bench page cites that are neither in the bench subset, nor owned, nor named in
+    BENCH_MENTIONED, and for BENCH_MENTIONED entries that no bench page cites or that are in the subset. [] = clean."""
+    by_id = {r["id"]: r for r in rows()}
+    cited = set().union(*bench_cited().values())
+    out = []
+    for i in sorted(cited):
+        r = by_id.get(i)
+        if r is None:
+            out.append(f"{i}: cited by a bench page, no register row")
+        elif r["required"] != "owned" and not in_bench_subset(r) and i not in BENCH_MENTIONED:
+            out.append(f"{i}: cited by a bench page, bought, not in the bench subset (name B-00n in used_in, "
+                       f"or say why in BENCH_MENTIONED)")
+    for i in sorted(BENCH_MENTIONED):
+        if i not in cited:
+            out.append(f"{i}: in BENCH_MENTIONED but no bench page cites it")
+        elif i in by_id and in_bench_subset(by_id[i]):
+            out.append(f"{i}: in BENCH_MENTIONED and in the bench subset")
+    return out
 
 
 def guide_tools():
@@ -898,6 +973,14 @@ def order_page():
     w(f"**{len(bench)} lines, {_money(total(bench))}, from {len(bench_sellers)} sellers** `[derived: lines whose "
       f"used_in names B-001 or B-002]`: " + ", ".join(r["id"] for r in sorted(bench, key=lambda r: r["id"])) + ".")
     w("")
+    w("Every bought ID the two bench pages cite is in it, is already yours, or is named here as not bought for the bench "
+      "(`build_bom.py --check` fails otherwise, T-0266):")
+    w("")
+    for i in sorted(BENCH_MENTIONED):
+        w(f"- **{i}**: {BENCH_MENTIONED[i]}")
+    w("- **A second microSD card** (T-0161 asked for one if the board was not to borrow S-028): not bought; the board is "
+      "flashed from S-028 first (B-002 setup J; \"Decided not to buy\", below).")
+    w("")
     w("## How to read a line")
     w("")
     w("- **Mark**: `machine`, `bench only` or `alternate`; `if not owned` and `optional` where they apply.")
@@ -935,6 +1018,15 @@ def order_page():
       + (f"**Older than {STALE_DAYS} days before the newest read ({newest}):** "
          + ", ".join(f"{r['id']} ({r['date_verified']})" for r in old) + "."
          if old else f"No line is more than {STALE_DAYS} days older than the newest read ({newest})."))
+    w("")
+    so = [r for r in rs if r["vendor"] in SESSION_ONLY]
+    w(f"**Read by a session only** ({len(so)} lines, {_money(total(so))}): these sellers' pages refuse the CI reader, so "
+      "each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:")
+    w("")
+    for v in sorted(SESSION_ONLY):
+        ids = sorted(r["id"] for r in so if r["vendor"] == v)
+        if ids:
+            w(f"- {v} ({SESSION_ONLY[v]}): {', '.join(ids)}")
     w("")
     w("Re-read for stock or lead time whatever its date:")
     w("")
@@ -1013,6 +1105,9 @@ def validate():
     assert all(r[8] in ("O-003", "none") and r[9] in REQUIRED for r in R), "unknown order or required"
     assert all((r[8] == "none") == (r[9] == "owned") for r in R), "an owned row is in the order, or a bought row is not"
     order_checks()
+    assert MAG_USED == 46 and f"{MAG_USED} used" in SPARES["S-041"], "S-041's count and the magnet tally disagree"
+    gaps = bench_gaps()
+    assert not gaps, "bench subset: " + "; ".join(gaps)
 
 
 if __name__ == "__main__":
