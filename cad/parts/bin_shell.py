@@ -32,7 +32,9 @@ What ADR-0016 changes, and what it costs (see lanes/cad/findings/T-0067.md):
     has a hollow front lintel there, and the bin above stands on it as a shelf, held down by three wedge clips
     pushed in from the front. `shelf_sag()` estimates how far its back edge hangs. Unproven until printed.
   * Tower and cap segments are U-shaped shells that close the ends; the base is open along the back for the
-    track; saddles in the base and drop-in sockets in the top end segments take the two bought 2020 rails (ADR-0016 Amendment 2).
+    track; saddles in the bases carry the track rail, and the top rail's tower end drops into a socket in the top tower
+    segment (ADR-0016 Amendment 2). Both rails are cut per column (ADR-0027): the top rail's seams hang on the joint
+    frames' ribs (T-0252), and the cap carries neither.
 """
 import math
 import sys

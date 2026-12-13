@@ -656,7 +656,7 @@
    "box": [
     658.2,
     -3.0,
-    198.5,
+    200.0,
     730.0,
     244.0,
     205.0
@@ -965,7 +965,7 @@
     206.0,
     -2.0,
     0.0,
-    226.0,
+    228.0,
     247.0,
     205.0
    ],
@@ -980,7 +980,7 @@
     422.0,
     -2.0,
     0.0,
-    442.0,
+    444.0,
     247.0,
     205.0
    ],
@@ -995,7 +995,7 @@
     638.0,
     -2.0,
     0.0,
-    658.0,
+    660.0,
     247.0,
     205.0
    ],
@@ -2418,15 +2418,30 @@
     -111.0,
     219.0,
     180.0,
-    689.0,
+    432.0,
     239.0,
     200.0
    ],
    "fidelity": "designed",
    "kind": "bought",
    "moves_with": null,
-   "note": "2020 rail dropped into sockets in the top tower and cap segments, steadied by ribs under the lids; 800 mm, the real four-slot section",
+   "note": "2020 rail of the starter: its tower end in the top tower segment's socket, against the stop, held across and up by the joint frames' ribs at x 216 and 432, the mast's roller in its bottom slot; 543 mm, the real four-slot section",
    "part": "top_guide_rail"
+  },
+  "top_guide_rail_2": {
+   "box": [
+    432.0,
+    219.0,
+    180.0,
+    648.0,
+    239.0,
+    200.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "2020 rail of an add-on column, snapped on the rib of the joint frame at each end, its left end touching the piece before it, placed by hand with its frame (ADR-0027 section 3, step 4); 216 mm, the real four-slot section",
+   "part": "top_guide_rail_addon"
   },
   "touch_display": {
    "box": [
