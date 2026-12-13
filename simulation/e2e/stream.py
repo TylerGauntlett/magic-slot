@@ -13,6 +13,8 @@ range.
 A stream is plain G-code with two kinds of extra line, both from `config/sim-replay.cfg` and both replay-only:
 
 * `_SIM_STEP N=<n> TWIN=<answer>`: before each command, its number and what the twin answered (`ok` or an `E_` name).
+  A refusal carries the twin's text after the name as a comment, `; text: <detail>` (empty for a bare name; T-0264),
+  which Klipper ignores and the replay holds machine.cfg's text to.
   replay.py checks Klipper's answer against it. A command whose answer Klipper cannot check is not sent (see below).
 * `MEASURE_WALL` is sent and runs for real (T-0229; T-0170 to T-0228 wrote it `; not sent`). Batch mode has no
   wall-end switch, so `_SIM_STRIKER X=<mm>` before it puts the twin's striker (nominal, joints and backlash:
@@ -172,7 +174,7 @@ class Recorder:
             self.lines += [f"_SIM_STEP N={n} TWIN=ok", line,
                            ("_SIM_PROBE_ERROR" if probe else "_SIM_HOME_FAILED") + f" ; twin: {msg}"]
         elif isinstance(err, MotionError) and getattr(err, "code", None):
-            self.lines += [f"_SIM_STEP N={n} TWIN={err.code}", line]
+            self.lines += [f"_SIM_STEP N={n} TWIN={err.code} ; text: {getattr(err, 'detail', '')}", line]
         else:                                           # anything else: a harness-made shutdown and the like
             self.lines.append(f"; not sent: {line} ; the twin answered without checking it: {msg}")
         self._events()

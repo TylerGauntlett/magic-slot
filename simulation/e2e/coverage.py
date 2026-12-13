@@ -287,7 +287,9 @@ def icd_rows() -> dict[str, tuple[str, list]]:
             "held till then; `test_a_restarted_firmware_holds_every_move_to_the_starter_until_the_wall_is_counted_again` "
             "replays the refusal through Klipper; also `simulation/twin/test_wall_count.py`")]
     rows["ICD-03 motion"] = ("Commands, parameters, errors, rules; the commands also go through real Klipper in T-0175's replay.", r3)
-    rows["ICD-04 service API"] = ("Not driven through HTTP, by design (finding T-0154: ICD-04 is held by its own contract test, T-0219). "
+    rows["ICD-04 service API"] = ("Not driven through HTTP, by design (finding T-0154). No test holds the service to ICD-04's endpoints: "
+                                  "`software/app/test_icd04_openapi.py` (T-0219) holds the document to `software/app/openapi.yaml`, not "
+                                  "to the service, and there is no HTTP server yet (T-0264). "
                                   "Each row is the service function an endpoint would call.", [
         ("`POST /jobs` intake → `Machine.intake`", any_of("api:intake"), ""),
         ("`POST /jobs` retrieve → `Machine.retrieve`", any_of("api:retrieve"), ""),
@@ -298,7 +300,8 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("`POST /jobs` calibrate → `CAL_TOUCH`, `SET_LEVEL_OFFSET`, `SET_POCKET_OFFSET`", lambda f: cmd("cal_touch")(f) & cmd("set_level_offset")(f) & cmd("set_pocket_offset")(f),
          "the service has no calibration job (T-0226); `World.calibrate` runs `simulation/twin/calibrate.Job` through the service's link"),
         ("`POST /stop` (Stop now, ADR-0025) → `Machine.stop`", any_of("api:stop"), unit_tests("emergency_stop")),
-        ("`GET /status`, `/events`, `/cards`, `/decks`, `/review`, `/pockets`, exports", lambda f: set(), "ICD-04's contract test (T-0219)"),
+        ("`GET /status`, `/events`, `/cards`, `/decks`, `/review`, `/pockets`, exports", lambda f: set(),
+         "no service serves them yet; `test_icd04_openapi.py` holds the document to `openapi.yaml` only (T-0219, T-0264)"),
     ])
     app_writes = {"checkout": "the app writes it when a person takes the retrieved tray (3.5); no service function yet",
                   "remove": "a write-off a person makes in the app; no service function"}

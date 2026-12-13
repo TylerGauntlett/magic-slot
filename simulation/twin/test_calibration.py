@@ -14,6 +14,7 @@ import pytest
 import as_built as B
 import calibrate as C
 import params as P
+import sweeps as S
 import twin as T
 
 REPO = Path(__file__).resolve().parents[2]
@@ -195,32 +196,9 @@ def test_a_built_wall_moves_its_pockets_and_its_floors():
 
 # ---- the method (acceptance criterion 2) ------------------------------------------------------------------------
 
-# calibration_sim.py's sweeps (main(), section 2), each one unknown pushed and the rest at ASSUMED. Two more: the cup as
-# cad draws it (lip 10.4 mm) and the trays seated off their bins (TH-Y1), which ICD-03 section 6 g leaves to the job.
-# T-0216 adds the rest of calibration_sim's magnitudes (review of #235: the sweep held each unknown at its first one).
-# Every row here holds the bar; the two where it stops holding are pinned in `LIMITS` below.
-BASE = replace(B.ASSUMED, tray_mm=0.0)
-SWEEPS = {
-    "assumed": (BASE, 0.030),
-    "touch sd 0.050 (TH-H2 fail line)": (BASE, 0.050),
-    "touch sd 0.060": (BASE, 0.060),
-    "touch sd 0.070": (BASE, 0.070),
-    "bellows give unequal +-0.3": (replace(BASE, give_diff_mm=0.3), 0.030),
-    "bellows give unequal +-0.6": (replace(BASE, give_diff_mm=0.6), 0.030),
-    "bellows give unequal +-0.9": (replace(BASE, give_diff_mm=0.9), 0.030),
-    "bellows give 0 to 0.6": (replace(BASE, give_mm=(0.0, 0.6)), 0.030),
-    "lip radius 4.0 to 6.5": (replace(BASE, lip_r=(4.0, 6.5)), 0.030),
-    "the drawn cup, lip 5.2": (replace(BASE, lip_r=(P.CUP_LIP_RADIUS_MM, P.CUP_LIP_RADIUS_MM)), 0.030),
-    "wall tops sd 0.8 (sagging shelf)": (replace(BASE, top_sd=0.8), 0.030),
-    "slope angle sd 5 deg": (replace(BASE, angle_sd_deg=5.0), 0.030),
-    "pocket print error sd 0.15": (replace(BASE, pocket_sd=0.15), 0.030),
-    "bin shift +-2.0": (replace(BASE, shift_mm=2.0), 0.030),
-    "bin shift +-3.5 (past the limit)": (replace(BASE, shift_mm=3.5), 0.030),
-    "bin turn +-0.5 deg": (replace(BASE, turn_deg=0.5), 0.030),
-    "bin turn +-1.0 deg": (replace(BASE, turn_deg=1.0), 0.030),
-    "print scale +-0.5 %": (replace(BASE, scale=0.005), 0.030),
-    "trays seated +-0.7 (TH-Y1)": (B.ASSUMED, 0.030),
-}
+# The sweeps (calibration_sim.py's, and T-0216's magnitudes) live in `sweeps.py` since T-0264, so `calibrate.py`'s
+# tables need not import this test file. Every row holds the bar; the two where it stops holding are pinned in `LIMITS`.
+BASE, SWEEPS = S.BASE, S.SWEEPS
 # Walls a case is run on: 48 each (T-0259; review of #287 found the station's bar passed only because a case ran 16).
 # The calibration of one wall takes about 20 ms in the twin, so every case is judged over as many walls as `LIMITS`.
 SEEDS = 48
@@ -233,7 +211,7 @@ STATION_MM = 1.0       # [assumed] the station's bar: it is fitted, never touche
 NEAR_STATION_MM = STATION_MM   # [assumed] a stop naming the station is the method working when the station truly sits
                                # within its own bar of the limit: its fitted value can be off by that much
 # The one row of SWEEPS whose station passes STATION_MM: pocket print sd 0.15 holds the 0.5 mm bar but its station
-# reaches 1.022 mm on 2 of 46 walls. It is the station's pinned first-fails magnitude (`STATION_LIMIT`), held there.
+# reaches 1.021 mm on 2 of 46 finished walls. It is the station's pinned first-fails magnitude (`STATION_LIMIT`), held there.
 STATION_PAST = {"pocket print error sd 0.15"}
 
 
@@ -327,7 +305,7 @@ LIMITS = {   # unknown -> (last magnitude that holds, first that fails, the fail
     "bellows give unequal": ((replace(BASE, give_diff_mm=0.9), 0.030), (replace(BASE, give_diff_mm=1.2), 0.030), 0.553),
 }
 PAST = {     # a magnitude well past the limit, its worst mm (review of #235 measured 0.66 on its own walls)
-    "touch sd 0.100": ((BASE, 0.100), 0.707),
+    "touch sd 0.100": ((BASE, 0.100), 0.706),
 }
 
 
@@ -369,23 +347,48 @@ def test_the_bar_past_its_limit_is_held_to_its_figure(magnitude):
     assert over >= 1 and in_band(worst, figure), f"{magnitude}: worst {worst:.3f} mm, pinned {figure} +-{BAND:.0%}"
 
 
-# The station's bar (T-0259). It is fitted from its bin, so its error grows with what the fit cannot see: each pocket's
-# own print error. Over 48 walls: pocket print sd 0.14 holds STATION_MM (worst 0.970), 0.15 fails (1.022, on 2 of 46
-# finished walls) [computed from assumed]. Every other row of SWEEPS keeps the station under 0.81 mm over 48 walls.
-STATION_LIMIT = ((replace(BASE, pocket_sd=0.14), 0.030), (replace(BASE, pocket_sd=0.15), 0.030), 1.022)
+# The station's bar (T-0259), pinned on two axes (T-0264, review of #295). It is fitted from its bin, so its error grows
+# with what the fit cannot see: each pocket's own print error, and the touches' own noise. Over 48 walls
+# [computed from assumed]:
+# * pocket print sd: 0.14 holds STATION_MM (worst 0.970), 0.15 fails (1.021, on 2 of 46 finished walls);
+# * touch sd: 0.085 holds (worst 0.979 over 45 finished walls), 0.090 fails (1.040, on 1 of 45). Past the pocket's
+#   0.5 mm bar there (it fails from 0.080), so the holding side is judged on the station alone.
+# Every other row of SWEEPS keeps the station under 0.81 mm over 48 walls.
+STATION_LIMITS = {   # axis -> (last magnitude that holds, first that fails, the station's worst mm on the failing side)
+    "pocket print sd": ((replace(BASE, pocket_sd=0.14), 0.030), (replace(BASE, pocket_sd=0.15), 0.030), 1.021),
+    "touch sd": ((BASE, 0.085), (BASE, 0.090), 1.040),
+}
+STATION_LIMIT = STATION_LIMITS["pocket print sd"]    # the name T-0259 gave the first pair
 
 
-def test_the_magnitude_at_which_the_stations_bar_stops_holding_is_pinned():
-    good, bad, figure = STATION_LIMIT
-    worst, _, finished = judge(*good, range(48))                         # the station asserted on every finished wall
-    assert finished >= 40
+def station_holds(errors, noise, seeds=range(48)):
+    """The station's 1.0 mm bar alone on each finished wall (the pockets' 0.5 mm bar may fail there). Returns finished."""
+    finished = 0
+    for seed in seeds:
+        t, rec, stop = calibrated(errors, noise, seed)
+        if rec is None:
+            continue
+        s = t.layout.station[0]
+        e = C.errors(t)
+        assert e[s] < STATION_MM, f"seed {seed}: the station {e[s]:.3f} mm off at the magnitude pinned as holding"
+        finished += 1
+    return finished
+
+
+@pytest.mark.parametrize("axis", STATION_LIMITS)
+def test_the_magnitude_at_which_the_stations_bar_stops_holding_is_pinned(axis):
+    good, bad, figure = STATION_LIMITS[axis]
+    if axis == "touch sd":
+        assert station_holds(*good) >= 40                                # past the pockets' bar: the station alone
+    else:
+        assert judge(*good, range(48))[2] >= 40                          # both bars on every finished wall
     _, _, station = failing_side(bad)
-    assert station >= STATION_MM, "the station held its bar at the magnitude pinned as its limit: move the pair"
-    assert in_band(station, figure), f"the station's worst {station:.3f} mm at pocket print sd 0.15, pinned {figure} +-{BAND:.0%}"
+    assert station >= STATION_MM, f"{axis}: the station held its bar at the magnitude pinned as its limit: move the pair"
+    assert in_band(station, figure), f"{axis}: the station's worst {station:.3f} mm at the failing magnitude, pinned {figure} +-{BAND:.0%}"
 
 
 PINNED = {f"limit {k}": (v[1], v[2], 0) for k, v in LIMITS.items()} | {k: (v[0], v[1], 0) for k, v in PAST.items()} \
-    | {"station": (STATION_LIMIT[1], STATION_LIMIT[2], 2)}
+    | {f"station {k}": (v[1], v[2], 2) for k, v in STATION_LIMITS.items()}
 
 
 @pytest.mark.parametrize("figure", PINNED)

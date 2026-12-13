@@ -391,8 +391,8 @@ def errors(twin: T.Twin, rec: Record | None = None, offsets: dict | None = None)
 
 # ---- the tables quoted in finding T-0131 ----------------------------------------------------------------------------
 def main(seeds: int = 50) -> None:
-    """`python3 simulation/twin/calibrate.py`: the method on `seeds` built walls per case (test_calibration.py's cases)."""
-    from test_calibration import SWEEPS
+    """`python3 simulation/twin/calibrate.py`: the method on `seeds` built walls per case (`sweeps.py`, T-0264)."""
+    from sweeps import SWEEPS
 
     print(f"{'case':<36} {'runs':>4} {'stops':>5} {'median':>7} {'p95':>6} {'max':>6} {'station':>7} {'touches':>7} {'min':>5} {'no trigger':>10}")
     for case, (errors, noise) in SWEEPS.items():
