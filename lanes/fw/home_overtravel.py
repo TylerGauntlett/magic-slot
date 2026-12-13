@@ -3,7 +3,11 @@
 `HOME` (ADR-0020, machine.cfg `[homing_override]`) raises the lift until the home switch on top of the beam trips on
 the ceiling above, then Klipper halts the lift stepper. This works out how far the lift goes past the trip, and how
 much of the 0.9 mm left at the trip (ADR-0016 Amendment 4 D4) that uses, at each homing speed, swept across the
-values nobody has measured. Run: python3 lanes/fw/home_overtravel.py   (stdlib only; exits 1 if the budget fails)
+values nobody has measured. Run: python3 lanes/fw/home_overtravel.py   (stdlib only; exits 1 if the budget fails, or
+if machine.cfg's first approach is over the speed ceiling it prints)
+
+Read, not retyped (T-0249): the homing speeds from machine.cfg's [stepper_z], and the relief under a bin above from
+mech's `RELIEF_BIN` in lanes/mech/lift_tolerance.py (T-0198), the one place that states it.
 
 The two limits, both measured from the moment the switch trips:
   switch   the lift may go at most OT_MIN past the trip before the lever bottoms on the case and the switch becomes
@@ -20,9 +24,16 @@ Stop distance, from Klipper v0.14.0's source (read this session; a homing move i
            electrical cycle, 4 full steps
   elastic  the lift and beam, stopped dead at speed v, ring up by v / omega about where they were moving to
 """
+import ast
 import itertools
 import math
+import re
 import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MACHINE_CFG = ROOT / "simulation" / "klipper" / "config" / "machine.cfg"
+LIFT_TOLERANCE = ROOT / "lanes" / "mech" / "lift_tolerance.py"
 
 # ---- figures -----------------------------------------------------------------------------------------------------
 SHEET = "https://www.farnell.com/datasheets/659393.pdf"            # Omron B036-E1-08, D2F series
@@ -38,7 +49,29 @@ BOUNCE_S = 1e-3          # contact opens or closes within 1 ms          [verifie
 SAMPLE_S, SAMPLES = 15e-6, 4         # [verified: KLIPPER klippy/extras/homing.py ENDSTOP_SAMPLE_TIME, _COUNT, 2026-12-09]
 STEPS_PER_MM = 200 * 16 / 8          # 400 microsteps per mm   [derived: machine.cfg stepper_z microsteps 16, rotation_distance 8]
 FULL_STEP_MM = 8 / 200               # 0.04 mm                 [derived: same]
-SPEEDS = {"first approach": 10.0, "second approach": 2.0}   # mm/s [assumed] machine.cfg stepper_z homing_speed, second_homing_speed
+
+
+def machine_speeds(cfg: Path = MACHINE_CFG) -> dict:
+    """[stepper_z] homing_speed and second_homing_speed, read from machine.cfg (T-0249: not retyped)."""
+    sec = re.search(r"^\[stepper_z\]\n(.*?)(?=^\[)", cfg.read_text(), re.M | re.S).group(1)
+    get = lambda k: float(re.search(rf"^{k}:\s*([\d.]+)", sec, re.M).group(1))   # noqa: E731
+    return {"first approach": get("homing_speed"), "second approach": get("second_homing_speed")}
+
+
+def mech_relief(path: Path = LIFT_TOLERANCE) -> float:
+    """Mech's worst relief under a bin above: the sum of `RELIEF_BIN` in lanes/mech/lift_tolerance.py (T-0198).
+
+    Read from that file's own assignments (`BAND_Y` and `RELIEF_BIN`, literals and arithmetic only) without importing
+    it: lift_tolerance imports this module, so an import here would go round in a circle (T-0249)."""
+    tree = ast.parse(path.read_text())
+    ns: dict = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) in ("BAND_Y", "RELIEF_BIN") for t in node.targets):
+            exec(compile(ast.Module([node], []), str(path), "exec"), {"__builtins__": {}}, ns)
+    return sum(v for _, v, _ in ns["RELIEF_BIN"])
+
+
+SPEEDS = machine_speeds()  # mm/s [assumed] machine.cfg stepper_z homing_speed, second_homing_speed (read, not copied)
 
 GAP_AT_TRIP = 0.9        # mm, band top to ceiling when the switch trips  [derived: ADR-0016 Amendment 4 D4: 1.9 at travel less the 1.0 trip]
 
@@ -46,8 +79,10 @@ GAP_AT_TRIP = 0.9        # mm, band top to ceiling when the switch trips  [deriv
 RANGES = {
     "set_error": (0.0, 0.2),     # mm the trip ends up higher than the 1.0 mm feeler set it: feeler tolerance, the
                                  # slot screws shifting as they are tightened  [assumed]
-    "relief": (0.0, 0.3),        # mm the ceiling over the band's highest point sits lower than over the lever's tip:
-                                 # a bin underside not flat, bins not stacked level, the beam rolled  [assumed]
+    "relief": (0.0, mech_relief()),  # mm the ceiling over the band's highest point sits lower than over the lever's
+                                 # tip: 0.37 from mech (T-0198: floor not flat 0.10, bin tilted 0.07, floor full against
+                                 # empty 0.15, beam roll 0.05) [derived from assumed: lanes/mech/lift_tolerance.py
+                                 # RELIEF_BIN]; was 0 to 0.3 [assumed] (T-0129)
     "mode_hz": (15.0, 150.0),    # lowest vertical mode of the lift and beam, as stopped dead  [assumed]
     "rotor_steps": (0.0, 2.0),   # full steps the rotor runs on without slipping  [assumed: under the 2-step pull-out limit]
 }
@@ -103,6 +138,16 @@ def max_speed(margin: float = MARGIN_WANTED) -> float:
     return lo
 
 
+def speed_ceiling() -> int:
+    """The first approach's ceiling in whole mm/s, rounded down (ICD-03 section 5 quotes it)."""
+    return math.floor(max_speed())
+
+
+def first_approach_ok(cfg: Path = MACHINE_CFG) -> bool:
+    """machine.cfg's first approach is at or under the ceiling (test_macros.py holds this, T-0249)."""
+    return machine_speeds(cfg)["first approach"] <= speed_ceiling()
+
+
 def report() -> bool:
     print("Stop distance past the trip, mm (worst corner: mode 15 Hz, rotor 2 full steps, 1 ms bounce)")
     print(f"{'approach':18} {'v mm/s':>7} {'detect':>7} {'rotor':>7} {'elastic':>8} {'total':>7}")
@@ -123,12 +168,17 @@ def report() -> bool:
     v = SPEEDS["first approach"]
     print("Each input alone, the others at their worst: the value that closes the band's gap at the first approach")
     print(f"  set-up error   {breaking_value('set_error', v):.3f} mm (range {RANGES['set_error']})")
-    print(f"  ceiling relief {breaking_value('relief', v):.3f} mm (range {RANGES['relief']})")
+    print(f"  ceiling relief {breaking_value('relief', v):.3f} mm (range 0 to {RANGES['relief'][1]:.3f}, mech's T-0198)")
     print(f"  lowest mode    {breaking_value('mode_hz', v):.1f} Hz (range {RANGES['mode_hz']})")
     print(f"  rotor run-on   {breaking_value('rotor_steps', v):.1f} full steps (range {RANGES['rotor_steps']}; a slip is 4)")
-    vmax = max_speed()   # rounded DOWN: 18.66 rounds to 19, where the margin is 0.096 mm, under the 0.1 wanted (T-0210)
-    print(f"  first-approach speed keeping {MARGIN_WANTED} mm at the worst corner: up to {math.floor(vmax):d} mm/s "
-          f"({vmax:.2f})")
+    vmax = max_speed()   # rounded DOWN (T-0210): a ceiling, never rounded up past the margin
+    ceiling = speed_ceiling()
+    print(f"  first-approach speed keeping {MARGIN_WANTED} mm at the worst corner: up to {ceiling:d} mm/s "
+          f"({vmax:.2f}; relief up to {RANGES['relief'][1]:.3f} from lanes/mech/lift_tolerance.py)")
+    fast = not first_approach_ok()
+    print(f"  machine.cfg [stepper_z] homing_speed {SPEEDS['first approach']:g} mm/s: "
+          f"{'OVER the ceiling' if fast else 'within the ceiling'}")
+    ok &= not fast
     for lo_hi, sp in (("below", SPEEDS["second approach"]),):
         if sp < LEVER_SPEED[0]:
             print(f"  note: the second approach ({sp:g} mm/s) is {lo_hi} the lever's rated {LEVER_SPEED[0]}-{LEVER_SPEED[1]} mm/s")

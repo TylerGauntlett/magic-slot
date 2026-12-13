@@ -151,6 +151,7 @@ journal says it is in the air.
 | `TO_SRC` | `touch_floor_input` | `IDLE` | `floor` on the feed tray | `LIFT`; job gets `input_empty`. **This is how intake ends** | `test_intake_ends_when_the_feed_pile_is_empty` |
 | `TO_SRC` | `touch_floor_reverify` | `IDLE` | `floor` during `reverify` | `LIFT`; the pocket has been emptied (section 6) | `test_reverify_corrects_a_pocket_and_clears_it` |
 | `TO_SRC` | `touch_floor_empty` | `IDLE` | `floor` where the catalog also has no card, or during `resolve`/forced | `LIFT`; job gets `empty` | `test_a_forced_move_that_finds_the_floor_stops_with_empty` |
+| `TO_SRC` | `wall_count` | `FAULT` | The move to a source beyond the starter read `_CC.wall_columns` 0 (the firmware restarted since the cycle began, and nothing reported it), and the count that followed gave nothing the service can use (T-0242) | Nothing is in flight and nothing more is sent; as `WALL`'s `wall_count`. `fault_cleared` homes and counts | `test_a_silent_restart_before_the_grip_with_no_count_to_be_had_ends_in_fault_wall_count` |
 | `TO_SRC` | `motion_error` | `RECOVER` | A command failed (the first `HOME` included) | Section 7 | `test_motion_error_before_anything_is_gripped_just_rehomes`, `test_a_failed_home_stops_until_a_person_clears_it` |
 | `GRIP` | `vacuum_ok` | `CARRY` | Vacuum present after `LIFT` | Lower the source's stored height by one card; journal `carrying` | `test_retrieve_digs_delivers_and_restores` |
 | `GRIP` | `no_vacuum_retry` | `TO_SRC` | No vacuum; fewer than 3 attempts [assumed] | `RELEASE`; `TOUCH` again | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket` |
@@ -170,11 +171,13 @@ journal says it is in the air.
 | `TO_DST` | `touch_mouth_card_held` | `TO_DST` | `mouth`, card still on the cup, first time | `LIFT`; approach again (a fresh `GOTO_POCKET` re-centres the head) | `test_a_blocked_mouth_is_tried_again_and_the_card_placed` |
 | `TO_DST` | `divert_to_reject` | `TO_DST` | `mouth`, card still held, second time | Mark the destination suspect (`obstructed`); the destination becomes the reject tray | `test_a_mouth_blocked_twice_diverts_the_card_to_the_reject_tray` |
 | `TO_DST` | `reject_blocked` | `JAMMED` | The reject tray is blocked as well | Mark it suspect (`obstructed`); lower, `RELEASE`, `LIFT`; journal `jammed` | `test_reject_tray_blocked_as_well_waits_for_a_person` |
+| `TO_DST` | `count_lost` | `RECOVER` | About to send `GOTO_POCKET` to a destination beyond the starter with a card on the cup, `_CC.wall_columns` reads 0: the firmware restarted (or the cover loop opened) since the last read, so the pump stopped and the card fell (T-0242) | Nothing is sent (`CountLost`); section 7 from the journal: `RELEASE`, `HOME`, count, then the touches | `test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse` |
 | `TO_DST` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers`, `test_a_probe_error_with_the_card_held_homes_then_finishes_the_move` |
 | `IDLE` | `one_high_after_transfer` | `CONFIRM` | A `transfer` between two trusted pockets was placed one card high | `GOTO_POCKET src`, `TOUCH`, `LIFT` | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_confirms_double` | `IDLE` | The source reads two cards lower than before the pick | Write a `correction` moving the next card of the source to just under the moved card; append `verified` (`double_confirmed`) for both pockets | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_denies_double` | `IDLE` | The source reads exactly one card lower | Append `verified` (`height_ok`) for the source; the destination stays suspect | `test_rule2_one_high_but_the_source_disagrees_leaves_the_destination_suspect` |
 | `CONFIRM` | `source_unclear` | `IDLE` | Anything else | Both stay suspect | `test_rule2_one_high_but_the_source_disagrees_leaves_the_destination_suspect` |
+| `CONFIRM` | `wall_count` | `FAULT` | The confirming touch is beyond the starter, the firmware read no count (a silent restart since the place) and the count then failed (T-0242) | Nothing is in flight; both stay suspect; as `WALL`'s `wall_count`. Not exercised: the path is `_to_pocket` → `WallUncounted`, as `TO_SRC`'s row | not exercised |
 | `CONFIRM` | `motion_error` | `RECOVER` | A command failed | Section 7; both stay suspect | `test_motion_error_during_the_confirming_touch_leaves_both_pockets_suspect` |
 | `JAMMED` | `person_cleared` | `IDLE` | The person says what they did, a touch of the pocket agrees, and the pocket was suspect only for this incident (`jam`, or `obstructed` on a blocked reject tray) | Section 5, jam | `test_jam_waits_for_a_person_then_logs_the_move`, `test_jam_cleared_by_taking_the_card_out`, `test_reject_tray_blocked_as_well_waits_for_a_person` |
 | `JAMMED` | `person_cleared_unverified` | `IDLE` | The touch does not agree | The catalog is written as the person said; the pocket stays suspect and the source is marked too | `test_jam_cleared_wrongly_leaves_the_pocket_suspect`, `test_double_pick_that_then_jams_marks_the_source_as_well` |
@@ -320,10 +323,26 @@ its best guess is wrong, and a later reading is `exact` and among its candidates
 card was marked `missing` at the floor and a second card created, because only the best guess was compared). The
 `exact` reading then settles the printing: a `source = 'vision'` row with `printing_sure = 1`, so the card leaves the
 review queue, as a card first read `exact` would never have entered it (judgment call, finding T-0193). An `exact`
-reading outside the candidates is a different card. Tests:
+reading outside the candidates is a different card
+(`test_an_exact_reading_outside_a_name_only_cards_candidates_is_a_different_card`). Tests:
 `test_an_exact_reading_among_a_name_only_cards_candidates_is_that_card_and_settles_it` (re-verify),
-`test_a_returned_name_only_card_read_exact_closes_its_checkout` (return), `test_an_exact_reading_prefers_the_card_whose_best_guess_it_is`
-(two lost cards could match; the score picks). A database made before T-0085 gets `service_inflight.candidates`
+`test_a_returned_name_only_card_read_exact_closes_its_checkout` (return).
+
+**Exact cards first (T-0241).** A settle is for good, so an `exact` reading must not settle a `name_only` card while
+an `exact` card of that printing is the card it really is. Score alone cannot tell them apart: a `name_only` card
+whose (wrong) best guess is the printing read scores 0, as the exact card does, and the rule's own order (oldest
+missing first, missing before checkouts) then picked whichever came first. So an `exact` reading is matched in two
+passes. The first goes through every step of the rule (re-verify: this pocket, missing, other suspect pockets;
+intake: missing, then checkouts) with only the cards whose identity is already `exact` as that printing; the second,
+only when the first found none, goes through the same steps with every card, `name_only` ones included, and settles
+what it finds. A `name_only` reading settles nothing and keeps one pass. Tests:
+`test_an_exact_reading_goes_to_the_exact_card_of_that_printing_before_a_name_only_card` (intake, with the exact
+card missing and with it checked out),
+`test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in_the_pocket` (re-verify) and
+`test_an_exact_reading_prefers_an_exact_card_over_a_name_only_card_whose_best_guess_it_is` (both best guesses agree;
+fails on the code before T-0193 too). What is left: a `name_only` card can still be settled wrongly when its wrong
+best guess is read `exact` and no exact card of that printing is catalogued (the true copy was never filed, or was
+filed `name_only` too); section 9's fourth table counts it. A database made before T-0085 gets `service_inflight.candidates`
 added at start-up (`test_a_journal_table_from_before_t0085_gains_its_candidates_column`).
 
 ## 7. Recovery: power loss, firmware fault, service restart
@@ -382,8 +401,8 @@ firmware forgets its position. What the service knows is the journal row.
    with the journal kept; so does a journal pocket in a column the count found `absent` or `uncalibrated`, since the
    wall changed while the power was off with a card on its way there. Step 3 never counts: `MEASURE_WALL` refuses
    with the pump on, and a card still on the cup means the firmware did not restart, so it still has its count.
-   Steps 1 and 2 send only `HOME`; the next cycle, or the touch after a jam is cleared, reads the firmware's count
-   and counts first if it is 0.
+   Steps 1 and 2 send only `HOME`; the next move to a pocket beyond the starter (`_to_pocket`, T-0242) reads the
+   firmware's count and counts first if it is 0.
 
 | Touch | Reading | Conclusion | Catalog |
 | --- | --- | --- | --- |
@@ -511,14 +530,17 @@ re-verified (an audit), and any doubt that leaves is cleared again, so every car
 station's same rates. 20 seeds. "Phantom missing": rows of ICD-05's `missing` beyond the cards the twin really lost;
 "duplicates": catalogued cards beyond the physical cards that have left the feed tray. "Wrong by candidates" compares
 each storage pocket card for card, a card counting as right when the true printing is any of its `card_option`
-printings. [measured: T-0193 run, `python3 software/service/soak_report.py`, third table; the "before" rows with
-`main`'s `pickplace.py` at 9a25348 and this test file]
+printings. [measured: T-0241 run R-20261213-0720, `python3 software/service/soak_report.py`, third table; the
+"before T-0193" rows from the T-0193 run with `main`'s `pickplace.py` at 9a25348]
 
 | wrong best guess (share of name_only) | cards | name_only with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | suspect after | storage pockets wrong by candidates |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 73.60 | 0.15 | 0.10 |
-| 50% | 303.65 | 75.10 | 3.25 | 3.65 | 0.30 | 5.95 | 73.55 | 0.15 | 0.10 |
-| 100% | 303.65 | 151.95 | 3.25 | 3.65 | 0.30 | 5.95 | 72.50 | 0.15 | 0.10 |
+| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 72.65 | 0.15 | 0.10 |
+| 50% | 303.65 | 75.10 | 3.30 | 3.65 | 0.30 | 5.95 | 72.85 | 0.15 | 0.10 |
+| 100% | 303.65 | 151.95 | 3.30 | 3.65 | 0.30 | 5.95 | 71.90 | 0.15 | 0.10 |
+| *T-0193's code:* 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 73.60 | 0.15 | 0.10 |
+| *T-0193's code:* 50% | 303.65 | 75.10 | 3.25 | 3.65 | 0.30 | 5.95 | 73.55 | 0.15 | 0.10 |
+| *T-0193's code:* 100% | 303.65 | 151.95 | 3.25 | 3.65 | 0.30 | 5.95 | 72.50 | 0.15 | 0.10 |
 | *before T-0193:* 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 3.80 | 0.15 | 0.10 |
 | *before:* 50% | 338.20 | 75.05 | 35.85 | 38.20 | 2.15 | 5.95 | 1.95 | 0.15 | 0.15 |
 | *before:* 100% | 376.25 | 151.90 | 71.85 | 76.25 | 4.10 | 5.95 | 0.00 | 0.15 | 0.20 |
@@ -536,6 +558,39 @@ printings. [measured: T-0193 run, `python3 software/service/soak_report.py`, thi
 - "Settled by an exact re-read": about 74 `name_only` cards per run read `exact` the second time and leave the review
   queue on the spot (judgment call, finding T-0193). Before, only the few found or returned at intake were rewritten.
 - The first two tables are unchanged to the digit: the stand-in draws its wrong guesses on a third random stream.
+- **Exact cards first (T-0241, section 6) changes the third table a little**: about one `name_only` card per run is
+  no longer settled (72.65 against 73.60 at 0 %), because its exact reading went to an exact copy of the same printing
+  instead; the card stays in the review queue for a person, which costs a click and is never wrong. One run in 20 that
+  had a duplicate with no row left behind for it now leaves that row `missing` (phantom missing 3.30 against 3.25,
+  duplicates unchanged): the duplicate is no longer silent.
+
+**A wrong best guess that is a printing in the wall (T-0241).** In the third table the other printing ("-other") never
+exists, so an exact copy of the wrong guess is never lost or out when the card comes back. Here it does: the two
+printings of a name are both in the wall (`soak(physical=True)`: p0 with p1, p2 with p3, ...), so a wrong best guess is
+a printing other cards really are. Same soak, 20 seeds; the wrong-guess column counts readings, not cards.
+[measured: T-0241 run R-20261213-0720, `python3 software/service/soak_report.py`, fourth table; wrong-guess rates
+[assumed]]
+
+| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | suspect after | storage pockets wrong by candidates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 0.15 | 0.10 |
+| 50% | 304.25 | 148.20 | 3.90 | 4.25 | 0.30 | 5.95 | 0.15 | 1.30 |
+| 100% | 304.45 | 296.95 | 4.10 | 4.45 | 0.30 | 5.95 | 0.15 | 1.85 |
+
+- With T-0193's code the same table reads 3.25 / 3.85 / 4.05 phantom missing and the same duplicates, open checkouts
+  and wrong pockets [measured: T-0241 run, `main`'s `pickplace.py` swapped in]; per seed at 0 %, T-0193's code left
+  one duplicate with no row `missing` or checked out for it (seed 7) and now it does
+  (`test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger` checks `duplicates =
+  phantom missing + open checkouts` on four seeds at 50 %). At 0 % the exact-first pass chose an exact card over a
+  `name_only` copy in 8 of 20 runs, and changed the ledger in one (seed 7); the harmful tie needs the exact copy lost
+  or out at the moment its printing comes back, which the soak rarely makes. The tests in section 6 make it directly.
+- **What is left is a different defect, not a settle**: about 0.6 phantom missing cards, 0.6 duplicates and 1.2 wrong
+  storage pockets per run at 50 % beyond the 0 % row. A `name_only` reading in a re-verify whose wrong best guess is an
+  exact card believed in the same pocket takes that card (score 0, against 1 for its true card there); the true copy
+  of that printing, read `exact` next, then finds its card gone and becomes a new card, and the name_only reading's
+  own card goes `missing` at the floor. Nothing is settled wrongly (a `name_only` reading settles nothing), but the
+  catalog is wrong until a person resolves the review queue. Closing it needs the re-verify to match the whole
+  pocket's readings at the floor rather than one at a time (app, proposed in finding T-0241).
 
 ## 10. Limits
 
@@ -596,7 +651,15 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   own at the same moments. **It reads them from the firmware** (T-0235): before every cycle, before recovery's
   touches and before the touch after a cleared jam it reads `_CC.wall_columns`, and a 0 means the firmware has
   restarted since the service counted, whether or not anything told the service (a restart while it sat in `IDLE`,
-  one it saw only as a dropped link). The read is one Moonraker status query; only a 0 costs a count. `MEASURE_WALL` takes about 12, 31 and 50 s at two, three and four columns
+  one it saw only as a dropped link). **And before every `GOTO_POCKET` beyond the starter** (T-0242): the service
+  sends that command from one place, `_to_pocket` (the pick's source, the destination, and every empty-cup touch of
+  recovery, `check_columns`, a confirming touch and a cleared jam), which reads `_CC.wall_columns` first. With nothing
+  on the cup a 0 is counted there and then (`HOME` if owed, `MEASURE_WALL`) and the job goes on; with a card on the
+  cup nothing is sent (`TO_DST` → `RECOVER`, `count_lost`), since only a restart or the loop opening zeroes the count
+  and either has already dropped the card. `check_columns` reads it as it starts and counts first on a 0, so the
+  pockets it touches are read from the catalog after the count. The window left is between that read and the command
+  itself; a restart inside it costs one refusal, which recovery handles as before. The read is one Moonraker status
+  query; only a 0 costs a count. `MEASURE_WALL` takes about 12, 31 and 50 s at two, three and four columns
   `[derived from assumed: ICD-03 section 1, T-0223]`, so the service does not count before every job.
 - **The count is the service's.** `wall.columns_from_travel` is ADR-0027's formula, the same as the twin's and the
   firmware's (`test_the_service_counts_as_the_twin_and_the_adr_do`). Until T-0169 merges, `MEASURE_WALL` is in the twin

@@ -3,13 +3,13 @@ id: T-0241
 title: Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-05-catalog.md, lanes/app/findings/T-0241.md]
-claimed_by:
+claimed_by: R-20261213-0720-worker-T-0241
 ---
 
 ## Goal
@@ -26,13 +26,13 @@ T-0193 (merged) matches an exact reading against a name-only card's candidates a
 
 ## Acceptance criteria
 
-- [ ] The reproduced case is a test that fails on today's `main` and passes: an exact reading goes to an already-exact card of that printing (missing or checked out) before any name-only card whose candidates hold it
-- [ ] The soak gains a case where the wrong best guess is a printing that is also physically in the wall, and reports phantom missing, duplicates and open checkouts for it
-- [ ] A test shows an exact reading outside a name-only card's candidates is a different card; the test named above is changed so it fails on the old code or is removed
-- [ ] ICD-05 3.4 and 3.9 and `STATE_MACHINE.md` say what the code does; ICD-05's change log has a line
-- [ ] `pytest software` and `pytest simulation/e2e` pass
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] The reproduced case is a test that fails on today's `main` and passes: an exact reading goes to an already-exact card of that printing (missing or checked out) before any name-only card whose candidates hold it
+- [x] The soak gains a case where the wrong best guess is a printing that is also physically in the wall, and reports phantom missing, duplicates and open checkouts for it
+- [x] A test shows an exact reading outside a name-only card's candidates is a different card; the test named above is changed so it fails on the old code or is removed
+- [x] ICD-05 3.4 and 3.9 and `STATE_MACHINE.md` say what the code does; ICD-05's change log has a line
+- [x] `pytest software` and `pytest simulation/e2e` pass
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

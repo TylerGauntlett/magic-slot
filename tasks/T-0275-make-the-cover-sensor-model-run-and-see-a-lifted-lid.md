@@ -3,13 +3,13 @@ id: T-0275
 title: Make the cover sensor's model run again and show a lid lifted 10 mm opens its reed across the pull-in range
 lane: elec
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/elec/scripts/cover_sensor.py, docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0275.md, .github/workflows/]
-claimed_by:
+claimed_by: R-20261213-0720-worker-T-0275
 ---
 
 ## Goal
@@ -24,11 +24,11 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] `cover_sensor.py` reads the moved constant from `bin_shell.py` (no copy) and runs; a workflow that already triggers on `lanes/elec/` or `cad/parts/bin_shell.py` runs it, with both `paths` lists updated (`lanes/sys/check_trigger_paths.py` passes).
-- [ ] The script prints, for S-042's pull-in and drop-out range as its datasheet gives it `[verified: <url>, <date>]`, the lift at which the reed opens and the gap at which it closes, and asserts: open at or before the lift ICD-02 states, closed with the cover seated at the worst stack-up.
-- [ ] If the assertion fails as placed: the magnet is re-placed, re-sized or the stated lift is changed, chosen by cheapest to reverse and recorded as a judgment call; ICD-02 section 6 states the lift as a number with its tag, and T-0270's Context is told the seat and pocket positions in the finding.
-- [ ] `check_pins.py` and the `elec` checks pass; merge `main` first if T-0240, T-0243 or T-0272 has edited ICD-02.
-- [ ] Every number that matters carries an evidence tag (the reed's switching distance is contact physics: the model is not bench evidence, B-002 step 43 is); finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `cover_sensor.py` reads the moved constant from `bin_shell.py` (no copy) and runs; a workflow that already triggers on `lanes/elec/` or `cad/parts/bin_shell.py` runs it, with both `paths` lists updated (`lanes/sys/check_trigger_paths.py` passes).
+- [x] The script prints, for S-042's pull-in and drop-out range as its datasheet gives it `[verified: <url>, <date>]`, the lift at which the reed opens and the gap at which it closes, and asserts: open at or before the lift ICD-02 states, closed with the cover seated at the worst stack-up.
+- [x] If the assertion fails as placed: the magnet is re-placed, re-sized or the stated lift is changed, chosen by cheapest to reverse and recorded as a judgment call; ICD-02 section 6 states the lift as a number with its tag, and T-0270's Context is told the seat and pocket positions in the finding.
+- [x] `check_pins.py` and the `elec` checks pass; merge `main` first if T-0240, T-0243 or T-0272 has edited ICD-02.
+- [x] Every number that matters carries an evidence tag (the reed's switching distance is contact physics: the model is not bench evidence, B-002 step 43 is); finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

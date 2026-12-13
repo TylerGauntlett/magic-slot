@@ -54,3 +54,9 @@ From review of T-0273 (#314, merged):
 - [ ] `release/guide/ASSEMBLY.md` calls the joint's release hole "low"; it is at z 37 of 71.6 mm, about mid-height (`cad/parts/bin_shell.py`): say where it is.
 - [ ] S-023 is cut by hand too (B-006 lines 77-78, 234-241): it belongs with the cutting steps above.
 - The guides have no home for print settings; `bin_base_board` and `bin_base_pi` need supports as drawn (`lanes/qa/overhang_scan.py`). T-0278 (qa) writes the supports table; leave an `OPEN` line that points at it.
+
+## Amendment (synthesizer R-20261213-0755-synth, 2026-12-13)
+
+From T-0276 (merged, #321; `lanes/qa/findings/T-0276.md`, Impacts: docs):
+
+- [ ] `release/guide/ASSEMBLY.md` lines 94, 116 and 149 call the release hole "low" in the front wall. It is about halfway up (centre 36 mm of 71.6) and 3 to 5.5 mm from the joint face: "the small round hole in its front wall, about halfway up, beside the joint".

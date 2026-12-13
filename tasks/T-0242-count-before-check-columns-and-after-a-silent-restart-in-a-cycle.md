@@ -3,13 +3,13 @@ id: T-0242
 title: Read the firmware's count before `check_columns`, and after a silent restart inside a cycle
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0242.md]
-claimed_by:
+claimed_by: R-20261213-0743-worker-T-0242
 ---
 
 ## Goal
@@ -25,11 +25,11 @@ T-0235 (merged) forgets the wall count on every restart route a card cycle can t
 
 ## Acceptance criteria
 
-- [ ] Both cases are tests at four columns that fail on today's `main` and pass
-- [ ] Every job that sends a move to a pocket beyond the starter goes through one helper that reads the firmware's count first; the finding lists the call sites
-- [ ] `STATE_MACHINE.md` and ICD-04 agree with the code where touched
-- [ ] `pytest software` and `pytest simulation/e2e` pass; `python3 simulation/e2e/coverage.py --check` is current
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] Both cases are tests at four columns that fail on today's `main` and pass
+- [x] Every job that sends a move to a pocket beyond the starter goes through one helper that reads the firmware's count first; the finding lists the call sites
+- [x] `STATE_MACHINE.md` and ICD-04 agree with the code where touched
+- [x] `pytest software` and `pytest simulation/e2e` pass; `python3 simulation/e2e/coverage.py --check` is current
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
