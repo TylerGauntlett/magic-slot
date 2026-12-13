@@ -1,4 +1,4 @@
-"""Print the soak tables used in STATE_MACHINE.md (findings T-0059, T-0085):  python3 software/service/soak_report.py
+"""Print the soak tables used in STATE_MACHINE.md (findings T-0059, T-0085, T-0193, T-0241):  python3 software/service/soak_report.py
 
 Fault rates are `params.ASSUMED_RATES`: invented, [assumed] until B-002. The table shows what the state machine
 does at those rates; it says nothing about how often the real machine will fault.
@@ -68,3 +68,20 @@ for wrong in (0.0, 0.5, 1.0):
                              "WHERE a.printing_sure = 0 AND b.printing_sure = 1 AND b.source = 'vision' "
                              "AND NOT EXISTS (SELECT 1 FROM ident_log c WHERE c.card_id = a.card_id AND c.seq > a.seq AND c.seq < b.seq)"))
     print(f"| {wrong:.0%} | " + " | ".join(f"{tot[k] / SEEDS:.2f}" for k in ("cards", "wg", "pm", "dup", "oc", "nr", "settled", "sa", "wa")) + " |")
+
+# The same, with the wrong best guess a printing that is itself in the wall (T-0241: `physical`, p0 with p1, p2 with p3,
+# ...). An exact copy of the wrong guess can now be lost or checked out when the name_only card comes back read exact,
+# and a name_only reading can match an exact card of its wrong guess. "wrong best guesses" counts readings, not cards.
+print()
+print("| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | suspect after | storage pockets wrong by candidates |")
+print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+for wrong in (0.0, 0.5, 1.0):
+    tot = Counter()
+    for seed in range(SEEDS):
+        twin, m, unmarked, marked = t.soak(seed, noise=0.03, reader=(0.504, 0.011), wrong=wrong, reread=True, physical=True)
+        book = t.ledger(twin, m)
+        storage = {p.pocket_id for p in twin.pockets.values() if p.role == "storage"}
+        tot.update(cards=m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0], wg=twin.wrong_guesses,
+                   pm=book["phantom_missing"], dup=book["duplicates"], oc=book["open_checkouts"], nr=book["none_on_reject"],
+                   sa=len(m.suspect), wa=len(set(t.option_diff(twin, m.db)) & storage))
+    print(f"| {wrong:.0%} | " + " | ".join(f"{tot[k] / SEEDS:.2f}" for k in ("cards", "wg", "pm", "dup", "oc", "nr", "sa", "wa")) + " |")
