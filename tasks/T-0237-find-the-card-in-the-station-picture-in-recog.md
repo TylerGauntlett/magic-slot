@@ -3,7 +3,7 @@ id: T-0237
 title: Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure
 lane: vision
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -25,14 +25,14 @@ T-0208 (merged) decided that the card stays at travel height for its picture and
 
 ## Acceptance criteria
 
-- [ ] `recog` finds the card from a stored station calibration (the 25 places and the empty-station difference, or a better method with its numbers) and the result is measured on the stand-in photos T-0208 used: confident share and confident-and-wrong, beside T-0208's 99 %
-- [ ] A calibration record's shape is stated in ICD-06 (what is stored, when it is retaken) and a test holds section 1a to the code as `test_icd06.py` holds section 2
-- [ ] Time per card on the full index is measured in CI and stated against the cycle's budget
-- [ ] The five wording and figure defects above are corrected in ICD-06, `RECORD.md` and `BACKGROUND-SWEEP.md`; the same figure in ADR-0013 Amendment 1 line 182 is named for elec in the finding, not edited
-- [ ] ICD-06 stays or stops being "ready to freeze" on what the code now does; say which
-- [ ] `pytest software/recognition` and the `vision real` workflow pass
-- [ ] Every number that matters carries an evidence tag in one of the allowed forms
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] `recog` finds the card from a stored station calibration (the 25 places and the empty-station difference, or a better method with its numbers) and the result is measured on the stand-in photos T-0208 used: confident share and confident-and-wrong, beside T-0208's 99 %
+- [x] A calibration record's shape is stated in ICD-06 (what is stored, when it is retaken) and a test holds section 1a to the code as `test_icd06.py` holds section 2
+- [x] Time per card on the full index is measured in CI and stated against the cycle's budget
+- [x] The five wording and figure defects above are corrected in ICD-06, `RECORD.md` and `BACKGROUND-SWEEP.md`; the same figure in ADR-0013 Amendment 1 line 182 is named for elec in the finding, not edited
+- [x] ICD-06 stays or stops being "ready to freeze" on what the code now does; say which
+- [x] `pytest software/recognition` and the `vision real` workflow pass
+- [x] Every number that matters carries an evidence tag in one of the allowed forms
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

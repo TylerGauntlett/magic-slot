@@ -111,11 +111,11 @@ Run on 2026-12-09 by R-20261209-0454-worker-vision (x86-64, 2 CPUs), sections ru
 | band 20, 3 mm, slope ±30, as today | 100 | 0.0 % | 0.0 % | 0 |
 | band 20, 3 mm, slope ±30, against the empty station | 100 | 94.0 % | 89.0 % | 0 |
 
-Sections 7 to 9 (T-0208) were run on 2026-12-10 by R-20261210-1430-worker-T-0208 (x86-64, 2 CPUs; `--sections 7 9` and `--sections 8` as two processes, joined here in order). Position 7 is the station pocket (ADR-0013 Amendment 1 calls it 19, its id before T-0177). Identification took 0.09 s a photo with today's two candidates, 0.19 s against the empty station and 0.37 s with the 25 places added, on this machine and this 2000-printing index `[measured here; not a Pi, not the full index]`.
+Sections 7 to 9 (T-0208) were run on 2026-12-10 by R-20261210-1430-worker-T-0208 (x86-64, 2 CPUs; `--sections 7 9` and `--sections 8` as two processes, joined here in order). **Section 7 was re-run on 2026-12-13 by R-20261213-0720-worker-T-0237** (`--sections 7`, x86-64, 2 CPUs, 8 min) at the gap as `station_geometry.py` gives it, 2.63 × 3.38 mm (T-0208 ran 2.62 × 3.37; every earlier row came out the same), with one more row a way of finding the card: `recog` itself with a `StationCalibration` (T-0237). Sections 8 and 9 are still T-0208's, at 2.62 × 3.37. Position 7 is the station pocket (ADR-0013 Amendment 1 calls it 19, its id before T-0177). Identification took 0.09 s a photo with today's two candidates, 0.19 s against the empty station and 0.37 s with the 25 places added, on this machine and this 2000-printing index `[measured here; not a Pi, not the full index]`.
 
 ## 7. The station as decided (ADR-0013 Amendment 1): each way of finding the card
 
-A dark gap (20 of 255) of fixed size round the card's calibrated place, 2.62 mm a side across and 3.37 mm along; pocket wall at 110 outside it; the card anywhere within ±1.45 mm each way and ±2°, at one height (scale ±0.5 %); the picture cropped to the gap plus 2.5 mm of wall. "25 places": the calibrated place and 24 more on a 5 × 5 grid out to the tolerance, all offered to the hash search.
+A dark gap (20 of 255) of fixed size round the card's calibrated place, 2.63 mm a side across and 3.38 mm along; pocket wall at 110 outside it; the card anywhere within ±1.45 mm each way and ±2°, at one height (scale ±0.5 %); the picture cropped to the gap plus 2.5 mm of wall. "25 places": the calibrated place and 24 more on a 5 × 5 grid out to the tolerance, all offered to the hash search.
 
 | Case | Photos | Name right | Confident | Confident and wrong |
 | --- | --- | --- | --- | --- |
@@ -125,10 +125,12 @@ A dark gap (20 of 255) of fixed size round the card's calibrated place, 2.62 mm 
 | black border, against the empty station, with the calibrated place | 100 | 100.0 % | 98.0 % | 0 |
 | black border, the calibrated place and 24 places round it | 100 | 100.0 % | 97.0 % | 0 |
 | black border, against the empty station, with the 25 places | 100 | 100.0 % | 99.0 % | 0 |
+| black border, recog with a station calibration (T-0237) | 100 | 100.0 % | 100.0 % | 0 |
 | white border, against the empty station | 100 | 100.0 % | 52.0 % | 0 |
 | white border, against the empty station, with the calibrated place | 100 | 100.0 % | 53.0 % | 0 |
 | white border, the calibrated place and 24 places round it | 100 | 100.0 % | 52.0 % | 0 |
 | white border, against the empty station, with the 25 places | 100 | 100.0 % | 53.0 % | 0 |
+| white border, recog with a station calibration (T-0237) | 100 | 100.0 % | 52.0 % | 0 |
 
 ## 8. The alternatives to section 7's station
 
