@@ -290,8 +290,12 @@ planner should also keep one storage pocket empty, so that a suspect scratch poc
    2. a **missing** card of that printing → `correction` from outside;
    3. a card of that printing the catalog has in another suspect pocket → `correction` from that pocket;
    4. otherwise a new card → `intake`, reason `found`.
+
+   This places each card for the moment and settles nothing; step 4 decides (T-0280).
 3. If a place on the holding pocket reads one high, two cards came out together: sort it out as in rule 6, using the spare.
-4. At the floor, every card the catalog still lists in the pocket gets a `correction` to outside (`missing`).
+4. At the floor, the readings are matched to the cards as a whole (below, "Matched as a whole at the floor"): cards
+   that change readings move by `rematch` corrections, and an `exact` reading settles a `name_only` card only where the
+   evidence decides it. Then every card the catalog still lists in the pocket gets a `correction` to outside (`missing`).
 5. Append `verified`, cause `reverify`. The pocket is empty and trusted.
 6. Either leave the cards where they are (the holding pocket was an empty storage pocket: one cycle per card), or
    move them back with ordinary `transfer` cycles (two cycles per card). The planner chooses.
@@ -340,10 +344,47 @@ what it finds. A `name_only` reading settles nothing and keeps one pass. Tests:
 card missing and with it checked out),
 `test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in_the_pocket` (re-verify) and
 `test_an_exact_reading_prefers_an_exact_card_over_a_name_only_card_whose_best_guess_it_is` (both best guesses agree;
-fails on the code before T-0193 too). What is left: a `name_only` card can still be settled wrongly when its wrong
-best guess is read `exact` and no exact card of that printing is catalogued (the true copy was never filed, or was
-filed `name_only` too); section 9's fourth table counts it. A database made before T-0085 gets `service_inflight.candidates`
+fails on the code before T-0193 too). A database made before T-0085 gets `service_inflight.candidates`
 added at start-up (`test_a_journal_table_from_before_t0085_gains_its_candidates_column`).
+
+**Matched as a whole at the floor (T-0280).** The two passes still left wrong settles, and silent ones: 1.15 a run at
+50 % wrong best guesses and 3.15 at 100 % in section 9's fourth table, which said nothing was settled wrongly. The
+mechanism is the card-by-card order. A `name_only` reading whose wrong best guess is an exact card in the same pocket
+takes that card (score 0, against 1 for its own card); the true copy of that printing, read `exact` next, finds no
+exact card left and its second pass settles the `name_only` card still in the pocket as the wrong printing. So in a
+re-verify `_log_found` only places each card for the moment (step 2 above), keeps the reading in `Machine.reads` and
+settles nothing; at the floor `_rematch` matches the readings again, all at once:
+
+1. **Who takes part.** Every reading that took a card from this pocket or from the missing cards, against the
+   pocket's cards when the job began plus the missing cards the job took. A reading that took a card from another
+   suspect pocket, or made a new card, keeps it.
+2. **One minimum-cost assignment** (`pickplace.assign`, the Hungarian method, standard library only; a pocket holds
+   at most 100 cards). A reading and a card must share a printing. The cost is lexicographic: an `exact` reading on a
+   card not `exact` as its printing (T-0241's second pass); then a missing card rather than one of the pocket's (the
+   rule's step order); then **the stack's order**, the squared distance between the card's place from the top when the
+   job began and the reading's place (the camera reads top first; squared, so a stray or a lost card that shifts every
+   place below it never makes a crossed match cheaper); then the score. A tie keeps the card-by-card choice.
+3. **Cards that change readings move** by `rematch` corrections (ICD-05 3.3): each pocket is rewritten from the bottom,
+   so taking a card from higher up never disturbs a place already written. A card no reading takes goes outside with
+   reason `missing`, as the floor would make it.
+4. **Settle only what the evidence decides.** An `exact` reading matched to a `name_only` card settles it only when
+   every other complete match that gives that reading another card costs at least one step of the stack's order more,
+   or is impossible (`Machine._decided`). A rank score alone never decides a settle, because wrong best guesses invert
+   it: two `name_only` cards of one name, each filed with the other's printing first, look exactly like two filed
+   right. In the pocket the stack's order tells them apart; two lost cards with the same candidates have no place to
+   compare, so neither is settled and both stay in the review queue, right by their candidates.
+5. **A re-verify that stops before its floor** (a jam, a fault, a power cut) settles nothing: its cards stay placed
+   card by card, `name_only` ones in the review queue, and the next re-verify of the pocket reads only what is left.
+
+Tests: `test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole` (the mechanism in one pocket; fails on
+T-0241's code with a wrong settle), `test_the_stacks_order_decides_between_two_name_only_cards_whose_best_guesses_are_each_others`,
+`test_an_exact_reading_settles_nothing_when_nothing_tells_two_cards_apart`,
+`test_a_reverify_stopped_before_its_floor_settles_nothing`, `test_assign_finds_the_cheapest_whole_match`, and
+`test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger`, which now also asserts no wrong
+settle on four seeds at 50 % (seed 3 fails on T-0241's code). Section 9's fourth table counts wrong settles with
+`test_pickplace.wrong_settles`: a settle whose printing is not the twin's printing of the physical card that catalog
+card was made for (`record_creation`). Intake still matches card by card (one reading at a time is all it has); no
+wrong settle came from it in the soak.
 
 ## 7. Recovery: power loss, firmware fault, service restart
 

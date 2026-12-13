@@ -1336,7 +1336,7 @@ class Machine:
             return next((q for q, stack in stacks.items() if card in stack), None)
         for q, target in final.items():
             for i, card in enumerate(target):
-                if stacks[q][i] == card:
+                if i < len(stacks[q]) and stacks[q][i] == card:   # shorter: a pocket rewritten earlier took a card from here
                     continue
                 src = at(card)
                 if src is not None:

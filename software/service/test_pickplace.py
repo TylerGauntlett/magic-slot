@@ -844,6 +844,21 @@ def test_assign_finds_the_cheapest_whole_match(cost, want):
     assert pickplace.assign(cost) == want
 
 
+def test_reseat_takes_a_card_from_a_pocket_it_has_not_rewritten_yet():
+    """`_reseat` rewrites pockets in id order. S1's bottom place wants S2's only card, and S2's place wants S1's bottom
+    card: S2 is empty when its turn comes. The log replays to the stacks wanted (T-0280; a soak at 100 % wrong guesses
+    found it)."""
+    twin, m = setup([])
+    with m.db:
+        x0, x1, y0 = (m._new_card(p, 0.9) for p in ("x", "x", "y"))
+        for c, pocket in ((x0, S1), (x1, S1), (y0, S2)):
+            m._move(c, "intake", None, pocket, "file")
+    catalog.rebuild_placement(m.db)
+    with m.db:
+        m._reseat({(S1, 0): y0, (S1, 1): x1, (S2, 0): x0}, set(), None)
+    assert catalog.replay(m.db) == {S1: [y0, x1], S2: [x0]}
+
+
 def test_assign_refuses_when_every_whole_match_uses_a_forbidden_pair():
     with pytest.raises(ValueError):
         pickplace.assign([[1, None], [2, None]])
