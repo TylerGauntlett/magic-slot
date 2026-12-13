@@ -3,13 +3,13 @@ id: T-0242
 title: Read the firmware's count before `check_columns`, and after a silent restart inside a cycle
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0242.md]
-claimed_by:
+claimed_by: R-20261213-0743-worker-T-0242
 ---
 
 ## Goal
