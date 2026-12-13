@@ -55,7 +55,7 @@ DO_WORDS = 25    # STYLE.md "Words": sentences under about 25 words; enforced on
 MAX_STEPS = 12   # STYLE.md rule 4 [assumed; a limit chosen in T-0021]
 VERBS = {
     "add", "align", "answer", "ask", "attach", "check", "choose", "clean", "clip", "close", "connect", "copy", "download", "eject", "empty", "erase",
-    "feed", "fill", "find", "fit", "flash", "fold", "glue", "hold", "insert", "label", "lay", "lead", "lift", "load",
+    "feed", "fill", "find", "fit", "flash", "fold", "glue", "hold", "insert", "label", "lay", "lead", "lift", "load", "look",
     "lower", "make", "mark", "measure", "mount", "open", "peel", "pick", "place", "plug", "press", "print", "pull", "push",
     "put", "read", "remove", "return", "route", "run", "screw", "seat", "set", "slide", "solder", "stand", "start", "strip",
     "switch", "take", "tap", "thread", "tighten", "turn", "type", "unload", "unplug", "wait", "wipe", "write",
