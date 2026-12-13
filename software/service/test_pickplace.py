@@ -1117,7 +1117,7 @@ def test_the_mouth_threshold_separates_a_full_pile_from_a_lodged_card_on_trays_t
 
 # ---- everything at once ----------------------------------------------------------------------------------
 
-def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, reread=False):
+def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, reread=False, physical=False):
     """As simulation/twin/soak.py, driven by this state machine: a person clears every jam and the planner
     stand-in files only onto pockets that are not suspect. Then every suspect pocket is re-verified.
 
@@ -1131,20 +1131,26 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
     second in the list), drawn on a third random stream so that `wrong=0` changes nothing. Then a later `exact` read
     of that card (a re-verify, a found card) has to match it by its candidates: `option_diff` and `ledger` check it.
     `reread`: once the rest is done, the person takes the retrieved cards (checkout) and feeds them back (returns), then
-    every storage pocket holding cards is re-verified (an audit), so every card is photographed a second time."""
+    every storage pocket holding cards is re-verified (an audit), so every card is photographed a second time.
+    `physical` (T-0241): the other candidate is a printing that is itself in the wall (`partner`: p0 with p1, p2 with p3,
+    ...), not a "-other" printing that never exists. A wrong best guess is then a printing other cards really are, read
+    `exact` when they come back, and an exact card of it may be lost or checked out at the same time.
+    `twin.wrong_guesses` counts the `name_only` answers whose best guess was wrong."""
     twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
     if reader is not None:
         import random  # noqa: PLC0415
         rng, oracle, (p_name, p_none) = random.Random(1000 + seed), twin.visible_printing, reader
         guess = random.Random(2000 + seed)
+        twin.wrong_guesses = 0
         def station():
             seen, draw = oracle(), rng.random()
             if seen is None or draw < p_none:
                 return {"outcome": "none", "id": None, "candidates": []}
             if draw < p_none + p_name:
-                ids = [seen, seen + "-other"]
+                ids = [seen, partner(seen) if physical else seen + "-other"]
                 if wrong and guess.random() < wrong:
                     ids.reverse()                                 # the best guess is the other printing
+                    twin.wrong_guesses += 1
                 return {"outcome": "name_only", "id": ids[0], "confidence": 0.5, "candidates": ids}
             return {"outcome": "exact", "id": seen, "confidence": 0.9, "candidates": [seen]}
         twin.visible_printing = station
@@ -1227,6 +1233,13 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
     return twin, m, wrong_unmarked, marked
 
 
+def partner(printing: str) -> str:
+    """The soak's second printing of a name that is also in the wall (T-0241): p0 and p1, p2 and p3, ... The soak
+    loads p0 to p96, so p96's partner p97 never exists and stays a printing only on paper."""
+    n = int(printing[1:])
+    return f"p{n ^ 1}"
+
+
 def option_diff(twin, db) -> dict:
     """`catalog.diff`, except that a card matches the true printing when it is any of the card's `card_option` printings
     (a `name_only` card with a wrong best guess is a printing for a person to pick, not a card in the wrong place)."""
@@ -1245,6 +1258,20 @@ def option_diff(twin, db) -> dict:
         if t and twin.pockets[pocket_id].role != "input" and pocket_id not in catalog.replay(db):
             out[pocket_id] = ([], t)
     return out
+
+
+def wrong_settles(twin, db) -> int:
+    """Cards settled by an `exact` re-read (a `name_only` row, then a later `vision` row with `printing_sure` 1) that sit
+    where the twin holds another printing (T-0241): the settle was to the wrong printing. Only cards in a pocket can be
+    checked; a settled card that is missing or checked out is not counted."""
+    settled = {c for (c,) in db.execute(
+        "SELECT DISTINCT a.card_id FROM ident_log a JOIN ident_log b ON b.card_id = a.card_id AND b.seq > a.seq "
+        "WHERE a.printing_sure = 0 AND a.scryfall_id IS NOT NULL AND b.printing_sure = 1 AND b.source = 'vision'")}
+    now = dict(db.execute("SELECT card_id, scryfall_id FROM card_identity"))
+    truth, n = twin.printings(), 0
+    for pocket_id, stack in catalog.replay(db).items():
+        n += sum(1 for c, p in zip(stack, truth.get(pocket_id, [])) if c in settled and now.get(c) != p)
+    return n
 
 
 def ledger(twin, m) -> dict:
@@ -1294,6 +1321,20 @@ def test_soak_with_wrong_best_guesses_catalogues_twice_only_cards_read_as_none(s
     a person; its first row stays missing or checked out until the person names it), never a wrong best guess."""
     twin, m, _, _ = soak(seed, cards=150, retrievals=6, noise=0.03, reader=(0.504, 0.011), wrong=0.5, reread=True)
     assert twin.count() == 150 and not twin.lost
+    assert m.suspect == set() and set(option_diff(twin, m.db)) <= {REJECT}
+    book = ledger(twin, m)
+    assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"] <= book["none_on_reject"]
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_settles_nothing_wrongly(seed):
+    """T-0241: as above, but the wrong best guess is a printing other cards in the wall really are, so an exact copy of
+    it can be missing or checked out when the name_only card's true printing comes back read exact, and the other way
+    round. Phantom missing cards, duplicates and open checkouts are still only cards read `none` the second time, and
+    every pocket is right by candidates (a settle to the wrong printing would show there)."""
+    twin, m, _, _ = soak(seed, cards=150, retrievals=6, noise=0.03, reader=(0.504, 0.011), wrong=0.5, reread=True,
+                         physical=True)
+    assert twin.count() == 150 and not twin.lost and twin.wrong_guesses > 0
     assert m.suspect == set() and set(option_diff(twin, m.db)) <= {REJECT}
     book = ledger(twin, m)
     assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"] <= book["none_on_reject"]
