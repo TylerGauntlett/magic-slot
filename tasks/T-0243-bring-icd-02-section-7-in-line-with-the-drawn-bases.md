@@ -3,13 +3,13 @@ id: T-0243
 title: Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-02-electrical.md, docs/decisions/, lanes/elec/, lanes/elec/findings/T-0243.md]
-claimed_by:
+claimed_by: R-20261213-0739-worker-T-0243
 ---
 
 ## Goal
