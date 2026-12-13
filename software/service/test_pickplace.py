@@ -770,6 +770,60 @@ def test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole():
     assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0 and m.suspect == set()
 
 
+def test_an_exact_reading_settles_nothing_when_another_whole_match_gives_it_another_card():
+    """Two `name_only` cards of one name in A, each filed with the other's printing as best guess: card 1 truly `a` with
+    `b` first, card 2 truly `b` with `a` first. A re-verify reads `b` as `name_only` (`b` first, right) and then `a`
+    exact. Their wrong guesses make the exact `a` look like card 2 (score 0 against 1); the other match is as complete.
+    So nothing is settled, both stay in the review queue, and every card is still right by its candidates (T-0280)."""
+    twin, m = setup(["a", "b"])                                   # `b` is filed first
+    record_creation(twin, m)
+    scripted(twin, [["a", "b"], ["b", "a"]])
+    c2 = m.intake(A)["card_id"]
+    c1 = m.intake(A)["card_id"]
+    assert m.created_as == {c2: "b", c1: "a"} and twin.printings()[A] == ["b", "a"]
+    m._mark(A, "user")
+    scripted(twin, [["a"], ["b", "a"]])                          # top first: `a` exact, then `b` name_only
+    assert m.reverify(A) == 2
+    assert settles(m) == 0 and wrong_settles(m) == 0
+    assert identity(m, c1)[1] == identity(m, c2)[1] == "name_only"
+    assert option_diff(twin, m.db) == {} and m.db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0] == 2
+
+
+def test_a_reverify_stopped_before_its_floor_settles_nothing():
+    """The settles wait for the floor (T-0280): a power cut on the second card leaves the `name_only` card read exact on
+    the first unsettled, still in the review queue, never settled from half the pocket's readings."""
+    twin, m, c1, c2 = pair_in_one_pocket()
+    m._mark(A, "user")
+    scripted(twin, [["b"], ["a"]])                               # card 1 (`b`, name_only) on top, read exact
+    seen = {"n": 0}
+    def hook(name):
+        if name == "released":
+            seen["n"] += 1
+            if seen["n"] == 2:
+                cut_power(twin)
+                raise PowerCut
+    m.hook = hook
+    with pytest.raises(PowerCut):
+        m.reverify(A)
+    assert identity(m, c1)[:2] == ("b", "name_only") and m.reads is None
+    assert settles(m) == 0
+
+
+@pytest.mark.parametrize("cost, want", [
+    ([[1, None], [None, 3]], [0, 1]),
+    ([[0, 1], [0, 5]], [1, 0]),                                   # the cheaper whole, not the cheaper first row
+    ([[None, -1, 5]], [1]),
+    ([[2, 2, 0], [0, 2, 2], [2, 0, 2]], [2, 0, 1]),
+])
+def test_assign_finds_the_cheapest_whole_match(cost, want):
+    assert pickplace.assign(cost) == want
+
+
+def test_assign_refuses_when_every_whole_match_uses_a_forbidden_pair():
+    with pytest.raises(ValueError):
+        pickplace.assign([[1, None], [2, None]])
+
+
 def test_an_exact_reading_outside_a_name_only_cards_candidates_is_a_different_card():
     """Card 1 is name_only with candidates `b-promo`, `b`, `x` and is missing. An exact `c` is not card 1, though it is
     the only missing card: a new card, and card 1 stays missing and name_only (ICD-05 3.4)."""
@@ -1404,6 +1458,7 @@ def test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_l
     assert m.suspect == set()
     book = ledger(twin, m)
     assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"]
+    assert settles(m) > 0 and wrong_settles(m) == 0                # T-0280: no settle names the wrong printing
 
 
 # ---- every motion error during recovery, start-up and restart ends in FAULT (task T-0141) -----------------------
