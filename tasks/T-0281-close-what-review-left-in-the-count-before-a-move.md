@@ -40,3 +40,9 @@ T-0242 (merged, #323) reads the firmware's column count before every `GOTO_POCKE
 
 - Deleting `holds_the_starter` and `counted_before_beyond` from the tests (app, proposed)
 - The tie and the soak (T-0280)
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+From T-0249 (merged, #325): `MEASURE_WALL` is stated as about 18 / 49 / 80 s in ICD-03 and `machine.cfg` (`simulation/twin/TIMES.md`).
+
+- [ ] `software/service/STATE_MACHINE.md` (line 599) says 18, 49 and 80 s, not 12, 31 and 50; whatever timeout the service sets on the count allows 80 s plus a margin at four columns, and a test holds it.

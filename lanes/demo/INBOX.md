@@ -97,3 +97,4 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0269: bin 00's mesh changes (guide rib added, floor slot and groove gone); the camera cable is not a drawn instance until T-0274 → see `lanes/cad/findings/T-0269.md`
 - from T-0236: S-081 is excluded as a consumable; nothing drawn changes
 - from T-0275: nothing visible changes until T-0270 draws the cover sensors' seats → see `lanes/elec/findings/T-0275.md`
+- from T-0251: three new parts (`bin_frame`, `bin_lid_first`, `bin_back_first`): 150 instances of 81 parts; ribs across the top and down the back. Nothing from T-0246 until cad draws C7 (T-0248) → see `lanes/cad/findings/T-0251.md`

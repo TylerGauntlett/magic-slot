@@ -35,3 +35,10 @@ ICD-03 describes one calibration procedure, the one that runs: today section 6 (
 - Changing the twin's method (sim). The service's job (T-0226).
 
 Created by R-20261210-2348-synth (2026-12-11).
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+T-0249 (merged, #325) restated ICD-03's speed ceiling (12 mm/s `[derived from assumed]`) and `MEASURE_WALL`'s time. Merge `main` first. Two small points from its review and from T-0255 (#329):
+
+- [ ] ICD-03 section 7's "Runs when" says `sim-klipper` runs on a change under `simulation/klipper/` only; it now also runs on ICD-03 itself: correct it.
+- [ ] From mech (T-0255): ICD-03 says `Z_STOP` is read only by `G28 Z` (a `section_check.py` row now fails if `machine.cfg` names it elsewhere or uses `QUERY_ENDSTOPS`), `homing_retract_dist` stays at 1.05 mm or more, and `MEASURE_WALL` stops within 0.74 mm of the trip (was 0.98). Add the macro or twin case mech asks for if it fits: `HOME` started at travel height with the Z switch pressed and its wire whole homes on the second approach instead of refusing; if it does not fit, propose it.

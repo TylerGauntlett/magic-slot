@@ -3,7 +3,7 @@ id: T-0255
 title: Close what review left in the Z home ride and re-size the wall-end leaf for the lever as read
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

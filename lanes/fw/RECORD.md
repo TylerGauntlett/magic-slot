@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261213-0914-synth, 2026-12-13).** Merged: T-0249, passed review. The home speed ceiling is 12 mm/s with mech's 0.37 mm relief (was 18), read from mech's file; homing stays at 10. The driver currents are held to ICD-02 section 2 by `driver_currents.py`. ICD-03 and `machine.cfg` say `MEASURE_WALL` takes 18 / 49 / 80 s (comment only; no behaviour changed). T-0260 is ready. Calls C-1264 to C-1267.
+
 > **Status note (R-20261211-0624-synth, 2026-12-11).** Merged: T-0224, passed. **Every pocket, the station and every `CAL_TOUCH` point is reached with the last track move to +X** (`_CC.arrive_over` 1.0 mm; placing along the wall 0.24 mm, not 0.94; 2.7 s per 100 cards at three columns `[derived from assumed]`); ids 1 to 48 are held to the measured wall; `TRAY_RELEASE` checks the cover first. ICD-03 carries it and stays Draft. Next: T-0256, T-0249, T-0213 (now with the install test's start-up race), T-0263.
 
 > **Status note (R-20261210-2348-synth, 2026-12-11).** Merged: T-0212, partly met. **The install places the recognition index on the Pi**: a pinned release (`index-20261204`, two SHA256s in `versions.env`) into `~/card-catalog/index/`, one earlier pair kept, an offline route through `incoming/`, exit codes 2 and 3; CI installs it from the release and a second run changes nothing. Guide pages are wired the same way and not pinned yet (nothing publishes them: demo, proposed). Review found the guide-archive check bypassable, a re-run replacing a newer index with the pin, and a swap that is not safe against interruption (T-0256). Not run on the Pi OS image (T-0213).

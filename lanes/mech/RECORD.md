@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261213-0914-synth, 2026-12-13).** Merged: T-0246 and T-0255, both passed review. **No headline changed.** The reach motor mount joins the root block by a flange and the cart bridge carries the lift motor on a shelf (ADR-0016 C7, replacing C6; 329 rows of `section_check.py` hold). The Z home lever may trip at travel height: it never passes its overtravel, the retract releases it and the firmware reads it only while homing; the wall-end leaf is 1.8 × 8 mm. Review left: C7's assembly order cannot be done as written, a 0.9 mm nut-slot wall, the unswept web and rib (T-0286); the hinge sweep cannot fail, the leaf's wall-gauge point, and the shelf joint with cad's hook slots (T-0287). The 2 kg lines are still T-0247's. Calls C-1256 to C-1263 and C-1273 to C-1279.
+
 > **Status note (T-0255, 2026-12-13, worker; for the synthesizer to keep or fold).** **No headline changes.** With every
 > term that moves the ceiling counted, the lift's home lever **may trip while travelling** (by up to 0.27 mm under a bin,
 > 0.55 under a lid loaded to the 0.53 kg its budget allows), so the requirement is now what protects it: never pressed

@@ -39,3 +39,11 @@ T-0269 (merged, #313) moved the camera's flat cable onto bay 1's floor top and d
 - The lens polariser's holder and the light strips' leads (cad inbox, proposed)
 - Whether the cable is blackened or covered (vision decides; propose it)
 - The cover sensors' seats (T-0270)
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+T-0272 (merged, #330) measured the cable and stated the route below `CAM_SLOT` in ICD-02 section 5: down, forward over the Pi, a 45° crease fold, across to the CSI socket at z −38; 165 to 182 mm of the 200 mm cable, limit 190 (`lanes/elec/scripts/pi_reach.py`, which reads `photo_station.cable_route()`).
+
+- [ ] The cable is drawn along that whole route, under the floor too, and `pi_reach.py --test` passes on the drawn part.
+- [ ] ICD-02 section 5 keeps "every bend at 4 mm radius or more" while the route needs two 45° crease folds (review of #330): state the fold as its own case with its own `[assumed]` limit until B-001 tries it, in the drawing's check and, through a line in elec's inbox, in ICD-02.
+- [ ] ADR-0013's lines that say 150 mm and cite ICD-02 section 5 cite section 3 and 190 mm of 200; the `CAM_SLOT` comment in `bin_shell.py` that cites z −28 is corrected.

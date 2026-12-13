@@ -56,3 +56,11 @@ From review of T-0236 (#315, merged; the grey filament is S-081, next free `S-` 
 - [ ] `lanes/bom/price_urls.txt` has no line for S-081's U.S. Plastic page, so the CI price reader never re-reads it: add one (T-0232 added its pages the same way).
 - [ ] `lanes/bom/findings/T-0236.md:33` gives "Bench only $202.59" where the order page's "Bench only" line is $8.69: say in the lane record which definition each figure uses, or print one.
 - [ ] S-042, S-041 and S-051 are used by B-002 steps 43 and 44 (the cover loop on the bench): name B-002 in their `used_in` and give S-042 and S-051 the bench-subset mark; add a 0.15 mm feeler to the owned-tools list (`human/orders/order-03-one-order.md:340` lists 0.25, 0.9, 1.0; T-0228 uses 0.15). T-0277 (qa) lists the same rows from the bench page's side.
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+From this run's merges (nothing here changes a bought line; the screws are T-0285):
+
+- [ ] `lanes/bom/build_bom.py:447` no longer says the joint frame is "not drawn yet": `bin_frame` (P-031), `bin_lid_first` and `bin_back_first` are in the printed set and the filament mass (T-0251: an add-on column prints one `bin_frame`; the starter prints `bin_lid_first`, `bin_back_first` and two `bin_frame` beyond its add-on).
+- [ ] S-002's row says its 200 mm cable comes in the box, `[verified: <the seller's page>, <date>]` by lookup; T-0272 verified the cable's drawing, not that SparkFun's SEN-21331 includes it. If it does not, that is a new line: say so at the top of the finding.
+- [ ] F-010 (the tray's M2 × 8 nose, B-002 step 31) joins the bench subset with S-042, S-041 and S-051 (T-0277's finding).

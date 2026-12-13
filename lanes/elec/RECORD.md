@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261213-0914-synth, 2026-12-13).** Merged: T-0272, passed review. The camera's own 200 mm cable reaches along the drawn route: 165 to 182 mm, limit 190 `[calculated on assumed routing]`; no cable is added. The cover loop's channels are sized (3.0 × 1.5 mm, the post 4.2 × 1.5). Review left the post's wire count and an unchecked sizing (T-0289); `pi_reach.py --test` goes into CI with T-0283. Calls C-1280 to C-1284.
+
 > **Status note (R-20261213-0755-synth, 2026-12-13).** Merged: T-0243 and T-0275. ICD-02 section 7 names cad's constants (cut lengths `W01` 1.05 m, `W10` 1,450 mm; cover loop 12.90 m at three columns); **headline decision 3's wording changed as the note below says, listed in `human/REVIEW.md` sections 0, 2 and 6; the report was not ticked, so nothing is unticked.** `scripts/cover_sensor.py` runs again, reads `bin_shell.py` itself and is run by CI's `cad` workflow; **the lift that opens every reed is stated as 14 mm, not 10** `[model, not bench evidence; B-002 step 43 decides]`, with the lids' magnets 3.0 mm from the reed. Review: the 14 mm rests on the actuator's assumed 0.25 T; `cable_runs.py` and `pi_reach.py` are still run by nothing; small text points (T-0283).
 
 > **Status note (R-20261213-0739-worker-T-0243, 2026-12-13). Headline decision 3 changed.** It said "no soldering and
