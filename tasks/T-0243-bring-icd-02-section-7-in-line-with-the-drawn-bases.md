@@ -3,7 +3,7 @@ id: T-0243
 title: Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019
 lane: elec
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -26,11 +26,11 @@ T-0183 (merged) drew what stands in the bases; ICD-02 section 7 still describes 
 
 ## Acceptance criteria
 
-- [ ] ICD-02 section 7 describes the bases as drawn, or points at cad's manifest for each position; `python3 lanes/mech/base_layout.py`, `lanes/elec/scripts/cable_runs.py` and `simulation/klipper/check_pins.py` pass; cable lengths in sections 4 and 8 are regenerated if a run moved
-- [ ] `lanes/elec/RECORD.md` decision 3, its "would need re-review" line and its alternatives row say what ADR-0019 now says (solder at the bench only, the joint count, lever connectors elsewhere), with a note at the top saying the headline changed and why
-- [ ] The four review points on ADR-0019 are closed
-- [ ] ICD-02's change log has a line; every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] ICD-02 section 7 describes the bases as drawn, or points at cad's manifest for each position; `python3 lanes/mech/base_layout.py`, `lanes/elec/scripts/cable_runs.py` and `simulation/klipper/check_pins.py` pass; cable lengths in sections 4 and 8 are regenerated if a run moved
+- [x] `lanes/elec/RECORD.md` decision 3, its "would need re-review" line and its alternatives row say what ADR-0019 now says (solder at the bench only, the joint count, lever connectors elsewhere), with a note at the top saying the headline changed and why
+- [x] The four review points on ADR-0019 are closed
+- [x] ICD-02's change log has a line; every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 
