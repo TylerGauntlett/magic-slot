@@ -1282,8 +1282,9 @@ class Machine:
         cards as a whole: every reading that took a card from this pocket (`start`, the pocket's cards when the job
         began) or from `missing` is matched again, by one minimum-cost assignment, against all of those cards. A card
         that ends up under another reading moves to where that reading's card lies (`rematch` corrections); a card no
-        reading takes goes outside (`missing`), as the floor would make it. Then each exact reading on a `name_only` card
-        settles it. A reading that took a card from another suspect pocket, or made a new card, keeps it."""
+        reading takes goes outside (`missing`), as the floor would make it. Then an exact reading on a `name_only` card
+        settles it where `_decided` says the evidence decides it. A reading that took a card from another suspect pocket,
+        or made a new card, keeps it."""
         for k, r in enumerate(self.reads):
             r["place"] = k                                        # read k-th from the top of the pocket
         reads = [r for r in self.reads if r["step"] in ("pocket", "missing")]
