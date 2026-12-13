@@ -3,13 +3,13 @@ id: T-0263
 title: Give _GOTO one threshold for the travel rule and the overshoot, and drop _CC.cols with its replay rewrite
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0224, T-0245]
 needs: none
 outputs: [simulation/klipper/, simulation/e2e/, docs/interfaces/ICD-03-motion-commands.md, lanes/fw/findings/T-0263.md]
-claimed_by:
+claimed_by: R-20261213-1805-worker-T-0263
 ---
 
 ## Goal
