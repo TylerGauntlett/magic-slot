@@ -47,6 +47,7 @@ import numpy as np
 
 import real_eval
 import recog
+import synth
 
 UA = "magic-slot-recognition-index/0.1 (https://github.com/TylerGauntlett/magic-slot; task T-0074)"
 PAUSE = 0.1                     # seconds between image files on one connection (the smoke run at 0.05 reached 16 files a second per connection)
@@ -266,6 +267,80 @@ def cmd_memory(a):
     print("## Memory to load, time to search\n")
     print(f"Index from {a.built_by or 'this run'}; measured by {url or 'a local run'} · commit `{os.environ.get('GITHUB_SHA', 'unknown')[:10]}`.\n")
     print(probe_table(a.index, tag)[0])
+
+
+# ---------------------------------------------------------------- station-time: one card at the station, full index
+
+def station_frame(master, rng):
+    """(photo, empty, nominal) as the station's camera takes them: `synth.station_photo` drawn in a portrait frame the
+    shape of the field (84.3 x 150.0 mm at ICD-06 section 1's 30.7 px/mm), turned so the card's long side runs along
+    the sensor's, and enlarged to 4608 x 2592 px. Enlarging adds no detail; it gives the code the pixels it must move."""
+    W, H = 2592, 4608                                       # the sensor, portrait
+    f = W / (84.348 * synth.PX_PER_MM)                      # synth's px/mm -> the station's (2.0)
+    photo, empty, nominal = synth.station_photo(master, rng, frame=(int(round(H / f)), int(round(W / f))))
+    out = []
+    for img in (photo, empty):
+        img = cv2.resize(img, (W, H), interpolation=cv2.INTER_LINEAR)
+        out.append(np.ascontiguousarray(np.rot90(img)))     # landscape 4608 x 2592
+    h0 = photo.shape[0]
+    nominal = recog._portrait([[y * H / h0, (photo.shape[1] - x) * W / photo.shape[1]] for x, y in nominal])
+    return out[0], out[1], nominal
+
+
+def cmd_station_time(a):
+    """Time per card at the station (ICD-06 section 1a's way of finding the card) against the full index: stand-in
+    cards are added to the stored index so that each one is found, read and decided as a real card would be."""
+    url = run_url()
+    tag = f"[verified: {url or 'local run'}, {time.strftime('%Y-%m-%d', time.gmtime())}]"
+    index = recog.Index.load(a.index)
+    full = len(index.records)
+    recs, specs = synth.make_collection(a.photos, seed=37)
+    masters = {r["id"]: synth.render(**specs[r["id"]]) for r in recs}
+    index = recog.Index(index.records + [recog.record_from_scryfall(r) for r in recs],
+                        np.concatenate([index.hashes, np.array([recog.hash_card(synth.reference_image(masters[r["id"]]))
+                                                                 for r in recs], np.uint8)]))
+    rng = np.random.default_rng(37)
+    px = 2592 / 84.348
+    shots = [station_frame(masters[recs[i]["id"]], rng) for i in range(3)]
+    t = time.perf_counter()
+    cal = recog.calibrate(shots[0][1], [s[0] for s in shots], px)
+    t_cal = time.perf_counter() - t
+    err = float(np.abs(cal.place + np.array(cal.window[:2], np.float32) - shots[0][2]).max()) / px
+    rows = {"station": [], "today": []}
+    conf = {"station": 0, "today": 0}
+    wrong = {"station": 0, "today": 0}
+    for r in recs:
+        photo, _, _ = station_frame(masters[r["id"]], rng)
+        for how, st in (("station", cal), ("today", None)):
+            res = index.identify(photo, station=st)
+            tm = dict(res.timings)
+            t = time.perf_counter()
+            if res.timings.get("ocr", 0) < 1e-3 and how == "station":      # OCR not run (no close match): time it anyway
+                recog.ocr_collector_line(recog.warp(cal.crop(photo), cal.place, scale=3))
+                tm["ocr"] = time.perf_counter() - t
+            rows[how].append(tm)
+            conf[how] += bool(res.confident)
+            wrong[how] += bool(res.confident) and res.card_id != r["id"]
+    print("## Time per card at the station, full index (T-0237)\n")
+    print(f"Index: the stored one ({full:,} rows) plus {len(recs)} stand-in cards; measured by {url or 'a local run'} · "
+          f"commit `{os.environ.get('GITHUB_SHA', 'unknown')[:10]}`, on a {platform.machine()} "
+          f"{'GitHub-hosted runner' if os.environ.get('GITHUB_RUN_ID') else 'machine'} ({os.cpu_count()} CPUs), "
+          "**not a Raspberry Pi**. Pictures: `synth.station_photo` enlarged to the sensor's 4608 x 2592 px "
+          f"(30.7 px/mm). Calibration from one empty picture and three with a card: {t_cal:.2f} s; its place is "
+          f"{err:.2f} mm from the drawn one at the worst corner.\n")
+    print("| Way of finding the card | Find (crop, outlines) | Hash search | OCR | **Total, mean** | Slowest | Confident | Confident and wrong | Tag |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for how, label in (("station", "ICD-06 section 1a: 25 places + the empty station (`station=`)"),
+                       ("today", "`locate` on the whole picture (no calibration)")):
+        ts = rows[how]
+        tot = [sum(x.values()) for x in ts]
+        m = {k: float(np.mean([x.get(k, 0.0) for x in ts])) for k in ("locate", "hash", "ocr")}
+        print(f"| {label} | {m['locate']:.2f} s | {m['hash']:.2f} s | {m['ocr']:.2f} s | **{np.mean(tot):.2f} s** | "
+              f"{max(tot):.2f} s | {conf[how]} of {len(ts)} | {wrong[how]} | {tag} |")
+    print("\nBudget: TH-R4, recognition 3 s mean and 6 s slowest on the Pi 4, 5 s of the 18 s a filed card takes "
+          "(`lanes/qa/thresholds.md`). A Pi 4 is several times slower than this runner `[assumed]`: B-001 B5 measures it.")
+    if a.summary:
+        pathlib.Path(a.summary).write_text(json.dumps({k: [sum(x.values()) for x in v] for k, v in rows.items()}))
 
 
 # ---------------------------------------------------------------- report
@@ -579,6 +654,8 @@ def main():
     r = sub.add_parser("report"); r.add_argument("--data", required=True); r.add_argument("--photos", type=int, default=0); r.add_argument("--summary", default=""); r.set_defaults(fn=cmd_report)
     q = sub.add_parser("probe"); q.add_argument("--index", required=True); q.set_defaults(fn=cmd_probe)
     y = sub.add_parser("memory"); y.add_argument("--index", required=True); y.add_argument("--built-by", default=""); y.set_defaults(fn=cmd_memory)
+    st = sub.add_parser("station-time"); st.add_argument("--index", required=True); st.add_argument("--photos", type=int, default=20)
+    st.add_argument("--summary", default=""); st.set_defaults(fn=cmd_station_time)
     v = sub.add_parser("verify"); v.add_argument("--index", required=True); v.add_argument("--manifest", required=True); v.set_defaults(fn=cmd_verify)
     c = sub.add_parser("score"); c.add_argument("--index", required=True); c.add_argument("--manifest", default="")
     c.add_argument("--photos", type=int, default=1500); c.add_argument("--need", type=int, default=1500)

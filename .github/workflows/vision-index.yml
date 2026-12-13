@@ -11,7 +11,8 @@ name: vision index
 #     index-20261204 (ICD-06 section 5, T-0108, T-0209). Nothing here starts another unless a rebuild is chosen
 #     by name (T-0185). What a run does is the `action` input:
 #       measure        (default; also every pull request) fetch the newest index-* release, check it against its
-#                      manifest's sha256, measure memory and search. No request to Scryfall at all
+#                      manifest's sha256, measure memory and search, and time a card at the station (ICD-06
+#                      section 1a, T-0237: stand-in cards added to the full index). No request to Scryfall at all
 #       score          the same release, plus PHOTOS test photos (default 1,500): one "large" JPG per photo and one
 #                      copy of Default Cards for the addresses. Reports TH-R1a and TH-R1b's CI marks; no index pass
 #       rebuild-smoke  hash a SMOKE_FACES sample (3,000 images) and score photos against it. Never published
@@ -102,6 +103,13 @@ jobs:
           python3 full_index.py memory --index "$DATA/index.npz" --built-by "$BUILT_BY" | tee "$RUNNER_TEMP/memory.md"
           cat "$RUNNER_TEMP/memory.md" >> "$GITHUB_STEP_SUMMARY"
           cat "$DATA/index.json" 2>/dev/null || cat "$DATA/build.json"
+      - name: Time a card at the station against the full index (ICD-06 section 1a, T-0237)
+        if: steps.rel.outcome == 'success' || steps.dl.outcome == 'success'
+        working-directory: software/recognition
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q tesseract-ocr
+          python3 full_index.py station-time --index "$DATA/index.npz" --photos 40 | tee "$RUNNER_TEMP/station-time.md"
+          cat "$RUNNER_TEMP/station-time.md" >> "$GITHUB_STEP_SUMMARY"
   score:
     name: score test photos against the stored index (no index pass)
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'score'

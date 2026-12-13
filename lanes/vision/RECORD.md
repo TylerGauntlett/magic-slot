@@ -73,7 +73,7 @@ Seen from the end of the card (across its short side; heights are Z in the bin's
 | Price | $32.95, in stock | [verified: https://www.sparkfun.com/raspberry-pi-camera-module-3.html, 2026-12-04] (`release/bom/bom.csv`) |
 | Lens to card face | 112.8 mm (110.8 to 113.7 once level 1's height is calibrated); the lens focuses from 100 mm | [derived] ADR-0013 Amendment 1; ICD-06 section 1 |
 | Clear depth below the card | 125 mm, all of it inside the column | [derived] ADR-0013 Amendment 1 |
-| What the camera sees at the card | 146.6 × 84.1 mm, about 30.7 pixels per mm; of that the card and a window 5.1 mm (sides) and 5.9 mm (ends) round it are used | [derived] ADR-0013 Amendment 1; `lanes/vision/station_geometry.py` |
+| What the camera sees at the card | 150.0 × 84.3 mm, about 30.7 pixels per mm (square pixels; corrected from 146.6 × 84.1 by T-0237); of that the card and a window 5.1 mm (sides) and 5.9 mm (ends) round it are used | [derived] ADR-0013 Amendment 1; `lanes/vision/station_geometry.py` |
 | Where the card may be | Within 1.45 mm of centre each way (the pocket's wall hides an edge beyond 2.6 mm across, 3.4 mm along); within ±0.5 mm of the same height every time, of ±2.5 mm allowed | [derived from assumed] ADR-0013 Amendment 1, ICD-01 section 4; the ±2.5 mm rests on an [assumed] blur limit |
 | Focus | Set once per machine at setup and stored; never hunted per picture | [verified: https://www.raspberrypi.com/documentation/accessories/camera-software.html, 2026-12-01] for how it is set; the value (about 8.9) is [derived] |
 | Lights | Two 75 mm pieces of 5 V white LED strip (S-004: 4000 K, colour rendering above 90), along the card's long edges, 29.9 mm either side of the lens, 110.8 mm below the card, inside bay 1; 1.2 W. Over each a diffuser and a polarising film; over the lens a polariser turned 90° to them | positions [derived] ADR-0013 Amendment 1 and the drawn seats (finding T-0061); length and evenness (darkest corner 0.73 of the brightest) [derived from assumed] `station_geometry.py`; strip $12.98 for a 5 m roll [verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04] (`release/bom/bom.csv`); the films have no parts row yet |
@@ -99,7 +99,7 @@ the card in the picture, and how the lights fit under one pocket. **Still open:*
 | Open | State | Where it is decided |
 | --- | --- | --- |
 | Whether crossed polarisers remove the glare, what exposure they need, and how foil cards look | `[assumed]` to work; no source was looked up and no picture taken | B-001 part A (A5, A8, A11) |
-| The software that finds the card from its calibrated place and the empty-station picture | Measured on drawn stand-ins only; not in the recognition code | Proposed task in finding T-0208 |
+| The software that finds the card from its calibrated place and the empty-station picture | In the recognition code (`recog.StationCalibration`, `recog.calibrate`, `identify(..., station=)`; ICD-06 section 1a's record), measured on drawn stand-ins only. The service does not yet take, store or pass the calibration | T-0237; the service's side is `app`'s (proposed in finding T-0237) |
 | The station drawn in the bin, and the two films as parts | The bench stand is drawn (T-0061); the bin's station is T-0217 (`cad`); the films have no parts row (`bom`, proposed) | T-0217; finding T-0208 |
 | How the lights are wired | Cut strip needs clip-on leads (S-030, two at $1.29) or solder | ICD-02 (`elec`) |
 
