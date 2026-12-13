@@ -3,13 +3,13 @@ id: T-0246
 title: Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere
 lane: mech
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, docs/decisions/ADR-0027-wall-grows-by-columns.md, lanes/mech/section_check.py, lanes/mech/RECORD.md, lanes/mech/findings/T-0246.md]
-claimed_by:
+claimed_by: R-20261213-0748-worker-T-0246
 ---
 
 ## Goal
