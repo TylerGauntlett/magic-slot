@@ -464,7 +464,8 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   (`missing`). Then an `exact` reading on a `name_only` card settles it, **only when every other complete match that
   gives that reading another card costs at least one step of the stack's order more, or is impossible**: a rank score
   alone, which wrong best guesses invert, never decides a settle, and two cards nothing tells apart both stay in
-  `review_queue`. A re-verify that stops before its floor settles nothing. A reading that took a card from another
+  `review_queue`. A re-verify that stops before its floor does no floor match; the card in flight when it stopped is still
+  settled card by card after `jam_cleared` or a restart, and can be settled wrongly (review of T-0280; T-0291). A reading that took a card from another
   suspect pocket, or made a new card, keeps it.
 
 ### 3.5 Checkout and return

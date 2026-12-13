@@ -373,8 +373,11 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
    it: two `name_only` cards of one name, each filed with the other's printing first, look exactly like two filed
    right. In the pocket the stack's order tells them apart; two lost cards with the same candidates have no place to
    compare, so neither is settled and both stay in the review queue, right by their candidates.
-5. **A re-verify that stops before its floor** (a jam, a fault, a power cut) settles nothing: its cards stay placed
-   card by card, `name_only` ones in the review queue, and the next re-verify of the pocket reads only what is left.
+5. **A re-verify that stops before its floor** (a jam, a fault, a power cut) does no floor match: the cards already
+   read stay placed card by card, `name_only` ones in the review queue, and the next re-verify of the pocket reads
+   only what is left. **The card in flight when it stopped is the exception, and it can be settled wrongly** (review
+   of T-0280): `reverify`'s `finally` clears the readings, and after `jam_cleared` or a restart from the journal that
+   card is logged through `_log_found`, card by card, as T-0241's code did. T-0291 closes it.
 
 Tests: `test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole` (the mechanism in one pocket; fails on
 T-0241's code with a wrong settle), `test_the_stacks_order_decides_between_two_name_only_cards_whose_best_guesses_are_each_others`,
@@ -610,7 +613,7 @@ its run R-20261213-0720; the "before T-0193" rows from the T-0193 run with `main
 - **Matching at the floor (T-0280, section 6) settles about two cards a run fewer** (70.70 against 72.65 at 0 %), the
   same at every rate now: a re-verify that stops before its floor (about one a run in this soak, a jam or a fault)
   settles nothing, and in about 0.4 a run nothing but the ranks tells two cards apart [measured: T-0280 run, 5 seeds at
-  0 %, counting stopped re-verifies and undecided settles]. Each is a card left in the review queue, never a wrong one.
+  0 %, counting stopped re-verifies and undecided settles]. Each is a card left in the review queue; the one card in flight at the stop can be a wrong one (section 6 item 5).
   Every other column is unchanged to the digit.
 
 **A wrong best guess that is a printing in the wall (T-0241, T-0280).** In the third table the other printing
@@ -631,7 +634,9 @@ of the physical card that catalog card was made for (`record_creation` reads it 
 | *T-0241's code:* 50% | 304.25 | 148.20 | 3.90 | 4.25 | 0.30 | 5.95 | 72.55 | 1.15 | 0.15 | 1.30 |
 | *T-0241's code:* 100% | 304.45 | 296.95 | 4.10 | 4.45 | 0.30 | 5.95 | 71.70 | 3.15 | 0.15 | 1.85 |
 
-- **No settle is wrong any more, at any rate.** On T-0241's code 1.15 settles a run were wrong at 50 % and 3.15 at
+- **No settle is wrong on these 20 seeds, at any rate; over seeds 0 to 39 at 50 % one is** (seed 38: 0.03 a run
+  `[reviewer's measurement, review of T-0280, with this file's own counter]`): a re-verify stopped by a jam settles
+  its card in flight card by card (section 6 item 5, T-0291). On T-0241's code 1.15 settles a run were wrong at 50 % and 3.15 at
   100 %: silent, since a settled card leaves the review queue. (This section said "nothing is settled wrongly" until
   T-0280; it was false, as T-0241's review measured.) The first cause was the card-by-card order (section 6, "Matched
   as a whole at the floor"): matched as a whole by score alone it fell to 0.95 at 50 %. The rest were cases the ranks
