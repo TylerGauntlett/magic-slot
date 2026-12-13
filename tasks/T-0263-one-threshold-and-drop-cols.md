@@ -3,7 +3,7 @@ id: T-0263
 title: Give _GOTO one threshold for the travel rule and the overshoot, and drop _CC.cols with its replay rewrite
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0224, T-0245]
@@ -25,9 +25,9 @@ The firmware and the twin decide "is this a track move" the same way, and a vari
 
 ## Acceptance criteria
 
-- [ ] One threshold decides both `ruled` and `over` in `_GOTO`, the same as the twin's test; a macro test at a target 0.0005 mm to the left with a card held shows the reach drawn back before the track moves.
-- [ ] `_CC.cols` and its rewrite in `replay.py` are gone; `_SIM_RESTART` zeroes `wall_travel`; `sim e2e` passes at two, three and four columns with `KNOWN` empty.
-- [ ] `pytest simulation/twin simulation/e2e` pass; `python3 simulation/e2e/coverage.py` leaves no diff; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] One threshold decides both `ruled` and `over` in `_GOTO`, the same as the twin's test; a macro test at a target 0.0005 mm to the left with a card held shows the reach drawn back before the track moves.
+- [x] `_CC.cols` and its rewrite in `replay.py` are gone; `_SIM_RESTART` zeroes `wall_travel`; `sim e2e` passes at two, three and four columns with `KNOWN` empty.
+- [x] `pytest simulation/twin simulation/e2e` pass; `python3 simulation/e2e/coverage.py` leaves no diff; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
