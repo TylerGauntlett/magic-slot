@@ -57,7 +57,7 @@ Already yours:
 | Kitchen scale reading to 1 g, ruler, phone camera, a desk lamp | |
 | A thermometer that reads a surface: a multimeter's thermocouple if yours has one, or a kitchen probe thermometer | Step 35. Not bought: the order page lists it under what you already own (T-0231) `[assumed owned]`. Note the room's temperature with the same thermometer |
 | A 1 litre bottle of water and a loop of string | Step 36's pull test (1 kg is about 10 N) |
-| An M5 × 0.8 tap with a tap wrench | The head's two M5 ports are printed undersize (4.2 mm) and cut with the tap before the cup and fitting go in (finding T-0060). **No register row yet**: `bom` T-0205 prices it |
+| An M5 × 0.8 tap with a tap wrench | The head's two M5 ports are printed undersize (4.2 mm) and cut with the tap before the cup and fitting go in (finding T-0060). The tap is register row **S-075** (Drill America T/AT5X.8, a tool, `bench only`); the wrench is not bought: the assembly guide's tools already include a tap wrench for its M2 tap `[assumed: one small wrench takes M2 to M5]` |
 | 120 unsleeved bulk cards you do not care about: at least 20 visibly curled, 20 new from a pack, 20 well played | Non-foil; note it if any are foil |
 
 Printed (PLA, on the A1). The head and posts are drawn (T-0060: `cad/parts/pick_head.py`, `pick_head_plunger.py`,
@@ -353,16 +353,19 @@ by side, slides by hand between two stops, and takes snap-in spacers that shift 
 and 2.5 mm (P-009; the second pocket carries the lead-in from T-0057); motor mount, nut mount, top bush, a stop for
 the home switch at the top of the column, and a base (P-010). For steps 23 to 25, 31 and 32: one printed tray in its
 bay with runners, lip, magnet pair (two 6 × 3 mm N48 disc magnets, from the S-041 pack) and seated switch (an S-015)
-pressed by the tray's nose, an **M2 × 8** cup-point grub screw (ISO 4029; was M2 × 6, finding T-0228; **no register
-row yet**, named for `bom` by T-0234) (`cad/parts/bin_tray.py`, `bin_shell_io.py`). A 0.15 mm feeler blade for step 31
+pressed by the tray's nose, an **M2 × 8** cup-point grub screw (ISO 4029; was M2 × 6, finding T-0228; register row
+**F-010**, a pack of 100 of which the machine uses 3) (`cad/parts/bin_tray.py`, `bin_shell_io.py`). A 0.15 mm
+feeler blade for step 31
 (not bought; the assembly guide's tool list names 0.25, 0.9 and 1.0 mm, finding T-0234 asks for 0.15 to be added).
 
 For steps 43 and 44 (the cover loop, ICD-02 section 6): the machine's **eight cover reeds**, Littelfuse
-59010-1-T-02-F (chosen by T-0178, **no register row yet**: `bom` adds it), each with its 300 mm leads; **eight
+59010-1-T-02-F (chosen by T-0178; register row **S-042**, ten bought, eight in the MVP), each with its 300 mm leads; **eight
 magnets from the S-041 pack**, the covers' own sensing magnets, used loose; the **four S-051 contact pairs** (the
-machine's own, N + 1 for three columns); about 2 m of any thin hook-up wire for the bench (the loop's 28 AWG wire has
-no register row yet; its resistance at the machine's lengths is computed, not measured here); the 120 bulk cards as
-spacers.
+machine's own, N + 1 for three columns, none spare: step 44 says how they are joined so they still go in); about
+2 m of thin hook-up wire for the bench: the loop's own 28 AWG wire **S-077** (a 27 m spool `[verified: register
+S-077]`; the machine uses about 12.9 m `[derived: ICD-02 section 6]`) or any you own (its resistance at the
+machine's lengths is computed, not measured here); solder and insulating tape for step 44's bench joints (the machine's heat-shrink S-080 is not
+used here: those joints are cut off); the 120 bulk cards as spacers.
 
 Also: the Pi running Klipper with the sensor on its I2C pins as in stage 1; calipers reading 0.01 mm (S-034 or your
 own); about 1.5 kg of anything that can be strapped to the carriage; ten sheets of ordinary printer paper (a 1.0 mm
@@ -454,6 +457,9 @@ Restart. Press the lever all the way and let it go, at about one press a second,
 hand; type `PRESSES` after each round. Each round should add exactly 100 to both counts: write down any round that
 does not, and by how much. 1,000 presses take about 20 minutes. If the counts slip, ADR-0019's fix is a 3.3 kΩ
 resistor from 3.3 V to the input (1 mA): fit one at the header and run the ten rounds again.
+ADR-0019 decision 9 put this count in stage 1. It sits here because stage 1 never powers the board, and the count is
+only worth having at the board's own pull-up current (finding T-0277, judgment call). It needs nothing from stage 2
+but the flashed board, so it can run as soon as J to L are done, before the lift is built.
 
 ## Stage 2: steps
 
@@ -631,7 +637,8 @@ release distance is not published, so these two steps measure what the design re
 50 mm from any magnet but its own while you work, the contacts' included `[assumed: ICD-02 section 6 keeps 10 mm]`.
 
 43. **Where each reed closes and opens** (TH-V2 (a) to (c)). Tape one reed flat on the table, its leads to the meter
-    on continuity. Mark its body 4.5 mm from the middle toward one end: the covers carry their magnet over that point.
+    on continuity. Mark its body 4.5 mm from the middle toward one end: the covers carry their magnet over that point
+    `[derived: ICD-02 section 6, "Sensing magnet", from lanes/elec/scripts/cover_sensor.py; the seats are not drawn yet]`.
     Lay about ten cards either side of the reed so their top is level with the reed's top, and build a stack of cards
     across the three, so the stack lies flat on the reed. One S-041 magnet goes flat on top of the stack, its centre
     over the mark (its axis toward the reed, as in a cover). The gap is the stack's thickness over the reed: measure
@@ -646,10 +653,23 @@ release distance is not published, so these two steps measure what the design re
     `[gcode_button cover]` the line `press_gcode: {action_respond_info("cover open")}` `[assumed: written for this
     page]`. Magnet on a 0.8 mm stack: `QUERY_BUTTON BUTTON=cover` reads `RELEASED`. Lift the magnet straight up and
     away in one movement, ten times: does "cover open" appear in the console within about half a second, by eye?
-44. **The loop through four joints** (TH-V2 (d); ICD-02 section 6's bench row). Solder each S-051 half as ICD-02
-    says: the out leg on pins 1 and 6 joined, the return on pins 3 and 4 joined, 2 and 5 left free. Lay the eight
-    reeds out with short wires in the MVP's ring, left to right: the tower's lid reed joins joint 1's out pins to its
-    return pins; each of the three columns runs its out leg from its left joint through its lid reed and its back
+    (0.5 s is ICD-02 section 6's bench row `[assumed]`.)
+44. **The loop through four joints** (TH-V2 (d); ICD-02 section 6's bench row: under 100 Ω over 20 mates of each
+    joint). The four S-051 pairs and the eight reeds are **the machine's own** (four pairs bought, none spare; ten
+    reeds, two spare `[verified: register S-051, S-042]`), so every joint made here must let them go into the machine
+    afterwards unchanged:
+    - **Contacts.** Solder each S-051 half as ICD-02 says: the out leg on pins 1 and 6 joined, the return on pins 3
+      and 4 joined, 2 and 5 left free. Those two bridges are the machine's and stay. Solder one bench tail of thin
+      wire, about 100 mm, to pin 1 and one to pin 3 of each half. On the machine each tail is unsoldered from its pin
+      and the run's 28 AWG wire soldered on in its place, so the machine's loop has no joint ICD-02 does not count.
+      Keep the iron on a pin no longer than about 3 s each time `[assumed]`: the pins sit in a plastic body.
+    - **Reeds.** Leave every 300 mm lead whole: **do not cut it** to the machine's 60 mm (ICD-02 section 6 cuts each
+      lead to 60 mm when the reed goes into its seat, then splices it under S-080). Join the bench wires only to the
+      last 20 mm of each lead: strip, twist, solder and tape. The machine's cut at 60 mm then takes every bench joint
+      off with the offcut, and the reed goes in as if new. Untinned leads take solder after a clean strip.
+
+    Lay the eight reeds out with their leads and the bench wires in the MVP's ring, left to right: the tower's lid
+    reed joins joint 1's out pins to its return pins; each of the three columns runs its out leg from its left joint through its lid reed and its back
     reed to its right joint, and its return leg straight through; the cap's lid reed joins joint 4's out pins to its
     return pins; break the return leg in column 1 for the two ends that go to the board. Close every reed with its
     magnet on a 0.8 mm stack. (a) Meter on its lowest ohms range across the two ends: the loop's resistance. Then
@@ -704,7 +724,7 @@ release distance is not published, so these two steps measure what the design re
 | — | Setup P (a): `wall_end` lever free and held, ten each; plug pulled | `RELEASED` free and `PRESSED` held, ten times of ten; `PRESSED` with the plug pulled (finding T-0244) | |
 | — | Setup P (b): the ten rounds' `PRESSES` counts; whether the 3.3 kΩ resistor was fitted | every round adds exactly 100 presses and 100 releases (ADR-0019 decision 9, `[assumed]` threshold) | |
 | — | Step 40: rail slot opening at the end and 100 mm in; lip thickness; flat at the lip's edge; cavity across (mm); photo | record only: replaces the `[assumed]` slot 6.0, lip 1.8, edge 0.35 and cavity 11 mm in `lanes/mech/section_check.py` part 11, which `mech` re-runs (contact stress on the lip, the rail's room to move on the roller) | |
-| TH-V2 | Step 43 (a), (b): for each of the eight reeds, the closing gap and the opening gap, three each and once turned over (mm) | every opening gap **≤ 10 mm** (a cover lifted 10 mm is seen); every closing gap ≥ 0.8 mm | |
+| TH-V2 | Step 43 (a), (b): for each of the eight reeds, the closing gap and the opening gap, three each and once turned over (mm) | every opening gap **≤ 10 mm** (a cover lifted 10 mm is seen: the distance is finding T-0178's qa line `[assumed]`; ICD-02 section 6's bench row names only the 0.5 s); every closing gap ≥ 0.8 mm | |
 | TH-V2 | Step 43 (c): each reed at 0.8 mm with its magnet 1 mm off along and across, four ways | closed every time | |
 | TH-V2 | Step 43 (d): "cover open" after a lift, ten times | within about 0.5 s every time | |
 | TH-V2 | Step 44: loop resistance through eight reeds and four mated joints (Ω), highest after 20 mates of each joint; `cover` with each joint parted and each magnet lifted | **under 100 Ω** every reading; `PRESSED` for every part and lift, `RELEASED` when whole | |
