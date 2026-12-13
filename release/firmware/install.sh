@@ -12,7 +12,8 @@
 #     moonraker.conf in ~/printer_data/config, with the board's /dev/serial/by-id name written into the pin file
 #   - two systemd services, klipper and moonraker, enabled and started
 #   - the recognition index (ICD-06 section 5) in ~/card-catalog/index: index.npz and index.json from the release
-#     INDEX_TAG, both checked against versions.env; the one it replaces is kept in ~/card-catalog/index/previous (T-0212)
+#     INDEX_TAG, both checked against versions.env; the one it replaces is kept in ~/card-catalog/index/previous (T-0212);
+#     an installed index newer than INDEX_TAG (the service's "Check for an update") is kept and said (T-0256)
 #   - the guide pages (lanes/docs/RECORD.md decision 4) in ~/card-catalog/guide, from the release GUIDE_TAG, for the
 #     service's help link; while versions.env names no guide release (none is built yet) this step says so and skips
 # Every version comes from versions.env and nothing else. Updates are off: Moonraker's update manager is not
@@ -24,8 +25,9 @@
 # touched. The Card Catalog service (app's, release/software/) is installed by its own script, after this one; it
 # reads the index and the guide pages where this script puts them and does not fetch them again.
 #
-# With no network: before anything is installed, the script changes nothing, says so and exits 2; once Klipper and
-# Moonraker are in place, everything already installed passes "unchanged" and only what must be downloaded is missed.
+# With no network (github.com or pypi.org unreachable): before anything is installed, the script changes nothing, says
+# so and exits 2; once Klipper and Moonraker are in place, everything already installed passes "unchanged" and only
+# what must be downloaded is missed. Interrupted at any point, it loses nothing: run it again (step 6 says how).
 # A pinned file that cannot be downloaded can be copied into ~/card-catalog/incoming/ from another computer (USB
 # stick or scp; any file name is accepted if its SHA256 is the pinned one); then run this again.
 #
@@ -35,6 +37,7 @@
 # Environment (all optional):
 #   CARD_CATALOG_MCU_SERIAL  the board's serial path, if the board is not plugged in or more than one is
 #   CARD_CATALOG_SKIP_APT=1  do not run apt (the packages are already there)
+#   CARD_CATALOG_INDEX=pinned  install INDEX_TAG even over a newer index (which then goes to previous/)
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 
@@ -306,7 +309,7 @@ fi
 # update", or by hand) is kept, and the script says so; CARD_CATALOG_INDEX=pinned installs the pin over it. The index
 # it replaces goes to $IDX/previous (one step back); the older one there is removed, and the script says so.
 # Where the files come from, in order: $IDX/previous (a step back to a pin used before needs no download),
-# $INCOMING (copied in by hand; a file taken from there is removed once installed), the release on GitHub.
+# $INCOMING (copied in by hand; a copy there of a file in place is removed, with a line), the release on GitHub.
 #
 # Interruption (power cut, Ctrl-C) at any point loses nothing. The new folder is built whole beside the old one
 # ($CC/.index.new: the pair, and previous/ as hard links to the pair it replaces), marked ready ($CC/.index.ready),
@@ -314,24 +317,29 @@ fi
 # was marked ready, puts $CC/.index.old back if $IDX is missing, and drops a folder that was never marked ready.
 # CARD_CATALOG_TEST_STOP_AT=<point> kills the script at that point; it exists for test-install.sh and nothing else.
 stop_at() { [ "${CARD_CATALOG_TEST_STOP_AT:-}" != "$1" ] || { say "test: stopping at $1"; kill -KILL $$; }; }
-# finish_swap WHAT DIR NEW OLD READY: settle what an interrupted run left; afterwards only DIR exists of the three.
+# finish_swap WHAT DIR NEW OLD READY: settle what an interrupted run left; afterwards only DIR exists of the four.
+# READY holds the end of the line the interrupted run would have said (where the replaced index went); it is said now.
 finish_swap() {
-  local what="$1" dir="$2" new="$3" old="$4" ready="$5"
-  if [ -f "$ready" ] && [ -d "$new" ]; then
-    if [ -d "$dir" ]; then rm -rf "$old"; mv "$dir" "$old"; fi
-    mv "$new" "$dir"
-    say "$what: finished the swap into $dir that an earlier run did not complete"
+  local what="$1" dir="$2" new="$3" old="$4" ready="$5" note
+  if [ -f "$ready" ]; then
+    note="$(cat "$ready")"
+    if [ -d "$new" ]; then
+      if [ -d "$dir" ]; then rm -rf "$old"; mv "$dir" "$old"; fi
+      mv "$new" "$dir"
+    fi
+    say "$what: finished the swap into $dir that an earlier run did not complete$note"
   fi
   rm -f "$ready"; rm -rf "$new"
   if [ -d "$old" ]; then
     if [ -d "$dir" ]; then rm -rf "$old"; else mv "$old" "$dir"; say "$what: put $dir back from $old, where an earlier run left it"; fi
   fi
 }
-# swap_in WHAT DIR NEW OLD READY: NEW is complete; make it DIR.
+# swap_in WHAT DIR NEW OLD READY NOTE: NEW is complete; make it DIR.
 swap_in() {
-  local what="$1" dir="$2" new="$3" old="$4" ready="$5"
+  local what="$1" dir="$2" new="$3" old="$4" ready="$5" note="$6"
   sync
-  : > "$ready"
+  printf '%s' "$note" > "$ready"
+  sync
   stop_at "$what-ready"
   rm -rf "$old"
   [ ! -d "$dir" ] || mv "$dir" "$old"
@@ -350,7 +358,6 @@ cleanup() {
 trap cleanup EXIT
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 declare -A INCOMING_SHA=()  # each file in $INCOMING hashed at most once a run
-taken=()                    # files from $INCOMING used by the step in hand, removed once it is installed
 # fetch_pinned NAME URL SHA256 DEST: put the file whose SHA256 is SHA256 at DEST, from $INCOMING or URL. Returns 1 if
 # neither has it (no network, or nothing matching copied in); dies on a download whose checksum is wrong.
 fetch_pinned() {
@@ -358,7 +365,7 @@ fetch_pinned() {
   for f in "$INCOMING"/*; do
     [ -f "$f" ] || continue
     [ -n "${INCOMING_SHA["$f"]:-}" ] || INCOMING_SHA["$f"]="$(sha "$f")"
-    if [ "${INCOMING_SHA["$f"]}" = "$want" ]; then cp "$f" "$dest"; say "$name: taken from $f"; got_from+=("$INCOMING"); taken+=("$f"); return 0; fi
+    if [ "${INCOMING_SHA["$f"]}" = "$want" ]; then cp "$f" "$dest"; say "$name: taken from $f"; got_from+=("$INCOMING"); return 0; fi
   done
   [ "$github" = 1 ] || return 1
   if ! curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --connect-timeout 15 --max-time 600 -o "$dest" "$url"; then
@@ -368,10 +375,13 @@ fetch_pinned() {
   [ "$got" = "$want" ] || { rm -f "$dest"; die "$name from $url has SHA256 $got, versions.env pins $want; nothing was replaced"; }
   got_from+=("release")
 }
-drop_taken() {  # remove the $INCOMING files the step just installed
+drop_installed() {  # drop_installed SHA256...: remove the $INCOMING copies of files now installed (said, one line each)
   local f
-  for f in "${taken[@]}"; do [ ! -f "$f" ] || { rm -f "$f"; say "removed $f (installed)"; }; done
-  taken=()
+  for f in "$INCOMING"/*; do
+    [ -f "$f" ] || continue
+    [ -n "${INCOMING_SHA["$f"]:-}" ] || INCOMING_SHA["$f"]="$(sha "$f")"
+    case " $* " in *" ${INCOMING_SHA["$f"]} "*) rm -f "$f"; say "removed $f (a copy of a file now installed)";; esac
+  done
 }
 link() { ln -f "$1" "$2" 2> /dev/null || cp -p "$1" "$2"; }
 mkdir -p "$INCOMING"
@@ -442,7 +452,7 @@ else
       esac
     fi
     if [ -z "$from" ]; then
-      rm -rf "$new"; taken=()
+      rm -rf "$new"
       missed+=("index: $INDEX_TAG is not on this Pi$( [ "$cur_state" = none ] || echo "; the index already here was left in place" ). Either run this again with the network, or download index.npz and index.json from https://github.com/TylerGauntlett/magic-slot/releases/tag/$INDEX_TAG on another computer, copy both into $INCOMING/ and run this again. Until then the machine cannot identify cards.")
     else
       # index.json is pinned by its own hash; these say the pin pair belongs together and to this software.
@@ -470,9 +480,8 @@ else
         case "${e##*/}" in index.npz|index.json|previous|'*'|'.[!.]*') ;; *) cp -al "$e" "$new/" 2> /dev/null || cp -a "$e" "$new/";; esac
       done
       stop_at index-built
-      swap_in index "$IDX" "$new" "$CC/.index.old" "$CC/.index.ready"
+      swap_in index "$IDX" "$new" "$CC/.index.old" "$CC/.index.ready" "$gone"
       say "index: installed $INDEX_TAG ($printings printings) into $IDX, from $from$gone"
-      drop_taken
     fi
   fi
 fi
@@ -503,14 +512,15 @@ else
     [ -f "$new/index.html" ] || die "$GUIDE_ASSET of $GUIDE_TAG has no index.html at its top level"
     chmod -R u=rwX,go=rX "$new"
     printf '%s %s\n' "$GUIDE_TAG" "$GUIDE_SHA256" > "$new/.release"
-    swap_in "guide pages" "$GUIDE" "$new" "$CC/.guide.old" "$CC/.guide.ready"
+    swap_in "guide pages" "$GUIDE" "$new" "$CC/.guide.old" "$CC/.guide.ready" ""
     say "guide pages: installed $GUIDE_TAG into $GUIDE ($(find "$GUIDE" -name '*.html' | wc -l) pages)"
-    drop_taken
   else
-    rm -rf "$new"; taken=()
+    rm -rf "$new"
     missed+=("guide pages: $GUIDE_TAG is not on this Pi. Run this again with the network, or download $GUIDE_ASSET from https://github.com/TylerGauntlett/magic-slot/releases/tag/$GUIDE_TAG, copy it into $INCOMING/ and run this again. Until then the help link has no pages to open.")
   fi
 fi
+! index_ok "$IDX" || drop_installed "$INDEX_SHA256" "$INDEX_JSON_SHA256"
+[ ! -f "$GUIDE/.release" ] || [ "$(cat "$GUIDE/.release")" != "${GUIDE_TAG:-} ${GUIDE_SHA256:-}" ] || drop_installed "$GUIDE_SHA256"
 left=()
 for f in "$INCOMING"/*; do [ ! -f "$f" ] || left+=("${f##*/}"); done
 [ "${#left[@]}" -eq 0 ] || say "$INCOMING holds ${#left[@]} file(s) this run did not use (no pinned file needed has their SHA256): ${left[*]}"
