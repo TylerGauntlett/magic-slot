@@ -3,13 +3,13 @@ id: T-0249
 title: Re-run the home over-travel budget with mech's 0.37 mm relief, restate ICD-03's speed ceiling, and hold the driver currents to ICD-02
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/fw/home_overtravel.py, docs/interfaces/ICD-03-motion.md, simulation/klipper/driver_currents.py, simulation/klipper/test_macros.py, lanes/fw/findings/T-0249.md]
-claimed_by:
+claimed_by: R-20261213-0753-worker-T-0249
 ---
 
 ## Goal
