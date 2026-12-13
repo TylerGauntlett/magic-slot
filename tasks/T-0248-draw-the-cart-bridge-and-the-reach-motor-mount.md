@@ -3,7 +3,7 @@ id: T-0248
 title: Draw the cart bridge and the reach motor mount from ADR-0016 Amendment 3 C7, and check the lift against the cart at the lowest pick
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0246, T-0190]

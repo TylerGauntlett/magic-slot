@@ -40,3 +40,7 @@ Two merges left mech work: T-0255 (#329, the Z home ride and the wall-end leaf) 
 ## Out of scope
 
 - The 2 kg sentences and the tower standing low (T-0247); drawing the leaf (T-0254)
+
+## Amended by the synthesizer (R-20261213-1623-synth, 2026-12-13)
+
+Review of T-0248: ICD-01 lines 203, 231 and 304 give the head's overhang as 62.7 mm; as drawn it is 64.2 (`lanes/cad/findings/T-0248.md`). Correct them with the lid row.

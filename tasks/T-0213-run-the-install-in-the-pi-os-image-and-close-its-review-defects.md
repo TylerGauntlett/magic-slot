@@ -46,3 +46,12 @@ claimed_by:
 ## Amended by R-20261211-0624-synth (2026-12-11)
 
 - T-0225's order-point run (48686220295) had `fw-pi-install` red (run 48686348883): section 1 of `release/firmware/test-install.sh` reads `klippy_connected` once, 0.66 s after Moonraker started. Two of the last three runs failed this way, and OP-10 reads not met from the race alone. Wait for `klippy_connected` (with a limit) in section 1, then show three green dispatches in a row.
+
+## Amended by the synthesizer (R-20261213-1623-synth, 2026-12-13)
+
+Review of T-0256 (`sync/runs/R-20261213-1623-synth.md`) adds:
+
+- [ ] `install.sh` near line 368: on the `incoming/` route the hash is taken of the source, never of the copy, inside an `elif … &&` where `set -e` is off; a failed `cp` (disk full) installs a truncated `index.npz`, prints "installed" and exits 0 (reproduced). Hash the copy.
+- [ ] Near line 341: the ready marker is written in place; a kill between create and write loses the "where it went" line. Write to a temporary file and rename.
+- [ ] Near line 97: clones present, venvs missing and pypi.org down ends in a raw pip error, not exit 2.
+- [ ] A kill-point test for the guide swap; `t0212_accepts` no longer depends on SIGPIPE timing.

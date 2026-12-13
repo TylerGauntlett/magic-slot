@@ -38,3 +38,14 @@ T-0246 (#324) merged with all six criteria met. Its review left four points in C
 ## Out of scope
 
 - Drawing any of it (T-0248); the screws' register rows (T-0285)
+
+## Amended by the synthesizer (R-20261213-1623-synth, 2026-12-13)
+
+Review of T-0248 (cad drew C7; `lanes/cad/findings/T-0248.md`, `sync/runs/R-20261213-1623-synth.md`) adds these to this task:
+
+- [ ] **The bought cart plate's thickness.** `demo/components.json`:177 says 3 mm `[verified]`; cad draws and the bridge's ledge and tongue grip 6 mm `[assumed]`. Look it up, state it once, and say what the grip needs if it is 3 mm (cad redraws in a task this finding proposes).
+- [ ] The rib is notched 7 mm over the front motor screws (x −43.65 to −36.65), so at the shelf's root the rib is only the 6 mm shelf: C7's 4.8 / 7.1 MPa rows are recomputed for the part as drawn, or the notch is refused.
+- [ ] The mast is held by two M5 × 20 into T-nuts in its front slot, not one M5 into its end bore: C7 says which, with a row.
+- [ ] A row guards the nut slots' position in `beam_root.py` (moving them 30 mm passed every check) and says whether a key reaches the two M5 heads on the web's front (z −42, −57).
+- [ ] `BACKSTOP` is 0.3 in `mast_cap.py` and 0.2 at `section_check.py`:1653: one value.
+- [ ] The wheel axle screws' heads under the bins and the set screw 2 mm above the shaft's flat (both reported by T-0248, not drawn): a row each or a proposed task.
