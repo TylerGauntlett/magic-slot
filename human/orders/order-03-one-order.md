@@ -7,7 +7,7 @@
 ## Where it stands
 
 - **The order point is not reached** (ADR-0023: gate G3; `human/REVIEW.md` section 3 names the unmet lines). Until then agents change, add and drop lines as the design moves, and each change is shown to Tyler as a change to this list, never as a request.
-- **Prices were read between 2026-12-04 and 2026-12-11**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-03**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
+- **Prices were read between 2026-12-04 and 2026-12-13**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-03**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
 - **3 decided machine lines have no read price yet** ("Not priced yet", below): every total here is a floor. OP-8 of ADR-0023 is not met until they have rows.
 - Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).
 
@@ -208,7 +208,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg cardboard …](https://www.usplastic.com/catalog/item.aspx?itemid=151741) | 86929 (PolyTerra Fossil Gray, 1.75 mm) | 1 | $21.94 | $21.94 | 2026-12-11 | machine | ⚑ B-001 | one 1 kg spool for at most about 300 g printed (687 cm3 solid at fill 0.35 [assumed]; 851 g if solid): the rest is the spare | — |
+| S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg cardboard …](https://www.usplastic.com/catalog/item.aspx?itemid=151741) | 86929 (PolyTerra Fossil Gray, 1.75 mm) | 1 | $21.94 | $21.94 | 2026-12-13 | machine | ⚑ B-001 | one 1 kg spool for at most about 300 g printed (687 cm3 solid at fill 0.35 [assumed]; 851 g if solid): the rest is the spare | — |
 
 ### Pololu — $21.65, 2 lines
 
@@ -295,7 +295,7 @@ Every bought ID the two bench pages cite is in it, is already yours, or is named
 
 ## Re-read before ordering
 
-Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-11).
+Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-13).
 
 **Read by a session only** (37 lines, $515.30): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
 
@@ -311,7 +311,7 @@ Re-read for stock or lead time whatever its date:
 - **S-005**: Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-002 to F-016, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076)
 - **S-007**: about 2 weeks' lead time
 - **S-020**: 'In stock, 4 units' on 2026-12-10 after 'On Demand' on 2026-12-05: stock moves
-- **S-023**: end-of-life ('Last Chance'); cut by hand (T-0205): if OpenBuilds' cut-to-order price can be read by then, buying the five pieces cut is the swap
+- **S-023**: end-of-life ('Last Chance'); cut by hand (T-0205, restated by T-0266): OpenBuilds cuts to order with no fee printed, but sells each piece as the next standard length up at a price no reader could get on 2026-12-13; if its rail prices can be read by then, five standard lengths cut to 543, 543, 236, 216 and 216 mm are the swap
 - **S-024**: 'Unavailable' on four reads; the substitute in bom.csv is a plate with wheels, not a kit
 - **S-034**: the page showed both 'In stock' and 'Backorder'
 - **S-035**: the page showed both 'In stock' and 'Backorder'

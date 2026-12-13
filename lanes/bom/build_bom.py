@@ -46,6 +46,8 @@ READ_ON.update({"S-042": "2026-12-10"})
 READ_ON.update({i: "2026-12-11" for i in ("S-041", "S-077", "S-080")})
 # T-0236 on 2026-12-11: the photo station's matte mid-grey spool (lanes/bom/findings/T-0236.md).
 READ_ON.update({"S-081": "2026-12-11"})
+# T-0266 on 2026-12-13: S-081 re-read through CI (price_urls.txt gained its line); S-002's box contents on the maker's page.
+READ_ON.update({"S-081": "2026-12-13"})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -81,7 +83,7 @@ R = [
  ("S-029", "Raspberry Pi USB-C power supply 5.1 V 3 A, North American plug (C-02, C-05)", 1, "16.00", "SparkFun", "TOL-15448",
   "https://www.sparkfun.com/products/15448", "in stock", "none", "owned", "B-001; B-002", "any official Pi 4 supply"),
  ("S-002", "Raspberry Pi Camera Module 3, standard lens", 1, "32.95", "SparkFun", "SEN-21331",
-  "https://www.sparkfun.com/raspberry-pi-camera-module-3.html", "in stock", "O-003", "yes", "B-001", "same module from another approved reseller"),
+  "https://www.sparkfun.com/raspberry-pi-camera-module-3.html", "in stock; the 200 mm ribbon cable comes with it: the maker's page gives 'Ribbon cable length: 200mm' and speaks of 'the standard cable supplied with the camera' [verified: https://www.raspberrypi.com/products/camera-module-3/, 2026-12-13]; SparkFun's page does not list the box contents (read 2026-12-13)", "O-003", "yes", "B-001", "same module from another approved reseller"),
  ("S-003", "Raspberry Pi Camera Module 3 Wide", 1, "45.05", "SparkFun", "SEN-21332",
   "https://www.sparkfun.com/raspberry-pi-camera-module-3-wide-angle.html", "in stock", "O-003", "yes", "B-001",
   "Adafruit 5658 $38.50 in stock https://www.adafruit.com/product/5658"),
@@ -154,10 +156,10 @@ R = [
   "OpenBuilds 1055-Set $9.99 https://us.openbuilds.com/anti-backlash-nut-block-for-8mm-metric-lead-screw"),
  ("S-022", "T8 leadscrew, 2 mm lead, 400 mm, with nut (fallback if B-002 steps 19-20 fail)", 1, "19.99", "VXB", "",
   "https://vxb.com/products/400mm-long-lead-screw-and-a-nut", "stock not shown; add-to-cart shown; 5-10 business days to process (re-read by T-0136)", "O-003", "optional", "B-002 stage 2 fallback", "none read"),
- ("S-023", "2020 V-slot extrusion, 1.5 m bar, silver; cut by hand (ADR-0027; T-0205 kept hand cutting: no US seller sells these lengths cut at a read price): bar 1 = track rail 543 + top rail 543 + mast column 236, bar 2 = the two add-on rails 216 + 216 (C-127)", 2, "22.00", "Printed Solid", "V-Rail 2020 1.5 m",
+ ("S-023", "2020 V-slot extrusion, 1.5 m bar, silver; cut by hand (ADR-0027; T-0205 kept hand cutting and T-0266 restated it: OpenBuilds cuts to order with no fee printed, but its standard lengths' prices could not be read, so no seller sells these lengths cut at a read price): bar 1 = track rail 543 + top rail 543 + mast column 236, bar 2 = the two add-on rails 216 + 216 (C-127)", 2, "22.00", "Printed Solid", "V-Rail 2020 1.5 m",
   "https://www.printedsolid.com/products/v-slot-extrusion", "In stock, 'Last Chance', title '(EOL)': end-of-life; ships from Delaware (re-read through CI by T-0102)", "O-003", "yes",
   "B-002 stage 2 (column); machine track rail, mast, top rail, add-on rails",
-  "cut to order, price not read: OpenBuilds cuts V-slot to +/-1 mm in the US https://support.openbuilds.com/support/solutions/articles/65000167794-custom-cuts-and-tapping (its rail page, a stored copy of unknown date read 2026-12-11, shows $3.29 with no length); pre-cut in fixed steps only: Bulk-Man 3D on eBay, 100-1500 mm in 50 mm steps, $16.28/ea, ships from China (stored copy of 2026-10-25, read 2026-12-11) https://ebay.com/itm/125445516093, which has none of 543, 236 or 216 mm; ZYLtech's pre-cut 2020 is T-slot, not V-slot, in 300-2000 mm steps, $5.94 up https://www.zyltech.com/2020-t-slot-aluminum-extrusion-pre-cut-lengths-300mm-2000mm"),
+  "cut to order, price not readable (T-0266, 2026-12-13): OpenBuilds cuts V-slot in whole millimetres to +/-1 mm, but the buyer adds 'the closest length to your desired cut (a length longer than what you need)' to the cart and notes the cuts at checkout, allowing '5mm per cut' and '100mm is the shortest'; no fee is printed, and 'custom length' rails 'are not eligible for returns' (stored copy of unknown date, read 2026-12-13) https://support.openbuilds.com/support/solutions/articles/65000167794-custom-cuts-and-tapping. The standard lengths' prices could not be read: the rail page's stored copy shows one price, $3.29, with no length or unit, and no length options (read 2026-12-13) https://us.openbuilds.com/v-slot-20x20-linear-rail; through CI none of us.openbuilds.com, openbuildspartstore.com or support.openbuilds.com resolves (bom prices run 49145045245, 2026-12-13); pre-cut in fixed steps only: Bulk-Man 3D on eBay, 100-1500 mm in 50 mm steps, $16.28/ea, ships from China (stored copy of 2026-10-25, read 2026-12-11) https://ebay.com/itm/125445516093, which has none of 543, 236 or 216 mm; ZYLtech's pre-cut 2020 is T-slot, not V-slot, in 300-2000 mm steps, $5.94 up https://www.zyltech.com/2020-t-slot-aluminum-extrusion-pre-cut-lengths-300mm-2000mm"),
  ("S-024", "V-slot gantry kit 20 mm: plate, 4 solid V-wheel kits, spacers, screws (lift carriage and track cart)", 2, "31.99", "OpenBuilds", "1195-Set",
   "https://us.openbuilds.com/v-slot-gantry-kit-20mm", "Unavailable on four reads (2026-12-04, 2026-12-05 twice; again 2026-12-10 through a stored copy of unknown date, T-0204; the CI runner cannot resolve the host); kept, re-read at the order point (C-145, C-221, T-0204)", "O-003", "yes", "B-002 stage 2 (lift); machine lift carriage and track cart",
   "3D Printing Canada/USA gantry plate with 24 mm POM V-wheels RM-PRCA-1GP $32.95 (currency not stated on the .ca page), 'In stock (3 units)', a plate with wheels, not a kit (read 2026-12-05) https://ca.robotshop.com/products/3d-printing-canada-usa-3d-printing-canada-openbuilds-v-slot-gantry-plate-2020-extrusion-with-24mm-pom-v-wheels"),
@@ -348,7 +350,7 @@ R = [
  # The cover loop (ADR-0005 Amendment 2, ICD-02 section 6; T-0232).
  ("S-042", "Cover reed sensor, Littelfuse 59010-1-T-02-F: 3 x 9 mm over-moulded reed, normally open, class T (10-15 AT), 300 mm of 30 AWG PTFE leads, untinned (ADR-0005 Amendment 2: one per cover, 2N + 2 = 8 in the MVP, two spare)", 10, "9.629", "DigiKey", "59010-1-T-02-F-ND",
   "https://www.digikey.com/en/products/detail/littelfuse-inc/59010-1-T-02-F/59010-1-T-02-F-ND/1237229",
-  "$9.629 each at 10, $11.03 at 1, 345 in stock (US page, read 2026-12-10 by T-0178); on 2026-12-11 the US page refused the session and the CI runner, and DigiKey's Canadian page showed 'In-Stock: 345', CAD 14.494 each at 10, minimum 1, factory lead time 31 weeks (read through a page summary by T-0232)", "O-003", "yes",
+  "$9.629 each at 10, $11.03 at 1, 345 in stock (US page, read 2026-12-10 by T-0178); on 2026-12-11 the US page refused the session and the CI runner, and DigiKey's Canadian page showed 'In-Stock: 345', CAD 14.494 each at 10, minimum 1, factory lead time 31 weeks (read through a page summary by T-0232); listed under 'Re-read before ordering' for both reasons (T-0266)", "O-003", "yes",
   "B-002 steps 43-44 (the eight reeds, then into the machine); machine: cover loop, one per lid and back cover", "LCSC C17300566, the same part, $13.1543, 6 in stock: four short (read through CI 2026-12-11) https://www.lcsc.com/product-detail/C17300566.html; SparkFun COM-10601 insulated reed $3.50 (read through CI 2026-12-11; 20-25 AT, 16 mm long, no distance published: re-run lanes/elec/scripts/cover_sensor.py and lengthen four seat types first) https://www.sparkfun.com/reed-switch-insulated.html; not Future Electronics (0 in stock, minimum 500, 31 weeks, read 2026-12-11)"),
  ("S-077", "Stranded hook-up wire, 28 AWG, black, 90 ft (27 m) spool, Pololu 2610 (PCX): 7 x 0.127 mm strands, 1.2 mm OD, UL 1007 (the cover loop, ICD-02 section 6: 12.75 m at three columns, 16.1 m at four)", 1, "9.95", "Pololu", "2610",
   "https://www.pololu.com/product/2610", "'InStock' in the page data, no count shown (read through CI 2026-12-11); specification from the page's table (read 2026-12-11)", "O-003", "yes",
@@ -358,7 +360,7 @@ R = [
   "machine: cover loop splices", "Adafruit 4559, 280 pre-cut 45 mm pieces, 2 to 12 mm, $9.95, 'In stock' (read through CI 2026-12-11) https://www.adafruit.com/product/4559"),
  # The photo station's matte mid-grey (ICD-06 section 1a; T-0208, T-0236).
  ("S-081", "PLA filament, matte mid-grey, 1.75 mm, one 1 kg cardboard spool, Polymaker PolyTerra Fossil Gray (U.S. Plastic 86929): the one grey of ICD-06 section 1a, every printed surface round the card in the picture (all grey prints, solid, are about 687 cm3, 851 g)", 1, "21.94", "U.S. Plastic", "86929 (PolyTerra Fossil Gray, 1.75 mm)",
-  "https://www.usplastic.com/catalog/item.aspx?itemid=151741", "'In Stock' (read 2026-12-11); 'Sold in full 1kg spools only'; price shown as '21.94/1kg Spool' with no currency sign on a US seller's page; 'Matte finish'", "O-003", "yes",
+  "https://www.usplastic.com/catalog/item.aspx?itemid=151741", "'In Stock', price 21.94 in the page data, 'schema.org/InStock' (re-read through CI 2026-12-13, T-0266); 'Sold in full 1kg spools only'; price shown as '21.94/1kg Spool' with no currency sign on a US seller's page; 'Matte finish' (read 2026-12-11)", "O-003", "yes",
   "B-001 Part A (P-001's grey rests, photo_station_frame and photo_station_frame_wide); machine: position 7's walls (bin_shell_cam, or a liner, T-0217) and the pick head's faces in the window",
   "Creality CR-PLA Matte Grey, 1.75 mm, 1 kg, at Zoro G306598512, $31.69, no stock wording (read 2026-12-11), a seller already in the cart https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512; Bambu Lab PLA Matte Nardo Gray refill (no spool: needs a reusable spool on the A1), A01-D0-1.75-1000-SPLFREE, GigaParts $15.99 'VIP Price' with an 'After Mail-In Rebate' note, 'In stock' (read 2026-12-11) https://www.gigaparts.com/bambu-lab-pla-matte-nardo-gray-3d-printer-filament-1-75mm-1kg-refill-a01-d0-1-75-1000-splfree.html"),
 ]
@@ -731,7 +733,7 @@ SPARES = {
 RECHECK = {
     "S-024": "'Unavailable' on four reads; the substitute in bom.csv is a plate with wheels, not a kit",
     "S-020": "'In stock, 4 units' on 2026-12-10 after 'On Demand' on 2026-12-05: stock moves",
-    "S-023": "end-of-life ('Last Chance'); cut by hand (T-0205): if OpenBuilds' cut-to-order price can be read by then, buying the five pieces cut is the swap",
+    "S-023": "end-of-life ('Last Chance'); cut by hand (T-0205, restated by T-0266): OpenBuilds cuts to order with no fee printed, but sells each piece as the next standard length up at a price no reader could get on 2026-12-13; if its rail prices can be read by then, five standard lengths cut to 543, 543, 236, 216 and 216 mm are the swap",
     "S-051": "the seller showed 2 in stock; 4 are needed",
     "S-042": "DigiKey's US page refuses both readers: the US price is the 2026-12-10 read; on 2026-12-11 only the Canadian page's stock (345) and CAD price could be read",
     "S-077": "the page shows no stock count, only 'InStock' in its data",
