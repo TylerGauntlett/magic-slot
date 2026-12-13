@@ -3,13 +3,13 @@ id: T-0262
 title: Build the guide pages in CI and publish them as an archive the install can pin
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [demo/, .github/workflows/, release/guide/, lanes/demo/findings/T-0262.md]
-claimed_by:
+claimed_by: R-20261213-1756-worker-T-0262
 ---
 
 ## Goal
