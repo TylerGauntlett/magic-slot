@@ -3,7 +3,7 @@ id: T-0277
 title: Close what review left in the pick-rig bench page: register rows that now exist, the reused cover parts and where the 1,000 presses sit
 lane: qa
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
@@ -48,3 +48,5 @@ T-0234 (merged, #311) put the cover loop into B-002 stage 2 (steps 43 and 44, TH
 T-0275 (merged, #320) restated the lift the cover loop sees as **14 mm**, moved the lids' sensing magnets and changed the seated gaps (`lanes/elec/findings/T-0275.md`, Impacts: qa; ICD-02 section 6). Add to this task:
 
 - [ ] TH-V2 (a) and (b), B-002 step 43 and its Record row follow ICD-02 section 6: elec proposes the mark "every opening gap ≤ 14.9 mm, and the measured gaps go to elec" (10 mm of lift holds if every opening gap is ≤ 11.5 mm); step 43 (c)'s seated stack is 1.6 mm for a lid (magnet 3.0 mm from the middle) and 2.5 mm for a back cover at 4.5 mm. Check each figure against `python3 lanes/elec/scripts/cover_sensor.py`; TH-V2's "Why" column drops the 6.9 to 15.4 mm text of the old model. T-0283 (elec) may restate the 14 mm once more: merge `main` first and use the figure ICD-02 has then.
+
+**Closed by the synthesizer (R-20261213-0914-synth):** #328 was claimed before the amendment above reached `main` and does not cover it. It was merged on the five original criteria, all met; the amendment's criterion, and three sentences #328 added that ICD-02 on `main` makes false, are **T-0288**.

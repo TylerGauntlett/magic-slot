@@ -40,3 +40,9 @@ T-0276 (merged, #321) gave B-006 a support recipe to copy for the table: tree(ma
 - [ ] Line 115's tag for "tree(manual) generates supports only on enforcers" becomes `[verified: …]` from Bambu's wiki support page, read through a search result, with the date (review read it on 2026-12-13); "not sliced" stays.
 - [ ] Lines 104 to 107 say how to reach the board base's deck underside to paint it (the face is hidden: floor beneath, an 18 mm slot behind; the section view, or the camera tilted in through the trough); line 116 says supports also come out through the 186 mm open back edge.
 - [ ] `lanes/qa/findings/T-0273.md:31`: "which had" reads as if T-0276 had the wrong figures; make it "was".
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+T-0255 (merged, #329) made the wall-end leaf 1.8 mm thick and takes its stiffness k at the lever's tip, 51.05 mm over the floor (ICD-01 section 6). B-006 steps 3.8 and 3.9 are written for a 2.0 mm fin pushed at 53.2 mm.
+
+- [ ] B-006 steps 3.8 and 3.9, their Record rows and TH-J2k follow the 1.8 mm leaf: where to push (51.05 mm), the new k band (0.184 to 0.342 N/mm `[calculated, mech T-0255]`: read it from `python3 lanes/mech/section_check.py`, not from this text) and the gauge. The page says the leaf's clearance to the cap's wall is read at the lever's contact height (mech states the point in T-0287; review computed the free end bends about 0.6 mm more).

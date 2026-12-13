@@ -46,3 +46,12 @@ Created by R-20261210-2205-synth (2026-12-10).
 - T-0202 (merged) holds six lift-against-cart interferences at the lowest pick as strict xfails in `cad/tests/test_reach.py` (2,340 to 9,826 mm³); C6's cut clears only the cart-plate pairs. Each xfail is deleted by the change that clears it. Review: an xfail there is also satisfied by a `KeyError` if an envelope is renamed; make it name the assertion.
 - Part numbers: motor mount P-029, cart bridge P-030 (reserved by T-0202 in `lanes/cad/RECORD.md`).
 - Review of #286: the pinion's hub stands 5 mm up inside the mount's 25 mm hole; check the set screw's position against the shaft flat and that a hex key reaches it, and notch the plate if it does not.
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+T-0246 (merged, #324) replaced ADR-0016 Amendment 3's C6 with **C7** (`docs/decisions/ADR-0016-bin-module-mechanics.md`, `lanes/mech/findings/T-0246.md` Impacts: cad; constants in `lanes/mech/section_check.py`). Where this task's text cites C6, `S.MOUNT_LAP` or a cart plate to y 208, read C7 instead:
+
+- [ ] The reach motor mount is drawn as C7 says: one print, a flange screwed along x to the root block's side face (do **not** extend the root block); `beam_root.py` gains two M2.5 clearance holes and two nut slots. The bridge is one print (ledge, tongue, web up to z +8, foot, shelf on the lift motor's face, rib). Constants are imported from `section_check.py`, not copied.
+- [ ] `pick_head.py` asserts the head's mass against `S.HEAD_DRAWN_KG` (plus a gram), not `S.HEAD_KG`, so the 27 g has one source the drawing checks.
+- [ ] Review of #324 found the web raised to z +8 and the rib are new swept volume along the track that only the root block is checked against: the collision sweep covers them once drawn (say what it found). Check every envelope above z −2 in front of y 196 for the bought cart plate's wheel axle screw heads.
+- Mind: the finding's assembly order is wrong (the motor covers the flange's screw heads; the flange goes on first). mech corrects C7 in T-0286; draw the parts, do not copy the order.

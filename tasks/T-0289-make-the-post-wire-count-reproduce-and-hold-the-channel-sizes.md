@@ -1,0 +1,38 @@
+---
+id: T-0289
+title: Make the cover loop's post wire count reproduce, hold the channel sizes with a check, and correct the camera cable in elec's report
+lane: elec
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [lanes/elec/, docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0289.md]
+claimed_by:
+---
+
+## Goal
+
+T-0272 (#330) merged with every criterion met. Review left one derivation that does not reproduce and one sizing that nothing checks.
+
+## Context
+
+- `lanes/elec/findings/T-0272.md`, ICD-02 sections 5 and 6 ("Channels"), `lanes/elec/scripts/cable_runs.py` (`cover_loop_runs()`), `lanes/elec/scripts/pi_reach.py`, `lanes/elec/RECORD.md`
+- From review:
+  1. ICD-02 section 6 says the joint frame's post carries three wires at z 190 to 201 `[derived: cable_runs.py]`. Taken literally the script gives four passes there, because the back reed's lead goes up to the strut and down again; physically two wires are needed. The 4.2 mm post is safe either way, but the figure cannot be re-derived.
+  2. The channel sizing (1.2 mm a wire + 0.6 mm, 1.5 deep) is prose: shrinking a channel turns nothing red. cad draws the channels in T-0270 and asserts their width there; this task gives it a function to call or a table to read.
+  3. `lanes/elec/RECORD.md:46` still says the camera's 150 mm cable (it is 200 mm, limit 190).
+  4. ICD-02 section 5 keeps "every bend at 4 mm radius or more" beside a route with two 45° crease folds. cad states the fold as its own case in T-0274; if T-0274 has merged, bring section 5 in line with it, otherwise leave a line saying which task does.
+- T-0283 and T-0240 also edit ICD-02 (T-0283 puts `pi_reach.py --test` and `cable_runs.py` in CI): merge `main` first.
+
+## Acceptance criteria
+
+- [ ] `cover_loop_runs()` no longer doubles the back reed's lead up the post (or the finding shows the doubled run is real); ICD-02 section 6 states the post's wire count as the script prints it, and the total wire length is restated if it changes (bom's S-077 text follows it: a line in bom's inbox).
+- [ ] The script prints each channel with its wire count and needed width, and exits non-zero if ICD-02's stated size is smaller; a mutation shows it.
+- [ ] Points 3 and 4 done; ICD-02 gets a change-log line.
+- [ ] `check_pins.py`, `cover_sensor.py --test`, `cable_runs.py` and `check_trigger_paths.py` pass. Evidence tags on every number that matters; finding written with Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- Running the scripts in CI and what the 14 mm rests on (T-0283); the station's lights (T-0240)

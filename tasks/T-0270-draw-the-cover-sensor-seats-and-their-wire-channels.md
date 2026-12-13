@@ -42,3 +42,11 @@ T-0275 (merged, #320) is done, so this task is ready. What it changed for the dr
 - **Bin lid:** the sensing magnet's pocket is centred (x0 + 179, 8), not x0 + 180.5: a 6.1 mm blind hole 3.9 mm deep from the underside of the 5 mm lid (1.1 mm skin; the magnet's face 0.9 mm up). The reed stays at (x0 + 176, 8, 198.3).
 - **Tower and cap lids:** the magnet 3.0 mm further in than the reed (was 4.5), same 3.9 mm depth. **Back cover:** unchanged, a 3.1 mm seat. The holding pairs' seats stay 3.1 mm.
 - The lift the loop is stated to see is now **14 mm**, not 10 `[model, not bench evidence]`. If T-0251 narrows the lids, keep the sensing pocket at x0 + 179, y 8.
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+Two merges since the last amendment:
+
+- T-0251 (#327) drew the joint frames; lids are 195.6 mm (205.8 in the first column) and each top bin's lintel has two hook slots (x 2 to 10.2 and 205.8 to 214, y 10.4 to 14.4). Review placed this task's seats on the merged tree: the lid pocket at x0 + 179 and the reed at x0 + 176 are on material, the back reed at 108. **The lid reed sits at y 8 and the hook slot starts at y 10.4: a wire leaving the lintel toward the seam has about 1 mm to spare.** Route the reed wire clear of the slots.
+- T-0272 (#330) sized the channels (ICD-02 section 6, "Channels"): 3.0 × 1.5 mm a run, the joint frame's post 4.2 × 1.5 mm.
+- [ ] The cover loop's channels are drawn at ICD-02's sizes, in the frame's post and strut too, and a check asserts each drawn channel is at least n × 1.2 + 0.6 mm wide for the n wires `cable_runs.py` puts in it (elec restates the post's count in T-0289: read it from the script, not from this text).

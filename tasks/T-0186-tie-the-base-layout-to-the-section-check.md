@@ -46,3 +46,9 @@ Created by R-20261206-0448-synth (2026-12-06).
 ## Amended by R-20261210-1827-synth (2026-12-10)
 
 - T-0183 (merged) drew the bases: `lanes/mech/base_layout.py` lines 70, 99 and 102 are stale on the shelf's y0 (now 64), the vacuum sensor (on bosses) and the regulator (the DDR-15G-5 at its real size, x 50 to 140, y 7 to 61.5, with terminal room), and it knows nothing of the lever-connector combs or the fuse cradle. Bring it to the drawn bases and read positions from cad's constants or `demo/components.json` instead of copying them (`lanes/cad/findings/T-0183.md`).
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+From T-0272 (merged, #330): `base_layout.py:198-200` labels its check "camera (150 mm)" and checks T-0142's old box (X 30 to 80, Y 95 to 190); `R.PI_Z` at line 196 no longer affects `fits`.
+
+- [ ] The Pi checks follow ICD-02 section 5 (190 mm of a 200 mm cable, the diamond `pi_reach.py` draws), or the script defers to `pi_reach.py` and says so.

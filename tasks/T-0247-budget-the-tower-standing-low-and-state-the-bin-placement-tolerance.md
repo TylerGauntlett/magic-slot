@@ -41,3 +41,9 @@ Created by R-20261210-2205-synth (2026-12-10).
 
 - T-0188 (merged) decided the lid: 5 mm, 0.45 kg anywhere on top (ADR-0018 Amendment 2, `cover_check.py` `LOAD_LIMIT_KG`). Bring mech's files in line while in them: `lanes/mech/lift_tolerance.py:157` (`TOP_LOAD_KG = 2.0`, and the line it prints), `docs/interfaces/ICD-01-mechanical.md:190` and `:283` (still say ADR-0018 quotes 2 kg), `lanes/mech/RECORD.md:183` and `:264`. ADR-0018 Amendment 2's "what breaks it" says the home margin may grow 0.06 mm; review recomputed 0.016 mm of slack at 0.45 kg (a home margin of 0.12 instead of 0.10 gives 0.44 kg): check and say which, in the finding (the ADR is cad's: T-0251 corrects it).
 - `cad/parts/bin_shell.py` now imports `lift_tolerance.py`: keep the names it reads.
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+From T-0255 (merged, #329): `cover_check.py:92` asks 0.45 ≥ 0.85 × the lift's limit; the limit moved from 0.51 to 0.53 kg, so it holds with 0.001 kg to spare, and its line-82 comment says 0.51. The Z home ride's overtravel margin is 0.003 mm at 0.53 kg and 0.04 mm at 0.45 kg on a stack of `[assumed]` terms. ICD-01's lid row is now line 214, the other 2 kg sentences ICD-01:307, `lift_tolerance.py:157` and `lanes/mech/RECORD.md` lines 204 and 286. T-0287 also edits ICD-01's lid row (width and mass): merge `main` first.
+
+- [ ] The `cover_check.py` line and its comment are restated so a 0.001 kg margin is not what holds the lid's 0.45 kg.

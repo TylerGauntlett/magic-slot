@@ -42,3 +42,7 @@ T-0243 (#322) and T-0275 (#320) merged with ICD-02 sections 6 and 7 matching the
 
 - Re-placing the lids' magnets from measured gaps (elec, proposed; after B-002 step 43)
 - The station's lights (T-0240); the camera cable's length (T-0272)
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+From T-0272's review (#330): `pi_reach.py` reads `photo_station.cable_route()` live and exits 2 without build123d, so its CI step belongs in the `cad` workflow after `cover_sensor.py --test` (`python3 lanes/elec/scripts/pi_reach.py --test`); it is in that workflow's `paths` already but no step runs it. The first criterion above covers it; this says where.

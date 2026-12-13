@@ -36,3 +36,11 @@ The two switch seats are drawn for the Omron D2F as T-0228 read it, so the Z hom
 - The wall-end leaf (T-0255). Bench steps (T-0234).
 
 Created by R-20261210-2348-synth (2026-12-11).
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+T-0255 (merged, #329) re-sized the wall-end leaf for the lever as read (`lanes/mech/findings/T-0255.md`, Impacts: cad; ICD-01 section 6):
+
+- [ ] The leaf is drawn 1.8 mm thick (`WE_RD_LEAF_T`; was `LEAF_T` 2.0) with its face at `LEAF_U` 69.5 from `WE_RD_TRIP_X` 100.5; the switch's web gets slots ±3.2 about X +93.7; `LEAF_B`, `LEAF_TOP`, the stop face and the cap stay. Then `LEAF_T`, `WE_DATUM_X`, `WE_SLOT` and `WE_LEVER_L` can go from `section_check.py` (propose it to mech in the finding; do not edit mech's file).
+- [ ] `cad/bought/d2f.py` `HINGE_UP` 0.5 contradicts the datasheet as mech reads it (0.7 to 1.0, with `HINGE_IN` about 1.2, is a straight 12.8 mm lever): correct the drawn lever or say why not. This moves the lever, not the seat.
+- If the end cap's leaf changes after Tyler has printed it for B-006 Part B, say so at the top of the finding (Part B needs bought parts, so it has not been printed).

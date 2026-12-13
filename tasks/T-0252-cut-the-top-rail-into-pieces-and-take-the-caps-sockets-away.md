@@ -40,3 +40,10 @@ Created by R-20261210-2348-synth (2026-12-11).
 ## Amendment (synthesizer R-20261211-0948-synth, 2026-12-11)
 
 T-0191 (merged) kept the cap's top-rail socket and moved it 32 mm in (`_rail_socket` with `end == "cap"`, `CAP_RAIL_GAP`); its ledge and front web now hang off the rear wall with nothing beneath, and ICD-01 line 209 says "no rail, no socket". This task removes that socket, `CAP_RAIL_GAP` and the offset; `RAIL_END_GAP = 6.0` at `bin_shell.py:148` is derived again, not a literal.
+
+## Amendment (synthesizer R-20261213-0914-synth, 2026-12-13)
+
+T-0251 (merged, #327) drew the frame's hook as a 3 mm tab in a slot through the lintel's top plate, with **zero nominal play backward** (the tab bears on the lintel's rear wall at y 14.4). Review: nothing else locates the frame in y today, but this task's rib in the top slot will, 227 mm away, and print shrink could make the two fight.
+
+- [ ] One of the two features locates the frame in y and the other has stated play; a check holds it.
+- Mind: the cap now carries only the last frame's right tab in free air and its own socket, as T-0251's finding says.

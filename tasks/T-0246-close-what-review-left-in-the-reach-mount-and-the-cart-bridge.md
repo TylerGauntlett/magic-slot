@@ -3,7 +3,7 @@ id: T-0246
 title: Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere
 lane: mech
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
