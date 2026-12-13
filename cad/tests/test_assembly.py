@@ -110,10 +110,14 @@ def test_the_manifest_covers_the_wall_and_names_axes(built):
     # The enclosure's outside is the wall's; the screen stands proud of the tower's front (ADR-0025, T-0144), so it is
     # measured on its own: the machine is that much deeper at the tower and nowhere else.
     # The trays' lips stand 4 mm proud of the bin face (T-0165, T-0182): the machine is 251 deep over them, measured below.
-    shell = [i for i in assembly.static_instances(manifest) if i["id"] not in SCREEN_IDS and i["module"] != "trays"]
+    # The joint frames' posts stand 3 mm proud of the back covers (ADR-0027 Amendment 1, drawn by T-0251): measured below.
+    shell = [i for i in assembly.static_instances(manifest)
+             if i["id"] not in SCREEN_IDS and i["module"] != "trays" and i["part"] != "bin_frame"]
     lo = [min(assembly._instance_box(manifest, i)[k] for i in shell) for k in range(3)]
     hi = [max(assembly._instance_box(manifest, i)[k + 3] for i in shell) for k in range(3)]
     assert [round(h - l, 3) for l, h in zip(lo, hi)] == manifest["wall"]["outside_mm"]
+    posts = [assembly._instance_box(manifest, i) for i in assembly.static_instances(manifest) if i["part"] == "bin_frame"]
+    assert len(posts) == manifest["wall"]["blocks_wide"] and all(round(b[4] - hi[1], 3) == 3.0 for b in posts)
     front = min(assembly._instance_box(manifest, i)[1] for i in assembly.static_instances(manifest))
     assert round(lo[1] - front, 3) == 21.0
     trays = [assembly._instance_box(manifest, i) for i in assembly.static_instances(manifest) if i["module"] == "trays"]

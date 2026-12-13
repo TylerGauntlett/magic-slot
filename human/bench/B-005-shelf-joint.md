@@ -59,7 +59,7 @@ expect about 0.40 mm and 0.215 mm instead: the pass lines below sit between the 
 
 | Item | ID | Printed or bought | Notes |
 | --- | --- | --- | --- |
-| Lower bin column: pocket block, front wall, lintel, web, two measuring pads | SJ-01 | printed | `shelf_lower` · 81 × 200 × 101.6 mm · 153.8 cm³ of solid model `[measured: python3 cad/coupons/_shelf.py]` |
+| Lower bin column: pocket block, front wall, lintel, web, two measuring pads | SJ-01 | printed | `shelf_lower` · 81 × 200 × 101.6 mm · 153.7 cm³ of solid model `[measured: python3 cad/coupons/_shelf.py]` |
 | Upper bin column: floor and pocket walls, two measuring pads | SJ-02 | printed | `shelf_upper` · 81 × 200 × 40.8 mm · 127.3 cm³ |
 | Wedge clip, the machine's own (`bin_clip`) | SJ-03 | printed | `shelf_clip` · 5.5 × 5.4 × 3.9 mm. **Print three**; the joint uses one, the others are spares (they are small and easy to lose) |
 | PLA filament, at most about 350 g | — | owned | 281 cm³ × 1.24 g/cm³ `[assumed]` = 349 g if printed solid; thin walls print nearly solid. **Use the filament the bins will be printed in** if you know it |

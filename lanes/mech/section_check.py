@@ -13,6 +13,7 @@ Coordinates: X along the wall from the first bin's left edge; Y from the front o
 front face is at -3, pockets end at 194, the back panel's inner face is at 241 and the outside back face at 244;
 Z up from the underside of the bottom bins (the top of the base module).
 """
+import importlib.util
 import math
 import sys
 from pathlib import Path
@@ -796,18 +797,18 @@ FLANGE_T_OLD = 3.0              # mm Amendment 4's lip
 FLANGE_T = 4.0                  # mm [assumed design value, T-0165] the lip's thickness in front of the bin face (y -7 to -3)
 FLANGE_TOP = 67.0               # mm [assumed design value, T-0165] its top edge (was 54): it covers the switch's window
 FRICTION_TRAY = FRICTION
-SW = (12.8, 6.5, 5.8)           # mm D2F case: along x, along y (lever side toward -y), up z [verified: cad/bought/d2f.py, Omron sheet]
+SW = (12.8, 6.5, 5.8)           # mm D2F case: along x, along y (lever side toward -y), up z [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05, "12.8x6.5x5.8", via cad/bought/d2f.py]
 # The D2F-01FL as read off Omron's drawing (T-0151 and its review, T-0228): OP and FP are heights of the lever's actuating
 # point A, which is its tip, above the mounting holes' centre line; the holes sit 1.5 mm above the case's base, so that
 # datum is 1.75 mm from the case's mid-height toward the lugs and the case's lever face is 5.0 mm above it.
 D2F_SHEET = "https://www.farnell.com/datasheets/659393.pdf"   # Omron Cat. No. B036-E1-08, rendered on a CI runner (branch datasheets/latest)
-SW_OP, SW_OP_TOL, SW_OT, SW_FP = 6.8, 1.5, 0.55, 10.0   # mm, A above the holes' line [verified: D2F_SHEET p. 5 "Hinge Lever Models" table, 2026-12-10]
-SW_MD_MAX = 0.5                 # mm movement differential, at most [verified: D2F_SHEET p. 5 hinge lever "MD max. 0.5 mm", 2026-12-10]
-SW_OF_MAX, SW_RF_MIN = 0.25, 0.02   # N operating force at most, release force at least, D2F-01FL [verified: D2F_SHEET p. 5 "OF max. 0.25 N", "RF min. 0.02 N", 2026-12-10]
-SW_DATUM = 1.5 - SW[1] / 2      # mm, -1.75: the holes' line from the case's mid-height (toward the lugs) [verified: D2F_SHEET p. 4-5 "1.5" under the holes, case 6.5, 2026-12-10]
-SW_TOP = SW[1] / 2 - SW_DATUM   # 5.0 mm: the case's lever face above the holes' line [derived from verified]
-SW_A = (SW[0] - 6.5) / 2 + 10.8 # 13.95 mm: A level from the case's hinge end, 1.15 past its far end [verified: D2F_SHEET p. 5 "(10.8)" from the hinge-end hole, holes 6.5 apart, 2026-12-10]
-SW_LEVER_W = 3.0                # mm [verified: D2F_SHEET p. 5 "3" across the lever, 2026-12-09, via cad/bought/d2f.py LEVER_W]
+SW_OP, SW_OP_TOL, SW_OT, SW_FP = 6.8, 1.5, 0.55, 10.0   # mm, A above the holes' line [verified: https://www.farnell.com/datasheets/659393.pdf, p. 5 "Hinge Lever Models" table, 2026-12-10]
+SW_MD_MAX = 0.5                 # mm movement differential, at most [verified: https://www.farnell.com/datasheets/659393.pdf, p. 5 hinge lever "MD max. 0.5 mm", 2026-12-10]
+SW_OF_MAX, SW_RF_MIN = 0.25, 0.02   # N operating force at most, release force at least, D2F-01FL [verified: https://www.farnell.com/datasheets/659393.pdf, p. 5 "OF max. 0.25 N", "RF min. 0.02 N", 2026-12-10]
+SW_DATUM = 1.5 - SW[1] / 2      # mm, -1.75: the holes' line from the case's mid-height (toward the lugs) [verified: https://www.farnell.com/datasheets/659393.pdf, p. 4-5 "1.5" under the holes, case 6.5, 2026-12-10]
+SW_TOP = SW[1] / 2 - SW_DATUM   # 5.0 mm: the case's lever face above the holes' line [derived: SW, SW_DATUM]
+SW_A = (SW[0] - 6.5) / 2 + 10.8 # 13.95 mm: A level from the case's hinge end, 1.15 past its far end [verified: https://www.farnell.com/datasheets/659393.pdf, p. 5 "(10.8)" from the hinge-end hole, holes 6.5 apart, 2026-12-10]
+SW_LEVER_W = 3.0                # mm [verified: https://www.farnell.com/datasheets/659393.pdf, p. 5 "3" across the lever, 2026-12-09, via cad/bought/d2f.py LEVER_W]
 SW_MD = 1.0                     # mm [assumed design value] room left past the latest trip for the lever to release: twice MD max (0.5)
 TRIP_OUT = 0.25                 # mm the tray is out when the switch opens [assumed design value]; TH-Y4 asks under 0.5
 CARD_EDGE_Y = 2.6               # mm furthest forward a held card's edge comes [cad: bin_shell.py CARD_Y_MIN]
@@ -866,13 +867,13 @@ check("tray hold: draws a tray home from 2 mm out (N)", pull_home, FRICTION_TRAY
 # (the tip rests on solid plug), the boss 3.6 across in a 4.4 hole (the tray's side play). Rows marked "T-0165 as placed"
 # keep the placements that do not hold.
 SW_HINGE_IN, SW_HINGE_UP = 1.0, 0.5   # mm [assumed: cad/bought/d2f.py HINGE_IN, HINGE_UP] no page places the hinge
-SW_LEVER_L = 12.8               # mm hinge to tip [verified: D2F_SHEET p. 5 "12.8" laid along the lever, 2026-12-09, via d2f.py LEVER_L]
-SW_LUG_L, SW_LUG_W, SW_LUG_T = 0.9, 1.6, 0.4   # mm compact solder lug (S-015 is the -D): below the case, across, thick [verified: D2F_SHEET p. 4 "Compact Solder Terminals", 2026-12-10]
-SW_LUG_PITCH = 5.08             # mm [verified: D2F_SHEET, 2026-12-05]
+SW_LEVER_L = 12.8               # mm hinge to tip [verified: https://www.farnell.com/datasheets/659393.pdf, p. 5 "12.8" laid along the lever, 2026-12-09, via d2f.py LEVER_L]
+SW_LUG_L, SW_LUG_W, SW_LUG_T = 0.9, 1.6, 0.4   # mm compact solder lug (S-015 is the -D): below the case, across, thick [verified: https://www.farnell.com/datasheets/659393.pdf, p. 4 "Compact Solder Terminals", 2026-12-10]
+SW_LUG_PITCH = 5.08             # mm [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05]
 # What T-0182 drew from, before the drawing was read: a 10.8 mm lever from a hinge 1.0 in, 3.5 mm lugs, OP and FP from the
 # case's mid line. cad/parts/bin_shell.py and beam_root.py import the placement below, so it is kept as drawn; the rows
 # that test how the read switch behaves in it follow the block ("with the read D2F"), and what has to move is T-0228's finding.
-T0182_LEVER_L, T0182_LUG_L = 10.8, 3.5   # mm [superseded: read figures above] the geometry as drawn by T-0182 (#242)
+T0182_LEVER_L, T0182_LUG_L = 10.8, 3.5   # mm [assumed] the geometry as drawn by T-0182 (#242), before the sheet was read; the read figures above supersede it
 LUG_RAISE = 1.0                 # mm [assumed design value, T-0182] the case stands this much above the least T-0165 found, so its lugs clear the slope
 LUG_SKIN = 1.2                  # mm [assumed] least plastic round the lug shaft: three 0.4 mm lines; the lintel's 1.6 is kept everywhere else
 LUG_BELOW = 0.3                 # mm [assumed design value] the shaft's floor under the lugs: the wires leave upward, the solder sits on the lugs' faces
@@ -936,7 +937,7 @@ check("seated switch and magnet side by side on one tray (mm)", sw_x0 - CLR - MA
 check("seated switch: lip covers its window, top edge over it (mm)", FLANGE_TOP - win[1], 2.0, FLANGE_TOP - win[1] >= 2.0 - 1e-9,
       f"window z {win[0]:.1f} to {win[1]:.1f}; lip to z {FLANGE_TOP:.0f} (was 54)")
 # the window and plug as cad draws them for the read lever (bin_shell._switch_room(), T-0151): to A's reach plus the clearance
-pocket_x_rd = (pocket_x[0], sw_x0 + max(SW_HINGE_IN + SW_LEVER_L, SW_A) + CLR)   # 19.15 to 33.5 [derived from verified]
+pocket_x_rd = (pocket_x[0], sw_x0 + max(SW_HINGE_IN + SW_LEVER_L, SW_A) + CLR)   # 19.15 to 33.5 [derived: SW_A, SW_LEVER_L]
 LIP_COVER = TRAY_PLAY + 1.0     # mm [assumed design value, T-0228] the lip hides the window's edge with the tray at either side of its play
 check("seated switch, T-0182's window: lip covers it across x (mm)", (BAY_HALF_IO - 0.3) - pocket_x[1], 2.0, (BAY_HALF_IO - 0.3) - pocket_x[1] >= 2.0 - 1e-9,
       f"window to x + {pocket_x[1]:.2f}: too short for the read lever, whose tip A reaches + {sw_x0 + SW_A:.2f}; cad widened it")
@@ -1001,6 +1002,72 @@ check("seated switch, read D2F: the nose stands out of its boss at every setting
 check("seated switch, read D2F: compact lugs inside the drawn lug shaft along y (mm)", shaft[0] - (case_y1 + SW_LUG_L), CLR, shaft[0] - (case_y1 + SW_LUG_L) >= CLR,
       f"lugs to y {case_y1 + SW_LUG_L:.2f} ({SW_LUG_L} long); the shaft, drawn for {T0182_LUG_L} mm lugs, to y {shaft[0]:.2f}")
 rd_shaft_x = SW_LUG_PITCH + SW_LUG_W / 2 + CLR + 0.1                 # 6.18: the lugs are 1.6 across x; cad draws this (bin_shell._switch_room())
+# T-0255: the hinge swept across its plausible range (ladder rung 3). No page places the hinge, and the assumed one (1.0 in,
+# 0.5 up, cad/bought/d2f.py) disagrees with the sheet twice: a 12.8 mm lever from 1.0 in cannot reach A, 13.95 from the
+# case's hinge end (it needs the hinge about 1.2 in); and a switch at OP 5.3 pressed 0.15 mm past its trip at the nose would
+# put the lever's back 0.06 mm into the case, which the verified OT (>= 0.55 at A) says the real lever does not do. The
+# drawn placement keeps the assumed hinge (cad imports hinge_x); these rows say where the hinge must be for the seat as
+# designed (case, plug, boss, M2 x 8 nose, 0.15 mm feeler) to hold, and the value at which it stops holding.
+HINGE_SWEEP_IN = (0.5, 2.5)     # mm in from the case's hinge end [assumed: the plausible range; the hinge sits on the case's end]
+HINGE_SWEEP_UP = (0.0, 2.0)     # mm over the case's lever face [assumed: the same]
+
+
+def rd_seat(h_in, h_up):
+    """The seated switch's hinge-dependent rows for a hinge h_in in and h_up up; each value is a margin (>= 0 holds)."""
+    hx, hy = sw_x0 + h_in, case_y0 - h_up
+    r = (press_x - hx) / (rd_A_x - hx)
+    at = lambda y_a: hy - r * (hy - y_a)                                # noqa: E731  the lever at the nose for A at y_a
+    pt = (at(rd_trip[0]) + TRIP_OUT_RD, at(rd_trip[1]) + TRIP_OUT_RD)   # the nose's point seated, OP 8.3 and OP 5.3
+    slope = (hy - pt[0]) / (press_x - hx)
+    return {
+        "nose's share of A's travel at least 0.5": r - 0.5,
+        "A pressed past its trip when seated, under OT": SW_OT - TRIP_OUT_RD / r,
+        "opens before the tray is 0.5 mm out, MD at its most (TH-Y4)": 0.5 - (TRIP_OUT_RD + SW_MD_MAX * r) - 1e-9,
+        "M2 x 8 thread at the latest trip": thread(pt[1], NOSE_RD[1]) - MIN_THREAD,
+        "M2 x 8 inside the lip at the nearest setting": pt[0] - NOSE_RD[1] + IO_SHELL + FLANGE_T,
+        "boss clear of the lever under its face": pt[0] - slope * BOSS_D / 2 - boss_end - 0.5,
+        "nose stands out of its boss": pt[0] - boss_end - 0.5,
+        "lever's back clear of the case at the nose, OP 5.3 seated": case_y0 - (pt[1] + SW_LEVER_T),
+    }
+
+
+def hinge_in_for_length(h_up, length=SW_LEVER_L):
+    """The hinge's place in that makes a straight lever `length` long reach A at OP nominal (the sheet's lever)."""
+    return SW_A - math.sqrt(length ** 2 - ((SW_TOP + h_up) - SW_OP) ** 2)
+
+
+def _first_break(fn, lo, hi, step=0.01):
+    """The first value from lo toward hi at which fn() goes negative, or None."""
+    n = int(round((hi - lo) / step))
+    for i in range(n + 1):
+        v = lo + (hi - lo) * i / n
+        if fn(v) < 0:
+            return round(v, 2)
+    return None
+
+
+SW_LEVER_T = 0.3                # mm stainless lever [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05, "t = 0.3", via cad/bought/d2f.py LEVER_T] (also the T-0180 block's)
+hinge_len = tuple(sorted((hinge_in_for_length(0.0), hinge_in_for_length(HINGE_SWEEP_UP[1]))))   # 1.15 to 1.28: a 12.8 mm lever's hinge
+seat_now = rd_seat(SW_HINGE_IN, SW_HINGE_UP)
+SEAT_ROW_CASE = "lever's back clear of the case at the nose, OP 5.3 seated"
+check("seated switch, read D2F, the ASSUMED hinge (1.0 in, 0.5 up): lever's back clear of the case at the nose, OP 5.3 seated (mm)",
+      seat_now[SEAT_ROW_CASE], 0.0, seat_now[SEAT_ROW_CASE] < 0.0,
+      f"does NOT hold: the assumed hinge contradicts the verified OT (A goes 0.55 past its trip); a 12.8 mm lever's hinge is "
+      f"{hinge_len[0]:.2f} to {hinge_len[1]:.2f} in, not {SW_HINGE_IN}")
+hinge_mid = sum(hinge_len) / 2
+SEAT_UP_MIN = _first_break(lambda u: -min(rd_seat(hinge_mid, u).values()), HINGE_SWEEP_UP[0], HINGE_SWEEP_UP[1])  # first height that holds
+SEAT_UP_MIN = round(SEAT_UP_MIN, 2) if SEAT_UP_MIN is not None else HINGE_SWEEP_UP[1]   # none holds: the row below fails
+SEAT_IN_MAX = _first_break(lambda i: min(rd_seat(i, 1.0).values()), HINGE_SWEEP_IN[0], 6.0)     # first place in that breaks (past the swept range)
+SEAT_IN_MAX = SEAT_IN_MAX if SEAT_IN_MAX is not None else 6.0
+seat_box = [(hinge_len[0] + (hinge_len[1] - hinge_len[0]) * i / 10, SEAT_UP_MIN + (HINGE_SWEEP_UP[1] - SEAT_UP_MIN) * j / 20)
+            for i in range(11) for j in range(21)]
+seat_least = min(min(rd_seat(i, u).values()) for i, u in seat_box)
+seat_worst_row = min(rd_seat(*min(seat_box, key=lambda iu: min(rd_seat(*iu).values()))).items(), key=lambda kv: kv[1])[0]
+check(f"seated switch, read D2F, hinge swept: every seat row holds where a 12.8 mm lever's hinge can be, h_in {hinge_len[0]:.2f} to "
+      f"{hinge_len[1]:.2f}, h_up {SEAT_UP_MIN:.2f} to {HINGE_SWEEP_UP[1]:.1f} (mm, least margin)", seat_least, 0.0, seat_least >= 0.0,
+      f"least: {seat_worst_row}. The seat BREAKS with the hinge under h_up {SEAT_UP_MIN:.2f} (the lever's back reaches the case at the nose: "
+      f"the verified OT says the real hinge is not there) or past h_in {SEAT_IN_MAX:.2f} at h_up 1.0, beyond the swept {HINGE_SWEEP_IN[1]} "
+      f"({min(rd_seat(SEAT_IN_MAX, 1.0).items(), key=lambda kv: kv[1])[0]})")
 
 # the lift's home switch (ADR-0020) beside the beam, and its stop in the tower
 FLAT_HALF = 31.75 / 2           # mm half the beam's steel flat: ADR-0016 Amendment 3 (T-0055, PR #152), [verified] there
@@ -1015,7 +1082,7 @@ case_mid = ceil_trip - SW_OP                                        # 9.1 nomina
                                                                     # T-0182 drew the case centred on it (beam_root.py HS_MID); the read case's
                                                                     # mid stands 1.75 higher (T-0228: cad to redraw); the name is cad's import
 mids = (ceil_trip - SW_OP - SW_OP_TOL, ceil_trip - SW_OP + SW_OP_TOL)   # the holes' line for a switch at either end of OP +-1.5
-OP_ZH_MIN = ceil_trip + SW_TOP - P.BEAM_BAND_MM                    # 5.9: the least OP whose case stays in the band once set [derived from verified]
+OP_ZH_MIN = ceil_trip + SW_TOP - P.BEAM_BAND_MM                    # 5.9: the least OP whose case stays in the band once set [derived: SW_TOP, BEAM_BAND_MM, the trip 1.0 under the ceiling]
 zh_case = lambda op: (ceil_trip - op - (SW[1] / 2 + SW_DATUM), ceil_trip - op + SW_TOP)   # noqa: E731  case's underside and top over b once set
 for label, op in (("OP at +1.5 (8.3)", SW_OP + SW_OP_TOL), (f"OP {OP_ZH_MIN:.1f}, the least fitted (T-0228)", OP_ZH_MIN)):
     zh_lo, zh_hi = zh_case(op)
@@ -1027,6 +1094,14 @@ check("Z home switch, read datum, OP at -1.5 (5.3): case inside the band once se
       f"(lanes/fw/home_overtravel.py). Reason the Z home switch is the one of the four with the highest OP, at least {OP_ZH_MIN:.1f}")
 check("Z home switch, read datum: case's top under what the lever meets at the trip, least fitted OP (mm)", OP_ZH_MIN - SW_TOP, P.LID_CLEARANCE_MM - 1.0,
       OP_ZH_MIN - SW_TOP >= P.LID_CLEARANCE_MM - 1.0 - 1e-9, "the same room fw's home budget gives the band's top")
+# T-0255: OP is measured to pick the switch (B-002 step 41: OP = L - C + 5.0, two caliper readings and the click found by hand),
+# so the floor the MEASURED value must clear carries the measurement's own error.
+OP_MEAS = 0.10                  # mm [assumed] two caliper readings (0.02 each, S-034 reads 0.01) and the jaw stopped at the click by hand (0.05), rounded up
+OP_ZH_FIT = math.ceil((OP_ZH_MIN + OP_MEAS) * 10 - 1e-6) / 10        # 6.0: fit as the Z home switch only one MEASURED at this or more
+zh_lo_meas, zh_hi_meas = zh_case(OP_ZH_FIT - OP_MEAS)
+check("Z home switch: a switch measured at the fitting floor, its true OP at the measurement's worst, case inside the band once set (mm)", zh_hi_meas,
+      P.BEAM_BAND_MM, zh_hi_meas <= P.BEAM_BAND_MM + 1e-9,
+      f"measured OP {OP_ZH_FIT:.1f} or more (L - C >= {OP_ZH_FIT - SW_TOP:.1f} in B-002 step 41, which asks 5.9 / 0.9 today); the measurement +-{OP_MEAS} [assumed]")
 check("Z home switch: slotted holes inside the band (mm)", case_mid + HS_SLOT + HS_HOLE / 2, P.BEAM_BAND_MM,
       case_mid - HS_SLOT - HS_HOLE / 2 >= 0.0 and case_mid + HS_SLOT + HS_HOLE / 2 <= P.BEAM_BAND_MM,
       f"slots b + {case_mid - HS_SLOT - HS_HOLE / 2:.2f} to b + {case_mid + HS_SLOT + HS_HOLE / 2:.2f}; set with a 1.0 mm feeler on the lever, raise until it trips")
@@ -1043,9 +1118,8 @@ check("Z home switch: releases after HOME steps down 1.0 mm (mm below the trip)"
 # cart is (ADR-0020), so the lever must reach the ceiling 1.0 mm above travel height everywhere; the sheet bounds its rest only
 # from above (FP max. 10) and gives no pretravel, so at rest A may stand up to FP - OP over the trip, more than the 1.0 there is.
 # It cannot be kept off the ceiling without holding it down to within 0.5 mm (MD) of the trip, set switch by switch: decided, it
-# rides the ceiling, pressed but never tripped, and the ceiling along its line has lead-ins (ICD-01 section 5, "Z home line").
-ZH_LIFT_TOL = 0.5               # mm the beam at travel height about its calibrated height [assumed design value: ICD-01 section 4, +-0.5]
-ZH_SETUP = 0.18                 # mm the trip set higher than the 1.0 mm feeler leaves it [derived from assumed: lanes/mech/lift_tolerance.py, ICD-01 section 4]
+# rides the ceiling, pressed, and the ceiling along its line has lead-ins (ICD-01 section 5, "Z home line"). T-0228 had it never
+# tripped; with every ceiling term counted it may trip, never past its overtravel (T-0255, rows below; ICD-01 section 4).
 ZH_A_Y = HS_Y[1] - SW_A         # 179.85: A, with the hinge toward the corridor (y 193.8) and the tip toward the front
 ZH_LINE = (math.floor((ZH_A_Y - 1.0) * 10) / 10, HS_Y[0])        # 178.8 to 181: the strip of ceiling A rides along x
 ZH_LEAD = 1.0                   # mm [assumed design value, T-0228] 45 degree lead-in on every x-facing edge over ZH_LINE (bins, lids, joint ribs)
@@ -1054,14 +1128,80 @@ zh_ride = 1.0 - (SW_FP - OP_ZH_MIN)                                  # A at rest
 check("Z home lever at rest under the ceiling at travel height, everywhere (lid, bin above, tower stop) (mm)", zh_ride, 0.0, zh_ride < 0.0,
       f"does NOT hold: A at rest is up to {SW_FP - OP_ZH_MIN:.1f} over the trip, the ceiling 1.0. Decided (T-0228): the lever rides the ceiling; "
       "a keeper would have to hold A within 0.5 mm of each switch's own trip")
-check("Z home lever riding: never trips at travel height (mm of A under its trip)", 1.0 - ZH_LIFT_TOL - ZH_SETUP, 0.0, 1.0 - ZH_LIFT_TOL - ZH_SETUP > 0.0,
-      f"the ceiling 1.0 over the trip, less the lift's +-{ZH_LIFT_TOL} at travel and the set-up's {ZH_SETUP}")
+# T-0255: everything that moves the ceiling the lever rides, at the three places it rides at travel height. The trip is set
+# 1.0 mm under column 0's top lid (the feeler); at travel the ceiling over A comes nearer by the lift's error, the set-up's,
+# and what the ceiling itself does there. Each term is lift_tolerance.py's (one set of figures, T-0198), at A's line (y 179.85).
+_lt_spec = importlib.util.spec_from_file_location("mech_lift_tolerance", Path(__file__).resolve().parent / "lift_tolerance.py")
+LT = importlib.util.module_from_spec(_lt_spec)
+_lt_spec.loader.exec_module(LT)     # stdlib and fw's home_overtravel only; prints nothing on import
+ZH_LIFT_TOL = LT.LIFT_TOL_MM    # 0.5 mm the beam at travel height about its calibrated height [derived from assumed: ICD-01 section 4]
+ZH_SETUP = sum(v for _, v, _ in LT.SET_UP)   # 0.18 mm the trip set higher than the 1.0 mm feeler leaves it [derived from assumed: lift_tolerance.py]
+ZH_ROLL = 0.05                  # mm beam rolled, at the switch [assumed] lift_tolerance.py RELIEF_BIN
+_lid_per_kg, _lid_own = LT.lid_sag(LT.LID_T_DRAWN)
+ZH_LID_KG = min(LT.lid_limit_kg(LT.LID_T_DRAWN))   # 0.51 kg: the most the lift's budget lets a 5 mm lid carry [derived from assumed: lift_tolerance.py]
+ZH_RIDE = {
+    "under a bin above (every level but the top)": [
+        ("lift at travel height about its calibrated height", ZH_LIFT_TOL, "[derived from assumed] ICD-01 section 4"),
+        ("set-up of the switch (feeler stack, feeler, slot screws, 10 K)", ZH_SETUP, "[assumed] lift_tolerance.py SET_UP"),
+        ("beam rolled", ZH_ROLL, "[assumed]"),
+    ] + [(n, v, t) for n, v, t in LT.CEILING] + [
+        ("bin above: its floor not flat at the lever's line", 0.10, "[assumed] printed face, lift_tolerance.py RELIEF_BIN"),
+        (f"bin above tilted front to back: a seat 0.1 mm off over 247 mm, at y {ZH_A_Y:.0f}", 0.10 * ZH_A_Y / 247.0, "[derived from assumed]"),
+    ],
+    "under a lid (the top level), the lid loaded as far as the lift's budget allows": [
+        ("lift at travel height about its calibrated height", ZH_LIFT_TOL, "[derived from assumed] ICD-01 section 4"),
+        ("set-up of the switch", ZH_SETUP, "[assumed] lift_tolerance.py SET_UP"),
+        ("beam rolled", ZH_ROLL, "[assumed]"),
+        (LT.CEILING[0][0].replace("bin above", "top bin"), LT.CEILING[0][1], LT.CEILING[0][2]),
+        ("the lid's seat on the top bin", LT.CEILING[1][1], "[assumed]"),
+        ("the lid's rail seat printed low, half of it", LT.LEDGE_TOL / 2, "[assumed] lift_tolerance.py LEDGE_TOL"),
+        ("lid not flat at the lever's line", 0.10, "[assumed] printed face"),
+        (f"lid tilted front to back, at y {ZH_A_Y:.0f}", 0.10 * (ZH_A_Y - LT.LID_Y0) / LT.LID_SPAN, "[derived from assumed]"),
+        (f"lid's own weight at y {ZH_A_Y:.0f}", LT.even_ratio(ZH_A_Y) * _lid_own, "[derived from assumed]"),
+        (f"{ZH_LID_KG:.2f} kg on the lid's middle, at y {ZH_A_Y:.0f}", LT.point_ratio(ZH_A_Y) * ZH_LID_KG * _lid_per_kg, "[derived from assumed]"),
+    ],
+    "in the well, under the tower's tab (PARK)": [
+        ("lift at travel height about its calibrated height", ZH_LIFT_TOL, "[derived from assumed] ICD-01 section 4"),
+        ("set-up of the switch", ZH_SETUP, "[assumed] lift_tolerance.py SET_UP"),
+        ("beam rolled", ZH_ROLL, "[assumed]"),
+    ] + [(n, v, t) for n, v, t in LT.TAB_SET],
+}
+zh_margin = {k: 1.0 - sum(v for _, v, _ in terms) for k, terms in ZH_RIDE.items()}    # A under its trip; negative: pressed past it
+zh_margin_rss = {k: 1.0 - math.sqrt(sum(v * v for _, v, _ in terms)) for k, terms in ZH_RIDE.items()}
+zh_past = max(0.0, -min(zh_margin.values()))                        # the most A is pressed past its trip at travel, worst case
+for place, m in zh_margin.items():
+    check(f"Z home lever riding, {place}: never trips at travel, worst case (mm of A under its trip)", m, 0.0, True,
+          ("holds" if m >= 0 else f"does NOT hold worst case: pressed {-m:.2f} past its trip") + f"; {zh_margin_rss[place]:.2f} root-sum-square. "
+          "Not required: see the three rows that follow (T-0255 judgment call)")
+zh_ot_kg = ZH_LID_KG + (SW_OT + zh_margin[next(k for k in ZH_RIDE if k.startswith("under a lid"))]) / (LT.point_ratio(ZH_A_Y) * _lid_per_kg)
+check("Z home lever riding: pressed past its trip at travel, worst case, inside the lever's overtravel (mm)", zh_past, SW_OT, zh_past <= SW_OT,
+      f"OT min. {SW_OT} [verified]; the worst place is {min(zh_margin, key=zh_margin.get)}. Every ceiling term counted (lift_tolerance.py's), each tagged. "
+      f"BREAKS with more than {zh_ot_kg:.2f} kg on a lid's middle, where the lid's own budget also ends; ADR-0018's 0.45 kg leaves "
+      f"{SW_OT - zh_past + LT.point_ratio(ZH_A_Y) * (ZH_LID_KG - 0.45) * _lid_per_kg:.2f}")
+# HOME's first raise starts wherever the cart is; a lever already pressed past its trip there makes Klipper's first approach stop at
+# once, and its retract (homing_retract_dist) must then release it before the second approach, or "Endstop z still triggered".
+_cfg = (Path(__file__).resolve().parents[2] / "simulation" / "klipper" / "config" / "machine.cfg").read_text()
+_z_sec = _cfg[_cfg.index("[stepper_z]"):]
+_z_sec = _z_sec[:_z_sec.index("\n[", 1)]
+Z_RETRACT = float(next(ln.split(":")[1] for ln in _z_sec.splitlines() if ln.startswith("homing_retract_dist")))   # 2 [derived: machine.cfg]
+check("Z home lever riding: HOME's retract releases a lever pressed at travel (mm below the trip after the retract)", Z_RETRACT - zh_past, SW_MD_MAX,
+      Z_RETRACT - zh_past >= SW_MD_MAX, f"machine.cfg [stepper_z] homing_retract_dist {Z_RETRACT:g}; MD max. {SW_MD_MAX} [verified]")
+# what reads the switch: only Klipper's G28 Z (machine.cfg [stepper_z] endstop_pin ^Z_STOP, [homing_override] G28 Z twice); nothing
+# queries it at travel (no QUERY_ENDSTOPS, no gcode_button on Z_STOP). A trip at travel height is then read by nothing.
+_z_reads = [ln.strip() for ln in _cfg.splitlines() if "Z_STOP" in ln and not ln.strip().startswith("#")]
+_g28z = [ln.strip() for ln in _cfg.splitlines() if ln.strip().upper().startswith("G28") and not ln.strip().startswith("#")]
+check("Z home lever riding: fw reads Z_STOP only in G28 Z, never at travel (lines in machine.cfg that read it)", len(_z_reads), 1,
+      _z_reads == ["endstop_pin: ^Z_STOP"] and "QUERY_ENDSTOPS" not in _cfg.upper() and "QUERY_ENDSTOP" not in _cfg.upper(),
+      f"{_z_reads}, read by Klipper only while homing; {sum('G28 Z' in g for g in _g28z)} G28 Z lines, both in [homing_override]; if fw ever reads it at travel, this row fails")
 check("Z home lever riding: force on the ceiling (N)", SW_OF_MAX, 0.3, SW_OF_MAX <= 0.3,
       f"under OF max. {SW_OF_MAX} [verified]; at most {SW_OF_MAX * 0.3:.3f} N of drag along x at a friction of 0.3 [assumed]")
 check("Z home lever riding: tip A over the bins, not the corridor (mm in front of y 194)", 194.0 - ZH_A_Y, 1.0, 194.0 - ZH_A_Y >= 1.0,
       f"hinge at the rear end (y {HS_Y[1]:.1f}), A at y {ZH_A_Y:.2f}; with the hinge at the front A would be at y {HS_Y[0] + SW_A:.2f}, over the corridor, where nothing is above")
-check("Z home lever riding: lead-in at every edge across its line against the most a ceiling may step and not trip it (mm)", ZH_LEAD, 1.0 - ZH_LIFT_TOL - ZH_SETUP,
-      ZH_LEAD >= 1.0 - ZH_LIFT_TOL - ZH_SETUP, f"line y {ZH_LINE[0]} to {ZH_LINE[1]:.0f}; a ceiling stepped lower than {1.0 - ZH_LIFT_TOL - ZH_SETUP:.2f} would trip the switch anyway; "
+# a step between two neighbouring ceilings along the line: at most what the ceiling itself contributes at one place (the lift's
+# error and the set-up are the same on both sides of a seam)
+zh_step = max(sum(v for n, v, _ in terms if not n.startswith(("lift at travel", "set-up", "beam rolled"))) for terms in ZH_RIDE.values())
+check("Z home lever riding: lead-in at every edge across its line against the most two neighbouring ceilings can differ (mm)", ZH_LEAD, zh_step,
+      ZH_LEAD >= zh_step, f"line y {ZH_LINE[0]} to {ZH_LINE[1]:.0f}; the largest step is a loaded lid beside an empty one or the tab, {zh_step:.2f}; "
       f"no gap wider than {ZH_GAP_MAX:.0f} mm across it, or its far edge leads in {SW_FP - OP_ZH_MIN - 1.0:.1f} mm (the free lever's rise over the plane)")
 # the beam's tube loop lies on the flat as a flat U (T-0055); at R 15 it was 34 mm wide on a 31.75 mm flat, 0.9 mm from this switch
 loop_w = lambda r: 2 * r + TUBE_OD                                  # noqa: E731
@@ -1101,7 +1241,8 @@ print(f"tray hold: one magnet pair a tray at z {TRAY_MAG_Z}, {gap_mag:.1f} mm ap
 print(f"seated switch: D2F fixed in the lintel, case x centre + {sw_x0:.2f} to + {sw_x0 + SW[0]:.2f}, y {case_y0:.2f} to {case_y1:.2f}, z {sw_z0:.1f} to {sw_z1:.1f}; "
       f"lug shaft y {pocket_y1:.2f} to {shaft[0]:.2f}, z {shaft[1]:.1f} to {IO_SOLID_TO:.0f}; window and plug x + {pocket_x[0]:.2f} to + {pocket_x[1]:.2f}, z {win[0]:.1f} to {win[1]:.1f}, "
       f"plug y -3 to {PLUG_IN}, hole {PLUG_HOLE:.1f} at x + {press_x:.2f}; trips with the lever tip at y {trip_lo:.1f} to {trip_hi:.1f}; "
-      f"M2 x 6 grub nose at x + {press_x:.2f}, z {sw_zc:.1f}, seated point y {tip_lo:.2f} to {tip_hi:.2f}, boss {BOSS_D} across to y {boss_end:.2f}")
+      f"nose at x + {press_x:.2f}, z {sw_zc:.1f}, as drawn an M2 x 6 with its seated point at y {tip_lo:.2f} to {tip_hi:.2f} (the read switch needs the M2 x 8 "
+      f"below, T-0228; cad T-0254), boss {BOSS_D} across to y {boss_end:.2f}")
 print(f"Z home switch: x {HS_X[0]:.1f} to {HS_X[1]:.1f} from the mast, y {HS_Y[0]:.0f} to {HS_Y[1]:.1f}, hinge at y {HS_Y[1]:.1f}, A at y {ZH_A_Y:.2f}; holes' line b + {case_mid:.2f} "
       f"nominal, slotted +-{HS_SLOT}; case b + {zh_case(SW_OP)[0]:.2f} to b + {zh_case(SW_OP)[1]:.2f} nominal (T-0182 drew b + {case_mid - SW[1] / 2:.2f} to b + {case_mid + SW[1] / 2:.2f}); "
       f"fit the switch with the highest OP, at least {OP_ZH_MIN:.1f}; lever rides the ceiling along y {ZH_LINE[0]} to {ZH_LINE[1]:.0f}, lead-ins {ZH_LEAD} mm; "
@@ -1335,10 +1476,9 @@ check("0027 cable loop: 600 mm chain inside the range that serves 2 to 4 columns
 # slots at assembly so it trips that far before the stop (a 2.5 mm hex key's shank between mount and stop face).
 # x is from the mast centre (+ toward the cap) for the cart, and in the bin frame for the cap's parts at N columns.
 # SW_OF_MAX (0.25 N) is part 14's, read from the same sheet [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-09, via finding T-0129]
-WE_LEVER_L = T0182_LEVER_L      # mm [superseded: SW_LEVER_L, SW_A] T-0180 designed the leaf on a 10.8 mm lever from a hinge 1.0 in;
+WE_LEVER_L = T0182_LEVER_L      # mm [assumed] T-0182's lever, superseded by SW_LEVER_L and SW_A; T-0180 designed the leaf on a 10.8 mm lever from a hinge 1.0 in;
                                 # the read lever reaches A 13.95 from the hinge end. Kept so this block states what was designed;
                                 # the read lever's figures are printed after the block and the leaf's rework is T-0228's proposal
-SW_LEVER_T = 0.3                # mm stainless lever [verified: cad/bought/d2f.py LEVER_T]
 LEVER_YIELD = 205.0             # MPa [assumed] 304 stainless annealed, the softest temper it could be; the sheet names no temper
 WE_DATUM_X = 94.0               # mm [assumed design value] the switch's datum (its holes' centre line) from the mast, nominal
 WE_TRIP_X = WE_DATUM_X + SW_OP  # 100.8: where the lever's tip is when it trips, with the mast where the trip is
@@ -1421,12 +1561,76 @@ check("T-0180 leaf: covers the lever across y (mm each side)", (LEAF_B - SW_LEVE
 check("T-0180 leaf: stands over the lever's tip (mm)", LEAF_TOP - tip_z, 2.0, LEAF_TOP - tip_z >= 2.0 and LEAF_TOP <= -GAP)
 # The same leaf against the READ lever (T-0228): A is SW_A = 13.95 from the hinge end, 1.15 past the case's far end, so the
 # leaf meets the lever 2.15 lower (a shorter, stiffer leaf) and a bottomed lever bends over 7.55 mm past the plunger, not 5.4.
-# Printed, not checked: the leaf's force row would fail (1.26 N against 1.02) and its rework is proposed by T-0228.
+# As T-0180 sized it the leaf would put 1.26 N on the lever at the hard stop against 1.02: reworked below (T-0255).
 rd_we_tip_z = WE_TOP_Z - SW_A
 rd_we_leaf_k_hi = 3 * E_PLA * leaf_i / (rd_we_tip_z - FLOOR_Z) ** 3 * (1 + E_SPREAD)
 rd_we_arm = SW_A - SW[0] / 2
 rd_we_stop_f = SW_OF_MAX + rd_we_leaf_k_hi * (STOP_PAST + SET_TOL - SW_OT)
 rd_we_f_max = LEVER_YIELD * lever_w / rd_we_arm
+# T-0255: the leaf re-sized for the read lever. Every T-0180 row again, as a function of the leaf's section, the switch's datum,
+# its slots and the stop distance, so the tries that fail are on record beside the one chosen. What cad draws today (LEAF_T,
+# LEAF_B, WE_TRIP_X, STOP_PAST, imported by bin_shell.py) keeps T-0180's values until cad adopts the WE_RD_* names.
+def we_leaf(t, b, datum_x, slot, stop_past, tip_z=rd_we_tip_z):
+    """T-0180's rows for a leaf t (along x) by b (along y) standing from the floor to the lever's tip at tip_z, the switch's
+    datum at datum_x slotted +-slot, the hard stop stop_past after the trip. Returns {row: (value, limit, ok)} and figures."""
+    length = tip_z - FLOOR_Z
+    k = 3 * E_PLA * (b * t ** 3 / 12) / length ** 3
+    k_lo, k_hi = k * (1 - E_SPREAD), k * (1 + E_SPREAD)
+    pre = SW_OF_MAX / k_lo
+    arm = SW_A - SW[0] / 2
+    f_max = LEVER_YIELD * lever_w / arm
+    f_stop = SW_OF_MAX + k_hi * (stop_past + SET_TOL - SW_OT)
+    need = (-SW_OP_TOL - LEAF_SEAT_TOL, SW_OP_TOL + LEAF_SEAT_TOL + pre)
+    room = stop_past - SET_TOL - pre
+    trip_x = datum_x + SW_OP
+    mpa = 6 * f_stop * length / (b * t ** 2)
+    rows_ = {
+        "free lever inside the retriever's overhang (mm)": (datum_x + need[1] + SW_FP, TM_X1, datum_x + need[1] + SW_FP <= TM_X1 + 1e-9),
+        "slots take every setting (mm either way)": (max(-need[0], need[1]), slot, max(-need[0], need[1]) <= slot),
+        "clear of the drop bracket and the reach motor (mm)": (datum_x + need[0] - SW[1] / 2 - (mot_x0 + R11_SQ), GAP,
+                                                              datum_x + need[0] - SW[1] / 2 - (mot_x0 + R11_SQ) >= GAP),
+        "leaf's bend before the trip inside the slots' reach (mm)": (pre, slot - SW_OP_TOL - LEAF_SEAT_TOL, pre <= slot - SW_OP_TOL - LEAF_SEAT_TOL),
+        "force on the lever with the cart on the hard stop (N)": (f_stop, f_max / 1.2, f_stop <= f_max / 1.2),
+        "leaf's stress at the hard stop, across its layers (MPa)": (mpa, LAYER_MPA / 1.5, mpa <= LAYER_MPA / 1.5),
+        "room from the trip to the hard stop, least, against the search's stop (mm)": (room, MW_STEP + RUN_ON, room >= MW_STEP + RUN_ON),
+        "leaf covers the lever across y (mm each side)": ((b - SW_LEVER_W) / 2, 1.5, (b - SW_LEVER_W) / 2 >= 1.5),
+        "leaf clear of the track motor across y (mm)": ((WE_Y - b / 2) - (TM_Y + MOTOR_SQ / 2), GAP, (WE_Y - b / 2) - (TM_Y + MOTOR_SQ / 2) >= GAP),
+        "leaf stands over the lever's tip (mm)": (LEAF_TOP - tip_z, 2.0, LEAF_TOP - tip_z >= 2.0),
+    }
+    for n in N_COLS:
+        face = n * bin_w
+        trip_mast = face - P.PITCH_X_MM / 2 + STRIKER_GAP
+        leaf_back = trip_mast + trip_x + t + pre + stop_past + SET_TOL - SW_OT
+        inner = face + CAP_W_0027 - P.ENCLOSURE_SHELL_MM
+        tol = n * P.SEAM_TOLERANCE_MM + lash_hi + SET_TOL + pre
+        rows_[f"leaf at {n} columns, bent as far as it goes, short of the cap's wall (mm)"] = (inner - leaf_back, GAP, inner - leaf_back >= GAP)
+        rows_[f"the trip at {n} columns against MEASURE_WALL's window (mm)"] = (tol, WE_WIN, tol <= WE_WIN - 5.0)
+        rows_[f"hard stop at {n} columns: motor clear of the cap's wall (mm)"] = (inner - (trip_mast + stop_past + TM_X1), STOP_CLEAR,
+                                                                                    inner - (trip_mast + stop_past + TM_X1) >= STOP_CLEAR - 1e-9)
+    return rows_, {"k": k, "k_lo": k_lo, "k_hi": k_hi, "pre": pre, "f_stop": f_stop, "f_max": f_max, "room": room, "trip_x": trip_x,
+                   "length": length, "mpa": mpa}
+
+
+WE_RD_LEAF_T, WE_RD_LEAF_B = 1.8, 8.0   # mm [assumed design value, T-0255] the leaf for the read lever: 1.8 thick (along x), 8 wide (y 229 to 237)
+WE_RD_DATUM_X = 93.7            # mm [assumed design value, T-0255] the switch's datum from the mast (was 94.0): the softer leaf bends further before the trip
+WE_RD_SLOT = 3.2                # mm [assumed design value, T-0255] the holes slotted this far either way (was 3.0)
+WE_RD_STOP_PAST = STOP_PAST     # 2.5 mm: the hard stop stays where cad drew it (the cap and its stop face unchanged)
+WE_RD_TRIP_X = WE_RD_DATUM_X + SW_OP   # 100.5: where A is when it trips, the mast at the trip
+we_tries = [("T-0180 as sized", LEAF_T, LEAF_B, WE_DATUM_X, WE_SLOT, STOP_PAST)] + \
+           [(f"T-0228 tried {t} x {b:g}", t, b, WE_DATUM_X, WE_SLOT, STOP_PAST) for t, b in ((2.0, 6.0), (1.8, 8.0), (1.8, 6.0), (2.0, 5.0))] + \
+           [("a 2.0 mm hex key's stop, 2.0 x 8", LEAF_T, LEAF_B, WE_DATUM_X, WE_SLOT, 2.0),
+            ("a 2.0 mm hex key's stop, 2.0 x 7.5", LEAF_T, 7.5, WE_DATUM_X, WE_SLOT, 2.0),
+            ("1.8 x 8, datum 93.7, slots +-3.2 (chosen)", WE_RD_LEAF_T, WE_RD_LEAF_B, WE_RD_DATUM_X, WE_RD_SLOT, WE_RD_STOP_PAST)]
+we_try_out = []
+for label, t, b, dx, sl, sp in we_tries:
+    r_, f_ = we_leaf(t, b, dx, sl, sp)
+    bad = [k for k, (v, lim, ok) in r_.items() if not ok]
+    we_try_out.append((label, f_, bad))
+check("T-0255 no change of the leaf's section alone (T-0228's four tries) satisfies every row with the read lever", sum(1 for lb, f_, bad in we_try_out[1:5] if not bad), 0,
+      all(bad for lb, f_, bad in we_try_out[1:5]), "; ".join(f"{lb}: fails {bad[0]}" for lb, f_, bad in we_try_out[1:5] if bad))
+we_rd_rows, we_rd = we_leaf(WE_RD_LEAF_T, WE_RD_LEAF_B, WE_RD_DATUM_X, WE_RD_SLOT, WE_RD_STOP_PAST)
+for name, (v, lim, ok) in we_rd_rows.items():
+    check(f"T-0255 leaf for the read lever: {name}", v, lim, ok, "")
 STOP_AREA = 8.0 * 8.0           # mm2 [assumed design value] the mount's bumper on the stop face
 check("T-0180 hard stop: the track motor's stall on the stop face (MPa)", TM_NM / (PIN_R / 1000.0) / STOP_AREA, LAYER_MPA / 4,
       TM_NM / (PIN_R / 1000.0) / STOP_AREA <= LAYER_MPA / 4, f"{TM_NM / (PIN_R / 1000.0):.0f} N at full current on {STOP_AREA:.0f} mm2; the stop is pushed in compression")
@@ -1479,9 +1683,13 @@ print(f"wall-end switch (T-0180): D2F on edge behind the track motor, datum x +{
       f"z {case_z[0]:.1f} to {case_z[1]:.1f}, lever tip z {tip_z:.1f}, trips at x +{WE_TRIP_X:.1f}; leaf {LEAF_T} x {LEAF_B} mm from the cap floor to z {LEAF_TOP:.0f}, k {k_nom:.2f} N/mm; "
       f"hard stop {STOP_PAST} mm past the trip (set with a 2.5 mm hex key), lever {stop_f:.2f} N there; MEASURE_WALL must stop within {room_lo - RUN_ON:.2f} mm; "
       + ", ".join(f"{n} columns: trip at travel {strike_0027[n]:.0f} +-{wall_tol[n]:.1f}, leaf face x {n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + WE_TRIP_X:.1f}" for n in N_COLS))
-print(f"wall-end switch with the READ lever (T-0228, not yet designed for): tip z {rd_we_tip_z:.2f} (T-0180: {tip_z:.1f}), leaf k up to {rd_we_leaf_k_hi:.3f} N/mm, "
-      f"lever {rd_we_stop_f:.2f} N at the hard stop against {rd_we_f_max / 1.2:.2f} allowed ({rd_we_f_max:.2f} yields it, {rd_we_arm:.2f} mm past the plunger): "
-      f"{'holds' if rd_we_stop_f <= rd_we_f_max / 1.2 else 'does NOT hold: the leaf is reworked by the task T-0228 proposes'}")
+print(f"wall-end switch with the READ lever (T-0255): tip A at z {rd_we_tip_z:.2f} (T-0180 drew {tip_z:.1f}), {we_rd['length']:.2f} mm over the cap's floor; "
+      f"leaf {WE_RD_LEAF_T} x {WE_RD_LEAF_B:g} mm, k {we_rd['k_lo']:.3f} to {we_rd['k_hi']:.3f} N/mm, bends up to {we_rd['pre']:.2f} before the trip; datum x +{WE_RD_DATUM_X} "
+      f"slotted +-{WE_RD_SLOT}, trips at x +{WE_RD_TRIP_X:.1f}; hard stop {WE_RD_STOP_PAST} past the trip (2.5 mm hex key, unchanged): lever {we_rd['f_stop']:.2f} N there "
+      f"against {we_rd['f_max'] / 1.2:.2f} ({we_rd['f_max']:.2f} yields it); leaf {we_rd['mpa']:.1f} MPa; MEASURE_WALL must stop within {we_rd['room'] - RUN_ON:.2f}; "
+      + ", ".join(f"leaf face x {n * bin_w - P.PITCH_X_MM / 2 + STRIKER_GAP + WE_RD_TRIP_X:.1f} at {n} columns" for n in N_COLS))
+print("  tries: " + "; ".join(f"{lb}: lever {f_['f_stop']:.2f} N, bend {f_['pre']:.2f}, " + ("holds" if not bad else "fails " + ", ".join(bad))
+                              for lb, f_, bad in we_try_out))
 print(f"follower load with the track motor riding at y {TM_Y:.2f}: {foll_lo:.2f} to {foll_hi:.2f} N, always backward")
 print(f"cable loop: fixed end x {LOOP_FIX_X:.0f}, radius {LOOP_R}, chain {CHAIN_LEN:.0f} mm (works from {chain_lo:.0f} to {chain_hi:.0f}); bend at home reaches x {bend_home - LOOP_R:.0f}; "
       + "moving run in its lane at the striker: " + ", ".join(f"{n} columns {slide[n]:.0f} mm" for n in N_COLS))
