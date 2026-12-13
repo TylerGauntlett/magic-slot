@@ -25,13 +25,13 @@ Gates ticked: G0, G1
 
 - `T-0280` [app] P1 — Match a re-verify's readings to the pocket's cards as a whole, count wrong settles in the soak, and correct what the state machine document says is left
 - `T-0281` [app] P1 — Close what review left in the count read before a move, in the calibrate job after a silent restart, and when a cover is opened with a card held
-- `T-0246` [mech] P2 — Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere
-- `T-0249` [fw] P2 — Re-run the home over-travel budget with mech's 0.37 mm relief, restate ICD-03's speed ceiling, and hold the driver currents to ICD-02
-- `T-0251` [cad] P2 — Draw the joint frame and narrow the lids and back covers to fit between its ribs
-- `T-0255` [mech] P2 — Close what review left in the Z home ride and re-size the wall-end leaf for the lever as read
+- `T-0248` [cad] P2 — Draw the cart bridge and the reach motor mount from ADR-0016 Amendment 3 C7, and check the lift against the cart at the lowest pick
+- `T-0252` [cad] P2 — Cut the top rail into 543 + 216 mm pieces on the frames' ribs and take the cap's two sockets away
+- `T-0253` [cad] P2 — Draw the lift's stop tab under the tower lid and the lead-ins along the Z home line
 - `T-0256` [fw] P2 — Close the install script's review defects: the archive check, a re-run over a newer index, and the swap
 - `T-0257` [docs] P2 — Close what review left in the assembly guide: the soldering rule, the tray row, stale pointers and a two-way parts check
 - `T-0258` [vision] P2 — Write where the installed index and guide pages live, and how they arrive, into ICD-06 section 5
+- `T-0260` [fw] P2 — Rewrite ICD-03 section 6 (b) as the calibration the twin runs and Klipper replays
 - `T-0261` [app] P2 — Decide what ICD-04 still leaves open before its freeze: decklist parsing, photo lifetime and the cover loop's row in the state machine
 - `T-0262` [demo] P2 — Build the guide pages in CI and publish them as an archive the install can pin
 - `T-0263` [fw] P2 — Give _GOTO one threshold for the travel rule and the overshoot, and drop _CC.cols with its replay rewrite
@@ -40,13 +40,15 @@ Gates ticked: G0, G1
 - `T-0268` [app] P2 — Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures
 - `T-0270` [cad] P2 — Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought
 - `T-0271` [demo] P2 — Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page
-- `T-0272` [elec] P2 — Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register
 - `T-0274` [cad] P2 — Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid
-- `T-0277` [qa] P2 — Close what review left in the pick-rig bench page: register rows that now exist, the reused cover parts and where the 1,000 presses sit
 - `T-0278` [qa] P2 — Run the overhang scan over every printed piece and write the supports table the print plan needs
 - `T-0279` [sim] P2 — Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally
 - `T-0282` [vision] P2 — Hold the station's 25-place grid with a test, say what the 100 % assumes, and make the CI timing step fail when it should
 - `T-0283` [elec] P2 — Run elec's cable and reach scripts in CI against ICD-02, say what the cover sensor's 14 mm rests on, and close what two reviews left
+- `T-0285` [bom] P2 — Put C7's screws in the register in place of C6's, with spares
+- `T-0286` [mech] P2 — Correct C7's assembly order, check the nut slot's front wall and the web's sweep, and name the bridge's stall case
+- `T-0287` [mech] P2 — Pin the hinge sweep, re-check the shelf joint with the hook slots, and bring ICD-01's lid row to the drawn lids
+- `T-0288` [qa] P2 — Bring the pick-rig bench page and the thresholds to three merges: the cover loop's 14 mm, the 12 mm/s home ceiling and the bought cart plate
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0162` [docs] P3 — Write the setup guide's firmware chapter
 - `T-0173` [sys] P3 — Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
@@ -66,6 +68,7 @@ Gates ticked: G0, G1
 - `T-0247` [mech] P3 — Budget the tower standing lower than column 0 at home, and state the bin placement tolerance the joints give in ICD-01 section 6
 - `T-0250` [sys] P3 — Make the trigger-path checker see what review got past it, say what it cannot see, and audit which workflows are required
 - `T-0284` [bom] P3 — Bring the cover-loop wire's lengths in the parts register and the order page in line with ICD-02
+- `T-0289` [elec] P3 — Make the cover loop's post wire count reproduce, hold the channel sizes with a check, and correct the camera cable in elec's report
 
 ## F0
 
@@ -248,7 +251,7 @@ Gates ticked: G0, G1
 | [T-0189](tasks/T-0189-put-the-rack-backlash-into-icd-01-and-the-section-check.md) | mech | done |  | Put the rack's 0.45 mm backlash into ICD-01 section 6 and the section check: track motor axis at y 203.62 |
 | [T-0190](tasks/T-0190-draw-the-retriever-with-the-track-motor-and-pinion.md) | cad | done |  | Draw the retriever as ADR-0027 Amendment 1 has it: track motor, pinion and mount, overhang 107 |
 | [T-0191](tasks/T-0191-draw-the-end-cap-with-rack-stub-and-striker-and-the-tower-base.md) | cad | done |  | Draw the 82 mm end cap with the rack stub and striker, and the tower base with the jack and no track motor seat |
-| [T-0192](tasks/T-0192-build-the-assembly-as-a-starter-plus-one-add-on.md) | cad | todo | waits on T-0251, T-0252 | Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline |
+| [T-0192](tasks/T-0192-build-the-assembly-as-a-starter-plus-one-add-on.md) | cad | todo | waits on T-0252 | Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline |
 | [T-0193](tasks/T-0193-match-an-exact-reading-against-name-only-cards.md) | app | done |  | Match an exact reading against a catalogued name-only card's candidates, and soak with a wrong best guess |
 | [T-0194](tasks/T-0194-close-the-open-points-of-the-wiring-design.md) | elec | done |  | Close the wiring design's open points: fuse part and curve, regulator terminals and stock, small-wire gauge, connector count |
 | [T-0195](tasks/T-0195-agree-refusals-on-real-streams-and-catch-unknown-commands-in-the-replay.md) | sim | done |  | Make the suite refuse and fail more ways, show Klipper agreeing on the refusals, and catch an unknown command inside a macro |
@@ -302,21 +305,21 @@ Gates ticked: G0, G1
 | [T-0243](tasks/T-0243-bring-icd-02-section-7-in-line-with-the-drawn-bases.md) | elec | done |  | Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019 |
 | [T-0244](tasks/T-0244-read-the-normally-closed-switches-without-inversion.md) | fw | done |  | Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface |
 | [T-0245](tasks/T-0245-serve-wall-columns-from-the-twin-and-hold-the-starter-until-a-count.md) | sim | done |  | Serve `wall_columns` from the twin, hold the starter until `measure_wall`, and forget the count on a restart |
-| [T-0246](tasks/T-0246-close-what-review-left-in-the-reach-mount-and-the-cart-bridge.md) | mech | ready |  | Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere |
+| [T-0246](tasks/T-0246-close-what-review-left-in-the-reach-mount-and-the-cart-bridge.md) | mech | done |  | Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere |
 | [T-0247](tasks/T-0247-budget-the-tower-standing-low-and-state-the-bin-placement-tolerance.md) | mech | ready |  | Budget the tower standing lower than column 0 at home, and state the bin placement tolerance the joints give in ICD-01 section 6 |
-| [T-0248](tasks/T-0248-draw-the-cart-bridge-and-the-reach-motor-mount.md) | cad | todo | waits on T-0246 | Draw the cart bridge and the reach motor mount from ADR-0016 Amendment 3 C6, and check the lift against the cart at the lowest pick |
-| [T-0249](tasks/T-0249-rerun-the-home-budget-with-mechs-relief-and-hold-currents-to-icd-02.md) | fw | ready |  | Re-run the home over-travel budget with mech's 0.37 mm relief, restate ICD-03's speed ceiling, and hold the driver currents to ICD-02 |
+| [T-0248](tasks/T-0248-draw-the-cart-bridge-and-the-reach-motor-mount.md) | cad | ready |  | Draw the cart bridge and the reach motor mount from ADR-0016 Amendment 3 C7, and check the lift against the cart at the lowest pick |
+| [T-0249](tasks/T-0249-rerun-the-home-budget-with-mechs-relief-and-hold-currents-to-icd-02.md) | fw | done |  | Re-run the home over-travel budget with mech's 0.37 mm relief, restate ICD-03's speed ceiling, and hold the driver currents to ICD-02 |
 | [T-0250](tasks/T-0250-make-the-trigger-path-checker-see-what-review-got-past-it.md) | sys | ready |  | Make the trigger-path checker see what review got past it, say what it cannot see, and audit which workflows are required |
-| [T-0251](tasks/T-0251-draw-the-joint-frame-and-narrow-the-lids-and-back-covers.md) | cad | ready |  | Draw the joint frame and narrow the lids and back covers to fit between its ribs |
-| [T-0252](tasks/T-0252-cut-the-top-rail-into-pieces-and-take-the-caps-sockets-away.md) | cad | todo | waits on T-0251 | Cut the top rail into 543 + 216 mm pieces on the frames' ribs and take the cap's two sockets away |
-| [T-0253](tasks/T-0253-draw-the-lifts-stop-tab-and-the-lead-ins-along-the-z-home-line.md) | cad | todo | waits on T-0251 | Draw the lift's stop tab under the tower lid and the lead-ins along the Z home line |
+| [T-0251](tasks/T-0251-draw-the-joint-frame-and-narrow-the-lids-and-back-covers.md) | cad | done |  | Draw the joint frame and narrow the lids and back covers to fit between its ribs |
+| [T-0252](tasks/T-0252-cut-the-top-rail-into-pieces-and-take-the-caps-sockets-away.md) | cad | ready |  | Cut the top rail into 543 + 216 mm pieces on the frames' ribs and take the cap's two sockets away |
+| [T-0253](tasks/T-0253-draw-the-lifts-stop-tab-and-the-lead-ins-along-the-z-home-line.md) | cad | ready |  | Draw the lift's stop tab under the tower lid and the lead-ins along the Z home line |
 | [T-0254](tasks/T-0254-seat-both-d2f-switches-as-the-datasheet-reads.md) | cad | todo | waits on T-0253 | Seat both D2F switches as the datasheet reads: the Z home case and the tray nose |
-| [T-0255](tasks/T-0255-close-what-review-left-in-the-z-home-ride-and-resize-the-wall-end-leaf.md) | mech | ready |  | Close what review left in the Z home ride and re-size the wall-end leaf for the lever as read |
+| [T-0255](tasks/T-0255-close-what-review-left-in-the-z-home-ride-and-resize-the-wall-end-leaf.md) | mech | done |  | Close what review left in the Z home ride and re-size the wall-end leaf for the lever as read |
 | [T-0256](tasks/T-0256-close-the-install-scripts-review-defects.md) | fw | ready |  | Close the install script's review defects: the archive check, a re-run over a newer index, and the swap |
 | [T-0257](tasks/T-0257-close-what-review-left-in-the-assembly-guide.md) | docs | ready |  | Close what review left in the assembly guide: the soldering rule, the tray row, stale pointers and a two-way parts check |
 | [T-0258](tasks/T-0258-write-the-installed-index-and-its-delivery-into-icd-06.md) | vision | ready |  | Write where the installed index and guide pages live, and how they arrive, into ICD-06 section 5 |
 | [T-0259](tasks/T-0259-pin-what-review-left-open-in-the-calibration-sweep.md) | sim | done |  | Pin what review left open in the calibration sweep: the station's 1.0 mm bar and the figures past the limits |
-| [T-0260](tasks/T-0260-rewrite-icd-03-section-6b-as-the-calibration-that-runs.md) | fw | todo | waits on T-0249 | Rewrite ICD-03 section 6 (b) as the calibration the twin runs and Klipper replays |
+| [T-0260](tasks/T-0260-rewrite-icd-03-section-6b-as-the-calibration-that-runs.md) | fw | ready |  | Rewrite ICD-03 section 6 (b) as the calibration the twin runs and Klipper replays |
 | [T-0261](tasks/T-0261-icd04-last-rows-before-freeze.md) | app | ready |  | Decide what ICD-04 still leaves open before its freeze: decklist parsing, photo lifetime and the cover loop's row in the state machine |
 | [T-0262](tasks/T-0262-publish-the-guide-pages.md) | demo | ready |  | Build the guide pages in CI and publish them as an archive the install can pin |
 | [T-0263](tasks/T-0263-one-threshold-and-drop-cols.md) | fw | ready |  | Give _GOTO one threshold for the travel rule and the overshoot, and drop _CC.cols with its replay rewrite |
@@ -328,12 +331,12 @@ Gates ticked: G0, G1
 | [T-0269](tasks/T-0269-route-the-stations-camera-cable-where-the-decision-puts-it.md) | cad | done |  | Route the photo station's camera cable in front of y 128, clear of the cart, and bring ADR-0013 and ICD-06 in line with the drawn bosses |
 | [T-0270](tasks/T-0270-draw-the-cover-sensor-seats-and-their-wire-channels.md) | cad | ready |  | Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought |
 | [T-0271](tasks/T-0271-clear-the-false-path-notes-and-the-stale-cap-words-on-the-page.md) | demo | ready |  | Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page |
-| [T-0272](tasks/T-0272-bring-the-camera-cable-and-the-cover-loop-wire-into-icd-02.md) | elec | ready |  | Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register |
+| [T-0272](tasks/T-0272-bring-the-camera-cable-and-the-cover-loop-wire-into-icd-02.md) | elec | done |  | Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register |
 | [T-0273](tasks/T-0273-close-what-review-left-in-b-006.md) | qa | done |  | Close what review left in bench request B-006 before Tyler prints from it |
 | [T-0274](tasks/T-0274-draw-the-camera-cable-as-a-part.md) | cad | ready |  | Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid |
 | [T-0275](tasks/T-0275-make-the-cover-sensor-model-run-and-see-a-lifted-lid.md) | elec | done |  | Make the cover sensor's model run again and show a lid lifted 10 mm opens its reed across the pull-in range |
 | [T-0276](tasks/T-0276-close-what-review-left-in-b-006-second-pass.md) | qa | done |  | Close what the second review left in bench request B-006: the support settings, two wrong heights and the leaf's measurements |
-| [T-0277](tasks/T-0277-close-what-review-left-in-b-002.md) | qa | ready |  | Close what review left in the pick-rig bench page: register rows that now exist, the reused cover parts and where the 1,000 presses sit |
+| [T-0277](tasks/T-0277-close-what-review-left-in-b-002.md) | qa | done |  | Close what review left in the pick-rig bench page: register rows that now exist, the reused cover parts and where the 1,000 presses sit |
 | [T-0278](tasks/T-0278-a-supports-table-for-every-printed-piece.md) | qa | ready |  | Run the overhang scan over every printed piece and write the supports table the print plan needs |
 | [T-0279](tasks/T-0279-the-last-goto-pocket-disagreements-before-a-count.md) | sim | ready |  | Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally |
 | [T-0280](tasks/T-0280-match-a-re-verifys-readings-to-the-pocket-as-a-whole.md) | app | ready |  | Match a re-verify's readings to the pocket's cards as a whole, count wrong settles in the soak, and correct what the state machine document says is left |
@@ -341,6 +344,11 @@ Gates ticked: G0, G1
 | [T-0282](tasks/T-0282-hold-the-station-grid-with-a-test-and-say-what-the-100-percent-assumes.md) | vision | ready |  | Hold the station's 25-place grid with a test, say what the 100 % assumes, and make the CI timing step fail when it should |
 | [T-0283](tasks/T-0283-run-elecs-scripts-in-ci-and-close-what-review-left.md) | elec | ready |  | Run elec's cable and reach scripts in CI against ICD-02, say what the cover sensor's 14 mm rests on, and close what two reviews left |
 | [T-0284](tasks/T-0284-bring-the-cover-loop-wire-figures-in-the-register-in-line-with-icd-02.md) | bom | ready |  | Bring the cover-loop wire's lengths in the parts register and the order page in line with ICD-02 |
+| [T-0285](tasks/T-0285-put-c7s-screws-in-the-register.md) | bom | ready |  | Put C7's screws in the register in place of C6's, with spares |
+| [T-0286](tasks/T-0286-correct-c7s-assembly-order-and-check-the-nut-slot.md) | mech | ready |  | Correct C7's assembly order, check the nut slot's front wall and the web's sweep, and name the bridge's stall case |
+| [T-0287](tasks/T-0287-pin-the-hinge-sweep-and-recheck-the-shelf-joint-with-the-hook-slots.md) | mech | ready |  | Pin the hinge sweep, re-check the shelf joint with the hook slots, and bring ICD-01's lid row to the drawn lids |
+| [T-0288](tasks/T-0288-bring-b-002-and-the-thresholds-to-three-merges.md) | qa | ready |  | Bring the pick-rig bench page and the thresholds to three merges: the cover loop's 14 mm, the 12 mm/s home ceiling and the bought cart plate |
+| [T-0289](tasks/T-0289-make-the-post-wire-count-reproduce-and-hold-the-channel-sizes.md) | elec | ready |  | Make the cover loop's post wire count reproduce, hold the channel sizes with a check, and correct the camera cable in elec's report |
 
 ## F2
 

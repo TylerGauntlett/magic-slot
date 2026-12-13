@@ -3,7 +3,7 @@ id: T-0251
 title: Draw the joint frame and narrow the lids and back covers to fit between its ribs
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
