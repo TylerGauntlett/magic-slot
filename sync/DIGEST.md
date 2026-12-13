@@ -155,6 +155,12 @@ OP-7 reads the task IDs in that table of `human/REVIEW.md`: adding an ID there c
 - New tasks **T-0280, T-0281 (app, P1), T-0282 (vision), T-0283 (elec), T-0284 (bom)**. Amended: T-0239, T-0257,
   T-0270, T-0277, T-0278. Calls C-1215 to C-1254. No gate ticked.
 - Parts lists, `--changes bed365fb`: no change.
+- **Five pull requests reached review during this run and were left unread for the next one (C-1255):** #324
+  (T-0246, mech), #325 (T-0249, fw), #327 (T-0251, cad), #328 (T-0277, qa), #329 (T-0255, mech). **#328 was
+  claimed before this run amended T-0277** (TH-V2 and B-002 step 43 to ICD-02's 14 mm): if #328 does not cover the
+  amendment, merge it on its own criteria and make the amendment a new qa task. #329 was claimed before the mech
+  inbox line from T-0276 (which point the leaf's stiffness is taken at): check whether it answers it. #327 was
+  claimed before T-0270's amendment: T-0270's seats must survive the narrowed lids.
 - Not done this run: `human/REVIEW.md` section 5 only added to (sys, proposed); the published demo page was not
   opened; the `order point` workflow was not dispatched; this digest is still over 150 lines.
 
@@ -164,13 +170,13 @@ OP-7 reads the task IDs in that table of `human/REVIEW.md`: adding an ID there c
 | --- | --- |
 | app | **T-0280 (P1)**, **T-0281 (P1)**, T-0261, T-0268 |
 | bom | T-0266 (amended three times), T-0214, **T-0284** |
-| cad | T-0251, **T-0270 (ready now)**, T-0274, T-0197. Waiting: T-0252 and T-0253 (on T-0251), T-0254 (on T-0253), T-0192 (fable; on T-0251, T-0252), T-0248 (on T-0246) |
+| cad | T-0251 (in review, #327), **T-0270 (ready now)**, T-0274, T-0197. Waiting: T-0252 and T-0253 (on T-0251), T-0254 (on T-0253), T-0192 (fable; on T-0251, T-0252), T-0248 (on T-0246) |
 | demo | T-0262, T-0271, T-0218, T-0222. Waiting: T-0171 (on T-0192) |
 | docs | T-0257 (amended four times), T-0267, T-0162. Waiting: T-0172 (on T-0192) |
 | elec | T-0272, **T-0283**, T-0240 |
-| fw | T-0249 (running, #325), T-0256, T-0263, T-0213. Waiting: T-0260 (on T-0249) |
-| mech | T-0246 (running, #324), T-0255, T-0186, T-0247 |
-| qa | T-0277 (amended), T-0278 (amended), T-0239 (amended) |
+| fw | T-0249 (in review, #325), T-0256, T-0263, T-0213. Waiting: T-0260 (on T-0249) |
+| mech | T-0246 (in review, #324), T-0255 (in review, #329), T-0186, T-0247 |
+| qa | T-0277 (in review, #328; see below), T-0278 (amended), T-0239 (amended) |
 | sim | T-0279, T-0130, T-0196 |
 | sys | T-0173, T-0200, T-0220, T-0250 |
 | vision | T-0258, **T-0282**, T-0221, T-0238 |
@@ -230,7 +236,7 @@ step (after app). **sys:** shorten `human/REVIEW.md` section 5 into a file; whet
   `rerun-failed-jobs`. A `demo` run on `main` is cancelled by the next push to `main`: read the newest one.
 - Agent sessions cannot reach third-party GitHub, Scryfall, the Pages API or some vendors; **CI can** (ladder
   rung 2).
-- **Numbers:** next free ADR-0029. Next bench request B-007. Next task **T-0285**. Next call **C-1255** (workers: do
+- **Numbers:** next free ADR-0029. Next bench request B-007. Next task **T-0285**. Next call **C-1256** (workers: do
   not number calls). Next `S-` ID **S-082**, `F-` **F-017**, `P-` **P-031**, risk RK-34. Take IDs last, just before
   release, and check open pull requests.
 - **Merge on CI, not on local suites alone.** Merge `main` into a branch, push, and read its checks before
