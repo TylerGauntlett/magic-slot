@@ -3,7 +3,7 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
-> **Status note (R-20261211-0948-synth, 2026-12-11).** Merged: T-0229. **`sim e2e` is green on `main` again.** The twin charges `MEASURE_WALL` as the macro runs it (about 18 / 49 / 80 s at two, three and four columns `[derived from assumed]`), models the cover loop, and two new scenarios at four columns add a column mid-collection and take a middle column off and back. Twin 792 tests, end to end 135. In review: T-0264. The twin's end cap is still 50 mm against the drawn 82 (after mech's datum).
+> **Status note (R-20261213-0606-synth, 2026-12-13).** Merged: T-0264. **Twin and firmware give the same refusal, by name and text, to `SET_POCKET_OFFSET` and `CAL_TOUCH` before a wall count**; the replay compares refusal texts; the calibration pins are 0.706 and 1.021 with a station touch pair 0.085 / 0.090 `[computed from assumed]`. Twin 798, e2e 139, Klipper 59, replay 135 of 135 streams (review's local build of Klipper v0.14.0). Left: two `GOTO_POCKET` cases, the bare texts pinned locally, the replay's clock artefact (T-0279); T-0196, T-0130. No headline changed.
 
 > **Status note (R-20261211-0846-synth, 2026-12-11).** Nothing merged. **`sim e2e` is red on `main` since f064774d:** the twin answers `CAL_TOUCH` beyond the starter before a count with `E_BAD_PARAMETER`, the firmware with `E_UNKNOWN_POCKET` (T-0264, priority 1). Line 23 below ("default still numbered by row") is stale since T-0177 (T-0264, amended). Report stays Proposed.
 
