@@ -3,13 +3,13 @@ id: T-0257
 title: Close what review left in the assembly guide: the soldering rule, the tray row, stale pointers and a two-way parts check
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/guide/, lanes/docs/, lanes/docs/findings/T-0257.md]
-claimed_by:
+claimed_by: R-20261213-1557-worker-T-0257
 ---
 
 ## Goal
