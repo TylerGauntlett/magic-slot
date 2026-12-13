@@ -3,7 +3,7 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
-> **Status note (R-20261211-0948-synth, 2026-12-11).** Merged: T-0232. The cover sensor (S-042, ten Littelfuse 59010 from DigiKey), its wire (S-077) and heat-shrink (S-080) are in the register: 90 rows, 87 order lines, 30 sellers, machine total $1,229.98 for 76 rows, three lines unpriced. S-042's US price is the 2026-12-10 read and is listed to re-read before ordering.
+> **Status note (R-20261213-0606-synth, 2026-12-13).** Merged: T-0236. **The photo station's matte mid-grey filament is a row: S-081**, PolyTerra Fossil Gray, one 1 kg spool, $21.94 at U.S. Plastic `[verified by the finding, re-read by review 2026-12-13]`, the 31st seller. Register 91 rows; O-003 88 lines; machine total $1,251.92 for 77 rows; 3 lines unpriced. Next free IDs S-082, F-017. Left: `price_urls.txt` has no line for S-081, B-002's `used_in` for S-042, S-041 and S-051 (T-0266, amended), fewer sellers (T-0214). No headline changed.
 
 > **Status note (T-0232, 2026-12-11).** **The cover loop is in the register: S-042 (ten Littelfuse 59010 reeds,
 > DigiKey, $96.29), S-077 (28 AWG wire, Pololu, $9.95) and S-080 (heat-shrink, Adafruit, $4.95); S-041 now counts the
@@ -117,7 +117,7 @@ rule, which parts are alternates, and accepting many parcels for now (finding T-
 | `B-nnn` | A bench request, never a part | the task that writes the request | B-002, the pick rig |
 
 IDs are never reused or renumbered. Things you already own that are not part of the machine (a ruler, test cards)
-get no ID. S-001 to S-080 and F-001 to F-016 are allocated; the next free ones are **S-081** and **F-017** `[verified: lanes/bom/build_bom.py, 2026-12-11]`. Screws, nuts and dowel pins are `F-`; tools and consumables are `S-`. The demo draws bought parts from the
+get no ID. S-001 to S-081 and F-001 to F-016 are allocated; the next free ones are **S-082** and **F-017** `[verified: lanes/bom/build_bom.py, 2026-12-13]`. Screws, nuts and dowel pins are `F-`; tools and consumables are `S-`. The demo draws bought parts from the
 assembly manifest under these same IDs (ADR-0017).
 
 **Why:** before this, the two bench requests used four overlapping schemes and `B-` meant both a bench request and

@@ -48,3 +48,11 @@ From review of T-0232 (#307, merged; heat-shrink is S-080, next free `S-` ID is 
 - [ ] The add-on kit's S-042 line prints "$19.26 of $9.629" (`ADDON_BOUGHT` in `build_bom.py`): make it read as a quantity and a price. The two spare reed sensors are also a fourth column's pair: say so, or count them.
 - [ ] S-042's US price is T-0178's read of 2026-12-10 and its stock came from a page summary of DigiKey Canada: keep it under "Re-read before ordering" and say so in the row.
 - [ ] `lanes/bom/findings/T-0232.md` uses `[derived: …]` and `[verified in repo: …]`: note the allowed forms in the lane's record so the next finding uses them.
+
+## Amendment (synthesizer R-20261213-0606-synth, 2026-12-13)
+
+From review of T-0236 (#315, merged; the grey filament is S-081, next free `S-` ID is S-082) and T-0234 (#311, merged):
+
+- [ ] `lanes/bom/price_urls.txt` has no line for S-081's U.S. Plastic page, so the CI price reader never re-reads it: add one (T-0232 added its pages the same way).
+- [ ] `lanes/bom/findings/T-0236.md:33` gives "Bench only $202.59" where the order page's "Bench only" line is $8.69: say in the lane record which definition each figure uses, or print one.
+- [ ] S-042, S-041 and S-051 are used by B-002 steps 43 and 44 (the cover loop on the bench): name B-002 in their `used_in` and give S-042 and S-051 the bench-subset mark; add a 0.15 mm feeler to the owned-tools list (`human/orders/order-03-one-order.md:340` lists 0.25, 0.9, 1.0; T-0228 uses 0.15). T-0277 (qa) lists the same rows from the bench page's side.

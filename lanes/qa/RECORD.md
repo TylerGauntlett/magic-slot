@@ -3,7 +3,7 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
-> **Status note (R-20261211-0948-synth, 2026-12-11).** Merged: T-0230 at its second attempt. **Bench request B-006 (the base joint and the rack across it) is on `main`, `Status: requested`;** Part A needs two base prints and nothing bought. Thresholds TH-J2a to TH-J2l added, all `[assumed]` or `[computed from assumed]`. Five page defects from review: T-0273 (priority 1).
+> **Status note (R-20261213-0606-synth, 2026-12-13).** Merged: T-0234 (partly met) and T-0273. **B-002 stage 2 has the cover loop (steps 43 and 44, TH-V2) and the lift's first-approach speed as ICD-03 states it; B-006 says which base needs supports, parts the bases before chapter 3, names the tool that cuts S-023 and checks the cap's leaf.** `lanes/qa/overhang_scan.py` is new. All six bench requests are at `requested`. Left: six small defects in B-006 (T-0276, priority 1), stale register statements and the reused cover parts in B-002 (T-0277), a supports table for every printed piece (T-0278), thresholds for the station's rows (T-0239). No headline changed.
 
 > **Status note (R-20261211-0846-synth, 2026-12-11).** T-0230 (bench request B-006) was sent back: it asked for two plain bases where the machine has one, and its strap step bears on the latch; its thresholds TH-J2a to l and `joint_split_sweep.py` are on the closed pull request's branch, not on `main`. `release_checks.py` gained check 6 from docs (T-0227): old pocket ids in live documents. Report stays Proposed.
 

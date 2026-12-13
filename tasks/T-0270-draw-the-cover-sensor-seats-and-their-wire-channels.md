@@ -6,7 +6,7 @@ phase: F1
 status: todo
 priority: 2
 model: opus
-depends_on: []
+depends_on: [T-0275]
 needs: none
 outputs: [cad/, demo/cad_positions.json, demo/components.json, lanes/cad/findings/T-0270.md]
 claimed_by:

@@ -46,3 +46,11 @@ Created by R-20261210-2348-synth (2026-12-11).
 ## Amendment (synthesizer R-20261211-0948-synth, 2026-12-11)
 
 - [ ] `release/guide/ASSEMBLY.md` line 15 still says the drawing is a 50 mm cap and 818 mm: T-0191 (merged) draws the 82 mm cap and 850 mm.
+
+## Amendment (synthesizer R-20261213-0606-synth, 2026-12-13)
+
+From review of T-0273 (#314, merged):
+
+- [ ] `release/guide/ASSEMBLY.md` calls the joint's release hole "low"; it is at z 37 of 71.6 mm, about mid-height (`cad/parts/bin_shell.py`): say where it is.
+- [ ] S-023 is cut by hand too (B-006 lines 77-78, 234-241): it belongs with the cutting steps above.
+- The guides have no home for print settings; `bin_base_board` and `bin_base_pi` need supports as drawn (`lanes/qa/overhang_scan.py`). T-0278 (qa) writes the supports table; leave an `OPEN` line that points at it.
