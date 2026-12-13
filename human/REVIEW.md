@@ -108,7 +108,7 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The page is published from
-`main` by the `demo` workflow. @@DEMO@@ This run could not open the page (the session's page reader refuses the address).
+`main` by the `demo` workflow. Its last run was green and published (run 49079283051 at commit 715d84d, 2026-12-13 about 07:17 UTC, after all five of this run's merges), so the page carries the camera cable's new route in bay 1. This run could not open the page (the session's page reader refuses the address).
 
 **What changes on the page with this run's merges:** in bay 1 the floor slot behind the camera and the groove
 under it are gone and a thin guide rib stands beside the camera board (T-0269); the camera's note says where its
