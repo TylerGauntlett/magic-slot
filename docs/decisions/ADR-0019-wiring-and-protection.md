@@ -30,9 +30,10 @@ What the protection has to work with, from lookups:
 
 ### 1. One fuse: 4 A blade fuse in the 24 V positive lead, at the jack
 
-**A 4 A ATO blade fuse, Littelfuse 0287004 (287 series, 32 V; the successor of the 257 series' 0257004.PXPV, pink)**,
+**A 4 A ATO blade fuse, Littelfuse 0287004.U (287 series, 32 V; the successor of the 257 series' 0257004.PXPV, pink;
+"0287004" is the series stem the data sheet prints, 0287004.U the orderable part, register S-062)**,
 in an inline holder with 18 AWG leads, in the positive wire straight after the jack adapter (S-033) in the tower
-base's left end wall, before the 0.95 m run to the board. Any ATO/ATC 4 A 32 V blade with the same curve will do. The
+base's left end wall, before the 1.05 m run to the board (ICD-02 section 7; 0.95 m until T-0243 routed it through the drawn notches). Any ATO/ATC 4 A 32 V blade with the same curve will do. The
 holder's leads go into the jack adapter's screw terminal and a lever connector (decision 3); nothing is soldered or
 crimped.
 
@@ -51,7 +52,7 @@ https://www.farnell.com/datasheets/5428.pdf (Littelfuse 257 catalogue page), bot
 Littelfuse's own note on low overloads: "fuse behavior at these currents can be difficult to predict" and "low-value
 overloads are not generally considered part of the fuse specifications" [verified:
 https://m.littelfuse.com/~/media/files/littelfuse/technical%20resources/documents/application%20notes/littelfuse%20fuse%20low%20overload%20performance.pdf,
-stored copy, read 2026-12-10].
+stored copy, its date not recorded, read 2026-12-10].
 
 The adapter (S-018) goes into hiccup at 110 to 150 % of 90 W, i.e. 4.1 to 5.6 A at 24 V `[derived from verified:
 GST90A datasheet, Context]`. Put together (**corrected by T-0194**; T-0087 said the fuse "opens first" between 4 and
@@ -66,7 +67,7 @@ GST90A datasheet, Context]`. Put together (**corrected by T-0194**; T-0087 said 
   the adapter's hiccup, with or without the fuse.
 - Normal draw is about 1.9 A `[derived from assumed]` (T-0052), so 4 A carries it at under half its rating with room
   for the pump's start.
-- Why at the jack: everything downstream, including the 0.95 m run, is covered; the fuse is reachable by lifting the
+- Why at the jack: everything downstream, including the 1.05 m run, is covered; the fuse is reachable by lifting the
   tower's back cover (ADR-0018) without touching the board.
 - Holder: Del City 78325, "ATC/ATO Inline Fuse Holder, Black w/ Red Leads, 18 Ga, 10 Amp, 32V (1 MIN)", $1.294 at 1,
   "IN STOCK"; lead length not stated [verified: https://www.delcity.net/store/fuses-fuse-accessories/holders-circuit-taps/atc-ato-blade/inline-without-led/78325/, read 2026-12-10].
@@ -80,7 +81,7 @@ GST90A datasheet, Context]`. Put together (**corrected by T-0194**; T-0087 said 
 
 | Circuit | Size | Carries | Tag |
 | --- | --- | --- | --- |
-| Every 24 V run this design cuts: jack → fuse → board `POWER IN`; E0 → pump; the FAN0 and FAN1 extensions to the valve and the regulator | **18 AWG**, red (+) and black (−) | 1.9 A in all; 0.08 to 0.50 A per branch; at most 5.6 A in a fault (decision 1) | 18 AWG is rated 7 A in Mean Well's own table ("AWG 18 ... 0.8 mm² ... 7A") [verified: https://www.meanwell.com/Upload/PDF/DDR%20DIN%20rail%20power%20supply.pdf, stored copy, read 2026-12-10]; it is above the adapter's 5.6 A |
+| Every 24 V run this design cuts: jack → fuse → board `POWER IN`; E0 → pump; the FAN0 and FAN1 extensions to the valve and the regulator | **18 AWG**, red (+) and black (−) | 1.9 A in all; 0.08 to 0.50 A per branch; at most 5.6 A in a fault (decision 1) | 18 AWG is rated 7 A in Mean Well's own table ("AWG 18 ... 0.8 mm² ... 7A") [verified: https://www.meanwell.com/Upload/PDF/DDR%20DIN%20rail%20power%20supply.pdf, stored copy, its date not recorded, read 2026-12-10]; it is above the adapter's 5.6 A |
 | The regulator's 5 V output to the two 221-413s | **18 AWG** | 0.24 A (T-0208's lights); at most 3 A, the regulator's rating | same; the regulator's own limit caps it |
 | Switches, cover loop's run to the board, tray switches, every signal pair, fixed or moving | **24 AWG stranded, high-flex (silicone or PVC fine-strand)** | under 1 mA (decision 9) | 24 AWG is the thinnest a lever connector takes (decision 3) |
 | Motors | **the bought cable's own wire**, not cut | 0.31 to 0.8 A RMS per phase | gauge not stated by sellers `[assumed]` 22–26 AWG; the drivers limit current |
@@ -159,9 +160,9 @@ power run.
 
 | Part | Route without solder | Tag | Result |
 | --- | --- | --- | --- |
-| **Vacuum sensor** | The Adafruit 3965 (S-010) has no plug: its guide says "Be sure to solder all pins". **Replace it with the SparkFun Qwiic MicroPressure Sensor (SEN-16476, now register S-049)**: the same Honeywell sensor family ("MPRLS0025PA00001A"), "two Qwiic connectors", address 0x18, "input voltage range should be between 1.8-3.6V"; its port takes "any tubing with an inner diameter of 2.5mm" (our tube S-011 is 4 mm OD × 2.5 mm ID). It reaches the Pi's header through a **Qwiic to female-socket jumper cable** (SparkFun CAB-17261, 150 mm, S-050): four separate sockets, so they go on pins 1, 3, 5 and 14 around the screen's plug | Adafruit: [verified: https://learn.adafruit.com/adafruit-mprls-ported-pressure-sensor-breakout?view=all, 2026-12-06]. SparkFun: [verified: https://learn.sparkfun.com/tutorials/sparkfun-qwiic-micropressure-hookup-guide/all, stored copy, read 2026-12-06]; price $37.95 [verified: register S-049, read through CI by T-0102, 2026-12-09], stock not readable from the page's static text; cable $1.95 [verified: register S-050, read through CI by T-0102, 2026-12-09], stock not readable (T-0087's reading was a stored copy of 2026-10-27, partly through a page summary). That Adafruit's Python driver reads it unchanged (same chip, same address) `[assumed]`: SparkFun publishes only an Arduino library | **Solved, by a parts swap** (now in the register) |
+| **Vacuum sensor** | The Adafruit 3965 (S-010) has no plug: its guide says "Be sure to solder all pins". **Replace it with the SparkFun Qwiic MicroPressure Sensor (SEN-16476, now register S-049)**: the same Honeywell sensor family ("MPRLS0025PA00001A"), "two Qwiic connectors", address 0x18, "input voltage range should be between 1.8-3.6V"; its port takes "any tubing with an inner diameter of 2.5mm" (our tube S-011 is 4 mm OD × 2.5 mm ID). It reaches the Pi's header through a **Qwiic to female-socket jumper cable** (SparkFun CAB-17261, 150 mm, S-050): four separate sockets, so they go on pins 1, 3, 5 and 14 around the screen's plug | Adafruit: [verified: https://learn.adafruit.com/adafruit-mprls-ported-pressure-sensor-breakout?view=all, 2026-12-06]. SparkFun: [verified: https://learn.sparkfun.com/tutorials/sparkfun-qwiic-micropressure-hookup-guide/all, stored copy, its date not recorded, read 2026-12-06]; price $37.95 [verified: register S-049, read through CI by T-0102, 2026-12-09], stock not readable from the page's static text; cable $1.95 [verified: register S-050, read through CI by T-0102, 2026-12-09], stock not readable (T-0087's reading was a stored copy of 2026-10-27, partly through a page summary). That Adafruit's Python driver reads it unchanged (same chip, same address) `[assumed]`: SparkFun publishes only an Arduino library | **Solved, by a parts swap** (now in the register) |
 | **Cut light strip** | The strip (S-004) is cut on its marks; each piece takes a **2-pin solderless clip connector with a 15 cm lead** (S-030, already in the register, sold as the strip's accessory). The two clip leads and the regulator's output meet in two WAGO 221-413s | S-030 [verified by T-0022 in the register, 2026-12-04; the shop page could not be re-read]. Lead gauge not stated: folded if under 24 AWG (decision 3) | **Solved, no change** |
-| **24 V → 5 V regulator** | **Mean Well DDR-15G-5 (S-057)**: DC-DC, "INPUT: 9~36VDC", "OUTPUT: 5V 2.7A (9~12Vin) / 5V 3A (12~36Vin)", **screw terminals** taking AWG 18 to 14, 6 mm strip, 4.4 lb-in; "full protective functions"; input reverse-polarity protection; "No minimum load required"; isolated output ("4KVdc I/O isolation"); 17.5 mm wide, 54.5 mm deep, 90 mm tall; DIN rail TS35, but laid flat in base 1 on a printed clip. Input from FAN1 (decision 10), output to the two 221-413s | manual: [verified: https://www.meanwell.com/Upload/PDF/DDR%20DIN%20rail%20power%20supply.pdf, stored copy, read 2026-12-10]; protections, isolation, width and depth [verified: https://uk.rs-online.com/web/p/dc-dc-converters/1757775, stored copy dated 2026-09-23, read 2026-12-10]; 90 mm height [verified: DigiKey 5896-DDR-15G-5-ND, 2026-12-06, through a page summary only]. **Stock:** TRC Electronics $26.27, "304 in stock, ready to ship" [verified: register S-057, read by T-0143, 2026-12-09]; RS UK 175-7775 £23.21, 823 in stock in its copy of 2026-09-23 (second seller, date old); DigiKey showed 0 at 17 weeks on 2026-12-06 (page summary) | **Solved**: two sellers, one read this week. Fallback if both are out at the order point: the same maker's DDR-15L-5 (18–75 V in) `[assumed: same case]`, not read |
+| **24 V → 5 V regulator** | **Mean Well DDR-15G-5 (S-057)**: DC-DC, "INPUT: 9~36VDC", "OUTPUT: 5V 2.7A (9~12Vin) / 5V 3A (12~36Vin)", **screw terminals** taking AWG 18 to 14, 6 mm strip, 4.4 lb-in; "full protective functions"; input reverse-polarity protection; "No minimum load required"; isolated output ("4KVdc I/O isolation"); 17.5 mm wide, 54.5 mm deep, 90 mm tall; DIN rail TS35, but laid flat in base 1 on a printed clip. Input from FAN1 (decision 10), output to the two 221-413s | manual: [verified: https://www.meanwell.com/Upload/PDF/DDR%20DIN%20rail%20power%20supply.pdf, stored copy, its date not recorded, read 2026-12-10]; protections, isolation, width and depth [verified: https://uk.rs-online.com/web/p/dc-dc-converters/1757775, stored copy dated 2026-09-23, read 2026-12-10]; 90 mm height [verified: DigiKey 5896-DDR-15G-5-ND, 2026-12-06, through a page summary only]. **Stock:** TRC Electronics $26.27, "304 in stock, ready to ship" [verified: register S-057, read by T-0143, 2026-12-09]; RS UK 175-7775 £23.21, 823 in stock in its copy of 2026-09-23 (second seller, date old); DigiKey showed 0 at 17 weeks on 2026-12-06 (page summary) | **Solved**: two sellers, one read this week. Fallback if both are out at the order point: the same maker's DDR-15L-5 (18–75 V in) `[assumed: same case]`, not read |
 
 The Mean Well part was chosen over the potted modules because its data are published by a known maker and its input
 (36 V) has 50 % margin over 24 V; the potted modules found state their limits inconsistently.
@@ -188,7 +189,7 @@ search result's title for this; a title is not a read page, so it is dropped as 
 models, SPDT, with a hinge lever: **D2HW-C211M** (M3-screw mount), D2HW-BL211M and D2HW-EL211M (posts), leads 30 cm,
 gold-alloy contacts, minimum applicable load "5 VDC 1mA" like the D2F-01; but its hinge lever needs **0.75 N** to
 operate against the D2F-01FL's **0.25 N**, and its body size could not be read from the drawings [verified:
-https://www.digikey.hk/htmldatasheets/production/883792/0/0/1/d2hw-c222mr.html, Omron B105-E1-12, stored copy, read
+https://www.digikey.hk/htmldatasheets/production/883792/0/0/1/d2hw-c222mr.html, Omron B105-E1-12, stored copy, its date not recorded, read
 2026-12-10; D2F-01FL "0.25 N {25 gf}" from the D2F data sheet above]. Three times the force matters at the cup (a
 card is pressed by it) and at the trays' grub-screw nose, and the seats cad has drawn are D2F seats; so **the D2F
 stays and its wires are soldered** until a `mech` task checks the D2HW against the seats and the forces.
@@ -244,7 +245,7 @@ one, B-002). The alternative, a series Schottky diode in the red run, adds a par
 
 The D2F-01's **minimum applicable load is "1 mA at 5 VDC"**, gold-alloy crossbar contacts, contact resistance 100 mΩ
 max., and Omron calls the minimum "the N-level reference value" (a failure-rate reference, not a hard limit) [verified:
-D2F data sheet above, stored copy, read 2026-12-10]. **All eight switches run under it**, by about ten times. The D2HW
+D2F data sheet above, stored copy dated 2026-12-10, read 2026-12-10]. **All eight switches run under it**, by about ten times. The D2HW
 states the same 1 mA, so swapping switches does not help.
 
 **Decided: accept it, and test it.** Gold crossbar contacts at a few volts and tens of microamps are the usual way 3D
@@ -293,15 +294,15 @@ input; `check_pins.py` strips `^`, `~` and `!` before comparing, so its rule is 
 
 - ICD-02 section 8 is the one wiring table; section 2 now gives each switch input's polarity; the guide and the
   firmware read from it.
-- `bom`: Littelfuse 0287004 (ATO 4 A 32 V) ×3, Del City 78325 holder; **18 AWG red and black, about 3 m each**
-  (replaces 18 AWG 1 m each and 22 AWG 2 m) `[derived from assumed: 0.95 m supply, pump, valve and regulator runs in
+- `bom`: Littelfuse 0287004.U (ATO 4 A 32 V) ×3, Del City 78325 holder; **18 AWG red and black, about 3 m each**
+  (replaces 18 AWG 1 m each and 22 AWG 2 m) `[derived from assumed: 0.95 m supply (1.05 m since T-0243: still inside 3 m), pump, valve and regulator runs in
   bases 1 and 2]`; WAGO 221-412 **×30** (three 10-packs; S-058 is one pack today) and 221-413 ×2; pre-crimped XH
   pigtails (2-pin ×6, S-055; 5-pin ×1, not found); six female-socket jumper wires; three 2 m motor cables (no stocked
   listing yet); 24 AWG high-flex (about 20 m in two colours); wrap labels. A second seller for the joint contacts
   (S-051): **Core Electronics** (AUD 13.95 ex GST, "We can dispatch 2 today, and up to 2 more in 8–12 days") and
   **The Pi Hut** (GBP 7.70) [verified:
-  https://core-electronics.com.au/diy-magnetic-connector-straight-6-contact-pins-22mm-pitch.html.plain.md (stored
-  copy) and https://thepihut.com/collections/new-products-maker/products/diy-magnetic-connector-straight-6-contact-pins-2-2mm-pitch
+  https://core-electronics.com.au/diy-magnetic-connector-straight-6-contact-pins-22mm-pitch.html (read as a stored
+  copy, its date not recorded) and https://thepihut.com/collections/new-products-maker/products/diy-magnetic-connector-straight-6-contact-pins-2-2mm-pitch
   (stock partly through a page summary), read 2026-12-10]; DigiKey showed 0 in stock, 1 expected 2027-03-01 (page
   summary, same day). Nothing is ordered (ADR-0023).
 - `cad`: a seat for the fuse holder in the tower base, a flat clip for the regulator (17.5 × 54.5 mm footprint laid
@@ -326,16 +327,20 @@ input; `check_pins.py` strips `^`, `~` and `!` before comparing, so its rule is 
   fallback; USB 0.8 m (3); regulator's terminals, protections, size and two sellers read (4); the D2HW pre-wired
   switch named and the soldered joints counted, about 64 (6); untagged figures tagged (7); new decisions 8 to 11:
   polarity check, small currents, FAN1 on/off, switch polarity `^PIN`.
+- 2026-12-13, T-0243: what review of T-0194 left: the fuse named by its orderable part number 0287004.U; the fuse and
+  holder's cost tagged from the register ($1.56); the Core Electronics link without its `.plain.md` suffix; every
+  stored copy whose date was not kept now says so. The run to the board is 1.05 m (ICD-02 section 7). No decision
+  changes.
 
 ## Alternatives not taken
 
 | Alternative | Why not |
 | --- | --- |
-| No fuse; rely on the adapter's hiccup | Leaves a substitute, bigger supply unlimited; the fuse and holder cost about $2. (T-0087's reason, that the fuse opens first between 4 and 5.6 A, did not survive the curve: decision 1) |
+| No fuse; rely on the adapter's hiccup | Leaves a substitute, bigger supply unlimited; the holder and one fuse cost $1.56 ($1.294 + $0.265; $3.94 with the ten-pack the fuses are sold in) [verified: register S-061 and S-062, Del City, read 2026-12-10]. (T-0087's reason, that the fuse opens first between 4 and 5.6 A, did not survive the curve: decision 1) |
 | A 3 A fuse, so 135 % (4.05 A) falls below the adapter's lowest hiccup | Normal draw 1.9 A rests on assumed pump and valve loads; 3 A leaves little room for the pump's start. Revisit after B-002 step 3 measures them |
 | Keep 22 AWG for the branches | No read figure says 22 AWG carries 5.6 A; 18 AWG has one (Mean Well's table) and is one fewer reel |
 | Diode against reversed polarity | A part, a join and 0.9 W of heat for a mistake a meter check catches (decision 8) |
-| Fuse at the board's input | Leaves the 0.95 m run unprotected and puts the fuse where the builder must reach past the board |
+| Fuse at the board's input | Leaves the 1.05 m run unprotected and puts the fuse where the builder must reach past the board |
 | Crimped connectors throughout | Needs a crimp tool and skill the builder does not have (R11) |
 | Keep the Adafruit sensor and solder its header | Four joints on 2.54 mm pins next to a sensor die: the hardest joints in the build; $9.95 avoids them |
 | A Pi GPIO screw-terminal HAT for the tray switches | Covers the screen's power pins and the sensor's; adds a part |
