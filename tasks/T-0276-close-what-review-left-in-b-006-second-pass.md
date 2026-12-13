@@ -3,7 +3,7 @@ id: T-0276
 title: Close what the second review left in bench request B-006: the support settings, two wrong heights and the leaf's measurements
 lane: qa
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: opus
 depends_on: []
@@ -30,11 +30,11 @@ T-0273 (merged, #314) fixed the five defects of the first review. The second rev
 
 ## Acceptance criteria
 
-- [ ] Each of the six is corrected in `human/bench/B-006-base-joint.md` against the solid (`overhang_scan.py` or a probe of `bin_shell.py`), with the figure's source named.
-- [ ] The support instruction is one a person can follow in Bambu Studio without choosing; what is still `[assumed]` (not sliced) says so.
-- [ ] `Status: requested` stays; no verdict is written; Part A still needs nothing bought.
-- [ ] The guide checker and `python3 lanes/qa/release_checks.py` pass.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Each of the six is corrected in `human/bench/B-006-base-joint.md` against the solid (`overhang_scan.py` or a probe of `bin_shell.py`), with the figure's source named.
+- [x] The support instruction is one a person can follow in Bambu Studio without choosing; what is still `[assumed]` (not sliced) says so.
+- [x] `Status: requested` stays; no verdict is written; Part A still needs nothing bought.
+- [x] The guide checker and `python3 lanes/qa/release_checks.py` pass.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
