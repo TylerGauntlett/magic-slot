@@ -3,13 +3,13 @@ id: T-0275
 title: Make the cover sensor's model run again and show a lid lifted 10 mm opens its reed across the pull-in range
 lane: elec
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/elec/scripts/cover_sensor.py, docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0275.md, .github/workflows/]
-claimed_by:
+claimed_by: R-20261213-0720-worker-T-0275
 ---
 
 ## Goal
