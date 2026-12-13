@@ -320,10 +320,26 @@ its best guess is wrong, and a later reading is `exact` and among its candidates
 card was marked `missing` at the floor and a second card created, because only the best guess was compared). The
 `exact` reading then settles the printing: a `source = 'vision'` row with `printing_sure = 1`, so the card leaves the
 review queue, as a card first read `exact` would never have entered it (judgment call, finding T-0193). An `exact`
-reading outside the candidates is a different card. Tests:
+reading outside the candidates is a different card
+(`test_an_exact_reading_outside_a_name_only_cards_candidates_is_a_different_card`). Tests:
 `test_an_exact_reading_among_a_name_only_cards_candidates_is_that_card_and_settles_it` (re-verify),
-`test_a_returned_name_only_card_read_exact_closes_its_checkout` (return), `test_an_exact_reading_prefers_the_card_whose_best_guess_it_is`
-(two lost cards could match; the score picks). A database made before T-0085 gets `service_inflight.candidates`
+`test_a_returned_name_only_card_read_exact_closes_its_checkout` (return).
+
+**Exact cards first (T-0241).** A settle is for good, so an `exact` reading must not settle a `name_only` card while
+an `exact` card of that printing is the card it really is. Score alone cannot tell them apart: a `name_only` card
+whose (wrong) best guess is the printing read scores 0, as the exact card does, and the rule's own order (oldest
+missing first, missing before checkouts) then picked whichever came first. So an `exact` reading is matched in two
+passes. The first goes through every step of the rule (re-verify: this pocket, missing, other suspect pockets;
+intake: missing, then checkouts) with only the cards whose identity is already `exact` as that printing; the second,
+only when the first found none, goes through the same steps with every card, `name_only` ones included, and settles
+what it finds. A `name_only` reading settles nothing and keeps one pass. Tests:
+`test_an_exact_reading_goes_to_the_exact_card_of_that_printing_before_a_name_only_card` (intake, with the exact
+card missing and with it checked out),
+`test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in_the_pocket` (re-verify) and
+`test_an_exact_reading_prefers_an_exact_card_over_a_name_only_card_whose_best_guess_it_is` (both best guesses agree;
+fails on the code before T-0193 too). What is left: a `name_only` card can still be settled wrongly when its wrong
+best guess is read `exact` and no exact card of that printing is catalogued (the true copy was never filed, or was
+filed `name_only` too); section 9's fourth table counts it. A database made before T-0085 gets `service_inflight.candidates`
 added at start-up (`test_a_journal_table_from_before_t0085_gains_its_candidates_column`).
 
 ## 7. Recovery: power loss, firmware fault, service restart

@@ -656,19 +656,93 @@ def test_a_returned_name_only_card_read_exact_closes_its_checkout():
     assert identity(m, card)[:2] == ("b", "exact") and catalog.diff(twin, m.db) == {}
 
 
-def test_an_exact_reading_prefers_the_card_whose_best_guess_it_is():
-    """Two catalogued cards could be `b`: an exact `b` and a name_only card whose candidates include `b` (best guess
-    `b-promo`). Both lost; an exact `b` comes in. It is the exact card (score 0), not the first row that matches."""
-    twin, m, nb = name_only_b()
+def test_an_exact_reading_prefers_an_exact_card_over_a_name_only_card_whose_best_guess_it_is():
+    """Two lost cards could be `b`: a name_only card whose best guess is `b` (the older missing card) and an exact `b`.
+    Both score 0. An exact `b` comes in: it is the exact card, and the name_only card stays as it was (T-0241). Before
+    T-0193 and on T-0193's code alike the older missing card won the tie and was settled as `b`."""
+    twin, m, nb = name_only_b(best="b")
+    assert identity(m, nb)[:2] == ("b", "name_only")
     twin.load(INPUT, ["b"])
     eb = m.intake(A)["card_id"]
+    assert identity(m, eb)[:2] == ("b", "exact")
     with m.db:
         m._move(nb, "correction", A, None, "dropped")             # the name_only card first: it is the older missing card
         m._move(eb, "correction", A, None, "dropped")
     catalog.rebuild_placement(m.db)
     twin.load(INPUT, [twin.pockets[A].stack.pop().printing])
     assert m.intake(B)["card_id"] == eb
-    assert identity(m, nb)[:2] == ("b-promo", "name_only")
+    assert identity(m, nb)[:2] == ("b", "name_only")
+
+
+# ---- an exact reading ties between an exact card and a name_only card with a wrong best guess (T-0241) ----------
+
+def tie(card2_out: bool):
+    """The review's case (R-20261210-1827-synth): card 1 is truly `b`, filed name_only with best guess `b-promo`; card 2
+    is an exact `b-promo`. Card 1 is missing (the older); card 2 is missing too, or an open checkout."""
+    twin, m, c1 = name_only_b()
+    twin.load(INPUT, ["b-promo"])
+    c2 = m.intake(B)["card_id"]
+    assert identity(m, c2)[:2] == ("b-promo", "exact")
+    with m.db:
+        m._move(c1, "correction", A, None, "dropped")
+        m._move(c2, "checkout" if card2_out else "correction", B, None, "taken" if card2_out else "dropped")
+    catalog.rebuild_placement(m.db)
+    physical = {"b": twin.pockets[A].stack.pop().printing, "b-promo": twin.pockets[B].stack.pop().printing}
+    return twin, m, c1, c2, physical
+
+
+@pytest.mark.parametrize("card2_out", [False, True], ids=["card2-missing", "card2-checked-out"])
+def test_an_exact_reading_goes_to_the_exact_card_of_that_printing_before_a_name_only_card(card2_out):
+    """Feeding the physical `b-promo` (read exact) is card 2, not card 1 settled as `b-promo` for good; feeding `b` then
+    is card 1, settled as `b`. Two cards, nothing missing, no checkout open, both identities right (T-0241)."""
+    twin, m, c1, c2, physical = tie(card2_out)
+    twin.load(INPUT, [physical["b-promo"]])
+    assert m.intake(C)["card_id"] == c2
+    assert m.db.execute("SELECT reason FROM move_log ORDER BY seq DESC").fetchone()[0] == ("return" if card2_out else "found")
+    assert identity(m, c1)[:2] == ("b-promo", "name_only")        # untouched: still in the review queue
+    twin.load(INPUT, [physical["b"]])
+    assert m.intake(C)["card_id"] == c1
+    assert identity(m, c1)[:2] == ("b", "exact") and identity(m, c2)[:2] == ("b-promo", "exact")
+    assert m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 2
+    assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
+    assert m.db.execute("SELECT COUNT(*) FROM checkout").fetchone()[0] == 0
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in_the_pocket():
+    """Re-verify, same tie: card 1 (truly `b`, name_only `b-promo`) is believed in A, where the lost exact `b-promo`
+    (card 2) has really ended up on top of it. Reading exact `b-promo` out of A is card 2 (found), and the next
+    reading, exact `b`, settles card 1 as `b` (T-0241). Before, card 1 was settled as `b-promo` and `b` became a
+    third card, card 2 staying missing."""
+    twin, m, c1 = name_only_b()
+    twin.load(INPUT, ["b-promo"])
+    c2 = m.intake(B)["card_id"]
+    with m.db:
+        m._move(c2, "correction", B, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.pockets[A].stack.append(twin.pockets[B].stack.pop())    # where the lost card really went
+    m._mark(A, "user")
+    assert m.reverify(A) == 2
+    assert identity(m, c1)[:2] == ("b", "exact") and identity(m, c2)[:2] == ("b-promo", "exact")
+    assert m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 2
+    assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_an_exact_reading_outside_a_name_only_cards_candidates_is_a_different_card():
+    """Card 1 is name_only with candidates `b-promo`, `b`, `x` and is missing. An exact `c` is not card 1, though it is
+    the only missing card: a new card, and card 1 stays missing and name_only (ICD-05 3.4)."""
+    twin, m, c1 = name_only_b()
+    with m.db:
+        m._move(c1, "correction", A, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.pockets[A].stack.pop()
+    twin.load(INPUT, ["c"])
+    c = m.intake(B)["card_id"]
+    assert c != c1 and identity(m, c)[:2] == ("c", "exact")
+    assert identity(m, c1)[:2] == ("b-promo", "name_only")
+    assert [r[0] for r in m.db.execute("SELECT card_id FROM missing")] == [c1]
+    assert m.db.execute("SELECT reason FROM move_log ORDER BY seq DESC").fetchone()[0] == "file"
 
 
 def test_a_journal_table_from_before_t0085_gains_its_candidates_column():
