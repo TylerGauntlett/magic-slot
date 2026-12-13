@@ -630,8 +630,10 @@ def _land_web(x):
                    x - LAND_WEB_T / 2, x + LAND_WEB_T / 2)
 
 
-def build_shell(io=False):
-    """One bin: the 3 x 2 pocket block, front wall and lintel; open above the pocket walls behind it. `io` gives the input/output bin."""
+def build_shell(io=False, lead_ins=True):
+    """One bin: the 3 x 2 pocket block, front wall and lintel; open above the pocket walls behind it. `io` gives the input/output bin.
+    `lead_ins=False` leaves out the Z home line's lead-ins under the floor: for bin00, which stands on its base, never over the
+    lever, and whose bay 1 floor must stay whole behind y 128 (T-0269)."""
     body = box(0, W, -SHELL, D, 0, WALL_H)
     body += box(0, W, -SHELL, 0, WALL_H, H)                                  # front wall
     body += _lintel(io)
@@ -664,7 +666,7 @@ def build_shell(io=False):
         body -= c
     for x in (SLOT_X, (W - SLOT_X[1], W - SLOT_X[0])):                       # the joint frames' hooks (T-0251)
         body -= box(*x, *SLOT_Y, H - LINTEL_TOP - 0.01, H + 0.01)
-    for cut in zh_lead_ins_bin(station):                                     # the Z home line under its floor (T-0253)
+    for cut in (zh_lead_ins_bin(station) if lead_ins else []):              # the Z home line under its floor (T-0253)
         body -= cut
     return body
 
@@ -1393,7 +1395,7 @@ def build_shell_cam():
     camera bosses, the cable's guide rib on the floor top) and by CAM_SLOT, where the cable and the strips' leads go down
     into the base in front of y 128. The cable runs on the floor top to it, never under the floor (T-0269)."""
     x0, x1, y0, y1 = CAM_SLOT
-    b = build_shell()
+    b = build_shell(lead_ins=False)                      # always at level 0, on its base: no Z home line under it (T-0253)
     cx, cy = bay_1()
     adds, cuts = _station().bay_furniture(cx, cy, slot_y=(y0, y1))
     import retriever_envelope as _RE                     # the cart's front: nothing of the cable may be under the floor behind it

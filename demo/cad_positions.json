@@ -2580,6 +2580,21 @@
    "note": "",
    "part": "bin_tower_lid"
   },
+  "tower_stop": {
+   "box": [
+    -105.0,
+    178.8,
+    186.0,
+    -54.875,
+    213.0,
+    201.6
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": null,
+   "note": "",
+   "part": "bin_tower_stop"
+  },
   "track_cart": {
    "box": [
     -69.5,
