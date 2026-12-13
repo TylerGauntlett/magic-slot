@@ -3,13 +3,13 @@ id: T-0260
 title: Rewrite ICD-03 section 6 (b) as the calibration the twin runs and Klipper replays
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0249]
 needs: none
 outputs: [docs/interfaces/ICD-03-motion.md, lanes/fw/calibration_sim.py, lanes/fw/findings/T-0260.md]
-claimed_by:
+claimed_by: R-20261213-1609-worker-T-0260
 ---
 
 ## Goal
