@@ -9,7 +9,7 @@ model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-05-catalog.md, lanes/app/findings/T-0241.md]
-claimed_by: R-20261211-1126-worker-T-0241
+claimed_by: R-20261213-0720-worker-T-0241
 ---
 
 ## Goal
