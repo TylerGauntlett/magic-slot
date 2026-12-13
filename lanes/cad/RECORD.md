@@ -257,8 +257,8 @@ and the root block P-026, so both clashed. Allocation, proposed to `sys` for ADR
 | P-012 to P-026 | Kept for the docs lane's fifteen shell pieces, as ADR-0012 says; `cad` maps them piece by piece when the shell list is recounted (the base key is gone, the seam pieces changed) | `cad/parts/bin_shell.py` |
 | P-027 | Mast cap (was "P-012 proposed") | `cad/parts/mast_cap.py` |
 | P-028 | Beam root block (was "P-026 proposed") | `cad/parts/beam_root.py` |
-| P-029 | Reach motor mount (ADR-0016 Amendment 3 C6; not drawn yet) | T-0248 |
-| P-030 | Cart bridge (ADR-0016 Amendment 3 C6; not drawn yet) | T-0248 |
+| P-029 | Reach motor mount (ADR-0016 Amendment 3 C7) | `cad/parts/reach_motor_mount.py` |
+| P-030 | Cart bridge (ADR-0016 Amendment 3 C7) | `cad/parts/cart_bridge.py` |
 | P-031 | Joint frame `bin_frame` (ADR-0027 section 2): one per bin column | `cad/parts/bin_shell.py` `build_frame()` (T-0251) |
 
 Next free: **P-032**.

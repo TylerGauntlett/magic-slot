@@ -49,14 +49,25 @@ machine by copying a file someone else built.
    | Guide pages (`index.html` and the rest) | `~/card-catalog/guide/`, served by the service for its help link | asset `GUIDE_ASSET` of release `GUIDE_TAG`; none is published yet, so the script says so and skips it | the archive's SHA256 as pinned; only plain files and folders inside its own folder |
 
    A newer index comes only from the app's "Check for an update", on your say (ICD-06 section 5), or from a new
-   `INDEX_TAG` here and the script run again; either way the index it replaces is kept one step back.
+   `INDEX_TAG` here and the script run again. The pin is a floor: running the script again over an index newer than
+   `INDEX_TAG` (by the Default Cards date in its `index.json`) keeps it and says `index: kept …`; to put the pinned
+   one back over it, run `CARD_CATALOG_INDEX=pinned release/firmware/install.sh`. Whenever the script replaces an
+   index, the one it replaces goes to `previous/`, and its line says so; the older one that was in `previous/` is
+   removed, and the line says that too. An index it cannot read, or whose two files do not belong together, is
+   replaced by the pin whatever its date.
+
+   **If it is interrupted** (power cut, Ctrl-C), run it again: nothing is lost. The new index or guide folder is built
+   whole beside the old one and swapped in by renaming; the next run finishes a swap that was ready, or puts the old
+   folder back, and says which. A refused download or archive leaves nothing behind.
 
    **If it stops for the network.** Exit 2: no network before anything was installed; nothing was changed; connect
    the Pi and run it again. Exit 3: everything is installed except the index or the guide pages, which could not be
    downloaded; the last lines (`NOT DONE: …`) say which. Either run the script again once the Pi is online, or download
    the files from the release page it names on another computer, copy them into `~/card-catalog/incoming/` (USB stick
-   or `scp`; the file names do not matter, the checksum decides) and run it again. Until the index is there the machine
-   cannot identify cards.
+   or `scp`; the file names do not matter, the checksum decides) and run it again. Once a file is installed, its copy
+   in `incoming/` is removed (a line says so); a file there that matches nothing needed is left, and named. Until the
+   index is there the machine cannot identify cards. The script needs `github.com` and `pypi.org` for a first install;
+   once Klipper and Moonraker are in, either one missing only skips what needs it.
 5. **Check.** `HOME` from the app. The host and the board must report the same Klipper version
    (`v0.14.0-0-gc9559fa`); a mismatch means step 2 was skipped.
 
@@ -68,7 +79,7 @@ machine by copying a file someone else built.
 | `skr-mini-e3-v3.config` | Klipper's build options for the board (six lines; `make olddefconfig` fills in the rest) |
 | `install.sh` | Step 4 on the Pi: Klipper, Moonraker, the machine config and both services (T-0158), the index and the guide pages (T-0212), every version from `versions.env` |
 | `pip-constraints-klipper.txt`, `pip-constraints-moonraker.txt` | The exact Python packages in each environment; `install.sh` installs nothing else |
-| `test-install.sh` | CI's check of `install.sh` (workflow `fw-pi-install`): run twice on arm64 Debian 13 with systemd, then `HOME` and `smoke.gcode` through Moonraker to a simulated board; the index (wrong checksum and format refused, a pin change keeping the old one), a stand-in guide archive, and runs with no network |
+| `test-install.sh` | CI's check of `install.sh` (workflow `fw-pi-install`): run twice on arm64 Debian 13 with systemd, then `HOME` and `smoke.gcode` through Moonraker to a simulated board; the index (wrong checksum of either file and format refused, a pin change keeping the old one, a newer index kept, a run killed at each point of the swap), a stand-in guide archive and unsafe ones (also with the bad entry among 6,000), and runs with no network |
 | `build.sh` | Builds `firmware.bin`, fails unless its SHA256 is `FIRMWARE_SHA256`, then loads the real board's pin file and `machine.cfg` against the board's own data dictionary and runs `smoke.gcode` in batch mode; a wrong pin name must be rejected |
 
 `firmware.bin` itself is not committed: CI uploads it as the artifact `card-catalog-board-firmware`. The file

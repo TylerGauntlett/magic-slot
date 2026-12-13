@@ -525,11 +525,12 @@ def verify():
     for k, v in scan.items():
         blocked = k.startswith("x, end wall")                    # the posts' own axis, beside the tower and the cap
         assert (v < 0) == blocked, f"calibration scan {k}: {v:.2f} mm; the finding says it is {'blocked' if blocked else 'clear'}"
-    # 7. mass against section_check.py's HEAD_KG (head, carriage, cup, hose)
+    # 7. mass against section_check.py's HEAD_DRAWN_KG, the one source of the drawn head's mass every as-drawn row uses
+    #    (ADR-0016 Amendment 3 C7 item 6, T-0248): this drawing must not weigh more than it, a gram for rounding
     printed_g = sum(x.volume for x in (pl, cg, mt)) / 1000 * PLA_G_CM3 + 2 * post_g
     head_g = printed_g + CUP_G + FIT_G + HARDWARE_G
     out.update(head_g_printed_solid=round(printed_g, 1), head_g_with_bought=round(head_g, 1))
-    assert head_g + S.RG_BLOCK_KG * 1000 <= S.HEAD_KG * 1000, "heavier than section_check.py's HEAD_KG"
+    assert head_g <= S.HEAD_DRAWN_KG * 1000 + 1.0, f"the drawn head is {head_g:.1f} g, over section_check.py's HEAD_DRAWN_KG and a gram"
     # 8. the carriage screws (T-0202): they bite in the carriage's thread and stop short of its end, from the catalogue
     into = CAR_SCREW_L - (HEAD_DROP - CAGE_TOP)
     assert 1.5 <= into <= mgn7.CAR_THREAD_L - 0.3, f"an M2 x {CAR_SCREW_L:g} goes {into:.2f} mm into the carriage's {mgn7.CAR_THREAD_L} of thread"

@@ -4,7 +4,7 @@ A printed cap pressed onto the top of the mast's 2020 column. It carries a 2 x 1
 MR52ZZ bearings (2 x 5 x 2.5 mm) stacked into a 5 mm roller that stands in the top guide rail's downward slot and bears
 on the slot's rear lip. Nothing preloads it: the mast always leans backward (2.74 to 3.68 N with the
 track motor riding the cart, section_check.py T-0180 and T-0203; 1.98 to 3.14 N without it, part 11).
-Beside the roller a backstop tongue stands 0.2 mm in front of the lip, so in a crash the pin gives 0.2 mm and the
+Beside the roller a backstop tongue stands 0.3 mm in front of the lip, so in a crash the pin gives 0.3 mm and the
 tongue takes the load. Two T-shaped prongs slide into the column's front and rear slots from its end, a firm push fit;
 the left and right slots are left free for the lift wheels.
 
@@ -34,8 +34,9 @@ PIN_D, PIN_L = S.PIN_D, S.PIN_L                      # 2 x 10 mm [verified, sect
 PIN_Z0 = BODY_TOP - (PIN_L - S.BRG_N * S.BRG_W)      # 172.8: pressed 5 mm into the cap, its top flush with the upper bearing
 BRG_OD, BRG_ID, BRG_W, BRG_N = S.BRG_OD, S.BRG_ID, S.BRG_W, S.BRG_N   # MR52ZZ 5 x 2 x 2.5 mm [verified, section_check.py]
 LIP_Y = MAST_Y + B.RAIL_SLOT / 2                     # 232: the rear lip's edge, where the roller runs
-BACKSTOP = 0.2                                       # mm the tongue's rear face stands in front of the lip (B2)
-TONGUE_Y = (MAST_Y - S.TONGUE[1] / 2 + 0.5, LIP_Y - BACKSTOP)   # 227.2 to 231.8 (B5)
+BACKSTOP = 0.3                                       # mm the tongue's rear face stands in front of the lip (B2; 0.2 until T-0248):
+                                                     # 0.15 left at the ends of travel after the lip beds in 0.15 (ADR-0016 C6 item 5)
+TONGUE_Y = (MAST_Y - S.TONGUE[1] / 2 + 0.5, LIP_Y - BACKSTOP)   # 227.2 to 231.7 (B5)
 WELL_D = 5.6                                         # mm the well in the tongue round the roller (B5)
 _C, _MIN = Align.CENTER, Align.MIN
 RELIEF = (3.0, 0.3)                                  # mm a boss under the lower bearing's inner ring, and how high: the outer ring

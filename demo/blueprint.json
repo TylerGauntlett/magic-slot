@@ -42,7 +42,9 @@
     "beam_root": "Beam root block: joins the beam to the lift plate", "reach_idler": "Reach belt idler: two F623ZZ (bought)",
     "reach_pin_tip": "Tip idler pin: 3 x 10 mm dowel (bought)", "reach_pin_corner": "Corner idler pin: 3 x 16 mm dowel (bought)",
     "reach_pulley": "Reach pulley: GT2 16 teeth (bought)", "reach_belt": "Reach belt: GT2 6 mm, L-shaped loop (bought)",
-    "mast_cap": "Mast cap: carries the roller in the top guide rail", "follower_pin": "Roller pin: 2 x 10 mm dowel (bought)",
+    "mast_cap": "Mast cap: carries the roller in the top guide rail",
+    "cart_bridge": "Cart bridge: holds the mast and the lift motor on the cart plate",
+    "reach_motor_mount": "Reach motor mount: holds the NEMA 11 on the root block's side", "follower_pin": "Roller pin: 2 x 10 mm dowel (bought)",
     "follower_bearing": "Roller bearing: MR52ZZ (bought)",
     "camera": "Camera Module 3 in bay 1, on four bosses (bought)", "camera_lens": "Camera lens and holder, 112.8 mm under the card (bought, part of the camera)",
     "light_strip": "Light strip: 75 mm of 5 mm COB LED in a seat channel (bought)"

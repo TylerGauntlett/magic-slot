@@ -8,10 +8,13 @@
 #      built here from the installed Klipper tree), HOME and the smoke commands sent through Moonraker's HTTP API run;
 #      host and board report the same pinned version; a refusal comes back through Moonraker with its E_ name
 #   5. Moonraker listens on the Pi's own address only, and its update manager is absent; the README's clone works
-#   6. the recognition index (T-0212): the pinned pair in ~/card-catalog/index; a wrong checksum or format is refused
-#      with the index left as it was; a pin change keeps the old index in previous/, and going back takes it from there
-#   7. the guide pages (T-0212): skipped while versions.env names none; a stand-in archive is unpacked to
-#      ~/card-catalog/guide and served; an archive reaching outside its folder, or holding a link, is refused
+#   6. the recognition index (T-0212, T-0256): the pinned pair in ~/card-catalog/index; a wrong checksum (either file)
+#      or format is refused with the index left as it was and nothing left behind; a pin change keeps the old index in
+#      previous/; an index newer than the pin is kept on a re-run, and CARD_CATALOG_INDEX=pinned goes back to the pin
+#      from previous/; a run killed at each point of the swap, then run again, loses nothing and leaves nothing
+#   7. the guide pages (T-0212, T-0256): skipped while versions.env names none; a stand-in archive is unpacked to
+#      ~/card-catalog/guide and served; an archive reaching outside its folder, or holding a link, is refused, also
+#      with the bad entry first among 6,000 (which the T-0212 lines accepted)
 # With the argument "offline" (the workflow has disconnected the container's network) it checks instead that an
 # installed machine with no network changes nothing, says the index is missing (exit 3), and takes it from incoming/.
 # The simulated controller is the only change to what install.sh left: a systemd drop-in that adds Klipper's
@@ -40,10 +43,11 @@ wait_for() {  # wait_for SECONDS CMD...: retry until CMD succeeds
 }
 
 sha() { sha256sum "$1" | cut -d' ' -f1; }
-run_install() {  # run_install: install.sh as pi; sets out and rc
-  if out="$(as_pi "magic-slot/release/firmware/install.sh" 2>&1)"; then rc=0; else rc=$?; fi
+run_install() {  # run_install [VAR=VALUE...]: install.sh as pi, with those variables set; sets out and rc
+  if out="$(as_pi "$* magic-slot/release/firmware/install.sh" 2>&1)"; then rc=0; else rc=$?; fi
   echo "$out" | sed 's/^/    | /'
 }
+leftovers() { find "$CC" -maxdepth 1 -name '.*' -printf '%f '; }  # the swap's and staging folders, if any
 index_is() {  # index_is DIR NPZ_SHA JSON_SHA
   [ -f "$1/index.npz" ] && [ "$(sha "$1/index.npz")" = "$2" ] && [ "$(sha "$1/index.json")" = "$3" ]
 }
@@ -70,6 +74,7 @@ if [ "${1:-}" = offline ]; then
   run_install
   [ "$rc" -eq 0 ] && ok "exit 0 once the files are in incoming/" || fail "exit $rc, want 0"
   index_is "$IDX" "$INDEX_SHA256" "$INDEX_JSON_SHA256" && echo "$out" | grep -q "from $CC/incoming$" && ok "the pinned index installed from incoming/" || fail "index not installed from incoming/"
+  [ -z "$(ls -A "$CC/incoming")" ] && echo "$out" | grep -q "removed $CC/incoming/copied-from-usb.npz (a copy of a file now installed)" && ok "the copies taken from incoming/ removed, and said" || fail "incoming/ not emptied: $(ls -A "$CC/incoming")"
   run_install
   [ "$rc" -eq 0 ] && echo "$out" | grep -q "index: unchanged ($INDEX_TAG)" && ok "a further offline run: index unchanged, exit 0" || fail "further offline run: exit $rc"
   [ "$bad" -eq 0 ] && echo "PASS: offline" || echo "FAILED"
@@ -184,16 +189,24 @@ echo "$second" | grep -q "index: unchanged ($INDEX_TAG)" && ok "the second run s
 F=/root/fixture; rm -rf "$F"; mkdir -p "$F"
 head -c 4096 /dev/urandom > "$F/index.npz"
 fx_json() {  # fx_json FORMAT HASH_VERSION > file
-  printf '{"format": %s, "hash_version": %s, "sha256": "%s", "printings": 3, "faces": 3}\n' "$1" "$2" "$(sha "$F/index.npz")"
+  printf '{"format": %s, "hash_version": %s, "sha256": "%s", "printings": 3, "faces": 3, "bulk_updated_at": "2999-12-31T00:00:00+00:00"}\n' "$1" "$2" "$(sha "$F/index.npz")"
 }
 fx_json 1 1 > "$F/index.json"; fx_json 2 1 > "$F/index-f2.json"
 FX_NPZ="$(sha "$F/index.npz")"; FX_JSON="$(sha "$F/index.json")"; FX_F2="$(sha "$F/index-f2.json")"
 
-echo "-- 6a. pins that the release does not match: download refused, index left alone"
+echo "-- 6a. pins that the release does not match: download refused, index left alone, nothing left behind"
+mkdir -p /root/real; cp "$IDX/index.npz" "$IDX/index.json" /root/real/
 set_pins "INDEX_SHA256=$FX_NPZ" "INDEX_JSON_SHA256=$FX_JSON"
 run_install
-[ "$rc" -eq 1 ] && echo "$out" | grep -q 'versions.env pins' && ok "a download with the wrong checksum: exit 1, said so" || fail "wrong-checksum download: exit $rc"
+[ "$rc" -eq 1 ] && echo "$out" | grep -q 'index.json from .* versions.env pins' && ok "index.json downloaded with the wrong checksum: exit 1, said so" || fail "wrong-checksum index.json: exit $rc"
 index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && [ ! -e "$IDX/previous" ] && ok "index left as it was" || fail "the index changed after a refused download"
+[ -z "$(leftovers)" ] && ok "no staging files left" || fail "left in $CC: $(leftovers)"
+# index.json as pinned, index.npz not: the second download is the one refused.
+set_pins "INDEX_SHA256=$FX_NPZ"
+run_install
+[ "$rc" -eq 1 ] && echo "$out" | grep -q 'index.npz from .* versions.env pins' && ok "index.npz downloaded with the wrong checksum: exit 1, said so" || fail "wrong-checksum index.npz: exit $rc"
+index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && [ ! -e "$IDX/previous" ] && ok "index left as it was" || fail "the index changed after a refused index.npz"
+[ -z "$(leftovers)" ] && ok "no staging files left (about 11 MB were downloaded)" || fail "left in $CC: $(leftovers)"
 
 echo "-- 6b. a manifest of a format the software does not read: refused"
 install -o "$U" -g "$U" -m 0644 "$F/index.npz" "$CC/incoming/index.npz"
@@ -202,23 +215,53 @@ set_pins "INDEX_SHA256=$FX_NPZ" "INDEX_JSON_SHA256=$FX_F2"
 run_install
 [ "$rc" -eq 1 ] && echo "$out" | grep -q 'format 2' && ok "format 2 refused: exit 1" || fail "format 2: exit $rc"
 index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && ok "index left as it was" || fail "the index changed after a refused format"
+[ -f "$CC/incoming/index.npz" ] && [ -z "$(leftovers)" ] && ok "incoming/ kept its files, no staging files left" || fail "after the refusal: incoming $(ls -A "$CC/incoming"), left $(leftovers)"
 
 echo "-- 6c. a new pin: the old index goes to previous/"
 install -o "$U" -g "$U" -m 0644 "$F/index.json" "$CC/incoming/index.json"
 set_pins "INDEX_TAG=index-29991231" "INDEX_SHA256=$FX_NPZ" "INDEX_JSON_SHA256=$FX_JSON"
 run_install
-[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: installed index-29991231 .* from $CC/incoming;" && ok "new pin installed from incoming/: exit 0" || fail "new pin: exit $rc"
+[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: installed index-29991231 .* from $CC/incoming; the one it replaced (Default Cards of 20261204, [0-9]* printings) is in $IDX/previous" && ok "new pin installed from incoming/, the line says where the old one went: exit 0" || fail "new pin: exit $rc"
 index_is "$IDX" "$FX_NPZ" "$FX_JSON" && ok "current = the new pin" || fail "current is not the new pin"
 index_is "$IDX/previous" "$REAL_NPZ" "$REAL_JSON" && ok "previous = $INDEX_TAG" || fail "previous does not hold $INDEX_TAG"
-rm -f "$CC/incoming/"*
+[ -z "$(ls -A "$CC/incoming")" ] && ok "the files taken from incoming/ removed" || fail "incoming/ holds $(ls -A "$CC/incoming")"
 
-echo "-- 6d. back to the real pin: taken from previous/, no download"
+echo "-- 6d. a re-run over an index newer than the pin keeps it and says so; CARD_CATALOG_INDEX=pinned goes back"
 cp /root/versions.env.orig "$VENV"
 run_install
-[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: installed $INDEX_TAG .* from $IDX/previous;" && ok "back to $INDEX_TAG from previous/: exit 0" || fail "back to the pin: exit $rc"
+[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: kept the one in $IDX (Default Cards of 29991231, 3 printings): it is newer than the pinned $INDEX_TAG" && ok "the newer index kept: exit 0, said so" || fail "newer index: exit $rc"
+index_is "$IDX" "$FX_NPZ" "$FX_JSON" && index_is "$IDX/previous" "$REAL_NPZ" "$REAL_JSON" && ok "current and previous untouched" || fail "a newer index was changed"
+run_install CARD_CATALOG_INDEX=pinned
+[ "$rc" -eq 0 ] && echo "$out" | grep -q "index: installed $INDEX_TAG .* from $IDX/previous; the one it replaced (Default Cards of 29991231, 3 printings) is in $IDX/previous$" && ok "CARD_CATALOG_INDEX=pinned: $INDEX_TAG back from previous/, exit 0" || fail "back to the pin: exit $rc"
 index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && index_is "$IDX/previous" "$FX_NPZ" "$FX_JSON" && ok "current = $INDEX_TAG, previous = the stand-in" || fail "current/previous wrong after going back"
 run_install
 [ "$rc" -eq 0 ] && echo "$out" | grep -q "index: unchanged ($INDEX_TAG)" && ok "and once more: unchanged" || fail "after going back, a further run: exit $rc"
+
+echo "-- 6e. interrupted at each point of the swap, then run again: nothing lost, nothing left behind"
+# State before each: current = $INDEX_TAG, previous = stand-in A. The pin becomes stand-in B, from incoming/, so a
+# finished run has B current, $INDEX_TAG in previous/, and A removed with a line saying so.
+head -c 4096 /dev/urandom > "$F/b.npz"
+printf '{"format": 1, "hash_version": 1, "sha256": "%s", "printings": 4, "faces": 4, "bulk_updated_at": "2999-12-30T00:00:00+00:00"}\n' "$(sha "$F/b.npz")" > "$F/b.json"
+FXB_NPZ="$(sha "$F/b.npz")"; FXB_JSON="$(sha "$F/b.json")"
+real_kept() { index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" || index_is "$IDX/previous" "$REAL_NPZ" "$REAL_JSON" || index_is "$CC/.index.old" "$REAL_NPZ" "$REAL_JSON"; }
+for point in index-built index-ready index-old-moved index-new-in; do
+  rm -rf "$IDX"; mkdir -p "$IDX/previous"
+  cp /root/real/index.npz /root/real/index.json "$IDX/"; cp "$F/index.npz" "$IDX/previous/index.npz"; cp "$F/index.json" "$IDX/previous/index.json"
+  chown -R "$U:$U" "$IDX"
+  install -o "$U" -g "$U" -m 0644 "$F/b.npz" "$CC/incoming/b.npz"; install -o "$U" -g "$U" -m 0644 "$F/b.json" "$CC/incoming/b.json"
+  set_pins "INDEX_TAG=index-29991230" "INDEX_SHA256=$FXB_NPZ" "INDEX_JSON_SHA256=$FXB_JSON"
+  run_install CARD_CATALOG_TEST_STOP_AT="$point"
+  [ "$rc" -eq 137 ] && echo "$out" | grep -q "test: stopping at $point" && ok "$point: killed there (exit 137)" || fail "$point: not killed there, exit $rc"
+  real_kept && ok "$point: $INDEX_TAG still on the Pi after the kill (left: $(leftovers))" || fail "$point: $INDEX_TAG lost by the kill"
+  run_install
+  [ "$rc" -eq 0 ] && ok "$point: the next run exits 0" || fail "$point: the next run exit $rc"
+  index_is "$IDX" "$FXB_NPZ" "$FXB_JSON" && index_is "$IDX/previous" "$REAL_NPZ" "$REAL_JSON" && ok "$point: current = the new pin, previous = $INDEX_TAG (both files)" || fail "$point: current/previous wrong: $(ls -A "$IDX" "$IDX/previous" 2>&1 | tr '\n' ' ')"
+  echo "$out" | grep -q "the older one that was in $IDX/previous (Default Cards of 29991231, 3 printings) was removed" && ok "$point: the removed index has its line" || fail "$point: no line for the removed index"
+  [ -z "$(leftovers)" ] && [ -z "$(ls -A "$CC/incoming")" ] && ok "$point: no swap folders left, incoming/ emptied" || fail "$point: left $(leftovers), incoming $(ls -A "$CC/incoming")"
+done
+cp /root/versions.env.orig "$VENV"
+run_install CARD_CATALOG_INDEX=pinned
+index_is "$IDX" "$REAL_NPZ" "$REAL_JSON" && ok "back to $INDEX_TAG" || fail "could not go back to $INDEX_TAG"
 rm -rf "$IDX/previous"
 
 echo "== 7. the guide pages"
@@ -249,12 +292,39 @@ mkdir -p "$G/evil"; printf 'x' > "$G/evil/index.html"
 # Written with Python's tarfile: GNU tar strips a leading "../" when it creates an archive.
 python3 -c 'import sys,tarfile; t=tarfile.open(sys.argv[1],"w:gz"); t.add(sys.argv[2],"index.html"); t.add(sys.argv[2],"../escaped.html"); t.close()' "$G/dotdot.tar.gz" "$G/evil/index.html"
 ln -sf /etc/passwd "$G/evil/link.html"; tar -czf "$G/link.tar.gz" -C "$G/evil" index.html link.html
-for a in dotdot link; do
+# The same two, each with the bad entry first and 6,000 good files after it: enough listing (about 0.5 MB) that tar
+# is still writing when the check has its answer (T-0256).
+python3 - "$G" "$G/evil/index.html" << 'PY'
+import io, sys, tarfile
+g = sys.argv[1]
+for name, bad in (("big-link", "link"), ("big-dotdot", "dotdot")):
+    t = tarfile.open(f"{g}/{name}.tar.gz", "w:gz")
+    if bad == "link":
+        ti = tarfile.TarInfo("aaa-link.html"); ti.type = tarfile.SYMTYPE; ti.linkname = "/etc/passwd"; t.addfile(ti)
+    else:
+        ti = tarfile.TarInfo("../escaped.html"); ti.size = 1; t.addfile(ti, io.BytesIO(b"x"))
+    t.add(sys.argv[2], "index.html")
+    for i in range(6000):
+        ti = tarfile.TarInfo(f"pages/page-{i:05d}-of-a-long-guide.html"); ti.size = 1; t.addfile(ti, io.BytesIO(b"x"))
+    t.close()
+PY
+# The T-0212 check, verbatim, run as install.sh ran it (under pipefail): it accepts both big archives. Shown here so
+# a reader can see that 7b would fail on the old lines.
+t0212_accepts() {
+  bash -c 'set -euo pipefail; a="$1"
+    if tar -tzvf "$a" | awk "{print substr(\$1,1,1)}" | grep -qv "^[-d]$"; then exit 1; fi
+    if tar -tzf "$a" | grep -qE "(^/|(^|/)\.\.(/|\$))"; then exit 1; fi' _ "$1" 2> /dev/null
+}
+for a in big-link big-dotdot; do
+  t0212_accepts "$G/$a.tar.gz" && ok "the T-0212 lines accept $a.tar.gz (the defect)" || fail "the T-0212 lines refuse $a.tar.gz: this case no longer shows the defect"
+done
+for a in dotdot link big-dotdot big-link; do
   rm -f "$CC/incoming/"*
   install -o "$U" -g "$U" -m 0644 "$G/$a.tar.gz" "$CC/incoming/$a.tar.gz"
   set_pins "GUIDE_TAG=guide-bad-$a" "GUIDE_SHA256=$(sha "$G/$a.tar.gz")"
   run_install
-  [ "$rc" -eq 1 ] && ok "$a archive refused: exit 1" || fail "$a archive: exit $rc"
+  [ "$rc" -eq 1 ] && echo "$out" | grep -qE 'holds (something other than files|a path outside)' && ok "$a archive refused: exit 1" || fail "$a archive: exit $rc"
+  [ -z "$(leftovers)" ] && [ -f "$CC/incoming/$a.tar.gz" ] && ok "$a: nothing left behind, incoming/ kept the file" || fail "$a: left $(leftovers)"
   [ "$(cat "$CC/guide/.release")" = "guide-29991231 $GSHA" ] && [ ! -e "$CC/guide/link.html" ] && ok "pages left as they were" || fail "pages changed by the $a archive"
 done
 [ -z "$(find "$H" -name escaped.html)" ] && ok "nothing written outside the guide folder" || fail "a file landed outside the guide folder"
