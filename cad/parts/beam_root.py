@@ -63,12 +63,20 @@ PLATE_TOP = -10.0      # mm the lift plate's top edge below b: Amendment 3 C2 as
                        # front face (y 210, review of T-0164). Level with the lift wheels' envelope top
 ROOT_Z0 = -30.0        # the root block's underside: 20 mm of bolting face on the plate's front face below the band
 ROOT_TOP = -1.0        # the block's top under the idlers (they stand on 0.5 mm bosses over it, then the 0.5 spacer)
-ROOT_X = (-20.0, 28.0) # the body below b, across x: past the outer corner idler's boss (x 26.88), 6.5 mm short of the motor
+ROOT_X = (-20.0, S.MOUNT_LAP[0])   # -20 to 28: the body below b, across x, past the outer corner idler's boss (x 26.88); its
+                                   # side face at x 28 carries the reach motor mount's flange (ADR-0016 Amendment 3 C7, T-0248)
 ROOT_Y_FRONT = 196.0   # nothing of the root lower than b in front of y 196 (Amendment 3, C2)
 SADDLE_X = (-20.0, 20.0)   # the hook over the plate's top edge
 PLATE_Y = R.PLATE_Y    # (210, 216) the lift plate (retriever_envelope.py)
 FLAT_SCREWS = [(-6.0, 186.0), (-6.0, 203.0), (12.5, 190.0)]   # 3 x M3 through the flat into the columns (Amendment 3, C2)
 M3_CLEAR, M3_PILOT = 3.4, 2.5   # mm
+# The reach motor mount's flange (P-029, parts/reach_motor_mount.py): 2 x M2.5 x 10 ISO 7046 along -x through it into this
+# side face, nuts in slots from the underside (section_check.py block T-0246: FL_SCREW_*, NUT_POCKET_X, M25_*)
+FL_Y, FL_Z, FL_L = S.FL_SCREW_Y, S.FL_SCREW_Z, S.FL_SCREW_L         # (199.5, 206.0), b - 25.5, 10 mm overall
+FL_TIP_X = S.MOUNT_LAP[1] - FL_L                                    # 22.5: the screw's tip, the flange's face at x 32.5 less 10
+NUT_X = S.NUT_POCKET_X                                              # (22.8, 25.0): 3.0 mm of block to the face at x 28
+NUT_SLOT_W = S.M25_NUT_AF + 0.2                                     # 5.2: across flats and 0.1 a side [assumed]
+NUT_SLOT_TOP = FL_Z + S.M25_NUT_AF / math.sqrt(3) + 0.1             # the nut's upper corner, 0.1 over [assumed]
 PLATE_BOLTS = [(-12.0, -20.0), (20.0, -20.0)]   # (x, z) 2 x M3 through the block into the plate's front face
 M3_HEAD_D, M3_HEAD_H = 5.5, 3.0   # mm ISO 4762 M3 socket head [assumed] standard sizes, not looked up
 BOLT_CBORE = (6.2, 3.5)           # mm counterbore for a plate bolt's head, from the block's front face (y 196): the head's face
@@ -140,6 +148,9 @@ def root_block():
     for x, z in PLATE_BOLTS:
         blk -= Pos(x, (ROOT_Y_FRONT + PLATE_Y[0]) / 2, z) * (Rot(90, 0, 0) * Cylinder(M3_CLEAR / 2, PLATE_Y[0] - ROOT_Y_FRONT + 0.02))
         blk -= Pos(x, ROOT_Y_FRONT - 0.01, z) * (Rot(-90, 0, 0) * Cylinder(BOLT_CBORE[0] / 2, BOLT_CBORE[1] + 0.01, align=_C))
+    for y in FL_Y:                                                                       # the mount's flange screws and nuts
+        blk -= Pos(ROOT_X[1] + 0.01, y, FL_Z) * (Rot(0, -90, 0) * Cylinder(S.M25_CLEAR / 2, ROOT_X[1] - FL_TIP_X + 1.0, align=_C))
+        blk -= box(NUT_X[0], NUT_X[1], y - NUT_SLOT_W / 2, y + NUT_SLOT_W / 2, ROOT_Z0 - 0.01, NUT_SLOT_TOP)
     return blk
 
 

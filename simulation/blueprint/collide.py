@@ -89,12 +89,13 @@ GUIDED = {            # checked for overlap, but run in the rail's slot by desig
 # id); value: (owner task, what). An interference not named here fails the sweep; an entry that no longer happens fails
 # too, so the list cannot outlive its conflict.
 ACCEPTED: dict[tuple[str, str], tuple[str, str]] = {
-    ("lift-nut", "tower1"): ("T-0248",
+    ("lift-nut", "tower1"): ("T-0290",
                              "S-021 T8 nut (cad/bought/t8_nut.py, 25 mm long [assumed]) on cad's nut arm: along the screw there is "
                              "23.84 mm of room for it (coupler top z 9.0 to the upper tower segment's ledge at z 175.35, less "
                              "141.3 mm of travel and 1.2 mm of homing overshoot), so no seat on the arm clears both; at the top "
-                             "of travel its top reaches the ledge. T-0190 drew the track drive and left the lift as it was; T-0248 draws what carries the lift motor (the "
-                             "cart bridge, ADR-0016 C6), which sets the coupler's height and so this room; the choice of nut or room is proposed to mech in finding T-0151"),
+                             "of travel its top reaches the ledge. T-0248 drew the cart bridge (ADR-0016 C7) with the lift motor's "
+                             "face where it was (z -16), so the coupler's height and this room are unchanged; mech chooses the nut "
+                             "or the room (T-0290, from finding T-0151)"),
 }
 
 
