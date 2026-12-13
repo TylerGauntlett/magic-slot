@@ -63,6 +63,8 @@ PRINTED = {
     "base_pi": ("bin_base_pi", "bin_base_pi"), "base_board": ("bin_base_board", "bin_base_board"),   # the starter's (T-0183)
     "board_tray": ("bin_board_tray", "bin_board_tray"), "bin_cam": ("bin_shell_cam", "bin_shell_cam"),
     "plug": ("bin_plug", "bin_plug"),   # closes a seated switch's window in the input/output bin's face (T-0182)
+    "lid_first": ("bin_lid_first", "bin_lid_first"), "back_first": ("bin_back_first", "bin_back_first"),   # T-0251
+    "frame": ("bin_frame", "bin_frame"),   # the joint frame at every column's right edge (ADR-0027, T-0251)
 }
 MAGNET_BOM = "S-041 (proposed to bom by ADR-0018 and T-0124)"
 NOSE_BOM = "none yet: three M2 x 6 cup-point grub screws, proposed to bom by T-0165 and T-0182"
@@ -76,9 +78,9 @@ def _module(tag, piece):
         return "cap"
     if piece in ("base", "base_pi", "base_board", "board_tray"):
         return "base"
-    if piece in ("lid", "keeper_top", "keeper_back"):
+    if piece in ("lid", "lid_first", "keeper_top", "keeper_back", "frame"):
         return "lid"                              # the lid plates and the keepers in the top guide rail, which is module "lid"
-    if piece == "back":
+    if piece in ("back", "back_first"):
         return "back"                             # one back cover per bin column, base to lid (ADR-0018)
     if piece in ("tray", "plug"):
         return "trays"
@@ -483,7 +485,8 @@ def _covers_off(B, instances, hosts):
     sys.path.insert(0, str(HERE.parent / "lanes" / "cad"))
     import magnet_pull as MP
     force = MP.take_off_n()
-    by_piece = {"lid": "lid plate", "tower_lid": "tower lid", "cap_lid": "cap lid", "back": "back cover (pulled back at its head)"}
+    by_piece = {"lid": "lid plate", "tower_lid": "tower lid", "cap_lid": "cap lid", "back": "back cover (pulled back at its head)",
+                "lid_first": "lid plate", "back_first": "back cover (pulled back at its head)"}
     tag = "[derived from assumed: lanes/cad/magnet_pull.py, N48 Br 1.38 T assumed, scaled to the seller's 10.1 N at contact]"
     n = 0
     for inst in instances:
