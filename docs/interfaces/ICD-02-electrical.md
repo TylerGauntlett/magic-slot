@@ -1,6 +1,6 @@
 # ICD-02: Electrical — supplies, channels, signals, cables
 
-Status: Draft (T-0023, 2026-12-04; screen added by T-0142, 2026-12-05; ADR-0027 inputs and loops by T-0071, 2026-12-06; wiring table, fuse and sizes by T-0087 (ADR-0019), 2026-12-06; switch polarity, fuse curve and wire sizes revised by T-0194, 2026-12-10; the track motor's new part and place, the T-0089 places and every lead length by T-0179, 2026-12-10; frozen at G2) · Owner lane: `elec` · Consumer lanes: `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim`
+Status: Draft (T-0023, 2026-12-04; screen added by T-0142, 2026-12-05; ADR-0027 inputs and loops by T-0071, 2026-12-06; wiring table, fuse and sizes by T-0087 (ADR-0019), 2026-12-06; switch polarity, fuse curve and wire sizes revised by T-0194, 2026-12-10; section 7 pointed at the drawn bases by T-0243, 2026-12-13; the track motor's new part and place, the T-0089 places and every lead length by T-0179, 2026-12-10; frozen at G2) · Owner lane: `elec` · Consumer lanes: `fw`, `mech`, `cad`, `app`, `bom`, `docs`, `sim`
 
 Drafted by `sys` from ADR-0005, ADR-0012, ADR-0013 and ADR-0016. Nothing here has been wired. `elec` owns this file
 from here on. Part IDs follow ADR-0012.
@@ -150,11 +150,10 @@ usual lengths]`. If the track motor's socket is not the 6-pin kind, its 1 m lead
 cable by four 221-412s on the cart, as the NEMA 11's already may be (section 8). Switch pairs are cut from hook-up wire.
 
 No camera, display, I2C or USB cable moves (ADR-0013). The X home switch is fixed in the tower base; its pair runs in
-the tower base's floor channel along the outer wall (x −117 to −114, T-0089), out into the floor wire lane (y 0 to 6)
-and along it to the board: 1,034 mm at ×1.3, **cut 1,300 mm** (was 0.8 m by the front compartments, which T-0089
-closed to it) [derived from assumed: `cable_runs.py` `fixed_runs()`]. Where the tower base's rail end stop stands in
-the channel (y 153 to 177), `cad` tunnels the pair through its foot or jogs it; either adds under 30 mm, inside the
-100 mm end allowance.
+the groove in the tower base's floor along the outer wall and under the rail's end stop (`XHOME`, drawn by T-0183),
+then along the floor wire lane and through the two wire notches to the board: 1,207 mm at ×1.3, **cut 1,450 mm**
+(T-0243; was 1,300 mm before the notches were drawn at y 30 to 40) [derived from assumed: `cable_runs.py`
+`fixed_runs()`, section 7].
 
 ### 5. Fixed flat cables from the Pi (the box the Pi must sit in)
 
@@ -206,23 +205,46 @@ board's pull-up holds the input high, and the loop pulls it to ground only while
 | Cap off | The loop opens (its end link goes) | [derived] ADR-0027 section 6 |
 | Joint contact | **Adafruit 5467**, a magnetic 6-pogo-pin connector, 2.2 mm pitch, sold as a matching pair ("Comes with two halves"), $7.95, 5 in stock. **The out leg uses the two outer pins (1 and 6) joined, the return leg the two middle pins (3 and 4) joined; 2 and 5 are spare** for ADR-0027's identity line. The assignment is the same seen from either face, so a half cannot be fitted the wrong way round, and each leg has two contacts in parallel (T-0178; was pins 1 and 2). **One pair at every joint, the tower's included: N + 1, four for the MVP, five at most** (T-0187 draws a seat on every joint face; was 3) | [verified: https://www.adafruit.com/product/5467, 2026-12-06]; current rating not stated on Adafruit's, Core Electronics' or DigiKey's page (all read 2026-12-06): **[assumed] adequate at 0.7 mA**, and the dry-circuit question goes to the bench |
 | Second source | Attend 303D-D080M02, 2-position magnetic spring contact, through hole, $6.92, 211 in stock. Whether one part number is both halves was not stated | [verified: https://www.digikey.com/en/products/detail/attend-technology/303D-D080M02/21650138, 2026-12-06]; mating half [assumed] |
-| Wire (T-0178) | Fixed **28 AWG stranded single wires**, each reed's own leads cut to 60 mm and soldered to them under heat-shrink (a switch's wires, ADR-0019 decision 6). Per bin column: contact zone → groove under the base floor at x0 + 210 → up the base's rear wall and the joint frame's post behind the back cover (y 245.5) → along the frame's strut at lid height to the front → the lid reed; the back reed's leads run along the rail's slot to the post. Lengths by `cable_runs.py` (`cover_loop_runs()`, worst factor 1.45 + 100 mm): **17 wires, 12.75 m for three columns; 3.35 m (four wires) per add-on; 16.1 m at four columns** (T-0179: the board's new place shortens `W15` by 50 mm) | [derived from assumed route]; channels in the joint frame and the floor groove are proposed to `cad` |
+| Wire (T-0178) | Fixed **28 AWG stranded single wires**, each reed's own leads cut to 60 mm and soldered to them under heat-shrink (a switch's wires, ADR-0019 decision 6). Per bin column: contact zone → groove under the base floor at x0 + 210 → up the base's rear wall and the joint frame's post behind the back cover (y 245.5) → along the frame's strut at lid height to the front → the lid reed; the back reed's leads run along the rail's slot to the post. Lengths by `cable_runs.py` (`cover_loop_runs()`, worst factor 1.45 + 100 mm): **17 wires, 12.90 m for three columns; 3.40 m (four wires) per add-on; 16.3 m at four columns** (T-0243: cad's contact seat moved to y 67, which the script now reads from `bin_shell.py` `CONTACT_YZ`, and each back-reed lead rounds up to 950 mm; was 12.75, 3.35 and 16.1 m. T-0179: the board's new place shortens `W15` by 50 mm) | [derived from assumed route]; channels in the joint frame and the floor groove are proposed to `cad` |
 | Firmware | `[gcode_button cover_loop]` on `^PA0`; no move starts while it reads high (ADR-0018, proposed to `fw`) | [assumed] proposed to `fw` |
 | Bench | Loop resistance through the MVP's four mated joints (N + 1, the tower's included; was "three"), 20 mate cycles each, stays under 100 Ω; the input reads high within 0.5 s of any cover lifting **14 mm** (the row above; was 10 mm) | proposed to `qa`, threshold [assumed] |
 
-### 7. Where the electrical parts sit in the starter (proposed to `cad`, T-0089)
+### 7. Where the electrical parts sit in the starter (drawn by `cad`, T-0183; this section rewritten by T-0243)
 
-Frame as section 5. ADR-0027 keeps the floor between y 85 and 153 clear for the track loop (17 mm high) and allows a
-deck 20 mm up over y 85 to 128.
+**This section states no positions.** ADR-0021 rule 4: a part's position is stated once, in cad. Every seat below is
+drawn in `cad/parts/bin_shell.py`, section "what stands in the bases", and named here by its constant; the bought
+part standing in it is the `demo/components.json` entry named in the second column (`build.py` places it from cad's
+seat). Read the figures there. What this section keeps is what `elec` needs of each place: which way a part faces,
+which wires pass where, and the checks that hold the wiring to the drawing. Frame as section 5. ADR-0027 section 4
+keeps the floor between y 85 and 153 clear for the track loop and a deck over y 85 to 128 (`DECK_*`, `LOOP_LANES_Y`);
+no fixed wire runs in the loop's lanes or through the loop's notch.
 
-| Part | Proposed place | Why | Tag |
+| Part | Drawn by (bin_shell.py) · component | What the wiring needs of it | Tag |
 | --- | --- | --- | --- |
-| Control board (S-017) | **Base 2, front compartment**, centre **X 356, Y 45.1, Z −50** (board X 304.1 to 407.9, Y 10 to 80.25), long side along X, on **7 mm PETG standoffs** at its mounting holes (below) (T-0089; was X 360, Y 41, Z −54, which entered the floor wire lane and stood 3 mm over the floor) | Nearest the track loop's fixed end (x 425): 166 mm of free wire at ×1.3 | place [derived: T-0089's layout check, `lanes/mech/findings/T-0089.md`]; holes [verified: `BTT E3 SKR MINI V3.0_SIZE_20220301.pdf`, https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3 at d7fd822, rendered in CI and read 2026-12-06, T-0159] |
-| Raspberry Pi 4 (S-001) | **Base 1, on T-0089's shelf**, centre **X 60, Y 98**, body **Z −45 to −28** (one height: top face Z −28, as section 5), long side along X, **rotation 0**: USB and Ethernet end toward base 2 (+X), USB-C edge toward the front, GPIO header at the back (Y ≈ 122) (T-0089; was X 55, Y 95, Z −40, rotation 2, which put the USB-C plug into the trough) | Inside the section 5 box; both flat cables reach at every routing factor and screen height swept | [derived: `pi_reach.py`, "T-0089's place (60.0, 98.0), rotation 0, 457 mm: works in every case", re-run 2026-12-10]; shelf [derived: T-0089] |
-| 24 V barrel-jack adapter (S-033) | **Tower base, left end wall, front compartment**: body centre **X −98, Y 30, Z −45** (body X −117 to −79), barrel pointing out (−X) through its **panel hole at X −120** (T-0089; ICD-02 gave (−114, 30, −45), another reference point on the same part). The Pi's USB-C cord enters beside it at (−120, 52, −45) | The left end never changes as columns are added (the right end does; the base 2 rear wall is in the trough the cart sweeps, ADR-0027 review). Both cords leave at one place. The 24 V pair runs down to the floor wire lane (Y 0 to 6) and along it through the side-wall notches to the board: 727 mm at ×1.3, **cut 0.95 m** (was 0.75 m) | place [derived: T-0089]; length [derived from assumed: `cable_runs.py` `fixed_runs()`] |
-| Wire notches | One 10 × 6 mm notch at floor level in each side wall between tower base, base 1 and base 2, at the floor wire lane (y 0 to 6, T-0089; was y 20 to 60), for the 24 V pair, the X home pair and the tray wires | The track loop's own notch (y 85 to 153) must stay clear for the moving run | [assumed] |
-| Tray switch wires | Out of the lintel pocket at Z 58 to 64 into the lintel's hollow from Z 70 (T-0165), along the IO bin's lintel to its tower end (T-0069), down the tower's fixed inner wall to the base, to the Pi: about 0.45 to 0.6 m a pair `[derived from assumed]` | No loop: trays and bins do not move with the retriever | [assumed] |
-| X home pair | Down from the switch into a groove in the tower base's floor along its outer wall (X −117 to −114, Z −67 to −64), out into the floor wire lane at Y < 6, along it to the board; never through the loop's lanes. Cut 1,300 mm (section 4) | The loop's bend reaches into the tower base at home | [derived: T-0089]; jog round the rail end stop `cad`'s |
+| Control board (S-017) | `BOARD_AT`, `BOARD_HOLES`, `BOARD_UNDER`; on the PETG tray `bin_board_tray` (`TRAY_*`), base 2 (`bin_base_board`), front compartment · `board` | **POWER end toward the jack (−x), the terminal and endstop-socket edge to the front**, so `W01` and every input pair arrive from the floor wire lane without crossing the board. Four standoffs at the outer holes (below), the underside `BOARD_UNDER` over the PLA floor (RK-11). Base 2 is nearest the track loop's fixed end, so the moving leads' fixed run is short (section 4) | orientation and tray [judgment call: T-0183]; holes [verified: below]; gap [assumed] |
+| Raspberry Pi 4 (S-001) | `PI_SHELF`, `PI_HOLES`, `PI_STANDOFF`; base 1 (`bin_base_pi`) · `pi` | **Rotation 0**: USB and Ethernet end toward base 2 (+x), USB-C edge to the front, GPIO header at the back. Must lie inside section 5's box. `pi_reach.py` checks the place (60, 98) it copies from T-0089, which is the body centre cad's `PI_HOLES` give (body 85 mm from 3.5 mm before the first hole column) and `components.json` `pi` states; reading it from cad instead is T-0272's | box [derived: `pi_reach.py`, re-run 2026-12-13]; seat [assumed] |
+| 5 V regulator (S-057) | `REG_BODY`, `REG_FEET`, `REG_STOP`; base 1's front compartment, laid flat · `regulator` | Terminals at its two x ends: input (`W08`) from the lane at its left end, output (`W09`) to the two 221-413s. **No corner stop in front**: the floor wire lane passes in front of it | size via ADR-0019; seat [assumed] |
+| Vacuum sensor (S-049) | `SENSOR_C`, `SENSOR_HOLES`, `SENSOR_BOSS`; base 1's deck · `vacuum-sensor` | Within the 150 mm of `W20`'s cable from the Pi's header | [assumed], as section 8 |
+| 24 V jack adapter (S-033) | `JACK` (the 10 mm hole), `JACK_BODY` (its cradle); tower base's left (outer) wall · `dc-jack` | Barrel out through the hole (no panel nut: the wall grips the socket end), screw terminals at the body's inner end. The left end never changes as columns are added | hole [assumed] |
+| Pi's USB-C cord | `GROMMET`, beside the jack | Both cords leave at one place; the cord goes through the tower base / base 1 notch to the Pi's USB-C edge | [assumed] |
+| Mains cord knockout | `KNOCKOUT` | ADR-0019 decision 5 | place [assumed] |
+| Fuse holder (S-061, fuse S-062) | `FUSE`: a cradle with two cheeks in the tower base, between the jack and the notch | The holder lies in it; its leads go to the jack's + terminal and a 221-412 (`W01`) | holder size [assumed] 40 × 16 × 12 |
+| Lever connectors | `LEVER_RACKS`, `LEVER_CELL`: three cells on base 1's floor beside the regulator, three on base 2's deck by the track loop's fixed end | **Six cells against ADR-0019's 23 to 33 connectors**: the rest lie loose in the compartments, tied to a wire either side `[assumed]` (finding T-0243 proposes more cells) | [assumed] |
+| Wire notches | `WIRE_NOTCH`: 10 × 6 mm at floor level through every facing side wall of the starter, **at y 30 to 40**: inside the y 20 to 60 band this section gave before T-0179, not on the y 0 to 6 lane T-0179 wrote, which cad did not take up | Tower base / base 1: `W01`, `W10`, the Pi's cord and the three tray pairs (about 31 mm² of wire in 60 `[derived from assumed outer diameters: 18 AWG 2.2, 24 AWG 1.3, cord 4 mm]`). Base 1 / base 2: `W01`, `W10`. Each pair leaves the floor wire lane `FIT_RESERVE` before the wall, crosses at y 35 and returns to the lane after it | [derived: `cable_runs.py` `fixed_runs()`] |
+| Floor wire lane | y 0 to 6 along the front wall of the tower base and both bases: in front of the regulator, the pump's collars (`PUMP_FEET`) and the board's tray (`TRAY_RECT`), all drawn from y 6.5 or more | `W01` and `W10` lie in it between the notches | [derived from the drawing] |
+| X home pair (`W10`) | `XHOME`, `XHOME_SWITCH_X`: a 3 × 2 mm groove **in** the tower base's floor (1 mm of floor under it) along the outer wall, under the rail's end stop, then across to the switch | **The two 24 AWG wires lie side by side, untwisted**: a twisted pair is about 2.6 mm tall in a 2 mm groove `[assumed outer diameter]`. Tape or glue them in before the cart goes on; the cart passes 2 mm over the floor | [derived: T-0183's first build: a rib on the floor met the drop bracket] |
+| Camera cable (`W17`) | `CAM_SLOT` in `bin_shell_cam` (bay 1's floor); route `cad/parts/photo_station.py` `cable_route()` | The 16 mm flat cable and, beside it, the light strips' two leads (`W09`). Its length against the 150 mm cable: `pi_reach.py` (T-0272) | slot [assumed] |
+| Pump, valve, tee (S-007, S-014) | `PUMP_FEET` (rubber feet in collars), `STRAPS` (cable-tie slots in base 2's deck) · `pump`, `valve`, `tee` | `W06` and `W07` from the board's E0 and FAN0 run along base 2's front compartment; nothing crosses a notch | [assumed] B-002 measures the parts |
+| Tray switch wires (`W21` to `W23`) | the lintel's hollow (T-0165) and the IO bin's lintel (T-0069), down the tower's fixed inner wall | Into the tower base, through the tower base / base 1 notch to the Pi's header; about 0.45 to 0.6 m a pair. No loop: trays and bins do not move with the retriever | [derived from assumed] |
+
+**The two fixed runs on the floor**, by `python3 lanes/elec/scripts/cable_runs.py` (`fixed_runs()`), which reads
+every place above from `bin_shell.py` itself (it parses the constants; it needs no CAD kernel), so a moved seat moves
+the lengths. Each is cut at the worst routing factor plus 100 mm, rounded up to 50 mm:
+
+| Run | Route | At ×1.3 | Cut | Was (T-0179) | Tag |
+| --- | --- | --- | --- | --- | --- |
+| `W01` 24 V pair | jack terminals → through the fuse holder in its cradle → tower base / base 1 notch → floor wire lane in front of the regulator → base 1 / base 2 notch → lane in front of the pump → up to the board | 844 mm | **1,050 mm** | 950 mm: it ran along the lane straight through notches at y 0 to 6 and skipped the fuse cradle | [derived from assumed routing factor] |
+| `W10` X home pair | switch → down into the groove's far end → along the groove to the front wall → lane → both notches → board | 1,207 mm | **1,450 mm** | 1,300 mm: the groove was a rib on the floor and the notches on the lane | [derived from assumed routing factor] |
 
 **The control board's mounting holes** [verified: `BTT E3 SKR MINI V3.0_SIZE_20220301.pdf` in
 https://github.com/bigtreetech/BIGTREETECH-SKR-mini-E3 at d7fd822, rendered in CI by `.github/workflows/elec-board.yml`
@@ -258,7 +280,7 @@ is wired with both plugs out of the wall.
 
 | Label | From | To | Wire | Current | Connector each end | Length | Tag |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `W01 24V` | 24 V adapter S-018, barrel plug | Jack adapter S-033 (tower base, left end wall; terminals labelled + and −) → **fuse F1, Littelfuse 0287004, 4 A ATO** in the Del City 78325 holder → board `POWER IN` | 18 AWG red (+) / black (−) | about 1.9 A; at most 5.6 A before the adapter hiccups; the fuse opens over 8 A in 5 s, not reliably below 5.4 A (ADR-0019 decision 1) | barrel plug; jack's screw terminals; holder leads into the jack's + terminal and a 221-412; screw terminals at the board | **0.95 m cut** (T-0179; was 0.75, section 7) | current [derived from assumed loads] T-0052; trip [verified: GST90A datasheet]; fuse curve [verified: Littelfuse 287/257 tables, ADR-0019 decision 1] |
+| `W01 24V` | 24 V adapter S-018, barrel plug | Jack adapter S-033 (tower base, left end wall; terminals labelled + and −) → **fuse F1, Littelfuse 0287004.U, 4 A ATO** (S-062) in the Del City 78325 holder → board `POWER IN` | 18 AWG red (+) / black (−) | about 1.9 A; at most 5.6 A before the adapter hiccups; the fuse opens over 8 A in 5 s, not reliably below 5.4 A (ADR-0019 decision 1) | barrel plug; jack's screw terminals; holder leads into the jack's + terminal and a 221-412; screw terminals at the board | **1.05 m cut** (T-0243, section 7's route through the drawn notches and the fuse cradle; was 0.95 m, T-0179) | current [derived from assumed loads] T-0052; trip [verified: GST90A datasheet]; fuse curve [verified: Littelfuse 287/257 tables, ADR-0019 decision 1] |
 | `W02 PI-5V` | Pi supply S-029 | Pi USB-C | supply's own cord | up to 3.0 A (budget 1.9 A, section 3a) | USB-C | as supplied | [derived from partly assumed loads] section 3a |
 
 **Motors** (bought 2 m cables, XH 4-pin at the board, 6-pin at the motor; slack coiled at the board end; all three
@@ -283,7 +305,7 @@ through the track loop)
 
 | Label | Board socket, pin | Switch, contact | Through | Length | Current | Tag |
 | --- | --- | --- | --- | --- | --- | --- |
-| `W10 XSTOP` | X-STOP, `^PC0` | X home, normally closed | fixed: tower base floor channel, then the floor wire lane (section 7) | 1,300 mm | about 0.1 mA `[assumed]` | section 4 [derived from assumed] |
+| `W10 XSTOP` | X-STOP, `^PC0` | X home, normally closed | fixed: the groove in the tower base's floor, then the floor wire lane and both wire notches (section 7) | 1,450 mm (T-0243; was 1,300) | about 0.1 mA `[assumed]` | section 4 [derived from assumed] |
 | `W11 YSTOP` | Y-STOP, PC1 | Y home, normally closed | track, mast | 1,550 mm | same | [derived from assumed] section 4 |
 | `W12 ZSTOP` | Z-STOP, PC2 | Z home, normally closed | track, mast | 1,600 mm | same | [derived from assumed] section 4 |
 | `W13 PROBE-CUP` | Z-probe header pins 1 (PC14) and 2 (GND); one 5-pin pigtail shared with `W14` | Cup switch, normally closed | track, mast, beam | 1,800 mm | same | [derived from assumed] section 4; pins section 2 |
@@ -318,11 +340,13 @@ C tray 12 (reject)**, by pocket column, as section 3.
   file): every pin section 2 assigns is aliased in the pin file once and only once, no spare is used, each motor's
   dir and enable pins are Klipper's for its socket.
 - `python3 lanes/elec/scripts/cable_runs.py` (section 4, `W01`, `W10`, `W15`) and `python3 lanes/elec/scripts/track_current.py`
-  (the track motor's currents): re-run when a motor, the loop's arm, the board or a switch moves.
+  (the track motor's currents): re-run when a motor, the loop's arm, the board or a switch moves. Since T-0243
+  `cable_runs.py` reads the bases' seats, the notches, the groove and the contact seat from `cad/parts/bin_shell.py`,
+  so it must also be re-run after any cad change to that file's "what stands in the bases" section.
 
 ## Open in this draft
 
-Settled by T-0087 (ADR-0019, section 8) and closed by T-0194: the regulator (Mean Well DDR-15G-5 on FAN1, on/off; terminals, protections and two sellers read), the fuse (Littelfuse 0287004, 4 A; what it protects), wire sizes (18 AWG for power, 24 AWG signals, the thin bought leads named), connectors and their count (23 to 33 lever connectors), switch polarity (`^PIN`, normally closed), the polarity check at the jack; the sensor's 3.3 V (SparkFun's board takes 1.8–3.6 V). Still open: the board's plug styles (XH 2.54 `[assumed]`, B-002 stage 1) and a 5-pin pigtail; whether the motors' leads detach at the motor, and the motor cables' flex life `[assumed]`; whether the D2F contacts stay clean at under 0.1 mA (B-002 stage 1, ADR-0019 decision 9); the board's power input taken as unprotected against reversal `[assumed]`; the controller's pull-up value; the mains cord (unpriced, ADR-0005).
+Settled by T-0087 (ADR-0019, section 8) and closed by T-0194: the regulator (Mean Well DDR-15G-5 on FAN1, on/off; terminals, protections and two sellers read), the fuse (Littelfuse 0287004.U, 4 A; what it protects), wire sizes (18 AWG for power, 24 AWG signals, the thin bought leads named), connectors and their count (23 to 33 lever connectors), switch polarity (`^PIN`, normally closed), the polarity check at the jack; the sensor's 3.3 V (SparkFun's board takes 1.8–3.6 V). Still open: the board's plug styles (XH 2.54 `[assumed]`, B-002 stage 1) and a 5-pin pigtail; whether the motors' leads detach at the motor, and the motor cables' flex life `[assumed]`; whether the D2F contacts stay clean at under 0.1 mA (B-002 stage 1, ADR-0019 decision 9); the board's power input taken as unprotected against reversal `[assumed]`; the controller's pull-up value; the mains cord (unpriced, ADR-0005).
 The screen socket's height (T-0144 draws it at Z 70 `[assumed]`); the camera's current; the board's hole diameter.
 The cover sensor seats are not drawn (T-0178 proposes them to `cad`); the reed's release distance is not published. Whether PA1 reaches the
 Z-probe header unbuffered, and the TH0 socket's pull-up and filter values (B-002 stage 1). The three 2 m motor cables
@@ -356,3 +380,10 @@ motor's connector faces is `cad`'s (section 4 assumes its front face).
   currents about 0.1 mA, not 1 mA; section 8: the fuse named with its curve, every power run 18 AWG (22 AWG dropped),
   the 26 AWG pigtails, the solder rule restated (parts' own lugs and leads, about 64 joints), the join rule, the meter
   check, the 0.8 m USB cable, the sensor's register rows; FAN1 on/off only; open list updated.
+- 2026-12-13, T-0243: section 7 rewritten to point at cad's drawn seats (`bin_shell.py` constants and
+  `components.json` ids) instead of stating positions (ADR-0021 rule 4); it keeps what the wiring needs of each: the
+  board's orientation and tray, the notches at y 30 to 40 and what passes each, the floor lane, the X home groove in
+  the floor (pair laid untwisted), the camera slot, the six lever-connector cells. `cable_runs.py` reads those
+  places from cad: `W01` cut 1.05 m (was 0.95), `W10` 1,450 mm (was 1,300), section 4's sentence to match; the cover
+  loop 12.90 m at three columns (was 12.75) after cad's contact seat moved to y 67. The fuse is named by its orderable
+  part number, 0287004.U.

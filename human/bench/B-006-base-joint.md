@@ -79,7 +79,7 @@ first build).
 | Pinion, KHK SS1-20A | S-044 | bought (O-003) | B, C | |
 | Track motor, 17HS15-1504S1 | S-047 | bought (O-003) | B, C | In Part B only a handle for the pinion; not powered |
 | Contact switch D2F-01FL-D, one | S-015 | bought (O-003) | B | One of the ten (two are spares) |
-| End cap base with its striker leaf | P- not allocated (`bin_cap_base`) | printed | B | As T-0191 drew it (merged): 82 × 247 × 71.6 mm, 178.4 cm³ of solid model `[derived: cad/manifest.lock.json]`. Its **striker leaf** is a fin 2.0 mm thick and 8 mm wide standing 57 mm up from the floor of the trough, 69.8 mm in from the cap's joint face and 7.2 mm in front of the inside of its end wall; beside it, on the end wall, the 8 × 8 mm **stop face** stands 0.5 mm proud `[derived: cad/parts/bin_shell.py, STRIKER, STOP_FACE]`. Used in steps 3.6, 3.8 and 3.9 |
+| End cap base with its striker leaf | P- not allocated (`bin_cap_base`) | printed | B | As T-0191 drew it (merged): 82 × 247 × 71.6 mm, 178.4 cm³ of solid model `[derived: cad/manifest.lock.json]`. Its **striker leaf** is a fin 2.0 mm thick and 8 mm wide standing 57 mm up from the floor of the trough, 69.8 mm in from the cap's joint face and 7.2 mm in front of the inside of its end wall; on the end wall's inside, 21.4 mm in front of the leaf (y 199.6 to 207.6 against the leaf's 229 to 237) and 20 to 28 mm up, the 8 × 8 mm **stop face** stands 0.5 mm proud `[derived: probe of cad/parts/bin_shell.py PIECES, T-0276]` `[derived: cad/parts/bin_shell.py, STRIKER, STOP_FACE]`. Used in steps 3.6, 3.8 and 3.9 |
 | Metric hex keys, 4 mm and 5 mm, and a pencil | — | owned `[assumed]` | B | Gauges under the striker leaf in steps 3.8 (5 mm) and 3.9 (4 mm); the assembly guide's metric hex key set; the pencil pushes the leaf |
 | The first build: cart on its rail, board flashed, firmware running | — | — | C | `release/guide/ASSEMBLY.md` and `SETUP.md` |
 
@@ -99,9 +99,21 @@ that faces down more steeply than 45 degrees above the plate) `[derived: cad/par
 - **The board base: its deck and the two notches under it.** The deck over the loop's lane is a shelf
   186 × 43 mm, 21 mm up, held only along its front edge (y 85 to 128, open behind), and above the loop's notch in each
   side wall the wall hangs 43 mm from one end. Neither prints in the air. Everything else is as the plain base. So:
-  supports on (tree, auto), with a support blocker over the base's right-hand end (the pins, the latch arm, the seam
-  saddle and its leaf), so that the preview shows support under the deck and the two notches and nowhere else
-  `[assumed: Bambu Studio's support and support-blocker tools]`.
+  supports on, but only where they are painted, so the slicer chooses nothing. In Bambu Studio's process settings,
+  **Support**: *Enable support* ticked; *Type* **tree(manual)**; *On build plate only* **unticked** (the deck's
+  supports stand on the base's own floor, not on the plate). Then, with the board base selected, open the support
+  painting tool and paint as **enforcer** these three faces and nothing else: the deck's underside (186 × 43 mm,
+  21 mm up, x 15 to 201 and y 85 to 128 in the print file), and the top of the loop's notch in each side wall (3 × 43 mm,
+  21 mm up, x 0 to 3 and x 213 to 216, y 85 to 128; look up into each notch from its end) `[derived: lanes/qa/overhang_scan.py]`.
+  Slice and look at the preview: support under the deck and in both notches, and nowhere else: not under the
+  cable ports' 60 mm tops (x 0 to 3 and 213 to 216, 60 mm up), the 4 mm ledges inside the end walls, the pins, the
+  latch arm, the seam saddle or its leaf. If any other support shows, paint that face as **blocker** and slice again.
+  Why not auto: an auto type adds support of its own beside anything painted ("If you select the auto support type
+  and manually paint support areas, both auto support will be generated and manual support will be generated for
+  eligible areas" `[verified: https://wiki.bambulab.com/en/software/bambu-studio/support-painting-update, 2026-12-13]`),
+  and a blocker over the whole right-hand end also covers the right notch, which needs support. That a manual type
+  puts support only where painted is `[assumed: not sliced; no slicer runs in an agent session]`: the preview is the
+  check. The supports under the deck come out through the notches' open ends, by hand or with long-nose pliers if you own them.
 - **The end cap base (Part B): nothing.** The striker leaf stands straight up and the stop face is 0.5 mm proud;
   the rest is the same short ledges and bridges as inside the plain base.
 
@@ -111,7 +123,7 @@ Print time: **not sliced**; no slicer runs in an agent session. Up to about 11 t
 Names used below. Lay the two bases side by side as they stand in the machine, fronts towards you. **Base A** is the
 board base, on the left: its right-hand face carries the two pins and the latch arm, and the rail tongue with its
 leaf. **Base B** is the plain base, on the right: its left-hand face has the two sockets and the latch's window, and
-its front wall has the small release hole low down near that face. Base B's right-hand face carries pins, a latch arm
+its front wall has the small release hole, 2.5 mm across, about halfway up (its centre 36 mm up of the base's 71.6) and 3 to 5.5 mm in from that face `[derived: probe of cad/parts/bin_shell.py PIECES, T-0276]`. Base B's right-hand face carries pins, a latch arm
 and a tongue of its own, for the next column; nothing in this request joins to them, and they must not be pressed on.
 The **rack** is the row of teeth on the low curb along the floor of each base's trough. Its teeth face backward,
 towards the back of the base, so each tooth gap is a short upright groove in the curb's back face, 13 mm tall. The
@@ -217,7 +229,7 @@ three. The number is about 33 mm `[derived: 10 pitches of 3.1304 mm plus a rod]`
 - **Parts:** none
 - **Tools:** a strap or belt (owned); the pad (a book or block at least 15 mm thick, owned); a sheet of paper
 - **Picture:** none needed
-- **Way round:** the strap runs lengthwise round the top band of the walls only, no lower than 55 mm above the table: on base B's right-hand face the latch arm, pins and rail tongue for the next column stand out up to 12 mm between 30 and 51 mm up `[derived: cad/parts/bin_shell.py, PIN_YZ, LATCH_Z, SEAM_TONGUE]`. Stand the pad flat against base B's right-hand face, its bottom edge no lower than 55 mm up, so the strap bears on the pad and never on that face. Base A's left-hand face is flat (sockets only): the strap may bear on it directly
+- **Way round:** the strap runs lengthwise round the top band of the walls only, no lower than 55 mm above the table: on base B's right-hand face the latch arm, pins and rail tongue for the next column stand out up to 12 mm between 3.5 and 48 mm up: the rail tongue's underside slopes from 3.5 mm up at the face to 15.5 mm at its tip, and the pins' tops are at 47.9 `[derived: probe of cad/parts/bin_shell.py PIECES["bin_base"], PIN_YZ, LATCH_Z, SEAM_TONGUE, T-0276]`. Stand the pad flat against base B's right-hand face, its bottom edge no lower than 55 mm up, so the strap bears on the pad and never on that face. Base A's left-hand face is flat (sockets only): the strap may bear on it directly
 - **Do:** Pull the strap tight so it presses the two outer end faces towards each other.
 - **Check:** Nothing on base B's right-hand face is touched by the strap or the pad, and the edge of the paper slid along the seam on the front, back and top enters it nowhere: the faces meet. Pass mark: **TH-J2a**.
 - **If not:** Record where the paper enters. If the strap rides down, take it off and press the two outer end faces together with two flat hands above the pins instead, with a helper reading the calipers in step 2.6. Faces that will not meet fail TH-J2a: something stands proud on a face (a pin boss, a seam on the print). Photograph it for `cad`.
@@ -263,7 +275,8 @@ is a step of 0.20 mm or more `[assumed: 80 g/m² paper, 0.1 mm a sheet]`.
 - **Parts:** none
 - **Tools:** 2 mm hex key
 - **Picture:** none needed
-- **Do:** With the 2 mm hex key pushed into the small hole low on base B's front by the seam, pull base B away.
+- **Way round:** the release hole is the small hole in base B's front wall, about halfway up and 3 to 5.5 mm from the seam
+- **Do:** With the 2 mm hex key pushed into the release hole, pull base B away.
 - **Check:** The bases part with the key alone; nothing else is needed. Pass mark: **TH-J2b** (release).
 - **If not:** Record how far the key went in and what it met. A latch the key cannot free fails TH-J2b: `cad` (finding T-0187, the release hole).
 
@@ -359,7 +372,7 @@ T-0180]`; press there.
 - **Picture:** none needed
 - **Way round:** as the print file has it, floor down; the leaf prints standing straight up, a fin 2.0 mm thick, 8 mm wide and 57 mm tall
 - **Do:** Print the end cap base alone with the stock 0.20 mm PLA profile, no supports and no brim.
-- **Check:** The leaf stands free and straight: measured with the calipers, the gap between the leaf's back and the inside of the end wall at the leaf's root and at its free end agree within 0.3 mm (drawn 7.2 mm at both `[derived: cad/parts/bin_shell.py, STRIKER]`), no layer is split or shifted along its height, and it is not fused to anything. Record both gaps and the print time. Pass mark: **TH-J2k** (d).
+- **Check:** The leaf stands free and straight. Read it from the cap's open joint side: the trough is open there down to the floor, and nothing stands between the joint face and the leaf, nor in the 4 mm between the leaf and the back wall `[derived: probe of cad/parts/bin_shell.py PIECES, T-0276]`. Lay the calipers level, the end of the beam flat on the joint-side end of the cap's back wall (3 mm wide, full height), and run the depth rod in along the leaf's back-wall edge until it touches the leaf's lever-side face. Read it at three heights: within 5 mm of the floor (**R_root**), 53 mm up from the floor, the lever's place (**R_lever**), and within 3 mm of the free end (**R_free**); drawn 69.8 mm at each. Then run the rod in past the leaf's edge, between it and the back wall, to the inside of the end wall: **E**, drawn 79.0 mm. Measure the leaf's thickness **t** at its free end with the jaws (drawn 2.0 mm). The gap at each height is E − R − t, drawn 7.2 mm at all three `[derived: cad/parts/bin_shell.py, STRIKER]`. Pass: the gaps at root and free end agree within 0.3 mm (the same as R_root and R_free agreeing within 0.3 mm), no layer is split or shifted along its height, and it is not fused to anything. If your calipers' beam will not sit on the back wall's end with the rod on the leaf (`[assumed]`: a common 150 mm calipers, beam about 16 mm wide with the rod at its middle, reaches), hold a steel rule flat against the joint face across the ends of the back wall and the floor and rest the beam on the rule: E and every R are then read from the same face, so the gaps come out the same. Record E, t, the three R readings, the three gaps and the print time. Pass mark: **TH-J2k** (d).
 - **If not:** Record the two gaps and where it leans or split, and photograph it: `cad` (finding T-0191) thickens or shortens the leaf, or adds a brim to it.
 
 ### Step 3.7 · Measure the wall-end switch's operating force
@@ -376,9 +389,9 @@ T-0180]`; press there.
 - **Parts:** none
 - **Tools:** kitchen scale, 5 mm hex key, a pencil, calipers S-034
 - **Picture:** none needed
-- **Way round:** the cap base standing on its end wall on the scale's pan, the scale zeroed with it there, the leaf level and its lever-side face up; the 5 mm hex key's long arm laid on the inside of the end wall under the leaf's free end, across it. Touch the cap base only through the pencil, so the scale reads only the push
+- **Way round:** the cap base standing on its end wall on the scale's pan, the scale zeroed with it there, the leaf level and its lever-side face up; the 5 mm hex key's long arm laid on the inside of the end wall under the lever's place (the key's middle 3.8 mm in from the leaf's free end, so the leaf meets it where it is pushed), across it. Touch the cap base only through the pencil, so the scale reads only the push
 - **Do:** Press the leaf at the lever's place with the pencil's blunt end, slowly, down onto the hex key, reading the scale as it meets.
-- **Check:** Three readings, in grams. The bend is step 3.6's gap at the free end less the key's size across its flats (measure it: about 5.0 mm, so a bend of about 2.2 mm). **k** in N/mm = grams ÷ 102 ÷ that bend. Work out **step 3.7's force ÷ k**: **≤ 1.12 mm**, the most the leaf may bend before the switch trips `[derived from assumed: finding T-0180]`. Record k against the design's 0.22 to 0.41 N/mm. Pass mark: **TH-J2k** (b).
+- **Check:** Three readings, in grams. The bend is step 3.6's gap at the lever's place (E − R_lever − t) less the key's size across its flats (measure it: about 5.0 mm, so a bend of about 2.2 mm). The key goes under the push, not under the free end: a leaf pushed 53.2 mm out along its 57 bends (3 × 57 − 53.2) ÷ (2 × 53.2) = 1.11 times as far at its tip as where it is pushed, so a bend read at the tip makes k about 10 % low `[derived: cantilever with a point load]`; the design's k is at the lever's place `[derived from assumed: finding T-0180]`. **k** in N/mm = grams ÷ 102 ÷ that bend. Work out **step 3.7's force ÷ k**: **≤ 1.12 mm**, the most the leaf may bend before the switch trips `[derived from assumed: finding T-0180]`. Record k against the design's 0.22 to 0.41 N/mm. Pass mark: **TH-J2k** (b).
 - **If not:** Record both figures: `mech` re-reads the room between the trip and the stop. A reading that jumps as the leaf meets the key: take the last steady one before it.
 
 ### Step 3.9 · Push the striker leaf to its stop twenty times
@@ -386,7 +399,7 @@ T-0180]`; press there.
 - **Parts:** none
 - **Tools:** 4 mm hex key
 - **Picture:** none needed
-- **Way round:** the cap base on its end wall on the table, the 4 mm hex key's long arm laid on the inside of the end wall under the leaf's free end, across it
+- **Way round:** the cap base on its end wall on the table, the 4 mm hex key's long arm laid on the inside of the end wall under the lever's place (its middle 3.8 mm in from the leaf's free end), across it, as in step 3.8
 - **Do:** Press the leaf at the lever's place with a fingertip down onto the hex key, twenty times.
 - **Check:** No crack, white mark or split layer at its root, and it springs back straight: step 3.6's two gaps again within 0.3 mm. The key stops the leaf about 4.0 mm off the end wall, close to the 3.9 mm it reaches when the cart is on its hard stop `[derived from assumed: finding T-0180]`. Pass mark: **TH-J2k** (c).
 - **If not:** Record the cycle and where it marked: the leaf is near its limit across the layers (11.4 of 13.3 MPa at the stop `[derived from assumed: finding T-0180]`). Do not press it further than the key: down to the end wall is about twice the bend the machine gives it.

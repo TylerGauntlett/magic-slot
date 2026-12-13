@@ -656,19 +656,93 @@ def test_a_returned_name_only_card_read_exact_closes_its_checkout():
     assert identity(m, card)[:2] == ("b", "exact") and catalog.diff(twin, m.db) == {}
 
 
-def test_an_exact_reading_prefers_the_card_whose_best_guess_it_is():
-    """Two catalogued cards could be `b`: an exact `b` and a name_only card whose candidates include `b` (best guess
-    `b-promo`). Both lost; an exact `b` comes in. It is the exact card (score 0), not the first row that matches."""
-    twin, m, nb = name_only_b()
+def test_an_exact_reading_prefers_an_exact_card_over_a_name_only_card_whose_best_guess_it_is():
+    """Two lost cards could be `b`: a name_only card whose best guess is `b` (the older missing card) and an exact `b`.
+    Both score 0. An exact `b` comes in: it is the exact card, and the name_only card stays as it was (T-0241). Before
+    T-0193 and on T-0193's code alike the older missing card won the tie and was settled as `b`."""
+    twin, m, nb = name_only_b(best="b")
+    assert identity(m, nb)[:2] == ("b", "name_only")
     twin.load(INPUT, ["b"])
     eb = m.intake(A)["card_id"]
+    assert identity(m, eb)[:2] == ("b", "exact")
     with m.db:
         m._move(nb, "correction", A, None, "dropped")             # the name_only card first: it is the older missing card
         m._move(eb, "correction", A, None, "dropped")
     catalog.rebuild_placement(m.db)
     twin.load(INPUT, [twin.pockets[A].stack.pop().printing])
     assert m.intake(B)["card_id"] == eb
-    assert identity(m, nb)[:2] == ("b-promo", "name_only")
+    assert identity(m, nb)[:2] == ("b", "name_only")
+
+
+# ---- an exact reading ties between an exact card and a name_only card with a wrong best guess (T-0241) ----------
+
+def tie(card2_out: bool):
+    """The review's case (R-20261210-1827-synth): card 1 is truly `b`, filed name_only with best guess `b-promo`; card 2
+    is an exact `b-promo`. Card 1 is missing (the older); card 2 is missing too, or an open checkout."""
+    twin, m, c1 = name_only_b()
+    twin.load(INPUT, ["b-promo"])
+    c2 = m.intake(B)["card_id"]
+    assert identity(m, c2)[:2] == ("b-promo", "exact")
+    with m.db:
+        m._move(c1, "correction", A, None, "dropped")
+        m._move(c2, "checkout" if card2_out else "correction", B, None, "taken" if card2_out else "dropped")
+    catalog.rebuild_placement(m.db)
+    physical = {"b": twin.pockets[A].stack.pop().printing, "b-promo": twin.pockets[B].stack.pop().printing}
+    return twin, m, c1, c2, physical
+
+
+@pytest.mark.parametrize("card2_out", [False, True], ids=["card2-missing", "card2-checked-out"])
+def test_an_exact_reading_goes_to_the_exact_card_of_that_printing_before_a_name_only_card(card2_out):
+    """Feeding the physical `b-promo` (read exact) is card 2, not card 1 settled as `b-promo` for good; feeding `b` then
+    is card 1, settled as `b`. Two cards, nothing missing, no checkout open, both identities right (T-0241)."""
+    twin, m, c1, c2, physical = tie(card2_out)
+    twin.load(INPUT, [physical["b-promo"]])
+    assert m.intake(C)["card_id"] == c2
+    assert m.db.execute("SELECT reason FROM move_log ORDER BY seq DESC").fetchone()[0] == ("return" if card2_out else "found")
+    assert identity(m, c1)[:2] == ("b-promo", "name_only")        # untouched: still in the review queue
+    twin.load(INPUT, [physical["b"]])
+    assert m.intake(C)["card_id"] == c1
+    assert identity(m, c1)[:2] == ("b", "exact") and identity(m, c2)[:2] == ("b-promo", "exact")
+    assert m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 2
+    assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
+    assert m.db.execute("SELECT COUNT(*) FROM checkout").fetchone()[0] == 0
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in_the_pocket():
+    """Re-verify, same tie: card 1 (truly `b`, name_only `b-promo`) is believed in A, where the lost exact `b-promo`
+    (card 2) has really ended up on top of it. Reading exact `b-promo` out of A is card 2 (found), and the next
+    reading, exact `b`, settles card 1 as `b` (T-0241). Before, card 1 was settled as `b-promo` and `b` became a
+    third card, card 2 staying missing."""
+    twin, m, c1 = name_only_b()
+    twin.load(INPUT, ["b-promo"])
+    c2 = m.intake(B)["card_id"]
+    with m.db:
+        m._move(c2, "correction", B, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.pockets[A].stack.append(twin.pockets[B].stack.pop())    # where the lost card really went
+    m._mark(A, "user")
+    assert m.reverify(A) == 2
+    assert identity(m, c1)[:2] == ("b", "exact") and identity(m, c2)[:2] == ("b-promo", "exact")
+    assert m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 2
+    assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
+    assert catalog.diff(twin, m.db) == {}
+
+
+def test_an_exact_reading_outside_a_name_only_cards_candidates_is_a_different_card():
+    """Card 1 is name_only with candidates `b-promo`, `b`, `x` and is missing. An exact `c` is not card 1, though it is
+    the only missing card: a new card, and card 1 stays missing and name_only (ICD-05 3.4)."""
+    twin, m, c1 = name_only_b()
+    with m.db:
+        m._move(c1, "correction", A, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.pockets[A].stack.pop()
+    twin.load(INPUT, ["c"])
+    c = m.intake(B)["card_id"]
+    assert c != c1 and identity(m, c)[:2] == ("c", "exact")
+    assert identity(m, c1)[:2] == ("b-promo", "name_only")
+    assert [r[0] for r in m.db.execute("SELECT card_id FROM missing")] == [c1]
+    assert m.db.execute("SELECT reason FROM move_log ORDER BY seq DESC").fetchone()[0] == "file"
 
 
 def test_a_journal_table_from_before_t0085_gains_its_candidates_column():
@@ -1043,7 +1117,7 @@ def test_the_mouth_threshold_separates_a_full_pile_from_a_lodged_card_on_trays_t
 
 # ---- everything at once ----------------------------------------------------------------------------------
 
-def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, reread=False):
+def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, reread=False, physical=False):
     """As simulation/twin/soak.py, driven by this state machine: a person clears every jam and the planner
     stand-in files only onto pockets that are not suspect. Then every suspect pocket is re-verified.
 
@@ -1057,20 +1131,26 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
     second in the list), drawn on a third random stream so that `wrong=0` changes nothing. Then a later `exact` read
     of that card (a re-verify, a found card) has to match it by its candidates: `option_diff` and `ledger` check it.
     `reread`: once the rest is done, the person takes the retrieved cards (checkout) and feeds them back (returns), then
-    every storage pocket holding cards is re-verified (an audit), so every card is photographed a second time."""
+    every storage pocket holding cards is re-verified (an audit), so every card is photographed a second time.
+    `physical` (T-0241): the other candidate is a printing that is itself in the wall (`partner`: p0 with p1, p2 with p3,
+    ...), not a "-other" printing that never exists. A wrong best guess is then a printing other cards really are, read
+    `exact` when they come back, and an exact card of it may be lost or checked out at the same time.
+    `twin.wrong_guesses` counts the `name_only` answers whose best guess was wrong."""
     twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
     if reader is not None:
         import random  # noqa: PLC0415
         rng, oracle, (p_name, p_none) = random.Random(1000 + seed), twin.visible_printing, reader
         guess = random.Random(2000 + seed)
+        twin.wrong_guesses = 0
         def station():
             seen, draw = oracle(), rng.random()
             if seen is None or draw < p_none:
                 return {"outcome": "none", "id": None, "candidates": []}
             if draw < p_none + p_name:
-                ids = [seen, seen + "-other"]
+                ids = [seen, partner(seen) if physical else seen + "-other"]
                 if wrong and guess.random() < wrong:
                     ids.reverse()                                 # the best guess is the other printing
+                    twin.wrong_guesses += 1
                 return {"outcome": "name_only", "id": ids[0], "confidence": 0.5, "candidates": ids}
             return {"outcome": "exact", "id": seen, "confidence": 0.9, "candidates": [seen]}
         twin.visible_printing = station
@@ -1153,6 +1233,13 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
     return twin, m, wrong_unmarked, marked
 
 
+def partner(printing: str) -> str:
+    """The soak's second printing of a name that is also in the wall (T-0241): p0 and p1, p2 and p3, ... The soak
+    loads p0 to p96, so p96's partner p97 never exists and stays a printing only on paper."""
+    n = int(printing[1:])
+    return f"p{n ^ 1}"
+
+
 def option_diff(twin, db) -> dict:
     """`catalog.diff`, except that a card matches the true printing when it is any of the card's `card_option` printings
     (a `name_only` card with a wrong best guess is a printing for a person to pick, not a card in the wrong place)."""
@@ -1223,6 +1310,22 @@ def test_soak_with_wrong_best_guesses_catalogues_twice_only_cards_read_as_none(s
     assert m.suspect == set() and set(option_diff(twin, m.db)) <= {REJECT}
     book = ledger(twin, m)
     assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"] <= book["none_on_reject"]
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger(seed):
+    """T-0241: as above, but the wrong best guess is a printing other cards in the wall really are (`partner`), so an
+    exact copy of it can be lost or checked out when it comes back read exact. Every catalogued card beyond the physical
+    ones is a row left missing or checked out (nothing is catalogued twice silently), and the wall ends without doubt.
+    Not asserted: that those rows are all cards read `none`. A `name_only` reading whose wrong best guess is an exact
+    card in the same pocket takes that card, and the true copy, read exact next, then finds it gone (STATE_MACHINE.md
+    section 9, fourth table; app, proposed in finding T-0241)."""
+    twin, m, _, _ = soak(seed, cards=150, retrievals=6, noise=0.03, reader=(0.504, 0.011), wrong=0.5, reread=True,
+                         physical=True)
+    assert twin.count() == 150 and not twin.lost and twin.wrong_guesses > 0
+    assert m.suspect == set()
+    book = ledger(twin, m)
+    assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"]
 
 
 # ---- every motion error during recovery, start-up and restart ends in FAULT (task T-0141) -----------------------
