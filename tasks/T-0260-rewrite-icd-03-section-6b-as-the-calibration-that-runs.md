@@ -3,7 +3,7 @@ id: T-0260
 title: Rewrite ICD-03 section 6 (b) as the calibration the twin runs and Klipper replays
 lane: fw
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0249]
