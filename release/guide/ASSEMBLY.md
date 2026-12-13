@@ -64,12 +64,12 @@ A piece drawn only as the box it must fit in is marked so; its shape is not know
 | First back cover | `bin_back_first` | 1 | 11 | Like a back cover, about 10 mm wider: it runs from the lift tower to the first joint frame's post |
 | Back cover | `bin_back` | 2 | 11 | A flat plate as wide as a bin and as tall as the wall, with two bosses at its top |
 | Track motor mount | `track_motor_mount` | 1 | 2 | An 8 mm plate under the track motor's face, with an arm |
-| Drop bracket (the cart bridge) | `drop_bracket` | 1 | 2, 4 | Only the box it must fit in: not drawn yet (T-0248) |
+| Cart bridge | `cart_bridge` | 1 | 2, 4 | A block about 123 mm long that grips the bought cart plate between a ledge and a tongue, with a foot for the mast and a shelf for the lift motor |
 | Lift carriage | `lift_carriage` | 1 | 4 | Only the box it must fit in: not drawn yet |
 | Lift nut arm | `lift_nut_arm` | 1 | 4 | Only the box it must fit in: not drawn yet |
 | Mast cap | `mast_cap` | 1 | 4 | A small cap pressed onto the top of the mast, with a pin for a roller |
 | Beam root block | `beam_root` | 1 | 5 | A block with two columns that carries the steel beam |
-| Reach motor mount | `reach_motor_mount` | 1 | 5 | Only the box it must fit in: not drawn yet (T-0248) |
+| Reach motor mount | `reach_motor_mount` | 1 | 5 | A small plate under the reach motor's face, with a flange that screws to the side of the beam's root block |
 | Pick head cage (P-003) | `pick_head` | 1 | 5 | A small open cage that hangs under the beam |
 | Pick head mount plate (P-003) | `pick_head_mount` | 1 | 5 | A small plate the cage hangs from |
 | Pick head plunger (P-003) | `pick_head_plunger` | 1 | 5 | A short tube with two legs; the cup screws into it |
@@ -218,9 +218,9 @@ piece, beside the joint.
 ## 4. Retriever: mast and lift
 <!-- source: docs/ARCHITECTURE.md "The retriever"; ADR-0016 Amendment 2, B3 step 2 (the mast, with the lift carriage on it and the cap pressed into its top, onto the cart) -->
 
-> OPEN: the mast cap is drawn (`mast_cap`, T-0147); the cart bridge, mast and lift carriage are not drawn as parts → T-0248
+> OPEN: the mast cap and the cart bridge are drawn (`mast_cap`, T-0147; `cart_bridge`, T-0248); the lift carriage is not drawn as a part; the steps are not written → T-0292
 
-> OPEN: decided and to be written as steps once T-0248 draws the cart bridge (ADR-0016 Amendment 3 C7, which replaced C6): the mast's lower end goes into the bridge foot's socket, held by an M5 screw into the end bore of the mast → `docs` (proposed in finding T-0206)
+> OPEN: to be written as steps now that T-0248 has drawn the cart bridge (ADR-0016 Amendment 3 C7): the mast's lower end goes into the bridge foot's socket; **as drawn it is held by two M5 screws into T-nuts in the mast's front slot, not by one M5 into the mast's end bore** (finding T-0248; mech confirms in T-0286) → T-0292
 
 > OPEN: decided (ADR-0016 Amendment 4 D4, ICD-01 section 4): the lift's home switch is set under column 0's top-level lid, so after chapter 11. With a 1.0 + 0.9 mm feeler stack just dragging between the lift's band and the lid, a 1.0 mm feeler on the lever's tip, the switch is raised in its slots from below until it trips (from the open side: if it goes past, drop it well below and raise it again). The slotted stop tab in the well is then lowered onto the same feeler until the switch trips `[decided: ADR-0016 Amendment 4 D4, ICD-01 section 4]`. Use for it the D2F whose lever trips highest of the four (finding T-0228). The tab and the switch's seat are being drawn (T-0253, T-0254); where these steps go, and how the trip is seen, are not written → `docs` (proposed in finding T-0206)
 
