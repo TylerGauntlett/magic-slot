@@ -131,7 +131,7 @@ SET_UP = [
 FW_SET_ERROR = H.RANGES["set_error"][1]     # 0.2: the value fw assumed for mech (T-0129); SET_UP must stay inside it
 FW_RELIEF = H.RANGES["relief"][1]           # 0.3: the same, for the relief under a bin
 
-# Relief at the first trip, under a bin above (every level but the top). The lever meets the bin's floor at y 181 to
+# Relief at the first trip, under a bin above (every level but the top). The lever's tip A meets the bin's floor at y 179.85 (T-0228) to
 # 194 (D4), beside the rear pocket's rear wall; the band runs under the whole floor (y 18.5 to 194). The corridor
 # (y 194 to 241) is open upward between levels (ICD-01 section 5), so the reach drive there has no ceiling.
 BAND_Y = (18.5, 194.0)               # [derived] ICD-01 / retriever_envelope BEAM_TIP_Y to the pockets' end
@@ -155,7 +155,8 @@ E_LONG = 1500.0                      # MPa, PLA at half its short-term 3,000 for
 PLA_DENSITY = 1.24                   # g/cm3 [assumed] bin_shell PLA_G_CM3
 LEDGE_TOL = 0.2                      # mm a rail seat may print low [assumed] bin_shell LEDGE_TOL (B-003)
 TOP_LOAD_KG = 2.0                    # "anywhere on top, left for months" [derived from assumed: ADR-0018 Amendment 1]
-LEVER_Y = 181.0                      # front of the lever's line (D4: y 181 to 193.8): the point of it that sags most
+LEVER_Y = 179.85                     # mm, the lever's tip A, where it meets a lid (hinge at y 193.8, A 13.95 in front of it) [derived:
+                                     # section_check.py ZH_A_Y, T-0228]; was 181, the case's front (T-0255)
 DRIVE_Y = 196.0                      # front of the reach drive's box under the corridor (retriever_envelope DRIVE)
 
 
@@ -190,8 +191,8 @@ assert BAND_Y[0] < LID_Y0 + LID_SPAN / 2 < BAND_Y[1]
 
 
 def relief_lid(t, kg):
-    """Relief at the first trip under a lid on the top level: the lever meets the lid at y 181, where a load at the
-    middle sags it only point_ratio(181) of what it does over the band's lowest point."""
+    """Relief at the first trip under a lid on the top level: the lever meets the lid at y LEVER_Y (179.85), where a load at
+    the middle sags it only point_ratio(LEVER_Y) of what it does over the band's lowest point."""
     per_kg, own = lid_sag(t)
     return [
         ("lid not flat over the band against the lever's line", 0.10, "[assumed] printed face"),
@@ -204,7 +205,7 @@ def relief_lid(t, kg):
     ]
 
 
-# In the well the lever meets the stop tab (D4: x -61.7 to -54.9, y 180 to 195, under the tower lid). The beam band is
+# In the well the lever meets the stop tab (D4: x -61.7 to -54.9, y 178.8 to 195 since T-0228, under the tower lid). The beam band is
 # then under the tower lid, but the reach drive (x 5 to 56 from the mast, y 196 to 217 at band height:
 # cad/parts/retriever_envelope.py DRIVE) reaches x_bin -32 to +19: under COLUMN 0's lid. The tower and column 0 are two
 # stacks of printed pieces (tower base, segment, top segment; base, bin, bin), nothing ties their tops together, so the
