@@ -3,13 +3,13 @@ id: T-0276
 title: Close what the second review left in bench request B-006: the support settings, two wrong heights and the leaf's measurements
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [human/bench/B-006-base-joint.md, lanes/qa/findings/T-0276.md]
-claimed_by:
+claimed_by: R-20261213-0731-worker-T-0276
 ---
 
 ## Goal
