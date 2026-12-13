@@ -136,7 +136,7 @@ B_MAX = b_travel(NZ - 1)                                             # 183.1
 # lift motor under a shelf. Each piece is a box of its own so the window behind y 208 (C6 item 3) stays open for the lift.
 BRIDGE_Y0, BRIDGE_Y1 = S.BRIDGE_WEB_Y                                # 198.55 to 208: the web
 TM_ARM_Y1 = S.TM_Y + MOTOR_SQ / 2                                    # 224.77: the track motor mount's arm, the lug's length
-LUG = (PLATE / 2 + 14.0, -62.0)                                      # mm [assumed design value] the lug under that arm: to x 46.5, down to z -62
+LUG = (PLATE / 2 + 14.0, MAST_Z0)                                    # mm [assumed design value] the lug under that arm: to x 46.5, down to the foot's underside
 CART = {
     "cart plate":           (-PLATE / 2, PLATE / 2, S.CART_PLATE_Y1 - PLATE, S.CART_PLATE_Y1, *CART_Z),   # bought, 65 x 65, y 132.5 to 197.5
     "track wheels, front":  (-PLATE / 2, PLATE / 2, TRACK_Y - RAIL / 2 - WHEEL_REACH, TRACK_Y - RAIL / 2, TRACK_TOP - RAIL / 2 - WHEEL_T / 2, CART_Z[0]),
