@@ -3,13 +3,13 @@ id: T-0277
 title: Close what review left in the pick-rig bench page: register rows that now exist, the reused cover parts and where the 1,000 presses sit
 lane: qa
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0277.md]
-claimed_by:
+claimed_by: R-20261213-0811-worker-T-0277
 ---
 
 ## Goal
