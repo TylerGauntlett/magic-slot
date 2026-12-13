@@ -3,13 +3,13 @@ id: T-0251
 title: Draw the joint frame and narrow the lids and back covers to fit between its ribs
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [cad/, demo/cad_positions.json, docs/decisions/ADR-0018-*.md, lanes/mech/cover_check.py, lanes/cad/RECORD.md, lanes/cad/findings/T-0251.md]
-claimed_by:
+claimed_by: R-20261213-0806-worker-T-0251
 ---
 
 ## Goal
