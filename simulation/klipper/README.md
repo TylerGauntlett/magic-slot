@@ -109,6 +109,7 @@ a stream on:
 | --- | --- |
 | `refused` | Klipper refused a command the twin carried out |
 | `disagree` | the twin refused and Klipper did not, or both refused with different `E_` names |
+| `text` | both refused with the same name, and the twin's text after it (`; text:` on its `_SIM_STEP`) is not machine.cfg's (T-0264) |
 | `parameter` | a parameter the command's macro does not read (Klipper ignores those silently) |
 | `command` | a line that is not one of machine.cfg's commands (its macros not starting with `_`) |
 | `range` | Klipper's "Move out of range" |

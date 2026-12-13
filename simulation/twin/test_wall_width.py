@@ -118,14 +118,22 @@ def test_a_wall_outside_two_to_four_columns_is_refused():
 
 @pytest.mark.parametrize("n", WIDTHS)
 def test_set_pocket_offset_takes_every_position_of_this_wall_and_no_more(n):
+    """Once counted, SET_POCKET_OFFSET takes this wall's ids and no more (machine.cfg's `wall_columns`). Before a count
+    it takes every id of the largest wall a starter serves, 1 to 48, as machine.cfg does since T-0224 (T-0264)."""
     twin = homed(n)
+    twin.set_pocket_offset(P.COLUMNS_MAX * 12, 0.1, 0.1)                 # uncounted: the largest wall's last id
+    with pytest.raises(T.MotionError) as e:
+        twin.set_pocket_offset(P.COLUMNS_MAX * 12 + 1, 0.1, 0.1)
+    assert (e.value.code, e.value.detail) == ("E_UNKNOWN_POCKET", "")
+    twin = counted(n)
     twin.set_pocket_offset(12 * n, 0.1, 0.1)
     with pytest.raises(T.MotionError) as e:
         twin.set_pocket_offset(12 * n + 1, 0.1, 0.1)
-    assert e.value.code == "E_UNKNOWN_POCKET"
+    assert (e.value.code, e.value.detail) == ("E_UNKNOWN_POCKET", "")
     with pytest.raises(T.MotionError) as e:
         twin.goto_pocket(12 * n + 1)
     assert e.value.code == "E_UNKNOWN_POCKET"
+    assert e.value.detail == ("" if n == P.COLUMNS_MAX else "beyond the measured wall")   # machine.cfg's own texts
 
 
 @pytest.mark.parametrize("n", WIDTHS)

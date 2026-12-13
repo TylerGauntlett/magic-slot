@@ -3580,6 +3580,10 @@
   {
    "bom_id": "S-080",
    "reason": "consumable: heat-shrink over the reed splices, not drawn (T-0232 added the row)"
+  },
+  {
+   "bom_id": "S-081",
+   "reason": "consumable: the matte mid-grey filament; the grey printed parts are drawn, the spool is not (T-0236 added the row)"
   }
  ]
 }
