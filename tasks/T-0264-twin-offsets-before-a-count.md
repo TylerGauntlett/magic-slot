@@ -3,7 +3,7 @@ id: T-0264
 title: Make the twin and the firmware agree on SET_POCKET_OFFSET before a wall count, and tidy the calibration pins
 lane: sim
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: [T-0224, T-0245, T-0259]

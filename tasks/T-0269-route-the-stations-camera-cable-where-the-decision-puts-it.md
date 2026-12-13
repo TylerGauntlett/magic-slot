@@ -3,7 +3,7 @@ id: T-0269
 title: Route the photo station's camera cable in front of y 128, clear of the cart, and bring ADR-0013 and ICD-06 in line with the drawn bosses
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []
