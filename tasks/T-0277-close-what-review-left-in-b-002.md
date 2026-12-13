@@ -3,13 +3,13 @@ id: T-0277
 title: Close what review left in the pick-rig bench page: register rows that now exist, the reused cover parts and where the 1,000 presses sit
 lane: qa
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [human/bench/B-002-pick-rig.md, lanes/qa/thresholds.md, lanes/qa/findings/T-0277.md]
-claimed_by:
+claimed_by: R-20261213-0811-worker-T-0277
 ---
 
 ## Goal
@@ -32,11 +32,11 @@ T-0234 (merged, #311) put the cover loop into B-002 stage 2 (steps 43 and 44, TH
 
 ## Acceptance criteria
 
-- [ ] Every "no register row yet" in B-002 and `thresholds.md` is either true against `release/bom/bom.csv` or replaced by the row's ID.
-- [ ] Points 5 to 8 are closed in the page; `Status: requested` stays and no verdict is written.
-- [ ] The finding lists for bom which rows should name B-002 in `used_in` and carry the bench-subset mark (S-042, S-041, S-051) and that a 0.15 mm feeler belongs in the owned-tools list (T-0266 makes the register change).
-- [ ] `python3 lanes/qa/release_checks.py`, `simulation/e2e/test_thresholds.py` and the guide checker pass.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Every "no register row yet" in B-002 and `thresholds.md` is either true against `release/bom/bom.csv` or replaced by the row's ID.
+- [x] Points 5 to 8 are closed in the page; `Status: requested` stays and no verdict is written.
+- [x] The finding lists for bom which rows should name B-002 in `used_in` and carry the bench-subset mark (S-042, S-041, S-051) and that a 0.15 mm feeler belongs in the owned-tools list (T-0266 makes the register change).
+- [x] `python3 lanes/qa/release_checks.py`, `simulation/e2e/test_thresholds.py` and the guide checker pass.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

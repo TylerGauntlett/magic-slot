@@ -3,13 +3,13 @@ id: T-0249
 title: Re-run the home over-travel budget with mech's 0.37 mm relief, restate ICD-03's speed ceiling, and hold the driver currents to ICD-02
 lane: fw
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [lanes/fw/home_overtravel.py, docs/interfaces/ICD-03-motion.md, simulation/klipper/driver_currents.py, simulation/klipper/test_macros.py, lanes/fw/findings/T-0249.md]
-claimed_by:
+claimed_by: R-20261213-0753-worker-T-0249
 ---
 
 ## Goal
@@ -25,10 +25,10 @@ ICD-03's statement of how fast `HOME` may approach the ceiling agrees with ICD-0
 
 ## Acceptance criteria
 
-- [ ] `home_overtravel.py` takes mech's relief from one place (ICD-01 or `lanes/mech/lift_tolerance.py`, not a retyped constant) and prints the speed ceiling; ICD-03 section 5 and the change log give that figure with its tag, and `test_macros.py` or the script fails if `machine.cfg`'s first approach exceeds it.
-- [ ] `driver_currents.py` reads ICD-02 section 2's current for each driver and fails when Klipper's setting differs from it; its self-test catches a current wrong in both the pin file and its comment.
-- [ ] ICD-03's snapshot counts in section 7 are re-read from the commands beside them.
-- [ ] `simulation/klipper/run.sh` passes in CI; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `home_overtravel.py` takes mech's relief from one place (ICD-01 or `lanes/mech/lift_tolerance.py`, not a retyped constant) and prints the speed ceiling; ICD-03 section 5 and the change log give that figure with its tag, and `test_macros.py` or the script fails if `machine.cfg`'s first approach exceeds it.
+- [x] `driver_currents.py` reads ICD-02 section 2's current for each driver and fails when Klipper's setting differs from it; its self-test catches a current wrong in both the pin file and its comment.
+- [x] ICD-03's snapshot counts in section 7 are re-read from the commands beside them.
+- [x] `simulation/klipper/run.sh` passes in CI; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -41,5 +41,5 @@ Created by R-20261210-2205-synth (2026-12-10).
 
 T-0229 (merged) charges `MEASURE_WALL` as the macro runs it: about 18 / 49 / 80 s at two, three and four columns `[derived from assumed]` (`simulation/twin/TIMES.md`), not 12 / 31 / 50 s. Since this task edits ICD-03 anyway, add:
 
-- [ ] ICD-03 line 45 and `machine.cfg` lines 706 to 707 state the count's time as `TIMES.md` does, or the macro is made faster (the finding names two cheap cuts: one `M400`, or a 1.0 mm step) and both say the new figure.
-- [ ] ICD-03 lines 375 and 409 no longer say the twin has no cover loop.
+- [x] ICD-03 line 45 and `machine.cfg` lines 706 to 707 state the count's time as `TIMES.md` does, or the macro is made faster (the finding names two cheap cuts: one `M400`, or a 1.0 mm step) and both say the new figure.
+- [x] ICD-03 lines 375 and 409 no longer say the twin has no cover loop.
