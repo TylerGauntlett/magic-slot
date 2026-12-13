@@ -10,8 +10,9 @@ What it is, in retriever_envelope.py's frame (x from the mast centre, + toward t
                      meshes with the rack `_rack.py` draws on every base's trough floor (pitch line y 193)
   track_motor_mount  printed (no P-number yet: T-0202 allocates): an 8 mm plate under the motor's face, the motor on
                      four M3 screws from below in counterbores, a 25 mm hole round the pilot that the pinion passes
-                     through; and an arm from the plate back to the drop bracket's cap-side face (x 32.5), as deep,
-                     under the lift plate's lowest reach so the lift comes down past it
+                     through; and an arm from the plate back to the cart bridge's cap-side face (x 32.5), as deep,
+                     under the lift plate's lowest reach so the lift comes down past it. The arm lies on the
+                     bridge's lug (cart_bridge.py, T-0248) and two M3 go down through it into nuts in the lug
 
 Every place comes from lanes/mech/section_check.py block "T-0166" and T-0189 (through retriever_envelope.py as `S`);
 the rack from `_rack.py`. What this file adds is named below with its tag. `check()` proves: the pinion meshes with
@@ -46,13 +47,25 @@ GAP = S.GAP                               # 2.0 passing gap [assumed]
 # --- what this file adds [assumed design value] unless tagged -----------------------------------------------------
 HOLE_R = 12.5           # mm the hole round the pilot (22) and the pinion (22 across): 1.5 mm round the pinion's tips
 M3_CLEAR, M3_HEAD_D, M3_HEAD_H = 3.4, 6.5, 3.2   # mm clearance hole, counterbore for an M3 socket head (5.5 x 3 [assumed])
-ARM_X0 = R.PLATE / 2                      # 32.5: the drop bracket's cap-side face (the envelope; T-0248 draws the bracket)
-ARM_Y0 = R.CART["drop bracket"][2]        # 196.35: the drop bracket's front, so the arm lands on it over its whole width
+ARM_X0 = R.PLATE / 2                      # 32.5: the cart bridge's cap-side face (P-030, parts/cart_bridge.py, T-0248)
+ARM_Y0 = R.CORR_Y[0]                      # 196.35: as T-0190 drew it; the bridge's web and lug start at 198.55 behind it
 PLATE_T = FACE_Z - R.CART["track motor mount"][4]   # 8 mm, plate and arm alike (retriever_envelope.py TM_MOUNT_DEPTH): z -50 to -42
 ARM_Z0 = FACE_Z - PLATE_T                 # -50; the arm is 28.4 mm wide across the mesh's push (section_check.py's worst case is 15 x 6)
 MOT_Y = (AXIS_Y - SQ / 2, AXIS_Y + SQ / 2)   # 182.47 to 224.77
 PLATE_Z0 = ARM_Z0
-# Fixings to the drop bracket are not drawn: the bracket is an envelope until T-0248 draws the cart bridge (ADR-0016 C6).
+# Fixings to the cart bridge (T-0248): two M3 x 16 ISO 4762 down through the arm into nuts in the bridge's lug, whose top
+# is the arm's underside (retriever_envelope.py "cart bridge, lug"). Heads stand on the arm's top: nothing is over it
+# there but the reach motor, 20.8 mm up at the lowest pick.
+# The pinion's set screw (review of #286, T-0248): the SS1-20A has one M4 set screw in its 10 mm hub [verified:
+# https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976, 2026-12-13, "Number of Set Screws 1", "M4", "Hub
+# Projection 10 mm"]; its height on the hub is not stated there: 4 mm from the hub's end as KHK's catalogue gives for the
+# brass BSS1-20A [assumed]. The hub ends at z -45, so the screw is at z -49, 1 mm under the plate's underside (z -50) and
+# inside the plate's hole: a 2 mm hex key [assumed for M4] reaching it radially meets the plate. A notch in the plate's
+# underside along +y from the hole lets the key in with the set screw turned to face the plate's back edge.
+SET_SCREW_Z = -45.0 - 4.0             # z [assumed] see above
+KEY_W = 3.0                           # mm a 2 mm hex key's way, 0.5 a side [assumed]
+NOTCH = (SET_SCREW_Z - KEY_W / 2, SET_SCREW_Z + KEY_W / 2)   # z -50.5 to -47.5: the notch's floor and roof (only the roof cuts the plate)
+ARM_SCREWS = [(39.5, 205.0), (39.5, 218.0)]   # mm [assumed design value] (x, y) with the mast at 0: mid-lug in x, 13 mm apart
 
 
 
@@ -62,6 +75,9 @@ def mount():
     arm = B.box(ARM_X0, MOT_X[0], ARM_Y0, MOT_Y[1], ARM_Z0, FACE_Z)
     m = plate + arm
     m -= Pos(AXIS_X, AXIS_Y, PLATE_Z0 - 1) * Cylinder(HOLE_R, PLATE_T + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    m -= B.box(AXIS_X - KEY_W / 2, AXIS_X + KEY_W / 2, AXIS_Y, MOT_Y[1] + 0.01, PLATE_Z0 - 0.01, NOTCH[1])   # the set screw's key
+    for at in ARM_SCREWS:
+        m -= Pos(*at, PLATE_Z0 - 1) * Cylinder(M3_CLEAR / 2, PLATE_T + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
     for sx in (-1, 1):
         for sy in (-1, 1):
             at = (AXIS_X + sx * M.HOLE_PITCH / 2, AXIS_Y + sy * M.HOLE_PITCH / 2)
@@ -155,15 +171,21 @@ def check():
     clear = {}
     for n in ("track wheels, rear", "lift motor", "mast", "cart plate"):
         clear[n] = round(m.distance_to(env[n]), 2)
-    for n in ("lift plate", "reach motor", "reach motor mount", "lift wheels, right", "beam root block"):
+    for n in ("lift plate", "reach motor", "reach motor mount", "reach motor mount, flange", "lift wheels, right", "beam root block"):
         low = B.box(*R._shift(R.LIFT[n], 0.0, R.B_MIN))
         clear[n + " (lowest pick)"] = round(min(m.distance_to(low), body.distance_to(low)), 2)
     clear["rack curb (mount)"] = round(PLATE_Z0 - RK.CURB_Z1_BIN, 2)
     tight = {k: v for k, v in clear.items() if v < GAP - 1e-6}
     assert not tight, f"the track drive comes within {GAP} mm of {tight}"
-    assert m.distance_to(env["drop bracket"]) < 1e-6, "the arm does not reach the drop bracket's face"
+    assert m.distance_to(env["cart bridge, foot"]) < 1e-6 and m.distance_to(env["cart bridge, lug"]) < 1e-6, "the arm does not reach the bridge's face and lug"
     out["clearance_mm"] = clear
     out["pinion_hub_to_plate_hole_mm"] = round(HOLE_R - KHK.HUB_D / 2, 2)
+    # the set screw: a key's way along +y from the hub to the plate's back edge is open; where it bears on the shaft
+    way = B.box(AXIS_X - KEY_W / 2 + 0.01, AXIS_X + KEY_W / 2 - 0.01, AXIS_Y + KHK.HUB_D / 2, MOT_Y[1] + 5.0, NOTCH[0], NOTCH[1] - 0.01)
+    assert B._common(way, m) < eps, "a hex key cannot reach the pinion's set screw"
+    flat_top = TIP_Z + M.FLAT_L                                   # z -51: the flat runs 15 mm up from the shaft's end
+    out["set_screw_z"] = SET_SCREW_Z
+    out["set_screw_above_shaft_flat_mm"] = round(SET_SCREW_Z - flat_top, 2)   # > 0: it bears on the round, not the flat (finding T-0248)
     out["pinion_to_plate_underside_mm"] = round(PLATE_Z0 - PIN_TEETH_Z[1], 2)
     out["overhang_cap_side_mm"] = MOT_X[1]
     bb = m.bounding_box().size
