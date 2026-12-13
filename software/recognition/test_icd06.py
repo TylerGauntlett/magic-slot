@@ -1,4 +1,5 @@
-"""ICD-06 section 2 held to the code (T-0181): the record's field names, and the failure rule.
+"""ICD-06 section 2 held to the code (T-0181): the record's field names, and the failure rule. Section 1a's
+station calibration record held to `recog.StationCalibration` the same way (T-0237).
 
 Reads `docs/interfaces/ICD-06-vision.md` itself, so the document and `recog.RECORD_FIELDS` cannot drift apart.
 Drives one identification through the synthetic station camera (`simulation/camera`), a failing capture included.
@@ -170,3 +171,46 @@ def test_the_cli_prints_the_record_and_fails_on_an_unreadable_photo(pool, tmp_pa
     assert out.returncode == 1
     assert tuple(lines[0]) == ("photo",) + recog.RECORD_FIELDS
     assert set(lines[1]) == {"photo", "error"} and lines[1]["error"].startswith("CaptureError")
+
+
+# ---------------------------------------------------------------- section 1a: the station calibration record (T-0237)
+
+def _calibration_table():
+    """Rows of section 1a's "The station calibration record" table: (field, type, what it holds)."""
+    sec = _section(ICD.read_text(), "#### The station calibration record", "\n### ")
+    rows = []
+    for line in sec.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 3 and re.fullmatch(r"`[a-z_]+`", cells[0]):
+            rows.append((cells[0].strip("`"), cells[1], cells[2]))
+    return rows
+
+
+def test_section_1a_names_the_calibration_records_fields_in_the_codes_order():
+    rows = _calibration_table()
+    assert rows, "no station calibration record table in ICD-06 section 1a"
+    assert tuple(r[0] for r in rows) == recog.CALIBRATION_FIELDS
+    assert set(recog.StationCalibration.__dataclass_fields__) == set(recog.CALIBRATION_FIELDS)
+
+
+def test_section_1a_names_the_settings_keys_and_the_figures_the_code_uses():
+    rows = dict((r[0], r[2]) for r in _calibration_table())
+    assert tuple(re.findall(r"`([a-z_]+)`", rows["settings"].split("(`recog.")[0])) == recog.CALIBRATION_SETTINGS
+    assert rows["format"].startswith(f"{recog.CALIBRATION_FORMAT}.")
+    across, along = recog.STATION_MARGIN_MM
+    assert f"**{across:.2f} mm a side across and {along:.2f} mm along**" in rows["window"]
+    assert f"**{recog.STATION_TOLERANCE_MM} mm**" in rows["tolerance_px"]
+    assert f"**{recog.STATION_GRID}**" in rows["grid"]
+    assert f"{recog.CARD_MM[0]} × {recog.CARD_MM[1]} mm" in rows["place"]
+    sec = _section(ICD.read_text(), "### 1a. The background")
+    assert f"**{across:.2f} mm a side across and {along:.2f} mm along**" in sec     # the background row says the same
+
+
+def test_a_calibration_saved_to_a_file_holds_exactly_the_documents_fields(tmp_path):
+    recs, specs = synth.make_collection(3, seed=5)
+    rng = np.random.default_rng(2)
+    shots = [synth.station_photo(synth.render(**specs[r["id"]]), rng) for r in recs]
+    cal = recog.calibrate(shots[0][1], [s[0] for s in shots], synth.PX_PER_MM, settings={"exposure_us": 20000})
+    cal.save(tmp_path / "station.npz")
+    assert set(np.load(tmp_path / "station.npz")) == set(recog.CALIBRATION_FIELDS)
+    assert set(cal.settings) <= set(recog.CALIBRATION_SETTINGS)
