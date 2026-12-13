@@ -151,7 +151,7 @@ about 250 × 205 mm, about 20 mm wide `[assumed]`.
 
 | Member | Does | Figure | Tag |
 | --- | --- | --- | --- |
-| Strut, in the lids' 5 mm thickness (z 200 to 205), from a hook over the top bin's front to the rail | Takes the mast's backward push (**1.94 to 3.15 N**: the NEMA 11 reach, the track motor riding the cart at y 203.62 and the reach's acceleration; Amendment 2, was 1.7 to 2.65; 1.93 to 3.14 at the axis's earlier y 203) in tension to the bin fronts | The bin fronts give 38.9 µm/N as drawn without webs; with ADR-0016's land webs (5.5 times stiffer) and doubled for creep, **14.1 µm/N: 12.8 µm at the cup for the 0.92 N working change (Amendment 1; 7.7 for the 0.73 N first assumed), against 30 (Amendment 2's one give rule)** | [derived from assumed]. The clip joint and the lintel are not in that figure: **B-005 measures them** |
+| Strut, in the lids' 5 mm thickness (z 200 to 205), from a hook over the top bin's front to the rail | Takes the mast's backward push (**2.74 to 3.68 N** as drawn: the 27 g head, the NEMA 11 reach, the track motor riding the cart at y 203.62 and the reach's acceleration; ADR-0016 C6 item 5, restated by T-0246; was 1.7 to 2.65 before Amendment 2) in tension to the bin fronts | The bin fronts give 38.9 µm/N as drawn without webs; with ADR-0016's land webs (5.5 times stiffer) and doubled for creep, **14.1 µm/N: 12.8 µm at the cup for the 0.92 N working change (Amendment 1; 7.7 for the 0.73 N first assumed), against 30 (Amendment 2's one give rule)** | [derived from assumed]. The clip joint and the lintel are not in that figure: **B-005 measures them** |
 | Rib under the strut's rear end, in the top slot of both rail ends, with a snap | Holds the two rail ends in line and up | the wedge rib above | [assumed] |
 | Post, standing on the base's rear wall | Carries the weight: about 0.1 kg of rail, the rear edges of two lids, and whatever is put on top | **Amendment 1: 20 × 6 mm, y 241 to 247, so 3 mm proud of the back covers.** It buckles at 133 N with the creep modulus, 2.5 times 5 kg on top; a plain 3 mm strip would carry 17 N | [derived from assumed] `section_check.py` |
 | What breaks it | The clip joint and lintel giving more than 13 µm/N on top of the necks; a lid load the post cannot carry | — | — |
@@ -409,8 +409,9 @@ T-0167); whether 45 N cm is enough is `[assumed]` until B-002 stage 2 and B-006.
 5. **One give rule** for the top rail, mast and beam (ADR-0016 Amendment 2, ruling T-0164): the repeatable part of a
    give may use all of TH-H2, its scatter half. The joint frame's checks now use it: 13.9 µm against 30, 0.9 µm
    against 15 (were both held to 15).
-6. **The follower's load** with the track motor riding the cart at y 203.62 (T-0189), 38.6 mm behind the track rail: **1.94 to
-   3.15 N** (1.93 to 3.14 N at the axis's earlier y 203), always backward (+0.52 N; was 1.41 to 2.63 with the NEMA 11 and no track motor). The working change is
+6. **The follower's load** with the track motor riding the cart at y 203.62 (T-0189), 38.6 mm behind the track rail: **2.74 to
+   3.68 N** as drawn (the 27 g head of T-0060; ADR-0016 C6 item 5, restated by T-0246), always backward (+0.52 N over the same
+   machine without the track motor). The working change is
    unchanged, so no give figure moves.
 
 **Revisit if:** B-006 or B-002 shows the D2F trips at more than 0.25 N or the leaf prints weaker than 20 MPa across its
