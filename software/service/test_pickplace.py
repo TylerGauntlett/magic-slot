@@ -2650,6 +2650,113 @@ def test_a_restart_while_idle_counts_before_the_next_cycle_goes_beyond_the_start
     assert catalog.diff(twin, m.db) == {} and m.suspect == set()
 
 
+# ---- one helper reads the count before any pocket beyond the starter (T-0242) -------------------------------------
+
+def refusals(m):
+    """The steps where a command was refused and recovery began."""
+    return [s for s in m.trace if s[1] == "motion_error"]
+
+
+def test_check_columns_after_an_idle_restart_counts_before_touching_a_pocket_beyond_the_starter():
+    """Review of T-0235: `check_columns` trusted the service's own count. With pocket 34 doubted for `wall_changed` and
+    the firmware restarted while the service sat in `IDLE`, it sent `GOTO_POCKET 34` with no `MEASURE_WALL`, was refused,
+    went back to `IDLE` with `wall_known` still true, and did the same on every call until a card cycle ran. Now it reads
+    `_CC.wall_columns` first, counts, and touches 34."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m._mark(FAR2, "wall_changed")
+    twin.firmware_restart()
+    assert m.state == "IDLE" and m.wall_known                     # nothing told the service
+    before = len(m.trace)
+    left = m.check_columns()
+    assert counted_before_beyond(fw), fw["log"][-6:]
+    assert not any(s[1] == "motion_error" for s in m.trace[before:]), m.trace[before:]
+    assert left == [] and FAR2 not in m.suspect and m.state == "IDLE" and m.wall_known and twin.wall_columns == 4
+    assert ("WALL", "columns_checked", "IDLE") == m.trace[-1]
+
+
+@pytest.mark.parametrize("how", ["power_loss", "firmware_restart"])
+def test_a_silent_restart_in_a_cycle_before_the_grip_counts_before_the_source_and_finishes_the_move(how):
+    """Review of T-0235: the firmware restarts after the cycle has read the count and before the head reaches the
+    source, and nothing reports it. The pick used to `HOME` (the firmware was not homed), send `GOTO_POCKET 31`, be
+    refused beyond the starter, and recover by homing alone: the job stopped and `wall_known` stayed true until the next
+    cycle. Now the move to the source reads the count first, so it homes, counts and carries on, with nothing refused."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    real_go = m._go
+    def go(state, signal):
+        real_go(state, signal)
+        if state == "TO_SRC":
+            m._go = real_go
+            getattr(twin, how)()                                  # nothing held yet: no card can fall
+    m._go = go
+    before = len(m.trace)
+    out = m.transfer(FAR, FAR2)
+    assert out["dst"] == FAR2 and counted_before_beyond(fw), fw["log"][-8:]
+    assert not any(s[1] == "motion_error" for s in m.trace[before:]), m.trace[before:]
+    assert m.state == "IDLE" and m.wall_known and twin.wall_columns == 4
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_a_silent_restart_before_the_grip_with_no_count_to_be_had_ends_in_fault_wall_count():
+    """As above, but the count fails (the cap is off: `MEASURE_WALL` finds no trip). Nothing is in flight, so the job
+    stops in `FAULT` (`wall_count`) with nothing moved beyond the starter; when the cap is back and a person says so,
+    the next cycle counts and the move is made."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    real_go = m._go
+    def go(state, signal):
+        real_go(state, signal)
+        if state == "TO_SRC":
+            m._go = real_go
+            twin.firmware_restart()
+            twin.wall_closed = False
+    m._go = go
+    with pytest.raises(Stop) as stop:
+        m.transfer(FAR, FAR2)
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "wall_count", m.trace[-4:]
+    assert m.trace[-1] == ("TO_SRC", "wall_count", "FAULT") and counted_before_beyond(fw) and m._inflight() is None
+    twin.wall_closed = True
+    m.fault_cleared()
+    assert m.state == "IDLE" and m.wall_known
+    m.transfer(FAR, FAR2)
+    assert catalog.diff(twin, m.db) == {} and m.suspect == set()
+
+
+def test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse():
+    """The firmware restarts with a card on the cup, on its way to the destination, and nothing reports it: the pump
+    stopped, the card fell. The move to the destination reads the count first, finds 0, and sends nothing:
+    recovery homes, counts and looks for the card, as after any restart in a cycle."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    fw = holds_the_starter(twin)
+    m.must_home = True
+    m.count_wall()
+    m.intake(FAR), m.intake(FAR)
+    def hook(name):
+        if name == "carrying":
+            m.hook = lambda name: None
+            cut_power(twin, "corridor")
+    m.hook = hook
+    sent = len(fw["log"])
+    with pytest.raises(Stop):
+        m.transfer(FAR, FAR2)
+    log = fw["log"][sent:]
+    after = log[log.index(("power_loss", None)):]
+    assert counted_before_beyond(fw) and after[1] == ("measure_wall", None), log   # nothing sent before the count
+    assert any(s[1:] == ("count_lost", "RECOVER") for s in m.trace) and not refusals(m), m.trace[-8:]
+    assert m.state == "LOOSE" and m.wall_known and twin.wall_columns == 4
+    settle(twin, m)
+    assert m.state == "IDLE"
+
+
 def test_no_answer_to_the_count_read_before_a_cycle_ends_in_link_lost():
     """`_CC.wall_columns` is read through the link like `homed` (T-0235): no answer is `link_lost`, nothing moves."""
     twin, m = filed(["a", "b"])
