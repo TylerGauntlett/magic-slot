@@ -1267,10 +1267,13 @@ class Machine:
         self._move(card_id, "intake", None, dst, "found", job)
         return card_id, "new"
 
-    # Costs of one reading being one card, in `_rematch`: lexicographic, so that the whole match keeps `_pick_found`'s
-    # order (an exact reading on an exact card of its printing first, then the pocket before cards it lost) and only
-    # then the score. A score is at most twice the longest candidate list.
-    PASS_COST, LOST_COST = 1_000_000, 1_000
+    # Costs of one reading being one card, in `_rematch`, lexicographic: `_pick_found`'s order first (an exact reading on
+    # an exact card of its printing, then the pocket before cards it lost), then the stack's order, then the score. The
+    # stack term is the squared distance between the card's place counted from the top when the job began and the
+    # reading's (the camera reads top first), so a match that keeps the order wins even when a stray or a lost card
+    # shifts every place below it. A score is at most twice the longest candidate list (under 100); a place under 100
+    # (ICD-05 3.2), its square under 10,000.
+    PASS_COST, LOST_COST, PLACE_COST = 10 ** 12, 10 ** 9, 100
 
     def _rematch(self, start: list[int], job) -> None:
         """The floor of a re-verify (T-0280; ICD-05 3.4; STATE_MACHINE.md section 6). One by one, a `name_only` reading
@@ -1281,6 +1284,8 @@ class Machine:
         that ends up under another reading moves to where that reading's card lies (`rematch` corrections); a card no
         reading takes goes outside (`missing`), as the floor would make it. Then each exact reading on a `name_only` card
         settles it. A reading that took a card from another suspect pocket, or made a new card, keeps it."""
+        for k, r in enumerate(self.reads):
+            r["place"] = k                                        # read k-th from the top of the pocket
         reads = [r for r in self.reads if r["step"] in ("pocket", "missing")]
         where = {c: (p, i) for c, p, i in self.db.execute("SELECT card_id, pocket_id, position FROM placement")}
         reads = [r for r in reads if r["card"] in where]          # a card a later step moved out of the machine stays as it is
@@ -1294,12 +1299,15 @@ class Machine:
             options[c][printing] = rank
         ident = {c: (pr, out) for c, pr, out in self.db.execute(
             f"SELECT card_id, scryfall_id, outcome FROM card_identity WHERE card_id IN ({marks})", pool)}
+        depth = {c: len(start) - 1 - i for i, c in enumerate(start)}  # 0 = the top card when the job began
         def cost(r, c):
             shared = [options[c][p] + rank for rank, p in enumerate(r["ids"]) if p in options[c]]
             if not shared:
                 return None
             sure = r["exact"] and ident.get(c) == (r["printing"], "exact")
-            return (0 if sure or not r["exact"] else self.PASS_COST) + (self.LOST_COST if c in lost else 0) + min(shared)
+            place = (depth[c] - r["place"]) ** 2 if c in depth else 0
+            return ((0 if sure or not r["exact"] else self.PASS_COST) + (self.LOST_COST if c in lost else 0)
+                    + self.PLACE_COST * place + min(shared))
         table = [[cost(r, c) for c in pool] for r in reads]
         # Ties keep the one-by-one choice: each reading's own card a hair cheaper.
         own = [pool.index(r["card"]) for r in reads]
@@ -1528,6 +1536,7 @@ class Machine:
                         raise Stop("suspect", hold)
             with self.db:
                 self._rematch(start, job_id)
+            catalog.rebuild_placement(self.db)                    # the floor's own rows below read `placement`
         finally:
             self.reads = None                                     # a job that stops before its floor settles nothing (section 6)
         with self.db:                                             # the floor was touched: whatever the catalog still lists here is not here
