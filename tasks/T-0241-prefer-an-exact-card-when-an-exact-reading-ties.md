@@ -3,7 +3,7 @@ id: T-0241
 title: Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

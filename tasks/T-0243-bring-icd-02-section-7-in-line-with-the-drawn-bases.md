@@ -3,7 +3,7 @@ id: T-0243
 title: Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

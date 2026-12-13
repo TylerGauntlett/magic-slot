@@ -96,3 +96,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0191: `release/guide/ASSEMBLY.md:15` says 50 / 818 (T-0257, amended); from T-0232: the wiring chapter can name S-077 and S-080 → see `lanes/cad/findings/T-0191.md`
 - from T-0273 (review): the release hole is mid-height, not low; S-023 is cut by hand; the guides have no home for print settings and two bases need supports → T-0257 (amended), T-0278 (qa)
 - from T-0236: the print guide can name S-081 for the grey parts → see `lanes/bom/findings/T-0236.md`
+- from T-0237: the setup guide needs a "calibrate the camera" step once app has it (proposed, after app's task) → see `lanes/vision/findings/T-0237.md`
+- from T-0243: the wiring step: the X home pair lies untwisted, side by side in its floor groove, taped or glued in before the cart goes on; `W01` is cut 1.05 m and `W10` 1,450 mm; the fuse is 0287004.U (proposed, with T-0257's wiring steps) → see `lanes/elec/findings/T-0243.md`
+- from T-0276: `release/guide/ASSEMBLY.md` lines 94, 116, 149 call the release hole "low"; it is about halfway up, beside the joint (**T-0257**, amended); the board base's manual-support recipe in B-006 is the one to copy when the guide gets its print settings → see `lanes/qa/findings/T-0276.md`
