@@ -9,7 +9,7 @@ model: opus
 depends_on: []
 needs: none
 outputs: [software/recognition/, docs/interfaces/ICD-06-vision.md, lanes/vision/, lanes/vision/findings/T-0237.md]
-claimed_by: R-20261211-1119-worker-T-0237
+claimed_by: R-20261213-0720-worker-T-0237
 ---
 
 ## Goal
