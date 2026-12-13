@@ -3,13 +3,13 @@ id: T-0266
 title: Mark every bought part the pick-rig bench names for the bench subset, correct the magnet share and three stale lines, and read the cut-to-length rail price
 lane: bom
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0205, T-0231]
 needs: none
 outputs: [lanes/bom/, release/bom/bom.csv, human/orders/order-03-one-order.md, demo/components.json, lanes/bom/findings/T-0266.md]
-claimed_by:
+claimed_by: R-20261213-1807-worker-T-0266
 ---
 
 ## Goal
