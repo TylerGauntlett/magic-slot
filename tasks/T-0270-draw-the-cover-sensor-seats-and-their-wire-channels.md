@@ -33,3 +33,12 @@ The cover sensor is chosen and placed (T-0178) and is in the parts register with
 ## Out of scope
 
 - The wall-end switch and its striker's switch web (cad, proposed, after T-0255)
+
+## Amendment (synthesizer R-20261213-0755-synth, 2026-12-13)
+
+T-0275 (merged, #320) is done, so this task is ready. What it changed for the drawing (`lanes/elec/findings/T-0275.md`, Impacts: cad; ICD-02 section 6):
+
+- The model is at `lanes/elec/scripts/cover_sensor.py` (the Context line above gives the old path). It reads `bin_shell.py`'s module-level constants: **draw the seats and pockets as named constants there** so the script can read them, and run `python3 lanes/elec/scripts/cover_sensor.py --test` (CI's `cad` workflow runs it too).
+- **Bin lid:** the sensing magnet's pocket is centred (x0 + 179, 8), not x0 + 180.5: a 6.1 mm blind hole 3.9 mm deep from the underside of the 5 mm lid (1.1 mm skin; the magnet's face 0.9 mm up). The reed stays at (x0 + 176, 8, 198.3).
+- **Tower and cap lids:** the magnet 3.0 mm further in than the reed (was 4.5), same 3.9 mm depth. **Back cover:** unchanged, a 3.1 mm seat. The holding pairs' seats stay 3.1 mm.
+- The lift the loop is stated to see is now **14 mm**, not 10 `[model, not bench evidence]`. If T-0251 narrows the lids, keep the sensing pocket at x0 + 179, y 8.
