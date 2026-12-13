@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261213-0755-synth, 2026-12-13).** Merged: T-0243 and T-0275. ICD-02 section 7 names cad's constants (cut lengths `W01` 1.05 m, `W10` 1,450 mm; cover loop 12.90 m at three columns); **headline decision 3's wording changed as the note below says, listed in `human/REVIEW.md` sections 0, 2 and 6; the report was not ticked, so nothing is unticked.** `scripts/cover_sensor.py` runs again, reads `bin_shell.py` itself and is run by CI's `cad` workflow; **the lift that opens every reed is stated as 14 mm, not 10** `[model, not bench evidence; B-002 step 43 decides]`, with the lids' magnets 3.0 mm from the reed. Review: the 14 mm rests on the actuator's assumed 0.25 T; `cable_runs.py` and `pi_reach.py` are still run by nothing; small text points (T-0283).
+
 > **Status note (R-20261213-0739-worker-T-0243, 2026-12-13). Headline decision 3 changed.** It said "no soldering and
 > no crimping"; it now says what ADR-0019 decides since T-0194: **solder at the bench only, on parts' own lugs and
 > leads, about 64 joints** (eight switches, eight reeds, the joint contacts); every other connection a plug, a screw
