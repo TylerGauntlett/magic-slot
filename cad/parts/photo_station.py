@@ -12,8 +12,9 @@ Three printed pieces:
   the machine's own Z (ICD-01 section 2, cad's bin frame). In it: the camera on four bosses 18.45 mm tall (lens face
   Z 30.0); the machine's strip seats, two channels centring a strip 29.7 to 29.9 mm either side of the axis with the strip
   face at Z 32.0 (110.8 mm under the card) and room above the strip for a diffuser and polarising film; the
-  fallback's two ledges, 60 mm out, strip face 40 mm under the card; the camera cable out through a slot in the floor,
-  as in the machine (ADR-0013 Amendment 1, "Cable route").
+  fallback's two ledges, 60 mm out, strip face 40 mm under the card; the camera cable out through a slot in the floor
+  and a groove under it, so the box stands flat on the bench. The machine routes it differently: on top of bay 1's
+  floor to the bin's slot in front of y 128, because the cart passes under bin00 (ADR-0013 Amendment 2, T-0269).
 - `photo_station_frame`: the machine's card rest, mid-grey. A plate on the box's wall tops and, hanging from it, a
   sleeve that is position 7's mouth: the 64.9 x 90.3 mm throat from Z 100 up to Z 136.5, the 2.5 mm lead-in to the
   wall top at Z 140.8, and above it the card face down at travel height, Z 142.8, on four small corner tabs. Seen
@@ -174,8 +175,9 @@ def checks():
         ("card face Z at travel height (142.8)", CARD_Z, abs(CARD_Z - 142.8) < 1e-9),
         ("lens face to card face, mm (focus at 112.8)", LENS_TO_CARD, abs(LENS_TO_CARD - 112.8) < 1e-9),
         ("clear height below the card face to the floor, mm (>= 125)", CARD_Z - FLOOR_T, CARD_Z - FLOOR_T >= CLEAR_NEED),
-        ("board's back above the bottom of ADR-0006's 125 mm, mm", (LENS_Z - CAM_H) - (CARD_Z - CLEAR_NEED),
-         LENS_Z - CAM_H >= CARD_Z - CLEAR_NEED),
+        ("camera's lowest point (its socket's back, Z 18.7) above the bottom of ADR-0006's 125 mm (Z 17.8), mm",
+         (LENS_Z - CAM_H - _CM.SOCKET_T) - (CARD_Z - CLEAR_NEED),
+         abs((LENS_Z - CAM_H - _CM.SOCKET_T) - (CARD_Z - CLEAR_NEED) - 0.9) < 1e-9),
         ("strip width, mm (S-004: 5)", STRIP_W, STRIP_W == 5.0),
         ("machine seat: strip centre pushed out, mm from axis (<= 29.9)", SEAT_OUT - STRIP_W / 2,
          SEAT_OUT - STRIP_W / 2 <= STRIP_X_MAX + 1e-9),
@@ -341,7 +343,7 @@ def machine_match():
                    f"{SEAT_DEPTH - STRIP_T - DIFFUSER_T - FILM_T:.1f} mm spare over strip, diffuser, film",
          "strips centred at most 29.9 mm out, below Z 40.8"),
         ("camera cable", "down through the floor beside the board's +x edge, out under the floor",
-         "down through bay 1's floor beside the board, forward in a groove under it, into the base in front of y 128"),
+         "down beside the board onto bay 1's floor, forward on top of it to the bin's slot, into the base in front of y 128"),
         ("fallback lights", f"ledges {FB_OFFSET:.0f} mm out, strip face Z {FB_FACE_Z:.1f}, with frame_wide",
          "two-pocket station (7 and 8 floorless)"),
     ]
@@ -359,19 +361,28 @@ BAY_STRIP_X = (BAY_SEAT_IN + STRIP_W / 2, BAY_SEAT_OUT - STRIP_W / 2)   # 29.7 t
 BAY_STRIP_DRAWN = STRIP_X_MAX                 # 29.9: the strips are drawn where ICD-06 section 1 puts them
 
 
-BAY_GROOVE_X = (6.0, 26.0)   # mm from the lens axis: the cable's groove under bay 1's floor, 20 wide for the 16 mm cable lying flat
-BAY_GROOVE_T = 1.5           # mm deep: 1.5 mm of floor left over it [assumed]
+# The camera cable in the machine (T-0269): on TOP of bay 1's floor, never under it. Bay 1's floor is bin00's underside
+# (Z 0), and the cart plate passes 2 mm under it behind y 133.45 (`retriever_envelope.CART`), so a cable under the floor
+# behind y 128 (ADR-0013 Amendment 1) would ride on whatever the cart drags past. The cable leaves the socket at the board's
+# +x edge, drops 17 mm beside the board, folds flat onto the floor and runs forward along it, between a low guide rib and
+# the strip rail's inner face, to the bin's CAM_SLOT (in front of y 128), where it goes down into the base. Bay 1 is
+# under position 7, which the retriever never enters (`retriever_envelope.pockets()`), so nothing moves in the bay.
+BAY_CABLE_X = (6.0, 26.0)    # mm from the lens axis: the cable's lane on the floor, 20 wide for the 16 mm cable lying flat,
+                             # from the guide rib to the strip rail's inner face (BAY_RAIL_IN) [assumed]
+BAY_RIB = (1.2, 1.5)         # mm the guide rib's width and height on the floor top: locates the cable's inner edge; the cable
+                             # is held flat to the floor with a strip of tape [assumed]
+SOCKET_MID_Z = FLOOR_T + STANDOFF - _CM.SOCKET_T / 2   # 20.075: the cable leaves the socket here (between Z 18.7 and 21.45)
 
 
-def bay_furniture(cx, cy, groove_to_y):
+def bay_furniture(cx, cy, slot_y):
     """What bay 1 gains, in the bin frame, for the pocket centred at (cx, cy): (adds, cuts).
 
     Adds: two seat rails along the bay's long walls, each a 1.2 mm inner lip with the bay wall as its outer face, the
     channel floor at Z 30.0 (strip face Z 32.0, 110.8 mm under the card), 0.7 mm spare over strip, diffuser and film; four
-    camera bosses 18.45 mm tall from the bay floor (lens face Z 30.0). Cuts: the bosses' pilot holes; the camera cable's
-    slot through the floor beside the board's socket edge, as in the stand; and a groove in the floor's underside that
-    takes the cable, folded flat, forward to y `groove_to_y`, where the bin's own slot lets it down into the base in front
-    of y 128 (ADR-0013 Amendment 1, ADR-0027 Amendment 1)."""
+    camera bosses 18.45 mm tall from the bay floor (lens face Z 30.0); a low guide rib on the floor top along the cable's
+    lane, from beside the board forward to the slot. Cuts: the bosses' pilot holes. Nothing is cut in or under the floor
+    for the cable: it lies on the floor top and goes down only through the bin's CAM_SLOT, whose y extent is `slot_y`
+    (y0, y1), in front of y 128 (ADR-0013 Amendment 1 and 2)."""
     from build123d import Cylinder
     adds, cuts = [], []
     for s in (-1, 1):
@@ -382,10 +393,39 @@ def bay_furniture(cx, cy, groove_to_y):
     for x, y in cam_holes():
         adds.append(Pos(cx + x, cy + y, FLOOR_T - 0.01) * Cylinder(BOSS_D / 2, STANDOFF + 0.01, align=(_C, _C, _MIN)))
         cuts.append(Pos(cx + x, cy + y, FLOOR_T + 1.0) * Cylinder(PILOT_D / 2, STANDOFF + 0.01, align=(_C, _C, _MIN)))
-    sx, sy = CABLE_SLOT
-    cuts.append(box(cx + CABLE_SLOT_X, cx + CABLE_SLOT_X + sx, cy - sy / 2, cy + sy / 2, -0.5, FLOOR_T + 0.5))
-    cuts.append(box(cx + BAY_GROOVE_X[0], cx + BAY_GROOVE_X[1], groove_to_y, cy + sy / 2, -0.5, BAY_GROOVE_T))
+    rw, rh = BAY_RIB
+    adds.append(box(cx + BAY_CABLE_X[0] - rw, cx + BAY_CABLE_X[0], slot_y[1], cy + _CM.SOCKET_Y / 2, FLOOR_T - 0.01, FLOOR_T + rh))
     return adds, cuts
+
+
+def cable_route(cx, cy, slot):
+    """The camera cable's centre line in the bin frame, [(x, y, z)], from the socket's edge to the underside of bin00's
+    floor at the slot `slot` = (x0, x1, y0, y1) (bin_shell.CAM_SLOT). Below that the base's layout takes it to the Pi."""
+    lane = cx + sum(BAY_CABLE_X) / 2
+    sy = (slot[2] + slot[3]) / 2
+    out = cx + _CM.EDGE_X + 2.0
+    return [(cx + _CM.EDGE_X, cy, SOCKET_MID_Z), (out, cy, SOCKET_MID_Z), (out, cy, FLOOR_T), (lane, cy, FLOOR_T),
+            (lane, sy, FLOOR_T), (lane, sy, 0.0)]
+
+
+def cable_route_checks(cx, cy, slot, cart_front_y, rule_y=128.0):
+    """Asserts the route stays on the floor top wherever it is behind `rule_y` (ADR-0013 Amendment 1), goes down only
+    through the slot, and that the slot is in front of the cart's front `cart_front_y`. Returns rows (name, value)."""
+    pts = cable_route(cx, cy, slot)
+    for (x0, y0, z0), (x1, y1, z1) in zip(pts, pts[1:]):
+        if min(z0, z1) < FLOOR_T - 1e-9:                     # a piece in or under the floor
+            assert max(y0, y1) <= rule_y, f"camera cable in or under the floor behind y {rule_y}: {(x0, y0, z0)} to {(x1, y1, z1)}"
+            assert slot[0] < min(x0, x1) and max(x0, x1) < slot[1] and slot[2] < min(y0, y1) and max(y0, y1) < slot[3], \
+                "the camera cable goes through bay 1's floor somewhere other than CAM_SLOT"
+    assert slot[3] <= rule_y < cart_front_y, (slot, rule_y, cart_front_y)
+    lane = (cx + BAY_CABLE_X[0], cx + BAY_CABLE_X[1])
+    assert lane[1] - lane[0] >= CABLE_W + 2.0 and abs(BAY_CABLE_X[1] - BAY_RAIL_IN) < 1e-9
+    assert slot[0] <= lane[0] and lane[1] <= slot[1], "the cable's lane does not land in the slot"
+    boss_x = max(x for x, _ in cam_holes()) + BOSS_D / 2
+    assert BAY_CABLE_X[0] - BAY_RIB[0] - boss_x > 2.0          # 2.2 mm: the rib stands clear of the bosses
+    on_floor = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+    return [("bay: camera cable on the floor top, socket to the slot's underside, mm", round(on_floor, 2)),
+            ("bay: slot's back edge in front of the cart's front, mm", round(cart_front_y - slot[3], 2))]
 
 
 def station_floor_cut(cx, cy, floor=FLOOR_T):
@@ -428,8 +468,7 @@ def bay_checks():
     sock_lo = _CM.EDGE_X - _CM.SOCKET_X
     assert sock_lo - max(x for x, _ in cam_holes()) - BOSS_D / 2 > 1.0          # 1.15 mm: the socket misses the bosses
     assert FLOOR_T + STANDOFF - _CM.SOCKET_T - FLOOR_T > 15.0                    # 15.7 mm under the socket to the bay floor
-    assert CABLE_SLOT_X - _CM.EDGE_X == 2.0 and CABLE_SLOT_X + CABLE_SLOT[0] < BAY_GROOVE_X[1] < BAY_RAIL_IN + 0.01
-    assert BAY_GROOVE_X[1] - BAY_GROOVE_X[0] > CABLE_W + 2.0
+    assert SOCKET_MID_Z - FLOOR_T > 15.0 and BAY_RIB[1] < SOCKET_MID_Z - _CM.SOCKET_T / 2 - FLOOR_T
     rows += [("bay: bosses, mm tall (lens face Z 30.0)", STANDOFF), ("bay: camera holes at x, mm from the axis", hole_x),
              ("bay: socket to the nearest boss, mm", round(sock_lo - max(x for x, _ in cam_holes()) - BOSS_D / 2, 3))]
     return rows

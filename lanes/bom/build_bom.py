@@ -44,6 +44,8 @@ READ_ON.update({i: "2026-12-11" for i in ("S-078", "S-079")})
 # 2026-12-10: DigiKey's US page refuses both readers, and its stock was read again on DigiKey's Canadian page.
 READ_ON.update({"S-042": "2026-12-10"})
 READ_ON.update({i: "2026-12-11" for i in ("S-041", "S-077", "S-080")})
+# T-0236 on 2026-12-11: the photo station's matte mid-grey spool (lanes/bom/findings/T-0236.md).
+READ_ON.update({"S-081": "2026-12-11"})
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "release" / "bom" / "bom.csv"
 REL = "release/bom/bom.csv"
@@ -354,13 +356,18 @@ R = [
  ("S-080", "Heat-shrink pack, Adafruit 344: four 6 in pieces each of 3/32, 1/8, 3/16, 1/4, 3/8 and 1/2 in, 2:1 polyolefin (the 3/32 in over the reeds' 16 lead splices, ICD-02 section 6)", 1, "4.95", "Adafruit", "344",
   "https://www.adafruit.com/products/344", "'65 in stock' (read through CI 2026-12-11)", "O-003", "yes",
   "machine: cover loop splices", "Adafruit 4559, 280 pre-cut 45 mm pieces, 2 to 12 mm, $9.95, 'In stock' (read through CI 2026-12-11) https://www.adafruit.com/product/4559"),
+ # The photo station's matte mid-grey (ICD-06 section 1a; T-0208, T-0236).
+ ("S-081", "PLA filament, matte mid-grey, 1.75 mm, one 1 kg cardboard spool, Polymaker PolyTerra Fossil Gray (U.S. Plastic 86929): the one grey of ICD-06 section 1a, every printed surface round the card in the picture (all grey prints, solid, are about 687 cm3, 851 g)", 1, "21.94", "U.S. Plastic", "86929 (PolyTerra Fossil Gray, 1.75 mm)",
+  "https://www.usplastic.com/catalog/item.aspx?itemid=151741", "'In Stock' (read 2026-12-11); 'Sold in full 1kg spools only'; price shown as '21.94/1kg Spool' with no currency sign on a US seller's page; 'Matte finish'", "O-003", "yes",
+  "B-001 Part A (P-001's grey rests, photo_station_frame and photo_station_frame_wide); machine: position 7's walls (bin_shell_cam, or a liner, T-0217) and the pick head's faces in the window",
+  "Creality CR-PLA Matte Grey, 1.75 mm, 1 kg, at Zoro G306598512, $31.69, no stock wording (read 2026-12-11), a seller already in the cart https://www.zoro.com/creality-3d-printer-filament-gray-cr-pla-matte-grey/i/G306598512; Bambu Lab PLA Matte Nardo Gray refill (no spool: needs a reusable spool on the A1), A01-D0-1.75-1000-SPLFREE, GigaParts $15.99 'VIP Price' with an 'After Mail-In Rebate' note, 'In stock' (read 2026-12-11) https://www.gigaparts.com/bambu-lab-pla-matte-nardo-gray-3d-printer-filament-1-75mm-1kg-refill-a01-d0-1-75-1000-splfree.html"),
 ]
 
 # Machine parts that are decided but have no row, because no price was read on a seller's page on a known date (T-0102).
 # They are named in the machine total, never estimated. (what, quantity, why there is no row, who closes it)
 UNPRICED = [
     ("Cord grommet, tower base left wall (T-0089)", "1", "cad's hole is an 8 x 6 mm slot; the grommets read on 2026-12-10 fit a round 1/4 in hole (Quickcable 120126-2010 at Zoro, $2.55 a 10 pack, sold in fours; Sailrite 126959, $1.70 a 5 pack, 'Available: 111'); cad to make the hole round, then bom", "cad, then bom"),
-    ("PLA filament", "under 5.6 kg if solid; a slicer gives the real mass", "quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09)", "cad (slicer), then bom"),
+    ("PLA filament other than the grey (S-081 is the matte mid-grey spool)", "under 5.6 kg if solid; a slicer gives the real mass", "quantity unknown: Bambu Lab US PLA Basic is $22.99 a 1 kg spool, $16.99 at 6+ (read through CI, 2026-12-09)", "cad (slicer), then bom"),
     ("PETG filament, one 1 kg spool (the board tray, 16.6 cm3, T-0183; the reach motor mount, about 2 cm3, T-0203; RK-11)", "1", "no price read: Bambu Lab's US store showed PETG HF 'Sold Out' and its PETG Basic price split across page elements (CI, 2026-12-11); MatterHackers' Bambu PETG pages render no price to a reader", "bom, with the slicer run"),
 ]
 
@@ -665,6 +672,7 @@ SPARES = {
     "S-056": "1 used (B-001 Part C, then the machine); **1 spare added by T-0231**: $2.50, a flex cable now bench-touched, Adafruit already in the cart",
     "S-078": "two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare",
     "S-079": "1 used; none spare (a tool)",
+    "S-081": "one 1 kg spool for at most about 300 g printed (687 cm3 solid at fill 0.35 [assumed]; 851 g if solid): the rest is the spare",
     "S-057": "1 used; none spare ($26.27)",
     "S-058": "23 always used, 33 at most (both motor leads fixed and the pump's leads short, ADR-0019): 7 spare at 23",
     "S-060": "2 used; **1 spare added by T-0204**: $0.57 in the Del City cart already",
@@ -718,6 +726,7 @@ RECHECK = {
     "S-066": "the seller showed 4 units; 2 are needed",
     "S-069": "label size is not printed on the listing; a stored copy of unknown date",
     "S-079": "'338 ship on Dec. 28' on 2026-12-11: not in stock that day",
+    "S-081": "U.S. Plastic is a seller with this one line: if T-0214 consolidates sellers, Zoro's Creality matte grey (the substitute, $31.69) keeps it in the Zoro cart",
     "S-078": "no stock wording on Zoro's page, and 'linear' is not stated: B-001 A11 shows it",
 }
 

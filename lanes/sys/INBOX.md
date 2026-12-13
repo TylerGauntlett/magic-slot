@@ -116,3 +116,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0207: `release/MANIFEST.md` calls both guides "Skeleton" (T-0267) → see `lanes/docs/findings/T-0207.md`
 - from the synthesizer (R-20261211-0846-synth): main went red on `sim e2e` because the last run merged on local suites that do not replay through Klipper; `sim e2e` is not a required check and runs only on its path filter (T-0250 audits which checks are required) → see `sync/runs/R-20261211-0846-synth.md`
 - from the synthesizer (R-20261211-0948-synth): findings keep using `[derived: …]`, `[derived from assumed]`, `[verified in repo: …]` beside the three allowed tags (T-0191, T-0229, T-0230, T-0232): decide whether `CLAUDE.md`'s list grows or the repo-wide tag check (proposed) rejects them → see `sync/runs/R-20261211-0948-synth.md`
+- from T-0264 (review): `.github/workflows/service.yml:7,11` may be able to drop `cad/parts/pick_head.py` and `pocket_study.py` from its paths (proposed; with T-0250)
+- from T-0269: ADR-0013 has Amendment 2 (bosses 18.45 mm, cable on the floor top); ICD-06 section 1 follows → see `docs/decisions/ADR-0013-camera-and-pi-placement.md`

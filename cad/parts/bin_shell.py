@@ -1033,7 +1033,8 @@ XHOME_SWITCH_X = -77.5        # bin x of the X home switch in the tower base [de
 CAM_SLOT = (38.0, 62.0, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, where the
                               # straight line from the Pi's socket (64, 81.5, -28) to the camera (36, 145.5, 24.25) crosses it
                               # (T-0183); 24 x 3 mm: the 16 mm cable and beside it the light strips' two leads [assumed]. The cable
-                              # reaches it in a groove under the floor from its slot beside the board (T-0217)
+                              # reaches it lying on top of bay 1's floor, never under it: the cart passes 2 mm under bin00
+                              # behind y 133.45 (T-0269, ADR-0013 Amendment 2; `photo_station.cable_route_checks`)
 WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level through each facing side wall, in front of
                               # the trough, for the 24 V pair, the X home pair and the Pi's cord (ICD-02 section 7: 10 x 6 mm in y 20 to 60) [assumed]
 
@@ -1174,12 +1175,14 @@ def build_board_tray():
 def build_shell_cam():
     """Bin 1 of level 0 (bin00): a storage bin whose rear pocket in column 0 is bay 1, the camera's (ADR-0013 Amendment 1,
     T-0088). It differs by the photo station's furniture in that bay (T-0217, `photo_station.bay_furniture`: strip seats,
-    camera bosses, the cable's slot beside the board and its groove under the floor) and by CAM_SLOT, where the cable and
-    the strips' leads go down into the base in front of y 128."""
+    camera bosses, the cable's guide rib on the floor top) and by CAM_SLOT, where the cable and the strips' leads go down
+    into the base in front of y 128. The cable runs on the floor top to it, never under the floor (T-0269)."""
     x0, x1, y0, y1 = CAM_SLOT
     b = build_shell()
     cx, cy = bay_1()
-    adds, cuts = _station().bay_furniture(cx, cy, groove_to_y=y0)
+    adds, cuts = _station().bay_furniture(cx, cy, slot_y=(y0, y1))
+    import retriever_envelope as _RE                     # the cart's front: nothing of the cable may be under the floor behind it
+    _station().cable_route_checks(cx, cy, CAM_SLOT, min(v[2] for v in _RE.CART.values()))
     for a in adds:
         b += a
     for c in cuts:

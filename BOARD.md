@@ -23,11 +23,8 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0264` [sim] P1 — Make the twin and the firmware agree on SET_POCKET_OFFSET before a wall count, and tidy the calibration pins
-- `T-0269` [cad] P1 — Route the photo station's camera cable in front of y 128, clear of the cart, and bring ADR-0013 and ICD-06 in line with the drawn bosses
-- `T-0273` [qa] P1 — Close what review left in bench request B-006 before Tyler prints from it
-- `T-0234` [qa] P2 — Add the cover loop to the bench test and correct the lift speed on the pick-rig page
-- `T-0236` [bom] P2 — Add the photo station's polarising film, lens polariser and grey filament to the parts register
+- `T-0275` [elec] P1 — Make the cover sensor's model run again and show a lid lifted 10 mm opens its reed across the pull-in range
+- `T-0276` [qa] P1 — Close what the second review left in bench request B-006: the support settings, two wrong heights and the leaf's measurements
 - `T-0237` [vision] P2 — Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure
 - `T-0241` [app] P2 — Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess
 - `T-0242` [app] P2 — Read the firmware's count before `check_columns`, and after a silent restart inside a cycle
@@ -45,8 +42,12 @@ Gates ticked: G0, G1
 - `T-0266` [bom] P2 — Mark every bought part the pick-rig bench names for the bench subset, correct the magnet share and three stale lines, and read the cut-to-length rail price
 - `T-0267` [docs] P2 — Close what review left in the setup guide and the user manual, and write the loose-card steps and the fault entries
 - `T-0268` [app] P2 — Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures
-- `T-0270` [cad] P2 — Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought
 - `T-0271` [demo] P2 — Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page
+- `T-0272` [elec] P2 — Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register
+- `T-0274` [cad] P2 — Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid
+- `T-0277` [qa] P2 — Close what review left in the pick-rig bench page: register rows that now exist, the reused cover parts and where the 1,000 presses sit
+- `T-0278` [qa] P2 — Run the overhang scan over every printed piece and write the supports table the print plan needs
+- `T-0279` [sim] P2 — Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0162` [docs] P3 — Write the setup guide's firmware chapter
 - `T-0173` [sys] P3 — Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
@@ -289,9 +290,9 @@ Gates ticked: G0, G1
 | [T-0231](tasks/T-0231-bring-the-bench-subset-in-line-with-the-bench-pages.md) | bom | done |  | Bring the order page's bench subset in line with what the bench pages now use |
 | [T-0232](tasks/T-0232-add-the-cover-sensor-to-the-parts-register.md) | bom | done |  | Add the cover sensor and what it brings to the parts register |
 | [T-0233](tasks/T-0233-count-the-wall-again-after-a-firmware-restart.md) | app | done |  | Count the wall again after a firmware restart the service recovers from |
-| [T-0234](tasks/T-0234-bring-the-bench-pages-in-line-with-the-cover-loop-and-the-lift-speed.md) | qa | ready |  | Add the cover loop to the bench test and correct the lift speed on the pick-rig page |
+| [T-0234](tasks/T-0234-bring-the-bench-pages-in-line-with-the-cover-loop-and-the-lift-speed.md) | qa | done |  | Add the cover loop to the bench test and correct the lift speed on the pick-rig page |
 | [T-0235](tasks/T-0235-forget-the-count-on-every-restart-and-keep-stop-now-stopped.md) | app | done |  | Forget the wall count on every route a firmware restart can take, and keep Stop now from being restarted by a recovery |
-| [T-0236](tasks/T-0236-add-the-photo-stations-film-polariser-and-grey-filament.md) | bom | ready |  | Add the photo station's polarising film, lens polariser and grey filament to the parts register |
+| [T-0236](tasks/T-0236-add-the-photo-stations-film-polariser-and-grey-filament.md) | bom | done |  | Add the photo station's polarising film, lens polariser and grey filament to the parts register |
 | [T-0237](tasks/T-0237-find-the-card-in-the-station-picture-in-recog.md) | vision | ready |  | Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure |
 | [T-0238](tasks/T-0238-refresh-the-index-monthly-behind-both-gates.md) | vision | ready |  | Refresh the recognition index on a schedule behind the photo gate and the audit gate |
 | [T-0239](tasks/T-0239-give-the-new-bench-rows-thresholds.md) | qa | ready |  | Give the photo station's new bench rows thresholds, and add the restart time and the floor temperature over the track motor |
@@ -319,16 +320,22 @@ Gates ticked: G0, G1
 | [T-0261](tasks/T-0261-icd04-last-rows-before-freeze.md) | app | ready |  | Decide what ICD-04 still leaves open before its freeze: decklist parsing, photo lifetime and the cover loop's row in the state machine |
 | [T-0262](tasks/T-0262-publish-the-guide-pages.md) | demo | ready |  | Build the guide pages in CI and publish them as an archive the install can pin |
 | [T-0263](tasks/T-0263-one-threshold-and-drop-cols.md) | fw | ready |  | Give _GOTO one threshold for the travel rule and the overshoot, and drop _CC.cols with its replay rewrite |
-| [T-0264](tasks/T-0264-twin-offsets-before-a-count.md) | sim | ready |  | Make the twin and the firmware agree on SET_POCKET_OFFSET before a wall count, and tidy the calibration pins |
+| [T-0264](tasks/T-0264-twin-offsets-before-a-count.md) | sim | done |  | Make the twin and the firmware agree on SET_POCKET_OFFSET before a wall count, and tidy the calibration pins |
 | [T-0265](tasks/T-0265-close-what-review-left-in-the-services-calibration.md) | app | done |  | Make ICD-05 3.11 say what the service keeps for a floor, write the level record when it is sent, and test the calibration job's stop and fault paths |
 | [T-0266](tasks/T-0266-close-what-review-left-in-the-parts-register.md) | bom | ready |  | Mark every bought part the pick-rig bench names for the bench subset, correct the magnet share and three stale lines, and read the cut-to-length rail price |
 | [T-0267](tasks/T-0267-close-what-review-left-in-the-setup-and-user-guides.md) | docs | ready |  | Close what review left in the setup guide and the user manual, and write the loose-card steps and the fault entries |
 | [T-0268](tasks/T-0268-close-what-review-left-in-the-floor-rule-and-tighten-column-no.md) | app | ready |  | Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures |
-| [T-0269](tasks/T-0269-route-the-stations-camera-cable-where-the-decision-puts-it.md) | cad | ready |  | Route the photo station's camera cable in front of y 128, clear of the cart, and bring ADR-0013 and ICD-06 in line with the drawn bosses |
-| [T-0270](tasks/T-0270-draw-the-cover-sensor-seats-and-their-wire-channels.md) | cad | ready |  | Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought |
+| [T-0269](tasks/T-0269-route-the-stations-camera-cable-where-the-decision-puts-it.md) | cad | done |  | Route the photo station's camera cable in front of y 128, clear of the cart, and bring ADR-0013 and ICD-06 in line with the drawn bosses |
+| [T-0270](tasks/T-0270-draw-the-cover-sensor-seats-and-their-wire-channels.md) | cad | todo | waits on T-0275 | Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought |
 | [T-0271](tasks/T-0271-clear-the-false-path-notes-and-the-stale-cap-words-on-the-page.md) | demo | ready |  | Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page |
-| [T-0272](tasks/T-0272-bring-the-camera-cable-and-the-cover-loop-wire-into-icd-02.md) | elec | todo | waits on T-0269 | Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register |
-| [T-0273](tasks/T-0273-close-what-review-left-in-b-006.md) | qa | ready |  | Close what review left in bench request B-006 before Tyler prints from it |
+| [T-0272](tasks/T-0272-bring-the-camera-cable-and-the-cover-loop-wire-into-icd-02.md) | elec | ready |  | Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register |
+| [T-0273](tasks/T-0273-close-what-review-left-in-b-006.md) | qa | done |  | Close what review left in bench request B-006 before Tyler prints from it |
+| [T-0274](tasks/T-0274-draw-the-camera-cable-as-a-part.md) | cad | ready |  | Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid |
+| [T-0275](tasks/T-0275-make-the-cover-sensor-model-run-and-see-a-lifted-lid.md) | elec | ready |  | Make the cover sensor's model run again and show a lid lifted 10 mm opens its reed across the pull-in range |
+| [T-0276](tasks/T-0276-close-what-review-left-in-b-006-second-pass.md) | qa | ready |  | Close what the second review left in bench request B-006: the support settings, two wrong heights and the leaf's measurements |
+| [T-0277](tasks/T-0277-close-what-review-left-in-b-002.md) | qa | ready |  | Close what review left in the pick-rig bench page: register rows that now exist, the reused cover parts and where the 1,000 presses sit |
+| [T-0278](tasks/T-0278-a-supports-table-for-every-printed-piece.md) | qa | ready |  | Run the overhang scan over every printed piece and write the supports table the print plan needs |
+| [T-0279](tasks/T-0279-the-last-goto-pocket-disagreements-before-a-count.md) | sim | ready |  | Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally |
 
 ## F2
 
