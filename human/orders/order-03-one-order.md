@@ -350,6 +350,7 @@ Not bought in this order.
 - An M2 tap with a tap wrench, and a drill with the bit the tap names: Ten M2 holes in the steel beam
 - An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it: The M5 threads in the pick head plunger's ports (chapter 5)
 - A fine-tooth hacksaw and a mitre box: Cutting the rails, the mast and the lift screw square ("Cut the bought metal", below)
+- A 3.2 mm drill bit and a 90° countersink: Two holes through the bought cart plate, drilled through the cart bridge's tongue as a jig (chapter 2)
 - A flat file: Taking the burr off each cut end
 - Tin snips: Cutting the shim strip from the roll (S-071)
 - A steel ruler, 300 mm or longer, and a fine marker: Marking the cuts; setting the rail keepers (chapter 11)

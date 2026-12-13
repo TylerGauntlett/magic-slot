@@ -96,6 +96,7 @@ bars, and the lift screw is cut shorter: see "Cut the bought metal" below.
 | An M2 tap with a tap wrench, and a drill with the bit the tap names | Ten M2 holes in the steel beam | ADR-0016 Amendment 3, finding T-0164 |
 | An M5 × 0.8 hand tap (S-075, in the parts list); the M2 tap's wrench turns it | The M5 threads in the pick head plunger's ports (chapter 5) | finding T-0205 |
 | A fine-tooth hacksaw and a mitre box | Cutting the rails, the mast and the lift screw square ("Cut the bought metal", below) | finding T-0205 (C-1078) |
+| A 3.2 mm drill bit and a 90° countersink | Two holes through the bought cart plate, drilled through the cart bridge's tongue as a jig (chapter 2) | finding T-0246 |
 | A flat file | Taking the burr off each cut end | finding T-0205 |
 | Tin snips | Cutting the shim strip from the roll (S-071) | finding T-0205 |
 | A steel ruler, 300 mm or longer, and a fine marker | Marking the cuts; setting the rail keepers (chapter 11) | findings T-0147, T-0205 |
@@ -205,7 +206,7 @@ piece, beside the joint.
 ## 2. Track rail and cart
 <!-- source: ADR-0016 Amendment 2, B3 assembly order step 1; ADR-0027 (the rail in pieces, one per column) -->
 
-> OPEN: the order is decided (on the bench, slide the cart onto the track rail from its end; lower rail and cart onto the saddles until the snaps click; push the rail against the stop in the tower base), and the rail pieces are drawn (543 and 216 mm, T-0187); the cart bridge that the track motor mount hangs from is not → T-0248, then `docs` (proposed in finding T-0257)
+> OPEN: the order is decided (on the bench, slide the cart onto the track rail from its end; lower rail and cart onto the saddles until the snaps click; push the rail against the stop in the tower base), and the rail pieces are drawn (543 and 216 mm, T-0187); the cart bridge that the track motor mount hangs from is not. Decided for it: the bridge's tongue is the jig for two 3.2 mm holes drilled through the bought cart plate and countersunk 90° to 6.7 mm `[decided: ADR-0016 Amendment 3 C7, finding T-0246]` → T-0248, then `docs` (proposed in finding T-0257)
 
 ## 3. Inside the base: control board, Pi, pump and valve
 <!-- source: lanes/mech/base_layout.py (T-0089); ICD-02 sections 7 and 8; ADR-0019 -->
@@ -217,14 +218,14 @@ piece, beside the joint.
 
 > OPEN: the mast cap is drawn (`mast_cap`, T-0147); the cart bridge, mast and lift carriage are not drawn as parts → T-0248
 
-> OPEN: decided and to be written as steps once T-0248 draws the cart bridge (ADR-0016 Amendment 3 C6): the mast's lower end goes into the bridge foot's socket, held by an M5 screw into the end bore of the mast → `docs` (proposed in finding T-0206)
+> OPEN: decided and to be written as steps once T-0248 draws the cart bridge (ADR-0016 Amendment 3 C7, which replaced C6): the mast's lower end goes into the bridge foot's socket, held by an M5 screw into the end bore of the mast → `docs` (proposed in finding T-0206)
 
 > OPEN: decided (ADR-0016 Amendment 4 D4, ICD-01 section 4): the lift's home switch is set under column 0's top-level lid, so after chapter 11. With a 1.0 + 0.9 mm feeler stack just dragging between the lift's band and the lid, a 1.0 mm feeler on the lever's tip, the switch is raised in its slots from below until it trips (from the open side: if it goes past, drop it well below and raise it again). The slotted stop tab in the well is then lowered onto the same feeler until the switch trips `[decided: ADR-0016 Amendment 4 D4, ICD-01 section 4]`. Use for it the D2F whose lever trips highest of the four (finding T-0228). The tab and the switch's seat are being drawn (T-0253, T-0254); where these steps go, and how the trip is seen, are not written → `docs` (proposed in finding T-0206)
 
 ## 5. Retriever: beam, reach and pick head
 <!-- source: ADR-0016 Amendment 3 (reach: MGN7H rail on a steel flat, NEMA 11, three idler pairs; T-0168); T-0060 (pick head) -->
 
-> OPEN: the reach and the pick head are drawn (T-0168, T-0060); the steps, including the ten tapped M2 holes `[decided: ADR-0016 Amendment 3, finding T-0164]`, the M5 ports in the plunger (S-075) and the pressed pins (F-014, F-015), are not written. Decided for them (ADR-0016 Amendment 3 C6): a drop of retaining compound on each idler pin before its bearings go on; the reach motor goes onto its mount before the mount goes onto the beam root block (the mount is drawn by T-0248) → `docs` (proposed in finding T-0206)
+> OPEN: the reach and the pick head are drawn (T-0168, T-0060); the steps, including the ten tapped M2 holes `[decided: ADR-0016 Amendment 3, finding T-0164]`, the M5 ports in the plunger (S-075) and the pressed pins (F-014, F-015), are not written. Decided for them (ADR-0016 Amendment 3 C7): a drop of retaining compound on each idler pin before its bearings go on. Which goes first, the reach motor onto its mount or the mount's flange onto the beam root block, is being corrected (the motor hides the flange's screws) → T-0286, T-0248, then `docs` (proposed in finding T-0206)
 
 ## 6. Bottom level: bins, lift tower and end cap
 <!-- source: T-0067: "bottom bins and tower and cap segments"; ADR-0016 Amendment 2, B3 step 3; finding T-0183 (bin_shell_cam on column 0, level 0) -->

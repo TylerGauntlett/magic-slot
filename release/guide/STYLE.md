@@ -138,7 +138,8 @@ Where the example's facts come from:
 - **One name per thing**, the name used in `docs/ARCHITECTURE.md`: bin, pocket, tray (feed, retrieved, reject), base,
   lift tower, end cap, lid, back cover, corridor, retriever, track, lift, reach, mast, beam, pick head, cup, photo
   station; and for pieces: clip, window pane, rail keeper, assembly prop, top guide rail, track rail, lift
-  tower segment (and top lift tower segment), end cap segment (and top end cap segment); and for the joint between
+  tower segment (and top lift tower segment), end cap segment (and top end cap segment), joint frame, first lid, first
+  back cover, board tray, window plug, screen frame (T-0257: the names in the assembly guide's parts table); and for the joint between
   two bases: pin, latch, release hole. Never a second word for the
   same thing.
 - **Directions**: *front* is the side the trays slide out of; *left* is the lift tower's end; *top* is the lid.
