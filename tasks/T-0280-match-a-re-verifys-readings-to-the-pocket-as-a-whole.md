@@ -3,13 +3,13 @@ id: T-0280
 title: Match a re-verify's readings to the pocket's cards as a whole, count wrong settles in the soak, and correct what the state machine document says is left
 lane: app
 phase: F1
-status: todo
+status: review
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0280.md]
-claimed_by:
+claimed_by: R-20261213-1537-worker-T-0280
 ---
 
 ## Goal
@@ -26,11 +26,11 @@ T-0241 (merged, #317) closed the reviewed tie: an exact reading now prefers an e
 
 ## Acceptance criteria
 
-- [ ] The soak's fourth table has a "wrong settles" column, measured by a function in the repo (not a scratch script), and a test that fails on today's `main` with the mechanism above reproduced in one pocket.
-- [ ] A re-verify matches the pocket's readings to its cards as a whole at the floor (or another rule you choose and record), so that test passes and the physical soak shows 0 wrong settles across the seeds and wrong-guess rates the fourth table uses; duplicates, phantom missing and wrong pockets are reported beside T-0241's figures. If 0 cannot be reached, say what is left, with its count, and what would close it.
-- [ ] `STATE_MACHINE.md` sections 6 and 9 and ICD-05 3.4 say what the code does and what the soak measures; the sentence above is corrected; ICD-05 has a change-log line.
-- [ ] `soak_report.py` can run one table by name (the four tables take about 10 minutes each today).
-- [ ] `pytest software` and `pytest simulation/e2e` pass; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The soak's fourth table has a "wrong settles" column, measured by a function in the repo (not a scratch script), and a test that fails on today's `main` with the mechanism above reproduced in one pocket.
+- [x] A re-verify matches the pocket's readings to its cards as a whole at the floor (or another rule you choose and record), so that test passes and the physical soak shows 0 wrong settles across the seeds and wrong-guess rates the fourth table uses; duplicates, phantom missing and wrong pockets are reported beside T-0241's figures. If 0 cannot be reached, say what is left, with its count, and what would close it.
+- [x] `STATE_MACHINE.md` sections 6 and 9 and ICD-05 3.4 say what the code does and what the soak measures; the sentence above is corrected; ICD-05 has a change-log line.
+- [x] `soak_report.py` can run one table by name (the four tables take about 10 minutes each today).
+- [x] `pytest software` and `pytest simulation/e2e` pass; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
