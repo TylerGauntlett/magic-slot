@@ -3,13 +3,13 @@ id: T-0246
 title: Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere
 lane: mech
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/decisions/ADR-0016-bin-module-mechanics.md, docs/decisions/ADR-0027-wall-grows-by-columns.md, lanes/mech/section_check.py, lanes/mech/RECORD.md, lanes/mech/findings/T-0246.md]
-claimed_by:
+claimed_by: R-20261213-0748-worker-T-0246
 ---
 
 ## Goal
@@ -28,12 +28,12 @@ ADR-0016 Amendment 3 C6 (T-0203) is complete enough for cad to draw the reach mo
 
 ## Acceptance criteria
 
-- [ ] The lap joint carries the belt's moment with a stated margin, in a `section_check.py` row that fails when the lap or the screw line is made worse; the bending row accounts for the pilot hole.
-- [ ] Every mount screw's head (size read from its standard, tagged) keeps a stated edge distance in a failing row, or the screw type or hole position is changed in C6 to make it so.
-- [ ] C6 says what carries the lift motor and how the bridge is fixed to the cart plate, as figures cad can draw from, each with a row in `section_check.py`.
-- [ ] No tag outside `[verified: …]`, `[measured: B-xxx]`, `[assumed]` (and the project's derived forms) remains in the T-0203 block; the head's mass has one source.
-- [ ] `grep -n "1.94\|3.15 N\|1.93 to 3.14" docs/decisions lanes/mech/RECORD.md docs/interfaces` finds no live statement of the old follower load (history tables may keep it, marked as history); the mast's stiffness with the foot as its clamp is stated.
-- [ ] `python3 lanes/mech/section_check.py` passes; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The lap joint carries the belt's moment with a stated margin, in a `section_check.py` row that fails when the lap or the screw line is made worse; the bending row accounts for the pilot hole.
+- [x] Every mount screw's head (size read from its standard, tagged) keeps a stated edge distance in a failing row, or the screw type or hole position is changed in C6 to make it so.
+- [x] C6 says what carries the lift motor and how the bridge is fixed to the cart plate, as figures cad can draw from, each with a row in `section_check.py`.
+- [x] No tag outside `[verified: …]`, `[measured: B-xxx]`, `[assumed]` (and the project's derived forms) remains in the T-0203 block; the head's mass has one source.
+- [x] `grep -n "1.94\|3.15 N\|1.93 to 3.14" docs/decisions lanes/mech/RECORD.md docs/interfaces` finds no live statement of the old follower load (history tables may keep it, marked as history); the mast's stiffness with the foot as its clamp is stated.
+- [x] `python3 lanes/mech/section_check.py` passes; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 

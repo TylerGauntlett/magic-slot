@@ -13,6 +13,11 @@ and runs it on the pin file's requests, so nothing about the formula is copied h
 
 and this fails if any driver has no such line, if the line's request is not the section's, or if the setting it gives
 differs from Klipper's by 0.0005 A or more. (Without a `hold_current` Klipper holds at the run current.)
+
+It also holds the pin file to ICD-02 section 2, the one statement of the currents (T-0249): each motor row there
+(`Track X motor`, `Reach Y motor`, `Lift Z motor` -> stepper_x, _y, _z) gives `run <A> A RMS (<what Klipper sets>)` and
+either `hold <A> A (<set>)` or `no hold current`. The section's request must be ICD-02's, and what Klipper sets must be
+the figure ICD-02 gives in brackets. Without this a current wrong in the pin file and its comment together would pass.
 """
 from __future__ import annotations
 
@@ -26,6 +31,11 @@ sys.path.insert(0, str(HERE))
 from check_pins import read_cfg  # noqa: E402
 
 REAL = HERE / "config" / "mcu-skr-mini-e3-v3.cfg"
+ICD02 = HERE.parent.parent / "docs" / "interfaces" / "ICD-02-electrical.md"
+ROW = re.compile(r"^\| (?:Track|Reach|Lift) ([XYZ]) motor\b.*$", re.M)
+RUN = re.compile(r"\brun ([\d.]+) A RMS \((?:Klipper programs )?([\d.]+)", re.I)
+HOLD = re.compile(r"\bhold ([\d.]+) A \(([\d.]+)\)", re.I)
+NO_HOLD = re.compile(r"\bno hold current\b", re.I)
 LINE = re.compile(r"^#\s+\[tmc2209 (\w+)\] run_current ([\d.]+), (?:hold_current ([\d.]+)|no hold_current) -> "
                   r"Klipper sets ([\d.]+) A run, ([\d.]+) A hold\s*$", re.M)
 
@@ -55,10 +65,45 @@ def settings(checkout: str, pin_file: Path = REAL) -> dict[str, tuple[float, flo
     return out
 
 
-def check(checkout: str, pin_file: Path = REAL) -> list[str]:
+def icd02_currents(icd: Path = ICD02) -> dict[str, tuple[float, float, float | None, float | None]]:
+    """{stepper: (run, run set, hold or None, hold set or None)} from ICD-02 section 2's motor rows."""
+    text = icd.read_text()
+    sec = re.search(r"^### 2\..*?(?=^### 3\.)", text, re.M | re.S)
+    out = {}
+    for row in ROW.finditer(sec.group(0) if sec else ""):
+        cells = row.group(0).replace("**", "").split(" | ")
+        load = cells[3] if len(cells) > 3 else ""
+        run, hold = RUN.search(load), HOLD.search(load)
+        if not run or (not hold and not NO_HOLD.search(load)):
+            continue                                   # check() reports the row as unreadable
+        out["stepper_" + row.group(1).lower()] = (float(run.group(1)), float(run.group(2)),
+                                                  float(hold.group(1)) if hold else None,
+                                                  float(hold.group(2)) if hold else None)
+    return out
+
+
+def check(checkout: str, pin_file: Path = REAL, icd: Path = ICD02) -> list[str]:
     got = settings(checkout, pin_file)
     stated = {m[0]: m for m in LINE.findall(pin_file.read_text())}
     problems = []
+    icd_cur = icd02_currents(icd)
+    for stepper in sorted(set(got) | {"stepper_x", "stepper_y", "stepper_z"}):
+        if stepper not in icd_cur:
+            problems.append(f"ICD-02 section 2: no readable current for {stepper} ('run <A> A RMS (<set>)' and "
+                            f"'hold <A> A (<set>)' or 'no hold current')")
+        elif stepper not in got:
+            problems.append(f"[tmc2209 {stepper}]: ICD-02 section 2 gives its current; the pin file has no section")
+        else:
+            i_run, i_run_set, i_hold, i_hold_set = icd_cur[stepper]
+            run, hold, run_set, hold_set = got[stepper]
+            if run != i_run or hold != i_hold:
+                problems.append(f"[tmc2209 {stepper}]: the pin file asks run {run:g}, hold "
+                                f"{'none' if hold is None else f'{hold:g}'}; ICD-02 section 2 says run {i_run:g}, hold "
+                                f"{'none' if i_hold is None else f'{i_hold:g}'}")
+            if abs(run_set - i_run_set) >= 0.0005 or (i_hold_set is not None and abs(hold_set - i_hold_set) >= 0.0005):
+                problems.append(f"[tmc2209 {stepper}]: Klipper sets {run_set:.3f} A run, {hold_set:.3f} A hold; "
+                                f"ICD-02 section 2 says {i_run_set:.3f}"
+                                f"{'' if i_hold_set is None else f', hold {i_hold_set:.3f}'}")
     for stepper, (run, hold, run_set, hold_set) in sorted(got.items()):
         line = stated.get(stepper)
         if not line:
@@ -76,6 +121,7 @@ def check(checkout: str, pin_file: Path = REAL) -> list[str]:
 
 def self_test(checkout: str) -> int:
     real = REAL.read_text()
+    icd_real = ICD02.read_text()
     if check(checkout):
         print("self-test: the real pin file fails, fix it first")
         return 1
@@ -86,17 +132,49 @@ def self_test(checkout: str) -> int:
          "the section asks run 0.337"),
         ("hold current dropped", "run_current: 0.8\nhold_current: 0.4\n", "run_current: 0.8\n", "the section asks run 0.8, hold none"),
         ("a driver with no line", "#   [tmc2209 stepper_y]", "#   [tmc2209 stepper_q]", "no '-> Klipper sets' line"),
+        # T-0249: wrong in the pin file and its comment together; only ICD-02 can catch these.
+        ("the lift at 0.337 A in the section and its comment", "uart_address: 1\nrun_current: 0.31",
+         "uart_address: 1\nrun_current: 0.337", "ICD-02 section 2 says run 0.31",
+         ("run_current 0.31, no hold_current -> Klipper sets 0.306 A run, 0.306 A hold",
+          "run_current 0.337, no hold_current -> Klipper sets 0.337 A run, 0.337 A hold")),
+        ("the track's hold dropped from the section and its comment", "run_current: 0.8\nhold_current: 0.4\n",
+         "run_current: 0.8\n", "ICD-02 section 2 says run 0.8, hold 0.4",
+         ("run_current 0.8, hold_current 0.4 -> Klipper sets 0.795 A run, 0.398 A hold",
+          "run_current 0.8, no hold_current -> Klipper sets 0.795 A run, 0.795 A hold")),
+    ]
+    icd_cases = [  # (what, old, new, a word the message holds): ICD-02 changed, the pin file not
+        ("ICD-02 raises the reach to 0.6 A", "run **0.5 A** RMS (0.490)", "run **0.6 A** RMS (0.594)",
+         "ICD-02 section 2 says run 0.6"),
+        ("ICD-02's lift row loses its current", "run 0.31 A RMS (Klipper programs 0.306 A, cs 9)", "run current TBD",
+         "no readable current for stepper_z"),
     ]
     bad = 0
     with tempfile.TemporaryDirectory() as tmp:
-        for what, old, new, word in cases:
-            if real.count(old) != 1:
+        for what, old, new, word, *also in cases:
+            pairs = [(old, new)] + list(also)
+            if any(real.count(o) != 1 for o, _ in pairs):
                 print(f"FAIL   {what}: cannot find the text to break once")
                 bad = 1
                 continue
+            text = real
+            for o, n in pairs:
+                text = text.replace(o, n)
             p = Path(tmp) / "broken.cfg"
-            p.write_text(real.replace(old, new))
-            hit = [g for g in check(checkout, p) if word in g]
+            p.write_text(text)
+            got = check(checkout, p)
+            hit = [g for g in got if word in g]
+            if also:   # the comment was changed with the section: the comment check alone must not be what catches it
+                hit = hit if not [g for g in got if "the comment" in g or "no '-> Klipper sets'" in g] else []
+            print(f"{'caught' if hit else 'FAIL  '} {what}: {hit[0] if hit else got or 'accepted'}")
+            bad |= not hit
+        for what, old, new, word in icd_cases:
+            if icd_real.count(old) != 1:
+                print(f"FAIL   {what}: cannot find the text to break once")
+                bad = 1
+                continue
+            p = Path(tmp) / "ICD-02.md"
+            p.write_text(icd_real.replace(old, new))
+            hit = [g for g in check(checkout, REAL, p) if word in g]
             print(f"{'caught' if hit else 'FAIL  '} {what}: {hit[0] if hit else 'accepted'}")
             bad |= not hit
     return bad
@@ -115,7 +193,7 @@ def main() -> int:
     for p in problems:
         print("FAIL:", p)
     if not problems:
-        print("ok: the pin file states the current Klipper sets for every driver")
+        print("ok: the pin file states the current Klipper sets for every driver, and both are ICD-02 section 2's")
     return 1 if problems else 0
 
 

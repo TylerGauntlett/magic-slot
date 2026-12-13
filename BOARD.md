@@ -23,12 +23,8 @@ Gates ticked: G0, G1
 
 ## Ready
 
-- `T-0275` [elec] P1 — Make the cover sensor's model run again and show a lid lifted 10 mm opens its reed across the pull-in range
-- `T-0276` [qa] P1 — Close what the second review left in bench request B-006: the support settings, two wrong heights and the leaf's measurements
-- `T-0237` [vision] P2 — Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure
-- `T-0241` [app] P2 — Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess
-- `T-0242` [app] P2 — Read the firmware's count before `check_columns`, and after a silent restart inside a cycle
-- `T-0243` [elec] P2 — Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019
+- `T-0280` [app] P1 — Match a re-verify's readings to the pocket's cards as a whole, count wrong settles in the soak, and correct what the state machine document says is left
+- `T-0281` [app] P1 — Close what review left in the count read before a move, in the calibrate job after a silent restart, and when a cover is opened with a card held
 - `T-0246` [mech] P2 — Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere
 - `T-0249` [fw] P2 — Re-run the home over-travel budget with mech's 0.37 mm relief, restate ICD-03's speed ceiling, and hold the driver currents to ICD-02
 - `T-0251` [cad] P2 — Draw the joint frame and narrow the lids and back covers to fit between its ribs
@@ -42,12 +38,15 @@ Gates ticked: G0, G1
 - `T-0266` [bom] P2 — Mark every bought part the pick-rig bench names for the bench subset, correct the magnet share and three stale lines, and read the cut-to-length rail price
 - `T-0267` [docs] P2 — Close what review left in the setup guide and the user manual, and write the loose-card steps and the fault entries
 - `T-0268` [app] P2 — Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures
+- `T-0270` [cad] P2 — Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought
 - `T-0271` [demo] P2 — Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page
 - `T-0272` [elec] P2 — Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register
 - `T-0274` [cad] P2 — Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid
 - `T-0277` [qa] P2 — Close what review left in the pick-rig bench page: register rows that now exist, the reused cover parts and where the 1,000 presses sit
 - `T-0278` [qa] P2 — Run the overhang scan over every printed piece and write the supports table the print plan needs
 - `T-0279` [sim] P2 — Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally
+- `T-0282` [vision] P2 — Hold the station's 25-place grid with a test, say what the 100 % assumes, and make the CI timing step fail when it should
+- `T-0283` [elec] P2 — Run elec's cable and reach scripts in CI against ICD-02, say what the cover sensor's 14 mm rests on, and close what two reviews left
 - `T-0130` [sim] P3 — Delete the open wall from the twin once the service has left it
 - `T-0162` [docs] P3 — Write the setup guide's firmware chapter
 - `T-0173` [sys] P3 — Point ADR-0002, ADR-0003 and ADR-0018 at ADR-0027, and name the new checks in the protocol
@@ -66,6 +65,7 @@ Gates ticked: G0, G1
 - `T-0240` [elec] P3 — Bring the electrical interface in line with the photo station's lights and close what review left in T-0179
 - `T-0247` [mech] P3 — Budget the tower standing lower than column 0 at home, and state the bin placement tolerance the joints give in ICD-01 section 6
 - `T-0250` [sys] P3 — Make the trigger-path checker see what review got past it, say what it cannot see, and audit which workflows are required
+- `T-0284` [bom] P3 — Bring the cover-loop wire's lengths in the parts register and the order page in line with ICD-02
 
 ## F0
 
@@ -293,13 +293,13 @@ Gates ticked: G0, G1
 | [T-0234](tasks/T-0234-bring-the-bench-pages-in-line-with-the-cover-loop-and-the-lift-speed.md) | qa | done |  | Add the cover loop to the bench test and correct the lift speed on the pick-rig page |
 | [T-0235](tasks/T-0235-forget-the-count-on-every-restart-and-keep-stop-now-stopped.md) | app | done |  | Forget the wall count on every route a firmware restart can take, and keep Stop now from being restarted by a recovery |
 | [T-0236](tasks/T-0236-add-the-photo-stations-film-polariser-and-grey-filament.md) | bom | done |  | Add the photo station's polarising film, lens polariser and grey filament to the parts register |
-| [T-0237](tasks/T-0237-find-the-card-in-the-station-picture-in-recog.md) | vision | ready |  | Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure |
+| [T-0237](tasks/T-0237-find-the-card-in-the-station-picture-in-recog.md) | vision | done |  | Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure |
 | [T-0238](tasks/T-0238-refresh-the-index-monthly-behind-both-gates.md) | vision | ready |  | Refresh the recognition index on a schedule behind the photo gate and the audit gate |
 | [T-0239](tasks/T-0239-give-the-new-bench-rows-thresholds.md) | qa | ready |  | Give the photo station's new bench rows thresholds, and add the restart time and the floor temperature over the track motor |
 | [T-0240](tasks/T-0240-bring-icd-02-in-line-with-the-stations-lights.md) | elec | ready |  | Bring the electrical interface in line with the photo station's lights and close what review left in T-0179 |
-| [T-0241](tasks/T-0241-prefer-an-exact-card-when-an-exact-reading-ties.md) | app | ready |  | Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess |
-| [T-0242](tasks/T-0242-count-before-check-columns-and-after-a-silent-restart-in-a-cycle.md) | app | ready |  | Read the firmware's count before `check_columns`, and after a silent restart inside a cycle |
-| [T-0243](tasks/T-0243-bring-icd-02-section-7-in-line-with-the-drawn-bases.md) | elec | ready |  | Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019 |
+| [T-0241](tasks/T-0241-prefer-an-exact-card-when-an-exact-reading-ties.md) | app | done |  | Prefer an already-exact card when an exact reading ties with a name-only card's wrong best guess |
+| [T-0242](tasks/T-0242-count-before-check-columns-and-after-a-silent-restart-in-a-cycle.md) | app | done |  | Read the firmware's count before `check_columns`, and after a silent restart inside a cycle |
+| [T-0243](tasks/T-0243-bring-icd-02-section-7-in-line-with-the-drawn-bases.md) | elec | done |  | Bring the electrical interface's section 7 in line with the bases as drawn, and the elec report's soldering decision with ADR-0019 |
 | [T-0244](tasks/T-0244-read-the-normally-closed-switches-without-inversion.md) | fw | done |  | Read the five normally-closed switches without inversion in the firmware, its tests and the motion interface |
 | [T-0245](tasks/T-0245-serve-wall-columns-from-the-twin-and-hold-the-starter-until-a-count.md) | sim | done |  | Serve `wall_columns` from the twin, hold the starter until `measure_wall`, and forget the count on a restart |
 | [T-0246](tasks/T-0246-close-what-review-left-in-the-reach-mount-and-the-cart-bridge.md) | mech | ready |  | Close what review left in the reach motor mount and the cart bridge, and state the follower load as drawn everywhere |
@@ -326,16 +326,21 @@ Gates ticked: G0, G1
 | [T-0267](tasks/T-0267-close-what-review-left-in-the-setup-and-user-guides.md) | docs | ready |  | Close what review left in the setup guide and the user manual, and write the loose-card steps and the fault entries |
 | [T-0268](tasks/T-0268-close-what-review-left-in-the-floor-rule-and-tighten-column-no.md) | app | ready |  | Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures |
 | [T-0269](tasks/T-0269-route-the-stations-camera-cable-where-the-decision-puts-it.md) | cad | done |  | Route the photo station's camera cable in front of y 128, clear of the cart, and bring ADR-0013 and ICD-06 in line with the drawn bosses |
-| [T-0270](tasks/T-0270-draw-the-cover-sensor-seats-and-their-wire-channels.md) | cad | todo | waits on T-0275 | Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought |
+| [T-0270](tasks/T-0270-draw-the-cover-sensor-seats-and-their-wire-channels.md) | cad | ready |  | Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought |
 | [T-0271](tasks/T-0271-clear-the-false-path-notes-and-the-stale-cap-words-on-the-page.md) | demo | ready |  | Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page |
 | [T-0272](tasks/T-0272-bring-the-camera-cable-and-the-cover-loop-wire-into-icd-02.md) | elec | ready |  | Measure the camera cable along its drawn route and size the cover loop's groove for the wire in the register |
 | [T-0273](tasks/T-0273-close-what-review-left-in-b-006.md) | qa | done |  | Close what review left in bench request B-006 before Tyler prints from it |
 | [T-0274](tasks/T-0274-draw-the-camera-cable-as-a-part.md) | cad | ready |  | Draw the photo station's camera cable as a swept part with a real bend limit, and check its route on the solid |
-| [T-0275](tasks/T-0275-make-the-cover-sensor-model-run-and-see-a-lifted-lid.md) | elec | ready |  | Make the cover sensor's model run again and show a lid lifted 10 mm opens its reed across the pull-in range |
-| [T-0276](tasks/T-0276-close-what-review-left-in-b-006-second-pass.md) | qa | ready |  | Close what the second review left in bench request B-006: the support settings, two wrong heights and the leaf's measurements |
+| [T-0275](tasks/T-0275-make-the-cover-sensor-model-run-and-see-a-lifted-lid.md) | elec | done |  | Make the cover sensor's model run again and show a lid lifted 10 mm opens its reed across the pull-in range |
+| [T-0276](tasks/T-0276-close-what-review-left-in-b-006-second-pass.md) | qa | done |  | Close what the second review left in bench request B-006: the support settings, two wrong heights and the leaf's measurements |
 | [T-0277](tasks/T-0277-close-what-review-left-in-b-002.md) | qa | ready |  | Close what review left in the pick-rig bench page: register rows that now exist, the reused cover parts and where the 1,000 presses sit |
 | [T-0278](tasks/T-0278-a-supports-table-for-every-printed-piece.md) | qa | ready |  | Run the overhang scan over every printed piece and write the supports table the print plan needs |
 | [T-0279](tasks/T-0279-the-last-goto-pocket-disagreements-before-a-count.md) | sim | ready |  | Make the twin and the firmware give the same answer to GOTO_POCKET with the head down or at a station id, and pin the bare refusal texts locally |
+| [T-0280](tasks/T-0280-match-a-re-verifys-readings-to-the-pocket-as-a-whole.md) | app | ready |  | Match a re-verify's readings to the pocket's cards as a whole, count wrong settles in the soak, and correct what the state machine document says is left |
+| [T-0281](tasks/T-0281-close-what-review-left-in-the-count-before-a-move.md) | app | ready |  | Close what review left in the count read before a move, in the calibrate job after a silent restart, and when a cover is opened with a card held |
+| [T-0282](tasks/T-0282-hold-the-station-grid-with-a-test-and-say-what-the-100-percent-assumes.md) | vision | ready |  | Hold the station's 25-place grid with a test, say what the 100 % assumes, and make the CI timing step fail when it should |
+| [T-0283](tasks/T-0283-run-elecs-scripts-in-ci-and-close-what-review-left.md) | elec | ready |  | Run elec's cable and reach scripts in CI against ICD-02, say what the cover sensor's 14 mm rests on, and close what two reviews left |
+| [T-0284](tasks/T-0284-bring-the-cover-loop-wire-figures-in-the-register-in-line-with-icd-02.md) | bom | ready |  | Bring the cover-loop wire's lengths in the parts register and the order page in line with ICD-02 |
 
 ## F2
 

@@ -3,7 +3,7 @@ id: T-0237
 title: Find the card in the station picture in the recognition code, as ICD-06 section 1a now says, and correct the field figure
 lane: vision
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []

@@ -8,7 +8,7 @@ priority: 2
 model: opus
 depends_on: []
 needs: none
-outputs: [lanes/qa/overhang_scan.py, lanes/qa/supports.md, lanes/qa/findings/T-0278.md]
+outputs: [lanes/qa/overhang_scan.py, lanes/qa/supports.md, human/bench/B-006-base-joint.md, lanes/qa/findings/T-0273.md, lanes/qa/findings/T-0278.md]
 claimed_by:
 ---
 
@@ -32,3 +32,11 @@ claimed_by:
 ## Out of scope
 
 - Redrawing any piece; slicing; the print plan itself (OP-9)
+
+## Amendment (synthesizer R-20261213-0755-synth, 2026-12-13)
+
+T-0276 (merged, #321) gave B-006 a support recipe to copy for the table: tree(manual), enforcers painted on named faces, a preview check. Its review left three small points in `human/bench/B-006-base-joint.md`, added to this task's outputs (never touch its `Status:` line):
+
+- [ ] Line 115's tag for "tree(manual) generates supports only on enforcers" becomes `[verified: …]` from Bambu's wiki support page, read through a search result, with the date (review read it on 2026-12-13); "not sliced" stays.
+- [ ] Lines 104 to 107 say how to reach the board base's deck underside to paint it (the face is hidden: floor beneath, an 18 mm slot behind; the section view, or the camera tilted in through the trough); line 116 says supports also come out through the 186 mm open back edge.
+- [ ] `lanes/qa/findings/T-0273.md:31`: "which had" reads as if T-0276 had the wrong figures; make it "was".

@@ -13,7 +13,10 @@ Part: Littelfuse 59010-1-T-02-F, 3.0 mm x 9.0 mm, normally open, sensitivity T (
 average with Littelfuse's 57020 actuator [verified: https://datasheet.chipsmall.com/59010-1-S-01-D/223622.pdf,
 59010 datasheet rev. 09/16/16, read 2026-12-09; the same 4.9 mm "Average" in rev. 02/08/19:
 https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, read 2026-12-10]. Leads
-300 mm, 30 AWG PTFE. $9.629 each at 10, 345 in stock [verified: DigiKey 59010-1-T-02-F-ND, 2026-12-10]. Sensing magnet: the covers' own 6 x 3 mm N48 disc (S-041).
+300 mm, 30 AWG PTFE. Read again 2026-12-13 (T-0275): pull-in 10-15 AT for option T, "the bare reed switch AT before
+modification"; no drop-out AT and no release distance anywhere in the 59010's papers [verified:
+https://dtsheet.com/doc/1456652/datasheet, rev. 10/23/15, and https://littelfuse.com/products/sensors/speed-sensors/
+reed-sensors/59010/59010-1-t ("Magnetic Sensitivity (AT) 10 to 15", "Nominal Activate Distance (mm) 4.5"), 2026-12-13]. $9.629 each at 10, 345 in stock [verified: DigiKey 59010-1-T-02-F-ND, 2026-12-10]. Sensing magnet: the covers' own 6 x 3 mm N48 disc (S-041).
 
 Model. A reed closes on the magnetic potential difference between its two ends: the ampere-turns a coil test gives
 it are exactly that. So every magnet is a cylinder of surface charge +-M on its end faces (as lanes/cad/magnet_pull.py),
@@ -35,8 +38,16 @@ Thresholds, from the maker's figures and nothing else (ladder rung 3: the unknow
   Every neighbour summed must stay under half of that.
 
 Geometry is the wall frame (cad/parts/bin_shell.py; X along the wall from the first bin's left edge, Y from the front
-of the pocket block, Z up from the underside of the bottom bins). The constants are copied from bin_shell.py, which
-needs build123d; `_check_copies()` re-reads them from its source text and fails if one has moved.
+of the pocket block, Z up from the underside of the bottom bins). The constants are read from bin_shell.py's source
+(`read_bin_shell()`; it needs build123d to import, so its plain assignments are evaluated on their own).
+
+How far a cover must lift before its reed opens (T-0275, `lift_check()`). The sensing magnet is moved away along its
+own axis (a lid straight up; a back cover's head pulled back, which at z 190 is a move along y) until its dPsi at the
+reed falls under the reed's release, worst over the 1 mm tolerances. The release is unknown, so it is taken across the
+whole pull-in range the model allows (`thresholds()`, close_min to close_max) times the 59020's ratio: the weakest reed
+is the one that opens last. Asserted: every reed opens at or before STATED_LIFT (ICD-02 section 6) for every pull-in in
+that range and every blade span swept, and closes seated at the worst stack-up (`check()`). The gaps are contact
+physics: the model is not bench evidence; B-002 step 43 measures them.
 """
 import ast
 import math
@@ -49,28 +60,50 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 MU0 = 4e-7 * math.pi
 
-# --- copied from cad/parts/bin_shell.py (checked by _check_copies) --------------------------------------------
-W = 216.0                    # mm a column: 3 x 72 pitch
-NZ, H = 2, 100.0             # levels, level pitch
-TOP = NZ * H                 # 200: top of the top bins = underside of the lids
-GUIDE_Y = 229.0              # top guide rail centre (Y_BACK 241 - 2 - 10)
-RAIL_BACK = 239.0            # rail's back face
-RAIL_ZC = 190.0              # rail's centre and its rear slot's
-RAIL_LIP = 1.8               # slot lips [assumed in bin_shell]
-KEEPER_CLEAR = 0.1
-MAG_D, MAG_T = 6.0, 3.0      # disc magnet, N48 [verified in bin_shell: apexmagnets.com, 2026-12-05]
-SEAT_REC = 0.1               # SEAT_T 3.1 - MAG_T: a magnet sits 0.1 below its face
-LID_MAG_X = (22.0, W - 22.0)
-BACK_MAG_X = (36.0, W - 36.0)
-TOWER, CAP = 120.0, 50.0     # end modules as drawn (ADR-0027 Amendment 1 makes the cap 82: CAP_AMENDED, swept below)
-SHELL = 3.0
-END_MAG = (SHELL + 4.5, (200.0, 211.0))
-END_BOSS_DROP = 0.8          # END_BOSS[2]
-LINTEL_Y, LINTEL_TOP = 16.0, 4.0
-CONTACT_YZ = (68.5, 24.0)    # joint contact centre on a base face (y, z above the base's underside); base is 70 tall
-BASE_H = 70.0
+# --- read from cad/parts/bin_shell.py (T-0275: no copies) --------------------------------------------------------
+# bin_shell.py needs build123d to import, so its module-level assignments are evaluated on their own, in order, with
+# the twin's params.py as `P`; any that needs more than that (a solid, another module) is skipped. A name this script
+# needs that cannot be read stops it, naming the name.
+_NEEDED = ("W", "H", "NZ", "GUIDE_Y", "RAIL_BACK", "RAIL_ZC", "RAIL_LIP", "KEEPER_CLEAR", "MAG_D", "MAG_T", "SEAT_T",
+           "LID_MAG_X", "BACK_MAG_X", "TOWER", "SHELL", "END_MAG", "END_BOSS", "LINTEL_Y", "LINTEL_TOP", "CONTACT_YZ",
+           "BASE_H", "LID_T")
+
+
+def read_bin_shell(names=_NEEDED, path=None):
+    """{name: value} for `names`, evaluated from bin_shell.py's own source."""
+    sys.path.insert(0, os.path.join(ROOT, "simulation", "twin"))
+    import params
+    src = open(path or os.path.join(ROOT, "cad", "parts", "bin_shell.py")).read()
+    ns = {"P": params, "math": math}
+    for node in ast.parse(src).body:
+        if isinstance(node, ast.Assign):
+            try:
+                exec(compile(ast.Module(body=[node], type_ignores=[]), "bin_shell.py", "exec"), ns)
+            except Exception:
+                continue
+    missing = [n for n in names if n not in ns]
+    if missing:
+        raise SystemExit(f"cover_sensor.py: cannot read from bin_shell.py: {missing}")
+    return {n: ns[n] for n in names}
+
+
+_B = read_bin_shell()
+W, H, NZ = _B["W"], _B["H"], _B["NZ"]          # 216 a column, 100 level pitch, 2 levels
+TOP = NZ * H                                    # 200: top of the top bins = underside of the lids
+GUIDE_Y, RAIL_BACK, RAIL_ZC = _B["GUIDE_Y"], _B["RAIL_BACK"], _B["RAIL_ZC"]   # 229, 239, 190
+RAIL_LIP, KEEPER_CLEAR = _B["RAIL_LIP"], _B["KEEPER_CLEAR"]                  # 1.8 [assumed in bin_shell], 0.1
+MAG_D, MAG_T = _B["MAG_D"], _B["MAG_T"]        # 6 x 3 disc, N48 (S-041) [verified in bin_shell]
+SEAT_REC = round(_B["SEAT_T"] - MAG_T, 3)       # 0.1: a pair's magnet sits this far below its face
+LID_MAG_X, BACK_MAG_X = _B["LID_MAG_X"], _B["BACK_MAG_X"]
+TOWER, SHELL, LID_T = _B["TOWER"], _B["SHELL"], _B["LID_T"]
+END_MAG = _B["END_MAG"]
+END_BOSS_DROP = _B["END_BOSS"][2]
+LINTEL_Y, LINTEL_TOP = _B["LINTEL_Y"], _B["LINTEL_TOP"]
+CONTACT_YZ = _B["CONTACT_YZ"]                   # joint contact centre on a base face (y, z above the base's underside)
+BASE_H = _B["BASE_H"]
+CAPS = (50.0, 82.0)          # end cap widths swept: ADR-0016's 50 and ADR-0027 Amendment 1's 82 (bin_shell draws 82,
+CAP = CAPS[1]                # read there through _rack, which needs build123d)
 TRAY_MAG_Z = 47.0            # lanes/mech/section_check.py: the tray pair's axis above the bin's underside
-CAP_AMENDED = 82.0
 BR_N48 = 1.40                # T, as ADR-0018's neighbour check (T-0126) [assumed]
 
 # --- the part and its actuator, from the maker ------------------------------------------------------------------
@@ -91,7 +124,15 @@ BACK_REED_X = W / 2          # 108: reed centre in the top rail's rear slot, hal
 BACK_REED_DEPTH = RAIL_LIP + 0.1 + REED_D / 2   # 3.4 mm reed axis behind the rail's back face: a holder presses it up under the lips [assumed slot]
 END_REED_IN = 8.5            # mm reed centre from the end module's outer wall's outer face (wall 3, boss 1 mm skin, half 4.5)
 END_REED_Y = 4.5             # mm in a 9 mm corner boss behind the front wall (y 0 to 9); the beam never comes forward of 18.5
-MAG_OFFSET = REED_L / 2      # mm sensing magnet's centre along the reed from its centre: over one end
+MAG_OFFSET = 3.0             # mm a lid's sensing magnet's centre along the reed from its centre (T-0275; was 4.5, over the
+                             # end): 1.5 mm in from the end falls faster from seated to lifted and still closes at an 8 mm
+                             # blade span; 2.5 does not (`cover_sensor.py --place` lists the trade)
+BACK_MAG_OFFSET = REED_L / 2 # mm a back cover's: stays over the end (T-0178). Its 2.0 mm gap leaves no margin to give up:
+                             # at 3.5 its worst seated dPsi falls under the extreme close threshold at an 8 mm blade span
+LID_SENSE_REC = 0.9          # mm a lid's SENSING magnet's face above the lid's underside (T-0275; was SEAT_REC 0.1): a
+                             # 3.9 mm blind seat in the 5 mm lid, 1.1 mm skin. The lid's gap to its reed becomes 1.1 mm,
+                             # nearer the back cover's 2.0; the pairs' seats are unchanged
+STATED_LIFT = 14.0           # mm a cover lifted this far opens its reed, whatever the pull-in (ICD-02 section 6) [derived]
 MOVE_TOL = 1.0               # mm a cover may sit off along X or Y on its locating features [assumed]
 GAP_TOL = 0.5                # mm a cover may sit high (dirt, a print 0.5 out) [assumed]
 MARGIN_CLOSE_AT = 3.0        # own dPsi over the class's top AT, at the worst tolerance (the design case)
@@ -155,7 +196,8 @@ def layout(ncols=3, cap=CAP):
     Returns (sensors, magnets): sensors is a list of (name, reed centre, sensing magnet); magnets a list of
     (name, owner cover or None if fixed, magnet). A cover's own magnets leave with it."""
     sensors, mags = [], []
-    lid_z = TOP + SEAT_REC + MAG_T / 2                                   # a lid magnet's centre: seat from the underside
+    lid_z = TOP + SEAT_REC + MAG_T / 2                                   # a lid pair magnet's centre: seat from the underside
+    sense_z = TOP + LID_SENSE_REC + MAG_T / 2                            # a lid's sensing magnet's centre
     key_top_z = TOP - RAIL_LIP - KEEPER_CLEAR - SEAT_REC - MAG_T / 2     # its partner under the top slot's lips
     back_y = RAIL_BACK + SEAT_REC + MAG_T / 2                            # a back cover's boss magnet
     key_back_y = RAIL_BACK - RAIL_LIP - KEEPER_CLEAR - SEAT_REC - MAG_T / 2
@@ -164,9 +206,9 @@ def layout(ncols=3, cap=CAP):
         x0 = c * W
         lid, back = f"lid{c}", f"back{c}"
         r = (x0 + LID_REED_X, LID_REED_Y, reed_z)
-        sensors.append((lid, r, magnet((r[0] + MAG_OFFSET, r[1], lid_z), (0, 0, 1))))
+        sensors.append((lid, r, magnet((r[0] + MAG_OFFSET, r[1], sense_z), (0, 0, 1))))
         r = (x0 + BACK_REED_X, RAIL_BACK - BACK_REED_DEPTH, RAIL_ZC)
-        sensors.append((back, r, magnet((r[0] + MAG_OFFSET, back_y, RAIL_ZC), (0, 1, 0))))
+        sensors.append((back, r, magnet((r[0] + BACK_MAG_OFFSET, back_y, RAIL_ZC), (0, 1, 0))))
         for i, x in enumerate(LID_MAG_X):
             mags.append((f"{lid} pair {i}", lid, magnet((x0 + x, GUIDE_Y, lid_z), (0, 0, 1))))
             mags.append((f"{lid} keeper {i}", None, magnet((x0 + x, GUIDE_Y, key_top_z), (0, 0, 1))))
@@ -180,7 +222,7 @@ def layout(ncols=3, cap=CAP):
         mags.append((f"joint{j}", None, magnet((j * W, CONTACT_YZ[0], CONTACT_YZ[1] - BASE_H), (1, 0, 0))))
     for name, outer, sgn in (("tower_lid", -TOWER, 1), ("cap_lid", ncols * W + cap, -1)):
         r = (outer + sgn * END_REED_IN, END_REED_Y, reed_z)
-        sensors.append((name, r, magnet((r[0] + sgn * MAG_OFFSET, r[1], lid_z), (0, 0, 1))))
+        sensors.append((name, r, magnet((r[0] + sgn * MAG_OFFSET, r[1], sense_z), (0, 0, 1))))
         for i, y in enumerate(END_MAG[1]):
             x = outer + sgn * END_MAG[0]
             mags.append((f"{name} pair {i}", name, magnet((x, y, lid_z), (0, 0, 1))))
@@ -220,40 +262,79 @@ def check(ncols=3, cap=CAP, span=REED_SPAN, verbose=True):
     return ok, (close_max, close_min, ratio, release_min), worst
 
 
-def _check_copies():
-    """Fail if a constant copied from bin_shell.py no longer matches its source."""
-    src = open(os.path.join(ROOT, "cad", "parts", "bin_shell.py")).read()
-    vals = {}
-    for node in ast.parse(src).body:
-        if isinstance(node, ast.Assign) and isinstance(node.targets[0], (ast.Name, ast.Tuple)):
-            try:
-                v = ast.literal_eval(node.value)
-            except Exception:
-                continue
-            tg = node.targets[0]
-            if isinstance(tg, ast.Name):
-                vals[tg.id] = v
-            elif isinstance(v, tuple) and len(v) == len(tg.elts):
-                for e, x in zip(tg.elts, v):
-                    vals[e.id] = x
-    want = {"RAIL_LIP": RAIL_LIP, "KEEPER_CLEAR": KEEPER_CLEAR, "MAG_D": MAG_D, "MAG_T": MAG_T, "LINTEL_Y": LINTEL_Y,
-            "LINTEL_TOP": LINTEL_TOP, "CONTACT_YZ": CONTACT_YZ, "SHELL": None}
-    bad = [k for k, v in want.items() if v is not None and k in vals and vals[k] != v]
-    missing = [k for k, v in want.items() if v is not None and k not in vals]
-    for k, v in (("SEAT_T", MAG_T + SEAT_REC), ("COVER_TOP_GAP", 1.0)):
-        if vals.get(k) != v:
-            bad.append(k)
-    if "LID_MAG_X = (22.0, W - 22.0)" not in src or "BACK_MAG_X = (36.0, W - 36.0)" not in src:
-        bad.append("LID_MAG_X/BACK_MAG_X")
-    if "END_MAG = (SHELL + 4.5, (200.0, 211.0))" not in src:
-        bad.append("END_MAG")
-    if bad or missing:
-        raise SystemExit(f"cover_sensor.py: constants copied from bin_shell.py have moved: {bad + missing}")
+def _own(reed, m, lift=0.0, dx=0.0, ds=0.0, span=REED_SPAN):
+    """dPsi (A) at `reed` of its sensing magnet `m` moved `lift` mm along its axis, dx along x, ds across."""
+    ax = np.asarray(m[1], float)
+    side = np.array([0.0, 1.0, 0.0]) if ax[2] else np.array([0.0, 0.0, 1.0])
+    c = np.asarray(m[0], float) + lift * ax + np.array([dx, 0.0, 0.0]) + ds * side
+    return abs(dpsi(reed, (1, 0, 0), span, (tuple(c),) + tuple(m[1:])))
+
+
+def _lift_where(reed, m, target, span, worst):
+    """Smallest lift (mm, to 0.01) at which the magnet's dPsi falls under `target`: with worst=True, the highest over
+    the cover's 1 mm tolerances along and across (it opens last); else nominal. dPsi falls monotonically with lift."""
+    tol = (-MOVE_TOL, 0.0, MOVE_TOL) if worst else (0.0,)
+    f = lambda lift: max(_own(reed, m, lift, a, b, span) for a in tol for b in tol)
+    lo, hi = 0.0, 0.5
+    while f(hi) >= target:
+        lo, hi = hi, hi + 0.5
+        if hi > 60:
+            return float("inf")
+    if f(lo) < target:
+        return lo
+    while hi - lo > 0.01:
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if f(mid) >= target else (lo, mid)
+    return round(hi, 2)
+
+
+def lift_check(span=REED_SPAN, verbose=True, ncols=3, cap=CAP):
+    """Per kind of cover: the lift at which the reed closes again coming down (nominal) and opens going up (worst),
+    for the lowest and the highest pull-in the model allows. Returns (ok, rows, need10): ok if every opening lift at the
+    lowest pull-in is at most STATED_LIFT; need10 the lowest pull-in (A) at which every reed opens within 10 mm."""
+    close_max, close_min, ratio, _ = thresholds(span)
+    sensors, _ = layout(ncols, cap)
+    tol = (-MOVE_TOL, 0.0, MOVE_TOL)
+    rows, seen, ok, need10 = [], set(), True, 0.0
+    for name, reed, m in sensors:
+        kind = name.rstrip("0123456789")
+        if kind in seen:
+            continue
+        seen.add(kind)
+        row = [kind] + [(c, _lift_where(reed, m, c, span, False), _lift_where(reed, m, c * ratio, span, True))
+                        for c in (close_min, close_max)]
+        ok &= row[1][2] <= STATED_LIFT
+        at10 = max(_own(reed, m, 10.0, a, b, span) for a in tol for b in tol)
+        need10 = max(need10, at10 / ratio)        # it opens by 10 mm once its release, ratio x pull-in, exceeds this
+        rows.append(row)
+        if verbose:
+            print(f"  {kind:10s}" + "".join(f"   pull-in {c:5.1f} A: closes at {cl:5.2f}, opens at {op:5.2f} mm"
+                                            for c, cl, op in row[1:]) + f"   (10 mm needs >= {at10 / ratio:5.1f} A)")
+    return ok, rows, need10
+
+
+def place_search():
+    """The sensing magnet's place along the reed and the lid's gap that open soonest at the weakest pull-in and still
+    close seated at the worst stack-up as firmly as the back cover does (its worst seated dPsi, as T-0178 placed it)."""
+    close_max, close_min, ratio, _ = thresholds()
+    reed = (0.0, 0.0, 0.0)
+    back_worst = 145.0                                   # A, the back cover's worst seated own field (check(), T-0178)
+    out = []
+    for gap in (0.3, 0.7, 1.1, 1.5):                     # mm reed top to magnet face; 1.5 leaves a 0.7 mm skin
+        for off in (2.5, 3.0, 3.5, 4.0, 4.5, 5.0):
+            m = magnet((off, 0.0, REED_D / 2 + gap + MAG_T / 2), (0, 0, 1))
+            seat = min(_own(reed, m, GAP_TOL, a, b) for a in (-1, 0, 1) for b in (-1, 0, 1))
+            out.append((_lift_where(reed, m, close_min * ratio, REED_SPAN, True), gap, off, seat))
+    print("lift to open at the weakest pull-in (mm), lid gap (mm), offset along the reed (mm), worst seated dPsi (A):")
+    for row in sorted(out):
+        print("  %5.1f  %4.1f  %4.1f  %6.1f %s" % (row + ("" if row[3] >= back_worst else "(below the back cover's)",)))
 
 
 def main(argv):
     quiet = "--test" in argv
-    _check_copies()
+    if "--place" in argv:
+        place_search()
+        return
     cm, cn, ratio, rel = thresholds()
     if not quiet:
         print("Thresholds (dPsi between the reed's blade ends, A):")
@@ -261,7 +342,7 @@ def main(argv):
         print(f"  close, easiest (57020 at {T_ACTIVATE[1]} mm, {ACT_BR[0]} T, 10 AT reed): {cn:6.1f}")
         print(f"  release ratio from the 59020 ({ACT_59020[1]} against {ACT_59020[0]} mm): {ratio:.3f}"
               f"  -> lowest release {rel:.1f} A (a field along the reed of {rel / (REED_SPAN * 1e-3) * MU0 * 1e3:.2f} mT)")
-        print("\nMVP wall, three columns, cap as drawn:")
+        print(f"\nMVP wall, three columns, cap as drawn ({CAP:.0f} mm), cover seated:")
     ok, _, _ = check(3, CAP, REED_SPAN, verbose=not quiet)
     if not quiet:
         reed = (BACK_REED_X, RAIL_BACK - BACK_REED_DEPTH, RAIL_ZC)
@@ -275,7 +356,7 @@ def main(argv):
                   f"{'held closed: FAILS' if d * MARGIN_OPEN > rel else 'opens'}")
         print(f"\nAnything else near a reed (a motor's stray field, the Earth's 0.05 mT) must stay under "
               f"{rel / MARGIN_OPEN / (REED_SPAN * 1e-3) * MU0 * 1e3:.2f} mT along it.")
-    cases = [(n, cap, sp) for n in (2, 3, 4) for cap in (CAP, CAP_AMENDED) for sp in (5.0, 7.0, 8.0)]
+    cases = [(n, cap, sp) for n in (2, 3, 4) for cap in CAPS for sp in (5.0, 7.0, 8.0)]
     bad = []
     for n, cap, sp in cases:
         k, _, _ = check(n, cap, sp, verbose=False)
@@ -284,10 +365,26 @@ def main(argv):
     if not quiet:
         print(f"\nSwept: 2, 3, 4 columns x cap 50 and 82 mm x blade span 5, 7, 8 mm: {len(cases) - len(bad)} of "
               f"{len(cases)} pass" + (f"; fail: {bad}" if bad else ""))
+    if not quiet:
+        print(f"\nLifting a cover (T-0275): lift from seated at which the reed closes coming down (nominal) and opens going"
+              f" up (worst over 1 mm along and across), at the lowest and the highest pull-in the model allows;"
+              f" blade span {REED_SPAN:.0f} mm:")
+    lift_ok, _, need10 = lift_check(REED_SPAN, verbose=not quiet)
+    worst_open = 0.0
+    for sp in (5.0, 7.0, 8.0):
+        k, rows, _ = lift_check(sp, verbose=False)
+        lift_ok &= k
+        worst_open = max([worst_open] + [r[1][2] for r in rows])
+    if not quiet:
+        print(f"  Every reed opens by {worst_open:.2f} mm over blade spans 5 to 8 mm, against the stated {STATED_LIFT:.1f} mm "
+              f"(ICD-02 section 6). Within 10 mm only if the pull-in is at least {need10:.1f} A (span 7).")
     if not ok or bad:
         raise SystemExit("a cover sensor would not close with its cover on, or not open with it off")
+    if not lift_ok:
+        raise SystemExit(f"a cover lifted {STATED_LIFT} mm would not open its reed at the weakest pull-in")
     if quiet:
-        print(f"cover_sensor: {len(cases) + 1} walls, every sensor closes and opens")
+        print(f"cover_sensor: {len(cases) + 1} walls, every sensor closes and opens; every reed opens by "
+              f"{worst_open:.2f} mm of lift (stated {STATED_LIFT:.1f})")
 
 
 if __name__ == "__main__":
