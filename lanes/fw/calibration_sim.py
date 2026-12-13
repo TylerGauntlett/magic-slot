@@ -175,7 +175,7 @@ def one_bin(walls: int) -> None:
         rec = S.Job(t, prior).run(pockets)
         touches.append(rec.touches - c0)
         minutes.append((t.clock_s - t0) / 60)
-    print(f"one bin again ({len(pockets)} pockets, stored r kept): {sum(touches) / walls:.0f} touches, "
+    print(f"one bin again ({len(pockets)} pockets, r measured again from them): {sum(touches) / walls:.0f} touches, "
           f"{sum(minutes) / walls:.1f} min, over {walls} walls")
 
 

@@ -274,8 +274,9 @@ T-0060's scan and T-0131's twin):
 effective radius at that height (lip, bellows give on a slope, slope angle together): for each pocket with both X
 walls, *h*ₓ less half its X span; the job takes the **median of all of them**, and leaves out the second pockets' spans
 when their median differs from the others' by more than 0.1 mm (a joint then sits inside them). It is a property of
-the head, so one number serves the wall; a per-pocket radius was worse (finding T-0131). A run that measures no pocket
-with both X walls (one bin again) keeps the stored *r*.
+the head, so one number serves the wall; a per-pocket radius was worse (finding T-0131). A run that measures no pocket with both X walls keeps the stored *r*; **one bin again does measure them, so it
+takes a new *r* from that bin's pockets alone** and writes it over the wall's (as `run(pockets)` does today; whether a
+part run should keep the wall's *r* instead is open, review of T-0260).
 
 **The job, in the order it sends commands** (pockets empty, nothing held):
 
@@ -341,7 +342,7 @@ re-reads `[computed from assumed]`.
 its stored centre → that bin is calibrated again. The service would run it after two jams or failed picks in one bin
 within 50 moves `[assumed]` and on request. **Restore**: if the firmware's variables file is lost (SD card
 re-imaged), the service re-sends the values from its record and runs verify; no full calibration. **One bin again**
-is the same job on that bin's pockets (`run(pockets)`), with the stored *r*.
+is the same job on that bin's pockets (`run(pockets)`); it measures *r* again from those pockets alone (above).
 
 How well and how long: three columns, 200 built walls a case, every input `[assumed]` (`as_built.ASSUMED`: bin shift
 ±2.5 mm, turn ±0.3°, print scale ±0.2 %, pocket print sd 0.05, lip 5.5 to 6.5, give 0 to 0.3 unequal by ±0.1, level
@@ -388,7 +389,9 @@ limit; where it finishes, the worst pocket is 0.36 mm. **This is a limit of the 
 method.** What would lift it, cheapest first: (1) B-006's measured joints, if they come in well under 0.45 (at ±0.15 the
 four-column wall stops on 3 of 24 and 2 of 24); (2) taking each rack's joint into the firmware's frame (a per-rack X
 offset, so `SET_POCKET_OFFSET` carries only the bin's own error), proposed in finding T-0260; (3) a wider
-`max_offset`, which moves `x_over` and the striker with it (above). The MVP's three columns are not limited by it.
+`max_offset`, which moves `x_over` and the striker with it (above). **The MVP's three columns are limited by it
+too, less often**: 12 and 10 of 24 stop with every joint at ±0.45 (above), so the first of these that the bench
+allows is wanted for the MVP as well.
 
 **What the head must allow** `[derived from assumed]`: during step 4 the lip sits up to 4.33 mm below the wall
 top while the rest of the slope and the land reach 4.6 mm past the lip. So at the moment the switch trips, **nothing on
