@@ -136,7 +136,10 @@ def steps(lines):
     cur = None
     for i, line in enumerate(lines, 1):
         m = STEP.match(line)
-        ends = cur and (m or (line.strip() and not FIELD.match(line)))  # a step is its heading and field lines
+        # A step is its heading and field lines; a line indented under a field (a command in its own code block,
+        # indented 8 spaces as Markdown nests a code block in a list item: STYLE.md "Words") continues it (T-0267).
+        cont = line.startswith("        ") and line.strip()
+        ends = cur and (m or (line.strip() and not FIELD.match(line) and not cont))
         if ends:
             cur["end"] = i - 1
             yield cur
@@ -148,6 +151,8 @@ def steps(lines):
             f = FIELD.match(line)
             if f:
                 cur["fields"].append((f.group(1), f.group(2)))
+            elif line.startswith("        ") and line.strip() and cur["fields"]:
+                cur.setdefault("blocks", []).append((cur["fields"][-1][0], line.strip()))
     if cur:
         cur["end"] = len(lines)
         yield cur
