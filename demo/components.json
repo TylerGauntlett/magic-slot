@@ -187,7 +187,7 @@
    ],
    "source": "demo/components.json (placed by T-0103 on judgement)",
    "replaced_by": "T-0068",
-   "note": "The bought 65 x 65 mm gantry plate, centred on the track rail. cad's envelope 'cart plate' also covers the printed bridge back to the mast (conflict 3 below).",
+   "note": "The bought 65 x 65 mm gantry plate, centred on the track rail. cad's envelope 'cart plate' is the plate alone, y 132.5 to 197.5; the printed cart bridge (P-030, cad/parts/cart_bridge.py, T-0248) grips its rear edge and carries the mast.",
    "outside": false,
    "cad": {
     "ref": "envelope:cart plate",

@@ -64,13 +64,90 @@
    ],
    "rides": "lift"
   },
+  "cart bridge, foot": {
+   "box": [
+    -69.5,
+    198.55,
+    -64.0,
+    -4.5,
+    239.0,
+    -35.195
+   ],
+   "rides": "track"
+  },
+  "cart bridge, ledge": {
+   "box": [
+    -69.5,
+    196.0,
+    -2.0,
+    -4.5,
+    198.55,
+    8.0
+   ],
+   "rides": "track"
+  },
+  "cart bridge, lug": {
+   "box": [
+    -4.5,
+    198.55,
+    -64.0,
+    9.5,
+    224.768,
+    -50.0
+   ],
+   "rides": "track"
+  },
+  "cart bridge, rib": {
+   "box": [
+    -113.8,
+    198.55,
+    -16.0,
+    -69.5,
+    205.5,
+    8.0
+   ],
+   "rides": "track"
+  },
+  "cart bridge, shelf": {
+   "box": [
+    -113.8,
+    196.35,
+    -16.0,
+    -71.5,
+    238.65,
+    -10.0
+   ],
+   "rides": "track"
+  },
+  "cart bridge, tongue": {
+   "box": [
+    -45.5,
+    177.0,
+    -20.0,
+    -28.5,
+    198.55,
+    -8.0
+   ],
+   "rides": "track"
+  },
+  "cart bridge, web": {
+   "box": [
+    -69.5,
+    198.55,
+    -64.0,
+    -4.5,
+    208.0,
+    8.0
+   ],
+   "rides": "track"
+  },
   "cart plate": {
    "box": [
     -69.5,
-    133.45,
+    132.5,
     -8.0,
     -4.5,
-    239.0,
+    197.5,
     -2.0
    ],
    "rides": "track"
@@ -83,17 +160,6 @@
     -82.65,
     227.5,
     9.0
-   ],
-   "rides": "track"
-  },
-  "drop bracket": {
-   "box": [
-    -113.8,
-    196.35,
-    -64.0,
-    -4.5,
-    239.0,
-    -8.0
    ],
    "rides": "track"
   },
@@ -233,10 +299,21 @@
    "box": [
     -4.5,
     196.0,
-    20.115,
-    -2.5,
-    224.2,
-    71.115
+    71.115,
+    27.2,
+    225.7,
+    75.615
+   ],
+   "rides": "lift"
+  },
+  "reach motor mount, flange": {
+   "box": [
+    -9.0,
+    196.0,
+    53.115,
+    -4.5,
+    209.5,
+    75.615
    ],
    "rides": "lift"
   },
@@ -667,6 +744,23 @@
    "note": "",
    "part": "bin_cap_lid"
   },
+  "cart_bridge": {
+   "box": [
+    -113.8,
+    177.0,
+    -64.0,
+    9.5,
+    239.0,
+    8.0
+   ],
+   "fidelity": "designed",
+   "kind": "printed",
+   "moves_with": [
+    "X"
+   ],
+   "note": "P-030 cart bridge: grips the bought plate's rear edge (ledge over, tongue under, two M3 flush through the plate), rises as a web 2 mm in front of the lift plate, holds the mast's lowest 28.8 mm in a socket in its foot (two M5 into the column's front slot), the lift motor under a shelf tied in by a rib, and the track motor mount's arm on a lug. Print standing on the foot's underside (z -64), web and rib up, in PETG. Supports from the build plate under two faces: the tongue (21.6 x 17 mm, 44 mm up) and the shelf (42.3 x 42.3 mm with its hole, 48 mm up). The ledge's 2.45 mm and the nut pockets' 5.7 mm roofs bridge without them.",
+   "part": "cart_bridge"
+  },
   "clip010": {
    "box": [
     33.243,
@@ -891,23 +985,6 @@
      -20.0
     ]
    ]
-  },
-  "drop_bracket": {
-   "box": [
-    -113.8,
-    196.35,
-    -64.0,
-    -4.5,
-    239.0,
-    -8.0
-   ],
-   "fidelity": "designed",
-   "kind": "printed",
-   "moves_with": [
-    "X"
-   ],
-   "note": "bracket under the cart plate holding the mast foot and the lift motor in the base trough; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
-   "part": "drop_bracket"
   },
   "follower_bearing_lower": {
    "box": [
@@ -1894,7 +1971,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "P-027, mast cap: pressed onto the column's top by two prongs in its front and rear slots; carries the roller's pin and a backstop tongue 0.2 mm in front of the rail's rear lip (O-3)",
+   "note": "P-027, mast cap: pressed onto the column's top by two prongs in its front and rear slots; carries the roller's pin and a backstop tongue 0.3 mm in front of the rail's rear lip (O-3)",
    "part": "mast_cap"
   },
   "mast_umbilical": {
@@ -2248,12 +2325,12 @@
   },
   "reach_motor_mount": {
    "box": [
-    -4.5,
+    -9.0,
     196.0,
-    20.115,
-    -2.5,
-    224.2,
-    71.115
+    53.115,
+    27.2,
+    225.7,
+    75.615
    ],
    "fidelity": "designed",
    "kind": "printed",
@@ -2261,7 +2338,7 @@
     "X",
     "Z"
    ],
-   "note": "bracket from the lift plate's side to the reach motor's body (not drawn: T-0168 finding); drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "P-029 reach motor mount: a 4.5 mm plate on the NEMA 11's face (pilot in a blind recess, four M2.5) and a flange screwed along x to the root block's side face by two M2.5 into nuts in the block. Print upside down on the plate's top face (b - 7.5), the flange standing up from it; the pilot recess opens upward, the back pair's countersinks lie on the bed and the flange's are 45 degree cones on its side: no supports. PETG (C7: printed parts at 10 MPa sustained [assumed]).",
    "part": "reach_motor_mount"
   },
   "reach_motor_shaft": {
@@ -2506,10 +2583,10 @@
   "track_cart": {
    "box": [
     -69.5,
-    133.45,
+    132.5,
     -8.0,
     -4.5,
-    239.0,
+    197.5,
     -2.0
    ],
    "fidelity": "designed",
@@ -2517,7 +2594,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "cart plate over the track rail, carrying the drop bracket and the mast; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
+   "note": "65 x 65 gantry plate over the track rail, ending at y 197.5; the cart bridge grips its rear edge; drawn as its envelope, the box the real part must stay inside [assumed sizes]",
    "part": "track_cart"
   },
   "track_motor": {
@@ -2551,7 +2628,7 @@
    "moves_with": [
     "X"
    ],
-   "note": "track motor mount (no P-number yet: T-0202): an 8 mm plate under the motor's face, four M3 from below in counterbores, and an arm to the drop bracket's cap-side face",
+   "note": "track motor mount (no P-number yet: T-0202): an 8 mm plate under the motor's face, four M3 from below in counterbores, and an arm onto the cart bridge's lug and against its cap-side face, two M3 down through it into nuts in the lug",
    "part": "track_motor_mount"
   },
   "track_motor_shaft": {
