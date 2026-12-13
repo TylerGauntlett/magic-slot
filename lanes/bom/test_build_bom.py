@@ -166,8 +166,10 @@ class OrderPage(unittest.TestCase):
         self.assertGreater(grams, 0)
         self.assertGreater(alone, share)
         by_id = {r["id"]: r for r in b.rows()}
-        whole = sum(b.D(by_id[i]["unit_price_usd"]) for i, *_ in b.ADDON_BOUGHT) + b.PLA_PER_KG
-        self.assertEqual(alone, whole, "every pack is one pack for one column")
+        import math
+        whole = sum(b.ALONE_UNIT.get(i, b.D(by_id[i]["unit_price_usd"])) * math.ceil(q / of)
+                    for i, q, of, _ in b.ADDON_BOUGHT) + b.PLA_PER_KG
+        self.assertEqual(alone, whole, "whole packs, at the single-unit price where the row's is a quantity break (T-0232)")
 
 
 if __name__ == "__main__":

@@ -40,3 +40,11 @@ The bench subset of the one order holds every bought part B-001 and B-002 name, 
 - The cover sensors (T-0232), the grey filament (T-0236), PLA and PETG by mass (after a slicer run), fewer sellers (T-0214).
 
 Created by R-20261211-0846-synth (2026-12-11).
+
+## Amendment (synthesizer R-20261211-0948-synth, 2026-12-11)
+
+From review of T-0232 (#307, merged; heat-shrink is S-080, next free `S-` ID is S-081):
+
+- [ ] The add-on kit's S-042 line prints "$19.26 of $9.629" (`ADDON_BOUGHT` in `build_bom.py`): make it read as a quantity and a price. The two spare reed sensors are also a fourth column's pair: say so, or count them.
+- [ ] S-042's US price is T-0178's read of 2026-12-10 and its stock came from a page summary of DigiKey Canada: keep it under "Re-read before ordering" and say so in the row.
+- [ ] `lanes/bom/findings/T-0232.md` uses `[derived: …]` and `[verified in repo: …]`: note the allowed forms in the lane's record so the next finding uses them.

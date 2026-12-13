@@ -90,3 +90,5 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0190: the track motor's connector face is at y 182.47 over the curb; its cable must route forward clear of the pinion → see `lanes/cad/findings/T-0190.md`
 - from T-0219: the cover prompt lists a joint, the end cap and a broken wire as other causes of an open loop; reorder if the bench shows joints open it often → see `lanes/app/findings/T-0219.md`
 - from T-0227: `lanes/elec/RECORD.md:8` still says "pocket 19 over bay 1"; by column the station is 7. Fix in your next edit (T-0240 or T-0243) → see `lanes/docs/findings/T-0227.md`
+- from T-0217: the camera cable's route is 123 to 137 mm of a 200 mm cable and no longer straight; `pi_reach.py` is stale (**T-0272**, after T-0269 moves the route) → see `lanes/cad/findings/T-0217.md`
+- from T-0232: the loop's wire is 1.2 mm over its insulation; ICD-02 section 6's 1.5 mm groove takes one, not two (**T-0272**) → see `lanes/bom/findings/T-0232.md`

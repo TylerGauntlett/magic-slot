@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261211-0948-synth, 2026-12-11).** Merged: T-0265. ICD-05 3.11 and `Machine.floor_from` state one floor rule; the level record is written as each level is sent; the calibration job's stop and fault paths are tested on the real job; a stopping check is tried twice, then waits for a person. `pytest software` 328. Review: the floor rule's reference can creep (T-0268).
+
 > **Status note (R-20261211-0846-synth, 2026-12-11).** Merged: T-0226. The service runs the wall calibration itself (`software/service/calibration.py`, a subclass of the twin's job) and checks a new or returned column after any count without being asked; a stopped check returns to idle and retries at the next count; "which column was taken" survives a restart. `pytest software` 320. Review: ICD-05 3.11 contradicts the code on which floor is kept, the level record is written late, the real job's stop and fault paths are untested (T-0265, priority 1). No headline changed. Report stays Proposed.
 
 > **Status note (R-20261211-0624-synth, 2026-12-11).** Merged: T-0219, passed. **ICD-04's ten review defects are closed and it is stated a second time as `software/app/openapi.yaml`** (24 endpoints, 11 error codes), held together by 14 tests in workflow `service`; `pytest software` is 311. The document stays Draft and is not ready to freeze: T-0226, T-0242 and the new T-0261 (decklist parsing, photo lifetime, the cover loop's row, every vocabulary in the test). Not checked yet: the file against the service.

@@ -41,3 +41,4 @@ integration tested and the plans are final (ADR-0023); nothing waits on him befo
 - **What is being built:** [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - **How the system works:** [`meta/PROTOCOL.md`](meta/PROTOCOL.md), [`meta/PHASES.md`](meta/PHASES.md), [`meta/SCHEDULE.md`](meta/SCHEDULE.md)
 - **The end product:** [`release/MANIFEST.md`](release/MANIFEST.md)
+- **How it started:** [`docs/ORIGIN-PROMPTS.md`](docs/ORIGIN-PROMPTS.md), the handful of prompts this whole project was vibe coded from

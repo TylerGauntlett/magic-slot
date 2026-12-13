@@ -568,11 +568,15 @@ def build_shell(io=False):
     body = box(0, W, -SHELL, D, 0, WALL_H)
     body += box(0, W, -SHELL, 0, WALL_H, H)                                  # front wall
     body += _lintel(io)
+    station = station_in_io() if io else None
     for j, cy in enumerate(POCKET_Y):
-        for cx in POCKET_X:
+        for i, cx in enumerate(POCKET_X):
             if io and j == 0:
                 continue
             body -= Pos(cx, cy, 0) * PS._cavity()
+            if station == (i, j):                    # position 7: no floor, and no separator lip (it stores nothing; T-0217)
+                body -= _station().station_floor_cut(cx, cy, FLOOR)
+                continue
             body += (Pos(cx, cy, 0) * PS._lip()) & box(0, W, 0, D, 0, WALL_H)
     if io:
         for cx in POCKET_X:
@@ -1027,8 +1031,9 @@ XHOME = (3.0, 6.0, 2.0, 185.5)   # tower frame: the X home pair's groove in the 
                               # 24 AWG [ADR-0019] lies in it under everything the cart sweeps, which keeps 2 mm over z -64
 XHOME_SWITCH_X = -77.5        # bin x of the X home switch in the tower base [demo/components.json "x-home-switch", T-0110]
 CAM_SLOT = (38.0, 62.0, 115.0, 118.0)   # bin x0, x1, y0, y1: the camera's flat cable through bay 1's floor, where the
-                              # straight line from the Pi's socket (64, 81.5, -28) to the camera (36, 145.5, 24.25) crosses it;
-                              # 24 x 3 mm: the 16 mm cable and beside it the light strips' two leads [assumed]
+                              # straight line from the Pi's socket (64, 81.5, -28) to the camera (36, 145.5, 24.25) crosses it
+                              # (T-0183); 24 x 3 mm: the 16 mm cable and beside it the light strips' two leads [assumed]. The cable
+                              # reaches it in a groove under the floor from its slot beside the board (T-0217)
 WIRE_NOTCH = (30.0, 40.0, 6.0)   # mm y0, y1, height of the notch at floor level through each facing side wall, in front of
                               # the trough, for the 24 V pair, the X home pair and the Pi's cord (ICD-02 section 7: 10 x 6 mm in y 20 to 60) [assumed]
 
@@ -1168,10 +1173,50 @@ def build_board_tray():
 
 def build_shell_cam():
     """Bin 1 of level 0 (bin00): a storage bin whose rear pocket in column 0 is bay 1, the camera's (ADR-0013 Amendment 1,
-    T-0088). Here it differs only by the slot for the camera's flat cable through that bay's floor; T-0217 draws the
-    station's seats in it."""
+    T-0088). It differs by the photo station's furniture in that bay (T-0217, `photo_station.bay_furniture`: strip seats,
+    camera bosses, the cable's slot beside the board and its groove under the floor) and by CAM_SLOT, where the cable and
+    the strips' leads go down into the base in front of y 128."""
     x0, x1, y0, y1 = CAM_SLOT
-    return build_shell() - box(x0, x1, y0, y1, -0.5, FLOOR + 0.5)
+    b = build_shell()
+    cx, cy = bay_1()
+    adds, cuts = _station().bay_furniture(cx, cy, groove_to_y=y0)
+    for a in adds:
+        b += a
+    for c in cuts:
+        b -= c
+    return b - box(x0, x1, y0, y1, -0.5, FLOOR + 0.5)
+
+
+def _station():
+    """cad/parts/photo_station.py: the station's seats, bosses and floorless pocket (T-0217)."""
+    import photo_station
+    return photo_station
+
+
+def station_pockets():
+    """The twin's station as ((bin column, level, pocket column, j) of position 7, the same of bay 1), where j indexes
+    POCKET_Y (0 the front row; the twin's row 0 is the rear row)."""
+    by_id = {p.pocket_id: p for p in T.default_pockets(P.ENCLOSED_ROLES)}
+    out = []
+    for k in P.STATION_POCKETS:
+        g = by_id[k]                        # bare roles: all 36 positions, the station's two included
+        out.append((g.col // NX, g.level, g.col % NX, NY - 1 - g.row))
+    return tuple(out)
+
+
+def station_in_io():
+    """(pocket column, j) of position 7 inside the input/output bin, which must hold it, in its rear row."""
+    (c, lv, i, j), _ = station_pockets()
+    _, io_col, io_level, _, _ = tray_pockets()[0]
+    assert (c, lv) == (io_col, io_level) and j == NY - 1, "position 7 is not a rear pocket of the input/output bin"
+    return (i, j)
+
+
+def bay_1():
+    """(x, y) of bay 1's centre in its bin (bin00): the pocket under position 7."""
+    _, (c, lv, i, j) = station_pockets()
+    assert (c, lv) == (0, 0), "bay 1 is not in bin00, the bin with the camera's slot"
+    return POCKET_X[i], POCKET_Y[j]
 
 
 def build_end(width, top=False, end="tower", screen=False):
@@ -1962,6 +2007,7 @@ def _checked_once():
     import tempfile
     digest = hashlib.sha256()
     for path in (Path(__file__), Path(PS.__file__), Path(P.__file__), Path(T.__file__), _HERE / "screen_frame.py", _SECTION,
+                 _HERE / "photo_station.py",
                  _HERE.parent / "bought" / "d2f.py",
                  _HERE.parent / "bought" / "touch_display2.py"):
         digest.update(path.read_bytes())
