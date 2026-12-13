@@ -25,8 +25,10 @@ Rules checked (STYLE.md marks each with a tick):
     error (T-0206);
   * a repeat line has exactly the form `Do steps 7.1 to 7.4 twice more for <what>.` (or `and`, `once more`, `<n> more
     times`) and names earlier steps;
-  * the assembly guide's table of printed pieces gives the counts the drawn wall has (demo/cad_positions.json); a
-    difference is a warning, since cad changes the wall in its own pull requests (T-0206);
+  * the assembly guide's table of printed pieces agrees with the drawn machine (demo/cad_positions.json) both ways
+    (T-0206, T-0257): a row's count differs, a row names no drawn piece, or a drawn printed piece has no row; and its
+    `**In all**` row is the sum of the rows. In draft mode these are warnings, since cad adds and removes pieces in its
+    own pull requests and may not edit this lane's guide; with --release they are errors;
   * STYLE.md contains at least one well-formed step (the worked example).
 With --release: no assumption tag (`[assumed`, `[derived from assumed`, any `[... assumed ...]`), no `OPEN` and no
 unallocated part anywhere in the three guides, and no skeleton.
@@ -75,7 +77,9 @@ REPEAT_WORD = re.compile(rf"\b[Rr]epeat(?:s|ed|ing)?\b[^.]*?\b{NUM}\b")
 # The release rule's assumption tags: the same pattern lanes/qa/release_checks.py counts (T-0206)
 ASSUMED = re.compile(r"\[[^\]\n]*\bassumed\b", re.I)
 POSITIONS = ROOT / "demo" / "cad_positions.json"
-TABLE_ROW = re.compile(r"^\| [^|]+ \| `(bin_\w+|mast_cap|beam_root|screen_frame)` \| (\d+) \|")
+TABLE_HEAD = re.compile(r"^\| Piece \| File name \| How many \|")
+TABLE_ROW = re.compile(r"^\| [^|]+ \| `(\w+)` \| (\d+) \|")
+TABLE_TOTAL = re.compile(r"^\| \*\*In all\*\* \|[^|]*\| \*\*(\d+)\*\* \|")
 REPEAT = re.compile(r"^Do steps? (\d+\.\d+[a-z]?)(?: (?:and|to) (\d+\.\d+[a-z]?))? (once more|twice more|\w+ more times) for .+\.$")
 
 
@@ -297,29 +301,61 @@ def check_text(name, text, ids, release=False):
 
 
 def drawn_counts(path=POSITIONS):
-    """Printed pieces of the drawn wall by file name, from demo/cad_positions.json; {} if it is not there.
-    The two keeper instances (`bin_keeper_top`, `bin_keeper_back`) are one printed piece, `bin_keeper`."""
+    """Printed pieces of the drawn machine by file name, from demo/cad_positions.json; {} if it is not there.
+    The two keeper instances (`bin_keeper_top`, `bin_keeper_back`) are one printed piece, `bin_keeper`. A placeholder
+    (`fidelity: placeholder`, no box: the release finger, an upgrade off the MVP) is not a piece anyone prints (T-0257)."""
     if not path.exists():
         return {}
     counts = {}
     for inst in json.loads(path.read_text())["instances"].values():
-        if inst.get("kind") != "printed":
+        if inst.get("kind") != "printed" or inst.get("fidelity") == "placeholder":
             continue
         part = re.sub(r"^bin_keeper_\w+$", "bin_keeper", inst["part"])
         counts[part] = counts.get(part, 0) + 1
     return counts
 
 
+def parts_table(text):
+    """The assembly guide's printed-pieces table: ({file name: (line, count)}, (line, stated total) or None)."""
+    rows, total, inside = {}, None, False
+    for i, line in enumerate(text.splitlines(), 1):
+        if TABLE_HEAD.match(line):
+            inside = True
+            continue
+        if inside and not line.startswith("|"):
+            break
+        if not inside:
+            continue
+        m = TABLE_ROW.match(line)
+        if m:
+            rows[m.group(1)] = (i, int(m.group(2)))
+        t = TABLE_TOTAL.match(line)
+        if t:
+            total = (i, int(t.group(1)))
+    return rows, total
+
+
 def check_parts_table(text, drawn):
-    """Warnings where a row of the assembly guide's printed-pieces table disagrees with the drawn wall (T-0206)."""
+    """Where the assembly guide's printed-pieces table and the drawn machine disagree, both ways (T-0206, T-0257)."""
     out = []
+    rows, total = parts_table(text)
+    if not rows:
+        return ["ASSEMBLY.md: no printed-pieces table ('| Piece | File name | How many |')"]
+    if total and total[1] != sum(n for _, n in rows.values()):
+        out.append(f"ASSEMBLY.md:{total[0]}: the table's 'In all' says {total[1]}; its rows add up to "
+                   f"{sum(n for _, n in rows.values())}")
     if not drawn:
         return out
-    for i, line in enumerate(text.splitlines(), 1):
-        m = TABLE_ROW.match(line)
-        if m and drawn.get(m.group(1), 0) != int(m.group(2)):
-            out.append(f"ASSEMBLY.md:{i}: the table lists {m.group(2)} × `{m.group(1)}`; "
-                       f"the drawn wall has {drawn.get(m.group(1), 0)} (demo/cad_positions.json)")
+    for name, (i, n) in rows.items():
+        if name not in drawn:
+            out.append(f"ASSEMBLY.md:{i}: the table lists `{name}`, which the drawn machine does not have "
+                       "(demo/cad_positions.json)")
+        elif drawn[name] != n:
+            out.append(f"ASSEMBLY.md:{i}: the table lists {n} × `{name}`; the drawn machine has {drawn[name]} "
+                       "(demo/cad_positions.json)")
+    for name in sorted(set(drawn) - set(rows)):
+        out.append(f"ASSEMBLY.md: the drawn machine has {drawn[name]} × `{name}` (demo/cad_positions.json), "
+                   "and the table has no row for it")
     return out
 
 
@@ -336,7 +372,8 @@ def main(argv=None):
         errors += e
         warnings += w
         if name == "ASSEMBLY.md":
-            warnings += check_parts_table(path.read_text(), drawn_counts())
+            table = check_parts_table(path.read_text(), drawn_counts())
+            (errors if release else warnings).extend(table)
         marks = ", ".join(f"{v} × {k}- not allocated" for k, v in counts.items() if v)
         print(f"{name}: {'skeleton, ' if skeleton else ''}{n} step(s){'; ' + marks if marks else ''}")
     for w in warnings:
