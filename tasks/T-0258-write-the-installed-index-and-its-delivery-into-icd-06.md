@@ -3,13 +3,13 @@ id: T-0258
 title: Write where the installed index and guide pages live, and how they arrive, into ICD-06 section 5
 lane: vision
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [docs/interfaces/ICD-06-*.md, docs/interfaces/README.md, lanes/vision/findings/T-0258.md]
-claimed_by:
+claimed_by: R-20261213-1605-worker-T-0258
 ---
 
 ## Goal

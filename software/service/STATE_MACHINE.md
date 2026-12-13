@@ -291,8 +291,12 @@ planner should also keep one storage pocket empty, so that a suspect scratch poc
    2. a **missing** card of that printing → `correction` from outside;
    3. a card of that printing the catalog has in another suspect pocket → `correction` from that pocket;
    4. otherwise a new card → `intake`, reason `found`.
+
+   This places each card for the moment and settles nothing; step 4 decides (T-0280).
 3. If a place on the holding pocket reads one high, two cards came out together: sort it out as in rule 6, using the spare.
-4. At the floor, every card the catalog still lists in the pocket gets a `correction` to outside (`missing`).
+4. At the floor, the readings are matched to the cards as a whole (below, "Matched as a whole at the floor"): cards
+   that change readings move by `rematch` corrections, and an `exact` reading settles a `name_only` card only where the
+   evidence decides it. Then every card the catalog still lists in the pocket gets a `correction` to outside (`missing`).
 5. Append `verified`, cause `reverify`. The pocket is empty and trusted.
 6. Either leave the cards where they are (the holding pocket was an empty storage pocket: one cycle per card), or
    move them back with ordinary `transfer` cycles (two cycles per card). The planner chooses.
@@ -341,10 +345,50 @@ what it finds. A `name_only` reading settles nothing and keeps one pass. Tests:
 card missing and with it checked out),
 `test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in_the_pocket` (re-verify) and
 `test_an_exact_reading_prefers_an_exact_card_over_a_name_only_card_whose_best_guess_it_is` (both best guesses agree;
-fails on the code before T-0193 too). What is left: a `name_only` card can still be settled wrongly when its wrong
-best guess is read `exact` and no exact card of that printing is catalogued (the true copy was never filed, or was
-filed `name_only` too); section 9's fourth table counts it. A database made before T-0085 gets `service_inflight.candidates`
+fails on the code before T-0193 too). A database made before T-0085 gets `service_inflight.candidates`
 added at start-up (`test_a_journal_table_from_before_t0085_gains_its_candidates_column`).
+
+**Matched as a whole at the floor (T-0280).** The two passes still left wrong settles, and silent ones: 1.15 a run at
+50 % wrong best guesses and 3.15 at 100 % in section 9's fourth table, which said nothing was settled wrongly. The
+mechanism is the card-by-card order. A `name_only` reading whose wrong best guess is an exact card in the same pocket
+takes that card (score 0, against 1 for its own card); the true copy of that printing, read `exact` next, finds no
+exact card left and its second pass settles the `name_only` card still in the pocket as the wrong printing. So in a
+re-verify `_log_found` only places each card for the moment (step 2 above), keeps the reading in `Machine.reads` and
+settles nothing; at the floor `_rematch` matches the readings again, all at once:
+
+1. **Who takes part.** Every reading that took a card from this pocket or from the missing cards, against the
+   pocket's cards when the job began plus the missing cards the job took. A reading that took a card from another
+   suspect pocket, or made a new card, keeps it.
+2. **One minimum-cost assignment** (`pickplace.assign`, the Hungarian method, standard library only; a pocket holds
+   at most 100 cards). A reading and a card must share a printing. The cost is lexicographic: an `exact` reading on a
+   card not `exact` as its printing (T-0241's second pass); then a missing card rather than one of the pocket's (the
+   rule's step order); then **the stack's order**, the squared distance between the card's place from the top when the
+   job began and the reading's place (the camera reads top first; squared, so a stray or a lost card that shifts every
+   place below it never makes a crossed match cheaper); then the score. A tie keeps the card-by-card choice.
+3. **Cards that change readings move** by `rematch` corrections (ICD-05 3.3): each pocket is rewritten from the bottom,
+   so taking a card from higher up never disturbs a place already written. A card no reading takes goes outside with
+   reason `missing`, as the floor would make it.
+4. **Settle only what the evidence decides.** An `exact` reading matched to a `name_only` card settles it only when
+   every other complete match that gives that reading another card costs at least one step of the stack's order more,
+   or is impossible (`Machine._decided`). A rank score alone never decides a settle, because wrong best guesses invert
+   it: two `name_only` cards of one name, each filed with the other's printing first, look exactly like two filed
+   right. In the pocket the stack's order tells them apart; two lost cards with the same candidates have no place to
+   compare, so neither is settled and both stay in the review queue, right by their candidates.
+5. **A re-verify that stops before its floor** (a jam, a fault, a power cut) does no floor match: the cards already
+   read stay placed card by card, `name_only` ones in the review queue, and the next re-verify of the pocket reads
+   only what is left. **The card in flight when it stopped is the exception, and it can be settled wrongly** (review
+   of T-0280): `reverify`'s `finally` clears the readings, and after `jam_cleared` or a restart from the journal that
+   card is logged through `_log_found`, card by card, as T-0241's code did. T-0291 closes it.
+
+Tests: `test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole` (the mechanism in one pocket; fails on
+T-0241's code with a wrong settle), `test_the_stacks_order_decides_between_two_name_only_cards_whose_best_guesses_are_each_others`,
+`test_an_exact_reading_settles_nothing_when_nothing_tells_two_cards_apart`,
+`test_a_reverify_stopped_before_its_floor_settles_nothing`, `test_assign_finds_the_cheapest_whole_match`, and
+`test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger`, which now also asserts no wrong
+settle on four seeds at 50 % (seed 3 fails on T-0241's code). Section 9's fourth table counts wrong settles with
+`test_pickplace.wrong_settles`: a settle whose printing is not the twin's printing of the physical card that catalog
+card was made for (`record_creation`). Intake still matches card by card (one reading at a time is all it has); no
+wrong settle came from it in the soak.
 
 ## 7. Recovery: power loss, firmware fault, service restart
 
@@ -531,14 +575,17 @@ re-verified (an audit), and any doubt that leaves is cleared again, so every car
 station's same rates. 20 seeds. "Phantom missing": rows of ICD-05's `missing` beyond the cards the twin really lost;
 "duplicates": catalogued cards beyond the physical cards that have left the feed tray. "Wrong by candidates" compares
 each storage pocket card for card, a card counting as right when the true printing is any of its `card_option`
-printings. [measured: T-0241 run R-20261213-0720, `python3 software/service/soak_report.py`, third table; the
-"before T-0193" rows from the T-0193 run with `main`'s `pickplace.py` at 9a25348]
+printings. [measured: T-0280 run R-20261213-1537, `python3 software/service/soak_report.py wrong`; the T-0241 rows from
+its run R-20261213-0720; the "before T-0193" rows from the T-0193 run with `main`'s `pickplace.py` at 9a25348]
 
 | wrong best guess (share of name_only) | cards | name_only with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | suspect after | storage pockets wrong by candidates |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 72.65 | 0.15 | 0.10 |
-| 50% | 303.65 | 75.10 | 3.30 | 3.65 | 0.30 | 5.95 | 72.85 | 0.15 | 0.10 |
-| 100% | 303.65 | 151.95 | 3.30 | 3.65 | 0.30 | 5.95 | 71.90 | 0.15 | 0.10 |
+| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
+| 50% | 303.65 | 75.10 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
+| 100% | 303.65 | 151.95 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
+| *T-0241's code:* 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 72.65 | 0.15 | 0.10 |
+| *T-0241's code:* 50% | 303.65 | 75.10 | 3.30 | 3.65 | 0.30 | 5.95 | 72.85 | 0.15 | 0.10 |
+| *T-0241's code:* 100% | 303.65 | 151.95 | 3.30 | 3.65 | 0.30 | 5.95 | 71.90 | 0.15 | 0.10 |
 | *T-0193's code:* 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 73.60 | 0.15 | 0.10 |
 | *T-0193's code:* 50% | 303.65 | 75.10 | 3.25 | 3.65 | 0.30 | 5.95 | 73.55 | 0.15 | 0.10 |
 | *T-0193's code:* 100% | 303.65 | 151.95 | 3.25 | 3.65 | 0.30 | 5.95 | 72.50 | 0.15 | 0.10 |
@@ -564,34 +611,56 @@ printings. [measured: T-0241 run R-20261213-0720, `python3 software/service/soak
   instead; the card stays in the review queue for a person, which costs a click and is never wrong. One run in 20 that
   had a duplicate with no row left behind for it now leaves that row `missing` (phantom missing 3.30 against 3.25,
   duplicates unchanged): the duplicate is no longer silent.
+- **Matching at the floor (T-0280, section 6) settles about two cards a run fewer** (70.70 against 72.65 at 0 %), the
+  same at every rate now: a re-verify that stops before its floor (about one a run in this soak, a jam or a fault)
+  settles nothing, and in about 0.4 a run nothing but the ranks tells two cards apart [measured: T-0280 run, 5 seeds at
+  0 %, counting stopped re-verifies and undecided settles]. Each is a card left in the review queue; the one card in flight at the stop can be a wrong one (section 6 item 5).
+  Every other column is unchanged to the digit.
 
-**A wrong best guess that is a printing in the wall (T-0241).** In the third table the other printing ("-other") never
-exists, so an exact copy of the wrong guess is never lost or out when the card comes back. Here it does: the two
-printings of a name are both in the wall (`soak(physical=True)`: p0 with p1, p2 with p3, ...), so a wrong best guess is
-a printing other cards really are. Same soak, 20 seeds; the wrong-guess column counts readings, not cards.
-[measured: T-0241 run R-20261213-0720, `python3 software/service/soak_report.py`, fourth table; wrong-guess rates
-[assumed]]
+**A wrong best guess that is a printing in the wall (T-0241, T-0280).** In the third table the other printing
+("-other") never exists, so an exact copy of the wrong guess is never lost or out when the card comes back. Here it
+does: the two printings of a name are both in the wall (`soak(physical=True)`: p0 with p1, p2 with p3, ...), so a
+wrong best guess is a printing other cards really are. Same soak, 20 seeds; the wrong-guess column counts readings, not
+cards. **"Wrong settles"** (T-0280, `test_pickplace.wrong_settles`): settles whose printing is not the twin's printing
+of the physical card that catalog card was made for (`record_creation` reads it when the card row is created).
+[measured: T-0280 run R-20261213-1537, `python3 software/service/soak_report.py physical`; the T-0241 rows with T-0241's
+`pickplace.py` (`main` at 1dea280) and this run's measure; wrong-guess rates [assumed]]
 
-| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | suspect after | storage pockets wrong by candidates |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 0.15 | 0.10 |
-| 50% | 304.25 | 148.20 | 3.90 | 4.25 | 0.30 | 5.95 | 0.15 | 1.30 |
-| 100% | 304.45 | 296.95 | 4.10 | 4.45 | 0.30 | 5.95 | 0.15 | 1.85 |
+| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | wrong settles | suspect after | storage pockets wrong by candidates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 70.60 | 0.00 | 0.15 | 0.10 |
+| 50% | 304.25 | 148.20 | 3.90 | 4.25 | 0.30 | 5.95 | 70.25 | **0.00** | 0.15 | 0.15 |
+| 100% | 304.45 | 296.95 | 4.10 | 4.45 | 0.30 | 5.95 | 70.25 | **0.00** | 0.15 | 0.25 |
+| *T-0241's code:* 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 72.65 | 0.00 | 0.15 | 0.10 |
+| *T-0241's code:* 50% | 304.25 | 148.20 | 3.90 | 4.25 | 0.30 | 5.95 | 72.55 | 1.15 | 0.15 | 1.30 |
+| *T-0241's code:* 100% | 304.45 | 296.95 | 4.10 | 4.45 | 0.30 | 5.95 | 71.70 | 3.15 | 0.15 | 1.85 |
 
-- With T-0193's code the same table reads 3.25 / 3.85 / 4.05 phantom missing and the same duplicates, open checkouts
-  and wrong pockets [measured: T-0241 run, `main`'s `pickplace.py` swapped in]; per seed at 0 %, T-0193's code left
-  one duplicate with no row `missing` or checked out for it (seed 7) and now it does
-  (`test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger` checks `duplicates =
-  phantom missing + open checkouts` on four seeds at 50 %). At 0 % the exact-first pass chose an exact card over a
-  `name_only` copy in 8 of 20 runs, and changed the ledger in one (seed 7); the harmful tie needs the exact copy lost
-  or out at the moment its printing comes back, which the soak rarely makes. The tests in section 6 make it directly.
-- **What is left is a different defect, not a settle**: about 0.6 phantom missing cards, 0.6 duplicates and 1.2 wrong
-  storage pockets per run at 50 % beyond the 0 % row. A `name_only` reading in a re-verify whose wrong best guess is an
-  exact card believed in the same pocket takes that card (score 0, against 1 for its true card there); the true copy
-  of that printing, read `exact` next, then finds its card gone and becomes a new card, and the name_only reading's
-  own card goes `missing` at the floor. Nothing is settled wrongly (a `name_only` reading settles nothing), but the
-  catalog is wrong until a person resolves the review queue. Closing it needs the re-verify to match the whole
-  pocket's readings at the floor rather than one at a time (app, proposed in finding T-0241).
+- **No settle is wrong on these 20 seeds, at any rate; over seeds 0 to 39 at 50 % one is** (seed 38: 0.03 a run
+  `[reviewer's measurement, review of T-0280, with this file's own counter]`): a re-verify stopped by a jam settles
+  its card in flight card by card (section 6 item 5, T-0291). On T-0241's code 1.15 settles a run were wrong at 50 % and 3.15 at
+  100 %: silent, since a settled card leaves the review queue. (This section said "nothing is settled wrongly" until
+  T-0280; it was false, as T-0241's review measured.) The first cause was the card-by-card order (section 6, "Matched
+  as a whole at the floor"): matched as a whole by score alone it fell to 0.95 at 50 %. The rest were cases the ranks
+  cannot decide: two `name_only` partners in one pocket, each filed with the other's printing first, and two lost
+  `name_only` cards with the same candidates found together. The stack's order decides the first, nothing decides the
+  second, and a settle now waits for a decision [measured: T-0280 run, per-seed traces of seeds 0 and 4 at 50 %].
+  Settling only when every other match is impossible (before the stack's order was a cost) settled 62.90 a run at 0 %
+  and had no wrong settle in seeds 0 to 5 at 50 % [measured: T-0280 run; its 50 % row was not run to 20 seeds].
+- **Wrong storage pockets fall from 1.30 to 0.15 a run at 50 %** (1.85 to 0.25 at 100 %): the floor puts each card
+  under the reading that is it, where card by card a `name_only` reading's wrong guess put it under another's.
+- **What is left: about 0.6 duplicates and 0.6 phantom missing cards a run at 50 % beyond the 0 % row (0.8 at
+  100 %), unchanged by T-0280.** They are not settles and not wrong pockets: the catalog holds one card twice, once
+  as a new card and once `missing`, and the duplicates still equal phantom missing plus open checkouts
+  (`test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger`). All of the extra ones are
+  `exact` readings in a re-verify that matched no card in their step order and became new cards (step 4): 7 against 1
+  in 10 seeds at 50 % and 0 % [measured: T-0280 run, counting `_new_card` calls by path]. The floor match leaves a
+  reading that made a new card alone, because taking it into the match would leave the new card with no physical card,
+  and the catalog has no way yet to withdraw a card row made in error (a `remove` of it still counts as a card).
+  Closing it: let the floor match take new-card readings too, and write off a new card no reading keeps (ICD-05 3.3
+  and 3.7: a reason for it, and the ledger counting only cards not removed) (app, proposed in finding T-0280).
+- At 0 % the rows are those of the third table except the settles: no wrong guess, so nothing for the floor to move.
+  `test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger` now also asserts `settles > 0`
+  and no wrong settle on four seeds at 50 %; seed 3 fails on T-0241's code.
 
 ## 10. Limits
 

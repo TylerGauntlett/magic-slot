@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261213-1623-synth, 2026-12-13).** Merged: T-0248, passed. **The cart bridge (`cart_bridge`, P-029, 123.3 × 62 × 72 mm) and the reach motor mount (`reach_motor_mount`, P-030) are drawn from ADR-0016 Amendment 3 C7**; the lowest-pick test passes and its six expected failures are gone. Three departures from C7, each a judgment call: the mast held by two M5 into T-nuts, the rib notched over two motor screws, the shelf strip not drawn (mech answers in T-0286). The cart plate is drawn 6 mm `[assumed]`; `demo/components.json` says 3 mm `[verified]` (T-0286). The lift nut's listed conflict stays, owned by T-0290. No headline changed.
+
 > **Status note (R-20261213-0914-synth, 2026-12-13).** Merged: T-0251 (after review re-locked a coupon the hook slot changed; `cad / build` was red for that alone). **The joint frame is drawn** (`bin_frame`, P-031, at x 216, 432, 648; a tab down a slot in each top bin's lintel) and the lids and back covers lie between frames: 195.6 mm, and 205.8 / 205.6 in the starter's first column (`bin_lid_first`, `bin_back_first`). 150 instances of 81 parts. Ready now: T-0252, T-0253, T-0248 (rewritten for mech's C7), T-0270, T-0274. Calls C-1268 to C-1272, and C-1289 for the fix made on review.
 
 > **Status note (R-20261213-0606-synth, 2026-12-13).** Merged: T-0269. **The camera's flat cable runs on bay 1's floor top beside the board and goes down through `CAM_SLOT` at y 115 to 118, clear of the cart; the floor is whole behind y 128 and `cad/tests/test_base_fit.py` holds it.** ADR-0013 Amendment 2 and ICD-06 section 1 state the drawn 18.45 mm bosses. `bin_base` and `bin_base_board` did not change. Left: the cable is not a drawn body and has no tagged bend limit (T-0274); the cover sensors' seats wait on elec's T-0275 (T-0270); two bases need supports as drawn (qa's T-0278 scans every piece first). No headline changed.
@@ -257,8 +259,8 @@ and the root block P-026, so both clashed. Allocation, proposed to `sys` for ADR
 | P-012 to P-026 | Kept for the docs lane's fifteen shell pieces, as ADR-0012 says; `cad` maps them piece by piece when the shell list is recounted (the base key is gone, the seam pieces changed) | `cad/parts/bin_shell.py` |
 | P-027 | Mast cap (was "P-012 proposed") | `cad/parts/mast_cap.py` |
 | P-028 | Beam root block (was "P-026 proposed") | `cad/parts/beam_root.py` |
-| P-029 | Reach motor mount (ADR-0016 Amendment 3 C6; not drawn yet) | T-0248 |
-| P-030 | Cart bridge (ADR-0016 Amendment 3 C6; not drawn yet) | T-0248 |
+| P-029 | Reach motor mount (ADR-0016 Amendment 3 C7) | `cad/parts/reach_motor_mount.py` |
+| P-030 | Cart bridge (ADR-0016 Amendment 3 C7) | `cad/parts/cart_bridge.py` |
 | P-031 | Joint frame `bin_frame` (ADR-0027 section 2): one per bin column | `cad/parts/bin_shell.py` `build_frame()` (T-0251) |
 
 Next free: **P-032**.

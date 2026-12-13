@@ -3,13 +3,13 @@ id: T-0256
 title: Close the install script's review defects: the archive check, a re-run over a newer index, and the swap
 lane: fw
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/, .github/workflows/fw-pi-install.yml, lanes/fw/findings/T-0256.md]
-claimed_by:
+claimed_by: R-20261213-1537-worker-T-0256
 ---
 
 ## Goal
@@ -27,10 +27,10 @@ claimed_by:
 
 ## Acceptance criteria
 
-- [ ] `test-install.sh` has an archive with a symlink or `..` entry among several thousand files and the install refuses it; it fails on the old lines (show it).
-- [ ] A re-run over an index newer than the pin does what the README says, is tested, and never discards an index without a line saying where it went.
-- [ ] The swap is safe against an interruption at any point (tested by stopping between steps); a failed checksum leaves no staging files; the refusal is tested for both index files.
-- [ ] `fw-pi-install` passes twice in a row in CI; shellcheck clean. Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `test-install.sh` has an archive with a symlink or `..` entry among several thousand files and the install refuses it; it fails on the old lines (show it).
+- [x] A re-run over an index newer than the pin does what the README says, is tested, and never discards an index without a line saying where it went.
+- [x] The swap is safe against an interruption at any point (tested by stopping between steps); a failed checksum leaves no staging files; the refusal is tested for both index files.
+- [x] `fw-pi-install` passes twice in a row in CI; shellcheck clean. Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
