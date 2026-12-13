@@ -56,6 +56,15 @@ PLATE_Z0 = ARM_Z0
 # Fixings to the cart bridge (T-0248): two M3 x 16 ISO 4762 down through the arm into nuts in the bridge's lug, whose top
 # is the arm's underside (retriever_envelope.py "cart bridge, lug"). Heads stand on the arm's top: nothing is over it
 # there but the reach motor, 20.8 mm up at the lowest pick.
+# The pinion's set screw (review of #286, T-0248): the SS1-20A has one M4 set screw in its 10 mm hub [verified:
+# https://www.zoro.com/khk-usa-steel-spur-gears-ss1-20a/i/G604669976, 2026-12-13, "Number of Set Screws 1", "M4", "Hub
+# Projection 10 mm"]; its height on the hub is not stated there: 4 mm from the hub's end as KHK's catalogue gives for the
+# brass BSS1-20A [assumed]. The hub ends at z -45, so the screw is at z -49, 1 mm under the plate's underside (z -50) and
+# inside the plate's hole: a 2 mm hex key [assumed for M4] reaching it radially meets the plate. A notch in the plate's
+# underside along +y from the hole lets the key in with the set screw turned to face the plate's back edge.
+SET_SCREW_Z = -45.0 - 4.0             # z [assumed] see above
+KEY_W = 3.0                           # mm a 2 mm hex key's way, 0.5 a side [assumed]
+NOTCH = (SET_SCREW_Z - KEY_W / 2, SET_SCREW_Z + KEY_W / 2)   # z -50.5 to -47.5: the notch's floor and roof (only the roof cuts the plate)
 ARM_SCREWS = [(39.5, 205.0), (39.5, 218.0)]   # mm [assumed design value] (x, y) with the mast at 0: mid-lug in x, 13 mm apart
 
 
@@ -66,6 +75,7 @@ def mount():
     arm = B.box(ARM_X0, MOT_X[0], ARM_Y0, MOT_Y[1], ARM_Z0, FACE_Z)
     m = plate + arm
     m -= Pos(AXIS_X, AXIS_Y, PLATE_Z0 - 1) * Cylinder(HOLE_R, PLATE_T + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    m -= B.box(AXIS_X - KEY_W / 2, AXIS_X + KEY_W / 2, AXIS_Y, MOT_Y[1] + 0.01, PLATE_Z0 - 0.01, NOTCH[1])   # the set screw's key
     for at in ARM_SCREWS:
         m -= Pos(*at, PLATE_Z0 - 1) * Cylinder(M3_CLEAR / 2, PLATE_T + 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
     for sx in (-1, 1):
@@ -170,6 +180,12 @@ def check():
     assert m.distance_to(env["cart bridge, foot"]) < 1e-6 and m.distance_to(env["cart bridge, lug"]) < 1e-6, "the arm does not reach the bridge's face and lug"
     out["clearance_mm"] = clear
     out["pinion_hub_to_plate_hole_mm"] = round(HOLE_R - KHK.HUB_D / 2, 2)
+    # the set screw: a key's way along +y from the hub to the plate's back edge is open; where it bears on the shaft
+    way = B.box(AXIS_X - KEY_W / 2 + 0.01, AXIS_X + KEY_W / 2 - 0.01, AXIS_Y + KHK.HUB_D / 2, MOT_Y[1] + 5.0, NOTCH[0], NOTCH[1] - 0.01)
+    assert B._common(way, m) < eps, "a hex key cannot reach the pinion's set screw"
+    flat_top = TIP_Z + M.FLAT_L                                   # z -51: the flat runs 15 mm up from the shaft's end
+    out["set_screw_z"] = SET_SCREW_Z
+    out["set_screw_above_shaft_flat_mm"] = round(SET_SCREW_Z - flat_top, 2)   # > 0: it bears on the round, not the flat (finding T-0248)
     out["pinion_to_plate_underside_mm"] = round(PLATE_Z0 - PIN_TEETH_Z[1], 2)
     out["overhang_cap_side_mm"] = MOT_X[1]
     bb = m.bounding_box().size
