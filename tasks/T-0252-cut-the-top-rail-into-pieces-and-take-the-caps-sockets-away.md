@@ -3,7 +3,7 @@ id: T-0252
 title: Cut the top rail into 543 + 216 mm pieces on the frames' ribs and take the cap's two sockets away
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0251]
@@ -25,11 +25,11 @@ The top rail grows with the wall as the track rail does (T-0187): one 543 mm pie
 
 ## Acceptance criteria
 
-- [ ] `top_rail_pieces()` gives 543 + 216 mm pieces for two, three and four columns; the frame's rib sits in the top slot 12 mm past each seam; the cap's two sockets are gone and the checks for them rewritten and shown to fail when broken.
-- [ ] `retriever_envelope.py` and the collision sweep show the roller follower crossing every seam; the step at a seam is stated with its tag.
-- [ ] `cover_check.py` prints the lid figures on the 216 mm span and still asserts the quoted load.
-- [ ] `python3 cad/build.py`, `pytest cad/tests`, `python3 lanes/mech/cover_check.py`, `python3 demo/cad_sync.py`, the demo page tests and the collision sweep pass; no printed part over 250 mm.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `top_rail_pieces()` gives 543 + 216 mm pieces for two, three and four columns; the frame's rib sits in the top slot 12 mm past each seam; the cap's two sockets are gone and the checks for them rewritten and shown to fail when broken.
+- [x] `retriever_envelope.py` and the collision sweep show the roller follower crossing every seam; the step at a seam is stated with its tag.
+- [x] `cover_check.py` prints the lid figures on the 216 mm span and still asserts the quoted load.
+- [x] `python3 cad/build.py`, `pytest cad/tests`, `python3 lanes/mech/cover_check.py`, `python3 demo/cad_sync.py`, the demo page tests and the collision sweep pass; no printed part over 250 mm.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -45,5 +45,5 @@ T-0191 (merged) kept the cap's top-rail socket and moved it 32 mm in (`_rail_soc
 
 T-0251 (merged, #327) drew the frame's hook as a 3 mm tab in a slot through the lintel's top plate, with **zero nominal play backward** (the tab bears on the lintel's rear wall at y 14.4). Review: nothing else locates the frame in y today, but this task's rib in the top slot will, 227 mm away, and print shrink could make the two fight.
 
-- [ ] One of the two features locates the frame in y and the other has stated play; a check holds it.
+- [x] One of the two features locates the frame in y and the other has stated play; a check holds it.
 - Mind: the cap now carries only the last frame's right tab in free air and its own socket, as T-0251's finding says.
