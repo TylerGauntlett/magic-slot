@@ -130,7 +130,7 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The page is published from
-`main` by the `demo` workflow. @@DEMO@@
+`main` by the `demo` workflow. Its last run was green and published (run 49088585686 at commit d903e4d, 2026-12-13 about 09:11 UTC, after all six of this run's merges). This run could not open the page (the session's network refuses the address).
 
 **What changes on the page with this run's merges: nothing.** No drawn part moved or changed: 147 instances of
 78 parts. The cover sensor's magnets moved in the wiring document only; they appear when their seats are drawn
