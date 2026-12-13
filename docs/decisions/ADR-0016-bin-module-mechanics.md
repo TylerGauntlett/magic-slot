@@ -756,7 +756,7 @@ What it asks of `cad` (T-0248): draw the mount as one print (plate, recess, flan
 flange's nut slots and clearance holes in `beam_root.py`; the bridge as one print (ledge, tongue, web to z +8, foot,
 shelf, rib) with the track motor mount on its cap-side face; replace the "drop bracket" and "reach motor mount"
 envelopes; import the constants from `section_check.py` (`MOUNT_T`, `MOUNT_X1`, `MOUNT_Y1`, `FL_SCREW_*`, `PILOT_REC`,
-`RIB_Y`, `WEB_TOP`, `SHELF_T`, `TONGUE`, `BR_SCREWS`). Of `bom`: M2.5 × 10 countersunk ×2 and nuts ×2 for the flange;
+`RIB_Y`, `WEB_TOP`, `SHELF_T`, `BR_TONGUE`, `BR_SCREWS`). Of `bom`: M2.5 × 10 countersunk ×2 and nuts ×2 for the flange;
 M2.5 socket heads ×2 and countersunk ×2 for the motor; M3 × 12 ISO 10642 ×2 and nuts ×2 for the bridge; M3 socket heads
 ×4 for the lift motor (C6's M3 lap screws go).
 

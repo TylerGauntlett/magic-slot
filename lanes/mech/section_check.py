@@ -1591,18 +1591,18 @@ check("T-0246 mount plate: top under the sockets' ledge, top level, after the le
 # ledges begin at y 217, the tower's web). The back pair (y 221.6), under the ledge at the last column, stay countersunk,
 # in a plate grown to x 64.2 and y 225.7.
 csk25 = (M25_CSK_DK + CSK_CLEAR) / 2
-back = [h for h in mount_holes if h[1] > mot_yc]
-front = [h for h in mount_holes if h[1] < mot_yc]
-back_edge = min(min(MOUNT_Y1 - y, MOUNT_X1 - x, x - MOUNT_LAP[1]) for x, y in back) - csk25
+m_back = [h for h in mount_holes if h[1] > mot_yc]
+m_front = [h for h in mount_holes if h[1] < mot_yc]
+back_edge = min(min(MOUNT_Y1 - y, MOUNT_X1 - x, x - MOUNT_LAP[1]) for x, y in m_back) - csk25
 check("T-0246 face screws, back pair, countersunk (ISO 7046 M2.5): rim to the plate's edge (mm)", back_edge, EDGE_HEAD, back_edge >= EDGE_HEAD - 1e-9,
       f"T-0203's plate (to x {mot_x0 + R11_SQ:.1f}, y {mot_yc + R11_SQ / 2:.1f}) left {min(mot_x0 + R11_SQ - 60.1, mot_yc + R11_SQ / 2 - 221.6) - csk25:.2f}: it broke out")
-front_edge = min(y - 196.0 for _, y in front) - csk25
+front_edge = min(y - 196.0 for _, y in m_front) - csk25
 check("T-0246 face screws, front pair, if countersunk: rim to the plate's front edge (mm)", front_edge, EDGE_HEAD, front_edge < EDGE_HEAD,
       "does NOT hold (y 196 cannot move: 2 mm behind the bins): reason the front pair are socket heads")
-front_head = min(y - 196.0 for _, y in front) - M25_SHCS_DK / 2
+front_head = min(y - 196.0 for _, y in m_front) - M25_SHCS_DK / 2
 check("T-0246 face screws, front pair, socket heads (ISO 4762 M2.5): head inside the plate's front edge (mm)", front_head, 0.0, front_head >= 0.0)
 ledge_front_y = MAST_Y - RAIL / 2 - 2.0                             # 217: the tower socket's web, the front of either ledge
-front_ahead = ledge_front_y - max(y for _, y in front) - M25_SHCS_DK / 2
+front_ahead = ledge_front_y - max(y for _, y in m_front) - M25_SHCS_DK / 2
 check("T-0246 face screws, front pair, socket heads: in front of the sockets' ledges (mm, y)", front_ahead, GAP, front_ahead >= GAP)
 fl_edge = min(FL_SCREW_Y[0] - MOUNT_LAP[2], MOUNT_LAP[3] - FL_SCREW_Y[1], FL_SCREW_Z - FLANGE_Z0) - csk25
 check("T-0246 flange screws, countersunk (ISO 7046 M2.5): rim to the flange's edge (mm)", fl_edge, EDGE_HEAD, fl_edge >= EDGE_HEAD - 1e-9)
@@ -1661,11 +1661,11 @@ check("T-0246 lift motor beside the foot (mm, x)", BRIDGE_X[0] - (LM_AXIS[0] + M
 # into nuts in the tongue: holes Tyler drills and countersinks through the bought plate, the printed tongue as the jig.
 CART_PLATE_Y1 = TRACK_Y + PLATE / 2                                 # 197.5 [derived from assumed: PLATE, TRACK_Y]
 LEDGE_Y0 = 196.0
-TONGUE = (8.5, 177.0, -20.0)    # mm [assumed design value] half-width, front end y, underside z
+BR_TONGUE = (8.5, 177.0, -20.0)    # mm [assumed design value] half-width, front end y, underside z
 BR_SCREWS = [(-4.0, 181.0), (4.0, 181.0)]   # mm [assumed design value] the two M3 in the bought plate
-check("T-0246 bridge tongue beside the rear track wheels (mm, x)", WHEEL_X - WHEEL_OD / 2 - TONGUE[0], GAP, WHEEL_X - WHEEL_OD / 2 - TONGUE[0] >= GAP)
-check("T-0246 bridge tongue behind the track rail (mm, y)", TONGUE[1] - (TRACK_Y + RAIL / 2), GAP, TONGUE[1] - (TRACK_Y + RAIL / 2) >= GAP - 1e-9)
-check("T-0246 bridge tongue: the nuts' slots inside it (mm)", TONGUE[0] - (BR_SCREWS[1][0] + M3_NUT_AF / 2 + 0.1), 1.0, TONGUE[0] - (BR_SCREWS[1][0] + M3_NUT_AF / 2 + 0.1) >= 1.0)
+check("T-0246 bridge tongue beside the rear track wheels (mm, x)", WHEEL_X - WHEEL_OD / 2 - BR_TONGUE[0], GAP, WHEEL_X - WHEEL_OD / 2 - BR_TONGUE[0] >= GAP)
+check("T-0246 bridge tongue behind the track rail (mm, y)", BR_TONGUE[1] - (TRACK_Y + RAIL / 2), GAP, BR_TONGUE[1] - (TRACK_Y + RAIL / 2) >= GAP - 1e-9)
+check("T-0246 bridge tongue: the nuts' slots inside it (mm)", BR_TONGUE[0] - (BR_SCREWS[1][0] + M3_NUT_AF / 2 + 0.1), 1.0, BR_TONGUE[0] - (BR_SCREWS[1][0] + M3_NUT_AF / 2 + 0.1) >= 1.0)
 check("T-0246 bridge screws: countersink rim to the bought plate's rear edge (mm)", CART_PLATE_Y1 - BR_SCREWS[0][1] - M3_CSK_DK / 2, EDGE_HEAD,
       CART_PLATE_Y1 - BR_SCREWS[0][1] - M3_CSK_DK / 2 >= EDGE_HEAD)
 foll_m = foll_hi * (sum(ROLLER_Z) / 2 - CART_PLATE_Z[1])            # the follower pushes the mast top forward: the bridge's rear lifts
@@ -1674,17 +1674,17 @@ br_cap = nut_bearing_n(M3_NUT_AF, M3_CLEAR)
 check("T-0246 bridge screws: capacity over the follower's pull, working (x)", br_cap / br_pull, 3.0, br_cap / br_pull >= 3.0,
       f"{foll_hi:.2f} N at z {sum(ROLLER_Z) / 2:.1f} lifts the bridge's rear: {br_pull:.1f} N a screw, {CART_PLATE_Y1 - BR_SCREWS[0][1]:.1f} mm from the edge")
 stall_m = stall_n * (CART_PLATE_Y1 - P.REAR_ROW_Y_BIN_MM)           # cup pushed up at the rear row: the bridge's front lifts, its rear presses down
-ledge_n = stall_m / ((CART_PLATE_Y1 + LEDGE_Y0) / 2 - TONGUE[1])
-ledge_mpa = ledge_n / ((CART_PLATE_Y1 - LEDGE_Y0) * PLATE)
-check("T-0246 bridge ledge on the plate's top at a lift stall (MPa)", ledge_mpa, PRINT_MPA, ledge_mpa <= PRINT_MPA,
+ledge_n = stall_m / ((CART_PLATE_Y1 + LEDGE_Y0) / 2 - BR_TONGUE[1])
+br_ledge_mpa = ledge_n / ((CART_PLATE_Y1 - LEDGE_Y0) * PLATE)
+check("T-0246 bridge ledge on the plate's top at a lift stall (MPa)", br_ledge_mpa, PRINT_MPA, br_ledge_mpa <= PRINT_MPA,
       f"a couple of {ledge_n:.0f} N: ledge down on the plate's last {CART_PLATE_Y1 - LEDGE_Y0} mm, tongue's front up under it; the screws carry none of it")
-tongue_mpa = ledge_n / (2 * TONGUE[0] * 3.0)
+tongue_mpa = ledge_n / (2 * BR_TONGUE[0] * 3.0)
 check("T-0246 bridge tongue's front on the plate's underside at a lift stall (MPa)", tongue_mpa, PRINT_MPA, tongue_mpa <= PRINT_MPA, "over its first 3 mm [assumed]")
 tm_stall = TM_NM / (PIN_R / 1000.0)
 tm_m = tm_stall * ((CART_PLATE_Z[0] + CART_PLATE_Z[1]) / 2 - (TM_TIP_Z + 1 + PIN_FACE / 2))
-tm_n = tm_m / (PLATE / 2 + TONGUE[0])
-check("T-0246 bridge at a track motor stall: tongue's edge on the plate (MPa)", tm_n / (3.0 * (CART_PLATE_Y1 - TONGUE[1])), PRINT_MPA,
-      tm_n / (3.0 * (CART_PLATE_Y1 - TONGUE[1])) <= PRINT_MPA,
+tm_n = tm_m / (PLATE / 2 + BR_TONGUE[0])
+check("T-0246 bridge at a track motor stall: tongue's edge on the plate (MPa)", tm_n / (3.0 * (CART_PLATE_Y1 - BR_TONGUE[1])), PRINT_MPA,
+      tm_n / (3.0 * (CART_PLATE_Y1 - BR_TONGUE[1])) <= PRINT_MPA,
       f"{tm_stall:.0f} N at the pinion, {tm_m / tm_stall:.0f} mm under the plate: a {tm_n:.0f} N couple, ledge's far end to the tongue's edge; compression only")
 
 # (f) Part 11's "without the follower" row with the foot as the mast's only clamp (z -35.2, not the track rail's top)
@@ -1702,13 +1702,13 @@ for name, value, limit, verdict, note in rows[_rows_0246:]:
 print(f"T-0246 reach motor mount: one print, plate {MOUNT_T} mm (b{R11_FACE:+.0f} to b{mount_top:+.1f}), x {MOUNT_LAP[0]} to {MOUNT_X1}, y 196.0 to {MOUNT_Y1} for x >= {MOUNT_LAP[1]} "
       f"and to {MOUNT_LAP[3]} for x < {MOUNT_LAP[1]}; flange x {MOUNT_LAP[0]} to {MOUNT_LAP[1]}, y {MOUNT_LAP[2]:.0f} to {MOUNT_LAP[3]}, b{FLANGE_Z0:+.0f} to b{mount_top:+.1f}, "
       f"on the root block's side face (not extended); pilot recess {PILOT_REC[0]} x {PILOT_REC[1]} from below, shaft hole {SHAFT_HOLE:.0f}, at ({mot_xc:.1f}, {mot_yc:.1f}); "
-      f"face screws M2.5: socket heads (ISO 4762) at {front}, countersunk (ISO 7046) at {back}; flange: 2 x M2.5 x {FL_SCREW_L:.0f} ISO 7046 along x at y {FL_SCREW_Y}, "
+      f"face screws M2.5: socket heads (ISO 4762) at {m_front}, countersunk (ISO 7046) at {m_back}; flange: 2 x M2.5 x {FL_SCREW_L:.0f} ISO 7046 along x at y {FL_SCREW_Y}, "
       f"b{FL_SCREW_Z:+.1f}, nuts in slots from the block's underside, x {NUT_POCKET_X[0]} to {NUT_POCKET_X[1]}")
 print(f"T-0246 lift motor: shelf on its face z {LM_FACE_Z:.0f} to {LM_FACE_Z + SHELF_T:.0f}, x {LM_AXIS[0] - MOTOR_SQ / 2:.1f} to {BRIDGE_X[0]}, y {LIFT_MOTOR_Y[0]:.2f} to {LIFT_MOTOR_Y[1]:.2f} "
       f"(to the web's face over y {RIB_Y[0]:.2f} to {BRIDGE_WEB_Y[1]:.1f}), hole {SHELF_HOLE} at ({LM_AXIS[0]:.2f}, {LM_AXIS[1]:.1f}), 4 x M3 socket heads on {LM_HOLE:.0f} mm; "
       f"rib y {RIB_Y[0]:.2f} to {RIB_Y[1]:.1f}, z {LM_FACE_Z:.0f} to {WEB_TOP:+.0f}; web raised to z {WEB_TOP:+.0f}")
-print(f"T-0246 bridge to the bought plate (ends y {CART_PLATE_Y1}): ledge over y {LEDGE_Y0} to {CART_PLATE_Y1}, z -2 up; tongue x +-{TONGUE[0]}, y {TONGUE[1]:.0f} to {CART_PLATE_Y1}, "
-      f"z {TONGUE[2]:.0f} to {CART_PLATE_Z[0]:.0f}; 2 x M3 ISO 10642 flush in the plate at {BR_SCREWS}, nuts in the tongue")
+print(f"T-0246 bridge to the bought plate (ends y {CART_PLATE_Y1}): ledge over y {LEDGE_Y0} to {CART_PLATE_Y1}, z -2 up; tongue x +-{BR_TONGUE[0]}, y {BR_TONGUE[1]:.0f} to {CART_PLATE_Y1}, "
+      f"z {BR_TONGUE[2]:.0f} to {CART_PLATE_Z[0]:.0f}; 2 x M3 ISO 10642 flush in the plate at {BR_SCREWS}, nuts in the tongue")
 
 if fails:
     sys.exit("section check FAILED: " + "; ".join(fails))
