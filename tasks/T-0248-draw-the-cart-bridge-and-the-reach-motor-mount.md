@@ -3,13 +3,13 @@ id: T-0248
 title: Draw the cart bridge and the reach motor mount from ADR-0016 Amendment 3 C7, and check the lift against the cart at the lowest pick
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0246, T-0190]
 needs: none
 outputs: [cad/parts/retriever_envelope.py, cad/parts/mast_cap.py, cad/manifest.json, cad/tests/, demo/components.json, demo/cad_positions.json, lanes/cad/findings/T-0248.md]
-claimed_by:
+claimed_by: R-20261213-1537-worker-T-0248
 ---
 
 ## Goal
