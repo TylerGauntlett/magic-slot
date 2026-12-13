@@ -3,7 +3,7 @@ id: T-0251
 title: Draw the joint frame and narrow the lids and back covers to fit between its ribs
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -27,12 +27,12 @@ Every column joint has its printed frame (`bin_frame`) and the lids and back cov
 
 ## Acceptance criteria
 
-- [ ] `bin_frame` is a listed part with a `P-` ID, one per column joint, printed flat within 250 mm; lids and back covers are drawn at their per-column widths and `cover_pairs()` still gives 16 magnet pairs inside the covers.
-- [ ] The strut's hook is decided, drawn and checked (what carries the strut's tension at the top bin's front); the last frame against the cap is decided and either drawn or handed on by name.
-- [ ] `see_through`, the cover-removal sweep and `test_a_missing_back_cover_opens_the_back` are rewritten for the new widths and fail when a cover is widened back to 216 (plant it).
-- [ ] ADR-0018 Amendment 2's slack figure is corrected and lines 220 and 251 marked; `lanes/cad/RECORD.md` shows the frame.
-- [ ] `python3 cad/build.py`, `pytest cad/tests`, `python3 lanes/mech/cover_check.py`, `python3 demo/cad_sync.py`, the demo page tests and the collision sweep pass; no printed part over 250 mm.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `bin_frame` is a listed part with a `P-` ID, one per column joint, printed flat within 250 mm; lids and back covers are drawn at their per-column widths and `cover_pairs()` still gives 16 magnet pairs inside the covers.
+- [x] The strut's hook is decided, drawn and checked (what carries the strut's tension at the top bin's front); the last frame against the cap is decided and either drawn or handed on by name.
+- [x] `see_through`, the cover-removal sweep and `test_a_missing_back_cover_opens_the_back` are rewritten for the new widths and fail when a cover is widened back to 216 (plant it).
+- [x] ADR-0018 Amendment 2's slack figure is corrected and lines 220 and 251 marked; `lanes/cad/RECORD.md` shows the frame.
+- [x] `python3 cad/build.py`, `pytest cad/tests`, `python3 lanes/mech/cover_check.py`, `python3 demo/cad_sync.py`, the demo page tests and the collision sweep pass; no printed part over 250 mm.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
