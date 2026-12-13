@@ -3,7 +3,7 @@ id: T-0253
 title: Draw the lift's stop tab under the tower lid and the lead-ins along the Z home line
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0251]
@@ -24,11 +24,11 @@ The drawing has what the lift's home relies on: a stop tab under the tower lid t
 
 ## Acceptance criteria
 
-- [ ] The tab, its arm and slots and the lid's recess are drawn; a test shows the tab cannot sit above the ceiling plane and can slide down 1.5 mm; the beam band's envelope clears it.
-- [ ] Lead-ins are drawn on every edge the Z home lever crosses at travel height, and a test walks the lever's line across the wall at two, three and four columns and fails on a step without a lead-in or a gap over 2 mm.
-- [ ] `python3 lanes/mech/section_check.py` and `lanes/mech/lift_tolerance.py` still pass against the drawn positions.
-- [ ] `python3 cad/build.py`, `pytest cad/tests`, `python3 lanes/mech/cover_check.py`, `python3 demo/cad_sync.py`, the demo page tests and the collision sweep pass; no printed part over 250 mm.
-- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] The tab, its arm and slots and the lid's recess are drawn; a test shows the tab cannot sit above the ceiling plane and can slide down 1.5 mm; the beam band's envelope clears it.
+- [x] Lead-ins are drawn on every edge the Z home lever crosses at travel height, and a test walks the lever's line across the wall at two, three and four columns and fails on a step without a lead-in or a gap over 2 mm.
+- [x] `python3 lanes/mech/section_check.py` and `lanes/mech/lift_tolerance.py` still pass against the drawn positions.
+- [x] `python3 cad/build.py`, `pytest cad/tests`, `python3 lanes/mech/cover_check.py`, `python3 demo/cad_sync.py`, the demo page tests and the collision sweep pass; no printed part over 250 mm.
+- [x] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
