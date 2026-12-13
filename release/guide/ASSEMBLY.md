@@ -10,8 +10,10 @@ This guide takes you from a pile of printed and bought parts to a closed machine
 **Directions.** *Front* is the side the trays slide out of. *Left* is the lift tower's end. *Top* is the lid. You
 stand at the front.
 
-**Space.** The finished wall is 850 mm wide, 247 mm deep and 275 mm tall; the screen's frame and the trays' lips
-stand a little proud of its front `[derived from CAD: demo/cad_positions.json, "wall" and "screen_frame"; end cap 82 mm, T-0191]`.
+**Space.** The finished wall is 850 mm wide and 275 mm tall. Leave 271 mm front to back: the bins are 247 mm
+deep, the joint frames stand 3 mm proud of their back, the trays' lips 4 mm proud of their front, and the screen's
+frame, at the lift tower, 21 mm proud of their front
+`[derived from CAD: demo/cad_positions.json, "wall", "frame0", "tray0" and "screen_frame"; end cap 82 mm, T-0191]`.
 Build it on a flat table where it can stay.
 
 ### Bench first, then print the wall
