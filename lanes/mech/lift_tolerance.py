@@ -155,7 +155,7 @@ E_LONG = 1500.0                      # MPa, PLA at half its short-term 3,000 for
 PLA_DENSITY = 1.24                   # g/cm3 [assumed] bin_shell PLA_G_CM3
 LEDGE_TOL = 0.2                      # mm a rail seat may print low [assumed] bin_shell LEDGE_TOL (B-003)
 TOP_LOAD_KG = 2.0                    # "anywhere on top, left for months" [derived from assumed: ADR-0018 Amendment 1]
-LEVER_Y = 179.85                     # mm, the lever's tip A, where it meets a lid (hinge at y 193.8, A 13.95 in front of it) [derived from verified:
+LEVER_Y = 179.85                     # mm, the lever's tip A, where it meets a lid (hinge at y 193.8, A 13.95 in front of it) [derived:
                                      # section_check.py ZH_A_Y, T-0228]; was 181, the case's front (T-0255)
 DRIVE_Y = 196.0                      # front of the reach drive's box under the corridor (retriever_envelope DRIVE)
 
