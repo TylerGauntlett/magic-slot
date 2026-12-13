@@ -3,13 +3,13 @@ id: T-0267
 title: Close what review left in the setup guide and the user manual, and write the loose-card steps and the fault entries
 lane: docs
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0207]
 needs: none
 outputs: [release/guide/SETUP.md, release/guide/USER_MANUAL.md, release/MANIFEST.md, lanes/docs/, lanes/docs/findings/T-0267.md]
-claimed_by:
+claimed_by: R-20261213-1814-worker-T-0267
 ---
 
 ## Goal
