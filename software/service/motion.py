@@ -74,9 +74,23 @@ class HomeFailed(MotionError):
         self.cause = cause
 
 
+# How long the service waits for a command's answer before calling it no answer (`LinkError`, T-0149). One figure for
+# every command [assumed 30 s, STATE_MACHINE.md section 4], except the count: `MEASURE_WALL` takes about 18, 49 and 80 s
+# at two, three and four columns and about 112 s with a switch that never trips (every window searched, then `HOME`)
+# [derived from assumed: simulation/twin/TIMES.md, movetime.measure_wall_plan, T-0249]. 150 s allows the longest with
+# more than a quarter to spare (T-0281; `test_the_count_s_timeout_allows_the_longest_measure_wall_with_a_margin`).
+COMMAND_TIMEOUT_S = 30.0          # [assumed]
+TIMEOUT_S = {"measure_wall": 150.0}   # [derived from assumed]
+
+
+def timeout_s(command: str) -> float:
+    """The service's wait for `command`'s answer, in seconds (the Moonraker client sets it per request)."""
+    return TIMEOUT_S.get(command, COMMAND_TIMEOUT_S)
+
+
 class LinkError(MotionError):
-    """The service got no answer to a motion command: its own timeout per command [assumed 30 s, STATE_MACHINE.md
-    section 4], a dropped Moonraker connection, or anything else raised that is not the firmware's reply (T-0149).
+    """The service got no answer to a motion command: its own timeout per command (`timeout_s`: 30 s, the count 150 s;
+    STATE_MACHINE.md section 4), a dropped Moonraker connection, or anything else raised that is not the firmware's reply (T-0149).
     Whether the command ran is unknown, so the state machine stops in `FAULT` (`link_lost`) and keeps the journal."""
 
     def __init__(self, command: str, cause: BaseException):

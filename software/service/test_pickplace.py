@@ -2860,6 +2860,168 @@ def test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse
     assert m.state == "IDLE"
 
 
+def sent_with(twin, names=("home", "measure_wall", "goto_pocket", "cal_touch", "release")):
+    """Log the commands in `names` as they are sent to the twin, each with its first argument (T-0281)."""
+    log = []
+    for name in names:
+        real = getattr(twin, name)
+        def call(*args, _real=real, _name=name, **kwargs):
+            log.append((_name, args[0] if args else None))
+            return _real(*args, **kwargs)
+        setattr(twin, name, call)
+    return log
+
+
+def first_of(log, name, pred=lambda arg: True):
+    return next((i for i, (c, a) in enumerate(log) if c == name and pred(a)), None)
+
+
+def test_calibrate_after_an_idle_restart_counts_before_any_touch_beyond_the_starter():
+    """Review of T-0242, point 1: `calibrate_wall` tested `wall_known` only. Four columns, counted; the firmware restarts
+    while the service sits in `IDLE`; `calibrate_wall` on the last column sent `CAL_TOUCH` beyond the starter, was refused,
+    went `WALL` -> `motion_error` -> `RECOVER` -> `IDLE` with `wall_known` still true, on every call. Now it reads
+    `_CC.wall_columns` first and counts."""
+    twin, m, w, feed = by_column(4)
+    log = sent_with(twin)
+    twin.firmware_restart()
+    assert m.state == "IDLE" and m.wall_known                     # nothing told the service
+    before = len(m.trace)
+    rec = m.calibrate_wall(wall.column_pockets(3))
+    far = lambda p: wall.beyond_starter(p)
+    assert first_of(log, "measure_wall") is not None and first_of(log, "measure_wall") < first_of(log, "cal_touch", far), log[:6]
+    assert not any(s[1] == "motion_error" for s in m.trace[before:]), m.trace[before:]
+    assert rec is not None and m.trace[-1] == ("WALL", "calibrated", "IDLE") and m.wall_known and twin.wall_columns == 4
+
+
+def test_check_columns_counts_first_before_it_calibrates_after_an_idle_restart():
+    """Review of T-0242, point 2: the up-front count in `check_columns` could be removed with every test green, since
+    `_probe` counts anyway. It matters when the check calibrates before it touches: here a pocket column beyond the
+    starter to recalibrate (column 2), after the firmware restarted unseen. Without the count the first `CAL_TOUCH` is refused."""
+    twin, m, w, feed = by_column(3)
+    log = sent_with(twin)
+    twin.firmware_restart()
+    before = len(m.trace)
+    left = m.check_columns(recalibrate=wall.column_pockets(2))
+    assert first_of(log, "measure_wall") is not None and first_of(log, "measure_wall") < first_of(log, "cal_touch"), log[:6]
+    assert not any(s[1] == "motion_error" for s in m.trace[before:]), m.trace[before:]
+    assert m.trace[before:before + 2] == [("IDLE", "count_wall", "WALL"), ("WALL", "wall_counted", "IDLE")]
+    assert left == [] and m.trace[-1] == ("WALL", "columns_checked", "IDLE") and twin.wall_columns == 3
+
+
+@pytest.mark.parametrize("told", [False, True])
+def test_a_cover_opened_and_closed_with_a_card_held_sets_it_down_counts_and_carries_it_on(told):
+    """Review of T-0242, point 3: the cover loop opens and closes while a card is carried to pocket 34. The firmware
+    forgets the count (and its position) but the pump stays on, so the card is still held. The service read the 0 as a
+    restart, sent `RELEASE` and dropped the card (`LOOSE`). Now it never releases a card the vacuum switch says is held:
+    it homes, sets the card down on a scratch pocket, counts, and moves it on to 34. `told`: the service is also told of
+    the loop (`cover_opened`, `cover_closed`), as when Klipper's button is read."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    m.intake(FAR), m.intake(FAR)
+    def hook(name):
+        if name == "carrying":
+            m.hook = lambda name: None
+            twin.open_cover()
+            if told:
+                m.cover_opened()
+            assert twin.vacuum_ok()                               # the pump is on: the card is still on the cup
+            twin.close_cover()
+            if told:
+                m.cover_closed()
+    m.hook = hook
+    log = sent_with(twin)
+    card = m._top(FAR)
+    moved = m.transfer(FAR, FAR2, job_id=5)
+    assert ("TO_DST", "count_lost_held", "TO_DST") in m.trace and ("TO_DST", "count_lost", "RECOVER") not in m.trace
+    assert not any(e[0] in ("dropped", "dropped_by_restart") for e in twin.events), twin.events[-6:]
+    park = m.scratch[0]
+    i_park, i_count = first_of(log, "goto_pocket", lambda p: p == park), first_of(log, "measure_wall")
+    assert first_of(log, "home") < i_park < i_count < first_of(log, "goto_pocket", lambda p: p == FAR2), log
+    assert moved["dst"] == FAR2 and moved["card_id"] == card and m._top(FAR2) == card and m._count(park) == 0
+    assert catalog.diff(twin, m.db) == {} and m.state == "IDLE" and m.wall_known and twin.wall_columns == 4
+    assert m.db.execute("SELECT kind, from_pocket, to_pocket FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 2",
+                        (card,)).fetchall() == [("transfer", park, FAR2), ("transfer", FAR, park)]
+
+
+def test_a_card_held_with_no_scratch_pocket_to_wait_on_goes_to_the_reject_tray():
+    """The same with both scratch pockets doubted: nowhere in the starter to wait but the reject tray. The card is placed
+    there and logged, the job stops there, and nothing is dropped."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    m.intake(FAR), m.intake(FAR)
+    for p in m.scratch:
+        m._mark(p, "jam")
+    def hook(name):
+        if name == "carrying":
+            m.hook = lambda name: None
+            twin.open_cover()
+            twin.close_cover()
+    m.hook = hook
+    card = m._top(FAR)
+    moved = m.transfer(FAR, FAR2)
+    assert moved["dst"] == m.reject and m._top(m.reject) == card and catalog.diff(twin, m.db) == {}
+    assert not any(e[0] in ("dropped", "dropped_by_restart") for e in twin.events) and m.state == "IDLE"
+
+
+def test_a_count_inside_a_cycle_is_logged_under_that_cycle_s_job():
+    """Review of T-0242, point 4: `_to_pocket` logged a count under `_job_id`, which only `check_columns` and
+    `calibrate_wall` set and nothing cleared. A check under job 7, then a transfer under job 9 during which a person adds
+    a column unseen: the column's `added` row named job 7. Now it names 9, and `_job_id` is cleared after each job."""
+    twin, m, w, feed = by_column(3, ["a", "b", "c"])
+    m.intake(FAR), m.intake(FAR)
+    m.check_columns(job_id=7)
+    assert m._job_id is None
+    real_go = m._go
+    def go(state, signal):
+        real_go(state, signal)
+        if state == "TO_SRC":
+            m._go = real_go
+            twin.home()                                           # the head parked in the well, the cup empty
+            twin.add_column()
+            twin.close_cover()
+    m._go = go
+    m.transfer(FAR, FAR2, job_id=9)
+    rows = m.db.execute("SELECT column_no, event, job_id FROM column_log WHERE column_no = 3").fetchall()
+    assert rows == [(3, "added", "9")], rows            # job ids are text (ICD-05)
+    assert m._job_id is None and twin.wall_columns == 4
+
+
+def test_a_count_inside_a_cycle_that_finds_the_source_s_column_gone_sends_no_move_there():
+    """Review of T-0242, point 5: a count made inside `_to_pocket` did not re-check that the pocket's column is still on
+    the wall, as `_wall_before_move` does. A person takes the last column off unseen while a cycle from it is starting:
+    the count finds three columns, and the service used to send `GOTO_POCKET` to a pocket of the absent column, which the
+    firmware refuses. Now nothing is sent there: `FAULT` (`wall_count`) saying which pocket, nothing in flight."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    gone = wall.column_pockets(3)[0]
+    m.intake(gone)
+    real_go = m._go
+    def go(state, signal):
+        real_go(state, signal)
+        if state == "TO_SRC":
+            m._go = real_go
+            twin.home()
+            twin.remove_column()
+            twin.close_cover()
+    m._go = go
+    log = sent_with(twin)
+    with pytest.raises(Stop) as stop:
+        m.transfer(gone, FAR2)
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "wall_count", m.trace[-4:]
+    assert first_of(log, "goto_pocket", lambda p: p == gone) is None and f"Pocket {gone}" in m.wall_error
+    assert not refusals(m) and m._inflight() is None and gone in m.unusable
+
+
+def test_the_count_s_timeout_allows_the_longest_measure_wall_with_a_margin():
+    """T-0249 / T-0281 amendment: `MEASURE_WALL` takes about 18, 49 and 80 s at two, three and four columns, and longer
+    with a dead switch searching every window and going back by `HOME`. The service's per-command timeout (30 s) would
+    call a four-column count no answer (`link_lost`); the count has its own, which allows the longest with a quarter
+    to spare. The times are the twin's (`movetime.measure_wall_plan`, `simulation/twin/TIMES.md`)."""
+    import movetime as M
+    longest = max([M.measure_wall_plan(M.WALL_SEARCH.striker(n)).wall_s for n in (2, 3, 4)]
+                  + [M.measure_wall_plan(None).wall_s])
+    assert 79 < M.measure_wall_plan(M.WALL_SEARCH.striker(4)).wall_s < 81
+    assert motion.timeout_s("measure_wall") >= 1.25 * longest, (motion.timeout_s("measure_wall"), longest)
+    assert motion.timeout_s("goto_pocket") == motion.COMMAND_TIMEOUT_S < longest
+
+
 def test_no_answer_to_the_count_read_before_a_cycle_ends_in_link_lost():
     """`_CC.wall_columns` is read through the link like `homed` (T-0235): no answer is `link_lost`, nothing moves."""
     twin, m = filed(["a", "b"])
