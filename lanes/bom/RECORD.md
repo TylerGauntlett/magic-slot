@@ -117,7 +117,7 @@ rule, which parts are alternates, and accepting many parcels for now (finding T-
 | `B-nnn` | A bench request, never a part | the task that writes the request | B-002, the pick rig |
 
 IDs are never reused or renumbered. Things you already own that are not part of the machine (a ruler, test cards)
-get no ID. S-001 to S-080 and F-001 to F-016 are allocated; the next free ones are **S-081** and **F-017** `[verified: lanes/bom/build_bom.py, 2026-12-11]`. Screws, nuts and dowel pins are `F-`; tools and consumables are `S-`. The demo draws bought parts from the
+get no ID. S-001 to S-081 and F-001 to F-016 are allocated; the next free ones are **S-082** and **F-017** `[verified: lanes/bom/build_bom.py, 2026-12-13]`. Screws, nuts and dowel pins are `F-`; tools and consumables are `S-`. The demo draws bought parts from the
 assembly manifest under these same IDs (ADR-0017).
 
 **Why:** before this, the two bench requests used four overlapping schemes and `B-` meant both a bench request and
