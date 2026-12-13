@@ -63,8 +63,10 @@ missed=()
 
 say() { printf '%s\n' "install: $*"; }
 die() { printf '%s\n' "install: FAIL: $*" >&2; exit 1; }
-# github.com reachable on 443 (bash's own /dev/tcp: works before apt has installed anything)
-online() { timeout 10 bash -c 'exec 3<> /dev/tcp/github.com/443' 2> /dev/null; }
+# HOST reachable on 443 (bash's own /dev/tcp: works before apt has installed anything). Two hosts matter: github.com
+# (Klipper, Moonraker, the index and the guide pages; release files are then served from a GitHub download host,
+# whose failure is caught by curl) and pypi.org (the Python packages). apt's mirror is whatever the Pi is set to.
+reach() { timeout 10 bash -c "exec 3<> /dev/tcp/$1/443" 2> /dev/null; }
 
 [ "$(id -u)" -ne 0 ] || die "run this as the Pi's normal user, not root (the services run as that user)"
 command -v sudo > /dev/null || die "sudo is needed"
@@ -79,20 +81,27 @@ done
 say "on $PRETTY_NAME ($(uname -m)), user $(id -un); Klipper $KLIPPER_REF, Moonraker $MOONRAKER_REF"
 case "${VERSION_CODENAME:-}" in trixie) ;; *) say "WARNING: versions.env pins Raspberry Pi OS on Debian 13 trixie; this is ${VERSION_CODENAME:-unknown}";; esac
 
-# 0. Network. A first install downloads Klipper, Moonraker, their Python packages and the index; with no network it
-# would stop half way, so it stops here instead, before changing anything. Once both are installed, a run with no
-# network still does everything that needs no download (pip is told not to look for packages).
-if online; then
-  net=1
-else
-  net=0
+# 0. Network. A first install downloads Klipper, Moonraker, their Python packages and the index; with either host
+# missing it would stop half way, so it stops here instead, before changing anything. Once both are installed, a run
+# without a host still does everything that does not need it (pip is told not to look for packages without pypi.org).
+github=0; pypi=0
+if reach github.com; then github=1; fi
+if reach pypi.org; then pypi=1; fi
+unreached="$( [ "$github" = 1 ] || printf 'github.com '; [ "$pypi" = 1 ] || printf 'pypi.org ' )"
+unreached="${unreached% }"
+if [ "$github" = 1 ] || [ "$pypi" = 1 ]; then net=1; else net=0; fi
+if [ -n "$unreached" ]; then
   if [ ! -d "$KDIR/.git" ] || [ ! -d "$MDIR/.git" ]; then
-    say "no network: github.com cannot be reached, and Klipper and Moonraker are not installed yet. Nothing was changed."
+    say "no network: ${unreached// / and } cannot be reached, and Klipper and Moonraker are not installed yet. Nothing was changed."
     say "Connect the Pi to the internet (the Wi-Fi set in Raspberry Pi Imager, or an Ethernet cable) and run $0 again."
     exit 2
   fi
-  say "WARNING: no network (github.com cannot be reached); doing only what needs no download"
-  export PIP_NO_INDEX=1
+  if [ "$net" = 0 ]; then
+    say "WARNING: no network ($unreached cannot be reached); doing only what needs no download"
+  else
+    say "WARNING: $unreached cannot be reached; doing only what does not need it"
+  fi
+  [ "$pypi" = 1 ] || export PIP_NO_INDEX=1
 fi
 
 # 1. System packages: what Klipper's host and Moonraker need to build their Python environments and run.
@@ -128,7 +137,7 @@ checkout() {  # checkout DIR URL REF COMMIT -> sets changed=1 if the tree moved
   fi
   got="$(git -C "$dir" rev-parse HEAD)"
   if [ "$got" != "$commit" ]; then
-    [ "$net" = 1 ] || die "$dir must move to $ref, which needs the network; connect the Pi and run this again (nothing after this point was changed)"
+    [ "$github" = 1 ] || die "$dir must move to $ref, which needs the network; connect the Pi and run this again (nothing after this point was changed)"
     git -C "$dir" fetch --quiet --depth 1 origin "refs/tags/$ref:refs/tags/$ref"
     git -C "$dir" checkout --quiet --force "$commit"
     changed=1
@@ -178,7 +187,7 @@ place() {  # place SRC DEST [service-to-restart]
   case "${3:-}" in klipper) restart_klipper=1;; moonraker) restart_moonraker=1;; esac
 }
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+trap 'rm -rf "$TMP"' EXIT  # step 6 widens this to the folders it builds
 place "$SRC_CFG/printer.cfg" "$DATA/config/printer.cfg" klipper
 place "$SRC_CFG/machine.cfg" "$DATA/config/machine.cfg" klipper
 
@@ -291,98 +300,220 @@ else
   done
 fi
 
-# 6. The recognition index (ICD-06 section 5; T-0212). Exactly the release INDEX_TAG, never a newer one: both files
-# must have the SHA256 pinned in versions.env, and index.json must name that index.npz and the format and hash version
-# the software reads. The index it replaces goes to $IDX/previous (one step back; the older one there is dropped).
+# 6. The recognition index (ICD-06 section 5; T-0212, T-0256). The release INDEX_TAG is the floor, never fetched newer:
+# both files must have the SHA256 pinned in versions.env, and index.json must name that index.npz and the format and
+# hash version the software reads. An installed index newer than the pin (put there by the service's "Check for an
+# update", or by hand) is kept, and the script says so; CARD_CATALOG_INDEX=pinned installs the pin over it. The index
+# it replaces goes to $IDX/previous (one step back); the older one there is removed, and the script says so.
 # Where the files come from, in order: $IDX/previous (a step back to a pin used before needs no download),
-# $INCOMING (copied in by hand), the release on GitHub.
+# $INCOMING (copied in by hand; a file taken from there is removed once installed), the release on GitHub.
+#
+# Interruption (power cut, Ctrl-C) at any point loses nothing. The new folder is built whole beside the old one
+# ($CC/.index.new: the pair, and previous/ as hard links to the pair it replaces), marked ready ($CC/.index.ready),
+# then swapped in by two renames ($IDX to $CC/.index.old, $CC/.index.new to $IDX). The next run finishes a swap that
+# was marked ready, puts $CC/.index.old back if $IDX is missing, and drops a folder that was never marked ready.
+# CARD_CATALOG_TEST_STOP_AT=<point> kills the script at that point; it exists for test-install.sh and nothing else.
+stop_at() { [ "${CARD_CATALOG_TEST_STOP_AT:-}" != "$1" ] || { say "test: stopping at $1"; kill -KILL $$; }; }
+# finish_swap WHAT DIR NEW OLD READY: settle what an interrupted run left; afterwards only DIR exists of the three.
+finish_swap() {
+  local what="$1" dir="$2" new="$3" old="$4" ready="$5"
+  if [ -f "$ready" ] && [ -d "$new" ]; then
+    if [ -d "$dir" ]; then rm -rf "$old"; mv "$dir" "$old"; fi
+    mv "$new" "$dir"
+    say "$what: finished the swap into $dir that an earlier run did not complete"
+  fi
+  rm -f "$ready"; rm -rf "$new"
+  if [ -d "$old" ]; then
+    if [ -d "$dir" ]; then rm -rf "$old"; else mv "$old" "$dir"; say "$what: put $dir back from $old, where an earlier run left it"; fi
+  fi
+}
+# swap_in WHAT DIR NEW OLD READY: NEW is complete; make it DIR.
+swap_in() {
+  local what="$1" dir="$2" new="$3" old="$4" ready="$5"
+  sync
+  : > "$ready"
+  stop_at "$what-ready"
+  rm -rf "$old"
+  [ ! -d "$dir" ] || mv "$dir" "$old"
+  stop_at "$what-old-moved"
+  mv "$new" "$dir"
+  stop_at "$what-new-in"
+  rm -f "$ready"; rm -rf "$old"
+}
+# Folders being built are removed on any exit before they are marked ready (a refused checksum leaves nothing behind).
+building=()
+cleanup() {
+  local d
+  rm -rf "$TMP"
+  for d in "${building[@]}"; do [ -f "${d%.new}.ready" ] || rm -rf "$d"; done
+}
+trap cleanup EXIT
 sha() { sha256sum "$1" | cut -d' ' -f1; }
+declare -A INCOMING_SHA=()  # each file in $INCOMING hashed at most once a run
+taken=()                    # files from $INCOMING used by the step in hand, removed once it is installed
 # fetch_pinned NAME URL SHA256 DEST: put the file whose SHA256 is SHA256 at DEST, from $INCOMING or URL. Returns 1 if
 # neither has it (no network, or nothing matching copied in); dies on a download whose checksum is wrong.
 fetch_pinned() {
-  local name="$1" url="$2" want="$3" dest="$4" f
+  local name="$1" url="$2" want="$3" dest="$4" f got
   for f in "$INCOMING"/*; do
-    if [ -f "$f" ] && [ "$(sha "$f")" = "$want" ]; then cp "$f" "$dest"; say "$name: taken from $f"; got_from+=("$INCOMING"); return 0; fi
+    [ -f "$f" ] || continue
+    [ -n "${INCOMING_SHA["$f"]:-}" ] || INCOMING_SHA["$f"]="$(sha "$f")"
+    if [ "${INCOMING_SHA["$f"]}" = "$want" ]; then cp "$f" "$dest"; say "$name: taken from $f"; got_from+=("$INCOMING"); taken+=("$f"); return 0; fi
   done
-  [ "$net" = 1 ] || return 1
-  if ! curl -fsSL --retry 3 --connect-timeout 15 --max-time 600 -o "$dest" "$url"; then
-    say "WARNING: $name: could not download $url"; return 1
+  [ "$github" = 1 ] || return 1
+  if ! curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --connect-timeout 15 --max-time 600 -o "$dest" "$url"; then
+    rm -f "$dest"; say "WARNING: $name: could not download $url"; return 1
   fi
-  [ "$(sha "$dest")" = "$want" ] || die "$name from $url has SHA256 $(sha "$dest"), versions.env pins $want; nothing was replaced"
+  got="$(sha "$dest")"
+  [ "$got" = "$want" ] || { rm -f "$dest"; die "$name from $url has SHA256 $got, versions.env pins $want; nothing was replaced"; }
   got_from+=("release")
 }
-mkdir -p "$IDX" "$INCOMING"
+drop_taken() {  # remove the $INCOMING files the step just installed
+  local f
+  for f in "${taken[@]}"; do [ ! -f "$f" ] || { rm -f "$f"; say "removed $f (installed)"; }; done
+  taken=()
+}
+link() { ln -f "$1" "$2" 2> /dev/null || cp -p "$1" "$2"; }
+mkdir -p "$INCOMING"
+rm -rf "$CC/.staging-index" "$CC/.staging-guide"  # left by the T-0212 script after a refused checksum
+finish_swap index "$IDX" "$CC/.index.new" "$CC/.index.old" "$CC/.index.ready"
+mkdir -p "$IDX"
 index_ok() {  # index_ok DIR: DIR holds the pinned pair
   [ -f "$1/index.npz" ] && [ -f "$1/index.json" ] && [ "$(sha "$1/index.json")" = "$INDEX_JSON_SHA256" ] &&
     [ "$(sha "$1/index.npz")" = "$INDEX_SHA256" ]
 }
+# index_about DIR: one line "STATE DATE PRINTINGS" for the pair in DIR. STATE is ok (the two files belong together and
+# are a format and hash version this software reads), none, unreadable, mismatched or format; DATE is the Default
+# Cards date it was built from (YYYYMMDD, as in the release tag), or - if it cannot be told.
+index_about() {
+  python3 - "$1" "$INDEX_FORMAT" "$INDEX_HASH_VERSION" << 'PY'
+import hashlib, json, os, re, sys
+d, fmt, hv = sys.argv[1], sys.argv[2], sys.argv[3]
+if not (os.path.isfile(d + "/index.json") or os.path.isfile(d + "/index.npz")):
+    print("none - -"); sys.exit()
+try:
+    j = json.load(open(d + "/index.json"))
+    m = re.search(r"(\d{4})-(\d\d)-(\d\d)", str(j.get("bulk_updated_at") or "")) or re.search(r"(\d{4})(\d\d)(\d\d)", str(j.get("bulk_file") or ""))
+    date = "".join(m.groups()) if m else "-"
+    printings = str(j.get("printings", "-"))
+    h = hashlib.sha256()
+    with open(d + "/index.npz", "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+except Exception:
+    print("unreadable - -"); sys.exit()
+if j.get("sha256") != h.hexdigest():
+    state = "mismatched"
+elif str(j.get("format")) != fmt or str(j.get("hash_version")) != hv:
+    state = "format"
+else:
+    state = "ok"
+print(state, date, printings)
+PY
+}
+describe() {  # describe STATE DATE PRINTINGS: the index in words
+  case "$1" in
+    ok) echo "Default Cards of $2, $3 printings";;
+    format) echo "Default Cards of $2, a format or hash version this software does not read";;
+    mismatched) echo "an index.json that does not name the index.npz beside it";;
+    *) echo "files that cannot be read as an index";;
+  esac
+}
+pin_date="${INDEX_TAG#index-}"
 if index_ok "$IDX"; then
   say "index: unchanged ($INDEX_TAG)"
 else
-  stage="$CC/.staging-index"
-  rm -rf "$stage"; mkdir -p "$stage"
-  from=""; got_from=()
-  if index_ok "$IDX/previous"; then
-    cp "$IDX/previous/index.npz" "$IDX/previous/index.json" "$stage/"; from="$IDX/previous"
-  elif fetch_pinned index.json "$RELEASES/$INDEX_TAG/index.json" "$INDEX_JSON_SHA256" "$stage/index.json" &&
-       fetch_pinned index.npz "$RELEASES/$INDEX_TAG/index.npz" "$INDEX_SHA256" "$stage/index.npz"; then
-    case " ${got_from[*]} " in
-      *" release "*"$INCOMING"*|*"$INCOMING"*" release "*) from="the release on GitHub and $INCOMING";;
-      *" release "*) from="the release on GitHub";;
-      *) from="$INCOMING";;
-    esac
-  fi
-  if [ -z "$from" ]; then
-    rm -rf "$stage"
-    missed+=("index: $INDEX_TAG is not on this Pi$( [ ! -f "$IDX/index.npz" ] || echo "; the index already here was left in place" ). Either run this again with the network, or download index.npz and index.json from https://github.com/TylerGauntlett/magic-slot/releases/tag/$INDEX_TAG on another computer, copy both into $INCOMING/ and run this again. Until then the machine cannot identify cards.")
+  read -r cur_state cur_date cur_printings <<< "$(index_about "$IDX")"
+  if [ "$cur_state" = ok ] && [[ "$cur_date" =~ ^[0-9]{8}$ ]] && [[ "$pin_date" =~ ^[0-9]{8}$ ]] &&
+     [ "$cur_date" -gt "$pin_date" ] && [ "${CARD_CATALOG_INDEX:-}" != pinned ]; then
+    say "index: kept the one in $IDX ($(describe "$cur_state" "$cur_date" "$cur_printings")): it is newer than the pinned $INDEX_TAG, so it was put there after this script (the service's \"Check for an update\", or by hand), and nothing was replaced. To put $INDEX_TAG in its place: CARD_CATALOG_INDEX=pinned $0"
   else
-    # index.json is pinned by its own hash; these say the pin pair belongs together and to this software.
-    meta="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["sha256"], d["format"], d["hash_version"], d["printings"])' "$stage/index.json")" ||
-      die "index.json of $INDEX_TAG cannot be read"
-    read -r j_sha j_fmt j_hv printings <<< "$meta"
-    [ "$j_sha" = "$INDEX_SHA256" ] || die "index.json names index.npz $j_sha, versions.env pins $INDEX_SHA256"
-    if [ "$j_fmt" != "$INDEX_FORMAT" ] || [ "$j_hv" != "$INDEX_HASH_VERSION" ]; then
-      die "index $INDEX_TAG is format $j_fmt, hash version $j_hv; this software reads format $INDEX_FORMAT, hash version $INDEX_HASH_VERSION"
+    new="$CC/.index.new"; building+=("$new")
+    rm -rf "$new"; mkdir -p "$new"
+    from=""; got_from=()
+    if index_ok "$IDX/previous"; then
+      link "$IDX/previous/index.npz" "$new/index.npz"; link "$IDX/previous/index.json" "$new/index.json"; from="$IDX/previous"
+    elif fetch_pinned index.json "$RELEASES/$INDEX_TAG/index.json" "$INDEX_JSON_SHA256" "$new/index.json" &&
+         fetch_pinned index.npz "$RELEASES/$INDEX_TAG/index.npz" "$INDEX_SHA256" "$new/index.npz"; then
+      case " ${got_from[*]} " in
+        *" release "*"$INCOMING"*|*"$INCOMING"*" release "*) from="the release on GitHub and $INCOMING";;
+        *" release "*) from="the release on GitHub";;
+        *) from="$INCOMING";;
+      esac
     fi
-    if [ -f "$IDX/index.npz" ] || [ -f "$IDX/index.json" ]; then
-      rm -rf "$IDX/previous.new"; mkdir "$IDX/previous.new"
-      for f in index.npz index.json; do [ ! -f "$IDX/$f" ] || mv "$IDX/$f" "$IDX/previous.new/$f"; done
-      rm -rf "$IDX/previous"; mv "$IDX/previous.new" "$IDX/previous"
+    if [ -z "$from" ]; then
+      rm -rf "$new"; taken=()
+      missed+=("index: $INDEX_TAG is not on this Pi$( [ "$cur_state" = none ] || echo "; the index already here was left in place" ). Either run this again with the network, or download index.npz and index.json from https://github.com/TylerGauntlett/magic-slot/releases/tag/$INDEX_TAG on another computer, copy both into $INCOMING/ and run this again. Until then the machine cannot identify cards.")
+    else
+      # index.json is pinned by its own hash; these say the pin pair belongs together and to this software.
+      meta="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["sha256"], d["format"], d["hash_version"], d["printings"])' "$new/index.json")" ||
+        die "index.json of $INDEX_TAG cannot be read"
+      read -r j_sha j_fmt j_hv printings <<< "$meta"
+      [ "$j_sha" = "$INDEX_SHA256" ] || die "index.json names index.npz $j_sha, versions.env pins $INDEX_SHA256"
+      if [ "$j_fmt" != "$INDEX_FORMAT" ] || [ "$j_hv" != "$INDEX_HASH_VERSION" ]; then
+        die "index $INDEX_TAG is format $j_fmt, hash version $j_hv; this software reads format $INDEX_FORMAT, hash version $INDEX_HASH_VERSION"
+      fi
+      chmod 0644 "$new/index.npz" "$new/index.json"
+      # What is going where: the current pair to previous/, the older one in previous/ removed unless it is the pin.
+      gone=""
+      if [ "$cur_state" != none ]; then
+        mkdir "$new/previous"
+        for f in index.npz index.json; do [ ! -f "$IDX/$f" ] || link "$IDX/$f" "$new/previous/$f"; done
+        gone="; the one it replaced ($(describe "$cur_state" "$cur_date" "$cur_printings")) is in $IDX/previous"
+      fi
+      if [ "$from" != "$IDX/previous" ]; then
+        read -r prev_state prev_date prev_printings <<< "$(index_about "$IDX/previous")"
+        [ "$prev_state" = none ] || gone="$gone; the older one that was in $IDX/previous ($(describe "$prev_state" "$prev_date" "$prev_printings")) was removed"
+      fi
+      # Anything else in $IDX (none is written by this script) goes along unchanged.
+      for e in "$IDX"/* "$IDX"/.[!.]*; do
+        case "${e##*/}" in index.npz|index.json|previous|'*'|'.[!.]*') ;; *) cp -al "$e" "$new/" 2> /dev/null || cp -a "$e" "$new/";; esac
+      done
+      stop_at index-built
+      swap_in index "$IDX" "$new" "$CC/.index.old" "$CC/.index.ready"
+      say "index: installed $INDEX_TAG ($printings printings) into $IDX, from $from$gone"
+      drop_taken
     fi
-    chmod 0644 "$stage/index.npz" "$stage/index.json"
-    mv "$stage/index.json" "$IDX/index.json"; mv "$stage/index.npz" "$IDX/index.npz"
-    rm -rf "$stage"
-    say "index: installed $INDEX_TAG ($printings printings) into $IDX, from $from$( [ ! -d "$IDX/previous" ] || echo "; the one it replaced is in $IDX/previous" )"
   fi
 fi
 
 # 7. The guide pages (lanes/docs/RECORD.md decision 4; T-0212). One archive, GUIDE_ASSET of the release GUIDE_TAG,
 # whose top level holds index.html; unpacked whole into $GUIDE, which the service serves for its help link. The
-# archive's tag and checksum are written to $GUIDE/.release so a second run can tell it is unchanged.
+# archive's tag and checksum are written to $GUIDE/.release so a second run can tell it is unchanged. The pages are
+# swapped in the same way as the index ($CC/.guide.new, .guide.ready, .guide.old); the pages replaced are not kept.
+finish_swap "guide pages" "$GUIDE" "$CC/.guide.new" "$CC/.guide.old" "$CC/.guide.ready"
 if [ -z "${GUIDE_TAG:-}" ]; then
   say "guide pages: none published yet (versions.env sets no GUIDE_TAG); the help link has no pages to open"
 elif [ -f "$GUIDE/.release" ] && [ "$(cat "$GUIDE/.release")" = "$GUIDE_TAG $GUIDE_SHA256" ]; then
   say "guide pages: unchanged ($GUIDE_TAG)"
 else
   if [ -z "${GUIDE_SHA256:-}" ] || [ -z "${GUIDE_ASSET:-}" ]; then die "versions.env sets GUIDE_TAG but not GUIDE_ASSET and GUIDE_SHA256"; fi
-  stage="$CC/.staging-guide"
-  rm -rf "$stage"; mkdir -p "$stage/pages"
-  if fetch_pinned "$GUIDE_ASSET" "$RELEASES/$GUIDE_TAG/$GUIDE_ASSET" "$GUIDE_SHA256" "$stage/$GUIDE_ASSET"; then
+  new="$CC/.guide.new"; building+=("$new")
+  rm -rf "$new"; mkdir -p "$new"
+  archive="$TMP/$GUIDE_ASSET"; got_from=()
+  if fetch_pinned "$GUIDE_ASSET" "$RELEASES/$GUIDE_TAG/$GUIDE_ASSET" "$GUIDE_SHA256" "$archive"; then
     # Only plain relative paths: nothing absolute, no "..", no links, so the archive cannot write outside $GUIDE.
-    if tar -tzvf "$stage/$GUIDE_ASSET" | awk '{print substr($1,1,1)}' | grep -qv '^[-d]$'; then die "$GUIDE_ASSET holds something other than files and folders"; fi
-    if tar -tzf "$stage/$GUIDE_ASSET" | grep -qE '(^/|(^|/)\.\.(/|$))'; then die "$GUIDE_ASSET holds a path outside its own folder"; fi
-    tar -xzf "$stage/$GUIDE_ASSET" -C "$stage/pages" --no-same-owner --no-same-permissions
-    [ -f "$stage/pages/index.html" ] || die "$GUIDE_ASSET of $GUIDE_TAG has no index.html at its top level"
-    chmod -R u=rwX,go=rX "$stage/pages"
-    printf '%s %s\n' "$GUIDE_TAG" "$GUIDE_SHA256" > "$stage/pages/.release"
-    rm -rf "$GUIDE.old"; [ ! -d "$GUIDE" ] || mv "$GUIDE" "$GUIDE.old"
-    mv "$stage/pages" "$GUIDE"; rm -rf "$GUIDE.old" "$stage"
+    # Each listing is written to a file first and read whole: a pipe into "grep -q" would stop reading at the first
+    # match, tar would die of SIGPIPE, and under pipefail the "if" would read that as no match (T-0256).
+    tar -tzvf "$archive" > "$TMP/guide-types" || die "$GUIDE_ASSET cannot be read as a .tar.gz"
+    tar -tzf "$archive" > "$TMP/guide-names" 2> /dev/null || die "$GUIDE_ASSET cannot be read as a .tar.gz"
+    if awk '{print substr($1,1,1)}' "$TMP/guide-types" | grep -v '^[-d]$' > /dev/null; then die "$GUIDE_ASSET holds something other than files and folders"; fi
+    if grep -E '(^/|(^|/)\.\.(/|$))' "$TMP/guide-names" > /dev/null; then die "$GUIDE_ASSET holds a path outside its own folder"; fi
+    tar -xzf "$archive" -C "$new" --no-same-owner --no-same-permissions
+    [ -f "$new/index.html" ] || die "$GUIDE_ASSET of $GUIDE_TAG has no index.html at its top level"
+    chmod -R u=rwX,go=rX "$new"
+    printf '%s %s\n' "$GUIDE_TAG" "$GUIDE_SHA256" > "$new/.release"
+    swap_in "guide pages" "$GUIDE" "$new" "$CC/.guide.old" "$CC/.guide.ready"
     say "guide pages: installed $GUIDE_TAG into $GUIDE ($(find "$GUIDE" -name '*.html' | wc -l) pages)"
+    drop_taken
   else
-    rm -rf "$stage"
+    rm -rf "$new"; taken=()
     missed+=("guide pages: $GUIDE_TAG is not on this Pi. Run this again with the network, or download $GUIDE_ASSET from https://github.com/TylerGauntlett/magic-slot/releases/tag/$GUIDE_TAG, copy it into $INCOMING/ and run this again. Until then the help link has no pages to open.")
   fi
 fi
+left=()
+for f in "$INCOMING"/*; do [ ! -f "$f" ] || left+=("${f##*/}"); done
+[ "${#left[@]}" -eq 0 ] || say "$INCOMING holds ${#left[@]} file(s) this run did not use (no pinned file needed has their SHA256): ${left[*]}"
 
 say "done. Check: HOME from the app; Klipper must report $KLIPPER_REF-0-g${KLIPPER_COMMIT:0:7} on the host and the board"
 if [ "${#missed[@]}" -gt 0 ]; then
