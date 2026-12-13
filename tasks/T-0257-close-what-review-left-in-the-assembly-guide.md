@@ -3,13 +3,13 @@ id: T-0257
 title: Close what review left in the assembly guide: the soldering rule, the tray row, stale pointers and a two-way parts check
 lane: docs
 phase: F1
-status: todo
+status: review
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/guide/, lanes/docs/, lanes/docs/findings/T-0257.md]
-claimed_by:
+claimed_by: R-20261213-1557-worker-T-0257
 ---
 
 ## Goal
@@ -28,10 +28,10 @@ The assembly guide, its style page and the docs report say one thing about solde
 
 ## Acceptance criteria
 
-- [ ] `STYLE.md`, `ASSEMBLY.md` and `RECORD.md` state the same soldering rule and count, each pointing at ADR-0019.
-- [ ] The stale pointers are gone; `bin_board_tray` is in the parts table and the table's total is re-counted; chapter 10 has the normally-closed wiring and the lever connectors as steps or `OPEN` lines with their parts-list lines.
-- [ ] `check_guides.py` reports a drawn printed piece missing from the table and a table row with no drawn piece (as a warning or an error: decide, and say why); a planted missing row is caught by its self-test.
-- [ ] `python3 lanes/docs/check_guides.py`, `pytest lanes/docs` and `python3 lanes/qa/release_checks.py` pass (`[assumed]` under `release/` stays at 16 or fewer). Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] `STYLE.md`, `ASSEMBLY.md` and `RECORD.md` state the same soldering rule and count, each pointing at ADR-0019.
+- [x] The stale pointers are gone; `bin_board_tray` is in the parts table and the table's total is re-counted; chapter 10 has the normally-closed wiring and the lever connectors as steps or `OPEN` lines with their parts-list lines.
+- [x] `check_guides.py` reports a drawn printed piece missing from the table and a table row with no drawn piece (as a warning or an error: decide, and say why); a planted missing row is caught by its self-test.
+- [x] `python3 lanes/docs/check_guides.py`, `pytest lanes/docs` and `python3 lanes/qa/release_checks.py` pass (`[assumed]` under `release/` stays at 16 or fewer). Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -45,18 +45,18 @@ Created by R-20261210-2348-synth (2026-12-11).
 
 ## Amendment (synthesizer R-20261211-0948-synth, 2026-12-11)
 
-- [ ] `release/guide/ASSEMBLY.md` line 15 still says the drawing is a 50 mm cap and 818 mm: T-0191 (merged) draws the 82 mm cap and 850 mm.
+- [x] `release/guide/ASSEMBLY.md` line 15 still says the drawing is a 50 mm cap and 818 mm: T-0191 (merged) draws the 82 mm cap and 850 mm.
 
 ## Amendment (synthesizer R-20261213-0606-synth, 2026-12-13)
 
 From review of T-0273 (#314, merged):
 
-- [ ] `release/guide/ASSEMBLY.md` calls the joint's release hole "low"; it is at z 37 of 71.6 mm, about mid-height (`cad/parts/bin_shell.py`): say where it is.
-- [ ] S-023 is cut by hand too (B-006 lines 77-78, 234-241): it belongs with the cutting steps above.
+- [x] `release/guide/ASSEMBLY.md` calls the joint's release hole "low"; it is at z 37 of 71.6 mm, about mid-height (`cad/parts/bin_shell.py`): say where it is.
+- [x] S-023 is cut by hand too (B-006 lines 77-78, 234-241): it belongs with the cutting steps above.
 - The guides have no home for print settings; `bin_base_board` and `bin_base_pi` need supports as drawn (`lanes/qa/overhang_scan.py`). T-0278 (qa) writes the supports table; leave an `OPEN` line that points at it.
 
 ## Amendment (synthesizer R-20261213-0755-synth, 2026-12-13)
 
 From T-0276 (merged, #321; `lanes/qa/findings/T-0276.md`, Impacts: docs):
 
-- [ ] `release/guide/ASSEMBLY.md` lines 94, 116 and 149 call the release hole "low" in the front wall. It is about halfway up (centre 36 mm of 71.6) and 3 to 5.5 mm from the joint face: "the small round hole in its front wall, about halfway up, beside the joint".
+- [x] `release/guide/ASSEMBLY.md` lines 94, 116 and 149 call the release hole "low" in the front wall. It is about halfway up (centre 36 mm of 71.6) and 3 to 5.5 mm from the joint face: "the small round hole in its front wall, about halfway up, beside the joint".

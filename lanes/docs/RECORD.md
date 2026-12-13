@@ -3,6 +3,14 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (T-0257, 2026-12-13).** **Decision 3 changed in place: the reader now cuts metal by hand.** Four rail
+> pieces and the mast are cut from two 1.5 m bars, the lift screw is trimmed from 200 to 182 mm, and a shim strip is
+> snipped, with a hacksaw, a mitre box, a file and tin snips (T-0205, C-1078); the assembly guide lists the cuts with
+> their lengths from cad and leaves `OPEN` how close and how square each must be. The soldering rule now reads the same
+> in `STYLE.md`, the assembly guide and this report: **about 64 joints on parts' own lugs and leads, all at the bench,
+> none inside the machine, no power join and nothing at the board or the Pi (ADR-0019 section 6)**. The guide's parts
+> table lists all 73 printed pieces of the drawn machine and the checker holds it both ways.
+
 > **Status note (R-20261211-0846-synth, 2026-12-11).** Merged: T-0207 (the setup guide's board flash, card data and calibration chapters; the user manual's filing, retrieving, stuck card and card-data update) and T-0227 (pocket ids by column in every live document, held by release check 6). **The headline "the reader never cuts metal" no longer holds:** the parts list has the rails and the lift screw cut by hand (T-0205, C-1078); this report and `STYLE.md` are corrected by T-0257. Review of T-0207: a flash step with no wait and six smaller defects (T-0267). Report stays Proposed.
 
 > **Status note (R-20261210-2348-synth, 2026-12-11).** Merged: T-0206, partly met. The assembly guide follows the base joint (pins, latch, 2 mm key), the three base pieces and the bench soldering (about 64 joints, the meter check); 23 steps; the checker gained four rules and a parts-table count (50) held against the drawn wall as a warning. Decision 3's "is asked to" row: about 64 bench joints, a meter check and three feeler-set switches. No decision changed. Review left `STYLE.md:18` and line 26 of this report on the old soldering rule, stale pointers, a missing `bin_board_tray` row (T-0257); the cart bridge, motor mount and home-switch steps stay `OPEN` until drawn.
@@ -29,7 +37,8 @@ these decisions on best judgement and keep building; detail lives in ADRs and fi
 > enforces all of it and has its own tests (`python3 -m pytest lanes/docs -q`, 20). `STYLE.md` now states what the
 > reader is asked to do: **solder the switch wires (ADR-0019), drill and tap ten M2 holes (ADR-0016 Amendment 3), never
 > cut metal (C-127 closed: rails, column and screw arrive cut), never compile firmware (fw report, decision 4)**, and
-> the cold-read rule (qa report, decision 3). The assembly guide follows the shell as drawn today (prop, top segments,
+> the cold-read rule (qa report, decision 3). *(Since then: soldering is about 64 joints at the bench, ADR-0019
+> section 6 (T-0206), and the rails, mast and lift screw are cut by hand (T-0205); see the T-0257 note above.)* The assembly guide follows the shell as drawn today (prop, top segments,
 > keepers, back covers on magnets; chapter 12 became chapter 11 and its rail and lid steps are written) and opens with
 > "bench first, then print the wall" and the tools you must own. Decisions 2 and 3 below are updated in place.
 
@@ -42,8 +51,9 @@ missing, it says so and names the task that would make it.
 This lane delivers the three guides a first-time builder follows: one to assemble the machine, one to set it up and
 one to use it (decision 1). Every step has the same fields and ends in a check you can make with your eyes, hands or
 ears (decision 2), and a script fails any guide that breaks the format. The reader is a technical first-timer who
-owns the printer and common hand tools, solders about 64 joints at the bench, drills and taps ten holes, and never
-cuts metal, wires mains or compiles firmware (decision 3). The guides reach you as web pages built by CI from the
+owns the printer and common hand tools, solders about 64 joints at the bench (ADR-0019 section 6), drills and taps
+ten holes, cuts the rails, the mast and the lift screw by hand, and never wires mains or compiles firmware
+(decision 3). The guides reach you as web pages built by CI from the
 Markdown, beside the 3D demo, printable from the browser, with the user manual also on the Pi behind the app's help
 link (decision 4; not built yet).
 
@@ -113,7 +123,7 @@ and the remedy are guesses):
 > - **Way round:** Open side up, the pedestals toward the back, the wall with two holes toward the row.
 > - **Do:** From the right, slide the base along the table onto the two pins until the latch clicks.
 > - **Check:** The two front walls make one straight line with no gap at the joint, and a pull by hand does not part them.
-> - **If not:** If the latch does not click, look for strings of plastic on the pins and in their holes. To part the two bases, press a 2 mm hex key into the small hole low in the front of the right-hand base and pull. `[assumed remedy; no joint has been printed]`
+> - **If not:** If the latch does not click, look for strings of plastic on the pins and in their holes. To part the two bases, press a 2 mm hex key into the small round hole in the front of the right-hand base, halfway up beside the joint, and pull. `[assumed remedy; no joint has been printed]`
 
 | Rule | What it means for you | Tag |
 | --- | --- | --- |
@@ -157,19 +167,19 @@ has never worked with belts, gears, motors or displays (requirement R11), buildi
 | --- | --- |
 | Owns and can run | A Bambu Lab A1: can print a supplied file on it |
 | Can use | A screwdriver and a hex key; the full tool list opens the assembly guide ("Tools you must own", T-0115) |
-| Is asked to (T-0115, T-0206) | Solder about 64 joints, all at the bench before a part goes into the machine (ADR-0019 section 6, T-0194); check the power jack with a meter before the board is connected (ADR-0019 decision 8); drill and tap ten M2 holes in the steel beam (ADR-0016 Amendment 3); set three switches with feeler gauges (ADR-0016 Amendment 4) |
-| Is not asked to | Solder anything else, wire mains voltage, compile firmware (fw report, decision 4), or cut metal (rails, column and screw arrive cut to length; T-0115) |
+| Is asked to (T-0115, T-0206, T-0257) | Solder about 64 joints on parts' own lugs and leads, all at the bench before a part goes into the machine (ADR-0019 section 6, T-0194); check the power jack with a meter before the board is connected (ADR-0019 decision 8); drill and tap ten M2 holes in the steel beam (ADR-0016 Amendment 3) and the plunger's M5 ports (T-0205); set three switches with feeler gauges (ADR-0016 Amendment 4); cut four rail pieces and the mast from two bars, trim the lift screw and snip a shim strip, by hand (T-0205, C-1078) |
+| Is not asked to | Solder inside the machine, any power connection or anything at the board or the Pi (plugs and lever connectors there), wire mains voltage, compile firmware (fw report, decision 4), or cut on a machine |
 | Reads the guide | On a phone or laptop beside the parts |
 | Has | Nobody to ask: the guide is the only help |
 
-Three things under this decision are promises the guides cannot yet keep, and each belongs to another lane:
+The promises under this decision, and where each is settled:
 
 | Promise | What it rests on | Where it is settled |
 | --- | --- | --- |
 | Solder only at the bench | ADR-0019 counts about 64 joints on parts with no plug, all made before the part goes in; a part bought with leads would cut the count | ADR-0019 section 6 (T-0194) |
 | No compiling firmware | **Kept**: the board's firmware is built in CI and copied to a microSD card (T-0117) | fw report, decision 4 |
-| No cutting metal | Rails, column and screw must be bought cut to length; the register still lists hand cuts (S-023, S-020) | `bom` (proposed in finding T-0115) |
-| A complete tool list | Listed at the start of `ASSEMBLY.md` from the decisions; no tool has an `S-` ID yet, and how three pins are pressed is open | `bom`, `mech` (proposed in finding T-0115) |
+| ~~No cutting metal~~ **Broken (T-0205):** seven hand cuts | No US seller read sells these lengths cut at a read price, so the register buys two 1.5 m bars (S-023) and a 200 mm screw (S-020); the guide lists the cuts and their tools | `bom` (C-1078); how close each cut must be: `mech` (proposed in finding T-0257) |
+| A complete tool list | Listed at the start of `ASSEMBLY.md` from the decisions, now with the hacksaw, mitre box, file, tin snips and M5 tap; only the M5 tap has an `S-` ID, and how the pins are pressed is open | `bom`, `mech` (proposed in finding T-0115) |
 
 Why: R11 sets the reader. Assuming less skill costs only more words; assuming more would quietly drop the people
 the project says it is for.
@@ -298,7 +308,8 @@ The C-97 and C-102 rows were made in T-0021 and are in `human/REVIEW.md`; the la
 | C-102: remote access | No section in the setup guide | An "optional, later" heading | One heading |
 | C-102: a checker in the lane folder | `lanes/docs/check_guides.py` | Leave the format unenforced | Delete one file |
 | T-0116: how guides reach the reader | **Decided (decision 4)**: web pages built by CI from the Markdown, printed from the browser, a copy on the Pi behind the app's help link | A generated PDF per guide; or Markdown on GitHub only | A PDF is one more CI step from the same source |
-| T-0115: cutting metal | **No saw in the guide**: rails, column and screw arrive cut to length (C-127's alternative) | A hacksaw and mitre box on the tool list | Two steps and a tool row; `bom` swaps two register rows either way |
+| T-0115: cutting metal | ~~No saw in the guide~~ **Superseded (T-0205, C-1078; guide T-0257): seven hand cuts** with a hacksaw, mitre box, file and tin snips, lengths from cad | Pieces bought cut to order (no price read) | A cut list and four tool rows; `bom` swaps two register rows |
+| T-0257: the parts-table check | A drawn piece with no row, or a row with no drawn piece: a **warning** in draft, an **error** with `--release` | An error always | One line in `check_guides.py` |
 | T-0115: length of a step | **Do** at most 25 words, orientation in a new **Way round** field | Let **Do** run to 40 words | One number in the checker |
 
 ## Waiting on the physical world
