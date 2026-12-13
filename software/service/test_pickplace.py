@@ -729,6 +729,47 @@ def test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in
     assert catalog.diff(twin, m.db) == {}
 
 
+def scripted(twin, answers):
+    """The station answers from `answers` in order (each a list of printings, best first: one is `exact`, two or more
+    `name_only`), keeping the twin's own view as `last_seen` for `record_creation`. Then the oracle again, exact."""
+    real, queue = twin.visible_printing, list(answers)
+    def read():
+        seen = twin.last_seen = real()
+        ids = queue.pop(0) if queue else [seen]
+        return {"outcome": "exact" if len(ids) == 1 else "name_only", "id": ids[0],
+                "confidence": 0.9 if len(ids) == 1 else 0.5, "candidates": ids}
+    twin.visible_printing = read
+
+
+def pair_in_one_pocket():
+    """T-0280's case, in pocket A: card 2, an exact `a`, at the bottom; card 1 on top of it, truly `b`, filed `name_only`
+    with the right best guess (`b`, then `a`: `a` is `b`'s other printing, as `partner` makes them in the soak)."""
+    twin, m = setup(["b", "a"])                                   # the feed's top card is `a`
+    record_creation(twin, m)
+    scripted(twin, [["a"], ["b", "a"]])
+    c2 = m.intake(A)["card_id"]
+    c1 = m.intake(A)["card_id"]
+    assert identity(m, c2)[:2] == ("a", "exact") and identity(m, c1)[:2] == ("b", "name_only")
+    assert m.created_as == {c2: "a", c1: "b"} and twin.printings()[A] == ["a", "b"]
+    return twin, m, c1, c2
+
+
+def test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole():
+    """A re-verify of A reads card 1 (`b`) first as `name_only` with the wrong best guess, `a`, `b`: one by one that
+    reading takes card 2 (score 0 against card 1's 1), and the exact `a` read next finds no exact `a` left in the pocket
+    and settles card 1 as `a`, for good and wrongly. Matched as a whole at the floor, the exact `a` is card 2 and the
+    `name_only` reading card 1, which stays `name_only` with its right best guess (T-0280)."""
+    twin, m, c1, c2 = pair_in_one_pocket()
+    m._mark(A, "user")
+    scripted(twin, [["a", "b"], ["a"]])
+    assert m.reverify(A) == 2
+    assert wrong_settles(m) == 0
+    assert identity(m, c2)[:2] == ("a", "exact") and identity(m, c1)[:2] == ("b", "name_only")
+    assert catalog.diff(twin, m.db) == {} and option_diff(twin, m.db) == {}
+    assert m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 2
+    assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0 and m.suspect == set()
+
+
 def test_an_exact_reading_outside_a_name_only_cards_candidates_is_a_different_card():
     """Card 1 is name_only with candidates `b-promo`, `b`, `x` and is missing. An exact `c` is not card 1, though it is
     the only missing card: a new card, and card 1 stays missing and name_only (ICD-05 3.4)."""
@@ -1135,7 +1176,9 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
     `physical` (T-0241): the other candidate is a printing that is itself in the wall (`partner`: p0 with p1, p2 with p3,
     ...), not a "-other" printing that never exists. A wrong best guess is then a printing other cards really are, read
     `exact` when they come back, and an exact card of it may be lost or checked out at the same time.
-    `twin.wrong_guesses` counts the `name_only` answers whose best guess was wrong."""
+    `twin.wrong_guesses` counts the `name_only` answers whose best guess was wrong. `m.created_as` (T-0280) is the true
+    printing of the physical card each catalog card was made for, read from the twin when the card row is created;
+    `wrong_settles(m)` compares the settles against it."""
     twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
     if reader is not None:
         import random  # noqa: PLC0415
@@ -1144,6 +1187,7 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
         twin.wrong_guesses = 0
         def station():
             seen, draw = oracle(), rng.random()
+            twin.last_seen = seen                                 # ground truth for `m.created_as`, never read by the service
             if seen is None or draw < p_none:
                 return {"outcome": "none", "id": None, "candidates": []}
             if draw < p_none + p_name:
@@ -1155,6 +1199,7 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
             return {"outcome": "exact", "id": seen, "confidence": 0.9, "candidates": [seen]}
         twin.visible_printing = station
     m = Machine(twin)
+    record_creation(twin, m)
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
 
     def person():
@@ -1231,6 +1276,39 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
                     person()
         clear_doubt()                                             # what the re-reads themselves left in doubt
     return twin, m, wrong_unmarked, marked
+
+
+def record_creation(twin, m) -> None:
+    """Keep `m.created_as`: catalog card id to the true printing of the physical card it was made for (T-0280). A card row
+    is made in the cycle whose photo the station just took, so the twin's `last_seen` (set by the soak's station, else
+    read from the twin's oracle) is that card. Ground truth for the judge only."""
+    m.created_as = {}
+    real = m._new_card
+    def new_card(printing, confidence, candidates=None):
+        card_id = real(printing, confidence, candidates)
+        m.created_as[card_id] = getattr(twin, "last_seen", None)
+        return card_id
+    m._new_card = new_card
+
+
+def _settle_rows(m) -> list:
+    """Every settle (ICD-05 3.4): a `vision` row with `printing_sure` 1 written on a card whose identity until then was
+    `name_only` (the row just before it on that card has `printing_sure` 0). (card_id, printing) each."""
+    return m.db.execute(
+        "SELECT b.card_id, b.scryfall_id FROM ident_log a JOIN ident_log b ON b.card_id = a.card_id AND b.seq > a.seq "
+        "WHERE a.printing_sure = 0 AND b.printing_sure = 1 AND b.source = 'vision' "
+        "AND NOT EXISTS (SELECT 1 FROM ident_log c WHERE c.card_id = a.card_id AND c.seq > a.seq AND c.seq < b.seq)").fetchall()
+
+
+def settles(m) -> int:
+    return len(_settle_rows(m))
+
+
+def wrong_settles(m) -> int:
+    """Settles that named the wrong printing (T-0280): the printing settled is not the true printing of the physical card
+    that catalog card was made for (`m.created_as`). A settle is final, the card leaves the review queue: a wrong one is
+    silent."""
+    return sum(1 for card_id, printing in _settle_rows(m) if printing != m.created_as.get(card_id))
 
 
 def partner(printing: str) -> str:
