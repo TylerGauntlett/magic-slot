@@ -770,11 +770,12 @@ def test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole():
     assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0 and m.suspect == set()
 
 
-def test_an_exact_reading_settles_nothing_when_another_whole_match_gives_it_another_card():
+def test_the_stacks_order_decides_between_two_name_only_cards_whose_best_guesses_are_each_others():
     """Two `name_only` cards of one name in A, each filed with the other's printing as best guess: card 1 truly `a` with
-    `b` first, card 2 truly `b` with `a` first. A re-verify reads `b` as `name_only` (`b` first, right) and then `a`
-    exact. Their wrong guesses make the exact `a` look like card 2 (score 0 against 1); the other match is as complete.
-    So nothing is settled, both stay in the review queue, and every card is still right by its candidates (T-0280)."""
+    `b` first, on top; card 2 truly `b` with `a` first. A re-verify reads `a` exact, then `b` as `name_only` (right).
+    By the ranks the exact `a` is card 2 (score 0 against 1), which would settle card 2, truly `b`, as `a`. The stack
+    says the first card read is the top one, card 1, and the stack wins over the ranks (T-0280): card 1 is settled as
+    `a`, rightly."""
     twin, m = setup(["a", "b"])                                   # `b` is filed first
     record_creation(twin, m)
     scripted(twin, [["a", "b"], ["b", "a"]])
@@ -784,9 +785,33 @@ def test_an_exact_reading_settles_nothing_when_another_whole_match_gives_it_anot
     m._mark(A, "user")
     scripted(twin, [["a"], ["b", "a"]])                          # top first: `a` exact, then `b` name_only
     assert m.reverify(A) == 2
+    assert settles(m) == 1 and wrong_settles(m) == 0
+    assert identity(m, c1)[:2] == ("a", "exact") and identity(m, c2)[:2] == ("a", "name_only")
+    assert option_diff(twin, m.db) == {}
+
+
+def test_an_exact_reading_settles_nothing_when_nothing_tells_two_cards_apart():
+    """Two lost `name_only` cards with the same candidates (`b` first, then `a`): card 1 truly `a` (a wrong best guess),
+    card 2 truly `b`. Both are really in B, which a re-verify empties: it reads `a` and `b` exact. The cards have no place
+    in B to compare and the same ranks, so either match is as good: nothing is settled, both stay in the review queue,
+    and each reading's card is still right by its candidates (T-0280)."""
+    twin, m = setup(["b", "a"])                                   # `a` is filed first
+    record_creation(twin, m)
+    scripted(twin, [["b", "a"], ["b", "a"]])
+    c1 = m.intake(A)["card_id"]
+    c2 = m.intake(A)["card_id"]
+    assert m.created_as == {c1: "a", c2: "b"}
+    with m.db:                                                    # the machine lost both; they really went to B
+        m._move(c2, "correction", A, None, "dropped")
+        m._move(c1, "correction", A, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.pockets[B].stack.extend([twin.pockets[A].stack.pop(0), twin.pockets[A].stack.pop(0)])
+    m._mark(B, "user")
+    scripted(twin, [["b"], ["a"]])
+    assert m.reverify(B) == 2
     assert settles(m) == 0 and wrong_settles(m) == 0
     assert identity(m, c1)[1] == identity(m, c2)[1] == "name_only"
-    assert option_diff(twin, m.db) == {} and m.db.execute("SELECT COUNT(*) FROM review_queue").fetchone()[0] == 2
+    assert option_diff(twin, m.db) == {} and m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
 
 
 def test_a_reverify_stopped_before_its_floor_settles_nothing():

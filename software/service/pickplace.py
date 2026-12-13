@@ -1317,46 +1317,49 @@ class Machine:
         pick = assign(weights)
         moves = {r["card"]: pool[j] for r, j in zip(reads, pick)}
         if any(a != b for a, b in moves.items()):
-            stacks: dict[int, list[int]] = {}
-            for c, (p, i) in sorted(where.items(), key=lambda kv: kv[1]):
-                stacks.setdefault(p, []).append(c)
-            want = {where[old]: new for old, new in moves.items()}       # (pocket, position) -> card that belongs there
-            def at(card):
-                for p, stack in stacks.items():
-                    if card in stack:
-                        return p
-                return None
-            for pocket in sorted({p for p, _ in want}):
-                for i in sorted(i for p, i in want if p == pocket):
-                    card = want[(pocket, i)]
-                    if stacks[pocket][i] == card:
-                        continue
-                    src = at(card)
-                    if src is not None:
-                        stacks[src].remove(card)
-                    stacks[pocket].insert(i, card)
-                    self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, to_position, reason, job_id) "
-                                    "VALUES (?, ?, 'correction', ?, ?, ?, 'rematch', ?)", (now(), card, src, pocket, i, job))
-            taken = set(moves.values())
-            for c in {*moves} - taken:                            # read as some other card: it is not here
-                self._move(c, "correction", at(c), None, "missing", job)
-        for i, (r, j) in enumerate(zip(reads, pick)):           # settle only what no other whole match would give another card
-            if r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._forced(table, i, j):
+            self._reseat({where[old]: new for old, new in moves.items()}, set(moves) - set(moves.values()), job)
+        best = sum(table[i][j] for i, j in enumerate(pick))
+        for i, (r, j) in enumerate(zip(reads, pick)):           # settle only what the evidence decides (section 6)
+            if r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, i, j, best):
                 self._settle(pool[j], r["printing"], r["confidence"], None)
 
-    @staticmethod
-    def _forced(table: list[list], i: int, j: int) -> bool:
-        """True when reading `i` is card `j` in every complete match `table` allows: forbid that pair and see whether every
-        reading can still be given a card (T-0280). Two `name_only` cards of one name in one pocket, each filed with the
-        other's printing as its best guess, are told apart only by those wrong guesses: an exact reading then settles
-        neither, and both stay in the review queue."""
+    def _reseat(self, want: dict, out: set, job) -> None:
+        """Write the `rematch` corrections that put card `want[(pocket, position)]` at each of those places, every other
+        card staying where it is, and the cards in `out` outside (`missing`). Each pocket is filled from the bottom: when
+        place i is written, places below it already hold their final cards, so taking a card from higher up, or from
+        another pocket, never disturbs them (ICD-05 3.3's replay inserts at `to_position`)."""
+        stacks: dict[int, list[int]] = {}
+        for c, p in self.db.execute("SELECT card_id, pocket_id FROM placement ORDER BY pocket_id, position"):
+            stacks.setdefault(p, []).append(c)
+        final = {q: [want.get((q, i), c) for i, c in enumerate(stacks[q])] for q in sorted({q for q, _ in want})}
+        def at(card):
+            return next((q for q, stack in stacks.items() if card in stack), None)
+        for q, target in final.items():
+            for i, card in enumerate(target):
+                if stacks[q][i] == card:
+                    continue
+                src = at(card)
+                if src is not None:
+                    stacks[src].remove(card)
+                stacks[q].insert(i, card)
+                self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, to_position, reason, job_id) "
+                                "VALUES (?, ?, 'correction', ?, ?, ?, 'rematch', ?)", (now(), card, src, q, i, job))
+        for c in sorted(out):                                     # read as some other card: it is not here
+            self._move(c, "correction", at(c), None, "missing", job)
+
+    def _decided(self, table: list[list], i: int, j: int, best: int) -> bool:
+        """May reading `i`, matched to `name_only` card `j`, settle it (T-0280)? Only when every complete match that gives
+        the reading another card is worse than the best by at least one step of the stack's order, or impossible. A rank
+        score alone never decides a settle: wrong best guesses invert it. Two `name_only` cards of one name, each filed
+        with the other's printing first, or two lost ones with the same candidates, are told apart by nothing else, so an
+        exact reading settles neither and both stay in the review queue."""
         without = [row[:] for row in table]
         without[i][j] = None
         try:
-            assign(without)
+            other = assign(without)
         except ValueError:
             return True
-        return False
+        return sum(without[k][c] for k, c in enumerate(other)) - best >= self.PLACE_COST
 
     def _clear_journal(self) -> None:
         with self.db:
