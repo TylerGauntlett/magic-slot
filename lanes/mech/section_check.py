@@ -1052,8 +1052,9 @@ check("seated switch, read D2F, the ASSUMED hinge (1.0 in, 0.5 up): lever's back
       f"{hinge_len[0]:.2f} to {hinge_len[1]:.2f} in, not {SW_HINGE_IN}")
 hinge_mid = sum(hinge_len) / 2
 SEAT_UP_MIN = _first_break(lambda u: -min(rd_seat(hinge_mid, u).values()), HINGE_SWEEP_UP[0], HINGE_SWEEP_UP[1])  # first height that holds
-SEAT_UP_MIN = round(SEAT_UP_MIN, 2)
+SEAT_UP_MIN = round(SEAT_UP_MIN, 2) if SEAT_UP_MIN is not None else HINGE_SWEEP_UP[1]   # none holds: the row below fails
 SEAT_IN_MAX = _first_break(lambda i: min(rd_seat(i, 1.0).values()), HINGE_SWEEP_IN[0], 6.0)     # first place in that breaks (past the swept range)
+SEAT_IN_MAX = SEAT_IN_MAX if SEAT_IN_MAX is not None else 6.0
 seat_box = [(hinge_len[0] + (hinge_len[1] - hinge_len[0]) * i / 10, SEAT_UP_MIN + (HINGE_SWEEP_UP[1] - SEAT_UP_MIN) * j / 20)
             for i in range(11) for j in range(21)]
 seat_least = min(min(rd_seat(i, u).values()) for i, u in seat_box)
@@ -1113,7 +1114,8 @@ check("Z home switch: releases after HOME steps down 1.0 mm (mm below the trip)"
 # cart is (ADR-0020), so the lever must reach the ceiling 1.0 mm above travel height everywhere; the sheet bounds its rest only
 # from above (FP max. 10) and gives no pretravel, so at rest A may stand up to FP - OP over the trip, more than the 1.0 there is.
 # It cannot be kept off the ceiling without holding it down to within 0.5 mm (MD) of the trip, set switch by switch: decided, it
-# rides the ceiling, pressed but never tripped, and the ceiling along its line has lead-ins (ICD-01 section 5, "Z home line").
+# rides the ceiling, pressed, and the ceiling along its line has lead-ins (ICD-01 section 5, "Z home line"). T-0228 had it never
+# tripped; with every ceiling term counted it may trip, never past its overtravel (T-0255, rows below; ICD-01 section 4).
 ZH_A_Y = HS_Y[1] - SW_A         # 179.85: A, with the hinge toward the corridor (y 193.8) and the tip toward the front
 ZH_LINE = (math.floor((ZH_A_Y - 1.0) * 10) / 10, HS_Y[0])        # 178.8 to 181: the strip of ceiling A rides along x
 ZH_LEAD = 1.0                   # mm [assumed design value, T-0228] 45 degree lead-in on every x-facing edge over ZH_LINE (bins, lids, joint ribs)
