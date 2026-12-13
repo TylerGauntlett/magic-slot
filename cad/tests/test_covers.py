@@ -28,10 +28,55 @@ def _back_area(pieces):
 
 
 def test_a_missing_back_cover_opens_the_back(wall):
+    """T-0251: per column the opening a missing cover leaves is its width between the joint frames' posts, not 216."""
     solids = [s for _, _, s in wall]
     assert _back_area(solids) < 2.0
     without = [s for t, _, s in wall if t != "back1"]
-    assert _back_area(without) > 1000.0
+    lo, hi = B.COVER_X
+    assert _back_area(without) > 0.9 * (hi - lo) * B.COVER_TOP          # about 39,000 mm2: the whole cover's area
+    no_post = [s for t, _, s in wall if t != "frame1"]
+    assert _back_area(no_post) > 1000.0                                   # and the post is what closes the seam
+
+
+def _widened(wall, tag):
+    """The wall with `tag` (lid1 or back1) drawn 216 mm wide again, as before the joint frames (T-0251's plant)."""
+    c = int(tag[-1])
+    wide = B.box(c * B.W, (c + 1) * B.W, B.Y_BACK, B.Y_BACK + B.SHELL, 0, B.COVER_TOP) if tag.startswith("back") else \
+        B.box(c * B.W, (c + 1) * B.W, -B.SHELL, B.Y_BACK + B.SHELL, B.NZ * B.H, B.NZ * B.H + B.LID_T)
+    at = {t: s for t, _, s in wall}
+    at[tag] = at[tag] + wide
+    return at, {t: B.SAME_KIND.get(p, p) for t, p, _ in wall}
+
+
+@pytest.mark.parametrize("tag", ["lid1", "back1"])
+def test_a_cover_widened_back_to_216_meets_the_frames(wall, tag):
+    """ADR-0027 / O-5: lids and back covers lie between joint frames; one drawn 216 wide fails both checks."""
+    at = {t: s for t, _, s in wall}
+    kind = {t: B.SAME_KIND.get(p, p) for t, p, _ in wall}
+    widths = B.covers_between_frames(at, kind)                             # as drawn: passes
+    assert widths["lid1"] == widths["back1"] == (B.W + B.COVER_X[0], B.W + B.COVER_X[1])
+    assert widths["lid0"][0] == 0.0 and widths["back0"][0] == B.COVER_SEAM  # the starter's first column, from the tower
+    planted, kind = _widened(wall, tag)
+    with pytest.raises(AssertionError, match="wider than its column between frames"):
+        B.covers_between_frames(planted, kind)
+    only = {t: planted[t] for t in planted if t in (tag, "frame0", "frame1") or t.startswith("bin") and t.endswith("1")}
+    with pytest.raises(AssertionError, match=f"in the way of {tag} coming off"):
+        B.covers_come_off(only, kind)
+
+
+def test_the_joint_frame_hooks_into_the_top_bins(wall):
+    """T-0251: the strut's tension goes into the top bins' lintels through a tab at each side of the seam: it bears on
+    the slot's rear face as drawn and loses that bearing if the slot is cut 1 mm deeper (planted)."""
+    at = {t: s for t, _, s in wall}
+    kind = {t: B.SAME_KIND.get(p, p) for t, p, _ in wall}
+    out = B._frame_checks(at, kind, B.top_rail_body())
+    assert out["joint_frames"] == B.P.BLOCKS_WIDE and out["hook_tabs_bearing"]["frame0"] == 2
+    assert out["joint_frame_printed_mm"][-1] <= 250.0
+    slot_deeper = dict(at)
+    top = f"bin1{B.NZ - 1}"
+    slot_deeper[top] = at[top] - B.box(B.W, B.W + B.SLOT_X[1], B.SLOT_Y[1], B.SLOT_Y[1] + 1.0, B.NZ * B.H - B.TAB_DOWN - 1, B.NZ * B.H)
+    with pytest.raises(AssertionError, match="tab does not bear on the rear face"):
+        B._frame_checks(slot_deeper, kind, B.top_rail_body())
 
 
 def test_every_cover_has_two_pairs_on_one_axis(wall):

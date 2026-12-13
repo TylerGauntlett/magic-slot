@@ -190,6 +190,7 @@ front edge down. No screws, no tools.
 | Upward | The bin above sits on the lintel, located by two tongues, held down by three wedge clips (about 75 N of pull between them with every pocket full). A 3 mm web on each land between front pockets ties the thin neck under the lintel to the lintel. A loose printed prop (P-011) holds the bin level while its clips go in | [derived from assumed]; not printed. B-005 tests it |
 | Sideways | Bins touch; neighbouring bases join at each seam by two tapered pins and a snap latch, with a contact half on each face and a seam saddle under the next track rail piece (ADR-0027, T-0187; the bow-tie keys are gone). Pocket spacing stays 72 mm across bins. Take off the cap, add base, bins, panels and lid, put the cap back | [assumed] |
 | Corridor | A back cover behind each new column, on the base's rear wall and held to the top guide rail by magnets; it goes on last. A third level makes it 300 mm: an extension is joined to it for good (ADR-0018) | [assumed] |
+| **The joint frame (T-0251, ADR-0027)** | **A fixed printed L (`bin_frame`, P-031) at every column's right edge, the last one against the cap: a 20 mm strut in the lids' plane from the bin fronts to the top rail, and a 20 × 6 mm post down the back, standing on the two bases' rear walls 3 mm proud of the covers (machine 254 mm deep lip to post). The strut hooks into both top bins by a 3 mm tab down through a slot in each lintel's top plate (x 2 to 10.2 from each bin end), bearing on the lintel's rear wall at y 14.4: that is what takes the mast's backward push. Lids and back covers lie between frames: 195.6 mm wide in an add-on column, 205.8 / 205.6 in the starter's first (from the tower), so adding a column replaces no cover. The cap's lid is 71.8 mm and its rear walls are notched for the last post. 61 g, prints flat as 249 × 205 × 20** | [measured in CAD: `bin_shell.verify()`, `cad/tests/test_covers.py`]; frame give [derived from assumed] ADR-0027; B-005 measures the bin fronts |
 | The two bought rails | The track rail drops onto two saddles in each base and lines the bases up. The top guide rail (808 mm) lies on two end seats, in the top tower and top cap segments, keyed into its rear slot; the mast pushes it back against them. Ribs under each lid piece only steady it | slot sizes of the rail [assumed], not looked up |
 
 **The weak point, stated plainly.** Without the webs a full upper bin (600 cards) would hang about 0.4 mm at its
@@ -256,8 +257,9 @@ and the root block P-026, so both clashed. Allocation, proposed to `sys` for ADR
 | P-028 | Beam root block (was "P-026 proposed") | `cad/parts/beam_root.py` |
 | P-029 | Reach motor mount (ADR-0016 Amendment 3 C6; not drawn yet) | T-0248 |
 | P-030 | Cart bridge (ADR-0016 Amendment 3 C6; not drawn yet) | T-0248 |
+| P-031 | Joint frame `bin_frame` (ADR-0027 section 2): one per bin column | `cad/parts/bin_shell.py` `build_frame()` (T-0251) |
 
-Next free: **P-031**.
+Next free: **P-032**.
 
 ## Free to change without re-approval
 
