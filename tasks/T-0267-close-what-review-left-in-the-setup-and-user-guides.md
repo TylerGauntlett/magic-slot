@@ -3,7 +3,7 @@ id: T-0267
 title: Close what review left in the setup guide and the user manual, and write the loose-card steps and the fault entries
 lane: docs
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0207]
@@ -30,10 +30,10 @@ The two guides drafted by T-0207 are safe to follow where they are written, and 
 
 ## Acceptance criteria
 
-- [ ] Each defect above is corrected or is an `OPEN` line with an arrow to its owner; the flash chapter cannot be followed into cutting power early.
-- [ ] The user manual has steps for a loose card and one entry per fault name a person can see, each saying what the screen shows, what to do and what the machine does next; names are read from ICD-03, ICD-04 and `openapi.yaml`, none invented.
-- [ ] `python3 lanes/docs/check_guides.py`, `pytest lanes/docs` and `python3 lanes/qa/release_checks.py` pass (`[assumed]` under `release/` stays at 16 or fewer).
-- [ ] Every number that matters carries an evidence tag or points at its source; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Each defect above is corrected or is an `OPEN` line with an arrow to its owner; the flash chapter cannot be followed into cutting power early.
+- [x] The user manual has steps for a loose card and one entry per fault name a person can see, each saying what the screen shows, what to do and what the machine does next; names are read from ICD-03, ICD-04 and `openapi.yaml`, none invented.
+- [x] `python3 lanes/docs/check_guides.py`, `pytest lanes/docs` and `python3 lanes/qa/release_checks.py` pass (`[assumed]` under `release/` stays at 16 or fewer).
+- [x] Every number that matters carries an evidence tag or points at its source; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
