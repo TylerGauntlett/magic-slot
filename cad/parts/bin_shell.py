@@ -311,8 +311,8 @@ FIRST_X0 = {"lid": 0.0, "back": COVER_SEAM}   # the starter's first column has n
 # The lift's home switch rides on the beam root with its lever's tip A at Y_bin 179.85; at travel height the lever rides,
 # pressed, whatever is above it (the next level's bin floors, or the lids, frames and the tower lid at the top). Every
 # x-facing underside edge across the strip it rides (Y_bin 178.8 to 181) is led in at 45 degrees: 1.0 mm where the lever
-# comes from a neighbouring ceiling, 3.1 mm (its free rise) where it comes out of an open gap wider than 2 mm (the well, and
-# position 7's floorless pocket). `zhome_line.py` walks the lever along the line and holds all of it. In the well, at the
+# comes from a neighbouring lid or strut, 4.7 mm (its free rise and the ceiling's worst) under the bins' floors, where it
+# comes out of an open gap wider than 2 mm (the well, position 7's floorless pocket, and the seams those lead-ins make). `zhome_line.py` walks the lever along the line and holds all of it. In the well, at the
 # top, the lever meets the stop: a tab under the tower lid at the end of an arm screwed to the tower socket's web on two
 # vertical slots, so it comes down 1.5 mm from the ceiling plane and no higher, set at assembly against column 0.
 _ZS = _rack.S                 # lanes/mech/section_check.py (its constants only)
@@ -320,6 +320,11 @@ ZH_Y = (_ZS.ZH_LINE[0] - 0.5, _ZS.ZH_LINE[1] + 0.5)   # 178.3 to 181.5: a lead-i
 ZH_LEAD = _ZS.ZH_LEAD         # 1.0 mm [assumed design value, T-0228]: more than the 0.82 two neighbouring ceilings can differ
 ZH_FREE = _ZS.SW_FP - _ZS.OP_ZH_MIN - 1.0   # 3.1 mm the free lever's rise over the ceiling plane (FP max. 10 [verified])
 ZH_GAP_MAX = _ZS.ZH_GAP_MAX   # 2.0 mm the widest gap the 3 mm lever spans
+ZH_STACK = max(sum(v for _, v, _ in t) for t in _ZS.ZH_RIDE.values())   # 1.55 mm the most the ceiling comes nearer the lever
+                              # than drawn, at travel height (lift, set-up, roll and the ceiling's own terms) [derived from assumed]
+ZH_FAR = math.ceil((ZH_FREE + ZH_STACK) * 10 - 1e-6) / 10   # 4.7 mm: the lead-in where the lever comes out of an open gap wider
+                              # than ZH_GAP_MAX. T-0228 asked 3.1, the free rise over the plane as drawn; a ceiling 1.55 nearer
+                              # than drawn would leave a face that high (T-0253 judgment call)
 HS_DOWN = _ZS.HS_SLOT         # 1.5 mm the stop's down-adjustment (T-0198), and the tab's lead-in (HS_STOP_LEAD)
 HS_RECESS = 2.0               # mm the recess in the tower lid's underside the stop lies in (ADR-0016 Amendment 4 D4)
 HS_PLATE_T = 1.6              # mm the stop's plate: 0.4 under the recess's roof at its highest, so the slots, not the lid, stop it
@@ -664,14 +669,16 @@ def build_shell(io=False):
 
 
 def zh_lead_ins_bin(station=None):
-    """The Z home lever's lead-ins under a bin's floor (T-0228, T-0253): its left edge 3.1 mm (the free lever comes to the
-    first column's out of the open well, and every bin is the same print), its right edge 1.0 mm; in the input/output bin
-    both edges of position 7's floorless pocket 3.1 mm (a 65 mm gap the lever rises into)."""
-    cuts = [lead_in(0.0, 1, 0.0, ZH_FREE), lead_in(W, -1, 0.0, ZH_LEAD)]
+    """The Z home lever's lead-ins under a bin's floor (T-0228, T-0253): both edges ZH_FAR, 4.7 mm. The free lever comes to
+    the first column's left edge out of the open well, and every bin is the same print; and a seam between two bins must
+    be led in alike on both sides, or the lever, risen into the deeper side, meets the shallower one's face. In the
+    input/output bin, both edges of position 7's floorless pocket too (a 65 mm gap the lever rises into). Each stays in
+    the land beside its pocket and leaves the pocket's floor at least 1.85 mm."""
+    cuts = [lead_in(0.0, 1, 0.0, ZH_FAR), lead_in(W, -1, 0.0, ZH_FAR)]
     if station is not None:
         cx = POCKET_X[station[0]]
         ox = _station().OPEN_X
-        cuts += [lead_in(cx - ox, -1, 0.0, ZH_FREE), lead_in(cx + ox, 1, 0.0, ZH_FREE)]
+        cuts += [lead_in(cx - ox, -1, 0.0, ZH_FAR), lead_in(cx + ox, 1, 0.0, ZH_FAR)]
     return cuts
 
 
