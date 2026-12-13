@@ -1,6 +1,6 @@
 # ICD-06: Vision — picture in, identification out; capture geometry and lighting
 
-Status: Draft (T-0023, 2026-12-04; frozen at G2). **Draft, ready to freeze** (T-0208, 2026-12-10): sections 1 and 1a carry the station ADR-0013 Amendment 1 decided, its lights and its tolerances; sections 2 to 5 agree with the code (T-0181) · Owner lane: `vision` · Consumer lanes: `app`, `elec`, `mech`, `cad`, `qa`
+Status: Draft (T-0023, 2026-12-04; frozen at G2). **Draft, ready to freeze** (T-0208, 2026-12-10; kept by T-0237, 2026-12-13): sections 1 and 1a carry the station ADR-0013 Amendment 1 decided, its lights and its tolerances; section 1a's way of finding the card is in `recog` and its calibration record is held to the code by a test; sections 2 to 5 agree with the code (T-0181, T-0237) · Owner lane: `vision` · Consumer lanes: `app`, `elec`, `mech`, `cad`, `qa`
 
 Drafted by `sys` from ADR-0006, ADR-0013 and findings T-0016, T-0017 and T-0058. No real photograph has been taken:
 B-001 does that. `vision` owns this file from here on.
@@ -48,7 +48,7 @@ farther away must be larger by (lens to surface) / (lens to card) to cover the s
 | Colour | **Neutral mid-grey**, the one grey of ADR-0013 Amendment 1. In the picture, at the exposure set at calibration, position 7's walls read a median of **30 to 200 of 255** inside the window. Expected: about 60 to 86, because the walls get 0.22 (long walls) to 0.33 (end walls) of the light at the card's centre; a white print would read about 117 to 138 | Walls reading 30, 60, 80, 110 and 170: 99 to 100 % of black-bordered stand-ins confident with this station's way of finding the card (next row but two) `[assumed: BACKGROUND-SWEEP.md sections 7 to 9]`; light on the walls and the levels `[derived from assumed]` `station_geometry.py` (gamma 2.2, a card's white at 230, a grey print reflecting 0.2 to 0.3). T-0108's 110 to 170 was for today's `recog.locate` on a uniform background and no longer binds. 200: white-bordered stand-ins fell to 58 % at 230 with today's locate `[assumed: section 1]`; real white and silver borders are B-001's |
 | Finish | **Matte**: no gloss, so no light source shows in it. Position 7's walls are printed in one matte grey filament (one spool for every wall surface in the window). What shows through the gap at the card's edge (the pick head's underside and above it) may be any colour and brightness: see the gap's row. *Corrected 2026-12-13, T-0237: this row asked for the head in the walls' grey, a rule for today's `recog.locate` that section 1a's way of finding the card dropped* | [assumed] |
 | Evenness | **No limit in this station.** (A station relying on today's `recog.locate` alone would need the background within ±10 levels of its median) | Against the empty station, slopes of ±30 and ±45 give 99 to 100 % `[assumed: BACKGROUND-SWEEP.md section 6]`; today's locate: ±10 100 % right, ±20 43 %, ±30 and more 0 to 1 % `[assumed: section 3]` |
-| How the card is found | The service offers the hash search two sets of candidates and keeps the nearest match. **(a) The calibrated place and 24 places round it**: a 5 × 5 grid of card outlines, out to the placement tolerance each way; these need nothing of the background. **(b) The difference from a picture of the empty station**, taken at calibration with the head parked where it holds a card but **no card**, scaled to the picture's brightness. So what is in view must not change between calibration and use: nothing in the window moves except the card, and the empty picture is taken again whenever the station, the head or the exposure changes | [assumed] design. In the station as drawn: name right 100 %, confident 99 % (black border; 53 % white, as on a plain background), against 87 % and 8 % with today's `recog.locate`; (a) alone 97 %, (b) alone 85 % `[assumed: BACKGROUND-SWEEP.md section 7]`. **Not in `recog` yet** (task proposed in finding T-0208); section 2's call does not change. It costs about 0.3 s a card on a desktop processor with a 2000-printing index `[measured: BACKGROUND-SWEEP.md, 2026-12-10]`; on the Pi with the full index, B-001 Part B (TH-R4) |
+| How the card is found | The service offers the hash search two sets of candidates and keeps the nearest match. **(a) The calibrated place and 24 places round it**: a 5 × 5 grid of card outlines, out to the placement tolerance each way; these need nothing of the background. **(b) The difference from a picture of the empty station**, taken at calibration with the head parked where it holds a card but **no card**, scaled to the picture's brightness. So what is in view must not change between calibration and use: nothing in the window moves except the card, and the empty picture is taken again whenever the station, the head or the exposure changes | [assumed] design. **In `recog` since T-0237**: `identify(picture, station=calibration)` with the record below. In the station as drawn, `recog` as written: name right 100 %, confident **100 %**, 0 confident and wrong (black border; white border WHITE_RECOG), beside T-0208's 99 % for the same method in the sweep and 87 % / 8 % with today's `recog.locate`; (a) alone 97 %, (b) alone 85 % `[assumed: BACKGROUND-SWEEP.md section 7, synthetic, 100 photos a row]`. On the full index (102,848 faces plus the stand-ins) with pictures at the sensor's 4608 × 2592 px: **0.41 s a card mean, 0.43 s slowest**, 39 of 40 confident, 0 wrong, on a 4-CPU GitHub runner, not a Pi `[verified: https://github.com/TylerGauntlett/magic-slot/actions/runs/49081468768, 2026-12-13]` (`software/recognition/RESULTS-station.md`). On the Pi: B-001 Part B, against TH-R4's 3 s mean and 6 s slowest |
 | The gap at the card's edge | Between the card's edge and position 7's narrow edge the camera sees past the card, to the underside of the pick head and whatever is above it. The gap is **2.63 mm across and 3.38 mm along** round a centred card; 1.18 to 4.08 and 1.93 to 4.83 mm with the card at its tolerance; 2.61 to 2.67 and 3.36 to 3.44 mm over level 1's calibrated offset. **Its brightness is not specified**: it may read anything, as long as it is the same at calibration and in use. (A station relying on today's `recog.locate` alone would need the gap at most 1 mm wide, or reading within about 10 levels of the walls) | Gap [derived] `station_geometry.py`. A gap reading 20 or 60 against walls at 110: 99 and 100 % confident with this station's way of finding the card `[assumed: BACKGROUND-SWEEP.md sections 7, 8]`. Today's locate: a 1 mm band costs nothing, 2 mm halves the confident share, 3 mm leaves 8 to 14 % `[assumed: section 2]`; a gap reading 100 or 110 against walls at 110 gives 100 %, at 90 22 % `[assumed: section 8]` |
 | What stays matte black | Every surface below the card plane that faces up at the card: the camera's bay (bay 1), its mount, the strips' surroundings. The glossy card mirrors these into the lens | [assumed] ADR-0006's glare geometry |
 | Room light | Kept out, as now (the covers are on); the background's level is set by the station's own lights | [assumed] |
@@ -102,13 +102,18 @@ without one.
 
 ### 2. Identification call
 
-In-process on the Pi: the service calls `recog.Vision(camera, index).identify()` (ADR-0008's `Vision` port: `identify`
-of `camera.capture()`), or `recog.Index.identify(picture)` when it already holds the picture, then `.record()`.
+In-process on the Pi: the service calls `recog.Vision(camera, index, station=calibration).identify()` (ADR-0008's
+`Vision` port: `identify` of `camera.capture()`), or `recog.Index.identify(picture, station=calibration)` when it
+already holds the picture, then `.record()`. `calibration` is the station calibration record of section 1a; without
+it (`None`, the default) the card is found by `recog.locate` on the whole picture, which suits a scan or a card on a
+plain background, not the station.
 `software/recognition/cli.py identify` prints the same record as one JSON line per photo, with `photo` (the file name)
 in front.
 
 Input: one picture as captured, an H × W × 3 array of 8-bit BGR, at least 64 px a side
-(`recog.check_picture`); no cropping or straightening required of the caller.
+(`recog.check_picture`); no cropping or straightening required of the caller. With a station calibration the
+picture must also be the size the calibration was taken at (its `frame`), or already cut to its `window`; any other
+size is a failed capture (`recog.CaptureError`, rule 2 below): the camera's mode changed, so retake the calibration.
 
 Output: one record with exactly these fields, in this order (`recog.RECORD_FIELDS`, `Result.record()`). The second
 column is where the in-process `Result` keeps each value; `software/recognition/test_icd06.py` reads this table and
@@ -239,3 +244,15 @@ printing in Scryfall's Default Cards, with the fields that tell printings apart 
   a pipeline error on a good picture is `none` with its reason. Section 1: the field is about 146 × 82 mm at
   31.5 px/mm; rotation and tilt tolerances added `[assumed]`. Section 4: the 6 s slowest-card limit. Status names
   what is left: section 1 (T-0208).
+- 2026-12-10, T-0208 (`vision`; line added by T-0237, the run wrote none): section 1 rewritten for the station of
+  ADR-0013 Amendment 1 (112.8 mm, 30.7 px/mm, the strips and polarisers, ±1.45 mm); section 1a's window, gap and
+  "How the card is found"; marked ready to freeze.
+- 2026-12-11, T-0269 (`cad`; line added by T-0237, the run wrote none): section 1's camera mount row (bosses 18.45 mm,
+  board's back Z 21.45, lens 6.15 mm off the hole pattern), the clear-depth row and the strip seat's 29.7 to 29.95 mm.
+- 2026-12-13, T-0237 (`vision`): section 1a's way of finding the card is now `recog`'s (`StationCalibration`,
+  `calibrate`, `identify(..., station=)`), measured as written on the stand-ins (100 % confident, black border) and
+  timed on the full index in CI (0.41 s a card, not a Pi); new "The station calibration record" (fields, when taken
+  and retaken), held to the code by `test_icd06.py`; section 2's call takes the calibration, and a picture of another
+  size than it was taken at is a failed capture. Corrected: the field (150.0 × 84.3 mm, not 146.6 × 84.1); the
+  Finish row no longer asks for the head in the walls' grey; section 5 scores 1,500 test photos and names the
+  workflow's `action` input; the desktop timing tagged `[measured: …]` replaced by the CI one. Still ready to freeze.
