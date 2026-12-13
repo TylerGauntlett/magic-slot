@@ -1332,9 +1332,23 @@ class Machine:
             taken = set(moves.values())
             for c in {*moves} - taken:                            # read as some other card: it is not here
                 self._move(c, "correction", at(c), None, "missing", job)
-        for r, j in zip(reads, pick):
-            if r["exact"]:
+        for i, (r, j) in enumerate(zip(reads, pick)):           # settle only what no other whole match would give another card
+            if r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._forced(table, i, j):
                 self._settle(pool[j], r["printing"], r["confidence"], None)
+
+    @staticmethod
+    def _forced(table: list[list], i: int, j: int) -> bool:
+        """True when reading `i` is card `j` in every complete match `table` allows: forbid that pair and see whether every
+        reading can still be given a card (T-0280). Two `name_only` cards of one name in one pocket, each filed with the
+        other's printing as its best guess, are told apart only by those wrong guesses: an exact reading then settles
+        neither, and both stay in the review queue."""
+        without = [row[:] for row in table]
+        without[i][j] = None
+        try:
+            assign(without)
+        except ValueError:
+            return True
+        return False
 
     def _clear_journal(self) -> None:
         with self.db:
