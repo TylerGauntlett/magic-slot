@@ -1724,6 +1724,42 @@ def test_the_fourth_columns_ids_follow_the_measured_wall():
     return sent + 4, refused + 2
 
 
+# ---- T-0249: HOME's first approach against the over-travel budget (ICD-03 sections 4 and 5) ---------------------
+
+def _home_overtravel():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fw_home_overtravel", ROOT / "lanes" / "fw" / "home_overtravel.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_homes_first_approach_is_under_the_overtravel_ceiling():
+    """machine.cfg's [stepper_z] homing_speed may not exceed the speed `home_overtravel.py` allows with mech's relief
+    (T-0198, read from lanes/mech/lift_tolerance.py), and ICD-03 section 5 quotes that same ceiling (T-0249)."""
+    import tempfile
+    H = _home_overtravel()
+    mech = ast.parse((ROOT / "lanes" / "mech" / "lift_tolerance.py").read_text())
+    assert any(isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "RELIEF_BIN" for t in n.targets) for n in mech.body)
+    assert H.RANGES["relief"][1] == H.mech_relief() > 0.3, "the relief is mech's (0.37), not fw's old 0.3"
+    ceiling = H.speed_ceiling()
+    cfg = HERE / "config" / "machine.cfg"
+    first = H.machine_speeds(cfg)["first approach"]
+    assert first == float(Machine().cfg["stepper_z"]["homing_speed"])
+    assert first <= ceiling and H.first_approach_ok(cfg), f"machine.cfg homes the lift at {first:g} mm/s, over the {ceiling} mm/s ceiling"
+    icd = (ROOT / "docs" / "interfaces" / "ICD-03-motion.md").read_text()
+    said = re.search(r"Z first approach at most (\d+) mm/s", icd)
+    assert said and int(said.group(1)) == ceiling, f"ICD-03 section 5 says {said and said.group(1)}; the budget gives {ceiling}"
+    # The check must catch a first approach one step over the ceiling.
+    text = cfg.read_text()
+    old = "homing_speed: %g\nsecond_homing_speed" % first
+    assert text.count(old) == 1
+    with tempfile.TemporaryDirectory() as tmp:
+        fast = Path(tmp) / "machine.cfg"
+        fast.write_text(text.replace(old, "homing_speed: %d\nsecond_homing_speed" % (ceiling + 1)))
+        assert not H.first_approach_ok(fast), "a first approach over the ceiling must be caught"
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     if sys.argv[1:]:                                    # run only the named checks
