@@ -19,7 +19,26 @@ length to buy is taken at the worst factor plus the end allowance.
 The cover loop's fixed wires (T-0178, ICD-02 section 6) are added by `cover_loop_runs()`: one harness per column,
 the same in every bin base, plus the tower's and the cap's lid sensor and the board's lead W15.
 """
+import ast
 import math
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "simulation" / "twin"))
+import params as P  # noqa: E402  the twin's numbers: base height, shell, tower width (ADR-0015, ADR-0016)
+
+BIN_SHELL = ROOT / "cad" / "parts" / "bin_shell.py"
+
+
+def cad_value(name, path=BIN_SHELL):
+    """A literal constant from a cad part's source, read without build123d (T-0243). ADR-0021: a part's position is
+    stated once, in cad; this script reads it there instead of copying it."""
+    for node in ast.parse(path.read_text()).body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets):
+            return ast.literal_eval(node.value)
+    raise KeyError(f"{name} is not a literal constant in {path}")
+
 
 # --- fixed points -----------------------------------------------------------------------------------------------
 BOARD = (356.0, 45.1, -50.0)         # T-0089 (lanes/mech/findings/T-0089.md): base 2 front, on 7 mm standoffs; was
@@ -91,7 +110,8 @@ def runs(f):
 # Wall frame, column origin x0 = c * 216. Contact halves sit at (y 68.5, z 24 above the base's underside) on each joint
 # face (cad/parts/bin_shell.py CONTACT_YZ); the wires leave them from behind, 7 mm in (CONTACT_DEPTH).
 COL_W = 216.0
-CONTACT = (68.5, -46.0)              # y, z of a contact half's centre [verified in bin_shell.py: CONTACT_YZ, BASE_H 70]
+_CY, _CZ = cad_value("CONTACT_YZ")    # y, z of a contact half's centre above the base's underside (bin_shell.py)
+CONTACT = (_CY, _CZ - P.ENCLOSURE_BASE_MM)   # bin frame; was a copy, (68.5, -46), until cad moved it to y 67 (T-0243)
 CONTACT_IN = 7.0                     # wires leave the half this far inside the face
 POST_X = COL_W - 6.0                 # x0 + 210: the wire channel in the joint frame's post and strut [assumed: the frame
                                      # is not drawn yet; ADR-0027 puts its post, 20 x 6 mm, at the column's right edge]
@@ -141,20 +161,51 @@ def cover_loop_runs(f, ncols=3, board_col=1):
     return out
 
 
-# --- fixed runs on the base floor (T-0089): the 24 V pair and the X home pair --------------------------------------
-JACK = (-98.0, 30.0, -45.0)          # T-0089: jack body centre, panel hole in the tower base's left wall at x -120
-X_HOME = (-77.5, 186.0, -20.0)       # ICD-02 sec. 2, T-0110: the X home switch in the tower base at the well
-X_CHANNEL_X = -115.5                 # T-0089: groove in the tower base floor along the outer wall, x -117 to -114,
-X_CHANNEL_Z = -65.5                  # z -67 to -64; out into the front compartment at y < 6
-LANE_Y, LANE_Z = 3.0, -65.5          # T-0089: the floor wire lane, y 0 to 6, through the side-wall notches
+# --- fixed runs on the base floor (T-0089, as T-0183 drew them; T-0243): the 24 V pair and the X home pair --------
+# Every place below is read from cad/parts/bin_shell.py (section "what stands in the bases"), never retyped. A base
+# piece's frame is the bin frame with z + BASE_H and, for the tower base, x + TOWER.
+FLOOR_TOP = -P.ENCLOSURE_BASE_MM + P.ENCLOSURE_SHELL_MM          # -67: the inside floor of every base
+LANE_Y, LANE_Z = 3.0, FLOOR_TOP + 1.5  # the floor wire lane along the front wall, y 0 to 6, a pair lying on the floor:
+                                     # in front of the regulator (y 7 up), the pump's collars (y 6.5 up) and the board's
+                                     # tray (y 8 up) as drawn [derived from bin_shell.py REG_BODY, PUMP_FEET, TRAY_RECT]
+_N0, _N1, _NH = cad_value("WIRE_NOTCH")                 # 10 x 6 mm notch at floor level through each facing side wall
+NOTCH_Y = (_N0 + _N1) / 2                               # 35: y 30 to 40, not on the lane (T-0089 put them at y 0 to 6)
+JOG = cad_value("FIT_RESERVE")                          # 12: wires leave the lane this far from a joint wall, clear of
+                                                        # the regulator (x 50), the comb (to x 190), the pump (x 243)
+JOINT_X = (0.0, COL_W)                                  # the notched walls the two pairs cross: tower | base 1 | base 2
+_jx0, _jx1, _jy0, _jy1, _jz0, _jz1 = cad_value("JACK_BODY")   # tower-base frame
+JACK = (_jx0 - P.ENCLOSURE_TOWER_MM + (_jx1 - _jx0) / 2, (_jy0 + _jy1) / 2,
+        _jz0 - P.ENCLOSURE_BASE_MM + (_jz1 - _jz0) / 2)      # (-98, 30, -45): the jack's body centre
+JACK_TERM = (_jx1 - P.ENCLOSURE_TOWER_MM, JACK[1], JACK[2])  # its screw terminals at the body's inner end, x -79
+_fx0, _fx1, _fy0, _fy1 = cad_value("FUSE")[:4]
+FUSE_IN = (_fx0 - P.ENCLOSURE_TOWER_MM, (_fy0 + _fy1) / 2, LANE_Z)   # the fuse holder in its cradle, x -65 to -25
+FUSE_OUT = (_fx1 - P.ENCLOSURE_TOWER_MM, FUSE_IN[1], LANE_Z)
+X_HOME = (cad_value("XHOME_SWITCH_X"), 186.0, -20.0)    # ICD-02 sec. 2, T-0110: the X home switch (components.json)
+_gx0, _gx1, _gd, _gy = cad_value("XHOME")               # tower-base frame: the groove in the floor and its far end
+X_CHANNEL_X = (_gx0 + _gx1) / 2 - P.ENCLOSURE_TOWER_MM  # -115.5, along the outer wall
+X_CHANNEL_Z = FLOOR_TOP - _gd / 2                       # -68: in the floor, 1 mm of floor under it (was -65.5, a rib)
+X_CHANNEL_END = _gy                                     # 185.5: across to the switch at y 184 to 187
+
+
+def _through_notches(x_from, x_to):
+    """The lane-to-notch jogs a floor pair makes from x_from to x_to: up to y 35 at each joint wall and back."""
+    pts = []
+    for xw in JOINT_X:
+        if x_from < xw < x_to:
+            pts += [(xw - JOG, LANE_Y, LANE_Z), (xw - JOG, NOTCH_Y, LANE_Z),
+                    (xw + JOG, NOTCH_Y, LANE_Z), (xw + JOG, LANE_Y, LANE_Z)]
+    return pts
 
 
 def fixed_runs(f):
-    """(name, mm, points) for the fixed board-to-part wires that T-0089 routes, at routing factor f."""
+    """(name, mm) for the fixed board-to-part wires on the base floor, at routing factor f."""
     up = (BOARD[0], LANE_Y, LANE_Z)
-    x_home = [X_HOME, (X_HOME[0], X_HOME[1], X_CHANNEL_Z), (X_CHANNEL_X, X_HOME[1], X_CHANNEL_Z),
-              (X_CHANNEL_X, LANE_Y, X_CHANNEL_Z), up, BOARD]
-    jack = [JACK, (JACK[0], LANE_Y, JACK[2]), (JACK[0], LANE_Y, LANE_Z), up, BOARD]
+    x_home = ([X_HOME, (X_HOME[0], X_CHANNEL_END, X_CHANNEL_Z), (X_CHANNEL_X, X_CHANNEL_END, X_CHANNEL_Z),
+               (X_CHANNEL_X, LANE_Y, X_CHANNEL_Z), (X_CHANNEL_X, LANE_Y, LANE_Z)]
+              + _through_notches(X_CHANNEL_X, BOARD[0]) + [up, BOARD])
+    jack = ([JACK, JACK_TERM, FUSE_IN, FUSE_OUT, (-JOG, FUSE_IN[1], LANE_Z), (-JOG, NOTCH_Y, LANE_Z),
+             (JOG, NOTCH_Y, LANE_Z), (JOG, LANE_Y, LANE_Z)]
+            + _through_notches(JOG + 1, BOARD[0]) + [up, BOARD])
     return [("X home pair (W10)", _path(x_home, f)), ("24 V pair (W01)", _path(jack, f))]
 
 
