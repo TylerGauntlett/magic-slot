@@ -1798,7 +1798,8 @@ def covers_between_frames(at, kind):
     cover. Returns {cover: (x0, x1)}."""
     seams = frame_x()
     frames = sorted((t for t in at if kind[t] == "frame"), key=lambda t: _bb(at[t])[0])
-    assert [round((_bb(at[t])[0] + _bb(at[t])[3]) / 2, 6) for t in frames] == seams, "not one joint frame at every column's right edge"
+    assert [round(_bb(at[t])[0] + FRAME_HALF, 6) for t in frames] == seams, "not one joint frame at every column's right edge"   # its
+                                                                                # left face; the rib runs 2 mm past its right (T-0252)
     out = {}
     for c in range(P.BLOCKS_WIDE):
         lo = c * W + (0.0 if c == 0 else FRAME_HALF + COVER_SEAM)
@@ -1841,7 +1842,7 @@ def _frame_checks(at, kind, top_rail, eps=1e-3):
     # backward, above), locates the rail; the tower socket stands SOCKET_Y_PLAY off the rail (`_top_rail_checks()`).
     seams = {round(x0, 6) for x0, _ in top_rail_pieces()[1:]}
     for t in frames:
-        f, xs = at[t], (_bb(at[t])[0] + _bb(at[t])[3]) / 2
+        f, xs = at[t], _bb(at[t])[0] + FRAME_HALF
         rib = f & box(xs - FRAME_HALF - 1, xs + SEAM_TONGUE + 1, GUIDE_Y - RAIL_SLOT / 2, GUIDE_Y + RAIL_SLOT / 2, nz * H - 6.0, nz * H - 1e-3)
         assert _vol(rib) > 50.0, f"{t} has no rib in the top guide rail's top slot"
         rb = _bb(rib)
@@ -1901,7 +1902,7 @@ def _top_rail_checks(at, kind, top_rail, eps=1e-3):
     face = nx * W
     for t in at:
         if kind[t] in ("cap", "cap_top", "cap_lid", "cap_base"):
-            room = box(face, face + CAP, GUIDE_Y - RAIL / 2 - SOCKET_WALL, Y_BACK, ledge_z0 - 30.0, nz * H)
+            room = box(face, face + CAP - SHELL, GUIDE_Y - RAIL / 2 - SOCKET_WALL, Y_BACK, ledge_z0 - 30.0, nz * H)
             assert _vol(at[t] & room) < eps, f"{t} still has something of a top-rail socket (ADR-0027: the cap carries no rail)"
     assert _vol(Pos(0, 0, 0) * top_rail & box(face, face + CAP, 0, 300, 0, 300)) < eps, "the top guide rail reaches into the cap"
     return dict(top_rail_pieces_mm=[round(b - a, 1) for a, b in pieces], top_rail_x=(round(span[0], 1), round(span[1], 1)),
@@ -2095,7 +2096,7 @@ def verify():
     out.update(cover_pair_gaps_mm={g: len(v) for g, v in sorted(gaps.items())}, cover_top_gap_mm=COVER_TOP_GAP,
                lid_sag_per_kg_at_centre_half_modulus_mm=round(sag_kg, 3), lid_sag_own_weight_half_modulus_mm=round(sag_self, 3),
                lid_load_limit_kg=round(lid_load_kg()["kg"], 1),
-               lid_load_kg={k: round(v, 3) for k, v in lid_load_kg().items()},
+               lid_load_kg={k: (round(v, 3) if isinstance(v, float) else v) for k, v in lid_load_kg().items()},
                cover_masses_g={k: round(PIECES[k]().volume / 1000 * PLA_G_CM3)
                                for k in ("bin_lid", "bin_lid_first", "bin_back", "bin_back_first", "bin_tower_lid", "bin_cap_lid")})
 

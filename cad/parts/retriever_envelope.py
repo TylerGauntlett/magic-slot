@@ -559,7 +559,8 @@ def verify():
     bins = [(tag, s) for tag, piece, s, _ in obstacles if piece in ("bin", "io", "bin_cam")]
     # 4a. ADR-0016's NEMA 17 in the corridor: a pulley, or even the bare shaft, on top of it inside the beam band, on the top
     #     level. Kept as the reason for Amendment 3's NEMA 11 (the drawn one stands in front of the rail).
-    mx, my = X_LAST + OVERHANG - MOTOR_SQ / 2, sum(CORR_Y) / 2
+    #     Since T-0252 the top rail ends at the last column's face, so the what-if stands one column in, where it runs on.
+    mx, my = X_LAST - B.W + OVERHANG - MOTOR_SQ / 2, sum(CORR_Y) / 2
     for what, dia in (("pulley", PULLEY_D), ("shaft", SHAFT_D)):
         stub = Pos(mx, my, B_MAX + BAND / 2) * Cylinder(dia / 2, BAND)
         assert B._common(stub, top_rail) > eps, f"what-if 2: a {what} on the reach motor in the beam band now clears the top guide rail; re-read finding T-0068"
