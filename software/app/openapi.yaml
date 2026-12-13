@@ -639,7 +639,7 @@ components:
               scryfall_id: {type: string}
               name: {type: string}
               count: {type: integer, minimum: 1}
-        decklist: {type: string}
+        decklist: {type: string, description: "pasted text, parsed by the service (ICD-04 section 2e)"}
         deck_name: {type: string}
         what: {type: string, enum: [full, bin, camera]}
         column: {type: integer, minimum: 0, description: "empty_column: 2 or more; calibrate bin: the bin's column"}
@@ -730,7 +730,7 @@ components:
         pocket_id: {type: integer}
         deck_id: {type: integer}
         outcome: {type: string}
-        photo_url: {type: string}
+        photo_url: {type: string, description: "opaque; GET /photos/{card_id} with a version (ICD-04 2f)"}
     IdentityRequest:
       type: object
       required: [scryfall_id]
@@ -801,7 +801,7 @@ components:
       required: [card_id, photo_url, outcome, reason, candidates]
       properties:
         card_id: {type: integer}
-        photo_url: {type: string}
+        photo_url: {type: string, description: "opaque; GET /photos/{card_id} with a version (ICD-04 2f)"}
         outcome: {type: string, enum: [name_only, none]}
         reason: {type: string}
         guess: {type: string, description: scryfall_id of the best guess}
