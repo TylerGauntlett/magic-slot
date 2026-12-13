@@ -150,7 +150,7 @@ def deck_pull(per_pocket: int, size: int = 100, seed: int = 0, layout: P.Layout 
 
 
 def measure_s(wall: P.Wall) -> float:
-    """MEASURE_WALL from the well at this width (ADR-0027 section 6): out at the homing speed, back at speed."""
+    """MEASURE_WALL from the well at this width (ADR-0027 section 6), as machine.cfg's stepped search runs it (T-0229)."""
     twin = Twin(layout=P.ENCLOSED_LAYOUT, wall=wall)
     twin.home()
     mark = twin.clock_s
@@ -226,7 +226,9 @@ def main() -> None:
         f"The same two jobs at each width (pockets numbered by column, ICD-01 section 2), each {FILL:.0%} full ({per} a pocket), filing onto both "
         "levels and the deck pulled with both scratch pockets on the top level, seed 0. Every kept position (trays, scratch, "
         "station) is in column 0 at every width, so a wider wall only adds storage further from the tower. "
-        "`MEASURE_WALL` is the proposed count at start-up: out to the cap's striker at the track's homing speed and back.\n\n"
+        "`MEASURE_WALL` is the count after start-up and after the cover loop closes, as machine.cfg's stepped search runs it with "
+        "the drawn 0.45 mm backlash: runs between 20 mm windows, 0.5 mm steps, each move and each 20 ms settle restarted after "
+        "an M400 (Klipper's 0.25 s start-up buffer and M400's 0.1 s poll; `movetime.measure_wall_plan`, T-0229).\n\n"
         "| Columns | Storage pockets | Cards at 85 % | Filing 100 | Per card | Deck pull: moves | Deck pull: time | Per move | Level changes | `MEASURE_WALL` |\n"
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
     for n in range(P.COLUMNS_MIN, P.COLUMNS_MAX + 1):

@@ -36,3 +36,10 @@ ICD-03's statement of how fast `HOME` may approach the ceiling agrees with ICD-0
 - One-sided arrival (T-0224).
 
 Created by R-20261210-2205-synth (2026-12-10).
+
+## Amendment (synthesizer R-20261211-0948-synth, 2026-12-11)
+
+T-0229 (merged) charges `MEASURE_WALL` as the macro runs it: about 18 / 49 / 80 s at two, three and four columns `[derived from assumed]` (`simulation/twin/TIMES.md`), not 12 / 31 / 50 s. Since this task edits ICD-03 anyway, add:
+
+- [ ] ICD-03 line 45 and `machine.cfg` lines 706 to 707 state the count's time as `TIMES.md` does, or the macro is made faster (the finding names two cheap cuts: one `M400`, or a 1.0 mm step) and both say the new figure.
+- [ ] ICD-03 lines 375 and 409 no longer say the twin has no cover loop.

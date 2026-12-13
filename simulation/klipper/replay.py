@@ -17,6 +17,8 @@ replay-only macros of `config/sim-replay.cfg`. A stream fails on any of:
 * `parameter`    a parameter the firmware's macro does not read (Klipper itself ignores unknown macro parameters);
 * `command`      a line that is not one of the firmware's commands (machine.cfg's macros not starting with `_`);
 * `range`        Klipper's "Move out of range";
+* `clock`        a `MEASURE_WALL` whose planned time in Klipper (toolhead.print_time) is not the twin's
+                 (`_SIM_CLOCK PLANNED=`, T-0229) within 1 ms a queued piece, the one corner 30 ms;
 * `klipper`      anything else Klipper reported (an unknown command, an internal error, a shutdown, a config error),
                  a stream whose steps Klipper did not all reach, or klippy exiting non-zero. Klipper answers an unknown
                  command at INFO, not as an error, and also when it is inside a macro body (T-0195): both are caught.
@@ -33,7 +35,10 @@ stream is reported `known` and does not fail the run while its first problem is 
 passes, or fails for anything else, fails the run: whoever fixes the cause deletes its line in the same pull request.
 
 Batch mode has no switches, so homing "succeeds" and a probe "trips" at the end of its travel (README); the
-`_SIM_` macros put the state where the twin's switch, mains and clock took it. What a pass proves: every command the
+`_SIM_` macros put the state where the twin's switch, mains and clock took it. Two switches are given a state (T-0229,
+`GO_ON`): the wall-end switch reads pressed at and past the twin's striker (`_SIM_STRIKER`), so `MEASURE_WALL` runs its
+real search, and any `gcode_button` can be set with `_SIM_BUTTON`, which runs its own press or release script (the
+cover loop a person opens). What a pass proves: every command the
 service sent in the scenario, with its parameters, is one Klipper and machine.cfg accept in that state, with the
 same refusals as the twin, and Klipper could plan every move inside the travel limits.
 """
@@ -55,7 +60,14 @@ CONFIG = HERE / "config" / "printer-e2e.cfg"
 MACHINE = HERE / "config" / "machine.cfg"
 REPLAY = HERE / "config" / "sim-replay.cfg"
 BAD = HERE / "bad-stream.gcode"
-KINDS = ("refused", "disagree", "parameter", "command", "range", "klipper")
+KINDS = ("refused", "disagree", "parameter", "command", "range", "klipper", "clock")
+
+# The twin's clock against Klipper's planner for each MEASURE_WALL (T-0229): the moves and dwells the twin queued
+# (`_SIM_CLOCK PLANNED=`) against how far Klipper's print_time moved. As simulation/twin/check_klipper_clock.py holds
+# single moves: 1 ms a queued piece (every piece starts and ends at rest: an M400 follows each), and the one corner a
+# search may have (Z then Y before it, when it starts off travel height and off the beam's home) at most 30 ms faster.
+CLOCK_PIECE_S = 0.001
+CLOCK_CORNER_S = 0.03
 
 # Streams that fail for a known, owned disagreement: name pattern → (text the first problem must contain, owner).
 # Empty since T-0233: the four firmware-restart streams of T-0223 pass now that the service counts the wall again after
@@ -233,6 +245,36 @@ def klipper_errors(log: str) -> tuple[dict[int, list[str]], list[str], int]:
     return per, before, seen
 
 
+def clock_problems(log: str) -> tuple[list[tuple[int, str, str]], list[float]]:
+    """Each `_SIM_CLOCK` pair in the log (a bare one before a MEASURE_WALL, one with PLANNED= after): the step it
+    belongs to, the twin's planned seconds and Klipper's. Returns the problems and every difference (Klipper - twin)."""
+    problems, diffs = [], []
+    step, start = 0, None
+    for line in log.splitlines():
+        m = re.match(r"^INFO:root:SIM_STEP (\d+) ", line)
+        if m:
+            step = int(m.group(1))
+            continue
+        m = re.match(r"^INFO:root:SIM_CLOCK (\S+) (\S+) ([\d.]+)$", line)
+        if not m:
+            continue
+        planned, moves, t = m.group(1), m.group(2), float(m.group(3))
+        if planned == "-":
+            start = t
+            continue
+        if start is None:
+            problems.append((step, "clock", "a _SIM_CLOCK with PLANNED= and none before it"))
+            continue
+        got, want = t - start, float(planned)
+        diff = got - want
+        diffs.append(diff)
+        if not -CLOCK_CORNER_S - CLOCK_PIECE_S * int(moves) <= diff <= CLOCK_PIECE_S * int(moves):
+            problems.append((step, "clock", f"MEASURE_WALL: Klipper planned {got:.4f} s, the twin {want:.4f} s "
+                                            f"({int(moves)} pieces, {diff:+.4f} s)"))
+        start = None
+    return problems, diffs
+
+
 def judge(steps, static, per, before, seen) -> list[tuple[int, str, str]]:
     problems = list(static)
     for e in before:
@@ -265,6 +307,7 @@ def judge(steps, static, per, before, seen) -> list[tuple[int, str, str]]:
 # still ends the run (`_handle_shutdown` is untouched), and klippy must then exit 0 at the end of the stream.
 GO_ON = """
 import runpy, sys
+SWITCH_EPS_MM = %r
 klippy = sys.argv[1]
 sys.path.insert(0, klippy.rsplit("/", 1)[0])
 import gcode
@@ -276,9 +319,37 @@ def respond_error(self, msg):
     finally:
         self.is_fileinput = fileinput
 gcode.GCodeDispatch._respond_error = respond_error
+
+# Switches for the replay (T-0229; config/sim-replay.cfg says what each does). Only gcode_button's state and two
+# replay-only commands are added; machine.cfg's press and release scripts run as Klipper would run them.
+import extras.gcode_button as gcode_button
+_init, _status = gcode_button.GCodeButton.__init__, gcode_button.GCodeButton.get_status
+def init(self, config):
+    _init(self, config)
+    self.sim_striker = None
+    self.gcode.register_mux_command("_SIM_BUTTON", "BUTTON", self.name, self.sim_button)
+    if self.name == "wall_end":
+        self.gcode.register_command("_SIM_STRIKER", self.sim_set_striker)
+def sim_button(self, gcmd):
+    self.last_state = gcmd.get_int("STATE", minval=0, maxval=1)
+    script = (self.press_template if self.last_state else self.release_template).render()
+    if script.strip():
+        self.gcode.run_script_from_command(script)
+def sim_set_striker(self, gcmd):
+    x = gcmd.get_float("X")
+    self.sim_striker = x if x > 0 else None
+def get_status(self, eventtime=None):
+    if self.sim_striker is not None and not self.last_state:
+        x = self.printer.lookup_object("toolhead").get_position()[0]
+        return {"state": "PRESSED" if x >= self.sim_striker - SWITCH_EPS_MM else "RELEASED"}
+    return _status(self, eventtime)
+gcode_button.GCodeButton.__init__ = init
+gcode_button.GCodeButton.sim_button = sim_button
+gcode_button.GCodeButton.sim_set_striker = sim_set_striker
+gcode_button.GCodeButton.get_status = get_status
 sys.argv = sys.argv[1:]
 runpy.run_path(klippy, run_name="__main__")
-"""
+""" % 0.000001   # simulation/twin/movetime.py SWITCH_EPS_MM: the twin meets the striker the same way
 
 
 def replay(path: Path, keep: Path | None = None, config: Path | None = None) -> tuple[dict, list[tuple[int, str, str]]]:
@@ -303,13 +374,16 @@ def replay(path: Path, keep: Path | None = None, config: Path | None = None) -> 
         (keep / (path.stem + ".klippy.log")).write_text("\n".join(l for l in log.splitlines() if not l.startswith("DEBUG:")))
     per, before, seen = klipper_errors(log)
     problems = judge(steps, static, per, before, seen)
+    clocks, diffs = clock_problems(log)
+    problems += clocks
     if run.returncode != 0:                                # batch mode exits 0 when it reached the end of the file (T-0195)
         problems.append((0, "klipper", f"klippy exited with {run.returncode}"))
     if out_bytes == 0 and steps:
         problems.append((0, "klipper", "Klipper wrote nothing for the controller"))
     summary = {"stream": path.name, "steps": len(steps), "seen": seen, "columns": stream_columns(text),
                "refused_by_twin": sum(1 for a, _ in steps.values() if a != "ok"),
-               "commands": Counter(l.split()[0] for _, l in steps.values()), "controller_bytes": out_bytes}
+               "commands": Counter(l.split()[0] for _, l in steps.values()), "controller_bytes": out_bytes,
+               "clock_diffs": diffs}
     return summary, problems
 
 
@@ -398,6 +472,13 @@ def main(argv=None) -> int:
         else:
             bad += bool(problems) or bool(k)
     n_cmds = sum(total.values())
+    clock = {}
+    for s, _ in rows:
+        clock.setdefault(s["columns"], []).extend(s["clock_diffs"])
+    clock_line = "MEASURE_WALL clocks, Klipper - twin (T-0229): " + (", ".join(
+        f"{k or 'as machine.cfg'} columns {len(d)} compared, {min(d):+.4f} to {max(d):+.4f} s"
+        for k, d in sorted(clock.items(), key=lambda kv: kv[0] or 0) if d) or "none compared")
+    print(clock_line)
     widths = Counter(s["columns"] for s, _ in rows)
     print("streams by wall width: " + ", ".join(f"{k or 'as machine.cfg'} columns {v}" for k, v in sorted(widths.items(), key=lambda kv: kv[0] or 0)))
     print(f"{len(rows) - bad - n_known} of {len(rows)} streams accepted by Klipper, {n_known} known to fail (KNOWN); "
@@ -411,6 +492,7 @@ def main(argv=None) -> int:
                 f.write(f"| {s['stream']} | {s['columns'] or 'as machine.cfg'} | {s['steps']} | {s['refused_by_twin']} | "
                         f"{'; '.join(f'{k} at {n}' for n, k, _ in problems[:5]) or 'none'} |\n")
             f.write(f"\n{n_cmds:,} commands: " + ", ".join(f"{k} {v:,}" for k, v in total.most_common()) + "\n")
+            f.write(f"\n{clock_line}\n")
     return 1 if bad or shims else 0
 
 

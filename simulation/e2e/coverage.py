@@ -247,7 +247,8 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         ("Vacuum sensor read (Pi, I2C)", any_of("read:vacuum_ok"), ""),
         ("Tray seated switches read (Pi GPIO 17 / 27 / 22)", any_of("read:tray_seated"), ""),
         ("A tray opened and closed by a person", any_of("api:tray_opened"), ""),
-        ("The cover loop (`^PA0`, read by Klipper)", any_of("read:cover_closed"), "in `machine.cfg` and ICD-03 (T-0169), not in the twin (proposed, finding T-0169)"),
+        ("The cover loop (`^PA0`, read by Klipper): a person opens and closes it (`Twin.open_cover`, T-0229)", any_of("event:cover_opened"),
+         "the service gets its edges as events (`cover_opened`, `cover_closed`), not by a read (app, proposed in finding T-0170)"),
         ("The wall-end switch (`^PA1`, normally closed, `MEASURE_WALL`)", any_of("cmd:measure_wall:ok"), ""),
         ("No striker found: the end cap off (`MEASURE_WALL` refused `E_WALL_COUNT`)", any_of("cmd:measure_wall:refused:E_WALL_COUNT"), ""),
         ("A sensor read that raises (`sensor_failed`)", any_of("fault:sensor_failed"), unit_tests("sensor_failed")),
@@ -261,8 +262,7 @@ def icd_rows() -> dict[str, tuple[str, list]]:
         r3.append((f"`{n.upper()}` carried out", cmd(n), note))
     r3 += [("`TOUCH SAMPLES=n` carried out", any_of("param:TOUCH:SAMPLES"), "refused only (`SAMPLES=0`); the service never sends it (`pickplace._read_touch`); TH-H2's 0.030 to 0.050 mm band needs it"),
            ("`TOUCH EXPECT=z` carried out", any_of("param:TOUCH:EXPECT"), "refused only (above the head); the service never sends it (`pickplace._read_touch`, T-0137)")]
-    elsewhere = {"E_REACH_LIMIT": "not in the twin (`twin.FIRMWARE_ONLY_ERRORS`: no command the service sends can ask for the extra reach)",
-                 "E_COVER_OPEN": "not in the twin (`twin.FIRMWARE_ONLY_ERRORS`: the cover loop is not modelled)"}
+    elsewhere = {"E_REACH_LIMIT": "not in the twin (`twin.FIRMWARE_ONLY_ERRORS`: no command the service sends can ask for the extra reach)"}
     for name in motion.ERROR_NAMES:                       # the twin's own check refused it, so the replay compares Klipper's (T-0195)
         note = elsewhere.get(name, "") + ("; " if name in elsewhere else "") + KLIPPER_TESTS.get(name, "")
         r3.append((f"Refusal `{name}` (section 3 a) by the twin's own check, Klipper's compared in the replay", any_of(f"answer:refused:{name}"),

@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261211-0948-synth, 2026-12-11).** Merged: T-0230 at its second attempt. **Bench request B-006 (the base joint and the rack across it) is on `main`, `Status: requested`;** Part A needs two base prints and nothing bought. Thresholds TH-J2a to TH-J2l added, all `[assumed]` or `[computed from assumed]`. Five page defects from review: T-0273 (priority 1).
+
 > **Status note (R-20261211-0846-synth, 2026-12-11).** T-0230 (bench request B-006) was sent back: it asked for two plain bases where the machine has one, and its strap step bears on the latch; its thresholds TH-J2a to l and `joint_split_sweep.py` are on the closed pull request's branch, not on `main`. `release_checks.py` gained check 6 from docs (T-0227): old pocket ids in live documents. Report stays Proposed.
 
 > **Status note (R-20261211-0624-synth, 2026-12-11).** Merged: T-0225, passed. **The merged order-point script ran once on `main`** (run 48686220295 at bb880b3): 3 met (OP-2, OP-12, OP-13 emptily), 10 not met, 1 by hand; eight of nine workflows green, `fw-pi-install` red on a race in its own test (T-0213). It is a report, not a declaration. `meta/order_point.py` counts OP-6's exceptions by pair and its self-test is fail-closed.

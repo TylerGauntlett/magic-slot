@@ -50,6 +50,7 @@ IN_MOUTH_MM = in_mouth_mm()    # 34.15 mm for a storage pocket [derived: (30.5 +
 PICK_ATTEMPTS = 3              # [assumed] one pick plus two retries, as the reference controller
 RESOLVE_DEPTH = 3              # [assumed] how many times a double pick is chased before the pockets stay suspect
 RECOVER_TRIES = 3              # [assumed] motion errors in a row, counting the one that started recovery, before FAULT (T-0141, T-0149)
+CHECK_TRIES = 2                # [assumed] T-0265: column checks in a row whose calibration stopped before the service stops starting one by itself
 RESTART_POLL_S = 1.0           # [assumed] T-0184: how often the firmware state is read after `firmware_restart`
 RESTART_POLLS = 30             # [assumed] T-0184: reads before giving up, 30 s in all: six times the twin's FIRMWARE_RESTART_S [assumed 5 s]
 
@@ -83,7 +84,7 @@ CREATE TABLE IF NOT EXISTS service_pocket_cal (  -- the calibration job's record
   dx         REAL,                          -- sent with SET_POCKET_OFFSET, mm
   dy         REAL,
   top_z      REAL,                          -- wall top beside it, Z_motion
-  floor_z    REAL,                          -- empty floor, Z_motion; NULL: never touched empty (the drawing's stands)
+  floor_z    REAL,                          -- the floor kept, Z_motion: touched empty, else top_z less the pocket's own depth (3.11); NULL: the drawing's
   ts         TEXT NOT NULL,
   job_id     TEXT
 );
@@ -181,6 +182,7 @@ class Machine:
         # T-0226) on the pocket ids whose X, Y and floor must be measured again; a test may hand in its own.
         self.calibrate = calibrate or self._calibrate
         self.calibration_error: str | None = None                # the last job's stop: the pocket and why (ICD-04: open)
+        self.check_stops = 0                                     # column checks in a row whose calibration stopped (CHECK_TRIES)
         self.wall_known = False                                  # counted since start, the cover loop closing, or a fault
         self.wall_travel: float | None = None                    # MEASURE_WALL's last travel, mm
         self.wall_notice: dict | None = None                     # what the last count changed, for the app (ICD-04 `wall`)
@@ -508,6 +510,8 @@ class Machine:
             return None
         self._count_wall(job_id)
         notice = self.wall_notice if self.state == "IDLE" else None
+        if notice and (notice["added"] or notice["returned"]):
+            self.check_stops = 0                                 # a person changed the wall: the check gets its tries again
         self._check_new(job_id)                                  # a column added or put back is checked at once (T-0226)
         return notice
 
@@ -548,8 +552,12 @@ class Machine:
     def _check_new(self, job_id=None) -> None:
         """After a count, in `IDLE`: any `uncalibrated` column starts `check_columns` by itself (ICD-04: "after a count
         that added or brought back a column"; T-0226). Read from the catalog, so a check a refusal or a restart cut
-        short starts again at the next count."""
-        if self.state == "IDLE" and self.wall_known and "uncalibrated" in wall.states(self.db).values():
+        short starts again at the next count. A check whose calibration stopped CHECK_TRIES times in a row (the first
+        try and one more) is not started by itself again: the column stays `uncalibrated`, `calibration_error` says
+        why, and it waits for a person (the app's `check_columns`, or a count after a column is added or put back;
+        T-0265). A service restart gives it its tries again."""
+        if (self.state == "IDLE" and self.wall_known and self.check_stops < CHECK_TRIES
+                and "uncalibrated" in wall.states(self.db).values()):
             self.check_columns(job_id)
 
     @passes_cancel_on
@@ -592,6 +600,7 @@ class Machine:
                     self._verify(pocket, "height_ok")
         except calibration.CalibrationStopped as err:            # step 5: a pocket still wrong; nothing is in flight
             self.calibration_error = str(err)
+            self.check_stops += 1
             self._go("IDLE", "calibration_stopped")
             return sorted(self.suspect | self.unusable)
         except motion.HomeFailed:
@@ -606,6 +615,7 @@ class Machine:
                 wall._log(self.db, c, "calibrated", self.wall_travel, job_id)
         for pocket in left:
             self._mark(pocket, "wall_changed", job_id)
+        self.check_stops, self.calibration_error = 0, None
         self._go("IDLE", "columns_checked")
         return sorted(left)
 
@@ -615,8 +625,14 @@ class Machine:
         """The calibration job on `pockets` (`calibration.Job`), homed, the wall counted. Writes the record (ICD-05
         3.11) and takes each touched empty floor into the floor table. Raises `calibration.CalibrationStopped` or the
         motion error as it came."""
-        rec = calibration.run(self.twin, pockets, self.calibration_record())
+        rec = calibration.run(self.twin, pockets, self.calibration_record(), on_level=self._level_sent)
         self._keep(rec, getattr(self, "_job_id", None))
+
+    def _level_sent(self, level: int, dz: float) -> None:
+        """`SET_LEVEL_OFFSET` accepted: kept at once (ICD-05 3.11), so a job that stops after it leaves the record
+        holding what the firmware holds, and a later partial run cannot lower it (T-0265)."""
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO service_level_cal (level, dz, ts) VALUES (?, ?, ?)", (level, dz, now()))
 
     def calibration_record(self) -> dict:
         """What the service holds from earlier calibrations (ICD-05 3.11): `r_eff`, `tops`, `level_dz`, `offsets`,
@@ -629,19 +645,30 @@ class Machine:
                 "floors": {p: f for p, _, _, _, f in rows if f is not None},
                 "level_dz": dict(self.db.execute("SELECT level, dz FROM service_level_cal"))}
 
-    def floor_from(self, pocket: int, top: float | None, touched: float | None) -> float | None:
+    def floor_from(self, pocket: int, top: float | None, touched: float | None,
+                   before: tuple | None = None) -> float | None:
         """The floor to keep for a storage or scratch pocket from one job's two touches beside and in it (ICD-03
-        section 6 rows c and e). The land and the floor are one print, `LAND_ABOVE_FLOOR` (37.8 mm) apart on the
-        drawing, so the touched floor is the floor only if the catalog says the pocket is empty and it lies no more
-        than TH-H1 (0.15 mm) above the land less that depth: a card left in a new bin reads 0.305 mm high and would
-        otherwise become the floor its own check is measured from (T-0226). Otherwise (cards in it, a touch that met
-        something, or "No trigger" past `CAL_TOUCH`'s bound: None, T-0216, C-1018) the floor is taken from the land.
-        None when the land was not touched either: the earlier figure, or the drawing's, stands."""
+        section 6 rows c and e; ICD-05 3.11, which states this rule). The land and the floor are one print, so:
+
+        1. The touched floor, if the catalog says the pocket is empty and it lies no more than TH-H1 (0.15 mm) above the
+           land less the drawn depth `LAND_ABOVE_FLOOR` (37.8 mm). A card left in a new bin reads 0.305 mm high and
+           would otherwise become the floor its own check is measured from (T-0226).
+        2. Otherwise (cards in it, a touch that met something, or "No trigger" past `CAL_TOUCH`'s bound: None, T-0216,
+           C-1018), with an earlier floor in the record (`before`: its `top_z`, `floor_z`): that floor stays as it was
+           while the land lies within TH-H1 of the earlier land, since a touch's own scatter is not the bin moving;
+           a land further off (the bin was taken off and seated again) moves the floor with it, at the depth the
+           record gives (`top_z` less `floor_z`; T-0265).
+        3. Otherwise, with no earlier floor: the land less the drawn 37.8 mm.
+        4. None when the land was not touched either: the earlier figure, or the drawing's, stands."""
         if top is None:
             return None
         from_land = round(top - calibration.C.LAND_ABOVE_FLOOR, 4)   # [derived from assumed: the drawing's 37.8 mm]
         if touched is not None and not self._count(pocket) and touched <= from_land + MISMATCH_MM:
             return touched
+        if before is not None and before[0] is not None and before[1] is not None:
+            if abs(top - before[0]) <= MISMATCH_MM:
+                return before[1]
+            return round(top - (before[0] - before[1]), 4)
         return from_land
 
     def _keep(self, rec, job_id=None) -> None:
@@ -649,12 +676,13 @@ class Machine:
         re-take their baseline at every seating (ICD-05 3.8), so their floors are not kept."""
         ts = now()
         roles = dict(self.db.execute("SELECT pocket_id, role FROM pocket"))
+        before = {p: (t, f) for p, t, f in self.db.execute("SELECT pocket_id, top_z, floor_z FROM service_pocket_cal")}
         with self.db:
             for p in sorted(set(rec.offsets) | set(rec.tops)):
                 dx, dy = rec.offsets.get(p, (None, None))
                 floor = None
                 if roles.get(p) in ("storage", "scratch"):
-                    floor = self.floor_from(p, rec.tops.get(p), rec.floors.get(p))
+                    floor = self.floor_from(p, rec.tops.get(p), rec.floors.get(p), before.get(p))
                 self.db.execute(
                     "INSERT INTO service_pocket_cal (pocket_id, dx, dy, top_z, floor_z, ts, job_id) VALUES (?, ?, ?, ?, ?, ?, ?) "
                     "ON CONFLICT (pocket_id) DO UPDATE SET dx = COALESCE(excluded.dx, dx), dy = COALESCE(excluded.dy, dy), "

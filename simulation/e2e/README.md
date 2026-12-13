@@ -46,7 +46,8 @@ What this proves and what it does not: `simulation/klipper/README.md`, "The end-
 | `predict.py` | `Snapshot`: what T-0019's ordering model and T-0062's priced clock predict for the same request on the same wall |
 | `test_e2e.py` | The scenarios |
 | `test_paths.py` | Paths the first scenarios never took (T-0176): a real suspect pocket three ways and the repair, two more suspect causes, an `E_` refusal, `FAULT` and recovery three ways, `PARK`, the idle timeout, `SET_POCKET_OFFSET` |
-| `test_refusals.py` | Refusals and Klipper's agreement (T-0195): every `E_` the twin can raise, through the service's link or met by the service (the end cap off: `E_WALL_COUNT`); the carried-card travel rule, and a planner that breaks it failing `settled` |
+| `test_refusals.py` | Refusals and Klipper's agreement (T-0195): every `E_` the twin can raise, through the service's link or met by the service (the end cap off: `E_WALL_COUNT`; a cover opened: `E_COVER_OPEN`, T-0229); the carried-card travel rule, and a planner that breaks it failing `settled` |
+| `test_wall_changes.py` | T-0229: at four columns, a column added mid-collection and a middle column taken off and put back; every card still found, one retrieved from every column |
 | `test_thresholds.py` | `THRESHOLD_RATES` and `TOUCH_NOISE_MM` read back from `lanes/qa/thresholds.md` |
 | `coverage.py`, `COVERAGE.md` | What the suite exercises of each ICD, item by item, from one watched run; CI fails if `COVERAGE.md` is stale |
 | `report.py`, `REPORT.md` | Filing 200 cards, one card and a 12-card list over 10 seeds, with and without faults, beside the predictions |
@@ -115,8 +116,8 @@ mouth, a double inside a re-verify). `COVERAGE.md` lists what each ICD gets from
 
 - The camera scenario uses 30 synthetic stand-in printings, not Scryfall images; recognition counts differ by
   library version (18 against 19 of 20 exact, trixie against pip, finding T-0043), so only the verdict is asserted.
-- Tray-unseated faults and most Klipper errors run only in unit tests (`COVERAGE.md`). `E_REACH_LIMIT` and
-  `E_COVER_OPEN` are not in the twin, so only `simulation/klipper` tests them. Five refusals are sent by the harness
+- Tray-unseated faults and most Klipper errors run only in unit tests (`COVERAGE.md`). `E_REACH_LIMIT` is
+  not in the twin, so only `simulation/klipper` tests it. Five refusals are sent by the harness
   through the service's link, not by the service: it never sends those wrong commands itself. The idle timeout,
   a blocked mouth and a failed cup switch have one forced scenario each (`test_paths.py`), not a rate.
 - The planner is a stand-in. Lane `app`'s real planner (copy choice, relocate digs, T-0062) is not written as a job

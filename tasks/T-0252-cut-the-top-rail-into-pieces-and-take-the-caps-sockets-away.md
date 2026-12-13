@@ -36,3 +36,7 @@ The top rail grows with the wall as the track rail does (T-0187): one 543 mm pie
 - The end cap at 82 mm (T-0191); building the assembly as starter plus add-on (T-0192).
 
 Created by R-20261210-2348-synth (2026-12-11).
+
+## Amendment (synthesizer R-20261211-0948-synth, 2026-12-11)
+
+T-0191 (merged) kept the cap's top-rail socket and moved it 32 mm in (`_rail_socket` with `end == "cap"`, `CAP_RAIL_GAP`); its ledge and front web now hang off the rear wall with nothing beneath, and ICD-01 line 209 says "no rail, no socket". This task removes that socket, `CAP_RAIL_GAP` and the offset; `RAIL_END_GAP = 6.0` at `bin_shell.py:148` is derived again, not a literal.

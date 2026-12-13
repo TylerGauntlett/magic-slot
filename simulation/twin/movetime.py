@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 import params as P
@@ -354,3 +354,154 @@ if __name__ == "__main__":
     print("| Limit | Value | Evidence |\n| --- | --- | --- |")
     for f in fields(Limits):
         print(f"| `{f.name}` | {getattr(LIMITS, f.name):g} | {LIMIT_TAGS[f.name]} |")
+
+
+# ---- MEASURE_WALL as machine.cfg runs it (T-0229) -------------------------------------------------------------------
+#
+# Until T-0229 the twin charged MEASURE_WALL as one run out at the track's homing speed and one back (13 / 20 / 26 s).
+# The firmware's macro (T-0169, T-0223) is a stepped search: a run to 10 mm short of each width's striker, then 0.5 mm
+# steps through a 20 mm window, every move followed by `_WALL_SETTLE` (M400, G4 P20, M400) before the switch is read.
+# `measure_wall_plan` walks the macro's own loops against a striker the twin places, so the moves, the reading that
+# first sees the switch pressed, the fault and the way back are the macro's.
+#
+# Two clocks:
+#   `klipper_s`  what Klipper's planner queues (toolhead.print_time): the moves (move_s) and the G4 dwells. Batch-mode
+#                Klipper reports exactly this, so replay.py holds it against the real macro (stream `_SIM_CLOCK` lines).
+#   `wall_s`     what it takes on a running machine. Every M400 empties the queue and every command after it restarts
+#                the planner `BUFFER_TIME_START` (0.25 s) ahead of the MCU's clock; M400 itself checks for the queue to
+#                have run out only every `WAIT_POLL_S` (0.100 s) from the moment it is called. So a restarted command
+#                of planned length d, followed by an M400, takes POLL x (floor((BUFFER + d) / POLL) + 1) seconds.
+#                Batch mode has no MCU clock (est_print_time is the host's wall clock, far behind print_time), so this
+#                part is read from the source, not measured.
+BUFFER_TIME_START_S = 0.250   # [verified: Klipper v0.14.0 c9559fa klippy/toolhead.py line 196 BUFFER_TIME_START, _calc_print_time lines 260-268, read 2026-12-11]
+WAIT_POLL_S = 0.100           # [verified: Klipper v0.14.0 c9559fa klippy/toolhead.py wait_moves, `self.reactor.pause(eventtime + 0.100)`, read 2026-12-11]
+SWITCH_EPS_MM = 0.000001      # the striker is met when the commanded X is within this of it (replay.py's `_SIM_STRIKER` uses the same)
+
+
+@dataclass(frozen=True)
+class WallSearch:
+    """MEASURE_WALL's own settings, read from machine.cfg's `_CC` (tags in machine.cfg's comments and ICD-03 section 5)."""
+
+    x0: float              # _CC x0: X of the first pocket column
+    pitch_x: float         # _CC pitch_x
+    col_pockets: int       # _CC col_pockets: pocket columns in one bin column
+    striker_gap: float     # _CC striker_gap: last pocket column to the striker
+    window: float          # _CC wall_window: the search looks this far either side of each width's striker
+    step: float            # _CC wall_step
+    settle_s: float        # _CC wall_settle (ms in the file): the G4 before each reading
+    wall_min: int          # _CC wall_min
+    wall_max: int          # _CC wall_max
+    f_wall: float          # _CC f_wall (mm/min in the file): steps and the runs between later windows
+
+    def striker(self, columns: int) -> float:
+        """The nominal striker travel of a wall of `columns`: 438, 654, 870."""
+        return self.x0 + self.pitch_x * (columns * self.col_pockets - 1) + self.striker_gap
+
+    @property
+    def steps(self) -> int:
+        return round(2 * self.window / self.step)
+
+
+def wall_search(path: Path = MACHINE_CFG) -> WallSearch:
+    cc = {k.removeprefix("variable_"): v for k, v in read_cfg(path)["gcode_macro _CC"].items()}
+    return WallSearch(x0=float(cc["x0"]), pitch_x=float(cc["pitch_x"]), col_pockets=int(cc["col_pockets"]),
+                      striker_gap=float(cc["striker_gap"]), window=float(cc["wall_window"]), step=float(cc["wall_step"]),
+                      settle_s=int(cc["wall_settle"]) / 1000, wall_min=int(cc["wall_min"]), wall_max=int(cc["wall_max"]),
+                      f_wall=float(cc["f_wall"]) / 60)
+
+
+WALL_SEARCH = wall_search()
+
+
+def restarted_s(planned_s: float) -> float:
+    """A command restarted after an M400 and followed by one, `planned_s` of it queued: its time on a running machine."""
+    return WAIT_POLL_S * (math.floor((BUFFER_TIME_START_S + planned_s) / WAIT_POLL_S + 1e-9) + 1)
+
+
+@dataclass
+class WallPlan:
+    """One MEASURE_WALL, as machine.cfg's macro makes it against a striker at `striker` (None: no cap, or a switch that
+    never trips). `blocks` are the queued pieces between M400s, each (kind, planned seconds); `fault` is the macro's
+    `wall_fault` (0, 1 pressed before moving, 2 tripped outside every window); `hit` is `wall_hit` (0: no trip)."""
+
+    blocks: list[tuple[str, float]] = field(default_factory=list)
+    hit: float = 0.0
+    fault: int = 0
+    readings: int = 0
+    steps: int = 0
+    home_s: float = 0.0          # the way back by HOME (no trip, or a trip outside every window): Klipper's homing, not planned moves
+    x_end: float = 0.0
+
+    @property
+    def klipper_s(self) -> float:
+        """Planned moves and dwells: what batch-mode Klipper's print_time advances by (the way back by HOME excluded)."""
+        return sum(s for _, s in self.blocks)
+
+    @property
+    def wall_s(self) -> float:
+        """On a running machine: each block restarted after an M400 (`restarted_s`), plus a HOME back if there was one."""
+        return sum(restarted_s(s) for _, s in self.blocks) + self.home_s
+
+    def by_kind(self) -> dict[str, float]:
+        out: dict[str, float] = {}
+        for kind, s in self.blocks:
+            out[kind] = out.get(kind, 0.0) + restarted_s(s)
+        if self.home_s:
+            out["home"] = out.get("home", 0.0) + self.home_s
+        return out
+
+
+def measure_wall_plan(striker: float | None, x: float = 0.0, y: float = 0.0, rise_mm: float = 0.0,
+                      levels_below_top: int = 0, lim: Limits = LIMITS, ws: WallSearch = WALL_SEARCH) -> WallPlan:
+    """MEASURE_WALL from track position `x`, head at `y` along the beam and `rise_mm` below travel height, with the
+    wall-end switch met at commanded X `striker` (ground truth: the nominal striker plus what the joints and the
+    backlash add); `levels_below_top` for the HOME back. Follows machine.cfg line by line: G1 Z, G1 Y0, `_WALL_SETTLE`, `_WALL_LOOK`, then for each width
+    `_WALL_TO` and its `_WALL_STEP`s, then `_WALL_END` (G1 X0 after a trip, HOME otherwise)."""
+    plan = WallPlan()
+    pos = {"x": x}
+
+    def pressed() -> bool:
+        plan.readings += 1
+        return striker is not None and pos["x"] >= striker - SWITCH_EPS_MM
+
+    def settle(kind: str, planned: float) -> None:      # the move just queued, then M400, G4 P<settle>, M400
+        if planned > 0:
+            plan.blocks.append((kind, planned))
+        plan.blocks.append(("settle", ws.settle_s))
+
+    pre = (move_s(dz=rise_mm, feed=lim.feed_z, lim=lim) if rise_mm else 0.0) + (move_s(dy=y, lim=lim) if y else 0.0)
+    settle("lift" if rise_mm and not y else "reach", pre)
+    if pressed():                                          # _WALL_LOOK
+        plan.fault = 1
+    for n in range(ws.wall_min, ws.wall_max + 1):
+        t = ws.striker(n)
+        if not plan.hit and not plan.fault:                # _WALL_TO
+            if pressed():
+                plan.hit = pos["x"]
+            else:
+                feed = lim.feed_xy if n == ws.wall_min else ws.f_wall
+                d = move_s(dx=t - ws.window - pos["x"], feed=feed, lim=lim)
+                pos["x"] = t - ws.window
+                settle("track", d)
+        for i in range(ws.steps + 1):                      # _WALL_STEP
+            if plan.hit or plan.fault:
+                continue
+            to = t - ws.window + i * ws.step
+            if pressed():
+                if i == 0:
+                    plan.fault = 2
+                else:
+                    plan.hit = pos["x"]
+            elif to > pos["x"] + SWITCH_EPS_MM:
+                d = move_s(dx=to - pos["x"], feed=ws.f_wall, lim=lim)
+                pos["x"] = to
+                plan.steps += 1
+                settle("track", d)
+    if not plan.hit and not plan.fault and pressed():      # _WALL_END: the last step's reading
+        plan.hit = pos["x"]
+    if plan.hit or plan.fault == 1:                        # a plain move back to the well
+        plan.blocks.append(("track", move_s(dx=pos["x"], lim=lim)))
+    else:                                                  # HOME: X may be wrong after a stall against a cap (T-0223)
+        plan.home_s = home_s(pos["x"], 0.0, 0.0, levels_below_top, lim)
+    plan.x_end = 0.0
+    return plan

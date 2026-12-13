@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261211-0948-synth, 2026-12-11).** Merged: T-0191 and T-0217. **The end cap is drawn at 82 mm** with the rack's last stub, a 57 × 2 mm spring leaf and a stop face for the riding motor; the drawn machine is **850 × 247 × 275 mm** (was 818; the figures below are corrected, the piece counts are not recounted); the collision check lists one conflict, not five. **The photo station is drawn in bay 1:** camera on 18.45 mm bosses, two strips, no floor at position 7 (which earlier text here calls position 19). Its camera cable is drawn under the bay floor in the cart's path, against ADR-0013 Amendment 1: T-0269 (priority 1) re-routes it. Still not drawn: the wall-end switch, the cover sensors' seats (T-0270), the lens polariser's holder. The cap keeps a top-rail socket until T-0252.
+
 > **Status note (R-20261211-0624-synth, 2026-12-11).** Merged: T-0190 and T-0202, both passed. **The track motor rides the cart in the drawing** (printed `track_motor_mount` 74.5 × 42.3 × 8 mm, mesh at 0.45 mm backlash asserted; 143 instances of 75 parts); the drawn 50 mm cap is hit at the last column until T-0191 draws the 82 mm one (four accepted exceptions). **The reach's screws are M2 × 5, its plate bolts counterbored, the contact seats follow Adafruit's drawings; part numbers P-027 to P-030 are taken.** Open: the mesh's contact ratio at the far tolerance (0.82; mech, proposed), the mount's fixings and six lift-against-cart interferences (T-0248). No headline changed.
 
 > **Status note (R-20261210-2348-synth, 2026-12-11).** Merged: T-0188, partly met. **Headline changed: what may stand on the machine is 0.45 kg, not 2 kg.** The lid stays 5 mm and the machine 275 mm tall (ADR-0018 Amendment 2; `cover_check.py` holds the figure and fails at 2.0). 8 mm lids would carry 2 kg at 278 mm tall. None of T-0188's drawing was done: the joint frame and per-column lids are T-0251, the top rail in pieces T-0252, the lift's stop tab and the lead-ins T-0253, the switch seats as read T-0254. Review found Amendment 2's slack figure wrong (0.016 mm, not 0.06; corrected in T-0251). T-0152 (demo) was sent back; its accepted edits to `assembly.py` and `bin_shell.py` arrive with its rework.
@@ -98,7 +100,7 @@ for the mechanics of ADR-0016: 100 mm levels, lift tower, end cap, bins open abo
 
 This lane turns the machine into printable parts, written as code and built by CI into print files that are rejected
 if they would not fit the A1. The whole printed shell of the 3 × 2 machine is now drawn as eighteen distinct pieces, and CI
-assembles all 60 of them and checks that nothing overlaps, that the outside is 818 × 247 × 275 mm, that no side has
+assembles all 60 of them and checks that nothing overlaps, that the outside is 850 × 247 × 275 mm, that no side has
 an opening, that each of the eight magnetic covers comes off on its own, and that nothing printed stands where the
 retriever travels. **Nothing has been printed**: every fit is
 `[assumed]`. Look first at decision 2: because the retriever's beam now crosses from bin to bin, **an upper bin can
@@ -122,7 +124,7 @@ the left:
  ├───────┼──────────────┼──────────────┼──────────────┼───┤
  │              base: track, pump, valve, boards          │  70 mm
  └───────┴──────────────┴──────────────┴──────────────┴───┘
-   120        216             216            216        50   = 818 mm
+   120        216             216            216        82   = 850 mm
 
         ┌─────────────────────────────────┐  lid plate: lies on the top guide rail at the back
         │▛▀▘ lintel                 ░░░░░░│
@@ -137,7 +139,7 @@ the left:
 
 | | Value | Tag |
 | --- | --- | --- |
-| Outside of the MVP machine (3 bins wide, 2 high) | 818 × 247 × 275 mm | [measured on the assembled solids: `verify()` in `cad/parts/bin_shell.py`]; inputs [assumed], `simulation/twin/params.py` |
+| Outside of the MVP machine (3 bins wide, 2 high) | 850 × 247 × 275 mm | [measured on the assembled solids: `verify()` in `cad/parts/bin_shell.py`]; inputs [assumed], `simulation/twin/params.py` |
 | Width | 120 tower + 3 × 216 + 50 cap | [assumed] ADR-0016 |
 | Depth | 3 front wall + 194 pockets + 50 corridor, of which the last 3 is the back cover | [assumed]; ADR-0016 says 244 and T-0065 drew 250, see finding T-0067 |
 | Height | 70 base + 2 × 100 + 5 lid | [assumed] ADR-0016; lid 5 mm since T-0124 |
@@ -301,7 +303,7 @@ Next free: **P-031**.
 | A part over 250 mm, or one whose shape changed without the lock, is rejected | `cad/tests/test_build.py`, run by CI |
 | A 2.5 mm lead-in fits the 72 × 97 mm pitch at 0.7 mm clearance; a card 3.0 mm off centre still enters | Measured on the built solid (finding T-0057) |
 | All fifteen pieces are at most 250 mm and one valid solid each | CI job `cad` |
-| The 60 pieces of the MVP machine (and its 32 cover magnets) fit together with no overlap; the outside is 818 × 247 × 275 mm | `verify()` in `cad/parts/bin_shell.py`, on every build: 69 touching pairs intersected |
+| The 60 pieces of the MVP machine (and its 32 cover magnets) fit together with no overlap; the outside is 850 × 247 × 275 mm | `verify()` in `cad/parts/bin_shell.py`, on every build: 69 touching pairs intersected |
 | The machine is closed on all six sides | Same: straight lines of sight through each wall, ignoring slits under 1 mm. Removing one pane, tray or lid makes it fail (finding T-0067) |
 | Nothing printed stands in the beam's sweep, the corridor, the tower well or the track trough; the rail seats fit a 2020 rail as assumed | Same; the push tab T-0065 drew on the tray would fail this check |
 | Trays line up with the twin's feed, retrieved and reject pockets; an open tray clears the bin below | Same (T-0065) |

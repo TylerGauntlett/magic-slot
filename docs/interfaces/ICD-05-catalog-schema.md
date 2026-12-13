@@ -5,7 +5,8 @@ state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch
 `name_only` identifications recorded by T-0085, 2026-12-06: sections 1, 2, 3.4, 3.9, 5; the wall's columns by T-0170,
 2026-12-09: sections 1, 2, 3.2, 3.3, 3.6, 3.10, 5; matching against a `name_only` card's candidates by T-0193,
 2026-12-10: sections 1, 2, 3.4, 3.9; the calibration record and the wall questions read from the catalog by T-0226,
-2026-12-11: sections 1, 2, 3.10, 3.11, 5). Frozen at G2. Owner: `app`.
+2026-12-11: sections 1, 2, 3.10, 3.11, 5; one rule for the floor kept, and the level record written when sent, by
+T-0265, 2026-12-11: sections 2, 3.11). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -270,7 +271,7 @@ CREATE TABLE service_pocket_cal (           -- the calibration job's record, one
   dx         REAL,                          -- sent with SET_POCKET_OFFSET, mm
   dy         REAL,
   top_z      REAL,                          -- wall top beside it, Z_motion
-  floor_z    REAL,                          -- empty floor, Z_motion; NULL: never touched empty (the drawing's stands)
+  floor_z    REAL,                          -- the floor kept, Z_motion: touched empty, else top_z less the pocket's own depth (3.11); NULL: the drawing's
   ts         TEXT NOT NULL,
   job_id     TEXT
 );
@@ -628,17 +629,27 @@ partial calibration can build on it and the firmware's values can be sent again 
 
 | Table | Row | Written | Read |
 | --- | --- | --- | --- |
-| `service_pocket_cal` | One per grid position calibrated: `dx`, `dy` as sent with `SET_POCKET_OFFSET`; `top_z` the land beside it; `floor_z` its empty floor | After every job, for the positions it measured; a column left out keeps its row | `floor_z` seeds the floor table at start-up in place of the drawing's (ICD-03 section 2); `top_z` and the level rows decide a partial job's level heights |
-| `service_level_cal` | One per level: `dz` as last sent with `SET_LEVEL_OFFSET` | When a job sends it | A partial job never lowers a level below it |
+| `service_pocket_cal` | One per grid position calibrated: `dx`, `dy` as sent with `SET_POCKET_OFFSET`; `top_z` the land beside it; `floor_z` the floor kept (below) | After every job, for the positions it measured; a column left out keeps its row | `floor_z` seeds the floor table at start-up in place of the drawing's (ICD-03 section 2); `top_z` and the level rows decide a partial job's level heights |
+| `service_level_cal` | One per level: `dz` as last sent with `SET_LEVEL_OFFSET` | As soon as the firmware accepts each `SET_LEVEL_OFFSET`, before the job goes on (T-0265): a job that stops or faults after it leaves the row equal to what the firmware holds | A partial job never lowers a level below it |
 | `service_cup_cal` | The cup's effective radius `r` at the reference height (T-0210: kept in the record) | When a job measured a pocket with both X walls | A job whose pockets give no `r` (one bin again) uses it |
 
-- **A floor is kept only where the pocket was empty.** ICD-03 section 6 row e: one touch at the drawn centre of an
-  **empty** storage or scratch pocket. A pocket the catalog says holds cards (a column put back, the third pocket
-  column of the column before a new one) touches its stack, not its floor; its `floor_z` stays as it was (NULL: the
-  drawing's). Once a pocket holds cards its check is touch against touch (3.8) anyway. Trays are not kept: their
-  baseline is re-taken at every seating (3.8).
-- **A floor past `CAL_TOUCH`'s bound** (Klipper's "No trigger"; the job homes and goes on, T-0216) is not a floor: the
-  earlier figure, or the drawing's, stands `[judgment call, C-1018]`.
+- **The floor kept** (`floor_z`, and the floor table from it) for a storage or scratch pocket the job touched, from
+  the land beside it (`top_z`, row c) and one touch at its drawn centre (row e). One rule, `Machine.floor_from`
+  (T-0265), held by `test_the_floor_a_calibration_keeps_is_the_rule_icd05_states`:
+  1. The pocket is empty in the catalog and the touch lies no more than TH-H1 (0.15 mm) above the land less the drawn
+     land-to-floor depth (37.8 mm) `[assumed: drawn]`: the touched floor. A card left in a new bin reads 0.305 mm
+     high and is not taken for the floor (T-0226).
+  2. Otherwise (the pocket holds cards, so the touch met its stack; a touch past that bound; or Klipper's "No
+     trigger" past `CAL_TOUCH`'s bound, T-0216), with an earlier `floor_z` in this table: it **stays as it was**
+     while the land lies within TH-H1 of the earlier `top_z`, since that much is a touch's own scatter
+     `[judgment call, T-0265]`. A land further off means the bin was seated again: the floor moves with it, keeping
+     the earlier depth (`top_z` less `floor_z`).
+  3. Otherwise, with no earlier floor: the land less the drawn 37.8 mm, which carries the bin's own height error
+     where the drawing's figure would not `[judgment call, C-1018 as revised by T-0226]`.
+  4. No land touched: the row's `floor_z` is left as it is (NULL: the drawing's).
+
+  Once a pocket holds cards its check is touch against touch (3.8) anyway. Trays are not kept: their baseline is
+  re-taken at every seating (3.8).
 - Positions, not bins, as in 3.10: when a middle column is taken and the catalog shifts its cards (`column_shift`),
   these rows do not move; the shifted pockets are touched by `check_columns`, not calibrated again (open, below).
 

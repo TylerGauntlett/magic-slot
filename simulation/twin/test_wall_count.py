@@ -86,11 +86,15 @@ def test_a_stored_offset_counts_toward_the_bound():
 
 
 def test_cal_touch_is_held_to_the_starter_too():
-    """CAL_TOUCH's own bound (machine.cfg): beyond the starter before a count it is "outside the reach"
-    (`E_BAD_PARAMETER`), as a point past the axis is; a starter pocket is touched."""
+    """CAL_TOUCH's own bound (machine.cfg since T-0224): a pocket beyond the starter before a count is
+    `E_UNKNOWN_POCKET beyond the starter`, as GOTO_POCKET answers (T-0229; it was `E_BAD_PARAMETER outside the reach`);
+    a point that DX takes past the wall is still "outside the reach"; a starter pocket is touched."""
     t = machine(3)
     far = beyond(t)[0]
     e = refused(t.cal_touch, far, 0.0, 0.0)
+    assert e.code == "E_UNKNOWN_POCKET" and NOT_MEASURED in str(e)
+    last = max(in_starter(t), key=lambda pid: t.pockets[pid].xyz[0])
+    e = refused(t.cal_touch, last, 5.0, 0.0)                          # 433 + 5 is past 436
     assert e.code == "E_BAD_PARAMETER" and "outside the reach" in str(e)
     t.cal_touch(in_starter(t)[0], 0.0, 0.0)
     t.measure_wall()

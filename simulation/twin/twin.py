@@ -105,9 +105,6 @@ FIRMWARE_ONLY_ERRORS = {
     "E_REACH_LIMIT": "guards a reach beyond a pocket's calibrated centre with a card held (T-0109). It is checked on the "
                      "extra reach `_GOTO ... DY=` asks for; GOTO_POCKET never asks for any, and CAL_TOUCH, the only "
                      "command that takes one, refuses first with E_CARD_HELD whenever the pump runs (ICD-03 section 1)",
-    "E_COVER_OPEN": "the cover loop (T-0169, machine.cfg gcode_button cover_loop) is not modelled: a person opening a lid "
-                    "or a back cover is not a twin event, and `wall_closed` is the end cap's ground truth for MEASURE_WALL "
-                    "only. Proposed for sim in finding T-0169 (ICD-02 coverage row 'The cover loop')",
 }
 
 
@@ -193,6 +190,9 @@ def default_pockets(roles: dict[int, str] | None = None, capacity: int = P.POCKE
 
 FAULTS = ("missed", "double", "jam", "blocked", "unseated", "no_trigger")
 _NEW_FAULTS = ("blocked", "unseated", "no_trigger")     # drawn only when their rate is not zero, so older seeded runs keep their random stream
+COVER_COMMANDS = ("home", "park", "goto_pocket", "goto_station", "touch", "lift", "cal_touch", "tray_release", "measure_wall")
+# ^ the commands that move a motor, so refuse E_COVER_OPEN before anything else while the cover loop is open (ICD-03
+#   section 1 "The cover loop", machine.cfg; T-0229). GRIP, RELEASE, LIGHTS, SET_POCKET_OFFSET, SET_LEVEL_OFFSET still work.
 TRAVEL_COMMANDS = ("park", "goto_pocket", "goto_station", "tray_release", "measure_wall", "cal_touch")   # commands that move the track
 COMMANDS = ("home", "park", "goto_pocket", "goto_station", "touch", "grip", "release", "lift", "lights", "set_pocket_offset",
             "tray_release", "measure_wall", "cal_touch", "set_level_offset")
@@ -271,6 +271,10 @@ class Twin:
         self.detached: list[dict] = []    # ground truth: columns taken off, with their cards (`remove_column`)
         self.wall_travel_mm: float | None = None   # what the last MEASURE_WALL read; None before one, or when nothing tripped
         self._wall_columns = 0            # machine.cfg `_CC.wall_columns` (ICD-03 section 2): see `wall_columns` (T-0245)
+        self.last_wall_plan: M.WallPlan | None = None   # the last MEASURE_WALL's moves and clocks (`movetime.measure_wall_plan`)
+        self.cover_open = False           # the cover loop (ICD-02 section 6, `gcode_button cover_loop`): True while a lid, a back
+                                          # cover or the end cap is off; `open_cover`, `close_cover` (T-0229)
+        self._cover_during: str | None = None   # `open_cover(during="measure_wall")`: the loop opens during the next search
         self.state = "ready"              # Moonraker's /printer/info state (ICD-03 section 2): "ready" or "shutdown" (T-0100)
         self.shutdown_message: str | None = None
         self._fail: dict[str, list[str]] = {}   # fail_next: queued failures per command
@@ -360,6 +364,7 @@ class Twin:
             self.detached.remove(column)
         self._rebuild(new, keep=lambda c: c, added={new.columns - 1: cards})
         self.seams_mm.append(column["seam_mm"] if column else 0.0)
+        self.close_cover()                            # the cap back on (step 5)
 
     def remove_column(self, column: int | None = None) -> dict:
         """A person takes a column off (the last, or a middle one, the ones to its right pushed up against the rest) and
@@ -379,13 +384,54 @@ class Twin:
         del self.seams_mm[column]
         self._rebuild(P.Wall(n - 1, self.wall.numbering), keep=lambda c: None if c == column else c - (c > column), added={})
         self.events.append(("column_removed", None, tuple(c.uid for s in taken.values() for c in s)))
+        self.close_cover()
         return out
+
+    # ---- the cover loop (ICD-02 section 6; ICD-03 section 1 "The cover loop" and section 4; machine.cfg; T-0229) -------
+
+    def open_cover(self, during: str | None = None) -> None:
+        """A person lifts a lid, a back cover or the end cap: the cover loop opens. Klipper runs `cover_loop`'s press_gcode
+        between commands, so a command already running has finished (ICD-03: "a command already running finishes"; the
+        twin's commands are whole, so opening between two calls is that case). Then the head holds where it is, motors on,
+        the pump as it was; it counts as not homed and the measured wall as unknown (`wall_columns` 0). Every motor command
+        refuses `E_COVER_OPEN` first until `close_cover`, and `E_NOT_HOMED` after it until `HOME`.
+
+        `during="measure_wall"`: the loop opens during the next MEASURE_WALL instead, which machine.cfg's `_WALL_COVER`
+        reads after every settle: the search stops where it is (after the run out to the starter's window, here), refuses
+        `E_COVER_OPEN` and does not go back to the well. No other command reads the loop while it runs."""
+        if during is not None:
+            if during != "measure_wall":
+                raise ValueError("only MEASURE_WALL reads the cover loop while it runs; open it after the command instead")
+            self._cover_during = during
+            return
+        self._open_cover_now()
+
+    def close_cover(self) -> None:
+        """The person puts the cover back: the loop closes. Nothing else changes: `HOME`, then `MEASURE_WALL` (ADR-0027
+        section 6), before anything moves again."""
+        if self.cover_open:
+            self.cover_open = False
+            self.events.append(("cover_closed", None, ()))
+
+    def _open_cover_now(self) -> None:
+        if self.cover_open:
+            return
+        self.cover_open = True
+        self.homed, self.at, self.at_station, self.over_pocket = False, None, False, False   # press_gcode: level -1, at 0
+        self._wall_columns = 0                                                                # and wall_columns 0
+        self.events.append(("cover_opened", self.at, tuple(c.uid for c in self.held)))
+
+    def _need_cover_closed(self) -> None:
+        if self.cover_open:
+            raise MotionError("E_COVER_OPEN")
 
     def _person_changes_wall(self, columns: int) -> None:
         if not P.COLUMNS_MIN <= columns <= P.COLUMNS_MAX:
             raise ValueError(f"a wall has {P.COLUMNS_MIN} to {P.COLUMNS_MAX} columns (ADR-0027), not {columns}")
         if self.x_mm != 0.0 or self.down or self.held:
             raise ValueError("park the retriever in the tower with an empty cup first (ADR-0027 section 3, step 1)")
+        if not self.cover_open:                       # the cap comes off: the loop opens (ADR-0027 section 3, step 2)
+            self.open_cover()
 
     def _rebuild(self, wall: P.Wall, keep, added: dict) -> None:
         """Lay the pockets out again for `wall`. `keep(column)` is where an old column now is (None: gone); `added` maps a
@@ -523,6 +569,7 @@ class Twin:
         comes out; then the head and the track home, and in the well the lift climbs to the top level. A card still on
         the cup stays there. Timed as machine.cfg's homing sequence from where the head really is."""
         self._command("home")
+        self._need_cover_closed()
         self._charge("home", M.home_s(self.x_mm, self.y_mm, self.depth_mm, P.BLOCKS_HIGH - 1 - self.level))
         self.y_mm, self.depth_mm = 0.0, 0.0
         self.down, self.at, self.at_station, self.homed, self._on_mouth = False, None, False, True, False
@@ -535,6 +582,7 @@ class Twin:
         ends where it was along the beam; with the pump on it is drawn back to the rear row while the track and lift
         move, and reaches forward again after (ADR-0016 Amendment 1)."""
         self._command("park")
+        self._need_cover_closed()
         self._need_ready_to_travel()
         self._moves((0.0, self.y_mm, P.BLOCKS_HIGH - 1))      # with the pump on, the travel rule draws the head back first
         self.at, self.at_station, self.over_pocket, self.x_mm, self.level = None, False, False, 0.0, P.BLOCKS_HIGH - 1
@@ -558,6 +606,7 @@ class Twin:
         """Travel to the travel height above a pocket's calibrated centre (nominal plus its SET_POCKET_OFFSET), by
         way of the well when the pocket is on another level."""
         self._command("goto_pocket")
+        self._need_cover_closed()
         self._need_ready_to_travel()
         pocket = self.pockets.get(pocket_id)
         if pocket is None:
@@ -577,6 +626,7 @@ class Twin:
         `layout.station[0]`, which has no floor; the camera looks up from the bay below it. The picture is the only
         reason to come here, so the wait for it (settle, capture, identification: `movetime.photo_s`) is charged on arrival."""
         self._command("goto_station")
+        self._need_cover_closed()
         self._need_ready_to_travel()
         if not self.layout.station:
             raise MotionError("E_UNKNOWN_POCKET", "this layout has no photo station")
@@ -591,6 +641,7 @@ class Twin:
         already out does nothing. Refused with the pump on (ICD-03: `E_CARD_HELD`). Afterwards a GOTO_POCKET is needed
         before the next TOUCH. Mechanically unproven until the bench measures the release force and the pop."""
         self._command("tray_release")
+        self._need_cover_closed()
         pocket = self.pockets.get(pocket_id)
         if pocket is None or not pocket.tray:
             raise MotionError("E_UNKNOWN_POCKET", f"{pocket_id} is not a tray")
@@ -624,17 +675,20 @@ class Twin:
         What it meets is the wall as built (`as_built.py`): the floor or the stack, a lead-in slope (where the switch trips
         `give` lower) or the land, at the bin's real height, with the touch noise of `Params.touch_noise_mm`.
 
-        Refuses, in machine.cfg's order: `E_NOT_HOMED`; `E_UNKNOWN_POCKET` (not a pocket: the photo station's two grid
-        positions have no floor to touch); `E_CARD_HELD`; `E_BAD_PARAMETER` (beyond half a pitch; outside the axes'
+        Refuses, in machine.cfg's order: `E_COVER_OPEN`; `E_NOT_HOMED`; `E_UNKNOWN_POCKET` (not a pocket: the photo
+        station's two grid positions have no floor to touch; a pocket beyond the counted wall, or before a count beyond the
+        starter's, with `_GOTO`'s texts: T-0224, T-0229); `E_CARD_HELD`; `E_BAD_PARAMETER` (beyond half a pitch; outside the axes'
         travel, "outside the reach"). Leaves the head down at the trip; TOUCH is then refused (`E_NOT_AT_POCKET`) until a
         GOTO_POCKET; LIFT, another CAL_TOUCH and every travel command rise first. Klipper's probe errors as TOUCH's."""
         self._command("cal_touch")
+        self._need_cover_closed()
         if not self.homed or self.probe_locked:
             raise MotionError("E_NOT_HOMED")
         pocket = self.pockets.get(pocket_id)
         if pocket is None:
             raise MotionError("E_UNKNOWN_POCKET", f"{pocket_id}: the photo station has no floor" if pocket_id in self.layout.station
                               else str(pocket_id))
+        self._need_on_the_wall(pocket.xyz[0])            # a pocket beyond the counted wall, or the starter's (machine.cfg, T-0224)
         if self.pump:
             raise MotionError("E_CARD_HELD")
         if abs(dx) > P.PITCH_X_MM / 2 + 1e-6 or abs(dy) > P.PITCH_Y_MM / 2 + 1e-6:
@@ -699,42 +753,73 @@ class Twin:
         else:
             self.depth_mm = round(self.depth_mm + dz - old, 6)   # the head stays: the same Z_motion against the new travel height
 
-    def measure_wall(self) -> float | None:
-        """MEASURE_WALL (ADR-0027 section 6; ICD-03 section 1 since T-0169): from the well, drive the cart right at the
-        track's homing speed until its wall-end switch meets the striker in the end cap, then back to the well. Returns
-        the travel `T` in mm from the well (motion X), what the firmware reports as `_CC.wall_travel`;
-        `params.columns_from_travel` turns it into the count, as the firmware does into `_CC.wall_columns`. When nothing
-        trips within four columns' travel plus 20 mm (no cap), or the travel fits no whole count, it raises the
-        firmware's `E_WALL_COUNT` after the cart is back in the well, `wall_travel_mm` None. The firmware searches in
-        0.5 mm steps within 10 mm of each width's striker (machine.cfg): its travel is the trip to within one step, never
-        short of it; the twin's clock still charges one run out at the homing speed (finding T-0169 proposes the steps).
+    @property
+    def striker_mm(self) -> float | None:
+        """Ground truth: the commanded X at which the cart's wall-end switch meets the end cap's striker, met moving right:
+        the wall's nominal striker travel, plus what every joint adds (`seams_mm`) and the rack's backlash (`backlash_mm`).
+        None with the cap off (`wall_closed` False). To 0.1 µm, as the stream writes it for the replay's `_SIM_STRIKER`."""
+        if not self.wall_closed:
+            return None
+        return round(self.wall.striker_travel_mm + sum(self.seams_mm) + self.backlash_mm, 4)
 
-        The head is drawn home along the beam first and the lift stays at its level. Refused like any travel before
-        HOME or with the head down, and with the pump on (`E_CARD_HELD`, as TRAY_RELEASE): the ADR runs it after HOME
-        with an empty cup. Ground truth: the striker sits at the wall's nominal travel plus the gap, plus what every
-        joint adds (`seams_mm`) and the rack's backlash (`backlash_mm`), met from the same side every time."""
+    def measure_wall(self) -> float | None:
+        """MEASURE_WALL (ADR-0027 section 6; ICD-03 section 1 since T-0169), as machine.cfg runs it (T-0229): rise to
+        travel height, the head home along the beam, then a run to 10 mm short of each width's striker and 0.5 mm steps
+        through its 20 mm window, always moving right, the switch read after each move has settled; then back to the
+        well. Returns the travel `T` in mm from the well (motion X) where the switch was first read pressed, what the
+        firmware reports as `_CC.wall_travel`: on the step grid, never short of the trip, at most one step past it.
+        `params.columns_from_travel` turns it into the count, as the firmware does into `_CC.wall_columns`.
+
+        Faults, as `_WALL_VERDICT` names them, each `E_WALL_COUNT` with `wall_travel_mm` None and the count 0: no trip
+        (the cap off: `wall_closed` False, or a striker past the last window), then back by HOME; a trip outside every
+        window (seen at a window's first reading), back by HOME. Refused like any travel before HOME or with the head down,
+        with the pump on (`E_CARD_HELD`), and with the cover loop open (`E_COVER_OPEN`, first). A cover opened during the
+        search (`open_cover(during="measure_wall")`) stops it where it is: `E_COVER_OPEN`, the cart left there, not homed.
+
+        The clock is `movetime.measure_wall_plan`'s: each move and each 20 ms settle restarted after an M400 (Klipper's
+        0.25 s start-up buffer, M400's 0.1 s poll). `last_wall_plan` keeps the plan; `simulation/e2e/stream.py` writes its
+        `klipper_s` for the replay to hold Klipper's own planner clock against. Ground truth: the striker sits at the
+        wall's nominal travel plus the gap, plus what every joint adds (`seams_mm`) and the rack's backlash
+        (`backlash_mm`), met from the same side every time."""
         self._command("measure_wall")
+        self._need_cover_closed()
         self._need_ready_to_travel()
         if self.pump:
             raise MotionError("E_CARD_HELD")
         self._wall_columns = 0                                    # machine.cfg zeroes the count before it searches (T-0245)
-        lim = M.LIMITS
-        self._moves((0.0, 0.0, self.level))                       # to the well, head home: ordinary travel
-        self.x_mm, self.y_mm = 0.0, 0.0
+        self.wall_travel_mm = None
+        plan = M.measure_wall_plan(self.striker_mm, x=self.x_mm, y=self.y_mm, rise_mm=self.depth_mm,
+                                   levels_below_top=P.BLOCKS_HIGH - 1 - self.level)
+        self.last_wall_plan = plan
         self.at, self.at_station, self.over_pocket = None, False, False
-        truth = (self.wall.striker_travel_mm + sum(self.seams_mm) + self.backlash_mm) if self.wall_closed else None
-        limit = P.Wall(P.COLUMNS_MAX).striker_travel_mm + P.WALL_SEARCH_MARGIN_MM
-        run = truth if truth is not None and truth <= limit else limit
-        self._charge("track", M.move_s(dx=run, feed=lim.homing_speed_x) + M.move_s(dx=run))   # out slowly, back at speed
-        self.x_dir = -1                                           # back to the well: the last track move is to the left
+        self.down, self.cal_down, self.depth_mm, self._on_mouth = False, False, 0.0, False
+        self.y_mm = 0.0
+        if self._cover_during == "measure_wall":                  # `_WALL_COVER` reads it after the run out: fault 3
+            self._cover_during = None
+            first = next(i for i, (kind, _) in enumerate(plan.blocks) if kind == "track")
+            for kind, seconds in plan.blocks[:first + 2]:         # Z and Y, the settle, the run, its settle
+                self._charge("track" if kind == "settle" else kind, M.restarted_s(seconds))
+            self.x_mm, self.x_dir = M.WALL_SEARCH.striker(M.WALL_SEARCH.wall_min) - M.WALL_SEARCH.window, 1
+            self.events.append(("measure_wall", None, ()))
+            self._open_cover_now()
+            raise MotionError("E_COVER_OPEN", "during MEASURE_WALL: the cart stopped where it was")
+        for kind, seconds in plan.by_kind().items():
+            self._charge("track" if kind == "settle" else kind, seconds)
+        self.x_mm, self.x_dir = 0.0, -1                           # back to the well moving left (a plain move, or HOME)
+        if plan.home_s:
+            self.homed, self.probe_locked, self.level = True, False, P.BLOCKS_HIGH - 1
         self.events.append(("measure_wall", None, ()))
-        self.wall_travel_mm = round(truth, 2) if run == truth else None   # 0.02 mm a microstep on the rack (ADR-0027 section 1)
+        if plan.fault == 1:
+            raise MotionError("E_WALL_COUNT", "wall-end switch pressed before the cart moved")
+        if plan.fault == 2:
+            raise MotionError("E_WALL_COUNT", "tripped outside every window: the travel fits no whole column count")
+        if not plan.hit:
+            raise MotionError("E_WALL_COUNT", "no trip: the end cap is missing or the wall-end switch failed")
         try:
-            P.columns_from_travel(self.wall_travel_mm)
-        except ValueError as e:
-            self.wall_travel_mm = None
-            raise MotionError("E_WALL_COUNT", str(e)) from None
-        self._wall_columns = P.columns_from_travel(self.wall_travel_mm)
+            n = P.columns_from_travel(plan.hit)
+        except ValueError:
+            raise MotionError("E_WALL_COUNT", f"travel {plan.hit:.2f} mm fits no whole column count") from None
+        self.wall_travel_mm, self._wall_columns = plan.hit, n
         return self.wall_travel_mm
 
     def touch(self, samples: int = 1, expect: float | None = None) -> float:
@@ -758,6 +843,7 @@ class Twin:
           `E_NOT_HOMED` until `home()` (`probe_locked`); `homed` still reads True, as Klipper's homed axes do.
         A re-touch does not pick (the service grips after it)."""
         self._command("touch")
+        self._need_cover_closed()
         if not self.homed or self.probe_locked:
             raise MotionError("E_NOT_HOMED")
         if not self.over_pocket:
@@ -891,6 +977,7 @@ class Twin:
         """Raise the head to the travel height of the current level. Refused only before HOME (ICD-03). If the pump
         is on and the cup was resting on a stack, this is where a pick succeeds, misses or takes two."""
         self._command("lift")
+        self._need_cover_closed()
         if not self.homed or self.probe_locked:
             raise MotionError("E_NOT_HOMED")
         if not self.down:

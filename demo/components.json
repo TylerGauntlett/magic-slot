@@ -1531,30 +1531,28 @@
    "category": "light/camera",
    "shape": "box",
    "size_mm": [
-    25,
-    24,
-    11.5
+    null,
+    null,
+    null
    ],
-   "size_tag": "[verified: https://raspberrypi.com/products/camera-module-3, 2026-12-04] 25 x 24 x 11.5 mm",
-   "position_mm": [
-    36,
-    145.5,
-    24.25
-   ],
+   "size_tag": "[verified: https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-008153-DS-1-camera-module-3-standard-mechanical-drawing.pdf, 2026-12-11] board 25 x 23.862 x 1.12 mm, socket 2.75 mm behind it; drawn from the model cad/bought/camera_module3.py",
+   "position_mm": null,
    "rotation_deg": [
     0,
     0,
     0
    ],
-   "rides": null,
    "connects_to": [
     "w-csi"
    ],
-   "fidelity": "concept",
-   "source": "docs/decisions/ADR-0013-camera-and-pi-placement.md",
-   "replaced_by": "T-0088",
-   "note": "ADR-0013: in the bay under the open station floor, looking up. Lens face at Z 30, 110 mm under the held card (ADR-0006). The station is in three places across the documents (interfaces README, conflict 4).",
-   "outside": false
+   "source": "cad/parts/photo_station.py bay_furniture(), camera_at() (T-0217)",
+   "replaced_by": null,
+   "note": "ADR-0013 Amendment 1: in bay 1 under position 7 (no floor), looking up; lens face Z 30.0, 112.8 mm under the held card. Seated on four bosses drawn in bin00 (T-0217). Register row S-002.",
+   "outside": false,
+   "cad": {
+    "ref": "instance:camera",
+    "tag": "[verified: https://pip-assets.raspberrypi.com/categories/1207-design-files/documents/RP-008153-DS-1-camera-module-3-standard-mechanical-drawing.pdf, 2026-12-11] the model fills cad's box (cad/assembly.py _station(), T-0217)"
+   }
   },
   {
    "id": "light-strip-1",
@@ -1564,30 +1562,28 @@
    "category": "light/camera",
    "shape": "box",
    "size_mm": [
-    5,
-    75,
-    2
+    null,
+    null,
+    null
    ],
-   "size_tag": "[verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04] (register S-004's source) 5 mm wide, cut every 25 mm; 2 mm thick [assumed]",
-   "position_mm": [
-    5,
-    145.5,
-    32
-   ],
+   "size_tag": "[verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04] (register S-004's source) 5 mm wide, cut every 25 mm; 2 mm thick [assumed]; drawn from the model cad/bought/cob_strip.py",
+   "position_mm": null,
    "rotation_deg": [
     0,
     0,
     0
    ],
-   "rides": null,
    "connects_to": [
     "strip-lead-1"
    ],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0088",
-   "note": "ADR-0006 wants the strips 60 mm either side of the card's centre. A pocket is 72 mm wide, so they are drawn 31 mm either side: see the conflicts list.",
-   "outside": false
+   "source": "cad/parts/photo_station.py strips_at() (T-0217)",
+   "replaced_by": null,
+   "note": "ICD-06 section 1: 75 mm, centred along bay 1, 29.9 mm either side of the lens axis, face up at Z 32.0, in a seat channel drawn in bin00 (T-0217) under a diffuser and a polarising film.",
+   "outside": false,
+   "cad": {
+    "ref": "instance:light_strip0",
+    "tag": "[assumed] 2 mm thick; the model fills cad's box (cad/assembly.py _station(), T-0217)"
+   }
   },
   {
    "id": "strip-lead-1",
@@ -1631,30 +1627,28 @@
    "category": "light/camera",
    "shape": "box",
    "size_mm": [
-    5,
-    75,
-    2
+    null,
+    null,
+    null
    ],
-   "size_tag": "[verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04] (register S-004's source) 5 mm wide, cut every 25 mm; 2 mm thick [assumed]",
-   "position_mm": [
-    67,
-    145.5,
-    32
-   ],
+   "size_tag": "[verified: https://www.superlightingled.com/5mm-thin-dimmable-white-5v-battery-powered-cob-led-strip-light-320-chips-m-p-6582.html, 2026-12-04] (register S-004's source) 5 mm wide, cut every 25 mm; 2 mm thick [assumed]; drawn from the model cad/bought/cob_strip.py",
+   "position_mm": null,
    "rotation_deg": [
     0,
     0,
     0
    ],
-   "rides": null,
    "connects_to": [
     "strip-lead-2"
    ],
-   "fidelity": "concept",
-   "source": "demo/components.json (placed by T-0103 on judgement)",
-   "replaced_by": "T-0088",
-   "note": "ADR-0006 wants the strips 60 mm either side of the card's centre. A pocket is 72 mm wide, so they are drawn 31 mm either side: see the conflicts list.",
-   "outside": false
+   "source": "cad/parts/photo_station.py strips_at() (T-0217)",
+   "replaced_by": null,
+   "note": "ICD-06 section 1: 75 mm, centred along bay 1, 29.9 mm either side of the lens axis, face up at Z 32.0, in a seat channel drawn in bin00 (T-0217) under a diffuser and a polarising film.",
+   "outside": false,
+   "cad": {
+    "ref": "instance:light_strip1",
+    "tag": "[assumed] 2 mm thick; the model fills cad's box (cad/assembly.py _station(), T-0217)"
+   }
   },
   {
    "id": "strip-lead-2",
@@ -3574,6 +3568,18 @@
   {
    "bom_id": "S-079",
    "reason": "tool: USB-C power meter for B-001 step 20 (T-0231 added the row)"
+  },
+  {
+   "bom_id": "S-042",
+   "reason": "small part: the 3 x 9 mm cover reed sensors sit inside printed seats cad has not drawn yet (ICD-02 section 6); not drawn one by one (T-0232 added the row)"
+  },
+  {
+   "bom_id": "S-077",
+   "reason": "wire: 28 AWG cover-loop runs, not drawn one by one (T-0232 added the row)"
+  },
+  {
+   "bom_id": "S-080",
+   "reason": "consumable: heat-shrink over the reed splices, not drawn (T-0232 added the row)"
   }
  ]
 }

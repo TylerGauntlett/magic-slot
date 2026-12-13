@@ -48,7 +48,7 @@ def test_a_wall_built_off_its_drawing_is_calibrated_through_klipper_and_then_fil
 
     text = world.stream.text()
     for line in ("CAL_TOUCH POCKET=", "SET_LEVEL_OFFSET LEVEL=0 DZ=", "SET_LEVEL_OFFSET LEVEL=1 DZ=",
-                 "SET_POCKET_OFFSET POCKET=", "_SIM_PROBE_ERROR", "_SIM_WALL TRAVEL="):
+                 "SET_POCKET_OFFSET POCKET=", "_SIM_PROBE_ERROR", "_SIM_COUNTED TRAVEL="):
         assert line in text, f"the stream has no {line!r}"
     lines = text.splitlines()
     sent, refused = 0, 0

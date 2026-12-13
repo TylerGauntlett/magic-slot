@@ -3,13 +3,13 @@ id: T-0217
 title: Draw the photo station into the machine: bay 1's camera bosses, strip seats and cable slot, and position 19 with no floor
 lane: cad
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0208]
 needs: none
 outputs: [cad/parts/, cad/assembly.py, cad/manifest.lock.json, demo/blueprint.json, demo/cad_positions.json, lanes/cad/findings/T-0217.md]
-claimed_by:
+claimed_by: R-20261211-0857-worker-T-0217
 ---
 
 ## Goal
@@ -26,13 +26,13 @@ T-0061 drew the bench stand for B-001, not the station in the machine: its Goal'
 
 ## Acceptance criteria
 
-- [ ] Bay 1 carries the camera bosses, the strip seats (outer lip is the bay wall: channel 27.2 to 32.45) and the camera cable slot; position 19 has no floor; the camera, lens and strips stand in the manifest as bought models with their register IDs
-- [ ] The Camera Module 3's hole spacing, lens offset from the hole pattern and cable exit edge are read from its mechanical drawing through a GitHub Actions job (ladder rung 2) and carry `[verified: <url>, <date>]`; `CAM_HOLES` and `LENS_OFFSET` in `photo_station.py` follow, and the spare cable slot is dropped
-- [ ] The three near-vacuous asserts in `photo_station.py` (`:178`, `:199-200`, `> 0`) assert the figures the finding states (a `SEAT_FIT` of 0.5 must fail); the `:13` docstring agrees with the code (29.7)
-- [ ] `cad/build.py`, `pytest cad/tests`, the collision sweep and the demo page tests (`DEMO_BROWSER_REQUIRED=1`) pass; `python3 demo/cad_sync.py` run; the demo's light strips stand at ±29.9 mm
-- [ ] Tags are one of the three forms in `CLAUDE.md` (`[derived]` and `[measured: local build]` in T-0061's files are restated)
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls
+- [x] Bay 1 carries the camera bosses, the strip seats (outer lip is the bay wall: channel 27.2 to 32.45) and the camera cable slot; position 19 has no floor; the camera, lens and strips stand in the manifest as bought models with their register IDs
+- [x] The Camera Module 3's hole spacing, lens offset from the hole pattern and cable exit edge are read from its mechanical drawing through a GitHub Actions job (ladder rung 2) and carry `[verified: <url>, <date>]`; `CAM_HOLES` and `LENS_OFFSET` in `photo_station.py` follow, and the spare cable slot is dropped
+- [x] The three near-vacuous asserts in `photo_station.py` (`:178`, `:199-200`, `> 0`) assert the figures the finding states (a `SEAT_FIT` of 0.5 must fail); the `:13` docstring agrees with the code (29.7)
+- [x] `cad/build.py`, `pytest cad/tests`, the collision sweep and the demo page tests (`DEMO_BROWSER_REQUIRED=1`) pass; `python3 demo/cad_sync.py` run; the demo's light strips stand at ±29.9 mm
+- [x] Tags are one of the three forms in `CLAUDE.md` (`[derived]` and `[measured: local build]` in T-0061's files are restated)
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls
 
 ## Out of scope
 

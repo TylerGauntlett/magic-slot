@@ -1,0 +1,35 @@
+---
+id: T-0270
+title: Draw the cover sensors' seats, their magnets' pockets and the wire channels, sized for the wire that was bought
+lane: cad
+phase: F1
+status: todo
+priority: 2
+model: opus
+depends_on: []
+needs: none
+outputs: [cad/, demo/cad_positions.json, demo/components.json, lanes/cad/findings/T-0270.md]
+claimed_by:
+---
+
+## Goal
+
+The cover sensor is chosen and placed (T-0178) and is in the parts register with its wire and heat-shrink (T-0232: S-042, S-077, S-080; one more S-041 magnet a cover). Nothing of it is drawn. After this task every cover has its reed sensor's seat, its magnet's pocket and a channel for the loop's wire, and the blueprint shows them.
+
+## Context
+
+- `lanes/elec/findings/T-0178.md`, `lanes/elec/cover_sensor.py`, ADR-0005 Amendment 2, ICD-02 section 6 (a 1.5 mm groove)
+- `lanes/bom/findings/T-0232.md` (Impacts: the wire is 1.2 mm over its insulation `[verified in the finding]`, so two side by side are 2.4 mm and the 1.5 mm groove takes one)
+- `cad/parts/bin_shell.py` (`COVER_OFF`; T-0251 will narrow the lids: draw the seats so they survive it, or say what T-0251 must carry)
+
+## Acceptance criteria
+
+- [ ] Each of the eight covers has a drawn seat for the Littelfuse 59010 reed sensor and a pocket for its 6 × 3 mm magnet, at the gap `cover_sensor.py` needs; the sensor and magnet are bought models named to S-042 and S-041.
+- [ ] The wire channels take the wires that share them (two where the loop goes out and back); where ICD-02 section 6 says 1.5 mm and that is too small, propose the edit to elec in the finding rather than making it.
+- [ ] `demo/components.json` no longer lists S-042 as not drawn; `python3 demo/cad_sync.py` leaves no drift; the collision sweep passes.
+- [ ] `python3 cad/build.py` and the cad tests pass; nothing over 250 mm.
+- [ ] Every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- The wall-end switch and its striker's switch web (cad, proposed, after T-0255)

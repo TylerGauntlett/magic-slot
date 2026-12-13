@@ -27,13 +27,15 @@ rebuild_placement = _ns["rebuild_placement"]
 
 
 def new_db(pockets) -> sqlite3.Connection:
-    """An in-memory catalog with the ICD-05 schema and one `pocket` row per twin pocket."""
+    """An in-memory catalog with the ICD-05 schema and one `pocket` row per twin pocket, each with its ADR-0027 column
+    (`pocket.column_no`, ICD-05 section 3.2; the twin's `Pocket.column`, T-0229). Every row this writes has one, so the
+    column can be `NOT NULL` (proposed to app in finding T-0229)."""
     db = sqlite3.connect(":memory:")
     db.execute("PRAGMA foreign_keys = ON")
     db.executescript(_block("sql"))
     db.executemany(
-        "INSERT INTO pocket (pocket_id, label, role, capacity) VALUES (?, ?, ?, ?)",
-        [(p.pocket_id, p.label, p.role, p.capacity) for p in pockets],
+        "INSERT INTO pocket (pocket_id, label, role, capacity, column_no) VALUES (?, ?, ?, ?, ?)",
+        [(p.pocket_id, p.label, p.role, p.capacity, p.column) for p in pockets],
     )
     db.commit()
     return db

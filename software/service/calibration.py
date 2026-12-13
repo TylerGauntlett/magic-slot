@@ -25,6 +25,9 @@ What it adds to the twin's job:
 - **A level is never lowered by a partial run.** A partial run sees only some of a level's wall tops; it takes the
   highest of those and of every top in the record, and sends `SET_LEVEL_OFFSET` only to raise the level. A full run
   sets each level from its own tops.
+- **The level record is written when a level is sent** (`on_level`, ICD-05 3.11; T-0265), not when the job ends, so
+  a job that stops after `SET_LEVEL_OFFSET` leaves the service holding what the firmware holds, and a later partial
+  run cannot lower it.
 
 The record (ICD-03 section 6 step 6) is returned as `calibrate.Record`; `Machine` writes it to the service's tables
 (ICD-05 section 3.11).
@@ -38,7 +41,7 @@ import calibrate as C   # simulation/twin/calibrate.py: the method's geometry an
 import params as P
 
 CHECK_MM = C.CHECK_MM          # [assumed] ICD-03 section 6 b step 5: 0.5 mm, a pocket off its bin's fit; two tray readings agree
-TRAY_READS = 2 + C.RETRIES     # [assumed] same: a tray is read twice, then up to twice more until two readings agree
+TRAY_READS = 2 + C.RETRIES     # [assumed] same: a tray is read twice, then up to twice more until two readings agree: 4 in all
 
 CalibrationStopped = C.CalibrationStopped
 Record = C.Record
@@ -47,10 +50,12 @@ Record = C.Record
 class Job(C.Job):
     """ICD-03 section 6 through the service's motion port. `link` is `motion.Link` (or anything with the twin's
     command API and its drawing: `pockets`, `wall`, `layout`). `prior` is the service's record: `r_eff`, `tops`
-    (pocket -> wall top), `level_dz` (level -> dz last sent); empty on a first calibration."""
+    (pocket -> wall top), `level_dz` (level -> dz last sent); empty on a first calibration. `on_level(level, dz)` is
+    called as soon as each `SET_LEVEL_OFFSET` has been accepted, so the service can keep it at once (ICD-05 3.11)."""
 
-    def __init__(self, link, prior: dict | None = None):
+    def __init__(self, link, prior: dict | None = None, on_level=None):
         super().__init__(link)
+        self.on_level = on_level
         prior = prior or {}
         self.prior_r = prior.get("r_eff")
         self.prior_tops: dict = dict(prior.get("tops") or {})
@@ -111,17 +116,20 @@ class Job(C.Job):
 
     # ---- a tray: two readings that agree ------------------------------------------------------------------------------
     def tray(self, pid: int, first) -> tuple[float, float]:
+        """`first` and up to TRAY_READS - 1 more readings, each checked as it comes: the mean of the first two that agree
+        within CHECK_MM. Four readings with no two agreeing stop the job (T-0265: the last reading is checked too)."""
         reads = [first]
-        for _ in range(TRAY_READS):
+        while True:
             agree = [(a, b) for i, a in enumerate(reads) for b in reads[i + 1:]
                      if a is not None and b is not None and math.hypot(a[0] - b[0], a[1] - b[1]) <= CHECK_MM]
             if agree:
                 a, b = agree[0]
                 return (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+            if len(reads) >= TRAY_READS:
+                raise CalibrationStopped(pid, f"no two of {len(reads)} readings agree within {CHECK_MM} mm")
             self.rec.remeasured.append(pid)
             self.walls(pid)
             reads.append(self.centre(pid))
-        raise CalibrationStopped(pid, f"no two of {len(reads)} readings agree within {CHECK_MM} mm")
 
     # ---- the job ------------------------------------------------------------------------------------------------------
     def run(self, pockets=None) -> Record:
@@ -141,6 +149,8 @@ class Job(C.Job):
         for level, dz in self.levels().items():                 # then each level's travel height, before any floor
             t.set_level_offset(level, dz)
             self.rec.level_dz[level] = dz
+            if self.on_level is not None:
+                self.on_level(level, dz)                        # kept now: the firmware holds it from here on
         for pid in ids:                                         # steps 3 and 4: floor, walls
             self.walls(pid)
         spans = {p: C.h_ref("x") - (w[("x", 1)] - w[("x", -1)]) / 2 for p, w in self.rec.walls.items()
@@ -183,6 +193,7 @@ class Job(C.Job):
         return self.rec
 
 
-def run(link, pockets=None, prior: dict | None = None) -> Record:
-    """One calibration job: `pockets` (None for the whole wall) through `link`, with the service's `prior` record."""
-    return Job(link, prior).run(pockets)
+def run(link, pockets=None, prior: dict | None = None, on_level=None) -> Record:
+    """One calibration job: `pockets` (None for the whole wall) through `link`, with the service's `prior` record;
+    `on_level(level, dz)` after each `SET_LEVEL_OFFSET` is accepted."""
+    return Job(link, prior, on_level).run(pockets)
