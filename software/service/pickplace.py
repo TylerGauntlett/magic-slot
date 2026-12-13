@@ -126,8 +126,8 @@ def reading(answer) -> tuple[str | None, float | None, str | None]:
 
 class Stop(Exception):
     """A card cycle ended without the planned move. `kind`: input_empty, floor, empty, suspect, tray_open,
-    jam_at_source, missed, jam, loose, fault, busy; `column` (a pocket whose column is absent or uncalibrated) and
-    `wall_unknown` (`check_columns` before the wall has been counted; T-0170). After `fault` the state says what next: `IDLE` re-plan, `FAULT`
+    jam_at_source, missed, jam, loose, fault, busy; `column` (a pocket whose column is absent or uncalibrated).
+    (`wall_unknown` is gone: `check_columns` counts first since T-0242.) After `fault` the state says what next: `IDLE` re-plan, `FAULT`
     a person must look at the machine (`fault_cleared`), `JAMMED` or `LOOSE` as for a jam or a loose card."""
 
     def __init__(self, kind: str, pocket: int | None = None):

@@ -385,8 +385,8 @@ firmware forgets its position. What the service knows is the journal row.
    with the journal kept; so does a journal pocket in a column the count found `absent` or `uncalibrated`, since the
    wall changed while the power was off with a card on its way there. Step 3 never counts: `MEASURE_WALL` refuses
    with the pump on, and a card still on the cup means the firmware did not restart, so it still has its count.
-   Steps 1 and 2 send only `HOME`; the next cycle, or the touch after a jam is cleared, reads the firmware's count
-   and counts first if it is 0.
+   Steps 1 and 2 send only `HOME`; the next move to a pocket beyond the starter (`_to_pocket`, T-0242) reads the
+   firmware's count and counts first if it is 0.
 
 | Touch | Reading | Conclusion | Catalog |
 | --- | --- | --- | --- |
@@ -599,7 +599,15 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   own at the same moments. **It reads them from the firmware** (T-0235): before every cycle, before recovery's
   touches and before the touch after a cleared jam it reads `_CC.wall_columns`, and a 0 means the firmware has
   restarted since the service counted, whether or not anything told the service (a restart while it sat in `IDLE`,
-  one it saw only as a dropped link). The read is one Moonraker status query; only a 0 costs a count. `MEASURE_WALL` takes about 12, 31 and 50 s at two, three and four columns
+  one it saw only as a dropped link). **And before every `GOTO_POCKET` beyond the starter** (T-0242): the service
+  sends that command from one place, `_to_pocket` (the pick's source, the destination, and every empty-cup touch of
+  recovery, `check_columns`, a confirming touch and a cleared jam), which reads `_CC.wall_columns` first. With nothing
+  on the cup a 0 is counted there and then (`HOME` if owed, `MEASURE_WALL`) and the job goes on; with a card on the
+  cup nothing is sent (`TO_DST` → `RECOVER`, `count_lost`), since only a restart or the loop opening zeroes the count
+  and either has already dropped the card. `check_columns` reads it as it starts and counts first on a 0, so the
+  pockets it touches are read from the catalog after the count. The window left is between that read and the command
+  itself; a restart inside it costs one refusal, which recovery handles as before. The read is one Moonraker status
+  query; only a 0 costs a count. `MEASURE_WALL` takes about 12, 31 and 50 s at two, three and four columns
   `[derived from assumed: ICD-03 section 1, T-0223]`, so the service does not count before every job.
 - **The count is the service's.** `wall.columns_from_travel` is ADR-0027's formula, the same as the twin's and the
   firmware's (`test_the_service_counts_as_the_twin_and_the_adr_do`). Until T-0169 merges, `MEASURE_WALL` is in the twin
