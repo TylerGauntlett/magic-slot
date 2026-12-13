@@ -3,7 +3,7 @@ id: T-0262
 title: Build the guide pages in CI and publish them as an archive the install can pin
 lane: demo
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: []
@@ -25,10 +25,10 @@ The install's `GUIDE_TAG` has something to point at: a `guide-YYYYMMDD` release 
 
 ## Acceptance criteria
 
-- [ ] A workflow (dispatch, and on `main` when `release/guide/**` changes) builds the pages to static HTML and, on dispatch only, publishes `guide-pages.tar.gz` with its SHA256 on a `guide-YYYYMMDD` release; pull requests build and do not publish.
-- [ ] The build fails on a broken link or a missing picture; a test plants one.
-- [ ] One dispatched run is recorded in the finding (run id, tag, checksum) `[verified: <run url>, <date>]`, and the finding gives fw the two lines for `versions.env`.
-- [ ] `python3 lanes/sys/check_trigger_paths.py` passes; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] A workflow (dispatch, and on `main` when `release/guide/**` changes) builds the pages to static HTML and, on dispatch only, publishes `guide-pages.tar.gz` with its SHA256 on a `guide-YYYYMMDD` release; pull requests build and do not publish.
+- [x] The build fails on a broken link or a missing picture; a test plants one.
+- [x] One dispatched run is recorded in the finding (run id, tag, checksum) `[verified: <run url>, <date>]`, and the finding gives fw the two lines for `versions.env`.
+- [x] `python3 lanes/sys/check_trigger_paths.py` passes; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
