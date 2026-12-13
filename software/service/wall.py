@@ -68,6 +68,12 @@ def level_of(pocket: int) -> int:
     return (pocket - 1) % POSITIONS_PER_COLUMN // (POCKET_COLS * ROWS)
 
 
+def beyond_starter(pocket: int) -> bool:
+    """A pocket beyond the two-column starter (columns 0 and 1): the firmware refuses it until `MEASURE_WALL` has
+    counted the wall since it started (ICD-03 section 1, T-0223), so the service reads the count first (T-0242)."""
+    return pocket > POSITIONS_PER_COLUMN * REMOVABLE_FROM
+
+
 def column_pockets(column: int) -> list[int]:
     return [pocket_id(column, k, row, level) for level in range(LEVELS) for row in range(ROWS) for k in range(POCKET_COLS)]
 
