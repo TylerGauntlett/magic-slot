@@ -32,6 +32,7 @@ without noticing.
 import contextlib
 import importlib.util
 import io
+import math
 import sys
 from pathlib import Path
 
@@ -299,8 +300,15 @@ def pockets():
 
 
 def rail(yc, z_slot, up):
-    """A bought 2020 rail the whole length of the machine, with the slots something uses (bin_shell.py)."""
+    """A bought 2020 rail in its pieces (ADR-0027: 543 + 216 mm per add-on; T-0187 the track, T-0252 the top), with the
+    slots something uses (bin_shell.py)."""
     return B.top_rail_body() if up < 0 else B.track_rail_body()
+
+
+# The top rail's seams (ADR-0027 section 2, T-0252)
+FOLLOWER_ROLLER_D = S.BRG_OD   # 5.0 mm the follower's roller, MR52ZZ [verified: section_check.py part 11's source, 2026-12-05]
+SEAM_STEP_LIMIT = 0.2     # mm step across a seam [assumed] ADR-0027 section 2; B-006 measures it with a feeler gauge
+SEAM_GAP_LIMIT = 1.0      # mm gap along the wall at a seam [derived] ADR-0027 section 2: the roller dips 0.05 mm
 
 
 # --- checks ---------------------------------------------------------------------------------------------------------
@@ -350,7 +358,10 @@ def verify():
     contact_z = S.RAIL_Z0 + S.LIP_T - S.LIP_LAND / 2                     # 181.625: where the roller meets the rear lip
     lever = contact_z - (TRACK_TOP - RAIL / 2)                            # from the track rail's centre, about which the cart tips
     assert abs(lever - S.GUIDE_H) < 0.05, f"section_check.py's GUIDE_H is {S.GUIDE_H}, the drawn lever of the top guide {lever:.3f}"
-    assert abs(B.RAIL_LEN - S.RAIL_LEN) < 1e-6 and abs(B.END_SEAT_L - S.SOCKET_L) < 1e-6, "the rails or sockets differ from section_check.py"
+    # ADR-0027 (T-0252): both rails start on the tower's stop at section_check.py's datum and are cut where its part 0027
+    # cuts them; the tower socket is its SOCKET_L long. (Its part 12 still checks ADR-0016's 800 mm rail: mech's record.)
+    assert abs(B.top_rail_span()[0] - S.rail_x0) < 1e-6 and abs(B.END_SEAT_L - S.SOCKET_L) < 1e-6, "the rails' datum or the socket differ from section_check.py"
+    assert abs(B.top_rail_pieces()[0][1] - B.top_rail_pieces()[0][0] - S.RAIL_STARTER) < 1e-6, "the starter's rail piece differs from section_check.py"
     out["top_guide_lever_mm"] = round(lever, 3)
     # the moment on an upper bin's shelf: shelf_sag() and section_check.py (ADR-0016 Amendment 2, B4: 1.49 N m)
     moment = B.shelf_sag(B.build_shell())[1]
@@ -422,11 +433,35 @@ def verify():
         assert B._common(Pos(0, 0.05, 0) * f, top_rail) > eps, "the follower does not bear on the slot's rear lip"
         assert B._common(Pos(0, -(S.SLOT_W - S.BRG_OD) + 0.05, 0) * f, top_rail) < eps, "the follower has less play forward than the slot gives"
     lv = (NZ - 1) * H
-    sockets = [("tower socket", Pos(-B.TOWER, 0, lv) * B._rail_socket("tower")),
-               ("cap socket", Pos(NX_BINS * B.W, 0, lv) * B._mirror(B._rail_socket("cap"), B.CAP))]
+    sockets = [("tower socket", Pos(-B.TOWER, 0, lv) * B._rail_socket("tower"))]      # the cap has none since T-0252
     foll = solid(_span(FOLLOWER["top follower"], X_WELL, X_LAST))
     out["follower_to_sockets_mm"] = {t: round(foll.distance_to(s), 2) for t, s in sockets}
     assert min(out["follower_to_sockets_mm"].values()) >= 20.0, "the follower comes within 20 mm of a socket (section_check.py part 12)"
+    # 1c'. The seams of the top rail (ADR-0027 section 2, T-0252). The follower crosses every seam between two pieces that
+    #      lies inside its travel, on the rear lip of both: just short of the seam it bears on the left piece, just past it
+    #      on the right. The last piece's right end (the last column's face) lies outside the travel. As drawn the ends
+    #      touch and line up; the step a seam may have is ADR-0027's [assumed] 0.2 mm (B-006 measures it), and a gap
+    #      lowers the 5 mm roller by its sagitta: SEAM_GAP_LIMIT's dip is what ADR-0027 accepts.
+    pieces = B.top_rail_pieces()
+    half = (FOLLOWER["top follower"][1] - FOLLOWER["top follower"][0]) / 2
+    crossed = []
+    for (a0, a1), (b0, b1) in zip(pieces, pieces[1:]):
+        seam = a1
+        assert X_WELL + half < seam < X_LAST - half, f"the seam at x {seam:g} is not crossed by the follower's travel"
+        for x, (p0, p1) in ((seam - half - 0.5, (a0, a1)), (seam + half + 0.5, (b0, b1))):
+            piece = B.rail_body(p0, p1, MAST_Y, NZ * H, up=-1, far_slot=True)
+            f = solid(_shift(FOLLOWER["top follower"], x))
+            assert B._common(f, piece) < eps and B._common(Pos(0, 0.05, 0) * f, piece) > eps, \
+                f"the follower does not run on the rear lip of the piece x {p0:g} to {p1:g} at the seam x {seam:g}"
+        crossed.append(seam)
+    assert pieces[-1][1] > X_LAST + half, "the follower runs off the last piece's end"
+    roller_r = FOLLOWER_ROLLER_D / 2
+    dip = lambda g: roller_r - math.sqrt(roller_r ** 2 - (g / 2) ** 2)
+    out["top_rail_seams_crossed"] = crossed
+    out["top_rail_seam"] = {"step_limit_mm [assumed] ADR-0027": SEAM_STEP_LIMIT, "gap as drawn": 0.0,
+                            f"roller dip at a {SEAM_GAP_LIMIT:g} mm gap [derived]": round(dip(SEAM_GAP_LIMIT), 3),
+                            "roller dip at a 0.3 mm gap [derived]": round(dip(0.3), 4)}
+    assert dip(SEAM_GAP_LIMIT) < 0.06, "a 1 mm gap at a seam lowers the roller more than ADR-0027 says (0.05 mm)"
 
     # 1d. The drawn cap, pin and roller (parts/mast_cap.py) inside their envelopes, on the real column, and doing their jobs.
     import mast_cap as MC

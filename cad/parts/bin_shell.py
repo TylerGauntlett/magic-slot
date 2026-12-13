@@ -139,21 +139,23 @@ SEAT_RIB_W, SEAT_RIB_H = RAIL_SLOT - 2 * FIT, 1.5   # mm rib that enters a rail'
 PRONG_L = 8.0                 # mm length of a snap prong pair along the rail
 SADDLE_X = (54.0, 162.0)      # mm two saddles per base (ADR-0016)
 SADDLE_L, SADDLE_W = 20.0, 24.0   # mm saddle pedestal
-# Both rails end in drop-in sockets (ADR-0016 Amendment 2, B3 and B5; drawn by T-0147): open above, so a rail is lowered
-# straight down onto the mast's roller (top guide) or onto its saddles (track). The names END_SEAT_L and RAIL_END_GAP
-# are kept because lanes/mech/cover_check.py reads them for the rail's span.
-RAIL_LEN = 800.0              # mm both rails [assumed design value] ADR-0016 Amendment 2, B4; a length sold pre-cut (finding T-0077)
-END_SEAT_L = 40.0             # mm a top-rail socket along the wall, from the end module's inner wall face (B3); was a 20 mm seat (T-0121)
+# Both rails are cut per column (ADR-0027 section 2; the track rail by T-0187, the top rail by T-0252): the starter's
+# piece runs from the stop in the tower to the right face of its second column, each add-on's is its column's 216 mm.
+# The top rail's tower end drops into a socket in the top tower segment (ADR-0016 Amendment 2, B3 and B5, drawn by
+# T-0147): open above, a ledge, a snap, and the stop that is the datum along the wall. Every other support of the top
+# rail is a joint frame's rib (T-0252): the cap carries no rail and no socket (ADR-0027 section 3, ICD-01 section 6).
+END_SEAT_L = 40.0             # mm the tower socket along the wall, from the tower's inner wall face (B3); was a 20 mm seat (T-0121)
 END_SEAT_Z0 = 2.0             # mm a socket's ledge keeps above the top of the screw and the umbilical (z = 176): [derived] retriever_envelope.py
-RAIL_END_GAP = 6.0            # mm from the top rail's tower end to the tower's inner wall: the datum (ADR-0016 Amendment 2, B3;
-                              # derived as the 800 mm rail centred in the 50 mm cap's wall, kept when the cap became 82, T-0191)
+RAIL_END_GAP = _rack.S.rail_x0 + TOWER - SHELL   # 6.0 mm from both rails' tower end to the tower's inner wall: the datum.
+                              # Derived from mech's rail datum, x -111 (section_check.py part 12, ADR-0027 section 2's table),
+                              # not typed here (T-0252)
 SOCKET_WALL = 2.0             # mm ledge under the rail, web in front of it, pad behind it (B3)
-STOP_T = {"tower": RAIL_END_GAP, "cap": RAIL_END_GAP - 2.0}   # mm stop blocks: the tower end is the datum (rail pushed against it);
-                              # the cap's leaves 2.0 mm for a cut 1.5 mm out and for the shell growing 0.36 mm more per 10 K (B3)
-CAP_WEB_X0 = 670.0            # mm (wall frame) the cap socket's front web starts here, not at the socket's inner end: at the
-                              # last column the reach pulley reaches x 667.1 at band height (ADR-0016 Amendment 3, C3; T-0168)
-CAP_RAIL_GAP = NX * W + CAP - SHELL - (-TOWER + SHELL + RAIL_END_GAP + RAIL_LEN)   # 38 mm: the rail's cap end to the 82 mm cap's
-                              # inner wall. The cap's top socket stands that far in, where the rail ends, until T-0252 takes it away
+SOCKET_Y_PLAY = 0.5           # mm the tower socket's web and pad stand off the rail, each side [assumed] (T-0252). The joint frames
+                              # locate the top rail across (their tabs, through their ribs); the socket only carries it and stops
+                              # it along the wall, so the two cannot fight. 0.5 covers the frame printing 0.23 % short or long
+                              # over its 214.6 mm from tab to rib; the guide force never reverses (section_check.py part 11), so
+                              # whatever play is left is taken up one way
+STOP_T = {"tower": RAIL_END_GAP}   # mm the stop block at the tower end: the rail is pushed against it (the datum)
 SNAP_FROM_STOP = (10.0, 30.0) # mm where along a socket the rib and snap stand, measured from the stop's face (B5)
 GUSSET = 16.0                 # mm the tower socket's printing gusset: 45 degrees under the front web, from the outer wall. It ends
                               # 16 mm in, well short of where the lift screw passes (x 23 mm in, z up to 176) with the mast in the well
@@ -428,26 +430,41 @@ def rail_body(x0, x1, yc, z_slot, up=1, back_slot=False, far_slot=False):
     return r
 
 
-def top_rail_span():
-    """Where the top guide rail lies along the wall: RAIL_LEN long from RAIL_END_GAP inside the tower's inner wall (x -111 to
-    689); its cap end is CAP_RAIL_GAP short of the cap's inner wall (T-0191)."""
-    x0 = -TOWER + SHELL + RAIL_END_GAP
-    return x0, x0 + RAIL_LEN
+def _rail_x0():
+    """Both rails' tower end: RAIL_END_GAP inside the tower's inner wall, on the stop (x -111, the datum)."""
+    return -TOWER + SHELL + RAIL_END_GAP
 
 
-def top_rail_body():
-    """The top guide rail in place, with the three slots something uses: top (lid ribs, lid keepers), rear (back covers'
-    keepers) and bottom (the sockets' snaps, the mast's roller)."""
-    x0, x1 = top_rail_span()
-    return rail_body(x0, x1, GUIDE_Y, NZ * H, up=-1, back_slot=True, far_slot=True)
+def top_rail_pieces(nx=None):
+    """The top guide rail as ADR-0027 cuts it (T-0252): (x0, x1) of each piece, the same cuts as the track rail's. The
+    starter's runs from the tower socket's stop to the right face of its second column (543 mm); each add-on's is its
+    column's width (216 mm), flush with its faces. Each seam is held from above by the joint frame's rib (`frame_rib()`)."""
+    nx = P.BLOCKS_WIDE if nx is None else nx
+    return [(_rail_x0(), 2 * W)] + [(c * W, (c + 1) * W) for c in range(2, nx)]
+
+
+def top_rail_span(nx=None):
+    """Where the top guide rail lies along the wall, all its pieces: from the tower socket's stop (x -111) to the last
+    column's right face (x 648 at three columns). Nothing of it is in the cap (ADR-0027 section 3)."""
+    pieces = top_rail_pieces(nx)
+    return pieces[0][0], pieces[-1][1]
+
+
+def top_rail_body(nx=None):
+    """The top guide rail's pieces in place, with the three slots something uses: top (the frames' ribs, the lids' ribs and
+    keepers), rear (back covers' keepers) and bottom (the tower socket's snap, the mast's roller)."""
+    out = None
+    for x0, x1 in top_rail_pieces(nx):
+        r = rail_body(x0, x1, GUIDE_Y, NZ * H, up=-1, back_slot=True, far_slot=True)
+        out = r if out is None else out + r
+    return out
 
 
 def track_rail_pieces(nx=None):
     """The track rail as ADR-0027 cuts it: (x0, x1) of each piece. The starter's runs from the stop in the tower base to
     the right face of its second column (543 mm); each add-on's is its column's width (216 mm), flush with its faces."""
     nx = P.BLOCKS_WIDE if nx is None else nx
-    x0 = top_rail_span()[0]
-    return [(x0, 2 * W)] + [(c * W, (c + 1) * W) for c in range(2, nx)]
+    return [(_rail_x0(), 2 * W)] + [(c * W, (c + 1) * W) for c in range(2, nx)]
 
 
 def track_rail_body(nx=None):
@@ -458,46 +475,43 @@ def track_rail_body(nx=None):
     return out
 
 
-def _rail_socket(end):
-    """The socket one end of the top guide rail drops into (ADR-0016 Amendment 2, B3 and B5), in the frame of a top end
-    segment drawn as the tower (outer wall at x = 0, level underside at z = 0). `end` is "tower" or "cap".
+def _rail_socket(end="tower"):
+    """The socket the top guide rail's tower end drops into (ADR-0016 Amendment 2, B3 and B5), in the frame of the top
+    tower segment (outer wall at x = 0, level underside at z = 0). The cap has none since T-0252 (ADR-0027 section 3).
 
-    Open above: a 2 mm ledge under the rail carries it (and the lids lying on it), the rear pad takes the mast's push
-    backward, a 2 mm web stands in front, and a stop block at the end wall fixes it along the wall: at the tower the rail
-    is pushed against it (the datum), at the cap it leaves 2 mm. A rib with a snap stands on the ledge in the rail's
-    bottom slot, 10 to 30 mm from the stop: it locates the rail across and keeps a lid being pulled off from lifting it.
-    The roller on the mast uses the same slot, but never comes nearer than 32 mm to a socket.
+    Open above: a 2 mm ledge under the rail carries its end (and the lids lying on it), a stop block at the end wall
+    fixes it along the wall (the rail is pushed against it: the datum), and a snap stands on the ledge in the rail's
+    bottom slot, 10 to 30 mm from the stop, to keep a lid being pulled off from lifting it. Across, the socket does not
+    locate the rail: the front web and rear pad stand SOCKET_Y_PLAY off its faces and the snap's legs are sprung, because
+    the joint frames' tabs and ribs locate it (T-0252); two locators would fight over the frame's print error.
+    The roller on the mast uses the same slot, but never comes nearer than 32 mm to the socket.
 
     Nothing may hang below the ledge (z 178) behind the web: the umbilical passes there at z 176. In front, under the web,
-    the tower's socket has a printing gusset at 45 degrees from the outer wall, which ends well before the lift screw.
+    a printing gusset at 45 degrees from the outer wall ends well before the lift screw.
     """
+    assert end == "tower", "only the tower carries a top-rail socket (ADR-0027 section 3, T-0252)"
     z_r = H - RAIL                                  # 80: the rail's underside on the ledge
-    x_in = SHELL + (0.0 if end == "tower" else CAP_RAIL_GAP - RAIL_END_GAP)   # the cap's stands where the rail ends (T-0191)
+    x_in = SHELL
     x1 = x_in + END_SEAT_L
     x_stop = x_in + STOP_T[end]
-    y_f, y_b = GUIDE_Y - RAIL / 2, GUIDE_Y + RAIL / 2   # 219, 239: the rail's front and back faces
-    w, top = SOCKET_WALL, H - 2.0                   # web and pad end 2 mm under the lid, which lies on the rail
-    if end == "tower":
-        s = box(x_in, x1, y_f - w, Y_BACK, z_r - w, z_r)                # ledge, bridging 20 mm between web and pad
-        s += box(x_in, x1, y_f - w, y_f, z_r, top)                      # front web
-    else:                                                               # the cap's web, and the ledge under it, are shorter:
-        web_x1 = P.BLOCKS_WIDE * W + CAP - CAP_WEB_X0                   # the web starts at wall x 670 (Amendment 3, C3)
-        s = box(x_in, x1, y_f, Y_BACK, z_r - w, z_r)
-        s += box(x_in, web_x1, y_f - w, y_f, z_r - w, top)
-    s += box(x_in, x1, y_b, Y_BACK, z_r, top)                           # rear pad: the rail's back bears on it
+    y_f, y_b = GUIDE_Y - RAIL / 2 - SOCKET_Y_PLAY, GUIDE_Y + RAIL / 2 + SOCKET_Y_PLAY   # 218.5, 239.5: web and pad faces
+    w, top = SOCKET_WALL - SOCKET_Y_PLAY, H - 2.0   # 1.5 mm: the web's front face stays at y 217, 1 mm behind the lid's boss
+                                                    # (END_BOSS); web and pad end 2 mm under the lid, which lies on the rail
+    s = box(x_in, x1, y_f - w, Y_BACK, z_r - SOCKET_WALL, z_r)          # ledge, bridging 21 mm between web and pad
+    s += box(x_in, x1, y_f - w, y_f, z_r, top)                          # front web
+    s += box(x_in, x1, y_b, Y_BACK, z_r, top)                           # rear pad: a backstop, SOCKET_Y_PLAY behind the rail
     s += box(x_in, x_stop, y_f, y_b, z_r, top)                          # stop
-    for part in _rail_seat(x_stop + SNAP_FROM_STOP[0], x_stop + SNAP_FROM_STOP[1], GUIDE_Y, z_r, up=1):
+    for part in _rail_seat(x_stop + SNAP_FROM_STOP[0], x_stop + SNAP_FROM_STOP[1], GUIDE_Y, z_r, up=1)[2:]:   # the snap's legs
         s += part
-    if end == "tower":
-        s += socket_gusset()
+    s += socket_gusset()
     return s
 
 
 def socket_gusset():
     """The tower socket's printing gusset under its front web (tower frame), alone, for the lift-screw check."""
     z0 = H - RAIL - SOCKET_WALL                     # 78: the ledge's underside
-    y_f = GUIDE_Y - RAIL / 2
-    return prism_y([(SHELL, z0), (SHELL + GUSSET, z0), (SHELL, z0 - GUSSET)], y_f - SOCKET_WALL, y_f)
+    y_f = GUIDE_Y - RAIL / 2 - SOCKET_Y_PLAY        # the web's rear face
+    return prism_y([(SHELL, z0), (SHELL + GUSSET, z0), (SHELL, z0 - GUSSET)], y_f - (SOCKET_WALL - SOCKET_Y_PLAY), y_f)
 
 
 def _end_saddle(end):
@@ -809,7 +823,23 @@ def build_frame():
     f += box(-FRAME_HALF, FRAME_HALF, Y_BACK, FRAME_Y1, -NZ * H, 0)
     for side in (-1, 1):
         f += _tab(side)
+    for part in frame_rib():
+        f += part
     return f
+
+
+def frame_rib():
+    """The rib under the strut's rear end (ADR-0027 section 2, T-0252), frame frame (seam at x = 0, strut underside z = 0):
+    it stands down in the top guide rail's top slot from FRAME_HALF left of the seam to SEAM_TONGUE right of it, so it is
+    in the slot of both rail ends at a seam. Two wedge lengths line the ends up (the slot's lips sit on their flanks: no
+    play across), and between them one snap's legs, straddling the seam, hook under the lips of both ends and hold them
+    up against the lids' weight. The same frame at every column edge: at x 216 the starter's piece runs on under it, and
+    at the last edge the part right of the seam stands in free air in the cap's room."""
+    x0, x1 = -FRAME_HALF, SEAM_TONGUE
+    seat = _rail_seat(x0, x1, GUIDE_Y, 0.0, up=-1)
+    xm = (x0 + x1) / 2
+    wedges = [_wedge(a, b, 0.0, yc=GUIDE_Y, up=-1) for a, b in ((x0, xm - PRONG_L / 2 - 1.0), (xm + PRONG_L / 2 + 1.0, x1))]
+    return wedges + seat[2:]
 
 
 def frame_x():
@@ -824,7 +854,8 @@ def build_lid(width=W, end=False, first=False, framed=False):
     rail's top face at the back (no longer on back panels); a rib in the rail's top slot steadies the rail and locates
     the lid across, a lip behind the rail overlaps the back covers' heads, and two magnets over the rail's top slot
     pull it down onto partners in keepers under the slot's lips. An end module's lid lies on its segment's three walls
-    and on the rail, located by the walls' tongues; its two magnets sit over a boss on the outer wall (`build_end`).
+    and (the tower's) on the rail, located by the walls' tongues; its two magnets sit over a boss on the outer wall
+    (`build_end`). The cap's has no rail under it since T-0252, so no rib.
 
     Between joint frames (ADR-0027, T-0251): a bin's lid spans COVER_X of its column, the starter's `first` column's from
     the tower (x 0) to the frame; the cap's (`framed`) stops COVER_SEAM short of the last frame's strut.
@@ -834,8 +865,8 @@ def build_lid(width=W, end=False, first=False, framed=False):
     lid = box(x0, x1, -SHELL, Y_BACK + SHELL, 0, LID_T)
     for g in _grooves(_end_runs(width, framed) if end else BIN_FRONT_RUNS, 0):
         lid -= g
-    for xa in ([width / 2 - 10] if end else [x - 10 for x in SADDLE_X]):
-        for part in _rail_seat(xa, xa + 20, GUIDE_Y, 0, up=-1, snap=False):   # steadies the rail; the sockets carry it
+    for xa in (([] if framed else [width / 2 - 10]) if end else [x - 10 for x in SADDLE_X]):   # no rail under the cap (T-0252)
+        for part in _rail_seat(xa, xa + 20, GUIDE_Y, 0, up=-1, snap=False):   # steadies the rail; the socket and frames carry it
             lid += part
     if end:
         for y in END_MAG[1]:
@@ -924,10 +955,11 @@ def contact_frame(xf, s):
     return xbox(lambda v: xf + s * v, SHELL - 0.01, CONTACT_DEPTH, y - hy, y + hy, z - hz, z + hz)
 
 
-def _wedge(x0, x1, z0):
-    """The wedge rib that stands in a rail's bottom slot: its foot is the slot's opening, its flanks meet the lips."""
-    yc, w0 = TRACK_Y, RAIL_SLOT / 2
-    return prism_x([(yc - w0, z0), (yc + w0, z0), (yc + WEDGE_TOP / 2, z0 + WEDGE_H), (yc - WEDGE_TOP / 2, z0 + WEDGE_H)], x0, x1)
+def _wedge(x0, x1, z0, yc=TRACK_Y, up=1):
+    """The wedge rib that stands in a rail's slot facing the plane z0 (`up` +1: the track rail's bottom slot, from below;
+    -1: the top rail's top slot, from above): its foot is the slot's opening, its flanks meet the lips."""
+    w0, z1 = RAIL_SLOT / 2, z0 + up * WEDGE_H
+    return prism_x([(yc - w0, z0), (yc + w0, z0), (yc + WEDGE_TOP / 2, z1), (yc - WEDGE_TOP / 2, z1)], x0, x1)
 
 
 def _seam_saddle(xf):
@@ -1287,10 +1319,10 @@ def build_end(width, top=False, end="tower", screen=False, framed=False):
 
     No floor and no top: the tower is the shaft the retriever changes level in (ADR-0016), and the cap is the room
     the lift carriage overhangs into. Unlike a bin it can carry its own rear wall, because the mast never reaches
-    its outer wall. The `top` segment also carries the top guide rail's socket (ADR-0016 Amendment 2; `end` says which
-    stop); a lower segment cannot, because the umbilical (tower) and the reach motor (cap) pass that corner below
-    z = 176. The top segment also carries the boss with the partners of its lid's magnets, 1 mm in front of the
-    socket's front web (ADR-0018). The lower tower segment (`screen`) carries the screen's frame (T-0144,
+    its outer wall. The tower's `top` segment also carries the top guide rail's socket (ADR-0016 Amendment 2); a lower
+    segment cannot, because the umbilical passes that corner below z = 176. The cap's carries no socket and no rail
+    (ADR-0027 section 3, T-0252). Both top segments carry the boss with the partners of their lid's magnets, the tower's
+    1 mm in front of the socket's front web (ADR-0018). The lower tower segment (`screen`) carries the screen's frame (T-0144,
     `parts/screen_frame.py`): four pilot holes for its screws and the cable slot through its face. A `framed` segment
     (the cap's, T-0251) has the last joint frame on its joint face: its rear wall is notched for the post, and its tongue
     runs stop clear of the strut and the post.
@@ -1303,7 +1335,8 @@ def build_end(width, top=False, end="tower", screen=False, framed=False):
     if framed:
         s -= box(width - FRAME_HALF - COVER_SEAM, width + 1, Y_BACK - 0.01, Y_BACK + SHELL + 1, -1, H + 1)   # the post
     if top:
-        s += _rail_socket(end)
+        if end == "tower":
+            s += _rail_socket(end)                  # the cap's top segment has none since T-0252 (ADR-0027 section 3)
         s += _end_boss()
     if screen:
         import screen_frame as SF
@@ -1498,19 +1531,24 @@ LEDGE_TOL = 0.2               # mm a socket's ledge may print low [assumed] unti
 
 
 def lid_load_kg():
-    """The one figure for what may stand on a lid (review of T-0124, for ADR-0018 via T-0153), from the drawn sockets.
+    """The one figure for what may stand on a lid (review of T-0124, for ADR-0018 via T-0153), from the drawn supports.
 
-    Two things limit it: (a) on a lid's rear edge mid-wall everything goes into the top guide rail, which sags between its
-    sockets until the lid lands on the back covers' heads (COVER_TOP_GAP); (b) at a lid's centre mid-wall the plate sags
+    Two things limit it: (a) on a lid's rear edge mid-span everything goes into the top guide rail, which sags between its
+    supports until the lid lands on the back covers' heads (COVER_TOP_GAP); (b) at a lid's centre mid-span the plate sags
     (lid_sag(), PLA at half stiffness) and its rear support comes down by half of what the rail sags under half the load,
     until it meets the beam band (P.LID_CLEARANCE_MM). Both lose LEDGE_TOL first and the rail's sag under the lids alone.
     Returns a dict; "kg" is the smaller, the figure to quote.
     """
-    x0, x1 = top_rail_span()
-    span = (x1 + RAIL_END_GAP - END_SEAT_L / 2) - (x0 - RAIL_END_GAP + END_SEAT_L / 2)     # 772: socket centre to socket centre
+    # T-0252: the rail is held at the tower socket and at every joint frame's rib, so its spans are the supports' gaps:
+    # 216 mm between frames (an add-on column), and the starter's first, tower socket's centre to the first frame, longer.
+    # The longest governs, each taken as simply supported (the starter's piece runs on over the frame at x 216, which
+    # only stiffens it); section_check.py's part 0027 takes the same two spans.
+    supports = [top_rail_span()[0] + END_SEAT_L / 2] + frame_x()
+    spans = [b - a for a, b in zip(supports, supports[1:])]
+    span = max(spans)                                                                       # 307: tower socket to x 216
     rail_per_kg = 9.81 * span ** 3 / (48 * E_ALU * RAIL_I)
-    lid_n = build_lid().volume / 1000 * PLA_G_CM3 / 1000 * 9.81
-    w = 0.5 * P.BLOCKS_WIDE * lid_n / span                                                  # N/mm: half of every lid on the rail
+    lid_n = build_lid(first=True).volume / 1000 * PLA_G_CM3 / 1000 * 9.81
+    w = 0.5 * lid_n / W                                                                     # N/mm: half of a lid on its column
     rail_own = 5 * w * span ** 4 / (384 * E_ALU * RAIL_I)
     plate_per_kg, plate_own, room = lid_sag()
     rear = (COVER_TOP_GAP - LEDGE_TOL - rail_own) / rail_per_kg
@@ -1519,7 +1557,10 @@ def lid_load_kg():
     # both home trips meet a lid (ICD-01 section 5, T-0198). mech's lanes/mech/lift_tolerance.py holds that budget for
     # ADR-0027's 196 mm lid; the figure to quote is the smallest of its three limits at the drawn thickness.
     lift = min(_lift_tolerance().lid_limit_kg(LID_T))
+    addon = W ** 3 / (48 * E_ALU * RAIL_I) * 9.81
+    rear_addon = (COVER_TOP_GAP - LEDGE_TOL - 5 * w * W ** 4 / (384 * E_ALU * RAIL_I)) / addon
     return {"kg": min(rear, lift), "lift_kg": lift, "rear_edge_kg": rear, "centre_kg": centre, "span_mm": span,
+            "spans_mm": spans, "addon_span_mm": W, "rear_edge_addon_kg": rear_addon,
             "rail_mm_per_kg": rail_per_kg, "rail_own_mm": rail_own, "plate_mm_per_kg": plate_per_kg}
 
 
@@ -1679,8 +1720,7 @@ def _cap_checks(at, kind):
     out.update(cap_width_mm=CAP, cap_stub_teeth=STUB_TEETH, cap_stub_mm=round(STUB_L, 2),
                cap_stub_past_two_teeth_at_hard_stop_mm=round(stub_end - pin_x - _S.MESH_HALF, 2),
                cap_leaf_face_x=round(face + u0, 2), cap_leaf_face_into_cap_mm=round(u0, 2),
-               cap_stop_face_x=round(face + s0, 2), cap_leaf_back_to_rear_wall_mm=round(Y_BACK - back, 2),
-               cap_top_socket_from_inner_wall_mm=CAP_RAIL_GAP - RAIL_END_GAP)
+               cap_stop_face_x=round(face + s0, 2), cap_leaf_back_to_rear_wall_mm=round(Y_BACK - back, 2))
     return out
 
 
@@ -1779,7 +1819,7 @@ def _frame_checks(at, kind, top_rail, eps=1e-3):
     nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
     _sz = PIECES["bin_frame"]().bounding_box().size
     printed = sorted((_sz.X, _sz.Y, _sz.Z))
-    assert printed[-1] <= 250.0 and printed[0] <= FRAME_HALF * 2 + 1e-6, f"the joint frame does not print flat on the A1: {printed}"
+    assert printed[-1] <= 250.0 and printed[0] <= FRAME_HALF + SEAM_TONGUE + 1e-6, f"the joint frame does not print flat on the A1: {printed}"
     tension = {}
     for c, t in enumerate(frames):
         f = at[t]
@@ -1795,11 +1835,77 @@ def _frame_checks(at, kind, top_rail, eps=1e-3):
             assert _vol(Pos(0, 0.01, 0) * f & at[b]) > 1e-4, f"{t}'s tab does not bear on the rear face of {b}'s slot"
             assert _common(Pos(0, -(SLOT_Y[1] - SLOT_Y[0] - TAB_T) + 0.01, 0) * f, at[b]) < eps, f"{t}'s tab has no room in {b}'s slot"
             tension[t] = tension.get(t, 0) + 1
+    # T-0252: the rib under the strut's rear end stands in the top rail's top slot from 10 mm left of the seam to 12 mm
+    # right of it. It fits (no overlap), it is in the slot of the piece on each side of a seam, and it has no play across:
+    # moved 0.05 mm either way along y, its wedges meet the slot's lips. So the frame, located by its tabs (no play
+    # backward, above), locates the rail; the tower socket stands SOCKET_Y_PLAY off the rail (`_top_rail_checks()`).
+    seams = {round(x0, 6) for x0, _ in top_rail_pieces()[1:]}
+    for t in frames:
+        f, xs = at[t], (_bb(at[t])[0] + _bb(at[t])[3]) / 2
+        rib = f & box(xs - FRAME_HALF - 1, xs + SEAM_TONGUE + 1, GUIDE_Y - RAIL_SLOT / 2, GUIDE_Y + RAIL_SLOT / 2, nz * H - 6.0, nz * H - 1e-3)
+        assert _vol(rib) > 50.0, f"{t} has no rib in the top guide rail's top slot"
+        rb = _bb(rib)
+        assert abs(rb[0] - (xs - FRAME_HALF)) < 1e-3 and abs(rb[3] - (xs + SEAM_TONGUE)) < 1e-3, \
+            f"{t}'s rib does not run from {FRAME_HALF:g} mm left of the seam to {SEAM_TONGUE:g} mm right of it (ADR-0027)"
+        assert _common(f, top_rail) < eps, f"{t}'s rib does not fit the top guide rail's slot"
+        for dy in (-0.05, 0.05):
+            assert _common(Pos(0, dy, 0) * f, top_rail) > eps, f"{t}'s rib has play across the rail's slot: it would not line the ends up"
+        if round(xs, 6) in seams:
+            for a, b in ((xs - FRAME_HALF, xs), (xs, xs + SEAM_TONGUE)):
+                piece = next(rail_body(x0, x1, GUIDE_Y, nz * H, up=-1, far_slot=True) for x0, x1 in top_rail_pieces() if x0 < (a + b) / 2 < x1)
+                assert _common(Pos(0, 0.05, 0) * (f & box(a, b, 0, 300, nz * H - 6.0, nz * H)), piece) > eps, \
+                    f"{t}'s rib is not in the slot of the rail piece at x {a:g} to {b:g}"
     tab = _tab(1)
     area = _vol(tab & box(-50, 50, SLOT_Y[1] - 0.05, SLOT_Y[1], -50, 50)) / 0.05
     return dict(joint_frames=len(frames), joint_frame_printed_mm=tuple(round(v, 1) for v in printed),
+                frame_rib_mm=(-FRAME_HALF, SEAM_TONGUE), top_rail_seams_held=sorted(seams),
                 joint_frame_g=round(PIECES["bin_frame"]().volume / 1000 * PLA_G_CM3),
                 hook_tabs_bearing=tension, hook_tab_bearing_mm2=round(area, 1), cover_x_mm=widths)
+
+
+def _top_rail_checks(at, kind, top_rail, eps=1e-3):
+    """The top guide rail's pieces and what carries them (ADR-0027 section 2, T-0252). Returns its numbers.
+
+    Pieces: 543 mm for the starter and 216 per add-on, the same cuts as the track rail, ending at the last column's face.
+    The tower socket carries the starter's tower end: it fits, the rail lies on its ledge and against its stop (the datum),
+    nothing of it hangs below z 178 behind its web or reaches the lid's underside, and across it stands SOCKET_Y_PLAY off
+    the rail each side, so it does not locate it (the frames do: `_frame_checks()`). The cap carries nothing of the rail.
+    """
+    nx, nz = P.BLOCKS_WIDE, P.BLOCKS_HIGH
+    pieces, span = top_rail_pieces(), top_rail_span()
+    assert [round(b - a, 3) for a, b in pieces] == [round(2 * W - _rail_x0(), 3)] + [W] * (nx - 2), "the top rail pieces are not 543 and 216 mm"
+    assert pieces == track_rail_pieces(), "the top rail is not cut where the track rail is (ADR-0027 section 2)"
+    assert abs(span[1] - nx * W) < 1e-6, "the top rail does not end at the last column's right face"
+    seats = [t for t in at if kind[t] == "tower_top"]
+    assert len(seats) == 1, "the top guide rail's tower end is not carried by one socket in the top tower segment"
+    s, ledge_z0 = at[seats[0]], nz * H - RAIL - SOCKET_WALL
+    x_in = -TOWER + SHELL
+    held = s & box(x_in, x_in + END_SEAT_L, GUIDE_Y - RAIL / 2 - SOCKET_WALL, Y_BACK, ledge_z0, nz * H)
+    assert _vol(held) > 1000.0, "the top tower segment has no socket for the top guide rail"
+    assert _common(s, top_rail) < eps, "the top guide rail does not fit the tower socket"
+    assert _vol(s & Pos(0, 0, -0.01) * top_rail) > 1e-4, "the top guide rail does not lie on the tower socket's ledge"
+    assert _vol(s & Pos(-0.01, 0, 0) * top_rail) > 1e-4, "the top guide rail does not touch the tower socket's stop (the datum)"
+    # across: the web and the pad SOCKET_Y_PLAY off; the snap's legs are sprung and leave out of this (they bend)
+    legs = box(x_in + STOP_T["tower"] + SNAP_FROM_STOP[0] - 0.5, x_in + STOP_T["tower"] + SNAP_FROM_STOP[1] + 0.5,
+               GUIDE_Y - RAIL_SLOT / 2 - 3.0, GUIDE_Y + RAIL_SLOT / 2 + 3.0, ledge_z0, nz * H)
+    walls = s - legs
+    for sign, what in ((1, "rear pad"), (-1, "front web")):
+        near = _common(walls, Pos(0, sign * (SOCKET_Y_PLAY - 0.01), 0) * top_rail)
+        far = _common(walls, Pos(0, sign * (SOCKET_Y_PLAY + 0.01), 0) * top_rail)
+        assert near < eps < far, f"the tower socket's {what} is not {SOCKET_Y_PLAY:g} mm off the top guide rail"
+    behind = s & box(x_in, x_in + END_SEAT_L, GUIDE_Y - RAIL / 2, Y_BACK, 0, ledge_z0)
+    assert _vol(behind) < eps, f"the tower socket hangs below z {ledge_z0:g} behind its web, where the umbilical passes"
+    assert _vol(s & box(x_in, x_in + END_SEAT_L, GUIDE_Y - RAIL / 2 - SOCKET_WALL, Y_BACK, nz * H - SOCKET_WALL, nz * H)) < eps, \
+        "the tower socket reaches the lid's underside: the lid must lie on the rail only"
+    # the cap: no socket, no rail (ADR-0027 section 3; T-0191 kept one 32 mm in, T-0252 takes it away)
+    face = nx * W
+    for t in at:
+        if kind[t] in ("cap", "cap_top", "cap_lid", "cap_base"):
+            room = box(face, face + CAP, GUIDE_Y - RAIL / 2 - SOCKET_WALL, Y_BACK, ledge_z0 - 30.0, nz * H)
+            assert _vol(at[t] & room) < eps, f"{t} still has something of a top-rail socket (ADR-0027: the cap carries no rail)"
+    assert _vol(Pos(0, 0, 0) * top_rail & box(face, face + CAP, 0, 300, 0, 300)) < eps, "the top guide rail reaches into the cap"
+    return dict(top_rail_pieces_mm=[round(b - a, 1) for a, b in pieces], top_rail_x=(round(span[0], 1), round(span[1], 1)),
+                top_rail_sockets=len(seats), tower_socket_y_play_mm=SOCKET_Y_PLAY)
 
 
 def verify():
@@ -1897,22 +2003,25 @@ def verify():
         front_row = box(0, nx * W, CARD_Y_MIN, BEAM_TIP_Y, z0 + WALL_H + 1, z0 + NECK_TOP - 0.5)
         hit = sum(_common(s, front_row) for t, s in at.items() if kind[t] in ("bin", "io") and t.endswith(str(lv)))
         assert hit > eps, "a card carried along the front row no longer meets a land web: is the travel rule still needed?"
-    shaft = box(span[0], span[1], D, Y_BACK, 0, nz * H)                                        # mast, carriage, motors: all of it,
-    shaft -= box(span[0], span[1], GUIDE_Y - RAIL / 2, GUIDE_Y + RAIL / 2, nz * H - RAIL, nz * H)   # less the top guide rail itself
+    # T-0252: the rail now ends at the last column's face; the rooms still run into the cap as far as the 800 mm rail did,
+    # to 40 mm short of its inner wall (the lid's boss and the striker are beyond), with the rail's band left out over the
+    # cap too, where the last frame's rib stands in free air.
+    x_room = nx * W + CAP - SHELL - END_SEAT_L
+    shaft = box(span[0], x_room, D, Y_BACK, 0, nz * H)                                         # mast, carriage, motors: all of it,
+    shaft -= box(span[0], x_room, GUIDE_Y - RAIL / 2, GUIDE_Y + RAIL / 2, nz * H - RAIL, nz * H)   # less the top guide rail's band
     ledge_z0 = nz * H - RAIL - SOCKET_WALL                                                      # 178: above screw and umbilical
-    for (xa, xb), deep in (((span[0] - RAIL_END_GAP, span[0] - RAIL_END_GAP + END_SEAT_L), GUSSET),
-                           ((span[1] + RAIL_END_GAP - END_SEAT_L, span[1] + RAIL_END_GAP), 0.0)):
-        shaft -= box(xa, xb, D, Y_BACK, ledge_z0 - deep, nz * H)                                # less the sockets (and the tower's
-                                                                                                # gusset): retriever_envelope.py
-                                                                                                # checks them exactly
-    shaft -= box(span[0], span[1], RAIL_BACK, Y_BACK, nz * H - RAIL, nz * H)                    # and the strip behind the rail at its height,
+    shaft -= box(span[0] - RAIL_END_GAP, span[0] - RAIL_END_GAP + END_SEAT_L, D, Y_BACK, ledge_z0 - GUSSET, nz * H)   # less the
+                                                                                                # tower socket and its gusset:
+                                                                                                # retriever_envelope.py checks
+                                                                                                # them exactly
+    shaft -= box(span[0], x_room, RAIL_BACK, Y_BACK, nz * H - RAIL, nz * H)                     # and the strip behind the rail at its height,
                                                                                                 # where the covers' bosses and the lid lips are
                                                                                                 # (ADR-0018; nothing of the retriever is above
                                                                                                 # z 176 behind y 239: retriever_envelope.py)
     well = box(span[0], 0, CARD_Y_MIN, D, 0, nz * H)
-    under = box(span[0], span[1], TROUGH_Y0 + 1, Y_BACK, -BASE_H + SHELL, 0)                   # the trough, less what holds the rail
-    under -= box(span[0], span[1], TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
-    under -= box(span[0], span[1], _rack.CURB_Y0, _rack.TIP_Y, _rack.FLOOR_Z_BIN, _rack.CURB_Z1_BIN)   # and the rack curb (ICD-01 section 6)
+    under = box(span[0], x_room, TROUGH_Y0 + 1, Y_BACK, -BASE_H + SHELL, 0)                    # the trough, less what holds the rail
+    under -= box(span[0], x_room, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
+    under -= box(span[0], x_room, _rack.CURB_Y0, _rack.TIP_Y, _rack.FLOOR_Z_BIN, _rack.CURB_Z1_BIN)   # and the rack curb (ICD-01 section 6)
     top_rail, track = top_rail_body(), track_rail_body()
     track_fit = track                                                           # less the leaves, which a rail lying over folds flat
     for c in range(nx):
@@ -1927,28 +2036,9 @@ def verify():
     out["card_top_to_lintel_underside_mm"] = round(NECK_TOP - (WALL_H + CARD_GAP + CARD_T), 2)
     saddles = sum({"base": len(SADDLE_X) + 1, "tower_base": 2, "cap_base": 0}[kind[t]] for t in at if kind[t].endswith("base"))
     out["rail_saddles"] = saddles
-    # Both rails drop into sockets at the two ends (ADR-0016 Amendment 2, B3): the top guide rail into one in each top end
-    # segment, the track rail onto an end saddle with a stop in each end base. Nothing else carries the top guide rail.
-    seats = [t for t in at if kind[t] in ("tower_top", "cap_top")]
-    assert sorted(kind[t] for t in seats) == ["cap_top", "tower_top"], "the top guide rail is not carried by one socket at each end"
-    assert abs((span[1] - span[0]) - RAIL_LEN) < 1e-6, "the rails are not RAIL_LEN long"
-    ledge_z0 = nz * H - RAIL - SOCKET_WALL
-    for t in seats:
-        s = at[t]
-        held = s & box(span[0] - RAIL_END_GAP, span[1] + RAIL_END_GAP, GUIDE_Y - RAIL / 2 - SOCKET_WALL, Y_BACK, ledge_z0, nz * H)
-        assert _vol(held) > 1000.0, f"{t} has no socket for the top guide rail"
-        assert _common(s, top_rail) < eps, f"the top guide rail does not fit the socket in {t}"
-        for what, shift in (("ledge", (0, 0, -0.01)), ("rear pad", (0, 0.01, 0))):
-            assert _vol(s & Pos(*shift) * top_rail) > 1e-4, f"the rail does not bear on the {what} of the socket in {t}"
-        behind = s & box(span[0] - RAIL_END_GAP, span[1] + RAIL_END_GAP, GUIDE_Y - RAIL / 2, Y_BACK, 0, ledge_z0)
-        assert _vol(behind) < eps, f"the socket in {t} hangs below z {ledge_z0:g} behind its web, where the umbilical passes"
-        assert _vol(s & box(span[0] - RAIL_END_GAP, span[1] + RAIL_END_GAP, GUIDE_Y - RAIL / 2 - SOCKET_WALL, Y_BACK, nz * H - SOCKET_WALL, nz * H)) < eps, \
-            f"the socket in {t} reaches the lid's underside: the lid must lie on the rail only"
-    tower_top, cap_top = (next(at[t] for t in seats if kind[t] == k) for k in ("tower_top", "cap_top"))
-    assert _vol(tower_top & Pos(-0.01, 0, 0) * top_rail) > 1e-4, "the top guide rail does not touch the tower socket's stop (the datum)"
-    gap = STOP_T["tower"] - STOP_T["cap"]
-    assert _vol(cap_top & Pos(gap - 0.01, 0, 0) * top_rail) < eps < _vol(cap_top & Pos(gap + 0.01, 0, 0) * top_rail), \
-        f"the top guide rail is not {gap} mm from the cap socket's stop"
+    # The top guide rail on the tower socket and the joint frames' ribs (T-0252); the track rail on an end saddle with
+    # a stop in the tower base (ADR-0016 Amendment 2, B3 and B5), the datum for both.
+    out.update(_top_rail_checks(at, kind, top_rail))
     assert _common(at["tower_base"], track) < eps and _vol(at["tower_base"] & Pos(0, 0, -0.01) * track) > 1e-4, \
         "the track rail does not sit on the tower base's end saddle"
     assert _vol(at["tower_base"] & Pos(-0.01, 0, 0) * track) > 1e-4, "the track rail does not touch the tower base's stop (the datum)"
@@ -1958,8 +2048,7 @@ def verify():
     out.update(_base_joint(at, kind, track))
     boss_gap = (GUIDE_Y - RAIL / 2 - SOCKET_WALL) - END_BOSS[1][1]
     assert boss_gap >= 0.5, "the lid magnets' boss runs into the socket's front web"
-    out.update(top_rail_sockets=len(seats), socket_mm=END_SEAT_L, rail_end_gap_mm=RAIL_END_GAP,
-               cap_stop_gap_mm=gap, socket_web_to_lid_boss_mm=round(boss_gap, 2))
+    out.update(socket_mm=END_SEAT_L, rail_end_gap_mm=RAIL_END_GAP, socket_web_to_lid_boss_mm=round(boss_gap, 2))
     lid_hold = [t for t in at if kind[t].endswith("lid")]
     out["top_guide_steadied_by_lid_ribs"] = len(lid_hold)
     out["top_guide_rail_mm"] = round(span[1] - span[0], 1)
@@ -1969,7 +2058,7 @@ def verify():
     lids = [t for t in at if kind[t] == "lid"]
     backs = [t for t in at if kind[t] == "back"]
     assert len(lids) == nx and len(backs) == nx, "not one lid plate and one back cover per bin column"
-    for t in lids + [t for t in at if kind[t] in ("tower_lid", "cap_lid")]:
+    for t in lids + [t for t in at if kind[t] == "tower_lid"]:                 # the cap's lid lies on its walls alone (T-0252)
         s = at[t]
         assert _vol(s & Pos(0, 0, 0.01) * top_rail) > 1e-4, f"{t} does not lie on the top guide rail's top face"
     assert NZ * H - SEAT_RIB_H > NZ * H - RAIL_LIP, "a lid's rib reaches past the slot's lips: it could bear on the rail"
@@ -2113,7 +2202,8 @@ PIECES = {
     "bin_lid": lambda: _lid_down(build_lid()),                     # an add-on column's: between two joint frames
     "bin_lid_first": lambda: _lid_down(build_lid(first=True)),     # the starter's first column: from the tower to a frame
     "bin_back_first": lambda: _on_plate(build_back(first=True).rotate(Axis.X, -90)),
-    "bin_frame": lambda: _on_plate(build_frame().rotate(Axis.Y, 90)),   # P-031: lies on a side face, the L flat (ADR-0027)
+    "bin_frame": lambda: _on_plate(build_frame().rotate(Axis.Y, -90)),   # P-031: lies on its left face, the L flat, the rib's
+                                                                      # 2 mm past the right face on top (ADR-0027, T-0252)
     "bin_base": lambda: _on_plate(build_base()),
     "bin_window": lambda: _on_plate(build_window()),
     "bin_clip": lambda: _flat(build_clip()),                       # stands on its big end; layers cross the pull

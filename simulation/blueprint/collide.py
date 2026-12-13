@@ -74,15 +74,16 @@ RUNS_ON = {           # not checked at all against these: they roll on them (as 
     "track_wheels_front": ("track_rail", "track_rail_addon"), "track_wheels_rear": ("track_rail", "track_rail_addon"),
     "cart-wheel-1": ("track_rail", "track_rail_addon"), "cart-wheel-2": ("track_rail", "track_rail_addon"),
     "cart-wheel-3": ("track_rail", "track_rail_addon"), "cart-wheel-4": ("track_rail", "track_rail_addon"),
-    "follower_bearing_lower": ("top_guide_rail",), "follower_bearing_upper": ("top_guide_rail",),   # roll on its rear lip (O-3)
+    "follower_bearing_lower": ("top_guide_rail", "top_guide_rail_addon"), "follower_bearing_upper": ("top_guide_rail", "top_guide_rail_addon"),   # roll on its rear lip (O-3); in pieces since T-0252
     # the track pinion meshes with the rack on every base's trough floor (T-0190): retriever_envelope.verify() checks it
     # against the bases with the band of the teeth taken out, and track_motor_mount.mesh() checks the mesh itself
     "track_pinion": ("bin_base", "bin_base_pi", "bin_base_board", "bin_cap_base"),   # the cap's stub too (T-0191)
     "track-pinion": ("bin_base", "bin_base_pi", "bin_base_board", "bin_cap_base"),     # demo/components.json's entry, placed on cad's instance
-    "follower-bearing-1": ("top_guide_rail",), "follower-bearing-2": ("top_guide_rail",),
+    "follower-bearing-1": ("top_guide_rail", "top_guide_rail_addon"), "follower-bearing-2": ("top_guide_rail", "top_guide_rail_addon"),
 }
 GUIDED = {            # checked for overlap, but run in the rail's slot by design: no clearance reported
-    "mast_cap": ("top_guide_rail",), "follower_pin": ("top_guide_rail",), "follower-pin": ("top_guide_rail",),
+    "mast_cap": ("top_guide_rail", "top_guide_rail_addon"), "follower_pin": ("top_guide_rail", "top_guide_rail_addon"),
+    "follower-pin": ("top_guide_rail", "top_guide_rail_addon"),
 }
 
 # Interferences that are known, owned and not this lane's to clear (T-0135 criterion 2). Key: (moving body id, obstacle
