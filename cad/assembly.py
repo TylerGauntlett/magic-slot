@@ -171,10 +171,13 @@ def _placeholders(B, P):
 # datasheet (cad/bought, ADR-0026). The held card is not a part of the machine and is left out.
 RETRIEVER = {
     # envelope name in retriever_envelope.py: (manifest id, kind, note)
-    "cart plate": ("track_cart", "bought", "cart plate over the track rail, carrying the drop bracket and the mast"),
+    "cart plate": ("track_cart", "bought", "65 x 65 gantry plate over the track rail, ending at y 197.5; the cart bridge grips its rear edge"),
     "track wheels, front": ("track_wheels_front", "bought", "V-wheels on the front face of the track rail"),
     "track wheels, rear": ("track_wheels_rear", "bought", "V-wheels on the rear face of the track rail"),
-    "drop bracket": ("drop_bracket", "printed", "bracket under the cart plate holding the mast foot and the lift motor in the base trough"),
+    # the cart bridge (ADR-0016 Amendment 3 C7, T-0248): these seven envelopes are filled by the drawn bridge (BRIDGE below)
+    "cart bridge, ledge": (None, None, None), "cart bridge, tongue": (None, None, None), "cart bridge, web": (None, None, None),
+    "cart bridge, foot": (None, None, None), "cart bridge, shelf": (None, None, None), "cart bridge, rib": (None, None, None),
+    "cart bridge, lug": (None, None, None),
     "lift motor": ("lift_motor", "bought", "NEMA 17 in the base trough, left of the mast; turns the lift screw"),
     "coupler": ("coupler", "bought", "flexible coupler, motor shaft to lift screw"),
     "lift screw": ("lift_screw", "bought", "T8 leadscrew beside the mast, level with its top"),
@@ -185,7 +188,7 @@ RETRIEVER = {
     "lift wheels, right": ("lift_wheels_right", "bought", "V-wheels on the mast's right face"),
     "reach motor": ("reach_motor", "bought", "NEMA 11 (11HS20-0674S) riding the lift beside the plate on the cap side, shaft up; "
                                              "drives the head along the beam (ADR-0016 Amendment 3, C3)"),
-    "reach motor mount": ("reach_motor_mount", "printed", "bracket from the lift plate's side to the reach motor's body (not drawn: T-0168 finding)"),
+    "reach motor mount": (None, None, None), "reach motor mount, flange": (None, None, None),   # drawn: BRIDGE below (T-0248)
     "lift nut arm": ("lift_nut_arm", "printed", "arm from the lift plate to the T8 nut on the screw"),
     # the reach guide and drive (ADR-0016 Amendment 3), drawn by parts/beam_root.py (T-0168): these five envelopes are filled
     # by the drawn pieces in REACH below and get no box of their own
@@ -234,9 +237,20 @@ REACH = {
 # The track drive (T-0190): piece in track_motor_mount.in_place() -> (manifest part, kind, note).
 TRACK = {
     "track_motor_mount": ("track_motor_mount", "printed", "track motor mount (no P-number yet: T-0202): an 8 mm plate under the motor's face, "
-                                                          "four M3 from below in counterbores, and an arm to the drop bracket's cap-side face"),
+                                                          "four M3 from below in counterbores, and an arm onto the cart bridge's lug "
+                                                          "and against its cap-side face, two M3 down through it into nuts in the lug"),
     "track_pinion": ("track_pinion", "bought", "KHK SS1-20A, module 1, 20 teeth, on the track motor's shaft, hub up; meshes with the rack "
                                                "in every base at 0.45 mm of backlash (axis y 203.62, ICD-01 section 6)"),
+}
+# The cart bridge and the reach motor mount (ADR-0016 Amendment 3 C7, T-0248): piece -> (manifest part, kind, group, note).
+BRIDGE = {
+    "cart_bridge": ("cart_bridge", "printed", "cart", "P-030 cart bridge: grips the bought plate's rear edge (ledge over, tongue under, two "
+                    "M3 flush through the plate), rises as a web 2 mm in front of the lift plate, holds the mast's lowest 28.8 mm in a "
+                    "socket in its foot (two M5 into the column's front slot), the lift motor under a shelf tied in by a rib, and "
+                    "the track motor mount's arm on a lug"),
+    "reach_motor_mount": ("reach_motor_mount", "printed", "lift", "P-029 reach motor mount: a 4.5 mm plate on the NEMA 11's face "
+                          "(pilot in a blind recess, four M2.5) and a flange screwed along x to the root block's side face by two "
+                          "M2.5 into nuts in the block"),
 }
 RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
 # What rides the top guide rail (ADR-0016 Amendment 2, drawn by T-0147) is drawn as itself, not as its two envelopes:
@@ -245,7 +259,7 @@ RIDES = {"cart": ["X"], "lift": ["X", "Z"], "head": ["X", "Z", "Y"]}
 FOLLOWER = {
     # piece in mast_cap.in_place(): (manifest part, kind, note)
     "mast_cap": ("mast_cap", "printed", "P-027, mast cap: pressed onto the column's top by two prongs in its front and rear slots; "
-                                       "carries the roller's pin and a backstop tongue 0.2 mm in front of the rail's rear lip (O-3)"),
+                                       "carries the roller's pin and a backstop tongue 0.3 mm in front of the rail's rear lip (O-3)"),
     "follower_pin": ("follower_pin", "bought", "2 x 10 mm steel dowel pin, pressed 5 mm into the mast cap: the roller's axle"),
     "follower_bearing_lower": ("follower_bearing", "bought", "MR52ZZ bearing, one of two stacked on the pin: the roller that runs on the "
                                                              "top guide rail's rear lip (O-3)"),
@@ -310,6 +324,10 @@ def _retriever(P):
             _reach(R, bx, cup_y, parts, instances, solids)
         if env == "track motor mount":
             _track(bx, parts, instances, solids)
+        if env == "cart bridge, web":
+            _bridge("cart_bridge", (bx[0] + bx[1]) / 2, 0.0, parts, instances, solids)
+        if env == "reach motor mount":
+            _bridge("reach_motor_mount", bx[0] - R.S.MOUNT_LAP[1], bx[4] - R.S.R11_FACE, parts, instances, solids)
         name, kind, note = RETRIEVER[env]
         if name is None:
             continue
@@ -378,6 +396,23 @@ def _track(mount_bx, parts, instances, solids):
                              "through_mm": [_r(x + TM.AXIS_X), _r(TM.AXIS_Y), 0.0],
                              "source": "simulation/klipper/config/machine.cfg [stepper_x] rotation_distance"}
         instances.append(inst)
+
+
+def _bridge(piece, x, b, parts, instances, solids):
+    """The drawn cart bridge (mast at x) or reach motor mount (mast at x, lift at b), T-0248."""
+    import cart_bridge as CB
+    import reach_motor_mount as RM
+    from build123d import Pos
+    name, kind, group, note = BRIDGE[piece]
+    mod = CB if piece == "cart_bridge" else RM
+    placed = CB.in_place(x)[piece] if piece == "cart_bridge" else RM.in_place(x, b)[piece]
+    lo = _bbox(placed)[0]
+    local = Pos(-lo[0], -lo[1], -lo[2]) * placed
+    solids[name] = local
+    parts[name] = {"kind": kind, "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": f"{piece}.stl",
+                   "source": f"cad/parts/{piece}.py", "bbox_mm": _bbox(local), "note": note + ". " + mod.PRINT_NOTE}
+    instances.append({"id": piece, "part": name, "module": "retriever", "position_mm": lo, "rotation_deg": [0, 0, 0],
+                      "moves_with": RIDES[group]})
 
 
 def _head(bx, parts, instances, solids):
