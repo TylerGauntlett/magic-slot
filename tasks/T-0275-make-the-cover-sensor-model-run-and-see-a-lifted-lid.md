@@ -3,7 +3,7 @@ id: T-0275
 title: Make the cover sensor's model run again and show a lid lifted 10 mm opens its reed across the pull-in range
 lane: elec
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []

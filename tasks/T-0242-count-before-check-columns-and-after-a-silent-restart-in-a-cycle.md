@@ -3,7 +3,7 @@ id: T-0242
 title: Read the firmware's count before `check_columns`, and after a silent restart inside a cycle
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
