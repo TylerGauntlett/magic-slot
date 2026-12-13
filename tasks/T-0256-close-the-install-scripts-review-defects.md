@@ -3,13 +3,13 @@ id: T-0256
 title: Close the install script's review defects: the archive check, a re-run over a newer index, and the swap
 lane: fw
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [release/firmware/, .github/workflows/fw-pi-install.yml, lanes/fw/findings/T-0256.md]
-claimed_by:
+claimed_by: R-20261213-1537-worker-T-0256
 ---
 
 ## Goal
