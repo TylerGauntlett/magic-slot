@@ -40,7 +40,7 @@ widths, the trays, Amendment 1.
 
 **Restated 2026-12-10 (T-0180).** The cap is 82 mm (ADR-0027 Amendments 1 and 2), not 50, so the MVP is 850 × 247 ×
 275 mm; the overhang toward the cap is 107.0 mm in the base and 62.7 above it, stated once in ICD-01 section 5; the
-follower carries 1.94 to 3.15 N as built (B2; track motor axis at y 203.62, T-0189); Amendment 2's 0.016 mm cup give is for the one 800 mm rail, and as
+follower carries 2.74 to 3.68 N as drawn (B2 and C6 item 5: the drawn 27 g head, T-0060; track motor axis at y 203.62, T-0189; restated by T-0246); Amendment 2's 0.016 mm cup give is for the one 800 mm rail, and as
 built (rail pieces on joint frames) it is 0.014 mm. Figures below are left as they were found, each with a pointer.
 
 ## Decision in one paragraph
@@ -384,7 +384,7 @@ noise, so it must stay **under half of TH-H2**, the limit the beam's give alread
 | What it is | Two MR52ZZ bearings (2 × 5 × 2.5 mm, shielded) pressed on a 2 × 10 mm steel dowel pin, the pin pressed 5 mm into a printed **mast cap** | bearing size, 190 N dynamic and 60 N static [verified: https://vxb.com/products/mr52zz-bearing-2x5x2-5mm-miniature-shielded, 2026-12-05]; 50 N static on a second maker's page [verified: https://www.zoro.com/ezo-ball-bearing-00787in-dia-11-lb-shielded-smr52zzp6mc3af2/i/G2402255, 2026-12-05]; pin [verified: https://www.zoro.com/i/G3423631/, 2026-12-05] |
 | Which slot, which face | The top guide rail's **downward slot**. The roller bears on the edge of the slot's **rear lip** (y = 232), because the mast always pushes backward | slot 6.0 mm, +0.3 [verified, finding T-0077] |
 | Preload or play | **No preload part.** The mast's own weight, 64 mm behind the track rail, presses the roller on the rear lip. The roller is 5.0 mm in a 6.0 to 6.3 mm slot: 1.0 to 1.3 mm of play, all of it forward, used only if the machine is knocked | [derived] |
-| Load, working | **As built: 1.94 to 3.15 N, always backward** (T-0180, T-0189: the NEMA 11 reach of Amendment 3 and the track motor riding the cart at y 203.62, 38.6 mm behind the track rail, +0.52 N; ADR-0027 Amendment 2; 1.93 to 3.14 N at the axis's earlier y 203). The figures that follow are the first reach motor's, without the track motor: **1.98 to 3.14 N** on the drawn 202.6 mm lever (T-0164; 1.7 to 2.65 N was on 240 mm): 2.12 to 2.99 N from where the head is and whether it is touching (Amendment 1), ±0.15 N from the head starting and stopping along the beam at the configured 1,000 mm/s². It would reverse only above 14 m/s², or if head and beam weighed 2.7 times what is assumed. With Amendment 3's lighter reach motor: 1.41 to 2.63 N (C5) | [derived from assumed masses] |
+| Load, working | **As drawn: 2.74 to 3.68 N, always backward** (C6 item 5, T-0203, restated here by T-0246: the drawn 27 g head and its 15 g carriage, T-0060; the NEMA 11 reach of Amendment 3; the track motor riding the cart at y 203.62, 38.6 mm behind the track rail, +0.52 N, ADR-0027 Amendment 2; `section_check.py` rows "T-0180 follower"). History, with the assumed 150 g head: the figures that follow are the first reach motor's, without the track motor: **1.98 to 3.14 N** on the drawn 202.6 mm lever (T-0164; 1.7 to 2.65 N was on 240 mm): 2.12 to 2.99 N from where the head is and whether it is touching (Amendment 1), ±0.15 N from the head starting and stopping along the beam at the configured 1,000 mm/s². It would reverse only above 14 m/s², or if head and beam weighed 2.7 times what is assumed. With Amendment 3's lighter reach motor: 1.41 to 2.63 N (C5) | [derived from assumed masses] |
 | Worst head position | Touching a stack in the front row (2.99 N); least with the head at the front row and not touching (2.12 N) | [derived] |
 | Load, lift stalled on a stack with a dead switch | 80 N, more than one bearing's static rating (50 N on Zoro's page, 60 N on VXB's) and about 69 MPa in the pin's printed seat. So the cap carries a **backstop tongue** beside the roller, 0.2 mm behind the roller's contact line: in a crash the pin gives 0.2 mm and the tongue takes the load on the lip | [derived from assumed]; the lift current limit (T-0052) should make this case go away |
 | Height it tolerates | The rail may come **down 1.9 mm** (all the room the beam has under the ceiling) and **up 1.0 mm** with the roller still on the lip and nothing touching. ADR-0018 asks for 1 mm each way | [derived]; slot depth 5.5 mm [verified, finding T-0077]; lip 1.8 mm `[assumed]` |
@@ -485,6 +485,8 @@ bottom slot between x −77 and 655; an uncut lift screw only at y ≤ 211.
 
 > **Corrected 2026-12-10 (T-0203): see C6 at the end of this amendment** (lift plate top b − 10, drive box from y 196,
 > cap ledge trimmed, the tip idler, the cart bridge, the motor mount, and the drawn 27 g head).
+> **Completed 2026-12-13 (T-0246): see C7 after C6** (the motor mount's joint and plate, the heads near edges, what
+> carries the lift motor, how the bridge holds the bought cart plate, the mast's stiffness on the foot).
 
 > **Review note (synthesizer, R-20261205-2131-synth).** The rail that was priced, PBC Linear MR07, is not the part the text
 > below describes. The seller's own pages give a 24 mm carriage, not 30.8 [verified: https://pbclinear.com/products/mr07c, 2026-12-05],
@@ -672,7 +674,7 @@ at b + 4. cad's "reach motor mount" envelope (the 2 mm beside the plate) is no l
 | Torque needed at speed | 3.4 N mm | **2.8 N mm** of 120 |
 | Head plus beam | 0.34 kg | **0.22 kg** |
 | Top guide force, NEMA 11, no track motor (C5) | 1.56 to 2.48 N; 1.41 with acceleration | **2.25 to 3.12 N; 2.21** |
-| **Follower load as built, with the track motor** | 1.93 to 3.14 N (ADR-0027, Amendment 2's table above) | **2.74 to 3.68 N**, always backward |
+| **Follower load as built, with the track motor** | 1.93 to 3.14 N (history: the assumed 150 g head) | **2.74 to 3.68 N**, always backward |
 | Follower: lip land needed / bedding-in | 0.43 / 0.08 mm | **0.50 / 0.15 mm**, over part 11's 0.1 target |
 
 The bedding-in is the one figure that gets worse. It happens once, before calibration (touch calibration follows it, as
@@ -680,6 +682,83 @@ the table above says); the backstop tongue rides the same bedded lip, so its 0.2
 the roller's track at the two ends of travel, where **0.05 mm** is left. cad is asked to stand the tongue 0.3 mm off
 (one constant, `mast_cap.py BACKSTOP`); B-003's calliper on the rail's lip settles the land, `[assumed]` 0.35 mm.
 `lanes/mech/cover_check.py`'s 1.7 N (least follower load) stays on the safe side of 2.74.
+
+
+### C7. Completion (2026-12-13, T-0246): the motor mount's joint, heads near edges, the lift motor, the bridge's grip
+
+Run: R-20261213-0748-worker-T-0246. Tier: incremental. Every figure is a row of `lanes/mech/section_check.py` block
+"T-0246" (at the end of the file), each failing if it stops holding; geometry is `[derived from assumed design values]`,
+printed parts are held to 10 MPa sustained `[assumed limit]`, and nothing is measured. Where C6 items 3 and 4 disagree
+with this, this holds. Judgment calls: `lanes/mech/findings/T-0246.md`. Frames as C6: x from the mast, y from the front
+of the pockets; z from b for what rides the lift, absolute for what rides the cart.
+
+**1. The motor mount is one print: plate and flange; the root block is not extended.** C6's lap put both M3 on one line
+along y in a 4.5 mm lap: the belt's 30 N at b + 4 pried the plate's end over 2.25 mm (93 N a screw), an M3 nut (5.5
+across flats `[assumed]`) did not fit a 4.5 mm block, and the M3 heads broke the plate's end at x 28. Instead:
+
+| Piece | Figures |
+| --- | --- |
+| Plate | **4.5 mm** (b − 12 to **b − 7.5**; was 4.0), x 28.0 to **64.2**, y 196.0 to **225.7** where x ≥ 32.5 (y 196.0 to 209.5 where x < 32.5) |
+| Pilot | a **blind recess 22.4 × 2.0 from the underside** (the pilot is 22 × 1.5 `[assumed: cad/bought/nema11.py]`) and an **8 mm shaft hole**, not a 22.2 mm through hole |
+| Flange | x 28.0 to 32.5, y 196.0 to 209.5, **b − 30 to the plate's top**, standing against the root block's drawn side face (x 28) |
+| Flange screws | 2 × **M2.5 × 10 ISO 7046 countersunk**, along x, at y 199.5 and 206.0, **b − 25.5**; nuts (ISO 4032 `[assumed]`) in slots from the root block's underside, x 22.8 to 25.0 (3.0 mm of block toward the face) |
+| Face screws | front pair (y 198.6) **ISO 4762 socket heads**; back pair (y 221.6) **ISO 7046 countersunk** |
+
+The belt presses the flange onto the block; its moment tips the plate's far end up about the flange's top edge, and the
+screws 18.0 mm below take it: **11.4 N on the worse screw against 116 N (×10.2; row fails under ×3)**. The flange bends
+5.7 MPa where it leaves the plate; the plate 4.1 MPa where it leaves the flange and **8.6 MPa at worst across the recess**
+(x 46.2, the motor tipping on its far edge, its near screws pulling down; the 22.2 mm through hole in 4.0 mm would see
+about 18). The plate's top is 2.2 mm under the sockets' ledge after the ledge prints 0.2 low `[assumed]`, and 4.5 under
+the pulley's hub. Nut slots keep 0.66 mm from the plate bolt's counterbore (x 20, b − 20), 1.3 mm from each other, 14.6
+under the corner pins; the screw's tip 0.8 mm from the plate bolt's hole.
+
+**2. Heads near edges, sizes read from the standards.** ISO 10642 M3: dk 6.72, k 1.86 `[verified:
+https://engineersedge.com/hardware/bs_en_iso_10642_14583.htm, 2026-12-13]`; ISO 7046 M2.5: dk 4.7, k 1.5 `[verified:
+https://accu-components.com/us/phillips-countersunk-screws/66059-SIK-M2-5-4-A4, 2026-12-13]`; ISO 4762 M2.5: dk 4.5, k 2.5
+`[verified: https://accu-components.com/us/metric-cap-head-screws/3804-SSCF-M2-5-6-A2, 2026-12-13]`. Countersinks are cut
+0.3 wider than dk `[assumed]`; at least 1.0 mm of plastic to an edge `[assumed]`. Back face pair: 1.6 mm (C6's plate,
+ending at the motor's flange, left 0.1). Front face pair countersunk would leave 0.1 to y 196, which cannot move (2 mm
+behind the bins), so they are socket heads standing on the plate: the head 0.35 inside the front edge, 16.2 mm in front
+of the sockets' ledges (which start at y 217), so the ledge that forced countersinks is not over them. Flange screws: 1.0.
+
+**3. What carries the lift motor** (the drop bracket did). A **shelf** printed with the bridge lies on the motor's face:
+**z −16 to −10**, x −76.8 to −34.5 over the motor (y 196.35 to 238.65) and on to the web's face (x −32.5) over y 198.55
+to 208.0; a 22.4 mm hole for the pilot and the coupler (1.2 mm a side); **4 × M3 socket heads** on the 31 mm square
+`[verified: cad/bought/nema17.py]`. A **rib** along its front, **y 198.55 to 205.5** (2 mm in front of the coupler), **z −16
+to +8**, joins it to the web, and the **web rises to z +8** (it stopped at −8 in C6): the root block, the lowest riding
+part over it, comes down to 11.8 at the lowest pick (3.8 mm). At a lift stall (139 N, part 5) the rib bends 4.8 MPa and
+twists 7.1; the shelf across its hole 9.0. Nothing of it is behind y 208 within x ±34.5 (C6's window holds).
+
+**4. How the bridge holds the bought cart plate**, which ends at **y 197.5** (65 mm on the track rail's centre). In
+front of y 196 nothing may stand on the plate (its top, z −2, is 2 mm under the bins), so the bridge grips the plate's
+rear edge:
+
+| Piece | Figures |
+| --- | --- |
+| Ledge | the bridge's front wall over the plate's last 1.5 mm, **y 196.0 to 197.5**, from z −2 up |
+| Tongue | under the plate between the rear track wheels: **x ±8.5, y 177.0 to 197.5, z −20 to −8** (2.05 mm from the wheels' rims at x ±22.5 `[assumed]`, 2.0 behind the rail) |
+| Screws | **2 × M3 ISO 10642, flush in the plate's top**, at (±4.0, 181.0); nuts in slots in the tongue. The holes are **drilled and countersunk through the bought plate**, the printed tongue as the jig (a build step) |
+
+A lift stall (cup pushed up at the rear row) is a couple of 366 N between the ledge (3.8 MPa on the plate's top) and
+the tongue's front (7.2 MPa): the screws carry none of it. The follower's 3.68 N lifting the bridge's rear is 20.3 N a
+screw against 171 (×8.4). A track motor stall (45 N, 55 mm under the plate) is a 60 N couple, ledge's far end to the
+tongue's edge, compression only. **The track motor's mount** (ADR-0027) is fixed to the foot's and web's cap-side face,
+x 32.5, which replaces the drop bracket's.
+
+**5. The mast below the follower, held only by the foot** (z −35.2): part 11's "without the follower" figure becomes
+**66 µm** (65 with the clamp at the track rail's top; the column's own bending 16 µm, was 14), the printed bridge taken
+as rigid `[assumed]`. It still does not hold TH-H2, as before; with the follower nothing changes.
+
+**6. The head's mass has one source**, `HEAD_DRAWN_KG` (27 g, `[derived: cad/parts/pick_head.py check()]`, finding
+T-0060), which every as-drawn row uses; `pick_head.py` is asked to assert against it (cad, T-0248) instead of the 150 g.
+
+What it asks of `cad` (T-0248): draw the mount as one print (plate, recess, flange; no root block extension) and the
+flange's nut slots and clearance holes in `beam_root.py`; the bridge as one print (ledge, tongue, web to z +8, foot,
+shelf, rib) with the track motor mount on its cap-side face; replace the "drop bracket" and "reach motor mount"
+envelopes; import the constants from `section_check.py` (`MOUNT_T`, `MOUNT_X1`, `MOUNT_Y1`, `FL_SCREW_*`, `PILOT_REC`,
+`RIB_Y`, `WEB_TOP`, `SHELF_T`, `TONGUE`, `BR_SCREWS`). Of `bom`: M2.5 × 10 countersunk ×2 and nuts ×2 for the flange;
+M2.5 socket heads ×2 and countersunk ×2 for the motor; M3 × 12 ISO 10642 ×2 and nuts ×2 for the bridge; M3 socket heads
+×4 for the lift motor (C6's M3 lap screws go).
 
 ## Amendment 4 (2026-12-05, T-0069): what holds a tray shut and says it is shut; where the lift's home switch sits
 
