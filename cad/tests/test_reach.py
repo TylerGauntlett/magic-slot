@@ -1,13 +1,11 @@
-"""Envelopes that ride together are compared against each other's drawn parts (T-0202, from T-0168's review).
+"""Envelopes that ride together are compared against each other's drawn parts (T-0202, from T-0168's review; T-0248).
 
 retriever_envelope.verify() sweeps each group of envelopes against the machine, and beam_root.check() keeps the drawn
 reach inside its envelopes, but neither compares two things that move together: the root block with the lift plate it
-hooks over, or the lift plate (riding the lift) with the cart plate (riding the track) when the lift is at its lowest.
+hooks over, or what rides the lift with what rides the cart when the lift is at its lowest pick.
 """
 import sys
 from pathlib import Path
-
-import pytest
 
 CAD = Path(__file__).resolve().parents[1]
 for p in (CAD, CAD / "parts"):
@@ -41,33 +39,74 @@ def test_the_check_bites_when_the_saddle_drops_into_the_plate(monkeypatch):
     assert _common(beam_root.root_block(), R.solid(R.LIFT["lift plate"])) > EPS
 
 
-# What rides the lift meets what rides the cart at the lowest pick (b = B_MIN = 41.8): the lift plate (65 mm, top at b - 10)
-# reaches z -33.2 and its wheels z -16.2, down through the cart plate's envelope (z -8 to -2, y 133 to 239) and into the
-# drop bracket's (y 196 to 239, under the cart plate). Found by T-0168, given to mech as T-0203; ADR-0016 Amendment 3 C6
-# cuts the cart plate to y 208 and bridges it to a mast socket (cad's T-0248). Each pair is a strict xfail: when a
-# redesign clears it, the test turns red and that run deletes its line here.
-KNOWN = [("lift plate", "cart plate"), ("lift plate", "drop bracket"),
-         ("lift wheels, left", "cart plate"), ("lift wheels, left", "drop bracket"),
-         ("lift wheels, right", "cart plate"), ("lift wheels, right", "drop bracket")]
+# What rides the lift against what rides the cart at the lowest pick (b = B_MIN = 41.8). Until T-0248 the cart plate's
+# envelope ran to the mast's back (y 239) and a drop bracket filled the trough under it: the lift plate (top at b - 10,
+# down to z -33.2) and its wheels went through both, six interferences held here as strict xfails (T-0202). ADR-0016
+# Amendment 3 C6 and C7 (mech, T-0203 and T-0246) end the bought plate at y 197.5 and bridge it to the mast's socket in a
+# foot under the lift's lowest reach (parts/cart_bridge.py), so every pair now clears.
 BY_DESIGN = {("lift nut arm", "lift screw")}                              # the nut runs on the screw
 
 
-def _lift_vs_cart(lift_name, cart_name):
-    return _common(R.solid(_lifted(R.LIFT[lift_name], R.B_MIN)), R.solid(R.CART[cart_name]))
-
-
-def test_the_lifted_parts_clear_the_cart_at_the_lowest_pick():
-    """Every other pair: the drawn root block and each lift envelope against each cart envelope, at the lowest pick."""
-    blk = beam_root.in_place(0.0, R.B_MIN, R.HEAD_Y[1])["beam_root"]
-    for cn, cb in R.CART.items():
-        assert _common(blk, R.solid(cb)) < EPS, f"the drawn root block enters the {cn} at the lowest pick"
-        for ln in R.LIFT:
-            if (ln, cn) in KNOWN or (ln, cn) in BY_DESIGN:
+def interferences(cart=None, b=None):
+    """(lift envelope, cart envelope, mm3) for every pair that shares volume at lift position b (default the lowest pick)."""
+    cart = R.CART if cart is None else cart
+    b = R.B_MIN if b is None else b
+    out = []
+    for ln, lb in R.LIFT.items():
+        ls = R.solid(_lifted(lb, b))
+        for cn, cb in cart.items():
+            if (ln, cn) in BY_DESIGN:
                 continue
-            assert _lift_vs_cart(ln, cn) < EPS, f"the {ln} enters the {cn} at the lowest pick"
+            v = _common(ls, R.solid(cb))
+            if v >= EPS:
+                out.append((ln, cn, round(v, 1)))
+    return out
 
 
-@pytest.mark.parametrize("pair", KNOWN, ids=[f"{a} x {b}" for a, b in KNOWN])
-@pytest.mark.xfail(strict=True, reason="known interference at the lowest pick, mech's T-0203 / ADR-0016 C6, drawn by T-0248")
-def test_the_known_interferences_at_the_lowest_pick(pair):
-    assert _lift_vs_cart(*pair) < EPS
+def test_the_lift_clears_the_cart_at_the_lowest_pick():
+    """Every lift envelope and the drawn root block and reach motor mount against every cart envelope, at the lowest pick."""
+    assert interferences() == []
+    import reach_motor_mount
+    drawn = {"root block": beam_root.in_place(0.0, R.B_MIN, R.HEAD_Y[1])["beam_root"],
+             "reach motor mount": reach_motor_mount.in_place(0.0, R.B_MIN)["reach_motor_mount"]}
+    for dn, ds in drawn.items():
+        for cn, cb in R.CART.items():
+            assert _common(ds, R.solid(cb)) < EPS, f"the drawn {dn} enters the {cn} at the lowest pick"
+
+
+def too_near(cart=None):
+    """(lift envelope, bridge envelope, mm) for every pair closer than the passing gap at the lowest pick."""
+    cart = R.CART if cart is None else cart
+    near = []
+    for ln, lb in R.LIFT.items():
+        ls = R.solid(_lifted(lb, R.B_MIN))
+        for cn, cb in cart.items():
+            if cn.startswith("cart bridge"):
+                d = ls.distance_to(R.solid(cb))
+                if d < R.GAP - 0.01:
+                    near.append((ln, cn, round(d, 2)))
+    return near
+
+
+def test_the_bridge_keeps_the_passing_gap_to_the_lift_at_the_lowest_pick():
+    """Touching is not enough where they pass: the bridge's pieces keep 2 mm to every lift envelope (C6 item 3, C7 item 3)."""
+    assert too_near() == []
+
+
+def test_the_check_finds_the_old_cart_plate():
+    """The geometry before C6: the cart plate's envelope to the mast's back (y 239). The lift plate and both wheel boxes
+    go through it at the lowest pick, and the check above must say so (T-0248 acceptance criterion 2)."""
+    old = dict(R.CART)
+    bx = old["cart plate"]
+    old["cart plate"] = (bx[0], bx[1], bx[2], R.MAST_Y + R.RAIL / 2, bx[4], bx[5])
+    found = {(ln, cn) for ln, cn, _ in interferences(old)}
+    assert {("lift plate", "cart plate"), ("lift wheels, left", "cart plate"), ("lift wheels, right", "cart plate")} <= found
+
+
+def test_the_gap_check_finds_a_web_one_mm_too_far_back():
+    """A web reaching to y 209 (1 mm behind C6's 208) does not touch the lift plate (210), but the gap check must find it."""
+    moved = dict(R.CART)
+    bx = moved["cart bridge, web"]
+    moved["cart bridge, web"] = (bx[0], bx[1], bx[2], bx[3] + 1.0, bx[4], bx[5])
+    assert interferences(moved) == []
+    assert ("lift plate", "cart bridge, web", 1.0) in too_near(moved)
