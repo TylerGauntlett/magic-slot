@@ -1,6 +1,6 @@
 # Guide style: how every step is written
 
-Status: **Proposed** (T-0021, 2026-12-04; changed by T-0115, 2026-12-09). Applies to `ASSEMBLY.md`, `SETUP.md` and
+Status: **Proposed** (T-0021, 2026-12-04; changed by T-0115, 2026-12-09, and T-0257, 2026-12-13). Applies to `ASSEMBLY.md`, `SETUP.md` and
 `USER_MANUAL.md` in this folder. `python3 lanes/docs/check_guides.py` checks the rules marked ✔; its own tests are
 `python3 -m pytest lanes/docs -q`.
 
@@ -15,11 +15,11 @@ What the reader is and is not asked to do:
 
 | Asked to | Not asked to | Source |
 | --- | --- | --- |
-| Solder two wires onto each contact switch: up to 20 joints on open lugs, nothing else | Solder anything else, or crimp | ADR-0019 section 6, which narrowed the elec report's no-solder promise (`lanes/elec/RECORD.md`, decision 3) |
+| Solder parts' own lugs and leads at the bench, before the part goes into the machine: about 64 joints (eight switches, eight reeds, the joint contacts) | Solder inside the machine, solder any power connection or any join at the board or the Pi (those are plugs and lever connectors), or crimp | ADR-0019 section 6, which narrowed the elec report's no-solder promise (`lanes/elec/RECORD.md`, decision 3) |
 | Plug in two sealed power adapters | Wire mains | ADR-0005, `lanes/elec/RECORD.md` |
 | Copy one ready-made firmware file to a microSD card and run one script | Compile firmware or choose versions | `lanes/fw/RECORD.md`, decision 4 ("nobody compiles"; a setup step that asks the builder to compile is on its re-approval list) |
-| Drill and tap ten M2 holes in the steel beam | — | ADR-0016 Amendment 3, finding T-0164 |
-| Cut the light strip on its marks with scissors | Cut metal: rails, columns and screws arrive cut to length | ADR-0019; T-0115 (call: no hacksaw) |
+| Drill and tap ten M2 holes in the steel beam; tap the plunger's M5 ports | — | ADR-0016 Amendment 3, finding T-0164; finding T-0205 (S-075) |
+| Cut the light strip on its marks with scissors; cut four rail pieces and the mast from two 1.5 m bars and trim the lift screw from 200 to 182 mm, by hand with a hacksaw in a mitre box; cut the shim strip with tin snips | Cut on a machine (every cut is by hand), or cut anything the guide's cut list does not name | ADR-0019; finding T-0205 (C-1078: hand cuts, which replaced T-0115's "no hacksaw", C-559) |
 
 Every tool the guides need is listed once, at the start of `ASSEMBLY.md` ("Tools you must own"), and each step names
 the ones it uses.
@@ -108,14 +108,14 @@ written as a draft step looks today. The step number is illustrative. Nothing ha
 - **Way round:** Open side up, the pedestals toward the back, the wall with two holes toward the row.
 - **Do:** From the right, slide the base along the table onto the two pins until the latch clicks.
 - **Check:** The two front walls make one straight line with no gap at the joint, and a pull by hand does not part them.
-- **If not:** If the latch does not click, look for strings of plastic on the pins and in their holes. To part the two bases, press a 2 mm hex key into the small hole low in the front of the right-hand base and pull. `[assumed remedy; no joint has been printed]`
+- **If not:** If the latch does not click, look for strings of plastic on the pins and in their holes. To part the two bases, press a 2 mm hex key into the small round hole in the front of the right-hand base, halfway up beside the joint, and pull. `[assumed remedy; no joint has been printed]`
 
 Where the example's facts come from:
 
 | Fact | Tag | Source |
 | --- | --- | --- |
 | Two pins on the left-hand base's right face, tapered 6.0 to 4.0 mm and standing 6 mm out, one near the front and one about half-way back (22 and 112 mm behind the pocket block's front) | [derived from CAD] | `_base_joint()` in `cad/parts/bin_shell.py`; finding T-0187 |
-| A printed latch arm next to the front wall hooks the inside of the right-hand base's wall; a 2 mm hex key through a 2.5 mm hole in that base's front wall pushes it free | [derived from CAD] | finding T-0187, "Latch" row |
+| A printed latch arm next to the front wall hooks the inside of the right-hand base's wall; a 2 mm hex key through a 2.5 mm hole in that base's front wall pushes it free; the hole's centre is about 36 mm up the 71.6 mm wall, 3 to 5.5 mm from the joint face | [derived from CAD] | finding T-0187, "Latch" row; finding T-0276 |
 | The pins slide in by hand: 0.2 mm clearance per side in their holes | [assumed] | finding T-0187; bench request B-003 measures what this printer holds |
 
 ## Pictures
