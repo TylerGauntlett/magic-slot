@@ -312,6 +312,31 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/PocketList"}
+  /photos/{card_id}:
+    get:
+      operationId: getPhoto
+      summary: The machine's own photo of a card (ICD-04 section 2f); reached through a photo_url, never built
+      x-errors: [not_found]
+      parameters:
+        - {name: card_id, in: path, required: true, schema: {type: integer}}
+      responses:
+        "200":
+          description: The photo
+          content:
+            image/jpeg:
+              schema: {type: string, format: binary}
+        "404": {$ref: "#/components/responses/Error"}
+  /calibration:
+    get:
+      operationId: getCalibration
+      summary: What the service holds from its calibrations, and the last one that stopped (ICD-05 3.11)
+      x-errors: []
+      responses:
+        "200":
+          description: The record
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/CalibrationRecord"}
   /export/moxfield.csv:
     get:
       operationId: exportMoxfield
@@ -415,6 +440,7 @@ components:
         last_job:
           oneOf:
             - type: object
+              required: [job_id, kind, state, ended_at]
               properties:
                 job_id: {type: string}
                 kind: {type: string}
@@ -423,6 +449,7 @@ components:
             - {type: "null"}
         counts:
           type: object
+          required: [stored, checked_out, missing, review, attention]
           properties:
             stored: {type: integer}
             checked_out: {type: integer}
@@ -434,11 +461,13 @@ components:
           items: {$ref: "#/components/schemas/Tray"}
         covers:
           type: object
+          required: [closed]
           properties:
-            closed: {type: [boolean, "null"], description: "null until the service reads the cover loop"}
+            closed: {type: [boolean, "null"], description: "gcode_button cover_loop; null while the firmware cannot be read"}
             opened_at: {type: string, format: date-time}
         pockets:
           type: object
+          required: [storage, suspect]
           properties:
             storage: {type: integer}
             suspect: {type: integer}
@@ -446,12 +475,14 @@ components:
         screen_dim_after_s: {type: integer}
         version:
           type: object
+          required: [service, app]
           properties:
             service: {type: string}
             app: {type: string}
             index: {type: string}
     Tray:
       type: object
+      required: [tray, pocket_id, seated, cards_estimate, full, state]
       properties:
         tray: {type: string, enum: [feed, retrieved, reject]}
         pocket_id: {type: integer}
@@ -461,6 +492,7 @@ components:
         state: {type: string, enum: [empty, holding, ready_to_empty, open]}
     Wall:
       type: object
+      required: [columns, counted, travel_mm, column_states, capacity, not_connected, ask_which]
       properties:
         columns: {type: integer, minimum: 2, maximum: 4}
         counted: {type: boolean}
@@ -469,6 +501,7 @@ components:
           type: array
           items:
             type: object
+            required: [column, state, storage_pockets, capacity, cards]
             properties:
               column: {type: integer}
               state: {type: string, enum: [ready, uncalibrated, absent]}
@@ -477,6 +510,7 @@ components:
               cards: {type: integer}
         capacity:
           type: object
+          required: [storage_pockets, cards, planned, filed, free]
           properties:
             storage_pockets: {type: integer}
             cards: {type: integer}
@@ -512,6 +546,7 @@ components:
         detail: {$ref: "#/components/schemas/AttentionDetail"}
     Where:
       type: object
+      required: [column]
       description: ICD-01 section 2's integers
       properties:
         pocket_id: {type: integer}
@@ -522,6 +557,7 @@ components:
         near: {type: boolean}
     Cover:
       type: object
+      required: [kind, column]
       properties:
         kind: {type: string, enum: [lid, back]}
         column: {type: integer}
@@ -572,8 +608,9 @@ components:
         stopped_because:
           type: string
           enum: [input_empty, delivered, cancelled, stopped, wall_full, column, reject_tray_full,
-                 retrieved_tray_full, fault, unavailable]
+                 retrieved_tray_full, fault, unavailable, calibration_stopped]
         fault_cause: {$ref: "#/components/schemas/FaultCause"}
+        message: {type: string, description: "plain words for the screen; never parsed"}
     JobResult:
       type: object
       properties:
@@ -602,22 +639,26 @@ components:
               scryfall_id: {type: string}
               name: {type: string}
               count: {type: integer, minimum: 1}
-        decklist: {type: string}
+        decklist: {type: string, description: "pasted text, parsed by the service (ICD-04 section 2e)"}
         deck_name: {type: string}
-        what: {type: string, enum: [columns, levels, camera_focus]}
-        column: {type: integer, minimum: 2}
+        what: {type: string, enum: [full, bin, camera]}
+        column: {type: integer, minimum: 0, description: "empty_column: 2 or more; calibrate bin: the bin's column"}
+        level: {type: integer, minimum: 0, maximum: 1, description: "calibrate bin: the bin's level, 0 bottom"}
     JobCreated:
       type: object
+      required: [job_id]
       properties:
         job_id: {type: string}
     JobList:
       type: object
+      required: [jobs]
       properties:
         jobs:
           type: array
           items: {$ref: "#/components/schemas/Job"}
     Estimate:
       type: object
+      required: [cards, moves, seconds, unavailable, not_owned, already_on_tray]
       properties:
         cards: {type: integer}
         moves: {type: integer}
@@ -629,6 +670,7 @@ components:
           type: array
           items:
             type: object
+            required: [name, count]
             properties:
               name: {type: string}
               count: {type: integer}
@@ -636,11 +678,13 @@ components:
           type: array
           items:
             type: object
+            required: [card_id, scryfall_id]
             properties:
               card_id: {type: integer}
               scryfall_id: {type: string}
     Unavailable:
       type: object
+      required: [scryfall_id, name, count, reason]
       properties:
         scryfall_id: {type: string}
         name: {type: string}
@@ -649,12 +693,15 @@ components:
         check_seconds: {type: number}
     SearchResult:
       type: object
+      required: [rows]
       properties:
         rows:
           type: array
           items: {$ref: "#/components/schemas/SearchRow"}
     SearchRow:
       type: object
+      required: [scryfall_id, name, set, collector_number, in_machine, checked_out, missing, not_retrievable,
+                 not_connected, printing_sure, printings_possible]
       properties:
         scryfall_id: {type: string}
         name: {type: string}
@@ -669,19 +716,21 @@ components:
         printings_possible: {type: integer}
     CopyList:
       type: object
+      required: [copies]
       properties:
         copies:
           type: array
           items: {$ref: "#/components/schemas/Copy"}
     Copy:
       type: object
+      required: [card_id, place, outcome]
       properties:
         card_id: {type: integer}
         place: {type: string, enum: [pocket, checked_out, missing, retrieved_tray]}
         pocket_id: {type: integer}
         deck_id: {type: integer}
         outcome: {type: string}
-        photo_url: {type: string}
+        photo_url: {type: string, description: "opaque; GET /photos/{card_id} with a version (ICD-04 2f)"}
     IdentityRequest:
       type: object
       required: [scryfall_id]
@@ -689,6 +738,7 @@ components:
         scryfall_id: {type: string}
     Identity:
       type: object
+      required: [card_id, scryfall_id, name, printing_sure, source]
       properties:
         card_id: {type: integer}
         scryfall_id: {type: string}
@@ -697,11 +747,13 @@ components:
         source: {type: string}
     WriteOff:
       type: object
+      required: [card_id, written_off_at]
       properties:
         card_id: {type: integer}
         written_off_at: {type: string, format: date-time}
     DeckList:
       type: object
+      required: [decks, missing_cards]
       properties:
         decks:
           type: array
@@ -711,6 +763,7 @@ components:
           items: {$ref: "#/components/schemas/MissingCard"}
     DeckSummary:
       type: object
+      required: [deck_id, name, cards, out_since]
       properties:
         deck_id: {type: [integer, "null"], description: "null for cards checked out with no deck"}
         name: {type: string}
@@ -718,6 +771,7 @@ components:
         out_since: {type: string, format: date-time}
     Deck:
       type: object
+      required: [deck_id, name, out_since, copies]
       properties:
         deck_id: {type: integer}
         name: {type: string}
@@ -727,6 +781,7 @@ components:
           items: {$ref: "#/components/schemas/Copy"}
     MissingCard:
       type: object
+      required: [card_id, scryfall_id, name, last_pocket, lost_at]
       properties:
         card_id: {type: integer}
         scryfall_id: {type: string}
@@ -735,6 +790,7 @@ components:
         lost_at: {type: string, format: date-time}
     ReviewQueue:
       type: object
+      required: [count, items]
       properties:
         count: {type: integer}
         items:
@@ -742,9 +798,10 @@ components:
           items: {$ref: "#/components/schemas/ReviewItem"}
     ReviewItem:
       type: object
+      required: [card_id, photo_url, outcome, reason, candidates]
       properties:
         card_id: {type: integer}
-        photo_url: {type: string}
+        photo_url: {type: string, description: "opaque; GET /photos/{card_id} with a version (ICD-04 2f)"}
         outcome: {type: string, enum: [name_only, none]}
         reason: {type: string}
         guess: {type: string, description: scryfall_id of the best guess}
@@ -753,20 +810,24 @@ components:
           items: {type: string}
     ReviewAnswers:
       type: object
+      required: [answers]
       properties:
         answers:
           type: array
           items:
             type: object
+            required: [card_id, scryfall_id]
             properties:
               card_id: {type: integer}
               scryfall_id: {type: string}
     ReviewCount:
       type: object
+      required: [count]
       properties:
         count: {type: integer}
     AttentionList:
       type: object
+      required: [items]
       properties:
         items:
           type: array
@@ -779,12 +840,14 @@ components:
         column: {type: integer}
     PocketList:
       type: object
+      required: [items]
       properties:
         items:
           type: array
           items: {$ref: "#/components/schemas/PocketRow"}
     PocketRow:
       type: object
+      required: [pocket_id, role, column, k, level, row, count, state]
       properties:
         pocket_id: {type: integer}
         role: {type: string, enum: [storage, input, output, reject, scratch]}
@@ -800,3 +863,37 @@ components:
       required: [screen_dim_after_s]
       properties:
         screen_dim_after_s: {type: integer, minimum: 30, maximum: 3600, default: 300}
+    CalibrationRecord:
+      type: object
+      required: [level_cal, pocket_cal]
+      properties:
+        r_eff: {type: [number, "null"]}
+        calibrated_at: {type: string, format: date-time}
+        level_cal:
+          type: array
+          items:
+            type: object
+            required: [level, dz]
+            properties:
+              level: {type: integer, minimum: 0, maximum: 1}
+              dz: {type: number}
+        pocket_cal:
+          type: array
+          items: {$ref: "#/components/schemas/PocketCal"}
+        last_stop:
+          type: object
+          required: [job_id, message, stopped_at]
+          properties:
+            job_id: {type: string}
+            pocket_id: {type: integer}
+            message: {type: string}
+            stopped_at: {type: string, format: date-time}
+    PocketCal:
+      type: object
+      required: [pocket_id]
+      properties:
+        pocket_id: {type: integer}
+        dx: {type: [number, "null"]}
+        dy: {type: [number, "null"]}
+        top_z: {type: [number, "null"]}
+        floor_z: {type: [number, "null"]}

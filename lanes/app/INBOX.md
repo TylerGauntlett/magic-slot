@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0045: `Machine.retrieve` delivers a wrong or extra card after a double (5 of 10 twelve-card pulls at threshold rates; catalog stays right); three xfails wait on the fix (T-0174, P1) → see `lanes/sim/findings/T-0045.md`, `simulation/e2e/REPORT.md`
 - from T-0071: trays are three Pi inputs (GPIO 17/27/22); the cover loop is read through Klipper. ADR-0008 must change: `Inputs` row, `trays_seated()` → `tray_seated(pocket_id)`, lines 128 to 139, open item at 197 (no task yet; noted in T-0170) → see `docs/interfaces/ICD-02-electrical.md`
 - from T-0163: the twin runs 2 to 4 columns (`P.Wall(n, "column")`, `add_column`, `remove_column`, `measure_wall`); offsets stay with ids across a wall change → see `lanes/sim/findings/T-0163.md` (T-0170 amended)
 - from T-0166: recalibrate from the old last column's third pocket on when a column is added or the cap refitted → see ICD-01 section 2, ADR-0027 Amendment 1
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0258 and T-0256: read the index at `~/card-catalog/index/` and the guide at `~/card-catalog/guide/`, never fetch at install, start without recognition when there is no index, do not hold the index folder open, use the install's swap layout for an update, keep `bulk_updated_at`, never stage in `.staging-index` or `.staging-guide` (proposed: one task once app has room; ICD-06's side is T-0294) → see `lanes/vision/findings/T-0258.md`, `lanes/fw/findings/T-0256.md`
 - from T-0260: the job measures levels before floors, which costs 531 "No trigger" answers against 131 (proposed: levels after floors); Verify is not built; "one bin again" overwrites the wall's *r* from one bin (T-0293 says whether it should) → see `lanes/fw/findings/T-0260.md`
 - from the synthesizer: the station calibration is now **T-0295** (from T-0237, T-0208)
+- from T-0261: section 5's open item "whether `image_ref` captures are kept, and for how long" is answered by ICD-04 2f. → see `lanes/app/findings/T-0261.md`

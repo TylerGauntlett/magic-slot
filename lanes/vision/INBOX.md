@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0065: pocket 19 (photo station) is behind the feed tray; the tray's runner tails pass through tunnels in that pocket's side walls 3.0–10.8 mm above the floor line, so cutting the floor out for the camera must leave those walls → see `lanes/cad/findings/T-0065.md`
 - from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Photo station is the open-floor position behind the feed pocket, camera in the bin below (ADR-0013 unchanged in principle) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0014 (2026-12-04): judgment call C-01 — size recognition to a **2 GB** Pi 4 (runs on any Pi 4); C-07 — photograph each card **once, at intake**, re-check only suspect pockets (ADR-0013 option D) → see `human/REVIEW.md`
 - from T-0002: T-0017 should report memory use; → see `lanes/sys/findings/T-0002.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0237 (review): no test holds the 25-place grid; the sweep's 100 % uses a hand-built calibration while the real one was 1.76 mm off; the CI timing step fails on nothing (**T-0282**); hash fewer places first (proposed, only if B-001 finds the Pi over TH-R4) → see `sync/runs/R-20261213-0755-synth.md`
 - from T-0258 (own lane, merged, passed) and T-0256: section 5's wording before the freeze, `bulk_updated_at`, and a test holding it to the install (**T-0294**) → see `lanes/vision/findings/T-0258.md`, `lanes/fw/findings/T-0256.md`
 - from T-0260: the station is found within 0.75 mm, up to 1.39 on the worst built wall `[computed from assumed]` → see `lanes/fw/findings/T-0260.md`
+- from T-0261: 2f keeps the card region `recog` found. → see `lanes/app/findings/T-0261.md`
