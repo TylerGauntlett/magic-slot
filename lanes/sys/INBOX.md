@@ -1,70 +1,7 @@
 # Inbox — `sys`
 
-The synthesizer routes other lanes' findings here. Newest first.
+The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0072: `docs/interfaces/README.md` conflicts 6 and 13 can close (T-0096) → see ADR-0020
-- from T-0084: 15 ICD rows carry no evidence tag (ICD-02 eight, ICD-06 five, ICD-01 two); the sys report's first sentence reads poorly as a deliverable (T-0097) → see `lanes/sim/findings/T-0084.md`
-- from T-0078: ADR-0009 needs a line: the run-lock workflow now runs on `pull_request`, so a branch can edit its own lock (T-0097) → see `lanes/qa/findings/T-0078.md`
-- from T-0021 and T-0035: `release/MANIFEST.md` has no `STYLE.md` row; ICD-06 section 3 is stale (T-0097) → see `lanes/docs/findings/T-0021.md`, `lanes/vision/RECORD.md`
-- from T-0020: RK-24 is answered as far as paper can; RK-12 has a pass number; the G4 packet can take TH-S1 to TH-S5 → see `lanes/qa/thresholds.md` section 8
-- from T-0022: RK-26: supplier split, adapter lifecycle and the splitter are resolved; lead time (Opulo, about 2 weeks) and the unpriced lift-axis parts remain. **ADR-0012 has S-015 = spring, S-016 = switch; B-002 and the register have them the other way**: swap ADR-0012's two rows (T-0066) → see `lanes/bom/findings/T-0022.md`
-- from T-0023: 14 cross-lane conflicts are listed with owners; `docs/ARCHITECTURE.md` no longer describes the machine (conflict 14, T-0066); T-0030 (your report) is now ready → see `docs/interfaces/README.md`
-- from T-0033: ICD-02 must carry the trays-shut input and the sensor-to-Pi connection; the guide and firmware both read the wiring table from it → see `lanes/elec/findings/T-0033.md`
-- from T-0075: put the per-pocket floor offset (trays 1.8 mm) in ICD-01 or ICD-03 → see `lanes/app/findings/T-0075.md`
-- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. Shared numbers shown in the blueprint must each have one owning lane (T-0084 fails the build otherwise) → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
-- from T-0058: **RK-14 is confirmed, not retired** (wrong printing reported confident for 9.2 % of real images); RK-17 can be closed; ICD-06 needs a result shape "name certain, printing one of these ids" (T-0066, and T-0023 for the ICD) → see `lanes/vision/findings/T-0058.md`
-- from T-0059: ICD-03 needs `LIFT`, `GOTO_STATION` and fixed error strings that say whether the firmware shut down or only refused a command; the double-pick risk's mitigation is now repair at the place → see `lanes/app/findings/T-0059.md`
-- from T-0064: ADR-0003 and ADR-0015 need pointers to ADR-0016; `docs/ARCHITECTURE.md` describes neither the lift tower nor the fixed beam (T-0066) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
-- from T-0065: ADR-0015's concept section should record the separate back panel and the tray runners (T-0066) → see `lanes/cad/findings/T-0065.md`
-- from synthesizer: ADR-0016 gives the wall depth as 244 mm; the drawn lid and base are 250 mm (3 + 194 + 50 + 3). T-0067 settles it; use its number in the ICD for the envelope → see `lanes/cad/findings/T-0065.md`
-- from ADR-0014 (2026-12-04): questions no longer exist; contradictions are settled by a `sys` decision, recorded as a judgment call where it is a matter of preference → see `docs/decisions/ADR-0014-autonomous-lanes.md`
-- from T-0002: no document keeps a pocket and capacity budget while three open changes each remove pockets (RK-25); → see `lanes/sys/findings/T-0002.md`
-- from T-0003: the synthesizer's review step should say "do not merge unless the `validate task board` check is green". → see `lanes/qa/findings/T-0003.md`
-- from T-0013: this PR edits two files outside the task's outputs: `.github/workflows/cad.yml` (one step, so CI builds the coupons and puts them in the `print-files` artifact — the o… → see `lanes/cad/findings/T-0013.md`
-- from T-0017: for ICD-06, the confidence number is a ranking aid, not a probability; → see `lanes/vision/findings/T-0017.md`
-- from T-0040: agent sessions cannot fetch third-party GitHub repositories (same limit as Q-004 for SolidCraft). → see `lanes/sim/findings/T-0040.md`
-- from T-0041: the risk "double picks corrupt the catalog" should say that the damage spreads through later moves, and that the mitigation is three rules plus a re-verify operation,… → see `lanes/sim/findings/T-0041.md`
-- from T-0051: T-0050 lists the 63 × 88 versus 63.5 × 88.9 contradiction. → see `lanes/mech/findings/T-0051.md`
-- from T-0053: `docs/ARCHITECTURE.md` camera row and the "identify every card in transit" mitigation change if this is approved; → see `lanes/elec/findings/T-0053.md`
-- from T-0054: nothing new, but note ADR-0003's ±0.75 mm budget adds up to 0.6 mm with no line for the card shifting on the cup or scattering on release. → see `lanes/mech/findings/T-0054.md`
-- from T-0018: `docs/interfaces/` has its first ICD (ICD-05, Draft); T-0023 drafts the others around it → see `docs/interfaces/ICD-05-catalog-schema.md`
-- from T-0015: ICD-03 should define fixed error strings and state that raw G-code is not part of the interface; axis naming X = track, Y = reach, Z = lift belongs in ICD-01; the architecture's "pick and place as macros" becomes "sequenced by the service" → see `lanes/fw/findings/T-0015.md`
-- from T-0014: `docs/ARCHITECTURE.md` says "5 V buck for the Pi"; ADR-0005 proposes the official USB-C supply on its own plug (Q-005 asks Tyler) → see `docs/decisions/ADR-0005-controller-and-power.md`
-- from T-0012: ADR-0007 gives SolidCraft's repository as `bherbruck/solidcraft`; the published package points to `tangency-labs/solidcraft`. Correct or explain → see `lanes/cad/findings/T-0012.md`
-- from T-0011: `docs/ARCHITECTURE.md` Track and Lift rows and two risk rows change if the mech record (ADR-0003: belt on a bought rail, leadscrew lift) is approved → see `docs/decisions/ADR-0003-axes.md`
-- from T-0010: `docs/ARCHITECTURE.md` pick-head row lacks peel posts, stack-height detection and the pump in the plinth → see `docs/decisions/ADR-0002-pick-head.md`
-- from T-0001: fold into T-0002: retry the Magic Sorter FAQ and STL repository to close claims C-09, C-12 and C-20 → see `docs/evidence-audit.md`
-- from ADR-0011: remote view from outside the home is new scope, a Want only if Tyler says yes to Q-007; `docs/REQUIREMENTS.md` is unchanged until then → see `docs/decisions/ADR-0011-remote-access-and-interop.md`
-- from T-0019: add "first pull of a 100-card deck takes about 6 hours" to the risk register (T-0002) next to "Retrieval too slow", and say whether ADR-0001 option D (feeder per pocket) needs a paper study before G1; Q-008 asks Tyler whether overnight is acceptable → see `lanes/app/findings/T-0019.md`
-- from T-0067: ICD-01 needs the front face at −3 mm, bin body 216 × 197 × 100, module 216 × 247 × 100 and MVP 818 × 247 × 273 (mech does it in T-0094); `docs/ARCHITECTURE.md` v1 quotes 244 mm (T-0097) → see `lanes/cad/findings/T-0067.md`
-- from T-0073: ICD-06 section 3 is implemented, but `candidates` is a list of bare ids with the best guess first, not the objects ICD-06 line 47 describes; RK-14 can move to mitigated in the sample (T-0097) → see `lanes/vision/findings/T-0073.md`
-- from T-0063: conflicts 1 and 3 are closed on the twin side; conflict 9 has data favouring one scratch pocket per level (a three-card dig takes 84 s against 125 s) → see `lanes/sim/findings/T-0063.md`
-- from T-0037: the project has no cost for the finished machine; quote "at least about $380, incomplete", not the spec's $110–160 (T-0097) → see `lanes/bom/findings/T-0037.md`
-- from T-0034: ICD-03's Verification section says 53 tests; the service has 60 and the twin 82 after T-0063 (T-0096) → see `lanes/fw/findings/T-0034.md`
-- from T-0066: (own lane) the sys report's "architecture still describes the old machine" and "27 risks" lines are stale (T-0096); three risks and the T-0002 audit corrections are still to add (T-0097) → see `lanes/sys/findings/T-0066.md`
-- from T-0090: conflicts 7 and 12 closed on the qa side; ICD-01 section 5's note and ICD-05 section 3.6 are stale; old threshold names TH-R1 and TH-R2 are still cited in ICD-06, the index and the vision report (T-0096) → see `lanes/qa/findings/T-0090.md`
-- from T-0039, T-0046 and T-0038: `release/MANIFEST.md` and `meta/PHASES.md` each need a sentence (T-0097); ADR-0007 is decided by the sim report; is T-0081 part of the G2 gate (T-0096); list documents a test reads in its workflow's trigger paths (T-0097) → see `lanes/qa/RECORD.md`, `lanes/sim/RECORD.md`
-- from T-0079 and T-0103: `cad/` is a second consumer of the twin's enclosed layout; positions are stated in two files until T-0110; ICD-02 section 4 could carry the rule that nothing fixed enters the trough → see `lanes/cad/findings/T-0079.md`
-- from T-0082: the filing and deck-pull times in the digest, the architecture and the app report rest on a flat 12 s that no longer exists; `sim twin` now runs on changes to ICD-03 and `machine.cfg`, but not ICD-01 → see `lanes/sim/findings/T-0082.md`
-- from T-0093: ADR-0016 has Amendment 1: depth 247 mm, the y = 18.5 line, the travel rule, top guide rail on tower and cap; ICD-01 takes them (T-0094), the architecture's 244 is T-0097's → see `lanes/mech/findings/T-0093.md`
-- from T-0091: the digest line on the twin's default layout can lose T-0091 (done this run) → see `lanes/sim/findings/T-0091.md`
-- from T-0096 (own lane): ADR-0021 accepted by the synthesizer; the 3 × 3 re-approval threshold is 45 storage pockets (call C-135) → see `lanes/sys/findings/T-0096.md`
-- from Tyler's overrides (2026-12-05): O-2 is a requirements and architecture change (T-0125, ADR-0025); O-4 calls the demo the integration environment, which bears on the order point (T-0118) → see `human/REVIEW.md` section 0
-- from T-0092: conflict 10's remainder in `docs/interfaces/README.md` is closed (T-0139) → see `lanes/app/findings/T-0092.md`
-- from T-0121: add P-011 (assembly prop) to ADR-0012 (T-0139) → see `lanes/cad/findings/T-0121.md`
-- from T-0086: S-024 read "Unavailable" twice and S-020 "On Demand": both need a re-read within 30 days of the order (OP-8) → see `lanes/bom/findings/T-0086.md`
-- from T-0083: the synthesizer can read the pull request's before/after comment to judge a geometric change; `demo` has two more jobs → see `lanes/demo/findings/T-0083.md`
-- from the review of T-0118 (own lane): `docs/ARCHITECTURE.md` section 5 and ADR-0014 decision 5 contradict ADR-0023 (T-0139); G3 stays ticked if the point lapses, so REVIEW section 3 must say so every run → see `sync/runs/R-20261205-0802-synth.md`
-- from T-0070: close conflict 11; RK-28; ICD-01 (T-0139, T-0097 amended); ADR-0015's "unbroken lid" is narrowed by ADR-0018 → see `lanes/mech/findings/T-0070.md`
-- from T-0111: the evidence-tag form could be a repo-wide check; `docs/` and `release/bom` hold forms that would fail (T-0097 amended) → see `lanes/demo/findings/T-0111.md`
-- from T-0113: the digest's pass-mark item is closed; TH-H2 waits on T-0137 → see `lanes/qa/findings/T-0113.md`
-- from T-0126: the 'things on top' claim is narrower: 1.13 mm under 5 kg, room gone at 8.4 kg (T-0097 amended) → see `lanes/mech/findings/T-0126.md`
-- from T-0105: the floor table should move into the ICD-05 database once calibration writes it → see `lanes/app/findings/T-0105.md`
-- from T-0124: ICD-01 says the machine is 273 mm tall; it is drawn at 275; wall pieces 51 → 60 (T-0094 amended) → see `lanes/cad/findings/T-0124.md`
-- from T-0136: G1 ticked this run; re-read S-024 and S-020 first at the order point → see `lanes/bom/findings/T-0136.md`
-- from T-0141: a `fault` journal phase in ICD-05 only if a restart should wait for a person (C-243) → see `lanes/app/findings/T-0141.md`
-- from T-0117: `release/MANIFEST.md`'s firmware row was stale (corrected by the synthesizer this run); OP-10's pin check is half automated (real pins load in CI; the match to ICD-02 is unchecked); `fw-board` is not in the protocol's required-check list → see `lanes/fw/findings/T-0117.md`
-- from T-0149: ICD-04's fault attention kind needs the cause, now including `link_lost` (T-0150 amended) → see `lanes/app/findings/T-0149.md`
 - from T-0155: ADR-0002, ADR-0003 and ADR-0018 need pointer notes (T-0173); four columns is the cap for one starter, 4,100 cards full (R6) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0062: RK-13's figure for `docs/risks.md` (T-0097) → see `lanes/app/findings/T-0062.md`
 - from T-0157 and T-0043: name `sim camera` and `fw-board` among the required checks; not the arm64 check until its filters are widened (T-0173) → see `lanes/sim/findings/T-0157.md`
@@ -122,3 +59,6 @@ The synthesizer routes other lanes' findings here. Newest first.
 - from T-0243: elec's report decision 3 now reads as ADR-0019 decided it (solder at the bench on parts' own lugs and leads, about 64 joints; no crimping); listed in `human/REVIEW.md` sections 2 and 6 by R-20261213-0755-synth → see `lanes/elec/findings/T-0243.md`
 - from T-0251 (review): ADR-0027 (lines 33, 154) still has the strut "hooked over the top bin's front"; drawn: a tab in a slot. P-031 joins P-027 to P-030 as missing from ADR-0012 (proposed) → see `lanes/cad/findings/T-0251.md`
 - from four reviews: workers use `[measured: this run]`, `[verified: same sheet, …]`, `[derived: …]`, `[verified: register S-077]` without a date; decide which tags are allowed and have release checks hold them (proposed, with the evidence-tag line already here) → see `sync/runs/R-20261213-0914-synth.md`
+- from T-0257: P-027 to P-031 are not in ADR-0012 (proposed, already listed); `[decided: …]` is used as an evidence tag in the guide (T-0292 decides or proposes it); the architecture's depth leaves out the screen frame (**T-0200**, amended) → see `lanes/docs/findings/T-0257.md`
+- from T-0258, T-0260, T-0280: ICD-06 section 5 (T-0294), ICD-03 section 6 (T-0293) and ICD-05 3.3 / 3.4 (T-0291) each changed and each has a follow-up before the freeze; ICD-05's `rematch` is a ninth correction reason → see `sync/runs/R-20261213-1623-synth.md`
+- from T-0261: T-0154 row 6 can close, and so can row 3. → see `lanes/app/findings/T-0261.md`

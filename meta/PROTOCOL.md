@@ -1,12 +1,12 @@
 # Operating protocol
 
 The project builds itself through short, stateless agent sessions. State lives in git, not in
-any agent's memory. Three roles; a session plays exactly one.
+any agent's memory. Four roles; a session plays exactly one: worker, reviewer, synthesizer, human-assist.
 
 ```
-            ┌────────────┐  findings, PRs   ┌──────────────┐  digest, new tasks
- tasks ───▶ │   WORKER   │ ───────────────▶ │ SYNTHESIZER  │ ───────────────▶ tasks
-            └────────────┘                  └──────────────┘
+            ┌────────────┐  PRs  ┌──────────┐ merges, notes ┌─────────────┐ digest, tasks
+ tasks ───▶ │   WORKER   │ ────▶ │ REVIEWER │ ────────────▶ │ SYNTHESIZER │ ─────────────▶ tasks
+            └────────────┘       └──────────┘               └─────────────┘
                   ▲   bench results, overrides       │ human/REVIEW.md: demo, lane reports,
                   │                                  ▼ orders, calls he can override
             ┌──────────────────────────────────────────────┐
@@ -18,6 +18,19 @@ any agent's memory. Three roles; a session plays exactly one.
 **Nobody waits on Tyler (ADR-0014).** Agents make every design call themselves, record it, and keep going. Tyler
 reviews results — the 3D demo, the lane reports, the calls he may want to override — on his own schedule, and is
 needed only to spend money and do physical work. Neither of those stops virtual work in any lane.
+
+## Token budget (ADR-0029)
+
+Usage limits end runs, and every file a session reads rides along with every later tool call. So:
+
+- Read `sync/DIGEST.md` whole; read `sync/REFERENCE.md`, a lane `INBOX.md`, ADRs and ICDs **by section**
+  (`grep -n`, `sed -n 'a,bp'`), and only the sections your task names. Never `cat` a file over about 20 KB.
+- Never read `human/calls/CALLS.md`, `lanes/*/INBOX-archive.md`, `sync/runs/` or other lanes' findings whole;
+  `grep` them for the id you need.
+- CI is the evidence. Run the checks for the files you changed; do not re-run whole suites a workflow already runs,
+  and never start subagents or worktrees.
+- Bookkeeping is scripted (`meta/bookkeep.py`); do not do it by hand.
+- `board.py validate` fails when an always-read file passes its size limit (`meta/bookkeep.py` `LIMITS`).
 
 ## Task lifecycle
 
@@ -37,7 +50,7 @@ Runs can outlast the gap between firings, and anyone can fire a run at any time,
 | Role | Label | Rule |
 | --- | --- | --- |
 | Worker | `in-progress` | One per **lane**, at most `max_workers` in total (`meta/limits.json`), and never a task already named in an open pull request |
-| Synthesizer | `synthesizer` | One at a time |
+| Synthesizer or reviewer | `synthesizer` | One at a time, shared by both roles (titles `Synthesizer run …`, `Reviewer run …`) |
 
 Lanes run in parallel; **dependent tasks do not**. A task is ready only when everything in its `depends_on` is
 merged to `main`, so work never starts on top of something still in progress or in review. A pull request's task
@@ -62,7 +75,8 @@ workflow treat a STALE claim of either role as holding nothing (T-0107, T-0211).
   (below). Never an empty commit; half-finished files are fine on a draft branch.
 - **Before every push**: `python3 meta/lock.py mine <number> <role> --run <run-id>`. If it fails (your PR was closed,
   lost its label, was orphaned, or another run adopted it), push nothing more and stop.
-- **Release**: workers swap the label `in-progress` → `review` and mark the PR ready. The synthesizer merges its own PR.
+- **Release**: workers swap the label `in-progress` → `review` and mark the PR ready. The reviewer and the synthesizer
+  merge (or close) their own PR.
 - **Stale**: a lock is `STALE` after 6 h (worker) or 3 h (synthesizer) without a commit, and sooner when it never got
   past its claim commit: 2 h (worker), 1 h (synthesizer). `lock.py stale <pr> <role>` gives the verdict for one pull
   request. A STALE lock holds nothing: no lane, no task slot, no worker place, not the synthesizer lock.
@@ -112,21 +126,25 @@ ready with `gh api -X POST repos/…/pulls/<n>/ccr/ready_for_review`. The GitHub
 ## Chaining: starting the next run early
 
 The schedule is a floor, not the pace. When a run finishes it runs `python3 meta/lock.py capacity` and does what
-the `NEXT:` line says, using the scheduled-task tools (load them with ToolSearch:
+every `NEXT:` line says (a reviewer or synthesizer line, and a worker line, may both appear), using the scheduled-task tools (load them with ToolSearch:
 `select:mcp__claude-code-remote__list_triggers,mcp__claude-code-remote__fire_trigger`; find ids by name):
 
 - `NEXT: fire worker for lanes: a (opus), b (fable)` → fire `magic-slot worker` for an `(opus)` lane and
   `magic-slot worker fable` for a `(fable)` lane (ADR-0024). A finishing **worker** fires once, for the first lane.
   A finishing **synthesizer** fires once per lane listed. Pass the lane as the firing's text: `Take a task from lane: a`.
-- `NEXT: fire synthesizer` → fire `magic-slot synthesizer` (review is backed up, or nothing can start until work is merged).
+- `NEXT: fire reviewer` → fire `magic-slot reviewer` (pull requests wait in review and the shared lock is free).
+- `NEXT: fire synthesizer` → fire `magic-slot synthesizer` (enough review notes wait in `sync/reviews/`, or
+  nothing else can start).
 - `NEXT: nothing` → stop.
+
+Run `capacity` on a fresh `main` (`git pull`): it counts the review notes in the checkout.
 
 Brakes: the worker cap and review cap in `meta/limits.json`, human gates, and `"chain": false` in that file, which
 stops all chaining and leaves only the schedule. If the tools are unavailable, stop; the schedule covers it.
 
 ## Worker session
 
-1. `git pull`. Read `sync/DIGEST.md`.
+1. `git pull`. Read `sync/DIGEST.md`, and the bullets for your lane in `sync/REFERENCE.md`.
 2. **Pick**: `python3 meta/lock.py pick --model <opus|fable>` (your scheduled task's tier; add `--lane X` if this
    firing named a lane). No task → write nothing, stop. If it prints `resume=#N`, follow "Resuming" above instead of
    step 3, then continue from step 4.
@@ -137,14 +155,17 @@ stops all chaining and leaves only the schedule. If the tools are unavailable, s
    `sync/runs/<run-id>.md` with its Resume block. Note the time: past `park_after_min`, park (see "The run lock").
 4. Stay inside your task's `outputs` and your lane's folder. Other workers are running in other lanes right now;
    if you need a change in another lane's files, propose it in your finding instead of making it.
-5. Read the task, its lane's `LANE.md` and `INBOX.md`, and every file linked in the task's Context.
+5. Read the task, its lane's `LANE.md` and `INBOX.md` (the newest 60 entries; older are archived), and every file
+   linked in the task's Context (by section when it is long).
 6. Do the work on the branch. Checkpoint as "The run lock" says: push after each acceptance criterion and at least
    every 30 min, Resume block updated, lock check (`mine … --run`) before each push.
    Produce the files listed in `outputs`.
 7. Write a finding: `lanes/<lane>/findings/<id>.md` from `meta/templates/finding.md`. This is how
    other lanes learn what you learned — fill in **Impacts**, **Proposed next tasks** and **Judgment calls** honestly.
    A judgment call is any choice you made that Tyler might have made differently (a preference, a default, a
-   trade-off). State what you chose, the alternative, and what it would cost to switch later.
+   trade-off). State what you chose, the alternative, and what it would cost to switch later. Keep the template's
+   shapes, because `meta/bookkeep.py` reads them: each impact a bullet `` - `lane`: what changes ``, each call a row
+   of the four-column table. Do not number calls.
 8. Check your own work against every acceptance criterion. Run code; open generated files; check arithmetic.
 9. Set `status: review`. Write `sync/runs/<run-id>.md` (5–10 lines: what, result, anything surprising). Push.
 10. **Release**: swap the label to `review`, mark the PR ready.
@@ -169,60 +190,80 @@ Never stop to ask. Work down this list and use the first rung that gets the task
 
 `needs: human:…` is not allowed; `board.py validate` rejects it.
 
-## Synthesizer session (also the reviewer)
+## Reviewer session (ADR-0029)
 
-The synthesizer did not produce the work, so it reviews with fresh eyes.
+The reviewer did not produce the work, so it reviews with fresh eyes. It reads; it does not rebuild. Each pull
+request it merges carries its own bookkeeping, so a run that dies loses at most the pull request in hand.
 
-0. **Lock**: `python3 meta/lock.py check synthesizer`; held → stop. If it says `adopt #N`, a synthesizer died
-   mid-run: follow "Resuming" (adopt, check out `synth/…`, merge `main` in, read its Resume block; pull requests it
-   already merged are on `main` and need nothing more), and close any older orphans it names with a one-line comment.
-   Otherwise create branch `synth/<run-id>`, push an empty-run log commit, open a draft PR labelled `synthesizer`, and
-   record and confirm it with `lock.py hold` and `lock.py mine … synthesizer --run <run-id>`. **Before reviewing
-   anything, push** the run log whose Resume block lists the pull requests you will review. Then push after each pull
-   request you merge or close (move it to "Done") and at least every 30 min; park past `park_after_min`.
-   All bookkeeping below goes on this branch; merge it yourself as the last step (rebase on `main` first).
-1. **Review each open PR labelled `review`** against the task's acceptance criteria and the hard rules in `CLAUDE.md`.
-   Do not merge while a required check (`board`, `cad`, `sim-*`, `demo`) is red.
-   Merge in task-id order and rebase as needed; workers in different lanes may both have touched shared files
-   (`human/INBOX.md`, `sync/runs/`). Never touch a PR labelled `in-progress` except as step 9 says.
-   - Pass → merge (squash), set task `done`. If it changed requirements or architecture, note it in `human/INBOX.md`.
-   - Fail → comment with the specific failed criteria, set task `rework`, close the PR (the next worker starts a fresh branch from it).
-   - Partly met because something could not be reached or measured → merge if the ladder was worked honestly, set the
-     task `done`, and create the follow-up task for the missing part. Do not hold a PR open for it.
-   - Never merge a PR that ticks a gate or marks an order approved unless Tyler's approval is recorded in `human/`.
-2. **Route findings**: for each new finding, append one line per impacted lane to that lane's
-   `INBOX.md` (`- from T-0012: <impact> → see <path>`).
-3. **Decompose**: turn accepted "Proposed next tasks" into task files. Split anything larger than one session.
-   Reject or merge duplicates. Keep the ready queue at 3–8 tasks; do not flood it.
-   Give each new task a `model` by ADR-0024: `fable` only for lane ADRs and reports, headline changes, work that
-   integrates three or more lanes, or rework after an Opus run fell short on reasoning; otherwise `opus`.
-4. **Reconcile**: look for contradictions between lanes (two lanes assuming different dimensions,
-   voltages, API shapes). Open a `sys` task or draft an ADR for each.
-5. **Ingest human input**: new bench results in `human/bench/`, order approvals and overrides in `human/REVIEW.md`,
-   ticked lane reports and G4/G5. Turn each override into a `rework` or new task. Unblock tasks whose `needs` are met.
-   Copy every new judgment call from merged findings into `human/REVIEW.md` → "Calls you can override".
-   **A bench request's verdict** (`Status: passed`, `failed` or `measured`) is written only by the synthesizer or a
-   human-assist session, never by the worker whose design is tested (`lanes/qa/thresholds.md` section 9).
-   **Orders are never shown as "awaiting approval"** (Tyler, 2026-12-04): he orders once, after the whole design is
-   integration tested and the plans are final. `human/REVIEW.md` section 3 lists the parts lists and what changed in
-   them since the last run, and says when that point is reached. `python3 lanes/bom/build_bom.py --changes <the previous
-   synthesizer's merge commit>` prints the lines added, dropped and changed and the totals (T-0119). An order is still never marked as placed or
-   approved without his words under `human/`.
-6. **Rewrite `sync/DIGEST.md`** (replace, don't append — it must stay under ~150 lines), **rewrite `human/REVIEW.md`**
-   (same rule: one page, current state only), and run `python3 meta/board.py render`.
-7. **Lane reports**: refresh each touched lane's report summary in `lanes/<lane>/RECORD.md`. If a merged PR changes a
-   headline decision in a report Tyler already ticked, set it back to `Proposed`, untick it, and say why in
-   `human/REVIEW.md`. A lane with all its tasks done is listed in `human/REVIEW.md` as "report ready for review".
-8. **Gate check**: G1, G2 and G3 are agent gates. If every exit criterion of the current phase in `meta/PHASES.md`
-   is met, tick the gate in `human/GATES.md` and write the evidence (one line per criterion, with links) under it.
-   Then create the next phase's tasks. G4 and G5 are Tyler's: write their packet into `human/REVIEW.md` and wait.
-   Keep the ready queue at 2–4 tasks per lane.
-9. **Orphans**: the lock sweep relabels dead workers `orphaned` and the next worker resumes them, so do not close
-   them. Close an orphan only when its work is no longer wanted (the task was dropped or redone); say why in a comment.
-   An orphan listed in `lock.py capacity` for more than a day means its lane's tier never got a run: fire it.
-10. **Demo**: check that the `demo` workflow on `main` is green and the page it published shows the current machine.
-    If a merged change made the demo wrong (new geometry, a new step in the process), create a `sim` task to fix it.
-11. **Merge your own PR, then chain**: `python3 meta/lock.py capacity` and act on its `NEXT:` line (see "Chaining").
+0. **Lock**: `python3 meta/lock.py check reviewer` (the reviewer and synthesizer share one lock); held → stop. If it
+   says `adopt #N` for a reviewer run, follow "Resuming"; for a synthesizer run, close it with one line and take the
+   lock fresh. Create branch `review/<run-id>`, push the run log (Resume block listing the pull requests you will
+   take: the oldest `review` ones by task id, at most `park_after_merges`), open a draft PR titled
+   `Reviewer run <run-id>` labelled `synthesizer`, then `lock.py hold` and `lock.py mine … reviewer --run <run-id>`.
+1. **For each pull request, in task-id order:**
+   a. Merge `main` into its branch (resolve conflicts keeping both sides) and push. Read its required checks
+      (`board`, `cad`, `sim-*`, `demo`, and `sim e2e` for `simulation/`, `release/firmware/`, `software/service/`).
+      Red → it fails. Pending → review the diff meanwhile, then wait for them.
+   b. Review `gh api repos/…/pulls/<n>/files` (the diff) and the task's acceptance criteria and the hard rules in
+      `CLAUDE.md`. Open only files the diff or the criteria name. **Never** rebuild CAD, build Klipper, run the twin,
+      the suites or mutation tests locally, start subagents or create worktrees: CI is the evidence. If a criterion
+      can only be judged by a check CI does not run, merge on what CI shows and propose that check as a task.
+   c. **Pass**, or **partly met** because something could not be reached or measured and the ladder was honestly
+      worked: on the pull request's branch run `python3 meta/bookkeep.py merged T-nnnn` (status `done`, routes the
+      finding's impacts, numbers its calls into `human/calls/CALLS.md` and `human/REVIEW.md` section 5), write the
+      review note `sync/reviews/T-nnnn.md` from `meta/templates/review-note.md` (under 4 KB), add any follow-up
+      task files (next free id; `model` by ADR-0024), push, wait for green, squash-merge. A small fix you can make in
+      a few lines (a wrong sentence, a stale table row) you make on the branch; anything larger fails it.
+   d. **Fail** → comment with the specific failed criteria and close the pull request. On your own
+      `review/<run-id>` branch, `python3 meta/bookkeep.py status T-nnnn rework` and write the note
+      `sync/reviews/T-nnnn.md` (verdict `rework`). The next worker starts a fresh branch from the closed one.
+   e. Never merge a pull request that ticks a gate or marks an order approved unless Tyler's approval is in `human/`.
+   f. Update the Resume block (move it to "Done"), `lock.py mine … --run`, push.
+2. **Stop after `park_after_merges` pull requests** or past `park_after_min`, whichever is first.
+3. **Finish**: if your branch has changes (rework notes), merge `main` in, push, wait for `board`, squash-merge it;
+   otherwise close it with one line. `git pull` on `main`, then `python3 meta/lock.py capacity` and act on every
+   `NEXT:` line (see "Chaining"). Do not rewrite `sync/DIGEST.md` or `human/REVIEW.md` sections 0 to 4: that is the
+   synthesizer's.
+
+## Synthesizer session
+
+The synthesizer does only what needs judgment across lanes. It never reviews pull requests; the reviewer did.
+
+0. **Lock**: `python3 meta/lock.py check synthesizer`; held → stop. If it says `adopt #N` for a synthesizer run,
+   follow "Resuming"; for a reviewer run, close it with one line. Otherwise create branch `synth/<run-id>`, push
+   the run log, open a draft PR titled `Synthesizer run <run-id>` labelled `synthesizer`, `lock.py hold`, `lock.py
+   mine … synthesizer --run <run-id>`. Push at least every 30 min; park past `park_after_min`.
+1. **Read the inputs, nothing more**: `python3 meta/bookkeep.py pending` and those notes;
+   `python3 meta/bookkeep.py human-input --diff` (Tyler's edits since the last synthesizer); `sync/DIGEST.md`;
+   `human/REVIEW.md` sections 0 to 4; `python3 meta/board.py next`; `python3 meta/lock.py capacity`. Open a finding,
+   ADR or ICD only to settle a specific question a note raises.
+2. **Ingest human input**: each override, order approval, bench result or tick becomes a `rework` or new task,
+   or unblocks one. A bench verdict (`Status: passed`, `failed`, `measured`) is written only here or by a
+   human-assist session (`lanes/qa/thresholds.md` section 9). Never mark an order placed or approved without his words.
+3. **Decompose**: turn the notes' proposed follow-ups and the lanes' `(proposed)` inbox lines into task files.
+   Reject or merge duplicates. Keep 2–4 ready tasks per lane; do not flood it. `model` by ADR-0024: `fable` only
+   for lane ADRs and reports, headline changes, work that integrates three or more lanes, or rework after an Opus run
+   fell short on reasoning; otherwise `opus`.
+4. **Reconcile**: contradictions between lanes the notes reveal (dimensions, voltages, API shapes) → a `sys` task or
+   a draft ADR each.
+5. **Lane reports**: refresh the touched lanes' summaries in `lanes/<lane>/RECORD.md`. If a merged change alters a
+   headline Tyler ticked, set it back to `Proposed`, untick it, and say why in `human/REVIEW.md`.
+6. **Gate check**: G1–G3 are agent gates; tick one only when every exit criterion in `meta/PHASES.md` is met, with
+   one line of evidence per criterion in `human/GATES.md`, then create the next phase's tasks. G4/G5 are Tyler's:
+   write their packet into `human/REVIEW.md` and wait.
+7. **Orders** (Tyler, 2026-12-04): never shown as "awaiting approval". `human/REVIEW.md` section 3 shows what
+   changed in the parts lists since the last synthesizer (`python3 lanes/bom/build_bom.py --changes $(python3
+   meta/bookkeep.py since)`) and says when the order point is reached.
+8. **Rewrite** `sync/DIGEST.md` (replace, under 150 lines: state, ready queue, watch list) and `human/REVIEW.md`
+   sections 0 to 4 and 6 (current state only; keep the file under 50 KB). Section 5 is the script's: write only its
+   "start with …" line, then `python3 meta/bookkeep.py roll`. Update the touched bullets of `sync/REFERENCE.md`.
+   `git rm sync/reviews/T-*.md` for the notes you folded in. `python3 meta/board.py render`, then
+   `python3 meta/board.py validate` (it enforces the size limits).
+9. **Demo**: check the `demo` workflow on `main` is green; if a merged change made the demo wrong, create a `sim` task.
+10. **Orphans**: the sweep relabels dead runs and the next run resumes them. An orphan listed in `lock.py capacity`
+    for more than a day means its lane's tier never got a run: fire it.
+11. **Merge your own PR** (merge `main` in, wait for `board`), `git pull`, then `python3 meta/lock.py capacity` and
+    act on every `NEXT:` line.
 
 ## Human-assist session
 
@@ -238,7 +279,10 @@ Same file conventions as above.
 | Lane `INBOX.md` | Things other lanes found that affect this lane |
 | ADR (`docs/decisions/`) | A choice that constrains more than one lane |
 | ICD (`docs/interfaces/`) | The contract at a boundary between two lanes; frozen at G2 |
-| `sync/DIGEST.md` | The one page that tells a cold agent where everything stands |
+| `sync/DIGEST.md` | The one page that tells a cold agent where everything stands (under 150 lines) |
+| `sync/REFERENCE.md` | What is settled and built, one bullet per area; read your lane's bullets |
+| `sync/reviews/` | One short note per reviewed pull request, for the synthesizer; deleted once folded in |
+| `human/calls/CALLS.md` | Every judgment call, append-only (`meta/bookkeep.py`); `grep` it, never read it whole |
 | `human/REVIEW.md` | The one page that tells Tyler what to look at: demo, lane reports, orders, overrides |
 
 When two lanes disagree, the ICD wins; if there is no ICD yet, raise it to `sys`. The full order (Tyler's decisions,

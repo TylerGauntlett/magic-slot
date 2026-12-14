@@ -1,6 +1,6 @@
 # User manual
 
-Status: Draft (T-0021, T-0207, 2026-12-11). Chapters 3, 5 and 8 (a stuck card) and the card-data part of chapter 10 are written from the design and the app's screen sketches; no app is built and nothing has been followed on hardware, so button names may change. The other chapters are open. Chapters 2 to 9 follow the app's screens. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
+Status: Draft (T-0021, T-0207, 2026-12-11; T-0267, 2026-12-13). Chapters 3, 5 and 8 (a stuck card, a loose card, the machine stopping itself) and the card-data part of chapter 10 are written from the design and the app's screen sketches; no app is built and nothing has been followed on hardware, so button names may change. The other chapters are open. Chapters 2 to 9 follow the app's screens. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`.
 
 ## 1. The machine in one page
 <!-- source: docs/ARCHITECTURE.md "What it does"; lanes/sys/RECORD.md plain-words scope list -->
@@ -30,6 +30,13 @@ along the top of its face, like a drawer; nothing pops out.
 You never reach inside to file or fetch a card. A cover comes off only when the machine asks you to clear a stuck or
 dropped card (chapter 8), and the machine stays plugged in while you do.
 
+### What may stand on top
+<!-- source: ADR-0018 Amendment 2 (the lid stays 5 mm; the figure is 0.45 kg anywhere on top, left there for months; over it the lid sags onto the beam's path, the lift stalls or a touch reads wrong; the wording "Do not stand anything heavier than about 450 g on top") -->
+
+Do not stand anything heavier than about 450 g on top: a deck box or a phone, not a full box of cards or a screen.
+The lids are covers held by magnets, not a shelf. Nothing breaks at once under more, but a lid sags into the
+retriever's path, and the machine stalls or misreads a pocket.
+
 ## 2. Home: what the machine is doing
 <!-- source: lanes/app/RECORD.md, screen "Home"; lanes/app/findings/T-0076.md (two stops) -->
 
@@ -43,7 +50,7 @@ There are three ways to stop, and only one of them cuts power.
 | Way | What it does | Use it when |
 | --- | --- | --- |
 | **Stop after this card** (any screen with a job) | The card being moved is finished, then the job ends | You want the machine to stop working |
-| **Stop now** (hold 1 s; always on the machine's Home, in the ⋯ menu on the phone) | A software stop: every motor, the pump and the valve stop at once, so **a card being carried drops** and has to be found afterwards | Something is about to go wrong and the machine must not make one more move |
+| **Stop now** (press and hold, so a brush of the screen does nothing; always on the machine's Home, in the ⋯ menu on the phone; `OPEN`: how long it must be held → `app`) | A software stop: every motor, the pump and the valve stop at once, so **a card being carried drops** and has to be found afterwards | Something is about to go wrong and the machine must not make one more move |
 | **Pull the 24 V plug** at the left end of the lift tower | Cuts the power to every motor, the pump, the valve and the lights; the Pi keeps running and keeps the catalog | You need everything to stop for certain |
 
 **Stop now is not an emergency stop.** It is a command the software sends; it works only while the Pi, the app and
@@ -156,7 +163,7 @@ the retrieved tray, the middle one, and tells you when they are ready.
 - **Picture:** none needed
 - **Do:** Leave the machine alone until Home says the cards are ready in the retrieved tray.
 - **Check:** Home shows **Ready** and the number of cards in the retrieved tray.
-- **If not:** A new deck can take many hours, as the estimate said. If the machine asks for you, the prompt says what to do (chapter 8).
+- **If not:** A new deck can take a long time: the estimate said how long. If the machine asks for you, the prompt says what to do (chapter 8).
 
 ### Step 5.5 · Take every card from the retrieved tray
 
@@ -262,18 +269,94 @@ reached from behind, with that column's back cover off. The machine stays plugge
 - **Check:** The prompt says it is checking the pocket with one touch, then that the pocket is right, and the job carries on.
 - **If not:** If the touch disagrees, your answer is kept, the pocket is marked not trusted and the job carries on around it; check it later from **Needs attention**. A card you took out goes on the feed tray with your next stack.
 
-**Chapter check.** Every cover is on, Home shows the job running again or finished, and nothing waits under **Needs
-attention** for this card.
-
 ### A card is loose inside
-<!-- source: docs/interfaces/ICD-04-service-api.md section 2b (loose_card: looked; motors released; back cover); ADR-0018 "Reaching a dropped card" -->
+<!-- source: docs/interfaces/ICD-04-service-api.md section 2b (loose_card: one answer, looked; motors released; where names only the column the head was over, "near"; no touch checks the answer; HOME after it; a found card comes back through the feed tray) and section 2c (after Stop now or a controller shutdown the loose card comes once the fault is answered); ADR-0018 "Reaching a dropped card" (on the pocket walls, in the trough, or at the foot of the tower well; back cover off; the retriever slides by hand); software/app/wireframes.html "Prompt: a card dropped inside" -->
 
-> OPEN: the steps for a dropped card (the back cover off, the retriever slid along by hand, the trough behind the bases), written as this chapter's next steps → `docs` (proposed in finding T-0207)
+The machine lost its grip on a card where no pocket could catch it. The card is now listed as missing. The machine
+has released the retriever's motors, so it slides along by hand, and the prompt names the column the card fell near.
+It lies on top of the pocket walls, in the trough along the bottom behind the bases, or at the foot of the lift
+tower. After **Stop now**, or when the machine stopped itself, this prompt comes once you have answered that one.
 
-### The machine stopped with a fault
-<!-- source: docs/interfaces/ICD-04-service-api.md section 2c (nine causes, each with what to look at) -->
+### Step 8.8 · Lift off the back cover the prompt names
 
-> OPEN: one short entry per fault the prompt can name, following the service's nine causes → `docs` (proposed in finding T-0207)
+- **Screen:** Card dropped
+- **Picture:** none needed
+- **Warning:** As in step 8.2: Stop now is not an emergency stop; the 24 V plug is. The machine starts no move while a cover is off.
+- **Do:** Behind the column the prompt names, lift that back cover off its magnets and set it aside.
+- **Check:** You see over the bottom bin's pocket walls, and over the base's rear wall into the trough below.
+- **If not:** To reach the back, turn the machine as in step 8.3. If the prompt names a lid, lift that lid as in step 8.2 instead.
+
+### Step 8.9 · Look for the card along the pocket walls and the trough
+
+- **Screen:** Card dropped
+- **Picture:** none needed
+- **Do:** Through the opening, look along the pocket walls and the trough, sliding the retriever aside by hand where it hides the floor.
+- **Check:** You have found the card, or you have looked along all of the trough you can see.
+- **If not:** It may lie at the foot of the lift tower: look there from behind column 1, with that column's back cover off too.
+
+### Step 8.10 · Take out the card you found
+
+- **Screen:** Card dropped
+- **Picture:** none needed
+- **Do:** Over the base's rear wall, lift the card out of the machine.
+- **Check:** The card is in your hand and nothing else lies in the trough.
+- **If not:** If you did not find it, go on to step 8.11: the card stays listed as missing under **Decks**, and comes back to its record if it turns up later through the feed tray.
+
+### Step 8.11 · Put the back cover back
+
+- **Screen:** Card dropped
+- **Picture:** none needed
+- **Do:** Set each cover you took off back in its place until its magnets pull it home.
+- **Check:** The prompt's **I've looked** button comes alive: the machine sees every cover on.
+- **If not:** If the prompt says **Still open**, check that every lid and back cover is down, the end cap is on, and every column is pushed up against the one before.
+
+### Step 8.12 · Answer that you have looked
+
+- **Screen:** Card dropped
+- **Picture:** none needed
+- **Do:** On the prompt, tap **I've looked**.
+- **Check:** The prompt says the machine is finding home, the retriever goes back to the lift tower, and the job carries on.
+- **If not:** A card you found goes on the feed tray with your next stack: it goes back to its own record. If the machine stops again, its prompt says why (below).
+
+**Chapter check.** Every cover is on, Home shows the job running again or finished, and nothing waits under **Needs
+attention** for the card that was stuck or dropped.
+
+### The machine stopped itself
+<!-- source: docs/interfaces/ICD-04-service-api.md section 2c (the nine fault causes and what each asks a person to look at; one answer, fault_cleared, which runs recovery from the machine's record) and section 2b (a card on the cup stays held with the pump on); software/service/STATE_MACHINE.md sections 4, 7 and 8 (what recovery does; a cancelled call is answered by the app itself); software/app/openapi.yaml FaultCause; software/app/wireframes.html "More states" (the prompts drawn for three causes) -->
+
+When something goes wrong that the machine cannot sort out alone, it stops, says on Home that it stopped itself,
+and shows a prompt naming what happened and what to look at. Nothing moves until you answer. A card that was on
+the cup stays held there: leave it, it is set down once the machine carries on. Put back any cover you lift before
+you answer: the answer button waits until every cover is on. When you answer, the machine picks up from its own
+record of the card it was moving: it finishes that card's move, or stops again and says why.
+
+| What the prompt says happened | What to do | What the machine does when you answer |
+| --- | --- | --- |
+| The cup's touch switch did not work: it touched down and never felt anything, or felt something before it moved | Lift the lift tower's lid. Check that the cup moves up and down freely on its spring and that its wire is plugged in. Put the lid back and answer | Finds home and finishes the card's move. If the switch still does not work, the same prompt comes back |
+| The retriever did not reach home | Lift the lift tower's lid and look for anything in the retriever's way; take it out. Put the lid back and answer | Finds home again and finishes the card's move. If the same prompt comes back, a home switch or its wire may be broken: a broken wire reads as a pressed switch. `OPEN`: how to find which switch → `docs` (after the first build) |
+| It tried to finish a move several times and was refused each time | Lift the lift tower's lid and look for anything out of place: a card, a loose part, a cable in the way. Put the lid back and answer | Tries to finish the card's move again. `OPEN`: how to restart the machine if the prompt keeps coming back → `app` |
+| The controller is not answering, and whether its last move finished is not known | Check the USB cable between the Pi and the control board, at both ends, and that the 24 V plug is in at the left end of the lift tower. `OPEN`: where that cable is reached in the closed machine → `cad`, `elec` | Finds home and finishes the card's move from its record. A held card stays held until then |
+| A sensor could not be read: it names the vacuum sensor, the camera or a tray switch | Check that sensor's cable where it plugs into the Pi. `OPEN`: where each of those plugs is reached in the closed machine → `cad`, `elec` | Finds home and finishes the card's move from its record |
+| You, or someone, pressed **Stop now** | Make sure nothing and nobody is in the machine and every cover is on, and answer that it is safe to go on | Restarts the controller and finds home. A card that was being carried has dropped: the Card dropped prompt follows (above) |
+| The controller stopped by itself: it lost contact with its board, or a motor driver failed | Check the USB cable and the 24 V plug, as for a controller that is not answering, and answer | Restarts the controller, waits for it, finds home and looks for the card it was carrying. A card that dropped brings the Card dropped prompt. If the controller stops again during this, the same prompt comes back and nothing restarts until you answer again |
+| It could not count the columns: the prompt says why (the end cap off, a joint not pushed home, more than four columns) | Check that the end cap is on and every column is pushed up against the one before. If you took a column off while the power was off, put it back. Answer | Counts the columns again and finishes what it was doing. If the count still fails, the same prompt comes back |
+
+A fault the machine causes itself by cancelling one of its own commands is answered by the app at once; you never
+see it. Each of these has a name in the machine's record: chapter 11 lists them.
+
+### A cover was lifted during a job
+<!-- source: docs/interfaces/ICD-04-service-api.md section 2b (cover_open: nothing_moved, cards_touched; every storage pocket holding cards is touched before it is trusted); ADR-0018 (a move in progress finishes, then everything holds); software/app/wireframes.html "Prompt: a cover was lifted without being asked" -->
+
+If a cover comes off while the machine works and no prompt asked for it, the machine finishes the move it is making
+and stops. Put the cover back. The prompt then asks whether you moved, added or took out any card: answer
+**No, nothing** or **Yes, I touched some cards**. Either way the machine touches every pocket that holds cards before
+it trusts them again, because it cannot tell which cover came off; **Yes** also marks them for a check.
+
+### A tray was opened while the machine held a card over it
+<!-- source: docs/interfaces/ICD-04-service-api.md section 2b (tray_open: closing the tray answers it; the card is set down once the tray is seated); software/app/wireframes.html "Prompt: a tray is open" -->
+
+The machine holds the card above the tray and waits as long as it takes. Push the tray back in until its magnet pulls
+it shut: that is the answer, and the machine sets the card down.
 
 ### A pocket the machine no longer trusts
 <!-- source: docs/interfaces/ICD-05-catalog-schema.md (suspect pocket); screen "Needs attention" -->
@@ -319,6 +402,25 @@ when you add it.
 <!-- source: release/MANIFEST.md row "User manual"; docs/interfaces/ICD-03-motion.md (error strings) -->
 
 > OPEN: a table of symptoms and what to do, from the first build → `docs` (after the first build)
+
+### Names in the machine's record
+<!-- source: software/app/openapi.yaml FaultCause (nine names); docs/interfaces/ICD-04-service-api.md section 2c; docs/interfaces/ICD-03-motion.md section 3 (the controller's own error names, which the service turns into these) -->
+
+The screens never show these names; the machine's record does. Each is one row of "The machine stopped itself" in
+chapter 8. The controller's own error names (those starting `E_`, and Klipper's messages) never reach a screen: the
+service turns each into one of these.
+
+| Name | Chapter 8 row |
+| --- | --- |
+| `switch_failed` | The cup's touch switch did not work |
+| `home_failed` | The retriever did not reach home |
+| `recovery_failed` | It tried to finish a move several times and was refused each time |
+| `link_lost` | The controller is not answering |
+| `sensor_failed` | A sensor could not be read |
+| `stopped` | Someone pressed **Stop now** |
+| `shutdown` | The controller stopped by itself |
+| `wall_count` | It could not count the columns |
+| `cancelled` | Never shown: the app answers it by itself |
 
 ### Opening the machine to clear a fault
 <!-- source: ADR-0018 (eight covers on magnets: five lids on top, three back covers; nothing else comes off; not unplugged; nothing moves with a cover off) -->

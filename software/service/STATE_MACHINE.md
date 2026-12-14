@@ -1,6 +1,6 @@
 # The service's pick-and-place state machine
 
-Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149; so do a failed status or sensor read and a cancelled call since T-0156; counts the wall's columns and uses them since T-0170, section 11; counts again after a firmware restart since T-0233, sections 7 and 11). Owner: `app`. Incremental tier: detail under the app lane's headline
+Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149; so do a failed status or sensor read and a cancelled call since T-0156; counts the wall's columns and uses them since T-0170, section 11; counts again after a firmware restart since T-0233, sections 7 and 11; the cover loop specified in section 12 by T-0261, not yet in the model; never releases a held card for a lost count since T-0281, section 4). Owner: `app`. Incremental tier: detail under the app lane's headline
 decisions, reviewed by the synthesizer.
 
 The firmware can move, grip and touch, but it cannot decide anything from what it has just measured (finding
@@ -171,7 +171,8 @@ journal says it is in the air.
 | `TO_DST` | `touch_mouth_card_held` | `TO_DST` | `mouth`, card still on the cup, first time | `LIFT`; approach again (a fresh `GOTO_POCKET` re-centres the head) | `test_a_blocked_mouth_is_tried_again_and_the_card_placed` |
 | `TO_DST` | `divert_to_reject` | `TO_DST` | `mouth`, card still held, second time | Mark the destination suspect (`obstructed`); the destination becomes the reject tray | `test_a_mouth_blocked_twice_diverts_the_card_to_the_reject_tray` |
 | `TO_DST` | `reject_blocked` | `JAMMED` | The reject tray is blocked as well | Mark it suspect (`obstructed`); lower, `RELEASE`, `LIFT`; journal `jammed` | `test_reject_tray_blocked_as_well_waits_for_a_person` |
-| `TO_DST` | `count_lost` | `RECOVER` | About to send `GOTO_POCKET` to a destination beyond the starter with a card on the cup, `_CC.wall_columns` reads 0: the firmware restarted (or the cover loop opened) since the last read, so the pump stopped and the card fell (T-0242) | Nothing is sent (`CountLost`); section 7 from the journal: `RELEASE`, `HOME`, count, then the touches | `test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse` |
+| `TO_DST` | `count_lost` | `RECOVER` | About to send `GOTO_POCKET` to a destination beyond the starter with a card on the cup, `_CC.wall_columns` reads 0, **and the vacuum reads the card gone**: the firmware restarted since the last read, so the pump stopped and the card fell (T-0242, T-0281) | Nothing is sent (`CountLost`); section 7 from the journal: `RELEASE`, `HOME`, count, then the touches | `test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse` |
+| `TO_DST` | `count_lost_held` | `TO_DST` | The same read of 0, **with the vacuum reading the card still held**: the cover loop opened and closed under the cycle (ICD-03 section 4: the head holds, the pump stays on, not homed, the count forgotten). `MEASURE_WALL` refuses a held card and the firmware refuses the pocket until it counts (T-0281) | Never `RELEASE`. `HOME` (the card stays on the cup); the destination becomes the first scratch pocket neither suspect nor unusable (in the starter), journal updated; the card is placed and logged there as any move; then a transfer from there to the first destination, which counts first as every cycle does. With no such scratch pocket, the reject tray, and the job ends there | `test_a_cover_opened_and_closed_with_a_card_held_sets_it_down_counts_and_carries_it_on`, `test_a_card_held_with_no_scratch_pocket_to_wait_on_goes_to_the_reject_tray` |
 | `TO_DST` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers`, `test_a_probe_error_with_the_card_held_homes_then_finishes_the_move` |
 | `IDLE` | `one_high_after_transfer` | `CONFIRM` | A `transfer` between two trusted pockets was placed one card high | `GOTO_POCKET src`, `TOUCH`, `LIFT` | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_confirms_double` | `IDLE` | The source reads two cards lower than before the pick | Write a `correction` moving the next card of the source to just under the moved card; append `verified` (`double_confirmed`) for both pockets | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
@@ -216,7 +217,7 @@ Specified here but not in the model, because the model runs one command at a tim
 | Stop button | `POST /printer/emergency_stop` (finding T-0015), then exactly the `motion_error` path |
 | A tray opens while a card is on the cup and that tray's pocket is the next one to be touched | Hold above it with the pump on and prompt "close the tray". Never lower into a tray pocket whose switch is open: there is no pile and no floor under the cup. No time limit for the MVP (judgment call in the finding) |
 | A tray opens during a cycle that does not use it | Finish the cycle, then `TRAY_OPEN` |
-| A firmware command does not return | The service's own timeout per command [assumed 30 s; T-0015 could not find Moonraker's] raises `TimeoutError`; `motion.Link` turns it into `LinkError`, then the `motion_error` path ends in `FAULT` (`link_lost`). The model checks the path, not the timer (`test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`) |
+| A firmware command does not return | The service's own timeout per command (`motion.timeout_s`: [assumed 30 s; T-0015 could not find Moonraker's]; `MEASURE_WALL` 150 s [derived from assumed: its longest run, about 112 s, with a quarter to spare], T-0281) raises `TimeoutError`; `motion.Link` turns it into `LinkError`, then the `motion_error` path ends in `FAULT` (`link_lost`). The model checks the path, not the timer (`test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`) |
 | A status read does not return (`toolhead.homed_axes`, `_CC.touch_z`) | The same timeout and the same path: `LinkError`, `FAULT` (`link_lost`) (T-0156; `test_no_answer_to_the_homed_read_during_intake_ends_in_fault`) |
 | A Pi sensor read raises (vacuum on I2C, a tray switch, the camera) | `SensorError`, `FAULT` (`sensor_failed`) (T-0156). How long the service waits on each before it raises is the real driver's; the model raises at once |
 
@@ -290,8 +291,12 @@ planner should also keep one storage pocket empty, so that a suspect scratch poc
    2. a **missing** card of that printing → `correction` from outside;
    3. a card of that printing the catalog has in another suspect pocket → `correction` from that pocket;
    4. otherwise a new card → `intake`, reason `found`.
+
+   This places each card for the moment and settles nothing; step 4 decides (T-0280).
 3. If a place on the holding pocket reads one high, two cards came out together: sort it out as in rule 6, using the spare.
-4. At the floor, every card the catalog still lists in the pocket gets a `correction` to outside (`missing`).
+4. At the floor, the readings are matched to the cards as a whole (below, "Matched as a whole at the floor"): cards
+   that change readings move by `rematch` corrections, and an `exact` reading settles a `name_only` card only where the
+   evidence decides it. Then every card the catalog still lists in the pocket gets a `correction` to outside (`missing`).
 5. Append `verified`, cause `reverify`. The pocket is empty and trusted.
 6. Either leave the cards where they are (the holding pocket was an empty storage pocket: one cycle per card), or
    move them back with ordinary `transfer` cycles (two cycles per card). The planner chooses.
@@ -340,10 +345,50 @@ what it finds. A `name_only` reading settles nothing and keeps one pass. Tests:
 card missing and with it checked out),
 `test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in_the_pocket` (re-verify) and
 `test_an_exact_reading_prefers_an_exact_card_over_a_name_only_card_whose_best_guess_it_is` (both best guesses agree;
-fails on the code before T-0193 too). What is left: a `name_only` card can still be settled wrongly when its wrong
-best guess is read `exact` and no exact card of that printing is catalogued (the true copy was never filed, or was
-filed `name_only` too); section 9's fourth table counts it. A database made before T-0085 gets `service_inflight.candidates`
+fails on the code before T-0193 too). A database made before T-0085 gets `service_inflight.candidates`
 added at start-up (`test_a_journal_table_from_before_t0085_gains_its_candidates_column`).
+
+**Matched as a whole at the floor (T-0280).** The two passes still left wrong settles, and silent ones: 1.15 a run at
+50 % wrong best guesses and 3.15 at 100 % in section 9's fourth table, which said nothing was settled wrongly. The
+mechanism is the card-by-card order. A `name_only` reading whose wrong best guess is an exact card in the same pocket
+takes that card (score 0, against 1 for its own card); the true copy of that printing, read `exact` next, finds no
+exact card left and its second pass settles the `name_only` card still in the pocket as the wrong printing. So in a
+re-verify `_log_found` only places each card for the moment (step 2 above), keeps the reading in `Machine.reads` and
+settles nothing; at the floor `_rematch` matches the readings again, all at once:
+
+1. **Who takes part.** Every reading that took a card from this pocket or from the missing cards, against the
+   pocket's cards when the job began plus the missing cards the job took. A reading that took a card from another
+   suspect pocket, or made a new card, keeps it.
+2. **One minimum-cost assignment** (`pickplace.assign`, the Hungarian method, standard library only; a pocket holds
+   at most 100 cards). A reading and a card must share a printing. The cost is lexicographic: an `exact` reading on a
+   card not `exact` as its printing (T-0241's second pass); then a missing card rather than one of the pocket's (the
+   rule's step order); then **the stack's order**, the squared distance between the card's place from the top when the
+   job began and the reading's place (the camera reads top first; squared, so a stray or a lost card that shifts every
+   place below it never makes a crossed match cheaper); then the score. A tie keeps the card-by-card choice.
+3. **Cards that change readings move** by `rematch` corrections (ICD-05 3.3): each pocket is rewritten from the bottom,
+   so taking a card from higher up never disturbs a place already written. A card no reading takes goes outside with
+   reason `missing`, as the floor would make it.
+4. **Settle only what the evidence decides.** An `exact` reading matched to a `name_only` card settles it only when
+   every other complete match that gives that reading another card costs at least one step of the stack's order more,
+   or is impossible (`Machine._decided`). A rank score alone never decides a settle, because wrong best guesses invert
+   it: two `name_only` cards of one name, each filed with the other's printing first, look exactly like two filed
+   right. In the pocket the stack's order tells them apart; two lost cards with the same candidates have no place to
+   compare, so neither is settled and both stay in the review queue, right by their candidates.
+5. **A re-verify that stops before its floor** (a jam, a fault, a power cut) does no floor match: the cards already
+   read stay placed card by card, `name_only` ones in the review queue, and the next re-verify of the pocket reads
+   only what is left. **The card in flight when it stopped is the exception, and it can be settled wrongly** (review
+   of T-0280): `reverify`'s `finally` clears the readings, and after `jam_cleared` or a restart from the journal that
+   card is logged through `_log_found`, card by card, as T-0241's code did. T-0291 closes it.
+
+Tests: `test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole` (the mechanism in one pocket; fails on
+T-0241's code with a wrong settle), `test_the_stacks_order_decides_between_two_name_only_cards_whose_best_guesses_are_each_others`,
+`test_an_exact_reading_settles_nothing_when_nothing_tells_two_cards_apart`,
+`test_a_reverify_stopped_before_its_floor_settles_nothing`, `test_assign_finds_the_cheapest_whole_match`, and
+`test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger`, which now also asserts no wrong
+settle on four seeds at 50 % (seed 3 fails on T-0241's code). Section 9's fourth table counts wrong settles with
+`test_pickplace.wrong_settles`: a settle whose printing is not the twin's printing of the physical card that catalog
+card was made for (`record_creation`). Intake still matches card by card (one reading at a time is all it has); no
+wrong settle came from it in the soak.
 
 ## 7. Recovery: power loss, firmware fault, service restart
 
@@ -530,14 +575,17 @@ re-verified (an audit), and any doubt that leaves is cleared again, so every car
 station's same rates. 20 seeds. "Phantom missing": rows of ICD-05's `missing` beyond the cards the twin really lost;
 "duplicates": catalogued cards beyond the physical cards that have left the feed tray. "Wrong by candidates" compares
 each storage pocket card for card, a card counting as right when the true printing is any of its `card_option`
-printings. [measured: T-0241 run R-20261213-0720, `python3 software/service/soak_report.py`, third table; the
-"before T-0193" rows from the T-0193 run with `main`'s `pickplace.py` at 9a25348]
+printings. [measured: T-0280 run R-20261213-1537, `python3 software/service/soak_report.py wrong`; the T-0241 rows from
+its run R-20261213-0720; the "before T-0193" rows from the T-0193 run with `main`'s `pickplace.py` at 9a25348]
 
 | wrong best guess (share of name_only) | cards | name_only with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | suspect after | storage pockets wrong by candidates |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 72.65 | 0.15 | 0.10 |
-| 50% | 303.65 | 75.10 | 3.30 | 3.65 | 0.30 | 5.95 | 72.85 | 0.15 | 0.10 |
-| 100% | 303.65 | 151.95 | 3.30 | 3.65 | 0.30 | 5.95 | 71.90 | 0.15 | 0.10 |
+| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
+| 50% | 303.65 | 75.10 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
+| 100% | 303.65 | 151.95 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
+| *T-0241's code:* 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 72.65 | 0.15 | 0.10 |
+| *T-0241's code:* 50% | 303.65 | 75.10 | 3.30 | 3.65 | 0.30 | 5.95 | 72.85 | 0.15 | 0.10 |
+| *T-0241's code:* 100% | 303.65 | 151.95 | 3.30 | 3.65 | 0.30 | 5.95 | 71.90 | 0.15 | 0.10 |
 | *T-0193's code:* 0% | 303.65 | 0.00 | 3.25 | 3.65 | 0.30 | 5.95 | 73.60 | 0.15 | 0.10 |
 | *T-0193's code:* 50% | 303.65 | 75.10 | 3.25 | 3.65 | 0.30 | 5.95 | 73.55 | 0.15 | 0.10 |
 | *T-0193's code:* 100% | 303.65 | 151.95 | 3.25 | 3.65 | 0.30 | 5.95 | 72.50 | 0.15 | 0.10 |
@@ -563,34 +611,56 @@ printings. [measured: T-0241 run R-20261213-0720, `python3 software/service/soak
   instead; the card stays in the review queue for a person, which costs a click and is never wrong. One run in 20 that
   had a duplicate with no row left behind for it now leaves that row `missing` (phantom missing 3.30 against 3.25,
   duplicates unchanged): the duplicate is no longer silent.
+- **Matching at the floor (T-0280, section 6) settles about two cards a run fewer** (70.70 against 72.65 at 0 %), the
+  same at every rate now: a re-verify that stops before its floor (about one a run in this soak, a jam or a fault)
+  settles nothing, and in about 0.4 a run nothing but the ranks tells two cards apart [measured: T-0280 run, 5 seeds at
+  0 %, counting stopped re-verifies and undecided settles]. Each is a card left in the review queue; the one card in flight at the stop can be a wrong one (section 6 item 5).
+  Every other column is unchanged to the digit.
 
-**A wrong best guess that is a printing in the wall (T-0241).** In the third table the other printing ("-other") never
-exists, so an exact copy of the wrong guess is never lost or out when the card comes back. Here it does: the two
-printings of a name are both in the wall (`soak(physical=True)`: p0 with p1, p2 with p3, ...), so a wrong best guess is
-a printing other cards really are. Same soak, 20 seeds; the wrong-guess column counts readings, not cards.
-[measured: T-0241 run R-20261213-0720, `python3 software/service/soak_report.py`, fourth table; wrong-guess rates
-[assumed]]
+**A wrong best guess that is a printing in the wall (T-0241, T-0280).** In the third table the other printing
+("-other") never exists, so an exact copy of the wrong guess is never lost or out when the card comes back. Here it
+does: the two printings of a name are both in the wall (`soak(physical=True)`: p0 with p1, p2 with p3, ...), so a
+wrong best guess is a printing other cards really are. Same soak, 20 seeds; the wrong-guess column counts readings, not
+cards. **"Wrong settles"** (T-0280, `test_pickplace.wrong_settles`): settles whose printing is not the twin's printing
+of the physical card that catalog card was made for (`record_creation` reads it when the card row is created).
+[measured: T-0280 run R-20261213-1537, `python3 software/service/soak_report.py physical`; the T-0241 rows with T-0241's
+`pickplace.py` (`main` at 1dea280) and this run's measure; wrong-guess rates [assumed]]
 
-| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | suspect after | storage pockets wrong by candidates |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 0.15 | 0.10 |
-| 50% | 304.25 | 148.20 | 3.90 | 4.25 | 0.30 | 5.95 | 0.15 | 1.30 |
-| 100% | 304.45 | 296.95 | 4.10 | 4.45 | 0.30 | 5.95 | 0.15 | 1.85 |
+| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | wrong settles | suspect after | storage pockets wrong by candidates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 70.60 | 0.00 | 0.15 | 0.10 |
+| 50% | 304.25 | 148.20 | 3.90 | 4.25 | 0.30 | 5.95 | 70.25 | **0.00** | 0.15 | 0.15 |
+| 100% | 304.45 | 296.95 | 4.10 | 4.45 | 0.30 | 5.95 | 70.25 | **0.00** | 0.15 | 0.25 |
+| *T-0241's code:* 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 72.65 | 0.00 | 0.15 | 0.10 |
+| *T-0241's code:* 50% | 304.25 | 148.20 | 3.90 | 4.25 | 0.30 | 5.95 | 72.55 | 1.15 | 0.15 | 1.30 |
+| *T-0241's code:* 100% | 304.45 | 296.95 | 4.10 | 4.45 | 0.30 | 5.95 | 71.70 | 3.15 | 0.15 | 1.85 |
 
-- With T-0193's code the same table reads 3.25 / 3.85 / 4.05 phantom missing and the same duplicates, open checkouts
-  and wrong pockets [measured: T-0241 run, `main`'s `pickplace.py` swapped in]; per seed at 0 %, T-0193's code left
-  one duplicate with no row `missing` or checked out for it (seed 7) and now it does
-  (`test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger` checks `duplicates =
-  phantom missing + open checkouts` on four seeds at 50 %). At 0 % the exact-first pass chose an exact card over a
-  `name_only` copy in 8 of 20 runs, and changed the ledger in one (seed 7); the harmful tie needs the exact copy lost
-  or out at the moment its printing comes back, which the soak rarely makes. The tests in section 6 make it directly.
-- **What is left is a different defect, not a settle**: about 0.6 phantom missing cards, 0.6 duplicates and 1.2 wrong
-  storage pockets per run at 50 % beyond the 0 % row. A `name_only` reading in a re-verify whose wrong best guess is an
-  exact card believed in the same pocket takes that card (score 0, against 1 for its true card there); the true copy
-  of that printing, read `exact` next, then finds its card gone and becomes a new card, and the name_only reading's
-  own card goes `missing` at the floor. Nothing is settled wrongly (a `name_only` reading settles nothing), but the
-  catalog is wrong until a person resolves the review queue. Closing it needs the re-verify to match the whole
-  pocket's readings at the floor rather than one at a time (app, proposed in finding T-0241).
+- **No settle is wrong on these 20 seeds, at any rate; over seeds 0 to 39 at 50 % one is** (seed 38: 0.03 a run
+  `[reviewer's measurement, review of T-0280, with this file's own counter]`): a re-verify stopped by a jam settles
+  its card in flight card by card (section 6 item 5, T-0291). On T-0241's code 1.15 settles a run were wrong at 50 % and 3.15 at
+  100 %: silent, since a settled card leaves the review queue. (This section said "nothing is settled wrongly" until
+  T-0280; it was false, as T-0241's review measured.) The first cause was the card-by-card order (section 6, "Matched
+  as a whole at the floor"): matched as a whole by score alone it fell to 0.95 at 50 %. The rest were cases the ranks
+  cannot decide: two `name_only` partners in one pocket, each filed with the other's printing first, and two lost
+  `name_only` cards with the same candidates found together. The stack's order decides the first, nothing decides the
+  second, and a settle now waits for a decision [measured: T-0280 run, per-seed traces of seeds 0 and 4 at 50 %].
+  Settling only when every other match is impossible (before the stack's order was a cost) settled 62.90 a run at 0 %
+  and had no wrong settle in seeds 0 to 5 at 50 % [measured: T-0280 run; its 50 % row was not run to 20 seeds].
+- **Wrong storage pockets fall from 1.30 to 0.15 a run at 50 %** (1.85 to 0.25 at 100 %): the floor puts each card
+  under the reading that is it, where card by card a `name_only` reading's wrong guess put it under another's.
+- **What is left: about 0.6 duplicates and 0.6 phantom missing cards a run at 50 % beyond the 0 % row (0.8 at
+  100 %), unchanged by T-0280.** They are not settles and not wrong pockets: the catalog holds one card twice, once
+  as a new card and once `missing`, and the duplicates still equal phantom missing plus open checkouts
+  (`test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger`). All of the extra ones are
+  `exact` readings in a re-verify that matched no card in their step order and became new cards (step 4): 7 against 1
+  in 10 seeds at 50 % and 0 % [measured: T-0280 run, counting `_new_card` calls by path]. The floor match leaves a
+  reading that made a new card alone, because taking it into the match would leave the new card with no physical card,
+  and the catalog has no way yet to withdraw a card row made in error (a `remove` of it still counts as a card).
+  Closing it: let the floor match take new-card readings too, and write off a new card no reading keeps (ICD-05 3.3
+  and 3.7: a reason for it, and the ledger counting only cards not removed) (app, proposed in finding T-0280).
+- At 0 % the rows are those of the third table except the settles: no wrong guess, so nothing for the floor to move.
+  `test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger` now also asserts `settles > 0`
+  and no wrong settle on four seeds at 50 %; seed 3 fails on T-0241's code.
 
 ## 10. Limits
 
@@ -655,12 +725,20 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   sends that command from one place, `_to_pocket` (the pick's source, the destination, and every empty-cup touch of
   recovery, `check_columns`, a confirming touch and a cleared jam), which reads `_CC.wall_columns` first. With nothing
   on the cup a 0 is counted there and then (`HOME` if owed, `MEASURE_WALL`) and the job goes on; with a card on the
-  cup nothing is sent (`TO_DST` → `RECOVER`, `count_lost`), since only a restart or the loop opening zeroes the count
-  and either has already dropped the card. `check_columns` reads it as it starts and counts first on a 0, so the
-  pockets it touches are read from the catalog after the count. The window left is between that read and the command
+  cup nothing is sent. Only a restart or the loop opening zeroes the count, and the vacuum tells them apart: a restart
+  stops the pump and the card has fallen (`TO_DST` → `RECOVER`, `count_lost`); the loop opening leaves the pump on and
+  the card held, so it is set down on a scratch pocket in the starter, the wall counted, and the card carried on from
+  there (`count_lost_held`, T-0281; a card the vacuum says is held is never released). A count made inside `_to_pocket`
+  that finds the pocket's own column `absent` or `uncalibrated` sends nothing there: `WallUncounted`, so `FAULT`
+  (`wall_count`) saying which pocket, as recovery's `_wall_before_move` does (T-0281). `check_columns` and
+  `calibrate_wall` read it as they start and count first on a 0 (T-0242, T-0281), so the pockets they calibrate and
+  touch are read from the catalog after the count. A count inside a cycle or a check is logged under that job's id
+  (`_job_id`, set for the job and cleared after it, T-0281). The window left is between that read and the command
   itself; a restart inside it costs one refusal, which recovery handles as before. The read is one Moonraker status
-  query; only a 0 costs a count. `MEASURE_WALL` takes about 12, 31 and 50 s at two, three and four columns
-  `[derived from assumed: ICD-03 section 1, T-0223]`, so the service does not count before every job.
+  query; only a 0 costs a count. `MEASURE_WALL` takes about 18, 49 and 80 s at two, three and four columns, and about
+  112 s with a switch that never trips (every window searched, then `HOME`) `[derived from assumed: ICD-03 section 1,
+  simulation/twin/TIMES.md, movetime.measure_wall_plan, T-0249]`, so the service does not count before every job, and
+  its wait for the count's answer is 150 s, not the 30 s of every other command (`motion.timeout_s`, T-0281).
 - **The count is the service's.** `wall.columns_from_travel` is ADR-0027's formula, the same as the twin's and the
   firmware's (`test_the_service_counts_as_the_twin_and_the_adr_do`). Until T-0169 merges, `MEASURE_WALL` is in the twin
   as a proposed command, and the twin returns no travel where the firmware will refuse with a name: both end in
@@ -679,3 +757,48 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   `test_the_question_which_column_was_taken_survives_a_restart`.
 - **A catalog numbered by row** (the twin's default until T-0177) counts and carries on, but any change of width is
   a `wall_count` fault, since new ids would collide.
+
+## 12. The cover loop (T-0261)
+
+**What opens it.** One input, the firmware's `gcode_button cover_loop` on `^PA0` (ICD-02 section 6, ICD-03 section
+2): `PRESSED` is open, `RELEASED` closed. It opens when any lid or back cover is lifted (about 14 mm opens a reed,
+ICD-02 section 6 `[model, not bench]`), the end cap is off, a column joint is pulled apart, or a wire or contact
+breaks, and it cannot say which. **How the service reads it**: once at start-up, then as events from Moonraker's
+status subscription to `gcode_button cover_loop` (`state`); each change calls `cover_opened` or `cover_closed`
+(`pickplace.py`), which the model already has. ICD-04 `covers.closed` is that reading, `null` while the firmware
+cannot be read. **What the firmware does meanwhile** (ICD-03 section 4): no move starts while it is open, every
+command that moves a motor is refused `E_COVER_OPEN` first; a command already running finishes and the head holds
+there, motors on, pump as it was; the head counts as not homed and the wall as uncounted until `HOME` and
+`MEASURE_WALL` after it closes. So the loop opening never drops a held card; a firmware restart does (section 4,
+`count_lost`).
+
+**Asked or unasked.** An opening is *asked* when a prompt told the person to lift a cover: a jam (`JAMMED`), a loose
+card (`LOOSE`), a fault (`FAULT`), "Add a column" (`WALL`, parked). Every other opening is *unasked*. Between jobs
+an unasked opening is ordinary (taking off an emptied column, looking inside) and costs only the count. **During a
+job it costs a touch of every storage pocket that holds cards**, because a hand may have been in any of them and
+the loop cannot say where `[assumed: T-0219's call, kept by T-0261]`: one empty-cup `TOUCH` each, as the jam check
+does, at most 29 pockets at three columns. A touch finds a card added or taken; it cannot find two cards swapped in
+place, so ICD-04's `cards_touched` answer also sends the person to mark the pockets they moved cards in (ICD-04 2b).
+
+**Not in the model yet.** The rows below are this document's specification for the service; the model has
+`cover_opened` and `cover_closed` but takes none of these transitions, and an `E_COVER_OPEN` reaching it today goes
+down the plain `motion_error` path (section 7), where three in a row end in `recovery_failed`. Building them is app
+work (proposed in finding T-0261), after T-0281, which handles a card held over a cover opened and closed in
+mid-carry (`count_lost_held`).
+
+| From | Signal | To | When | What the service does | Checked by |
+| --- | --- | --- | --- | --- | --- |
+| `BOOT` | `cover_open_at_start` | `BOOT` | At service start the loop reads open, or cannot be read | Sends nothing (a `HOME` would be refused `E_COVER_OPEN`); ICD-04 `state` stays `starting`; on `cover_closed` it goes on with `journal_empty` or `journal_found` | not exercised: specified for the service (T-0261) |
+| `IDLE` | `cover_opened` | `IDLE` | The loop opens with no job running (`TRAY_OPEN` the same) | `cover_opened`: forget the count. No item; a job asked for while it is open is refused `409 cover_open`. On `cover_closed`: `HOME`, count, check a column added or put back (section 11, `IDLE` `count_wall`) | not exercised as a row: the model's `cover_opened` sets no transition (used by `test_a_column_taken_off_keeps_its_cards_as_not_connected_and_takes_them_back`) |
+| `IDLE` | `cover_opened_in_job` | `COVER` | The loop opens while a job runs, between two of its cycles, and no prompt asked for it | Forget the count; open a `cover_open` item (ICD-04 2b, `{opened_at}`); the job is `waiting_for_person` | not exercised: specified for the service (T-0261) |
+| `RECOVER` | `cover_open` | `COVER` | The error that started recovery, or a command of recovery, is `E_COVER_OPEN`, or the loop's event arrived while recovering: the loop opened under a cycle, a count or a check, with no prompt asking | Checked before anything else in recovery: nothing more is sent, the error is not counted toward `RECOVER_TRIES`, the journal is kept; a card on the cup stays there, pump on. A `cover_open` item only if a job runs (recovery at start or after `fault_cleared` just waits for the loop) | not exercised: specified for the service (T-0261) |
+| `COVER` | `cover_closed_answered` | `RECOVER` | The loop reads closed, and the `cover_open` item, if there is one, is answered (an answer while it is open is refused `409 cover_open`; closing alone does not answer it) | `HOME` (a held card stays on the cup), count, then section 7 from the journal, which finishes the cycle in flight; the cup is then empty. The touches of the next row are owed | not exercised: specified for the service (T-0261) |
+| `IDLE` | `cover_touches` | `IDLE` | Recovery after `cover_closed_answered` ended in `IDLE`, inside the job, the touches owed | One empty-cup touch of every storage pocket holding cards, before the job's next cycle, nearest the tower first; a disagreement is touched again and two in a row make the pocket `suspect` (`height_mismatch`) and offer a re-verify (ICD-04 2b `suspect_pocket`); then the job carries on round it. Moves nothing | not exercised: specified for the service (T-0261) |
+| `JAMMED` | `cover_opened_asked` | `JAMMED` | The loop opens while the jam prompt waits (asked) | Forget the count; the answer is refused `409 cover_open` until the loop closes; then the jam's own rows (`HOME`, count, one touch: section 5) | not exercised as a row: the jam's answer already counts first (`test_jam_waits_for_a_person_then_logs_the_move`) |
+| `LOOSE` | `cover_opened_asked` | `LOOSE` | The loop opens while the loose-card prompt waits (asked) | As `JAMMED`'s; `looked` then `HOME`, no touch (ICD-04 2b) | not exercised: specified for the service (T-0261) |
+| `FAULT` | `cover_opened_asked` | `FAULT` | The loop opens while a fault waits (asked: the prompt sends the person to look) | Forget the count; `fault_cleared` is refused `409 cover_open` until it closes (except cause `cancelled`, which moves nothing); then recovery as section 7, which counts | not exercised: specified for the service (T-0261) |
+| `WALL` | `cover_opened_asked` | `WALL` | The retriever is parked for "Add a column" (asked) | Forget the count; the loop closing answers the `add_column` item: `cover_closed` homes, counts and checks the new column (section 11) | not exercised as a row: `cover_opened` and `cover_closed` are what `test_adding_a_column_keeps_every_filed_card_at_its_id` drives |
+
+**`COVER` is not kept across a restart.** A service restart in `COVER` starts as section 7 does: the loop is read
+at start-up (`cover_open_at_start`), then `HOME`, count and recovery from the journal; the item and the touches it
+owed are dropped `[judgment call, finding T-0261]`, since the start-up count and the cycle's own touches remain.

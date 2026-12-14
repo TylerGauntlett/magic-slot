@@ -446,7 +446,8 @@ def test_limits_match_the_twin_and_the_geometry():
     assert (c["pitch_x"], c["pitch_y"], c["pitch_z"]) == (params["PITCH_X_MM"], params["PITCH_Y_MM"], params["PITCH_Z_MM"])
     assert c["x0"] == -params["WELL_X_MM"] and c["station_pocket"] == params["STATION_POCKETS"][0]
     assert (c["tray_first"], c["tray_last"]) == (params["TRAY_POCKETS"][0], params["TRAY_POCKETS"][-1])
-    assert c["cols"] * c["pitch_x"] - c["pitch_x"] + c["x0"] == params["TRAVEL_X_ENCLOSED_MM"]
+    assert "cols" not in c, "the wall's width is counted by MEASURE_WALL, not configured (T-0263)"
+    assert PARAMS["Wall"]().pocket_cols * c["pitch_x"] - c["pitch_x"] + c["x0"] == params["TRAVEL_X_ENCLOSED_MM"]
     cfg = m.cfg
     assert cfg["stepper_z"]["rotation_distance"] == "8", "ADR-0012: an 8 mm-lead screw"
     # ADR-0016 Amendment 3: the reach's GT2 belt on the 16-tooth pulley cad draws (T-0168); one turn is teeth x pitch.
@@ -464,24 +465,18 @@ def test_limits_match_the_twin_and_the_geometry():
 
 def test_every_pocket_is_reached_at_its_icd01_centre():
     """The lookup is ICD-01 section 2's numbering by column, held to the twin's `Wall.position` for every id at two,
-    three and four columns (T-0177). The firmware at another width is machine.cfg as replay.py rewrites it for a
-    2- or 4-column command stream: `cols`, nothing else. The track's `position_max` is the four-column striker's at
-    every width (T-0169); the macros hold an unmeasured wall to `cols`, which is the twin's travel plus overtravel."""
-    import tempfile
-    import replay
-    assert Machine().c["cols"] == 3 * PARAMS["Wall"]().columns and replay.machine_cfg_for(3) == (HERE / "config" / "machine.cfg").read_text()
+    three and four columns (T-0177). The firmware is the same config at every width (T-0263 dropped `cols`): the
+    wall's width is the striker's place, which MEASURE_WALL counts after HOME as the service does. The track's
+    `position_max` is the four-column striker's (T-0169); the measured wall's limit is the twin's travel plus overtravel."""
     n = 0
     for columns in (2, 3, 4):
         wall = PARAMS["Wall"](columns)
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "machine.cfg"
-            path.write_text(replay.machine_cfg_for(columns))
-            m = Machine(parse_cfg(path))
-        m.striker = wall.striker_travel_mm + PARAMS["RACK_BACKLASH_MM"]                  # the model's wall is that width too (T-0169)
-        assert m.c["cols"] == wall.pocket_cols and m.lim["x"] == Machine().lim["x"]
-        assert m.c["x0"] + m.c["pitch_x"] * (m.c["cols"] - 1) + m.c["x_over"] == wall.travel_x_mm + PARAMS["AXIS_OVERTRAVEL_MM"]
-        assert wall.positions == 2 * m.c["cols"] * m.c["levels"]
+        m = Machine()
+        m.striker = wall.striker_travel_mm + PARAMS["RACK_BACKLASH_MM"]                  # the model's wall is that width (T-0169)
+        assert m.c["x0"] + m.c["pitch_x"] * (wall.pocket_cols - 1) + m.c["x_over"] == wall.travel_x_mm + PARAMS["AXIS_OVERTRAVEL_MM"]
+        assert wall.positions == 2 * wall.pocket_cols * m.c["levels"]
         m.send("HOME")
+        assert m.c["wall_columns"] == columns
         for pid in range(1, wall.positions + 1):
             col, row, level = wall.position(pid)
             assert pid == 12 * (col // 3) + 6 * level + 3 * row + col % 3 + 1                # ICD-01 section 2
@@ -974,7 +969,7 @@ def test_carried_travels_keep_the_rule_and_take_the_twins_corners():
         m.send("HOME")
         if pump:
             m.send("GRIP")
-        ids = range(1, 2 * m.c["cols"] * m.c["levels"] + 1)
+        ids = range(1, PARAMS["Wall"]().positions + 1)
         for a in ids:
             for b in ids:
                 m.send("GOTO_POCKET POCKET=%d" % a)
@@ -1453,11 +1448,11 @@ def test_the_measured_wall_limits_every_move():
 
 
 def test_an_unmeasured_two_column_wall_would_have_reached_its_cap_under_t0169():
-    """T-0169 held an unmeasured wall to `cols` (the MVP's three columns): on a two-column wall the third column's
-    pocket drove the cart past the striker. The check must catch that macro."""
+    """T-0169 held an unmeasured wall to `cols` (the MVP's three columns; gone since T-0263): on a two-column wall the
+    third column's pocket drove the cart past the striker. The check must catch that macro."""
     cfg = parse_cfg(HERE / "config" / "machine.cfg")
     body = cfg["gcode_macro _GOTO"]["gcode"]
-    cfg["gcode_macro _GOTO"]["gcode"] = body.replace("else c.wall_min", "else c.cols // c.col_pockets")
+    cfg["gcode_macro _GOTO"]["gcode"] = body.replace("else c.wall_min", "else 3")
     assert cfg["gcode_macro _GOTO"]["gcode"] != body
     m = Machine(cfg)
     m.service_measures = False
@@ -1684,6 +1679,40 @@ def test_without_one_sided_arrival_the_check_fails():
     assert track_moves(got) == [(865.0, 289.0)], got
     assert same(got, MT.travel_path(start, where(m), over=0.0))
     return 2, 0
+
+
+def test_a_target_a_hair_to_the_left_is_a_ruled_move():
+    """T-0263: one threshold (`eps`, the twin's movetime.ARRIVE_EPS_MM) decides both the travel rule (`ruled`) and the
+    overshoot (`over`). With a card held in the front row and the target 0.0005 mm to the left (pocket 4's own offset
+    moved by -0.0005), the reach is drawn back to the rear row before the track moves, the track passes the target by
+    `arrive_over` and comes back, and the reach goes out last: movetime.travel_path's corners. Under T-0224's two
+    thresholds (`ruled` at 0.001, `over` at 1e-6) the same command ran the 1 mm overshoot with the reach out."""
+    def run(cfg=None):
+        m = Machine(cfg)
+        m.send("HOME")
+        m.send("GOTO_POCKET POCKET=4")                              # front row, x 73, y 107
+        m.send("GRIP")
+        m.send("SET_POCKET_OFFSET POCKET=4 DX=-0.0005 DY=0")
+        start = where(m)
+        got = path_of(m, "GOTO_POCKET POCKET=4")
+        return m, start, got
+    m, start, got = run()
+    x, over = 73.0 - 0.0005, m.c["arrive_over"]
+    assert same(got, [(73.0, 107.0, 0), (73.0, 10.0, 0), (x - over, 10.0, 0), (x, 10.0, 0), (x, 107.0, 0)]), got
+    assert same(got, MT.travel_path(start, where(m), carrying=True)), got
+    assert MT.ARRIVE_EPS_MM == 0.000001 and "{% set eps = 0.000001 %}" in m.cfg["gcode_macro _GOTO"]["gcode"]
+    # The check bites: the macro of before T-0263 moves the track 1 mm with the held card forward of the line.
+    cfg = parse_cfg(HERE / "config" / "machine.cfg")
+    body = cfg["gcode_macro _GOTO"]["gcode"]
+    old = "(x - printer.toolhead.position.x)|abs > eps)"
+    assert body.count(old) == 1
+    cfg["gcode_macro _GOTO"]["gcode"] = body.replace(old, "(x - printer.toolhead.position.x)|abs > 0.001)")
+    try:
+        run(cfg)
+    except Crash as e:
+        assert "forward of the rule's line" in str(e), e
+        return 10, 0
+    raise AssertionError("T-0224's two thresholds went unnoticed")
 
 
 def test_arrive_over_takes_up_the_most_backlash():

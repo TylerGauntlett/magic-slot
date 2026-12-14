@@ -1,4 +1,4 @@
-"""Top cap segment, with the top guide rail's socket (T-0147, ADR-0016 Amendment 2). Geometry and checks live in `bin_shell.py`."""
+"""Top cap segment: the boss for its lid's magnets; no top-rail socket since T-0252 (ADR-0027 section 3: the cap carries no rail). Geometry and checks live in `bin_shell.py`."""
 import sys
 from pathlib import Path
 

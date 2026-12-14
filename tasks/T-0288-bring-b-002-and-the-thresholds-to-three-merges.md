@@ -37,3 +37,7 @@ B-002 is the page Tyler works from once parts arrive. Four merges of 2026-12-13 
 ## Out of scope
 
 - B-001 (T-0239); B-006 (T-0278); the bench subset in the register (T-0266)
+
+## Amended by the synthesizer (R-20261213-1623-synth, 2026-12-13)
+
+Review of T-0260: `lanes/qa/thresholds.md`:181 and B-002 line 686 quote the retired calibration model (0.457, 0.531, "±1.2 fails"); `lanes/fw/calibration_sim.py` now gives 0.440, 0.553 and ±0.9 fails (TH-H5: ±0.6 holds). Also from review of T-0248: B-002's check of the cart plate before drilling reads its thickness (3 mm verified in `demo/components.json`, 6 mm drawn).

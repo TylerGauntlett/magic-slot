@@ -729,6 +729,141 @@ def test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in
     assert catalog.diff(twin, m.db) == {}
 
 
+def scripted(twin, answers):
+    """The station answers from `answers` in order (each a list of printings, best first: one is `exact`, two or more
+    `name_only`), keeping the twin's own view as `last_seen` for `record_creation`. Then the oracle again, exact."""
+    real, queue = twin.visible_printing, list(answers)
+    def read():
+        seen = twin.last_seen = real()
+        ids = queue.pop(0) if queue else [seen]
+        return {"outcome": "exact" if len(ids) == 1 else "name_only", "id": ids[0],
+                "confidence": 0.9 if len(ids) == 1 else 0.5, "candidates": ids}
+    twin.visible_printing = read
+
+
+def pair_in_one_pocket():
+    """T-0280's case, in pocket A: card 2, an exact `a`, at the bottom; card 1 on top of it, truly `b`, filed `name_only`
+    with the right best guess (`b`, then `a`: `a` is `b`'s other printing, as `partner` makes them in the soak)."""
+    twin, m = setup(["b", "a"])                                   # the feed's top card is `a`
+    record_creation(twin, m)
+    scripted(twin, [["a"], ["b", "a"]])
+    c2 = m.intake(A)["card_id"]
+    c1 = m.intake(A)["card_id"]
+    assert identity(m, c2)[:2] == ("a", "exact") and identity(m, c1)[:2] == ("b", "name_only")
+    assert m.created_as == {c2: "a", c1: "b"} and twin.printings()[A] == ["a", "b"]
+    return twin, m, c1, c2
+
+
+def test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole():
+    """A re-verify of A reads card 1 (`b`) first as `name_only` with the wrong best guess, `a`, `b`: one by one that
+    reading takes card 2 (score 0 against card 1's 1), and the exact `a` read next finds no exact `a` left in the pocket
+    and settles card 1 as `a`, for good and wrongly. Matched as a whole at the floor, the exact `a` is card 2 and the
+    `name_only` reading card 1, which stays `name_only` with its right best guess (T-0280)."""
+    twin, m, c1, c2 = pair_in_one_pocket()
+    m._mark(A, "user")
+    scripted(twin, [["a", "b"], ["a"]])
+    assert m.reverify(A) == 2
+    assert wrong_settles(m) == 0
+    assert identity(m, c2)[:2] == ("a", "exact") and identity(m, c1)[:2] == ("b", "name_only")
+    assert catalog.diff(twin, m.db) == {} and option_diff(twin, m.db) == {}
+    assert m.db.execute("SELECT COUNT(*) FROM card").fetchone()[0] == 2
+    assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0 and m.suspect == set()
+
+
+def test_the_stacks_order_decides_between_two_name_only_cards_whose_best_guesses_are_each_others():
+    """Two `name_only` cards of one name in A, each filed with the other's printing as best guess: card 1 truly `a` with
+    `b` first, on top; card 2 truly `b` with `a` first. A re-verify reads `a` exact, then `b` as `name_only` (right).
+    By the ranks the exact `a` is card 2 (score 0 against 1), which would settle card 2, truly `b`, as `a`. The stack
+    says the first card read is the top one, card 1, and the stack wins over the ranks (T-0280): card 1 is settled as
+    `a`, rightly."""
+    twin, m = setup(["a", "b"])                                   # `b` is filed first
+    record_creation(twin, m)
+    scripted(twin, [["a", "b"], ["b", "a"]])
+    c2 = m.intake(A)["card_id"]
+    c1 = m.intake(A)["card_id"]
+    assert m.created_as == {c2: "b", c1: "a"} and twin.printings()[A] == ["b", "a"]
+    m._mark(A, "user")
+    scripted(twin, [["a"], ["b", "a"]])                          # top first: `a` exact, then `b` name_only
+    assert m.reverify(A) == 2
+    assert settles(m) == 1 and wrong_settles(m) == 0
+    assert identity(m, c1)[:2] == ("a", "exact") and identity(m, c2)[:2] == ("a", "name_only")
+    assert option_diff(twin, m.db) == {}
+
+
+def test_an_exact_reading_settles_nothing_when_nothing_tells_two_cards_apart():
+    """Two lost `name_only` cards with the same candidates (`b` first, then `a`): card 1 truly `a` (a wrong best guess),
+    card 2 truly `b`. Both are really in B, which a re-verify empties: it reads `a` and `b` exact. The cards have no place
+    in B to compare and the same ranks, so either match is as good: nothing is settled, both stay in the review queue,
+    and each reading's card is still right by its candidates (T-0280)."""
+    twin, m = setup(["b", "a"])                                   # `a` is filed first
+    record_creation(twin, m)
+    scripted(twin, [["b", "a"], ["b", "a"]])
+    c1 = m.intake(A)["card_id"]
+    c2 = m.intake(A)["card_id"]
+    assert m.created_as == {c1: "a", c2: "b"}
+    with m.db:                                                    # the machine lost both; they really went to B
+        m._move(c2, "correction", A, None, "dropped")
+        m._move(c1, "correction", A, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.pockets[B].stack.extend([twin.pockets[A].stack.pop(0), twin.pockets[A].stack.pop(0)])
+    m._mark(B, "user")
+    scripted(twin, [["b"], ["a"]])
+    assert m.reverify(B) == 2
+    assert settles(m) == 0 and wrong_settles(m) == 0
+    assert identity(m, c1)[1] == identity(m, c2)[1] == "name_only"
+    assert option_diff(twin, m.db) == {} and m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
+
+
+def test_a_reverify_stopped_before_its_floor_settles_nothing():
+    """The settles wait for the floor (T-0280): a power cut on the second card leaves the `name_only` card read exact on
+    the first unsettled, still in the review queue, never settled from half the pocket's readings."""
+    twin, m, c1, c2 = pair_in_one_pocket()
+    m._mark(A, "user")
+    scripted(twin, [["b"], ["a"]])                               # card 1 (`b`, name_only) on top, read exact
+    seen = {"n": 0}
+    def hook(name):
+        if name == "released":
+            seen["n"] += 1
+            if seen["n"] == 2:
+                cut_power(twin)
+                raise PowerCut
+    m.hook = hook
+    with pytest.raises(PowerCut):
+        m.reverify(A)
+    assert identity(m, c1)[:2] == ("b", "name_only") and m.reads is None
+    assert settles(m) == 0
+
+
+@pytest.mark.parametrize("cost, want", [
+    ([[1, None], [None, 3]], [0, 1]),
+    ([[0, 1], [0, 5]], [1, 0]),                                   # the cheaper whole, not the cheaper first row
+    ([[None, -1, 5]], [1]),
+    ([[2, 2, 0], [0, 2, 2], [2, 0, 2]], [2, 0, 1]),
+])
+def test_assign_finds_the_cheapest_whole_match(cost, want):
+    assert pickplace.assign(cost) == want
+
+
+def test_reseat_takes_a_card_from_a_pocket_it_has_not_rewritten_yet():
+    """`_reseat` rewrites pockets in id order. S1's bottom place wants S2's only card, and S2's place wants S1's bottom
+    card: S2 is empty when its turn comes. The log replays to the stacks wanted (T-0280; a soak at 100 % wrong guesses
+    found it)."""
+    twin, m = setup([])
+    with m.db:
+        x0, x1, y0 = (m._new_card(p, 0.9) for p in ("x", "x", "y"))
+        for c, pocket in ((x0, S1), (x1, S1), (y0, S2)):
+            m._move(c, "intake", None, pocket, "file")
+    catalog.rebuild_placement(m.db)
+    with m.db:
+        m._reseat({(S1, 0): y0, (S1, 1): x1, (S2, 0): x0}, set(), None)
+    assert catalog.replay(m.db) == {S1: [y0, x1], S2: [x0]}
+
+
+def test_assign_refuses_when_every_whole_match_uses_a_forbidden_pair():
+    with pytest.raises(ValueError):
+        pickplace.assign([[1, None], [2, None]])
+
+
 def test_an_exact_reading_outside_a_name_only_cards_candidates_is_a_different_card():
     """Card 1 is name_only with candidates `b-promo`, `b`, `x` and is missing. An exact `c` is not card 1, though it is
     the only missing card: a new card, and card 1 stays missing and name_only (ICD-05 3.4)."""
@@ -1135,7 +1270,9 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
     `physical` (T-0241): the other candidate is a printing that is itself in the wall (`partner`: p0 with p1, p2 with p3,
     ...), not a "-other" printing that never exists. A wrong best guess is then a printing other cards really are, read
     `exact` when they come back, and an exact card of it may be lost or checked out at the same time.
-    `twin.wrong_guesses` counts the `name_only` answers whose best guess was wrong."""
+    `twin.wrong_guesses` counts the `name_only` answers whose best guess was wrong. `m.created_as` (T-0280) is the true
+    printing of the physical card each catalog card was made for, read from the twin when the card row is created;
+    `wrong_settles(m)` compares the settles against it."""
     twin = Twin(params=P.Params(faults=P.ASSUMED_RATES, seed=seed, touch_noise_mm=noise), layout=P.ENCLOSED_LAYOUT)
     if reader is not None:
         import random  # noqa: PLC0415
@@ -1144,6 +1281,7 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
         twin.wrong_guesses = 0
         def station():
             seen, draw = oracle(), rng.random()
+            twin.last_seen = seen                                 # ground truth for `m.created_as`, never read by the service
             if seen is None or draw < p_none:
                 return {"outcome": "none", "id": None, "candidates": []}
             if draw < p_none + p_name:
@@ -1155,6 +1293,7 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
             return {"outcome": "exact", "id": seen, "confidence": 0.9, "candidates": [seen]}
         twin.visible_printing = station
     m = Machine(twin)
+    record_creation(twin, m)
     storage = [p.pocket_id for p in twin.pockets.values() if p.role == "storage"]
 
     def person():
@@ -1231,6 +1370,39 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
                     person()
         clear_doubt()                                             # what the re-reads themselves left in doubt
     return twin, m, wrong_unmarked, marked
+
+
+def record_creation(twin, m) -> None:
+    """Keep `m.created_as`: catalog card id to the true printing of the physical card it was made for (T-0280). A card row
+    is made in the cycle whose photo the station just took, so the twin's `last_seen` (set by the soak's station, else
+    read from the twin's oracle) is that card. Ground truth for the judge only."""
+    m.created_as = {}
+    real = m._new_card
+    def new_card(printing, confidence, candidates=None):
+        card_id = real(printing, confidence, candidates)
+        m.created_as[card_id] = getattr(twin, "last_seen", None)
+        return card_id
+    m._new_card = new_card
+
+
+def _settle_rows(m) -> list:
+    """Every settle (ICD-05 3.4): a `vision` row with `printing_sure` 1 written on a card whose identity until then was
+    `name_only` (the row just before it on that card has `printing_sure` 0). (card_id, printing) each."""
+    return m.db.execute(
+        "SELECT b.card_id, b.scryfall_id FROM ident_log a JOIN ident_log b ON b.card_id = a.card_id AND b.seq > a.seq "
+        "WHERE a.printing_sure = 0 AND b.printing_sure = 1 AND b.source = 'vision' "
+        "AND NOT EXISTS (SELECT 1 FROM ident_log c WHERE c.card_id = a.card_id AND c.seq > a.seq AND c.seq < b.seq)").fetchall()
+
+
+def settles(m) -> int:
+    return len(_settle_rows(m))
+
+
+def wrong_settles(m) -> int:
+    """Settles that named the wrong printing (T-0280): the printing settled is not the true printing of the physical card
+    that catalog card was made for (`m.created_as`). A settle is final, the card leaves the review queue: a wrong one is
+    silent."""
+    return sum(1 for card_id, printing in _settle_rows(m) if printing != m.created_as.get(card_id))
 
 
 def partner(printing: str) -> str:
@@ -1326,6 +1498,7 @@ def test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_l
     assert m.suspect == set()
     book = ledger(twin, m)
     assert book["duplicates"] == book["phantom_missing"] + book["open_checkouts"]
+    assert settles(m) > 0 and wrong_settles(m) == 0                # T-0280: no settle names the wrong printing
 
 
 # ---- every motion error during recovery, start-up and restart ends in FAULT (task T-0141) -----------------------
@@ -2858,6 +3031,168 @@ def test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse
     assert m.state == "LOOSE" and m.wall_known and twin.wall_columns == 4
     settle(twin, m)
     assert m.state == "IDLE"
+
+
+def sent_with(twin, names=("home", "measure_wall", "goto_pocket", "cal_touch", "release")):
+    """Log the commands in `names` as they are sent to the twin, each with its first argument (T-0281)."""
+    log = []
+    for name in names:
+        real = getattr(twin, name)
+        def call(*args, _real=real, _name=name, **kwargs):
+            log.append((_name, args[0] if args else None))
+            return _real(*args, **kwargs)
+        setattr(twin, name, call)
+    return log
+
+
+def first_of(log, name, pred=lambda arg: True):
+    return next((i for i, (c, a) in enumerate(log) if c == name and pred(a)), None)
+
+
+def test_calibrate_after_an_idle_restart_counts_before_any_touch_beyond_the_starter():
+    """Review of T-0242, point 1: `calibrate_wall` tested `wall_known` only. Four columns, counted; the firmware restarts
+    while the service sits in `IDLE`; `calibrate_wall` on the last column sent `CAL_TOUCH` beyond the starter, was refused,
+    went `WALL` -> `motion_error` -> `RECOVER` -> `IDLE` with `wall_known` still true, on every call. Now it reads
+    `_CC.wall_columns` first and counts."""
+    twin, m, w, feed = by_column(4)
+    log = sent_with(twin)
+    twin.firmware_restart()
+    assert m.state == "IDLE" and m.wall_known                     # nothing told the service
+    before = len(m.trace)
+    rec = m.calibrate_wall(wall.column_pockets(3))
+    far = lambda p: wall.beyond_starter(p)
+    assert first_of(log, "measure_wall") is not None and first_of(log, "measure_wall") < first_of(log, "cal_touch", far), log[:6]
+    assert not any(s[1] == "motion_error" for s in m.trace[before:]), m.trace[before:]
+    assert rec is not None and m.trace[-1] == ("WALL", "calibrated", "IDLE") and m.wall_known and twin.wall_columns == 4
+
+
+def test_check_columns_counts_first_before_it_calibrates_after_an_idle_restart():
+    """Review of T-0242, point 2: the up-front count in `check_columns` could be removed with every test green, since
+    `_probe` counts anyway. It matters when the check calibrates before it touches: here a pocket column beyond the
+    starter to recalibrate (column 2), after the firmware restarted unseen. Without the count the first `CAL_TOUCH` is refused."""
+    twin, m, w, feed = by_column(3)
+    log = sent_with(twin)
+    twin.firmware_restart()
+    before = len(m.trace)
+    left = m.check_columns(recalibrate=wall.column_pockets(2))
+    assert first_of(log, "measure_wall") is not None and first_of(log, "measure_wall") < first_of(log, "cal_touch"), log[:6]
+    assert not any(s[1] == "motion_error" for s in m.trace[before:]), m.trace[before:]
+    assert m.trace[before:before + 2] == [("IDLE", "count_wall", "WALL"), ("WALL", "wall_counted", "IDLE")]
+    assert left == [] and m.trace[-1] == ("WALL", "columns_checked", "IDLE") and twin.wall_columns == 3
+
+
+@pytest.mark.parametrize("told", [False, True])
+def test_a_cover_opened_and_closed_with_a_card_held_sets_it_down_counts_and_carries_it_on(told):
+    """Review of T-0242, point 3: the cover loop opens and closes while a card is carried to pocket 34. The firmware
+    forgets the count (and its position) but the pump stays on, so the card is still held. The service read the 0 as a
+    restart, sent `RELEASE` and dropped the card (`LOOSE`). Now it never releases a card the vacuum switch says is held:
+    it homes, sets the card down on a scratch pocket, counts, and moves it on to 34. `told`: the service is also told of
+    the loop (`cover_opened`, `cover_closed`), as when Klipper's button is read."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    m.intake(FAR), m.intake(FAR)
+    def hook(name):
+        if name == "carrying":
+            m.hook = lambda name: None
+            twin.open_cover()
+            if told:
+                m.cover_opened()
+            assert twin.vacuum_ok()                               # the pump is on: the card is still on the cup
+            twin.close_cover()
+            if told:
+                m.cover_closed()
+    m.hook = hook
+    log = sent_with(twin)
+    card = m._top(FAR)
+    moved = m.transfer(FAR, FAR2, job_id=5)
+    assert ("TO_DST", "count_lost_held", "TO_DST") in m.trace and ("TO_DST", "count_lost", "RECOVER") not in m.trace
+    assert not any(e[0] in ("dropped", "dropped_by_restart") for e in twin.events), twin.events[-6:]
+    park = m.scratch[0]
+    i_park, i_count = first_of(log, "goto_pocket", lambda p: p == park), first_of(log, "measure_wall")
+    assert first_of(log, "home") < i_park < i_count < first_of(log, "goto_pocket", lambda p: p == FAR2), log
+    assert moved["dst"] == FAR2 and moved["card_id"] == card and m._top(FAR2) == card and m._count(park) == 0
+    assert catalog.diff(twin, m.db) == {} and m.state == "IDLE" and m.wall_known and twin.wall_columns == 4
+    assert m.db.execute("SELECT kind, from_pocket, to_pocket FROM move_log WHERE card_id = ? ORDER BY seq DESC LIMIT 2",
+                        (card,)).fetchall() == [("transfer", park, FAR2), ("transfer", FAR, park)]
+
+
+def test_a_card_held_with_no_scratch_pocket_to_wait_on_goes_to_the_reject_tray():
+    """The same with both scratch pockets doubted: nowhere in the starter to wait but the reject tray. The card is placed
+    there and logged, the job stops there, and nothing is dropped."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    m.intake(FAR), m.intake(FAR)
+    for p in m.scratch:
+        m._mark(p, "jam")
+    def hook(name):
+        if name == "carrying":
+            m.hook = lambda name: None
+            twin.open_cover()
+            twin.close_cover()
+    m.hook = hook
+    card = m._top(FAR)
+    moved = m.transfer(FAR, FAR2)
+    assert moved["dst"] == m.reject and m._top(m.reject) == card and catalog.diff(twin, m.db) == {}
+    assert not any(e[0] in ("dropped", "dropped_by_restart") for e in twin.events) and m.state == "IDLE"
+
+
+def test_a_count_inside_a_cycle_is_logged_under_that_cycle_s_job():
+    """Review of T-0242, point 4: `_to_pocket` logged a count under `_job_id`, which only `check_columns` and
+    `calibrate_wall` set and nothing cleared. A check under job 7, then a transfer under job 9 during which a person adds
+    a column unseen: the column's `added` row named job 7. Now it names 9, and `_job_id` is cleared after each job."""
+    twin, m, w, feed = by_column(3, ["a", "b", "c"])
+    m.intake(FAR), m.intake(FAR)
+    m.check_columns(job_id=7)
+    assert m._job_id is None
+    real_go = m._go
+    def go(state, signal):
+        real_go(state, signal)
+        if state == "TO_SRC":
+            m._go = real_go
+            twin.home()                                           # the head parked in the well, the cup empty
+            twin.add_column()
+            twin.close_cover()
+    m._go = go
+    m.transfer(FAR, FAR2, job_id=9)
+    rows = m.db.execute("SELECT column_no, event, job_id FROM column_log WHERE column_no = 3").fetchall()
+    assert rows == [(3, "added", "9")], rows            # job ids are text (ICD-05)
+    assert m._job_id is None and twin.wall_columns == 4
+
+
+def test_a_count_inside_a_cycle_that_finds_the_source_s_column_gone_sends_no_move_there():
+    """Review of T-0242, point 5: a count made inside `_to_pocket` did not re-check that the pocket's column is still on
+    the wall, as `_wall_before_move` does. A person takes the last column off unseen while a cycle from it is starting:
+    the count finds three columns, and the service used to send `GOTO_POCKET` to a pocket of the absent column, which the
+    firmware refuses. Now nothing is sent there: `FAULT` (`wall_count`) saying which pocket, nothing in flight."""
+    twin, m, w, feed = by_column(4, ["a", "b", "c"])
+    gone = wall.column_pockets(3)[0]
+    m.intake(gone)
+    real_go = m._go
+    def go(state, signal):
+        real_go(state, signal)
+        if state == "TO_SRC":
+            m._go = real_go
+            twin.home()
+            twin.remove_column()
+            twin.close_cover()
+    m._go = go
+    log = sent_with(twin)
+    with pytest.raises(Stop) as stop:
+        m.transfer(gone, FAR2)
+    assert stop.value.kind == "fault" and m.state == "FAULT" and m.fault == "wall_count", m.trace[-4:]
+    assert first_of(log, "goto_pocket", lambda p: p == gone) is None and f"Pocket {gone}" in m.wall_error
+    assert not refusals(m) and m._inflight() is None and gone in m.unusable
+
+
+def test_the_count_s_timeout_allows_the_longest_measure_wall_with_a_margin():
+    """T-0249 / T-0281 amendment: `MEASURE_WALL` takes about 18, 49 and 80 s at two, three and four columns, and longer
+    with a dead switch searching every window and going back by `HOME`. The service's per-command timeout (30 s) would
+    call a four-column count no answer (`link_lost`); the count has its own, which allows the longest with a quarter
+    to spare. The times are the twin's (`movetime.measure_wall_plan`, `simulation/twin/TIMES.md`)."""
+    import movetime as M
+    longest = max([M.measure_wall_plan(M.WALL_SEARCH.striker(n)).wall_s for n in (2, 3, 4)]
+                  + [M.measure_wall_plan(None).wall_s])
+    assert 79 < M.measure_wall_plan(M.WALL_SEARCH.striker(4)).wall_s < 81
+    assert motion.timeout_s("measure_wall") >= 1.25 * longest, (motion.timeout_s("measure_wall"), longest)
+    assert motion.timeout_s("goto_pocket") == motion.COMMAND_TIMEOUT_S < longest
 
 
 def test_no_answer_to_the_count_read_before_a_cycle_ends_in_link_lost():

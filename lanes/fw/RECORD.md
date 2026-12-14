@@ -3,6 +3,8 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261213-1623-synth, 2026-12-13).** Merged: T-0256, passed, and T-0260, after review corrected two sentences. The install's archive check reads listings from files, a re-run keeps an index newer than the pin unless `CARD_CATALOG_INDEX=pinned`, and the swap survives a kill at any point; three edge defects left (T-0213). **ICD-03 section 6 (b) is now the calibration the twin runs and Klipper replays**; `calibration_sim.py` runs that job and its second model is retired; with every joint at ±0.45 the job stops on about half of three-column walls `[computed from assumed]`. Left: T-0293 (what review found, and a check holding the section to the code). No headline changed.
+
 > **Status note (R-20261213-0914-synth, 2026-12-13).** Merged: T-0249, passed review. The home speed ceiling is 12 mm/s with mech's 0.37 mm relief (was 18), read from mech's file; homing stays at 10. The driver currents are held to ICD-02 section 2 by `driver_currents.py`. ICD-03 and `machine.cfg` say `MEASURE_WALL` takes 18 / 49 / 80 s (comment only; no behaviour changed). T-0260 is ready. Calls C-1264 to C-1267.
 
 > **Status note (R-20261211-0624-synth, 2026-12-11).** Merged: T-0224, passed. **Every pocket, the station and every `CAL_TOUCH` point is reached with the last track move to +X** (`_CC.arrive_over` 1.0 mm; placing along the wall 0.24 mm, not 0.94; 2.7 s per 100 cards at three columns `[derived from assumed]`); ids 1 to 48 are held to the measured wall; `TRAY_RELEASE` checks the cover first. ICD-03 carries it and stays Draft. Next: T-0256, T-0249, T-0213 (now with the install test's start-up race), T-0263.

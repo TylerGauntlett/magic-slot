@@ -51,3 +51,7 @@ Created by R-20261206-1016-synth (2026-12-06).
 ## Amended by R-20261210-2348-synth (2026-12-11)
 
 - T-0188 (merged) changes a figure the architecture states: `docs/ARCHITECTURE.md:40` says the lids carry "about 2 kg"; the decision is 0.45 kg (ADR-0018 Amendment 2). The machine total is now $974.72 for 56 priced rows with 12 lines unpriced (T-0204), against the Cost section's about $710.
+
+## Amended by the synthesizer (R-20261213-1623-synth, 2026-12-13)
+
+Review of T-0257: the depth figures in `docs/ARCHITECTURE.md` (247 / 250 / 251 / 254) leave out the screen's frame, which stands 21 mm proud of the bins' front at the tower: 271 mm front to back as drawn (`demo/cad_positions.json`, `screen_frame` to y −24, `frame0` to y 247). The assembly guide now says 271.

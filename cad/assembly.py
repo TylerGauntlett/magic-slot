@@ -597,9 +597,8 @@ def build():
         instances.append({"id": tag, "part": name, "module": _module(tag, piece), "position_mm": [x, y, z],
                           "rotation_deg": [0, 0, 0], "moves_with": ["TRAY"] if piece == "tray" else None})
     # The two bought 2020 rails, drawn as the seats assume them (one slot each): designed, because the fit is checked.
-    # The track rail is in pieces (ADR-0027, T-0187): the starter's 543 mm and one 216 mm piece per add-on column, each
-    # flush with its column's right face. The top guide rail is still one 800 mm length until T-0188 cuts it.
-    span = B.top_rail_span()
+    # Both are in pieces (ADR-0027): the starter's 543 mm and one 216 mm piece per add-on column, each flush with its
+    # column's right face; the track rail's since T-0187, the top guide rail's since T-0252.
     rails = []
     for k, (x0, x1) in enumerate(B.track_rail_pieces()):
         rails.append(("track_rail" if k == 0 else "track_rail_addon", "track_rail" if k == 0 else f"track_rail_{k + 1}",
@@ -607,11 +606,15 @@ def build():
                       "2020 rail in the base saddles, against the stop in the tower base; the cart runs on it" if k == 0 else
                       "2020 rail of an add-on column, on its own saddles and the left-hand base's seam saddle; its end touches "
                       "the piece before it and a leaf at its right-hand seat pushes it toward the tower (ADR-0027)"))
-    rails.append(("top_guide_rail", "top_guide_rail", span[0], span[1], B.GUIDE_Y, nz * B.H, -1, "lid",
-                  "2020 rail dropped into sockets in the top tower and cap segments, steadied by ribs under the lids; the "
-                  "mast's roller runs in its bottom slot"))
+    for k, (x0, x1) in enumerate(B.top_rail_pieces()):
+        rails.append(("top_guide_rail" if k == 0 else "top_guide_rail_addon", "top_guide_rail" if k == 0 else f"top_guide_rail_{k + 1}",
+                      x0, x1, B.GUIDE_Y, nz * B.H, -1, "lid",
+                      "2020 rail of the starter: its tower end in the top tower segment's socket, against the stop, held across "
+                      "and up by the joint frames' ribs at x 216 and 432, the mast's roller in its bottom slot" if k == 0 else
+                      "2020 rail of an add-on column, snapped on the rib of the joint frame at each end, its left end touching "
+                      "the piece before it, placed by hand with its frame (ADR-0027 section 3, step 4)"))
     for name, iid, x0, x1, yc, z_slot, up, module, note in rails:
-        placed = B.rail_body(x0, x1, yc, z_slot, up=up, back_slot=name == "top_guide_rail")
+        placed = B.rail_body(x0, x1, yc, z_slot, up=up, back_slot=name.startswith("top_guide_rail"))
         lo = _bbox(placed)[0]
         local = Pos(-lo[0], -lo[1], -lo[2]) * placed
         solids["@" + iid] = placed

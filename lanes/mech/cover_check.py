@@ -81,8 +81,10 @@ assert abs(lift["lid plate"] - 8.6) < 0.15, "ADR-0018's Amendment 2 quotes 8.6 N
 # The room over the beam band (1.9 mm) is not all the lid's to sag into: the lift sits +-0.5 mm about its travel height
 # and both of HOME's trips meet a lid (ICD-01 section 5, T-0198). lanes/mech/lift_tolerance.py holds that budget for
 # ADR-0027's 196 mm lid on a rail held at every seam; lid_load_kg() takes the smallest of its three limits ("lift_kg").
-# The rear-edge limit (the rail sagging between its sockets until a lid lands on the back covers' heads) is still the
-# drawn 772 mm span's until the joint frames are drawn; it is far above the lift's limit either way.
+# The rear-edge limit (the rail sagging between its supports until a lid lands on the back covers' heads) is on the drawn
+# spans since T-0252: the rail is held at the tower socket and at every joint frame's rib, so an add-on column's lid lies
+# on a 216 mm span and the starter's first on 307 mm (tower socket's centre to the frame at x 216); the longer governs.
+# Both are far above the lift's limit (was 772 mm, socket to socket, before the frames held the rail).
 LT = B._lift_tolerance()
 L = B.lid_load_kg()
 LOAD_LIMIT_KG = 0.45          # THE figure ADR-0018 quotes: anywhere on top, long term. Rounded down from the lift's limit
@@ -93,8 +95,13 @@ print(f"load on top, as drawn ({B.LID_T:g} mm lid): the lift's budget {L['lift_k
       f"(travel, home under a lid, home in the well: {', '.join(f'{v:.2f}' for v in LT.lid_limit_kg(B.LID_T))}); "
       f"rear edge {L['rear_edge_kg']:.2f} kg (rail span {L['span_mm']:.0f} mm); "
       f"the plate alone with all 1.9 mm, as Amendment 1 counted: {L['centre_kg']:.2f} kg")
+print(f"rail spans as drawn (T-0252): {', '.join(f'{v:.0f}' for v in L['spans_mm'])} mm; rear edge on an add-on's "
+      f"{L['addon_span_mm']:.0f} mm span {L['rear_edge_addon_kg']:.1f} kg, on the starter's {L['span_mm']:.0f} mm "
+      f"{L['rear_edge_kg']:.1f} kg [derived from assumed: E 69,000 MPa, I 6,531 mm4, simply supported]")
 print(f"THE FIGURE: {LOAD_LIMIT_KG:g} kg anywhere on top; margin x{L['kg'] / LOAD_LIMIT_KG:.2f} on the lift's budget, "
       f"x{L['rear_edge_kg'] / LOAD_LIMIT_KG:.1f} on the rear edge")
+assert L["addon_span_mm"] == 216.0 and max(L["spans_mm"]) == L["span_mm"] < 772.0, "the rail is no longer held at every joint frame (T-0252)"
+assert L["rear_edge_addon_kg"] > L["rear_edge_kg"] > 10 * LOAD_LIMIT_KG, "the rear edge now limits what may stand on a lid"
 assert L["kg"] >= LOAD_LIMIT_KG and L["kg"] == L["lift_kg"], "the lid no longer carries the figure ADR-0018 quotes, or the limit moved to the rear edge"
 assert LOAD_LIMIT_KG >= 0.85 * L["kg"], "the quoted figure is far under what the lift allows: raise it"
 # what would break the figure: the long-term modulus at which the lift's budget no longer carries it

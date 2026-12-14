@@ -8,7 +8,8 @@ state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch
 2026-12-11: sections 1, 2, 3.10, 3.11, 5; one rule for the floor kept, and the level record written when sent, by
 T-0265, 2026-12-11: sections 2, 3.11; an `exact` reading matched to `exact` cards of its printing before any
 `name_only` card, and 3.9's start-up column check stated as the code has it, by T-0241, 2026-12-13: sections 3.4,
-3.9). Frozen at G2. Owner: `app`.
+3.9; a re-verify's readings matched to the pocket's cards as a whole at its floor, settling only what the stack's order
+decides, and the correction reason `rematch`, by T-0280, 2026-12-13: sections 3.3, 3.4). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -364,6 +365,7 @@ writes exactly these, each identified by `reason`:
 | `missing` | pocket → outside | A re-verify reached the floor and the catalog still listed this card in the pocket |
 | `reverify` | pocket → pocket | A re-verify photographed a card the catalog has in this pocket, but not on top |
 | `found` | outside → pocket, or pocket → pocket | A re-verify photographed a card that the catalog has as missing, or in another suspect pocket |
+| `rematch` | pocket → pocket with `to_position`, or outside → pocket | At a re-verify's floor its readings are matched to the pocket's cards as a whole (3.4, T-0280): a card the card-by-card match put under the wrong reading moves to the place where its reading's card lies. The card it displaces, read as no card at all, goes outside with reason `missing` |
 | `column_shift` | pocket → pocket, pocket → outside, outside → pocket | A person said a middle column was the one taken off: every card to its right moves one column (12 ids) down, keeping its stack position, and the taken column's cards go to the absent position at the end, by way of outside (3.10) |
 | `column_gone` | pocket → outside | A person confirmed an absent column will not come back: its cards become `missing` (3.7, 3.10) |
 
@@ -449,6 +451,22 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   through the same steps, `name_only` cards included, settling the one it finds. An `exact` card of the printing that
   is checked out therefore wins over an older missing `name_only` card that could be it. A `name_only` reading
   settles nothing and is matched in one pass.
+- **A re-verify's readings are matched as a whole at its floor (T-0280).** One by one, a `name_only` reading whose
+  wrong best guess is an exact card in the pocket takes that card, and the true copy, read `exact` next, finds no
+  exact card left and settles a `name_only` card as the wrong printing. So in a re-verify the card-by-card match above
+  only places each card for the moment and settles nothing. At the floor every reading that took a card from the
+  pocket or from the missing cards is matched again, in one minimum-cost assignment, against the pocket's cards when
+  the job began and the missing cards the job took. The cost of a reading being a card is, in this order: an `exact`
+  reading on a card not `exact` as its printing (the second pass above); a missing card rather than one of the
+  pocket's; the stack's order (the squared distance between the card's place from the top when the job began and the
+  reading's: the camera reads top first, so a stray or a lost card shifts the places without reordering them); the
+  score. Cards that change readings move by `rematch` corrections (3.3); a card no reading takes goes outside
+  (`missing`). Then an `exact` reading on a `name_only` card settles it, **only when every other complete match that
+  gives that reading another card costs at least one step of the stack's order more, or is impossible**: a rank score
+  alone, which wrong best guesses invert, never decides a settle, and two cards nothing tells apart both stay in
+  `review_queue`. A re-verify that stops before its floor does no floor match; the card in flight when it stopped is still
+  settled card by card after `jam_cleared` or a restart, and can be settled wrongly (review of T-0280; T-0291). A reading that took a card from another
+  suspect pocket, or made a new card, keeps it.
 
 ### 3.5 Checkout and return
 

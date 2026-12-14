@@ -49,6 +49,47 @@ def in_mouth_mm(tray: bool = False) -> float:
 IN_MOUTH_MM = in_mouth_mm()    # 34.15 mm for a storage pocket [derived: (30.5 + 37.8) / 2, params.py]; 33.25 mm for a tray at 1.8 mm rise
 PICK_ATTEMPTS = 3              # [assumed] one pick plus two retries, as the reference controller
 RESOLVE_DEPTH = 3              # [assumed] how many times a double pick is chased before the pockets stay suspect
+
+
+def assign(cost: list[list]) -> list[int]:
+    """Minimum-cost assignment of every row to a different column (rows <= columns); `None` is forbidden. Returns the
+    column of each row. The Hungarian method with potentials, O(rows^2 x columns): a pocket holds at most 100 cards
+    (ICD-05 3.2), standard library only (the service runs on the Pi; T-0280)."""
+    n, m = len(cost), len(cost[0]) if cost else 0
+    big = 1 + 2 * sum(max((abs(w) for w in row if w is not None), default=0) for row in cost)   # dearer than any whole assignment
+    a = [[big if w is None else w for w in row] for row in cost]
+    u, v, p, way = [0] * (n + 1), [0] * (m + 1), [0] * (m + 1), [0] * (m + 1)
+    for i in range(1, n + 1):
+        p[0], j0 = i, 0
+        minv, used = [float("inf")] * (m + 1), [False] * (m + 1)
+        while True:
+            used[j0], i0, delta, j1 = True, p[j0], float("inf"), 0
+            for j in range(1, m + 1):
+                if not used[j]:
+                    cur = a[i0 - 1][j - 1] - u[i0] - v[j]
+                    if cur < minv[j]:
+                        minv[j], way[j] = cur, j0
+                    if minv[j] < delta:
+                        delta, j1 = minv[j], j
+            for j in range(m + 1):
+                if used[j]:
+                    u[p[j]] += delta
+                    v[j] -= delta
+                else:
+                    minv[j] -= delta
+            j0 = j1
+            if p[j0] == 0:
+                break
+        while j0:
+            j1 = way[j0]
+            p[j0], j0 = p[j1], j1
+    out = [0] * n
+    for j in range(1, m + 1):
+        if p[j]:
+            out[p[j] - 1] = j - 1
+    if any(cost[i][out[i]] is None for i in range(n)):
+        raise ValueError("no assignment avoids a forbidden pair")
+    return out
 RECOVER_TRIES = 3              # [assumed] motion errors in a row, counting the one that started recovery, before FAULT (T-0141, T-0149)
 CHECK_TRIES = 2                # [assumed] T-0265: column checks in a row whose calibration stopped before the service stops starting one by itself
 RESTART_POLL_S = 1.0           # [assumed] T-0184: how often the firmware state is read after `firmware_restart`
@@ -154,11 +195,15 @@ def passes_cancel_on(method):
 
 class CountLost(MotionError):
     """The firmware has no count (`_CC.wall_columns` 0) while a card is on the cup, read just before a move to a pocket
-    beyond the starter (T-0242). Only a firmware restart or the cover loop opening zeroes it, and either way the pump
-    has stopped: nothing is sent, and recovery (`count_lost`) homes, counts and looks for the card."""
+    beyond the starter (T-0242). Only a firmware restart or the cover loop opening zeroes it. Nothing is sent. A restart
+    stops the pump and the card falls: the vacuum reads lost and recovery (`count_lost`) homes, counts and looks for the
+    card. The cover loop opening leaves the pump on (ICD-03 section 4) and the card held: `_deliver` catches this, sets
+    the card down in the starter, counts and carries it on (`count_lost_held`, T-0281). Never a `RELEASE` of a card the
+    vacuum switch says is still held."""
 
     def __init__(self, pocket: int):
-        super().__init__(None, f"no count from the firmware before GOTO_POCKET {pocket}: it restarted with a card on the cup")
+        super().__init__(None, f"no count from the firmware before GOTO_POCKET {pocket} with a card on the cup: it "
+                               "restarted, or the cover loop opened")
         self.pocket = pocket
 
 
@@ -187,6 +232,7 @@ class Machine:
         self.cancel: BaseException | None = None                 # a cancellation caught on the way to FAULT, raised again to the caller
         self.state, self.trace = "BOOT", []
         self.retries = 0
+        self.reads: list[dict] | None = None                    # a re-verify's readings, matched as a whole at its floor (T-0280)
         self._own_floors()                                       # what calibration touched (ICD-05 3.11) replaces the drawing's
         # The wall (ADR-0027, T-0170; section 11). `calibrate(pockets)` is the calibration job (`calibration.py`,
         # T-0226) on the pocket ids whose X, Y and floor must be measured again; a test may hand in its own.
@@ -197,6 +243,7 @@ class Machine:
         self.wall_travel: float | None = None                    # MEASURE_WALL's last travel, mm
         self.wall_notice: dict | None = None                     # what the last count changed, for the app (ICD-04 `wall`)
         self.wall_error: str | None = None                       # FAULT `wall_count`: the plain message
+        self._job_id = None                                      # the job a count made inside a cycle or a check is logged under (T-0281)
         try:
             self._startup()
         finally:
@@ -493,10 +540,10 @@ class Machine:
         """Nothing on the cup, about to move: if the firmware has no count (`_count_kept`), `HOME` if owed and
         `MEASURE_WALL` now, since the firmware holds an unmeasured wall to the starter (ICD-03 section 1, T-0223).
         Changes no state. Raises `WallUncounted` (no usable count), `motion.HomeFailed`, or the `LinkError` of a read
-        or command with no answer."""
+        or command with no answer. Logged under `job_id`, else the job running (`_job_id`)."""
         if not self._count_kept():
             self._ready()
-            self._measure_wall(job_id)
+            self._measure_wall(self._job_id if job_id is None else job_id)
 
     def _to_pocket(self, pocket: int, carrying: bool = False) -> None:
         """`GOTO_POCKET`: the one place the service sends it (T-0242). Before a pocket beyond the two-column starter
@@ -505,13 +552,20 @@ class Machine:
         With nothing on the cup it counts there and then (`_counted`) and goes on; with a card on the cup it raises
         `CountLost` and sends nothing, since the restart has already dropped the card. Call sites: the pick's source
         (`_pick`), the destination (`_deliver`), and every empty-cup touch (`_probe`: recovery, `check_columns`, a jam a
-        person cleared)."""
+        person cleared).
+
+        A count made here may find the wall changed (the cover loop opened and a column came off): a pocket now in a
+        column `absent` or `uncalibrated` is not sent, and `WallUncounted` says why, as `_wall_before_move` does (T-0281)."""
         if wall.beyond_starter(pocket):
             if carrying:
                 if not self._count_kept():
                     raise CountLost(pocket)
-            else:
-                self._counted(getattr(self, "_job_id", None))
+            elif not self._count_kept():
+                self._counted()
+                if pocket in self.unusable:
+                    self.wall_error = (f"Pocket {pocket} is in a column that is not on the wall or not calibrated since "
+                                       "the wall was counted again in the middle of a job: put the column back, or empty it")
+                    raise WallUncounted(self.wall_error)
         self.twin.goto_pocket(pocket)
 
     def _wall_before_move(self, pockets=()) -> None:
@@ -604,6 +658,13 @@ class Machine:
         left `suspect` (and, after a stop or a motion error, those still unusable)."""
         if self.state != "IDLE":
             raise Stop("busy")
+        prev, self._job_id = self._job_id, job_id
+        try:
+            return self._check_columns(job_id, recalibrate)
+        finally:
+            self._job_id = prev
+
+    def _check_columns(self, job_id, recalibrate) -> list[int]:
         try:
             kept = self._count_kept()                            # the firmware may have restarted while we waited (T-0242)
         except motion.LinkError as err:
@@ -635,7 +696,6 @@ class Machine:
         try:
             if new or again:
                 self._ready()
-                self._job_id = job_id
                 self.calibrate(sorted(set(new) | set(again)))
             for pocket in new + [p for p in doubted if p not in new]:
                 want = self._count(pocket) * T
@@ -679,7 +739,7 @@ class Machine:
         3.11) and takes each touched empty floor into the floor table. Raises `calibration.CalibrationStopped` or the
         motion error as it came."""
         rec = calibration.run(self.twin, pockets, self.calibration_record(), on_level=self._level_sent)
-        self._keep(rec, getattr(self, "_job_id", None))
+        self._keep(rec, self._job_id)
 
     def _level_sent(self, level: int, dz: float) -> None:
         """`SET_LEVEL_OFFSET` accepted: kept at once (ICD-05 3.11), so a job that stops after it leaves the record
@@ -762,14 +822,25 @@ class Machine:
         returned), `IDLE` (`calibration_stopped`, None, `calibration_error` says which pocket), or as recovery does."""
         if self.state != "IDLE":
             raise Stop("busy")
-        if not self.wall_known:
+        prev, self._job_id = self._job_id, job_id
+        try:
+            return self._calibrate_wall(pockets, job_id)
+        finally:
+            self._job_id = prev
+
+    def _calibrate_wall(self, pockets, job_id) -> dict | None:
+        try:
+            kept = self._count_kept()                            # the firmware may have restarted while we waited (T-0281)
+        except motion.LinkError as err:
+            self._no_answer(err)
+            return None
+        if not kept:
             self.count_wall(job_id)
             if self.state != "IDLE":
                 return None
         self._go("WALL", "calibrate")
         try:
             self._ready()
-            self._job_id = job_id
             self.calibrate(pockets)                              # None: the whole wall, levels set from their own tops
         except calibration.CalibrationStopped as err:
             self.calibration_error = str(err)
@@ -863,7 +934,17 @@ class Machine:
 
     def _cycle(self, kind: str, src: int, dst: int | None, *, card_id=None, reason=None, origin=None,
                choose_dst=None, job_id=None, force=False) -> dict:
-        """Pick the top card of `src` and place it. Returns what was logged; raises Stop otherwise."""
+        """Pick the top card of `src` and place it. Returns what was logged; raises Stop otherwise. A count made inside
+        the cycle is logged under `job_id` (T-0281)."""
+        prev, self._job_id = self._job_id, job_id
+        try:
+            return self._one_cycle(kind, src, dst, card_id=card_id, reason=reason, origin=origin, choose_dst=choose_dst,
+                                   job_id=job_id, force=force)
+        finally:
+            self._job_id = prev
+
+    def _one_cycle(self, kind: str, src: int, dst: int | None, *, card_id, reason, origin, choose_dst, job_id,
+                   force) -> dict:
         if self.state in ("IDLE", "TRAY_OPEN"):
             try:
                 self._read_tray_switches()
@@ -1006,7 +1087,13 @@ class Machine:
         blocked = 0
         while True:
             dst = ctx["dst"]
-            self._to_pocket(dst, carrying=True)                   # CountLost after a silent restart (T-0242)
+            try:
+                self._to_pocket(dst, carrying=True)               # CountLost after a silent restart (T-0242)
+            except CountLost:
+                if not t.vacuum_ok():                             # a restart: the pump stopped and the card fell
+                    raise
+                self._set_down_for_count(ctx)                     # the cover loop opened: the card is still held (T-0281)
+                continue
             self.hook("over_dst")
             if not t.vacuum_ok():
                 return self._loose(ctx, "vacuum_lost")
@@ -1035,6 +1122,7 @@ class Machine:
                 self._go("JAMMED", "reject_blocked")
                 raise Stop("jam", dst)
             ctx["dst"], ctx["reason"] = self.reject, "reject"
+            ctx.pop("then", None)                                 # a card set down for a count goes no further from the tray
             self._journal(dst=self.reject)
             self._go("TO_DST", "divert_to_reject")
         t.release()
@@ -1052,7 +1140,39 @@ class Machine:
             self._mark(dst, "spread", ctx["job_id"])
         card_id = self._log(ctx, delta if found == "mismatch" else 0, measured)
         self._go("IDLE", "placed" if found != "mismatch" else "placed_mismatch")
-        return dict(card_id=card_id, dst=dst, printing=ctx["scryfall_id"], delta=delta if found == "mismatch" else 0)
+        placed = dict(card_id=card_id, dst=dst, printing=ctx["scryfall_id"], delta=delta if found == "mismatch" else 0)
+        if ctx.get("then") is not None:
+            return self._carry_on(ctx, placed)
+        return placed
+
+    def _set_down_for_count(self, ctx: dict) -> None:
+        """A card still held, on its way to a pocket beyond the starter, and the firmware has no count: the cover loop
+        opened and closed under the cycle (ICD-03 section 4: the head held, the pump on, not homed, `_CC.wall_columns` 0).
+        `MEASURE_WALL` refuses a held card (ICD-03 section 1), and the firmware refuses the pocket until it counts, so the
+        card is set down in the starter first: `HOME` (a held card stays on the cup), then the first scratch pocket that is
+        neither suspect nor unusable, else the reject tray. Once it is placed and logged there, `_carry_on` counts and
+        moves it on to where it was going. The journal follows the new destination, so a restart on the way recovers as
+        for any move to that pocket (T-0281, judgment call)."""
+        doubt = self.suspect | self.unusable
+        park = next((p for p in self.scratch if p not in doubt), None)
+        self.must_home = True
+        self._ready()
+        if park is None:                                         # nowhere in the starter to wait: the reject tray, and stop there
+            ctx["dst"], ctx["reason"] = self.reject, "reject"
+            ctx.pop("then", None)
+        else:
+            ctx["then"], ctx["dst"] = ctx["dst"], park
+        self._journal(dst=ctx["dst"])
+        self._go("TO_DST", "count_lost_held")
+
+    def _carry_on(self, ctx: dict, placed: dict) -> dict:
+        """The second half of `_set_down_for_count`: the card lies on top of the scratch pocket and is catalogued there.
+        A transfer from there to where it was going, which counts first as every cycle does after the firmware lost its
+        count. Returns that move, with the identification the first half made."""
+        trusted = ctx.get("force") or ctx["kind"] in ("reverify", "resolve")
+        moved = self._cycle("transfer", placed["dst"], ctx["then"], card_id=placed["card_id"],
+                            reason=ctx["reason"] or "transfer", job_id=ctx["job_id"], force=bool(trusted))
+        return dict(moved, printing=placed["printing"])
 
     def _loose(self, ctx: dict, signal: str) -> dict:
         """The card left the cup somewhere that is not a pocket the machine can name."""
@@ -1188,21 +1308,31 @@ class Machine:
 
     def _log_found(self, origin: int, printing: str, dst: int, confidence, job, candidates=None) -> int:
         """Re-verify: the camera saw `printing` come out of `origin`. Decide which catalog card it is (R5: copies are
-        interchangeable). A `name_only` reading matches any of its candidates (ICD-05 3.4)."""
+        interchangeable). A `name_only` reading matches any of its candidates (ICD-05 3.4). This is the card-by-card
+        guess; inside `reverify` the reading is also kept in `self.reads`, the settle waits, and the floor matches all of
+        the pocket's readings at once (`_rematch`, T-0280)."""
         ids = self._options(printing, candidates)
+        card_id, step = self._pick_found(origin, printing, dst, ids, candidates, confidence, job)
+        if self.reads is not None:
+            self.reads.append(dict(card=card_id, step=step, ids=ids, printing=printing, confidence=confidence,
+                                   exact=candidates is None and printing is not None))
+        elif step != "new":
+            self._settle(card_id, printing, confidence, candidates)
+        return card_id
+
+    def _pick_found(self, origin, printing, dst, ids, candidates, confidence, job) -> tuple:
+        """`_log_found`'s rule, step by step; writes the move. Returns (card_id, step): pocket, missing, suspect, new."""
         for sure in self._passes(printing, candidates):           # an exact reading: exact cards of it first (T-0241)
             believed = self._match(ids, "SELECT card_id, position FROM placement WHERE pocket_id = ?", (origin,),
                                    "position DESC", sure)
             if believed:                                          # 1. the catalog already had it in this pocket
                 on_top = believed[0] == self._top(origin)
                 self._move(believed[0], "transfer" if on_top else "correction", origin, dst, "reverify", job)
-                self._settle(believed[0], printing, confidence, candidates)
-                return believed[0]
+                return believed[0], "pocket"
             card_id = self._missing(printing, candidates, sure)   # 2. a card the machine had lost
             if card_id is not None:
                 self._move(card_id, "correction", None, dst, "found", job)
-                self._settle(card_id, printing, confidence, candidates)
-                return card_id
+                return card_id, "missing"
             suspects = [p for p in self.suspect if p not in (origin, dst, *self.scratch)]
             if suspects:                                          # 3. believed to be in another doubtful pocket
                 marks = ",".join("?" * len(suspects))
@@ -1210,11 +1340,105 @@ class Machine:
                                   "pocket_id", sure)
                 if row:
                     self._move(row[0], "correction", row[1], dst, "found", job)
-                    self._settle(row[0], printing, confidence, candidates)
-                    return row[0]
+                    return row[0], "suspect"
         card_id = self._new_card(printing, confidence, candidates)  # 4. never catalogued
         self._move(card_id, "intake", None, dst, "found", job)
-        return card_id
+        return card_id, "new"
+
+    # Costs of one reading being one card, in `_rematch`, lexicographic: `_pick_found`'s order first (an exact reading on
+    # an exact card of its printing, then the pocket before cards it lost), then the stack's order, then the score. The
+    # stack term is the squared distance between the card's place counted from the top when the job began and the
+    # reading's (the camera reads top first), so a match that keeps the order wins even when a stray or a lost card
+    # shifts every place below it. A score is at most twice the longest candidate list (under 100); a place under 100
+    # (ICD-05 3.2), its square under 10,000.
+    PASS_COST, LOST_COST, PLACE_COST = 10 ** 12, 10 ** 9, 100
+
+    def _rematch(self, start: list[int], job) -> None:
+        """The floor of a re-verify (T-0280; ICD-05 3.4; STATE_MACHINE.md section 6). One by one, a `name_only` reading
+        whose wrong best guess is an exact card in the pocket takes that card, and the true copy, read exact next, finds
+        it gone and settles the `name_only` card as the wrong printing. So at the floor the readings are matched to the
+        cards as a whole: every reading that took a card from this pocket (`start`, the pocket's cards when the job
+        began) or from `missing` is matched again, by one minimum-cost assignment, against all of those cards. A card
+        that ends up under another reading moves to where that reading's card lies (`rematch` corrections); a card no
+        reading takes goes outside (`missing`), as the floor would make it. Then an exact reading on a `name_only` card
+        settles it where `_decided` says the evidence decides it. A reading that took a card from another suspect pocket,
+        or made a new card, keeps it."""
+        for k, r in enumerate(self.reads):
+            r["place"] = k                                        # read k-th from the top of the pocket
+        reads = [r for r in self.reads if r["step"] in ("pocket", "missing")]
+        where = {c: (p, i) for c, p, i in self.db.execute("SELECT card_id, pocket_id, position FROM placement")}
+        reads = [r for r in reads if r["card"] in where]          # a card a later step moved out of the machine stays as it is
+        if not reads:
+            return
+        pool = list(dict.fromkeys([*start, *(r["card"] for r in reads)]))
+        lost = {r["card"] for r in reads if r["step"] == "missing"}
+        options: dict[int, dict[str, int]] = {c: {} for c in pool}
+        marks = ",".join("?" * len(pool))
+        for c, printing, rank in self.db.execute(f"SELECT card_id, scryfall_id, rank FROM card_option WHERE card_id IN ({marks})", pool):
+            options[c][printing] = rank
+        ident = {c: (pr, out) for c, pr, out in self.db.execute(
+            f"SELECT card_id, scryfall_id, outcome FROM card_identity WHERE card_id IN ({marks})", pool)}
+        depth = {c: len(start) - 1 - i for i, c in enumerate(start)}  # 0 = the top card when the job began
+        def cost(r, c):
+            shared = [options[c][p] + rank for rank, p in enumerate(r["ids"]) if p in options[c]]
+            if not shared:
+                return None
+            sure = r["exact"] and ident.get(c) == (r["printing"], "exact")
+            place = (depth[c] - r["place"]) ** 2 if c in depth else 0
+            return ((0 if sure or not r["exact"] else self.PASS_COST) + (self.LOST_COST if c in lost else 0)
+                    + self.PLACE_COST * place + min(shared))
+        table = [[cost(r, c) for c in pool] for r in reads]
+        # Ties keep the one-by-one choice: each reading's own card a hair cheaper.
+        own = [pool.index(r["card"]) for r in reads]
+        weights = [[(w * 2 if w is not None else None) for w in row] for row in table]
+        for i, j in enumerate(own):
+            weights[i][j] -= 1
+        pick = assign(weights)
+        moves = {r["card"]: pool[j] for r, j in zip(reads, pick)}
+        if any(a != b for a, b in moves.items()):
+            self._reseat({where[old]: new for old, new in moves.items()}, set(moves) - set(moves.values()), job)
+        best = sum(table[i][j] for i, j in enumerate(pick))
+        for i, (r, j) in enumerate(zip(reads, pick)):           # settle only what the evidence decides (section 6)
+            if r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, i, j, best):
+                self._settle(pool[j], r["printing"], r["confidence"], None)
+
+    def _reseat(self, want: dict, out: set, job) -> None:
+        """Write the `rematch` corrections that put card `want[(pocket, position)]` at each of those places, every other
+        card staying where it is, and the cards in `out` outside (`missing`). Each pocket is filled from the bottom: when
+        place i is written, places below it already hold their final cards, so taking a card from higher up, or from
+        another pocket, never disturbs them (ICD-05 3.3's replay inserts at `to_position`)."""
+        stacks: dict[int, list[int]] = {}
+        for c, p in self.db.execute("SELECT card_id, pocket_id FROM placement ORDER BY pocket_id, position"):
+            stacks.setdefault(p, []).append(c)
+        final = {q: [want.get((q, i), c) for i, c in enumerate(stacks[q])] for q in sorted({q for q, _ in want})}
+        def at(card):
+            return next((q for q, stack in stacks.items() if card in stack), None)
+        for q, target in final.items():
+            for i, card in enumerate(target):
+                if i < len(stacks[q]) and stacks[q][i] == card:   # shorter: a pocket rewritten earlier took a card from here
+                    continue
+                src = at(card)
+                if src is not None:
+                    stacks[src].remove(card)
+                stacks[q].insert(i, card)
+                self.db.execute("INSERT INTO move_log (ts, card_id, kind, from_pocket, to_pocket, to_position, reason, job_id) "
+                                "VALUES (?, ?, 'correction', ?, ?, ?, 'rematch', ?)", (now(), card, src, q, i, job))
+        for c in sorted(out):                                     # read as some other card: it is not here
+            self._move(c, "correction", at(c), None, "missing", job)
+
+    def _decided(self, table: list[list], i: int, j: int, best: int) -> bool:
+        """May reading `i`, matched to `name_only` card `j`, settle it (T-0280)? Only when every complete match that gives
+        the reading another card is worse than the best by at least one step of the stack's order, or impossible. A rank
+        score alone never decides a settle: wrong best guesses invert it. Two `name_only` cards of one name, each filed
+        with the other's printing first, or two lost ones with the same candidates, are told apart by nothing else, so an
+        exact reading settles neither and both stay in the review queue."""
+        without = [row[:] for row in table]
+        without[i][j] = None
+        try:
+            other = assign(without)
+        except ValueError:
+            return True
+        return sum(without[k][c] for k, c in enumerate(other)) - best >= self.PLACE_COST
 
     def _clear_journal(self) -> None:
         with self.db:
@@ -1377,18 +1601,26 @@ class Machine:
             if p in self.suspect or self._count(p):
                 raise Stop("suspect" if p in self.suspect else "busy", p)
         found = 0
-        while True:
-            try:
-                result = self._cycle("reverify", pocket, hold, origin=pocket, reason="reverify", job_id=job_id)
-            except Stop as stop:
-                if stop.kind == "floor":
-                    break
-                raise
-            found += 1
-            if result["delta"] == 1 and result["dst"] == hold:
+        start = [c for (c,) in self.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position", (pocket,))]
+        self.reads = []                                           # matched as a whole at the floor (T-0280)
+        try:
+            while True:
+                try:
+                    result = self._cycle("reverify", pocket, hold, origin=pocket, reason="reverify", job_id=job_id)
+                except Stop as stop:
+                    if stop.kind == "floor":
+                        break
+                    raise
                 found += 1
-                if not self._resolve_top(hold, spare, origin=pocket, depth=1, clear={hold, spare}, job_id=job_id):
-                    raise Stop("suspect", hold)
+                if result["delta"] == 1 and result["dst"] == hold:
+                    found += 1
+                    if not self._resolve_top(hold, spare, origin=pocket, depth=1, clear={hold, spare}, job_id=job_id):
+                        raise Stop("suspect", hold)
+            with self.db:
+                self._rematch(start, job_id)
+            catalog.rebuild_placement(self.db)                    # the floor's own rows below read `placement`
+        finally:
+            self.reads = None                                     # a job that stops before its floor settles nothing (section 6)
         with self.db:                                             # the floor was touched: whatever the catalog still lists here is not here
             for (card_id,) in self.db.execute("SELECT card_id FROM placement WHERE pocket_id = ?", (pocket,)).fetchall():
                 self._move(card_id, "correction", pocket, None, "missing", job_id)

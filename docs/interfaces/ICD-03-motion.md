@@ -42,7 +42,7 @@ Units: millimetres, seconds. `POCKET` is the `pocket_id` of ICD-01 section 2.
 | `SET_POCKET_OFFSET` | `POCKET=<id> DX=<mm> DY=<mm>` | Calibration: stores how far the pocket's real centre is from its drawn one. Kept across restarts. At most ±3.0 mm `[assumed]`. Takes the ids of the measured wall; before a `MEASURE_WALL`, those of a four-column wall (1 to 48; T-0224) | Unchanged | `E_UNKNOWN_POCKET`, `E_BAD_PARAMETER` |
 | `CAL_TOUCH` | `POCKET=<id> DX=<mm> DY=<mm>` | Calibration only (section 6). Rises to travel height if down, goes over the pocket's **drawn** centre plus (`DX`, `DY`), its stored offset ignored, and touches once as `TOUCH` does from travel height (find at 20 mm/s with the switch live, rise, measure at 5 mm/s; bounded the same way). The trip height is read as after `TOUCH` (section 2). `DX` within ±36, `DY` within ±48.5 (half a pitch), and the point must lie inside the axes' travel (section 6 b lists the walls that puts out of reach) | Down, at the trip. `CAL_TOUCH`, `LIFT` and every travel command (`GOTO_POCKET`, `PARK`, `GOTO_STATION`, `TRAY_RELEASE`, `MEASURE_WALL`) may follow: each rises first. A `TOUCH` is refused (`E_NOT_AT_POCKET`) until a `GOTO_POCKET`; `LIFT` alone does not clear that (T-0210) | `E_NOT_HOMED`, `E_UNKNOWN_POCKET` (also the photo station and the camera bay under it, which have no floor, and a pocket beyond the wall, T-0224), `E_CARD_HELD`, `E_BAD_PARAMETER` (half a pitch; `outside the reach`); Klipper's probe errors (section 3 b) |
 | `SET_LEVEL_OFFSET` | `LEVEL=<n> DZ=<mm>` | Calibration: raises (+) or lowers (−) level `n`'s travel height (0 is the bottom level) and with it every touch's start and bound on that level. Kept across restarts. `DZ` within −2.0 to +0.9 mm | Unchanged, except a head waiting at that level's old travel height **in the well or over a pocket** is moved to the new one. Anywhere else (after `TRAY_RELEASE`) it stays: if the level was raised the head is now below its travel height, and the next `GOTO_POCKET` refuses `E_HEAD_DOWN` until a `LIFT` (T-0210). The calibration job sends it from the well (section 6 b) | `E_BAD_PARAMETER` |
-| `MEASURE_WALL` | — | Counts the wall's columns (ADR-0027 section 6, T-0169). Rises to travel height if at the station or after `CAL_TOUCH`, draws the head home along the beam, and drives the cart right until its wall-end switch meets the striker on the end cap; then back to the well. It runs to 10 mm short of each width's striker (438, 654, 870 mm for 2, 3, 4 columns): **at travel speed to the starter's window, at the search speed (40 mm/s) between later windows** (T-0223), and **steps through the 20 mm window in 0.5 mm steps, reading the switch between steps, always moving right**: the cart stops at most 0.5 mm past the trip `[derived]`. Count `N = round((T − 438) / 216) + 2`. Results in `_CC.wall_columns` and `wall_travel` (section 2). Back to the well by a plain move after a trip; **by `HOME` after no trip or a trip outside every window**, when the cart may have stalled against the cap and its X is wrong (T-0223). Takes about **18 s at two columns, 49 s at three and 80 s at four**, as `simulation/twin/TIMES.md` charges the macro move by move (`movetime.measure_wall_plan`, T-0229; was written 12, 31 and 50 s, which left out the waits after each `M400`): each step's move and its 20 ms settle are each restarted after an `M400`, so each waits out Klipper's 0.25 s start-up buffer and `M400`'s 0.1 s poll, and each slow run between windows costs 3.8 s more than one at travel speed `[derived from assumed: simulation/twin/TIMES.md; BUFFER_TIME_START, Klipper v0.14.0 klippy/toolhead.py]`. Send it after every `HOME` that follows start-up or the cover loop closing; **a firmware restart is a start-up** (a power loss, `Lost communication with MCU`, `firmware_restart`): Klipper forgets the count, so recovery from one counts again before any pocket beyond the starter (T-0223) | In the well at its level's travel height, head home along the beam | `E_COVER_OPEN`, `E_NOT_HOMED`, `E_HEAD_DOWN`, `E_CARD_HELD` (nothing moved); **`E_WALL_COUNT`** after moving: no trip (end cap missing, switch failed), a trip outside every window (fits no whole count) or the switch pressed before the cart moved |
+| `MEASURE_WALL` | — | Counts the wall's columns (ADR-0027 section 6, T-0169). Rises to travel height if at the station or after `CAL_TOUCH`, draws the head home along the beam, and drives the cart right until its wall-end switch meets the striker on the end cap; then back to the well. It runs to 10 mm short of each width's striker (438, 654, 870 mm for 2, 3, 4 columns): **at travel speed to the starter's window, at the search speed (40 mm/s) between later windows** (T-0223), and **steps through the 20 mm window in 0.5 mm steps, reading the switch between steps, always moving right**: the cart stops at most 0.5 mm past the trip `[derived]`, inside the **0.74 mm** the wall-end leaf allows (mech, T-0255; was 0.98 with T-0180's leaf). Count `N = round((T − 438) / 216) + 2`. Results in `_CC.wall_columns` and `wall_travel` (section 2). Back to the well by a plain move after a trip; **by `HOME` after no trip or a trip outside every window**, when the cart may have stalled against the cap and its X is wrong (T-0223). Takes about **18 s at two columns, 49 s at three and 80 s at four**, as `simulation/twin/TIMES.md` charges the macro move by move (`movetime.measure_wall_plan`, T-0229; was written 12, 31 and 50 s, which left out the waits after each `M400`): each step's move and its 20 ms settle are each restarted after an `M400`, so each waits out Klipper's 0.25 s start-up buffer and `M400`'s 0.1 s poll, and each slow run between windows costs 3.8 s more than one at travel speed `[derived from assumed: simulation/twin/TIMES.md; BUFFER_TIME_START, Klipper v0.14.0 klippy/toolhead.py]`. Send it after every `HOME` that follows start-up or the cover loop closing; **a firmware restart is a start-up** (a power loss, `Lost communication with MCU`, `firmware_restart`): Klipper forgets the count, so recovery from one counts again before any pocket beyond the starter (T-0223) | In the well at its level's travel height, head home along the beam | `E_COVER_OPEN`, `E_NOT_HOMED`, `E_HEAD_DOWN`, `E_CARD_HELD` (nothing moved); **`E_WALL_COUNT`** after moving: no trip (end cap missing, switch failed), a trip outside every window (fits no whole count) or the switch pressed before the cart moved |
 | `TRAY_RELEASE` | `POCKET=<tray pocket id>` | ADR-0016 upgrade, not used in the MVP (a hand presses the tray face): goes to the tray and presses its latch release by lowering 1.5 mm `[assumed]`, then rises | Up; a `GOTO_POCKET` is needed before the next `TOUCH` | `E_COVER_OPEN` (first, as every motor command; T-0224 moved it ahead of the two below), `E_UNKNOWN_POCKET` (not a tray), `E_CARD_HELD` (called after `GRIP` without `RELEASE`), `E_NOT_HOMED`, `E_HEAD_DOWN` |
 
 **The cover loop** (T-0169, section 4). Every command that moves a motor (`HOME`, `PARK`, `GOTO_POCKET`, `GOTO_STATION`,
@@ -58,8 +58,8 @@ measured four-column wall reaches ids 37 to 48 (T-0224; they were refused by `_C
 **Before one** (since start-up, or since the cover loop last opened) **the limit is the two-column starter's wall**
 (`_CC.wall_min`; last pocket column 433, so X at most 436, 2 mm short of the starter's striker at 438): `GOTO_POCKET` and
 `CAL_TOUCH` refuse `E_UNKNOWN_POCKET beyond the starter` for a pocket further, and `CAL_TOUCH` a point further
-`outside the reach`. No wall is shorter, so an unmeasured wall can never put the cart on its cap. No macro reads
-`_CC.cols` any more. The count is not forgotten by `HOME` itself: the wall can change only with the loop
+`outside the reach`. No wall is shorter, so an unmeasured wall can never put the cart on its cap. The firmware
+has no width setting: `_CC.cols` is gone (T-0263), and one config serves 2, 3 and 4 columns. The count is not forgotten by `HOME` itself: the wall can change only with the loop
 open, and a restart forgets it anyway. `MEASURE_WALL` changes no id (ids are by column, ICD-01 section 2, T-0177).
 
 **Held-card reach limit** (T-0109, finding T-0068 item 3). While the pump runs (after `GRIP`, before `RELEASE`) no
@@ -170,12 +170,12 @@ Emergency stop is Moonraker's `POST /printer/emergency_stop`, never `M112` throu
 | No sideways move with the head below travel height | The beam and a held card clear the pocket walls by 2 mm only at travel height (ICD-01 section 5) |
 | A level change happens only in the well | ADR-0016: nothing else is tall enough |
 | **The carried-card travel rule** (T-0122). **Keyed on the pump** (after `GRIP`, before `RELEASE`): the track moves, and the lift changes level, only with the cup at or behind **Y_motion 10.75**, the rear-row centre (10.0) plus the 0.75 mm placing budget `[assumed]`. `GOTO_POCKET`, `GOTO_STATION` and `PARK` keep it themselves: a cup forward of the line is first drawn back along the beam to the rear-row centre, the track and lift move with Y held, and a target forward of the line is reached last, along the beam. Along one column, or with the pump off, the path is as before (one diagonal). It costs a carried travel between storage pockets **0.63 s on average, 1.35 s at most** `[measured: Klipper v0.14.0 planner clock, simulation/klipper/carry_clock.py, 812 travels, T-0122]` (ADR-0016 Amendment 1 and the twin: 0.64 s, 1.37 s `[derived]`) | ADR-0016 Amendment 1 (finding T-0093): the webs that stiffen an upper bin's front shelf stand between the front pockets, so a card carried sideways along the front row would hit them. **The same line in two frames**: bin y 144.75 (ADR-0016 and cad's `verify()`, finding T-0121: rear-row centre 145.5 **− 0.75**, since bin y grows toward the corridor) is motion Y 10.75 (`movetime.RULE_LINE_Y_MM`: 10.0 **+ 0.75**, since motion Y grows toward the front). The corners are `simulation/twin/movetime.travel_path`'s; `test_macros.py` holds the macros to them |
-| `HOME` raises the lift until its **upward-facing home switch** trips on whatever is above it, steps down 1.0 mm, homes the head along the beam, homes the track into the well, and there raises the lift to the top of the tower, which is its zero. **It keeps the carried-card travel rule by its order**, pump on or off: the reach homes to Y 0, behind the rule's line, before the track moves (`[homing_override]`: `G28 Y` before `G28 X`), and the lift changes level only in the well after both. `test_macros.py` holds homing to the rule and catches the two swapped (T-0201) | ADR-0020. After a power cut the cup may be inside a pocket (finding T-0059); the first raise is safe because the ceiling it could hit is what the switch feels. **Over-travel budget** (T-0129): Klipper halts a homing move without decelerating, so the lift stops at most **0.20 mm** past the trip at the 10 mm/s first approach and 0.11 mm at the 2 mm/s second `[derived from assumed: lanes/fw/home_overtravel.py; Klipper v0.14.0 endstop sampling verified]`, against the switch's **0.55 mm** over-travel and the **0.9 mm** left over the band at the trip (ADR-0016 Amendment 4 D4). Worst corner of the sweep, with mech's relief under a bin above of up to **0.37 mm** (T-0198, read from `lanes/mech/lift_tolerance.py` `RELIEF_BIN`; fw had assumed 0.3): 0.35 mm left on the switch, **0.13 mm** on the band. It holds only if the switch is **set from the open side** (raised in its slots until it first trips, never lowered until it releases: that marks the release point and costs up to the lever's 0.5 mm movement differential, leaving −0.37 mm) and the first approach stays at or under **12 mm/s** (12.56 exactly, rounded down; T-0249, was 18 with the 0.3 relief) `[derived from assumed: python3 lanes/fw/home_overtravel.py]`. `test_macros.py` fails if `machine.cfg`'s first approach is over that ceiling or section 5 quotes another |
+| `HOME` raises the lift until its **upward-facing home switch** trips on whatever is above it, steps down 1.0 mm, homes the head along the beam, homes the track into the well, and there raises the lift to the top of the tower, which is its zero. **It keeps the carried-card travel rule by its order**, pump on or off: the reach homes to Y 0, behind the rule's line, before the track moves (`[homing_override]`: `G28 Y` before `G28 X`), and the lift changes level only in the well after both. `test_macros.py` holds homing to the rule and catches the two swapped (T-0201) | ADR-0020. After a power cut the cup may be inside a pocket (finding T-0059); the first raise is safe because the ceiling it could hit is what the switch feels. **Over-travel budget** (T-0129): Klipper halts a homing move without decelerating, so the lift stops at most **0.20 mm** past the trip at the 10 mm/s first approach and 0.11 mm at the 2 mm/s second `[derived from assumed: lanes/fw/home_overtravel.py; Klipper v0.14.0 endstop sampling verified]`, against the switch's **0.55 mm** over-travel and the **0.9 mm** left over the band at the trip (ADR-0016 Amendment 4 D4). Worst corner of the sweep, with mech's relief under a bin above of up to **0.37 mm** (T-0198, read from `lanes/mech/lift_tolerance.py` `RELIEF_BIN`; fw had assumed 0.3): 0.35 mm left on the switch, **0.13 mm** on the band. It holds only if the switch is **set from the open side** (raised in its slots until it first trips, never lowered until it releases: that marks the release point and costs up to the lever's 0.5 mm movement differential, leaving −0.37 mm) and the first approach stays at or under **12 mm/s** (12.56 exactly, rounded down; T-0249, was 18 with the 0.3 relief) `[derived from assumed: python3 lanes/fw/home_overtravel.py]`. `test_macros.py` fails if `machine.cfg`'s first approach is over that ceiling or section 5 quotes another. **The ceiling switch (`Z_STOP`) is read only by `G28 Z`** (T-0255): its one line in `machine.cfg` is `[stepper_z]`'s `endstop_pin`, with no `QUERY_ENDSTOPS` and no `gcode_button` on it, because the hinge lever may ride pressed at travel height under a lid (T-0228) and a reading there would say "tripped"; `lanes/mech/section_check.py` fails if that changes. `homing_retract_dist` (2) stays at **1.05 mm or more** (the switch's 0.55 over-travel and its 0.5 movement differential), so the retract releases it before the second approach. **`HOME` begun with that switch already pressed** and working: Klipper's first approach ends at once (only the second approach is checked for no movement), the lift retracts 2 mm and homes on the second approach, so `HOME` goes on rather than refusing; it ends `Endstop z still triggered after retract` only if 2 mm does not release the lever `[verified: Klipper v0.14.0 klippy/extras/homing.py Homing._do_home_rails, read 2026-12-13]`. Not yet a `test_macros.py` case (proposed, finding T-0260) |
 | After `HOME` fails, after idle and after any restart, nothing moves until `HOME` succeeds | So the lift is always re-homed before a `TOUCH` is trusted after its motor has been off: a lift that sinks 0.5 mm unpowered reads as 1.6 cards (`lanes/qa/thresholds.md` TH-P11) |
 | **The cover loop** (T-0169; ADR-0018, ADR-0027 section 6, ICD-02 sections 2 and 6: `gcode_button cover_loop` on `^PA0`, open = `PRESSED`). **No move starts while it is open**: every command that moves a motor refuses `E_COVER_OPEN` before anything else. A command already running finishes (Klipper plans a macro whole) and the head then holds where it is, motors on, pump as it was. When the loop opens the head counts as not homed and the measured wall as unknown: after it closes nothing moves until `HOME`, then `MEASURE_WALL` | A person's hands may be inside; a column may have been added or taken off (ADR-0027 section 3) |
-| **An unmeasured wall is the starter** (T-0223). Until a `MEASURE_WALL` has succeeded since start-up or since the cover loop last opened, no X move goes past the two-column starter's last pocket column + 3.0 mm (436 mm), whatever `_CC.cols` says | A wall is never shorter than the starter, so the cart cannot be sent onto the cap of a wall it has not counted (T-0169's limit was `cols`' three columns: on a two-column wall a third-column pocket drove into the cap) |
+| **An unmeasured wall is the starter** (T-0223). Until a `MEASURE_WALL` has succeeded since start-up or since the cover loop last opened, no X move goes past the two-column starter's last pocket column + 3.0 mm (436 mm) | A wall is never shorter than the starter, so the cart cannot be sent onto the cap of a wall it has not counted (T-0169's limit was `cols`' three columns: on a two-column wall a third-column pocket drove into the cap) |
 | **A dead wall-end switch** (T-0223, T-0244). The switch is wired normally closed and read `^PA1` (pull-up, no invert; ICD-02 section 2): **a broken wire or a lost plug reads pressed, and `MEASURE_WALL` refuses it before the cart moves** (`E_WALL_COUNT wall-end switch pressed before the cart moved`). What is left is a switch that never trips: its contact stuck closed (welded) or its lever broken off or bent clear of the striker. `MEASURE_WALL` then searches every window to the last possible striker's (four columns, 880 mm), ends `E_WALL_COUNT no trip` and goes back by `HOME`. On a shorter wall it meets the cap on the way, **never at travel speed**: by a 0.5 mm step at **22.4 mm/s** at most, or by a run between windows at **40 mm/s** at most (the search speed); then it is held there stalled while the rest of the search is commanded, **up to 451 mm** of travel, at the search speed. The worst cases: 40 mm/s with the striker 8.5 mm long on a two-column wall and the motor meeting the cap's wall; 451 mm with the striker 9.9 mm short and the lever's switch bottoming out first `[derived from assumed: test_macros.py test_a_dead_switch_meets_the_cap_no_faster_than_the_search_speed; max_accel 1000 mm/s²; hard stop 0.55 mm (D2F over-travel) to 3.0 mm (motor to cap wall, ADR-0027 Amendment 1) past the striker]`. | Stock Klipper cannot stop the track on this switch outside homing (T-0169), and a switch that never closes cannot be told from a longer wall. Bounding the speed and re-homing is what the firmware can do; the force at a stall is the track motor's (0.8 A, about 24 N at the pinion `[derived from assumed]`, T-0169) |
-| **One-sided arrival on the rack** (ADR-0027 Amendment 1, T-0224). Backlash between pinion and printed rack is drawn at 0.45 mm (0.20 to 0.70) `[derived from assumed]`. **The last track move into every pocket, the photo station and every `CAL_TOUCH` point is to the right**, the side `MEASURE_WALL` meets its switch from. `_GOTO` (so `GOTO_POCKET`, `GOTO_STATION`, `TRAY_RELEASE`, `CAL_TOUCH`) passes a target left of where its track move starts by **1.0 mm** (`_CC.arrive_over`, longer than the most backlash, 0.70 `[derived from assumed]`) and comes back; with a card held and the target forward of the rule's line the return is made before the reach goes out, so the travel rule holds. A level change starts out from the well, so it always arrives moving right. The well is reached moving left (`PARK`, `HOME`, `MEASURE_WALL`'s return); the next arrival is then to the right. The corners are `movetime.travel_path`'s; `test_macros.py` holds every pocket to every pocket at four columns, pump on and off. It costs **2.7 s per 100 cards filed** at three columns (2.4 at two, 3.0 at four), **0.15 % of Q-008's 30 minutes** `[derived from assumed: simulation/twin/TIMES.md]` | Placing along the wall is 0.24 mm with one-sided arrival and 0.94 mm (over ±0.75) without (ADR-0027 Amendment 1). With every arrival from one side the backlash is the same at each and the calibration (made from the same side) takes it up; the twin leaves it nothing at any pocket (`test_wall_width.py`) |
+| **One-sided arrival on the rack** (ADR-0027 Amendment 1, T-0224). Backlash between pinion and printed rack is drawn at 0.45 mm (0.20 to 0.70) `[derived from assumed]`. **The last track move into every pocket, the photo station and every `CAL_TOUCH` point is to the right**, the side `MEASURE_WALL` meets its switch from. `_GOTO` (so `GOTO_POCKET`, `GOTO_STATION`, `TRAY_RELEASE`, `CAL_TOUCH`) passes a target left of where its track move starts by **1.0 mm** (`_CC.arrive_over`, longer than the most backlash, 0.70 `[derived from assumed]`) and comes back; with a card held and the target forward of the rule's line the return is made before the reach goes out, so the travel rule holds. One threshold, 1e-6 mm (`movetime.ARRIVE_EPS_MM`), decides both "the track moves" for the travel rule and "the target is left of the cart", so every overshoot with a card held is drawn back first, however small the step (T-0263). A level change starts out from the well, so it always arrives moving right. The well is reached moving left (`PARK`, `HOME`, `MEASURE_WALL`'s return); the next arrival is then to the right. The corners are `movetime.travel_path`'s; `test_macros.py` holds every pocket to every pocket at four columns, pump on and off. It costs **2.7 s per 100 cards filed** at three columns (2.4 at two, 3.0 at four), **0.15 % of Q-008's 30 minutes** `[derived from assumed: simulation/twin/TIMES.md]` | Placing along the wall is 0.24 mm with one-sided arrival and 0.94 mm (over ±0.75) without (ADR-0027 Amendment 1). With every arrival from one side the backlash is the same at each and the calibration (made from the same side) takes it up; the twin leaves it nothing at any pocket (`test_wall_width.py`) |
 | After 600 s with no command the head parks (if it is up: at its level's travel height **with the level's offset**, T-0210) and the motors and lights switch off. **Never while the pump runs**: after `GRIP` the motors stay on until `RELEASE` | Klipper de-energises an idle machine (finding T-0015); a card held over an open tray waits for a person with no time limit (finding T-0059) |
 
 ### 5. Starting values
@@ -223,8 +223,8 @@ kind `calibrate`); the firmware only moves and touches.
 | a | Lift zero | machine | `HOME`'s ceiling switch (ADR-0020) | not kept; found by every `HOME` | every `HOME`. If B-002 puts the home spread in TH-H4's middle band (0.06 to 0.10 mm), the service also touches the land beside pocket 8 after each `HOME` and subtracts the change from that pocket's calibration reading (about 3 s `[assumed]`) |
 | b | Pocket centre, X and Y | every pocket with a floor; the station from its bin's fit (b-method below) | touching the lead-in slopes of the walls the head can reach (one Y wall; one or both X walls), then the bin's fit | firmware saved variables `p<id>_dx`, `p<id>_dy`, written by the service with `SET_POCKET_OFFSET` (C-60 kept) | first build; a bin taken off or a level re-stacked (that bin only); a failed verify (c) |
 | c | Wall top | bin | one touch on the land beside a pocket | service database | with b. Sets d |
-| d | Level travel height | level | highest wall top on the level (c) against nominal | firmware saved variable `l<level>_dz`, written with `SET_LEVEL_OFFSET` (proposed) | with b |
-| e | Pocket floor | every storage and scratch pocket | one touch at the calibrated centre with the pocket **empty** | service database (`ICD-05`, proposed) | first build and a re-stacked bin only: once a pocket holds cards the height check is touch against touch (ICD-05 section 3.8), never against the floor |
+| d | Level travel height | level | highest wall top on the level (c) against nominal | firmware saved variable `l<level>_dz`, written with `SET_LEVEL_OFFSET`; the service's record (ICD-05 section 3.11) | with b |
+| e | Pocket floor | every storage and scratch pocket | one touch at the calibrated centre with the pocket **empty** | service database (ICD-05 section 3.11) | first build and a re-stacked bin only: once a pocket holds cards the height check is touch against touch (ICD-05 section 3.8), never against the floor |
 | f | Tray floor | each tray | as e, the tray seated and empty | service database | its baseline is taken again by the first touch after every "seated" signal (ICD-05 section 3.8; TH-Y3, ±0.5 mm) |
 | g | Tray centre, X and Y | each tray (each is its own part) | as b, the tray seated | as b | as b. Re-seating error (TH-Y1, ±0.7 mm) is left to the lead-in, which holds only if TH-P14 passes at 2.0 mm |
 | h | Card thickness | one value | B-004 (bench) | service configuration | when B-004 reports; TH-H1 is half of it. 0.3048 mm until then `[verified: https://mtg.wiki/page/Card, 2026-12-01]` |
@@ -234,99 +234,164 @@ kind `calibrate`); the firmware only moves and touches.
 
 #### (b) Finding a pocket's centre
 
+This is the procedure the machine runs, command by command (T-0260). **The job is the service's**
+(`software/service/calibration.py`, T-0226; ICD-04 `POST /jobs` kind `calibrate`), a subclass of the twin's reference
+job `simulation/twin/calibrate.Job` (T-0131, T-0177, T-0216), whose geometry, touches and bin fit it reuses. Every
+figure below is from running one of those two jobs on built walls in the twin (`as_built.py`), judged against the
+twin's ground truth; `lanes/fw/calibration_sim.py` runs them (it was fw's own model of the method until T-0260 and
+is retired; finding T-0260). No other statement of the method exists.
+
 The pocket's lead-in (finding T-0057) is a 30° slope, 2.5 mm wide and 4.33 mm tall `[assumed]`, on all four
 walls. With the cup offset toward a wall, its lip lands on that slope and the trip height says how far out it is.
 Where both walls of an axis are touched, their midpoint cancels everything common to both: the lip radius, the
 bellows giving on a slope, the slope's height. **The head cannot touch every wall** (T-0210, from T-0128's refusals,
 T-0060's scan and T-0131's twin):
 
-- **Y, every pocket: one wall.** Step 3's start 39.9 mm along Y lies outside the Y travel (0 to 120) for the back
+- **Y, every pocket: one wall.** The start 39.9 mm along Y lies outside the Y travel (0 to 120) for the back
   wall of a rear-row pocket (10.0 − 39.9 < 0) and the front wall of a front-row pocket (107.0 + 39.9 > 120). Each row
   reaches only the wall that faces the land between the rows: the rear row its front wall (+Y), the front row its
-  back wall (−Y).
+  back wall (−Y). The job does not know this in advance: it sends the touch and `CAL_TOUCH` refuses it
+  (`E_BAD_PARAMETER outside the reach`), which ends that wall's search with nothing found and moves nothing.
 - **X, the last pocket column: left-hand wall only.** Its right-hand wall lies outside the reach (649 + 27.2 > 652,
-  the last column + `x_over`), and a peel post would land first there anyway.
+  the last column + `x_over`), and a peel post would land first there anyway; the job never sends that touch.
 - **X, the first pocket column: right-hand wall only.** The peel posts stand on the X axis 1 to 3 mm behind the lip;
   at an X wall with no pocket beyond it a post meets the land before the lip reaches the lead-in, a wrong reading that
-  looks right (`cad/parts/pick_head.py` `scan_clearance`, finding T-0060). The job never touches it.
+  looks right (`cad/parts/pick_head.py` `scan_clearance`, finding T-0060). The job never sends that touch.
+- **X, the second pocket of each column: left-hand wall for its centre** (T-0216). A rack joint is crossed between
+  its two X walls (ADR-0027 Amendment 1, finding T-0177), so the right-hand wall is read from the next rack. Which
+  rack a reading is on comes from the drawing alone (`params.rack_under_pinion`). The right-hand wall is kept as a
+  reading of the joint for the bin's fit (step 5).
 
 | Pocket column | X walls touched | X centre | Y wall touched | Y centre |
 | --- | --- | --- | --- | --- |
-| First (0: the station, the bay, a tray) | right-hand | that wall − (*h*ₓ − *r*) | rear row: front (+Y); front row: back (−Y) | that wall ∓ (*h*ᵧ − *r*) |
-| Middle (1 to 3*N* − 2) | both | their midpoint; each gives a value of *r* | same | same |
+| First (0: the station's column, the bay, the trays) | right-hand | that wall − (*h*ₓ − *r*) | rear row: front (+Y); front row: back (−Y) | that wall ∓ (*h*ᵧ − *r*) |
+| Second of a column, a joint between its walls (1, 4, 7, …) | both | left-hand wall + (*h*ₓ − *r*); the right-hand wall goes to the fit as a reading of the joint | same | same |
+| Other middle columns | both | their midpoint; each gives a value of *r* | same | same |
 | Last (3*N* − 1: 8 at three columns) | left-hand | that wall + (*h*ₓ − *r*) | same | same |
 
 *h* is the drawing's half-width at the reference height (0.5 mm under the wall top): *h*ₓ = 32.45 + 2.5 − 0.29 =
 34.66 mm, *h*ᵧ = 45.15 + 2.5 − 0.29 = 47.36 mm `[derived from assumed: T-0057's pocket]`. *r* is the cup's
-effective radius at that height (lip, bellows give on a slope, slope angle together): for each middle-column pocket,
-*h*ₓ less half its X span; the job takes the **median of all of them** (on a three-column wall, 7 of the 9 pocket
-columns give one). It is a property of the head, so one number serves the wall; a per-pocket radius was worse
-(finding T-0131). The bin's fit then averages each pocket's one-wall Y reading (step 5).
+effective radius at that height (lip, bellows give on a slope, slope angle together): for each pocket with both X
+walls, *h*ₓ less half its X span; the job takes the **median of all of them**, and leaves out the second pockets' spans
+when their median differs from the others' by more than 0.1 mm (a joint then sits inside them). It is a property of
+the head, so one number serves the wall; a per-pocket radius was worse (finding T-0131). A run that measures no pocket with both X walls keeps the stored *r*; **one bin again does measure them, so it
+takes a new *r* from that bin's pockets alone** and writes it over the wall's (as `run(pockets)` does today; whether a
+part run should keep the wall's *r* instead is open, review of T-0260).
 
-The job, in the order the service sends it (ICD-04 `POST /jobs` kind `calibrate`; pockets empty, nothing held):
+**The job, in the order it sends commands** (pockets empty, nothing held):
 
-1. `HOME`, `MEASURE_WALL`. The column count says which pocket column is last (3*N* − 1); nothing is touched
-   before it (section 1, "The measured wall").
-2. **Wall tops, then level heights** (rows c, d). On each level, one `CAL_TOUCH` on the land beside every pocket
-   with a floor: `DX` +36 (half the column pitch), or −36 in the last column, whose right-hand land is out of
-   reach. Then, from the well, `SET_LEVEL_OFFSET` for that level from its highest wall top. Setting the level before
-   any floor is touched keeps a low bin's floor inside `CAL_TOUCH`'s bound (2.0 mm under the level's floor): with the
-   levels set last the twin met "No trigger" 69 times in 50 walls at wall-top sd 0.8, a `HOME` each `[derived from
-   assumed: finding T-0131]`. (The twin's `calibrate.py` still sets levels last; proposed in finding T-0210.)
-3. **Floor** (row e): one `CAL_TOUCH` at the drawn centre of every pocket with a floor. Never the photo station or
-   the camera bay under it (refused `E_UNKNOWN_POCKET`).
-4. **Walls**, the touchable ones of the table above, in every pocket with a floor: start where the drawn cup's lip
-   (radius 6.5) would sit at mid-slope (X: 27.2 mm out, Y: 39.9 mm out, plus the stored offset if there is one). A
-   touch on the floor steps 1.25 mm toward the wall, a touch on the land 1.25 mm back; the step is half the slope's
-   width, so it cannot jump over it. The first touch on the slope is followed by a second 0.8 mm away. The wall is
-   where the line through the two reaches **0.5 mm below the measured wall top** (near the top edge, which is
-   printed in X and Y and so moves least with the slope's angle). A point `CAL_TOUCH` refuses as `outside the reach`
-   ends that wall's search with nothing found.
-5. **Centres and fit.** *r* from step 4 (above), then each pocket's offset from its walls (the table). Per bin, fit
-   the measured pockets to the drawing (shift, turn, scale). A pocket more than **0.5 mm** from where the bin's other
-   pockets put it, an edge not found, or an offset past ±3.0 mm is measured again, up to twice; still wrong, the job
-   stops and names the pocket (a bin badly seated, a damaged lead-in). **Every pocket of a bin with three or more
-   measured takes the fit's value**, not its own reading. A pocket with too few neighbours for that check (each tray,
-   its own part, and the two scratch pockets of the station's bin) is **measured until two readings agree** within
-   0.5 mm, up to twice more, and takes their mean; trays keep it, never fitted (T-0210: one misread wall otherwise
-   passed silently, 3.3 mm on a tray at touch sd 0.070). The station takes its bin's fit; the bay takes nothing.
-6. `PARK`, then every offset with `SET_POCKET_OFFSET`; the raw touches, wall tops, floors and *r* to the service's
-   record.
+1. **Ready.** The service has sent `HOME` and `MEASURE_WALL` before the job starts (its homing helper; T-0226, call
+   C-1017). Until the wall is counted `CAL_TOUCH` refuses every pocket beyond the starter (section 1, "The measured
+   wall"), so the column count, and with it which pocket column is last (3*N* − 1), is known before any touch.
+2. **Wall tops** (row c). For every pocket measured: `CAL_TOUCH POCKET=<id> DX=36 DY=0`, the land half a column
+   pitch to the right; if that is refused (the last column), `DX=-36`.
+3. **Level heights** (row d). For each level, from its highest wall top: *dz* = that top − the drawn top (travel
+   height − 41.3 + 37.8), held to `SET_LEVEL_OFFSET`'s −2.0 to +0.9; `SET_LEVEL_OFFSET LEVEL=<n> DZ=<dz>`, sent only
+   when it changes the stored value. The service keeps each as soon as it is accepted (ICD-05 section 3.11). A run on
+   some pockets only takes the highest of this run's tops and the record's, and never lowers a level. **This order
+   costs more than it saves** `[computed from assumed: calibration_sim.py, T-0260]`: a level is raised by its
+   *highest* bin, and the touch's bound (2.0 mm under the level's floor) moves up with it, so on a sagging shelf (wall
+   tops sd 0.8) a low bin's floor falls past the bound **531 times in 200 walls** with levels set here, against 131
+   with them set at the end (each a "No trigger" and a `HOME`, about 1 min a wall). It does not change the X and Y
+   result. Proposed back to `app` in finding T-0260; the twin's reference job already sets them last.
+4. **Floor** (row e), then **walls**, pocket by pocket. The floor: `CAL_TOUCH … DX=0 DY=0`. Klipper's
+   "No trigger" there (the floor past the bound) makes the job send `HOME` and record no floor; the service then keeps
+   the drawing's floor for that pocket (T-0216). Never the photo station or the camera bay under it (refused
+   `E_UNKNOWN_POCKET`). Then each of the four walls, in the order −X, +X, −Y, +Y, except the first column's −X:
+   - start where the drawn cup's lip (radius 6.5) would sit at mid-slope: `DX=∓27.2` or `DY=∓39.9`;
+   - classify each trip: **floor** if under the pocket's touched floor + 1.0 (or, with no floor, 1.0 under the drawn
+     slope's foot below the measured top); **land** if above the measured top − 0.2; else **slope**;
+   - floor: step **1.25 mm** toward the wall; land: 1.25 mm back. The step is half the slope's width, so it cannot
+     jump it. At most eight touches; none on the slope ends the search with nothing found;
+   - the first touch on the slope is followed by a second **0.8 mm** away, up the slope if the first is in its lower
+     half, down it if in its upper half; if that one is not on the slope, 0.8 mm the other way;
+   - the wall is where the line through the two reaches **0.5 mm below the measured wall top** (near the top edge,
+     which is printed in X and Y and so moves least with the slope's angle);
+   - a touch refused `E_BAD_PARAMETER` (outside the reach) ends that wall's search with nothing found.
+5. **Centres and fit.** *r* from step 4 (above), then each pocket's offset from its walls (the table). Then, bin by bin
+   (each storage bin's six grid positions, the trays excepted):
+   - **Check.** A pocket with no centre, or past ±3.0 mm, is measured again (steps 2 and 4 for that pocket); with four
+     or more good, so is any more than **0.5 mm** from where the bin's other pockets put it. Up to twice. Still wrong:
+     the job stops and names it (a bin badly seated, a damaged lead-in).
+   - **Fit.** The bin's measured pockets fitted to the drawing: least-squares affine from three or more, shift, turn
+     and scale from two, a shift from one. Where the bin's pockets lie on two racks and there are five or more X
+     readings (centres, and the second pockets' right-hand walls), X also takes **the joint's step** as one more
+     unknown, kept only when it comes out at **0.2 mm or more** (T-0216).
+   - **Every pocket of a bin with three or more measured takes the fit's value**, not its own reading (the fit
+     averages the one-wall Y reads; finding T-0131). A bin with fewer (the station's bin has two: the scratch pockets)
+     keeps its readings.
+   - **Trays** (each its own part) are never fitted: each is measured until two readings agree within 0.5 mm, up to
+     four readings, and takes their mean; none agreeing stops the job (T-0210: one misread wall otherwise passed
+     silently, 3.3 mm on a tray at touch sd 0.070).
+   - **The photo station** takes its bin's fit (from its two scratch pockets), on a run of the whole wall only. The bay
+     takes nothing.
+   - Any offset, read or fitted, past ±3.0 mm stops the job naming the pocket.
+6. `PARK`, then `SET_POCKET_OFFSET POCKET=<id> DX= DY=` for every pocket and the station, rounded to 0.001 mm. The
+   wall tops, floors, levels and *r* go to the service's record (ICD-05 section 3.11).
 
-**Verify** (cheap check): one pocket per bin measured again; more than **0.3 mm** from its stored centre → that
-bin is calibrated again. The service runs it after two jams or failed picks in one bin within 50 moves `[assumed]`
-and on request. **Restore**: if the firmware's variables file is lost (SD card re-imaged), the service re-sends the
-values from its record and runs verify; no full calibration. **One bin again** keeps the stored *r*.
+**The two runners.** The twin's reference job (`calibrate.Job`) is what `sim twin` sweeps and pins
+(`test_calibration.py`) and what `sim e2e` replays through real Klipper (`simulation/e2e/test_wall_calibration.py`,
+T-0216). It runs the steps above with three differences: it sends `HOME` and `MEASURE_WALL` itself (step 1); it touches
+each pocket's wall top just before its floor and sets the levels after every pocket is measured (steps 2 and 3 move
+to the end); and it reads a tray once and keeps that reading (no agreement re-reads). The two agree within 0.06 mm on
+every statistic below at the assumed unknowns and at the bar's limits (`python3 lanes/fw/calibration_sim.py
+--compare`; the station within 0.15). The service's job costs about 27 more touches and 1.7 minutes, the trays'
+re-reads `[computed from assumed]`.
 
-How well and how long, simulated across the unknowns with `lanes/fw/calibration_sim.py` (200 builds a case, the
-reachable-walls method; all inputs `[assumed]`, finding T-0210 has the tables) `[derived from assumed]`, and the same
-method run through the twin's commands by `simulation/twin/calibrate.py` (50 walls a case, finding T-0131):
+**Verify** (cheap check; not yet in the service, proposed): one pocket per bin measured again; more than **0.3 mm** from
+its stored centre → that bin is calibrated again. The service would run it after two jams or failed picks in one bin
+within 50 moves `[assumed]` and on request. **Restore**: if the firmware's variables file is lost (SD card
+re-imaged), the service re-sends the values from its record and runs verify; no full calibration. **One bin again**
+is the same job on that bin's pockets (`run(pockets)`); it measures *r* again from those pockets alone (above).
+
+How well and how long: three columns, 200 built walls a case, every input `[assumed]` (`as_built.ASSUMED`: bin shift
+±2.5 mm, turn ±0.3°, print scale ±0.2 %, pocket print sd 0.05, lip 5.5 to 6.5, give 0 to 0.3 unequal by ±0.1, level
+±0.8 and wall tops sd 0.3, trays seated ±0.7, touch sd 0.030) `[computed from assumed: python3
+lanes/fw/calibration_sim.py, the service's job; T-0260]`:
 
 | | Value |
 | --- | --- |
-| Worst pocket of 35 after a first calibration | median **0.22 mm**, 95th percentile 0.29, worst of 200 0.38 (twin: 0.23, 0.29, 0.30); against ±0.75 mm (ICD-01 section 4) and the 0.5 mm the twin's test holds |
-| The same along each axis, 95th percentile | X 0.21 mm, **Y 0.29 mm** (Y rests on one wall a pocket) |
-| Z: a level's travel height against its true highest wall top | 95th percentile 0.08 mm, worst 0.10 (the lip's 3.5 mm over the wall tops is that close to right); a floor reads to one touch's noise on the flat, TH-H2 |
-| Had all four walls been reachable (the T-0098 method, which cannot run) | 0.13, 0.17, 0.21 mm: the reach costs about 0.1 mm |
-| Photo station (fitted, not touched) | within 0.66 mm (0.98 at pocket print sd 0.15); its view cone and the ±2.5 mm height need far less |
-| First calibration, MVP (three columns) | about **12 minutes**, about **360 touches**, unattended, pockets empty (twin, without the agreement re-reads: 11 to 13 min, 322 to 347) |
-| One bin again | 75 touches, about 3 minutes |
+| Worst pocket of 35 after a first calibration | median **0.24 mm**, 95th percentile 0.31, worst of 200 0.35 (twin's job: 0.23, 0.30, 0.34); against ±0.75 mm (ICD-01 section 4) and the 0.5 mm bar |
+| The same along each axis, 95th percentile | X 0.23 mm, **Y 0.30 mm** (Y rests on one wall a pocket) |
+| Z: a level's travel height against its true highest wall top | 95th percentile 0.07 mm, worst 0.10 where that top is inside `SET_LEVEL_OFFSET`'s −2.0 to +0.9. **57 of 400 levels** stand higher than +0.9 at the assumed level ±0.8 and bin sd 0.3, and no calibration can take that up: the lip then clears the highest top by as little as 2.8 mm, not 3.5. A floor reads to one touch's noise on the flat, TH-H2 |
+| Photo station (fitted from two scratch pockets, not touched) | within **0.75 mm** (twin's job 0.77); 1.0 at touch sd 0.060, **1.39 at pocket print sd 0.15**. Its view cone and the ±2.5 mm height need far less (row j); the 1.0 mm `test_calibration.py` holds it to is `[assumed]` |
+| First calibration, MVP (three columns) | about **14 minutes**, about **350 touches**, unattended, pockets empty (twin's job: 12.5 min, 321). Two columns about 9 min, four about 18.5 (T-0226) |
+| One bin again | about **62 touches, 2.3 minutes** after the service has homed (`calibration_sim.py --one-bin`) |
 
-**The 0.5 mm holds** (worst of 200 builds, one unknown pushed at a time) while: touch repeatability **on a slope**
-is 0.050 mm sd or better (0.46 mm; 0.53 at 0.070, 0.87 at 0.100); the bellows' give differs between walls by
-±0.6 mm or less (0.45; 0.56 at ±1.2); each pocket's own print error is under about 0.1 mm sd (0.56 at 0.15); print
-scale stays within ±0.2 % (TH-C1; 0.50 at ±0.5 %). Lip radius 4.0 to 6.5 mm, slope angle sd 5° and a sagging shelf
-(wall tops sd 0.8) leave it under 0.43 `[derived from assumed: calibration_sim.py, T-0210]`. Past those it fails
-softly: the 95th percentile stays under 0.5 in every case swept, and step 5 stops on most bad builds.
+**Where the 0.5 mm holds** (worst of 200 walls, one unknown pushed at a time, the rest as above; both jobs):
 
-**`SET_POCKET_OFFSET`'s ±3.0 mm stays** (T-0210). With the assumed placement (shift ±2.5 mm, turn ±0.3°, print
-scale ±0.2 %) no true offset passed it in 200 builds; at turn ±0.5° 14 of 200 did and at ±1° 127, and trays seated
-±0.7 (TH-Y1) take the twin to 3 of 50; each such job stops and names the pocket, correctly. So the placement the
-calibration needs is **shift within ±2.5 mm and turn within ±0.3° a bin** `[derived from assumed]`; a bin outside it
-is reseated. Raising the limit to 4.0 would move `x_over` with it (653 at three columns, 1 mm short of the striker
-the wall-end lever meets at 654) and leave an offset that large unexplained. The station's two-point fit can also pass
-±3.0 when its true offset does not (none in 200 builds at the assumed values; a few in 200 at touch sd 0.100): the
-job stops naming the station, and a second run usually passes.
+| Unknown | Holds at (worst mm) | Fails at (walls of 200 over 0.5; worst mm) |
+| --- | --- | --- |
+| Touch repeatability **on a slope**, sd | **0.060** (0.497; twin's job 0.438) | 0.070: 4 (0.553); the twin's job holds there at 200 (0.490) and fails at 0.080 (`test_calibration.py` `LIMITS`, 48 walls) |
+| Bellows give, unequal between walls | **±0.6** (0.446; 0.476) | ±0.9: 3 (0.517; twin's job 2, 0.535). `LIMITS` pins ±0.9 as holding on 48 walls |
+| Each pocket's own print error, sd | 0.05, the assumed (0.35) | 0.15: 5 (0.528; twin's 2, 0.502) |
+| Print scale | ±0.2 % (0.35) | ±0.5 %: 1 (0.505; twin's 2, 0.542) |
+| Bellows give 0 to 0.6, lip radius 4.0 to 6.5, the drawn cup's 5.2, slope angle sd 5°, sagging shelf (wall tops sd 0.8), bin shift ±2.0, trays ±0.7 | all hold (worst 0.49, give 0 to 0.6 in the twin's job) | — |
+
+So **TH-H5's 0.050 mm is the line** (lanes/qa/thresholds.md; 0.44 worst at 0.050), and its band to 0.070 passes only
+on a re-run at the measured values: `python3 lanes/fw/calibration_sim.py --touch-sd <sd> --give-diff <give>` (200
+walls; exit 0 when no pocket is over the bar). Past the limits it fails softly: the 95th percentile stays under 0.5 in
+every case swept, and step 5 stops on most bad builds.
+
+**`SET_POCKET_OFFSET`'s ±3.0 mm stays** (T-0210). With the assumed placement no true offset passed it in 200 builds; at
+turn ±0.5° the job stops on 10 walls of 200, at ±1° on 112, at shift ±3.5 mm on 188, and with trays seated ±0.7
+(TH-Y1) on 13; each such stop names a pocket, correctly. So the placement the calibration needs is **shift within
+±2.5 mm and turn within ±0.3° a bin** `[derived from assumed]`; a bin outside it is reseated. Raising the limit to 4.0
+would move `x_over` with it (653 at three columns, 1 mm short of the striker the wall-end lever meets at 654) and leave
+an offset that large unexplained.
+
+**The joints and the four-column wall** (T-0177, T-0216) `[computed from assumed: test_calibration.py]`. The offsets
+add up along the wall: the last pocket sits behind every joint the pinion has crossed. On a wall otherwise as drawn,
+every joint the same way, **a four-column wall first stops at joints of 0.75 mm** (4 × 0.75 = the ±3.0 limit); ADR-0027's
+tolerance is 0.45 (1.8 mm at four columns). On walls built at the assumed errors with every joint at ±0.45 the job stops
+on **18 of 24 at four columns** (12 and 10 of 24 at three, 8 and 4 at two), each stop naming a pocket truly past the
+limit; where it finishes, the worst pocket is 0.36 mm. **This is a limit of the MVP's four-column growth, not of the
+method.** What would lift it, cheapest first: (1) B-006's measured joints, if they come in well under 0.45 (at ±0.15 the
+four-column wall stops on 3 of 24 and 2 of 24); (2) taking each rack's joint into the firmware's frame (a per-rack X
+offset, so `SET_POCKET_OFFSET` carries only the bin's own error), proposed in finding T-0260; (3) a wider
+`max_offset`, which moves `x_over` and the striker with it (above). **The MVP's three columns are limited by it
+too, less often**: 12 and 10 of 24 stop with every joint at ±0.45 (above), so the first of these that the bench
+allows is wanted for the MVP as well.
 
 **What the head must allow** `[derived from assumed]`: during step 4 the lip sits up to 4.33 mm below the wall
 top while the rest of the slope and the land reach 4.6 mm past the lip. So at the moment the switch trips, **nothing on
@@ -366,11 +431,11 @@ T-0169's of 2026-12-09]`.
 
 | Check | CI job (workflow) | Runs when | What it holds | Count, and the command that gives it |
 | --- | --- | --- | --- | --- |
-| Real Klipper loads the config and runs every command once | `batch mode, no Docker` (`sim-klipper`) | a change under `simulation/klipper/` | `simulation/klipper/run.sh`: Klipper v0.14.0 in batch mode runs `smoke.gcode` and reports exactly the refusals listed in `refuse.gcode`. Batch mode has no switches: it proves the commands are accepted, not where the head goes | **29 refusals of 9 kinds** (re-read 2026-12-13; `MEASURE_WALL` in batch mode, where no switch ever closes: `E_WALL_COUNT no trip`; then a third-column pocket on the unmeasured wall: `E_UNKNOWN_POCKET beyond the starter`, T-0223): the sum of the `; expect:` lines in `refuse.gcode` (`grep '^; expect:' simulation/klipper/refuse.gcode`); `run.sh` fails unless exactly that many are logged |
+| Real Klipper loads the config and runs every command once | `batch mode, no Docker` (`sim-klipper`) | a change to **this file** or ICD-02, under `simulation/klipper/`, `cad/parts/` or `cad/bought/`, or to the twin's `params.py`, `movetime.py`, `twin.py` or `as_built.py`, among others: the workflow's `paths` list is the whole of it (T-0260; it read "under `simulation/klipper/`" only) | `simulation/klipper/run.sh`: Klipper v0.14.0 in batch mode runs `smoke.gcode` and reports exactly the refusals listed in `refuse.gcode`. Batch mode has no switches: it proves the commands are accepted, not where the head goes | **29 refusals of 9 kinds** (re-read 2026-12-13; `MEASURE_WALL` in batch mode, where no switch ever closes: `E_WALL_COUNT no trip`; then a third-column pocket on the unmeasured wall: `E_UNKNOWN_POCKET beyond the starter`, T-0223): the sum of the `; expect:` lines in `refuse.gcode` (`grep '^; expect:' simulation/klipper/refuse.gcode`); `run.sh` fails unless exactly that many are logged |
 | The macros on a model of the machine | same job (`run.sh` step 3) | same | `simulation/klipper/test_macros.py` checks section 4 on every move: `HOME` from 2,000 random power cuts, 300 runs of 120 random commands (36,000) with cards lodged in random mouths, every pocket's position, the limits and probe settings against `simulation/twin/params.py`; since T-0137 a cup meeting anything faster than 20 mm/s, or a plain move into anything, is a crash; since T-0122 a track or level move with the pump on and the cup forward of Y 10.75 is a crash | **60 checks** (T-0249; 53 at T-0201, 52 at T-0223, 50 at T-0210, 46 at T-0169): `python3 simulation/klipper/test_macros.py` prints `59 checks passed against the model, 1 skipped` without `build123d` (60 with it); since T-0169 the model has the end cap's striker and the cover loop, and a cart pushed more than 1.0 mm past the striker is a crash (needs `jinja2`); the skipped one, the held-card limit against the CAD, needs `build123d` and runs in its own step of the same job with `CC_REQUIRE_CAD=1` (T-0109); under `pytest` it reports itself skipped |
 | Klipper's messages in section 3 still exist | same job (`run.sh` step 4) | same | `simulation/klipper/facts.sh` fails if a message quoted in section 3, or a probe parameter `TOUCH` relies on, is no longer in the pinned Klipper source | **10 messages and 3 source lines** (13 `present:` lines, re-read 2026-12-13): the two lists at the end of `facts.sh`, one `present:` line each in the job log |
-| The twin speaks this interface | `sim twin` (`sim-twin`) | a change to **this file**, ICD-05, `machine.cfg` or `simulation/twin/` | `simulation/twin/test_icd.py` reads section 1's command names and section 3's error names **from this file's text**; `test_movetime.py` reads section 5's limits and the 300 ms release wait | **798 tests: 796 pass, 2 skipped** (546 at T-0169) — `python3 -m pytest simulation/twin -q`. The twin models the bound, `EXPECT` and the two-step touch (T-0140, T-0137): a touch from travel height is charged as `movetime.touch_travel_s`, and a lodged card is met by the finding probe and read |
-| The service's pick-and-place logic against the twin | `service` (`service`) | a change under `software/service/` or `simulation/twin/`, or to ICD-05 | sequencing, retries and the vacuum check in `software/service/` | **205 tests** (138 at T-0169) — `python3 -m pytest software/service -q`. `software/service/test_icd03.py` fails if a command the service sends, or an error name it recognises, leaves sections 1 and 3 (T-0092, T-0105) |
+| The twin speaks this interface | `sim twin` (`sim-twin`) | a change to **this file**, ICD-01, ICD-05, ADR-0027, `machine.cfg` or `simulation/twin/`, among others (the workflow's `paths`) | `simulation/twin/test_icd.py` reads section 1's command names and section 3's error names **from this file's text**; `test_movetime.py` reads section 5's limits and the 300 ms release wait | **798 tests: 796 pass, 2 skipped** (546 at T-0169) — `python3 -m pytest simulation/twin -q`. The twin models the bound, `EXPECT` and the two-step touch (T-0140, T-0137): a touch from travel height is charged as `movetime.touch_travel_s`, and a lodged card is met by the finding probe and read |
+| The service's pick-and-place logic against the twin | `service` (`service`) | a change under `software/service/`, `software/app/` or `simulation/twin/`, or to **this file**, ICD-04, ICD-05 or `machine.cfg`, among others (the workflow's `paths`) | sequencing, retries and the vacuum check in `software/service/` | **205 tests** (138 at T-0169) — `python3 -m pytest software/service -q`. `software/service/test_icd03.py` fails if a command the service sends, or an error name it recognises, leaves sections 1 and 3 (T-0092, T-0105) |
 
 The twin implements **all fourteen commands** and raises eight of the nine `E_` names of section 3 (a) (`E_WALL_COUNT` from `measure_wall` since T-0169, and the cover loop,
 `open_cover` and `close_cover`, raising `E_COVER_OPEN` since T-0229); `E_REACH_LIMIT` no twin command can produce, so
@@ -380,10 +445,13 @@ Because `sim twin` re-runs on every change to this file and reads its tables, re
 turns that check red until the twin follows: drift between this file and the twin cannot pass silently. Drift
 between this file and the **service** is caught for names only, by `software/service/test_icd03.py`.
 
-- `lanes/fw/calibration_sim.py` (not in CI): the section 6 (b) method, reachable walls only, on 200 simulated builds
-  per case (and T-0098's four-wall method for comparison), with the clock of `simulation/twin/movetime.py`;
-  `python3 lanes/fw/calibration_sim.py --quick` runs 40. `simulation/twin/calibrate.py` runs it through the twin's
-  commands and `test_calibration.py` (`sim twin`) holds 0.5 mm (T-0131).
+- Section 6 (b)'s calibration (T-0260): `test_calibration.py` (`sim twin`) runs the twin's reference job
+  (`simulation/twin/calibrate.py`) on 48 built walls a case and holds 0.5 mm and the limits it pins;
+  `software/service/test_pickplace.py` (`service`) runs the service's job; `sim e2e` replays the reference job's
+  commands through real Klipper. `lanes/fw/calibration_sim.py` (not in CI; standard library) runs either job on 200
+  walls a case and gives section 6 (b)'s tables; `--compare` fails if the two jobs disagree by more than 0.06 mm.
+  Until T-0260 it was fw's own model of the method; that model is retired (its last version: `git show
+  1dea2804:lanes/fw/calibration_sim.py`).
 - Calibration's commands (T-0210): `test_macros.py` checks that every travel command may follow a `CAL_TOUCH` and
   `TOUCH` may not, that `CAL_TOUCH` refuses the camera bay, that `SET_LEVEL_OFFSET` leaves a head after `TRAY_RELEASE`
   where it is (then `E_HEAD_DOWN` until `LIFT`), and that the idle timeout judges "up" by the level's offset: the same
@@ -414,6 +482,25 @@ between this file and the **service** is caught for names only, by `software/ser
 
 ## Change log
 
+- 2026-12-13, T-0263 (`fw`): **one threshold in `_GOTO`** (section 4): 1e-6 mm decides both the travel rule's "the
+  track moves" and the overshoot's "left of the cart" (they were 0.001 and 1e-6: a target 1e-6 to 0.001 mm to the left
+  with a card held was passed by 1 mm with the reach out; `PARK` uses the same 1e-6). **`_CC.cols` removed** (section 1,
+  "The measured wall"; section 4): no macro read it, and `replay.py` no longer rewrites the config per width. No command,
+  refusal or limit changed.
+- 2026-12-13, T-0260 (`fw`): **section 6 (b) is the job that runs**: the service's (`software/service/calibration.py`),
+  command by command, with the twin's reference job's three differences named ("The two runners"). New in the text:
+  the second pocket of a column read from its left-hand wall, the joint's step in the bin's fit, `MEASURE_WALL` before
+  any touch (T-0216); out-of-reach touches are sent and refused, not skipped. The figures are re-run on 200 walls a
+  case with both jobs (`lanes/fw/calibration_sim.py`, now a runner; fw's own model is retired). **The bar's limits at
+  200 walls are lower than the 48-wall pins**: touch sd 0.060 and unequal give ±0.6 hold, 0.070 and ±0.9 do not on
+  every wall (TH-H5's 0.050 line stands). Setting the levels before the floors, which this section had claimed keeps
+  low floors inside the bound, makes "No trigger" four times as common on a sagging shelf (531 against 131 in 200
+  walls): stated, and proposed back to `app`. The photo station is within 0.75 mm, not 0.66. The four-column wall's
+  stop at joints of 0.75 mm is stated as a limit, with what would lift it. Row d's and row e's "(proposed)" are gone
+  (T-0226 built both). Section 4: `Z_STOP` read only by `G28 Z`, `homing_retract_dist` ≥ 1.05 mm, and `HOME` begun
+  with the switch pressed (T-0255); `MEASURE_WALL` stops within the leaf's 0.74 mm. Verification: the "Runs when" of
+  `sim-klipper`, `sim twin` and `service` now match their workflows. **Not marked ready for the G2 freeze** (finding
+  T-0260).
 - 2026-12-13, T-0249 (`fw`): **`HOME`'s first-approach ceiling 12 mm/s** (sections 4 and 5; was 18): `home_overtravel.py`
   now takes the relief under a bin above from mech's `RELIEF_BIN` (0.37 mm, T-0198; fw had assumed 0.3) and the homing
   speeds from `machine.cfg`, and gives 12.56 mm/s, rounded down; the band keeps 0.13 mm at the worst corner `[derived
