@@ -467,7 +467,7 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   exact card left and settles a `name_only` card as the wrong printing. So in a re-verify the card-by-card match above
   only places each card for the moment and settles nothing. At the floor every reading that took a card from the
   pocket or from the missing cards is matched again, in one minimum-cost assignment, against the pocket's cards when
-  the job began and the missing cards the job took. The cost of a reading being a card is, in this order: an `exact`
+  the job began and every missing card a reading could be (T-0291). The cost of a reading being a card is, in this order: an `exact`
   reading on a card not `exact` as its printing (the second pass above); a missing card rather than one of the
   pocket's; the stack's order (the squared distance between the card's place from the top when the job began and the
   reading's: the camera reads top first, so a stray or a lost card shifts the places without reordering them); the

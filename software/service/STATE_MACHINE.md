@@ -358,8 +358,10 @@ re-verify `_log_found` only places each card for the moment (step 2 above), keep
 settles nothing; at the floor `_rematch` matches the readings again, all at once:
 
 1. **Who takes part.** Every reading that took a card from this pocket or from the missing cards, against the
-   pocket's cards when the job began plus the missing cards the job took. A reading that took a card from another
-   suspect pocket, or made a new card, keeps it.
+   pocket's cards when the job began plus every missing card a reading could be (T-0291: before, only the missing
+   cards the job took, so a lost `name_only` card whose lost partner was not read had no rival and was settled; seed
+   37 of the physical soak at 100 %, `test_a_lost_name_only_card_is_not_settled_because_its_lost_partner_was_not_read`).
+   A reading that took a card from another suspect pocket, or made a new card, keeps it.
 2. **One minimum-cost assignment** (`pickplace.assign`, the Hungarian method, standard library only; a pocket holds
    at most 100 cards). A reading and a card must share a printing. The cost is lexicographic: an `exact` reading on a
    card not `exact` as its printing (T-0241's second pass); then a missing card rather than one of the pocket's (the
