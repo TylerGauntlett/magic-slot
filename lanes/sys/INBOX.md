@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0149: ICD-04's fault attention kind needs the cause, now including `link_lost` (T-0150 amended) → see `lanes/app/findings/T-0149.md`
 - from T-0155: ADR-0002, ADR-0003 and ADR-0018 need pointer notes (T-0173); four columns is the cap for one starter, 4,100 cards full (R6) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0062: RK-13's figure for `docs/risks.md` (T-0097) → see `lanes/app/findings/T-0062.md`
 - from T-0157 and T-0043: name `sim camera` and `fw-board` among the required checks; not the arm64 check until its filters are widened (T-0173) → see `lanes/sim/findings/T-0157.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from four reviews: workers use `[measured: this run]`, `[verified: same sheet, …]`, `[derived: …]`, `[verified: register S-077]` without a date; decide which tags are allowed and have release checks hold them (proposed, with the evidence-tag line already here) → see `sync/runs/R-20261213-0914-synth.md`
 - from T-0257: P-027 to P-031 are not in ADR-0012 (proposed, already listed); `[decided: …]` is used as an evidence tag in the guide (T-0292 decides or proposes it); the architecture's depth leaves out the screen frame (**T-0200**, amended) → see `lanes/docs/findings/T-0257.md`
 - from T-0258, T-0260, T-0280: ICD-06 section 5 (T-0294), ICD-03 section 6 (T-0293) and ICD-05 3.3 / 3.4 (T-0291) each changed and each has a follow-up before the freeze; ICD-05's `rematch` is a ninth correction reason → see `sync/runs/R-20261213-1623-synth.md`
+- from T-0261: T-0154 row 6 can close, and so can row 3. → see `lanes/app/findings/T-0261.md`
