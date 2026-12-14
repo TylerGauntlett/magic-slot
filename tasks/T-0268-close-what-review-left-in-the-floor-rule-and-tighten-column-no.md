@@ -3,13 +3,13 @@ id: T-0268
 title: Stop the kept floor's reference creeping, tighten pocket.column_no, and tag ICD-05 3.11's figures
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0268.md]
-claimed_by:
+claimed_by: R-20261214-1546-worker-T-0268
 ---
 
 ## Goal
