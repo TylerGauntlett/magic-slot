@@ -311,6 +311,42 @@ TAB_FIT, TAB_T, TAB_DOWN = 0.2, 3.0, 6.0   # mm the tab's play at the slot's inn
 COVER_X = (FRAME_HALF + COVER_SEAM, W - FRAME_HALF - COVER_SEAM)   # 10.2 to 205.8: a lid or back cover between two frames
 FIRST_X0 = {"lid": 0.0, "back": COVER_SEAM}   # the starter's first column has no frame at the tower: its covers start here
 
+# The Z home line and the lift's stop in the tower (ADR-0020, ADR-0016 Amendment 4 D4, T-0198, T-0228; drawn by T-0253).
+# The lift's home switch rides on the beam root with its lever's tip A at Y_bin 179.85; at travel height the lever rides,
+# pressed, whatever is above it (the next level's bin floors, or the lids, frames and the tower lid at the top). Every
+# x-facing underside edge across the strip it rides (Y_bin 178.8 to 181) is led in at 45 degrees: 1.0 mm where the lever
+# comes from a neighbouring lid or strut, 4.7 mm (its free rise and the ceiling's worst) under the bins' floors, where it
+# comes out of an open gap wider than 2 mm (the well, position 7's floorless pocket, and the seams those lead-ins make).
+# `_zhome_line.py` walks the lever along the line and holds all of it. In the well, at the top, the lever meets the stop:
+# a tab under the tower lid at the end of an arm screwed to the tower socket's web on two vertical slots, so it comes
+# down 1.5 mm from the ceiling plane and no higher, set at assembly against column 0.
+_ZS = _rack.S                 # lanes/mech/section_check.py (its constants only)
+ZH_Y = (_ZS.ZH_LINE[0] - 0.5, _ZS.ZH_LINE[1] + 0.5)   # 178.3 to 181.5: a lead-in runs 0.5 mm past the strip each side [assumed design value]
+ZH_LEAD = _ZS.ZH_LEAD         # 1.0 mm [assumed design value, T-0228]: more than the 0.82 two neighbouring ceilings can differ
+ZH_FREE = _ZS.SW_FP - _ZS.OP_ZH_MIN - 1.0   # 3.1 mm the free lever's rise over the ceiling plane (FP max. 10 [verified])
+ZH_GAP_MAX = _ZS.ZH_GAP_MAX   # 2.0 mm the widest gap the 3 mm lever spans
+ZH_STACK = max(sum(v for _, v, _ in t) for t in _ZS.ZH_RIDE.values())   # 1.55 mm the most the ceiling comes nearer the lever
+                              # than drawn, at travel height (lift, set-up, roll and the ceiling's own terms) [derived from assumed]
+ZH_FAR = math.ceil((ZH_FREE + ZH_STACK) * 10 - 1e-6) / 10   # 4.7 mm: the lead-in where the lever comes out of an open gap wider
+                              # than ZH_GAP_MAX. T-0228 asked 3.1, the free rise over the plane as drawn; a ceiling 1.55 nearer
+                              # than drawn would leave a face that high (T-0253 judgment call)
+HS_DOWN = _ZS.HS_SLOT         # 1.5 mm the stop's down-adjustment (T-0198), and the tab's lead-in (HS_STOP_LEAD)
+HS_RECESS = 2.0               # mm the recess in the tower lid's underside the stop lies in (ADR-0016 Amendment 4 D4)
+HS_PLATE_T = 1.6              # mm the stop's plate: 0.4 under the recess's roof at its highest, so the slots, not the lid, stop it
+HS_CLR = 0.5                  # mm round the plate in the recess, in plan [assumed]; under ZH_GAP_MAX at the tab's sides
+HS_TAB = (_ZS.HS_STOP_X, (_ZS.HS_STOP_Y[0], 186.0))  # x -61.7 to -54.9: the tab the lever meets, from y 178.8 (1 mm in front of A)
+HS_STEM = ((-75.0, _ZS.HS_STOP_X[1]), (186.0, 213.0))   # wider behind the line, over the band's root (whose top is 1.9 under it)
+HS_BAR = ((-105.0, _ZS.HS_STOP_X[1]), (205.0, 213.0))   # across to the leg, in front of the socket
+HS_LEG = ((-105.0, -79.0), (210.0, 213.0), 186.0)       # x, y, bottom z: the leg hangs down the pad's face, clear of the
+                              # beam root (x from -69.5) and the lift wheels (z up to 173) [derived: retriever_envelope.py]
+HS_PAD = (213.0, 217.0, 182.0, 186.0)   # y0, y1 (the socket web's front face), z at the web and at the front: a 45 degree underside
+HS_SCREW_X, HS_SCREW_Z = (-99.0, -85.0), 190.0   # two M3 x 8 [assumed] from the front, tapped into 2.5 mm pilot holes through
+HS_SCREW_D, HS_PILOT_D = 3.0, 2.5               # pad and web; the tip stops at y 218, 1 mm short of the rail's front face
+HS_SLOT_W = 3.4               # mm the leg's slots across [assumed clearance for M3]
+HS_SLOT_C = (HS_SCREW_Z + (HS_SLOT_W - HS_SCREW_D) / 2, HS_SCREW_Z + (HS_SLOT_W - HS_SCREW_D) / 2 + HS_DOWN - (HS_SLOT_W - HS_SCREW_D))
+                              # 190.2 to 191.3: the slot's end centres with the stop at its highest. There the screws bear on the
+                              # slots' lower ends; 1.5 mm lower, on their upper ends
+
 
 # --- small helpers --------------------------------------------------------------------------------------------
 def box(x0, x1, y0, y1, z0, z1):
@@ -326,6 +362,15 @@ def _ccw(points):
 def prism_y(points_xz, y0, y1):
     """A profile drawn in x and z, pushed from y1 back to y0."""
     return extrude(Plane.XZ.offset(-y1) * Polygon(*_ccw(list(points_xz)), align=None), y1 - y0)
+
+
+def lead_in(x_edge, side, z, depth, y=None):
+    """What to cut for a 45 degree lead-in `depth` high on an x-facing underside edge (T-0253): the edge at x_edge, the
+    material on `side` of it (+1: at x > x_edge), its underside at z; along the Z home line (ZH_Y) unless `y` is given."""
+    e = 0.01
+    pts = [(x_edge - side * e, z - e), (x_edge + side * (depth + e), z - e), (x_edge - side * e, z + depth + e)]
+    y0, y1 = y if y is not None else ZH_Y
+    return prism_y(pts, y0, y1)
 
 
 def prism_x(points_yz, x0, x1):
@@ -601,8 +646,10 @@ def _land_web(x):
                    x - LAND_WEB_T / 2, x + LAND_WEB_T / 2)
 
 
-def build_shell(io=False):
-    """One bin: the 3 x 2 pocket block, front wall and lintel; open above the pocket walls behind it. `io` gives the input/output bin."""
+def build_shell(io=False, lead_ins=True):
+    """One bin: the 3 x 2 pocket block, front wall and lintel; open above the pocket walls behind it. `io` gives the input/output bin.
+    `lead_ins=False` leaves out the Z home line's lead-ins under the floor: for bin00, which stands on its base, never over the
+    lever, and whose bay 1 floor must stay whole behind y 128 (T-0269)."""
     body = box(0, W, -SHELL, D, 0, WALL_H)
     body += box(0, W, -SHELL, 0, WALL_H, H)                                  # front wall
     body += _lintel(io)
@@ -635,7 +682,23 @@ def build_shell(io=False):
         body -= c
     for x in (SLOT_X, (W - SLOT_X[1], W - SLOT_X[0])):                       # the joint frames' hooks (T-0251)
         body -= box(*x, *SLOT_Y, H - LINTEL_TOP - 0.01, H + 0.01)
+    for cut in (zh_lead_ins_bin(station) if lead_ins else []):              # the Z home line under its floor (T-0253)
+        body -= cut
     return body
+
+
+def zh_lead_ins_bin(station=None):
+    """The Z home lever's lead-ins under a bin's floor (T-0228, T-0253): both edges ZH_FAR, 4.7 mm. The free lever comes to
+    the first column's left edge out of the open well, and every bin is the same print; and a seam between two bins must
+    be led in alike on both sides, or the lever, risen into the deeper side, meets the shallower one's face. In the
+    input/output bin, both edges of position 7's floorless pocket too (a 65 mm gap the lever rises into). Each stays in
+    the land beside its pocket and leaves the pocket's floor at least 1.85 mm."""
+    cuts = [lead_in(0.0, 1, 0.0, ZH_FAR), lead_in(W, -1, 0.0, ZH_FAR)]
+    if station is not None:
+        cx = POCKET_X[station[0]]
+        ox = _station().OPEN_X
+        cuts += [lead_in(cx - ox, -1, 0.0, ZH_FAR), lead_in(cx + ox, 1, 0.0, ZH_FAR)]
+    return cuts
 
 
 def build_tray(cx=0.0, slide=0.0):
@@ -827,6 +890,8 @@ def build_frame():
         f += _tab(side)
     for part in frame_rib():
         f += part
+    for side in (-1, 1):                                                     # the Z home line under the strut (T-0253)
+        f -= lead_in(side * FRAME_HALF, -side, 0.0, ZH_LEAD)
     return f
 
 
@@ -870,6 +935,10 @@ def build_lid(width=W, end=False, first=False, framed=False):
     for xa in (([] if framed else [width / 2 - 10]) if end else [x - 10 for x in SADDLE_X]):   # no rail under the cap (T-0252)
         for part in _rail_seat(xa, xa + 20, GUIDE_Y, 0, up=-1, snap=False):   # steadies the rail; the socket and frames carry it
             lid += part
+    for x, side in ([(x1, -1)] if end else [(x0, 1), (x1, -1)]):         # the Z home line: every edge it crosses (T-0253)
+        lid -= lead_in(x, side, 0.0, ZH_LEAD)
+    if end and not framed:                                                  # the tower lid: the recess the stop lies in
+        lid -= Pos(TOWER, 0, 0) * stop_recess()
     if end:
         for y in END_MAG[1]:
             lid -= _seat("z", END_MAG[0], y, 0, +1)
@@ -878,6 +947,94 @@ def build_lid(width=W, end=False, first=False, framed=False):
         for x in LID_MAG_X:
             lid -= _seat("z", x, GUIDE_Y, 0, +1)
     return lid
+
+
+def _stop_plate_boxes(grow=0.0, z0=None, z1=None):
+    z0 = NZ * H if z0 is None else z0
+    z1 = NZ * H + HS_PLATE_T if z1 is None else z1
+    return [box(xa - grow, xb + grow, ya - grow, yb + grow, z0, z1) for (xa, xb), (ya, yb) in (HS_TAB, HS_STEM, HS_BAR)]
+
+
+def build_tower_stop():
+    """The lift's stop in the tower (ADR-0016 Amendment 4 D4, T-0198, T-0228; drawn by T-0253), where it sits at its highest,
+    in the bin frame: a plate HS_PLATE_T thick whose underside is the ceiling plane (z 200), lying in the tower lid's recess;
+    its tab over the Z home switch, x -61.7 to -54.9 from y 178.8, both x-facing underside edges led in HS_DOWN at 45 degrees;
+    a leg down the front of the pad on the tower socket's web, with two vertical slots. Two M3 screws through the slots
+    into the pad hold it: at its highest they bear on the slots' lower ends (it cannot rise above the plane), and it can be
+    lowered HS_DOWN onto the feeler at set-up. Prints plate-top down: the leg stands up, the lead-ins face up."""
+    s = None
+    for b in _stop_plate_boxes():
+        s = b if s is None else s + b
+    (lx0, lx1), (ly0, ly1), lz0 = HS_LEG
+    s += box(lx0, lx1, ly0, ly1, lz0, NZ * H + HS_PLATE_T)
+    for x in HS_SCREW_X:
+        s -= stop_slot(x)
+    (tx0, tx1), (ty0, ty1) = HS_TAB
+    for x, side in ((tx0, 1), (tx1, -1)):
+        s -= lead_in(x, side, NZ * H, HS_DOWN, y=(ty0 - 0.5, ty1))
+    return s
+
+
+def stop_slot(x):
+    """One of the leg's two slots, through the leg along y: HS_SLOT_W across, end centres HS_SLOT_C (stop at its highest)."""
+    (_, _), (ly0, ly1), _ = HS_LEG
+    r, (c0, c1) = HS_SLOT_W / 2, HS_SLOT_C
+    return box(x - r, x + r, ly0 - 0.01, ly1 + 0.01, c0, c1) + _cyl_y(x, c0, ly0 - 0.01, ly1 + 0.01, r) + \
+        _cyl_y(x, c1, ly0 - 0.01, ly1 + 0.01, r)
+
+
+def stop_screws():
+    """The two M3 shanks where they sit (bin frame), from the leg's front face to their tips: for the travel check."""
+    (_, _), (ly0, _), _ = HS_LEG
+    out = None
+    for x in HS_SCREW_X:
+        c = _cyl_y(x, HS_SCREW_Z, ly0, ly0 + 8.0, HS_SCREW_D / 2)
+        out = c if out is None else out + c
+    return out
+
+
+def stop_recess():
+    """What the tower lid loses for the stop, in the bin frame with the lid's underside at z 0: the plate's outline grown
+    HS_CLR, HS_RECESS deep, and the recess's two x-facing edges across the Z home line led in ZH_LEAD."""
+    r = None
+    for b in _stop_plate_boxes(HS_CLR, -0.01, HS_RECESS):
+        r = b if r is None else r + b
+    (tx0, tx1), _ = HS_TAB
+    r += lead_in(tx0 - HS_CLR, -1, 0.0, ZH_LEAD) + lead_in(tx1 + HS_CLR, 1, 0.0, ZH_LEAD)
+    return r
+
+
+def stop_pad():
+    """The pad on the front of the tower socket's web the stop's leg is screwed to (tower frame: outer wall at x = 0, the
+    top segment's underside at z = 0), less its two pilot holes, which go on through the web. Its underside slopes 45
+    degrees down to the web, so it prints without support."""
+    (lx0, lx1), _, _ = HS_LEG
+    y0, y1, z_web, z_front = HS_PAD
+    lv = (NZ - 1) * H
+    top = H - 2.0                                   # the web's top (_rail_socket)
+    p = prism_x([(y1, z_web - lv), (y1, top), (y0, top), (y0, z_front - lv)], lx0 + TOWER, lx1 + TOWER)
+    holes = None
+    for x in HS_SCREW_X:
+        h = _cyl_y(x + TOWER, HS_SCREW_Z - lv, y0 - 0.01, y1 + SOCKET_WALL + 0.01, HS_PILOT_D / 2)
+        holes = h if holes is None else holes + h
+    return p, holes
+
+
+def stop_travel(step=0.05, reach=0.5):
+    """How far the stop moves in z from where it is drawn before its slots meet the screws: (up, down), found by moving the
+    drawn piece against the drawn screws. Holds the 'no higher than the plane, 1.5 down' of T-0198."""
+    stop, screws = build_tower_stop(), stop_screws()
+
+    def free(dz):
+        return _common(Pos(0, 0, dz) * stop, screws) < 1e-4
+
+    up = 0.0
+    while free(round(up + step, 4)) and up < reach:
+        up = round(up + step, 4)
+    down = 0.0
+    while free(-round(down + step, 4)) and down < HS_DOWN + reach:
+        down = round(down + step, 4)
+    return up, down
 
 
 def _end_boss():
@@ -1272,7 +1429,7 @@ def build_shell_cam():
     camera bosses, the cable's guide rib on the floor top) and by CAM_SLOT, where the cable and the strips' leads go down
     into the base in front of y 128. The cable runs on the floor top to it, never under the floor (T-0269)."""
     x0, x1, y0, y1 = CAM_SLOT
-    b = build_shell()
+    b = build_shell(lead_ins=False)                      # always at level 0, on its base: no Z home line under it (T-0253)
     cx, cy = bay_1()
     adds, cuts = _station().bay_furniture(cx, cy, slot_y=(y0, y1))
     import retriever_envelope as _RE                     # the cart's front: nothing of the cable may be under the floor behind it
@@ -1340,6 +1497,9 @@ def build_end(width, top=False, end="tower", screen=False, framed=False):
         if end == "tower":
             s += _rail_socket(end)                  # the cap's top segment has none since T-0252 (ADR-0027 section 3)
         s += _end_boss()
+    if top and end == "tower":                      # the pad the lift's stop is screwed to (T-0253)
+        pad, holes = stop_pad()
+        s = s + pad - holes
     if screen:
         import screen_frame as SF
         for c in SF.tower_cuts():
@@ -1375,7 +1535,7 @@ def wall_assembly():
             "pane": _pane_in_place(), "clip": build_clip(), "tray": build_tray(), "plug": build_plug(),
             "keeper_top": keeper_in_place("top"), "keeper_back": keeper_in_place("rear"),
             "base_pi": build_base_fit("pi"), "base_board": build_base_fit("board"), "board_tray": build_board_tray(),
-            "bin_cam": build_shell_cam()}
+            "bin_cam": build_shell_cam(), "tower_stop": build_tower_stop()}
     for name, width in (("tower", TOWER), ("cap", CAP)):
         flip = (lambda s, w=width: _mirror(s, w)) if name == "cap" else (lambda s: s)
         made[name] = flip(build_end(width, screen=name == "tower", framed=name == "cap"))
@@ -1415,6 +1575,7 @@ def wall_assembly():
         put(f"{name}_lid", name + "_lid", x0, 0, nz * H)
         for lv in range(nz):
             put(f"{name}{lv}", name + ("_top" if lv == nz - 1 else ""), x0, 0, lv * H)
+    put("tower_stop", "tower_stop", 0, 0, 0)        # drawn at its highest, the tab's underside in the ceiling plane (T-0253)
     return out
 
 
@@ -2213,6 +2374,7 @@ PIECES = {
     "bin_tower": lambda: _on_plate(build_end(TOWER, screen=True)),    # the lower segment: carries the screen's frame (T-0144)
     "bin_tower_top": lambda: _on_plate(build_end(TOWER, top=True, end="tower")),
     "bin_tower_lid": lambda: _lid_down(build_lid(TOWER, end=True)),
+    "bin_tower_stop": lambda: _lid_down(build_tower_stop()),       # the lift's stop (T-0253): plate top down, leg up
     "bin_tower_base": lambda: _on_plate(build_base_fit("tower")),
     "bin_base_pi": lambda: _on_plate(build_base_fit("pi")),         # base1 of T-0089: deck, Pi shelf, sensor, regulator (T-0183)
     "bin_base_board": lambda: _on_plate(build_base_fit("board")),   # base2 of T-0089: deck, tray screws, pump feet, straps

@@ -65,6 +65,7 @@ PRINTED = {
     "plug": ("bin_plug", "bin_plug"),   # closes a seated switch's window in the input/output bin's face (T-0182)
     "lid_first": ("bin_lid_first", "bin_lid_first"), "back_first": ("bin_back_first", "bin_back_first"),   # T-0251
     "frame": ("bin_frame", "bin_frame"),   # the joint frame at every column's right edge (ADR-0027, T-0251)
+    "tower_stop": ("bin_tower_stop", "bin_tower_stop"),   # the lift's stop under the tower lid (ADR-0016 Amendment 4 D4, T-0253)
 }
 MAGNET_BOM = "S-041 (proposed to bom by ADR-0018 and T-0124)"
 NOSE_BOM = "none yet: three M2 x 6 cup-point grub screws, proposed to bom by T-0165 and T-0182"
@@ -72,7 +73,7 @@ NOSE_BOM = "none yet: three M2 x 6 cup-point grub screws, proposed to bom by T-0
 
 def _module(tag, piece):
     """Which module of the machine an instance belongs to: what comes off together when the wall is taken apart."""
-    if piece in ("tower", "tower_top", "tower_lid", "tower_base"):
+    if piece in ("tower", "tower_top", "tower_lid", "tower_base", "tower_stop"):
         return "tower"
     if piece in ("cap", "cap_top", "cap_lid", "cap_base"):
         return "cap"
