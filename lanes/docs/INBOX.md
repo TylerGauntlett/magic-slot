@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0113: the build guide times track and reach and checks TH-V1 (b) and (c) → see `lanes/qa/findings/T-0113.md`
 - from T-0124: keepers go into the rail before it is seated; covers go on last; a lid carries about 2 kg at most → see `lanes/cad/findings/T-0124.md`
 - from T-0076: manual chapters follow the eight screens; prompt wording is a first draft; a kiosk setup step (scale 2, local start page) → see `lanes/app/findings/T-0076.md`
 - from T-0052, T-0142, T-0117: the light strip never goes on a fan output; pins 2, 4, 6 are the screen's; setup chapter 3 can be outlined now and written after the install script (T-0162, waits on T-0158) → see `lanes/fw/findings/T-0117.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0256: the firmware README no longer says "either way"; T-0207's note on a re-run is closed → see `lanes/fw/findings/T-0256.md`
 - from T-0252: `release/guide/ASSEMBLY.md` line 47 and step at line 279 describe the top cap segment "with a socket at the back of its top edge": there is none. → see `lanes/cad/findings/T-0252.md`
 - from T-0261: the user manual's Retrieve page has to say that a pasted decklist brings any printing. → see `lanes/app/findings/T-0261.md`
+- from T-0262: a guide link that leads nowhere now fails `guide-pages` on the pull request, as does a step reference to a step that is not there, raw HTML, or a picture field naming a file that is not rendered without the marker. → see `lanes/demo/findings/T-0262.md`

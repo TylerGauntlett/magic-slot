@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. Photo station is the open-floor position behind the feed pocket, camera in the bin below (ADR-0013 unchanged in principle) → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
 - from ADR-0014 (2026-12-04): judgment call C-01 — size recognition to a **2 GB** Pi 4 (runs on any Pi 4); C-07 — photograph each card **once, at intake**, re-check only suspect pockets (ADR-0013 option D) → see `human/REVIEW.md`
 - from T-0002: T-0017 should report memory use; → see `lanes/sys/findings/T-0002.md`
 - from T-0041: a camera check in transit sees the *lower* card of a pair, so it flags a double whenever the two printings differ and misses it when they match. → see `lanes/sim/findings/T-0041.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0258 (own lane, merged, passed) and T-0256: section 5's wording before the freeze, `bulk_updated_at`, and a test holding it to the install (**T-0294**) → see `lanes/vision/findings/T-0258.md`, `lanes/fw/findings/T-0256.md`
 - from T-0260: the station is found within 0.75 mm, up to 1.39 on the worst built wall `[computed from assumed]` → see `lanes/fw/findings/T-0260.md`
 - from T-0261: 2f keeps the card region `recog` found. → see `lanes/app/findings/T-0261.md`
+- from T-0262: ICD-06 section 5's "No guide archive is published yet" is out of date once fw pins it. → see `lanes/demo/findings/T-0262.md`

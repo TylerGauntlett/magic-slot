@@ -48,3 +48,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0125: assembly and setup steps for the screen; the on-screen Stop is not an emergency stop (T-0115 amended) → see `lanes/sys/findings/T-0125.md`
 - from T-0126: rails drop into sockets (new assembly order); 800 mm rails are sold pre-cut (T-0115 amended) → see `lanes/mech/findings/T-0126.md`
 - from T-0112: new retriever pieces need P- ids when drawn → see `lanes/cad/findings/T-0112.md`
+- from T-0113: the build guide times track and reach and checks TH-V1 (b) and (c) → see `lanes/qa/findings/T-0113.md`
