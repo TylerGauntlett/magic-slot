@@ -676,7 +676,51 @@ of the physical card that catalog card was made for (`record_creation` reads it 
 | *T-0241's code:* 50% | 304.25 | 148.20 | 3.90 | 4.25 | 0.30 | 5.95 | 72.55 | 1.15 | 0.15 | 1.30 |
 | *T-0241's code:* 100% | 304.45 | 296.95 | 4.10 | 4.45 | 0.30 | 5.95 | 71.70 | 3.15 | 0.15 | 1.85 |
 
-- **No settle is wrong on these 20 seeds, at any rate; over seeds 0 to 39 at 50 % one is** (seed 38: 0.03 a run
+**T-0291: 40 seeds, this code against T-0280's.** [measured: T-0291 run R-20261214-1504, `python3
+software/service/soak_report.py physical --seeds 40`, on this branch and on `main` at 46b6d7e; wrong-guess rates
+[assumed]]
+
+| wrong best guess (share of name_only), printings in the wall | cards | name_only readings with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | wrong settles | suspect after | storage pockets wrong by candidates |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0% | 304.18 | 0.00 | 3.90 | 4.17 | 0.35 | 6.55 | 71.60 | 0.00 | 0.57 | 0.10 |
+| 50% | 304.77 | 154.07 | 4.50 | 4.78 | 0.35 | 6.55 | 70.20 | 0.03 | 0.57 | 0.15 |
+| 100% | 304.95 | 309.95 | 4.67 | 4.95 | 0.35 | 6.55 | 69.62 | 0.03 | 0.57 | 0.17 |
+| *T-0280's code:* 0% | 303.62 | 0.00 | 3.23 | 3.62 | 0.35 | 6.00 | 67.22 | 0.00 | 0.17 | 0.12 |
+| *T-0280's code:* 50% | 304.05 | 146.07 | 3.65 | 4.05 | 0.35 | 6.00 | 67.03 | 0.03 | 0.17 | 0.17 |
+| *T-0280's code:* 100% | 304.32 | 294.90 | 3.92 | 4.33 | 0.35 | 6.00 | 66.95 | 0.00 | 0.17 | 0.20 |
+
+- **One wrong settle is left at 50 % and the same one at 100 %, seed 6; it is right by the card at its place.** A
+  re-verify of pocket 13 stopped (a jam) after placing its cards on scratch pocket 8 card by card. There the reading of
+  a physical `p72` card (made into card 181, filed `name_only` with `p73` first) took card 283's row (truly `p73`,
+  filed `p72` first: score 0 against 1), and card 181 later went `missing`. Pocket 8 was doubted (`reverify_stopped`),
+  and its own re-verify read `p72` exact exactly where card 283's row lies, with every card of the pocket read and the
+  ranks agreeing: it settled card 283 as `p72`. The physical card at that place is a `p72`, so the catalog is right
+  about the pocket; what is wrong is which row it is (card 283 was made for the `p73` card, which is elsewhere and whose
+  row, card 181, says `p73` first and is missing). By the judge T-0280 chose (the printing of the card the row was made
+  for) it is wrong; by the printing of the card at the settle's place it is right. On T-0280's code the same row lies
+  in pocket 8 unchecked and unsettled. Closing it needs a stopped job's readings kept, so that the next job matches
+  every card it placed (app, proposed: resume a stopped re-verify onto its own hold).
+- **T-0280's 0.03 at 50 % is seed 38**, the defect of section 6 item 5: a jam on a re-verify's card in flight; gone.
+  Writing the tests found three more ways T-0280's floor settled wrongly, none of them in these 40 seeds on its own
+  code but each reachable: a pair filed rightly and put back swapped, the top card taken by hand, and (seed 37 at 100 %
+  on this branch before the last fix) a lost `name_only` card whose lost partner was not read. Section 6 items 1 and 4.
+- **The price is doubted pockets**: suspect after 0.57 a run against 0.17, each a stopped job's hold with cards on it
+  that the stand-in could not re-verify (every storage pocket holds cards by then; the reserve went to earlier holds).
+  Marked, not silent: before, those cards lay on a trusted scratch pocket in an order nobody checked. The extra
+  re-verifies read about 0.55 more cards `none` a run (6.55 against 6.00), and each is a duplicate and a phantom missing
+  card, and they settle about four more cards a run.
+- **Wrong storage pockets: 0.10 / 0.15 / 0.17 a run (T-0280's code 0.12 / 0.17 / 0.20).** At 0 % they are four
+  pockets in 40 runs: three left suspect because the stand-in found no two empty pockets to re-verify them onto (seeds
+  7, 10, 36), and one trusted with a single wrong card (seed 27) [measured: this run, per-seed traces]. The three more
+  at 100 % (seeds 6, 16, 37) are one mechanism: a `name_only` reading whose wrong best guess is an `exact` card the
+  pocket is believed to hold, when that card is not there (lost, or carried off by a stopped job's card-by-card
+  placement in seed 6). A `name_only` reading may be an `exact` card (the camera can read a catalogued card less
+  well the second time), and the card is in the pocket by the catalog, so it is the cheapest match; the reading's own
+  row stays where it is, often missing. Nothing among the pocket's readings says the `exact` card is gone; the pocket
+  ends trusted with one row of the wrong printing, silent. The two more at 50 % were not traced one by one. Closing
+  it belongs with the proposal of T-0280 to take every reading's own row into the match (a `name_only` reading's row
+  that is missing, rather than an exact card of its wrong guess).
+- *(T-0280, 20 seeds; seed 38 is closed by T-0291 above.)* **No settle is wrong on these 20 seeds, at any rate; over seeds 0 to 39 at 50 % one is** (seed 38: 0.03 a run
   `[reviewer's measurement, review of T-0280, with this file's own counter]`): a re-verify stopped by a jam settles
   its card in flight card by card (section 6 item 5, T-0291). On T-0241's code 1.15 settles a run were wrong at 50 % and 3.15 at
   100 %: silent, since a settled card leaves the review queue. (This section said "nothing is settled wrongly" until
