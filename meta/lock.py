@@ -2,7 +2,9 @@
 """Run lock for magic-slot (ADR-0009, ADR-0010).
 
 Workers: one open `in-progress` pull request per lane, at most `max_workers` in total, and never a
-task already named in an open pull request. Synthesizer: one open `synthesizer` pull request.
+task already named in an open pull request. Synthesizer and reviewer (ADR-0029) share one lock: one open
+`synthesizer` pull request, titled `Synthesizer run …` or `Reviewer run …`. Every command that takes the role
+`synthesizer` also takes `reviewer`.
 A pull request's task is the first T-nnnn in its title; its lane comes from that task's file.
 
   lock.py pick [--lane X] [--model M]  the task this run should take (exit 1 if none); prefers lane X if
@@ -11,7 +13,9 @@ A pull request's task is the first T-nnnn in its title; its lane comes from that
                                  id to use: R-YYYYMMDD-HHMM-worker-T-nnnn, unique because a task is in
                                  at most one open pull request
   lock.py mine <pr> worker       exit 0 if that PR still holds its lane's lock (run before every push)
-  lock.py capacity               what could start now, and what a finishing run should fire next
+  lock.py capacity               what could start now, and what a finishing run should fire next: one or two
+                                 NEXT lines (reviewer or synthesizer, and workers). Run it on a fresh `main`:
+                                 it counts the review notes in sync/reviews/ from the checkout
   lock.py check synthesizer      exit 0 if free, 1 if held; a STALE lock counts as free, and names the
                                  pull request the new run must close before it opens its own
   lock.py mine <pr> synthesizer  exit 0 if that PR holds the synthesizer lock
@@ -119,7 +123,14 @@ def orphan_count(number):
 
 def role_label_of(pr):
     """The lock label a PR would carry: synthesizer PRs are titled 'Synthesizer run …'."""
-    return "synthesizer" if pr["title"].lower().startswith("synthesizer") or "synthesizer" in labels(pr) else "in-progress"
+    title = pr["title"].lower()
+    return ("synthesizer" if title.startswith(("synthesizer", "reviewer")) or "synthesizer" in labels(pr)
+            else "in-progress")
+
+
+def pending_reviews():
+    """Review notes the reviewer wrote and the synthesizer has not folded in yet (ADR-0029)."""
+    return len(list((board.ROOT / "sync" / "reviews").glob("T-*.md")))
 
 
 def open_prs():
@@ -275,17 +286,24 @@ def main():
         print(f"workers running: {len(workers)} of {cap}" + "".join(f"\n  {describe(p, 'in-progress')}" for p in workers))
         live = [p for p in synth if not is_stale(p, "synthesizer")]
         synth_state = "held" if live else ("STALE" if synth else "free")
-        print(f"awaiting review: {len(review)} (cap {LIMITS['review_cap']}); synthesizer lock: {synth_state}"
+        notes = pending_reviews()
+        print(f"awaiting review: {len(review)} (cap {LIMITS['review_cap']}); review notes for the synthesizer: "
+              f"{notes}; synthesizer/reviewer lock: {synth_state}"
               + "".join(f"\n  {describe(p, 'synthesizer')}" for p in synth))
         if not LIMITS["chain"]:
             print("NEXT: nothing (chaining is off in meta/limits.json)")
-        elif len(review) >= LIMITS["review_cap"] or (review and not cands and not workers):
-            print("NEXT: nothing (synthesizer already running)" if live else "NEXT: fire synthesizer")
-        elif cands:
-            print("NEXT: fire worker for lanes: " + ", ".join(
+            return 0
+        nexts = []
+        # Review first: each reviewer run merges at most `park_after_merges` pull requests and chains the next.
+        if review and not live:
+            nexts.append("NEXT: fire reviewer")
+        elif not review and notes and not live and (
+                notes >= LIMITS.get("synth_after_reviews", 4) or (not cands and not workers)):
+            nexts.append("NEXT: fire synthesizer")
+        if cands and len(review) < LIMITS["review_cap"]:
+            nexts.append("NEXT: fire worker for lanes: " + ", ".join(
                 f"{c['lane']} ({board.model_of(c)})" + (" resume" if c.get("_resume") else "") for c in cands))
-        else:
-            print("NEXT: nothing")
+        print("\n".join(nexts) or ("NEXT: nothing (the reviewer or synthesizer is running)" if live else "NEXT: nothing"))
         return 0
 
     if cmd == "check" and args[1:] == ["worker"]:
@@ -295,7 +313,7 @@ def main():
         print(f"{len(workers)} of {cap} workers running")
         return 1 if len(workers) >= cap else 0
 
-    if cmd == "check" and args[1:] == ["synthesizer"]:
+    if cmd == "check" and args[1:] in (["synthesizer"], ["reviewer"]):
         prs = open_prs()
         held = [p for p in prs if "synthesizer" in labels(p)]
         live = [p for p in held if not is_stale(p, "synthesizer")]
@@ -305,12 +323,15 @@ def main():
         dead = sorted([p for p in held] + [p for p in prs if ORPHAN in labels(p) and role_label_of(p) == "synthesizer"],
                       key=lambda p: p["number"])
         if not dead:
-            print("free: no open 'synthesizer' pull request")
+            print("free: no open 'synthesizer' pull request (the reviewer and synthesizer share it)")
             return 0
         for p in dead:
             print("free: orphaned " + describe(p, "synthesizer"))
         newest = dead[-1]
-        print(f"adopt #{newest['number']}: `lock.py adopt {newest['number']} synthesizer <run id>` and resume from its run log")
+        kind = "reviewer" if newest["title"].lower().startswith("reviewer") else "synthesizer"
+        print(f"adopt #{newest['number']} (a {kind} run): `lock.py adopt {newest['number']} {args[1]} <run id>` and resume "
+              "from its run log" + ("" if kind == args[1] else f"; it was a {kind} run, so close it with a comment "
+                                    f"instead if you are not a {kind}"))
         if dead[:-1]:
             print("then close, with a comment: " + " ".join(f"#{p['number']}" for p in dead[:-1]))
         return 0
@@ -335,7 +356,7 @@ def main():
             print(f"#{number} does not hold a lock: it is closed or not labelled '{label}'")
             return 1
         older = [p for p in pool if p["number"] < number and not p.get("_orphan")]
-        if role == "synthesizer":
+        if role != "worker":
             # A stale older lock no longer holds (the new run should already have closed it).
             rival = next((p for p in older if not is_stale(p, "synthesizer")), None)
         else:

@@ -3,13 +3,13 @@ id: T-0261
 title: Decide what ICD-04 still leaves open before its freeze: decklist parsing, photo lifetime and the cover loop's row in the state machine
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 2
 model: opus
 depends_on: [T-0219]
 needs: none
 outputs: [docs/interfaces/ICD-04-service-api.md, software/app/openapi.yaml, software/app/test_icd04_openapi.py, software/service/STATE_MACHINE.md, lanes/app/findings/T-0261.md]
-claimed_by:
+claimed_by: R-20261213-1756-worker-T-0261
 ---
 
 ## Goal
@@ -26,10 +26,10 @@ ICD-04 has nothing left that only a decision can close, so the owner can mark it
 
 ## Acceptance criteria
 
-- [ ] Decklist parsing (which formats, what a line that names no printing means) and photo lifetime are decided, written in ICD-04 and `openapi.yaml`, each as a judgment call; T-0154 row 6 can close.
-- [ ] `STATE_MACHINE.md` has the cover loop's row: what opens it, what the service does in each state, what an unasked `cover_open` touches.
-- [ ] The contract test compares every quoted vocabulary in the document with its enum and `?` with `required`; a planted drift of `Status.state` fails it.
-- [ ] ICD-04 stays Draft; the finding says what is left before "ready" (expected: T-0226, T-0242). `pytest software` passes; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Decklist parsing (which formats, what a line that names no printing means) and photo lifetime are decided, written in ICD-04 and `openapi.yaml`, each as a judgment call; T-0154 row 6 can close.
+- [x] `STATE_MACHINE.md` has the cover loop's row: what opens it, what the service does in each state, what an unasked `cover_open` touches.
+- [x] The contract test compares every quoted vocabulary in the document with its enum and `?` with `required`; a planted drift of `Status.state` fails it.
+- [x] ICD-04 stays Draft; the finding says what is left before "ready" (expected: T-0226, T-0242). `pytest software` passes; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
