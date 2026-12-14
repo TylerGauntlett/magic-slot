@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0164: stall load on the follower 80 N, not 67 (your INBOX line 54) → see ADR-0016 Amendment 2
 - from T-0100: two twin strings are `[assumed]` and CI could read them into `facts.sh`: the endstop name in homing's 'No trigger' message, and the reply a command gets in shutdown (proposed) → see `lanes/sim/findings/T-0100.md`
 - from T-0165: drop `TRAY_RELEASE` (`machine.cfg:380`, `test_macros.py:383`, 391, ICD-03 lines 43 and 116) in one PR with the twin (proposed) → see `lanes/mech/findings/T-0165.md`
 - from T-0089: the track motor parks 3 mm under bin 1's printed floor: keep `idle_timeout` and its run current under 1 A `[assumed]` → see `lanes/mech/findings/T-0089.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0260 (own lane, merged after review corrected two sentences): what is left in section 6 and a check holding it to the code (**T-0293**); a per-rack X offset (proposed, after B-006) → see `lanes/fw/findings/T-0260.md`
 - from T-0256 (own lane, merged, passed): three edge defects in `install.sh` and two test gaps (**T-0213**, amended) → see `sync/runs/R-20261213-1623-synth.md`
 - from T-0258: ICD-06 section 5 cites `install.sh` by line; T-0294 moves it to step names → see `lanes/vision/findings/T-0258.md`
+- from T-0262: pin the two lines above (a one-line follow-up, proposed). → see `lanes/demo/findings/T-0262.md`

@@ -3,7 +3,7 @@ id: T-0262
 title: Build the guide pages in CI and publish them as an archive the install can pin
 lane: demo
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: []
