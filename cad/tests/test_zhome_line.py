@@ -1,0 +1,92 @@
+"""The lift's stop in the tower and the Z home line (T-0228, T-0253): the stop cannot sit above the ceiling plane and comes
+1.5 mm down; the beam band clears it; the lever walked along its line at two, three and four columns meets no step
+without a lead-in and no gap over 2 mm; and the walk fails when a lead-in or a piece is taken away."""
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "parts"))
+import bin_shell as B  # noqa: E402
+import _zhome_line as Z  # noqa: E402
+
+S = B.section()
+
+
+def test_the_stop_is_where_mech_puts_it():
+    stop = B.build_tower_stop()
+    lo = stop.bounding_box().min
+    assert abs(lo.Z - B.HS_LEG[2]) < 1e-6
+    tab = stop & B.box(-200, 0, S.HS_STOP_Y[0] - 1, S.HS_STOP_Y[1], 150, 250)
+    # the tab's underside in the ceiling plane, x -61.7 to -54.9 and y 178.8 to 195 (section_check.py HS_STOP_X, HS_STOP_Y),
+    # less its 1.5 mm lead-ins over the line; the flat between them is over the lever at PARK, with 1 mm or more either side
+    plane = B.NZ * B.H
+    behind = B._vol(stop & B.box(*S.HS_STOP_X, B.HS_TAB[1][1], S.HS_STOP_Y[1], plane, plane + 0.05))
+    assert abs(behind - (S.HS_STOP_X[1] - S.HS_STOP_X[0]) * (S.HS_STOP_Y[1] - B.HS_TAB[1][1]) * 0.05) < 1e-3
+    flat = (S.HS_STOP_X[0] + B.HS_DOWN, S.HS_STOP_X[1] - B.HS_DOWN)
+    assert abs(B._vol(stop & B.box(*flat, S.HS_STOP_Y[0], B.HS_TAB[1][1], plane, plane + 0.05))
+               - (flat[1] - flat[0]) * (B.HS_TAB[1][1] - S.HS_STOP_Y[0]) * 0.05) < 1e-3
+    assert B._vol(stop & B.box(S.HS_STOP_X[0], flat[0] - 0.05, S.HS_STOP_Y[0], 181, plane, plane + 0.05)) < 1e-6   # led in
+    lever = Z.X_WELL + Z.LEVER_DX
+    assert flat[0] + 1.0 <= lever <= flat[1] - 1.0, (flat, lever)
+    assert B._vol(stop & B.box(-200, 0, 0, 300, 0, B.NZ * B.H - 1e-3)) > 0              # only the leg hangs below the plane:
+    over_band = B.box(-69.5 - 0.01, 0, 0, 300, 0, B.NZ * B.H - 1e-3)                     # nothing of it over the band's root or the switch
+    assert B._vol(stop & over_band) < 1e-6 and B._vol(tab) > 0
+
+
+def test_the_stop_cannot_rise_above_the_plane_and_comes_down_1_5():
+    up, down = B.stop_travel()
+    assert up == 0.0, "the stop can rise above the ceiling plane"
+    assert abs(down - B.HS_DOWN) < 1e-6 and abs(B.HS_DOWN - S.HS_SLOT) < 1e-9, f"the stop comes down {down}, not {S.HS_SLOT}"
+    # and the slots stop it, not the lid: at its highest the plate is HS_RECESS - HS_PLATE_T under the recess's roof
+    lid = B.Pos(-B.TOWER, 0, B.NZ * B.H) * B.build_lid(B.TOWER, end=True)
+    stop = B.build_tower_stop()
+    assert B._common(stop, lid) < 1e-6 and stop.distance_to(lid) >= B.HS_RECESS - B.HS_PLATE_T - 1e-6
+
+
+def test_the_beam_band_clears_the_stop_at_both_ends_of_its_slots():
+    c = Z.stop_clearance()
+    assert c["highest"][0] >= 1.0, c          # retriever_envelope.FLOORS for the band's parts
+    assert c["lowest"][0] > 0.3, c            # lowered only where the tower stands that much higher than column 0 (T-0198)
+
+
+def test_the_lead_ins_are_drawn():
+    lid = B.build_lid()
+    for x, side in ((B.COVER_X[0], 1), (B.COVER_X[1], -1)):
+        corner = B.box(x + side * 0.05 - 0.02, x + side * 0.05 + 0.02, 179.5, 180.0, 0, 0.5)
+        assert B._common(lid, corner) < 1e-6, "a lid's edge across the Z home line has no lead-in"
+    shell = B.build_shell()
+    for x, side in ((0.0, 1), (B.W, -1)):
+        corner = B.box(x + side * 0.05 - 0.02, x + side * 0.05 + 0.02, 179.5, 180.0, 0, 4.5)
+        assert B._common(shell, corner) < 1e-6, "a bin's floor edge across the Z home line is not led in 4.7 mm"
+    frame = B.build_frame()
+    assert B._common(frame, B.box(-B.FRAME_HALF + 0.03, -B.FRAME_HALF + 0.07, 179.5, 180, 0, 0.5)) < 1e-6
+
+
+@pytest.mark.parametrize("ncols", [2, 3, 4])
+def test_the_lever_walks_its_line(ncols):
+    out = Z.lever_line(ncols)
+    assert out["level_1"]["gaps_over_2mm"] == []                       # the top: lids, struts, tower lid, tab, 0.2 mm seams
+    assert out["level_0"]["gaps_over_2mm"][0][0] < -50 and out["level_0"]["gaps_over_2mm"][0][1] < 5   # the well
+    assert len(out["level_0"]["gaps_over_2mm"]) == ncols + 1            # the well, position 7, and every seam between bins
+
+
+def test_the_walk_fails_on_a_step_without_a_lead_in():
+    # a lid drawn without its lead-ins, sitting 0.98 mm low beside its neighbours
+    plain = B.Pos(B.W, 0, B.NZ * B.H) * B.box(*B.COVER_X, -B.SHELL, B.Y_BACK + B.SHELL, 0, B.LID_T)
+    swap = {"lid1": Z.segments_of(plain)}
+    assert Z.walk(3, 1, swap=swap) == []                               # flush, as drawn, it does not catch
+    caught = Z.walk(3, 1, lower={"lid1": B.ZH_LEAD - 0.02}, swap=swap)
+    assert caught and {w for _, _, _, w in caught} == {"lid1"}
+    # and a drawn lid lowered more than its lead-in catches too
+    assert Z.walk(3, 1, lower={"lid1": B.ZH_LEAD + 0.3})
+    # the stop lowered past its own lead-in
+    assert Z.walk(3, 1, lower={"tower_stop": B.HS_DOWN + 0.3})
+
+
+def test_the_walk_fails_on_a_gap_over_2mm():
+    gs = Z.gaps(3, 1, omit=("frame0",))                                # the first joint frame left out: a 20.4 mm gap
+    wide = [g for g in gs if g[2] > B.ZH_GAP_MAX]
+    assert wide and not wide[0][3], "a gap with 1 mm lead-ins on its sides passes"
+    assert Z.walk(3, 1, omit=("frame0",))                              # and the lever, risen into it, catches the far lid

@@ -262,8 +262,9 @@ and the root block P-026, so both clashed. Allocation, proposed to `sys` for ADR
 | P-029 | Reach motor mount (ADR-0016 Amendment 3 C7) | `cad/parts/reach_motor_mount.py` |
 | P-030 | Cart bridge (ADR-0016 Amendment 3 C7) | `cad/parts/cart_bridge.py` |
 | P-031 | Joint frame `bin_frame` (ADR-0027 section 2): one per bin column | `cad/parts/bin_shell.py` `build_frame()` (T-0251) |
+| P-032 | The lift's stop `bin_tower_stop` (ADR-0016 Amendment 4 D4): tab, arm and slotted leg under the tower lid, one | `cad/parts/bin_shell.py` `build_tower_stop()` (T-0253) |
 
-Next free: **P-032**.
+Next free: **P-033**.
 
 ## Free to change without re-approval
 
