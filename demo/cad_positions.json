@@ -2948,6 +2948,7 @@
      "tower_lid",
      "tower0",
      "tower1",
+     "tower_stop",
      "track_rail",
      "top_guide_rail",
      "magnet_lid00",
@@ -3049,6 +3050,7 @@
      "bin_tower": 1,
      "bin_tower_base": 1,
      "bin_tower_lid": 1,
+     "bin_tower_stop": 1,
      "bin_tower_top": 1,
      "bin_tray": 3,
      "bin_window": 3,
@@ -3101,7 +3103,7 @@
      "track_wheels_rear": 1,
      "tray_nose": 3
     },
-    "printed_pieces": 54,
+    "printed_pieces": 55,
     "what": "the 2 x 2 starter: the lift tower, the first two columns, the retriever, the screen, the photo station, the electronics and both rails' 543 mm pieces; the smallest wall, and complete with the cap on its right face",
     "x_mm": [
      -120.0,

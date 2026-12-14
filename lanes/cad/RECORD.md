@@ -206,7 +206,7 @@ fails the build if the grouping is not true of the drawing:
 
 | Unit | What it is | Along the wall | Instances (printed) | Tag |
 | --- | --- | --- | --- | --- |
-| `starter` | The lift tower, columns 0 and 1, the retriever, the screen, the photo station, everything in the bases, both rails' 543 mm pieces. The smallest machine: 634 mm wide with the cap on its right face | x −120 to 432 | 117 (54) | [measured in CAD] |
+| `starter` | The lift tower, columns 0 and 1, the retriever, the screen, the photo station, everything in the bases, both rails' 543 mm pieces. The smallest machine: 634 mm wide with the cap on its right face | x −120 to 432 | 118 (55), with the lift's stop (T-0253) | [measured in CAD] |
 | `addon-1` | One 1 × 2 column: a plain base (rack, seam saddle, leaf, contact halves), two storage bins with windows, three clips, the joint frame, a lid and a back cover with four keepers and eight magnets, a 216 mm piece of each rail. **No tray, no electronics, no wiring** | x 432 to 648 | 25 (15) | [measured in CAD]; the kit is `assembly.ADDON_KIT` |
 | `cap` | Cap base (rack stub, striker), two segments, lid, four magnets. Moves 216 mm right for each column added | x 648 to 730 | 8 (4) | [measured in CAD] |
 
