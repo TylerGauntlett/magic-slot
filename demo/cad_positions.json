@@ -1880,6 +1880,126 @@
    "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
    "part": "cover_magnet_z"
   },
+  "magnet_sense_back0": {
+   "box": [
+    109.5,
+    239.1,
+    187.0,
+    115.5,
+    242.1,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_sense_back1": {
+   "box": [
+    325.5,
+    239.1,
+    187.0,
+    331.5,
+    242.1,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_sense_back2": {
+   "box": [
+    541.5,
+    239.1,
+    187.0,
+    547.5,
+    242.1,
+    193.0
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to y; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_y"
+  },
+  "magnet_sense_cap_lid": {
+   "box": [
+    715.5,
+    1.5,
+    200.9,
+    721.5,
+    7.5,
+    203.9
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_sense_lid0": {
+   "box": [
+    176.0,
+    5.0,
+    200.9,
+    182.0,
+    11.0,
+    203.9
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_sense_lid1": {
+   "box": [
+    392.0,
+    5.0,
+    200.9,
+    398.0,
+    11.0,
+    203.9
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_sense_lid2": {
+   "box": [
+    608.0,
+    5.0,
+    200.9,
+    614.0,
+    11.0,
+    203.9
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
+  "magnet_sense_tower_lid": {
+   "box": [
+    -111.5,
+    1.5,
+    200.9,
+    -105.5,
+    7.5,
+    203.9
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "disc magnet 6 x 3 mm N48, its faces square to z; glued in a 6.1 x 3.1 mm seat. Pairs hold the lid plates, back covers, tower lid and cap lid (ADR-0018); they locate nothing and carry nothing",
+   "part": "cover_magnet_z"
+  },
   "magnet_tower_lid0": {
    "box": [
     -115.5,
@@ -2466,6 +2586,126 @@
    ],
    "note": "0.5 mm steel shim strip between rail and flat: the idlers' 8.5 mm under the flat",
    "part": "reach_shim"
+  },
+  "reed_back0": {
+   "box": [
+    103.5,
+    234.1,
+    188.5,
+    112.5,
+    237.1,
+    191.5
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "part": "cover_reed"
+  },
+  "reed_back1": {
+   "box": [
+    319.5,
+    234.1,
+    188.5,
+    328.5,
+    237.1,
+    191.5
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "part": "cover_reed"
+  },
+  "reed_back2": {
+   "box": [
+    535.5,
+    234.1,
+    188.5,
+    544.5,
+    237.1,
+    191.5
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "part": "cover_reed"
+  },
+  "reed_cap_lid": {
+   "box": [
+    717.0,
+    3.0,
+    196.8,
+    726.0,
+    6.0,
+    199.8
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "part": "cover_reed"
+  },
+  "reed_lid0": {
+   "box": [
+    171.5,
+    6.5,
+    196.8,
+    180.5,
+    9.5,
+    199.8
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "part": "cover_reed"
+  },
+  "reed_lid1": {
+   "box": [
+    387.5,
+    6.5,
+    196.8,
+    396.5,
+    9.5,
+    199.8
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "part": "cover_reed"
+  },
+  "reed_lid2": {
+   "box": [
+    603.5,
+    6.5,
+    196.8,
+    612.5,
+    9.5,
+    199.8
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "part": "cover_reed"
+  },
+  "reed_tower_lid": {
+   "box": [
+    -116.0,
+    3.0,
+    196.8,
+    -107.0,
+    6.0,
+    199.8
+   ],
+   "fidelity": "designed",
+   "kind": "bought",
+   "moves_with": null,
+   "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it (ICD-02 section 6). 3 mm across, 9 mm long [verified: https://www.mouser.com/datasheet/2/240/Littelfuse_Reed_Sensors_59010_Datasheet.pdf-934398.pdf, rev. 02/08/19, 2026-12-10, via ICD-02 section 6]; 0.3 mm end chamfers [assumed]; leads not drawn",
+   "part": "cover_reed"
   },
   "release_finger": {
    "box": null,

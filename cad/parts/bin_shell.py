@@ -338,9 +338,8 @@ END_REED_BOSS = (2 * END_REED_Y, END_REED_IN + REED_SEAT_L / 2 + 1.0, 12.0)   # 
 WIRE_D = 1.2                  # mm the 28 AWG loop wire over its insulation [verified: https://www.pololu.com/product/2610, 2026-12-11, S-077]
 WIRE_CLEAR = 0.6              # mm added to a channel's width [assumed] (print tolerance; ICD-02)
 CH_DEEP = 1.5                 # mm every channel's depth (ICD-02)
-CH_WIRES = {"lintel": 2, "strut": 2, "post": 3, "cross": 2, "end": 2}   # wires drawn for; the test reads cable_runs.py's counts
+CH_WIRES = {"lintel": 2, "strut": 2, "post": 3, "end": 2}   # wires drawn for; the test reads cable_runs.py's counts
 CH_W = {k: n * WIRE_D + WIRE_CLEAR for k, n in CH_WIRES.items()}       # 3.0, the post's 4.2
-CROSS_Z = RAIL_ZC             # 190: where the back reed's two wires pass through the post to the rail's rear slot
 
 # The Z home line and the lift's stop in the tower (ADR-0020, ADR-0016 Amendment 4 D4, T-0198, T-0228; drawn by T-0253).
 # The lift's home switch rides on the beam root with its lever's tip A at Y_bin 179.85; at travel height the lever rides,
@@ -945,17 +944,16 @@ def build_frame():
 
 
 def frame_channels():
-    """The cover loop's channels in the joint frame (T-0270), frame frame. All centred on the seam, between the two hook
+    """The cover loop's channels in the joint frame (T-0270), frame frame. Both centred on the seam, between the two hook
     tabs (whose roots start 2.2 mm out): along the strut's underside from over the lintel's channel (y LID_REED_Y) to the
-    post, where it runs inside the strut to the post's back face; down the post's back face its whole height (CH_W["post"]:
-    ICD-02's 4.2 mm, three wires at its top); and a square hole through the post at the rail's centre height, where the
-    back reed's two wires cross to the rail's rear slot. Over the rail the strut's channel is a tunnel above the rib."""
-    ws, wp, wc = CH_W["strut"] / 2, CH_W["post"] / 2, CH_W["cross"] / 2
-    strut = box(-ws, ws, LID_REED_Y - ws, FRAME_Y1 + 0.01, -0.01, CH_DEEP)
-    post = box(-wp, wp, FRAME_Y1 - CH_DEEP, FRAME_Y1 + 0.01, -NZ * H - 0.01, CH_DEEP)
-    zc = CROSS_Z - NZ * H
-    cross = box(-wc, wc, Y_BACK - 0.01, FRAME_Y1 - CH_DEEP + 0.01, zc - wc, zc + wc)
-    return [strut, post, cross]
+    post, and down the post's front face (the machine's inside, behind the corridor) its whole height, CH_W["post"] wide
+    (ICD-02's 4.2 mm: three wires at its top). The back reed's two wires leave the post's channel at the rail's centre
+    height and cross the 2 mm to the rail's rear slot in the open. Over the rail the strut's channel is a tunnel above the
+    rib. On the post's back face a channel joined to the inside would be a line of sight into the machine (verify())."""
+    ws, wp = CH_W["strut"] / 2, CH_W["post"] / 2
+    strut = box(-ws, ws, LID_REED_Y - ws, Y_BACK + CH_DEEP, -0.01, CH_DEEP)
+    post = box(-wp, wp, Y_BACK - 0.01, Y_BACK + CH_DEEP, -NZ * H - 0.01, 0.01)
+    return [strut, post]
 
 
 def frame_rib():
@@ -2312,6 +2310,10 @@ def verify():
                                                                                                 # (ADR-0018; nothing of the retriever is above
                                                                                                 # z 176 behind y 239: retriever_envelope.py)
     well = box(span[0], 0, CARD_Y_MIN, D, 0, nz * H)
+    dy, bx1, bh = END_REED_BOSS                                                                 # less the tower lid reed's corner
+    well -= box(span[0], -TOWER + bx1, CARD_Y_MIN, dy, nz * H - bh - dy, nz * H)               # boss (T-0270): the held card is
+                                                                                                # 63.5 wide about X_WELL -37, 37 mm
+                                                                                                # from it; the sweep checks it exactly
     under = box(span[0], x_room, TROUGH_Y0 + 1, Y_BACK, -BASE_H + SHELL, 0)                    # the trough, less what holds the rail
     under -= box(span[0], x_room, TRACK_Y - SADDLE_W / 2, TRACK_Y + SADDLE_W / 2, -BASE_H, -BASE_H + TRACK_Z0 + 6.2)
     under -= box(span[0], x_room, _rack.CURB_Y0, _rack.TIP_Y, _rack.FLOOR_Z_BIN, _rack.CURB_Z1_BIN)   # and the rack curb (ICD-01 section 6)

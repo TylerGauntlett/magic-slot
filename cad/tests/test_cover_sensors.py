@@ -98,12 +98,10 @@ def test_every_channel_takes_the_wires_routed_along_it():
         "strut": _count(col0, lambda a, b: near(a[2], sz) and near(b[2], sz) and not near(a[1], b[1])),
         # up or down the post behind the back cover, over its top 11 mm (where the most share it)
         "post": _count(col0, lambda a, b: near(a[1], ry) and near(b[1], ry) and min(a[2], b[2]) <= CR.BACK_REED[2] < max(a[2], b[2])),
-        # across the post to the rail's rear slot at the back reed's height
-        "cross": _count(col0, lambda a, b: near(a[2], CR.BACK_REED[2]) and near(b[2], CR.BACK_REED[2]) and not near(a[1], b[1])),
     }
     ends = [p for p in paths if p[0][0] < 0]
     n["end"] = _count(ends, lambda a, b: near(a[1], CR.END_REED_Y) and near(b[1], CR.END_REED_Y) and not near(a[2], b[2]))
-    assert n == {"lintel": 2, "strut": 2, "post": 3, "cross": 2, "end": 2}, n
+    assert n == {"lintel": 2, "strut": 2, "post": 3, "end": 2}, n
     for k, wires in n.items():
         assert B.CH_W[k] >= wires * B.WIRE_D + B.WIRE_CLEAR - 1e-9, k
         assert B.CH_WIRES[k] >= wires, k
@@ -125,8 +123,7 @@ def test_the_channels_are_drawn_at_their_widths():
     shell, frame = B.build_shell(), B.build_frame()
     assert open_across(shell, B.LID_REED_Y, 1, B.CH_W["lintel"], (B.W - 20, 0, B.H - B.CH_DEEP / 2))
     assert open_across(frame, 0.0, 0, B.CH_W["strut"], (0, 100.0, B.CH_DEEP / 2))
-    assert open_across(frame, 0.0, 0, B.CH_W["post"], (0, B.FRAME_Y1 - B.CH_DEEP / 2, -100.0))
-    assert open_across(frame, 0.0, 0, B.CH_W["cross"], (0, B.Y_BACK + 2.0, B.CROSS_Z - B.NZ * B.H))
+    assert open_across(frame, 0.0, 0, B.CH_W["post"], (0, B.Y_BACK + B.CH_DEEP / 2, -100.0))
     end = B.build_end(B.TOWER)
     assert open_across(end, B.END_REED_Y, 1, B.CH_W["end"], (B.SHELL - B.CH_DEEP / 2, 0, 50.0))
     for solid in (shell, frame, end):
