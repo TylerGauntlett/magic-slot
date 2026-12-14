@@ -181,7 +181,8 @@ NEW_BLOCK = (NEW + "\n### New since the last synthesizer run\n\n"
 def roll():
     t = REVIEW.read_text()
     a, b, c = t.index(NEW), t.index(PREV), t.index(END)
-    nums = [int(n) for n in re.findall(r"^\| \*\*C-(\d+)\*\*", t[a:b], re.M)]
+    # every bold id, so a pointer row "| **C-a** to **C-b** |" (written when the page hits its size limit) counts
+    nums = sorted(int(n) for n in re.findall(r"\*\*C-(\d+)\*\*", t[a:b]))
     prev = (f"The run before: C-{nums[0]} to C-{nums[-1]}, in [`human/calls/CALLS.md`](calls/CALLS.md).\n\n"
             if nums else t[b + len(PREV):c].strip("\n") + "\n\n")
     REVIEW.write_text(t[:a] + NEW_BLOCK + "\n" + PREV + "\n" + prev + t[c:])
