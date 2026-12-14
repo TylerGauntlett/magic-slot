@@ -3,7 +3,7 @@ id: T-0267
 title: Close what review left in the setup guide and the user manual, and write the loose-card steps and the fault entries
 lane: docs
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0207]

@@ -356,6 +356,12 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1372**, **C-1373**, **C-1376** | T-0266's calls on the bench subset: what counts as cited by a bench page, S-077 in the subset, the 0.15 mm feeler listed as owned | Full rows in [`calls/CALLS.md`](calls/CALLS.md) (shortened here by review: page size limit) | | |
 | **C-1374** | The add-on kit's magnet share (T-0266) | The whole second pack ($10.99), because the column needs it | A tenth of a pack ($2.20), as before | `ADDON_BOUGHT`'s used count; one value |
 | **C-1375** | Cut the rails by hand or have them cut to order (T-0266) | Keep hand cutting: OpenBuilds' cut-to-order price could not be read, and custom lengths cannot be returned | Five lengths cut to order, priced unread | Swap S-023 for five rows |
+| **C-1377** | How long to wait in the board flash (T-0267) | One full minute, six times the maker's 10 s; the red light, if visible, as the extra check | 10 s as the maker says; or an `OPEN` with no wait | One step's words |
+| **C-1378** | Where the fault entries go (T-0267) | One table of eight rows in chapter 8 under "The machine stopped itself" (the wireframe's own pointer), in plain words; the code names only in a chapter 11 table | Eight sub-sections; or code names in chapter 8 | Reformatting; no content changes |
+| **C-1379** | What counts as "a fault name a person can see" (T-0267) | The nine `FaultCause` names, less `cancelled` (never shown); `cover_open` and `tray_open` prompts get short prose entries too; the controller's `E_` names get one sentence, since they never reach a screen | One row per `E_` name | A table of about 14 rows in chapter 11 |
+| **C-1380** | Loose card in five steps (T-0267) | 8.8 to 8.12 in chapter 8, keeping it at the 12-step cap, with the jam's chapter check moved after 8.12 to cover both | A chapter of its own, renumbering 9 to 12 that T-0172 and the wireframes point at | Renumbering and the pointers |
+| **C-1381** | The lid limit (T-0267) | Stated in chapter 1 as "about 450 g", pointing at ADR-0018 Amendment 2 in its source comment, with no `[derived from assumed]` tag in the text, so the `[assumed]` count stays at 16 | Tag it in the text and raise the baseline | One tag and the baseline |
+| **C-1382** | Stop now's hold (T-0267) | "Press and hold" with an `OPEN` for the time | Keep "1 s" with its `[assumed]` tag (the count would go to 17) | Words |
 
 <!-- calls:previous -->
 The run before: C-1256 to C-1294, in [`human/calls/CALLS.md`](calls/CALLS.md).
