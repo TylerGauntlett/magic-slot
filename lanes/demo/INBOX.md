@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0147: the mast cap and roller ride the top rail on the page; 137 instances of 56 parts, 49 meshes; the bearings have no `turns` block → see `lanes/cad/findings/T-0147.md`
 - from T-0069: `demo/build.py:1119` still requires a tray pop; the tray hold is now a magnet and lip → see `lanes/mech/findings/T-0069.md`
 - from T-0055: the page, the envelope and `nema17.py` still show a NEMA 17 on the reach (cad T-0168) → see `lanes/mech/findings/T-0055.md`
 - from T-0166: widths 634 / 850 / 1,066, cap with rack stub, riding motor, joint frames: nothing is drawn; the page still shows 818 mm and a belt (T-0167, then T-0171) → see `lanes/mech/findings/T-0166.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0251: three new parts (`bin_frame`, `bin_lid_first`, `bin_back_first`): 150 instances of 81 parts; ribs across the top and down the back. Nothing from T-0246 until cad draws C7 (T-0248) → see `lanes/cad/findings/T-0251.md`
 - from T-0248: the drop bracket is replaced by the drawn `cart_bridge` and `reach_motor_mount`; `ACCEPTED`'s owner is T-0290, and T-0222's text names the old owner; the cart plate is drawn 6 mm against 3 mm in `components.json` (mech, T-0286) → see `lanes/cad/findings/T-0248.md`
 - from T-0258: T-0262's guide pages follow the archive rules of ICD-06 section 5 → see `lanes/vision/findings/T-0258.md`
+- from T-0252: `demo/cad_sync.py` `GUIDED` names `top_guide_rail_2` to `_4`. → see `lanes/cad/findings/T-0252.md`

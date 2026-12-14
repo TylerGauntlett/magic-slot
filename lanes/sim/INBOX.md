@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0071: three tray signals in the twin adapter; a cover-loop input in the simulated controller (proposed) → see ICD-02
 - from T-0156: a twin `link_down` / `sensor_down` switch would let the suite drive the FAULT paths (see T-0100, in review as #176) → see `lanes/app/findings/T-0156.md`
 - from T-0154: `test_icd.py` does not read ICD-03 3(b)'s 'Afterwards' column (proposed) → see `lanes/sys/findings/T-0154.md`
 - from T-0056: MuJoCo stays out; if physics ever returns, do not feed MuJoCo meshes from any CAD tool (it collides a mesh by its convex hull: a card fell 2 mm through a pocket floor): build MJCF from cad's manifest with box geoms → see `lanes/cad/findings/T-0056.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0255: worth a twin case: `HOME` started with the lift at travel height and the Z switch pressed, wire whole (fw takes it in T-0260 if it fits) → see `lanes/mech/findings/T-0255.md`
 - from T-0248: `collide.py` `ACCEPTED` still has one line, owner now T-0290 (mech) → see `lanes/cad/findings/T-0248.md`
 - from T-0260: the twin's `LIMITS` pins at 48 walls are optimistic against 200 walls and `calibrate.py`'s docstring is stale (proposed: re-pin at 200) → see `lanes/fw/findings/T-0260.md`
+- from T-0252: `simulation/blueprint/collide.py` `RUNS_ON` and `GUIDED` name `top_guide_rail_addon` next to `top_guide_rail`, as T-0187 did for the track rail; → see `lanes/cad/findings/T-0252.md`

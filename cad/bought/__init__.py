@@ -30,7 +30,7 @@ TOL = 0.01          # mm: a model must fill the box the manifest states for its 
 
 # Which of the manifest's bought parts is which catalogue part. Lengths and places are the manifest's, never typed here.
 # All four are cut from register row S-023's 1.5 m bars (ADR-0027, C-127); S-036 and S-037 were released unused (C-142).
-RAILS = {"track_rail": ("x", "S-023"), "track_rail_addon": ("x", "S-023"), "top_guide_rail": ("x", "S-023"), "mast": ("z", "S-023")}
+RAILS = {"track_rail": ("x", "S-023"), "track_rail_addon": ("x", "S-023"), "top_guide_rail": ("x", "S-023"), "top_guide_rail_addon": ("x", "S-023"), "mast": ("z", "S-023")}
 # Motor: (register row, which way the shaft points in the wall frame, the stepper in machine.cfg that turns it, why that way).
 # The manifest's boxes stand every motor upright and say nothing about its shaft: the directions are lane demo's
 # judgement (finding T-0127). T-0112 seated the lift and reach motors at retriever_envelope.py's envelopes and kept
