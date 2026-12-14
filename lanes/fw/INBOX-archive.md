@@ -64,3 +64,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0166: `rotation_distance` 62.61, one-sided arrival mandatory, travel 216 N + 1, striker at 216 N + 6, stop within about 1 mm of the trip, track motor 1.5 A rated → see ICD-01 sections 4 and 6 (T-0169 amended)
 - from T-0154: `machine.cfg` numbers pockets by level (line 128, 224 to 233); three ICD-03 rows have no task (`homed_axes` after a probe error, `GOTO_POCKET` to station and bay, idle release against ADR-0018) → see `lanes/sys/findings/T-0154.md`
 - from T-0163: the twin's `measure_wall` is the proposal for `MEASURE_WALL`; error names are yours → see `lanes/sim/findings/T-0163.md`
+- from T-0164: stall load on the follower 80 N, not 67 (your INBOX line 54) → see ADR-0016 Amendment 2

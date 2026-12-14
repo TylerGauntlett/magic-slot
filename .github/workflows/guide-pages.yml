@@ -1,0 +1,132 @@
+name: guide pages
+# Builds the three guides in release/guide/ into web pages (lanes/docs/RECORD.md decision 4; demo/guide/build_guide.py,
+# T-0262) and packs them as guide-pages.tar.gz, the archive release/firmware/install.sh step 7 puts on the Pi for the
+# service's help link (ICD-06 section 5, "The guide pages"). The build fails on a broken link or a missing picture.
+#   - pull request, and push to main when the guides change: build, test, pack, upload the site as an artifact.
+#     Nothing is published.
+#   - workflow_dispatch with publish = true: the same, then the release guide-YYYYMMDD (the run's UTC date) carrying
+#     guide-pages.tar.gz and guide-pages.tar.gz.sha256. A release is never replaced or deleted: if today's tag exists,
+#     the run passes only when its archive is byte-for-byte the one built now (the pack is reproducible), and otherwise
+#     fails and says so. fw then pins GUIDE_TAG and GUIDE_SHA256 in release/firmware/versions.env; nothing here edits it.
+# Pictures: none is rendered yet (every Picture field says "not rendered yet"); when demo renders them, the build
+# takes the folder with --img.
+# Write token: only the `publish` job holds one, in one step; it runs no repository code and installs nothing.
+# Actions are pinned by commit, the SHAs demo.yml uses (T-0148).
+on:
+  pull_request:
+    paths: ["release/**", "demo/guide/**", ".github/workflows/guide-pages.yml"]   # release/**: a guide may link any file there
+  push:
+    branches: [main]
+    paths: ["release/**", "demo/guide/**", ".github/workflows/guide-pages.yml"]   # release/**: a guide may link any file there
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the archive as release guide-YYYYMMDD (today, UTC)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: guide-pages-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  # Python-Markdown, the one library the build needs; its `tables` extension ships with it
+  # [verified: https://pypi.org/project/Markdown/3.11.4/, 2026-12-13 (pip index versions markdown lists 3.11.4 as newest)]
+  MARKDOWN_PIN: markdown==3.11.4
+jobs:
+  build:
+    name: build and check the guide pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.pack.outputs.tag }}
+      sha: ${{ steps.pack.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q "$MARKDOWN_PIN" pytest
+      - name: Test the build (a planted broken link and a missing picture must fail it)
+        run: python3 -m pytest demo/guide -q
+      - name: Build the pages (fails on a broken link or a missing picture)
+        run: |
+          echo "TAG=guide-$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
+          python3 demo/guide/build_guide.py build --out site --commit "$GITHUB_SHA" --tag "guide-$(date -u +%Y%m%d)"
+      - name: Pack the archive
+        id: pack
+        run: |
+          sha=$(python3 demo/guide/build_guide.py pack --site site --out guide-pages.tar.gz)
+          echo "$sha  guide-pages.tar.gz" > guide-pages.tar.gz.sha256
+          tag="$TAG"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"; echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Guide pages"
+            echo "- archive \`guide-pages.tar.gz\`: $(stat -c %s guide-pages.tar.gz) bytes, SHA256 \`$sha\`"
+            echo "- files: $(tar -tzf guide-pages.tar.gz | tr '\n' ' ')"
+            echo "- release tag if published by this run: \`$tag\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          tar -tzvf guide-pages.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: guide-pages
+          path: |
+            guide-pages.tar.gz
+            guide-pages.tar.gz.sha256
+            site/
+  publish:
+    name: publish the archive as a release
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write                   # create the release; nothing else in this workflow can write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: guide-pages
+          path: pub
+      - name: Check the archive against the build job's SHA256
+        working-directory: pub
+        env:
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          test "$(sha256sum guide-pages.tar.gz | cut -d' ' -f1)" = "$SHA"
+          sha256sum -c guide-pages.tar.gz.sha256
+      - name: Create the release (an existing tag is never replaced)
+        working-directory: pub
+        env:
+          GH_TOKEN: ${{ github.token }}   # the write token exists in this step only
+          TAG: ${{ needs.build.outputs.tag }}
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --silent 2>/dev/null; then
+            mkdir -p "$RUNNER_TEMP/old"
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p guide-pages.tar.gz -D "$RUNNER_TEMP/old"
+            old=$(sha256sum "$RUNNER_TEMP/old/guide-pages.tar.gz" | cut -d' ' -f1)
+            if [ "$old" = "$SHA" ]; then
+              echo "::notice::Release $TAG already holds this archive ($SHA); nothing to do."
+              exit 0
+            fi
+            echo "::error::Release $TAG exists with a different archive ($old); it is never replaced. Publish tomorrow, or pin $TAG as it is."
+            exit 1
+          fi
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          printf '%s\n' "Guide pages built from \`release/guide/\` at commit $GITHUB_SHA (ref \`$GITHUB_REF_NAME\`) by $run_url." "" \
+            "- \`guide-pages.tar.gz\` SHA256 \`$SHA\`: plain files and folders, \`index.html\` at the top" \
+            "- For \`release/firmware/versions.env\`: \`GUIDE_TAG=$TAG\` and \`GUIDE_SHA256=$SHA\`" "" \
+            "The install unpacks it into \`~/card-catalog/guide/\` (ICD-06 section 5). Releases are never replaced." > notes.md
+          gh release create "$TAG" guide-pages.tar.gz guide-pages.tar.gz.sha256 -R "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Guide pages $TAG" --notes-file notes.md
+          mkdir -p "$RUNNER_TEMP/check"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p guide-pages.tar.gz -D "$RUNNER_TEMP/check"
+          got=$(sha256sum "$RUNNER_TEMP/check/guide-pages.tar.gz" | cut -d' ' -f1)
+          echo "downloaded asset: $got"
+          [ "$got" = "$SHA" ] || { echo "::error::the uploaded archive reads $got, not $SHA"; exit 1; }
+          {
+            echo "### Published $TAG"
+            echo "    GUIDE_TAG=$TAG"
+            echo "    GUIDE_SHA256=$SHA"
+          } >> "$GITHUB_STEP_SUMMARY"
