@@ -1,6 +1,6 @@
 # Setup guide
 
-Status: Draft (T-0021, T-0207, 2026-12-11). Chapters 1, 6 and 7 are written from the design; nothing has been followed on hardware. Chapters 2 to 5 wait on the install chapter (T-0162), chapter 8 on the app. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine that has never been switched on.
+Status: Draft (T-0021, T-0207, 2026-12-11; corrected by T-0267, 2026-12-13). Chapters 1, 6 and 7 are written from the design; nothing has been followed on hardware. Chapters 2 to 5 wait on the install chapter (T-0162), chapter 8 on the app. Steps follow `STYLE.md` and pass `python3 lanes/docs/check_guides.py`. Starts where `ASSEMBLY.md` ends: a closed machine that has never been switched on.
 
 ## Before you start
 <!-- source: STYLE.md; release/MANIFEST.md "How the pieces combine" steps 4-5; release/firmware/README.md -->
@@ -29,7 +29,7 @@ supply. Pulling the 24 V plug stops every motor, the pump, the valve and the lig
 | A phone or laptop on the same home network as the Pi | Chapters 6 and 7 | You |
 
 ## 1. Put the firmware on the control board
-<!-- source: release/firmware/README.md step 2; lanes/fw/findings/T-0117.md; lanes/bom/findings/T-0143.md (no second card; flash with the Pi's card first); ADR-0019 section 7 (the 24 V plug at the tower's left end) -->
+<!-- source: release/firmware/README.md step 2; BIGTREETECH's wiki for the board (the update takes 10 s; the red status light blinks while it runs), read 2026-12-13; lanes/fw/findings/T-0117.md; lanes/bom/findings/T-0143.md (no second card; flash with the Pi's card first); ADR-0019 section 7 (the 24 V plug at the tower's left end) -->
 
 The control board (S-017) runs the motors. It is given its firmware once, by a file on a microSD card: the board
 reads the card when it is switched on. You never build the firmware yourself; you copy one ready-made file.
@@ -76,20 +76,29 @@ reads the card when it is switched on. You never build the firmware yourself; yo
 
 - **Tools:** none
 - **Picture:** required (the 24 V jack at the left end of the lift tower) — `img/S-1.5.png`, not rendered yet
-- **Warning:** Keep hands out of the machine: from here on it has power. The motors do not move by themselves, because the Pi is not running yet.
+- **Warning:** Keep hands out of the machine: from here on it has power. The motors do not move by themselves, because the Pi is not running yet. Leave the plug in until step 1.6 is done: the board is writing its firmware.
 - **Do:** At the left end of the lift tower, push the 24 V adapter's plug into the jack and plug the adapter into the wall.
-- **Check:** Nothing moves, and nothing smells hot. `OPEN`: what the board shows while it takes the firmware, and how long it takes → `fw` (proposed in finding T-0207)
-- **If not:** If anything moves, smells hot or smokes, pull the 24 V plug at once and go back to the power check in the assembly guide.
+- **Check:** Nothing moves, and nothing smells hot.
+- **If not:** If anything moves, smells hot or smokes, pull the 24 V plug at once and do not plug it in again until you have found why. `OPEN`: what to look at first; the assembly guide's check before first power is not written yet → `docs`
 
-### Step 1.6 · Pull the 24 V plug to switch the board off
+### Step 1.6 · Wait one full minute while the board takes the firmware
+
+- **Tools:** a clock or a phone
+- **Picture:** none needed
+- **Warning:** Do not pull the 24 V plug during this minute. Cut while the board is still writing, the firmware may not take, and the whole chapter must be done again.
+- **Do:** With the 24 V plug in and nothing touched, wait one full minute by the clock.
+- **Check:** A full minute has passed: six times the 10 s the board's maker gives for the update `[verified: https://global.bttwiki.com/SKR%20MINI%20E3.html, 2026-12-13, "the update will complete after 10S"]`.
+- **If not:** If you can see the board's red status light and it is still blinking, wait until it stops: it blinks while the firmware is written `[verified: same page, 2026-12-13]`. `OPEN`: whether that light can be seen in the closed machine → `cad`, `mech` (proposed in finding T-0207)
+
+### Step 1.7 · Pull the 24 V plug to switch the board off
 
 - **Tools:** none
 - **Picture:** none needed
 - **Do:** At the left end of the lift tower, pull the 24 V plug out of its jack.
-- **Check:** The machine is silent.
-- **If not:** If something still runs, the Pi's own supply is plugged in: that is fine, it does not power the board.
+- **Check:** The machine is silent, and no light on the control board is lit.
+- **If not:** The Pi cannot be running: its card is in the board. If a light stays on, it is the Pi's own power light, lit by its USB-C supply; that is fine, it does not power the board.
 
-### Step 1.7 · Take the card out of the control board
+### Step 1.8 · Take the card out of the control board
 
 - **Tools:** none
 - **Picture:** none needed
@@ -99,7 +108,7 @@ reads the card when it is switched on. You never build the firmware yourself; yo
 
 **Chapter check.** The board has kept the firmware, but nothing shows it yet: the check is when the Pi and the board
 first talk, after the install, and both report the same Klipper version (`v0.14.0-0-gc9559fa`). If they differ, the
-board did not take the file: do this chapter again.
+board did not take the file: do this chapter again, waiting the full minute of step 1.6.
 
 > OPEN: the step that shows both versions is part of the install chapter → T-0162
 
@@ -124,7 +133,7 @@ board did not take the file: do this chapter again.
 > OPEN: the address the phone opens, and the QR code on the machine's screen (More → Phone); no app is built yet → `app`
 
 ## 6. Check the card data
-<!-- source: lanes/vision/findings/T-0108.md (Impacts → docs: no user step on a Pi with internet); lanes/vision/findings/T-0209.md (the release page); release/firmware/README.md step 4 (index in ~/card-catalog/index/, previous kept, exit 3, incoming/) -->
+<!-- source: lanes/vision/findings/T-0108.md (Impacts → docs: no user step on a Pi with internet); release/firmware/install.sh section 6 (only the pinned release's files are taken; a file in incoming/ with another checksum is left and named; the NOT DONE line names the release page); docs/interfaces/ICD-06-vision.md section 5; lanes/fw/findings/T-0256.md; lanes/vision/findings/T-0209.md (the release page); release/firmware/README.md step 4 (index in ~/card-catalog/index/, previous kept, exit 3, incoming/) -->
 
 The machine names a card by comparing its picture with the **card data**: a file that describes every English
 printing, built by the project and published on the project's release page. The install in chapter 3 downloads it,
@@ -141,33 +150,39 @@ was there before an update is kept, one step back.
 
 ### If the Pi has no internet
 
-The install stops with `NOT DONE: …` lines naming what it could not download. Fetch the two files on another
-computer and give them to the Pi.
+The install ends with `NOT DONE: …` lines naming what it could not download. For the card data, the line names the
+release to download it from: the one this release of the software was built and checked with, never a newer one.
+Fetch its two files on another computer and give them to the Pi.
 
 ### Step 6.2 · Download the two card data files on another computer
 
 - **Tools:** a computer with internet
 - **Picture:** none needed
-- **Do:** From the project's release page, open the newest release named `index-` and a date, and download `index.npz` and `index.json`.
+- **Do:** From the release page the install's `NOT DONE` line names, download `index.npz` and `index.json`.
 - **Check:** You have two files, `index.npz` (about 11 MB) and `index.json` (small) `[verified: https://github.com/TylerGauntlett/magic-slot/releases/tag/index-20261204, 2026-12-09, finding T-0209: 10,854,752 bytes]`.
-- **If not:** `OPEN`: the release page's address in a form a builder holding only `release/` can find → T-0162
+- **If not:** If the release page shows a newer release named `index-` and a date, leave it: the install takes only the release its line names. A newer one comes later, from the app (user manual, chapter 10).
 
 ### Step 6.3 · Copy both files into the Pi's `incoming` folder
 
 - **Tools:** a USB stick, or a computer that can reach the Pi with `scp`
 - **Picture:** none needed
 - **Do:** Copy `index.npz` and `index.json` into the folder `~/card-catalog/incoming/` on the Pi, by USB stick or `scp`.
-- **Check:** On the Pi, `ls ~/card-catalog/incoming/` lists both files; their names do not matter.
+- **Check:** On the Pi, this command lists both files; their names do not matter:
+
+        ls ~/card-catalog/incoming/
+
 - **If not:** If the folder does not exist, the install has not run yet: chapter 3 first.
 
 ### Step 6.4 · Run the install again to take the files in
 
 - **Tools:** a keyboard and screen on the Pi, or an `ssh` login to it
 - **Picture:** none needed
-- **Do:** Logged in to the Pi as the user set in Imager, run `~/magic-slot/release/firmware/install.sh` again.
+- **Do:** Logged in to the Pi as the user set in Imager, type this command:
 
-- **Check:** It ends with no `NOT DONE` line, and step 6.1's line now names the card data with a date.
-- **If not:** A file whose checksum does not match is refused, whatever its name: download it again in step 6.2. `OPEN`: the message the install prints for a refused file → `fw`
+        ~/magic-slot/release/firmware/install.sh
+
+- **Check:** It prints a line starting `index: installed`, it ends with no `NOT DONE` line, and step 6.1's line now names the card data with a date.
+- **If not:** A file whose checksum is not the one the install expects is not taken, whatever its name: a line says the `incoming` folder holds files this run did not use and names them, and the card data's `NOT DONE` line comes again. Download both files again in step 6.2, from the release that line names.
 
 **Chapter check.** Until the card data is on the Pi, the machine cannot name any card. With it, the setup screen
 names it with a date.
@@ -224,6 +239,7 @@ again if the check fails. Adding a column calibrates the new column by itself.
 | --- | --- | --- |
 | The install stops before installing anything and says the network cannot be reached (exit status 2) | The Pi has no internet; nothing was changed | Connect the Pi to the internet and run it again |
 | The install ends with `NOT DONE: …` lines (exit status 3) | Everything is installed except the card data or the guide pages | Run it again once the Pi is online, or do steps 6.2 to 6.4 |
+| The install says `~/card-catalog/incoming` holds files it did not use, and the card data's `NOT DONE` line comes again | A file copied in is not the one the install expects: another release, or damaged in the copy | Steps 6.2 to 6.4 again, from the release the `NOT DONE` line names |
 | The Pi and the board report different Klipper versions | The board did not take the firmware | Chapter 1 again |
 
 > OPEN: the rest of this table, once the steps have been followed on hardware → `docs` (after the first build)

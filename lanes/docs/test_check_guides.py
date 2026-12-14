@@ -113,6 +113,20 @@ def test_picture_form():
     bad("`img/A-1.1.png`, not rendered yet", "`img/A-1.1.png`", "does not exist")
 
 
+def test_a_command_block_under_a_field_stays_in_the_step():
+    block = ("- **Do:** On the bases, type this command:\n\n        press --board\n\n"
+             "- **Check:** It prints:\n\n        pressed\n\n")
+    errors, _, _ = run(GOOD.replace("- **Do:** On the bases, press the board down.\n- **Check:** It does not move.\n",
+                                    block))
+    assert errors == []
+    st = [s for s in cg.steps(GOOD.replace("- **Check:** It does not move.\n", block[block.index("- **Check"):]).splitlines())
+          if s["num"] == "1.2"][0]
+    assert st["blocks"] == [("Check", "pressed")] and [f for f, _ in st["fields"]][-1] == "If not"
+    # a block that is not indented under a field still ends the step: Check and If not are then missing
+    bad("- **Check:** It does not move.\n", "```\npress --board\n```\n- **Check:** It does not move.\n",
+        "missing field Check")
+
+
 def test_open_forms():
     bad("`OPEN`: no board has been fitted → B-003", "OPEN: no board has been fitted", "`OPEN`: <what> → <task>")
     bad("`OPEN`: no board has been fitted → B-003", "`OPEN`: no board has been fitted", "`OPEN`: <what> → <task>")

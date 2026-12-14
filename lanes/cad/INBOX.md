@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0061: the B-001 stand is merged; the machine-side station is T-0217 (after T-0208), which also reads the camera drawing through CI and tightens three asserts → see `lanes/cad/findings/T-0061.md`
 - from T-0134: 14 bought models have `bom_id: None`; `tray_eject_spring` still names S-016 (T-0202 amended); the track motor placeholder is the 17HS19, the register buys the 17HS15 (T-0190) → see `lanes/demo/findings/T-0134.md`
 - from T-0131: the twin reads `pocket_study.py` and `pick_head.py` by text: renaming `CARD_W`, `CLEARANCE`, `LEAD_IN`, `LEAD_ANGLE_DEG`, `CUP_LIP_D`, `RULE_R` or `RULE_Z` turns `sim twin` red → see `lanes/sim/findings/T-0131.md`
 - from T-0138: OP-4 reads `parts[*].model.bom_id` in `assembly.json`; a null counts as no register row → see `lanes/qa/findings/T-0138.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0248 (own lane, merged, passed): no check guards the nut slots' position in `beam_root.py`; `track_motor_mount.py`:11 and `cad/assembly.py`:239 still say "no P-number yet"; the note at `cad/assembly.py`:615 still says M2 × 6, a 1 mm key and a 0.25 mm feeler (T-0253, T-0254); a 3 mm cart plate would need the grip redrawn (after **T-0286**) → see `lanes/cad/findings/T-0248.md`
 - from T-0257: `check_guides.py --release` fails on any printed piece the guide's table lacks, so a new part needs a row in `release/guide/ASSEMBLY.md` (a warning until release) → see `lanes/docs/findings/T-0257.md`
 - from T-0266: nothing to change. → see `lanes/bom/findings/T-0266.md`
+- from T-0267: where a person reaches the Pi–board USB cable and the Pi's sensor plugs in the closed machine (two `OPEN`s in the fault table); → see `lanes/docs/findings/T-0267.md`
