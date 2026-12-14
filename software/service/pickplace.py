@@ -195,11 +195,15 @@ def passes_cancel_on(method):
 
 class CountLost(MotionError):
     """The firmware has no count (`_CC.wall_columns` 0) while a card is on the cup, read just before a move to a pocket
-    beyond the starter (T-0242). Only a firmware restart or the cover loop opening zeroes it, and either way the pump
-    has stopped: nothing is sent, and recovery (`count_lost`) homes, counts and looks for the card."""
+    beyond the starter (T-0242). Only a firmware restart or the cover loop opening zeroes it. Nothing is sent. A restart
+    stops the pump and the card falls: the vacuum reads lost and recovery (`count_lost`) homes, counts and looks for the
+    card. The cover loop opening leaves the pump on (ICD-03 section 4) and the card held: `_deliver` catches this, sets
+    the card down in the starter, counts and carries it on (`count_lost_held`, T-0281). Never a `RELEASE` of a card the
+    vacuum switch says is still held."""
 
     def __init__(self, pocket: int):
-        super().__init__(None, f"no count from the firmware before GOTO_POCKET {pocket}: it restarted with a card on the cup")
+        super().__init__(None, f"no count from the firmware before GOTO_POCKET {pocket} with a card on the cup: it "
+                               "restarted, or the cover loop opened")
         self.pocket = pocket
 
 
@@ -239,6 +243,7 @@ class Machine:
         self.wall_travel: float | None = None                    # MEASURE_WALL's last travel, mm
         self.wall_notice: dict | None = None                     # what the last count changed, for the app (ICD-04 `wall`)
         self.wall_error: str | None = None                       # FAULT `wall_count`: the plain message
+        self._job_id = None                                      # the job a count made inside a cycle or a check is logged under (T-0281)
         try:
             self._startup()
         finally:
@@ -535,10 +540,10 @@ class Machine:
         """Nothing on the cup, about to move: if the firmware has no count (`_count_kept`), `HOME` if owed and
         `MEASURE_WALL` now, since the firmware holds an unmeasured wall to the starter (ICD-03 section 1, T-0223).
         Changes no state. Raises `WallUncounted` (no usable count), `motion.HomeFailed`, or the `LinkError` of a read
-        or command with no answer."""
+        or command with no answer. Logged under `job_id`, else the job running (`_job_id`)."""
         if not self._count_kept():
             self._ready()
-            self._measure_wall(job_id)
+            self._measure_wall(self._job_id if job_id is None else job_id)
 
     def _to_pocket(self, pocket: int, carrying: bool = False) -> None:
         """`GOTO_POCKET`: the one place the service sends it (T-0242). Before a pocket beyond the two-column starter
@@ -547,13 +552,20 @@ class Machine:
         With nothing on the cup it counts there and then (`_counted`) and goes on; with a card on the cup it raises
         `CountLost` and sends nothing, since the restart has already dropped the card. Call sites: the pick's source
         (`_pick`), the destination (`_deliver`), and every empty-cup touch (`_probe`: recovery, `check_columns`, a jam a
-        person cleared)."""
+        person cleared).
+
+        A count made here may find the wall changed (the cover loop opened and a column came off): a pocket now in a
+        column `absent` or `uncalibrated` is not sent, and `WallUncounted` says why, as `_wall_before_move` does (T-0281)."""
         if wall.beyond_starter(pocket):
             if carrying:
                 if not self._count_kept():
                     raise CountLost(pocket)
-            else:
-                self._counted(getattr(self, "_job_id", None))
+            elif not self._count_kept():
+                self._counted()
+                if pocket in self.unusable:
+                    self.wall_error = (f"Pocket {pocket} is in a column that is not on the wall or not calibrated since "
+                                       "the wall was counted again in the middle of a job: put the column back, or empty it")
+                    raise WallUncounted(self.wall_error)
         self.twin.goto_pocket(pocket)
 
     def _wall_before_move(self, pockets=()) -> None:
@@ -646,6 +658,13 @@ class Machine:
         left `suspect` (and, after a stop or a motion error, those still unusable)."""
         if self.state != "IDLE":
             raise Stop("busy")
+        prev, self._job_id = self._job_id, job_id
+        try:
+            return self._check_columns(job_id, recalibrate)
+        finally:
+            self._job_id = prev
+
+    def _check_columns(self, job_id, recalibrate) -> list[int]:
         try:
             kept = self._count_kept()                            # the firmware may have restarted while we waited (T-0242)
         except motion.LinkError as err:
@@ -677,7 +696,6 @@ class Machine:
         try:
             if new or again:
                 self._ready()
-                self._job_id = job_id
                 self.calibrate(sorted(set(new) | set(again)))
             for pocket in new + [p for p in doubted if p not in new]:
                 want = self._count(pocket) * T
@@ -721,7 +739,7 @@ class Machine:
         3.11) and takes each touched empty floor into the floor table. Raises `calibration.CalibrationStopped` or the
         motion error as it came."""
         rec = calibration.run(self.twin, pockets, self.calibration_record(), on_level=self._level_sent)
-        self._keep(rec, getattr(self, "_job_id", None))
+        self._keep(rec, self._job_id)
 
     def _level_sent(self, level: int, dz: float) -> None:
         """`SET_LEVEL_OFFSET` accepted: kept at once (ICD-05 3.11), so a job that stops after it leaves the record
@@ -804,14 +822,25 @@ class Machine:
         returned), `IDLE` (`calibration_stopped`, None, `calibration_error` says which pocket), or as recovery does."""
         if self.state != "IDLE":
             raise Stop("busy")
-        if not self.wall_known:
+        prev, self._job_id = self._job_id, job_id
+        try:
+            return self._calibrate_wall(pockets, job_id)
+        finally:
+            self._job_id = prev
+
+    def _calibrate_wall(self, pockets, job_id) -> dict | None:
+        try:
+            kept = self._count_kept()                            # the firmware may have restarted while we waited (T-0281)
+        except motion.LinkError as err:
+            self._no_answer(err)
+            return None
+        if not kept:
             self.count_wall(job_id)
             if self.state != "IDLE":
                 return None
         self._go("WALL", "calibrate")
         try:
             self._ready()
-            self._job_id = job_id
             self.calibrate(pockets)                              # None: the whole wall, levels set from their own tops
         except calibration.CalibrationStopped as err:
             self.calibration_error = str(err)
@@ -905,7 +934,17 @@ class Machine:
 
     def _cycle(self, kind: str, src: int, dst: int | None, *, card_id=None, reason=None, origin=None,
                choose_dst=None, job_id=None, force=False) -> dict:
-        """Pick the top card of `src` and place it. Returns what was logged; raises Stop otherwise."""
+        """Pick the top card of `src` and place it. Returns what was logged; raises Stop otherwise. A count made inside
+        the cycle is logged under `job_id` (T-0281)."""
+        prev, self._job_id = self._job_id, job_id
+        try:
+            return self._one_cycle(kind, src, dst, card_id=card_id, reason=reason, origin=origin, choose_dst=choose_dst,
+                                   job_id=job_id, force=force)
+        finally:
+            self._job_id = prev
+
+    def _one_cycle(self, kind: str, src: int, dst: int | None, *, card_id, reason, origin, choose_dst, job_id,
+                   force) -> dict:
         if self.state in ("IDLE", "TRAY_OPEN"):
             try:
                 self._read_tray_switches()
@@ -1048,7 +1087,13 @@ class Machine:
         blocked = 0
         while True:
             dst = ctx["dst"]
-            self._to_pocket(dst, carrying=True)                   # CountLost after a silent restart (T-0242)
+            try:
+                self._to_pocket(dst, carrying=True)               # CountLost after a silent restart (T-0242)
+            except CountLost:
+                if not t.vacuum_ok():                             # a restart: the pump stopped and the card fell
+                    raise
+                self._set_down_for_count(ctx)                     # the cover loop opened: the card is still held (T-0281)
+                continue
             self.hook("over_dst")
             if not t.vacuum_ok():
                 return self._loose(ctx, "vacuum_lost")
@@ -1077,6 +1122,7 @@ class Machine:
                 self._go("JAMMED", "reject_blocked")
                 raise Stop("jam", dst)
             ctx["dst"], ctx["reason"] = self.reject, "reject"
+            ctx.pop("then", None)                                 # a card set down for a count goes no further from the tray
             self._journal(dst=self.reject)
             self._go("TO_DST", "divert_to_reject")
         t.release()
@@ -1094,7 +1140,39 @@ class Machine:
             self._mark(dst, "spread", ctx["job_id"])
         card_id = self._log(ctx, delta if found == "mismatch" else 0, measured)
         self._go("IDLE", "placed" if found != "mismatch" else "placed_mismatch")
-        return dict(card_id=card_id, dst=dst, printing=ctx["scryfall_id"], delta=delta if found == "mismatch" else 0)
+        placed = dict(card_id=card_id, dst=dst, printing=ctx["scryfall_id"], delta=delta if found == "mismatch" else 0)
+        if ctx.get("then") is not None:
+            return self._carry_on(ctx, placed)
+        return placed
+
+    def _set_down_for_count(self, ctx: dict) -> None:
+        """A card still held, on its way to a pocket beyond the starter, and the firmware has no count: the cover loop
+        opened and closed under the cycle (ICD-03 section 4: the head held, the pump on, not homed, `_CC.wall_columns` 0).
+        `MEASURE_WALL` refuses a held card (ICD-03 section 1), and the firmware refuses the pocket until it counts, so the
+        card is set down in the starter first: `HOME` (a held card stays on the cup), then the first scratch pocket that is
+        neither suspect nor unusable, else the reject tray. Once it is placed and logged there, `_carry_on` counts and
+        moves it on to where it was going. The journal follows the new destination, so a restart on the way recovers as
+        for any move to that pocket (T-0281, judgment call)."""
+        doubt = self.suspect | self.unusable
+        park = next((p for p in self.scratch if p not in doubt), None)
+        self.must_home = True
+        self._ready()
+        if park is None:                                         # nowhere in the starter to wait: the reject tray, and stop there
+            ctx["dst"], ctx["reason"] = self.reject, "reject"
+            ctx.pop("then", None)
+        else:
+            ctx["then"], ctx["dst"] = ctx["dst"], park
+        self._journal(dst=ctx["dst"])
+        self._go("TO_DST", "count_lost_held")
+
+    def _carry_on(self, ctx: dict, placed: dict) -> dict:
+        """The second half of `_set_down_for_count`: the card lies on top of the scratch pocket and is catalogued there.
+        A transfer from there to where it was going, which counts first as every cycle does after the firmware lost its
+        count. Returns that move, with the identification the first half made."""
+        trusted = ctx.get("force") or ctx["kind"] in ("reverify", "resolve")
+        moved = self._cycle("transfer", placed["dst"], ctx["then"], card_id=placed["card_id"],
+                            reason=ctx["reason"] or "transfer", job_id=ctx["job_id"], force=bool(trusted))
+        return dict(moved, printing=placed["printing"])
 
     def _loose(self, ctx: dict, signal: str) -> dict:
         """The card left the cup somewhere that is not a pocket the machine can name."""

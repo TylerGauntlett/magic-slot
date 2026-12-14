@@ -1,6 +1,6 @@
 # The service's pick-and-place state machine
 
-Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149; so do a failed status or sensor read and a cancelled call since T-0156; counts the wall's columns and uses them since T-0170, section 11; counts again after a firmware restart since T-0233, sections 7 and 11; the cover loop specified in section 12 by T-0261, not yet in the model). Owner: `app`. Incremental tier: detail under the app lane's headline
+Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149; so do a failed status or sensor read and a cancelled call since T-0156; counts the wall's columns and uses them since T-0170, section 11; counts again after a firmware restart since T-0233, sections 7 and 11; the cover loop specified in section 12 by T-0261, not yet in the model; never releases a held card for a lost count since T-0281, section 4). Owner: `app`. Incremental tier: detail under the app lane's headline
 decisions, reviewed by the synthesizer.
 
 The firmware can move, grip and touch, but it cannot decide anything from what it has just measured (finding
@@ -171,7 +171,8 @@ journal says it is in the air.
 | `TO_DST` | `touch_mouth_card_held` | `TO_DST` | `mouth`, card still on the cup, first time | `LIFT`; approach again (a fresh `GOTO_POCKET` re-centres the head) | `test_a_blocked_mouth_is_tried_again_and_the_card_placed` |
 | `TO_DST` | `divert_to_reject` | `TO_DST` | `mouth`, card still held, second time | Mark the destination suspect (`obstructed`); the destination becomes the reject tray | `test_a_mouth_blocked_twice_diverts_the_card_to_the_reject_tray` |
 | `TO_DST` | `reject_blocked` | `JAMMED` | The reject tray is blocked as well | Mark it suspect (`obstructed`); lower, `RELEASE`, `LIFT`; journal `jammed` | `test_reject_tray_blocked_as_well_waits_for_a_person` |
-| `TO_DST` | `count_lost` | `RECOVER` | About to send `GOTO_POCKET` to a destination beyond the starter with a card on the cup, `_CC.wall_columns` reads 0: the firmware restarted (or the cover loop opened) since the last read, so the pump stopped and the card fell (T-0242) | Nothing is sent (`CountLost`); section 7 from the journal: `RELEASE`, `HOME`, count, then the touches | `test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse` |
+| `TO_DST` | `count_lost` | `RECOVER` | About to send `GOTO_POCKET` to a destination beyond the starter with a card on the cup, `_CC.wall_columns` reads 0, **and the vacuum reads the card gone**: the firmware restarted since the last read, so the pump stopped and the card fell (T-0242, T-0281) | Nothing is sent (`CountLost`); section 7 from the journal: `RELEASE`, `HOME`, count, then the touches | `test_a_silent_restart_while_carrying_sends_no_move_the_firmware_would_refuse` |
+| `TO_DST` | `count_lost_held` | `TO_DST` | The same read of 0, **with the vacuum reading the card still held**: the cover loop opened and closed under the cycle (ICD-03 section 4: the head holds, the pump stays on, not homed, the count forgotten). `MEASURE_WALL` refuses a held card and the firmware refuses the pocket until it counts (T-0281) | Never `RELEASE`. `HOME` (the card stays on the cup); the destination becomes the first scratch pocket neither suspect nor unusable (in the starter), journal updated; the card is placed and logged there as any move; then a transfer from there to the first destination, which counts first as every cycle does. With no such scratch pocket, the reject tray, and the job ends there | `test_a_cover_opened_and_closed_with_a_card_held_sets_it_down_counts_and_carries_it_on`, `test_a_card_held_with_no_scratch_pocket_to_wait_on_goes_to_the_reject_tray` |
 | `TO_DST` | `motion_error` | `RECOVER` | A command failed | Section 7 | `test_motion_error_with_the_card_held_resumes_and_with_a_shutdown_recovers`, `test_a_probe_error_with_the_card_held_homes_then_finishes_the_move` |
 | `IDLE` | `one_high_after_transfer` | `CONFIRM` | A `transfer` between two trusted pockets was placed one card high | `GOTO_POCKET src`, `TOUCH`, `LIFT` | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
 | `CONFIRM` | `source_confirms_double` | `IDLE` | The source reads two cards lower than before the pick | Write a `correction` moving the next card of the source to just under the moved card; append `verified` (`double_confirmed`) for both pockets | `test_rule2_double_on_a_transfer_is_caught_at_the_place_confirmed_at_the_source_and_repaired` |
@@ -216,7 +217,7 @@ Specified here but not in the model, because the model runs one command at a tim
 | Stop button | `POST /printer/emergency_stop` (finding T-0015), then exactly the `motion_error` path |
 | A tray opens while a card is on the cup and that tray's pocket is the next one to be touched | Hold above it with the pump on and prompt "close the tray". Never lower into a tray pocket whose switch is open: there is no pile and no floor under the cup. No time limit for the MVP (judgment call in the finding) |
 | A tray opens during a cycle that does not use it | Finish the cycle, then `TRAY_OPEN` |
-| A firmware command does not return | The service's own timeout per command [assumed 30 s; T-0015 could not find Moonraker's] raises `TimeoutError`; `motion.Link` turns it into `LinkError`, then the `motion_error` path ends in `FAULT` (`link_lost`). The model checks the path, not the timer (`test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`) |
+| A firmware command does not return | The service's own timeout per command (`motion.timeout_s`: [assumed 30 s; T-0015 could not find Moonraker's]; `MEASURE_WALL` 150 s [derived from assumed: its longest run, about 112 s, with a quarter to spare], T-0281) raises `TimeoutError`; `motion.Link` turns it into `LinkError`, then the `motion_error` path ends in `FAULT` (`link_lost`). The model checks the path, not the timer (`test_a_dropped_connection_while_carrying_ends_in_fault_with_the_card_held`) |
 | A status read does not return (`toolhead.homed_axes`, `_CC.touch_z`) | The same timeout and the same path: `LinkError`, `FAULT` (`link_lost`) (T-0156; `test_no_answer_to_the_homed_read_during_intake_ends_in_fault`) |
 | A Pi sensor read raises (vacuum on I2C, a tray switch, the camera) | `SensorError`, `FAULT` (`sensor_failed`) (T-0156). How long the service waits on each before it raises is the real driver's; the model raises at once |
 
@@ -724,12 +725,20 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   sends that command from one place, `_to_pocket` (the pick's source, the destination, and every empty-cup touch of
   recovery, `check_columns`, a confirming touch and a cleared jam), which reads `_CC.wall_columns` first. With nothing
   on the cup a 0 is counted there and then (`HOME` if owed, `MEASURE_WALL`) and the job goes on; with a card on the
-  cup nothing is sent (`TO_DST` → `RECOVER`, `count_lost`), since only a restart or the loop opening zeroes the count
-  and either has already dropped the card. `check_columns` reads it as it starts and counts first on a 0, so the
-  pockets it touches are read from the catalog after the count. The window left is between that read and the command
+  cup nothing is sent. Only a restart or the loop opening zeroes the count, and the vacuum tells them apart: a restart
+  stops the pump and the card has fallen (`TO_DST` → `RECOVER`, `count_lost`); the loop opening leaves the pump on and
+  the card held, so it is set down on a scratch pocket in the starter, the wall counted, and the card carried on from
+  there (`count_lost_held`, T-0281; a card the vacuum says is held is never released). A count made inside `_to_pocket`
+  that finds the pocket's own column `absent` or `uncalibrated` sends nothing there: `WallUncounted`, so `FAULT`
+  (`wall_count`) saying which pocket, as recovery's `_wall_before_move` does (T-0281). `check_columns` and
+  `calibrate_wall` read it as they start and count first on a 0 (T-0242, T-0281), so the pockets they calibrate and
+  touch are read from the catalog after the count. A count inside a cycle or a check is logged under that job's id
+  (`_job_id`, set for the job and cleared after it, T-0281). The window left is between that read and the command
   itself; a restart inside it costs one refusal, which recovery handles as before. The read is one Moonraker status
-  query; only a 0 costs a count. `MEASURE_WALL` takes about 12, 31 and 50 s at two, three and four columns
-  `[derived from assumed: ICD-03 section 1, T-0223]`, so the service does not count before every job.
+  query; only a 0 costs a count. `MEASURE_WALL` takes about 18, 49 and 80 s at two, three and four columns, and about
+  112 s with a switch that never trips (every window searched, then `HOME`) `[derived from assumed: ICD-03 section 1,
+  simulation/twin/TIMES.md, movetime.measure_wall_plan, T-0249]`, so the service does not count before every job, and
+  its wait for the count's answer is 150 s, not the 30 s of every other command (`motion.timeout_s`, T-0281).
 - **The count is the service's.** `wall.columns_from_travel` is ADR-0027's formula, the same as the twin's and the
   firmware's (`test_the_service_counts_as_the_twin_and_the_adr_do`). Until T-0169 merges, `MEASURE_WALL` is in the twin
   as a proposed command, and the twin returns no travel where the firmware will refuse with a name: both end in
