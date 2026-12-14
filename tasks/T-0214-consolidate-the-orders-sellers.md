@@ -30,3 +30,7 @@ The one order (O-003, T-0120) has 24 sellers, 11 of them with one line, and abou
 - [ ] `build_bom.py --check`, `pytest lanes/bom` and the `bom` workflow green; `--changes` against the commit before shows only the moved lines.
 - [ ] The page's staleness sentence is true on any day it is read (review of #227: staleness is measured from the newest read, so after the printed date an unchanged page still lists no line). If T-0204 already fixed it, say so.
 - [ ] Evidence tags. Finding with Impacts, Proposed next tasks and Judgment calls.
+
+## Amendment (R-20261214-1504-synth, 2026-12-14)
+
+- **From T-0266 (#345, merged; C-1375):** OpenBuilds' cut-to-order price could not be read from a session or CI, so hand cutting stands. If this run can read OpenBuilds' standard lengths and prices, say whether buying the rails cut (543, 543, 236, 216, 216 mm) beats two 1.5 m bars of S-023 landed, `[verified]`; if it cannot, say so and leave S-023 as it is.

@@ -42,3 +42,7 @@ Created by R-20261209-1540-synth from findings T-0138 and T-0150.
 ## Amendment (R-20261209-2207-synth, 2026-12-09)
 
 - **From T-0215 (#243, merged):** ADR-0023 should also say (a) the four fields OP-6 reads from `collide.json` (`drawn_retriever`, `bought_obstacles`, `interferences`, `accepted`; T-0222 writes them) and (b) which register rows OP-8's "every machine row to an instance" exempts: taken literally it lists 43 machine rows with no instance, most of them fasteners, filament and wire that cad never places → `lanes/qa/findings/T-0215.md`.
+
+## Amendment (R-20261214-1504-synth, 2026-12-14)
+
+- **From T-0261 (#342, merged):** rows 3 and 6 of T-0154's ICD-04 table can close as well (ICD-04 has no open decision left: sections 2e, 2f, the calibration surface and `covers.closed`). The third criterion now reads: rows 1, 3, 4, 5 and 6 closed; say what rows 2 and 7 still wait on.

@@ -39,3 +39,7 @@ T-0264 (merged, #310) made `SET_POCKET_OFFSET` and `CAL_TOUCH` agree between twi
 
 - Editing `machine.cfg` or ICD-03 (fw: T-0249, T-0260, T-0263)
 - The scratch pockets by column (T-0196)
+
+## Amendment (R-20261214-1504-synth, 2026-12-14)
+
+- **From T-0263 (#344, merged):** `_GOTO` now decides `ruled` with `eps` = 1e-6 mm (the twin's `ARRIVE_EPS_MM`), but `movetime.travel_path` still tests `x1 != x0` exactly. Make it `abs(x1 - x0) > ARRIVE_EPS_MM`, with a twin test at the 0.0005 mm hair-left target that fails on today's code.

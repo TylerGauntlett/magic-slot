@@ -356,6 +356,10 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1374** | The add-on kit's magnet share (T-0266) | The whole second pack ($10.99), because the column needs it | A tenth of a pack ($2.20), as before | `ADDON_BOUGHT`'s used count; one value |
 | **C-1375** | Cut the rails by hand or have them cut to order (T-0266) | Keep hand cutting: OpenBuilds' cut-to-order price could not be read, and custom lengths cannot be returned | Five lengths cut to order, priced unread | Swap S-023 for five rows |
 | **C-1377** to **C-1395** | T-0267 (6: setup guide, manual), T-0281 (6: held card set down in the starter), T-0253 (7: lift stop, Z home lead-ins 4.7 mm) | Full rows in [`calls/CALLS.md`](calls/CALLS.md) (page size limit) | | |
+| **C-1396** | Which follow-ups of eight review notes became tasks (synthesizer) | Seven: T-0297 (mech, waits on T-0287), T-0298 (app, waits on T-0291), T-0299 (fw), T-0300 (elec), T-0301 (docs), T-0302 (app), T-0303 (demo); eight tasks amended (T-0214, T-0220, T-0250, T-0268, T-0278, T-0279, T-0285, T-0294) | A task for each proposal; the decklist parser, photo keeping, recognition returning the card's outline and the guide's pictures stay proposals | Proposals stay in the lanes' inboxes |
+| **C-1397** | A mech task while mech has five ready (ICD-01 against the drawing: Z home lead-in 3.1 written, 4.7 drawn; the top rail's sockets) (synthesizer) | Created as T-0297, waiting on T-0287 so the ready queue does not grow | Fold it into T-0287, already amended twice | None |
+| **C-1398** | Gate G2 on 2026-12-14 (synthesizer) | Not ticked: six interface documents at Draft, four conflict rows open, one listed conflict in the collision check | — | — |
+| **C-1399** | The base commit for 'since the last synthesizer' (synthesizer) | 4785d90a (#340) by hand: bookkeep.py since returns this run's own claim commit on its branch (T-0250, amended) | Trust the script's answer (it compares against nothing) | None |
 
 <!-- calls:previous -->
 The run before: C-1256 to C-1294, in [`human/calls/CALLS.md`](calls/CALLS.md).
