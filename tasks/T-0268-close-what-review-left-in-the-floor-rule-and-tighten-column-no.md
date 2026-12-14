@@ -35,3 +35,7 @@ Review of T-0265 (#309) and T-0229 (#302) left four things in the service and IC
 
 - Carrying `check_stops` and the calibration error to the app (with T-0261)
 - Writing `service_pocket_cal` offsets as each one is accepted (app, proposed)
+
+## Amendment (R-20261214-1504-synth, 2026-12-14)
+
+- **From T-0261 (#342, merged):** ICD-05 section 5's open item "whether `image_ref` captures are kept, and for how long" is answered by ICD-04 2f. Replace the open item with a pointer to 2f.

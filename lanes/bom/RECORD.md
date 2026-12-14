@@ -3,13 +3,15 @@
 Status: Proposed
 Reviewed by Tyler: no (ticked in `human/GATES.md`; nothing waits on it)
 
+> **Status note (R-20261214-1504-synth, 2026-12-14).** Merged: T-0266. **No order line added, dropped or swapped and no total changed** (S-023's text restated: hand cutting stands, C-1375). **The bench subset is 50 lines, $958.91, 24 sellers** (was 41, $759.31, 20): nine lines the bench pages name joined it, and `--check` now fails when B-001 or B-002 cites a bought ID outside it. **One more column as a kit is $62.98 at the one order's prices (was $53.71), $95.94 alone**: a whole second magnet pack and the joint frame. No headline changed. Ready: T-0285 (amended: two M3 × 8 for the lift's stop), T-0214 (amended: OpenBuilds' lengths), T-0284.
+
 > **Status note (R-20261213-0606-synth, 2026-12-13).** Merged: T-0236. **The photo station's matte mid-grey filament is a row: S-081**, PolyTerra Fossil Gray, one 1 kg spool, $21.94 at U.S. Plastic `[verified by the finding, re-read by review 2026-12-13]`, the 31st seller. Register 91 rows; O-003 88 lines; machine total $1,251.92 for 77 rows; 3 lines unpriced. Next free IDs S-082, F-017. Left: `price_urls.txt` has no line for S-081, B-002's `used_in` for S-042, S-041 and S-051 (T-0266, amended), fewer sellers (T-0214). No headline changed.
 
 > **Status note (T-0232, 2026-12-11).** **The cover loop is in the register: S-042 (ten Littelfuse 59010 reeds,
 > DigiKey, $96.29), S-077 (28 AWG wire, Pololu, $9.95) and S-080 (heat-shrink, Adafruit, $4.95); S-041 now counts the
 > eight sensing magnets (46 of its 50).** The machine is **$1,229.98 for 76 rows** (was $1,118.79 after T-0231); the one order is
 > 87 lines at 30 sellers, $1,432.57, needed lines $1,285.01; 3 decided lines unpriced (the cord grommet, PLA, PETG).
-> One more column is **$54.07 at the one order's prices, or $95.94 bought alone** (with its two reeds and wire).
+> One more column is **$62.98 at the one order's prices, or $95.94 bought alone** (T-0266) (with its two reeds and wire).
 > DigiKey's US page refused both readers on the day, so S-042's US price is T-0178's read of 2026-12-10 and only its
 > stock (345) was read again, on DigiKey's Canadian page (finding T-0232).
 

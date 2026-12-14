@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0052, T-0142, T-0117: the light strip never goes on a fan output; pins 2, 4, 6 are the screen's; setup chapter 3 can be outlined now and written after the install script (T-0162, waits on T-0158) → see `lanes/fw/findings/T-0117.md`
 - from T-0155: an "Adding a column" chapter (T-0172, after cad's T-0167) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0147: the assembly order for keepers, rails and sockets is in the finding, steps 4 to 6 (T-0115) → see `lanes/cad/findings/T-0147.md`
 - from T-0153: the user guide says nothing over 2 kg on top → see ADR-0018 Amendment 1
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0262: a guide link that leads nowhere now fails `guide-pages` on the pull request, as does a step reference to a step that is not there, raw HTML, or a picture field naming a file that is not rendered without the marker. → see `lanes/demo/findings/T-0262.md`
 - from T-0266: the 0.15 mm feeler is on the order page's bench list only. → see `lanes/bom/findings/T-0266.md`
 - from T-0253: the assembly guide's step that sets the switch then the tab (ADR-0016 Amendment 4 D4) can name the part now: `bin_tower_stop`, two M3 × 8, loosen, lower onto the 1.0 mm feeler until the switch trips, tighten. → see `lanes/cad/findings/T-0253.md`
+- from T-0192: T-0172 can start. → see `lanes/cad/findings/T-0192.md`
