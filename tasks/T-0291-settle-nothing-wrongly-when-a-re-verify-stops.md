@@ -3,13 +3,13 @@ id: T-0291
 title: Settle nothing wrongly when a re-verify stops: the card in flight after a jam or a restart, and tests that hold the floor match
 lane: app
 phase: F1
-status: todo
+status: claimed
 priority: 1
 model: opus
 depends_on: [T-0281]
 needs: none
 outputs: [software/service/pickplace.py, software/service/test_pickplace.py, software/service/STATE_MACHINE.md, software/service/soak_report.py, docs/interfaces/ICD-05-catalog-schema.md, lanes/app/findings/T-0291.md]
-claimed_by:
+claimed_by: R-20261214-1504-worker-T-0291
 ---
 
 ## Goal
