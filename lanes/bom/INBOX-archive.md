@@ -49,3 +49,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0125: the 5-inch Raspberry Pi Touch Display 2 needs a row (T-0143); Tyler's Pi is 4 GB, so no upgrade line → see `lanes/sys/findings/T-0125.md`
 - from T-0126: two MR52ZZ bearings and a 2 × 10 mm pin have no row; S-023's cut list becomes 800 + 800 + 236 mm and 800 mm is sold pre-cut (T-0102 amended) → see `lanes/mech/findings/T-0126.md`
 - from T-0124: S-041, one pack of 50 covers the 32 drawn magnets; twelve printed keepers and glue (T-0102 amended) → see `lanes/cad/findings/T-0124.md`
+- from T-0133: S-016 buys 2 springs, 8 are drawn (T-0102) → see `lanes/demo/findings/T-0133.md`
