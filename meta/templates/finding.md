@@ -18,6 +18,8 @@ The answer or recommendation in three sentences or fewer.
 
 ## Impacts on other lanes
 
+One bullet per lane, in this shape (`meta/bookkeep.py route` reads it): `` - `lane`: what changes ``.
+
 - `elec`: what changes for them and why
 - `fw`: …
 
@@ -27,8 +29,9 @@ The answer or recommendation in three sentences or fewer.
 
 ## Judgment calls
 
-Choices you made that Tyler might have made differently. You do not ask; you decide and list them here. The
-synthesizer copies them to `human/REVIEW.md`, where he can override any of them.
+Choices you made that Tyler might have made differently. You do not ask; you decide and list them here. On merge,
+`meta/bookkeep.py calls` numbers them into `human/calls/CALLS.md` and `human/REVIEW.md`, where he can override any.
+Keep this four-column table; do not number the rows.
 
 | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- |

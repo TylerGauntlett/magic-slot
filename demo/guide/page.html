@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+/* One page per guide (T-0262). Read on a phone beside the parts, on a laptop, or printed from the browser
+   (release/guide/STYLE.md "How the guides reach the reader"). No external files: the Pi serves these offline. */
+:root { --ink: #1d1d1f; --muted: #5b5b60; --line: #d9d9de; --paper: #ffffff; --tint: #f4f4f6; --accent: #0b5cad; }
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #ececf0; --muted: #a6a6ad; --line: #3a3a40; --paper: #17171a; --tint: #222227; --accent: #7db4ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink);
+  font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header, main, footer { max-width: 46rem; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 12px; font-size: 14px; color: var(--muted); }
+footer { padding: 24px 16px 40px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 40px; }
+a { color: var(--accent); }
+h1 { font-size: 1.8rem; line-height: 1.2; margin: 0.6em 0 0.4em; }
+h2 { font-size: 1.35rem; margin: 2em 0 0.5em; padding-top: 0.4em; border-top: 2px solid var(--line); }
+h3 { font-size: 1.08rem; margin: 0 0 0.4em; }
+.step { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 16px 0; }
+.step ul { padding-left: 1.1em; margin: 0; }
+.step li { margin: 4px 0; }
+figure { margin: 8px 0 12px; }
+figure img { display: block; width: 100%; max-width: 600px; height: auto; background: #fff; border-radius: 4px; }
+.no-picture { margin: 4px 0 10px; padding: 6px 10px; background: var(--tint); border-left: 3px solid var(--line);
+  font-size: 14px; color: var(--muted); }
+blockquote { margin: 12px 0; padding: 8px 12px; background: var(--tint); border-left: 3px solid var(--accent); }
+blockquote p { margin: 0; }
+code { font: 0.9em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+pre { position: relative; background: var(--tint); padding: 10px 12px; border-radius: 6px; overflow-x: auto; }
+pre button { position: absolute; top: 6px; right: 6px; font-size: 12px; padding: 2px 8px; }
+.table { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; font-size: 15px; }
+th, td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: var(--tint); }
+.toc ol, .guides { padding-left: 1.3em; }
+.guides li { margin-bottom: 1em; }
+.guides p { margin: 0.2em 0; font-size: 14px; color: var(--muted); }
+@media print {
+  /* A step never splits across pages; each chapter starts a new page (STYLE.md "Page breaks"). */
+  :root { --ink: #000; --muted: #333; --line: #999; --paper: #fff; --tint: #f2f2f2; --accent: #000; }
+  body { font-size: 11pt; }
+  header, .toc, pre button { display: none; }
+  main { max-width: none; padding: 0; }
+  .step, figure, tr, pre { break-inside: avoid; }
+  h2 { break-before: page; border-top: none; }
+  h2, h3 { break-after: avoid; }
+  figure img { width: 120mm; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+<header><nav>{{nav}}</nav></header>
+<main>
+{{body}}
+</main>
+<footer>{{foot}}</footer>
+<script>
+// A copy button on every command to type (STYLE.md "Commands to type"). Without script the command is still there.
+document.querySelectorAll("pre.cmd").forEach(function (pre) {
+  var b = document.createElement("button");
+  b.type = "button"; b.textContent = "Copy";
+  b.addEventListener("click", function () {
+    var text = pre.querySelector("code") ? pre.querySelector("code").innerText : pre.innerText;
+    if (navigator.clipboard) navigator.clipboard.writeText(text.replace(/\n$/, "")).then(function () { b.textContent = "Copied"; });
+  });
+  pre.appendChild(b);
+});
+</script>
+</body>
+</html>
