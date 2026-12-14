@@ -3,7 +3,7 @@ id: T-0192
 title: Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 1
 model: fable
 depends_on: [T-0187, T-0190, T-0191, T-0251, T-0252]
@@ -24,12 +24,12 @@ The blueprint shows a 2 × 2 starter with one 1 × 2 column joined to it instead
 
 ## Acceptance criteria
 
-- [ ] `cad/assembly.py` builds the MVP as starter plus one add-on from the pieces of T-0187, T-0188, T-0190 and T-0191; interference, pocket and completeness checks pass; `pytest cad/tests` passes
-- [ ] The collision sweep shows zero interferences; the roller crosses the top-rail joint and the cart crosses the track-rail joint in the sweep
-- [ ] `demo/cad_sync.py --check` matches; the demo check and the browser page tests pass; the cad report's headline (how the wall grows) is updated in `lanes/cad/RECORD.md`
-- [ ] Every acceptance criterion of T-0167 is met on `main` after this merges, or the finding names what is not and why
-- [ ] Every number that matters carries an evidence tag
-- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
+- [x] `cad/assembly.py` builds the MVP as starter plus one add-on from the pieces of T-0187, T-0188, T-0190 and T-0191; interference, pocket and completeness checks pass; `pytest cad/tests` passes
+- [x] The collision sweep shows zero interferences; the roller crosses the top-rail joint and the cart crosses the track-rail joint in the sweep
+- [x] `demo/cad_sync.py --check` matches; the demo check and the browser page tests pass; the cad report's headline (how the wall grows) is updated in `lanes/cad/RECORD.md`
+- [x] Every acceptance criterion of T-0167 is met on `main` after this merges, or the finding names what is not and why
+- [x] Every number that matters carries an evidence tag
+- [x] Finding written with Impacts, Proposed next tasks and Judgment calls (do not number calls yourself)
 
 ## Out of scope
 
