@@ -167,7 +167,7 @@ CREATE TABLE pocket_check_log (
   event      TEXT NOT NULL CHECK (event IN ('suspect','verified')),
   cause      TEXT NOT NULL,                             -- see 3.6 for what each means
   job_id     TEXT,                                      -- the request during which it happened, if any
-  CHECK ((event = 'suspect'  AND cause IN ('height_mismatch','jam','obstructed','pick_failed','spread','fault','user','wall_changed'))
+  CHECK ((event = 'suspect'  AND cause IN ('height_mismatch','jam','obstructed','pick_failed','spread','fault','user','wall_changed','reverify_stopped'))
       OR (event = 'verified' AND cause IN ('reverify','resolved','double_confirmed','height_ok','user')))
 );
 CREATE INDEX pocket_check_log_pocket ON pocket_check_log (pocket_id, seq);
@@ -268,6 +268,14 @@ CREATE TABLE service_inflight (             -- at most one row: the card cycle i
   src_h0      REAL,                         -- source height at the touch before the pick
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
   ts          TEXT NOT NULL
+);
+CREATE TABLE service_reverify (             -- at most one row: a re-verify that has not reached its floor (3.6, 3.9; T-0291)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  pocket_id  INTEGER NOT NULL,              -- the pocket being verified
+  hold       INTEGER NOT NULL,              -- where its cards are set down
+  spare      INTEGER NOT NULL,              -- where a resolve puts a second card
+  job_id     TEXT,
+  ts         TEXT NOT NULL
 );
 CREATE TABLE service_pocket_cal (           -- the calibration job's record, one row per grid position (3.11)
   pocket_id  INTEGER PRIMARY KEY,           -- ICD-01 position: a pocket, or the photo station (no `pocket` row)

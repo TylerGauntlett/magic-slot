@@ -120,6 +120,14 @@ CREATE TABLE IF NOT EXISTS service_inflight (  -- at most one row: the card cycl
   at_pocket   INTEGER,                      -- phase 'jammed': the pocket with a card in its mouth
   ts          TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS service_reverify (  -- at most one row: a re-verify that has not reached its floor (T-0291)
+  one        INTEGER PRIMARY KEY CHECK (one = 1),
+  pocket_id  INTEGER NOT NULL,              -- the pocket being verified
+  hold       INTEGER NOT NULL,              -- where its cards are set down
+  spare      INTEGER NOT NULL,              -- where a resolve puts a second card
+  job_id     TEXT,
+  ts         TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS service_pocket_cal (  -- the calibration job's record, one row per grid position (3.11)
   pocket_id  INTEGER PRIMARY KEY,           -- ICD-01 position: a pocket, or the photo station (no `pocket` row)
   dx         REAL,                          -- sent with SET_POCKET_OFFSET, mm
@@ -193,6 +201,18 @@ def passes_cancel_on(method):
     return entry
 
 
+def closes_stopped_reverify(method):
+    """A person's answer, or start-up, that can finish the cycle a re-verify stopped in: afterwards the stopped job's
+    `hold` and `spare` are doubted (`Machine._close_stopped_reverify`, T-0291), after any mark the answer itself cleared."""
+    @functools.wraps(method)
+    def entry(self, *args, **kwargs):
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            self._close_stopped_reverify()
+    return entry
+
+
 class CountLost(MotionError):
     """The firmware has no count (`_CC.wall_columns` 0) while a card is on the cup, read just before a move to a pocket
     beyond the starter (T-0242). Only a firmware restart or the cover loop opening zeroes it. Nothing is sent. A restart
@@ -246,6 +266,7 @@ class Machine:
         self._job_id = None                                      # the job a count made inside a cycle or a check is logged under (T-0281)
         try:
             self._startup()
+            self._close_stopped_reverify()                       # a re-verify the power cut stopped (T-0291)
         finally:
             self._pass_cancel()
 
@@ -1316,8 +1337,9 @@ class Machine:
         if self.reads is not None:
             self.reads.append(dict(card=card_id, step=step, ids=ids, printing=printing, confidence=confidence,
                                    exact=candidates is None and printing is not None))
-        elif step != "new":
-            self._settle(card_id, printing, confidence, candidates)
+        # Outside a live re-verify (the card in flight logged after a jam, a fault or a restart stopped the job) the reading
+        # is placed card by card and settles nothing: only the floor's match may settle (T-0291). The pocket it lands on is
+        # doubted once the job is closed (`_close_stopped_reverify`).
         return card_id
 
     def _pick_found(self, origin, printing, dst, ids, candidates, confidence, job) -> tuple:
@@ -1439,6 +1461,25 @@ class Machine:
         except ValueError:
             return True
         return sum(without[k][c] for k, c in enumerate(other)) - best >= self.PLACE_COST
+
+    def _close_stopped_reverify(self, job_id=None) -> None:
+        """A re-verify that stopped before its floor (a jam, a fault, a loose card, a power cut: T-0291). Its cards were
+        placed on `hold` and `spare` card by card, one reading at a time, and that can be wrong (STATE_MACHINE.md section
+        6: a `name_only` reading whose wrong best guess is an exact card of the pocket takes that card). Nothing was
+        settled from them, but the catalog's order and choice of cards there is unchecked: once nothing is in flight and
+        no re-verify is running, each of the two that holds a card is doubted (`reverify_stopped`) and the row is closed.
+        Called where a stopped job comes back to rest: the job's own exit, `jam_cleared`, `loose_resolved`,
+        `fault_cleared`, start-up, and before the next re-verify. Written to the database, so a power cut loses nothing."""
+        if self.reads is not None or self._inflight():
+            return
+        row = self.db.execute("SELECT hold, spare, job_id FROM service_reverify").fetchone()
+        if row is None:
+            return
+        for p in row[:2]:
+            if self._count(p):
+                self._mark(p, "reverify_stopped", row[2] if job_id is None else job_id)
+        with self.db:
+            self.db.execute("DELETE FROM service_reverify")
 
     def _clear_journal(self) -> None:
         with self.db:
@@ -1597,12 +1638,16 @@ class Machine:
         cards back (`restore`) or leave them where they are. Returns the number of cards found."""
         hold = self.scratch[0] if hold is None else hold
         spare = self.scratch[1] if spare is None else spare
+        self._close_stopped_reverify()                            # an earlier job's doubt first: it may be this hold
         for p in (hold, spare):
             if p in self.suspect or self._count(p):
                 raise Stop("suspect" if p in self.suspect else "busy", p)
         found = 0
         start = [c for (c,) in self.db.execute("SELECT card_id FROM placement WHERE pocket_id = ? ORDER BY position", (pocket,))]
         self.reads = []                                           # matched as a whole at the floor (T-0280)
+        with self.db:                                             # open until the floor; survives a restart (T-0291)
+            self.db.execute("INSERT OR REPLACE INTO service_reverify VALUES (1, ?, ?, ?, ?, ?)", (pocket, hold, spare, job_id, now()))
+        floor = False
         try:
             while True:
                 try:
@@ -1618,9 +1663,13 @@ class Machine:
                         raise Stop("suspect", hold)
             with self.db:
                 self._rematch(start, job_id)
+                self.db.execute("DELETE FROM service_reverify")
+            floor = True
             catalog.rebuild_placement(self.db)                    # the floor's own rows below read `placement`
         finally:
             self.reads = None                                     # a job that stops before its floor settles nothing (section 6)
+            if not floor:
+                self._close_stopped_reverify()                    # now, or when a person or a restart has finished the cycle
         with self.db:                                             # the floor was touched: whatever the catalog still lists here is not here
             for (card_id,) in self.db.execute("SELECT card_id FROM placement WHERE pocket_id = ?", (pocket,)).fetchall():
                 self._move(card_id, "correction", pocket, None, "missing", job_id)
@@ -1635,6 +1684,7 @@ class Machine:
     # ---- a person helps ------------------------------------------------------------------------------
 
     @passes_cancel_on
+    @closes_stopped_reverify
     def jam_cleared(self, how: str) -> None:
         """A person dealt with the card in a pocket mouth: pushed it onto the stack ("top") or took it away ("out")."""
         j = self._inflight()
@@ -1677,6 +1727,7 @@ class Machine:
             self._go("IDLE", "person_cleared_unverified")
 
     @passes_cancel_on
+    @closes_stopped_reverify
     def loose_resolved(self) -> None:
         """A person looked for the loose card. Found or not, the catalog already says it left its pocket."""
         if self.state != "LOOSE":
@@ -1693,6 +1744,7 @@ class Machine:
         self._go("IDLE", "person_confirmed")
 
     @passes_cancel_on
+    @closes_stopped_reverify
     def fault_cleared(self) -> dict | None:
         """A person has looked at the machine after a `FAULT` (a cup switch that never tripped or was already
         pressed, a failed `HOME`, recovery that kept failing, or no answer from the firmware) and says it is fixed. Recovery runs again from the
