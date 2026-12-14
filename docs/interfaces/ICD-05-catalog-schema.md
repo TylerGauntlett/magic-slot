@@ -9,7 +9,9 @@ state machine by T-0075, 2026-12-04: sections 2, 3.3, 3.5 to 3.9, 4, 5; mismatch
 T-0265, 2026-12-11: sections 2, 3.11; an `exact` reading matched to `exact` cards of its printing before any
 `name_only` card, and 3.9's start-up column check stated as the code has it, by T-0241, 2026-12-13: sections 3.4,
 3.9; a re-verify's readings matched to the pocket's cards as a whole at its floor, settling only what the stack's order
-decides, and the correction reason `rematch`, by T-0280, 2026-12-13: sections 3.3, 3.4). Frozen at G2. Owner: `app`.
+decides, and the correction reason `rematch`, by T-0280, 2026-12-13: sections 3.3, 3.4; a re-verify stopped before its
+floor settles nothing and doubts its hold (`service_reverify`, cause `reverify_stopped`), and a settle needs the stack's
+order and the ranks to agree, by T-0291, 2026-12-14: sections 1, 2, 3.4, 3.6, 3.9). Frozen at G2. Owner: `app`.
 Boundary: the SQLite database on the Pi, as read and written by the service (planner, intake, API)
 and read by the simulation twin and the export tools.
 
@@ -39,6 +41,7 @@ nothing more than the log replayed. If they ever disagree, the log wins and the 
 | Missing card | `missing` (view) | Derived: cards whose last move was a correction to outside (3.7) |
 | Pocket height | `service_pocket_height` | Service working state: the last touch height per pocket (3.8) |
 | Card in flight | `service_inflight` | Service working state: at most one row, the card cycle in progress (3.9) |
+| Re-verify not yet at its floor | `service_reverify` | Service working state: at most one row, the re-verify in progress and its hold and spare (3.9, T-0291) |
 
 Requirements covered: R2 (always know where each card is), R3 (planner reads `placement`), R4 (search,
 fix misidentified cards, Moxfield export), R5 (printing and count only), and the "checked out to a deck" want.
@@ -469,12 +472,20 @@ What is recorded while a card is in the air (picked but not yet placed) is secti
   pocket's; the stack's order (the squared distance between the card's place from the top when the job began and the
   reading's: the camera reads top first, so a stray or a lost card shifts the places without reordering them); the
   score. Cards that change readings move by `rematch` corrections (3.3); a card no reading takes goes outside
-  (`missing`). Then an `exact` reading on a `name_only` card settles it, **only when every other complete match that
-  gives that reading another card costs at least one step of the stack's order more, or is impossible**: a rank score
-  alone, which wrong best guesses invert, never decides a settle, and two cards nothing tells apart both stay in
-  `review_queue`. A re-verify that stops before its floor does no floor match; the card in flight when it stopped is still
-  settled card by card after `jam_cleared` or a restart, and can be settled wrongly (review of T-0280; T-0291). A reading that took a card from another
-  suspect pocket, or made a new card, keeps it.
+  (`missing`). Then an `exact` reading on a `name_only` card settles it **only when the evidence decides it** (T-0280,
+  T-0291): every card the pocket held when the job began was read, every other complete match that gives that reading
+  another card costs at least one step of the stack's order more (or is impossible), and the ranks do not prefer another
+  card for it (without the stack's order, the best match that gives it another card is no cheaper). A rank score alone,
+  which wrong best guesses invert, never decides a settle; where the stack's order and the ranks disagree nothing tells
+  a crossed pair from a swapped one, and where a card of the pocket was not read the places are shifted, so neither
+  is evidence. Then only an `exact` card, a lost card or no other possible match decides. Cards not settled stay in
+  `review_queue`, right by their candidates. A reading that took a card from another suspect pocket, or made a new card,
+  keeps it.
+- **A re-verify that stops before its floor settles nothing (T-0291).** A jam, a fault, a loose card or a power cut
+  stops it with its cards placed one reading at a time on the hold (and the spare), and the card in flight is logged
+  the same way after `jam_cleared` or a restart. None of them is settled, and since that placement can be wrong (the
+  card-by-card mechanism above), the hold and the spare, each that holds a card, become `suspect` (cause
+  `reverify_stopped`, 3.6) once nothing is in flight. `service_reverify` (3.9) keeps the job open across a restart for this.
 
 ### 3.5 Checkout and return
 
@@ -518,6 +529,7 @@ half a card, owned by `qa` and re-set from B-004's measured thickness, not part 
 | `pick_failed` | No vacuum after the third pick attempt [assumed count] | The source (not the feed tray) |
 | `spread` | A person forced a move out of a suspect pocket without the camera | The destination |
 | `fault` | After a firmware fault or power loss, a recovery touch reads a height the in-flight record cannot explain | Only the pocket whose height is unexplained (table below) |
+| `reverify_stopped` | A re-verify stopped before its floor (3.4, T-0291): its cards were placed one reading at a time and nothing has checked them as a whole | Its hold and its spare, each that holds a card, once the card in flight is dealt with (after `jam_cleared`, a loose card answered, a fault cleared, start-up, or the job's own stop). Cleared by their own re-verify |
 | `user` | A person says a pocket was disturbed by hand | That pocket |
 | `wall_changed` | The wall lost a column and a middle one could have been the one taken (every pocket that may have shifted), or a new column's pocket was not bare, or a returned or shifted pocket's first touch disagrees with its cards (3.10) | Those pockets. Cleared by a touch that agrees (`height_ok`) or a person's answer (`user`) |
 
@@ -616,6 +628,13 @@ the service keeps one row describing the cycle in progress. It is what recovery 
   service creates it with `CREATE TABLE IF NOT EXISTS`; at start-up the service adds `candidates` if it is missing
   (`ALTER TABLE … ADD COLUMN`, T-0193), the only column added since the table was first written. A column added here
   later needs its own line in the service's start-up check (`Machine._migrate`) in the same change (T-0241).
+
+**A re-verify not yet at its floor (`service_reverify`, T-0291).** One row, written in its own transaction when a
+re-verify starts (the pocket, the hold, the spare, the job) and deleted in the floor's transaction. A row found when
+nothing is in flight and no re-verify runs is a job that stopped: the service marks its hold and spare `suspect`
+(`reverify_stopped`, 3.6) where they hold a card, and deletes the row. Checked at start-up, after a person answers a jam,
+a loose card or a fault, when the job itself stops, and before the next re-verify starts. A database made before
+T-0291 gains the table at start-up (`CREATE TABLE IF NOT EXISTS`).
 
 ### 3.10 The wall's columns (`column_log`, `column_state`; ADR-0027, T-0170)
 

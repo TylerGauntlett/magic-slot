@@ -237,6 +237,7 @@ section 3.6). These are all the ways a pocket becomes suspect and stops being su
 | 6 | One card high at **intake** is sorted out on the spot through the camera (below) | new | `test_rule6_double_at_intake_is_sorted_out_on_the_spot`, `test_rule6_double_again_while_sorting_out_is_followed`, `test_rule6_without_a_second_pocket_the_destination_stays_suspect` |
 | 7 | A pick that fails three times, a jam, an obstruction, and a fault that leaves heights unexplained each mark the pockets involved | T-0015 gap 5, ICD-05 3.6 | `test_missed_pick_is_retried_then_stops_and_marks_the_pocket`, `test_jam_found_at_a_source_marks_it_and_moves_nothing`, `test_double_pick_that_then_jams_marks_the_source_as_well` |
 | 8 | Only a re-verify (section 6), a confirmed double (rule 2, 6), a jam cleared as the person said, or a person's word clears a pocket | ICD-05 3.6 | `test_reverify_corrects_a_pocket_and_clears_it`, `test_jam_waits_for_a_person_then_logs_the_move` |
+| 9 | A re-verify that stops before its floor (a jam, a fault, a loose card, a power cut) makes its hold and spare suspect where they hold a card (`reverify_stopped`), once the card in flight is dealt with: its cards were placed one reading at a time and settled nothing (section 6) | T-0291 | `test_a_reverify_jammed_on_its_second_card_settles_nothing_and_doubts_the_hold`, `test_a_reverify_stopped_before_its_floor_settles_nothing` |
 
 Rule 4 is where this machine differs most from the reference controller. The controller keeps picking from a
 pocket after marking it, so doubt spreads with every card and about 14 of 36 pockets end up suspect after 300
@@ -368,22 +369,46 @@ settles nothing; at the floor `_rematch` matches the readings again, all at once
 3. **Cards that change readings move** by `rematch` corrections (ICD-05 3.3): each pocket is rewritten from the bottom,
    so taking a card from higher up never disturbs a place already written. A card no reading takes goes outside with
    reason `missing`, as the floor would make it.
-4. **Settle only what the evidence decides.** An `exact` reading matched to a `name_only` card settles it only when
-   every other complete match that gives that reading another card costs at least one step of the stack's order more,
-   or is impossible (`Machine._decided`). A rank score alone never decides a settle, because wrong best guesses invert
-   it: two `name_only` cards of one name, each filed with the other's printing first, look exactly like two filed
-   right. In the pocket the stack's order tells them apart; two lost cards with the same candidates have no place to
-   compare, so neither is settled and both stay in the review queue, right by their candidates.
-5. **A re-verify that stops before its floor** (a jam, a fault, a power cut) does no floor match: the cards already
-   read stay placed card by card, `name_only` ones in the review queue, and the next re-verify of the pocket reads
-   only what is left. **The card in flight when it stopped is the exception, and it can be settled wrongly** (review
-   of T-0280): `reverify`'s `finally` clears the readings, and after `jam_cleared` or a restart from the journal that
-   card is logged through `_log_found`, card by card, as T-0241's code did. T-0291 closes it.
+4. **Settle only what the evidence decides** (`Machine._decided`, T-0280, T-0291). An `exact` reading matched to a
+   `name_only` card settles it only when all three hold:
+   - every card the pocket held when the job began was read (a card taken away unseen shifts every place above it,
+     so the stack's order is no evidence; then only a margin of a whole step without it decides: an `exact` card, a
+     lost card, or no other possible match);
+   - every other complete match that gives that reading another card costs at least one step of the stack's order
+     more, or is impossible;
+   - the ranks do not prefer another card for it: without the stack's order, the best complete match that gives it
+     another card is no cheaper.
+
+   A rank score alone never decides a settle, because wrong best guesses invert it. And where the stack's order and
+   the ranks disagree, nothing tells right from wrong: two `name_only` partners each filed with the other's printing
+   first read exactly like the same two filed rightly and put back with their places swapped (T-0280 let the stack
+   win, which settled both of the second pair wrongly). Two lost cards with the same candidates have no place to
+   compare. In each case nothing settles and the cards stay in the review queue, right by their candidates. The
+   placement still follows the cost: with the places swapped, the row shown at each place has the other card's best
+   guess first (accepted, judgment call T-0291: the person sees both printings in the review queue).
+5. **A re-verify that stops before its floor settles nothing** (a jam, a fault, a loose card, a power cut; T-0291).
+   The cards already read stay placed card by card, and the card in flight is logged the same way after `jam_cleared`
+   or a restart from the journal; none of them is settled (`_log_found` settles only inside a running job's floor).
+   Placed one reading at a time they can be wrong (the mechanism above), so the hold and the spare, each that holds a
+   card, become suspect (`reverify_stopped`, rule 9) as soon as nothing is in flight: at the job's own stop, or after
+   the person's answer or the restart has finished the cycle (an answer that verifies the jammed pocket comes first,
+   so the mark is not cleared by it). `service_reverify` (ICD-05 3.9) keeps the job open across a power cut. The next
+   re-verify of the pocket reads only what is left on it; the hold needs its own re-verify, which needs two more empty,
+   trusted pockets. Resuming the stopped job onto its own hold instead is proposed (finding T-0291).
 
 Tests: `test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole` (the mechanism in one pocket; fails on
-T-0241's code with a wrong settle), `test_the_stacks_order_decides_between_two_name_only_cards_whose_best_guesses_are_each_others`,
+T-0241's code with a wrong settle), `test_two_name_only_partners_settle_nothing_when_the_stacks_order_and_the_ranks_disagree`,
+`test_two_name_only_cards_filed_rightly_with_their_places_swapped_settle_nothing`,
+`test_a_card_taken_by_hand_leaves_the_stacks_order_no_evidence_for_a_settle` (the three fail on T-0280's code),
 `test_an_exact_reading_settles_nothing_when_nothing_tells_two_cards_apart`,
-`test_a_reverify_stopped_before_its_floor_settles_nothing`, `test_assign_finds_the_cheapest_whole_match`, and
+`test_a_reverify_jammed_on_its_second_card_settles_nothing_and_doubts_the_hold` and
+`test_a_reverify_stopped_before_its_floor_settles_nothing` (both fail on T-0280's code with a wrong settle),
+`test_assign_finds_the_cheapest_whole_match`. Each cost and rule of the match has a test that fails without it
+(review of T-0280 found six that did not): `test_an_exact_reading_goes_to_the_exact_card_even_against_the_stack_and_the_ranks`
+(`PASS_COST`), `test_a_reading_goes_to_a_card_of_the_pocket_before_a_lost_card_and_the_lost_card_stays_missing`
+(`LOST_COST`, and a displaced card sent outside), `test_a_tie_keeps_the_card_by_card_choice_and_moves_nothing` (the
+own-card tie-break), `test_ranks_that_differ_by_less_than_a_step_of_the_stack_never_settle` (the margin is a step, not
+any margin), `test_a_stray_on_top_shifts_every_place_and_the_squared_distance_still_settles` (squared, not linear); and
 `test_soak_with_wrong_best_guesses_that_are_printings_in_the_wall_keeps_the_ledger`, which now also asserts no wrong
 settle on four seeds at 50 % (seed 3 fails on T-0241's code). Section 9's fourth table counts wrong settles with
 `test_pickplace.wrong_settles`: a settle whose printing is not the twin's printing of the physical card that catalog
