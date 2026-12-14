@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from review of T-0165: the switch's lugs and the nose's x place are unchecked; four part-14 rows are true by construction; when T-0151 reads the D2F drawing, put the true OP datum, MD, lever and lug lengths into part 14 (proposed) → see `sync/runs/R-20261206-0448-synth.md`
 - from T-0060: the head is 27 g, not 150 (42 g with the carriage): re-run section_check sections 11 and 13; the carriage hole pattern 12 × 13 is `[assumed]` and disagrees with ADR-0016 Amendment 3's 15 mm; the tube leaves along +x at x 20, the wire hole is at (−12, 17.5) (proposed, fold into T-0186 or T-0094's worker if in reach) → see `lanes/cad/findings/T-0060.md`
 - from T-0167: with full-size rack teeth the track motor's axis must be y 203.62, not 203, for 0.45 mm backlash: **T-0189** → see `lanes/cad/findings/T-0167.md`
 - from T-0087: switch seats are unchanged unless a pre-wired switch replaces the D2F (bom, proposed) → see `lanes/elec/findings/T-0087.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0257: cut tolerances for the rails, the mast and the lift screw are not stated anywhere a builder can use (proposed; mech has five ready) → see `lanes/docs/findings/T-0257.md`
 - from T-0260: on walls built at the assumed errors 57 of 400 levels stand above +0.9 mm; the calibration stops on 12 and 10 of 24 three-column walls with every joint at ±0.45 → see `lanes/fw/findings/T-0260.md`
 - from T-0252: `lanes/mech/section_check.py` part 12 still checks ADR-0016's 800 mm rail, two sockets and a 2 mm cap gap; → see `lanes/cad/findings/T-0252.md`
+- from T-0253: ICD-01 section 5, "The Z home line": far-edge lead-in 4.7, not 3.1 (`bin_shell.ZH_FAR`, derived from your `ZH_RIDE`); → see `lanes/cad/findings/T-0253.md`

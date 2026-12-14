@@ -3,7 +3,7 @@ id: T-0253
 title: Draw the lift's stop tab under the tower lid and the lead-ins along the Z home line
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0251]

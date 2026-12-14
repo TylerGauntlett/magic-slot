@@ -355,8 +355,7 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1369** to **C-1373**, **C-1376** | T-0263's 3 calls on `_GOTO`; T-0266's 3 on the bench subset | Full rows in [`calls/CALLS.md`](calls/CALLS.md) (page size limit) | | |
 | **C-1374** | The add-on kit's magnet share (T-0266) | The whole second pack ($10.99), because the column needs it | A tenth of a pack ($2.20), as before | `ADDON_BOUGHT`'s used count; one value |
 | **C-1375** | Cut the rails by hand or have them cut to order (T-0266) | Keep hand cutting: OpenBuilds' cut-to-order price could not be read, and custom lengths cannot be returned | Five lengths cut to order, priced unread | Swap S-023 for five rows |
-| **C-1377** to **C-1382** | T-0267's 6 calls on the setup guide and user manual | Full rows in [`calls/CALLS.md`](calls/CALLS.md) (page size limit) | | |
-| **C-1383** to **C-1388** | T-0281's 6 calls: a held card is set down in the starter, counted, carried on | Full rows in [`calls/CALLS.md`](calls/CALLS.md) (page size limit) | | |
+| **C-1377** to **C-1395** | T-0267 (6: setup guide, manual), T-0281 (6: held card set down in the starter), T-0253 (7: lift stop, Z home lead-ins 4.7 mm) | Full rows in [`calls/CALLS.md`](calls/CALLS.md) (page size limit) | | |
 
 <!-- calls:previous -->
 The run before: C-1256 to C-1294, in [`human/calls/CALLS.md`](calls/CALLS.md).
