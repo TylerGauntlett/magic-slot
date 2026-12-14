@@ -89,7 +89,7 @@ Everything else is for you to look at when you like and override if you disagree
 ## 1. See it — the 3D demo (the project's blueprint, ADR-0017, ADR-0022)
 
 **https://tylergauntlett.github.io/magic-slot/** — also at the top of the main `README.md`. The page is published from
-`main` by the `demo` workflow. Its last finished run was green and published (run 49206574513 at commit 7a39ebe, 2026-12-14 about 03:37 UTC), with seven of the eight merges; the run that adds the lift's stop (T-0253) was still building when this page was written. This run could not open the page (the session's network refuses the address).
+`main` by the `demo` workflow. Its last run was green and published (run 49316675277 at commit 46b6d7e, 2026-12-14 about 15:30 UTC), with all eight merges. This run could not open the page (the session's network refuses the address).
 
 **What changes on the page with these merges:** the top rail is in pieces on the frames' ribs and the cap has no
 socket (T-0252); the lift's stop is on the page, labelled (it hides with the shell), with the lead-ins (T-0253).
