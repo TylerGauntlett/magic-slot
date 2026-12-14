@@ -545,14 +545,25 @@ resolved by height alone and the app must ask. That screen flow belongs to the a
 `soak_report.py` runs the same job as `simulation/twin/soak.py` (300 cards in, 15 pulled) through this machine on
 the enclosed layout, then re-verifies every suspect pocket. Averages over 20 seeds. Fault rates are the twin's
 `ASSUMED_RATES` (missed 2 %, double 1 %, jam 0.5 %), invented round numbers [assumed]. The table says what the logic
-does at those rates, nothing about the real machine. [measured: T-0177 run, `python3 software/service/soak_report.py`]
+does at those rates, nothing about the real machine. [measured: T-0177 run, `python3 software/service/soak_report.py`;
+the first three tables re-run by T-0291 (run R-20261214-1504, 20 seeds), its rows above the *T-0280's code* rows]
+
+**T-0291 moves three things in the first three tables.** A re-verify that stops now doubts its hold (section 6 item
+5), and the soak's planner stand-in may re-verify onto any empty, trusted storage pocket, not only the scratch and
+reserve pockets. At 0.05 mm noise "suspect after" falls from 0.25 to 0.00 and "wrong after" from 0.35 to 0.25 (the
+runs that had no two empty pockets left now find them); in the third table "suspect after" rises from 0.15 to 0.50:
+holds left with cards by a stopped job, doubted, that the stand-in could not re-verify because every storage pocket
+holds cards. The extra re-verifies read about 0.15 more cards `none` a run, each a duplicate and a phantom missing card
+(third table, 3.80 and 3.55 against 3.65 and 3.30), and settle about two more `name_only` cards a run (72.90 against
+70.70). The doubles and misses at 0.05 mm count the extra cycles. Every other figure is unchanged to the digit.
 
 | touch noise (mm, 1 sigma) | doubles | missed | jams | suspect before re-verify | wrong and unmarked before | suspect after | wrong after |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0.0 | 5.05 | 11.70 | 2.85 | 0.05 | 0.00 | 0.00 | 0.00 |
 | 0.02 | 5.30 | 9.95 | 2.95 | 0.00 | 0.00 | 0.00 | 0.00 |
 | 0.03 | 5.15 | 9.85 | 2.85 | 0.00 | 0.00 | 0.00 | 0.00 |
-| 0.05 | 4.65 | 9.70 | 2.45 | 3.95 | 0.25 | 0.25 | 0.35 |
+| 0.05 | 4.70 | 9.75 | 2.45 | 3.95 | 0.25 | 0.00 | 0.25 |
+| *T-0280's code:* 0.05 | 4.65 | 9.70 | 2.45 | 3.95 | 0.25 | 0.25 | 0.35 |
 
 - Up to 0.03 mm the catalog ends exactly right in all 20 runs, and almost no pocket is ever suspect. The reference
   controller, which marks and carries on, ends the same job with 13.6 suspect pockets (finding T-0041).
@@ -602,14 +613,17 @@ re-verified (an audit), and any doubt that leaves is cleared again, so every car
 station's same rates. 20 seeds. "Phantom missing": rows of ICD-05's `missing` beyond the cards the twin really lost;
 "duplicates": catalogued cards beyond the physical cards that have left the feed tray. "Wrong by candidates" compares
 each storage pocket card for card, a card counting as right when the true printing is any of its `card_option`
-printings. [measured: T-0280 run R-20261213-1537, `python3 software/service/soak_report.py wrong`; the T-0241 rows from
+printings. [measured: T-0291 run R-20261214-1504 (first three rows), T-0280 run R-20261213-1537, `python3 software/service/soak_report.py wrong`; the T-0241 rows from
 its run R-20261213-0720; the "before T-0193" rows from the T-0193 run with `main`'s `pickplace.py` at 9a25348]
 
 | wrong best guess (share of name_only) | cards | name_only with a wrong best guess | phantom missing | duplicates | open checkouts | none on the reject tray | settled by an exact re-read | suspect after | storage pockets wrong by candidates |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
-| 50% | 303.65 | 75.10 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
-| 100% | 303.65 | 151.95 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
+| 0% | 303.80 | 0.00 | 3.55 | 3.80 | 0.30 | 6.10 | 72.90 | 0.50 | 0.10 |
+| 50% | 303.80 | 75.05 | 3.55 | 3.80 | 0.30 | 6.10 | 72.90 | 0.50 | 0.10 |
+| 100% | 303.80 | 152.00 | 3.55 | 3.80 | 0.30 | 6.10 | 72.95 | 0.50 | 0.10 |
+| *T-0280's code:* 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
+| *T-0280's code:* 50% | 303.65 | 75.10 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
+| *T-0280's code:* 100% | 303.65 | 151.95 | 3.30 | 3.65 | 0.30 | 5.95 | 70.70 | 0.15 | 0.10 |
 | *T-0241's code:* 0% | 303.65 | 0.00 | 3.30 | 3.65 | 0.30 | 5.95 | 72.65 | 0.15 | 0.10 |
 | *T-0241's code:* 50% | 303.65 | 75.10 | 3.30 | 3.65 | 0.30 | 5.95 | 72.85 | 0.15 | 0.10 |
 | *T-0241's code:* 100% | 303.65 | 151.95 | 3.30 | 3.65 | 0.30 | 5.95 | 71.90 | 0.15 | 0.10 |
