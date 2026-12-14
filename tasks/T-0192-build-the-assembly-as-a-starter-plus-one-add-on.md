@@ -3,7 +3,7 @@ id: T-0192
 title: Build the assembly as a starter plus one add-on column, sweep the seam crossings, and update the cad report's headline
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 1
 model: fable
 depends_on: [T-0187, T-0190, T-0191, T-0251, T-0252]
