@@ -7,7 +7,7 @@
 ## Where it stands
 
 - **The order point is not reached** (ADR-0023: gate G3; `human/REVIEW.md` section 3 names the unmet lines). Until then agents change, add and drop lines as the design moves, and each change is shown to Tyler as a change to this list, never as a request.
-- **Prices were read between 2026-12-04 and 2026-12-11**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-03**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
+- **Prices were read between 2026-12-04 and 2026-12-13**, each on the seller's page; each line's link and read date are below and in `bom.csv` (`[verified: <url>, <date_verified>]`). **The oldest read passes 30 days on 2027-01-03**: from that day every line read more than 30 days before the order is re-read before ordering (ADR-0023, OP-8); "Re-read before ordering" below lists the lines already more than 30 days older than the newest read.
 - **3 decided machine lines have no read price yet** ("Not priced yet", below): every total here is a floor. OP-8 of ADR-0023 is not met until they have rows.
 - Prices are single-unit list prices in USD before shipping and sales tax. Ships to the US, 120 V (C-02).
 
@@ -32,7 +32,14 @@ The machine total the register prints (`use` machine, including the cord and wir
 
 ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lines are that order and nothing else changes. They are marked **⚑** in the tables below. Most of them also go into the machine afterwards.
 
-**41 lines, $759.31, from 20 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-002, F-003, F-004, F-005, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-043, S-049, S-050, S-056, S-078, S-079, S-081.
+**50 lines, $958.91, from 24 sellers** `[derived: lines whose used_in names B-001 or B-002]`: F-001, F-002, F-003, F-004, F-005, F-010, S-002, S-003, S-004, S-005, S-006, S-007, S-008, S-009, S-011, S-012, S-013, S-014, S-015, S-016, S-017, S-018, S-020, S-021, S-022, S-023, S-024, S-025, S-026, S-030, S-031, S-032, S-033, S-034, S-035, S-041, S-042, S-043, S-049, S-050, S-051, S-055, S-056, S-058, S-059, S-075, S-077, S-078, S-079, S-081.
+
+Every bought ID the two bench pages cite is in it, is already yours, or is named here as not bought for the bench (`build_bom.py --check` fails otherwise, T-0266):
+
+- **S-010**: B-002 names it only as the sensor that does S-049's job 'if it was ordered'; optional, out of the subset since T-0161
+- **S-045**: B-002 step 36 (d) measures the reach rail only if cad has not read it from a drawing: `cad/bought/mgn7.py` reads its counterbore [verified: CAT p. 88, 2026-12-11], so the step does not run
+- **S-080**: B-002 says the machine's heat-shrink is not used on the bench (its joints are cut off)
+- **A second microSD card** (T-0161 asked for one if the board was not to borrow S-028): not bought; the board is flashed from S-028 first (B-002 setup J; "Decided not to buy", below).
 
 ## How to read a line
 
@@ -55,7 +62,7 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 | F-007 | [Socket head cap screw M2 x 0.4 x 5 mm, DIN 912, 316 …](https://www.zoro.com/zoro-select-m2-040-socket-head-cap-screw-socket-plain-316-stainless-steel-5-mm-length-50-pk-m550500200005/i/G1075934) | G1075934 (Zoro Select M55050.020.0005) | 1 | $4.95 | $4.95 | 2026-12-11 | machine | — | pack of 50, 14 used (rail 10, carriage 4): 36 spare | — |
 | F-008 | [Socket head cap screw M2 x 0.4 x 10 mm, DIN 912, 18-8 …](https://zoro.com/zoro-select-m2-040-socket-head-cap-screw-plain-stainless-steel-10-mm-length-50-pk-m510500200010/i/G5333447) | G5333447 (Zoro Select M51050.020.0010) | 1 | $4.29 | $4.29 | 2026-12-11 | machine | — | pack of 50, 5 used: 45 spare | — |
 | F-009 | [Hex nut M2 x 0.4, A2 stainless, 1.6 mm high, 50 pack](https://zoro.com/zoro-select-hex-nut-m2-040-a2-stainless-steel-not-graded-plain-160-mm-ht-50-pk-m510800200001/i/G5327156) | G5327156 (Zoro Select M51080.020.0001) | 1 | $2.25 | $2.25 | 2026-12-11 | machine | — | pack of 50, 5 used: 45 spare | — |
-| F-010 | [Socket set screw M2 x 0.4 x 8 mm, cup point](https://www.zoro.com/zoro-select-set-screw-m2-x-040mm-8mm-l-pk100-m512600200008/i/G9977091) | G9977091 (Zoro Select M51260.020.0008) | 1 | $10.79 | $10.79 | 2026-12-11 | machine | — | pack of 100, 3 used: the smallest pack read | — |
+| F-010 | [Socket set screw M2 x 0.4 x 8 mm, cup point](https://www.zoro.com/zoro-select-set-screw-m2-x-040mm-8mm-l-pk100-m512600200008/i/G9977091) | G9977091 (Zoro Select M51260.020.0008) | 1 | $10.79 | $10.79 | 2026-12-11 | machine | ⚑ B-002 | pack of 100, 3 used: the smallest pack read | — |
 | F-011 | [Phillips flat](https://www.zoro.com/zoro-select-m25-045-x-6-mm-phillips-flat-machine-screw-plain-18-8-stainless-steel-100-pk-m513000250006/i/G9903750/) | G9903750 (Zoro Select M51300.025.0006) | 1 | $4.49 | $4.49 | 2026-12-11 | machine | — | pack of 100, 4 used | — |
 | F-012 | [Thread-cutting screw for plastic, M2.5 x 6 mm, pan head, …](https://www.zoro.com/zoro-select-thread-cutting-screw-m25-x-6-mm-trivalent-clear-chromate-zinc-steel-pan-head-torx-drive-25-pk-1py19/i/G0661936/) | G0661936 (Zoro Select 1PY19) | 1 | $10.15 | $10.15 | 2026-12-11 | machine | — | pack of 25, 6 used | — |
 | F-013 | [Flat head socket cap screw M3 x 0.5 x 14 mm](https://www.zoro.com/zoro-select-m3-050-socket-head-cap-screw-flat-plain-18-8-stainless-steel-14-mm-length-50-pk-m510600300014/i/G2643965) | G2643965 (Zoro Select M51060.030.0014) | 1 | $2.85 | $2.85 | 2026-12-11 | machine | — | pack of 50, 2 used | — |
@@ -71,7 +78,7 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 | S-071 | [Shim stock, 0.020 in](https://www.zoro.com/precision-brand-shim-stock-roll-cold-low-steel-00200-in-16590/i/G2764221/) | G2764221 (Precision Brand 16590) | 1 | $12.15 | $12.15 | 2026-12-11 | machine | — | a 6 x 100 in roll for one 150 x 8 mm strip: its own spare | — |
 | S-073 | [Instant adhesive](https://www.zoro.com/gorilla-glue-instant-adhesive-super-glue-gel-series-01-fl-oz-tube-2-pk-7820002/i/G911934866/) | G911934866 (Gorilla 7820002) | 1 | $4.49 | $4.49 | 2026-12-11 | machine | — | two tubes for about 50 small joints: one is spare | — |
 | S-074 | [Retaining compound, Loctite 641](https://www.zoro.com/loctite-retaining-compound-641-1700-psi-10ml-233546/i/G6219927) | G6219927 (Loctite 233546) | 1 | $38.69 | $38.69 | 2026-12-11 | machine | — | 10 ml for three drops: its own spare | — |
-| S-075 | [Hand tap M5 x 0.8, HSS, 4-flute taper](https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100) | G1857100 (Drill America T/AT5X.8) | 1 | $8.69 | $8.69 | 2026-12-11 | bench only | — | a tool; none spare | — |
+| S-075 | [Hand tap M5 x 0.8, HSS, 4-flute taper](https://zoro.com/drill-america-m5x8-hss-metric-4-flute-taper-hand-tap-tap-thread-size-m5-x-08-tat5x8/i/G1857100) | G1857100 (Drill America T/AT5X.8) | 1 | $8.69 | $8.69 | 2026-12-11 | bench only | ⚑ B-002 | a tool; none spare | — |
 | S-076 | [Cable ties, 4 in long, 3/32 in wide, 18 lb, black …](https://www.zoro.com/gardner-bender-cable-tie-4-in-l-1316-in-max-bundle-dia-black-nylon-66-18-lb-strength-100-pk-46-104uvb/i/G4879826/) | G4879826 (Gardner Bender 46-104UVB) | 1 | $3.75 | $3.75 | 2026-12-11 | machine | — | pack of 100, 4 used | — |
 | S-078 | [Polarising film, two 3 x 3 in](https://www.zoro.com/united-scientific-polarizing-film-3x-3-pk-2-plf030/i/G6394343/) | G6394343 (MFR PLF030) | 1 | $14.59 | $14.59 | 2026-12-11 | machine | ⚑ B-001 | two squares: one gives both 5 x 76 mm strips with most of it over, the other the lens piece: the rest is spare | B-001 |
 
@@ -85,7 +92,7 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 | S-035 | [Hook-up wire, 22 AWG stranded, six 25 ft spools](https://www.sparkfun.com/hook-up-wire-assortment-stranded-22-awg.html) | PRT-11375 | 1 | $25.95 | $25.95 | 2026-12-04 | bench only, optional | ⚑ B-002 | six 25 ft spools: their own spare | — |
 | S-049 | [Vacuum sensor with plugs, SparkFun Qwiic MicroPressure SEN-16476](https://www.sparkfun.com/products/16476) | SEN-16476 | 1 | $37.95 | $37.95 | 2026-12-09 | machine | ⚑ B-002 | 1 used (B-002 stage 1, then the machine); none spare ($37.95): S-010, optional, is the same chip | B-002 stage 1 |
 | S-050 | [Qwiic to female-socket cable, 4-pin, 150 mm, SparkFun CAB-17261](https://www.sparkfun.com/flexible-qwiic-cable-female-jumper-4-pin.html) | CAB-17261 | 2 | $1.95 | $3.90 | 2026-12-09 | machine | ⚑ B-002 | 1 used (B-002 stage 1, then the machine); **1 spare added by T-0231**: $1.95, now bench-touched, SparkFun already in the cart | B-002 stage 1 |
-| S-059 | [USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends](https://sparkfun.com/products/15428) | CAB-15428 | 1 | $5.50 | $5.50 | 2026-12-09 | machine | — | 1 used; none spare | — |
+| S-059 | [USB 2.0 cable, A to Micro-B, 0.8 m, reversible ends](https://sparkfun.com/products/15428) | CAB-15428 | 1 | $5.50 | $5.50 | 2026-12-09 | machine | ⚑ B-002 | 1 used; none spare | — |
 
 ### VXB — $129.89, 4 lines
 
@@ -101,10 +108,10 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | S-008 | [Comparison pump, 4.5 V, ZR370-02PM](https://www.adafruit.com/product/4699) | 4699 | 1 | $7.95 | $7.95 | 2026-12-04 | alternate, optional | ⚑ B-002 | comparison only; none spare | B-002 stage 1 |
-| S-010 | [Pressure sensor breakout, MPRLS 0-25 psi absolute, I2C](https://www.adafruit.com/products/3965) | 3965 | 1 | $29.95 | $29.95 | 2026-12-04 | bench only, optional | — | none used since T-0161; optional: a spare for S-049 (the same sensor chip), if one is wanted | B-002 stage 1 |
+| S-010 | [Pressure sensor breakout, MPRLS 0-25 psi absolute, I2C](https://www.adafruit.com/products/3965) | 3965 | 1 | $29.95 | $29.95 | 2026-12-04 | bench only, optional | — | none used since T-0161; optional: a spare for S-049 (the same sensor chip), if one is wanted | — |
 | S-013 | [Silicone tube 3 mm ID x 5 mm OD, 1 m](https://www.adafruit.com/products/4661) | 4661 | 2 | $2.50 | $5.00 | 2026-12-04 | machine | ⚑ B-002 | 2 m for short sleeves: its own spare | B-002 stage 1 |
 | S-025 | [Flexible shaft coupler 5 mm to 8 mm](https://www.adafruit.com/product/1176) | 1176 | 2 | $4.95 | $9.90 | 2026-12-05 | machine | ⚑ B-002 | 1 used; **1 spare added by T-0120**: $4.95 in the Adafruit cart already; a flexible coupler is what a stalled lift cracks [assumed] | B-002 stage 2 |
-| S-051 | [Joint contacts, Adafruit 5467 DIY magnetic connector, …](https://www.adafruit.com/product/5467) | 5467 | 4 | $7.95 | $31.80 | 2026-12-09 | machine | — | 4 pairs used (N + 1, ICD-02); none spare, and the seller showed 2 in stock | — |
+| S-051 | [Joint contacts, Adafruit 5467 DIY magnetic connector, …](https://www.adafruit.com/product/5467) | 5467 | 4 | $7.95 | $31.80 | 2026-12-09 | machine | ⚑ B-002 | 4 pairs used (N + 1, ICD-02); none spare, and the seller showed 2 in stock | — |
 | S-056 | [Flex cable for Raspberry Pi camera or display, 18 in / 457 …](https://www.adafruit.com/products/1730) | 1730 | 2 | $2.50 | $5.00 | 2026-12-09 | machine | ⚑ B-001 | 1 used (B-001 Part C, then the machine); **1 spare added by T-0231**: $2.50, a flex cable now bench-touched, Adafruit already in the cart | — |
 | S-065 | [Female/female jumper wires, 20 x 150 mm, 28 AWG](https://www.adafruit.com/products/1950) | 1950 | 1 | $1.95 | $1.95 | 2026-12-10 | machine | — | 20 jumpers, 6 used: 14 spare | — |
 | S-072 | [Rubber bumper feet, pack of 4, about 8 mm across and 4 mm …](https://www.adafruit.com/products/550) | 550 | 2 | $0.95 | $1.90 | 2026-12-11 | machine | — | 4 used; **1 spare pack added by T-0205**: $0.95 in the Adafruit cart already | — |
@@ -114,7 +121,7 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-042 | [Cover reed sensor, Littelfuse 59010-1-T-02-F](https://www.digikey.com/en/products/detail/littelfuse-inc/59010-1-T-02-F/59010-1-T-02-F-ND/1237229) | 59010-1-T-02-F-ND | 10 | $9.629 | $96.29 | 2026-12-10 | machine | — | 8 used (2N + 2); 2 spare, which is one add-on column's pair: ten is the price break ($96.29; eight at $11.03 would be $88.24) | — |
+| S-042 | [Cover reed sensor, Littelfuse 59010-1-T-02-F](https://www.digikey.com/en/products/detail/littelfuse-inc/59010-1-T-02-F/59010-1-T-02-F-ND/1237229) | 59010-1-T-02-F-ND | 10 | $9.629 | $96.29 | 2026-12-10 | machine | ⚑ B-002 | 8 used (2N + 2); 2 spare, which is one add-on column's pair: ten is the price break ($96.29; eight at $11.03 would be $88.24) | — |
 
 ### Mouser — $66.26, 3 lines
 
@@ -186,7 +193,7 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-020 | [T8 lead screw, 8 mm lead](https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length) | RB-Sct-2402 (ServoCity 3501-0804-0200) | 1 | $7.99 | $7.99 | 2026-12-10 | machine | ⚑ B-002 | 1 used, trimmed to 182 mm; none spare ($7.99, On Demand): S-022 is the fallback screw | B-002 stage 2 |
+| S-020 | [T8 lead screw, 8 mm lead](https://robotshop.com/products/servocity-3501-series-lead-screw-8mm-lead-4-start-200mm-length) | RB-Sct-2402 (ServoCity 3501-0804-0200) | 1 | $7.99 | $7.99 | 2026-12-10 | machine | ⚑ B-002 | 1 used, trimmed to 182 mm; none spare ($7.99; 'In stock, 4 units' on 2026-12-10): S-022 is the fallback screw | B-002 stage 2 |
 | S-066 | [Silicone wire 18 AWG, red, 3 m, Lynxmotion AWG18-RED-3M](https://www.robotshop.com/products/red-silicon-wire-awg18-3m) | RB-Gog-57 | 2 | $2.38 | $4.76 | 2026-12-10 | machine | — | 6 m for about 3 m of red runs: the second roll is the spare | — |
 | S-067 | [Silicone wire 18 AWG, black, 3 m, Lynxmotion AWG18-BLACK-3M](https://www.robotshop.com/products/black-silicon-wire-awg18-3m) | RB-Gog-51 | 2 | $2.34 | $4.68 | 2026-12-10 | machine | — | 6 m for about 3 m of black runs: the second roll is the spare | — |
 | S-068 | [Silicone wire 24 AWG, black, 3 m, Lynxmotion AWG24-BLACK-3M, …](https://www.robotshop.com/products/black-silicon-wire-awg24-3m) | RB-Gog-52 | 7 | $1.45 | $10.15 | 2026-12-10 | machine | — | 21 m for about 20 m of signal runs [derived from assumed: ADR-0019]: about 1 m spare | — |
@@ -201,14 +208,14 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg cardboard …](https://www.usplastic.com/catalog/item.aspx?itemid=151741) | 86929 (PolyTerra Fossil Gray, 1.75 mm) | 1 | $21.94 | $21.94 | 2026-12-11 | machine | ⚑ B-001 | one 1 kg spool for at most about 300 g printed (687 cm3 solid at fill 0.35 [assumed]; 851 g if solid): the rest is the spare | — |
+| S-081 | [PLA filament, matte mid-grey, 1.75 mm, one 1 kg cardboard …](https://www.usplastic.com/catalog/item.aspx?itemid=151741) | 86929 (PolyTerra Fossil Gray, 1.75 mm) | 1 | $21.94 | $21.94 | 2026-12-13 | machine | ⚑ B-001 | one 1 kg spool for at most about 300 g printed (687 cm3 solid at fill 0.35 [assumed]; 851 g if solid): the rest is the spare | — |
 
 ### Pololu — $21.65, 2 lines
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-055 | [Female JST XH-style cable, 2-pin, 15 cm](https://www.pololu.com/product/1164) | 1164 | 6 | $1.95 | $11.70 | 2026-12-09 | machine | — | 6 used; none spare (machine only) | — |
-| S-077 | [Stranded hook-up wire, 28 AWG, black, 90 ft](https://www.pololu.com/product/2610) | 2610 | 1 | $9.95 | $9.95 | 2026-12-11 | machine | — | 27.4 m for 12.75 m at three columns: 14.6 m over, enough for a fifth column (19.45 m) | — |
+| S-055 | [Female JST XH-style cable, 2-pin, 15 cm](https://www.pololu.com/product/1164) | 1164 | 6 | $1.95 | $11.70 | 2026-12-09 | machine | ⚑ B-002 | 6 used; none spare (machine only) | — |
+| S-077 | [Stranded hook-up wire, 28 AWG, black, 90 ft](https://www.pololu.com/product/2610) | 2610 | 1 | $9.95 | $9.95 | 2026-12-11 | machine | ⚑ B-002 | 27.4 m for 12.75 m at three columns: 14.6 m over, enough for a fifth column (19.45 m) | — |
 
 ### West3D — $20.99, 1 line
 
@@ -220,7 +227,7 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-058 | [Lever connector, WAGO 221-412, 2-conductor, 24-12 AWG, 4 mm2](https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-2-conductor/) | 907051 (WAGO 221-412) | 30 | $0.463 | $13.89 | 2026-12-10 | machine | — | 23 always used, 33 at most (both motor leads fixed and the pump's leads short, ADR-0019): 7 spare at 23 | — |
+| S-058 | [Lever connector, WAGO 221-412, 2-conductor, 24-12 AWG, 4 mm2](https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-2-conductor/) | 907051 (WAGO 221-412) | 30 | $0.463 | $13.89 | 2026-12-10 | machine | ⚑ B-002 | 23 always used, 33 at most (both motor leads fixed and the pump's leads short, ADR-0019): 7 spare at 23 | — |
 | S-060 | [Lever connector, WAGO 221-413, 3-conductor, 24-12 AWG, 4 mm2](https://www.delcity.net/store/wire-connectors-quick-splices/wago-connectors/221-lever-nut-3-conductor/) | 907061 (WAGO 221-413) | 3 | $0.573 | $1.72 | 2026-12-10 | machine | — | 2 used; **1 spare added by T-0204**: $0.57 in the Del City cart already | — |
 | S-061 | [Inline ATO/ATC fuse holder, Del City 78325](https://www.delcity.net/store/fuses-fuse-accessories/holders-circuit-taps/atc-ato-blade/inline-without-led/78325/) | 78325 | 1 | $1.294 | $1.29 | 2026-12-10 | machine | — | 1 used; none spare ($1.29) | — |
 | S-062 | [ATO blade fuse 4 A 32 V, pink, Littelfuse 0287004.U](https://www.delcity.net/store/fuses-fuse-accessories/taps/ato-atc/blade-atc-ato/78045/) | 78045 (Littelfuse 0287004.U) | 10 | $0.265 | $2.65 | 2026-12-10 | machine | — | sold in tens: 1 used, 9 spare (ADR-0019 wants two) | — |
@@ -260,7 +267,7 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 
 | ID | Part (link) | Seller's no. | Qty | Unit | Line | Read on | Mark | Bench | Spares | At risk if |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-041 | [Disc magnets 6 x 3 mm, N48, pack of 50](https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets) | M6X3MMDI | 1 | $10.99 | $10.99 | 2026-12-11 | machine | — | pack of 50, 46 used (32 cover pairs, 6 tray pairs, 8 sensing): 4 spare; a fourth column needs 56, so the add-on kit carries a second pack | — |
+| S-041 | [Disc magnets 6 x 3 mm, N48, pack of 50](https://www.apexmagnets.com/magnets/6mm-x-3mm-disc-neodymium-magnets) | M6X3MMDI | 1 | $10.99 | $10.99 | 2026-12-11 | machine | ⚑ B-002 | pack of 50, 46 used at three columns (32 in the eight covers' 16 pairs, 6 in the three trays' pairs, 8 sensing; T-0178): 4 spare. A fourth column adds 10 (its lid and back cover: 8 in four pairs, 2 sensing) for 56, more than a pack, so the add-on kit buys a second pack [derived: ADR-0018, ADR-0005 Amendment 2] | — |
 
 ### Rat Rig (US store) — $5.24, 1 line
 
@@ -288,14 +295,23 @@ ADR-0023 decision 5: if Tyler chooses to order the bench parts sooner, these lin
 
 ## Re-read before ordering
 
-Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-11).
+Every price is re-read at the order point if it is more than 30 days old (ADR-0023). No line is more than 30 days older than the newest read (2026-12-13).
+
+**Read by a session only** (37 lines, $515.30): these sellers' pages refuse the CI reader, so each price rests on one agent session's read, with no CI log behind it `[derived: build_bom.py SESSION_ONLY]`:
+
+- DigiKey (refuses the CI runner and, since 2026-12-11, sessions too (S-042)): S-042
+- Newegg (TongHeQiaoShop) (refuses the CI runner): S-064
+- OpenBuilds (its hosts do not resolve from the CI runner): S-024
+- RobotShop (answers the CI runner with a script challenge): S-020, S-066, S-067, S-068
+- StepperOnline (answers the CI runner with a script challenge): S-026, S-047, S-048
+- Zoro (answers the CI runner with 403; its pages show no stock wording): F-002, F-003, F-004, F-005, F-006, F-007, F-008, F-009, F-010, F-011, F-012, F-013, F-014, F-015, F-016, S-005, S-011, S-012, S-014, S-031, S-044, S-071, S-073, S-074, S-075, S-076, S-078
 
 Re-read for stock or lead time whatever its date:
 
 - **S-005**: Zoro shows no stock on its pages: check this line and every Zoro line in the cart (F-002 to F-016, S-011, S-012, S-014, S-031, S-044, S-071, S-073 to S-076)
 - **S-007**: about 2 weeks' lead time
 - **S-020**: 'In stock, 4 units' on 2026-12-10 after 'On Demand' on 2026-12-05: stock moves
-- **S-023**: end-of-life ('Last Chance'); cut by hand (T-0205): if OpenBuilds' cut-to-order price can be read by then, buying the five pieces cut is the swap
+- **S-023**: end-of-life ('Last Chance'); cut by hand (T-0205, restated by T-0266): OpenBuilds cuts to order with no fee printed, but sells each piece as the next standard length up at a price no reader could get on 2026-12-13; if its rail prices can be read by then, five standard lengths cut to 543, 543, 236, 216 and 216 mm are the swap
 - **S-024**: 'Unavailable' on four reads; the substitute in bom.csv is a plate with wheels, not a kit
 - **S-034**: the page showed both 'In stock' and 'Backorder'
 - **S-035**: the page showed both 'In stock' and 'Backorder'
@@ -366,6 +382,7 @@ A tool the guide names that is to be bought (calipers S-034; the M5 tap and glue
 - Ruler with millimetre marks; kitchen scale reading 1 g; phone camera; desk lamp (B-001, B-002)
 - Test cards: 100 chosen for B-001; 120 unsleeved bulk cards for B-002 (B-001, B-002)
 - About 1.5 kg of anything that can be strapped to the carriage (B-002 stage 2)
+- A 0.15 mm feeler blade (the guide's set names 0.25, 0.9 and 1.0 mm; T-0228, T-0234) (B-002 step 31)
 
 ## If a bench test fails: the supplementary list
 

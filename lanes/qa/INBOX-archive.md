@@ -102,3 +102,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0120: B-001 and B-002 name O-001; the order is O-003 now; S-049 could replace S-010 on the bench (T-0161 amended); OP-8 can use `build_bom.py --check` (T-0138 amended) → see `lanes/bom/findings/T-0120.md`
 - from T-0131: "worst pocket within 0.5 mm after calibration" is a twin test (`test_calibration.WORST_MM`); (proposed) a TH row for it once T-0216 has swept the harder magnitudes → see `lanes/sim/findings/T-0131.md`
 - from T-0138 (review): five false-`met` paths and the unproven dispatch path are T-0215, priority 1; (proposed) the narrower cold read once only OP-11 and OP-14 are left
+- from T-0061 and T-0209: B-001 part A for the stand as drawn; part B's index has a source (T-0161 amended)
