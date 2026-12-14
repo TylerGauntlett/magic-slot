@@ -21,7 +21,7 @@ What it adds to the twin's job:
   step 5, T-0210). Trays are never fitted.
 - **No `HOME`, no `MEASURE_WALL`.** The twin's job sends both (T-0216); the service has counted the wall before any
   job may start (`Machine.check_columns` and `calibrate_wall` count first if it is not, or if the firmware lost
-  its count: T-0242), and homes through its own `_ready`. So the
+  its count: T-0242, T-0281), and homes through its own `_ready`. So the
   count is the service's homing helper's, as for every other job (judgment call, C-1017).
 - **A level is never lowered by a partial run.** A partial run sees only some of a level's wall tops; it takes the
   highest of those and of every top in the record, and sends `SET_LEVEL_OFFSET` only to raise the level. A full run

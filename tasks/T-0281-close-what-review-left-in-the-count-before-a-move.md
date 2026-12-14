@@ -3,13 +3,13 @@ id: T-0281
 title: Close what review left in the count read before a move, in the calibrate job after a silent restart, and when a cover is opened with a card held
 lane: app
 phase: F1
-status: todo
+status: done
 priority: 1
 model: opus
 depends_on: []
 needs: none
 outputs: [software/service/, docs/interfaces/ICD-04-service-api.md, lanes/app/findings/T-0281.md]
-claimed_by:
+claimed_by: R-20261213-1614-worker-T-0281
 ---
 
 ## Goal
@@ -30,11 +30,11 @@ T-0242 (merged, #323) reads the firmware's column count before every `GOTO_POCKE
 
 ## Acceptance criteria
 
-- [ ] Point 1 is a test that fails on today's `main`; `calibrate_wall` counts when the firmware has no count (or you say why it should not), and the three statements are true.
-- [ ] Point 2 has a test that fails when the up-front count is removed.
-- [ ] Point 3: a test opens and closes a cover with a card held on the way to a pocket beyond the starter. The service does not release a card the vacuum switch says it still holds; choose what it does (count and carry on, as in the starter, is the cheapest to reverse), record it as a judgment call, and bring `CountLost`'s docstring and the `TO_DST`/`count_lost` row in line.
-- [ ] Points 4 to 6 are closed or shown not to be defects, with the command and its output in the finding.
-- [ ] `pytest software` and `pytest simulation/e2e` pass; `python3 simulation/e2e/coverage.py --check`; ICD-04 has a change-log line if it changed; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
+- [x] Point 1 is a test that fails on today's `main`; `calibrate_wall` counts when the firmware has no count (or you say why it should not), and the three statements are true.
+- [x] Point 2 has a test that fails when the up-front count is removed.
+- [x] Point 3: a test opens and closes a cover with a card held on the way to a pocket beyond the starter. The service does not release a card the vacuum switch says it still holds; choose what it does (count and carry on, as in the starter, is the cheapest to reverse), record it as a judgment call, and bring `CountLost`'s docstring and the `TO_DST`/`count_lost` row in line.
+- [x] Points 4 to 6 are closed or shown not to be defects, with the command and its output in the finding.
+- [x] `pytest software` and `pytest simulation/e2e` pass; `python3 simulation/e2e/coverage.py --check`; ICD-04 has a change-log line if it changed; every number that matters carries an evidence tag; finding written with Impacts, Proposed next tasks and Judgment calls.
 
 ## Out of scope
 
@@ -45,4 +45,4 @@ T-0242 (merged, #323) reads the firmware's column count before every `GOTO_POCKE
 
 From T-0249 (merged, #325): `MEASURE_WALL` is stated as about 18 / 49 / 80 s in ICD-03 and `machine.cfg` (`simulation/twin/TIMES.md`).
 
-- [ ] `software/service/STATE_MACHINE.md` (line 599) says 18, 49 and 80 s, not 12, 31 and 50; whatever timeout the service sets on the count allows 80 s plus a margin at four columns, and a test holds it.
+- [x] `software/service/STATE_MACHINE.md` (line 599) says 18, 49 and 80 s, not 12, 31 and 50; whatever timeout the service sets on the count allows 80 s plus a margin at four columns, and a test holds it.
