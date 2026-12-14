@@ -1390,3 +1390,6 @@ Smaller calls, each cheap to reverse; the finding named has the alternative and 
 | **C-1366** | Picture spec checked in the build (T-0262) | **1200 × 900 PNG, ≤ 250 KB fails otherwise** (STYLE.md's `[assumed]` numbers) | Warn only | Two constants |
 | **C-1367** | The page shows the step's **Picture** field as well as the "not drawn yet" note (T-0262) | **Kept**: the page is the Markdown, nothing dropped | Hide the field on the page | One replace in `render` |
 | **C-1368** | Page footer names the release tag and the commit (T-0262) | **Yes**, so a printed copy says which build it is | No footer | None |
+| **C-1369** | Which threshold `_GOTO` uses for both tests (T-0263) | 1e-6 mm, the twin's `ARRIVE_EPS_MM` (the overshoot's and every other bound's in `machine.cfg`) | 0.001 mm for both (the old `ruled`), and change the twin's `ARRIVE_EPS_MM` to match | One literal in `_GOTO` and one in `movetime.py`; tests re-run |
+| **C-1370** | `PARK`'s "the track moves" test (T-0263) | Same 1e-6, so every macro decides it one way | Leave PARK's 0.001 (outside the task's literal wording) | One literal |
+| **C-1371** | `_SIM_RESTART` scope (T-0263) | Also starts `wall_hit` and `wall_fault` again, and `check_shims` now requires every variable a macro writes | Only `wall_travel`, as the task names | Delete two lines and the new check |

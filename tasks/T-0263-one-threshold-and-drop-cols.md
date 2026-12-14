@@ -3,7 +3,7 @@ id: T-0263
 title: Give _GOTO one threshold for the travel rule and the overshoot, and drop _CC.cols with its replay rewrite
 lane: fw
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0224, T-0245]
