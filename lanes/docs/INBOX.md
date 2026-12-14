@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0155: an "Adding a column" chapter (T-0172, after cad's T-0167) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0147: the assembly order for keepers, rails and sockets is in the finding, steps 4 to 6 (T-0115) → see `lanes/cad/findings/T-0147.md`
 - from T-0153: the user guide says nothing over 2 kg on top → see ADR-0018 Amendment 1
 - from T-0164: assembly needs ten M2 holes tapped in a 3/32 in flat and three pins pressed → see ADR-0016 Amendment 3
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0266: the 0.15 mm feeler is on the order page's bench list only. → see `lanes/bom/findings/T-0266.md`
 - from T-0253: the assembly guide's step that sets the switch then the tab (ADR-0016 Amendment 4 D4) can name the part now: `bin_tower_stop`, two M3 × 8, loosen, lower onto the 1.0 mm feeler until the switch trips, tighten. → see `lanes/cad/findings/T-0253.md`
 - from T-0192: T-0172 can start. → see `lanes/cad/findings/T-0192.md`
+- from T-0254: the assembly guide sets each tray switch with a 0.15 mm feeler (not 0.25) and fits the M2 × 8 nose. → see `lanes/cad/findings/T-0254.md`

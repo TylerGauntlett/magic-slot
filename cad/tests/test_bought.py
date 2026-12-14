@@ -147,7 +147,10 @@ def test_the_switch_has_the_datasheet_case_and_a_lever_that_trips():
     for sx in (-1, 1):
         assert (body & (Pos(sx * d2f.HOLE_PITCH / 2, 0, d2f.HOLE_Z) * Rot(90, 0, 0) * Cylinder(d2f.HOLE_D / 2 - 0.05, d2f.DEPTH))).volume < 1e-6
     # pressed is lower than at rest; pressed is past the trip point and the rest position within the maker's free position
-    assert 0 < d2f.PRESSED_DEG < d2f.FREE_DEG
+    assert d2f.PRESSED_DEG < d2f.FREE_DEG
+    # pressed, the lever's tip stays over the case's top (with the read hinge, 1.25 up, it lies level there: T-0254)
+    import math
+    assert d2f.HINGE_UP + d2f.LEVER_L * math.sin(math.radians(d2f.PRESSED_DEG)) >= 0.0
     assert d2f.PRESSED_TIP <= d2f.OP - d2f.OT_MIN + 1e-9 and d2f.OP < d2f.FREE_TIP <= d2f.FP_MAX
     # the lever is long enough to reach both tip heights from its hinge
     assert d2f.HINGE[2] + d2f.LEVER_L > d2f.FREE_TIP - d2f.HOLE_Z

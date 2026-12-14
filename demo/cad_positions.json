@@ -2166,7 +2166,7 @@
     55.15,
     -3.0,
     158.8,
-    69.5,
+    69.512,
     -1.5,
     165.0
    ],
@@ -2181,7 +2181,7 @@
     127.15,
     -3.0,
     158.8,
-    141.5,
+    141.512,
     -1.5,
     165.0
    ],
@@ -2196,7 +2196,7 @@
     199.15,
     -3.0,
     158.8,
-    213.5,
+    213.512,
     -1.5,
     165.0
    ],
@@ -2813,10 +2813,10 @@
   "tray_nose0": {
    "box": [
     62.85,
-    -4.775,
+    -5.694,
     161.1,
     64.45,
-    1.225,
+    2.306,
     162.7
    ],
    "fidelity": "designed",
@@ -2824,16 +2824,16 @@
    "moves_with": [
     "TRAY"
    ],
-   "note": "M2 x 6 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a 1 mm hex key: its point presses the seated switch's lever; set with a 0.25 mm feeler under the lip. Drawn at its 1.6 mm tapping size",
+   "note": "M2 x 8 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a 1 mm hex key: its point presses the seated switch's lever; set with a 0.15 mm feeler under the lip (T-0228). Drawn at its 1.6 mm tapping size",
    "part": "tray_nose"
   },
   "tray_nose1": {
    "box": [
     134.85,
-    -4.775,
+    -5.694,
     161.1,
     136.45,
-    1.225,
+    2.306,
     162.7
    ],
    "fidelity": "designed",
@@ -2841,16 +2841,16 @@
    "moves_with": [
     "TRAY"
    ],
-   "note": "M2 x 6 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a 1 mm hex key: its point presses the seated switch's lever; set with a 0.25 mm feeler under the lip. Drawn at its 1.6 mm tapping size",
+   "note": "M2 x 8 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a 1 mm hex key: its point presses the seated switch's lever; set with a 0.15 mm feeler under the lip (T-0228). Drawn at its 1.6 mm tapping size",
    "part": "tray_nose"
   },
   "tray_nose2": {
    "box": [
     206.85,
-    -4.775,
+    -5.694,
     161.1,
     208.45,
-    1.225,
+    2.306,
     162.7
    ],
    "fidelity": "designed",
@@ -2858,7 +2858,7 @@
    "moves_with": [
     "TRAY"
    ],
-   "note": "M2 x 6 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a 1 mm hex key: its point presses the seated switch's lever; set with a 0.25 mm feeler under the lip. Drawn at its 1.6 mm tapping size",
+   "note": "M2 x 8 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a 1 mm hex key: its point presses the seated switch's lever; set with a 0.15 mm feeler under the lip (T-0228). Drawn at its 1.6 mm tapping size",
    "part": "tray_nose"
   }
  },

@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0166: widths 634 / 850 / 1,066, cap with rack stub, riding motor, joint frames: nothing is drawn; the page still shows 818 mm and a belt (T-0167, then T-0171) → see `lanes/mech/findings/T-0166.md`
 - from T-0071: `dc-jack` leaves the end cap for the tower base's left end wall; tray wires go to the Pi; one track loop → see ICD-02 section 7
 - from T-0163: `measure_wall` and `add_column` are recordable twin actions (T-0171) → see `lanes/sim/findings/T-0163.md`
 - from T-0056: no change; the collision sweep stays in build123d → see `lanes/cad/findings/T-0056.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0252: `demo/cad_sync.py` `GUIDED` names `top_guide_rail_2` to `_4`. → see `lanes/cad/findings/T-0252.md`
 - from T-0253: the stop is on the page (labelled, hidden with the shell); → see `lanes/cad/findings/T-0253.md`
 - from T-0192: T-0171 can start. → see `lanes/cad/findings/T-0192.md`
+- from T-0254: the Z home switch is placed by `demo/components.json` on the lift plate's envelope, not from cad's cradle, and its lever is pressed only in the HOME frame. → see `lanes/cad/findings/T-0254.md`
