@@ -1,0 +1,70 @@
+# Inbox archive — `sim`
+
+Older entries, oldest first. Agents do not read this file.
+
+- from T-0072: the twin lacks four commands and still raises `E_NO_TOUCH`, which ICD-03 no longer has; `TRAVEL_Z_MM` 160 is stale: T-0104 (P1). T-0100 is rescoped to Klipper's homing messages → see `docs/interfaces/ICD-03-motion.md`, `lanes/fw/findings/T-0072.md`
+- from T-0084 (own lane): the first sentence of each `RECORD.md` is shown on the blueprint as the lane's deliverable; write T-0046's with that in mind. Follow-ups that touch `demo/` now belong to lane `demo` → see `lanes/sim/findings/T-0084.md`
+- from T-0020: `params.ASSUMED_RATES` could move to the threshold rates (missed 5 %, double 2 %, jam 0.05 %); a local-recovery reference controller would show what TH-P2 really costs → see `lanes/qa/findings/T-0020.md`
+- from T-0023 (T-0063): rename `FRONT_POCKET_Y_MM` (it is the rear row), replace `TRAVEL_X_MM`, `TRAVEL_Y_MM`, `TRAVEL_Z_MM` and `POCKET_MOUTH_MM` with the ADR-0016 values (conflicts 1, 3); a test that the twin equals ICD-01 section 2 and ICD-03's names would stop drift → see `docs/interfaces/README.md`
+- from T-0075: the twin's catalog now has `service_pocket_height`, `service_inflight` and the view `missing`; `pocket_check_log.cause` is checked, so a controller writing an unlisted cause fails → see `lanes/app/findings/T-0075.md`
+- from ADR-0017 (Tyler, 2026-12-04): **the demo is the project's blueprint**: direction and outcome for every lane. A headline decision is not done until the blueprint shows it. You own it: T-0084 (blueprint panel), T-0080 (draw from CAD meshes), T-0081 (collision check in CI), T-0063 (no drawn-only steps), T-0082 (real move times), T-0083 (changes shown on PRs). No physics engine, no Blender → see `docs/decisions/ADR-0017-demo-is-the-blueprint.md`
+- from T-0059: the twin needs a station move, tray switches, a `power_loss()` and a card that can stay on the cup at a blocked mouth; eight transitions cannot be exercised until then; `controller.py` could be replaced by `software/service/pickplace.py` or kept as the naive baseline (added to T-0063) → see `lanes/app/findings/T-0059.md`
+- from T-0064: time the level change as a trip to the well (`WELL_X_MM`), add a tray-release command (pop to `TRAY_POP_MM`), move `TRAVEL_X/Y` to the enclosed values; `POCKET_MOUTH_MM` (56.5) is stale against finding T-0057 (added to T-0063) → see `docs/decisions/ADR-0016-bin-module-mechanics.md`
+- from T-0065: the demo draws the shell 3 mm outside the wall and a 244 mm bin with its own rear wall; real geometry is a 197 mm bin body, separate back panels, a 69.7 × 44.3 mm tray face and runner tails; tray pockets need a floor 1.8 mm higher (sizes in `cad/manifest.lock.json`) → see `lanes/cad/findings/T-0065.md`
+- from ADR-0015 addendum 2 (Tyler, 2026-12-04): **front eject trays replace the lid caddies.** Feed, retrieved and reject piles slide out through the front of one input/output bin; the lid is unbroken. T-0063 adds an eject-tray command and an unseated-tray fault → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
+- from ADR-0015 addendum (Tyler, 2026-12-04): **the user never reaches inside**: feed, retrieved and reject piles sit in **lift-out caddies**; retriever-raised presentation is an upgrade. T-0063 adds a present-caddy command and an unseated-caddy fault → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
+- from ADR-0015 (Tyler, 2026-12-04): the machine is **enclosed, stackable tissue-box bins** with the track and retriever inside a back corridor, and **feed / retrieved piles under openings on top**. T-0063 now also moves the twin's default roles to `ENCLOSED_ROLES` and adds the level-change retract move; the demo already shows the concept → see `docs/decisions/ADR-0015-enclosed-modular-bins.md`
+- from ADR-0014 (2026-12-04): this lane owns the 3D demo (`demo/`); keep it truthful as the twin changes. T-0063 adds the photo station → see `demo/README.md`
+- from T-0002: T-0045 should add a mid-move-fault scenario beside the injected double pick (RK-21). → see `lanes/sys/findings/T-0002.md`
+- from T-0017: T-0042's synthetic camera can reuse `synth.photograph` and `synth.render`; → see `lanes/vision/findings/T-0017.md`
+- from T-0040: batch mode gives exact step counts and Klipper's own move timing per command sequence, which the machine twin (T-0041) can use for durations instead of the 12 s planni… → see `lanes/sim/findings/T-0040.md`
+- from T-0041: T-0045 (end to end) can use `catalog.diff(twin, db)` as its final assertion. → see `lanes/sim/findings/T-0041.md`
+- from T-0050: if T-0040 copied the T-0015 skeleton, its lift moves correctly by coincidence (a 5:1 gear on 40 mm and an 8 mm screw both give 400 steps/mm [derived]) but describes th… → see `lanes/sys/findings/T-0050.md`
+- from T-0053: stationary synthetic camera; → see `lanes/elec/findings/T-0053.md`
+- from T-0057: a pocket captures a card up to 3.2 mm off centre (3.0 mm after card thickness) and holds it within ±0.7 mm. → see `lanes/cad/findings/T-0057.md`
+- from T-0018: use the ICD's `replay()` as the twin's consistency check after every test → see `docs/interfaces/ICD-05-catalog-schema.md`
+- from T-0016: synthetic camera parameters: 4608 × 2592 px, 66° × 41°, 110 mm lens-to-card, card offset up to ±5 mm → see `docs/decisions/ADR-0006-camera.md`
+- from T-0015: T-0040 can settle four items the documentation left open (PROBE with `z_offset: 0`, Moonraker trust of 127.0.0.1, warnings without printer sections, script timeout) and can start from the skeleton config, with Z corrected per ADR-0003 → see `lanes/fw/findings/T-0015.md`
+- from T-0012: travel and interference checks can be written in build123d today; there is no proven route from CAD to URDF/MuJoCo, and SolidCraft was not run (T-0056, waiting on Q-004) → see `lanes/cad/findings/T-0012.md`
+- from T-0011: model three ideal linear axes (X 576 mm, Z about 160 mm, Y about 200 mm) and inject ±0.75 mm placement error as a fault → see `docs/decisions/ADR-0003-axes.md`
+- from T-0010: the twin can model switch, valve and vacuum-sensor signals but not whether one card separates → see `docs/decisions/ADR-0002-pick-head.md`
+- from T-0001: twin parameters: 12–30 s per move and 0.305 mm per card, both [assumed] until B-002 → see `docs/evidence-audit.md`
+- from ADR-0011: the end-to-end suite should cover export (byte-for-byte against a fixture) and deck import from a recorded fixture → see `docs/decisions/ADR-0011-remote-access-and-interop.md`
+- from T-0019: `software/planner_sim/sim.py` is a pure ordering model (17 tests) the twin can reuse or check against → see `lanes/app/findings/T-0019.md`
+- from T-0067: the demo and twin still show 244 mm depth, the tray push tab and solid bin sides; the drawn shell is 247 mm deep with a 16 mm front lintel, open sides and no tab. `wall_assembly()` is ready for T-0079 and T-0080; fix the `params.py` comment (194 + 50 = 244) there → see `lanes/cad/findings/T-0067.md`
+- from T-0034: the twin still lacks `E_HOME_FAILED`, a shutdown state and a command that fails on demand (T-0100, after T-0072) → see `lanes/fw/findings/T-0034.md`
+- from T-0030: a twin number that differs from its ICD is a defect (proposed authority order, ADR-0021 in T-0096) → see `lanes/sys/findings/T-0030.md`
+- from T-0066: the four values `params.py` cites from the architecture should cite ICD-01 now that the architecture is v1 → see `lanes/sys/findings/T-0066.md`
+- from T-0063: (own lane) `Twin()` still builds the open wall; 19 of the twin's own older tests and 53 service tests use the old numbering (T-0091, then app's T-0092) → see `lanes/sim/findings/T-0063.md`
+- from T-0046: (own lane) **`sim twin` is red in fact on `main` (80 pass, 2 fail) and green in CI** because its trigger paths lack ICD-01 and ICD-03: first line of T-0104. T-0044 dropped; T-0045 amended (five scenarios, threshold rates) → see `lanes/sim/findings/T-0046.md`
+- from T-0079: `interferences()` in `cad/assembly.py` is static only; `static_instances()` can be reused by a sweep (lane `demo`, T-0081) → see `lanes/cad/findings/T-0079.md`
+- from T-0090: put the second-touch rule with a shared stored touch in the soak (added to T-0104) → see `lanes/qa/findings/T-0090.md`
+- from T-0082: (own lane) two `test_icd.py` tests are strict expected-failures naming T-0104, which must remove the marks; `home()` should end at the top level as the firmware does; whole-command timing through Klipper and a costed soak are proposed, not yet tasks → see `lanes/sim/findings/T-0082.md`
+- from T-0093: `movetime.travel_segments` and the twin's `_travel` need the carried-card rule; until then the twin's clock is 0.3 to 0.6 s a move optimistic and the demo shows diagonal carried moves (T-0123) → see `lanes/mech/findings/T-0093.md`
+- from T-0080: one comment changed in `simulation/twin/params.py` (244 inside, 247 outside as drawn); no value changed → see `lanes/demo/findings/T-0080.md`
+- from T-0081: the twin's `home` ends at level 0 and `park` keeps the level, while `machine.cfg` ends both at the top level (T-0104) → see `lanes/demo/findings/T-0081.md`
+- from T-0096: add the collision sweep (T-0081) to the report's G2 gate list (ADR-0021 decision 6, in T-0104); remove the tray-floor expected-failure mark once T-0094 settles it; drop the `FRONT_POCKET_Y_MM` alias when its last readers do → see `lanes/sys/findings/T-0096.md`
+- from T-0098: the twin needs lead-in slopes, bin placement errors, `cal_touch` and `set_level_offset` to test calibration (T-0131, after T-0128 and T-0104) → see `lanes/fw/findings/T-0098.md`
+- from T-0092: the twin's default is the enclosed wall; T-0130 (delete the open wall) is ready; T-0045 is unblocked from the service's side → see `lanes/app/findings/T-0092.md`
+- from T-0121: the CAD checks and the sweep assume "cup at or behind the rear-row centre − 0.75 mm while the track moves with a card"; the twin should use the same line (T-0123 amended) → see `lanes/cad/findings/T-0121.md`
+- from T-0127: lifelike switches and the vacuum sensor need twin state in the replay's frames (which switches are closed, the vacuum reading); proposed, not yet a task (queue full) → see `lanes/demo/findings/T-0127.md`
+- from T-0118: decision 3 of your report now disagrees with ADR-0023: the hardware gate holds the one order (OP-2) on `[assumed]` values and passes again on measured ones in F4; T-0045 is on the critical path → see `lanes/sys/findings/T-0118.md`
+- from the review of T-0104 (own lane): re-touch after "No trigger" returns a stale height; idle un-homed leaves lights on (T-0100 amended) → see `sync/runs/R-20261205-0802-synth.md`
+- from T-0109: the twin is behind ICD-03 again (no `expect`, no bounded no-trigger, `E_NOT_HOMED` after a probe error, single-speed `touch_s`); fw added a `FIRMWARE_ONLY_ERRORS` tuple to `twin.py` (T-0140) → see `lanes/fw/findings/T-0109.md`
+- from T-0070: a cover-loop input in the twin (proposed, not yet a task; queue full) → see `lanes/mech/findings/T-0070.md`
+- from T-0105: drop the service's stand-in for the probe-error lock when the twin does it; the service no longer uses `touch()`'s return value (T-0140 amended) → see `lanes/app/findings/T-0105.md`
+- from T-0113: `TIMES.md` still calls the fast approach not in the firmware; add the slowest move (T-0140 amended) → see `lanes/qa/findings/T-0113.md`
+- from T-0111: a page that throws or logs an error now fails the `demo` check → see `lanes/demo/findings/T-0111.md`
+- from T-0133: the frames lack switch closed states and plunger over-travel (N8, proposed) → see `lanes/demo/findings/T-0133.md`
+- from T-0140 (review): `test_icd.py` lines 151 and 167 keep a hand-written argument map and pin `TOUCH == {SAMPLES, EXPECT}`; when T-0137 guards the fast part the `fast_crash` branch and its three tests change with it → see `lanes/sim/findings/T-0140.md`
+- from T-0042 (review): no workflow runs `simulation/camera`; light and glare maps are mirrored across the card's long axis; `PiCamera` was never run (T-0157, P1). T-0045 amended → see `sync/runs/R-20261205-1809-synth.md`
+- from T-0117 (review): `mcu-skr-mini-e3-v3.cfg:2-3` and `simulation/klipper/README.md:63, :84` still say the real pins are not loaded by CI; they are now (`fw-board`) (T-0157) → see `sync/runs/R-20261205-1809-synth.md`
+- from T-0149: a `link_down` fault in the twin was proposed; not a task while sim is at four ready → see `lanes/app/findings/T-0149.md`
+- from the review of T-0137: its rework will edit `simulation/twin/` (the touch model, `movetime`, `times.py`, `TIMES.md`, two test files) in fw's pull request; `touch_margin`, `crash_mm` and `fast_crash` go or change → see `tasks/T-0137-make-touch-samples-usable.md`
+- from T-0155: the twin's wall width becomes a run-time value, pockets numbered by column, the suite at 2, 3 and 4 columns (T-0163; T-0045 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
+- from T-0069: the tray no longer pops; remove `TRAY_POP_MM` and the pop from `tray_release`, add three seated signals (after T-0165) → see `lanes/mech/findings/T-0069.md`
+- from T-0137: `thresholds_calc.py:250` and `calibration_sim.py:353` price touches with `touch_s`, now the slow probe only; use `touch_travel_s` → see `lanes/fw/findings/T-0137.md`
+- from T-0062: `ENCLOSED_ROLES` to one scratch pocket per level, and name the returns pockets → see `lanes/app/findings/T-0062.md`
+- from T-0043: the arm64 job's path filters are narrower than what its suites read; one layout file shared by twin and service is proposed → see `lanes/sim/findings/T-0043.md`
+- from review of T-0045: Klipper is not in the loop (T-0175, P1); suspect path, missing commands, coverage table, path filters (T-0176) → see `sync/runs/R-20261206-0334-synth.md`
+- from T-0166: backlash 0.45 (0.20 to 0.70), cap 82 mm; ICD-01 carries two numbering formulas until the twin moves (T-0177) → see ICD-01 section 2

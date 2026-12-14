@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""Clerical bookkeeping for reviewer and synthesizer runs (ADR-0029). Stdlib only.
+
+Everything here is mechanical, so no model should spend tokens doing it by hand. Every command is
+idempotent: running it twice for the same task changes nothing the second time.
+
+  bookkeep.py merged T-nnnn        all of the below for one merged finding: status done, route, calls
+  bookkeep.py status T-nnnn S      set a task's status in its front matter (done, rework, ...)
+  bookkeep.py route T-nnnn         append the finding's "Impacts on other lanes" to each lane's INBOX.md
+  bookkeep.py calls T-nnnn         number the finding's judgment calls, append them to human/calls/CALLS.md
+                                   and to the "new" block of human/REVIEW.md section 5
+  bookkeep.py call "<call>" "<chose>" "<alternative>" "<cost>" [--by synthesizer]
+                                   record one call a reviewer or synthesizer made itself
+  bookkeep.py trim                 keep each lane INBOX.md to its newest entries (route does this as it goes)
+  bookkeep.py roll                 synthesizer, once a run: the "new" calls become "the run before" (one line)
+  bookkeep.py since                the previous synthesizer's merge commit on main
+  bookkeep.py human-input [--diff] commits to human/ since then that are not agent merges (Tyler's edits)
+  bookkeep.py pending              review notes in sync/reviews/ waiting for the synthesizer
+  bookkeep.py sizes                the files every session reads, against their limits
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CALLS = ROOT / "human" / "calls" / "CALLS.md"
+REVIEW = ROOT / "human" / "REVIEW.md"
+REVIEWS = ROOT / "sync" / "reviews"
+NEW, PREV, END = "<!-- calls:new -->", "<!-- calls:previous -->", "<!-- calls:end -->"
+INBOX_KEEP = 60  # newest entries kept in a lane's INBOX.md (they grow at the bottom); older move to INBOX-archive.md
+# Files a cold session reads every time, and their ceilings (checked by `board.py validate`).
+LIMITS = {"sync/DIGEST.md": ("lines", 150), "human/REVIEW.md": ("bytes", 50_000),
+          "meta/PROTOCOL.md": ("bytes", 32_000), "CLAUDE.md": ("bytes", 8_000)}
+NOTE_LIMIT = 4_000  # bytes per review note in sync/reviews/
+
+
+def finding(tid):
+    hits = sorted(ROOT.glob(f"lanes/*/findings/{tid}.md"))
+    if not hits:
+        sys.exit(f"bookkeep: no finding lanes/*/findings/{tid}.md")
+    return hits[0]
+
+
+def section(text, title):
+    m = re.search(rf"^## {re.escape(title)}[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    return m.group(1) if m else ""
+
+
+def task_file(tid):
+    hits = sorted((ROOT / "tasks").glob(f"{tid}*.md"))
+    if not hits:
+        sys.exit(f"bookkeep: no task file tasks/{tid}*.md")
+    return hits[0]
+
+
+def status(tid, new):
+    p = task_file(tid)
+    t = p.read_text()
+    t2 = re.sub(r"^status: *\S*", f"status: {new}", t, count=1, flags=re.M)
+    if t2 != t:
+        p.write_text(t2)
+    print(f"{tid}: status {new}")
+
+
+def impacts(tid):
+    """[(lane, text)] from the finding's 'Impacts on other lanes' bullets: - `lane` (…): text."""
+    out, cur = [], None
+    for line in section(finding(tid).read_text(), "Impacts on other lanes").splitlines():
+        m = re.match(r"^- `([a-z]+)`[^:]*:\s*(.*)", line)
+        if m:
+            cur = [m.group(1), m.group(2).strip()]
+            out.append(cur)
+        elif cur and line.startswith("  ") and line.strip():
+            cur[1] += " " + line.strip()
+        else:
+            cur = None
+    return [(lane, text) for lane, text in out if text and not text.lower().startswith("none")]
+
+
+def short(text, limit=240):
+    first = re.split(r"(?<=[.;])\s", text, maxsplit=1)[0]
+    return first if len(first) <= limit else first[: limit - 1].rstrip() + "…"
+
+
+def trim(inbox, lane, lines):
+    """Keep the newest INBOX_KEEP entries (inboxes grow at the bottom); move older ones to INBOX-archive.md."""
+    entries = [i for i, l in enumerate(lines) if l.startswith("- ")]
+    if len(entries) <= INBOX_KEEP:
+        return lines
+    first, cut = entries[0], entries[-INBOX_KEEP]
+    old, lines = lines[first:cut], lines[:first] + lines[cut:]
+    arch = inbox.with_name("INBOX-archive.md")
+    prior = (arch.read_text().rstrip("\n") if arch.exists()
+             else f"# Inbox archive — `{lane}`\n\nOlder entries, oldest first. Agents do not read this file.\n")
+    arch.write_text(prior + "\n" + "\n".join(l for l in old if l.strip()) + "\n")
+    return lines
+
+
+def trim_all():
+    for inbox in sorted(ROOT.glob("lanes/*/INBOX.md")):
+        lines = inbox.read_text().splitlines()
+        new = trim(inbox, inbox.parent.name, lines)
+        if new != lines:
+            inbox.write_text("\n".join(new).rstrip("\n") + "\n")
+            print(f"{inbox.parent.name}: kept {INBOX_KEEP} newest entries")
+
+
+def route(tid):
+    path = finding(tid).relative_to(ROOT).as_posix()
+    for lane, text in impacts(tid):
+        inbox = ROOT / "lanes" / lane / "INBOX.md"
+        if not inbox.exists():
+            print(f"{tid}: no lane {lane}; skipped")
+            continue
+        lines = inbox.read_text().splitlines()
+        if any(l.startswith(f"- from {tid}:") for l in lines):
+            continue
+        lines.append(f"- from {tid}: {short(text)} → see `{path}`")
+        lines = trim(inbox, lane, lines)
+        inbox.write_text("\n".join(lines).rstrip("\n") + "\n")
+        print(f"{tid} → {lane}")
+
+
+def next_call():
+    nums = [int(n) for f in (CALLS, REVIEW) for n in re.findall(r"\bC-(\d+)\b", f.read_text())]
+    return max(nums, default=0) + 1
+
+
+def cells(row):
+    return [c.strip() for c in row.strip().strip("|").split("|")]
+
+
+def judgment_calls(tid):
+    rows = []
+    for line in section(finding(tid).read_text(), "Judgment calls").splitlines():
+        if not line.startswith("|") or re.match(r"^\|\s*-+", line):
+            continue
+        c = cells(line)
+        if c[0].lower() in ("call", "#", ""):
+            continue
+        rows.append((c + ["", "", "", ""])[:4])
+    return rows
+
+
+def add_calls(rows, by):
+    """rows: [[call, chose, alternative, cost]]. Appends new ones; returns the numbers given."""
+    known = CALLS.read_text()
+    given, out = [], []
+    n = next_call()
+    for call, chose, alt, cost in rows:
+        label = f"{call} ({by})"
+        if f"| {label} |" in known:
+            continue
+        out.append(f"| **C-{n}** | {label} | {chose} | {alt} | {cost} |")
+        given.append(n)
+        n += 1
+    if not out:
+        return given
+    CALLS.write_text(known.rstrip("\n") + "\n" + "\n".join(out) + "\n")
+    t = REVIEW.read_text()
+    if NEW in t and PREV in t:
+        a, b = t.index(NEW), t.index(PREV)
+        block = t[a:b].rstrip("\n")
+        t = t[:a] + block + "\n" + "\n".join(out) + "\n\n" + t[b:]
+        REVIEW.write_text(t)
+    else:
+        print("bookkeep: human/REVIEW.md has no calls markers; added to CALLS.md only")
+    return given
+
+
+def calls(tid):
+    given = add_calls(judgment_calls(tid), tid)
+    print(f"{tid}: calls " + (f"C-{given[0]} to C-{given[-1]}" if given else "none new"))
+
+
+NEW_BLOCK = (NEW + "\n### New since the last synthesizer run\n\n"
+             "| # | Call | Chose | Alternative | Cost to switch later |\n| --- | --- | --- | --- | --- |\n")
+
+
+def roll():
+    t = REVIEW.read_text()
+    a, b, c = t.index(NEW), t.index(PREV), t.index(END)
+    nums = [int(n) for n in re.findall(r"^\| \*\*C-(\d+)\*\*", t[a:b], re.M)]
+    prev = (f"The run before: C-{nums[0]} to C-{nums[-1]}, in [`human/calls/CALLS.md`](calls/CALLS.md).\n\n"
+            if nums else t[b + len(PREV):c].strip("\n") + "\n\n")
+    REVIEW.write_text(t[:a] + NEW_BLOCK + "\n" + PREV + "\n" + prev + t[c:])
+    print("rolled: " + (f"C-{nums[0]} to C-{nums[-1]} now 'the run before'" if nums else "no new calls"))
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True).stdout.strip()
+
+
+def since():
+    return git("log", "--format=%h", "-1", "--grep=^Synthesizer run", "HEAD")
+
+
+def human_input(show_diff):
+    base = since()
+    rng = f"{base}..HEAD" if base else "HEAD"
+    found = []
+    for line in git("log", "--format=%h %s", rng, "--", "human/").splitlines():
+        h, _, subj = line.partition(" ")
+        if re.search(r"\(#\d+\)$", subj):
+            continue  # a merged pull request: agent work, not Tyler's edit
+        found.append(line)
+        print(line)
+        if show_diff:
+            print(git("show", "--format=", "--unified=1", h, "--", "human/"))
+    if not found:
+        print(f"no human input since {base or 'the start'}")
+
+
+def pending():
+    notes = sorted(REVIEWS.glob("T-*.md")) if REVIEWS.exists() else []
+    for n in notes:
+        print(n.relative_to(ROOT).as_posix())
+    print(f"{len(notes)} review note(s) pending")
+    return notes
+
+
+def size_errors():
+    errs = []
+    for rel, (kind, limit) in LIMITS.items():
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        n = len(p.read_text().splitlines()) if kind == "lines" else p.stat().st_size
+        if n > limit:
+            errs.append(f"{rel}: {n} {kind}, limit {limit} (ADR-0029: every session reads it; move detail out)")
+    for p in sorted(REVIEWS.glob("*.md")) if REVIEWS.exists() else []:
+        if p.stat().st_size > NOTE_LIMIT:
+            errs.append(f"{p.relative_to(ROOT).as_posix()}: {p.stat().st_size} bytes, limit {NOTE_LIMIT}")
+    return errs
+
+
+def main():
+    a = sys.argv[1:]
+    cmd = a[0] if a else ""
+    if cmd == "merged" and len(a) == 2:
+        status(a[1], "done")
+        route(a[1])
+        calls(a[1])
+    elif cmd == "status" and len(a) == 3:
+        status(a[1], a[2])
+    elif cmd == "route" and len(a) == 2:
+        route(a[1])
+    elif cmd == "calls" and len(a) == 2:
+        calls(a[1])
+    elif cmd == "call" and len(a) in (5, 7):
+        by = a[a.index("--by") + 1] if "--by" in a else "reviewer"
+        given = add_calls([a[1:5]], by)
+        print(f"C-{given[0]}" if given else "already recorded")
+    elif cmd == "trim":
+        trim_all()
+    elif cmd == "roll":
+        roll()
+    elif cmd == "since":
+        print(since() or "none")
+    elif cmd == "human-input":
+        human_input("--diff" in a)
+    elif cmd == "pending":
+        pending()
+    elif cmd == "sizes":
+        errs = size_errors()
+        print("\n".join(errs) or "ok: every always-read file is within its limit")
+        return 1 if errs else 0
+    else:
+        print(__doc__)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
