@@ -3,7 +3,7 @@ id: T-0261
 title: Decide what ICD-04 still leaves open before its freeze: decklist parsing, photo lifetime and the cover loop's row in the state machine
 lane: app
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0219]

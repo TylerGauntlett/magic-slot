@@ -348,6 +348,21 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 | **C-1343** | The frame's print orientation (T-0252) | On its left face, so the rib's 2 mm past the right face prints on top | On its right face (the rib would hang 2 mm off the plate) | None |
 | **C-1344** | `lid_load_kg()`'s span (T-0252) | The longest gap between supports, 307 mm (tower socket to x 216), simply supported, as section_check.py takes it | 216 mm, as the task's context said (an add-on's) | Both are printed; the quoted figure does not move |
 | **C-1345** | T-0253 (#341) met its criteria but conflicts with T-0252 in bin_shell.py and the CAD lock after T-0252 merged (reviewer) | Rework, merge-only: close #341, amend the task to merge main, keep both frame features, relock and re-walk | Reviewer rebuilds CAD to relock and merges (against the reviewer's no-rebuild rule) | None: the branch keeps the work; one short worker run |
+| **C-1346** | Who parses a decklist (T-0261) | The service; the app sends the pasted text | The app parses and sends `wanted` | Low: one parser moves, and the API already takes both |
+| **C-1347** | What a decklist line asks for (T-0261) | A card by name; any printing owned will do; a printing on the line is ignored | Honour the printing and fall back to others (would need a "substituted" list in the estimate) | Low: additive, one field in `Estimate` |
+| **C-1348** | Decklist sections (T-0261) | `Maybeboard`, `Considering` and `Tokens` are not wanted; sideboard, commander and companion are | Main deck only | Low: a list of headings |
+| **C-1349** | An unreadable line (T-0261) | The whole request is refused `invalid`, listing each bad line | Skip it and warn in the estimate | Low: the estimate would gain a field |
+| **C-1350** | Photo kept (T-0261) | The newest capture per card, cut to the card, JPEG 1,000 px q85, kept while the card is in the catalog and deleted on write-off | Keep every capture; or keep none past the review queue | Low: a storage rule, nothing reads old photos |
+| **C-1351** | Photo space guard (T-0261) | Under 2 GB free, keep photos only of cards entering review `[assumed]` | No guard | None |
+| **C-1352** | `photo_url` (T-0261) | Opaque, versioned, served by `GET /photos/{card_id}` | A static file path under the app | Low |
+| **C-1353** | Calibration names (T-0261) | `full`, `bin` (with `column` and `level`), `camera`; `verify` and `restore` added later by amendment | Freeze all five names now | Low: adding a value is additive |
+| **C-1354** | How a stopped calibration reaches the app (T-0261) | Job end `calibration_stopped` plus a general `Job.message` (also used for `wall_error`), and `last_stop` in `GET /calibration` | A `calibration_error` field only on calibration jobs | Low |
+| **C-1355** | `covers.closed` null (T-0261) | Only while the firmware cannot be read | Null until the model reads the loop (as before) | None |
+| **C-1356** | Unasked opening between jobs (T-0261) | Costs only the count; no item and no touches (an emptied column is taken off this way) | Treat it like an opening during a job | Medium: every empty-column job would end in a 3-minute touch round |
+| **C-1357** | Unasked opening during a job (T-0261) | Touch every storage pocket holding cards, whichever answer the person gives (T-0219's call kept). `cards_touched` sends the person to mark pockets by hand instead of doubting every pocket | `cards_touched` makes every occupied pocket suspect | Medium: doubting everything forces a re-verify of the whole collection (hours) |
+| **C-1358** | `COVER` across a restart (T-0261) | Not kept: the start-up count and the cycle's own touches stay, the owed touches are dropped | Keep it in `service_inflight` | Low: one more journal phase (ICD-05 3.9) |
+| **C-1359** | `?` and null (T-0261) | `?` means "may be left out"; four fields without `?` may be null and are named in the convention | Mark every nullable field `?` | Low: four `?` marks and four `required` entries |
+| **C-1360** | Calibration kinds belong here (T-0261) | Closed here although the task's Out of scope gave them to T-0226. T-0226 merged without them and an inbox line puts them with T-0261 | Leave them open | None |
 
 <!-- calls:previous -->
 The run before: C-1256 to C-1294, in [`human/calls/CALLS.md`](calls/CALLS.md).
