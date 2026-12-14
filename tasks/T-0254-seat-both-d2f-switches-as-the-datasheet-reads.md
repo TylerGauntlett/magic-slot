@@ -3,13 +3,13 @@ id: T-0254
 title: Seat both D2F switches as the datasheet reads: the Z home case and the tray nose
 lane: cad
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: [T-0253]
 needs: none
 outputs: [cad/, demo/cad_positions.json, lanes/mech/section_check.py, lanes/cad/findings/T-0254.md]
-claimed_by:
+claimed_by: R-20261214-1519-worker-T-0254
 ---
 
 ## Goal
