@@ -29,7 +29,8 @@ for p in (ROOT, ROOT / "cad", ROOT / "cad" / "parts"):
         sys.path.insert(0, str(p))
 
 DEPTH_MM = 0.5     # boxes sharing more than this along every axis are a conflict (the depth build.py uses)
-GUIDED = {("top follower", "top_guide_rail")}   # runs in the rail's slot by design (T-0068)
+GUIDED = {("top follower", "top_guide_rail")} | {("top follower", f"top_guide_rail_{k}") for k in range(2, 5)}   # runs in the
+                      # rail's slot by design (T-0068); the rail is in pieces since T-0252
 
 
 def _pieces() -> dict:
