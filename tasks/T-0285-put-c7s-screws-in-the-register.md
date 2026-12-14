@@ -38,3 +38,7 @@ T-0246 (merged, #324) replaced the reach motor mount's lap joint (ADR-0016 Amend
 
 T-0248 drew C7 and changed the fasteners (`lanes/cad/findings/T-0248.md`): add 2 × M5 × 20 and 2 M5 T-nuts (the mast, in place of the end-bore M5, which goes), 2 × M3 × 16 and 2 M3 nuts (the track motor mount's lug). Wait for T-0286 only if it has not merged and changes the mast's fixing; otherwise price what is drawn.
 Also from review of T-0257: the order page's footer still lists the M5 tap under "Not priced yet" though S-075 is priced; the shim strip is 150 × 8 in the register's text and 150 × 7 in cad (`mgn7.py`).
+
+## Amendment (R-20261214-1504-synth, 2026-12-14)
+
+- **From T-0253 (#353, merged):** the lift's stop `bin_tower_stop` (P-032) is held by two M3 × 8 socket or pan head screws into 2.5 mm pilot holes in PLA `[assumed]`, with no register row. Add them (or show an existing row's quantity covers them) with the rest, and report them in `--changes`.

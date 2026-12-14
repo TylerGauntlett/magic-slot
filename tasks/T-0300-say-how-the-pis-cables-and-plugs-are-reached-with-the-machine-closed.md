@@ -1,0 +1,41 @@
+---
+id: T-0300
+title: Say how the Pi–board USB cable, the Pi's sensor plugs and the microSD slot are reached with the machine closed, and whether the board's light can be seen
+lane: elec
+phase: F1
+status: todo
+priority: 3
+model: opus
+depends_on: []
+needs: none
+outputs: [docs/interfaces/ICD-02-electrical.md, lanes/elec/findings/T-0300.md]
+claimed_by:
+---
+
+## Goal
+
+Three `OPEN` lines in the guides wait on one answer (T-0267): where a person reaches the Pi–board USB cable and the
+Pi's sensor plugs in the closed machine, and whether the controller board's red light is visible. T-0207 asked the same
+of the microSD slot. The fault table of `release/guide/USER_MANUAL.md` tells the person to re-seat these.
+
+## Context
+
+- `lanes/docs/findings/T-0267.md` ("Left open", "Proposed next tasks"); `lanes/docs/findings/T-0207.md` (microSD).
+- ICD-02 section 7 (the places in the drawn bases, T-0243) and `demo/cad_positions.json` (grep the Pi, the board and
+  the base cover; do not read it whole); ADR-0018 for which cover comes off without tools.
+- T-0240, T-0283 and T-0289 also edit ICD-02: merge `main` first.
+
+## Acceptance criteria
+
+- [ ] For each of the four (USB cable at both ends, the sensor plugs, the microSD slot, the board's light) the finding says
+      which cover comes off, what is then in reach or in sight, from the drawn positions `[derived]`, and what stays
+      `[assumed]` until the first build.
+- [ ] If any cannot be reached without tools, the finding says so plainly and proposes the cheapest change (a cad or docs task).
+- [ ] ICD-02 section 7 states the access in one row each; the docs lane gets the wording for the three `OPEN`s by its inbox.
+- [ ] Finding written with Impacts, Proposed next tasks and Judgment calls.
+
+## Out of scope
+
+- Editing `release/guide/` (docs, T-0301 or after). Moving any part (cad).
+
+Created by R-20261214-1504-synth (2026-12-14).
