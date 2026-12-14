@@ -3,7 +3,7 @@ id: T-0254
 title: Seat both D2F switches as the datasheet reads: the Z home case and the tray nose
 lane: cad
 phase: F1
-status: claimed
+status: review
 priority: 2
 model: opus
 depends_on: [T-0253]
