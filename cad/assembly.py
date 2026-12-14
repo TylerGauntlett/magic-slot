@@ -68,6 +68,7 @@ PRINTED = {
     "tower_stop": ("bin_tower_stop", "bin_tower_stop"),   # the lift's stop under the tower lid (ADR-0016 Amendment 4 D4, T-0253)
 }
 MAGNET_BOM = "S-041 (proposed to bom by ADR-0018 and T-0124)"
+REED_BOM = "S-042"
 NOSE_BOM = "none yet: three M2 x 6 cup-point grub screws, proposed to bom by T-0165 and T-0182"
 
 
@@ -640,6 +641,25 @@ def build():
         solids["@" + tag] = placed
         instances.append({"id": tag, "part": name, "module": _module(holder, hosts[holder]), "position_mm": lo,
                           "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
+    # The cover loop's sensors (ADR-0018, ICD-02 section 6; drawn by T-0270): a reed (S-042) on the fixed side of every
+    # cover and its sensing magnet (S-041) in the cover. Bought, in drawn seats, so designed. The reed's model is
+    # cad/bought/reed_59010.py; the magnets are the covers' magnet parts.
+    from bought import reed_59010
+    for tag, kind, axis, holder, placed in B.cover_sensors():
+        name = "cover_reed" if kind == "reed" else f"cover_magnet_{axis}"
+        lo = _bbox(placed)[0]
+        if name not in parts:                         # the magnets' parts exist already: cover_magnets() above
+            solids[name] = Pos(-lo[0], -lo[1], -lo[2]) * placed
+            parts[name] = {"kind": "bought", "fidelity": "designed", "mesh": f"meshes/{name}.glb", "print_file": None,
+                           "source": "cad/parts/bin_shell.py cover_sensors()", "bbox_mm": _bbox(solids[name]), "bom_id": REED_BOM,
+                           "note": "Littelfuse 59010 reed sensor, 3 x 9 mm, normally open: the cover loop's sensor, one per cover, "
+                                   "glued in a 3.2 x 9.4 mm seat (a lid's in its top bin's lintel, an end lid's in its corner boss, "
+                                   "a back cover's in the top rail's rear slot); its own cover's sensing magnet closes it "
+                                   "(ICD-02 section 6). " + reed_59010.EVIDENCE}
+        module = "lid" if holder.startswith("top_guide_rail") else _module(holder, hosts[holder])
+        solids["@" + tag] = placed
+        instances.append({"id": tag, "part": name, "module": module, "position_mm": lo, "rotation_deg": [0, 0, 0],
+                          "moves_with": None, "seated_in": holder})
     # The trays' noses (ADR-0016 Amendment 4, T-0165; drawn by T-0182): an M2 x 6 cup-point grub screw in each tray's lip and
     # boss, its point on the seated switch's lever. Bought, in a drawn hole, so designed; drawn at its tapping size.
     for tray in [i for i in instances if i["part"] == "bin_tray"]:
