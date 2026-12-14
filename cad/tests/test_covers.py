@@ -99,26 +99,49 @@ def test_the_drawn_gaps_are_the_ones_the_pull_model_checks():
     mp.main()                                                     # raises if a pair holds less than its cover needs
 
 
-def test_the_rails_stand_in_sockets_that_fail_when_broken(wall):
-    """T-0147 (ADR-0016 Amendment 2, B3): the socket checks in bin_shell.verify() must be able to fail."""
+def test_the_top_rail_stands_on_the_tower_socket_and_the_frames_ribs_and_the_checks_fail_when_broken(wall):
+    """T-0252 (ADR-0027 section 2), replacing T-0147's two-socket test: the top rail is cut 543 + 216 mm like the track
+    rail; the tower socket carries its tower end against the stop and stands SOCKET_Y_PLAY off it across; the cap carries
+    no socket; every joint frame's rib is in the slot of both pieces at a seam, with no play across. Each check fails
+    with a plant: a socket put back in the cap, the pad moved onto the rail, a frame without its rib, a rib cut short."""
     at = {t: s for t, _, s in wall}
+    kind = {t: B.SAME_KIND.get(p, p) for t, p, _ in wall}
     top, track = B.top_rail_body(), B.track_rail_body()
-    tower, cap = at["tower1"], at["cap1"]
-    assert B._common(tower, top) < 1e-3 and B._common(cap, top) < 1e-3
-    assert B._vol(tower & B.Pos(-0.01, 0, 0) * top) > 1e-4                    # pushed against the tower's stop
-    assert B._vol(cap & B.Pos(1.99, 0, 0) * top) < 1e-3 < B._vol(cap & B.Pos(2.01, 0, 0) * top)   # 2.0 mm short of the cap's
-    longer = B.rail_body(B.top_rail_span()[0], B.top_rail_span()[1] + 2.5, B.GUIDE_Y, B.NZ * B.H, up=-1, far_slot=True)
-    assert B._common(cap, longer) > 1e-3                                       # a rail 2.5 mm too long meets the stop
+    for nx, want in ((2, [543.0]), (3, [543.0, 216.0]), (4, [543.0, 216.0, 216.0])):
+        assert [round(b - a, 3) for a, b in B.top_rail_pieces(nx)] == want == [round(b - a, 3) for a, b in B.track_rail_pieces(nx)]
+        assert B.top_rail_span(nx) == (-111.0, nx * B.W)
+    assert B.RAIL_END_GAP == 6.0                                                # derived from section_check.py's datum
+    out = B._top_rail_checks(at, kind, top)                                     # as drawn: passes
+    assert out["top_rail_pieces_mm"] == [543.0, 216.0] and out["tower_socket_y_play_mm"] == B.SOCKET_Y_PLAY
     assert B._common(at["tower_base"], track) < 1e-3 and B._vol(at["tower_base"] & B.Pos(0, 0, -0.01) * track) > 1e-4
     assert B._vol(at["cap_base"] & B.Pos(0, 0, -0.5) * track) < 1e-3          # ADR-0027: the cap carries no track rail (T-0187)
-    # nothing of a socket behind its web hangs below the ledge, where the umbilical passes; the gusset is in front
-    ledge = B.NZ * B.H - B.RAIL - B.SOCKET_WALL
-    for s in (tower, cap):
-        assert B._vol(s & B.box(-B.TOWER + B.SHELL, B.P.BLOCKS_WIDE * B.W + B.CAP - B.SHELL, B.GUIDE_Y - B.RAIL / 2, B.Y_BACK, ledge - 30, ledge)) < 1e-3
-    assert B._vol(tower & B.box(-B.TOWER, -B.TOWER + 40, B.GUIDE_Y - B.RAIL / 2 - B.SOCKET_WALL, B.GUIDE_Y - B.RAIL / 2,
-                                ledge - B.GUSSET, ledge)) > 10.0
+    lv = (B.NZ - 1) * B.H
+    planted = dict(at)                                                          # T-0191's cap socket, put back
+    planted["cap1"] = at["cap1"] + B.box(660.0, 700.0, B.GUIDE_Y - 12, B.Y_BACK, B.NZ * B.H - 22, B.NZ * B.H - 20)
+    with pytest.raises(AssertionError, match="cap1 still has something of a top-rail socket"):
+        B._top_rail_checks(planted, kind, top)
+    x_in = -B.TOWER + B.SHELL
+    planted = dict(at)                                                          # the pad back on the rail: it locates again
+    planted["tower1"] = at["tower1"] + B.box(x_in, x_in + B.END_SEAT_L, B.GUIDE_Y + B.RAIL / 2, B.Y_BACK, lv + 80, lv + 98)
+    with pytest.raises(AssertionError, match="rear pad is not 0.5 mm off"):
+        B._top_rail_checks(planted, kind, top)
+    no_rib = dict(at)
+    no_rib["frame1"] = at["frame1"] - B.box(2 * B.W - 20, 2 * B.W + 20, B.GUIDE_Y - 4, B.GUIDE_Y + 4, B.NZ * B.H - 8, B.NZ * B.H - 1e-3)
+    with pytest.raises(AssertionError, match="frame1 has no rib"):
+        B._frame_checks(no_rib, kind, top)
+    short = dict(at)
+    short["frame1"] = at["frame1"] - B.box(2 * B.W + 4, 2 * B.W + 20, B.GUIDE_Y - 4, B.GUIDE_Y + 4, B.NZ * B.H - 8, B.NZ * B.H - 1e-3)
+    with pytest.raises(AssertionError, match="frame1's rib does not run"):
+        B._frame_checks(short, kind, top)
+    loose = dict(at)                                                            # a plain rib 0.2 mm narrower each side than the slot
+    seam, z = 2 * B.W, B.NZ * B.H
+    loose["frame1"] = at["frame1"] - B.box(seam - 11, seam + 13, B.GUIDE_Y - 4, B.GUIDE_Y + 4, z - 8, z - 1e-3) + \
+        B.box(seam - B.FRAME_HALF, seam + B.SEAM_TONGUE, B.GUIDE_Y - B.RAIL_SLOT / 2 + 0.2, B.GUIDE_Y + B.RAIL_SLOT / 2 - 0.2, z - 1.5, z)
+    with pytest.raises(AssertionError, match="rib has play across"):
+        B._frame_checks(loose, kind, top)
     L = B.lid_load_kg()
-    assert L["kg"] == L["lift_kg"] < L["centre_kg"] < 2.5                       # T-0188: the lift's budget, not the full 1.9 mm (ICD-01 section 5)
+    assert L["spans_mm"] == [307.0, 216.0, 216.0] and L["addon_span_mm"] == B.W   # tower socket to x 216, then frame to frame
+    assert L["kg"] == L["lift_kg"] < L["centre_kg"] and L["rear_edge_kg"] > 10 * L["kg"]   # T-0188: the lift's budget governs
 
 
 def test_the_base_joint_checks_fail_when_broken(wall):

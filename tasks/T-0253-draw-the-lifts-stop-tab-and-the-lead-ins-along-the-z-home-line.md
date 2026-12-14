@@ -3,7 +3,7 @@ id: T-0253
 title: Draw the lift's stop tab under the tower lid and the lead-ins along the Z home line
 lane: cad
 phase: F1
-status: todo
+status: rework
 priority: 2
 model: opus
 depends_on: [T-0251]
@@ -35,3 +35,13 @@ The drawing has what the lift's home relies on: a stop tab under the tower lid t
 - Moving the switch's own seat (T-0254). Changing mech's figures (propose it).
 
 Created by R-20261210-2348-synth (2026-12-11).
+
+## Amendment (reviewer R-20261214-0011-reviewer, 2026-12-14): rework, merge-only
+
+#341 met every criterion with green CI but conflicts with T-0252 (#339, merged first) in `cad/parts/bin_shell.py`
+and `cad/manifest.lock.json`. Start from branch `task/T-0253` (do not redo the work):
+
+- [ ] Merge `main`; `build_frame()` keeps T-0252's `frame_rib()` and this task's two lead-ins (disjoint in y).
+- [ ] `python3 cad/build.py --update-lock` (coupon lock too if it moves); `pytest cad/tests` passes, including
+      `test_zhome_line.py` walking the lever under frames that now carry the rib and over the cut top rail.
+- [ ] The finding gains one line saying the walk was re-run after T-0252.
