@@ -68,7 +68,7 @@ PRINTED = {
     "tower_stop": ("bin_tower_stop", "bin_tower_stop"),   # the lift's stop under the tower lid (ADR-0016 Amendment 4 D4, T-0253)
 }
 MAGNET_BOM = "S-041 (proposed to bom by ADR-0018 and T-0124)"
-NOSE_BOM = "none yet: three M2 x 6 cup-point grub screws, proposed to bom by T-0165 and T-0182"
+NOSE_BOM = "none yet: three M2 x 8 cup-point grub screws (T-0228; was M2 x 6), proposed to bom by T-0165, T-0182 and T-0228"
 
 
 def _module(tag, piece):
@@ -640,7 +640,7 @@ def build():
         solids["@" + tag] = placed
         instances.append({"id": tag, "part": name, "module": _module(holder, hosts[holder]), "position_mm": lo,
                           "rotation_deg": [0, 0, 0], "moves_with": None, "seated_in": holder})
-    # The trays' noses (ADR-0016 Amendment 4, T-0165; drawn by T-0182): an M2 x 6 cup-point grub screw in each tray's lip and
+    # The trays' noses (ADR-0016 Amendment 4, T-0165; drawn by T-0182, M2 x 8 since T-0254): an M2 x 8 cup-point grub screw in each tray's lip and
     # boss, its point on the seated switch's lever. Bought, in a drawn hole, so designed; drawn at its tapping size.
     for tray in [i for i in instances if i["part"] == "bin_tray"]:
         tag, at = tray["id"], tray["position_mm"]
@@ -651,8 +651,8 @@ def build():
             solids["tray_nose"] = Pos(-lo[0], -lo[1], -lo[2]) * screw
             parts["tray_nose"] = {"kind": "bought", "fidelity": "designed", "mesh": "meshes/tray_nose.glb", "print_file": None,
                                   "source": "cad/parts/bin_shell.py nose()", "bbox_mm": _bbox(solids["tray_nose"]), "bom_id": NOSE_BOM,
-                                  "note": "M2 x 6 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a "
-                                          "1 mm hex key: its point presses the seated switch's lever; set with a 0.25 mm feeler under the lip. "
+                                  "note": "M2 x 8 cup-point grub screw (ISO 4029), threaded into the tray's lip and boss from the front with a "
+                                          "1 mm hex key: its point presses the seated switch's lever; set with a 0.15 mm feeler under the lip (T-0228). "
                                           "Drawn at its 1.6 mm tapping size"}
         solids["@tray_nose" + k] = screw
         instances.append({"id": "tray_nose" + k, "part": "tray_nose", "module": "trays", "position_mm": lo, "rotation_deg": [0, 0, 0],

@@ -33,8 +33,11 @@ HOLE_TO_A = 10.8     # mm, level distance from the left mounting hole's centre t
 A_FROM_END = (LENGTH - HOLE_PITCH) / 2 + HOLE_TO_A   # 13.95 mm: A level from the case's hinge end, 1.15 past its far end  [derived from verified]
 ACT = LEVER_L        # mm, hinge to A along the lever: A is the tip, where OP and FP are measured  [verified: same drawing, 2026-12-10] the OP and FP lines leave the lever's end under the arrow A
 LEVER_W = 3.0        # mm                            [verified: SHEET p. 5 drawing, 2026-12-09] "3" across the lever in the side view
-HINGE_IN = 1.0       # mm, hinge in from the -x end  [assumed] no page read places it
-HINGE_UP = 0.5       # mm, hinge axis above the case top  [assumed]
+HINGE_UP = 1.25      # mm, hinge axis above the case top  [assumed] no page read places the hinge. T-0255 swept it
+                     # (lanes/mech/section_check.py "hinge swept"): the tray seat breaks under 0.64 up. Drawn at 1.25 (T-0254), from
+                     # which a hinge 0.5 mm off either way, in or up, still seats (least margin 0.04 mm; no higher hinge does
+                     # better). Was 0.5, which the verified OT rules out: the lever's back would reach the case at the nose
+
 PLUNGER = (1.5, 1.5, 0.6)  # mm, the pin under the lever, at the case's centre  [assumed] hidden under the lever when drawn
 OP = 6.8             # mm, datum to tip when it trips    [verified: SHEET, 2026-12-05] "OP 6.8±1.5" (hinge lever)
 FP_MAX = 10.0        # mm, datum to tip at rest, at most [verified: SHEET, 2026-12-05] "FP max. 10"
@@ -48,6 +51,8 @@ LUG_PITCH = 5.08     # mm                            [verified: SHEET, 2026-12-0
 COLOUR = (0.12, 0.12, 0.13, 1.0)        # black case [assumed] the usual finish; the sheet states none
 LEVER_COLOUR = (0.80, 0.81, 0.83, 1.0)  # stainless
 
+LEVER_FACE = HEIGHT / 2 - HOLE_Z        # 5.0 mm: the case's lever face above the datum  [derived from verified]
+HINGE_IN = A_FROM_END - math.sqrt(LEVER_L ** 2 - (LEVER_FACE + HINGE_UP - OP) ** 2)   # 1.162 [derived]: A at OP sits A_FROM_END level from the case's hinge end
 ENVELOPE = (LENGTH, DEPTH, HEIGHT)      # the case: the box a parts list quotes
 HINGE = (-LENGTH / 2 + HINGE_IN, 0.0, HEIGHT / 2 + HINGE_UP)   # in the switch's frame
 

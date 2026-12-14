@@ -866,18 +866,26 @@ check("tray hold: draws a tray home from 2 mm out (N)", pull_home, FRICTION_TRAY
 # in the Z home rows below. What moved: the case 1.0 mm up (room under the lugs), the nose 3.5 mm in from the lever's tip
 # (the tip rests on solid plug), the boss 3.6 across in a 4.4 hole (the tray's side play). Rows marked "T-0165 as placed"
 # keep the placements that do not hold.
-SW_HINGE_IN, SW_HINGE_UP = 1.0, 0.5   # mm [assumed: cad/bought/d2f.py HINGE_IN, HINGE_UP] no page places the hinge
 SW_LEVER_L = 12.8               # mm hinge to tip [verified: https://www.farnell.com/datasheets/659393.pdf, p. 5 "12.8" laid along the lever, 2026-12-09, via d2f.py LEVER_L]
+# The lever's hinge as drawn (T-0254, cad/bought/d2f.py HINGE_UP, HINGE_IN; a cad test holds the two files equal). No page places
+# it: from 1.25 up a hinge 0.5 mm off either way, in or up, still seats (the sweep below breaks under 0.64 up), and the place
+# in follows from a straight 12.8 mm lever reaching A, 13.95 from the case's hinge end, at OP nominal. T-0182 drew 1.0 in, 0.5 up.
+SW_HINGE_UP = 1.25              # mm over the case's lever face [assumed: cad/bought/d2f.py HINGE_UP]
+SW_HINGE_IN = SW_A - math.sqrt(SW_LEVER_L ** 2 - (SW_TOP + SW_HINGE_UP - SW_OP) ** 2)   # 1.162 mm in from the hinge end [derived from verified + assumed]
 SW_LUG_L, SW_LUG_W, SW_LUG_T = 0.9, 1.6, 0.4   # mm compact solder lug (S-015 is the -D): below the case, across, thick [verified: https://www.farnell.com/datasheets/659393.pdf, p. 4 "Compact Solder Terminals", 2026-12-10]
 SW_LUG_PITCH = 5.08             # mm [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05]
-# What T-0182 drew from, before the drawing was read: a 10.8 mm lever from a hinge 1.0 in, 3.5 mm lugs, OP and FP from the
-# case's mid line. cad/parts/bin_shell.py and beam_root.py import the placement below, so it is kept as drawn; the rows
-# that test how the read switch behaves in it follow the block ("with the read D2F"), and what has to move is T-0228's finding.
-T0182_LEVER_L, T0182_LUG_L = 10.8, 3.5   # mm [assumed] the geometry as drawn by T-0182 (#242), before the sheet was read; the read figures above supersede it
+# T-0182 placed the case, plug, boss and nose from a 10.8 mm lever and 3.5 mm lugs, before the drawing was read. T-0254 keeps
+# that placement as design values (PRESS_AT, LUG_ROOM, BOSS_END below) and draws the read lever in it ("with the read D2F").
 LUG_RAISE = 1.0                 # mm [assumed design value, T-0182] the case stands this much above the least T-0165 found, so its lugs clear the slope
 LUG_SKIN = 1.2                  # mm [assumed] least plastic round the lug shaft: three 0.4 mm lines; the lintel's 1.6 is kept everywhere else
 LUG_BELOW = 0.3                 # mm [assumed design value] the shaft's floor under the lugs: the wires leave upward, the solder sits on the lugs' faces
 PRESS_IN = 3.5                  # mm [assumed design value, T-0182] the nose presses the lever this far in from its tip, so the tip rests on solid plug
+PRESS_AT = 1.0 + 10.8 - PRESS_IN   # 8.3 mm [assumed design value, T-0182] the nose, boss and plug's hole from the case's inner end:
+                                   # 3.5 in from the tip of the 10.8 mm lever T-0182 drew from a hinge 1.0 in (T-0165 put it at that tip)
+LUG_ROOM = 3.5                  # mm [assumed design value, T-0182] the lug shaft's room behind the case (drawn for 3.5 mm lugs; the read
+                                # compact lugs are 0.9, so it holds them, their solder and the wires' bend)
+BOSS_END = 0.03                 # mm [assumed design value, T-0182] where the nose's boss ends (y), 0.5 short of T-0182's lever at its nearest
+                                # setting (0.028 as derived from the 10.8 mm lever; T-0254 fixed it, rounded, when that lever was retired)
 BOSS_D = 3.6                    # mm [assumed design value, T-0182] boss round the M2 tapping hole (1.6 [assumed]): 1.0 mm wall
 TRAY_PLAY = 0.3                 # mm the tray's play each side in its bay [cad: bin_shell.py TRAY_SIDE]
 PLUG_HOLE = BOSS_D + 2 * (TRAY_PLAY + 0.1)   # 4.4: the boss enters with the tray anywhere in its play, 0.1 to spare
@@ -893,18 +901,10 @@ sw_zc = (sw_z0 + sw_z1) / 2                                          # the case'
 win = (sw_z0 - CLR, sw_z1 + CLR)                                     # the window in the bin face the case goes in by, closed by the plug
 sw_x0 = BAY_HALF_IO - 3.0 - SW[0]                                    # the case's inner end from the tray centre: 19.35
 pocket_x = (sw_x0 - CLR, sw_x0 + SW[0] + CLR)                        # 19.15 to 32.35: pocket, window and plug across x
-hinge_x, hinge_y = sw_x0 + SW_HINGE_IN, case_y0 - SW_HINGE_UP        # 20.35, 4.05: the lever's hinge
-tip_x = hinge_x + T0182_LEVER_L                                      # 31.15: as drawn, not the read lever's tip (A_x below)
-press_x = tip_x - PRESS_IN                                           # 27.65: the nose, the boss and the plug's hole
-ratio = (press_x - hinge_x) / T0182_LEVER_L                          # as drawn: a lever moves this much at the press point for 1 at its tip
-def at_press(y_tip):
-    """Where the lever is at the press point when its tip is at y_tip (a straight lever turning about its hinge)."""
-    return hinge_y - ratio * (hinge_y - y_tip)
-trip_lo, trip_hi = sw_yc - SW_OP - SW_OP_TOL, sw_yc - SW_OP + SW_OP_TOL   # where the lever TIP trips: -0.5 to 2.5
-ptrip_lo, ptrip_hi = at_press(trip_lo), at_press(trip_hi)            # the same, at the press point
-tip_lo, tip_hi = ptrip_lo + TRIP_OUT, ptrip_hi + TRIP_OUT            # where the nose's point sits with the tray seated
-lever_slope = (hinge_y - tip_lo) / (press_x - hinge_x)               # the lever at the nearest setting falls toward its tip by this a mm
-boss_end = tip_lo - lever_slope * BOSS_D / 2 - 0.5                   # the boss stops 0.5 short of the lever under its whole face
+hinge_x, hinge_y = sw_x0 + SW_HINGE_IN, case_y0 - SW_HINGE_UP        # 20.51, 3.30: the lever's hinge (T-0254; T-0182 drew 20.35, 4.05)
+t0165_tip_x = sw_x0 + 1.0 + 10.8                                     # 31.15: the tip of the 10.8 mm lever, where T-0165 put the nose (rows below)
+press_x = sw_x0 + PRESS_AT                                           # 27.65: the nose, the boss and the plug's hole
+boss_end = BOSS_END                                                  # the boss's end; the read lever's rows below hold it 0.5 clear
 check("seated switch: case to a held card (mm)", to_card(case_y0, case_y1, sw_z0, sw_z1), GAP, to_card(case_y0, case_y1, sw_z0, sw_z1) >= GAP,
       f"case y {case_y0:.2f} to {case_y1:.2f}, z {sw_z0:.1f} to {sw_z1:.1f}: in the lintel, nothing under its underside")
 check("seated switch: pocket, lever space and plug to a held card (mm)", to_card(PLUG_IN, pocket_y1, win[0], win[1]), GAP,
@@ -917,7 +917,7 @@ check("seated switch: pocket under the closed hollow (mm)", IO_SOLID_TO - win[1]
 check("seated switch: pocket inside the lintel, in front of the beam tip (mm)", LINTEL_Y_IO - pocket_y1, LINTEL_SKIN_IO,
       LINTEL_Y_IO - pocket_y1 >= LINTEL_SKIN_IO and pocket_y1 < BEAM_TIP_Y, "the lugs go back into their shaft, the wires up it into the hollow at z 70")
 # review point (1): the lugs, and the wires' way out
-lug_y1 = case_y1 + T0182_LUG_L                                       # 14.55: as drawn (the read lugs end at case_y1 + 0.9)
+lug_y1 = case_y1 + LUG_ROOM                                          # 14.55: the shaft's room (the read lugs end at case_y1 + 0.9)
 shaft = (lug_y1 + CLR, sw_zc - SW_LUG_W / 2 - LUG_BELOW)             # the shaft's back face and floor: y 14.75, z 60.8
 shaft_x = SW_LUG_PITCH + 0.2 + CLR + 0.1                             # half its width: the outer lugs (0.4 thick [assumed]) and 0.3 each side
 lug_skin_back = LINTEL_Y_IO - shaft[0]
@@ -926,7 +926,7 @@ old_lug_bottom = sw_z0_least + SW[2] / 2 - SW_LUG_W / 2   # the lugs' 1.6 across
 check("seated switch, T-0165 as placed: the lugs' underside to the lintel's slope (mm)", (old_lug_bottom - slope_z(lug_y1)) / math.sqrt(2), LUG_SKIN,
       (old_lug_bottom - slope_z(lug_y1)) / math.sqrt(2) < LUG_SKIN, "does NOT hold (review point 1): 0.9 mm under bare lugs, less with solder. Reason the case is 1.0 mm higher")
 check("seated switch: lug shaft to the lintel's back face (mm)", lug_skin_back, LUG_SKIN, lug_skin_back >= LUG_SKIN - 1e-9,
-      f"lugs as drawn to y {lug_y1:.2f} ({T0182_LUG_L} long; the read lugs are {SW_LUG_L}); shaft to y {shaft[0]:.2f}; the beam tip is {BEAM_TIP_Y - LINTEL_Y_IO:.1f} mm further back")
+      f"room for lugs to y {lug_y1:.2f} ({LUG_ROOM} behind the case; the read lugs are {SW_LUG_L}); shaft to y {shaft[0]:.2f}; the beam tip is {BEAM_TIP_Y - LINTEL_Y_IO:.1f} mm further back")
 check("seated switch: lug shaft's floor to the lintel's slope (mm)", lug_skin_slope, LUG_SKIN, lug_skin_slope >= LUG_SKIN - 1e-9,
       f"floor z {shaft[1]:.1f} at y {shaft[0]:.2f}, square to the slope")
 check("seated switch: lug shaft opens into the hollow (wires' way out, mm of rise)", IO_SOLID_TO - shaft[1], 0.0, IO_SOLID_TO > shaft[1],
@@ -944,10 +944,10 @@ check("seated switch, T-0182's window: lip covers it across x (mm)", (BAY_HALF_I
 check("seated switch: lip covers the read lever's window across x (mm)", (BAY_HALF_IO - 0.3) - pocket_x_rd[1], LIP_COVER,
       (BAY_HALF_IO - 0.3) - pocket_x_rd[1] >= LIP_COVER - 1e-9, f"window x + {pocket_x_rd[0]:.2f} to + {pocket_x_rd[1]:.2f} (was asked 2.0 [assumed]: T-0228 judgment call)")
 # review points (2) and (3): where along x the nose presses, and what the lever rests on
-check("seated switch, T-0165 as placed: the plug's 4.6 mm hole at the lever's tip past the window's edge (mm)", (tip_x + 4.6 / 2) - pocket_x[1], 0.0,
-      tip_x + 4.6 / 2 > pocket_x[1], "does NOT hold (review point 2): the hole breaks out of the plug. Reason the nose moves in")
-check("seated switch, T-0165 as placed: the 3 mm lever's tip at rest over a 4.6 mm hole (mm of tip on solid plug)", tip_x - (tip_x + 4.6 / 2), 1.0,
-      tip_x - (tip_x + 4.6 / 2) < 1.0,
+check("seated switch, T-0165 as placed: the plug's 4.6 mm hole at the lever's tip past the window's edge (mm)", (t0165_tip_x + 4.6 / 2) - pocket_x[1], 0.0,
+      t0165_tip_x + 4.6 / 2 > pocket_x[1], "does NOT hold (review point 2): the hole breaks out of the plug. Reason the nose moves in")
+check("seated switch, T-0165 as placed: the 3 mm lever's tip at rest over a 4.6 mm hole (mm of tip on solid plug)", t0165_tip_x - (t0165_tip_x + 4.6 / 2), 1.0,
+      t0165_tip_x - (t0165_tip_x + 4.6 / 2) < 1.0,
       "does NOT hold (review point 3): nothing under the tip but the hole. Reason the nose presses 3.5 mm in from the tip")
 check("seated switch: plug's hole inside the window across x (mm of rim)", min(press_x - PLUG_HOLE / 2 - pocket_x_rd[0], pocket_x_rd[1] - press_x - PLUG_HOLE / 2), PLUG_RIM,
       min(press_x - PLUG_HOLE / 2 - pocket_x_rd[0], pocket_x_rd[1] - press_x - PLUG_HOLE / 2) >= PLUG_RIM)
@@ -990,8 +990,10 @@ check("seated switch, read D2F, set with T-0182's 0.25 mm feeler: open before 0.
       TRIP_OUT + SW_MD_MAX * rd_ratio >= 0.5, "does NOT hold: the switch releases MD after the trip, which is 0.28 mm of tray. Reason for the 0.15 mm feeler")
 check("seated switch, read D2F: opens before the tray is 0.5 mm out, MD at its most (TH-Y4)", TRIP_OUT_RD + SW_MD_MAX * rd_ratio, 0.5,
       TRIP_OUT_RD + SW_MD_MAX * rd_ratio < 0.5, f"set with a {TRIP_OUT_RD} mm feeler under the lip by turning the nose (M2: 0.4 mm a turn); opens at {TRIP_OUT_RD:.2f} out with MD 0")
-check("seated switch, read D2F, T-0182's M2 x 6 nose: reaches the latest trip with thread left (mm)", thread(rd_tip[1], NOSE[1]), MIN_THREAD,
-      thread(rd_tip[1], NOSE[1]) < MIN_THREAD, f"does NOT hold: point at y {rd_tip[1]:.2f} for OP {SW_OP - SW_OP_TOL:.1f}, the boss ends at y {boss_end:.2f}. Reason for the M2 x 8")
+_hx0, _hy0 = sw_x0 + 1.0, case_y0 - 0.5                             # T-0182's hinge, where T-0228 found the M2 x 6 short
+_tip0 = _hy0 - (press_x - _hx0) / (rd_A_x - _hx0) * (_hy0 - rd_trip[1]) + TRIP_OUT_RD   # 4.31: the point for OP 5.3 there
+check("seated switch, read D2F, T-0182's M2 x 6 nose and hinge: reaches the latest trip with thread left (mm)", thread(_tip0, NOSE[1]), MIN_THREAD,
+      thread(_tip0, NOSE[1]) < MIN_THREAD, f"does NOT hold: point at y {_tip0:.2f} for OP {SW_OP - SW_OP_TOL:.1f}, the boss ends at y {boss_end:.2f}. Reason for the M2 x 8")
 check("seated switch, read D2F: M2 x 8 nose reaches the latest trip with thread left (mm)", thread(rd_tip[1], NOSE_RD[1]), MIN_THREAD,
       thread(rd_tip[1], NOSE_RD[1]) >= MIN_THREAD, f"point at y {rd_tip[1]:.2f}; the drawn boss (to y {boss_end:.2f}) unchanged")
 check("seated switch, read D2F: M2 x 8 nose at the nearest setting stays inside the lip (mm)", (rd_tip[0] - NOSE_RD[1]) - (-IO_SHELL - FLANGE_T), 0.0,
@@ -1000,14 +1002,14 @@ check("seated switch, read D2F: boss never touches the lever, under its whole fa
       rd_tip[0] - rd_slope * BOSS_D / 2 - boss_end >= 0.5 - 1e-9)
 check("seated switch, read D2F: the nose stands out of its boss at every setting (mm)", rd_tip[0] - boss_end, 0.5, rd_tip[0] - boss_end >= 0.5)
 check("seated switch, read D2F: compact lugs inside the drawn lug shaft along y (mm)", shaft[0] - (case_y1 + SW_LUG_L), CLR, shaft[0] - (case_y1 + SW_LUG_L) >= CLR,
-      f"lugs to y {case_y1 + SW_LUG_L:.2f} ({SW_LUG_L} long); the shaft, drawn for {T0182_LUG_L} mm lugs, to y {shaft[0]:.2f}")
+      f"lugs to y {case_y1 + SW_LUG_L:.2f} ({SW_LUG_L} long); the shaft, {LUG_ROOM} mm of room, to y {shaft[0]:.2f}")
 rd_shaft_x = SW_LUG_PITCH + SW_LUG_W / 2 + CLR + 0.1                 # 6.18: the lugs are 1.6 across x; cad draws this (bin_shell._switch_room())
 # T-0255: the hinge swept across its plausible range (ladder rung 3). No page places the hinge, and the assumed one (1.0 in,
 # 0.5 up, cad/bought/d2f.py) disagrees with the sheet twice: a 12.8 mm lever from 1.0 in cannot reach A, 13.95 from the
 # case's hinge end (it needs the hinge about 1.2 in); and a switch at OP 5.3 pressed 0.15 mm past its trip at the nose would
-# put the lever's back 0.06 mm into the case, which the verified OT (>= 0.55 at A) says the real lever does not do. The
-# drawn placement keeps the assumed hinge (cad imports hinge_x); these rows say where the hinge must be for the seat as
-# designed (case, plug, boss, M2 x 8 nose, 0.15 mm feeler) to hold, and the value at which it stops holding.
+# put the lever's back 0.06 mm into the case, which the verified OT (>= 0.55 at A) says the real lever does not do. These rows
+# say where the hinge must be for the seat as designed (case, plug, boss, M2 x 8 nose, 0.15 mm feeler) to hold, and the value
+# at which it stops holding; T-0254 drew the hinge from them (SW_HINGE_UP, SW_HINGE_IN) and adds the row for it.
 HINGE_SWEEP_IN = (0.5, 2.5)     # mm in from the case's hinge end [assumed: the plausible range; the hinge sits on the case's end]
 HINGE_SWEEP_UP = (0.0, 2.0)     # mm over the case's lever face [assumed: the same]
 
@@ -1048,12 +1050,12 @@ def _first_break(fn, lo, hi, step=0.01):
 
 SW_LEVER_T = 0.3                # mm stainless lever [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-05, "t = 0.3", via cad/bought/d2f.py LEVER_T] (also the T-0180 block's)
 hinge_len = tuple(sorted((hinge_in_for_length(0.0), hinge_in_for_length(HINGE_SWEEP_UP[1]))))   # 1.15 to 1.28: a 12.8 mm lever's hinge
-seat_now = rd_seat(SW_HINGE_IN, SW_HINGE_UP)
+seat_now = rd_seat(1.0, 0.5)                                         # T-0182's assumed hinge
 SEAT_ROW_CASE = "lever's back clear of the case at the nose, OP 5.3 seated"
 check("seated switch, read D2F, the ASSUMED hinge (1.0 in, 0.5 up): lever's back clear of the case at the nose, OP 5.3 seated (mm)",
       seat_now[SEAT_ROW_CASE], 0.0, seat_now[SEAT_ROW_CASE] < 0.0,
       f"does NOT hold: the assumed hinge contradicts the verified OT (A goes 0.55 past its trip); a 12.8 mm lever's hinge is "
-      f"{hinge_len[0]:.2f} to {hinge_len[1]:.2f} in, not {SW_HINGE_IN}")
+      f"{hinge_len[0]:.2f} to {hinge_len[1]:.2f} in, not 1.0")
 hinge_mid = sum(hinge_len) / 2
 SEAT_UP_MIN = _first_break(lambda u: -min(rd_seat(hinge_mid, u).values()), HINGE_SWEEP_UP[0], HINGE_SWEEP_UP[1])  # first height that holds
 SEAT_UP_MIN = round(SEAT_UP_MIN, 2) if SEAT_UP_MIN is not None else HINGE_SWEEP_UP[1]   # none holds: the row below fails
@@ -1068,6 +1070,13 @@ check(f"seated switch, read D2F, hinge swept: every seat row holds where a 12.8 
       f"least: {seat_worst_row}. The seat BREAKS with the hinge under h_up {SEAT_UP_MIN:.2f} (the lever's back reaches the case at the nose: "
       f"the verified OT says the real hinge is not there) or past h_in {SEAT_IN_MAX:.2f} at h_up 1.0, beyond the swept {HINGE_SWEEP_IN[1]} "
       f"({min(rd_seat(SEAT_IN_MAX, 1.0).items(), key=lambda kv: kv[1])[0]})")
+HINGE_DRAWN_TOL = 0.5           # mm [assumed design value, T-0254 task] the real hinge may sit this far from the drawn one, in and up
+seat_drawn = [(SW_HINGE_IN + a * HINGE_DRAWN_TOL / 5, SW_HINGE_UP + b * HINGE_DRAWN_TOL / 5) for a in range(-5, 6) for b in range(-5, 6)]
+seat_drawn_least = min(min(rd_seat(i, u).values()) for i, u in seat_drawn)
+check(f"seated switch, read D2F, the DRAWN hinge ({SW_HINGE_IN:.2f} in, {SW_HINGE_UP} up) and {HINGE_DRAWN_TOL} mm either way: every seat row holds (mm, least margin)",
+      seat_drawn_least, 0.0, seat_drawn_least >= 0.0,
+      f"least: {min(rd_seat(*min(seat_drawn, key=lambda iu: min(rd_seat(*iu).values()))).items(), key=lambda kv: kv[1])[0]}; "
+      f"the drawn nose share {rd_ratio:.3f}, seated point y {rd_tip[0]:.2f} to {rd_tip[1]:.2f}")
 
 # the lift's home switch (ADR-0020) beside the beam, and its stop in the tower
 FLAT_HALF = 31.75 / 2           # mm half the beam's steel flat: ADR-0016 Amendment 3 (T-0055, PR #152), [verified] there
@@ -1079,8 +1088,8 @@ check("Z home switch: over the bins, not the corridor (mm in front of y 194)", 1
 check("Z home switch: 2 mm from the flat", -(FLAT_HALF) - HS_X[1], GAP, -(FLAT_HALF) - HS_X[1] >= GAP - 1e-9)
 ceil_trip = P.BEAM_BAND_MM + P.LID_CLEARANCE_MM - 1.0               # the ceiling above b when the lift is 1.0 mm over travel height: 15.9
 case_mid = ceil_trip - SW_OP                                        # 9.1 nominal: the HOLES' LINE (OP's datum), where the slots are centred.
-                                                                    # T-0182 drew the case centred on it (beam_root.py HS_MID); the read case's
-                                                                    # mid stands 1.75 higher (T-0228: cad to redraw); the name is cad's import
+                                                                    # The case's mid stands -SW_DATUM (1.75) above it: beam_root.py draws it
+                                                                    # there since T-0254 (T-0182 had centred the case on this line)
 mids = (ceil_trip - SW_OP - SW_OP_TOL, ceil_trip - SW_OP + SW_OP_TOL)   # the holes' line for a switch at either end of OP +-1.5
 OP_ZH_MIN = ceil_trip + SW_TOP - P.BEAM_BAND_MM                    # 5.9: the least OP whose case stays in the band once set [derived: SW_TOP, BEAM_BAND_MM, the trip 1.0 under the ceiling]
 zh_case = lambda op: (ceil_trip - op - (SW[1] / 2 + SW_DATUM), ceil_trip - op + SW_TOP)   # noqa: E731  case's underside and top over b once set
@@ -1240,15 +1249,15 @@ print(f"tray hold: one magnet pair a tray at z {TRAY_MAG_Z}, {gap_mag:.1f} mm ap
       f"{(pull + FRICTION_TRAY * TRAY_KG_FULL * g) / g * 1000:.0f} g; lip {FLANGE_T} mm, y {-IO_SHELL - FLANGE_T:.0f} to {-IO_SHELL:.0f}, to z {FLANGE_TOP:.0f}")
 print(f"seated switch: D2F fixed in the lintel, case x centre + {sw_x0:.2f} to + {sw_x0 + SW[0]:.2f}, y {case_y0:.2f} to {case_y1:.2f}, z {sw_z0:.1f} to {sw_z1:.1f}; "
       f"lug shaft y {pocket_y1:.2f} to {shaft[0]:.2f}, z {shaft[1]:.1f} to {IO_SOLID_TO:.0f}; window and plug x + {pocket_x[0]:.2f} to + {pocket_x[1]:.2f}, z {win[0]:.1f} to {win[1]:.1f}, "
-      f"plug y -3 to {PLUG_IN}, hole {PLUG_HOLE:.1f} at x + {press_x:.2f}; trips with the lever tip at y {trip_lo:.1f} to {trip_hi:.1f}; "
-      f"nose at x + {press_x:.2f}, z {sw_zc:.1f}, as drawn an M2 x 6 with its seated point at y {tip_lo:.2f} to {tip_hi:.2f} (the read switch needs the M2 x 8 "
-      f"below, T-0228; cad T-0254), boss {BOSS_D} across to y {boss_end:.2f}")
+      f"plug y -3 to {PLUG_IN}, hole {PLUG_HOLE:.1f} at x + {press_x:.2f}; A trips at y {rd_trip[0]:.2f} to {rd_trip[1]:.2f}; "
+      f"nose at x + {press_x:.2f}, z {sw_zc:.1f}, an M2 x {NOSE_RD[1]:g} with its seated point at y {rd_tip[0]:.2f} to {rd_tip[1]:.2f} (T-0228, drawn by T-0254), "
+      f"boss {BOSS_D} across to y {boss_end:.2f}; lever hinge {SW_HINGE_IN:.2f} in, {SW_HINGE_UP} up")
 print(f"Z home switch: x {HS_X[0]:.1f} to {HS_X[1]:.1f} from the mast, y {HS_Y[0]:.0f} to {HS_Y[1]:.1f}, hinge at y {HS_Y[1]:.1f}, A at y {ZH_A_Y:.2f}; holes' line b + {case_mid:.2f} "
       f"nominal, slotted +-{HS_SLOT}; case b + {zh_case(SW_OP)[0]:.2f} to b + {zh_case(SW_OP)[1]:.2f} nominal (T-0182 drew b + {case_mid - SW[1] / 2:.2f} to b + {case_mid + SW[1] / 2:.2f}); "
       f"fit the switch with the highest OP, at least {OP_ZH_MIN:.1f}; lever rides the ceiling along y {ZH_LINE[0]} to {ZH_LINE[1]:.0f}, lead-ins {ZH_LEAD} mm; "
       f"stop in the tower at x {HS_STOP_X[0]:.1f} to {HS_STOP_X[1]:.1f}, y {HS_STOP_Y[0]} to {HS_STOP_Y[1]:.0f} (bin frame), underside in the ceiling plane z {TOP:.0f}")
 print(f"seated switch with the READ D2F (T-0228): A trips at y {rd_trip[0]:.2f} to {rd_trip[1]:.2f}, at rest no further out than y {rd_free_y:.2f}; the nose presses {rd_ratio:.3f} of A's travel; "
-      f"M2 x 8 nose (was M2 x 6) seated point y {rd_tip[0]:.2f} to {rd_tip[1]:.2f} (T-0182: {tip_lo:.2f} to {tip_hi:.2f}), set with a {TRIP_OUT_RD} mm feeler (was {TRIP_OUT}); "
+      f"M2 x 8 nose (was M2 x 6) seated point y {rd_tip[0]:.2f} to {rd_tip[1]:.2f} (T-0182's M2 x 6: 1.22 to 3.25), set with a {TRIP_OUT_RD} mm feeler (was {TRIP_OUT}); "
       f"window to x + {pocket_x_rd[1]:.2f}, lug shaft half-width {rd_shaft_x:.2f} (cad's _switch_room())")
 # ---- T-0166 (ADR-0027): the wall that grows by columns: riding track motor, pinion, rack, cap, joint frame, cable loop ----
 # Frame as above. N is the number of bin columns (2 = the starter, 3 = the MVP, 4 = the most one starter serves).
@@ -1476,7 +1485,7 @@ check("0027 cable loop: 600 mm chain inside the range that serves 2 to 4 columns
 # slots at assembly so it trips that far before the stop (a 2.5 mm hex key's shank between mount and stop face).
 # x is from the mast centre (+ toward the cap) for the cart, and in the bin frame for the cap's parts at N columns.
 # SW_OF_MAX (0.25 N) is part 14's, read from the same sheet [verified: https://www.farnell.com/datasheets/659393.pdf, 2026-12-09, via finding T-0129]
-WE_LEVER_L = T0182_LEVER_L      # mm [assumed] T-0182's lever, superseded by SW_LEVER_L and SW_A; T-0180 designed the leaf on a 10.8 mm lever from a hinge 1.0 in;
+WE_LEVER_L, WE_HINGE_IN = 10.8, 1.0   # mm [assumed] the lever T-0180 designed the leaf on (from a hinge 1.0 in), superseded by SW_LEVER_L, SW_A;
                                 # the read lever reaches A 13.95 from the hinge end. Kept so this block states what was designed;
                                 # the read lever's figures are printed after the block and the leaf's rework is T-0228's proposal
 LEVER_YIELD = 205.0             # MPa [assumed] 304 stainless annealed, the softest temper it could be; the sheet names no temper
@@ -1498,7 +1507,7 @@ MW_SPEED = 40.0                 # mm/s its stepping speed [assumed: machine.cfg 
 MW_TRAVEL = 200.0
 WE_WIN = P.WALL_REMAINDER_FAULT_MM   # 10: MEASURE_WALL looks for the trip this far either side of each nominal (ICD-03, T-0169)
 
-hinge_z = WE_TOP_Z - SW_HINGE_IN                           # -3: the lever's hinge, at the case's top end
+hinge_z = WE_TOP_Z - WE_HINGE_IN                           # -3: the lever's hinge, at the case's top end
 tip_z = hinge_z - WE_LEVER_L                               # -13.8: the lever's tip, where it meets the leaf
 case_z = (WE_TOP_Z - SW[0], WE_TOP_Z)                      # -14.8 to -2
 case_y = (WE_Y - SW[2] / 2, WE_Y + SW[2] / 2)              # 230.1 to 235.9
@@ -1508,7 +1517,7 @@ leaf_i = LEAF_B * LEAF_T ** 3 / 12
 k_nom = 3 * E_PLA * leaf_i / leaf_l ** 3
 k_lo, k_hi = k_nom * (1 - E_SPREAD), k_nom * (1 + E_SPREAD)
 pre_hi = SW_OF_MAX / k_lo                                  # the leaf's bend before the lever trips, at most
-lever_arm = WE_LEVER_L - (SW[0] / 2 - SW_HINGE_IN)         # 5.4: the tip beyond the plunger, where a bottomed lever bends
+lever_arm = WE_LEVER_L - (SW[0] / 2 - WE_HINGE_IN)         # 5.4: the tip beyond the plunger, where a bottomed lever bends
 lever_w = SW_LEVER_W * SW_LEVER_T ** 2 / 6
 lever_f_max = LEVER_YIELD * lever_w / lever_arm            # tip force that yields an annealed lever
 stop_f = SW_OF_MAX + k_hi * (STOP_PAST + SET_TOL - SW_OT)  # on the lever with the cart on the hard stop: the leaf's push
