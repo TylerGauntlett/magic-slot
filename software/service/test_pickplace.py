@@ -732,7 +732,8 @@ def test_a_reverify_reading_goes_to_a_lost_exact_card_before_a_name_only_card_in
 def scripted(twin, answers):
     """The station answers from `answers` in order (each a list of printings, best first: one is `exact`, two or more
     `name_only`), keeping the twin's own view as `last_seen` for `record_creation`. Then the oracle again, exact."""
-    real, queue = twin.visible_printing, list(answers)
+    real = twin.oracle = getattr(twin, "oracle", twin.visible_printing)   # scripted twice: still the twin's own view
+    queue = list(answers)
     def read():
         seen = twin.last_seen = real()
         ids = queue.pop(0) if queue else [seen]
@@ -770,23 +771,64 @@ def test_a_reverify_matches_the_pockets_readings_to_its_cards_as_a_whole():
     assert m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0 and m.suspect == set()
 
 
-def test_the_stacks_order_decides_between_two_name_only_cards_whose_best_guesses_are_each_others():
-    """Two `name_only` cards of one name in A, each filed with the other's printing as best guess: card 1 truly `a` with
-    `b` first, on top; card 2 truly `b` with `a` first. A re-verify reads `a` exact, then `b` as `name_only` (right).
-    By the ranks the exact `a` is card 2 (score 0 against 1), which would settle card 2, truly `b`, as `a`. The stack
-    says the first card read is the top one, card 1, and the stack wins over the ranks (T-0280): card 1 is settled as
-    `a`, rightly."""
+def partners(intake_answers):
+    """Two `name_only` cards of one name filed into A from a feed of `b` then `a` (card 2 at the bottom, truly `b`; card
+    1 on top, truly `a`), each answered by `intake_answers` in turn."""
     twin, m = setup(["a", "b"])                                   # `b` is filed first
     record_creation(twin, m)
-    scripted(twin, [["a", "b"], ["b", "a"]])
+    scripted(twin, intake_answers)
     c2 = m.intake(A)["card_id"]
     c1 = m.intake(A)["card_id"]
     assert m.created_as == {c2: "b", c1: "a"} and twin.printings()[A] == ["b", "a"]
     m._mark(A, "user")
+    return twin, m, c1, c2
+
+
+def test_two_name_only_partners_settle_nothing_when_the_stacks_order_and_the_ranks_disagree():
+    """Two `name_only` cards of one name in A, each filed with the other's printing as best guess: card 1 truly `a` with
+    `b` first, on top; card 2 truly `b` with `a` first. A re-verify reads `a` exact, then `b` as `name_only` (right).
+    The stack says the exact `a` is card 1 (the top), the ranks say card 2. T-0280 let the stack win and settled card 1
+    as `a`, rightly here; but the same readings come from the two filed rightly with their places swapped (the next
+    test), where the stack is the one that is wrong. Nothing tells the two apart, so nothing settles (T-0291): the
+    placement still follows the stack, and both cards stay in the review queue, right by their candidates."""
+    twin, m, c1, c2 = partners([["a", "b"], ["b", "a"]])
     scripted(twin, [["a"], ["b", "a"]])                          # top first: `a` exact, then `b` name_only
     assert m.reverify(A) == 2
-    assert settles(m) == 1 and wrong_settles(m) == 0
-    assert identity(m, c1)[:2] == ("a", "exact") and identity(m, c2)[:2] == ("a", "name_only")
+    assert settles(m) == 0 and wrong_settles(m) == 0
+    assert identity(m, c1)[:2] == ("b", "name_only") and identity(m, c2)[:2] == ("a", "name_only")
+    assert catalog.replay(m.db)[A] == [c2, c1] and option_diff(twin, m.db) == {}
+
+
+def test_two_name_only_cards_filed_rightly_with_their_places_swapped_settle_nothing():
+    """The other side of the test before (T-0291): card 2 truly `b` filed `b` first, card 1 truly `a` filed `a` first,
+    and the pocket really holds them the other way up (it is suspect: a person put them back). The readings, `b` exact
+    then `a` exact, are the ones before with the printings exchanged. T-0280's rule let the stack win: card 1, believed on
+    top, was settled as `b` and card 2 as `a`, both wrong. Now nothing settles. Accepted (judgment call): the match
+    still follows the stack, so the row shown at each place has the other card's best guess first (card 1, `a` first,
+    lies where the `b` card is); the person sees both printings in the review queue and picks."""
+    twin, m, c1, c2 = partners([["b", "a"], ["a", "b"]])
+    twin.pockets[A].stack.reverse()                               # now `a` at the bottom, `b` on top
+    scripted(twin, [["b"], ["a"]])
+    assert m.reverify(A) == 2
+    assert settles(m) == 0 and wrong_settles(m) == 0
+    assert identity(m, c1)[:2] == ("a", "name_only") and identity(m, c2)[:2] == ("b", "name_only")
+    assert catalog.replay(m.db)[A] == [c2, c1] and twin.printings()[A] == ["a", "b"]   # the best guesses shown: `b`, `a`
+    assert option_diff(twin, m.db) == {}
+
+
+def test_a_card_taken_by_hand_leaves_the_stacks_order_no_evidence_for_a_settle():
+    """Card 2 (truly `b`, filed `a` first) at the bottom of A, card 1 (truly `a`, filed `b` first) on top: both best
+    guesses wrong. A person takes the top card away unseen. The re-verify reads one card, `b` exact. By the stack it is
+    the top card, card 1, and the ranks agree (card 1 lists `b` first): T-0280 settled card 1 as `b`, wrongly. A card
+    of the pocket was not read, so the places are shifted and are no evidence: nothing settles (T-0291). The reading
+    keeps card 1's row, which is right by its candidates; card 2's row goes missing."""
+    twin, m, c1, c2 = partners([["a", "b"], ["b", "a"]])
+    twin.pockets[A].stack.pop()                                   # the top card, taken by hand
+    scripted(twin, [["b"]])
+    assert m.reverify(A) == 1
+    assert settles(m) == 0 and wrong_settles(m) == 0
+    assert identity(m, c1)[:2] == ("b", "name_only") and identity(m, c2)[:2] == ("a", "name_only")
+    assert [r[0] for r in m.db.execute("SELECT card_id FROM missing")] == [c2]
     assert option_diff(twin, m.db) == {}
 
 
@@ -814,24 +856,63 @@ def test_an_exact_reading_settles_nothing_when_nothing_tells_two_cards_apart():
     assert option_diff(twin, m.db) == {} and m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
 
 
-def test_a_reverify_stopped_before_its_floor_settles_nothing():
-    """The settles wait for the floor (T-0280): a power cut on the second card leaves the `name_only` card read exact on
-    the first unsettled, still in the review queue, never settled from half the pocket's readings."""
-    twin, m, c1, c2 = pair_in_one_pocket()
+def stop_on_the_second_card(twin, m, how):
+    """T-0280's pair in A, re-verified with the wrong best guess first (`a`, `b` for card 1, truly `b`), then card 2's
+    `a` exact; the job stops on the second card: it jams in the hold's mouth ("jam"), or the power goes as it is set
+    down ("power"). Card by card, the first reading took card 2 (the exact `a`), and the second, finding no exact `a`
+    left in A, took card 1 and settled it as `a`, wrongly: the defect of T-0291."""
     m._mark(A, "user")
-    scripted(twin, [["b"], ["a"]])                               # card 1 (`b`, name_only) on top, read exact
+    scripted(twin, [["a", "b"], ["a"]])
     seen = {"n": 0}
     def hook(name):
         if name == "released":
             seen["n"] += 1
-            if seen["n"] == 2:
+            if seen["n"] == 1 and how == "jam":
+                twin.force_next("jam")
+            if seen["n"] == 2 and how == "power":
                 cut_power(twin)
                 raise PowerCut
     m.hook = hook
-    with pytest.raises(PowerCut):
+    with pytest.raises(Stop if how == "jam" else PowerCut):
         m.reverify(A)
-    assert identity(m, c1)[:2] == ("b", "name_only") and m.reads is None
-    assert settles(m) == 0
+    m.hook = lambda name: None
+    assert m.reads is None and settles(m) == 0
+
+
+def test_a_reverify_jammed_on_its_second_card_settles_nothing_and_doubts_the_hold():
+    """The jam (T-0291): the person pushes the card in and says so. The card in flight is logged card by card, as before,
+    but settles nothing; the hold, where the two cards were placed one reading at a time, is doubted
+    (`reverify_stopped`), and its own re-verify puts both cards right."""
+    twin, m, c1, c2 = pair_in_one_pocket()
+    stop_on_the_second_card(twin, m, "jam")
+    assert m.state == "JAMMED" and m._inflight()["at_pocket"] == S1
+    twin.clear_jam(S1, "top")
+    m.jam_cleared("top")
+    assert m.state == "IDLE" and wrong_settles(m) == 0 and settles(m) == 0
+    assert identity(m, c1)[:2] == ("b", "name_only") and identity(m, c2)[:2] == ("a", "exact")
+    assert m.suspect == {A, S1}
+    assert m.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (S1,)).fetchone()[0] == "reverify_stopped"
+    assert m.db.execute("SELECT COUNT(*) FROM service_reverify").fetchone()[0] == 0
+    m.reverify(S1, hold=B, spare=C, restore=False)
+    m.reverify(A)                                                  # finds its floor at once: the cards are in B
+    assert m.suspect == set() and wrong_settles(m) == 0
+    assert catalog.diff(twin, m.db) == {} and option_diff(twin, m.db) == {}
+
+
+def test_a_reverify_stopped_before_its_floor_settles_nothing():
+    """The power cut (T-0280, T-0291): the second card is set down on the hold as the power goes. The restarted service
+    finds it there and logs it card by card: it settles nothing, and the hold is doubted once the cycle is finished. The
+    readings can show the defect: on T-0280's code card 1 was settled as `a` after the restart."""
+    twin, m, c1, c2 = pair_in_one_pocket()
+    stop_on_the_second_card(twin, m, "power")
+    created = m.created_as
+    m = Machine(twin, m.db)
+    m.created_as = created
+    assert m.state == "IDLE" and m.reads is None
+    assert settles(m) == 0 and wrong_settles(m) == 0
+    assert identity(m, c1)[:2] == ("b", "name_only") and identity(m, c2)[:2] == ("a", "exact")
+    assert m.suspect == {A, S1}
+    assert m.db.execute("SELECT cause FROM pocket_state WHERE pocket_id = ?", (S1,)).fetchone()[0] == "reverify_stopped"
 
 
 @pytest.mark.parametrize("cost, want", [
@@ -1328,11 +1409,17 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
     wrong_unmarked = set(catalog.diff(twin, m.db)) - m.suspect
     marked = len(m.suspect)
 
+    def empties(pocket):
+        """Empty, trusted pockets to re-verify `pocket` onto: the scratch pockets and the reserve first, then any other
+        empty storage pocket. A re-verify that stops leaves its hold doubted with cards on it (T-0291), and a planner may
+        use any empty pocket it trusts (section 6); with only the five, a few stopped jobs used them all up."""
+        return [p for p in (S1, S2, *reserve, *storage) if p != pocket and p not in m.suspect and m._count(p) == 0]
+
     def clear_doubt():
         for _ in range(6):                                        # a re-verify can itself fault; go round again
             for pocket in sorted(m.suspect - {INPUT}):
                 for _ in range(3):                                # a jam interrupts it; the person clears it and it carries on
-                    free = [p for p in (S1, S2, *reserve) if p != pocket and p not in m.suspect and m._count(p) == 0]
+                    free = empties(pocket)
                     if len(free) < 2 or pocket not in m.suspect:
                         break
                     try:
@@ -1360,7 +1447,7 @@ def soak(seed, cards=300, retrievals=15, noise=0.0, reader=None, wrong=0.0, rere
             attempt(lambda: m.intake(*pick_pockets()))
         for pocket in storage:
             for _ in range(3):
-                free = [p for p in (S1, S2, *reserve) if p != pocket and p not in m.suspect and m._count(p) == 0]
+                free = empties(pocket)
                 if not m._count(pocket) or len(free) < 2:
                     break
                 try:

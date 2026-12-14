@@ -1401,15 +1401,16 @@ class Machine:
         ident = {c: (pr, out) for c, pr, out in self.db.execute(
             f"SELECT card_id, scryfall_id, outcome FROM card_identity WHERE card_id IN ({marks})", pool)}
         depth = {c: len(start) - 1 - i for i, c in enumerate(start)}  # 0 = the top card when the job began
-        def cost(r, c):
+        def cost(r, c, places=True):
             shared = [options[c][p] + rank for rank, p in enumerate(r["ids"]) if p in options[c]]
             if not shared:
                 return None
             sure = r["exact"] and ident.get(c) == (r["printing"], "exact")
-            place = (depth[c] - r["place"]) ** 2 if c in depth else 0
+            place = (depth[c] - r["place"]) ** 2 if c in depth and places else 0
             return ((0 if sure or not r["exact"] else self.PASS_COST) + (self.LOST_COST if c in lost else 0)
                     + self.PLACE_COST * place + min(shared))
         table = [[cost(r, c) for c in pool] for r in reads]
+        bare = [[cost(r, c, places=False) for c in pool] for r in reads]   # the same without the stack's order (T-0291)
         # Ties keep the one-by-one choice: each reading's own card a hair cheaper.
         own = [pool.index(r["card"]) for r in reads]
         weights = [[(w * 2 if w is not None else None) for w in row] for row in table]
@@ -1419,9 +1420,11 @@ class Machine:
         moves = {r["card"]: pool[j] for r, j in zip(reads, pick)}
         if any(a != b for a, b in moves.items()):
             self._reseat({where[old]: new for old, new in moves.items()}, set(moves) - set(moves.values()), job)
-        best = sum(table[i][j] for i, j in enumerate(pick))
+        # The stack's order is evidence for a settle only when every card the pocket held at the start was read: a card
+        # taken away unseen shifts every place above it (T-0291).
+        whole = set(start) <= {pool[j] for j in pick}
         for i, (r, j) in enumerate(zip(reads, pick)):           # settle only what the evidence decides (section 6)
-            if r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, i, j, best):
+            if r["exact"] and ident.get(pool[j], (None, None))[1] == "name_only" and self._decided(table, bare, i, j, whole):
                 self._settle(pool[j], r["printing"], r["confidence"], None)
 
     def _reseat(self, want: dict, out: set, job) -> None:
@@ -1448,19 +1451,34 @@ class Machine:
         for c in sorted(out):                                     # read as some other card: it is not here
             self._move(c, "correction", at(c), None, "missing", job)
 
-    def _decided(self, table: list[list], i: int, j: int, best: int) -> bool:
-        """May reading `i`, matched to `name_only` card `j`, settle it (T-0280)? Only when every complete match that gives
-        the reading another card is worse than the best by at least one step of the stack's order, or impossible. A rank
-        score alone never decides a settle: wrong best guesses invert it. Two `name_only` cards of one name, each filed
-        with the other's printing first, or two lost ones with the same candidates, are told apart by nothing else, so an
-        exact reading settles neither and both stay in the review queue."""
+    def _decided(self, table: list[list], bare: list[list], i: int, j: int, whole: bool) -> bool:
+        """May reading `i`, matched to `name_only` card `j`, settle it (T-0280, T-0291)? `table` holds the costs with the
+        stack's order, `bare` the same without it. A rank score alone never decides a settle: wrong best guesses invert it.
+        So, with every card of the pocket read (`whole`): every complete match that gives the reading another card is
+        worse by at least one step of the stack's order, or impossible; and the ranks do not prefer another card for it
+        (without the order, the best match that gives it another card is no cheaper). When the order and the ranks
+        disagree nothing tells right from wrong: two `name_only` partners each filed with the other's printing first,
+        and the same two filed rightly with their places swapped, read the same. With a card of the pocket unread, the
+        order is no evidence: only a margin of a whole step without it (an exact card, a lost card, or nothing else
+        possible) decides. Two lost `name_only` cards with the same candidates are told apart by nothing, so an exact
+        reading settles neither and both stay in the review queue."""
+        if whole:
+            return self._margin(table, i, j) >= self.PLACE_COST and self._margin(bare, i, j) >= 0
+        return self._margin(bare, i, j) >= self.PLACE_COST
+
+    @staticmethod
+    def _margin(table: list[list], i: int, j: int) -> float:
+        """How much more the cheapest complete match costs when reading `i` may not have card `j` than when it must."""
+        forced = [row[:] for row in table]
+        forced[i] = [w if c == j else None for c, w in enumerate(table[i])]
         without = [row[:] for row in table]
         without[i][j] = None
         try:
             other = assign(without)
         except ValueError:
-            return True
-        return sum(without[k][c] for k, c in enumerate(other)) - best >= self.PLACE_COST
+            return float("inf")
+        pick = assign(forced)
+        return sum(without[k][c] for k, c in enumerate(other)) - sum(forced[k][c] for k, c in enumerate(pick))
 
     def _close_stopped_reverify(self, job_id=None) -> None:
         """A re-verify that stopped before its floor (a jam, a fault, a loose card, a power cut: T-0291). Its cards were
