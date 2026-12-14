@@ -2,7 +2,6 @@
 
 The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newest last; older entries are in `INBOX-archive.md`.
 
-- from T-0126: rails drop into sockets (new assembly order); 800 mm rails are sold pre-cut (T-0115 amended) → see `lanes/mech/findings/T-0126.md`
 - from T-0112: new retriever pieces need P- ids when drawn → see `lanes/cad/findings/T-0112.md`
 - from T-0113: the build guide times track and reach and checks TH-V1 (b) and (c) → see `lanes/qa/findings/T-0113.md`
 - from T-0124: keepers go into the rail before it is seated; covers go on last; a lid carries about 2 kg at most → see `lanes/cad/findings/T-0124.md`
@@ -62,3 +61,4 @@ The reviewer routes other lanes' findings here (`meta/bookkeep.py route`). Newes
 - from T-0257 (own lane, merged after review corrected the depth to 271 mm and the parts table to the drawn bridge and mount): tags, the C7 citation, the gauge and the heat gun (**T-0292**); chapter 10's steps (proposed); P-012 to P-026 not allocated (proposed) → see `lanes/docs/findings/T-0257.md`
 - from T-0258: SETUP 6.2 says "newest release" (**T-0267**, amended) → see `lanes/vision/findings/T-0258.md`
 - from T-0256: the firmware README no longer says "either way"; T-0207's note on a re-run is closed → see `lanes/fw/findings/T-0256.md`
+- from T-0252: `release/guide/ASSEMBLY.md` line 47 and step at line 279 describe the top cap segment "with a socket at the back of its top edge": there is none. → see `lanes/cad/findings/T-0252.md`

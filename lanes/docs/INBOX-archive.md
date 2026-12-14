@@ -46,3 +46,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0083: guide pictures can be rendered and published by CI instead of committed → see `lanes/demo/findings/T-0083.md`
 - from T-0070: covers, magnet polarity and which side to open belong in both guides (T-0115 amended) → see `lanes/mech/findings/T-0070.md`
 - from T-0125: assembly and setup steps for the screen; the on-screen Stop is not an emergency stop (T-0115 amended) → see `lanes/sys/findings/T-0125.md`
+- from T-0126: rails drop into sockets (new assembly order); 800 mm rails are sold pre-cut (T-0115 amended) → see `lanes/mech/findings/T-0126.md`

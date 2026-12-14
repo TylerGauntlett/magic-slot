@@ -3,7 +3,7 @@ id: T-0252
 title: Cut the top rail into 543 + 216 mm pieces on the frames' ribs and take the cap's two sockets away
 lane: cad
 phase: F1
-status: review
+status: done
 priority: 2
 model: opus
 depends_on: [T-0251]

@@ -68,3 +68,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0043: the arm64 job's path filters are narrower than what its suites read; one layout file shared by twin and service is proposed → see `lanes/sim/findings/T-0043.md`
 - from review of T-0045: Klipper is not in the loop (T-0175, P1); suspect path, missing commands, coverage table, path filters (T-0176) → see `sync/runs/R-20261206-0334-synth.md`
 - from T-0166: backlash 0.45 (0.20 to 0.70), cap 82 mm; ICD-01 carries two numbering formulas until the twin moves (T-0177) → see ICD-01 section 2
+- from T-0071: three tray signals in the twin adapter; a cover-loop input in the simulated controller (proposed) → see ICD-02
