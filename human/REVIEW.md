@@ -281,6 +281,13 @@ is in [`human/calls/CALLS.md`](calls/CALLS.md).
 
 | # | Call | Chose | Alternative | Cost to switch later |
 | --- | --- | --- | --- | --- |
+| **C-1400** | How the manifest says "starter plus add-on" (T-0192) | A new field `unit` beside `module`, and a `wall.units` block; `module` (what comes off together for service, which the page's exploded view reads) is untouched | Replace `module`, or nest instances under units (schema 2) | One field and one block; the page and the sweep do not read it yet |
+| **C-1401** | Whose the joint frame is (T-0192) | The frame at a column's right edge belongs to that column: the starter has the frames at x 216 and 432, the add-on brings its own, which then stands against the cap (ADR-0027 section 3 step 4) | The frame belongs to the joint, so an add-on brings the frame on its left | One line in `_unit()`; the kit's count stays 1 |
+| **C-1402** | Whether an add-on column has a tray (T-0192) | No: two plain storage bins. The three trays are the input/output bin's, once, in the starter | A tray bin per column | A new bin variant and a base with switches and wiring in the add-on: against R15 |
+| **C-1403** | How the starter alone is proven (T-0192) | In the three-column build: the cap's solids moved 216 mm left against the starter's, and the add-on moved right against itself. About 3 s more per build [measured: 75.6 s before, 78.7 s after, one local run each] | Build a second, two-column assembly | See the proposed cad task; the check here stays valid |
+| **C-1404** | How far a unit may reach into the next (T-0192) | 12 mm to the right (the seam tongue), nothing to the left, the cap nothing either way | A per-part allowance | One constant in `unit_errors()` |
+| **C-1405** | Where the seam-crossing test lives (T-0192) | In `cad/tests`, from cad's own envelopes; the sweep's count measured once and written here; the test inside the sweep proposed to `sim` | Edit `simulation/blueprint/test_collide.py` in this pull request (sim's file) or import `collide.py` from a cad test | None: the sim task adds it |
+| **C-1406** | The MVP stays the drawn three columns (T-0192) | `P.BLOCKS_WIDE` is still 3: the blueprint shows starter plus one | Draw the starter alone as the default machine | A twin parameter, with sim, fw and the service |
 
 <!-- calls:previous -->
 The run before: C-1295 to C-1399, in [`human/calls/CALLS.md`](calls/CALLS.md).

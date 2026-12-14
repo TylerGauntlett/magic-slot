@@ -42,3 +42,4 @@ Older entries, oldest first. Agents do not read this file.
 - from T-0155: show a column joining (T-0171, after cad's T-0167); the track belt is gone (T-0151 amended) → see `docs/decisions/ADR-0027-wall-grows-by-columns.md`, `lanes/sys/findings/T-0155.md`
 - from T-0147: the mast cap and roller ride the top rail on the page; 137 instances of 56 parts, 49 meshes; the bearings have no `turns` block → see `lanes/cad/findings/T-0147.md`
 - from T-0069: `demo/build.py:1119` still requires a tray pop; the tray hold is now a magnet and lip → see `lanes/mech/findings/T-0069.md`
+- from T-0055: the page, the envelope and `nema17.py` still show a NEMA 17 on the reach (cad T-0168) → see `lanes/mech/findings/T-0055.md`
