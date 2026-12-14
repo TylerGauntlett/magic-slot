@@ -3,7 +3,7 @@ id: T-0281
 title: Close what review left in the count read before a move, in the calibrate job after a silent restart, and when a cover is opened with a card held
 lane: app
 phase: F1
-status: review
+status: done
 priority: 1
 model: opus
 depends_on: []
