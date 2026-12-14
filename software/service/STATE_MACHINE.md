@@ -1,6 +1,6 @@
 # The service's pick-and-place state machine
 
-Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149; so do a failed status or sensor read and a cancelled call since T-0156; counts the wall's columns and uses them since T-0170, section 11; counts again after a firmware restart since T-0233, sections 7 and 11). Owner: `app`. Incremental tier: detail under the app lane's headline
+Status: **Proposed** (T-0059, 2026-12-04; moved to the enclosed machine by T-0092, 2026-12-05; on ICD-03 as amended by T-0072 and T-0109 since T-0105, 2026-12-05; no answer from the firmware ends in `FAULT` since T-0149; so do a failed status or sensor read and a cancelled call since T-0156; counts the wall's columns and uses them since T-0170, section 11; counts again after a firmware restart since T-0233, sections 7 and 11; the cover loop specified in section 12 by T-0261, not yet in the model). Owner: `app`. Incremental tier: detail under the app lane's headline
 decisions, reviewed by the synthesizer.
 
 The firmware can move, grip and touch, but it cannot decide anything from what it has just measured (finding
@@ -748,3 +748,48 @@ takes the next twelve ids and nothing filed is renumbered. `wall.py` beside this
   `test_the_question_which_column_was_taken_survives_a_restart`.
 - **A catalog numbered by row** (the twin's default until T-0177) counts and carries on, but any change of width is
   a `wall_count` fault, since new ids would collide.
+
+## 12. The cover loop (T-0261)
+
+**What opens it.** One input, the firmware's `gcode_button cover_loop` on `^PA0` (ICD-02 section 6, ICD-03 section
+2): `PRESSED` is open, `RELEASED` closed. It opens when any lid or back cover is lifted (about 14 mm opens a reed,
+ICD-02 section 6 `[model, not bench]`), the end cap is off, a column joint is pulled apart, or a wire or contact
+breaks, and it cannot say which. **How the service reads it**: once at start-up, then as events from Moonraker's
+status subscription to `gcode_button cover_loop` (`state`); each change calls `cover_opened` or `cover_closed`
+(`pickplace.py`), which the model already has. ICD-04 `covers.closed` is that reading, `null` while the firmware
+cannot be read. **What the firmware does meanwhile** (ICD-03 section 4): no move starts while it is open, every
+command that moves a motor is refused `E_COVER_OPEN` first; a command already running finishes and the head holds
+there, motors on, pump as it was; the head counts as not homed and the wall as uncounted until `HOME` and
+`MEASURE_WALL` after it closes. So the loop opening never drops a held card; a firmware restart does (section 4,
+`count_lost`).
+
+**Asked or unasked.** An opening is *asked* when a prompt told the person to lift a cover: a jam (`JAMMED`), a loose
+card (`LOOSE`), a fault (`FAULT`), "Add a column" (`WALL`, parked). Every other opening is *unasked*. Between jobs
+an unasked opening is ordinary (taking off an emptied column, looking inside) and costs only the count. **During a
+job it costs a touch of every storage pocket that holds cards**, because a hand may have been in any of them and
+the loop cannot say where `[assumed: T-0219's call, kept by T-0261]`: one empty-cup `TOUCH` each, as the jam check
+does, at most 29 pockets at three columns. A touch finds a card added or taken; it cannot find two cards swapped in
+place, so ICD-04's `cards_touched` answer also sends the person to mark the pockets they moved cards in (ICD-04 2b).
+
+**Not in the model yet.** The rows below are this document's specification for the service; the model has
+`cover_opened` and `cover_closed` but takes none of these transitions, and an `E_COVER_OPEN` reaching it today goes
+down the plain `motion_error` path (section 7), where three in a row end in `recovery_failed`. Building them is app
+work (proposed in finding T-0261), after T-0281, which handles a card held over a cover opened and closed in
+mid-carry (`count_lost_held`).
+
+| From | Signal | To | When | What the service does | Checked by |
+| --- | --- | --- | --- | --- | --- |
+| `BOOT` | `cover_open_at_start` | `BOOT` | At service start the loop reads open, or cannot be read | Sends nothing (a `HOME` would be refused `E_COVER_OPEN`); ICD-04 `state` stays `starting`; on `cover_closed` it goes on with `journal_empty` or `journal_found` | not exercised: specified for the service (T-0261) |
+| `IDLE` | `cover_opened` | `IDLE` | The loop opens with no job running (`TRAY_OPEN` the same) | `cover_opened`: forget the count. No item; a job asked for while it is open is refused `409 cover_open`. On `cover_closed`: `HOME`, count, check a column added or put back (section 11, `IDLE` `count_wall`) | not exercised as a row: the model's `cover_opened` sets no transition (used by `test_a_column_taken_off_keeps_its_cards_as_not_connected_and_takes_them_back`) |
+| `IDLE` | `cover_opened_in_job` | `COVER` | The loop opens while a job runs, between two of its cycles, and no prompt asked for it | Forget the count; open a `cover_open` item (ICD-04 2b, `{opened_at}`); the job is `waiting_for_person` | not exercised: specified for the service (T-0261) |
+| `RECOVER` | `cover_open` | `COVER` | The error that started recovery, or a command of recovery, is `E_COVER_OPEN`, or the loop's event arrived while recovering: the loop opened under a cycle, a count or a check, with no prompt asking | Checked before anything else in recovery: nothing more is sent, the error is not counted toward `RECOVER_TRIES`, the journal is kept; a card on the cup stays there, pump on. A `cover_open` item only if a job runs (recovery at start or after `fault_cleared` just waits for the loop) | not exercised: specified for the service (T-0261) |
+| `COVER` | `cover_closed_answered` | `RECOVER` | The loop reads closed, and the `cover_open` item, if there is one, is answered (an answer while it is open is refused `409 cover_open`; closing alone does not answer it) | `HOME` (a held card stays on the cup), count, then section 7 from the journal, which finishes the cycle in flight; the cup is then empty. The touches of the next row are owed | not exercised: specified for the service (T-0261) |
+| `IDLE` | `cover_touches` | `IDLE` | Recovery after `cover_closed_answered` ended in `IDLE`, inside the job, the touches owed | One empty-cup touch of every storage pocket holding cards, before the job's next cycle, nearest the tower first; a disagreement is touched again and two in a row make the pocket `suspect` (`height_mismatch`) and offer a re-verify (ICD-04 2b `suspect_pocket`); then the job carries on round it. Moves nothing | not exercised: specified for the service (T-0261) |
+| `JAMMED` | `cover_opened_asked` | `JAMMED` | The loop opens while the jam prompt waits (asked) | Forget the count; the answer is refused `409 cover_open` until the loop closes; then the jam's own rows (`HOME`, count, one touch: section 5) | not exercised as a row: the jam's answer already counts first (`test_jam_waits_for_a_person_then_logs_the_move`) |
+| `LOOSE` | `cover_opened_asked` | `LOOSE` | The loop opens while the loose-card prompt waits (asked) | As `JAMMED`'s; `looked` then `HOME`, no touch (ICD-04 2b) | not exercised: specified for the service (T-0261) |
+| `FAULT` | `cover_opened_asked` | `FAULT` | The loop opens while a fault waits (asked: the prompt sends the person to look) | Forget the count; `fault_cleared` is refused `409 cover_open` until it closes (except cause `cancelled`, which moves nothing); then recovery as section 7, which counts | not exercised: specified for the service (T-0261) |
+| `WALL` | `cover_opened_asked` | `WALL` | The retriever is parked for "Add a column" (asked) | Forget the count; the loop closing answers the `add_column` item: `cover_closed` homes, counts and checks the new column (section 11) | not exercised as a row: `cover_opened` and `cover_closed` are what `test_adding_a_column_keeps_every_filed_card_at_its_id` drives |
+
+**`COVER` is not kept across a restart.** A service restart in `COVER` starts as section 7 does: the loop is read
+at start-up (`cover_open_at_start`), then `HOME`, count and recovery from the journal; the item and the touches it
+owed are dropped `[judgment call, finding T-0261]`, since the start-up count and the cycle's own touches remain.

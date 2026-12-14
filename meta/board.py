@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Task board for magic-slot. Stdlib only.
 
-  board.py validate   check every task file; exit 1 on problems
+  board.py validate   check every task file, and that the files every session reads stay within their size
+                      limits (meta/bookkeep.py LIMITS, ADR-0029); exit 1 on problems
   board.py next [--skip T-0001,T-0002]   list ready tasks, best first
   board.py render     rewrite BOARD.md
 """
@@ -99,6 +100,8 @@ def validate(tasks, errors):
             errors.append(f"{name}: model must be opus or fable (ADR-0024)")
         if t.get("status") in ("claimed", "review") and not t.get("claimed_by"):
             errors.append(f"{name}: {t['status']} but no claimed_by")
+    import bookkeep  # same folder; the size limits live there with the scripts that keep the files small
+    errors.extend(bookkeep.size_errors())
     # dependency cycles
     state = {}
 
