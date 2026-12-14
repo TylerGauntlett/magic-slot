@@ -856,6 +856,125 @@ def test_an_exact_reading_settles_nothing_when_nothing_tells_two_cards_apart():
     assert option_diff(twin, m.db) == {} and m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
 
 
+def test_an_exact_reading_goes_to_the_exact_card_even_against_the_stack_and_the_ranks():
+    """`PASS_COST` (T-0291, review of T-0280): card 2, exact `a`, at the bottom of A; card 1 on top, truly `b`, filed
+    `name_only` with the wrong best guess `a`. A person put them back the other way up. The re-verify reads `a` exact
+    (card 2's card, now on top), then `a`, `b` as `name_only` (card 1's). The stack and the ranks both give the exact
+    `a` to card 1, the top card with `a` first; that would settle card 1 as `a`, wrongly. An exact card of the printing
+    read comes first (T-0241's two passes), so the exact `a` is card 2 and nothing settles."""
+    twin, m = setup(["b", "a"])                                   # `a` is filed first
+    record_creation(twin, m)
+    scripted(twin, [["a"], ["a", "b"]])
+    c2 = m.intake(A)["card_id"]
+    c1 = m.intake(A)["card_id"]
+    assert m.created_as == {c2: "a", c1: "b"}
+    twin.pockets[A].stack.reverse()
+    m._mark(A, "user")
+    scripted(twin, [["a"], ["a", "b"]])
+    assert m.reverify(A) == 2
+    assert settles(m) == 0 and wrong_settles(m) == 0
+    assert identity(m, c1)[:2] == ("a", "name_only") and identity(m, c2)[:2] == ("a", "exact")
+    assert option_diff(twin, m.db) == {}                          # card 1 still shows its wrong best guess, for review
+
+
+def test_a_reading_goes_to_a_card_of_the_pocket_before_a_lost_card_and_the_lost_card_stays_missing():
+    """`LOST_COST`, and a displaced card sent back outside (T-0291, review of T-0280). Card 1, exact `x`, believed on top
+    of A; card 2, `name_only` `x` then `y` and truly `x`, under it; card 3, exact `x`, is missing. A person put A's two
+    back the other way up. The re-verify reads card 2's card first (`x`, `y`): card by card it takes card 1, the top
+    card; the exact `x` next finds no exact `x` left in A and takes card 3 from the missing cards. At the floor both
+    readings can be A's own cards, one step of the stack each: card 3 is no card of A's, so it goes back outside and
+    stays missing, and A's two are both found."""
+    twin, m = setup(["x", "x", "x"])
+    record_creation(twin, m)
+    scripted(twin, [["x"], ["x", "y"], ["x"]])
+    c3 = m.intake(B)["card_id"]
+    c2 = m.intake(A)["card_id"]
+    c1 = m.intake(A)["card_id"]
+    with m.db:                                                    # card 3 is lost for good
+        m._move(c3, "correction", B, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.pockets[B].stack.pop()
+    twin.pockets[A].stack.reverse()                               # card 2's card on top now
+    m._mark(A, "user")
+    scripted(twin, [["x", "y"], ["x"]])
+    assert m.reverify(A) == 2
+    assert [r[0] for r in m.db.execute("SELECT card_id FROM missing")] == [c3]
+    assert sorted(catalog.replay(m.db)[A]) == sorted([c1, c2])
+    assert settles(m) == 0 and option_diff(twin, m.db) == {}
+
+
+def test_a_tie_keeps_the_card_by_card_choice_and_moves_nothing():
+    """The own-card tie-break (T-0291, review of T-0280). Three lost `name_only` cards, lost in this order: card 1 `a`
+    then `b`; card 2 `c`, `b`, `a`; card 3 `c` then `a`. Found together in B, read `b` exact, then `a`, `b` and `b`, `a`
+    as `name_only`. Card by card: the `b` takes card 1 (score 1, as card 2, and card 1 was lost first), the `a`, `b`
+    card 3 (1), the `b`, `a` card 2 (1): three in all. Giving the `b` card 2, the `a`, `b` card 1 (0) and the `b`, `a`
+    card 3 (2) is also three, and the assignment finds it first. The ranks cannot tell the two apart, so the floor keeps
+    what card by card chose: no `rematch` correction, and nothing settles."""
+    twin, m = setup(["a", "b", "b"])                              # filed b, b, a
+    record_creation(twin, m)
+    scripted(twin, [["a", "b"], ["c", "b", "a"], ["c", "a"]])
+    c1, c2, c3 = (m.intake(A)["card_id"] for _ in range(3))
+    with m.db:
+        for c in (c1, c2, c3):                                    # lost in this order
+            m._move(c, "correction", A, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    stack = twin.pockets[A].stack                                 # bottom to top: card 1's (b), card 2's (b), card 3's (a)
+    twin.pockets[B].stack.extend([stack[1], stack[2], stack[0]])  # read top first: b, a, b
+    stack.clear()
+    m._mark(B, "user")
+    scripted(twin, [["b"], ["a", "b"], ["b", "a"]])
+    rows = m.db.execute("SELECT MAX(seq) FROM move_log").fetchone()[0]
+    assert m.reverify(B, restore=False) == 3
+    found = [r[0] for r in m.db.execute("SELECT card_id FROM move_log WHERE seq > ? AND reason = 'found' ORDER BY seq", (rows,))]
+    assert found == [c1, c3, c2]
+    assert m.db.execute("SELECT COUNT(*) FROM move_log WHERE seq > ? AND reason = 'rematch'", (rows,)).fetchone()[0] == 0
+    assert settles(m) == 0 and m.db.execute("SELECT COUNT(*) FROM missing").fetchone()[0] == 0
+
+
+def test_ranks_that_differ_by_less_than_a_step_of_the_stack_never_settle():
+    """`_decided`'s margin is one step of the stack's order, not any margin (T-0291, review of T-0280). Two lost
+    `name_only` cards with both best guesses wrong: card 1 truly `b` filed `a` first, card 2 truly `a` filed `b` first.
+    Found together in B and read exact, `a` then `b`, they have no place to compare; by the ranks the `a` is card 1
+    (0 against 1) and the `b` card 2, both wrong. Two ranks are no decision: nothing settles."""
+    twin, m = setup(["a", "b"])                                   # `b` is filed first
+    record_creation(twin, m)
+    scripted(twin, [["a", "b"], ["b", "a"]])
+    c1 = m.intake(A)["card_id"]
+    c2 = m.intake(A)["card_id"]
+    assert m.created_as == {c1: "b", c2: "a"}
+    with m.db:
+        m._move(c2, "correction", A, None, "dropped")
+        m._move(c1, "correction", A, None, "dropped")
+    catalog.rebuild_placement(m.db)
+    twin.pockets[B].stack.extend([twin.pockets[A].stack.pop(0), twin.pockets[A].stack.pop(0)])
+    assert twin.printings()[B] == ["b", "a"]
+    m._mark(B, "user")
+    scripted(twin, [["a"], ["b"]])
+    assert m.reverify(B) == 2
+    assert settles(m) == 0 and wrong_settles(m) == 0
+    assert option_diff(twin, m.db) == {}
+
+
+def test_a_stray_on_top_shifts_every_place_and_the_squared_distance_still_settles():
+    """Squared, not linear, distance (T-0291, review of T-0280). Three `name_only` cards of one name in A, each `x` then
+    `y`, truly `x`, `y`, `x` from the bottom (cards 3, 2, 1), and a stray `z` nobody catalogued on top. Every reading is
+    one place below its card's. Linear, that costs 3, and so does the crossed match that gives the top card the last
+    reading (0 + 0 + 3): a tie, and nothing would settle. Squared it costs 3 against 9, and the three exact readings
+    settle the three cards, rightly."""
+    twin, m = setup(["x", "y", "x"])
+    record_creation(twin, m)
+    scripted(twin, [["x", "y"], ["x", "y"], ["x", "y"]])
+    c3, c2, c1 = (m.intake(A)["card_id"] for _ in range(3))
+    assert [m.created_as[c] for c in (c3, c2, c1)] == ["x", "y", "x"]
+    twin.load(INPUT, ["z"])
+    twin.pockets[A].stack.append(twin.pockets[INPUT].stack.pop())
+    m._mark(A, "user")
+    scripted(twin, [["z"], ["x"], ["y"], ["x"]])
+    assert m.reverify(A) == 4
+    assert settles(m) == 3 and wrong_settles(m) == 0
+    assert option_diff(twin, m.db) == {}
+
+
 def stop_on_the_second_card(twin, m, how):
     """T-0280's pair in A, re-verified with the wrong best guess first (`a`, `b` for card 1, truly `b`), then card 2's
     `a` exact; the job stops on the second card: it jams in the hold's mouth ("jam"), or the power goes as it is set
