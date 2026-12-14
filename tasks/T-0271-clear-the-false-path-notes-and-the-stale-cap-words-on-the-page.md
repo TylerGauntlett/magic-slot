@@ -3,13 +3,13 @@ id: T-0271
 title: Clear the four false "in the head's path" notes for the photo station and the stale end-cap and rail words on the page
 lane: demo
 phase: F1
-status: todo
+status: claimed
 priority: 2
 model: opus
 depends_on: []
 needs: none
 outputs: [demo/, lanes/demo/findings/T-0271.md]
-claimed_by:
+claimed_by: R-20261214-1504-worker-T-0271
 ---
 
 ## Goal
